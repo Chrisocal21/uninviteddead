@@ -1,0 +1,25 @@
+/** Solid things low enough to climb: you bump into their sides, and stand on their tops. Pure rules, no drawing. */
+import { sdPolygon } from '../land/valley/geom';
+import type { Pt } from '../land/valley/types';
+import { walls } from './solid';
+
+export type Climb = { points: Pt[]; y0: number; y1: number };
+/** How far a foot can hang over an edge (m), and how high a body is that has to fit under something. */
+const TOE = 0.12, TALL = 1.8, SKIN = 0.05;
+export function climbs(all: Climb[]) {
+  const list = all.map((c) => { const x = c.points.reduce((s, p) => s + p.x, 0) / c.points.length, z = c.points.reduce((s, p) => s + p.z, 0) / c.points.length; return { ...c, x, z, r: Math.max(...c.points.map((p) => Math.hypot(p.x - x, p.z - z))), out: walls([c.points]) }; });
+  const near = (x: number, z: number, r: number) => list.filter((c) => Math.hypot(c.x - x, c.z - z) < c.r + r);
+  return {
+    push(x: number, z: number, r: number, feet = -Infinity): Pt | null {
+      let p: Pt = { x, z }, moved = false;
+      for (const c of near(x, z, r + 0.5)) if (feet < c.y1 - SKIN && feet + TALL > c.y0) { const q = c.out(p.x, p.z, r); if (q) { p = q; moved = true; } }
+      return moved ? p : null;
+    },
+    /** The highest top here that is no higher than `most`, or -Infinity. */
+    topAt(x: number, z: number, most: number): number {
+      let y = -Infinity;
+      for (const c of near(x, z, TOE)) if (c.y1 <= most + SKIN && c.y1 > y && sdPolygon({ x, z }, c.points) < TOE) y = c.y1;
+      return y;
+    },
+  };
+}

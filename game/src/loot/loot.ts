@@ -1,0 +1,68 @@
+/** What the dead have on them. Usually nothing. Pure rules, no page. */
+export type Kind = 'ammo' | 'food' | 'water' | 'medic' | 'clothes' | 'melee' | 'handgun';
+type Item = { name: string; kind: Kind; /** How many turn up at once. */ few?: [number, number]; /** How much health it gives back. */ heals?: number };
+export const ITEMS = {
+  rounds: { name: 'Pistol rounds', kind: 'ammo', few: [2, 7] }, shells: { name: 'Shotgun shells', kind: 'ammo', few: [1, 3] },
+  beans: { name: 'Can of beans', kind: 'food' }, jerky: { name: 'Jerky', kind: 'food' }, candy: { name: 'Candy bar', kind: 'food' }, crackers: { name: 'Crackers', kind: 'food' },
+  water: { name: 'Bottle of water', kind: 'water' }, soda: { name: 'Warm soda', kind: 'water' },
+  bandage: { name: 'Bandage', kind: 'medic', heals: 35 }, pills: { name: 'Painkillers', kind: 'medic', heals: 20 }, kit: { name: 'First aid kit', kind: 'medic', heals: 80 },
+  shirt: { name: 'Work shirt', kind: 'clothes' }, jeans: { name: 'Jeans', kind: 'clothes' }, boots: { name: 'Boots', kind: 'clothes' }, jacket: { name: 'Rain jacket', kind: 'clothes' }, cap: { name: 'Ball cap', kind: 'clothes' }, gloves: { name: 'Work gloves', kind: 'clothes' },
+  knife: { name: 'Kitchen knife', kind: 'melee' }, hammer: { name: 'Hammer', kind: 'melee' }, bat: { name: 'Baseball bat', kind: 'melee' }, wrench: { name: 'Pipe wrench', kind: 'melee' },
+  revolver: { name: 'Old revolver', kind: 'handgun' }, target: { name: 'Target pistol', kind: 'handgun' },
+} as const satisfies Record<string, Item>;
+export type ItemId = keyof typeof ITEMS;
+export const ITEM_IDS = Object.keys(ITEMS) as ItemId[];
+export const item = (id: ItemId): Item => ITEMS[id];
+export type Stack = { id: ItemId; n: number };
+
+/** How likely each kind is against the others, once there is anything at all. */
+const USUAL: Record<Kind, number> = { ammo: 24, food: 23, water: 15, medic: 11, clothes: 21, melee: 4, handgun: 2 };
+/** Who they were. `luck`: how often they have anything on them; `more`: what they are likelier to have. */
+export const LIVES = {
+  neighbor: { share: 40, luck: 0.26, more: { food: 1.4, clothes: 1.3 } }, hiker: { share: 20, luck: 0.36, more: { water: 2.5, food: 1.5, medic: 1.5, ammo: 0.4 } }, hunter: { share: 14, luck: 0.38, more: { ammo: 3, melee: 2, handgun: 1.5, medic: 0.5 } },
+  worker: { share: 18, luck: 0.3, more: { melee: 3, clothes: 1.6, water: 1.3, ammo: 0.5 } }, nurse: { share: 8, luck: 0.42, more: { medic: 6, ammo: 0.3, melee: 0.3, handgun: 0.3 } },
+} as const satisfies Record<string, { share: number; luck: number; more: Partial<Record<Kind, number>> }>;
+export type Life = keyof typeof LIVES;
+/** The chance of a second thing, for one that has a first. */
+const SECOND = 0.12;
+
+const draw = <T>(from: [T, number][], rnd: () => number): T => { let r = rnd() * from.reduce((s, [, w]) => s + w, 0); for (const [v, w] of from) if ((r -= w) < 0) return v; return from[from.length - 1][0]; };
+/** Decides what each one carries, and remembers the last few finds so the same thing does not keep turning up. */
+export class Pockets {
+  private recent: ItemId[] = [];
+  constructor(private rnd: () => number = Math.random) {}
+  life(): Life { return draw((Object.keys(LIVES) as Life[]).map((l) => [l, LIVES[l].share]), this.rnd); }
+  of(life: Life): Stack[] {
+    const { luck, more } = LIVES[life] as { luck: number; more: Partial<Record<Kind, number>> }, out: Stack[] = [];
+    if (this.rnd() >= luck) return out;
+    do {
+      const kind = draw((Object.keys(USUAL) as Kind[]).map((k) => [k, USUAL[k] * (more[k] ?? 1)]), this.rnd), id = draw(ITEM_IDS.filter((i) => ITEMS[i].kind === kind).map((i) => [i, (i === 'kit' ? 0.2 : 1) * (this.recent.includes(i) ? 0.15 : 1)]), this.rnd);
+      if (out.some((s) => s.id === id)) break;
+      const [a, b] = item(id).few ?? [1, 1];
+      out.push({ id, n: a + Math.floor(this.rnd() * (b - a + 1)) });
+      this.recent.push(id); if (this.recent.length > 8) this.recent.shift();
+    } while (out.length < 2 && this.rnd() < SECOND);
+    return out;
+  }
+}
+
+/** How many of one thing fit in one place, and how many places there are. */
+const STACK: Record<Kind, number> = { ammo: 60, food: 4, water: 3, medic: 3, clothes: 1, melee: 1, handgun: 1 };
+export const PLACES = 12;
+export class Pack {
+  readonly stacks: Stack[] = [];
+  /** Puts in what fits. How many did not. */
+  add({ id, n }: Stack): number {
+    const most = STACK[ITEMS[id].kind];
+    for (const s of this.stacks) if (s.id === id) { const k = Math.min(n, most - s.n); s.n += k; n -= k; }
+    while (n > 0 && this.stacks.length < PLACES) { const k = Math.min(n, most); this.stacks.push({ id, n: k }); n -= k; }
+    return n;
+  }
+  take(id: ItemId): boolean { const i = this.stacks.findIndex((s) => s.id === id); if (i < 0) return false; if (--this.stacks[i].n <= 0) this.stacks.splice(i, 1); return true; }
+  /** The best thing to use on this much missing health: the smallest that is enough, or else the biggest. */
+  remedy(missing: number): ItemId | null {
+    const all = this.stacks.map((s) => s.id).filter((i) => item(i).heals).sort((a, b) => item(a).heals! - item(b).heals!);
+    return all.find((i) => item(i).heals! >= missing) ?? all.at(-1) ?? null;
+  }
+}
+export const told = (s: Stack) => (s.n > 1 ? `${ITEMS[s.id].name} x${s.n}` : ITEMS[s.id].name);

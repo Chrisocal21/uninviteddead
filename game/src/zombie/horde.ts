@@ -1,0 +1,244 @@
+/** The stragglers in town: their bodies, where they turn up, and how they move. The models and moves are Chris's, made with Meshy. */
+import * as THREE from 'three/webgpu';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { letGo } from '../body/fall';
+import type { Ragdoll } from '../body/ragdoll';
+import { Rig, type Joint } from '../body/rig';
+import type { Vec } from '../gun/cast';
+import type { Pt } from '../land/valley/types';
+import { Pockets, type Stack } from '../loot/loot';
+import { BODY, WALK, Walker, type Ground } from '../player/walker';
+import { gait, lurch, roundOf, styleOf, type Foot, type Style } from './gait';
+import { HEADSHOT, HEARD, Mind, canSee, struck } from './mind';
+import type { Route } from './route';
+
+/** How many there are, how tall (m), and how near and far from you they turn up (m). */
+const COUNT = 8, TALL = 1.78, FROM = 45, TO = 105;
+/** Further than this from you, one is taken away and turns up somewhere else (m). The dead lie this long (s). */
+const GONE = 150, LIE = 40;
+/** The moves. The shamble's legs, back and arms are worked out in `gait.ts`; its clip only keeps the rest from being stiff. The run has the speed it was made for (m/s). */
+const PACES = { Idle: 0, Zombie_Walk: 0.78, Zombie_Run: 4.6 };
+const ONCE = { Attack: 1, Hit: 1.1 }; // how fast they play
+type Loop = keyof typeof PACES; type Once = keyof typeof ONCE; type Move = Loop | Once;
+const LOOPS = Object.keys(PACES) as Loop[], MOVES = [...LOOPS, ...(Object.keys(ONCE) as Once[])];
+const X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1);
+const LEGS: Joint[] = ['LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot'], ARMS: Joint[] = ['LeftArm', 'LeftForeArm', 'LeftHand', 'RightArm', 'RightForeArm', 'RightHand'];
+/** What a bullet or a blow does to a body: where, which way (one metre long), and how hard (m/s). */
+export type Blow = { at: Vec; d: Vec; push: number };
+
+type One = {
+  mind: Mind; walker: Walker; object: THREE.Object3D; mixer: THREE.AnimationMixer; moves: Record<Move, THREE.AnimationAction>; /** How much of each move shows. */ mix: Record<Move, number>; rig: Rig; /** A foot when flat: how high the ankle is (m), and how the foot falls from it to the toes. */ sole: { ankle: number; fall: number }; mesh: THREE.Mesh;
+  head: THREE.Vector3; sees: boolean; look: number; here: boolean; reach: number; pace: number; /** Rounds of its feet so far. */ round: number; style: Style; doll: Ragdoll | null; /** What it has on it, once dead and until searched. */ holds: Stack[] | null; stuck: number; groan: number; /** Seconds of being pushed back still to go. */ shoved: number;
+};
+export type You = { x: number; z: number; y: number; eye: Vec; facing: Vec; /** How far off your steps are heard (m). */ loud: number; down: boolean };
+export type HordeOptions = {
+  ground(body: () => Walker): Ground; route: Route;
+  /** May one turn up here: near buildings, on open ground? */
+  fits(x: number, z: number): boolean;
+  /** Is there nothing between these two? */
+  open(a: Vec, b: Vec): boolean;
+  bitten(from: Pt): void; groan(at: Pt): void;
+};
+
+export async function createHorde(o: HordeOptions) {
+  const file = (n: string) => new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}assets/zombies/${n}.glb`), [bodyA, bodyB, moves] = await Promise.all(['walker', 'walker2', 'moves'].map(file));
+  const bodies = [bodyA, bodyB], object = new THREE.Group(), all: One[] = [], turn = new THREE.Quaternion(), frame = new THREE.Quaternion(), whole = new THREE.Quaternion();
+  object.name = 'zombies';
+  const clip = (n: string) => { const c = moves.animations.find((a) => a.name === n); if (!c) throw new Error(`no zombie move called ${n}`); return c; };
+  // washed out and dirtied a little differently, so they are not all the same two men
+  const looks = bodies.map((b) => { const made = (b.scene.getObjectByProperty('isSkinnedMesh', true) as THREE.SkinnedMesh).material as THREE.MeshStandardMaterial; return ['#cfd0c4', '#b9b3a2', '#a9b3ae', '#c4ae9c'].map((c) => { const m = made.clone(); m.color.set(c); return m; }); });
+  for (let i = 0; i < COUNT; i++) {
+    const body = clone(bodies[i % 2].scene), holder = new THREE.Group(), mixer = new THREE.AnimationMixer(body), mesh = body.getObjectByProperty('isSkinnedMesh', true) as THREE.Mesh, rnd = Math.random;
+    body.scale.setScalar((TALL / 0.9487) * (0.95 + 0.1 * rnd())); body.rotation.y = Math.PI; // the model faces the other way from a walker
+    mesh.material = looks[i % 2][(i >> 1) % 4]; mesh.frustumCulled = false; mesh.receiveShadow = true;
+    holder.add(body); holder.visible = false; object.add(holder);
+    const play = Object.fromEntries(MOVES.map((n) => { const a = mixer.clipAction(clip(n)).play(); a.setEffectiveWeight(n === 'Idle' ? 1 : 0); if (n in ONCE) a.timeScale = 0; else a.time = rnd() * a.getClip().duration; return [n, a]; })) as One['moves'];
+    const mix = Object.fromEntries(MOVES.map((n) => [n, n === 'Idle' ? 1 : 0])) as One['mix'];
+    const rig = new Rig(body), f = new THREE.Vector3(), b = new THREE.Vector3();
+    body.updateMatrixWorld(true); rig.at('LeftFoot', f); rig.at('LeftToeBase', b); // as it was made: standing flat
+    const sole = { ankle: f.y, fall: (f.y - b.y) / Math.hypot(f.x - b.x, f.z - b.z) };
+    const one: One = { mind: new Mind('walker', rnd), walker: null as never, object: holder, mixer, moves: play, mix, rig, sole, mesh, head: new THREE.Vector3(), sees: false, look: rnd() * 0.3, here: false, reach: 0, pace: 0, round: rnd(), style: styleOf(rnd), doll: null, holds: null, stuck: 0, groan: 3 + rnd() * 15, shoved: 0 };
+    one.walker = new Walker(o.ground(() => one.walker));
+    all.push(one);
+  }
+
+  /** Turn a bone about one of the body's own axes: x tips forward, z tips sideways. */
+  const bend = (one: One, b: Joint, axis: THREE.Vector3, angle: number) => {
+    if (Math.abs(angle) < 1e-3) return;
+    const bone = one.rig.bones[b];
+    bone.parent!.getWorldQuaternion(frame).invert().multiply(whole); // the body's axes, as the bone's parent sees them
+    turn.setFromAxisAngle(axis, angle);
+    bone.quaternion.premultiply(turn.premultiply(frame).multiply(frame.invert()));
+  };
+
+  const place = (one: One, x: number, z: number) => {
+    one.mind = new Mind(Math.random() < 0.2 ? 'jogger' : 'walker', Math.random);
+    one.walker.place(x, z, Math.random() * Math.PI * 2);
+    one.rig.back(); one.doll = null; one.holds = null; one.style = styleOf(Math.random);
+    one.here = one.object.visible = true; one.sees = false; one.reach = one.pace = one.stuck = 0; one.object.rotation.set(0, 0, 0, 'YXZ'); for (const n of MOVES) one.mix[n] = n === 'Idle' ? 1 : 0;
+  };
+  /** Try one spot for one that is missing: never where you could see it appear. */
+  const arrive = (you: You, near: number) => {
+    const one = all.find((k) => !k.here);
+    if (!one) return;
+    const a = Math.random() * Math.PI * 2, r = near + Math.random() * (TO - near), x = you.x + Math.cos(a) * r, z = you.z + Math.sin(a) * r;
+    if (!o.fits(x, z)) return;
+    const y = one.walker['ground'].heightAt(x, z), ahead = (x - you.x) * you.facing.x + (z - you.z) * you.facing.z > 0.4 * r;
+    if (ahead && o.open(you.eye, { x, y: y + 1.6, z })) return;
+    place(one, x, z);
+  };
+
+  const v = new THREE.Vector3(), aim = new THREE.Vector3(), fore = new THREE.Vector3(), left = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+  /** How far each foot is to the side (m). */
+  const APART = 0.1;
+  /** A direction in the body's own terms: to its left, up, and ahead. */
+  const own = (out: THREE.Vector3, l: number, u: number, a: number) => out.copy(left).multiplyScalar(l).addScaledVector(UP, u).addScaledVector(fore, a).normalize();
+  const step = (one: One, side: 1 | -1, f: Foot, lame: boolean) => {
+    const { rig, walker: w, style, sole } = one, S = side > 0 ? 'Left' : 'Right', out = lame ? 0.35 + 0.25 * style.drag : 0.12;
+    // where the ankle goes: over the ground that is really there
+    aim.set(w.x, 0, w.z).addScaledVector(left, side * (APART + (lame ? 0.03 : 0))).addScaledVector(fore, f.ahead);
+    const ground = Math.max(w.y - 0.3, Math.min(w.y + 0.3, w['ground'].heightAt(aim.x, aim.z, w.y + 0.3)));
+    aim.y = ground + sole.ankle + f.up + Math.sin(f.tip) * 0.13;
+    rig.reach(`${S}UpLeg`, `${S}Leg`, `${S}Foot`, aim, v.copy(fore).addScaledVector(left, side * out * 0.6));
+    rig.point(`${S}Foot`, `${S}ToeBase`, own(v, side * out, -sole.fall - Math.sin(f.tip) * 1.1, Math.cos(f.tip)));
+  };
+
+  const pose = (one: One, dt: number) => {
+    const { mind, walker: w, rig, style, mix } = one, turned = one.object;
+    if (one.doll) { // nobody in there now
+      if (!one.doll.still) { one.doll.update(dt); turned.updateMatrixWorld(true); rig.drape(); }
+      turned.position.y = w.y - Math.max(0, mind.time - LIE + 4) * 0.12;
+      return;
+    }
+    const ease = 1 - Math.exp(-dt * 6);
+    one.pace += (w.speed - one.pace) * ease;
+    one.reach += ((mind.state === 'hunt' ? 1 : 0) - one.reach) * (1 - Math.exp(-dt * 2.5));
+    const round = roundOf(style, one.pace);
+    one.round += (w.speed * dt) / round;
+    // the move that fits, and a quick blend over to it
+    const once: Once | null = mind.state === 'strike' ? 'Attack' : mind.state === 'reel' ? 'Hit' : null;
+    const now: Move = once ?? (one.pace < 0.12 ? 'Idle' : one.pace < 2.5 ? 'Zombie_Walk' : 'Zombie_Run'), swap = 1 - Math.exp(-dt * (once ? 16 : 7));
+    let sum = 0;
+    for (const n of MOVES) sum += mix[n] += ((n === now ? 1 : 0) - mix[n]) * swap;
+    for (const n of MOVES) { mix[n] /= sum; one.moves[n].setEffectiveWeight(mix[n]); }
+    one.moves.Idle.timeScale = 0.6; one.moves.Zombie_Walk.timeScale = 0.5; one.moves.Zombie_Run.timeScale = Math.min(1.5, one.pace / PACES.Zombie_Run);
+    if (once) one.moves[once].time = Math.min(one.moves[once].getClip().duration - 1e-3, mind.time * ONCE[once]);
+    rig.back(); one.mixer.update(dt); rig.keep();
+    turned.position.set(w.x, w.y, w.z); turned.rotation.y = w.yaw;
+    turned.updateWorldMatrix(true, true);
+    turned.children[0].getWorldQuaternion(whole);
+    fore.set(0, 0, 1).applyQuaternion(whole); left.set(1, 0, 0).applyQuaternion(whole);
+    const walking = mix.Zombie_Walk, running = mix.Zombie_Run, loose = mix.Idle + walking + running, t = performance.now() / 1000 + style.step * 90, g = gait(one.round, round, style), slow = Math.sin(t * 0.9), after = one.reach;
+    // the back: bent over, thrown about by the bad leg
+    const over = style.hunch * (0.75 * mix.Idle + walking + 0.7 * running + 0.35 * mix.Attack), roll = -style.bad * (g.roll * walking + (0.07 + 0.03 * slow) * mix.Idle);
+    bend(one, 'Spine', X, over * 0.45 + g.pitch * walking); bend(one, 'Spine', Z, roll); bend(one, 'Spine1', X, over * 0.3); bend(one, 'Spine2', X, over * 0.3); bend(one, 'Spine2', Z, -roll * 0.5);
+    // the head hangs, until there is something to look at; then it comes up and leads
+    bend(one, 'Neck', X, (0.3 * (1 - after) - over * 0.55 * after + 0.05 * slow) * loose); bend(one, 'Head', X, (0.22 * (1 - after) - over * 0.3 * after - g.pitch * 0.6 * walking) * loose);
+    bend(one, 'Neck', Z, style.loll * 0.45 * loose); bend(one, 'Head', Z, (style.loll * (0.7 + 0.2 * slow) + g.roll * 0.6 * walking) * loose);
+    // the hips sink onto the bad leg
+    const hips = rig.bones.Hips;
+    v.setFromMatrixPosition(hips.matrixWorld).addScaledVector(UP, -g.drop * walking).addScaledVector(left, -style.bad * g.over * walking);
+    hips.position.copy(hips.parent!.worldToLocal(v));
+    turned.updateMatrixWorld(true);
+    if (walking > 0.02) { step(one, style.bad === 1 ? 1 : -1, g.bad, true); step(one, style.bad === 1 ? -1 : 1, g.good, false); rig.only(LEGS, walking); }
+    // arms: dead weight, swinging late, with one or both coming up when it is after you
+    if (loose > 0.02) {
+      const swing = Math.sin((one.round - 0.2) * Math.PI * 2) * (0.1 * walking + 0.35 * running);
+      ([['Left', 1], ['Right', -1]] as const).forEach(([S, k], i) => {
+        const up = after * style.arms[i], mine = swing * k + 0.03 * Math.sin(t * (1.3 + 0.3 * i));
+        rig.point(`${S}Arm`, `${S}ForeArm`, own(v, k * (0.24 - 0.1 * up), -1 + 1.0 * up, 0.12 + mine + 1.1 * up));
+        rig.point(`${S}ForeArm`, `${S}Hand`, own(v, k * (0.06 - 0.12 * up), -1 + 1.12 * up, 0.3 + mine * 1.4 + 0.9 * up));
+        rig.point(`${S}Hand`, `${S}HandMiddle4`, own(v, k * 0.02, -1 + 0.35 * up, 0.25 + 0.5 * up)); // limp at the wrist
+      });
+      rig.only(ARMS, loose * (1 - 0.25 * running));
+    }
+    turned.updateMatrixWorld(true);
+    rig.at('Head', one.head); one.head.y += 0.07; one.head.addScaledVector(fore, 0.03);
+  };
+
+  /** It drops: from just as it stood, with what was moving it and what hit it. */
+  const pockets = new Pockets();
+  const drop = (one: One, blow: Blow | null, head: boolean) => {
+    const { walker: w, rig } = one;
+    one.object.updateMatrixWorld(true);
+    one.doll = letGo(rig, w, { x: -Math.sin(w.yaw) * one.pace, y: 0, z: -Math.cos(w.yaw) * one.pace }, w['ground'], head ? 0.1 : 0.3 + 0.35 * Math.random());
+    if (blow) one.doll.hit(blow.at, { x: blow.d.x * blow.push, y: blow.d.y * blow.push * 0.5, z: blow.d.z * blow.push });
+    rig.limp(one.doll); rig.drape();
+    one.holds = pockets.of(pockets.life());
+  };
+
+  return {
+    object, all,
+    /** Put them round you as you arrive. */
+    begin(you: You) { for (const k of all) { k.here = k.object.visible = false; } for (let i = 0; i < 400; i++) arrive(you, 28); },
+    /** One of each body in view while the shaders are made. */
+    show(on: boolean, at: Vec) { for (const k of all.slice(0, 2)) { k.object.visible = on || k.here; if (on) { k.object.position.set(at.x, at.y, at.z); k.mesh.castShadow = true; } } },
+    update(dt: number, you: You, shot: boolean) {
+      for (let i = 0; i < 4; i++) arrive(you, FROM);
+      o.route.update(you);
+      for (const one of all) {
+        if (!one.here) continue;
+        const { mind, walker: w } = one, d = Math.hypot(w.x - you.x, w.z - you.z), facing = { x: -Math.sin(w.yaw), z: -Math.cos(w.yaw) };
+        if (d > GONE || (mind.state === 'dead' && mind.time > LIE)) { one.here = one.object.visible = false; continue; }
+        if ((one.look -= dt) <= 0 && mind.state !== 'dead') { one.look = 0.25; one.sees = !you.down && canSee(w, facing, you) && o.open({ x: w.x, y: w.y + 1.6, z: w.z }, you.eye); }
+        const heard = !you.down && d < (shot ? HEARD.shot : you.loud);
+        if (mind.update(dt, { me: w, you, sees: one.sees, noise: heard ? { x: you.x, z: you.z } : null, over: you.down })) o.bitten(w);
+        if (mind.state !== 'dead') {
+          if ((one.groan -= dt) <= 0) { one.groan = (mind.state === 'hunt' ? 4 : 12) + Math.random() * 9; o.groan(w); }
+          let to = mind.goal;
+          if (to && mind.state === 'hunt' && !o.route.clear(w, to)) to = o.route.step(w) ?? to;
+          let forward = 0;
+          const face = mind.state === 'strike' ? you : to;
+          if (face) {
+            let x = face.x - w.x, z = face.z - w.z; const L = Math.hypot(x, z) || 1; x /= L; z /= L;
+            for (const k of all) if (k !== one && k.here && k.mind.state !== 'dead') { const a = w.x - k.walker.x, b = w.z - k.walker.z, e = Math.hypot(a, b); if (e < 0.9 && e > 1e-3) { x += (a / e) * (0.9 - e) * 1.6; z += (b / e) * (0.9 - e) * 1.6; } } // give each other room
+            const want = Math.atan2(-x, -z), off = Math.atan2(Math.sin(want - w.yaw), Math.cos(want - w.yaw));
+            w.yaw += Math.sign(off) * Math.min(Math.abs(off), dt * (mind.state === 'wander' ? 1.8 : 4));
+            forward = (mind.pace / WALK) * Math.max(0.15, Math.cos(off)) * one.style.speed * (mind.pace < 2.5 ? lurch(one.round, one.style) : 1);
+          }
+          let strafe = 0;
+          if ((one.shoved -= dt) > 0) { const L = d || 1, ax = (w.x - you.x) / L, az = (w.z - you.z) / L, s = Math.sin(w.yaw), c = Math.cos(w.yaw); forward = -0.6 * (ax * s + az * c); strafe = 0.6 * (ax * c - az * s); }
+          w.update(dt, { forward, strafe, run: false, crouch: false, jump: false });
+          // walking on the spot against something: give this up
+          one.stuck = forward > 0.05 && w.speed < mind.pace * 0.15 ? one.stuck + dt : 0;
+          if (one.stuck > 2 && mind.state === 'wander') { mind.goal = null; one.stuck = 0; }
+          if (d < BODY * 2 && d > 1e-3 && !you.down) { w.x = you.x + ((w.x - you.x) / d) * BODY * 2; w.z = you.z + ((w.z - you.z) / d) * BODY * 2; }
+        }
+        one.mesh.castShadow = d < 60;
+        pose(one, dt);
+      }
+    },
+    /** A vehicle, or anything as big, runs one down at `v` (m/s). */
+    runDown(one: One, v: Vec) { if (one.mind.state !== 'dead') { one.mind.hurt(1e9, one.walker); drop(one, null, false); } one.doll!.throw(v); },
+    /** The first one a bullet meets before `range`. */
+    hit(from: Vec, d: Vec, range: number) {
+      let best: { distance: number; head: boolean; one: One } | null = null;
+      for (const one of all) if (one.here && one.mind.state !== 'dead') { const s = struck(from, d, one.object.position, one.head); if (s && s.distance < (best?.distance ?? range)) best = { ...s, one }; }
+      return best;
+    },
+    /** The nearest body here that nobody has searched. */
+    fallen(at: Vec, reach: number): One | null {
+      let best: One | null = null, near = reach;
+      for (const one of all) if (one.here && one.doll && one.holds) { const w = one.doll.at('waist'), d = Math.hypot(w.x - at.x, w.z - at.z) + Math.abs(w.y - at.y) * 0.3; if (d < near) { near = d; best = one; } }
+      return best;
+    },
+    /** The nearest one in front of you within arm's reach. */
+    near(from: Vec, d: Vec, reach: number) {
+      let best: { distance: number; head: boolean; one: One } | null = null;
+      for (const one of all) if (one.here && one.mind.state !== 'dead') {
+        const x = one.object.position.x - from.x, z = one.object.position.z - from.z, L = Math.hypot(x, z), flat = Math.hypot(d.x, d.z) || 1;
+        if (L < (best?.distance ?? reach) && Math.abs(one.object.position.y - from.y) < 2.4 && x * d.x + z * d.z > 0.7 * L * flat && o.open(from, { x: one.object.position.x, y: one.object.position.y + 1.3, z: one.object.position.z })) best = { distance: L, head: false, one };
+      }
+      return best;
+    },
+    /** True if that was the end of it. */
+    hurt({ one, head }: { one: One; head: boolean }, damage: number, you: You, blow: Blow | null = null, shove = false): boolean {
+      const end = one.mind.hurt(damage * (head ? HEADSHOT : 1), you, shove);
+      if (shove) one.shoved = 0.28;
+      if (end) drop(one, blow, head);
+      return end;
+    },
+  };
+}
+export type Horde = Awaited<ReturnType<typeof createHorde>>;

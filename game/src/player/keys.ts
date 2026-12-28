@@ -1,0 +1,46 @@
+/** Which key does what, and changing it. Pure rules, no page. A key is its `KeyboardEvent.code`, or Mouse0 to Mouse4, WheelUp, WheelDown. */
+export const ACTIONS = {
+  forward: ['Walk forward', 'KeyW', 'ArrowUp'], back: ['Walk back', 'KeyS', 'ArrowDown'], left: ['Step left', 'KeyA', 'ArrowLeft'], right: ['Step right', 'KeyD', 'ArrowRight'],
+  run: ['Run', 'ShiftLeft', 'ShiftRight'], jump: ['Jump, climb', 'Space', ''], crouch: ['Crouch', 'KeyC', ''], crawl: ['Crawl', 'KeyZ', ''],
+  leanLeft: ['Lean left', 'KeyQ', ''], leanRight: ['Lean right', 'KeyE', ''],
+  fire: ['Fire', 'Mouse0', ''], aim: ['Aim', 'Mouse2', ''], bash: ['Hit with the gun', 'KeyV', 'Mouse1'], reload: ['Reload', 'KeyR', ''],
+  swap: ['Other gun', 'WheelDown', 'WheelUp'], pistol: ['Pistol', 'Digit1', ''], shotgun: ['Shotgun', 'Digit2', ''],
+  search: ['Search a body', 'KeyG', ''], heal: ['Patch yourself up', 'KeyH', ''], pack: ['Look in your pack', 'Tab', ''], double: ['Show your double', 'KeyB', ''],
+  travel: ['Go to the next place', 'KeyN', ''], later: ['Three hours later', 'KeyT', ''], fly: ['Fly, and land', 'KeyF', ''], speed: ['Speed test', 'F9', ''],
+} as const;
+export type Action = keyof typeof ACTIONS;
+export type Binds = Record<Action, [string, string]>;
+export const ALL = Object.keys(ACTIONS) as Action[];
+export const standard = () => Object.fromEntries(ALL.map((a) => [a, [ACTIONS[a][1], ACTIONS[a][2]]])) as Binds;
+
+/** Why a key cannot be used, or null. */
+export function refused(code: string): string | null {
+  if (/^Control/.test(code)) return 'Ctrl with W closes the browser tab, so Ctrl cannot be used.';
+  if (/^(Meta|OS)/.test(code)) return 'The Windows key belongs to Windows.';
+  return code === 'Escape' || code === '' ? 'Esc opens the menu.' : null;
+}
+/** Put `code` on an action. Whatever had it before loses it, and is named. An empty code clears the slot. */
+export function rebind(binds: Binds, action: Action, slot: 0 | 1, code: string): { binds: Binds; taken: Action | null } {
+  const next = structuredClone(binds); let taken: Action | null = null;
+  if (code) for (const a of ALL) for (const s of [0, 1] as const) if (next[a][s] === code) { next[a][s] = ''; if (a !== action) taken = a; }
+  next[action][slot] = code;
+  return { binds: next, taken };
+}
+export const actionOf = (binds: Binds, code: string) => ALL.find((a) => binds[a].includes(code)) ?? null;
+
+/** What was saved, as far as it still makes sense. */
+export function restore(saved: unknown): Binds {
+  const binds = standard();
+  const got = (saved && typeof saved === 'object' ? saved : null) as Record<string, unknown> | null, seen = new Set<string>();
+  if (!got) return binds;
+  // the saved keys first, so a newer action's usual key cannot push one of them off
+  for (const a of ALL) { const v = got[a]; if (Array.isArray(v)) binds[a] = [0, 1].map((s) => { const c = v[s]; if (typeof c !== 'string' || !c || refused(c) || seen.has(c)) return ''; seen.add(c); return c; }) as [string, string]; }
+  for (const a of ALL) if (!Array.isArray(got[a])) binds[a] = binds[a].map((c) => (seen.has(c) ? '' : c)) as [string, string];
+  return binds;
+}
+
+const NAMES: Record<string, string> = {
+  Mouse0: 'Click', Mouse1: 'Middle click', Mouse2: 'Right click', Mouse3: 'Mouse back', Mouse4: 'Mouse forward', WheelUp: 'Wheel up', WheelDown: 'Wheel down', ShiftLeft: 'Shift', ShiftRight: 'Right Shift', AltLeft: 'Alt', AltRight: 'Right Alt',
+  ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', Backquote: '`', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', CapsLock: 'Caps Lock',
+};
+export const nameOf = (code: string) => NAMES[code] ?? code.replace(/^(Key|Digit)/, '').replace(/^Numpad/, 'Numpad ');

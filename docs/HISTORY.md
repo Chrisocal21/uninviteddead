@@ -11,3 +11,11 @@
 | Dec 28, 2026 | Initial working title was Wipe Your Feet. Keep that phrase on the in-world doormat. The earlier preliminary search was for that former name, not the new name. |
 | Dec 28, 2026 | Chris selected **Uninvited Dead** as the working title. Tagline: The neighbors are coming over. Final name availability is not verified (task 9.3). |
 | Dec 28, 2026 | ChatGPT completed the document-only planning review and incorporated five corrections. No code, performance tests, source audits, title searches or license checks were performed in this review. |
+| Dec 28, 2026 | The first walkable square of Concrete, WA was built from public map data. Then the woods were replanted as Northwest forest, and collision was fixed for roads, buildings, bridges, trees and logs. |
+| Dec 28, 2026 | Roads redone from the aerial photo and land survey, buildings lined up with them, lane lines added. Census road data is no longer used. |
+| Dec 28, 2026 | Town built on the real outlines with worn textures, sidewalks and one shop to go into. Pistol, double barrel shotgun, hands and gun sounds brought over from Zombie Siege. `assets-inbox/` added for Chris to drop files in. Rain put off. |
+| Dec 28, 2026 | Chris made a zombie in Meshy. He is in the town: he wanders, hunts by sight and sound, and can be shot. |
+| Dec 28, 2026 | Chris made a reusable man in Meshy with seven moves, and a second zombie from him. Both zombies share those moves in the game. |
+| Dec 28, 2026 | Gun handling and movement built: bash, lean, crawl, climb, recoil, and a settings screen for every key. |
+| Dec 28, 2026 | Bodies fall as dead weight with human joints, and zombies shamble on a bad leg instead of striding. |
+| Dec 28, 2026 | The body other players will see was built, with a double to try it on. Zombies can be searched, and there is a pack for what they carry. |

@@ -5,9 +5,102 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 28, 2026
-**Now:** 0.0 landing page is built and waiting for Chris to look at it. Next is 0.1.
+**Now, first (Chris, Dec 28, 2026):** Phase H, gun handling and movement. No new Meshy moves or bodies until H.1 is felt and the move list is fixed.
+**Under it:** Phase M, the map, which Chris moved to the front (Dec 28, 2026). M.1 is built and waiting for him to walk it. Task 0.0 is waiting for his look. Tasks 0.1 to 0.8 are on hold.
 
 **Tick a box only when it works in the game and Chris has seen it.** Phase 0 and 1 are written out in full. Later phases get written out when we reach them.
+
+## Phase H: Handling and movement (top of the list)
+
+Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for him to try the one before.
+
+### [x] H.1 How you move and handle a gun, in first person
+- **Built Dec 28, 2026:** gun bash with a push back, leaning (walls stop it), crawling, climbing up to 2.25 m and going over thin things, gun lowered at a run and pulled up at a wall, recoil that settles, an unsteady aim, shots that stray more when you move, and a crosshair that shows it.
+- Every key can be changed in Settings on the front page (`game/src/player/keys.ts`, `settings.ts`). Ctrl is refused: Ctrl and W closes the tab.
+- Climbable now: the roadblock on Main Street (`roadblock.ts`), the crates, counter and low shelves in the shop, logs and boulders. Building walls and bridge rails are not.
+- Rules: `player/stance.ts`, `player/walker.ts`, `world/climbs.ts`, `gun/rules.ts`. Tests in `tests/moves.test.ts`. `player/state.ts` is the one record for H.3.
+- Rules as pure functions with tests. No new art needed.
+- Chris played it, Dec 28, 2026: "feels good"
+
+### [ ] H.2 How bodies fall
+- Dead weight, but human: the body goes limp over a moment, knees and hips first, joints bend only as far as a person's, and it settles on slopes, steps and walls. Never a stiff plank.
+- The shot matters: where it hit and from which side
+- A vehicle or blast may throw the body like a crash dummy
+- The same system for zombies and players
+- **Built Dec 28, 2026, waiting for Chris to see it:** `body/ragdoll.ts` (the rules: 17 weights, joint limits, muscles that let go in turn), `body/rig.ts` (bones follow it), tests in `tests/body.test.ts`. A shot in the head drops one at once; elsewhere the knees go first.
+- `horde.runDown()` throws a body for a vehicle. No vehicle uses it yet. Your own fall uses the same rules, seen from where your head is.
+- The walk is worked out too (`zombie/gait.ts`): a bad leg that drags, planted feet, a bent back, uneven pace. Every one is different. The death clips and the hiker's walk are out of the game.
+
+### [ ] H.3 The body others see
+- One small record says what a player is doing (place, aim, stance, lean, gun, action). It drives both your own view and the body others see, so they always match.
+- Legs and upper body move separately: run while reloading, aim while crouched
+- Tested with a second, copied player beside you, before any internet code
+- Ends with one fixed list of moves for one Meshy batch
+- **Built Dec 28, 2026, waiting for Chris to see it:** `player/figure.ts` works the whole body out from `PlayerState`: stand, aim, crouch, crawl, walk to sprint in any direction, lean, reload, bash, climb, jump, fall. No clips, so there is nothing to order from Meshy for this.
+- B brings up your double. It copies you from the same small packets another computer would get, 20 a second (`player/wire.ts`). Tests in `tests/player.test.ts`.
+- Six bodies on screen made no difference to the frame time on Chris's computer.
+
+### [ ] H.5 What they carry
+- Always a gamble. Usually nothing or one small thing: ammo, clothes, medic supplies, low handguns, melee weapons, food, water. Each zombie had its own life, so each has its own odds, and the last few finds do not come up again soon.
+- **Built Dec 28, 2026, waiting for Chris to see it:** `loot/loot.ts`, tests in `tests/loot.test.ts`. G searches a body, Tab shows the pack (12 places), H uses a medic item. What does not fit stays on the body.
+- Works now: medic items heal. Only kept in the pack for now: ammo (the guns still never run out), clothes, food, water, melee weapons and handguns.
+- [ ] Taking clothes changes how the body looks. Needs a zombie in an undershirt and shorts (never nude), on the same skeleton.
+- [ ] **Later, not now:** 1 time in 100, a key to a "dungeon". Not designed and not in the code.
+
+### [ ] H.4 Playing together
+- Not designed yet: how many players, who hosts, and what it costs. One machine must decide what the zombies do.
+
+## Phase M: The map
+
+The real land around Concrete, Washington. The game is in `game/`. Start it with `pnpm dev` there, then open `localhost:3000` (Chris's choice, so not at the same time as Least Concern).
+
+### [ ] M.1 The first square, on foot
+- **Who:** `[claude]`
+- 1.6 km at true size: real hills, rivers, roads, woods and mountains around it. 248 buildings and two bridges stand in as plain shapes.
+- **Done when:** Chris has walked it and pressed F9 on the laptop
+- **Speed:** Chris's own browser showed 89 fps at 100% sharp on Main Street after the road work (Low). With the town, sidewalks and guns in, test pictures on Low read 56 to 132 fps, and Medium 46 to 71 fps at about 70% sharp. Confirm with F9.
+- **Measured by Claude in a hidden Chrome at 1536 x 776 on Low:** (before the road work) 57 to 89 fps in six places with the new woods (lowest in Deep Woods). Medium is too slow for now. Not yet measured by Chris.
+
+### [ ] M.2 Better woods
+- **Who:** `[claude]`, started Dec 28, 2026
+- Built: tall Douglas fir and hemlock, sword ferns, salal, vine maple, moss on bark and ground, fallen logs, old stumps, dead standing trees, mist under the trees
+- Also fixed: roads ran under buildings, trees grew on roads and against walls, hidden trees blocked the way on Low, bridge rails did not stop you. You can jump up on logs and rocks.
+- Roads redone (Dec 28, 2026): traced over the aerial photo and land survey instead of the Census lines, which were 3 to 8 m off. Buildings moved 2 m east and 3 m north to match. No road or gravel edge touches a building, and the map builder refuses to build one that does. Lane lines added.
+- Still to do: rain (Chris put it off, Dec 28, 2026)
+- **Done when:** Chris has walked it and said yes
+
+### [ ] M.3 A real town
+- Real models on the building outlines, starting with one you can go in
+
+**Done so far (Dec 28, 2026):**
+
+- Sidewalks on streets with buildings, paved fronts at shops, and a path from each house door. Four tight streets were narrowed. The highway has no sidewalk. Rules in `game/src/world/plots.ts`.
+- All 249 outlines have worn buildings with made-up fronts: windows, doors, porches, awnings, roofs. Drawn by `fronts.ts`, `town.ts`, `worn.ts`, `kit.ts`.
+- One shop on Main Street you can walk through, front to back (`shop.ts`).
+
+**Still open:** more buildings to go into, things to find in them, furniture and street clutter.
+
+### [~] M.3b Guns, brought forward because Chris asked
+
+- From Zombie Siege: a pistol and a double barrel shotgun (both drawn in code), hands, reloads, aiming, flash, bullet marks and sounds. Code in `game/src/gun`; the rules are in `rules.ts` and `cast.ts`, with tests.
+- Click fires, right click aims, R reloads, Q or the wheel swaps.
+- Spare rounds never run out until there are some to find (`game/src/main.ts`).
+- **Left out:** the Glock with arms (store license), the AK and the pump shotgun (source not confirmed). The repo is public.
+- Not checked by a person: the sounds, and how it feels with a real mouse.
+
+### [~] M.3c Stragglers, brought forward because Chris asked
+
+- Two of Chris's Meshy zombies walk the town: `walker.glb` and `walker2.glb` in `game/public/assets/zombies`, made smaller by `tools/zombie/shrink.py`. The originals are in `assets-inbox/`.
+- One set of moves drives every body with the same 28 Meshy bones: `moves.glb` (idle, shuffle, run, attack, hit). A new body needs no moves of its own.
+- Eight at a time, near buildings only (the plan says zero to four on ordinary nights: Chris to decide). They wander, see you, hear steps and shots, go round walls and through doors, and strike. Four pistol rounds or one in the head.
+- About one in five runs. That is not the Jogger, who gets his own body in Phase 2.
+- You heal after five quiet seconds. If you go down, you wake up where you began.
+- Code in `game/src/zombie`: `mind.ts` and `route.ts` are the rules, with tests; `horde.ts` draws. This is not the siege route brain: the open door rule is still Phase 0.
+- The strike, stagger and run are clips. The walk and the falls are worked out in code (Phase H.2). A hit makes dark dust, not blood, until Chris decides.
+- Not checked by a person: the groans, and how the fight feels.
+
+### [ ] M.4 Grow the map
+- More squares, loaded as you walk, toward 8 km
 
 ## Phase 0: Prove it in gray boxes
 
@@ -191,7 +284,7 @@ Still in the yard. Do not start until Phase 0 passes.
 - [ ] 9.5 A switch for less blood and fewer flashes
 - [ ] 9.6 Live on Vercel, free for everyone
 
-**Later, not now:** co-op. Zombie Siege already has room codes, so it is possible. Do not start it, but send every change through `ActionBus` so the door stays open.
+**Multiplayer is decided (Chris, Dec 28, 2026).** See H.3 and H.4. Zombie Siege already has room codes. Send every change through `ActionBus`.
 
 ## Handoff notes
 

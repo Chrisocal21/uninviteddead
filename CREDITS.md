@@ -8,6 +8,18 @@
 
 | Part | Made by | Source | License |
 |---|---|---|---|
+| Three.js, idb | three.js authors, Jake Archibald | npm | MIT, ISC |
+| The land engine in `game/src/land`, from Valley Landscape (commit `e29335f`), by way of Open Most Days (commit `f514f8d`), changed by us for real land | mpsmith414 | github.com/mpsmith414/valley-landscape | MIT, `licenses/valley-landscape-LICENSE.txt` |
+| Walking, from Island Survival by way of Least Concern and Open Most Days | Alexander Angelov | github.com/Chrisocal21/leastconcern | MIT, `licenses/island-survival-LICENSE.txt` |
+| Ground and bark photos, outdoor sounds | Poly Haven, ambientCG, Joseph Sardin of BigSoundBank | Each file is listed in `game/public/assets/CREDITS.md` | CC0 |
+| Shape of the land, rivers, aerial photo (used only to find the woods) | U.S. Geological Survey: 3DEP, 3DHP; NAIP by USDA | nationalmap.gov | Public domain |
+| Roads | Traced by hand by Claude over the USGS aerial photo and land survey above (`tools/map/roads.py`) | this project | Ours, from public domain sources |
+| Building outlines, simplified, with addresses removed | FEMA and Oak Ridge National Laboratory, USA Structures | gis-fema.hub.arcgis.com | CC BY 4.0. One government listing says public domain. Credited in the game. |
+| Hands, `generic-hand` from WebXR Input Profiles, by way of Zombie Siege | Amazon | github.com/immersive-web/webxr-input-profiles | MIT, `licenses/hands-LICENSE.txt` |
+| Worn building textures (`game/public/assets/buildings/textures`), threejs-worldgen (commit `625146f`), weathered for Open Most Days | AskAlice | github.com/AskAlice/threejs-worldgen | Apache 2.0, `licenses/threejs-worldgen-LICENSE.txt` |
+| Building kit and worn material code, from Open Most Days | Probably Fine Studios | this studio | Ours |
+| Pistol, shotgun, gun handling, effects and generated gun sounds, from Zombie Siege | Probably Fine Studios | this studio | Ours |
+| The player's body (`game/public/assets/players/man.glb`), two zombie bodies and all their moves (`game/public/assets/zombies/*.glb`) | Probably Fine Studios | made by Chris with Meshy on a paid plan (confirmed Dec 28, 2026) | Ours, no credit needed |
 
 ## Planned
 
@@ -15,10 +27,7 @@ Move a line up when the part goes in.
 
 | Part | Made by | License |
 |---|---|---|
-| Three.js | three.js authors | MIT |
 | Rapier physics | Dimforge | Apache 2.0 |
-| Island Survival, the base under Least Concern | Alexander Angelov | MIT |
-| Hands, `generic-hand` from WebXR Input Profiles | Amazon | MIT |
 | Bodies, guns and sounds from Drowned Shift | Margin Systems, and each artist named in its `ASSETS.md` | MIT, CC0 and CC BY 4.0 |
 | Zombie walks and runs, 100STYLE | Ian Mason, Sebastian Starke, Taku Komura | CC BY 4.0 |
 | Zombie bodies, MakeHuman | MakeHuman Community | CC0 |
@@ -28,7 +37,5 @@ Move a line up when the part goes in.
 | Turret orders | Djordje Pavlovic, threejs-tower-defense | MIT |
 | Crowd steering | Jacob Berry, flowfield-playground | MIT |
 | Reload rules | BridgeMind, Dead Signal | MIT |
-| The land, Valley Landscape | mpsmith414 | MIT |
-| Farm and town buildings, threejs-worldgen | AskAlice | Apache 2.0 |
 | Building photos | Poly Haven and ambientCG | CC0 |
 | Benches, chest, tools and scrap | Recorded as created with Meshy by Probably Fine Studios | Recorded as CC BY 4.0 in prior credits; verify applicable terms before use |

@@ -15,6 +15,17 @@
 - ChatGPT reviews this file, then Claude builds it in VS Code
 - **Working title: Uninvited Dead.** Selected by Chris on Dec 28, 2026. Availability has not been verified. Keep the tagline "The neighbors are coming over." and the existing in-game terminology.
 
+- **Map first (Dec 28, 2026).** All focus goes on the map and walking it in first person. The gray box maze tests wait until after that.
+- **Set in the Pacific Northwest (Dec 28, 2026):** forest, some towns and places to visit, shaped from real map data. This replaces the Midwest valley wherever the older files still say it.
+
+- **The place is Concrete, Washington (Dec 28, 2026).** Real land and outlines, but no real street names, addresses or businesses in the game.
+- **The game runs on port 3000 (Dec 28, 2026).** This replaces 3002 in Part 3.
+
+- **Drops (Dec 28, 2026).** Zombies carry ammo, clothes, medic supplies, low handguns, melee weapons, food and water. It is a gamble, it varies, and it must never load players down. A 1% dungeon key comes later.
+- **Multiplayer (Dec 28, 2026).** You will see other players, so bodies and moves must look smooth from outside too. This replaces "solo first" below.
+- **Gun handling and movement come first (Dec 28, 2026),** ahead of the map and of any new Meshy art.
+- **Falling bodies (Dec 28, 2026):** dead weight like a person, never stiff. Crash dummy falls only when hit by a vehicle or the like.
+
 ## Decided by the Forge
 
 Chris can change any of these.
