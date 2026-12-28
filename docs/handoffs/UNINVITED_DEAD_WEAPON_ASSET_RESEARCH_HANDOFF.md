@@ -190,3 +190,11 @@ Chris supplied the Quaternius archive named `Animated FPS Guns - Jun 2018-202612
 - Recommendation: use this as a low-cost prototype or animation reference, not as an approved final hero asset yet. Review the visual quality before investing in detailed skin production. Preserve the original source and do not modify game code.
 
 **Current status (supersedes earlier status):** Archive received and inspected. No new skins, GLB or runtime assets created; no credits spent.
+
+## 14. V4 visual lock and incremental art workflow — December 28, 2026
+
+Chris has approved the V4 digital prop look as the locked visual foundation. Keep a private immutable V4 source-art backup; future versions branch from it rather than replacing or restarting the model. V4 is the brighter, more defined material exploration with existing edge and recess contrast. Its four condition finishes remain independent of other cosmetic elements.
+
+From V5 onward, refine small, nonfunctional visual details and support suitable interchangeable game accessories. Cosmetic mounting-area representations and control-like surface details are game-art elements only, not mechanical or fabrication specifications. Separate digital accessories and semantic virtual slots must remain independent of skins. Review each incremental version visually and check that movement and appearance remain consistent. Do not alter gameplay code or spend credits without separate authorization.
+
+V4 private source artwork and previews have been produced; the original underlying source mesh and named animation actions were retained, with editable visual modifiers and procedural materials. No UV texture bake, runtime GLB export, verified accessory compatibility, or animation playback test has been completed. V4 approval is the visual baseline, not final runtime acceptance. Keep derived raw art private until the exact archive's license provenance is verified.
