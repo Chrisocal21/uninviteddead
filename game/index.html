@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Uninvited Dead</title>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="place"></div>
+    <div id="hurt"></div>
+    <div id="dot" hidden><i></i><i></i><i></i><i></i></div>
+    <div id="rounds" hidden></div>
+    <div id="hint" role="status"></div>
+    <div id="pack" hidden></div>
+    <div id="cover">
+      <h1>Uninvited Dead</h1>
+      <div id="go"><button id="walk" type="button" disabled>Loading</button><button id="open" type="button" aria-expanded="false">Settings</button></div>
+      <p id="say">Loading...</p>
+      <div id="settings" hidden></div>
+      <dl id="list"></dl>
+      <label>Graphics
+        <select id="graphics"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
+      </label>
+      <p id="credit">Map data: USGS and FEMA USA Structures (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, simplified). Land engine: Valley Landscape by mpsmith414.</p>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

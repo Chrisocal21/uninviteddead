@@ -1,0 +1,130 @@
+/** Seeded scattering of trees, shrubs and props over the Valley, one 64 m tile at a time. */
+import { hash } from '../util/hash';
+import { sdPolygon } from '../valley/geom';
+import { createNoise2D } from '../valley/generate/noise';
+import { toSegment } from '../valley/generate/places';
+import { mulberry32 } from '../util/rng';
+import type { Valley } from '../valley/valley';
+import { INSTANCE_STRIDE, TILE_SIZE, TILES, WORLD_SIZE, type Layout, type TileData } from '../valley/types';
+import { PLANT_KINDS, SPECIES, TREE_KINDS, type PlantKind, type SiteInfo } from './species';
+
+/** Tile area in hectares (0.4096). */
+const HA = (TILE_SIZE * TILE_SIZE) / 10_000;
+/** Order the kinds are placed in: big things first, so the small ones keep clear of them. */
+const ORDER: PlantKind[] = ['pine', 'spruce', 'birch', 'alder', 'willow', 'boulder', 'log', 'stump', 'snag', 'bush', 'juniper', 'blueberry', 'fern'];
+/** Kinds that stand in the way: other kinds stay `CLEARANCE` metres from them. */
+const BEARING = new Set<PlantKind>([...TREE_KINDS, 'boulder', 'log', 'stump', 'snag']);
+const CLEARANCE = 1.2, BUCKET = 4, BUCKETS = TILE_SIZE / BUCKET;
+const LOG_REACH = 8; // half a long log (m)
+/** Bare ground kept beside a road's edge and a wall (m): room for a trunk and its low branches, and for a fern. */
+const TREE_ROAD = 1.6, TREE_WALL = 3, SMALL_ROAD = 0.5, SMALL_WALL = 0.9;
+/** `health` of a tree somebody planted: a hair over 1, so the lower quality settings never thin it out of its row. */
+export const KEEP = 1.001;
+const RAD2DEG = 180 / Math.PI;
+
+/** Points kept so far in one tile, found quickly through a grid of `BUCKET` m cells. */
+class Points {
+  private head = new Int32Array(BUCKETS * BUCKETS).fill(-1);
+  private next: number[] = [];
+  private xs: number[] = [];
+  private zs: number[] = [];
+  private cell(v: number) { return Math.min(BUCKETS - 1, Math.max(0, Math.floor(v / BUCKET))); }
+  add(x: number, z: number) {
+    const c = this.cell(z) * BUCKETS + this.cell(x), i = this.xs.length;
+    this.xs.push(x); this.zs.push(z); this.next.push(this.head[c]); this.head[c] = i;
+  }
+  /** True when a kept point is closer than `r` to (x, z). Positions are tile-local. */
+  near(x: number, z: number, r: number) {
+    const r2 = r * r, x1 = this.cell(x + r), z1 = this.cell(z + r);
+    for (let cz = this.cell(z - r); cz <= z1; cz++) for (let cx = this.cell(x - r); cx <= x1; cx++) {
+      for (let i = this.head[cz * BUCKETS + cx]; i >= 0; i = this.next[i]) {
+        const dx = this.xs[i] - x, dz = this.zs[i] - z;
+        if (dx * dx + dz * dz < r2) return true;
+      }
+    }
+    return false;
+  }
+}
+
+/** One tile's plants. Every random number comes from the tile's own generator, so a tile never depends on its neighbours. */
+export function scatterTile(valley: Valley, tx: number, tz: number, seed: number, layout: Pick<Layout, 'clear' | 'planted' | 'evergreen' | 'roads' | 'walks'> = {}): TileData {
+  const rng = mulberry32(parseInt(hash([seed, tx, tz]), 16));
+  const x0 = -WORLD_SIZE / 2 + tx * TILE_SIZE, z0 = -WORLD_SIZE / 2 + tz * TILE_SIZE;
+  const bearing = new Points(), data = new Map<PlantKind, number[]>(), noise = createNoise2D(seed ^ 0x3f17);
+  const near = (p: { x: number; z: number }, m: number) => p.x > x0 - m && p.x < x0 + TILE_SIZE + m && p.z > z0 - m && p.z < z0 + TILE_SIZE + m;
+  const streets = [...(layout.roads ?? []), ...(layout.walks ?? []).filter((w) => !w.solid)].flatMap((r) => r.points.slice(1).map((b, i) => ({ a: r.points[i], b, half: r.half })))
+    .filter(({ a, b }) => near({ x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }, 12 + Math.hypot(b.x - a.x, b.z - a.z) / 2));
+  const site: SiteInfo = { b: undefined as never, slope: 0, moisture: 0, waterDepth: 0, wet: false, edge: 0, patch: 0, northness: 0, height: 0 };
+  // what people planted goes in first, and the wild plants keep clear of it
+  const planted = (layout.planted ?? []).filter((p) => p.x >= x0 && p.x < x0 + TILE_SIZE && p.z >= z0 && p.z < z0 + TILE_SIZE && !valley.isWater(p.x, p.z));
+  const yards = (layout.clear ?? []).filter((c) => c.some((p) => p.x > x0 - 200 && p.x < x0 + 264 && p.z > z0 - 200 && p.z < z0 + 264)); // near this tile
+
+  for (const kind of ORDER) {
+    const rule = SPECIES[kind].scatter, isTree = TREE_KINDS.includes(kind), big = BEARING.has(kind), evergreen = kind === 'pine' || kind === 'spruce', // firs never turn yellow
+       cap = Math.round(rule.perHa * HA);
+    const darts = Math.ceil(rule.perHa * HA * 1.5), own = new Points(), out: number[] = [];
+    let kept = 0;
+    if (kind === 'bush') for (const p of planted) if (p.brush && valley.coverAt(p.x, p.z) > -0.1) {
+      out.push(p.x, valley.heightAt(p.x, p.z) - 0.08, p.z, rng() * Math.PI * 2, (p.size ?? 1) * (0.75 + 0.5 * rng()), 0, 0, 2 * rng() - 1, 1, KEEP, 2 + Math.floor(rng() * 4));
+      own.add(p.x - x0, p.z - z0);
+    }
+    if (kind === 'alder' || kind === 'spruce') for (const p of planted) if (!p.brush && Boolean(p.fir) === (kind === 'spruce')) {
+      const size = p.size ?? 1, age = p.fruit ? 0.62 : 0.8 + 0.2 * rng(), scale = size * (0.9 + 0.2 * rng());
+      out.push(p.x, valley.heightAt(p.x, p.z) - 0.08, p.z, rng() * Math.PI * 2, scale, 0.03 * (2 * rng() - 1), 0.03 * (2 * rng() - 1), (2 * rng() - 1) * (p.fir ? 0.3 : 1) + (p.fir ? 0.12 : 0), age, KEEP, 2 + Math.floor(rng() * 4));
+      own.add(p.x - x0, p.z - z0); bearing.add(p.x - x0, p.z - z0);
+    }
+    for (let d = 0; d < darts && kept < cap; d++) {
+      const lx = rng() * TILE_SIZE, lz = rng() * TILE_SIZE, roll = rng(), x = x0 + lx, z = z0 + lz;
+      if (own.near(lx, lz, rule.spacing) || bearing.near(lx, lz, CLEARANCE)) continue;
+      // Every rule's suitability is zero in water, so skip the rest of the survey there.
+      if (valley.isWater(x, z) || valley.coverAt(x, z) < -0.15) continue; // nor in a tilled field
+      if (yards.some((c) => sdPolygon({ x, z }, c) < (big ? TREE_WALL : SMALL_WALL))) continue; // nor in or against a house
+      if (streets.some((s) => toSegment(x, z, s.a, s.b).d < s.half + (big ? TREE_ROAD : SMALL_ROAD))) continue; // nor on a road
+      const n = valley.normalAt(x, z), b = valley.biomeAt(x, z);
+      site.b = b; site.slope = Math.acos(Math.min(1, n.y)) * RAD2DEG; site.moisture = valley.moistureAt(x, z);
+      site.waterDepth = valley.waterDepthAt(x, z); site.wet = false;
+      site.patch = Math.max(-1, Math.min(1, noise(x / 15, z / 15) + 0.4 * noise(x / 5 + 9, z / 5)));
+      site.edge = 4 * b.forest * (1 - b.forest); site.northness = -n.z; site.height = valley.heightAt(x, z);
+      site.fir = valley.firAt(x, z) ?? (layout.evergreen?.some((e) => sdPolygon({ x, z }, e) < 0) ? 1 : 0);
+      if (roll >= rule.suit(site)) continue;
+
+      let yaw = rng() * Math.PI * 2;
+      if (kind === 'log') {
+        // on a slope it came to rest across the hill, not poking out of it
+        if (n.y < 0.99) yaw = Math.atan2(-n.x, -n.z) + 0.25 * (yaw / Math.PI - 1);
+        const c = Math.cos(yaw) * LOG_REACH, s = -Math.sin(yaw) * LOG_REACH, y = valley.heightAt(x, z);
+        if ([-1, -0.5, 0.5, 1].some((k) => Math.abs(valley.heightAt(x + c * k, z + s * k) - y) > 0.8 || yards.some((o) => sdPolygon({ x: x + c * k, z: z + s * k }, o) < 1) || streets.some((o) => toSegment(x + c * k, z + s * k, o.a, o.b).d < o.half + 1))) continue;
+      }
+      const scale = 0.85 + 0.3 * rng();
+      const h = Math.hypot(n.x, n.z) || 1, downhill = 0.15 * (1 - n.y) / h;
+      const leanX = 0.04 * (2 * rng() - 1) + downhill * n.x, leanZ = 0.04 * (2 * rng() - 1) + downhill * n.z;
+      const tint = (2 * rng() - 1) * (evergreen ? 0.35 : isTree ? 0.5 : 0.25) - 0.12, age = isTree ? 0.15 + 0.85 * Math.pow(rng(), 0.6) : 1;
+      const variant = age < 0.45 ? Math.floor(rng() * 2) : 2 + Math.floor(rng() * 4);
+      out.push(x, valley.heightAt(x, z) - 0.08, z, yaw, scale, leanX, leanZ, tint, age, 1, variant);
+      own.add(lx, lz); if (BEARING.has(kind)) bearing.add(lx, lz);
+      kept++;
+
+    }
+    data.set(kind, out);
+  }
+
+  // Store in `PLANT_KINDS` order; each kept plant was pushed as INSTANCE_STRIDE floats plus its variant.
+  const rows = INSTANCE_STRIDE + 1, total = PLANT_KINDS.reduce((s, k) => s + data.get(k)!.length / rows, 0);
+  const kindOut = new Uint8Array(total), variantOut = new Uint8Array(total), dataOut = new Float32Array(total * INSTANCE_STRIDE);
+  let i = 0;
+  PLANT_KINDS.forEach((kind, ki) => {
+    const src = data.get(kind)!;
+    for (let s = 0; s < src.length; s += rows, i++) {
+      kindOut[i] = ki; variantOut[i] = src[s + INSTANCE_STRIDE];
+      for (let f = 0; f < INSTANCE_STRIDE; f++) dataOut[i * INSTANCE_STRIDE + f] = src[s + f];
+    }
+  });
+  return { tx, tz, plants: { kind: kindOut, variant: variantOut, data: dataOut }, trunks: new Float32Array(0) };
+}
+
+/** Every tile (`TILES` x `TILES`, row-major `tz * TILES + tx`). */
+export function scatterAll(valley: Valley, layout: Pick<Layout, 'seed' | 'clear' | 'planted' | 'evergreen' | 'roads' | 'walks'>): TileData[] {
+  const out: TileData[] = [];
+  for (let tz = 0; tz < TILES; tz++) for (let tx = 0; tx < TILES; tx++) out.push(scatterTile(valley, tx, tz, layout.seed, layout));
+  return out;
+}

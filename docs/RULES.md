@@ -53,7 +53,7 @@ Chris said it: **do not steal, reinvent from what we have.**
 |---|---|
 | Starting point | A copy of the `game` folder from Least Concern |
 | Language | TypeScript, strict |
-| Build tool | Vite with pnpm, **port 3002** |
+| Build tool | Vite with pnpm, **port 3000** |
 | 3D | Three.js, **pinned to 0.186.1** |
 | Renderer | `WebGPURenderer` from `three/webgpu`. One renderer only. |
 | Physics | Rapier, the version Least Concern uses |
@@ -62,7 +62,7 @@ Chris said it: **do not steal, reinvent from what we have.**
 | Hosting | Vercel |
 | React, accounts, servers, databases | None |
 
-Least Concern uses 3000 and Open Most Days uses 3001. Saves are shared by address, so keep 3002.
+Chris chose 3000 on Dec 28, 2026. Least Concern also uses 3000, so run one at a time. Saves are shared by address, so every save key starts with `uninvited-dead:`.
 
 Do not upgrade, add or swap a library without asking Chris.
 
@@ -83,7 +83,7 @@ Do not upgrade, add or swap a library without asking Chris.
 ## A task is done when
 
 - [ ] Type check, tests and build pass
-- [ ] It runs on port 3002 with no errors in the browser console
+- [ ] It runs on port 3000 with no errors in the browser console
 - [ ] Chris has seen it and said yes
 - [ ] It is ticked in Part 4, and there is a handoff note
 

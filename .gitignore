@@ -1,0 +1,9 @@
+node_modules
+dist
+.vercel
+.env*
+*.log
+__pycache__
+# the drop folder stays on this computer; only its note is shared
+assets-inbox/*
+!assets-inbox/README.md

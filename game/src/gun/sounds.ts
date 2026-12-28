@@ -1,0 +1,188 @@
+/** Gun sounds, made from noise and tones while you play: there are no sound files. From Zombie Siege (`src/client/audio.ts`). */
+export type GunSounds = { /** Call on a click: browsers allow no sound before one. */ wake(): void; shot(): void; shotgun(): void; reloadOut(): void; reloadIn(): void; dryClick(): void; /** `gain` 0 to 1 by how near it is. */ groan(gain: number): void; thump(): void; swing(): void; knock(): void; scuff(): void };
+
+export function createGunSounds(): GunSounds {
+  let context: AudioContext | null = null;
+  let master: GainNode;
+  let noise: AudioBuffer;
+
+  const wake = (): void => {
+    if (!context) {
+      context = new AudioContext();
+      master = context.createGain();
+      master.gain.value = 0.7;
+      const compressor = context.createDynamicsCompressor();
+      master.connect(compressor);
+      compressor.connect(context.destination);
+      noise = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
+      const data = noise.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      shotBuffer(1); shotBuffer(1.6);
+    }
+    if (context.state === 'suspended') void context.resume();
+  };
+
+  function output(gain: number): AudioNode {
+    const out = context!.createGain();
+    out.gain.value = gain;
+    out.connect(master);
+    return out;
+  }
+
+  function burst(out: AudioNode, start: number, length: number, type: BiquadFilterType, from: number, to: number, peak: number, q = 0.7): void {
+    const ctx = context!;
+    const source = ctx.createBufferSource();
+    source.buffer = noise;
+    source.loop = true;
+    const filter = ctx.createBiquadFilter();
+    filter.type = type;
+    filter.Q.value = q;
+    filter.frequency.setValueAtTime(from, start);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(20, to), start + length);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(peak, start + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(out);
+    source.start(start, Math.random());
+    source.stop(start + length + 0.05);
+  }
+
+  function tone(out: AudioNode, start: number, length: number, type: OscillatorType, from: number, to: number, peak: number, attack = 0.005): void {
+    const ctx = context!;
+    const osc = ctx.createOscillator();
+    osc.type = type;
+    osc.frequency.setValueAtTime(from, start);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(10, to), start + length);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(peak, start + attack);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+    osc.connect(gain);
+    gain.connect(out);
+    osc.start(start);
+    osc.stop(start + length + 0.05);
+  }
+
+  // A short synthetic room: decaying noise, fed from a send so gunfire has a tail outdoors never gives.
+  let room: ConvolverNode | null = null;
+  function reverb(): AudioNode {
+    const ctx = context!;
+    if (!room) {
+      const length = Math.floor(ctx.sampleRate * 1.1);
+      const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
+      for (let c = 0; c < 2; c++) {
+        const data = impulse.getChannelData(c);
+        for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 3.2);
+      }
+      room = ctx.createConvolver();
+      room.buffer = impulse;
+      const wet = ctx.createGain();
+      wet.gain.value = 0.35;
+      room.connect(wet);
+      wet.connect(master);
+    }
+    return room;
+  }
+
+  // A gunshot is rendered sample by sample, because what makes it read as a gun is a transient
+  // that starts at full strength in the first millisecond, which a ramped envelope cannot give.
+  const shotBuffers = new Map<number, AudioBuffer>();
+  function shotBuffer(size: number): AudioBuffer {
+    const ctx = context!;
+    const cached = shotBuffers.get(size);
+    if (cached) return cached;
+    const rate = ctx.sampleRate;
+    const buffer = ctx.createBuffer(1, Math.floor(rate * 0.9 * size), rate);
+    const data = buffer.getChannelData(0);
+    let mid = 0;
+    let rumble = 0;
+    let phase = 0;
+    let peak = 0;
+    for (let i = 0; i < data.length; i++) {
+      const t = i / rate;
+      const white = Math.random() * 2 - 1;
+      // The crack: raw noise, gone in a few milliseconds.
+      const crack = white * Math.exp(-t / (0.005 * size)) * 1.3;
+      // The blast: noise with the top rolled off, lasting a few tens of milliseconds.
+      mid += (white - mid) * 0.35;
+      const blast = mid * Math.exp(-t / (0.03 * size)) * 1.5;
+      // The boom: a low note that falls away, and a rumble under it.
+      phase += (2 * Math.PI * (45 / size + 110 * Math.exp(-t / 0.03)) ) / rate;
+      const boom = Math.sin(phase) * Math.exp(-t / (0.07 * size)) * 1.1;
+      rumble += (white - rumble) * 0.04;
+      const low = rumble * Math.exp(-t / (0.2 * size)) * 3;
+      const x = Math.tanh((crack + blast + boom + low) * 1.8);
+      data[i] = x;
+      peak = Math.max(peak, Math.abs(x));
+    }
+    for (let i = 0; i < data.length; i++) data[i] = (data[i] / peak) * 0.95;
+    shotBuffers.set(size, buffer);
+    return buffer;
+  }
+
+  function bang(out: AudioNode, t: number, size: number): void {
+    const ctx = context!;
+    const source = ctx.createBufferSource();
+    source.buffer = shotBuffer(size);
+    // Every shot a touch different, so a run of them does not machine-gun.
+    source.playbackRate.value = 0.95 + Math.random() * 0.1;
+    const dry = ctx.createGain();
+    dry.gain.value = 1;
+    const send = ctx.createGain();
+    send.gain.value = 0.7;
+    source.connect(dry);
+    dry.connect(out);
+    source.connect(send);
+    send.connect(reverb());
+    source.start(t);
+  }
+
+  function reloadOut(): void {
+    const t = context!.currentTime;
+    const out = output(0.6);
+    burst(out, t, 0.03, 'bandpass', 3200, 2200, 0.8, 4);
+    tone(out, t, 0.04, 'square', 900, 400, 0.15);
+    burst(out, t + 0.05, 0.12, 'bandpass', 700, 300, 0.4, 2);
+  }
+
+  function dryClick(): void {
+    const t = context!.currentTime;
+    const out = output(0.5);
+    burst(out, t, 0.03, 'bandpass', 3200, 2200, 0.8, 4);
+    tone(out, t, 0.04, 'square', 700, 300, 0.15);
+  }
+
+  function reloadIn(): void {
+    const t = context!.currentTime;
+    const out = output(0.6);
+    burst(out, t, 0.06, 'bandpass', 1400, 900, 0.8, 3);
+    tone(out, t, 0.06, 'square', 500, 220, 0.2);
+    burst(out, t + 0.16, 0.05, 'bandpass', 2600, 1800, 0.7, 4);
+    tone(out, t + 0.16, 0.05, 'square', 1100, 500, 0.15);
+  }
+
+  function groan(gain: number): void {
+    const t = context!.currentTime, out = output(gain), low = 62 + Math.random() * 26, long = 0.9 + Math.random() * 0.8;
+    const soft = context!.createBiquadFilter();
+    soft.type = 'lowpass'; soft.frequency.value = 480; soft.Q.value = 3; soft.connect(out);
+    tone(soft, t, long, 'sawtooth', low * 1.25, low * 0.8, 0.5, 0.25);
+    tone(soft, t + 0.03, long * 0.9, 'sawtooth', low * 1.31, low * 0.78, 0.35, 0.3);
+    burst(soft, t + 0.1, long * 0.7, 'bandpass', 520, 300, 0.35, 2);
+  }
+
+  function thump(): void {
+    const t = context!.currentTime, out = output(0.9);
+    burst(out, t, 0.12, 'lowpass', 900, 160, 0.8);
+    tone(out, t, 0.14, 'sine', 110, 42, 0.8);
+  }
+
+  function swing(): void { const t = context!.currentTime; burst(output(0.35), t, 0.2, 'bandpass', 500, 1500, 0.6, 1.2); }
+  function knock(): void { const t = context!.currentTime, out = output(0.6); burst(out, t, 0.06, 'bandpass', 1900, 700, 0.7, 2); tone(out, t, 0.08, 'sine', 190, 90, 0.6); }
+  function scuff(): void { const t = context!.currentTime, out = output(0.3); burst(out, t, 0.16, 'lowpass', 1200, 400, 0.6); burst(out, t + 0.2, 0.18, 'lowpass', 900, 300, 0.5); }
+
+  const ready = (play: () => void) => () => { if (context) play(); };
+  return { wake, shot: ready(() => bang(output(0.95), context!.currentTime, 1)), shotgun: ready(() => bang(output(1), context!.currentTime, 1.6)), reloadOut: ready(reloadOut), reloadIn: ready(reloadIn), dryClick: ready(dryClick), thump: ready(thump), swing: ready(swing), knock: ready(knock), scuff: ready(scuff), groan: (gain) => { if (context) groan(gain); } };
+}

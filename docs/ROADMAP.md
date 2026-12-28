@@ -16,7 +16,7 @@ Do the phases in order. Build only the current one.
 | 7 | More ways to be a bad host | Hay bale, corn header, screamer, climber, the Landlord | |
 | 8 | The El Cajon | The truck, hauling scrap, neighbors hear it | |
 | 9 | Give it away | Credits page, size check, final name check, live on Vercel | |
-| Later | Not now | Co-op | |
+| H | Handling and movement, then multiplayer | First on the list: see Phase H in PHASE_TRACKER.md | |
 
 Blank means the plan does not set a check for that phase yet.
 

@@ -1,0 +1,374 @@
+/** Uninvited Dead: load the real land and walk around in it. */
+import { WORLD_QUALITY, createAmbience, createLandscape, gpuDone, pacing, remember, stored, viewpointPose, type LoadStage, type Tier } from './land';
+import { FreeFly } from './land/camera/freefly';
+import { fpsMeter } from './fps';
+import { cast, scatter, type Solid, type Vec, type World } from './gun/cast';
+import { createEffects } from './gun/effects';
+import { Arms, BASH, GUNS, strayOf, type GunId } from './gun/rules';
+import { createGunSounds } from './gun/sounds';
+import { createViewmodel } from './gun/viewmodel';
+import { Feel } from './player/feel';
+import { actionOf, nameOf, type Action } from './player/keys';
+import { createSettings } from './player/settings';
+import { Stance } from './player/stance';
+import type { PlayerState } from './player/state';
+import { EVERY, Playback, pack as packet } from './player/wire';
+import { loadFigures } from './player/figure';
+import { Pack, ITEMS, PLACES, item, told } from './loot/loot';
+import { BODY, DEEP, Walker } from './player/walker';
+import { BRIDGES, CONCRETE, PLOTS, SHOP_AT, SHOP_SIDE } from './world/concrete';
+import { climbs } from './world/climbs';
+import { roadblock } from './world/roadblock';
+import { shopOf } from './world/shop';
+import { deckOf, onDeck, piers, railPush, walls } from './world/solid';
+import { createTown } from './world/town';
+import { wornMaterial } from './world/worn';
+import { Quaternion, Vector3, type Object3D } from 'three/webgpu';
+import { createHorde, type You } from './zombie/horde';
+import { BITE, HEARD } from './zombie/mind';
+import { Route } from './zombie/route';
+import './style.css';
+
+const STAGES: Record<LoadStage, string> = {
+  shape: 'Reading the land', erode: 'Reading the land', carve: 'Filling the rivers', biomes: 'Marking out the woods', scatter: 'Planting the woods', plants: 'Growing the trees',
+  textures: 'Laying the ground', trees: 'Painting the far trees', shaders: 'Waiting for the light',
+};
+const LOOK = 0.0022, FOV = 68, START = 5;
+/** Seconds to bring the gun up after running, how long an early press of the trigger still counts, and how far you lean (m). */
+const RAISE = 0.22, EARLY = 0.3, LEAN = 0.42;
+/** How much narrower the view is with the gun at your eye (degrees), and how near a wall has to be for you to lower it (m). */
+const ZOOM = 16, CLOSE = 1.05;
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const canvas = $<HTMLCanvasElement>('view'), cover = $('cover'), say = $('say'), place = $('place'), rounds = $('rounds'), dot = $('dot'), hurt = $('hurt'), walk = $<HTMLButtonElement>('walk'), graphics = $<HTMLSelectElement>('graphics');
+const isTier = (v: unknown): v is Tier => v === 'low' || v === 'medium' || v === 'high';
+const ask = new URLSearchParams(location.search), chosen = ask.get('tier') ?? stored('uninvited-dead:graphics', 'low'), tier: Tier = isTier(chosen) ? chosen : 'low';
+graphics.value = tier;
+graphics.addEventListener('change', () => { remember('uninvited-dead:graphics', graphics.value); location.assign(location.pathname); });
+
+const settings = createSettings($('settings'), $('list'));
+$('open').addEventListener('click', () => { const box = $('settings'); box.hidden = !box.hidden; $('open').textContent = box.hidden ? 'Settings' : 'Close settings'; $('open').setAttribute('aria-expanded', String(!box.hidden)); });
+
+async function main() {
+  const adapter = await navigator.gpu?.requestAdapter();
+  if (!adapter) throw new Error('This needs WebGPU. Try a recent Chrome or Edge, and check that hardware acceleration is on.');
+  const worn = wornMaterial(tier);
+  worn.catch(() => {}); // reported where it is awaited
+  const land = await createLandscape({ canvas, tier, layout: CONCRETE, onProgress: (stage, frac) => { if (!frac) say.textContent = `${STAGES[stage]}...`; } });
+  const { camera, renderer, valley, scene } = land;
+  say.textContent = 'Putting up the town...';
+  /** What stands in the shop can be climbed; its walls cannot. */
+  const low = (b: { what: string }) => ['counter', 'shelf', 'bench', 'crate'].includes(b.what), first = CONCRETE.viewpoints[0], pieces = roadblock(first.pos, first.look, valley.heightAt);
+  const spans = BRIDGES.map((bridge) => ({ bridge, deck: deckOf(bridge) })), shop = shopOf(PLOTS[SHOP_AT], SHOP_SIDE, valley.heightAt),
+    houses = walls([...PLOTS.filter((_, i) => i !== SHOP_AT).map((q) => q.p), ...shop.blocks.filter((b) => b.y0 < 1.6 && !low(b)).map(shop.outline)]), posts = walls(spans.flatMap((s) => piers(s.deck, valley.heightAt).map((p) => p.points)));
+  const tops = climbs([...shop.blocks.filter(low).map((b) => ({ points: shop.outline(b), y0: shop.floor + b.y0, y1: shop.floor + b.y1 })), ...pieces]);
+  /** The bridge over this spot, if feet this high are up on it and not underneath. */
+  const deckAt = (x: number, z: number, feet: number) => { const y = Math.max(...spans.map((s) => onDeck(s.deck, x, z))); return feet > y - 1.2 ? y : -Infinity; };
+  /** Out of the houses, the bridges' rails, and (down below) their piers. */
+  const push = (x: number, z: number, r: number, feet = Infinity) => {
+    let p = { x, z }, moved = false;
+    const go = (to: { x: number; z: number } | null) => { if (to) { p = to; moved = true; } };
+    go(houses(x, z, r));
+    go(tops.push(p.x, p.z, r, feet === Infinity ? -Infinity : feet));
+    for (const s of spans) go(railPush(s.deck, p.x, p.z, r, feet));
+    if (deckAt(p.x, p.z, feet) === -Infinity) go(posts(p.x, p.z, r));
+    return moved ? p : null;
+  };
+  const floorAt = (x: number, z: number, feet = Infinity) => Math.max(valley.heightAt(x, z), deckAt(x, z, feet), shop.floorAt(x, z));
+  const town = createTown(PLOTS, shop, SHOP_AT, spans, valley.heightAt, await worn, pieces);
+  scene.add(town.object);
+  land.setHour(Number(ask.get('hour') ?? 16.5));
+  camera.fov = FOV;
+  window.addEventListener('resize', land.resize);
+  const lost = renderer.onDeviceLost.bind(renderer);
+  renderer.onDeviceLost = (info) => { lost(info); void renderer.setAnimationLoop(null); fail(new Error('The graphics chip stopped responding. Reload the page.')); };
+
+  /** The world as somebody's feet find it. */
+  const groundFor = (who: () => Walker) => ({
+    ...valley, wallPush: push, heightAt: floorAt, roofAt: shop.roofAt, topAt: tops.topAt,
+    waterDepthAt: (x: number, z: number) => (deckAt(x, z, who().y) > valley.heightAt(x, z) ? 0 : valley.waterDepthAt(x, z)),
+  });
+  const player: Walker = new Walker(groundFor(() => player));
+  // the guns. Spare rounds never run out until there are some to find.
+  const arms = new Arms({ pistol: Infinity, shotgun: Infinity }), gun = createViewmodel(), effects = createEffects(floorAt), sounds = createGunSounds();
+  const solids: Solid[] = [...PLOTS.filter((_, i) => i !== SHOP_AT).map((q) => ({ points: q.p, y0: q.low, y1: q.top + (q.roof === 'flat' ? 0 : 1.2) })), ...shop.blocks.map((b) => ({ points: shop.outline(b), y0: shop.floor + b.y0, y1: shop.floor + b.y1, wood: !['wall', 'inner'].includes(b.what) })), ...pieces.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.layer !== 'concrete' }))];
+  const world: World = { solids, heightAt: floorAt, trunksNear: valley.trunksNear };
+  const wants = { fire: false, reload: false, swap: false, bash: false, pick: null as GunId | null, aim: false }, nothing = () => { wants.fire = wants.reload = wants.swap = wants.bash = false; wants.pick = null; }, ahead = new Vector3(), from = new Vector3(), side = new Vector3(), brass = new Vector3();
+  scene.add(gun.object, effects.object);
+  // bodies: your own, only for when you fall, and your double, who gets the same packets another computer would
+  const figures = await loadFigures(), mine = figures(groundFor(() => player), gun.guns), twin = figures(groundFor(() => player), gun.guns), pack = new Pack(), lying = { at: new Vector3(), facing: new Quaternion() };
+  mine.object.visible = twin.object.visible = false;
+  scene.add(mine.object, twin.object);
+  let me: PlayerState | null = null, seen: { x: number; z: number; back: Playback; sent: number; now: number } | null = null, told_ = 0;
+  const bodies = (dt: number) => {
+    if (!me) return;
+    if (me.down || mine.doll) mine.update(me, dt);
+    if (!seen) return;
+    seen.now += dt;
+    if (seen.now - seen.sent >= EVERY) { // they stand across from you, and do everything the other way round
+      seen.sent = seen.now;
+      const x = seen.x * 2 - me.x, z = seen.z * 2 - me.z;
+      seen.back.push(JSON.parse(JSON.stringify(packet({ ...me, x, z, y: floorAt(x, z, me.y + 0.5) + me.y - floorAt(me.x, me.z, me.y + 0.1), yaw: me.yaw + Math.PI }))), seen.now);
+    }
+    const s = seen.back.at(seen.now);
+    if (s) { twin.object.visible = true; twin.update(s, dt); }
+  };
+  const double = () => { if (seen) { seen = null; twin.object.visible = false; return; } seen = { x: player.x - Math.sin(player.yaw) * 1.6, z: player.z - Math.cos(player.yaw) * 1.6, back: new Playback(), sent: -1, now: 0 }; };
+  const hint = $('hint'), bag = $('pack'), say2 = (text: string) => { hint.textContent = text; told_ = 2.6; };
+  const search = () => {
+    const one = horde.fallen(player, 1.7);
+    if (!one) return;
+    const got = one.holds!, left = got.map((s) => ({ ...s, n: pack.add(s) })).filter((s) => s.n > 0); // what does not fit stays on the body
+    one.holds = left.length ? left : null; sounds.scuff();
+    say2(!got.length ? 'Nothing on this one' : left.length === got.length && left.every((s, i) => s.n === got[i].n) ? 'Your pack is full' : `Found: ${got.map(told).join(', ')}`);
+  };
+  const patch = () => {
+    const id = health < 100 && !down ? pack.remedy(100 - health) : null;
+    if (!id) return say2(health >= 100 ? 'You are not hurt' : 'Nothing to patch yourself up with');
+    pack.take(id); health = Math.min(100, health + item(id).heals!); say2(`Used: ${ITEMS[id].name}`);
+  };
+  const looting = (dt: number) => {
+    told_ = Math.max(0, told_ - dt);
+    if (!told_) { const text = !fly && !down && horde.fallen(player, 1.7) ? `${nameOf(settings.binds.search.find(Boolean) ?? '')} to search` : ''; if (hint.textContent !== text) hint.textContent = text; }
+    const open = on('pack');
+    if (bag.hidden === open) { bag.hidden = !open; const h = document.createElement('h2'); h.textContent = `Pack, ${pack.stacks.length} of ${PLACES}`; bag.replaceChildren(h, ...(pack.stacks.length ? pack.stacks.map(told) : ['Empty']).map((t) => { const p = document.createElement('p'); p.textContent = t; return p; })); }
+  };
+  // the stragglers
+  const route = new Route((x, z) => {
+    const y = floorAt(x, z), land = valley.heightAt(x, z);
+    return !valley.inside(x, z, 14) || push(x, z, 0.32, y) !== null || (y <= land && valley.waterDepthAt(x, z) > 0.8) || valley.trunksNear(x, z, 0.3).some((t) => t.top - land > 0.4);
+  });
+  const clear = (a: Vec, b: Vec) => { const x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, L = Math.hypot(x, y, z) || 1; return !cast(a, { x: x / L, y: y / L, z: z / L }, L - 0.3, world); };
+  let health = 100, calm = 0, down = 0, shotNow = false;
+  const you: You = { x: 0, y: 0, z: 0, eye: camera.position, facing: ahead, loud: 0, down: false };
+  const horde = await createHorde({
+    ground: groundFor, route, open: clear,
+    fits: (x, z) => PLOTS.some((q) => Math.hypot(q.p[0].x - x, q.p[0].z - z) < 38) && route.open(Math.floor((x + 800) * 2), Math.floor((z + 800) * 2)),
+    bitten: () => { health -= BITE; calm = 0; sounds.thump(); feel.kick(-0.07, (Math.random() - 0.5) * 0.16); if (health <= 0 && !down) { down = 3; sign('They got you'); } },
+    groan: (at) => { const d = Math.hypot(at.x - player.x, at.z - player.z); if (d < 45) sounds.groan(0.55 * (1 - d / 45) ** 2); },
+  });
+  scene.add(horde.object);
+  const meet = () => { Object.assign(you, { x: player.x, y: player.y, z: player.z, down: down > 0 || fly !== null, loud: !player.grounded || player.running ? HEARD.run : player.speed < 0.3 ? HEARD.still : player.prone > 0.5 ? HEARD.crawl : player.crouched > 0.5 ? HEARD.crouch : HEARD.walk }); };
+  const live = { on: false };
+  const neighbors = (dt: number) => {
+    if (!playing() && !live.on) return; // the menu is up: everything waits
+    meet();
+    horde.update(dt, you, shotNow);
+    shotNow = false;
+    if (down) { down -= dt; if (down <= 0) { down = 0; health = 100; stance.mode = 'stand'; goTo(START); } } // you wake up where you began
+    else { calm += dt; if (calm > 5) health = Math.min(100, health + dt * 12); }
+    const red = String(Math.round((1 - Math.max(0, health) / 100) * 20) / 20);
+    if (hurt.style.opacity !== red) hurt.style.opacity = red;
+  };
+  const fire = () => {
+    shotNow = true;
+    const stats = GUNS[arms.id], stray = strayNow(), hits = Array.from({ length: stats.pellets }, () => {
+      const d = scatter(ahead, stray, Math.random), hit = cast(camera.position, d, stats.range, world), far = stats.range, them = horde.hit(camera.position, d, hit?.distance ?? far);
+      if (them) {
+        const at = camera.position.clone().addScaledVector(new Vector3(d.x, d.y, d.z), them.distance);
+        effects.body(at); horde.hurt(them, stats.damage, you, { at, d, push: stats.push });
+        return { hit: null, end: at };
+      }
+      return { hit, end: hit?.at ?? { x: camera.position.x + d.x * far, y: camera.position.y + d.y * far, z: camera.position.z + d.z * far } };
+    });
+    effects.shot(gun.muzzle(from), hits, arms.id === 'pistol' ? gun.ejection(brass) : null, side.set(1, 0, 0).applyQuaternion(camera.quaternion));
+    const soft = 1 - 0.3 * player.crouched - 0.2 * player.prone; // steadier from low down
+    player.look((Math.random() - 0.5) * stats.kick * 0.5, -stats.kick * 0.45 * soft);
+    feel.kick(stats.kick * 1.1 * soft, (Math.random() - 0.5) * stats.kick * 0.6);
+  };
+  const strayNow = () => strayOf(GUNS[arms.id], { aim: gun.aim(), speed: player.speed, grounded: player.grounded, crouched: player.crouched, prone: player.prone, heat: feel.heat });
+  /** The gun lands: on whoever is in front of you, or on the wall. */
+  const strike = () => {
+    const them = horde.near(camera.position, ahead, BASH.reach);
+    if (them) { const w = them.one.head; horde.hurt(them, BASH.damage, you, { at: { x: w.x, y: w.y - 0.15, z: w.z }, d: { x: ahead.x, y: 0.1, z: ahead.z }, push: BASH.push }, true); effects.body({ x: camera.position.x + ahead.x * 0.9, y: camera.position.y + ahead.y * 0.9 - 0.1, z: camera.position.z + ahead.z * 0.9 }); sounds.thump(); feel.kick(0.012, -0.02); }
+    else if (cast(camera.position, ahead, 1.3, world)) { sounds.knock(); feel.kick(0.01, 0.015); }
+  };
+  /** 0 to 1: how far the gun is up after a run or a climb. `early`: a pull of the trigger that is waiting for that. */
+  let up = 1, early = 0, still = 0;
+  const shoot = (dt: number) => {
+    gun.object.visible = !fly && !down;
+    rounds.hidden = dot.hidden = fly !== null;
+    if (fly || down) { nothing(); early = 0; if (fly) return; }
+    camera.getWorldDirection(ahead);
+    const near = cast(camera.position, ahead, CLOSE, world), tucked = near ? Math.min(1, (CLOSE - near.distance) / 0.5) : 0, busy = player.running || player.climbing !== null;
+    up = busy ? 0 : Math.min(1, up + dt / RAISE);
+    const aiming = wants.aim && !down && arms.reloading === null && arms.bashing === null && !busy && tucked < 0.5;
+    if (wants.fire) early = EARLY;
+    early = Math.max(0, early - dt);
+    wants.fire = early > 0 && up >= 1 && tucked <= 0.75; // not while running, nor with the muzzle against a wall
+    if (wants.fire || arms.bashing !== null) early = 0;
+    if (player.climbing !== null) nothing();
+    for (const what of arms.update(dt, wants)) {
+      if (what === 'shot') { sounds[arms.id === 'pistol' ? 'shot' : 'shotgun'](); fire(); }
+      if (what === 'swing') sounds.swing();
+      if (what === 'bash') strike();
+      if (what === 'dry') sounds.dryClick();
+      if (what === 'reload') sounds.reloadOut();
+      if (what === 'loaded') sounds.reloadIn();
+    }
+    nothing();
+    me = {
+      x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch, speed: player.speed, grounded: player.grounded, running: player.running, crouched: player.crouched, prone: player.prone, lean: player.lean, climbing: player.climbing,
+      gun: arms.id, ammo: arms.ammo[arms.id], aiming, reload: arms.reloading, bash: arms.bashing, shots: arms.shots, down: down > 0,
+    };
+    gun.update(me, tucked, camera, dt);
+    effects.update(dt);
+    dot.classList.toggle('gone', gun.aim() > 0.5 || busy);
+    const gap = `${Math.round((Math.tan(strayNow()) / Math.tan((camera.fov * Math.PI) / 360)) * (canvas.clientHeight / 2)) + 8}px`;
+    if (dot.style.getPropertyValue('--gap') !== gap) dot.style.setProperty('--gap', gap);
+    const text = arms.reloading !== null ? 'Reloading' : `${arms.ammo[arms.id]} / ${GUNS[arms.id].magazine}`;
+    if (rounds.textContent !== text) rounds.textContent = text;
+  };
+  const feel = new Feel(), ambience = createAmbience(land);
+  let fly: FreeFly | null = null;
+  const sign = (text: string) => { place.textContent = text; place.classList.remove('show'); void place.offsetWidth; place.classList.add('show'); };
+  const goTo = (i: number) => {
+    const v = CONCRETE.viewpoints[i];
+    if (!v) return;
+    const pose = viewpointPose(v, valley);
+    fly = null;
+    player.place(v.pos.x, v.pos.z, pose.yaw, pose.pitch);
+    look(); camera.getWorldDirection(ahead); meet(); horde.begin(you);
+    sign(v.name);
+  };
+  const toggleFly = () => {
+    if (!fly) { fly = new FreeFly({ x: player.x, y: player.eyeY + 2, z: player.z }, player.yaw, player.pitch); return sign('Flying'); }
+    const { pos: { x, z }, yaw, pitch } = fly, dry = valley.waterDepthAt(x, z) <= DEEP, spot = push(x, z, BODY) ?? { x, z };
+    player.place(dry ? spot.x : player.x, dry ? spot.z : player.z, yaw, pitch);
+    fly = null;
+    sign('Walking');
+  };
+
+  const pace = pacing({ renderer, min: WORLD_QUALITY[tier].minScale, tier, measure: false, done: gpuDone(renderer), remember: () => {}, label: () => {} });
+  const meter = fpsMeter({ tier, canvas, scale: () => pace.scale, chip: [adapter.info.vendor, adapter.info.architecture, adapter.info.description].filter(Boolean).join(' ') || 'unknown' });
+  const keys = new Set<string>(), turn = { yaw: 0, pitch: 0 }, playing = () => document.pointerLockElement === canvas, stance = new Stance();
+  /** Pressed since the last frame, and what stays on until pressed again. */
+  const tapped = new Set<Action>(), stays = { aim: false, lean: 0 };
+  const on = (a: Action) => settings.binds[a].some((c) => c !== '' && keys.has(c));
+  let placed = START;
+  const release = () => { keys.clear(); tapped.clear(); stays.aim = false; stays.lean = 0; };
+  const press = (code: string) => {
+    const a = actionOf(settings.binds, code);
+    if (!a) return;
+    tapped.add(a);
+    if (a === 'fire') wants.fire = true;
+    if (a === 'reload') wants.reload = true;
+    if (a === 'swap') wants.swap = true;
+    if (a === 'bash') wants.bash = true;
+    if (a === 'pistol' || a === 'shotgun') wants.pick = a;
+    if (a === 'aim') stays.aim = !stays.aim;
+    if (a === 'leanLeft' || a === 'leanRight') { const way = a === 'leanLeft' ? -1 : 1; stays.lean = stays.lean === way ? 0 : way; }
+    if (a === 'search') search();
+    if (a === 'heal') patch();
+    if (a === 'double') double();
+    if (a === 'travel') goTo((placed = (placed + 1) % CONCRETE.viewpoints.length));
+    if (a === 'fly') toggleFly();
+    if (a === 'later') land.setHour((land.clock.hour + 3) % 24);
+  };
+  window.addEventListener('keydown', (e) => {
+    if (settings.binds.speed.includes(e.code) && e.code) { e.preventDefault(); if (!e.repeat) meter.test(); return; }
+    if (!playing()) return;
+    if (!e.ctrlKey && !e.metaKey) e.preventDefault(); // Tab, Alt, F1 and the like belong to the game while it has the mouse
+    keys.add(e.code);
+    if (!e.repeat) press(e.code);
+  });
+  window.addEventListener('keyup', (e) => keys.delete(e.code));
+  window.addEventListener('blur', release);
+  document.addEventListener('mousedown', (e) => { if (playing()) { e.preventDefault(); keys.add(`Mouse${e.button}`); press(`Mouse${e.button}`); } });
+  document.addEventListener('mouseup', (e) => { keys.delete(`Mouse${e.button}`); if (playing()) e.preventDefault(); });
+  document.addEventListener('contextmenu', (e) => { if (playing()) e.preventDefault(); });
+  let wheeled = 0;
+  document.addEventListener('wheel', (e) => { if (playing() && e.deltaY && e.timeStamp - wheeled > 250) { wheeled = e.timeStamp; press(e.deltaY > 0 ? 'WheelDown' : 'WheelUp'); } }, { passive: true });
+  document.addEventListener('mousemove', (e) => {
+    if (!playing()) return;
+    const { mouse, aimMouse } = settings.ways, speed = LOOK * mouse * (fly ? 1 : 1 + (aimMouse - 1) * gun.aim());
+    if (fly) { turn.yaw -= e.movementX * speed; turn.pitch -= e.movementY * speed; } else player.look(e.movementX * speed, e.movementY * speed);
+  });
+  document.addEventListener('pointerlockchange', () => { release(); cover.classList.toggle('gone', playing()); });
+  walk.addEventListener('click', () => { void ambience.resume(); sounds.wake(); void canvas.requestPointerLock()?.catch?.(() => {}); }); // refused for a moment after Esc: the next click works
+
+  const axis = (plus: Action, minus: Action) => Number(on(plus)) - Number(on(minus));
+  /** How far there is room to lean this way, 0 to 1. */
+  const room = (way: number) => {
+    const out = { x: Math.cos(player.yaw) * way, y: 0, z: -Math.sin(player.yaw) * way }, hit = cast({ x: player.x, y: player.eyeY, z: player.z }, out, LEAN + 0.22, world);
+    return hit ? Math.max(0, hit.distance - 0.22) / LEAN : 1;
+  };
+  const look = () => {
+    const aside = feel.side + player.lean * LEAN;
+    camera.position.set(player.x + Math.cos(player.yaw) * aside, player.eyeY + feel.up - 0.07 * Math.abs(player.lean), player.z - Math.sin(player.yaw) * aside);
+    camera.rotation.set(Math.max(-1.55, Math.min(1.55, player.pitch + feel.pitch)), player.yaw + feel.yaw, feel.roll, 'YXZ');
+    if (mine.doll && down) { // you see it from where your head is
+      mine.eyes(lying.at, lying.facing);
+      const k = Math.min(1, (3 - down) / 0.3); camera.position.lerp(lying.at, k); camera.quaternion.slerp(lying.facing, k);
+    }
+    const wide = FOV + feel.wide - ZOOM * gun.aim();
+    if (Math.abs(camera.fov - wide) > 0.02) { camera.fov = wide; camera.updateProjectionMatrix(); }
+  };
+  goTo(START);
+  look();
+  camera.updateProjectionMatrix();
+  await gun.ready;
+  shoot(0);
+  // everything the guns can show is drawn once now, so the first shot does not stall
+  const hidden: Object3D[] = [];
+  gun.object.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
+  effects.show(true, camera.getWorldDirection(ahead).multiplyScalar(3).add(camera.position));
+  twin.object.visible = true; twin.object.position.set(camera.position.x + ahead.x, camera.position.y - 1.5, camera.position.z + ahead.z);
+  horde.show(true, { x: camera.position.x + ahead.x, y: camera.position.y - 1.5, z: camera.position.z + ahead.z });
+  await land.warm();
+  for (const o of hidden) o.visible = false;
+  effects.show(false, camera.position);
+  twin.object.visible = false;
+  horde.show(false, camera.position);
+  let last = performance.now(), leaping = false;
+  renderer.setAnimationLoop((now: number) => {
+    const t0 = performance.now(), dt = Math.min(0.1, Math.max(0, now - last) / 1000);
+    last = now;
+    meter.frame(now);
+    const forward = axis('forward', 'back'), strafe = axis('right', 'left'), fast = on('run'), { ways } = settings;
+    if (fly) {
+      const n = Math.max(1, Math.hypot(forward, strafe));
+      fly.update(dt, { move: { x: strafe / n, y: axis('jump', 'crouch'), z: forward / n }, look: { ...turn }, fast, toggleWalk: false }, valley);
+      fly.apply(camera);
+    } else {
+      feel.wish(dt, forward, strafe);
+      wants.aim = ways.aim === 'press' ? stays.aim : on('aim');
+      // firing, aiming, or hitting out breaks a run for a moment
+      still = wants.fire || early > 0 || wants.aim || arms.bashing !== null || wants.bash ? 0.35 : Math.max(0, still - dt);
+      const run = fast && forward > 0 && still <= 0 && !down;
+      const jump = stance.update({ crouch: tapped.has('crouch'), crawl: tapped.has('crawl'), jump: tapped.has('jump'), run, crouchHeld: on('crouch') }, ways.crouch === 'hold'), way = ways.lean === 'press' ? stays.lean : axis('leanRight', 'leanLeft');
+      if (tapped.has('jump')) leaping = jump; else if (!on('jump')) leaping = false; // held on, it catches a ledge in the air
+      const climbed = player.climbing;
+      player.update(dt, { forward: down ? 0 : feel.forward, strafe: down ? 0 : feel.strafe, run, crouch: stance.mode === 'crouch' || down > 0, crawl: stance.mode === 'crawl', jump: leaping && !down, lean: down || !way ? 0 : way * Math.min(1, room(way)), slow: gun.aim() });
+      if (climbed === null && player.climbing !== null) sounds.scuff();
+      feel.aim(dt, gun.aim(), 0.5 * player.crouched + 0.4 * player.prone, player.speed, player.lean, feel.strafe, player.climbing);
+      feel.update(dt, player.speed, player.grounded, player.running, player.y);
+      look();
+    }
+    turn.yaw = turn.pitch = 0;
+    tapped.clear();
+    shoot(dt);
+    bodies(dt);
+    neighbors(dt);
+    looting(dt);
+    town.update(camera);
+    land.update(dt);
+    ambience.update(dt);
+    if (canvas.width === 0) return;
+    land.render();
+    pace.frame(dt, t0);
+  });
+  cover.classList.add('ready');
+  say.textContent = '';
+  walk.textContent = 'Start walking';
+  walk.disabled = false;
+  if (import.meta.env.DEV) Object.assign(window, { ud: { land, live, horde, twin, newTwin: () => { const f = figures(groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, shop, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
+  await land.compileRest();
+}
+
+function fail(e: Error) {
+  console.error(e);
+  cover.classList.remove('gone', 'ready');
+  walk.hidden = true;
+  say.textContent = e.message;
+}
+main().catch(fail);
