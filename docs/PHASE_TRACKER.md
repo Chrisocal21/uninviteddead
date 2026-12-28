@@ -12,7 +12,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 | Done | Phase | What it is |
 |---|---|---|
-| 78% | Phase H | Moving, guns, bodies, loot, food, animals, day and night |
+| 82% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving |
 | 65% | Phase M | The map |
 | 5% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
@@ -83,7 +83,7 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 - **Built Dec 28, 2026, waiting for Chris to see it:** three back yards with four planter boxes each. G does the next job at the box you face: plant, water or pick. The wheel changes the seeds at an empty box. N goes to the first yard, as the last stop.
 - Seven crops, ripe after 8 to 14 game hours of damp soil (a game hour is a real minute). A soaked box dries out in 8. Dry soil only makes a plant wait; nothing dies. Tomatoes and strawberries keep bearing, the rest give a seed packet back. Three boxes start ripe.
 - Seeds turn up in loot. H eats what you grow (see H.9).
-- Rules in `farm/garden.ts`, drawing in `farm/gardenView.ts`, tests in `tests/garden.test.ts`. Not saved yet: like the pack, gardens start over when the page is reloaded.
+- Rules in `farm/garden.ts`, drawing in `farm/gardenView.ts`, tests in `tests/garden.test.ts`. Gardens are saved (H.10).
 - [ ] Your own boxes at home, once there is a home base.
 
 ### [ ] H.8 Animals on the map
@@ -99,7 +99,16 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 - G at a camp's fire cooks meat, at a bedroll or a bed sleeps until 6 am (after 7 pm, with none of the dead near), and at a river drinks. You wake up where you last slept if you die.
 - Bars bottom left, day and time top middle. A first, plain version: the approved HUD V1 is still to be built.
 - Rules in `life/needs.ts`, tests in `tests/life.test.ts`.
-- [ ] **Saving.** Nothing is kept when the page is reloaded.
+- Saving is H.10.
+
+### [ ] H.10 Bedrolls, saving and where you wake up
+- **Built Dec 28, 2026, waiting for Chris to see it:** a bedroll takes 4 branches and 8 plant fiber. G at a standing tree gives 2 branches (4 with a hatchet); G looking down at a bush or fern gives 2 fiber. Each has more after 24 game hours.
+- X makes one, lays it out in front of you, or rolls up the one you are at. It needs dry, open, fairly level ground, indoors or out.
+- G at any bedroll or house bed saves; after 7 pm it sleeps until morning and saves. Not with the dead close. Where you last saved is where you wake up if you die, and where the game starts next time. Roll that bedroll up and you wake up at the start instead.
+- Only bedrolls and beds save. Closing the page loses what you did since.
+- Kept: day and time, health, food, water, pack, loaded rounds, gardens, bedrolls, places searched, trees and bushes picked. Not kept: where the dead and the animals are, and bodies.
+- One save in the player's own browser, `uninvited-dead:save`, with the one before it held as a spare. The menu has Continue and New game.
+- Rules in `camp/bedroll.ts` and `save/save.ts`, tests in `tests/save.test.ts`. Every new thing worth keeping goes in `Save`, with a fallback so old saves still load.
 
 ### [ ] H.4 Playing together
 - Not designed yet: how many players, who hosts, and what it costs. One machine must decide what the zombies do.
