@@ -2,6 +2,8 @@
 import { WORLD_QUALITY, createAmbience, createLandscape, gpuDone, pacing, remember, stored, viewpointPose, type Tier } from './land';
 import { sdPolygon } from './land/valley/geom';
 import type { Pt } from './land/valley/types';
+import { CROPS, bedBy, bedSolid, jobAt, left as hoursLeft, newYards, pass, patch as earth, pick, plant, water, type Bed } from './farm/garden';
+import { createGarden } from './farm/gardenView';
 import { FreeFly } from './land/camera/freefly';
 import { fpsMeter } from './fps';
 import { createLoadingBar } from './loadingBar';
@@ -18,7 +20,7 @@ import { Stance } from './player/stance';
 import type { PlayerState } from './player/state';
 import { EVERY, Playback, pack as packet } from './player/wire';
 import { loadFigures } from './player/figure';
-import { Pack, Pockets, ITEMS, PLACES, SPOTS, item, told, type ItemId, type Stack } from './loot/loot';
+import { Pack, Pockets, ITEMS, PLACES, SPOTS, eaten, item, seedOf, told, type ItemId, type Stack } from './loot/loot';
 import { Use } from './player/use';
 import { BODY, DEEP, Walker } from './player/walker';
 import { CAMPS, campSolids, chestBy, clearing, type CampChest } from './world/camps';
@@ -37,8 +39,8 @@ import { BITE, HEARD } from './zombie/mind';
 import { Route } from './zombie/route';
 import './style.css';
 
-/** Where the travel key goes: the views, then the nearest camp. Kept out of the map's own list, so the land is not made again. */
-const STOPS = [...CONCRETE.viewpoints, ...CAMPS.slice(0, 1).map((c) => ({ name: 'The Campsite', pos: { x: c.x + 5 * Math.sin(c.yaw + 0.5), z: c.z + 5 * Math.cos(c.yaw + 0.5), h: 1.7 }, look: { x: c.x, z: c.z, h: 0.7 } }))];
+/** Where the travel key goes: the views, then the nearest camp and garden. Kept out of the map's own list, so the land is not made again. */
+const STOPS = [...CONCRETE.viewpoints, ...CAMPS.slice(0, 1).map((c) => ({ name: 'The Campsite', pos: { x: c.x + 5 * Math.sin(c.yaw + 0.5), z: c.z + 5 * Math.cos(c.yaw + 0.5), h: 1.7 }, look: { x: c.x, z: c.z, h: 0.7 } })), { name: 'The Back Yard', pos: { x: 71, z: 78.6, h: 1.7 }, look: { x: 74.6, z: 81.5, h: 0.4 } }];
 const LOOK = 0.0022, FOV = 68, START = 5;
 /** Seconds to bring the gun up after running, how long an early press of the trigger still counts, and how far you lean (m). */
 const RAISE = 0.22, EARLY = 0.3, LEAN = 0.42;
@@ -64,10 +66,11 @@ async function main() {
   if (!adapter) throw new Error('This needs WebGPU. Try a recent Chrome or Edge, and check that hardware acceleration is on.');
   const worn = wornMaterial(tier);
   worn.catch(() => {}); // reported where it is awaited
-  const land = await createLandscape({ canvas, tier, layout: CONCRETE, bare: [...CAMPS.map(clearing), ...OPEN.map((o) => noGrass(PLOTS[o.plot].p)), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => (isCar(i.kind) || i.kind === 'dumpster' ? noGrass(i.points, 0.2) : { ...noGrass(i.points, 0.3), gravel: undefined, grass: true as const }))], onProgress: (stage, frac) => { if (stage !== 'shaders') bar.at(stage, frac); } });
+  const yards = newYards(), beds = yards.flatMap((y) => y.beds);
+  const land = await createLandscape({ canvas, tier, layout: CONCRETE, bare: [...CAMPS.map(clearing), ...beds.map(earth), ...OPEN.map((o) => noGrass(PLOTS[o.plot].p)), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => (isCar(i.kind) || i.kind === 'dumpster' ? noGrass(i.points, 0.2) : { ...noGrass(i.points, 0.3), gravel: undefined, grass: true as const }))], onProgress: (stage, frac) => { if (stage !== 'shaders') bar.at(stage, frac); } });
   const { camera, renderer, valley, scene } = land;
   bar.at('town');
-  const first = CONCRETE.viewpoints[0], pieces = roadblock(first.pos, first.look, valley.heightAt), junk = [...CLUTTER.items.flatMap((i) => solidOf(i, valley.heightAt)), ...CAMPS.flatMap((c) => campSolids(c, valley.heightAt))];
+  const first = CONCRETE.viewpoints[0], pieces = roadblock(first.pos, first.look, valley.heightAt), junk = [...CLUTTER.items.flatMap((i) => solidOf(i, valley.heightAt)), ...CAMPS.flatMap((c) => campSolids(c, valley.heightAt)), ...beds.map((b) => bedSolid(b, valley.heightAt))];
   const spans = BRIDGES.map((bridge) => ({ bridge, deck: deckOf(bridge) })), insides = OPEN.map((o) => insideOf(PLOTS[o.plot], o.plan, valley.heightAt)), open = new Map(OPEN.map((o, i) => [o.plot, insides[i]])), blocks = insides.flatMap((s) => s.blocks.filter((b) => b.what !== 'boards' || s.plan === 'store').map((b) => ({ s, b }))),
     houses = walls([...PLOTS.filter((_, i) => !open.has(i)).map((q) => q.p), ...blocks.filter(({ b }) => b.y0 < 1.6 && (isWall(b) || b.what === 'boards')).map(({ s, b }) => s.outline(b))]), posts = walls(spans.flatMap((s) => piers(s.deck, valley.heightAt).map((p) => p.points)));
   /** What stands in the rooms can be climbed; the walls cannot. */
@@ -88,8 +91,8 @@ async function main() {
   };
   const floorAt = (x: number, z: number, feet = Infinity) => Math.max(valley.heightAt(x, z), deckAt(x, z, feet), insideAt(x, z)?.floorAt(x, z) ?? -Infinity);
   const town = createTown(PLOTS, open, spans, valley.heightAt, await worn, pieces, CLUTTER);
-  const camps = await createCamps(valley.heightAt, await worn);
-  scene.add(town.object, camps.object);
+  const camps = await createCamps(valley.heightAt, await worn), garden = await createGarden(yards, valley.heightAt);
+  scene.add(town.object, camps.object, garden.object);
   land.setHour(Number(ask.get('hour') ?? 16.5));
   camera.fov = FOV;
   window.addEventListener('resize', land.resize);
@@ -137,14 +140,31 @@ async function main() {
   const looked = new Map<Block | CarSpot | CampChest, Stack[]>(), pockets = new Pockets(), carBy = carSpots(CLUTTER.items);
   const spot = () => { const s = spotBy(insides, player)?.block ?? carBy(player) ?? chestBy(player); return s && looked.get(s)?.length !== 0 ? s : null; };
   let place_: Block | CarSpot | CampChest | null = null;
-  const search = () => { if (!free()) return; place_ = horde.fallen(player, 1.7) ? null : spot(); if (place_ || horde.fallen(player, 1.7)) using.start('search'); };
+  /** The box you are at, when there is nobody and nothing to search, and which of your seeds is next. */
+  const bed = () => (horde.fallen(player, 1.7) || spot() ? null : bedBy(yards, player));
+  let bed_: Bed | null = null, sow = 0, hours = land.clock.hours;
+  const seed = () => { const s = pack.seeds(); return s.length ? s[sow % s.length] : null; };
+  const noise = (what: 'plant' | 'water' | 'pick') => { const a = new Audio(`${import.meta.env.BASE_URL}assets/garden/sounds/${what}.mp3`); a.volume = 0.6; void a.play().catch(() => {}); if (what === 'water') setTimeout(() => a.pause(), 1300); };
+  const tended = () => {
+    const b = bed_!, job = jobAt(b), crop = seed(); bed_ = null;
+    if (job === 'plant' && crop && plant(b, crop)) { pack.take(seedOf(crop)); noise('plant'); say2(`Planted ${CROPS[crop].name}. Now it needs water`); }
+    if (job === 'water' && water(b)) { noise('water'); say2(`Watered. The ${CROPS[b.crop!].name} need${b.crop === 'corn' || b.crop === 'lettuce' ? 's' : ''} about ${hoursLeft(b)} more hours`); }
+    if (job !== 'pick' || !b.crop) return;
+    if (pack.room(b.crop) < CROPS[b.crop].food) return say2('Your pack is full');
+    const got = pick(b)!, more: Stack[] = [{ id: got.crop, n: got.n }];
+    pack.add(more[0]);
+    if (got.seed && !pack.add({ id: seedOf(got.crop), n: 1 })) more.push({ id: seedOf(got.crop), n: 1 });
+    noise('pick'); say2(`Picked: ${more.map(told).join(', ')}`);
+  };
+  const search = () => { if (!free()) return; bed_ = bed(); if (bed_) { const job = jobAt(bed_); if (job === 'wait' || (job === 'plant' && !seed())) bed_ = null; else using.start('search'); return; } place_ = horde.fallen(player, 1.7) ? null : spot(); if (place_ || horde.fallen(player, 1.7)) using.start('search'); };
   const patch = () => {
     if (!free()) return;
     remedy = health < 100 ? pack.remedy(100 - health) : null;
     if (!remedy) return say2(health >= 100 ? 'You are not hurt' : 'Nothing to patch yourself up with');
-    using.start(remedy === 'pills' ? 'pills' : 'bandage');
+    using.start(remedy === 'pills' || eaten(remedy) ? 'pills' : 'bandage');
   };
   const found = () => {
+    if (bed_) return tended();
     const one = place_ ? null : horde.fallen(player, 1.9);
     if (!one && !place_) return;
     const got = one ? one.holds! : looked.get(place_!) ?? ('sure' in place_! ? place_.sure : undefined) ?? pockets.in(place_!.spot!, pack.short(arms.ammo.pistol + arms.ammo.shotgun * 4)), left = got.map((s) => ({ ...s, n: pack.add(s) })).filter((s) => s.n > 0); // what does not fit stays on the body
@@ -152,10 +172,17 @@ async function main() {
     sounds.scuff();
     say2(!got.length ? (one ? 'Nothing on this one' : 'Nothing left here') : left.length === got.length && left.every((s, i) => s.n === got[i].n) ? 'Your pack is full' : `Found: ${got.map(told).join(', ')}`);
   };
-  const patched = () => { if (remedy && pack.take(remedy)) { health = Math.min(100, health + item(remedy).heals!); say2(`Used: ${ITEMS[remedy].name}`); } remedy = null; };
+  const patched = () => { if (remedy && pack.take(remedy)) { health = Math.min(100, health + item(remedy).heals!); say2(`${eaten(remedy) ? 'Ate' : 'Used'}: ${ITEMS[remedy].name}`); } remedy = null; };
+  const tend = (b: Bed, key: string) => {
+    const job = jobAt(b), crop = seed(), other = pack.seeds().length > 1 ? `. ${nameOf(settings.binds.swap.find(Boolean) ?? '')} for other seeds` : '';
+    if (job === 'plant') return crop ? `${key} to plant ${CROPS[crop].name}${other}` : 'Empty planter. You need seeds';
+    const { name } = CROPS[b.crop!];
+    return job === 'pick' ? `${key} to pick the ${name}` : job === 'water' ? `${key} to water the ${name}` : `${name[0].toUpperCase()}${name.slice(1)}, about ${hoursLeft(b)} hours to go`;
+  };
+  const growing = () => { const now = land.clock.hours; for (const b of beds) pass(b, now - hours); hours = now; };
   const looting = (dt: number) => {
     told_ = Math.max(0, told_ - dt);
-    if (!told_) { const key = nameOf(settings.binds.search.find(Boolean) ?? ''), body = horde.fallen(player, 1.7), here = body ? null : spot(), text = fly || down || using.now ? '' : body ? `${key} to search` : here ? `${key} to search ${SPOTS[here.spot!].name}` : ''; if (hint.textContent !== text) hint.textContent = text; }
+    if (!told_) { const key = nameOf(settings.binds.search.find(Boolean) ?? ''), body = horde.fallen(player, 1.7), here = body ? null : spot(), box = body || here ? null : bed(), text = fly || down || using.now ? '' : body ? `${key} to search` : here ? `${key} to search ${SPOTS[here.spot!].name}` : box ? tend(box, key) : ''; if (hint.textContent !== text) hint.textContent = text; }
     const open = on('pack');
     if (bag.hidden === open) { bag.hidden = !open; const h = document.createElement('h2'); h.textContent = `Pack, ${pack.stacks.length} of ${PLACES}`; bag.replaceChildren(h, ...(pack.stacks.length ? pack.stacks.map(told) : ['Empty']).map((t) => { const p = document.createElement('p'); p.textContent = t; return p; })); }
   };
@@ -286,7 +313,7 @@ async function main() {
     tapped.add(a);
     if (a === 'fire') wants.fire = true;
     if (a === 'reload') wants.reload = true;
-    if (a === 'swap') wants.swap = true;
+    if (a === 'swap') { const b = bed(); if (b && jobAt(b) === 'plant' && pack.seeds().length > 1) sow = (pack.seeds().indexOf(seed()!) + 1) % pack.seeds().length; else wants.swap = true; } // at an empty planter it changes the seeds
     if (a === 'bash') wants.bash = true;
     if (a === 'pistol' || a === 'shotgun') wants.pick = a;
     if (a === 'melee') { if (pack.blades().length) wants.pick = a; else say2('No knife or hatchet yet'); }
@@ -389,6 +416,8 @@ async function main() {
     looting(dt);
     town.update(camera);
     camps.update(camera);
+    growing();
+    garden.update(camera);
     land.update(dt);
     ambience.update(dt);
     if (canvas.width === 0) return;
@@ -399,7 +428,7 @@ async function main() {
   bar.done();
   walk.textContent = 'Start walking';
   walk.disabled = false;
-  if (import.meta.env.DEV) Object.assign(window, { ud: { CLUTTER, CAMPS, land, live, horde, twin, newTwin: () => { const f = figures(groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
+  if (import.meta.env.DEV) Object.assign(window, { ud: { CLUTTER, CAMPS, yards, land, live, horde, twin, newTwin: () => { const f = figures(groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
   await land.compileRest();
 }
 
