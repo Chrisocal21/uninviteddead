@@ -5,7 +5,7 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 28, 2026
-**Now:** Phase M, the map (Chris moved it back to the front, Dec 28, 2026). Working on M.3, buildings to go into.
+**Now:** Phase M, the map (Chris moved it back to the front, Dec 28, 2026). Working on M.3, the town: buildings to go into and street clutter.
 **On hold:** hands (H.1b), playing together (H.4, not designed), and tasks 0.1 to 0.8.
 
 ## How far along
@@ -13,7 +13,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 | Done | Phase | What it is |
 |---|---|---|
 | 65% | Phase H | Moving, guns, bodies and loot |
-| 55% | Phase M | The map |
+| 60% | Phase M | The map |
 | 5% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
 | 30% | Phase 2 | Real neighbors |
@@ -108,7 +108,10 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
 - G searches fridges, cupboards, drawers, medicine, shelves, desks, tools and behind counters, once each. About half have something, and it fits the place (`SPOTS` in `loot/loot.ts`).
 - Furniture is drawn in code from simple boxes. No Meshy art needed yet.
 
-**Still open:** more buildings, upstairs floors, and street clutter.
+- **Street clutter, waiting for Chris to see it:** about 90 abandoned cars (three made-up shapes), bins, trash bags, dumpsters, pallets, benches, mailboxes, back yard fences, power poles with wires, and loose paper. All drawn in code (`junk.ts`), no Meshy art.
+- Where it goes is worked out by rules (`clutter.ts`), the same for every player. Nothing blocks a door or a path, and every car leaves a lane open. Tests in `tests/clutter.test.ts`. Cars can be climbed and stop bullets.
+
+**Still open:** more buildings, upstairs floors, and searching cars.
 
 ### [~] M.3b Guns, brought forward because Chris asked
 

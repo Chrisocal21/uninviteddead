@@ -12,12 +12,23 @@ export type World = {
 /** How far apart the ground is looked at (m). */
 const STEP = 0.4;
 
+/** A circle round each solid, worked out once. */
+const rounds = new WeakMap<Solid, { x: number; z: number; r: number }>();
+function round(s: Solid) {
+  let c = rounds.get(s);
+  if (!c) { const n = s.points.length, x = s.points.reduce((a, p) => a + p.x, 0) / n, z = s.points.reduce((a, p) => a + p.z, 0) / n; c = { x, z, r: Math.max(...s.points.map((p) => Math.hypot(p.x - x, p.z - z))) + 0.01 }; rounds.set(s, c); }
+  return c;
+}
+
 /** `d` is one metre long. */
 export function cast(o: Vec, d: Vec, range: number, w: World): Hit | null {
   let best = range, normal: Vec | null = null, what: Hit['what'] = 'wall';
   const flat = Math.hypot(d.x, d.z), take = (t: number, n: Vec, kind: Hit['what']) => { if (t >= 0 && t < best) { best = t; normal = n; what = kind; } };
   if (flat > 1e-6) {
-    for (const s of w.solids) for (let i = 0; i < s.points.length; i++) {
+    for (const s of w.solids) {
+      const b = round(s), t = Math.max(0, Math.min(best * flat, ((b.x - o.x) * d.x + (b.z - o.z) * d.z) / flat));
+      if (Math.hypot(o.x + (d.x / flat) * t - b.x, o.z + (d.z / flat) * t - b.z) > b.r) continue; // nowhere near it
+      for (let i = 0; i < s.points.length; i++) {
       const a = s.points[i], b = s.points[(i + 1) % s.points.length], ex = b.x - a.x, ez = b.z - a.z, over = d.x * ez - d.z * ex;
       if (Math.abs(over) < 1e-9) continue;
       const ax = a.x - o.x, az = a.z - o.z, t = (ax * ez - az * ex) / over, u = (ax * d.z - az * d.x) / over;
@@ -26,6 +37,7 @@ export function cast(o: Vec, d: Vec, range: number, w: World): Hit | null {
       if (y < s.y0 || y > s.y1) continue;
       const L = Math.hypot(ex, ez), k = Math.sign(over) || 1; // facing back at the gun
       take(t, { x: (-ez / L) * k, y: 0, z: (ex / L) * k }, s.wood ? 'wood' : 'wall');
+      }
     }
     const seen = new Set<string>();
     for (let t = 0; t < best + 4; t += 8) for (const k of w.trunksNear(o.x + d.x * t, o.z + d.z * t, 5)) {

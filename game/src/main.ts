@@ -20,7 +20,8 @@ import { loadFigures } from './player/figure';
 import { Pack, Pockets, ITEMS, PLACES, SPOTS, item, told, type ItemId, type Stack } from './loot/loot';
 import { Use } from './player/use';
 import { BODY, DEEP, Walker } from './player/walker';
-import { BRIDGES, CONCRETE, OPEN, PLOTS } from './world/concrete';
+import { isCar, solidOf } from './world/clutter';
+import { BRIDGES, CLUTTER, CONCRETE, OPEN, PLOTS } from './world/concrete';
 import { climbs } from './world/climbs';
 import { roadblock } from './world/roadblock';
 import { insideOf, isWall, spotBy, type Block } from './world/inside';
@@ -49,7 +50,7 @@ const settings = createSettings($('settings'), $('list'));
 $('open').addEventListener('click', () => { const box = $('settings'); box.hidden = !box.hidden; $('open').textContent = box.hidden ? 'Settings' : 'Close settings'; $('open').setAttribute('aria-expanded', String(!box.hidden)); });
 
 /** No grass coming up through the floor. */
-const noGrass = (p: Pt[]) => { const xs = p.map((q) => q.x), zs = p.map((q) => q.z); return { x0: Math.min(...xs) - 1, x1: Math.max(...xs) + 1, z0: Math.min(...zs) - 1, z1: Math.max(...zs) + 1, inside: (x: number, z: number) => sdPolygon({ x, z }, p) < 0.8, gravel: false as const }; };
+const noGrass = (p: Pt[], out = 0.8) => { const xs = p.map((q) => q.x), zs = p.map((q) => q.z); return { x0: Math.min(...xs) - 1, x1: Math.max(...xs) + 1, z0: Math.min(...zs) - 1, z1: Math.max(...zs) + 1, inside: (x: number, z: number) => sdPolygon({ x, z }, p) < out, gravel: false as const }; };
 
 async function main() {
   const bar = createLoadingBar($('bar'), say, tier);
@@ -58,14 +59,14 @@ async function main() {
   if (!adapter) throw new Error('This needs WebGPU. Try a recent Chrome or Edge, and check that hardware acceleration is on.');
   const worn = wornMaterial(tier);
   worn.catch(() => {}); // reported where it is awaited
-  const land = await createLandscape({ canvas, tier, layout: CONCRETE, bare: OPEN.map((o) => noGrass(PLOTS[o.plot].p)), onProgress: (stage, frac) => { if (stage !== 'shaders') bar.at(stage, frac); } });
+  const land = await createLandscape({ canvas, tier, layout: CONCRETE, bare: [...OPEN.map((o) => noGrass(PLOTS[o.plot].p)), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => (isCar(i.kind) || i.kind === 'dumpster' ? noGrass(i.points, 0.2) : { ...noGrass(i.points, 0.3), gravel: undefined, grass: true as const }))], onProgress: (stage, frac) => { if (stage !== 'shaders') bar.at(stage, frac); } });
   const { camera, renderer, valley, scene } = land;
   bar.at('town');
-  const first = CONCRETE.viewpoints[0], pieces = roadblock(first.pos, first.look, valley.heightAt);
+  const first = CONCRETE.viewpoints[0], pieces = roadblock(first.pos, first.look, valley.heightAt), junk = CLUTTER.items.flatMap((i) => solidOf(i, valley.heightAt));
   const spans = BRIDGES.map((bridge) => ({ bridge, deck: deckOf(bridge) })), insides = OPEN.map((o) => insideOf(PLOTS[o.plot], o.plan, valley.heightAt)), open = new Map(OPEN.map((o, i) => [o.plot, insides[i]])), blocks = insides.flatMap((s) => s.blocks.filter((b) => b.what !== 'boards' || s.plan === 'store').map((b) => ({ s, b }))),
     houses = walls([...PLOTS.filter((_, i) => !open.has(i)).map((q) => q.p), ...blocks.filter(({ b }) => b.y0 < 1.6 && (isWall(b) || b.what === 'boards')).map(({ s, b }) => s.outline(b))]), posts = walls(spans.flatMap((s) => piers(s.deck, valley.heightAt).map((p) => p.points)));
   /** What stands in the rooms can be climbed; the walls cannot. */
-  const tops = climbs([...blocks.filter(({ b }) => !isWall(b) && b.what !== 'boards').map(({ s, b }) => ({ points: s.outline(b), y0: s.floor + b.y0, y1: s.floor + b.y1 })), ...pieces]);
+  const tops = climbs([...blocks.filter(({ b }) => !isWall(b) && b.what !== 'boards').map(({ s, b }) => ({ points: s.outline(b), y0: s.floor + b.y0, y1: s.floor + b.y1 })), ...pieces, ...junk]);
   /** The building you can go into that this spot is in or on the step of, if any. */
   const insideAt = (x: number, z: number) => insides.find((s) => { const p = s.into(x, z); return p.x > -1 && p.x < s.W + 1 && p.d > -2 && p.d < s.D + 2; });
   /** The bridge over this spot, if feet this high are up on it and not underneath. */
@@ -81,7 +82,7 @@ async function main() {
     return moved ? p : null;
   };
   const floorAt = (x: number, z: number, feet = Infinity) => Math.max(valley.heightAt(x, z), deckAt(x, z, feet), insideAt(x, z)?.floorAt(x, z) ?? -Infinity);
-  const town = createTown(PLOTS, open, spans, valley.heightAt, await worn, pieces);
+  const town = createTown(PLOTS, open, spans, valley.heightAt, await worn, pieces, CLUTTER);
   scene.add(town.object);
   land.setHour(Number(ask.get('hour') ?? 16.5));
   camera.fov = FOV;
@@ -99,7 +100,7 @@ async function main() {
   const pack = new Pack(), using = new Use();
   pack.add({ id: 'rounds', n: 24 }); pack.add({ id: 'shells', n: 4 });
   const arms = new Arms(pack.spare()), gun = createViewmodel(), effects = createEffects(floorAt), sounds = createGunSounds();
-  const solids: Solid[] = [...PLOTS.filter((_, i) => !open.has(i)).map((q) => ({ points: q.p, y0: q.low, y1: q.top + (q.roof === 'flat' ? 0 : 1.2) })), ...blocks.map(({ s, b }) => ({ points: s.outline(b), y0: s.floor + b.y0, y1: s.floor + b.y1, wood: !isWall(b) })), ...pieces.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.layer !== 'concrete' }))];
+  const solids: Solid[] = [...PLOTS.filter((_, i) => !open.has(i)).map((q) => ({ points: q.p, y0: q.low, y1: q.top + (q.roof === 'flat' ? 0 : 1.2) })), ...blocks.map(({ s, b }) => ({ points: s.outline(b), y0: s.floor + b.y0, y1: s.floor + b.y1, wood: !isWall(b) })), ...pieces.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.layer !== 'concrete' })), ...junk];
   const world: World = { solids, heightAt: floorAt, trunksNear: valley.trunksNear };
   const wants = { fire: false, reload: false, swap: false, bash: false, pick: null as GunId | null, aim: false }, nothing = () => { wants.fire = wants.reload = wants.swap = wants.bash = false; wants.pick = null; }, ahead = new Vector3(), from = new Vector3(), side = new Vector3(), brass = new Vector3();
   scene.add(gun.object, effects.object);
@@ -389,7 +390,7 @@ async function main() {
   bar.done();
   walk.textContent = 'Start walking';
   walk.disabled = false;
-  if (import.meta.env.DEV) Object.assign(window, { ud: { land, live, horde, twin, newTwin: () => { const f = figures(groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
+  if (import.meta.env.DEV) Object.assign(window, { ud: { CLUTTER, land, live, horde, twin, newTwin: () => { const f = figures(groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
   await land.compileRest();
 }
 
