@@ -33,6 +33,7 @@ When a file says "Part 6", this table tells you where that is.
 | 9 | [CREDITS.md](CREDITS.md) | Credits |
 | 10 | [HISTORY.md](docs/HISTORY.md) | What happened when |
 | 10, Inbox | [IDEAS.md](docs/IDEAS.md) | Parked ideas, not approved |
+| | [WEAPON_ASSET_RESEARCH_HANDOFF.md](docs/WEAPON_ASSET_RESEARCH_HANDOFF.md) | Where gun art comes from, its look, its license rules, and the first test pistol |
 | | [REVIEW_GUIDE.md](docs/REVIEW_GUIDE.md) | How ChatGPT reviews the plan |
 
 Change a thing only in its own file. The original single-file plan is kept in [docs/archive](docs/archive/MASTER_2026-12-28.md). Do not edit or work from that copy.

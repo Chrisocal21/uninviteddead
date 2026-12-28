@@ -1,5 +1,5 @@
 /** Gun sounds, made from noise and tones while you play: there are no sound files. From Zombie Siege (`src/client/audio.ts`). */
-export type GunSounds = { /** Call on a click: browsers allow no sound before one. */ wake(): void; shot(): void; shotgun(): void; reloadOut(): void; reloadIn(): void; dryClick(): void; /** `gain` 0 to 1 by how near it is. */ groan(gain: number): void; thump(): void; swing(): void; knock(): void; scuff(): void };
+export type GunSounds = { /** Call on a click: browsers allow no sound before one. */ wake(): void; shot(): void; shotgun(): void; reloadOut(): void; reloadIn(): void; dryClick(): void; /** `gain` 0 to 1 by how near it is. */ groan(gain: number): void; thump(): void; swing(): void; /** A blade going in. */ cut(): void; knock(): void; scuff(): void };
 
 export function createGunSounds(): GunSounds {
   let context: AudioContext | null = null;
@@ -180,9 +180,10 @@ export function createGunSounds(): GunSounds {
   }
 
   function swing(): void { const t = context!.currentTime; burst(output(0.35), t, 0.2, 'bandpass', 500, 1500, 0.6, 1.2); }
+  function cut(): void { const t = context!.currentTime, out = output(0.7); burst(out, t, 0.05, 'bandpass', 2600, 900, 0.6, 1.5); burst(out, t + 0.015, 0.14, 'lowpass', 700, 180, 0.8); tone(out, t, 0.09, 'sine', 150, 60, 0.5); }
   function knock(): void { const t = context!.currentTime, out = output(0.6); burst(out, t, 0.06, 'bandpass', 1900, 700, 0.7, 2); tone(out, t, 0.08, 'sine', 190, 90, 0.6); }
   function scuff(): void { const t = context!.currentTime, out = output(0.3); burst(out, t, 0.16, 'lowpass', 1200, 400, 0.6); burst(out, t + 0.2, 0.18, 'lowpass', 900, 300, 0.5); }
 
   const ready = (play: () => void) => () => { if (context) play(); };
-  return { wake, shot: ready(() => bang(output(0.95), context!.currentTime, 1)), shotgun: ready(() => bang(output(1), context!.currentTime, 1.6)), reloadOut: ready(reloadOut), reloadIn: ready(reloadIn), dryClick: ready(dryClick), thump: ready(thump), swing: ready(swing), knock: ready(knock), scuff: ready(scuff), groan: (gain) => { if (context) groan(gain); } };
+  return { wake, shot: ready(() => bang(output(0.95), context!.currentTime, 1)), shotgun: ready(() => bang(output(1), context!.currentTime, 1.6)), reloadOut: ready(reloadOut), reloadIn: ready(reloadIn), dryClick: ready(dryClick), thump: ready(thump), swing: ready(swing), cut: ready(cut), knock: ready(knock), scuff: ready(scuff), groan: (gain) => { if (context) groan(gain); } };
 }
