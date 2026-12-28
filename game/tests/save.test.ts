@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+import { FIBER, NEEDS, canMake, facing, lay, make, rollBy, undergrowth, type Ground, type Roll } from '../src/camp/bedroll';
+import { ITEMS, PLACES, Pack } from '../src/loot/loot';
+import { PLANT_KINDS } from '../src/land/plants/species';
+import { INSTANCE_STRIDE, type TileData } from '../src/land/valley/types';
+import { erase, keep, load, restore, type Save } from '../src/save/save';
+
+const flat: Ground = { floorAt: () => 2, wet: () => false, blocked: () => false }, me = { x: 0, y: 2, z: 0, yaw: 0 };
+describe('a bedroll', () => {
+  it('takes branches and fiber, and nothing is lost when it cannot be made', () => {
+    const p = new Pack(); p.add({ id: 'branch', n: NEEDS.branch }); p.add({ id: 'fiber', n: NEEDS.fiber - 1 }); expect(make(p)).toBe(false); expect(p.count('branch')).toBe(NEEDS.branch);
+    p.add({ id: 'fiber', n: 1 }); expect(canMake(p)).toBe(true); expect(make(p)).toBe(true); expect([p.count('bedroll'), p.count('branch'), p.count('fiber')]).toEqual([1, 0, 0]);
+    const full = new Pack(); full.add({ id: 'branch', n: 12 }); full.add({ id: 'fiber', n: 12 }); for (let i = 0; i < PLACES - 2; i++) full.add({ id: 'bat', n: 1 });
+    expect(make(full)).toBe(false); expect([full.count('branch'), full.count('fiber'), full.count('bedroll')]).toEqual([12, 12, 0]);
+  });
+  it('lies on dry, open, fairly level ground, one to a spot', () => {
+    const r = lay(me, [], flat) as Roll; expect(r.z).toBeLessThan(-1); expect(r.y).toBe(2); expect(rollBy([r], me)).toBe(r); expect(rollBy([r], { ...me, y: 6 })).toBeNull(); expect(rollBy([r], { ...me, x: 9 })).toBeNull();
+    for (const g of [{ ...flat, wet: () => true }, { ...flat, blocked: () => true }, { ...flat, floorAt: (x: number) => x }]) expect(typeof lay(me, [], g)).toBe('string');
+    expect(typeof lay(me, [r], flat)).toBe('string'); expect(typeof lay(me, [], { ...flat, floorAt: (x) => x * 0.15 })).toBe('object');
+  });
+  it('finds a fern in front of you, not one behind you, picked, or left out', () => {
+    const data = new Float32Array(3 * INSTANCE_STRIDE); [[0.2, 1, -1], [0, 1, 1], [0, -99, -0.5]].forEach((v, i) => { data.set(v, i * INSTANCE_STRIDE); data[i * INSTANCE_STRIDE + 9] = 1; });
+    const kind = new Uint8Array(3).fill(PLANT_KINDS.indexOf('fern')), tile = (tz: number): TileData => ({ tx: 12, tz, plants: { kind, variant: new Uint8Array(3), data }, trunks: new Float32Array(0) });
+    const near = undergrowth([tile(12)], 1); expect(near(me, () => false)?.z).toBe(-1); expect(near(me, () => true)).toBeNull(); expect(near({ ...me, yaw: Math.PI }, () => false)?.z).toBe(1); expect(undergrowth([tile(12)], 0)(me, () => false)).toBeNull();
+    expect(facing(me, { x: 0, z: 1 }, 2)).toBeNull(); expect(facing(me, { x: 0, z: -1 }, 2)).toBe(1); expect(NEEDS.fiber % FIBER).toBe(0);
+  });
+});
+
+const shelf = () => { const m = new Map<string, string>(); return { m, getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v); }, removeItem: (k: string) => { m.delete(k); } }; };
+const full: Save = { v: 1, hours: 54.25, home: { x: 12, z: -40, yaw: 1 }, health: 70, food: 33, water: 44, pack: [{ id: 'rounds', n: 9 }, { id: 'bedroll', n: 1 }], held: 'shotgun', ammo: { pistol: 3, shotgun: 1 }, beds: [{ wet: 0.5, crop: 'corn', grown: 4 }, { wet: 0, crop: null, grown: 0 }], rolls: [{ x: 11, y: 5, z: -41, yaw: 2 }], looked: { 'fridge:1.0,2.0': [], 'trunk:3.0,4.0': [{ id: 'bat', n: 1 }] }, picked: { '1.0,2.0': 60 } };
+describe('the save', () => {
+  it('comes back just as it was', () => { const s = shelf(); expect(load(s)).toBeNull(); expect(keep(s, full)).toBe(true); expect(load(s)).toEqual(full); for (const k of s.m.keys()) expect(k.startsWith('uninvited-dead:')).toBe(true); erase(s); expect(load(s)).toBeNull(); expect(s.m.size).toBe(0); });
+  it('loads when it is old and most of it is missing', () => { const s = restore({ hours: 30, home: { x: 1, z: 2 } })!; expect(s.health).toBe(100); expect(s.pack).toEqual([]); expect(s.ammo).toEqual({ pistol: 0, shotgun: 0 }); expect(s.held).toBe('pistol'); });
+  it('drops what makes no sense and keeps the rest', () => {
+    const s = restore({ ...full, health: -5, food: 'x', held: 'laser', ammo: { pistol: 900 }, pack: [{ id: 'gold', n: 3 }, { id: 'toString', n: 1 }, { id: 'beans', n: 2 }, null], beds: [{ wet: 9, crop: 'weed', grown: 99 }], rolls: [{ x: 1 }, 4] })!;
+    expect(s.health).toBe(1); expect(s.food).toBe(80); expect(s.held).toBe('pistol'); expect(s.ammo.pistol).toBe(12); expect(s.pack).toEqual([{ id: 'beans', n: 2 }]); expect(s.beds[0]).toEqual({ wet: 1, crop: null, grown: 0 }); expect(s.rolls).toEqual([]);
+    for (const bad of [null, 4, 'x', [], {}, { hours: 3 }, { hours: NaN, home: { x: 0, z: 0 } }, { hours: 3, home: { x: 9999, z: 0 } }]) expect(restore(bad)).toBeNull();
+  });
+  it('falls back to the save before when the last one is damaged', () => { const s = shelf(); keep(s, full); keep(s, { ...full, hours: 60 }); s.m.set('uninvited-dead:save', '{"hours":'); expect(load(s)!.hours).toBe(54.25); keep(s, { ...full, hours: 61 }); s.m.set('uninvited-dead:save', '{'); expect(load(s)!.hours).toBe(54.25); });
+  it('says so when the browser will not keep it', () => { const s = shelf(); expect(keep({ ...s, setItem: () => { throw new Error('full'); } }, full)).toBe(false); });
+  it('knows every item there is', () => { const all = Object.keys(ITEMS).map((id) => ({ id, n: 1 })); expect(restore({ ...full, pack: all })!.pack).toHaveLength(all.length); });
+});
