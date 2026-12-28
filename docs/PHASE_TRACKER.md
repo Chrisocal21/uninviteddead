@@ -24,7 +24,8 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 
 ### [ ] H.1b Hands with a life of their own
 - Chris, Dec 28, 2026: one pose for everything looked awful.
-- **Built Dec 28, 2026, waiting for Chris to see it:** arms that hang from the shoulders, leather gloves, and hands that wrap the grip. The gun is drawn nearer its true size.
+- **Parked (Chris, Dec 28, 2026):** still not good enough, but good enough for now. Come back to it with better hand art.
+- **Built Dec 28, 2026:** arms that hang from the shoulders, leather gloves, and hands that wrap the grip. The gun is drawn nearer its true size.
 - Each has its own motion: run (one hand with the pistol, across the chest with the shotgun), crawl, climb, jump, search, bandage, pills, swap, resting low, and looking the gun over when left alone. Finger off the trigger unless ready to fire.
 - Searching and patching up take a moment (`player/use.ts`), and anything else you do breaks them off. Others see them too.
 
