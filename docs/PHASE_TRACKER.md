@@ -22,6 +22,12 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 - Rules as pure functions with tests. No new art needed.
 - Chris played it, Dec 28, 2026: "feels good"
 
+### [ ] H.1b Hands with a life of their own
+- Chris, Dec 28, 2026: one pose for everything looked awful.
+- **Built Dec 28, 2026, waiting for Chris to see it:** arms that hang from the shoulders, leather gloves, and hands that wrap the grip. The gun is drawn nearer its true size.
+- Each has its own motion: run (one hand with the pistol, across the chest with the shotgun), crawl, climb, jump, search, bandage, pills, swap, resting low, and looking the gun over when left alone. Finger off the trigger unless ready to fire.
+- Searching and patching up take a moment (`player/use.ts`), and anything else you do breaks them off. Others see them too.
+
 ### [ ] H.2 How bodies fall
 - Dead weight, but human: the body goes limp over a moment, knees and hips first, joints bend only as far as a person's, and it settles on slopes, steps and walls. Never a stiff plank.
 - The shot matters: where it hit and from which side
@@ -43,7 +49,8 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 ### [ ] H.5 What they carry
 - Always a gamble. Usually nothing or one small thing: ammo, clothes, medic supplies, low handguns, melee weapons, food, water. Each zombie had its own life, so each has its own odds, and the last few finds do not come up again soon.
 - **Built Dec 28, 2026, waiting for Chris to see it:** `loot/loot.ts`, tests in `tests/loot.test.ts`. G searches a body, Tab shows the pack (12 places), H uses a medic item. What does not fit stays on the body.
-- Works now: medic items heal. Only kept in the pack for now: ammo (the guns still never run out), clothes, food, water, melee weapons and handguns.
+- Works now: medic items heal, and the guns reload only from rounds in the pack (Chris, Dec 28, 2026). You start with 24 pistol rounds and 4 shells beyond what is loaded. The dead carry rounds more often when you are nearly out. Waking up always leaves you 12 pistol rounds.
+- Only kept in the pack for now: clothes, food, water, melee weapons and handguns.
 - [ ] Taking clothes changes how the body looks. Needs a zombie in an undershirt and shorts (never nude), on the same skeleton.
 - [ ] **Later, not now:** 1 time in 100, a key to a "dungeon". Not designed and not in the code.
 

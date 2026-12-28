@@ -3,7 +3,7 @@ import { roundOf, stride } from '../src/player/figure';
 import type { PlayerState } from '../src/player/state';
 import { BEHIND, EVERY, Playback, pack, unpack } from '../src/player/wire';
 
-const me = (more: Partial<PlayerState> = {}): PlayerState => ({ x: 1, y: 2, z: 3, yaw: 0.5, pitch: -0.2, speed: 4.4, grounded: true, running: false, crouched: 0, prone: 0, lean: 0, climbing: null, gun: 'shotgun', ammo: 2, aiming: true, reload: null, bash: 0.4, shots: 7, down: false, ...more });
+const me = (more: Partial<PlayerState> = {}): PlayerState => ({ x: 1, y: 2, z: 3, yaw: 0.5, pitch: -0.2, speed: 4.4, grounded: true, running: false, crouched: 0, prone: 0, lean: 0, climbing: null, gun: 'shotgun', ammo: 2, aiming: true, reload: null, bash: 0.4, shots: 7, down: false, use: { what: 'bandage', k: 0.4 }, ...more });
 describe('a player sent to someone else', () => {
   it('arrives as they were, in a small packet', () => { expect(unpack(JSON.parse(JSON.stringify(pack(me()))))).toEqual(me()); expect(JSON.stringify(pack(me({ x: -123.456789, yaw: -3.0123456 }))).length).toBeLessThan(110); });
   it('moves smoothly between packets, even when they come unevenly', () => {

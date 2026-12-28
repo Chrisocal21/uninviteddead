@@ -2,7 +2,7 @@
 export type Kind = 'ammo' | 'food' | 'water' | 'medic' | 'clothes' | 'melee' | 'handgun';
 type Item = { name: string; kind: Kind; /** How many turn up at once. */ few?: [number, number]; /** How much health it gives back. */ heals?: number };
 export const ITEMS = {
-  rounds: { name: 'Pistol rounds', kind: 'ammo', few: [2, 7] }, shells: { name: 'Shotgun shells', kind: 'ammo', few: [1, 3] },
+  rounds: { name: 'Pistol rounds', kind: 'ammo', few: [3, 8] }, shells: { name: 'Shotgun shells', kind: 'ammo', few: [2, 4] },
   beans: { name: 'Can of beans', kind: 'food' }, jerky: { name: 'Jerky', kind: 'food' }, candy: { name: 'Candy bar', kind: 'food' }, crackers: { name: 'Crackers', kind: 'food' },
   water: { name: 'Bottle of water', kind: 'water' }, soda: { name: 'Warm soda', kind: 'water' },
   bandage: { name: 'Bandage', kind: 'medic', heals: 35 }, pills: { name: 'Painkillers', kind: 'medic', heals: 20 }, kit: { name: 'First aid kit', kind: 'medic', heals: 80 },
@@ -32,11 +32,12 @@ export class Pockets {
   private recent: ItemId[] = [];
   constructor(private rnd: () => number = Math.random) {}
   life(): Life { return draw((Object.keys(LIVES) as Life[]).map((l) => [l, LIVES[l].share]), this.rnd); }
-  of(life: Life): Stack[] {
+  /** `short`: 0 to 1, how badly you need rounds. The dead have them more often then, so a bad run is not the end. */
+  of(life: Life, short = 0): Stack[] {
     const { luck, more } = LIVES[life] as { luck: number; more: Partial<Record<Kind, number>> }, out: Stack[] = [];
     if (this.rnd() >= luck) return out;
     do {
-      const kind = draw((Object.keys(USUAL) as Kind[]).map((k) => [k, USUAL[k] * (more[k] ?? 1)]), this.rnd), id = draw(ITEM_IDS.filter((i) => ITEMS[i].kind === kind).map((i) => [i, (i === 'kit' ? 0.2 : 1) * (this.recent.includes(i) ? 0.15 : 1)]), this.rnd);
+      const kind = draw((Object.keys(USUAL) as Kind[]).map((k) => [k, USUAL[k] * (more[k] ?? 1) * (k === 'ammo' ? 1 + 2.5 * short : 1)]), this.rnd), id = draw(ITEM_IDS.filter((i) => ITEMS[i].kind === kind).map((i) => [i, (i === 'kit' ? 0.2 : 1) * (this.recent.includes(i) ? 0.15 : 1)]), this.rnd);
       if (out.some((s) => s.id === id)) break;
       const [a, b] = item(id).few ?? [1, 1];
       out.push({ id, n: a + Math.floor(this.rnd() * (b - a + 1)) });
@@ -59,6 +60,18 @@ export class Pack {
     return n;
   }
   take(id: ItemId): boolean { const i = this.stacks.findIndex((s) => s.id === id); if (i < 0) return false; if (--this.stacks[i].n <= 0) this.stacks.splice(i, 1); return true; }
+  count(id: ItemId): number { return this.stacks.reduce((n, s) => n + (s.id === id ? s.n : 0), 0); }
+  /** Rounds beyond what is loaded: what the guns reload from. Taking some out empties the smallest stack first. */
+  spare(): { pistol: number; shotgun: number } {
+    const count = (id: ItemId) => this.count(id), set = (id: ItemId, to: number) => {
+      let out = this.count(id) - to;
+      if (out < 0) this.add({ id, n: -out });
+      for (const s of this.stacks.filter((s) => s.id === id).sort((a, b) => a.n - b.n)) { const k = Math.min(s.n, Math.max(0, out)); s.n -= k; out -= k; if (!s.n) this.stacks.splice(this.stacks.indexOf(s), 1); }
+    };
+    return { get pistol() { return count('rounds'); }, set pistol(n) { set('rounds', n); }, get shotgun() { return count('shells'); }, set shotgun(n) { set('shells', n); } };
+  }
+  /** 0 with plenty of rounds, 1 with none. */
+  short(loaded = 0): number { return Math.min(1, Math.max(0, 1 - (loaded + this.count('rounds') + this.count('shells') * 4) / 40)); }
   /** The best thing to use on this much missing health: the smallest that is enough, or else the biggest. */
   remedy(missing: number): ItemId | null {
     const all = this.stacks.map((s) => s.id).filter((i) => item(i).heals).sort((a, b) => item(a).heals! - item(b).heals!);

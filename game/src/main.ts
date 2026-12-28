@@ -14,7 +14,8 @@ import { Stance } from './player/stance';
 import type { PlayerState } from './player/state';
 import { EVERY, Playback, pack as packet } from './player/wire';
 import { loadFigures } from './player/figure';
-import { Pack, ITEMS, PLACES, item, told } from './loot/loot';
+import { Pack, ITEMS, PLACES, item, told, type ItemId } from './loot/loot';
+import { Use } from './player/use';
 import { BODY, DEEP, Walker } from './player/walker';
 import { BRIDGES, CONCRETE, PLOTS, SHOP_AT, SHOP_SIDE } from './world/concrete';
 import { climbs } from './world/climbs';
@@ -88,14 +89,16 @@ async function main() {
     waterDepthAt: (x: number, z: number) => (deckAt(x, z, who().y) > valley.heightAt(x, z) ? 0 : valley.waterDepthAt(x, z)),
   });
   const player: Walker = new Walker(groundFor(() => player));
-  // the guns. Spare rounds never run out until there are some to find.
-  const arms = new Arms({ pistol: Infinity, shotgun: Infinity }), gun = createViewmodel(), effects = createEffects(floorAt), sounds = createGunSounds();
+  // the guns reload from the pack, which starts with a little
+  const pack = new Pack(), using = new Use();
+  pack.add({ id: 'rounds', n: 24 }); pack.add({ id: 'shells', n: 4 });
+  const arms = new Arms(pack.spare()), gun = createViewmodel(), effects = createEffects(floorAt), sounds = createGunSounds();
   const solids: Solid[] = [...PLOTS.filter((_, i) => i !== SHOP_AT).map((q) => ({ points: q.p, y0: q.low, y1: q.top + (q.roof === 'flat' ? 0 : 1.2) })), ...shop.blocks.map((b) => ({ points: shop.outline(b), y0: shop.floor + b.y0, y1: shop.floor + b.y1, wood: !['wall', 'inner'].includes(b.what) })), ...pieces.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.layer !== 'concrete' }))];
   const world: World = { solids, heightAt: floorAt, trunksNear: valley.trunksNear };
   const wants = { fire: false, reload: false, swap: false, bash: false, pick: null as GunId | null, aim: false }, nothing = () => { wants.fire = wants.reload = wants.swap = wants.bash = false; wants.pick = null; }, ahead = new Vector3(), from = new Vector3(), side = new Vector3(), brass = new Vector3();
   scene.add(gun.object, effects.object);
   // bodies: your own, only for when you fall, and your double, who gets the same packets another computer would
-  const figures = await loadFigures(), mine = figures(groundFor(() => player), gun.guns), twin = figures(groundFor(() => player), gun.guns), pack = new Pack(), lying = { at: new Vector3(), facing: new Quaternion() };
+  const figures = await loadFigures(), mine = figures(groundFor(() => player), gun.guns), twin = figures(groundFor(() => player), gun.guns), lying = { at: new Vector3(), facing: new Quaternion() };
   mine.object.visible = twin.object.visible = false;
   scene.add(mine.object, twin.object);
   let me: PlayerState | null = null, seen: { x: number; z: number; back: Playback; sent: number; now: number } | null = null, told_ = 0;
@@ -114,21 +117,26 @@ async function main() {
   };
   const double = () => { if (seen) { seen = null; twin.object.visible = false; return; } seen = { x: player.x - Math.sin(player.yaw) * 1.6, z: player.z - Math.cos(player.yaw) * 1.6, back: new Playback(), sent: -1, now: 0 }; };
   const hint = $('hint'), bag = $('pack'), say2 = (text: string) => { hint.textContent = text; told_ = 2.6; };
-  const search = () => {
-    const one = horde.fallen(player, 1.7);
+  let remedy: ItemId | null = null;
+  const free = () => !down && !fly && player.climbing === null && player.grounded && arms.reloading === null && arms.bashing === null;
+  const search = () => { if (free() && horde.fallen(player, 1.7)) using.start('search'); };
+  const patch = () => {
+    if (!free()) return;
+    remedy = health < 100 ? pack.remedy(100 - health) : null;
+    if (!remedy) return say2(health >= 100 ? 'You are not hurt' : 'Nothing to patch yourself up with');
+    using.start(remedy === 'pills' ? 'pills' : 'bandage');
+  };
+  const found = () => {
+    const one = horde.fallen(player, 1.9);
     if (!one) return;
     const got = one.holds!, left = got.map((s) => ({ ...s, n: pack.add(s) })).filter((s) => s.n > 0); // what does not fit stays on the body
     one.holds = left.length ? left : null; sounds.scuff();
     say2(!got.length ? 'Nothing on this one' : left.length === got.length && left.every((s, i) => s.n === got[i].n) ? 'Your pack is full' : `Found: ${got.map(told).join(', ')}`);
   };
-  const patch = () => {
-    const id = health < 100 && !down ? pack.remedy(100 - health) : null;
-    if (!id) return say2(health >= 100 ? 'You are not hurt' : 'Nothing to patch yourself up with');
-    pack.take(id); health = Math.min(100, health + item(id).heals!); say2(`Used: ${ITEMS[id].name}`);
-  };
+  const patched = () => { if (remedy && pack.take(remedy)) { health = Math.min(100, health + item(remedy).heals!); say2(`Used: ${ITEMS[remedy].name}`); } remedy = null; };
   const looting = (dt: number) => {
     told_ = Math.max(0, told_ - dt);
-    if (!told_) { const text = !fly && !down && horde.fallen(player, 1.7) ? `${nameOf(settings.binds.search.find(Boolean) ?? '')} to search` : ''; if (hint.textContent !== text) hint.textContent = text; }
+    if (!told_) { const text = !fly && !down && !using.now && horde.fallen(player, 1.7) ? `${nameOf(settings.binds.search.find(Boolean) ?? '')} to search` : ''; if (hint.textContent !== text) hint.textContent = text; }
     const open = on('pack');
     if (bag.hidden === open) { bag.hidden = !open; const h = document.createElement('h2'); h.textContent = `Pack, ${pack.stacks.length} of ${PLACES}`; bag.replaceChildren(h, ...(pack.stacks.length ? pack.stacks.map(told) : ['Empty']).map((t) => { const p = document.createElement('p'); p.textContent = t; return p; })); }
   };
@@ -143,7 +151,9 @@ async function main() {
   const horde = await createHorde({
     ground: groundFor, route, open: clear,
     fits: (x, z) => PLOTS.some((q) => Math.hypot(q.p[0].x - x, q.p[0].z - z) < 38) && route.open(Math.floor((x + 800) * 2), Math.floor((z + 800) * 2)),
-    bitten: () => { health -= BITE; calm = 0; sounds.thump(); feel.kick(-0.07, (Math.random() - 0.5) * 0.16); if (health <= 0 && !down) { down = 3; sign('They got you'); } },
+    short: () => pack.short(arms.ammo.pistol + arms.ammo.shotgun * 4),
+    bitten: () => {
+      using.stop(); health -= BITE; calm = 0; sounds.thump(); feel.kick(-0.07, (Math.random() - 0.5) * 0.16); if (health <= 0 && !down) { down = 3; sign('They got you'); } },
     groan: (at) => { const d = Math.hypot(at.x - player.x, at.z - player.z); if (d < 45) sounds.groan(0.55 * (1 - d / 45) ** 2); },
   });
   scene.add(horde.object);
@@ -154,7 +164,7 @@ async function main() {
     meet();
     horde.update(dt, you, shotNow);
     shotNow = false;
-    if (down) { down -= dt; if (down <= 0) { down = 0; health = 100; stance.mode = 'stand'; goTo(START); } } // you wake up where you began
+    if (down) { down -= dt; if (down <= 0) { down = 0; health = 100; stance.mode = 'stand'; pack.add({ id: 'rounds', n: Math.max(0, 12 - arms.ammo.pistol - pack.count('rounds')) }); goTo(START); } } // you wake up where you began
     else { calm += dt; if (calm > 5) health = Math.min(100, health + dt * 12); }
     const red = String(Math.round((1 - Math.max(0, health) / 100) * 20) / 20);
     if (hurt.style.opacity !== red) hurt.style.opacity = red;
@@ -189,7 +199,11 @@ async function main() {
     rounds.hidden = dot.hidden = fly !== null;
     if (fly || down) { nothing(); early = 0; if (fly) return; }
     camera.getWorldDirection(ahead);
-    const near = cast(camera.position, ahead, CLOSE, world), tucked = near ? Math.min(1, (CLOSE - near.distance) / 0.5) : 0, busy = player.running || player.climbing !== null;
+    const near = cast(camera.position, ahead, CLOSE, world), tucked = near ? Math.min(1, (CLOSE - near.distance) / 0.5) : 0, 
+      hands = wants.fire || wants.aim || wants.reload || wants.swap || wants.bash || wants.pick || player.running || player.climbing !== null || down > 0 || player.speed > 3;
+    if (hands) using.stop(); // anything else you do breaks it off
+    const done = using.update(dt), busy = player.running || player.climbing !== null || using.now !== null;
+    if (done) (done === 'search' ? found : patched)();
     up = busy ? 0 : Math.min(1, up + dt / RAISE);
     const aiming = wants.aim && !down && arms.reloading === null && arms.bashing === null && !busy && tucked < 0.5;
     if (wants.fire) early = EARLY;
@@ -201,21 +215,21 @@ async function main() {
       if (what === 'shot') { sounds[arms.id === 'pistol' ? 'shot' : 'shotgun'](); fire(); }
       if (what === 'swing') sounds.swing();
       if (what === 'bash') strike();
-      if (what === 'dry') sounds.dryClick();
+      if (what === 'dry') { sounds.dryClick(); if (!arms.spare[arms.id]) say2(arms.ammo.pistol + arms.spare.pistol + arms.ammo.shotgun + arms.spare.shotgun ? 'Empty. Try the other gun' : `Out of rounds. ${nameOf(settings.binds.bash.find(Boolean) ?? '')} to hit`); }
       if (what === 'reload') sounds.reloadOut();
       if (what === 'loaded') sounds.reloadIn();
     }
     nothing();
     me = {
       x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch, speed: player.speed, grounded: player.grounded, running: player.running, crouched: player.crouched, prone: player.prone, lean: player.lean, climbing: player.climbing,
-      gun: arms.id, ammo: arms.ammo[arms.id], aiming, reload: arms.reloading, bash: arms.bashing, shots: arms.shots, down: down > 0,
+      gun: arms.id, ammo: arms.ammo[arms.id], aiming, reload: arms.reloading, bash: arms.bashing, shots: arms.shots, down: down > 0, use: using.now,
     };
     gun.update(me, tucked, camera, dt);
     effects.update(dt);
     dot.classList.toggle('gone', gun.aim() > 0.5 || busy);
     const gap = `${Math.round((Math.tan(strayNow()) / Math.tan((camera.fov * Math.PI) / 360)) * (canvas.clientHeight / 2)) + 8}px`;
     if (dot.style.getPropertyValue('--gap') !== gap) dot.style.setProperty('--gap', gap);
-    const text = arms.reloading !== null ? 'Reloading' : `${arms.ammo[arms.id]} / ${GUNS[arms.id].magazine}`;
+    const text = arms.reloading !== null ? 'Reloading' : `${arms.ammo[arms.id]} / ${arms.spare[arms.id]}`;
     if (rounds.textContent !== text) rounds.textContent = text;
   };
   const feel = new Feel(), ambience = createAmbience(land);
@@ -295,7 +309,9 @@ async function main() {
   const look = () => {
     const aside = feel.side + player.lean * LEAN;
     camera.position.set(player.x + Math.cos(player.yaw) * aside, player.eyeY + feel.up - 0.07 * Math.abs(player.lean), player.z - Math.sin(player.yaw) * aside);
-    camera.rotation.set(Math.max(-1.55, Math.min(1.55, player.pitch + feel.pitch)), player.yaw + feel.yaw, feel.roll, 'YXZ');
+    const now = using.now, bow = now?.what === 'search' ? Math.min(1, now.k * 5, (1 - now.k) * 5) : 0, bent = bow * bow * (3 - 2 * bow);
+    camera.position.y -= 0.38 * bent * (1 - player.crouched); // down to them
+    camera.rotation.set(Math.max(-1.55, Math.min(1.55, player.pitch + feel.pitch - 0.12 * bent)), player.yaw + feel.yaw, feel.roll, 'YXZ');
     if (mine.doll && down) { // you see it from where your head is
       mine.eyes(lying.at, lying.facing);
       const k = Math.min(1, (3 - down) / 0.3); camera.position.lerp(lying.at, k); camera.quaternion.slerp(lying.facing, k);
@@ -361,7 +377,7 @@ async function main() {
   say.textContent = '';
   walk.textContent = 'Start walking';
   walk.disabled = false;
-  if (import.meta.env.DEV) Object.assign(window, { ud: { land, live, horde, twin, newTwin: () => { const f = figures(groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, shop, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
+  if (import.meta.env.DEV) Object.assign(window, { ud: { land, live, horde, twin, newTwin: () => { const f = figures(groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, shop, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
   await land.compileRest();
 }
 

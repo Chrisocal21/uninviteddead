@@ -21,6 +21,7 @@
 - **The place is Concrete, Washington (Dec 28, 2026).** Real land and outlines, but no real street names, addresses or businesses in the game.
 - **The game runs on port 3000 (Dec 28, 2026).** This replaces 3002 in Part 3.
 
+- **Ammo (Dec 28, 2026).** The guns run on what you find. They can run out.
 - **Drops (Dec 28, 2026).** Zombies carry ammo, clothes, medic supplies, low handguns, melee weapons, food and water. It is a gamble, it varies, and it must never load players down. A 1% dungeon key comes later.
 - **Multiplayer (Dec 28, 2026).** You will see other players, so bodies and moves must look smooth from outside too. This replaces "solo first" below.
 - **Gun handling and movement come first (Dec 28, 2026),** ahead of the map and of any new Meshy art.
