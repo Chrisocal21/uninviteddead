@@ -40,3 +40,12 @@ Move a line up when the part goes in.
 | Reload rules | BridgeMind, Dead Signal | MIT |
 | Building photos | Poly Haven and ambientCG | CC0 |
 | Benches, chest, tools and scrap | Recorded as created with Meshy by Chris O'Connell | Recorded as CC BY 4.0 in prior credits; verify applicable terms before use |
+
+## Approved concept art (documentation only)
+
+| Part | Made by | Source / rights record |
+|---|---|---|
+| HUD V1 and 2037 world reference | Chris O'Connell / Probably Fine Studios, generated with ChatGPT | Original approved concept; [provenance](licenses/PFS-CHATGPT-CONCEPT_ART_PROVENANCE.md) |
+| Standard Walker and Base Male Civilian concept references | Chris O'Connell / Probably Fine Studios, generated with ChatGPT | Original approved character concepts; [provenance](licenses/PFS-CHATGPT-CONCEPT_ART_PROVENANCE.md) |
+
+The research handoff does not import or license any third-party assets. Existing runtime character model credits remain unchanged.
