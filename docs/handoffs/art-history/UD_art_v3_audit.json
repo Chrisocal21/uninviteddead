@@ -1,0 +1,17 @@
+{
+  "art_version": "3",
+  "source_geometry_sha256": "7eea27ca95c6ec543edcbf3ede6eef5bdd5496bf3476c7d1d74efb3d340ab713",
+  "material_count": 24,
+  "action_names": [
+    "Fire",
+    "Reload",
+    "Slide"
+  ],
+  "source_mesh_unchanged": true,
+  "uv_layers": 0,
+  "non_destructive_preview_modifiers": [
+    "UD visual edge softening (editable)",
+    "UD visual weighted normals"
+  ],
+  "notes": "Editable visual bevel and weighted normal modifiers; cavity shading is Blender/Cycles procedural art. Export and animation playback not validated."
+}

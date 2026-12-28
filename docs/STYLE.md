@@ -71,3 +71,7 @@ Concept pictures never go into the game itself. Approved ones go in `docs/art-re
 Chris approved the 2019 fictional outbreak origin, 2037 present day, revised objective HUD and realistic miniature-terrain minimap direction. See [World Art & HUD Bible](handoffs/UNINVITED_DEAD_WORLD_HUD_ART_HANDOFF.md) and the [approved concept](art-reference/hud/ud_hud_v1.png). The concept is documentation, not a runtime asset or an exact level. Follow the live phase tracker before implementation.
 
 See also [Weapon Asset Research](handoffs/UNINVITED_DEAD_WEAPON_ASSET_RESEARCH_HANDOFF.md) for the licensed asset research, and [art reference index](art-reference/README.md) for the original character references.
+
+## Master art index (Dec 28, 2026)
+
+See [Master Art Handoff](handoffs/UNINVITED_DEAD_ART_MASTER_HANDOFF.md) for the approved world/HUD and character concepts, character production records, approved weapon V4 appearance and archived V1–V7 prototype reviews. The phase tracker stays authoritative; art handoffs are not implementation tasks.

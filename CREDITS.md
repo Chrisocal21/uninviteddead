@@ -58,3 +58,11 @@ Move a line up when the part goes in.
 | Standard Walker and Base Male Civilian concept references | Chris O'Connell / Probably Fine Studios, generated with ChatGPT | Original approved character concepts; [provenance](licenses/PFS-CHATGPT-CONCEPT_ART_PROVENANCE.md) |
 
 The research handoff does not import or license any third-party assets. Existing runtime character model credits remain unchanged.
+
+## Weapon prototype art reviews (documentation only)
+
+| Part | Made by | Source / rights record |
+|---|---|---|
+| V1–V7 digital game-art review gallery, including original material study | PFS / ChatGPT; Quaternius base model | [Quaternius Animated Guns Pack provenance](licenses/QUATERNIUS-ANIMATED-GUNS-PROVENANCE.md); publisher declares CC0 for June 2018 pack |
+
+No raw pack or derived editable model was introduced into runtime. The gallery is art history, not production weapon assets; hosted review images are compressed copies of private original reviews.

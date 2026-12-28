@@ -1,0 +1,261 @@
+{
+  "source": "User-supplied Quaternius game prop / V1 material study",
+  "material_variants": {
+    "maintained": {
+      "DarkerMetal": {
+        "material": "UD_maintained__DarkerMetal",
+        "surface": "dark",
+        "base_color_srgb": "#171A1C",
+        "secondary_color_srgb": "#2B3031",
+        "highlight_color_srgb": "#777B77",
+        "roughness": 0.51,
+        "metallic": 0.38,
+        "surface_variation": 0.08
+      },
+      "Magazine": {
+        "material": "UD_maintained__Magazine",
+        "surface": "dark",
+        "base_color_srgb": "#171A1C",
+        "secondary_color_srgb": "#2B3031",
+        "highlight_color_srgb": "#777B77",
+        "roughness": 0.51,
+        "metallic": 0.38,
+        "surface_variation": 0.08
+      },
+      "Material.003": {
+        "material": "UD_maintained__Material.003",
+        "surface": "coated",
+        "base_color_srgb": "#202528",
+        "secondary_color_srgb": "#34383B",
+        "highlight_color_srgb": "#7D817C",
+        "roughness": 0.42,
+        "metallic": 0.5,
+        "surface_variation": 0.09
+      },
+      "Metal": {
+        "material": "UD_maintained__Metal",
+        "surface": "coated",
+        "base_color_srgb": "#202528",
+        "secondary_color_srgb": "#34383B",
+        "highlight_color_srgb": "#7D817C",
+        "roughness": 0.42,
+        "metallic": 0.5,
+        "surface_variation": 0.09
+      },
+      "Muzzle": {
+        "material": "UD_maintained__Muzzle",
+        "surface": "accent",
+        "base_color_srgb": "#4A4E50",
+        "secondary_color_srgb": "#777B77",
+        "highlight_color_srgb": "#9D9F96",
+        "roughness": 0.4,
+        "metallic": 0.67,
+        "surface_variation": 0.07
+      },
+      "Wood": {
+        "material": "UD_maintained__Wood",
+        "surface": "polymer",
+        "base_color_srgb": "#191D1C",
+        "secondary_color_srgb": "#363B36",
+        "highlight_color_srgb": "#61645B",
+        "roughness": 0.77,
+        "metallic": 0,
+        "surface_variation": 0.19
+      }
+    },
+    "weathered": {
+      "DarkerMetal": {
+        "material": "UD_weathered__DarkerMetal",
+        "surface": "dark",
+        "base_color_srgb": "#1E2221",
+        "secondary_color_srgb": "#3D3B32",
+        "highlight_color_srgb": "#797D70",
+        "roughness": 0.65,
+        "metallic": 0.25,
+        "surface_variation": 0.16
+      },
+      "Magazine": {
+        "material": "UD_weathered__Magazine",
+        "surface": "dark",
+        "base_color_srgb": "#1E2221",
+        "secondary_color_srgb": "#3D3B32",
+        "highlight_color_srgb": "#797D70",
+        "roughness": 0.65,
+        "metallic": 0.25,
+        "surface_variation": 0.16
+      },
+      "Material.003": {
+        "material": "UD_weathered__Material.003",
+        "surface": "coated",
+        "base_color_srgb": "#24282A",
+        "secondary_color_srgb": "#49463F",
+        "highlight_color_srgb": "#909084",
+        "roughness": 0.56,
+        "metallic": 0.4,
+        "surface_variation": 0.19
+      },
+      "Metal": {
+        "material": "UD_weathered__Metal",
+        "surface": "coated",
+        "base_color_srgb": "#24282A",
+        "secondary_color_srgb": "#49463F",
+        "highlight_color_srgb": "#909084",
+        "roughness": 0.56,
+        "metallic": 0.4,
+        "surface_variation": 0.19
+      },
+      "Muzzle": {
+        "material": "UD_weathered__Muzzle",
+        "surface": "accent",
+        "base_color_srgb": "#4C4D45",
+        "secondary_color_srgb": "#797367",
+        "highlight_color_srgb": "#A9A18B",
+        "roughness": 0.56,
+        "metallic": 0.5,
+        "surface_variation": 0.15
+      },
+      "Wood": {
+        "material": "UD_weathered__Wood",
+        "surface": "polymer",
+        "base_color_srgb": "#232621",
+        "secondary_color_srgb": "#4A493B",
+        "highlight_color_srgb": "#7C7864",
+        "roughness": 0.84,
+        "metallic": 0,
+        "surface_variation": 0.3
+      }
+    },
+    "neglected": {
+      "DarkerMetal": {
+        "material": "UD_neglected__DarkerMetal",
+        "surface": "dark",
+        "base_color_srgb": "#232221",
+        "secondary_color_srgb": "#48382D",
+        "highlight_color_srgb": "#876C51",
+        "roughness": 0.8,
+        "metallic": 0.17,
+        "surface_variation": 0.25
+      },
+      "Magazine": {
+        "material": "UD_neglected__Magazine",
+        "surface": "dark",
+        "base_color_srgb": "#232221",
+        "secondary_color_srgb": "#48382D",
+        "highlight_color_srgb": "#876C51",
+        "roughness": 0.8,
+        "metallic": 0.17,
+        "surface_variation": 0.25
+      },
+      "Material.003": {
+        "material": "UD_neglected__Material.003",
+        "surface": "coated",
+        "base_color_srgb": "#282829",
+        "secondary_color_srgb": "#5A4639",
+        "highlight_color_srgb": "#A38465",
+        "roughness": 0.73,
+        "metallic": 0.23,
+        "surface_variation": 0.31
+      },
+      "Metal": {
+        "material": "UD_neglected__Metal",
+        "surface": "coated",
+        "base_color_srgb": "#282829",
+        "secondary_color_srgb": "#5A4639",
+        "highlight_color_srgb": "#A38465",
+        "roughness": 0.73,
+        "metallic": 0.23,
+        "surface_variation": 0.31
+      },
+      "Muzzle": {
+        "material": "UD_neglected__Muzzle",
+        "surface": "accent",
+        "base_color_srgb": "#4E453A",
+        "secondary_color_srgb": "#876E55",
+        "highlight_color_srgb": "#B2A084",
+        "roughness": 0.71,
+        "metallic": 0.32,
+        "surface_variation": 0.27
+      },
+      "Wood": {
+        "material": "UD_neglected__Wood",
+        "surface": "polymer",
+        "base_color_srgb": "#252820",
+        "secondary_color_srgb": "#484536",
+        "highlight_color_srgb": "#79725C",
+        "roughness": 0.9,
+        "metallic": 0,
+        "surface_variation": 0.37
+      }
+    },
+    "restored": {
+      "DarkerMetal": {
+        "material": "UD_restored__DarkerMetal",
+        "surface": "dark",
+        "base_color_srgb": "#191F1E",
+        "secondary_color_srgb": "#303D36",
+        "highlight_color_srgb": "#697E72",
+        "roughness": 0.54,
+        "metallic": 0.35,
+        "surface_variation": 0.08
+      },
+      "Magazine": {
+        "material": "UD_restored__Magazine",
+        "surface": "dark",
+        "base_color_srgb": "#191F1E",
+        "secondary_color_srgb": "#303D36",
+        "highlight_color_srgb": "#697E72",
+        "roughness": 0.54,
+        "metallic": 0.35,
+        "surface_variation": 0.08
+      },
+      "Material.003": {
+        "material": "UD_restored__Material.003",
+        "surface": "coated",
+        "base_color_srgb": "#222B2A",
+        "secondary_color_srgb": "#394744",
+        "highlight_color_srgb": "#7E8B82",
+        "roughness": 0.44,
+        "metallic": 0.51,
+        "surface_variation": 0.1
+      },
+      "Metal": {
+        "material": "UD_restored__Metal",
+        "surface": "coated",
+        "base_color_srgb": "#222B2A",
+        "secondary_color_srgb": "#394744",
+        "highlight_color_srgb": "#7E8B82",
+        "roughness": 0.44,
+        "metallic": 0.51,
+        "surface_variation": 0.1
+      },
+      "Muzzle": {
+        "material": "UD_restored__Muzzle",
+        "surface": "accent",
+        "base_color_srgb": "#4B5854",
+        "secondary_color_srgb": "#758B81",
+        "highlight_color_srgb": "#A0A89D",
+        "roughness": 0.4,
+        "metallic": 0.7,
+        "surface_variation": 0.07
+      },
+      "Wood": {
+        "material": "UD_restored__Wood",
+        "surface": "polymer",
+        "base_color_srgb": "#222926",
+        "secondary_color_srgb": "#3D4A42",
+        "highlight_color_srgb": "#64776B",
+        "roughness": 0.76,
+        "metallic": 0,
+        "surface_variation": 0.18
+      }
+    }
+  },
+  "geometry_sha256": "7eea27ca95c6ec543edcbf3ede6eef5bdd5496bf3476c7d1d74efb3d340ab713",
+  "actions": [
+    "Fire",
+    "Reload",
+    "Slide"
+  ],
+  "uv_layers": 0,
+  "note": "Procedural Blender source materials; not baked texture maps."
+}
