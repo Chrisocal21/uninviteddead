@@ -44,7 +44,7 @@ export function createSettings(root: HTMLElement, list: HTMLElement) {
     for (const f of fields) f();
     const first = (a: Action) => nameOf(s.binds[a].find(Boolean) ?? '') || 'None';
     // the short list on the front page; everything is in the settings
-    const rows: [string, string][] = [[(['forward', 'left', 'back', 'right'] as const).map(first).join(' '), 'walk'], ...(['run', 'jump', 'crouch', 'crawl', 'fire', 'aim', 'bash', 'reload'] as const).map((a): [string, string] => [first(a), ACTIONS[a][0].toLowerCase()]), [`${first('leanLeft')} and ${first('leanRight')}`, 'lean'], [`${first('pistol')} ${first('shotgun')} ${first('melee')}`, 'pistol, shotgun, knife or hatchet'], ...(['search', 'heal', 'pack', 'double', 'travel', 'later', 'fly'] as const).map((a): [string, string] => [first(a), ACTIONS[a][0].toLowerCase()])];
+    const rows: [string, string][] = [[(['forward', 'left', 'back', 'right'] as const).map(first).join(' '), 'walk'], ...(['run', 'jump', 'crouch', 'crawl', 'fire', 'aim', 'bash', 'reload'] as const).map((a): [string, string] => [first(a), ACTIONS[a][0].toLowerCase()]), [`${first('leanLeft')} and ${first('leanRight')}`, 'lean'], [`${first('pistol')} ${first('shotgun')} ${first('melee')}`, 'pistol, shotgun, knife or hatchet'], ...(['search', 'heal', 'pack', 'make', 'double', 'travel', 'later', 'fly'] as const).map((a): [string, string] => [first(a), ACTIONS[a][0].toLowerCase()])];
     list.replaceChildren(...rows.map(([k, what]) => { const d = make('div'); make('dt', k, d); make('dd', what, d); return d; }));
   };
   const stop = () => { asking = null; show(); };

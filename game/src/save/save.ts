@@ -1,0 +1,47 @@
+/** What is kept between visits: one save in this browser, made at a bedroll or a bed. Old saves always load: whatever is missing or makes no sense falls back to how a new game has it. */
+import { CROPS, type CropId } from '../farm/garden';
+import { GUNS, GUN_IDS, HELD_IDS, type GunId, type HeldId } from '../gun/rules';
+import type { Roll } from '../camp/bedroll';
+import { ITEMS, type ItemId, type Stack } from '../loot/loot';
+
+export type Spot = { x: number; z: number; yaw: number };
+export type Save = {
+  v: 1; /** Game hours since midnight before the first day. */ hours: number; /** Where you slept: you start here, and wake up here. */ home: Spot;
+  health: number; food: number; water: number; pack: Stack[]; held: HeldId; ammo: Record<GunId, number>;
+  /** In the order the garden has them. */ beds: { wet: number; crop: CropId | null; grown: number }[];
+  rolls: Roll[]; /** Places looked through, and what was left there. */ looked: Record<string, Stack[]>; /** Trees and bushes picked, and the hour they have more. */ picked: Record<string, number>;
+};
+
+const KEY = 'uninvited-dead:save', BEFORE = `${KEY}:before`, HALF = 800, MANY = 5000;
+type Bag = Record<string, unknown>;
+const bag = (v: unknown): Bag => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Bag) : {}), list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+const num = (v: unknown, or: number, lo: number, hi: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : or);
+const has = <T extends object>(o: T, k: unknown): k is keyof T => typeof k === 'string' && Object.hasOwn(o, k);
+const spot = (v: unknown): Spot | null => { const { x, z, yaw } = bag(v); return [x, z].every((n) => typeof n === 'number' && Math.abs(n) < HALF) ? { x: x as number, z: z as number, yaw: num(yaw, 0, -1e6, 1e6) } : null; };
+const stacks = (v: unknown): Stack[] => list(v).flatMap((s) => { const { id, n } = bag(s), k = Math.floor(num(n, 0, 0, 999)); return has(ITEMS, id) && k > 0 ? [{ id: id as ItemId, n: k }] : []; });
+
+/** A save from what was kept, or null if it is not one. */
+export function restore(kept: unknown): Save | null {
+  const s = bag(kept), home = spot(s.home);
+  if (!home || typeof s.hours !== 'number' || !Number.isFinite(s.hours) || s.hours < 0) return null;
+  const ammo = bag(s.ammo);
+  return {
+    v: 1, hours: s.hours, home, health: num(s.health, 100, 1, 100), food: num(s.food, 80, 0, 100), water: num(s.water, 80, 0, 100),
+    pack: stacks(s.pack), held: HELD_IDS.includes(s.held as HeldId) ? (s.held as HeldId) : 'pistol',
+    ammo: Object.fromEntries(GUN_IDS.map((g) => [g, Math.floor(num(ammo[g], 0, 0, GUNS[g].magazine))])) as Record<GunId, number>,
+    beds: list(s.beds).map((b) => { const { wet, crop, grown } = bag(b), c = has(CROPS, crop) ? crop : null; return { wet: num(wet, 0, 0, 1), crop: c, grown: c ? num(grown, 0, 0, CROPS[c].ripe) : 0 }; }),
+    rolls: list(s.rolls).slice(0, 50).flatMap((r) => { const p = spot(r), y = bag(r).y; return p && typeof y === 'number' && Number.isFinite(y) ? [{ ...p, y }] : []; }),
+    looked: Object.fromEntries(Object.entries(bag(s.looked)).slice(0, MANY).map(([k, v]) => [k, stacks(v)])),
+    picked: Object.fromEntries(Object.entries(bag(s.picked)).slice(0, MANY).filter((e): e is [string, number] => typeof e[1] === 'number' && Number.isFinite(e[1]))),
+  };
+}
+
+type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+const get = (store: Store, key: string): Save | null => { try { return restore(JSON.parse(store.getItem(key) ?? 'null')); } catch { return null; } };
+/** The last save, or the one before it if that one is damaged. */
+export const load = (store: Store): Save | null => get(store, KEY) ?? get(store, BEFORE);
+/** False if the browser would not keep it. The save before this one is held on to. */
+export function keep(store: Store, s: Save): boolean {
+  try { const was = store.getItem(KEY); if (was && get(store, KEY)) store.setItem(BEFORE, was); store.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; }
+}
+export function erase(store: Store): void { try { store.removeItem(KEY); store.removeItem(BEFORE); } catch { /* nothing was kept */ } }
