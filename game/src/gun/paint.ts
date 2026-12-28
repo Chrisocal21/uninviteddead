@@ -12,7 +12,7 @@ export function paintTexture(size: number, seed: number, paint: Painter): Canvas
   return t;
 }
 
-export const GLOVE = '#4a3f30', GLOVE_ACCENT = '#6f6048';
+export const GLOVE = '#84693f', GLOVE_ACCENT = '#ab8f5e';
 export const gloveTexture = () => paintTexture(256, 1007, (g, size, random) => {
   g.fillStyle = '#d2d4d0'; g.fillRect(0, 0, size, size);
   for (let y = 0; y < size; y += 3) for (let x = 0; x < size; x += 3) { g.fillStyle = `rgba(20,28,27,${0.04 + random() * 0.14})`; g.fillRect(x, y, 1.5, 2); }

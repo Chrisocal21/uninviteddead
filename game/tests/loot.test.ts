@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { Arms } from '../src/gun/rules';
+import { USES, Use } from '../src/player/use';
 import { ITEMS, LIVES, PLACES, Pack, Pockets, type Kind, type Life } from '../src/loot/loot';
 
 const luck = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -16,4 +18,21 @@ describe('what the dead have on them', () => {
 describe('the pack', () => {
   it('stacks, fills up, and says what did not fit', () => { const k = new Pack(); expect(k.add({ id: 'rounds', n: 70 })).toBe(0); expect(k.stacks).toHaveLength(2); for (let i = 0; i < PLACES - 2; i++) expect(k.add({ id: 'bat', n: 1 })).toBe(0); expect(k.add({ id: 'bat', n: 1 })).toBe(1); expect(k.add({ id: 'rounds', n: 5 })).toBe(0); });
   it('picks the right remedy', () => { const k = new Pack(); expect(k.remedy(50)).toBeNull(); for (const id of ['pills', 'kit', 'bandage'] as const) k.add({ id, n: 1 }); expect(k.remedy(15)).toBe('pills'); expect(k.remedy(30)).toBe('bandage'); expect(k.remedy(95)).toBe('kit'); k.take('kit'); expect(k.remedy(95)).toBe('bandage'); });
+  it('feeds the guns, and never makes rounds up', () => {
+    const k = new Pack(), a = new Arms(k.spare()); k.add({ id: 'rounds', n: 70 }); expect([k.spare().pistol, k.spare().shotgun]).toEqual([70, 0]);
+    for (let i = 0; i < 9; i++) { a.update(1, { fire: true }); } a.update(1, { reload: true }); a.update(3, {});
+    expect(a.ammo.pistol).toBe(12); expect(k.count('rounds')).toBe(61); expect(k.stacks.map((s) => s.n)).toEqual([60, 1]);
+    for (let i = 0; i < 200; i++) a.update(3, { fire: true }); expect([a.ammo.pistol, k.count('rounds'), a.shots]).toEqual([0, 0, 82]); expect(k.stacks).toHaveLength(0);
+    a.update(1, { pick: 'shotgun' }); a.update(1, { fire: true }); a.update(1, { reload: true }); expect(a.reloading).toBeNull();
+  });
+  it('knows when you are short', () => { const k = new Pack(); expect(k.short()).toBe(1); k.add({ id: 'rounds', n: 20 }); expect(k.short()).toBeCloseTo(0.5); k.add({ id: 'shells', n: 10 }); expect(k.short()).toBe(0); });
+});
+describe('running short', () => {
+  it('makes rounds likelier, but still far from sure', () => { const with_ = (short: number) => { const p = new Pockets(luck(11)); let n = 0; for (let i = 0; i < 8000; i++) if (p.of(p.life(), short).some((s) => ITEMS[s.id].kind === 'ammo')) n++; return n / 8000; }; expect(with_(1)).toBeGreaterThan(with_(0) * 1.6); expect(with_(1)).toBeLessThan(0.25); });
+});
+describe('things done with your hands', () => {
+  it('finish once, one at a time, and can be broken off', () => {
+    const u = new Use(); expect(u.start('search')).toBe(true); expect(u.start('pills')).toBe(false); expect(u.update(0.5)).toBeNull(); expect(u.now!.k).toBeCloseTo(0.5 / USES.search); expect(u.update(0.5)).toBe('search'); expect(u.now).toBeNull(); expect(u.update(5)).toBeNull();
+    u.start('bandage'); u.stop(); expect(u.update(9)).toBeNull();
+  });
 });

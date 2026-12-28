@@ -41,7 +41,7 @@ export class Figure {
   doll: Ragdoll | null = null;
   private rig: Rig; private hold = new THREE.Group(); private guns: Record<GunId, THREE.Object3D>;
   private sole: { ankle: number; fall: number }; private hips: number;
-  private was: { x: number; z: number } | null = null; private vx = 0; private vz = 0; private twist = 0; private round = 0; private going = 0; private air = 0; private aim = 0; private sprint = 0; private shots = -1; private recoil = 0; private time = Math.random() * 9;
+  private was: { x: number; z: number } | null = null; private vx = 0; private vz = 0; private twist = 0; private round = 0; private going = 0; private air = 0; private aim = 0; private sprint = 0; private kneel = 0; private shots = -1; private recoil = 0; private time = Math.random() * 9;
 
   constructor(body: THREE.Object3D, private ground: Ground, guns: Record<GunId, THREE.Object3D>) {
     body.scale.setScalar(TALL / 0.9482); body.rotation.y = Math.PI; // the model faces the other way from a walker
@@ -68,7 +68,7 @@ export class Figure {
     if (this.was && dt > 0 && Math.hypot(s.x - this.was.x, s.z - this.was.z) < 3) { this.vx = near(this.vx, (s.x - this.was.x) / dt, 14); this.vz = near(this.vz, (s.z - this.was.z) / dt, 14); } else if (!this.was) this.vx = this.vz = 0;
     this.was = { x: s.x, z: s.z }; this.time += dt;
     const sin = Math.sin(s.yaw), cos = Math.cos(s.yaw), speed = Math.hypot(this.vx, this.vz), on = -this.vx * sin - this.vz * cos, aside = -this.vx * cos + this.vz * sin; // forward, and to their left
-    const way = speed > 0.15 ? Math.atan2(aside, on) : 0, back = Math.abs(way) > 1.75, p = s.prone, c = s.crouched * (1 - p), climb = s.climbing === null ? 0 : Math.sin(Math.PI * s.climbing);
+    const way = speed > 0.15 ? Math.atan2(aside, on) : 0, back = Math.abs(way) > 1.75, p = s.prone, c = Math.max(s.crouched, (this.kneel = near(this.kneel, s.use?.what === 'search' ? 1 : 0, 10))) * (1 - p), climb = s.climbing === null ? 0 : Math.sin(Math.PI * s.climbing);
     // the hips turn towards where they are going; the shoulders stay with the gun
     this.twist = near(this.twist, (1 - p) * Math.max(-0.85, Math.min(0.85, back ? way - Math.sign(way) * Math.PI : way)) * Math.min(1, speed), 9);
     this.going = near(this.going, s.climbing === null ? Math.min(1, speed / 0.8) : 0, 12); this.air = near(this.air, s.grounded || s.climbing !== null ? 0 : 1, 12);
@@ -126,6 +126,13 @@ export class Figure {
     for (const [S, k] of [['Right', -1], ['Left', 1]] as const) {
       const [wrist, lies] = HOLD[g][S === 'Right' ? 'right' : 'left'], t = new THREE.Vector3(...wrist).applyQuaternion(aimed).add(spot), d = new THREE.Vector3(...lies).applyQuaternion(aimed).normalize();
       if (k > 0 && load) { const belt = rig.at('Hips', new THREE.Vector3()).addScaledVector(side0, 0.2).addScaledVector(look0, 0.12).addScaledVector(UP, 0.08), away = ease(load * 1.4) * (s.reload! < 0.5 ? 1 : 0.9); t.lerp(belt, away * 0.85); d.lerp(new THREE.Vector3(0, -1, 0), away * 0.6).normalize(); }
+      if (k > 0 && s.use) { // the left hand is busy: in a pocket, round the other arm, or at the mouth
+        const { what, k: on } = s.use, much = ease(on * 6) * ease((1 - on) * 6), to = new THREE.Vector3();
+        if (what === 'search') to.set(s.x, s.y + 0.18 + 0.05 * Math.sin(on * 21), s.z).addScaledVector(look0, 0.55 + 0.06 * Math.sin(on * 13)).addScaledVector(side0, 0.1 * Math.sin(on * 17));
+        else if (what === 'bandage') to.copy(rig.at('RightForeArm', to)).lerp(rig.at('RightHand', new THREE.Vector3()), 0.6).addScaledVector(UP, 0.07 * Math.sin(on * 22)).addScaledVector(look0, 0.07 * Math.cos(on * 22)).addScaledVector(side0, 0.08);
+        else rig.at('Head', to).addScaledVector(look0, 0.17).addScaledVector(UP, -0.06);
+        t.lerp(to, much); d.lerp(what === 'search' ? new THREE.Vector3(look0.x, -1, look0.z) : side0.clone().multiplyScalar(-1).addScaledVector(UP, 0.3), much).normalize();
+      }
       if (s.climbing !== null) { t.set(s.x, s.y + 1.75 - 0.95 * s.climbing, s.z).addScaledVector(look0, 0.42).addScaledVector(side0, k * 0.22); d.copy(look0).addScaledVector(UP, 0.25).normalize(); }
       rig.reach(`${S}Arm`, `${S}ForeArm`, `${S}Hand`, t, v.copy(side0).multiplyScalar(k * (0.55 + 0.6 * p)).addScaledVector(UP, -1 + 0.5 * p).addScaledVector(look0, -0.2));
       rig.point(`${S}Hand`, `${S}HandMiddle4`, d);

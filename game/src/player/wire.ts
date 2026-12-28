@@ -1,6 +1,7 @@
 /** Players as they travel between computers: small packets some of the time, turned back into smooth movement. Pure rules. */
 import { GUN_IDS } from '../gun/rules';
 import type { PlayerState } from './state';
+import { USE_IDS } from './use';
 
 /** How often a player is sent (s), and how far behind they are shown, so there is always a next packet to move towards. */
 export const EVERY = 0.05, BEHIND = 0.11;
@@ -8,11 +9,11 @@ export type Packet = (number | null)[];
 const cut = (v: number, k: number) => Math.round(v * k) / k, part = (v: number | null) => (v === null ? null : cut(v, 100));
 export const pack = (s: PlayerState): Packet => [
   cut(s.x, 100), cut(s.y, 100), cut(s.z, 100), cut(s.yaw, 1000), cut(s.pitch, 1000), cut(s.speed, 10), cut(s.crouched, 50), cut(s.prone, 50), cut(s.lean, 50), part(s.climbing), part(s.reload), part(s.bash),
-  Number(s.grounded) | (Number(s.running) << 1) | (Number(s.aiming) << 2) | (Number(s.down) << 3) | (GUN_IDS.indexOf(s.gun) << 4), s.ammo, s.shots,
+  Number(s.grounded) | (Number(s.running) << 1) | (Number(s.aiming) << 2) | (Number(s.down) << 3) | (GUN_IDS.indexOf(s.gun) << 4), s.ammo, s.shots, s.use ? USE_IDS.indexOf(s.use.what) + cut(Math.min(0.99, s.use.k), 100) : null,
 ];
 export function unpack(p: Packet): PlayerState {
-  const n = (i: number) => p[i] ?? 0, bits = n(12);
-  return { x: n(0), y: n(1), z: n(2), yaw: n(3), pitch: n(4), speed: n(5), crouched: n(6), prone: n(7), lean: n(8), climbing: p[9], reload: p[10], bash: p[11], grounded: !!(bits & 1), running: !!(bits & 2), aiming: !!(bits & 4), down: !!(bits & 8), gun: GUN_IDS[bits >> 4] ?? 'pistol', ammo: n(13), shots: n(14) };
+  const n = (i: number) => p[i] ?? 0, bits = n(12), use = p[15] ?? null, what = use === null ? undefined : USE_IDS[Math.floor(use)];
+  return { x: n(0), y: n(1), z: n(2), yaw: n(3), pitch: n(4), speed: n(5), crouched: n(6), prone: n(7), lean: n(8), climbing: p[9], reload: p[10], bash: p[11], grounded: !!(bits & 1), running: !!(bits & 2), aiming: !!(bits & 4), down: !!(bits & 8), gun: GUN_IDS[bits >> 4] ?? 'pistol', ammo: n(13), shots: n(14), use: what ? { what, k: cut(use! % 1, 100) } : null };
 }
 const turn = (a: number, b: number, k: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 
@@ -26,6 +27,6 @@ export class Playback {
     const { t: t0, s: a } = this.got[i - 1], { t: t1, s: b } = this.got[i], k = (t - t0) / (t1 - t0), mix = (x: number, y: number) => x + (y - x) * k;
     if (Math.hypot(b.x - a.x, b.z - a.z) > 3) return a; // sent somewhere else: no gliding there
     const way = (x: number | null, y: number | null) => (x !== null && y !== null && y >= x ? mix(x, y) : x);
-    return { ...a, x: mix(a.x, b.x), y: mix(a.y, b.y), z: mix(a.z, b.z), yaw: turn(a.yaw, b.yaw, k), pitch: mix(a.pitch, b.pitch), speed: mix(a.speed, b.speed), crouched: mix(a.crouched, b.crouched), prone: mix(a.prone, b.prone), lean: mix(a.lean, b.lean), climbing: way(a.climbing, b.climbing), reload: way(a.reload, b.reload), bash: way(a.bash, b.bash) };
+    return { ...a, x: mix(a.x, b.x), y: mix(a.y, b.y), z: mix(a.z, b.z), yaw: turn(a.yaw, b.yaw, k), pitch: mix(a.pitch, b.pitch), speed: mix(a.speed, b.speed), crouched: mix(a.crouched, b.crouched), prone: mix(a.prone, b.prone), lean: mix(a.lean, b.lean), climbing: way(a.climbing, b.climbing), reload: way(a.reload, b.reload), bash: way(a.bash, b.bash), use: a.use && b.use?.what === a.use.what && b.use.k >= a.use.k ? { what: a.use.what, k: mix(a.use.k, b.use.k) } : a.use };
   }
 }

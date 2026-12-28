@@ -27,6 +27,8 @@ export interface Grip {
   pose: Partial<Record<Finger, Vec[]>>;
   cup: number;
   opposeThumb?: boolean;
+  /** The index finger stays out along `pose` even when there is a trigger. */
+  offTrigger?: boolean;
 }
 
 // A hold: this grip, on this attach point.
@@ -81,6 +83,23 @@ export interface HandSpec {
 
 export type HandPose = Hold | HandSpec;
 
+// A left hand that is not on the gun, lying palm down with the fingers ahead. The viewmodel
+// carries it about; these are only the fingers. `curl` bends each joint in turn (radians).
+const loose = (curls: [number, number, number][], thumb: THREE.Vector3[]): HandSpec => {
+  const finger = ([a, b, c]: [number, number, number], spread: number) => [a, a + b, a + b + c].map((t) => new THREE.Vector3(spread * Math.cos(t), -Math.sin(t), -Math.cos(t)).normalize());
+  return { forward: v(0, 0, -1), thumbSide: v(1, 0, 0), middleKnuckle: new THREE.Vector3(0, 0, 0),
+    pose: { index: finger(curls[0], 0.1), middle: finger(curls[1], 0.02), ring: finger(curls[2], -0.06), pinky: finger(curls[3], -0.16), thumb } };
+};
+export const HAND_LOOSE = loose([[0.25, 0.4, 0.3], [0.35, 0.5, 0.35], [0.45, 0.55, 0.35], [0.5, 0.6, 0.4]], [v(0.7, -0.35, -0.6), v(0.45, -0.3, -0.85), v(0.3, -0.35, -0.9)]);
+export const HAND_FIST = loose([[1.2, 1.5, 0.9], [1.3, 1.5, 0.95], [1.35, 1.5, 0.95], [1.4, 1.5, 0.95]], [v(0.65, -0.6, -0.5), v(-0.1, -0.75, -0.65), v(-0.75, -0.45, -0.45)]);
+export const HAND_FLAT = loose([[0.05, 0.1, 0.08], [0.03, 0.1, 0.08], [0.05, 0.1, 0.08], [0.1, 0.12, 0.1]], [v(0.85, -0.15, -0.5), v(0.75, -0.1, -0.65), v(0.65, -0.1, -0.75)]);
+export const HAND_PINCH = loose([[0.75, 0.75, 0.35], [0.85, 0.75, 0.35], [0.95, 0.85, 0.4], [1.05, 0.9, 0.45]], [v(0.6, -0.65, -0.45), v(0.2, -0.75, -0.65), v(0, -0.6, -0.8)]);
+/** The same for the right hand. */
+export const mirrored = (s: HandSpec): HandSpec => {
+  const flip = (p: THREE.Vector3) => new THREE.Vector3(-p.x, p.y, p.z);
+  return { forward: s.forward.clone(), thumbSide: flip(s.thumbSide), middleKnuckle: flip(s.middleKnuckle), pose: Object.fromEntries(Object.entries(s.pose).map(([k, all]) => [k, all.map(flip)])) };
+};
+
 // Pinch the brass ends of the fresh shells at the exposed breech. The hand follows
 // the barrel hinge and the shells' insertion travel during the break-action reload.
 export const LEFT_HAND_LOADING_SHOTGUN: HandSpec = {
@@ -127,6 +146,8 @@ export const LEFT_HAND_ON_MAGAZINE: HandSpec = {
 };
 
 // How far the index finger's two outer joints bend at a full trigger pull, in radians.
+/** Finger off the trigger, straight along the frame. */
+export const offTrigger = (g: Grip): Grip => ({ ...g, offTrigger: true, pose: { ...g.pose, index: [[1, 0.3, 0.12], [1, 0.12, 0.1], [1, 0.05, 0.12]] } });
 const PULL_MIDDLE_JOINT = 0.2;
 const PULL_END_JOINT = 0.35;
 // Contact near the distal palm crease, this far from the wrist toward the middle knuckle.
@@ -148,6 +169,10 @@ export interface Hand {
   // Poses the hand part way from one pose to another. Holds follow their attach point, so this
   // is called every frame.
   blendPose(from: HandPose, to: HandPose, amount: number): void;
+  /** From one pose through others in turn, each as far as its weight. */
+  mix(first: HandPose, then: [HandPose, number][]): void;
+  /** Back round the weapon it was given, with the fingers this far towards another grip on it. */
+  regrip(other: Hold, amount: number): void;
   // Wrist in the local space of the parent passed to loadHand.
   getWrist(out: THREE.Vector3): boolean;
 }
@@ -224,7 +249,7 @@ function currentWorld(object: THREE.Object3D, out: THREE.Matrix4): THREE.Matrix4
 
 // Adds a hand to the parent as soon as its model has loaded.
 export function loadHand(parent: THREE.Object3D, url: string): Hand {
-  const hand: Hand = { ready: Promise.resolve(), holdWeapon: () => false, pullIndex: () => {}, blendPose: () => {}, getWrist: () => false };
+  const hand: Hand = { ready: Promise.resolve(), holdWeapon: () => false, pullIndex: () => {}, blendPose: () => {}, mix: () => {}, regrip: () => {}, getWrist: () => false };
 
   hand.ready = new GLTFLoader().loadAsync(url).then((gltf) => {
     gltf.scene.name = url === RIGHT_HAND_MODEL ? 'Primary hand mesh' : 'Support hand mesh';
@@ -330,7 +355,7 @@ export function loadHand(parent: THREE.Object3D, url: string): Hand {
     cuff.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), forward);
     cuff.receiveShadow = true;
     rig.armature.add(cuff);
-    rig.wrist.attach(cuff);
+    rig.wrist.attach(cuff); cuff.visible = false; // the viewmodel's arm has its own
 
     // Remember the resting index finger, so each pull starts again from there.
     const index = CHAINS.index.map((name) => bones.get(name)!);
@@ -406,7 +431,7 @@ export function loadHand(parent: THREE.Object3D, url: string): Hand {
           radius + FINGER_RADII[finger], depth + FINGER_RADII[finger], rig);
         else if (grip.pose[finger]) aimChain(chain, grip.pose[finger]!.map(inHand), rig);
       }
-      if (socket.userData.trigger) {
+      if (socket.userData.trigger && !grip.offTrigger) {
         const target = new THREE.Vector3(...socket.userData.trigger).applyQuaternion(toSocket.clone().invert()).add(palmAnchor);
         touchChain(index, target, palmNormal, palmNormal.clone().negate(), rig);
       }
@@ -465,6 +490,27 @@ export function loadHand(parent: THREE.Object3D, url: string): Hand {
       });
       axis.copy(t < 0.5 ? a.curl : b.curl);
     };
+    const settle = () => { rig.updateFolds(); index.forEach((bone, i) => { rest[i].position.copy(bone.position); rest[i].quaternion.copy(bone.quaternion); }); };
+    const towards = (pose: SolvedPose, t: number) => boneList.forEach((bone, i) => { bone.position.lerp(pose.joints[i].position, t); bone.quaternion.slerp(pose.joints[i].quaternion, t); });
+    hand.mix = (first, then) => {
+      const a = place(first, fromPosition, fromQuaternion);
+      gltf.scene.position.copy(fromPosition); gltf.scene.quaternion.copy(fromQuaternion);
+      boneList.forEach((bone, i) => { bone.position.copy(a.joints[i].position); bone.quaternion.copy(a.joints[i].quaternion); });
+      for (const [pose, t] of then) if (t > 0.001) {
+        const b = place(pose, toPosition, toQuaternion);
+        gltf.scene.position.lerp(toPosition, t); gltf.scene.quaternion.slerp(toQuaternion, t); towards(b, t);
+      }
+      settle(); axis.copy(a.curl);
+    };
+    const home = { position: new THREE.Vector3(), quaternion: new THREE.Quaternion(), hold: null as Hold | null };
+    hand.regrip = (other, amount) => {
+      if (!home.hold) return;
+      const a = solveHold(home.hold.grip, home.hold.socket);
+      gltf.scene.position.copy(home.position); gltf.scene.quaternion.copy(home.quaternion);
+      boneList.forEach((bone, i) => { bone.position.copy(a.joints[i].position); bone.quaternion.copy(a.joints[i].quaternion); });
+      if (amount > 0.001) towards(solveHold(other.grip, other.socket), amount);
+      settle(); axis.copy(a.curl);
+    };
     let equipped: THREE.Object3D | undefined;
     const unequippedTransforms = new Map<THREE.Object3D, THREE.Matrix4>();
     hand.holdWeapon = (weapon, hold) => {
@@ -480,6 +526,7 @@ export function loadHand(parent: THREE.Object3D, url: string): Hand {
         unequippedTransforms.get(equipped)!.decompose(equipped.position, equipped.quaternion, equipped.scale);
       }
       hand.blendPose(hold, hold, 0);
+      home.position.copy(gltf.scene.position); home.quaternion.copy(gltf.scene.quaternion); home.hold = hold;
       weaponSocket.attach(weapon);
       equipped = weapon;
       return true;

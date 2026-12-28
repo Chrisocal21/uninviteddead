@@ -163,7 +163,7 @@ export function createShotgun(materials: ShotgunMaterials) {
   // The trigger hand round the stock's neck, its palm on the right side and the thumb up toward
   // the receiver. The support hand cups the fore-end from below, so it rides the hinge.
   const sockets = {
-    primary: handSocket(root, 'Shotgun trigger hand', 'right', [.021,.012,.140], [0,-.77,-.64], [0,.64,-.77], .020),
+    primary: handSocket(root, 'Shotgun trigger hand', 'right', [.019,.010,.146], [.12,-.48,-.87], [0,.87,-.48], .020),
     support: handSocket(barrels, 'Shotgun support hand', 'left', [-.008,-.028,-.130], [.94,-.34,0], [0,0,-1], .022, .026),
   };
   triggerContact(sockets.primary, root, [.003, -.010, .056]);

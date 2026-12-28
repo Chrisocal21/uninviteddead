@@ -38,6 +38,8 @@ export type HordeOptions = {
   fits(x: number, z: number): boolean;
   /** Is there nothing between these two? */
   open(a: Vec, b: Vec): boolean;
+  /** 0 to 1: how badly the player needs rounds. */
+  short(): number;
   bitten(from: Pt): void; groan(at: Pt): void;
 };
 
@@ -165,7 +167,7 @@ export async function createHorde(o: HordeOptions) {
     one.doll = letGo(rig, w, { x: -Math.sin(w.yaw) * one.pace, y: 0, z: -Math.cos(w.yaw) * one.pace }, w['ground'], head ? 0.1 : 0.3 + 0.35 * Math.random());
     if (blow) one.doll.hit(blow.at, { x: blow.d.x * blow.push, y: blow.d.y * blow.push * 0.5, z: blow.d.z * blow.push });
     rig.limp(one.doll); rig.drape();
-    one.holds = pockets.of(pockets.life());
+    one.holds = pockets.of(pockets.life(), o.short());
   };
 
   return {
