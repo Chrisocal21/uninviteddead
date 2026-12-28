@@ -51,9 +51,10 @@ function distinct(root: Object3D, camera: Camera): Object3D[] {
  * graphics chip waits about 11 s for its first one (measured on the laptop). Some at a time, the first is ready at once and
  * the chip builds while the rest are written.
  */
-export async function compileInTurn(renderer: Compiler, root: Object3D, camera: Camera, scene: Object3D = root, atOnce = 40): Promise<void> {
-  const waiting = distinct(root, camera), building: Promise<void>[] = [];
-  const write = async () => { for (let o = waiting.shift(); o; o = waiting.shift()) await renderer.compileAsync(o, camera, scene); };
+export async function compileInTurn(renderer: Compiler, root: Object3D, camera: Camera, tell: (frac: number) => void = () => {}, scene: Object3D = root, atOnce = 40): Promise<void> {
+  const waiting = distinct(root, camera), all = waiting.length, building: Promise<void>[] = [];
+  let built = 0;
+  const write = async () => { for (let o = waiting.shift(); o; o = waiting.shift()) { await renderer.compileAsync(o, camera, scene); tell(++built / all); } };
   for (let i = 0; i < atOnce; i++) building.push(write());
   await Promise.all(building);
   await renderer.compileAsync(root, camera, scene);

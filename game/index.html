@@ -17,7 +17,8 @@
     <div id="cover">
       <h1>Uninvited Dead</h1>
       <div id="go"><button id="walk" type="button" disabled>Loading</button><button id="open" type="button" aria-expanded="false">Settings</button></div>
-      <p id="say">Loading...</p>
+      <div id="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+      <p id="say" role="status">Loading...</p>
       <div id="settings" hidden></div>
       <dl id="list"></dl>
       <label>Graphics
