@@ -20,6 +20,7 @@
 | Building kit and worn material code, from Open Most Days | Chris O'Connell | this studio | Ours |
 | Pistol, shotgun, gun handling, effects and generated gun sounds, from Zombie Siege | Chris O'Connell | this studio | Ours |
 | Camp gear: campfire, grate, tripod, pot, pan, bedroll, chest, table (`game/public/assets/props/*.glb`) | Chris O'Connell | made by Chris with Meshy on a paid plan (confirmed Dec 28, 2026) | Ours, no credit needed |
+| Hatchet, hunting knife, stone knife (`game/public/assets/weapons/*.glb`) | Chris O'Connell | made by Chris with Meshy on a paid plan (confirmed Dec 28, 2026) | Ours, no credit needed |
 | The player's body (`game/public/assets/players/man.glb`), two zombie bodies and all their moves (`game/public/assets/zombies/*.glb`) | Chris O'Connell | made by Chris with Meshy on a paid plan (confirmed Dec 28, 2026) | Ours, no credit needed |
 
 ## Planned

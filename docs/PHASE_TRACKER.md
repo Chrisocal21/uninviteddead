@@ -12,7 +12,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 | Done | Phase | What it is |
 |---|---|---|
-| 65% | Phase H | Moving, guns, bodies and loot |
+| 70% | Phase H | Moving, guns, bodies and loot |
 | 65% | Phase M | The map |
 | 5% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
@@ -66,11 +66,16 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 - B brings up your double. It copies you from the same small packets another computer would get, 20 a second (`player/wire.ts`). Tests in `tests/player.test.ts`.
 - Six bodies on screen made no difference to the frame time on Chris's computer.
 
+### [ ] H.6 Hatchet and knives
+- **Built Dec 28, 2026, waiting for Chris to see it:** 3 takes out what you have found, and 3 again takes the next one. Click swings. Quiet, and no rounds used.
+- Hunting knife: fast, 3 hits, and you start with it. Stone knife: 4 hits. Hatchet: slow, 2 hits, and it knocks them back. The nearest camp's chest always has the hatchet and the stone knife; others turn up by luck.
+- Numbers in `gun/rules.ts` (`MELEE`), how the swings look in `gun/swing.ts`, the models in `gun/blades.ts`, tests in `tests/melee.test.ts`. Others see the same swings.
+
 ### [ ] H.5 What they carry
 - Always a gamble. Usually nothing or one small thing: ammo, clothes, medic supplies, low handguns, melee weapons, food, water. Each zombie had its own life, so each has its own odds, and the last few finds do not come up again soon.
 - **Built Dec 28, 2026, waiting for Chris to see it:** `loot/loot.ts`, tests in `tests/loot.test.ts`. G searches a body, Tab shows the pack (12 places), H uses a medic item. What does not fit stays on the body.
 - Works now: medic items heal, and the guns reload only from rounds in the pack (Chris, Dec 28, 2026). You start with 24 pistol rounds and 4 shells beyond what is loaded. The dead carry rounds more often when you are nearly out. Waking up always leaves you 12 pistol rounds.
-- Only kept in the pack for now: clothes, food, water, melee weapons and handguns.
+- Only kept in the pack for now: clothes, food, water, handguns, and the kitchen knife, hammer, bat and wrench (no models for those yet).
 - [ ] Taking clothes changes how the body looks. Needs a zombie in an undershirt and shorts (never nude), on the same skeleton.
 - [ ] **Later, not now:** 1 time in 100, a key to a "dungeon". Not designed and not in the code.
 
@@ -112,12 +117,12 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
 - Where it goes is worked out by rules (`clutter.ts`), the same for every player. Nothing blocks a door or a path, and every car leaves a lane open. Tests in `tests/clutter.test.ts`. Cars can be climbed and stop bullets.
 
 - **Cars can be searched, waiting for Chris to see it:** G at the back for the trunk or truck bed, G at a front door for the glovebox. Once each, and about a third have something (`carSpots` in `clutter.ts`).
-- Chris added camp gear, a workbench, hand weapons and a lodge to `assets-inbox` (Dec 28, 2026). Named and listed there in `WHAT_IS_WHAT.md`. The camp gear is in the game; the workbench, weapons and lodge are not yet. The lodge has 5.9 million triangles and must be cut down first.
+- Chris added camp gear, a workbench, hand weapons and a lodge to `assets-inbox` (Dec 28, 2026). Named and listed there in `WHAT_IS_WHAT.md`. The camp gear, hatchet, hunting knife and stone knife are in the game; the workbench, spear, stone hatchet and lodge are not yet. The lodge has 5.9 million triangles and must be cut down first.
 
 - **Six abandoned camps in the woods, waiting for Chris to see them:** campfire, pot or pan, table, bedroll, chest (Chris's models) with a tarp and log seats drawn in code. The chests can be searched and are the best odds in the game, 3 in 4. N goes to the nearest camp, after the other places. Rules in `camps.ts`, drawing in `campsite.ts`, tests in `tests/camps.test.ts`.
-- Asked for: one basic pistol from Meshy, `ud_weapon_pistol_basic.glb` (prompt given Dec 28, 2026). An older metal pistol and a duty pistol come next month. Our own designs, no real makes.
+- **Basic pistol, not started:** `ud_weapon_pistol_basic.glb`, from the free Quaternius pack, following [WEAPON_ASSET_RESEARCH_HANDOFF.md](WEAPON_ASSET_RESEARCH_HANDOFF.md). This replaces the Meshy prompt given earlier. First step is checking the pack's files and license, once Chris says go. An older metal pistol and a duty pistol come next month.
 
-**Still open:** more buildings, upstairs floors, the lodge, and using the hatchet and knives.
+**Still open:** more buildings, upstairs floors, and the lodge.
 
 ### [~] M.3b Guns, brought forward because Chris asked
 

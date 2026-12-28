@@ -68,6 +68,12 @@ export const SHOTGUN_GRIP: Grip = {
   },
 };
 
+/** All round a handle, the thumb over the fingers. */
+export const KNIFE_GRIP: Grip = {
+  wrap: ['index', 'middle', 'ring', 'pinky'], cup: 0.1, opposeThumb: true,
+  pose: { thumb: [[0.6, 0.55, 0.6], [0.85, 0.1, 0.5], [0.8, -0.2, 0.55]] },
+};
+
 // A hand-made pose, in its parent's space: +x right, +y up, +z back.
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).normalize();
 
