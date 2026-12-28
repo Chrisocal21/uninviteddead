@@ -1,7 +1,8 @@
 /** Uninvited Dead: load the real land and walk around in it. */
-import { WORLD_QUALITY, createAmbience, createLandscape, gpuDone, pacing, remember, stored, viewpointPose, type LoadStage, type Tier } from './land';
+import { WORLD_QUALITY, createAmbience, createLandscape, gpuDone, pacing, remember, stored, viewpointPose, type Tier } from './land';
 import { FreeFly } from './land/camera/freefly';
 import { fpsMeter } from './fps';
+import { createLoadingBar } from './loadingBar';
 import { cast, scatter, type Solid, type Vec, type World } from './gun/cast';
 import { createEffects } from './gun/effects';
 import { Arms, BASH, GUNS, strayOf, type GunId } from './gun/rules';
@@ -30,10 +31,6 @@ import { BITE, HEARD } from './zombie/mind';
 import { Route } from './zombie/route';
 import './style.css';
 
-const STAGES: Record<LoadStage, string> = {
-  shape: 'Reading the land', erode: 'Reading the land', carve: 'Filling the rivers', biomes: 'Marking out the woods', scatter: 'Planting the woods', plants: 'Growing the trees',
-  textures: 'Laying the ground', trees: 'Painting the far trees', shaders: 'Waiting for the light',
-};
 const LOOK = 0.0022, FOV = 68, START = 5;
 /** Seconds to bring the gun up after running, how long an early press of the trigger still counts, and how far you lean (m). */
 const RAISE = 0.22, EARLY = 0.3, LEAN = 0.42;
@@ -50,13 +47,15 @@ const settings = createSettings($('settings'), $('list'));
 $('open').addEventListener('click', () => { const box = $('settings'); box.hidden = !box.hidden; $('open').textContent = box.hidden ? 'Settings' : 'Close settings'; $('open').setAttribute('aria-expanded', String(!box.hidden)); });
 
 async function main() {
+  const bar = createLoadingBar($('bar'), say, tier);
+  bar.at('start');
   const adapter = await navigator.gpu?.requestAdapter();
   if (!adapter) throw new Error('This needs WebGPU. Try a recent Chrome or Edge, and check that hardware acceleration is on.');
   const worn = wornMaterial(tier);
   worn.catch(() => {}); // reported where it is awaited
-  const land = await createLandscape({ canvas, tier, layout: CONCRETE, onProgress: (stage, frac) => { if (!frac) say.textContent = `${STAGES[stage]}...`; } });
+  const land = await createLandscape({ canvas, tier, layout: CONCRETE, onProgress: (stage, frac) => { if (stage !== 'shaders') bar.at(stage, frac); } });
   const { camera, renderer, valley, scene } = land;
-  say.textContent = 'Putting up the town...';
+  bar.at('town');
   /** What stands in the shop can be climbed; its walls cannot. */
   const low = (b: { what: string }) => ['counter', 'shelf', 'bench', 'crate'].includes(b.what), first = CONCRETE.viewpoints[0], pieces = roadblock(first.pos, first.look, valley.heightAt);
   const spans = BRIDGES.map((bridge) => ({ bridge, deck: deckOf(bridge) })), shop = shopOf(PLOTS[SHOP_AT], SHOP_SIDE, valley.heightAt),
@@ -98,6 +97,7 @@ async function main() {
   const wants = { fire: false, reload: false, swap: false, bash: false, pick: null as GunId | null, aim: false }, nothing = () => { wants.fire = wants.reload = wants.swap = wants.bash = false; wants.pick = null; }, ahead = new Vector3(), from = new Vector3(), side = new Vector3(), brass = new Vector3();
   scene.add(gun.object, effects.object);
   // bodies: your own, only for when you fall, and your double, who gets the same packets another computer would
+  bar.at('people');
   const figures = await loadFigures(), mine = figures(groundFor(() => player), gun.guns), twin = figures(groundFor(() => player), gun.guns), lying = { at: new Vector3(), facing: new Quaternion() };
   mine.object.visible = twin.object.visible = false;
   scene.add(mine.object, twin.object);
@@ -330,7 +330,7 @@ async function main() {
   effects.show(true, camera.getWorldDirection(ahead).multiplyScalar(3).add(camera.position));
   twin.object.visible = true; twin.object.position.set(camera.position.x + ahead.x, camera.position.y - 1.5, camera.position.z + ahead.z);
   horde.show(true, { x: camera.position.x + ahead.x, y: camera.position.y - 1.5, z: camera.position.z + ahead.z });
-  await land.warm();
+  await land.warm(bar.at);
   for (const o of hidden) o.visible = false;
   effects.show(false, camera.position);
   twin.object.visible = false;
@@ -374,7 +374,7 @@ async function main() {
     pace.frame(dt, t0);
   });
   cover.classList.add('ready');
-  say.textContent = '';
+  bar.done();
   walk.textContent = 'Start walking';
   walk.disabled = false;
   if (import.meta.env.DEV) Object.assign(window, { ud: { land, live, horde, twin, newTwin: () => { const f = figures(groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, shop, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
@@ -384,7 +384,7 @@ async function main() {
 function fail(e: Error) {
   console.error(e);
   cover.classList.remove('gone', 'ready');
-  walk.hidden = true;
+  walk.hidden = $('bar').hidden = true;
   say.textContent = e.message;
 }
 main().catch(fail);

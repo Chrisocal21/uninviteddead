@@ -120,7 +120,7 @@ export type Landscape = {
   /** Match the canvas's size on the page. Call when it changes. */
   resize(): void;
   /** Get everything the camera sees now ready to draw, and draw it once, so the first real frame does not stall. Call after adding objects. */
-  warm(): Promise<void>;
+  warm(/** How far it is. */ tell?: (part: 'light' | 'rest', frac: number) => void): Promise<void>;
   /** Go straight to this hour of the day (0..24), with the light snapped to it. */
   setHour(hour: number): void;
   /**
@@ -321,12 +321,14 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
       scene.matrixWorldAutoUpdate = false; // done: three need not do it again for every pass
       try { post.render(); } finally { scene.matrixWorldAutoUpdate = true; }
     },
-    async warm() {
+    async warm(tell = () => {}) {
+      tell('light', 0);
       update(0);
       light(Infinity);
       await land;
+      tell('rest', 0);
       shadowsOnly();
-      await compileInTurn(compiler, scene, camera);
+      await compileInTurn(compiler, scene, camera, (frac) => tell('rest', frac * 0.9));
       post.render(); // what is left: the pipeline's own quads
       await gpuDone(renderer)?.();
     },
