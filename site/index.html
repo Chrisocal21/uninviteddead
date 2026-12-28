@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uninvited Dead</title>
+<meta name="description" content="A first-person zombie tower defense game about leaving the door open. In development by Probably Fine Studios.">
+<meta name="theme-color" content="#141b23">
+<meta property="og:title" content="Uninvited Dead">
+<meta property="og:description" content="The neighbors are coming over.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+<!-- Placeholder art. To use the real key picture: save it as site/art/hero.jpg, then replace the whole
+     <svg class="scene"> below with: <img class="scene" src="art/hero.jpg" alt=""> -->
+<svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141b23"/><stop offset=".55" stop-color="#303c48"/><stop offset=".78" stop-color="#4b5862"/></linearGradient>
+<linearGradient id="land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3238"/><stop offset="1" stop-color="#0f1419"/></linearGradient>
+<linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2A04A" stop-opacity=".62"/><stop offset="1" stop-color="#E2A04A" stop-opacity="0"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#ffd694" stop-opacity=".9"/><stop offset=".16" stop-color="#E2A04A" stop-opacity=".42"/><stop offset="1" stop-color="#E2A04A" stop-opacity="0"/></radialGradient>
+<linearGradient id="hall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a28"/><stop offset="1" stop-color="#b57d3c"/></linearGradient>
+<filter id="b1" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="34 12"/></filter><filter id="b2"><feGaussianBlur stdDeviation="5"/></filter>
+<linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="430" y1="0" x2="1000" y2="0"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="fm" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900"><rect width="1600" height="900" fill="url(#fade)"/></mask>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<path d="M0 610Q160 560 340 588T720 572T1130 590T1600 556V900H0z" fill="#38444e"/>
+<path d="M0 640q30-30 70-14q22-34 62-10q40-26 80 6q60-22 110 8q90-10 170 8H0z" fill="#2e3841"/>
+<g fill="#222a32"><path d="M1262 566V432l98-66 98 66v134z"/><path d="M1246 440l114-80 114 80-8 9-106-73-106 73z"/><path d="M1408 402v-50h19v64z"/><path d="M1486 566V462l22-40 48-24 48 24v144z"/></g>
+<path d="M1310 462h28v40h-28z" fill="#161c22"/><path d="M1382 462h28v40h-28z" fill="#161c22"/>
+<rect x="-100" y="560" width="1800" height="80" fill="#66727a" opacity=".5" filter="url(#b1)"/>
+<path d="M0 652Q500 636 900 662T1600 700V900H0z" fill="url(#land)"/>
+<path d="M740 664Q960 672 1070 722Q900 800 640 900H1240Q1260 790 1212 722z" fill="#4A3A2B" opacity=".55"/>
+<g mask="url(#fm)"><path d="M420 544l18 -3V722H420z" fill="#312c28"/><path d="M440 539l22 -3V722H440z" fill="#28292a"/><path d="M464 547l15 4V722H464z" fill="#23272b"/><path d="M481 559l27 -4V722H481z" fill="#2d2b29"/><path d="M510 552l23 1V722H510z" fill="#23272b"/><path d="M535 540l27 -3V722H535z" fill="#23272b"/><path d="M564 535l18 0V722H564z" fill="#23272b"/><path d="M584 540l18 0V722H584z" fill="#23272b"/><path d="M604 558l25 1V722H604z" fill="#28292a"/><path d="M631 554l28 1V722H631z" fill="#312c28"/><path d="M661 542l23 -2V722H661z" fill="#2d2b29"/><path d="M686 543l22 -3V722H686z" fill="#2a2f34"/><path d="M710 544l28 -4V722H710z" fill="#23272b"/><path d="M740 557l24 0V722H740z" fill="#2a2f34"/><path d="M766 548l18 2V722H766z" fill="#2a2f34"/><path d="M786 548l19 3V722H786z" fill="#2d2b29"/><path d="M807 544l18 0V722H807z" fill="#28292a"/><path d="M827 536l16 3V722H827z" fill="#23272b"/><path d="M845 552l23 3V722H845z" fill="#23272b"/><path d="M870 556l17 -1V722H870z" fill="#28292a"/><path d="M889 541l21 3V722H889z" fill="#23272b"/><path d="M912 546l17 2V722H912z" fill="#2a2f34"/><path d="M931 555l20 4V722H931z" fill="#2d2b29"/><path d="M953 538l20 -4V722H953z" fill="#2d2b29"/><path d="M975 559l19 -1V722H975z" fill="#28292a"/><path d="M996 540l20 0V722H996z" fill="#312c28"/><path d="M1018 536l15 1V722H1018z" fill="#28292a"/><path d="M1035 558l19 1V722H1035z" fill="#28292a"/><path d="M1056 544l20 1V722H1056z" fill="#2d2b29"/><path d="M1078 555l27 2V722H1078z" fill="#2a2f34"/><path d="M1244 545l17 -4V722H1244z" fill="#23272b"/><path d="M1263 549l15 -2V722H1263z" fill="#23272b"/><path d="M1280 560l27 1V722H1280z" fill="#23272b"/><path d="M1309 538l24 3V722H1309z" fill="#2d2b29"/><path d="M1335 541l21 -3V722H1335z" fill="#28292a"/><path d="M1358 536l15 -2V722H1358z" fill="#2a2f34"/><path d="M1375 539l25 -4V722H1375z" fill="#2a2f34"/><path d="M1402 553l22 -1V722H1402z" fill="#23272b"/><path d="M1426 538l15 4V722H1426z" fill="#23272b"/><path d="M1443 548l27 -1V722H1443z" fill="#312c28"/><path d="M1472 542l18 3V722H1472z" fill="#312c28"/><path d="M1492 536l22 -1V722H1492z" fill="#312c28"/><path d="M1516 542l22 2V722H1516z" fill="#2d2b29"/><path d="M1540 541l22 -4V722H1540z" fill="#28292a"/><path d="M1564 543l19 -1V722H1564z" fill="#2a2f34"/><path d="M1585 559l18 -1V722H1585z" fill="#312c28"/>
+<path d="M420 588H1118M1222 588H1600M420 672H1118M1222 672H1600" stroke="#191d21" stroke-width="7"/></g>
+<path d="M1118 540h104v182h-104z" fill="url(#hall)"/><path d="M1142 566h56v132h-56z" fill="#33271c"/><path d="M1118 722l24-24h56l24 24z" fill="#8a6135"/>
+<path d="M1222 540l46 20v186l-46-24z" fill="#5a2623"/><path d="M1230 560l30 13v66l-30-14zM1230 640l30 14v66l-30-16z" fill="none" stroke="#3c1917" stroke-width="3"/>
+<path d="M1108 530h124v14h-124z" fill="#1a1e22"/>
+<path d="M1170 502L930 900H1430z" fill="url(#beam)" filter="url(#b2)"/>
+<circle class="lamp" cx="1170" cy="502" r="190" fill="url(#glow)"/>
+<path d="M1170 536V496" stroke="#111" stroke-width="6"/><path d="M1148 504q22-30 44 0z" fill="#111"/><ellipse cx="1170" cy="505" rx="17" ry="5" fill="#fff0cf"/>
+<path d="M1118 742h104l14 26h-132z" fill="#2c2119"/><path d="M1122 746h96l10 18h-116z" fill="none" stroke="#8b714f" stroke-width="2"/>
+<rect x="560" y="586" width="500" height="110" fill="#8a969e" opacity=".62" filter="url(#b1)"/>
+<g fill="#141a21"><g transform="translate(690 690) scale(0.8) rotate(-3)" opacity="0.3"><circle cx="1" cy="-76" r="7.5"/><path d="M-10-66Q0-71 10-65L9-30L-9-30z"/><path d="M-7-62L-10-30M7-62L20-44L24-50M-5-32L-8 0M5-32L9-2" fill="none" stroke="#141a21" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(735 686) scale(0.8) rotate(7)" opacity="0.38"><circle cx="1" cy="-76" r="7.5"/><path d="M-8-80a8 9 0 0 1 16 0z"/><path d="M-10-66Q0-71 10-65L9-30L-9-30z"/><path d="M-7-60L-18-40M7-60L9-28M-5-32L-8 0M5-32L9-2" fill="none" stroke="#141a21" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(770 692) scale(0.86) rotate(4)" opacity="0.42"><circle cx="1" cy="-76" r="7.5"/><path d="M-9-82h19v3h-19zM-6-88h11v7h-11z"/><path d="M-10-66Q0-71 10-65L9-30L-9-30z"/><path d="M-6-62L-15-34M7-62L10-30M-5-32L-8 0M5-32L9-2" fill="none" stroke="#141a21" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(818 690) scale(0.9) rotate(-3)" opacity="0.55"><circle cx="1" cy="-76" r="7.5"/><path d="M-10-66Q0-71 10-65L9-30L-9-30z"/><path d="M-7-62L-10-30M7-62L20-44L24-50M-5-32L-8 0M5-32L9-2" fill="none" stroke="#141a21" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(858 698) scale(0.98) rotate(7)" opacity="0.62"><circle cx="1" cy="-76" r="7.5"/><path d="M-8-80a8 9 0 0 1 16 0z"/><path d="M-10-66Q0-71 10-65L9-30L-9-30z"/><path d="M-7-60L-18-40M7-60L9-28M-5-32L-8 0M5-32L9-2" fill="none" stroke="#141a21" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(908 696) scale(1.0) rotate(4)" opacity="0.75"><circle cx="1" cy="-76" r="7.5"/><path d="M-9-82h19v3h-19zM-6-88h11v7h-11z"/><path d="M-10-66Q0-71 10-65L9-30L-9-30z"/><path d="M-6-62L-15-34M7-62L10-30M-5-32L-8 0M5-32L9-2" fill="none" stroke="#141a21" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(956 706) scale(1.12) rotate(-3)" opacity="0.85"><circle cx="1" cy="-76" r="7.5"/><path d="M-10-66Q0-71 10-65L9-30L-9-30z"/><path d="M-7-62L-10-30M7-62L20-44L24-50M-5-32L-8 0M5-32L9-2" fill="none" stroke="#141a21" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(1012 712) scale(1.2) rotate(7)" opacity="0.95"><circle cx="1" cy="-76" r="7.5"/><path d="M-8-80a8 9 0 0 1 16 0z"/><path d="M-10-66Q0-71 10-65L9-30L-9-30z"/><path d="M-7-60L-18-40M7-60L9-28M-5-32L-8 0M5-32L9-2" fill="none" stroke="#141a21" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(1078 726) scale(1.34) rotate(-3)" opacity="1"><circle cx="1" cy="-76" r="7.5"/><path d="M-10-66Q0-71 10-65L9-30L-9-30z"/><path d="M-7-62L-10-30M7-62L20-44L24-50M-5-32L-8 0M5-32L9-2" fill="none" stroke="#141a21" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<rect x="-200" y="690" width="1200" height="30" fill="#7b8790" opacity=".35" filter="url(#b1)"/>
+<path d="M0 801l-5-24M7 748l7-24M14 879l-6-32M21 838l7-34M28 745l0-26M35 758l-1-20M42 881l7-19M49 821l-3-35M56 855l5-42M63 899l-2-40M70 842l1-20M77 803l-2-26M84 862l-6-41M91 806l3-35M98 783l-7-26M105 893l-5-38M112 803l3-41M119 750l6-19M126 897l0-32M133 855l4-26M140 834l-4-39M147 735l-4-19M154 738l2-42M161 800l-6-26M168 832l7-21M175 875l-7-42M182 786l-5-35M189 890l-2-40M196 878l5-39M203 855l7-30M210 847l-7-16M217 743l4-33M224 763l0-31M231 800l2-38M238 770l-7-25M245 755l5-42M252 868l7-14M259 811l6-25M266 754l-6-31M273 851l-1-20M280 814l-1-21M287 859l6-26M294 759l-6-17M301 893l5-42M308 828l1-27M315 841l6-36M322 848l-6-34M329 785l3-23M336 857l-1-17M343 877l-5-25M350 776l-5-36M357 773l-2-29M364 821l-3-31M371 736l4-19M378 736l3-23M385 765l1-17M392 859l5-36M399 888l0-30M406 754l1-21M413 840l6-23M420 826l-4-38M427 781l6-34M434 735l3-15M441 891l7-24M448 874l7-28M455 880l-3-41M462 864l5-28M469 891l2-28M476 835l-5-22M483 887l-2-35M490 822l-5-27M497 756l2-18M504 894l-5-23M511 830l-4-32M518 824l3-33M525 758l-6-26M532 900l7-42M539 780l-2-34M546 830l-2-19M553 811l7-14M560 889l-7-30M567 757l5-25M574 760l-5-19M581 884l0-35M588 881l-6-38M595 764l-5-34M602 857l3-42M609 791l2-39M616 812l6-36M623 838l7-33M630 795l7-29M637 791l-3-25M644 793l4-24M651 872l3-30M658 850l7-39M665 837l1-26M672 815l-3-28M679 840l2-14M686 799l-5-42M693 873l0-36M700 878l2-40M707 828l-1-26M714 894l-7-18M721 865l-6-28M728 896l7-25M735 889l5-23M742 758l5-22M749 858l-4-34M756 857l7-33M763 751l-5-21M770 752l-3-18M777 747l-5-26M784 883l3-33M791 875l4-31M798 802l-7-30M805 797l-5-38M812 759l-4-15M819 816l-6-17M826 804l-7-42M833 899l-3-33M840 896l4-19M847 773l3-27M854 768l7-36M861 755l1-25M868 735l4-42M875 876l-5-30M882 840l-5-20M889 811l0-30M896 752l-1-19M903 776l6-42M910 800l1-26M917 872l3-23M924 837l-2-19M931 834l-7-27M938 742l-3-42M945 739l-3-39M952 774l-6-19M959 764l6-33M966 738l-4-21M973 876l-7-29M980 871l-5-42M987 850l4-36M994 832l-2-41M1001 779l6-30M1008 885l-4-17M1015 856l2-42M1022 826l-3-34M1029 840l2-37M1036 744l6-34M1043 789l-3-32M1050 886l-3-39M1057 857l3-40M1064 821l5-40M1071 756l7-21M1078 815l7-17M1085 744l2-24M1092 869l0-25M1099 755l-5-36M1106 746l0-30M1113 874l6-33M1120 798l-7-20M1127 753l-2-39M1134 889l7-18M1141 813l-6-30M1148 865l6-14M1155 753l6-21M1162 894l-3-33M1169 739l7-37M1176 743l-7-29M1183 772l-4-25M1190 798l7-37M1197 823l6-23M1204 834l3-33M1211 838l-7-19M1218 840l0-16M1225 865l6-30M1232 811l1-36M1239 807l5-20M1246 846l-2-19M1253 789l-7-29M1260 846l7-22M1267 819l5-27M1274 895l7-40M1281 839l-2-38M1288 893l-4-22M1295 806l1-16M1302 742l-1-22M1309 890l-3-35M1316 899l-5-33M1323 815l-6-39M1330 777l2-16M1337 789l7-22M1344 790l7-34M1351 862l5-17M1358 900l-2-14M1365 851l2-20M1372 777l-6-21M1379 867l6-17M1386 764l5-24M1393 810l6-32M1400 883l3-18M1407 754l3-41M1414 780l7-36M1421 741l5-38M1428 781l3-20M1435 802l-7-32M1442 818l3-24M1449 890l6-25M1456 776l-5-38M1463 790l-7-15M1470 776l3-15M1477 802l4-35M1484 861l-6-41M1491 786l5-18M1498 835l0-33M1505 874l0-31M1512 817l-2-27M1519 838l6-15M1526 744l-5-18M1533 826l-4-23M1540 795l-2-32M1547 784l2-35M1554 823l-1-25M1561 872l4-17M1568 792l-4-25M1575 782l1-20M1582 740l-7-17M1589 783l-3-40M1596 817l1-29" stroke="#11161a" stroke-width="2.5" fill="none"/>
+</svg>
+<div class="hero-copy">
+<h1>Uninvited <span>Dead</span></h1>
+<p class="tag">The neighbors are coming over.</p>
+<p class="what">A first-person zombie tower defense game, played in your browser. <b>In development.</b></p>
+</div>
+</header>
+
+<main>
+<section class="idea">
+<div>
+<h2>Leave the door open</h2>
+<p>They could break your walls. They would rather use the door.</p>
+<p>So you leave one open, and you decide what is behind it: one long hall, folded back and forth on itself, with something unpleasant around every corner.</p>
+<p>Shut every door and they pick the weakest wall instead. What they want is the generator in the middle of your base, and they will get to it one way or the other.</p>
+</div>
+<figure><svg class="maze" viewBox="-16 -16 452 508" role="img" aria-labelledby="mz"><title id="mz">Plan of a maze. One way in at the bottom right, a long hall folded around the outside, then around again, ending at the generator in the middle.</title>
+<path class="route" d="M390 456L390 30L30 30L30 390L330 390L330 90L90 90L90 330L210 330L210 210"/>
+<path class="walls" d="M0 0L420 0M0 0L0 420M420 0L420 420M0 420L360 420M60 60L360 60M60 60L60 360M360 60L360 420M120 120L300 120M120 120L120 300M300 120L300 360M60 360L300 360"/>
+<path class="t" d="M196.0 38.0l5-16 5 16M207.0 38.0l5-16 5 16M218.0 38.0l5-16 5 16"/><path class="t" d="M376.0 98.0l5-16 5 16M387.0 98.0l5-16 5 16M398.0 98.0l5-16 5 16"/><path class="t" d="M316.0 278.0l5-16 5 16M327.0 278.0l5-16 5 16M338.0 278.0l5-16 5 16"/><path class="t" d="M16.0 338.0l5-16 5 16M27.0 338.0l5-16 5 16M38.0 338.0l5-16 5 16"/><path class="t" d="M252.0 84.0h36M252.0 96.0h36M260.0 79.0l6 10M274.0 79.0l6 10M260.0 91.0l6 10M274.0 91.0l6 10"/><path class="t" d="M12.0 144.0h36M12.0 156.0h36M20.0 139.0l6 10M34.0 139.0l6 10M20.0 151.0l6 10M34.0 151.0l6 10"/><path class="t" d="M372.0 204.0h36M372.0 216.0h36M380.0 199.0l6 10M394.0 199.0l6 10M380.0 211.0l6 10M394.0 211.0l6 10"/><path class="t" d="M94.0 195.0l-10 17h12l-10 14"/><path class="t" d="M94.0 375.0l-10 17h12l-10 14"/><path class="t" d="M274.0 375.0l-10 17h12l-10 14"/><path class="t" d="M80.0 70.0h20v10h-20zM100.0 75.0h11"/><path class="t" d="M320.0 70.0h20v10h-20zM340.0 75.0h11"/>
+<rect class="gen" x="188" y="192" width="44" height="36"/><path class="genl" d="M196 202h28M196 210h28M196 218h16"/>
+<rect class="mat" x="366" y="428" width="48" height="26"/>
+</svg>
+<figcaption>One way in, at the mat. The generator is in the middle.</figcaption></figure>
+</section>
+
+<section class="week">
+<h2>Every fifth night is Open House</h2>
+<ol>
+<li><b>Days 1 to 4</b><p>Search the valley, haul it home, and build. A few stragglers after dark.</p></li>
+<li><b>Day 5</b><p>Fog comes in. The radio says so. Last repairs.</p></li>
+<li class="night"><b>Night 5</b><p>The whole valley tries to walk through your maze.</p></li>
+<li><b>The morning after</b><p>Pick up what they dropped, fix the walls, and rethink that corner.</p></li>
+</ol>
+</section>
+
+<section class="who">
+<h2>The neighbors</h2>
+<p class="intro">They lived here. They are dressed for whatever they were doing.</p>
+<dl>
+<div><dt>Neighbor</dt><dd>Farm clothes, a diner apron, a mail bag. Follows the hall. There are a lot of them.</dd></div>
+<div><dt>Jogger</dt><dd>Running clothes, one shoe. Gets past the slow traps before they matter.</dd></div>
+<div><dt>Contractor</dt><dd>Hard hat, tool belt, huge. Looks at your very long maze, then walks through the wall.</dd></div>
+</dl>
+</section>
+
+<section class="traps">
+<h2>Built from the garage</h2>
+<p class="intro">Every trap is made from something you would find on a farm.</p>
+<ul>
+<li><b>Spike boards</b> Planks and nails.</li>
+<li><b>Fence wire</b> Barbed wire and posts.</li>
+<li><b>Nail turret</b> An air compressor and a framing nailer.</li>
+<li><b>Shock floor</b> An electric fence charger and sheet metal.</li>
+<li><b>Sprinkler</b> A field sprinkler. Goes well with the shock floor.</li>
+<li><b>Corn header</b> The front of a harvester. The end of the hall.</li>
+</ul>
+</section>
+
+<section class="now">
+<h2>Where it is</h2>
+<p>The plan is written. The game is not built yet. First comes a test in plain gray boxes, to find out if the maze is fun before anything gets pretty.</p>
+<p>When it is ready it will be free. No ads and no account.</p>
+</section>
+</main>
+
+<footer>
+<p class="sign">Please wipe your feet</p>
+<p>Uninvited Dead is a working title. A game by Probably Fine Studios.</p>
+</footer>
+</body>
+</html>

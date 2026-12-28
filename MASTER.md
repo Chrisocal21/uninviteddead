@@ -1,0 +1,46 @@
+# UNINVITED DEAD: Master File
+
+**By:** Chris O'Connell, Probably Fine Studios
+**Updated:** Dec 28, 2026 — title selected and planning review integrated
+**Working title:** Uninvited Dead (selected by Chris; availability not yet verified)
+**This is the front page of the plan.** Each part lives in its own file, listed below.
+
+> UNINVITED DEAD
+> The neighbors are coming over.
+
+A first-person, open-world, build-your-own tower defense game. Ordinary zombies look for the open door instead of smashing through your walls. So you leave one open, and you build what is behind it. Only the defined Patience and Contractor exceptions override that rule.
+
+**The identity:** a tower defense game that happens to be a survival game, not a survival game with tower defense tacked on. The maze is the main attraction. The rest of the world exists to support it.
+
+Free, in the browser, solo first. Realistic and worn, like the rest of Chris's games.
+
+---
+
+## Where everything is
+
+When a file says "Part 6", this table tells you where that is.
+
+| Part | File | What it is |
+|---|---|---|
+| 1, 2 | [GAME_DESIGN.md](docs/GAME_DESIGN.md) | One night in the game, and how it works |
+| 3 | [RULES.md](docs/RULES.md) | The rules every AI tool follows |
+| 4 | [ROADMAP.md](docs/ROADMAP.md) | The phases at a glance |
+| 4 | [PHASE_TRACKER.md](docs/PHASE_TRACKER.md) | Every task, tick boxes, handoff notes |
+| 5 | [STYLE.md](docs/STYLE.md) | The look, and art prompts |
+| 6 | [BUILD_NOTES.md](docs/BUILD_NOTES.md) | What was tested, speed limits, traps |
+| 7 | [PARTS_LIST.md](docs/PARTS_LIST.md) | Parts we can borrow, and the license rules |
+| 8 | [DECISIONS.md](docs/DECISIONS.md) | What is decided and what is not |
+| 9 | [CREDITS.md](CREDITS.md) | Credits |
+| 10 | [HISTORY.md](docs/HISTORY.md) | What happened when |
+| 10, Inbox | [IDEAS.md](docs/IDEAS.md) | Parked ideas, not approved |
+| | [REVIEW_GUIDE.md](docs/REVIEW_GUIDE.md) | How ChatGPT reviews the plan |
+
+Change a thing only in its own file. The original single-file plan is kept in [docs/archive](docs/archive/MASTER_2026-12-28.md). Do not edit or work from that copy.
+
+**The three moments that matter**
+
+1. **Task 0.3:** can the laptop draw a horde?
+2. **Task 0.7:** with gray boxes and one temporary damaging trap, is it fun to defend, inspect and improve your maze?
+3. **End of Phase 1:** after one full horde night, do you want to fix your base and go again?
+
+If any answer is bad, stop and bring it back to the planning chat.

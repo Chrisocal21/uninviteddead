@@ -1,0 +1,94 @@
+# The Rules for Every AI Tool
+
+*Part 3 of the plan. The map of all parts is in [MASTER.md](../MASTER.md).*
+
+## Read before you start
+
+1. **Part 4:** find your task. Do only that one.
+2. **Part 6:** speed limits and traps. Read it before touching zombies, routes, building, saving or the land.
+3. **Part 7:** only when your task borrows something
+4. **Part 5:** only when your task changes how something looks
+5. **Part 2:** when you need to know how something should feel
+
+If two things disagree: Chris wins, then the live code, then Part 3, then Part 4, then the rest.
+
+## Reinvent, do not steal
+
+Chris said it: **do not steal, reinvent from what we have.**
+
+- **The Front** gave us one idea, a base that is a trap maze. Take nothing else. No names, art, menus, icons, story, trap list or enemy list. Its code is not public. If someone offers it, do not open it.
+- Look in this order: Chris's own games, then the free parts in Part 7, then something new
+- Take the smallest useful piece and rewrite it to fit. That is how it becomes ours.
+- **Making it ours does not remove the credit.** Put a comment at the top saying where it came from, who made it and the license. Save the license text in `licenses/`. Add a line to `CREDITS.md` in the same commit.
+- Never bring over another game's title, story, characters, enemy names or logo, even when the license allows it
+- **No license means no.** A public repo is not permission.
+- No real brands, logos or gun makers
+- **Do not spend Meshy credits.** Models Chris already made are fine.
+
+## Lanes
+
+| Tool | Does | Does not |
+|---|---|---|
+| Claude Code | Builds features and structure | Start the next task without a yes |
+| Codex | Reviews, tests, fixes bugs it can show | Add features or restyle code |
+| Copilot | Explains code, small edits Chris asks for | Change how the game works |
+| ChatGPT | Reviews the plan, makes art | Touch code |
+
+- Claim a task in Part 4 before you start: `[claude]`, `[codex]` or `[copilot]`
+- Never edit a file another tool is working on
+- Start commit messages with your tag, for example `[claude] Add the doormat line`
+
+## Working with Chris
+
+- He is new to coding. Short, plain answers. Lead with the answer.
+- One step at a time, one question at a time
+- Put commit messages and commands in a copy-paste box
+- No emojis
+- Say so before you remove or change anything that already works
+- End every task with: what changed, what to look at, what is next. Under 10 lines.
+
+## Technical choices
+
+| Thing | Choice |
+|---|---|
+| Starting point | A copy of the `game` folder from Least Concern |
+| Language | TypeScript, strict |
+| Build tool | Vite with pnpm, **port 3002** |
+| 3D | Three.js, **pinned to 0.186.1** |
+| Renderer | `WebGPURenderer` from `three/webgpu`. One renderer only. |
+| Physics | Rapier, the version Least Concern uses |
+| Tests | Vitest |
+| Saves | The player's own browser |
+| Hosting | Vercel |
+| React, accounts, servers, databases | None |
+
+Least Concern uses 3000 and Open Most Days uses 3001. Saves are shared by address, so keep 3002.
+
+Do not upgrade, add or swap a library without asking Chris.
+
+## Hard rules
+
+1. **Build only the current phase.** No parked code for later phases.
+2. **An open way in always wins for ordinary neighbors.** Only two things break this rule: Patience, and the Contractor. It has tests, and they run on every change.
+3. **The laptop is the judge.** 60 fps exploring. 45 fps in the worst second of a horde. Run F9 before and after anything visual.
+4. **Nothing is lost for good.** Broken chests spill. Dead players wake up.
+5. **Old saves always load.**
+6. **Rules and looks stay in separate files.** Damage, cost and power in one. Meshes and textures in another.
+7. **Routes, damage, power, loot and refunds are pure functions with tests**
+8. **Never say something works unless you ran it.** If you could not see it on screen, say that.
+9. **This repo is public. Only clean files go in.** A model, sound, texture or other asset with no verified source and redistribution terms stays out, even if it came from another game of ours. Audit the copied game before the first public commit; public availability or previous inclusion is not verification.
+10. **Clearing a siege and surviving a siege are different outcomes.** Only a successful clear advances the horde tier.
+11. **No free restoration of siege damage through construction.** Apply the same material/refund rules to all ways of moving, dismantling or rebuilding pieces.
+
+## A task is done when
+
+- [ ] Type check, tests and build pass
+- [ ] It runs on port 3002 with no errors in the browser console
+- [ ] Chris has seen it and said yes
+- [ ] It is ticked in Part 4, and there is a handoff note
+
+## Claude Code only
+
+- Before writing code, tell Chris your plan in five lines or fewer and wait for a yes
+- When a task borrows a part, open the real file at the commit in Part 7 first. Do not write it from memory.
+- Chris's other games are usually in folders next to this one. Read from them. Never change them.
