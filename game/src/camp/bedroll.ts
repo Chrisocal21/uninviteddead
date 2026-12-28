@@ -1,0 +1,74 @@
+/** Your own bedroll: what it takes to make, where the makings come from, and where it can lie. A bedroll is where you save and where you wake up. Pure rules, no drawing (`bedrollView.ts` draws it). */
+import { INSTANCE_STRIDE, TILE_SIZE, WORLD_SIZE, type Pt, type TileData } from '../land/valley/types';
+import { thinned } from '../land/plants/solid';
+import { PLANT_KINDS } from '../land/plants/species';
+import type { Pack } from '../loot/loot';
+
+export const NEEDS = { branch: 4, fiber: 8 } as const;
+/** How many you get at once: from a tree by hand or with a hatchet, and from a bush or a fern. */
+export const BY_HAND = 2, BY_HATCHET = 4, FIBER = 2;
+/** Game hours before the same tree or bush has more. */
+export const GROWS = 24;
+
+export const canMake = (p: Pack) => p.count('branch') >= NEEDS.branch && p.count('fiber') >= NEEDS.fiber;
+export const makings = (p: Pack) => `${Math.min(p.count('branch'), NEEDS.branch)} of ${NEEDS.branch} branches, ${Math.min(p.count('fiber'), NEEDS.fiber)} of ${NEEDS.fiber} plant fiber`;
+/** Turns the makings into a bedroll. Changes nothing if there is not enough, or no room for it. */
+export function make(p: Pack): boolean {
+  if (!canMake(p)) return false;
+  for (const id of ['branch', 'fiber'] as const) for (let i = 0; i < NEEDS[id]; i++) p.take(id);
+  if (!p.add({ id: 'bedroll', n: 1 })) return true;
+  for (const id of ['branch', 'fiber'] as const) p.add({ id, n: NEEDS[id] });
+  return false;
+}
+
+/** One lying on the ground. It is long across `yaw`: side on to whoever laid it. */
+export type Roll = { x: number; y: number; z: number; yaw: number };
+export const LONG = 1.9, WIDE = 0.8;
+const STEEP = 0.45;
+/** A spot on it, on the map: `u` along it and `v` across it, from its middle. */
+export const onRoll = (r: { x: number; z: number; yaw: number }, u: number, v: number): Pt => ({ x: r.x + u * Math.cos(r.yaw) + v * Math.sin(r.yaw), z: r.z - u * Math.sin(r.yaw) + v * Math.cos(r.yaw) });
+export type Ground = { floorAt(x: number, z: number): number; wet(x: number, z: number): boolean; blocked(x: number, z: number, r: number): boolean };
+/** Where it would lie in front of somebody, or why it cannot. */
+export function lay(at: { x: number; z: number; yaw: number }, others: Roll[], g: Ground): Roll | string {
+  const spot = { x: at.x - Math.sin(at.yaw) * 1.25, z: at.z - Math.cos(at.yaw) * 1.25, yaw: at.yaw }, under: number[] = [];
+  for (const u of [-LONG / 2, 0, LONG / 2]) for (const v of [-WIDE / 2, WIDE / 2]) {
+    const p = onRoll(spot, u, v);
+    if (g.wet(p.x, p.z)) return 'It would get wet there';
+    if (g.blocked(p.x, p.z, 0.1)) return 'No room for it here';
+    under.push(g.floorAt(p.x, p.z));
+  }
+  if (others.some((o) => Math.hypot(o.x - spot.x, o.z - spot.z) < LONG)) return 'There is one here already';
+  if (Math.max(...under) - Math.min(...under) > STEEP) return 'The ground is too steep here';
+  return { ...spot, y: g.floorAt(spot.x, spot.z) };
+}
+/** The one somebody is standing at. */
+export function rollBy(rolls: Roll[], at: { x: number; y: number; z: number }, reach = 1.5): Roll | null {
+  let best: Roll | null = null, near = reach;
+  for (const r of rolls) { const d = Math.hypot(r.x - at.x, r.z - at.z); if (d < near && Math.abs(r.y - at.y) < 1.2) { near = d; best = r; } }
+  return best;
+}
+
+const SOFT = new Set(['bush', 'juniper', 'blueberry', 'fern'].map((k) => PLANT_KINDS.indexOf(k as (typeof PLANT_KINDS)[number]))), TILES = Math.round(WORLD_SIZE / TILE_SIZE);
+/** Finds the nearest bush or fern in front of somebody, out of those that are drawn at this quality. `skip`: not this one. */
+export function undergrowth(tiles: readonly TileData[], density: number) {
+  const by = new Map<number, Pt[]>();
+  for (const { tx, tz, plants: { kind, data } } of tiles) {
+    const out: Pt[] = [];
+    for (let i = 0; i < kind.length; i++) { const s = i * INSTANCE_STRIDE; if (SOFT.has(kind[i]) && data[s + 1] > -90 && (data[s + 9] > 1 || !thinned(data[s + 7], i, density))) out.push({ x: data[s], z: data[s + 2] }); }
+    by.set(tz * TILES + tx, out);
+  }
+  return (at: { x: number; z: number; yaw: number }, skip: (p: Pt) => boolean, reach = 1.4): Pt | null => {
+    let best: Pt | null = null, near = reach;
+    const t = (v: number) => Math.floor((v + WORLD_SIZE / 2) / TILE_SIZE);
+    for (let z = t(at.z - reach); z <= t(at.z + reach); z++) for (let x = t(at.x - reach); x <= t(at.x + reach); x++) for (const p of by.get(z * TILES + x) ?? []) {
+      const d = facing(at, p, near, 0.4);
+      if (d !== null && !skip(p)) { near = d; best = p; }
+    }
+    return best;
+  };
+}
+/** How far off it is, if it is within `reach` and in front. */
+export function facing(at: { x: number; z: number; yaw: number }, p: Pt, reach: number, most = 0.7): number | null {
+  const x = p.x - at.x, z = p.z - at.z, d = Math.hypot(x, z);
+  return d < reach && (d < 0.35 || (-Math.sin(at.yaw) * x - Math.cos(at.yaw) * z) / d > most) ? d : null;
+}

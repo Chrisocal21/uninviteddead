@@ -19,6 +19,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night)
 #cover { position: fixed; inset: 0; overflow: auto; padding: 0 clamp(24px, 6vw, 96px); display: flex; flex-direction: column; justify-content: safe center; align-items: flex-start; background: var(--night); }
 #cover.ready { background: linear-gradient(to right, #141b23e8, #141b2366 60%, transparent); }
 #cover.gone { display: none; }
+body:has(#cover:not(.gone)) :is(#hint, #clock, #vitals, #rounds, #dot, #pack) { visibility: hidden; }
 #cover h1 { margin: 0 0 20px; font: 700 clamp(44px, min(9vw, 15vh), 128px)/0.88 var(--head); text-transform: uppercase; max-width: 5em; }
 #walk { font: 700 24px/1 var(--head); color: var(--night); background: var(--amber); border: 0; padding: 15px 28px; cursor: pointer; }
 #walk:disabled { opacity: 0.45; cursor: default; }
@@ -42,11 +43,12 @@ select { font: inherit; margin-left: 8px; padding: 4px 8px; color: var(--cream);
 #dot i { position: absolute; left: 50%; top: 50%; width: 9px; height: 2px; margin: -1px -4.5px; background: var(--cream); box-shadow: 0 0 2px #000; }
 #dot i:nth-child(1) { transform: translateX(var(--gap, 12px)); } #dot i:nth-child(2) { transform: translateX(calc(-1 * var(--gap, 12px))); }
 #dot i:nth-child(3) { transform: translateY(var(--gap, 12px)) rotate(90deg); } #dot i:nth-child(4) { transform: translateY(calc(-1 * var(--gap, 12px))) rotate(90deg); }
-#open, #settings button { font: inherit; color: var(--cream); background: #26313c; border: 1px solid #6d7a86; padding: 5px 14px; cursor: pointer; }
+#open, #again, #settings button { font: inherit; color: var(--cream); background: #26313c; border: 1px solid #6d7a86; padding: 5px 14px; cursor: pointer; }
 #go { display: flex; flex-wrap: wrap; gap: 12px; }
-#open { font: 700 24px/1 var(--head); padding: 15px 24px; }
+#saved { margin: 0 0 16px; max-width: 52ch; } #saved[hidden], #again[hidden] { display: none; }
+#open, #again { font: 700 24px/1 var(--head); padding: 15px 24px; }
 #settings:not([hidden]) + #list { display: none; }
-#open:hover, #settings button:hover { background: #34424f; }
+#open:hover, #again:hover, #settings button:hover { background: #34424f; }
 #settings { width: min(620px, 100%); margin-bottom: 22px; padding: 18px 20px; background: #141b23f2; border: 1px solid #6d7a86; }
 #settings p { margin: 14px 0 10px; }
 #settings .ways { display: grid; gap: 8px; }
@@ -59,4 +61,4 @@ select { font: inherit; margin-left: 8px; padding: 4px 8px; color: var(--cream);
 #settings .note { min-height: 1.5em; }
 #hint { position: fixed; left: 0; right: 0; bottom: 24%; text-align: center; font-size: 20px; font-weight: 600; text-shadow: 0 1px 6px #000; pointer-events: none; }
 #pack { position: fixed; right: 40px; top: 50%; transform: translateY(-50%); width: 300px; padding: 16px 20px; background: #141b23e8; border: 1px solid #6d7a86; pointer-events: none; }
-#pack h2 { margin: 0 0 8px; font: 700 24px/1 var(--head); } #pack p { margin: 3px 0; } #pack[hidden] { display: none; }
+#pack h2 { margin: 0 0 8px; font: 700 24px/1 var(--head); } #pack p { margin: 3px 0; } #pack p.make { margin-top: 12px; padding-top: 10px; border-top: 1px solid #6d7a86; } #pack[hidden] { display: none; }

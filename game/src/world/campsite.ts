@@ -35,7 +35,7 @@ function build(c: Camp, groundAt: (x: number, z: number) => number): Kit {
   return k;
 }
 
-export type Campsites = { object: Group; /** Its fire burns, or goes out. */ burn(c: Camp, on: boolean): void; update(camera: PerspectiveCamera): void };
+export type Campsites = { object: Group; /** Its fire burns, or goes out. */ burn(c: Camp, on: boolean): void; /** Another of the same. */ copy(what: Prop): Object3D; update(camera: PerspectiveCamera): void };
 export async function createCamps(groundAt: (x: number, z: number) => number, worn: Material): Promise<Campsites> {
   const models = new Map<Prop, Object3D>(await Promise.all(FILES.map(async (n): Promise<[Prop, Object3D]> => {
     const { scene } = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}assets/props/${n}.glb`), g = new Group();
@@ -63,5 +63,5 @@ export async function createCamps(groundAt: (x: number, z: number) => number, wo
     return { c, g, fire };
   });
   object.name = 'camps';
-  return { object, burn(c, on) { for (const a of all) if (a.c === c) a.fire.visible = on; }, update({ position: p }) { for (const { c, g } of all) g.visible = Math.hypot(p.x - c.x, p.z - c.z) < FAR; } };
+  return { object, copy: (what) => models.get(what)!.clone(), burn(c, on) { for (const a of all) if (a.c === c) a.fire.visible = on; }, update({ position: p }) { for (const { c, g } of all) g.visible = Math.hypot(p.x - c.x, p.z - c.z) < FAR; } };
 }

@@ -24,7 +24,7 @@ import { loadValley } from './valley/cache';
 import { placeShown } from './render/shown';
 import type { GenStage } from './valley/generate';
 import { VALLEY } from './valley/layout';
-import { DEFAULT_GRID, INSTANCE_STRIDE, TILE_SIZE, TRUNK_STRIDE, WORLD_SIZE, type Layout, type ValleyData } from './valley/types';
+import { DEFAULT_GRID, INSTANCE_STRIDE, TILE_SIZE, TRUNK_STRIDE, WORLD_SIZE, type Layout, type TileData, type ValleyData } from './valley/types';
 import { createValley, type Valley } from './valley/valley';
 import { createBackdrop } from './world/backdrop';
 import { loadSkyline } from './world/skyline';
@@ -121,6 +121,8 @@ export type Landscape = {
   resize(): void;
   /** Get everything the camera sees now ready to draw, and draw it once, so the first real frame does not stall. Call after adding objects. */
   warm(/** How far it is. */ tell?: (part: 'light' | 'rest', frac: number) => void): Promise<void>;
+  /** Every plant, by tile (Uninvited Dead). */
+  tiles: readonly TileData[];
   /** Go straight to this hour of the day (0..24), with the light snapped to it. */
   setHour(hour: number): void;
   /**
@@ -332,6 +334,7 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
       post.render(); // what is left: the pipeline's own quads
       await gpuDone(renderer)?.();
     },
+    tiles: data.tiles,
     setHour(hour) {
       clock.jumpTo(hour);
       light(Infinity);
