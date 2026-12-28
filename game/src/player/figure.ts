@@ -5,19 +5,23 @@ import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { letGo } from '../body/fall';
 import type { Ragdoll } from '../body/ragdoll';
 import { Rig } from '../body/rig';
-import { BASH, type GunId } from '../gun/rules';
+import { isGun, type HeldId } from '../gun/rules';
+import { Swings, swingAt } from '../gun/swing';
 import type { PlayerState } from './state';
 import type { Ground } from './walker';
 
 const TALL = 1.8, UP = new THREE.Vector3(0, 1, 0);
 type V3 = [number, number, number];
+const BLADE: { right: [V3, V3]; left: [V3, V3] } = { right: [[0.02, 0.045, 0.075], [-0.05, -0.55, -0.85]], left: [[-0.4, 0, 0], [0, 0, -1]] };
 /** In the gun's own frame (it points down -z): each wrist, and which way the hand lies from it. */
-const HOLD: Record<GunId, { right: [V3, V3]; left: [V3, V3] }> = {
+const HOLD: Record<HeldId, { right: [V3, V3]; left: [V3, V3] }> = {
   pistol: { right: [[0.012, -0.045, 0.14], [-0.05, 0.05, -1]], left: [[-0.05, -0.065, 0.115], [0.4, 0.05, -0.9]] },
   shotgun: { right: [[0.03, -0.05, 0.215], [-0.05, 0.3, -1]], left: [[-0.06, -0.085, -0.075], [0.55, 0.45, -0.7]] },
+  hunting: BLADE, stone: BLADE, hatchet: BLADE,
 };
 /** From the bottom of the neck, along the way they look: ahead, right, up (m). */
-const AIMED: Record<GunId, V3> = { pistol: [0.5, 0.02, 0.1], shotgun: [0.3, 0.09, 0.05] }, READY: Record<GunId, V3> = { pistol: [0.4, 0.07, -0.13], shotgun: [0.27, 0.12, -0.12] }, RUNNING: V3 = [0.25, 0.04, -0.27];
+const CUT: V3 = [0.36, 0.2, -0.16];
+const AIMED: Record<HeldId, V3> = { pistol: [0.5, 0.02, 0.1], shotgun: [0.3, 0.09, 0.05], hunting: CUT, stone: CUT, hatchet: CUT }, READY: Record<HeldId, V3> = { pistol: [0.4, 0.07, -0.13], shotgun: [0.27, 0.12, -0.12], hunting: CUT, stone: CUT, hatchet: CUT }, RUNNING: V3 = [0.25, 0.04, -0.27];
 const ease = (v: number) => { const k = Math.min(1, Math.max(0, v)); return k * k * (3 - 2 * k); };
 
 export type Stride = { /** Ahead of the hips, the way they are going (m). */ ahead: number; up: number; down: boolean };
@@ -33,22 +37,22 @@ export function stride(t: number, speed: number, low = 0): Stride {
 
 export async function loadFigures() {
   const { scene } = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}assets/players/man.glb`);
-  return (ground: Ground, guns: Record<GunId, THREE.Object3D>) => new Figure(clone(scene), ground, guns);
+  return (ground: Ground, guns: Record<HeldId, THREE.Object3D>) => new Figure(clone(scene), ground, guns);
 }
 
 export class Figure {
   readonly object = new THREE.Group();
   doll: Ragdoll | null = null;
-  private rig: Rig; private hold = new THREE.Group(); private guns: Record<GunId, THREE.Object3D>;
+  private rig: Rig; private hold = new THREE.Group(); private guns: Record<HeldId, THREE.Object3D>; private swings = new Swings();
   private sole: { ankle: number; fall: number }; private hips: number;
   private was: { x: number; z: number } | null = null; private vx = 0; private vz = 0; private twist = 0; private round = 0; private going = 0; private air = 0; private aim = 0; private sprint = 0; private kneel = 0; private shots = -1; private recoil = 0; private time = Math.random() * 9;
 
-  constructor(body: THREE.Object3D, private ground: Ground, guns: Record<GunId, THREE.Object3D>) {
+  constructor(body: THREE.Object3D, private ground: Ground, guns: Record<HeldId, THREE.Object3D>) {
     body.scale.setScalar(TALL / 0.9482); body.rotation.y = Math.PI; // the model faces the other way from a walker
     body.traverse((o) => { if (o instanceof THREE.Mesh) { o.frustumCulled = false; o.castShadow = o.receiveShadow = true; } });
     this.object.add(body, this.hold); this.object.rotation.order = 'YXZ'; this.object.name = 'player body';
-    this.guns = { pistol: guns.pistol.clone(), shotgun: guns.shotgun.clone() };
-    for (const g of Object.values(this.guns)) { g.visible = false; g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.traverse((o) => { o.frustumCulled = false; if (o instanceof THREE.Mesh) o.castShadow = true; }); this.hold.add(g); }
+    this.guns = Object.fromEntries(Object.entries(guns).map(([id, g]) => [id, g.clone()])) as Record<HeldId, THREE.Object3D>;
+    for (const g of Object.values(this.guns)) { g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.traverse((o) => { o.frustumCulled = false; if (o instanceof THREE.Mesh) o.castShadow = true; }); this.hold.add(g); }
     this.rig = new Rig(body); body.updateMatrixWorld(true);
     const f = this.rig.at('LeftFoot', new THREE.Vector3()), t = this.rig.at('LeftToeBase', new THREE.Vector3());
     this.sole = { ankle: f.y, fall: (f.y - t.y) / Math.hypot(f.x - t.x, f.z - t.z) }; this.hips = this.rig.at('Hips', t).y;
@@ -112,19 +116,23 @@ export class Figure {
     }
 
     // the gun, and the arms to it
-    const hold = this.hold, g = s.gun, swing = (s.bash ?? 0) * BASH.seconds, hit = s.bash === null ? 0 : ease((swing - 0.08) / (BASH.lands - 0.08)) * (1 - ease((swing - BASH.lands - 0.06) / (BASH.seconds - BASH.lands - 0.06))), load = s.reload === null ? 0 : Math.sin(Math.PI * Math.min(1, s.reload)), run = this.sprint * (1 - p);
+    const hold = this.hold, g = s.gun, gunned = isGun(g), [hx, hy, hz, hPitch, hYaw, hRoll] = swingAt(g, s.bash, this.swings.see(s.bash)), load = s.reload === null ? 0 : Math.sin(Math.PI * Math.min(1, s.reload)), run = this.sprint * (1 - p);
     const at = [0, 1, 2].map((i) => READY[g][i] + (AIMED[g][i] - READY[g][i]) * Math.max(this.aim, p * 0.6)).map((a, i) => a + (RUNNING[i] - a) * run);
     hold.visible = s.climbing === null;
-    for (const id of ['pistol', 'shotgun'] as const) this.guns[id].visible = id === g;
+    for (const id in this.guns) this.guns[id as HeldId].visible = id === g;
     object.updateMatrixWorld(true);
-    const facing = new THREE.Quaternion().setFromEuler(new THREE.Euler(s.pitch, s.yaw, -0.15 * lean, 'YXZ')), aimed = facing.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.55 * run + 0.35 * load + 0.16 * this.recoil + 0.15 * hit, 0.75 * run + 0.2 * load + 0.95 * hit, 0.3 * run - 0.4 * load - 0.5 * hit, 'YXZ')));
+    const facing = new THREE.Quaternion().setFromEuler(new THREE.Euler(s.pitch, s.yaw, -0.15 * lean, 'YXZ')), aimed = facing.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.55 * run + 0.35 * load + 0.16 * this.recoil + hPitch, 0.75 * run + 0.2 * load + hYaw, 0.3 * run - 0.4 * load + hRoll, 'YXZ')));
     const bob = run * 0.035 * Math.sin(this.round * Math.PI * 2), neck = rig.at('Neck', new THREE.Vector3());
-    const spot = new THREE.Vector3(at[1] + bob - 0.1 * hit, at[2] - 0.04 * load + Math.abs(bob) + 0.06 * hit, -(at[0] - 0.05 * this.recoil + 0.2 * hit)).applyQuaternion(facing).add(neck);
+    const spot = new THREE.Vector3(at[1] + bob + hx, at[2] - 0.04 * load + Math.abs(bob) + hy, hz - at[0] + 0.05 * this.recoil).applyQuaternion(facing).add(neck);
     spot.y = Math.max(spot.y, this.ground.heightAt(spot.x, spot.z, s.y + 0.4) + 0.12);
     // `hold` hangs off the body's holder: put it there in the world's terms
     hold.quaternion.copy(object.quaternion).invert().multiply(aimed); hold.position.copy(object.worldToLocal(spot.clone())); hold.updateMatrixWorld(true);
     for (const [S, k] of [['Right', -1], ['Left', 1]] as const) {
       const [wrist, lies] = HOLD[g][S === 'Right' ? 'right' : 'left'], t = new THREE.Vector3(...wrist).applyQuaternion(aimed).add(spot), d = new THREE.Vector3(...lies).applyQuaternion(aimed).normalize();
+      if (k > 0 && !gunned) { // a free hand hangs at the side and swings as they walk
+        rig.at('Hips', v).addScaledVector(side0, 0.3).addScaledVector(UP, 0.02 + 0.12 * c).addScaledVector(look0, 0.1 + 0.2 * c - 0.17 * Math.sin(this.round * Math.PI * 2) * this.going);
+        t.lerp(v, 1 - p); d.lerp(new THREE.Vector3(look0.x * 0.5, -1, look0.z * 0.5), 1 - p).normalize();
+      }
       if (k > 0 && load) { const belt = rig.at('Hips', new THREE.Vector3()).addScaledVector(side0, 0.2).addScaledVector(look0, 0.12).addScaledVector(UP, 0.08), away = ease(load * 1.4) * (s.reload! < 0.5 ? 1 : 0.9); t.lerp(belt, away * 0.85); d.lerp(new THREE.Vector3(0, -1, 0), away * 0.6).normalize(); }
       if (k > 0 && s.use) { // the left hand is busy: in a pocket, round the other arm, or at the mouth
         const { what, k: on } = s.use, much = ease(on * 6) * ease((1 - on) * 6), to = new THREE.Vector3();
