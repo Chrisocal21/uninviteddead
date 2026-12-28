@@ -24,3 +24,4 @@
 | Dec 28, 2026 | Six more buildings to go into: three homes, a diner, a clinic and a workshop, with furniture to search. Percentages added to the phase tracker. |
 | Dec 28, 2026 | Street clutter: abandoned cars, bins, dumpsters, fences, mailboxes, power poles and more, placed by rules and drawn in code. |
 | Dec 28, 2026 | Cars can be searched. Chris's new models were named and listed in assets-inbox; none is in the game yet. |
+| Dec 28, 2026 | Six abandoned camps in the woods, with Chris's camp gear and chests to search. |

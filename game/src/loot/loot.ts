@@ -30,6 +30,7 @@ export const SPOTS = {
   shelf: { name: 'the shelves', luck: 0.4, only: { food: 3, water: 2, ammo: 1.2, medic: 0.6, clothes: 1 } }, desk: { name: 'the shelf and drawers', luck: 0.3, only: { ammo: 2, food: 1, medic: 0.6, handgun: 0.2 } },
   tools: { name: 'the tools', luck: 0.5, only: { melee: 2.5, clothes: 1, ammo: 1 } }, till: { name: 'behind the counter', luck: 0.5, only: { ammo: 3, food: 1.5, melee: 0.8, handgun: 0.3 } },
   trunk: { name: 'the trunk', luck: 0.34, only: { melee: 2, clothes: 1.5, water: 1.4, food: 1, medic: 0.8, ammo: 0.8 } }, bed: { name: 'the truck bed', luck: 0.34, only: { melee: 3, clothes: 1, water: 1, ammo: 0.8 } },
+  chest: { name: 'the chest', luck: 0.75, only: { food: 3, water: 2, medic: 1.6, ammo: 1.6, clothes: 1, melee: 1.2, handgun: 0.15 } },
   glovebox: { name: 'the glovebox', luck: 0.3, only: { ammo: 2, food: 1.6, medic: 1.2, clothes: 0.4, handgun: 0.3 } },
 } as const satisfies Record<string, { name: string; luck: number; only: Partial<Record<Kind, number>> }>;
 export type Spot = keyof typeof SPOTS;

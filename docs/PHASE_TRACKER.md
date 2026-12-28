@@ -13,7 +13,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 | Done | Phase | What it is |
 |---|---|---|
 | 65% | Phase H | Moving, guns, bodies and loot |
-| 60% | Phase M | The map |
+| 65% | Phase M | The map |
 | 5% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
 | 30% | Phase 2 | Real neighbors |
@@ -112,9 +112,12 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
 - Where it goes is worked out by rules (`clutter.ts`), the same for every player. Nothing blocks a door or a path, and every car leaves a lane open. Tests in `tests/clutter.test.ts`. Cars can be climbed and stop bullets.
 
 - **Cars can be searched, waiting for Chris to see it:** G at the back for the trunk or truck bed, G at a front door for the glovebox. Once each, and about a third have something (`carSpots` in `clutter.ts`).
-- Chris added camp gear, a workbench, hand weapons and a lodge to `assets-inbox` (Dec 28, 2026). Named and listed there in `WHAT_IS_WHAT.md`. None is in the game yet. The lodge has 5.9 million triangles and must be cut down first.
+- Chris added camp gear, a workbench, hand weapons and a lodge to `assets-inbox` (Dec 28, 2026). Named and listed there in `WHAT_IS_WHAT.md`. The camp gear is in the game; the workbench, weapons and lodge are not yet. The lodge has 5.9 million triangles and must be cut down first.
 
-**Still open:** more buildings, upstairs floors, and putting Chris's camp gear in.
+- **Six abandoned camps in the woods, waiting for Chris to see them:** campfire, pot or pan, table, bedroll, chest (Chris's models) with a tarp and log seats drawn in code. The chests can be searched and are the best odds in the game, 3 in 4. N goes to the nearest camp, after the other places. Rules in `camps.ts`, drawing in `campsite.ts`, tests in `tests/camps.test.ts`.
+- Asked for: one basic pistol from Meshy, `ud_weapon_pistol_basic.glb` (prompt given Dec 28, 2026). An older metal pistol and a duty pistol come next month. Our own designs, no real makes.
+
+**Still open:** more buildings, upstairs floors, the lodge, and using the hatchet and knives.
 
 ### [~] M.3b Guns, brought forward because Chris asked
 
