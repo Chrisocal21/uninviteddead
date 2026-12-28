@@ -121,6 +121,8 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
 
 - **Six abandoned camps in the woods, waiting for Chris to see them:** campfire, pot or pan, table, bedroll, chest (Chris's models) with a tarp and log seats drawn in code. The chests can be searched and are the best odds in the game, 3 in 4. N goes to the nearest camp, after the other places. Rules in `camps.ts`, drawing in `campsite.ts`, tests in `tests/camps.test.ts`.
 - **Basic pistol, not started:** `ud_weapon_pistol_basic.glb`, from the free Quaternius pack, following [UNINVITED_DEAD_WEAPON_ASSET_RESEARCH_HANDOFF.md](handoffs/UNINVITED_DEAD_WEAPON_ASSET_RESEARCH_HANDOFF.md). This replaces the Meshy prompt given earlier. First step is checking the pack's files and license, once Chris says go. An older metal pistol and a duty pistol come next month.
+- **Pistol pack check, Dec 28, 2026:** the page says CC0 and lists FBX, OBJ and Blend, no GLB. Six guns: P90, pistol, revolver, rifle, shotgun, sniper rifle. The files were not opened: Google Drive said "Quota exceeded" for the pistol in every format. Still to check: size, triangles, moving parts, clips.
+- **Growing and food models, in the folders but not in the game yet:** brought from Open Most Days (Dec 28, 2026) into `game/public/assets/garden` and `game/public/assets/food`. Corn, carrots, potatoes, tomatoes, onions, lettuce, strawberries, planter, watering can, basket, seeds, meat, fish, jerky, stew, waterskin, drying rack, and three sounds. `tomato.bin` needs its own reader (`gardenView.ts` in Open Most Days). Chris has not decided how growing works.
 
 **Still open:** more buildings, upstairs floors, and the lodge.
 
