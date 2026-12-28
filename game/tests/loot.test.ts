@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Arms } from '../src/gun/rules';
 import { USES, Use } from '../src/player/use';
-import { ITEMS, LIVES, PLACES, Pack, Pockets, type Kind, type Life } from '../src/loot/loot';
+import { ITEMS, LIVES, PLACES, Pack, Pockets, SPOTS, type Kind, type Life, type Spot } from '../src/loot/loot';
 
 const luck = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 describe('what the dead have on them', () => {
@@ -34,5 +34,10 @@ describe('things done with your hands', () => {
   it('finish once, one at a time, and can be broken off', () => {
     const u = new Use(); expect(u.start('search')).toBe(true); expect(u.start('pills')).toBe(false); expect(u.update(0.5)).toBeNull(); expect(u.now!.k).toBeCloseTo(0.5 / USES.search); expect(u.update(0.5)).toBe('search'); expect(u.now).toBeNull(); expect(u.update(5)).toBeNull();
     u.start('bandage'); u.stop(); expect(u.update(9)).toBeNull();
+  });
+});
+describe('what is left in the buildings', () => {
+  it('is nothing about half the time, and always something that belongs there', () => {
+    for (const spot of Object.keys(SPOTS) as Spot[]) { const p = new Pockets(luck(11)); let some = 0; for (let i = 0; i < 4000; i++) { const got = p.in(spot, 1); if (got.length) some++; for (const g of got) expect(Object.keys(SPOTS[spot].only)).toContain(ITEMS[g.id].kind); } expect(some / 4000).toBeGreaterThan(0.25); expect(some / 4000).toBeLessThan(0.55); }
   });
 });

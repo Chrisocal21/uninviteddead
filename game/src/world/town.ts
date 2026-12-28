@@ -3,11 +3,12 @@ import { BufferAttribute, BufferGeometry, Color, DoubleSide, Group, Mesh, MeshSt
 import type { Material, PerspectiveCamera } from 'three/webgpu';
 import { RAIL, RAIL_THICK, piers, type Deck } from './solid';
 import type { Bridge } from './concrete';
-import { raise, raiseShop, type Pair } from './fronts';
+import { raise, type Pair } from './fronts';
 import { Kit } from './kit';
 import type { Plot } from './plots';
 import type { Piece } from './roadblock';
-import type { Shop } from './shop';
+import type { Inside } from './inside';
+import { raiseOpen } from './rooms';
 
 const CONCRETE = '#85847d', METAL = '#6d6c66';
 
@@ -55,12 +56,13 @@ function bridge(s: Shapes, d: Bridge, deck: Deck, groundAt: (x: number, z: numbe
 /** The town is drawn in squares this wide (m), and the fine work on a front only within `NEAR` of you. */
 const SQUARE = 160, NEAR = 190;
 export type Town = { object: Group; update(camera: PerspectiveCamera): void };
-/** `shop` stands on plot `shopAt` in place of the usual building. */
-export function createTown(plots: Plot[], shop: Shop, shopAt: number, bridges: { bridge: Bridge; deck: Deck }[], groundAt: (x: number, z: number) => number, worn: Material, extra: Piece[] = []): Town {
+/** `open`: the buildings you can go into, by plot, in place of the usual ones. */
+export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { bridge: Bridge; deck: Deck }[], groundAt: (x: number, z: number) => number, worn: Material, extra: Piece[] = []): Town {
   const spans = new Shapes(), object = new Group(), squares = new Map<string, Pair>(), fine: Mesh[] = [];
   plots.forEach((q, i) => {
     const key = `${Math.floor(q.p[0].x / SQUARE)},${Math.floor(q.p[0].z / SQUARE)}`, pair = squares.get(key) ?? squares.set(key, { shell: new Kit(), trim: new Kit() }).get(key)!;
-    if (i === shopAt) raiseShop(pair, shop, groundAt); else raise(pair, q, groundAt);
+    const s = open.get(i);
+    if (s) raiseOpen(pair, s, q, groundAt); else raise(pair, q, groundAt);
   });
   for (const p of extra) {
     const key = `${Math.floor(p.x / SQUARE)},${Math.floor(p.z / SQUARE)}`, { shell } = squares.get(key) ?? squares.set(key, { shell: new Kit(), trim: new Kit() }).get(key)!, h = p.y1 - p.y0, wood = p.layer !== 'concrete';

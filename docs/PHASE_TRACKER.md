@@ -5,8 +5,27 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 28, 2026
-**Now, first (Chris, Dec 28, 2026):** Phase H, gun handling and movement. No new Meshy moves or bodies until H.1 is felt and the move list is fixed.
-**Under it:** Phase M, the map, which Chris moved to the front (Dec 28, 2026). M.1 is built and waiting for him to walk it. Task 0.0 is waiting for his look. Tasks 0.1 to 0.8 are on hold.
+**Now:** Phase M, the map (Chris moved it back to the front, Dec 28, 2026). Working on M.3, buildings to go into.
+**On hold:** hands (H.1b), playing together (H.4, not designed), and tasks 0.1 to 0.8.
+
+## How far along
+
+| Done | Phase | What it is |
+|---|---|---|
+| 65% | Phase H | Moving, guns, bodies and loot |
+| 55% | Phase M | The map |
+| 5% | Phase 0 | Prove the trap maze is fun |
+| 10% | Phase 1 | One Open House (the first full night) |
+| 30% | Phase 2 | Real neighbors |
+| 0% | Phase 3 | A builder worth the maze |
+| 0% | Phase 4 | Power |
+| 30% | Phase 5 | The valley |
+| 15% | Phase 6 | The five-day life |
+| 0% | Phase 7 | More ways to be a bad host |
+| 0% | Phase 8 | The El Cajon truck |
+| 25% | Phase 9 | Give it away |
+
+These are estimates of what is built, not of what Chris has approved. Phases 1, 2, 5, 6 and 9 count parts that were built early under H and M: guns, zombies, the land, stragglers, the loading bar and the live site. Update this table with every task.
 
 **Tick a box only when it works in the game and Chris has seen it.** Phase 0 and 1 are written out in full. Later phases get written out when we reach them.
 
@@ -84,9 +103,12 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
 
 - Sidewalks on streets with buildings, paved fronts at shops, and a path from each house door. Four tight streets were narrowed. The highway has no sidewalk. Rules in `game/src/world/plots.ts`.
 - All 249 outlines have worn buildings with made-up fronts: windows, doors, porches, awnings, roofs. Drawn by `fronts.ts`, `town.ts`, `worn.ts`, `kit.ts`.
-- One shop on Main Street you can walk through, front to back (`shop.ts`).
+- **Seven buildings you can go into, waiting for Chris to see them:** the shop on Main Street, three homes, a diner, a clinic and a workshop. Each has a front and a back door, rooms and furniture.
+- Rooms are laid out in `plans.ts` by kind of building, so another one is one line in `OPEN` (`concrete.ts`). Walls and doors are in `inside.ts`, drawing in `rooms.ts`. Tests check that you and the dead can reach every room, and that everything searchable can be reached.
+- G searches fridges, cupboards, drawers, medicine, shelves, desks, tools and behind counters, once each. About half have something, and it fits the place (`SPOTS` in `loot/loot.ts`).
+- Furniture is drawn in code from simple boxes. No Meshy art needed yet.
 
-**Still open:** more buildings to go into, things to find in them, furniture and street clutter.
+**Still open:** more buildings, upstairs floors, and street clutter.
 
 ### [~] M.3b Guns, brought forward because Chris asked
 

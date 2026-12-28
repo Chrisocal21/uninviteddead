@@ -1,5 +1,7 @@
 /** Uninvited Dead: load the real land and walk around in it. */
 import { WORLD_QUALITY, createAmbience, createLandscape, gpuDone, pacing, remember, stored, viewpointPose, type Tier } from './land';
+import { sdPolygon } from './land/valley/geom';
+import type { Pt } from './land/valley/types';
 import { FreeFly } from './land/camera/freefly';
 import { fpsMeter } from './fps';
 import { createLoadingBar } from './loadingBar';
@@ -15,13 +17,13 @@ import { Stance } from './player/stance';
 import type { PlayerState } from './player/state';
 import { EVERY, Playback, pack as packet } from './player/wire';
 import { loadFigures } from './player/figure';
-import { Pack, ITEMS, PLACES, item, told, type ItemId } from './loot/loot';
+import { Pack, Pockets, ITEMS, PLACES, SPOTS, item, told, type ItemId, type Stack } from './loot/loot';
 import { Use } from './player/use';
 import { BODY, DEEP, Walker } from './player/walker';
-import { BRIDGES, CONCRETE, PLOTS, SHOP_AT, SHOP_SIDE } from './world/concrete';
+import { BRIDGES, CONCRETE, OPEN, PLOTS } from './world/concrete';
 import { climbs } from './world/climbs';
 import { roadblock } from './world/roadblock';
-import { shopOf } from './world/shop';
+import { insideOf, isWall, spotBy, type Block } from './world/inside';
 import { deckOf, onDeck, piers, railPush, walls } from './world/solid';
 import { createTown } from './world/town';
 import { wornMaterial } from './world/worn';
@@ -46,6 +48,9 @@ graphics.addEventListener('change', () => { remember('uninvited-dead:graphics', 
 const settings = createSettings($('settings'), $('list'));
 $('open').addEventListener('click', () => { const box = $('settings'); box.hidden = !box.hidden; $('open').textContent = box.hidden ? 'Settings' : 'Close settings'; $('open').setAttribute('aria-expanded', String(!box.hidden)); });
 
+/** No grass coming up through the floor. */
+const noGrass = (p: Pt[]) => { const xs = p.map((q) => q.x), zs = p.map((q) => q.z); return { x0: Math.min(...xs) - 1, x1: Math.max(...xs) + 1, z0: Math.min(...zs) - 1, z1: Math.max(...zs) + 1, inside: (x: number, z: number) => sdPolygon({ x, z }, p) < 0.8, gravel: false as const }; };
+
 async function main() {
   const bar = createLoadingBar($('bar'), say, tier);
   bar.at('start');
@@ -53,14 +58,16 @@ async function main() {
   if (!adapter) throw new Error('This needs WebGPU. Try a recent Chrome or Edge, and check that hardware acceleration is on.');
   const worn = wornMaterial(tier);
   worn.catch(() => {}); // reported where it is awaited
-  const land = await createLandscape({ canvas, tier, layout: CONCRETE, onProgress: (stage, frac) => { if (stage !== 'shaders') bar.at(stage, frac); } });
+  const land = await createLandscape({ canvas, tier, layout: CONCRETE, bare: OPEN.map((o) => noGrass(PLOTS[o.plot].p)), onProgress: (stage, frac) => { if (stage !== 'shaders') bar.at(stage, frac); } });
   const { camera, renderer, valley, scene } = land;
   bar.at('town');
-  /** What stands in the shop can be climbed; its walls cannot. */
-  const low = (b: { what: string }) => ['counter', 'shelf', 'bench', 'crate'].includes(b.what), first = CONCRETE.viewpoints[0], pieces = roadblock(first.pos, first.look, valley.heightAt);
-  const spans = BRIDGES.map((bridge) => ({ bridge, deck: deckOf(bridge) })), shop = shopOf(PLOTS[SHOP_AT], SHOP_SIDE, valley.heightAt),
-    houses = walls([...PLOTS.filter((_, i) => i !== SHOP_AT).map((q) => q.p), ...shop.blocks.filter((b) => b.y0 < 1.6 && !low(b)).map(shop.outline)]), posts = walls(spans.flatMap((s) => piers(s.deck, valley.heightAt).map((p) => p.points)));
-  const tops = climbs([...shop.blocks.filter(low).map((b) => ({ points: shop.outline(b), y0: shop.floor + b.y0, y1: shop.floor + b.y1 })), ...pieces]);
+  const first = CONCRETE.viewpoints[0], pieces = roadblock(first.pos, first.look, valley.heightAt);
+  const spans = BRIDGES.map((bridge) => ({ bridge, deck: deckOf(bridge) })), insides = OPEN.map((o) => insideOf(PLOTS[o.plot], o.plan, valley.heightAt)), open = new Map(OPEN.map((o, i) => [o.plot, insides[i]])), blocks = insides.flatMap((s) => s.blocks.filter((b) => b.what !== 'boards' || s.plan === 'store').map((b) => ({ s, b }))),
+    houses = walls([...PLOTS.filter((_, i) => !open.has(i)).map((q) => q.p), ...blocks.filter(({ b }) => b.y0 < 1.6 && (isWall(b) || b.what === 'boards')).map(({ s, b }) => s.outline(b))]), posts = walls(spans.flatMap((s) => piers(s.deck, valley.heightAt).map((p) => p.points)));
+  /** What stands in the rooms can be climbed; the walls cannot. */
+  const tops = climbs([...blocks.filter(({ b }) => !isWall(b) && b.what !== 'boards').map(({ s, b }) => ({ points: s.outline(b), y0: s.floor + b.y0, y1: s.floor + b.y1 })), ...pieces]);
+  /** The building you can go into that this spot is in or on the step of, if any. */
+  const insideAt = (x: number, z: number) => insides.find((s) => { const p = s.into(x, z); return p.x > -1 && p.x < s.W + 1 && p.d > -2 && p.d < s.D + 2; });
   /** The bridge over this spot, if feet this high are up on it and not underneath. */
   const deckAt = (x: number, z: number, feet: number) => { const y = Math.max(...spans.map((s) => onDeck(s.deck, x, z))); return feet > y - 1.2 ? y : -Infinity; };
   /** Out of the houses, the bridges' rails, and (down below) their piers. */
@@ -73,8 +80,8 @@ async function main() {
     if (deckAt(p.x, p.z, feet) === -Infinity) go(posts(p.x, p.z, r));
     return moved ? p : null;
   };
-  const floorAt = (x: number, z: number, feet = Infinity) => Math.max(valley.heightAt(x, z), deckAt(x, z, feet), shop.floorAt(x, z));
-  const town = createTown(PLOTS, shop, SHOP_AT, spans, valley.heightAt, await worn, pieces);
+  const floorAt = (x: number, z: number, feet = Infinity) => Math.max(valley.heightAt(x, z), deckAt(x, z, feet), insideAt(x, z)?.floorAt(x, z) ?? -Infinity);
+  const town = createTown(PLOTS, open, spans, valley.heightAt, await worn, pieces);
   scene.add(town.object);
   land.setHour(Number(ask.get('hour') ?? 16.5));
   camera.fov = FOV;
@@ -84,7 +91,7 @@ async function main() {
 
   /** The world as somebody's feet find it. */
   const groundFor = (who: () => Walker) => ({
-    ...valley, wallPush: push, heightAt: floorAt, roofAt: shop.roofAt, topAt: tops.topAt,
+    ...valley, wallPush: push, heightAt: floorAt, roofAt: (x: number, z: number, feet: number) => insideAt(x, z)?.roofAt(x, z, feet) ?? Infinity, topAt: tops.topAt,
     waterDepthAt: (x: number, z: number) => (deckAt(x, z, who().y) > valley.heightAt(x, z) ? 0 : valley.waterDepthAt(x, z)),
   });
   const player: Walker = new Walker(groundFor(() => player));
@@ -92,7 +99,7 @@ async function main() {
   const pack = new Pack(), using = new Use();
   pack.add({ id: 'rounds', n: 24 }); pack.add({ id: 'shells', n: 4 });
   const arms = new Arms(pack.spare()), gun = createViewmodel(), effects = createEffects(floorAt), sounds = createGunSounds();
-  const solids: Solid[] = [...PLOTS.filter((_, i) => i !== SHOP_AT).map((q) => ({ points: q.p, y0: q.low, y1: q.top + (q.roof === 'flat' ? 0 : 1.2) })), ...shop.blocks.map((b) => ({ points: shop.outline(b), y0: shop.floor + b.y0, y1: shop.floor + b.y1, wood: !['wall', 'inner'].includes(b.what) })), ...pieces.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.layer !== 'concrete' }))];
+  const solids: Solid[] = [...PLOTS.filter((_, i) => !open.has(i)).map((q) => ({ points: q.p, y0: q.low, y1: q.top + (q.roof === 'flat' ? 0 : 1.2) })), ...blocks.map(({ s, b }) => ({ points: s.outline(b), y0: s.floor + b.y0, y1: s.floor + b.y1, wood: !isWall(b) })), ...pieces.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.layer !== 'concrete' }))];
   const world: World = { solids, heightAt: floorAt, trunksNear: valley.trunksNear };
   const wants = { fire: false, reload: false, swap: false, bash: false, pick: null as GunId | null, aim: false }, nothing = () => { wants.fire = wants.reload = wants.swap = wants.bash = false; wants.pick = null; }, ahead = new Vector3(), from = new Vector3(), side = new Vector3(), brass = new Vector3();
   scene.add(gun.object, effects.object);
@@ -119,7 +126,11 @@ async function main() {
   const hint = $('hint'), bag = $('pack'), say2 = (text: string) => { hint.textContent = text; told_ = 2.6; };
   let remedy: ItemId | null = null;
   const free = () => !down && !fly && player.climbing === null && player.grounded && arms.reloading === null && arms.bashing === null;
-  const search = () => { if (free() && horde.fallen(player, 1.7)) using.start('search'); };
+  /** Places looked through already, and what did not fit in the pack. */
+  const looked = new Map<Block, Stack[]>(), pockets = new Pockets();
+  const spot = () => { const s = spotBy(insides, player); return s && looked.get(s.block)?.length !== 0 ? s.block : null; };
+  let place_: Block | null = null;
+  const search = () => { if (!free()) return; place_ = horde.fallen(player, 1.7) ? null : spot(); if (place_ || horde.fallen(player, 1.7)) using.start('search'); };
   const patch = () => {
     if (!free()) return;
     remedy = health < 100 ? pack.remedy(100 - health) : null;
@@ -127,16 +138,17 @@ async function main() {
     using.start(remedy === 'pills' ? 'pills' : 'bandage');
   };
   const found = () => {
-    const one = horde.fallen(player, 1.9);
-    if (!one) return;
-    const got = one.holds!, left = got.map((s) => ({ ...s, n: pack.add(s) })).filter((s) => s.n > 0); // what does not fit stays on the body
-    one.holds = left.length ? left : null; sounds.scuff();
-    say2(!got.length ? 'Nothing on this one' : left.length === got.length && left.every((s, i) => s.n === got[i].n) ? 'Your pack is full' : `Found: ${got.map(told).join(', ')}`);
+    const one = place_ ? null : horde.fallen(player, 1.9);
+    if (!one && !place_) return;
+    const got = one ? one.holds! : looked.get(place_!) ?? pockets.in(place_!.spot!, pack.short(arms.ammo.pistol + arms.ammo.shotgun * 4)), left = got.map((s) => ({ ...s, n: pack.add(s) })).filter((s) => s.n > 0); // what does not fit stays on the body
+    if (one) one.holds = left.length ? left : null; else looked.set(place_!, left);
+    sounds.scuff();
+    say2(!got.length ? (one ? 'Nothing on this one' : 'Nothing left here') : left.length === got.length && left.every((s, i) => s.n === got[i].n) ? 'Your pack is full' : `Found: ${got.map(told).join(', ')}`);
   };
   const patched = () => { if (remedy && pack.take(remedy)) { health = Math.min(100, health + item(remedy).heals!); say2(`Used: ${ITEMS[remedy].name}`); } remedy = null; };
   const looting = (dt: number) => {
     told_ = Math.max(0, told_ - dt);
-    if (!told_) { const text = !fly && !down && !using.now && horde.fallen(player, 1.7) ? `${nameOf(settings.binds.search.find(Boolean) ?? '')} to search` : ''; if (hint.textContent !== text) hint.textContent = text; }
+    if (!told_) { const key = nameOf(settings.binds.search.find(Boolean) ?? ''), body = horde.fallen(player, 1.7), here = body ? null : spot(), text = fly || down || using.now ? '' : body ? `${key} to search` : here ? `${key} to search ${SPOTS[here.spot!].name}` : ''; if (hint.textContent !== text) hint.textContent = text; }
     const open = on('pack');
     if (bag.hidden === open) { bag.hidden = !open; const h = document.createElement('h2'); h.textContent = `Pack, ${pack.stacks.length} of ${PLACES}`; bag.replaceChildren(h, ...(pack.stacks.length ? pack.stacks.map(told) : ['Empty']).map((t) => { const p = document.createElement('p'); p.textContent = t; return p; })); }
   };
@@ -377,7 +389,7 @@ async function main() {
   bar.done();
   walk.textContent = 'Start walking';
   walk.disabled = false;
-  if (import.meta.env.DEV) Object.assign(window, { ud: { land, live, horde, twin, newTwin: () => { const f = figures(groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, shop, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
+  if (import.meta.env.DEV) Object.assign(window, { ud: { land, live, horde, twin, newTwin: () => { const f = figures(groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
   await land.compileRest();
 }
 

@@ -23,6 +23,14 @@ export const LIVES = {
   worker: { share: 18, luck: 0.3, more: { melee: 3, clothes: 1.6, water: 1.3, ammo: 0.5 } }, nurse: { share: 8, luck: 0.42, more: { medic: 6, ammo: 0.3, melee: 0.3, handgun: 0.3 } },
 } as const satisfies Record<string, { share: number; luck: number; more: Partial<Record<Kind, number>> }>;
 export type Life = keyof typeof LIVES;
+/** Places in a building to look through, once each. `only`: nothing else turns up there. */
+export const SPOTS = {
+  fridge: { name: 'the fridge', luck: 0.5, only: { food: 1, water: 1.4 } }, cupboard: { name: 'the cupboards', luck: 0.45, only: { food: 5, water: 1, melee: 0.8 } },
+  dresser: { name: 'the drawers', luck: 0.5, only: { clothes: 6, ammo: 1, handgun: 0.25 } }, medicine: { name: 'the medicine', luck: 0.5, only: { medic: 1 } },
+  shelf: { name: 'the shelves', luck: 0.4, only: { food: 3, water: 2, ammo: 1.2, medic: 0.6, clothes: 1 } }, desk: { name: 'the shelf and drawers', luck: 0.3, only: { ammo: 2, food: 1, medic: 0.6, handgun: 0.2 } },
+  tools: { name: 'the tools', luck: 0.5, only: { melee: 2.5, clothes: 1, ammo: 1 } }, till: { name: 'behind the counter', luck: 0.5, only: { ammo: 3, food: 1.5, melee: 0.8, handgun: 0.3 } },
+} as const satisfies Record<string, { name: string; luck: number; only: Partial<Record<Kind, number>> }>;
+export type Spot = keyof typeof SPOTS;
 /** The chance of a second thing, for one that has a first. */
 const SECOND = 0.12;
 
@@ -34,10 +42,16 @@ export class Pockets {
   life(): Life { return draw((Object.keys(LIVES) as Life[]).map((l) => [l, LIVES[l].share]), this.rnd); }
   /** `short`: 0 to 1, how badly you need rounds. The dead have them more often then, so a bad run is not the end. */
   of(life: Life, short = 0): Stack[] {
-    const { luck, more } = LIVES[life] as { luck: number; more: Partial<Record<Kind, number>> }, out: Stack[] = [];
+    const { luck, more } = LIVES[life] as { luck: number; more: Partial<Record<Kind, number>> };
+    return this.find(luck, (k) => USUAL[k] * (more[k] ?? 1), short);
+  }
+  /** What is left in a cupboard, a fridge and so on. */
+  in(spot: Spot, short = 0): Stack[] { const { luck, only } = SPOTS[spot] as { luck: number; only: Partial<Record<Kind, number>> }; return this.find(luck, (k) => only[k] ?? 0, short); }
+  private find(luck: number, share: (k: Kind) => number, short: number): Stack[] {
+    const out: Stack[] = [];
     if (this.rnd() >= luck) return out;
     do {
-      const kind = draw((Object.keys(USUAL) as Kind[]).map((k) => [k, USUAL[k] * (more[k] ?? 1) * (k === 'ammo' ? 1 + 2.5 * short : 1)]), this.rnd), id = draw(ITEM_IDS.filter((i) => ITEMS[i].kind === kind).map((i) => [i, (i === 'kit' ? 0.2 : 1) * (this.recent.includes(i) ? 0.15 : 1)]), this.rnd);
+      const kind = draw((Object.keys(USUAL) as Kind[]).map((k) => [k, share(k) * (k === 'ammo' ? 1 + 2.5 * short : 1)]), this.rnd), id = draw(ITEM_IDS.filter((i) => ITEMS[i].kind === kind).map((i) => [i, (i === 'kit' ? 0.2 : 1) * (this.recent.includes(i) ? 0.15 : 1)]), this.rnd);
       if (out.some((s) => s.id === id)) break;
       const [a, b] = item(id).few ?? [1, 1];
       out.push({ id, n: a + Math.floor(this.rnd() * (b - a + 1)) });
