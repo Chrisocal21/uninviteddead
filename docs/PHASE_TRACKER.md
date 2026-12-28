@@ -12,7 +12,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 | Done | Phase | What it is |
 |---|---|---|
-| 70% | Phase H | Moving, guns, bodies and loot |
+| 72% | Phase H | Moving, guns, bodies, loot and food |
 | 65% | Phase M | The map |
 | 5% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
@@ -75,9 +75,19 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 - Always a gamble. Usually nothing or one small thing: ammo, clothes, medic supplies, low handguns, melee weapons, food, water. Each zombie had its own life, so each has its own odds, and the last few finds do not come up again soon.
 - **Built Dec 28, 2026, waiting for Chris to see it:** `loot/loot.ts`, tests in `tests/loot.test.ts`. G searches a body, Tab shows the pack (12 places), H uses a medic item. What does not fit stays on the body.
 - Works now: medic items heal, and the guns reload only from rounds in the pack (Chris, Dec 28, 2026). You start with 24 pistol rounds and 4 shells beyond what is loaded. The dead carry rounds more often when you are nearly out. Waking up always leaves you 12 pistol rounds.
-- Only kept in the pack for now: clothes, food, water, handguns, and the kitchen knife, hammer, bat and wrench (no models for those yet).
+- Only kept in the pack for now: clothes, water, handguns, and the kitchen knife, hammer, bat and wrench (no models for those yet).
 - [ ] Taking clothes changes how the body looks. Needs a zombie in an undershirt and shorts (never nude), on the same skeleton.
 - [ ] **Later, not now:** 1 time in 100, a key to a "dungeon". Not designed and not in the code.
+
+### [ ] H.7 Growing food
+- **Built Dec 28, 2026, waiting for Chris to see it:** three back yards with four planter boxes each. G does the next job at the box you face: plant, water or pick. The wheel changes the seeds at an empty box. N goes to the first yard, as the last stop.
+- Seven crops, ripe after 8 to 14 game hours of damp soil (a game hour is a real minute). A soaked box dries out in 8. Dry soil only makes a plant wait; nothing dies. Tomatoes and strawberries keep bearing, the rest give a seed packet back. Three boxes start ripe.
+- Seeds turn up in loot. H eats something for a small wound, or uses medic items for a big one. There is no hunger: Chris has not decided if food should matter more.
+- Rules in `farm/garden.ts`, drawing in `farm/gardenView.ts`, tests in `tests/garden.test.ts`. Not saved yet: like the pack, gardens start over when the page is reloaded.
+- [ ] Your own boxes at home, once there is a home base.
+
+### [ ] H.8 Animals on the map (Chris asked, Dec 28, 2026)
+- Deer, rabbit, wild boar and bear are ready in Open Most Days, with credits (the bear is by WildMesh 3D, CC BY 4.0). Not copied yet. How they see, hear and run is there too.
 
 ### [ ] H.4 Playing together
 - Not designed yet: how many players, who hosts, and what it costs. One machine must decide what the zombies do.
@@ -122,7 +132,7 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
 - **Six abandoned camps in the woods, waiting for Chris to see them:** campfire, pot or pan, table, bedroll, chest (Chris's models) with a tarp and log seats drawn in code. The chests can be searched and are the best odds in the game, 3 in 4. N goes to the nearest camp, after the other places. Rules in `camps.ts`, drawing in `campsite.ts`, tests in `tests/camps.test.ts`.
 - **Basic pistol, waiting for Chris to make it:** `ud_weapon_pistol_basic.glb`, made with ChatGPT and Meshy (Chris asked for the prompt, Dec 28, 2026) instead of the Quaternius pack, which looks too blocky. The look, size and license rules in [UNINVITED_DEAD_WEAPON_ASSET_RESEARCH_HANDOFF.md](handoffs/UNINVITED_DEAD_WEAPON_ASSET_RESEARCH_HANDOFF.md) still hold. It goes in `assets-inbox`. An older metal pistol and a duty pistol come next month.
 - **Pistol pack check, Dec 28, 2026:** the page says CC0 and lists FBX, OBJ and Blend, no GLB. Six guns: P90, pistol, revolver, rifle, shotgun, sniper rifle. The files were not opened: Google Drive said "Quota exceeded" for the pistol in every format. Still to check: size, triangles, moving parts, clips.
-- **Growing and food models, in the folders but not in the game yet:** brought from Open Most Days (Dec 28, 2026) into `game/public/assets/garden` and `game/public/assets/food`. Corn, carrots, potatoes, tomatoes, onions, lettuce, strawberries, planter, watering can, basket, seeds, meat, fish, jerky, stew, waterskin, drying rack, and three sounds. `tomato.bin` needs its own reader (`gardenView.ts` in Open Most Days). Chris has not decided how growing works.
+- **Growing and food models** came from Open Most Days (Dec 28, 2026) into `game/public/assets/garden` and `game/public/assets/food`. The garden ones are in the game (H.7). Not used yet: the basket, seeds, and everything in `food` (meat, fish, jerky, stew, waterskin, drying rack).
 
 **Still open:** more buildings, upstairs floors, and the lodge.
 
