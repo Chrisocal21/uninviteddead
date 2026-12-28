@@ -177,3 +177,16 @@ Every future weapon asset, including melee and ranged categories, must support s
 - No Meshy credits or paid assets without further explicit approval.
 
 **Status:** Skin and virtual accessory standards are approved. Actual asset archive is still needed; no new textures, models, or animation files have been produced. The world/HUD and weapon research documents are already in GitHub. This update changes documentation only.
+
+## 13. Source archive audit — December 28, 2026
+
+Chris supplied the Quaternius archive named `Animated FPS Guns - Jun 2018-20261228T225603Z-1-001.zip`. Local intake destination supplied by Chris: the existing project `assets-inbox/` directory. Keep the ZIP in local intake; do not commit third-party raw files until provenance is reviewed.
+
+- ZIP integrity check passed. Six digital model families, each in FBX, OBJ and Blender formats, plus a preview video.
+- No separate texture images or bundled license/README were found. The publisher page labels the pack CC0; retain that source record and confirm provenance for this exact archive before redistribution.
+- Pistol OBJ: 1,491 triangulated faces, six materials, zero UV vertices. Pistol Blender source inspected with Blender 4.3.2: one mesh object, six materials, no UV layers, no packed images, three named actions (Fire, Reload, Slide). Action names are not verification of playback or first-person compatibility.
+- No texture maps are present in the Pistol MTL.
+- The source is a low-detail digital model, not an existing 2K PBR texture set. Simple material-color variants are feasible; detailed image-based wear would require new digital UV/texture work. Attachment compatibility and in-game appearance are not yet verified.
+- Recommendation: use this as a low-cost prototype or animation reference, not as an approved final hero asset yet. Review the visual quality before investing in detailed skin production. Preserve the original source and do not modify game code.
+
+**Current status (supersedes earlier status):** Archive received and inspected. No new skins, GLB or runtime assets created; no credits spent.
