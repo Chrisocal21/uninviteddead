@@ -33,9 +33,9 @@ describe('seeds and food', () => {
     expect(found.has('seeds')).toBe(true); expect(found.has('crop')).toBe(false);
     for (const c of CROP_IDS) { expect(ITEMS[c].kind).toBe('crop'); expect(ITEMS[seedOf(c)].kind).toBe('seeds'); expect(eaten(c)).toBe(true); } expect(eaten('bandage')).toBe(false);
   });
-  it('are eaten for small wounds, and the pack knows its room', () => {
+  it('are eaten when you are hungry and not badly hurt, and the pack knows its room', () => {
     const k = new Pack(); k.add({ id: 'bandage', n: 1 }); k.add({ id: 'carrot', n: 4 }); k.add({ id: 'carrotSeed', n: 1 });
-    expect(k.remedy(5)).toBe('carrot'); expect(k.remedy(30)).toBe('bandage'); expect(k.seeds()).toEqual(['carrot']); expect(k.room('carrot')).toBe(4 + 8 * (PLACES - 3));
+    expect(k.useful({ health: 95, food: 60, water: 100 })).toBe('carrot'); expect(k.useful({ health: 50, food: 60, water: 100 })).toBe('bandage'); expect(k.useful({ health: 100, food: 99, water: 99 })).toBeNull(); expect(k.seeds()).toEqual(['carrot']); expect(k.room('carrot')).toBe(4 + 8 * (PLACES - 3));
     for (let i = 0; i < PLACES; i++) k.add({ id: 'bat', n: 1 }); expect(k.room('carrot')).toBe(4); expect(k.room('corn')).toBe(0);
   });
 });

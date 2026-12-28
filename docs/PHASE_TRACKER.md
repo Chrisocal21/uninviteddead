@@ -12,7 +12,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 | Done | Phase | What it is |
 |---|---|---|
-| 72% | Phase H | Moving, guns, bodies, loot and food |
+| 78% | Phase H | Moving, guns, bodies, loot, food, animals, day and night |
 | 65% | Phase M | The map |
 | 5% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
@@ -82,12 +82,24 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 ### [ ] H.7 Growing food
 - **Built Dec 28, 2026, waiting for Chris to see it:** three back yards with four planter boxes each. G does the next job at the box you face: plant, water or pick. The wheel changes the seeds at an empty box. N goes to the first yard, as the last stop.
 - Seven crops, ripe after 8 to 14 game hours of damp soil (a game hour is a real minute). A soaked box dries out in 8. Dry soil only makes a plant wait; nothing dies. Tomatoes and strawberries keep bearing, the rest give a seed packet back. Three boxes start ripe.
-- Seeds turn up in loot. H eats something for a small wound, or uses medic items for a big one. There is no hunger: Chris has not decided if food should matter more.
+- Seeds turn up in loot. H eats what you grow (see H.9).
 - Rules in `farm/garden.ts`, drawing in `farm/gardenView.ts`, tests in `tests/garden.test.ts`. Not saved yet: like the pack, gardens start over when the page is reloaded.
 - [ ] Your own boxes at home, once there is a home base.
 
-### [ ] H.8 Animals on the map (Chris asked, Dec 28, 2026)
-- Deer, rabbit, wild boar and bear are ready in Open Most Days, with credits (the bear is by WildMesh 3D, CC BY 4.0). Not copied yet. How they see, hear and run is there too.
+### [ ] H.8 Animals on the map
+- **Built Dec 28, 2026, waiting for Chris to see it:** 13 deer, 9 rabbits, 4 boar and one bear, from Open Most Days. They eat in the clearings morning and evening and lie up in the woods the rest of the time. Deer and rabbits run. Boar and the bear stand up to you, then charge if you stay.
+- Guns and blades work on them, and shots scare them off. G butchers one (you need a knife). Another comes after 8 to 16 game hours, the bear after 48 or more.
+- Rules in `animals/herds.ts` and `kinds.ts`, drawing in `animalView.ts`, tests in `tests/life.test.ts`. The dead and the animals ignore each other.
+- [ ] Fish, later (Chris, Dec 28, 2026). The bluegill and pike models are already in `game/public/assets/food`.
+
+### [ ] H.9 The day and night loop
+- **Built Dec 28, 2026, waiting for Chris to see it:** by day find, hunt, grow and cook; by night get through it or sleep. A day is 24 real minutes and starts at 8 am.
+- Food runs out in 30 game hours and water in 20. Low on either you heal slowly; out of either you lose health and in the end die. H eats, drinks or bandages, whichever you need most.
+- Five of the dead by day. At night 8, one more each night up to 12, more of them runners, and they come into the woods too. (The plan said zero to four on ordinary nights: Chris to decide.)
+- G at a camp's fire cooks meat, at a bedroll or a bed sleeps until 6 am (after 7 pm, with none of the dead near), and at a river drinks. You wake up where you last slept if you die.
+- Bars bottom left, day and time top middle. A first, plain version: the approved HUD V1 is still to be built.
+- Rules in `life/needs.ts`, tests in `tests/life.test.ts`.
+- [ ] **Saving.** Nothing is kept when the page is reloaded.
 
 ### [ ] H.4 Playing together
 - Not designed yet: how many players, who hosts, and what it costs. One machine must decide what the zombies do.

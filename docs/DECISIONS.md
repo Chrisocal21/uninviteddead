@@ -61,7 +61,7 @@ These are planning corrections recommended in ChatGPT's review, included in this
 
 - [ ] Final name availability and branding check for Uninvited Dead (working title is already selected).
 - [ ] Do you die for real, or always wake up in bed? The plan says bed.
-- [ ] Does food matter, or is fuel enough? The plan says fuel only for now.
+- [x] Does food matter, or is fuel enough? It matters: Chris asked for the standard survival day and night loop (Dec 28, 2026), so there is hunger, thirst and sleep.
 - [ ] How much blood?
 
 ## Tests that decide things

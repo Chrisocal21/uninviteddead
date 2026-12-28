@@ -1,15 +1,16 @@
 /** What the dead have on them. Usually nothing. Pure rules, no page. */
 import { CROP_IDS, type CropId } from '../farm/garden';
 import { MELEE_IDS, type MeleeId } from '../gun/rules';
-/** `crop`: only ever grown, never found. */
-export type Kind = 'crop' | 'seeds' | 'ammo' | 'food' | 'water' | 'medic' | 'clothes' | 'melee' | 'handgun';
-type Item = { name: string; kind: Kind; /** How many turn up at once. */ few?: [number, number]; /** How much health it gives back. */ heals?: number };
+/** `crop` and `meat`: only ever grown and hunted, never found. */
+export type Kind = 'crop' | 'meat' | 'seeds' | 'ammo' | 'food' | 'water' | 'medic' | 'clothes' | 'melee' | 'handgun';
+type Item = { name: string; kind: Kind; /** How many turn up at once. */ few?: [number, number]; /** How much health it gives back. */ heals?: number; /** How much food and water it gives back, out of 100. */ feeds?: number; wets?: number };
 export const ITEMS = {
   rounds: { name: 'Pistol rounds', kind: 'ammo', few: [3, 8] }, shells: { name: 'Shotgun shells', kind: 'ammo', few: [2, 4] },
-  beans: { name: 'Can of beans', kind: 'food', heals: 15 }, jerky: { name: 'Jerky', kind: 'food', heals: 10 }, candy: { name: 'Candy bar', kind: 'food', heals: 6 }, crackers: { name: 'Crackers', kind: 'food', heals: 8 },
-  corn: { name: 'Corn', kind: 'crop', heals: 10 }, carrot: { name: 'Carrot', kind: 'crop', heals: 6 }, potato: { name: 'Potato', kind: 'crop', heals: 9 }, tomato: { name: 'Tomato', kind: 'crop', heals: 8 }, onion: { name: 'Onion', kind: 'crop', heals: 4 }, lettuce: { name: 'Lettuce', kind: 'crop', heals: 5 }, strawberry: { name: 'Strawberries', kind: 'crop', heals: 7 },
+  beans: { name: 'Can of beans', kind: 'food', feeds: 35 }, jerky: { name: 'Jerky', kind: 'food', feeds: 20 }, candy: { name: 'Candy bar', kind: 'food', feeds: 10 }, crackers: { name: 'Crackers', kind: 'food', feeds: 15 },
+  corn: { name: 'Corn', kind: 'crop', feeds: 16 }, carrot: { name: 'Carrot', kind: 'crop', feeds: 9 }, potato: { name: 'Potato', kind: 'crop', feeds: 14 }, tomato: { name: 'Tomato', kind: 'crop', feeds: 9, wets: 6 }, onion: { name: 'Onion', kind: 'crop', feeds: 6 }, lettuce: { name: 'Lettuce', kind: 'crop', feeds: 6, wets: 5 }, strawberry: { name: 'Strawberries', kind: 'crop', feeds: 9, wets: 7 },
+  raw: { name: 'Raw meat', kind: 'meat' }, cooked: { name: 'Cooked meat', kind: 'meat', feeds: 45 },
   cornSeed: { name: 'Corn seeds', kind: 'seeds' }, carrotSeed: { name: 'Carrot seeds', kind: 'seeds' }, potatoSeed: { name: 'Seed potatoes', kind: 'seeds' }, tomatoSeed: { name: 'Tomato seeds', kind: 'seeds' }, onionSeed: { name: 'Onion seeds', kind: 'seeds' }, lettuceSeed: { name: 'Lettuce seeds', kind: 'seeds' }, strawberrySeed: { name: 'Strawberry seeds', kind: 'seeds' },
-  water: { name: 'Bottle of water', kind: 'water' }, soda: { name: 'Warm soda', kind: 'water' },
+  water: { name: 'Bottle of water', kind: 'water', wets: 50 }, soda: { name: 'Warm soda', kind: 'water', wets: 30, feeds: 6 },
   bandage: { name: 'Bandage', kind: 'medic', heals: 35 }, pills: { name: 'Painkillers', kind: 'medic', heals: 20 }, kit: { name: 'First aid kit', kind: 'medic', heals: 80 },
   shirt: { name: 'Work shirt', kind: 'clothes' }, jeans: { name: 'Jeans', kind: 'clothes' }, boots: { name: 'Boots', kind: 'clothes' }, jacket: { name: 'Rain jacket', kind: 'clothes' }, cap: { name: 'Ball cap', kind: 'clothes' }, gloves: { name: 'Work gloves', kind: 'clothes' },
   knife: { name: 'Kitchen knife', kind: 'melee' }, hammer: { name: 'Hammer', kind: 'melee' }, hunting: { name: 'Hunting knife', kind: 'melee' }, stone: { name: 'Stone knife', kind: 'melee' }, hatchet: { name: 'Hatchet', kind: 'melee' }, bat: { name: 'Baseball bat', kind: 'melee' }, wrench: { name: 'Pipe wrench', kind: 'melee' },
@@ -19,12 +20,12 @@ export type ItemId = keyof typeof ITEMS;
 export const ITEM_IDS = Object.keys(ITEMS) as ItemId[];
 export const item = (id: ItemId): Item => ITEMS[id];
 export const seedOf = (c: CropId) => `${c}Seed` as const;
-/** Something to eat, rather than something to put on a wound. */
-export const eaten = (id: ItemId) => ITEMS[id].kind === 'food' || ITEMS[id].kind === 'crop';
+/** Something to eat or drink, rather than something to put on a wound. */
+export const eaten = (id: ItemId) => !!(item(id).feeds || item(id).wets);
 export type Stack = { id: ItemId; n: number };
 
 /** How likely each kind is against the others, once there is anything at all. */
-const USUAL: Record<Kind, number> = { crop: 0, seeds: 6, ammo: 24, food: 23, water: 15, medic: 11, clothes: 21, melee: 4, handgun: 2 };
+const USUAL: Record<Kind, number> = { crop: 0, meat: 0, seeds: 6, ammo: 24, food: 23, water: 15, medic: 11, clothes: 21, melee: 4, handgun: 2 };
 /** Who they were. `luck`: how often they have anything on them; `more`: what they are likelier to have. */
 export const LIVES = {
   neighbor: { share: 40, luck: 0.26, more: { food: 1.4, clothes: 1.3, seeds: 1.6 } }, hiker: { share: 20, luck: 0.36, more: { water: 2.5, food: 1.5, medic: 1.5, ammo: 0.4 } }, hunter: { share: 14, luck: 0.38, more: { ammo: 3, melee: 2, handgun: 1.5, medic: 0.5 } },
@@ -73,7 +74,7 @@ export class Pockets {
 }
 
 /** How many of one thing fit in one place, and how many places there are. */
-const STACK: Record<Kind, number> = { crop: 8, seeds: 4, ammo: 60, food: 4, water: 3, medic: 3, clothes: 1, melee: 1, handgun: 1 };
+const STACK: Record<Kind, number> = { crop: 8, meat: 6, seeds: 4, ammo: 60, food: 4, water: 3, medic: 3, clothes: 1, melee: 1, handgun: 1 };
 export const PLACES = 12;
 export class Pack {
   readonly stacks: Stack[] = [];
@@ -104,9 +105,17 @@ export class Pack {
   /** 0 with plenty of rounds, 1 with none. */
   short(loaded = 0): number { return Math.min(1, Math.max(0, 1 - (loaded + this.count('rounds') + this.count('shells') * 4) / 40)); }
   /** The best thing to use on this much missing health: the smallest that is enough, or else the biggest. */
-  remedy(missing: number): ItemId | null {
-    const all = this.stacks.map((s) => s.id).filter((i) => item(i).heals).sort((a, b) => item(a).heals! - item(b).heals!);
-    return all.find((i) => item(i).heals! >= missing) ?? all.at(-1) ?? null;
+  remedy(missing: number): ItemId | null { return this.best('heals', missing); }
+  private best(what: 'heals' | 'feeds' | 'wets', missing: number): ItemId | null {
+    const all = this.stacks.map((s) => s.id).filter((i) => item(i)[what]).sort((a, b) => item(a)[what]! - item(b)[what]!);
+    return all.find((i) => item(i)[what]! >= missing) ?? all.at(-1) ?? null;
+  }
+  /** What you need most, out of what you have: a bad wound first, then thirst or hunger, then a scratch. */
+  useful(at: { health: number; food: number; water: number }): ItemId | null {
+    const wound = 100 - at.health, wants = ([['feeds', 100 - at.food], ['wets', 100 - at.water]] as const).filter(([, m]) => m >= 8).sort((a, b) => b[1] - a[1]);
+    if (wound >= 30) { const it = this.best('heals', wound); if (it) return it; }
+    for (const [what, m] of wants) { const it = this.best(what, m); if (it) return it; }
+    return wound >= 1 ? this.best('heals', wound) : null;
   }
 }
 export const told = (s: Stack) => (s.n > 1 ? `${ITEMS[s.id].name} x${s.n}` : ITEMS[s.id].name);

@@ -27,3 +27,4 @@
 | Dec 28, 2026 | Six abandoned camps in the woods, with Chris's camp gear and chests to search. |
 | Dec 28, 2026 | Hatchet, hunting knife and stone knife can be held and swung. Chris's weapon art handoff added to the docs; it replaces the Meshy pistol prompt. |
 | Dec 28, 2026 | Growing food: planter boxes in three back yards, seven crops, seeds in loot, and food that heals a little. |
+| Dec 28, 2026 | Deer, rabbits, boar and a bear, and the survival loop: hunger, thirst, hunting, cooking, sleeping, and worse nights. |
