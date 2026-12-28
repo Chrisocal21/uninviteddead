@@ -22,3 +22,4 @@
 | Dec 28, 2026 | Hands and arms redone with a motion for each thing you do. The guns now use only the rounds you carry. |
 | Dec 28, 2026 | Loading bar added, sized by how long each step really takes. Chris moved the map back to the front. |
 | Dec 28, 2026 | Six more buildings to go into: three homes, a diner, a clinic and a workshop, with furniture to search. Percentages added to the phase tracker. |
+| Dec 28, 2026 | Street clutter: abandoned cars, bins, dumpsters, fences, mailboxes, power poles and more, placed by rules and drawn in code. |

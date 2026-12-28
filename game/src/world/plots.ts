@@ -26,7 +26,7 @@ const nearest = (x: number, z: number, a: Pt, b: Pt) => {
   return { x: a.x + dx * t, z: a.z + dz * t };
 };
 /** The nearest road's edge: how far, and the spot on it. */
-function street(p: Pt, roads: Road[]) {
+export function street(p: Pt, roads: Road[]) {
   let best = { d: Infinity, at: p, road: roads[0] };
   for (const road of roads) for (let i = 1; i < road.points.length; i++) {
     const a = road.points[i - 1], b = road.points[i];

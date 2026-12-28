@@ -7,6 +7,8 @@ import { raise, type Pair } from './fronts';
 import { Kit } from './kit';
 import type { Plot } from './plots';
 import type { Piece } from './roadblock';
+import type { Clutter } from './clutter';
+import { drop, wire } from './junk';
 import type { Inside } from './inside';
 import { raiseOpen } from './rooms';
 
@@ -57,19 +59,22 @@ function bridge(s: Shapes, d: Bridge, deck: Deck, groundAt: (x: number, z: numbe
 const SQUARE = 160, NEAR = 190;
 export type Town = { object: Group; update(camera: PerspectiveCamera): void };
 /** `open`: the buildings you can go into, by plot, in place of the usual ones. */
-export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { bridge: Bridge; deck: Deck }[], groundAt: (x: number, z: number) => number, worn: Material, extra: Piece[] = []): Town {
+export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { bridge: Bridge; deck: Deck }[], groundAt: (x: number, z: number) => number, worn: Material, extra: Piece[] = [], clutter: Clutter = { items: [], wires: [] }): Town {
   const spans = new Shapes(), object = new Group(), squares = new Map<string, Pair>(), fine: Mesh[] = [];
+  const pairAt = (x: number, z: number) => { const key = `${Math.floor(x / SQUARE)},${Math.floor(z / SQUARE)}`; return squares.get(key) ?? squares.set(key, { shell: new Kit(), trim: new Kit() }).get(key)!; };
   plots.forEach((q, i) => {
-    const key = `${Math.floor(q.p[0].x / SQUARE)},${Math.floor(q.p[0].z / SQUARE)}`, pair = squares.get(key) ?? squares.set(key, { shell: new Kit(), trim: new Kit() }).get(key)!;
+    const pair = pairAt(q.p[0].x, q.p[0].z);
     const s = open.get(i);
     if (s) raiseOpen(pair, s, q, groundAt); else raise(pair, q, groundAt);
   });
   for (const p of extra) {
-    const key = `${Math.floor(p.x / SQUARE)},${Math.floor(p.z / SQUARE)}`, { shell } = squares.get(key) ?? squares.set(key, { shell: new Kit(), trim: new Kit() }).get(key)!, h = p.y1 - p.y0, wood = p.layer !== 'concrete';
+    const { shell } = pairAt(p.x, p.z), h = p.y1 - p.y0, wood = p.layer !== 'concrete';
     shell.at(p.x, p.y0, p.z, p.yaw).box(0, 0, 0, p.long, h, p.wide, { layer: p.layer, tint: wood ? [0.5, 0.42, 0.33] : [0.8, 0.79, 0.75] });
     if (wood) for (const y of [0.02, h - 0.1]) shell.box(0, y, 0, p.long + 0.05, 0.1, p.wide + 0.05, { layer: 'wood', tint: [0.42, 0.35, 0.28] }); // battens
     else shell.box(0, 0, 0, p.long, 0.32, p.wide + 0.22, { layer: p.layer, tint: [0.72, 0.71, 0.67] }); // a wider foot
   }
+  for (const it of clutter.items) drop(pairAt(it.x, it.z), it, groundAt);
+  for (const [a, b] of clutter.wires) wire(pairAt(a.x, a.z), a, b, groundAt);
   object.name = 'town';
   for (const { shell, trim } of squares.values()) for (const kit of [shell, trim]) {
     if (!kit.triangles) continue;

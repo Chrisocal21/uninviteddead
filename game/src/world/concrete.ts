@@ -2,8 +2,9 @@
 import type { Layout, Pt, Road } from '../land/valley/types';
 import { sdPolygon } from '../land/valley/geom';
 import data from './places.json';
-import type { PlanName } from './plans';
-import { paving, plotOf } from './plots';
+import { clutterOf } from './clutter';
+import { PLANS, type PlanName } from './plans';
+import { along, paving, plotOf } from './plots';
 
 export type Building = { kind: string; low: number; high: number; points: Pt[] };
 export type Bridge = { half: number; paint: number; a: { x: number; z: number; y: number }; b: { x: number; z: number; y: number } };
@@ -37,6 +38,20 @@ export const OPEN: { plot: number; plan: PlanName }[] = [
   { plot: plotAt(88, 121), plan: 'clinic' }, { plot: plotAt(74, 210), plan: 'diner' }, { plot: plotAt(-36, -138), plan: 'workshop' },
 ];
 
+const VIEWS = [
+  { name: 'Main Street', pos: { x: -130, z: 148, h: 1.7 }, look: { x: 60, z: 146, h: 3 } },
+  { name: 'The River', pos: { x: 118, z: -128, h: 1.7 }, look: { x: 96, z: -260, h: 1 } },
+  { name: 'Deep Woods', pos: { x: -420, z: -260, h: 1.7 }, look: { x: -470, z: -330, h: 4 } },
+  { name: 'The Power Line', pos: { x: -190, z: -588, h: 1.7 }, look: { x: 60, z: -540, h: 0 } },
+  { name: 'The Big River', pos: { x: 560, z: 672, h: 1.7 }, look: { x: 760, z: 740, h: 0 } },
+  { name: 'The Old Bridge', pos: { x: 98, z: -18, h: 1.7 }, look: { x: 188, z: -58, h: 5 } },
+];
+/** What people left in the streets. Main Street's roadblock and the places you start from stay clear. */
+export const CLUTTER = clutterOf(PLOTS, ROADS, BRIDGES.map(under), [{ x: -114, z: 147, r: 11 }, ...VIEWS.map((v) => ({ x: v.pos.x, z: v.pos.z, r: 4 }))], OPEN.map((o) => {
+  const q = PLOTS[o.plot], n = q.sides.length, b = q.sides[(q.front + 2) % n], way = PLANS[o.plan](q.sides[q.front].L, q.sides[(q.front + 1) % n].L, q.door).back, t = b.L - (way.from + way.to) / 2;
+  return { from: along(b, t, 0.1), to: along(b, t, 4) };
+}));
+
 export const CONCRETE: Layout = {
   real: { base: '/assets/map/', version: 6, river: data.river as [number, number, number][] },
   seed: 98237, size: 1600, floor: 0, rim: 0, base: 'meadow', unmown: true,
@@ -44,12 +59,5 @@ export const CONCRETE: Layout = {
   roads: ROADS, walks: paving(PLOTS, ROADS),
   clear: [...BUILDINGS.map((b) => b.points), ...BRIDGES.map(under)],
   // the number keys go to these. The last is where the game starts.
-  viewpoints: [
-    { name: 'Main Street', pos: { x: -130, z: 148, h: 1.7 }, look: { x: 60, z: 146, h: 3 } },
-    { name: 'The River', pos: { x: 118, z: -128, h: 1.7 }, look: { x: 96, z: -260, h: 1 } },
-    { name: 'Deep Woods', pos: { x: -420, z: -260, h: 1.7 }, look: { x: -470, z: -330, h: 4 } },
-    { name: 'The Power Line', pos: { x: -190, z: -588, h: 1.7 }, look: { x: 60, z: -540, h: 0 } },
-    { name: 'The Big River', pos: { x: 560, z: 672, h: 1.7 }, look: { x: 760, z: 740, h: 0 } },
-    { name: 'The Old Bridge', pos: { x: 98, z: -18, h: 1.7 }, look: { x: 188, z: -58, h: 5 } },
-  ],
+  viewpoints: VIEWS,
 };

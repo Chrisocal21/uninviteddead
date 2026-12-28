@@ -1,0 +1,110 @@
+/** What people left in the streets: cars, bins, fences, mailboxes, poles. Where each thing stands, and what of it you bump into. Pure rules, no drawing (`junk.ts` draws it). */
+import { mulberry32 } from '../land/util/rng';
+import { sdPolygon } from '../land/valley/geom';
+import type { Pt, Road } from '../land/valley/types';
+import type { Climb } from './climbs';
+import { along, sidesOf, street, type Plot } from './plots';
+
+export type Kind = 'sedan' | 'wagon' | 'pickup' | 'bin' | 'bags' | 'dumpster' | 'pallets' | 'bench' | 'mailbox' | 'fence' | 'pole' | 'paper';
+/** `long` runs along its own x, which `yaw` turns. */
+export type Item = { kind: Kind; x: number; z: number; yaw: number; long: number; wide: number; high: number; seed: number; points: Pt[]; /** Knocked over. */ down?: boolean };
+export type Clutter = { items: Item[]; /** Pairs of poles with wires between them. */ wires: [Item, Item][] };
+export const CARS: Kind[] = ['sedan', 'wagon', 'pickup'];
+const SIZE: Record<Kind, [number, number, number]> = { sedan: [4.5, 1.8, 1.42], wagon: [4.7, 1.82, 1.5], pickup: [5.2, 1.9, 1.75], bin: [0.6, 0.65, 1.05], bags: [0.9, 0.6, 0.5], dumpster: [1.9, 1.2, 1.25], pallets: [1.2, 1.05, 0.75], bench: [1.6, 0.5, 0.85], mailbox: [0.25, 0.5, 1.2], fence: [2, 0.1, 1.15], pole: [0.3, 0.3, 8.4], paper: [0.3, 0.22, 0] };
+export const isCar = (k: Kind) => CARS.includes(k);
+
+/** How far everything keeps from the way to a door, and solid things from each other, so nobody gets pinched (m). */
+const DOORWAY = 1.1, GAP = 0.95;
+const corners = (x: number, z: number, yaw: number, long: number, wide: number): Pt[] => { const c = Math.cos(yaw), s = Math.sin(yaw); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => ({ x: x + (i * long * c + j * wide * s) / 2, z: z + (-i * long * s + j * wide * c) / 2 })); };
+const make = (kind: Kind, p: Pt, yaw: number, seed: number, down = false): Item => { const [long, wide, high] = SIZE[kind], lying = down && kind === 'bin'; return { kind, x: p.x, z: p.z, yaw, long: lying ? high : long, wide, high: lying ? 0.62 : high, seed, down, points: corners(p.x, p.z, yaw, lying ? high : long, wide) }; };
+/** Spots all along an outline, no further apart than half a metre or so. */
+const edge = (p: Pt[]) => sidesOf(p).flatMap((s) => Array.from({ length: Math.max(1, Math.ceil(s.L / 0.6)) }, (_, k, n = Math.max(1, Math.ceil(s.L / 0.6))) => along(s, (s.L * k) / n)));
+const apart = (a: Item, b: Item) => Math.min(...edge(a.points).map((p) => sdPolygon(p, b.points)), ...edge(b.points).map((p) => sdPolygon(p, a.points)));
+const yawAlong = (ux: number, uz: number) => Math.atan2(-uz, ux);
+
+/** `decks`: bridges. `keep`: spots to leave empty. `backs`: ways out at the back of buildings you can go into. */
+export function clutterOf(plots: Plot[], roads: Road[], decks: Pt[][], keep: { x: number; z: number; r: number }[], backs: { from: Pt; to: Pt }[]): Clutter {
+  const rnd = mulberry32(60217), items: Item[] = [], wires: Clutter['wires'] = [];
+  const ways = [...backs, ...plots.map((q) => { const s = q.sides[q.front], from = along(s, q.door, 0.1), first = along(s, q.door, 1.2), { d, at } = street(first, roads); return { from, to: d > 0 && d < 26 ? at : along(s, q.door, 3) }; })];
+  const toWay = (p: Pt, w: { from: Pt; to: Pt }) => { const dx = w.to.x - w.from.x, dz = w.to.z - w.from.z, t = Math.min(1, Math.max(0, ((p.x - w.from.x) * dx + (p.z - w.from.z) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(p.x - w.from.x - dx * t, p.z - w.from.z - dz * t); };
+  /** `off`: how far it must be from the road's edge; cars may stand on it. */
+  const fits = (it: Item, off: number | null, wall = 0.12) => {
+    const spots = [...edge(it.points), { x: it.x, z: it.z }], close = (p: Pt, m: number) => Math.abs(p.x - it.x) < m && Math.abs(p.z - it.z) < m;
+    if (spots.some((p) => Math.abs(p.x) > 780 || Math.abs(p.z) > 780) || keep.some((k) => Math.hypot(k.x - it.x, k.z - it.z) < k.r + it.long / 2)) return false;
+    for (const q of plots) if (close(q.p[0], 90) && spots.some((p) => sdPolygon(p, q.p) < wall)) return false;
+    for (const d of decks) if (spots.some((p) => sdPolygon(p, d) < 3)) return false;
+    for (const w of ways) if (close(w.from, 40) && spots.some((p) => toWay(p, w) < DOORWAY)) return false;
+    if (off !== null && spots.some((p) => street(p, roads).d < off)) return false;
+    return !items.some((o) => close(o, 8) && o.kind !== 'paper' && !(o.kind === 'fence' && it.kind === 'fence') && apart(it, o) < GAP);
+  };
+  const add = (it: Item, off: number | null, wall?: number) => { if (!fits(it, off, wall)) return null; items.push(it); return it; };
+  const seed = () => Math.floor(rnd() * 1e9), near = (p: Pt, m: number) => plots.some((q) => Math.abs(q.p[0].x - p.x) < m && Math.abs(q.p[0].z - p.z) < m);
+  /** A spot every `step` metres along a road. */
+  const each = (r: Road, step: number, first: number, go: (at: Pt, ux: number, uz: number) => void) => {
+    let next = first;
+    for (let i = 1; i < r.points.length; i++) { const a = r.points[i - 1], b = r.points[i], L = Math.hypot(b.x - a.x, b.z - a.z); if (L < 1e-6) continue; const ux = (b.x - a.x) / L, uz = (b.z - a.z) / L; for (; next < L; next += step) go({ x: a.x + ux * next, z: a.z + uz * next }, ux, uz); next -= L; }
+  };
+
+  // poles first, since they were there first
+  roads.forEach((r, i) => {
+    if (r.kind !== 'paved' || r.paint === 2 || r.half < 2.5) return;
+    const k = i % 2 ? 1 : -1, off = (r.half + 2.1) * k; let last: Item | null = null;
+    each(r, 34, 12, (p, ux, uz) => {
+      if (!near(p, 45)) { last = null; return; }
+      if (items.some((o) => o !== last && Math.hypot(o.x - p.x, o.z - p.z) < 18)) return; // another street's pole is near enough
+      const it = add(make('pole', { x: p.x - uz * off, z: p.z + ux * off }, yawAlong(ux, uz), seed()), 0.6, 0.5);
+      if (!it) return;
+      const from = last; last = it;
+      if (!from || Math.hypot(from.x - it.x, from.z - it.z) > 75) return;
+      const over = Array.from({ length: 30 }, (_, n) => ({ x: from.x + ((it.x - from.x) * n) / 30, z: from.z + ((it.z - from.z) * n) / 30 }));
+      if (!plots.some((q) => over.some((p) => sdPolygon(p, q.p) < 1))) wires.push([from, it]);
+    });
+  });
+  // cars: along the curb, a few left askew, and one now and then on the highway's edge
+  roads.forEach((r) => {
+    if (r.kind !== 'paved' || r.half < 2.6) return;
+    const highway = r.paint === 2;
+    each(r, highway ? 60 : 15, 7, (p, ux, uz) => {
+      const chance = rnd(), side = rnd() < 0.5 ? -1 : 1, askew = rnd() < 0.22, turn = askew ? (rnd() - 0.5) * 0.7 : (rnd() - 0.5) * 0.06, kind = CARS[Math.floor(rnd() * 3)], back = rnd() < 0.15 ? Math.PI : 0;
+      if (chance > (highway ? 0.3 : near(p, 32) ? 0.34 : 0)) return;
+      const off = (r.half - (askew ? 0.45 : 0.8)) * side, it = make(kind, { x: p.x - uz * off, z: p.z + ux * off }, yawAlong(ux * side, uz * side) + turn + back, seed());
+      // never across another road's mouth
+      if (roads.some((o) => o !== r && edge(it.points).some((q) => street(q, [o]).d < 2))) return;
+      add(it, null, 0.9);
+    });
+  });
+  for (const q of plots) {
+    const s = q.sides[q.front], n = q.sides.length, home = q.kind === 'house' || q.kind === 'other', yaw = yawAlong(s.ux, s.uz);
+    if (home) {
+      const step = along(s, q.door, 1.2), { d, at, road } = street(step, roads);
+      if (rnd() < 0.6 && d > 3 && d < 26) { const m = d + road.half, ux = (step.x - at.x) / m, uz = (step.z - at.z) / m, o = road.half + 0.5; add(make('mailbox', { x: at.x + ux * o - uz * 1.7, z: at.z + uz * o + ux * 1.7 }, yaw, seed()), 0.05); }
+      if (rnd() < 0.55) { // by the wall, away from the door
+        const far = q.door > s.L / 2 ? 0.6 : s.L - 0.6, down = rnd() < 0.35, bin = add(make('bin', along(s, far, down ? 1.1 : 0.5), yaw + (down ? 0.4 + rnd() : (rnd() - 0.5) * 0.3), seed(), down), 0.3);
+        if (bin && rnd() < 0.5) add(make('bags', along(s, far + (q.door > s.L / 2 ? 1.75 : -1.75), 0.55), yaw + rnd(), seed()), 0.3);
+      }
+      if (n === 4 && rnd() < 0.42) { // a back yard, with a way out of it and boards gone here and there
+        const b = q.sides[(q.front + 2) % 4], deep = 6, across = Math.floor((b.L + 1) / 2) * 2, x0 = (b.L - across) / 2, gate = Math.floor((rnd() * across) / 2);
+        for (let k = 0; k < across / 2; k++) { const gone = rnd() < 0.12; if (k !== gate && !gone) add(make('fence', along(b, x0 + k * 2 + 1, deep), yawAlong(b.ux, b.uz), seed()), 0.4); }
+        for (const x of [x0, x0 + across]) for (let k = 0; k < deep / 2; k++) if (rnd() > 0.12) add(make('fence', along(b, x, k * 2 + 1), yawAlong(b.ux, b.uz) + Math.PI / 2, seed()), 0.4);
+      }
+    } else {
+      const wall = q.sides[(q.front + 1 + Math.floor(rnd() * (n - 1))) % n], at = wall.L * (0.25 + 0.5 * rnd()), face = yawAlong(wall.ux, wall.uz);
+      if (rnd() < 0.7 && wall.L > 4) { const box = add(make('dumpster', along(wall, at, 0.85), face + (rnd() - 0.5) * 0.12, seed()), 0.3); if (box && rnd() < 0.7) add(make('bags', along(wall, at + 2.5, 0.6), face + rnd(), seed()), 0.3); }
+      if (rnd() < 0.4 && wall.L > 9) add(make('pallets', along(wall, at > wall.L / 2 ? 1.2 : wall.L - 1.2, 0.8), face + (rnd() - 0.5) * 0.3, seed()), 0.3);
+      if (rnd() < 0.45 && s.L > 6) add(make('bench', along(s, q.door + (rnd() < 0.5 ? -1 : 1) * Math.min(2.4, s.L / 2 - 0.9), 0.45), yaw, seed()), 0.3);
+      for (let k = 0; k < 5; k++) { const p = along(s, rnd() * s.L, 0.6 + rnd() * 7); if (!plots.some((o) => Math.abs(o.p[0].x - p.x) < 90 && sdPolygon(p, o.p) < 0.4)) items.push(make('paper', p, rnd() * 6, seed())); }
+    }
+  }
+  return { items, wires };
+}
+
+/** What of it is solid, to bump into, climb and shoot. */
+export function solidOf(it: Item, groundAt: (x: number, z: number) => number): (Climb & { wood: boolean })[] {
+  if (it.kind === 'paper') return [];
+  const y = Math.min(...it.points.map((p) => groundAt(p.x, p.z))) - 0.1, base = groundAt(it.x, it.z), c = Math.cos(it.yaw), s = Math.sin(it.yaw), wood = it.kind === 'fence' || it.kind === 'pallets' || it.kind === 'pole' || it.kind === 'bench';
+  if (!isCar(it.kind)) return [{ points: it.points, y0: y, y1: base + (it.kind === 'bench' ? 0.45 : it.high), wood }];
+  const [from, to] = CAB[it.kind as keyof typeof CAB], mid = (from + to) / 2;
+  return [{ points: it.points, y0: y, y1: base + BELT, wood }, { points: corners(it.x + mid * c, it.z - mid * s, it.yaw, to - from, it.wide * 0.8), y0: base + BELT - 0.05, y1: base + it.high, wood }];
+}
+/** Where a car's roof is along it (the front is at +x), and how high its hood is (m). */
+export const CAB = { sedan: [-1.25, 0.55], wagon: [-2.1, 0.55], pickup: [-0.35, 1] } as const, BELT = 0.92;

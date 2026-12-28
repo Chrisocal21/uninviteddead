@@ -6,9 +6,13 @@ import { walls } from './solid';
 export type Climb = { points: Pt[]; y0: number; y1: number };
 /** How far a foot can hang over an edge (m), and how high a body is that has to fit under something. */
 const TOE = 0.12, TALL = 1.8, SKIN = 0.05;
+/** Things are looked up by squares this wide, from no further off than `EDGE` (m). */
+const CELL = 8, EDGE = 2;
 export function climbs(all: Climb[]) {
   const list = all.map((c) => { const x = c.points.reduce((s, p) => s + p.x, 0) / c.points.length, z = c.points.reduce((s, p) => s + p.z, 0) / c.points.length; return { ...c, x, z, r: Math.max(...c.points.map((p) => Math.hypot(p.x - x, p.z - z))), out: walls([c.points]) }; });
-  const near = (x: number, z: number, r: number) => list.filter((c) => Math.hypot(c.x - x, c.z - z) < c.r + r);
+  const cells = new Map<string, typeof list>(), cell = (v: number) => Math.floor(v / CELL), none: typeof list = [];
+  for (const c of list) for (let j = cell(c.z - c.r - EDGE); j <= cell(c.z + c.r + EDGE); j++) for (let i = cell(c.x - c.r - EDGE); i <= cell(c.x + c.r + EDGE); i++) { const k = `${i},${j}`; (cells.get(k) ?? cells.set(k, []).get(k)!).push(c); }
+  const near = (x: number, z: number, r: number) => (cells.get(`${cell(x)},${cell(z)}`) ?? none).filter((c) => Math.hypot(c.x - x, c.z - z) < c.r + r);
   return {
     push(x: number, z: number, r: number, feet = -Infinity): Pt | null {
       let p: Pt = { x, z }, moved = false;
