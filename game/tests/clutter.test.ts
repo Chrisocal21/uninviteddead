@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { sdPolygon } from '../src/land/valley/geom';
 import type { Road } from '../src/land/valley/types';
-import { CARS, isCar, solidOf } from '../src/world/clutter';
+import { CARS, carSpots, isCar, solidOf } from '../src/world/clutter';
 import { climbs } from '../src/world/climbs';
 import { cast, type Solid } from '../src/gun/cast';
 import { CLUTTER, CONCRETE, OPEN, PLOTS } from '../src/world/concrete';
@@ -40,5 +40,14 @@ describe('what is left in the streets', () => {
     const solids: Solid[] = items.flatMap((i) => solidOf(i, () => 0)), car = items.find((i) => i.kind === 'sedan')!, w = { solids: solids.filter((s) => Math.hypot(s.points[0].x - car.x, s.points[0].z - car.z) < 4), heightAt: () => -50, trunksNear: () => [] };
     const nx = Math.sin(car.yaw), nz = Math.cos(car.yaw), o = { x: car.x + nx * 40, y: 0.6, z: car.z + nz * 40 };
     expect(cast(o, { x: -nx, y: 0, z: -nz }, 100, w)!.distance).toBeCloseTo(40 - car.wide / 2, 0); expect(cast({ ...o, y: 3 }, { x: -nx, y: 0, z: -nz }, 100, w)).toBeNull(); expect(cast(o, { x: nx, y: 0, z: nz }, 100, w)).toBeNull();
+  });
+  it('can be searched: the trunk from behind, the glovebox from either front door, and nothing from the hood or turned away', () => {
+    const by = carSpots(items);
+    for (const car of items.filter((i) => isCar(i.kind))) {
+      const c = Math.cos(car.yaw), s = Math.sin(car.yaw), from = (u: number, v: number, away = 0) => { const x = car.x + u * c + v * s, z = car.z - u * s + v * c, near = { u: Math.max(-car.long / 2, Math.min(car.long / 2, u)), v: Math.max(-car.wide / 2, Math.min(car.wide / 2, v)) }, tx = car.x + near.u * c + near.v * s, tz = car.z - near.u * s + near.v * c; return by({ x, z, yaw: Math.atan2(-(tx - x), -(tz - z)) + away }); };
+      const back = from(-car.long / 2 - 0.5, 0), door = from(0.4, car.wide / 2 + 0.5);
+      expect(back?.spot).toBe(car.kind === 'pickup' ? 'bed' : 'trunk'); expect(back?.car).toBe(car); expect(door?.spot).toBe('glovebox'); expect(from(0.4, -car.wide / 2 - 0.5)).toBe(door); // one glovebox, two doors
+      expect(from(car.long / 2 + 0.5, 0)?.car).not.toBe(car); expect(from(-car.long / 2 - 0.5, 0, Math.PI)?.car).not.toBe(car); expect(from(0, 0)?.car).not.toBe(car); expect(from(-car.long / 2 - 1.5, 0)?.car).not.toBe(car);
+    }
   });
 });

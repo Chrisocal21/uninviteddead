@@ -2,6 +2,7 @@
 import { mulberry32 } from '../land/util/rng';
 import { sdPolygon } from '../land/valley/geom';
 import type { Pt, Road } from '../land/valley/types';
+import type { Spot } from '../loot/loot';
 import type { Climb } from './climbs';
 import { along, sidesOf, street, type Plot } from './plots';
 
@@ -108,3 +109,24 @@ export function solidOf(it: Item, groundAt: (x: number, z: number) => number): (
 }
 /** Where a car's roof is along it (the front is at +x), and how high its hood is (m). */
 export const CAB = { sedan: [-1.25, 0.55], wagon: [-2.1, 0.55], pickup: [-0.35, 1] } as const, BELT = 0.92;
+
+/** Places to search in a car: the trunk or bed from behind, and the glovebox through either front door. */
+export type CarSpot = { spot: Spot; car: Item };
+export function carSpots(items: Item[]) {
+  const cars = items.filter((i) => isCar(i.kind)).map((car) => ({ car, back: { spot: car.kind === 'pickup' ? 'bed' : 'trunk', car } as CarSpot, front: { spot: 'glovebox', car } as CarSpot }));
+  /** The one somebody at (x, z) is standing at and facing. */
+  return (at: { x: number; z: number; yaw: number }, reach = 0.95): CarSpot | null => {
+    let best: CarSpot | null = null, least = reach;
+    for (const { car, back, front } of cars) {
+      const dx = at.x - car.x, dz = at.z - car.z;
+      if (Math.abs(dx) > 5 || Math.abs(dz) > 5) continue;
+      const c = Math.cos(car.yaw), s = Math.sin(car.yaw), u = dx * c - dz * s, v = dx * s + dz * c, L = car.long / 2, W = car.wide / 2, [from, to] = CAB[car.kind as keyof typeof CAB];
+      const nu = Math.min(L, Math.max(-L, u)) - u, nv = Math.min(W, Math.max(-W, v)) - v, far = Math.hypot(nu, nv);
+      if (far < 1e-6 || far >= least) continue; // up on it
+      const fx = -Math.sin(at.yaw), fz = -Math.cos(at.yaw), facing = ((fx * c - fz * s) * nu + (fx * s + fz * c) * nv) / far;
+      const here = facing < 0.5 ? null : u < -L && Math.abs(v) < W + 0.3 ? back : Math.abs(v) > W && u > Math.max(from, (from + to) / 2 - 0.35) && u < to + 0.7 ? front : null;
+      if (here) { best = here; least = far; }
+    }
+    return best;
+  };
+}

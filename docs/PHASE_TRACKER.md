@@ -111,7 +111,10 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
 - **Street clutter, waiting for Chris to see it:** about 90 abandoned cars (three made-up shapes), bins, trash bags, dumpsters, pallets, benches, mailboxes, back yard fences, power poles with wires, and loose paper. All drawn in code (`junk.ts`), no Meshy art.
 - Where it goes is worked out by rules (`clutter.ts`), the same for every player. Nothing blocks a door or a path, and every car leaves a lane open. Tests in `tests/clutter.test.ts`. Cars can be climbed and stop bullets.
 
-**Still open:** more buildings, upstairs floors, and searching cars.
+- **Cars can be searched, waiting for Chris to see it:** G at the back for the trunk or truck bed, G at a front door for the glovebox. Once each, and about a third have something (`carSpots` in `clutter.ts`).
+- Chris added camp gear, a workbench, hand weapons and a lodge to `assets-inbox` (Dec 28, 2026). Named and listed there in `WHAT_IS_WHAT.md`. None is in the game yet. The lodge has 5.9 million triangles and must be cut down first.
+
+**Still open:** more buildings, upstairs floors, and putting Chris's camp gear in.
 
 ### [~] M.3b Guns, brought forward because Chris asked
 
