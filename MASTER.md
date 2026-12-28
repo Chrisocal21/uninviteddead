@@ -29,6 +29,7 @@ When a file says "Part 6", this table tells you where that is.
 | 5 | [STYLE.md](docs/STYLE.md) | The look, and art prompts |
 | 6 | [BUILD_NOTES.md](docs/BUILD_NOTES.md) | What was tested, speed limits, traps |
 | 7 | [PARTS_LIST.md](docs/PARTS_LIST.md) | Parts we can borrow, and the license rules |
+| 7 | [MY_GAMES.md](docs/MY_GAMES.md) | What Chris has already built in his other games, and what to reuse |
 | 8 | [DECISIONS.md](docs/DECISIONS.md) | What is decided and what is not |
 | 9 | [CREDITS.md](CREDITS.md) | Credits |
 | 10 | [HISTORY.md](docs/HISTORY.md) | What happened when |

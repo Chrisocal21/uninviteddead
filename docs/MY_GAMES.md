@@ -1,0 +1,49 @@
+# My Games: What Chris Has Already Built
+
+*Goes with [PARTS_LIST.md](PARTS_LIST.md), which has the license rules and the commits. The map of all parts is in [MASTER.md](../MASTER.md).*
+
+Chris, Dec 28, 2026: use most of it, and combine everything his games have learned into this one. **Look here before building anything new.**
+
+Claude read these files on Dec 28, 2026. None of the parts under "Ready to bring over" has been run in this game. Being listed is not a go-ahead: each part waits for its task.
+
+## Already in this game
+
+| From | What |
+|---|---|
+| Open Most Days | Land, sky, plants, animals, garden and food models |
+| Least Concern | Walking, jumping and crouching |
+| Zombie Siege | Pistol, shotgun, hands, reloads, melee and bullet rules |
+| Chris's Meshy models | Two zombies, the man, camp gear, hatchet and knives |
+
+## Ready to bring over
+
+| What | Best copy | Where | Notes |
+|---|---|---|---|
+| **The El Cajon** | Open Most Days | `game/src/farm/carModel.ts` | Built in code. Same Three.js version as ours, and about a tenth of the triangles of the Salvage Road original. |
+| **Doors, hood, tailgate** | Open Most Days | `game/src/farm/driving.ts`, `car.ts` | You look at a part and click. Each door is separate, and so is the steering wheel. |
+| Cargo in the bed | Open Most Days | `game/src/farm/cargo.ts`, `cargoView.ts` | Places in the bed, saved, nothing lost or doubled |
+| **Driving physics** | Project Baja | `viewer/bug_viewer/src/rigid.js`, `suspension.js`, `drivetrain.js`, `handling.js`, `vehiclePhysics.js` | Plain JavaScript with tests and no physics library. Needs turning into TypeScript and our land. |
+| Rusty El Cajon, and parts that come off | Project Baja | `viewer/bug_viewer/src/cajon/` | The wrecked look. Written for an older Three.js. |
+| Fuel, wear, flat tires, getting stuck | Project Baja | `wear.js`, `tirePressure.js`, `bogDown.js`, `src/rules/fuel.js` | Later |
+| Energy | Least Concern | `game/src/core/actions.ts` | About 3 minutes of running, 7 to get it back |
+| Compass rules | Project Baja | `src/game/compass.js` | Has tests |
+| Small model of the real map | Open Most Days | `game/src/map/model.ts`, `map.ts` | The land, trees, roads and roofs in 3D |
+| Fishing | Open Most Days | `game/src/farm/fishing.ts` | Parked by Chris, Dec 28, 2026 |
+| Smoking and butchering | Open Most Days | `smoking.ts`, `butchering.ts` | |
+| Crafting and recipes | Least Concern | `game/src/survival/crafting.ts` | |
+| Snap building and damage | Least Concern | `game/src/building/` | The base for the maze |
+| Fast row building | Peace | `src/main.js`, `src/catalog.js` | |
+| Rain | Least Concern | `game/src/world/weather.ts` | Parked by Chris |
+| Zombie routes, waves | Zombie Siege | `src/game/navigation.ts`, `waves.ts` | Phase 0 and 1 |
+| Playing together, and reviving | Zombie Siege | `src/net`, `server`, `src/game/downed.ts` | H.4 |
+| Power that trips a breaker | Project Baja | `src/game/powerRules.js` | Phase 4 |
+| The radio | Supplyline | `src/audio/radio.ts` | Music made live by code |
+
+## Looked at, nothing planned from them yet
+
+Back in the Day (walk-in rec room), Castle, Nova Saga, Ourcade (`artcade`), Gridlock, Supplyline for Unity. The other folders next to this one are apps and websites, going by their names and files. Tell Claude if one of them is a game.
+
+## Two things to watch
+
+- **This repo is public.** Free to play is not the same as free to share: some models in the other games were bought or have no known source (Zombie Siege's cars, city and zombies; Project Baja's Nissan, trophy truck and ground textures). Those stay out. Chris's own code and Meshy models are fine.
+- **The El Cajon must keep a made-up name and no badges.** No real brands.

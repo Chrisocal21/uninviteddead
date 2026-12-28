@@ -5,8 +5,8 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 28, 2026
-**Now:** Phase M, the map (Chris moved it back to the front, Dec 28, 2026). Working on M.3, the town: buildings to go into and street clutter.
-**On hold:** hands (H.1b), playing together (H.4, not designed), and tasks 0.1 to 0.8.
+**Now:** H.11, the approved HUD (Chris, Dec 28, 2026). Nothing else starts until he approves it in the game.
+**On hold:** fishing, hands (H.1b), playing together (H.4, not designed), and tasks 0.1 to 0.8.
 
 ## How far along
 
@@ -109,6 +109,13 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 - Kept: day and time, health, food, water, pack, loaded rounds, gardens, bedrolls, places searched, trees and bushes picked. Not kept: where the dead and the animals are, and bodies.
 - One save in the player's own browser, `uninvited-dead:save`, with the one before it held as a spare. The menu has Continue and New game.
 - Rules in `camp/bedroll.ts` and `save/save.ts`, tests in `tests/save.test.ts`. Every new thing worth keeping goes in `Save`, with a fallback so old saves still load.
+
+### [ ] H.11 HUD V1
+- **Who:** `[claude]`. The plan is with Chris. No code until he says yes.
+- The approved look is in [UNINVITED_DEAD_WORLD_HUD_ART_HANDOFF.md](handoffs/UNINVITED_DEAD_WORLD_HUD_ART_HANDOFF.md) and [ud_hud_v1.png](art-reference/hud/ud_hud_v1.png).
+- Then the same look for the pause menu and the home menu (Chris, Dec 28, 2026).
+- **Vitals Chris wants:** health, food, water, energy. Everything else later.
+- **Done when:** Chris has seen it in the game and said yes
 
 ### [ ] H.4 Playing together
 - Not designed yet: how many players, who hosts, and what it costs. One machine must decide what the zombies do.
@@ -348,7 +355,8 @@ Still in the yard. Do not start until Phase 0 passes.
 
 ## Phase 8: The El Cajon
 
-- [ ] 8.1 Chris's own truck from Salvage Road, slimmed down
+- Chris, Dec 28, 2026: he wants the truck, its physics, and the doors, hood and tailgate opening. The model and the opening parts come from Open Most Days, the driving from Project Baja. See [MY_GAMES.md](MY_GAMES.md).
+- [ ] 8.1 Chris's own truck, slimmed down
 - [ ] 8.2 Haul scrap in the bed
 - [ ] 8.3 The neighbors hear it
 
