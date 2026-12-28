@@ -7,7 +7,8 @@ import { fpsMeter } from './fps';
 import { createLoadingBar } from './loadingBar';
 import { cast, scatter, type Solid, type Vec, type World } from './gun/cast';
 import { createEffects } from './gun/effects';
-import { Arms, BASH, GUNS, strayOf, type GunId } from './gun/rules';
+import { loadBlades } from './gun/blades';
+import { Arms, GUNS, MELEE, isGun, strayOf, swingOf, type GunId } from './gun/rules';
 import { createGunSounds } from './gun/sounds';
 import { createViewmodel } from './gun/viewmodel';
 import { Feel } from './player/feel';
@@ -103,11 +104,11 @@ async function main() {
   const player: Walker = new Walker(groundFor(() => player));
   // the guns reload from the pack, which starts with a little
   const pack = new Pack(), using = new Use();
-  pack.add({ id: 'rounds', n: 24 }); pack.add({ id: 'shells', n: 4 });
-  const arms = new Arms(pack.spare()), gun = createViewmodel(), effects = createEffects(floorAt), sounds = createGunSounds();
+  pack.add({ id: 'rounds', n: 24 }); pack.add({ id: 'shells', n: 4 }); pack.add({ id: 'hunting', n: 1 });
+  const arms = new Arms(pack.spare(), () => pack.blades()), gun = createViewmodel(await loadBlades()), effects = createEffects(floorAt), sounds = createGunSounds();
   const solids: Solid[] = [...PLOTS.filter((_, i) => !open.has(i)).map((q) => ({ points: q.p, y0: q.low, y1: q.top + (q.roof === 'flat' ? 0 : 1.2) })), ...blocks.map(({ s, b }) => ({ points: s.outline(b), y0: s.floor + b.y0, y1: s.floor + b.y1, wood: !isWall(b) })), ...pieces.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.layer !== 'concrete' })), ...junk];
   const world: World = { solids, heightAt: floorAt, trunksNear: valley.trunksNear };
-  const wants = { fire: false, reload: false, swap: false, bash: false, pick: null as GunId | null, aim: false }, nothing = () => { wants.fire = wants.reload = wants.swap = wants.bash = false; wants.pick = null; }, ahead = new Vector3(), from = new Vector3(), side = new Vector3(), brass = new Vector3();
+  const wants = { fire: false, reload: false, swap: false, bash: false, pick: null as GunId | 'melee' | null, aim: false }, nothing = () => { wants.fire = wants.reload = wants.swap = wants.bash = false; wants.pick = null; }, ahead = new Vector3(), from = new Vector3(), side = new Vector3(), brass = new Vector3();
   scene.add(gun.object, effects.object);
   // bodies: your own, only for when you fall, and your double, who gets the same packets another computer would
   bar.at('people');
@@ -146,7 +147,7 @@ async function main() {
   const found = () => {
     const one = place_ ? null : horde.fallen(player, 1.9);
     if (!one && !place_) return;
-    const got = one ? one.holds! : looked.get(place_!) ?? pockets.in(place_!.spot!, pack.short(arms.ammo.pistol + arms.ammo.shotgun * 4)), left = got.map((s) => ({ ...s, n: pack.add(s) })).filter((s) => s.n > 0); // what does not fit stays on the body
+    const got = one ? one.holds! : looked.get(place_!) ?? ('sure' in place_! ? place_.sure : undefined) ?? pockets.in(place_!.spot!, pack.short(arms.ammo.pistol + arms.ammo.shotgun * 4)), left = got.map((s) => ({ ...s, n: pack.add(s) })).filter((s) => s.n > 0); // what does not fit stays on the body
     if (one) one.holds = left.length ? left : null; else looked.set(place_!, left);
     sounds.scuff();
     say2(!got.length ? (one ? 'Nothing on this one' : 'Nothing left here') : left.length === got.length && left.every((s, i) => s.n === got[i].n) ? 'Your pack is full' : `Found: ${got.map(told).join(', ')}`);
@@ -189,6 +190,7 @@ async function main() {
   };
   const fire = () => {
     shotNow = true;
+    if (!isGun(arms.id)) return;
     const stats = GUNS[arms.id], stray = strayNow(), hits = Array.from({ length: stats.pellets }, () => {
       const d = scatter(ahead, stray, Math.random), hit = cast(camera.position, d, stats.range, world), far = stats.range, them = horde.hit(camera.position, d, hit?.distance ?? far);
       if (them) {
@@ -203,11 +205,11 @@ async function main() {
     player.look((Math.random() - 0.5) * stats.kick * 0.5, -stats.kick * 0.45 * soft);
     feel.kick(stats.kick * 1.1 * soft, (Math.random() - 0.5) * stats.kick * 0.6);
   };
-  const strayNow = () => strayOf(GUNS[arms.id], { aim: gun.aim(), speed: player.speed, grounded: player.grounded, crouched: player.crouched, prone: player.prone, heat: feel.heat });
-  /** The gun lands: on whoever is in front of you, or on the wall. */
+  const strayNow = () => strayOf(GUNS[isGun(arms.id) ? arms.id : 'pistol'], { aim: gun.aim(), speed: player.speed, grounded: player.grounded, crouched: player.crouched, prone: player.prone, heat: feel.heat });
+  /** What you swung lands: on whoever is in front of you, or on the wall. */
   const strike = () => {
-    const them = horde.near(camera.position, ahead, BASH.reach);
-    if (them) { const w = them.one.head; horde.hurt(them, BASH.damage, you, { at: { x: w.x, y: w.y - 0.15, z: w.z }, d: { x: ahead.x, y: 0.1, z: ahead.z }, push: BASH.push }, true); effects.body({ x: camera.position.x + ahead.x * 0.9, y: camera.position.y + ahead.y * 0.9 - 0.1, z: camera.position.z + ahead.z * 0.9 }); sounds.thump(); feel.kick(0.012, -0.02); }
+    const { reach, damage, push, shove } = swingOf(arms.id), them = horde.near(camera.position, ahead, reach);
+    if (them) { const w = them.one.head; horde.hurt(them, damage, you, { at: { x: w.x, y: w.y - 0.15, z: w.z }, d: { x: ahead.x, y: 0.1, z: ahead.z }, push }, shove); effects.body({ x: camera.position.x + ahead.x * 0.9, y: camera.position.y + ahead.y * 0.9 - 0.1, z: camera.position.z + ahead.z * 0.9 }); sounds[isGun(arms.id) ? 'thump' : 'cut'](); feel.kick(0.012, -0.02); }
     else if (cast(camera.position, ahead, 1.3, world)) { sounds.knock(); feel.kick(0.01, 0.015); }
   };
   /** 0 to 1: how far the gun is up after a run or a climb. `early`: a pull of the trigger that is waiting for that. */
@@ -217,37 +219,37 @@ async function main() {
     rounds.hidden = dot.hidden = fly !== null;
     if (fly || down) { nothing(); early = 0; if (fly) return; }
     camera.getWorldDirection(ahead);
-    const near = cast(camera.position, ahead, CLOSE, world), tucked = near ? Math.min(1, (CLOSE - near.distance) / 0.5) : 0, 
+    const blade = !isGun(arms.id), near = blade ? null : cast(camera.position, ahead, CLOSE, world), tucked = near ? Math.min(1, (CLOSE - near.distance) / 0.5) : 0, 
       hands = wants.fire || wants.aim || wants.reload || wants.swap || wants.bash || wants.pick || player.running || player.climbing !== null || down > 0 || player.speed > 3;
     if (hands) using.stop(); // anything else you do breaks it off
     const done = using.update(dt), busy = player.running || player.climbing !== null || using.now !== null;
     if (done) (done === 'search' ? found : patched)();
     up = busy ? 0 : Math.min(1, up + dt / RAISE);
-    const aiming = wants.aim && !down && arms.reloading === null && arms.bashing === null && !busy && tucked < 0.5;
+    const aiming = wants.aim && !blade && !down && arms.reloading === null && arms.bashing === null && !busy && tucked < 0.5;
     if (wants.fire) early = EARLY;
     early = Math.max(0, early - dt);
-    wants.fire = early > 0 && up >= 1 && tucked <= 0.75; // not while running, nor with the muzzle against a wall
-    if (wants.fire || arms.bashing !== null) early = 0;
+    wants.fire = early > 0 && (blade ? arms.bashing === null : up >= 1 && tucked <= 0.75); // a gun not while running, nor with the muzzle against a wall
+    if (wants.fire || (!blade && arms.bashing !== null)) early = 0;
     if (player.climbing !== null) nothing();
     for (const what of arms.update(dt, wants)) {
       if (what === 'shot') { sounds[arms.id === 'pistol' ? 'shot' : 'shotgun'](); fire(); }
       if (what === 'swing') sounds.swing();
       if (what === 'bash') strike();
-      if (what === 'dry') { sounds.dryClick(); if (!arms.spare[arms.id]) say2(arms.ammo.pistol + arms.spare.pistol + arms.ammo.shotgun + arms.spare.shotgun ? 'Empty. Try the other gun' : `Out of rounds. ${nameOf(settings.binds.bash.find(Boolean) ?? '')} to hit`); }
+      if (what === 'dry') { sounds.dryClick(); if (isGun(arms.id) && !arms.spare[arms.id]) say2(arms.ammo.pistol + arms.spare.pistol + arms.ammo.shotgun + arms.spare.shotgun ? 'Empty. Try the other gun' : `Out of rounds. ${nameOf(settings.binds.bash.find(Boolean) ?? '')} to hit`); }
       if (what === 'reload') sounds.reloadOut();
       if (what === 'loaded') sounds.reloadIn();
     }
     nothing();
     me = {
       x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch, speed: player.speed, grounded: player.grounded, running: player.running, crouched: player.crouched, prone: player.prone, lean: player.lean, climbing: player.climbing,
-      gun: arms.id, ammo: arms.ammo[arms.id], aiming, reload: arms.reloading, bash: arms.bashing, shots: arms.shots, down: down > 0, use: using.now,
+      gun: arms.id, ammo: isGun(arms.id) ? arms.ammo[arms.id] : 0, aiming, reload: arms.reloading, bash: arms.bashing, shots: arms.shots, down: down > 0, use: using.now,
     };
     gun.update(me, tucked, camera, dt);
     effects.update(dt);
     dot.classList.toggle('gone', gun.aim() > 0.5 || busy);
     const gap = `${Math.round((Math.tan(strayNow()) / Math.tan((camera.fov * Math.PI) / 360)) * (canvas.clientHeight / 2)) + 8}px`;
     if (dot.style.getPropertyValue('--gap') !== gap) dot.style.setProperty('--gap', gap);
-    const text = arms.reloading !== null ? 'Reloading' : `${arms.ammo[arms.id]} / ${arms.spare[arms.id]}`;
+    const text = !isGun(arms.id) ? MELEE[arms.id].name : arms.reloading !== null ? 'Reloading' : `${arms.ammo[arms.id]} / ${arms.spare[arms.id]}`;
     if (rounds.textContent !== text) rounds.textContent = text;
   };
   const feel = new Feel(), ambience = createAmbience(land);
@@ -287,6 +289,7 @@ async function main() {
     if (a === 'swap') wants.swap = true;
     if (a === 'bash') wants.bash = true;
     if (a === 'pistol' || a === 'shotgun') wants.pick = a;
+    if (a === 'melee') { if (pack.blades().length) wants.pick = a; else say2('No knife or hatchet yet'); }
     if (a === 'aim') stays.aim = !stays.aim;
     if (a === 'leanLeft' || a === 'leanRight') { const way = a === 'leanLeft' ? -1 : 1; stays.lean = stays.lean === way ? 0 : way; }
     if (a === 'search') search();

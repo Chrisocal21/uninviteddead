@@ -1,6 +1,6 @@
 /** Abandoned camps in the woods: where they are, how each is set out, and what of it is solid. Pure rules, no drawing (`campsite.ts` draws it). */
 import type { Bare } from '../land';
-import type { Spot } from '../loot/loot';
+import type { Spot, Stack } from '../loot/loot';
 import { mulberry32 } from '../land/util/rng';
 import type { Pt } from '../land/valley/types';
 import type { Climb } from './climbs';
@@ -46,8 +46,9 @@ export function campSolids(c: Camp, groundAt: (x: number, z: number) => number):
   });
 }
 
-export type CampChest = { spot: Spot; camp: Camp };
-const chests = CAMPS.map((camp) => ({ spot: 'chest', camp }) as CampChest);
+/** `sure`: what is always in it. */
+export type CampChest = { spot: Spot; camp: Camp; sure?: Stack[] };
+const chests = CAMPS.map((camp, i): CampChest => ({ spot: 'chest', camp, sure: i ? undefined : [{ id: 'hatchet', n: 1 }, { id: 'stone', n: 1 }] }));
 /** The chest somebody at (x, z) is standing at and facing. */
 export function chestBy(at: { x: number; z: number; yaw: number }, reach = 1.25): CampChest | null {
   for (const chest of chests) {

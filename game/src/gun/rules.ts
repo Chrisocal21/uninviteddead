@@ -9,13 +9,27 @@ export const GUNS: Record<GunId, GunStats> = {
   shotgun: { name: 'Double barrel shotgun', damage: 22, pellets: 8, spread: 0.075, between: 0.45, magazine: 2, reload: 2.3, range: 30, kick: 0.035, push: 5 },
 };
 export const GUN_IDS = Object.keys(GUNS) as GunId[];
+
+/** Things to hit with, once you have found one. Quiet, and they never run out. `shove`: it knocks them back. */
+export type MeleeId = 'hunting' | 'stone' | 'hatchet';
+export type Swing = { /** How long it takes, and when it lands (s). */ seconds: number; lands: number; /** From your eyes (m). */ reach: number; damage: number; push: number; shove: boolean };
+export const MELEE: Record<MeleeId, Swing & { name: string }> = {
+  hunting: { name: 'Hunting knife', seconds: 0.42, lands: 0.14, reach: 1.75, damage: 36, push: 1, shove: false },
+  stone: { name: 'Stone knife', seconds: 0.48, lands: 0.16, reach: 1.7, damage: 26, push: 1, shove: false },
+  hatchet: { name: 'Hatchet', seconds: 0.85, lands: 0.32, reach: 2, damage: 60, push: 3.2, shove: true },
+};
+export const MELEE_IDS = Object.keys(MELEE) as MeleeId[];
+export type HeldId = GunId | MeleeId;
+export const HELD_IDS: HeldId[] = [...GUN_IDS, ...MELEE_IDS];
+export const isGun = (id: HeldId): id is GunId => id in GUNS;
 /** Seconds after a swap before you can fire. */
 export const SWAP = 0.4;
 
 /** Hitting with the gun: how long it takes, when it lands (s), how far it reaches from your eyes (m), and what it does. */
-export const BASH = { seconds: 0.62, lands: 0.2, reach: 1.9, damage: 35, push: 2.8 };
+export const BASH: Swing = { seconds: 0.62, lands: 0.2, reach: 1.9, damage: 35, push: 2.8, shove: true };
+export const swingOf = (id: HeldId): Swing => (isGun(id) ? BASH : MELEE[id]);
 
-export type Wants = { /** The trigger was pressed since last time. */ fire?: boolean; reload?: boolean; swap?: boolean; /** This gun. */ pick?: GunId | null; bash?: boolean };
+export type Wants = { /** The trigger was pressed since last time. */ fire?: boolean; reload?: boolean; swap?: boolean; /** This one. `melee`: what you hit with, or the next of them. */ pick?: GunId | 'melee' | null; bash?: boolean };
 export type Happened = 'shot' | 'dry' | 'reload' | 'loaded' | 'swap' | 'swing' | 'bash';
 
 /** Half the angle a shot can stray by (radians). From the hip it depends on how you move; at your eye, hardly at all. */
@@ -25,46 +39,53 @@ export function strayOf(gun: GunStats, s: { /** 0 to 1. */ aim: number; speed: n
 }
 
 export class Arms {
-  id: GunId = 'pistol';
+  id: HeldId = 'pistol';
   /** Shots fired so far, by either gun. */
   shots = 0;
   readonly ammo: Record<GunId, number>;
   private cool = 0; private left = 0; private swing = 0; private landed = false;
-  /** `spare`: rounds carried beyond what is loaded. */
-  constructor(readonly spare: Record<GunId, number>) { this.ammo = { pistol: GUNS.pistol.magazine, shotgun: GUNS.shotgun.magazine }; }
+  /** `spare`: rounds carried beyond what is loaded. `blades`: what there is to hit with. */
+  constructor(readonly spare: Record<GunId, number>, private blades: () => MeleeId[] = () => []) { this.ammo = { pistol: GUNS.pistol.magazine, shotgun: GUNS.shotgun.magazine }; }
 
   /** 0 to 1 through a reload, or null. */
-  get reloading(): number | null { return this.left > 0 ? 1 - this.left / GUNS[this.id].reload : null; }
+  get reloading(): number | null { return this.left > 0 && isGun(this.id) ? 1 - this.left / GUNS[this.id].reload : null; }
+
+  private other(w: Wants): HeldId {
+    const mine = this.blades(), next = (all: HeldId[]) => all[(all.indexOf(this.id) + 1) % all.length];
+    if (w.pick === 'melee') return mine.length ? next(mine) : this.id;
+    return w.pick ?? (w.swap ? next([...GUN_IDS, ...mine]) : this.id);
+  }
 
   /** 0 to 1 through a hit with the gun, or null. */
-  get bashing(): number | null { return this.swing > 0 ? 1 - this.swing / BASH.seconds : null; }
+  get bashing(): number | null { return this.swing > 0 ? 1 - this.swing / swingOf(this.id).seconds : null; }
 
   update(dt: number, w: Wants): Happened[] {
-    const out: Happened[] = [], gun = GUNS[this.id];
+    const out: Happened[] = [], { id } = this, hit = swingOf(id);
     this.cool = Math.max(0, this.cool - dt);
-    if (this.left > 0) {
+    if (this.left > 0 && isGun(id)) {
       this.left -= dt;
       if (this.left <= 0) { // rounds only move once the reload is done
-        const n = Math.min(gun.magazine - this.ammo[this.id], this.spare[this.id]);
-        this.left = 0; this.ammo[this.id] += n; this.spare[this.id] -= n;
+        const n = Math.min(GUNS[id].magazine - this.ammo[id], this.spare[id]);
+        this.left = 0; this.ammo[id] += n; this.spare[id] -= n;
         out.push('loaded');
       }
     }
     if (this.swing > 0) {
       this.swing = Math.max(0, this.swing - dt);
-      if (!this.landed && this.swing <= BASH.seconds - BASH.lands) { this.landed = true; out.push('bash'); }
+      if (!this.landed && this.swing <= hit.seconds - hit.lands) { this.landed = true; out.push('bash'); }
       if (this.swing > 0) return out; // both hands are busy
     }
-    if (w.bash) { this.left = 0; this.swing = BASH.seconds; this.landed = false; return [...out, 'swing']; } // so does this
-    const other = w.pick ?? (w.swap ? GUN_IDS[(GUN_IDS.indexOf(this.id) + 1) % GUN_IDS.length] : this.id);
-    if (other !== this.id) { // this drops a reload half done
+    if (w.bash || (w.fire && !isGun(id) && this.cool <= 0)) { this.left = 0; this.swing = hit.seconds; this.landed = false; return [...out, 'swing']; } // so does this
+    const other = this.other(w);
+    if (other !== id) { // this drops a reload half done
       this.id = other;
       this.left = 0; this.cool = SWAP;
       return [...out, 'swap'];
     }
-    const can = this.left <= 0 && this.ammo[this.id] < gun.magazine && this.spare[this.id] > 0;
+    if (!isGun(id)) return out;
+    const gun = GUNS[id], can = this.left <= 0 && this.ammo[id] < gun.magazine && this.spare[id] > 0;
     if (w.fire && this.left <= 0 && this.cool <= 0) {
-      if (this.ammo[this.id] > 0) { this.ammo[this.id]--; this.shots++; this.cool = gun.between; return [...out, 'shot']; }
+      if (this.ammo[id] > 0) { this.ammo[id]--; this.shots++; this.cool = gun.between; return [...out, 'shot']; }
       out.push('dry');
       if (can) { this.left = gun.reload; out.push('reload'); }
       return out;

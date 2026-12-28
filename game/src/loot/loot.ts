@@ -1,4 +1,5 @@
 /** What the dead have on them. Usually nothing. Pure rules, no page. */
+import { MELEE_IDS, type MeleeId } from '../gun/rules';
 export type Kind = 'ammo' | 'food' | 'water' | 'medic' | 'clothes' | 'melee' | 'handgun';
 type Item = { name: string; kind: Kind; /** How many turn up at once. */ few?: [number, number]; /** How much health it gives back. */ heals?: number };
 export const ITEMS = {
@@ -7,7 +8,7 @@ export const ITEMS = {
   water: { name: 'Bottle of water', kind: 'water' }, soda: { name: 'Warm soda', kind: 'water' },
   bandage: { name: 'Bandage', kind: 'medic', heals: 35 }, pills: { name: 'Painkillers', kind: 'medic', heals: 20 }, kit: { name: 'First aid kit', kind: 'medic', heals: 80 },
   shirt: { name: 'Work shirt', kind: 'clothes' }, jeans: { name: 'Jeans', kind: 'clothes' }, boots: { name: 'Boots', kind: 'clothes' }, jacket: { name: 'Rain jacket', kind: 'clothes' }, cap: { name: 'Ball cap', kind: 'clothes' }, gloves: { name: 'Work gloves', kind: 'clothes' },
-  knife: { name: 'Kitchen knife', kind: 'melee' }, hammer: { name: 'Hammer', kind: 'melee' }, bat: { name: 'Baseball bat', kind: 'melee' }, wrench: { name: 'Pipe wrench', kind: 'melee' },
+  knife: { name: 'Kitchen knife', kind: 'melee' }, hammer: { name: 'Hammer', kind: 'melee' }, hunting: { name: 'Hunting knife', kind: 'melee' }, stone: { name: 'Stone knife', kind: 'melee' }, hatchet: { name: 'Hatchet', kind: 'melee' }, bat: { name: 'Baseball bat', kind: 'melee' }, wrench: { name: 'Pipe wrench', kind: 'melee' },
   revolver: { name: 'Old revolver', kind: 'handgun' }, target: { name: 'Target pistol', kind: 'handgun' },
 } as const satisfies Record<string, Item>;
 export type ItemId = keyof typeof ITEMS;
@@ -78,6 +79,8 @@ export class Pack {
   }
   take(id: ItemId): boolean { const i = this.stacks.findIndex((s) => s.id === id); if (i < 0) return false; if (--this.stacks[i].n <= 0) this.stacks.splice(i, 1); return true; }
   count(id: ItemId): number { return this.stacks.reduce((n, s) => n + (s.id === id ? s.n : 0), 0); }
+  /** What there is to hit with that you can hold. */
+  blades(): MeleeId[] { return MELEE_IDS.filter((id) => this.count(id) > 0); }
   /** Rounds beyond what is loaded: what the guns reload from. Taking some out empties the smallest stack first. */
   spare(): { pistol: number; shotgun: number } {
     const count = (id: ItemId) => this.count(id), set = (id: ItemId, to: number) => {

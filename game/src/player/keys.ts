@@ -3,8 +3,8 @@ export const ACTIONS = {
   forward: ['Walk forward', 'KeyW', 'ArrowUp'], back: ['Walk back', 'KeyS', 'ArrowDown'], left: ['Step left', 'KeyA', 'ArrowLeft'], right: ['Step right', 'KeyD', 'ArrowRight'],
   run: ['Run', 'ShiftLeft', 'ShiftRight'], jump: ['Jump, climb', 'Space', ''], crouch: ['Crouch', 'KeyC', ''], crawl: ['Crawl', 'KeyZ', ''],
   leanLeft: ['Lean left', 'KeyQ', ''], leanRight: ['Lean right', 'KeyE', ''],
-  fire: ['Fire', 'Mouse0', ''], aim: ['Aim', 'Mouse2', ''], bash: ['Hit with the gun', 'KeyV', 'Mouse1'], reload: ['Reload', 'KeyR', ''],
-  swap: ['Other gun', 'WheelDown', 'WheelUp'], pistol: ['Pistol', 'Digit1', ''], shotgun: ['Shotgun', 'Digit2', ''],
+  fire: ['Fire, swing', 'Mouse0', ''], aim: ['Aim', 'Mouse2', ''], bash: ['Hit with the gun', 'KeyV', 'Mouse1'], reload: ['Reload', 'KeyR', ''],
+  swap: ['Next weapon', 'WheelDown', 'WheelUp'], pistol: ['Pistol', 'Digit1', ''], shotgun: ['Shotgun', 'Digit2', ''], melee: ['Knife or hatchet', 'Digit3', ''],
   search: ['Search a body', 'KeyG', ''], heal: ['Patch yourself up', 'KeyH', ''], pack: ['Look in your pack', 'Tab', ''], double: ['Show your double', 'KeyB', ''],
   travel: ['Go to the next place', 'KeyN', ''], later: ['Three hours later', 'KeyT', ''], fly: ['Fly, and land', 'KeyF', ''], speed: ['Speed test', 'F9', ''],
 } as const;

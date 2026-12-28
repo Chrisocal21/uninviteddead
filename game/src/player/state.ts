@@ -1,9 +1,9 @@
 /** Everything there is to know about what a player is doing. Your own view is drawn from this and nothing else, so the body others see can be drawn from the same record. */
-import type { GunId } from '../gun/rules';
+import type { HeldId } from '../gun/rules';
 import type { Using } from './use';
 export type PlayerState = {
   x: number; y: number; z: number; yaw: number; pitch: number; speed: number; grounded: boolean; running: boolean;
   /** 0 to 1. Crawling is both at 1. */ crouched: number; prone: number; /** -1 left to 1 right. */ lean: number; /** 0 to 1 through a climb, or null. */ climbing: number | null;
-  gun: GunId; ammo: number; aiming: boolean; /** 0 to 1 through a reload or a bash, or null. */ reload: number | null; bash: number | null; /** Shots fired so far. */ shots: number; down: boolean;
+  /** What is in their hands. */ gun: HeldId; ammo: number; aiming: boolean; /** 0 to 1 through a reload or a bash, or null. */ reload: number | null; bash: number | null; /** Shots fired so far. */ shots: number; down: boolean;
   /** Something being done with the hands, and 0 to 1 through it. */ use: { what: Using; k: number } | null;
 };
