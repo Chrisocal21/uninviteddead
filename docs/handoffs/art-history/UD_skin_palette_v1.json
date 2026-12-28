@@ -1,0 +1,216 @@
+{
+  "source": "User-provided Quaternius Animated FPS Guns - Jun 2018 / Blends/Pistol.blend",
+  "source_url": "https://quaternius.com/packs/animatedguns.html",
+  "active": "maintained",
+  "geometry_signature_sha256": "7eea27ca95c6ec543edcbf3ede6eef5bdd5496bf3476c7d1d74efb3d340ab713",
+  "geometry_preserved": true,
+  "animation_action_names_preserved": [
+    "Fire",
+    "Reload",
+    "Slide"
+  ],
+  "uv_layers": 0,
+  "material_variants": {
+    "maintained": {
+      "Muzzle": {
+        "blender_material": "UD_maintained__Muzzle",
+        "role": "accent",
+        "base_color_srgb": "#4F5555",
+        "variation_color_srgb": "#6D7370",
+        "roughness": 0.44,
+        "metallic": 0.75
+      },
+      "Magazine": {
+        "blender_material": "UD_maintained__Magazine",
+        "role": "dark",
+        "base_color_srgb": "#15191B",
+        "variation_color_srgb": "#25292A",
+        "roughness": 0.58,
+        "metallic": 0.35
+      },
+      "Metal": {
+        "blender_material": "UD_maintained__Metal",
+        "role": "coated",
+        "base_color_srgb": "#25282A",
+        "variation_color_srgb": "#353B3C",
+        "roughness": 0.51,
+        "metallic": 0.45
+      },
+      "Wood": {
+        "blender_material": "UD_maintained__Wood",
+        "role": "polymer",
+        "base_color_srgb": "#232827",
+        "variation_color_srgb": "#353A36",
+        "roughness": 0.78,
+        "metallic": 0
+      },
+      "Material.003": {
+        "blender_material": "UD_maintained__Material.003",
+        "role": "coated",
+        "base_color_srgb": "#25282A",
+        "variation_color_srgb": "#353B3C",
+        "roughness": 0.51,
+        "metallic": 0.45
+      },
+      "DarkerMetal": {
+        "blender_material": "UD_maintained__DarkerMetal",
+        "role": "dark",
+        "base_color_srgb": "#15191B",
+        "variation_color_srgb": "#25292A",
+        "roughness": 0.58,
+        "metallic": 0.35
+      }
+    },
+    "weathered": {
+      "Muzzle": {
+        "blender_material": "UD_weathered__Muzzle",
+        "role": "accent",
+        "base_color_srgb": "#51544B",
+        "variation_color_srgb": "#837F69",
+        "roughness": 0.66,
+        "metallic": 0.48
+      },
+      "Magazine": {
+        "blender_material": "UD_weathered__Magazine",
+        "role": "dark",
+        "base_color_srgb": "#252824",
+        "variation_color_srgb": "#49483C",
+        "roughness": 0.75,
+        "metallic": 0.2
+      },
+      "Metal": {
+        "blender_material": "UD_weathered__Metal",
+        "role": "coated",
+        "base_color_srgb": "#2E302D",
+        "variation_color_srgb": "#56564B",
+        "roughness": 0.67,
+        "metallic": 0.3
+      },
+      "Wood": {
+        "blender_material": "UD_weathered__Wood",
+        "role": "polymer",
+        "base_color_srgb": "#2E3027",
+        "variation_color_srgb": "#535343",
+        "roughness": 0.85,
+        "metallic": 0
+      },
+      "Material.003": {
+        "blender_material": "UD_weathered__Material.003",
+        "role": "coated",
+        "base_color_srgb": "#2E302D",
+        "variation_color_srgb": "#56564B",
+        "roughness": 0.67,
+        "metallic": 0.3
+      },
+      "DarkerMetal": {
+        "blender_material": "UD_weathered__DarkerMetal",
+        "role": "dark",
+        "base_color_srgb": "#252824",
+        "variation_color_srgb": "#49483C",
+        "roughness": 0.75,
+        "metallic": 0.2
+      }
+    },
+    "neglected": {
+      "Muzzle": {
+        "blender_material": "UD_neglected__Muzzle",
+        "role": "accent",
+        "base_color_srgb": "#54483C",
+        "variation_color_srgb": "#88694E",
+        "roughness": 0.8,
+        "metallic": 0.3
+      },
+      "Magazine": {
+        "blender_material": "UD_neglected__Magazine",
+        "role": "dark",
+        "base_color_srgb": "#272724",
+        "variation_color_srgb": "#52453A",
+        "roughness": 0.87,
+        "metallic": 0.12
+      },
+      "Metal": {
+        "blender_material": "UD_neglected__Metal",
+        "role": "coated",
+        "base_color_srgb": "#332D28",
+        "variation_color_srgb": "#655348",
+        "roughness": 0.82,
+        "metallic": 0.18
+      },
+      "Wood": {
+        "blender_material": "UD_neglected__Wood",
+        "role": "polymer",
+        "base_color_srgb": "#292C26",
+        "variation_color_srgb": "#4B4B38",
+        "roughness": 0.9,
+        "metallic": 0
+      },
+      "Material.003": {
+        "blender_material": "UD_neglected__Material.003",
+        "role": "coated",
+        "base_color_srgb": "#332D28",
+        "variation_color_srgb": "#655348",
+        "roughness": 0.82,
+        "metallic": 0.18
+      },
+      "DarkerMetal": {
+        "blender_material": "UD_neglected__DarkerMetal",
+        "role": "dark",
+        "base_color_srgb": "#272724",
+        "variation_color_srgb": "#52453A",
+        "roughness": 0.87,
+        "metallic": 0.12
+      }
+    },
+    "restored": {
+      "Muzzle": {
+        "blender_material": "UD_restored__Muzzle",
+        "role": "accent",
+        "base_color_srgb": "#525B59",
+        "variation_color_srgb": "#78827C",
+        "roughness": 0.42,
+        "metallic": 0.72
+      },
+      "Magazine": {
+        "blender_material": "UD_restored__Magazine",
+        "role": "dark",
+        "base_color_srgb": "#19201F",
+        "variation_color_srgb": "#303C37",
+        "roughness": 0.57,
+        "metallic": 0.37
+      },
+      "Metal": {
+        "blender_material": "UD_restored__Metal",
+        "role": "coated",
+        "base_color_srgb": "#242C2C",
+        "variation_color_srgb": "#374440",
+        "roughness": 0.48,
+        "metallic": 0.52
+      },
+      "Wood": {
+        "blender_material": "UD_restored__Wood",
+        "role": "polymer",
+        "base_color_srgb": "#2A312F",
+        "variation_color_srgb": "#3E4943",
+        "roughness": 0.73,
+        "metallic": 0
+      },
+      "Material.003": {
+        "blender_material": "UD_restored__Material.003",
+        "role": "coated",
+        "base_color_srgb": "#242C2C",
+        "variation_color_srgb": "#374440",
+        "roughness": 0.48,
+        "metallic": 0.52
+      },
+      "DarkerMetal": {
+        "blender_material": "UD_restored__DarkerMetal",
+        "role": "dark",
+        "base_color_srgb": "#19201F",
+        "variation_color_srgb": "#303C37",
+        "roughness": 0.57,
+        "metallic": 0.37
+      }
+    }
+  },
+  "notes": "Blender procedural material art. For glTF/GLB these procedural patterns require baking or a compatible runtime shader; this is not a finished GLB. Base color values are sRGB."
+}

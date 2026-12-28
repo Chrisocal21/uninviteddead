@@ -1,0 +1,34 @@
+{
+  "version": "V7",
+  "source": "V6 private digital art study; V4 base locked",
+  "original_mesh_sha256": "7eea27ca95c6ec543edcbf3ede6eef5bdd5496bf3476c7d1d74efb3d340ab713",
+  "original_action_names": [
+    "Fire",
+    "Reload",
+    "Slide"
+  ],
+  "groups": {
+    "UD V6 | Light cosmetic": [
+      "UD_light_shell",
+      "UD_light_decorative_front",
+      "UD_light_trim"
+    ],
+    "UD V6 | Red dot cosmetic": [
+      "UD_red_dot_shell",
+      "UD_red_dot_tinted_surface",
+      "UD_red_dot_visual_accent"
+    ],
+    "UD V6 | Silencer cosmetic": [
+      "UD_silencer_cosmetic_shell",
+      "UD_silencer_cosmetic_end_accent"
+    ]
+  },
+  "refinements": [
+    "smoother solid cosmetic silhouettes",
+    "rounded decorative housings",
+    "restrained muted colors",
+    "variable roughness and fine surface grain",
+    "darkened visual trim"
+  ],
+  "limitations": "Closed, nonfunctional game-art models; no mechanical or optical internals, no interface geometry or fit standard. Playback and runtime export not validated."
+}

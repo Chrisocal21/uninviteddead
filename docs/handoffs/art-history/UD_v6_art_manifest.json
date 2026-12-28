@@ -1,0 +1,39 @@
+{
+  "version": "V6",
+  "source": "locked V4 appearance via V5 private art study",
+  "source_mesh_signature": "7eea27ca95c6ec543edcbf3ede6eef5bdd5496bf3476c7d1d74efb3d340ab713",
+  "original_action_names": [
+    "Fire",
+    "Reload",
+    "Slide"
+  ],
+  "collections": {
+    "UD V6 | Exterior cosmetic details": [
+      "UD_detail_mounting_cue",
+      "UD_detail_decorative_band_00",
+      "UD_detail_decorative_band_01",
+      "UD_detail_decorative_band_02",
+      "UD_detail_decorative_band_03",
+      "UD_detail_control_appearance_0",
+      "UD_detail_red_indicator_paint_0",
+      "UD_detail_control_appearance_1",
+      "UD_detail_red_indicator_paint_1"
+    ],
+    "UD V6 | Light cosmetic": [
+      "UD_light_shell",
+      "UD_light_decorative_front",
+      "UD_light_trim"
+    ],
+    "UD V6 | Red dot cosmetic": [
+      "UD_red_dot_shell",
+      "UD_red_dot_tinted_surface",
+      "UD_red_dot_visual_accent"
+    ],
+    "UD V6 | Silencer cosmetic": [
+      "UD_silencer_cosmetic_shell",
+      "UD_silencer_cosmetic_end_accent"
+    ]
+  },
+  "default_state": "base with cosmetic details only; each named accessory hidden",
+  "limits": "Solid visual mockups with no real-world functional geometry, optical or mechanical internals, threads or standardized mounting interfaces. Placement and animation compatibility not validated; no runtime exports."
+}

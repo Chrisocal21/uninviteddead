@@ -46,3 +46,7 @@ Change a thing only in its own file. The original single-file plan is kept in [d
 3. **End of Phase 1:** after one full horde night, do you want to fix your base and go again?
 
 If any answer is bad, stop and bring it back to the planning chat.
+
+## Art production record
+
+[Master Art Handoff](docs/handoffs/UNINVITED_DEAD_ART_MASTER_HANDOFF.md) indexes the approved 2037 world/HUD, civilian and zombie character art, character animation records, weapon research and visual iteration archive. Documentation only; the existing phase tracker remains authoritative.
