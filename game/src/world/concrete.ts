@@ -2,6 +2,7 @@
 import type { Layout, Pt, Road } from '../land/valley/types';
 import { sdPolygon } from '../land/valley/geom';
 import data from './places.json';
+import type { PlanName } from './plans';
 import { paving, plotOf } from './plots';
 
 export type Building = { kind: string; low: number; high: number; points: Pt[] };
@@ -24,10 +25,17 @@ const OUTLINES = BUILDINGS.map((b) => b.points);
 export const PLOTS = BUILDINGS.map((b, i) => plotOf(b, i, ROADS, OUTLINES.filter((_, k) => k !== i)));
 
 /** The plot of the shop you can go into, and which of its walls faces Main Street (the one furthest south). */
-export const SHOP_AT = PLOTS.findIndex((q) => sdPolygon({ x: -69, z: 122 }, q.p) < 0);
-export const SHOP_SIDE = PLOTS[SHOP_AT].sides.reduce((best, s, i, all) => (s.a.z + s.c.z > all[best].a.z + all[best].c.z ? i : best), 0);
+const plotAt = (x: number, z: number) => PLOTS.findIndex((q) => sdPolygon({ x, z }, q.p) < 0);
+export const SHOP_AT = plotAt(-69, 122);
+const SHOP_SIDE = PLOTS[SHOP_AT].sides.reduce((best, s, i, all) => (s.a.z + s.c.z > all[best].a.z + all[best].c.z ? i : best), 0);
 
 PLOTS[SHOP_AT].front = SHOP_SIDE; PLOTS[SHOP_AT].door = PLOTS[SHOP_AT].sides[SHOP_SIDE].L / 2;
+
+/** Every building you can go into: its plot, and how it is laid out. */
+export const OPEN: { plot: number; plan: PlanName }[] = [
+  { plot: SHOP_AT, plan: 'store' }, { plot: plotAt(86, 84), plan: 'house' }, { plot: plotAt(81, 57), plan: 'house' }, { plot: plotAt(15, -62), plan: 'house' },
+  { plot: plotAt(88, 121), plan: 'clinic' }, { plot: plotAt(74, 210), plan: 'diner' }, { plot: plotAt(-36, -138), plan: 'workshop' },
+];
 
 export const CONCRETE: Layout = {
   real: { base: '/assets/map/', version: 6, river: data.river as [number, number, number][] },

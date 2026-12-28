@@ -3,20 +3,19 @@ import { mulberry32 } from '../land/util/rng';
 import type { Pt } from '../land/valley/types';
 import { Kit, type Layer, type Look } from './kit';
 import { along, grown, type Plot, type Side } from './plots';
-import { CEILING, PARAPET, THICK, type Shop } from './shop';
 
-type V = [number, number, number];
+export type V = [number, number, number];
 /** `shell` casts shadows and shows from afar; `trim` is the fine work you only see up close. */
 export type Pair = { shell: Kit; trim: Kit };
-const look = (layer: Layer, r = 1, g = r, b = r, rough = 0.92): Look => ({ layer, tint: [r, g, b], rough });
-const HOUSES = [look('siding', 0.95, 0.93, 0.88), look('siding', 0.62, 0.7, 0.6), look('siding', 0.55, 0.63, 0.7), look('siding', 0.82, 0.71, 0.54), look('siding', 0.62, 0.62, 0.6), look('siding', 0.6, 0.36, 0.3), look('planks', 0.8, 0.72, 0.62), look('wood', 0.8, 0.74, 0.66), look('green', 0.95, 1, 0.92)];
+export const look = (layer: Layer, r = 1, g = r, b = r, rough = 0.92): Look => ({ layer, tint: [r, g, b], rough });
+export const HOUSES = [look('siding', 0.95, 0.93, 0.88), look('siding', 0.62, 0.7, 0.6), look('siding', 0.55, 0.63, 0.7), look('siding', 0.82, 0.71, 0.54), look('siding', 0.62, 0.62, 0.6), look('siding', 0.6, 0.36, 0.3), look('planks', 0.8, 0.72, 0.62), look('wood', 0.8, 0.74, 0.66), look('green', 0.95, 1, 0.92)];
 const SHOPS = [look('brick', 1, 0.95, 0.9), look('brick', 0.8, 0.74, 0.7), look('siding', 0.85, 0.8, 0.7), look('siding', 0.6, 0.68, 0.7), look('planks', 0.75, 0.68, 0.6), look('concrete', 0.95, 0.9, 0.82), look('brick', 1, 0.85, 0.7)];
 const PUBLIC = [look('brick', 0.95, 0.88, 0.82), look('concrete', 1, 0.97, 0.92), look('siding', 0.9, 0.88, 0.84)], WORKS = [look('tin', 0.95), look('concrete', 0.9)];
-const ROOFS = [look('asphalt', 0.75), look('asphalt', 0.9, 0.8, 0.7), look('shingle', 0.9), look('house_roof', 0.85), look('asphalt', 0.65, 0.75, 0.68), look('tin', 0.85)];
-const GLASS = look('plain', 0.05, 0.065, 0.07, 0.08), TRIM = look('house_trim', 0.95), DARK = look('wood', 0.35, 0.32, 0.3), BASE = look('concrete', 0.72), BOARD = look('wood', 1, 0.88, 0.72), FELT = look('asphalt', 0.6);
-const AWNINGS = [look('plain', 0.33, 0.12, 0.1), look('plain', 0.12, 0.24, 0.18), look('plain', 0.16, 0.2, 0.3), look('plain', 0.45, 0.4, 0.3)];
+export const ROOFS = [look('asphalt', 0.75), look('asphalt', 0.9, 0.8, 0.7), look('shingle', 0.9), look('house_roof', 0.85), look('asphalt', 0.65, 0.75, 0.68), look('tin', 0.85)];
+export const GLASS = look('plain', 0.05, 0.065, 0.07, 0.08), TRIM = look('house_trim', 0.95), DARK = look('wood', 0.35, 0.32, 0.3), BASE = look('concrete', 0.72), BOARD = look('wood', 1, 0.88, 0.72), FELT = look('asphalt', 0.6);
+export const AWNINGS = [look('plain', 0.33, 0.12, 0.1), look('plain', 0.12, 0.24, 0.18), look('plain', 0.16, 0.2, 0.3), look('plain', 0.45, 0.4, 0.3)];
 
-const yawOf = (s: Side) => Math.atan2(-s.uz, s.ux);
+export const yawOf = (s: Side) => Math.atan2(-s.uz, s.ux);
 /** A flat shape that faces up, whichever way round it was given. */
 function up(k: Kit, pts: V[], l: Look) {
   const [a, b] = pts, c = pts[pts.length - 1], y = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]);
@@ -34,7 +33,7 @@ export function ears(p: Pt[]): number[][] {
 }
 
 /** Glass in a frame, with a sill; sometimes boarded up. */
-function windowAt({ shell, trim }: Pair, x: number, y0: number, y1: number, w: number, rnd: () => number, bars = 1) {
+export function windowAt({ shell, trim }: Pair, x: number, y0: number, y1: number, w: number, rnd: () => number, bars = 1) {
   const a = x - w / 2, b = x + w / 2, f = 0.09, z = 0.05;
   shell.face([[a, y0, 0.02], [b, y0, 0.02], [b, y1, 0.02], [a, y1, 0.02]], GLASS);
   trim.slab(a - f, a, y0 - f, y1 + f, 0, z, TRIM).slab(b, b + f, y0 - f, y1 + f, 0, z, TRIM).slab(a, b, y1, y1 + f, 0, z, TRIM).slab(a - f - 0.04, b + f + 0.04, y0 - f, y0, 0, 0.1, TRIM);
@@ -58,7 +57,7 @@ function steps(k: Kit, x: number, w: number, drop: number, from: number) {
   for (let i = 0; i < n; i++) { const top = -(drop * i) / n - 0.02; k.box(x, -drop - 0.5, from + 0.55 + i * 0.3 - (i ? 0.15 : 0), w, top + drop + 0.5, i ? 0.6 : 1.1, BASE); }
 }
 
-function roof({ shell, trim }: Pair, q: Plot, wall: Look, cover: Look) {
+export function roof({ shell, trim }: Pair, q: Plot, wall: Look, cover: Look) {
   const y = (h: number) => h - q.floor, T = y(q.top);
   shell.at(0, q.floor, 0); trim.at(0, q.floor, 0);
   if (q.roof === 'gable') {
@@ -152,62 +151,4 @@ export function raise(k: Pair, q: Plot, groundAt: (x: number, z: number) => numb
     const cx = q.p.reduce((v, p) => v + p.x, 0) / q.p.length, cz = q.p.reduce((v, p) => v + p.z, 0) / q.p.length, s = q.sides[q.front];
     shell.at(cx + s.ux * 1.2, q.floor, cz + s.uz * 1.2, yawOf(s)).box(0, T, 0, 0.62, high - T + 0.75, 0.62, look('brick', 0.85, 0.75, 0.7)).box(0, high + 0.75, 0, 0.74, 0.1, 0.74, BASE);
   }
-}
-
-/** The shop you can go into. */
-export function raiseShop({ shell, trim }: Pair, s: Shop, groundAt: (x: number, z: number) => number) {
-  const brick = look('brick', 0.95, 0.85, 0.78), plaster = look('plain', 0.34, 0.29, 0.2), boards = look('planks', 0.42, 0.36, 0.3), shelf = look('wood', 0.62, 0.56, 0.5), yaw = yawOf(s.front), { W, D } = s, T = THICK, a = s.front.a;
-  shell.at(a.x, s.floor, a.z, yaw); trim.at(a.x, s.floor, a.z, yaw);
-  const box = (k: Kit, x0: number, x1: number, d0: number, d1: number, y0: number, y1: number, l: Look) => k.box((x0 + x1) / 2, y0, -(d0 + d1) / 2, x1 - x0, y1 - y0, d1 - d0, l);
-  let low = Infinity;
-  for (const [x, d] of [[0, 0], [W, 0], [W, D], [0, D], [W / 2, 0], [W / 2, D]]) { const p = s.at(x, d); low = Math.min(low, groundAt(p.x, p.z)); }
-  box(shell, -0.02, W + 0.02, -0.02, D + 0.02, low - s.floor - 0.6, -0.03, BASE);
-  shell.face([[0, 0, 0], [W, 0, 0], [W, 0, -D], [0, 0, -D]], boards);
-  shell.face([[0, CEILING, -D], [W, CEILING, -D], [W, CEILING, 0], [0, CEILING, 0]], look('plain', 0.2, 0.175, 0.13)).face([[0, CEILING + 0.3, 0], [W, CEILING + 0.3, 0], [W, CEILING + 0.3, -D], [0, CEILING + 0.3, -D]], FELT);
-  for (const b of s.blocks) {
-    if (b.what === 'boards') continue; // drawn with the windows below
-    if (b.what === 'wall') { // brick outside, plaster in
-      const f = b.d1 <= T + 1e-6, r = b.d0 >= D - T - 1e-6, l = !f && !r && b.x1 <= T + 1e-6, i = 0.07;
-      box(shell, b.x0, b.x1, b.d0, b.d1, b.y0, b.y1, brick);
-      const y1 = Math.min(b.y1, CEILING);
-      if (y1 > b.y0) {
-        if (f || r) box(shell, b.x0, b.x1, f ? T - i : D - T - 0.012, f ? T + 0.012 : D - T + i, b.y0, y1, plaster);
-        else if (l) box(shell, T - i, T + 0.012, b.d0, b.d1, b.y0, y1, plaster); else box(shell, W - T - 0.012, W - T + i, b.d0, b.d1, b.y0, y1, plaster);
-      }
-    } else if (b.what === 'inner') box(shell, b.x0, b.x1, b.d0, b.d1, b.y0, b.y1, plaster);
-    else if (b.what === 'counter') { box(shell, b.x0, b.x1, b.d0, b.d1, 0, 1, look('wood', 0.75, 0.6, 0.48)); box(shell, b.x0 - 0.05, b.x1, b.d0 - 0.06, b.d1 + 0.06, 1, 1.05, look('wood', 0.45, 0.4, 0.36)); }
-    else if (b.what === 'crate') box(shell, b.x0, b.x1, b.d0, b.d1, b.y0, b.y1, BOARD);
-    else if (b.what === 'bench') { box(shell, b.x0, b.x1, b.d0, b.d1, 0.87, 0.95, shelf); for (const x of [b.x0 + 0.05, b.x1 - 0.05]) for (const d of [b.d0 + 0.05, b.d1 - 0.05]) box(trim, x - 0.04, x + 0.04, d - 0.04, d + 0.04, 0, 0.87, shelf); }
-    else { // shelves: ends, boards, and what the looters left
-      const rnd = mulberry32(Math.round(b.x0 * 1000 + b.d0 * 77));
-      for (const d of [b.d0, (b.d0 + b.d1) / 2 - 0.02, b.d1 - 0.04]) box(shell, b.x0, b.x1, d, d + 0.04, 0, b.y1, shelf);
-      for (let y = 0.12; y < b.y1 - 0.1; y += 0.5) {
-        box(shell, b.x0, b.x1, b.d0, b.d1, y, y + 0.03, shelf);
-        for (let d = b.d0 + 0.15; d < b.d1 - 0.3; d += 0.24 + rnd() * 0.3) if (rnd() < 0.38) {
-          const w = 0.08 + rnd() * 0.14, h = 0.12 + rnd() * 0.18, x = b.x0 + 0.06 + rnd() * (b.x1 - b.x0 - 0.3), t = [look('plain', 0.4, 0.14, 0.1), look('plain', 0.14, 0.24, 0.32), look('plain', 0.5, 0.44, 0.3), look('plain', 0.2, 0.3, 0.16), look('tin', 0.7)][Math.floor(rnd() * 5)];
-          box(trim, x, x + w, d, d + w, y + 0.03, y + 0.03 + h, t);
-        }
-      }
-    }
-  }
-  for (const x of [W / 2]) box(shell, x - 0.12, x + 0.12, T, D - T, CEILING - 0.26, CEILING, look('wood', 0.5, 0.45, 0.4));
-  // window frames, with the glass long gone
-  const front = s.windows.filter((w) => w.wall === 'front');
-  for (const { hole: h } of front) {
-    trim.slab(h.from - 0.1, h.from, h.y0 - 0.1, h.y1 + 0.1, 0, 0.06, TRIM).slab(h.to, h.to + 0.1, h.y0 - 0.1, h.y1 + 0.1, 0, 0.06, TRIM).slab(h.from, h.to, h.y1, h.y1 + 0.1, 0, 0.06, TRIM).slab(h.from - 0.14, h.to + 0.14, h.y0 - 0.1, h.y0, 0, 0.12, TRIM);
-    box(trim, (h.from + h.to) / 2 - 0.03, (h.from + h.to) / 2 + 0.03, 0.06, 0.12, h.y0, h.y1, TRIM);
-  }
-  const one = front[0].hole; // one of them somebody boarded up
-  for (let y = one.y0 + 0.1, i = 0; y < one.y1 - 0.2; y += 0.42, i++) shell.beam([one.from - 0.15, y + 0.05 * (i % 2), 0.1], [one.to + 0.15, y + 0.09 * ((i + 1) % 3), 0.1], 0.035, 0.24, BOARD);
-  for (const { d, out, hole: h } of s.doors) { // frames, and steps down
-    const z = -d, z1 = z - 0.07 * out; // `out` is into the depth
-    for (const [x0, x1, y0, y1] of [[h.from - 0.12, h.from, 0, h.y1 + 0.12], [h.to, h.to + 0.12, 0, h.y1 + 0.12], [h.from, h.to, h.y1, h.y1 + 0.12]]) trim.box((x0 + x1) / 2, y0, (z + z1) / 2, x1 - x0, y1 - y0, 0.07, TRIM);
-    const p = s.at((h.from + h.to) / 2, d + out * 1.2), drop = s.floor - groundAt(p.x, p.z), n = Math.max(1, Math.ceil(drop / 0.2));
-    for (let i = 0; i < n; i++) { const w = (1.3 * (n - i)) / n; box(shell, h.from - 0.25, h.to + 0.25, out < 0 ? -w : d, out < 0 ? 0 : d + w, -drop - 0.4, (-drop * (n - 1 - i)) / n - (i === n - 1 ? 0.01 : 0), BASE); }
-  }
-  // the door itself, left hanging open
-  const h = s.doors[0].hole, green = look('green', 0.8);
-  box(shell, h.from - 0.02, h.from + 0.04, T, T + 1.22, 0.02, h.y1 - 0.02, green);
-  shell.slab(0.2, W - 0.2, 2.78, 3.45, 0, 0.1, AWNINGS[1]);
-  trim.slab(0.1, W - 0.1, 3.45, 3.58, 0, 0.18, TRIM).slab(0.1, W - 0.1, 2.68, 2.78, 0, 0.14, TRIM).slab(-0.05, W + 0.05, PARAPET - 0.35, PARAPET - 0.08, 0, 0.2, TRIM);
 }

@@ -6,10 +6,10 @@ import { toSegment } from '../src/land/valley/generate/places';
 import { sdPolygon } from '../src/land/valley/geom';
 import { unpack } from '../src/land/valley/real';
 import { Walker, type Ground } from '../src/player/walker';
-import { CONCRETE, PLOTS, SHOP_AT, SHOP_SIDE } from '../src/world/concrete';
+import { CONCRETE, OPEN, PLOTS } from '../src/world/concrete';
 import { ears } from '../src/world/fronts';
 import { along, grown } from '../src/world/plots';
-import { shopOf } from '../src/world/shop';
+import { insideOf, isWall, spotBy } from '../src/world/inside';
 import { walls } from '../src/world/solid';
 
 const b = gunzipSync(readFileSync('public/assets/map/land.dat'));
@@ -36,20 +36,45 @@ describe('the town', () => {
   });
 });
 
-describe('the shop', () => {
-  const shop = shopOf(PLOTS[SHOP_AT], SHOP_SIDE, land), push = walls(shop.blocks.filter((k) => k.y0 < 1.6).map(shop.outline));
-  const ground: Ground = { heightAt: (x, z) => Math.max(land(x, z), shop.floorAt(x, z)), waterDepthAt: () => 0, trunksNear: () => [], inside: () => true, wallPush: push, roofAt: shop.roofAt };
-  /** Walk to a spot in the shop's own frame. */
-  const walk = (w: Walker, x: number, d: number) => { const to = shop.at(x, d); for (let i = 0; i < 600 && Math.hypot(to.x - w.x, to.z - w.z) > 0.15; i++) { w.yaw = Math.atan2(-(to.x - w.x), -(to.z - w.z)); w.update(1 / 60, { forward: 1, strafe: 0, run: false, crouch: false, jump: false }); } return Math.hypot(to.x - w.x, to.z - w.z); };
-  it('lets you in at the front, through to the back room, and out at the back', () => {
-    const w = new Walker(ground), start = shop.at(shop.W / 2, -4);
-    w.place(start.x, start.z, 0);
-    for (const [x, d] of [[shop.W / 2, 1.5], [shop.W / 2, 16.9], [shop.W - 1.95, 16.9], [shop.W - 1.95, 19.2], [1.7, shop.D - 2.4], [1.7, shop.D + 2]]) expect(walk(w, x, d), `${x}, ${d}`).toBeLessThan(0.2);
+const insides = OPEN.map((o) => insideOf(PLOTS[o.plot], o.plan, land));
+describe.each(insides.map((s, i) => ({ s, name: `${s.plan} ${i}` })))('going into the $name', ({ s }) => {
+  const blocks = s.blocks.filter((b) => b.y0 < 1.6), push = walls(blocks.map(s.outline)), N = 0.5;
+  const ground: Ground = { heightAt: (x, z) => Math.max(land(x, z), s.floorAt(x, z)), waterDepthAt: () => 0, trunksNear: () => [], inside: () => true, wallPush: push, roofAt: s.roofAt };
+  /** Everywhere the dead can get to from the street, on the same half metre squares they find their way by. */
+  const reached = new Set<string>(), key = (i: number, j: number) => `${i},${j}`, out = s.at(s.doors[0].hole.from + 0.65, -3), queue = [[Math.floor(out.x / N), Math.floor(out.z / N)]];
+  for (let q = queue.shift(); q; q = queue.shift()) {
+    const [i, j] = q, x = (i + 0.5) * N, z = (j + 0.5) * N, p = s.into(x, z);
+    if (reached.has(key(i, j)) || p.x < -4 || p.x > s.W + 4 || p.d < -4 || p.d > s.D + 0.3 || push(x, z, 0.32)) continue;
+    reached.add(key(i, j)); queue.push([i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]);
+  }
+  const spots = [...reached].map((k) => k.split(',').map((v) => (Number(v) + 0.5) * N)).map(([x, z]) => ({ x, z, ...{ p: s.into(x, z) } })), indoors = spots.filter(({ p }) => p.x > 0 && p.x < s.W && p.d > 0 && p.d < s.D);
+  it('can be walked into at the front and the back', () => {
+    for (const { d, out: way, hole } of s.doors) {
+      const w = new Walker(ground), m = (hole.from + hole.to) / 2, from = s.at(m, d + way * 3), to = s.at(m, d - way * 0.9);
+      w.place(from.x, from.z, Math.atan2(-(to.x - from.x), -(to.z - from.z)));
+      for (let i = 0; i < 240 && Math.hypot(to.x - w.x, to.z - w.z) > 0.2; i++) w.update(1 / 60, { forward: 1, strafe: 0, run: false, crouch: false, jump: false });
+      expect(Math.hypot(to.x - w.x, to.z - w.z)).toBeLessThan(0.25); expect(w.y).toBeCloseTo(s.floor, 1);
+    }
   });
-  it('has a floor over all the ground under it, and walls you cannot walk through', () => {
-    for (let x = 0.1; x < shop.W; x += 0.4) for (let d = 0.1; d < shop.D; d += 0.4) { const p = shop.at(x, d); expect(shop.floor).toBeGreaterThan(land(p.x, p.z)); }
-    const w = new Walker(ground), start = shop.at(-3, 8);
-    w.place(start.x, start.z, 0);
-    expect(walk(w, 3.5, 8)).toBeGreaterThan(3);
+  it('has a way for the dead into every room, right through to the back door', () => {
+    const back = s.doors[1], m = (back.hole.from + back.hole.to) / 2;
+    expect(indoors.some(({ p }) => Math.abs(p.x - m) < 0.6 && p.d > s.D - 1)).toBe(true);
+    // every open spot indoors that a body fits in is joined to the rest
+    const lost: string[] = []; let all = 0;
+    for (let x = 0.5; x < s.W - 0.4; x += 0.25) for (let d = 0.5; d < s.D - 0.4; d += 0.25) { const p = s.at(x, d); if (push(p.x, p.z, 0.45)) continue; all++; if (!indoors.some(({ p: q }) => Math.hypot(q.x - x, q.d - d) < 0.6)) lost.push(`${x} ${d}`); }
+    expect(all).toBeGreaterThan(20); expect(lost).toEqual([]);
+  });
+  it('lets you reach everything there is to search, and nothing through a wall', () => {
+    const places = s.blocks.filter((b) => b.spot); expect(places.length).toBeGreaterThan(2);
+    for (const b of places) expect(spots.some(({ x, z, p }) => { const t = s.at(Math.min(b.x1, Math.max(b.x0, p.x)), Math.min(b.d1, Math.max(b.d0, p.d))); return spotBy([s], { x, z, y: s.floor, yaw: Math.atan2(-(t.x - x), -(t.z - z)) })?.block === b; }), `${b.what} ${b.spot}`).toBe(true);
+    const wall = s.blocks.find((b) => b.what === 'inner' && b.y0 === 0);
+    if (wall) for (const { x, z, p } of indoors) for (let a = 0; a < 6.2; a += 0.8) { const hit = spotBy([s], { x, z, y: s.floor, yaw: a }); if (hit && wall.d1 - wall.d0 < 0.2 && p.x > wall.x0 && p.x < wall.x1) expect(p.d < wall.d0).toBe((hit.block.d0 + hit.block.d1) / 2 < wall.d0); }
+  });
+  it('has its things inside its walls, clear of each other, and no wall you can walk through', () => {
+    const things = s.blocks.filter((b) => !isWall(b) && b.what !== 'boards');
+    for (const b of things) { expect(b.x1 - b.x0, b.what).toBeGreaterThan(0.2); expect(b.d1 - b.d0, b.what).toBeGreaterThan(0.2); expect(b.x0).toBeGreaterThan(0.2); expect(b.x1).toBeLessThan(s.W - 0.2); expect(b.d0).toBeGreaterThan(0.2); expect(b.d1).toBeLessThan(s.D - 0.2); }
+    for (const [i, a] of s.blocks.entries()) for (const b of s.blocks.slice(i + 1)) if (!isWall(a) || !isWall(b)) expect(Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 0.01 && Math.min(a.d1, b.d1) - Math.max(a.d0, b.d0) > 0.01 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 0.01, `${a.what} in ${b.what}`).toBe(false);
+    for (let x = 0.1; x < s.W; x += 0.4) for (let d = 0.1; d < s.D; d += 0.4) { const p = s.at(x, d); expect(s.floor).toBeGreaterThan(land(p.x, p.z)); }
+    expect(indoors.some(({ p }) => p.x < 0.2 || p.x > s.W - 0.2)).toBe(false);
   });
 });
