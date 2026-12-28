@@ -80,6 +80,8 @@ export function insideOf(plot: Plot, plan: PlanName, groundAt: (x: number, z: nu
 }
 
 /** The place to search that somebody at (x, z) is standing at and facing, if any. */
+/** Is there a bed within reach here? */
+export const bedNear = (all: Inside[], at: { x: number; y: number; z: number }, reach = 1.1) => all.some((s) => { if (Math.abs(at.y - s.floor) > 0.9) return false; const p = s.into(at.x, at.z); return p.x > 0 && p.x < s.W && p.d > 0 && p.d < s.D && s.blocks.some((b) => b.what === 'bed' && Math.hypot(Math.min(b.x1, Math.max(b.x0, p.x)) - p.x, Math.min(b.d1, Math.max(b.d0, p.d)) - p.d) < reach); });
 export function spotBy(all: Inside[], at: { x: number; y: number; z: number; yaw: number }, reach = 0.95): { inside: Inside; block: Block } | null {
   let best: { inside: Inside; block: Block } | null = null, least = reach;
   for (const s of all) {

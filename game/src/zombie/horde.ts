@@ -12,9 +12,10 @@ import { BODY, WALK, Walker, type Ground } from '../player/walker';
 import { gait, lurch, roundOf, styleOf, type Foot, type Style } from './gait';
 import { HEADSHOT, HEARD, Mind, canSee, struck } from './mind';
 import type { Route } from './route';
+import { MOST } from '../life/needs';
 
-/** How many there are, how tall (m), and how near and far from you they turn up (m). */
-const COUNT = 8, TALL = 1.78, FROM = 45, TO = 105;
+/** How tall (m), and how near and far from you they turn up (m). */
+const TALL = 1.78, FROM = 45, TO = 105;
 /** Further than this from you, one is taken away and turns up somewhere else (m). The dead lie this long (s). */
 const GONE = 150, LIE = 40;
 /** The moves. The shamble's legs, back and arms are worked out in `gait.ts`; its clip only keeps the rest from being stiff. The run has the speed it was made for (m/s). */
@@ -40,6 +41,8 @@ export type HordeOptions = {
   open(a: Vec, b: Vec): boolean;
   /** 0 to 1: how badly the player needs rounds. */
   short(): number;
+  /** How many are about at this hour, and how many of those run (0 to 1). */
+  many(): number; runners(): number;
   bitten(from: Pt): void; groan(at: Pt): void;
 };
 
@@ -50,7 +53,7 @@ export async function createHorde(o: HordeOptions) {
   const clip = (n: string) => { const c = moves.animations.find((a) => a.name === n); if (!c) throw new Error(`no zombie move called ${n}`); return c; };
   // washed out and dirtied a little differently, so they are not all the same two men
   const looks = bodies.map((b) => { const made = (b.scene.getObjectByProperty('isSkinnedMesh', true) as THREE.SkinnedMesh).material as THREE.MeshStandardMaterial; return ['#cfd0c4', '#b9b3a2', '#a9b3ae', '#c4ae9c'].map((c) => { const m = made.clone(); m.color.set(c); return m; }); });
-  for (let i = 0; i < COUNT; i++) {
+  for (let i = 0; i < MOST; i++) {
     const body = clone(bodies[i % 2].scene), holder = new THREE.Group(), mixer = new THREE.AnimationMixer(body), mesh = body.getObjectByProperty('isSkinnedMesh', true) as THREE.Mesh, rnd = Math.random;
     body.scale.setScalar((TALL / 0.9487) * (0.95 + 0.1 * rnd())); body.rotation.y = Math.PI; // the model faces the other way from a walker
     mesh.material = looks[i % 2][(i >> 1) % 4]; mesh.frustumCulled = false; mesh.receiveShadow = true;
@@ -75,7 +78,7 @@ export async function createHorde(o: HordeOptions) {
   };
 
   const place = (one: One, x: number, z: number) => {
-    one.mind = new Mind(Math.random() < 0.2 ? 'jogger' : 'walker', Math.random);
+    one.mind = new Mind(Math.random() < o.runners() ? 'jogger' : 'walker', Math.random);
     one.walker.place(x, z, Math.random() * Math.PI * 2);
     one.rig.back(); one.doll = null; one.holds = null; one.style = styleOf(Math.random);
     one.here = one.object.visible = true; one.sees = false; one.reach = one.pace = one.stuck = 0; one.object.rotation.set(0, 0, 0, 'YXZ'); for (const n of MOVES) one.mix[n] = n === 'Idle' ? 1 : 0;
@@ -83,7 +86,7 @@ export async function createHorde(o: HordeOptions) {
   /** Try one spot for one that is missing: never where you could see it appear. */
   const arrive = (you: You, near: number) => {
     const one = all.find((k) => !k.here);
-    if (!one) return;
+    if (!one || all.filter((k) => k.here && k.mind.state !== 'dead').length >= o.many()) return;
     const a = Math.random() * Math.PI * 2, r = near + Math.random() * (TO - near), x = you.x + Math.cos(a) * r, z = you.z + Math.sin(a) * r;
     if (!o.fits(x, z)) return;
     const y = one.walker['ground'].heightAt(x, z), ahead = (x - you.x) * you.facing.x + (z - you.z) * you.facing.z > 0.4 * r;
@@ -179,10 +182,14 @@ export async function createHorde(o: HordeOptions) {
     update(dt: number, you: You, shot: boolean) {
       for (let i = 0; i < 4; i++) arrive(you, FROM);
       o.route.update(you);
+      // by day the extra ones are gone, once you are not near enough to see them go
+      let over = all.filter((k) => k.here && k.mind.state !== 'dead').length - o.many();
       for (const one of all) {
         if (!one.here) continue;
         const { mind, walker: w } = one, d = Math.hypot(w.x - you.x, w.z - you.z), facing = { x: -Math.sin(w.yaw), z: -Math.cos(w.yaw) };
-        if (d > GONE || (mind.state === 'dead' && mind.time > LIE)) { one.here = one.object.visible = false; continue; }
+        const extra = over > 0 && mind.state === 'wander' && d > FROM && !one.sees;
+        if (extra) over--;
+        if (extra || d > GONE || (mind.state === 'dead' && mind.time > LIE)) { one.here = one.object.visible = false; continue; }
         if ((one.look -= dt) <= 0 && mind.state !== 'dead') { one.look = 0.25; one.sees = !you.down && canSee(w, facing, you) && o.open({ x: w.x, y: w.y + 1.6, z: w.z }, you.eye); }
         const heard = !you.down && d < (shot ? HEARD.shot : you.loud);
         if (mind.update(dt, { me: w, you, sees: one.sees, noise: heard ? { x: you.x, z: you.z } : null, over: you.down })) o.bitten(w);
