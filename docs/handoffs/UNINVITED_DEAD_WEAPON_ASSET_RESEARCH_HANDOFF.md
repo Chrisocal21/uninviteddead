@@ -147,3 +147,33 @@ Never replace the project's gameplay/controller code merely to accommodate a cos
 Do not build the whole arsenal yet. Validate a single fictional pistol first. If the foundation cannot meet the visual or animation standard economically, return with the audit findings and alternative licensed options.
 
 **Current status:** Research complete; no model downloaded, no GLB created, no Meshy credits spent, no repository or game code changed.
+
+## 12. Approved weapon skin system V1 — December 28, 2026
+
+Chris approved the following art-production standard for every weapon category. Reuse an existing licensed digital model whenever it passes the art and animation audit; do not regenerate the geometry simply to change its look. This is a documentation update, not authorization to change game code.
+
+### Four independent material variants
+
+| Skin ID | Finish | Visual direction |
+|---|---|---|
+| maintained | Maintained | Matte charcoal and dark gray, understated edge wear, light handling marks |
+| weathered | Weathered | Faded coating, subtle scuffs, dust and everyday survivor wear |
+| neglected | Neglected | Patchy discoloration, restrained oxidation and settled grime |
+| restored | Restored | Cleaned and refurbished, subdued finish with a few residual marks |
+
+All four share the same digital mesh, UV layout, hierarchy and compatible source animation clips. Keep variation in materials and textures, not duplicate geometry. Preserve recognizable material contrast, avoid logos, text, blood, neon, and dramatic baked lighting. Match the grounded 2037 world; condition reflects the object's history rather than a uniform dirt overlay. Use lower-resolution variants as needed for distant objects. No specific palette values or actual texture maps have been approved yet.
+
+### Universal in-game accessory rule (mandatory)
+
+Every future weapon asset, including melee and ranged categories, must support suitable interchangeable **virtual** accessories. Cosmetics are separate digital assets, never permanently embedded into a skin. Each item declares which cosmetic slots it supports; do not imply that every accessory fits every model. Keep skins, virtual accessory visibility, and animation compatibility independent. Validate equipped and unequipped appearances, clipping, and consistency between first-person presentation and world pickups. Gameplay inventory can represent finding, equipping, removing and swapping these items; implementation remains with Claude.
+
+### First production batch
+
+- Base: `ud_weapon_pistol_basic` (licensed source model pending audit).
+- Start with the maintained material variant; review it before producing the other three.
+- Reuse the existing digital geometry and clips, and retain the exact source license.
+- Demonstrate the same model with and without virtual cosmetic accessories in an isolated game-art preview.
+- Record actual asset statistics and missing features; reject a source that would require unacceptable rework.
+- No Meshy credits or paid assets without further explicit approval.
+
+**Status:** Skin and virtual accessory standards are approved. Actual asset archive is still needed; no new textures, models, or animation files have been produced. The world/HUD and weapon research documents are already in GitHub. This update changes documentation only.
