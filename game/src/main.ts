@@ -20,7 +20,7 @@ import { loadFigures } from './player/figure';
 import { Pack, Pockets, ITEMS, PLACES, SPOTS, item, told, type ItemId, type Stack } from './loot/loot';
 import { Use } from './player/use';
 import { BODY, DEEP, Walker } from './player/walker';
-import { isCar, solidOf } from './world/clutter';
+import { carSpots, isCar, solidOf, type CarSpot } from './world/clutter';
 import { BRIDGES, CLUTTER, CONCRETE, OPEN, PLOTS } from './world/concrete';
 import { climbs } from './world/climbs';
 import { roadblock } from './world/roadblock';
@@ -128,9 +128,9 @@ async function main() {
   let remedy: ItemId | null = null;
   const free = () => !down && !fly && player.climbing === null && player.grounded && arms.reloading === null && arms.bashing === null;
   /** Places looked through already, and what did not fit in the pack. */
-  const looked = new Map<Block, Stack[]>(), pockets = new Pockets();
-  const spot = () => { const s = spotBy(insides, player); return s && looked.get(s.block)?.length !== 0 ? s.block : null; };
-  let place_: Block | null = null;
+  const looked = new Map<Block | CarSpot, Stack[]>(), pockets = new Pockets(), carBy = carSpots(CLUTTER.items);
+  const spot = () => { const s = spotBy(insides, player)?.block ?? carBy(player); return s && looked.get(s)?.length !== 0 ? s : null; };
+  let place_: Block | CarSpot | null = null;
   const search = () => { if (!free()) return; place_ = horde.fallen(player, 1.7) ? null : spot(); if (place_ || horde.fallen(player, 1.7)) using.start('search'); };
   const patch = () => {
     if (!free()) return;
