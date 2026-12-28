@@ -20,6 +20,8 @@ import { loadFigures } from './player/figure';
 import { Pack, Pockets, ITEMS, PLACES, SPOTS, item, told, type ItemId, type Stack } from './loot/loot';
 import { Use } from './player/use';
 import { BODY, DEEP, Walker } from './player/walker';
+import { CAMPS, campSolids, chestBy, clearing, type CampChest } from './world/camps';
+import { createCamps } from './world/campsite';
 import { carSpots, isCar, solidOf, type CarSpot } from './world/clutter';
 import { BRIDGES, CLUTTER, CONCRETE, OPEN, PLOTS } from './world/concrete';
 import { climbs } from './world/climbs';
@@ -34,6 +36,8 @@ import { BITE, HEARD } from './zombie/mind';
 import { Route } from './zombie/route';
 import './style.css';
 
+/** Where the travel key goes: the views, then the nearest camp. Kept out of the map's own list, so the land is not made again. */
+const STOPS = [...CONCRETE.viewpoints, ...CAMPS.slice(0, 1).map((c) => ({ name: 'The Campsite', pos: { x: c.x + 5 * Math.sin(c.yaw + 0.5), z: c.z + 5 * Math.cos(c.yaw + 0.5), h: 1.7 }, look: { x: c.x, z: c.z, h: 0.7 } }))];
 const LOOK = 0.0022, FOV = 68, START = 5;
 /** Seconds to bring the gun up after running, how long an early press of the trigger still counts, and how far you lean (m). */
 const RAISE = 0.22, EARLY = 0.3, LEAN = 0.42;
@@ -59,10 +63,10 @@ async function main() {
   if (!adapter) throw new Error('This needs WebGPU. Try a recent Chrome or Edge, and check that hardware acceleration is on.');
   const worn = wornMaterial(tier);
   worn.catch(() => {}); // reported where it is awaited
-  const land = await createLandscape({ canvas, tier, layout: CONCRETE, bare: [...OPEN.map((o) => noGrass(PLOTS[o.plot].p)), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => (isCar(i.kind) || i.kind === 'dumpster' ? noGrass(i.points, 0.2) : { ...noGrass(i.points, 0.3), gravel: undefined, grass: true as const }))], onProgress: (stage, frac) => { if (stage !== 'shaders') bar.at(stage, frac); } });
+  const land = await createLandscape({ canvas, tier, layout: CONCRETE, bare: [...CAMPS.map(clearing), ...OPEN.map((o) => noGrass(PLOTS[o.plot].p)), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => (isCar(i.kind) || i.kind === 'dumpster' ? noGrass(i.points, 0.2) : { ...noGrass(i.points, 0.3), gravel: undefined, grass: true as const }))], onProgress: (stage, frac) => { if (stage !== 'shaders') bar.at(stage, frac); } });
   const { camera, renderer, valley, scene } = land;
   bar.at('town');
-  const first = CONCRETE.viewpoints[0], pieces = roadblock(first.pos, first.look, valley.heightAt), junk = CLUTTER.items.flatMap((i) => solidOf(i, valley.heightAt));
+  const first = CONCRETE.viewpoints[0], pieces = roadblock(first.pos, first.look, valley.heightAt), junk = [...CLUTTER.items.flatMap((i) => solidOf(i, valley.heightAt)), ...CAMPS.flatMap((c) => campSolids(c, valley.heightAt))];
   const spans = BRIDGES.map((bridge) => ({ bridge, deck: deckOf(bridge) })), insides = OPEN.map((o) => insideOf(PLOTS[o.plot], o.plan, valley.heightAt)), open = new Map(OPEN.map((o, i) => [o.plot, insides[i]])), blocks = insides.flatMap((s) => s.blocks.filter((b) => b.what !== 'boards' || s.plan === 'store').map((b) => ({ s, b }))),
     houses = walls([...PLOTS.filter((_, i) => !open.has(i)).map((q) => q.p), ...blocks.filter(({ b }) => b.y0 < 1.6 && (isWall(b) || b.what === 'boards')).map(({ s, b }) => s.outline(b))]), posts = walls(spans.flatMap((s) => piers(s.deck, valley.heightAt).map((p) => p.points)));
   /** What stands in the rooms can be climbed; the walls cannot. */
@@ -83,7 +87,8 @@ async function main() {
   };
   const floorAt = (x: number, z: number, feet = Infinity) => Math.max(valley.heightAt(x, z), deckAt(x, z, feet), insideAt(x, z)?.floorAt(x, z) ?? -Infinity);
   const town = createTown(PLOTS, open, spans, valley.heightAt, await worn, pieces, CLUTTER);
-  scene.add(town.object);
+  const camps = await createCamps(valley.heightAt, await worn);
+  scene.add(town.object, camps.object);
   land.setHour(Number(ask.get('hour') ?? 16.5));
   camera.fov = FOV;
   window.addEventListener('resize', land.resize);
@@ -128,9 +133,9 @@ async function main() {
   let remedy: ItemId | null = null;
   const free = () => !down && !fly && player.climbing === null && player.grounded && arms.reloading === null && arms.bashing === null;
   /** Places looked through already, and what did not fit in the pack. */
-  const looked = new Map<Block | CarSpot, Stack[]>(), pockets = new Pockets(), carBy = carSpots(CLUTTER.items);
-  const spot = () => { const s = spotBy(insides, player)?.block ?? carBy(player); return s && looked.get(s)?.length !== 0 ? s : null; };
-  let place_: Block | CarSpot | null = null;
+  const looked = new Map<Block | CarSpot | CampChest, Stack[]>(), pockets = new Pockets(), carBy = carSpots(CLUTTER.items);
+  const spot = () => { const s = spotBy(insides, player)?.block ?? carBy(player) ?? chestBy(player); return s && looked.get(s)?.length !== 0 ? s : null; };
+  let place_: Block | CarSpot | CampChest | null = null;
   const search = () => { if (!free()) return; place_ = horde.fallen(player, 1.7) ? null : spot(); if (place_ || horde.fallen(player, 1.7)) using.start('search'); };
   const patch = () => {
     if (!free()) return;
@@ -249,7 +254,7 @@ async function main() {
   let fly: FreeFly | null = null;
   const sign = (text: string) => { place.textContent = text; place.classList.remove('show'); void place.offsetWidth; place.classList.add('show'); };
   const goTo = (i: number) => {
-    const v = CONCRETE.viewpoints[i];
+    const v = STOPS[i];
     if (!v) return;
     const pose = viewpointPose(v, valley);
     fly = null;
@@ -287,7 +292,7 @@ async function main() {
     if (a === 'search') search();
     if (a === 'heal') patch();
     if (a === 'double') double();
-    if (a === 'travel') goTo((placed = (placed + 1) % CONCRETE.viewpoints.length));
+    if (a === 'travel') goTo((placed = (placed + 1) % STOPS.length));
     if (a === 'fly') toggleFly();
     if (a === 'later') land.setHour((land.clock.hour + 3) % 24);
   };
@@ -380,6 +385,7 @@ async function main() {
     neighbors(dt);
     looting(dt);
     town.update(camera);
+    camps.update(camera);
     land.update(dt);
     ambience.update(dt);
     if (canvas.width === 0) return;
@@ -390,7 +396,7 @@ async function main() {
   bar.done();
   walk.textContent = 'Start walking';
   walk.disabled = false;
-  if (import.meta.env.DEV) Object.assign(window, { ud: { CLUTTER, land, live, horde, twin, newTwin: () => { const f = figures(groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
+  if (import.meta.env.DEV) Object.assign(window, { ud: { CLUTTER, CAMPS, land, live, horde, twin, newTwin: () => { const f = figures(groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
   await land.compileRest();
 }
 

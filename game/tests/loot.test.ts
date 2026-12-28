@@ -38,6 +38,6 @@ describe('things done with your hands', () => {
 });
 describe('what is left in the buildings', () => {
   it('is nothing about half the time, and always something that belongs there', () => {
-    for (const spot of Object.keys(SPOTS) as Spot[]) { const p = new Pockets(luck(11)); let some = 0; for (let i = 0; i < 4000; i++) { const got = p.in(spot, 1); if (got.length) some++; for (const g of got) expect(Object.keys(SPOTS[spot].only)).toContain(ITEMS[g.id].kind); } expect(some / 4000).toBeGreaterThan(0.25); expect(some / 4000).toBeLessThan(0.55); }
+    for (const spot of Object.keys(SPOTS) as Spot[]) { const p = new Pockets(luck(11)); let some = 0; for (let i = 0; i < 4000; i++) { const got = p.in(spot, 1); if (got.length) some++; for (const g of got) expect(Object.keys(SPOTS[spot].only)).toContain(ITEMS[g.id].kind); } expect(some / 4000).toBeGreaterThan(0.25); expect(some / 4000).toBeLessThan(spot === 'chest' ? 0.8 : 0.55); /* only six chests, and a walk to each */ }
   });
 });
