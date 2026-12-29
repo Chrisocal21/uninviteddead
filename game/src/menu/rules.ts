@@ -15,10 +15,10 @@ export const tabs = (testing: boolean): Page[] => TABS.filter((t) => t !== 'tool
 export const isPage = (id: string): id is Page => Object.hasOwn(PAGES, id);
 
 /** The list. `started`: you have been in the world since the page opened, so this is the pause menu. */
-export function entries(s: { started: boolean; saved: boolean }): Entry[] {
+export function entries(s: { started: boolean; saved: boolean; /** You have just come in by the road. */ came?: boolean }): Entry[] {
   const pages = HOME.map((id): Entry => ({ id: id as Item, label: PAGES[id] }));
   if (s.started) return [{ id: 'play', label: 'Resume' }, { id: 'quit', label: 'Quit to main menu', sure: s.saved ? 'Quit and go back to your last save?' : 'Quit? Nothing is saved yet' }];
-  return [{ id: 'play', label: s.saved ? 'Continue' : 'New game' }, ...(s.saved ? [{ id: 'fresh', label: 'New game', sure: 'Erase your save and start over?' } as Entry] : []), ...pages];
+  return [{ id: 'play', label: s.came ? 'Go on' : s.saved ? 'Continue' : 'New game' }, ...(s.saved ? [{ id: 'fresh', label: 'New game', sure: 'Erase your save and start over?' } as Entry] : []), ...pages];
 }
 /** `hours` since the game began. */
 export const when = (hours: number) => `${dayText(Math.floor(hours / 24) + 1)}, ${clockText(hours % 24)}`;

@@ -5,17 +5,17 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 29, 2026
-**Now:** the dead beating on doors and climbing in at windows, and the map fix, on the branch `beat-and-climb`. Waiting for Chris.
-**Next, Chris said both on Dec 29, 2026:** the building mechanics (Phase 3), and the closest new area, just to drive to (M.4).
+**Now:** Rockport, the second place, which you can drive to (M.4), on the branch `rockport`. Waiting for Chris.
+**Next:** the building mechanics (Phase 3, Chris, Dec 29, 2026). Then fishing, more hunting and a trader in each town (M.4, 5.8).
 **Waiting on Chris:** names for the two heroes (H.23). His traced buildings (M.7). How the graphics (G.1) and the controller (H.13) do on his gaming PC. How Easy and Hard feel (S.10). Whether the dead should notice your lights. Whether a small generator belongs in the early game, and that the generator and fuel can came from his paid Meshy plan. Whether the revolver and target pistol become real guns. About 31 Meshy credits for a female walker and a new look for walker 3. Whether finished branches can be deleted.
-**On hold:** the companion's further jobs and eating from their own pack (H.14, Chris, Dec 28, 2026), fishing, hands (H.1b), playing together (H.4, not designed), [communities and more companions](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
+**On hold:** the companion's further jobs and eating from their own pack (H.14, Chris, Dec 28, 2026), hands (H.1b), playing together (H.4, not designed), [communities and more companions](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
 
 ## How far along
 
 | Done | Phase | What it is |
 |---|---|---|
 | 85% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD, menus, controller and test tools |
-| 70% | Phase M | The map |
+| 78% | Phase M | The map |
 | 65% | Phase G | Graphics: the game tunes itself, light at night, better effects |
 | 75% | Phase S | Taking over a house: doors, boards, and nights that can go wrong |
 | 6% | Phase 0 | Prove the trap maze is fun |
@@ -283,13 +283,21 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
 
 ### [ ] M.4 Grow the map
 - More squares, loaded as you walk, toward 8 km
-- **Chris, Dec 29, 2026:** he wants the closest new area soon, just so he can drive to it. Claude's advice: the next 1.6 km square along the highway, made with the same tools (`tools/map/`), with a short loading screen where the road leaves this one. Land, road, woods and closed-up houses first; nothing to go into yet. Not started.
+- [x] **Rockport, built Dec 29, 2026, on `rockport`** (Chris: "just so I can drive to it"). The real town, highway, big river, bridge and campground, 1.6 km a side, 13 km up the road. Drive east out of Concrete on the highway and keep going: a loading screen, one click, and you roll in at the wheel. The road back works the same way.
+  - The truck you are in comes along with its load, and so do your pack, your companion and the clock (15 minutes at the wheel, 3 hours on foot). Everything else stays where you left it, and Concrete is as it was when you come back. Going there saves the game. Old saves load in Concrete.
+  - 84 buildings, 3 of them houses you can go into, 4 camps, parked cars to search, deer, boar, rabbits and a bear. The other roads out are closed.
+  - Not there yet: a garden, a truck of its own, sounds or things to find that are only Rockport's. The camp chests hold what any chest holds.
+  - Made with `tools/map/` (`UD_PLACE=rockport`). Rules in `game/src/world/places.ts` and `game/src/save/cross.ts`.
+  - [ ] Chris has seen it
+- [ ] **Fishing** in the river there, and at Baker Lake later (Chris, Dec 29, 2026: it comes with the new areas). Open Most Days has the rules to start from.
+- [ ] **Hunting** as a reason to go: more and other animals than around Concrete, and somebody who wants the meat.
+- [ ] **One trader in each town** (Chris, Dec 29, 2026), because the map is so big. See 5.8.
 - Or separate places joined by the road, with a short loading screen between. Recommended for anywhere further out.
 
 ### [ ] M.6 The map you open
 - A 3D model of the land on a survival map, with a switch that shows where the game could grow (Chris, Dec 28, 2026). Notes in [WHATS_NEXT.md](WHATS_NEXT.md). Covers 5.6.
 - [ ] Chris has seen it
-- **Fixed Dec 29, 2026, on `beat-and-climb`:** the map did not always come up. It was only fetched and made the first time you opened it, and that could fail without a word. Now it is made while the game loads. If that fails, it says Drawing the map and tries again when you next open it.
+- **Fixed Dec 29, 2026, and merged:** the map did not always come up. It was only fetched and made the first time you opened it, and that could fail without a word. Now it is made while the game loads. If that fails, it says Drawing the map and tries again when you next open it.
 - **Built Dec 28, 2026, merged:** the map fills the whole window.
 - **3D map, Dec 28, 2026, merged by Chris:** one real 3D map, from your street out to the islands, Everett, Mount Baker and Ross Lake. Drag to move, right-drag to turn and tilt, wheel to zoom; on a controller the right stick and the triggers. Twelve areas along the valley and five further off, each outlined, with a Road closed sign where its road starts. Real heights, shorelines and highways (USGS, US Census). Rules in `menu/region.ts`, the model in `menu/model.ts`, the land files from `tools/map/region.py`.
 - [x] Real roadblocks where each road leaves the land, to match the signs on the map (Chris, Dec 28, 2026). **On the branch `roadblocks`, waiting for Chris to see it.** Concrete barriers right across all 14 roads, striped boards with a Road closed sign, drums, sandbags on the big ones. They stop trucks, you and bullets, and can be climbed. Rules in `world/closures.ts`, drawing in `closuresView.ts`. You can still walk round them on the grass; the land ends a few steps further.
@@ -345,7 +353,7 @@ Chris, Dec 28, 2026: walk into a house and take it over, like 7 Days to Die, boa
   - Shut out, they walk round the house to a hole, or to whatever gives first, two at most to a door or window. One of them needs about 20 seconds for a door and 12 for a board. Their banging brings others from 40 m.
   - Windows have glass now, except two in each building. It breaks in one hit. They climb in over the sill in 2 seconds, and you can hit them while they do. You can climb out and in too.
   - By day they give up after 40 seconds. By night they do not.
-  - **How it looks, built Dec 29, 2026, on `beat-and-climb`, waiting for Chris:** they walk right up to the wood, two side by side, and beat on it with both fists, one hand after the other, or a shoulder. With one or two boards up at a broken window they put an arm through the gap. The door jumps at every blow and hangs more crooked the weaker it gets, boards jump, splinters fly and glass falls out.
+  - **How it looks, built Dec 29, 2026, and merged:** they walk right up to the wood, two side by side, and beat on it with both fists, one hand after the other, or a shoulder. With one or two boards up at a broken window they put an arm through the gap. The door jumps at every blow and hangs more crooked the weaker it gets, boards jump, splinters fly and glass falls out.
   - They climb in at a window hands first: up on the sill, over on the belly, head down to the floor, and up again. It takes 2.6 seconds (was 2), one at a time. A shove before they are halfway sends them back out.
   - How the body moves is in `zombie/breakin.ts`, tests in `tests/breakin.test.ts`.
   - Rules in `world/ways.ts`, what each of them does in `zombie/horde.ts`, tests in `tests/ways.test.ts`.
@@ -535,7 +543,7 @@ Still in the yard. Do not start until Phase 0 passes.
 - [ ] 5.5 The rest of the places
 - [ ] 5.6 The map
 - [ ] 5.7 The roadside stand
-- [ ] 5.8 A hidden trader: a sealed-up shop that is still open, in through the back and a security gate (Chris, Dec 28, 2026). Notes in [WHATS_NEXT.md](WHATS_NEXT.md).
+- [ ] 5.8 A hidden trader: a sealed-up shop that is still open, in through the back and a security gate (Chris, Dec 28, 2026). Notes in [WHATS_NEXT.md](WHATS_NEXT.md). **Probably one in each town** (Chris, Dec 29, 2026).
 
 **Stop and look:** is it worth leaving home?
 

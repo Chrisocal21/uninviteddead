@@ -81,3 +81,5 @@ The research handoff does not import or license any third-party assets. Existing
 No raw pack or derived editable model was introduced into runtime. The gallery is art history, not production weapon assets; hosted review images are compressed copies of private original reviews.
 
 The valley map (`game/public/assets/map/region.webp`), made Dec 28, 2026 by `tools/map/region.py`: land from the USGS 3D Elevation Program, the river from USGS 3DHP, highways from US Census TIGER. All public domain.
+
+Rockport (`game/public/assets/map/rockport/`, `game/src/world/rockport.json`), made Dec 29, 2026 by `tools/map/fetch.py` and `bake.py`: land from the USGS 3D Elevation Program, rivers from USGS 3DHP, woods from USGS/USDA NAIP aerial photos, all public domain. Streets traced by hand from those. Building outlines from FEMA and Oak Ridge National Laboratory, USA Structures, CC BY 4.0, simplified.

@@ -2,7 +2,7 @@
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, Group, Mesh, MeshStandardNodeMaterial } from 'three/webgpu';
 import type { Material, PerspectiveCamera } from 'three/webgpu';
 import { RAIL, RAIL_THICK, piers, type Deck } from './solid';
-import type { Bridge } from './concrete';
+import type { Bridge } from './square';
 import { raise, type Pair } from './fronts';
 import { Kit } from './kit';
 import type { Plot } from './plots';

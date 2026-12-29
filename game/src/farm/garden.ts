@@ -5,6 +5,7 @@
 import type { Bare } from '../land';
 import type { Pt } from '../land/valley/types';
 import type { Climb } from '../world/climbs';
+import type { PlaceId } from '../world/places';
 
 /** `full`, `ripe`: damp game hours until it is full size, and until it can be picked. `food`: how many you pick. `again`: damp hours to the next picking, for what keeps bearing. */
 type Crop = { name: string; full: number; ripe: number; food: number; again?: number };
@@ -30,7 +31,8 @@ const PLACES: { x: number; z: number; yaw: number; wild: ([CropId, number] | nul
   { x: 80.6, z: 47.2, yaw: 3.09, wild: [null, ['strawberry', 1], null, null] },
   { x: 5.2, z: -57.3, yaw: -1.76, wild: [null, null, ['carrot', 1], null] },
 ];
-export const newYards = (): Yard[] => PLACES.map(({ wild, ...y }, i) => ({
+/** Only Concrete has any yet. */
+export const newYards = (place: PlaceId = 'concrete'): Yard[] => (place === 'concrete' ? PLACES : []).map(({ wild, ...y }, i) => ({
   ...y, beds: wild.map((w, k): Bed => ({ ...inYard(y, (k % 2 ? 0.5 : -0.5) * APART, (k < 2 ? -0.5 : 0.5) * APART), yaw: y.yaw, seed: i * 10 + k + 1, wet: 0, crop: w ? w[0] : null, grown: w ? CROPS[w[0]].ripe * w[1] : 0 })),
 }));
 

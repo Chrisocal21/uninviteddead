@@ -71,3 +71,4 @@
 | Dec 29, 2026 | `hands-eat-drink-light` merged. On the branch `chest-lid`: camp chests open and show what is inside. Chris's two animation test files were tried on the game's bodies. |
 | Dec 29, 2026 | `chest-lid` merged. Chris does not want the walkers' scream. Stopped for the night with nothing half done. |
 | Dec 29, 2026 | On the branch `beat-and-climb`: the dead beat on doors and drag themselves in at windows, and the big map is ready as soon as you open it. |
+| Dec 29, 2026 | `beat-and-climb` merged. On the branch `rockport`: a second real place, and the road to it. Chris wants fishing, hunting and one trader for each town in the new areas. |

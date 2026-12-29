@@ -17,7 +17,7 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
   /** The next tab, or the one before. */
   const turn = (by: number) => { const all = tabs(testing); sure = null; label(); show(all[step(all.indexOf(last), by, all.length)]); heads.get(last)!.focus({ preventScroll: true }); };
   const buttons = new Map<Item, HTMLButtonElement>([['play', $<HTMLButtonElement>('#walk')]]);
-  let started = false, open: Page | null = null, sure: Item | null = null, save: number | null = null, now: Now | null = null, list: Entry[] = [], ready = false, pad: ((b: Button) => string) | null = null;
+  let started = false, open: Page | null = null, sure: Item | null = null, save: number | null = null, now: Now | null = null, list: Entry[] = [], ready = false, came = false, pad: ((b: Button) => string) | null = null;
 
   const label = () => { for (const e of list) { const b = buttons.get(e.id)!; b.textContent = sure === e.id ? e.sure! : e.label; b.classList.toggle('sure', sure === e.id); } };
   const press = (e: Entry) => {
@@ -34,7 +34,7 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
   };
   const line = (tag: string, text: string, into: HTMLElement) => { const e = document.createElement(tag); e.textContent = text; into.append(e); return e; };
   const draw = () => {
-    list = entries({ started, saved: save !== null }); sure = null;
+    list = entries({ started, saved: save !== null, came }); sure = null;
     go.replaceChildren(...list.map((e) => { const b = button(e.id); b.onclick = () => press(e); b.onblur = () => { if (sure === e.id) { sure = null; label(); } }; if (isPage(e.id)) b.setAttribute('aria-controls', 'page'); return b; }));
     label();
     cover.classList.toggle('paused', started); strip.hidden = !started;
@@ -94,8 +94,8 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
   });
   draw(); show(null);
   return {
-    /** The world is loaded. `hours`: when the save is from, or null. */
-    ready(hours: number | null) { ready = true; save = hours; draw(); const b = button('play'); b.disabled = false; b.focus({ preventScroll: true }); },
+    /** The world is loaded. `hours`: when the save is from, or null. `arrived`: you have just come in from another place. */
+    ready(hours: number | null, arrived = false) { ready = true; came = arrived; save = hours; draw(); const b = button('play'); b.disabled = false; b.focus({ preventScroll: true }); },
     saved(hours: number) { save = hours; },
     /** You went into the world, or came out of it. */
     playing(yes: boolean, look: () => Now) {

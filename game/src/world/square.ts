@@ -1,0 +1,31 @@
+/** What every place is made from: the file bake.py wrote for it, as streets, buildings and bridges. */
+import type { Pt, Road } from '../land/valley/types';
+import type { Clutter } from './clutter';
+import type { Layout } from '../land/valley/types';
+import { sdPolygon } from '../land/valley/geom';
+import { PLANS, type PlanName } from './plans';
+import { along, type Plot } from './plots';
+
+export type Bridge = { half: number; paint: number; a: { x: number; z: number; y: number }; b: { x: number; z: number; y: number } };
+export type Open = { plot: number; plan: PlanName };
+/** One place, ready to be built. */
+export type Area = { layout: Layout; plots: Plot[]; bridges: Bridge[]; open: Open[]; clutter: Clutter };
+type Baked = { roads: { kind: string; half: number; paint: number; points: number[][] }[]; bridges: { half: number; paint: number; a: number[]; b: number[] }[] };
+
+export const pts = (list: number[][]): Pt[] => list.map(([x, z]) => ({ x, z }));
+const end = ([x, z, y]: number[]) => ({ x, z, y });
+export const roadsOf = (data: Baked): Road[] => data.roads.map((r, i) => ({ name: `road ${i}`, kind: r.kind as 'paved' | 'gravel', half: r.half, paint: r.paint, points: pts(r.points) }));
+export const bridgesOf = (data: Baked): Bridge[] => data.bridges.map((b) => ({ half: b.half, paint: b.paint, a: end(b.a), b: end(b.b) }));
+/** The ground under a bridge, where no tree can grow up through the deck. */
+export const under = ({ half, a, b }: Bridge): Pt[] => {
+  const L = Math.hypot(b.x - a.x, b.z - a.z), nx = (-(b.z - a.z) / L) * half, nz = ((b.x - a.x) / L) * half;
+  return [{ x: a.x + nx, z: a.z + nz }, { x: b.x + nx, z: b.z + nz }, { x: b.x - nx, z: b.z - nz }, { x: a.x - nx, z: a.z - nz }];
+};
+export const plotAt = (plots: Plot[], x: number, z: number) => plots.findIndex((q) => sdPolygon({ x, z }, q.p) < 0);
+/** The way out at the back of a building you can go into, which stays clear. */
+export const backOf = (plots: Plot[], o: Open) => {
+  const q = plots[o.plot], n = q.sides.length, b = q.sides[(q.front + 2) % n], way = PLANS[o.plan](q.sides[q.front].L, q.sides[(q.front + 1) % n].L, q.door).back, t = b.L - (way.from + way.to) / 2;
+  return { from: along(b, t, 0.1), to: along(b, t, 4) };
+};
+/** What all real land has in common for the land's maker. */
+export const REAL = { size: 1600, floor: 0, rim: 0, base: 'meadow', unmown: true, ridges: [], areas: [], lake: { outline: [], depth: 0, level: 0 }, river: { points: [], width0: 0, width1: 0, depth: 0 } } satisfies Partial<Layout>;

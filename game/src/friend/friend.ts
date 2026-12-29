@@ -89,6 +89,8 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
     look() { mind.looking = true; chore = null; done.clear(); },
     /** Where their head is, for looking at them and for the dead. */
     eye,
+    /** In the truck with you from the start. */
+    board() { aboard = true; trek = false; },
     out(car: Pose) { if (!aboard) return; const p = onCar(car, DOOR.left, DOOR.ahead); out(ground.wallPush?.(p.x, p.z, 0.3, walker.y) || Math.abs(ground.heightAt(p.x, p.z, walker.y + 0.7) - walker.y) > 1.3 ? null : p, car.yaw + Math.PI / 2); o.door(); },
     /** How far off their steps are heard is up to who listens; this is how they move. */
     update(dt: number, you: You, foes: F[], truck: Truck | null) {
