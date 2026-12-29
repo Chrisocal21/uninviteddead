@@ -5,7 +5,7 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 28, 2026
-**Now:** M.6, the full window map with the view of where the game could grow. Built on the branch `big-map`, waiting for Chris. The companion's hold menu (H.18), doors (S.1), the pause menu with tabs (H.16) and the test tools (H.17) are merged. Next: the companion's own pack (H.19), planned in [COMPANION_AND_FOOD.md](COMPANION_AND_FOOD.md). G.1 (the game tunes its own graphics) and the controller (H.13) are merged; Chris has not said yet how either does on his gaming PC or with a real controller. Next, in the order Claude recommends in [WHATS_NEXT.md](WHATS_NEXT.md): quick wins if Chris picks any, taking over a house (Phase S), light at night (G.2), the map with the expansion view (M.6), the companion at the wheel (H.15), the tailgate workbench (8.6), a hidden trader (5.8). The companion's loot trips and jobs (H.14), and locks and lock picks (8.1c), can go in anywhere.
+**Now:** M.7, the page for tracing the town. Built on the branch `tracing`, waiting for Chris. The full window map (M.6), the companion's hold menu (H.18), doors (S.1), the pause menu with tabs (H.16) and the test tools (H.17) are merged. Next: the companion's own pack (H.19), planned in [COMPANION_AND_FOOD.md](COMPANION_AND_FOOD.md). G.1 (the game tunes its own graphics) and the controller (H.13) are merged; Chris has not said yet how either does on his gaming PC or with a real controller. Next, in the order Claude recommends in [WHATS_NEXT.md](WHATS_NEXT.md): quick wins if Chris picks any, taking over a house (Phase S), light at night (G.2), the map with the expansion view (M.6), the companion at the wheel (H.15), the tailgate workbench (8.6), a hidden trader (5.8). The companion's loot trips and jobs (H.14), and locks and lock picks (8.1c), can go in anywhere.
 **On hold:** fishing, hands (H.1b), playing together (H.4, not designed), [choosing a survivor and communities](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md) (a later system, nothing built; only the first companion was moved up, as H.14), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
 
 ## How far along
@@ -13,7 +13,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 | Done | Phase | What it is |
 |---|---|---|
 | 85% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD, menus, controller and test tools |
-| 68% | Phase M | The map |
+| 70% | Phase M | The map |
 | 45% | Phase G | Graphics: the game tunes itself, light at night, better effects |
 | 10% | Phase S | Taking over a house: doors, boards, and nights that can go wrong |
 | 6% | Phase 0 | Prove the trap maze is fun |
@@ -261,12 +261,15 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
 - The areas are ideas (`game/src/menu/region.ts`). Chris picks which comes first (M.4). Facts, distances and building counts for every place are in [LAND.md](LAND.md). The picture is made by `tools/map/region.py`.
 
 ### [ ] M.7 Trace the town properly
-Asked for by Chris, Dec 28, 2026: mapping software to trace every building better before opening more of them, and landmarks. Not started. Waits for his yes.
-- [ ] A tracing page that runs on localhost: the aerial photo and the shape of the land, with today's outlines on top. Drag corners, add or delete a building, draw roads and fences.
-- [ ] For each building: what sort it is, floors, roof, which sides have doors, whether you can go in, and whether it is a landmark
-- [ ] It saves a file that `tools/map/bake.py` reads, so nothing is copied by hand
-- [ ] Landmarks with a look of their own: cement silos, theatre, school, dam if it is inside the square. List in [LAND.md](LAND.md).
-- Claude recommends our own page over QGIS (free, open source): QGIS does more, but it is a big professional program and knows nothing about doors or open houses. Only public domain photos underneath, never Google or OpenStreetMap.
+Asked for by Chris, Dec 28, 2026: mapping software to trace every building better before opening more of them, and landmarks.
+- [ ] Chris has used it
+- **Built Dec 28, 2026: `localhost:3000/trace.html`,** on this computer only, never on the live site. The survey's outlines over a 2023 aerial photo (USDA, public domain). Move, add and remove corners, square them, move and turn a building, add or delete one. For each: what it is, floors, roof, front door, other doors, "I want to go inside", a landmark name, and a tick once it looks right, with a count of how many are left.
+- It refuses an outline the game could not stand: on a road, into another building, walls that cross. Undo, and unsaved changes survive closing the page.
+- **Where it goes:** `game/src/world/traced.json` holds only the differences and is laid over the survey's outlines (`traced.ts`). The first outlines are never touched. The game uses the shape, sort, floors, roof and front door. Other doors, "go inside" and landmark names are kept for later steps.
+- The seven buildings already open keep their shape: their rooms were made to fit.
+- The photo is not in Git. On another computer run `python tools/trace/photo.py` once.
+- [ ] Still to do: draw roads and fences there too. Roads are still in `tools/map/roads.py`.
+- [ ] Still to do: landmarks with a look of their own: cement silos, theatre, school, dam if it is inside the square. List in [LAND.md](LAND.md).
 
 ## Phase G: Graphics
 

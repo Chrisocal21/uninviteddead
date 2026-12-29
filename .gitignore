@@ -7,3 +7,5 @@ __pycache__
 # the drop folder stays on this computer; only its note is shared
 assets-inbox/*
 !assets-inbox/README.md
+# the aerial photo for the tracing page: `python tools/trace/photo.py` gets it
+tools/trace/photo/

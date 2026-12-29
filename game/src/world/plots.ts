@@ -2,7 +2,7 @@
 import { mulberry32 } from '../land/util/rng';
 import { sdPolygon } from '../land/valley/geom';
 import type { Pt, Road, Walk } from '../land/valley/types';
-import type { Building } from './concrete';
+import type { Building } from './traced';
 
 /** One wall, from `a` along (ux, uz). Outside is the way (-uz, ux). */
 export type Side = { a: Pt; c: Pt; L: number; ux: number; uz: number };
@@ -38,7 +38,8 @@ export function street(p: Pt, roads: Road[]) {
 }
 const near = (list: Pt[][], p: Pt, m: number) => list.filter((o) => o.some((q) => Math.abs(q.x - p.x) < m && Math.abs(q.z - p.z) < m));
 
-export function plotOf(b: Building, i: number, roads: Road[], others: Pt[][]): Plot {
+/** `i`: its number, which decides everything about it that is left to luck. */
+export function plotOf(b: Omit<Building, 'id'>, i: number, roads: Road[], others: Pt[][]): Plot {
   const p = wound(b.points), sides = sidesOf(p), seed = 7001 + i * 97, rng = mulberry32(seed), size = Math.abs(area(p)), round = near(others, p[0], 90);
   let front = 0, best = Infinity;
   sides.forEach((s, k) => {
@@ -47,13 +48,15 @@ export function plotOf(b: Building, i: number, roads: Road[], others: Pt[][]): P
     const score = d + (road?.kind === 'gravel' ? 9 : 0) - Math.min(s.L, 14) * 0.35 + (round.some((o) => sdPolygon(step, o) < 0.3) ? 60 : 0);
     if (score < best) { best = score; front = k; }
   });
+  if (b.front) { let d = Infinity; sides.forEach((s, k) => { const m = along(s, s.L / 2), far = Math.hypot(m.x - b.front!.x, m.z - b.front!.z); if (s.L >= 1.6 && far < d) { d = far; front = k; } }); } // the wall Chris chose
   const house = b.kind === 'house', shop = b.kind === 'shop', storey = house ? 2.75 : 3.6;
-  const floors = house ? (rng() < 0.35 && size > 70 && size < 260 ? 2 : 1) : shop && size < 700 && rng() < 0.5 ? 2 : 1;
+  const luck = house ? (rng() < 0.35 && size > 70 && size < 260 ? 2 : 1) : shop && size < 700 && rng() < 0.5 ? 2 : 1;
+  const floors = b.floors ?? luck;
   const floor = b.high + (house ? 0.25 : 0.15), L = sides[front].L;
   return {
     kind: b.kind, p, sides, size, seed, front, door: house && L > 5 ? L * (0.36 + 0.28 * rng()) : L / 2,
     floor, storey, floors, top: floor + storey * floors, low: b.low - 0.6,
-    roof: p.length === 4 && (house || size < 160) ? 'gable' : house ? 'hip' : 'flat',
+    roof: b.roof && (b.roof !== 'gable' || p.length === 4) ? b.roof : p.length === 4 && (house || size < 160) ? 'gable' : house ? 'hip' : 'flat',
   };
 }
 
