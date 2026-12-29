@@ -34,6 +34,7 @@ When a file says "Part 6", this table tells you where that is.
 | 7 | [MY_GAMES.md](docs/MY_GAMES.md) | What Chris has already built in his other games, and what to reuse |
 | | [WHATS_NEXT.md](docs/WHATS_NEXT.md) | Chris's next ideas and the recommended order: companion, controller, map and expansions, workbench, traders |
 | | [QUESTIONS_AND_IDEAS.md](docs/QUESTIONS_AND_IDEAS.md) | Questions for Chris and the details behind Phase S, taking over a house |
+| | [EARLY_GAME_ASSET_AUDIT.md](docs/EARLY_GAME_ASSET_AUDIT.md) | Every early-game model: what it is like, what is missing, and what really needs Meshy |
 | | [LAND.md](docs/LAND.md) | Research on the real land: every place, distances, building counts, landmarks, how far the game can grow |
 | | [STORY_BRIEF.md](docs/STORY_BRIEF.md) | What to paste into ChatGPT to work on the story |
 | | [COMPANION_AND_FOOD.md](docs/COMPANION_AND_FOOD.md) | The companion's menu, pack and jobs, meat by the part, and recipes: a plan, not built |

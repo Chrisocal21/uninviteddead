@@ -65,3 +65,4 @@
 | Dec 28, 2026 | `campfire` merged. On the branch `flashlight`: a flashlight on F. |
 | Dec 29, 2026 | `flashlight` merged. On the branch `headlights`: headlights that come on in the dark, and brake lights. |
 | Dec 29, 2026 | `headlights` merged. On the branch `muzzle-flash`: shots light up what is in front of you. |
+| Dec 29, 2026 | `muzzle-flash` merged. On the branch `asset-audit`: an audit of every early-game model for ChatGPT to review, before more Meshy credits are spent. |
