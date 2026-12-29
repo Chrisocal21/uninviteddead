@@ -32,6 +32,7 @@ When a file says "Part 6", this table tells you where that is.
 | 6 | [BUILD_NOTES.md](docs/BUILD_NOTES.md) | What was tested, speed limits, traps |
 | 7 | [PARTS_LIST.md](docs/PARTS_LIST.md) | Parts we can borrow, and the license rules |
 | 7 | [MY_GAMES.md](docs/MY_GAMES.md) | What Chris has already built in his other games, and what to reuse |
+| | [WHATS_NEXT.md](docs/WHATS_NEXT.md) | Chris's next ideas and the recommended order: companion, controller, map and expansions, workbench, traders |
 | | [TRUCK_PARTS.md](docs/TRUCK_PARTS.md) | Bolt-on parts for the vehicles, and the prompts for making them |
 | 8 | [DECISIONS.md](docs/DECISIONS.md) | What is decided and what is not |
 | 9 | [CREDITS.md](CREDITS.md) | Credits |

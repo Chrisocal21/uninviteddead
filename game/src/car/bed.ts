@@ -70,7 +70,7 @@ const BOXES: Record<Box, string> = { crate: 'crate', case: 'case', bag: 'bag' },
 export function choices(all: Stowed[], cell: number, pack: Pack, carry: Game | null, blade: boolean, lift: (g: Game | null) => void): Choice[] {
   const here = inCell(all, cell);
   if (carry) return spotFor(all, { game: carry }, cell) < 0 || loadOf(all) + weighs({ game: carry }) > LIMIT ? [] : [{ say: `lay the ${NATURE[carry.kind].name} in the bed`, act: () => { if (stow(all, { game: carry }, cell)) lift(null); return ''; } }];
-  const ids = [...new Set(pack.stacks.map((s) => s.id))], grown = ids.filter((id) => boxFor(id) === 'crate');
+  const ids = [...new Set(pack.stacks.map((s) => s.id))].filter((id) => item(id).kind !== 'part'), grown = ids.filter((id) => boxFor(id) === 'crate');
   /** From the pack into this box, or into a new one here. */
   const put = (what: ItemId[], name: string, box: Box): Choice => ({ say: `put ${name} in ${here ? 'the' : 'a'} ${BOXES[box]}`, act: () => {
     const into = here && 'box' in here ? here : { box, stacks: [] as Stack[] }; let went = 0, left = LIMIT - loadOf(all) - (here ? 0 : EMPTY[box]), heavy_ = false;

@@ -11,15 +11,17 @@ import { LEAP, MORNING, Needs, SWUNG, crowd, isNight, runners, sleepy } from './
 import { BY_HAND, BY_HATCHET, FIBER, GROWS, canMake, facing, lay, make, makings, rollBy, undergrowth, type Roll } from './camp/bedroll';
 import { createBedrolls } from './camp/bedrollView';
 import { LIMIT, butcher, cellAt, choices, heavy, loadOf, loadText, weighs, type Choice, type Game } from './car/bed';
-import { createBedView } from './car/bedView';
+import { createBedView, createBundles } from './car/bedView';
 import { carSolids, fromCar, onCar, panelAt, shut, sits, type Panel } from './car/car';
 import { createCarView } from './car/carView';
 import { Drive, STUCK, UNDER, inWay, knock, roadsUnder, stepOut } from './car/drive';
-import { lidAhead, rummage } from './car/glovebox';
+import { lidAhead, rummage, type Place } from './car/glovebox';
+import { Fitting, extra, isPart, soft as gentle, tough } from './car/parts';
+import { createFitView } from './car/fitView';
 import { createCarSounds } from './car/sounds';
 import { LOUD, Wiring } from './car/wires';
 import { createWiresView } from './car/wiresView';
-import { erase, keep, load, newCars, type Laid, type Save } from './save/save';
+import { ROOF, erase, keep, load, newCars, type Laid, type Save } from './save/save';
 import { FreeFly } from './land/camera/freefly';
 import { fpsMeter } from './fps';
 import { createLoadingBar } from './loadingBar';
@@ -51,7 +53,7 @@ import { bedNear, insideOf, isWall, spotBy, type Block } from './world/inside';
 import { deckOf, onDeck, piers, railPush, walls } from './world/solid';
 import { createTown } from './world/town';
 import { wornMaterial } from './world/worn';
-import { Euler, Quaternion, Vector3, type Object3D } from 'three/webgpu';
+import { Euler, Matrix4, Quaternion, Vector3, type Object3D } from 'three/webgpu';
 import { createHorde, type You } from './zombie/horde';
 import { BITE, HEARD } from './zombie/mind';
 import { Route } from './zombie/route';
@@ -141,7 +143,7 @@ async function main() {
   // the guns reload from the pack, which starts with a little
   const pack = new Pack(), using = new Use();
   for (const s of saved?.pack ?? ([{ id: 'rounds', n: 24 }, { id: 'shells', n: 4 }, { id: 'hunting', n: 1 }] as Stack[])) pack.add(s);
-  const arms = new Arms(pack.spare(), () => pack.blades()), gun = createViewmodel(await loadBlades()), effects = createEffects(floorAt), sounds = createGunSounds(), carSounds = createCarSounds(), wiresView = createWiresView($('wires'));
+  const arms = new Arms(pack.spare(), () => pack.blades()), gun = createViewmodel(await loadBlades()), effects = createEffects(floorAt), sounds = createGunSounds(), carSounds = createCarSounds(), wiresView = createWiresView($('wires')), fitView = createFitView($('fit'));
   if (saved) { Object.assign(arms.ammo, saved.ammo); if (isGun(saved.held) || pack.count(saved.held)) arms.id = saved.held; }
   const solids: Solid[] = [...PLOTS.filter((_, i) => !open.has(i)).map((q) => ({ points: q.p, y0: q.low, y1: q.top + (q.roof === 'flat' ? 0 : 1.2) })), ...blocks.map(({ s, b }) => ({ points: s.outline(b), y0: s.floor + b.y0, y1: s.floor + b.y1, wood: !isWall(b) })), ...pieces.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.layer !== 'concrete' })), ...junk];
   const world: World = { solids, heightAt: floorAt, trunksNear: valley.trunksNear };
@@ -185,7 +187,7 @@ async function main() {
   const needs = new Needs(), day = () => land.clock.day + 1, herds = new Herds({ ...valley, wallPush: (x, z, r) => push(x, z, r) }, land.clock.hour), animals = await createAnimals(herds.animals, valley.heightAt, tier);
   scene.add(animals.object);
   if (saved) { needs.food = saved.food; needs.water = saved.water; needs.energy = saved.energy; saved.beds.forEach((b, i) => { if (beds[i]) Object.assign(beds[i], b); }); }
-  const wornNow = await worn, truckViews = trucks.map((t) => { const bed = createBedView({ worn: wornNow, pile: garden.pile, bedroll: () => camps.copy('bedroll'), carcass: animals.carcass }), view = createCarView(bed); view.place(t.car, t.seat); bed.show(t.car.bed); scene.add(view.object); return { bed, view }; }), lying_ = new Map<Laid, Object3D>();
+  const wornNow = await worn, bundle = createBundles(), truckViews = trucks.map((t) => { const bed = createBedView({ worn: wornNow, pile: garden.pile, bedroll: () => camps.copy('bedroll'), carcass: animals.carcass }), view = createCarView(bed, { bundle, carcass: animals.carcass }); view.place(t.car, t.seat); view.rig(t.car); bed.show(t.car.bed); scene.add(view.object); return { bed, view }; }), lying_ = new Map<Laid, Object3D>();
   /** The animal over your shoulder, and what you see of it. */
   const ACROSS = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI / 2 - 0.12);
   let carry: Game | null = null, carried: Object3D | null = null;
@@ -200,7 +202,7 @@ async function main() {
     laid.push({ ...carry, x: at.x, y: Math.max(floorAt(at.x, at.z, player.y + 0.5), tops.topAt(at.x, at.z, player.y + 0.1), truckTops.topAt(at.x, at.z, player.y + 0.1)), z: at.z, yaw: player.yaw + Math.PI / 2 }); shoulder(null); showLaid(); sounds.scuff();
   };
   showLaid();
-  const free = () => !down && !fly && player.climbing === null && player.grounded && arms.reloading === null && arms.bashing === null;
+  const free = () => !fitting && !down && !fly && player.climbing === null && player.grounded && arms.reloading === null && arms.bashing === null;
   /** Places looked through already, and what did not fit in the pack. */
   const looked = new Map<string, Stack[]>(Object.entries(saved?.looked ?? {})), names = new Map(insides.flatMap((s) => s.blocks.map((b) => { const p = s.at(b.x0, b.d0); return [b, `${b.spot}:${p.x.toFixed(1)},${p.z.toFixed(1)}`] as const; }))), pockets = new Pockets(), carBy = carSpots(CLUTTER.items);
   /** Named by where it is, so a save still fits when more places are added. */
@@ -237,21 +239,29 @@ async function main() {
   const atTruck = (): Offer | null => {
     const { by, far } = nearest();
     if (ride) return atSeat();
-    if (far > 6 || fly || down || asleep) return null;
+    if (fitting || far > 6 || fly || down || asleep) return null;
     const { car: truck, opened, seat } = by;
     const flat = Math.cos(player.pitch), look = fromCar(truck, seat, { x: player.x, y: player.eyeY, z: player.z }, { x: -Math.sin(player.yaw) * flat, y: Math.sin(player.pitch), z: -Math.cos(player.yaw) * flat });
     if (opened.right && !carry) { const lid = lidAhead(look.eye, look.ahead, 2.2); if (lid !== null) return lidOffer(by); }
-    const part = panelAt(look.eye, look.ahead, 1.7, opened), cell = opened.tailgate ? cellAt(look.eye, look.ahead, 3.2, truck.bed) : null;
+    const part = panelAt(look.eye, look.ahead, 1.7, opened, !!truck.parts.roof), cell = opened.tailgate ? cellAt(look.eye, look.ahead, 3.2, truck.bed) : null;
     if (cell && (!part || cell.far <= part.far)) {
       const list = choices(truck.bed, cell.cell, pack, carry, pack.blades().length > 0, shoulder).map((c): Choice => ({ ...c, act: () => { const said = c.act(); truckViews[trucks.indexOf(by)].bed.show(truck.bed); if (!isGun(arms.id) && !pack.count(arms.id)) arms.id = 'pistol'; sounds.scuff(); return said; } }));
       return { key: `bed ${cell.cell}`, list, cell: cell.cell, also: `. Bed: ${loadText(truck.bed)}`, none: carry ? (loadOf(truck.bed) + weighs({ game: carry }) > LIMIT ? `The ${NATURE[carry.kind].name} is too much for it. Bed: ${loadText(truck.bed)}` : `There is no room for the ${NATURE[carry.kind].name} in the bed`) : `Nothing in your pack to load. Bed: ${loadText(truck.bed)}` };
     }
     if (!part) return null;
-    if (part.what === 'side') return { key: 'side', list: [], none: opened.tailgate ? '' : 'Open the tailgate to load the truck' };
-    const { what } = part, name = what === 'left' || what === 'right' ? 'door' : what;
-    return { key: what, list: [...(what === 'left' && !carry ? [{ say: 'get in', act: () => { getIn(by); return ''; } }] : []), { say: `${opened[what] ? 'shut' : 'open'} the ${name}`, act: () => swing(what, by) }] };
+    const tune: Choice[] = carry ? [] : [{ say: 'change its parts', act: () => { openFit(by); return ''; } }], first = pack.stacks.some((s) => isPart(s.id));
+    if (part.what === 'side') return { key: 'side', list: tune, also: opened.tailgate ? '' : '. Open the tailgate to load it', none: opened.tailgate ? '' : 'Open the tailgate to load the truck' };
+    if (part.what === 'roof') return carry ? null : { ...lidOffer(by, truck.roof, ROOF), key: 'roof' };
+    const { what } = part, rigging = (act: () => void) => () => { act(); truckViews[trucks.indexOf(by)].view.rig(truck); sounds.scuff(); return ''; };
+    if (what === 'hood' && truck.parts.hood && !opened.hood) {
+      if (carry) return { key: 'rack', list: truck.hood ? [] : [{ say: `lay the ${NATURE[carry.kind].name} on the hood rack`, act: rigging(() => { truck.hood = carry; shoulder(null); }) }], none: 'There is an animal on the hood rack already' };
+      const g = truck.hood, { name = '' } = g ? NATURE[g.kind] : {};
+      if (g) return { key: 'rack', list: [...(pack.blades().length ? [{ say: `butcher the ${name}`, act: () => { const got = butcher(g, pack); if (!got) return 'Your pack is full'; rigging(() => { truck.hood = null; })(); sounds.cut(); return got; } }] : []), { say: `lift the ${name} off`, act: rigging(() => { truck.hood = null; shoulder(g); }) }, ...tune] };
+    }
+    const name = what === 'left' || what === 'right' ? 'door' : what;
+    return { key: what, list: [...(first ? tune : []), ...(what === 'left' && !carry ? [{ say: 'get in', act: () => { getIn(by); return ''; } }] : []), { say: `${opened[what] ? 'shut' : 'open'} the ${name}`, act: () => swing(what, by) }, ...(first ? [] : tune)].sort((a, b) => Number(b.say === 'get in') - Number(a.say === 'get in')) };
   };
-  const lidOffer = ({ car }: Truck): Offer => ({ key: 'glovebox', list: rummage(car.box, pack).map((c): Choice => ({ ...c, act: () => { const said = c.act(); if (!isGun(arms.id) && !pack.count(arms.id)) arms.id = 'pistol'; sounds.scuff(); return said; } })), none: 'The glovebox is empty' });
+  const lidOffer = (by: Truck, all = by.car.box, at?: Place): Offer => ({ key: 'glovebox', list: rummage(all, pack, at).map((c): Choice => ({ ...c, act: () => { const said = c.act(); if (!isGun(arms.id) && !pack.count(arms.id)) arms.id = 'pistol'; truckViews[trucks.indexOf(by)].view.rig(by.car); sounds.scuff(); return said; } })), none: at ? 'The roof rack is empty' : 'The glovebox is empty' });
   /** From the seat you can reach the glovebox, once it has stopped. */
   const atSeat = (): Offer | null => {
     if (!ride || ride.wiring || !ride.drive.still) return null;
@@ -259,12 +269,33 @@ async function main() {
     const { eye, ahead: way } = fromCar(ride.t.car, ride.drive.sits, camera.position, ahead);
     return lidAhead(eye, way, 2) === null ? null : lidOffer(ride.t);
   };
+  /** The vehicle menu: you step back and see the whole truck, and try parts on it. */
+  type Fit = { t: Truck; menu: Fitting; eye: Vector3; way: Quaternion };
+  let fitting: Fit | null = null;
+  const openFit = (t: Truck) => {
+    if (!free() || ride || carry) return;
+    t.opened.hood = false; restand(); using.stop(); release(); stance.mode = 'stand';
+    const { car, seat } = t, at = (left: number, on: number, up: number) => { const p = onCar(car, left, on); return new Vector3(p.x, seat.y + on * seat.ahead + left * seat.across + up, p.z); }, mid = at(0, 0.5, 0.95), near = Math.sign(fromCar(car, seat, player, { x: 0, y: 0, z: 0 }).eye.x) || 1;
+    const spots = [near, -near].map((s) => { const e = at(s * 3, 4.9, 2.05); e.y = Math.max(e.y, floorAt(e.x, e.z) + 1.1); return e; }), eye = spots.find((e) => clear(e, at(0, 2.9, 1.4))) ?? spots[0];
+    // it stands to the right of the menu
+    const aim = mid.clone().sub(eye), left = new Vector3(aim.z, 0, -aim.x).normalize(), way = new Quaternion().setFromRotationMatrix(new Matrix4().lookAt(eye, mid.addScaledVector(left, 0.85), new Vector3(0, 1, 0)));
+    fitting = { t, menu: new Fitting(car, pack), eye, way }; easing = EASE; sounds.latch(true);
+  };
+  const closeFit = () => { if (!fitting) return; const { t } = fitting; fitting = null; easing = EASE; truckViews[trucks.indexOf(t)].view.rig(t.car); fitView.show(null, ''); sounds.latch(false); };
+  const fitHelp = () => { const k = (a: Action) => nameOf(settings.binds[a].find(Boolean) ?? ''), { menu } = fitting!; return `${k('forward')} and ${k('back')} for the slot, ${k('left')} and ${k('right')} for the part${menu.changed ? `. ${k('search')} to ${menu.trying ? 'fit it' : 'take it off'}` : ''}. ${k('leanRight')} to close`; };
+  const fits = () => {
+    const { t, menu } = fitting!;
+    if (tapped.has('leanRight') || down || t === ride?.t) return closeFit();
+    if (tapped.has('forward')) menu.move(-1); if (tapped.has('back')) menu.move(1); if (tapped.has('left')) menu.turn(-1); if (tapped.has('right')) menu.turn(1);
+    if (tapped.has('search') && menu.changed) { const { ok, say } = menu.apply(); say2(say); if (ok) carSounds.thud(3); }
+    truckViews[trucks.indexOf(t)].view.rig(t.car, menu.preview); fitView.show(menu, fitHelp());
+  };
   const roadAt = roadsUnder(CONCRETE.roads ?? []);
   const getIn = (t: Truck) => {
     if (ride || !free() || using.now || asleep) return;
     const drive: Drive = new Drive(t.car, {
       ...valley, heightAt: floorAt, wallPush: (x, z, r, feet) => push(x, z, r, feet, false), waterDepthAt: (x, z) => (deckAt(x, z, drive?.y ?? Infinity) > valley.heightAt(x, z) ? 0 : valley.waterDepthAt(x, z)),
-    }, (x, z) => (deckAt(x, z, drive.y) > -Infinity ? UNDER.road : roadAt(x, z) ?? (valley.waterDepthAt(x, z) > 0.03 ? UNDER.wet : UNDER.grass)), () => loadOf(t.car.bed) * 0.4536);
+    }, (x, z) => (deckAt(x, z, drive.y) > -Infinity ? UNDER.road : roadAt(x, z) ?? (valley.waterDepthAt(x, z) > 0.03 ? UNDER.wet : UNDER.grass)), () => (loadOf(t.car.bed) + extra(t.car)) * 0.4536);
     ride = { t, drive, engine: false, wiring: new Wiring(t.car.wired), turned: { yaw: 0, pitch: 0 }, bent: 0, door: EASE * 0.8, shown: 9, loud: 0, noisy: 0, fright: 0 };
     t.opened.left = true; t.opened.hood = false; stance.mode = 'stand'; stays.aim = false; stays.lean = 0; easing = EASE; sounds.latch(true); restand(); route.forget(t.car.x, t.car.z, 5);
   };
@@ -283,7 +314,7 @@ async function main() {
     quit(); player.place(at.x, at.z, t.car.yaw + Math.PI + turned.yaw, 0); if (!anyhow) easing = EASE; sounds.latch(true);
   };
   const wiresHelp = () => { const k = (a: Action) => nameOf(settings.binds[a].find(Boolean) ?? ''), w = ride!.wiring!; return w.cranking ? `Hold ${k('search')} until it catches. ${k('leanRight')} to get out` : `${k('left')} and ${k('right')} to choose. Hold ${k('search')} to twist${pack.count('screwdriver') ? ' with the screwdriver' : ''}. ${k('leanRight')} to get out`; };
-  const crashed = (v: number) => { carSounds.thud(v); feel.kick(-0.012 * Math.min(6, v), (Math.random() - 0.5) * 0.05); if (v > HARD) struck((v - HARD) * 4, 'You crashed'); };
+  const crashed = (v: number) => { carSounds.thud(v); feel.kick(-0.012 * Math.min(6, v), (Math.random() - 0.5) * 0.05); const hard = HARD + tough(ride!.t.car.parts); if (v > hard) struck((v - hard) * 4, 'You crashed'); };
   /** A moment at the wheel, or under it. */
   const riding = (dt: number, forward: number, strafe: number) => {
     const r = ride!, { t, drive } = r, car = t.car;
@@ -311,7 +342,7 @@ async function main() {
     const vx = drive.speed * Math.sin(car.yaw) + drive.slide * Math.cos(car.yaw), vz = drive.speed * Math.cos(car.yaw) - drive.slide * Math.sin(car.yaw), fast = Math.hypot(vx, vz);
     for (const one of horde.all) {
       const k = one.walker; if (!one.here || one.mind.state === 'dead' || Math.abs(k.y - drive.y) > 1.8 || !inWay(car, k.x, k.z, 0.3)) continue;
-      if (fast > 2.5) { const hit = knock(car, vx, vz, k.x, k.z); horde.runDown(one, hit.v, hit.spin); drive.slow(0.07); carSounds.thud(5); feel.kick(-0.02, (Math.random() - 0.5) * 0.03); } else { const q = rideTops.push(k.x, k.z, BODY, k.y); if (q) Object.assign(k, q); }
+      if (fast > 2.5) { const hit = knock(car, vx, vz, k.x, k.z); horde.runDown(one, hit.v, hit.spin); drive.slow(0.07 * gentle(car.parts)); carSounds.thud(5); feel.kick(-0.02, (Math.random() - 0.5) * 0.03); } else { const q = rideTops.push(k.x, k.z, BODY, k.y); if (q) Object.assign(k, q); }
     }
     if (fast > 4) for (const a of herds.animals) if (a.state !== 'dead' && Math.hypot(a.x - car.x, a.z - car.z) < 4 && inWay(car, a.x, a.z, 0.3)) { herds.strike(a, 999, car); drive.slow(a.kind === 'bear' ? 0.5 : a.kind === 'rabbit' ? 0 : 0.18); carSounds.thud(a.kind === 'rabbit' ? 2 : 7); }
     if (r.engine && (r.fright -= dt) <= 0) { r.fright = 1; herds.scare(car, 45); }
@@ -323,6 +354,7 @@ async function main() {
   /** The camera in the seat, and the way to and from it, so getting in and out is not a jump. */
   let easing = 0; const was_ = { p: new Vector3(), q: new Quaternion() }, begun = { p: new Vector3(), q: new Quaternion() }, aimed = new Euler(0, 0, 0, 'YXZ'), faced = new Quaternion();
   const sitting = () => {
+    if (fitting) { camera.position.copy(fitting.eye); camera.quaternion.copy(fitting.way); }
     if (!ride) return;
     const { object } = truckViews[trucks.indexOf(ride.t)].view, { turned, bent } = ride; object.updateMatrixWorld(true);
     camera.position.copy(SEAT).lerp(BENT, bent).applyMatrix4(object.matrixWorld);
@@ -334,7 +366,7 @@ async function main() {
     was_.p.copy(camera.position); was_.q.copy(camera.quaternion);
   };
   /** The truck, or the animal over your shoulder. These are done at once, and come before anything else there. */
-  const handy = (): Chore | null => { const t = atTruck(); if (t && (t.list.length || t.none)) return oneOf(t); if (ride) { const k = (a: Action) => nameOf(settings.binds[a].find(Boolean) ?? ''); if (!ride.wiring && ride.drive.strain > STUCK) return { hint: `Stuck. ${k('search')} to rock it free`, act: () => { if (ride!.drive.free()) { easing = EASE; carSounds.thud(3); } else say2('It will not move'); } }; return { hint: ride.wiring ? '' : ride.shown > 0 ? `${k('forward')} to go, ${k('back')} to brake and back up, ${k('left')} and ${k('right')} to steer, ${k('jump')} for the hand brake` : ride.drive.still ? `${k('leanRight')} to get out` : '' }; } return carry ? { hint: `${nameOf(settings.binds.search.find(Boolean) ?? '')} to set the ${NATURE[carry.kind].name} down`, act: setDown } : null; };
+  const handy = (): Chore | null => { if (fitting) return { hint: '' }; const t = atTruck(); if (t && (t.list.length || t.none)) return oneOf(t); if (ride) { const k = (a: Action) => nameOf(settings.binds[a].find(Boolean) ?? ''); if (!ride.wiring && ride.drive.strain > STUCK) return { hint: `Stuck. ${k('search')} to rock it free`, act: () => { if (ride!.drive.free()) { easing = EASE; carSounds.thud(3); } else say2('It will not move'); } }; return { hint: ride.wiring ? '' : ride.shown > 0 ? `${k('forward')} to go, ${k('back')} to brake and back up, ${k('left')} and ${k('right')} to steer, ${k('jump')} for the hand brake` : ride.drive.still ? `${k('leanRight')} to get out` : '' }; } return carry ? { hint: `${nameOf(settings.binds.search.find(Boolean) ?? '')} to set the ${NATURE[carry.kind].name} down`, act: setDown } : null; };
   /** A dead animal at your feet: one you shot, or one you set down. */
   const downed = (): Offer | null => {
     const shot = herds.fallen(player, 1.9), l = shot ? null : laid.find((q) => Math.hypot(q.x - player.x, q.z - player.z) < 1.7 && Math.abs(q.y - player.y) < 1.2), g: Game | null = shot ?? l ?? null;
@@ -462,7 +494,7 @@ async function main() {
   });
   const clear = (a: Vec, b: Vec) => { const x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, L = Math.hypot(x, y, z) || 1; return !cast(a, { x: x / L, y: y / L, z: z / L }, L - 0.3, world); };
   let health = saved?.health ?? 100, calm = 0, down = 0, shotNow = false;
-  const struck = (bite: number, end: string) => { if (asleep) return; using.stop(); ride?.wiring?.stop(); health -= bite; calm = 0; sounds.thump(); feel.kick(-0.07, (Math.random() - 0.5) * 0.16); if (health <= 0 && !down) { down = 3; sign(end); } };
+  const struck = (bite: number, end: string) => { if (asleep) return; using.stop(); closeFit(); ride?.wiring?.stop(); health -= bite; calm = 0; sounds.thump(); feel.kick(-0.07, (Math.random() - 0.5) * 0.16); if (health <= 0 && !down) { down = 3; sign(end); } };
   const you: You = { x: 0, y: 0, z: 0, eye: camera.position, facing: ahead, loud: 0, down: false };
   const horde = await createHorde({
     ground: groundFor, under: groundFor(() => player, false), route, open: clear,
@@ -519,15 +551,15 @@ async function main() {
   /** 0 to 1: how far the gun is up after a run or a climb. `early`: a pull of the trigger that is waiting for that. */
   let up = 1, early = 0, still = 0;
   const shoot = (dt: number) => {
-    gun.object.visible = !fly && !down && !filming() && !carry && !ride; // the menus show only the place
+    gun.object.visible = !fly && !down && !filming() && !carry && !ride && !fitting; // the menus show only the place
     if (carry && (down || wants.fire || wants.bash || wants.pick)) setDown(); // you need your hands
     if (carry && carried) {
       nothing();
       const big = carry.kind !== 'rabbit'; carried.visible = !fly && !filming(); // across your arms, along the bottom of what you see
       carried.quaternion.copy(camera.quaternion).multiply(ACROSS); carried.position.set(big ? 0.12 : 0.2, big ? -0.98 : -0.5, big ? -0.85 : -0.6).applyQuaternion(camera.quaternion).add(camera.position);
     }
-    if (ride) nothing();
-    dot.hidden = fly !== null || (ride !== null && !atSeat());
+    if (ride || fitting) nothing();
+    dot.hidden = fly !== null || fitting !== null || (ride !== null && !atSeat());
     if (fly || down) { nothing(); early = 0; if (fly) return; }
     camera.getWorldDirection(ahead);
     const blade = !isGun(arms.id), near = blade ? null : cast(camera.position, ahead, CLOSE, world), tucked = near ? Math.min(1, (CLOSE - near.distance) / 0.5) : 0, 
@@ -568,13 +600,13 @@ async function main() {
     const v = STOPS[i];
     if (!v) return;
     const pose = viewpointPose(v, valley);
-    fly = null; quit();
+    fly = null; closeFit(); quit();
     player.place(v.pos.x, v.pos.z, pose.yaw, pose.pitch);
     look(); camera.getWorldDirection(ahead); meet(); horde.begin(you);
     sign(v.name);
   };
   const toggleFly = () => {
-    if (ride) return;
+    if (ride || fitting) return;
     if (!fly) { fly = new FreeFly({ x: player.x, y: player.eyeY + 2, z: player.z }, player.yaw, player.pitch); return sign('Flying'); }
     const { pos: { x, z }, yaw, pitch } = fly, dry = valley.waterDepthAt(x, z) <= DEEP, spot = push(x, z, BODY) ?? { x, z };
     player.place(dry ? spot.x : player.x, dry ? spot.z : player.z, yaw, pitch);
@@ -594,6 +626,7 @@ async function main() {
     const a = actionOf(settings.binds, code);
     if (!a) return;
     tapped.add(a);
+    if (fitting) return; // the vehicle menu has the keys
     if (a === 'leanRight' && ride) return getOut();
     if (a === 'swap' && ride?.wiring) return ride.wiring.move(1);
     if (a === 'double' && ride) return;
@@ -629,7 +662,7 @@ async function main() {
   let wheeled = 0;
   document.addEventListener('wheel', (e) => { if (playing() && e.deltaY && e.timeStamp - wheeled > 250) { wheeled = e.timeStamp; press(e.deltaY > 0 ? 'WheelDown' : 'WheelUp'); } }, { passive: true });
   document.addEventListener('mousemove', (e) => {
-    if (!playing()) return;
+    if (!playing() || fitting) return;
     const { mouse, aimMouse } = settings.ways, speed = LOOK * mouse * (fly ? 1 : 1 + (aimMouse - 1) * gun.aim());
     if (fly) { turn.yaw -= e.movementX * speed; turn.pitch -= e.movementY * speed; } else if (ride) { const { turned } = ride; turned.yaw = Math.max(-2.5, Math.min(2.5, turned.yaw - e.movementX * speed)); turned.pitch = Math.max(-1.1, Math.min(1.1, turned.pitch - e.movementY * speed)); } else player.look(e.movementX * speed, e.movementY * speed);
   });
@@ -710,6 +743,10 @@ async function main() {
       riding(dt, forward, strafe);
       feel.wish(dt, 0, 0); feel.aim(dt, 0, 1, 0, 0, 0, null); feel.update(dt, 0, true, false, player.y);
       look(); settle(dt);
+    } else if (fitting) {
+      if (playing() || live.on) fits();
+      player.speed = 0; player.running = false; feel.wish(dt, 0, 0); feel.aim(dt, 0, 1, 0, 0, 0, null); feel.update(dt, 0, true, false, player.y);
+      look(); settle(dt);
     } else {
       feel.wish(dt, forward, strafe);
       wants.aim = ways.aim === 'press' ? stays.aim : on('aim');
@@ -752,7 +789,7 @@ async function main() {
   cover.classList.add('ready');
   bar.done();
   menu.ready(saved?.hours ?? null);
-  if (import.meta.env.DEV) Object.assign(window, { ud: { film: AT_HOME, getIn, getOut, ride: () => ride, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = figures(groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
+  if (import.meta.env.DEV) Object.assign(window, { ud: { film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getOut, ride: () => ride, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = figures(groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
   await land.compileRest();
 }
 

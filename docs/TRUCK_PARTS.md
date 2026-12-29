@@ -1,6 +1,6 @@
 # Truck parts
 
-*The plan for parts you bolt on to the El Cajon, and the prompts for making them. Chris's idea, Dec 28, 2026. Nothing here is built yet: task 8.5 in [PHASE_TRACKER.md](PHASE_TRACKER.md).*
+*The plan for parts you bolt on to the El Cajon, and the prompts for making them. Chris's idea, Dec 28, 2026. Task 8.5 in [PHASE_TRACKER.md](PHASE_TRACKER.md). The front, hood and roof slots work in the game, with shapes made in code standing in for the Meshy ones. The rest is not built.*
 
 ## How it works in the game
 
@@ -21,9 +21,20 @@
 | Sides | Side steps, fuel can holders | Climb in the bed faster; carry fuel, once there is fuel |
 | Rear | Spare wheel carrier, hitch | The trailer hooks on here (8.4, a later DLC) |
 
+## In the game now
+
+| Part | Slot | Weighs | What it does |
+|---|---|---|---|
+| Bull bar | Front | 45 lb | Hitting the dead slows you half as much |
+| Ram bumper | Front | 120 lb | Hitting them hardly slows you, and crashes hurt you less |
+| Hood rack | Hood | 30 lb | Carries one whole deer, boar or rabbit |
+| Roof rack | Roof | 50 lb | Holds six kinds of things, other parts too |
+
+Parts, and what is on the racks, slow the truck, but do not count against the 350 lb the bed carries. Chris can change any of these numbers.
+
 ## Already ours, from Project Baja
 
-`ACC_BullBar`, `ACC_LightBar`, `ACC_RoofRack`, `ACC_SpareCarrier`, `KIT_LIGHT_BumperPods`, `KIT_LIGHT_RearBar`, `KIT_ROOF_JerryCans`, `KIT_ROOF_RoundLights` and `STAGE2_PART_002_FrontTubeBumper`. They are simple and light, and sized for a small car. Good enough to build the slots with, then swapped for better ones. Keep the light bar and the spare carrier; no need to order those.
+`ACC_BullBar`, `ACC_LightBar`, `ACC_RoofRack`, `ACC_SpareCarrier`, `KIT_LIGHT_BumperPods`, `KIT_LIGHT_RearBar`, `KIT_ROOF_JerryCans`, `KIT_ROOF_RoundLights` and `STAGE2_PART_002_FrontTubeBumper`. They are simple and light, and sized for a small car. They were too small and thin to stretch to the El Cajon, so the bull bar and roof rack were made again at its size, starting from their shapes. Keep the light bar and the spare carrier; no need to order those.
 
 ## Make these six first
 
