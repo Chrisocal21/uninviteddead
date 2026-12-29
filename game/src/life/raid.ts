@@ -4,8 +4,10 @@ export const EVERY = 5;
 /** The day on which the night that is on now began, or the coming one's by day. */
 export const nightOf = (hours: number) => Math.floor((hours - DAWN) / 24) + 1;
 export const isBig = (night: number) => night > 0 && night % EVERY === 0;
-/** How many come. */
-export const sizeOf = (night: number) => 10 + 4 * (night / EVERY);
+/** How many come. `tier`: how many hordes you have cleared. Only getting through one does not make the next one bigger. */
+export const sizeOf = (tier: number) => 14 + 4 * tier;
+/** For saves from before clears were counted: as if every one you got through was a clear, so the next is as big as it was going to be. */
+export const tierOf = (stood: number) => Math.floor(stood / EVERY);
 /** Nights until the next, 0 for tonight. */
 export const until = (night: number) => (EVERY - (night % EVERY)) % EVERY;
 export const warning = (night: number) => ['The horde comes tonight', 'The horde comes tomorrow night'][until(night)] ?? '';
@@ -15,7 +17,11 @@ export class Raid {
   /** Still to turn up, and whether it is going on. */
   coming = 0; on = false;
   /** `stood`: the last big night you got through. */
-  constructor(public stood = 0, /** How big they are, against usual. */ public big = 1) {}
+  constructor(public stood = 0, /** How big they are, against usual. */ public big = 1, /** How many you have cleared. */ public tier = 0) {}
+  /** So many of them turned up. */
+  came(n = 1) { this.coming -= n; }
+  /** So many of them lost you, still on their feet: they will be back. Running away is not a clear. */
+  lost(n = 1) { if (this.on) this.coming += n; }
   /** You cannot sleep before it, nor through it. */
   waits(hours: number) { const n = nightOf(hours); return isBig(n) && n > this.stood && sleepy(((hours % 24) + 24) % 24); }
   /** What just happened, if anything did. `standing`: how many are about. */
@@ -23,11 +29,11 @@ export class Raid {
     const n = nightOf(hours), hour = ((hours % 24) + 24) % 24;
     if (this.on) {
       if (n > this.night) { this.end(); return 'dawn'; }
-      if (this.coming <= 0 && standing === 0) { this.end(); return 'cleared'; }
+      if (this.coming <= 0 && standing === 0) { this.end(); this.tier++; return 'cleared'; }
       return null;
     }
     if (!isBig(n) || n <= this.stood || !dark(hour)) return null;
-    this.on = true; this.night = n; this.coming = Math.round(sizeOf(n) * this.big); return 'starts';
+    this.on = true; this.night = n; this.coming = Math.max(0, Math.round(sizeOf(this.tier) * this.big) - standing); return 'starts'; // whoever is about already is part of it
   }
   private night = 0;
   private end() { this.on = false; this.coming = 0; this.stood = this.night; }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cabin } from '../src/build/house';
-import { STOREY, at, into, pack, unpack, type Piece } from '../src/build/pieces';
-import { STRENGTH, doorBetween, flight, mend, mends, refund, siegeOf, strike } from '../src/build/siege';
+import { COSTS, STOREY, at, into, pack, unpack, type Piece } from '../src/build/pieces';
+import { STRENGTH, doorBetween, flight, mend, mends, panes, refund, siegeOf, strike } from '../src/build/siege';
 import { standOf } from '../src/build/stand';
 import { Route } from '../src/zombie/route';
 import { BLOW, choose, gapes, risk, stand } from '../src/world/ways';
@@ -50,6 +50,13 @@ describe('the dead and a base', () => {
 });
 describe('mending and taking down', () => {
   it('costs more the worse it is, and makes it whole', () => { const w = base().find((p) => p.kind === 'wall' || p.kind === 'window')!; w.kind = 'wall'; expect(mends(w)).toBeNull(); w.hurt = 30; expect(mends(w)).toEqual({ plank: 0, nails: 1 }); w.hurt = 280; expect(mends(w)).toEqual({ plank: 1, nails: 2 }); mend(w); expect(mends(w)).toBeNull(); });
+  it('never costs more than taking it down and putting up a new one', () => {
+    for (const kind of ['wall', 'window', 'door', 'foundation'] as const) for (const gone of kind === 'window' || kind === 'door' ? [false, true] : [false]) for (let k = 0; k < 20; k++) {
+      const p = { ...base()[0], kind, hurt: (STRENGTH[kind]! * k) / 20, ...(gone ? { gone } : {}) }, back = refund(p), m = mends(p) ?? { plank: 0, nails: 0 };
+      expect(COSTS[kind].plank - back.plank).toBeGreaterThanOrEqual(m.plank); expect(COSTS[kind].nails - back.nails).toBeGreaterThanOrEqual(m.nails); expect(back.plank).toBeGreaterThanOrEqual(0); if (!k && !gone) expect(back).toEqual(COSTS[kind]);
+    }
+    expect(refund({ ...base()[0], kind: 'window', gone: true })).toEqual({ plank: 1, nails: 3 });
+  });
   it('gives back no more than what is left of it', () => { const w = base().find((p) => p.kind === 'door')!; expect(refund(w)).toEqual({ plank: 3, nails: 5 }); w.hurt = 80; expect(refund(w)).toEqual({ plank: 1, nails: 2 }); w.gone = true; expect(refund(w)).toEqual({ plank: 0, nails: 0 }); mend(w); expect(w.gone).toBeUndefined(); });
   it('is kept in a save, and old saves have none', () => { const all = base(); all[5].hurt = 40; all[6].gone = true; const back = unpack(JSON.parse(JSON.stringify(pack(all)))); expect(back[5].hurt).toBe(40); expect(back[6].gone).toBe(true); expect(back[4].hurt).toBeUndefined(); expect(unpack(pack(all).map((r) => r.slice(0, 11)))[5].hurt).toBeUndefined(); });
 });
@@ -60,4 +67,20 @@ describe('living in it', () => {
     all.splice(all.findIndex((p) => p.kind === 'wall' || p.kind === 'window'), 1); expect(keeps()).toBe('open');
   });
   it('lets your companion through its shut doors', () => { const all = base(), d = all.find((p) => p.kind === 'door')!, out = at(d, 0, 4), within = at(d, 0, -2), b = doorBetween(all, out, within, () => true)!; expect(b.piece).toBe(d); expect(b.side(out)).toBeGreaterThan(0); expect(b.side(within)).toBeLessThan(0); expect(doorBetween(all, out, at(d, 1, 5), () => true)).toBeNull(); d.open = true; expect(doorBetween(all, out, within, () => true)).toBeNull(); });
+});
+describe('an open way in', () => {
+  it('always wins, however many are at it, unless it cannot be got to', () => {
+    const all = base(), win = all.find((p) => p.kind === 'window')!; win.gone = true; const s = siegeOf(all, flat), ways = s.ways(null, s.roomAt(IN)), pick = (n: number) => choose(ways, { x: 0, z: 12 }, (w) => (w.piece === win ? n : 0))!.way.piece;
+    for (const n of [0, 1, 2, 5, 11]) expect(pick(n)).toBe(win); expect(pick(Infinity)).not.toBe(win);
+  });
+  it('shares them out when there are two', () => {
+    const all = base(), door = all.find((p) => p.kind === 'door')!, win = all.find((p) => p.kind === 'window')!; door.open = true; win.gone = true; const s = siegeOf(all, flat), ways = s.ways(null, s.roomAt(IN)), n = new Map<unknown, number>();
+    for (let i = 0; i < 12; i++) { const { way } = choose(ways, { x: 0, z: 12 }, (w) => n.get(w.piece) ?? 0)!; expect(gapes(way)).toBe(true); n.set(way.piece, (n.get(way.piece) ?? 0) + 1); } expect(n.size).toBe(2);
+  });
+  it('at most two at a shut one', () => { const s = siegeOf(base(), flat); expect(choose(s.ways(null, s.roomAt(IN)), { x: 0, z: 12 }, () => 2)).toBeNull(); });
+});
+describe('a shot through a window of the kit', () => {
+  const all = base(), win = all.find((p) => p.kind === 'window')!, out = { x: Math.sin(win.yaw), y: 0, z: Math.cos(win.yaw) }, c = at(win, 0, 3), eye = { x: c.x, y: win.y + 1.5, z: c.z }, d = { x: -out.x, y: 0, z: -out.z };
+  it('meets the glass, from outside and in, and only within range', () => { const [g] = panes(all, eye, d, 20); expect(g.p).toBe(win); expect(g.t).toBeGreaterThan(3); expect(g.t).toBeLessThan(3.3); expect(panes(all, eye, d, 2)).toEqual([]); const q = at(win, 0, -2); expect(panes(all, { x: q.x, y: win.y + 1.5, z: q.z }, out, 9)[0].p).toBe(win); });
+  it('misses it over, under and beside the hole, and once it is broken', () => { for (const y of [0.5, 2.4]) expect(panes([win], { ...eye, y: win.y + y }, d, 20)).toEqual([]); const q = at(win, 0.8, 3); expect(panes([win], { x: q.x, y: eye.y, z: q.z }, d, 20)).toEqual([]); expect(panes([{ ...win, gone: true }], eye, d, 20)).toEqual([]); });
 });

@@ -371,14 +371,14 @@ Chris's plan from Dec 28, 2026, in full in [GRAPHICS.md](GRAPHICS.md). In this o
 
 ## Phase S: Taking over a house
 
-Chris, Dec 28, 2026: walk into a house and take it over, like 7 Days to Die, board up the windows, and later lock it like in Rust. Details and numbers to try are in [QUESTIONS_AND_IDEAS.md](QUESTIONS_AND_IDEAS.md), Part 3. The questions there marked "For Chris" are asked when a step needs them. Not started.
+Chris, Dec 28, 2026: walk into a house and take it over, like 7 Days to Die, board up the windows, and later lock it like in Rust. Details and numbers to try are in [QUESTIONS_AND_IDEAS.md](QUESTIONS_AND_IDEAS.md), Part 3. The questions there marked "For Chris" are asked when a step needs them. Much of it is built and waits for Chris: see each step.
 
 - [ ] S.1 Doors that open and shut. Shut, nothing gets through, sees through or shoots through. The companion uses them too, and they are saved.
   - **Built Dec 28, 2026, waiting for Chris:** the front and back doors of all seven buildings you can go into. Look at one and press G. In a new game front doors stand open and back doors are shut. It will not shut on somebody. The companion opens one on the way to you and shuts it behind you both.
   - **Until S.2, a shut house is completely safe:** the dead stand against the door and cannot break it. Windows are still open holes, so they can see you through them.
   - Rules in `world/doors.ts`, drawing in `world/doorsView.ts`, tests in `tests/doors.test.ts`. Doors between rooms are not in yet.
 - [ ] S.2 The dead break in: they go for an open way first, then the weakest spot. **Built Dec 28, 2026, waiting for Chris:**
-  - Shut out, they walk round the house to a hole, or to whatever gives first, two at most to a door or window. One of them needs about 20 seconds for a door and 12 for a board. Their banging brings others from 40 m.
+  - Shut out, they walk round the house to a hole, or to whatever gives first, two at most to a shut door or window. At an open one the rest wait their turn (Dec 29, 2026: an open way always wins, rule 2). One of them needs about 20 seconds for a door and 12 for a board. Their banging brings others from 40 m.
   - Windows have glass now, except two in each building. It breaks in one hit. They climb in over the sill in 2 seconds, and you can hit them while they do. You can climb out and in too.
   - By day they give up after 40 seconds. By night they do not.
   - **How it looks, built Dec 29, 2026, and merged:** they walk right up to the wood, two side by side, and beat on it with both fists, one hand after the other, or a shoulder. With one or two boards up at a broken window they put an arm through the gap. The door jumps at every blow and hangs more crooked the weaker it gets, boards jump, splinters fly and glass falls out.
@@ -430,7 +430,7 @@ No new production art. No story. No valley. A flat test yard, gray shapes and on
 - **Do not copy `assets-library`.** It is about 1 GB, and some of it has no written source.
 - Before any public commit, inventory each copied asset and its exact source, applicable license/redistribution terms and attribution. Copy only verified assets; use gray placeholders for unverified ones. Do not assume a file is cleared merely because it is already in a PFS game.
 - Keep `game/LICENSE` and `game/licenses`. Bring the matching lines from its `CREDITS.md` only for the files actually copied. If an asset cannot be verified, report it and leave it out.
-- Change the displayed title to **Uninvited Dead**, the port to 3002, and every save key to a stable `uninvited-dead:` namespace. The list is in Part 6. Title availability is still pending; do not call it cleared.
+- Change the displayed title to **Uninvited Dead**, the port to 3000, and every save key to a stable `uninvited-dead:` namespace. The list is in Part 6. Title availability is still pending; do not call it cleared.
 - **Done when:** the verified copy runs and plays like the necessary Least Concern base, a save here does not show up there, and an asset inventory exists for the files brought over.
 
 ### [ ] 0.2 The test yard
@@ -480,7 +480,7 @@ No new production art. No story. No valley. A flat test yard, gray shapes and on
 
 - **Built Dec 28, 2026, merged by Chris:** under the clock, "More dead in 12:30" by day, red for the last two hours, and "Dawn in 8:15" at night. A game hour is a real minute, so it reads as real minutes and seconds.
 - It counts to nightfall (20:30), when more of the dead really do come. There is no scheduled horde yet.
-- [ ] Point it at the real horde, every fifth night. **Built Dec 28, 2026, waiting for Chris:** on night 5, 10 and so on they all know where you are, 14 the first time and 4 more each time after, 12 at once. No sleeping until the last one falls or dawn comes. The countdown says "The horde in". Rules in `life/raid.ts`. The test menu can start one.
+- [ ] Point it at the real horde, every fifth night. **Built Dec 28, 2026, waiting for Chris:** on night 5, 10 and so on they all know where you are, 14 the first time and 4 more after each one you clear, 12 at once. Lasting until dawn does not make the next one bigger (rule 10), and running away is not a clear. No sleeping until the last one falls or dawn comes. The countdown says "The horde in". Rules in `life/raid.ts`. The test menu can start one.
 - Rules in `life/needs.ts` (`turn`, `leftText`), tests in `tests/life.test.ts`.
 
 ### [ ] 0.8 Review
@@ -674,3 +674,8 @@ Still in the yard. Do not start until Phase 0 passes.
 
 - [claude to codex]
 - [codex to claude]
+- [claude] Dec 29, 2026, fixes on the branch `claude/quirky-darwin-fj3gwc`, waiting for Chris to play it:
+  - Horde: outrunning it no longer clears it. Only a clear raises the tier. Those about at nightfall count toward it. The game keeps itself at nightfall and when it is over, never in between, and the road out is shut meanwhile.
+  - Open ways in always win. Broken glass is no longer free. Kit windows break when you shoot or hit them.
+  - What does not fit in your pack lies at your feet.
+  - Speed: walls are filed by squares for every line of sight, and far bodies are posed less often. Needs F9 on the laptop.

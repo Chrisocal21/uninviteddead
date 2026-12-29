@@ -1,3 +1,4 @@
+import { posing } from '../src/zombie/gait';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MEMORY, Mind, canSee, struck, type Sense } from '../src/zombie/mind';
@@ -74,3 +75,5 @@ describe('the zombie files', () => {
     }
   });
 });
+
+it('bodies are posed every frame near by and less often far off or out of sight', () => { expect([5, 30, 80].map((d) => posing(d, true))).toEqual([1, 2, 3]); expect([5, 30, 80].map((d) => posing(d, false))).toEqual([3, 3, 6]); });

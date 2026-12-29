@@ -39,11 +39,11 @@ describe('the ways in', () => {
 });
 
 describe('where the dead go', () => {
-  it('take a hole before anything else, then the weakest, and no more than two at one', () => {
+  it('take a hole before anything else, then the weakest, and no more than two at a shut one', () => {
     const all = of(fresh()); for (const w of all) { if (w.door) w.door.open = false; w.glass = !w.door; w.boards = w.door ? 0 : 1; }
     const from = stand(all[0], true), hole = all.findLast((w) => !w.door)!; hole.glass = false; hole.boards = 0;
-    expect(weakest(all, from, none)).toBe(hole); expect(weakest(all, from, (w) => (w === hole ? 2 : 0))).not.toBe(hole); expect(weakest(all, from, () => 2)).toBeNull();
-    work(hole, 'board'); for (const w of all) if (w.door) w.boards = 3; const next = weakest(all, from, none)!; expect(next.door).toBeNull();
+    expect(weakest(all, from, none)).toBe(hole); expect(weakest(all, from, (w) => (w === hole ? 5 : 0))).toBe(hole); expect(weakest(all, from, () => 2)).toBe(hole); expect(weakest(all, from, (w) => (w === hole ? Infinity : 0))).not.toBe(hole);
+    work(hole, 'board'); for (const w of all) if (w.door) w.boards = 3; const next = weakest(all, from, none)!; expect(next.door).toBeNull(); expect(weakest(all, from, () => 2)).toBeNull();
   });
   it('walk round the house and never through it', () => {
     for (const s of insides) for (const w of of(fresh(), insides.indexOf(s))) for (const v of of(fresh(), insides.indexOf(s))) {
@@ -65,13 +65,21 @@ describe('sleeping', () => {
 
 describe('the big night', () => {
   it('is every fifth, counted by when the night began, and grows', () => {
-    expect(nightOf(8)).toBe(1); expect(nightOf(24 + 2)).toBe(1); expect(nightOf(24 + 5)).toBe(2); expect([1, 4, 5, 6, 10].map(isBig)).toEqual([false, false, true, false, true]); expect(sizeOf(10)).toBeGreaterThan(sizeOf(5)); expect(until(5)).toBe(0); expect(until(3)).toBe(2); expect(warning(4)).toContain('tomorrow'); expect(warning(2)).toBe('');
+    expect(nightOf(8)).toBe(1); expect(nightOf(24 + 2)).toBe(1); expect(nightOf(24 + 5)).toBe(2); expect([1, 4, 5, 6, 10].map(isBig)).toEqual([false, false, true, false, true]); expect([0, 1, 2].map(sizeOf)).toEqual([14, 18, 22]); expect(until(5)).toBe(0); expect(until(3)).toBe(2); expect(warning(4)).toContain('tomorrow'); expect(warning(2)).toBe('');
   });
   it('starts at nightfall, ends when the last one falls, and does not come back that night', () => {
-    const r = new Raid(), dusk = 4 * 24 + 20.5; expect(r.update(dusk - 1, 5)).toBeNull(); expect(r.waits(dusk - 1)).toBe(true); expect(r.update(dusk + 0.1, 5)).toBe('starts'); expect(r.coming).toBe(sizeOf(5));
+    const r = new Raid(), dusk = 4 * 24 + 20.5; expect(r.update(dusk - 1, 5)).toBeNull(); expect(r.waits(dusk - 1)).toBe(true); expect(r.update(dusk + 0.1, 5)).toBe('starts'); expect(r.coming).toBe(sizeOf(0) - 5);
     r.coming = 0; expect(r.update(dusk + 1, 3)).toBeNull(); expect(r.update(dusk + 2, 0)).toBe('cleared'); expect(r.update(dusk + 3, 0)).toBeNull(); expect(r.waits(dusk + 3)).toBe(false); expect(r.stood).toBe(5);
   });
   it('ends at dawn if you only lasted it out', () => { const r = new Raid(); r.update(4 * 24 + 23, 0); expect(r.update(5 * 24 + 4, 9)).toBeNull(); expect(r.update(5 * 24 + 5, 9)).toBe('dawn'); expect(r.on).toBe(false); });
+  it('gets bigger only when you clear one, not when you last until dawn', () => {
+    const r = new Raid(), dusk = (n: number) => (n - 1) * 24 + 21; r.update(dusk(5), 0); r.update(5 * 24 + 5, 9); expect(r.tier).toBe(0); r.update(dusk(10), 0); expect(r.coming).toBe(14);
+    r.came(14); expect(r.update(dusk(10) + 1, 0)).toBe('cleared'); expect(r.tier).toBe(1); r.update(dusk(15), 0); expect(r.coming).toBe(18);
+  });
+  it('is not cleared by running away: whoever lost you is still to come', () => {
+    const r = new Raid(); r.update(4 * 24 + 21, 0); for (let i = 0; i < 14; i++) { r.came(); r.lost(); } expect(r.update(4 * 24 + 22, 0)).toBeNull(); expect(r.coming).toBe(14);
+    r.came(14); r.lost(2); expect(r.update(4 * 24 + 22, 0)).toBeNull(); r.came(2); expect(r.update(4 * 24 + 22, 0)).toBe('cleared'); r.lost(); expect(r.coming).toBe(0);
+  });
 });
 
 it('boards and nails are paid for all at once or not at all', () => { const p = new Pack(); p.add({ id: 'plank', n: 1 }); p.add({ id: 'nails', n: 50 }); expect(p.stacks).toHaveLength(2); expect(p.spend('plank', COST.door.plank)).toBe(false); expect(p.count('plank')).toBe(1); expect(p.spend('nails', 2)).toBe(true); expect(p.count('nails')).toBe(48); });
