@@ -72,3 +72,4 @@
 | Dec 29, 2026 | `chest-lid` merged. Chris does not want the walkers' scream. Stopped for the night with nothing half done. |
 | Dec 29, 2026 | On the branch `beat-and-climb`: the dead beat on doors and drag themselves in at windows, and the big map is ready as soon as you open it. |
 | Dec 29, 2026 | `beat-and-climb` merged. On the branch `rockport`: a second real place, and the road to it. Chris wants fishing, hunting and one trader for each town in the new areas. |
+| Dec 29, 2026 | `rockport` merged. Chris: one building kit for the player and the whole town, and some buildings permanent for missions. On the branch `build-kit`: the kit, and one real house made of it. |

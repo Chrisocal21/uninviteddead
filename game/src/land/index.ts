@@ -75,6 +75,7 @@ export type LoadStage = GenStage | 'textures' | 'trees' | 'shaders';
 export type Bare = {
   x0: number; z0: number; x1: number; z1: number; /** Which of it, if not the whole box. */ inside?(x: number, z: number): boolean;
   /** The outline of its gravel, if not the whole box. False: trodden dirt. */ gravel?: { x: number; z: number }[] | false;
+  /** Where the bushes go too, if that is further out. */ bushes?(x: number, z: number): boolean;
   /** Only the trees and the brush are cleared: the grass stays. */ grass?: true;
 };
 export type LandscapeOptions = {
@@ -326,6 +327,10 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
       if (!p.inside || p.inside(i * cell - data.size / 2, j * cell - data.size / 2)) px[(j * m + i) * 4 + 3] = on ? 0 : data.cover[j * m + i];
     }
     tex.biomeB.needsUpdate = true;
+    for (const t of data.tiles) { // the bushes there go under, and come back up
+      const x = t.tx * TILE_SIZE - data.size / 2, z = t.tz * TILE_SIZE - data.size / 2, { data: d } = t.plants; if (p.x1 < x || p.x0 > x + TILE_SIZE || p.z1 < z || p.z0 > z + TILE_SIZE) continue;
+      for (let i = 0; i < d.length; i += INSTANCE_STRIDE) if (d[i] > p.x0 && d[i] < p.x1 && d[i + 2] > p.z0 && d[i + 2] < p.z1 && d[i + 1] < -90 !== on && (!(p.bushes ?? p.inside) || (p.bushes ?? p.inside)!(d[i], d[i + 2]))) d[i + 1] += on ? -100 : 100;
+    }
   };
 
   return {

@@ -61,10 +61,11 @@ function bridge(s: Shapes, d: Bridge, deck: Deck, groundAt: (x: number, z: numbe
 const SQUARE = 160, NEAR = 190;
 export type Town = { object: Group; update(camera: PerspectiveCamera): void };
 /** `open`: the buildings you can go into, by plot, in place of the usual ones. */
-export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { bridge: Bridge; deck: Deck }[], groundAt: (x: number, z: number) => number, worn: Material, extra: Piece[] = [], clutter: Clutter = { items: [], wires: [] }, closed: Part[] = []): Town {
+export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { bridge: Bridge; deck: Deck }[], groundAt: (x: number, z: number) => number, worn: Material, extra: Piece[] = [], clutter: Clutter = { items: [], wires: [] }, closed: Part[] = [], /** Drawn by somebody else. */ skip: Set<number> = new Set()): Town {
   const spans = new Shapes(), object = new Group(), squares = new Map<string, Pair>(), fine: Mesh[] = [];
   const pairAt = (x: number, z: number) => { const key = `${Math.floor(x / SQUARE)},${Math.floor(z / SQUARE)}`; return squares.get(key) ?? squares.set(key, { shell: new Kit(), trim: new Kit() }).get(key)!; };
   plots.forEach((q, i) => {
+    if (skip.has(i)) return;
     const pair = pairAt(q.p[0].x, q.p[0].z);
     const s = open.get(i);
     if (s) raiseOpen(pair, s, q, groundAt); else raise(pair, q, groundAt);

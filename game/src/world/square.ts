@@ -9,7 +9,7 @@ import { along, type Plot } from './plots';
 export type Bridge = { half: number; paint: number; a: { x: number; z: number; y: number }; b: { x: number; z: number; y: number } };
 export type Open = { plot: number; plan: PlanName };
 /** One place, ready to be built. */
-export type Area = { layout: Layout; plots: Plot[]; bridges: Bridge[]; open: Open[]; clutter: Clutter };
+export type Area = { layout: Layout; plots: Plot[]; bridges: Bridge[]; open: Open[]; clutter: Clutter; /** The buildings made of the building kit, by plot. */ kit: number[] };
 type Baked = { roads: { kind: string; half: number; paint: number; points: number[][] }[]; bridges: { half: number; paint: number; a: number[]; b: number[] }[] };
 
 export const pts = (list: number[][]): Pt[] => list.map(([x, z]) => ({ x, z }));

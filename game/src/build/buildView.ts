@@ -1,0 +1,142 @@
+/** Draws anything made of the kit, in the town's own worn textures: a house on the street and your base come out of the same code. */
+import { DoubleSide, Group, Mesh, MeshBasicNodeMaterial, MeshStandardNodeMaterial, type Material, type PerspectiveCamera } from 'three/webgpu';
+import type { V } from '../world/fronts';
+import { pierced } from '../world/inside';
+import { Kit, type Look } from '../world/kit';
+import { leaf } from '../world/doorsView';
+import { CELL, DECK, STOREY, THICK, at, eaveOf, edges, isWall, pitch, roofOn, type Land, type Piece } from './pieces';
+import { COVERS, FLOORS, PLASTER, WALLS, look, wallLook } from './skins';
+import { footing, holeOf, stepsOf } from './stand';
+
+const TRIM = look('house_trim', 0.95), UNDER = look('house_trim', 0.5, 0.48, 0.45), BASE = look('concrete', 0.72), BEAM = look('wood', 0.5, 0.45, 0.4), PAINT = [look('door', 0.95), look('green', 0.8), look('trim', 0.5, 0.32, 0.28), look('planks', 0.7, 0.62, 0.52)];
+/** How far a roof hangs over (m), how wide a block of it is drawn together, how far off the fine work and the doors show, and how far a piece looks for its neighbors. */
+const EAVE = 0.45, BLOCK = 14, NEAR = 70, REACH = 5;
+const darker = (l: Look, k: number): Look => ({ ...l, tint: l.tint!.map((t) => t * k) as V });
+type Out = { shell: Kit; trim: Kit; glass: Kit };
+
+/** `by`: what stands near it, which decides where walls run on, where a roof ends and where its gables are. */
+export function draw({ shell, trim, glass }: Out, p: Piece, by: Piece[], heightAt: Land['heightAt']) {
+  const box = (k: Kit, u0: number, u1: number, y0: number, y1: number, v0: number, v1: number, l: Look) => k.box((u0 + u1) / 2, y0, (v0 + v1) / 2, u1 - u0, y1 - y0, v1 - v0, l), half = p.w / 2, deep = p.d / 2;
+  const own = () => { for (const k of [shell, trim, glass]) k.at(p.x, p.y, p.z, p.yaw); };
+  own();
+  if (isWall(p.kind)) {
+    // boards and bricks run on from one wall to the next: every wall that faces this way is measured from the same spot, over the floor of the house
+    const floor = Math.min(p.y, ...by.filter((q) => q.kind === 'foundation' && q.y < p.y + 0.3 && Math.abs((p.y - q.y) / STOREY - Math.round((p.y - q.y) / STOREY)) < 0.05).map((q) => q.y)), c = Math.cos(p.yaw), s = Math.sin(p.yaw), u = p.x * c - p.z * s, v = p.x * s + p.z * c, y = p.y - floor;
+    const m = WALLS[p.mat], out = wallLook(p.mat, p.paint), inner = m.inside ? PLASTER : darker(out, 0.72), h = holeOf(p), parts = pierced(p.w, h ? [h] : [], STOREY).map(([a, b, y0, y1]) => [a - half, b - half, y0, y1]), e = 0.012;
+    shell.at(0, floor, 0, p.yaw);
+    for (const [a, b, y0, y1] of parts) shell.face([[u + a, y + y0, v], [u + b, y + y0, v], [u + b, y + y1, v], [u + a, y + y1, v]], out, [0, 0, 0]);
+    own();
+    for (const [a, b, y0, y1] of parts) box(shell, Math.max(a, -half + e), Math.min(b, half - e), y0, Math.min(y1, STOREY - 0.01), -THICK, -e, inner);
+    for (const k of [-1, 1]) { // a board down the corner, where no other wall carries on
+      const end = at(p, k * p.w, -0.01), on = by.some((q) => isWall(q.kind) && Math.abs(q.y - p.y) < 0.3 && Math.cos(q.yaw - p.yaw) > 0.98 && Math.hypot(q.x - end.x, q.z - end.z) < 0.6 + Math.abs(q.w - p.w));
+      if (m.corners && !on) trim.slab(k < 0 ? -half : half - 0.11, k < 0 ? -half + 0.11 : half, 0, STOREY, 0, 0.035, TRIM);
+    }
+    if (h) {
+      const a = h.from - half, b = h.to - half;
+      if (p.kind === 'window') {
+        trim.slab(a - 0.1, a, h.y0 - 0.1, h.y1 + 0.1, 0, 0.06, TRIM).slab(b, b + 0.1, h.y0 - 0.1, h.y1 + 0.1, 0, 0.06, TRIM).slab(a, b, h.y1, h.y1 + 0.1, 0, 0.06, TRIM).slab(a - 0.14, b + 0.14, h.y0 - 0.1, h.y0, 0, 0.12, TRIM);
+        trim.box(0, h.y0, -0.09, 0.05, h.y1 - h.y0, 0.05, TRIM).box(0, (h.y0 + h.y1) / 2 - 0.025, -0.09, b - a, 0.05, 0.045, TRIM);
+        for (const [x0, x1, y0, y1] of [[a - 0.08, a, h.y0, h.y1 + 0.08], [b, b + 0.08, h.y0, h.y1 + 0.08], [a, b, h.y1, h.y1 + 0.08], [a - 0.08, b + 0.08, h.y0 - 0.06, h.y0]]) box(trim, x0, x1, y0, y1, -THICK - 0.02, -THICK + 0.01, TRIM); // round it in the room
+        glass.face([[a, h.y0, -0.09], [b, h.y0, -0.09], [b, h.y1, -0.09], [a, h.y1, -0.09]], TRIM);
+      } else {
+        for (const [v0, v1] of [[0, 0.07], [-THICK - 0.03, -THICK]]) for (const [x0, x1, y0, y1] of [[a - 0.12, a, 0, h.y1 + 0.12], [b, b + 0.12, 0, h.y1 + 0.12], [a, b, h.y1, h.y1 + 0.12]]) box(trim, x0, x1, y0, y1, v0, v1, TRIM);
+        const st = stepsOf(p, by, heightAt);
+        if (st) { const n = Math.max(1, Math.round((st.long - 0.5) / 0.3)); for (let i = 0; i < n; i++) box(shell, -0.85, 0.85, -st.drop - 0.5, -(st.drop * i) / n - 0.02, i ? 0.2 + i * 0.3 : 0, 0.5 + i * 0.3, BASE); }
+      }
+    }
+  } else if (p.kind === 'foundation') {
+    const f = FLOORS[p.mat].look, down = footing(p, heightAt);
+    for (const { yaw, long, deep: across } of edges(p)) { shell.at(p.x, p.y, p.z, yaw); shell.face([[-long / 2, -down, across / 2], [long / 2, -down, across / 2], [long / 2, 0, across / 2], [-long / 2, 0, across / 2]], BASE); }
+    own(); shell.face([[-half, 0, deep], [half, 0, deep], [half, 0, -deep], [-half, 0, -deep]], f);
+  } else if (p.kind === 'floor') {
+    const e = 0.02, f = FLOORS[p.mat].look, rough = p.mat !== 2 && by.some((q) => isWall(q.kind) && WALLS[q.mat].inside);
+    shell.face([[-half, 0, deep], [half, 0, deep], [half, 0, -deep], [-half, 0, -deep]], f).face([[-half, -DECK, -deep], [half, -DECK, -deep], [half, -DECK, deep], [-half, -DECK, deep]], rough ? darker(PLASTER, 0.75) : darker(f, 0.7));
+    for (const { yaw, long, deep: across } of edges(p)) { shell.at(p.x, p.y, p.z, yaw); shell.face([[-long / 2, -DECK, across / 2 - e], [long / 2, -DECK, across / 2 - e], [long / 2, 0, across / 2 - e], [-long / 2, 0, across / 2 - e]], BEAM); }
+  } else if (p.kind === 'stairs') {
+    const n = 13, r = STOREY / n, t = p.d / n, f = FLOORS[p.mat].look, u = Math.min(half - THICK - 0.02, 0.75);
+    for (let i = 0; i < n; i++) { const v = deep - (i + 1) * t; box(shell, -u, u, r * (i + 1) - 0.045, r * (i + 1), v - 0.02, v + t + 0.02, f); box(shell, -u + 0.03, u - 0.03, r * i, r * (i + 1) - 0.045, v + t - 0.03, v + t, darker(f, 0.75)); }
+    for (const k of [-u, u]) shell.beam([k, 0.02, deep - 0.05], [k, STOREY - 0.12, -deep + 0.02], 0.06, 0.28, BEAM);
+  } else roof({ shell, trim, glass }, p, by);
+}
+
+function roof({ shell }: Out, p: Piece, by: Piece[]) {
+  const cover = COVERS[p.mat].look, half = p.w / 2, deep = p.d / 2, eave = eaveOf(p), sides = edges(p), t = 0.12;
+  const next = sides.map((e) => roofOn(by, { x: e.x + (Math.sin(e.yaw) * e.deep) / 2, z: e.z + (Math.cos(e.yaw) * e.deep) / 2 }, eave));
+  /** Does the roof beside it go on in the same line? */
+  const goes = (k: number) => { const q = next[k]; return !!q && q.kind === p.kind && Math.abs(q.up - p.up) < 0.1 && Math.abs(Math.cos(q.yaw - p.yaw)) > 0.98; }, left = goes(3) ? 0 : EAVE, right = goes(1) ? 0 : EAVE;
+  /** The wall under it is what its gables are made of. */
+  const under = by.filter((q) => isWall(q.kind) && q.mat !== 7).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0], wall = under ? wallLook(under.mat, under.paint) : wallLook(1, 0), inner = darker(under && WALLS[under.mat].inside ? UNDER : wall, 0.75);
+  shell.at(p.x, p.y, p.z, p.yaw);
+  const h = (v: number) => pitch(p, v), a = -half - left, b = half + right;
+  // one slope, or both sides of the ridge
+  const low = next[0] ? 0 : EAVE, back = p.kind === 'ridge' && !next[2] ? EAVE : 0, slab = (v0: number, v1: number) => {
+    const y0 = h(v0), y1 = h(v1), flip = v0 < v1, f: V[] = [[a, y0, v0], [b, y0, v0], [b, y1, v1], [a, y1, v1]], top = f.map(([x, y, v]) => [x, y + t, v] as V), order = (q: V[], up: boolean) => (flip !== up ? q : [...q].reverse());
+    shell.face(order(top, true), cover, flip ? [b, h(0) + t, 0] : [0, h(0) + t, 0]).face(order(f, false), UNDER);
+  };
+  if (p.kind === 'slope') slab(deep + low, -deep); else { slab(deep + low, 0); slab(-deep - back, 0); }
+  // boards along the edges
+  if (!next[0]) shell.beam([a, h(deep + low) + t / 2, deep + low], [b, h(deep + low) + t / 2, deep + low], 0.05, 0.22, TRIM);
+  if (back) shell.beam([a, h(-deep - back) + t / 2, -deep - back], [b, h(-deep - back) + t / 2, -deep - back], 0.05, 0.22, TRIM);
+  if (p.kind === 'ridge') shell.beam([a, h(0) + t, 0], [b, h(0) + t, 0], 0.22, 0.06, darker(cover, 0.85));
+  for (const [open, x] of [[left, a], [right, b]]) if (open) { const run: number[] = p.kind === 'ridge' ? [deep + low, 0, -deep - back] : [deep + low, -deep]; for (let i = 1; i < run.length; i++) shell.beam([x, h(run[i - 1]) + t / 2, run[i - 1]], [x, h(run[i]) + t / 2, run[i]], 0.05, 0.22, TRIM); }
+  // the gables: from the top of the walls up to the roof, measured like the walls under them
+  const fill = (yaw: number, ps: [number, number][], v: number) => { // ps: [along, over the walls]
+    const c = Math.cos(yaw), s = Math.sin(yaw), u = p.x * c - p.z * s, w = p.x * s + p.z * c + v, face: V[] = ps.map(([k, y]) => [u + k, y + 6 * STOREY, w]);
+    shell.at(0, eave - 6 * STOREY, 0, yaw).face(face, wall, [0, 0, 0]).face(face.map(([x, y, z]) => [x, y, z - 0.1] as V).reverse(), inner);
+  };
+  const line = p.kind === 'ridge' ? [deep, 0, -deep] : [deep, -deep], tall = (v: number) => p.up + h(v) + 0.02;
+  if (!goes(1)) { const top = line.map((v): [number, number] => [-v, tall(v)]); fill(p.yaw + Math.PI / 2, [[-deep, 0], [deep, 0], ...top.reverse()], half); }
+  if (!goes(3)) { const top = line.map((v): [number, number] => [v, tall(v)]); fill(p.yaw - Math.PI / 2, [[-deep, 0], [deep, 0], ...top], half); }
+  if (p.kind === 'slope' && !next[2]) fill(p.yaw + Math.PI, [[-half, 0], [half, 0], [half, tall(-deep)], [-half, tall(-deep)]], deep);
+}
+
+export function createBuilds(material: Material, heightAt: Land['heightAt']) {
+  const object = new Group(); object.name = 'built';
+  const pane = new MeshStandardNodeMaterial({ color: '#9fb0ae', roughness: 0.12, metalness: 0, transparent: true, opacity: 0.2, depthWrite: false, side: DoubleSide });
+  const blocks = new Map<string, { group: Group; fine: Mesh[]; x: number; z: number }>(), doors = new Map<Piece, { g: Group; now: number }>(), key = (p: Piece) => `${Math.floor(p.x / BLOCK)},${Math.floor(p.z / BLOCK)}`;
+  const near = (all: Piece[], p: { x: number; z: number }) => all.filter((q) => Math.abs(q.x - p.x) < REACH && Math.abs(q.z - p.z) < REACH);
+  const make = (all: Piece[], k: string) => {
+    const old = blocks.get(k); if (old) { object.remove(old.group); old.group.traverse((o) => { if (o instanceof Mesh) o.geometry.dispose(); }); blocks.delete(k); }
+    const mine = all.filter((p) => key(p) === k); if (!mine.length) return;
+    const kits = { shell: new Kit(), trim: new Kit(), glass: new Kit() }, group = new Group(), fine: Mesh[] = [];
+    for (const p of mine) draw(kits, p, near(all, p), heightAt);
+    for (const n of ['shell', 'trim', 'glass'] as const) {
+      if (!kits[n].triangles) continue;
+      const m = new Mesh(kits[n].geometry(), n === 'glass' ? pane : material); m.name = `built ${n}`; m.castShadow = n === 'shell'; m.receiveShadow = n !== 'glass'; if (n === 'glass') m.renderOrder = 2; if (n !== 'shell') fine.push(m); group.add(m);
+    }
+    const [i, j] = k.split(',').map(Number); blocks.set(k, { group, fine, x: (i + 0.5) * BLOCK, z: (j + 0.5) * BLOCK }); object.add(group);
+  };
+  return {
+    object, pane,
+    /** Draws again whatever is near these, or everything. */
+    show(all: Piece[], changed?: Piece[]) {
+      const keys = new Set((changed ? changed.flatMap((c) => [...all.filter((q) => Math.abs(q.x - c.x) < CELL * 2.2 && Math.abs(q.z - c.z) < CELL * 2.2), c]) : all).map(key));
+      if (!changed) for (const k of blocks.keys()) keys.add(k);
+      for (const k of keys) make(all, k);
+      const have = new Set(all.filter((p) => p.kind === 'door'));
+      for (const [p, d] of doors) if (!have.has(p)) { object.remove(d.g); doors.delete(p); }
+      for (const p of have) if (!doors.has(p)) { const g = new Group(), h = holeOf(p)!, q = at(p, h.from - p.w / 2, -THICK + 0.05); g.position.set(q.x, p.y, q.z); g.rotation.y = p.yaw; g.add(leaf(h.to - h.from, h.y1, 1, PAINT[(p.mat + p.paint) % PAINT.length], material)); object.add(g); doors.set(p, { g, now: p.open ? 1 : 0 }); g.rotation.y = p.yaw + (p.open ? 1.62 : 0); }
+    },
+    update(dt: number, { position: c }: PerspectiveCamera) {
+      for (const b of blocks.values()) { const on = Math.hypot(b.x - c.x, b.z - c.z) < NEAR + BLOCK; for (const m of b.fine) m.visible = on; }
+      for (const [p, d] of doors) { d.g.visible = Math.hypot(p.x - c.x, p.z - c.z) < NEAR * 1.5; const goal = p.open ? 1 : 0; if (d.now === goal) continue; d.now = goal > d.now ? Math.min(goal, d.now + dt / 0.32) : Math.max(goal, d.now - dt / 0.32); d.g.rotation.y = p.yaw + 1.62 * d.now * d.now * (3 - 2 * d.now); }
+    },
+  };
+}
+
+/** The see-through one that shows where it will go. */
+export function createGhost(heightAt: Land['heightAt']) {
+  const material = new MeshBasicNodeMaterial({ color: '#58c878', transparent: true, opacity: 0.42, depthWrite: false }), object = new Group(); let mesh: Mesh | null = null, was = '';
+  object.name = 'ghost'; object.visible = false;
+  return {
+    object,
+    show(p: Piece | null, good: boolean, all: Piece[]) {
+      object.visible = !!p; if (!p) return;
+      material.color.set(good ? '#58c878' : '#d0463a');
+      const k = [p.kind, p.x, p.y, p.z, p.yaw, p.w, p.d, all.length].map((v) => (typeof v === 'number' ? v.toFixed(2) : v)).join(); if (k === was) return; was = k;
+      const kits = { shell: new Kit(), trim: new Kit(), glass: new Kit() }; draw(kits, p, near2(all, p), heightAt);
+      if (mesh) { object.remove(mesh); mesh.geometry.dispose(); } mesh = new Mesh(kits.shell.geometry(), material); mesh.renderOrder = 3; mesh.frustumCulled = false; object.add(mesh);
+    },
+  };
+}
+const near2 = (all: Piece[], p: Piece) => all.filter((q) => Math.abs(q.x - p.x) < REACH && Math.abs(q.z - p.z) < REACH);

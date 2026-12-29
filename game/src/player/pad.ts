@@ -35,7 +35,7 @@ export const ON_FOOT = {
   fire: ['Fire, swing', 'RT', ''], aim: ['Aim', 'LT', ''], reload: ['Reload', 'X', ''], search: ['Search, gather, cook, save, get in the truck', 'X+', ''],
   jump: ['Jump, climb', 'A', ''], crouch: ['Crouch', 'B', ''], crawl: ['Crawl', 'B+', ''], run: ['Run', 'L3', ''], bash: ['Hit with the gun', 'R3', ''],
   swap: ['Next weapon, next choice', 'Y', ''], melee: ['Knife or hatchet', 'RB', ''], heal: ['Whatever you need most', 'LB', ''],
-  call: ['Call your companion or have them wait. Hold for their menu', 'Up', ''], make: ['Make, lay out, roll up a bedroll', 'Down', ''], light: ['Flashlight', 'Down+', ''], eat: ['Eat or drink', 'Left', ''], medicine: ['Use medicine', 'Right', ''], pack: ['Look in your pack', 'View', ''],
+  call: ['Call your companion or have them wait. Hold for their menu', 'Up', ''], make: ['Make, lay out, roll up a bedroll', 'Down', ''], light: ['Flashlight', 'Down+', ''], eat: ['Eat or drink', 'Left', ''], medicine: ['Use medicine', 'Right', ''], build: ['Build with your hammer', 'Right+', ''], pack: ['Look in your pack', 'View', ''],
 } as const satisfies Rows;
 export const DRIVING = {
   jump: ['Hand brake', 'A', 'RB'], crouch: ['Change the view', 'View', ''], leanRight: ['Get out', 'Y', ''], search: ['Glovebox, rock it free', 'X', ''], swap: ['Next choice', 'LB', ''], behind: ['Look behind', 'R3', ''],

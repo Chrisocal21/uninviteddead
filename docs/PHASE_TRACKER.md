@@ -5,8 +5,8 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 29, 2026
-**Now:** Rockport, the second place, which you can drive to (M.4), on the branch `rockport`. Waiting for Chris.
-**Next:** the building mechanics (Phase 3, Chris, Dec 29, 2026). Then fishing, more hunting and a trader in each town (M.4, 5.8).
+**Now:** the building kit and one town house made of it (3.0), on the branch `build-kit`. Waiting for Chris. Rockport is merged.
+**Next:** once Chris likes the look, the dead beat on what you build, and the kit goes out to the rest of the town (3.0b, 3.0c). Then fishing, more hunting and a trader in each town (M.4, 5.8).
 **Waiting on Chris:** names for the two heroes (H.23). His traced buildings (M.7). How the graphics (G.1) and the controller (H.13) do on his gaming PC. How Easy and Hard feel (S.10). Whether the dead should notice your lights. Whether a small generator belongs in the early game, and that the generator and fuel can came from his paid Meshy plan. Whether the revolver and target pistol become real guns. About 31 Meshy credits for a female walker and a new look for walker 3. Whether finished branches can be deleted.
 **On hold:** the companion's further jobs and eating from their own pack (H.14, Chris, Dec 28, 2026), hands (H.1b), playing together (H.4, not designed), [communities and more companions](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
 
@@ -21,7 +21,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 | 6% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
 | 30% | Phase 2 | Real neighbors |
-| 0% | Phase 3 | A builder worth the maze |
+| 25% | Phase 3 | A builder worth the maze |
 | 0% | Phase 4 | Power |
 | 30% | Phase 5 | The valley |
 | 15% | Phase 6 | The five-day life |
@@ -512,7 +512,20 @@ Still in the yard. Do not start until Phase 0 passes.
 
 ## Phase 3: A builder worth the maze
 
-- **Chris, Dec 29, 2026:** he wants to start on the building mechanics soon. Claude's advice for a first step: foundation, wall, doorway, floor and stairs from planks and nails, on a grid, on flat and sloping ground, which the dead beat on like doors. Not started.
+- **Chris, Dec 29, 2026, the main idea:** one building kit for the whole game. The town's houses and whatever players build use the same pieces and textures, so they never look like apples and oranges. Players bring their own style with material and paint. Conan, Satisfactory and 7 Days to Die are the feel.
+- **Chris, Dec 29, 2026: some buildings are permanent.** Nobody can take them down, so they can carry missions later. Which ones is still open.
+- [ ] **3.0 The kit, and one house as proof. Built Dec 29, 2026, on the branch `build-kit`:**
+  - Eight pieces: foundation, wall, window, door, floor, stairs, roof, roof ridge. They snap together, on slopes too. A foundation reaches down to the ground, and a door gets its own steps.
+  - 8 wall materials and 7 paints, 6 roofs, 3 floors, all from the list the town's houses are drawn from (`game/src/build/skins.ts`).
+  - B to build, with a hammer, planks and nails. Taking a piece down gives all of it back. What holds something else up cannot be taken down.
+  - One real two-storey house south of the highway is made of the kit, on its true outline. You can go in, go upstairs and build on to it. It is empty inside. All its pieces belong to the town and stay up for now.
+  - 135 of the 203 houses in Concrete are plain four-sided ones the kit should fit.
+  - Every material costs the same planks and nails until there are better ones to find (3.1).
+  - Test tab: free building, a cabin at once, and a jump to the house.
+  - Rules in `build/pieces.ts`, `house.ts` and `stand.ts`, tests in `tests/build.test.ts`.
+- [ ] **3.0b The dead and what you build.** Today they cannot break it: with the door shut they stand outside. They should beat on doors, windows and walls. Sleeping in a base of your own should count as shut up or not, and the companion should use its doors.
+- [ ] **3.0c The rest of the town from the kit,** a group at a time, with rooms and furniture. Houses with more than four sides need a way to be cut into squares. Watch the frame rate.
+- [ ] **3.0d Taking over a town house:** board up, repair, add on, tear down. Never the permanent ones.
 - **Chris, Dec 28, 2026:** later, building bases in the style of Conan, Satisfactory and Icarus, with the tower defense. Pieces need a foundation that reaches the ground on a slope.
 - [ ] 3.1 Wall tiers: scrap wood, boards, sheet metal, block
 - [ ] 3.2 Barn doors, gates, windows to shoot through

@@ -46,4 +46,6 @@ export const CONCRETE: Layout = {
   // the number keys go to these. The last is where the game starts.
   viewpoints: VIEWS,
 };
-export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, clutter: CLUTTER };
+/** Made of the same pieces as whatever you build: one house so far, south of the river road. */
+export const KIT = [plotAt(PLOTS, -30.5, 355)];
+export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, clutter: CLUTTER, kit: KIT };

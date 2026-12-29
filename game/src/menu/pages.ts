@@ -160,7 +160,7 @@ export function createCardPage(root: HTMLElement, look: () => Card, thumbs: Thum
 
 export type Tools = {
   hour(): number; setHour(h: number): void; dead(): number | null; setDead(n: number | null): void; safe(): boolean; setSafe(yes: boolean): void;
-  /** How many did not fit. */ give(s: Stack): number; kit(): void; heal(): void; places(): { name: string; go(): void }[]; truck(): void; speed(): void; horde(): void; shutUp(): string;
+  /** How many did not fit. */ give(s: Stack): number; kit(): void; heal(): void; places(): { name: string; go(): void }[]; truck(): void; speed(): void; horde(): void; shutUp(): string; /** Building costs nothing. */ free(): boolean; setFree(yes: boolean): void; cabin(): string;
 };
 export function createTestPage(root: HTMLElement, o: Tools) {
   let gave: ItemId = 'rounds', many = 1, place = 0, said = '';
@@ -175,12 +175,13 @@ export function createTestPage(root: HTMLElement, o: Tools) {
     pick('Time of day', Array.from({ length: 24 }, (_, i) => [String(i), clockText(i)]), String(h), (v) => { o.setHour(Number(v)); say(`It is ${clockText(Number(v))}`); });
     pick('How many of the dead', [['', 'As usual'], ...[0, 5, 12, 24, 40].map((n): [string, string] => [String(n), n ? String(n) : 'None'])], o.dead() === null ? '' : String(o.dead()), (v) => { o.setDead(v === '' ? null : Number(v)); say(v === '' ? 'Back to how the game has it' : `${v === '0' ? 'None' : v} of the dead around you`); });
     pick('Nothing can hurt you', [['off', 'Off'], ['on', 'On']], o.safe() ? 'on' : 'off', (v) => { o.setSafe(v === 'on'); say(v === 'on' ? 'Safe, fed and rested' : 'You can be hurt again'); });
+    pick('Building is free', [['off', 'Off'], ['on', 'On']], o.free() ? 'on' : 'off', (v) => { o.setFree(v === 'on'); say(v === 'on' ? 'Build with no hammer, planks or nails' : 'Building takes a hammer, planks and nails again'); });
     const g = row('Get an item'), names = ITEM_IDS.map((id): [string, string] => [id, ITEMS[id].name]).sort((a, b) => a[1].localeCompare(b[1]));
     pick('Item', names, gave, (v) => { gave = v as ItemId; }, g); pick('How many', [1, 5, 20].map((n) => [String(n), String(n)]), String(many), (v) => { many = Number(v); }, g);
     press(g, 'Get it', () => { const left = o.give({ id: gave, n: many }), got = many - left; say(got ? `${ITEMS[gave].name}: ${got} in your pack${left ? ', and then it was full' : ''}` : 'Your pack is full'); });
     const all = o.places(), p = row('Go to'); pick('Place', all.map((q, i) => [String(i), q.name]), String(place), (v) => { place = Number(v); }, p); press(p, 'Go', () => all[place].go());
     const a = make('div', root, '', 'acts');
-    press(a, 'Start a big night', () => { o.horde(); say('They are coming'); }); press(a, 'Board up the house I am in', () => say(o.shutUp()));
+    press(a, 'Start a big night', () => { o.horde(); say('They are coming'); }); press(a, 'Board up the house I am in', () => say(o.shutUp())); press(a, 'Put up a cabin in front of me', () => say(o.cabin()));
     press(a, 'Into a truck, engine running', () => o.truck()); press(a, 'A full kit', () => { o.kit(); say('Rounds, food, water, medicine, a knife and a hatchet'); }); press(a, 'Heal, feed and rest me', () => { o.heal(); say('As good as new'); }); press(a, 'Speed test, 60 seconds', () => o.speed());
   });
   return { show };

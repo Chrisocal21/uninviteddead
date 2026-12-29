@@ -10,7 +10,7 @@ const WIDE = 1.62, TIME = 0.32, DRAWN = 110;
 const PAINT = { house: look('door', 0.95), store: look('green', 0.8), diner: look('trim', 0.5, 0.32, 0.28), clinic: look('trim', 0.62, 0.7, 0.72), workshop: look('planks', 0.7, 0.62, 0.52) };
 const DARK = look('wood', 0.35, 0.32, 0.3);
 
-function leaf(wide: number, high: number, to: 1 | -1, paint: ReturnType<typeof look>, material: Material) {
+export function leaf(wide: number, high: number, to: 1 | -1, paint: ReturnType<typeof look>, material: Material) {
   const k = new Kit(), w = wide - 0.015, m = (to * wide) / 2, rail = { ...paint, tint: paint.tint!.map((v) => v * 0.8) as [number, number, number] };
   k.box(m, 0.015, 0, w, high - 0.03, LEAF * 0.7, paint);
   for (const y of [0.015, high * 0.46, high - 0.165]) k.box(m, y, 0, w, 0.15, LEAF, rail);
