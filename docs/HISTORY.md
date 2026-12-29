@@ -64,3 +64,4 @@
 | Dec 28, 2026 | `home-base` merged, and Vercel took it: the live site has everything up to there. On the branch `campfire`: a campfire you build, the first real light at night, and cans on a string. |
 | Dec 28, 2026 | `campfire` merged. On the branch `flashlight`: a flashlight on F. |
 | Dec 29, 2026 | `flashlight` merged. On the branch `headlights`: headlights that come on in the dark, and brake lights. |
+| Dec 29, 2026 | `headlights` merged. On the branch `muzzle-flash`: shots light up what is in front of you. |

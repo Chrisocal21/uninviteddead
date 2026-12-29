@@ -16,7 +16,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 |---|---|---|
 | 85% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD, menus, controller and test tools |
 | 70% | Phase M | The map |
-| 60% | Phase G | Graphics: the game tunes itself, light at night, better effects |
+| 65% | Phase G | Graphics: the game tunes itself, light at night, better effects |
 | 75% | Phase S | Taking over a house: doors, boards, and nights that can go wrong |
 | 6% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
@@ -312,8 +312,9 @@ Chris's plan from Dec 28, 2026, in full in [GRAPHICS.md](GRAPHICS.md). In this o
 - [ ] **Flashlight. Built Dec 28, 2026, merged:** F, or hold down on the D-pad. You always have it, and there are no batteries. It comes a little after your eyes, and turns itself down for what is close. It is out in the truck, asleep and in the menu. A second lamp, `land.beam`, under the same rule. On Chris's laptop it cost nothing that could be told from the usual ups and downs, and loading takes the same time. Flying moved from F to O. Rules in `player/torch.ts`, tests in `tests/torch.test.ts`.
 - For Chris to decide: do the dead see your light? Not yet.
 - Known: it casts no shadows, so it also lights what is behind a wall.
-- [ ] **Headlights. Built Dec 29, 2026, waiting for Chris:** they come on by themselves in the dark once the engine runs. F, or hold down on the D-pad, turns them off and on until you get out. The same lamp as the flashlight. The four lamps in front and the two at the back glow, and the back ones brighten when you brake. Off when you get out. Rules in `car/lights.ts`, tests in `tests/lights.test.ts`.
-- [ ] A faint cone in fog, a muzzle flash that lights things up. Campfires light the ground (done). Three lamps for the whole game.
+- [ ] **Headlights. Built Dec 29, 2026, merged:** they come on by themselves in the dark once the engine runs. F, or hold down on the D-pad, turns them off and on until you get out. The same lamp as the flashlight. The four lamps in front and the two at the back glow, and the back ones brighten when you brake. Off when you get out. Rules in `car/lights.ts`, tests in `tests/lights.test.ts`.
+- [ ] **Muzzle flash. Built Dec 29, 2026, waiting for Chris:** each shot lights up what is in front of you for under a tenth of a second, the shotgun more than the pistol, and hardly at all by day. It borrows the flashlight's lamp. Left out for anybody whose computer asks for less motion. Rules in `gun/flash.ts`, tests in `tests/flash.test.ts`.
+- [ ] A faint cone in fog. Campfires light the ground (done). Three lamps for the whole game.
 
 ### [ ] G.3 The list of 17
 - [x] Nine are running already
