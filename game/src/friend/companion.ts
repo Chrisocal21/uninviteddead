@@ -1,6 +1,7 @@
 /** What a companion does: follows, waits, comes back, and fights as much as you tell them to. Pure rules, no drawing. They make nothing out of nothing: a hatchet needs no rounds. */
 import { SIZE, onCar, type Pose } from '../car/car';
-import { MELEE } from '../gun/rules';
+import { MELEE, MELEE_IDS, type MeleeId } from '../gun/rules';
+import { ITEMS, Pack, item, type ItemId, type Stack } from '../loot/loot';
 import type { Pt } from '../land/valley/types';
 
 /** Stands in until Chris names the first one. */
@@ -14,17 +15,20 @@ export const MANNER: Record<Manner, { say: string; told: string; /** How near on
   aggressive: { say: 'go after any dead nearby', told: 'will go after any dead nearby', sees: 20, leash: 26, hunting: false },
 };
 /** What is kept in a save. `met`: you have asked them along. */
-export type Kept = { x: number; z: number; yaw: number; health: number; order: Order; manner: Manner; met: boolean };
+export type Kept = { x: number; z: number; yaw: number; health: number; order: Order; manner: Manner; met: boolean; /** What they carry, and which of it they fight with. */ pack: Stack[]; weapon: MeleeId };
+/** Places in their pack: fewer than yours. */
+export const THEIRS = 8;
 /** At the side of the road near where you wake up, until you ask. */
-export const FIRST: Kept = { x: 103.2, z: -21.9, yaw: 2.2, health: 100, order: 'wait', manner: 'protective', met: false };
+export const FIRST: Kept = { x: 103.2, z: -21.9, yaw: 2.2, health: 100, order: 'wait', manner: 'protective', met: false, pack: [{ id: 'hatchet', n: 1 }], weapon: 'hatchet' };
 
-const WEAPON = MELEE.hatchet;
 /** They start after you when you are this far off, stop this near, run when further than this, and step aside when you are nearer than that (m). */
 export const START = 3.4, STOP = 2.3, HURRY = 6.5, ASIDE = 1.05;
 /** Past this they are walking to you somewhere out of sight (m), this fast (m/s), and turn up this near. */
 export const LOST = 42, TREK = 3.8, TURNS_UP = 24;
 /** Seconds between swings, until they get up without help, and from the last harm to when they mend. */
 const REST = 0.55, CALM = 8;
+/** They see to a wound under this much health, once nothing has hurt them for this long (s). */
+const HURTS = 55, SAFE = 4;
 export const UP = 50;
 
 export type Foe = { x: number; z: number; hunts: boolean };
@@ -32,21 +36,29 @@ export type Sense<F extends Foe> = {
   me: Pt; you: Pt & { yaw: number; speed: number; running: boolean; crouched: boolean; down: boolean };
   foes: F[]; /** Is there a straight way to it? */ clear(f: F): boolean;
 };
-export type Act<F> = { to: Pt | null; run: boolean; crouch: boolean; face: Pt | null; /** Their swing lands on it now. */ hit: F | null };
+export type Act<F> = { to: Pt | null; run: boolean; crouch: boolean; face: Pt | null; /** Their swing lands on it now. */ hit: F | null; /** They used this on a wound. */ used: ItemId | null };
 const far = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.z - b.z);
 /** How far in front of you something is (m). */
 const before = (you: Pt & { yaw: number }, p: Pt) => -(p.x - you.x) * Math.sin(you.yaw) - (p.z - you.z) * Math.cos(you.yaw);
 
 export class Companion<F extends Foe = Foe> {
   order: Order; manner: Manner; health: number; met: boolean;
+  readonly pack = new Pack(THEIRS); private held: MeleeId;
   /** Seconds since they went down, or null while they are up. */
   down: number | null = null;
   after: F | null = null;
-  private walking = false; private swung = 0; private landed = false; private rest = 0; private calm = CALM;
-  constructor(k: Kept) { this.order = k.order; this.manner = k.manner; this.health = k.health; this.met = k.met; }
+  private walking = false; private swung = 0; private swings = 1; private landed = false; private rest = 0; private calm = CALM;
+  constructor(k: Kept) { this.order = k.order; this.manner = k.manner; this.health = k.health; this.met = k.met; this.held = k.weapon; for (const s of k.pack) this.pack.add(s); }
+
+  /** What they fight with: what you told them, or the best they have if that is gone. */
+  get weapon(): MeleeId { const all = this.pack.blades(); return all.includes(this.held) || !all.length ? this.held : all.reduce((a, b) => (MELEE[b].damage > MELEE[a].damage ? b : a)); }
+  /** False if they do not have it. */
+  wield(id: MeleeId): boolean { if (!this.pack.count(id) || this.swung > 0) return false; this.held = id; return true; }
+  /** They always keep one thing to fight with. */
+  parts(id: ItemId): boolean { const all = this.pack.blades(); return !all.includes(id as MeleeId) || all.length > 1 || this.pack.count(id) > 1; }
 
   /** 0 to 1 through a swing, or null. */
-  get swing(): number | null { return this.swung > 0 ? 1 - this.swung / WEAPON.seconds : null; }
+  get swing(): number | null { return this.swung > 0 ? 1 - this.swung / this.swings : null; }
 
   /** The way they would behave if you told them to change. */
   next(): Manner { return MANNERS[(MANNERS.indexOf(this.manner) + 1) % MANNERS.length]; }
@@ -62,9 +74,10 @@ export class Companion<F extends Foe = Foe> {
   rise(helped: boolean) { if (this.down === null) return; this.down = null; this.health = helped ? 60 : 30; this.calm = this.rest = 0; }
 
   think(dt: number, s: Sense<F>): Act<F> {
-    const { me, you } = s, gap = far(me, you), act: Act<F> = { to: null, run: false, crouch: you.crouched && this.order === 'follow', face: null, hit: null };
+    const { me, you } = s, gap = far(me, you), act: Act<F> = { to: null, run: false, crouch: you.crouched && this.order === 'follow', face: null, hit: null, used: null }, blade = MELEE[this.weapon];
     if (this.down !== null) { this.down += dt; if (this.down > UP && !s.foes.some((f) => far(f, me) < 9)) this.rise(false); return act; }
     if ((this.calm += dt) > CALM) this.health = Math.min(100, this.health + dt * 1.5);
+    if (this.health < HURTS && this.calm > SAFE && !this.after) { const r = this.pack.remedy(100 - this.health); if (r && this.pack.take(r)) { this.health = Math.min(100, this.health + item(r).heals!); act.used = r; } }
     this.rest -= dt;
     const how = MANNER[this.manner], home = this.order === 'follow' ? you : me, wanted = (f: F) => this.met && s.foes.includes(f) && (f.hunts || !how.hunting) && far(f, home) < how.leash;
     if (this.after && !wanted(this.after)) this.after = null;
@@ -74,13 +87,13 @@ export class Companion<F extends Foe = Foe> {
     }
     if (this.swung > 0) {
       this.swung = Math.max(0, this.swung - dt);
-      if (!this.landed && WEAPON.seconds - this.swung >= WEAPON.lands) { this.landed = true; if (this.after && far(this.after, me) < WEAPON.reach) act.hit = this.after; }
+      if (!this.landed && blade.seconds - this.swung >= blade.lands) { this.landed = true; if (this.after && far(this.after, me) < blade.reach) act.hit = this.after; }
       if (!this.swung) this.rest = REST;
       act.face = this.after; return act;
     }
     if (this.after) {
       const d = far(this.after, me); act.face = this.after; act.crouch = false;
-      if (d >= WEAPON.reach - 0.35) { act.to = this.after; act.run = d > 4; } else if (this.rest <= 0) { this.swung = WEAPON.seconds; this.landed = false; }
+      if (d >= blade.reach - 0.35) { act.to = this.after; act.run = d > 4; } else if (this.rest <= 0) { this.swung = this.swings = blade.seconds; this.landed = false; }
       return act;
     }
     if (gap < ASIDE || (this.met && gap < 1.9 && you.speed > 0.5 && before(you, me) > 0.6 * gap)) { // out of your way, to whichever side is nearer
@@ -108,5 +121,7 @@ export function toDoor(car: Pose, me: Pt): Pt {
 export function keptOf(v: unknown, first: Kept, within: number): Kept {
   const s = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>, n = (k: string) => (typeof s[k] === 'number' && Number.isFinite(s[k]) ? (s[k] as number) : null), x = n('x'), z = n('z');
   if (x === null || z === null || Math.max(Math.abs(x), Math.abs(z)) >= within) return { ...first };
-  return { x, z, yaw: n('yaw') ?? 0, health: Math.min(100, Math.max(1, n('health') ?? 100)), order: s.order === 'follow' ? 'follow' : 'wait', manner: MANNERS.find((m) => m === s.manner) ?? 'protective', met: s.met === true };
+  const pack = new Pack(THEIRS); if (Array.isArray(s.pack)) for (const k of s.pack.slice(0, 50)) if (k && typeof k === 'object' && Object.hasOwn(ITEMS, k.id) && Number.isFinite(k.n) && k.n >= 1) pack.add({ id: k.id, n: Math.min(999, Math.floor(k.n)) });
+  if (!pack.blades().length) { if (pack.stacks.length >= THEIRS) pack.stacks.pop(); pack.add(first.pack[0]); } // saves from before they had a pack
+  return { x, z, yaw: n('yaw') ?? 0, health: Math.min(100, Math.max(1, n('health') ?? 100)), order: s.order === 'follow' ? 'follow' : 'wait', manner: MANNERS.find((m) => m === s.manner) ?? 'protective', met: s.met === true, pack: pack.stacks, weapon: MELEE_IDS.find((m) => m === s.weapon && pack.count(m)) ?? pack.blades()[0] };
 }

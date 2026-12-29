@@ -91,6 +91,18 @@ export function createMapPage(root: HTMLElement, { pieces, side, half, top, bott
   };
 }
 
+/** What is in a pack, a place each. `press`: what clicking one does, if anything. */
+function cells(grid: HTMLElement, thumbs: Thumbs, stacks: Stack[], places: number, tell: (s: Stack | null) => void, press?: (i: number) => void) {
+  for (let i = 0; i < places; i++) {
+    const s = stacks[i];
+    if (!s) { make('div', grid, '', 'cell empty'); continue; }
+    const b = make('button', grid, '', 'cell'), pic = make('i', b), css = thumbs.css(s.id); b.type = 'button'; if (css) pic.style.background = css; else pic.className = 'none';
+    make('span', b, ITEMS[s.id].name); if (s.n > 1) make('b', b, String(s.n));
+    b.addEventListener('focus', () => tell(s)); b.addEventListener('pointerenter', () => tell(s)); b.addEventListener('pointerleave', () => tell(null)); b.addEventListener('blur', () => tell(null));
+    if (press) b.addEventListener('click', () => press(i));
+  }
+}
+
 export type GearNow = { stacks: Stack[]; /** What is in your hands and the guns. */ held: [string, string][]; note: string; /** What the keys are called now. */ keys: { eat: string; medicine: string } };
 export function createGearPage(root: HTMLElement, thumbs: Thumbs, look: () => GearNow) {
   return { show() {
@@ -98,25 +110,32 @@ export function createGearPage(root: HTMLElement, thumbs: Thumbs, look: () => Ge
     const bar = make('dl', root, '', 'facts'); for (const [k, v] of held) { const d = make('div', bar); make('dt', d, k); make('dd', d, v); }
     make('h3', root, `Pack, ${stacks.length} of ${PLACES} places used`);
     const grid = make('div', root, '', 'bag'), more = make('p', root, '', 'more'), tell = (s: Stack | null) => { more.textContent = s ? about(s, keys) : note; };
-    for (let i = 0; i < PLACES; i++) {
-      const s = stacks[i];
-      if (!s) { make('div', grid, '', 'cell empty'); continue; }
-      const b = make('button', grid, '', 'cell'), pic = make('i', b), css = thumbs.css(s.id); b.type = 'button'; if (css) pic.style.background = css; else pic.className = 'none';
-      make('span', b, ITEMS[s.id].name); if (s.n > 1) make('b', b, String(s.n));
-      b.addEventListener('focus', () => tell(s)); b.addEventListener('pointerenter', () => tell(s)); b.addEventListener('pointerleave', () => tell(null)); b.addEventListener('blur', () => tell(null));
-    }
-    tell(null);
+    cells(grid, thumbs, stacks, PLACES, tell); tell(null);
   } };
 }
 
 /** Facts and a few things to do: enough for a companion now, and for traders or vehicles later. */
-export type Card = { title: string; text: string; facts: [string, string][]; groups: { name: string; acts: { label: string; on?: boolean; act(): string }[] }[] };
-export function createCardPage(root: HTMLElement, look: () => Card) {
+export type Card = { title: string; text: string; facts: [string, string][]; groups: { name: string; acts: { label: string; on?: boolean; act(): string }[] }[]; /** Two packs side by side, to hand things over: yours, then theirs. */ trade?: Trade };
+export type Trade = { packs: { name: string; stacks: Stack[]; places: number; /** Hands over what is in this place. What came of it, in words. */ give(i: number, all: boolean): string }[]; keys: GearNow['keys']; /** Why nothing can change hands now, or ''. */ shut: string };
+export function createCardPage(root: HTMLElement, look: () => Card, thumbs: Thumbs) {
+  let all = true;
+  const trade = (t: Trade) => {
+    if (t.shut) { make('p', root, t.shut); return; }
+    const row = make('div', root, '', 'acts'); for (const [label, v] of [['Hand over all of it', true], ['One at a time', false]] as const) { const b = press(row, label, () => { all = v; show(); }); b.setAttribute('aria-pressed', String(all === v)); b.classList.toggle('on', all === v); }
+    const two = make('div', root, '', 'two'), more = make('p', root, '', 'more'), tell = (s: Stack | null) => { more.textContent = s ? about(s, t.keys) : 'Choose something to hand it over.'; };
+    t.packs.forEach((p, k) => {
+      const half = make('div', two); make('h3', half, `${p.name}, ${p.stacks.length} of ${p.places}`);
+      // the same place stays picked, or the last one, so pressing again never hands over something from the other pack
+      cells(make('div', half, '', 'bag'), thumbs, p.stacks, p.places, tell, (i) => { show(p.give(i, all)); const left = [...root.querySelectorAll('.two .bag')[k].querySelectorAll('button')]; (left[Math.min(i, left.length - 1)] ?? root.querySelector('button'))?.focus({ preventScroll: true }); });
+    });
+    tell(null);
+  };
   const show = (said = '') => again(root, () => {
     const c = look(); make('h3', root, c.title, 'big'); if (c.text) make('p', root, c.text);
     if (c.facts.length) { const bar = make('dl', root, '', 'facts'); for (const [k, v] of c.facts) { const d = make('div', bar); make('dt', d, k); make('dd', d, v); } }
+    if (c.trade) { trade(c.trade); make('p', root, said, 'note').setAttribute('role', 'status'); }
     for (const q of c.groups) { make('h3', root, q.name); const row = make('div', root, '', 'acts'); for (const a of q.acts) { const b = press(row, a.label, () => show(a.act())); if (a.on !== undefined) { b.setAttribute('aria-pressed', String(a.on)); b.classList.toggle('on', a.on); } } }
-    make('p', root, said, 'note').setAttribute('role', 'status');
+    if (!c.trade) make('p', root, said, 'note').setAttribute('role', 'status');
   });
   return { show: () => show() };
 }
