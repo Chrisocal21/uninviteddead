@@ -7,7 +7,7 @@ export type Now = { hours: number; title: string; more: string; vitals: [string,
 
 export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void; quit(): void }) {
   const $ = <T extends HTMLElement = HTMLElement>(q: string) => cover.querySelector<T>(q)!;
-  const go = $('#go'), page = $('#page'), title = $('#page h2'), back = $<HTMLButtonElement>('#back'), saved = $('#saved'), help = $('#help'), state = $('#state'), name = $('h1');
+  const go = $('#go'), page = $('#page'), title = $('#page h2'), back = $<HTMLButtonElement>('#back'), saved = $('#saved'), help = $('#help'), state = $('#state'), name = $('h1 span');
   const buttons = new Map<Item, HTMLButtonElement>([['play', $<HTMLButtonElement>('#walk')]]);
   let started = false, open: Page | null = null, sure: Item | null = null, save: number | null = null, now: Now | null = null, list: Entry[] = [], ready = false;
 
@@ -30,7 +30,7 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
     go.replaceChildren(...list.map((e) => { const b = button(e.id); b.onclick = () => press(e); b.onblur = () => { if (sure === e.id) { sure = null; label(); } }; if (isPage(e.id)) b.setAttribute('aria-controls', 'page'); return b; }));
     label();
     cover.classList.toggle('paused', started);
-    name.textContent = started ? 'Paused' : 'Uninvited Dead';
+    name.textContent = started ? 'Paused' : ''; // the name itself is a picture
     saved.textContent = ready ? saveLine({ started, hours: save, now: now?.hours ?? 0 }) : '';
     state.hidden = !started || !now;
     state.replaceChildren();
