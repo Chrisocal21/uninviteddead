@@ -34,7 +34,7 @@ type One = {
 };
 export type You = { x: number; z: number; y: number; eye: Vec; facing: Vec; /** How far off your steps are heard (m). */ loud: number; down: boolean };
 export type HordeOptions = {
-  ground(body: () => Walker): Ground; route: Route;
+  ground(body: () => Walker): Ground; /** What the fallen lie on. */ under: Ground; route: Route;
   /** May one turn up here: near buildings, on open ground? */
   fits(x: number, z: number): boolean;
   /** Is there nothing between these two? */
@@ -167,7 +167,7 @@ export async function createHorde(o: HordeOptions) {
   const drop = (one: One, blow: Blow | null, head: boolean) => {
     const { walker: w, rig } = one;
     one.object.updateMatrixWorld(true);
-    one.doll = letGo(rig, w, { x: -Math.sin(w.yaw) * one.pace, y: 0, z: -Math.cos(w.yaw) * one.pace }, w['ground'], head ? 0.1 : 0.3 + 0.35 * Math.random());
+    one.doll = letGo(rig, w, { x: -Math.sin(w.yaw) * one.pace, y: 0, z: -Math.cos(w.yaw) * one.pace }, o.under, head ? 0.1 : 0.3 + 0.35 * Math.random());
     if (blow) one.doll.hit(blow.at, { x: blow.d.x * blow.push, y: blow.d.y * blow.push * 0.5, z: blow.d.z * blow.push });
     rig.limp(one.doll); rig.drape();
     one.holds = pockets.of(pockets.life(), o.short());
@@ -219,7 +219,7 @@ export async function createHorde(o: HordeOptions) {
       }
     },
     /** A vehicle, or anything as big, runs one down at `v` (m/s). */
-    runDown(one: One, v: Vec) { if (one.mind.state !== 'dead') { one.mind.hurt(1e9, one.walker); drop(one, null, false); } one.doll!.throw(v); },
+    runDown(one: One, v: Vec, spin?: number) { if (one.mind.state !== 'dead') { one.mind.hurt(1e9, one.walker); drop(one, null, false); } one.doll!.throw(v, spin); },
     /** The first one a bullet meets before `range`. */
     hit(from: Vec, d: Vec, range: number) {
       let best: { distance: number; head: boolean; one: One } | null = null;

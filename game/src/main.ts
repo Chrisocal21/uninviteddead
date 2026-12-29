@@ -14,7 +14,7 @@ import { LIMIT, butcher, cellAt, choices, heavy, loadOf, loadText, weighs, type 
 import { createBedView } from './car/bedView';
 import { carSolids, fromCar, onCar, panelAt, shut, sits, type Panel } from './car/car';
 import { createCarView } from './car/carView';
-import { Drive, STUCK, UNDER, inWay, roadsUnder, stepOut } from './car/drive';
+import { Drive, STUCK, UNDER, inWay, knock, roadsUnder, stepOut } from './car/drive';
 import { lidAhead, rummage } from './car/glovebox';
 import { createCarSounds } from './car/sounds';
 import { LOUD, Wiring } from './car/wires';
@@ -132,8 +132,9 @@ async function main() {
   renderer.onDeviceLost = (info) => { lost(info); void renderer.setAnimationLoop(null); fail(new Error('The graphics chip stopped responding. Reload the page.')); };
 
   /** The world as somebody's feet find it. */
-  const groundFor = (who: () => Walker) => ({
-    ...valley, wallPush: (x: number, z: number, r: number, feet?: number) => push(x, z, r, feet), heightAt: floorAt, roofAt: (x: number, z: number, feet: number) => insideAt(x, z)?.roofAt(x, z, feet) ?? Infinity, topAt: (x: number, z: number, most: number) => Math.max(tops.topAt(x, z, most), truckTops.topAt(x, z, most), rideTops?.topAt(x, z, most) ?? -Infinity),
+  /** `ride`: whether the truck you are driving counts. It must not for what it has just hit, or the hood throws them into the sky. */
+  const groundFor = (who: () => Walker, ride = true) => ({
+    ...valley, wallPush: (x: number, z: number, r: number, feet?: number) => push(x, z, r, feet, ride), heightAt: floorAt, roofAt: (x: number, z: number, feet: number) => insideAt(x, z)?.roofAt(x, z, feet) ?? Infinity, topAt: (x: number, z: number, most: number) => Math.max(tops.topAt(x, z, most), truckTops.topAt(x, z, most), (ride && rideTops?.topAt(x, z, most)) || -Infinity),
     waterDepthAt: (x: number, z: number) => (deckAt(x, z, who().y) > valley.heightAt(x, z) ? 0 : valley.waterDepthAt(x, z)),
   });
   const player: Walker = new Walker(groundFor(() => player));
@@ -310,7 +311,7 @@ async function main() {
     const vx = drive.speed * Math.sin(car.yaw) + drive.slide * Math.cos(car.yaw), vz = drive.speed * Math.cos(car.yaw) - drive.slide * Math.sin(car.yaw), fast = Math.hypot(vx, vz);
     for (const one of horde.all) {
       const k = one.walker; if (!one.here || one.mind.state === 'dead' || Math.abs(k.y - drive.y) > 1.8 || !inWay(car, k.x, k.z, 0.3)) continue;
-      if (fast > 2.5) { horde.runDown(one, { x: vx * 0.95, y: 1 + fast * 0.12, z: vz * 0.95 }); drive.slow(0.07); carSounds.thud(5); feel.kick(-0.02, (Math.random() - 0.5) * 0.03); } else { const q = rideTops.push(k.x, k.z, BODY, k.y); if (q) Object.assign(k, q); }
+      if (fast > 2.5) { const hit = knock(car, vx, vz, k.x, k.z); horde.runDown(one, hit.v, hit.spin); drive.slow(0.07); carSounds.thud(5); feel.kick(-0.02, (Math.random() - 0.5) * 0.03); } else { const q = rideTops.push(k.x, k.z, BODY, k.y); if (q) Object.assign(k, q); }
     }
     if (fast > 4) for (const a of herds.animals) if (a.state !== 'dead' && Math.hypot(a.x - car.x, a.z - car.z) < 4 && inWay(car, a.x, a.z, 0.3)) { herds.strike(a, 999, car); drive.slow(a.kind === 'bear' ? 0.5 : a.kind === 'rabbit' ? 0 : 0.18); carSounds.thud(a.kind === 'rabbit' ? 2 : 7); }
     if (r.engine && (r.fright -= dt) <= 0) { r.fright = 1; herds.scare(car, 45); }
@@ -464,7 +465,7 @@ async function main() {
   const struck = (bite: number, end: string) => { if (asleep) return; using.stop(); ride?.wiring?.stop(); health -= bite; calm = 0; sounds.thump(); feel.kick(-0.07, (Math.random() - 0.5) * 0.16); if (health <= 0 && !down) { down = 3; sign(end); } };
   const you: You = { x: 0, y: 0, z: 0, eye: camera.position, facing: ahead, loud: 0, down: false };
   const horde = await createHorde({
-    ground: groundFor, route, open: clear,
+    ground: groundFor, under: groundFor(() => player, false), route, open: clear,
     many: () => crowd(land.clock.hour, day()), runners: () => runners(land.clock.hour, day()),
     fits: (x, z) => (isNight(land.clock.hour) || PLOTS.some((q) => Math.hypot(q.p[0].x - x, q.p[0].z - z) < 38)) && route.open(Math.floor((x + 800) * 2), Math.floor((z + 800) * 2)),
     short: () => pack.short(arms.ammo.pistol + arms.ammo.shotgun * 4),

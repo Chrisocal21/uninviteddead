@@ -1,5 +1,5 @@
 /** Draws the HUD, in the look Chris approved (`docs/art-reference/hud/ud_hud_v1.png`). What it says is worked out in `rules.ts`. */
-import { clockText } from '../life/needs';
+import { clockText, leftText, turn } from '../life/needs';
 import { MARKS, along, bearing, dayText, type Slot, type Task } from './rules';
 import type { Minimap } from './minimap';
 import type { Thumbs } from './thumbs';
@@ -17,6 +17,7 @@ const PAGE = `
 <div class="task" role="status">${ICONS.home}<b></b><span></span></div>
 <div class="compass"><div class="strip">${MARKS.map((m) => `<i style="left:${along(m.at) * 100}%"${m.name ? ` class="${m.name.length > 1 ? 'half' : 'main'}"` : ''}>${m.name}</i>`).join('')}</div></div>
 <div class="when"><b></b><span></span></div>
+<div class="until"><span></span><b></b></div>
 <div class="vitals">
   <p class="bar health" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="100">${ICONS.health}<i><b></b></i></p><p class="bar energy" role="meter" aria-label="Energy" aria-valuemin="0" aria-valuemax="100">${ICONS.energy}<i><b></b></i></p>
   <p class="small"><span class="food" aria-label="Food">${ICONS.food}<b></b></span><span class="water" aria-label="Water">${ICONS.water}<b></b></span></p>
@@ -31,13 +32,15 @@ export const hudPage = (root: HTMLElement) => { root.innerHTML = PAGE; };
 export type Shown = { yaw: number; x: number; y: number; z: number; health: number; energy: number; winded: boolean; food: number; water: number; day: number; hour: number; slots: () => Slot[]; keys: string[]; task: () => Task | null; /** Loaded and carried, or what to say instead. */ rounds: [number, number] | string };
 /** How often the parts that do not move with you are looked at (s), and under how much a reading is low. */
 const EVERY = 0.1, LOW = 25, REST = 6;
+/** Hours before nightfall that the countdown starts to press. */
+const SOON = 2;
 
 export function createHud(root: HTMLElement, map: Minimap, thumbs: Thumbs) {
   const $ = <T extends HTMLElement = HTMLElement>(q: string) => root.querySelector<T>(q)!, all = (q: string) => [...root.querySelectorAll<HTMLElement>(q)];
   const text = (e: HTMLElement, t: string) => { if (e.textContent !== t) e.textContent = t; }, style = (e: HTMLElement | SVGElement, k: 'transform' | 'background', v: string) => { if (e.dataset[k] !== v) { e.dataset[k] = v; e.style[k] = v; } };
   const strip = $('.strip'), you = root.querySelector<SVGElement>('.you')!, slots = all('.slots > div').map((e) => ({ e, key: e.children[0] as HTMLElement, pic: e.children[1] as HTMLElement, n: e.children[2] as HTMLElement }));
   const bars = (['health', 'energy'] as const).map((k) => ({ k, e: $(`.${k}`), b: $(`.${k} b`) })), small = (['food', 'water'] as const).map((k) => ({ k, e: $(`.small .${k}`), b: $(`.small .${k} b`) }));
-  const goal = $('.task'), [goalName, goalMore] = [$('.task b'), $('.task span')], [day, hour] = [$('.when b'), $('.when span')], rounds = $('.rounds'), [loaded, spare] = [$('.rounds b'), $('.rounds span')];
+  const goal = $('.task'), [goalName, goalMore] = [$('.task b'), $('.task span')], [day, hour] = [$('.when b'), $('.when span')], until = $('.until'), [untilWhat, untilLeft] = [$('.until span'), $('.until b')], rounds = $('.rounds'), [loaded, spare] = [$('.rounds b'), $('.rounds span')];
   const tray = $('.slots'); let wait = 0, held = '', quiet = 0;
   return {
     show(on: boolean) { if (root.hidden === on) root.hidden = !on; },
@@ -51,6 +54,7 @@ export function createHud(root: HTMLElement, map: Minimap, thumbs: Thumbs) {
       for (const { k, e, b } of bars) { const v = Math.max(0, Math.min(100, Math.round(s[k]))); style(b, 'transform', `scaleX(${v / 100})`); if (e.getAttribute('aria-valuenow') !== String(v)) e.setAttribute('aria-valuenow', String(v)); e.classList.toggle('low', k === 'health' ? v < LOW : s.winded); }
       for (const { k, e, b } of small) { const v = Math.round(s[k]); text(b, `${v}%`); e.classList.toggle('low', v < LOW); }
       text(day, dayText(s.day)); text(hour, clockText(s.hour));
+      const { night, left } = turn(s.hour); text(untilWhat, night ? 'Dawn in' : 'More dead in'); text(untilLeft, leftText(left)); until.classList.toggle('soon', !night && left < SOON); until.classList.toggle('night', night);
       const t = s.task(); goal.classList.toggle('none', !t); if (t) { text(goalName, t.title); text(goalMore, t.more); }
       const gun = typeof s.rounds !== 'string'; rounds.classList.toggle('word', !gun); text(loaded, gun ? String(s.rounds[0]) : (s.rounds as string)); text(spare, gun ? String(s.rounds[1]) : '');
       const now = s.slots(), key_ = now.map((k) => `${k.what}${k.n}${k.on}`).join(); // it steps back when nothing in it has changed for a while

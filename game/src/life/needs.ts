@@ -20,7 +20,12 @@ export class Needs {
   /** Health a second when nothing has hurt you for a while: slow when you are low on either, and below nothing when you have run out. */
   get mends() { const least = Math.min(this.food, this.water); return least <= 0 ? -0.5 : least < 20 ? 3 : 12; }
 }
-export const isNight = (hour: number) => hour >= 20.5 || hour < 4.75;
+export const isNight = (hour: number) => hour >= NIGHTFALL || hour < DAWN;
+/** Hours until it changes: to nightfall by day, to first light by night. An hour is a real minute, so this reads as minutes and seconds too. */
+export const NIGHTFALL = 20.5, DAWN = 4.75;
+export const turn = (hour: number) => { const night = isNight(hour); return { night, left: ((night ? DAWN : NIGHTFALL) - hour + 24) % 24 }; };
+/** 5.5 is 5:30. Rounded up, so it only says 0:00 once it is over. */
+export const leftText = (left: number) => { const m = Math.ceil(left * 60 - 1e-6); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
 /** When you may lie down, and when you get up. */
 export const sleepy = (hour: number) => hour >= 19 || hour < 4.75;
 export const MORNING = 6;
