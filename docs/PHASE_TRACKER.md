@@ -16,7 +16,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 |---|---|---|
 | 85% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD, menus, controller and test tools |
 | 70% | Phase M | The map |
-| 55% | Phase G | Graphics: the game tunes itself, light at night, better effects |
+| 60% | Phase G | Graphics: the game tunes itself, light at night, better effects |
 | 75% | Phase S | Taking over a house: doors, boards, and nights that can go wrong |
 | 6% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
@@ -309,10 +309,11 @@ Chris's plan from Dec 28, 2026, in full in [GRAPHICS.md](GRAPHICS.md). In this o
 
 ### [ ] G.2 Light at night
 - **First part built Dec 28, 2026:** there is one lamp now, `land.lamp`, and it goes to the nearest fire. It costs 1 to 5 fps on Chris's laptop, lit or not. Taking it out of the picture and back stops the game for over ten seconds, so it is only ever moved and turned up or down.
-- [ ] **Flashlight. Built Dec 28, 2026, waiting for Chris:** F, or hold down on the D-pad. You always have it, and there are no batteries. It comes a little after your eyes, and turns itself down for what is close. It is out in the truck, asleep and in the menu. A second lamp, `land.beam`, under the same rule. On Chris's laptop it cost nothing that could be told from the usual ups and downs, and loading takes the same time. Flying moved from F to O. Rules in `player/torch.ts`, tests in `tests/torch.test.ts`.
+- [ ] **Flashlight. Built Dec 28, 2026, merged:** F, or hold down on the D-pad. You always have it, and there are no batteries. It comes a little after your eyes, and turns itself down for what is close. It is out in the truck, asleep and in the menu. A second lamp, `land.beam`, under the same rule. On Chris's laptop it cost nothing that could be told from the usual ups and downs, and loading takes the same time. Flying moved from F to O. Rules in `player/torch.ts`, tests in `tests/torch.test.ts`.
 - For Chris to decide: do the dead see your light? Not yet.
 - Known: it casts no shadows, so it also lights what is behind a wall.
-- [ ] Headlights (the same lamp), a faint cone in fog, a muzzle flash that lights things up. Campfires light the ground (done). Three lamps for the whole game.
+- [ ] **Headlights. Built Dec 29, 2026, waiting for Chris:** they come on by themselves in the dark once the engine runs. F, or hold down on the D-pad, turns them off and on until you get out. The same lamp as the flashlight. The four lamps in front and the two at the back glow, and the back ones brighten when you brake. Off when you get out. Rules in `car/lights.ts`, tests in `tests/lights.test.ts`.
+- [ ] A faint cone in fog, a muzzle flash that lights things up. Campfires light the ground (done). Three lamps for the whole game.
 
 ### [ ] G.3 The list of 17
 - [x] Nine are running already
@@ -545,7 +546,7 @@ Still in the yard. Do not start until Phase 0 passes.
   - Driving is from Project Baja: engine and gears, springs, tires that slide, the help catching a slide. Roads grip, grass and wet ground less. It never rolls over. Walls, trunks, deep water and steep ground stop it; hard crashes hurt you. If it is stuck, the search key rocks it free. Hitting the dead or an animal kills it and slows you.
   - The dead hear the starter 40 m off and the engine 30 to 55 m. Near the driver's window they can bite you if you are slower than 3 m/s.
   - Glovebox: four small things, from the passenger's door or the seat. The bed carries 350 lb as well as its nine places, and a load makes it slower.
-  - Not there: fuel, damage to the truck, headlights, a horn.
+  - Not there: fuel, damage to the truck, a horn.
   - Rules in `car/drive.ts`, `wires.ts`, `glovebox.ts` and `bed.ts`, tests in `tests/drive.test.ts`.
   - **Hits, Dec 28, 2026, merged by Chris:** the dead fly like crash dummies (Chris). The faster you go, the higher they go and the more they tumble, and off to the side you clipped them on. The truck's hood no longer throws them into the sky.
 - [ ] 8.1c Locks and lock picks: found or crafted, for locked places and trunks (Chris's idea, Dec 28, 2026, with a "maybe"). Not designed.

@@ -4,13 +4,14 @@
  * Each is one mesh: how rough and how metal every bit is travels with its color. It faces +z and stands on y = 0.
  */
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CylinderGeometry, DoubleSide, Euler, Float32BufferAttribute, FrontSide, Group, LatheGeometry, Color, Matrix4, Mesh,
+  AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CylinderGeometry, DoubleSide, Euler, Float32BufferAttribute, FrontSide, Group, LatheGeometry, Color, Matrix4, Mesh,
   MeshBasicNodeMaterial, MeshStandardNodeMaterial, Object3D, PlaneGeometry, Quaternion, SphereGeometry, TorusGeometry, Vector2, Vector3, type Material, type Node,
 } from 'three/webgpu';
-import { attribute } from 'three/tsl';
+import { attribute, color, uniform } from 'three/tsl';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { SIZE } from './car';
+import { HEADS, TAILS } from './lights';
 
 type V = [number, number, number];
 type Finish = [color: number, rough: number, metal: number];
@@ -21,7 +22,7 @@ const PAINT: Finish = [0x243e55, 0.28, 0.5], CHROME: Finish = [0xe1e5e9, 0.17, 0
 const LONGER = 0.4, SHIFT = LONGER / 2, UP = 0.666, REAR = -2.44 - LONGER, AXLES = [-1.5, 1.6], DOOR0 = -0.58, DOOR1 = 0.73, SILL = -0.21;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t, steps = (n: number) => Array.from({ length: n + 1 }, (_, i) => i / n);
 
-export type CarModel = { object: Group; /** Front left, front right, back left, back right. */ wheels: Object3D[]; /** Turn it about its own z. */ steering: Object3D; /** 0 shut, 1 open. */ hood(k: number): void; door(side: 1 | -1, k: number): void; tailgate(k: number): void; /** The painted metal, for what is bolted on, and the hood itself, for what goes up with it. */ metal: Material; lid: Object3D; triangles: number };
+export type CarModel = { object: Group; /** Front left, front right, back left, back right. */ wheels: Object3D[]; /** Turn it about its own z. */ steering: Object3D; /** 0 shut, 1 open. */ hood(k: number): void; door(side: 1 | -1, k: number): void; tailgate(k: number): void; /** How bright the lamps look, front and back. 0 is out. */ glow(head: number, tail: number): void; /** The painted metal, for what is bolted on, and the hood itself, for what goes up with it. */ metal: Material; lid: Object3D; triangles: number };
 
 export function createCarModel(): CarModel {
   const solid = {} as Record<Piece, BufferGeometry[]>, glass = {} as Record<Piece, BufferGeometry[]>;
@@ -266,9 +267,17 @@ export function createCarModel(): CarModel {
   ink.putImageData(picture, 0, 0);
   const under = new Mesh(new PlaneGeometry(2.5, 6).rotateX(-Math.PI / 2), new MeshBasicNodeMaterial({ map: new CanvasTexture(dark), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   under.name = 'under the car'; under.position.y = 0.035; object.add(under);
+  // the lamps when they are on: thin skins over the ones in the body, always there and only ever turned up or down, so nothing has to be built while you play
+  const shine = (hex: string, name: string, shapes: BufferGeometry[]) => {
+    const level = uniform(0), m = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false }), mesh = new Mesh(mergeGeometries(shapes), m);
+    m.colorNode = color(hex).mul(level); mesh.name = name; mesh.visible = true; object.add(mesh); return level;
+  };
+  const heads = shine('#fff0d2', 'headlights', HEADS.x.map((x) => new SphereGeometry(0.084, 14, 4, 0, Math.PI * 2, 0, Math.PI / 2).applyMatrix4(at([x, HEADS.y, HEADS.z], Math.PI / 2, 0, 0, new Vector3(1, 0.24, 1)))));
+  const tails = shine('#ff0300', 'tail lights', TAILS.x.map((x) => new BoxGeometry(0.114, 0.231, 0.02).translate(x, TAILS.y, TAILS.z)));
   object.name = 'El Cajon'; object.add(holder('body'), lid, left, right, gate, column);
   return {
     object, wheels, steering, triangles, metal: plain, lid,
     hood(k) { lid.rotation.x = -1.15 * k; }, door(s, k) { (s > 0 ? left : right).rotation.y = -s * 1.15 * k; }, tailgate(k) { gate.rotation.x = (-Math.PI / 2) * k; },
+    glow(head, tail) { heads.value = head; tails.value = tail; },
   };
 }

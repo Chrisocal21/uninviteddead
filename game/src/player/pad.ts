@@ -39,7 +39,7 @@ export const ON_FOOT = {
 } as const satisfies Rows;
 export const DRIVING = {
   jump: ['Hand brake', 'A', 'RB'], crouch: ['Change the view', 'View', ''], leanRight: ['Get out', 'Y', ''], search: ['Glovebox, rock it free', 'X', ''], swap: ['Next choice', 'LB', ''], behind: ['Look behind', 'R3', ''],
-  call: ['Have your companion get out. Hold for their menu', 'Up', ''], eat: ['Eat or drink', 'Left', ''], medicine: ['Use medicine', 'Right', ''], pack: ['Look in your pack', 'Down', ''],
+  call: ['Have your companion get out. Hold for their menu', 'Up', ''], eat: ['Eat or drink', 'Left', ''], medicine: ['Use medicine', 'Right', ''], pack: ['Look in your pack', 'Down', ''], light: ['Headlights', 'Down+', ''],
 } as const satisfies Rows;
 export type Set_ = Partial<Binds>;
 export type Pads_ = { foot: Set_; truck: Set_ };

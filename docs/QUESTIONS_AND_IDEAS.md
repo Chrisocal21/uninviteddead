@@ -170,7 +170,7 @@ All numbers are guesses to tune by playing.
 
 # Part 5: Light and looks (already Phase G, tasks G.2 and G.3)
 
-**What the code does today:** campfires light the ground and you have a flashlight (Dec 28, 2026). No headlights yet.
+**What the code does today:** campfires light the ground and you have a flashlight and headlights (Dec 29, 2026).
 
 - **L1. A flashlight.** The model is already in `assets/items/`.
 - **L2. Headlights** on the El Cajon
