@@ -51,6 +51,8 @@ export type CampChest = { spot: Spot; camp: Camp; sure?: Stack[] };
 const chests = CAMPS.map((camp, i): CampChest => ({ spot: 'chest', camp, sure: i ? undefined : [{ id: 'hatchet', n: 1 }, { id: 'stone', n: 1 }] }));
 /** The bedroll or the fire somebody at (x, z) is standing at. */
 export function campAt(what: 'bedroll' | 'campfire', at: Pt, reach = 1.5): Camp | null { return CAMPS.find((c) => { const p = c.parts.find((q) => q.what === what)!, s = inCamp(c, p.x, p.z); return Math.hypot(s.x - at.x, s.z - at.z) < reach; }) ?? null; }
+/** Every chest: where it is, and where to stand for it. */
+export const chestPlaces = (): { place: CampChest; at: Pt; stands: Pt[] }[] => chests.map((place) => { const part = place.camp.parts.find((p) => p.what === 'storage_chest')!, at = inCamp(place.camp, part.x, part.z); return { place, at, stands: [0, 1, 2, 3].map((k) => ({ x: at.x + Math.cos((k * Math.PI) / 2) * 0.95, z: at.z + Math.sin((k * Math.PI) / 2) * 0.95 })) }; });
 /** The chest somebody at (x, z) is standing at and facing. */
 export function chestBy(at: { x: number; z: number; yaw: number }, reach = 1.25): CampChest | null {
   for (const chest of chests) {

@@ -110,6 +110,12 @@ export function solidOf(it: Item, groundAt: (x: number, z: number) => number): (
 /** Where a car's roof is along it (the front is at +x), and how high its hood is (m). */
 export const CAB = { sedan: [-1.25, 0.55], wagon: [-2.1, 0.55], pickup: [-0.35, 1] } as const, BELT = 0.92;
 
+/** Every place to search in the cars: where it is, and where to stand for it. */
+export const carPlaces = (items: Item[]): { place: CarSpot; at: Pt; stands: Pt[] }[] => items.filter((i) => isCar(i.kind)).flatMap((car) => {
+  const c = Math.cos(car.yaw), s = Math.sin(car.yaw), on = (u: number, v: number): Pt => ({ x: car.x + u * c + v * s, z: car.z - u * s + v * c }), L = car.long / 2, W = car.wide / 2, [from, to] = CAB[car.kind as keyof typeof CAB], door = (from + to) / 2 + 0.2;
+  return [{ place: { spot: car.kind === 'pickup' ? 'bed' : 'trunk', car } as CarSpot, at: on(-L, 0), stands: [on(-L - 0.5, 0)] }, { place: { spot: 'glovebox', car } as CarSpot, at: on(door, 0), stands: [on(door, W + 0.5), on(door, -W - 0.5)] }];
+});
+
 /** Places to search in a car: the trunk or bed from behind, and the glovebox through either front door. */
 export type CarSpot = { spot: Spot; car: Item };
 export function carSpots(items: Item[]) {
