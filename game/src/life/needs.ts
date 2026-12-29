@@ -32,6 +32,8 @@ export const MORNING = 6;
 /** How many of the dead are about, and how many of those run. Every night is a little worse than the last. `day` counts from 1. */
 export const MOST = 12;
 export const crowd = (hour: number, day: number) => (isNight(hour) ? Math.min(MOST, 7 + day) : 5);
+/** How many are about on one level of play: never more than the level's own ceiling, or than the horde can draw. */
+export const crowdOn = (hour: number, day: number, l: { dead: number; most: number }) => Math.min(MOST, l.most, Math.round(crowd(hour, day) * l.dead));
 export const runners = (hour: number, day: number) => (isNight(hour) ? Math.min(0.6, 0.3 + 0.05 * day) : 0.12);
 /** 14.5 is 14:30. */
 export const clockText = (hour: number) => { const m = Math.floor(hour * 60 + 1e-6) % 1440; return [Math.floor(m / 60), m % 60].map((n) => String(n).padStart(2, '0')).join(':'); };

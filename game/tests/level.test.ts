@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { LEVELS, LEVEL_IDS, dropBag, lastBag, spill, levelOf, whereTo, type Bag } from '../src/life/level';
+import { Companion, FIRST } from '../src/friend/companion';
+import { BITE } from '../src/zombie/mind';
+import { LEVELS, LEVEL_IDS, biteFor, dropBag, lastBag, spill, levelOf, whereTo, type Bag, type Level } from '../src/life/level';
 import { Raid, sizeOf } from '../src/life/raid';
 import { Pockets, type Stack } from '../src/loot/loot';
 const at = (x: number) => ({ x, y: 0, z: 0 }), some = (): Stack[] => [{ id: 'beans', n: 2 }];
@@ -23,4 +26,16 @@ describe('your bag', () => {
     dropBag(bags, some(), at(20), 1); dropBag(bags, some(), at(40), 1); expect(bags.map((b) => b.x)).toEqual([0, 40]); expect(lastBag(bags)!.x).toBe(40); dropBag(bags, [], at(3), 1); expect(bags.map((b) => b.x)).toEqual([0]); spill(bags, [], at(90)); expect(bags).toHaveLength(1);
   });
   it('is found again by how far and which way', () => { const me = { x: 0, z: 0 }; expect(whereTo(me, { x: 0, z: -123 })).toBe('120 m north'); expect(whereTo(me, { x: 20, z: 20 })).toBe('28 m southeast'); expect(whereTo(me, { x: -80, z: 0 })).toBe('80 m west'); expect(whereTo(me, { x: 1, z: 1 })).toBe('Right here'); });
+});
+
+describe('a bite', () => {
+  it('follows the level for your companion just as it does for you', () => {
+    expect(biteFor(LEVELS.normal)).toBe(BITE); expect(biteFor(LEVELS.easy)).toBeLessThan(BITE); expect(biteFor(LEVELS.hard)).toBeGreaterThan(BITE);
+    const bitesToDown = (l: Level) => { const m = new Companion({ ...FIRST, met: true, health: 100 }); let n = 1; while (!m.hurt(biteFor(l))) n++; return n; };
+    expect([LEVELS.easy, LEVELS.normal, LEVELS.hard].map(bitesToDown)).toEqual([12, 8, 5]);
+  });
+  it('is what the game takes off both of you when one of them gets you', () => {
+    const bitten = readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8').split('\n').find((l) => l.includes('bitten: (')) ?? '';
+    expect(bitten.match(/biteFor\(hard\(\)\)/g)?.length).toBe(2); expect(bitten).not.toMatch(/\bBITE\b/);
+  });
 });
