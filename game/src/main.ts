@@ -28,6 +28,7 @@ import { LOUD, Wiring } from './car/wires';
 import { createWiresModel } from './car/wiresModel';
 import { createWiresView } from './car/wiresView';
 import { ROOF, erase, keep, load, newCars, type Laid, type Save } from './save/save';
+import { FLASH, Flash } from './gun/flash';
 import { BEAM, GLARE, Torch, wideFor } from './player/torch';
 import { FreeFly } from './land/camera/freefly';
 import { fpsMeter } from './fps';
@@ -76,7 +77,7 @@ import { bedNear, insideOf, isWall, roomPlaces, spotBy, type Block } from './wor
 import { deckOf, onDeck, piers, railPush, walls } from './world/solid';
 import { createTown } from './world/town';
 import { wornMaterial } from './world/worn';
-import { Euler, Matrix4, Quaternion, Vector3, type Object3D } from 'three/webgpu';
+import { Color, Euler, Matrix4, Quaternion, Vector3, type Object3D } from 'three/webgpu';
 import { FIT, HOLD, Presses, STILL, Steps, Turning, WIRES, aimed as atEye, choose, helpAt, isSony, moving, padName, read, shakeAt, talking, type Hands } from './player/pad';
 import { createHorde, type You } from './zombie/horde';
 import { BITE, HEARD, struck as inLine } from './zombie/mind';
@@ -578,7 +579,16 @@ async function main() {
   let snap_ = 0;
   /** Your flashlight, and whether you have been told about it since you started. */
   const torch = new Torch(); let toldLight = false, gap_ = 9;
+  /** The light of a shot has the beam for a blink, and then the flashlight has it back. */
+  const flash = new Flash(), ofShot = new Color(FLASH.color), ofBeam = new Color(BEAM.color);
   const shine = (dt: number) => {
+    const b = land.beam, now = flash.update(dt), shot = now > 0 && !ride;
+    pointed(dt); b.color.copy(shot ? ofShot : ofBeam); b.penumbra = shot ? FLASH.soft : BEAM.soft;
+    if (!shot) return;
+    camera.getWorldDirection(ahead); gun.muzzle(b.position).addScaledVector(ahead, 0.12); b.target.position.copy(b.position).addScaledVector(ahead, 10);
+    b.intensity = Math.max(now, b.intensity); b.angle = FLASH.wide; b.distance = FLASH.far;
+  };
+  const pointed = (dt: number) => {
     const b = land.beam, r = ride, lit = !!r && !filming() && lights.lit(r.engine, isNight(land.clock.hour)), dim = Math.min(1, 2.7 / renderer.toneMappingExposure);
     trucks.forEach((t, i) => truckViews[i].view.glow(t === r?.t && lit ? 4 * dim : 0, t === r?.t && !filming() ? tailAt(lit, stopping) * dim * 2 : 0));
     if (r && lit) { // the truck has the beam
@@ -854,6 +864,7 @@ async function main() {
       }
       return { hit, end: hit?.at ?? { x: camera.position.x + d.x * far, y: camera.position.y + d.y * far, z: camera.position.z + d.z * far } };
     });
+    if (!steady.matches) flash.fire(arms.id, Math.min(...hits.map((h) => Math.hypot(h.end.x - camera.position.x, h.end.y - camera.position.y, h.end.z - camera.position.z))), (renderer.toneMappingExposure - 1.4) / 2);
     effects.shot(gun.muzzle(from), hits, arms.id === 'pistol' ? gun.ejection(brass) : null, side.set(1, 0, 0).applyQuaternion(camera.quaternion));
     const soft = 1 - 0.3 * player.crouched - 0.2 * player.prone; // steadier from low down
     player.look((Math.random() - 0.5) * stats.kick * 0.5, -stats.kick * 0.45 * soft);
@@ -1238,7 +1249,7 @@ async function main() {
   cover.classList.add('ready');
   bar.done();
   menu.ready(saved?.hours ?? null);
-  if (import.meta.env.DEV) Object.assign(window, { ud: { torch, fires, camping, makeFire, makeCans, makeRoll, bedroll, homes, mine_, bags, raidOf: () => raid, level: () => level, playAs, ways, waysIn, waysDrawn, raid, banged, changed, within, danger, tools, atWay, doors, swingDoor, tuner, pace, film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getOut, ride: () => ride, outside, swapView, dust, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = heroes[who](groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
+  if (import.meta.env.DEV) Object.assign(window, { ud: { torch, flash, fires, camping, makeFire, makeCans, makeRoll, bedroll, homes, mine_, bags, raidOf: () => raid, level: () => level, playAs, ways, waysIn, waysDrawn, raid, banged, changed, within, danger, tools, atWay, doors, swingDoor, tuner, pace, film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getOut, ride: () => ride, outside, swapView, dust, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = heroes[who](groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
   await land.compileRest();
 }
 

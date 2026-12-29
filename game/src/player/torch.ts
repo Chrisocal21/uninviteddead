@@ -1,7 +1,7 @@
 /** Your flashlight. Pure rules, no drawing: which way it points, how bright it is, and when it is out. */
 export type V = { x: number; y: number; z: number };
 /** How bright, how far it reaches (m), half its width (radians), how soft the edge is, and how quickly it thins out. */
-export const BEAM = { bright: 48, far: 70, wide: 0.5, soft: 0.9, thins: 1.2 };
+export const BEAM = { bright: 48, far: 70, wide: 0.5, soft: 0.9, thins: 1.2, color: '#fff1d6' };
 /** In front of the gun, to the left and below your eye (m), so the gun in your hands is not lit from behind. */
 const FORE = 0.75, SIDE = 0.16, LOW = 0.14;
 /** How quickly it comes after your eyes (1/s), and what is nearer than this (m) it is turned down for. */

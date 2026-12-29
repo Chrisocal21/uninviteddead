@@ -117,7 +117,7 @@ Everything else that should look lit gets a bright bulb and a painted glow on th
 - [x] **Headlights.** Built Dec 29, 2026. On the El Cajon, both beams are one wide lamp in the middle. Other trucks far off only show bright bulbs.
 - [ ] **Campfires light the ground** and the faces around them
 - [ ] **A faint cone in the air** in front of the flashlight and headlights, in fog and mist. Zombie Siege does this for street lanterns, in `lightShaft` in `src/render/world.ts`. That is written the old way, so rewrite it in TSL.
-- [ ] **A muzzle flash that lights things up** for a blink, using lamp 1
+- [x] **A muzzle flash that lights things up** for a blink, using lamp 1. Built Dec 29, 2026.
 
 ### Rules for lamps
 

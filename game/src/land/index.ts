@@ -289,7 +289,7 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
   // hidden, added or taken away after: that would build every lit material again.
   const lamp = new PointLight('#ff8a3c', 0, 15, 1.8);
   scene.add(lamp);
-  const beam = new SpotLight('#fff1d6', 0, BEAM.far, BEAM.wide, BEAM.soft, BEAM.thins);
+  const beam = new SpotLight(BEAM.color, 0, BEAM.far, BEAM.wide, BEAM.soft, BEAM.thins);
   scene.add(beam, beam.target);
 
   // what the opening view shows starts compiling now, and goes on while the caller adds its own things: `warm` waits for it
