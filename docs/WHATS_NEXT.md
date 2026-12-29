@@ -19,11 +19,11 @@
 
 ## Quick wins
 
-Chris asked for these on Dec 28, 2026: small things that move the game or the testing ahead. None is built. In the order Claude recommends:
+Chris asked for these on Dec 28, 2026: small things that move the game or the testing ahead. The first is built. In the order Claude recommends:
 
 | # | What | Task | Why |
 |---|---|---|---|
-| 1 | A test menu: set the hour, how many dead, be safe from harm, get any item, jump to a place, go straight into a truck | New | Every later test gets faster. Also answers how many dead the laptop can draw (0.3). |
+| 1 | A test menu, built Dec 28, 2026 as a tab in the new pause menu | H.17 | Every later test gets faster. |
 | 2 | Doors that open and shut | S.1 | The first real piece of taking over a house |
 | 3 | A flashlight | G.2 | The model is here already |
 | 4 | The one-handed bash, a first version | H.1b | One new motion for the pistol |

@@ -1,7 +1,7 @@
 /** The fps readout. F9 measures for 60 seconds and offers the result to copy: the laptop is the judge (MASTER.md, Part 5). */
 const LENGTH = 60;
 
-export function fpsMeter(o: { tier: string; canvas: HTMLCanvasElement; scale: () => number; chip: string }) {
+export function fpsMeter(o: { tier: string; canvas: HTMLCanvasElement; scale: () => number; chip: string; /** What was going on, for the report. */ busy?: () => string }) {
   const box = document.createElement('div'), text = document.createElement('div'), button = document.createElement('button');
   box.className = 'fps';
   button.textContent = 'Copy result';
@@ -15,7 +15,7 @@ export function fpsMeter(o: { tier: string; canvas: HTMLCanvasElement; scale: ()
     return `Average fps: ${(frames!.length / total).toFixed(1)}\nSlowest 1%: ${(worst.length / worst.reduce((a, b) => a + b, 0)).toFixed(1)}\nLowest fps: ${(1 / slow[0]).toFixed(1)}\nSharpness: ${Math.round((sharp / total) * 100)}%`;
   };
   button.addEventListener('click', async () => {
-    const all = `Uninvited Dead, ${o.tier}\n${report()}\nWindow: ${innerWidth} x ${innerHeight}, pixel ratio ${devicePixelRatio}, drawn at ${size}\nGraphics chip: ${o.chip}`;
+    const all = `Uninvited Dead, ${o.tier}\n${report()}\nWindow: ${innerWidth} x ${innerHeight}, pixel ratio ${devicePixelRatio}, drawn at ${size}\nGraphics chip: ${o.chip}${o.busy ? `\n${o.busy()}` : ''}`;
     try {
       await navigator.clipboard.writeText(all);
       button.textContent = 'Copied';
