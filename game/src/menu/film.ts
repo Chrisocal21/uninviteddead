@@ -12,6 +12,11 @@ export const HOME: Plan[] = [
   { a: [566, 680, 38], b: [548, 658, 45], c: [-100, 300, 0], d: [-100, 280, 2], seconds: 26 },
   { a: [-198, -594, 54], b: [-180, -584, 62], c: [300, -120, 0], d: [310, -80, 2], seconds: 26 },
 ];
+/** The same for Rockport: over the river and the bridge, along the river from the west, and down on the town. */
+export const ROCKPORT: Plan[] = [
+  { a: [430, -120, 46], b: [418, -104, 54], c: [-60, 170, 0], d: [-40, 140, 2], seconds: 26 },
+  { a: [-560, 380, 46], b: [-540, 372, 54], c: [200, 60, 0], d: [200, 20, 2], seconds: 26 },
+];
 /** How high over the land the pause camera is: clear of the tallest trees (m). */
 const HIGH = 66;
 /** How long a cut stays under black, going out and coming in (s). */

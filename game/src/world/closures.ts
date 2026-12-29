@@ -1,4 +1,5 @@
 /** Where each road is closed off, just before the edge of the land: concrete barriers right across, striped boards with a sign, and drums on the bigger roads. Pure rules; `closuresView.ts` draws them. */
+import { toSegment } from '../land/valley/generate/places';
 import { sdPolygon } from '../land/valley/geom';
 import type { Pt, Road } from '../land/valley/types';
 import { mulberry32 } from '../land/util/rng';
@@ -20,11 +21,11 @@ function plan(half: number, gravel: boolean, rnd: () => number): { kind: PartKin
   else { out.push({ kind: 'board', a: odd() * 0.5, b: 1.5, turn: odd() * 0.2, sign: true }); if (!gravel) out.push({ kind: 'drum', a: half - 0.1, b: 1.3 + odd() * 0.5, turn: odd() * 6 }); }
   return out;
 }
-/** A closure for every road that runs off the land. It moves in along the road until it is clear of `taken`: cars, houses, poles. */
-export function closures(roads: readonly Road[], size: number, taken: readonly Pt[][], groundAt: (x: number, z: number) => number): Part[] {
+/** A closure for every road that runs off the land. It moves in along the road until it is clear of `taken`: cars, houses, poles. `open`: where a road goes on to the next place. */
+export function closures(roads: readonly Road[], size: number, taken: readonly Pt[][], groundAt: (x: number, z: number) => number, open: readonly Pt[] = []): Part[] {
   const all: Part[] = [];
   roads.forEach((r, i) => { for (const back of [false, true]) {
-    const p = back ? [...r.points].reverse() : r.points, far = (q: Pt) => Math.max(Math.abs(q.x), Math.abs(q.z)); if (r.kind === 'track' || far(p[0]) < size / 2 - 1) continue;
+    const p = back ? [...r.points].reverse() : r.points, far = (q: Pt) => Math.max(Math.abs(q.x), Math.abs(q.z)); if (r.kind === 'track' || far(p[0]) < size / 2 - 1 || open.some((g) => Math.hypot(p[0].x - g.x, p[0].z - g.z) < 80 && p.some((q, k) => k > 0 && toSegment(g.x, g.z, p[k - 1], q).d < 5))) continue;
     let best: Part[] | null = null;
     walk: for (let k = 1; k < p.length; k++) { const a = p[k - 1], b = p[k], L = Math.hypot(b.x - a.x, b.z - a.z); for (let m = 0; m < L; m += 1) {
       const at = { x: a.x + ((b.x - a.x) * m) / L, z: a.z + ((b.z - a.z) * m) / L }; if (far(at) > OUT) continue; if (far(at) < IN) break walk;

@@ -81,7 +81,7 @@ The hard part is the abandoned cars and tight corners. Only the roads at first, 
 
 | | |
 |---|---|
-| Now | One square, 1.6 km a side, at true size |
+| Now | Two places, Concrete and Rockport, each 1.6 km a side at true size, with a loading screen on the road between them |
 | Next (M.4) | More squares that load as you walk, toward 8 km a side. Not tested yet. |
 | How far the real data goes | The height data covers the whole country, so the land never runs out. Buildings and roads need tidying by hand in every new place, and that is what takes the time. |
 | One seamless GTA-sized world | Not realistic in a browser on Chris's laptop |
@@ -92,7 +92,8 @@ The hard part is the abandoned cars and tight corners. Only the roads at first, 
 | Area | What it would bring |
 |---|---|
 | Baker Lake, north | Dam, lake, campgrounds, fishing |
-| Rockport and Marblemount, east | Small mountain towns, big timber, river |
+| Rockport, east | **Built Dec 29, 2026.** Small town, big timber, big river. Fishing, hunting and a trader come next (Chris). |
+| Marblemount, further east | Small mountain town, big timber, river |
 | The dams and Ross Lake, further east | Power stations, tunnels, high mountains. A good place for power (Phase 4). |
 | Darrington, south | Logging town in the mountains |
 | Sedro-Woolley, west | A bigger town: more to find, more of the dead |

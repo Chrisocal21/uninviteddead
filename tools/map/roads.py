@@ -5,6 +5,7 @@ the frame). Ends meant to meet another road only need to come within 9 m of it. 
 """
 import numpy as np
 from scipy import ndimage as nd
+from fetch import PLACE
 
 P, G = 'paved', 'gravel'
 EDGED, SPLIT = (0,), (1, 2, 26, 27)                    # roads with painted lines: edges and middle, or the middle only
@@ -69,6 +70,8 @@ ROADS = [
     (G, 2.4, (485, 271), (500, 288), (517, 310), (530, 320), (548, 326), (572, 329), (600, 334)),
     (G, 2.2, (580, 466), (577, 487), (575, 543), (569, 567), (567, 593), (566, 620)),
 ]
+
+if PLACE == 'rockport': from roads_rockport import EDGED, ROADS, SPLIT
 
 MEET, EASE = 9.0, 14.0                                  # how near an end must come to a road to join it, and the length bent to do so (m)
 

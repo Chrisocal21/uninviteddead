@@ -4,6 +4,8 @@ import type { Spot, Stack } from '../loot/loot';
 import { mulberry32 } from '../land/util/rng';
 import type { Pt } from '../land/valley/types';
 import type { Climb } from './climbs';
+import { HERE } from './here';
+import type { PlaceId } from './places';
 
 /** Chris's models, by file name, and what is drawn in code. */
 export type Prop = 'campfire' | 'campfire_grate' | 'cooking_tripod' | 'cooking_pot' | 'frying_pan' | 'bedroll' | 'storage_chest' | 'table_rustic';
@@ -27,7 +29,12 @@ function setOut(seed: number): Part[] {
   return parts;
 }
 /** Flat spots in the woods, picked from the map: off the roads, and away from houses and water. The first is the nearest to where you start. */
-export const CAMPS: Camp[] = ([[240, -70, 0.6], [160, 200, 2.4], [225, 435, -0.7], [620, 640, 1.2], [-215, -330, 0.2], [-520, 470, 3.6]] as const).map(([x, z, yaw], i) => ({ x, z, yaw, seed: 4100 + i * 53, parts: setOut(4100 + i * 53) }));
+const SPOTS: Record<PlaceId, readonly (readonly [x: number, z: number, yaw: number])[]> = {
+  concrete: [[240, -70, 0.6], [160, 200, 2.4], [225, 435, -0.7], [620, 640, 1.2], [-215, -330, 0.2], [-520, 470, 3.6]],
+  rockport: [[150, 330, 0.8], [-420, 60, 2.1], [560, 330, -0.6], [-300, 620, 1.4]],
+};
+export const campsOf = (place: PlaceId): Camp[] => SPOTS[place].map(([x, z, yaw], i) => { const seed = (place === 'concrete' ? 4100 : 7300) + i * 53; return { x, z, yaw, seed, parts: setOut(seed) }; });
+export const CAMPS: Camp[] = campsOf(HERE);
 
 /** A spot in a camp's own frame, on the map. */
 export const inCamp = (c: Camp, x: number, z: number): Pt => ({ x: c.x + x * Math.cos(c.yaw) + z * Math.sin(c.yaw), z: c.z - x * Math.sin(c.yaw) + z * Math.cos(c.yaw) });
@@ -48,7 +55,7 @@ export function campSolids(c: Camp, groundAt: (x: number, z: number) => number):
 
 /** `sure`: what is always in it. */
 export type CampChest = { spot: Spot; camp: Camp; sure?: Stack[] };
-const chests = CAMPS.map((camp, i): CampChest => ({ spot: 'chest', camp, sure: i ? undefined : [{ id: 'hatchet', n: 1 }, { id: 'stone', n: 1 }] }));
+const chests = CAMPS.map((camp, i): CampChest => ({ spot: 'chest', camp, sure: i || HERE !== 'concrete' ? undefined : [{ id: 'hatchet', n: 1 }, { id: 'stone', n: 1 }] }));
 /** The bedroll or the fire somebody at (x, z) is standing at. */
 export function campAt(what: 'bedroll' | 'campfire', at: Pt, reach = 1.5): Camp | null { return CAMPS.find((c) => { const p = c.parts.find((q) => q.what === what)!, s = inCamp(c, p.x, p.z); return Math.hypot(s.x - at.x, s.z - at.z) < reach; }) ?? null; }
 /** Every chest: where it is, and where to stand for it. */

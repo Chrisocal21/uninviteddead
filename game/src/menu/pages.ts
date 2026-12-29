@@ -1,4 +1,5 @@
 /** What is on the pause menu's own tabs: the map, your pack, your companion, and the test tools. Each is drawn afresh when its tab opens. */
+import { TOWNS } from '../world/places';
 import { LEVELS, LEVEL_IDS, type LevelId } from '../life/level';
 import { ITEMS, ITEM_IDS, PLACES, type ItemId, type Stack } from '../loot/loot';
 import { clockText } from '../life/needs';
@@ -18,7 +19,9 @@ export type Mark = { x: number; y: number; z: number; what: 'bag' | 'friend' | '
 export type MapNow = { you: { x: number; y: number; z: number; yaw: number }; marks: Mark[] };
 const COLORS: Record<Mark['what'], string> = { bag: '#e8c64a', friend: '#f1ede4', truck: '#7fb0cf', bed: '#d3b66a', home: '#e08a5c', place: '#f1ede4' };
 /** The whole territory in 3D, with what is on it written over the top. `model` is made the first time it opens. `ends`: where a road leaves the land you can walk. */
-export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapModel>, ends: [number, number][], look: () => MapNow) {
+export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapModel>, ends_: [number, number][], look: () => MapNow, spot: { name: string; x: number; z: number } = { name: 'Concrete', x: 0, z: 0 }) {
+  // what the game calls the middle is somewhere else on the big map
+  const ends = ends_.map(([x, z]): [number, number] => [x + spot.x, z + spot.z]), look_ = (): MapNow => { const n = look(); return { you: { ...n.you, x: n.you.x + spot.x, z: n.you.z + spot.z }, marks: n.marks.map((m) => ({ ...m, x: m.x + spot.x, z: m.z + spot.z })) }; };
   const box = make('div', root, '', 'chart'), canvas = make('canvas', box), key = make('aside', root), g = canvas.getContext('2d')!, still = matchMedia('(prefers-reduced-motion: reduce)'), HALF = BUILT / 2;
   let model: MapModel | null = null, asked = false, now: MapNow | null = null, w = 0, h = 0, dpr = 1, area = -1, at: View = { x: 0, z: 0, far: 2300, yaw: 0, pitch: 0.7 }, to = at, taken: [number, number, number, number][] = [], em = 16;
   const place = (x: number, z: number, up = 0) => { const p = model!.spot(x, z, up); return p && { x: p.x * w, y: p.y * h }; };
@@ -40,8 +43,8 @@ export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapMod
   const over_ = () => {
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); if (!now || !model) return; g.textBaseline = 'middle'; g.lineJoin = 'round'; taken = []; const { you } = now, close = at.far < 9000;
     // the land you can walk
-    const edge: [number, number][] = []; for (const [a, b, c, d] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) for (let i = 0; i < 12; i++) edge.push([(a + ((c - a) * i) / 12) * HALF, (b + ((d - b) * i) / 12) * HALF]);
-    line(edge.map(([x, z]) => place(x, z))); g.lineWidth = 2.5; g.strokeStyle = close ? '#f1ede480' : '#fff'; g.stroke();
+    for (const o of Object.values(TOWNS)) { const edge: [number, number][] = []; for (const [a, b, c, d] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) for (let i = 0; i < 12; i++) edge.push([o.x + (a + ((c - a) * i) / 12) * HALF, o.z + (b + ((d - b) * i) / 12) * HALF]);
+    line(edge.map(([x, z]) => place(x, z))); g.lineWidth = 2.5; g.strokeStyle = close ? '#f1ede480' : '#fff'; g.stroke(); }
     if (!close) {
       AREAS.forEach((a, i) => { const on = i === area; line(Array.from({ length: 56 }, (_, k) => place(a.x + Math.cos(k / 56 * Math.PI * 2) * a.r, a.z + Math.sin(k / 56 * Math.PI * 2) * a.r))); g.fillStyle = on ? '#e08a5c14' : '#0d141626'; g.fill(); g.setLineDash(on ? [] : [em * 0.5, em * 0.4]); g.lineWidth = on ? 3 : 1.75; g.strokeStyle = on ? '#f0a071' : a.later ? '#ece0c280' : '#ece0c2d0'; g.stroke(); g.setLineDash([]); });
     }
@@ -56,8 +59,8 @@ export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapMod
       }
       for (const [x, z] of ends) { const p = place(x, z); if (p) word('Road closed', p.x, p.y + em * 0.8, `500 ${em * 0.85}px ${SANS}`); }
     } else {
-      if (p) word('Concrete', p.x, p.y - em * 1.5, `600 ${em * 1.1}px ${SANS}`);
-      for (const i of [area, ...AREAS.keys()]) { const a = AREAS[i]; if (!a || !i) continue; const p = place(a.x, a.z); if (p) word(a.name, p.x, p.y, `400 ${em * (a.later ? 1 : 1.2)}px ${SERIF}`); }
+      if (p) word(spot.name, p.x, p.y - em * 1.5, `600 ${em * 1.1}px ${SANS}`); const home = place(0, 0); if (home && spot.name !== 'Concrete') word('Concrete', home.x, home.y, `400 ${em * 1.2}px ${SERIF}`);
+      for (const i of [area, ...AREAS.keys()]) { const a = AREAS[i]; if (!a || !i || a.name === spot.name) continue; const p = place(a.x, a.z); if (p) word(a.name, p.x, p.y, `400 ${em * (a.later ? 1 : 1.2)}px ${SERIF}`); }
       AREAS.forEach((a) => { if (a.gate) closed(...a.gate, em * (at.far > 90000 ? 0.42 : 0.6)); });
     }
     if (p && q) { g.save(); g.translate(p.x, p.y); g.rotate(Math.atan2(q.x - p.x, p.y - q.y)); g.beginPath(); g.moveTo(0, -r); g.lineTo(r * 0.72, r * 0.8); g.lineTo(0, r * 0.4); g.lineTo(-r * 0.72, r * 0.8); g.closePath(); g.lineWidth = 3; g.strokeStyle = '#0a0e11'; g.stroke(); g.fillStyle = '#fff'; g.fill(); g.restore(); }
@@ -73,7 +76,7 @@ export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapMod
   canvas.addEventListener('pointerdown', (e) => canvas.setPointerCapture(e.pointerId));
   canvas.addEventListener('pointermove', (e) => { if (e.buttons & 2 || (e.buttons & 1 && e.shiftKey)) turn(e.movementX * 0.005, e.movementY * 0.004); else if (e.buttons & 1) { pan(-e.movementX, -e.movementY); at = { ...to, far: at.far, yaw: at.yaw, pitch: at.pitch }; } });
   const side_ = () => again(key, () => {
-    make('p', key, area < 0 ? 'The territory' : AREAS[area].name, 'where'); make('p', key, area < 0 ? 'Only Concrete is open. The roads to everywhere else are closed for now.' : `${AREAS[area].what} ${area ? 'Road closed.' : ''}`, 'more');
+    make('p', key, area < 0 ? 'The territory' : AREAS[area].name, 'where'); make('p', key, area < 0 ? 'Concrete and Rockport are open. The roads to everywhere else are closed for now.' : `${AREAS[area].what} ${AREAS[area].open ?? (area ? 'Road closed.' : '')}`, 'more');
     press(key, 'See all of it', () => { area = -1; go(ALL); side_(); }).className = 'wide'; press(key, 'Find me', me);
     const row = make('div', key, '', 'pair'); press(row, 'In', () => zoom(1.6)); press(row, 'Out', () => zoom(1 / 1.6)); press(row, 'Turn left', () => turn(-0.4, 0)); press(row, 'Turn right', () => turn(0.4, 0));
     make('p', key, 'Drag to move, right-drag to turn and tilt, wheel to zoom', 'how');
@@ -84,7 +87,7 @@ export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapMod
   const fetch_ = async () => { if (asked) return; asked = true; box.classList.add('wait'); try { model = await makeModel(); for (const far of [ALL.far, 2300]) model.render({ ...at, far }, null, 160, 90); box.classList.remove('wait'); } catch (e) { asked = false; console.error(e); } };
   return {
     zoom, pan, /** While the game loads, so it is there the moment you open it. */ ready: fetch_,
-    show() { const fresh = !now; now = look(); if (fresh) { at = to = kept({ ...to, x: now.you.x, z: now.you.z }); } side_(); void fetch_(); },
+    show() { const fresh = !now; now = look_(); if (fresh) { at = to = kept({ ...to, x: now.you.x, z: now.you.z }); } side_(); void fetch_(); },
     /** Draws it in place of the game while its tab is open. False: it is not open. */
     draw(dt: number) { if (!model || !now || !w || !h || !canvas.getClientRects().length) return false; at = still.matches ? to : glide(at, to, 1 - Math.exp(-dt * 7)); model.render(at, area > 0 ? AREAS[area] : null, w, h); over_(); return true; },
   };

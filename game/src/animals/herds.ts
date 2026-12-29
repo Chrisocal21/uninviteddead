@@ -11,7 +11,8 @@ import { SIGHT, TOUCH, inView, sightRange, stepNoise, type You } from './senses'
 
 export type Spot = { x: number; z: number; r: number };
 /** Each herd has somewhere to eat and somewhere to hide. */
-export const HERDS: { name: string; /** Deer, unless it says. */ kind?: Kind; count: number; feed: Spot; cover: Spot }[] = [
+export type Herd = { name: string; /** Deer, unless it says. */ kind?: Kind; count: number; feed: Spot; cover: Spot };
+export const HERDS: Herd[] = [
   { name: 'East bank', count: 3, feed: { x: 300, z: -190, r: 18 }, cover: { x: 350, z: -205, r: 20 } },
   { name: 'Power line', count: 4, feed: { x: 60, z: -550, r: 24 }, cover: { x: -60, z: -610, r: 24 } },
   { name: 'South field', count: 3, feed: { x: -110, z: 490, r: 22 }, cover: { x: -200, z: 560, r: 24 } },
@@ -23,6 +24,17 @@ export const HERDS: { name: string; /** Deer, unless it says. */ kind?: Kind; co
   { name: 'River boar', kind: 'boar', count: 2, feed: { x: 480, z: 550, r: 16 }, cover: { x: 545, z: 500, r: 16 } },
   // deep in the woods, far from any house
   { name: 'The bear', kind: 'bear', count: 1, feed: { x: -555, z: -375, r: 22 }, cover: { x: -470, z: -400, r: 20 } },
+];
+/** The ones around Rockport: more of them, since few people ever hunted there. */
+export const ROCKPORT_HERDS: Herd[] = [
+  { name: 'Meadow deer', count: 4, feed: { x: -470, z: 175, r: 24 }, cover: { x: -560, z: 60, r: 22 } },
+  { name: 'Field deer', count: 4, feed: { x: 500, z: 200, r: 30 }, cover: { x: 430, z: 330, r: 22 } },
+  { name: 'Clearing deer', count: 3, feed: { x: 560, z: 530, r: 24 }, cover: { x: 640, z: 640, r: 22 } },
+  { name: 'Far bank deer', count: 3, feed: { x: 60, z: 420, r: 20 }, cover: { x: 130, z: 500, r: 22 } },
+  { name: 'Campground rabbits', kind: 'rabbit', count: 3, feed: { x: -100, z: 140, r: 12 }, cover: { x: -60, z: 150, r: 12 } },
+  { name: 'Lot rabbits', kind: 'rabbit', count: 3, feed: { x: 5, z: -228, r: 10 }, cover: { x: 50, z: -190, r: 12 } },
+  { name: 'Woods boar', kind: 'boar', count: 3, feed: { x: -170, z: 560, r: 18 }, cover: { x: -240, z: 480, r: 20 } },
+  { name: 'The river bear', kind: 'bear', count: 1, feed: { x: 560, z: 40, r: 20 }, cover: { x: 620, z: 90, r: 20 } },
 ];
 
 /** What the deer need to know about the place. */
@@ -72,9 +84,9 @@ export class Herds {
   /** What the bears did in the last update. */
   readonly told: BearDid[] = [];
 
-  constructor(private place: Place, hour: number, seed = 1) {
+  constructor(private place: Place, hour: number, seed = 1, private herds: readonly Herd[] = HERDS) {
     this.rand = mulberry32(seed);
-    this.minds = HERDS.flatMap((h, herd) => Array.from({ length: h.count }, (_, i): Mind => ({
+    this.minds = herds.flatMap((h, herd) => Array.from({ length: h.count }, (_, i): Mind => ({
       kind: h.kind ?? 'deer', gone: 0, taken: false, herd, x: 0, y: 0, z: 0, yaw: 0, speed: 0, buck: i === 0, size: i === 0 && !h.kind ? 1.06 : i === h.count - 1 ? 0.8 : 0.92 + this.rand() * 0.08, state: 'stand', graze: false, down: 0, bed: false, alert: 0,
       want: 0, timer: 0, look: this.rand() * 0.3, steer: 0, startle: 0, goal: h.feed, from: h.feed, mark: { x: 0, z: 0 }, stuck: 0, hurt: 0, reel: 0, calm: 0, huff: this.rand() * 8, struck: false, seen: 0, side: 1, spot: feeding(hour) ? h.feed : h.cover,
     })));
@@ -109,7 +121,7 @@ export class Herds {
   }
   private rest(d: Mind) {
     d.state = 'stand';
-    d.bed = NATURE[d.kind].beds && d.spot === HERDS[d.herd].cover && this.rand() < 0.6;
+    d.bed = NATURE[d.kind].beds && d.spot === this.herds[d.herd].cover && this.rand() < 0.6;
     d.graze = !d.bed && this.rand() < 0.7;
     d.timer = d.bed ? 30 + this.rand() * 60 : 4 + this.rand() * 10;
   }
@@ -119,7 +131,7 @@ export class Herds {
     this.told.length = 0;
     const eats = feeding(hour), night = isNight(hour), far = (p: Pt) => Math.hypot(p.x - eye.x, p.z - eye.z) > AWAKE;
     for (const d of this.minds) {
-      const h = HERDS[d.herd];
+      const h = this.herds[d.herd];
       if (d.state === 'dead') { this.lie(d, dt, h.cover, eye); continue; }
       const spot = eats ? h.feed : h.cover, moved = spot !== d.spot;
       d.spot = spot;
@@ -236,7 +248,7 @@ export class Herds {
     if (d.state === 'charge') {
       d.want = Math.atan2(dx, dz); d.timer -= dt;
       if (dist < BEAR.reach) Object.assign(d, { state: 'swat', timer: 0, struck: false });
-      else if (d.timer <= 0 || Math.min(...[HERDS[d.herd].feed, HERDS[d.herd].cover].map((p) => Math.hypot(d.x - p.x, d.z - p.z))) > BEAR.leash) { this.letBe(d, BEAR.sulks); this.tell('huff', d); return false; }
+      else if (d.timer <= 0 || Math.min(...[this.herds[d.herd].feed, this.herds[d.herd].cover].map((p) => Math.hypot(d.x - p.x, d.z - p.z))) > BEAR.leash) { this.letBe(d, BEAR.sulks); this.tell('huff', d); return false; }
       return true;
     }
     d.hurt = Math.max(0, d.hurt - dt * BEAR.heals);

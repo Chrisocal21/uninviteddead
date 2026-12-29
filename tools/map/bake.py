@@ -12,12 +12,12 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 
-from fetch import E, FAR, GRID, N, SIZE
+from fetch import E, FAR, GRID, N, PLACE, SIZE
 from roads import lines
 
 SRC, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 OUT.mkdir(parents=True, exist_ok=True)
-PLACES = Path(__file__).resolve().parents[2] / 'game/src/world/places.json'
+PLACES = Path(__file__).resolve().parents[2] / 'game/src/world' / ('places.json' if PLACE == 'concrete' else f'{PLACE}.json')
 DATUM, HALF, CELL, MAP = 50.0, SIZE / 2, SIZE / (GRID - 1), (GRID - 1) // 2 + 1
 load = lambda f: json.loads((SRC / f).read_text())
 game = lambda p: (p[0] - E, N - p[1])
@@ -135,7 +135,7 @@ for kindof, half, paint, run in lines():
 
 # ---- buildings: the outline, what sort it is, and the ground it stands on. Nothing else about them.
 KINDS = {'Residential': 'house', 'Commercial': 'shop', 'Government': 'public', 'Industrial': 'works'}
-OFF = (2.0, -3.0)                                       # the outlines sit this far off the photo and the survey (measured: the shift where their edges fit best)
+OFF = {'concrete': (2.0, -3.0), 'rockport': (-2.5, -5.5)}[PLACE]                                       # the outlines sit this far off the photo and the survey (measured: the shift where their edges fit best)
 houses = []
 for a in load('buildings.json'):
     ring = [(x + OFF[0], z + OFF[1]) for x, z in map(game, max(a['geometry']['rings'], key=len)[:-1])]
@@ -160,6 +160,21 @@ def thin(p, tol=0.04):
     a, d = p[0], p[-1] - p[0]; L = np.hypot(*d)
     off = np.abs(d[0] * (p[:, 1] - a[1]) - d[1] * (p[:, 0] - a[0])) / L if L > 1e-6 else np.hypot(*(p - a).T); i = int(off.argmax())
     return np.array([p[0], p[-1]]) if off[i] < tol else np.vstack([thin(p[:i + 1], tol)[:-1], thin(p[i:], tol)])
+
+for b in houses:                                        # an outline that the survey put a little into the street steps back out of it
+    ring = first = np.array(b['points'], float)
+    for _ in range(12):
+        worst = (0.0, None)
+        for kindof, half, paint, p in pieces:
+            near = p[np.hypot(*(p - ring.mean(0)).T) < 60]
+            if not len(near): continue
+            gap, way = out_of(near, ring); i = gap.argmin(); short = half + (2.0 if kindof == 'paved' else 1.0) - gap[i]
+            if short > worst[0]: worst = (float(short), -way[i])
+        if worst[1] is None or PLACE == 'concrete': break
+        ring = ring + worst[1] * min(worst[0] + 0.05, 2.0)
+    if ring is not first:
+        g = [float(at(h, *p)) for p in ring]; print('stepped back', np.hypot(*(ring - first)[0]).round(1), 'm at', ring.mean(0).round())
+        b.update(low=round(min(g), 2), high=round(max(g), 2), points=[[round(float(x), 1), round(float(z), 1)] for x, z in ring])
 
 roads = []
 for kindof, half, paint, p in pieces:

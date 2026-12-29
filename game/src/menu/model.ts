@@ -1,5 +1,5 @@
 /** The map you open, in 3D: the town in small with every tree and roof, 24 km of fine land round it, and the whole territory beyond. Drawn by the game's own renderer while the menu is up. */
-import { BufferAttribute, BufferGeometry, Color, ConeGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshLambertNodeMaterial, PerspectiveCamera, SRGBColorSpace, TextureLoader, Vector3, type Scene, type Texture, type WebGPURenderer } from 'three/webgpu';
+import { BufferAttribute, BufferGeometry, Color, ConeGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshLambertNodeMaterial, PerspectiveCamera, SRGBColorSpace, TextureLoader, Vector3, type DirectionalLight, type Scene, type Texture, type WebGPURenderer } from 'three/webgpu';
 import { length, luminance, mix, positionGeometry, smoothstep, texture, uniform, uv, vec2, vec3 } from 'three/tsl';
 import { FAR_REACH, loadFar, unzip, unpackRows } from '../land/valley/real';
 import { BUILT, REGION, tall, type Area, type View } from './region';
@@ -30,27 +30,29 @@ function land(xs: number[], zs: number[], h: (x: number, z: number) => number, a
 }
 
 export type MapModel = { /** The height of the land there, as drawn (m). */ heightAt(x: number, z: number): number; /** Draws it. */ render(v: View, picked: Area | null, w: number, h: number): void; /** Where a spot on the land is in the window, 0 to 1 across and down, or null behind you. */ spot(x: number, z: number, up?: number): { x: number; y: number } | null };
-/** `town`: the small scene the round map was photographed from, with its lights. `ground`: how high its land is. */
-export async function createMapModel(renderer: WebGPURenderer, town: Scene, ground: (x: number, z: number) => number): Promise<MapModel> {
+/** `town`: the small scene the round map was photographed from, with its lights. `ground`: how high its land is. `mid`: where its middle is. */
+export async function createMapModel(renderer: WebGPURenderer, town: Scene, ground: (x: number, z: number) => number, mid = { x: 0, z: 0 }): Promise<MapModel> {
   const loader = new TextureLoader(), picture = async (f: string) => { const t = await loader.loadAsync(REGION.base + f); t.colorSpace = SRGBColorSpace; t.flipY = false; t.anisotropy = 8; return t; }, [nx, nz] = REGION.grid;
   const [wideMap, nearMap, hills, rows] = await Promise.all([picture('region.webp'), picture('near.webp'), loadFar(REGION.base), unzip(`${REGION.base}region.dat`)]);
   const wide = reader(unpackRows(rows, nx, nz, 1, 0), nx, nz, REGION.west, REGION.east, REGION.north, REGION.south), fine = reader(hills.h, hills.grid, hills.grid, -FAR_REACH, FAR_REACH, -FAR_REACH, FAR_REACH);
+  const { x: X, z: Z } = mid, from = (x: number, z: number) => Math.max(Math.abs(x - X), Math.abs(z - Z)), here = (x: number, z: number) => ground(inside(x - X), inside(z - Z));
   const inside = (v: number) => Math.min(HALF, Math.max(-HALF, v));
   /** Every part meets the next at the same height. */
-  const near = (x: number, z: number) => { const out = Math.max(Math.abs(x), Math.abs(z)), k = smooth(NEAR - 1800, NEAR, out), t = 1 - smooth(HALF, HALF + 260, out); let y = fine(x, z); if (k) y += (wide(x, z) - y) * k; if (t) y += (ground(inside(x), inside(z)) - y) * t; return y; };
-  const heightAt = (x: number, z: number) => { const out = Math.max(Math.abs(x), Math.abs(z)); return out <= HALF ? ground(x, z) : out < NEAR ? near(x, z) : wide(x, z); };
+  const near = (x: number, z: number) => { const out = Math.max(Math.abs(x), Math.abs(z)), k = smooth(NEAR - 1800, NEAR, out), t = 1 - smooth(HALF, HALF + 260, from(x, z)); let y = fine(x, z); if (k) y += (wide(x, z) - y) * k; if (t) y += (here(x, z) - y) * t; return y; };
+  const heightAt = (x: number, z: number) => { const out = Math.max(Math.abs(x), Math.abs(z)); return from(x, z) <= HALF ? here(x, z) : out < NEAR ? near(x, z) : wide(x, z); };
 
   // what cannot be reached yet is duller. The area you chose has its full color.
   const pick = uniform(new Vector3(0, 0, 0)), paint = (map: Texture) => { const m = new MeshLambertNodeMaterial(), c = texture(map, uv()).rgb, p = positionGeometry.xz, k = smoothstep(pick.z.mul(1.06), pick.z.mul(0.96), length(p.sub(vec2(pick.x, pick.y)))); m.colorNode = mix(mix(vec3(luminance(c)), c, 0.62).mul(0.8), c, k); return m; };
-  const group = new Group(), detail = new Group(), nearPaint = paint(nearMap), P = REGION.nearPicture * 2, U = REGION.east - REGION.west, V = REGION.south - REGION.north;
-  for (const o of [...town.children]) if ((o as Mesh).isMesh) detail.add(o);
-  const nx_ = [...run(-NEAR, -HALF, 64), ...run(-HALF, HALF, 64), ...run(HALF, NEAR, 64), NEAR], within = (r: number) => (x: number, z: number) => Math.abs(x) < r && Math.abs(z) < r, nearAt = (x: number, z: number): [number, number] => [x / P + 0.5, z / P + 0.5];
-  const ring = new Mesh(land(nx_, nx_, near, nearAt, within(HALF), 220), nearPaint), square = [...run(-HALF, HALF, 64), HALF], core = new Mesh(land(square, square, near, nearAt, () => false, 0), nearPaint);
+  const group = new Group(), detail = new Group(), small = new Group(), nearPaint = paint(nearMap), P = REGION.nearPicture * 2, U = REGION.east - REGION.west, V = REGION.south - REGION.north;
+  for (const o of [...town.children]) if ((o as Mesh).isMesh) small.add(o); else if ((o as DirectionalLight).isDirectionalLight) { o.position.x += X; o.position.z += Z; (o as DirectionalLight).target.position.set(X, 0, Z); group.add((o as DirectionalLight).target); }
+  small.position.set(X, 0, Z); detail.add(small);
+  const lines = (m: number) => [...run(-NEAR, m - HALF, 64), ...run(m - HALF, m + HALF, 64), ...run(m + HALF, NEAR, 64), NEAR], within = (r: number) => (x: number, z: number) => Math.abs(x) < r && Math.abs(z) < r, nearAt = (x: number, z: number): [number, number] => [x / P + 0.5, z / P + 0.5];
+  const ring = new Mesh(land(lines(X), lines(Z), near, nearAt, (x, z) => from(x, z) < HALF, 220), nearPaint), square = (m: number) => [...run(m - HALF, m + HALF, 64), m + HALF], core = new Mesh(land(square(X), square(Z), near, nearAt, () => false, 0), nearPaint);
   const wx = [...run(REGION.west, -NEAR, 333), ...run(-NEAR, NEAR, 333), ...run(NEAR, REGION.east, 333), REGION.east], wz = [...run(REGION.north, -NEAR, 333), ...run(-NEAR, NEAR, 333), ...run(NEAR, REGION.south, 333), REGION.south];
   const all = new Mesh(land(wx, wz, wide, (x, z) => [(x - REGION.west) / U, (z - REGION.north) / V], within(NEAR), 700), paint(wideMap));
   // woods past the edge of town, so it does not end in a square of trees
   const trees: number[] = []; let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 90000 && trees.length < 34000 * 3; i++) { const x = (rnd() - 0.5) * 7000, z = (rnd() - 0.5) * 7000, out = Math.max(Math.abs(x), Math.abs(z)); if (out < HALF + 6 || rnd() < smooth(2200, 3500, out)) continue; const y = near(x, z), steep = Math.hypot(near(x + 25, z) - y, near(x, z + 25) - y) / 25; if (steep > 0.05 && steep < 1.2) trees.push(x, y, z); }
+  for (let i = 0; i < 90000 && trees.length < 34000 * 3; i++) { const x = X + (rnd() - 0.5) * 7000, z = Z + (rnd() - 0.5) * 7000, out = from(x, z); if (out < HALF + 6 || rnd() < smooth(2200, 3500, out)) continue; const y = near(x, z), steep = Math.hypot(near(x + 25, z) - y, near(x, z + 25) - y) / 25; if (steep > 0.05 && steep < 1.2) trees.push(x, y, z); }
   const woods = new InstancedMesh(new ConeGeometry(0.19, 1, 6, 1, true).translate(0, 0.5, 0), new MeshLambertNodeMaterial({ flatShading: true }), trees.length / 3), m = new Matrix4(), dark = new Color('#33452f'), pale = new Color('#4b5b3e'), c = new Color();
   for (let i = 0; i < woods.count; i++) { const s = 24 + rnd() * 18; woods.setMatrixAt(i, m.makeScale(s, s, s).setPosition(trees[i * 3], trees[i * 3 + 1] - 1, trees[i * 3 + 2])); woods.setColorAt(i, c.copy(dark).lerp(pale, rnd())); }
   woods.frustumCulled = false; detail.add(woods); group.add(detail, ring, core, all); town.add(group); town.background = new Color('#0d1416');
@@ -61,7 +63,7 @@ export async function createMapModel(renderer: WebGPURenderer, town: Scene, grou
     heightAt,
     render(v, picked, w, h) {
       up = tall(v.far); group.scale.y = up; detail.visible = v.far < TOWN_SEEN; core.visible = !detail.visible;
-      if (picked) pick.value.set(picked.x, picked.z, picked.r); else pick.value.set(0, 0, HALF);
+      if (picked) pick.value.set(picked.x, picked.z, picked.r); else pick.value.set(X, Z, HALF);
       look.set(v.x, heightAt(v.x, v.z) * up, v.z); const flat = Math.cos(v.pitch) * v.far;
       camera.position.set(look.x + Math.sin(v.yaw) * flat, look.y + Math.sin(v.pitch) * v.far, look.z + Math.cos(v.yaw) * flat);
       const under = heightAt(camera.position.x, camera.position.z) * up + v.far * 0.05; if (camera.position.y < under) camera.position.y = under; // never inside a mountain

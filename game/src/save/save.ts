@@ -12,6 +12,7 @@ import { FIRST, keptOf, type Kept } from '../friend/companion';
 import type { KeptHomes } from '../life/homes';
 import { levelOf, type Bag, type LevelId } from '../life/level';
 import { BOARD, DOOR, FULL, type KeptWay } from '../world/ways';
+import { placeOf, type PlaceId } from '../world/places';
 import { ITEMS, type ItemId, type Stack } from '../loot/loot';
 
 export type Spot = { x: number; z: number; yaw: number };
@@ -21,7 +22,10 @@ export type Save = {
   /** In the order the garden has them. */ beds: { wet: number; crop: CropId | null; grown: number }[];
   rolls: Roll[]; /** Campfires of your own. */ fires: Fire[]; /** Places looked through, and what was left there. */ looked: Record<string, Stack[]>; /** Trees and bushes picked, and the hour they have more. */ picked: Record<string, number>;
   /** Every El Cajon: where it stands and what is in its bed. */ cars: Car[]; /** Animals you laid down somewhere. */ laid: Laid[]; /** Your companion: where they are, how they are, and what you told them. */ friend: Kept; /** Which of the two you play. */ who: Who; /** Doors you left another way than they were: is it open? */ doors: Record<string, boolean>; /** Boards, glass and broken doors. Empty in saves from before there were any. */ ways: Record<string, KeptWay>; /** The last big night you got through. */ stood: number; /** Houses of yours, and what you keep there. */ homes: KeptHomes;
+  /** Where you are. */ place: PlaceId; /** The places you have been in and left, as you left them. */ away: Partial<Record<PlaceId, Left>>; /** You have only just come in by the road: here, in this one of the cars or on foot. */ at?: Spot & { car: number | null; mate: boolean };
 };
+/** What stays behind when you go to another place. `hours`: when you left. `home`: where you would wake up there, if anywhere. */
+export type Left = Pick<Save, 'hours' | 'bags' | 'beds' | 'rolls' | 'fires' | 'looked' | 'picked' | 'cars' | 'laid' | 'doors' | 'ways' | 'homes'> & { home: Spot | null };
 /** `box`: what is in the glovebox. `wired`: you have started it without its key once, so it is quick from now on. */
 export type Car = Pose & Rig & { bed: Stowed[]; box: Stack[]; wired: boolean };
 /** What lies on a roof rack. */
@@ -37,7 +41,7 @@ const spot = (v: unknown): Spot | null => { const { x, z, yaw } = bag(v); return
 const stacks = (v: unknown): Stack[] => list(v).flatMap((s) => { const { id, n } = bag(s), k = Math.floor(num(n, 0, 0, 999)); return has(ITEMS, id) && k > 0 ? [{ id: id as ItemId, n: k }] : []; });
 
 /** The El Cajons as a new game has them. */
-export const newCars = (): Car[] => { const loads = firstLoads(), boxes = firstBoxes(), parts = firstParts(); return PARKED.map((p, i) => ({ ...p, bed: loads[i], box: boxes[i], wired: false, parts: parts[i], roof: [], hood: null })); };
+export const newCars = (place: PlaceId = 'concrete'): Car[] => { if (place !== 'concrete') return []; const loads = firstLoads(), boxes = firstBoxes(), parts = firstParts(); return PARKED.map((p, i) => ({ ...p, bed: loads[i], box: boxes[i], wired: false, parts: parts[i], roof: [], hood: null })); };
 /** The parts on a saved one, and what is on them. Saves from before there were any have what a new game has. */
 function rigOf(c: Loose, i: number): Rig {
   const parts = c.parts === undefined ? firstParts()[i] ?? {} : partsOf(c.parts), roof: Stack[] = [];
@@ -45,31 +49,39 @@ function rigOf(c: Loose, i: number): Rig {
   return { parts, roof, hood: parts.hood ? gameOf(c.hood) : null };
 }
 /** Saves from when there was only one, parked where you started, have `car`: what was in it is now in the nearest one. */
-function carsOf(s: Loose): Car[] {
+function carsOf(s: Loose, place: PlaceId): Car[] {
   if (Array.isArray(s.cars)) return s.cars.slice(0, 20).flatMap((c, i) => { const p = spot(c), { box, wired } = bag(c), kept: Stack[] = []; for (const k of Array.isArray(box) ? stacks(box) : firstBoxes()[i] ?? []) tuck(kept, k); return p ? [{ ...p, bed: restow(bag(c).bed, stacks), box: kept, wired: wired === true, ...rigOf(bag(c), i) }] : []; });
-  const cars = newCars(); if (s.car !== undefined) cars[0].bed = restow(bag(s.car).bed, stacks);
+  const cars = newCars(place); if (cars.length && s.car !== undefined) cars[0].bed = restow(bag(s.car).bed, stacks);
   return cars;
 }
 
-/** A save from what was kept, or null if it is not one. */
+/** What belongs to one place. */
+const localOf = (s: Loose, place: PlaceId) => ({
+  bags: list(s.bags).slice(0, 20).flatMap((b) => { const p = spot(b), y = bag(b).y, all = stacks(bag(b).stacks); return p && all.length && typeof y === 'number' && Number.isFinite(y) ? [{ x: p.x, y, z: p.z, stacks: all }] : []; }),
+  beds: list(s.beds).map((b) => { const { wet, crop, grown } = bag(b), c = has(CROPS, crop) ? crop : null; return { wet: num(wet, 0, 0, 1), crop: c, grown: c ? num(grown, 0, 0, CROPS[c].ripe) : 0 }; }),
+  rolls: list(s.rolls).slice(0, 50).flatMap((r): Roll[] => { const p = spot(r), y = bag(r).y; return p && typeof y === 'number' && Number.isFinite(y) ? [{ ...p, y, ...(bag(r).cans === true ? { cans: true } : {}) }] : []; }),
+  fires: list(s.fires).slice(0, 20).flatMap((f) => { const p = spot(f), { y, until } = bag(f); return p && [y, until].every((n) => typeof n === 'number' && Number.isFinite(n)) ? [{ x: p.x, y: y as number, z: p.z, until: until as number }] : []; }),
+  looked: Object.fromEntries(Object.entries(bag(s.looked)).slice(0, MANY).map(([k, v]) => [k, stacks(v)])),
+  picked: Object.fromEntries(Object.entries(bag(s.picked)).slice(0, MANY).filter((e): e is [string, number] => typeof e[1] === 'number' && Number.isFinite(e[1]))),
+  doors: Object.fromEntries(Object.entries(bag(s.doors)).slice(0, MANY).filter((e): e is [string, boolean] => typeof e[1] === 'boolean')),
+  ways: Object.fromEntries(Object.entries(bag(s.ways)).slice(0, MANY).map(([k, v]) => { const { boards, hurt, glass, broken } = bag(v); return [k, { boards: Math.floor(num(boards, 0, 0, FULL)), hurt: num(hurt, 0, 0, Math.max(DOOR, BOARD) - 1), glass: glass === true, broken: broken === true }]; })),
+  homes: Object.fromEntries(Object.entries(bag(s.homes)).slice(0, 200).map(([k, v]) => [k, stacks(v)])),
+  cars: carsOf(s, place),
+  laid: list(s.laid).slice(0, 30).flatMap((l) => { const p = spot(l), g = gameOf(l), y = bag(l).y; return p && g && typeof y === 'number' && Number.isFinite(y) ? [{ ...g, ...p, y }] : []; }),
+});
+
+/** A save from what was kept, or null if it is not one. Saves from before there was anywhere else to go are in Concrete. */
 export function restore(kept: unknown): Save | null {
   const s = bag(kept), home = spot(s.home);
   if (!home || typeof s.hours !== 'number' || !Number.isFinite(s.hours) || s.hours < 0) return null;
-  const ammo = bag(s.ammo);
+  const ammo = bag(s.ammo), place = placeOf(s.place), here = localOf(s, place), at = spot(s.at), { car, mate } = bag(s.at), in_ = typeof car === 'number' && Number.isInteger(car) && car >= 0 && car < here.cars.length ? car : null;
+  const away = Object.fromEntries(Object.entries(bag(s.away)).flatMap(([k, v]) => (placeOf(k) === k && k !== place ? [[k, { ...localOf(bag(v), placeOf(k)), hours: num(bag(v).hours, s.hours as number, 0, s.hours as number), home: spot(bag(v).home) }]] : [])));
   return {
-    v: 1, level: levelOf(s.level), bags: list(s.bags).slice(0, 20).flatMap((b) => { const p = spot(b), y = bag(b).y, all = stacks(bag(b).stacks); return p && all.length && typeof y === 'number' && Number.isFinite(y) ? [{ x: p.x, y, z: p.z, stacks: all }] : []; }), hours: s.hours, home, health: num(s.health, 100, 1, 100), food: num(s.food, 80, 0, 100), water: num(s.water, 80, 0, 100), energy: num(s.energy, 100, 0, 100),
+    v: 1, ...here, place, away, ...(at ? { at: { ...at, car: in_, mate: in_ !== null && mate === true } } : {}),
+    level: levelOf(s.level), hours: s.hours, home, health: num(s.health, 100, 1, 100), food: num(s.food, 80, 0, 100), water: num(s.water, 80, 0, 100), energy: num(s.energy, 100, 0, 100),
     pack: stacks(s.pack), held: HELD_IDS.includes(s.held as HeldId) ? (s.held as HeldId) : 'pistol',
     ammo: Object.fromEntries(GUN_IDS.map((g) => [g, Math.floor(num(ammo[g], 0, 0, GUNS[g].magazine))])) as Record<GunId, number>,
-    beds: list(s.beds).map((b) => { const { wet, crop, grown } = bag(b), c = has(CROPS, crop) ? crop : null; return { wet: num(wet, 0, 0, 1), crop: c, grown: c ? num(grown, 0, 0, CROPS[c].ripe) : 0 }; }),
-    rolls: list(s.rolls).slice(0, 50).flatMap((r) => { const p = spot(r), y = bag(r).y; return p && typeof y === 'number' && Number.isFinite(y) ? [{ ...p, y, ...(bag(r).cans === true ? { cans: true } : {}) }] : []; }),
-    fires: list(s.fires).slice(0, 20).flatMap((f) => { const p = spot(f), { y, until } = bag(f); return p && [y, until].every((n) => typeof n === 'number' && Number.isFinite(n)) ? [{ x: p.x, y: y as number, z: p.z, until: until as number }] : []; }),
-    looked: Object.fromEntries(Object.entries(bag(s.looked)).slice(0, MANY).map(([k, v]) => [k, stacks(v)])),
-    picked: Object.fromEntries(Object.entries(bag(s.picked)).slice(0, MANY).filter((e): e is [string, number] => typeof e[1] === 'number' && Number.isFinite(e[1]))),
-    doors: Object.fromEntries(Object.entries(bag(s.doors)).slice(0, MANY).filter((e): e is [string, boolean] => typeof e[1] === 'boolean')),
-    ways: Object.fromEntries(Object.entries(bag(s.ways)).slice(0, MANY).map(([k, v]) => { const { boards, hurt, glass, broken } = bag(v); return [k, { boards: Math.floor(num(boards, 0, 0, FULL)), hurt: num(hurt, 0, 0, Math.max(DOOR, BOARD) - 1), glass: glass === true, broken: broken === true }]; })), stood: Math.floor(num(s.stood, 0, 0, 1e6)),
-    homes: Object.fromEntries(Object.entries(bag(s.homes)).slice(0, 200).map(([k, v]) => [k, stacks(v)])),
-    cars: carsOf(s), who: whoOf(s.who), friend: keptOf(s.friend, FIRST, HALF),
-    laid: list(s.laid).slice(0, 30).flatMap((l) => { const p = spot(l), g = gameOf(l), y = bag(l).y; return p && g && typeof y === 'number' && Number.isFinite(y) ? [{ ...g, ...p, y }] : []; }),
+    stood: Math.floor(num(s.stood, 0, 0, 1e6)), who: whoOf(s.who), friend: keptOf(s.friend, FIRST, HALF),
   };
 }
 

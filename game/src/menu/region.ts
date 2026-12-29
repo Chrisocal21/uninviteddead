@@ -3,11 +3,11 @@ export const REGION = { base: '/assets/map/', /** Metres from the middle of the 
 /** Metres across what you can walk today, and how far the land around town could go. */
 export const BUILT = 1600, NEXT = 8000;
 /** `r`: how far out it reaches (m). `gate`: where the road into it is closed. `later`: further off, only an idea. */
-export type Area = { name: string; what: string; x: number; z: number; r: number; gate?: [x: number, z: number]; later?: true };
+export type Area = { name: string; what: string; x: number; z: number; r: number; gate?: [x: number, z: number]; /** You can go there, and how. */ open?: string; later?: true };
 export const AREAS: readonly Area[] = [
   { name: 'Around Concrete', what: 'The first to grow: the same land, 8 km across instead of 1.6.', x: 0, z: 0, r: NEXT / 2 },
   { name: 'Baker Lake', what: 'A dam, a long lake, campgrounds and fishing.', x: 6800, z: -19600, r: 9000, gate: [4000, -11000] },
-  { name: 'Rockport', what: 'Old forest where the rivers meet, and eagles in winter.', x: 11000, z: 5600, r: 4500, gate: [6748, 3596] },
+  { name: 'Rockport', what: 'Old forest where the rivers meet, and eagles in winter.', x: 11000, z: 5600, r: 4500, open: 'Open. Take the highway east out of Concrete.' },
   { name: 'Marblemount', what: 'The last small town before the mountains.', x: 22600, z: 1100, r: 5000, gate: [18242, 3616] },
   { name: 'The Dams and Ross Lake', what: 'Power stations, tunnels and high mountains.', x: 47100, z: -23200, r: 12000, gate: [36901, -16819] },
   { name: 'Darrington', what: 'A logging town deep in the mountains.', x: 11100, z: 31500, r: 7000, gate: [14576, 25261] },
@@ -39,9 +39,9 @@ export function glide(a: View, b: View, k: number): View { const m = (p: number,
 export const tall = (far: number) => { const k = clamp(Math.log(far / 5000) / Math.log(14), 0, 1); return 1 + 1.1 * k * k * (3 - 2 * k); };
 /** Far enough in to see an area whole. */
 export const over = (a: Area): View => ({ x: a.x, z: a.z, far: a.r * 4, yaw: 0, pitch: 0.6 });
-/** Where a road leaves a square of land: one spot for each, however many lanes or pieces it has there. */
-export function roadEnds(roads: readonly { points: readonly { x: number; z: number }[]; kind?: string }[], size: number): [number, number][] {
+/** Where a road leaves a square of land: one spot for each, however many lanes or pieces it has there. Not the ones that are `open`. */
+export function roadEnds(roads: readonly { points: readonly { x: number; z: number }[]; kind?: string }[], size: number, open: readonly { x: number; z: number }[] = []): [number, number][] {
   const out: [number, number][] = [], e = size / 2 - 14;
-  for (const r of roads) if (r.kind !== 'track') for (const p of [r.points[0], r.points[r.points.length - 1]]) if (Math.max(Math.abs(p.x), Math.abs(p.z)) > e && !out.some(([x, z]) => Math.hypot(x - p.x, z - p.z) < 130)) out.push([clamp(p.x, -e, e), clamp(p.z, -e, e)]);
+  for (const r of roads) if (r.kind !== 'track') for (const p of [r.points[0], r.points[r.points.length - 1]]) if (Math.max(Math.abs(p.x), Math.abs(p.z)) > e && !out.some(([x, z]) => Math.hypot(x - p.x, z - p.z) < 130) && !open.some((g) => Math.hypot(g.x - p.x, g.z - p.z) < 60)) out.push([clamp(p.x, -e, e), clamp(p.z, -e, e)]);
   return out;
 }

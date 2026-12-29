@@ -2,16 +2,22 @@
 
   python tools/map/fetch.py <folder for the downloads>
 
+Set UD_PLACE to choose the square (PLACES below); without it, it is Concrete. bake.py and roads.py read it too.
+
 Sources: USGS 3D Elevation Program (land), USGS 3DHP (rivers and lakes) and USGS/USDA NAIP (aerial photo) are public domain.
 Roads are traced by hand from those (roads.py). Building outlines are FEMA USA Structures (CC BY 4.0, see CREDITS.md).
 Files that are already there are not fetched again. Needs numpy and Pillow.
 """
-import json, math, sys, urllib.parse, urllib.request
+import json, math, os, sys, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 LAT, LON = 48.5402, -121.7462          # the middle of the first square: Concrete, WA
 SIZE, GRID, FAR = 1600, 2049, 13000    # metres across, samples across, and metres out to the farthest hills
+
+
+PLACE = os.environ.get('UD_PLACE', 'concrete')
+PLACES = {'concrete': (0, 0), 'rockport': (11100, 5900)}   # metres east and south of the first square's middle
 
 
 def utm10(lat, lon):
@@ -27,6 +33,7 @@ def utm10(lat, lon):
 
 
 E, N = (round(v) for v in utm10(LAT, LON))
+E, N = E + PLACES[PLACE][0], N - PLACES[PLACE][1]
 
 
 def get(url, q):

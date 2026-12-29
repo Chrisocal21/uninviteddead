@@ -54,7 +54,7 @@ Straight lines from Concrete, not road miles. "Buildings" is every outline in a 
 |---|---|
 | **Known to work** | One square 1.6 km a side with about 270 buildings, seven of them open inside. About 60 frames a second walking on Chris's laptop, on Low. 24 of the dead: 49 to 55. 40 of the dead: 40 to 46, mostly out of view. |
 | **Likely, not tested** | The same land out to 8 km, loaded a square at a time as you move (M.4). |
-| **Recommended for everything further** | Separate places. Drive to the edge, a short loading screen, arrive somewhere else. Only one is loaded, so distance costs no speed. The truck, its load and the companion come along. |
+| **Built for Rockport, Dec 29, 2026** | Separate places. Drive to the edge, a short loading screen, arrive somewhere else. Only one is loaded, so distance costs no speed. The truck, its load and the companion come along. |
 | **Not realistic in a browser** | The whole valley as one seamless world, or a whole city at once |
 
 **A size to plan for (Claude's estimate): each place about 1.6 km a side and up to about 300 buildings, of which 5 to 10 open.** Small places fit whole: Rockport, Marblemount, Newhalem, Diablo, Baker Lake, Deception Pass. Big ones need a chosen slice: a waterfront, one main street, one hospital farm.
