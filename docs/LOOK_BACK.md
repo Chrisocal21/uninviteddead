@@ -1,5 +1,7 @@
 # Looking back: the start and the end, as the game is on Dec 29, 2026
 
+**Since then (the `core-loop` branch):** there are goals after the first house, and a reward for each horde. Ideas 1, 3 and 4 are still open.
+
 Chris asked for this on Dec 29, 2026. It is what the game does today, read from the code. The ideas at the bottom are not approved.
 
 ## The start

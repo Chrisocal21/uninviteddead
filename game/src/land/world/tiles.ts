@@ -360,6 +360,33 @@ export class VegetationTiles {
     return any;
   }
 
+  /**
+   * The tree standing at (x, z) is no longer drawn here (Uninvited Dead). `keep`: hand back that one tree on its own, just as it
+   * stood, to be moved by whoever has it. It shares the model and the materials, so nothing new has to be compiled.
+   */
+  fell(x: number, z: number, keep: boolean): { object: Group | null; height: number } | null {
+    for (const t of this.tiles) {
+      const x0 = -WORLD_SIZE / 2 + t.tx * TILE_SIZE, z0 = -WORLD_SIZE / 2 + t.tz * TILE_SIZE; if (x < x0 - 1 || x > x0 + TILE_SIZE + 1 || z < z0 - 1 || z > z0 + TILE_SIZE + 1) continue;
+      const { kind, variant, data } = t.plants;
+      for (let i = 0; i < kind.length; i++) {
+        const s = i * INSTANCE_STRIDE; if (Math.abs(data[s] - x) > 0.06 || Math.abs(data[s + 2] - z) > 0.06 || data[s + 1] < -90 || !(TREE_KINDS.includes(PLANT_KINDS[kind[i]]) || PLANT_KINDS[kind[i]] === 'snag')) continue;
+        const m = kind[i] * VARIANTS + variant[i], draw = this.draws[0][m], height = this.heights[m] * data[s + 4]; let object: Group | null = null;
+        if (keep && draw) {
+          const one = new Float32Array(GPU_STRIDE), ph = data[s] * 0.1317 + data[s + 2] * 0.2713; one.set(data.subarray(s, s + INSTANCE_STRIDE)); one[INSTANCE_STRIDE] = (ph - Math.floor(ph)) * 2 * Math.PI; one[INSTANCE_STRIDE + 1] = this.heights[m];
+          const buf = new InstancedInterleavedBuffer(one, GPU_STRIDE, 1); object = new Group();
+          for (const { mesh, geo } of draw.parts) {
+            const g = new InstancedBufferGeometry(); for (const name of ['position', 'normal', 'uv', 'info']) g.setAttribute(name, geo.getAttribute(name));
+            g.setIndex(geo.index); g.setDrawRange(geo.drawRange.start, geo.drawRange.count); g.instanceCount = 1; [0, 1, 2].forEach((k) => g.setAttribute(`i${k}`, new InterleavedBufferAttribute(buf, 4, k * 4)));
+            const copy = new Mesh(g, mesh.material); copy.castShadow = copy.receiveShadow = true; copy.frustumCulled = false; copy.layers.set(NEAR_LAYER); object.add(copy);
+          }
+        }
+        data[s + 1] -= 300; this.splitPos.set(Infinity, 0, 0); this.since = Infinity; // drawn again without it on the next update
+        return { object, height };
+      }
+    }
+    return null;
+  }
+
   /** Hand a refilled bucket to its mesh: a new buffer if it grew, else just the filled range; the bounds; the count. */
   private upload(lod: number, mi: number) {
     const draw = this.draws[lod][mi], b = this.buckets[lod][mi];

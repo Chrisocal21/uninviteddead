@@ -12,14 +12,18 @@ export class Needs {
   food = 80; water = 80; energy = 100;
   /** Ran until nothing was left, and still getting your breath back. */
   winded = false;
+  /** Hours of being sick still to go, from bad water: you thirst twice as fast, tire easily and hardly heal. */
+  sick = 0;
   /** `dt` seconds go by, running or not. Hungry or thirsty, you get your breath back at half the rate. */
-  breathe(dt: number, running: boolean) { this.spend(running ? (dt * 100) / RUNS : (-dt * 100) / RESTS / (Math.min(this.food, this.water) < 20 ? 2 : 1)); }
+  breathe(dt: number, running: boolean) { this.spend(running ? (dt * 100) / RUNS : (-dt * 100) / RESTS / (Math.min(this.food, this.water) < 20 || this.sick ? 2 : 1)); }
   spend(n: number) { this.energy = Math.min(100, Math.max(0, this.energy - n)); if (this.energy <= 0) this.winded = true; else if (this.energy >= BREATH) this.winded = false; }
-  pass(hours: number, asleep = false) { const k = Math.max(0, hours) * 100 * (asleep ? ASLEEP : 1); this.food = Math.max(0, this.food - k / FED); this.water = Math.max(0, this.water - k / WATERED); }
+  pass(hours: number, asleep = false) { const k = Math.max(0, hours) * 100 * (asleep ? ASLEEP : 1); this.food = Math.max(0, this.food - k / FED); this.water = Math.max(0, this.water - (k + Math.min(this.sick, Math.max(0, hours)) * 100 * (asleep ? ASLEEP : 1)) / WATERED); this.sick = Math.max(0, this.sick - Math.max(0, hours)); }
   take(what: { feeds?: number; wets?: number }) { this.food = Math.min(100, this.food + (what.feeds ?? 0)); this.water = Math.min(100, this.water + (what.wets ?? 0)); }
   /** Health a second when nothing has hurt you for a while: slow when you are low on either, and below nothing when you have run out. */
-  get mends() { const least = Math.min(this.food, this.water); return least <= 0 ? -0.5 : least < 20 ? 3 : 12; }
+  get mends() { const least = Math.min(this.food, this.water); return least <= 0 ? -0.5 : least < 20 || this.sick ? 3 : 12; }
 }
+/** Straight from the river: how likely it makes you sick, and for how long (game hours). Boiled, it never does. */
+export const FOUL = 0.3, ILL = 5;
 export const isNight = (hour: number) => hour >= NIGHTFALL || hour < DAWN;
 /** Hours until it changes: to nightfall by day, to first light by night. An hour is a real minute, so this reads as minutes and seconds too. */
 export const NIGHTFALL = 20.5, DAWN = 4.75;

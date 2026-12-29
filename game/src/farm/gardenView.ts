@@ -62,7 +62,7 @@ const mix = (a: number[], b: number[], k: number) => a.map((v, i) => v + (b[i] -
 /** Green, then orange, then red. */
 const blush = (ripe: number) => mix(mix([0.17, 0.27, 0.05], [0.62, 0.24, 0.03], (ripe - 0.45) / 0.35), [0.62, 0.03, 0.012], (ripe - 0.8) / 0.2);
 
-export type GardenView = { object: Group; /** What was picked, heaped on the floor of a box this big (half its width and half its length, m). */ pile(goods: { id: CropId; n: number }[], half: number, long: number): Group; update(camera: PerspectiveCamera): void };
+export type GardenView = { object: Group; /** What was picked, heaped on the floor of a box this big (half its width and half its length, m). */ pile(goods: { id: CropId; n: number }[], half: number, long: number): Group; warm(at: { x: number; y: number; z: number } | null): void; update(camera: PerspectiveCamera): void };
 export async function createGarden(yards: Yard[], groundAt: (x: number, z: number) => number, light: PlantLight): Promise<GardenView> {
   const load = (f: string) => new GLTFLoader().loadAsync(`${BASE}garden/${f}.glb`);
   const [corn, roots, greens, box, can, tomato, mud] = await Promise.all([load('corn'), load('roots'), load('greens'), load('planter'), load('watering-can'), loadTomato(), new TextureLoader().loadAsync(`${BASE}textures/ground/mud_diff_1k.jpg`)]);
@@ -136,9 +136,17 @@ export async function createGarden(yards: Yard[], groundAt: (x: number, z: numbe
     return { y, g, beds };
   });
   object.name = 'gardens';
-  return { object, pile, update({ position: p }) {
+  let warming = false;
+  const view = { object, pile,
+  /** The first yard in view while the game loads, or the game stops for a second when you first come near one. */
+  warm(at: { x: number; y: number; z: number } | null) {
+    const { y, g } = all[0] ?? {}; if (!g) return; warming = at !== null;
+    if (at) g.position.set(at.x - y.x, at.y - groundAt(y.x, y.z), at.z - y.z); else g.position.set(0, 0, 0);
+    if (at) view.update({ position: new Vector3(y.x, 0, y.z) });
+  },
+  update({ position: p }: { position: Vector3 }) {
     for (const { y, g, beds } of all) {
-      if (!(g.visible = Math.hypot(p.x - y.x, p.z - y.z) < FAR)) continue;
+      if (!(g.visible = warming ? g === all[0].g : Math.hypot(p.x - y.x, p.z - y.z) < FAR)) continue;
       for (const d of beds) {
         const { b } = d, key = b.crop ? `${b.crop} ${Math.round(sizeOf(b) * 14)} ${Math.round(ripeOf(b) * 8)}` : '';
         if (Math.abs(b.wet - d.wet) > 0.02 || (b.wet === 0 && d.wet !== 0)) { d.wet = b.wet; d.soil.material.color.lerpColors(dry, damp, Math.min(1, b.wet * 1.6)); }
@@ -148,4 +156,5 @@ export async function createGarden(yards: Yard[], groundAt: (x: number, z: numbe
       }
     }
   } };
+  return view;
 }

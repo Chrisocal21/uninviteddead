@@ -9,6 +9,7 @@ export const MEALS: Partial<Record<ItemId, Meal>> = {
   water: { way: 'tip', long: 0.23 }, soda: { way: 'tip', long: 0.122, fizz: true }, beer: { way: 'tip', long: 0.122, fizz: true }, beans: { way: 'tip', long: 0.11 },
   jerky: { way: 'bite', long: 0.15 }, candy: { way: 'bite', long: 0.13 }, crackers: { way: 'bite', long: 0.15, crisp: true }, cooked: { way: 'bite', long: 0.14 },
   corn: { way: 'bite', long: 0.18, crisp: true }, carrot: { way: 'bite', long: 0.18, crisp: true, flip: true }, potato: { way: 'bite', long: 0.1, crisp: true }, tomato: { way: 'bite', long: 0.075 },
+  berries: { way: 'bite', long: 0.05 }, grilled: { way: 'bite', long: 0.24, crisp: true }, stew: { way: 'bite', long: 0.14 },
   onion: { way: 'bite', long: 0.085, crisp: true }, lettuce: { way: 'bite', long: 0.11, crisp: true }, strawberry: { way: 'bite', long: 0.05 },
 };
 /** What your hands do with this. */

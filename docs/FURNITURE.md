@@ -45,3 +45,15 @@ Small things (lamps, radio, clock, plant, boxes) already have one file each in `
 Put the thing and its size from the list in the two places in brackets.
 
 > Realistic game prop: [a cast iron bathtub with worn white enamel, rust round the drain and old chrome taps]. From a small-town house in rural Washington State, 1980s to 1990s, lived in for years and then left empty for a few weeks. Worn and dusty, not destroyed. No blood. No brand names, logos or readable text. One single object, nothing else in the scene, no floor under it. Real size [1.6 m wide, 0.56 m high, 0.72 m deep]. The back is flat so it can stand against a wall, and the front faces the camera. Solid, simple shapes, no thin loose parts. Physically based textures: color, roughness, metal and normal. Even, neutral light with no shadows painted into the texture. For a browser game: under 5,000 triangles, one texture set at 1024 px.
+
+## Survival things that are stand-ins (Dec 29, 2026)
+
+Paste the prompt below into ChatGPT, then Meshy, with one line from the list in the brackets.
+
+> Realistic game prop: [thing]. Rural Washington State, 1980s to 1990s, used for years, worn but whole. No brand names, logos or readable text. One single object, nothing else in the scene, no floor under it. Real size [size]. Clean shape with few triangles, one texture set, plain grey background, even light.
+
+- **Fishing rod:** a homemade fishing rod from a straight peeled branch, plant fiber cord wound round the grip, a line tied at the tip. 1.8 m long
+- **Trout:** a freshly caught rainbow trout, whole, lying straight, wet silver and pink side with dark spots. 0.35 m long
+- **Bottle:** an empty clear plastic water bottle, a little crushed, no label, cap on. 0.22 m high
+- **Log:** a short cut length of Douglas fir, thick dark bark, pale sawn ends with rings. 1.2 m long, 0.3 m thick
+- **Stump:** a Douglas fir stump cut with an axe, rough pale top, bark and a few roots. 0.6 m high, 0.8 m wide

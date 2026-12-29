@@ -11,6 +11,8 @@ export const ITEMS = {
   beans: { name: 'Can of beans', kind: 'food', feeds: 35 }, jerky: { name: 'Jerky', kind: 'food', feeds: 20 }, candy: { name: 'Candy bar', kind: 'food', feeds: 10 }, crackers: { name: 'Crackers', kind: 'food', feeds: 15 },
   corn: { name: 'Corn', kind: 'crop', feeds: 16 }, carrot: { name: 'Carrot', kind: 'crop', feeds: 9 }, potato: { name: 'Potato', kind: 'crop', feeds: 14 }, tomato: { name: 'Tomato', kind: 'crop', feeds: 9, wets: 6 }, onion: { name: 'Onion', kind: 'crop', feeds: 6 }, lettuce: { name: 'Lettuce', kind: 'crop', feeds: 6, wets: 5 }, strawberry: { name: 'Strawberries', kind: 'crop', feeds: 9, wets: 7 },
   raw: { name: 'Raw meat', kind: 'meat' }, cooked: { name: 'Cooked meat', kind: 'meat', feeds: 45 },
+  berries: { name: 'Wild berries', kind: 'crop', feeds: 5, wets: 4, lb: 0.2 }, fish: { name: 'Raw fish', kind: 'meat', lb: 2 }, grilled: { name: 'Grilled fish', kind: 'meat', feeds: 35, lb: 2 }, stew: { name: 'Stew', kind: 'meat', feeds: 70, wets: 25, lb: 2 },
+  rod: { name: 'Fishing rod', kind: 'gear', lb: 1.5 }, log: { name: 'Logs', kind: 'makings', lb: 15 }, bottle: { name: 'Empty bottles', kind: 'makings', lb: 0.1 }, river: { name: 'River water', kind: 'makings', lb: 1 },
   branch: { name: 'Branches', kind: 'makings' }, fiber: { name: 'Plant fiber', kind: 'makings', lb: 0.4 }, can: { name: 'Empty cans', kind: 'makings', lb: 0.1 }, bedroll: { name: 'Bedroll', kind: 'gear' },
   plank: { name: 'Planks', kind: 'build', lb: 4 }, nails: { name: 'Nails', kind: 'build', lb: 0.02, few: [6, 14] },
   cornSeed: { name: 'Corn seeds', kind: 'seeds' }, carrotSeed: { name: 'Carrot seeds', kind: 'seeds' }, potatoSeed: { name: 'Seed potatoes', kind: 'seeds' }, tomatoSeed: { name: 'Tomato seeds', kind: 'seeds' }, onionSeed: { name: 'Onion seeds', kind: 'seeds' }, lettuceSeed: { name: 'Lettuce seeds', kind: 'seeds' }, strawberrySeed: { name: 'Strawberry seeds', kind: 'seeds' },
@@ -29,7 +31,7 @@ export const seedOf = (c: CropId) => `${c}Seed` as const;
 /** Something to eat or drink, rather than something to put on a wound. */
 export const eaten = (id: ItemId) => !!(item(id).feeds || item(id).wets);
 /** What is left in your hand when it is finished. */
-export const leaves = (id: ItemId): ItemId | null => (id === 'beans' || id === 'soda' || id === 'beer' ? 'can' : null);
+export const leaves = (id: ItemId): ItemId | null => (id === 'beans' || id === 'soda' || id === 'beer' ? 'can' : id === 'water' ? 'bottle' : null);
 export type Stack = { id: ItemId; n: number };
 
 /** How likely each kind is against the others, once there is anything at all. */
@@ -87,10 +89,11 @@ const STACK: Record<Kind, number> = { build: 12, makings: 12, gear: 1, crop: 8, 
 /** What one of each weighs (lb). */
 const POUNDS: Record<Kind, number> = { build: 4, makings: 2, gear: 6, crop: 0.5, meat: 6, seeds: 0.1, ammo: 0.05, food: 0.8, water: 1, medic: 0.6, clothes: 1.8, melee: 2.5, handgun: 2.5, tool: 0.4, part: 60 };
 export const pounds = (s: Stack[]) => s.reduce((t, k) => t + k.n * (item(k.id).lb ?? POUNDS[ITEMS[k.id].kind]), 0);
-export const PLACES = 12, most = (id: ItemId) => (id === 'nails' ? 60 : STACK[ITEMS[id].kind]);
+const OWN: Partial<Record<ItemId, number>> = { nails: 60, log: 6, river: 3 };
+export const PLACES = 16, most = (id: ItemId) => OWN[id] ?? STACK[ITEMS[id].kind];
 export class Pack {
   readonly stacks: Stack[] = [];
-  constructor(readonly places: number = PLACES) {}
+  constructor(public places: number = PLACES) {}
   /** Puts in what fits. How many did not. */
   add({ id, n }: Stack): number {
     const full = most(id);

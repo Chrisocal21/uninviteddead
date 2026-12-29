@@ -1,0 +1,38 @@
+/** What there is to do, one thing after another: from your first day to a place that stands up to the horde. Pure rules, no page. No story in here. */
+export const CHAPTERS = ['Getting by', 'A place to sleep', 'Living off the land', 'Holding out'] as const;
+type Goal = { in: number; title: string; more: string };
+export const GOALS = {
+  search: { in: 0, title: 'Look for supplies', more: 'Search a house, a car or a body' },
+  fire: { in: 0, title: 'Light a campfire', more: '6 branches, 2 plant fiber, on the Pack tab' },
+  boil: { in: 0, title: 'Make water safe', more: 'Fill a bottle at the river, boil it at a fire' },
+  bedroll: { in: 1, title: 'Make a bedroll', more: 'Branches from trees, fiber from bushes' },
+  hammer: { in: 1, title: 'Find a hammer', more: 'The house by the old bridge' },
+  boards: { in: 1, title: 'Shut up a house', more: 'Nail 4 boards over its doors and windows' },
+  house: { in: 1, title: 'Make a house yours', more: 'Shut its doors and sleep there' },
+  box: { in: 1, title: 'Make a storage box', more: '4 planks, 8 nails, on the Pack tab' },
+  berries: { in: 2, title: 'Pick wild berries', more: 'Bushes with berries on them, in the woods' },
+  tree: { in: 2, title: 'Cut down a tree', more: 'Swing a hatchet at it. Camps have one' },
+  planks: { in: 2, title: 'Cut a log into planks', more: 'On the Pack tab, with a hatchet' },
+  rod: { in: 2, title: 'Make a fishing rod', more: '2 branches, 4 fiber, 1 nail, on the Pack tab' },
+  fish: { in: 2, title: 'Catch a fish', more: 'Deep water. Pull when the float goes under' },
+  hunt: { in: 2, title: 'Hunt an animal', more: 'Deer feed in the clearings, morning and evening' },
+  meal: { in: 2, title: 'Cook a meal', more: 'Meat or fish, at a fire' },
+  grow: { in: 2, title: 'Harvest a planter', more: 'Three back yards have some' },
+  stew: { in: 2, title: 'Make a stew', more: 'Meat or fish, 2 vegetables, water, at a fire' },
+  build: { in: 3, title: 'Build something', more: 'Hammer, planks and nails' },
+  horde1: { in: 3, title: 'Get through a horde', more: 'Every fifth night' },
+  horde2: { in: 3, title: 'Get through 2 hordes', more: 'Each one is bigger than the last' },
+  horde3: { in: 3, title: 'Get through 3 hordes', more: 'Each one is bigger than the last' },
+  horde5: { in: 3, title: 'Get through 5 hordes', more: 'Each one is bigger than the last' },
+  horde10: { in: 3, title: 'Get through 10 hordes', more: 'That is fifty nights' },
+} as const satisfies Record<string, Goal>;
+export type GoalId = keyof typeof GOALS;
+export const GOAL_IDS = Object.keys(GOALS) as GoalId[];
+export const doneOf = (v: unknown): GoalId[] => (Array.isArray(v) ? GOAL_IDS.filter((g) => v.includes(g)) : []);
+/** The first one still open, or null when you have done them all. */
+export const nextGoal = (done: ReadonlySet<GoalId>): GoalId | null => GOAL_IDS.find((g) => !done.has(g)) ?? null;
+/** Which goals this many hordes are worth. */
+export const forHordes = (n: number): GoalId[] => ([1, 2, 3, 5, 10] as const).filter((k) => n >= k).map((k) => `horde${k}` as const);
+/** Each horde you get through teaches you to carry more: places in your pack, on top of the usual. */
+export const MORE = 2, MOST = 8;
+export const extraPlaces = (hordes: number) => Math.min(MOST, MORE * Math.max(0, hordes));

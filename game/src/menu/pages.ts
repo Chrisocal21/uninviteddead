@@ -1,7 +1,8 @@
 /** What is on the pause menu's own tabs: the map, your pack, your companion, and the test tools. Each is drawn afresh when its tab opens. */
+import { CHAPTERS, GOALS, GOAL_IDS, MORE, MOST, type GoalId } from '../life/goals';
 import { TOWNS } from '../world/places';
 import { LEVELS, LEVEL_IDS, type LevelId } from '../life/level';
-import { ITEMS, ITEM_IDS, PLACES, type ItemId, type Stack } from '../loot/loot';
+import { ITEMS, ITEM_IDS, type ItemId, type Stack } from '../loot/loot';
 import { clockText } from '../life/needs';
 import { HEROES, WHO, type Who } from '../friend/duo';
 import { SORTS, SORT_IDS, type Sort } from '../loot/sort';
@@ -106,18 +107,29 @@ function cells(grid: HTMLElement, thumbs: Thumbs, stacks: Stack[], places: numbe
   }
 }
 
-export type GearNow = { stacks: Stack[]; /** What is in your hands and the guns. */ held: [string, string][]; note: string; /** What the keys are called now. */ keys: { eat: string; medicine: string }; /** What you could make: what there is of it so far, and making it. */ makes: { label: string; needs: string; ready: boolean; act(): string }[]; /** You picked one: it is used, or held. Why not, or ''. */ use(s: Stack): string };
+export type GearNow = { stacks: Stack[]; places: number; /** What is in your hands and the guns. */ held: [string, string][]; note: string; /** What the keys are called now. */ keys: { eat: string; medicine: string }; /** What you could make: what there is of it so far, and making it. */ makes: { label: string; needs: string; ready: boolean; act(): string }[]; /** You picked one: it is used, or held. Why not, or ''. */ use(s: Stack): string };
 export function createGearPage(root: HTMLElement, thumbs: Thumbs, look: () => GearNow) {
   const show = (said = '') => again(root, () => {
-    const { stacks, held, note, keys, makes, use } = look();
+    const { stacks, places, held, note, keys, makes, use } = look();
     const bar = make('dl', root, '', 'facts'); for (const [k, v] of held) { const d = make('div', bar); make('dt', d, k); make('dd', d, v); }
-    make('h3', root, `Pack, ${stacks.length} of ${PLACES} places used`);
+    make('h3', root, `Pack, ${stacks.length} of ${places} places used`);
     const grid = make('div', root, '', 'bag'), more = make('p', root, '', 'more'), tell = (s: Stack | null) => { more.textContent = s ? `${about(s, keys)}${ITEMS[s.id].kind === 'melee' || 'heals' in ITEMS[s.id] || 'feeds' in ITEMS[s.id] || 'wets' in ITEMS[s.id] ? ' Pick it to use this one now.' : ''}` : said || note; };
-    cells(grid, thumbs, stacks, PLACES, tell, (i) => { const no = use(stacks[i]); if (no) more.textContent = no; }); tell(null);
+    cells(grid, thumbs, stacks, places, tell, (i) => { const no = use(stacks[i]); if (no) more.textContent = no; }); tell(null);
     make('h3', root, 'Make'); const row = make('div', root, '', 'makes'); for (const m of makes) { const b = press(row, '', () => show(m.act())); make('b', b, m.label); make('span', b, m.needs); b.classList.toggle('ready', m.ready); }
     more.setAttribute('role', 'status');
   });
   return { show: () => show() };
+}
+
+/** Everything there is to do, and what you have done. */
+export function createGoalsPage(root: HTMLElement, look: () => { done: ReadonlySet<GoalId>; now: GoalId | null; hordes: number; day: number; extra: number }) {
+  return { show: () => again(root, () => {
+    const { done, now, hordes, day, extra } = look(), bar = make('dl', root, '', 'facts');
+    for (const [k, v] of [['Day', String(day)], ['Goals reached', `${done.size} of ${GOAL_IDS.length}`], ['Hordes survived', String(hordes)], ['Extra places in your pack', String(extra)]]) { const d = make('div', bar); make('dt', d, k); make('dd', d, v); }
+    make('p', root, `Every horde you get through alive teaches you to carry more: ${MORE} more places in your pack, up to ${MOST}.`, 'more');
+    const cols = make('div', root, '', 'chapters');
+    CHAPTERS.forEach((name, i) => { const col = make('div', cols); make('h3', col, name); const list = make('ul', col); for (const id of GOAL_IDS) { const g = GOALS[id]; if (g.in !== i) continue; const li = make('li', list, '', done.has(id) ? 'done' : id === now ? 'now' : ''); make('b', li, g.title); if (done.has(id)) make('span', li, 'Done'); else make('span', li, g.more); } });
+  }) };
 }
 
 /** Who you play and how hard it is, before a new game. */

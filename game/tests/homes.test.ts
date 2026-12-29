@@ -23,9 +23,8 @@ describe('a house of your own', () => {
     const s = restore(JSON.parse(JSON.stringify({ hours: 30, home: { x: 1, z: 2 }, homes: keepHomes(homes) })))!, back = homesOf(s.homes).get(homeKey(house))!;
     expect(back.count('nails')).toBe(90); expect(back.places).toBe(SHELVES); expect(restore({ hours: 30, home: { x: 1, z: 2 } })!.homes).toEqual({}); expect(restore({ hours: 30, home: { x: 1, z: 2 }, homes: { a: [{ id: 'gold', n: 2 }] } })!.homes).toEqual({ a: [] });
   });
-  it('is where the task line sends you at night, and what it asks for when all else is done', () => {
-    const s = { health: 100, food: 80, water: 80, hour: 22, loaded: 12, camp: true }, key = { eat: '4', medicine: '5', make: 'X' }, fort = { hammer: true, stock: true, up: 6, eve: 3 };
+  it('is where the task line sends you at night', () => {
+    const s = { health: 100, food: 80, water: 80, hour: 22, loaded: 12, camp: true }, key = { eat: '4', medicine: '5', make: 'X' };
     expect(task(new Pack(), { ...s, house: '120 m north' }, key)).toEqual({ title: 'Get home', more: '120 m north' }); expect(task(new Pack(), { ...s, house: '' }, key)!.title).toBe('Get some sleep'); expect(task(new Pack(), { ...s, house: null }, key)!.title).toBe('Find shelter');
-    expect(task(new Pack(), { ...s, hour: 10, house: null, fort }, key)!.title).toBe('Make a house yours'); expect(task(new Pack(), { ...s, hour: 10, house: '', fort }, key)).toBeNull();
   });
 });

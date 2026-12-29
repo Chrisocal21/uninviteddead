@@ -51,7 +51,7 @@ describe('the bed', () => {
     const b: Stowed[] = [], p = new Pack(); let up: Game | null = deer; const lift = (g: Game | null) => { up = g; };
     choices(b, 0, p, up, false, lift)[0].act(); expect(up).toBeNull(); expect(inCell(b, 5)).not.toBeNull(); expect(choices(b, 0, p, rabbit, false, lift).length).toBe(1); expect(choices(b, 0, p, deer, false, lift)).toEqual([]);
     expect(choices(b, 1, p, null, false, lift).length).toBe(1); choices(b, 1, p, null, false, lift)[0].act(); expect(up).toEqual(deer); expect(b).toEqual([]);
-    const full = new Pack(); for (let i = 0; i < 12; i++) full.add({ id: 'bat', n: 1 }); expect(butcher(deer, full)).toBeNull(); expect(full.count('raw')).toBe(0);
+    const full = new Pack(); for (let i = 0; i < full.places; i++) full.add({ id: 'bat', n: 1 }); expect(butcher(deer, full)).toBeNull(); expect(full.count('raw')).toBe(0);
     stow(b, { game: deer }); expect(choices(b, 0, p, null, true, lift)[0].act()).toMatch(/Raw meat x4/); expect(b).toEqual([]);
   });
   it('is pointed at from behind, and what stands there is found before the floor behind it', () => {

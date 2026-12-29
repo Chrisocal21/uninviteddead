@@ -10,6 +10,7 @@ import { MANY as BOXES, written, type KeptBox } from '../camp/boxes';
 import type { Fire } from '../camp/camping';
 import { whoOf, type Who } from '../friend/duo';
 import { FIRST, keptOf, type Kept } from '../friend/companion';
+import { doneOf, type GoalId } from '../life/goals';
 import type { KeptHomes } from '../life/homes';
 import { levelOf, type Bag, type LevelId } from '../life/level';
 import { BOARD, DOOR, FULL, type KeptWay } from '../world/ways';
@@ -24,6 +25,7 @@ export type Save = {
   /** In the order the garden has them. */ beds: { wet: number; crop: CropId | null; grown: number }[];
   rolls: Roll[]; /** Campfires of your own. */ fires: Fire[]; /** Places looked through, and what was left there. */ looked: Record<string, Stack[]>; /** Trees and bushes picked, and the hour they have more. */ picked: Record<string, number>;
   /** Every El Cajon: where it stands and what is in its bed. */ cars: Car[]; /** Animals you laid down somewhere. */ laid: Laid[]; /** Your companion: where they are, how they are, and what you told them. */ friend: Kept; /** Which of the two you play. */ who: Who; /** Doors and windows of the houses made of the kit that are not as they were. */ houses: Worn; /** Doors you left another way than they were: is it open? */ doors: Record<string, boolean>; /** Boards, glass and broken doors. Empty in saves from before there were any. */ ways: Record<string, KeptWay>; /** The last big night you got through. */ stood: number; /** Houses of yours, and what you keep there. */ homes: KeptHomes; /** What you built, piece by piece. */ built: number[][]; /** Your storage boxes, and what is in them. */ boxes: KeptBox[];
+  /** Hours of being sick to go. */ sick: number; /** The goals you have reached. */ done: GoalId[]; /** How many hordes you got through alive. */ hordes: number;
   /** Where you are. */ place: PlaceId; /** The places you have been in and left, as you left them. */ away: Partial<Record<PlaceId, Left>>; /** You have only just come in by the road: here, in this one of the cars or on foot. */ at?: Spot & { car: number | null; mate: boolean };
 };
 /** What stays behind when you go to another place. `hours`: when you left. `home`: where you would wake up there, if anywhere. */
@@ -85,7 +87,7 @@ export function restore(kept: unknown): Save | null {
     level: levelOf(s.level), hours: s.hours, home, health: num(s.health, 100, 1, 100), food: num(s.food, 80, 0, 100), water: num(s.water, 80, 0, 100), energy: num(s.energy, 100, 0, 100),
     pack: stacks(s.pack), held: HELD_IDS.includes(s.held as HeldId) ? (s.held as HeldId) : 'pistol',
     ammo: Object.fromEntries(GUN_IDS.map((g) => [g, Math.floor(num(ammo[g], 0, 0, GUNS[g].magazine))])) as Record<GunId, number>,
-    stood: Math.floor(num(s.stood, 0, 0, 1e6)), who: whoOf(s.who), friend: keptOf(s.friend, FIRST, HALF),
+    sick: num(s.sick, 0, 0, 24), done: doneOf(s.done), hordes: Math.floor(num(s.hordes, num(s.stood, 0, 0, 1e6) / 5, 0, 1e6)), stood: Math.floor(num(s.stood, 0, 0, 1e6)), who: whoOf(s.who), friend: keptOf(s.friend, FIRST, HALF),
   };
 }
 

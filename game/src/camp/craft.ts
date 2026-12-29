@@ -1,0 +1,30 @@
+/** Things you make in your hands, from the pack page. Pure rules. What stands on the ground (fires, bedrolls, boxes) has its own rules. */
+import { ITEMS, told, type ItemId, type Pack, type Stack } from '../loot/loot';
+import { has, pay, soFar, type Need } from './camping';
+
+export type Recipe = { label: string; needs: Need; /** Any one of these will do as well. */ any?: { of: readonly ItemId[]; name: string }; /** You need to have it, and you keep it. */ tool?: ItemId; gives: Stack; /** Makes as many as you have the makings for. */ all?: true };
+export const RECIPES = {
+  planks: { label: 'Planks', needs: { log: 1 }, tool: 'hatchet', gives: { id: 'plank', n: 2 }, all: true },
+  bandage: { label: 'Bandages', needs: {}, any: { of: ['shirt', 'jeans', 'jacket'], name: 'a shirt, jeans or jacket' }, gives: { id: 'bandage', n: 2 } },
+  rod: { label: 'Fishing rod', needs: { branch: 2, fiber: 4, nails: 1 }, gives: { id: 'rod', n: 1 } },
+} as const satisfies Record<string, Recipe>;
+export type RecipeId = keyof typeof RECIPES;
+export const RECIPE_IDS = Object.keys(RECIPES) as RecipeId[];
+const of = (id: RecipeId): Recipe => RECIPES[id];
+
+const cloth = (p: Pack, r: Recipe) => r.any?.of.find((i) => p.count(i)) ?? null;
+export const canCraft = (p: Pack, id: RecipeId) => { const r = of(id); return has(p, r.needs) && (!r.any || cloth(p, r) !== null) && (!r.tool || p.count(r.tool) > 0); };
+/** What it takes, and what there is of it. */
+export const lacks = (p: Pack, id: RecipeId): string => { const r = of(id), own = soFar(p, r.needs); return [own, r.any && (cloth(p, r) ? `One ${ITEMS[cloth(p, r)!].name.toLowerCase()}` : `Takes ${r.any.name}`), r.tool && !p.count(r.tool) && `and a ${ITEMS[r.tool].name.toLowerCase()}`].filter(Boolean).join(', '); };
+/** Makes it. What came of it, in words. Nothing is lost when there is no room. */
+export function craft(p: Pack, id: RecipeId): { made: number; say: string } {
+  const r = of(id); if (!canCraft(p, id)) return { made: 0, say: `${r.label}: ${lacks(p, id)}` };
+  let made = 0;
+  do {
+    const one = cloth(p, r); pay(p, r.needs); if (one) p.take(one);
+    const over = p.add(r.gives);
+    if (over) { p.spend(r.gives.id, r.gives.n - over); for (const [i, n] of Object.entries(r.needs) as [ItemId, number][]) p.add({ id: i, n }); if (one) p.add({ id: one, n: 1 }); break; }
+    made += r.gives.n;
+  } while (r.all && canCraft(p, id));
+  return { made, say: made ? `Made: ${told({ id: r.gives.id, n: made })}` : 'Your pack is full' };
+}

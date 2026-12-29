@@ -5,8 +5,8 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 29, 2026
-**Now:** the first 21 town houses made of the kit, with rooms and furniture (3.0c), on the branch `town-kit`. Waiting for Chris.
-**Next:** the rest of the town's houses (3.0c), taking one over (3.0d), and fishing, more hunting and a trader in each town (M.4, 5.8). Or something from [LOOK_BACK.md](LOOK_BACK.md): a start, a goal after the first house, the first trap.
+**Now:** the core loop of survival (H.29), on the branch `core-loop`. Waiting for Chris. He wants this finished before anything else.
+**Next:** whatever Chris finds when he plays the loop. After that: the first trap, the rest of the town's houses (3.0c), taking one over (3.0d), and a trader in each town (M.4, 5.8).
 **Waiting on Chris:** names for the two heroes (H.23). His traced buildings (M.7). How the graphics (G.1) and the controller (H.13) do on his gaming PC. How Easy and Hard feel (S.10). Whether the dead should notice your lights. Whether a small generator belongs in the early game, and that the generator and fuel can came from his paid Meshy plan. Whether the revolver and target pistol become real guns. About 31 Meshy credits for a female walker and a new look for walker 3. Whether finished branches can be deleted.
 **On hold:** the companion's further jobs and eating from their own pack (H.14, Chris, Dec 28, 2026), hands (H.1b), playing together (H.4, not designed), [communities and more companions](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
 
@@ -14,7 +14,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 | Done | Phase | What it is |
 |---|---|---|
-| 85% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD, menus, controller and test tools |
+| 90% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD, menus, controller and test tools |
 | 78% | Phase M | The map |
 | 65% | Phase G | Graphics: the game tunes itself, light at night, better effects |
 | 75% | Phase S | Taking over a house: doors, boards, and nights that can go wrong |
@@ -223,6 +223,23 @@ Asked for by Chris, Dec 28, 2026. H.18 and H.19 are built, the rest is not start
 ### [ ] H.28 Full screen (Chris, Dec 29, 2026)
 - The game takes the whole screen. Esc does not leave it. The way out is the button at the top of the screen.
 - **Built Dec 29, 2026, and merged:** it happens on the first click, because no browser allows it sooner. In Chrome and Edge Esc is only a key in the game, but holding it down still leaves: the browser insists. Firefox and Safari always leave on Esc. Once you leave by the button it stays in a window until you pick Full screen in Settings or open the game again. Code in `player/full.ts`.
+
+### [ ] H.29 The core loop of survival (Chris, Dec 29, 2026)
+"We just need a core world to live in and a purpose to keep playing." Everything else comes later.
+- **Worked already:** killing, looting, hunting, growing food, storing, sleeping, building.
+- **Built Dec 29, 2026, on `core-loop`:**
+  - **Water:** fill an empty bottle at the river. Boil it at a fire. Unboiled, it can make you sick, and painkillers or a first aid kit cure that.
+  - **Fishing:** make a rod, cast, wait for the bite, pull it in. Better at dawn and dusk.
+  - **Trees:** any tree falls to a hatchet and leaves a stump. Cut it up for logs, and logs into planks.
+  - **Berries** on some of the bushes. They are back after two days.
+  - **Cooking:** meat, fish and water at once, or a stew.
+  - **Crafting** on the Pack tab: planks, bandages from clothes, a fishing rod.
+  - **A purpose:** the Goals tab, 23 goals in 4 chapters. The next one is always at the top left. Each horde you survive lets you carry more (from 16 places up to 24), and the dead of a horde carry twice as much.
+- Rules in `camp/cooking.ts`, `craft.ts`, `felling.ts`, `berries.ts`, `life/fishing.ts` and `goals.ts`. Tests in `tests/survive.test.ts`.
+- Known: a fallen tree you do not cut up stands again when you load the game. Cut trees never grow back. Nails only come from looting and taking wooden things apart. No hands on the fishing rod yet. The trout looks like a pike.
+- [ ] Try it all on a controller
+- [ ] Better models for the stand-ins: prompts in [FURNITURE.md](FURNITURE.md)
+- [ ] Chris has played it
 
 ### [ ] H.23 The two heroes
 - Chris, Dec 28, 2026: you play one of two people, and the other is your companion. More companions come later. The story canon is in `docs/private/`, on his computer only: it has spoilers and this repo is public.
@@ -563,7 +580,7 @@ Still in the yard. Do not start until Phase 0 passes.
   - Town pieces stay up: only their doors and glass break. That is saved (3.0c).
   - Rules in `build/siege.ts`, tests in `tests/siege.test.ts`.
 - [ ] **3.0c The rest of the town from the kit,** a group at a time, with rooms and furniture. Houses with more than four sides need a way to be cut into squares. Watch the frame rate.
-  - **First group built Dec 29, 2026, on `town-kit`:** 21 houses around the first one, south of the river road. Every one has a front room, a kitchen, a bedroom and a bath where there is room, and bedrooms upstairs if there are stairs.
+  - **First group built Dec 29, 2026, merged:** 21 houses around the first one, south of the river road. Every one has a front room, a kitchen, a bedroom and a bath where there is room, and bedrooms upstairs if there are stairs.
   - The rules lay out and furnish a house of any size. You can always walk to every room and to everything there is to search. All 135 houses that are plain four-sided ones pass the tests, so the next groups only have to be switched on.
   - Cupboards, fridges, drawers, medicine and shelves can be searched. You can sleep in the beds. The companion can be sent there.
   - Each piece of furniture is one file that can be replaced. The list, the sizes and the prompt are in [FURNITURE.md](FURNITURE.md).

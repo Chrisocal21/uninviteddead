@@ -117,6 +117,8 @@ export type Landscape = {
   update(dt: number): void;
   /** Wear the grass off this ground now, or let it come back. Nothing is saved: say it again on each visit. */
   wear(place: Bare, on: boolean): void;
+  /** Take away the tree that stands here, for good (Uninvited Dead): nothing left but its stump, `stub` high, or not even that. `keep`: hand it over, to be moved. */
+  fell(x: number, z: number, stub: number, keep: boolean): { object: Object3D | null; height: number; r: number } | null;
   /** Draw the frame. */
   render(): void;
   /** Match the canvas's size on the page. Call when it changes. */
@@ -221,7 +223,7 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
   say('trees', 0);
   // the far forest: every tree's impostor, baked from the mid trees now that their materials exist
   const bake = await bakeImpostors(renderer, data.plantModels, plants, WORLD_QUALITY[tier].impostorSize);
-  scene.add(createImpostorLayer(data, bake, WORLD_QUALITY[tier], plants, tier === 'high').object);
+  const far = createImpostorLayer(data, bake, WORLD_QUALITY[tier], plants, tier === 'high'); scene.add(far.object);
   camera.layers.enable(NEAR_LAYER);
   camera.layers.enable(MID_LAYER);
   camera.layers.enable(IMPOSTOR_LAYER);
@@ -333,8 +335,14 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
     }
   };
 
+  const fell = (x: number, z: number, stub: number, keep: boolean) => {
+    const got = veg.fell(x, z, keep); let r = 0; if (got) far.hide(x, z);
+    for (const { trunks: k } of data.tiles) for (let i = 0; i < k.length; i += TRUNK_STRIDE) if (Math.abs(k[i] - x) < 0.06 && Math.abs(k[i + 1] - z) < 0.06) { r = k[i + 2]; if (stub > 0) k[i + 3] = valley.heightAt(x, z) + stub; else k[i] = k[i + 1] = 1e6; }
+    return got && { ...got, r };
+  };
+
   return {
-    wear, lamp, beam, renderer, backend, post, scene, camera, valley, data, clock, layout, tier, cached, wind, plantLight: plants.light, update, resize,
+    fell, wear, lamp, beam, renderer, backend, post, scene, camera, valley, data, clock, layout, tier, cached, wind, plantLight: plants.light, update, resize,
     render() {
       placeShown(scene);
       scene.matrixWorldAutoUpdate = false; // done: three need not do it again for every pass

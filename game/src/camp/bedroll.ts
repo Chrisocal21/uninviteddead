@@ -49,23 +49,28 @@ export function rollBy(rolls: Roll[], at: { x: number; y: number; z: number }, r
 }
 
 const SOFT = new Set(['bush', 'juniper', 'blueberry', 'fern'].map((k) => PLANT_KINDS.indexOf(k as (typeof PLANT_KINDS)[number]))), TILES = Math.round(WORLD_SIZE / TILE_SIZE);
+/** A bush or a fern as it stands: `high` is how tall it is (m). */
+export type Bush = Pt & { y: number; kind: string; high: number };
 /** Finds the nearest bush or fern in front of somebody, out of those that are drawn at this quality. `skip`: not this one. */
-export function undergrowth(tiles: readonly TileData[], density: number) {
-  const by = new Map<number, Pt[]>();
-  for (const { tx, tz, plants: { kind, data } } of tiles) {
-    const out: Pt[] = [];
-    for (let i = 0; i < kind.length; i++) { const s = i * INSTANCE_STRIDE; if (SOFT.has(kind[i]) && data[s + 1] > -90 && (data[s + 9] > 1 || !thinned(data[s + 7], i, density))) out.push({ x: data[s], z: data[s + 2] }); }
+export function undergrowth(tiles: readonly TileData[], density: number, tall: (kind: number, variant: number) => number = () => 1) {
+  const by = new Map<number, Bush[]>();
+  for (const { tx, tz, plants: { kind, variant, data } } of tiles) {
+    const out: Bush[] = [];
+    for (let i = 0; i < kind.length; i++) { const s = i * INSTANCE_STRIDE; if (SOFT.has(kind[i]) && data[s + 1] > -90 && (data[s + 9] > 1 || !thinned(data[s + 7], i, density))) out.push({ x: data[s], y: data[s + 1], z: data[s + 2], kind: PLANT_KINDS[kind[i]], high: tall(kind[i], variant[i]) * data[s + 4] }); }
     by.set(tz * TILES + tx, out);
   }
-  return (at: { x: number; z: number; yaw: number }, skip: (p: Pt) => boolean, reach = 1.4): Pt | null => {
-    let best: Pt | null = null, near = reach;
-    const t = (v: number) => Math.floor((v + WORLD_SIZE / 2) / TILE_SIZE);
+  const t = (v: number) => Math.floor((v + WORLD_SIZE / 2) / TILE_SIZE);
+  /** All of them this near. */
+  const all = (x0: number, z0: number, r: number): Bush[] => { const out: Bush[] = []; for (let z = t(z0 - r); z <= t(z0 + r); z++) for (let x = t(x0 - r); x <= t(x0 + r); x++) for (const p of by.get(z * TILES + x) ?? []) if (Math.hypot(p.x - x0, p.z - z0) < r) out.push(p); return out; };
+  const nearest = (at: { x: number; z: number; yaw: number }, skip: (p: Bush) => boolean, reach = 1.4): Bush | null => {
+    let best: Bush | null = null, near = reach;
     for (let z = t(at.z - reach); z <= t(at.z + reach); z++) for (let x = t(at.x - reach); x <= t(at.x + reach); x++) for (const p of by.get(z * TILES + x) ?? []) {
       const d = facing(at, p, near, 0.4);
       if (d !== null && !skip(p)) { near = d; best = p; }
     }
     return best;
   };
+  return Object.assign(nearest, { all });
 }
 /** How far off it is, if it is within `reach` and in front. */
 export function facing(at: { x: number; z: number; yaw: number }, p: Pt, reach: number, most = 0.7): number | null {

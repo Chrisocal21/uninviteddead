@@ -288,7 +288,7 @@ class ImpostorMaterial extends MeshStandardNodeMaterial {
   }
 }
 
-export type ImpostorLayer = { object: Group; mesh: Mesh; count: number; dispose(): void };
+export type ImpostorLayer = { object: Group; mesh: Mesh; count: number; /** The tree standing here is gone (Uninvited Dead). */ hide(x: number, z: number): void; dispose(): void };
 
 /**
  * One instanced quad per tree of the valley (`packImpostors`, thinned by `q.treeDensity`), showing `bake`'s views, in one
@@ -369,6 +369,9 @@ export function createImpostorLayer(data: ValleyData, bake: ImpostorBake, q: Wor
   object.add(mesh);
   return {
     object, mesh, count,
+    hide(x, z) { // out of sight: past the farthest that is drawn
+      for (let i = 0; i < inst.length; i += GPU_STRIDE) if (Math.abs(inst[i] - x) < 0.06 && Math.abs(inst[i + 2] - z) < 0.06 && inst[i + 1] > -1e4) { inst[i + 1] = -1e5; buf.addUpdateRange(i, GPU_STRIDE); buf.needsUpdate = true; }
+    },
     dispose() { object.remove(mesh); geo.dispose(); mat.dispose(); },
   };
 }
