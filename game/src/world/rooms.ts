@@ -1,8 +1,9 @@
 /** Draws the buildings you can go into: walls with real openings, rooms, and what stands in them. */
 import { mulberry32 } from '../land/util/rng';
 import { AWNINGS, GLASS, HOUSES, ROOFS, look, roof, windowAt, yawOf, type Pair, type V } from './fronts';
-import { PARAPET, THICK as T, type Block, type Inside } from './inside';
+import { PARAPET, THICK as T, isWall, type Block, type Inside } from './inside';
 import { partition } from './dressing';
+import { modelFor } from './furniture';
 import { Kit, type Look } from './kit';
 import type { PlanName } from './plans';
 import type { Plot } from './plots';
@@ -111,6 +112,13 @@ function cosy({ trim }: Pair, s: Inside, rnd: () => number, home: () => void) {
   }
 }
 
+/** Everything in a room of a kit house that has no file of its own: the rest of the furniture, rugs, curtains and pictures. */
+export function fillRoom(pair: Pair, s: Inside, seed: number) {
+  const home = () => { for (const k of [pair.shell, pair.trim]) k.at(s.front.a.x, s.floor, s.front.a.z, yawOf(s.front)); }; home();
+  s.blocks.forEach((b, i) => { if (!isWall(b) && b.what !== 'boards' && !modelFor(b)) furnish(pair, b, mulberry32(seed + i * 131)); });
+  cosy(pair, s, mulberry32(seed ^ 0x7e3), home);
+}
+
 export function raiseOpen(pair: Pair, s: Inside, q: Plot, groundAt: (x: number, z: number) => number) {
   const { shell, trim } = pair, style = STYLE[s.plan], rnd = mulberry32(q.seed ^ 0x51d), out = style.out ?? HOUSES[Math.floor(rnd() * HOUSES.length)], cover = ROOFS[Math.floor(rnd() * ROOFS.length)], { W, D, ceiling: C, top } = s, flat = q.roof === 'flat';
   const home = () => { for (const k of [shell, trim]) k.at(s.front.a.x, s.floor, s.front.a.z, yawOf(s.front)); };
@@ -127,7 +135,7 @@ export function raiseOpen(pair: Pair, s: Inside, q: Plot, groundAt: (x: number, 
       const e = 0.012, y1 = flat ? b.y1 : Math.min(b.y1, C);
       if (y1 > b.y0) box(shell, Math.max(e, b.x0), Math.min(W - e, b.x1), Math.max(e, b.d0), Math.min(D - e, b.d1), b.y0, y1, style.walls);
     } else if (b.what === 'inner') box(shell, b.x0, b.x1, b.d0, b.d1, b.y0, b.y1, style.walls);
-    else if (b.what !== 'boards') furnish(pair, b, mulberry32(q.seed + i * 131));
+    else if (b.what !== 'boards' && !modelFor(b)) furnish(pair, b, mulberry32(q.seed + i * 131));
   });
   if (s.plan === 'house') { cosy(pair, s, mulberry32(q.seed ^ 0x7e3), home); home(); }
   if (s.plan === 'store') box(shell, W / 2 - 0.12, W / 2 + 0.12, T, D - T, C - 0.26, C, look('wood', 0.5, 0.45, 0.4));

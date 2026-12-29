@@ -78,3 +78,4 @@
 | Dec 29, 2026 | `mod-menu` merged. On the branch `pack-on-tab`: Tab opens and closes the pack, you can use things from it, and N and T belong to the mod menu. |
 | Dec 29, 2026 | `pack-on-tab` merged. On the branch `storage-boxes`: boxes you make and place, with a label you write on, both sides shown, and four ways to sort. |
 | Dec 29, 2026 | `storage-boxes` merged. On the branch `mate-menu`: a full page for the companion, they loot what they kill and can be sent for one thing, and the game goes full screen. |
+| Dec 29, 2026 | `mate-menu` merged. On the branch `town-kit`: 21 town houses made of the kit, with rooms and furniture, one file for each piece so it can be replaced (Chris: ChatGPT does round 2, Meshy round 3). A look back at the start and the end in `LOOK_BACK.md`. |

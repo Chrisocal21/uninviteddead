@@ -5,7 +5,7 @@ import { GATES, type Gate } from '../world/places';
 import { newCars, type Left, type Save, type Spot } from './save';
 
 /** What belongs to a place and not to you. */
-export const leftOf = (s: Save, home: Spot | null): Left => ({ hours: s.hours, home, bags: s.bags, beds: s.beds, rolls: s.rolls, fires: s.fires, looked: s.looked, picked: s.picked, cars: s.cars, laid: s.laid, doors: s.doors, ways: s.ways, homes: s.homes, built: s.built, boxes: s.boxes });
+export const leftOf = (s: Save, home: Spot | null): Left => ({ hours: s.hours, home, bags: s.bags, beds: s.beds, rolls: s.rolls, fires: s.fires, looked: s.looked, picked: s.picked, cars: s.cars, laid: s.laid, doors: s.doors, ways: s.ways, homes: s.homes, built: s.built, houses: s.houses, boxes: s.boxes });
 /** `s`: everything as it is where you are now, with the hours the way takes already gone by. `home`: where you wake up here, if anywhere. `by`: which of the cars you are in, and whether your companion is in it with you. */
 export function cross(s: Save, gate: Gate, home: Spot | null, by: { car: number; mate: boolean } | null): Save {
   const { arrive } = GATES[gate.to].find((g) => g.to === s.place)!, foot = { x: arrive.x, z: arrive.z, yaw: arrive.yaw + Math.PI }, there = s.away[gate.to], left = leftOf(s, home);
@@ -16,7 +16,7 @@ export function cross(s: Save, gate: Gate, home: Spot | null, by: { car: number;
   const { friend } = s, far = friend.met ? -4 : 16, side = friend.met ? 2.6 : 5.5, sin = Math.sin(arrive.yaw), cos = Math.cos(arrive.yaw), beside = { x: arrive.x + sin * far - cos * side, z: arrive.z + cos * far + sin * side };
   const away = { ...s.away, [s.place]: left }; delete away[gate.to];
   return {
-    ...s, bags: [], rolls: [], fires: [], looked: {}, picked: {}, laid: [], doors: {}, ways: {}, homes: {}, built: [], ...there, beds, cars, hours: s.hours, home: there?.home ?? foot, place: gate.to, away,
+    ...s, bags: [], rolls: [], fires: [], looked: {}, picked: {}, laid: [], doors: {}, ways: {}, homes: {}, built: [], houses: {}, ...there, beds, cars, hours: s.hours, home: there?.home ?? foot, place: gate.to, away,
     at: { ...foot, car: mine ? cars.length - 1 : null, mate: !!mine && !!by?.mate },
     friend: { ...friend, ...beside, yaw: friend.met ? foot.yaw : FIRST.yaw, order: friend.met ? 'follow' : 'wait', trip: null },
   };

@@ -33,6 +33,8 @@ When a file says "Part 6", this table tells you where that is.
 | 7 | [PARTS_LIST.md](docs/PARTS_LIST.md) | Parts we can borrow, and the license rules |
 | 7 | [MY_GAMES.md](docs/MY_GAMES.md) | What Chris has already built in his other games, and what to reuse |
 | | [WHATS_NEXT.md](docs/WHATS_NEXT.md) | Chris's next ideas and the recommended order: companion, controller, map and expansions, workbench, traders |
+| | [FURNITURE.md](docs/FURNITURE.md) | Every piece of furniture, its size, how to replace it, and the prompt |
+| | [LOOK_BACK.md](docs/LOOK_BACK.md) | The start and the end of the game as it is, and what is missing between |
 | | [QUESTIONS_AND_IDEAS.md](docs/QUESTIONS_AND_IDEAS.md) | Questions for Chris and the details behind Phase S, taking over a house |
 | | [EARLY_GAME_ASSET_AUDIT.md](docs/EARLY_GAME_ASSET_AUDIT.md) | Every early-game model: what it is like, what is missing, and what really needs Meshy |
 | | [LAND.md](docs/LAND.md) | Research on the real land: every place, distances, building counts, landmarks, how far the game can grow |

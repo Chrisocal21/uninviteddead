@@ -43,6 +43,8 @@
 | Watering can (Watering Can Metal 01) and basket (Wicker Basket 01), slimmed for Open Most Days. The basket is not used yet. | Charles Nderitu, Kuutti Siitonen, Poly Haven | polyhaven.com/a/watering_can_metal_01, polyhaven.com/a/wicker_basket_01 | CC0 |
 | Planting, picking and watering sounds (`garden/sounds/*.mp3`), from Project Flowerbed (commit `5d6e917`), renamed, not changed. | Meta Platforms, Inc. | github.com/meta-quest/ProjectFlowerbed | CC BY 4.0, `licenses/project-flowerbed-sounds-LICENSE.txt` |
 | The two heroes (`game/public/assets/players/her.glb`, `him.glb`, and their pictures), an earlier body (`man.glb`), two zombie bodies and all their moves (`game/public/assets/zombies/*.glb`) | Probably Fine Studios | made by Chris with Meshy on a paid plan (confirmed Dec 28, 2026) | Ours, no credit needed |
+| Furniture (`game/public/assets/furniture/*.glb`, except bed and fridge), fetched Dec 29, 2026, made lighter and set to size by `tools/assets/furniture.py`; the books and boxes on the shelves are ours | Poly Haven | polyhaven.com/a/sofa_03, polyhaven.com/a/modern_arm_chair_01, polyhaven.com/a/painted_wooden_nightstand, polyhaven.com/a/vintage_wooden_drawer_01, polyhaven.com/a/electric_stove, polyhaven.com/a/painted_wooden_cabinet, polyhaven.com/a/wooden_table_02, polyhaven.com/a/painted_wooden_chair_01, polyhaven.com/a/small_wooden_table_01, polyhaven.com/a/metal_office_desk, polyhaven.com/a/wooden_stool_01, polyhaven.com/a/WoodenTable_01, polyhaven.com/a/Television_01, polyhaven.com/a/wooden_bookshelf_worn, polyhaven.com/a/steel_frame_shelves_01 | CC0 |
+| `furniture/bed.glb`, made by script; `furniture/fridge.glb`, the fridge from Project Baja set to size | Probably Fine Studios | this studio | Ours |
 
 ## Planned
 

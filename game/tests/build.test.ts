@@ -76,7 +76,7 @@ describe('walking in what you built', () => {
 });
 
 describe('the town house made of the same pieces', () => {
-  const q = PLOTS[KIT[0]], all = townHouse(q);
+  const q = PLOTS[KIT[0]], all = townHouse(q).pieces;
   it('is one of the real ones, on its real outline, and fits as so many of them would', () => {
     expect(AREA.kit).toEqual(KIT); expect(q.kind).toBe('house'); expect(fits(q)).toBe(true); expect(PLOTS.filter((p) => p.kind === 'house' && fits(p)).length).toBeGreaterThan(100);
     const s = q.sides[q.front], outer = all.filter((p) => isWall(p.kind) && p.mat !== 7), long = q.sides.reduce((n, v) => n + v.L, 0);
