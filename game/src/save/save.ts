@@ -8,6 +8,7 @@ import { RACK, firstParts, partsOf, type Rig } from '../car/parts';
 import type { Roll } from '../camp/bedroll';
 import { whoOf, type Who } from '../friend/duo';
 import { FIRST, keptOf, type Kept } from '../friend/companion';
+import { BOARD, DOOR, FULL, type KeptWay } from '../world/ways';
 import { ITEMS, type ItemId, type Stack } from '../loot/loot';
 
 export type Spot = { x: number; z: number; yaw: number };
@@ -16,7 +17,7 @@ export type Save = {
   health: number; food: number; water: number; energy: number; pack: Stack[]; held: HeldId; ammo: Record<GunId, number>;
   /** In the order the garden has them. */ beds: { wet: number; crop: CropId | null; grown: number }[];
   rolls: Roll[]; /** Places looked through, and what was left there. */ looked: Record<string, Stack[]>; /** Trees and bushes picked, and the hour they have more. */ picked: Record<string, number>;
-  /** Every El Cajon: where it stands and what is in its bed. */ cars: Car[]; /** Animals you laid down somewhere. */ laid: Laid[]; /** Your companion: where they are, how they are, and what you told them. */ friend: Kept; /** Which of the two you play. */ who: Who; /** Doors you left another way than they were: is it open? */ doors: Record<string, boolean>;
+  /** Every El Cajon: where it stands and what is in its bed. */ cars: Car[]; /** Animals you laid down somewhere. */ laid: Laid[]; /** Your companion: where they are, how they are, and what you told them. */ friend: Kept; /** Which of the two you play. */ who: Who; /** Doors you left another way than they were: is it open? */ doors: Record<string, boolean>; /** Boards, glass and broken doors. Empty in saves from before there were any. */ ways: Record<string, KeptWay>; /** The last big night you got through. */ stood: number;
 };
 /** `box`: what is in the glovebox. `wired`: you have started it without its key once, so it is quick from now on. */
 export type Car = Pose & Rig & { bed: Stowed[]; box: Stack[]; wired: boolean };
@@ -61,6 +62,7 @@ export function restore(kept: unknown): Save | null {
     looked: Object.fromEntries(Object.entries(bag(s.looked)).slice(0, MANY).map(([k, v]) => [k, stacks(v)])),
     picked: Object.fromEntries(Object.entries(bag(s.picked)).slice(0, MANY).filter((e): e is [string, number] => typeof e[1] === 'number' && Number.isFinite(e[1]))),
     doors: Object.fromEntries(Object.entries(bag(s.doors)).slice(0, MANY).filter((e): e is [string, boolean] => typeof e[1] === 'boolean')),
+    ways: Object.fromEntries(Object.entries(bag(s.ways)).slice(0, MANY).map(([k, v]) => { const { boards, hurt, glass, broken } = bag(v); return [k, { boards: Math.floor(num(boards, 0, 0, FULL)), hurt: num(hurt, 0, 0, Math.max(DOOR, BOARD) - 1), glass: glass === true, broken: broken === true }]; })), stood: Math.floor(num(s.stood, 0, 0, 1e6)),
     cars: carsOf(s), who: whoOf(s.who), friend: keptOf(s.friend, FIRST, HALF),
     laid: list(s.laid).slice(0, 30).flatMap((l) => { const p = spot(l), g = gameOf(l), y = bag(l).y; return p && g && typeof y === 'number' && Number.isFinite(y) ? [{ ...g, ...p, y }] : []; }),
   };

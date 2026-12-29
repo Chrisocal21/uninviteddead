@@ -5,10 +5,10 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 28, 2026
-**Now:** closed roads at the edge of the land (M.6), on the branch `roadblocks`, waiting for Chris. The two heroes (H.23), the loot trips (H.14), hot-wiring and the 3D map are merged. **Next:** the companion eats and drinks from their own pack (H.14).
-**Next:** the companion eats and drinks from their own pack (H.14), then their garden and gathering jobs, then the test menu that drops things into the world (H.22). After that, in the order in [WHATS_NEXT.md](WHATS_NEXT.md).
+**Now:** the loop: find boards, shut up a house, get through the night, and the horde every fifth night (S.2, S.3, S.5, 0.9), on the branch `break-in`, waiting for Chris. The roadblocks (M.6) are merged.
+**Next:** what dying costs (S.6), once Chris has said, then whatever playing three to five nights in a row shows is missing.
 **Waiting on Chris:** names for the two heroes (H.23). His traced buildings (M.7). How the graphics (G.1) and the controller (H.13) do on his gaming PC.
-**On hold:** fishing, hands (H.1b), playing together (H.4, not designed), [communities and more companions](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
+**On hold:** the companion's further jobs and eating from their own pack (H.14, Chris, Dec 28, 2026), fishing, hands (H.1b), playing together (H.4, not designed), [communities and more companions](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
 
 ## How far along
 
@@ -17,7 +17,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 | 85% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD, menus, controller and test tools |
 | 70% | Phase M | The map |
 | 45% | Phase G | Graphics: the game tunes itself, light at night, better effects |
-| 10% | Phase S | Taking over a house: doors, boards, and nights that can go wrong |
+| 50% | Phase S | Taking over a house: doors, boards, and nights that can go wrong |
 | 6% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
 | 30% | Phase 2 | Real neighbors |
@@ -323,10 +323,17 @@ Chris, Dec 28, 2026: walk into a house and take it over, like 7 Days to Die, boa
   - **Built Dec 28, 2026, waiting for Chris:** the front and back doors of all seven buildings you can go into. Look at one and press G. In a new game front doors stand open and back doors are shut. It will not shut on somebody. The companion opens one on the way to you and shuts it behind you both.
   - **Until S.2, a shut house is completely safe:** the dead stand against the door and cannot break it. Windows are still open holes, so they can see you through them.
   - Rules in `world/doors.ts`, drawing in `world/doorsView.ts`, tests in `tests/doors.test.ts`. Doors between rooms are not in yet.
-- [ ] S.2 The dead break in: they go for an open way first, then the weakest spot
-- [ ] S.3 Boards on doors and windows, from planks and nails, with a hammer
+- [ ] S.2 The dead break in: they go for an open way first, then the weakest spot. **Built Dec 28, 2026, waiting for Chris:**
+  - Shut out, they walk round the house to a hole, or to whatever gives first, two at most to a door or window. One of them needs about 20 seconds for a door and 12 for a board. Their banging brings others from 40 m.
+  - Windows have glass now, except two in each building. It breaks in one hit. They climb in over the sill in 2 seconds, and you can hit them while they do. You can climb out and in too.
+  - By day they give up after 40 seconds. By night they do not.
+  - Rules in `world/ways.ts`, what each of them does in `zombie/horde.ts`, tests in `tests/ways.test.ts`.
+- [ ] S.3 Boards on doors and windows, from planks and nails, with a hammer. **Built Dec 28, 2026, waiting for Chris:**
+  - The first hammer is always in the kitchen cupboards of the house nearest the old bridge. Planks and nails come off pallets, fences, benches, crates, tables and shelves, once each. Nails also turn up in tool shelves, trunks and truck beds.
+  - A board is 1 plank and 2 nails, three to a door or window. Until the third you can see and shoot through the gap. Mending costs a nail, a new door 2 planks and 4 nails. Hammering is heard 30 m off.
+  - Saved, with broken glass and broken doors. What you pull apart still stands there afterwards: it is drawn as one piece with the street.
 - [ ] S.4 A house of your own: clear it, shut it, sleep there, and it shows on the map
-- [ ] S.5 Sleep that can go wrong. Today it is always safe once none of the dead are close.
+- [ ] S.5 Sleep that can go wrong. **Built Dec 28, 2026, waiting for Chris:** the bed says how safe it is. With a door open they always wake you, with the doors only shut 1 in 2, with doors and broken windows boarded 1 in 5, with everything boarded 1 in 20, and a little worse every night. Twice a night at most. Claude went with the Forge's lean on Q1.
 - [ ] S.6 Dying costs something. Today it fills your health and tops up your rounds. Chris decides what it costs.
 - [ ] S.7 Camping: a campfire you build, and cans on a string round your bedroll
 - [ ] S.8 More houses you can go into. The ideas file says 71 more pass the rules; nobody has checked that yet.
@@ -398,7 +405,7 @@ No new production art. No story. No valley. A flat test yard, gray shapes and on
 
 - **Built Dec 28, 2026, merged by Chris:** under the clock, "More dead in 12:30" by day, red for the last two hours, and "Dawn in 8:15" at night. A game hour is a real minute, so it reads as real minutes and seconds.
 - It counts to nightfall (20:30), when more of the dead really do come. There is no scheduled horde yet.
-- [ ] Point it at the real horde, every fifth night, once that exists.
+- [ ] Point it at the real horde, every fifth night. **Built Dec 28, 2026, waiting for Chris:** on night 5, 10 and so on they all know where you are, 14 the first time and 4 more each time after, 12 at once. No sleeping until the last one falls or dawn comes. The countdown says "The horde in". Rules in `life/raid.ts`. The test menu can start one.
 - Rules in `life/needs.ts` (`turn`, `leftText`), tests in `tests/life.test.ts`.
 
 ### [ ] 0.8 Review

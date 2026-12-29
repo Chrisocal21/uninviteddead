@@ -29,6 +29,9 @@ export class Mind {
   private lost = Infinity; private rest = 0; private steady = 0; private landed = false;
   constructor(readonly kind: Kind, private rnd: () => number) { this.rest = rnd() * 5; }
 
+  /** It knows where you are, seen or not. */
+  hold(at: Pt) { if (this.state === 'dead') return; this.lost = 0; this.goal = { x: at.x, z: at.z }; }
+
   private to(s: Mind['state']) { this.state = s; this.time = 0; this.landed = false; }
   /** How fast it wants to go. */
   get pace() { return this.state === 'hunt' ? KINDS[this.kind].hunt : this.state === 'wander' && this.goal ? KINDS[this.kind].roam : 0; }

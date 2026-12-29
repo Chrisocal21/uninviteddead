@@ -3,7 +3,8 @@ import { CROP_IDS, type CropId } from '../farm/garden';
 import { MELEE_IDS, type MeleeId } from '../gun/rules';
 /** `part`: bolts on to a vehicle, from truck beds, trunks and tool shelves. */
 /** `crop`, `meat`, `makings` and `gear`: only ever grown, hunted, gathered and made, never found. */
-export type Kind = 'makings' | 'gear' | 'crop' | 'meat' | 'seeds' | 'ammo' | 'food' | 'water' | 'medic' | 'clothes' | 'melee' | 'handgun' | 'tool' | 'part';
+/** `build`: what a house is shut up with. */
+export type Kind = 'build' | 'makings' | 'gear' | 'crop' | 'meat' | 'seeds' | 'ammo' | 'food' | 'water' | 'medic' | 'clothes' | 'melee' | 'handgun' | 'tool' | 'part';
 type Item = { name: string; kind: Kind; /** What one weighs (lb), if not what its kind does. */ lb?: number; /** How many turn up at once. */ few?: [number, number]; /** How much health it gives back. */ heals?: number; /** How much food and water it gives back, out of 100. */ feeds?: number; wets?: number };
 export const ITEMS = {
   rounds: { name: 'Pistol rounds', kind: 'ammo', few: [3, 8] }, shells: { name: 'Shotgun shells', kind: 'ammo', few: [2, 4] },
@@ -11,6 +12,7 @@ export const ITEMS = {
   corn: { name: 'Corn', kind: 'crop', feeds: 16 }, carrot: { name: 'Carrot', kind: 'crop', feeds: 9 }, potato: { name: 'Potato', kind: 'crop', feeds: 14 }, tomato: { name: 'Tomato', kind: 'crop', feeds: 9, wets: 6 }, onion: { name: 'Onion', kind: 'crop', feeds: 6 }, lettuce: { name: 'Lettuce', kind: 'crop', feeds: 6, wets: 5 }, strawberry: { name: 'Strawberries', kind: 'crop', feeds: 9, wets: 7 },
   raw: { name: 'Raw meat', kind: 'meat' }, cooked: { name: 'Cooked meat', kind: 'meat', feeds: 45 },
   branch: { name: 'Branches', kind: 'makings' }, fiber: { name: 'Plant fiber', kind: 'makings', lb: 0.4 }, bedroll: { name: 'Bedroll', kind: 'gear' },
+  plank: { name: 'Planks', kind: 'build', lb: 4 }, nails: { name: 'Nails', kind: 'build', lb: 0.02, few: [6, 14] },
   cornSeed: { name: 'Corn seeds', kind: 'seeds' }, carrotSeed: { name: 'Carrot seeds', kind: 'seeds' }, potatoSeed: { name: 'Seed potatoes', kind: 'seeds' }, tomatoSeed: { name: 'Tomato seeds', kind: 'seeds' }, onionSeed: { name: 'Onion seeds', kind: 'seeds' }, lettuceSeed: { name: 'Lettuce seeds', kind: 'seeds' }, strawberrySeed: { name: 'Strawberry seeds', kind: 'seeds' },
   water: { name: 'Bottle of water', kind: 'water', wets: 50 }, soda: { name: 'Warm soda', kind: 'water', wets: 30, feeds: 6 }, beer: { name: 'Can of beer', kind: 'water', wets: 20, feeds: 5 },
   bandage: { name: 'Bandage', kind: 'medic', heals: 35 }, pills: { name: 'Painkillers', kind: 'medic', heals: 20 }, kit: { name: 'First aid kit', kind: 'medic', heals: 80 },
@@ -29,7 +31,7 @@ export const eaten = (id: ItemId) => !!(item(id).feeds || item(id).wets);
 export type Stack = { id: ItemId; n: number };
 
 /** How likely each kind is against the others, once there is anything at all. */
-const USUAL: Record<Kind, number> = { makings: 0, gear: 0, crop: 0, meat: 0, seeds: 6, ammo: 24, food: 23, water: 15, medic: 11, clothes: 21, melee: 4, handgun: 2, tool: 1.5, part: 0 };
+const USUAL: Record<Kind, number> = { build: 0.8, makings: 0, gear: 0, crop: 0, meat: 0, seeds: 6, ammo: 24, food: 23, water: 15, medic: 11, clothes: 21, melee: 4, handgun: 2, tool: 1.5, part: 0 };
 /** Who they were. `luck`: how often they have anything on them; `more`: what they are likelier to have. */
 export const LIVES = {
   neighbor: { share: 40, luck: 0.26, more: { food: 1.4, clothes: 1.3, seeds: 1.6 } }, hiker: { share: 20, luck: 0.36, more: { water: 2.5, food: 1.5, medic: 1.5, ammo: 0.4 } }, hunter: { share: 14, luck: 0.38, more: { ammo: 3, melee: 2, handgun: 1.5, medic: 0.5 } },
@@ -41,8 +43,8 @@ export const SPOTS = {
   fridge: { name: 'the fridge', luck: 0.5, only: { food: 1, water: 1.4 } }, cupboard: { name: 'the cupboards', luck: 0.45, only: { food: 5, water: 1, melee: 0.8, seeds: 0.9 } },
   dresser: { name: 'the drawers', luck: 0.5, only: { clothes: 6, ammo: 1, handgun: 0.25 } }, medicine: { name: 'the medicine', luck: 0.5, only: { medic: 1 } },
   shelf: { name: 'the shelves', luck: 0.4, only: { food: 3, water: 2, ammo: 1.2, medic: 0.6, clothes: 1, seeds: 1.4 } }, desk: { name: 'the shelf and drawers', luck: 0.3, only: { ammo: 2, food: 1, medic: 0.6, handgun: 0.2 } },
-  tools: { name: 'the tools', luck: 0.5, only: { melee: 2.5, clothes: 1, ammo: 1, seeds: 1.8, tool: 2, part: 1 } }, till: { name: 'behind the counter', luck: 0.5, only: { ammo: 3, food: 1.5, melee: 0.8, handgun: 0.3 } },
-  trunk: { name: 'the trunk', luck: 0.34, only: { part: 0.6, tool: 1.2, melee: 2, clothes: 1.5, water: 1.4, food: 1, medic: 0.8, ammo: 0.8 } }, bed: { name: 'the truck bed', luck: 0.34, only: { part: 2, tool: 1.5, melee: 3, clothes: 1, water: 1, ammo: 0.8 } },
+  tools: { name: 'the tools', luck: 0.5, only: { melee: 2.5, clothes: 1, ammo: 1, seeds: 1.8, tool: 2, part: 1, build: 4 } }, till: { name: 'behind the counter', luck: 0.5, only: { ammo: 3, food: 1.5, melee: 0.8, handgun: 0.3 } },
+  trunk: { name: 'the trunk', luck: 0.34, only: { part: 0.6, tool: 1.2, melee: 2, clothes: 1.5, water: 1.4, food: 1, medic: 0.8, ammo: 0.8, build: 1.2 } }, bed: { name: 'the truck bed', luck: 0.34, only: { part: 2, tool: 1.5, melee: 3, clothes: 1, water: 1, ammo: 0.8, build: 3 } },
   chest: { name: 'the chest', luck: 0.75, only: { seeds: 1.2, food: 3, water: 2, medic: 1.6, ammo: 1.6, clothes: 1, melee: 1.2, handgun: 0.15 } },
   glovebox: { name: 'the glovebox', luck: 0.3, only: { tool: 1, ammo: 2, food: 1.6, medic: 1.2, clothes: 0.4, handgun: 0.3 } },
 } as const satisfies Record<string, { name: string; luck: number; only: Partial<Record<Kind, number>> }>;
@@ -78,26 +80,28 @@ export class Pockets {
 }
 
 /** How many of one thing fit in one place, and how many places there are. */
-const STACK: Record<Kind, number> = { makings: 12, gear: 1, crop: 8, meat: 6, seeds: 4, ammo: 60, food: 4, water: 3, medic: 3, clothes: 1, melee: 1, handgun: 1, tool: 1, part: 1 };
+const STACK: Record<Kind, number> = { build: 12, makings: 12, gear: 1, crop: 8, meat: 6, seeds: 4, ammo: 60, food: 4, water: 3, medic: 3, clothes: 1, melee: 1, handgun: 1, tool: 1, part: 1 };
 /** What one of each weighs (lb). */
-const POUNDS: Record<Kind, number> = { makings: 2, gear: 6, crop: 0.5, meat: 6, seeds: 0.1, ammo: 0.05, food: 0.8, water: 1, medic: 0.6, clothes: 1.8, melee: 2.5, handgun: 2.5, tool: 0.4, part: 60 };
+const POUNDS: Record<Kind, number> = { build: 4, makings: 2, gear: 6, crop: 0.5, meat: 6, seeds: 0.1, ammo: 0.05, food: 0.8, water: 1, medic: 0.6, clothes: 1.8, melee: 2.5, handgun: 2.5, tool: 0.4, part: 60 };
 export const pounds = (s: Stack[]) => s.reduce((t, k) => t + k.n * (item(k.id).lb ?? POUNDS[ITEMS[k.id].kind]), 0);
-export const PLACES = 12, most = (id: ItemId) => STACK[ITEMS[id].kind];
+export const PLACES = 12, most = (id: ItemId) => (id === 'nails' ? 60 : STACK[ITEMS[id].kind]);
 export class Pack {
   readonly stacks: Stack[] = [];
   constructor(readonly places: number = PLACES) {}
   /** Puts in what fits. How many did not. */
   add({ id, n }: Stack): number {
-    const most = STACK[ITEMS[id].kind];
-    for (const s of this.stacks) if (s.id === id) { const k = Math.min(n, most - s.n); s.n += k; n -= k; }
-    while (n > 0 && this.stacks.length < this.places) { const k = Math.min(n, most); this.stacks.push({ id, n: k }); n -= k; }
+    const full = most(id);
+    for (const s of this.stacks) if (s.id === id) { const k = Math.min(n, full - s.n); s.n += k; n -= k; }
+    while (n > 0 && this.stacks.length < this.places) { const k = Math.min(n, full); this.stacks.push({ id, n: k }); n -= k; }
     return n;
   }
   /** How many more of this would fit. */
-  room(id: ItemId): number { const most = STACK[ITEMS[id].kind]; return (this.places - this.stacks.length) * most + this.stacks.reduce((n, s) => n + (s.id === id ? most - s.n : 0), 0); }
+  room(id: ItemId): number { const full = most(id); return (this.places - this.stacks.length) * full + this.stacks.reduce((n, s) => n + (s.id === id ? full - s.n : 0), 0); }
   /** What there is to plant. */
   seeds(): CropId[] { return CROP_IDS.filter((c) => this.count(seedOf(c)) > 0); }
   take(id: ItemId): boolean { const i = this.stacks.findIndex((s) => s.id === id); if (i < 0) return false; if (--this.stacks[i].n <= 0) this.stacks.splice(i, 1); return true; }
+  /** Takes this many, or none if there are not so many. */
+  spend(id: ItemId, n: number): boolean { if (this.count(id) < n) return false; while (n-- > 0) this.take(id); return true; }
   count(id: ItemId): number { return this.stacks.reduce((n, s) => n + (s.id === id ? s.n : 0), 0); }
   /** What there is to hit with that you can hold. */
   blades(): MeleeId[] { return MELEE_IDS.filter((id) => this.count(id) > 0); }

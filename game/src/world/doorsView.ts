@@ -37,7 +37,7 @@ export function createDoors(all: Door[], material: Material) {
         const goal = h.o.open ? 1 : 0, was = h.now;
         h.now = was < 0 ? goal : goal > was ? Math.min(goal, was + dt / TIME) : Math.max(goal, was - dt / TIME);
         const seen = Math.hypot(h.at.x - c.x, h.at.z - c.z) < DRAWN, e = h.now * h.now * (3 - 2 * h.now);
-        for (const { g, yaw, turn } of h.parts) { g.visible = seen; if (h.now !== was) g.rotation.y = yaw + turn * WIDE * e; }
+        for (const { g, yaw, turn } of h.parts) { g.visible = seen && !h.o.broken; if (h.now !== was) g.rotation.y = yaw + turn * WIDE * e; }
       }
     },
   };

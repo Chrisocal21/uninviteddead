@@ -1,5 +1,5 @@
 /** Gun sounds, made from noise and tones while you play: there are no sound files. From Zombie Siege (`src/client/audio.ts`). */
-export type GunSounds = { /** Call on a click: browsers allow no sound before one. */ wake(): void; shot(): void; shotgun(): void; reloadOut(): void; reloadIn(): void; dryClick(): void; /** `gain` 0 to 1 by how near it is. */ groan(gain: number): void; thump(): void; swing(): void; /** A blade going in. */ cut(): void; knock(): void; scuff(): void; latch(open: boolean): void };
+export type GunSounds = { /** Call on a click: browsers allow no sound before one. */ wake(): void; shot(): void; shotgun(): void; reloadOut(): void; reloadIn(): void; dryClick(): void; /** `gain` 0 to 1 by how near it is. */ groan(gain: number): void; nail(): void; pound(gain: number): void; crack(gain: number): void; glass(gain: number): void; thump(): void; swing(): void; /** A blade going in. */ cut(): void; knock(): void; scuff(): void; latch(open: boolean): void };
 
 export function createGunSounds(): GunSounds {
   let context: AudioContext | null = null;
@@ -187,6 +187,12 @@ export function createGunSounds(): GunSounds {
   /** A door, hood or tailgate: the latch lets go, or it slams. */
   function latch(open: boolean): void { const t = context!.currentTime, out = output(open ? 0.45 : 0.8); burst(out, t, 0.03, 'bandpass', 2400, 1500, 0.7, 4); tone(out, t, 0.04, 'square', 420, 210, 0.12); if (open) burst(out, t + 0.06, 0.3, 'bandpass', 480, 760, 0.16, 5); else { burst(out, t + 0.02, 0.16, 'lowpass', 850, 150, 0.9); tone(out, t + 0.02, 0.17, 'sine', 96, 46, 0.8); } }
 
+  /** Fists on wood, a hammer on a nail, a door or a board giving way, and a window going. */
+  function pound(gain: number): void { const t = context!.currentTime, out = output(gain); burst(out, t, 0.1, 'lowpass', 620, 130, 0.9); tone(out, t, 0.13, 'sine', 128 + Math.random() * 22, 58, 0.8); burst(out, t + 0.05, 0.08, 'bandpass', 1500, 700, 0.14, 4); }
+  function nail(): void { const t = context!.currentTime, out = output(0.6), at = 1500 + Math.random() * 350; burst(out, t, 0.03, 'bandpass', 3400, 2100, 0.7, 2); tone(out, t, 0.07, 'triangle', at, at * 0.86, 0.22); tone(out, t, 0.08, 'sine', 230, 120, 0.6); }
+  function crack(gain: number): void { const t = context!.currentTime, out = output(gain); burst(out, t, 0.05, 'bandpass', 2300, 1100, 0.9, 1.4); burst(out, t + 0.04, 0.3, 'lowpass', 900, 160, 0.9); burst(out, t + 0.12, 0.07, 'bandpass', 1700, 800, 0.5, 2); tone(out, t, 0.2, 'sine', 120, 46, 0.7); }
+  function glass(gain: number): void { const t = context!.currentTime, out = output(gain); burst(out, t, 0.06, 'highpass', 3200, 2400, 0.8); burst(out, t + 0.02, 0.4, 'highpass', 5200, 4200, 0.3); for (let i = 0; i < 9; i++) { const f = 2400 + Math.random() * 3800; tone(out, t + 0.02 + Math.random() * 0.45, 0.09 + Math.random() * 0.12, 'sine', f, f * 0.97, 0.1); } }
+
   const ready = (play: () => void) => () => { if (context) play(); };
-  return { wake, shot: ready(() => bang(output(0.95), context!.currentTime, 1)), shotgun: ready(() => bang(output(1), context!.currentTime, 1.6)), reloadOut: ready(reloadOut), reloadIn: ready(reloadIn), dryClick: ready(dryClick), thump: ready(thump), swing: ready(swing), cut: ready(cut), knock: ready(knock), scuff: ready(scuff), latch: (open: boolean) => { if (context) latch(open); }, groan: (gain) => { if (context) groan(gain); } };
+  return { wake, shot: ready(() => bang(output(0.95), context!.currentTime, 1)), shotgun: ready(() => bang(output(1), context!.currentTime, 1.6)), reloadOut: ready(reloadOut), reloadIn: ready(reloadIn), dryClick: ready(dryClick), thump: ready(thump), swing: ready(swing), cut: ready(cut), knock: ready(knock), scuff: ready(scuff), nail: ready(nail), pound: (gain: number) => { if (context) pound(gain); }, crack: (gain: number) => { if (context) crack(gain); }, glass: (gain: number) => { if (context) glass(gain); }, latch: (open: boolean) => { if (context) latch(open); }, groan: (gain) => { if (context) groan(gain); } };
 }

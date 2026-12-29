@@ -58,3 +58,4 @@
 | Dec 28, 2026 | Chris found the hot-wiring puzzle overkill. On the branch `hotwire`: tap L2 and R2 (A and D) in turn, fast, until it starts, with your hands on the wires in the truck. |
 | Dec 28, 2026 | Hot-wiring now shows loose wires in both hands and a knife (Chris). On the branch `map-3d`: a 3D map of the whole territory, with the closed roads into the areas still to come. |
 | Dec 28, 2026 | The heroes, loot trips, new hot-wiring and 3D map were merged. On the branch `roadblocks`: all 14 roads off the land are closed with barriers and signs. |
+| Dec 28, 2026 | Roadblocks merged. Chris put the companion on the back burner to finish the loop. On the branch `break-in`: boards, breaking in, nights that can go wrong, and a horde every fifth night. |

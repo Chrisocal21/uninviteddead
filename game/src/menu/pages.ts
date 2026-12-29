@@ -145,7 +145,7 @@ export function createCardPage(root: HTMLElement, look: () => Card, thumbs: Thum
 
 export type Tools = {
   hour(): number; setHour(h: number): void; dead(): number | null; setDead(n: number | null): void; safe(): boolean; setSafe(yes: boolean): void;
-  /** How many did not fit. */ give(s: Stack): number; kit(): void; heal(): void; places(): { name: string; go(): void }[]; truck(): void; speed(): void;
+  /** How many did not fit. */ give(s: Stack): number; kit(): void; heal(): void; places(): { name: string; go(): void }[]; truck(): void; speed(): void; horde(): void; shutUp(): string;
 };
 export function createTestPage(root: HTMLElement, o: Tools) {
   let gave: ItemId = 'rounds', many = 1, place = 0, said = '';
@@ -165,6 +165,7 @@ export function createTestPage(root: HTMLElement, o: Tools) {
     press(g, 'Get it', () => { const left = o.give({ id: gave, n: many }), got = many - left; say(got ? `${ITEMS[gave].name}: ${got} in your pack${left ? ', and then it was full' : ''}` : 'Your pack is full'); });
     const all = o.places(), p = row('Go to'); pick('Place', all.map((q, i) => [String(i), q.name]), String(place), (v) => { place = Number(v); }, p); press(p, 'Go', () => all[place].go());
     const a = make('div', root, '', 'acts');
+    press(a, 'Start a big night', () => { o.horde(); say('They are coming'); }); press(a, 'Board up the house I am in', () => say(o.shutUp()));
     press(a, 'Into a truck, engine running', () => o.truck()); press(a, 'A full kit', () => { o.kit(); say('Rounds, food, water, medicine, a knife and a hatchet'); }); press(a, 'Heal, feed and rest me', () => { o.heal(); say('As good as new'); }); press(a, 'Speed test, 60 seconds', () => o.speed());
   });
   return { show };
