@@ -39,6 +39,23 @@ Claude read these files on Dec 28, 2026. None of the parts under "Ready to bring
 | Power that trips a breaker | Project Baja | `src/game/powerRules.js` | Phase 4 |
 | The radio | Supplyline | `src/audio/radio.ts` | Music made live by code |
 
+## Models already copied here (Dec 28, 2026)
+
+Pictures: [ud_assets_pulled_01.jpg](art-reference/assets/ud_assets_pulled_01.jpg). They are in `game/public/assets/`, slimmed and ready. A model costs no frame rate until something in the game loads it.
+
+| Folder | What |
+|---|---|
+| `items/` | First aid kit, bandages, water bottle, flashlight, radio, batteries, rope, cloth, leather, scrap, wire, circuit board, jerry can, car battery and more |
+| `tools/` | Bows, fishing rod, pickaxes, stone axe, spear, torch, shovel, wrench |
+| `props/` | Tent, supply case, workbench, crates, drums, tires, toolboxes, RV, camper, van, house things |
+| `buildings/` | Two cabins, a cabana, a dock |
+| `people/` | Raider, farmhand, fisherman, clerk, butcher, smoker. About 10 to 18 thousand triangles each, so only a few at once. |
+| `animals/` | Wolf |
+
+`tools/assets/slim.py` cuts a very heavy Meshy model down with Blender.
+
+**Left where they are:** Zombie Siege's medical bag, crates, barrels, container, houses and cars (bought on CGTrader, or no known source); everything in Supplyline for Unity (Asset Store packs); real-brand vehicles. The three slimmed guns are in `assets-inbox/`, waiting for Chris's yes.
+
 ## Looked at, nothing planned from them yet
 
 Back in the Day (walk-in rec room), Castle, Nova Saga, Ourcade (`artcade`), Gridlock, Supplyline for Unity. The other folders next to this one are apps and websites, going by their names and files. Tell Claude if one of them is a game.
