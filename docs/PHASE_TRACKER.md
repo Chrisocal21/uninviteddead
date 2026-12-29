@@ -5,8 +5,8 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 29, 2026
-**Now:** storage boxes (H.26), on the branch `storage-boxes`. Waiting for Chris. The pack on Tab is merged.
-**Next:** the last of Chris's list of Dec 29: the companion's menu (H.27). Then the kit for the rest of the town (3.0c), and fishing, more hunting and a trader in each town (M.4, 5.8).
+**Now:** the companion's menu (H.27) and full screen (H.28), on the branch `mate-menu`. Waiting for Chris. Storage boxes are merged.
+**Next:** the kit for the rest of the town (3.0c), and fishing, more hunting and a trader in each town (M.4, 5.8).
 **Waiting on Chris:** names for the two heroes (H.23). His traced buildings (M.7). How the graphics (G.1) and the controller (H.13) do on his gaming PC. How Easy and Hard feel (S.10). Whether the dead should notice your lights. Whether a small generator belongs in the early game, and that the generator and fuel can came from his paid Meshy plan. Whether the revolver and target pistol become real guns. About 31 Meshy credits for a female walker and a new look for walker 3. Whether finished branches can be deleted.
 **On hold:** the companion's further jobs and eating from their own pack (H.14, Chris, Dec 28, 2026), hands (H.1b), playing together (H.4, not designed), [communities and more companions](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
 
@@ -210,13 +210,19 @@ Asked for by Chris, Dec 28, 2026. H.18 and H.19 are built, the rest is not start
 - Opening one shows your pack and the box side by side.
 - Each box has a label you can write on.
 - One click sorts it, in four different ways: kind, name, amount, weight (Claude's advice, taken by Chris).
-- **Built Dec 29, 2026, on the branch `storage-boxes`:** make one on the Pack tab with 4 planks, 8 nails and a hammer. It stands in front of you, holds 24 kinds of things, and has its label on a paper tag on the front. Up to 32 in each town. Your pack and the box each have the four sort buttons. "Put away what matches" and "Take everything" move a lot at once. An empty box can be taken apart, and you get the planks and nails back. The cupboards of a house of yours work the same way, without a label. Rules in `camp/boxes.ts` and `loot/sort.ts`, tests in `tests/boxes.test.ts`.
+- **Built Dec 29, 2026, and merged:** make one on the Pack tab with 4 planks, 8 nails and a hammer. It stands in front of you, holds 24 kinds of things, and has its label on a paper tag on the front. Up to 32 in each town. Your pack and the box each have the four sort buttons. "Put away what matches" and "Take everything" move a lot at once. An empty box can be taken apart, and you get the planks and nails back. The cupboards of a house of yours work the same way, without a label. Rules in `camp/boxes.ts` and `loot/sort.ts`, tests in `tests/boxes.test.ts`.
 - Not yet: the dead leave boxes alone, boxes are not on the map, and the camps' chests can only be looted.
 
 ### [ ] H.27 The companion's menu (Chris, Dec 29, 2026)
 - Clicking on them opens a full menu instead of the list at the side: their pack, their health and the rest, with buttons for what they should do.
 - They loot the bodies they kill.
 - They can look for certain things you need and cannot find.
+- **Built Dec 29, 2026, on the branch `mate-menu`:** the search key or a click on them opens the Companion tab, with their health, what they are doing, orders, how they treat the dead, and both packs. Holding the call key opens it from anywhere, and a tap still means follow or wait. The old list at the side is gone. They go through what they kill once it is quiet and you are within 16 m.
+- "Go out and look for" sends them for one thing: rounds, shells, medicine, food, drinks, a hammer, nails, planks, seeds or truck parts. They only go where it could be, bring only that, and if they come back without it, the next trip for the same thing finds some. Rules in `friend/trips.ts`.
+
+### [ ] H.28 Full screen (Chris, Dec 29, 2026)
+- The game takes the whole screen. Esc does not leave it. The way out is the button at the top of the screen.
+- **Built Dec 29, 2026, on the branch `mate-menu`:** it happens on the first click, because no browser allows it sooner. In Chrome and Edge Esc is only a key in the game, but holding it down still leaves: the browser insists. Firefox and Safari always leave on Esc. Once you leave by the button it stays in a window until you pick Full screen in Settings or open the game again. Code in `player/full.ts`.
 
 ### [ ] H.23 The two heroes
 - Chris, Dec 28, 2026: you play one of two people, and the other is your companion. More companions come later. The story canon is in `docs/private/`, on his computer only: it has spoilers and this repo is public.

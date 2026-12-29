@@ -132,7 +132,7 @@ export function createWhoPage(root: HTMLElement, pick: (w: Who, level: LevelId) 
 }
 
 /** Facts and a few things to do: enough for a companion now, and for traders or vehicles later. */
-export type Card = { title: string; text: string; facts: [string, string][]; groups: { name: string; acts: { label: string; on?: boolean; act(): string }[] }[]; /** What is written on it, for you to change. `set`: what it says now. `guess`: a name for it by what is inside. */ label?: { value: string; most: number; set(v: string): string; guess(): string }; /** Two packs side by side, to hand things over: yours, then theirs. */ trade?: Trade };
+export type Card = { title: string; text: string; facts: [string, string][]; groups: { name: string; acts: { label: string; on?: boolean; act(): string }[] }[]; /** What is written on it, for you to change. `set`: what it says now. `guess`: a name for it by what is inside. */ label?: { value: string; most: number; set(v: string): string; guess(): string }; /** Two packs side by side, to hand things over: yours, then theirs. */ trade?: Trade; /** The buttons come before the packs. */ actsFirst?: boolean };
 /** Said over two packs before anything is picked. */
 const PICK = 'Choose something to hand it over.';
 export type Trade = { packs: { name: string; stacks: Stack[]; places: number; /** Hands over what is in this place. What came of it, in words. */ give(i: number, all: boolean): string; /** Puts it in order. */ sort?(how: Sort): void }[]; /** More to do with the two of them. */ acts?: { label: string; act(): string }[]; keys: GearNow['keys']; /** Why nothing can change hands now, or ''. */ shut: string; /** Other words for handing over, where it is not to somebody. */ pick?: string; allText?: string };
@@ -159,8 +159,10 @@ export function createCardPage(root: HTMLElement, look: () => Card, thumbs: Thum
   const show = (said = '') => again(root, () => {
     const c = look(), head = make('h3', root, c.title, 'big'); if (c.label) labels(c.label, head); if (c.text) make('p', root, c.text);
     if (c.facts.length) { const bar = make('dl', root, '', 'facts'); for (const [k, v] of c.facts) { const d = make('div', bar); make('dt', d, k); make('dd', d, v); } }
+    const acts = () => { for (const q of c.groups) { make('h3', root, q.name); const row = make('div', root, '', 'acts'); for (const a of q.acts) { const b = press(row, a.label, () => show(a.act())); if (a.on !== undefined) { b.setAttribute('aria-pressed', String(a.on)); b.classList.toggle('on', a.on); } } } };
+    if (c.actsFirst) { acts(); make('p', root, said, 'note').setAttribute('role', 'status'); if (c.trade) trade(c.trade); return; }
     if (c.trade) { trade(c.trade); make('p', root, said, 'note').setAttribute('role', 'status'); }
-    for (const q of c.groups) { make('h3', root, q.name); const row = make('div', root, '', 'acts'); for (const a of q.acts) { const b = press(row, a.label, () => show(a.act())); if (a.on !== undefined) { b.setAttribute('aria-pressed', String(a.on)); b.classList.toggle('on', a.on); } } }
+    acts();
     if (!c.trade) make('p', root, said, 'note').setAttribute('role', 'status');
   });
   return { show: () => show() };

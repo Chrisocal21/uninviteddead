@@ -77,3 +77,4 @@
 | Dec 29, 2026 | `dead-vs-builds` merged. On the branch `mod-menu`: the Test tab is the Mods tab, with check boxes for god mode, fly mode and three more. |
 | Dec 29, 2026 | `mod-menu` merged. On the branch `pack-on-tab`: Tab opens and closes the pack, you can use things from it, and N and T belong to the mod menu. |
 | Dec 29, 2026 | `pack-on-tab` merged. On the branch `storage-boxes`: boxes you make and place, with a label you write on, both sides shown, and four ways to sort. |
+| Dec 29, 2026 | `storage-boxes` merged. On the branch `mate-menu`: a full page for the companion, they loot what they kill and can be sent for one thing, and the game goes full screen. |
