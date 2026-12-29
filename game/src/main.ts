@@ -793,12 +793,15 @@ async function main() {
     if (line && (playing() || live.on)) { cast_ += dt; const now = cast_ > 0.8 ? line.update(dt) : null; if (now === 'bite') { sounds.gulp(); feel.kick(0.006, 0); } else if (now === 'gone') say2('It got away. Wait for the next one'); }
     rodView.update(dt, camera, line && !filming() ? { x: line.at.x, y: valley.waterLevelAt(line.at.x, line.at.z), z: line.at.z } : null, Math.min(1, cast_ / 0.8), line?.bite != null);
   };
-  /** The sink and the toilet. What is left in the pipes and in the tank is there once: the name of it is kept with what you picked. */
+  /** The sink, the bathtub and the toilet. What is left in the pipes and in the tank is there once: the name of it is kept with what you picked. */
   const plumbing = (): Chore | null => {
-    const hit = spotBy(rooms, player, 1.05, (b) => (b.what === 'toilet' || b.what === 'counter') && modelFor(b) !== null); if (!hit) return null;
+    const hit = spotBy(rooms, player, 1.05, (b) => (b.what === 'toilet' || b.what === 'counter' || b.what === 'tub') && modelFor(b) !== null); if (!hit) return null;
     const { block: b, inside: s } = hit, at = s.at(b.x0, b.d0), key = `pipe:${at.x.toFixed(1)},${at.z.toFixed(1)},${s.floor.toFixed(0)}`, dry = picked.has(key), list: Choice[] = [];
     const fill = (from: string, m: 'tank' | 'tap') => ({ say: `fill a bottle ${from}`, act: () => { if (!pack.room('river') || !pack.take('bottle')) return 'Your pack is full'; pack.add({ id: 'river', n: 1 }); picked.set(key, 1e9); furniture.move(b, m, 1); noise('water'); return 'Filled a bottle. Boil it at a fire. That was the last of it'; } });
-    if (b.what === 'toilet') {
+    if (b.what === 'tub') {
+      const on = furniture.opened(b, 'tap'), shut_ = furniture.opened(b, 'plug'); list.push({ say: `turn the taps${on ? ' back' : ''}`, act: () => { furniture.move(b, 'tap', on ? 0 : 1); sounds.click(); return on ? '' : 'They cough, and stay dry'; } });
+      list.push({ say: shut_ ? 'pull the plug out' : 'put the plug in', act: () => { furniture.move(b, 'plug', shut_ ? 0 : 1); sounds.click(); return ''; } });
+    } else if (b.what === 'toilet') {
       const up = furniture.opened(b, 'lid'), off = furniture.opened(b, 'tank');
       if (!dry && pack.count('bottle')) list.push(fill('from the tank', 'tank'));
       list.push({ say: `${up ? 'put the lid down' : 'lift the lid'}`, act: () => { furniture.move(b, 'lid', up ? 0 : 1); sounds.latch(!up); return ''; } });

@@ -5,9 +5,9 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 29, 2026
-**Now:** cooking (H.30, step 2), on the branch `cooking`. Only the rules are written: `game/src/camp/recipes.ts`. Little jobs for Duet are in [DUET_TASKS.md](DUET_TASKS.md), the Meshy list in [MESHY_LIST.md](MESHY_LIST.md).
+**Now:** Chris's new models and moves, on the branch `new-assets`. `cooking` is merged. The list and rules for more models are in [MESHY_LIST.md](MESHY_LIST.md) and [ASSET_ANCHORS.md](ASSET_ANCHORS.md).
 **Next:** the cooking screen itself: the camera goes down to the fire, the food browns as you watch, and you take it off in time. Then the recipe book page, the buffs, and pages found in kitchens. The pot, tripod, grate, pan and bowl are already in `game/public/assets/props` and `items`.
-**Waiting on Chris:** names for the two heroes (H.23). His traced buildings (M.7). How the graphics (G.1) and the controller (H.13) do on his gaming PC. How Easy and Hard feel (S.10). Whether the dead should notice your lights. Whether a small generator belongs in the early game, and that the generator and fuel can came from his paid Meshy plan. Whether the revolver and target pistol become real guns. About 31 Meshy credits for a female walker and a new look for walker 3. Whether finished branches can be deleted.
+**Waiting on Chris:** names for the two heroes (H.23). His traced buildings (M.7). How the graphics (G.1) and the controller (H.13) do on his gaming PC. How Easy and Hard feel (S.10). Whether the dead should notice your lights. Whether the revolver and target pistol become real guns. Whether finished branches can be deleted.
 **On hold:** the companion's further jobs and eating from their own pack (H.14, Chris, Dec 28, 2026), hands (H.1b), playing together (H.4, not designed), [communities and more companions](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
 
 ## How far along
@@ -256,6 +256,11 @@ Chris played the core loop: "it needs to be 100% more polished". One step at a t
   - **First part built Dec 29, 2026, on `cooking`:** a Crafting tab of its own (K), with pictures and what each thing takes against what you have. It used to be a row of buttons under the pack. Laying the parts out by hand waits for the new look.
   - The build menu (B) now opens without a hammer, so you can look and mark out. Putting it up still takes one. The Mods tab shows on the live site too until release: set `TESTING` in `main.ts` to false then.
   - The new look of all menus: [MENU_LOOK_BRIEF.md](MENU_LOOK_BRIEF.md) for ChatGPT.
+- [ ] **3b. Everything can be used (Chris, Dec 29, 2026):** "I need everything to be interactive".
+  - **Built on `new-assets`:** the sink's cupboards open when searched and its tap turns; the toilet's lid, seat, handle and tank cover move; the bathtub's taps and plug move. A sink and a toilet each hold one last bottle of water, to be boiled.
+  - The generator stands in the workshop with a full can of gas beside it. Pour, pull the cord (up to three pulls), and it runs six hours a can, with a work light, and every one of the dead within 45 m comes to look. It can be carried home. The empty can is filled again from old cars, once each. Rules in `life/power.ts`.
+  - A trout hangs from the line when you catch one.
+  - Not yet: getting into the bathtub (its anchors are in the file), sitting on things, and drawers and doors on the furniture that is one solid lump. The list is in MESHY_LIST.md.
 - [ ] **4. Boxes, benches and the like close up,** the same way as the cooking screen.
 - [ ] **5. Fishing:** a tackle menu where you see that you have everything you need.
 - [ ] **6. Hunting:** the same and more.
@@ -332,7 +337,7 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
 
 ### [~] M.3c Stragglers, brought forward because Chris asked
 
-- Two of Chris's Meshy zombies walk the town: `walker.glb` and `walker2.glb` in `game/public/assets/zombies`, made smaller by `tools/zombie/shrink.py`. The originals are in `assets-inbox/`.
+- Four of Chris's Meshy zombies walk the town, `walker.glb` to `walker4.glb` in `game/public/assets/zombies`. One is a woman. A new body goes through `tools/zombie/fit.py`, then `shrink.py`, then one line in `BODIES` in `zombie/horde.ts`. Some stop to catch their breath. The originals are in `assets-originals/`, on Chris's computer only.
 - One set of moves drives every body with the same 28 Meshy bones: `moves.glb` (idle, shuffle, run, attack, hit). A new body needs no moves of its own.
 - **Chris's two animation test files, tried Dec 29, 2026, not in the game yet.** Tried in Blender on the game's own bodies:
   - The male hero file has 31 different clips. Its skeleton is the one both heroes have. Walking, carrying something heavy, vaulting, a crouched walk with a light, a kick and a death all look right on the woman too, once converted.

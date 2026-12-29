@@ -2,7 +2,7 @@
 
 For ChatGPT, making models with Meshy and Blender. Written Dec 29, 2026. Chris's credits reset on Dec 31.
 
-Almost everything in this game can be opened, turned, lifted or taken. A good-looking model that is one solid lump is no use to us. The sink cabinet and the toilet you made are the right kind of model. Make everything below the same way, and read the rules first.
+Almost everything in this game can be opened, turned, lifted or taken. A good-looking model that is one solid lump is no use to us. The sink cabinet, toilet and bathtub you made are the right kind of model. Make everything below the same way, and read the rules first.
 
 ## The rules
 
@@ -17,16 +17,11 @@ Almost everything in this game can be opened, turned, lifted or taken. A good-lo
 
 **Anchor points**
 
-Add empty objects, with no mesh, where the game has to attach something. Leave out the ones that make no sense for the thing.
+Follow your own standard, now in [ASSET_ANCHORS.md](ASSET_ANCHORS.md): empty nodes called `anchor_<purpose>`, -Z forward, +Y up, on the moving part when they belong to it. The bathtub is the model to copy. Three things the game needs that are easy to forget:
 
-| Name | Where it goes |
-|---|---|
-| `anchor_loot_1`, `_2`... | On each shelf or drawer floor, where found things lie. Inside a drawer, make it a child of that drawer |
-| `anchor_hand_right`, `anchor_hand_left` | Where the palm holds it. -Z points the way the thing points, +Y is up |
-| `anchor_use` | The spot you look at to use it |
-| `anchor_light` | Where light comes from |
-| `anchor_water`, `anchor_smoke` | Where water, steam or smoke comes out |
-| `anchor_muzzle`, `anchor_shell` | Guns: the front of the barrel, and where the empty case comes out |
+- `anchor_storage_1`, `_2`... on each shelf and in each drawer, where found things lie
+- `anchor_light`, `anchor_smoke`, `anchor_spout_outlet` where light, smoke or water comes out
+- On guns, `anchor_muzzle` and `anchor_shell`: the front of the barrel, and where the empty case comes out
 
 **Shape and size**
 
@@ -64,32 +59,31 @@ No zip copies, spare sizes or FBX.
 
 ## What to make, in this order
 
-The toilet and the sink cost 16 credits each, and 1,444 were left after the toilet. Check the real balance before each one.
+The sink, toilet and bathtub cost 16 credits each, and 1,428 were left after the bathtub. Check the real balance before each one.
 
 | | What | Size (wide, high, deep) | Parts that move |
 |---|---|---|---|
 | 1 | Refrigerator, cream, 1980s | 0.7 x 1.7 x 0.7 | `door_fridge`, `door_freezer`, `drawer_1`. Shelves inside |
-| 2 | Portable generator | about 0.6 x 0.45 x 0.45 | `cord` (its handle pulls out), `cap`, `switch`, `choke`. `anchor_smoke` at the exhaust, `anchor_use` at the cord |
+| 2 | Portable generator | about 0.6 x 0.45 x 0.45 | `cord` (its handle pulls out), `cap`, `switch`, `choke`. `anchor_smoke` at the exhaust, `anchor_grip` on the cord handle |
 | 3 | Stove | 0.6 x 0.92 x 0.66 | `door_oven`, `knob_1` to `knob_5`, `rack`. Four burners |
 | 4 | Dresser | 1.2 x 0.85 x 0.55 | `drawer_1` to `drawer_6` |
 | 5 | Bathroom cabinet | 0.75 x 0.85 x 0.42 | `door_left`, `door_right`. One shelf |
 | 6 | Medicine cabinet for the wall | 0.45 x 0.6 x 0.14 | `door` with a mirror. Two shelves |
-| 7 | Bathtub, old enamel | 1.6 x 0.56 x 0.72 | `tap_hot`, `tap_cold`, `plug` |
-| 8 | Desk | 1.5 x 0.76 x 0.7 | `drawer_1` to `drawer_4` |
-| 9 | Nightstand | 0.45 x 0.56 x 0.44 | `drawer_1`, `door` |
-| 10 | Metal workbench | 1.87 x 0.95 x 0.7 | `drawer_1` to `drawer_4`, `vice_jaw`, `vice_handle` |
-| 11 | Toolbox | 0.5 x 0.28 x 0.24 | `lid`, `tray` (lifts out), `latch_1`, `latch_2`, `handle` |
-| 12 | Military supply case | 0.8 x 0.4 x 0.45 | `lid`, `latch_1`, `latch_2` |
-| 13 | Metal gun locker | 0.5 x 1.5 x 0.4 | `door`, `handle`. Rack and shelf inside |
-| 14 | Cooler | 0.6 x 0.38 x 0.35 | `lid`, `handle` |
-| 15 | Wood stove, cast iron | 0.6 x 0.75 x 0.5 | `door`, `damper`. `anchor_light` in the firebox, `anchor_smoke` at the pipe |
-| 16 | Tackle box | 0.4 x 0.2 x 0.22 | `lid`, `tray_1`, `tray_2` |
-| 17 | Cooking pot | 0.34 across | `lid`, `handle` (swings) |
-| 18 | House door in its frame | 0.9 x 2.05 | `door`, `knob`, `bolt`. Hinge on the left |
-| 19 | Double bed | 1.4 x 1.1 x 2.05 | None. `anchor_use` at the pillow |
-| 20 | Tree stump, axe cut | 0.8 x 0.6 | None |
+| 7 | Desk | 1.5 x 0.76 x 0.7 | `drawer_1` to `drawer_4` |
+| 8 | Nightstand | 0.45 x 0.56 x 0.44 | `drawer_1`, `door` |
+| 9 | Metal workbench | 1.87 x 0.95 x 0.7 | `drawer_1` to `drawer_4`, `vice_jaw`, `vice_handle` |
+| 10 | Toolbox | 0.5 x 0.28 x 0.24 | `lid`, `tray` (lifts out), `latch_1`, `latch_2`, `handle` |
+| 11 | Military supply case | 0.8 x 0.4 x 0.45 | `lid`, `latch_1`, `latch_2` |
+| 12 | Metal gun locker | 0.5 x 1.5 x 0.4 | `door`, `handle`. Rack and shelf inside |
+| 13 | Cooler | 0.6 x 0.38 x 0.35 | `lid`, `handle` |
+| 14 | Wood stove, cast iron | 0.6 x 0.75 x 0.5 | `door`, `damper`. `anchor_light` in the firebox, `anchor_smoke` at the pipe |
+| 15 | Tackle box | 0.4 x 0.2 x 0.22 | `lid`, `tray_1`, `tray_2` |
+| 16 | Cooking pot | 0.34 across | `lid`, `handle` (swings) |
+| 17 | House door in its frame | 0.9 x 2.05 | `door`, `knob`, `bolt`. Hinge on the left |
+| 18 | Double bed | 1.4 x 1.1 x 2.05 | None. `anchor_recline`, `anchor_recline_head`, `anchor_recline_feet`, `anchor_exit` |
+| 19 | Tree stump, axe cut | 0.8 x 0.6 | None |
 
-**Guns last, and only if Chris says yes.** A pistol, a double barrel shotgun, a bolt action rifle and a revolver, each our own design and not a copy of a real make. Everything that moves is separate: `slide`, `magazine`, `trigger`, `hammer`, `bolt`, `cylinder`, `barrels`. Add both hand anchors, `anchor_muzzle` and `anchor_shell`.
+**Guns last, and only if Chris says yes.** A pistol, a double barrel shotgun, a bolt action rifle and a revolver, each our own design and not a copy of a real make. Everything that moves is separate: `slide`, `magazine`, `trigger`, `hammer`, `bolt`, `cylinder`, `barrels`. Add `anchor_grip_main`, `anchor_grip_offhand`, `anchor_muzzle` and `anchor_shell`.
 
 ## People, zombies and moves
 
@@ -108,7 +102,7 @@ Moves we are short of:
 
 ## What we have, sorted
 
-**Good as they are, with parts that move:** sink cabinet, toilet, storage chest, hydraulic jack, table saw, tube bender, tool drawers, garage shutters, and the wheels and tailgates of the trucks.
+**Good as they are, with parts that move:** sink cabinet, toilet, bathtub, storage chest, hydraulic jack, table saw, tube bender, tool drawers, garage shutters, and the wheels and tailgates of the trucks.
 
 **One solid lump that should have parts. Make again or cut:** refrigerator, stove, dresser, bathroom cabinet, nightstand, desk, metal workbench, both toolboxes, supply case, electronics bench, generator, cooking pot, medkit, radio, boombox, flashlight, tent, hunting rifle.
 
