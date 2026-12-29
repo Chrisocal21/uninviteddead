@@ -38,7 +38,15 @@ By Claude in a hidden Chrome on the laptop, Low, daytime by the old bridge, from
 | 24 | 51 to 55 |
 | 40 | 40 to 46 |
 
-Since Dec 29, 2026, bodies far off are posed every second or third frame, and those out of sight every third or sixth (`posing` in `zombie/gait.ts`). Not measured on the laptop yet.
+Since Dec 29, 2026, bodies far off are posed every second or third frame, and those out of sight every third or sixth (`posing` in `zombie/gait.ts`). Measured the same day on the laptop by Claude: hidden Chrome, Low, 85% sharp, noon, the same spot, all of them in view within 13 m and after you, 7 seconds each, the 12 and 24 done twice.
+
+| Bodies in view | Before (`main`) | With the fixes (`cooking`) |
+|---|---|---|
+| 0 | 50 | 55 |
+| 12 | 48 and 49 | 54 and 54 |
+| 24 | 45 and 40 | 53 and 53 |
+
+The slowest 1% of frames was 20 to 27 fps in both. With nobody about they differ by 5 already, so part of the gain is chance; what 24 bodies cost went from about 7 fps to 2.
 
 ### Fill these in
 

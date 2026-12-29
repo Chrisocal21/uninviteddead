@@ -13,7 +13,7 @@ Your branch `claude/small-fixes` is already joined into `cooking`. Do not go on 
 1. **Is there enough stuff?** Write a test or small script that adds up what can be found in Concrete: planks, nails, food, water, medicine, ammunition. Compare it with what the goals and one small house need. Put the table in `docs/BALANCE.md`. Change no numbers.
 2. **Credits check.** Compare every file in `game/public/assets/` with `CREDITS.md`. List anything without a source and license in `docs/CREDITS_CHECK.md`. Delete nothing.
 3. **Unused models.** List the models in `game/public/assets/` that no code loads, with size and what each could be used for. Same file style, `docs/UNUSED_MODELS.md`.
-4. **The last silent limits.** Read `game/src/save/save.ts`. Which lists are still cut off when a save loads (bags, bedrolls, fires, homes, cars, boxes)? Can a player get past any of them? Fix only those, each with a test.
+4. **The last silent limits.** Mostly done. Bags (200), homes (200) and cars (20) are still cut off when a save loads. Can a player get past any of them? Fix only those, each with a test. Campfires and storage boxes are fine: you cannot place more than a save keeps.
 5. **Tests for long games.** A save from day 50 with a big base, many boxes and many searched places loads the same after saving twice.
 6. **Slow spots, report only.** Find code that runs every frame and makes new arrays or objects. List file, line and a suggested fix in `docs/SPEED_NOTES.md`.
 7. **Words check.** Read every text the player sees. List spelling mistakes, two names for one thing, and lines too long for the screen.
