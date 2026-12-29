@@ -1,0 +1,55 @@
+# The companion's work, and food
+
+Chris, Dec 28, 2026. Plan only: nothing in this file is built unless it says so. The tasks are H.14 and H.18 to H.21 in [PHASE_TRACKER.md](PHASE_TRACKER.md).
+
+## What Chris wants
+
+- A companion who is "smart as hell": watches over you, helps when you need it, and does anything you ask: farming, hunting, looting, fishing.
+- Hold a button on them and a menu comes up, instead of pressing through choices one at a time.
+- The keys you can press then are listed on the left, like the driving controls.
+- From there: see what they carry, swap their weapon, and give them tools for the work.
+- They stay safe while they gather. Animals can attack them, and they may come home with the animal.
+- Meat by the part of the animal, like Open Most Days, with recipes for each part.
+- Maybe a full list of food and recipes from Cookbookverse: benefits, buffs, meals, snacks, teas, coffee.
+
+## What the companion can do today (built)
+
+Follow, wait, come back from anywhere, ride in the truck, crouch when you do, fight the dead in three ways, help themselves up, and use doors. They shut the door behind you both. **They do not pick up loot, farm, hunt or fish yet, and have no pack.**
+
+## Steps, in order
+
+1. **H.18 Hold for a menu.** A short press keeps doing the usual thing (follow or wait). Holding the button opens the companion's menu: orders, how they fight, their pack, their weapon and tools, jobs. The keys are listed on the left over the health bar. The game does not stop while it is open. On a controller the same button already means hold, so there the menu needs its own button or a longer hold: decide while building.
+2. **H.19 Their own pack.** You both see it side by side and move things across. They use the weapon and tools in it. They take nothing from nowhere: every item was found, made or given.
+3. **H.14 Loot trips.** Loot for you both: they keep what they need (weapon, food, medicine) and bring you the rest. First near you, then away for some game hours.
+4. **H.14 Jobs,** each with the tool it needs: water and pick the garden (watering can), gather wood and fiber (hatchet), hunt (a knife and a gun). Fishing comes with fishing.
+5. **Watching over you.** Calls out the dead behind you, comes to you when you are low, hands you a bandage or food from their own pack, will not start a job while the dead are near.
+6. **Danger from animals.** Bears and boar go for them too, and they fight back or run. Today animals leave them alone.
+
+## Food
+
+**H.20 Meat by the part.** Open Most Days has this written and tested, and it is Chris's own code. What each animal gives there:
+
+| Animal | Parts |
+|---|---|
+| Deer | hide, 2 backstrap, 2 roast, 2 meat, 2 ground, fat, bones |
+| Boar | hide, 2 chops, 2 ribs, belly, 3 ground, fat, bones |
+| Rabbit | hide, meat, bones |
+| Bear | hide, 6 roast, 4 ribs, 6 ground, 5 fat, 2 bones |
+
+How good the animal is counts too. Claude's suggestion, for Chris to confirm: a clean kill gives every part; one that was shot to pieces or hit by the truck gives less; raw meat goes bad after about a day, and smoked meat keeps.
+
+The pack has twelve places, so parts must stack or it fills up after one deer.
+
+**H.21 Recipes.** One list of recipes, used by the campfire, a kitchen stove and later the tailgate. Each has what goes in, where it is cooked, how long, and what it does.
+
+- **Start with about 12, not hundreds:** steak, ribs, burger, stew, roast corn, roast potato, salad, jerky, bacon, grilled fish (with fishing), coffee, and one tea from plants in the woods. Open Most Days has the first ten in some form.
+- **Buffs, few and easy to feel:** a hot meal fills you for longer, coffee means less tired for a while, tea warms and heals a little, a big stew helps a whole group. No long list of small percentages.
+- **Cookbookverse:** a good source of ideas and names. Its recipes are written for a real kitchen (miso salmon, lamb with tahini, sourdough), and most of what goes in them cannot be found in a dead town. Use it to pick from, not to copy whole. Its bigger list sits in an online database; nobody has looked in there yet.
+- More recipes come from notes and cookbooks you find in houses, which gives a reason to search kitchens.
+
+## For Chris
+
+Asked one at a time, when the step needs it:
+
+1. Can the companion be hurt so badly on a trip that they come back with nothing, or do they always make it home?
+2. Does raw meat go bad?

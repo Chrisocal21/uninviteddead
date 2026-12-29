@@ -47,3 +47,4 @@
 | Dec 28, 2026 | The controller was merged. On the branch `quick-keys`: the driving controls moved from the middle of the screen to a short list over the health bar. |
 | Dec 28, 2026 | The short list of driving controls was merged. The questions and ideas were checked against the code, and Chris said yes to adding them: Phase S, taking over a house, is new. On the branch `self-tuning`: the game picks and measures its own graphics (G.1). |
 | Dec 28, 2026 | G.1 was merged. On the branch `pause-tabs`: the pause menu uses the whole window, with tabs for the map, pack, companion, settings and controls, and a Test tab for trying things quickly. |
+| Dec 28, 2026 | The pause menu with tabs and the test tools were merged. On the branch `doors`: front and back doors that open and shut, for you and the companion. Chris asked for a companion who does real work, a menu you hold a button for, meat by the part and recipes: planned in COMPANION_AND_FOOD.md. |
