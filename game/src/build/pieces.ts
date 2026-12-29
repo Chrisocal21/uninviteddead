@@ -8,7 +8,7 @@ export type Kind = (typeof KINDS)[number];
  * `x`, `z`: the middle of a square one, or of a wall's outer face. `y`: the top of a foundation or floor, or the floor a wall or stairs stand on, or a roof's lower edge.
  * `yaw`: the way (sin, cos) is out of a wall, and down a roof or stairs. `w` across that way and `d` along it (m), so a house of any size can be made of them.
  */
-export type Piece = { kind: Kind; x: number; y: number; z: number; yaw: number; w: number; d: number; mat: number; paint: number; /** How far a roof's lower edge is over the walls. */ up: number; /** A door that stands open. */ open: boolean; /** Part of the town: it stays up. */ town?: boolean };
+export type Piece = { kind: Kind; x: number; y: number; z: number; yaw: number; w: number; d: number; mat: number; paint: number; /** How far a roof's lower edge is over the walls. */ up: number; /** A door that stands open. */ open: boolean; /** What has been knocked off it. */ hurt?: number; /** A window without its glass, or a door that is broken down. */ gone?: boolean; /** Part of the town: it stays up. */ town?: boolean };
 export type Cost = { plank: number; nails: number };
 export const NAMES: Record<Kind, string> = { foundation: 'Foundation', wall: 'Wall', window: 'Window', door: 'Door', floor: 'Floor', stairs: 'Stairs', slope: 'Roof', ridge: 'Roof ridge' };
 export const COSTS: Record<Kind, Cost> = { foundation: { plank: 3, nails: 4 }, wall: { plank: 2, nails: 3 }, window: { plank: 2, nails: 4 }, door: { plank: 3, nails: 5 }, floor: { plank: 2, nails: 3 }, stairs: { plank: 3, nails: 4 }, slope: { plank: 2, nails: 3 }, ridge: { plank: 2, nails: 3 } };
@@ -178,12 +178,12 @@ export function pointed(all: Piece[], eye: Vec, d: Vec): Piece | null {
 
 const round = (v: number, k: number) => Math.round(v * k) / k;
 /** As it is saved: a short row of numbers. */
-export const pack = (all: Piece[]): number[][] => all.filter((p) => !p.town).map((p) => [KINDS.indexOf(p.kind), round(p.x, 1000), round(p.y, 1000), round(p.z, 1000), round(p.yaw, 1e6), round(p.w, 1000), round(p.d, 1000), p.mat, p.paint, round(p.up, 1000), p.open ? 1 : 0]);
+export const pack = (all: Piece[]): number[][] => all.filter((p) => !p.town).map((p) => [KINDS.indexOf(p.kind), round(p.x, 1000), round(p.y, 1000), round(p.z, 1000), round(p.yaw, 1e6), round(p.w, 1000), round(p.d, 1000), p.mat, p.paint, round(p.up, 1000), p.open ? 1 : 0, Math.round(p.hurt ?? 0), p.gone ? 1 : 0]);
 export function unpack(v: unknown): Piece[] {
   return (Array.isArray(v) ? v : []).slice(0, 4000).flatMap((r) => {
     if (!Array.isArray(r) || r.length < 11 || r.some((n) => typeof n !== 'number' || !Number.isFinite(n))) return [];
-    const [k, x, y, z, yaw, w, d, mat, paint, up, open] = r as number[], kind = KINDS[k];
+    const [k, x, y, z, yaw, w, d, mat, paint, up, open, hurt = 0, gone = 0] = r as number[], kind = KINDS[k];
     if (!kind || Math.abs(x) > 800 || Math.abs(z) > 800 || w < 0.5 || w > 6 || d < 0.1 || d > 6) return [];
-    return [{ kind, x, y, z, yaw, w, d, mat: skinsOf(kind)[mat] ? mat : 0, paint: PAINTS[paint] ? paint : 0, up, open: open === 1 }];
+    return [{ kind, x, y, z, yaw, w, d, mat: skinsOf(kind)[mat] ? mat : 0, paint: PAINTS[paint] ? paint : 0, up, open: open === 1, ...(hurt > 0 ? { hurt } : {}), ...(gone === 1 ? { gone: true } : {}) }];
   });
 }
