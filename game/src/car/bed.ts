@@ -120,4 +120,6 @@ export function restow(saved: unknown, stacksOf: (v: unknown) => Stack[]): Stowe
   return all;
 }
 /** What was in it when you found it: all down one side, so there is room for a deer. */
+/** What each of the parked ones has in it when a new game starts, in the order of `PARKED`. */
+export const firstLoads = (): Stowed[][] => [firstLoad(), [{ box: 'case', stacks: [{ id: 'soda', n: 6 }], at: 6 }], [{ box: 'crate', stacks: [{ id: 'corn', n: 8 }], at: 6 }, { box: 'crate', stacks: [{ id: 'onion', n: 5 }], at: 7 }]];
 export const firstLoad = (): Stowed[] => [{ box: 'case', stacks: [{ id: 'beer', n: 9 }], at: 6 }, { box: 'crate', stacks: [{ id: 'potato', n: 6 }], at: 7 }, { box: 'bag', stacks: [{ id: 'bandage', n: 1 }, { id: 'beans', n: 2 }], at: 8 }];

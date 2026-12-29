@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { BAG, CELLS, CRATE, butcher, cellAt, choices, fill, firstLoad, inCell, restow, spotFor, stow, takes, type Box, type Game, type Stowed } from '../src/car/bed';
 import { BED, PARKED, carSolids, fromCar, onCar, panelAt, shut, sits, type Pose } from '../src/car/car';
 import { ITEMS, Pack, type Stack } from '../src/loot/loot';
-import { restore } from '../src/save/save';
+import { newCars, restore } from '../src/save/save';
 import { climbs } from '../src/world/climbs';
 import { sdPolygon } from '../src/land/valley/geom';
-import { CLUTTER, PLOTS } from '../src/world/concrete';
+import { CLUTTER, CONCRETE, PLOTS } from '../src/world/concrete';
 
 const here: Pose = { x: 10, z: -4, yaw: 0.8 }, flat = () => 3, level = sits(here, flat), deer: Game = { kind: 'deer', size: 1, buck: true }, rabbit: Game = { kind: 'rabbit', size: 1, buck: false }, none = () => {};
 /** Looking from one of the car's own places at another. */
@@ -28,8 +28,9 @@ describe('the El Cajon', () => {
     expect(c.push(mid.x, mid.z, 0.35, 3)).not.toBeNull(); expect(c.topAt(bed.x, bed.z, 4)).toBeCloseTo(3 + BED.floor); expect(c.push(bed.x, bed.z, 0.35, 3 + BED.floor)).toBeNull(); expect(c.push(behind.x, behind.z, 0.3, 3)).toBeNull();
     expect(climbs(carSolids(here, level, { ...shut(), tailgate: true })).push(behind.x, behind.z, 0.3, 3)).not.toBeNull();
   });
-  it('starts clear of the houses and of what was left in the street', () => {
-    for (const [x, z] of [[1, 2.8], [-1, 2.8], [1, -3.3], [-1, -3.3], [0, 0]]) { const p = onCar(PARKED, x, z); for (const q of PLOTS) expect(sdPolygon(p, q.p)).toBeGreaterThan(0.5); for (const i of CLUTTER.items) if (i.kind !== 'paper') expect(sdPolygon(p, i.points)).toBeGreaterThan(0.4); }
+  it('starts well away from you and from the others, clear of the houses and of what was left in the street', () => {
+    const you = CONCRETE.viewpoints.at(-1)!.pos; PARKED.forEach((p, i) => { expect(Math.hypot(p.x - you.x, p.z - you.z)).toBeGreaterThan(200); PARKED.slice(i + 1).forEach((q) => expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeGreaterThan(200)); });
+    for (const park of PARKED) for (const [x, z] of [[1, 2.8], [-1, 2.8], [1, -3.3], [-1, -3.3], [0, 0]]) { const p = onCar(park, x, z); for (const q of PLOTS) expect(sdPolygon(p, q.p)).toBeGreaterThan(0.5); for (const i of CLUTTER.items) if (i.kind !== 'paper') expect(sdPolygon(p, i.points)).toBeGreaterThan(0.4); }
   });
 });
 
@@ -56,10 +57,10 @@ describe('the bed', () => {
   it('is pointed at from behind, and what stands there is found before the floor behind it', () => {
     const b = firstLoad(), look = (z: number, x = 0, y = BED.floor) => cellAt(...from([0, 1.67, -3.75], [x, y, z]), 3.2, b)?.cell; expect(look(-1.02)).toBe(3); expect(look(-2.22)).toBe(5); expect(look(-1.62)).toBe(4); expect(look(-2.22, 0.45, 0.8)).toBe(8); expect(spotFor(b, { game: deer })).toBe(0); expect(cellAt(...from([0, 1.67, -9], [0, 0.6, -2]), 3.2, b)).toBeNull();
   });
-  it('comes back from a save, and an old save gets the truck', () => {
+  it('comes back from a save, and an old save gets the trucks, its own load in the first', () => {
     const stacks = (v: unknown) => (Array.isArray(v) ? v : []) as Stack[], b = firstLoad(); stow(b, { roll: true }); stow(b, { game: rabbit }); expect(restow(JSON.parse(JSON.stringify(b)), stacks)).toEqual(b);
     expect(restow([{ box: 'crate', stacks: [{ id: 'beans', n: 1 }], at: 0 }, { game: { kind: 'bear' }, at: 0 }, null, { box: 'x' }], stacks)).toEqual([]);
-    const old = restore({ hours: 30, home: { x: 1, z: 2 } })!; expect(old.car).toEqual({ ...PARKED, bed: firstLoad() }); expect(old.laid).toEqual([]); expect(restore({ hours: 30, home: { x: 1, z: 2 }, car: { x: 4, z: 5, yaw: 1, bed: [] } })!.car).toEqual({ x: 4, z: 5, yaw: 1, bed: [] });
-    for (const s of firstLoad()) if ('box' in s) for (const k of s.stacks) expect(ITEMS[k.id]).toBeDefined();
+    const old = restore({ hours: 30, home: { x: 1, z: 2 } })!; expect(old.cars).toEqual(newCars()); expect(newCars().length).toBe(PARKED.length); expect(old.laid).toEqual([]); expect(restore({ hours: 30, home: { x: 1, z: 2 }, car: { x: 107, z: -10, yaw: 0, bed: b } })!.cars).toEqual([{ ...PARKED[0], bed: b }, ...newCars().slice(1)]); expect(restore({ hours: 30, home: { x: 1, z: 2 }, cars: [{ x: 4, z: 5, yaw: 1, bed: [] }, { x: 'far' }, 3] })!.cars).toEqual([{ x: 4, z: 5, yaw: 1, bed: [] }]);
+    for (const s of newCars().flatMap((c) => c.bed)) if ('box' in s) for (const k of s.stacks) expect(ITEMS[k.id]).toBeDefined();
   });
 });

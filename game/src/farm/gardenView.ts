@@ -2,14 +2,17 @@
  * Draws the planter boxes and what grows in them. The box, corn, carrots and potatoes are Chris's models; the tomato, onion, lettuce and strawberry plants were grown with
  * WeedsJS (maxliebscher, MIT, `licenses/weedsjs-LICENSE.txt`). Where each plant and fruit sits is from Open Most Days. Each box is one mesh, made again when it has grown enough to see.
  */
-import { BufferAttribute, BufferGeometry, Color, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, MeshStandardNodeMaterial, PlaneGeometry, Quaternion, SRGBColorSpace, TextureLoader, Vector3, type Object3D, type PerspectiveCamera } from 'three/webgpu';
-import { positionLocal, positionWorld, sin, time, vec3 } from 'three/tsl';
+import { BufferAttribute, BufferGeometry, Color, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, MeshStandardNodeMaterial, PlaneGeometry, Quaternion, SRGBColorSpace, TextureLoader, Vector3, type Node, type Object3D, type PerspectiveCamera } from 'three/webgpu';
+import { attribute, clamp, positionLocal, positionWorld, sin, time, varying, vec3 } from 'three/tsl';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { throughLeaf, type PlantLight } from '../land/plants/material';
 import { BOX, RIM, type CropId, SOIL, footOf, inYard, ripeOf, sizeOf, type Bed, type Yard } from './garden';
 
 const BASE = `${import.meta.env.BASE_URL}assets/`;
 /** Yards further off than this are not drawn (m). */
 const FAR = 90;
+/** How strongly the sun shows through a leaf, from Open Most Days: more than this and a whole bed goes yellow. */
+const SUN_THROUGH = 0.22;
 /** One plant or fruit, as flat lists. Colours are kept as square roots in the files. */
 type Shape = { p: Float32Array; n: Float32Array; c: Float32Array; /** 1 where it is a tomato's skin. */ skin: Float32Array; i: ArrayLike<number>; high: number };
 type Tomato = { stages: { growth: number; top: number; spots: number[][]; shape: Shape }[]; fruit: Shape };
@@ -60,13 +63,15 @@ const mix = (a: number[], b: number[], k: number) => a.map((v, i) => v + (b[i] -
 const blush = (ripe: number) => mix(mix([0.17, 0.27, 0.05], [0.62, 0.24, 0.03], (ripe - 0.45) / 0.35), [0.62, 0.03, 0.012], (ripe - 0.8) / 0.2);
 
 export type GardenView = { object: Group; /** What was picked, heaped on the floor of a box this big (half its width and half its length, m). */ pile(goods: { id: CropId; n: number }[], half: number, long: number): Group; update(camera: PerspectiveCamera): void };
-export async function createGarden(yards: Yard[], groundAt: (x: number, z: number) => number): Promise<GardenView> {
+export async function createGarden(yards: Yard[], groundAt: (x: number, z: number) => number, light: PlantLight): Promise<GardenView> {
   const load = (f: string) => new GLTFLoader().loadAsync(`${BASE}garden/${f}.glb`);
   const [corn, roots, greens, box, can, tomato, mud] = await Promise.all([load('corn'), load('roots'), load('greens'), load('planter'), load('watering-can'), loadTomato(), new TextureLoader().loadAsync(`${BASE}textures/ground/mud_diff_1k.jpg`)]);
   mud.colorSpace = SRGBColorSpace;
   const kept = new Map<string, Shape>(), part = (from: { scene: Group }, name: string) => { let s = kept.get(name); if (!s) kept.set(name, (s = shapeOf(from.scene.getObjectByName(name), name))); return s; }, berries = greens.scene.userData.spots as number[][];
   const leaves = new MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.86, metalness: 0, side: DoubleSide });
-  { const up = positionLocal.y.max(0); leaves.positionNode = positionLocal.add(vec3(sin(time.mul(1.6).add(positionWorld.x.mul(1.3))).mul(0.018).mul(up), 0, sin(time.mul(1.25).add(positionWorld.z.mul(1.7))).mul(0.014).mul(up))); }
+  { const up = positionLocal.y.max(0); leaves.positionNode = positionLocal.add(vec3(sin(time.mul(1.6).add(positionWorld.x.mul(1.3))).mul(0.018).mul(up), 0, sin(time.mul(1.25).add(positionWorld.z.mul(1.7))).mul(0.014).mul(up)));
+    // worked out at the corners, so it costs next to nothing
+    leaves.emissiveNode = varying((attribute('color', 'vec3') as Node<'vec3'>).mul(clamp(up.mul(0.7).add(0.12), 0, 0.7)).mul(light.key).mul(throughLeaf(light, positionWorld).mul(SUN_THROUGH))); }
 
   /** What stands in a box, its soil at height 0. */
   const grow = (b: Bed): BufferGeometry => {
