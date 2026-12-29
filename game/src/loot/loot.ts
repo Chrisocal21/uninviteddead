@@ -11,7 +11,7 @@ export const ITEMS = {
   beans: { name: 'Can of beans', kind: 'food', feeds: 35 }, jerky: { name: 'Jerky', kind: 'food', feeds: 20 }, candy: { name: 'Candy bar', kind: 'food', feeds: 10 }, crackers: { name: 'Crackers', kind: 'food', feeds: 15 },
   corn: { name: 'Corn', kind: 'crop', feeds: 16 }, carrot: { name: 'Carrot', kind: 'crop', feeds: 9 }, potato: { name: 'Potato', kind: 'crop', feeds: 14 }, tomato: { name: 'Tomato', kind: 'crop', feeds: 9, wets: 6 }, onion: { name: 'Onion', kind: 'crop', feeds: 6 }, lettuce: { name: 'Lettuce', kind: 'crop', feeds: 6, wets: 5 }, strawberry: { name: 'Strawberries', kind: 'crop', feeds: 9, wets: 7 },
   raw: { name: 'Raw meat', kind: 'meat' }, cooked: { name: 'Cooked meat', kind: 'meat', feeds: 45 },
-  branch: { name: 'Branches', kind: 'makings' }, fiber: { name: 'Plant fiber', kind: 'makings', lb: 0.4 }, bedroll: { name: 'Bedroll', kind: 'gear' },
+  branch: { name: 'Branches', kind: 'makings' }, fiber: { name: 'Plant fiber', kind: 'makings', lb: 0.4 }, can: { name: 'Empty cans', kind: 'makings', lb: 0.1 }, bedroll: { name: 'Bedroll', kind: 'gear' },
   plank: { name: 'Planks', kind: 'build', lb: 4 }, nails: { name: 'Nails', kind: 'build', lb: 0.02, few: [6, 14] },
   cornSeed: { name: 'Corn seeds', kind: 'seeds' }, carrotSeed: { name: 'Carrot seeds', kind: 'seeds' }, potatoSeed: { name: 'Seed potatoes', kind: 'seeds' }, tomatoSeed: { name: 'Tomato seeds', kind: 'seeds' }, onionSeed: { name: 'Onion seeds', kind: 'seeds' }, lettuceSeed: { name: 'Lettuce seeds', kind: 'seeds' }, strawberrySeed: { name: 'Strawberry seeds', kind: 'seeds' },
   water: { name: 'Bottle of water', kind: 'water', wets: 50 }, soda: { name: 'Warm soda', kind: 'water', wets: 30, feeds: 6 }, beer: { name: 'Can of beer', kind: 'water', wets: 20, feeds: 5 },
@@ -28,6 +28,8 @@ export const item = (id: ItemId): Item => ITEMS[id];
 export const seedOf = (c: CropId) => `${c}Seed` as const;
 /** Something to eat or drink, rather than something to put on a wound. */
 export const eaten = (id: ItemId) => !!(item(id).feeds || item(id).wets);
+/** What is left in your hand when it is finished. */
+export const leaves = (id: ItemId): ItemId | null => (id === 'beans' || id === 'soda' || id === 'beer' ? 'can' : null);
 export type Stack = { id: ItemId; n: number };
 
 /** How likely each kind is against the others, once there is anything at all. */

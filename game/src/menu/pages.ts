@@ -100,15 +100,18 @@ function cells(grid: HTMLElement, thumbs: Thumbs, stacks: Stack[], places: numbe
   }
 }
 
-export type GearNow = { stacks: Stack[]; /** What is in your hands and the guns. */ held: [string, string][]; note: string; /** What the keys are called now. */ keys: { eat: string; medicine: string } };
+export type GearNow = { stacks: Stack[]; /** What is in your hands and the guns. */ held: [string, string][]; note: string; /** What the keys are called now. */ keys: { eat: string; medicine: string }; /** What you could make: what there is of it so far, and making it. */ makes: { label: string; needs: string; ready: boolean; act(): string }[] };
 export function createGearPage(root: HTMLElement, thumbs: Thumbs, look: () => GearNow) {
-  return { show() {
-    const { stacks, held, note, keys } = look(); root.replaceChildren();
+  const show = (said = '') => again(root, () => {
+    const { stacks, held, note, keys, makes } = look();
     const bar = make('dl', root, '', 'facts'); for (const [k, v] of held) { const d = make('div', bar); make('dt', d, k); make('dd', d, v); }
     make('h3', root, `Pack, ${stacks.length} of ${PLACES} places used`);
-    const grid = make('div', root, '', 'bag'), more = make('p', root, '', 'more'), tell = (s: Stack | null) => { more.textContent = s ? about(s, keys) : note; };
+    const grid = make('div', root, '', 'bag'), more = make('p', root, '', 'more'), tell = (s: Stack | null) => { more.textContent = s ? about(s, keys) : said || note; };
     cells(grid, thumbs, stacks, PLACES, tell); tell(null);
-  } };
+    make('h3', root, 'Make'); const row = make('div', root, '', 'makes'); for (const m of makes) { const b = press(row, '', () => show(m.act())); make('b', b, m.label); make('span', b, m.needs); b.classList.toggle('ready', m.ready); }
+    more.setAttribute('role', 'status');
+  });
+  return { show: () => show() };
 }
 
 /** Who you play and how hard it is, before a new game. */

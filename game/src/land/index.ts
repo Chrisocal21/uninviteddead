@@ -5,7 +5,7 @@
  * camera to add your own things to. `valley` answers questions about the ground. Each frame, move the camera, then call
  * `update(dt)` and `render()`.
  */
-import { BoxGeometry, Mesh, MeshStandardNodeMaterial, PerspectiveCamera, Scene, type Light, type Object3D, type WebGPURenderer } from 'three/webgpu';
+import { BoxGeometry, Mesh, MeshStandardNodeMaterial, PerspectiveCamera, PointLight, Scene, type Light, type Object3D, type WebGPURenderer } from 'three/webgpu';
 import { isLake, listenerPlace } from './audio/place';
 import { createSoundscape, silentSoundscape, type Soundscape } from './audio/soundscape';
 import { viewpointPose } from './camera/viewpoints';
@@ -119,6 +119,8 @@ export type Landscape = {
   render(): void;
   /** Match the canvas's size on the page. Call when it changes. */
   resize(): void;
+  /** The one lamp. Move it and turn it up or down; never hide it or take it away. */
+  lamp: PointLight;
   /** Get everything the camera sees now ready to draw, and draw it once, so the first real frame does not stall. Call after adding objects. */
   warm(/** How far it is. */ tell?: (part: 'light' | 'rest', frac: number) => void): Promise<void>;
   /** Every plant, by tile (Uninvited Dead). */
@@ -280,6 +282,11 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
   update(0);
   light(Infinity);
 
+  // The one lamp in the game (Uninvited Dead): out, until something burns. It is here before anything compiles, and never
+  // hidden, added or taken away after: that would build every lit material again.
+  const lamp = new PointLight('#ff8a3c', 0, 15, 1.8);
+  scene.add(lamp);
+
   // what the opening view shows starts compiling now, and goes on while the caller adds its own things: `warm` waits for it
   say('shaders', 0);
   const compiler: Compiler = { compileAsync: (o, c, s) => post.into(() => renderer.compileAsync(o, c, s as Scene)) }; // three takes the target before it first waits
@@ -317,7 +324,7 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
   };
 
   return {
-    wear, renderer, backend, post, scene, camera, valley, data, clock, layout, tier, cached, wind, plantLight: plants.light, update, resize,
+    wear, lamp, renderer, backend, post, scene, camera, valley, data, clock, layout, tier, cached, wind, plantLight: plants.light, update, resize,
     render() {
       placeShown(scene);
       scene.matrixWorldAutoUpdate = false; // done: three need not do it again for every pass

@@ -1,6 +1,6 @@
 /** Draws the camps: Chris's camp gear, and a tarp and log seats made here. */
 import { Box3, ConeGeometry, Group, Mesh, MeshBasicNodeMaterial, MeshStandardMaterial, type Material, type Object3D, type PerspectiveCamera } from 'three/webgpu';
-import { mx_noise_float, positionLocal, positionWorld, time, vec3 } from 'three/tsl';
+import { mx_noise_float, positionLocal, positionWorld, time, uniform, vec3 } from 'three/tsl';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mulberry32 } from '../land/util/rng';
 import { CAMPS, TARP, inCamp, type Camp, type Prop } from './camps';
@@ -35,7 +35,7 @@ function build(c: Camp, groundAt: (x: number, z: number) => number): Kit {
   return k;
 }
 
-export type Campsites = { object: Group; /** Its fire burns, or goes out. */ burn(c: Camp, on: boolean): void; /** Another of the same. */ copy(what: Prop): Object3D; update(camera: PerspectiveCamera): void };
+export type Campsites = { object: Group; /** Its fire burns, or goes out. */ burn(c: Camp, on: boolean): void; /** Another of the same. */ copy(what: Prop): Object3D; /** Another fire's flames. */ flames(): Object3D; /** Flames keep their color, however far your eyes have opened for the dark. */ see(exposure: number): void; update(camera: PerspectiveCamera): void };
 export async function createCamps(groundAt: (x: number, z: number) => number, worn: Material): Promise<Campsites> {
   const models = new Map<Prop, Object3D>(await Promise.all(FILES.map(async (n): Promise<[Prop, Object3D]> => {
     const { scene } = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}assets/props/${n}.glb`), g = new Group();
@@ -45,8 +45,13 @@ export async function createCamps(groundAt: (x: number, z: number) => number, wo
     g.add(scene);
     return [n, g];
   })));
-  const flame = new ConeGeometry(0.13, 0.5, 7, 4, true).translate(0, 0.25, 0), burning = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: 2 });
-  { const up = positionLocal.y.mul(2), n = mx_noise_float(vec3(positionWorld.x.mul(7), positionLocal.y.mul(5).sub(time.mul(4)), positionWorld.z.mul(7))); burning.positionNode = positionLocal.add(vec3(n.mul(up).mul(0.09), n.mul(up).mul(0.12), n.mul(up).mul(-0.07))); burning.colorNode = vec3(0.62, up.oneMinus().mul(0.2).add(0.05), up.oneMinus().max(0).pow(3).mul(0.05)); burning.opacityNode = up.oneMinus().add(n.mul(0.5)).clamp(0, 0.85); }
+  const dim = uniform(1), flame = new ConeGeometry(0.13, 0.5, 7, 4, true).translate(0, 0.25, 0), burning = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: 2, forceSinglePass: true });
+  { const up = positionLocal.y.mul(2), n = mx_noise_float(vec3(positionWorld.x.mul(7), positionLocal.y.mul(5).sub(time.mul(4)), positionWorld.z.mul(7))); burning.positionNode = positionLocal.add(vec3(n.mul(up).mul(0.09), n.mul(up).mul(0.12), n.mul(up).mul(-0.07))); burning.colorNode = dim.mul(vec3(0.62, up.oneMinus().mul(0.2).add(0.05), up.oneMinus().max(0).pow(3).mul(0.05))); burning.opacityNode = up.oneMinus().add(n.mul(0.5)).clamp(0, 0.85); }
+  const flames = () => { // a big flame and three small ones
+    const fire = new Group();
+    for (const [x, z, s] of [[0, 0, 1], [0.11, 0.06, 0.62], [-0.1, 0.07, 0.7], [0.02, -0.12, 0.55]]) { const f = new Mesh(flame, burning); f.position.set(x, 0.07, z); f.scale.setScalar(s); fire.add(f); }
+    return fire;
+  };
   const object = new Group(), all = CAMPS.map((c) => {
     const g = new Group(), kit = new Mesh(build(c, groundAt).geometry(), worn);
     kit.castShadow = kit.receiveShadow = true; g.add(kit);
@@ -56,12 +61,11 @@ export async function createCamps(groundAt: (x: number, z: number) => number, wo
       m.position.set(at.x, groundAt(at.x, at.z) + (p.up ?? -0.015), at.z); m.rotation.y = c.yaw + p.yaw;
       g.add(m);
     }
-    const fire = new Group(); // a big flame and three small ones
-    for (const [x, z, s] of [[0, 0, 1], [0.11, 0.06, 0.62], [-0.1, 0.07, 0.7], [0.02, -0.12, 0.55]]) { const f = new Mesh(flame, burning); f.position.set(x, 0.07, z); f.scale.setScalar(s); fire.add(f); }
+    const fire = flames();
     fire.position.set(c.x, groundAt(c.x, c.z), c.z); fire.visible = false; g.add(fire);
     g.name = 'camp'; object.add(g);
     return { c, g, fire };
   });
   object.name = 'camps';
-  return { object, copy: (what) => models.get(what)!.clone(), burn(c, on) { for (const a of all) if (a.c === c) a.fire.visible = on; }, update({ position: p }) { for (const { c, g } of all) g.visible = Math.hypot(p.x - c.x, p.z - c.z) < FAR; } };
+  return { object, copy: (what) => models.get(what)!.clone(), flames, see(exposure) { dim.value = Math.min(1, 2.7 / exposure); }, burn(c, on) { for (const a of all) if (a.c === c) a.fire.visible = on; }, update({ position: p }) { for (const { c, g } of all) g.visible = Math.hypot(p.x - c.x, p.z - c.z) < FAR; } };
 }

@@ -22,7 +22,7 @@ export function make(p: Pack): boolean {
 }
 
 /** One lying on the ground. It is long across `yaw`: side on to whoever laid it. */
-export type Roll = { x: number; y: number; z: number; yaw: number };
+export type Roll = { x: number; y: number; z: number; yaw: number; /** Cans on a string all round it. */ cans?: boolean };
 export const LONG = 1.9, WIDE = 0.8;
 const STEEP = 0.45;
 /** A spot on it, on the map: `u` along it and `v` across it, from its middle. */
