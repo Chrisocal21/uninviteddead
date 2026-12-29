@@ -1,0 +1,80 @@
+"""Puts the heroes' moves in one small file, from bodies with either Meshy skeleton. Only the bones that matter, no fingers.
+Run: python moves.py <him.glb> <out.glb> hero=<male hero test file> hit=<...move_hit_reaction.glb> fisherman=<...> farmhand=<...>
+Every bone rests unturned here, with him's joints: what a clip holds is how far each bone turned since the source stood in its T-pose, in its parent's terms.
+`game/src/player/moves.ts` puts that on any body of ours. Hips move in hips' heights."""
+import json, struct, sys
+import numpy as np
+# name: (source, clip, frames a second kept, from s, to s, stays on the spot, seconds of the end laid over the beginning so it goes round)
+MOVES = {
+    'idle': ('fisherman', 'Listening_Gesture', 10, 5.4, 12.2, True, 1), 'listen': ('fisherman', 'Listening_Gesture', 12, 2.4, 6, True, 0), 'talk': ('fisherman', 'Talk_with_Hands_Open', 15, 0, 3.96, True, 0),
+    'look': ('farmhand', 'idle', 12, 0, 4, True, 0), 'pick': ('farmhand', 'pick', 15, 0.2, 3.4, True, 0), 'hit': ('hit', 'Hit_Reaction', 24, 0, 0.8, False, 0),
+    'vault': ('hero', 'Jump_Over_Obstacle_1_inplace', 30, 0, 1.16, True, 0), 'carry': ('hero', 'Carry_Heavy_Object_Walk_inplace', 12, 0, 6.5, True, 0), 'stance': ('hero', 'Combat_Stance', 12, 0, 1.66, True, 0),
+}
+BONES = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head'] + [s + b for s in ('Left', 'Right') for b in ('Shoulder', 'Arm', 'ForeArm', 'Hand', 'UpLeg', 'Leg', 'Foot', 'ToeBase')]
+UP = {'Spine': 'Hips', 'Spine1': 'Spine', 'Spine2': 'Spine1', 'Neck': 'Spine2', 'Head': 'Neck', **{s + b: (s + p if p not in ('Hips', 'Spine2') else p) for s in ('Left', 'Right') for b, p in (('Shoulder', 'Spine2'), ('Arm', 'Shoulder'), ('ForeArm', 'Arm'), ('Hand', 'ForeArm'), ('UpLeg', 'Hips'), ('Leg', 'UpLeg'), ('Foot', 'Leg'), ('ToeBase', 'Foot'))}}
+# the 28 bone bodies rest with their limbs a little otherwise: which joint each bone points at
+AT = {s + a: s + b for s in ('Left', 'Right') for a, b in (('Arm', 'ForeArm'), ('ForeArm', 'Hand'), ('UpLeg', 'Leg'), ('Leg', 'Foot'))}
+unit = lambda v: v / np.linalg.norm(v, axis=-1, keepdims=True)
+def mul(a, b):
+    ax, ay, az, aw = np.moveaxis(a, -1, 0); bx, by, bz, bw = np.moveaxis(b, -1, 0)
+    return np.stack([aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx, aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz], -1)
+inv = lambda q: q * np.array([-1, -1, -1, 1])
+def turn(q, v): return mul(mul(q, np.concatenate([v, np.zeros(v.shape[:-1] + (1,))], -1)), inv(q))[..., :3]
+def between(a, b): a, b = unit(a), unit(b); return unit(np.append(np.cross(a, b), 1 + a @ b))
+TYPE = {'SCALAR': 1, 'VEC3': 3, 'VEC4': 4}
+
+class Body:
+    def __init__(self, path):
+        b = open(path, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; self.j = json.loads(b[20:20 + n]); self.bin = b[28 + n:]
+        self.nodes = self.j['nodes']; self.id = {x.get('name', '').split(':')[-1]: i for i, x in enumerate(self.nodes)}; self.up = {c: i for i, x in enumerate(self.nodes) for c in x.get('children', [])}
+        self.rest = {k: self.world(self.id[k]) for k in BONES}
+    def read(self, i):
+        a = self.j['accessors'][i]; v = self.j['bufferViews'][a['bufferView']]; w = TYPE[a['type']]; assert a['componentType'] == 5126 and v.get('byteStride', 4 * w) == 4 * w
+        return np.frombuffer(self.bin, '<f4', a['count'] * w, v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(a['count'], w).astype(float)
+    def world(self, i, pose=None):
+        """Place and turn of a node; the armature stands unscaled and unturned in all of these."""
+        x = self.nodes[i]; q, t = (pose or {}).get(i, (None, None)); q = np.array(x.get('rotation', [0, 0, 0, 1.])) if q is None else q; t = np.array(x.get('translation', [0, 0, 0.])) if t is None else t
+        if i not in self.up: return t, q
+        pt, pq = self.world(self.up[i], pose); return pt + turn(np.broadcast_to(pq, np.broadcast_shapes(pq.shape, t.shape[:-1] + (4,))), np.broadcast_to(t, np.broadcast_shapes(pq.shape[:-1] + (3,), t.shape))), mul(pq, q)
+    def clip(self, name, rate, t0, t1, still, over, like):
+        a = next(c for c in self.j['animations'] if c['name'] == name); tr = {}
+        end = max(self.read(s['input'])[-1, 0] for s in a['samplers']); n = max(2, round((t1 - t0) * rate) + 1); times = np.linspace(t0, t1, n); pose = {}
+        for c in a['channels']:
+            path, node = c['target']['path'], c['target']['node']; s = a['samplers'][c['sampler']]
+            if path == 'scale': continue
+            t, v = self.read(s['input'])[:, 0], self.read(s['output'])
+            if path == 'rotation':
+                v = v.copy()
+                for i in range(1, len(v)):
+                    if v[i] @ v[i - 1] < 0: v[i] *= -1
+            out = np.stack([np.interp(np.where(times > end, times - end, times), t, v[:, k]) for k in range(v.shape[1])], -1); pose.setdefault(node, [None, None])[0 if path == 'rotation' else 1] = unit(out) if path == 'rotation' else out
+        pose = {k: tuple(v) for k, v in pose.items()}; whole = {}
+        for k in BONES:
+            r = self.rest[k][1]
+            if k in AT: r = mul(between(self.rest[AT[k]][0] - self.rest[k][0], like.rest[AT[k]][0] - like.rest[k][0]), r) # as if it had rested like him
+            whole[k] = np.broadcast_to(mul(self.world(self.id[k], pose)[1], inv(r)), (n, 4))
+        turns = {k: unit(mul(inv(whole[UP[k]]), whole[k]) if k in UP else whole[k]) for k in BONES}
+        hips = np.broadcast_to(self.world(self.id['Hips'], pose)[0], (n, 3)) / self.rest['Hips'][0][1]; hips = hips - np.array([hips[:, 0].mean() if still else hips[0, 0], 0, hips[:, 2].mean() if still else hips[0, 2]])
+        if over:
+            m = round(over * rate); k = np.linspace(0, 1, m + 1)[:, None]; lay = lambda v: np.concatenate([v[-1 - m:] * (1 - k) + v[:m + 1] * k, v[m + 1:-m]]) # the beginning comes in as the end goes
+            for b, v in turns.items(): turns[b] = unit(lay(np.concatenate([v[:-m - 1], v[-m - 1:] * np.where((v[-m - 1:] * v[:m + 1]).sum(-1, keepdims=True) < 0, -1, 1)])))
+            hips = lay(hips); times = times[:len(hips)]
+        return times - t0, turns, hips
+
+def main():
+    him, to, *rest = sys.argv[1:]; like = Body(him); src = {k: Body(v) for k, v in (r.split('=', 1) for r in rest)}
+    out, views, acc = b'', [], []
+    def put(a, kind, whole=False):
+        nonlocal out
+        a = a.astype('<f4') if whole else np.clip(np.round(a * 32767), -32767, 32767).astype('<i2'); d = a.tobytes(); out += b'\0' * (-len(out) % 4)
+        views.append({'buffer': 0, 'byteOffset': len(out), 'byteLength': len(d)}); acc.append({'bufferView': len(views) - 1, 'componentType': 5126 if whole else 5122, **({} if whole else {'normalized': True}), 'count': len(a), 'type': kind, **({'min': [float(a.min())], 'max': [float(a.max())]} if kind == 'SCALAR' else {})}); out += d; return len(acc) - 1
+    nodes = [{'name': 'mixamorig:' + k, 'translation': [round(float(v), 5) for v in like.rest[k][0] - (like.rest[UP[k]][0] if k in UP else 0)], **({'children': c} if (c := [BONES.index(x) for x in BONES if UP.get(x) == k]) else {})} for k in BONES]; anims = []
+    for name, (who, clip, rate, t0, t1, still, over) in MOVES.items():
+        times, turns, hips = src[who].clip(clip, rate, t0, t1, still, over, like); inp = put(times[:, None], 'SCALAR', True); s, c = [], []
+        for i, k in enumerate(BONES): c.append({'sampler': len(s), 'target': {'node': i, 'path': 'rotation'}}); s.append({'input': inp, 'output': put(turns[k], 'VEC4')})
+        c.append({'sampler': len(s), 'target': {'node': 0, 'path': 'translation'}}); s.append({'input': inp, 'output': put(hips, 'VEC3', True)}); anims.append({'name': name, 'samplers': s, 'channels': c})
+        print(f'{name:10} {times[-1]:.2f} s, hips {hips[:, 1].min():.2f} to {hips[:, 1].max():.2f}')
+    out += b'\0' * (-len(out) % 4); j = {'asset': {'version': '2.0'}, 'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': nodes, 'animations': anims, 'accessors': acc, 'bufferViews': views, 'buffers': [{'byteLength': len(out)}]}
+    t = json.dumps(j, separators=(',', ':')).encode(); t += b' ' * (-len(t) % 4)
+    open(to, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(t) + len(out)) + struct.pack('<I4s', len(t), b'JSON') + t + struct.pack('<I4s', len(out), b'BIN\0') + out); print(28 + len(t) + len(out), 'bytes')
+main()
