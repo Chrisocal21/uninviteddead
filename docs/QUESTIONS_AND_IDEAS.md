@@ -1,6 +1,6 @@
 # Questions and Ideas
 
-**From Chris and the Forge, Dec 28, 2026.** Checked against commit `f7649d3`.
+**From Chris and the Forge, Dec 28, 2026.** Checked against commit `f7649d3`. The branch `controller` (`7043b9c`) was looked at too.
 
 **Nothing in here is approved to build.** It is everything that came up today, in one place, so Claude can look into it and say what works and when.
 
@@ -18,6 +18,8 @@
 | Idea | The Forge's suggestion. Fine to change or drop. |
 
 All numbers are guesses to tune by playing.
+
+**Already in our list:** Parts 4 and 5 are Phase G and `GRAPHICS.md` on the branch `controller`. Do not add them twice. Where they differ, `GRAPHICS.md` wins. **The early game, Part 3, is not in our list yet.**
 
 ---
 
@@ -152,7 +154,7 @@ All numbers are guesses to tune by playing.
 
 ---
 
-# Part 4: Graphics that tune themselves
+# Part 4: Graphics that tune themselves (already Phase G, task G.1)
 
 **Chris:** when anyone opens the game, it should tune itself to their computer and browser.
 
@@ -166,7 +168,7 @@ All numbers are guesses to tune by playing.
 
 ---
 
-# Part 5: Light and looks
+# Part 5: Light and looks (already Phase G, tasks G.2 and G.3)
 
 **What the code does today:** there is not one lamp in the game. At night there is only the moon.
 
