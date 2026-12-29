@@ -2,10 +2,10 @@
  * Draws the planter boxes and what grows in them. The box, corn, carrots and potatoes are Chris's models; the tomato, onion, lettuce and strawberry plants were grown with
  * WeedsJS (maxliebscher, MIT, `licenses/weedsjs-LICENSE.txt`). Where each plant and fruit sits is from Open Most Days. Each box is one mesh, made again when it has grown enough to see.
  */
-import { BufferAttribute, BufferGeometry, Color, DoubleSide, Group, Mesh, MeshStandardMaterial, MeshStandardNodeMaterial, PlaneGeometry, SRGBColorSpace, TextureLoader, type Object3D, type PerspectiveCamera } from 'three/webgpu';
+import { BufferAttribute, BufferGeometry, Color, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, MeshStandardNodeMaterial, PlaneGeometry, Quaternion, SRGBColorSpace, TextureLoader, Vector3, type Object3D, type PerspectiveCamera } from 'three/webgpu';
 import { positionLocal, positionWorld, sin, time, vec3 } from 'three/tsl';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { BOX, RIM, SOIL, footOf, inYard, ripeOf, sizeOf, type Bed, type Yard } from './garden';
+import { BOX, RIM, type CropId, SOIL, footOf, inYard, ripeOf, sizeOf, type Bed, type Yard } from './garden';
 
 const BASE = `${import.meta.env.BASE_URL}assets/`;
 /** Yards further off than this are not drawn (m). */
@@ -59,7 +59,7 @@ const mix = (a: number[], b: number[], k: number) => a.map((v, i) => v + (b[i] -
 /** Green, then orange, then red. */
 const blush = (ripe: number) => mix(mix([0.17, 0.27, 0.05], [0.62, 0.24, 0.03], (ripe - 0.45) / 0.35), [0.62, 0.03, 0.012], (ripe - 0.8) / 0.2);
 
-export type GardenView = { object: Group; update(camera: PerspectiveCamera): void };
+export type GardenView = { object: Group; /** What was picked, heaped on the floor of a box this big (half its width and half its length, m). */ pile(goods: { id: CropId; n: number }[], half: number, long: number): Group; update(camera: PerspectiveCamera): void };
 export async function createGarden(yards: Yard[], groundAt: (x: number, z: number) => number): Promise<GardenView> {
   const load = (f: string) => new GLTFLoader().loadAsync(`${BASE}garden/${f}.glb`);
   const [corn, roots, greens, box, can, tomato, mud] = await Promise.all([load('corn'), load('roots'), load('greens'), load('planter'), load('watering-can'), loadTomato(), new TextureLoader().loadAsync(`${BASE}textures/ground/mud_diff_1k.jpg`)]);
@@ -95,6 +95,24 @@ export async function createGarden(yards: Yard[], groundAt: (x: number, z: numbe
     return h.geometry();
   };
 
+  /** One of each as it lies loose, from Open Most Days, and how big it is across (m). */
+  const one = (from: { scene: Group }, name: string) => from.scene.getObjectByName(name) as Mesh, fruit = () => { const h = new Heap(); h.add(tomato.fruit, 0, 0, 0, 0, 1, false, (skin) => (skin ? blush(1) : null)); return h.geometry(); };
+  const still = new MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.7, metalness: 0, side: DoubleSide }), own = (name: string) => () => { const h = new Heap(); h.add(part(greens, name), 0, 0, 0, 0, 1, false); return h.geometry(); };
+  const LOOSE: Record<CropId, { wide: number; mesh?: Mesh; make?: () => BufferGeometry }> = { corn: { wide: 0.2, mesh: one(corn, 'cob') }, carrot: { wide: 0.17, mesh: one(roots, 'carrotLoose') }, potato: { wide: 0.095, mesh: one(roots, 'potatoLoose') }, onion: { wide: 0.088, make: own('onionLoose') }, tomato: { wide: 0.08, make: fruit }, lettuce: { wide: 0.22, make: own('lettuceLoose') }, strawberry: { wide: 0.045, make: own('berryLoose') } };
+  const pile: GardenView['pile'] = (goods, half, long) => {
+    const g = new Group(), at = new Matrix4(), turn = new Quaternion(), up = new Vector3(0, 1, 0); let i = 0;
+    for (const { id, n } of goods) {
+      const it = LOOSE[id], { wide } = it, shape = (it.mesh ??= new Mesh(it.make!(), still)), box = (shape.geometry.boundingBox ?? (shape.geometry.computeBoundingBox(), shape.geometry.boundingBox!)), size = wide / Math.max(box.max.x - box.min.x, box.max.z - box.min.z), many = new InstancedMesh(shape.geometry, shape.material, n);
+      for (let k = 0; k < n; k++, i++) { // spread evenly, however many there are
+        const room = Math.max(0, half - wide * 0.45), deep = Math.max(0, long - wide * 0.45), flat = id === 'corn' || id === 'carrot';
+        at.compose(new Vector3((((i * 0.7548777) % 1) * 2 - 1) * room, Math.floor(i / 8) * 0.06 - box.min.y * size, (((i * 0.5698403) % 1) * 2 - 1) * deep), turn.setFromAxisAngle(up, flat ? Math.PI / 2 + Math.sin(i * 5) * 0.35 : i * 2.1), new Vector3(size, size, size));
+        many.setMatrixAt(k, at);
+      }
+      many.castShadow = many.receiveShadow = true; many.computeBoundingSphere(); g.add(many);
+    }
+    return g;
+  };
+
   const object = new Group(), dry = new Color(1.5, 1.28, 1.08), damp = new Color(0.5, 0.42, 0.35), top = new PlaneGeometry(BOX * 0.9, BOX * 0.9).rotateX(-Math.PI / 2);
   box.scene.scale.y = RIM / 0.252;
   for (const s of [box.scene, can.scene]) s.traverse((o) => { if (o instanceof Mesh) { o.castShadow = o.receiveShadow = true; } });
@@ -113,7 +131,7 @@ export async function createGarden(yards: Yard[], groundAt: (x: number, z: numbe
     return { y, g, beds };
   });
   object.name = 'gardens';
-  return { object, update({ position: p }) {
+  return { object, pile, update({ position: p }) {
     for (const { y, g, beds } of all) {
       if (!(g.visible = Math.hypot(p.x - y.x, p.z - y.z) < FAR)) continue;
       for (const d of beds) {

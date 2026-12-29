@@ -1,6 +1,8 @@
 /** What is kept between visits: one save in this browser, made at a bedroll or a bed. Old saves always load: whatever is missing or makes no sense falls back to how a new game has it. */
 import { CROPS, type CropId } from '../farm/garden';
 import { GUNS, GUN_IDS, HELD_IDS, type GunId, type HeldId } from '../gun/rules';
+import { firstLoad, gameOf, restow, type Game, type Stowed } from '../car/bed';
+import { PARKED, type Pose } from '../car/car';
 import type { Roll } from '../camp/bedroll';
 import { ITEMS, type ItemId, type Stack } from '../loot/loot';
 
@@ -10,7 +12,9 @@ export type Save = {
   health: number; food: number; water: number; energy: number; pack: Stack[]; held: HeldId; ammo: Record<GunId, number>;
   /** In the order the garden has them. */ beds: { wet: number; crop: CropId | null; grown: number }[];
   rolls: Roll[]; /** Places looked through, and what was left there. */ looked: Record<string, Stack[]>; /** Trees and bushes picked, and the hour they have more. */ picked: Record<string, number>;
+  /** The El Cajon: where it stands and what is in its bed. */ car: Pose & { bed: Stowed[] }; /** Animals you laid down somewhere. */ laid: Laid[];
 };
+export type Laid = Game & { x: number; y: number; z: number; yaw: number };
 
 const KEY = 'uninvited-dead:save', BEFORE = `${KEY}:before`, HALF = 800, MANY = 5000;
 type Bag = Record<string, unknown>;
@@ -33,6 +37,8 @@ export function restore(kept: unknown): Save | null {
     rolls: list(s.rolls).slice(0, 50).flatMap((r) => { const p = spot(r), y = bag(r).y; return p && typeof y === 'number' && Number.isFinite(y) ? [{ ...p, y }] : []; }),
     looked: Object.fromEntries(Object.entries(bag(s.looked)).slice(0, MANY).map(([k, v]) => [k, stacks(v)])),
     picked: Object.fromEntries(Object.entries(bag(s.picked)).slice(0, MANY).filter((e): e is [string, number] => typeof e[1] === 'number' && Number.isFinite(e[1]))),
+    car: { ...(spot(bag(s.car).x === undefined ? null : s.car) ?? PARKED), bed: s.car === undefined ? firstLoad() : restow(bag(s.car).bed, stacks) },
+    laid: list(s.laid).slice(0, 30).flatMap((l) => { const p = spot(l), g = gameOf(l), y = bag(l).y; return p && g && typeof y === 'number' && Number.isFinite(y) ? [{ ...g, ...p, y }] : []; }),
   };
 }
 

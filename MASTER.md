@@ -5,6 +5,8 @@
 **Working title:** Uninvited Dead (selected by Chris; availability not yet verified)
 **This is the front page of the plan.** Each part lives in its own file, listed below.
 
+![Uninvited Dead](game/public/assets/logo.webp)
+
 > UNINVITED DEAD
 > They know where you live.
 

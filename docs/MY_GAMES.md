@@ -19,7 +19,7 @@ Claude read these files on Dec 28, 2026. None of the parts under "Ready to bring
 
 | What | Best copy | Where | Notes |
 |---|---|---|---|
-| **The El Cajon** | Open Most Days | `game/src/farm/carModel.ts` | Built in code. Same Three.js version as ours, and about a tenth of the triangles of the Salvage Road original. |
+| **The El Cajon** | Open Most Days | `game/src/farm/carModel.ts` | Built in code. **In our game now** (`game/src/car/`), without the lettering. Same Three.js version as ours, and about a tenth of the triangles of the Salvage Road original. |
 | **Doors, hood, tailgate** | Open Most Days | `game/src/farm/driving.ts`, `car.ts` | You look at a part and click. Each door is separate, and so is the steering wheel. |
 | Cargo in the bed | Open Most Days | `game/src/farm/cargo.ts`, `cargoView.ts` | Places in the bed, saved, nothing lost or doubled |
 | **Driving physics** | Project Baja | `viewer/bug_viewer/src/rigid.js`, `suspension.js`, `drivetrain.js`, `handling.js`, `vehiclePhysics.js` | Plain JavaScript with tests and no physics library. Needs turning into TypeScript and our land. |
