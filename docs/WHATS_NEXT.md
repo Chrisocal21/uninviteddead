@@ -11,6 +11,8 @@
 | 2 | Controller, built Dec 28, 2026 | H.13 | Before more menus are built, so every new one works with it from the start. |
 | 2b | The game tunes its graphics, built Dec 28, 2026 | G.1 | Chris's plan in [GRAPHICS.md](GRAPHICS.md). Small, and every player gains from it. |
 | 2b2 | Taking over a house, starting with doors | S.1 | What Chris wants first. Quick wins below can go in before it. |
+| 2b3 | The companion's menu, pack, loot trips and jobs | H.18, H.19, H.14 | Chris, Dec 28, 2026. Plan in [COMPANION_AND_FOOD.md](COMPANION_AND_FOOD.md). |
+| 2b4 | Meat by the part, and recipes | H.20, H.21 | Hunting by the companion brings more in than one kind of meat can use |
 | 2c | Light at night | G.2 | The one people will notice |
 | 3 | The map, with the expansion view | M.6 | Needs the first square, which is done. Shows where M.4 goes next. |
 | 3b | The companion at the wheel | H.15 | Needs the map's marker |
@@ -24,7 +26,8 @@ Chris asked for these on Dec 28, 2026: small things that move the game or the te
 | # | What | Task | Why |
 |---|---|---|---|
 | 1 | A test menu, built Dec 28, 2026 as a tab in the new pause menu | H.17 | Every later test gets faster. |
-| 2 | Doors that open and shut | S.1 | The first real piece of taking over a house |
+| 2 | Doors that open and shut, built Dec 28, 2026 | S.1 | The first real piece of taking over a house |
+| 2b | Hold for the companion's menu, then their own pack | H.18, H.19 | Chris wants a companion who works. Every job needs these two first. |
 | 3 | A flashlight | G.2 | The model is here already |
 | 4 | The one-handed bash, a first version | H.1b | One new motion for the pistol |
 | 5 | Thicker bushes near you | M.2 | Mostly numbers, then measuring |

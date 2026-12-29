@@ -121,8 +121,7 @@ export function raiseOpen(pair: Pair, s: Inside, q: Plot, groundAt: (x: number, 
     const p = s.at((h.from + h.to) / 2, d + way * 1.2), drop = s.floor - groundAt(p.x, p.z), n = Math.max(1, Math.ceil(drop / 0.2));
     for (let i = 0; i < n; i++) { const w = (1.3 * (n - i)) / n; box(shell, h.from - 0.25, h.to + 0.25, way < 0 ? -w : d, way < 0 ? 0 : d + w, -drop - 0.4, (-drop * (n - 1 - i)) / n - (i === n - 1 ? 0.01 : 0), BASE); }
   }
-  const h = s.doors[0].hole, sign = style.sign;
-  if (s.plan !== 'workshop') box(shell, h.from - 0.02, h.from + 0.04, T, T + 1.22, 0.02, h.y1 - 0.02, look('green', 0.8)); // the door itself, left hanging open
+  const { sign } = style;
   if (sign) { shell.slab(0.2, W - 0.2, 2.78, 3.45, 0, 0.1, sign); trim.slab(0.1, W - 0.1, 3.45, 3.58, 0, 0.18, TRIM).slab(0.1, W - 0.1, 2.68, 2.78, 0, 0.14, TRIM); }
   if (flat) trim.slab(-0.05, W + 0.05, PARAPET - 0.35, PARAPET - 0.08, 0, 0.2, TRIM);
   else roof(pair, { ...q, floor: s.floor, top: s.floor + top }, out, cover);

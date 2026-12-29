@@ -5,7 +5,7 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 28, 2026
-**Now:** H.16, the pause menu with tabs, and H.17, the test tools. Built on the branch `pause-tabs`, waiting for Chris. G.1 (the game tunes its own graphics) and the controller (H.13) are merged; Chris has not said yet how either does on his gaming PC or with a real controller. Next, in the order Claude recommends in [WHATS_NEXT.md](WHATS_NEXT.md): quick wins if Chris picks any, taking over a house (Phase S), light at night (G.2), the map with the expansion view (M.6), the companion at the wheel (H.15), the tailgate workbench (8.6), a hidden trader (5.8). The companion's loot trips and jobs (H.14), and locks and lock picks (8.1c), can go in anywhere.
+**Now:** S.1, doors that open and shut. Built on the branch `doors`, waiting for Chris. The pause menu with tabs (H.16) and the test tools (H.17) are merged. Next: hold for the companion's menu (H.18) and their own pack (H.19), planned in [COMPANION_AND_FOOD.md](COMPANION_AND_FOOD.md). G.1 (the game tunes its own graphics) and the controller (H.13) are merged; Chris has not said yet how either does on his gaming PC or with a real controller. Next, in the order Claude recommends in [WHATS_NEXT.md](WHATS_NEXT.md): quick wins if Chris picks any, taking over a house (Phase S), light at night (G.2), the map with the expansion view (M.6), the companion at the wheel (H.15), the tailgate workbench (8.6), a hidden trader (5.8). The companion's loot trips and jobs (H.14), and locks and lock picks (8.1c), can go in anywhere.
 **On hold:** fishing, hands (H.1b), playing together (H.4, not designed), [choosing a survivor and communities](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md) (a later system, nothing built; only the first companion was moved up, as H.14), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
 
 ## How far along
@@ -15,7 +15,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 | 85% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD, menus, controller and test tools |
 | 65% | Phase M | The map |
 | 45% | Phase G | Graphics: the game tunes itself, light at night, better effects |
-| 0% | Phase S | Taking over a house: doors, boards, and nights that can go wrong |
+| 10% | Phase S | Taking over a house: doors, boards, and nights that can go wrong |
 | 6% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
 | 30% | Phase 2 | Real neighbors |
@@ -170,6 +170,13 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 - **Built Dec 28, 2026:** a Test tab in the pause menu: time of day, how many of the dead (up to 40), nothing can hurt you, any item, a full kit, heal, go to any place, straight into a running truck, and the speed test. Only while working on the game, or on the live site with `?test` in the address.
 - **First crowd numbers, by Claude in a hidden Chrome on the laptop, Low, daytime by the old bridge:** 12 of the dead 53 to 61 fps, 24 of them 51 to 55, 40 of them 40 to 46. Most were wandering and out of view, so a horde in your face will be slower. One run read 7 to 9 fps and could not be repeated in four tries.
 
+### [ ] H.18 to H.21 The companion's work, and food
+Asked for by Chris, Dec 28, 2026. Not started. Plan in [COMPANION_AND_FOOD.md](COMPANION_AND_FOOD.md).
+- [ ] H.18 Hold a button on the companion for a menu, with the keys listed on the left
+- [ ] H.19 Their own pack: see it, swap their weapon, give them tools
+- [ ] H.20 Meat by the part of the animal, from Open Most Days
+- [ ] H.21 Recipes with a few clear buffs, about 12 to start, with ideas from Cookbookverse
+
 ### [ ] H.4 Playing together
 - [ ] **Two people walking around in the same world, for testing (Chris, Dec 28, 2026).** The first step; the dead, trucks and loot come after.
 - Not designed yet: how many players, who hosts, and what it costs. One machine must decide what the zombies do.
@@ -275,6 +282,9 @@ Chris's plan from Dec 28, 2026, in full in [GRAPHICS.md](GRAPHICS.md). In this o
 Chris, Dec 28, 2026: walk into a house and take it over, like 7 Days to Die, board up the windows, and later lock it like in Rust. Details and numbers to try are in [QUESTIONS_AND_IDEAS.md](QUESTIONS_AND_IDEAS.md), Part 3. The questions there marked "For Chris" are asked when a step needs them. Not started.
 
 - [ ] S.1 Doors that open and shut. Shut, nothing gets through, sees through or shoots through. The companion uses them too, and they are saved.
+  - **Built Dec 28, 2026, waiting for Chris:** the front and back doors of all seven buildings you can go into. Look at one and press G. In a new game front doors stand open and back doors are shut. It will not shut on somebody. The companion opens one on the way to you and shuts it behind you both.
+  - **Until S.2, a shut house is completely safe:** the dead stand against the door and cannot break it. Windows are still open holes, so they can see you through them.
+  - Rules in `world/doors.ts`, drawing in `world/doorsView.ts`, tests in `tests/doors.test.ts`. Doors between rooms are not in yet.
 - [ ] S.2 The dead break in: they go for an open way first, then the weakest spot
 - [ ] S.3 Boards on doors and windows, from planks and nails, with a hammer
 - [ ] S.4 A house of your own: clear it, shut it, sleep there, and it shows on the map

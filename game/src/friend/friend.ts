@@ -13,18 +13,22 @@ import { Companion, DOOR, LOST, TREK, TURNS_UP, toDoor, type Foe, type Kept } fr
 const SEAT = new Vector3(-0.42, 0.74, -0.06), DOORWAY = 0.6, DRAWN = 170;
 export type Truck = { car: Pose; object: Object3D; /** It is standing still. */ still: boolean; speed: number };
 export type You = Pt & { y: number; yaw: number; speed: number; running: boolean; crouched: number; down: boolean; eye: Vec };
+/** A shut door they can use. `side` is above 0 while somebody is on the side they came from. */
+export type Way = { /** Where to stand before it. */ at: Pt; side(p: Pt): number; swing(open: boolean): boolean };
 export type FriendOptions<F extends Foe> = {
   ground(who: () => Walker): Ground; route: Route; figure(ground: Ground): Figure;
   /** Is there nothing between these two? */ open(a: Vec, b: Vec): boolean;
   hit(f: F, from: Pt & { y: number; yaw: number }): void; swing(): void;
   /** The door, as they get in or out. */ door(): void; /** Up on their own again. */ up(): void;
+  /** A shut door on the way there that they can walk up to, or null; how to open one; and how to shut one behind them. */
+  doorTo(from: Pt, to: Pt): Way | null;
   /** A free spot beside the truck, or null. */ beside(): Pt | null;
 };
 
 export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
   const mind = new Companion<F>(kept), ground = o.ground(() => walker), walker: Walker = new Walker(ground), figure = o.figure(ground), { object } = figure;
   /** In the truck, or walking somewhere you cannot see. */
-  let aboard = false, trek = false, stuck = 0, wasUp = true, strafed = 0, swinging = false;
+  let aboard = false, trek = false, stuck = 0, wasUp = true, strafed = 0, swinging = false, behind: Way | null = null;
   walker.place(kept.x, kept.z, kept.yaw);
   const eye = () => ({ x: walker.x, y: walker.eyeY, z: walker.z }), gap = (p: Pt) => Math.hypot(p.x - walker.x, p.z - walker.z);
   /** Walk toward a spot this frame, or stand and turn to `face`. */
@@ -44,7 +48,7 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
   /** Somewhere near you with a way to you, that you cannot see. */
   const turnUp = (you: You) => {
     const a = Math.random() * Math.PI * 2, r = 12 + Math.random() * (TURNS_UP - 12), p = { x: you.x + Math.cos(a) * r, z: you.z + Math.sin(a) * r };
-    if (!o.route.step(p) && !o.route.clear(p, you)) return;
+    if (!o.route.step(p) && !o.route.clear(p, you) && !o.doorTo(p, you)) return;
     const y = ground.heightAt(p.x, p.z), ahead = -(p.x - you.x) * Math.sin(you.yaw) - (p.z - you.z) * Math.cos(you.yaw) > 0.3 * r;
     if (ground.waterDepthAt(p.x, p.z) > 0.5 || (ahead && o.open(you.eye, { x: p.x, y: y + 1.5, z: p.z }))) return;
     trek = false; stuck = 0; walker.place(p.x, p.z, Math.atan2(p.x - you.x, p.z - you.z));
@@ -84,7 +88,13 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
           if (truck.still && gap(door) < DOORWAY) { aboard = true; stuck = 0; o.door(); return; }
           to = d < 11 ? toDoor(truck.car, walker) : you;
         }
-        if (to && !(riding && d < 11) && !o.route.clear(walker, to)) to = mind.after ? to : o.route.step(walker) ?? to;
+        if (to && !(riding && d < 11) && !o.route.clear(walker, to) && !mind.after) {
+          const step = o.route.step(walker), way = step ? null : o.doorTo(walker, to);
+          if (way && gap(way.at) < 0.45 && way.swing(true)) behind = way;
+          to = step ?? way?.at ?? to;
+        }
+        // and they shut it again, once you are both through
+        if (behind) { const through = behind.side(walker) < -0.5; if (through && behind.side(you) < -0.5 && behind.swing(false)) behind = null; else if (gap(behind.at) > 5) behind = null; }
         go(dt, to, act.face, act.run || (riding && d > 4), act.crouch && !riding);
         if (act.hit) o.hit(act.hit, walker);
         if (mind.swing !== null && !swinging) o.swing();
