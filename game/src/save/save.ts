@@ -62,7 +62,7 @@ function carsOf(s: Loose, place: PlaceId): Car[] {
 const localOf = (s: Loose, place: PlaceId) => ({
   bags: list(s.bags).slice(0, 200).flatMap((b) => { const p = spot(b), y = bag(b).y, all = stacks(bag(b).stacks); return p && all.length && typeof y === 'number' && Number.isFinite(y) ? [{ x: p.x, y, z: p.z, stacks: all, ...(bag(b).spare === true ? { spare: true as const } : {}) }] : []; }),
   beds: list(s.beds).map((b) => { const { wet, crop, grown } = bag(b), c = has(CROPS, crop) ? crop : null; return { wet: num(wet, 0, 0, 1), crop: c, grown: c ? num(grown, 0, 0, CROPS[c].ripe) : 0 }; }),
-  rolls: list(s.rolls).slice(0, 50).flatMap((r): Roll[] => { const p = spot(r), y = bag(r).y; return p && typeof y === 'number' && Number.isFinite(y) ? [{ ...p, y, ...(bag(r).cans === true ? { cans: true } : {}) }] : []; }),
+  rolls: list(s.rolls).flatMap((r): Roll[] => { const p = spot(r), y = bag(r).y; return p && typeof y === 'number' && Number.isFinite(y) ? [{ ...p, y, ...(bag(r).cans === true ? { cans: true } : {}) }] : []; }),
   fires: list(s.fires).slice(0, 20).flatMap((f) => { const p = spot(f), { y, until } = bag(f); return p && [y, until].every((n) => typeof n === 'number' && Number.isFinite(n)) ? [{ x: p.x, y: y as number, z: p.z, until: until as number }] : []; }),
   looked: Object.fromEntries(Object.entries(bag(s.looked)).slice(0, MANY).map(([k, v]) => [k, stacks(v)])),
   picked: Object.fromEntries(Object.entries(bag(s.picked)).slice(0, MANY).filter((e): e is [string, number] => typeof e[1] === 'number' && Number.isFinite(e[1]))),
@@ -72,7 +72,7 @@ const localOf = (s: Loose, place: PlaceId) => ({
   built: packed(unpack(s.built)), houses: Object.fromEntries(Object.entries(bag(s.houses)).slice(0, MANY).filter((e): e is [string, number[]] => Array.isArray(e[1]) && e[1].length === 3 && e[1].every((n) => typeof n === 'number' && Number.isFinite(n)))),
   boxes: list(s.boxes).slice(0, BOXES).flatMap((b): KeptBox[] => { const p = spot(b), { y, label } = bag(b); return p && typeof y === 'number' && Number.isFinite(y) ? [{ ...p, y, label: typeof label === 'string' ? written(label) : '', stacks: stacks(bag(b).stacks) }] : []; }),
   cars: carsOf(s, place),
-  laid: list(s.laid).slice(0, 30).flatMap((l) => { const p = spot(l), g = gameOf(l), y = bag(l).y; return p && g && typeof y === 'number' && Number.isFinite(y) ? [{ ...g, ...p, y }] : []; }),
+  laid: list(s.laid).flatMap((l) => { const p = spot(l), g = gameOf(l), y = bag(l).y; return p && g && typeof y === 'number' && Number.isFinite(y) ? [{ ...g, ...p, y }] : []; }),
 });
 
 /** A save from what was kept, or null if it is not one. Saves from before there was anywhere else to go are in Concrete. */

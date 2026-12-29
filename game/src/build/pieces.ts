@@ -195,7 +195,7 @@ export function wear(town: Piece[], v: unknown) {
 /** As it is saved: a short row of numbers. */
 export const pack = (all: Piece[]): number[][] => all.filter((p) => !p.town).map((p) => [KINDS.indexOf(p.kind), round(p.x, 1000), round(p.y, 1000), round(p.z, 1000), round(p.yaw, 1e6), round(p.w, 1000), round(p.d, 1000), p.mat, p.paint, round(p.up, 1000), p.open ? 1 : 0, Math.round(p.hurt ?? 0), p.gone ? 1 : 0]);
 export function unpack(v: unknown): Piece[] {
-  return (Array.isArray(v) ? v : []).slice(0, 4000).flatMap((r) => {
+  return (Array.isArray(v) ? v : []).flatMap((r) => {
     if (!Array.isArray(r) || r.length < 11 || r.some((n) => typeof n !== 'number' || !Number.isFinite(n))) return [];
     const [k, x, y, z, yaw, w, d, mat, paint, up, open, hurt = 0, gone = 0] = r as number[], kind = KINDS[k];
     if (!kind || Math.abs(x) > 800 || Math.abs(z) > 800 || w < 0.5 || w > 6 || d < 0.1 || d > 6) return [];

@@ -45,3 +45,19 @@ describe('the save', () => {
   it('says so when the browser will not keep it', () => { const s = shelf(); expect(keep({ ...s, setItem: () => { throw new Error('full'); } }, full)).toBe(false); });
   it('knows every item there is', () => { const all = Object.keys(ITEMS).map((id) => ({ id, n: 1 })); expect(restore({ ...full, pack: all })!.pack).toHaveLength(all.length); });
 });
+
+describe('a big base', () => {
+  const many = <T>(n: number, f: (i: number) => T) => Array.from({ length: n }, (_, i) => f(i));
+  it('comes back whole, however many pieces, bedrolls and laid animals there are', () => {
+    const built = many(4500, (i) => [1, (i % 300) - 150, 1.2, Math.floor(i / 300) - 7, 0.5, 3, 0.22, 4, 2, 0, 0, 0, 0]);
+    const rolls = many(80, (i) => ({ x: i, y: 5, z: -41, yaw: 2 })), laid = many(45, (i) => ({ kind: 'deer' as const, size: 1, buck: false, x: i, y: 2, z: 3, yaw: 0.5 }));
+    const s = shelf(); expect(keep(s, { ...full, built, rolls, laid })).toBe(true); const back = load(s)!;
+    expect(back.built).toEqual(built); expect(back.rolls).toEqual(rolls); expect(back.laid).toEqual(laid);
+    const left = restore({ ...full, away: { rockport: { hours: 1, built, rolls, laid } } })!.away.rockport!;
+    expect([left.built.length, left.rolls.length, left.laid.length]).toEqual([4500, 80, 45]);
+  });
+  it('still loads from an old save, with old short rows and nothing for the newer parts', () => {
+    const old = restore({ hours: 30, home: { x: 1, z: 2 }, built: many(4200, (i) => [1, i % 200, 1, 0, 0, 3, 0.22, 4, 2, 0, 0]), rolls: many(60, (i) => ({ x: i, y: 1, z: 2 })) })!;
+    expect(old.built.length).toBe(4200); expect(old.built[0]).toEqual([1, 0, 1, 0, 0, 3, 0.22, 4, 2, 0, 0, 0, 0]); expect(old.rolls.length).toBe(60); expect(old.laid).toEqual([]);
+  });
+});
