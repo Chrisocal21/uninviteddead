@@ -19,6 +19,7 @@ const buildings = data.buildings.map((b, id) => ({ ...b, id, points: pts(b.point
 const plots = buildings.map((b, i) => plotOf(b, b.id, roads, outlines.filter((_, k) => k !== i))), open = OPEN_AT.map(({ x, z, plan }) => ({ plot: plotAt(plots, x, z), plan }));
 
 export const AREA: Area = {
+  kit: [],
   plots, bridges, open, clutter: clutterOf(plots, roads, bridges.map(under), VIEWS.map((v) => ({ x: v.pos.x, z: v.pos.z, r: 4 })), open.map((o) => backOf(plots, o))),
   layout: {
     ...REAL, real: { base: '/assets/map/rockport/', version: 1, river: data.river as [number, number, number][] }, seed: 40177,

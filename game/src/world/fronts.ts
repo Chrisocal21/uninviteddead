@@ -1,17 +1,18 @@
 /** Draws the town's buildings from their plots: walls, windows, doors, porches, shop fronts and roofs, in the worn textures. */
 import { mulberry32 } from '../land/util/rng';
 import type { Pt } from '../land/valley/types';
-import { Kit, type Layer, type Look } from './kit';
+import { COVERS, HOUSE_SKINS, look, wallLook } from '../build/skins';
+import { Kit, type Look } from './kit';
 import { along, grown, type Plot, type Side } from './plots';
 
 export type V = [number, number, number];
 /** `shell` casts shadows and shows from afar; `trim` is the fine work you only see up close. */
 export type Pair = { shell: Kit; trim: Kit };
-export const look = (layer: Layer, r = 1, g = r, b = r, rough = 0.92): Look => ({ layer, tint: [r, g, b], rough });
-export const HOUSES = [look('siding', 0.95, 0.93, 0.88), look('siding', 0.62, 0.7, 0.6), look('siding', 0.55, 0.63, 0.7), look('siding', 0.82, 0.71, 0.54), look('siding', 0.62, 0.62, 0.6), look('siding', 0.6, 0.36, 0.3), look('planks', 0.8, 0.72, 0.62), look('wood', 0.8, 0.74, 0.66), look('green', 0.95, 1, 0.92)];
+export { look };
+export const HOUSES = HOUSE_SKINS.map(([mat, paint]) => wallLook(mat, paint));
 const SHOPS = [look('brick', 1, 0.95, 0.9), look('brick', 0.8, 0.74, 0.7), look('siding', 0.85, 0.8, 0.7), look('siding', 0.6, 0.68, 0.7), look('planks', 0.75, 0.68, 0.6), look('concrete', 0.95, 0.9, 0.82), look('brick', 1, 0.85, 0.7)];
 const PUBLIC = [look('brick', 0.95, 0.88, 0.82), look('concrete', 1, 0.97, 0.92), look('siding', 0.9, 0.88, 0.84)], WORKS = [look('tin', 0.95), look('concrete', 0.9)];
-export const ROOFS = [look('asphalt', 0.75), look('asphalt', 0.9, 0.8, 0.7), look('shingle', 0.9), look('house_roof', 0.85), look('asphalt', 0.65, 0.75, 0.68), look('tin', 0.85)];
+export const ROOFS = COVERS.map((c) => c.look);
 export const GLASS = look('plain', 0.05, 0.065, 0.07, 0.08), TRIM = look('house_trim', 0.95), DARK = look('wood', 0.35, 0.32, 0.3), BASE = look('concrete', 0.72), BOARD = look('wood', 1, 0.88, 0.72), FELT = look('asphalt', 0.6);
 export const AWNINGS = [look('plain', 0.33, 0.12, 0.1), look('plain', 0.12, 0.24, 0.18), look('plain', 0.16, 0.2, 0.3), look('plain', 0.45, 0.4, 0.3)];
 

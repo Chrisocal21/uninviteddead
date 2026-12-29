@@ -43,6 +43,7 @@ All numbers are guesses to tune by playing.
 | Q12 | Which trader is first, and what do they want? | The clinic. Medicine for meat and crops. | 5.8 |
 | Q13 | How many can play together? | Four | H.4 |
 | Q14 | Where does the map grow first? | **Answered:** Rockport, Dec 29, 2026. Next is still open: Baker Lake or Marblemount. | M.4 |
+| Q15 | Which buildings are permanent, for missions? | Open. Claude's advice: the clinic, the old bridge, the shop and the biggest public buildings. | 3.0d |
 
 ## For Claude, from the code
 

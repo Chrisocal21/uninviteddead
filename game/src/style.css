@@ -115,3 +115,6 @@ body:has(#cover:not(.gone)) :is(#hint, #hud, #dot, #pack) { visibility: hidden; 
 #hud .task b, #hud .task span { transition: opacity 0.4s; }
 @keyframes breathe { 50% { opacity: 0.45; } } #hud .health.low svg, #hud .small .low svg { animation: breathe 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { #hud .health.low svg, #hud .small .low svg { animation: none; } #hud .slots .on { transform: none; } }
+body.building #hud .slots { visibility: hidden; } #build { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); width: max-content; max-width: 92vw; padding: 12px 18px; background: #141b23d9; border: 1px solid #6d7a86; pointer-events: none; font-size: 17px; } #build[hidden], body:has(#cover:not(.gone)) #build { display: none; }
+#build p { margin: 8px 0 0; } #build .kinds { display: flex; gap: 6px; } #build .kinds span { padding: 4px 10px; color: #c3ccd4; border-bottom: 3px solid transparent; } #build .kinds .on { color: #fff; font-weight: 700; border-color: #e0a13c; } #build b { margin-right: 6px; color: #e0a13c; font-weight: 700; }
+#build .what { display: flex; justify-content: space-between; gap: 24px; } #build .short, #build .no { color: #ff9a80; } #build .keys { display: flex; flex-wrap: wrap; gap: 4px 18px; color: #c3ccd4; font-size: 15px; }

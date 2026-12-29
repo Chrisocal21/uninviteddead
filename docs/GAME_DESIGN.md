@@ -202,7 +202,9 @@ Until Phase 4, the nail turret only needs the generator running. Cables and powe
 
 ## Building
 
-- Snap building on Least Concern's 3 m grid, which already works
+- Snap building on a 3 m grid, as in Least Concern
+- **One kit for everything (Chris, Dec 29, 2026):** the town's houses are made of the same pieces and textures as yours. You make yours your own with material and paint.
+- Some buildings are permanent, for missions later
 - Walls get better: scrap wood, then boards, then sheet metal, then block
 - **Catwalks** over your own halls, with railings and stairs. This is where you fight from.
 - Barn doors, gates, windows you can shoot through
