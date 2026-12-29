@@ -2,6 +2,9 @@
 import * as THREE from 'three/webgpu';
 import { HAND_FIST, HAND_FLAT, HAND_LOOSE, HAND_PINCH, mirrored, offTrigger, FOREND_GRIP, GUN_GRIP, LEFT_HAND_LOADING_SHOTGUN, LEFT_HAND_MODEL, LEFT_HAND_ON_MAGAZINE, LEFT_HAND_ON_SLIDE, RIGHT_HAND_MODEL, SHOTGUN_GRIP, SUPPORT_GRIP, loadHand, type HandPose, type Hold } from './hand';
 import { fuse } from './fuse';
+import type { Things } from '../hud/things';
+import { MEALS, lightIn, motion } from '../player/meal';
+import { propOf, type Prop } from './props';
 import { handSocket, triggerContact } from './handSockets';
 import { gloveTexture, paintTexture, sleeveTexture } from './paint';
 import type { Blade } from './blades';
@@ -46,6 +49,8 @@ export type Viewmodel = {
   aim(): number;
   muzzle(out: THREE.Vector3): THREE.Vector3;
   ejection(out: THREE.Vector3): THREE.Vector3;
+  /** What the left hand can hold: everything to eat and drink, and the flashlight. */
+  stock(things: Things, light: THREE.Object3D): void;
   /** The guns and blades alone, true to size, for the bodies others see. */
   guns: Record<HeldId, THREE.Object3D>;
 };
@@ -405,6 +410,9 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
     tipped.setFromAxisAngle(xAxis, -level); spin.setFromEuler(turned.set(turn.x, turn.y, turn.z, 'YXZ')).premultiply(tipped);
     carried.compose(at.clone().applyQuaternion(tipped), spin, ones.setScalar(SCALE)).premultiply(viewScene.matrixWorld).premultiply(rootInverse).decompose(group.position, group.quaternion, group.scale);
   };
+  // what the left hand can hold. The hand goes where the thing is, and its fingers close round it
+  const props = new Map<string, Prop>(), propTurn = new THREE.Euler(0, 0, 0, 'XYZ'), propAt = new THREE.Vector3(), propUp = new THREE.Vector3(); let gunLight: THREE.Object3D | null = null, last = '', serving = 0, lamp = 0, bite = { up: 0, over: 0, left: 1 };
+  const lay = (p: Prop, at: THREE.Vector3) => { carried.compose(at, spin.setFromEuler(propTurn), ones.setScalar(SCALE)).premultiply(viewScene.matrixWorld).premultiply(rootInverse).decompose(p.object.position, p.object.quaternion, p.object.scale); p.object.updateMatrixWorld(true); };
   let off = 0, idle = 0, rest = 0, climbing = 0, searching = 0, mending = 0, pill = 0, look = 0, stepped = 0, jumped = 0;
 
   return {
@@ -470,7 +478,10 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
       rest = toward(rest, idle > 3.5 ? 1 : 0, idle > 3.5 ? 2.2 : 14);
       const turnOver = idle > 11 && speed < 0.3 ? (idle - 11) % 16 : 9;
       look = toward(look, turnOver < 2.6 ? 1 : 0, 5);
-      climbing = toward(climbing, held.climbing !== null ? 1 : 0, 18); searching = toward(searching, what === 'search' ? 1 : 0, 11); mending = toward(mending, what === 'bandage' ? 1 : 0, 10); pill = toward(pill, what === 'pills' ? 1 : 0, 11);
+      climbing = toward(climbing, held.climbing !== null ? 1 : 0, 18); searching = toward(searching, what === 'search' ? 1 : 0, 11); mending = toward(mending, what === 'bandage' ? 1 : 0, 10); pill = toward(pill, what === 'pills' || what === 'eat' || what === 'drink' ? 1 : 0, 11);
+      const meal = held.use?.item ? MEALS[held.use.item] : undefined, lit = lightIn(held);
+      if (meal && props.has(held.use!.item!)) { last = held.use!.item!; bite = motion(meal.way, k); }
+      serving = toward(serving, meal ? 1 : 0, meal ? 16 : 12); lamp = toward(lamp, lit === 'hand' ? 1 : 0, lit === 'hand' ? 10 : 18); if (gunLight) gunLight.visible = lit === 'gun';
       jumped = toward(jumped, held.grounded || held.climbing !== null ? 0 : 1, 9);
       bobPhase += speed * frameSeconds * 1.5; stepped += (speed * frameSeconds * Math.PI) / (held.running ? RUN_STEP : 0.92); // in step with your feet
       const bobX = Math.sin(bobPhase) * (0.006 + 0.012 * crawl) * walking, bobY = Math.cos(bobPhase * 2) * (0.004 + 0.006 * sprint) * walking, breathing = Math.sin(time * 1.7) * 0.0015;
@@ -528,7 +539,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
       );
 
       // 0 to 1: how far the left hand is off the gun
-      const planted = crawl * (held.aiming ? 0 : 1), away = blade ? 1 : reloading || held.aiming ? 0 : Math.max(dash, planted, climbing, searching, mending, pill, look * (shotgunHeld ? 0 : 1), swapDip > 0.35 ? 1 : 0);
+      const planted = crawl * (held.aiming ? 0 : 1), away = blade ? 1 : reloading ? 0 : held.aiming ? (lamp > 0.05 ? 1 : 0) : Math.max(dash, planted, climbing, searching, mending, pill, serving > 0.1 ? 1 : 0, lamp > 0.05 ? 1 : 0, look * (shotgunHeld ? 0 : 1), swapDip > 0.35 ? 1 : 0);
       off = away > off ? Math.max(away, toward(off, away, 16)) : toward(off, away, reloading ? 30 : 13);
       const kind: keyof typeof FREE = climbing > 0.4 || planted > 0.4 ? 'flat' : mending > 0.4 || pill > 0.4 || searching > 0.4 ? 'pinch' : dash > 0.4 ? 'fist' : 'loose';
       for (const id of kinds) much[id] = toward(much[id], id === kind ? 1 : 0, 14);
@@ -560,6 +571,23 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
       root.updateMatrix(); viewScene.updateWorldMatrix(true, true);
       rootInverse.copy(root.matrixWorld).invert();
       if (stowed) { reach.copy(freeAt).setX(-freeAt.x); pole.set(freeTurn.x, -freeTurn.y, -freeTurn.z); carry(rightGroup, reach, pole, level); rightHand.mix(RIGHT_FLAT, []); }
+      // the flashlight, up beside your cheek; and whatever you eat, up from the pack to your mouth
+      const inLeft: [HandPose, number][] = [];
+      for (const [id, p] of props) p.object.visible = id === 'light' ? lamp > 0.04 : id === last && serving > 0.04;
+      const beam = props.get('light');
+      if (beam?.object.visible) {
+        propTurn.set(0.02 + swayPitch * 0.5, -0.05 + swayYaw * 0.5, 0);
+        lay(beam, propAt.set(-0.15 + bobX * 0.7 - 0.03 * dash, -0.145 + bobY + breathing - landing - rise - 0.4 * (1 - lamp) - dash * (0.03 - 0.035 * pump), -0.4 + 0.03 * tucked)); inLeft.push([beam.hold, smooth(clamp(lamp * 1.3, 0, 1))]);
+      }
+      const food = props.get(last);
+      if (food?.object.visible) {
+        const { up, over, left } = bite, tip = MEALS[last as keyof typeof MEALS]!.way === 'tip';
+        propTurn.set(0.15 + over * (tip ? 1.6 : 1.1), 0.5 - 0.25 * over, 0.12 * (1 - over)); propUp.set(0, food.top * SCALE, 0).applyEuler(propTurn);
+if (tip) propAt.set(-0.2 + 0.19 * up, -0.52 + 0.44 * up, -0.36 + 0.23 * up).addScaledVector(propUp, -up);
+        else { const held = Math.min(1, up / 0.72), near = clamp((up - 0.72) / 0.28, 0, 1); propAt.set(-0.22 + 0.13 * held + 0.07 * near, -0.5 + 0.355 * held + 0.02 * near, -0.36 + 0.13 * near); }
+        propAt.y -= 0.3 * (1 - serving);
+        food.eaten.scale.set(left ? 1 : 0.001, Math.max(left, 0.001), left ? 1 : 0.001); lay(food, propAt); inLeft.push([food.hold, smooth(clamp(serving * 1.2, 0, 1))]);
+      }
       supportMatrix.copy(rootInverse).multiply(grip.matrixWorld);
       offsetSupport(handOffset.set(0, 0, 0));
       /** Holding on, or let go as far as `off`. */
@@ -568,7 +596,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
         carry(leftHand, freeAt, freeTurn, level);
         let so = 0; const kinds_ = kinds.map((id): [HandPose, number] => { so += much[id]; return [FREE[id], so > 0 ? much[id] / so : 0]; });
         // the kinds of hand first, one over the other, and then the hold over all of them
-        supportHand.mix(kinds_[0][0], [...kinds_.slice(1), [hold, 1 - smooth(clamp(off, 0, 1))]]);
+        supportHand.mix(kinds_[0][0], [...kinds_.slice(1), [hold, 1 - smooth(clamp(off, 0, 1))], ...inLeft]);
       };
       if (shotgunHeld) {
         magazine.visible = false;
@@ -610,6 +638,13 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
       viewScene.updateMatrixWorld(true);
     },
     aim: () => aim, guns,
+    stock(things, light) {
+      for (const [id, m] of Object.entries(MEALS)) { const o = things.get(id as keyof typeof MEALS); if (o) props.set(id, propOf(o, m!.long, m!.way === 'tip' ? -0.08 : -0.22, false, m!.flip)); }
+      props.set('light', propOf(light, 0.18, -0.2, true));
+      gunLight = light.clone(); gunLight.position.set(-0.034, 0.02, -0.215); gunLight.scale.setScalar(0.8); gunLight.visible = false; shotgun.sockets.support.parent!.add(gunLight);
+      for (const p of props.values()) { p.object.visible = false; root.add(p.object); }
+      for (const o of [gunLight, ...[...props.values()].map((p) => p.object)]) o.traverse((m) => { m.frustumCulled = false; if (m instanceof THREE.Mesh) { m.castShadow = false; m.receiveShadow = true; } });
+    },
     muzzle: (out) => muzzle.getWorldPosition(out),
     ejection: (out) => ejection.getWorldPosition(out),
   };

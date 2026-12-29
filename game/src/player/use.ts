@@ -1,5 +1,5 @@
 /** Things done with your hands that take a moment, and can be broken off. Pure rules. */
-export const USES = { search: 0.95, bandage: 1.7, pills: 1.1, /** Hammering: a board goes up, or one comes off something. */ board: 3.2 } as const;
+export const USES = { search: 0.95, bandage: 1.7, pills: 1.1, eat: 2, drink: 1.8, /** Hammering: a board goes up, or one comes off something. */ board: 3.2 } as const;
 export type Using = keyof typeof USES;
 export const USE_IDS = Object.keys(USES) as Using[];
 

@@ -47,7 +47,7 @@ import { HOME, aim as aimAt, above, reel, stand, type Shot } from './menu/film';
 import { Stance } from './player/stance';
 import type { PlayerState } from './player/state';
 import { EVERY, Playback, pack as packet } from './player/wire';
-import { loadFigures } from './player/figure';
+import { Figure, loadFigures } from './player/figure';
 import { clockText } from './life/needs';
 import { HEROES, other, whoOf, type Who } from './friend/duo';
 import { FIRST, MANNER, MANNERS, THEIRS } from './friend/companion';
@@ -88,7 +88,10 @@ import { createMinimap } from './hud/minimap';
 import { dose, driving, hotbar, snack, task } from './hud/rules';
 import { createTuner } from './tune/tune';
 import { TITLE } from './tune/rules';
+import { loadThings } from './hud/things';
 import { createThumbs } from './hud/thumbs';
+import { loadLight, propOf } from './gun/props';
+import { MEALS, mouthful, useFor } from './player/meal';
 import { roadEnds } from './menu/region';
 import { createCardPage, createGearPage, createMapPage, createTestPage, createWhoPage } from './menu/pages';
 import './style.css';
@@ -232,9 +235,11 @@ async function main() {
   };
   const double = () => { if (seen) { seen = null; twin.object.visible = false; return; } seen = { x: player.x - Math.sin(player.yaw) * 1.6, z: player.z - Math.cos(player.yaw) * 1.6, back: new Playback(), sent: -1, now: 0 }; };
   const hint = $('hint'), bag = $('pack'), say2 = (text: string) => { hint.textContent = text; told_ = 2.6; };
-  let remedy: ItemId | null = null;
+  let remedy: ItemId | null = null, at_ = 0;
   hudPage($('hud'));
-  const minimap = await createMinimap($('hud').querySelector('canvas')!, land, town.object), thumbs = await createThumbs(renderer, gun.guns), hud = createHud($('hud'), minimap, thumbs), keyFor = (a: Action) => {
+  const things = await loadThings();
+  { const light = await loadLight(); gun.stock(things, light); Figure.carried = { light, food: new Map((Object.keys(MEALS) as ItemId[]).map((id) => [id, propOf(things.get(id)!, MEALS[id]!.long, 0, false, MEALS[id]!.flip).object])) }; }
+  const minimap = await createMinimap($('hud').querySelector('canvas')!, land, town.object), thumbs = await createThumbs(renderer, gun.guns, things), hud = createHud($('hud'), minimap, thumbs), keyFor = (a: Action) => {
     if (!hands.pad) return nameOf(settings.binds[a].find(Boolean) ?? '');
     const code = (binds()[a] ?? settings.pad.foot[a])?.find(Boolean); return code ? padName(code, hands.sony) : '';
   };
@@ -694,13 +699,14 @@ async function main() {
   const search = () => { if (ride?.wiring || !free() || using.now) return; const now = handy(); if (now) { now.act?.(); return; } bed_ = bed(); if (bed_) { const job = jobAt(bed_); if (job === 'wait' || (job === 'plant' && !seed())) bed_ = null; else using.start('search'); return; }
     chore_ = horde.fallen(player, 1.7) || spot() ? null : chore(); if (chore_) { if (chore_.act) using.start(chore_.with ?? 'search'); else chore_ = null; return; } place_ = horde.fallen(player, 1.7) ? null : spot(); if (place_ || horde.fallen(player, 1.7)) using.start('search'); };
   /** The key for whatever you need most, or for just one kind of it. */
+  const serve = (id: ItemId) => { remedy = id; at_ = 0; if (using.start(useFor(id)) && MEALS[id]?.fizz) sounds.fizz(); };
   const patch = (only?: 'eat' | 'medicine') => {
     if (!free() || using.now) return;
     if (carry) return say2(`Set the ${NATURE[carry.kind].name} down first`);
     const at = { health: only === 'eat' ? 100 : health, food: needs.food, water: needs.water }, fed = Math.min(at.food, at.water) > 92;
     remedy = only === 'medicine' ? (health < 100 ? dose(pack, health) : null) : only === 'eat' && !fed ? snack(pack, at) : pack.useful(at);
     if (!remedy) return say2((only === 'medicine' || fed) && at.health >= 100 ? 'You need nothing right now' : 'Nothing in your pack for that');
-    using.start(remedy === 'pills' || eaten(remedy) ? 'pills' : 'bandage');
+    serve(remedy);
   };
   const found = () => {
     if (bed_) return tended();
@@ -898,6 +904,8 @@ async function main() {
       hands = wants.fire || wants.aim || wants.reload || wants.swap || wants.bash || wants.pick || player.running || player.climbing !== null || down > 0 || player.speed > 3;
     if (hands) using.stop(); // anything else you do breaks it off
     const done = using.update(dt), busy = player.running || player.climbing !== null || using.now !== null || carry !== null;
+    const meal = using.now && remedy && (using.now.what === 'eat' || using.now.what === 'drink') ? MEALS[remedy] : undefined;
+    if (meal) { if (mouthful(meal.way, at_, using.now!.k)) { if (using.now!.what === 'drink') sounds.gulp(); else sounds.bite(!!meal.crisp); } at_ = using.now!.k; }
     if (done) (done === 'search' || done === 'board' ? found : patched)();
     if (waysDrawn.swing(using.now?.what === 'board' && !filming() ? using.now.k : null, camera)) { sounds.nail(); hammered = performance.now() + 700; feel.kick(0.004, 0); }
     up = busy ? 0 : Math.min(1, up + dt / RAISE);
@@ -918,7 +926,7 @@ async function main() {
     nothing();
     me = {
       x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch, speed: player.speed, grounded: player.grounded, running: player.running, crouched: player.crouched, prone: player.prone, lean: player.lean, climbing: player.climbing,
-      gun: arms.id, ammo: isGun(arms.id) ? arms.ammo[arms.id] : 0, aiming, reload: arms.reloading, bash: arms.bashing, shots: arms.shots, down: down > 0, use: using.now,
+      gun: arms.id, ammo: isGun(arms.id) ? arms.ammo[arms.id] : 0, aiming, reload: arms.reloading, bash: arms.bashing, shots: arms.shots, down: down > 0, use: using.now && remedy && (using.now.what === 'eat' || using.now.what === 'drink') ? { ...using.now, item: remedy } : using.now, light: torch.on,
     };
     gun.update(me, tucked, camera, dt);
     effects.update(dt);
@@ -1250,7 +1258,7 @@ async function main() {
   cover.classList.add('ready');
   bar.done();
   menu.ready(saved?.hours ?? null);
-  if (import.meta.env.DEV) Object.assign(window, { ud: { torch, flash, fires, camping, makeFire, makeCans, makeRoll, bedroll, homes, mine_, bags, raidOf: () => raid, level: () => level, playAs, ways, waysIn, waysDrawn, raid, banged, changed, within, danger, tools, atWay, doors, swingDoor, tuner, pace, film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getOut, ride: () => ride, outside, swapView, dust, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = heroes[who](groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
+  if (import.meta.env.DEV) Object.assign(window, { ud: { serve, double, torch, flash, fires, camping, makeFire, makeCans, makeRoll, bedroll, homes, mine_, bags, raidOf: () => raid, level: () => level, playAs, ways, waysIn, waysDrawn, raid, banged, changed, within, danger, tools, atWay, doors, swingDoor, tuner, pace, film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getOut, ride: () => ride, outside, swapView, dust, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = heroes[who](groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
   await land.compileRest();
 }
 

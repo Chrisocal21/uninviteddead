@@ -74,6 +74,9 @@ export const KNIFE_GRIP: Grip = {
   pose: { thumb: [[0.6, 0.55, 0.6], [0.85, 0.1, 0.5], [0.8, -0.2, 0.55]] },
 };
 
+/** Round a can, a bottle or something to eat, the thumb up the near side. */
+export const CAN_GRIP: Grip = { wrap: ['index', 'middle', 'ring', 'pinky'], cup: 0.04, pose: { thumb: [[0.25, 0.7, 0.65], [0.3, 0.35, 0.9], [0.55, 0.15, 0.8]] } };
+
 // A hand-made pose, in its parent's space: +x right, +y up, +z back.
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).normalize();
 
