@@ -16,7 +16,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 |---|---|---|
 | 85% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD, menus, controller and test tools |
 | 70% | Phase M | The map |
-| 45% | Phase G | Graphics: the game tunes itself, light at night, better effects |
+| 55% | Phase G | Graphics: the game tunes itself, light at night, better effects |
 | 75% | Phase S | Taking over a house: doors, boards, and nights that can go wrong |
 | 6% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
@@ -309,7 +309,10 @@ Chris's plan from Dec 28, 2026, in full in [GRAPHICS.md](GRAPHICS.md). In this o
 
 ### [ ] G.2 Light at night
 - **First part built Dec 28, 2026:** there is one lamp now, `land.lamp`, and it goes to the nearest fire. It costs 1 to 5 fps on Chris's laptop, lit or not. Taking it out of the picture and back stops the game for over ten seconds, so it is only ever moved and turned up or down.
-- [ ] Flashlight, headlights, campfires that light the ground (done), a faint cone in fog, a muzzle flash that lights things up. Three lamps for the whole game.
+- [ ] **Flashlight. Built Dec 28, 2026, waiting for Chris:** F, or hold down on the D-pad. You always have it, and there are no batteries. It comes a little after your eyes, and turns itself down for what is close. It is out in the truck, asleep and in the menu. A second lamp, `land.beam`, under the same rule. On Chris's laptop it cost nothing that could be told from the usual ups and downs, and loading takes the same time. Flying moved from F to O. Rules in `player/torch.ts`, tests in `tests/torch.test.ts`.
+- For Chris to decide: do the dead see your light? Not yet.
+- Known: it casts no shadows, so it also lights what is behind a wall.
+- [ ] Headlights (the same lamp), a faint cone in fog, a muzzle flash that lights things up. Campfires light the ground (done). Three lamps for the whole game.
 
 ### [ ] G.3 The list of 17
 - [x] Nine are running already
