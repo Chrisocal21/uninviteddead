@@ -9,8 +9,8 @@ export type Pose = { x: number; z: number; yaw: number };
 export const SIZE = { front: 2.76, back: -2.78, half: 0.98, tall: 1.75, frontAxle: 1.8, rearAxle: -1.3, wheelX: 0.82, wheel: 0.38 };
 /** The bed: its floor and sides over the ground, where it ends behind the cab, and how far out the tailgate lies when it is down. */
 export const BED = { floor: 0.61, rim: 1.09, cab: -0.66, gate: -2.6, down: -3.26, gateTop: 0.42 };
-/** Where it is when a new game starts: on the road by the old bridge, its tail toward you. */
-export const PARKED: Pose = { x: 107, z: -10, yaw: 0 };
+/** Where they are when a new game starts, each pulled over at the side of a road: on the way south out of town, west of the river, and by the farms in the far west. None is near where you wake up. */
+export const PARKED: Pose[] = [{ x: 75.7, z: 269.6, yaw: -0.36 }, { x: -208.1, z: 48.9, yaw: 0.71 }, { x: -531.1, z: 122.5, yaw: 1.64 }];
 
 export type Panel = 'hood' | 'left' | 'right' | 'tailgate';
 export const PANELS: Panel[] = ['hood', 'left', 'right', 'tailgate'];

@@ -88,9 +88,9 @@ function makeSkyMesh(night: Node<'color'>): SkyMesh {
   sky.rayleigh.value = 1.2;
   sky.mieCoefficient.value = 0.004;
   sky.mieDirectionalG.value = 0.8;
-  sky.cloudCoverage.value = 0.68;
+  sky.cloudCoverage.value = 0.42;
   sky.cloudSpeed.value = 0.00003;
-  const base = sky.material.colorNode as Node<'vec4'>;
+  const raw = sky.material.colorNode as Node<'vec4'>, base = vec3(raw.r, max(raw.g, raw.r.min(raw.b).add(max(raw.b.sub(raw.r), 0).mul(0.25))), raw.b); // the clouds came out faintly purple: green never so far under red and blue
   const dir = normalize(positionWorld.sub(cameraPosition));
   const glow = mix(1.6, 0.7, smoothstep(0, 0.6, max(dir.y, 0))); // paler near the horizon, deeper overhead
   // Looking at the sun: the air round it is many times brighter than the rest of the sky, and the disc tens of thousands of times. As they
@@ -98,7 +98,7 @@ function makeSkyMesh(night: Node<'color'>): SkyMesh {
   // slower, by `SKY_MORE` at most, in its own hue; the disc is a fixed step brighter, just enough for the bloom to put a small halo on it.
   const peak = max(max(base.r, base.g), max(base.b, 1e-4)), over = max(peak.sub(SKY_SOFT), 0);
   const eased = min(peak, SKY_SOFT).add(float(1).sub(exp(over.div(-SKY_MORE))).mul(SKY_MORE)), disc = smoothstep(200, 2000, peak).mul(SUN_DISC);
-  sky.material.colorNode = vec4(base.rgb.mul(eased.add(disc).div(peak)).add(night.mul(glow)), 1);
+  sky.material.colorNode = vec4(base.mul(eased.add(disc).div(peak)).add(night.mul(glow)), 1);
   return sky;
 }
 

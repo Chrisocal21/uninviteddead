@@ -22,13 +22,14 @@ const row = (elev: number, key: string, keyI: number, sky: string, ground: strin
 /**
  * The lighting table, keyed by sun elevation (degrees). The exposures are for the Valley's Neutral tone mapping, which keeps
  * the scene's own contrast: night needs about twice AgX's exposure to stay readable, and the low sun a little more to glow.
+ * Uninvited Dead: the low sun is gold here, not orange (it was #ff8c50 at 0): these woods are nearly all evergreens, and it turned them rust red.
  */
 const TABLE: Row[] = [
   row(-18, MOON_COLOR, 0.25, '#1c2a4a', '#0d1018', 0.35, 4.6, '#1a2236', 1),
   row(-8, MOON_COLOR, 0.2, '#2d3d66', '#151820', 0.4, 3.7, '#2a3350', 0.7),
-  row(-3, '#ff9a6a', 0.1, '#6f7fb0', '#3a3030', 0.5, 2.3, '#8a8aa8', 0.15),
-  row(0, '#ff8c50', 0.7, '#9fb0d0', '#5a4a3a', 0.55, 1.7, '#d8a888', 0),
-  row(5, '#ffb070', 1.6, '#b8c8e0', '#5a4a34', 0.5, 1.4, '#e4c8a8', 0),
+  row(-3, '#ffb38c', 0.1, '#6f7fb0', '#3a3030', 0.5, 2.3, '#8a8aa8', 0.15),
+  row(0, '#ffb07c', 0.7, '#9fb0d0', '#5a4a3a', 0.55, 1.7, '#d8a888', 0),
+  row(5, '#ffc896', 1.6, '#b8c8e0', '#5a4a34', 0.5, 1.4, '#e4c8a8', 0),
   row(15, '#ffe0b8', 2.4, '#c8daf0', '#56483a', 0.45, 1.1, '#c8d4dc', 0),
   row(40, '#fff4e5', 3.0, '#cfe3ff', '#5a4a30', 0.4, 1.0, '#b9c8cf', 0),
   row(65, '#fff4e5', 3.0, '#cfe3ff', '#5a4a30', 0.4, 1.0, '#b9c8cf', 0),
@@ -55,10 +56,10 @@ const scratchGrade: Grade = { ...NEUTRAL_GRADE, lift: [0, 0, 0], gamma: [1, 1, 1
 /** Below this sun elevation the moon takes over as the key light. */
 const MOON_BELOW = -3;
 /** Clear-air haze density per metre (the fog squares distance × density), and the extra the dawn mist adds. */
-const FOG_DENSITY = 0.00058, MIST_DENSITY = 0.00016;
+const FOG_DENSITY = 0.00032, MIST_DENSITY = 0.00016;
 
-/** Uninvited Dead: a damp, thinly clouded sky. Less from the sun, more from the whole sky, and quieter colours. */
-const DAMP = { key: 0.62, hemi: 1.75, saturation: 0.8, vibrance: 0 };
+/** Uninvited Dead: the clear, soft sun of Open Most Days, a touch quieter for the wet woods here. 1 everywhere is Open Most Days itself. */
+const DAMP = { key: 0.9, hemi: 1.45, saturation: 0.93, vibrance: 0.6 };
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** Each table colour parsed once, at load, so `lightingAt` never parses strings per call. */

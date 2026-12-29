@@ -5,7 +5,7 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 28, 2026
-**Now:** 8.1, the El Cajon: it opens and carries things. Built, waiting for Chris to see it in the game. Then, one at a time (Chris, Dec 28, 2026): the sun and sky from Open Most Days' last updates, and driving.
+**Now:** M.5, the sun and sky from Open Most Days. Built, waiting for Chris to see it in the game. Then, one at a time (Chris, Dec 28, 2026): starting a truck without a key and driving it (8.1b), then locks and lock picks (8.1c).
 **On hold:** fishing, hands (H.1b), playing together (H.4, not designed), [choosing a survivor, companions and communities](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md) (a later system, nothing built), and tasks 0.1 to 0.8.
 
 ## How far along
@@ -13,7 +13,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 | Done | Phase | What it is |
 |---|---|---|
 | 88% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD and menus |
-| 65% | Phase M | The map |
+| 67% | Phase M | The map |
 | 5% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
 | 30% | Phase 2 | Real neighbors |
@@ -148,6 +148,10 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
 - Also fixed: roads ran under buildings, trees grew on roads and against walls, hidden trees blocked the way on Low, bridge rails did not stop you. You can jump up on logs and rocks.
 - Roads redone (Dec 28, 2026): traced over the aerial photo and land survey instead of the Census lines, which were 3 to 8 m off. Buildings moved 2 m east and 3 m north to match. No road or gravel edge touches a building, and the map builder refuses to build one that does. Lane lines added.
 - Still to do: rain (Chris put it off, Dec 28, 2026)
+
+### [ ] M.5 The sun and sky from Open Most Days
+- **Who:** `[claude]`, built Dec 28, 2026, waiting for Chris to see it
+- A small soft sun in a clear blue sky, white clouds, thinner haze so the mountains show, a gold low sun, and light through the crops' leaves. The gray, damp look from before is nearly gone; `DAMP` in `lighting.ts` brings it back, for when rain comes.
 - **Done when:** Chris has walked it and said yes
 
 ### [ ] M.3 A real town
@@ -367,12 +371,14 @@ Still in the yard. Do not start until Phase 0 passes.
 ## Phase 8: The El Cajon
 
 - Chris, Dec 28, 2026: he wants the truck, its physics, and the doors, hood and tailgate opening. The model and the opening parts come from Open Most Days, the driving from Project Baja. See [MY_GAMES.md](MY_GAMES.md).
-- [ ] 8.1 Chris's own truck, slimmed down
-  - **Built Dec 28, 2026, waiting for Chris to see it:** parked by the old bridge. The doors, hood and tailgate open and shut. It is solid, you can climb in the bed, and it is saved with everything in it.
+- [x] 8.1 Chris's own truck, slimmed down
+  - **Merged by Chris, Dec 28, 2026.** He does not want one next to you at the start. There are three now, 288 to 645 m away: on the road south out of town, west of the river, and by the farms in the far west. Each has its own load. The doors, hood and tailgate open and shut. It is solid, you can climb in the bed, and it is saved with everything in it.
   - With the tailgate down, look at a place in the bed and press the search key. Farm goods go in wood crates, beer and soda in cases, everything else in packs. Bedrolls and whole animals go in as they are. The wheel goes through the choices.
   - Deer, boar and rabbits can be carried whole. Your hands are full then: no gun and no running with the big ones. Bears are too heavy.
   - Rules in `car/car.ts` and `car/bed.ts`, drawing in `car/carModel.ts`, `carView.ts` and `bedView.ts`, tests in `tests/truck.test.ts`. No badges on it.
-- [ ] 8.1b Driving it, from Project Baja
+- [ ] 8.1b Starting it and driving it, driving from Project Baja
+  - Chris, Dec 28, 2026: there is no key, so it needs something to start it. His idea is hot-wiring, in the style of the big open-world games. How it plays is not decided.
+- [ ] 8.1c Locks and lock picks: found or crafted, for locked places and trunks (Chris's idea, Dec 28, 2026, with a "maybe"). Not designed.
 - [ ] 8.2 Haul scrap in the bed
 - [ ] 8.3 The neighbors hear it
 

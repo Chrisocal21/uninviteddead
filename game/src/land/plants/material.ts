@@ -94,8 +94,11 @@ export function loadBarkSets(base = `${import.meta.env.BASE_URL}assets/textures/
 /** The light the leaves glow with when the key light shines through them. */
 export type PlantLight = { key: Node<'color'> & { value: Color }; keyDir: Node<'vec3'> & { value: Vector3 } };
 
+const WHITER = new Color();
 export function setPlantLight(l: PlantLight, s: LightState): void {
-  l.key.value.set(s.keyColor).multiplyScalar(s.keyIntensity);
+  l.key.value.set(s.keyColor);
+  // Uninvited Dead: nearer white than the sun itself, or the low sun turns the evergreens as rusty as autumn
+  const { r, g, b } = l.key.value, y = r * 0.2126 + g * 0.7152 + b * 0.0722; l.key.value.lerp(WHITER.setRGB(y, y, y), 0.55).multiplyScalar(s.keyIntensity);
   l.keyDir.value.set(s.keyDir.x, s.keyDir.y, s.keyDir.z);
 }
 

@@ -37,3 +37,4 @@
 | Dec 28, 2026 | Menus redone after Chris saw them: a slow film from high over the land, a worn letterpress title, no hands. He asked for a tagline that feels more like zombie survival; Claude put in "They know where you live." and it waits for his yes. |
 | Dec 28, 2026 | Chris approved the menus and they were merged. |
 | Dec 28, 2026 | The El Cajon came over from Open Most Days on the branch `el-cajon`: doors, hood and tailgate open, the bed carries crates, cases, packs, bedrolls and whole animals, and it is all saved. Chris's logo went on the title, pause and Credits pages. Waiting for Chris to see it. |
+| Dec 28, 2026 | The El Cajon and the logo were merged. On the branch `sun-and-sky`: the clear sky and soft sun of Open Most Days, and three trucks parked around the map instead of one beside you. Waiting for Chris to see it. |
