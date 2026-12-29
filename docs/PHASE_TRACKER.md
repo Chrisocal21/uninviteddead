@@ -253,6 +253,9 @@ Chris played the core loop: "it needs to be 100% more polished". One step at a t
   - **Started Dec 29, 2026, on `cooking`:** 12 recipes, what can stand in for what, four buffs, and how food goes from raw to burnt. Tests in `tests/recipes.test.ts`. The game does not use them yet.
   - Duet's `claude/small-fixes` is joined into this branch. Chris still has to do the F9 check.
 - [ ] **3. Crafting by hand:** a menu that feels like making something with your hands, not a list.
+  - **First part built Dec 29, 2026, on `cooking`:** a Crafting tab of its own (K), with pictures and what each thing takes against what you have. It used to be a row of buttons under the pack. Laying the parts out by hand waits for the new look.
+  - The build menu (B) now opens without a hammer, so you can look and mark out. Putting it up still takes one. The Mods tab shows on the live site too until release: set `TESTING` in `main.ts` to false then.
+  - The new look of all menus: [MENU_LOOK_BRIEF.md](MENU_LOOK_BRIEF.md) for ChatGPT.
 - [ ] **4. Boxes, benches and the like close up,** the same way as the cooking screen.
 - [ ] **5. Fishing:** a tackle menu where you see that you have everything you need.
 - [ ] **6. Hunting:** the same and more.

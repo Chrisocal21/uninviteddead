@@ -14,7 +14,7 @@ import { createCamping } from './camp/campingView';
 import { createBedrolls } from './camp/bedrollView';
 import { VARIANTS } from './land/plants/species';
 import { STEW, canStew, cook, stew, toCook } from './camp/cooking';
-import { RECIPES, RECIPE_IDS, canCraft, craft, lacks } from './camp/craft';
+import { RECIPES, RECIPE_IDS, canCraft, craft, type Recipe as Handmade, type RecipeId } from './camp/craft';
 import { STUB, STUMP, FALLS, chops, felled, logsIn, stumpKey, treeKey, under } from './camp/felling';
 import { createFelling, type Down } from './camp/fellingView';
 import { HANDFULS, bears, berryKey } from './camp/berries';
@@ -121,7 +121,7 @@ import { createThumbs, takePictures } from './hud/thumbs';
 import { loadLight, propOf } from './gun/props';
 import { MEALS, mouthful, useFor } from './player/meal';
 import { roadEnds } from './menu/region';
-import { createCardPage, createGearPage, createGoalsPage, createMapPage, createTestPage, createWhoPage } from './menu/pages';
+import { createCardPage, createCraftPage, createGearPage, createGoalsPage, createMapPage, createTestPage, createWhoPage } from './menu/pages';
 import './style.css';
 
 /** The place you are in. Only its own file is fetched. */
@@ -151,7 +151,8 @@ const full = createFull(() => settings.ways.full === 'on'); settings.onFull(() =
 /** What you last used, for hints that name a button. */
 const hands = { pad: false, sony: false };
 /** The test tools: always while working on the game, and on the live site with ?test in the address. */
-const TESTING = import.meta.env.DEV || ask.has('test');
+/** The mod menu is there for everybody until the game is let out (Chris wants it hidden then). Its two keys are only for testing. */
+const TESTING = true, TEST_KEYS = import.meta.env.DEV || ask.has('test');
 /** Into the world. Set once there is one. */
 let enter = () => {};
 const again = () => location.assign(location.pathname + (ask.has('test') ? '?test' : '')), menu = createMenu(cover, { play: () => (menu.started || menu.kept ? enter() : menu.choose()), fresh: () => { try { erase(localStorage); } catch { /* nothing was kept */ } again(); }, quit: again }, TESTING);
@@ -255,6 +256,7 @@ async function main() {
     mark: () => sounds.scuff(), tick: () => sounds.click(), done: done_, holds: (what) => on(what === 'put' ? 'fire' : 'search'),
     stock: () => { const all = stores(); return { plank: all.reduce((n, p) => n + p.count('plank'), 0), nails: all.reduce((n, p) => n + p.count('nails'), 0) }; },
     pay: (c) => { const all = stores(), take = { plank: c.plank, nails: c.nails }, ids = ['plank', 'nails'] as const; if (ids.some((id) => all.reduce((n, p) => n + p.count(id), 0) < take[id])) return false; for (const id of ids) for (const p of all) while (take[id] > 0 && p.take(id)) take[id]--; return true; },
+    tool: () => pack.count('hammer') > 0 || (!friend.trek && friend.mind.pack.count('hammer') > 0),
     helper: () => (friend.mind.met && !friend.trek && !friend.aboard && friend.mind.down === null && Math.hypot(friend.walker.x - player.x, friend.walker.z - player.z) < 45 ? NAME : null),
     manned: (p) => [player, ...(friend.trek ? [] : [friend.walker]), ...horde.all.filter((k) => k.here && k.mind.state !== 'dead').map((k) => k.walker)].some((w) => overIt(p, w.x, w.z, 0.33) && (p.kind === 'foundation' ? p.y - w.y > 0.5 : p.kind === 'floor' || p.kind === 'slope' || p.kind === 'ridge' ? w.y < p.y - 0.1 && w.y > p.y - 1.9 : Math.abs(w.y - p.y) < 2)),
   });
@@ -953,7 +955,7 @@ async function main() {
   };
   const goal = () => (down || asleep ? null : task(pack, { health, food: needs.food, water: needs.water, hour: land.clock.hour, loaded: arms.ammo.pistol + arms.ammo.shotgun, camp: rolls.length > 0, bag: ((b) => b && whereTo(player, b))(lastBag(bags)), house: mine_() ? '' : ((s) => s && whereTo(player, heart(s)))(nearestHome(homes, insides, player)), fort: { up: boarded(), eve: eve() }, sick: needs.sick > 0, goal: aim() }, { eat: keyFor('eat'), medicine: keyFor('medicine'), make: keyFor('make') }));
   const readings = (dt: number) => {
-    hud.show(true);
+    hud.show(true); const tip = hands.pad ? '' : [['build', 'Build'], ['craft', 'Craft'], ['pack', 'Pack'], ['map', 'Map']].map(([a, t]) => `${keyFor(a as Action)}  ${t}`).join('     '); if ($('tips').textContent !== tip) $('tips').textContent = tip;
     const { food, water, energy, winded } = needs, { hour } = land.clock;
     hud.update(dt, {
       yaw: player.yaw, x: player.x, y: player.y, z: player.z, health, energy, winded, food, water, day: day(), hour, eve: eve(), bag: lastBag(bags), house: mine_() ? null : ((s) => s && { ...heart(s), y: s.floor })(nearestHome(homes, insides, player)),
@@ -1157,7 +1159,7 @@ async function main() {
     const meal = using.now && remedy && (using.now.what === 'eat' || using.now.what === 'drink') ? MEALS[remedy] : undefined;
     if (meal) { if (mouthful(meal.way, at_, using.now!.k)) { if (using.now!.what === 'drink') sounds.gulp(); else sounds.bite(!!meal.crisp); } at_ = using.now!.k; }
     if (done) (done === 'search' || done === 'board' ? found : patched)();
-    if (waysDrawn.swing(filming() ? null : using.now?.what === 'board' ? using.now.k : built!.on && !using.now ? 0.5 + 0.25 * (built!.blow ?? 0) : null, camera) && !built!.on) { sounds.nail(); hammered = performance.now() + 700; feel.kick(0.004, 0); }
+    if (waysDrawn.swing(filming() ? null : using.now?.what === 'board' ? using.now.k : built!.on && !using.now && (built!.free || pack.count('hammer')) ? 0.5 + 0.25 * (built!.blow ?? 0) : null, camera) && !built!.on) { sounds.nail(); hammered = performance.now() + 700; feel.kick(0.004, 0); }
     up = busy ? 0 : Math.min(1, up + dt / RAISE);
     const aiming = wants.aim && !blade && !down && arms.reloading === null && arms.bashing === null && !busy && tucked < 0.5;
     if (wants.fire) early = EARLY;
@@ -1226,13 +1228,12 @@ async function main() {
     if (built!.on) return built!.close();
     if (ride || fly || down || asleep || fitting || using.now) return;
     if (carry) return say2(`Set the ${NATURE[carry.kind].name} down first`);
-    if (!built!.free && !pack.count('hammer')) return say2('You need a hammer to build');
     built!.open(player.yaw); stays.aim = false; stays.lean = 0;
   };
   /** What the buttons do while you build. False: they do what they always do. */
   const builds = (a: Action, code: string): boolean => {
     const b = built!; if (!b.on) return false;
-    if (a === 'fire') b.put(); else if (a === 'aim') b.down(); else if (a === 'reload') b.menu(); else if (a === 'swap') b.turn(code === 'WheelUp' ? -1 : 1); else if (b.book) { if (a === 'leanLeft' || a === 'melee') b.page(-1); else if (a === 'leanRight' || a === 'heal') b.page(1); else return a !== 'pack' && a !== 'map'; }
+    if (a === 'fire') b.put(); else if (a === 'aim') b.down(); else if (a === 'reload') b.menu(); else if (a === 'swap') b.turn(code === 'WheelUp' ? -1 : 1); else if (b.book) { if (a === 'leanLeft' || a === 'melee') b.page(-1); else if (a === 'leanRight' || a === 'heal') b.page(1); else return a !== 'pack' && a !== 'map' && a !== 'craft'; }
     else if (a === 'make') b.snap(); else if (a === 'bash') b.copy(); else if (a === 'search') return b.plans.length > 0 && b.hammer(camera.position);
     else if (a === 'leanLeft' || (a === 'melee' && !code)) b.skin(); else if (a === 'leanRight' || (a === 'heal' && !code)) b.paint(); else return a === 'melee' || a === 'pistol' || a === 'shotgun';
     return true;
@@ -1267,8 +1268,8 @@ async function main() {
     if (a === 'light' && !ride && !down && !asleep && !fly && !fitting) { torch.flick(); sounds.click(); }
     if (a === 'call' && !down && !asleep && !fly) { if (canTalk()) pressing.start(a); else say2(order()); }
     if (a === 'double') double();
-    if ((a === 'map' || a === 'pack') && !down && !asleep) { menu.want(a === 'map' ? 'map' : 'gear', a === 'map' ? '' : '#gear .cell:not(.empty)'); pause(); keyed = true; }
-    if (MODS.includes(a) && !TESTING) return;
+    if ((a === 'map' || a === 'pack' || a === 'craft') && !down && !asleep) { menu.want(a === 'map' ? 'map' : a === 'craft' ? 'craft' : 'gear', a === 'map' ? '' : a === 'craft' ? '#craft .tile.on' : '#gear .cell:not(.empty)'); pause(); keyed = true; }
+    if (MODS.includes(a) && !TEST_KEYS) return;
     if (a === 'travel') goTo((placed = (placed + 1) % STOPS.length));
     if (a === 'later') land.setHour((land.clock.hour + 3) % 24);
   };
@@ -1276,9 +1277,9 @@ async function main() {
     if (writing(e.target) && e.code !== 'Tab') return; // a label
     if (settings.binds.speed.includes(e.code) && e.code) { e.preventDefault(); if (!e.repeat) meter.test(); return; }
     if (!playing()) { // the key that opened your pack or the map shuts it, and so does Esc
-      const a = actionOf(settings.binds, e.code), own = (a === 'pack' && menu.at === 'gear') || ((a === 'pack' || a === 'search' || (a === 'call' && opened === 'mate')) && atOpened()) || (a === 'map' && menu.at === 'map');
+      const a = actionOf(settings.binds, e.code), own = (a === 'pack' && menu.at === 'gear') || (a === 'craft' && menu.at === 'craft') || ((a === 'pack' || a === 'search' || (a === 'call' && opened === 'mate')) && atOpened()) || (a === 'map' && menu.at === 'map');
       if (menu.started && !e.repeat && !e.defaultPrevented && !e.ctrlKey && !e.altKey && !e.metaKey && (own || ((keyed || document.fullscreenElement) && e.code === 'Escape'))) { e.preventDefault(); enter(); }
-      else if (menu.started && !e.repeat && !e.defaultPrevented && (a === 'pack' || a === 'map') && ['map', 'gear', 'stash', 'mate'].includes(menu.at ?? '')) { e.preventDefault(); menu.turn(a === 'pack' ? 'gear' : 'map'); }
+      else if (menu.started && !e.repeat && !e.defaultPrevented && (a === 'pack' || a === 'map' || a === 'craft') && ['map', 'gear', 'craft', 'stash', 'mate'].includes(menu.at ?? '')) { e.preventDefault(); menu.turn(a === 'pack' ? 'gear' : a); }
       return;
     }
     if (e.code === 'Escape') { e.preventDefault(); return pause(); } // only without the mouse: with it, the browser lets go by itself
@@ -1376,21 +1377,28 @@ async function main() {
   ] }), TOWNS[HERE]);
   menu.fill('map', { show: chart.show, stick: chart.pan, zoom: chart.zoom });
   menu.fill('goals', createGoalsPage($('goals'), () => { aim(); return { done: done_, now: nextGoal(done_), hordes, day: day(), extra: extraPlaces(hordes) }; }));
-  menu.fill('gear', createGearPage($('gear'), thumbs, () => ({ stacks: pack.stacks, places: pack.places, keys: { eat: keyFor('eat'), medicine: keyFor('medicine') }, note: `Pick food, medicine or a blade to use it. ${hands.pad ? padName('B', hands.sony) : `${keyFor('pack')} or Esc`} to go back.`, use: useOne, makes: [
-    { label: 'Campfire', needs: soFar(pack, FIRE_NEEDS), ready: has(pack, FIRE_NEEDS), act: makeFire },
-    { label: 'Bedroll', needs: makings(pack), ready: canMake(pack), act: makeRoll },
-    { label: 'Cans on a string', needs: soFar(pack, CANS_NEED), ready: has(pack, CANS_NEED), act: makeCans },
-    { label: 'Storage box', needs: `${soFar(pack, BOX_NEEDS)}${pack.count('hammer') ? '' : ', and a hammer'}`, ready: has(pack, BOX_NEEDS) && pack.count('hammer') > 0, act: makeBox },
-    ...RECIPE_IDS.map((id) => ({ label: RECIPES[id].label, needs: lacks(pack, id), ready: canCraft(pack, id), act: () => { const { made, say } = craft(pack, id); if (made) { sounds.scuff(); if (id === 'planks') did('planks'); } return say; } })),
-  ],
+  menu.fill('gear', createGearPage($('gear'), thumbs, () => ({ stacks: pack.stacks, places: pack.places, keys: { eat: keyFor('eat'), medicine: keyFor('medicine') }, note: `Pick food, medicine or a blade to use it. ${hands.pad ? padName('B', hands.sony) : `${keyFor('pack')} or Esc`} to go back.`, use: useOne,
     held: [['Pistol', `${arms.ammo.pistol} loaded, ${arms.spare.pistol} spare`], ['Shotgun', `${arms.ammo.shotgun} loaded, ${arms.spare.shotgun} spare`], ['To hit with', pack.blades().map((b) => MELEE[b].name).join(', ') || 'Only the gun in your hand']] })));
+  const stills = await takePictures(renderer, (['campfire', 'storage_chest'] as const).map((n): [string, Object3D] => { const g = new Group(), one = camps.copy(n)!; one.position.set(0, 0, 0); one.rotation.set(0.45, -0.6, 0); g.add(one); return [n, g]; }));
+  menu.fill('craft', createCraftPage($('craft'), () => {
+    const need = (n: Partial<Record<ItemId, number>>) => (Object.entries(n) as [ItemId, number][]).map(([id, k]) => ({ name: ITEMS[id].name, pic: thumbs.css(id), need: k, have: pack.count(id) })), tool = (id: ItemId) => ({ name: ITEMS[id].name, pic: thumbs.css(id), need: 1, have: pack.count(id), tool: true });
+    const about: Record<RecipeId, string> = { planks: 'Split your logs into boards. It cuts every log you carry.', bandage: 'Old clothes, torn into strips. They stop a wound from getting worse.', rod: 'A straight branch, a cord and a bent nail. Stand at deep water to use it.' }, group: Record<RecipeId, string> = { planks: 'For building', bandage: 'For you', rod: 'For food' };
+    return [
+      { id: 'fire', label: 'Campfire', group: 'For camp', about: 'Cook on it, boil water, and keep warm. It is lit where you stand.', pic: stills.get('campfire') ?? null, needs: need(FIRE_NEEDS), ready: has(pack, FIRE_NEEDS), act: makeFire },
+      { id: 'roll', label: 'Bedroll', group: 'For camp', about: `Sleep and save anywhere. ${keyFor('make')} lays it out.`, pic: thumbs.css('bedroll'), needs: need({ branch: 4, fiber: 8 }), ready: canMake(pack), act: makeRoll },
+      { id: 'cans', label: 'Cans on a string', group: 'For camp', about: 'They rattle when the dead come near your bedroll.', pic: thumbs.css('can'), needs: need(CANS_NEED), ready: has(pack, CANS_NEED), act: makeCans },
+      { id: 'box', label: 'Storage box', group: 'For camp', about: 'Holds 24 kinds of things, with a label you write yourself. It stands in front of you.', pic: stills.get('storage_chest') ?? null, needs: [...need(BOX_NEEDS), tool('hammer')], ready: has(pack, BOX_NEEDS) && pack.count('hammer') > 0, act: makeBox },
+      ...RECIPE_IDS.map((id) => { const it: Handmade = RECIPES[id], any = it.any, best = any?.of.find((i) => pack.count(i)) ?? any?.of[0];
+        return { id, label: it.label, group: group[id], about: about[id], pic: thumbs.css(it.gives.id), needs: [...need(it.needs), ...(any ? [{ name: any.name.replace(/^a /, '').replace(/^./, (c) => c.toUpperCase()), pic: thumbs.css(best!), need: 1, have: any.of.reduce((n, i) => n + pack.count(i), 0) }] : []), ...(it.tool ? [tool(it.tool)] : [])], ready: canCraft(pack, id), act: () => { const { made, say } = craft(pack, id); if (made) { sounds.scuff(); if (id === 'planks') did('planks'); } return say; } }; }),
+    ];
+  }));
   /** Something left your pack: if it was in your hand, the pistol takes its place. */
   /** Takes what fits. The rest lies at your feet, not lost. True if all of it fitted. */
   const take = (stacks: Stack[]): boolean => { const rest = stacks.map((s) => ({ ...s, n: pack.add(s) })).filter((s) => s.n > 0); if (!rest.length) return true; spill(bags, rest, { x: player.x, y: player.y, z: player.z }); bagsDrawn.show(bags); return false; }, FULL_ = '. Your pack is full, so the rest is at your feet';
   const letGo = () => { if (!isGun(arms.id) && !pack.count(arms.id)) arms.id = 'pistol'; sounds.scuff(); };
   menu.fill('stash', createCardPage($('stash'), () => {
     const s = mine_(), near = nearestHome(homes, insides, player), box = opened === 'house' ? null : opened === 'mate' ? boxHere() : opened ?? boxHere(), kept = box?.pack ?? (s && homes.get(homeKey(s))!);
-    if (!kept) return { title: near ? homeName(near) : 'Nothing to open here', text: `${near ? `Your things are safe there, ${whereTo(player, heart(near))}. Go inside to get at them. ` : 'Shut the doors of a house and sleep there until morning. Then it is yours, and its cupboards keep your things. '}You can also make storage boxes on the Pack tab, and put them wherever you like.`, facts: [], groups: [] };
+    if (!kept) return { title: near ? homeName(near) : 'Nothing to open here', text: `${near ? `Your things are safe there, ${whereTo(player, heart(near))}. Go inside to get at them. ` : 'Shut the doors of a house and sleep there until morning. Then it is yours, and its cupboards keep your things. '}You can also make storage boxes on the Crafting tab, and put them wherever you like.`, facts: [], groups: [] };
     const moved = (n: number, did: string, none: string) => { if (!n) return none; letGo(); return `${did} ${n} ${n === 1 ? 'thing' : 'things'}`; };
     return { title: box ? boxName(box) : homeName(s!), text: 'What you keep here stays here when you die.', facts: [],
       ...(box ? { label: { value: box.label, most: LETTERS, set: (v: string) => { box.label = written(v); boxesDrawn.show(boxes); return boxName(box); }, guess: () => { const was = nameFor(kept.stacks); if (was) box.label = was; boxesDrawn.show(boxes); return was ? '' : 'There is nothing in it yet'; } } } : {}),

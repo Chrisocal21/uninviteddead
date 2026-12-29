@@ -10,7 +10,7 @@ const ABOUT: Record<Kind, string> = {
   foundation: 'Everything stands on this. It levels out a slope.', wall: 'Stands on the edge of a floor, or on another wall.', window: 'Light, and a way to look out. The dead can climb in once the glass is gone.', door: 'Your way in. Shut it behind you.',
   floor: 'Lies on walls, and goes on past them.', stairs: 'Up one storey. Leave the square over it open.', slope: 'Keeps the rain off. It lies on walls and leans against the next one.', ridge: 'The top of a roof, sloping both ways.',
 };
-export type CatalogueNow = { plan: Pick; recent: Pick[]; /** What it takes to learn it, or null. */ lock(kind: Kind, mat: number): string | null; paintLock: string | null; have: { plank: number; nails: number }; free: boolean; keys: { pick: string; shut: string; scroll: string } };
+export type CatalogueNow = { plan: Pick; recent: Pick[]; /** What it takes to learn it, or null. */ lock(kind: Kind, mat: number): string | null; paintLock: string | null; have: { plank: number; nails: number }; free: boolean; /** What you lack to build at all. */ note: string; keys: { pick: string; shut: string; scroll: string } };
 
 export function createCatalogue(root: HTMLElement, o: { now(): CatalogueNow; pick(p: Pick): void; /** A small sound: the pointer is on another one. */ tick(): void }) {
   let on = false, page = 0, pics: Sheet<string> | null = null, over: Element | null = null, x = 0, y = 0;
@@ -36,7 +36,7 @@ export function createCatalogue(root: HTMLElement, o: { now(): CatalogueNow; pic
   };
   const show = () => {
     const now = o.now(), top = root.querySelector('.goods')?.scrollTop ?? 0; root.replaceChildren(); over = null;
-    const head = make('header', root); make('h2', head, 'Lumber and building supply'); make('p', head, 'Pick a piece, then put it where you look');
+    const head = make('header', root); make('h2', head, 'Lumber and building supply'); make('p', head, now.note || 'Pick a piece, then put it where you look', now.note ? 'learn' : '');
     const nav = make('nav', root); PAGES.forEach(([name], i) => { const b = make('button', nav, name, i === page ? 'on' : ''); b.type = 'button'; b.tabIndex = -1; b.dataset.page = String(i); });
     const goods = make('div', root, '', 'goods');
     if (!page && now.recent.length) { make('h3', goods, 'You used these last'); const row = make('div', goods, '', 'row'); for (const p of now.recent) tile(row, p, now); }

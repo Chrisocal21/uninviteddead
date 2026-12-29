@@ -107,18 +107,40 @@ function cells(grid: HTMLElement, thumbs: Thumbs, stacks: Stack[], places: numbe
   }
 }
 
-export type GearNow = { stacks: Stack[]; places: number; /** What is in your hands and the guns. */ held: [string, string][]; note: string; /** What the keys are called now. */ keys: { eat: string; medicine: string }; /** What you could make: what there is of it so far, and making it. */ makes: { label: string; needs: string; ready: boolean; act(): string }[]; /** You picked one: it is used, or held. Why not, or ''. */ use(s: Stack): string };
+export type GearNow = { stacks: Stack[]; places: number; /** What is in your hands and the guns. */ held: [string, string][]; note: string; /** What the keys are called now. */ keys: { eat: string; medicine: string }; /** You picked one: it is used, or held. Why not, or ''. */ use(s: Stack): string };
 export function createGearPage(root: HTMLElement, thumbs: Thumbs, look: () => GearNow) {
   const show = (said = '') => again(root, () => {
-    const { stacks, places, held, note, keys, makes, use } = look();
+    const { stacks, places, held, note, keys, use } = look();
     const bar = make('dl', root, '', 'facts'); for (const [k, v] of held) { const d = make('div', bar); make('dt', d, k); make('dd', d, v); }
     make('h3', root, `Pack, ${stacks.length} of ${places} places used`);
     const grid = make('div', root, '', 'bag'), more = make('p', root, '', 'more'), tell = (s: Stack | null) => { more.textContent = s ? `${about(s, keys)}${ITEMS[s.id].kind === 'melee' || 'heals' in ITEMS[s.id] || 'feeds' in ITEMS[s.id] || 'wets' in ITEMS[s.id] ? ' Pick it to use this one now.' : ''}` : said || note; };
     cells(grid, thumbs, stacks, places, tell, (i) => { const no = use(stacks[i]); if (no) more.textContent = no; }); tell(null);
-    make('h3', root, 'Make'); const row = make('div', root, '', 'makes'); for (const m of makes) { const b = press(row, '', () => show(m.act())); make('b', b, m.label); make('span', b, m.needs); b.classList.toggle('ready', m.ready); }
     more.setAttribute('role', 'status');
   });
   return { show: () => show() };
+}
+
+/** Something you can make by hand. `pic`: the CSS of its picture. */
+export type Craftable = { id: string; label: string; group: string; about: string; pic: string | null; needs: { name: string; pic: string | null; need: number; have: number; /** You keep it. */ tool?: boolean }[]; ready: boolean; act(): string };
+/** The crafting page: everything you know how to make on the left, and on the right what goes into the one you look at. */
+export function createCraftPage(root: HTMLElement, look: () => Craftable[]) {
+  let at = '', said = '';
+  const picture = (into: HTMLElement, css: string | null, cls: string) => { const i = make('i', into, '', cls); if (css) i.style.background = css; };
+  const show = () => again(root, () => {
+    const all = look(), now = all.find((c) => c.id === at) ?? all.find((c) => c.ready) ?? all[0]; at = now.id;
+    const page = make('div', root, '', 'handbook'), left = make('div', page, '', 'known'), right = make('div', page, '', 'one');
+    const head = make('header', left); make('h2', head, 'Made by hand'); make('p', head, `${all.filter((c) => c.ready).length} of ${all.length} you can make right now`);
+    for (const g of new Set(all.map((c) => c.group))) {
+      const part = make('section', left), row = (make('h3', part, g), make('div', part, '', 'row'));
+      for (const c of all) if (c.group === g) { const b = press(row, '', () => { at = c.id; said = ''; show(); }); b.className = `tile${c.ready ? ' ready' : ''}${c === now ? ' on' : ''}`; b.setAttribute('aria-pressed', String(c === now)); picture(b, c.pic, ''); make('span', b, c.label); if (c.ready) make('em', b, 'Ready'); }
+    }
+    picture(right, now.pic, 'big'); make('h2', right, now.label); make('p', right, now.about);
+    make('h3', right, 'It takes'); const list = make('ul', right);
+    for (const n of now.needs) { const ok = n.have >= n.need, li = make('li', list, '', ok ? 'ok' : 'short'); picture(li, n.pic, ''); make('span', li, n.name); make('b', li, n.tool ? (ok ? 'You have it' : 'You need one') : `${n.have} of ${n.need}`); }
+    const go = press(right, now.ready ? `Make ${now.label.toLowerCase()}` : 'Something is missing', () => { said = now.act(); show(); }); go.className = 'go'; go.disabled = !now.ready;
+    make('p', right, said, 'said').setAttribute('role', 'status');
+  });
+  return { show: () => { said = ''; show(); } };
 }
 
 /** Everything there is to do, and what you have done. */

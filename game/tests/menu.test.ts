@@ -17,7 +17,7 @@ describe('the pause menu', () => {
   it('says how old your save is', () => { expect(saveLine({ started: true, hours: 10, now: 13.5 })).toContain('3 hours ago'); expect(saveLine({ started: true, hours: 10, now: 11 })).toContain('1 hour ago'); expect(saveLine({ started: true, hours: 10, now: 10.4 })).not.toContain('ago'); expect(saveLine({ started: true, hours: null, now: 10 })).toMatch(/Not saved yet/); });
 });
 describe('the pause menu\'s tabs', () => {
-  it('open on the map, and only show the test tools to somebody testing', () => { expect(tabs(false)).toEqual(['map', 'goals', 'gear', 'stash', 'mate', 'settings', 'keys']); expect(tabs(true).at(-1)).toBe('tools'); for (const t of tabs(true)) expect(PAGES[t]).toBeTruthy(); });
+  it('open on the map, and only show the test tools to somebody testing', () => { expect(tabs(false)).toEqual(['map', 'goals', 'gear', 'craft', 'stash', 'mate', 'settings', 'keys']); expect(tabs(true).at(-1)).toBe('tools'); for (const t of tabs(true)) expect(PAGES[t]).toBeTruthy(); });
   it('leave only Resume and Quit in the list', () => { expect(entries({ started: true, saved: true }).map((e) => e.id)).toEqual(['play', 'quit']); });
   it('say what a thing is good for', () => { const k = { eat: '4', medicine: '5' }; expect(about({ id: 'soda', n: 2 }, k)).toBe('Warm soda, 2 of them. Gives back 6 food, 30 water. 4 uses the best one for you.'); expect(about({ id: 'kit', n: 1 }, k)).toContain('80 health. 5 uses'); expect(about({ id: 'raw', n: 1 }, k)).toContain('campfire'); expect(about({ id: 'cap', n: 1 }, k)).toBe('Ball cap.'); });
 });

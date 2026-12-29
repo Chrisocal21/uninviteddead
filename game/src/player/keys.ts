@@ -7,7 +7,7 @@ export const ACTIONS = {
   leanLeft: ['Lean left', 'KeyQ', ''], leanRight: ['Lean right, get out of the truck', 'KeyE', ''],
   fire: ['Fire, swing', 'Mouse0', ''], aim: ['Aim', 'Mouse2', ''], bash: ['Hit with the gun', 'KeyV', 'Mouse1'], reload: ['Reload', 'KeyR', ''],
   swap: ['Next weapon', 'WheelDown', 'WheelUp'], pistol: ['Pistol', 'Digit1', ''], shotgun: ['Shotgun', 'Digit2', ''], melee: ['Knife or hatchet', 'Digit3', ''], eat: ['Eat or drink', 'Digit4', ''], medicine: ['Use medicine', 'Digit5', ''],
-  search: ['Search, gather, cook, drink, save, sleep, get in the truck', 'KeyG', ''], heal: ['Whatever you need most', 'KeyH', ''], pack: ['Open and close your pack', 'Tab', ''], make: ['Make, lay out, roll up a bedroll', 'KeyX', ''], build: ['Build with your hammer', 'KeyB', ''], double: ['Show your double', '', ''],
+  search: ['Search, gather, cook, drink, save, sleep, get in the truck', 'KeyG', ''], heal: ['Whatever you need most', 'KeyH', ''], pack: ['Open and close your pack', 'Tab', ''], craft: ['Open and close crafting', 'KeyK', ''], make: ['Make, lay out, roll up a bedroll', 'KeyX', ''], build: ['Build with your hammer', 'KeyB', ''], double: ['Show your double', '', ''],
   behind: ['Look behind while you drive', '', ''], map: ['Open and close the map', 'KeyM', ''],
   travel: ['Go to the next place', 'KeyN', ''], later: ['Three hours later', 'KeyT', ''], speed: ['Speed test', 'F9', ''],
 } as const;
