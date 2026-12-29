@@ -10,12 +10,12 @@ import type { Landscape } from '../land';
 import { PLANT_KINDS, TREE_KINDS } from '../land/plants/species';
 import { INSTANCE_STRIDE, type Pt } from '../land/valley/types';
 import { LAYERS, type Layer } from '../world/kit';
-import { TILT, onMap } from './rules';
+import { ACROSS, TILT, onMap } from './rules';
 import { snap } from './snap';
 
 const SIZE = 1600, HALF = SIZE / 2, CELLS = 400, PAINT = 2560;
-/** Pixels to a metre in the picture, how wide each piece of it is (px), and how many metres the round map shows across. */
-const FINE = 1.6, PIECE = 1280, ACROSS = 160;
+/** Pixels to a metre in the picture, and how wide each piece of it is (px). */
+const FINE = 1.6, PIECE = 1280;
 const NIGHT = '#141b1c';
 
 type RGB = [number, number, number];
