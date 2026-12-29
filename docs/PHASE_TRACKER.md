@@ -5,7 +5,7 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 28, 2026
-**Now:** H.18, hold for the companion's menu. Built on the branch `companion-menu`, waiting for Chris. Doors (S.1), the pause menu with tabs (H.16) and the test tools (H.17) are merged. Next: the companion's own pack (H.19), planned in [COMPANION_AND_FOOD.md](COMPANION_AND_FOOD.md). G.1 (the game tunes its own graphics) and the controller (H.13) are merged; Chris has not said yet how either does on his gaming PC or with a real controller. Next, in the order Claude recommends in [WHATS_NEXT.md](WHATS_NEXT.md): quick wins if Chris picks any, taking over a house (Phase S), light at night (G.2), the map with the expansion view (M.6), the companion at the wheel (H.15), the tailgate workbench (8.6), a hidden trader (5.8). The companion's loot trips and jobs (H.14), and locks and lock picks (8.1c), can go in anywhere.
+**Now:** M.6, the full window map with the view of where the game could grow. Built on the branch `big-map`, waiting for Chris. The companion's hold menu (H.18), doors (S.1), the pause menu with tabs (H.16) and the test tools (H.17) are merged. Next: the companion's own pack (H.19), planned in [COMPANION_AND_FOOD.md](COMPANION_AND_FOOD.md). G.1 (the game tunes its own graphics) and the controller (H.13) are merged; Chris has not said yet how either does on his gaming PC or with a real controller. Next, in the order Claude recommends in [WHATS_NEXT.md](WHATS_NEXT.md): quick wins if Chris picks any, taking over a house (Phase S), light at night (G.2), the map with the expansion view (M.6), the companion at the wheel (H.15), the tailgate workbench (8.6), a hidden trader (5.8). The companion's loot trips and jobs (H.14), and locks and lock picks (8.1c), can go in anywhere.
 **On hold:** fishing, hands (H.1b), playing together (H.4, not designed), [choosing a survivor and communities](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md) (a later system, nothing built; only the first companion was moved up, as H.14), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
 
 ## How far along
@@ -13,7 +13,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 | Done | Phase | What it is |
 |---|---|---|
 | 85% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD, menus, controller and test tools |
-| 65% | Phase M | The map |
+| 68% | Phase M | The map |
 | 45% | Phase G | Graphics: the game tunes itself, light at night, better effects |
 | 10% | Phase S | Taking over a house: doors, boards, and nights that can go wrong |
 | 6% | Phase 0 | Prove the trap maze is fun |
@@ -255,7 +255,10 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
 - Or separate places joined by the road, with a short loading screen between. Recommended for anywhere further out.
 
 ### [ ] M.6 The map you open
-- A 3D model of the land on a survival map, with a switch that shows where the game could grow (Chris, Dec 28, 2026). Notes in [WHATS_NEXT.md](WHATS_NEXT.md). Not started. Covers 5.6.
+- A 3D model of the land on a survival map, with a switch that shows where the game could grow (Chris, Dec 28, 2026). Notes in [WHATS_NEXT.md](WHATS_NEXT.md). Covers 5.6.
+- [ ] Chris has seen it
+- **Built Dec 28, 2026:** the map fills the whole window. A button, Where it could grow, shows the real land from the islands to Ross Lake with seven areas outlined. Choose one to go to it and read what it would bring. Not drawn in 3D yet, and no marker you can place yet.
+- The areas are ideas (`game/src/menu/region.ts`). Chris picks which comes first (M.4). The picture is made by `tools/map/region.py`.
 
 ## Phase G: Graphics
 

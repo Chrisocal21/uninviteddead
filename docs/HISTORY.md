@@ -49,3 +49,4 @@
 | Dec 28, 2026 | G.1 was merged. On the branch `pause-tabs`: the pause menu uses the whole window, with tabs for the map, pack, companion, settings and controls, and a Test tab for trying things quickly. |
 | Dec 28, 2026 | The pause menu with tabs and the test tools were merged. On the branch `doors`: front and back doors that open and shut, for you and the companion. Chris asked for a companion who does real work, a menu you hold a button for, meat by the part and recipes: planned in COMPANION_AND_FOOD.md. |
 | Dec 28, 2026 | Doors were merged. On the branch `companion-menu`: hold a button on the companion, or from anywhere, for a menu of orders on the left. |
+| Dec 28, 2026 | The companion's hold menu was merged. On the branch `big-map`: the map fills the window, with a view of the whole Skagit valley and where the game could grow. |

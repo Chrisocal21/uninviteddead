@@ -79,3 +79,5 @@ The research handoff does not import or license any third-party assets. Existing
 | V1–V7 digital game-art review gallery, including original material study | PFS / ChatGPT; Quaternius base model | [Quaternius Animated Guns Pack provenance](licenses/QUATERNIUS-ANIMATED-GUNS-PROVENANCE.md); publisher declares CC0 for June 2018 pack |
 
 No raw pack or derived editable model was introduced into runtime. The gallery is art history, not production weapon assets; hosted review images are compressed copies of private original reviews.
+
+The valley map (`game/public/assets/map/region.webp`), made Dec 28, 2026 by `tools/map/region.py`: land from the USGS 3D Elevation Program, the river from USGS 3DHP, highways from US Census TIGER. All public domain.
