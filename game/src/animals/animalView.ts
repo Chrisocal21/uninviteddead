@@ -51,6 +51,8 @@ type Bones = Pick<Look, 'eat' | 'lie' | 'flag'>;
 export type AnimalView = {
   object: Group;
   update(dt: number, camera: Camera): void;
+  /** A dead one lying on its side with its legs drawn up, its middle at (0, 0, 0) and its nose along +z: to carry, or to lay in a truck. */
+  carcass(g: { kind: Kind; size: number; buck: boolean }): Group;
   /** Show one whatever the camera sees, so its shaders are ready before the first real one appears. */
   ready(on: boolean): void;
 };
@@ -183,6 +185,20 @@ export async function createAnimals(animals: readonly Animal[], heightAt: (x: nu
 
   return {
     object,
+    carcass({ kind, size: big, buck }) {
+      const { gltf, material, scale, size, wide } = files[kind], model = clone(gltf.scene), tilt = new Group(), root = new Group(), { lie } = LOOKS[kind];
+      model.scale.setScalar(scale * big); model.position.y = -((size.min.y + size.max.y) / 2) * scale * big;
+      tilt.add(model); root.add(tilt); root.updateMatrixWorld(true);
+      model.traverse((o) => {
+        if (o.name in lie) o.quaternion.premultiply(q.setFromAxisAngle(X.clone().applyQuaternion(o.parent!.getWorldQuaternion(new Quaternion()).invert()).normalize(), lie[o.name] * 0.8));
+        const m = o as SkinnedMesh;
+        if (!m.isSkinnedMesh) return;
+        m.material = material; if (kind === 'deer' && !buck) m.geometry = bare ??= doe(m.geometry);
+        m.castShadow = m.receiveShadow = true; m.boundingSphere = new Sphere(new Vector3(), LOOKS[kind].reach ?? 1);
+      });
+      tilt.rotation.z = Math.PI / 2; tilt.position.y = wide * big * 0.45;
+      return root;
+    },
     update(dt, camera) {
       animals.forEach((d, i) => {
         const b = bodies[i], away = Math.hypot(d.x - camera.position.x, d.z - camera.position.z);

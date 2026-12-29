@@ -8,6 +8,8 @@
 
 | Part | Made by | Source | License |
 |---|---|---|---|
+| The logo and tab icon (`game/public/assets/logo.webp`, `icon.png`), sent by Chris, edges cleaned here | Probably Fine Studios | this project | Ours |
+| The El Cajon (`game/src/car/carModel.ts`), built in code for Salvage Road, redrawn for Open Most Days | Probably Fine Studios | github.com/Chrisocal21/open-most-days | Ours |
 | Three.js, idb | three.js authors, Jake Archibald | npm | MIT, ISC |
 | The land engine in `game/src/land`, from Valley Landscape (commit `e29335f`), by way of Open Most Days (commit `f514f8d`), changed by us for real land | mpsmith414 | github.com/mpsmith414/valley-landscape | MIT, `licenses/valley-landscape-LICENSE.txt` |
 | Walking, from Island Survival by way of Least Concern and Open Most Days | Alexander Angelov | github.com/Chrisocal21/leastconcern | MIT, `licenses/island-survival-LICENSE.txt` |
