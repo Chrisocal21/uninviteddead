@@ -149,8 +149,8 @@ export class Figure {
     object.updateMatrixWorld(true);
   }
 
-  /** Sitting in a truck, where it is drawn: the hips at `seat` in its own metres, hands on the knees, looking about a little. */
-  sit(truck: THREE.Object3D, seat: THREE.Vector3, dt: number) {
+  /** Sitting in a truck, where it is drawn: the hips at `seat` in its own metres, hands on the knees, looking about a little. `wheel`: driving, with both hands on it, turned this far. */
+  sit(truck: THREE.Object3D, seat: THREE.Vector3, dt: number, wheel: { at: THREE.Object3D; turned: number } | null = null) {
     const { rig, object } = this, out = new THREE.Vector3(), q = new THREE.Quaternion(), dir = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).normalize().applyQuaternion(truck.quaternion), at = (x: number, y: number, z: number) => truck.localToWorld(new THREE.Vector3(seat.x + x, seat.y + y, seat.z + z));
     this.doll = null; this.was = null; this.vx = this.vz = this.going = this.sprint = 0; this.time += dt; this.hold.visible = false;
     truck.updateMatrixWorld(true); rig.back();
@@ -158,10 +158,11 @@ export class Figure {
     rig.bones.Hips.position.copy(rig.bones.Hips.parent!.worldToLocal(at(0, 0, 0)));
     const left = dir(1, 0, 0), up = dir(0, 1, 0), tip = (k: Parameters<Rig['turn']>[0], axis: THREE.Vector3, angle: number) => { rig.fresh(k); rig.turn(k, q.setFromAxisAngle(axis, angle)); rig.fresh(k); };
     tip('Hips', left, -0.22); tip('Spine1', left, 0.1 + 0.015 * Math.sin(this.time * 1.6)); tip('Neck', left, 0.08);
-    tip('Head', up, 0.5 * Math.sin(this.time * 0.31) * Math.sin(this.time * 0.13)); object.updateMatrixWorld(true);
+    tip('Head', up, wheel ? 0.5 * wheel.turned : 0.5 * Math.sin(this.time * 0.31) * Math.sin(this.time * 0.13)); object.updateMatrixWorld(true);
     for (const [S, k] of [['Left', 1], ['Right', -1]] as const) {
       rig.reach(`${S}UpLeg`, `${S}Leg`, `${S}Foot`, at(k * 0.13, -0.33, 0.68), dir(k * 0.12, 1, 0.5)); rig.point(`${S}Foot`, `${S}ToeBase`, dir(k * 0.15, -0.1, 1));
-      rig.reach(`${S}Arm`, `${S}ForeArm`, `${S}Hand`, at(k * 0.13, 0.1, 0.3), out.copy(dir(k * 0.8, -0.6, -0.5))); rig.point(`${S}Hand`, `${S}HandMiddle4`, dir(-k * 0.1, -0.5, 1));
+      const a = wheel ? Math.max(-0.7, Math.min(0.7, wheel.turned * 2)) : 0, hand = wheel ? wheel.at.getWorldPosition(new THREE.Vector3()).add(dir(k * Math.cos(a), k * -Math.sin(a) + 0.15, -0.12).multiplyScalar(0.165)).addScaledVector(dir(0, -0.2, -1), 0.07) : at(k * 0.13, 0.1, 0.3);
+      rig.reach(`${S}Arm`, `${S}ForeArm`, `${S}Hand`, hand, out.copy(dir(k * 0.8, -0.6, -0.5))); rig.point(`${S}Hand`, `${S}HandMiddle4`, wheel ? dir(-k * 0.35, 0.25, 1) : dir(-k * 0.1, -0.5, 1));
     }
     object.updateMatrixWorld(true);
   }

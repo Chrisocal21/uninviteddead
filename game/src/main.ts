@@ -17,7 +17,9 @@ import { createCarView } from './car/carView';
 import { Drive, STUCK, UNDER, inWay, knock, roadsUnder, stepOut } from './car/drive';
 import { lidAhead, rummage, type Place } from './car/glovebox';
 import { Fitting, extra, isPart, soft as gentle, tough } from './car/parts';
+import { createDust } from './car/dust';
 import { createFitView } from './car/fitView';
+import { Outside, wideAt } from './car/outside';
 import { createCarSounds } from './car/sounds';
 import { LOUD, Wiring } from './car/wires';
 import { createWiresView } from './car/wiresView';
@@ -75,7 +77,7 @@ const RAISE = 0.22, EARLY = 0.3, LEAN = 0.42;
 /** How much narrower the view is with the gun at your eye (degrees), and how near a wall has to be for you to lower it (m). */
 const ZOOM = 16, CLOSE = 1.05;
 /** The driver's eyes, and with your head down at the wires; how long getting in and out takes (s); a knock harder than this hurts (m/s). */
-const SEAT = new Vector3(0.415, 1.47, 0.08), BENT = new Vector3(0.36, 1.4, -0.02), EASE = 0.75, HARD = 8;
+const SEAT = new Vector3(0.415, 1.47, 0.08), BENT = new Vector3(0.36, 1.4, -0.02), HIPS = new Vector3(0.42, 0.74, -0.06), EASE = 0.75, HARD = 8;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $<HTMLCanvasElement>('view'), cover = $('cover'), say = $('say'), place = $('place'), dot = $('dot'), hurt = $('hurt'), walk = $<HTMLButtonElement>('walk'), graphics = $<HTMLSelectElement>('graphics');
 const isTier = (v: unknown): v is Tier => v === 'low' || v === 'medium' || v === 'high';
@@ -161,7 +163,9 @@ async function main() {
   let ride: Ride | null = null;
   restand();
   const wants = { fire: false, reload: false, swap: false, bash: false, pick: null as GunId | 'melee' | null, aim: false }, nothing = () => { wants.fire = wants.reload = wants.swap = wants.bash = false; wants.pick = null; }, ahead = new Vector3(), from = new Vector3(), side = new Vector3(), brass = new Vector3();
-  scene.add(gun.object, effects.object);
+  const dust = createDust(), outside = new Outside(); /** You like to see it from outside; the wires you always see from the seat. */ let outer = false;
+  const out = () => outer && ride !== null && ride.wiring === null;
+  scene.add(gun.object, effects.object, dust.object);
   // bodies: your own, only for when you fall, and your double, who gets the same packets another computer would
   bar.at('people');
   const [figures, people] = await Promise.all([loadFigures(), loadFigures('people/farmhand')]), mine = figures(groundFor(() => player), gun.guns), twin = figures(groundFor(() => player), gun.guns), lying = { at: new Vector3(), facing: new Quaternion() };
@@ -171,6 +175,9 @@ async function main() {
   const bodies = (dt: number) => {
     if (!me) return;
     if (me.down || mine.doll) mine.update(me, dt);
+    const seated = out() && !down && !fly;
+    if (seated && !filming()) { const { view } = truckViews[trucks.indexOf(ride!.t)]; mine.sit(view.object, HIPS, dt, { at: view.steering, turned: ride!.drive.steer }); }
+    mine.object.visible = seated;
     if (!seen) return;
     seen.now += dt;
     if (seen.now - seen.sent >= EVERY) { // they stand across from you, and do everything the other way round
@@ -288,7 +295,7 @@ async function main() {
   const atHand = () => atFriend() ?? atTruck();
   /** From the seat you can reach the glovebox, once it has stopped. */
   const atSeat = (): Offer | null => {
-    if (!ride || ride.wiring || !ride.drive.still) return null;
+    if (!ride || ride.wiring || !ride.drive.still || out()) return null;
     camera.getWorldDirection(ahead);
     const { eye, ahead: way } = fromCar(ride.t.car, ride.drive.sits, camera.position, ahead);
     return lidAhead(eye, way, 2) === null ? null : lidOffer(ride.t);
@@ -317,6 +324,7 @@ async function main() {
   const roadAt = roadsUnder(CONCRETE.roads ?? []);
   const getIn = (t: Truck) => {
     if (ride || !free() || using.now || asleep) return;
+    outside.reset();
     const drive: Drive = new Drive(t.car, {
       ...valley, heightAt: floorAt, wallPush: (x, z, r, feet) => push(x, z, r, feet, false), waterDepthAt: (x, z) => (deckAt(x, z, drive?.y ?? Infinity) > valley.heightAt(x, z) ? 0 : valley.waterDepthAt(x, z)),
     }, (x, z) => (deckAt(x, z, drive.y) > -Infinity ? UNDER.road : roadAt(x, z) ?? (valley.waterDepthAt(x, z) > 0.03 ? UNDER.wet : UNDER.grass)), () => (loadOf(t.car.bed) + extra(t.car)) * 0.4536);
@@ -338,7 +346,7 @@ async function main() {
     friend.out(t.car); quit(); player.place(at.x, at.z, t.car.yaw + Math.PI + turned.yaw, 0); if (!anyhow) easing = EASE; sounds.latch(true);
   };
   const wiresHelp = () => { const k = (a: Action) => nameOf(settings.binds[a].find(Boolean) ?? ''), w = ride!.wiring!; return w.cranking ? `Hold ${k('search')} until it catches. ${k('leanRight')} to get out` : `${k('left')} and ${k('right')} to choose. Hold ${k('search')} to twist${pack.count('screwdriver') ? ' with the screwdriver' : ''}. ${k('leanRight')} to get out`; };
-  const crashed = (v: number) => { carSounds.thud(v); feel.kick(-0.012 * Math.min(6, v), (Math.random() - 0.5) * 0.05); const hard = HARD + tough(ride!.t.car.parts); if (v > hard) struck((v - hard) * 4, 'You crashed'); };
+  const crashed = (v: number) => { carSounds.thud(v); outside.knock(v); feel.kick(-0.012 * Math.min(6, v), (Math.random() - 0.5) * 0.05); const hard = HARD + tough(ride!.t.car.parts); if (v > hard) struck((v - hard) * 4, 'You crashed'); };
   /** A moment at the wheel, or under it. */
   const riding = (dt: number, forward: number, strafe: number) => {
     const r = ride!, { t, drive } = r, car = t.car;
@@ -353,7 +361,7 @@ async function main() {
       carSounds.crank(w.cranking && held && w.k > 0);
       if (did === 'joined') carSounds.twist();
       if (did === 'spark') { carSounds.spark(); feel.kick(0.02, -0.03); health = Math.max(1, health - 4); calm = 0; r.noisy = 1; r.loud = LOUD.spark; say2('Wrong wire'); }
-      if (did === 'started') { carSounds.crank(false); r.wiring = null; r.engine = car.wired = true; r.shown = 9; }
+      if (did === 'started') { carSounds.crank(false); r.wiring = null; if (outer) easing = EASE; r.engine = car.wired = true; r.shown = 9; }
       if (!r.noisy) r.loud = held ? (w.cranking ? LOUD.crank : LOUD.work) : 0;
     }
     wiresView.show(r.wiring, r.wiring ? wiresHelp() : '');
@@ -371,6 +379,7 @@ async function main() {
     if (fast > 4) for (const a of herds.animals) if (a.state !== 'dead' && Math.hypot(a.x - car.x, a.z - car.z) < 4 && inWay(car, a.x, a.z, 0.3)) { herds.strike(a, 999, car); drive.slow(a.kind === 'bear' ? 0.5 : a.kind === 'rabbit' ? 0 : 0.18); carSounds.thud(a.kind === 'rabbit' ? 2 : 7); }
     if (r.engine && (r.fright -= dt) <= 0) { r.fright = 1; herds.scare(car, 45); }
     truckViews[trucks.indexOf(t)].view.drive(drive);
+    { const { hour } = land.clock, day = Math.min(1, Math.max(0, Math.min(hour - 5, 21 - hour) / 2)); dust.drive(dt, drive, 0.1 + 0.9 * day, deckAt(car.x, car.z, drive.y) === -Infinity ? valley.waterDepthAt(car.x, car.z) : 0); }
     carSounds.run({ rpm: r.engine ? drive.rpm : 0, gas: Math.abs(go), speed: drive.speed, slip: drive.slip, loose: drive.under.loose, wade: valley.waterDepthAt(car.x, car.z) * Number(deckAt(car.x, car.z, drive.y) === -Infinity) });
     // you go where it goes
     const at = onCar(car, SEAT.x, SEAT.z); Object.assign(player, { x: at.x, y: drive.y, z: at.z, yaw: car.yaw + Math.PI + r.turned.yaw, pitch: r.turned.pitch, speed: 0, running: false, grounded: true });
@@ -381,16 +390,25 @@ async function main() {
     if (fitting) { camera.position.copy(fitting.eye); camera.quaternion.copy(fitting.way); }
     if (!ride) return;
     const { object } = truckViews[trucks.indexOf(ride.t)].view, { turned, bent } = ride; object.updateMatrixWorld(true);
+    if (out()) {
+      const { drive, t: { car } } = ride, { eye, aim } = outside.update(swayed, { x: car.x, y: drive.y, z: car.z, yaw: car.yaw, speed: drive.speed }, (x, z) => floorAt(x, z, drive.y + 0.7), way);
+      camera.position.set(eye.x, eye.y, eye.z); camera.lookAt(aim.x, aim.y, aim.z); turned.yaw = outside.yaw; return;
+    }
     camera.position.copy(SEAT).lerp(BENT, bent).applyMatrix4(object.matrixWorld);
     camera.quaternion.copy(object.quaternion).multiply(faced.setFromEuler(aimed.set(turned.pitch - 0.42 * bent + feel.pitch, Math.PI + turned.yaw + feel.yaw, feel.roll)));
   };
+  /** The time since the last look, and how much of the way between two spots is clear of walls. Trunks are too thin to matter. */
+  let swayed = 0; const bare = { get solids() { return world.solids; }, heightAt: () => -Infinity, trunksNear: () => [] };
+  const way = (a: Vec, b: Vec) => { const x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, L = Math.hypot(x, y, z) || 1, hit = cast(a, { x: x / L, y: y / L, z: z / L }, L + 0.4, bare); return hit ? Math.max(0, hit.distance - 0.4) / L : 1; };
+  /** In the seat, or behind the truck. */
+  const swapView = () => { if (!ride || ride.wiring || down) return; outer = !outer; outside.reset(); ride.turned.yaw = ride.turned.pitch = 0; ride.shown = Math.max(ride.shown, 5); easing = EASE; };
   const settle = (dt: number) => {
     if (easing === EASE) { begun.p.copy(was_.p); begun.q.copy(was_.q); }
     if (easing > 0) { easing = Math.max(0, easing - dt); const t = 1 - easing / EASE, k = t * t * (3 - 2 * t); camera.position.lerpVectors(begun.p, camera.position, k); camera.quaternion.slerpQuaternions(begun.q, faced.copy(camera.quaternion), k); }
     was_.p.copy(camera.position); was_.q.copy(camera.quaternion);
   };
   /** The truck, or the animal over your shoulder. These are done at once, and come before anything else there. */
-  const handy = (): Chore | null => { if (fitting) return { hint: '' }; const t = atHand(); if (t && (t.list.length || t.none)) return oneOf(t); if (ride) { const k = (a: Action) => nameOf(settings.binds[a].find(Boolean) ?? ''); if (!ride.wiring && ride.drive.strain > STUCK) return { hint: `Stuck. ${k('search')} to rock it free`, act: () => { if (ride!.drive.free()) { easing = EASE; carSounds.thud(3); } else say2('It will not move'); } }; return { hint: ride.wiring ? '' : ride.shown > 0 ? `${k('forward')} to go, ${k('back')} to brake and back up, ${k('left')} and ${k('right')} to steer, ${k('jump')} for the hand brake` : ride.drive.still ? `${k('leanRight')} to get out` : '' }; } return carry ? { hint: `${nameOf(settings.binds.search.find(Boolean) ?? '')} to set the ${NATURE[carry.kind].name} down`, act: setDown } : null; };
+  const handy = (): Chore | null => { if (fitting) return { hint: '' }; const t = atHand(); if (t && (t.list.length || t.none)) return oneOf(t); if (ride) { const k = (a: Action) => nameOf(settings.binds[a].find(Boolean) ?? ''); if (!ride.wiring && ride.drive.strain > STUCK) return { hint: `Stuck. ${k('search')} to rock it free`, act: () => { if (ride!.drive.free()) { easing = EASE; carSounds.thud(3); } else say2('It will not move'); } }; return { hint: ride.wiring ? '' : ride.shown > 0 ? `${k('forward')} to go, ${k('back')} to brake and back up, ${k('left')} and ${k('right')} to steer, ${k('jump')} for the hand brake, ${k('crouch')} to see it from ${out() ? 'the seat' : 'outside'}` : ride.drive.still ? `${k('leanRight')} to get out, ${k('crouch')} to see it from ${out() ? 'the seat' : 'outside'}` : '' }; } return carry ? { hint: `${nameOf(settings.binds.search.find(Boolean) ?? '')} to set the ${NATURE[carry.kind].name} down`, act: setDown } : null; };
   /** A dead animal at your feet: one you shot, or one you set down. */
   const downed = (): Offer | null => {
     const shot = herds.fallen(player, 1.9), l = shot ? null : laid.find((q) => Math.hypot(q.x - player.x, q.z - player.z) < 1.7 && Math.abs(q.y - player.y) < 1.2), g: Game | null = shot ?? l ?? null;
@@ -531,7 +549,7 @@ async function main() {
   scene.add(horde.object);
   // your companion
   type Dead = (typeof horde.all)[number]; type Seen = { x: number; z: number; hunts: boolean; one: Dead };
-  const seenBy = new Map<Dead, Seen>(), mate: You = { x: 0, y: 0, z: 0, eye: { x: 0, y: 0, z: 0 }, facing: { x: 0, y: 0, z: 0 }, loud: 0, down: false }; let outside = 0;
+  const seenBy = new Map<Dead, Seen>(), mate: You = { x: 0, y: 0, z: 0, eye: { x: 0, y: 0, z: 0 }, facing: { x: 0, y: 0, z: 0 }, loud: 0, down: false }; let left_ = 0;
   const friend = createFriend<Seen>(saved?.friend ?? FIRST, {
     ground: (who) => groundFor(who), route, figure: (g) => people(g, gun.guns), open: clear,
     hit: ({ one }, from) => { const { x, y, z } = one.head, dx = x - from.x, dz = z - from.z, L = Math.hypot(dx, dz) || 1, { damage, push, shove } = MELEE.hatchet; effects.body({ x, y: y - 0.25, z }); if (Math.hypot(player.x - from.x, player.z - from.z) < 30) sounds.cut(); horde.hurt({ one, head: false }, damage, from, { at: { x, y: y - 0.15, z }, d: { x: dx / L, y: 0.1, z: dz / L }, push }, shove); },
@@ -544,17 +562,17 @@ async function main() {
     const foes: Seen[] = [], w = friend.walker, r = ride;
     for (const one of horde.all) { if (!one.here || one.mind.state === 'dead') { seenBy.delete(one); continue; } let s = seenBy.get(one); if (!s) seenBy.set(one, (s = { x: 0, z: 0, hunts: false, one })); s.x = one.walker.x; s.z = one.walker.z; s.hunts = one.mind.state !== 'wander'; foes.push(s); }
     if (r && !friend.aboard && inWay(r.t.car, w.x, w.z, BODY) && rideTops) { const q = rideTops.push(w.x, w.z, BODY, w.y); if (q) Object.assign(w, q); } // pushed aside, never run over
-    friend.update(dt, { x: player.x, y: player.y, z: player.z, yaw: player.yaw, speed: r ? Math.abs(r.drive.speed) : player.speed, running: player.running, crouched: r ? 0 : player.crouched, down: down > 0 || fly !== null, eye: camera.position }, foes, r && { car: r.t.car, object: truckViews[trucks.indexOf(r.t)].view.object, still: r.drive.still && r.engine, speed: Math.abs(r.drive.speed) });
+    friend.update(dt, { x: player.x, y: player.y, z: player.z, yaw: player.yaw, speed: r ? Math.abs(r.drive.speed) : player.speed, running: player.running, crouched: r ? 0 : player.crouched, down: down > 0 || fly !== null, eye: you.eye }, foes, r && { car: r.t.car, object: truckViews[trucks.indexOf(r.t)].view.object, still: r.drive.still && r.engine, speed: Math.abs(r.drive.speed) });
     // driving off without them
     const left = r && Math.abs(r.drive.speed) > 4 && !friend.aboard && !friend.trek && friend.mind.met && friend.mind.order === 'follow';
-    outside = left ? outside + dt : 0; if (outside > 0.5 && outside - dt <= 0.5) say2(`${NAME} is not in the truck. Stop to let them in`);
+    left_ = left ? left_ + dt : 0; if (left_ > 0.5 && left_ - dt <= 0.5) say2(`${NAME} is not in the truck. Stop to let them in`);
   };
   /** Your companion, as the dead find them. */
   const mateNow = (): You | null => {
     const w = friend.walker; if (friend.aboard || friend.trek || !friend.mind.met) return null;
     return Object.assign(mate, { x: w.x, y: w.y, z: w.z, eye: friend.eye(), down: friend.mind.down !== null, loud: w.speed < 0.3 ? HEARD.still : w.crouched > 0.5 ? HEARD.crouch : w.running ? HEARD.run : HEARD.walk });
   };
-  const meet = () => { Object.assign(you, { x: player.x, y: player.y, z: player.z, down: down > 0 || fly !== null, loud: ride ? ride.loud : !player.grounded || player.running ? HEARD.run : player.speed < 0.3 ? HEARD.still : player.prone > 0.5 ? HEARD.crawl : player.crouched > 0.5 ? HEARD.crouch : HEARD.walk }); };
+  const meet = () => { const h = ride && out() ? onCar(ride.t.car, SEAT.x, SEAT.z) : null; Object.assign(you, { eye: h ? { x: h.x, y: ride!.drive.y + SEAT.y, z: h.z } : camera.position, x: player.x, y: player.y, z: player.z, down: down > 0 || fly !== null, loud: ride ? ride.loud : !player.grounded || player.running ? HEARD.run : player.speed < 0.3 ? HEARD.still : player.prone > 0.5 ? HEARD.crawl : player.crouched > 0.5 ? HEARD.crouch : HEARD.walk }); };
   const live = { on: false };
   const neighbors = (dt: number) => {
     if (!playing() && !live.on) return; // the menu is up: everything waits
@@ -678,6 +696,8 @@ async function main() {
     if (fitting) return; // the vehicle menu has the keys
     if (a === 'leanRight' && ride) return getOut();
     if (a === 'swap' && ride?.wiring) return ride.wiring.move(1);
+    if (a === 'crouch' && ride) return swapView();
+    if (a === 'swap' && out() && code.startsWith('Wheel')) return outside.zoom(code === 'WheelDown' ? 1 : -1);
     if (a === 'double' && ride) return;
     if (a === 'fire') wants.fire = true;
     if (a === 'reload') wants.reload = true;
@@ -714,7 +734,7 @@ async function main() {
   document.addEventListener('mousemove', (e) => {
     if (!playing() || fitting) return;
     const { mouse, aimMouse } = settings.ways, speed = LOOK * mouse * (fly ? 1 : 1 + (aimMouse - 1) * gun.aim());
-    if (fly) { turn.yaw -= e.movementX * speed; turn.pitch -= e.movementY * speed; } else if (ride) { const { turned } = ride; turned.yaw = Math.max(-2.5, Math.min(2.5, turned.yaw - e.movementX * speed)); turned.pitch = Math.max(-1.1, Math.min(1.1, turned.pitch - e.movementY * speed)); } else player.look(e.movementX * speed, e.movementY * speed);
+    if (fly) { turn.yaw -= e.movementX * speed; turn.pitch -= e.movementY * speed; } else if (out()) outside.look(e.movementX * speed, e.movementY * speed); else if (ride) { const { turned } = ride; turned.yaw = Math.max(-2.5, Math.min(2.5, turned.yaw - e.movementX * speed)); turned.pitch = Math.max(-1.1, Math.min(1.1, turned.pitch - e.movementY * speed)); } else player.look(e.movementX * speed, e.movementY * speed);
   });
   document.addEventListener('pointerlockchange', () => { release(); if (playing()) begin(); turnOver(!playing()); menu.playing(playing(), () => { const t = goal(); return { hours: land.clock.hours, title: t?.title ?? '', more: t?.more ?? '', vitals: [['Health', health], ['Energy', needs.energy], ['Food', needs.food], ['Water', needs.water]] }; }); });
   enter = () => { void ambience.resume(); sounds.wake(); carSounds.wake(); void canvas.requestPointerLock()?.catch?.(() => { say.textContent = 'Not yet. Try again in a second.'; setTimeout(() => { say.textContent = ''; }, 1500); }); }; // refused for a moment after Esc
@@ -736,7 +756,7 @@ async function main() {
       mine.eyes(lying.at, lying.facing);
       const k = Math.min(1, (3 - down) / 0.3); camera.position.lerp(lying.at, k); camera.quaternion.slerp(lying.facing, k);
     }
-    const wide = FOV + feel.wide - ZOOM * gun.aim() + (ride ? Math.min(12, Math.max(0, Math.abs(ride.drive.speed) - 8) * 0.4) : 0);
+    const wide = out() ? wideAt(ride!.drive.speed) : FOV + feel.wide - ZOOM * gun.aim() + (ride ? Math.min(12, Math.max(0, Math.abs(ride.drive.speed) - 8) * 0.4) : 0);
     if (Math.abs(camera.fov - wide) > 0.02) { camera.fov = wide; camera.updateProjectionMatrix(); }
   };
   /** The slow pictures behind the menus. */
@@ -771,13 +791,14 @@ async function main() {
   gun.object.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
   effects.show(true, camera.getWorldDirection(ahead).multiplyScalar(3).add(camera.position));
   twin.object.visible = true; twin.object.position.set(camera.position.x + ahead.x, camera.position.y - 1.5, camera.position.z + ahead.z);
+  dust.ready(true); dust.object.position.set(0, 0, 0);
   horde.show(true, { x: camera.position.x + ahead.x, y: camera.position.y - 1.5, z: camera.position.z + ahead.z });
   friend.object.visible = true; friend.object.position.copy(twin.object.position);
   animals.ready(true);
   await land.warm(bar.at);
   animals.ready(false);
   for (const o of hidden) o.visible = false;
-  effects.show(false, camera.position);
+  effects.show(false, camera.position); dust.ready(false);
   twin.object.visible = false;
   horde.show(false, camera.position);
   let last = performance.now(), leaping = false;
@@ -793,7 +814,7 @@ async function main() {
     } else if (ride) {
       riding(dt, forward, strafe);
       feel.wish(dt, 0, 0); feel.aim(dt, 0, 1, 0, 0, 0, null); feel.update(dt, 0, true, false, player.y);
-      look(); settle(dt);
+      swayed = dt; look(); settle(dt);
     } else if (fitting) {
       if (playing() || live.on) fits();
       player.speed = 0; player.running = false; feel.wish(dt, 0, 0); feel.aim(dt, 0, 1, 0, 0, 0, null); feel.update(dt, 0, true, false, player.y);
@@ -821,7 +842,7 @@ async function main() {
     if (filming()) film(dt);
     bodies(dt);
     neighbors(dt);
-    looting(dt);
+    looting(dt); if (playing() || live.on) dust.update(dt);
     town.update(camera);
     camps.update(camera);
     truckViews.forEach((v, i) => v.view.update(playing() || live.on ? dt : 0, trucks[i].opened, camera));
@@ -840,7 +861,7 @@ async function main() {
   cover.classList.add('ready');
   bar.done();
   menu.ready(saved?.hours ?? null);
-  if (import.meta.env.DEV) Object.assign(window, { ud: { film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getOut, ride: () => ride, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = figures(groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
+  if (import.meta.env.DEV) Object.assign(window, { ud: { film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getOut, ride: () => ride, outside, swapView, dust, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = figures(groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
   await land.compileRest();
 }
 

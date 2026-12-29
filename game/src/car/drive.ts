@@ -1,10 +1,11 @@
 /**
  * How the El Cajon drives, with nothing about how it looks. From Chris's Project Baja (`rigid.js`, `suspension.js`, `drivetrain.js`, `handling.js`): the engine's pull by its revs and gears,
- * a spring at every wheel, tires that hold only so much before they slide, and the help catching a slide. Not from there: it leans but never rolls over. What stops it (walls, trunks,
+ * a spring at every wheel, tires that hold only so much before they slide, wheels that spin or lock (`spin.ts`), and the help catching a slide. Not from there: it leans but never rolls over. What stops it (walls, trunks,
  * deep water, steep ground) is from Open Most Days (`farm/car.ts`).
  */
 import { BODY, DEEP, EDGE, type Ground } from '../player/walker';
 import { SIZE, onCar, sits, type Pose, type Sits } from './car';
+import { airborne, looseness, newWheel, onGround } from './spin';
 
 /** Everything it weighs is in kilograms, and forces are in newtons. */
 export const TRUCK = {
@@ -43,8 +44,8 @@ export class Drive {
   /** Forward and to the left (m/s), and how fast it turns (radians a second, left is plus). */
   speed = 0; slide = 0; turn = 0;
   steer = 0; gear = 1; rpm = E.idle;
-  /** Ground covered, for the wheels to turn by (m); how far each spring is pushed in (m); 0 to 1, how much the back tires slip. */
-  rolled = 0; readonly springs = [0, 0, 0, 0]; slip = 0;
+  /** How far each tread has gone round (m); how far each spring is pushed in (m); 0 to 1, how much the back tires slip. */
+  readonly rolled = [0, 0, 0, 0]; readonly wheels = [newWheel(), newWheel(), newWheel(), newWheel()]; /** What each wheel is on. */ readonly unders: Under[] = [UNDER.road, UNDER.road, UNDER.road, UNDER.road]; readonly springs = [0, 0, 0, 0]; slip = 0;
   /** Up toward the nose and up toward the left (radians), and the height under its middle. */
   y: number; pitch: number; lean: number;
   /** The ground most of it is on. */
@@ -97,7 +98,7 @@ export class Drive {
     const ask = clamp(want.go, -1, 1), braking = ask !== 0 && ask * this.speed < 0 && Math.abs(this.speed) > 0.5;
     this.wait = Math.max(0, this.wait - dt);
     if (this.speed < 0.5) this.gear = 1; else if (!this.wait && this.gear < 3 && revs(this.speed, this.gear) > E.red * 0.86) { this.gear++; this.wait = E.shift; } else if (this.gear > 1 && revs(this.speed, this.gear) < E.red * 0.36) this.gear--;
-    const free = braking ? 0 : Math.abs(ask), to = engine ? Math.max(E.idle + 1500 * free * (this.gear === 1 ? 1 : 0), revs(this.speed, this.gear)) : 0;
+    const free = braking ? 0 : Math.abs(ask), to = engine ? Math.max(E.idle + 1500 * free * (this.gear === 1 ? 1 : 0), revs(Math.max(Math.abs(this.speed), Math.abs(this.wheels[2].u), Math.abs(this.wheels[3].u)), this.gear)) : 0; // a spinning wheel lets it rev
     this.rpm += (to - this.rpm) * (1 - Math.exp(-dt * 9));
     let drive = 0;
     if (engine && !braking && !this.wait) { if (ask > 0 && this.speed < T.top) drive = T.mass * T.pull * ask * (torque(to) / torque(2600)) * (E.gears[this.gear - 1] / E.gears[0]) * 1.15; if (ask < 0 && this.speed > -T.reverse) drive = T.mass * T.pull * 0.6 * ask; }
@@ -109,15 +110,16 @@ export class Drive {
     // the tires: each holds so much, shared between going and turning
     const { speed: v, slide: s, turn: r } = this; let Fx = 0, Fy = 0, spin = 0, slip = 0, drag = 0, loose = 0, grip = 0;
     for (const [i, [l, f]] of WHEELS.entries()) {
-      const u = this.surface(grounds[i].x, grounds[i].z); drag += u.drag / 4; loose += u.loose / 4; grip += u.grip / 4;
-      if (!N[i]) continue;
-      const front = i < 2, turned = front ? this.steer : 0, c = Math.cos(turned), n = Math.sin(turned), arm = f - T.ahead, vx = v - r * l, vy = s + r * arm, along = vx * c + vy * n, side = vy * c - vx * n, cap = u.grip * 1.12 * N[i] * (front ? 1 : 1.1);
+      const u = this.surface(grounds[i].x, grounds[i].z); drag += u.drag / 4; loose += u.loose / 4; grip += u.grip / 4; this.unders[i] = u;
+      const front = i < 2, w = this.wheels[i], hand = want.brake && !front; this.rolled[i] += w.u * dt;
+      if (!N[i]) { airborne(w, { drive: front ? 0 : drive / 2, brake: (braking ? T.brake * M * 0.25 : 0) + (hand ? M * 8 : 0), r: SIZE.wheel, front, most: T.top, dt }); continue; }
+      const turned = front ? this.steer : 0, c = Math.cos(turned), n = Math.sin(turned), arm = f - T.ahead, vx = v - r * l, vy = s + r * arm, along = vx * c + vy * n, side = vy * c - vx * n, cap = u.grip * 1.12 * N[i] * (front ? 1 : 1.1);
       // sideways: the more it slides across, the harder it holds, up to all it has. Never more than would stop the slide
       let y = -cap * Math.tanh(side / Math.max(Math.abs(along), 1.2) / ((front ? 0.14 : 0.12) * (0.85 + 0.5 * u.loose))); const stop = (Math.abs(side) * M) / 4 / dt * 0.45; y = clamp(y, -stop, stop);
-      const hold = clamp(along / 0.4, -1, 1), locked = want.brake && !front;
+      const hold = clamp(along / 0.4, -1, 1), locked = hand && w.state !== 'lock';
       let x = (front ? 0 : drive / 2) - hold * ((braking ? (T.brake * M * Math.abs(ask) * (front ? 0.62 : 0.38)) / 2 : 0) + (locked ? cap : 0) + (0.014 + u.drag) * N[i] + (!ask && !front ? 0.035 * N[i] : 0));
-      if (locked && Math.abs(v) > 2) y *= 0.45; // the hand brake lets the tail go
       const room = Math.sqrt(Math.max(0, cap * cap - y * y)); if (!front) slip = Math.max(slip, clamp((Math.abs(x) - room) / cap, 0, 1), clamp((Math.abs(Math.atan2(side, Math.max(2, Math.abs(along)))) - 0.12) * 3, 0, 1) * Math.min(1, Math.abs(v) / 5)); x = clamp(x, -room, room);
+      ({ x, y } = onGround(w, { along, side, cap, room, grip: { x, y }, drive: front ? 0 : drive / 2, brake: hand ? cap * 1.6 : 0, r: SIZE.wheel, front, dt })); slip = Math.max(slip, looseness(w)); // the hand brake locks the back, and lets the tail go
       const fx = x * c - y * n, fy = x * n + y * c; Fx += fx; Fy += fy; spin += fy * arm - fx * l;
     }
     this.slip += (slip - this.slip) * (1 - Math.exp(-dt * 10)); this.under = { drag, loose, grip };
@@ -143,7 +145,7 @@ export class Drive {
       const { x: px, z: pz } = clear.hit, L = Math.hypot(px, pz) || 1, nx = px / L, nz = pz / L, wx = this.speed * sin + this.slide * cos, wz = this.speed * cos - this.slide * sin, into = wx * nx + wz * nz;
       if (into < 0) { this.knock(-into); const k = into * 1.12, ox = (wx - k * nx) * 0.995, oz = (wz - k * nz) * 0.995; this.speed = ox * sin + oz * cos; this.slide = ox * cos - oz * sin; this.turn += clamp(clear.arm * (nx * cos - nz * sin) * -into * 0.12, -0.5, 0.5); this.turn = clamp(this.turn, -1.5, 1.5); }
     }
-    Object.assign(at, clear?.pose ?? next); this.rolled += this.speed * dt;
+    Object.assign(at, clear?.pose ?? next);
   }
   private knock(speed: number) { this.knocked = Math.max(this.knocked, speed); }
 

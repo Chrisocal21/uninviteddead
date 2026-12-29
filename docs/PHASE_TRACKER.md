@@ -5,7 +5,7 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 28, 2026
-**Now:** H.14, one test companion. The first step (follow, wait, come back, ride along, three behaviors) is built on the branch `companion`, waiting for Chris to see it in the game. Next, in the order Claude recommends in [WHATS_NEXT.md](WHATS_NEXT.md): the outside view of the truck (8.8), controller (H.13), the map with the expansion view (M.6), the companion at the wheel (H.15), the tailgate workbench (8.6), a hidden trader (5.8). The companion's loot trips and jobs (H.14) can go in anywhere. So can locks and lock picks (8.1c).
+**Now:** 8.8, the outside view of the truck, with wheelspin and dust. Built on the branch `outside-view`, waiting for Chris to see it in the game. Next, in the order Claude recommends in [WHATS_NEXT.md](WHATS_NEXT.md): controller (H.13), the map with the expansion view (M.6), the companion at the wheel (H.15), the tailgate workbench (8.6), a hidden trader (5.8). The companion's loot trips and jobs (H.14), and locks and lock picks (8.1c), can go in anywhere.
 **On hold:** fishing, hands (H.1b), playing together (H.4, not designed), [choosing a survivor and communities](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md) (a later system, nothing built; only the first companion was moved up, as H.14), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
 
 ## How far along
@@ -22,7 +22,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 | 30% | Phase 5 | The valley |
 | 15% | Phase 6 | The five-day life |
 | 0% | Phase 7 | More ways to be a bad host |
-| 68% | Phase 8 | The El Cajon truck |
+| 72% | Phase 8 | The El Cajon truck |
 | 25% | Phase 9 | Give it away |
 
 These are estimates of what is built, not of what Chris has approved. Phases 1, 2, 5, 6 and 9 count parts that were built early under H and M: guns, zombies, the land, stragglers, the loading bar and the live site. Update this table with every task.
@@ -137,7 +137,7 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 - [ ] Follow, wait, come back, ride along, and the three behaviors
 - [ ] A loot trip: gears up, is gone a while, brings things back
 - [ ] Jobs: garden and hunting. Fishing once there is fishing.
-- **First step built Dec 28, 2026, waiting for Chris to see it:** a farmhand (Chris's own Meshy model, stand-in name Wes) stands by the bridge where a new game starts. Look at them and press G to ask them along. After that G has them wait or follow, and the wheel changes how they fight: stay out of it, fight only what comes for you (the usual), or go after any dead nearby. J does wait and come back from anywhere.
+- **First step built Dec 28, 2026, merged:** a farmhand (Chris's own Meshy model, stand-in name Wes) stands by the bridge where a new game starts. Look at them and press G to ask them along. After that G has them wait or follow, and the wheel changes how they fight: stay out of it, fight only what comes for you (the usual), or go after any dead nearby. J does wait and come back from anywhere.
 - They have a hatchet, so they use no rounds. They step out of your way, crouch when you do, and get in on the passenger's side when the engine runs and the truck stands still. Left far behind, or with no way through, they walk to you out of sight and turn up nearby. A dot on the round map shows where they are.
 - The dead go for whichever of you is nearer. At no health they go down, never for good: G helps them up, or they get up alone after 50 seconds if none of the dead are close. **Claude's choice, for Chris to confirm.**
 - Saved with everything else. Rules in `friend/companion.ts`, body and way-finding in `friend/friend.ts`, the seat in `player/figure.ts`, tests in `tests/friend.test.ts`.
@@ -427,7 +427,11 @@ Still in the yard. Do not start until Phase 0 passes.
 - [ ] 8.7 The rest of the slots: windows, bed hoist, light bar, spare wheel, sides. Each waits for what it needs (lights, flat tires, fuel).
 
 ### [ ] 8.8 Seeing the truck from outside while you drive
-- Chris asked, Dec 28, 2026. Today there is only the view from the seat. A key swaps to a camera behind the truck; needs a body in the driver's seat, which the companion's sitting pose already gives. Not started.
+- **Built Dec 28, 2026, waiting for Chris to see it:** C swaps between the seat and a camera behind the truck. The mouse looks round it, the wheel zooms, and it drifts back behind you when left alone. From Project Baja's `DriveWorld.jsx`; coming in close when a wall is in the way is new. You sit at the wheel with your hands on it. Hot-wiring is always seen from the seat.
+- **Wheels that break loose,** from Baja's `wheelSpin.js`, which was newer than what we had copied: they spin on grass, gravel and wet ground, the engine revs when they do, and the hand brake locks the back ones.
+- **Dust, spray and tire smoke,** from Baja's `dust.js`, in one drawing.
+- Rules in `car/outside.ts` and `car/spin.ts`, drawing in `car/dust.ts`, tests in `tests/outside.test.ts`.
+- **Still in Baja, not here:** tire tracks on the ground, a better tire curve (not built there either), sinking into soft ground, flat tires, rolling over. No outside repo was used: Baja's own list (`docs/vehicle-physics/REFERENCE_REPOS.md` in that project) keeps those for ideas only.
 
 ## Phase 9: Give it away
 
