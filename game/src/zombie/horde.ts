@@ -17,15 +17,21 @@ import { MOST } from '../life/needs';
 import { along } from '../world/plots';
 import { BANG, BEAT, CLIMB, choose, gapes, stand, type Breach } from '../world/ways';
 
-/** How tall (m), and how near and far from you they turn up (m). */
-const TALL = 1.78, FROM = 45, TO = 105;
+/** The bodies, and how tall each is (m), give or take a twentieth. All have the same bones, so every move fits every one: see `tools/zombie/fit.py`. */
+export const BODIES = { walker: 1.78, walker2: 1.78, walker3: 1.8, walker4: 1.66 };
+/** How near and far from you they turn up (m). */
+const FROM = 45, TO = 105;
 /** Further than this from you, one is taken away and turns up somewhere else (m). The dead lie this long (s). */
 const GONE = 150, LIE = 40;
 /** The moves. The shamble's legs, back and arms are worked out in `gait.ts`; its clip only keeps the rest from being stiff. The run has the speed it was made for (m/s). */
-const PACES = { Idle: 0, Zombie_Walk: 0.78, Zombie_Run: 4.6 };
+const PACES = { Idle: 0, Zombie_Walk: 0.78, Zombie_Run: 4.6, Breath: 0 };
 const ONCE = { Attack: 1, Hit: 1.1 }; // how fast they play
 type Loop = keyof typeof PACES; type Once = keyof typeof ONCE; type Move = Loop | Once;
 const LOOPS = Object.keys(PACES) as Loop[], MOVES = [...LOOPS, ...(Object.keys(ONCE) as Once[])];
+/** The names the moves have in `moves.glb`. */
+export const CLIPS: readonly string[] = MOVES;
+/** How many of them stop to catch their breath when they stand about, as if they still had any: a habit left over. */
+const WINDED = 0.45;
 /** By day one gives up on a house after this long at it (s). */
 const TIRES = 40;
 const X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1);
@@ -42,6 +48,7 @@ type One = {
   /** How it hits just now, how far off that is, how high (m), and how much of it shows, 0 to 1. */ blow: { how: Hitting; far: number; high: number; on: number };
   /** Going round something it walked into: which way, and for how long still (s). */ veer: number; veers: number;
   /** Seconds since its body was last put in place, and whether it could be seen then. */ lag: number; shown: boolean;
+  /** Is it one that catches its breath, and for how long it has been at it (s); under 0, how long it stands first. */ winded: boolean; breath: number;
 };
 export type You = { x: number; z: number; y: number; eye: Vec; facing: Vec; /** How far off your steps are heard (m). */ loud: number; down: boolean };
 export type HordeOptions = {
@@ -71,23 +78,26 @@ export type HordeOptions = {
 };
 
 export async function createHorde(o: HordeOptions) {
-  const file = (n: string) => new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}assets/zombies/${n}.glb`), [bodyA, bodyB, moves] = await Promise.all(['walker', 'walker2', 'moves'].map(file));
-  const bodies = [bodyA, bodyB], object = new THREE.Group(), all: One[] = [], turn = new THREE.Quaternion(), frame = new THREE.Quaternion(), whole = new THREE.Quaternion();
+  const file = (n: string) => new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}assets/zombies/${n}.glb`), [moves, ...bodies] = await Promise.all(['moves', ...Object.keys(BODIES)].map(file)), talls = Object.values(BODIES);
+  const object = new THREE.Group(), all: One[] = [], turn = new THREE.Quaternion(), frame = new THREE.Quaternion(), whole = new THREE.Quaternion();
   object.name = 'zombies';
   const clip = (n: string) => { const c = moves.animations.find((a) => a.name === n); if (!c) throw new Error(`no zombie move called ${n}`); return c; };
-  // washed out and dirtied a little differently, so they are not all the same two men
-  const looks = bodies.map((b) => { const made = (b.scene.getObjectByProperty('isSkinnedMesh', true) as THREE.SkinnedMesh).material as THREE.MeshStandardMaterial; return ['#cfd0c4', '#b9b3a2', '#a9b3ae', '#c4ae9c'].map((c) => { const m = made.clone(); m.color.set(c); return m; }); });
+  // washed out and dirtied a little differently, so they are not all the same four people
+  const skins = bodies.map((b) => b.scene.getObjectByProperty('isSkinnedMesh', true) as THREE.SkinnedMesh);
+  /** What makes each body as tall as it should be: they were not all made to one measure. */
+  const sizes = skins.map(({ geometry: g }, i) => { g.computeBoundingBox(); return talls[i] / (g.boundingBox!.max.y - g.boundingBox!.min.y); });
+  const looks = skins.map((k) => { const made = k.material as THREE.MeshStandardMaterial; return ['#cfd0c4', '#b9b3a2', '#a9b3ae', '#c4ae9c'].map((c) => { const m = made.clone(); m.color.set(c); return m; }); });
   const more = (i: number) => {
-    const body = clone(bodies[i % 2].scene), holder = new THREE.Group(), mixer = new THREE.AnimationMixer(body), mesh = body.getObjectByProperty('isSkinnedMesh', true) as THREE.Mesh, rnd = Math.random;
-    body.scale.setScalar((TALL / 0.9487) * (0.95 + 0.1 * rnd())); body.rotation.y = Math.PI; // the model faces the other way from a walker
-    mesh.material = looks[i % 2][(i >> 1) % 4]; mesh.frustumCulled = false; mesh.receiveShadow = true;
+    const kind = i % bodies.length, body = clone(bodies[kind].scene), holder = new THREE.Group(), mixer = new THREE.AnimationMixer(body), mesh = body.getObjectByProperty('isSkinnedMesh', true) as THREE.Mesh, rnd = Math.random;
+    body.scale.setScalar(sizes[kind] * (0.95 + 0.1 * rnd())); body.rotation.y = Math.PI; // the model faces the other way from a walker
+    mesh.material = looks[kind][Math.floor(i / bodies.length) % 4]; mesh.frustumCulled = false; mesh.receiveShadow = true;
     holder.add(body); holder.visible = false; object.add(holder);
     const play = Object.fromEntries(MOVES.map((n) => { const a = mixer.clipAction(clip(n)).play(); a.setEffectiveWeight(n === 'Idle' ? 1 : 0); if (n in ONCE) a.timeScale = 0; else a.time = rnd() * a.getClip().duration; return [n, a]; })) as One['moves'];
     const mix = Object.fromEntries(MOVES.map((n) => [n, n === 'Idle' ? 1 : 0])) as One['mix'];
     const rig = new Rig(body), f = new THREE.Vector3(), b = new THREE.Vector3();
     body.updateMatrixWorld(true); rig.at('LeftFoot', f); rig.at('LeftToeBase', b); // as it was made: standing flat
     const sole = { ankle: f.y, fall: (f.y - b.y) / Math.hypot(f.x - b.x, f.z - b.z) };
-    const one: One = { mind: new Mind('walker', rnd), walker: null as never, object: holder, mixer, moves: play, mix, rig, sole, mesh, head: new THREE.Vector3(), sees: false, look: rnd() * 0.3, here: false, reach: 0, pace: 0, round: rnd(), style: styleOf(rnd), doll: null, holds: null, stuck: 0, groan: 3 + rnd() * 15, shoved: 0, by: { x: 0, z: 0 }, mate: false, job: null, beat: -1, shun: '', road: null, climb: null, blow: { how: 'left', far: 0.5, high: 1.3, on: 0 }, veer: 0, veers: 1, lag: 0, shown: false };
+    const one: One = { mind: new Mind('walker', rnd), walker: null as never, object: holder, mixer, moves: play, mix, rig, sole, mesh, head: new THREE.Vector3(), sees: false, look: rnd() * 0.3, here: false, reach: 0, pace: 0, round: rnd(), style: styleOf(rnd), doll: null, holds: null, stuck: 0, groan: 3 + rnd() * 15, shoved: 0, by: { x: 0, z: 0 }, mate: false, job: null, beat: -1, shun: '', road: null, climb: null, blow: { how: 'left', far: 0.5, high: 1.3, on: 0 }, veer: 0, veers: 1, lag: 0, shown: false, winded: false, breath: 0 };
     one.walker = new Walker(o.ground(() => one.walker));
     all.push(one);
   };
@@ -106,7 +116,7 @@ export async function createHorde(o: HordeOptions) {
     one.mind = new Mind(Math.random() < o.runners() ? 'jogger' : 'walker', Math.random);
     one.walker.place(x, z, Math.random() * Math.PI * 2);
     one.rig.back(); one.doll = null; one.holds = null; one.style = styleOf(Math.random);
-    one.here = one.object.visible = true; one.sees = one.mate = false; one.job = one.climb = one.road = null; one.shun = ''; one.beat = -1; one.blow.on = 0; one.lag = 0; one.shown = false; one.veer = 0; one.reach = one.pace = one.stuck = 0; one.object.rotation.set(0, 0, 0, 'YXZ'); for (const n of MOVES) one.mix[n] = n === 'Idle' ? 1 : 0;
+    one.here = one.object.visible = true; one.sees = one.mate = false; one.job = one.climb = one.road = null; one.shun = ''; one.beat = -1; one.blow.on = 0; one.lag = 0; one.shown = false; one.winded = Math.random() < WINDED; one.breath = -Math.random() * 3; one.veer = 0; one.reach = one.pace = one.stuck = 0; one.object.rotation.set(0, 0, 0, 'YXZ'); for (const n of MOVES) one.mix[n] = n === 'Idle' ? 1 : 0;
   };
   /** Try one spot for one that is missing: never where you could see it appear. */
   const arrive = (you: You, near: number) => {
@@ -181,11 +191,13 @@ export async function createHorde(o: HordeOptions) {
     one.round += (w.speed * dt) / round;
     // the move that fits, and a quick blend over to it
     const once: Once | null = mind.state === 'strike' ? 'Attack' : mind.state === 'reel' ? 'Hit' : null;
-    const now: Move = once ?? (one.pace < 0.12 ? 'Idle' : one.pace < 2.5 ? 'Zombie_Walk' : 'Zombie_Run'), swap = 1 - Math.exp(-dt * (once ? 16 : 7));
+    const about = one.winded && mind.state === 'wander' && one.pace < 0.12;
+    one.breath = about ? one.breath + dt : -0.5 - Math.random() * 2;
+    const now: Move = once ?? (one.breath > 0 ? 'Breath' : one.pace < 0.12 ? 'Idle' : one.pace < 2.5 ? 'Zombie_Walk' : 'Zombie_Run'), swap = 1 - Math.exp(-dt * (once ? 16 : now === 'Breath' || (now === 'Idle' && mix.Breath > 0.05) ? 2.5 : 7)); // down onto its knees, and up again, in its own time
     let sum = 0;
-    for (const n of MOVES) sum += mix[n] += ((n === now ? 1 : 0) - mix[n]) * swap;
+    for (const n of MOVES) { mix[n] += ((n === now ? 1 : 0) - mix[n]) * swap; if (n !== now && mix[n] < 0.004) mix[n] = 0; sum += mix[n]; } // one that no longer shows is not worked out at all
     for (const n of MOVES) { mix[n] /= sum; one.moves[n].setEffectiveWeight(mix[n]); }
-    one.moves.Idle.timeScale = 0.6; one.moves.Zombie_Walk.timeScale = 0.5; one.moves.Zombie_Run.timeScale = Math.min(1.5, one.pace / PACES.Zombie_Run);
+    one.moves.Idle.timeScale = 0.6; one.moves.Breath.timeScale = 0.7; one.moves.Zombie_Walk.timeScale = 0.5; one.moves.Zombie_Run.timeScale = Math.min(1.5, one.pace / PACES.Zombie_Run);
     if (once) one.moves[once].time = Math.min(one.moves[once].getClip().duration - 1e-3, mind.time * ONCE[once]);
     rig.back(); one.mixer.update(dt); rig.keep();
     turned.position.set(w.x, w.y, w.z); turned.rotation.y = w.yaw;
@@ -307,8 +319,8 @@ export async function createHorde(o: HordeOptions) {
     },
     /** Bodies for this many at once. Only the test tools ask for more than there are. */
     grow(n: number) { while (all.length < n) more(all.length); },
-    /** One of each body in view while the shaders are made. */
-    show(on: boolean, at: Vec) { for (const k of all.slice(0, 2)) { k.object.visible = on || k.here; if (on) { k.object.position.set(at.x, at.y, at.z); k.mesh.castShadow = k.mesh.visible = true; } } },
+    /** One of each body in each of its colors in view while the shaders are made, or the first sight of one would stall. */
+    show(on: boolean, at: Vec) { for (const k of all.slice(0, bodies.length * 4)) { k.object.visible = on || k.here; if (on) { k.object.position.set(at.x, at.y, at.z); k.mesh.castShadow = k.mesh.visible = true; } } },
     /** `friend`: your companion, if they are somewhere the dead could find them. */
     update(dt: number, you: You, shot: boolean, friend: You | null = null) {
       frame_++; for (let i = 0; i < 4; i++) arrive(you, FROM);
