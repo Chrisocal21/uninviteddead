@@ -1,6 +1,6 @@
 /**
  * The round map: the real land, water, trees, roads and roofs as a small model, seen slanted from the south. The model is from Open Most
- * Days (`game/src/map/model.ts`). It is photographed once while the game loads and then thrown away, so the map costs one small 2D picture.
+ * Days (`game/src/map/model.ts`). It is photographed once while the game loads, so the round map costs one small 2D picture. The map you open draws the model itself (`menu/model.ts`).
  */
 import {
   BufferAttribute, BufferGeometry, CanvasTexture, Color, ConeGeometry, DirectionalLight, HemisphereLight, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshLambertNodeMaterial, OrthographicCamera,
@@ -113,7 +113,7 @@ function built(town: Object3D): Mesh[] {
   });
 }
 
-export type Picture = { /** Where the land ends on it, in the map's own metres. */ half: number; top: number; bottom: number; pieces: { image: ImageBitmap; u: number; v: number }[]; /** Metres to a side of each piece. */ side: number };
+export type Picture = { /** The small scene it was taken of, for the map you open, and how high its land is. */ model: Scene; ground(x: number, z: number): number; pieces: { image: ImageBitmap; u: number; v: number }[]; /** Metres to a side of each piece. */ side: number };
 async function photograph(o: Landscape, town: Object3D): Promise<Picture> {
   const scene = new Scene(), { mesh, high, low } = ground(o), sun = new DirectionalLight('#ffe9cd', 3.5), side = PIECE / FINE;
   sun.position.set(-800, 1000, 520); sun.castShadow = true;
@@ -128,12 +128,10 @@ async function photograph(o: Landscape, town: Object3D): Promise<Picture> {
     c.updateMatrixWorld(); shots.push(c); at.push({ u, v });
   }
   const pictures = await snap(o.renderer, scene, shots, PIECE, PIECE), images = await Promise.all(pictures.map((p) => createImageBitmap(p)));
-  scene.traverse((x) => { const m = x as Mesh; if (m.isMesh) { m.geometry.dispose(); const mat = m.material as MeshLambertNodeMaterial; mat.map?.dispose(); mat.dispose(); (m as InstancedMesh).isInstancedMesh && (m as InstancedMesh).dispose(); } });
-  sun.dispose();
-  return { pieces: images.map((image, i) => ({ image, ...at[i] })), side, half: HALF, top: onMap(0, high, -HALF).v, bottom: onMap(0, low, HALF).v };
+  return { pieces: images.map((image, i) => ({ image, ...at[i] })), side, model: scene, ground: (x, z) => surface(o, x, z) };
 }
 
-export type Minimap = { /** Where the player's feet are. Draws only when that has changed enough to see. */ at(x: number, y: number, z: number): void; /** The whole map, for the pause menu. */ picture: Picture };
+export type Minimap = { /** Where the player's feet are. Draws only when that has changed enough to see. */ at(x: number, y: number, z: number): void; /** The model, for the pause menu. */ picture: Picture };
 export async function createMinimap(canvas: HTMLCanvasElement, o: Landscape, town: Object3D): Promise<Minimap> {
   const picture = await photograph(o, town), { pieces, side } = picture, g = canvas.getContext('2d', { alpha: false })!;
   let u0 = NaN, v0 = NaN, size = 0;

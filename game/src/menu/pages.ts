@@ -2,11 +2,10 @@
 import { ITEMS, ITEM_IDS, PLACES, type ItemId, type Stack } from '../loot/loot';
 import { clockText } from '../life/needs';
 import { HEROES, WHO, type Who } from '../friend/duo';
-import { onMap } from '../hud/rules';
-import type { Picture } from '../hud/minimap';
 import type { Thumbs } from '../hud/thumbs';
-import { AREAS, BUILT, REGION } from './region';
-import { ZOOMS, about, hold, type Hold } from './rules';
+import type { MapModel } from './model';
+import { ALL, AREAS, BUILT, glide, kept, over, slid, type View } from './region';
+import { about } from './rules';
 
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, into: HTMLElement, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; into.append(e); return e; };
 const press = (into: HTMLElement, text: string, act: () => void) => { const b = make('button', into, text); b.type = 'button'; b.addEventListener('click', act); return b; };
@@ -17,78 +16,74 @@ const again = (root: HTMLElement, fill: () => void) => { const at = [...root.que
 export type Mark = { x: number; y: number; z: number; what: 'friend' | 'truck' | 'bed' | 'home' | 'place'; name: string };
 export type MapNow = { you: { x: number; y: number; z: number; yaw: number }; marks: Mark[] };
 const COLORS: Record<Mark['what'], string> = { friend: '#f1ede4', truck: '#7fb0cf', bed: '#d3b66a', home: '#e08a5c', place: '#f1ede4' };
-export function createMapPage(root: HTMLElement, { pieces, side, half, top, bottom }: Picture, look: () => MapNow) {
-  const box = make('div', root, '', 'chart'), canvas = make('canvas', box), key = make('aside', root), g = canvas.getContext('2d', { alpha: false })!;
-  const near: Hold = { u: 0, v: 0, zoom: 1.15 }, off = (REGION.west + REGION.east) / 2, far: Hold = { u: -off, v: 0, zoom: 1 };
-  /** `wide`: the whole valley and where the game could grow, instead of the land you can walk. `area`: the one you chose. */
-  let at = near, now: MapNow | null = null, w = 0, h = 0, dpr = 1, wide = false, area = -1, valley: HTMLImageElement | null = null;
-  const land = () => (wide ? { half: (REGION.east - REGION.west) / 2, top: REGION.north, bottom: REGION.south } : { half, top, bottom });
-  /** Pixels to a metre with the window just filled: no empty edges. */
-  const fit = () => { const l = land(); return Math.max(w / (l.half * 2), h / (l.bottom - l.top)); };
-  /** All of the square can be seen at once, with dark at the sides. The valley always fills the window. */
-  const least = () => (wide ? 1 : Math.min(w / (half * 2), h / (bottom - top)) / fit());
-  const drawValley = () => {
-    Object.assign(at, hold(at, land(), w, h, fit(), least()));
-    const k = fit() * at.zoom, X = (x: number) => (x - off - at.u) * k + w / 2, Y = (z: number) => (z - at.v) * k + h / 2, em = parseFloat(getComputedStyle(box).fontSize);
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.imageSmoothingQuality = 'high'; g.fillStyle = '#0d1213'; g.fillRect(0, 0, w, h);
-    if (valley?.complete && valley.naturalWidth) g.drawImage(valley, X(REGION.west), Y(REGION.north), (REGION.east - REGION.west) * k, (REGION.south - REGION.north) * k);
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-    AREAS.forEach((a, i) => {
-      const x = X(a.x), y = Y(a.z), r = a.r * k, on = i === area;
-      g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = on ? '#e08a5c55' : '#ece0c226'; g.fill(); g.setLineDash(on ? [] : [em * 0.5, em * 0.35]); g.lineWidth = on ? 3 : 2; g.strokeStyle = on ? '#f0a071' : '#ece0c2'; g.stroke(); g.setLineDash([]);
-      if (i) word(a.name, x, a.up ? y - r - em * 0.9 : y + r + em * 0.9, `400 ${em * 1.15}px "IM Fell Double Pica", Georgia, serif`);
-    });
-    const s = Math.max(em * 0.55, BUILT * k), x = X(0), y = Y(0); g.fillStyle = '#fff'; g.strokeStyle = '#0a0e11'; g.lineWidth = 2; g.fillRect(x - s / 2, y - s / 2, s, s); g.strokeRect(x - s / 2, y - s / 2, s, s);
-    word('Concrete, you are here', x, y - Math.max(s / 2, AREAS[0].r * k) - em * 0.8, `500 ${em}px "Roboto Condensed", Arial, sans-serif`);
+/** The whole territory in 3D, with what is on it written over the top. `model` is made the first time it opens. `ends`: where a road leaves the land you can walk. */
+export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapModel>, ends: [number, number][], look: () => MapNow) {
+  const box = make('div', root, '', 'chart'), canvas = make('canvas', box), key = make('aside', root), g = canvas.getContext('2d')!, still = matchMedia('(prefers-reduced-motion: reduce)'), HALF = BUILT / 2;
+  let model: MapModel | null = null, asked = false, now: MapNow | null = null, w = 0, h = 0, dpr = 1, area = -1, at: View = { x: 0, z: 0, far: 2300, yaw: 0, pitch: 0.7 }, to = at, taken: [number, number, number, number][] = [], em = 16;
+  const place = (x: number, z: number, up = 0) => { const p = model!.spot(x, z, up); return p && { x: p.x * w, y: p.y * h }; };
+  /** Words with a dark edge, unless something more important is written there already. */
+  const word = (t: string, x: number, y: number, font: string, side: 'center' | 'left' = 'center') => {
+    g.font = font; const wide = g.measureText(t).width, l = side === 'left' ? x : x - wide / 2, b: [number, number, number, number] = [l - 4, y - em * 0.65, l + wide + 4, y + em * 0.65];
+    if (taken.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) return; taken.push(b);
+    g.textAlign = 'left'; g.lineWidth = 3.5; g.strokeStyle = '#0a0e11d9'; g.strokeText(t, l, y); g.fillStyle = '#f1ede4'; g.fillText(t, l, y);
   };
-  const word = (t: string, x: number, y: number, font = '') => { if (font) g.font = font; g.lineWidth = 3.5; g.strokeStyle = '#0a0e11cc'; g.strokeText(t, x, y); g.fillStyle = '#f1ede4'; g.fillText(t, x, y); };
-  const draw = () => {
-    if (!now || !w || !h) return;
-    if (wide) return drawValley();
-    Object.assign(at, hold(at, land(), w, h, fit(), least()));
-    const k = fit() * at.zoom, X = (u: number) => (u - at.u) * k + w / 2, Y = (v: number) => (v - at.v) * k + h / 2;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.imageSmoothingQuality = 'high'; g.fillStyle = '#0d1213'; g.fillRect(0, 0, w, h);
-    for (const p of pieces) { const x = X(p.u), y = Y(p.v), s = side * k; if (x < w && y < h && x + s > 0 && y + s > 0) g.drawImage(p.image, x, y, s + 0.5, s + 0.5); }
-    const em = parseFloat(getComputedStyle(box).fontSize); g.textBaseline = 'middle'; g.lineJoin = 'round';
-    for (const m of now.marks) {
-      const { u, v } = onMap(m.x, m.y, m.z), x = X(u), y = Y(v);
-      if (m.what === 'place') { g.font = `400 ${em * 1.15}px "IM Fell Double Pica", Georgia, serif`; g.textAlign = 'center'; word(m.name, x, y - em * 1.5); continue; }
-      g.beginPath(); g.arc(x, y, em * 0.42, 0, 7); g.fillStyle = COLORS[m.what]; g.fill(); g.lineWidth = 2; g.strokeStyle = '#0a0e11'; g.stroke();
-      g.font = `500 ${em * 0.95}px "Roboto Condensed", Arial, sans-serif`; g.textAlign = 'left'; word(m.name, x + em * 0.7, y);
+  const line = (points: ({ x: number; y: number } | null)[], shut = true) => { g.beginPath(); let pen = false; for (const p of points) { if (!p) { pen = false; continue; } if (pen) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); pen = true; } if (shut && points.every(Boolean)) g.closePath(); };
+  /** A striped board on two legs: the road is closed here. */
+  const closed = (x: number, z: number, size: number) => {
+    const p = place(x, z); if (!p) return; const a = size, b = size * 0.42; g.save(); g.translate(p.x, p.y - size * 0.62);
+    g.fillStyle = '#d8d2c4'; g.strokeStyle = '#0a0e11'; g.lineWidth = 2; for (const s of [-1, 1]) { g.fillRect(s * a * 0.62 - 1.5, 0, 3, size * 0.6); }
+    g.beginPath(); g.rect(-a, -b, a * 2, b * 2); g.fill(); g.stroke(); g.clip(); g.fillStyle = '#c8502e'; for (let i = -3; i < 4; i++) { const l = i * a * 0.62; g.beginPath(); g.moveTo(l, b); g.lineTo(l + a * 0.31, b); g.lineTo(l + a * 0.31 + b * 1.4, -b); g.lineTo(l + b * 1.4, -b); g.fill(); }
+    g.restore(); taken.push([p.x - a, p.y - size * 1.1, p.x + a, p.y]);
+  };
+  const SERIF = '"IM Fell Double Pica", Georgia, serif', SANS = '"Roboto Condensed", "Arial Narrow", Arial, sans-serif';
+  const over_ = () => {
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); if (!now || !model) return; g.textBaseline = 'middle'; g.lineJoin = 'round'; taken = []; const { you } = now, close = at.far < 9000;
+    // the land you can walk
+    const edge: [number, number][] = []; for (const [a, b, c, d] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) for (let i = 0; i < 12; i++) edge.push([(a + ((c - a) * i) / 12) * HALF, (b + ((d - b) * i) / 12) * HALF]);
+    line(edge.map(([x, z]) => place(x, z))); g.lineWidth = 2.5; g.strokeStyle = close ? '#f1ede480' : '#fff'; g.stroke();
+    if (!close) {
+      AREAS.forEach((a, i) => { const on = i === area; line(Array.from({ length: 56 }, (_, k) => place(a.x + Math.cos(k / 56 * Math.PI * 2) * a.r, a.z + Math.sin(k / 56 * Math.PI * 2) * a.r))); g.fillStyle = on ? '#e08a5c14' : '#0d141626'; g.fill(); g.setLineDash(on ? [] : [em * 0.5, em * 0.4]); g.lineWidth = on ? 3 : 1.75; g.strokeStyle = on ? '#f0a071' : a.later ? '#ece0c280' : '#ece0c2d0'; g.stroke(); g.setLineDash([]); });
     }
-    const { u, v } = onMap(now.you.x, now.you.y, now.you.z), r = em * 0.85;
-    g.save(); g.translate(X(u), Y(v)); g.rotate(-now.you.yaw); g.beginPath(); g.moveTo(0, -r); g.lineTo(r * 0.72, r * 0.8); g.lineTo(0, r * 0.4); g.lineTo(-r * 0.72, r * 0.8); g.closePath(); g.lineWidth = 3; g.strokeStyle = '#0a0e11'; g.stroke(); g.fillStyle = '#fff'; g.fill(); g.restore();
+    // you
+    const p = place(you.x, you.z), q = place(you.x - Math.sin(you.yaw) * at.far * 0.02, you.z - Math.cos(you.yaw) * at.far * 0.02), r = em * (close ? 0.9 : 0.75);
+    if (p) taken.push([p.x - r, p.y - r, p.x + r, p.y + r]);
+    if (close) {
+      for (const [x, z] of ends) closed(x, z, em * 0.8);
+      for (const m of now.marks) {
+        const p = place(m.x, m.z, m.what === 'place' ? 14 : 1); if (!p) continue; if (m.what === 'place') { word(m.name, p.x, p.y - em, `400 ${em * 1.15}px ${SERIF}`); continue; }
+        g.beginPath(); g.arc(p.x, p.y, em * 0.42, 0, 7); g.fillStyle = COLORS[m.what]; g.fill(); g.lineWidth = 2; g.strokeStyle = '#0a0e11'; g.stroke(); word(m.name, p.x + em * (m.what === 'home' ? 1.1 : 0.75), p.y, `500 ${em * 0.95}px ${SANS}`, 'left');
+      }
+      for (const [x, z] of ends) { const p = place(x, z); if (p) word('Road closed', p.x, p.y + em * 0.8, `500 ${em * 0.85}px ${SANS}`); }
+    } else {
+      if (p) word('Concrete', p.x, p.y - em * 1.5, `600 ${em * 1.1}px ${SANS}`);
+      for (const i of [area, ...AREAS.keys()]) { const a = AREAS[i]; if (!a || !i) continue; const p = place(a.x, a.z); if (p) word(a.name, p.x, p.y, `400 ${em * (a.later ? 1 : 1.2)}px ${SERIF}`); }
+      AREAS.forEach((a) => { if (a.gate) closed(...a.gate, em * (at.far > 90000 ? 0.42 : 0.6)); });
+    }
+    if (p && q) { g.save(); g.translate(p.x, p.y); g.rotate(Math.atan2(q.x - p.x, p.y - q.y)); g.beginPath(); g.moveTo(0, -r); g.lineTo(r * 0.72, r * 0.8); g.lineTo(0, r * 0.4); g.lineTo(-r * 0.72, r * 0.8); g.closePath(); g.lineWidth = 3; g.strokeStyle = '#0a0e11'; g.stroke(); g.fillStyle = '#fff'; g.fill(); g.restore(); }
   };
-  const me = () => { if (now) Object.assign(near, onMap(now.you.x, now.you.y, now.you.z)); draw(); };
-  const show = (to: boolean) => { wide = to; at = wide ? far : near; if (wide && !valley) { valley = new Image(); valley.onload = draw; valley.src = REGION.src; } side_(); draw(); };
-  /** Goes to an area, or back out to the whole valley if you are on it already. */
-  const pick = (i: number) => { area = area === i ? -1 : i; if (area < 0) Object.assign(far, { u: -off, v: 0, zoom: 1 }); else Object.assign(far, { u: AREAS[i].x - off, v: AREAS[i].z, zoom: 2.6 }); side_(); draw(); };
+  const go = (v: View) => { to = kept({ ...v, yaw: Math.atan2(Math.sin(v.yaw), Math.cos(v.yaw)) }); }, me = () => { if (now) { area = -1; go({ ...to, x: now.you.x, z: now.you.z, far: Math.min(2300, to.far), pitch: 0.7 }); side_(); } };
+  const pick = (i: number) => { area = area === i ? -1 : i; go(area < 0 ? ALL : over(AREAS[i])); side_(); };
   /** `x`, `y`: the spot that stays put, from the middle (px). */
-  const zoom = (by: number, x = 0, y = 0) => { const was = fit() * at.zoom; at.zoom = Math.min(ZOOMS[1], Math.max(least(), at.zoom * by)); const k = fit() * at.zoom; at.u += x / was - x / k; at.v += y / was - y / k; draw(); };
-  const pan = (x: number, y: number) => { const k = fit() * at.zoom; at.u += x / k; at.v += y / k; draw(); };
-  new ResizeObserver(() => { w = box.clientWidth; h = box.clientHeight; dpr = Math.min(2, devicePixelRatio); if (!w || !h) return; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); draw(); }).observe(box);
-  canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom(e.deltaY > 0 ? 1 / 1.25 : 1.25, e.offsetX - w / 2, e.offsetY - h / 2); }, { passive: false });
+  const zoom = (by: number, x = 0, y = 0) => { const was = to; go({ ...to, far: to.far / by }); const k = 1 - to.far / was.far; if (x || y) go({ ...slid(was, (x / h) * k, (y / h) * k), far: to.far }); };
+  const pan = (x: number, y: number) => go(slid(to, x / h, y / h)), turn = (x: number, y: number) => go({ ...to, yaw: to.yaw - x, pitch: to.pitch + y });
+  new ResizeObserver(() => { w = box.clientWidth; h = box.clientHeight; dpr = Math.min(2, devicePixelRatio); if (!w || !h) return; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); em = parseFloat(getComputedStyle(box).fontSize); }).observe(box);
+  canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom(e.deltaY > 0 ? 1 / 1.3 : 1.3, e.offsetX - w / 2, e.offsetY - h / 2); }, { passive: false });
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('pointerdown', (e) => canvas.setPointerCapture(e.pointerId));
-  canvas.addEventListener('pointermove', (e) => { if (e.buttons & 1) pan(-e.movementX, -e.movementY); });
+  canvas.addEventListener('pointermove', (e) => { if (e.buttons & 2 || (e.buttons & 1 && e.shiftKey)) turn(e.movementX * 0.005, e.movementY * 0.004); else if (e.buttons & 1) { pan(-e.movementX, -e.movementY); at = { ...to, far: at.far, yaw: at.yaw, pitch: at.pitch }; } });
   const side_ = () => again(key, () => {
-        press(key, wide ? 'Back to Concrete' : 'Where it could grow', () => show(!wide)).className = 'wide';
-        make('p', key, wide ? 'The Skagit Valley' : 'Concrete, WA', 'where');
-        if (wide) make('p', key, area < 0 ? 'Ideas for later. Only Concrete, the white square, is built today.' : AREAS[area].what, 'more');
-        press(key, 'Closer', () => zoom(1.4)); press(key, 'Further out', () => zoom(1 / 1.4));
-        if (wide) {
-          AREAS.forEach((a, i) => { const b = press(key, a.name, () => pick(i)); b.className = i === area ? 'area on' : 'area'; b.setAttribute('aria-pressed', String(i === area)); });
-          return;
-        }
-        press(key, 'Find me', me);
-        const list = make('ul', key); make('li', list, 'You', 'you');
-        for (const m of now!.marks) if (m.what !== 'place') { const li = make('li', list, m.name); li.style.setProperty('--dot', COLORS[m.what]); }
+    make('p', key, area < 0 ? 'The territory' : AREAS[area].name, 'where'); make('p', key, area < 0 ? 'Only Concrete is open. The roads to everywhere else are closed for now.' : `${AREAS[area].what} ${area ? 'Road closed.' : ''}`, 'more');
+    press(key, 'See all of it', () => { area = -1; go(ALL); side_(); }).className = 'wide'; press(key, 'Find me', me);
+    const row = make('div', key, '', 'pair'); press(row, 'In', () => zoom(1.6)); press(row, 'Out', () => zoom(1 / 1.6)); press(row, 'Turn left', () => turn(-0.4, 0)); press(row, 'Turn right', () => turn(0.4, 0));
+    make('p', key, 'Drag to move, right-drag to turn and tilt, wheel to zoom', 'how');
+    for (const later of [false, true]) { make('h4', key, later ? 'Further off' : 'Along the valley'); AREAS.forEach((a, i) => { if (!!a.later !== later) return; const b = press(key, a.name, () => pick(i)); b.className = i === area ? 'area on' : 'area'; b.setAttribute('aria-pressed', String(i === area)); }); }
+    const list = make('ul', key); make('li', list, 'You', 'you'); make('li', list, 'Road closed', 'shut'); for (const m of now!.marks) if (m.what !== 'place') { const li = make('li', list, m.name); li.style.setProperty('--dot', COLORS[m.what]); }
   });
   return {
     zoom, pan,
-    show() {
-      const fresh = !now; now = look(); side_();
-      if (fresh) me(); else draw();
-    },
+    show() { const fresh = !now; now = look(); if (fresh) { at = to = kept({ ...to, x: now.you.x, z: now.you.z }); } side_(); if (!asked) { asked = true; makeModel().then((m) => { model = m; }, (e) => { asked = false; console.error(e); }); } },
+    /** Draws it in place of the game while its tab is open. False: it is not open. */
+    draw(dt: number) { if (!model || !now || !w || !h || !canvas.getClientRects().length) return false; at = still.matches ? to : glide(at, to, 1 - Math.exp(-dt * 7)); model.render(at, area > 0 ? AREAS[area] : null, w, h); over_(); return true; },
   };
 }
 

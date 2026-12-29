@@ -32,18 +32,10 @@ export function saveLine(s: { started: boolean; hours: number | null; /** Hours 
 /** The next button up or down, going round at the ends. */
 export const step = (at: number, by: number, of: number) => (at < 0 ? (by > 0 ? 0 : of - 1) : (at + by + of) % of);
 
-/** How far the big map zooms: 1 is all of it. And the part of it you are looking at: its middle, in the map's own metres. */
-export const ZOOMS = [1, 9] as const;
-export type Hold = { u: number; v: number; zoom: number };
-/** Kept over the land: never past an edge, and in the middle where all of it fits. `fit`: pixels to a metre at a zoom of 1. `least`: how far out it goes. */
-export function hold(at: Hold, land: { half: number; top: number; bottom: number }, w: number, h: number, fit: number, least: number = ZOOMS[0]): Hold {
-  const zoom = Math.min(ZOOMS[1], Math.max(least, at.zoom)), k = fit * zoom, keep = (v: number, lo: number, hi: number, seen: number) => (hi - lo <= seen ? (lo + hi) / 2 : Math.min(hi - seen / 2, Math.max(lo + seen / 2, v)));
-  return { u: keep(at.u, -land.half, land.half, w / k), v: keep(at.v, land.top, land.bottom, h / k), zoom };
-}
 /** What a thing in your pack is good for, in one line. */
 export function about({ id, n }: Stack, key: { eat: string; medicine: string }): string {
   const { heals, feeds, wets, kind } = item(id), good = [heals && `${heals} health`, feeds && `${feeds} food`, wets && `${wets} water`].filter(Boolean).join(', '), name = `${ITEMS[id].name}${n > 1 ? `, ${n} of them` : ''}`;
   if (good) return `${name}. Gives back ${good}. ${heals ? key.medicine : key.eat} uses the best one for you.`;
-  const why: Partial<Record<typeof kind, string>> = { ammo: 'Reloading takes these.', seeds: 'Plant them in a garden.', makings: 'For making a bedroll.', gear: 'Lay it out to sleep and save.', part: 'Bolts on to a truck.', melee: 'To hit with.', tool: 'Starts a truck without its key.' };
+  const why: Partial<Record<typeof kind, string>> = { ammo: 'Reloading takes these.', seeds: 'Plant them in a garden.', makings: 'For making a bedroll.', gear: 'Lay it out to sleep and save.', part: 'Bolts on to a truck.', melee: 'To hit with.', tool: 'Starts a truck without its key, quicker.' };
   return `${name}.${id === 'raw' ? ' Cook it at a campfire.' : why[kind] ? ` ${why[kind]}` : ''}`;
 }
