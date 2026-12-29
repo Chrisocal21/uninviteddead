@@ -35,7 +35,7 @@ export type Car = Pose & Rig & { bed: Stowed[]; box: Stack[]; wired: boolean };
 export const ROOF: Place = { name: 'the roof rack', on: 'on', holds: RACK, fits: () => true };
 export type Laid = Game & { x: number; y: number; z: number; yaw: number };
 
-const KEY = 'uninvited-dead:save', BEFORE = `${KEY}:before`, HALF = 800, MANY = 5000;
+const KEY = 'uninvited-dead:save', BEFORE = `${KEY}:before`, HALF = 800;
 type Loose = Record<string, unknown>;
 const bag = (v: unknown): Loose => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Loose) : {}), list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const num = (v: unknown, or: number, lo: number, hi: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : or);
@@ -64,12 +64,12 @@ const localOf = (s: Loose, place: PlaceId) => ({
   beds: list(s.beds).map((b) => { const { wet, crop, grown } = bag(b), c = has(CROPS, crop) ? crop : null; return { wet: num(wet, 0, 0, 1), crop: c, grown: c ? num(grown, 0, 0, CROPS[c].ripe) : 0 }; }),
   rolls: list(s.rolls).flatMap((r): Roll[] => { const p = spot(r), y = bag(r).y; return p && typeof y === 'number' && Number.isFinite(y) ? [{ ...p, y, ...(bag(r).cans === true ? { cans: true } : {}) }] : []; }),
   fires: list(s.fires).slice(0, 20).flatMap((f) => { const p = spot(f), { y, until } = bag(f); return p && [y, until].every((n) => typeof n === 'number' && Number.isFinite(n)) ? [{ x: p.x, y: y as number, z: p.z, until: until as number }] : []; }),
-  looked: Object.fromEntries(Object.entries(bag(s.looked)).slice(0, MANY).map(([k, v]) => [k, stacks(v)])),
-  picked: Object.fromEntries(Object.entries(bag(s.picked)).slice(0, MANY).filter((e): e is [string, number] => typeof e[1] === 'number' && Number.isFinite(e[1]))),
-  doors: Object.fromEntries(Object.entries(bag(s.doors)).slice(0, MANY).filter((e): e is [string, boolean] => typeof e[1] === 'boolean')),
-  ways: Object.fromEntries(Object.entries(bag(s.ways)).slice(0, MANY).map(([k, v]) => { const { boards, hurt, glass, broken } = bag(v); return [k, { boards: Math.floor(num(boards, 0, 0, FULL)), hurt: num(hurt, 0, 0, Math.max(DOOR, BOARD) - 1), glass: glass === true, broken: broken === true }]; })),
+  looked: Object.fromEntries(Object.entries(bag(s.looked)).map(([k, v]) => [k, stacks(v)])),
+  picked: Object.fromEntries(Object.entries(bag(s.picked)).filter((e): e is [string, number] => typeof e[1] === 'number' && Number.isFinite(e[1]))),
+  doors: Object.fromEntries(Object.entries(bag(s.doors)).filter((e): e is [string, boolean] => typeof e[1] === 'boolean')),
+  ways: Object.fromEntries(Object.entries(bag(s.ways)).map(([k, v]) => { const { boards, hurt, glass, broken } = bag(v); return [k, { boards: Math.floor(num(boards, 0, 0, FULL)), hurt: num(hurt, 0, 0, Math.max(DOOR, BOARD) - 1), glass: glass === true, broken: broken === true }]; })),
   homes: Object.fromEntries(Object.entries(bag(s.homes)).slice(0, 200).map(([k, v]) => [k, stacks(v)])),
-  built: packed(unpack(s.built)), houses: Object.fromEntries(Object.entries(bag(s.houses)).slice(0, MANY).filter((e): e is [string, number[]] => Array.isArray(e[1]) && e[1].length === 3 && e[1].every((n) => typeof n === 'number' && Number.isFinite(n)))),
+  built: packed(unpack(s.built)), houses: Object.fromEntries(Object.entries(bag(s.houses)).filter((e): e is [string, number[]] => Array.isArray(e[1]) && e[1].length === 3 && e[1].every((n) => typeof n === 'number' && Number.isFinite(n)))),
   boxes: list(s.boxes).slice(0, BOXES).flatMap((b): KeptBox[] => { const p = spot(b), { y, label } = bag(b); return p && typeof y === 'number' && Number.isFinite(y) ? [{ ...p, y, label: typeof label === 'string' ? written(label) : '', stacks: stacks(bag(b).stacks) }] : []; }),
   cars: carsOf(s, place),
   laid: list(s.laid).flatMap((l) => { const p = spot(l), g = gameOf(l), y = bag(l).y; return p && g && typeof y === 'number' && Number.isFinite(y) ? [{ ...g, ...p, y }] : []; }),

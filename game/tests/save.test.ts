@@ -56,6 +56,12 @@ describe('a big base', () => {
     const left = restore({ ...full, away: { rockport: { hours: 1, built, rolls, laid } } })!.away.rockport!;
     expect([left.built.length, left.rolls.length, left.laid.length]).toEqual([4500, 80, 45]);
   });
+  it('keeps every place looked through, plant picked, door, window and kit-house change, however long the game', () => {
+    const keys = many(6000, (i) => `${i}.0,2.0`), by = <T>(v: (i: number) => T) => Object.fromEntries(keys.map((k, i) => [k, v(i)]));
+    const looked = by(() => [{ id: 'beans' as const, n: 1 }]), picked = by((i) => i), doors = by((i) => i % 2 === 0), ways = by(() => ({ boards: 1, hurt: 0, glass: false, broken: false })), houses = by((): [number, number, number] => [1, 0, 0]);
+    const s = shelf(); expect(keep(s, { ...full, looked, picked, doors, ways, houses })).toBe(true); const back = load(s)!;
+    expect(back.looked).toEqual(looked); expect(back.picked).toEqual(picked); expect(back.doors).toEqual(doors); expect(back.ways).toEqual(ways); expect(back.houses).toEqual(houses);
+  });
   it('still loads from an old save, with old short rows and nothing for the newer parts', () => {
     const old = restore({ hours: 30, home: { x: 1, z: 2 }, built: many(4200, (i) => [1, i % 200, 1, 0, 0, 3, 0.22, 4, 2, 0, 0]), rolls: many(60, (i) => ({ x: i, y: 1, z: 2 })) })!;
     expect(old.built.length).toBe(4200); expect(old.built[0]).toEqual([1, 0, 1, 0, 0, 3, 0.22, 4, 2, 0, 0, 0, 0]); expect(old.rolls.length).toBe(60); expect(old.laid).toEqual([]);
