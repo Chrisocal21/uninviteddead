@@ -10,7 +10,7 @@
 | 1b | The truck from outside, built Dec 28, 2026 | 8.8 | Small, and the companion's sitting pose did half of it |
 | 2 | Controller, built Dec 28, 2026 | H.13 | Before more menus are built, so every new one works with it from the start. |
 | 2b | The game tunes its graphics, built Dec 28, 2026 | G.1 | Chris's plan in [GRAPHICS.md](GRAPHICS.md). Small, and every player gains from it. |
-| 2b2 | Taking over a house: doors, boards, break-ins, bad nights and the fifth-night horde, built Dec 28, 2026 | S.1 to S.3, S.5, 0.9 | What Chris wants first. Quick wins below can go in before it. |
+| 2b2 | Taking over a house: doors, boards, break-ins, bad nights, the fifth-night horde and a house of your own with storage, built Dec 28, 2026 | S.1 to S.5, 0.9 | What Chris wants first. Quick wins below can go in before it. |
 | 2b3 | On the back burner since Dec 28, 2026: the companion's menu, pack, loot trips and jobs | H.18, H.19, H.14 | Chris, Dec 28, 2026. Plan in [COMPANION_AND_FOOD.md](COMPANION_AND_FOOD.md). |
 | 2b4 | Meat by the part, and recipes | H.20, H.21 | Hunting by the companion brings more in than one kind of meat can use |
 | 2c | Light at night | G.2 | The one people will notice |

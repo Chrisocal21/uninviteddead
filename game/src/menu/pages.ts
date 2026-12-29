@@ -124,13 +124,15 @@ export function createWhoPage(root: HTMLElement, pick: (w: Who, level: LevelId) 
 
 /** Facts and a few things to do: enough for a companion now, and for traders or vehicles later. */
 export type Card = { title: string; text: string; facts: [string, string][]; groups: { name: string; acts: { label: string; on?: boolean; act(): string }[] }[]; /** Two packs side by side, to hand things over: yours, then theirs. */ trade?: Trade };
-export type Trade = { packs: { name: string; stacks: Stack[]; places: number; /** Hands over what is in this place. What came of it, in words. */ give(i: number, all: boolean): string }[]; keys: GearNow['keys']; /** Why nothing can change hands now, or ''. */ shut: string };
+/** Said over two packs before anything is picked. */
+const PICK = 'Choose something to hand it over.';
+export type Trade = { packs: { name: string; stacks: Stack[]; places: number; /** Hands over what is in this place. What came of it, in words. */ give(i: number, all: boolean): string }[]; keys: GearNow['keys']; /** Why nothing can change hands now, or ''. */ shut: string; /** Other words for handing over, where it is not to somebody. */ pick?: string; allText?: string };
 export function createCardPage(root: HTMLElement, look: () => Card, thumbs: Thumbs) {
   let all = true;
   const trade = (t: Trade) => {
     if (t.shut) { make('p', root, t.shut); return; }
-    const row = make('div', root, '', 'acts'); for (const [label, v] of [['Hand over all of it', true], ['One at a time', false]] as const) { const b = press(row, label, () => { all = v; show(); }); b.setAttribute('aria-pressed', String(all === v)); b.classList.toggle('on', all === v); }
-    const two = make('div', root, '', 'two'), more = make('p', root, '', 'more'), tell = (s: Stack | null) => { more.textContent = s ? about(s, t.keys) : 'Choose something to hand it over.'; };
+    const row = make('div', root, '', 'acts'); for (const [label, v] of [[t.allText ?? 'Hand over all of it', true], ['One at a time', false]] as const) { const b = press(row, label, () => { all = v; show(); }); b.setAttribute('aria-pressed', String(all === v)); b.classList.toggle('on', all === v); }
+    const two = make('div', root, '', 'two'), more = make('p', root, '', 'more'), tell = (s: Stack | null) => { more.textContent = s ? about(s, t.keys) : t.pick ?? PICK; };
     t.packs.forEach((p, k) => {
       const half = make('div', two); make('h3', half, `${p.name}, ${p.stacks.length} of ${p.places}`);
       // the same place stays picked, or the last one, so pressing again never hands over something from the other pack

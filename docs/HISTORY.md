@@ -60,3 +60,4 @@
 | Dec 28, 2026 | The heroes, loot trips, new hot-wiring and 3D map were merged. On the branch `roadblocks`: all 14 roads off the land are closed with barriers and signs. |
 | Dec 28, 2026 | Roadblocks merged. Chris put the companion on the back burner to finish the loop. On the branch `break-in`: boards, breaking in, nights that can go wrong, and a horde every fifth night. |
 | Dec 28, 2026 | Chris said yes to the bag that stays where you fell, and asked for difficulty at the start of each playthrough. Both are on the branch `difficulty`. |
+| Dec 28, 2026 | Difficulty and the loop merged into `main`, not live yet: Vercel's deploy limit was reached, so from now on only `main` is published. On the branch `home-base`: a house of your own, with storage. |
