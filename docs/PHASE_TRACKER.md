@@ -5,8 +5,8 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 29, 2026
-**Now:** the building kit and one town house made of it (3.0), on the branch `build-kit`. Waiting for Chris. Rockport is merged.
-**Next:** once Chris likes the look, the dead beat on what you build, and the kit goes out to the rest of the town (3.0b, 3.0c). Then fishing, more hunting and a trader in each town (M.4, 5.8).
+**Now:** the dead beat on what you build (3.0b), on the branch `dead-vs-builds`. Waiting for Chris. The building kit is merged.
+**Next:** Chris's list of Dec 29: fly and god mode in a mod menu, the pack on one press of Tab, storage boxes, the companion's menu (H.24 to H.27). Then the kit for the rest of the town (3.0c), and fishing, more hunting and a trader in each town (M.4, 5.8).
 **Waiting on Chris:** names for the two heroes (H.23). His traced buildings (M.7). How the graphics (G.1) and the controller (H.13) do on his gaming PC. How Easy and Hard feel (S.10). Whether the dead should notice your lights. Whether a small generator belongs in the early game, and that the generator and fuel can came from his paid Meshy plan. Whether the revolver and target pistol become real guns. About 31 Meshy credits for a female walker and a new look for walker 3. Whether finished branches can be deleted.
 **On hold:** the companion's further jobs and eating from their own pack (H.14, Chris, Dec 28, 2026), hands (H.1b), playing together (H.4, not designed), [communities and more companions](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
 
@@ -21,7 +21,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 | 6% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
 | 30% | Phase 2 | Real neighbors |
-| 25% | Phase 3 | A builder worth the maze |
+| 30% | Phase 3 | A builder worth the maze |
 | 0% | Phase 4 | Power |
 | 30% | Phase 5 | The valley |
 | 15% | Phase 6 | The five-day life |
@@ -195,6 +195,23 @@ Asked for by Chris, Dec 28, 2026. H.18 and H.19 are built, the rest is not start
 - [ ] Drop another companion. The game holds one today, so this needs the companion code to handle several.
 - [ ] Drop one of the dead, or an animal
 - [ ] Clear away what you dropped
+
+### [ ] H.24 The mod menu (Chris, Dec 29, 2026)
+- God mode, fly mode and the rest of the test tools, as check boxes. It will be hidden in the finished game.
+- Fly mode: check the box, go back in the game and you hover. Space goes up, C comes down. Touch the ground and you walk again, and the box unchecks itself. No key of its own.
+
+### [ ] H.25 The pack on Tab (Chris, Dec 29, 2026)
+- One press of Tab opens the pack menu. Tab or Esc closes it and you are back in the game. Today it only shows while you hold Tab.
+
+### [ ] H.26 Storage boxes (Chris, Dec 29, 2026)
+- Opening one shows your pack and the box side by side.
+- Each box has a label you can write on.
+- One click sorts it, in four different ways. Which four is open. Claude's advice: kind, name, amount, weight.
+
+### [ ] H.27 The companion's menu (Chris, Dec 29, 2026)
+- Clicking on them opens a full menu instead of the list at the side: their pack, their health and the rest, with buttons for what they should do.
+- They loot the bodies they kill.
+- They can look for certain things you need and cannot find.
 
 ### [ ] H.23 The two heroes
 - Chris, Dec 28, 2026: you play one of two people, and the other is your companion. More companions come later. The story canon is in `docs/private/`, on his computer only: it has spoilers and this repo is public.
@@ -514,7 +531,7 @@ Still in the yard. Do not start until Phase 0 passes.
 
 - **Chris, Dec 29, 2026, the main idea:** one building kit for the whole game. The town's houses and whatever players build use the same pieces and textures, so they never look like apples and oranges. Players bring their own style with material and paint. Conan, Satisfactory and 7 Days to Die are the feel.
 - **Chris, Dec 29, 2026: some buildings are permanent.** Nobody can take them down, so they can carry missions later. Which ones is still open.
-- [ ] **3.0 The kit, and one house as proof. Built Dec 29, 2026, on the branch `build-kit`:**
+- [ ] **3.0 The kit, and one house as proof. Built Dec 29, 2026, and merged:**
   - Eight pieces: foundation, wall, window, door, floor, stairs, roof, roof ridge. They snap together, on slopes too. A foundation reaches down to the ground, and a door gets its own steps.
   - 8 wall materials and 7 paints, 6 roofs, 3 floors, all from the list the town's houses are drawn from (`game/src/build/skins.ts`).
   - B to build, with a hammer, planks and nails. Taking a piece down gives all of it back. What holds something else up cannot be taken down.
@@ -523,7 +540,17 @@ Still in the yard. Do not start until Phase 0 passes.
   - Every material costs the same planks and nails until there are better ones to find (3.1).
   - Test tab: free building, a cabin at once, and a jump to the house.
   - Rules in `build/pieces.ts`, `house.ts` and `stand.ts`, tests in `tests/build.test.ts`.
-- [ ] **3.0b The dead and what you build.** Today they cannot break it: with the door shut they stand outside. They should beat on doors, windows and walls. Sleeping in a base of your own should count as shut up or not, and the companion should use its doors.
+- [ ] **3.0b The dead and what you build. Built Dec 29, 2026, on the branch `dead-vs-builds`:**
+  - They take an open way first, then glass, then whatever gives soonest, inner walls counted. No more than two at one spot, so a crowd spreads round the base.
+  - One of them needs about 32 seconds for a door, 40 for a window's wall and 60 for a wall. Glass goes at once. Hard and Easy change it as for town doors.
+  - Damage shows: holes and splintered boards in a wall, a door that hangs crooked. When a wall goes, what only it held up comes down too.
+  - A window or a gap over a step they climb. A base up on high footings: they beat on the footings.
+  - They take the stairs after you. With no stairs they beat on the walls under your floor until it falls.
+  - Mend with the hammer: 1 or 2 nails, and a plank when it is bad. A new door is 2 planks and 4 nails. Taking a beaten piece down gives back only its share.
+  - Shut up, your own base is safer to sleep in than the open. A door left open is the worst.
+  - The companion opens its doors and shuts them again.
+  - Town pieces stay up: only their doors and glass break, and that is not saved yet (3.0c).
+  - Rules in `build/siege.ts`, tests in `tests/siege.test.ts`.
 - [ ] **3.0c The rest of the town from the kit,** a group at a time, with rooms and furniture. Houses with more than four sides need a way to be cut into squares. Watch the frame rate.
 - [ ] **3.0d Taking over a town house:** board up, repair, add on, tear down. Never the permanent ones.
 - **Chris, Dec 28, 2026:** later, building bases in the style of Conan, Satisfactory and Icarus, with the tower defense. Pieces need a foundation that reaches the ground on a slope.

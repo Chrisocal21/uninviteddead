@@ -6,6 +6,7 @@ import { Kit, type Look } from '../world/kit';
 import { leaf } from '../world/doorsView';
 import { CELL, DECK, STOREY, THICK, at, eaveOf, edges, isWall, pitch, roofOn, type Land, type Piece } from './pieces';
 import { COVERS, FLOORS, PLASTER, WALLS, look, wallLook } from './skins';
+import { sound } from './siege';
 import { footing, holeOf, stepsOf } from './stand';
 
 const TRIM = look('house_trim', 0.95), UNDER = look('house_trim', 0.5, 0.48, 0.45), BASE = look('concrete', 0.72), BEAM = look('wood', 0.5, 0.45, 0.4), PAINT = [look('door', 0.95), look('green', 0.8), look('trim', 0.5, 0.32, 0.28), look('planks', 0.7, 0.62, 0.52)];
@@ -13,6 +14,23 @@ const TRIM = look('house_trim', 0.95), UNDER = look('house_trim', 0.5, 0.48, 0.4
 const EAVE = 0.45, BLOCK = 14, NEAR = 70, REACH = 5;
 const darker = (l: Look, k: number): Look => ({ ...l, tint: l.tint!.map((t) => t * k) as V });
 type Out = { shell: Kit; trim: Kit; glass: Kit };
+
+/** How beaten up a piece looks: 0 to 3. */
+export const stageOf = (p: Piece) => Math.min(3, Math.ceil((1 - sound(p)) * 4 - 0.6));
+const HOLE = look('plain', 0.05, 0.045, 0.04), RAW = look('planks', 0.95, 0.8, 0.6), RUBBLE = look('concrete', 0.6);
+/** Splintered boards and holes, on both sides of a wall. */
+function battered(k: Kit, p: Piece, stage: number) {
+  const h = holeOf(p), half = p.w / 2, hard = p.mat === 4 || p.mat === 5; let s = Math.abs(Math.round(p.x * 71 + p.z * 131 + p.y * 17)) + 1; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  for (let i = 0; i < stage * 3; i++) {
+    const wide = 0.3 + rnd() * 0.45, y = 0.45 + rnd() * 1.25, u = (rnd() - 0.5) * (p.w - wide - 0.5), tall = 0.1 + rnd() * 0.1, tip = (rnd() - 0.5) * 0.16;
+    if (h && u + wide / 2 > h.from - half - 0.12 && u - wide / 2 < h.to - half + 0.12 && y + tall > h.y0 - 0.12) continue;
+    for (const [v, out] of [[0.008, 1], [-THICK - 0.008, -1]]) {
+      k.beam([u - wide / 2, y, v], [u + wide / 2, y + tip, v], 0.014, tall, HOLE);
+      if (hard) { for (let j = 0; j < 3; j++) k.box(u + (rnd() - 0.5) * wide, 0, v + out * (0.08 + rnd() * 0.12), 0.09, 0.06, 0.08, RUBBLE); continue; }
+      k.beam([u - wide * 0.55, y + 0.03, v + out * 0.012], [u - wide * 0.08, y - 0.02 + tip, v + out * 0.075], 0.02, tall * 0.55, RAW).beam([u + wide * 0.56, y + tip, v + out * 0.012], [u + wide * 0.2, y + tip - 0.05, v + out * 0.06], 0.02, tall * 0.5, RAW);
+    }
+  }
+}
 
 /** `by`: what stands near it, which decides where walls run on, where a roof ends and where its gables are. */
 export function draw({ shell, trim, glass }: Out, p: Piece, by: Piece[], heightAt: Land['heightAt']) {
@@ -31,13 +49,14 @@ export function draw({ shell, trim, glass }: Out, p: Piece, by: Piece[], heightA
       const end = at(p, k * p.w, -0.01), on = by.some((q) => isWall(q.kind) && Math.abs(q.y - p.y) < 0.3 && Math.cos(q.yaw - p.yaw) > 0.98 && Math.hypot(q.x - end.x, q.z - end.z) < 0.6 + Math.abs(q.w - p.w));
       if (m.corners && !on) trim.slab(k < 0 ? -half : half - 0.11, k < 0 ? -half + 0.11 : half, 0, STOREY, 0, 0.035, TRIM);
     }
+    const stage = p.kind === 'door' ? 0 : stageOf(p); if (stage) battered(trim, p, stage);
     if (h) {
       const a = h.from - half, b = h.to - half;
       if (p.kind === 'window') {
         trim.slab(a - 0.1, a, h.y0 - 0.1, h.y1 + 0.1, 0, 0.06, TRIM).slab(b, b + 0.1, h.y0 - 0.1, h.y1 + 0.1, 0, 0.06, TRIM).slab(a, b, h.y1, h.y1 + 0.1, 0, 0.06, TRIM).slab(a - 0.14, b + 0.14, h.y0 - 0.1, h.y0, 0, 0.12, TRIM);
         trim.box(0, h.y0, -0.09, 0.05, h.y1 - h.y0, 0.05, TRIM).box(0, (h.y0 + h.y1) / 2 - 0.025, -0.09, b - a, 0.05, 0.045, TRIM);
         for (const [x0, x1, y0, y1] of [[a - 0.08, a, h.y0, h.y1 + 0.08], [b, b + 0.08, h.y0, h.y1 + 0.08], [a, b, h.y1, h.y1 + 0.08], [a - 0.08, b + 0.08, h.y0 - 0.06, h.y0]]) box(trim, x0, x1, y0, y1, -THICK - 0.02, -THICK + 0.01, TRIM); // round it in the room
-        glass.face([[a, h.y0, -0.09], [b, h.y0, -0.09], [b, h.y1, -0.09], [a, h.y1, -0.09]], TRIM);
+        if (!p.gone) glass.face([[a, h.y0, -0.09], [b, h.y0, -0.09], [b, h.y1, -0.09], [a, h.y1, -0.09]], TRIM);
       } else {
         for (const [v0, v1] of [[0, 0.07], [-THICK - 0.03, -THICK]]) for (const [x0, x1, y0, y1] of [[a - 0.12, a, 0, h.y1 + 0.12], [b, b + 0.12, 0, h.y1 + 0.12], [a, b, h.y1, h.y1 + 0.12]]) box(trim, x0, x1, y0, y1, v0, v1, TRIM);
         const st = stepsOf(p, by, heightAt);
@@ -93,7 +112,7 @@ function roof({ shell }: Out, p: Piece, by: Piece[]) {
 export function createBuilds(material: Material, heightAt: Land['heightAt']) {
   const object = new Group(); object.name = 'built';
   const pane = new MeshStandardNodeMaterial({ color: '#9fb0ae', roughness: 0.12, metalness: 0, transparent: true, opacity: 0.2, depthWrite: false, side: DoubleSide });
-  const blocks = new Map<string, { group: Group; fine: Mesh[]; x: number; z: number }>(), doors = new Map<Piece, { g: Group; now: number }>(), key = (p: Piece) => `${Math.floor(p.x / BLOCK)},${Math.floor(p.z / BLOCK)}`;
+  const blocks = new Map<string, { group: Group; fine: Mesh[]; x: number; z: number }>(), doors = new Map<Piece, { g: Group; now: number; jolt: number }>(), key = (p: Piece) => `${Math.floor(p.x / BLOCK)},${Math.floor(p.z / BLOCK)}`;
   const near = (all: Piece[], p: { x: number; z: number }) => all.filter((q) => Math.abs(q.x - p.x) < REACH && Math.abs(q.z - p.z) < REACH);
   const make = (all: Piece[], k: string) => {
     const old = blocks.get(k); if (old) { object.remove(old.group); old.group.traverse((o) => { if (o instanceof Mesh) o.geometry.dispose(); }); blocks.delete(k); }
@@ -115,11 +134,13 @@ export function createBuilds(material: Material, heightAt: Land['heightAt']) {
       for (const k of keys) make(all, k);
       const have = new Set(all.filter((p) => p.kind === 'door'));
       for (const [p, d] of doors) if (!have.has(p)) { object.remove(d.g); doors.delete(p); }
-      for (const p of have) if (!doors.has(p)) { const g = new Group(), h = holeOf(p)!, q = at(p, h.from - p.w / 2, -THICK + 0.05); g.position.set(q.x, p.y, q.z); g.rotation.y = p.yaw; g.add(leaf(h.to - h.from, h.y1, 1, PAINT[(p.mat + p.paint) % PAINT.length], material)); object.add(g); doors.set(p, { g, now: p.open ? 1 : 0 }); g.rotation.y = p.yaw + (p.open ? 1.62 : 0); }
+      for (const p of have) if (!doors.has(p)) { const g = new Group(), h = holeOf(p)!, q = at(p, h.from - p.w / 2, -THICK + 0.05); g.position.set(q.x, p.y, q.z); g.rotation.y = p.yaw; g.add(leaf(h.to - h.from, h.y1, 1, PAINT[(p.mat + p.paint) % PAINT.length], material)); object.add(g); doors.set(p, { g, now: p.open ? 1 : 0, jolt: 0 }); g.rotation.y = p.yaw + (p.open ? 1.62 : 0); }
     },
+    /** It was struck just now. */
+    jolt(p: Piece) { const d = doors.get(p); if (d) d.jolt = 1; },
     update(dt: number, { position: c }: PerspectiveCamera) {
       for (const b of blocks.values()) { const on = Math.hypot(b.x - c.x, b.z - c.z) < NEAR + BLOCK; for (const m of b.fine) m.visible = on; }
-      for (const [p, d] of doors) { d.g.visible = Math.hypot(p.x - c.x, p.z - c.z) < NEAR * 1.5; const goal = p.open ? 1 : 0; if (d.now === goal) continue; d.now = goal > d.now ? Math.min(goal, d.now + dt / 0.32) : Math.max(goal, d.now - dt / 0.32); d.g.rotation.y = p.yaw + 1.62 * d.now * d.now * (3 - 2 * d.now); }
+      for (const [p, d] of doors) { d.g.visible = !p.gone && Math.hypot(p.x - c.x, p.z - c.z) < NEAR * 1.5; const goal = p.open ? 1 : 0, worn = 1 - sound(p), give = 0.035 * worn + 0.05 * d.jolt * d.jolt * Math.abs(Math.cos((1 - d.jolt) * 14)); d.jolt = Math.max(0, d.jolt - dt / 0.4); if (d.now === goal) { if (!goal) d.g.rotation.set(0, p.yaw + give, -0.022 * worn, 'YXZ'); continue; } d.now = goal > d.now ? Math.min(goal, d.now + dt / 0.32) : Math.max(goal, d.now - dt / 0.32); d.g.rotation.y = p.yaw + 1.62 * d.now * d.now * (3 - 2 * d.now); }
     },
   };
 }

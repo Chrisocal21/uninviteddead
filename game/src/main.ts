@@ -70,13 +70,13 @@ import { roadblock } from './world/roadblock';
 import { between, before, doorBy, doorsOf, inDoorway, outOf, slabOf, type Door } from './world/doors';
 import { createDoors } from './world/doorsView';
 import { createMapModel } from './menu/model';
-import { BLOW, DOOR, FULL, HAMMER, COST, bang, housed, jobOf, keepWays, meets, pry, risk, safety, solidsOf, stand as standAt, wayBy, waysOf, work, type Way } from './world/ways';
+import { BLOW, DOOR, FULL, HAMMER, COST, bang, housed, jobOf, keepWays, meets, pry, risk, round as goRound, safety, solidsOf, stand as standAt, wayBy, waysOf, work, type Way } from './world/ways';
 import { createWays } from './world/waysView';
 import { heart, homeKey, homeName, homesOf, keepHomes, nearestHome, settle as moveIn, shut as allShut } from './life/homes';
 import { LEVELS, dropBag, levelOf, whereTo, type Bag, type LevelId } from './life/level';
 import { createBags } from './camp/bagView';
 import { Raid, nightOf, until, warning } from './life/raid';
-import { bedNear, insideOf, isWall, roomPlaces, spotBy, type Block } from './world/inside';
+import { bedNear, insideOf, isWall, roomPlaces, spotBy, type Block, type Inside } from './world/inside';
 import { deckOf, onDeck, piers, railPush, walls } from './world/solid';
 import { createDressing } from './world/dressingView';
 import { createTown } from './world/town';
@@ -84,7 +84,8 @@ import { wornMaterial } from './world/worn';
 import { along } from './world/plots';
 import { createBuilder, type Builder } from './build/builder';
 import { cabin, townHouse } from './build/house';
-import { CLEAR, KINDS, against, at as spotOn, over as overIt, pack as packPieces, unpack, type Piece as Built } from './build/pieces';
+import { doorBetween, mends, type Room } from './build/siege';
+import { CLEAR, KINDS, NAMES, against, at as spotOn, isWall as isWall_, over as overIt, pack as packPieces, unpack, type Piece as Built } from './build/pieces';
 import { Color, Euler, Matrix4, Quaternion, Vector3, type Object3D } from 'three/webgpu';
 import { FIT, HOLD, Presses, STILL, Steps, Turning, WIRES, aimed as atEye, choose, helpAt, isSony, moving, padName, read, shakeAt, talking, type Hands } from './player/pad';
 import { createHorde, type You } from './zombie/horde';
@@ -333,6 +334,17 @@ async function main() {
   /** How beaten up a door is, 0 to 1. */
   const wear = (w: Way, hit = false) => { if (w.door) doorsDrawn.wear(w.door, w.door.open ? 0 : w.hurt / DOOR, hit); }; for (const w of ways) wear(w);
   const banged = (w: Way, at?: Vec) => { const wasGlass = w.glass, gave = bang(w, BLOW * hard().break), loud = near(w), door = w.door && !w.door.open; wear(w, true); if (!door) waysDrawn.jolt(w); if (at && loud > 0.15) { const a = standAt(w, true), b = standAt(w, false), out = Math.hypot(at.x - a.x, at.z - a.z) < Math.hypot(at.x - b.x, at.z - b.z), L = Math.hypot(b.x - a.x, b.z - a.z), s = (out ? 1 : -1) / L; effects.knock(at, { x: (b.x - a.x) * s, y: 0, z: (b.z - a.z) * s }, wasGlass ? 'glass' : 'wood', gave ? 1 : 0.35); } if (!gave) return sounds.pound(0.9 * loud); if (gave === 'glass') sounds.glass(0.8 * loud); else sounds.crack(loud); changed(w); if (within({ x: player.x, y: player.y + 0.5, z: player.z }) === w.s) { shake(0.5, 0.3, 160); say2(gave === 'glass' ? 'A window broke' : gave === 'door' ? 'They broke a door down' : 'A board came off'); } };
+  /** The building or the room of a base somebody is in, if any. */
+  const shelter = (p: Vec) => within(p) ?? built!.siege.roomAt(p);
+  /** One of them hits something made of the kit, and it may come down with all it held up. */
+  const beaten = (p: Built, at: Vec) => {
+    const mine = built!.siege.roomAt({ x: player.x, y: player.y + 0.5, z: player.z }), ours = !!mine && Math.hypot(p.x - player.x, p.z - player.z) < 14, glass = p.kind === 'window' && !p.gone, { gave, down } = built!.hit(p, BLOW * hard().break), loud = Math.max(0, 1 - Math.hypot(p.x - player.x, p.z - player.z) / 45) ** 2;
+    const c = spotOn(p, 0, -0.11), x = c.x - at.x, z = c.z - at.z, side = x * Math.sin(p.yaw) + z * Math.cos(p.yaw) > 0 ? 1 : -1, way = { x: Math.sin(p.yaw) * side, y: 0, z: Math.cos(p.yaw) * side };
+    if (loud > 0.15) { effects.knock(at, way, glass ? 'glass' : 'wood', gave ? 1 : 0.35); for (const q of down.slice(0, 10)) for (const u of [-0.8, 0.8]) { const m = spotOn(q, u, 0); effects.knock({ x: m.x, y: q.y + (isWall_(q.kind) ? 1.2 : 0.2), z: m.z }, way, 'wood', 1); } }
+    if (!gave) return sounds.pound(0.9 * loud);
+    if (gave === 'glass') sounds.glass(0.8 * loud); else { sounds.crack(loud); if (down.length > 1) setTimeout(() => sounds.crack(loud), 140); }
+    if (ours) { shake(gave === 'wall' ? 0.8 : 0.5, 0.4, gave === 'wall' ? 260 : 160); say2(gave === 'glass' ? 'A window broke' : gave === 'door' ? 'They broke a door down' : down.length > 1 ? 'They brought part of it down' : 'They broke a wall down'); }
+  };
   /** You break a window. */
   const smash = (w: Way) => { w.glass = false; sounds.glass(0.8); hammered = performance.now() + 400; waysDrawn.show(w); };
   /** Until when you are heard hammering. */
@@ -595,10 +607,17 @@ async function main() {
     was_.p.copy(camera.position); was_.q.copy(camera.quaternion);
   };
   /** A bag you dropped, at your feet. */
+  const inDoor = (p: Built) => [player, friend.walker, ...horde.all.filter((k) => k.here && k.mind.state !== 'dead').map((k) => k.walker)].some((w) => overIt(p, w.x, w.z, 0.3) && Math.abs(w.y - p.y) < 1.5);
   const doorBuilt = (): Chore | null => {
     if (ride || carry || fly || down || asleep || !built!.all.length) return null;
-    camera.getWorldDirection(ahead); const p = built!.door({ x: player.x, y: player.eyeY, z: player.z }, ahead);
-    return p && { hint: `${keyFor('search')} to ${p.open ? 'shut' : 'open'} the door`, act: () => { if (p.open && [player, friend.walker, ...horde.all.filter((k) => k.here && k.mind.state !== 'dead').map((k) => k.walker)].some((w) => overIt(p, w.x, w.z, 0.3) && Math.abs(w.y - p.y) < 1.5)) return say2('Something is in the doorway'); built!.swing(p); sounds.latch(p.open); } };
+    camera.getWorldDirection(ahead); const eye = { x: player.x, y: player.eyeY, z: player.z }, p = built!.door(eye, ahead), broken = p && mends(p) ? p : built!.on || horde.fallen(player, 1.7) ? null : built!.worn(eye, ahead), need = broken && mends(broken);
+    if (broken && need && !built!.on) { // the wheel goes between the door and mending it
+      const it = NAMES[broken.kind].toLowerCase(), new_ = broken.kind === 'door' && broken.gone, takes = [need.plank ? `${need.plank} plank${need.plank > 1 ? 's' : ''}` : '', `${need.nails} nail${need.nails > 1 ? 's' : ''}`].filter(Boolean).join(' and '), hammer = pack.count('hammer') > 0, enough = pack.count('plank') >= need.plank && pack.count('nails') >= need.nails, does = new_ ? 'hang a new door' : `mend the ${it}`, list: Choice[] = [];
+      if (p) list.push({ say: `${p.open ? 'shut' : 'open'} the door`, act: () => (p.open && inDoor(p) ? 'Something is in the doorway' : (built!.swing(p), sounds.latch(p.open), '')) });
+      if (hammer && enough) list.push({ say: `${does} (${takes})`, act: () => { hammering(() => { if (!built!.all.includes(broken) || (new_ && inDoor(broken)) || !pack.spend('nails', need.nails) || !pack.spend('plank', need.plank)) return; built!.mend(broken); say2(new_ ? 'The door is back up' : 'Mended'); }); return ''; } });
+      const lacks = hammer && enough ? '' : hammer ? `It takes ${takes} to ${does}` : `You need a hammer to ${does}`; return oneOf({ key: `kit ${broken.x.toFixed(1)},${broken.z.toFixed(1)},${broken.y.toFixed(1)}`, list, none: lacks, also: lacks && `. ${lacks}` });
+    }
+    return p && { hint: `${keyFor('search')} to ${p.open ? 'shut' : 'open'} the door`, act: () => { if (p.open && inDoor(p)) return say2('Something is in the doorway'); built!.swing(p); sounds.latch(p.open); } };
   };
   const bagBy = (): Chore | null => {
     const b = ride || carry || fly || down || asleep ? null : bags.find((k) => Math.hypot(k.x - player.x, k.z - player.z) < 1.6 && Math.abs(k.y - player.y) < 1.4);
@@ -746,7 +765,7 @@ async function main() {
   /** What sleeping here would make of this house. */
   const yours = () => { const s = within({ x: player.x, y: player.y + 0.5, z: player.z }); return s && !homes.has(homeKey(s)) && allShut(waysIn.get(s)!) ? '. Wake up here and it is yours' : ''; };
   /** How likely something is to wake you here. Twice a night at most. */
-  const danger = () => { const s = within({ x: player.x, y: player.y + 0.5, z: player.z }); const r = risk(s && waysIn.get(s)!, nightOf(land.clock.hours), !!rollBy(rolls, player)?.cans); return r >= 1 ? 1 : Math.min(0.95, r * hard().wake); };
+  const danger = () => { const s = within({ x: player.x, y: player.y + 0.5, z: player.z }); const room = s ? null : built!.siege.roomAt({ x: player.x, y: player.y + 0.5, z: player.z }), r = risk(s && waysIn.get(s)!, nightOf(land.clock.hours), !!rollBy(rolls, player)?.cans, room ? built!.siege.keeps(room) : null); return r >= 1 ? 1 : Math.min(0.95, r * hard().wake); };
   let woken = { night: 0, times: 0 };
   /** Something wakes you before morning: it is dark, and they are outside. */
   const startled = (): boolean => {
@@ -831,7 +850,9 @@ async function main() {
   const horde = await createHorde({
     ground: groundFor, under: groundFor(() => player, false), route, open: clear,
     many: () => tools.dead ?? (raid.on ? Math.min(MOST, raid.coming + standing()) : raid.stood === nightOf(land.clock.hours) ? 5 : Math.min(MOST, Math.round(crowd(land.clock.hour, day()) * hard().dead))),
-    house: within, ways: (s) => waysIn.get(s)!, bang: banged, raid: () => raid.on, came: (n) => { raid.coming -= n; }, dark: () => isNight(land.clock.hour), runners: () => Math.min(0.9, runners(land.clock.hour, day()) * hard().run), plenty: () => hard().finds,
+    house: shelter, round: (w, from, to) => goRound((w as Way).s, from, to), bang: (w, at) => { if (w.piece) beaten(w.piece as Built, at); else banged(w as Way, at); },
+    ways: (from, to) => { const s = [from, to].find((r) => waysIn.has(r as Inside)) as Inside | undefined; if (s && (s === from || !from)) return waysIn.get(s)!.map((way) => ({ way, out: s !== from, more: 0 })); return built!.siege.ways(from as Room | null, waysIn.has(to as Inside) ? null : to as Room | null); },
+    props: (r) => (waysIn.has(r as Inside) ? [] : built!.siege.props(r as Room)), stairs: (a, b) => built!.stairs(a, b), raid: () => raid.on, came: (n) => { raid.coming -= n; }, dark: () => isNight(land.clock.hour), runners: () => Math.min(0.9, runners(land.clock.hour, day()) * hard().run), plenty: () => hard().finds,
     fits: (x, z) => (isNight(land.clock.hour) || PLOTS.some((q) => Math.hypot(q.p[0].x - x, q.p[0].z - z) < 38)) && !built!.stand.covers(x, z) && route.open(Math.floor((x + 800) * 2), Math.floor((z + 800) * 2)),
     short: () => pack.short(arms.ammo.pistol + arms.ammo.shotgun * 4),
     bitten: (_, mate) => { if (mate) { if (friend.mind.hurt(BITE)) say2(`${NAME} is down. Help them up`); return; } if (!ride || Math.abs(ride.drive.speed) < 3) struck(BITE * hard().bite, 'They got you'); }, // through the window, if you let them
@@ -869,7 +890,7 @@ async function main() {
     used: (id) => { if (Math.hypot(player.x - friend.walker.x, player.z - friend.walker.z) < 30) say2(`${NAME} used: ${ITEMS[id].name}`); },
     swing: () => { if (Math.hypot(player.x - friend.walker.x, player.z - friend.walker.z) < 15) sounds.swing(); },
     door: () => { sounds.latch(true); const t = ride?.t; if (t) { t.opened.right = true; setTimeout(() => { if (t.opened.right) { t.opened.right = false; sounds.latch(false); } }, 800); } },
-    doorTo: (from, to) => { const o = between(doors.filter((o) => !ways.some((w) => w.door === o && w.boards)), from, to, (at) => route.clear(from, at)); if (!o) return null; const from_ = Math.sign(outOf(o, from)) || 1; return { at: before(o, from), side: (p) => outOf(o, p) * from_, swing: (open) => swingDoor(o, open) }; },
+    doorTo: (from, to) => { const o = between(doors.filter((o) => !ways.some((w) => w.door === o && w.boards)), from, to, (at) => route.clear(from, at)); if (!o) { const b = doorBetween(built!.all, from, to, (at) => route.clear(from, at)); return b && { at: b.at, side: b.side, swing: (open) => { if (b.piece.gone || b.piece.open === open) return !b.piece.gone; if (!open && inDoor(b.piece)) return false; built!.swing(b.piece); if (Math.hypot(player.x - b.at.x, player.z - b.at.z) < 25) sounds.latch(open); return true; } }; } const from_ = Math.sign(outOf(o, from)) || 1; return { at: before(o, from), side: (p) => outOf(o, p) * from_, swing: (open) => swingDoor(o, open) }; },
     up: () => say2(`${NAME} is back on their feet`), beside: () => ride && stepOut(ride.t.car, { ...valley, heightAt: floorAt, wallPush: (x, z, r, feet) => push(x, z, r, feet, false) }, ride.drive.y),
   });
   scene.add(friend.object);

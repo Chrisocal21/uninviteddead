@@ -48,6 +48,17 @@ export class Route {
     return true;
   }
 
+  /** A way on foot between any two spots, as turning points, or null. Looks at no more than `most` spots, so ask seldom. */
+  path(from: Pt, to: Pt, most = 9000): Pt[] | null {
+    const a = this.cell(from.x) + this.cell(from.z) * N, i1 = this.cell(to.x), j1 = this.cell(to.z), came = new Map<number, number>([[a, -1]]), line = [a];
+    for (let n = 0; n < line.length && n < most; n++) {
+      const c = line[n], i = c % N, j = (c - i) / N;
+      if (Math.abs(i - i1) < 2 && Math.abs(j - j1) < 2) { const out: Pt[] = []; for (let k = c; k !== a && k !== -1; k = came.get(k)!) out.push({ x: ((k % N) + 0.5) * CELL - HALF, z: (Math.floor(k / N) + 0.5) * CELL - HALF }); return [...out.reverse(), { x: to.x, z: to.z }]; }
+      for (let k = 0; k < 4; k++) { const u = i + AROUND[k][0], w = j + AROUND[k][1], e = u + w * N; if (came.has(e) || !this.open(u, w)) continue; came.set(e, c); line.push(e); }
+    }
+    return null;
+  }
+
   /** Where to step next from here towards the target, or null if no way is known. */
   step(from: Pt): Pt | null {
     if (!this.ready) return null;

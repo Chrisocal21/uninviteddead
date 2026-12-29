@@ -2,7 +2,7 @@
 import type { Pt } from '../land/valley/types';
 import { THICK } from '../world/inside';
 import { along } from '../world/plots';
-import { BEAT, boardsOf, gapes, type Way } from '../world/ways';
+import { BEAT, boardsOf, gapes, type Breach, type Way } from '../world/ways';
 
 /** When in each blow it lands (s). */
 export const LANDS = 0.5;
@@ -13,16 +13,16 @@ export function nextBlow(rnd: () => number, gap: boolean, was: Blow): Blow {
   const r = rnd(); return r < 0.24 ? 'both' : r < 0.42 ? 'body' : was === 'left' ? 'right' : 'left';
 }
 /** An arm fits between the boards of this one. */
-export const hasGap = (w: Way) => !w.door && !w.glass && w.boards > 0 && w.boards < 3;
+export const hasGap = (w: Breach) => !w.door && !w.glass && w.boards > 0 && w.boards < 3;
 /** How high the middle of the gap is over the floor (m). The low and high thirds go first. */
-export const gapAt = (w: Way) => { const done = boardsOf(w), h = (w.hole.y1 - w.hole.y0) / 3; return done.length < 2 ? w.hole.y0 + 1.5 * h : (done[0][1] + done[1][0]) / 2; };
+export const gapAt = (w: Breach) => { const done = boardsOf(w as Way), h = (w.hole.y1 - w.hole.y0) / 3; return done.length < 2 ? w.hole.y0 + 1.5 * h : (done[0][1] + done[1][0]) / 2; };
 
 /** How far from the wall it stands to beat on it, and to climb (m). */
 export const CLOSE = 0.38, OVER = 0.55;
 /** From the wall to what it hits (m): the door hangs at the inner edge, the glass near the outer, the boards on the inside. */
-export const depth = (w: Way, out: boolean) => { const at = w.door && !w.door.open ? THICK - 0.06 : w.glass ? 0.09 : THICK; return out ? at : w.boards ? -0.05 : THICK - at; };
+export const depth = (w: Breach, out: boolean) => { if (w.piece && !w.door && !w.glass) return 0; const at = w.door && !w.door.open ? THICK - 0.06 : w.glass ? 0.09 : THICK; return out ? at : w.boards ? -0.05 : THICK - at; };
 /** Where it stands: `n` of two, side by side. */
-export const place = (w: Way, out: boolean, aside: number, off: number): Pt => along(w.side, (w.hole.from + w.hole.to) / 2 + aside, out ? off : -THICK - off);
+export const place = (w: Breach, out: boolean, aside: number, off: number): Pt => along(w.side, (w.hole.from + w.hole.to) / 2 + aside, out ? off : -THICK - off);
 
 const ease = (k: number) => k * k * (3 - 2 * k), clamp = (v: number) => Math.max(0, Math.min(1, v));
 /** How far it is drawn back, 0 to 1, `t` seconds into a blow: up slowly, down hard, and a moment against the wood. */
@@ -65,4 +65,4 @@ export function climbing(k: number, out: number, sill: number, floor: number): C
 /** Pushed before it is this far through, it falls back out. */
 export const TOPPLES = 0.5;
 /** May it start: the window is open, and nobody else is in it. */
-export const free = (w: Way, busy: boolean) => gapes(w) && !w.door && !busy;
+export const free = (w: Breach, busy: boolean) => gapes(w) && !w.door && !busy;
