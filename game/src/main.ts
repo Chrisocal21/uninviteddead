@@ -24,6 +24,7 @@ import { Feel } from './player/feel';
 import { actionOf, nameOf, type Action } from './player/keys';
 import { createSettings } from './player/settings';
 import { createMenu } from './menu/menu';
+import { HOME, aim as aimAt, above, reel, stand, type Shot } from './menu/film';
 import { Stance } from './player/stance';
 import type { PlayerState } from './player/state';
 import { EVERY, Playback, pack as packet } from './player/wire';
@@ -54,6 +55,8 @@ import './style.css';
 /** Where the travel key goes: the views, then the nearest camp and garden. Kept out of the map's own list, so the land is not made again. */
 const STOPS = [...CONCRETE.viewpoints, ...CAMPS.slice(0, 1).map((c) => ({ name: 'The Campsite', pos: { x: c.x + 5 * Math.sin(c.yaw + 0.5), z: c.z + 5 * Math.cos(c.yaw + 0.5), h: 1.7 }, look: { x: c.x, z: c.z, h: 0.7 } })), { name: 'The Back Yard', pos: { x: 71, z: 78.6, h: 1.7 }, look: { x: 74.6, z: 81.5, h: 0.4 } }];
 const LOOK = 0.0022, FOV = 68, START = 5;
+/** The menus' camera sees a narrower picture (degrees), and the home menu is always at this hour. */
+const NARROW = 46, EVENING = 18.8;
 /** Seconds to bring the gun up after running, how long an early press of the trigger still counts, and how far you lean (m). */
 const RAISE = 0.22, EARLY = 0.3, LEAN = 0.42;
 /** How much narrower the view is with the gun at your eye (degrees), and how near a wall has to be for you to lower it (m). */
@@ -353,7 +356,7 @@ async function main() {
   /** 0 to 1: how far the gun is up after a run or a climb. `early`: a pull of the trigger that is waiting for that. */
   let up = 1, early = 0, still = 0;
   const shoot = (dt: number) => {
-    gun.object.visible = !fly && !down && (menu.started || live.on); // the home menu shows only the place
+    gun.object.visible = !fly && !down && !filming(); // the menus show only the place
     dot.hidden = fly !== null;
     if (fly || down) { nothing(); early = 0; if (fly) return; }
     camera.getWorldDirection(ahead);
@@ -456,7 +459,7 @@ async function main() {
     const { mouse, aimMouse } = settings.ways, speed = LOOK * mouse * (fly ? 1 : 1 + (aimMouse - 1) * gun.aim());
     if (fly) { turn.yaw -= e.movementX * speed; turn.pitch -= e.movementY * speed; } else player.look(e.movementX * speed, e.movementY * speed);
   });
-  document.addEventListener('pointerlockchange', () => { release(); menu.playing(playing(), () => { const t = goal(); return { hours: land.clock.hours, title: t?.title ?? '', more: t?.more ?? '', vitals: [['Health', health], ['Energy', needs.energy], ['Food', needs.food], ['Water', needs.water]] }; }); });
+  document.addEventListener('pointerlockchange', () => { release(); if (playing()) begin(); turnOver(!playing()); menu.playing(playing(), () => { const t = goal(); return { hours: land.clock.hours, title: t?.title ?? '', more: t?.more ?? '', vitals: [['Health', health], ['Energy', needs.energy], ['Food', needs.food], ['Water', needs.water]] }; }); });
   enter = () => { void ambience.resume(); sounds.wake(); void canvas.requestPointerLock()?.catch?.(() => { say.textContent = 'Not yet. Try again in a second.'; setTimeout(() => { say.textContent = ''; }, 1500); }); }; // refused for a moment after Esc
 
   const axis = (plus: Action, minus: Action) => Number(on(plus)) - Number(on(minus));
@@ -477,6 +480,27 @@ async function main() {
     }
     const wide = FOV + feel.wide - ZOOM * gun.aim();
     if (Math.abs(camera.fov - wide) > 0.02) { camera.fov = wide; camera.updateProjectionMatrix(); }
+  };
+  /** The slow pictures behind the menus. */
+  const cut = $('cut'), steady = matchMedia('(prefers-reduced-motion: reduce)'), filming = () => !playing() && !live.on, AT_HOME = HOME.map((p) => stand(p, valley.heightAt));
+  let ran = 0, round: Shot | null = null, real: number | null = null;
+  const lift = (seconds: number) => { cut.animate([{ opacity: 1 }, { opacity: 0 }], { duration: seconds * 1000, easing: 'ease-out' }); };
+  /** Before you come in, the light is the evening's whatever your save says. The clock goes back to yours before anything counts the hours. */
+  const evening = () => { real = land.clock.hours; land.clock.hours = Math.floor(real / 24) * 24; land.setHour(EVENING); };
+  const begin = () => { if (real === null) return; land.clock.hours = real; land.setHour(land.clock.hour); real = null; };
+  const film = (dt: number) => {
+    ran += dt;
+    if (menu.started && !round) return;
+    const f = reel(menu.started ? [round!] : AT_HOME, ran, steady.matches), { yaw, pitch } = aimAt(f.eye, f.look), dark = f.dark.toFixed(2);
+    camera.position.set(f.eye.x, f.eye.y, f.eye.z); camera.rotation.set(pitch, yaw, 0, 'YXZ');
+    if (camera.fov !== NARROW) { camera.fov = NARROW; camera.updateProjectionMatrix(); }
+    if (cut.style.opacity !== dark) cut.style.opacity = dark;
+  };
+  /** Into the menu, or out of it. */
+  const turnOver = (out: boolean) => {
+    ran = 0; cut.style.opacity = '0'; lift(out ? 0.9 : 0.35);
+    if (!out) return;
+    round = above(player, valley.heightAt, PLOTS.map((p) => p.p[0]), CONCRETE.size * 0.4);
   };
   goTo(START);
   if (saved) { player.place(saved.home.x, saved.home.z, saved.home.yaw, 0); look(); meet(); horde.begin(you); sign(`Day ${day()}`); lastSave(saved.hours); }
@@ -525,14 +549,16 @@ async function main() {
     }
     turn.yaw = turn.pitch = 0;
     tapped.clear();
+    if (live.on) begin();
     shoot(dt);
+    if (filming()) film(dt);
     bodies(dt);
     neighbors(dt);
     looting(dt);
     town.update(camera);
     camps.update(camera);
     land.clock.paused = !playing() && !live.on; // the menu is up: the day waits too
-    growing();
+    if (real === null) growing();
     readings(dt);
     animals.update(playing() || live.on ? dt : 0, camera);
     garden.update(camera);
@@ -542,10 +568,11 @@ async function main() {
     land.render();
     pace.frame(dt, t0);
   });
+  evening(); lift(1.6);
   cover.classList.add('ready');
   bar.done();
   menu.ready(saved?.hours ?? null);
-  if (import.meta.env.DEV) Object.assign(window, { ud: { rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = figures(groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
+  if (import.meta.env.DEV) Object.assign(window, { ud: { film: AT_HOME, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = figures(groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
   await land.compileRest();
 }
 

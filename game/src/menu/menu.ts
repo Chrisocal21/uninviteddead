@@ -1,12 +1,13 @@
 /** The home menu and the pause menu, in the look of the HUD. What they offer is worked out in `rules.ts`. */
 import { PAGES, entries, isPage, saveLine, step, when, type Entry, type Item, type Page } from './rules';
 
+const HELP = { list: [['Up', ''], ['Down', 'Move'], ['Enter', 'Select']], page: [['Esc', 'Back']] };
 /** How things stand, asked for each time the menu opens. */
 export type Now = { hours: number; title: string; more: string; vitals: [string, number][] };
 
 export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void; quit(): void }) {
   const $ = <T extends HTMLElement = HTMLElement>(q: string) => cover.querySelector<T>(q)!;
-  const go = $('#go'), page = $('#page'), title = $('#page h2'), back = $<HTMLButtonElement>('#back'), saved = $('#saved'), state = $('#state'), name = $('h1');
+  const go = $('#go'), page = $('#page'), title = $('#page h2'), back = $<HTMLButtonElement>('#back'), saved = $('#saved'), help = $('#help'), state = $('#state'), name = $('h1');
   const buttons = new Map<Item, HTMLButtonElement>([['play', $<HTMLButtonElement>('#walk')]]);
   let started = false, open: Page | null = null, sure: Item | null = null, save: number | null = null, now: Now | null = null, list: Entry[] = [], ready = false;
 
@@ -20,6 +21,7 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
   const button = (id: Item) => {
     let b = buttons.get(id);
     if (!b) { b = document.createElement('button'); b.type = 'button'; buttons.set(id, b); }
+    const it = b; it.onpointermove = () => { if (!it.disabled && document.activeElement !== it && !open) it.focus({ preventScroll: true }); }; // one thing lit at a time, by mouse or by key
     return b;
   };
   const line = (tag: string, text: string, into: HTMLElement) => { const e = document.createElement(tag); e.textContent = text; into.append(e); return e; };
@@ -40,6 +42,7 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
   };
   const show = (to: Page | null, focus = false) => {
     const was = open; open = to;
+    help.replaceChildren(...HELP[to ? 'page' : 'list'].flatMap(([k, what]) => { const b = document.createElement('kbd'); b.textContent = k; return [b, what]; }));
     page.hidden = !to; cover.classList.toggle('reading', to !== null);
     for (const p of Object.keys(PAGES) as Page[]) { $(`#${p}`).hidden = p !== to; const b = buttons.get(p); if (b) { b.classList.toggle('on', p === to); b.setAttribute('aria-expanded', String(p === to)); } }
     if (to) { title.textContent = PAGES[to]; page.scrollTop = 0; if (focus) back.focus({ preventScroll: true }); } else if (focus) buttons.get(was ?? 'play')?.focus();
@@ -54,7 +57,7 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
     const all = [...go.querySelectorAll('button')]; e.preventDefault();
     all[step(all.indexOf(at as HTMLButtonElement), by, all.length)].focus();
   });
-  draw();
+  draw(); show(null);
   return {
     /** The world is loaded. `hours`: when the save is from, or null. */
     ready(hours: number | null) { ready = true; save = hours; draw(); const b = button('play'); b.disabled = false; b.focus({ preventScroll: true }); },

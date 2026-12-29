@@ -6,7 +6,7 @@
 **This is the front page of the plan.** Each part lives in its own file, listed below.
 
 > UNINVITED DEAD
-> The neighbors are coming over.
+> They know where you live.
 
 A first-person, open-world, build-your-own tower defense game. Ordinary zombies look for the open door instead of smashing through your walls. So you leave one open, and you build what is behind it. Only the defined Patience and Contractor exceptions override that rule.
 
