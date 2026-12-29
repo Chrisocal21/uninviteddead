@@ -364,7 +364,7 @@ export async function createHorde(o: HordeOptions) {
             if (one.beat >= 0 || one.beat === -2) forward = 0;
           }
           let strafe = 0;
-          if ((one.shoved -= dt) > 0) { const L = Math.hypot(w.x - one.by.x, w.z - one.by.z) || 1, ax = (w.x - one.by.x) / L, az = (w.z - one.by.z) / L, s = Math.sin(w.yaw), c = Math.cos(w.yaw); forward = -0.6 * (ax * s + az * c); strafe = 0.6 * (ax * c - az * s); }
+          if ((one.shoved -= dt) > 0) { const L = Math.hypot(w.x - one.by.x, w.z - one.by.z) || 1, ax = (w.x - one.by.x) / L, az = (w.z - one.by.z) / L, s = Math.sin(w.yaw), c = Math.cos(w.yaw); const hard = 1.1 * Math.min(1, one.shoved / 0.25); forward = -hard * (ax * s + az * c); strafe = hard * (ax * c - az * s); }
           w.update(dt, { forward, strafe, run: false, crouch: false, jump: false });
           // walking on the spot against something: give this up
           one.stuck = forward > 0.05 && w.speed < mind.pace * 0.15 ? one.stuck + dt : 0;
@@ -402,7 +402,7 @@ export async function createHorde(o: HordeOptions) {
     hurt({ one, head }: { one: One; head: boolean }, damage: number, by: Pt, blow: Blow | null = null, shove = false): boolean {
       const end = one.mind.hurt(damage * (head ? HEADSHOT : 1), by, shove);
       if (shove && one.climb && one.climb.t < CLIMB * TOPPLES) one.climb.back = true;
-      if (shove) { one.shoved = 0.28; one.by = { x: by.x, z: by.z }; }
+      if (shove) { one.shoved = 0.1 + 0.09 * (blow?.push ?? 2); one.by = { x: by.x, z: by.z }; }
       if (end) drop(one, blow, head);
       return end;
     },

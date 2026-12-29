@@ -27,6 +27,8 @@ export const SWAP = 0.4;
 
 /** Hitting with the gun: how long it takes, when it lands (s), how far it reaches from your eyes (m), and what it does. */
 export const BASH: Swing = { seconds: 0.62, lands: 0.2, reach: 1.9, damage: 35, push: 2.8, shove: true };
+/** With a blade in one hand the other shoves them off you: it hardly hurts, but it buys you room. */
+export const SHOVE: Swing = { seconds: 0.6, lands: 0.15, reach: 1.7, damage: 6, push: 3.4, shove: true };
 export const swingOf = (id: HeldId): Swing => (isGun(id) ? BASH : MELEE[id]);
 
 export type Wants = { /** The trigger was pressed since last time. */ fire?: boolean; reload?: boolean; swap?: boolean; /** This one. `melee`: what you hit with, or the next of them. */ pick?: GunId | 'melee' | null; bash?: boolean };
@@ -43,7 +45,8 @@ export class Arms {
   /** Shots fired so far, by either gun. */
   shots = 0;
   readonly ammo: Record<GunId, number>;
-  private cool = 0; private left = 0; private swing = 0; private landed = false;
+  private cool = 0; private left = 0; private swing = 0; private landed = false; private stuck = 0;
+  /** This hit is a shove with the free hand. */ shoving = false;
   /** `spare`: rounds carried beyond what is loaded. `blades`: what there is to hit with. */
   constructor(readonly spare: Record<GunId, number>, private blades: () => MeleeId[] = () => []) { this.ammo = { pistol: GUNS.pistol.magazine, shotgun: GUNS.shotgun.magazine }; }
 
@@ -56,11 +59,15 @@ export class Arms {
     return w.pick ?? (w.swap ? next([...GUN_IDS, ...mine]) : this.id);
   }
 
-  /** 0 to 1 through a hit with the gun, or null. */
-  get bashing(): number | null { return this.swing > 0 ? 1 - this.swing / swingOf(this.id).seconds : null; }
+  /** What this hit does. */
+  get hit(): Swing { return this.shoving ? SHOVE : swingOf(this.id); }
+  /** 0 to 1 through a hit, or null. */
+  get bashing(): number | null { return this.swing > 0 ? 1 - this.swing / this.hit.seconds : null; }
+  /** It met something: it stays there this long (s) before it goes on. */
+  catch(seconds: number) { if (this.swing > 0) this.stuck = seconds; }
 
   update(dt: number, w: Wants): Happened[] {
-    const out: Happened[] = [], { id } = this, hit = swingOf(id);
+    const out: Happened[] = [], { id, hit } = this;
     this.cool = Math.max(0, this.cool - dt);
     if (this.left > 0 && isGun(id)) {
       this.left -= dt;
@@ -71,11 +78,12 @@ export class Arms {
       }
     }
     if (this.swing > 0) {
+      if (this.stuck > 0) { const wait = Math.min(dt, this.stuck); this.stuck -= wait; dt -= wait; }
       this.swing = Math.max(0, this.swing - dt);
       if (!this.landed && this.swing <= hit.seconds - hit.lands) { this.landed = true; out.push('bash'); }
       if (this.swing > 0) return out; // both hands are busy
     }
-    if (w.bash || (w.fire && !isGun(id) && this.cool <= 0)) { this.left = 0; this.swing = hit.seconds; this.landed = false; return [...out, 'swing']; } // so does this
+    if (w.bash || (w.fire && !isGun(id) && this.cool <= 0)) { this.left = 0; this.shoving = !!w.bash && !isGun(id); this.swing = this.hit.seconds; this.landed = false; this.stuck = 0; return [...out, 'swing']; } // so does this
     const other = this.other(w);
     if (other !== id) { // this drops a reload half done
       this.id = other;

@@ -17,6 +17,11 @@ describe('which recorded move a hero shows', () => {
     for (const s of [{ bash: 0.3 }, { reload: 0.5, gun: 'pistol' }, { aiming: true, gun: 'shotgun' }] as Partial<PlayerState>[]) expect(at(s)).toBeNull();
     expect(at({ light: true })?.left).toBe(false);
   });
+  it('puts the whole body into a blow, but keeps its feet when it moves, and lets a hammer be', () => {
+    expect(at({ bash: 0.3 }, { way: 'cut' })).toMatchObject({ move: 'cut', blow: true, left: true, right: true }); expect(at({ bash: 0.3 }, { way: 'cut' })!.legs).toBeGreaterThan(0.3); expect(at({ bash: 0.3 }, { way: 'cut', speed: 3 })!.legs).toBe(0);
+    expect(at({ bash: 0.3, gun: 'shotgun' }, { way: 'butt' })).toMatchObject({ left: false, right: false }); expect(at({ bash: 0.3, hurt: true, foes: true }, { way: 'stab', hurt: true })!.move).toBe('cross');
+    expect(at({ bash: 0.3, builds: true }, { way: 'chop' })?.blow).toBeUndefined(); expect(at({ bash: 0.3, prone: 1 }, { way: 'cut' })).toBeNull();
+  });
   it('leaves walking, crouching, crawling, falling and lying down to the ground', () => {
     expect(at({}, { speed: 2, still: 0 })).toBeNull();
     for (const s of [{ crouched: 1 }, { prone: 1 }, { grounded: false }, { climbing: 0.5 }, { down: true }]) expect(at(s)).toBeNull();

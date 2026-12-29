@@ -92,7 +92,7 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
   const state = (): PlayerState => ({
     x: walker.x, y: walker.y, z: walker.z, yaw: walker.yaw, pitch: 0, speed: walker.speed, grounded: walker.grounded, running: walker.running, crouched: walker.crouched, prone: walker.prone, lean: 0, climbing: null,
     gun: mind.weapon, ammo: 0, aiming: false, reload: null, bash: mind.swing ?? (chore?.build && chore.on > 0 ? (chore.on % BLOW) / BLOW : null), shots: 0, down: mind.down !== null, use: chore && !chore.build && chore.on > 0 ? { what: 'search', k: Math.min(1, chore.on / SEARCH), standing: Math.hypot(chore.at.x - chore.stand.x, chore.at.z - chore.stand.z) > 0.1 } : null,
-    ...(show.hurt > 0 ? { hurt: true } : {}), ...(show.foes > 0 ? { foes: true } : {}), ...(show.says > 0 ? { talk: 'says' as const } : show.hears > 0 ? { talk: 'hears' as const } : {}),
+    ...(mind.swing === null && chore?.build ? { builds: true } : {}), ...(show.hurt > 0 ? { hurt: true } : {}), ...(show.foes > 0 ? { foes: true } : {}), ...(show.says > 0 ? { talk: 'says' as const } : show.hears > 0 ? { talk: 'hears' as const } : {}),
   });
   const out = (at: Pt | null, yaw: number) => { aboard = false; const p = at ?? o.beside(); if (p) walker.place(p.x, p.z, yaw); };
 

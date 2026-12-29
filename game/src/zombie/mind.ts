@@ -12,7 +12,9 @@ export const SIGHT = 38, WIDE = 1.25, BESIDE = 2.5;
 export const HEARD = { shot: 75, run: 15, walk: 6, crouch: 1.5, crawl: 0.8, still: 0 };
 /** Seconds they keep after you once you are out of sight. */
 export const MEMORY = 9;
-const REACH = 1.25, LANDS = 1.65, WINDUP = 0.5, STRIKE = 1.15, REEL = 0.4;
+const REACH = 1.25, LANDS = 1.65, WINDUP = 0.5, STRIKE = 1.15;
+/** Seconds it reels for: from being hurt, and from being knocked back. */
+export const REEL = 0.4, KNOCKED = 0.75;
 
 export const canSee = (me: Pt, facing: Pt, you: Pt) => {
   const x = you.x - me.x, z = you.z - me.z, d = Math.hypot(x, z);
@@ -26,7 +28,7 @@ export class Mind {
   /** Seconds in this state. */
   time = 0;
   goal: Pt | null = null;
-  private lost = Infinity; private rest = 0; private steady = 0; private landed = false;
+  private lost = Infinity; private rest = 0; private steady = 0; private landed = false; /** How long this time (s). */ reel = REEL;
   constructor(readonly kind: Kind, private rnd: () => number) { this.rest = rnd() * 5; }
 
   /** It knows where you are, seen or not. */
@@ -47,7 +49,7 @@ export class Mind {
       this.lost += dt;
       if (s.noise) { this.lost = Math.min(this.lost, 1); this.goal = { ...s.noise }; }
     }
-    if (this.state === 'reel') { if (this.time >= REEL) this.to('hunt'); return false; }
+    if (this.state === 'reel') { if (this.time >= this.reel) this.to('hunt'); return false; }
     if (this.state === 'strike') {
       if (this.time >= STRIKE) this.to('hunt');
       else if (!this.landed && this.time >= WINDUP) { this.landed = true; return !s.over && gap < LANDS; }
@@ -70,7 +72,7 @@ export class Mind {
     if (this.state === 'dead') return false;
     this.health -= damage; this.lost = Math.min(this.lost, 1); this.goal = { ...from };
     if (this.health <= 0) { this.to('dead'); return true; }
-    if (this.steady <= 0 || shove) { this.to('reel'); this.steady = 1; }
+    if (this.steady <= 0 || shove) { this.to('reel'); this.reel = shove ? KNOCKED : REEL; this.steady = 1; }
     return false;
   }
 }

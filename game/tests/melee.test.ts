@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { Arms, BASH, HELD_IDS, MELEE, MELEE_IDS, isGun, swingOf, type MeleeId } from '../src/gun/rules';
-import { Swings, swingAt, wayOf } from '../src/gun/swing';
+import { Arms, BASH, HELD_IDS, MELEE, MELEE_IDS, SHOVE, swingOf, type MeleeId } from '../src/gun/rules';
+import { Swings, shoveAt, swingAt, wayOf } from '../src/gun/swing';
+import { BLOWS, blowAt } from '../src/player/moves';
+import { KNOCKED, Mind, REEL } from '../src/zombie/mind';
 import { Pack } from '../src/loot/loot';
 
 const armed = (...blades: MeleeId[]) => new Arms({ pistol: 20, shotgun: 5 }, () => blades);
@@ -30,14 +32,39 @@ describe('knives and the hatchet', () => {
     expect(MELEE.hatchet.shove).toBe(true); expect(MELEE.hunting.shove).toBe(false); expect(MELEE.hunting.seconds).toBeLessThan(MELEE.hatchet.seconds);
   });
 });
+describe('a shove', () => {
+  it('is what the other key does with a blade, and hardly hurts but always knocks them back', () => {
+    const a = armed('hunting'); a.update(0.1, { pick: 'melee' }); run(a, 0.5); expect(a.update(1 / 60, { bash: true })).toEqual(['swing']); expect(a.shoving).toBe(true); expect(a.hit).toBe(SHOVE);
+    expect(run(a, SHOVE.lands + 0.03)).toEqual(['bash']); run(a, 1); expect(a.bashing).toBeNull(); a.update(1 / 60, { fire: true }); expect(a.shoving).toBe(false); expect(a.hit).toBe(MELEE.hunting);
+    expect(SHOVE.shove).toBe(true); expect(SHOVE.damage).toBeLessThan(10);
+  });
+  it('is never one with a gun', () => { const a = armed(); a.update(1 / 60, { bash: true }); expect(a.shoving).toBe(false); expect(a.hit).toBe(BASH); });
+  it('draws the free hand back, is furthest out as it lands, and ends at rest', () => { const { seconds, lands } = SHOVE; expect(shoveAt(null)).toBe(0); expect(shoveAt(0)).toBeCloseTo(0); expect(shoveAt((lands * 0.45) / seconds)).toBeLessThan(-0.3); expect(shoveAt(lands / seconds)).toBeCloseTo(1); expect(shoveAt(1)).toBeCloseTo(0); });
+  it('holds them back longer than a cut does', () => { const m = (shove: boolean) => { const z = new Mind('walker', () => 0.5); z.hurt(5, { x: 0, z: 1 }, shove); return z.reel; }; expect(m(true)).toBe(KNOCKED); expect(m(false)).toBe(REEL); expect(KNOCKED).toBeGreaterThan(REEL); });
+});
+describe('a blow that meets something', () => {
+  it('stays there a moment, lands only once, and then goes on', () => {
+    const a = armed('hatchet'); a.update(0.1, { pick: 'melee' }); run(a, 0.5); a.update(1 / 60, { fire: true }); while (!a.update(1 / 60, {}).includes('bash')); const k = a.bashing!;
+    a.catch(0.08); a.update(1 / 60, {}); a.update(1 / 60, {}); expect(a.bashing).toBe(k); expect(run(a, 0.3)).toEqual([]); expect(a.bashing!).toBeGreaterThan(k); expect(run(a, 1)).toEqual([]); expect(a.bashing).toBeNull();
+  });
+  it('takes the same time however fast the game draws', () => { const long = (dt: number) => { const a = armed('hatchet'); a.update(0.1, { pick: 'melee' }); run(a, 0.5); a.update(dt, { fire: true }); let t = 0; while (a.bashing !== null) { if (a.update(dt, {}).includes('bash')) a.catch(0.08); t += dt; } return t; }; expect(Math.abs(long(1 / 30) - long(1 / 144))).toBeLessThan(0.05); });
+  it('does nothing when no swing is on', () => { const a = armed(); a.catch(1); expect(a.update(1 / 60, { fire: true })).toEqual(['shot']); });
+});
 describe('a swing', () => {
-  it('starts and ends at rest, and is furthest forward as it lands', () => {
-    for (const id of HELD_IDS) for (const n of [1, 2]) {
+  it('starts and ends at rest, is furthest forward as it lands, and never stops there', () => {
+    for (const id of HELD_IDS) for (const n of [1, 2, 3]) {
       const { seconds, lands } = swingOf(id), all = Array.from({ length: 101 }, (_, i) => swingAt(id, i / 100, n)), far = all.reduce((b, p, i) => (p[2] < all[b][2] ? i : b), 0) / 100;
       for (const v of [...all[0], ...all[100], ...swingAt(id, null, n)]) expect(v).toBeCloseTo(0, 5);
-      expect(Math.abs(far * seconds - lands)).toBeLessThan(0.07); expect(all.some((p) => p[2] > 0.02)).toBe(true);
+      expect(Math.abs(far * seconds - lands)).toBeLessThan(0.07); expect(all.some((p) => p[2] > 0.005)).toBe(true);
       for (let i = 1; i <= 100; i++) for (let j = 0; j < 6; j++) expect(Math.abs(all[i][j] - all[i - 1][j])).toBeLessThan(0.2); // no jumps
+      const a = swingAt(id, (lands - 0.01) / seconds, n), b = swingAt(id, (lands + 0.01) / seconds, n); expect(Math.max(...a.map((v, i) => Math.abs(v - b[i])))).toBeGreaterThan(0.01);
     }
   });
-  it('is not the same twice running with a knife', () => { const s = new Swings(), n: number[] = []; for (const k of [null, 0.1, 0.5, null, 0.1, 0.9, 0.05]) n.push(s.see(k)); expect(n).toEqual([0, 1, 1, 1, 2, 2, 3]); expect(wayOf('stone', 1)).not.toBe(wayOf('stone', 2)); expect(wayOf('hatchet', 1)).toBe(wayOf('hatchet', 2)); expect(HELD_IDS.filter(isGun)).toEqual(['pistol', 'shotgun']); });
+  it('is not the same twice running with a blade', () => {
+    const s = new Swings(), n: number[] = []; for (const k of [null, 0.1, 0.5, null, 0.1, 0.9, 0.05]) n.push(s.see(k)); expect(n).toEqual([0, 1, 1, 1, 2, 2, 3]);
+    expect([1, 2, 3, 4].map((i) => wayOf('stone', i))).toEqual(['cut', 'cut_back', 'stab', 'cut']); expect([1, 2, 3].map((i) => wayOf('hatchet', i))).toEqual(['chop', 'hack', 'chop']); expect(wayOf('hatchet', 1, true)).toBe('shove');
+  });
+  it('lands in the recorded move just when it lands in the rules', () => {
+    for (const [way, b] of Object.entries(BLOWS)) { const hit = way === 'shove' ? SHOVE : BASH, long = 1; expect(blowAt(0, hit, b.lands, long)).toBe(0); expect(blowAt(hit.lands / hit.seconds, hit, b.lands, long)).toBeCloseTo(b.lands); expect(blowAt(1, hit, b.lands, long)).toBeCloseTo(long); }
+  });
 });

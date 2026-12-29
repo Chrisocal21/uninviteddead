@@ -241,6 +241,16 @@ Asked for by Chris, Dec 28, 2026. H.18 and H.19 are built, the rest is not start
 - [ ] Better models for the stand-ins: prompts in [FURNITURE.md](FURNITURE.md)
 - [ ] Chris has played it
 
+### [ ] H.31 Hitting things feels right (Chris, Dec 29, 2026). Comes before the rest of H.30
+From [the free-first handoff](handoffs/UD_FREE_FIRST_ASSET_ANIMATION_HANDOFF.md). Built on `melee-moves`, about 70%.
+- **Built:** six free recorded blows, on both heroes and the companion, with the whole body in them. In your own view every swing winds up, goes through and comes back. The knife has three hits in turn, the hatchet two.
+- A hit sticks for a moment, and jolts the view the way it was going (not with "reduce motion" on). What is knocked back goes about a metre and reels for 0.75 s.
+- **New: shove.** The hit key with a blade out. It does 6 damage, but always knocks them back.
+- Rules in `gun/rules.ts`, `gun/swing.ts`, `player/moves.ts`. Tests in `tests/melee.test.ts`.
+- Not yet: blocking, kicking, bare fists, worn-out weapons, a spear or bat in the hand, the dead reeling away from the side they were hit on, a free butt stroke for the shotgun.
+- [ ] Chris has played it, on keys and on a controller
+- [ ] Two players see each other's hits
+
 ### [ ] H.30 The menus and the work feel right (Chris, Dec 29, 2026)
 Chris played the core loop: "it needs to be 100% more polished". One step at a time, each on its own branch.
 - [ ] **1. Building,** like Dune, Conan, Satisfactory, Green Hell and Sons of the Forest, but right for this time and place.

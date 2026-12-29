@@ -5,7 +5,8 @@
   "humanoid_28": "the same names without fingers (walker4 lacks three end bones)",
   "raider_22": "Chest, Clavicle_L, UpperArm_L...",
   "townsfolk_13": "one bone for the whole back, no hands, no toes. Small moves only: the sleeves are fixed to the body",
-  "animal": "each its own"
+  "animal": "each its own",
+  "quaternius_65": "pelvis, spine_01, clavicle_l, upperarm_l... Only a source of moves: no body of ours has these bones"
  },
  "shared": {
   "idle": {
@@ -181,6 +182,42 @@
    "clip": "Shot_and_Fall_Forward",
    "from_s": 0,
    "to_s": 2.17
+  },
+  "jab": {
+   "source": "quaternius_65/library_1",
+   "clip": "Punch_Jab",
+   "from_s": 0.1,
+   "to_s": 0.8
+  },
+  "cross": {
+   "source": "quaternius_65/library_1",
+   "clip": "Punch_Cross",
+   "from_s": 0.13,
+   "to_s": 0.9
+  },
+  "chop": {
+   "source": "quaternius_65/library_1",
+   "clip": "Sword_Attack",
+   "from_s": 0.1,
+   "to_s": 1.2
+  },
+  "cut": {
+   "source": "quaternius_65/library_2",
+   "clip": "Sword_Regular_A",
+   "from_s": 0.07,
+   "to_s": 0.43
+  },
+  "cut_back": {
+   "source": "quaternius_65/library_2",
+   "clip": "Sword_Regular_B",
+   "from_s": 0.0,
+   "to_s": 0.53
+  },
+  "hack": {
+   "source": "quaternius_65/library_2",
+   "clip": "TreeChopping_Loop",
+   "from_s": 0.6,
+   "to_s": 1.4
   }
  },
  "sources": {
@@ -581,6 +618,52 @@
    "clips": {
     "wolf_walk_forward": {
      "seconds": 1.2
+    }
+   }
+  },
+  "quaternius_65/library_1": {
+   "from": "Universal Animation Library [Standard] by Quaternius, UAL1_Standard.glb",
+   "url": "https://quaternius.itch.io/universal-animation-library",
+   "licence": "CC0 1.0",
+   "fetched": "2026-12-29",
+   "sha256": "69591853d817488edaa8fd9bf8fc1d821eaeaf789f8627b3cd23b41c4ed67997",
+   "zip_sha256": "cc73fc4e495b82958207316596317a3f40b9fa38065bde1027937452da537724",
+   "note": "Only the clips we use, and A_TPose, which says how the others were turned. No model.",
+   "clips": {
+    "A_TPose": {
+     "seconds": 2.5
+    },
+    "Punch_Cross": {
+     "seconds": 1.0
+    },
+    "Punch_Jab": {
+     "seconds": 0.87
+    },
+    "Sword_Attack": {
+     "seconds": 1.53
+    }
+   }
+  },
+  "quaternius_65/library_2": {
+   "from": "Universal Animation Library 2 [Standard] by Quaternius, UAL2_Standard.glb",
+   "url": "https://quaternius.itch.io/universal-animation-library-2",
+   "licence": "CC0 1.0",
+   "fetched": "2026-12-29",
+   "sha256": "8cee20ab1bc55130092447e810e26df22dd2803eccc54f52137a7d54d7ab88a8",
+   "zip_sha256": "4008ea208a604773a2b2177d965f0f5d3195498b5bf838c3f5785d68e95f2a68",
+   "note": "Only the clips we use, and A_TPose, which says how the others were turned. No model.",
+   "clips": {
+    "A_TPose": {
+     "seconds": 2.5
+    },
+    "Sword_Regular_A": {
+     "seconds": 0.43
+    },
+    "Sword_Regular_B": {
+     "seconds": 0.53
+    },
+    "TreeChopping_Loop": {
+     "seconds": 0.97
     }
    }
   }

@@ -6,7 +6,8 @@ import json, os, struct, sys
 import numpy as np
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'game', 'public', 'assets')
 SOURCES = {'fisherman': 'humanoid_52/fisherman', 'hero': 'humanoid_52/hero_moves', 'breath': 'humanoid_52/catching_breath', 'farmhand': 'humanoid_28/farmhand', 'rise': 'humanoid_28/get_up_from_ground', 'step': 'humanoid_28/step_down',
-           'punch': 'humanoid_28/punch_both_fists', 'hit': 'humanoid_28/hit_reaction', 'back': 'humanoid_28/fall_backward', 'front': 'humanoid_28/fall_forward'}
+           'punch': 'humanoid_28/punch_both_fists', 'hit': 'humanoid_28/hit_reaction', 'back': 'humanoid_28/fall_backward', 'front': 'humanoid_28/fall_forward',
+           'free1': 'quaternius_65/library_1', 'free2': 'quaternius_65/library_2'}
 # name: (source, clip, frames a second kept, from s, to s (0: the end), stays on the spot, seconds of the end laid over the beginning so it goes round)
 MOVES = {
     # standing and talking
@@ -22,6 +23,9 @@ MOVES = {
     'pick': ('farmhand', 'pick', 15, 0.2, 3.4, True, 0), 'plant': ('farmhand', 'plant', 12, 0, 0, True, 0), 'hoe': ('farmhand', 'hoe', 15, 0, 0, True, 0), 'water': ('farmhand', 'water', 12, 0, 0, True, 0), 'brow': ('farmhand', 'brow', 12, 0, 0, True, 0),
     # fighting and falling
     'stance': ('hero', 'Combat_Stance', 12, 0, 1.66, True, 0), 'hit': ('hit', 'Hit_Reaction', 24, 0, 0.8, False, 0), 'kick': ('hero', 'Simple_Kick', 20, 0, 1.3, False, 0), 'shove': ('punch', None, 20, 0, 0, True, 0),
+    # blows. When each lands is in `game/src/player/moves.ts`
+    'jab': ('free1', 'Punch_Jab', 30, 0.1, 0.8, True, 0), 'cross': ('free1', 'Punch_Cross', 30, 0.13, 0.9, True, 0), 'chop': ('free1', 'Sword_Attack', 30, 0.1, 1.2, True, 0),
+    'cut': ('free2', 'Sword_Regular_A', 30, 0.07, 0.43, True, 0), 'cut_back': ('free2', 'Sword_Regular_B', 30, 0, 0.53, True, 0), 'hack': ('free2', 'TreeChopping_Loop', 30, 0.6, 1.4, True, 0),
     'die': ('hero', 'Dead', 20, 0.8, 0, False, 0), 'die_back': ('back', None, 15, 0, 0, False, 0), 'die_front': ('front', None, 15, 0, 0, False, 0),
 }
 BONES = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head'] + [s + b for s in ('Left', 'Right') for b in ('Shoulder', 'Arm', 'ForeArm', 'Hand', 'UpLeg', 'Leg', 'Foot', 'ToeBase')]
@@ -35,13 +39,17 @@ def mul(a, b):
 inv = lambda q: q * np.array([-1, -1, -1, 1])
 def turn(q, v): return mul(mul(q, np.concatenate([v, np.zeros(v.shape[:-1] + (1,))], -1)), inv(q))[..., :3]
 def between(a, b): a, b = unit(a), unit(b); return unit(np.append(np.cross(a, b), 1 + a @ b))
+# what Quaternius calls these bones
+UNREAL = {'Hips': 'pelvis', 'Spine': 'spine_01', 'Spine1': 'spine_02', 'Spine2': 'spine_03', 'Neck': 'neck_01', 'Head': 'Head', **{s + a: f'{b}_{s[0].lower()}' for s in ('Left', 'Right') for a, b in (('Shoulder', 'clavicle'), ('Arm', 'upperarm'), ('ForeArm', 'lowerarm'), ('Hand', 'hand'), ('UpLeg', 'thigh'), ('Leg', 'calf'), ('Foot', 'foot'), ('ToeBase', 'ball'))}}
 TYPE = {'SCALAR': 1, 'VEC3': 3, 'VEC4': 4}
 
 class Body:
     def __init__(self, path):
         b = open(path, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; self.j = json.loads(b[20:20 + n]); self.bin = b[28 + n:]
         self.nodes = self.j['nodes']; self.id = {x.get('name', '').split(':')[-1]: i for i, x in enumerate(self.nodes)}; self.up = {c: i for i, x in enumerate(self.nodes) for c in x.get('children', [])}
-        self.rest = {k: self.world(self.id[k]) for k in BONES}
+        stand = None
+        if 'pelvis' in self.id: self.id |= {k: self.id[v] for k, v in UNREAL.items()}; stand = self.pose('A_TPose', np.zeros(1)) # it was not made with its arms out, but it has a clip of that
+        self.rest = {k: tuple(v.reshape(-1, v.shape[-1])[0] for v in self.world(self.id[k], stand)) for k in BONES}
     def read(self, i):
         a = self.j['accessors'][i]; v = self.j['bufferViews'][a['bufferView']]; w = TYPE[a['type']]; assert a['componentType'] == 5126 and v.get('byteStride', 4 * w) == 4 * w
         return np.frombuffer(self.bin, '<f4', a['count'] * w, v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(a['count'], w).astype(float)
@@ -50,9 +58,9 @@ class Body:
         x = self.nodes[i]; q, t = (pose or {}).get(i, (None, None)); q = np.array(x.get('rotation', [0, 0, 0, 1.])) if q is None else q; t = np.array(x.get('translation', [0, 0, 0.])) if t is None else t
         if i not in self.up: return t, q
         pt, pq = self.world(self.up[i], pose); return pt + turn(np.broadcast_to(pq, np.broadcast_shapes(pq.shape, t.shape[:-1] + (4,))), np.broadcast_to(t, np.broadcast_shapes(pq.shape[:-1] + (3,), t.shape))), mul(pq, q)
-    def clip(self, name, rate, t0, t1, still, over, like):
-        a = next(c for c in self.j['animations'] if name in (None, c['name']))
-        end = max(self.read(s['input'])[-1, 0] for s in a['samplers']); t1 = t1 or end; n = max(2, round((t1 - t0) * rate) + 1); times = np.linspace(t0, t1, n); pose = {}
+    def pose(self, name, times):
+        """How every node is turned and placed in its parent at these moments. Past its end a clip begins again."""
+        a = next(c for c in self.j['animations'] if name in (None, c['name'])); end = max(self.read(s['input'])[-1, 0] for s in a['samplers']); pose = {}
         for c in a['channels']:
             path, node = c['target']['path'], c['target']['node']; s = a['samplers'][c['sampler']]
             if path == 'scale': continue
@@ -62,7 +70,9 @@ class Body:
                 for i in range(1, len(v)):
                     if v[i] @ v[i - 1] < 0: v[i] *= -1
             out = np.stack([np.interp(np.where(times > end, times - end, times), t, v[:, k]) for k in range(v.shape[1])], -1); pose.setdefault(node, [None, None])[0 if path == 'rotation' else 1] = unit(out) if path == 'rotation' else out
-        pose = {k: tuple(v) for k, v in pose.items()}; whole = {}
+        return {k: tuple(v) for k, v in pose.items()}
+    def clip(self, name, rate, t0, t1, still, over, like):
+        a = next(c for c in self.j['animations'] if name in (None, c['name'])); t1 = t1 or max(self.read(s['input'])[-1, 0] for s in a['samplers']); n = max(2, round((t1 - t0) * rate) + 1); times = np.linspace(t0, t1, n); pose = self.pose(name, times); whole = {}
         for k in BONES:
             r = self.rest[k][1]
             if k in AT: r = mul(between(self.rest[AT[k]][0] - self.rest[k][0], like.rest[AT[k]][0] - like.rest[k][0]), r) # as if it had rested like him
