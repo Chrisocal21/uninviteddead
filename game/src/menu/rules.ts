@@ -35,9 +35,9 @@ export const step = (at: number, by: number, of: number) => (at < 0 ? (by > 0 ? 
 /** How far the big map zooms: 1 is all of it. And the part of it you are looking at: its middle, in the map's own metres. */
 export const ZOOMS = [1, 9] as const;
 export type Hold = { u: number; v: number; zoom: number };
-/** Kept over the land: never past an edge, and in the middle where all of it fits. `fit`: pixels to a metre with all of it in view. */
-export function hold(at: Hold, land: { half: number; top: number; bottom: number }, w: number, h: number, fit: number): Hold {
-  const zoom = Math.min(ZOOMS[1], Math.max(ZOOMS[0], at.zoom)), k = fit * zoom, keep = (v: number, lo: number, hi: number, seen: number) => (hi - lo <= seen ? (lo + hi) / 2 : Math.min(hi - seen / 2, Math.max(lo + seen / 2, v)));
+/** Kept over the land: never past an edge, and in the middle where all of it fits. `fit`: pixels to a metre at a zoom of 1. `least`: how far out it goes. */
+export function hold(at: Hold, land: { half: number; top: number; bottom: number }, w: number, h: number, fit: number, least: number = ZOOMS[0]): Hold {
+  const zoom = Math.min(ZOOMS[1], Math.max(least, at.zoom)), k = fit * zoom, keep = (v: number, lo: number, hi: number, seen: number) => (hi - lo <= seen ? (lo + hi) / 2 : Math.min(hi - seen / 2, Math.max(lo + seen / 2, v)));
   return { u: keep(at.u, -land.half, land.half, w / k), v: keep(at.v, land.top, land.bottom, h / k), zoom };
 }
 /** What a thing in your pack is good for, in one line. */

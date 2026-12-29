@@ -4,6 +4,7 @@ import { clockText } from '../life/needs';
 import { onMap } from '../hud/rules';
 import type { Picture } from '../hud/minimap';
 import type { Thumbs } from '../hud/thumbs';
+import { AREAS, BUILT, REGION } from './region';
 import { ZOOMS, about, hold, type Hold } from './rules';
 
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, into: HTMLElement, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; into.append(e); return e; };
@@ -17,17 +18,37 @@ export type MapNow = { you: { x: number; y: number; z: number; yaw: number }; ma
 const COLORS: Record<Mark['what'], string> = { friend: '#f1ede4', truck: '#7fb0cf', bed: '#d3b66a', home: '#e08a5c', place: '#f1ede4' };
 export function createMapPage(root: HTMLElement, { pieces, side, half, top, bottom }: Picture, look: () => MapNow) {
   const box = make('div', root, '', 'chart'), canvas = make('canvas', box), key = make('aside', root), g = canvas.getContext('2d', { alpha: false })!;
-  const at: Hold = { u: 0, v: 0, zoom: 0 }; let now: MapNow | null = null, w = 0, h = 0, dpr = 1;
-  const fit = () => Math.min(w / (half * 2), h / (bottom - top));
+  const near: Hold = { u: 0, v: 0, zoom: 1.15 }, off = (REGION.west + REGION.east) / 2, far: Hold = { u: -off, v: 0, zoom: 1 };
+  /** `wide`: the whole valley and where the game could grow, instead of the land you can walk. `area`: the one you chose. */
+  let at = near, now: MapNow | null = null, w = 0, h = 0, dpr = 1, wide = false, area = -1, valley: HTMLImageElement | null = null;
+  const land = () => (wide ? { half: (REGION.east - REGION.west) / 2, top: REGION.north, bottom: REGION.south } : { half, top, bottom });
+  /** Pixels to a metre with the window just filled: no empty edges. */
+  const fit = () => { const l = land(); return Math.max(w / (l.half * 2), h / (l.bottom - l.top)); };
+  /** All of the square can be seen at once, with dark at the sides. The valley always fills the window. */
+  const least = () => (wide ? 1 : Math.min(w / (half * 2), h / (bottom - top)) / fit());
+  const drawValley = () => {
+    Object.assign(at, hold(at, land(), w, h, fit(), least()));
+    const k = fit() * at.zoom, X = (x: number) => (x - off - at.u) * k + w / 2, Y = (z: number) => (z - at.v) * k + h / 2, em = parseFloat(getComputedStyle(box).fontSize);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.imageSmoothingQuality = 'high'; g.fillStyle = '#0d1213'; g.fillRect(0, 0, w, h);
+    if (valley?.complete && valley.naturalWidth) g.drawImage(valley, X(REGION.west), Y(REGION.north), (REGION.east - REGION.west) * k, (REGION.south - REGION.north) * k);
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    AREAS.forEach((a, i) => {
+      const x = X(a.x), y = Y(a.z), r = a.r * k, on = i === area;
+      g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = on ? '#e08a5c55' : '#ece0c226'; g.fill(); g.setLineDash(on ? [] : [em * 0.5, em * 0.35]); g.lineWidth = on ? 3 : 2; g.strokeStyle = on ? '#f0a071' : '#ece0c2'; g.stroke(); g.setLineDash([]);
+      if (i) word(a.name, x, a.up ? y - r - em * 0.9 : y + r + em * 0.9, `400 ${em * 1.15}px "IM Fell Double Pica", Georgia, serif`);
+    });
+    const s = Math.max(em * 0.55, BUILT * k), x = X(0), y = Y(0); g.fillStyle = '#fff'; g.strokeStyle = '#0a0e11'; g.lineWidth = 2; g.fillRect(x - s / 2, y - s / 2, s, s); g.strokeRect(x - s / 2, y - s / 2, s, s);
+    word('Concrete, you are here', x, y - Math.max(s / 2, AREAS[0].r * k) - em * 0.8, `500 ${em}px "Roboto Condensed", Arial, sans-serif`);
+  };
+  const word = (t: string, x: number, y: number, font = '') => { if (font) g.font = font; g.lineWidth = 3.5; g.strokeStyle = '#0a0e11cc'; g.strokeText(t, x, y); g.fillStyle = '#f1ede4'; g.fillText(t, x, y); };
   const draw = () => {
     if (!now || !w || !h) return;
-    if (!at.zoom) at.zoom = Math.max(1.6, (w / (half * 2) / fit()) * 1.05); // the first time: no empty edges
-    Object.assign(at, hold(at, { half, top, bottom }, w, h, fit()));
+    if (wide) return drawValley();
+    Object.assign(at, hold(at, land(), w, h, fit(), least()));
     const k = fit() * at.zoom, X = (u: number) => (u - at.u) * k + w / 2, Y = (v: number) => (v - at.v) * k + h / 2;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.imageSmoothingQuality = 'high'; g.fillStyle = '#0d1213'; g.fillRect(0, 0, w, h);
     for (const p of pieces) { const x = X(p.u), y = Y(p.v), s = side * k; if (x < w && y < h && x + s > 0 && y + s > 0) g.drawImage(p.image, x, y, s + 0.5, s + 0.5); }
     const em = parseFloat(getComputedStyle(box).fontSize); g.textBaseline = 'middle'; g.lineJoin = 'round';
-    const word = (t: string, x: number, y: number) => { g.lineWidth = 3.5; g.strokeStyle = '#0a0e11cc'; g.strokeText(t, x, y); g.fillStyle = '#f1ede4'; g.fillText(t, x, y); };
     for (const m of now.marks) {
       const { u, v } = onMap(m.x, m.y, m.z), x = X(u), y = Y(v);
       if (m.what === 'place') { g.font = `400 ${em * 1.15}px "IM Fell Double Pica", Georgia, serif`; g.textAlign = 'center'; word(m.name, x, y - em * 1.5); continue; }
@@ -37,24 +58,34 @@ export function createMapPage(root: HTMLElement, { pieces, side, half, top, bott
     const { u, v } = onMap(now.you.x, now.you.y, now.you.z), r = em * 0.85;
     g.save(); g.translate(X(u), Y(v)); g.rotate(-now.you.yaw); g.beginPath(); g.moveTo(0, -r); g.lineTo(r * 0.72, r * 0.8); g.lineTo(0, r * 0.4); g.lineTo(-r * 0.72, r * 0.8); g.closePath(); g.lineWidth = 3; g.strokeStyle = '#0a0e11'; g.stroke(); g.fillStyle = '#fff'; g.fill(); g.restore();
   };
-  const me = () => { if (now) Object.assign(at, { ...onMap(now.you.x, now.you.y, now.you.z) }); draw(); };
+  const me = () => { if (now) Object.assign(near, onMap(now.you.x, now.you.y, now.you.z)); draw(); };
+  const show = (to: boolean) => { wide = to; at = wide ? far : near; if (wide && !valley) { valley = new Image(); valley.onload = draw; valley.src = REGION.src; } side_(); draw(); };
+  /** Goes to an area, or back out to the whole valley if you are on it already. */
+  const pick = (i: number) => { area = area === i ? -1 : i; if (area < 0) Object.assign(far, { u: -off, v: 0, zoom: 1 }); else Object.assign(far, { u: AREAS[i].x - off, v: AREAS[i].z, zoom: 2.6 }); side_(); draw(); };
   /** `x`, `y`: the spot that stays put, from the middle (px). */
-  const zoom = (by: number, x = 0, y = 0) => { const was = fit() * at.zoom; at.zoom = Math.min(ZOOMS[1], Math.max(ZOOMS[0], at.zoom * by)); const k = fit() * at.zoom; at.u += x / was - x / k; at.v += y / was - y / k; draw(); };
+  const zoom = (by: number, x = 0, y = 0) => { const was = fit() * at.zoom; at.zoom = Math.min(ZOOMS[1], Math.max(least(), at.zoom * by)); const k = fit() * at.zoom; at.u += x / was - x / k; at.v += y / was - y / k; draw(); };
   const pan = (x: number, y: number) => { const k = fit() * at.zoom; at.u += x / k; at.v += y / k; draw(); };
   new ResizeObserver(() => { w = box.clientWidth; h = box.clientHeight; dpr = Math.min(2, devicePixelRatio); if (!w || !h) return; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); draw(); }).observe(box);
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom(e.deltaY > 0 ? 1 / 1.25 : 1.25, e.offsetX - w / 2, e.offsetY - h / 2); }, { passive: false });
   canvas.addEventListener('pointerdown', (e) => canvas.setPointerCapture(e.pointerId));
   canvas.addEventListener('pointermove', (e) => { if (e.buttons & 1) pan(-e.movementX, -e.movementY); });
+  const side_ = () => again(key, () => {
+        press(key, wide ? 'Back to Concrete' : 'Where it could grow', () => show(!wide)).className = 'wide';
+        make('p', key, wide ? 'The Skagit Valley' : 'Concrete, WA', 'where');
+        if (wide) make('p', key, area < 0 ? 'Ideas for later. Only Concrete, the white square, is built today.' : AREAS[area].what, 'more');
+        press(key, 'Closer', () => zoom(1.4)); press(key, 'Further out', () => zoom(1 / 1.4));
+        if (wide) {
+          AREAS.forEach((a, i) => { const b = press(key, a.name, () => pick(i)); b.className = i === area ? 'area on' : 'area'; b.setAttribute('aria-pressed', String(i === area)); });
+          return;
+        }
+        press(key, 'Find me', me);
+        const list = make('ul', key); make('li', list, 'You', 'you');
+        for (const m of now!.marks) if (m.what !== 'place') { const li = make('li', list, m.name); li.style.setProperty('--dot', COLORS[m.what]); }
+  });
   return {
     zoom, pan,
     show() {
-      const fresh = !now; now = look();
-      again(key, () => {
-        make('p', key, 'Concrete, WA', 'where');
-        press(key, 'Closer', () => zoom(1.4)); press(key, 'Further out', () => zoom(1 / 1.4)); press(key, 'Find me', me);
-        const list = make('ul', key); make('li', list, 'You', 'you');
-        for (const m of now!.marks) if (m.what !== 'place') { const li = make('li', list, m.name); li.style.setProperty('--dot', COLORS[m.what]); }
-      });
+      const fresh = !now; now = look(); side_();
       if (fresh) me(); else draw();
     },
   };

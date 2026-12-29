@@ -24,6 +24,6 @@ describe('the pause menu\'s tabs', () => {
 describe('the big map', () => {
   const land = { half: 800, top: -900, bottom: 700 };
   it('never shows past the edge of the land', () => { const h = hold({ u: 5000, v: -5000, zoom: 4 }, land, 800, 800, 0.5); expect(h.u).toBe(800 - 200); expect(h.v).toBe(-900 + 200); });
-  it('sits in the middle where all of it fits, and keeps its zoom within bounds', () => { expect(hold({ u: 300, v: 300, zoom: 0.1 }, land, 1600, 800, 0.5)).toEqual({ u: 0, v: -100, zoom: ZOOMS[0] }); expect(hold({ u: 0, v: 0, zoom: 99 }, land, 800, 800, 0.5).zoom).toBe(ZOOMS[1]); });
+  it('sits in the middle where all of it fits, and keeps its zoom within bounds', () => { expect(hold({ u: 300, v: 300, zoom: 0.1 }, land, 1600, 800, 0.5)).toEqual({ u: 0, v: -100, zoom: ZOOMS[0] }); expect(hold({ u: 0, v: 0, zoom: 99 }, land, 800, 800, 0.5).zoom).toBe(ZOOMS[1]); expect(hold({ u: 0, v: 0, zoom: 0.1 }, land, 800, 800, 1, 0.5).zoom).toBe(0.5); });
 });
 it('goes round the list with the arrow keys', () => { expect(step(-1, 1, 4)).toBe(0); expect(step(-1, -1, 4)).toBe(3); expect(step(3, 1, 4)).toBe(0); expect(step(0, -1, 4)).toBe(3); });
