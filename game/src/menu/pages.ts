@@ -121,7 +121,7 @@ export function createGearPage(root: HTMLElement, thumbs: Thumbs, look: () => Ge
 }
 
 /** Something you can make by hand. `pic`: the CSS of its picture. */
-export type Craftable = { id: string; label: string; group: string; about: string; pic: string | null; needs: { name: string; pic: string | null; need: number; have: number; /** You keep it. */ tool?: boolean }[]; ready: boolean; act(): string };
+export type Craftable = { id: string; label: string; group: string; about: string; pic: string | null; needs: { name: string; pic: string | null; need: number; have: number; /** You keep it. */ tool?: boolean }[]; ready: boolean; /** On the button, when it is not making. */ does?: string; act(): string };
 /** The crafting page: everything you know how to make on the left, and on the right what goes into the one you look at. */
 export function createCraftPage(root: HTMLElement, look: () => Craftable[]) {
   let at = '', said = '';
@@ -137,7 +137,7 @@ export function createCraftPage(root: HTMLElement, look: () => Craftable[]) {
     picture(right, now.pic, 'big'); make('h2', right, now.label); make('p', right, now.about);
     make('h3', right, 'It takes'); const list = make('ul', right);
     for (const n of now.needs) { const ok = n.have >= n.need, li = make('li', list, '', ok ? 'ok' : 'short'); picture(li, n.pic, ''); make('span', li, n.name); make('b', li, n.tool ? (ok ? 'You have it' : 'You need one') : `${n.have} of ${n.need}`); }
-    const go = press(right, now.ready ? `Make ${now.label.toLowerCase()}` : 'Something is missing', () => { said = now.act(); show(); }); go.className = 'go'; go.disabled = !now.ready;
+    const go = press(right, now.ready ? now.does ?? `Make ${now.label.toLowerCase()}` : 'Something is missing', () => { said = now.act(); show(); }); go.className = 'go'; go.disabled = !now.ready;
     make('p', right, said, 'said').setAttribute('role', 'status');
   });
   return { show: () => { said = ''; show(); } };

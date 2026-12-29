@@ -29,14 +29,16 @@ Sizes are across, high and deep, in metres.
 | `stool` | Stool | 0.38 x 0.45 x 0.38 | Poly Haven | Good for now |
 | `stove` | Stove | 0.6 x 0.92 x 0.66 | Poly Haven | Good for now |
 | `fridge` | Fridge | 0.7 x 1.7 x 0.7 | Ours, very plain | **Yes** |
-| `counter` | Kitchen counter with cupboards and a sink | 1.8 x 0.92 x 0.62 | Boxes drawn by code, no sink | **Yes, first** |
+| `counter` | Sink cabinet | 1.8 x 0.92 x 0.62 | Ours, from Meshy. Doors and tap move | Done |
 | `cabinet` | Bathroom cabinet | 0.75 x 0.85 x 0.42 | Poly Haven | Good for now |
 | `tub` | Bathtub | 1.6 x 0.56 x 0.72 | Boxes drawn by code | **Yes, first** |
-| `toilet` | Toilet | 0.42 x 0.8 x 0.64 | Boxes drawn by code | **Yes, first** |
+| `toilet` | Toilet | 0.42 x 0.71 x 0.64 | Ours, from Meshy. Lid, seat, handle and tank cover move | Done |
 | `desk` | Desk | 1.5 x 0.76 x 0.7 | Poly Haven | Good for now |
 | `rack` | Storage shelves with boxes | 1.0 x 1.95 x 0.42 | Poly Haven, boxes made here | Good for now |
 
-`counter`, `tub` and `toilet` have no file yet. When one gets its file, its line in `furniture.ts` changes from `'code'` to `'ours'`. A test fails if a file and the list do not match.
+`tub` has no file yet. When it gets its file, its line in `furniture.ts` changes from `'code'` to `'ours'`. A test fails if a file and the list do not match.
+
+**Parts that move:** list them in `MOVES` in `furniture.ts` by the name they have in the file. `furniture.py` joins everything into one piece, so a model with moving parts goes through `tools/zombie/shrink.py body` instead. The rules for making such models are in [MESHY_LIST.md](MESHY_LIST.md).
 
 Small things (lamps, radio, clock, plant, boxes) already have one file each in `game/public/assets/props/`. Rugs, curtains and pictures on the walls are still drawn by code.
 

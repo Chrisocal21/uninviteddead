@@ -18,6 +18,7 @@ import { levelOf, type Bag, type LevelId } from '../life/level';
 import { BOARD, DOOR, FULL, type KeptWay } from '../world/ways';
 import { pack as packed, unpack, type Worn } from '../build/pieces';
 import { placeOf, type PlaceId } from '../world/places';
+import { generatorOf, type Generator } from '../life/power';
 import { ITEMS, type ItemId, type Stack } from '../loot/loot';
 
 export type Spot = { x: number; z: number; yaw: number };
@@ -28,6 +29,7 @@ export type Save = {
   rolls: Roll[]; /** Campfires of your own. */ fires: Fire[]; /** Places looked through, and what was left there. */ looked: Record<string, Stack[]>; /** Trees and bushes picked, and the hour they have more. */ picked: Record<string, number>;
   /** Every El Cajon: where it stands and what is in its bed. */ cars: Car[]; /** Animals you laid down somewhere. */ laid: Laid[]; /** Your companion: where they are, how they are, and what you told them. */ friend: Kept; /** Which of the two you play. */ who: Who; /** Doors and windows of the houses made of the kit that are not as they were. */ houses: Worn; /** Doors you left another way than they were: is it open? */ doors: Record<string, boolean>; /** Boards, glass and broken doors. Empty in saves from before there were any. */ ways: Record<string, KeptWay>; /** The last big night you got through. */ stood: number; /** How many hordes you have cleared. */ tier: number; /** Houses of yours, and what you keep there. */ homes: KeptHomes; /** What you built, piece by piece. */ built: number[][]; /** Marked out, but not built yet. */ plans: number[][]; /** Your storage boxes, and what is in them. */ boxes: KeptBox[];
   /** Hours of being sick to go. */ sick: number; /** The goals you have reached. */ done: GoalId[]; /** How many hordes you got through alive. */ hordes: number;
+  /** The generator, and the place it is in. None in saves from before there was one: then it is where a new game has it. */ power?: Generator & { place: PlaceId };
   /** Where you are. */ place: PlaceId; /** The places you have been in and left, as you left them. */ away: Partial<Record<PlaceId, Left>>; /** You have only just come in by the road: here, in this one of the cars or on foot. */ at?: Spot & { car: number | null; mate: boolean; /** You did not come by the road: the game kept itself, before a horde or after it. Whether the truck was running. */ stay?: 'running' | 'still' };
 };
 /** What stays behind when you go to another place. `hours`: when you left. `home`: where you would wake up there, if anywhere. */
@@ -80,12 +82,12 @@ const localOf = (s: Loose, place: PlaceId) => ({
 
 /** A save from what was kept, or null if it is not one. Saves from before there was anywhere else to go are in Concrete. */
 export function restore(kept: unknown): Save | null {
-  const s = bag(kept), home = spot(s.home);
+  const s = bag(kept), home = spot(s.home), power = generatorOf(s.power);
   if (!home || typeof s.hours !== 'number' || !Number.isFinite(s.hours) || s.hours < 0) return null;
   const stood = Math.floor(num(s.stood, 0, 0, 1e6)), ammo = bag(s.ammo), place = placeOf(s.place), here = localOf(s, place), at = spot(s.at), { car, mate, stay } = bag(s.at), in_ = typeof car === 'number' && Number.isInteger(car) && car >= 0 && car < here.cars.length ? car : null;
   const away = Object.fromEntries(Object.entries(bag(s.away)).flatMap(([k, v]) => (placeOf(k) === k && k !== place ? [[k, { ...localOf(bag(v), placeOf(k)), hours: num(bag(v).hours, s.hours as number, 0, s.hours as number), home: spot(bag(v).home) }]] : [])));
   return {
-    v: 1, ...here, place, away, ...(at ? { at: { ...at, car: in_, mate: in_ !== null && mate === true, ...(stay === 'running' || stay === 'still' ? { stay } : {}) } } : {}),
+    v: 1, ...here, place, away, ...(power ? { power: { ...power, place: placeOf(bag(s.power).place) } } : {}), ...(at ? { at: { ...at, car: in_, mate: in_ !== null && mate === true, ...(stay === 'running' || stay === 'still' ? { stay } : {}) } } : {}),
     level: levelOf(s.level), hours: s.hours, home, health: num(s.health, 100, 1, 100), food: num(s.food, 80, 0, 100), water: num(s.water, 80, 0, 100), energy: num(s.energy, 100, 0, 100),
     pack: stacks(s.pack), held: HELD_IDS.includes(s.held as HeldId) ? (s.held as HeldId) : 'pistol',
     ammo: Object.fromEntries(GUN_IDS.map((g) => [g, Math.floor(num(ammo[g], 0, 0, GUNS[g].magazine))])) as Record<GunId, number>,

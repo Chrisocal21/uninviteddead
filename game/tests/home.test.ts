@@ -53,7 +53,7 @@ describe('the furniture list', () => {
     expect(readdirSync(FOLDER).filter((f) => f.endsWith('.glb')).map((f) => f.slice(0, -4)).filter((f) => !(FILES as string[]).includes(f)), 'files whose slot still says code').toEqual([]);
   });
   it('fits its file to what stands in the rooms', () => {
-    for (const { rooms } of HOMES.slice(0, 40)) for (const b of rooms.flatMap((s) => s.blocks)) { const m = modelFor(b); if (m) for (const k of m.scale) expect(k).toBeCloseTo(1, 1); }
+    for (const { rooms } of HOMES.slice(0, 40)) for (const b of rooms.flatMap((s) => s.blocks)) { const m = modelFor(b); if (!m) continue; const narrow = m.slot === 'counter' && m.scale[0] < 0.9; if (narrow) expect(m.scale[0]).toBeCloseTo(1.2 / 1.8, 2); for (const k of narrow ? m.scale.slice(1) : m.scale) expect(k).toBeCloseTo(1, 1); } // a small kitchen has a narrow sink
     for (const s of SLOTS) expect(slot(s).size.every((v) => v > 0.2 && v < 2.5)).toBe(true);
   });
   it('dresses the rooms without a hitch', () => { for (const { rooms } of HOMES.slice(0, 30)) for (const s of rooms) for (const d of dress(s)) expect(d.x > 0 && d.x < s.W && d.d > 0 && d.d < s.D).toBe(true); });

@@ -54,7 +54,7 @@ const BUILT = {
   rod: () => long(group(piece(tube(0.012, 0.035, 2), '#8a6a42', 0, 0.1), piece(tube(0.045, 0.045, 0.36), GRIP, 0, -0.75), piece(tube(0.006, 0.006, 1.5), '#e8e4d8', 0.16, 0.35).rotateZ(0.2), piece(ball(0.06), '#c0392b', 0.32, -0.4)), -0.6),
   pills: () => group(piece(tube(0.34, 0.34, 0.85), '#b8652c', 0, -0.1, 0, 0.3), piece(tube(0.345, 0.345, 0.45), '#d8d2c2', 0, -0.12), piece(tube(0.38, 0.38, 0.24), '#dedacd', 0, 0.44)),
 } satisfies Partial<Record<ItemId, () => Object3D>>;
-export const FILES = { raw: 'food/meat', branch: 'items/sticks', fiber: 'items/fiber', bedroll: 'props/bedroll', jerky: 'food/jerky', carrot: 'food/carrot', potato: 'food/potato', cooked: 'food/steak', fish: 'food/pike', grilled: 'food/pike', stew: 'food/stew', water: 'items/water_bottle', bandage: 'items/bandage_cloth', kit: 'items/medkit', plank: 'props/planks', nails: 'props/nuts_and_bolts', hammer: 'props/hammer' } satisfies Partial<Record<ItemId, string>>;
+export const FILES = { raw: 'food/meat', branch: 'items/sticks', fiber: 'items/fiber', bedroll: 'props/bedroll', jerky: 'food/jerky', carrot: 'food/carrot', potato: 'food/potato', cooked: 'food/steak', fish: 'food/trout', generator: 'props/generator', gas: 'items/fuel_can', gascan: 'items/fuel_can', grilled: 'food/pike', stew: 'food/stew', water: 'items/water_bottle', bandage: 'items/bandage_cloth', kit: 'items/medkit', plank: 'props/planks', nails: 'props/nuts_and_bolts', hammer: 'props/hammer' } satisfies Partial<Record<ItemId, string>>;
 /** Anything you can carry that has no picture stops the build here. */
 const NONE: Record<Exclude<ItemId, HeldId | keyof typeof BUILT | keyof typeof FILES>, never> = {}; void NONE;
 
