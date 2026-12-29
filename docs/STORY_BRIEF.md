@@ -13,7 +13,10 @@ LOCKED
 - The outbreak began in 2019. The game is set in 2037, 18 years later. It is fictional and it is not COVID. The cause is still open.
 - Things look like 2019, left to rot: overgrown, rusted, rained on. Not futuristic, not a nuclear wasteland.
 - The setting is Concrete, Washington, and the real Skagit Valley around it. Older notes that say "Midwest valley" are out of date.
-- The first companion is called Wes for now (a stand-in name). Wes follows, waits, fights, rides in the truck and uses doors. Doing jobs and bringing home loot is planned.
+- The heroes are a brother and a sister. The player picks one, and the other is the companion from then on. Names, ages and their past are open. Both must work as the hero and as the companion, with equal abilities.
+- The companion never dies. They can go down or come home hurt, but always recover. No scene may depend on one of them dying.
+- What the companion can do in the game today: follow, wait, fight with a blade, ride in the truck, carry their own pack, search nearby, and go out alone for a few hours to bring supplies back. Garden work, gathering and hunting are planned.
+- More companions can join later. For now there is only the brother or sister.
 - Some traders still do business behind sealed-up shops. You have to know to go round to the back door and through a security gate. Planned.
 
 THE REAL LAND, EAST TO WEST
@@ -52,6 +55,6 @@ RULES
 - If you are not sure a local fact is true, say so. Don't make it up.
 
 HOW TO WORK WITH ME
-Talk it through with me, one question at a time, in plain words and short answers. Don't write the whole story at once. Start by giving me three different directions for the main story, about four sentences each. Each one should say why the player is in Concrete, what pulls them west toward the island, and what the truth about the outbreak might be. Tell me which one you would pick and why. After I choose, we do the camp, then the main people, then what happens in each place in the order you would reach them.
+Talk it through with me, one question at a time, in plain words and short answers. Don't write the whole story at once. Start by giving me three different directions for the main story, about four sentences each. Each one should say why the brother and sister are in Concrete, what pulls them west toward the island, and what the truth about the outbreak might be. Tell me which one you would pick and why. After I choose, we do the camp, then the main people, then what happens in each place in the order you would reach them.
 
 When we agree on something, keep a running list called DECIDED. When I ask for it, give me the list as a markdown file so Claude can add it to the project. Story only: no code, no art, no changes to the project.

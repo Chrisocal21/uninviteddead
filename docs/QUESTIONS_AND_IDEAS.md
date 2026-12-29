@@ -37,8 +37,8 @@ All numbers are guesses to tune by playing.
 | Q6 | When is the early game over? | When you have held one house three nights in a row | E9 |
 | Q7 | Is 5 by day and 8 to 12 at night right? The old plan said zero to four. | Keep what is there | E9 |
 | Q8 | The countdown says "More dead" every nightfall. Is that what you want until the horde exists? | Yes | E9 |
-| Q9 | The companion's name? Wes is a stand-in. | Wes, unless you have someone in mind | Any time |
-| Q10 | They go down, and you help them up, or they get up alone after 50 seconds. Good? | Yes | E8 |
+| Q9 | What are the brother and the sister called? | From Chris's story. Wes stands in until then. | H.23 |
+| Q10 | They go down, and you help them up, or they get up alone after 50 seconds. Good? | **Settled Dec 28, 2026:** they never die. The 50 seconds can still change. | E8 |
 | Q11 | How much blood? A hit makes dark dust now. | Some, no gore, with an off switch | Later |
 | Q12 | Which trader is first, and what do they want? | The clinic. Medicine for meat and crops. | 5.8 |
 | Q13 | How many can play together? | Four | H.4 |

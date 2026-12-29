@@ -54,3 +54,4 @@
 | Dec 28, 2026 | The big map, the land research and the story brief were merged. On the branch `tracing`: a page to put every building outline right by hand over the aerial photo. |
 | Dec 28, 2026 | The tracing page was merged. On the branch `companion-pack`: the companion has a pack of their own, seen side by side with yours, and fights with the blade you give them. |
 | Dec 28, 2026 | The companion's pack was merged. On the branch `companion-trips`: they search what is near, or go out alone for some game hours and bring back what they found. |
+| Dec 28, 2026 | Chris changed the story: a brother and a sister, one played by you and the other your companion, who never dies. The plan was cleaned up to match. He also asked for a test menu that drops things into the world (H.22). |
