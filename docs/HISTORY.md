@@ -32,3 +32,5 @@
 | Dec 28, 2026 | Saving merged. Fishing parked; the approved HUD is next. Chris's own games listed in MY_GAMES.md for reuse. |
 | Dec 28, 2026 | HUD V1 built on the branch `hud`: compass, vitals with energy, five-slot hotbar, round map of the real land, and a task drawn from real needs. Waiting for Chris to see it in the game. |
 | Dec 28, 2026 | 80 models brought over from Chris's other games: medical, survival items, tools, props, cabins, people and a wolf. Only the medkit, bandage and water bottle show in the game so far, in the hotbar. |
+| Dec 28, 2026 | Chris approved the HUD, and it was merged with the first 80 models. |
+| Dec 28, 2026 | Home and pause menus built in the HUD's look on the branch `menus`, and 124 more models brought over as placeholders for ChatGPT to improve. Waiting for Chris to see the menus. |

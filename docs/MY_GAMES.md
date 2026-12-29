@@ -41,7 +41,7 @@ Claude read these files on Dec 28, 2026. None of the parts under "Ready to bring
 
 ## Models already copied here (Dec 28, 2026)
 
-Pictures: [ud_assets_pulled_01.jpg](art-reference/assets/ud_assets_pulled_01.jpg). They are in `game/public/assets/`, slimmed and ready. A model costs no frame rate until something in the game loads it.
+Pictures: [first batch, 80](art-reference/assets/ud_assets_pulled_01.jpg) and [second batch, 124](art-reference/assets/ud_assets_pulled_02.jpg). They are in `game/public/assets/`, slimmed and ready. A model costs no frame rate until something in the game loads it.
 
 | Folder | What |
 |---|---|
@@ -50,11 +50,27 @@ Pictures: [ud_assets_pulled_01.jpg](art-reference/assets/ud_assets_pulled_01.jpg
 | `props/` | Tent, supply case, workbench, crates, drums, tires, toolboxes, RV, camper, van, house things |
 | `buildings/` | Two cabins, a cabana, a dock |
 | `people/` | Raider, farmhand, fisherman, clerk, butcher, smoker. About 10 to 18 thousand triangles each, so only a few at once. |
-| `animals/` | Wolf |
+| `animals/` | Wolf, chicken |
+
+Second batch:
+
+| Folder | What | Triangles |
+|---|---|---|
+| `vehicles/` | Pickups, sedan, van, trucks, trailers, farm cart, seeder, harvester, boat | 500 to 7,000 each: ready |
+| `vehicles/` | Three rusty or lifted pickups and two tow trucks, with wheels of their own | **42,000 to 60,000 each: cut down before use** |
+| `vehicles/` | Tractor | 24,000: cut down before use |
+| `people/` | Mechanic, road worker, shopkeeper, hiker, woman, two men. They stand, walk and talk. | 18,000 each |
+| `buildings/` | Eight plain storefronts and houses, tower, garages, bleachers, restroom, shelter, pavilion | Low |
+| `buildings/farm_set.glb` | Barns, silo, coop, farmhouse and town buildings in one file | **169,000 and 10 MB: split it before use** |
+| `nature/` | Boulder, rock, stone, oak, pine, shrub | The pine is 21,000: too heavy for a forest |
+| `props/`, `tools/`, `items/` | Shop benches and racks, road signs, fence, yard junk, engine and car parts | Low |
+| `hands/`, `weapons/` | Bare arms with sleeves (no bones yet), hunting rifle | 10,000 and 6,000 |
+
+**For ChatGPT:** these are placeholders. Keep the file name, the size in metres and the part names, so a better one drops straight in.
 
 `tools/assets/slim.py` cuts a very heavy Meshy model down with Blender.
 
-**Left where they are:** Zombie Siege's medical bag, crates, barrels, container, houses and cars (bought on CGTrader, or no known source); everything in Supplyline for Unity (Asset Store packs); real-brand vehicles. The three slimmed guns are in `assets-inbox/`, waiting for Chris's yes.
+**Left where they are:** Zombie Siege's medical bag, crates, barrels, container, houses and cars (bought on CGTrader, or no known source); everything in Supplyline for Unity (Asset Store packs); vehicles that are plainly a real make (the Beetles, the jeep and the 4x4), sponsor-covered race trucks and buggies, and the dark pickup with a badge on its grille. Project Baja's dirt bike, old blue pickup, dumpster, truck tires, plant and tree packs (no known source). The man in overalls (a brand-like label). The pistol and the heavy rifle have lettering or maker-like marks, so they stay in `assets-inbox/`. Quaternius's nature pack is free but too cartoon-like.
 
 ## Looked at, nothing planned from them yet
 
