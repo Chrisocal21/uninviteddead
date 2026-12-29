@@ -20,13 +20,22 @@ export const LEVEL_IDS = Object.keys(LEVELS) as LevelId[];
 export const levelOf = (v: unknown): LevelId => (LEVEL_IDS.includes(v as LevelId) ? (v as LevelId) : 'normal');
 
 /** What you dropped when you died, lying where you fell. */
-export type Bag = { x: number; y: number; z: number; stacks: Stack[] };
+export type Bag = { x: number; y: number; z: number; stacks: Stack[]; /** Only what your pack had no room for. It never counts against the bags you died with. */ spare?: true };
+/** The last one you died with: the one worth going back for. */
+export const lastBag = (bags: Bag[]): Bag | null => bags.findLast((b) => !b.spare) ?? null;
+/** Puts what your pack had no room for at your feet: in the bag that is there already, or in a new one. */
+export function spill(bags: Bag[], stacks: Stack[], at: { x: number; y: number; z: number }) {
+  if (!stacks.length) return;
+  let b = bags.find((k) => Math.hypot(k.x - at.x, k.z - at.z) < 1.4 && Math.abs(k.y - at.y) < 1.2);
+  if (!b) bags.push((b = { x: at.x, y: at.y, z: at.z, stacks: [], spare: true }));
+  for (const { id, n } of stacks) { const s = b.stacks.find((k) => k.id === id); if (s) s.n += n; else b.stacks.push({ id, n }); }
+}
 /** Everything out of the pack and into a bag there. The oldest is gone when there are too many. */
 export function dropBag(bags: Bag[], stacks: Stack[], at: { x: number; y: number; z: number }, most: number) {
   if (stacks.length) bags.push({ x: at.x, y: at.y, z: at.z, stacks: stacks.splice(0) });
   else if (most > 1) return; // on hard, dying empty-handed still costs you the one that was waiting
-  else if (bags.length) { bags.length = 0; return; }
-  while (bags.length > most) bags.shift();
+  else { bags.splice(0, bags.length, ...bags.filter((b) => b.spare)); return; }
+  while (bags.filter((b) => !b.spare).length > most) bags.splice(bags.findIndex((b) => !b.spare), 1);
 }
 const WAYS = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
 /** "120 m northeast". */

@@ -12,7 +12,7 @@ Chris asked for this on Dec 29, 2026. It is what the game does today, read from 
 ## The end
 
 - There is none yet. After "Make a house yours" the line at the top left goes empty, apart from food, water, wounds, ammunition and sleep.
-- Every fifth night a horde comes: 14 of the dead the first time, then 4 more each time, for ever. Getting through one gives you nothing but the morning.
+- Every fifth night a horde comes: 14 of the dead the first time, then 4 more after each one you clear. Getting through one gives you nothing but the morning.
 - If you die you wake up where you last slept or saved. A game cannot be won or lost.
 - The road east goes to Rockport and stops. There is nobody to trade with, and nobody to help.
 

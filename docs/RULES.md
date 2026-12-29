@@ -51,12 +51,12 @@ Chris said it: **do not steal, reinvent from what we have.**
 
 | Thing | Choice |
 |---|---|
-| Starting point | A copy of the `game` folder from Least Concern |
+| Starting point | Built new in `game/`, with parts taken over from Chris's other games. See `CREDITS.md` |
 | Language | TypeScript, strict |
 | Build tool | Vite with pnpm, **port 3000** |
 | 3D | Three.js, **pinned to 0.186.1** |
 | Renderer | `WebGPURenderer` from `three/webgpu`. One renderer only. |
-| Physics | Rapier, the version Least Concern uses |
+| Physics | Our own, in `game/src/player/walker.ts` and `game/src/car/drive.ts`. Rapier was planned and is not used |
 | Tests | Vitest |
 | Saves | The player's own browser |
 | Hosting | Vercel |

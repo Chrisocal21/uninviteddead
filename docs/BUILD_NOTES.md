@@ -28,6 +28,18 @@ Integrated AMD Radeon, WebGPU, 1536 x 776. The gaming PC runs almost anything, s
 
 **That last row is the biggest risk in this project.** Added the normal way, 40 people cut the speed by more than half.
 
+### First numbers in this game
+
+By Claude in a hidden Chrome on the laptop, Low, daytime by the old bridge, from tracker H.17. Most of them were wandering and out of view, so a horde in your face will be slower. This is not test 0.3.
+
+| Bodies | Average fps |
+|---|---|
+| 12 | 53 to 61 |
+| 24 | 51 to 55 |
+| 40 | 40 to 46 |
+
+Since Dec 29, 2026, bodies far off are posed every second or third frame, and those out of sight every third or sixth (`posing` in `zombie/gait.ts`). Not measured on the laptop yet.
+
 ### Fill these in
 
 | Test 0.3, laptop | Average fps | Slowest 1% |
@@ -76,6 +88,8 @@ This was tested, and it matters.
 
 ### How to build it
 
+**Planned, for the generator maze.** What the game has today is `game/src/zombie/route.ts`: one map to the player, a part of it worked out each frame, no Web Worker. Which way in they take is `choose` in `game/src/world/ways.ts`.
+
 - Start from Zombie Siege's `src/game/navigation.ts`. It is ours, it already uses half-meter squares, it does not cut corners, and it has three slightly different routes so they do not walk in one line.
 - Popelyshche's `js/world.js` has the two-map choice in a few lines. Look for `Flow.open` and `Flow.dist`.
 - **Change one thing from Zombie Siege.** It rebuilds four times a second because the players move. Our generator does not. **Rebuild only when a piece is placed, removed, opened or broken.**
@@ -88,7 +102,18 @@ This was tested, and it matters.
 
 ## Building and damage
 
-Checked in Least Concern at commit `f1d23b3`. If the code disagrees with this file, the code wins. Tell Chris.
+**In this game:**
+
+| File | What to know |
+|---|---|
+| `game/src/build/pieces.ts` | The pieces, what they cost, where they fit and what holds them up |
+| `game/src/build/siege.ts` | How much each takes, refunds, mending, and the rooms and ways in |
+| `game/src/world/ways.ts` | Doors, windows and boards of the older houses, and which way in the dead choose |
+| `game/src/life/raid.ts` | The horde every fifth night, and its tier |
+| `game/src/zombie/horde.ts` | Their bodies and how they move |
+| `game/src/save/save.ts` | The save |
+
+**In Least Concern, for reference only.** None of these files are in this game. Checked in Least Concern at commit `f1d23b3`. If the code disagrees with this file, the code wins. Tell Chris.
 
 | File | What to know |
 |---|---|
@@ -102,7 +127,9 @@ Checked in Least Concern at commit `f1d23b3`. If the code disagrees with this fi
 
 ## Saves
 
-Rename all of these in task 0.1:
+**In this game:** one save, key `uninvited-dead:save`, and the one before it. Made at bedrolls and beds, when you change towns, and by the game itself at nightfall before a horde and again when that horde is over. In between nothing can be saved, so closing the page takes you back to nightfall, where you stood.
+
+The names below are Least Concern's, kept for reference. Nothing here uses them:
 
 | File | Key today |
 |---|---|
