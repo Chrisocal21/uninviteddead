@@ -27,6 +27,7 @@ import { LOUD, Wiring } from './car/wires';
 import { createWiresModel } from './car/wiresModel';
 import { createWiresView } from './car/wiresView';
 import { ROOF, erase, keep, load, newCars, type Laid, type Save } from './save/save';
+import { GLARE, Torch, wideFor } from './player/torch';
 import { FreeFly } from './land/camera/freefly';
 import { fpsMeter } from './fps';
 import { createLoadingBar } from './loadingBar';
@@ -574,6 +575,16 @@ async function main() {
   const scorch = (f: Fire) => land.wear({ x0: f.x - 1.3, x1: f.x + 1.3, z0: f.z - 1.3, z1: f.z + 1.3, inside: (x, z) => Math.hypot(x - f.x, z - f.z) < 1.3, gravel: false }, true);
   fires.forEach(scorch); camping.show(fires, rolls); scene.add(camping.object);
   let snap_ = 0;
+  /** Your flashlight, and whether you have been told about it since you started. */
+  const torch = new Torch(); let toldLight = false, gap_ = 9;
+  const shine = (dt: number) => {
+    const b = land.beam, free = !filming() && !ride && !down && !asleep && !fly && !fitting;
+    camera.getWorldDirection(ahead); const wall = torch.on && free ? cast(camera.position, ahead, GLARE + 1, world)?.distance ?? GLARE + 1 : 0, gap = wall && (horde.hit(camera.position, ahead, wall)?.distance ?? wall);
+    b.intensity = torch.update(dt, camera.position, ahead, gap, free);
+    gap_ += (gap - gap_) * Math.min(1, dt * 9); b.angle = wideFor(gap_);
+    if (b.intensity) { const { at, way } = torch; b.position.set(at.x, at.y, at.z); b.target.position.set(at.x + way.x * 10, at.y + way.y * 10, at.z + way.z * 10); }
+    if (torch.on) toldLight = true; else if (!toldLight && free && isNight(land.clock.hour) && !hint.textContent) { toldLight = true; say2(`${keyFor('light')} for your flashlight`); }
+  };
   /** Fires burn, light what is near, and are heard; and somebody walks into a string. */
   const campingOut = (dt: number) => {
     const now = land.clock.hours, burning = [...fires.filter((f) => burns(f, now)), ...[...lit.keys()].map((c) => ({ x: c.x, y: valley.heightAt(c.x, c.z), z: c.z }))];
@@ -957,6 +968,7 @@ async function main() {
     if (a === 'heal') patch();
     if (a === 'eat' || a === 'medicine') patch(a);
     if (a === 'make') bedroll();
+    if (a === 'light' && !ride && !down && !asleep && !fly && !fitting) { torch.flick(); sounds.click(); }
     if (a === 'call' && !down && !asleep && !fly) { if (canTalk()) pressing.start(a); else say2(order()); }
     if (a === 'double') double();
     if (a === 'map' && !down && !asleep) { menu.want('map'); pause(); }
@@ -1198,7 +1210,7 @@ async function main() {
     if (filming()) film(dt);
     bodies(dt);
     neighbors(dt);
-    looting(dt); campingOut(dt); if (playing() || live.on) dust.update(dt);
+    looting(dt); campingOut(dt); shine(dt); if (playing() || live.on) dust.update(dt);
     town.update(camera); doorsDrawn.update(dt, camera); waysDrawn.update(camera);
     camps.update(camera);
     truckViews.forEach((v, i) => v.view.update(playing() || live.on ? dt : 0, trucks[i].opened, camera));
@@ -1217,7 +1229,7 @@ async function main() {
   cover.classList.add('ready');
   bar.done();
   menu.ready(saved?.hours ?? null);
-  if (import.meta.env.DEV) Object.assign(window, { ud: { fires, camping, makeFire, makeCans, makeRoll, bedroll, homes, mine_, bags, raidOf: () => raid, level: () => level, playAs, ways, waysIn, waysDrawn, raid, banged, changed, within, danger, tools, atWay, doors, swingDoor, tuner, pace, film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getOut, ride: () => ride, outside, swapView, dust, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = heroes[who](groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
+  if (import.meta.env.DEV) Object.assign(window, { ud: { torch, fires, camping, makeFire, makeCans, makeRoll, bedroll, homes, mine_, bags, raidOf: () => raid, level: () => level, playAs, ways, waysIn, waysDrawn, raid, banged, changed, within, danger, tools, atWay, doors, swingDoor, tuner, pace, film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getOut, ride: () => ride, outside, swapView, dust, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = heroes[who](groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
   await land.compileRest();
 }
 

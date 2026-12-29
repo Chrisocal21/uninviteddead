@@ -62,3 +62,4 @@
 | Dec 28, 2026 | Chris said yes to the bag that stays where you fell, and asked for difficulty at the start of each playthrough. Both are on the branch `difficulty`. |
 | Dec 28, 2026 | Difficulty and the loop merged into `main`, not live yet: Vercel's deploy limit was reached, so from now on only `main` is published. On the branch `home-base`: a house of your own, with storage. |
 | Dec 28, 2026 | `home-base` merged, and Vercel took it: the live site has everything up to there. On the branch `campfire`: a campfire you build, the first real light at night, and cans on a string. |
+| Dec 28, 2026 | `campfire` merged. On the branch `flashlight`: a flashlight on F. |

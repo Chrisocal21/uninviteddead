@@ -170,7 +170,7 @@ All numbers are guesses to tune by playing.
 
 # Part 5: Light and looks (already Phase G, tasks G.2 and G.3)
 
-**What the code does today:** there is not one lamp in the game. At night there is only the moon.
+**What the code does today:** campfires light the ground and you have a flashlight (Dec 28, 2026). No headlights yet.
 
 - **L1. A flashlight.** The model is already in `assets/items/`.
 - **L2. Headlights** on the El Cajon
