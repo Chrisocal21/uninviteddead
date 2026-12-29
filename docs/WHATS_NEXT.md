@@ -1,13 +1,13 @@
 # What's next
 
-*Chris's ideas from Dec 28, 2026, with the order Claude recommends. The map of all parts is in [MASTER.md](../MASTER.md). Boxes are ticked in [PHASE_TRACKER.md](PHASE_TRACKER.md) only. The first step of the companion is built; nothing else on this page is yet. Each one starts when Chris says so, one at a time.*
+*Chris's ideas from Dec 28, 2026, with the order Claude recommends. The map of all parts is in [MASTER.md](../MASTER.md). Boxes are ticked in [PHASE_TRACKER.md](PHASE_TRACKER.md) only. The first step of the companion and the outside view are built; nothing else on this page is yet. Each one starts when Chris says so, one at a time.*
 
 ## Recommended order
 
 | # | What | Task | Why here |
 |---|---|---|---|
 | 1 | One test companion | H.14 | Chris wants one in early. The sooner somebody follows him around, the longer we can watch for what breaks. |
-| 1b | The truck from outside | 8.8 | Small, and the companion's sitting pose did half of it |
+| 1b | The truck from outside, built Dec 28, 2026 | 8.8 | Small, and the companion's sitting pose did half of it |
 | 2 | Controller | H.13 | Before more menus are built, so every new one works with it from the start. |
 | 3 | The map, with the expansion view | M.6 | Needs the first square, which is done. Shows where M.4 goes next. |
 | 3b | The companion at the wheel | H.15 | Needs the map's marker |

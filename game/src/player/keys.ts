@@ -1,7 +1,7 @@
 /** Which key does what, and changing it. Pure rules, no page. A key is its `KeyboardEvent.code`, or Mouse0 to Mouse4, WheelUp, WheelDown. */
 export const ACTIONS = {
   forward: ['Walk forward', 'KeyW', 'ArrowUp'], back: ['Walk back', 'KeyS', 'ArrowDown'], left: ['Step left', 'KeyA', 'ArrowLeft'], right: ['Step right', 'KeyD', 'ArrowRight'],
-  run: ['Run', 'ShiftLeft', 'ShiftRight'], jump: ['Jump, climb, hand brake', 'Space', ''], crouch: ['Crouch', 'KeyC', ''], crawl: ['Crawl', 'KeyZ', ''],
+  run: ['Run', 'ShiftLeft', 'ShiftRight'], jump: ['Jump, climb, hand brake', 'Space', ''], crouch: ['Crouch, see the truck from outside', 'KeyC', ''], crawl: ['Crawl', 'KeyZ', ''],
   call: ['Call your companion, or have them wait', 'KeyJ', ''],
   leanLeft: ['Lean left', 'KeyQ', ''], leanRight: ['Lean right, get out of the truck', 'KeyE', ''],
   fire: ['Fire, swing', 'Mouse0', ''], aim: ['Aim', 'Mouse2', ''], bash: ['Hit with the gun', 'KeyV', 'Mouse1'], reload: ['Reload', 'KeyR', ''],
