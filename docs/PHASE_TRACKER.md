@@ -120,6 +120,9 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 ### [ ] H.12 Home and pause menus
 - **Who:** `[claude]`. On the branch `menus`, in the HUD's look (Chris, Dec 28, 2026).
 - Home: continue, new game, settings, controls, credits. Pause: the time, what you most need, your vitals, settings, controls, and quitting to the home menu.
+- Behind both: a slow film from high over the land, wide shots only, no hands and no close looks at unfinished places (Chris, Dec 28, 2026). `menu/film.ts` picks the views; the pause camera turns to the side with the fewest buildings. The home menu is always at dusk and does not touch your saved time.
+- Title in a worn letterpress face, not bold capitals. The studio name is at the bottom and the map credit is on the Credits page (Chris, Dec 28, 2026).
+- The HUD moves now: bars glide, what is low breathes, and the hotbar fades back when you leave it alone.
 - New game and quit ask first, because they lose something. Quitting goes back to your last save.
 - Changing the graphics while paused waits for the next load, so it cannot lose your progress.
 - Rules in `menu/rules.ts`, drawing in `menu/menu.ts`, tests in `tests/menu.test.ts`.

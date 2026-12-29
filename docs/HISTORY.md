@@ -34,3 +34,4 @@
 | Dec 28, 2026 | 80 models brought over from Chris's other games: medical, survival items, tools, props, cabins, people and a wolf. Only the medkit, bandage and water bottle show in the game so far, in the hotbar. |
 | Dec 28, 2026 | Chris approved the HUD, and it was merged with the first 80 models. |
 | Dec 28, 2026 | Home and pause menus built in the HUD's look on the branch `menus`, and 124 more models brought over as placeholders for ChatGPT to improve. Waiting for Chris to see the menus. |
+| Dec 28, 2026 | Menus redone after Chris saw them: a slow film from high over the land, a worn letterpress title, no hands. He asked for a tagline that feels more like zombie survival; Claude put in "They know where you live." and it waits for his yes. |

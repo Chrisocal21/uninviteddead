@@ -30,7 +30,7 @@ export const hudPage = (root: HTMLElement) => { root.innerHTML = PAGE; };
 
 export type Shown = { yaw: number; x: number; y: number; z: number; health: number; energy: number; winded: boolean; food: number; water: number; day: number; hour: number; slots: () => Slot[]; keys: string[]; task: () => Task | null; /** Loaded and carried, or what to say instead. */ rounds: [number, number] | string };
 /** How often the parts that do not move with you are looked at (s), and under how much a reading is low. */
-const EVERY = 0.1, LOW = 25;
+const EVERY = 0.1, LOW = 25, REST = 6;
 
 export function createHud(root: HTMLElement, map: Minimap, thumbs: Thumbs) {
   const $ = <T extends HTMLElement = HTMLElement>(q: string) => root.querySelector<T>(q)!, all = (q: string) => [...root.querySelectorAll<HTMLElement>(q)];
@@ -38,7 +38,7 @@ export function createHud(root: HTMLElement, map: Minimap, thumbs: Thumbs) {
   const strip = $('.strip'), you = root.querySelector<SVGElement>('.you')!, slots = all('.slots > div').map((e) => ({ e, key: e.children[0] as HTMLElement, pic: e.children[1] as HTMLElement, n: e.children[2] as HTMLElement }));
   const bars = (['health', 'energy'] as const).map((k) => ({ k, e: $(`.${k}`), b: $(`.${k} b`) })), small = (['food', 'water'] as const).map((k) => ({ k, e: $(`.small .${k}`), b: $(`.small .${k} b`) }));
   const goal = $('.task'), [goalName, goalMore] = [$('.task b'), $('.task span')], [day, hour] = [$('.when b'), $('.when span')], rounds = $('.rounds'), [loaded, spare] = [$('.rounds b'), $('.rounds span')];
-  let wait = 0;
+  const tray = $('.slots'); let wait = 0, held = '', quiet = 0;
   return {
     show(on: boolean) { if (root.hidden === on) root.hidden = !on; },
     update(dt: number, s: Shown) {
@@ -53,7 +53,9 @@ export function createHud(root: HTMLElement, map: Minimap, thumbs: Thumbs) {
       text(day, dayText(s.day)); text(hour, clockText(s.hour));
       const t = s.task(); goal.classList.toggle('none', !t); if (t) { text(goalName, t.title); text(goalMore, t.more); }
       const gun = typeof s.rounds !== 'string'; rounds.classList.toggle('word', !gun); text(loaded, gun ? String(s.rounds[0]) : (s.rounds as string)); text(spare, gun ? String(s.rounds[1]) : '');
-      s.slots().forEach((slot, i) => {
+      const now = s.slots(), key_ = now.map((k) => `${k.what}${k.n}${k.on}`).join(); // it steps back when nothing in it has changed for a while
+      quiet = key_ === held ? quiet + EVERY : 0; held = key_; tray.classList.toggle('rest', quiet > REST);
+      now.forEach((slot, i) => {
         const { e, key, pic, n } = slots[i]; text(key, s.keys[i]); text(n, slot.n && slot.n > 1 ? String(slot.n) : '');
         const css = slot.what && thumbs.css(slot.what); style(pic, 'background', css ?? 'none'); e.classList.toggle('on', slot.on); if (e.title !== slot.name) e.title = slot.name;
       });
