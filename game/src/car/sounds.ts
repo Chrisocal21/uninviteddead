@@ -1,7 +1,7 @@
 /** The truck's sounds, made while you play: there are no sound files. The engine and tires are from Chris's Project Baja (`audio.js`), with the lumpy beat of a V8. */
 export type Running = { rpm: number; /** 0 to 1. */ gas: number; speed: number; /** 0 to 1. */ slip: number; loose: number; wade: number };
 export function createCarSounds() {
-  let c: AudioContext | null = null, master: GainNode, noise: AudioBuffer, engine: { low: OscillatorNode; high: OscillatorNode; beat: OscillatorNode; soft: BiquadFilterNode; out: GainNode }, tires: { f: BiquadFilterNode; g: GainNode }, water: { f: BiquadFilterNode; g: GainNode }, crank: { g: GainNode };
+  let c: AudioContext | null = null, master: GainNode, noise: AudioBuffer, engine: { low: OscillatorNode; high: OscillatorNode; beat: OscillatorNode; soft: BiquadFilterNode; out: GainNode }, tires: { f: BiquadFilterNode; g: GainNode }, water: { f: BiquadFilterNode; g: GainNode }, crank: { g: GainNode; turn: OscillatorNode; pulse: OscillatorNode };
   const hum = (type: BiquadFilterType, f: number, q: number) => { const s = c!.createBufferSource(), fl = c!.createBiquadFilter(), g = c!.createGain(); s.buffer = noise; s.loop = true; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = 0; s.connect(fl).connect(g).connect(master); s.start(); return { f: fl, g }; };
   const osc = (type: OscillatorType, f: number) => { const o = c!.createOscillator(); o.type = type; o.frequency.value = f; o.start(); return o; };
   const wake = () => {
@@ -12,7 +12,7 @@ export function createCarSounds() {
       soft.type = 'lowpass'; soft.Q.value = 1.6; out.gain.value = 0; shake.gain.value = 0.75; depth.gain.value = 0.25; low.connect(soft); high.connect(soft); soft.connect(shake); beat.connect(depth).connect(shake.gain); shake.connect(out).connect(master);
       engine = { low, high, beat, soft, out }; tires = hum('bandpass', 700, 0.7); water = hum('highpass', 1800, 0.4);
       const g = c.createGain(), turn = osc('sawtooth', 95), pulse = osc('sine', 5.5), deep = c.createGain(), mid = c.createGain(), f = c.createBiquadFilter(); // the starter, laboring round
-      f.type = 'bandpass'; f.frequency.value = 520; f.Q.value = 1; g.gain.value = 0; mid.gain.value = 0.5; deep.gain.value = 0.45; turn.connect(f).connect(mid).connect(g).connect(master); pulse.connect(deep).connect(mid.gain); crank = { g };
+      f.type = 'bandpass'; f.frequency.value = 520; f.Q.value = 1; g.gain.value = 0; mid.gain.value = 0.5; deep.gain.value = 0.45; turn.connect(f).connect(mid).connect(g).connect(master); pulse.connect(deep).connect(mid.gain); crank = { g, turn, pulse };
     }
     if (c.state === 'suspended') void c.resume();
   };
@@ -29,9 +29,9 @@ export function createCarSounds() {
       ease(tires.g.gain, s ? Math.min(1, v / 28) * (0.25 + 0.9 * s.slip + 0.6 * s.loose) * 0.22 : 0, 0.08); ease(tires.f.frequency, 500 + v * 22 + (s?.slip ?? 0) * 500, 0.1);
       ease(water.g.gain, s && s.wade > 0.05 && v > 0.5 ? Math.min(0.25, 0.05 + v / 60) : 0, 0.1);
     },
-    crank(on: boolean) { if (c) ease(crank.g.gain, on ? 0.5 : 0, 0.03); },
+    /** `k`: 0 to 1, how near it is to running: it turns quicker and quicker. */
+    crank(on: boolean, k = 0) { if (!c) return; ease(crank.g.gain, on ? 0.5 : 0, 0.04); ease(crank.turn.frequency, 74 + 60 * k, 0.05); ease(crank.pulse.frequency, 4 + 10 * k, 0.05); },
     spark() { if (!c) return; for (const w of [0, 0.05, 0.13]) burst('highpass', 3500, 1800, 0.05, 0.5, w); },
-    twist() { if (c) burst('bandpass', 2200, 1400, 0.05, 0.25); },
     /** Into something, this fast (m/s). */
     thud(speed: number) { if (!c) return; const k = Math.min(1, speed / 14); burst('lowpass', 700 + 900 * k, 90, 0.25 + 0.3 * k, 0.35 + 0.65 * k); if (k > 0.35) burst('bandpass', 2600, 700, 0.35, 0.4 * k, 0.02); },
   };

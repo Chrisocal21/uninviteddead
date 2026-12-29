@@ -515,9 +515,11 @@ Still in the yard. Do not start until Phase 0 passes.
   - Deer, boar and rabbits can be carried whole. Your hands are full then: no gun and no running with the big ones. Bears are too heavy.
   - Rules in `car/car.ts` and `car/bed.ts`, drawing in `car/carModel.ts`, `carView.ts` and `bedView.ts`, tests in `tests/truck.test.ts`. No badges on it.
 - [x] 8.1b Starting it and driving it, driving from Project Baja
-  - **Merged by Chris, Dec 28, 2026.** At the driver's door, the search key gets you in. Three wires need their partners out of five loose ends: left and right choose, holding the search key twists, then holds the starter until it catches. The wrong wire sparks, hurts a little and is loud. A screwdriver halves the twisting. Once wired, a truck only needs the starter. The lean right key gets you out.
+  - **Merged by Chris, Dec 28, 2026.** At the driver's door, the search key gets you in. Once wired, a truck starts by itself. The lean right key gets you out.
+  - **Hot-wiring redone Dec 28, 2026, on the branch `hotwire`, waiting for Chris to try it:** tap L2 and R2 (A and D on the keyboard) back and forth, fast, until the ring is full. About 16 taps, two seconds. Your hands strike the wires together in the truck. A screwdriver needs fewer taps; stopping or being hit loses some. The old wire puzzle is gone (Chris: overkill).
+  - Only the three El Cajon trucks can be entered. The parked cars in town are only for searching.
   - Driving is from Project Baja: engine and gears, springs, tires that slide, the help catching a slide. Roads grip, grass and wet ground less. It never rolls over. Walls, trunks, deep water and steep ground stop it; hard crashes hurt you. If it is stuck, the search key rocks it free. Hitting the dead or an animal kills it and slows you.
-  - The dead hear the starter 48 m off and the engine 30 to 55 m. Near the driver's window they can bite you if you are slower than 3 m/s.
+  - The dead hear the starter 40 m off and the engine 30 to 55 m. Near the driver's window they can bite you if you are slower than 3 m/s.
   - Glovebox: four small things, from the passenger's door or the seat. The bed carries 350 lb as well as its nine places, and a load makes it slower.
   - Not there: fuel, damage to the truck, headlights, a horn.
   - Rules in `car/drive.ts`, `wires.ts`, `glovebox.ts` and `bed.ts`, tests in `tests/drive.test.ts`.

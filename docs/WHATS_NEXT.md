@@ -65,7 +65,7 @@ The hard part is the abandoned cars and tight corners. Only the roads at first, 
 **What Chris asked for:** the game needs to be playable with a controller.
 
 - Browsers read Xbox and PlayStation controllers with nothing to install
-- Sticks to move and look, triggers to aim and fire, and every menu used without a mouse. The vehicle menu and hot-wiring already work with only the movement keys and two buttons.
+- Sticks to move and look, triggers to aim and fire, and every menu used without a mouse. The vehicle menu and hot-wiring already work without a mouse.
 - Buttons can be changed in Settings like the keys can, and the hints on screen show buttons while a controller is in use
 - **The hard part, solved:** the game paused whenever the browser let go of the mouse. Playing does not depend on that now.
 
