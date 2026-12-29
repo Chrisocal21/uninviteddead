@@ -1,0 +1,62 @@
+/** Draws the HUD, in the look Chris approved (`docs/art-reference/hud/ud_hud_v1.png`). What it says is worked out in `rules.ts`. */
+import { clockText } from '../life/needs';
+import { MARKS, along, bearing, dayText, type Slot, type Task } from './rules';
+import type { Minimap } from './minimap';
+import type { Thumbs } from './thumbs';
+
+const icon = (d: string, more = '') => `<svg viewBox="0 0 24 24" aria-hidden="true"${more}>${d}</svg>`, LINE = ' class="line"';
+const ICONS = {
+  health: icon('<path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/>'),
+  energy: icon('<circle cx="16" cy="3.6" r="2.4"/><path d="M6 8.5 10.5 6l4 2.2-2.6 5 3.6 3V22M11.6 13.6 9.4 17.4 4 18.4M14.4 8.6l2.4 3 3.8-.4"/>', LINE),
+  food: icon('<path d="M4 2v6.5a3 3 0 0 0 6 0V2H8.7v6H7.7V2H6.3v6H5.3V2zM6 11h2v11H6zM15 2c3 1 4.5 4.5 4.5 8 0 2-1 3.5-2.5 4v8h-2z"/>'),
+  water: icon('<path d="M12 2c4 5.5 6.5 8.7 6.5 12.5a6.5 6.5 0 0 1-13 0C5.5 10.7 8 7.5 12 2z"/>'),
+  home: icon('<path d="M3 11.5 12 3l9 8.5M5.5 10v11h13V10M10 21v-6h4v6"/>', LINE),
+  rounds: icon('<path d="M4 9c0-3 1-5.5 2-7 1 1.5 2 4 2 7v9H4zM4 19.5h4V22H4zM10 9c0-3 1-5.5 2-7 1 1.5 2 4 2 7v9h-4zM10 19.5h4V22h-4zM16 9c0-3 1-5.5 2-7 1 1.5 2 4 2 7v9h-4zM16 19.5h4V22h-4z"/>'),
+};
+const PAGE = `
+<div class="task" role="status">${ICONS.home}<b></b><span></span></div>
+<div class="compass"><div class="strip">${MARKS.map((m) => `<i style="left:${along(m.at) * 100}%"${m.name ? ` class="${m.name.length > 1 ? 'half' : 'main'}"` : ''}>${m.name}</i>`).join('')}</div></div>
+<div class="when"><b></b><span></span></div>
+<div class="vitals">
+  <p class="bar health" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="100">${ICONS.health}<i><b></b></i></p><p class="bar energy" role="meter" aria-label="Energy" aria-valuemin="0" aria-valuemax="100">${ICONS.energy}<i><b></b></i></p>
+  <p class="small"><span class="food" aria-label="Food">${ICONS.food}<b></b></span><span class="water" aria-label="Water">${ICONS.water}<b></b></span></p>
+</div>
+<div class="slots">${[1, 2, 3, 4, 5].map(() => '<div><kbd></kbd><i></i><b></b></div>').join('')}</div>
+<div class="side"><p class="rounds">${ICONS.rounds}<b></b><span></span></p><p class="town">Concrete, WA</p></div>
+<div class="map"><canvas></canvas><svg class="you" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 19.5 21 12 16.8 4.5 21z"/></svg><i>N</i><i>E</i><i>S</i><i>W</i></div>`;
+
+/** Before the map is made, so there is somewhere to draw it. */
+export const hudPage = (root: HTMLElement) => { root.innerHTML = PAGE; };
+
+export type Shown = { yaw: number; x: number; y: number; z: number; health: number; energy: number; winded: boolean; food: number; water: number; day: number; hour: number; slots: () => Slot[]; keys: string[]; task: () => Task | null; /** Loaded and carried, or what to say instead. */ rounds: [number, number] | string };
+/** How often the parts that do not move with you are looked at (s), and under how much a reading is low. */
+const EVERY = 0.1, LOW = 25;
+
+export function createHud(root: HTMLElement, map: Minimap, thumbs: Thumbs) {
+  const $ = <T extends HTMLElement = HTMLElement>(q: string) => root.querySelector<T>(q)!, all = (q: string) => [...root.querySelectorAll<HTMLElement>(q)];
+  const text = (e: HTMLElement, t: string) => { if (e.textContent !== t) e.textContent = t; }, style = (e: HTMLElement | SVGElement, k: 'transform' | 'background', v: string) => { if (e.dataset[k] !== v) { e.dataset[k] = v; e.style[k] = v; } };
+  const strip = $('.strip'), you = root.querySelector<SVGElement>('.you')!, slots = all('.slots > div').map((e) => ({ e, key: e.children[0] as HTMLElement, pic: e.children[1] as HTMLElement, n: e.children[2] as HTMLElement }));
+  const bars = (['health', 'energy'] as const).map((k) => ({ k, e: $(`.${k}`), b: $(`.${k} b`) })), small = (['food', 'water'] as const).map((k) => ({ k, e: $(`.small .${k}`), b: $(`.small .${k} b`) }));
+  const goal = $('.task'), [goalName, goalMore] = [$('.task b'), $('.task span')], [day, hour] = [$('.when b'), $('.when span')], rounds = $('.rounds'), [loaded, spare] = [$('.rounds b'), $('.rounds span')];
+  let wait = 0;
+  return {
+    show(on: boolean) { if (root.hidden === on) root.hidden = !on; },
+    update(dt: number, s: Shown) {
+      const deg = bearing(s.yaw);
+      style(strip, 'transform', `translateX(${(-along(deg) * 100).toFixed(3)}%)`);
+      style(you, 'transform', `rotate(${deg.toFixed(1)}deg)`);
+      map.at(s.x, s.y, s.z);
+      if ((wait -= dt) > 0) return;
+      wait = EVERY;
+      for (const { k, e, b } of bars) { const v = Math.max(0, Math.min(100, Math.round(s[k]))); style(b, 'transform', `scaleX(${v / 100})`); if (e.getAttribute('aria-valuenow') !== String(v)) e.setAttribute('aria-valuenow', String(v)); e.classList.toggle('low', k === 'health' ? v < LOW : s.winded); }
+      for (const { k, e, b } of small) { const v = Math.round(s[k]); text(b, `${v}%`); e.classList.toggle('low', v < LOW); }
+      text(day, dayText(s.day)); text(hour, clockText(s.hour));
+      const t = s.task(); goal.classList.toggle('none', !t); if (t) { text(goalName, t.title); text(goalMore, t.more); }
+      const gun = typeof s.rounds !== 'string'; rounds.classList.toggle('word', !gun); text(loaded, gun ? String(s.rounds[0]) : (s.rounds as string)); text(spare, gun ? String(s.rounds[1]) : '');
+      s.slots().forEach((slot, i) => {
+        const { e, key, pic, n } = slots[i]; text(key, s.keys[i]); text(n, slot.n && slot.n > 1 ? String(slot.n) : '');
+        const css = slot.what && thumbs.css(slot.what); style(pic, 'background', css ?? 'none'); e.classList.toggle('on', slot.on); if (e.title !== slot.name) e.title = slot.name;
+      });
+    },
+  };
+}

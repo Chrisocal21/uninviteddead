@@ -7,7 +7,7 @@ import { createGarden } from './farm/gardenView';
 import { Herds } from './animals/herds';
 import { createAnimals } from './animals/animalView';
 import { NATURE } from './animals/kinds';
-import { MORNING, Needs, clockText, crowd, isNight, runners, sleepy } from './life/needs';
+import { LEAP, MORNING, Needs, SWUNG, clockText, crowd, isNight, runners, sleepy } from './life/needs';
 import { BY_HAND, BY_HATCHET, FIBER, GROWS, canMake, facing, lay, make, makings, rollBy, undergrowth, type Roll } from './camp/bedroll';
 import { createBedrolls } from './camp/bedrollView';
 import { erase, keep, load, type Save } from './save/save';
@@ -44,6 +44,10 @@ import { Quaternion, Vector3, type Object3D } from 'three/webgpu';
 import { createHorde, type You } from './zombie/horde';
 import { BITE, HEARD } from './zombie/mind';
 import { Route } from './zombie/route';
+import { createHud, hudPage } from './hud/hud';
+import { createMinimap } from './hud/minimap';
+import { dose, hotbar, snack, task } from './hud/rules';
+import { createThumbs } from './hud/thumbs';
 import './style.css';
 
 /** Where the travel key goes: the views, then the nearest camp and garden. Kept out of the map's own list, so the land is not made again. */
@@ -54,7 +58,7 @@ const RAISE = 0.22, EARLY = 0.3, LEAN = 0.42;
 /** How much narrower the view is with the gun at your eye (degrees), and how near a wall has to be for you to lower it (m). */
 const ZOOM = 16, CLOSE = 1.05;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const canvas = $<HTMLCanvasElement>('view'), cover = $('cover'), say = $('say'), place = $('place'), rounds = $('rounds'), dot = $('dot'), hurt = $('hurt'), walk = $<HTMLButtonElement>('walk'), graphics = $<HTMLSelectElement>('graphics');
+const canvas = $<HTMLCanvasElement>('view'), cover = $('cover'), say = $('say'), place = $('place'), dot = $('dot'), hurt = $('hurt'), walk = $<HTMLButtonElement>('walk'), graphics = $<HTMLSelectElement>('graphics');
 const isTier = (v: unknown): v is Tier => v === 'low' || v === 'medium' || v === 'high';
 const ask = new URLSearchParams(location.search), chosen = ask.get('tier') ?? stored('uninvited-dead:graphics', 'low'), tier: Tier = isTier(chosen) ? chosen : 'low';
 graphics.value = tier;
@@ -144,9 +148,11 @@ async function main() {
   const double = () => { if (seen) { seen = null; twin.object.visible = false; return; } seen = { x: player.x - Math.sin(player.yaw) * 1.6, z: player.z - Math.cos(player.yaw) * 1.6, back: new Playback(), sent: -1, now: 0 }; };
   const hint = $('hint'), bag = $('pack'), say2 = (text: string) => { hint.textContent = text; told_ = 2.6; };
   let remedy: ItemId | null = null;
+  hudPage($('hud'));
+  const hud = createHud($('hud'), await createMinimap($('hud').querySelector('canvas')!, land, town.object), await createThumbs(renderer, gun.guns)), keyFor = (a: Action) => nameOf(settings.binds[a].find(Boolean) ?? '');
   const needs = new Needs(), day = () => land.clock.day + 1, herds = new Herds({ ...valley, wallPush: (x, z, r) => push(x, z, r) }, land.clock.hour), animals = await createAnimals(herds.animals, valley.heightAt, tier);
   scene.add(animals.object);
-  if (saved) { needs.food = saved.food; needs.water = saved.water; saved.beds.forEach((b, i) => { if (beds[i]) Object.assign(beds[i], b); }); }
+  if (saved) { needs.food = saved.food; needs.water = saved.water; needs.energy = saved.energy; saved.beds.forEach((b, i) => { if (beds[i]) Object.assign(beds[i], b); }); }
   const free = () => !down && !fly && player.climbing === null && player.grounded && arms.reloading === null && arms.bashing === null;
   /** Places looked through already, and what did not fit in the pack. */
   const looked = new Map<string, Stack[]>(Object.entries(saved?.looked ?? {})), names = new Map(insides.flatMap((s) => s.blocks.map((b) => { const p = s.at(b.x0, b.d0); return [b, `${b.spot}:${p.x.toFixed(1)},${p.z.toFixed(1)}`] as const; }))), pockets = new Pockets(), carBy = carSpots(CLUTTER.items);
@@ -185,7 +191,7 @@ async function main() {
   const save = (): boolean => {
     home = { x: player.x, z: player.z, yaw: player.yaw };
     for (const [k, until] of picked) if (until <= land.clock.hours) picked.delete(k);
-    const s: Save = { v: 1, hours: land.clock.hours, home, health, food: needs.food, water: needs.water, pack: pack.stacks, held: arms.id, ammo: arms.ammo, beds: beds.map(({ wet, crop, grown }) => ({ wet, crop, grown })), rolls, looked: Object.fromEntries(looked), picked: Object.fromEntries(picked) };
+    const s: Save = { v: 1, hours: land.clock.hours, home, health, food: needs.food, water: needs.water, energy: needs.energy, pack: pack.stacks, held: arms.id, ammo: arms.ammo, beds: beds.map(({ wet, crop, grown }) => ({ wet, crop, grown })), rolls, looked: Object.fromEntries(looked), picked: Object.fromEntries(picked) };
     if (!store || !keep(store, s)) { say2('Not saved: this browser will not keep anything for this page'); return false; }
     lastSave(s.hours); return true;
   };
@@ -231,16 +237,17 @@ async function main() {
   const sleeping = (dt: number) => {
     if (!asleep) return;
     const was = asleep; asleep = Math.max(0, asleep - dt);
-    if (was > 0.9 && asleep <= 0.9) { land.setHour(MORNING); health = 100; growing(true); const kept = save(); meet(); horde.begin(you); sign(kept ? `Day ${day()}. Saved` : `Day ${day()}`); }
+    if (was > 0.9 && asleep <= 0.9) { land.setHour(MORNING); health = needs.energy = 100; needs.winded = false; growing(true); const kept = save(); meet(); horde.begin(you); sign(kept ? `Day ${day()}. Saved` : `Day ${day()}`); }
     if (asleep <= 0.9) $('sleep').classList.remove('on');
   };
   const search = () => { if (!free()) return; bed_ = bed(); if (bed_) { const job = jobAt(bed_); if (job === 'wait' || (job === 'plant' && !seed())) bed_ = null; else using.start('search'); return; }
     chore_ = horde.fallen(player, 1.7) || spot() ? null : chore(); if (chore_) { if (chore_.act) using.start('search'); else chore_ = null; return; } place_ = horde.fallen(player, 1.7) ? null : spot(); if (place_ || horde.fallen(player, 1.7)) using.start('search'); };
-  const patch = () => {
-    if (!free()) return;
-    const at = { health, food: needs.food, water: needs.water };
-    remedy = pack.useful(at);
-    if (!remedy) return say2(Math.min(at.food, at.water) > 92 && health >= 100 ? 'You need nothing right now' : 'Nothing in your pack for that');
+  /** The key for whatever you need most, or for just one kind of it. */
+  const patch = (only?: 'eat' | 'medicine') => {
+    if (!free() || using.now) return;
+    const at = { health: only === 'eat' ? 100 : health, food: needs.food, water: needs.water }, fed = Math.min(at.food, at.water) > 92;
+    remedy = only === 'medicine' ? (health < 100 ? dose(pack, health) : null) : only === 'eat' && !fed ? snack(pack, at) : pack.useful(at);
+    if (!remedy) return say2((only === 'medicine' || fed) && at.health >= 100 ? 'You need nothing right now' : 'Nothing in your pack for that');
     using.start(remedy === 'pills' || eaten(remedy) ? 'pills' : 'bandage');
   };
   const found = () => {
@@ -261,11 +268,16 @@ async function main() {
     return job === 'pick' ? `${key} to pick the ${name}` : job === 'water' ? `${key} to water the ${name}` : `${name[0].toUpperCase()}${name.slice(1)}, about ${hoursLeft(b)} hours to go`;
   };
   const growing = (slept = false) => { const now = land.clock.hours; for (const b of beds) pass(b, now - hours); needs.pass(now - hours, slept); hours = now; for (const [c, until] of lit) if (now > until) { lit.delete(c); camps.burn(c, false); } };
-  const vitals = [...$('vitals').children] as HTMLElement[], clockSign = $('clock');
-  const readings = () => {
-    $('vitals').hidden = clockSign.hidden = fly !== null;
-    const text = `Day ${day()}   ${clockText(land.clock.hour)}`; if (clockSign.textContent !== text) clockSign.textContent = text;
-    [health, needs.food, needs.water].forEach((v, i) => { const s = `scaleX(${Math.max(0, Math.round(v)) / 100})`, bar = vitals[i].querySelector('b')!; if (bar.style.transform !== s) { bar.style.transform = s; vitals[i].classList.toggle('low', v < 25); } });
+  const readings = (dt: number) => {
+    hud.show(fly === null);
+    if (fly) return;
+    const { food, water, energy, winded } = needs, { hour } = land.clock;
+    hud.update(dt, {
+      yaw: player.yaw, x: player.x, y: player.y, z: player.z, health, energy, winded, food, water, day: day(), hour,
+      slots: () => hotbar(pack, { held: arms.id, health, food, water, using: using.now && using.now.what !== 'search' ? remedy : null }), keys: (['pistol', 'shotgun', 'melee', 'eat', 'medicine'] as const).map(keyFor),
+      task: () => (down || asleep ? null : task(pack, { health, food, water, hour, loaded: arms.ammo.pistol + arms.ammo.shotgun, camp: rolls.length > 0 }, { eat: keyFor('eat'), medicine: keyFor('medicine'), make: keyFor('make') })),
+      rounds: !isGun(arms.id) ? MELEE[arms.id].name : arms.reloading !== null ? 'Reloading' : [arms.ammo[arms.id], arms.spare[arms.id]],
+    });
   };
   const looting = (dt: number) => {
     told_ = Math.max(0, told_ - dt);
@@ -302,7 +314,7 @@ async function main() {
     for (const { what, at, bite } of herds.told) { const far = Math.hypot(at.x - player.x, at.z - player.z); if (what === 'hit') struck(bite, `The ${NATURE[at.kind].name} got you`); else if (far < 95) sounds.groan((what === 'huff' ? 0.35 : 1) * (1 - far / 95) ** 2); }
     sleeping(dt);
     shotNow = false;
-    if (down) { down -= dt; if (down <= 0) { down = 0; health = 100; stance.mode = 'stand'; pack.add({ id: 'rounds', n: Math.max(0, 12 - arms.ammo.pistol - pack.count('rounds')) }); needs.food = Math.max(50, needs.food); needs.water = Math.max(50, needs.water); goTo(START); if (home) { player.place(home.x, home.z, home.yaw, 0); meet(); horde.begin(you); sign('You wake up'); } } } // you wake up where you last slept, or where you began
+    if (down) { down -= dt; if (down <= 0) { down = 0; health = needs.energy = 100; needs.winded = false; stance.mode = 'stand'; pack.add({ id: 'rounds', n: Math.max(0, 12 - arms.ammo.pistol - pack.count('rounds')) }); needs.food = Math.max(50, needs.food); needs.water = Math.max(50, needs.water); goTo(START); if (home) { player.place(home.x, home.z, home.yaw, 0); meet(); horde.begin(you); sign('You wake up'); } } } // you wake up where you last slept, or where you began
     else { calm += dt; if (calm > 5) health = Math.min(100, health + dt * needs.mends); if (health <= 0 && !down) { down = 3; sign(needs.water <= 0 ? 'You died of thirst' : 'You starved'); } }
     const red = String(Math.round((1 - Math.max(0, health) / 100) * 20) / 20);
     if (hurt.style.opacity !== red) hurt.style.opacity = red;
@@ -337,7 +349,7 @@ async function main() {
   let up = 1, early = 0, still = 0;
   const shoot = (dt: number) => {
     gun.object.visible = !fly && !down;
-    rounds.hidden = dot.hidden = fly !== null;
+    dot.hidden = fly !== null;
     if (fly || down) { nothing(); early = 0; if (fly) return; }
     camera.getWorldDirection(ahead);
     const blade = !isGun(arms.id), near = blade ? null : cast(camera.position, ahead, CLOSE, world), tucked = near ? Math.min(1, (CLOSE - near.distance) / 0.5) : 0, 
@@ -354,7 +366,7 @@ async function main() {
     if (player.climbing !== null) nothing();
     for (const what of arms.update(dt, wants)) {
       if (what === 'shot') { sounds[arms.id === 'pistol' ? 'shot' : 'shotgun'](); fire(); }
-      if (what === 'swing') sounds.swing();
+      if (what === 'swing') { sounds.swing(); needs.spend(SWUNG); }
       if (what === 'bash') strike();
       if (what === 'dry') { sounds.dryClick(); if (isGun(arms.id) && !arms.spare[arms.id]) say2(arms.ammo.pistol + arms.spare.pistol + arms.ammo.shotgun + arms.spare.shotgun ? 'Empty. Try the other gun' : `Out of rounds. ${nameOf(settings.binds.bash.find(Boolean) ?? '')} to hit`); }
       if (what === 'reload') sounds.reloadOut();
@@ -370,8 +382,6 @@ async function main() {
     dot.classList.toggle('gone', gun.aim() > 0.5 || busy);
     const gap = `${Math.round((Math.tan(strayNow()) / Math.tan((camera.fov * Math.PI) / 360)) * (canvas.clientHeight / 2)) + 8}px`;
     if (dot.style.getPropertyValue('--gap') !== gap) dot.style.setProperty('--gap', gap);
-    const text = !isGun(arms.id) ? MELEE[arms.id].name : arms.reloading !== null ? 'Reloading' : `${arms.ammo[arms.id]} / ${arms.spare[arms.id]}`;
-    if (rounds.textContent !== text) rounds.textContent = text;
   };
   const feel = new Feel(), ambience = createAmbience(land);
   let fly: FreeFly | null = null;
@@ -415,6 +425,7 @@ async function main() {
     if (a === 'leanLeft' || a === 'leanRight') { const way = a === 'leanLeft' ? -1 : 1; stays.lean = stays.lean === way ? 0 : way; }
     if (a === 'search') search();
     if (a === 'heal') patch();
+    if (a === 'eat' || a === 'medicine') patch(a);
     if (a === 'make') bedroll();
     if (a === 'double') double();
     if (a === 'travel') goTo((placed = (placed + 1) % STOPS.length));
@@ -497,12 +508,13 @@ async function main() {
       wants.aim = ways.aim === 'press' ? stays.aim : on('aim');
       // firing, aiming, or hitting out breaks a run for a moment
       still = wants.fire || early > 0 || wants.aim || arms.bashing !== null || wants.bash ? 0.35 : Math.max(0, still - dt);
-      const run = fast && forward > 0 && still <= 0 && !down;
+      const run = fast && forward > 0 && still <= 0 && !down && !needs.winded;
       const jump = stance.update({ crouch: tapped.has('crouch'), crawl: tapped.has('crawl'), jump: tapped.has('jump'), run, crouchHeld: on('crouch') }, ways.crouch === 'hold'), way = ways.lean === 'press' ? stays.lean : axis('leanRight', 'leanLeft');
       if (tapped.has('jump')) leaping = jump; else if (!on('jump')) leaping = false; // held on, it catches a ledge in the air
-      const climbed = player.climbing;
+      const climbed = player.climbing, stood = player.grounded;
       player.update(dt, { forward: down ? 0 : feel.forward, strafe: down ? 0 : feel.strafe, run, crouch: stance.mode === 'crouch' || down > 0, crawl: stance.mode === 'crawl', jump: leaping && !down, lean: down || !way ? 0 : way * Math.min(1, room(way)), slow: gun.aim() });
-      if (climbed === null && player.climbing !== null) sounds.scuff();
+      if (climbed === null && player.climbing !== null) { sounds.scuff(); needs.spend(LEAP); } else if (stood && !player.grounded && leaping) needs.spend(LEAP);
+      if (playing() || live.on) needs.breathe(dt, player.running);
       feel.aim(dt, gun.aim(), 0.5 * player.crouched + 0.4 * player.prone, player.speed, player.lean, feel.strafe, player.climbing);
       feel.update(dt, player.speed, player.grounded, player.running, player.y);
       look();
@@ -517,7 +529,7 @@ async function main() {
     camps.update(camera);
     land.clock.paused = !playing() && !live.on; // the menu is up: the day waits too
     growing();
-    readings();
+    readings(dt);
     animals.update(playing() || live.on ? dt : 0, camera);
     garden.update(camera);
     land.update(dt);
