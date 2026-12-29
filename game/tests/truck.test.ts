@@ -60,7 +60,7 @@ describe('the bed', () => {
   it('comes back from a save, and an old save gets the trucks, its own load in the first', () => {
     const stacks = (v: unknown) => (Array.isArray(v) ? v : []) as Stack[], b = firstLoad(); stow(b, { roll: true }); stow(b, { game: rabbit }); expect(restow(JSON.parse(JSON.stringify(b)), stacks)).toEqual(b);
     expect(restow([{ box: 'crate', stacks: [{ id: 'beans', n: 1 }], at: 0 }, { game: { kind: 'bear' }, at: 0 }, null, { box: 'x' }], stacks)).toEqual([]);
-    const old = restore({ hours: 30, home: { x: 1, z: 2 } })!; expect(old.cars).toEqual(newCars()); expect(newCars().length).toBe(PARKED.length); expect(old.laid).toEqual([]); expect(restore({ hours: 30, home: { x: 1, z: 2 }, car: { x: 107, z: -10, yaw: 0, bed: b } })!.cars).toEqual([{ ...PARKED[0], bed: b }, ...newCars().slice(1)]); expect(restore({ hours: 30, home: { x: 1, z: 2 }, cars: [{ x: 4, z: 5, yaw: 1, bed: [] }, { x: 'far' }, 3] })!.cars).toEqual([{ x: 4, z: 5, yaw: 1, bed: [] }]);
+    const old = restore({ hours: 30, home: { x: 1, z: 2 } })!; expect(old.cars).toEqual(newCars()); expect(newCars().length).toBe(PARKED.length); expect(old.laid).toEqual([]); expect(restore({ hours: 30, home: { x: 1, z: 2 }, car: { x: 107, z: -10, yaw: 0, bed: b } })!.cars).toEqual([{ ...newCars()[0], bed: b }, ...newCars().slice(1)]); expect(restore({ hours: 30, home: { x: 1, z: 2 }, cars: [{ x: 4, z: 5, yaw: 1, bed: [] }, { x: 'far' }, 3] })!.cars).toMatchObject([{ x: 4, z: 5, yaw: 1, bed: [] }]);
     for (const s of newCars().flatMap((c) => c.bed)) if ('box' in s) for (const k of s.stacks) expect(ITEMS[k.id]).toBeDefined();
   });
 });

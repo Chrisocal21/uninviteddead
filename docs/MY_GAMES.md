@@ -22,7 +22,7 @@ Claude read these files on Dec 28, 2026. None of the parts under "Ready to bring
 | **The El Cajon** | Open Most Days | `game/src/farm/carModel.ts` | Built in code. **In our game now** (`game/src/car/`), without the lettering. Same Three.js version as ours, and about a tenth of the triangles of the Salvage Road original. |
 | **Doors, hood, tailgate** | Open Most Days | `game/src/farm/driving.ts`, `car.ts` | You look at a part and click. Each door is separate, and so is the steering wheel. |
 | Cargo in the bed | Open Most Days | `game/src/farm/cargo.ts`, `cargoView.ts` | Places in the bed, saved, nothing lost or doubled |
-| **Driving physics** | Project Baja | `viewer/bug_viewer/src/rigid.js`, `suspension.js`, `drivetrain.js`, `handling.js`, `vehiclePhysics.js` | Plain JavaScript with tests and no physics library. Needs turning into TypeScript and our land. |
+| **Driving physics** | Project Baja | `viewer/bug_viewer/src/rigid.js`, `suspension.js`, `drivetrain.js`, `handling.js`, `vehiclePhysics.js` | **In our game now** (`game/src/car/drive.ts`), rewritten in TypeScript for our land. Left out: rolling over, engine heat, tire pressure. The engine sound came from `audio.js`. |
 | Rusty El Cajon, and parts that come off | Project Baja | `viewer/bug_viewer/src/cajon/` | The wrecked look. Written for an older Three.js. |
 | Fuel, wear, flat tires, getting stuck | Project Baja | `wear.js`, `tirePressure.js`, `bogDown.js`, `src/rules/fuel.js` | Later |
 | Energy | Least Concern | `game/src/core/actions.ts` | About 3 minutes of running, 7 to get it back |
