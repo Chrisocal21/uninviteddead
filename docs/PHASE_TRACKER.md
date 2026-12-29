@@ -5,14 +5,14 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 28, 2026
-**Now:** H.11, the approved HUD (Chris, Dec 28, 2026). Nothing else starts until he approves it in the game.
-**On hold:** fishing, hands (H.1b), playing together (H.4, not designed), and tasks 0.1 to 0.8.
+**Now:** H.12, the home and pause menus. Built, waiting for Chris to see them in the game.
+**On hold:** fishing, hands (H.1b), playing together (H.4, not designed), [choosing a survivor, companions and communities](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md) (a later system, nothing built), and tasks 0.1 to 0.8.
 
 ## How far along
 
 | Done | Phase | What it is |
 |---|---|---|
-| 84% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving |
+| 87% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD and menus |
 | 65% | Phase M | The map |
 | 5% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
@@ -110,13 +110,23 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 - One save in the player's own browser, `uninvited-dead:save`, with the one before it held as a spare. The menu has Continue and New game.
 - Rules in `camp/bedroll.ts` and `save/save.ts`, tests in `tests/save.test.ts`. Every new thing worth keeping goes in `Save`, with a fallback so old saves still load.
 
-### [ ] H.11 HUD V1
-- **Who:** `[claude]`. Built on the branch `hud` after Chris said yes to the plan (Dec 28, 2026). Waiting for him to see it in the game.
+### [x] H.11 HUD V1
+- **Who:** `[claude]`. Built after Chris said yes to the plan. Approved and merged (Chris, Dec 28, 2026).
 - Left out on purpose: temperature (the game has none) and the amber marker (not locked). Energy is new: running, jumping and swinging use it, rest brings it back.
 - The approved look is in [UNINVITED_DEAD_WORLD_HUD_ART_HANDOFF.md](handoffs/UNINVITED_DEAD_WORLD_HUD_ART_HANDOFF.md) and [ud_hud_v1.png](art-reference/hud/ud_hud_v1.png).
-- Then the same look for the pause menu and the home menu (Chris, Dec 28, 2026).
 - **Vitals Chris wants:** health, food, water, energy. Everything else later.
 - **Done when:** Chris has seen it in the game and said yes
+
+### [ ] H.12 Home and pause menus
+- **Who:** `[claude]`. On the branch `menus`, in the HUD's look (Chris, Dec 28, 2026).
+- Home: continue, new game, settings, controls, credits. Pause: the time, what you most need, your vitals, settings, controls, and quitting to the home menu.
+- Behind both: a slow film from high over the land, wide shots only, no hands and no close looks at unfinished places (Chris, Dec 28, 2026). `menu/film.ts` picks the views; the pause camera turns to the side with the fewest buildings. The home menu is always at dusk and does not touch your saved time.
+- Title in a worn letterpress face, not bold capitals. The studio name is at the bottom and the map credit is on the Credits page (Chris, Dec 28, 2026).
+- The HUD moves now: bars glide, what is low breathes, and the hotbar fades back when you leave it alone.
+- New game and quit ask first, because they lose something. Quitting goes back to your last save.
+- Changing the graphics while paused waits for the next load, so it cannot lose your progress.
+- Rules in `menu/rules.ts`, drawing in `menu/menu.ts`, tests in `tests/menu.test.ts`.
+- **Done when:** Chris has seen them in the game and said yes
 
 ### [ ] H.4 Playing together
 - Not designed yet: how many players, who hosts, and what it costs. One machine must decide what the zombies do.
