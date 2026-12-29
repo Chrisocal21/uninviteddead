@@ -2,7 +2,7 @@
 
 *Written Dec 29, 2026 by Claude Code for ChatGPT to review before any more Meshy credits are spent. Nothing was generated and no code was changed.*
 
-*Update, same day: every item in the pack now has a picture, and the rooms are dressed with models we already had (steps 1 and 2 of section 11, task S.11). The tables below show how things stood before that.*
+*Update, same day: every item in the pack now has a picture, and the rooms are dressed with models we already had (steps 1 and 2 of section 11, task S.11). Eating, drinking and holding the flashlight followed (step 3, task H.1b). The tables below show how things stood before that.*
 
 ## The short answer
 

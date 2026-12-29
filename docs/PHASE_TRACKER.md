@@ -46,6 +46,12 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 - Chris played it, Dec 28, 2026: "feels good"
 
 ### [ ] H.1b Hands with a life of their own
+- [ ] **Eating, drinking and the flashlight in your hand. Built Dec 29, 2026, waiting for Chris:**
+  - The left hand brings up the very thing you eat or drink. Bottles and cans tip to your mouth. Solid food is gone in three bites. Each mouthful makes a sound.
+  - Eating takes 2 seconds and drinking 1.8. Both took 1.1 before. It counts only when finished, so breaking it off wastes nothing.
+  - The flashlight is in the left hand with the pistol and the blades, and strapped to the barrel of the shotgun. The hand puts it away to reload, eat, search or climb, and the light stays on.
+  - Bodies others see do all of it too.
+  - Rules in `player/meal.ts`, how things sit in the hand in `gun/props.ts`, tests in `tests/meal.test.ts`. The items themselves are in `hud/things.ts`, shared with the small pictures.
 - [ ] **A better bash (Chris, Dec 28, 2026):** one hand on the pistol. You step forward and reach out with the right hand to knock them back.
 - Chris, Dec 28, 2026: one pose for everything looked awful.
 - **Chris, Dec 28, 2026:** running with both hands up looks funny. He wants it more natural: maybe only one hand seen at a time, and the gun hand swinging with the run.
@@ -313,7 +319,7 @@ Chris's plan from Dec 28, 2026, in full in [GRAPHICS.md](GRAPHICS.md). In this o
 - For Chris to decide: do the dead see your light? Not yet.
 - Known: it casts no shadows, so it also lights what is behind a wall.
 - [ ] **Headlights. Built Dec 29, 2026, merged:** they come on by themselves in the dark once the engine runs. F, or hold down on the D-pad, turns them off and on until you get out. The same lamp as the flashlight. The four lamps in front and the two at the back glow, and the back ones brighten when you brake. Off when you get out. Rules in `car/lights.ts`, tests in `tests/lights.test.ts`.
-- [ ] **Muzzle flash. Built Dec 29, 2026, waiting for Chris:** each shot lights up what is in front of you for under a tenth of a second, the shotgun more than the pistol, and hardly at all by day. It borrows the flashlight's lamp. Left out for anybody whose computer asks for less motion. Rules in `gun/flash.ts`, tests in `tests/flash.test.ts`.
+- [ ] **Muzzle flash. Built Dec 29, 2026, merged:** each shot lights up what is in front of you for under a tenth of a second, the shotgun more than the pistol, and hardly at all by day. It borrows the flashlight's lamp. Left out for anybody whose computer asks for less motion. Rules in `gun/flash.ts`, tests in `tests/flash.test.ts`.
 - [ ] A faint cone in fog. Campfires light the ground (done). Three lamps for the whole game.
 
 ### [ ] G.3 The list of 17
@@ -353,7 +359,7 @@ Chris, Dec 28, 2026: walk into a house and take it over, like 7 Days to Die, boa
   - The cans rattle when one of the dead walks in. Sleeping there, you are woken less often, and they are still 24 m off or more instead of 9.
   - Rules in `camp/camping.ts`, drawing in `camp/campingView.ts`, tests in `tests/camping.test.ts`.
 - [ ] S.8 More houses you can go into. The ideas file says 71 more pass the rules; nobody has checked that yet.
-- [ ] S.11 Rooms that look lived in, and a picture for everything in the pack. **Built Dec 29, 2026, waiting for Chris:**
+- [ ] S.11 Rooms that look lived in, and a picture for everything in the pack. **Built Dec 29, 2026, merged:**
   - Houses have rugs, curtains and pictures on the walls (made in code). Models already in the repo do the rest: plants, a chair, boxes, a lamp or a radio on the drawers, clocks. The workshop has drums, tires, a vice, a toolbox and a dartboard. No Meshy credits were used.
   - What stands on the floor is solid. Which model goes where is in `world/dressing.ts`, drawing in `world/dressingView.ts`, tests in `tests/dressing.test.ts`. The rooms' own layout is in `world/plans.ts`.
   - The build now stops if an item is added without a picture (`hud/thumbs.ts`).

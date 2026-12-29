@@ -7,7 +7,9 @@ import type { Ragdoll } from '../body/ragdoll';
 import { Rig } from '../body/rig';
 import { isGun, type HeldId } from '../gun/rules';
 import { Swings, swingAt } from '../gun/swing';
+import { MEALS, lightIn, motion } from './meal';
 import type { PlayerState } from './state';
+import type { ItemId } from '../loot/loot';
 import type { Ground } from './walker';
 
 const TALL = 1.8, UP = new THREE.Vector3(0, 1, 0);
@@ -58,7 +60,11 @@ export async function loadFigures(file = 'players/man', tall = TALL) {
   return (ground: Ground, guns: Record<HeldId, THREE.Object3D>) => new Figure(clone(scene), ground, guns, tall / high);
 }
 
+/** What a body can have in its left hand besides a gun: upright, true to size, its middle at the origin. The flashlight points down -z. */
+export type Carried = { light: THREE.Object3D; food: Map<ItemId, THREE.Object3D> };
 export class Figure {
+  /** Given once, while loading. */ static carried: Carried | null = null;
+  private light: THREE.Object3D | null = null; private meal: { id: ItemId; o: THREE.Object3D } | null = null;
   readonly object = new THREE.Group();
   doll: Ragdoll | null = null;
   private rig: Rig; private hold = new THREE.Group(); private guns: Record<HeldId, THREE.Object3D>; private swings = new Swings();
@@ -134,7 +140,7 @@ export class Figure {
     }
 
     // the gun, and the arms to it
-    const hold = this.hold, g = s.gun, gunned = isGun(g), [hx, hy, hz, hPitch, hYaw, hRoll] = swingAt(g, s.bash, this.swings.see(s.bash)), load = s.reload === null ? 0 : Math.sin(Math.PI * Math.min(1, s.reload)), run = this.sprint * (1 - p);
+    const where = lightIn(s), hold = this.hold, g = s.gun, gunned = isGun(g), [hx, hy, hz, hPitch, hYaw, hRoll] = swingAt(g, s.bash, this.swings.see(s.bash)), load = s.reload === null ? 0 : Math.sin(Math.PI * Math.min(1, s.reload)), run = this.sprint * (1 - p);
     const at = [0, 1, 2].map((i) => READY[g][i] + (AIMED[g][i] - READY[g][i]) * Math.max(this.aim, p * 0.6)).map((a, i) => a + (RUNNING[i] - a) * run);
     hold.visible = s.climbing === null;
     for (const id in this.guns) this.guns[id as HeldId].visible = id === g;
@@ -152,6 +158,7 @@ export class Figure {
         t.lerp(v, 1 - p); d.lerp(new THREE.Vector3(look0.x * 0.5, -1, look0.z * 0.5), 1 - p).normalize();
       }
       if (k > 0 && load) { const belt = rig.at('Hips', new THREE.Vector3()).addScaledVector(side0, 0.2).addScaledVector(look0, 0.12).addScaledVector(UP, 0.08), away = ease(load * 1.4) * (s.reload! < 0.5 ? 1 : 0.9); t.lerp(belt, away * 0.85); d.lerp(new THREE.Vector3(0, -1, 0), away * 0.6).normalize(); }
+      if (k > 0 && where === 'hand') { t.set(-0.21, -0.02, -0.3).applyQuaternion(facing).add(neck); d.copy(UP).addScaledVector(look0, 0.15).normalize(); } // up beside the cheek
       if (k > 0 && s.use) { // the left hand is busy: in a pocket, round the other arm, or at the mouth
         const { what, k: on } = s.use, much = ease(on * 6) * ease((1 - on) * 6), to = new THREE.Vector3();
         if (what === 'search') to.set(s.x, s.y + 0.18 + 0.05 * Math.sin(on * 21), s.z).addScaledVector(look0, 0.55 + 0.06 * Math.sin(on * 13)).addScaledVector(side0, 0.1 * Math.sin(on * 17));
@@ -164,6 +171,18 @@ export class Figure {
       rig.point(`${S}Hand`, `${S}HandMiddle4`, d);
     }
     object.updateMatrixWorld(true);
+    this.leftHand(s, where, facing, aimed, spot);
+  }
+  /** The flashlight, and what they eat. */
+  private leftHand(s: PlayerState, where: 'hand' | 'gun' | null, facing: THREE.Quaternion, aimed: THREE.Quaternion, spot: THREE.Vector3) {
+    const { object, rig } = this, all = Figure.carried; if (!all) return;
+    const lay = (o: THREE.Object3D, at: THREE.Vector3, turn: THREE.Quaternion) => { o.position.copy(object.worldToLocal(at)); o.quaternion.copy(object.quaternion).invert().multiply(turn); o.updateMatrixWorld(true); }, palm = () => { const a = rig.at('LeftHand', new THREE.Vector3()); return rig.at('LeftHandMiddle4', new THREE.Vector3()).lerp(a, 0.45); };
+    if (where && !this.light) { this.light = all.light.clone(); object.add(this.light); }
+    if (this.light) { this.light.visible = where !== null; if (where) lay(this.light, where === 'gun' ? new THREE.Vector3(-0.045, 0, -0.3).applyQuaternion(aimed).add(spot) : palm(), where === 'gun' ? aimed : facing); }
+    const id = s.use?.item, m = id && MEALS[id];
+    if (this.meal && this.meal.id !== id) { object.remove(this.meal.o); this.meal = null; }
+    if (id && m && !this.meal) { const o = all.food.get(id)?.clone(); if (o) { this.meal = { id, o }; object.add(o); } }
+    if (this.meal && m) { const { over, left } = motion(m.way, s.use!.k); this.meal.o.visible = left > 0; this.meal.o.scale.setScalar(Math.max(0.4, left)); lay(this.meal.o, palm(), new THREE.Quaternion().setFromEuler(new THREE.Euler(over * 1.4, s.yaw, 0, 'YXZ'))); }
   }
 
   /** Sitting in a truck, where it is drawn: the hips at `seat` in its own metres, hands on the knees, looking about a little. `wheel`: driving, with both hands on it, turned this far. */

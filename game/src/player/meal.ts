@@ -1,0 +1,35 @@
+/** Eating and drinking with your hands, and which hand has the flashlight. Pure rules, no drawing. */
+import { eaten, item, type ItemId } from '../loot/loot';
+import type { PlayerState } from './state';
+import type { Using } from './use';
+
+/** `tip`: the top goes to your mouth. `bite`: it gets smaller. `long`: its real length (m). `crisp`: how it sounds. */
+type Meal = { way: 'tip' | 'bite'; long: number; crisp?: boolean; /** It hisses when it opens. */ fizz?: boolean; /** Held the other way up. */ flip?: boolean };
+export const MEALS: Partial<Record<ItemId, Meal>> = {
+  water: { way: 'tip', long: 0.23 }, soda: { way: 'tip', long: 0.122, fizz: true }, beer: { way: 'tip', long: 0.122, fizz: true }, beans: { way: 'tip', long: 0.11 },
+  jerky: { way: 'bite', long: 0.15 }, candy: { way: 'bite', long: 0.13 }, crackers: { way: 'bite', long: 0.15, crisp: true }, cooked: { way: 'bite', long: 0.14 },
+  corn: { way: 'bite', long: 0.18, crisp: true }, carrot: { way: 'bite', long: 0.18, crisp: true, flip: true }, potato: { way: 'bite', long: 0.1, crisp: true }, tomato: { way: 'bite', long: 0.075 },
+  onion: { way: 'bite', long: 0.085, crisp: true }, lettuce: { way: 'bite', long: 0.11, crisp: true }, strawberry: { way: 'bite', long: 0.05 },
+};
+/** What your hands do with this. */
+export const useFor = (id: ItemId): Using => (id === 'pills' ? 'pills' : !eaten(id) ? 'bandage' : item(id).kind === 'water' ? 'drink' : 'eat');
+
+const ramp = (k: number, from: number, to: number) => { const t = Math.min(1, Math.max(0, (k - from) / (to - from))); return t * t * (3 - 2 * t); };
+/** When each swallow or bite comes, 0 to 1 through it, and how much is left after each bite. */
+const TIMES = { tip: [0.42, 0.55, 0.68], bite: [0.27, 0.5, 0.73] }, LEFT = [1, 0.7, 0.42, 0];
+/** `up`: 0 out of sight, 1 at your mouth. `over`: how far it is tipped up, 0 to 1. `left`: how much of it is left. */
+export function motion(way: Meal['way'], k: number): { up: number; over: number; left: number } {
+  const held = ramp(k, 0, 0.2) * (1 - ramp(k, 0.84, 1));
+  if (way === 'tip') return { up: held, over: ramp(k, 0.18, 0.38) * (1 - ramp(k, 0.74, 0.9)), left: 1 };
+  const near = Math.max(...TIMES.bite.map((t) => ramp(k, t - 0.1, t - 0.02) * (1 - ramp(k, t + 0.03, t + 0.12))));
+  return { up: held * (0.72 + 0.28 * near), over: 0.35 * near, left: LEFT[TIMES.bite.filter((t) => k >= t).length] };
+}
+/** Did a bite or a swallow come between these two moments? */
+export const mouthful = (way: Meal['way'], from: number, to: number) => TIMES[way].some((t) => t > from && t <= to);
+
+/** Where the flashlight is: in the left hand, strapped to a gun that needs both hands, or out of sight while that hand is busy. */
+export function lightIn(s: Pick<PlayerState, 'light' | 'gun' | 'use' | 'reload' | 'climbing' | 'down' | 'prone' | 'speed'>): 'hand' | 'gun' | null {
+  if (!s.light || s.down || s.climbing !== null) return null;
+  if (s.gun === 'shotgun') return 'gun';
+  return s.use || s.reload !== null || (s.prone > 0.5 && s.speed > 0.3) ? null : 'hand';
+}
