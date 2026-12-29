@@ -27,7 +27,7 @@ export const CLIMB = 2.6;
 export const COST = { board: { plank: 1, nails: 2 }, door: { plank: 2, nails: 4 }, mend: { plank: 0, nails: 1 } } as const;
 /** How far off you can work on one, and how far off banging and hammering are heard (m). */
 const REACH = 2; export const BANG = 40, HAMMER = 30;
-/** The most of them at one way in. */
+/** The most of them at one shut way in. At an open one they wait their turn. */
 export const EACH = 2;
 
 const mid = (w: Breach) => (w.hole.from + w.hole.to) / 2;
@@ -88,13 +88,13 @@ export const stand = (w: Breach, out: boolean): Pt => along(w.side, mid(w), out 
 /** The building somebody is in, not just at. */
 export const housed = (insides: Inside[], p: Vec): Inside | null => insides.find((s) => { if (p.y < s.floor - 0.8 || p.y > s.floor + s.ceiling) return false; const { x, d } = s.into(p.x, p.z); return x > 0.02 && x < s.W - 0.02 && d > 0.02 && d < s.D - 0.02; }) ?? null;
 
-/** Which one of the dead goes for: an open way before anything else, or else whatever gives first, the walk counted. `at`: how many are at it already. */
+/** Which one of the dead goes for: an open way before anything else, or else whatever gives first, the walk counted. `at`: how many are at it already, or Infinity if it cannot get there. */
 export function weakest<T extends Breach>(ways: T[], from: Pt, at: (w: T) => number, out = true): T | null { return choose(ways.map((way) => ({ way, out, more: 0 })), from, at)?.way ?? null; }
 export function choose<T extends Breach>(ways: { way: T; out: boolean; more: number }[], from: Pt, at: (w: T) => number): { way: T; out: boolean; more: number } | null {
   let best: { way: T; out: boolean; more: number } | null = null, least = Infinity;
   for (const c of ways) {
-    const { way: w, out, more } = c; if (at(w) >= EACH) continue;
-    const p = stand(w, out), cost = more + (gapes(w) ? 0 : 1000 + (holds(w) / BLOW) * BEAT) + Math.hypot(p.x - from.x, p.z - from.z) / 1.7;
+    const { way: w, out, more } = c, n = at(w), open = gapes(w); if (n === Infinity || (n >= EACH && !open)) continue;
+    const p = stand(w, out), cost = more + (open ? Math.max(0, n + 1 - EACH) * CLIMB : 1000 + (holds(w) / BLOW) * BEAT) + Math.hypot(p.x - from.x, p.z - from.z) / 1.7;
     if (cost < least) { least = cost; best = c; }
   }
   return best;

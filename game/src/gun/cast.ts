@@ -20,23 +20,45 @@ function round(s: Solid) {
   return c;
 }
 
+/** The solids filed by squares this wide (m), so a line only looks at those it passes. Few enough are not worth filing. */
+const SQUARE = 12, FEW = 48, cell = (v: number) => Math.floor(v / SQUARE), named = (i: number, j: number) => (i + 5e5) * 1e6 + j + 5e5;
+type Files = { n: number; cells: Map<number, number[]>; seen: Uint32Array; turn: number };
+/** One for each list. A list is never changed once it is in use: a new one takes its place. */
+const files = new WeakMap<Solid[], Files>();
+function filed(all: Solid[]): Files {
+  let f = files.get(all); if (f && f.n === all.length) return f;
+  f = { n: all.length, cells: new Map(), seen: new Uint32Array(all.length), turn: 0 };
+  for (let k = 0; k < all.length; k++) { const { x, z, r } = round(all[k]), R = r + 0.05; for (let j = cell(z - R); j <= cell(z + R); j++) for (let i = cell(x - R); i <= cell(x + R); i++) { const id = named(i, j), c = f.cells.get(id); if (c) c.push(k); else f.cells.set(id, [k]); } }
+  files.set(all, f); return f;
+}
+
 /** `d` is one metre long. */
 export function cast(o: Vec, d: Vec, range: number, w: World): Hit | null {
   let best = range, normal: Vec | null = null, what: Hit['what'] = 'wall';
   const flat = Math.hypot(d.x, d.z), take = (t: number, n: Vec, kind: Hit['what']) => { if (t >= 0 && t < best) { best = t; normal = n; what = kind; } };
   if (flat > 1e-6) {
-    for (const s of w.solids) {
-      const b = round(s), t = Math.max(0, Math.min(best * flat, ((b.x - o.x) * d.x + (b.z - o.z) * d.z) / flat));
-      if (Math.hypot(o.x + (d.x / flat) * t - b.x, o.z + (d.z / flat) * t - b.z) > b.r) continue; // nowhere near it
+    let first = -1; // of two at the same spot, the one listed first counts
+    const meet = (n: number) => {
+      const s = w.solids[n], b = round(s), t = Math.max(0, Math.min(best * flat, ((b.x - o.x) * d.x + (b.z - o.z) * d.z) / flat));
+      if (Math.hypot(o.x + (d.x / flat) * t - b.x, o.z + (d.z / flat) * t - b.z) > b.r) return; // nowhere near it
       for (let i = 0; i < s.points.length; i++) {
       const a = s.points[i], b = s.points[(i + 1) % s.points.length], ex = b.x - a.x, ez = b.z - a.z, over = d.x * ez - d.z * ex;
       if (Math.abs(over) < 1e-9) continue;
       const ax = a.x - o.x, az = a.z - o.z, t = (ax * ez - az * ex) / over, u = (ax * d.z - az * d.x) / over;
-      if (t < 0 || t >= best || u < 0 || u > 1) continue;
+      if (t < 0 || t > best || (t === best && n >= first) || u < 0 || u > 1) continue;
       const y = o.y + d.y * t;
       if (y < s.y0 || y > s.y1) continue;
       const L = Math.hypot(ex, ez), k = Math.sign(over) || 1; // facing back at the gun
-      take(t, { x: (-ez / L) * k, y: 0, z: (ex / L) * k }, s.wood ? 'wood' : 'wall');
+      best = t; first = n; normal = { x: (-ez / L) * k, y: 0, z: (ex / L) * k }; what = s.wood ? 'wood' : 'wall';
+      }
+    };
+    if (w.solids.length <= FEW) for (let n = 0; n < w.solids.length; n++) meet(n);
+    else { // square by square along the line, until what it met is nearer than the next square
+      const f = filed(w.solids), turn = ++f.turn, ux = d.x / flat, uz = d.z / flat, si = ux > 0 ? 1 : -1, sj = uz > 0 ? 1 : -1, di = SQUARE / Math.abs(ux), dj = SQUARE / Math.abs(uz);
+      let i = cell(o.x), j = cell(o.z), ti = ux ? ((i + (ux > 0 ? 1 : 0)) * SQUARE - o.x) / ux : Infinity, tj = uz ? ((j + (uz > 0 ? 1 : 0)) * SQUARE - o.z) / uz : Infinity;
+      for (let t = 0; t <= best * flat; ) {
+        for (const n of f.cells.get(named(i, j)) ?? []) if (f.seen[n] !== turn) { f.seen[n] = turn; meet(n); }
+        if (ti < tj) { t = ti; ti += di; i += si; } else { t = tj; tj += dj; j += sj; }
       }
     }
     const seen = new Set<string>();

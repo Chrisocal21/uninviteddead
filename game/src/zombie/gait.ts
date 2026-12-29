@@ -31,3 +31,8 @@ export function gait(t: number, round: number, s: Style): Pose {
 }
 /** How fast it is going now against its usual pace: a lurch off the good leg, a stall on the bad one. */
 export const lurch = (t: number, s: Style) => 1 + 0.38 * s.drag * Math.cos((t - 0.5) * Math.PI * 2);
+
+/** Nearer than this one casts a shadow (m). */
+export const SHADOW = 60;
+/** How often a body is put in its pose: every frame, or every so many. `d`: how far off it is (m). One you cannot see still casts a shadow you may. */
+export const posing = (d: number, seen: boolean): number => (seen ? (d < 25 ? 1 : d < 50 ? 2 : 3) : d < SHADOW ? 3 : 6);

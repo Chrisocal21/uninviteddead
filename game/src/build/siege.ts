@@ -19,8 +19,8 @@ export type Chance<T extends Breach = Breach> = { way: T; out: boolean; more: nu
 
 /** The strength it has left, 0 to 1. */
 export const sound = (p: Piece) => Math.max(0, 1 - (p.hurt ?? 0) / (STRENGTH[p.kind] ?? Infinity));
-/** What you get back for it: no more than its share. */
-export const refund = (p: Piece) => { const c = COSTS[p.kind], k = p.gone && p.kind === 'door' ? 0 : sound(p); return { plank: Math.floor(c.plank * k + 1e-6), nails: Math.floor(c.nails * k + 1e-6) }; };
+/** What you get back for it: no more than its share, and never so much that a new one costs less than mending it. */
+export const refund = (p: Piece) => { const c = COSTS[p.kind], k = p.gone && p.kind === 'door' ? 0 : sound(p), m = mends(p), back = (all: number, mend: number) => Math.max(0, Math.min(Math.floor(all * k + 1e-6), all - mend)); return { plank: back(c.plank, m?.plank ?? 0), nails: back(c.nails, m?.nails ?? 0) }; };
 /** What it takes to mend, or null when there is nothing wrong with it. */
 export function mends(p: Piece): { plank: number; nails: number } | null {
   if (p.kind === 'door' && p.gone) return { plank: 2, nails: 4 };
@@ -35,6 +35,19 @@ export function strike(p: Piece, all: Piece[], by = BLOW): { gave: 'door' | 'gla
   p.hurt = (p.hurt ?? 0) + by; if (p.hurt < most) return { gave: null, down: [] };
   if (p.kind === 'door') { p.gone = p.open = true; delete p.hurt; return { gave: 'door', down: [] }; }
   return { gave: 'wall', down: [p, ...falls(p, all)] };
+}
+
+/** The windows this look or shot goes through before `range` that still have their glass, the nearest first. `d` is one metre long. */
+export function panes(all: Piece[], o: Vec, d: Vec, range: number): { p: Piece; t: number }[] {
+  const out: { p: Piece; t: number }[] = [];
+  for (const p of all) {
+    if (p.kind !== 'window' || p.gone) continue;
+    const s = Math.sin(p.yaw), c = Math.cos(p.yaw), over = d.x * s + d.z * c; if (Math.abs(over) < 1e-6) continue;
+    const t = (-THICK / 2 - ((o.x - p.x) * s + (o.z - p.z) * c)) / over; if (t < 0 || t >= range) continue;
+    const h = holeOf(p)!, u = into(p, o.x + d.x * t, o.z + d.z * t).u + p.w / 2, y = o.y + d.y * t - p.y;
+    if (u > h.from && u < h.to && y > h.y0 && y < h.y1) out.push({ p, t });
+  }
+  return out.sort((a, b) => a.t - b.t);
 }
 
 /** The rooms of everything built, and the ways between them. Made again whenever a piece comes, goes, opens or breaks. */

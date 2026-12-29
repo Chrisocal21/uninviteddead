@@ -6,7 +6,8 @@ import { KINDS, NATURE, TEMPER } from '../src/animals/kinds';
 import { sampleHeight, type HeightGrid } from '../src/land/valley/generate/shape';
 import { sdPolygon } from '../src/land/valley/geom';
 import { unpack } from '../src/land/valley/real';
-import { FED, MORNING, MOST, Needs, WATERED, clockText, crowd, isNight, leftText, runners, sleepy, turn } from '../src/life/needs';
+import { FED, MORNING, MOST, Needs, WATERED, clockText, crowd, crowdOn, isNight, leftText, runners, sleepy, turn } from '../src/life/needs';
+import { LEVELS } from '../src/life/level';
 import { ITEMS, Pack } from '../src/loot/loot';
 import { CAMPS, campAt, inCamp } from '../src/world/camps';
 import { PLOTS } from '../src/world/concrete';
@@ -49,4 +50,20 @@ describe('the countdown', () => {
     for (let h = 0; h < 24; h += 0.05) { const t = turn(h); expect(t.left).toBeGreaterThan(0); expect(t.night).toBe(isNight(h)); expect(isNight((h + t.left + 0.01) % 24)).toBe(!t.night); }
   });
   it('reads as minutes and seconds, and says 0:00 only once it is over', () => { expect(leftText(12.5)).toBe('12:30'); expect(leftText(0.99)).toBe('1:00'); expect(leftText(0.001)).toBe('0:01'); expect(leftText(0)).toBe('0:00'); });
+});
+
+describe('how many are about on each level', () => {
+  it('has more of them on a harder level every night, however late, and never more than the horde can draw', () => {
+    const { easy, normal, hard } = LEVELS;
+    for (let day = 1; day <= 60; day++) for (const hour of [21, 23, 2]) {
+      const [e, n, h] = [easy, normal, hard].map((l) => crowdOn(hour, day, l));
+      expect(e).toBeLessThan(n); expect(n).toBeLessThan(h); expect(h).toBeLessThanOrEqual(MOST);
+    }
+    expect([5, 6, 7, 8, 30].map((d) => crowdOn(23, d, hard))).toEqual([12, 12, 12, 12, 12]);
+    expect([5, 6, 7, 8, 30].map((d) => crowdOn(23, d, normal))).toEqual([11, 11, 11, 11, 11]);
+  });
+  it('keeps the first nights and the day as they were', () => {
+    expect([1, 2, 3, 4].map((d) => crowdOn(23, d, LEVELS.normal))).toEqual([8, 9, 10, 11]);
+    expect(crowdOn(23, 1, LEVELS.hard)).toBe(11); expect(crowdOn(12, 9, LEVELS.normal)).toBe(5); expect(crowdOn(12, 9, LEVELS.hard)).toBeGreaterThan(5);
+  });
 });
