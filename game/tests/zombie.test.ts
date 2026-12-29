@@ -1,4 +1,7 @@
+import type { Object3D } from 'three/webgpu';
+import { Rig } from '../src/body/rig';
 import { posing } from '../src/zombie/gait';
+import { BODIES, CLIPS } from '../src/zombie/horde';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MEMORY, Mind, canSee, struck, type Sense } from '../src/zombie/mind';
@@ -63,10 +66,16 @@ describe('the way to you', () => {
 
 describe('the zombie files', () => {
   const open = (n: string) => { const b = readFileSync(`public/assets/zombies/${n}.glb`); return JSON.parse(b.toString('utf8', 20, 20 + b.readUInt32LE(12))); };
-  const bodies = ['walker', 'walker2'].map(open), moves = ['moves'].map(open);
+  const bodies = Object.keys(BODIES).map(open), moves = ['moves'].map(open);
   it('have every move the game plays', () => {
     const names = moves.flatMap((m) => m.animations.map((a: { name: string }) => a.name));
-    for (const n of ['Idle', 'Zombie_Walk', 'Zombie_Run', 'Attack', 'Hit']) expect(names).toContain(n);
+    expect(CLIPS.length).toBeGreaterThan(5); for (const n of CLIPS) expect(names).toContain(n);
+  });
+  it('have every bone the falling, climbing and hammering need', () => {
+    for (const b of bodies) { const names = b.nodes.map((n: { name: string }) => n.name); expect(() => new Rig({ getObjectByName: (n: string) => (names.includes(n) ? {} : undefined) } as unknown as Object3D)).not.toThrow(); }
+  });
+  it('leave the length of the bones to each body, or a short one would be stretched', () => {
+    for (const m of moves) for (const a of m.animations) for (const c of a.channels) if (c.target.path !== 'rotation') expect([c.target.path, m.nodes[c.target.node].name]).toEqual(['translation', 'mixamorig:Hips']);
   });
   it('move only bones that every body has', () => {
     for (const b of bodies) {
