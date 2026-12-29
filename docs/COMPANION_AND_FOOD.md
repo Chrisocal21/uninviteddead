@@ -14,13 +14,13 @@ Chris, Dec 28, 2026. Nothing in this file is built unless it says so. The tasks 
 
 ## What the companion can do today (built)
 
-Follow, wait, come back from anywhere, ride in the truck, crouch when you do, fight the dead in three ways, help themselves up, and use doors. They shut the door behind you both. They have a pack of their own. **They do not pick up loot, farm, hunt or fish yet.**
+Follow, wait, come back from anywhere, ride in the truck, crouch when you do, fight the dead in three ways, help themselves up, and use doors. They shut the door behind you both. They have a pack of their own. They search for loot near you, and go out for supplies alone. **They do not farm, hunt or fish yet.**
 
 ## Steps, in order
 
 1. **H.18 Hold for a menu. Built Dec 28, 2026,** with orders and how they fight. Hold G on them, or hold J from anywhere, also in the truck; a tap of either still means follow or wait. On a controller hold X on them, or hold D-pad up from anywhere. The keys are listed on the left over the health bar, and the game does not stop while it is open. Their pack, weapon, tools and jobs join it as they are built (`game/src/friend/talk.ts`).
 2. **H.19 Their own pack. Built Dec 28, 2026:** eight places, starting with their hatchet. Pick "Show me your pack" in their menu, or the Companion tab. You have to be within 4 m, or in the truck together. They always keep one blade, and see to a bad wound with their own medicine once it is quiet. You both see it side by side and move things across. They use the weapon and tools in it. They take nothing from nowhere: every item was found, made or given.
-3. **H.14 Loot trips.** Loot for you both: they keep what they need (weapon, food, medicine) and bring you the rest. First near you, then away for some game hours.
+3. **H.14 Loot trips. Built Dec 28, 2026.** In their menu: "Search what is near here", "Go out and look for supplies", and "Give me what you can spare". A trip takes 1.5 to 5 game hours, and you can call them back early for less. They need half their health and room in their pack to go. Near you they do not open shut doors to search yet. Loot for you both: they keep what they need (weapon, food, medicine) and bring you the rest. First near you, then away for some game hours.
 4. **H.14 Jobs,** each with the tool it needs: water and pick the garden (watering can), gather wood and fiber (hatchet), hunt (a knife and a gun). Fishing comes with fishing.
 5. **Watching over you.** Calls out the dead behind you, comes to you when you are low, hands you a bandage or food from their own pack, will not start a job while the dead are near.
 6. **Danger from animals.** Bears and boar go for them too, and they fight back or run. Today animals leave them alone.

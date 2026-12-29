@@ -52,9 +52,9 @@ describe('a companion', () => {
     }
   });
   it('comes back from a save, and old saves have a new one', () => {
-    const k: Kept = { x: 5, z: 6, yaw: 1, health: 40, order: 'follow', manner: 'passive', met: true, pack: [{ id: 'stone', n: 1 }, { id: 'beans', n: 2 }], weapon: 'stone' };
+    const k: Kept = { x: 5, z: 6, yaw: 1, health: 40, order: 'follow', manner: 'passive', met: true, pack: [{ id: 'stone', n: 1 }, { id: 'beans', n: 2 }], weapon: 'stone', trip: { went: 30, back: 32.5, places: 4 } };
     expect(keptOf(JSON.parse(JSON.stringify(k)), FIRST, 800)).toEqual(k); expect(keptOf(undefined, FIRST, 800)).toEqual(FIRST); expect(keptOf({ ...k, x: 9999 }, FIRST, 800)).toEqual(FIRST);
-    expect(keptOf({ x: 1, z: 2, health: -4, order: 'dance', manner: 3 }, FIRST, 800)).toEqual({ x: 1, z: 2, yaw: 0, health: 1, order: 'wait', manner: 'protective', met: false, pack: [{ id: 'hatchet', n: 1 }], weapon: 'hatchet' });
+    expect(keptOf({ x: 1, z: 2, health: -4, order: 'dance', manner: 3 }, FIRST, 800)).toEqual({ x: 1, z: 2, yaw: 0, health: 1, order: 'wait', manner: 'protective', met: false, pack: [{ id: 'hatchet', n: 1 }], weapon: 'hatchet', trip: null });
     const junk = keptOf({ ...k, pack: [null, { id: 'nope', n: 1 }, { id: 'beans', n: 1e9 }], weapon: 'spoon' }, FIRST, 800); expect(junk.pack.length).toBeLessThanOrEqual(THEIRS); expect(junk.weapon).toBe('hatchet'); expect(junk.pack.some((s) => s.id === 'hatchet')).toBe(true);
   });
   it('has a pack of their own, and fights with what you give them', () => {
@@ -64,6 +64,11 @@ describe('a companion', () => {
   });
   it('hands over one or all, and only what fits', () => {
     const a = new Pack(), b = new Pack(1); a.add({ id: 'beans', n: 3 }); a.add({ id: 'water', n: 1 }); expect(hand(a, b, 0, false)).toBe(1); expect(a.count('beans')).toBe(2); expect(hand(a, b, 1)).toBe(0); expect(a.count('water')).toBe(1); expect(hand(a, b, 0)).toBe(2); expect(b.count('beans')).toBe(3); expect(hand(a, b, 9)).toBe(0);
+  });
+  it('goes where they are sent, searches there, and fights first', () => {
+    const m = mate({ order: 'follow' }), job = { x: 5, z: 0, reach: 0.4, at: { x: 6, z: 0 } }, s = { ...sense(2), job };
+    const a = m.think(DT, s); expect(a.to).toMatchObject({ x: 5, z: 0 }); expect(a.work).toBe(false); const b = m.think(DT, { ...s, job: { ...job, x: s.me.x, z: s.me.z } }); expect(b.work).toBe(true); expect(b.face).toEqual({ x: 6, z: 0 });
+    const c = m.think(DT, { ...s, foes: [{ x: s.me.x + 3, z: s.me.z, hunts: true }] }); expect(c.work).toBe(false); expect(m.after).not.toBeNull();
   });
   it('sees to a bad wound with what is in their pack, once it is quiet', () => {
     const m = mate({ health: 40, pack: [{ id: 'hatchet', n: 1 }, { id: 'bandage', n: 1 }] }); m.hurt(1); let used = 0;

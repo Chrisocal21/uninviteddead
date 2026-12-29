@@ -99,6 +99,11 @@ export function spotBy(all: Inside[], at: { x: number; y: number; z: number; yaw
   }
   return best;
 }
+/** Every place to search indoors: where it is, and where to stand for it. */
+export const roomPlaces = (all: Inside[]): { place: Block; at: Pt; stands: Pt[] }[] => all.flatMap((s) => s.blocks.filter((b) => b.spot).map((b) => {
+  const x = (b.x0 + b.x1) / 2, d = (b.d0 + b.d1) / 2, off = 0.5;
+  return { place: b, at: s.at(x, d), stands: ([[x, b.d1 + off], [x, b.d0 - off], [b.x1 + off, d], [b.x0 - off, d]] as const).filter(([p, q]) => p > 0.3 && p < s.W - 0.3 && q > 0.3 && q < s.D - 0.3 && !s.blocks.some((w) => w.what === 'inner' && w.y0 < 1.2 && crosses({ x: p, d: q }, { x, d }, w))).map(([p, q]) => s.at(p, q)) };
+}));
 /** Does the line from `a` to `b` go through this box? */
 function crosses(a: { x: number; d: number }, b: { x: number; d: number }, w: Block): boolean {
   let t0 = 0, t1 = 1;
