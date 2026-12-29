@@ -1,0 +1,116 @@
+/** The ways into the buildings you can go into: their doors and windows, what keeps them shut, and what the dead do about it. Pure rules, no drawing. */
+import type { Solid } from '../gun/cast';
+import type { Pt } from '../land/valley/types';
+import type { Door } from './doors';
+import { THICK, type Hole, type Inside } from './inside';
+import { along, type Side } from './plots';
+
+export type Way = {
+  /** Named by where it is, so a save still fits when more buildings open. */ key: string; s: Inside; /** Its wall, seen from outside. */ side: Side; hole: Hole;
+  /** The door in it, or null for a window. */ door: Door | null; /** A window that still has its glass. */ glass: boolean;
+  boards: number; /** What has been knocked off the outermost thing in the way. */ hurt: number;
+};
+/** What is kept in a save. */
+export type KeptWay = { boards: number; hurt: number; glass: boolean; broken: boolean };
+/** How many boards fit, how much a door and a board can take, how hard and how often one of the dead hits (s). One of them needs 20 s for a door and 12 for a board. */
+export const FULL = 3, DOOR = 100, BOARD = 60, BLOW = 5.75, BEAT = 1.15;
+/** A window with its sill higher than this is no way in (m). How long climbing through a lower one takes them (s). */
+const HIGH = 1.4;
+export const CLIMB = 2;
+/** What it takes: a board, a new door, and mending what is there. */
+export const COST = { board: { plank: 1, nails: 2 }, door: { plank: 2, nails: 4 }, mend: { plank: 0, nails: 1 } } as const;
+/** How far off you can work on one, and how far off banging and hammering are heard (m). */
+const REACH = 2; export const BANG = 40, HAMMER = 30;
+/** The most of them at one way in. */
+export const EACH = 2;
+
+const mid = (w: Way) => (w.hole.from + w.hole.to) / 2;
+/** Every door, and every window low enough to climb through. Two windows in each building lost their glass long ago. */
+export function waysOf(insides: Inside[], doors: Door[], kept: Record<string, KeptWay> = {}): Way[] {
+  return insides.flatMap((s) => {
+    const own = doors.filter((o) => o.s === s), out: Way[] = [];
+    s.outer.forEach(({ side, windows, doors: holes }, n) => {
+      const add = (hole: Hole, door: Door | null) => { const p = along(side, (hole.from + hole.to) / 2); out.push({ key: `${p.x.toFixed(1)},${p.z.toFixed(1)}`, s, side, hole, door, glass: !door, boards: 0, hurt: 0 }); };
+      for (const h of holes) add(h, own[n === 0 ? 0 : 1]);
+      windows.forEach((h, i) => { if (h.y0 <= HIGH && !(s.plan === 'store' && n === 0 && i === 0)) add(h, null); }); // the shop's first window was boarded up for good
+    });
+    const panes = out.filter((w) => !w.door), first = Math.abs(Math.round(s.front.a.x * 7 + s.front.a.z * 13));
+    for (let k = 0; k < Math.min(2, panes.length); k++) panes[(first + k * 2) % panes.length].glass = false;
+    for (const w of out) { const was = kept[w.key]; if (!was) continue; w.boards = was.boards; w.hurt = was.hurt; if (w.door) { if (was.broken) w.door.broken = w.door.open = true; } else w.glass = was.glass; }
+    return out;
+  });
+}
+export const keepWays = (all: Way[]): Record<string, KeptWay> => Object.fromEntries(all.map((w) => [w.key, { boards: w.boards, hurt: w.hurt, glass: w.glass, broken: !!w.door?.broken }]));
+
+/** Nothing in it at all. */
+export const gapes = (w: Way) => !w.boards && (w.door ? w.door.open : !w.glass);
+/** How much it can still take. */
+export const holds = (w: Way) => w.boards * BOARD + (w.door ? (w.door.open ? 0 : DOOR) : w.glass ? 1 : 0) - w.hurt;
+/** One blow from outside: the door or the glass goes first, then the boards. What gave way, if anything did. */
+export function bang(w: Way, by = BLOW): 'door' | 'glass' | 'board' | null {
+  if (gapes(w)) return null;
+  if (w.glass) { w.glass = false; return 'glass'; }
+  w.hurt += by;
+  if (w.door && !w.door.open) { if (w.hurt < DOOR) return null; w.hurt = 0; w.door.open = w.door.broken = true; return 'door'; }
+  if (w.hurt < BOARD) return null;
+  w.hurt = 0; w.boards--; return 'board';
+}
+/** What there is to do to it with a hammer. An open door has to be shut first. */
+export const jobOf = (w: Way): keyof typeof COST | null => (w.hurt > 0 ? 'mend' : w.door?.broken && !w.boards ? 'door' : w.boards < FULL && !(w.door && w.door.open && !w.door.broken) ? 'board' : null);
+export function work(w: Way, job: keyof typeof COST) { if (job === 'mend') w.hurt = 0; else if (job === 'door') { w.door!.broken = false; w.door!.open = false; } else w.boards = Math.min(FULL, w.boards + 1); }
+/** Takes the last board off again. */
+export const pry = (w: Way) => { if (!w.boards) return false; w.boards--; w.hurt = 0; return true; };
+
+/** Which third of the opening each board covers: low, high, then the gap at your eyes. */
+const THIRDS = [0, 2, 1];
+export const boardsOf = (w: Way): [number, number][] => { const { y0, y1 } = w.hole, h = (y1 - y0) / FULL; return THIRDS.slice(0, w.boards).map((k) => [y0 + k * h, y0 + (k + 1) * h]); };
+/** The boards, to bump into, look at and shoot at. They are on the inside. */
+export const solidsOf = (w: Way): Solid[] => { const { from, to } = w.hole, a = -THICK, b = -THICK - 0.05, points = [along(w.side, from, a), along(w.side, to, a), along(w.side, to, b), along(w.side, from, b)]; return boardsOf(w).map(([y0, y1]) => ({ points, y0: w.s.floor + y0, y1: w.s.floor + y1, wood: true })); };
+
+type Vec = { x: number; y: number; z: number };
+/** How far along this look it goes through the opening, or Infinity. `d` is one metre long. */
+export function meets(w: Way, eye: Vec, d: Vec, spare = 0): number {
+  const { side, hole, s } = w, nx = -side.uz, nz = side.ux, over = d.x * nx + d.z * nz; if (Math.abs(over) < 1e-6) return Infinity;
+  const off = (eye.x - side.a.x) * nx + (eye.z - side.a.z) * nz, t = (-THICK / 2 - off) / over; if (t < 0) return Infinity;
+  const x = (eye.x + d.x * t - side.a.x) * side.ux + (eye.z + d.z * t - side.a.z) * side.uz, y = eye.y + d.y * t - s.floor;
+  return x > hole.from - spare && x < hole.to + spare && y > hole.y0 - spare && y < hole.y1 + spare ? t : Infinity;
+}
+/** The one you are looking at from near enough. */
+export function wayBy(all: Way[], eye: Vec, d: Vec): Way | null { let best: Way | null = null, least = REACH; for (const w of all) { const t = meets(w, eye, d, 0.1); if (t < least) { least = t; best = w; } } return best; }
+/** Where to stand at it, outside or in. */
+export const stand = (w: Way, out: boolean): Pt => along(w.side, mid(w), out ? 0.55 : -THICK - 0.55);
+/** The building somebody is in, not just at. */
+export const housed = (insides: Inside[], p: Vec): Inside | null => insides.find((s) => { if (p.y < s.floor - 0.8 || p.y > s.floor + s.ceiling) return false; const { x, d } = s.into(p.x, p.z); return x > 0.02 && x < s.W - 0.02 && d > 0.02 && d < s.D - 0.02; }) ?? null;
+
+/** Which one of the dead goes for: an open way before anything else, or else whatever gives first, the walk counted. `at`: how many are at it already. */
+export function weakest(ways: Way[], from: Pt, at: (w: Way) => number, out = true): Way | null {
+  let best: Way | null = null, least = Infinity;
+  for (const w of ways) {
+    if (at(w) >= EACH) continue;
+    const p = stand(w, out), cost = (gapes(w) ? 0 : 1000 + (holds(w) / BLOW) * BEAT) + Math.hypot(p.x - from.x, p.z - from.z) / 1.7;
+    if (cost < least) { least = cost; best = w; }
+  }
+  return best;
+}
+/** Where to walk next to get round a building to a spot outside it. */
+export function round(s: Inside, from: Pt, to: Pt): Pt {
+  const a = s.into(from.x, from.z), b = s.into(to.x, to.z), M = 0.9, m = 0.3;
+  const crosses = (p: typeof a, q: typeof a) => { let t0 = 0, t1 = 1; for (const [o, v, lo, hi] of [[p.x, q.x - p.x, -m, s.W + m], [p.d, q.d - p.d, -m, s.D + m]]) { if (Math.abs(v) < 1e-9) { if (o <= lo || o >= hi) return false; continue; } const u = (lo - o) / v, w = (hi - o) / v; t0 = Math.max(t0, Math.min(u, w)); t1 = Math.min(t1, Math.max(u, w)); } return t1 - t0 > 1e-6; };
+  if (!crosses(a, b)) return to;
+  const corners = [{ x: -M, d: -M }, { x: s.W + M, d: -M }, { x: s.W + M, d: s.D + M }, { x: -M, d: s.D + M }], far = (p: typeof a, q: typeof a) => Math.hypot(p.x - q.x, p.d - q.d);
+  const rest = (p: typeof a, left: number): number => (!crosses(p, b) ? far(p, b) : left ? Math.min(...corners.filter((c) => far(c, p) > 0.1 && !crosses(p, c)).map((c) => far(p, c) + rest(c, left - 1))) : Infinity);
+  let best = to, least = Infinity;
+  for (const c of corners) { if (far(a, c) < 0.4 || crosses(a, c)) continue; const L = far(a, c) + rest(c, 2); if (L < least) { least = L; best = s.at(c.x, c.d); } }
+  return best;
+}
+
+/** How likely they wake you (0 to 1). `ways`: of the house you sleep in, or null out in the open. Every night is a little worse. */
+export function risk(ways: Way[] | null, night: number): number {
+  const worse = 0.04 * Math.max(0, night - 1);
+  if (!ways) return Math.min(0.95, 0.5 + worse);
+  if (ways.some((w) => w.door && gapes(w))) return 1;
+  const base = ways.every((w) => w.boards) ? 0.05 : !ways.some(gapes) && ways.every((w) => !w.door || w.boards) ? 0.2 : 0.5;
+  return Math.min(0.95, base + worse);
+}
+/** What to say about the place you are about to sleep in. */
+export const safety = (r: number) => (r >= 1 ? 'A door is open' : r >= 0.5 ? 'Not safe' : r >= 0.2 ? 'Fairly safe' : 'Safe');

@@ -13,6 +13,8 @@ import { gait, lurch, roundOf, styleOf, type Foot, type Style } from './gait';
 import { HEADSHOT, HEARD, Mind, canSee, struck } from './mind';
 import type { Route } from './route';
 import { MOST } from '../life/needs';
+import type { Inside } from '../world/inside';
+import { BANG, BEAT, CLIMB, gapes, round, stand, weakest, type Way } from '../world/ways';
 
 /** How tall (m), and how near and far from you they turn up (m). */
 const TALL = 1.78, FROM = 45, TO = 105;
@@ -23,6 +25,8 @@ const PACES = { Idle: 0, Zombie_Walk: 0.78, Zombie_Run: 4.6 };
 const ONCE = { Attack: 1, Hit: 1.1 }; // how fast they play
 type Loop = keyof typeof PACES; type Once = keyof typeof ONCE; type Move = Loop | Once;
 const LOOPS = Object.keys(PACES) as Loop[], MOVES = [...LOOPS, ...(Object.keys(ONCE) as Once[])];
+/** By day one gives up on a house after this long at it (s). */
+const TIRES = 40;
 const X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1);
 const LEGS: Joint[] = ['LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot'], ARMS: Joint[] = ['LeftArm', 'LeftForeArm', 'LeftHand', 'RightArm', 'RightForeArm', 'RightHand'];
 /** What a bullet or a blow does to a body: where, which way (one metre long), and how hard (m/s). */
@@ -31,6 +35,10 @@ export type Blow = { at: Vec; d: Vec; push: number };
 type One = {
   mind: Mind; walker: Walker; object: THREE.Object3D; mixer: THREE.AnimationMixer; moves: Record<Move, THREE.AnimationAction>; /** How much of each move shows. */ mix: Record<Move, number>; rig: Rig; /** A foot when flat: how high the ankle is (m), and how the foot falls from it to the toes. */ sole: { ankle: number; fall: number }; mesh: THREE.Mesh;
   head: THREE.Vector3; sees: boolean; look: number; here: boolean; reach: number; pace: number; /** Rounds of its feet so far. */ round: number; style: Style; doll: Ragdoll | null; /** What it has on it, once dead and until searched. */ holds: Stack[] | null; stuck: number; groan: number; /** Seconds of being pushed back still to go, and by whom. */ shoved: number; by: Pt; /** Whom it is after: your companion, or you. */ mate: boolean;
+  /** The door or window it is at, from outside or in, and for how long (s). `beat`: since its last blow, or -1 while it is not hitting. `shun`: one it could not get to. */
+  job: { way: Way; out: boolean; time: number } | null; beat: number; shun: Way | null;
+  /** Climbing through a window: from where to where, and how far on (s). */ climb: { a: Pt; b: Pt; y0: number; y1: number; sill: number; t: number } | null;
+  /** Going round something it walked into: which way, and for how long still (s). */ veer: number; veers: number;
 };
 export type You = { x: number; z: number; y: number; eye: Vec; facing: Vec; /** How far off your steps are heard (m). */ loud: number; down: boolean };
 export type HordeOptions = {
@@ -43,6 +51,12 @@ export type HordeOptions = {
   short(): number;
   /** How many are about at this hour, and how many of those run (0 to 1). */
   many(): number; runners(): number;
+  /** The building this one is in, if any, and its ways in. */
+  house(p: Vec): Inside | null; ways(s: Inside): Way[];
+  /** One of them hits it. */
+  bang(w: Way): void;
+  /** They will not let go of you: a big night. How many of those are still to come. */
+  raid(): boolean; came(n: number): void; dark(): boolean;
   bitten(from: Pt, /** It was your companion. */ mate: boolean): void; groan(at: Pt): void;
 };
 
@@ -63,7 +77,7 @@ export async function createHorde(o: HordeOptions) {
     const rig = new Rig(body), f = new THREE.Vector3(), b = new THREE.Vector3();
     body.updateMatrixWorld(true); rig.at('LeftFoot', f); rig.at('LeftToeBase', b); // as it was made: standing flat
     const sole = { ankle: f.y, fall: (f.y - b.y) / Math.hypot(f.x - b.x, f.z - b.z) };
-    const one: One = { mind: new Mind('walker', rnd), walker: null as never, object: holder, mixer, moves: play, mix, rig, sole, mesh, head: new THREE.Vector3(), sees: false, look: rnd() * 0.3, here: false, reach: 0, pace: 0, round: rnd(), style: styleOf(rnd), doll: null, holds: null, stuck: 0, groan: 3 + rnd() * 15, shoved: 0, by: { x: 0, z: 0 }, mate: false };
+    const one: One = { mind: new Mind('walker', rnd), walker: null as never, object: holder, mixer, moves: play, mix, rig, sole, mesh, head: new THREE.Vector3(), sees: false, look: rnd() * 0.3, here: false, reach: 0, pace: 0, round: rnd(), style: styleOf(rnd), doll: null, holds: null, stuck: 0, groan: 3 + rnd() * 15, shoved: 0, by: { x: 0, z: 0 }, mate: false, job: null, beat: -1, shun: null, climb: null, veer: 0, veers: 1 };
     one.walker = new Walker(o.ground(() => one.walker));
     all.push(one);
   };
@@ -82,7 +96,7 @@ export async function createHorde(o: HordeOptions) {
     one.mind = new Mind(Math.random() < o.runners() ? 'jogger' : 'walker', Math.random);
     one.walker.place(x, z, Math.random() * Math.PI * 2);
     one.rig.back(); one.doll = null; one.holds = null; one.style = styleOf(Math.random);
-    one.here = one.object.visible = true; one.sees = one.mate = false; one.reach = one.pace = one.stuck = 0; one.object.rotation.set(0, 0, 0, 'YXZ'); for (const n of MOVES) one.mix[n] = n === 'Idle' ? 1 : 0;
+    one.here = one.object.visible = true; one.sees = one.mate = false; one.job = one.shun = one.climb = null; one.beat = -1; one.veer = 0; one.reach = one.pace = one.stuck = 0; one.object.rotation.set(0, 0, 0, 'YXZ'); for (const n of MOVES) one.mix[n] = n === 'Idle' ? 1 : 0;
   };
   /** Try one spot for one that is missing: never where you could see it appear. */
   const arrive = (you: You, near: number) => {
@@ -93,6 +107,7 @@ export async function createHorde(o: HordeOptions) {
     const y = one.walker['ground'].heightAt(x, z), ahead = (x - you.x) * you.facing.x + (z - you.z) * you.facing.z > 0.4 * r;
     if (ahead && o.open(you.eye, { x, y: y + 1.6, z })) return;
     place(one, x, z);
+    if (o.raid()) { one.mind.hold(you); o.came(1); }
   };
 
   const v = new THREE.Vector3(), aim = new THREE.Vector3(), fore = new THREE.Vector3(), left = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
@@ -123,13 +138,13 @@ export async function createHorde(o: HordeOptions) {
     const round = roundOf(style, one.pace);
     one.round += (w.speed * dt) / round;
     // the move that fits, and a quick blend over to it
-    const once: Once | null = mind.state === 'strike' ? 'Attack' : mind.state === 'reel' ? 'Hit' : null;
+    const once: Once | null = mind.state === 'strike' || one.beat >= 0 ? 'Attack' : mind.state === 'reel' ? 'Hit' : null;
     const now: Move = once ?? (one.pace < 0.12 ? 'Idle' : one.pace < 2.5 ? 'Zombie_Walk' : 'Zombie_Run'), swap = 1 - Math.exp(-dt * (once ? 16 : 7));
     let sum = 0;
     for (const n of MOVES) sum += mix[n] += ((n === now ? 1 : 0) - mix[n]) * swap;
     for (const n of MOVES) { mix[n] /= sum; one.moves[n].setEffectiveWeight(mix[n]); }
     one.moves.Idle.timeScale = 0.6; one.moves.Zombie_Walk.timeScale = 0.5; one.moves.Zombie_Run.timeScale = Math.min(1.5, one.pace / PACES.Zombie_Run);
-    if (once) one.moves[once].time = Math.min(one.moves[once].getClip().duration - 1e-3, mind.time * ONCE[once]);
+    if (once) one.moves[once].time = Math.min(one.moves[once].getClip().duration - 1e-3, (one.beat >= 0 && once === 'Attack' ? one.beat : mind.time) * ONCE[once]);
     rig.back(); one.mixer.update(dt); rig.keep();
     turned.position.set(w.x, w.y, w.z); turned.rotation.y = w.yaw;
     turned.updateWorldMatrix(true, true);
@@ -163,6 +178,35 @@ export async function createHorde(o: HordeOptions) {
     rig.at('Head', one.head); one.head.y += 0.07; one.head.addScaledVector(fore, 0.03);
   };
 
+  /** Shut out, or in: which way it goes for, and what it does there. Where to walk now, or null if this is not what it is doing. */
+  const breaking = (one: One, prey: You, same: boolean, dt: number): Pt | null => {
+    const { mind, walker: w } = one, at = { x: w.x, y: w.y + 0.5, z: w.z }, mine = o.house(at), theirs = o.house({ x: prey.x, y: prey.y + 0.5, z: prey.z }), s = mine ?? theirs;
+    const drop = () => { one.job = null; one.beat = -1; return null; };
+    if (mind.state === 'reel' || mind.state === 'strike') { one.beat = -1; return null; }
+    if (mind.state !== 'hunt' || !s || mine === theirs || (same && o.route.step(w))) return drop();
+    const out = !mine; let job = one.job;
+    if (job && (job.way.s !== s || job.out !== out)) job = null;
+    const there = job && Math.hypot(w.x - stand(job.way, out).x, w.z - stand(job.way, out).z) < (job.way.door && gapes(job.way) ? 1.05 : 0.5);
+    if (job && !there && one.stuck > 3) { one.shun = job.way; job = null; one.stuck = 0; }
+    const taken = (k: Way) => (k === one.shun ? 9 : all.reduce((n, z) => n + Number(z !== one && z.here && z.mind.state !== 'dead' && z.job?.way === k), 0));
+    if (!job || (one.look === 0.25 && !gapes(job.way))) { const way = weakest(o.ways(s), w, taken, out); if (way && (!job || gapes(way) || (!there && taken(job.way) > 1))) job = { way, out, time: job?.time ?? 0 }; } // a hole anywhere, and they all find out
+    if (!job) return drop();
+    one.job = job; job.time += dt;
+    if (o.raid() || o.dark() || job.time < TIRES) mind.hold(prey);
+    if (!there) { one.beat = -1; const to = stand(job.way, out); return out ? round(s, w, to) : to; }
+    if (gapes(job.way)) {
+      one.beat = -1; const b = stand(job.way, !out);
+      if (job.way.door) return b;
+      one.climb = { a: { x: w.x, z: w.z }, b, y0: w.y, y1: w['ground'].heightAt(b.x, b.z, s.floor + 1), sill: s.floor + job.way.hole.y0, t: 0 }; return b;
+    }
+    one.stuck = 0;
+    if (one.beat < 0) one.beat = 0;
+    const was = one.beat; one.beat += dt;
+    if (was < 0.5 && one.beat >= 0.5) { o.bang(job.way); for (const k of all) if (k !== one && k.here && k.mind.state === 'wander' && Math.hypot(k.walker.x - w.x, k.walker.z - w.z) < BANG) k.mind.hold(prey); }
+    if (one.beat >= BEAT) one.beat = 0;
+    return stand(job.way, !out);
+  };
+
   /** It drops: from just as it stood, with what was moving it and what hit it. */
   const pockets = new Pockets();
   const drop = (one: One, blow: Blow | null, head: boolean) => {
@@ -177,7 +221,18 @@ export async function createHorde(o: HordeOptions) {
   return {
     object, all,
     /** Put them round you as you arrive. */
-    begin(you: You) { for (const k of all) { k.here = k.object.visible = false; } for (let i = 0, n = Math.max(400, o.many() * 80); i < n; i++) arrive(you, 28); },
+    begin(you: You) { if (o.raid()) o.came(-all.filter((k) => k.here && k.mind.state !== 'dead').length); for (const k of all) { k.here = k.object.visible = false; } for (let i = 0, n = Math.max(400, o.many() * 80); i < n; i++) arrive(you, 28); },
+    /** So many of them come for you out of the dark, from near. How many did. */
+    come(you: You, n: number) {
+      let k = 0;
+      for (let i = 0; i < 400 && k < n; i++) {
+        const one = all.find((z) => !z.here) ?? all.find((z) => z.mind.state === 'wander' || z.mind.state === 'dead'); if (!one) break;
+        const a = Math.random() * Math.PI * 2, r = 9 + Math.random() * 9 + i * 0.03, x = you.x + Math.cos(a) * r, z = you.z + Math.sin(a) * r;
+        if (!o.fits(x, z) || o.house({ x, y: you.y + 0.5, z }) || all.some((q) => q.here && Math.hypot(q.walker.x - x, q.walker.z - z) < 1)) continue;
+        place(one, x, z); one.mind.hold(you); k++;
+      }
+      return k;
+    },
     /** Bodies for this many at once. Only the test tools ask for more than there are. */
     grow(n: number) { while (all.length < n) more(all.length); },
     /** One of each body in view while the shaders are made. */
@@ -190,6 +245,7 @@ export async function createHorde(o: HordeOptions) {
       let over = all.filter((k) => k.here && k.mind.state !== 'dead').length - o.many();
       for (const one of all) {
         if (!one.here) continue;
+        if (one.mind.state === 'dead') one.climb = null;
         const { mind, walker: w } = one, d = Math.hypot(w.x - you.x, w.z - you.z), facing = { x: -Math.sin(w.yaw), z: -Math.cos(w.yaw) };
         const extra = over > 0 && mind.state === 'wander' && d > FROM && !one.sees;
         if (extra) over--;
@@ -200,25 +256,35 @@ export async function createHorde(o: HordeOptions) {
         }
         if (!friend || (friend.down && one.mate)) { if (one.mate) one.sees = one.mate = false; }
         const prey = one.mate ? friend! : you, noisy = !you.down && d < (shot ? HEARD.shot : you.loud) ? you : friend && !friend.down && Math.hypot(w.x - friend.x, w.z - friend.z) < friend.loud ? friend : null;
+        if (o.raid() && mind.state === 'wander') mind.hold(you);
         if (mind.update(dt, { me: w, you: prey, sees: one.sees, noise: noisy && { x: noisy.x, z: noisy.z }, over: prey.down })) o.bitten(w, one.mate);
-        if (mind.state !== 'dead') {
+        if (one.climb) { // over the sill, slowly: hit it now
+          const c = one.climb; if (mind.state !== 'reel') c.t += dt;
+          const k = Math.min(1, c.t / CLIMB), e = k * k * (3 - 2 * k), up = Math.sin(Math.PI * k); w.x = c.a.x + (c.b.x - c.a.x) * e; w.z = c.a.z + (c.b.z - c.a.z) * e; w.y = c.y0 + (c.y1 - c.y0) * e + Math.max(0, c.sill - 0.25 - (c.y0 + c.y1) / 2) * up; w.yaw = Math.atan2(-(c.b.x - c.a.x), -(c.b.z - c.a.z)); w.speed = 0.5;
+          if (k >= 1) { one.climb = null; one.job = null; w.place(c.b.x, c.b.z, w.yaw); }
+        } else if (mind.state !== 'dead') {
           if ((one.groan -= dt) <= 0) { one.groan = (mind.state === 'hunt' ? 4 : 12) + Math.random() * 9; o.groan(w); }
-          let to = mind.goal;
-          if (to && mind.state === 'hunt' && !o.route.clear(w, to) && !one.mate) to = o.route.step(w) ?? to;
+          const at = breaking(one, prey, !one.mate, dt);
+          let to = at ?? mind.goal;
+          if (one.climb) { one.object.position.set(w.x, w.y, w.z); pose(one, dt); continue; }
+          if (to && !at && mind.state === 'hunt' && !o.route.clear(w, to) && !one.mate) to = o.route.step(w) ?? to;
           let forward = 0;
           const face = mind.state === 'strike' ? prey : to;
           if (face) {
             let x = face.x - w.x, z = face.z - w.z; const L = Math.hypot(x, z) || 1; x /= L; z /= L;
             for (const k of all) if (k !== one && k.here && k.mind.state !== 'dead') { const a = w.x - k.walker.x, b = w.z - k.walker.z, e = Math.hypot(a, b); if (e < 0.9 && e > 1e-3) { x += (a / e) * (0.9 - e) * 1.6; z += (b / e) * (0.9 - e) * 1.6; } } // give each other room
+            if ((one.veer -= dt) > 0 && one.beat < 0) [x, z] = [x * 0.25 - z * one.veers, z * 0.25 + x * one.veers];
             const want = Math.atan2(-x, -z), off = Math.atan2(Math.sin(want - w.yaw), Math.cos(want - w.yaw));
             w.yaw += Math.sign(off) * Math.min(Math.abs(off), dt * (mind.state === 'wander' ? 1.8 : 4));
             forward = (mind.pace / WALK) * Math.max(0.15, Math.cos(off)) * one.style.speed * (mind.pace < 2.5 ? lurch(one.round, one.style) : 1);
+            if (one.beat >= 0) forward = 0;
           }
           let strafe = 0;
           if ((one.shoved -= dt) > 0) { const L = Math.hypot(w.x - one.by.x, w.z - one.by.z) || 1, ax = (w.x - one.by.x) / L, az = (w.z - one.by.z) / L, s = Math.sin(w.yaw), c = Math.cos(w.yaw); forward = -0.6 * (ax * s + az * c); strafe = 0.6 * (ax * c - az * s); }
           w.update(dt, { forward, strafe, run: false, crouch: false, jump: false });
           // walking on the spot against something: give this up
           one.stuck = forward > 0.05 && w.speed < mind.pace * 0.15 ? one.stuck + dt : 0;
+          if (one.stuck > 0.9 && one.veer <= -1 && mind.state === 'hunt') { one.veer = 1; one.veers = Math.random() < 0.5 ? 1 : -1; }
           if (one.stuck > 2 && mind.state === 'wander') { mind.goal = null; one.stuck = 0; }
           for (const p of friend ? [you, friend] : [you]) { const e = Math.hypot(w.x - p.x, w.z - p.z); if (e < BODY * 2 && e > 1e-3 && !p.down) { w.x = p.x + ((w.x - p.x) / e) * BODY * 2; w.z = p.z + ((w.z - p.z) / e) * BODY * 2; } }
         }

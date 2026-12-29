@@ -5,7 +5,7 @@ import { THICK, type Hole, type Inside } from './inside';
 export type Door = {
   /** Named by where it is, so a save still fits when more buildings open. */ key: string; s: Inside; hole: Hole;
   /** The outer face of its wall by depth, and which way is out from it. */ d: number; out: -1 | 1;
-  /** Which side of the opening it hangs on. Wide ones have a leaf on both. */ hinge: 'from' | 'to' | 'both'; open: boolean;
+  /** Which side of the opening it hangs on. Wide ones have a leaf on both. */ hinge: 'from' | 'to' | 'both'; open: boolean; /** The dead broke it down. */ broken?: boolean;
 };
 type Person = Pt & { y: number };
 /** How far off you can reach one, how thick it is, and how wide one leaf can be (m). */
@@ -40,6 +40,7 @@ export const slabOf = ({ s, hole, ...o }: Door) => { const [d0, d1] = band({ s, 
 export function doorBy(all: Door[], eye: Person, look: { x: number; y: number; z: number }): Door | null {
   let best: Door | null = null, least = REACH;
   for (const o of all) {
+    if (o.broken) continue;
     const { s } = o; if (Math.abs(eye.y - s.floor - 1.2) > 1.6) continue;
     const p = s.into(eye.x, eye.z); if (p.x < o.hole.from - 3 || p.x > o.hole.to + 3 || Math.abs(p.d - o.d) > 4) continue;
     const q = s.into(eye.x + look.x, eye.z + look.z), v = { x: q.x - p.x, d: q.d - p.d }, [d0, d1] = band(o), G = 0.12;

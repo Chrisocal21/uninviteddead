@@ -110,7 +110,7 @@ export function raiseOpen(pair: Pair, s: Inside, q: Plot, groundAt: (x: number, 
     for (const h of w.windows) {
       trim.slab(h.from - 0.1, h.from, h.y0 - 0.1, h.y1 + 0.1, 0, 0.06, TRIM).slab(h.to, h.to + 0.1, h.y0 - 0.1, h.y1 + 0.1, 0, 0.06, TRIM).slab(h.from, h.to, h.y1, h.y1 + 0.1, 0, 0.06, TRIM).slab(h.from - 0.14, h.to + 0.14, h.y0 - 0.1, h.y0, 0, 0.12, TRIM);
       trim.box((h.from + h.to) / 2, h.y0, -0.09, 0.05, h.y1 - h.y0, 0.05, TRIM);
-      if (s.plan !== 'store' ? rnd() < 0.2 : h === w.windows[0] && n === 0) for (let y = h.y0 + 0.1, i = 0; y < h.y1 - 0.1; y += 0.42, i++) shell.beam([h.from - 0.15, y + 0.05 * (i % 2), 0.1], [h.to + 0.15, y + 0.09 * ((i + 1) % 3), 0.1], 0.035, 0.24, BOARD); // somebody boarded it up
+      if (s.plan !== 'store' ? (rnd(), false) : h === w.windows[0] && n === 0) for (let y = h.y0 + 0.1, i = 0; y < h.y1 - 0.1; y += 0.42, i++) shell.beam([h.from - 0.15, y + 0.05 * (i % 2), 0.1], [h.to + 0.15, y + 0.09 * ((i + 1) % 3), 0.1], 0.035, 0.24, BOARD); // somebody boarded it up
     }
     for (let f = 1; f < (flat ? 1 : q.floors); f++) { const n = Math.floor(w.side.L / 3.1); for (let c = 0; c < n; c++) windowAt(pair, ((c + 0.5) * w.side.L) / n, f * q.storey + 0.9, f * q.storey + 2.1, 1, rnd); }
   });

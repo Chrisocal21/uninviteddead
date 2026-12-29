@@ -22,7 +22,7 @@ const BUILT: Partial<Record<ItemId, () => Object3D>> = {
   corn: () => group(piece(new CapsuleGeometry(0.22, 0.95, 6, 20), '#cda640', 0, 0.12), ...[0, 2.1, 4.2].map((a) => { const m = piece(ball(0.5).scale(0.3, 1.1, 0.12), '#7d8c4a', Math.sin(a) * 0.2, -0.28, Math.cos(a) * 0.2); m.rotation.y = a; return m; })),
   pills: () => group(piece(tube(0.34, 0.34, 0.85), '#b8652c', 0, -0.1, 0, 0.3), piece(tube(0.345, 0.345, 0.45), '#d8d2c2', 0, -0.12), piece(tube(0.38, 0.38, 0.24), '#dedacd', 0, 0.44)),
 };
-const FILES: Partial<Record<ItemId, string>> = { jerky: 'food/jerky', carrot: 'food/carrot', potato: 'food/potato', cooked: 'food/steak', water: 'items/water_bottle', bandage: 'items/bandage_cloth', kit: 'items/medkit' };
+const FILES: Partial<Record<ItemId, string>> = { jerky: 'food/jerky', carrot: 'food/carrot', potato: 'food/potato', cooked: 'food/steak', water: 'items/water_bottle', bandage: 'items/bandage_cloth', kit: 'items/medkit', plank: 'props/planks', nails: 'props/nuts_and_bolts', hammer: 'props/hammer' };
 const WIDE = 6, CELL = 160;
 
 export type Thumbs = { /** The CSS to show this one, or null if there is no picture. */ css(id: HeldId | ItemId): string | null };

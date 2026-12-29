@@ -37,14 +37,18 @@ export function hotbar(pack: Pack, s: { held: HeldId; food: number; water: numbe
 
 export type Task = { title: string; more: string };
 /** The one thing you most need to do, or null when nothing presses. `key`: what a key is called now. */
-export function task(pack: Pack, s: { health: number; food: number; water: number; hour: number; loaded: number; /** There is a bedroll of yours laid out. */ camp: boolean }, key: { eat: string; medicine: string; make: string }): Task | null {
+export function task(pack: Pack, s: { health: number; food: number; water: number; hour: number; loaded: number; /** There is a bedroll of yours laid out. */ camp: boolean; /** Shutting up a house: is there a hammer, enough boards and nails for a start, and how many boards are up? `eve`: a big night is this near (nights). */ fort?: { hammer: boolean; stock: boolean; up: number; eve: number } }, key: { eat: string; medicine: string; make: string }): Task | null {
   const has = (what: 'feeds' | 'wets') => pack.stacks.some((k) => item(k.id)[what]);
   if (s.health < 40) return pack.remedy(1) ? { title: 'Treat your wounds', more: `Press ${key.medicine} to use medicine` } : { title: 'Find medicine', more: 'Check the clinic and bathrooms' };
   if (s.water < 30 && s.water <= s.food) return has('wets') ? { title: 'Drink something', more: `Press ${key.eat} to drink` } : { title: 'Find water', more: 'The river, or a fridge' };
   if (s.food < 30) return has('feeds') ? { title: 'Eat something', more: `Press ${key.eat} to eat` } : { title: 'Find food', more: 'Search kitchens and shops' };
   if (s.water < 30) return has('wets') ? { title: 'Drink something', more: `Press ${key.eat} to drink` } : { title: 'Find water', more: 'The river, or a fridge' };
+  const { fort } = s;
+  if (fort?.eve === 0 && s.hour >= 12) return { title: 'The horde comes tonight', more: fort.up < 4 ? 'Board up a house, or keep moving' : 'Get inside and shut the doors' };
   if (sleepy(s.hour)) return pack.count('bedroll') ? { title: 'Find shelter', more: `Press ${key.make} to lay out your bedroll` } : { title: 'Find shelter', more: s.camp ? 'Get back to your bedroll' : 'Find a bed to sleep in' };
   if (s.loaded + pack.count('rounds') + pack.count('shells') === 0) return { title: 'Find ammunition', more: 'Search the dead and the cars' };
+  if (fort && fort.up < 4 && !fort.hammer) return { title: 'Find a hammer', more: 'The house by the old bridge' };
+  if (fort && fort.up < 4) return fort.stock ? { title: 'Shut up a house', more: 'Nail boards over its doors and windows' } : { title: 'Get boards and nails', more: 'Pull apart pallets, fences and crates' };
   if (!s.camp && !pack.count('bedroll')) return { title: 'Make a bedroll', more: canMake(pack) ? `Press ${key.make} to make it` : makings(pack) };
   return null;
 }

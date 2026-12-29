@@ -54,13 +54,21 @@ function sleeveShape(): BufferGeometry {
   g.computeVertexNormals(); return g.rotateX(Math.PI / 2).translate(0, -0.006, 0.265);
 }
 
+let worn: { sleeve: MeshStandardNodeMaterial; cuff: MeshStandardNodeMaterial; long: BufferGeometry; edge: BufferGeometry } | null = null;
+/** A gloved hand in the same shirt as with a gun in it. */
+export function sleeved(side: 1 | -1) {
+  if (!worn) {
+    const plaid = sleeveTexture(), hide = gloveTexture(); hide.repeat.set(3, 3);
+    worn = { sleeve: new MeshStandardNodeMaterial({ color: '#c8c8c8', roughness: 0.96, map: plaid, bumpMap: plaid, bumpScale: 0.6, emissive: '#ffffff', emissiveMap: plaid, emissiveIntensity: 0.12 }), cuff: new MeshStandardNodeMaterial({ color: '#4a3322', roughness: 0.9, map: hide, side: DoubleSide }), long: sleeveShape(), edge: new CylinderGeometry(0.037, 0.03, 0.055, 24, 1, true).rotateX(Math.PI / 2).translate(0, -0.004, 0.085) };
+  }
+  const g = new Group(), hand = loadHand(g, side > 0 ? RIGHT_HAND_MODEL : LEFT_HAND_MODEL), cloth = new Group(); cloth.rotation.y = side * 0.2; cloth.add(new Mesh(worn.long, worn.sleeve), new Mesh(worn.edge, worn.cuff)); g.add(cloth);
+  return { g, hand };
+}
+
 export function createWiresModel() {
   const object = new Group(), material = new MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.05 }); material.emissiveNode = vertexColor().rgb.mul(0.3); // it is dark under a dash
   const back = new Mesh(loose(), material), right = new Lead(material, new Vector3(0.005, 0.114, -0.05), '#c23a2e', 1), left = new Lead(material, new Vector3(-0.005, 0.114, -0.05), '#d8d2c2', -1);
-  // the same shirt and gloves as with a gun in hand
-  const plaid = sleeveTexture(), hide = gloveTexture(); hide.repeat.set(3, 3); const sleeve = new MeshStandardNodeMaterial({ color: '#c8c8c8', roughness: 0.96, map: plaid, bumpMap: plaid, bumpScale: 0.6, emissive: '#ffffff', emissiveMap: plaid, emissiveIntensity: 0.12 }), cuff = new MeshStandardNodeMaterial({ color: '#4a3322', roughness: 0.9, map: hide, side: DoubleSide });
-  const sleeves = sleeveShape(), cuffs = new CylinderGeometry(0.037, 0.03, 0.055, 24, 1, true).rotateX(Math.PI / 2).translate(0, -0.004, 0.085);
-  const hold = [1, -1].map((side) => { const g = new Group(), hand = loadHand(g, side > 0 ? RIGHT_HAND_MODEL : LEFT_HAND_MODEL); const cloth = new Group(); cloth.rotation.y = side * 0.2; cloth.add(new Mesh(sleeves, sleeve), new Mesh(cuffs, cuff)); g.add(cloth); object.add(g); return { g, hand, side, at: new Vector3(side * 0.3, -0.3, 0.2), jab: 0 }; });
+  const hold = ([1, -1] as const).map((side) => { const { g, hand } = sleeved(side); object.add(g); return { g, hand, side, at: new Vector3(side * 0.3, -0.3, 0.2), jab: 0 }; });
   const POSES = hold.map(({ side }) => [HAND_LOOSE, HAND_PINCH].map((p) => (side > 0 ? mirrored(p) : p)));
   object.name = 'wires'; object.add(back, right.mesh, left.mesh);
   // it lies across the palm, under the last three fingers, with the blade out past them
