@@ -1,0 +1,22 @@
+import { describe, expect, it } from 'vitest';
+import { LEVELS, LEVEL_IDS, dropBag, levelOf, whereTo, type Bag } from '../src/life/level';
+import { Raid, sizeOf } from '../src/life/raid';
+import { Pockets, type Stack } from '../src/loot/loot';
+const at = (x: number) => ({ x, y: 0, z: 0 }), some = (): Stack[] => [{ id: 'beans', n: 2 }];
+describe('how hard it is', () => {
+  it('goes up from easy to hard in everything, and normal changes nothing', () => {
+    const { easy, normal, hard } = LEVELS;
+    for (const k of ['bite', 'dead', 'run', 'horde', 'break', 'needs', 'wake'] as const) { expect(normal[k]).toBe(1); expect(easy[k]).toBeLessThan(1); expect(hard[k]).toBeGreaterThan(1); }
+    expect(easy.finds).toBeGreaterThan(1); expect(hard.finds).toBeLessThan(1); expect(LEVEL_IDS).toEqual(['easy', 'normal', 'hard']); expect(levelOf(undefined)).toBe('normal'); expect(levelOf('toString')).toBe('normal'); expect(levelOf('hard')).toBe('hard');
+  });
+  it('makes the horde bigger and finds rarer', () => {
+    const r = new Raid(0, LEVELS.hard.horde); r.update(4 * 24 + 21, 0); expect(r.coming).toBe(Math.round(sizeOf(5) * 1.5));
+    const n = (plenty: number) => { let s = 9, k = 0; const p = Object.assign(new Pockets(() => (s = (s * 16807) % 2147483647) / 2147483647), { plenty }); for (let i = 0; i < 3000; i++) k += Number(p.in('fridge').length > 0); return k; };
+    expect(n(LEVELS.easy.finds)).toBeGreaterThan(n(1)); expect(n(LEVELS.hard.finds)).toBeLessThan(n(1));
+  });
+});
+describe('your bag', () => {
+  it('takes everything and stays where you fell; an empty pack leaves nothing', () => { const bags: Bag[] = [], pack = some(); dropBag(bags, pack, at(3), 5); expect(pack).toEqual([]); expect(bags).toEqual([{ ...at(3), stacks: some() }]); dropBag(bags, [], at(9), 5); expect(bags).toHaveLength(1); });
+  it('on hard, only the last one waits, even if you die with nothing', () => { const bags: Bag[] = []; dropBag(bags, some(), at(1), 1); dropBag(bags, some(), at(2), 1); expect(bags.map((b) => b.x)).toEqual([2]); dropBag(bags, [], at(3), 1); expect(bags).toEqual([]); });
+  it('is found again by how far and which way', () => { const me = { x: 0, z: 0 }; expect(whereTo(me, { x: 0, z: -123 })).toBe('120 m north'); expect(whereTo(me, { x: 20, z: 20 })).toBe('28 m southeast'); expect(whereTo(me, { x: -80, z: 0 })).toBe('80 m west'); expect(whereTo(me, { x: 1, z: 1 })).toBe('Right here'); });
+});

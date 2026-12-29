@@ -15,7 +15,7 @@ export class Raid {
   /** Still to turn up, and whether it is going on. */
   coming = 0; on = false;
   /** `stood`: the last big night you got through. */
-  constructor(public stood = 0) {}
+  constructor(public stood = 0, /** How big they are, against usual. */ public big = 1) {}
   /** You cannot sleep before it, nor through it. */
   waits(hours: number) { const n = nightOf(hours); return isBig(n) && n > this.stood && sleepy(((hours % 24) + 24) % 24); }
   /** What just happened, if anything did. `standing`: how many are about. */
@@ -27,7 +27,7 @@ export class Raid {
       return null;
     }
     if (!isBig(n) || n <= this.stood || !dark(hour)) return null;
-    this.on = true; this.night = n; this.coming = sizeOf(n); return 'starts';
+    this.on = true; this.night = n; this.coming = Math.round(sizeOf(n) * this.big); return 'starts';
   }
   private night = 0;
   private end() { this.on = false; this.coming = 0; this.stood = this.night; }

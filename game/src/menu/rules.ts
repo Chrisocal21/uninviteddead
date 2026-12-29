@@ -6,7 +6,7 @@ import { item, ITEMS, type Stack } from '../loot/loot';
 export type Item = 'play' | 'fresh' | 'settings' | 'keys' | 'credits' | 'quit';
 /** `sure`: what the button says once you have pressed it, because pressing it again loses something. */
 export type Entry = { id: Item; label: string; sure?: string };
-export const PAGES = { map: 'Map', gear: 'Pack', mate: 'Companion', settings: 'Settings', keys: 'Controls', tools: 'Test', credits: 'Credits', who: 'Who are you?' } as const;
+export const PAGES = { map: 'Map', gear: 'Pack', mate: 'Companion', settings: 'Settings', keys: 'Controls', tools: 'Test', credits: 'Credits', who: 'A new game' } as const;
 export type Page = keyof typeof PAGES;
 /** The tabs of the pause menu, left to right. A new one goes in here, in `PAGES`, and gets an empty section in `index.html`. */
 const TABS: readonly Page[] = ['map', 'gear', 'mate', 'settings', 'keys', 'tools'], HOME: readonly Page[] = ['settings', 'keys', 'credits'];
