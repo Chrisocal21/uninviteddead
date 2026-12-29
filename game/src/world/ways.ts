@@ -16,7 +16,7 @@ export type KeptWay = { boards: number; hurt: number; glass: boolean; broken: bo
 export const FULL = 3, DOOR = 100, BOARD = 60, BLOW = 5.75, BEAT = 1.15;
 /** A window with its sill higher than this is no way in (m). How long climbing through a lower one takes them (s). */
 const HIGH = 1.4;
-export const CLIMB = 2;
+export const CLIMB = 2.6;
 /** What it takes: a board, a new door, and mending what is there. */
 export const COST = { board: { plank: 1, nails: 2 }, door: { plank: 2, nails: 4 }, mend: { plank: 0, nails: 1 } } as const;
 /** How far off you can work on one, and how far off banging and hammering are heard (m). */

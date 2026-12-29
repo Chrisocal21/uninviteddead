@@ -22,6 +22,7 @@ export function createEffects(groundAt: (x: number, z: number, feet: number) => 
     for (let i = 0; i < 20; i++) { g.rotate(random() * 0.8); g.fillStyle = `rgba(13,12,10,${0.1 + random() * 0.2})`; g.beginPath(); g.ellipse(0, 0, 7 + random() * 16, 6 + random() * 14, 0, 0, Math.PI * 2); g.fill(); }
   });
   const dust = pool(60, mesh(chip, new THREE.MeshStandardMaterial({ color: '#8d8881', roughness: 1 }))), splinters = pool(60, mesh(chip, new THREE.MeshStandardMaterial({ color: '#a48255', roughness: 1 }))), dirt = pool(60, mesh(chip, new THREE.MeshStandardMaterial({ color: '#3d3223', roughness: 1 })));
+  const shards = pool(36, mesh(new THREE.TetrahedronGeometry(0.03, 0), new THREE.MeshStandardMaterial({ color: '#b9cbc9', roughness: 0.15, metalness: 0.1 })));
   const cases = pool(14, mesh(new THREE.CylinderGeometry(0.005, 0.0055, 0.022, 10), new THREE.MeshStandardMaterial({ color: '#c19a4e', metalness: 0.85, roughness: 0.29 })));
   const streaks = pool(16, mesh(new THREE.CylinderGeometry(0.004, 0.001, 0.5, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ebca8b').multiplyScalar(3), transparent: true, opacity: 0.6, depthWrite: false })));
   const marks = pool(80, mesh(new THREE.PlaneGeometry(0.16, 0.16), new THREE.MeshBasicMaterial({ map: scar, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })));
@@ -52,7 +53,7 @@ export function createEffects(groundAt: (x: number, z: number, feet: number) => 
   return {
     object,
     /** Show one of each, in front of the camera, so their shaders are ready before the first shot. */
-    show(on: boolean, at: THREE.Vector3Like) { for (const p of [dust, splinters, dirt, cases, streaks, marks, smokes]) { p.all[0].visible = on; p.all[0].position.set(at.x, at.y, at.z); } },
+    show(on: boolean, at: THREE.Vector3Like) { for (const p of [dust, splinters, dirt, shards, cases, streaks, marks, smokes]) { p.all[0].visible = on; p.all[0].position.set(at.x, at.y, at.z); } },
     shot(muzzle: THREE.Vector3, hits: { hit: Hit | null; end: THREE.Vector3Like }[], ejection: THREE.Vector3 | null, right: THREE.Vector3) {
       for (const { hit, end } of hits) {
         const s = streaks.take(), v = new THREE.Vector3(end.x, end.y, end.z).sub(muzzle), L = v.length();
@@ -63,6 +64,12 @@ export function createEffects(groundAt: (x: number, z: number, feet: number) => 
       }
       if (ejection) add(cases.take(), ejection, right.clone().multiplyScalar(1.4 + Math.random()).add(new THREE.Vector3(0, 1.5 + Math.random(), 0)), 2.8, 9.8, 1, groundAt(ejection.x, ejection.z, ejection.y) + 0.008);
       smoke(muzzle, 0.13, '#a8b3b8', 0.16);
+    },
+    /** A blow on a door or boards, or a window going: which way it flies, what off it, and how much of it. */
+    knock(at: THREE.Vector3Like, way: THREE.Vector3Like, what: 'wood' | 'glass', much: number) {
+      const glass = what === 'glass', floor = groundAt(at.x + way.x * 0.6, at.z + way.z * 0.6, at.y) + 0.01, n = Math.round((glass ? 30 : 12) * much), wide = glass ? 0.9 : 0.25;
+      for (let i = 0; i < n; i++) { const o = { x: at.x - way.z * (Math.random() - 0.5) * wide, y: at.y + (Math.random() - 0.5) * wide, z: at.z + way.x * (Math.random() - 0.5) * wide }, v = 0.5 + Math.random() * 1.6; add((glass ? shards : splinters).take(), o, new THREE.Vector3(way.x * v + (Math.random() - 0.5), Math.random() * 1.2, way.z * v + (Math.random() - 0.5)), glass ? 1.6 : 0.9, 9.8, 0.4 + Math.random() * (glass ? 1.4 : 0.9), floor); }
+      if (!glass) smoke(at, 0.2 + 0.2 * much, '#8f8069', 0.2 + 0.15 * much);
     },
     /** A bullet in a body: dark dust off the clothes, no blood until Chris decides how much. */
     body(at: THREE.Vector3Like) { smoke(at, 0.22, '#4a3f36', 0.4); smoke(at, 0.12, '#2a1d18', 0.45); },

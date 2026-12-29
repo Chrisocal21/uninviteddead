@@ -67,7 +67,8 @@ import { closedSigns } from './world/closuresView';
 import { roadblock } from './world/roadblock';
 import { between, before, doorBy, doorsOf, inDoorway, outOf, slabOf, type Door } from './world/doors';
 import { createDoors } from './world/doorsView';
-import { BLOW, FULL, HAMMER, COST, bang, housed, jobOf, keepWays, meets, pry, risk, safety, solidsOf, stand as standAt, wayBy, waysOf, work, type Way } from './world/ways';
+import { createMapModel } from './menu/model';
+import { BLOW, DOOR, FULL, HAMMER, COST, bang, housed, jobOf, keepWays, meets, pry, risk, safety, solidsOf, stand as standAt, wayBy, waysOf, work, type Way } from './world/ways';
 import { createWays } from './world/waysView';
 import { heart, homeKey, homeName, homesOf, keepHomes, nearestHome, settle as moveIn, shut as allShut } from './life/homes';
 import { LEVELS, dropBag, levelOf, whereTo, type Bag, type LevelId } from './life/level';
@@ -292,10 +293,12 @@ async function main() {
     return true;
   };
   /** A door or window changed: what is solid, what is drawn and which ways are open. */
-  const changed = (w: Way) => { redoor(); waysDrawn.show(w); const p = standAt(w, true); route.forget(p.x, p.z, 3); };
+  const changed = (w: Way) => { redoor(); waysDrawn.show(w); if (w.door) doorsDrawn.wear(w.door, w.door.open ? 0 : w.hurt / DOOR); const p = standAt(w, true); route.forget(p.x, p.z, 3); };
   const near = (w: Way, far = 45) => { const p = standAt(w, true); return Math.max(0, 1 - Math.hypot(p.x - player.x, p.z - player.z) / far) ** 2; };
   /** One of the dead hits it. */
-  const banged = (w: Way) => { const gave = bang(w, BLOW * hard().break), loud = near(w); if (!gave) return sounds.pound(0.9 * loud); if (gave === 'glass') sounds.glass(0.8 * loud); else sounds.crack(loud); changed(w); if (within({ x: player.x, y: player.y + 0.5, z: player.z }) === w.s) { shake(0.5, 0.3, 160); say2(gave === 'glass' ? 'A window broke' : gave === 'door' ? 'They broke a door down' : 'A board came off'); } };
+  /** How beaten up a door is, 0 to 1. */
+  const wear = (w: Way, hit = false) => { if (w.door) doorsDrawn.wear(w.door, w.door.open ? 0 : w.hurt / DOOR, hit); }; for (const w of ways) wear(w);
+  const banged = (w: Way, at?: Vec) => { const wasGlass = w.glass, gave = bang(w, BLOW * hard().break), loud = near(w), door = w.door && !w.door.open; wear(w, true); if (!door) waysDrawn.jolt(w); if (at && loud > 0.15) { const a = standAt(w, true), b = standAt(w, false), out = Math.hypot(at.x - a.x, at.z - a.z) < Math.hypot(at.x - b.x, at.z - b.z), L = Math.hypot(b.x - a.x, b.z - a.z), s = (out ? 1 : -1) / L; effects.knock(at, { x: (b.x - a.x) * s, y: 0, z: (b.z - a.z) * s }, wasGlass ? 'glass' : 'wood', gave ? 1 : 0.35); } if (!gave) return sounds.pound(0.9 * loud); if (gave === 'glass') sounds.glass(0.8 * loud); else sounds.crack(loud); changed(w); if (within({ x: player.x, y: player.y + 0.5, z: player.z }) === w.s) { shake(0.5, 0.3, 160); say2(gave === 'glass' ? 'A window broke' : gave === 'door' ? 'They broke a door down' : 'A board came off'); } };
   /** You break a window. */
   const smash = (w: Way) => { w.glass = false; sounds.glass(0.8); hammered = performance.now() + 400; waysDrawn.show(w); };
   /** Until when you are heard hammering. */
@@ -1089,7 +1092,7 @@ async function main() {
 
   // the pause menu's tabs
   const inHome = (p: Pt) => insides.some((s) => homes.has(homeKey(s)) && within({ x: p.x, y: s.floor + 0.5, z: p.z }) === s);
-  const chart = createMapPage($('map'), async () => (await import('./menu/model')).createMapModel(renderer, minimap.picture.model, minimap.picture.ground), roadEnds(CONCRETE.roads ?? [], CONCRETE.size), () => ({ you: { x: player.x, y: player.y, z: player.z, yaw: player.yaw }, marks: [
+  const chart = createMapPage($('map'), () => createMapModel(renderer, minimap.picture.model, minimap.picture.ground), roadEnds(CONCRETE.roads ?? [], CONCRETE.size), () => ({ you: { x: player.x, y: player.y, z: player.z, yaw: player.yaw }, marks: [
     ...CONCRETE.viewpoints.map((v) => ({ x: v.pos.x, y: valley.heightAt(v.pos.x, v.pos.z), z: v.pos.z, what: 'place' as const, name: v.name })),
     ...trucks.filter((t) => t.car.wired).map((t) => ({ x: t.car.x, y: valley.heightAt(t.car.x, t.car.z), z: t.car.z, what: 'truck' as const, name: 'Your truck' })),
     ...bags.map((b) => ({ x: b.x, y: b.y, z: b.z, what: 'bag' as const, name: 'Your bag' })),
@@ -1194,6 +1197,7 @@ async function main() {
   friend.object.visible = true; friend.object.position.copy(twin.object.position);
   animals.ready(true); waysDrawn.warm(true, camera); const see = camera.getWorldDirection(new Vector3()), off = (m: number, low: number) => ({ x: camera.position.x + see.x * m, y: camera.position.y + see.y * m - low, z: camera.position.z + see.z * m }); camping.warm(off(3.5, 0.6)); bagsDrawn.warm(off(2.5, 0.4)); dressed.warm(off(4, 0.5)); camps.warm(off(3, 0.5));
   await land.warm(bar.at);
+  await chart.ready();
   animals.ready(false); waysDrawn.warm(false, camera); bagsDrawn.warm(null); camping.warm(null); dressed.warm(null); camps.warm(null);
   for (const o of hidden) o.visible = false;
   effects.show(false, camera.position); dust.ready(false); wiresModel.warm(false);
@@ -1244,7 +1248,7 @@ async function main() {
     bodies(dt);
     neighbors(dt);
     looting(dt); campingOut(dt); shine(dt); if (playing() || live.on) dust.update(dt);
-    town.update(camera); doorsDrawn.update(dt, camera); waysDrawn.update(camera);
+    town.update(camera); doorsDrawn.update(dt, camera); waysDrawn.update(camera, playing() || live.on ? dt : 0);
     camps.update(camera, playing() || live.on ? dt : 0); dressed.update(camera);
     truckViews.forEach((v, i) => v.view.update(playing() || live.on ? dt : 0, trucks[i].opened, camera));
     land.clock.paused = !playing() && !live.on; // the menu is up: the day waits too
