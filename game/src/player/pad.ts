@@ -46,7 +46,7 @@ export type Pads_ = { foot: Set_; truck: Set_ };
 const usual = (rows: Rows) => Object.fromEntries(Object.entries(rows).map(([a, [, x, y]]) => [a, [x, y]])) as Set_;
 export const usualPad = (): Pads_ => ({ foot: usual(ON_FOOT), truck: usual(DRIVING) });
 /** These two do not change: under the steering column, and at the vehicle menu. */
-export const WIRES: Set_ = { search: ['X', 'A'], leanRight: ['B', 'Y'], left: ['Left', ''], right: ['Right', ''] };
+export const WIRES: Set_ = { search: ['X', 'A'], leanRight: ['B', 'Y'], left: ['LT', 'Left'], right: ['RT', 'Right'] };
 export const FIT: Set_ = { search: ['A', 'X'], leanRight: ['B', ''], forward: ['Up', ''], back: ['Down', ''], left: ['Left', ''], right: ['Right', ''] };
 /** While the companion's menu is open these are its own, and every other button does what it did. */
 export const talking = (base: Set_): Set_ => ({ ...Object.fromEntries(Object.entries(base).map(([a, codes]) => [a, codes.map((c) => (/^(A|B|X|Up|Down)\+?$/.test(c) ? '' : c))])), search: ['A', 'X'], leanRight: ['B', ''], call: ['Up', ''], swap: ['Down', ''] });

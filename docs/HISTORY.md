@@ -55,3 +55,4 @@
 | Dec 28, 2026 | The tracing page was merged. On the branch `companion-pack`: the companion has a pack of their own, seen side by side with yours, and fights with the blade you give them. |
 | Dec 28, 2026 | The companion's pack was merged. On the branch `companion-trips`: they search what is near, or go out alone for some game hours and bring back what they found. |
 | Dec 28, 2026 | The game has two heroes now: you pick one, and the other is your companion, who never dies. Chris sent both bodies, and they are in the game on the branch `heroes`. He also asked for a test menu that drops things into the world (H.22). |
+| Dec 28, 2026 | Chris found the hot-wiring puzzle overkill. On the branch `hotwire`: tap L2 and R2 (A and D) in turn, fast, until it starts, with your hands on the wires in the truck. |

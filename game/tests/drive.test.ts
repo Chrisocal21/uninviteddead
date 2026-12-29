@@ -3,7 +3,7 @@ import { LIMIT, choices, loadOf, stow, weighs, type Stowed } from '../src/car/be
 import { SIZE, onCar, type Pose } from '../src/car/car';
 import { Drive, FORD, STEEP, STUCK, TRUCK, UNDER, inWay, knock, roadsUnder, stepOut, torque, type Pedals, type Under } from '../src/car/drive';
 import { HOLDS, firstBoxes, rummage, small, tuck } from '../src/car/glovebox';
-import { CRANK, ENDS, PAIRS, TWIST, WIRES, Wiring } from '../src/car/wires';
+import { Wiring } from '../src/car/wires';
 import { ITEMS, Pack, pounds, type ItemId, type Stack } from '../src/loot/loot';
 import type { Ground } from '../src/player/walker';
 import { restore } from '../src/save/save';
@@ -56,15 +56,11 @@ describe('driving', () => {
 });
 
 describe('hot-wiring', () => {
-  const luck = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  it('always has every partner, one end that only looks right, and no two wires alike', () => { expect(new Set(WIRES.map((w) => w.name)).size).toBe(WIRES.length); for (let s = 1; s < 200; s++) { const w = new Wiring(false, luck(s * 977)); expect(w.left).toHaveLength(PAIRS); expect(new Set(w.right).size).toBe(ENDS); for (const l of w.left) expect(w.right).toContain(l); expect(w.left.some((l) => w.right.includes(l ^ 1))).toBe(true); } });
-  const solve = (tool: boolean, wired = false) => { const w = new Wiring(wired, luck(5)); let t = 0, joined = 0; for (; t < 60; t += 1 / 60) { while (!w.cranking && w.right[w.pick] !== w.left[w.joined.length]) w.move(1); const did = w.update(1 / 60, true, tool); if (did === 'joined') joined++; if (did === 'joined') w.update(1 / 60, false, tool); if (did === 'started') break; } return { t, joined }; };
-  it('starts once all three are right, quicker with a screwdriver, and at once if it is wired already', () => { const hand = solve(false), tool = solve(true), again = solve(false, true); expect(hand.joined).toBe(PAIRS); expect(hand.t).toBeLessThan(PAIRS * TWIST.hand + CRANK.least + CRANK.more + 0.5); expect(tool.t).toBeLessThan(hand.t - 2); expect(again.joined).toBe(0); expect(again.t).toBeLessThan(1); });
-  it('sparks at the wrong ones, needs the key let go between, and keeps what is twisted when you are pulled off', () => {
-    const w = new Wiring(false, luck(5)), hold = (s: number) => { const out: string[] = []; for (let t = 0; t < s; t += 0.05) { const d = w.update(0.05, true, false); if (d) out.push(d); } return out; };
-    while (w.right[w.pick] === w.left[0]) w.move(1); expect(hold(9)).toEqual(['spark']); expect(w.joined).toEqual([]); w.update(0.1, false, false); while (w.right[w.pick] !== w.left[0]) w.move(-1); expect(hold(9)).toEqual(['joined']);
-    w.update(0.1, false, false); hold(0.8); expect(w.k).toBeGreaterThan(0.3); w.stop(); expect(w.k).toBe(0); expect(hold(3)).toEqual([]); expect(w.joined).toHaveLength(1); for (let i = 0; i < 12; i++) { w.move(1); expect(w.joined).not.toContain(w.right[w.pick]); }
-  });
+  /** Taps a second, one side then the other. Seconds until it runs, or null. */
+  const tapping = (rate: number, tool = false, both = true, wired = false) => { const w = new Wiring(wired); for (let i = 0; i < 1800; i++) { const n = Math.floor((i / 60) * rate * 2), down = n % 2 === 0, side = (n >> 1) % 2; if (w.update(1 / 60, down && (!both || side === 0), down && both && side === 1, tool) === 'started') return i / 60; } return null; };
+  it('starts in two or three seconds of quick tapping, sooner with a screwdriver', () => { expect(tapping(8)).toBeGreaterThan(1.2); expect(tapping(8)).toBeLessThan(3); expect(tapping(5)).toBeLessThan(5); expect(tapping(8, true)!).toBeLessThan(tapping(8)!); });
+  it('wants both sides in turn, and more than a slow tap', () => { expect(tapping(8, false, false)).toBeNull(); expect(tapping(1.5)).toBeNull(); const w = new Wiring(false); for (let i = 0; i < 600; i++) expect(w.update(1 / 60, true, true, false)).not.toBe('started'); expect(w.fill).toBe(0); });
+  it('starts by itself once it has been wired, and a blow costs half', () => { const w = new Wiring(true); let t = 0; while (w.update(1 / 60, false, false, false) !== 'started') t += 1 / 60; expect(t).toBeLessThan(1); const v = new Wiring(false); v.fill = 0.8; v.stop(); expect(v.fill).toBe(0.4); });
 });
 
 describe('what it carries', () => {

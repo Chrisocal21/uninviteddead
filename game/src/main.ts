@@ -22,6 +22,7 @@ import { createFitView } from './car/fitView';
 import { Outside, wideAt } from './car/outside';
 import { createCarSounds } from './car/sounds';
 import { LOUD, Wiring } from './car/wires';
+import { createWiresModel } from './car/wiresModel';
 import { createWiresView } from './car/wiresView';
 import { ROOF, erase, keep, load, newCars, type Laid, type Save } from './save/save';
 import { FreeFly } from './land/camera/freefly';
@@ -87,7 +88,7 @@ const RAISE = 0.22, EARLY = 0.3, LEAN = 0.42;
 /** How much narrower the view is with the gun at your eye (degrees), and how near a wall has to be for you to lower it (m). */
 const ZOOM = 16, CLOSE = 1.05;
 /** The driver's eyes, and with your head down at the wires; how long getting in and out takes (s); a knock harder than this hurts (m/s). */
-const SEAT = new Vector3(0.415, 1.47, 0.08), BENT = new Vector3(0.36, 1.4, -0.02), HIPS = new Vector3(0.42, 0.74, -0.06), EASE = 0.75, HARD = 8;
+const SEAT = new Vector3(0.415, 1.47, 0.08), BENT = new Vector3(0.415, 1.03, 0.17), WIRED = new Vector3(0.415, 0.915, 0.6), HIPS = new Vector3(0.42, 0.74, -0.06), EASE = 0.75, HARD = 8;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $<HTMLCanvasElement>('view'), cover = $('cover'), say = $('say'), place = $('place'), dot = $('dot'), hurt = $('hurt'), walk = $<HTMLButtonElement>('walk'), graphics = $<HTMLSelectElement>('graphics');
 const ask = new URLSearchParams(location.search), tuner = await createTuner(ask.get('tier')), { tier } = tuner;
@@ -178,7 +179,7 @@ async function main() {
   const restand = () => { const now = trucks.filter((t) => t !== ride?.t).flatMap((t) => { t.seat = sits(t.car, floorAt); return carSolids(t.car, t.seat, t.opened); }); truckTops = climbs(now); world.solids = [...world.solids.filter((s) => !own_.has(s)), ...now]; own_ = new Set(now); };
   /** The truck you are sitting in. `wiring`: until it runs. `turned`: where you look from the seat. */
   type Truck = (typeof trucks)[number];
-  type Ride = { t: Truck; drive: Drive; engine: boolean; wiring: Wiring | null; turned: { yaw: number; pitch: number }; /** How far your head is down at the wires, 0 to 1. */ bent: number; /** Until the door shuts, and how long the keys are still shown for (s). */ door: number; shown: number; /** How far off it is heard now (m), and how long a loud noise lasts (s). */ loud: number; noisy: number; fright: number };
+  type Ride = { t: Truck; drive: Drive; engine: boolean; wiring: Wiring | null; turned: { yaw: number; pitch: number }; /** How far your head is down at the wires, 0 to 1. */ bent: number; /** Until the door shuts, and how long the keys are still shown for (s). */ door: number; shown: number; /** How far off it is heard now (m). */ loud: number; fright: number };
   let ride: Ride | null = null;
   restand();
   const wants = { fire: false, reload: false, swap: false, bash: false, pick: null as GunId | 'melee' | null, aim: false }, nothing = () => { wants.fire = wants.reload = wants.swap = wants.bash = false; wants.pick = null; }, ahead = new Vector3(), from = new Vector3(), side = new Vector3(), brass = new Vector3();
@@ -408,13 +409,14 @@ async function main() {
     const drive: Drive = new Drive(t.car, {
       ...valley, heightAt: floorAt, wallPush: (x, z, r, feet) => push(x, z, r, feet, false), waterDepthAt: (x, z) => (deckAt(x, z, drive?.y ?? Infinity) > valley.heightAt(x, z) ? 0 : valley.waterDepthAt(x, z)),
     }, (x, z) => (deckAt(x, z, drive.y) > -Infinity ? UNDER.road : roadAt(x, z) ?? (valley.waterDepthAt(x, z) > 0.03 ? UNDER.wet : UNDER.grass)), () => (loadOf(t.car.bed) + extra(t.car)) * 0.4536);
-    ride = { t, drive, engine: false, wiring: new Wiring(t.car.wired), turned: { yaw: 0, pitch: 0 }, bent: 0, door: EASE * 0.8, shown: 9, loud: 0, noisy: 0, fright: 0 };
+    truckViews[trucks.indexOf(t)].view.object.add(wiresModel.object);
+    ride = { t, drive, engine: false, wiring: new Wiring(t.car.wired), turned: { yaw: 0, pitch: 0 }, bent: 0, door: EASE * 0.8, shown: 9, loud: 0, fright: 0 };
     t.opened.left = true; t.opened.hood = false; stance.mode = 'stand'; stays.aim = false; stays.lean = 0; easing = EASE; sounds.latch(true); restand(); route.forget(t.car.x, t.car.z, 5);
   };
   /** Out of the seat, wherever that leaves you. */
   const quit = () => {
     if (!ride) return;
-    const { t } = ride; ride = null; rideTops = null; wiresView.show(null, ''); carSounds.crank(false); carSounds.run(null);
+    const { t } = ride; ride = null; rideTops = null; wiresView.show(null); wiresModel.update(0, null); carSounds.crank(false); carSounds.run(null);
     restand(); truckViews[trucks.indexOf(t)].view.place(t.car, t.seat); route.forget(t.car.x, t.car.z, 5);
   };
   const getOut = (anyhow = false) => {
@@ -425,26 +427,23 @@ async function main() {
     const at = spot ?? t.car; t.opened.left = true; setTimeout(() => { if (ride?.t !== t && t.opened.left) { t.opened.left = false; sounds.latch(false); restand(); } }, 700);
     friend.out(t.car); quit(); player.place(at.x, at.z, t.car.yaw + Math.PI + turned.yaw, 0); if (!anyhow) easing = EASE; sounds.latch(true);
   };
-  const wiresHelp = () => { const k = keyFor, w = ride!.wiring!; return w.cranking ? `Hold ${k('search')} until it catches. ${k('leanRight')} to get out` : `${k('left')} and ${k('right')} to choose. Hold ${k('search')} to twist${pack.count('screwdriver') ? ' with the screwdriver' : ''}. ${k('leanRight')} to get out`; };
+  const wiresModel = createWiresModel(); wiresModel.object.position.copy(WIRED); wiresModel.object.rotation.set(0.2, Math.PI, 0); wiresModel.update(0, null);
   const crashed = (v: number) => { carSounds.thud(v); shake(Math.min(1, v / 9), 0.4, 180); outside.knock(v); feel.kick(-0.012 * Math.min(6, v), (Math.random() - 0.5) * 0.05); const hard = HARD + tough(ride!.t.car.parts); if (v > hard) struck((v - hard) * 4, 'You crashed'); };
   /** A moment at the wheel, or under it. */
   const riding = (dt: number, forward: number, strafe: number) => {
     const r = ride!, { t, drive } = r, car = t.car;
     if (!playing() && !live.on) { carSounds.run(null); carSounds.crank(false); return; }
     if (r.door > 0 && (r.door -= dt) <= 0) { t.opened.left = false; sounds.latch(false); }
-    r.noisy = Math.max(0, r.noisy - dt); r.shown -= dt;
+    r.shown -= dt;
     const w = r.wiring;
     if (w) {
-      const held = on('search') && !down && r.door <= 0;
-      if (tapped.has('left')) w.move(-1); if (tapped.has('right')) w.move(1);
-      const did = w.update(dt, held, pack.count('screwdriver') > 0);
-      carSounds.crank(w.cranking && held && w.k > 0);
-      if (did === 'joined') carSounds.twist();
-      if (did === 'spark') { carSounds.spark(); feel.kick(0.02, -0.03); health = Math.max(1, health - 4); calm = 0; r.noisy = 1; r.loud = LOUD.spark; say2('Wrong wire'); }
+      const ready = r.door <= 0 && !down, did = ready ? w.update(dt, on('left'), on('right'), pack.count('screwdriver') > 0) : null, cranks = ready && w.turning;
+      r.turned.yaw = r.turned.pitch = 0; wiresModel.update(dt, w, did); wiresView.show(ready ? w : null, keyFor('left'), keyFor('right')); carSounds.crank(cranks, w.fill);
+      if (did === 'left' || did === 'right') { carSounds.spark(); shake(0.2 + 0.5 * w.fill, 0.3, 70); feel.kick(-0.004, did === 'left' ? 0.006 : -0.006); }
       if (did === 'started') { carSounds.crank(false); r.wiring = null; if (outer) easing = EASE; r.engine = car.wired = true; r.shown = 9; }
-      if (!r.noisy) r.loud = held ? (w.cranking ? LOUD.crank : LOUD.work) : 0;
+      r.loud = cranks ? LOUD.crank : 0;
     }
-    wiresView.show(r.wiring, r.wiring ? wiresHelp() : '');
+    if (!r.wiring) { wiresView.show(null); wiresModel.update(dt, null); }
     r.bent += ((r.wiring && r.door <= 0 ? 1 : 0) - r.bent) * (1 - Math.exp(-dt * 6));
     const go = r.engine && !down ? forward : 0;
     drive.update(dt, { go, turn: -strafe, brake: !r.engine || down > 0 || on('jump') }, r.engine);
@@ -477,7 +476,7 @@ async function main() {
       camera.position.set(eye.x, eye.y, eye.z); camera.lookAt(aim.x, aim.y, aim.z); turned.yaw = outside.yaw; return;
     }
     camera.position.copy(SEAT).lerp(BENT, bent).applyMatrix4(object.matrixWorld);
-    camera.quaternion.copy(object.quaternion).multiply(faced.setFromEuler(aimed.set(turned.pitch - 0.42 * bent + feel.pitch, Math.PI + (on('behind') ? Math.PI : turned.yaw) + feel.yaw, feel.roll)));
+    camera.quaternion.copy(object.quaternion).multiply(faced.setFromEuler(aimed.set(turned.pitch * (1 - bent) - 0.2 * bent + feel.pitch, Math.PI + (on('behind') ? Math.PI : turned.yaw * (1 - bent)) + feel.yaw, feel.roll)));
   };
   /** The time since the last look, and how much of the way between two spots is clear of walls. Trunks are too thin to matter. */
   let swayed = 0, back_ = false; const bare = { get solids() { return world.solids; }, heightAt: () => -Infinity, trunksNear: () => [] };
@@ -831,7 +830,7 @@ async function main() {
       if (a === 'fire') talk = null;
     }
     if (a === 'leanRight' && ride) return getOut();
-    if (a === 'swap' && ride?.wiring) return ride.wiring.move(1);
+    if (a === 'swap' && ride?.wiring) return;
     if (a === 'crouch' && ride) return code ? swapView() : nextView();
     if (a === 'run' && !code) dash = !dash;
     if (a === 'swap' && out() && code.startsWith('Wheel')) return outside.zoom(code === 'WheelDown' ? 1 : -1);
@@ -1013,21 +1012,21 @@ async function main() {
   if (saved) { player.place(saved.home.x, saved.home.z, saved.home.yaw, 0); look(); meet(); horde.begin(you); sign(`Day ${day()}`); lastSave(saved.hours); }
   look();
   camera.updateProjectionMatrix();
-  await gun.ready;
+  await Promise.all([gun.ready, wiresModel.ready]);
   shoot(0);
   // everything the guns can show is drawn once now, so the first shot does not stall
   const hidden: Object3D[] = [];
   gun.object.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
   effects.show(true, camera.getWorldDirection(ahead).multiplyScalar(3).add(camera.position));
   twin.object.visible = true; twin.object.position.set(camera.position.x + ahead.x, camera.position.y - 1.5, camera.position.z + ahead.z);
-  dust.ready(true); dust.object.position.set(0, 0, 0);
+  wiresModel.warm(true); truckViews[0].view.object.add(wiresModel.object); dust.ready(true); dust.object.position.set(0, 0, 0);
   horde.show(true, { x: camera.position.x + ahead.x, y: camera.position.y - 1.5, z: camera.position.z + ahead.z });
   friend.object.visible = true; friend.object.position.copy(twin.object.position);
   animals.ready(true);
   await land.warm(bar.at);
   animals.ready(false);
   for (const o of hidden) o.visible = false;
-  effects.show(false, camera.position); dust.ready(false);
+  effects.show(false, camera.position); dust.ready(false); wiresModel.warm(false);
   twin.object.visible = false;
   horde.show(false, camera.position);
   let last = performance.now(), leaping = false;
