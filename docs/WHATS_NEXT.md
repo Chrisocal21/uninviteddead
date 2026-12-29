@@ -27,7 +27,7 @@ Chris asked for these on Dec 28, 2026: small things that move the game or the te
 |---|---|---|---|
 | 1 | A test menu, built Dec 28, 2026 as a tab in the new pause menu | H.17 | Every later test gets faster. |
 | 2 | Doors that open and shut, built Dec 28, 2026 | S.1 | The first real piece of taking over a house |
-| 2b | Hold for the companion's menu, then their own pack | H.18, H.19 | Chris wants a companion who works. Every job needs these two first. |
+| 2b | Hold for the companion's menu (built Dec 28, 2026), then their own pack | H.18, H.19 | Chris wants a companion who works. Every job needs these two first. |
 | 3 | A flashlight | G.2 | The model is here already |
 | 4 | The one-handed bash, a first version | H.1b | One new motion for the pistol |
 | 5 | Thicker bushes near you | M.2 | Mostly numbers, then measuring |

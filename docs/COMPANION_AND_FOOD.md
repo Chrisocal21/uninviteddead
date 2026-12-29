@@ -1,6 +1,6 @@
 # The companion's work, and food
 
-Chris, Dec 28, 2026. Plan only: nothing in this file is built unless it says so. The tasks are H.14 and H.18 to H.21 in [PHASE_TRACKER.md](PHASE_TRACKER.md).
+Chris, Dec 28, 2026. Nothing in this file is built unless it says so. The tasks are H.14 and H.18 to H.21 in [PHASE_TRACKER.md](PHASE_TRACKER.md).
 
 ## What Chris wants
 
@@ -18,7 +18,7 @@ Follow, wait, come back from anywhere, ride in the truck, crouch when you do, fi
 
 ## Steps, in order
 
-1. **H.18 Hold for a menu.** A short press keeps doing the usual thing (follow or wait). Holding the button opens the companion's menu: orders, how they fight, their pack, their weapon and tools, jobs. The keys are listed on the left over the health bar. The game does not stop while it is open. On a controller the same button already means hold, so there the menu needs its own button or a longer hold: decide while building.
+1. **H.18 Hold for a menu. Built Dec 28, 2026,** with orders and how they fight. Hold G on them, or hold J from anywhere, also in the truck; a tap of either still means follow or wait. On a controller hold X on them, or hold D-pad up from anywhere. The keys are listed on the left over the health bar, and the game does not stop while it is open. Their pack, weapon, tools and jobs join it as they are built (`game/src/friend/talk.ts`).
 2. **H.19 Their own pack.** You both see it side by side and move things across. They use the weapon and tools in it. They take nothing from nowhere: every item was found, made or given.
 3. **H.14 Loot trips.** Loot for you both: they keep what they need (weapon, food, medicine) and bring you the rest. First near you, then away for some game hours.
 4. **H.14 Jobs,** each with the tool it needs: water and pick the garden (watering can), gather wood and fiber (hatchet), hunt (a knife and a gun). Fishing comes with fishing.

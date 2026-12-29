@@ -5,7 +5,7 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 28, 2026
-**Now:** S.1, doors that open and shut. Built on the branch `doors`, waiting for Chris. The pause menu with tabs (H.16) and the test tools (H.17) are merged. Next: hold for the companion's menu (H.18) and their own pack (H.19), planned in [COMPANION_AND_FOOD.md](COMPANION_AND_FOOD.md). G.1 (the game tunes its own graphics) and the controller (H.13) are merged; Chris has not said yet how either does on his gaming PC or with a real controller. Next, in the order Claude recommends in [WHATS_NEXT.md](WHATS_NEXT.md): quick wins if Chris picks any, taking over a house (Phase S), light at night (G.2), the map with the expansion view (M.6), the companion at the wheel (H.15), the tailgate workbench (8.6), a hidden trader (5.8). The companion's loot trips and jobs (H.14), and locks and lock picks (8.1c), can go in anywhere.
+**Now:** H.18, hold for the companion's menu. Built on the branch `companion-menu`, waiting for Chris. Doors (S.1), the pause menu with tabs (H.16) and the test tools (H.17) are merged. Next: the companion's own pack (H.19), planned in [COMPANION_AND_FOOD.md](COMPANION_AND_FOOD.md). G.1 (the game tunes its own graphics) and the controller (H.13) are merged; Chris has not said yet how either does on his gaming PC or with a real controller. Next, in the order Claude recommends in [WHATS_NEXT.md](WHATS_NEXT.md): quick wins if Chris picks any, taking over a house (Phase S), light at night (G.2), the map with the expansion view (M.6), the companion at the wheel (H.15), the tailgate workbench (8.6), a hidden trader (5.8). The companion's loot trips and jobs (H.14), and locks and lock picks (8.1c), can go in anywhere.
 **On hold:** fishing, hands (H.1b), playing together (H.4, not designed), [choosing a survivor and communities](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md) (a later system, nothing built; only the first companion was moved up, as H.14), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
 
 ## How far along
@@ -171,8 +171,8 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 - **First crowd numbers, by Claude in a hidden Chrome on the laptop, Low, daytime by the old bridge:** 12 of the dead 53 to 61 fps, 24 of them 51 to 55, 40 of them 40 to 46. Most were wandering and out of view, so a horde in your face will be slower. One run read 7 to 9 fps and could not be repeated in four tries.
 
 ### [ ] H.18 to H.21 The companion's work, and food
-Asked for by Chris, Dec 28, 2026. Not started. Plan in [COMPANION_AND_FOOD.md](COMPANION_AND_FOOD.md).
-- [ ] H.18 Hold a button on the companion for a menu, with the keys listed on the left
+Asked for by Chris, Dec 28, 2026. H.18 is built, the rest is not started. Plan in [COMPANION_AND_FOOD.md](COMPANION_AND_FOOD.md).
+- [ ] H.18 Hold a button on the companion for a menu, with the keys listed on the left. Built Dec 28, 2026: orders and how they fight. Their pack, weapon and jobs go in the same menu when they are built.
 - [ ] H.19 Their own pack: see it, swap their weapon, give them tools
 - [ ] H.20 Meat by the part of the animal, from Open Most Days
 - [ ] H.21 Recipes with a few clear buffs, about 12 to start, with ideas from Cookbookverse

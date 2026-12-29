@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { rebind, restore } from '../src/player/keys';
-import { BUTTONS, FIT, Presses, STILL, Steps, Turning, WIRES, aimed, choose, helpAt, moving, nearestTo, padName, read, refusedPad, shakeAt, stick, usualPad, type Button, type Set_ } from '../src/player/pad';
+import { BUTTONS, FIT, Presses, STILL, Steps, Turning, WIRES, aimed, choose, helpAt, moving, nearestTo, padName, read, refusedPad, shakeAt, stick, talking, usualPad, type Button, type Set_ } from '../src/player/pad';
 
 const pad = (o: { index?: number; mapping?: string; axes?: number[]; down?: Button[]; pull?: Partial<Record<Button, number>> } = {}) => ({ index: o.index ?? 0, id: 'x', connected: true, mapping: o.mapping ?? 'standard', axes: o.axes ?? [0, 0, 0, 0], buttons: BUTTONS.map((b) => ({ pressed: !!o.down?.includes(b), value: o.pull?.[b] ?? Number(!!o.down?.includes(b)) })) });
 const set = (...b: Button[]) => new Set(b), dt = 1 / 60;
@@ -25,7 +25,7 @@ describe('controller', () => {
   });
   it('gives every button one job in each set', () => {
     const { foot, truck } = usualPad();
-    for (const s of [foot, truck, aimed(foot), WIRES, FIT]) { const all = Object.values(s).flat().filter(Boolean); expect(new Set(all).size).toBe(all.length); for (const c of all) expect(refusedPad(c)).toBeNull(); }
+    for (const s of [foot, truck, aimed(foot), WIRES, FIT, talking(foot), talking(truck), talking(aimed(foot))]) { const all = Object.values(s).flat().filter(Boolean); expect(new Set(all).size).toBe(all.length); for (const c of all) expect(refusedPad(c)).toBeNull(); }
     expect(refusedPad('Menu')).toBeTruthy(); expect(refusedPad('KeyA')).toBeTruthy();
   });
   it('tells a tap from a hold', () => {
