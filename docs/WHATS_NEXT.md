@@ -1,6 +1,6 @@
 # What's next
 
-*Chris's ideas from Dec 28, 2026, with the order Claude recommends. The map of all parts is in [MASTER.md](../MASTER.md). Boxes are ticked in [PHASE_TRACKER.md](PHASE_TRACKER.md) only. The first step of the companion and the outside view are built; nothing else on this page is yet. Each one starts when Chris says so, one at a time.*
+*Chris's ideas from Dec 28, 2026, with the order Claude recommends. The map of all parts is in [MASTER.md](../MASTER.md). Boxes are ticked in [PHASE_TRACKER.md](PHASE_TRACKER.md) only. The first step of the companion, the outside view and the controller are built; nothing else on this page is yet. Each one starts when Chris says so, one at a time.*
 
 ## Recommended order
 
@@ -8,7 +8,9 @@
 |---|---|---|---|
 | 1 | One test companion | H.14 | Chris wants one in early. The sooner somebody follows him around, the longer we can watch for what breaks. |
 | 1b | The truck from outside, built Dec 28, 2026 | 8.8 | Small, and the companion's sitting pose did half of it |
-| 2 | Controller | H.13 | Before more menus are built, so every new one works with it from the start. |
+| 2 | Controller, built Dec 28, 2026 | H.13 | Before more menus are built, so every new one works with it from the start. |
+| 2b | The game tunes its graphics | G.1 | Chris's plan in [GRAPHICS.md](GRAPHICS.md). Small, and every player gains from it. |
+| 2c | Light at night | G.2 | The one people will notice |
 | 3 | The map, with the expansion view | M.6 | Needs the first square, which is done. Shows where M.4 goes next. |
 | 3b | The companion at the wheel | H.15 | Needs the map's marker |
 | 4 | Tailgate workbench | 8.6 | Finishes the truck, and starts crafting. |
@@ -40,12 +42,14 @@ The hard part is the abandoned cars and tight corners. Only the roads at first, 
 
 ## 2. Controller
 
+**Built Dec 28, 2026.** What does what is in [PHASE_TRACKER.md](PHASE_TRACKER.md), H.13. Every new menu must work with it too.
+
 **What Chris asked for:** the game needs to be playable with a controller.
 
 - Browsers read Xbox and PlayStation controllers with nothing to install
 - Sticks to move and look, triggers to aim and fire, and every menu used without a mouse. The vehicle menu and hot-wiring already work with only the movement keys and two buttons.
 - Buttons can be changed in Settings like the keys can, and the hints on screen show buttons while a controller is in use
-- **The hard part:** today the game pauses whenever the browser lets go of the mouse. Playing has to stop depending on that.
+- **The hard part, solved:** the game paused whenever the browser let go of the mouse. Playing does not depend on that now.
 
 ## 3. The map
 

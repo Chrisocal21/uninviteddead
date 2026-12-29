@@ -1,0 +1,200 @@
+# Graphics
+
+*Goes with [STYLE.md](STYLE.md) (how it should look) and [BUILD_NOTES.md](BUILD_NOTES.md) (speed limits). The map of all parts is in [MASTER.md](../MASTER.md).*
+
+**Checked Dec 28, 2026 against this repo at commit `653874a`,** by reading the code and running the build and tests (241 pass). The game loaded in a test browser with no graphics chip, but the 3D picture came out blank there. So nobody has judged the look or the speed for this file. Chris's own computers do that.
+
+Chris asked for two things on Dec 28, 2026:
+
+1. The game tunes its graphics to each person's computer and browser when they open it
+2. A list of 17 big-studio open world graphics techniques goes into the game
+
+## The short version
+
+| Job | Today | To do |
+|---|---|---|
+| **G.1 Tune itself** | Everyone starts on Low, even on a gaming PC. The self-tuning code is in the repo but switched off. | Turn it on, and fix one trap |
+| **G.2 Light at night** | There is **not one lamp in the game**. No flashlight, no headlights, and campfires do not light the ground. | Add three shared lamps |
+| **G.3 The list of 17** | 9 are running, and 1 more is here but has nothing to do on this map | Add 3, on High only. Skip 4. |
+
+Do them in that order, one at a time. **G.2 is the one people will notice.**
+
+---
+
+## G.1 The game tunes itself
+
+### What happens now
+
+- `game/src/main.ts` starts everyone on `'low'` unless they change it in Settings
+- `pacing()` is called with `measure: false`, so nothing is ever measured
+- **Already working:** the picture gets a little softer in heavy moments and sharp again after (`land/world/resolution.ts`). Keep that.
+- **Already written, not used:** `startQuality` and `AutoPick` in `land/render/quality.ts`
+
+### What should happen
+
+1. **Auto is the first choice in Settings,** and the choice for anyone who never picked one. If a player picked Low, Medium or High, never change it.
+2. **First visit: guess from the graphics chip.** Before the land loads, read the chip's name and start on the setting in the table.
+3. **Then measure for real.** After about 10 seconds of walking around outdoors, measure 30 seconds. Skip the menus, sleeping, the vehicle menu, and any time the tab is hidden.
+4. **Move one step at most,** and only for next time. Never reload while somebody is playing.
+5. **Say it in one quiet line** on the pause menu: "Your computer can handle Medium. It starts next time."
+6. **Remember it on that computer.** Measure again if the chip or the browser changes.
+
+### The first guess
+
+| What the browser says | Start on |
+|---|---|
+| Gaming card: RTX, GTX, Radeon RX, Arc A or B series | High |
+| Apple M chip, Pro, Max or Ultra | High |
+| Plain Apple M chip, or Safari's "Apple GPU" | Medium |
+| **Built-in chip: Radeon Graphics, Vega, Iris, UHD, plain Arc Graphics** | **Low. This is Chris's laptop.** |
+| It will not say | Low |
+| 4 processor threads or fewer, or 4 GB of memory or less | One step lower |
+
+Start from Least Concern's `game/src/core/hardware.ts` and its tests. **Change one thing:** it puts built-in Radeon chips on Medium. Here that is too slow. The tracker says so (task M.1).
+
+### When to move a step
+
+Read these at full sharpness, using the working time of each frame the way `pacing.ts` already does, so a 60 Hz screen does not hide a fast computer.
+
+| Average while walking | Next time |
+|---|---|
+| Under 45 fps | One step down |
+| 45 to 100 fps | Stay |
+| Over 100 fps | One step up |
+
+These numbers are a starting guess. Chris's two computers decide.
+
+If it steps up and then has to step back down, stay down. Otherwise it flips back and forth forever.
+
+**The trap:** `autoQuality` picks High for anything over 55 fps, no matter which setting it was measured on. Chris's laptop has read 89 fps **on Low**. As written, it would jump to High and crawl. `startQuality` has a trap too: it starts every new computer on High. Use the two tables above instead.
+
+### Browsers
+
+The game needs WebGPU. There is no fallback, and that is fine: `main.ts` already stops with a message.
+
+| Browser | Works |
+|---|---|
+| Chrome and Edge on Windows and Mac | Yes, from version 113 |
+| Safari on a Mac | Yes, from version 26 |
+| Firefox on Windows | Yes, from version 141 |
+| Firefox on a Mac with an Apple chip | Yes, from version 147 |
+| Firefox on an Intel Mac, Linux or Android | Not in the normal version, as of May 2026 |
+
+- **Make the message fit the person.** Today it only says to try Chrome or Edge. Name the browser they are in and the version it needs.
+- **Phones and tablets:** say "Uninvited Dead needs a computer with a mouse and keyboard" **before** the download starts. A first visit downloads about 27 MB, and the game has no touch controls.
+- **Laptops with two graphics chips:** ask for the strong one with `powerPreference: 'high-performance'`. **Chrome on Windows ignores this.** So if the chip is a built-in one, Settings can show a tip: "Have a gaming laptop? In Windows Settings, search for Graphics settings, add your browser and choose High performance."
+
+### Done when
+
+- [ ] The gaming PC starts on High and the laptop starts on Low, without Chris touching anything
+- [ ] Picking a setting by hand always wins, and stays after a reload
+- [ ] The guess and the step rules are pure functions with tests: one test for each row in both tables, and one for "never flips back and forth"
+- [ ] F9's report says the setting, whether Auto picked it, and the chip's name
+
+---
+
+## G.2 Light at night
+
+**The picture we are after:** blue-black woods, your headlights swinging across the road, and something standing in them.
+
+At night there is only the moon. The dead come out at night, so this is where the game is won or lost.
+
+### Three lamps for the whole game
+
+Every lamp makes every surface slower to draw, so nobody gets their own. Three lamps are made while the game loads, and they move to where they are needed.
+
+| Lamp | What it is | Used for |
+|---|---|---|
+| 1. **Yours** | A spotlight | Your flashlight on foot. The headlights in a truck. Never both. |
+| 2. **Fire** | A bare bulb, warm, flickering | The nearest lit campfire |
+| 3. **Home** | A spotlight with shadows | Later: the floodlight over the door (task 4.3). Do not build it yet. |
+
+Everything else that should look lit gets a bright bulb and a painted glow on the ground. No lamp.
+
+### In this order
+
+- [ ] **Flashlight.** `assets/items/` already has a model. One key turns it on and off. It needs no shadows: you are holding it, so you would hardly see them.
+- [ ] **Headlights.** On the El Cajon, both beams are one wide lamp in the middle. Other trucks far off only show bright bulbs.
+- [ ] **Campfires light the ground** and the faces around them
+- [ ] **A faint cone in the air** in front of the flashlight and headlights, in fog and mist. Zombie Siege does this for street lanterns, in `lightShaft` in `src/render/world.ts`. That is written the old way, so rewrite it in TSL.
+- [ ] **A muzzle flash that lights things up** for a blink, using lamp 1
+
+### Rules for lamps
+
+- **Never hide a lamp, add one, or switch its shadow on or off during play.** That rebuilds every material in the game and freezes it. `land/world/sky.ts` already found this out: 2 to 4 seconds, measured.
+- Off means brightness 0
+- Make all of them before the shaders are built in the loading step
+- On Low, press F9 before and after each one. If a lamp costs more than 5 fps on the laptop, bring it back to Chris.
+
+**For Chris to decide later:** should the dead see your light? It would make turning it off a real choice.
+
+### Done when
+
+- [ ] Chris drives into town at 22:00 and it feels right
+- [ ] The laptop stays at 60 fps walking at night, on Low
+
+---
+
+## G.3 The list of 17
+
+### Already in the game
+
+| Technique | Where |
+|---|---|
+| Realistic materials (PBR) | Everywhere |
+| Movie-style brightness (tone mapping) | `land/render/renderer.ts`. It uses **Neutral**, not ACES. Keep Neutral. All the light is tuned for it. |
+| Color grade | `land/render/grade.ts`. It changes with the time of day. |
+| Bloom | `land/render/post.ts`. Medium and High. |
+| Real sky from the sun's height (Rayleigh and Mie) | `land/world/sky.ts` |
+| The sky lights the world (IBL) | `land/world/sky.ts` |
+| Sharp shadows near, soft ones far (CSM) | `land/world/sky.ts`. 2 steps on Low, 3 on Medium, 4 on High. |
+| Fog that thins with height and glows toward the sun | `land/world/sky.ts` |
+| Less detail far away, one draw for many copies, skip what is off screen | `land/plants/`, `land/world/tiles.ts` |
+
+**Here, but doing nothing:** the true mirror on still water, `land/world/lake.ts`. This map has rivers and no lake. It comes back if Baker Lake does.
+
+### Add, on High only
+
+One at a time, each with its own switch. All three parts exist in our exact Three.js version.
+
+| Order | Technique | Part | For | Watch out |
+|---|---|---|---|---|
+| 1 | Soft dark corners (GTAO) | `GTAONode.js` | Under cars, inside rooms, where walls meet the ground | Start at half resolution |
+| 2 | Real light beams | Example `webgpu_volume_lighting` | Headlights in fog. After G.2. | `GodraysNode.js` does **not** work with a spotlight |
+| 3 | Live reflections (SSR) | `SSRNode.js` | Wet roads | Wait for rain, which Chris parked. Nothing is wet yet. |
+
+### Skip
+
+| Technique | Why |
+|---|---|
+| Deferred rendering | It pays off with dozens of lamps. We have three. It would mean rebuilding the renderer that already works. |
+| Live bounce light (SSGI) | The heaviest thing on the list. The sky light does this job. |
+| Motion blur | It costs every pixel, and it hides the dead when you turn your head |
+| Color fringing (chromatic aberration) | It copies a flaw in cheap lenses, and blurs the edges of the screen, where the next one comes from |
+
+**Do not use the list's "starter prompt".** It asks for a new renderer from scratch.
+
+---
+
+## A warning about crowds
+
+`zombie/horde.ts` gives every one of the dead its own animated model, about 7,000 triangles each, up to 12 at once. That is the slow way BUILD_NOTES.md warns about. Twelve may be fine. **A horde of 24 to 40 probably is not.**
+
+Do task 0.3, the crowd test, before the heavy effects in G.3. There is no point making the picture prettier if the horde does not fit.
+
+---
+
+## Prompt for Claude in VS Code
+
+```
+Read docs/RULES.md and docs/GRAPHICS.md.
+
+First, add a Phase G to docs/PHASE_TRACKER.md with G.1, G.2 and G.3,
+and add GRAPHICS.md to the table in MASTER.md.
+
+Then do G.1 only: the game tunes its graphics to each computer.
+If the code disagrees with GRAPHICS.md, the code wins. Tell me.
+Do not build a new renderer and do not start G.2.
+
+Tell me your plan in five lines or fewer and wait for my yes.
+```

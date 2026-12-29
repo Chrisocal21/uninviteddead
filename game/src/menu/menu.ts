@@ -1,7 +1,8 @@
 /** The home menu and the pause menu, in the look of the HUD. What they offer is worked out in `rules.ts`. */
 import { PAGES, entries, isPage, saveLine, step, when, type Entry, type Item, type Page } from './rules';
+import { nearestTo, type Button } from '../player/pad';
 
-const HELP = { list: [['Up', ''], ['Down', 'Move'], ['Enter', 'Select']], page: [['Esc', 'Back']] };
+const HELP = { list: [['Up', ''], ['Down', 'Move'], ['Enter', 'Select']], page: [['Esc', 'Back']] }, PADS = { list: [['D-pad', 'Move'], ['A', 'Select']], page: [['D-pad', 'Move and change'], ['A', 'Select'], ['B', 'Back']] };
 /** How things stand, asked for each time the menu opens. */
 export type Now = { hours: number; title: string; more: string; vitals: [string, number][] };
 
@@ -9,7 +10,7 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
   const $ = <T extends HTMLElement = HTMLElement>(q: string) => cover.querySelector<T>(q)!;
   const go = $('#go'), page = $('#page'), title = $('#page h2'), back = $<HTMLButtonElement>('#back'), saved = $('#saved'), help = $('#help'), state = $('#state'), name = $('h1 span');
   const buttons = new Map<Item, HTMLButtonElement>([['play', $<HTMLButtonElement>('#walk')]]);
-  let started = false, open: Page | null = null, sure: Item | null = null, save: number | null = null, now: Now | null = null, list: Entry[] = [], ready = false;
+  let started = false, open: Page | null = null, sure: Item | null = null, save: number | null = null, now: Now | null = null, list: Entry[] = [], ready = false, pad: ((b: Button) => string) | null = null;
 
   const label = () => { for (const e of list) { const b = buttons.get(e.id)!; b.textContent = sure === e.id ? e.sure! : e.label; b.classList.toggle('sure', sure === e.id); } };
   const press = (e: Entry) => {
@@ -40,22 +41,29 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
     const d = line('dl', '', state);
     for (const [what, n] of now.vitals) { const r = line('div', '', d); line('dt', what, r); line('dd', `${Math.round(n)}%`, r).className = n < 25 ? 'low' : ''; }
   };
+  const helps = () => { help.replaceChildren(...(pad ? PADS : HELP)[open ? 'page' : 'list'].flatMap(([k, what]) => { const b = document.createElement('kbd'); b.textContent = pad && k.length === 1 ? pad(k as Button) : k; return [b, what]; })); };
   const show = (to: Page | null, focus = false) => {
-    const was = open; open = to;
-    help.replaceChildren(...HELP[to ? 'page' : 'list'].flatMap(([k, what]) => { const b = document.createElement('kbd'); b.textContent = k; return [b, what]; }));
+    const was = open; open = to; helps();
     page.hidden = !to; cover.classList.toggle('reading', to !== null);
     for (const p of Object.keys(PAGES) as Page[]) { $(`#${p}`).hidden = p !== to; const b = buttons.get(p); if (b) { b.classList.toggle('on', p === to); b.setAttribute('aria-expanded', String(p === to)); } }
     if (to) { title.textContent = PAGES[to]; page.scrollTop = 0; if (focus) back.focus({ preventScroll: true }); } else if (focus) buttons.get(was ?? 'play')?.focus();
   };
   back.addEventListener('click', () => show(null, true));
   // the settings take the keys first while they are asking for one
+  const leave = () => { if (open) show(null, true); else if (sure) { sure = null; label(); } else return false; return true; };
+  const move = (by: number) => { const all = [...go.querySelectorAll('button')]; all[step(all.indexOf(document.activeElement as HTMLButtonElement), by, all.length)].focus({ preventScroll: true }); };
+  /** Another setting, or a little more or less of it. */
+  const change = (e: Element | null, by: number) => {
+    if (e instanceof HTMLInputElement && e.type === 'range') { if (by > 0) e.stepUp(); else e.stepDown(); e.dispatchEvent(new Event('input')); return true; }
+    if (e instanceof HTMLSelectElement) { e.selectedIndex = step(e.selectedIndex, by, e.options.length); e.dispatchEvent(new Event('change')); return true; }
+    return false;
+  };
   window.addEventListener('keydown', (e) => {
     if (cover.classList.contains('gone') || !ready || e.ctrlKey || e.altKey || e.metaKey) return;
-    if (e.code === 'Escape') { if (open) { e.preventDefault(); show(null, true); } else if (sure) { sure = null; label(); } return; }
+    if (e.code === 'Escape') { if (leave()) e.preventDefault(); return; }
     const by = e.code === 'ArrowDown' ? 1 : e.code === 'ArrowUp' ? -1 : 0, at = document.activeElement;
     if (!by || (at !== document.body && !go.contains(at))) return; // a slider or a list keeps its arrows
-    const all = [...go.querySelectorAll('button')]; e.preventDefault();
-    all[step(all.indexOf(at as HTMLButtonElement), by, all.length)].focus();
+    e.preventDefault(); move(by);
   });
   draw(); show(null);
   return {
@@ -68,5 +76,20 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
       now = look(); draw(); cover.classList.remove('gone'); button('play').focus({ preventScroll: true });
     },
     get started() { return started; },
+    /** A controller is in hand, and what its buttons are called. Null: mouse and keyboard. */
+    hands(names: ((b: Button) => string) | null) { pad = names; cover.classList.toggle('pad', !!names); helps(); },
+    /** A button on it, with the menu up. */
+    button(b: Button) {
+      if (!ready) return;
+      const at = document.activeElement, by = b === 'Down' || b === 'Right' ? 1 : -1;
+      if (b === 'B') { if (!leave() && started) on.play(); return; }
+      if (b === 'Menu') { if (started) on.play(); return; }
+      if (!open) { if (b === 'Up' || b === 'Down') move(by); else if (b === 'A') { if (at instanceof HTMLButtonElement && go.contains(at)) at.click(); else button('play').focus({ preventScroll: true }); } return; }
+      if (b === 'A') { if (at instanceof HTMLElement && page.contains(at) && !change(at instanceof HTMLSelectElement ? at : null, 1)) at.click(); return; }
+      if (!/^(Up|Down|Left|Right)$/.test(b) || ((b === 'Left' || b === 'Right') && change(at, by))) return;
+      const all = [...page.querySelectorAll<HTMLElement>('button, input, select, a')].filter((e) => e.offsetParent), box = (e: HTMLElement) => { const r = e.getBoundingClientRect(); return e === back ? { left: r.left, right: r.right, top: -1e5, bottom: -1e5 + 20 } : r; }; // the top line stays put while the rest goes by under it
+      const i = at instanceof HTMLElement && page.contains(at) ? nearestTo(box(at), all.map(box), b) : 0, to = all[i];
+      if (to) { to.focus({ preventScroll: true }); if (to === back) page.scrollTop = 0; else to.scrollIntoView({ block: 'center' }); } else if (b === 'Up' || b === 'Down') page.scrollBy(0, by * 80);
+    },
   };
 }

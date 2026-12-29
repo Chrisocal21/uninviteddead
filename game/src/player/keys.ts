@@ -7,6 +7,7 @@ export const ACTIONS = {
   fire: ['Fire, swing', 'Mouse0', ''], aim: ['Aim', 'Mouse2', ''], bash: ['Hit with the gun', 'KeyV', 'Mouse1'], reload: ['Reload', 'KeyR', ''],
   swap: ['Next weapon', 'WheelDown', 'WheelUp'], pistol: ['Pistol', 'Digit1', ''], shotgun: ['Shotgun', 'Digit2', ''], melee: ['Knife or hatchet', 'Digit3', ''], eat: ['Eat or drink', 'Digit4', ''], medicine: ['Use medicine', 'Digit5', ''],
   search: ['Search, gather, cook, drink, save, sleep, get in the truck', 'KeyG', ''], heal: ['Whatever you need most', 'KeyH', ''], pack: ['Look in your pack', 'Tab', ''], make: ['Make, lay out, roll up a bedroll', 'KeyX', ''], double: ['Show your double', 'KeyB', ''],
+  behind: ['Look behind while you drive', '', ''],
   travel: ['Go to the next place', 'KeyN', ''], later: ['Three hours later', 'KeyT', ''], fly: ['Fly, and land', 'KeyF', ''], speed: ['Speed test', 'F9', ''],
 } as const;
 export type Action = keyof typeof ACTIONS;
@@ -21,23 +22,23 @@ export function refused(code: string): string | null {
   return code === 'Escape' || code === '' ? 'Esc opens the menu.' : null;
 }
 /** Put `code` on an action. Whatever had it before loses it, and is named. An empty code clears the slot. */
-export function rebind(binds: Binds, action: Action, slot: 0 | 1, code: string): { binds: Binds; taken: Action | null } {
-  const next = structuredClone(binds); let taken: Action | null = null;
-  if (code) for (const a of ALL) for (const s of [0, 1] as const) if (next[a][s] === code) { next[a][s] = ''; if (a !== action) taken = a; }
+export function rebind<B extends Partial<Binds>>(binds: B, action: Action, slot: 0 | 1, code: string): { binds: B; taken: Action | null } {
+  const next = structuredClone(binds) as Binds; let taken: Action | null = null;
+  if (code) for (const a of Object.keys(next) as Action[]) for (const s of [0, 1] as const) if (next[a][s] === code) { next[a][s] = ''; if (a !== action) taken = a; }
   next[action][slot] = code;
-  return { binds: next, taken };
+  return { binds: next as unknown as B, taken };
 }
 export const actionOf = (binds: Binds, code: string) => ALL.find((a) => binds[a].includes(code)) ?? null;
 
-/** What was saved, as far as it still makes sense. */
-export function restore(saved: unknown): Binds {
-  const binds = standard();
+/** What was saved, as far as it still makes sense, over how it comes. */
+export function restore<B extends Partial<Binds> = Binds>(saved: unknown, from?: B, no: (code: string) => string | null = refused): B {
+  const usual = from ?? standard(), binds = usual as Binds, ALL = Object.keys(usual) as Action[];
   const got = (saved && typeof saved === 'object' ? saved : null) as Record<string, unknown> | null, seen = new Set<string>();
-  if (!got) return binds;
+  if (!got) return usual as B;
   // the saved keys first, so a newer action's usual key cannot push one of them off
-  for (const a of ALL) { const v = got[a]; if (Array.isArray(v)) binds[a] = [0, 1].map((s) => { const c = v[s]; if (typeof c !== 'string' || !c || refused(c) || seen.has(c)) return ''; seen.add(c); return c; }) as [string, string]; }
+  for (const a of ALL) { const v = got[a]; if (Array.isArray(v)) binds[a] = [0, 1].map((s) => { const c = v[s]; if (typeof c !== 'string' || !c || no(c) || seen.has(c)) return ''; seen.add(c); return c; }) as [string, string]; }
   for (const a of ALL) if (!Array.isArray(got[a])) binds[a] = binds[a].map((c) => (seen.has(c) ? '' : c)) as [string, string];
-  return binds;
+  return usual as B;
 }
 
 const NAMES: Record<string, string> = {

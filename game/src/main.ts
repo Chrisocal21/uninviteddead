@@ -58,6 +58,7 @@ import { deckOf, onDeck, piers, railPush, walls } from './world/solid';
 import { createTown } from './world/town';
 import { wornMaterial } from './world/worn';
 import { Euler, Matrix4, Quaternion, Vector3, type Object3D } from 'three/webgpu';
+import { FIT, Presses, STILL, Steps, Turning, WIRES, aimed as atEye, choose, helpAt, isSony, moving, padName, read, shakeAt, type Hands } from './player/pad';
 import { createHorde, type You } from './zombie/horde';
 import { BITE, HEARD, struck as inLine } from './zombie/mind';
 import { Route } from './zombie/route';
@@ -87,6 +88,8 @@ graphics.value = tier;
 graphics.addEventListener('change', () => { remember('uninvited-dead:graphics', graphics.value); if (menu.started) $('later').textContent = graphics.value === tier ? '' : 'The new graphics start the next time the game loads.'; else location.assign(location.pathname); });
 
 const settings = createSettings($('settings'), $('keys'));
+/** What you last used, for hints that name a button. */
+const hands = { pad: false, sony: false };
 /** Into the world. Set once there is one. */
 let enter = () => {};
 const again = () => location.assign(location.pathname), menu = createMenu(cover, { play: () => enter(), fresh: () => { try { erase(localStorage); } catch { /* nothing was kept */ } again(); }, quit: again });
@@ -192,7 +195,10 @@ async function main() {
   const hint = $('hint'), bag = $('pack'), say2 = (text: string) => { hint.textContent = text; told_ = 2.6; };
   let remedy: ItemId | null = null;
   hudPage($('hud'));
-  const hud = createHud($('hud'), await createMinimap($('hud').querySelector('canvas')!, land, town.object), await createThumbs(renderer, gun.guns)), keyFor = (a: Action) => nameOf(settings.binds[a].find(Boolean) ?? '');
+  const hud = createHud($('hud'), await createMinimap($('hud').querySelector('canvas')!, land, town.object), await createThumbs(renderer, gun.guns)), keyFor = (a: Action) => {
+    if (!hands.pad) return nameOf(settings.binds[a].find(Boolean) ?? '');
+    const code = (binds()[a] ?? settings.pad.foot[a])?.find(Boolean); return code ? padName(code, hands.sony) : '';
+  };
   const needs = new Needs(), day = () => land.clock.day + 1, herds = new Herds({ ...valley, wallPush: (x, z, r) => push(x, z, r) }, land.clock.hour), animals = await createAnimals(herds.animals, valley.heightAt, tier);
   scene.add(animals.object);
   if (saved) { needs.food = saved.food; needs.water = saved.water; needs.energy = saved.energy; saved.beds.forEach((b, i) => { if (beds[i]) Object.assign(beds[i], b); }); }
@@ -241,7 +247,7 @@ async function main() {
     if (key !== about_) { about_ = key; turn_ = 0; }
     if (!list.length) return { hint: none ?? '' };
     const i = turn_ % list.length, c = list[i];
-    return { hint: `${nameOf(settings.binds.search.find(Boolean) ?? '')} to ${c.say}${list.length > 1 ? `. ${nameOf(settings.binds.swap.find(Boolean) ?? '')} for more (${i + 1} of ${list.length})` : ''}${also}`, act: () => { const said = c.act(); if (said) say2(said); } };
+    return { hint: `${keyFor('search')} to ${c.say}${list.length > 1 ? `. ${keyFor('swap')} for more (${i + 1} of ${list.length})` : ''}${also}`, act: () => { const said = c.act(); if (said) say2(said); } };
   };
   const swing = (p: Panel, { opened } = nearest().by) => { opened[p] = !opened[p]; sounds.latch(opened[p]); if (p === 'tailgate') restand(); return ''; };
   /** What you could do to the truck, if you are looking at it from near enough. */
@@ -313,7 +319,7 @@ async function main() {
     fitting = { t, menu: new Fitting(car, pack), eye, way }; easing = EASE; sounds.latch(true);
   };
   const closeFit = () => { if (!fitting) return; const { t } = fitting; fitting = null; easing = EASE; truckViews[trucks.indexOf(t)].view.rig(t.car); fitView.show(null, ''); sounds.latch(false); };
-  const fitHelp = () => { const k = (a: Action) => nameOf(settings.binds[a].find(Boolean) ?? ''), { menu } = fitting!; return `${k('forward')} and ${k('back')} for the slot, ${k('left')} and ${k('right')} for the part${menu.changed ? `. ${k('search')} to ${menu.trying ? 'fit it' : 'take it off'}` : ''}. ${k('leanRight')} to close`; };
+  const fitHelp = () => { const k = keyFor, { menu } = fitting!; return `${k('forward')} and ${k('back')} for the slot, ${k('left')} and ${k('right')} for the part${menu.changed ? `. ${k('search')} to ${menu.trying ? 'fit it' : 'take it off'}` : ''}. ${k('leanRight')} to close`; };
   const fits = () => {
     const { t, menu } = fitting!;
     if (tapped.has('leanRight') || down || t === ride?.t) return closeFit();
@@ -345,8 +351,8 @@ async function main() {
     const at = spot ?? t.car; t.opened.left = true; setTimeout(() => { if (ride?.t !== t && t.opened.left) { t.opened.left = false; sounds.latch(false); restand(); } }, 700);
     friend.out(t.car); quit(); player.place(at.x, at.z, t.car.yaw + Math.PI + turned.yaw, 0); if (!anyhow) easing = EASE; sounds.latch(true);
   };
-  const wiresHelp = () => { const k = (a: Action) => nameOf(settings.binds[a].find(Boolean) ?? ''), w = ride!.wiring!; return w.cranking ? `Hold ${k('search')} until it catches. ${k('leanRight')} to get out` : `${k('left')} and ${k('right')} to choose. Hold ${k('search')} to twist${pack.count('screwdriver') ? ' with the screwdriver' : ''}. ${k('leanRight')} to get out`; };
-  const crashed = (v: number) => { carSounds.thud(v); outside.knock(v); feel.kick(-0.012 * Math.min(6, v), (Math.random() - 0.5) * 0.05); const hard = HARD + tough(ride!.t.car.parts); if (v > hard) struck((v - hard) * 4, 'You crashed'); };
+  const wiresHelp = () => { const k = keyFor, w = ride!.wiring!; return w.cranking ? `Hold ${k('search')} until it catches. ${k('leanRight')} to get out` : `${k('left')} and ${k('right')} to choose. Hold ${k('search')} to twist${pack.count('screwdriver') ? ' with the screwdriver' : ''}. ${k('leanRight')} to get out`; };
+  const crashed = (v: number) => { carSounds.thud(v); shake(Math.min(1, v / 9), 0.4, 180); outside.knock(v); feel.kick(-0.012 * Math.min(6, v), (Math.random() - 0.5) * 0.05); const hard = HARD + tough(ride!.t.car.parts); if (v > hard) struck((v - hard) * 4, 'You crashed'); };
   /** A moment at the wheel, or under it. */
   const riding = (dt: number, forward: number, strafe: number) => {
     const r = ride!, { t, drive } = r, car = t.car;
@@ -368,6 +374,7 @@ async function main() {
     r.bent += ((r.wiring && r.door <= 0 ? 1 : 0) - r.bent) * (1 - Math.exp(-dt * 6));
     const go = r.engine && !down ? forward : 0;
     drive.update(dt, { go, turn: -strafe, brake: !r.engine || down > 0 || on('jump') }, r.engine);
+    if (r.engine && now_ - shook > 90) { const v = shakeAt(drive.speed, drive.under.loose, drive.slip); if (v) { shook = now_; shake(v * 0.5, v, 105); } }
     if (r.engine) r.loud = LOUD.idle + (LOUD.drive - LOUD.idle) * Math.max(Math.abs(go), Math.min(1, Math.abs(drive.speed) / 15));
     if (drive.knocked > 1.5) crashed(drive.knocked); drive.knocked = 0;
     rideTops = climbs(carSolids(car, drive.sits, t.opened));
@@ -391,24 +398,27 @@ async function main() {
     if (!ride) return;
     const { object } = truckViews[trucks.indexOf(ride.t)].view, { turned, bent } = ride; object.updateMatrixWorld(true);
     if (out()) {
+      if (on('behind')) { outside.look(outside.yaw - Math.PI, 0); back_ = true; } else if (back_) { back_ = false; outside.look(outside.yaw, 0); }
       const { drive, t: { car } } = ride, { eye, aim } = outside.update(swayed, { x: car.x, y: drive.y, z: car.z, yaw: car.yaw, speed: drive.speed }, (x, z) => floorAt(x, z, drive.y + 0.7), way);
       camera.position.set(eye.x, eye.y, eye.z); camera.lookAt(aim.x, aim.y, aim.z); turned.yaw = outside.yaw; return;
     }
     camera.position.copy(SEAT).lerp(BENT, bent).applyMatrix4(object.matrixWorld);
-    camera.quaternion.copy(object.quaternion).multiply(faced.setFromEuler(aimed.set(turned.pitch - 0.42 * bent + feel.pitch, Math.PI + turned.yaw + feel.yaw, feel.roll)));
+    camera.quaternion.copy(object.quaternion).multiply(faced.setFromEuler(aimed.set(turned.pitch - 0.42 * bent + feel.pitch, Math.PI + (on('behind') ? Math.PI : turned.yaw) + feel.yaw, feel.roll)));
   };
   /** The time since the last look, and how much of the way between two spots is clear of walls. Trunks are too thin to matter. */
-  let swayed = 0; const bare = { get solids() { return world.solids; }, heightAt: () => -Infinity, trunksNear: () => [] };
+  let swayed = 0, back_ = false; const bare = { get solids() { return world.solids; }, heightAt: () => -Infinity, trunksNear: () => [] };
   const way = (a: Vec, b: Vec) => { const x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, L = Math.hypot(x, y, z) || 1, hit = cast(a, { x: x / L, y: y / L, z: z / L }, L + 0.4, bare); return hit ? Math.max(0, hit.distance - 0.4) / L : 1; };
   /** In the seat, or behind the truck. */
   const swapView = () => { if (!ride || ride.wiring || down) return; outer = !outer; outside.reset(); ride.turned.yaw = ride.turned.pitch = 0; ride.shown = Math.max(ride.shown, 5); easing = EASE; };
+  /** On a controller the one button goes round them all: the seat, close behind, further back. */
+  const nextView = () => { if (outer && ride && !ride.wiring && outside.back < 11) { outside.back = 13; return; } if (outer) outside.back = 8; swapView(); };
   const settle = (dt: number) => {
     if (easing === EASE) { begun.p.copy(was_.p); begun.q.copy(was_.q); }
     if (easing > 0) { easing = Math.max(0, easing - dt); const t = 1 - easing / EASE, k = t * t * (3 - 2 * t); camera.position.lerpVectors(begun.p, camera.position, k); camera.quaternion.slerpQuaternions(begun.q, faced.copy(camera.quaternion), k); }
     was_.p.copy(camera.position); was_.q.copy(camera.quaternion);
   };
   /** The truck, or the animal over your shoulder. These are done at once, and come before anything else there. */
-  const handy = (): Chore | null => { if (fitting) return { hint: '' }; const t = atHand(); if (t && (t.list.length || t.none)) return oneOf(t); if (ride) { const k = (a: Action) => nameOf(settings.binds[a].find(Boolean) ?? ''); if (!ride.wiring && ride.drive.strain > STUCK) return { hint: `Stuck. ${k('search')} to rock it free`, act: () => { if (ride!.drive.free()) { easing = EASE; carSounds.thud(3); } else say2('It will not move'); } }; return { hint: ride.wiring ? '' : ride.shown > 0 ? `${k('forward')} to go, ${k('back')} to brake and back up, ${k('left')} and ${k('right')} to steer, ${k('jump')} for the hand brake, ${k('crouch')} to see it from ${out() ? 'the seat' : 'outside'}` : ride.drive.still ? `${k('leanRight')} to get out, ${k('crouch')} to see it from ${out() ? 'the seat' : 'outside'}` : '' }; } return carry ? { hint: `${nameOf(settings.binds.search.find(Boolean) ?? '')} to set the ${NATURE[carry.kind].name} down`, act: setDown } : null; };
+  const handy = (): Chore | null => { if (fitting) return { hint: '' }; const t = atHand(); if (t && (t.list.length || t.none)) return oneOf(t); if (ride) { const k = keyFor; if (!ride.wiring && ride.drive.strain > STUCK) return { hint: `Stuck. ${k('search')} to rock it free`, act: () => { if (ride!.drive.free()) { easing = EASE; carSounds.thud(3); } else say2('It will not move'); } }; return { hint: ride.wiring ? '' : ride.shown > 0 && hands.pad ? `${padName('RT', hands.sony)} to go, ${padName('LT', hands.sony)} to brake and back up, the left stick to steer, ${k('jump')} for the hand brake, ${k('crouch')} to change the view` : ride.shown > 0 ? `${k('forward')} to go, ${k('back')} to brake and back up, ${k('left')} and ${k('right')} to steer, ${k('jump')} for the hand brake, ${k('crouch')} to see it from ${out() ? 'the seat' : 'outside'}` : ride.drive.still ? `${k('leanRight')} to get out, ${k('crouch')} to see it from ${out() ? 'the seat' : 'outside'}` : '' }; } return carry ? { hint: `${keyFor('search')} to set the ${NATURE[carry.kind].name} down`, act: setDown } : null; };
   /** A dead animal at your feet: one you shot, or one you set down. */
   const downed = (): Offer | null => {
     const shot = herds.fallen(player, 1.9), l = shot ? null : laid.find((q) => Math.hypot(q.x - player.x, q.z - player.z) < 1.7 && Math.abs(q.y - player.y) < 1.2), g: Game | null = shot ?? l ?? null;
@@ -427,7 +437,7 @@ async function main() {
   const rolls: Roll[] = [...(saved?.rolls ?? [])], rollsDrawn = createBedrolls(() => camps.copy('bedroll'), floorAt), picked = new Map<string, number>(Object.entries(saved?.picked ?? {})), soft = undergrowth(land.tiles, WORLD_QUALITY[tier].shrubDensity);
   rollsDrawn.show(rolls); scene.add(rollsDrawn.object);
   const plant_ = (p: Pt) => `${p.x.toFixed(1)},${p.z.toFixed(1)}`, bareNow = (p: Pt) => (picked.get(plant_(p)) ?? 0) > land.clock.hours;
-  const gather = (id: 'branch' | 'fiber', n: number, from: Pt) => { const got = n - pack.add({ id, n }); if (!got) return say2('Your pack is full'); picked.set(plant_(from), land.clock.hours + GROWS); sounds.scuff(); say2(`Took: ${told({ id, n: got })}. ${canMake(pack) ? `${nameOf(settings.binds.make.find(Boolean) ?? '')} to make a bedroll` : `Bedroll: ${makings(pack)}`}`); };
+  const gather = (id: 'branch' | 'fiber', n: number, from: Pt) => { const got = n - pack.add({ id, n }); if (!got) return say2('Your pack is full'); picked.set(plant_(from), land.clock.hours + GROWS); sounds.scuff(); say2(`Took: ${told({ id, n: got })}. ${canMake(pack) ? `${keyFor('make')} to make a bedroll` : `Bedroll: ${makings(pack)}`}`); };
   /** What to say about the last save, on the menu. */
   const lastSave = (hours: number) => { menu.saved(hours); };
   /** Keeps everything, from here. Where you save is where you wake up. */
@@ -442,26 +452,26 @@ async function main() {
   const bedroll = () => {
     if (ride || !free() || using.now || asleep) return;
     if (carry) return say2(`Set the ${NATURE[carry.kind].name} down first`);
-    const mine = rollBy(rolls, player), key = nameOf(settings.binds.make.find(Boolean) ?? '');
+    const mine = rollBy(rolls, player), key = keyFor('make');
     const go = (act: () => void) => { bed_ = null; place_ = null; chore_ = { hint: '', act }; using.start('search'); };
     if (mine) return pack.room('bedroll') ? go(() => { if (!rolls.includes(mine)) return; rolls.splice(rolls.indexOf(mine), 1); pack.add({ id: 'bedroll', n: 1 }); rollsDrawn.show(rolls); sounds.scuff(); const was = home && rollBy([mine], { ...home, y: mine.y }); if (was) home = null; say2(was ? 'Rolled up. You will not wake up here any more' : 'Rolled up'); }) : say2('Your pack is full');
     if (pack.count('bedroll')) {
       const spot = lay(player, rolls, { floorAt: (x, z) => floorAt(x, z, player.y + 0.5), wet: (x, z) => valley.waterDepthAt(x, z) > 0.02 && floorAt(x, z, player.y + 0.5) <= valley.heightAt(x, z), blocked: (x, z, r) => push(x, z, r, player.y) !== null || valley.trunksNear(x, z, r).length > 0 });
       if (typeof spot === 'string') return say2(spot);
-      return go(() => { if (!pack.take('bedroll')) return; rolls.push(spot); rollsDrawn.show(rolls); sounds.scuff(); say2(`${nameOf(settings.binds.search.find(Boolean) ?? '')} at the bedroll to save`); });
+      return go(() => { if (!pack.take('bedroll')) return; rolls.push(spot); rollsDrawn.show(rolls); sounds.scuff(); say2(`${keyFor('search')} at the bedroll to save`); });
     }
     if (!canMake(pack)) return say2(`Bedroll: ${makings(pack)}. Branches from trees, fiber from bushes and ferns`);
     go(() => { if (make(pack)) { sounds.scuff(); say2(`Made a bedroll. ${key} to lay it out`); } else say2('Your pack is full'); });
   };
   const chore = (): Chore | null => {
-    const key = nameOf(settings.binds.search.find(Boolean) ?? ''), prey = downed();
+    const key = keyFor('search'), prey = downed();
     if (prey) return oneOf(prey);
     const fire = campAt('campfire', player);
     if (fire && pack.count('raw')) return { hint: `${key} to cook the meat`, act: () => { let n = 0; while (n < 6 && pack.take('raw')) n++; pack.add({ id: 'cooked', n }); lit.set(fire, land.clock.hours + 1); camps.burn(fire, true); sounds.scuff(); say2(`Cooked: ${told({ id: 'cooked', n })}`); } };
     const own = rollBy(rolls, player);
     if (own || campAt('bedroll', player, 1.3) || bedNear(insides, player)) {
       if (horde.all.some((k) => k.here && k.mind.state !== 'dead' && (k.mind.state !== 'wander' || Math.hypot(k.walker.x - player.x, k.walker.z - player.z) < 22))) return { hint: 'You cannot rest with the dead so close' };
-      if (!sleepy(land.clock.hour)) return { hint: `${key} to save here${own ? `. ${nameOf(settings.binds.make.find(Boolean) ?? '')} to roll it up` : ''}`, act: () => { if (save()) { sounds.scuff(); say2('Saved. You will wake up here'); } } };
+      if (!sleepy(land.clock.hour)) return { hint: `${key} to save here${own ? `. ${keyFor('make')} to roll it up` : ''}`, act: () => { if (save()) { sounds.scuff(); say2('Saved. You will wake up here'); } } };
       return { hint: `${key} to sleep until morning and save`, act: () => { asleep = 1.8; $('sleep').classList.add('on'); } };
     }
     const wx = player.x - Math.sin(player.yaw) * 1.1, wz = player.z - Math.cos(player.yaw) * 1.1;
@@ -503,7 +513,7 @@ async function main() {
   };
   const patched = () => { if (remedy && pack.take(remedy)) { health = Math.min(100, health + (item(remedy).heals ?? 0)); needs.take(item(remedy)); say2(`${!eaten(remedy) ? 'Used' : ITEMS[remedy].kind === 'water' ? 'Drank' : 'Ate'}: ${ITEMS[remedy].name}`); } remedy = null; };
   const tend = (b: Bed, key: string) => {
-    const job = jobAt(b), crop = seed(), other = pack.seeds().length > 1 ? `. ${nameOf(settings.binds.swap.find(Boolean) ?? '')} for other seeds` : '';
+    const job = jobAt(b), crop = seed(), other = pack.seeds().length > 1 ? `. ${keyFor('swap')} for other seeds` : '';
     if (job === 'plant') return crop ? `${key} to plant ${CROPS[crop].name}${other}` : 'Empty planter. You need seeds';
     const { name } = CROPS[b.crop!];
     return job === 'pick' ? `${key} to pick the ${name}` : job === 'water' ? `${key} to water the ${name}` : `${name[0].toUpperCase()}${name.slice(1)}, about ${hoursLeft(b)} hours to go`;
@@ -516,7 +526,7 @@ async function main() {
     const { food, water, energy, winded } = needs, { hour } = land.clock;
     hud.update(dt, {
       yaw: player.yaw, x: player.x, y: player.y, z: player.z, health, energy, winded, food, water, day: day(), hour,
-      slots: () => hotbar(pack, { held: arms.id, health, food, water, using: using.now && using.now.what !== 'search' ? remedy : null }), keys: (['pistol', 'shotgun', 'melee', 'eat', 'medicine'] as const).map(keyFor),
+      slots: () => hotbar(pack, { held: arms.id, health, food, water, using: using.now && using.now.what !== 'search' ? remedy : null }), keys: hands.pad ? ([ride ? 'melee' : 'swap', ride ? 'melee' : 'swap', 'melee', 'eat', 'medicine'] as const).map((a) => padName((ride ? settings.pad.truck : settings.pad.foot)[a]?.find(Boolean) ?? '', hands.sony, true)) : (['pistol', 'shotgun', 'melee', 'eat', 'medicine'] as const).map(keyFor),
       task: goal, friend: friend.mind.met ? { x: friend.walker.x, y: friend.walker.y, z: friend.walker.z, hurt: friend.mind.down !== null || friend.mind.health < 35 } : null,
       rounds: ride ? `${Math.round(Math.abs(ride.drive.speed) * 2.237)} mph` : !isGun(arms.id) ? MELEE[arms.id].name : arms.reloading !== null ? 'Reloading' : [arms.ammo[arms.id], arms.spare[arms.id]],
     });
@@ -525,9 +535,9 @@ async function main() {
     told_ = Math.max(0, told_ - dt);
     const now = fly || down || using.now || asleep ? null : handy(), cell = now?.act ? atHand()?.cell : undefined;
     { const by = cell === undefined || filming() ? null : nearest().by; truckViews.forEach((v, i) => v.bed.point(trucks[i] === by ? cell! : null)); }
-    if (!told_) { const key = nameOf(settings.binds.search.find(Boolean) ?? ''), body = now ? null : horde.fallen(player, 1.7), here = now || body ? null : spot(), box = now || body || here ? null : bed(), text = fly || down || using.now ? '' : now ? now.hint : body ? `${key} to search` : here ? `${key} to search ${SPOTS[here.spot!].name}` : box ? tend(box, key) : asleep ? '' : chore()?.hint ?? ''; if (hint.textContent !== text) hint.textContent = text; }
+    if (!told_) { const key = keyFor('search'), body = now ? null : horde.fallen(player, 1.7), here = now || body ? null : spot(), box = now || body || here ? null : bed(), text = fly || down || using.now ? '' : now ? now.hint : body ? `${key} to search` : here ? `${key} to search ${SPOTS[here.spot!].name}` : box ? tend(box, key) : asleep ? '' : chore()?.hint ?? ''; if (hint.textContent !== text) hint.textContent = text; }
     const open = on('pack');
-    if (bag.hidden === open) { bag.hidden = !open; const h = document.createElement('h2'); h.textContent = `Pack, ${pack.stacks.length} of ${PLACES}`; bag.replaceChildren(h, ...(pack.stacks.length ? pack.stacks.map(told) : ['Empty']).map((t) => { const p = document.createElement('p'); p.textContent = t; return p; })); if (!pack.count('bedroll')) { const p = document.createElement('p'); p.className = 'make'; p.textContent = canMake(pack) ? `${nameOf(settings.binds.make.find(Boolean) ?? '')} to make a bedroll` : `Bedroll: ${makings(pack)}`; bag.append(p); } }
+    if (bag.hidden === open) { bag.hidden = !open; const h = document.createElement('h2'); h.textContent = `Pack, ${pack.stacks.length} of ${PLACES}`; bag.replaceChildren(h, ...(pack.stacks.length ? pack.stacks.map(told) : ['Empty']).map((t) => { const p = document.createElement('p'); p.textContent = t; return p; })); if (!pack.count('bedroll')) { const p = document.createElement('p'); p.className = 'make'; p.textContent = canMake(pack) ? `${keyFor('make')} to make a bedroll` : `Bedroll: ${makings(pack)}`; bag.append(p); } }
   };
   // the stragglers
   const route = new Route((x, z) => {
@@ -536,7 +546,7 @@ async function main() {
   });
   const clear = (a: Vec, b: Vec) => { const x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, L = Math.hypot(x, y, z) || 1; return !cast(a, { x: x / L, y: y / L, z: z / L }, L - 0.3, world); };
   let health = saved?.health ?? 100, calm = 0, down = 0, shotNow = false;
-  const struck = (bite: number, end: string) => { if (asleep) return; using.stop(); closeFit(); ride?.wiring?.stop(); health -= bite; calm = 0; sounds.thump(); feel.kick(-0.07, (Math.random() - 0.5) * 0.16); if (health <= 0 && !down) { down = 3; sign(end); } };
+  const struck = (bite: number, end: string) => { if (asleep) return; using.stop(); closeFit(); ride?.wiring?.stop(); health -= bite; calm = 0; sounds.thump(); shake(0.75, 0.5, 200); feel.kick(-0.07, (Math.random() - 0.5) * 0.16); if (health <= 0 && !down) { down = 3; sign(end); } };
   const you: You = { x: 0, y: 0, z: 0, eye: camera.position, facing: ahead, loud: 0, down: false };
   const horde = await createHorde({
     ground: groundFor, under: groundFor(() => player, false), route, open: clear,
@@ -592,6 +602,7 @@ async function main() {
   const fire = () => {
     shotNow = true;
     if (!isGun(arms.id)) return;
+    shake(arms.id === 'pistol' ? 0.5 : 1, 0.4, arms.id === 'pistol' ? 90 : 150);
     const stats = GUNS[arms.id], stray = strayNow(), hits = Array.from({ length: stats.pellets }, () => {
       const d = scatter(ahead, stray, Math.random), hit = cast(camera.position, d, stats.range, world), far = stats.range, them = horde.hit(camera.position, d, hit?.distance ?? far), wild = herds.hit(camera.position, d, them?.distance ?? hit?.distance ?? far);
       if (wild) { const at = camera.position.clone().addScaledVector(new Vector3(d.x, d.y, d.z), wild.distance); effects.body(at); herds.strike(wild.animal, stats.damage, player); return { hit: null, end: at }; }
@@ -645,7 +656,7 @@ async function main() {
       if (what === 'shot') { sounds[arms.id === 'pistol' ? 'shot' : 'shotgun'](); fire(); }
       if (what === 'swing') { sounds.swing(); needs.spend(SWUNG); }
       if (what === 'bash') strike();
-      if (what === 'dry') { sounds.dryClick(); if (isGun(arms.id) && !arms.spare[arms.id]) say2(arms.ammo.pistol + arms.spare.pistol + arms.ammo.shotgun + arms.spare.shotgun ? 'Empty. Try the other gun' : `Out of rounds. ${nameOf(settings.binds.bash.find(Boolean) ?? '')} to hit`); }
+      if (what === 'dry') { sounds.dryClick(); if (isGun(arms.id) && !arms.spare[arms.id]) say2(arms.ammo.pistol + arms.spare.pistol + arms.ammo.shotgun + arms.spare.shotgun ? 'Empty. Try the other gun' : `Out of rounds. ${keyFor('bash')} to hit`); }
       if (what === 'reload') sounds.reloadOut();
       if (what === 'loaded') sounds.reloadIn();
     }
@@ -660,6 +671,9 @@ async function main() {
     const gap = `${Math.round((Math.tan(strayNow()) / Math.tan((camera.fov * Math.PI) / 360)) * (canvas.clientHeight / 2)) + 8}px`;
     if (dot.style.getPropertyValue('--gap') !== gap) dot.style.setProperty('--gap', gap);
   };
+  /** The controller: what it is doing, what its buttons mean, and whether it is what you came in with. */
+  let sticks: Hands = STILL, padIn = false, viaPad = false, dash = false, menuHeld = false, seat_ = 'foot', looked_ = 0, now_ = 0, shook = 0;
+  const presses = new Presses(), steps = new Steps(), turning = new Turning(), locked = () => document.pointerLockElement === canvas, playing = () => padIn || locked();
   const feel = new Feel(), ambience = createAmbience(land);
   let fly: FreeFly | null = null;
   const sign = (text: string) => { place.textContent = text; place.classList.remove('show'); void place.offsetWidth; place.classList.add('show'); };
@@ -683,20 +697,21 @@ async function main() {
 
   const pace = pacing({ renderer, min: WORLD_QUALITY[tier].minScale, tier, measure: false, done: gpuDone(renderer), remember: () => {}, label: () => {} });
   const meter = fpsMeter({ tier, canvas, scale: () => pace.scale, chip: [adapter.info.vendor, adapter.info.architecture, adapter.info.description].filter(Boolean).join(' ') || 'unknown' });
-  const keys = new Set<string>(), turn = { yaw: 0, pitch: 0 }, playing = () => document.pointerLockElement === canvas, stance = new Stance();
+  const keys = new Set<string>(), turn = { yaw: 0, pitch: 0 }, stance = new Stance();
   /** Pressed since the last frame, and what stays on until pressed again. */
   const tapped = new Set<Action>(), stays = { aim: false, lean: 0 };
-  const on = (a: Action) => settings.binds[a].some((c) => c !== '' && keys.has(c));
+  const on = (a: Action) => settings.binds[a].some((c) => c !== '' && keys.has(c)) || presses.held.has(a);
   let placed = START;
   const release = () => { keys.clear(); tapped.clear(); stays.aim = false; stays.lean = 0; };
-  const press = (code: string) => {
-    const a = actionOf(settings.binds, code);
-    if (!a) return;
+  const press = (code: string) => { const a = actionOf(settings.binds, code); if (a) does(a, code); };
+  /** `code`: the key it came from, or nothing from a controller. */
+  const does = (a: Action, code = '') => {
     tapped.add(a);
     if (fitting) return; // the vehicle menu has the keys
     if (a === 'leanRight' && ride) return getOut();
     if (a === 'swap' && ride?.wiring) return ride.wiring.move(1);
-    if (a === 'crouch' && ride) return swapView();
+    if (a === 'crouch' && ride) return code ? swapView() : nextView();
+    if (a === 'run' && !code) dash = !dash;
     if (a === 'swap' && out() && code.startsWith('Wheel')) return outside.zoom(code === 'WheelDown' ? 1 : -1);
     if (a === 'double' && ride) return;
     if (a === 'fire') wants.fire = true;
@@ -720,24 +735,80 @@ async function main() {
   window.addEventListener('keydown', (e) => {
     if (settings.binds.speed.includes(e.code) && e.code) { e.preventDefault(); if (!e.repeat) meter.test(); return; }
     if (!playing()) return;
+    if (e.code === 'Escape') { e.preventDefault(); return pause(); } // only without the mouse: with it, the browser lets go by itself
+    byHand(false);
     if (!e.ctrlKey && !e.metaKey) e.preventDefault(); // Tab, Alt, F1 and the like belong to the game while it has the mouse
     keys.add(e.code);
     if (!e.repeat) press(e.code);
   });
   window.addEventListener('keyup', (e) => keys.delete(e.code));
-  window.addEventListener('blur', release);
-  document.addEventListener('mousedown', (e) => { if (playing()) { e.preventDefault(); keys.add(`Mouse${e.button}`); press(`Mouse${e.button}`); } });
+  window.addEventListener('blur', () => { release(); if (padIn && !locked()) pause(); });
+  document.addEventListener('mousedown', (e) => { if (playing() && !locked()) { byHand(false); wake(); void canvas.requestPointerLock()?.catch?.(() => {}); return; } if (playing()) { byHand(false); e.preventDefault(); keys.add(`Mouse${e.button}`); press(`Mouse${e.button}`); } });
   document.addEventListener('mouseup', (e) => { keys.delete(`Mouse${e.button}`); if (playing()) e.preventDefault(); });
   document.addEventListener('contextmenu', (e) => { if (playing()) e.preventDefault(); });
   let wheeled = 0;
   document.addEventListener('wheel', (e) => { if (playing() && e.deltaY && e.timeStamp - wheeled > 250) { wheeled = e.timeStamp; press(e.deltaY > 0 ? 'WheelDown' : 'WheelUp'); } }, { passive: true });
   document.addEventListener('mousemove', (e) => {
-    if (!playing() || fitting) return;
+    if (!locked() || !playing() || fitting) return;
+    if (Math.abs(e.movementX) + Math.abs(e.movementY) > 6) byHand(false);
     const { mouse, aimMouse } = settings.ways, speed = LOOK * mouse * (fly ? 1 : 1 + (aimMouse - 1) * gun.aim());
-    if (fly) { turn.yaw -= e.movementX * speed; turn.pitch -= e.movementY * speed; } else if (out()) outside.look(e.movementX * speed, e.movementY * speed); else if (ride) { const { turned } = ride; turned.yaw = Math.max(-2.5, Math.min(2.5, turned.yaw - e.movementX * speed)); turned.pitch = Math.max(-1.1, Math.min(1.1, turned.pitch - e.movementY * speed)); } else player.look(e.movementX * speed, e.movementY * speed);
+    turnBy(e.movementX * speed, e.movementY * speed);
   });
-  document.addEventListener('pointerlockchange', () => { release(); if (playing()) begin(); turnOver(!playing()); menu.playing(playing(), () => { const t = goal(); return { hours: land.clock.hours, title: t?.title ?? '', more: t?.more ?? '', vitals: [['Health', health], ['Energy', needs.energy], ['Food', needs.food], ['Water', needs.water]] }; }); });
-  enter = () => { void ambience.resume(); sounds.wake(); carSounds.wake(); void canvas.requestPointerLock()?.catch?.(() => { say.textContent = 'Not yet. Try again in a second.'; setTimeout(() => { say.textContent = ''; }, 1500); }); }; // refused for a moment after Esc
+  /** Look that far right and down (radians). */
+  const turnBy = (x: number, y: number) => {
+    if (fly) { turn.yaw -= x; turn.pitch -= y; } else if (out()) outside.look(x, y); else if (ride) { const { turned } = ride; turned.yaw = Math.max(-2.5, Math.min(2.5, turned.yaw - x)); turned.pitch = Math.max(-1.1, Math.min(1.1, turned.pitch - y)); } else player.look(x, y);
+  };
+  /** Playing does not need the mouse with a controller in hand. */
+  let was = false;
+  const shift = () => { if (playing() === was) return; was = !was; presses.spend(sticks.down); steps.spend(); menuHeld = sticks.down.has('Menu'); release(); dash = false; say.textContent = ''; canvas.style.cursor = was ? 'none' : ''; if (playing()) begin(); turnOver(!playing()); menu.playing(playing(), () => { const t = goal(); return { hours: land.clock.hours, title: t?.title ?? '', more: t?.more ?? '', vitals: [['Health', health], ['Energy', needs.energy], ['Food', needs.food], ['Water', needs.water]] }; }); };
+  document.addEventListener('pointerlockchange', () => { if (!locked()) padIn = false; shift(); });
+  const pause = () => { padIn = false; if (locked()) document.exitPointerLock(); shift(); };
+  const wake = () => { void ambience.resume(); sounds.wake(); carSounds.wake(); };
+  const byHand = (pad: boolean, sony = hands.sony) => { if (pad === hands.pad && sony === hands.sony) return; Object.assign(hands, { pad, sony }); settings.maker(sony); menu.hands(pad ? (b) => padName(b, sony) : null); };
+  /** Browsers keep the sound off until the page has been clicked or a key pressed, and a controller does not count everywhere. */
+  window.addEventListener('keydown', () => { if (padIn) wake(); });
+  const quietYet = () => navigator.userActivation?.hasBeenActive === false;
+  let last_ = -1, buzzer: GamepadHapticActuator | null = null;
+  const shake = (strong: number, weak: number, ms: number) => { if (!buzzer || !hands.pad || settings.ways.shake === 'off' || !playing()) return; try { void buzzer.playEffect('dual-rumble', { duration: ms, startDelay: 0, strongMagnitude: Math.min(1, strong), weakMagnitude: Math.min(1, weak) })?.catch(() => {}); } catch { /* this one cannot */ } };
+  /** The buttons as they are now: on foot, aiming, at the wheel, under it, or at the vehicle menu. */
+  const binds = () => (fitting ? FIT : ride ? (ride.wiring ? WIRES : settings.pad.truck) : on('aim') ? atEye(settings.pad.foot) : settings.pad.foot), seatOf = () => (fitting ? 'fit' : ride ? (ride.wiring ? 'wires' : 'truck') : 'foot');
+  const padding = (dt: number, now: number) => {
+    now_ = now;
+    const p = choose(navigator.getGamepads?.() ?? [], last_);
+    if (!p) { if (last_ >= 0) { last_ = -1; buzzer = null; sticks = STILL; presses.spend(new Set()); dash = false; if (padIn) { pause(); say.textContent = 'The controller is not connected.'; } byHand(false); } return; }
+    last_ = p.index; buzzer = p.vibrationActuator ?? null;
+    sticks = read(p, settings.ways.dead);
+    const { down } = sticks; if (moving(sticks)) byHand(true, isSony(p.id));
+    if (!playing()) { // the menu has it
+      const wants = settings.wants();
+      if (wants === 'button') { const code = presses.code(dt, down); if (code) { settings.give(code); presses.spend(down); steps.spend(); } return; }
+      const all = presses.fresh(down).filter((b) => !/^(Up|Down|Left|Right)$/.test(b)), way = steps.update(dt, sticks); if (way) all.push(way);
+      if (wants === 'key') { if (all.length) settings.stop(); return; }
+      if (Math.abs(sticks.look.y) > 0.2) $('page').scrollBy(0, sticks.look.y * 900 * dt);
+      viaPad = true; for (const b of all) menu.button(b); viaPad = false;
+      if (settings.wants()) presses.spend(down);
+      return;
+    }
+    if (down.has('Menu') && !menuHeld) { menuHeld = true; return pause(); }
+    menuHeld = down.has('Menu');
+    const seat = seatOf(); if (seat !== seat_) { seat_ = seat; presses.spend(down); steps.spend(); dash = false; }
+    for (const a of presses.update(dt, down, binds())) { does(a); if (!playing() || seatOf() !== seat) return; } // in or out: the rest is for the next look
+    if (seat === 'fit' || seat === 'wires') { // the stick goes through them as well; the arrows were taken above
+      const way = steps.update(dt, { ...sticks, down: new Set() }); if (way) tapped.add(({ Up: 'forward', Down: 'back', Left: 'left', Right: 'right' } as const)[way as 'Up']);
+      if (seat === 'fit') return;
+    }
+    if (dash && !on('run') && (sticks.move.y > -0.5 || on('aim') || on('fire') || tapped.has('crouch') || tapped.has('crawl'))) dash = false;
+    // looking round
+    const { ways } = settings, foot = seat === 'foot' && !fly; let help = 1;
+    if (foot && ways.help === 'on' && isGun(arms.id) && (sticks.look.x || sticks.look.y)) {
+      let near: Vec | null = null;
+      for (const one of horde.all) { if (!one.here || one.mind.state === 'dead') continue; const x = one.head.x - camera.position.x, y = one.head.y - 0.3 - camera.position.y, z = one.head.z - camera.position.z, far = Math.hypot(x, y, z) || 1, h = helpAt(Math.acos(Math.min(1, (x * ahead.x + y * ahead.y + z * ahead.z) / far)), far); if (h < help) { help = h; near = one.head; } }
+      if (near && !clear(camera.position, near)) help = 1; // not through a wall
+    }
+    const by = turning.update(dt, sticks.look, { speed: ways.stick, aimSpeed: ways.aimStick, aim: foot ? gun.aim() : 0, help, flip: ways.flip === 'on' });
+    if (by.x || by.y) { turnBy(by.x * dt, by.y * dt); looked_ = 0; } else if (seat === 'truck' && hands.pad && !out() && (looked_ += dt) > 1 && Math.abs(ride!.drive.speed) > 2) { const { turned } = ride!, k = Math.exp(-dt * 4); turned.yaw *= k; turned.pitch *= k; } // eyes back on the road
+  };
+  enter = () => { wake(); if (viaPad) { padIn = true; shift(); if (quietYet()) say2('Click, or press any key, to turn the sound on'); return; } void canvas.requestPointerLock()?.catch?.(() => { say.textContent = 'Not yet. Try again in a second.'; setTimeout(() => { say.textContent = ''; }, 1500); }); }; // refused for a moment after Esc
 
   const axis = (plus: Action, minus: Action) => Number(on(plus)) - Number(on(minus));
   /** How far there is room to lean this way, 0 to 1. */
@@ -805,8 +876,11 @@ async function main() {
   renderer.setAnimationLoop((now: number) => {
     const t0 = performance.now(), dt = Math.min(0.1, Math.max(0, now - last) / 1000);
     last = now;
-    meter.frame(now);
-    const forward = axis('forward', 'back'), strafe = axis('right', 'left'), fast = on('run'), { ways } = settings;
+    meter.frame(now); padding(dt, now);
+    const most = (a: number, b: number) => (Math.abs(b) > Math.abs(a) ? b : a), wheel = ride !== null && !ride.wiring, still_ = !playing() || fitting !== null || ride?.wiring;
+    let forward = most(axis('forward', 'back'), still_ ? 0 : wheel ? sticks.right - sticks.left : -sticks.move.y), strafe = most(axis('right', 'left'), still_ ? 0 : wheel ? sticks.move.x * (0.55 + 0.45 * Math.abs(sticks.move.x)) : sticks.move.x);
+    if (dash && !ride) { const n = Math.hypot(forward, strafe) || 1; forward /= n; strafe /= n; } // a run is a run, however far the stick is pushed
+    const fast = on('run') || dash, { ways } = settings;
     if (fly) {
       const n = Math.max(1, Math.hypot(forward, strafe));
       fly.update(dt, { move: { x: strafe / n, y: axis('jump', 'crouch'), z: forward / n }, look: { ...turn }, fast, toggleWalk: false }, valley);
@@ -825,7 +899,7 @@ async function main() {
       // firing, aiming, or hitting out breaks a run for a moment
       still = wants.fire || early > 0 || wants.aim || arms.bashing !== null || wants.bash ? 0.35 : Math.max(0, still - dt);
       const laden = carry !== null && carry.kind !== 'rabbit', run = fast && forward > 0 && still <= 0 && !down && !needs.winded && !laden;
-      const jump = stance.update({ crouch: tapped.has('crouch'), crawl: tapped.has('crawl'), jump: tapped.has('jump'), run, crouchHeld: on('crouch') }, ways.crouch === 'hold'), way = ways.lean === 'press' ? stays.lean : axis('leanRight', 'leanLeft');
+      const jump = stance.update({ crouch: tapped.has('crouch'), crawl: tapped.has('crawl'), jump: tapped.has('jump'), run, crouchHeld: on('crouch') }, ways.crouch === 'hold' && !hands.pad), way = ways.lean === 'press' ? stays.lean : axis('leanRight', 'leanLeft');
       if (tapped.has('jump')) leaping = jump; else if (!on('jump')) leaping = false; // held on, it catches a ledge in the air
       const climbed = player.climbing, stood = player.grounded;
       player.update(dt, { forward: down ? 0 : feel.forward, strafe: down ? 0 : feel.strafe, run, crouch: stance.mode === 'crouch' || down > 0, crawl: stance.mode === 'crawl', jump: leaping && !down && !laden, lean: down || !way ? 0 : way * Math.min(1, room(way)), slow: laden ? 1 : gun.aim() });
