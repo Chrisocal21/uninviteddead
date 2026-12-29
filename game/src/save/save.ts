@@ -7,7 +7,7 @@ import { ITEMS, type ItemId, type Stack } from '../loot/loot';
 export type Spot = { x: number; z: number; yaw: number };
 export type Save = {
   v: 1; /** Game hours since midnight before the first day. */ hours: number; /** Where you slept: you start here, and wake up here. */ home: Spot;
-  health: number; food: number; water: number; pack: Stack[]; held: HeldId; ammo: Record<GunId, number>;
+  health: number; food: number; water: number; energy: number; pack: Stack[]; held: HeldId; ammo: Record<GunId, number>;
   /** In the order the garden has them. */ beds: { wet: number; crop: CropId | null; grown: number }[];
   rolls: Roll[]; /** Places looked through, and what was left there. */ looked: Record<string, Stack[]>; /** Trees and bushes picked, and the hour they have more. */ picked: Record<string, number>;
 };
@@ -26,7 +26,7 @@ export function restore(kept: unknown): Save | null {
   if (!home || typeof s.hours !== 'number' || !Number.isFinite(s.hours) || s.hours < 0) return null;
   const ammo = bag(s.ammo);
   return {
-    v: 1, hours: s.hours, home, health: num(s.health, 100, 1, 100), food: num(s.food, 80, 0, 100), water: num(s.water, 80, 0, 100),
+    v: 1, hours: s.hours, home, health: num(s.health, 100, 1, 100), food: num(s.food, 80, 0, 100), water: num(s.water, 80, 0, 100), energy: num(s.energy, 100, 0, 100),
     pack: stacks(s.pack), held: HELD_IDS.includes(s.held as HeldId) ? (s.held as HeldId) : 'pistol',
     ammo: Object.fromEntries(GUN_IDS.map((g) => [g, Math.floor(num(ammo[g], 0, 0, GUNS[g].magazine))])) as Record<GunId, number>,
     beds: list(s.beds).map((b) => { const { wet, crop, grown } = bag(b), c = has(CROPS, crop) ? crop : null; return { wet: num(wet, 0, 0, 1), crop: c, grown: c ? num(grown, 0, 0, CROPS[c].ripe) : 0 }; }),

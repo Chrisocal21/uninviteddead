@@ -18,6 +18,8 @@
 | Hands, `generic-hand` from WebXR Input Profiles, by way of Zombie Siege | Amazon | github.com/immersive-web/webxr-input-profiles | MIT, `licenses/hands-LICENSE.txt` |
 | Worn building textures (`game/public/assets/buildings/textures`), threejs-worldgen (commit `625146f`), weathered for Open Most Days | AskAlice | github.com/AskAlice/threejs-worldgen | Apache 2.0, `licenses/threejs-worldgen-LICENSE.txt` |
 | Building kit and worn material code, from Open Most Days | Probably Fine Studios | this studio | Ours |
+| Roboto Condensed, the HUD's letters (`game/public/assets/fonts/roboto-condensed.woff2`, from npm `@fontsource-variable/roboto-condensed` 6.0.1, unchanged) | The Roboto Project Authors | github.com/googlefonts/roboto-classic | OFL 1.1, `licenses/roboto-condensed-OFL.txt` |
+| The small model behind the round map, from Open Most Days (`game/src/map/model.ts`); energy numbers from Least Concern | Probably Fine Studios | this studio | Ours |
 | Pistol, shotgun, gun handling, effects and generated gun sounds, from Zombie Siege | Probably Fine Studios | this studio | Ours |
 | Camp gear: campfire, grate, tripod, pot, pan, bedroll, chest, table (`game/public/assets/props/*.glb`) | Probably Fine Studios | made by Chris with Meshy on a paid plan (confirmed Dec 28, 2026) | Ours, no credit needed |
 | Hatchet, hunting knife, stone knife (`game/public/assets/weapons/*.glb`) | Probably Fine Studios | made by Chris with Meshy on a paid plan (confirmed Dec 28, 2026) | Ours, no credit needed |

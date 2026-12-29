@@ -1,11 +1,20 @@
 /** The day and what it asks of you: food, water, sleep, and how many of the dead are about. Pure rules. An hour here is a game hour: one real minute. */
 /** Hours from full to empty. */
 export const FED = 30, WATERED = 20;
+/** Energy: seconds of running from full to nothing, and of rest from nothing to full (Least Concern's). A jump or a climb, and a swing, cost this much. */
+export const RUNS = 170, RESTS = 420, LEAP = 2.5, SWUNG = 1.5;
+/** Out of breath, you cannot run again until you have this much back. */
+export const BREATH = 6;
 /** Asleep you need this much of what you need awake. */
 const ASLEEP = 0.4;
 export class Needs {
   /** 0 to 100. */
-  food = 80; water = 80;
+  food = 80; water = 80; energy = 100;
+  /** Ran until nothing was left, and still getting your breath back. */
+  winded = false;
+  /** `dt` seconds go by, running or not. Hungry or thirsty, you get your breath back at half the rate. */
+  breathe(dt: number, running: boolean) { this.spend(running ? (dt * 100) / RUNS : (-dt * 100) / RESTS / (Math.min(this.food, this.water) < 20 ? 2 : 1)); }
+  spend(n: number) { this.energy = Math.min(100, Math.max(0, this.energy - n)); if (this.energy <= 0) this.winded = true; else if (this.energy >= BREATH) this.winded = false; }
   pass(hours: number, asleep = false) { const k = Math.max(0, hours) * 100 * (asleep ? ASLEEP : 1); this.food = Math.max(0, this.food - k / FED); this.water = Math.max(0, this.water - k / WATERED); }
   take(what: { feeds?: number; wets?: number }) { this.food = Math.min(100, this.food + (what.feeds ?? 0)); this.water = Math.min(100, this.water + (what.wets ?? 0)); }
   /** Health a second when nothing has hurt you for a while: slow when you are low on either, and below nothing when you have run out. */
@@ -19,5 +28,5 @@ export const MORNING = 6;
 export const MOST = 12;
 export const crowd = (hour: number, day: number) => (isNight(hour) ? Math.min(MOST, 7 + day) : 5);
 export const runners = (hour: number, day: number) => (isNight(hour) ? Math.min(0.6, 0.3 + 0.05 * day) : 0.12);
-/** 14.5 is 2:30 pm. */
-export const clockText = (hour: number) => { const m = Math.floor(hour * 60 + 1e-6) % 1440, h = Math.floor(m / 60); return `${h % 12 || 12}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
+/** 14.5 is 14:30. */
+export const clockText = (hour: number) => { const m = Math.floor(hour * 60 + 1e-6) % 1440; return [Math.floor(m / 60), m % 60].map((n) => String(n).padStart(2, '0')).join(':'); };

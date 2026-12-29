@@ -14,7 +14,7 @@ import { PLOTS } from '../src/world/concrete';
 describe('the day', () => {
   it('has a night you can sleep through, and wakes you in the light', () => { expect([12, 20, 21, 0, 4, 5].map(isNight)).toEqual([false, false, true, true, true, false]); expect(sleepy(19)).toBe(true); expect(sleepy(12)).toBe(false); expect(isNight(MORNING)).toBe(false); for (let h = 0; h < 24; h += 0.25) if (isNight(h)) expect(sleepy(h)).toBe(true); });
   it('brings more of the dead at night, and a few more every night', () => { expect(crowd(12, 1)).toBeLessThan(crowd(23, 1)); expect(crowd(23, 2)).toBeGreaterThan(crowd(23, 1)); expect(crowd(23, 99)).toBe(MOST); expect(crowd(12, 99)).toBe(crowd(12, 1)); expect(runners(23, 1)).toBeGreaterThan(runners(12, 1)); expect(runners(23, 99)).toBeLessThan(0.7); });
-  it('reads the clock', () => { expect([0, 6.5, 12, 14.5, 23.999].map(clockText)).toEqual(['12:00 am', '6:30 am', '12:00 pm', '2:30 pm', '11:59 pm']); });
+  it('reads the clock', () => { expect([0, 6.5, 12, 14.5, 23.999].map(clockText)).toEqual(['00:00', '06:30', '12:00', '14:30', '23:59']); });
 });
 describe('food and water', () => {
   it('run down, slower asleep, and stop at nothing', () => { const n = new Needs(), s = new Needs(); n.pass(6); s.pass(6, true); expect(n.food).toBeCloseTo(80 - 600 / FED); expect(n.water).toBeCloseTo(80 - 600 / WATERED); expect(s.food).toBeGreaterThan(n.food); n.pass(500); expect([n.food, n.water]).toEqual([0, 0]); });
