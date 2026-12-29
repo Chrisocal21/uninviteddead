@@ -1,0 +1,55 @@
+/** What the HUD shows, worked out from what is really so. Pure rules, no page. */
+import { makings, canMake } from '../camp/bedroll';
+import { GUN_IDS, MELEE_IDS, isGun, type HeldId } from '../gun/rules';
+import { sleepy } from '../life/needs';
+import { ITEMS, eaten, item, type ItemId, type Pack } from '../loot/loot';
+
+/** Which way you face, in degrees: 0 north, 90 east. North is -z, and a yaw of 0 looks at it. */
+export const bearing = (yaw: number) => { const d = ((-yaw * 180) / Math.PI) % 360; return d < 0 ? d + 360 : d + 0; };
+/** How many degrees the compass shows from end to end, and how many its strip holds: a turn, and half of what shows past each end. */
+export const SHOWN = 180, STRIP = 360 + SHOWN;
+const NAMES = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+/** Every mark on the strip, by degrees from north. */
+export const MARKS = Array.from({ length: STRIP / 15 + 1 }, (_, i) => { const at = i * 15 - SHOWN / 2, d = (at + 360) % 360; return { at, name: d % 45 === 0 ? NAMES[d / 45] : '' }; });
+/** How far along the strip this bearing is, 0 to 1. */
+export const along = (deg: number) => (deg + SHOWN / 2) / STRIP;
+
+/** "DAY 04". */
+export const dayText = (day: number) => `Day ${String(day).padStart(2, '0')}`;
+
+/** What the eat and drink key would use now, or if you need nothing, what it has. */
+export const snack = (pack: Pack, at: { food: number; water: number }): ItemId | null => pack.useful({ ...at, health: 100 }) ?? pack.stacks.find((s) => eaten(s.id))?.id ?? null;
+/** What the medicine key would use now. */
+export const dose = (pack: Pack, health: number): ItemId | null => pack.remedy(Math.max(1, 100 - health));
+
+export type Slot = { what: HeldId | ItemId | null; name: string; /** How many, where it matters. */ n: number | null; on: boolean };
+/** The five places at the bottom: pistol, shotgun, blade, something to eat or drink, something for a wound. */
+export function hotbar(pack: Pack, s: { held: HeldId; food: number; water: number; health: number; using: ItemId | null }): Slot[] {
+  const blades = MELEE_IDS.filter((id) => pack.count(id) > 0), blade = isGun(s.held) ? blades[0] ?? null : s.held;
+  const carried = (id: ItemId | null, on: boolean): Slot => ({ what: id, name: id ? ITEMS[id].name : '', n: id ? pack.count(id) : null, on });
+  const busy = s.using, food = busy && eaten(busy) ? busy : snack(pack, s), medic = busy && !eaten(busy) ? busy : dose(pack, s.health);
+  return [
+    ...GUN_IDS.map((id): Slot => ({ what: id, name: id === 'pistol' ? 'Pistol' : 'Shotgun', n: null, on: !busy && s.held === id })),
+    { what: blade, name: blade ? ITEMS[blade].name : '', n: null, on: !busy && blade !== null && s.held === blade },
+    carried(food, busy !== null && food === busy), carried(medic, busy !== null && medic === busy),
+  ];
+}
+
+export type Task = { title: string; more: string };
+/** The one thing you most need to do, or null when nothing presses. `key`: what a key is called now. */
+export function task(pack: Pack, s: { health: number; food: number; water: number; hour: number; loaded: number; /** There is a bedroll of yours laid out. */ camp: boolean }, key: { eat: string; medicine: string; make: string }): Task | null {
+  const has = (what: 'feeds' | 'wets') => pack.stacks.some((k) => item(k.id)[what]);
+  if (s.health < 40) return pack.remedy(1) ? { title: 'Treat your wounds', more: `Press ${key.medicine} to use medicine` } : { title: 'Find medicine', more: 'Check the clinic and bathrooms' };
+  if (s.water < 30 && s.water <= s.food) return has('wets') ? { title: 'Drink something', more: `Press ${key.eat} to drink` } : { title: 'Find water', more: 'The river, or a fridge' };
+  if (s.food < 30) return has('feeds') ? { title: 'Eat something', more: `Press ${key.eat} to eat` } : { title: 'Find food', more: 'Search kitchens and shops' };
+  if (s.water < 30) return has('wets') ? { title: 'Drink something', more: `Press ${key.eat} to drink` } : { title: 'Find water', more: 'The river, or a fridge' };
+  if (sleepy(s.hour)) return pack.count('bedroll') ? { title: 'Find shelter', more: `Press ${key.make} to lay out your bedroll` } : { title: 'Find shelter', more: s.camp ? 'Get back to your bedroll' : 'Find a bed to sleep in' };
+  if (s.loaded + pack.count('rounds') + pack.count('shells') === 0) return { title: 'Find ammunition', more: 'Search the dead and the cars' };
+  if (!s.camp && !pack.count('bedroll')) return { title: 'Make a bedroll', more: canMake(pack) ? `Press ${key.make} to make it` : makings(pack) };
+  return null;
+}
+
+/** The map is drawn from the south, looking down this steeply (radians). North to south keeps its true length, and what stands up leans north. */
+export const TILT = (56 * Math.PI) / 180;
+/** Where a spot is on the drawn map, in metres right and down from the middle. */
+export const onMap = (x: number, y: number, z: number) => ({ u: x, v: z - y / Math.tan(TILT) });

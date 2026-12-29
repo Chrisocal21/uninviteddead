@@ -12,7 +12,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 | Done | Phase | What it is |
 |---|---|---|
-| 82% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving |
+| 84% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving |
 | 65% | Phase M | The map |
 | 5% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
@@ -111,7 +111,8 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 - Rules in `camp/bedroll.ts` and `save/save.ts`, tests in `tests/save.test.ts`. Every new thing worth keeping goes in `Save`, with a fallback so old saves still load.
 
 ### [ ] H.11 HUD V1
-- **Who:** `[claude]`. The plan is with Chris. No code until he says yes.
+- **Who:** `[claude]`. Built on the branch `hud` after Chris said yes to the plan (Dec 28, 2026). Waiting for him to see it in the game.
+- Left out on purpose: temperature (the game has none) and the amber marker (not locked). Energy is new: running, jumping and swinging use it, rest brings it back.
 - The approved look is in [UNINVITED_DEAD_WORLD_HUD_ART_HANDOFF.md](handoffs/UNINVITED_DEAD_WORLD_HUD_ART_HANDOFF.md) and [ud_hud_v1.png](art-reference/hud/ud_hud_v1.png).
 - Then the same look for the pause menu and the home menu (Chris, Dec 28, 2026).
 - **Vitals Chris wants:** health, food, water, energy. Everything else later.
