@@ -4,6 +4,7 @@ import { LEVELS, LEVEL_IDS, type LevelId } from '../life/level';
 import { ITEMS, ITEM_IDS, PLACES, type ItemId, type Stack } from '../loot/loot';
 import { clockText } from '../life/needs';
 import { HEROES, WHO, type Who } from '../friend/duo';
+import { SORTS, SORT_IDS, type Sort } from '../loot/sort';
 import type { Thumbs } from '../hud/thumbs';
 import type { MapModel } from './model';
 import { ALL, AREAS, BUILT, glide, kept, over, slid, type View } from './region';
@@ -131,25 +132,32 @@ export function createWhoPage(root: HTMLElement, pick: (w: Who, level: LevelId) 
 }
 
 /** Facts and a few things to do: enough for a companion now, and for traders or vehicles later. */
-export type Card = { title: string; text: string; facts: [string, string][]; groups: { name: string; acts: { label: string; on?: boolean; act(): string }[] }[]; /** Two packs side by side, to hand things over: yours, then theirs. */ trade?: Trade };
+export type Card = { title: string; text: string; facts: [string, string][]; groups: { name: string; acts: { label: string; on?: boolean; act(): string }[] }[]; /** What is written on it, for you to change. `set`: what it says now. `guess`: a name for it by what is inside. */ label?: { value: string; most: number; set(v: string): string; guess(): string }; /** Two packs side by side, to hand things over: yours, then theirs. */ trade?: Trade };
 /** Said over two packs before anything is picked. */
 const PICK = 'Choose something to hand it over.';
-export type Trade = { packs: { name: string; stacks: Stack[]; places: number; /** Hands over what is in this place. What came of it, in words. */ give(i: number, all: boolean): string }[]; keys: GearNow['keys']; /** Why nothing can change hands now, or ''. */ shut: string; /** Other words for handing over, where it is not to somebody. */ pick?: string; allText?: string };
+export type Trade = { packs: { name: string; stacks: Stack[]; places: number; /** Hands over what is in this place. What came of it, in words. */ give(i: number, all: boolean): string; /** Puts it in order. */ sort?(how: Sort): void }[]; /** More to do with the two of them. */ acts?: { label: string; act(): string }[]; keys: GearNow['keys']; /** Why nothing can change hands now, or ''. */ shut: string; /** Other words for handing over, where it is not to somebody. */ pick?: string; allText?: string };
 export function createCardPage(root: HTMLElement, look: () => Card, thumbs: Thumbs) {
   let all = true;
   const trade = (t: Trade) => {
     if (t.shut) { make('p', root, t.shut); return; }
     const row = make('div', root, '', 'acts'); for (const [label, v] of [[t.allText ?? 'Hand over all of it', true], ['One at a time', false]] as const) { const b = press(row, label, () => { all = v; show(); }); b.setAttribute('aria-pressed', String(all === v)); b.classList.toggle('on', all === v); }
+    for (const a of t.acts ?? []) press(row, a.label, () => show(a.act()));
     const two = make('div', root, '', 'two'), more = make('p', root, '', 'more'), tell = (s: Stack | null) => { more.textContent = s ? about(s, t.keys) : t.pick ?? PICK; };
     t.packs.forEach((p, k) => {
       const half = make('div', two); make('h3', half, `${p.name}, ${p.stacks.length} of ${p.places}`);
+      if (p.sort) { const s = make('div', half, '', 'sorts'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', `Sort: ${p.name}`); make('span', s, 'Sort by'); for (const how of SORT_IDS) press(s, SORTS[how], () => { p.sort!(how); show(`Sorted by ${SORTS[how].toLowerCase()}`); }); }
       // the same place stays picked, or the last one, so pressing again never hands over something from the other pack
       cells(make('div', half, '', 'bag'), thumbs, p.stacks, p.places, tell, (i) => { show(p.give(i, all)); const left = [...root.querySelectorAll('.two .bag')[k].querySelectorAll('button')]; (left[Math.min(i, left.length - 1)] ?? root.querySelector('button'))?.focus({ preventScroll: true }); });
     });
     tell(null);
   };
+  /** The words on it change as you type. */
+  const labels = (l: NonNullable<Card['label']>, head: HTMLElement) => {
+    const row = make('div', root, '', 'label'), field = make('label', row, 'Label '), i = make('input', field); i.type = 'text'; i.value = l.value; i.maxLength = l.most; i.placeholder = 'Write on it'; i.autocomplete = 'off'; i.spellcheck = false;
+    i.addEventListener('input', () => { head.textContent = l.set(i.value); }); press(row, 'Name it by what is inside', () => show(l.guess()));
+  };
   const show = (said = '') => again(root, () => {
-    const c = look(); make('h3', root, c.title, 'big'); if (c.text) make('p', root, c.text);
+    const c = look(), head = make('h3', root, c.title, 'big'); if (c.label) labels(c.label, head); if (c.text) make('p', root, c.text);
     if (c.facts.length) { const bar = make('dl', root, '', 'facts'); for (const [k, v] of c.facts) { const d = make('div', bar); make('dt', d, k); make('dd', d, v); } }
     if (c.trade) { trade(c.trade); make('p', root, said, 'note').setAttribute('role', 'status'); }
     for (const q of c.groups) { make('h3', root, q.name); const row = make('div', root, '', 'acts'); for (const a of q.acts) { const b = press(row, a.label, () => show(a.act())); if (a.on !== undefined) { b.setAttribute('aria-pressed', String(a.on)); b.classList.toggle('on', a.on); } } }
