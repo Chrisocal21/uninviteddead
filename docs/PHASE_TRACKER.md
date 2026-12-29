@@ -5,8 +5,8 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 29, 2026
-**Now:** the pack on Tab (H.25), on the branch `pack-on-tab`. Waiting for Chris. The mod menu is merged.
-**Next:** the rest of Chris's list of Dec 29: storage boxes, then the companion's menu (H.26, H.27). Then the kit for the rest of the town (3.0c), and fishing, more hunting and a trader in each town (M.4, 5.8).
+**Now:** storage boxes (H.26), on the branch `storage-boxes`. Waiting for Chris. The pack on Tab is merged.
+**Next:** the last of Chris's list of Dec 29: the companion's menu (H.27). Then the kit for the rest of the town (3.0c), and fishing, more hunting and a trader in each town (M.4, 5.8).
 **Waiting on Chris:** names for the two heroes (H.23). His traced buildings (M.7). How the graphics (G.1) and the controller (H.13) do on his gaming PC. How Easy and Hard feel (S.10). Whether the dead should notice your lights. Whether a small generator belongs in the early game, and that the generator and fuel can came from his paid Meshy plan. Whether the revolver and target pistol become real guns. About 31 Meshy credits for a female walker and a new look for walker 3. Whether finished branches can be deleted.
 **On hold:** the companion's further jobs and eating from their own pack (H.14, Chris, Dec 28, 2026), hands (H.1b), playing together (H.4, not designed), [communities and more companions](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
 
@@ -200,16 +200,18 @@ Asked for by Chris, Dec 28, 2026. H.18 and H.19 are built, the rest is not start
 - God mode, fly mode and the rest of the test tools, as check boxes. It will be hidden in the finished game.
 - Fly mode: check the box, go back in the game and you hover. Space goes up, C comes down. Touch the ground and you walk again, and the box unchecks itself. No key of its own.
 - **Built Dec 29, 2026, and merged:** the Test tab is now the Mods tab, with check boxes: God mode, Fly mode, The dead leave you alone, Building is free, Stop the clock. The old O key for flying is gone. You can land on floors, bridges and built roofs, and not on deep water. The compass and small map follow you in the air. Rules in `player/hover.ts`, tests in `tests/hover.test.ts`.
-- N (next place) and T (three hours later) only work with the mod menu now, and are not in anybody else's list of keys (Chris, Dec 29, 2026). On the branch `pack-on-tab`.
+- N (next place) and T (three hours later) only work with the mod menu now, and are not in anybody else's list of keys (Chris, Dec 29, 2026). Merged.
 
 ### [ ] H.25 The pack on Tab (Chris, Dec 29, 2026)
 - One press of Tab opens the pack menu. Tab or Esc closes it and you are back in the game.
-- **Built Dec 29, 2026, on the branch `pack-on-tab`:** Tab opens the Pack tab, and Tab or Esc closes it. M does the same for the map. On a controller, View opens and closes it. Pick food or medicine to use that one, or a blade to hold it. The game waits meanwhile. The old list at the side is gone.
+- **Built Dec 29, 2026, and merged:** Tab opens the Pack tab, and Tab or Esc closes it. M does the same for the map. On a controller, View opens and closes it. Pick food or medicine to use that one, or a blade to hold it. The game waits meanwhile. The old list at the side is gone.
 
 ### [ ] H.26 Storage boxes (Chris, Dec 29, 2026)
 - Opening one shows your pack and the box side by side.
 - Each box has a label you can write on.
-- One click sorts it, in four different ways. Which four is open. Claude's advice: kind, name, amount, weight.
+- One click sorts it, in four different ways: kind, name, amount, weight (Claude's advice, taken by Chris).
+- **Built Dec 29, 2026, on the branch `storage-boxes`:** make one on the Pack tab with 4 planks, 8 nails and a hammer. It stands in front of you, holds 24 kinds of things, and has its label on a paper tag on the front. Up to 32 in each town. Your pack and the box each have the four sort buttons. "Put away what matches" and "Take everything" move a lot at once. An empty box can be taken apart, and you get the planks and nails back. The cupboards of a house of yours work the same way, without a label. Rules in `camp/boxes.ts` and `loot/sort.ts`, tests in `tests/boxes.test.ts`.
+- Not yet: the dead leave boxes alone, boxes are not on the map, and the camps' chests can only be looted.
 
 ### [ ] H.27 The companion's menu (Chris, Dec 29, 2026)
 - Clicking on them opens a full menu instead of the list at the side: their pack, their health and the rest, with buttons for what they should do.

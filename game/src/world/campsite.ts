@@ -6,7 +6,7 @@ import { mulberry32 } from '../land/util/rng';
 import { CAMPS, TARP, inCamp, type Camp, type Prop } from './camps';
 import { look, type V } from './fronts';
 import { Kit } from './kit';
-import { layOut, lidAt, longOf, shown } from './chest';
+import { ROOM, layOut, lidAt, longOf, shown } from './chest';
 import type { ItemId, Stack } from '../loot/loot';
 
 const FILES: Prop[] = ['campfire', 'campfire_grate', 'cooking_tripod', 'cooking_pot', 'frying_pan', 'bedroll', 'storage_chest', 'table_rustic'], IRON: Prop[] = ['campfire_grate', 'cooking_tripod', 'cooking_pot', 'frying_pan'];
@@ -48,7 +48,7 @@ function build(c: Camp, groundAt: (x: number, z: number) => number): Kit {
   return k;
 }
 
-export type Campsites = { object: Group; /** What a chest shows inside. */ things: Map<ItemId, Object3D>; /** The chest here has been opened, and this is in it. `now`: it was open before you came. */ chest(c: Camp, inside: readonly Stack[], now?: boolean): void; /** One of everything a chest can show, here, so all of it is drawn once before play; null puts it away. */ warm(at: { x: number; y: number; z: number } | null): void; /** Its fire burns, or goes out. */ burn(c: Camp, on: boolean): void; /** Another of the same. */ copy(what: Prop): Object3D; /** Another fire's flames. */ flames(): Object3D; /** Flames keep their color, however far your eyes have opened for the dark. */ see(exposure: number): void; update(camera: PerspectiveCamera, dt: number): void };
+export type Campsites = { object: Group; /** What a chest shows inside. */ things: Map<ItemId, Object3D>; /** The chest here has been opened, and this is in it. `now`: it was open before you came. */ chest(c: Camp, inside: readonly Stack[], now?: boolean): void; /** One of everything a chest can show, here, so all of it is drawn once before play; null puts it away. */ warm(at: { x: number; y: number; z: number } | null): void; /** Its fire burns, or goes out. */ burn(c: Camp, on: boolean): void; /** Lays these things in a chest's room, as many as fit under the lid. */ fill(into: Group, stacks: readonly Stack[], seed?: number): void; /** Another of the same. */ copy(what: Prop): Object3D; /** Another fire's flames. */ flames(): Object3D; /** Flames keep their color, however far your eyes have opened for the dark. */ see(exposure: number): void; update(camera: PerspectiveCamera, dt: number): void };
 export async function createCamps(groundAt: (x: number, z: number) => number, worn: Material): Promise<Campsites> {
   const models = new Map<Prop, Object3D>(await Promise.all(FILES.map(async (n): Promise<[Prop, Object3D]> => {
     const { scene } = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}assets/props/${n}.glb`), g = new Group();
@@ -82,13 +82,16 @@ export async function createCamps(groundAt: (x: number, z: number) => number, wo
   });
   object.name = 'camps';
   const things: Campsites['things'] = new Map(), samples = new Group(); samples.visible = false; object.add(samples);
+  const fill: Campsites['fill'] = (into, stacks, seed = 1) => {
+    const all_ = stacks.flatMap((s) => (things.has(s.id) ? Array.from({ length: shown(s) }, () => lying(things.get(s.id)!, s.id)) : []));
+    into.clear(); layOut(all_.map((a) => a.size)).forEach((at, i) => { const { object: o, size } = all_[i]; if (i && at.y + size.y > ROOM.high) return; o.position.set(at.x, at.y, at.z); o.rotation.y = Math.sin(i * 5.3 + seed) * 0.05; o.traverse((m) => { m.receiveShadow = true; }); into.add(o); });
+  };
   return {
     object, things,
     chest(c, stacks, now) {
       const { chest } = all.find((a) => a.c === c)!, key = JSON.stringify(stacks); chest.t ??= now ? 99 : 0; if (key === chest.key) return; chest.key = key;
-      const all_ = stacks.flatMap((s) => (things.has(s.id) ? Array.from({ length: shown(s) }, () => lying(things.get(s.id)!, s.id)) : []));
-      chest.inside.clear(); layOut(all_.map((a) => a.size)).forEach((at, i) => { const o = all_[i].object; o.position.set(at.x, at.y, at.z); o.rotation.y = Math.sin(i * 5.3 + c.seed) * 0.05; o.traverse((m) => { m.receiveShadow = true; }); chest.inside.add(o); });
-    },
+      fill(chest.inside, stacks, c.seed);
+    }, fill,
     warm(at) { if (!at) { samples.visible = false; samples.clear(); return; } for (const [id, o] of things) samples.add(lying(o, id).object); samples.position.set(at.x, at.y, at.z); samples.visible = true; },
     copy: (what) => models.get(what)!.clone(), flames, see(exposure) { dim.value = Math.min(1, 2.7 / exposure); }, burn(c, on) { for (const a of all) if (a.c === c) a.fire.visible = on; }, update({ position: p }, dt) {
       for (const { c, g, chest } of all) { g.visible = Math.hypot(p.x - c.x, p.z - c.z) < FAR; if (chest.t === null || !chest.lid) continue; if (chest.t < 3) chest.t += dt; chest.lid.rotation.x = -lidAt(chest.t); chest.inside.visible = chest.t > 0; }

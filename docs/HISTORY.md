@@ -76,3 +76,4 @@
 | Dec 29, 2026 | `build-kit` merged. On the branch `dead-vs-builds`: the dead beat on what you build, climb in, take the stairs, and bring down what a wall held up. Chris's list for the mod menu, pack, storage boxes and companion menu is in the tracker (H.24 to H.27). |
 | Dec 29, 2026 | `dead-vs-builds` merged. On the branch `mod-menu`: the Test tab is the Mods tab, with check boxes for god mode, fly mode and three more. |
 | Dec 29, 2026 | `mod-menu` merged. On the branch `pack-on-tab`: Tab opens and closes the pack, you can use things from it, and N and T belong to the mod menu. |
+| Dec 29, 2026 | `pack-on-tab` merged. On the branch `storage-boxes`: boxes you make and place, with a label you write on, both sides shown, and four ways to sort. |
