@@ -5,8 +5,8 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 29, 2026
-**Now:** the core loop of survival (H.29), on the branch `core-loop`. Waiting for Chris. He wants this finished before anything else.
-**Next:** whatever Chris finds when he plays the loop. After that: the first trap, the rest of the town's houses (3.0c), taking one over (3.0d), and a trader in each town (M.4, 5.8).
+**Now:** building that feels right (H.30, step 1), on the branch `build-feel`. Waiting for Chris.
+**Next:** the cooking screen and recipe book (H.30, step 2), then crafting by hand, boxes and benches close up, fishing, and hunting. After that the first trap, and the rest of the town's houses (3.0c).
 **Waiting on Chris:** names for the two heroes (H.23). His traced buildings (M.7). How the graphics (G.1) and the controller (H.13) do on his gaming PC. How Easy and Hard feel (S.10). Whether the dead should notice your lights. Whether a small generator belongs in the early game, and that the generator and fuel can came from his paid Meshy plan. Whether the revolver and target pistol become real guns. About 31 Meshy credits for a female walker and a new look for walker 3. Whether finished branches can be deleted.
 **On hold:** the companion's further jobs and eating from their own pack (H.14, Chris, Dec 28, 2026), hands (H.1b), playing together (H.4, not designed), [communities and more companions](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
 
@@ -21,7 +21,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 | 6% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
 | 30% | Phase 2 | Real neighbors |
-| 30% | Phase 3 | A builder worth the maze |
+| 40% | Phase 3 | A builder worth the maze |
 | 0% | Phase 4 | Power |
 | 30% | Phase 5 | The valley |
 | 15% | Phase 6 | The five-day life |
@@ -227,7 +227,7 @@ Asked for by Chris, Dec 28, 2026. H.18 and H.19 are built, the rest is not start
 ### [ ] H.29 The core loop of survival (Chris, Dec 29, 2026)
 "We just need a core world to live in and a purpose to keep playing." Everything else comes later.
 - **Worked already:** killing, looting, hunting, growing food, storing, sleeping, building.
-- **Built Dec 29, 2026, on `core-loop`:**
+- **Built Dec 29, 2026, and merged:**
   - **Water:** fill an empty bottle at the river. Boil it at a fire. Unboiled, it can make you sick, and painkillers or a first aid kit cure that.
   - **Fishing:** make a rod, cast, wait for the bite, pull it in. Better at dawn and dusk.
   - **Trees:** any tree falls to a hatchet and leaves a stump. Cut it up for logs, and logs into planks.
@@ -240,6 +240,20 @@ Asked for by Chris, Dec 28, 2026. H.18 and H.19 are built, the rest is not start
 - [ ] Try it all on a controller
 - [ ] Better models for the stand-ins: prompts in [FURNITURE.md](FURNITURE.md)
 - [ ] Chris has played it
+
+### [ ] H.30 The menus and the work feel right (Chris, Dec 29, 2026)
+Chris played the core loop: "it needs to be 100% more polished". One step at a time, each on its own branch.
+- [ ] **1. Building,** like Dune, Conan, Satisfactory, Green Hell and Sons of the Forest, but right for this time and place.
+  - **Built Dec 29, 2026, on `build-feel`:** the hammer opens a build menu like an old lumberyard catalogue: pages, a picture of every piece in every material, what it costs, what you used last. The wheel turns a piece. X switches snapping on and off, with the grid chalked on the ground. Hold the button and drag for a whole row, floor or wall at once, up to 40 pieces.
+  - What you put down is only marked out. Your companion builds it from the ground up while you go on, and you can hammer too. Planks and nails come out of your pack, theirs, and your boxes within 30 m. Marked out pieces are kept in the save.
+  - Most materials, stairs, the roof ridge and paint are learned from goals. A whole plain house can be built from the start.
+  - Rules in `build/plans.ts`, menu in `build/catalogue.ts`, tests in `tests/plans.test.ts`.
+  - Not yet: moving a finished piece a little, swapping a piece where it stands (3.5), saving a whole layout (3.7).
+- [ ] **2. Cooking,** the one that matters most: "it holds the key to all things within this game". A recipe book, and a cooking screen where you see the food cook close up. More recipes with clear buffs (H.21), and meat by the part (H.20).
+- [ ] **3. Crafting by hand:** a menu that feels like making something with your hands, not a list.
+- [ ] **4. Boxes, benches and the like close up,** the same way as the cooking screen.
+- [ ] **5. Fishing:** a tackle menu where you see that you have everything you need.
+- [ ] **6. Hunting:** the same and more.
 
 ### [ ] H.23 The two heroes
 - Chris, Dec 28, 2026: you play one of two people, and the other is your companion. More companions come later. The story canon is in `docs/private/`, on his computer only: it has spoilers and this repo is public.

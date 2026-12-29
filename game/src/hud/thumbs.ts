@@ -6,6 +6,8 @@ import { snap } from './snap';
 import { FILES, group, type Things } from './things';
 
 const WIDE = 6, CELL = 160;
+/** The CSS that shows each of these. */
+export type Sheet<K> = Map<K, string>;
 
 export type Thumbs = { /** The CSS to show this one, or null if there is no picture. */ css(id: HeldId | ItemId): string | null };
 export async function createThumbs(renderer: WebGPURenderer, held: Record<HeldId, Object3D>, things: Things): Promise<Thumbs> {
@@ -19,6 +21,12 @@ export async function createThumbs(renderer: WebGPURenderer, held: Record<HeldId
     if (!file) lean.rotation.set(0.42, -0.4, id === 'corn' || id === 'candy' ? 0.5 : 0); else if (file.startsWith('food')) lean.rotation.set(0.7, 0.5, 0.2); else lean.rotation.set(0.35, -0.45, 0);
     all.push([id, lean]);
   }
+  const where = await sheet_(renderer, scene, all);
+  return { css: (id) => where.get(id) ?? null };
+}
+/** Many small things, each to fill its square, in one picture. */
+export const takePictures = <K>(renderer: WebGPURenderer, all: [K, Object3D][]): Promise<Sheet<K>> => sheet_(renderer, new Scene(), all);
+async function sheet_<K>(renderer: WebGPURenderer, scene: Scene, all: [K, Object3D][]): Promise<Sheet<K>> {
   const rows = Math.ceil(all.length / WIDE), box = new Box3(), size = new Vector3(), mid = new Vector3(), v = new Vector3();
   all.forEach(([, o], i) => { // each to fill its square
     const cell = new Group(); cell.add(o); cell.updateMatrixWorld(true);
@@ -35,6 +43,5 @@ export async function createThumbs(renderer: WebGPURenderer, held: Record<HeldId
   const [shot] = await snap(renderer, scene, [camera], WIDE * CELL, rows * CELL), sheet = document.createElement('canvas');
   sheet.width = shot.width; sheet.height = shot.height; sheet.getContext('2d')!.putImageData(shot, 0, 0);
   const url = URL.createObjectURL(await new Promise<Blob>((ok, no) => sheet.toBlob((b) => (b ? ok(b) : no(new Error('hotbar pictures'))))));
-  const where = new Map(all.map(([id], i) => [id, `url(${url}) ${((i % WIDE) / (WIDE - 1)) * 100}% ${(Math.floor(i / WIDE) / Math.max(1, rows - 1)) * 100}% / ${WIDE * 100}% ${rows * 100}%`]));
-  return { css: (id) => where.get(id) ?? null };
+  return new Map(all.map(([id], i) => [id, `url(${url}) ${((i % WIDE) / (WIDE - 1)) * 100}% ${(Math.floor(i / WIDE) / Math.max(1, rows - 1)) * 100}% / ${WIDE * 100}% ${rows * 100}%`]));
 }

@@ -1,10 +1,10 @@
 /** Draws anything made of the kit, in the town's own worn textures: a house on the street and your base come out of the same code. */
-import { DoubleSide, Group, Mesh, MeshBasicNodeMaterial, MeshStandardNodeMaterial, type Material, type PerspectiveCamera } from 'three/webgpu';
+import { BufferAttribute, BufferGeometry, DoubleSide, EdgesGeometry, Group, LineBasicNodeMaterial, LineSegments, Mesh, MeshBasicNodeMaterial, MeshStandardNodeMaterial, type Material, type PerspectiveCamera } from 'three/webgpu';
 import type { V } from '../world/fronts';
 import { pierced } from '../world/inside';
 import { Kit, type Look } from '../world/kit';
 import { leaf } from '../world/doorsView';
-import { CELL, DECK, STOREY, THICK, at, eaveOf, edges, filed, isWall, pitch, roofOn, type Land, type Piece } from './pieces';
+import { CELL, DECK, STOREY, THICK, at, eaveOf, edges, filed, isWall, pitch, roofOn, type Kind, type Land, type Piece } from './pieces';
 import { COVERS, FLOORS, PLASTER, WALLS, look, wallLook } from './skins';
 import { sound } from './siege';
 import { footing, holeOf, stepsOf } from './stand';
@@ -15,6 +15,7 @@ const EAVE = 0.45, BLOCK = 14, STREET = 34, NEAR = 70, REACH = 5, INDOORS = 26;
 const darker = (l: Look, k: number): Look => ({ ...l, tint: l.tint!.map((t) => t * k) as V });
 type Out = { shell: Kit; trim: Kit; glass: Kit };
 
+const doorPaint = (p: Piece) => PAINT[p.mat === 7 && !p.paint ? 0 : (p.mat + p.paint) % PAINT.length];
 /** How beaten up a piece looks: 0 to 3. */
 export const stageOf = (p: Piece) => Math.min(3, Math.ceil((1 - sound(p)) * 4 - 0.6));
 const HOLE = look('plain', 0.05, 0.045, 0.04), RAW = look('planks', 0.95, 0.8, 0.6), RUBBLE = look('concrete', 0.6);
@@ -133,7 +134,7 @@ export function createBuilds(material: Material, heightAt: Land['heightAt']) {
       for (const k of keys) make(all, k);
       const have = new Set(all.filter((p) => p.kind === 'door'));
       for (const [p, d] of doors) if (!have.has(p)) { object.remove(d.g); doors.delete(p); }
-      for (const p of have) if (!doors.has(p)) { const g = new Group(), h = holeOf(p)!, q = at(p, h.from - p.w / 2, -THICK + 0.05); g.position.set(q.x, p.y, q.z); g.rotation.y = p.yaw; g.add(leaf(h.to - h.from, h.y1, 1, PAINT[p.mat === 7 && !p.paint ? 0 : (p.mat + p.paint) % PAINT.length], material)); object.add(g); doors.set(p, { g, now: p.open ? 1 : 0, jolt: 0 }); g.rotation.y = p.yaw + (p.open ? 1.62 : 0); }
+      for (const p of have) if (!doors.has(p)) { const g = new Group(), h = holeOf(p)!, q = at(p, h.from - p.w / 2, -THICK + 0.05); g.position.set(q.x, p.y, q.z); g.rotation.y = p.yaw; g.add(leaf(h.to - h.from, h.y1, 1, doorPaint(p), material)); object.add(g); doors.set(p, { g, now: p.open ? 1 : 0, jolt: 0 }); g.rotation.y = p.yaw + (p.open ? 1.62 : 0); }
     },
     /** It was struck just now. */
     jolt(p: Piece) { const d = doors.get(p); if (d) d.jolt = 1; },
@@ -144,19 +145,41 @@ export function createBuilds(material: Material, heightAt: Land['heightAt']) {
   };
 }
 
-/** The see-through one that shows where it will go. */
-export function createGhost(heightAt: Land['heightAt']) {
-  const material = new MeshBasicNodeMaterial({ color: '#58c878', transparent: true, opacity: 0.42, depthWrite: false }), object = new Group(); let mesh: Mesh | null = null, was = '';
-  object.name = 'ghost'; object.visible = false;
+/** Pieces that are only drawn so far: chalk lines on every edge, and a thin wash of color between them. */
+export function createDraft(heightAt: Land['heightAt'], color: string, wash = 0.16) {
+  const fill = new MeshBasicNodeMaterial({ color, transparent: true, opacity: wash, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 1 }), ink = new LineBasicNodeMaterial({ color, transparent: true, opacity: 0.9, depthWrite: false }), object = new Group(); let was = '', drawn: (Mesh | LineSegments)[] = [];
+  object.name = 'draft'; object.visible = false;
   return {
     object,
-    show(p: Piece | null, good: boolean, all: Piece[]) {
-      object.visible = !!p; if (!p) return;
-      material.color.set(good ? '#58c878' : '#d0463a');
-      const k = [p.kind, p.x, p.y, p.z, p.yaw, p.w, p.d, all.length].map((v) => (typeof v === 'number' ? v.toFixed(2) : v)).join(); if (k === was) return; was = k;
-      const kits = { shell: new Kit(), trim: new Kit(), glass: new Kit() }; draw(kits, p, near2(all, p), heightAt);
-      if (mesh) { object.remove(mesh); mesh.geometry.dispose(); } mesh = new Mesh(kits.shell.geometry(), material); mesh.renderOrder = 3; mesh.frustumCulled = false; object.add(mesh);
+    /** `all`: what stands round them, themselves too. `stamp`: changes when any of that does. */
+    show(list: Piece[], all: Piece[], stamp: number) {
+      object.visible = list.length > 0; if (!list.length) return;
+      const k = `${stamp};${list.map((p) => [p.kind, p.x, p.y, p.z, p.yaw, p.up, p.mat].map((v) => (typeof v === 'number' ? v.toFixed(2) : v)).join()).join(';')}`; if (k === was) return; was = k;
+      const kit = new Kit(), by = filed(all); for (const p of list) draw({ shell: kit, trim: kit, glass: new Kit() }, p, by(p, REACH), heightAt);
+      for (const m of drawn) { object.remove(m); m.geometry.dispose(); }
+      const g = kit.geometry(), mesh = new Mesh(g, fill), lines = new LineSegments(new EdgesGeometry(g, 30), ink); mesh.renderOrder = 3; lines.renderOrder = 4; mesh.frustumCulled = lines.frustumCulled = false; drawn = [mesh, lines]; object.add(mesh, lines);
     },
   };
 }
-const near2 = (all: Piece[], p: Piece) => all.filter((q) => Math.abs(q.x - p.x) < REACH && Math.abs(q.z - p.z) < REACH);
+/** The snapping grid, chalked on the ground round where the next foundation goes. */
+export function createGrid(heightAt: Land['heightAt']) {
+  const ink = new LineBasicNodeMaterial({ color: '#efe6d2', transparent: true, opacity: 0.34, depthWrite: false }), g = new BufferGeometry(), object = new LineSegments(g, ink), N = 3, STEPS = 2, at_ = new Float32Array((N * 2 + 2) * 2 * (N * 2 + 1) * STEPS * 6); let was = '';
+  g.setAttribute('position', new BufferAttribute(at_, 3)); object.name = 'grid'; object.visible = false; object.frustumCulled = false; object.renderOrder = 2;
+  return {
+    object,
+    show(p: Piece | null) {
+      object.visible = !!p; if (!p) return;
+      const k = [p.x, p.z, p.yaw].map((v) => v.toFixed(2)).join(); if (k === was) return; was = k; let n = 0;
+      const lo = -(N + 0.5) * CELL, long = (N * 2 + 1) * STEPS, put = (u: number, v: number) => { const q = at(p, u, v); at_[n++] = q.x; at_[n++] = heightAt(q.x, q.z) + 0.05; at_[n++] = q.z; };
+      for (let i = 0; i <= N * 2 + 1; i++) for (let j = 0; j < long; j++) { const a = lo + i * CELL, b = lo + (j * CELL) / STEPS, c = b + CELL / STEPS; put(a, b); put(a, c); put(b, a); put(c, a); }
+      g.getAttribute('position').needsUpdate = true;
+    },
+  };
+}
+/** One of these on its own, for its picture in the build menu. */
+export function sample(kind: Kind, mat: number, paint: number, material: Material): Group {
+  const p: Piece = { kind, mat, paint, x: 0, y: 0, z: 0, yaw: 0, w: CELL, d: isWall(kind) ? THICK : CELL, up: 0, open: false }, kits = { shell: new Kit(), trim: new Kit(), glass: new Kit() }, g = new Group(); draw(kits, p, [p], () => (kind === 'foundation' ? -0.4 : 0));
+  for (const n of ['shell', 'trim'] as const) if (kits[n].triangles) g.add(new Mesh(kits[n].geometry(), material));
+  if (kind === 'door') { const h = holeOf(p)!, l = leaf(h.to - h.from, h.y1, 1, doorPaint(p), material); l.position.set(h.from - p.w / 2, 0, -THICK + 0.05); g.add(l); }
+  return g;
+}

@@ -72,9 +72,11 @@ export function falls(gone: Piece, all: Piece[]): Piece[] {
 type Vec = { x: number; y: number; z: number };
 /** What the world has to say about a spot. */
 export type Land = { heightAt(x: number, z: number): number; /** Why nothing can stand here, or null. */ taken(x: number, z: number, y: number, r: number): string | null };
-export type Try = { piece: Piece; /** Why not, or null when it can go up. */ no: string | null };
+export type Try = { piece: Piece; /** Why not, or null when it can go up. */ no: string | null; /** The spot you look at, before any turning. */ from?: string };
+/** The grid a loose foundation keeps to on open ground (m), and how far off it still lines up with a base. */
+export const GRID = 1, LINED = 40;
 /** What you mean to build: `turn`: how often you turned it. */
-export type Plan = { kind: Kind; mat: number; paint: number; turn: number; /** Which way a loose foundation lies. */ yaw: number };
+export type Plan = { kind: Kind; mat: number; paint: number; turn: number; /** Which way a loose foundation lies. */ yaw: number; /** Snapping is off: a foundation goes exactly where you look. */ loose?: boolean };
 
 const focus = (p: Piece): Vec => ({ x: p.x, y: isWall(p.kind) ? p.y + 1.2 : p.kind === 'stairs' ? p.y + 0.8 : isRoof(p.kind) ? p.y + 0.8 : p.y, z: p.z });
 /** How far a piece is off your line of sight, a little more for further away, or Infinity. */
@@ -137,28 +139,49 @@ function lean(square: Piece, by: Piece[], d: Vec, turn: number): Piece {
     return { p: { ...p, up, y: eave + up }, score };
   });
   const best = ways.indexOf([...ways].sort((a, b) => b.score - a.score)[0]);
-  return ways[(best + turn) % 4].p;
+  return ways[(best + (((turn % 4) + 4) % 4)) % 4].p;
+}
+
+/** A loose foundation lines up with the base it is near, or with the map. */
+function onGrid(p: Piece, all: Piece[], turn: number) {
+  const base = all.filter((q) => q.kind === 'foundation' && !q.town && Math.hypot(q.x - p.x, q.z - p.z) < LINED).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0], k = (v: number, s: number) => Math.round(v / s) * s;
+  if (!base) { p.x = k(p.x, GRID); p.z = k(p.z, GRID); return; }
+  const { u, v } = into(base, p.x, p.z); Object.assign(p, at(base, k(u, CELL), k(v, CELL))); p.yaw = base.yaw + (turn * Math.PI) / 2;
+}
+/** The same wall on the next free edge of the floor it stands on, `turn` edges round. */
+function round_(p: Piece, all: Piece[], turn: number): Piece {
+  for (const q of near(all, p)) {
+    if (!isDeck(q.kind) || !level(q.y, p.y)) continue;
+    const es = edges(q), k = es.findIndex((e) => close(e, p) && same(e.yaw, p.yaw)); if (k < 0) continue;
+    const free = [0, 1, 2, 3].map((i) => es[(k + i) % 4]).filter((e) => !wallOn(all, e, q.y)), e = free[((turn % free.length) + free.length) % free.length]; if (!e) return p;
+    return { ...p, x: e.x, z: e.z, yaw: e.yaw, w: e.long };
+  }
+  return p;
 }
 
 /** Where the piece in your hands would go for this look, or null when there is nothing for it to go on. */
 export function place(plan: Plan, all: Piece[], eye: Vec, d: Vec, land: Land): Try | null {
   let best: Piece | null = null, least = Infinity;
-  for (const p of slots(plan, all, eye, d)) { const c = aimed(p, eye, d, plan.kind === 'foundation' ? 2 : 2.6); if (c < least) { least = c; best = p; } }
+  if (!(plan.loose && plan.kind === 'foundation')) for (const p of slots(plan, all, eye, d)) { const c = aimed(p, eye, d, plan.kind === 'foundation' ? 2 : 2.6); if (c < least) { least = c; best = p; } }
   if (!best && plan.kind === 'foundation') { // out on open ground
     let t = 0.5; while (t < REACH - 1 && eye.y + d.y * t > land.heightAt(eye.x + d.x * t, eye.z + d.z * t)) t += 0.25;
     const flat = Math.hypot(d.x, d.z) || 1, far = Math.max(2.4, Math.min(5.5, t * flat));
-    best = { kind: 'foundation', x: eye.x + (d.x / flat) * far, z: eye.z + (d.z / flat) * far, y: 0, yaw: plan.yaw + (plan.turn * Math.PI) / 12, w: CELL, d: CELL, mat: plan.mat, paint: plan.paint, up: 0, open: false };
+    best = { kind: 'foundation', x: eye.x + (d.x / flat) * far, z: eye.z + (d.z / flat) * far, y: 0, yaw: plan.yaw + (plan.turn * Math.PI) / (plan.loose ? 36 : 12), w: CELL, d: CELL, mat: plan.mat, paint: plan.paint, up: 0, open: false };
+    if (!plan.loose) onGrid(best, all, plan.turn);
     best.y = groundUnder(best, land.heightAt).hi + CLEAR;
   }
-  return best && { piece: best, no: against(best, all, land) };
+  if (!best) return null;
+  const from = `${best.x.toFixed(1)},${best.y.toFixed(1)},${best.z.toFixed(1)}`; if (isWall(best.kind) && plan.turn) best = round_(best, all, plan.turn);
+  return { piece: best, no: against(best, all, land), from };
 }
+export const BUILT = 'Something is built here already';
 /** Why it cannot go there. */
 export function against(p: Piece, all: Piece[], land: Land): string | null {
   if (p.kind === 'foundation') {
     const { hi, lo } = groundUnder(p, land.heightAt);
     if (hi > p.y + 0.02) return 'The ground is too high here';
     if (p.y - lo > DEEP) return 'It is too far down to the ground';
-    if (near(all, p, 6).some((q) => q.kind === 'foundation' && [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => { const a = at(p, i * p.w * 0.46, j * p.d * 0.46); return over(q, a.x, a.z, -0.05); })))) return 'Something is built here already';
+    if (near(all, p, 6).some((q) => q.kind === 'foundation' && [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => { const a = at(p, i * p.w * 0.46, j * p.d * 0.46); return over(q, a.x, a.z, -0.05); })))) return BUILT;
   }
   const box = isWall(p.kind) ? [-1, -0.5, 0, 0.5, 1].map((i) => at(p, i * (p.w / 2 - 0.15), -THICK / 2)) : [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => at(p, i * p.w * 0.45, j * p.d * 0.45)));
   for (const q of box) { const no = land.taken(q.x, q.z, p.y, isWall(p.kind) ? 0.15 : 0.6); if (no) return no; }

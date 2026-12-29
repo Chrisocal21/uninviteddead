@@ -99,11 +99,14 @@ import { createTown } from './world/town';
 import { wornMaterial } from './world/worn';
 import { along } from './world/plots';
 import { createBuilder, type Builder } from './build/builder';
+import { sample } from './build/buildView';
+import { pickKey } from './build/catalogue';
+import { learned } from './build/plans';
 import { cabin, townHouse } from './build/house';
 import { createFurniture } from './world/furnitureView';
 import { doorBetween, mends, type Room } from './build/siege';
-import { CLEAR, KINDS, NAMES, against, at as spotOn, isWall as isWall_, over as overIt, pack as packPieces, unpack, type Piece as Built } from './build/pieces';
-import { Color, Euler, Matrix4, Quaternion, Vector3, type Object3D } from 'three/webgpu';
+import { CLEAR, KINDS, NAMES, against, at as spotOn, into, isWall as isWall_, over as overIt, pack as packPieces, skinsOf, unpack, type Piece as Built } from './build/pieces';
+import { Color, Euler, Group, Matrix4, Quaternion, Vector3, type Object3D } from 'three/webgpu';
 import { FIT, HOLD, Presses, STILL, Steps, Turning, WIRES, aimed as atEye, choose, helpAt, isSony, moving, padName, read, shakeAt, type Hands } from './player/pad';
 import { createHorde, type You } from './zombie/horde';
 import { BITE, HEARD, struck as inLine } from './zombie/mind';
@@ -114,7 +117,7 @@ import { dose, driving, hotbar, snack, task } from './hud/rules';
 import { createTuner } from './tune/tune';
 import { TITLE } from './tune/rules';
 import { loadThings } from './hud/things';
-import { createThumbs } from './hud/thumbs';
+import { createThumbs, takePictures } from './hud/thumbs';
 import { loadLight, propOf } from './gun/props';
 import { MEALS, mouthful, useFor } from './player/meal';
 import { roadEnds } from './menu/region';
@@ -218,7 +221,7 @@ async function main() {
   const pack = new Pack(PLACES + extraPlaces(hordes)), using = new Use();
   for (const s of saved?.pack ?? ([{ id: 'rounds', n: 24 }, { id: 'shells', n: 4 }, { id: 'hunting', n: 1 }, { id: 'bottle', n: 1 }] as Stack[])) pack.add(s);
   /** What you have done of what there is to do. */
-  const done_ = new Set<GoalId>(saved?.done ?? []), did = (g: GoalId) => { if (done_.has(g)) return; done_.add(g); setTimeout(() => { sign(`Done: ${GOALS[g].title}`); }, 900); };
+  const done_ = new Set<GoalId>(saved?.done ?? []), did = (g: GoalId) => { if (done_.has(g)) return; done_.add(g); const more = learned(g); setTimeout(() => { sign(`Done: ${GOALS[g].title}`); if (more.length) say2(`New in the build menu: ${more.join(', ')}`); }, 900); };
   const arms = new Arms(pack.spare(), () => pack.blades()), gun = createViewmodel(await loadBlades()), effects = createEffects(floorAt), sounds = createGunSounds(), carSounds = createCarSounds(), wiresView = createWiresView($('wires')), fitView = createFitView($('fit'));
   if (saved) { Object.assign(arms.ammo, saved.ammo); if (isGun(saved.held) || pack.count(saved.held)) arms.id = saved.held; }
   /** How hard this playthrough is, and the bags you dropped in it. */
@@ -242,10 +245,17 @@ async function main() {
   };
   /** No grass or bushes come up through a floor. They are back when it goes. */
   const bareUnder = (list: Built[], on = true) => { for (const p of list) if (p.kind === 'foundation' && !p.town) { const o = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => spotOn(p, (u * p.w) / 2, (v * p.d) / 2)); const b = noGrass(o, 0.3); land.wear({ ...b, x0: b.x0 - 1, x1: b.x1 + 1, z0: b.z0 - 1, z1: b.z1 + 1, bushes: (x, z) => sdPolygon({ x, z }, o) < 1.5 }, on); } };
-  built = await createBuilder($('build'), kitHomes.map((h) => h.pieces), unpack(saved?.built), saved?.houses, await worn, {
+  /** Whatever you build with comes out of your pack, your companion's, and your boxes near by. */
+  const stores = () => [pack, ...(friend.trek ? [] : [friend.mind.pack]), ...boxes.filter((b) => Math.hypot(b.x - player.x, b.z - player.z) < 30).map((b) => b.pack)];
+  const wornNow_ = await worn;
+  built = await createBuilder($('build'), $('book'), kitHomes.map((h) => h.pieces), unpack(saved?.built), unpack(saved?.plans), saved?.houses, wornNow_, {
     land: { heightAt: valley.heightAt, taken }, pack, say: (t) => say2(t), knock: (up) => { if (up) { sounds.nail(); hammered = performance.now() + 700; feel.kick(0.004, 0); } else sounds.crack(0.5); },
     changed: (list) => { rebuilt(); const gone = list.filter((p) => !built!.all.includes(p)); if (gone.length) { bareUnder(gone, false); bareUnder(built!.all.filter((p) => gone.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 6))); } else bareUnder(list); for (const p of list) route.forget(p.x, p.z, 4.5); if (boxes.length) reboxed(); },
-    keys: () => ({ put: keyFor('fire'), down: keyFor('aim'), turn: keyFor('reload'), next: hands.pad ? keyFor('swap') : 'Wheel', look: keyFor(hands.pad ? 'melee' : 'leanLeft'), paint: keyFor(hands.pad ? 'heal' : 'leanRight'), out: keyFor('build') }),
+    keys: () => ({ put: keyFor('fire'), down: keyFor('aim'), turn: hands.pad ? keyFor('swap') : 'Wheel', menu: keyFor('reload'), snap: keyFor('make'), copy: keyFor('bash'), hammer: keyFor('search'), look: keyFor(hands.pad ? 'melee' : 'leanLeft'), paint: keyFor(hands.pad ? 'heal' : 'leanRight'), out: keyFor('build') }),
+    mark: () => sounds.scuff(), tick: () => sounds.click(), done: done_, holds: (what) => on(what === 'put' ? 'fire' : 'search'),
+    stock: () => { const all = stores(); return { plank: all.reduce((n, p) => n + p.count('plank'), 0), nails: all.reduce((n, p) => n + p.count('nails'), 0) }; },
+    pay: (c) => { const all = stores(), take = { plank: c.plank, nails: c.nails }, ids = ['plank', 'nails'] as const; if (ids.some((id) => all.reduce((n, p) => n + p.count(id), 0) < take[id])) return false; for (const id of ids) for (const p of all) while (take[id] > 0 && p.take(id)) take[id]--; return true; },
+    helper: () => (friend.mind.met && !friend.trek && !friend.aboard && friend.mind.down === null && Math.hypot(friend.walker.x - player.x, friend.walker.z - player.z) < 45 ? NAME : null),
     manned: (p) => [player, ...(friend.trek ? [] : [friend.walker]), ...horde.all.filter((k) => k.here && k.mind.state !== 'dead').map((k) => k.walker)].some((w) => overIt(p, w.x, w.z, 0.33) && (p.kind === 'foundation' ? p.y - w.y > 0.5 : p.kind === 'floor' || p.kind === 'slope' || p.kind === 'ridge' ? w.y < p.y - 0.1 && w.y > p.y - 1.9 : Math.abs(w.y - p.y) < 2)),
   });
   rebuilt(); reboxed(); bareUnder(built.all); town.object.add(built.object); scene.add(built.ghost);
@@ -302,7 +312,7 @@ async function main() {
   hudPage($('hud'));
   const things = await loadThings();
   { const light = await loadLight(); gun.stock(things, light); Figure.carried = { light, food: new Map((Object.keys(MEALS) as ItemId[]).map((id) => [id, propOf(things.get(id)!, MEALS[id]!.long, 0, false, MEALS[id]!.flip).object])) }; }
-  const minimap = await createMinimap($('hud').querySelector('canvas')!, land, town.object), thumbs = await createThumbs(renderer, gun.guns, things), hud = createHud($('hud'), minimap, thumbs), keyFor = (a: Action) => {
+  const minimap = await createMinimap($('hud').querySelector('canvas')!, land, town.object), thumbs = await createThumbs(renderer, gun.guns, things); built.dress(await takePictures(renderer, KINDS.flatMap((k) => skinsOf(k).map((_, m): [string, Object3D] => { const o = new Group(), one = sample(k, m, 0, wornNow_); one.rotation.set(0.32, -0.55, 0, 'XYZ'); o.add(one); return [pickKey(k, m), o]; })))); const hud = createHud($('hud'), minimap, thumbs), keyFor = (a: Action) => {
     if (!hands.pad) return nameOf(settings.binds[a].find(Boolean) ?? '');
     const code = (binds()[a] ?? settings.pad.foot[a])?.find(Boolean); return code ? padName(code, hands.sony) : '';
   };
@@ -791,7 +801,7 @@ async function main() {
   /** Everything as it is now. */
   const all_ = (home: Spot): Save => {
     for (const [k, until] of picked) if (until <= land.clock.hours) picked.delete(k);
-    return { v: 1, place: HERE, away: saved?.away ?? {}, hours: land.clock.hours, home, health, food: needs.food, water: needs.water, energy: needs.energy, pack: pack.stacks, held: arms.id, ammo: arms.ammo, sick: needs.sick, done: [...done_], hordes, beds: beds.map(({ wet, crop, grown }) => ({ wet, crop, grown })), rolls, fires, looked: Object.fromEntries(looked), picked: Object.fromEntries(picked), cars: trucks.map((t) => t.car), laid, who, friend: friend.keep(), doors: Object.fromEntries(doors.map((o) => [o.key, o.open])), ways: keepWays(ways), stood: raid.stood, level, bags, homes: keepHomes(homes), built: packPieces(built!.all), houses: built!.town(), boxes: keepBoxes(boxes) };
+    return { v: 1, place: HERE, away: saved?.away ?? {}, hours: land.clock.hours, home, health, food: needs.food, water: needs.water, energy: needs.energy, pack: pack.stacks, held: arms.id, ammo: arms.ammo, sick: needs.sick, done: [...done_], hordes, beds: beds.map(({ wet, crop, grown }) => ({ wet, crop, grown })), rolls, fires, looked: Object.fromEntries(looked), picked: Object.fromEntries(picked), cars: trucks.map((t) => t.car), laid, who, friend: friend.keep(), doors: Object.fromEntries(doors.map((o) => [o.key, o.open])), ways: keepWays(ways), stood: raid.stood, level, bags, homes: keepHomes(homes), built: packPieces(built!.all), plans: packPieces(built!.plans), houses: built!.town(), boxes: keepBoxes(boxes) };
   };
   /** Off down the road to the next place. It is another page: everything is kept, and the page loads again there. */
   let leaving = false, told2 = CAME !== undefined;
@@ -977,12 +987,20 @@ async function main() {
   scene.add(horde.object);
   // your companion
   type Dead = (typeof horde.all)[number]; type Seen = { x: number; z: number; hunts: boolean; one: Dead };
+  /** Pieces your companion could not get at, until when. */ let lacks_ = false; const skipped = new WeakMap<Built, number>();
   const seenBy = new Map<Dead, Seen>(), mate: You = { x: 0, y: 0, z: 0, eye: { x: 0, y: 0, z: 0 }, facing: { x: 0, y: 0, z: 0 }, loud: 0, down: false }; let left_ = 0;
   const friend = createFriend<Seen>(saved?.friend ?? FIRST, {
     ground: (who) => groundFor(who), route, figure: (g) => heroes[other(who)](g, gun.guns), open: clear,
     body: (what) => { const one = horde.all.find((k) => k === what); if (!one?.here || !one.doll || !one.holds || friend.mind.pack.stacks.length >= THEIRS) return null; const { x, z } = one.doll.at('waist'), c = { what: one, at: { x, z }, stand: { x, z }, reach: 0.9 }; if (route.clear(friend.walker, c.stand)) return c; const by = goBy(friend.walker, c.stand, (a, b) => route.clear(a, b)); return by && { ...c, by }; },
     hit: ({ one }, from) => { const { x, y, z } = one.head, dx = x - from.x, dz = z - from.z, L = Math.hypot(dx, dz) || 1, { damage, push, shove } = MELEE[friend.mind.weapon]; effects.body({ x, y: y - 0.25, z }); if (Math.hypot(player.x - from.x, player.z - from.z) < 30) sounds.cut(); if (horde.hurt({ one, head: false }, damage, from, { at: { x, y: y - 0.15, z }, d: { x: dx / L, y: 0.1, z: dz / L }, push }, shove)) friend.killed(one); },
     hours: () => land.clock.hours,
+    toBuild: (what) => built!.plans.includes(what as Built), skip: (what) => skipped.set(what as Built, performance.now() + 15000), knock: () => { if (Math.hypot(player.x - friend.walker.x, player.z - friend.walker.z) < 40) sounds.nail(); },
+    built: (what) => { if (built!.finish(what as Built)) skipped.set(what as Built, performance.now() + 4000); },
+    build: (from) => {
+      const p = built!.next(from, (q) => (skipped.get(q) ?? 0) > performance.now()); if (!p) { const have = stores().reduce((n, s) => ({ plank: n.plank + s.count('plank'), nails: n.nails + s.count('nails') }), { plank: 0, nails: 0 }); if (built!.plans.length && !built!.free && !lacks_ && (have.plank < 2 || have.nails < 3)) { lacks_ = true; say2(`${NAME} needs more ${have.plank < 2 ? 'planks' : 'nails'} to go on building`); } return null; } lacks_ = false;
+      const { v } = into(p, from.x, from.z), far = Math.hypot(from.x - p.x, from.z - p.z) || 1, k = Math.min(far, 2.5) / far, stand = isWall_(p.kind) ? spotOn(p, 0, v > 0 ? 1.1 : -1.3) : { x: p.x + (from.x - p.x) * k, z: p.z + (from.z - p.z) * k }, c = { what: p, at: { x: p.x, z: p.z }, stand, reach: 0.7 };
+      if (route.clear(from, stand)) return c; const by = goBy(from, stand, (a, b) => route.clear(a, b)); return by ? { ...c, by } : c;
+    },
     next: (from, not) => {
       if (friend.mind.pack.stacks.length >= THEIRS) return null;
       const all: Search[] = horde.all.flatMap((one) => { if (!one.here || !one.doll || !one.holds) return []; const { x, z } = one.doll.at('waist'); return [{ what: one, at: { x, z }, stand: { x, z }, reach: 0.9 }]; });
@@ -1110,7 +1128,7 @@ async function main() {
     if (built!.on && (ride || fitting || fly || down || asleep || carry || using.now?.what === 'board')) built!.close();
     if (line && (wants.fire || wants.aim || wants.swap || wants.pick || wants.bash || wants.reload || player.speed > 1.2 || player.climbing !== null || ride || fitting || built!.on || down || asleep)) takeIn();
     if (ride || fitting || built!.on || line) nothing();
-    dot.hidden = fly !== null || fitting !== null || (ride !== null && !atSeat());
+    dot.hidden = built!.book || fly !== null || fitting !== null || (ride !== null && !atSeat());
     if (fly || down) { nothing(); early = 0; if (fly) return; }
     camera.getWorldDirection(ahead); built!.update(playing() || live.on ? dt : 0, camera.position, ahead, camera);
     const blade = !isGun(arms.id), near = blade ? null : cast(camera.position, ahead, CLOSE, world), tucked = near ? Math.min(1, (CLOSE - near.distance) / 0.5) : 0, 
@@ -1195,8 +1213,9 @@ async function main() {
   /** What the buttons do while you build. False: they do what they always do. */
   const builds = (a: Action, code: string): boolean => {
     const b = built!; if (!b.on) return false;
-    if (a === 'fire') b.put(); else if (a === 'aim') b.down(); else if (a === 'reload') b.turn(); else if (a === 'swap') b.next(code === 'WheelUp' ? -1 : 1);
-    else if (a === 'leanLeft' || (a === 'melee' && !code)) b.skin(); else if (a === 'leanRight' || (a === 'heal' && !code)) b.paint(); else return a === 'bash' || a === 'melee' || a === 'pistol' || a === 'shotgun';
+    if (a === 'fire') b.put(); else if (a === 'aim') b.down(); else if (a === 'reload') b.menu(); else if (a === 'swap') b.turn(code === 'WheelUp' ? -1 : 1); else if (b.book) { if (a === 'leanLeft' || a === 'melee') b.page(-1); else if (a === 'leanRight' || a === 'heal') b.page(1); else return a !== 'pack' && a !== 'map'; }
+    else if (a === 'make') b.snap(); else if (a === 'bash') b.copy(); else if (a === 'search') return b.plans.length > 0 && b.hammer(camera.position);
+    else if (a === 'leanLeft' || (a === 'melee' && !code)) b.skin(); else if (a === 'leanRight' || (a === 'heal' && !code)) b.paint(); else return a === 'melee' || a === 'pistol' || a === 'shotgun';
     return true;
   };
   const press = (code: string) => { if (built!.on && /^Digit[1-8]$/.test(code)) return built!.choose(KINDS[Number(code.slice(5)) - 1]); const a = actionOf(settings.binds, code); if (a) does(a, code); };
@@ -1255,9 +1274,10 @@ async function main() {
   document.addEventListener('mouseup', (e) => { keys.delete(`Mouse${e.button}`); if (playing()) e.preventDefault(); });
   document.addEventListener('contextmenu', (e) => { if (playing()) e.preventDefault(); });
   let wheeled = 0;
-  document.addEventListener('wheel', (e) => { if (playing() && e.deltaY && e.timeStamp - wheeled > 250) { wheeled = e.timeStamp; press(e.deltaY > 0 ? 'WheelDown' : 'WheelUp'); } }, { passive: true });
+  document.addEventListener('wheel', (e) => { if (playing() && e.deltaY && e.timeStamp - wheeled > (built!.on ? 70 : 250)) { wheeled = e.timeStamp; press(e.deltaY > 0 ? 'WheelDown' : 'WheelUp'); } }, { passive: true });
   document.addEventListener('mousemove', (e) => {
     if (!locked() || !playing() || fitting) return;
+    if (built!.book) { byHand(false); return built!.point(e.movementX, e.movementY); }
     if (Math.abs(e.movementX) + Math.abs(e.movementY) > 6) byHand(false);
     const { mouse, aimMouse } = settings.ways, speed = LOOK * mouse * (fly ? 1 : 1 + (aimMouse - 1) * gun.aim());
     turnBy(e.movementX * speed, e.movementY * speed);
@@ -1317,6 +1337,7 @@ async function main() {
       for (const one of horde.all) { if (!one.here || one.mind.state === 'dead') continue; const x = one.head.x - camera.position.x, y = one.head.y - 0.3 - camera.position.y, z = one.head.z - camera.position.z, far = Math.hypot(x, y, z) || 1, h = helpAt(Math.acos(Math.min(1, (x * ahead.x + y * ahead.y + z * ahead.z) / far)), far); if (h < help) { help = h; near = one.head; } }
       if (near && !clear(camera.position, near)) help = 1; // not through a wall
     }
+    if (built!.book) { if (Math.hypot(sticks.look.x, sticks.look.y) > 0.15) built!.point(sticks.look.x * 900 * dt, sticks.look.y * 900 * dt); return; }
     const by = turning.update(dt, sticks.look, { speed: ways.stick, aimSpeed: ways.aimStick, aim: foot ? gun.aim() : 0, help, flip: ways.flip === 'on' });
     if (by.x || by.y) { turnBy(by.x * dt, by.y * dt); looked_ = 0; } else if (ride && !ride.wiring && hands.pad && !out() && (looked_ += dt) > 1 && Math.abs(ride!.drive.speed) > 2) { const { turned } = ride!, k = Math.exp(-dt * 4); turned.yaw *= k; turned.pitch *= k; } // eyes back on the road
   };
