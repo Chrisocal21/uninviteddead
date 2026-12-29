@@ -1,13 +1,14 @@
 /** The settings and controls in the menu: every key and controller button, how a few of them work, and how fast the mouse and sticks turn you. Kept in this browser. */
 import { remember, stored } from '../land';
-import { ACTIONS, ALL, nameOf, rebind, refused, restore, standard, type Action, type Binds } from './keys';
+import { ACTIONS, ALL, MODS, nameOf, rebind, refused, restore, standard, type Action, type Binds } from './keys';
 import { DRIVING, ON_FOOT, padName, refusedPad, usualPad, type Pads_, type Set_ } from './pad';
 
 const KEYS = 'uninvited-dead:keys', WAYS = 'uninvited-dead:controls', PAD = 'uninvited-dead:pad';
 export type Ways = { mouse: number; aimMouse: number; crouch: 'press' | 'hold'; aim: 'press' | 'hold'; lean: 'press' | 'hold'; /** The sticks: how fast, and how much of the middle does nothing. */ stick: number; aimStick: number; dead: number; flip: 'on' | 'off'; help: 'on' | 'off'; shake: 'on' | 'off' };
 const USUAL: Ways = { mouse: 1, aimMouse: 0.7, crouch: 'press', aim: 'hold', lean: 'hold', stick: 1, aimStick: 1, dead: 0.14, flip: 'off', help: 'on', shake: 'on' };
 
-export function createSettings(root: HTMLElement, controls: HTMLElement) {
+/** `testing`: whoever plays has the mod menu, and its keys. */
+export function createSettings(root: HTMLElement, controls: HTMLElement, testing = false) {
   const saved = stored<Partial<Ways>>(WAYS, {}), num = (v: unknown, usual: number) => (typeof v === 'number' && v >= 0.1 && v <= 3 ? v : usual), way = (v: unknown, usual: 'press' | 'hold') => (v === 'press' || v === 'hold' ? v : usual), yes = (v: unknown, usual: 'on' | 'off') => (v === 'on' || v === 'off' ? v : usual);
   const pads = stored<{ foot?: unknown; truck?: unknown } | null>(PAD, null), first = usualPad();
   const s = { binds: restore(stored<unknown>(KEYS, null)), ways: { mouse: num(saved.mouse, 1), aimMouse: num(saved.aimMouse, 0.7), crouch: way(saved.crouch, 'press'), aim: way(saved.aim, 'hold'), lean: way(saved.lean, 'hold'), stick: num(saved.stick, 1), aimStick: num(saved.aimStick, 1), dead: Math.min(0.4, num(saved.dead, 0.14)), flip: yes(saved.flip, 'off'), help: yes(saved.help, 'on'), shake: yes(saved.shake, 'on') } as Ways,
@@ -53,7 +54,7 @@ export function createSettings(root: HTMLElement, controls: HTMLElement) {
     }
     }
   };
-  list('keys', 'Keyboard and mouse', ALL, (a) => ACTIONS[a][0]);
+  list('keys', 'Keyboard and mouse', ALL.filter((a) => testing || !MODS.includes(a)), (a) => ACTIONS[a][0]);
   list('foot', 'Controller, on foot', Object.keys(ON_FOOT) as Action[], (a) => (ON_FOOT as Partial<Record<Action, readonly string[]>>)[a]![0]);
   make('p', 'The left stick walks and the right one looks. While you aim, the two shoulder buttons lean.', controls.lastElementChild as HTMLElement);
   list('truck', 'Controller, driving', Object.keys(DRIVING) as Action[], (a) => (DRIVING as Partial<Record<Action, readonly string[]>>)[a]![0]);
@@ -72,7 +73,7 @@ export function createSettings(root: HTMLElement, controls: HTMLElement) {
     if (no) { note.textContent = no; return; }
     const r = rebind(bindsOf(where), action, slot, code);
     if (where === 'keys') { s.binds = r.binds as Binds; remember(KEYS, s.binds); } else { s.pad[where] = r.binds; remember(PAD, s.pad); } stop(); ended = performance.now();
-    note.textContent = r.taken ? `${named(where, code)} was "${labels(r.taken)}". ${r.binds[r.taken]!.some(Boolean) ? 'That still has its other one.' : 'That has nothing now.'}` : '';
+    note.textContent = r.taken && (testing || !MODS.includes(r.taken)) ? `${named(where, code)} was "${labels(r.taken)}". ${r.binds[r.taken]!.some(Boolean) ? 'That still has its other one.' : 'That has nothing now.'}` : '';
   };
   const eat = (e: Event) => { e.preventDefault(); e.stopImmediatePropagation(); };
   window.addEventListener('keydown', (e) => { if (asking) { eat(e); if (e.code === 'Backspace') take(''); else if (asking.where === 'keys' || e.code === 'Escape') take(e.code); } }, true);

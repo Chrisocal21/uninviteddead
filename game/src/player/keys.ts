@@ -7,13 +7,15 @@ export const ACTIONS = {
   leanLeft: ['Lean left', 'KeyQ', ''], leanRight: ['Lean right, get out of the truck', 'KeyE', ''],
   fire: ['Fire, swing', 'Mouse0', ''], aim: ['Aim', 'Mouse2', ''], bash: ['Hit with the gun', 'KeyV', 'Mouse1'], reload: ['Reload', 'KeyR', ''],
   swap: ['Next weapon', 'WheelDown', 'WheelUp'], pistol: ['Pistol', 'Digit1', ''], shotgun: ['Shotgun', 'Digit2', ''], melee: ['Knife or hatchet', 'Digit3', ''], eat: ['Eat or drink', 'Digit4', ''], medicine: ['Use medicine', 'Digit5', ''],
-  search: ['Search, gather, cook, drink, save, sleep, get in the truck', 'KeyG', ''], heal: ['Whatever you need most', 'KeyH', ''], pack: ['Look in your pack', 'Tab', ''], make: ['Make, lay out, roll up a bedroll', 'KeyX', ''], build: ['Build with your hammer', 'KeyB', ''], double: ['Show your double', '', ''],
-  behind: ['Look behind while you drive', '', ''], map: ['Open the map', 'KeyM', ''],
+  search: ['Search, gather, cook, drink, save, sleep, get in the truck', 'KeyG', ''], heal: ['Whatever you need most', 'KeyH', ''], pack: ['Open and close your pack', 'Tab', ''], make: ['Make, lay out, roll up a bedroll', 'KeyX', ''], build: ['Build with your hammer', 'KeyB', ''], double: ['Show your double', '', ''],
+  behind: ['Look behind while you drive', '', ''], map: ['Open and close the map', 'KeyM', ''],
   travel: ['Go to the next place', 'KeyN', ''], later: ['Three hours later', 'KeyT', ''], speed: ['Speed test', 'F9', ''],
 } as const;
 export type Action = keyof typeof ACTIONS;
 export type Binds = Record<Action, [string, string]>;
 export const ALL = Object.keys(ACTIONS) as Action[];
+/** Only for whoever has the mod menu: they do nothing for anybody else, and are not in the list of keys. */
+export const MODS: readonly Action[] = ['travel', 'later'];
 export const standard = () => Object.fromEntries(ALL.map((a) => [a, [ACTIONS[a][1], ACTIONS[a][2]]])) as Binds;
 
 /** Why a key cannot be used, or null. */

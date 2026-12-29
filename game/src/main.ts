@@ -44,7 +44,8 @@ import { Arms, GUNS, HELD_IDS, MELEE, isGun, strayOf, swingOf, type GunId, type 
 import { createGunSounds } from './gun/sounds';
 import { createViewmodel } from './gun/viewmodel';
 import { Feel } from './player/feel';
-import { actionOf, nameOf, type Action } from './player/keys';
+import { MODS, actionOf, nameOf, type Action } from './player/keys';
+import { about } from './menu/rules';
 import { createSettings } from './player/settings';
 import { createMenu } from './menu/menu';
 import { HOME, ROCKPORT, aim as aimAt, above, reel, stand, type Shot } from './menu/film';
@@ -127,7 +128,7 @@ graphics.options[0].textContent = `Auto (${TITLE[tuner.auto.tier]})`; graphics.v
 /** A new look means loading again, which would lose what is not saved: from the pause menu it waits. */
 graphics.addEventListener('change', () => { const to = tuner.pick(graphics.value as typeof tuner.choice); if (menu.started) $('later').textContent = to === tier ? '' : 'The new graphics start the next time the game loads.'; else if (to !== tier) location.assign(location.pathname); });
 
-const settings = createSettings($('settings'), $('keys'));
+const settings = createSettings($('settings'), $('keys'), import.meta.env.DEV || ask.has('test'));
 /** What you last used, for hints that name a button. */
 const hands = { pad: false, sony: false };
 /** The test tools: always while working on the game, and on the live site with ?test in the address. */
@@ -271,7 +272,7 @@ async function main() {
     if (s) { twin.object.visible = true; twin.update(s, dt); }
   };
   const double = () => { if (seen) { seen = null; twin.object.visible = false; return; } seen = { x: player.x - Math.sin(player.yaw) * 1.6, z: player.z - Math.cos(player.yaw) * 1.6, back: new Playback(), sent: -1, now: 0 }; };
-  const hint = $('hint'), bag = $('pack'), say2 = (text: string) => { hint.textContent = text; told_ = 2.6; };
+  const hint = $('hint'), say2 = (text: string) => { hint.textContent = text; told_ = 2.6; };
   let remedy: ItemId | null = null, at_ = 0;
   hudPage($('hud'));
   const things = await loadThings();
@@ -805,6 +806,15 @@ async function main() {
     say2(!got.length ? (one ? 'Nothing on this one' : 'Nothing left here') : left.length === got.length && left.every((s, i) => s.n === got[i].n) ? 'Your pack is full' : `Found: ${got.map(told).join(', ')}`);
   };
   const patched = () => { if (remedy && pack.take(remedy)) { health = Math.min(100, health + (item(remedy).heals ?? 0)); needs.take(item(remedy)); const rest = leaves(remedy); if (rest) pack.add({ id: rest, n: 1 }); say2(`${!eaten(remedy) ? 'Used' : ITEMS[remedy].kind === 'water' ? 'Drank' : 'Ate'}: ${ITEMS[remedy].name}`); } remedy = null; };
+  /** Picked in your pack: back in the game, and it is in your hands. */
+  const useOne = ({ id }: Stack): string => {
+    const it = item(id), blade = pack.blades().find((b) => b === id);
+    if (blade) { if (arms.reloading !== null) return 'Not while you reload'; arms.id = blade; enter(); return ''; }
+    if (!it.heals && !it.feeds && !it.wets) return about({ id, n: 1 }, { eat: keyFor('eat'), medicine: keyFor('medicine') });
+    if (!free() || using.now) return 'Not now'; if (carry) return `Set the ${NATURE[carry.kind].name} down first`;
+    if (it.heals && !it.feeds && !it.wets && health >= 100) return 'You are not hurt'; if (!it.heals && !(it.feeds && needs.food < 98) && !(it.wets && needs.water < 98)) return it.feeds ? 'You are not hungry' : 'You are not thirsty';
+    enter(); serve(id); return '';
+  };
   const tend = (b: Bed, key: string) => {
     const job = jobAt(b), crop = seed(), other = pack.seeds().length > 1 ? `. ${keyFor('swap')} for other seeds` : '';
     if (job === 'plant') return crop ? `${key} to plant ${CROPS[crop].name}${other}` : 'Empty planter. You need seeds';
@@ -832,8 +842,6 @@ async function main() {
     const now = fly || down || using.now || asleep ? null : handy(), cell = now?.act ? atHand()?.cell : undefined;
     { const by = cell === undefined || filming() ? null : nearest().by; truckViews.forEach((v, i) => v.bed.point(trucks[i] === by ? cell! : null)); }
     if (!told_) { const key = keyFor('search'), body = now ? null : horde.fallen(player, 1.7), here = now || body ? null : spot(), box = now || body || here ? null : bed(), text = fly ? `${keyFor('jump')} up, ${keyFor('crouch')} down, ${keyFor('run')} fast. Touch the ground to walk` : down || using.now ? '' : now ? now.hint : body ? `${key} to search` : here ? `${key} to search ${SPOTS[here.spot!].name}` : box ? tend(box, key) : asleep ? '' : chore()?.hint ?? ''; if (hint.textContent !== text) hint.textContent = text; }
-    const open = on('pack');
-    if (bag.hidden === open) { bag.hidden = !open; const h = document.createElement('h2'); h.textContent = `Pack, ${pack.stacks.length} of ${PLACES}`; bag.replaceChildren(h, ...(pack.stacks.length ? pack.stacks.map(told) : ['Empty']).map((t) => { const p = document.createElement('p'); p.textContent = t; return p; })); if (!pack.count('bedroll')) { const p = document.createElement('p'); p.className = 'make'; p.textContent = canMake(pack) ? `${keyFor('make')} to make a bedroll` : `Bedroll: ${makings(pack)}`; bag.append(p); } }
   };
   // the stragglers
   const route = new Route((x, z) => {
@@ -1110,13 +1118,19 @@ async function main() {
     if (a === 'light' && !ride && !down && !asleep && !fly && !fitting) { torch.flick(); sounds.click(); }
     if (a === 'call' && !down && !asleep && !fly) { if (canTalk()) pressing.start(a); else say2(order()); }
     if (a === 'double') double();
-    if (a === 'map' && !down && !asleep) { menu.want('map'); pause(); }
+    if ((a === 'map' || a === 'pack') && !down && !asleep) { menu.want(a === 'map' ? 'map' : 'gear', a === 'map' ? '' : '#gear .cell:not(.empty)'); pause(); keyed = true; }
+    if (MODS.includes(a) && !TESTING) return;
     if (a === 'travel') goTo((placed = (placed + 1) % STOPS.length));
     if (a === 'later') land.setHour((land.clock.hour + 3) % 24);
   };
   window.addEventListener('keydown', (e) => {
     if (settings.binds.speed.includes(e.code) && e.code) { e.preventDefault(); if (!e.repeat) meter.test(); return; }
-    if (!playing()) return;
+    if (!playing()) { // the key that opened your pack or the map shuts it, and so does Esc
+      const a = actionOf(settings.binds, e.code), own = (a === 'pack' && menu.at === 'gear') || (a === 'map' && menu.at === 'map');
+      if (menu.started && !e.repeat && !e.defaultPrevented && !e.ctrlKey && !e.altKey && !e.metaKey && (own || (keyed && e.code === 'Escape'))) { e.preventDefault(); enter(); }
+      else if (menu.started && !e.repeat && !e.defaultPrevented && (a === 'pack' || a === 'map') && ['map', 'gear', 'stash', 'mate'].includes(menu.at ?? '')) { e.preventDefault(); menu.turn(a === 'pack' ? 'gear' : 'map'); }
+      return;
+    }
     if (e.code === 'Escape') { e.preventDefault(); return pause(); } // only without the mouse: with it, the browser lets go by itself
     byHand(false);
     if (!e.ctrlKey && !e.metaKey) e.preventDefault(); // Tab, Alt, F1 and the like belong to the game while it has the mouse
@@ -1142,8 +1156,10 @@ async function main() {
   };
   /** Playing does not need the mouse with a controller in hand. */
   let was = false;
-  const shift = () => { if (playing() === was) return; was = !was; presses.spend(sticks.down); steps.spend(); menuHeld = sticks.down.has('Menu'); release(); dash = false; say.textContent = ''; canvas.style.cursor = was ? 'none' : ''; if (playing()) begin(); turnOver(!playing()); menu.playing(playing(), () => { const t = goal(); return { note: tuner.note(), hours: land.clock.hours, title: t?.title ?? '', more: t?.more ?? '', vitals: [['Health', health], ['Energy', needs.energy], ['Food', needs.food], ['Water', needs.water]] }; }); };
+  const shift = () => { if (playing() === was) return; was = !was; keyed = false; presses.spend(sticks.down); steps.spend(); menuHeld = sticks.down.has('Menu'); release(); dash = false; say.textContent = ''; canvas.style.cursor = was ? 'none' : ''; if (playing()) begin(); turnOver(!playing()); menu.playing(playing(), () => { const t = goal(); return { note: tuner.note(), hours: land.clock.hours, title: t?.title ?? '', more: t?.more ?? '', vitals: [['Health', health], ['Energy', needs.energy], ['Food', needs.food], ['Water', needs.water]] }; }); };
   document.addEventListener('pointerlockchange', () => { if (!locked()) padIn = false; shift(); });
+  /** The menu came up by the key for your pack or the map. */
+  let keyed = false;
   const pause = () => { padIn = false; if (locked()) document.exitPointerLock(); shift(); };
   const wake = () => { void ambience.resume(); sounds.wake(); carSounds.wake(); };
   const byHand = (pad: boolean, sony = hands.sony) => { if (pad === hands.pad && sony === hands.sony) return; Object.assign(hands, { pad, sony }); settings.maker(sony); menu.hands(pad ? (b) => padName(b, sony) : null); };
@@ -1167,7 +1183,7 @@ async function main() {
       const all = presses.fresh(down).filter((b) => !/^(Up|Down|Left|Right)$/.test(b)), way = steps.update(dt, sticks); if (way) all.push(way);
       if (wants === 'key') { if (all.length) settings.stop(); return; }
       if (Math.hypot(sticks.look.x, sticks.look.y) > 0.2) menu.stick(sticks.look.x * 900 * dt, sticks.look.y * 900 * dt);
-      viaPad = true; for (const b of all) menu.button(b); viaPad = false;
+      viaPad = true; for (const b of all) if (b === (settings.pad.foot.pack?.[0] ?? '') && menu.at === 'gear') enter(); else menu.button(b); viaPad = false;
       if (settings.wants()) presses.spend(down);
       return;
     }
@@ -1205,7 +1221,7 @@ async function main() {
     ...(friend.mind.met && !friend.away ? [{ x: friend.walker.x, y: friend.walker.y, z: friend.walker.z, what: 'friend' as const, name: NAME }] : []),
   ] }), TOWNS[HERE]);
   menu.fill('map', { show: chart.show, stick: chart.pan, zoom: chart.zoom });
-  menu.fill('gear', createGearPage($('gear'), thumbs, () => ({ stacks: pack.stacks, keys: { eat: keyFor('eat'), medicine: keyFor('medicine') }, note: '', makes: [
+  menu.fill('gear', createGearPage($('gear'), thumbs, () => ({ stacks: pack.stacks, keys: { eat: keyFor('eat'), medicine: keyFor('medicine') }, note: `Pick food, medicine or a blade to use it. ${hands.pad ? padName('B', hands.sony) : `${keyFor('pack')} or Esc`} to go back.`, use: useOne, makes: [
     { label: 'Campfire', needs: soFar(pack, FIRE_NEEDS), ready: has(pack, FIRE_NEEDS), act: makeFire },
     { label: 'Bedroll', needs: makings(pack), ready: canMake(pack), act: makeRoll },
     { label: 'Cans on a string', needs: soFar(pack, CANS_NEED), ready: has(pack, CANS_NEED), act: makeCans },
