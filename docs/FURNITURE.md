@@ -52,8 +52,8 @@ Paste the prompt below into ChatGPT, then Meshy, with one line from the list in 
 
 > Realistic game prop: [thing]. Rural Washington State, 1980s to 1990s, used for years, worn but whole. No brand names, logos or readable text. One single object, nothing else in the scene, no floor under it. Real size [size]. Clean shape with few triangles, one texture set, plain grey background, even light.
 
-- **Fishing rod:** a homemade fishing rod from a straight peeled branch, plant fiber cord wound round the grip, a line tied at the tip. 1.8 m long
+- **Fishing rod:** no need, `tools/fishing_rod.glb` is here already and only has to be put in
 - **Trout:** a freshly caught rainbow trout, whole, lying straight, wet silver and pink side with dark spots. 0.35 m long
-- **Bottle:** an empty clear plastic water bottle, a little crushed, no label, cap on. 0.22 m high
-- **Log:** a short cut length of Douglas fir, thick dark bark, pale sawn ends with rings. 1.2 m long, 0.3 m thick
+- **Bottle:** no need, `items/water_bottle.glb` will do
+- **Log:** no need, `items/logs.glb` is here already
 - **Stump:** a Douglas fir stump cut with an axe, rough pale top, bark and a few roots. 0.6 m high, 0.8 m wide

@@ -81,3 +81,4 @@
 | Dec 29, 2026 | `mate-menu` merged. On the branch `town-kit`: 21 town houses made of the kit, with rooms and furniture, one file for each piece so it can be replaced (Chris: ChatGPT does round 2, Meshy round 3). A look back at the start and the end in `LOOK_BACK.md`. |
 | Dec 29, 2026 | `town-kit` merged. Chris: finish the core loop of survival first, everything else later. On the branch `core-loop`: river water and boiling, fishing, berries, cutting down trees, planks, bandages, stew, and goals to play for. |
 | Dec 29, 2026 | `core-loop` merged. Chris wants the menus and the work polished: building, cooking, crafting, boxes, fishing, hunting (H.30). On the branch `build-feel`: a build menu, the wheel turns, snapping on and off, dragging whole rows, and blueprints your companion builds. |
+| Dec 29, 2026 | `build-feel` merged. On the branch `cooking`: the fixes from Claude Duet joined in, and the rules for the recipe book. Lists for Duet and for Meshy. |
