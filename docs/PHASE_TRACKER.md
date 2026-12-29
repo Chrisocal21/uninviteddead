@@ -5,15 +5,15 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 28, 2026
-**Now:** G.1, the game tunes its own graphics. Built on the branch `self-tuning`, waiting for Chris to try it on both of his computers. The controller (H.13) is merged; Chris has not said how it feels on a real one yet. Next, in the order Claude recommends in [WHATS_NEXT.md](WHATS_NEXT.md): quick wins if Chris picks any, taking over a house (Phase S), light at night (G.2), the map with the expansion view (M.6), the companion at the wheel (H.15), the tailgate workbench (8.6), a hidden trader (5.8). The companion's loot trips and jobs (H.14), and locks and lock picks (8.1c), can go in anywhere.
+**Now:** H.16, the pause menu with tabs, and H.17, the test tools. Built on the branch `pause-tabs`, waiting for Chris. G.1 (the game tunes its own graphics) and the controller (H.13) are merged; Chris has not said yet how either does on his gaming PC or with a real controller. Next, in the order Claude recommends in [WHATS_NEXT.md](WHATS_NEXT.md): quick wins if Chris picks any, taking over a house (Phase S), light at night (G.2), the map with the expansion view (M.6), the companion at the wheel (H.15), the tailgate workbench (8.6), a hidden trader (5.8). The companion's loot trips and jobs (H.14), and locks and lock picks (8.1c), can go in anywhere.
 **On hold:** fishing, hands (H.1b), playing together (H.4, not designed), [choosing a survivor and communities](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md) (a later system, nothing built; only the first companion was moved up, as H.14), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
 
 ## How far along
 
 | Done | Phase | What it is |
 |---|---|---|
-| 84% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD, menus and controller |
-| 64% | Phase M | The map |
+| 85% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD, menus, controller and test tools |
+| 65% | Phase M | The map |
 | 45% | Phase G | Graphics: the game tunes itself, light at night, better effects |
 | 0% | Phase S | Taking over a house: doors, boards, and nights that can go wrong |
 | 6% | Phase 0 | Prove the trap maze is fun |
@@ -157,6 +157,19 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 ### [ ] H.15 The companion at the wheel
 - Chris, Dec 28, 2026: put a marker on the map, they drive you there and back, and you shoot out of the window. Not started. Needs the map (M.6) for the marker. Plan in [WHATS_NEXT.md](WHATS_NEXT.md).
 
+### [ ] H.16 The pause menu with tabs
+- Chris, Dec 28, 2026: the pause menu wastes space. Use it, with tabs for the map and so on, like other games have, ready for more later.
+- [ ] Chris has seen it
+- **Built Dec 28, 2026:** your day, task, vitals, Resume and Quit on the left. The rest of the window is tabs: Map, Pack, Companion, Settings, Controls. Q and E or LB and RB change tab. M opens the map from the game.
+- **Map:** the whole square, from the same picture as the round map. Zoom, drag, find me. Shows you, your companion, trucks you have started, your bedrolls and where you wake up. A marker you can place, the 3D look and the expansion view are still M.6.
+- **Pack:** all twelve places, with pictures where there is one, and what each thing is good for. **Companion:** how they are, orders and behavior.
+- A new tab is one line in `menu/rules.ts` and an empty section in `index.html`. Traders and vehicles can use the same card as the companion (`menu/pages.ts`).
+
+### [ ] H.17 Test tools
+- [ ] Chris has used them
+- **Built Dec 28, 2026:** a Test tab in the pause menu: time of day, how many of the dead (up to 40), nothing can hurt you, any item, a full kit, heal, go to any place, straight into a running truck, and the speed test. Only while working on the game, or on the live site with `?test` in the address.
+- **First crowd numbers, by Claude in a hidden Chrome on the laptop, Low, daytime by the old bridge:** 12 of the dead 53 to 61 fps, 24 of them 51 to 55, 40 of them 40 to 46. Most were wandering and out of view, so a horde in your face will be slower. One run read 7 to 9 fps and could not be repeated in four tries.
+
 ### [ ] H.4 Playing together
 - [ ] **Two people walking around in the same world, for testing (Chris, Dec 28, 2026).** The first step; the dead, trucks and loot come after.
 - Not designed yet: how many players, who hosts, and what it costs. One machine must decide what the zombies do.
@@ -297,6 +310,7 @@ No new production art. No story. No valley. A flat test yard, gray shapes and on
 - **Done when:** Chris can stand in it and build walls with no cost
 
 ### [ ] 0.3 The crowd test
+- The test tools (H.17) can do this now. First numbers are there.
 - **Who:** Claude Code sets it up, Chris runs it on the laptop
 - Put 10, 24 and 40 walking bodies in the yard, each at its own point in the walk
 - Draw them all together, the way Three.js example `webgpu_skinning_instancing_individual` does. See "Drawing a horde" in Part 6. Do not add them one by one.

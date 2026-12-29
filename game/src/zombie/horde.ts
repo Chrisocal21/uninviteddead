@@ -53,7 +53,7 @@ export async function createHorde(o: HordeOptions) {
   const clip = (n: string) => { const c = moves.animations.find((a) => a.name === n); if (!c) throw new Error(`no zombie move called ${n}`); return c; };
   // washed out and dirtied a little differently, so they are not all the same two men
   const looks = bodies.map((b) => { const made = (b.scene.getObjectByProperty('isSkinnedMesh', true) as THREE.SkinnedMesh).material as THREE.MeshStandardMaterial; return ['#cfd0c4', '#b9b3a2', '#a9b3ae', '#c4ae9c'].map((c) => { const m = made.clone(); m.color.set(c); return m; }); });
-  for (let i = 0; i < MOST; i++) {
+  const more = (i: number) => {
     const body = clone(bodies[i % 2].scene), holder = new THREE.Group(), mixer = new THREE.AnimationMixer(body), mesh = body.getObjectByProperty('isSkinnedMesh', true) as THREE.Mesh, rnd = Math.random;
     body.scale.setScalar((TALL / 0.9487) * (0.95 + 0.1 * rnd())); body.rotation.y = Math.PI; // the model faces the other way from a walker
     mesh.material = looks[i % 2][(i >> 1) % 4]; mesh.frustumCulled = false; mesh.receiveShadow = true;
@@ -66,7 +66,8 @@ export async function createHorde(o: HordeOptions) {
     const one: One = { mind: new Mind('walker', rnd), walker: null as never, object: holder, mixer, moves: play, mix, rig, sole, mesh, head: new THREE.Vector3(), sees: false, look: rnd() * 0.3, here: false, reach: 0, pace: 0, round: rnd(), style: styleOf(rnd), doll: null, holds: null, stuck: 0, groan: 3 + rnd() * 15, shoved: 0, by: { x: 0, z: 0 }, mate: false };
     one.walker = new Walker(o.ground(() => one.walker));
     all.push(one);
-  }
+  };
+  for (let i = 0; i < MOST; i++) more(i);
 
   /** Turn a bone about one of the body's own axes: x tips forward, z tips sideways. */
   const bend = (one: One, b: Joint, axis: THREE.Vector3, angle: number) => {
@@ -176,7 +177,9 @@ export async function createHorde(o: HordeOptions) {
   return {
     object, all,
     /** Put them round you as you arrive. */
-    begin(you: You) { for (const k of all) { k.here = k.object.visible = false; } for (let i = 0; i < 400; i++) arrive(you, 28); },
+    begin(you: You) { for (const k of all) { k.here = k.object.visible = false; } for (let i = 0, n = Math.max(400, o.many() * 80); i < n; i++) arrive(you, 28); },
+    /** Bodies for this many at once. Only the test tools ask for more than there are. */
+    grow(n: number) { while (all.length < n) more(all.length); },
     /** One of each body in view while the shaders are made. */
     show(on: boolean, at: Vec) { for (const k of all.slice(0, 2)) { k.object.visible = on || k.here; if (on) { k.object.position.set(at.x, at.y, at.z); k.mesh.castShadow = true; } } },
     /** `friend`: your companion, if they are somewhere the dead could find them. */

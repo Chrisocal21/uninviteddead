@@ -113,7 +113,7 @@ function built(town: Object3D): Mesh[] {
   });
 }
 
-type Picture = { pieces: { image: ImageBitmap; u: number; v: number }[]; /** Metres to a side of each piece. */ side: number };
+export type Picture = { /** Where the land ends on it, in the map's own metres. */ half: number; top: number; bottom: number; pieces: { image: ImageBitmap; u: number; v: number }[]; /** Metres to a side of each piece. */ side: number };
 async function photograph(o: Landscape, town: Object3D): Promise<Picture> {
   const scene = new Scene(), { mesh, high, low } = ground(o), sun = new DirectionalLight('#ffe9cd', 3.5), side = PIECE / FINE;
   sun.position.set(-800, 1000, 520); sun.castShadow = true;
@@ -130,15 +130,16 @@ async function photograph(o: Landscape, town: Object3D): Promise<Picture> {
   const pictures = await snap(o.renderer, scene, shots, PIECE, PIECE), images = await Promise.all(pictures.map((p) => createImageBitmap(p)));
   scene.traverse((x) => { const m = x as Mesh; if (m.isMesh) { m.geometry.dispose(); const mat = m.material as MeshLambertNodeMaterial; mat.map?.dispose(); mat.dispose(); (m as InstancedMesh).isInstancedMesh && (m as InstancedMesh).dispose(); } });
   sun.dispose();
-  return { pieces: images.map((image, i) => ({ image, ...at[i] })), side };
+  return { pieces: images.map((image, i) => ({ image, ...at[i] })), side, half: HALF, top: onMap(0, high, -HALF).v, bottom: onMap(0, low, HALF).v };
 }
 
-export type Minimap = { /** Where the player's feet are. Draws only when that has changed enough to see. */ at(x: number, y: number, z: number): void };
+export type Minimap = { /** Where the player's feet are. Draws only when that has changed enough to see. */ at(x: number, y: number, z: number): void; /** The whole map, for the pause menu. */ picture: Picture };
 export async function createMinimap(canvas: HTMLCanvasElement, o: Landscape, town: Object3D): Promise<Minimap> {
-  const { pieces, side } = await photograph(o, town), g = canvas.getContext('2d', { alpha: false })!;
+  const picture = await photograph(o, town), { pieces, side } = picture, g = canvas.getContext('2d', { alpha: false })!;
   let u0 = NaN, v0 = NaN, size = 0;
   new ResizeObserver(() => { u0 = NaN; }).observe(canvas);
   return {
+    picture,
     at(x, y, z) {
       const { u, v } = onMap(x, y, z);
       if (Number.isNaN(u0)) { size = Math.round(canvas.clientWidth * Math.min(2, devicePixelRatio)); if (!size) return; canvas.width = canvas.height = size; g.imageSmoothingQuality = 'high'; }

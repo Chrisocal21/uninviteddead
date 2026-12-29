@@ -7,7 +7,7 @@ export const ACTIONS = {
   fire: ['Fire, swing', 'Mouse0', ''], aim: ['Aim', 'Mouse2', ''], bash: ['Hit with the gun', 'KeyV', 'Mouse1'], reload: ['Reload', 'KeyR', ''],
   swap: ['Next weapon', 'WheelDown', 'WheelUp'], pistol: ['Pistol', 'Digit1', ''], shotgun: ['Shotgun', 'Digit2', ''], melee: ['Knife or hatchet', 'Digit3', ''], eat: ['Eat or drink', 'Digit4', ''], medicine: ['Use medicine', 'Digit5', ''],
   search: ['Search, gather, cook, drink, save, sleep, get in the truck', 'KeyG', ''], heal: ['Whatever you need most', 'KeyH', ''], pack: ['Look in your pack', 'Tab', ''], make: ['Make, lay out, roll up a bedroll', 'KeyX', ''], double: ['Show your double', 'KeyB', ''],
-  behind: ['Look behind while you drive', '', ''],
+  behind: ['Look behind while you drive', '', ''], map: ['Open the map', 'KeyM', ''],
   travel: ['Go to the next place', 'KeyN', ''], later: ['Three hours later', 'KeyT', ''], fly: ['Fly, and land', 'KeyF', ''], speed: ['Speed test', 'F9', ''],
 } as const;
 export type Action = keyof typeof ACTIONS;
