@@ -1,5 +1,5 @@
 /** Uninvited Dead: load the real land and walk around in it. */
-import { WORLD_QUALITY, createAmbience, createLandscape, gpuDone, pacing, remember, stored, viewpointPose, type Tier } from './land';
+import { WORLD_QUALITY, createAmbience, createLandscape, gpuDone, pacing, viewpointPose } from './land';
 import { sdPolygon } from './land/valley/geom';
 import type { Pt } from './land/valley/types';
 import { CROPS, bedBy, bedSolid, jobAt, left as hoursLeft, newYards, pass, patch as earth, pick, plant, water, type Bed } from './farm/garden';
@@ -65,6 +65,8 @@ import { Route } from './zombie/route';
 import { createHud, hudPage } from './hud/hud';
 import { createMinimap } from './hud/minimap';
 import { dose, driving, hotbar, snack, task } from './hud/rules';
+import { createTuner } from './tune/tune';
+import { TITLE } from './tune/rules';
 import { createThumbs } from './hud/thumbs';
 import './style.css';
 
@@ -81,11 +83,10 @@ const ZOOM = 16, CLOSE = 1.05;
 const SEAT = new Vector3(0.415, 1.47, 0.08), BENT = new Vector3(0.36, 1.4, -0.02), HIPS = new Vector3(0.42, 0.74, -0.06), EASE = 0.75, HARD = 8;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $<HTMLCanvasElement>('view'), cover = $('cover'), say = $('say'), place = $('place'), dot = $('dot'), hurt = $('hurt'), walk = $<HTMLButtonElement>('walk'), graphics = $<HTMLSelectElement>('graphics');
-const isTier = (v: unknown): v is Tier => v === 'low' || v === 'medium' || v === 'high';
-const ask = new URLSearchParams(location.search), chosen = ask.get('tier') ?? stored('uninvited-dead:graphics', 'low'), tier: Tier = isTier(chosen) ? chosen : 'low';
-graphics.value = tier;
+const ask = new URLSearchParams(location.search), tuner = await createTuner(ask.get('tier')), { tier } = tuner;
+graphics.options[0].textContent = `Auto (${TITLE[tuner.auto.tier]})`; graphics.value = tuner.choice; $('chips').textContent = tuner.tip;
 /** A new look means loading again, which would lose what is not saved: from the pause menu it waits. */
-graphics.addEventListener('change', () => { remember('uninvited-dead:graphics', graphics.value); if (menu.started) $('later').textContent = graphics.value === tier ? '' : 'The new graphics start the next time the game loads.'; else location.assign(location.pathname); });
+graphics.addEventListener('change', () => { const to = tuner.pick(graphics.value as typeof tuner.choice); if (menu.started) $('later').textContent = to === tier ? '' : 'The new graphics start the next time the game loads.'; else if (to !== tier) location.assign(location.pathname); });
 
 const settings = createSettings($('settings'), $('keys'));
 /** What you last used, for hints that name a button. */
@@ -98,10 +99,9 @@ const again = () => location.assign(location.pathname), menu = createMenu(cover,
 const noGrass = (p: Pt[], out = 0.8) => { const xs = p.map((q) => q.x), zs = p.map((q) => q.z); return { x0: Math.min(...xs) - 1, x1: Math.max(...xs) + 1, z0: Math.min(...zs) - 1, z1: Math.max(...zs) + 1, inside: (x: number, z: number) => sdPolygon({ x, z }, p) < out, gravel: false as const }; };
 
 async function main() {
+  if (tuner.no) throw new Error(tuner.no); // before anything big is downloaded
   const bar = createLoadingBar($('bar'), say, tier);
   bar.at('start');
-  const adapter = await navigator.gpu?.requestAdapter();
-  if (!adapter) throw new Error('This needs WebGPU. Try a recent Chrome or Edge, and check that hardware acceleration is on.');
   const worn = wornMaterial(tier);
   worn.catch(() => {}); // reported where it is awaited
   const yards = newYards(), beds = yards.flatMap((y) => y.beds);
@@ -138,7 +138,7 @@ async function main() {
   camera.fov = FOV;
   window.addEventListener('resize', land.resize);
   const lost = renderer.onDeviceLost.bind(renderer);
-  renderer.onDeviceLost = (info) => { lost(info); void renderer.setAnimationLoop(null); fail(new Error('The graphics chip stopped responding. Reload the page.')); };
+  renderer.onDeviceLost = (info) => { lost(info); tuner.lost(); void renderer.setAnimationLoop(null); fail(new Error('The graphics chip stopped responding. Reload the page.')); };
 
   /** The world as somebody's feet find it. */
   /** `ride`: whether the truck you are driving counts. It must not for what it has just hit, or the hood throws them into the sky. */
@@ -696,8 +696,8 @@ async function main() {
     sign('Walking');
   };
 
-  const pace = pacing({ renderer, min: WORLD_QUALITY[tier].minScale, tier, measure: false, done: gpuDone(renderer), remember: () => {}, label: () => {} });
-  const meter = fpsMeter({ tier, canvas, scale: () => pace.scale, chip: [adapter.info.vendor, adapter.info.architecture, adapter.info.description].filter(Boolean).join(' ') || 'unknown' });
+  const pace = pacing({ renderer, min: WORLD_QUALITY[tier].minScale, done: gpuDone(renderer) }); tuner.paced(pace);
+  const meter = fpsMeter({ tier: `${TITLE[tier]} graphics, ${tuner.choice === 'auto' ? 'picked by Auto' : 'picked by hand'}`, canvas, scale: () => pace.scale, chip: tuner.chip });
   const keys = new Set<string>(), turn = { yaw: 0, pitch: 0 }, stance = new Stance();
   /** Pressed since the last frame, and what stays on until pressed again. */
   const tapped = new Set<Action>(), stays = { aim: false, lean: 0 };
@@ -761,7 +761,7 @@ async function main() {
   };
   /** Playing does not need the mouse with a controller in hand. */
   let was = false;
-  const shift = () => { if (playing() === was) return; was = !was; presses.spend(sticks.down); steps.spend(); menuHeld = sticks.down.has('Menu'); release(); dash = false; say.textContent = ''; canvas.style.cursor = was ? 'none' : ''; if (playing()) begin(); turnOver(!playing()); menu.playing(playing(), () => { const t = goal(); return { hours: land.clock.hours, title: t?.title ?? '', more: t?.more ?? '', vitals: [['Health', health], ['Energy', needs.energy], ['Food', needs.food], ['Water', needs.water]] }; }); };
+  const shift = () => { if (playing() === was) return; was = !was; presses.spend(sticks.down); steps.spend(); menuHeld = sticks.down.has('Menu'); release(); dash = false; say.textContent = ''; canvas.style.cursor = was ? 'none' : ''; if (playing()) begin(); turnOver(!playing()); menu.playing(playing(), () => { const t = goal(); return { note: tuner.note(), hours: land.clock.hours, title: t?.title ?? '', more: t?.more ?? '', vitals: [['Health', health], ['Energy', needs.energy], ['Food', needs.food], ['Water', needs.water]] }; }); };
   document.addEventListener('pointerlockchange', () => { if (!locked()) padIn = false; shift(); });
   const pause = () => { padIn = false; if (locked()) document.exitPointerLock(); shift(); };
   const wake = () => { void ambience.resume(); sounds.wake(); carSounds.wake(); };
@@ -930,13 +930,13 @@ async function main() {
     ambience.update(dt);
     if (canvas.width === 0) return;
     land.render();
-    pace.frame(dt, t0);
+    tuner.frame(dt, playing() && !ride && !fitting && !fly && !down && !asleep && player.speed > 0.8 && !insideAt(player.x, player.z)); pace.frame(dt, t0);
   });
   evening(); lift(1.6);
   cover.classList.add('ready');
   bar.done();
   menu.ready(saved?.hours ?? null);
-  if (import.meta.env.DEV) Object.assign(window, { ud: { film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getOut, ride: () => ride, outside, swapView, dust, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = figures(groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
+  if (import.meta.env.DEV) Object.assign(window, { ud: { tuner, pace, film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getOut, ride: () => ride, outside, swapView, dust, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = figures(groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
   await land.compileRest();
 }
 

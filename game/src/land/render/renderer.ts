@@ -8,7 +8,7 @@ export type Backend = 'webgpu' | 'webgl2';
 export async function createRenderer(canvas: HTMLCanvasElement, tier: Tier): Promise<{ renderer: WebGPURenderer; backend: Backend }> {
   // An opaque canvas, so the page never shows through the frame. `antialias` stays on (harmless): the picture's MSAA comes
   // from the post pipeline's scene pass (post.ts), and direct renders (the shadow warm-up, impostor bakes) keep it.
-  const renderer = new WebGPURenderer({ canvas, antialias: true, alpha: false });
+  const renderer = new WebGPURenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, QUALITY[tier].pixelRatio));
   renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
   // Neutral, not AgX: AgX greyed the valley's greens and blues and, with the haze on top, washed the middle distance out to

@@ -13,7 +13,7 @@ Chris asked for two things on Dec 28, 2026:
 
 | Job | Today | To do |
 |---|---|---|
-| **G.1 Tune itself** | Everyone starts on Low, even on a gaming PC. The self-tuning code is in the repo but switched off. | Turn it on, and fix one trap |
+| **G.1 Tune itself** | Built Dec 28, 2026, in `game/src/tune/`. The rest of this page says how things were before. | Chris tries it on both computers |
 | **G.2 Light at night** | There is **not one lamp in the game**. No flashlight, no headlights, and campfires do not light the ground. | Add three shared lamps |
 | **G.3 The list of 17** | 9 are running, and 1 more is here but has nothing to do on this map | Add 3, on High only. Skip 4. |
 

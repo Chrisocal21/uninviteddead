@@ -5,7 +5,7 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 28, 2026
-**Now:** H.13, the controller. Merged into `main` Dec 28, 2026; Chris has not said how it feels on a real one yet. Next, in the order Claude recommends in [WHATS_NEXT.md](WHATS_NEXT.md): the game tunes its own graphics (G.1), light at night (G.2), the map with the expansion view (M.6), the companion at the wheel (H.15), the tailgate workbench (8.6), a hidden trader (5.8). The companion's loot trips and jobs (H.14), and locks and lock picks (8.1c), can go in anywhere.
+**Now:** G.1, the game tunes its own graphics. Built on the branch `self-tuning`, waiting for Chris to try it on both of his computers. The controller (H.13) is merged; Chris has not said how it feels on a real one yet. Next, in the order Claude recommends in [WHATS_NEXT.md](WHATS_NEXT.md): quick wins if Chris picks any, taking over a house (Phase S), light at night (G.2), the map with the expansion view (M.6), the companion at the wheel (H.15), the tailgate workbench (8.6), a hidden trader (5.8). The companion's loot trips and jobs (H.14), and locks and lock picks (8.1c), can go in anywhere.
 **On hold:** fishing, hands (H.1b), playing together (H.4, not designed), [choosing a survivor and communities](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md) (a later system, nothing built; only the first companion was moved up, as H.14), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
 
 ## How far along
@@ -14,7 +14,8 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 |---|---|---|
 | 84% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD, menus and controller |
 | 64% | Phase M | The map |
-| 20% | Phase G | Graphics: the game tunes itself, light at night, better effects |
+| 45% | Phase G | Graphics: the game tunes itself, light at night, better effects |
+| 0% | Phase S | Taking over a house: doors, boards, and nights that can go wrong |
 | 6% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
 | 30% | Phase 2 | Real neighbors |
@@ -43,6 +44,7 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 - Chris played it, Dec 28, 2026: "feels good"
 
 ### [ ] H.1b Hands with a life of their own
+- [ ] **A better bash (Chris, Dec 28, 2026):** one hand on the pistol. You step forward and reach out with the right hand to knock them back.
 - Chris, Dec 28, 2026: one pose for everything looked awful.
 - **Chris, Dec 28, 2026:** running with both hands up looks funny. He wants it more natural: maybe only one hand seen at a time, and the gun hand swinging with the run.
 - **The run, built Dec 28, 2026, merged:** the arms swing from the hip, so one hand comes up as the other goes back. The gun hand swings too, with every weapon; the shotgun is carried in one hand. Steps are longer (2.1 m, was 1.25), so arms and view no longer pump too fast.
@@ -118,7 +120,7 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 - Left out on purpose: temperature (the game has none) and the amber marker (not locked). Energy is new: running, jumping and swinging use it, rest brings it back.
 - The approved look is in [UNINVITED_DEAD_WORLD_HUD_ART_HANDOFF.md](handoffs/UNINVITED_DEAD_WORLD_HUD_ART_HANDOFF.md) and [ud_hud_v1.png](art-reference/hud/ud_hud_v1.png).
 - **Vitals Chris wants:** health, food, water, energy. Everything else later.
-- The driving controls are a short list over the health bar, not a line across the screen (Chris, Dec 28, 2026). It hides once you are driving, and comes back when the truck stands still. On the branch `quick-keys`, waiting for Chris to see it.
+- The driving controls are a short list over the health bar, not a line across the screen (Chris, Dec 28, 2026). It hides once you are driving, and comes back when the truck stands still. Merged.
 - **Done when:** Chris has seen it in the game and said yes
 
 ### [x] H.12 Home and pause menus
@@ -156,7 +158,9 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 - Chris, Dec 28, 2026: put a marker on the map, they drive you there and back, and you shoot out of the window. Not started. Needs the map (M.6) for the marker. Plan in [WHATS_NEXT.md](WHATS_NEXT.md).
 
 ### [ ] H.4 Playing together
+- [ ] **Two people walking around in the same world, for testing (Chris, Dec 28, 2026).** The first step; the dead, trucks and loot come after.
 - Not designed yet: how many players, who hosts, and what it costs. One machine must decide what the zombies do.
+- Zombie Siege has rooms for four with a code (`server/worker.ts`). There the whole game runs on Cloudflare, not on a player's computer. Copying that is safer against cheating; what it costs is not worked out.
 
 ## Phase M: The map
 
@@ -174,6 +178,7 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
 - Built: tall Douglas fir and hemlock, sword ferns, salal, vine maple, moss on bark and ground, fallen logs, old stumps, dead standing trees, mist under the trees
 - Also fixed: roads ran under buildings, trees grew on roads and against walls, hidden trees blocked the way on Low, bridge rails did not stop you. You can jump up on logs and rocks.
 - Roads redone (Dec 28, 2026): traced over the aerial photo and land survey instead of the Census lines, which were 3 to 8 m off. Buildings moved 2 m east and 3 m north to match. No road or gravel edge touches a building, and the map builder refuses to build one that does. Lane lines added.
+- [ ] **Overgrown as hell (Chris, Dec 28, 2026):** more trees, more huge bushes, as far as the speed allows. Low draws half the trees and 65% of the bushes today. Bushes and vines near you first, measured before and after.
 - Still to do: rain (Chris put it off, Dec 28, 2026)
 
 ### [x] M.5 The sun and sky from Open Most Days
@@ -237,9 +242,12 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
 Chris's plan from Dec 28, 2026, in full in [GRAPHICS.md](GRAPHICS.md). In this order, one at a time.
 
 ### [ ] G.1 The game tunes itself
-- [ ] Auto is the first choice in Settings: a first guess from the graphics chip, then measured while you walk, one step at most, for next time
-- [ ] The message for browsers and phones that cannot run it fits the person
-- Chris wants a plan of five lines or fewer first, and says yes before it is built.
+- [ ] Chris has seen it: his laptop starts on Low and the gaming PC on High, without him touching anything
+- **Built Dec 28, 2026:** Auto is the first choice in Settings: a first guess from the graphics chip, then 30 seconds measured while you walk outdoors, one step at most, for next time. A setting picked by hand always wins. Once it had to step down it never goes up again. The pause menu says when it changes.
+- Phones, tablets and old browsers get a message that names what they need, before the game downloads. F9 says the setting, who picked it, and the chip.
+- **Measured by Claude in a hidden Chrome on the laptop:** it picked Low and stayed there after a full walk. Told it had a gaming card, it started on High, read about 12 fps, and chose Medium for next time.
+- **Not tried:** a real gaming PC, a Mac, Safari or Firefox.
+- Rules in `tune/rules.ts`, tests in `tests/tune.test.ts`.
 
 ### [ ] G.2 Light at night
 - [ ] Flashlight, headlights, campfires that light the ground, a faint cone in fog, a muzzle flash that lights things up. Three lamps for the whole game.
@@ -248,6 +256,20 @@ Chris's plan from Dec 28, 2026, in full in [GRAPHICS.md](GRAPHICS.md). In this o
 - [x] Nine are running already
 - [ ] Soft dark corners, then real light beams, on High only. Live reflections wait for rain.
 - Do the crowd test (0.3) before this one.
+
+## Phase S: Taking over a house
+
+Chris, Dec 28, 2026: walk into a house and take it over, like 7 Days to Die, board up the windows, and later lock it like in Rust. Details and numbers to try are in [QUESTIONS_AND_IDEAS.md](QUESTIONS_AND_IDEAS.md), Part 3. The questions there marked "For Chris" are asked when a step needs them. Not started.
+
+- [ ] S.1 Doors that open and shut. Shut, nothing gets through, sees through or shoots through. The companion uses them too, and they are saved.
+- [ ] S.2 The dead break in: they go for an open way first, then the weakest spot
+- [ ] S.3 Boards on doors and windows, from planks and nails, with a hammer
+- [ ] S.4 A house of your own: clear it, shut it, sleep there, and it shows on the map
+- [ ] S.5 Sleep that can go wrong. Today it is always safe once none of the dead are close.
+- [ ] S.6 Dying costs something. Today it fills your health and tops up your rounds. Chris decides what it costs.
+- [ ] S.7 Camping: a campfire you build, and cans on a string round your bedroll
+- [ ] S.8 More houses you can go into. The ideas file says 71 more pass the rules; nobody has checked that yet.
+- [ ] S.9 Locks like in Rust, together with lock picks (8.1c). They matter most once other players can get in.
 
 ## Phase 0: Prove it in gray boxes
 
@@ -374,6 +396,7 @@ Still in the yard. Do not start until Phase 0 passes.
 
 ## Phase 3: A builder worth the maze
 
+- **Chris, Dec 28, 2026:** later, building bases in the style of Conan, Satisfactory and Icarus, with the tower defense. Pieces need a foundation that reaches the ground on a slope.
 - [ ] 3.1 Wall tiers: scrap wood, boards, sheet metal, block
 - [ ] 3.2 Barn doors, gates, windows to shoot through
 - [ ] 3.3 Catwalks, railings, stairs. The neighbors stay on the ground.

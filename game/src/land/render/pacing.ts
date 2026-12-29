@@ -1,8 +1,4 @@
-import { AutoPick, type Tier } from './quality';
 import { ResolutionScaler } from '../world/resolution';
-
-/** Seconds of frames Auto lets pass after `startAuto` before it measures (the first frames after a press can hitch). */
-export const AUTO_SETTLE = 1;
 
 /** The part of the renderer pacing touches. */
 export type PixelRatioTarget = { getPixelRatio(): number; setPixelRatio(ratio: number): void };
@@ -11,15 +7,8 @@ export type PacingOptions = {
   renderer: PixelRatioTarget;
   /** The dynamic resolution floor (the tier's `minScale`). */
   min: number;
-  /** The tier running now, and whether Auto should measure this visit. */
-  tier: Tier;
-  measure: boolean;
   /** Resolves when the GPU has finished the work submitted so far (WebGPU), or null (WebGL 2). */
   done: (() => Promise<unknown>) | null;
-  /** Keep Auto's pick for next time. */
-  remember(pick: Tier): void;
-  /** Show a label (Auto's note for next time). */
-  label(text: string): void;
   now?: () => number;
 };
 
@@ -30,9 +19,8 @@ export function gpuDone(renderer: { backend: unknown }): (() => Promise<unknown>
 }
 
 /**
- * Dynamic resolution and Auto quality, fed by the live loop's real frames only (the dev `step` resets it and stops feeding).
- * Auto waits for `startAuto` (call it once loading has finished and the shaders are built, so loading stalls never count), lets `AUTO_SETTLE` s of frames pass, then measures for `AUTO_SECONDS` at full resolution (a lowered
- * resolution would flatter the frame rate). The scaler runs before that and after, and sits out the settle and measurement.
+ * Dynamic resolution, fed by the live loop's real frames only. While somebody measures (`measure`, used by `src/tune`), the
+ * picture is held at full resolution (a lowered one would flatter the frame rate) and the scaler sits out.
  * The scale only ever changes the pixel ratio, and `resize` only the CSS size, so the two never undo each other.
  *
  * What a frame cost: the shorter of its interval and its working time (from its start to the GPU finishing it; WebGPU only).
@@ -44,8 +32,7 @@ export function pacing(o: PacingOptions) {
   const now = o.now ?? (() => performance.now());
   const base = o.renderer.getPixelRatio();
   let scaler = new ResolutionScaler(o.min), applied = 1;
-  let auto = o.measure ? new AutoPick() : null;
-  let started = false, settle = 0; // Auto started, and the seconds it still lets pass before it measures
+  let taker: ((dt: number, cost: number) => void) | null = null; // who gets the frames while they are measured
   let generation = 0; // a reset drops the frames still waiting on the GPU
   const recent: number[] = []; // the last second or two of frame costs (for the dev hook)
   const apply = () => {
@@ -53,19 +40,9 @@ export function pacing(o: PacingOptions) {
     applied = scaler.scale;
     o.renderer.setPixelRatio(base * applied);
   };
-  /** One frame's interval `dt` (s), cost and wait on the graphics chip (ms): to Auto while it measures, then to the scaler. */
+  /** One frame's interval `dt` (s), cost and wait on the graphics chip (ms): to whoever measures, then to the scaler. */
   const feed = (dt: number, costMs: number, waitMs = costMs) => {
-    if (auto && started) {
-      if (settle > 1e-9) return void (settle -= dt);
-      const pick = auto.push(dt, costMs / 1000);
-      if (!pick) return;
-      auto = null;
-      // Auto keeps its pick for next time. It never reloads mid-play: this visit carries on (the scaler holds the frame
-      // rate meanwhile) and the next one starts on the pick.
-      o.remember(pick);
-      if (pick !== o.tier) o.label(`Next time: ${pick[0].toUpperCase()}${pick.slice(1)} quality`);
-      return;
-    }
+    if (taker) return taker(dt, costMs / 1000);
     scaler.push(costMs, waitMs);
     apply();
     recent.push(costMs);
@@ -101,20 +78,14 @@ export function pacing(o: PacingOptions) {
     },
     feed,
     reset,
-    /** Start Auto's measurement (after `AUTO_SETTLE` s): back to full resolution while it runs. Once only. */
-    startAuto() {
-      if (!auto || started) return;
-      started = true;
-      settle = AUTO_SETTLE;
-      reset();
+    /** Hold full resolution and hand every frame's interval and cost (s) over, or go back to normal with null. */
+    measure(to: ((dt: number, cost: number) => void) | null) {
+      if (!!to !== !!taker) reset();
+      taker = to;
     },
     /** Median cost (ms) of the last frames the scaler saw. */
     get workMs() {
       return recent.length ? [...recent].sort((a, b) => a - b)[recent.length >> 1] : NaN;
-    },
-    /** Has Auto still to pick (waiting to start, settling or measuring)? */
-    get measuring() {
-      return !!auto;
     },
   };
 }
