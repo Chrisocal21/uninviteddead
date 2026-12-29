@@ -34,6 +34,7 @@ import { DRIVE as DRIVES, GATES, TOLD, TOWNS, WALK as WALKS, gateBy, type Gate }
 import { FLASH, Flash } from './gun/flash';
 import { BEAM, GLARE, Torch, wideFor } from './player/torch';
 import { FreeFly } from './land/camera/freefly';
+import { LIFT, lands } from './player/hover';
 import { fpsMeter } from './fps';
 import { createLoadingBar } from './loadingBar';
 import { cast, scatter, type Solid, type Vec, type World } from './gun/cast';
@@ -59,7 +60,7 @@ import { FIT as WELL, NEAR, PLACES_A_TRIP, dangers, extra as spareOf, giveOver, 
 import { Hold, step, talkHead, talkRows, talkTips } from './friend/talk';
 import { Pack, Pockets, ITEMS, PLACES, SPOTS, eaten, hand, item, seedOf, told, leaves, type ItemId, type Stack } from './loot/loot';
 import { Use } from './player/use';
-import { BODY, DEEP, Walker } from './player/walker';
+import { BODY, DEEP, EYE, Walker } from './player/walker';
 import { CAMPS, campAt, campSolids, chestBy, chestPlaces, clearing, type Camp, type CampChest } from './world/camps';
 import { createCamps } from './world/campsite';
 import { carPlaces, carSpots, isCar, solidOf, type CarSpot } from './world/clutter';
@@ -815,8 +816,7 @@ async function main() {
   const eve = () => { const n = nightOf(land.clock.hours); return until(n) || (n <= raid.stood ? 5 : 0); };
   const goal = () => (down || asleep ? null : task(pack, { health, food: needs.food, water: needs.water, hour: land.clock.hour, loaded: arms.ammo.pistol + arms.ammo.shotgun, camp: rolls.length > 0, bag: bags.length ? whereTo(player, bags.at(-1)!) : null, house: mine_() ? '' : ((s) => s && whereTo(player, heart(s)))(nearestHome(homes, insides, player)), fort: { at: HERE === 'concrete' ? undefined : 'Back in Concrete, by the old bridge', hammer: pack.count('hammer') > 0, stock: pack.count('plank') > 0 && pack.count('nails') > 1, up: Math.max(...[...waysIn.values()].map((all) => all.reduce((n, w) => n + w.boards, 0))), eve: eve() } }, { eat: keyFor('eat'), medicine: keyFor('medicine'), make: keyFor('make') }));
   const readings = (dt: number) => {
-    hud.show(fly === null);
-    if (fly) return;
+    hud.show(true);
     const { food, water, energy, winded } = needs, { hour } = land.clock;
     hud.update(dt, {
       yaw: player.yaw, x: player.x, y: player.y, z: player.z, health, energy, winded, food, water, day: day(), hour, eve: eve(), bag: bags.at(-1) ?? null, house: mine_() ? null : ((s) => s && { ...heart(s), y: s.floor })(nearestHome(homes, insides, player)),
@@ -831,7 +831,7 @@ async function main() {
     told_ = Math.max(0, told_ - dt);
     const now = fly || down || using.now || asleep ? null : handy(), cell = now?.act ? atHand()?.cell : undefined;
     { const by = cell === undefined || filming() ? null : nearest().by; truckViews.forEach((v, i) => v.bed.point(trucks[i] === by ? cell! : null)); }
-    if (!told_) { const key = keyFor('search'), body = now ? null : horde.fallen(player, 1.7), here = now || body ? null : spot(), box = now || body || here ? null : bed(), text = fly || down || using.now ? '' : now ? now.hint : body ? `${key} to search` : here ? `${key} to search ${SPOTS[here.spot!].name}` : box ? tend(box, key) : asleep ? '' : chore()?.hint ?? ''; if (hint.textContent !== text) hint.textContent = text; }
+    if (!told_) { const key = keyFor('search'), body = now ? null : horde.fallen(player, 1.7), here = now || body ? null : spot(), box = now || body || here ? null : bed(), text = fly ? `${keyFor('jump')} up, ${keyFor('crouch')} down, ${keyFor('run')} fast. Touch the ground to walk` : down || using.now ? '' : now ? now.hint : body ? `${key} to search` : here ? `${key} to search ${SPOTS[here.spot!].name}` : box ? tend(box, key) : asleep ? '' : chore()?.hint ?? ''; if (hint.textContent !== text) hint.textContent = text; }
     const open = on('pack');
     if (bag.hidden === open) { bag.hidden = !open; const h = document.createElement('h2'); h.textContent = `Pack, ${pack.stacks.length} of ${PLACES}`; bag.replaceChildren(h, ...(pack.stacks.length ? pack.stacks.map(told) : ['Empty']).map((t) => { const p = document.createElement('p'); p.textContent = t; return p; })); if (!pack.count('bedroll')) { const p = document.createElement('p'); p.className = 'make'; p.textContent = canMake(pack) ? `${keyFor('make')} to make a bedroll` : `Bedroll: ${makings(pack)}`; bag.append(p); } }
   };
@@ -842,7 +842,7 @@ async function main() {
   });
   const clear = (a: Vec, b: Vec) => { const x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, L = Math.hypot(x, y, z) || 1; return !cast(a, { x: x / L, y: y / L, z: z / L }, L - 0.3, world); };
   /** From the test tools: how many of the dead, if not as usual, and whether anything can hurt you. */
-  const tools: { dead: number | null; safe: boolean } = { dead: null, safe: false };
+  const tools: { dead: number | null; safe: boolean; /** They do not notice you. */ unseen: boolean; /** The clock stands still. */ still: boolean } = { dead: null, safe: false, unseen: false, still: false };
   let health = saved?.health ?? 100, calm = 0, down = 0, shotNow = false;
   const struck = (bite: number, end: string) => { if (asleep || tools.safe) return; using.stop(); closeFit(); ride?.wiring?.stop(); health -= bite; calm = 0; sounds.thump(); shake(0.75, 0.5, 200); feel.kick(-0.07, (Math.random() - 0.5) * 0.16); if (health <= 0 && !down) { down = 3; sign(end); } };
   const you: You = { x: 0, y: 0, z: 0, eye: camera.position, facing: ahead, loud: 0, down: false };
@@ -921,7 +921,7 @@ async function main() {
     const w = friend.walker; if (friend.aboard || friend.trek || !friend.mind.met) return null;
     return Object.assign(mate, { x: w.x, y: w.y, z: w.z, eye: friend.eye(), down: friend.mind.down !== null, loud: w.speed < 0.3 ? HEARD.still : w.crouched > 0.5 ? HEARD.crouch : w.running ? HEARD.run : HEARD.walk });
   };
-  const meet = () => { const h = ride && out() ? onCar(ride.t.car, SEAT.x, SEAT.z) : null; Object.assign(you, { eye: h ? { x: h.x, y: ride!.drive.y + SEAT.y, z: h.z } : camera.position, x: player.x, y: player.y, z: player.z, down: down > 0 || fly !== null, loud: ride ? ride.loud : performance.now() < hammered ? HAMMER : !player.grounded || player.running ? HEARD.run : player.speed < 0.3 ? HEARD.still : player.prone > 0.5 ? HEARD.crawl : player.crouched > 0.5 ? HEARD.crouch : HEARD.walk }); };
+  const meet = () => { const h = ride && out() ? onCar(ride.t.car, SEAT.x, SEAT.z) : null; Object.assign(you, { eye: h ? { x: h.x, y: ride!.drive.y + SEAT.y, z: h.z } : camera.position, x: player.x, y: player.y, z: player.z, down: down > 0 || fly !== null || tools.unseen, loud: ride ? ride.loud : performance.now() < hammered ? HAMMER : !player.grounded || player.running ? HEARD.run : player.speed < 0.3 ? HEARD.still : player.prone > 0.5 ? HEARD.crawl : player.crouched > 0.5 ? HEARD.crouch : HEARD.walk }); };
   const live = { on: false };
   const neighbors = (dt: number) => {
     if (!playing() && !live.on) return; // the menu is up: everything waits
@@ -930,7 +930,7 @@ async function main() {
     horde.update(dt, you, shotNow, mateNow()); befriend(dt);
     if (down && ride) getOut(true);
     if (shotNow) herds.scare(player, 90);
-    herds.update(dt, land.clock.hour, player, fly || down ? null : { x: player.x, z: player.z, crouching: player.crouched > 0.5 || player.prone > 0.5, running: player.running, moving: player.speed > 0.3 });
+    herds.update(dt, land.clock.hour, player, fly || down || tools.unseen ? null : { x: player.x, z: player.z, crouching: player.crouched > 0.5 || player.prone > 0.5, running: player.running, moving: player.speed > 0.3 });
     for (const { what, at, bite } of herds.told) { const far = Math.hypot(at.x - player.x, at.z - player.z); if (what === 'hit') struck(bite * hard().bite, `The ${NATURE[at.kind].name} got you`); else if (far < 95) sounds.groan((what === 'huff' ? 0.35 : 1) * (1 - far / 95) ** 2); }
     sleeping(dt);
     shotNow = false;
@@ -1037,13 +1037,18 @@ async function main() {
     look(); camera.getWorldDirection(ahead); meet(); horde.begin(you);
     sign(v.name);
   };
-  const toggleFly = () => {
-    if (ride || fitting) return;
-    if (!fly) { fly = new FreeFly({ x: player.x, y: player.eyeY + 2, z: player.z }, player.yaw, player.pitch); return sign('Flying'); }
-    const { pos: { x, z }, yaw, pitch } = fly, dry = valley.waterDepthAt(x, z) <= DEEP, spot = push(x, z, BODY) ?? { x, z };
-    player.place(dry ? spot.x : player.x, dry ? spot.z : player.z, yaw, pitch);
-    fly = null;
-    sign('Walking');
+  /** From the mod menu. Why not, or nothing. */
+  const takeOff = () => {
+    if (fly) return ''; if (ride || fitting || down || asleep) return ride ? 'Get out of the truck first' : 'Not now';
+    using.stop(); built!.close(); shore_ = { x: player.x, z: player.z };
+    fly = new FreeFly({ x: player.x, y: player.eyeY + LIFT, z: player.z }, player.yaw, player.pitch); return '';
+  };
+  /** Where you last were over dry land. */
+  let shore_ = { x: 0, z: 0 };
+  /** Back on your feet: on what is under you, `y` high, or back on dry land. */
+  const touchDown = (y: number) => {
+    if (!fly) return; const { pos: { x, z }, yaw, pitch } = fly, dry = valley.waterDepthAt(x, z) <= DEEP || floorAt(x, z, y) > valley.heightAt(x, z), at = dry ? { x, z } : shore_, spot = push(at.x, at.z, BODY, y) ?? at;
+    player.place(spot.x, spot.z, yaw, pitch); player.y = dry ? floorAt(spot.x, spot.z, y) : player.y; fly = null; tapped.clear(); stance.mode = 'stand'; easing = EASE; sounds.scuff(); sign('Walking');
   };
 
   const pace = pacing({ renderer, min: WORLD_QUALITY[tier].minScale, done: gpuDone(renderer) }); tuner.paced(pace);
@@ -1107,7 +1112,6 @@ async function main() {
     if (a === 'double') double();
     if (a === 'map' && !down && !asleep) { menu.want('map'); pause(); }
     if (a === 'travel') goTo((placed = (placed + 1) % STOPS.length));
-    if (a === 'fly') toggleFly();
     if (a === 'later') land.setHour((land.clock.hour + 3) % 24);
   };
   window.addEventListener('keydown', (e) => {
@@ -1226,13 +1230,19 @@ async function main() {
   if (TESTING) {
     const land_ = (x: number, z: number, yaw: number, name: string) => { fly = null; closeFit(); if (ride) friend.out(ride.t.car); quit(); const spot = push(x, z, BODY) ?? { x, z }; player.place(spot.x, spot.z, yaw, 0); look(); camera.getWorldDirection(ahead); meet(); horde.begin(you); sign(name); enter(); };
     menu.fill('tools', createTestPage($('tools'), {
-      hour: () => land.clock.hour, setHour: (h) => land.setHour(h), dead: () => tools.dead, safe: () => tools.safe,
-      setDead: (n) => { tools.dead = n; if (n) horde.grow(n); meet(); horde.begin(you); }, setSafe: (yes) => { tools.safe = yes; },
+      boxes: [
+        { label: 'God mode', about: 'Nothing can hurt you, and you never get hungry, thirsty or tired', on: () => tools.safe, set: (yes) => { tools.safe = yes; return yes ? 'Safe, fed and rested' : 'You can be hurt again'; } },
+        { label: 'Fly mode', about: `${keyFor('jump')} up, ${keyFor('crouch')} down, hold ${keyFor('run')} to go fast. Touch the ground to walk again`, on: () => fly !== null, set: (yes) => { if (yes) return takeOff() || 'Go back in the game, and you are in the air'; if (fly) touchDown(valley.heightAt(fly.pos.x, fly.pos.z)); return 'Back on your feet'; } },
+        { label: 'The dead leave you alone', about: 'Animals too. They wander about as if you were not there', on: () => tools.unseen, set: (yes) => { tools.unseen = yes; return yes ? 'Nobody notices you' : 'They can see you again'; } },
+        { label: 'Building is free', about: 'No hammer, planks or nails', on: () => built!.free, set: (yes) => { built!.free = yes; return yes ? 'Build whatever you like' : 'Building takes a hammer, planks and nails again'; } },
+        { label: 'Stop the clock', about: 'It stays the hour it is', on: () => tools.still, set: (yes) => { tools.still = yes; return yes ? 'The sun stays where it is' : 'Time goes on'; } },
+      ],
+      hour: () => land.clock.hour, setHour: (h) => land.setHour(h), dead: () => tools.dead,
+      setDead: (n) => { tools.dead = n; if (n) horde.grow(n); meet(); horde.begin(you); },
       give: (s) => pack.add(s), heal: () => { health = needs.food = needs.water = needs.energy = 100; needs.winded = false; },
       kit: () => { for (const [id, n] of [['rounds', 60], ['shells', 24], ['beans', 3], ['water', 3], ['kit', 2], ['hunting', 1], ['hatchet', 1], ['hammer', 1], ['plank', 24], ['nails', 60]] as const) if (pack.count(id) < n) pack.add({ id, n: n - pack.count(id) }); },
       horde: () => { const n = Math.ceil(Math.max(1, nightOf(land.clock.hours)) / 5) * 5; land.clock.hours = (n - 1) * 24 + 20.4; land.setHour(20.45); raid.stood = Math.min(raid.stood, n - 1); raid.on = false; growing(); },
       shutUp: () => { const s = within({ x: player.x, y: player.y + 0.5, z: player.z }); if (!s) return 'Go into a house first'; for (const w of waysIn.get(s)!) { if (w.door) { w.door.broken = false; w.door.open = false; } w.boards = FULL; w.hurt = 0; changed(w); } return 'Every way in is boarded up'; },
-      free: () => built!.free, setFree: (yes) => { built!.free = yes; },
       cabin: () => {
         const c = { x: player.x - Math.sin(player.yaw) * 8, z: player.z - Math.cos(player.yaw) * 8 }, list = cabin(c, player.yaw, 0, 2, 2, { wall: [1, 0], roof: 5, floor: 1 }), y = built!.level(list) + CLEAR; for (const p of list) p.y += y;
         const no = list.filter((p) => p.kind === 'foundation').map((p) => against(p, built!.all, { heightAt: valley.heightAt, taken })).find(Boolean); if (no) return `${no}. Try another spot`;
@@ -1326,6 +1336,9 @@ async function main() {
       const n = Math.max(1, Math.hypot(forward, strafe));
       fly.update(dt, { move: { x: strafe / n, y: axis('jump', 'crouch'), z: forward / n }, look: { ...turn }, fast, toggleWalk: false }, valley);
       fly.apply(camera);
+      const { x, y, z } = fly.pos, feet = y - EYE, floor = floorAt(x, z, feet), deep = valley.waterDepthAt(x, z) > DEEP && floor <= valley.heightAt(x, z); if (!deep) shore_ = { x, z };
+      player.x = x; player.z = z; player.y = feet; player.yaw = fly.yaw; player.pitch = fly.pitch; player.speed = 0; player.running = false; // the map and the world go along with you
+      if (lands({ eye: y, rise: fly.vel.y, floor, deep })) { touchDown(feet); look(); }
     } else if (ride) {
       riding(dt, forward, strafe);
       feel.wish(dt, 0, 0); feel.aim(dt, 0, 1, 0, 0, 0, null); feel.update(dt, 0, true, false, player.y);
@@ -1362,7 +1375,7 @@ async function main() {
     town.update(camera); doorsDrawn.update(dt, camera); waysDrawn.update(camera, playing() || live.on ? dt : 0);
     camps.update(camera, playing() || live.on ? dt : 0); dressed.update(camera);
     truckViews.forEach((v, i) => v.view.update(playing() || live.on ? dt : 0, trucks[i].opened, camera));
-    land.clock.paused = !playing() && !live.on; // the menu is up: the day waits too
+    land.clock.paused = tools.still || (!playing() && !live.on); // the menu is up: the day waits too
     if (real === null) growing();
     readings(dt);
     animals.update(playing() || live.on ? dt : 0, camera);
@@ -1377,7 +1390,7 @@ async function main() {
   cover.classList.add('ready');
   bar.done();
   menu.ready(saved?.hours ?? null, CAME !== undefined);
-  if (import.meta.env.DEV) Object.assign(window, { ud: { built, building, builds, does, serve, double, camps, unlid, look4: search, torch, flash, fires, camping, makeFire, makeCans, makeRoll, bedroll, homes, mine_, bags, raidOf: () => raid, level: () => level, playAs, ways, waysIn, waysDrawn, raid, banged, changed, within, danger, tools, atWay, doors, swingDoor, tuner, pace, film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getOut, ride: () => ride, outside, swapView, dust, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = heroes[who](groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
+  if (import.meta.env.DEV) Object.assign(window, { ud: { built, building, builds, does, serve, double, camps, unlid, look4: search, torch, flash, fires, camping, makeFire, makeCans, makeRoll, bedroll, homes, mine_, bags, raidOf: () => raid, level: () => level, playAs, ways, waysIn, waysDrawn, raid, banged, changed, within, danger, tools, atWay, doors, swingDoor, tuner, pace, film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getOut, ride: () => ride, outside, swapView, dust, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = heroes[who](groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, fly: () => fly, takeOff, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
   await land.compileRest();
 }
 

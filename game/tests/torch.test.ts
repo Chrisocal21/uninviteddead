@@ -23,7 +23,7 @@ describe('flashlight', () => {
   });
   it('gets its key even if flying was saved on it', () => {
     const { light: _, ...old } = { ...standard(), fly: ['KeyF', ''] as [string, string] }, b = restore(old);
-    expect(b.light[0]).toBe('KeyF'); expect(b.fly[0]).not.toBe('KeyF');
-    const mine = restore({ ...old, fly: ['KeyP', ''] }); expect(mine.fly[0]).toBe('KeyP'); expect(mine.light[0]).toBe('KeyF');
+    expect(b.light[0]).toBe('KeyF');
+    const mine = restore({ ...old, fly: ['KeyP', ''] }); expect(mine.light[0]).toBe('KeyF');
   });
 });

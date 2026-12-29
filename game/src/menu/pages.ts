@@ -159,8 +159,9 @@ export function createCardPage(root: HTMLElement, look: () => Card, thumbs: Thum
 }
 
 export type Tools = {
-  hour(): number; setHour(h: number): void; dead(): number | null; setDead(n: number | null): void; safe(): boolean; setSafe(yes: boolean): void;
-  /** How many did not fit. */ give(s: Stack): number; kit(): void; heal(): void; places(): { name: string; go(): void }[]; truck(): void; speed(): void; horde(): void; shutUp(): string; /** Building costs nothing. */ free(): boolean; setFree(yes: boolean): void; cabin(): string;
+  /** The boxes to check. `set` says what that did, or why it could not. */ boxes: { label: string; about: string; on(): boolean; set(yes: boolean): string }[];
+  hour(): number; setHour(h: number): void; dead(): number | null; setDead(n: number | null): void;
+  /** How many did not fit. */ give(s: Stack): number; kit(): void; heal(): void; places(): { name: string; go(): void }[]; truck(): void; speed(): void; horde(): void; shutUp(): string; cabin(): string;
 };
 export function createTestPage(root: HTMLElement, o: Tools) {
   let gave: ItemId = 'rounds', many = 1, place = 0, said = '';
@@ -168,14 +169,14 @@ export function createTestPage(root: HTMLElement, o: Tools) {
     make('p', root, 'Only for testing. Players of the live game do not see this tab. What you change here is kept if you save afterwards.');
     const note = make('p', root, said, 'note'); note.setAttribute('role', 'status'); said = '';
     const say = (t: string) => { note.textContent = t; };
+    const boxes = make('div', root, '', 'boxes');
+    for (const b of o.boxes) { const l = make('label', boxes), c = make('input', l), t = make('span', l, b.label); c.type = 'checkbox'; c.checked = b.on(); make('small', t, b.about); c.addEventListener('change', () => { say(b.set(c.checked)); c.checked = b.on(); }); }
     const ways = make('div', root, '', 'ways');
     const pick = (label: string, all: [string, string][], at: string, on: (v: string) => void, into: HTMLElement = make('label', ways, `${label} `)) => { const s = make('select', into); s.setAttribute('aria-label', label); for (const [v, t] of all) make('option', s, t).value = v; s.value = at; s.addEventListener('change', () => on(s.value)); return into; };
     const row = (label: string) => { const r = make('div', ways, '', 'do'); make('span', r, label); return r; };
     const h = Math.floor(o.hour());
     pick('Time of day', Array.from({ length: 24 }, (_, i) => [String(i), clockText(i)]), String(h), (v) => { o.setHour(Number(v)); say(`It is ${clockText(Number(v))}`); });
     pick('How many of the dead', [['', 'As usual'], ...[0, 5, 12, 24, 40].map((n): [string, string] => [String(n), n ? String(n) : 'None'])], o.dead() === null ? '' : String(o.dead()), (v) => { o.setDead(v === '' ? null : Number(v)); say(v === '' ? 'Back to how the game has it' : `${v === '0' ? 'None' : v} of the dead around you`); });
-    pick('Nothing can hurt you', [['off', 'Off'], ['on', 'On']], o.safe() ? 'on' : 'off', (v) => { o.setSafe(v === 'on'); say(v === 'on' ? 'Safe, fed and rested' : 'You can be hurt again'); });
-    pick('Building is free', [['off', 'Off'], ['on', 'On']], o.free() ? 'on' : 'off', (v) => { o.setFree(v === 'on'); say(v === 'on' ? 'Build with no hammer, planks or nails' : 'Building takes a hammer, planks and nails again'); });
     const g = row('Get an item'), names = ITEM_IDS.map((id): [string, string] => [id, ITEMS[id].name]).sort((a, b) => a[1].localeCompare(b[1]));
     pick('Item', names, gave, (v) => { gave = v as ItemId; }, g); pick('How many', [1, 5, 20].map((n) => [String(n), String(n)]), String(many), (v) => { many = Number(v); }, g);
     press(g, 'Get it', () => { const left = o.give({ id: gave, n: many }), got = many - left; say(got ? `${ITEMS[gave].name}: ${got} in your pack${left ? ', and then it was full' : ''}` : 'Your pack is full'); });

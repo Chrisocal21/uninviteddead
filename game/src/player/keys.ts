@@ -9,7 +9,7 @@ export const ACTIONS = {
   swap: ['Next weapon', 'WheelDown', 'WheelUp'], pistol: ['Pistol', 'Digit1', ''], shotgun: ['Shotgun', 'Digit2', ''], melee: ['Knife or hatchet', 'Digit3', ''], eat: ['Eat or drink', 'Digit4', ''], medicine: ['Use medicine', 'Digit5', ''],
   search: ['Search, gather, cook, drink, save, sleep, get in the truck', 'KeyG', ''], heal: ['Whatever you need most', 'KeyH', ''], pack: ['Look in your pack', 'Tab', ''], make: ['Make, lay out, roll up a bedroll', 'KeyX', ''], build: ['Build with your hammer', 'KeyB', ''], double: ['Show your double', '', ''],
   behind: ['Look behind while you drive', '', ''], map: ['Open the map', 'KeyM', ''],
-  travel: ['Go to the next place', 'KeyN', ''], later: ['Three hours later', 'KeyT', ''], fly: ['Fly, and land', 'KeyO', ''], speed: ['Speed test', 'F9', ''],
+  travel: ['Go to the next place', 'KeyN', ''], later: ['Three hours later', 'KeyT', ''], speed: ['Speed test', 'F9', ''],
 } as const;
 export type Action = keyof typeof ACTIONS;
 export type Binds = Record<Action, [string, string]>;
@@ -36,7 +36,6 @@ export function restore<B extends Partial<Binds> = Binds>(saved: unknown, from?:
   const usual = from ?? standard(), binds = usual as Binds, ALL = Object.keys(usual) as Action[];
   let got = (saved && typeof saved === 'object' ? saved : null) as Record<string, unknown> | null; const seen = new Set<string>();
   if (!got) return usual as B;
-  if (!got.light && String(got.fly) === 'KeyF,') got = { ...got, fly: null }; // F was for flying until there was a flashlight
   if (!got.build && String(got.double) === 'KeyB,') got = { ...got, double: null }; // B was for your double until you could build
   // the saved keys first, so a newer action's usual key cannot push one of them off
   for (const a of ALL) { const v = got[a]; if (Array.isArray(v)) binds[a] = [0, 1].map((s) => { const c = v[s]; if (typeof c !== 'string' || !c || no(c) || seen.has(c)) return ''; seen.add(c); return c; }) as [string, string]; }
