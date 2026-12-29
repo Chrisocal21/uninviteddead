@@ -6,6 +6,7 @@ import { PARKED, type Pose } from '../car/car';
 import { firstBoxes, tuck, type Place } from '../car/glovebox';
 import { RACK, firstParts, partsOf, type Rig } from '../car/parts';
 import type { Roll } from '../camp/bedroll';
+import type { Fire } from '../camp/camping';
 import { whoOf, type Who } from '../friend/duo';
 import { FIRST, keptOf, type Kept } from '../friend/companion';
 import type { KeptHomes } from '../life/homes';
@@ -18,7 +19,7 @@ export type Save = {
   v: 1; /** How hard this playthrough is. */ level: LevelId; /** Bags you dropped when you died. */ bags: Bag[]; /** Game hours since midnight before the first day. */ hours: number; /** Where you slept: you start here, and wake up here. */ home: Spot;
   health: number; food: number; water: number; energy: number; pack: Stack[]; held: HeldId; ammo: Record<GunId, number>;
   /** In the order the garden has them. */ beds: { wet: number; crop: CropId | null; grown: number }[];
-  rolls: Roll[]; /** Places looked through, and what was left there. */ looked: Record<string, Stack[]>; /** Trees and bushes picked, and the hour they have more. */ picked: Record<string, number>;
+  rolls: Roll[]; /** Campfires of your own. */ fires: Fire[]; /** Places looked through, and what was left there. */ looked: Record<string, Stack[]>; /** Trees and bushes picked, and the hour they have more. */ picked: Record<string, number>;
   /** Every El Cajon: where it stands and what is in its bed. */ cars: Car[]; /** Animals you laid down somewhere. */ laid: Laid[]; /** Your companion: where they are, how they are, and what you told them. */ friend: Kept; /** Which of the two you play. */ who: Who; /** Doors you left another way than they were: is it open? */ doors: Record<string, boolean>; /** Boards, glass and broken doors. Empty in saves from before there were any. */ ways: Record<string, KeptWay>; /** The last big night you got through. */ stood: number; /** Houses of yours, and what you keep there. */ homes: KeptHomes;
 };
 /** `box`: what is in the glovebox. `wired`: you have started it without its key once, so it is quick from now on. */
@@ -60,7 +61,8 @@ export function restore(kept: unknown): Save | null {
     pack: stacks(s.pack), held: HELD_IDS.includes(s.held as HeldId) ? (s.held as HeldId) : 'pistol',
     ammo: Object.fromEntries(GUN_IDS.map((g) => [g, Math.floor(num(ammo[g], 0, 0, GUNS[g].magazine))])) as Record<GunId, number>,
     beds: list(s.beds).map((b) => { const { wet, crop, grown } = bag(b), c = has(CROPS, crop) ? crop : null; return { wet: num(wet, 0, 0, 1), crop: c, grown: c ? num(grown, 0, 0, CROPS[c].ripe) : 0 }; }),
-    rolls: list(s.rolls).slice(0, 50).flatMap((r) => { const p = spot(r), y = bag(r).y; return p && typeof y === 'number' && Number.isFinite(y) ? [{ ...p, y }] : []; }),
+    rolls: list(s.rolls).slice(0, 50).flatMap((r) => { const p = spot(r), y = bag(r).y; return p && typeof y === 'number' && Number.isFinite(y) ? [{ ...p, y, ...(bag(r).cans === true ? { cans: true } : {}) }] : []; }),
+    fires: list(s.fires).slice(0, 20).flatMap((f) => { const p = spot(f), { y, until } = bag(f); return p && [y, until].every((n) => typeof n === 'number' && Number.isFinite(n)) ? [{ x: p.x, y: y as number, z: p.z, until: until as number }] : []; }),
     looked: Object.fromEntries(Object.entries(bag(s.looked)).slice(0, MANY).map(([k, v]) => [k, stacks(v)])),
     picked: Object.fromEntries(Object.entries(bag(s.picked)).slice(0, MANY).filter((e): e is [string, number] => typeof e[1] === 'number' && Number.isFinite(e[1]))),
     doors: Object.fromEntries(Object.entries(bag(s.doors)).slice(0, MANY).filter((e): e is [string, boolean] => typeof e[1] === 'boolean')),

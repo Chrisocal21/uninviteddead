@@ -17,7 +17,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 | 85% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD, menus, controller and test tools |
 | 70% | Phase M | The map |
 | 45% | Phase G | Graphics: the game tunes itself, light at night, better effects |
-| 70% | Phase S | Taking over a house: doors, boards, and nights that can go wrong |
+| 75% | Phase S | Taking over a house: doors, boards, and nights that can go wrong |
 | 6% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
 | 30% | Phase 2 | Real neighbors |
@@ -308,7 +308,8 @@ Chris's plan from Dec 28, 2026, in full in [GRAPHICS.md](GRAPHICS.md). In this o
 - Rules in `tune/rules.ts`, tests in `tests/tune.test.ts`.
 
 ### [ ] G.2 Light at night
-- [ ] Flashlight, headlights, campfires that light the ground, a faint cone in fog, a muzzle flash that lights things up. Three lamps for the whole game.
+- **First part built Dec 28, 2026:** there is one lamp now, `land.lamp`, and it goes to the nearest fire. It costs 1 to 5 fps on Chris's laptop, lit or not. Taking it out of the picture and back stops the game for over ten seconds, so it is only ever moved and turned up or down.
+- [ ] Flashlight, headlights, campfires that light the ground (done), a faint cone in fog, a muzzle flash that lights things up. Three lamps for the whole game.
 
 ### [ ] G.3 The list of 17
 - [x] Nine are running already
@@ -341,7 +342,11 @@ Chris, Dec 28, 2026: walk into a house and take it over, like 7 Days to Die, boa
 - [ ] S.5 Sleep that can go wrong. **Built Dec 28, 2026, waiting for Chris:** the bed says how safe it is. With a door open they always wake you, with the doors only shut 1 in 2, with doors and broken windows boarded 1 in 5, with everything boarded 1 in 20, and a little worse every night. Twice a night at most. Claude went with the Forge's lean on Q1.
 - [ ] S.6 Dying costs something. Chris said yes to the bag (Dec 28, 2026). **Built, waiting for him:** your whole pack stays in a bag where you fell. It is on the round map, the big map and the task line. G picks it up. What is loaded in the guns stays with you. If you have a place to wake up, the game saves when you do, so loading again does not undo it.
 - [ ] S.10 Difficulty, picked at the start of each playthrough (Chris, Dec 28, 2026). **Built, waiting for him:** Easy, Normal and Hard, on the page where you pick who you are. It changes how hard they hit, how many there are and how many run, the size of the horde, how fast they break in, hunger, what there is to find, how likely you are to be woken, and what dying costs: Easy keeps your pack, Hard keeps only your last bag and wakes you hurt. It is kept in the save and cannot be changed later. Old saves are Normal. All numbers are in `life/level.ts`, tests in `tests/level.test.ts`.
-- [ ] S.7 Camping: a campfire you build, and cans on a string round your bedroll
+- [ ] S.7 Camping: a campfire you build, and cans on a string round your bedroll. **Built Dec 28, 2026, waiting for Chris:**
+  - Made from the Pack page in the pause menu, under Make, where you also see what you still need. A campfire is 6 branches and 2 plant fiber, cans on a string 2 empty cans and 2 plant fiber. Beans, soda and beer leave an empty can.
+  - The fire burns 6 game hours, and each branch adds an hour and a half, up to 12. A night is nine and a half. Cook on it. It really lights the ground, and so do the fires in the six old camps, which take branches now too.
+  - The cans rattle when one of the dead walks in. Sleeping there, you are woken less often, and they are still 24 m off or more instead of 9.
+  - Rules in `camp/camping.ts`, drawing in `camp/campingView.ts`, tests in `tests/camping.test.ts`.
 - [ ] S.8 More houses you can go into. The ideas file says 71 more pass the rules; nobody has checked that yet.
 - [ ] S.9 Locks like in Rust, together with lock picks (8.1c). They matter most once other players can get in.
 

@@ -105,9 +105,9 @@ export function round(s: Inside, from: Pt, to: Pt): Pt {
 }
 
 /** How likely they wake you (0 to 1). `ways`: of the house you sleep in, or null out in the open. Every night is a little worse. */
-export function risk(ways: Way[] | null, night: number): number {
+export function risk(ways: Way[] | null, night: number, /** Cans on a string round your bedroll. */ cans = false): number {
   const worse = 0.04 * Math.max(0, night - 1);
-  if (!ways) return Math.min(0.95, 0.5 + worse);
+  if (!ways) return Math.min(0.95, (cans ? 0.35 : 0.5) + worse);
   if (ways.some((w) => w.door && gapes(w))) return 1;
   const base = ways.every((w) => w.boards) ? 0.05 : !ways.some(gapes) && ways.every((w) => !w.door || w.boards) ? 0.2 : 0.5;
   return Math.min(0.95, base + worse);

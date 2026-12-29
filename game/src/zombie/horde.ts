@@ -222,12 +222,12 @@ export async function createHorde(o: HordeOptions) {
     object, all,
     /** Put them round you as you arrive. */
     begin(you: You) { if (o.raid()) o.came(-all.filter((k) => k.here && k.mind.state !== 'dead').length); for (const k of all) { k.here = k.object.visible = false; } for (let i = 0, n = Math.max(400, o.many() * 80); i < n; i++) arrive(you, 28); },
-    /** So many of them come for you out of the dark, from near. How many did. */
-    come(you: You, n: number) {
+    /** So many of them come for you out of the dark, from at least this near (m). How many did. */
+    come(you: You, n: number, near = 9) {
       let k = 0;
       for (let i = 0; i < 400 && k < n; i++) {
         const one = all.find((z) => !z.here) ?? all.find((z) => z.mind.state === 'wander' || z.mind.state === 'dead'); if (!one) break;
-        const a = Math.random() * Math.PI * 2, r = 9 + Math.random() * 9 + i * 0.03, x = you.x + Math.cos(a) * r, z = you.z + Math.sin(a) * r;
+        const a = Math.random() * Math.PI * 2, r = near + Math.random() * 9 + i * 0.03, x = you.x + Math.cos(a) * r, z = you.z + Math.sin(a) * r;
         if (!o.fits(x, z) || o.house({ x, y: you.y + 0.5, z }) || all.some((q) => q.here && Math.hypot(q.walker.x - x, q.walker.z - z) < 1)) continue;
         place(one, x, z); one.mind.hold(you); k++;
       }
