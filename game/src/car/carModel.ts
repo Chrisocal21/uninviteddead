@@ -21,7 +21,7 @@ const PAINT: Finish = [0x243e55, 0.28, 0.5], CHROME: Finish = [0xe1e5e9, 0.17, 0
 const LONGER = 0.4, SHIFT = LONGER / 2, UP = 0.666, REAR = -2.44 - LONGER, AXLES = [-1.5, 1.6], DOOR0 = -0.58, DOOR1 = 0.73, SILL = -0.21;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t, steps = (n: number) => Array.from({ length: n + 1 }, (_, i) => i / n);
 
-export type CarModel = { object: Group; /** Front left, front right, back left, back right. */ wheels: Object3D[]; /** Turn it about its own z. */ steering: Object3D; /** 0 shut, 1 open. */ hood(k: number): void; door(side: 1 | -1, k: number): void; tailgate(k: number): void; triangles: number };
+export type CarModel = { object: Group; /** Front left, front right, back left, back right. */ wheels: Object3D[]; /** Turn it about its own z. */ steering: Object3D; /** 0 shut, 1 open. */ hood(k: number): void; door(side: 1 | -1, k: number): void; tailgate(k: number): void; /** The painted metal, for what is bolted on, and the hood itself, for what goes up with it. */ metal: Material; lid: Object3D; triangles: number };
 
 export function createCarModel(): CarModel {
   const solid = {} as Record<Piece, BufferGeometry[]>, glass = {} as Record<Piece, BufferGeometry[]>;
@@ -268,7 +268,7 @@ export function createCarModel(): CarModel {
   under.name = 'under the car'; under.position.y = 0.035; object.add(under);
   object.name = 'El Cajon'; object.add(holder('body'), lid, left, right, gate, column);
   return {
-    object, wheels, steering, triangles,
+    object, wheels, steering, triangles, metal: plain, lid,
     hood(k) { lid.rotation.x = -1.15 * k; }, door(s, k) { (s > 0 ? left : right).rotation.y = -s * 1.15 * k; }, tailgate(k) { gate.rotation.x = (-Math.PI / 2) * k; },
   };
 }

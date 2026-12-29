@@ -5,15 +5,15 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 28, 2026
-**Now:** H.1b, a more natural run with the gun, and 0.9, the countdown. Built, waiting for Chris to see them in the game. Next, for Chris to choose: vehicle parts and slots (8.5), then locks and lock picks (8.1c). The trailer (8.4) is for a future DLC.
-**On hold:** fishing, hands (H.1b), playing together (H.4, not designed), [choosing a survivor, companions and communities](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md) (a later system, nothing built), and tasks 0.1 to 0.8.
+**Now:** 8.5, the vehicle menu and part slots. Built, waiting for Chris to see it in the game. Next, in the order Claude recommends in [WHATS_NEXT.md](WHATS_NEXT.md): one test companion (H.14), controller (H.13), the map with the expansion view (M.6), the tailgate workbench (8.6), a hidden trader (5.8). Locks and lock picks (8.1c) can go in anywhere.
+**On hold:** fishing, hands (H.1b), playing together (H.4, not designed), [choosing a survivor and communities](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md) (a later system, nothing built; only the first companion was moved up, as H.14), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
 
 ## How far along
 
 | Done | Phase | What it is |
 |---|---|---|
-| 88% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD and menus |
-| 67% | Phase M | The map |
+| 80% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD and menus |
+| 64% | Phase M | The map |
 | 6% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
 | 30% | Phase 2 | Real neighbors |
@@ -22,7 +22,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 | 30% | Phase 5 | The valley |
 | 15% | Phase 6 | The five-day life |
 | 0% | Phase 7 | More ways to be a bad host |
-| 65% | Phase 8 | The El Cajon truck |
+| 70% | Phase 8 | The El Cajon truck |
 | 25% | Phase 9 | Give it away |
 
 These are estimates of what is built, not of what Chris has approved. Phases 1, 2, 5, 6 and 9 count parts that were built early under H and M: guns, zombies, the land, stragglers, the loading bar and the live site. Update this table with every task.
@@ -130,6 +130,15 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 - Rules in `menu/rules.ts`, drawing in `menu/menu.ts`, tests in `tests/menu.test.ts`.
 - **Done when:** Chris has seen them in the game and said yes
 
+### [ ] H.13 Controller
+- The whole game, menus too, with a controller (Chris, Dec 28, 2026). Notes in [WHATS_NEXT.md](WHATS_NEXT.md). Not started.
+
+### [ ] H.14 One test companion
+- [ ] Follow, wait, come back, ride along, and the three behaviors
+- [ ] A loot trip: gears up, is gone a while, brings things back
+- [ ] Jobs: garden and hunting. Fishing once there is fishing.
+- Chris, Dec 28, 2026: one, soon, so there is time to test. Notes in [WHATS_NEXT.md](WHATS_NEXT.md). Not started.
+
 ### [ ] H.4 Playing together
 - Not designed yet: how many players, who hosts, and what it costs. One machine must decide what the zombies do.
 
@@ -202,6 +211,10 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
 
 ### [ ] M.4 Grow the map
 - More squares, loaded as you walk, toward 8 km
+- Or separate places joined by the road, with a short loading screen between. Recommended for anywhere further out.
+
+### [ ] M.6 The map you open
+- A 3D model of the land on a survival map, with a switch that shows where the game could grow (Chris, Dec 28, 2026). Notes in [WHATS_NEXT.md](WHATS_NEXT.md). Not started. Covers 5.6.
 
 ## Phase 0: Prove it in gray boxes
 
@@ -266,7 +279,7 @@ No new production art. No story. No valley. A flat test yard, gray shapes and on
 
 ### [ ] 0.9 A countdown to the horde
 
-- **Built Dec 28, 2026, waiting for Chris to see it:** under the clock, "More dead in 12:30" by day, red for the last two hours, and "Dawn in 8:15" at night. A game hour is a real minute, so it reads as real minutes and seconds.
+- **Built Dec 28, 2026, merged by Chris:** under the clock, "More dead in 12:30" by day, red for the last two hours, and "Dawn in 8:15" at night. A game hour is a real minute, so it reads as real minutes and seconds.
 - It counts to nightfall (20:30), when more of the dead really do come. There is no scheduled horde yet.
 - [ ] Point it at the real horde, every fifth night, once that exists.
 - Rules in `life/needs.ts` (`turn`, `leftText`), tests in `tests/life.test.ts`.
@@ -357,6 +370,7 @@ Still in the yard. Do not start until Phase 0 passes.
 - [ ] 5.5 The rest of the places
 - [ ] 5.6 The map
 - [ ] 5.7 The roadside stand
+- [ ] 5.8 A hidden trader: a sealed-up shop that is still open, in through the back and a security gate (Chris, Dec 28, 2026). Notes in [WHATS_NEXT.md](WHATS_NEXT.md).
 
 **Stop and look:** is it worth leaving home?
 
@@ -392,12 +406,18 @@ Still in the yard. Do not start until Phase 0 passes.
   - Glovebox: four small things, from the passenger's door or the seat. The bed carries 350 lb as well as its nine places, and a load makes it slower.
   - Not there: fuel, damage to the truck, headlights, a horn.
   - Rules in `car/drive.ts`, `wires.ts`, `glovebox.ts` and `bed.ts`, tests in `tests/drive.test.ts`.
-  - **Hits, Dec 28, 2026, waiting for Chris to see it:** the dead fly like crash dummies (Chris). The faster you go, the higher they go and the more they tumble, and off to the side you clipped them on. The truck's hood no longer throws them into the sky.
+  - **Hits, Dec 28, 2026, merged by Chris:** the dead fly like crash dummies (Chris). The faster you go, the higher they go and the more they tumble, and off to the side you clipped them on. The truck's hood no longer throws them into the sky.
 - [ ] 8.1c Locks and lock picks: found or crafted, for locked places and trunks (Chris's idea, Dec 28, 2026, with a "maybe"). Not designed.
 - [ ] 8.2 Haul scrap in the bed
 - [x] 8.3 The neighbors hear it (built with 8.1b)
 - [ ] 8.4 A trailer to hook up, for longer hauls and towing vehicles. For a future DLC (Chris, Dec 28, 2026). Not designed.
-- [ ] 8.5 Parts you bolt on, for every vehicle: ram bumpers and grilles, hood and roof racks, hunting gear, and a workbench on the back for crafting. Each is an item you put in a slot on a vehicle menu (Chris, Dec 28, 2026). Plan and art prompts in [TRUCK_PARTS.md](TRUCK_PARTS.md). Not started.
+- [ ] 8.5 Parts you bolt on, for every vehicle (Chris, Dec 28, 2026). Plan and art prompts in [TRUCK_PARTS.md](TRUCK_PARTS.md).
+  - **Built Dec 28, 2026, waiting for Chris to see it:** look at the hood, a door or the side of the bed and choose "change its parts". The view steps back to show the whole truck. Up and down pick the slot, left and right try a part on, the search key fits it, lean right closes. With a part in your pack this is offered first.
+  - Three slots so far. Front: bull bar or ram bumper. Hood: a rack for one whole animal. Roof: a rack for six kinds of things. A rack has to be empty before it comes off.
+  - Parts turn up in truck beds, trunks and tool shelves. The truck west of the river has both racks on it, and the one by the farms has the bull bar. Saves from before get these too.
+  - The shapes are made in code for now, to fit the El Cajon. Rules in `car/parts.ts`, drawing in `car/partsView.ts` and `fitView.ts`, tests in `tests/parts.test.ts`.
+- [ ] 8.6 A tailgate workbench for crafting, in a slot of its own. Not started.
+- [ ] 8.7 The rest of the slots: windows, bed hoist, light bar, spare wheel, sides. Each waits for what it needs (lights, flat tires, fuel).
 
 ## Phase 9: Give it away
 

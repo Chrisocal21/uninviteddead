@@ -1,0 +1,82 @@
+# What's next
+
+*Chris's ideas from Dec 28, 2026, with the order Claude recommends. The map of all parts is in [MASTER.md](../MASTER.md). Boxes are ticked in [PHASE_TRACKER.md](PHASE_TRACKER.md) only. Nothing on this page is built yet. Each one starts when Chris says so, one at a time.*
+
+## Recommended order
+
+| # | What | Task | Why here |
+|---|---|---|---|
+| 1 | One test companion | H.14 | Chris wants one in early. The sooner somebody follows him around, the longer we can watch for what breaks. |
+| 2 | Controller | H.13 | Before more menus are built, so every new one works with it from the start. |
+| 3 | The map, with the expansion view | M.6 | Needs the first square, which is done. Shows where M.4 goes next. |
+| 4 | Tailgate workbench | 8.6 | Finishes the truck, and starts crafting. |
+| 5 | The first hidden trader | 5.8 | Needs things worth trading, and the companion's way of talking to somebody. |
+
+## 1. One test companion
+
+**What Chris asked for:** one companion, to test the actions. They follow the player around. The player can set them up like a thrall in Conan, and give them jobs: farm, hunt, fish, loot and so on. When they run off on a looting trip they gear themselves up and bring back things you need.
+
+This changes "parked" to "wanted soon" for the first step of the [companion handoff](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md). Its rules still count: one companion at a time, and they cannot make supplies from nothing. The rest of that file (choosing a survivor, relationships, communities) stays parked.
+
+- **First step:** follow, wait here, come back. They keep up, get around walls, stay out of doorways, and ride in the truck. The Passive, Protective and Aggressive settings come with it.
+- **Second step:** a loot trip. They leave, are really gone for some game hours, and come back with a few things. They keep what they need (a weapon, a coat, food) and give you the rest. They have a pack of their own you can open.
+- **Third step:** jobs that already work for the player: water and pick the garden, hunt and bring the animal back. Fishing waits until there is fishing.
+- **Body:** the people Chris already made in Meshy, to begin with. No new art needed to start.
+- **To decide with Chris:** what happens when they go down (the game's rule is that nothing is lost for good), and who the first one is.
+
+## 2. Controller
+
+**What Chris asked for:** the game needs to be playable with a controller.
+
+- Browsers read Xbox and PlayStation controllers with nothing to install
+- Sticks to move and look, triggers to aim and fire, and every menu used without a mouse. The vehicle menu and hot-wiring already work with only the movement keys and two buttons.
+- Buttons can be changed in Settings like the keys can, and the hints on screen show buttons while a controller is in use
+- **The hard part:** today the game pauses whenever the browser lets go of the mouse. Playing has to stop depending on that.
+
+## 3. The map
+
+**What Chris asked for:** a survival map that fits the logo and the place. A 3D model of the land that also shows where the game can grow and how far out it goes. A switch that shows the possible expansion areas. Maybe drive off the edge and arrive in a whole other place. Maybe like the GTA 6 map, where this is one small part of the whole.
+
+**How it could look:** a worn paper map pinned to a board, with the land standing up from it as a model, in the logo's colors. Your marks on it: camps, trucks, places searched. The minimap already draws a small model of the land, so this starts from that.
+
+**The switch:** off, it shows the 1.6 km you can walk now. On, the map pulls back and shows the whole upper Skagit valley, with the areas we could add drawn in as outlines.
+
+**What the map can really do** (Claude's answer to "I honestly don't know the capabilities"):
+
+| | |
+|---|---|
+| Now | One square, 1.6 km a side, at true size |
+| Next (M.4) | More squares that load as you walk, toward 8 km a side. Not tested yet. |
+| How far the real data goes | The height data covers the whole country, so the land never runs out. Buildings and roads need tidying by hand in every new place, and that is what takes the time. |
+| One seamless GTA-sized world | Not realistic in a browser on Chris's laptop |
+| Separate places joined by the road | Realistic, and the recommendation. Drive to the edge, a short loading screen, and you are somewhere new. Only one place is loaded at a time, so it costs no speed. The truck, its load and your companion come along. |
+
+**Places it could grow to**, all real and along the same valley. Chris picks:
+
+| Area | What it would bring |
+|---|---|
+| Baker Lake, north | Dam, lake, campgrounds, fishing |
+| Rockport and Marblemount, east | Small mountain towns, big timber, river |
+| The dams and Ross Lake, further east | Power stations, tunnels, high mountains. A good place for power (Phase 4). |
+| Darrington, south | Logging town in the mountains |
+| Sedro-Woolley, west | A bigger town: more to find, more of the dead |
+| Anacortes and the islands, far west | Harbor, ferries, boats |
+
+## 4. Tailgate workbench
+
+Planned in [TRUCK_PARTS.md](TRUCK_PARTS.md). A new Tailgate slot; needs tools to build. What it can make is not decided.
+
+## 5. Hidden traders
+
+**What Chris asked for:** some businesses are still open. You just have to know, because the doors and windows are sealed up. You go round to the back or side door and through a security gate of some kind.
+
+- From the street it looks like every other boarded-up shop. Small signs give it away: a light behind the boards, a worn path round the back, a camera, swept steps.
+- Round the back: a steel door behind a gate. Somebody looks you over before they let you in.
+- Trade by swapping things. No money, unless Chris wants it.
+- The dead must not be able to follow you in, or trading becomes a way to clear them
+- **To decide with Chris:** which building is first, who runs it, and what they want
+
+## Kept in mind for all of them
+
+- Speed first: 60 fps exploring, 45 in a horde, on Chris's laptop
+- No Meshy credits without his yes

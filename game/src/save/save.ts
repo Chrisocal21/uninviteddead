@@ -3,7 +3,8 @@ import { CROPS, type CropId } from '../farm/garden';
 import { GUNS, GUN_IDS, HELD_IDS, type GunId, type HeldId } from '../gun/rules';
 import { firstLoads, gameOf, restow, type Game, type Stowed } from '../car/bed';
 import { PARKED, type Pose } from '../car/car';
-import { firstBoxes, tuck } from '../car/glovebox';
+import { firstBoxes, tuck, type Place } from '../car/glovebox';
+import { RACK, firstParts, partsOf, type Rig } from '../car/parts';
 import type { Roll } from '../camp/bedroll';
 import { ITEMS, type ItemId, type Stack } from '../loot/loot';
 
@@ -16,7 +17,9 @@ export type Save = {
   /** Every El Cajon: where it stands and what is in its bed. */ cars: Car[]; /** Animals you laid down somewhere. */ laid: Laid[];
 };
 /** `box`: what is in the glovebox. `wired`: you have started it without its key once, so it is quick from now on. */
-export type Car = Pose & { bed: Stowed[]; box: Stack[]; wired: boolean };
+export type Car = Pose & Rig & { bed: Stowed[]; box: Stack[]; wired: boolean };
+/** What lies on a roof rack. */
+export const ROOF: Place = { name: 'the roof rack', on: 'on', holds: RACK, fits: () => true };
 export type Laid = Game & { x: number; y: number; z: number; yaw: number };
 
 const KEY = 'uninvited-dead:save', BEFORE = `${KEY}:before`, HALF = 800, MANY = 5000;
@@ -28,10 +31,16 @@ const spot = (v: unknown): Spot | null => { const { x, z, yaw } = bag(v); return
 const stacks = (v: unknown): Stack[] => list(v).flatMap((s) => { const { id, n } = bag(s), k = Math.floor(num(n, 0, 0, 999)); return has(ITEMS, id) && k > 0 ? [{ id: id as ItemId, n: k }] : []; });
 
 /** The El Cajons as a new game has them. */
-export const newCars = (): Car[] => { const loads = firstLoads(), boxes = firstBoxes(); return PARKED.map((p, i) => ({ ...p, bed: loads[i], box: boxes[i], wired: false })); };
+export const newCars = (): Car[] => { const loads = firstLoads(), boxes = firstBoxes(), parts = firstParts(); return PARKED.map((p, i) => ({ ...p, bed: loads[i], box: boxes[i], wired: false, parts: parts[i], roof: [], hood: null })); };
+/** The parts on a saved one, and what is on them. Saves from before there were any have what a new game has. */
+function rigOf(c: Bag, i: number): Rig {
+  const parts = c.parts === undefined ? firstParts()[i] ?? {} : partsOf(c.parts), roof: Stack[] = [];
+  if (parts.roof) for (const k of stacks(c.roof)) tuck(roof, k, ROOF);
+  return { parts, roof, hood: parts.hood ? gameOf(c.hood) : null };
+}
 /** Saves from when there was only one, parked where you started, have `car`: what was in it is now in the nearest one. */
 function carsOf(s: Bag): Car[] {
-  if (Array.isArray(s.cars)) return s.cars.slice(0, 20).flatMap((c, i) => { const p = spot(c), { box, wired } = bag(c), kept: Stack[] = []; for (const k of Array.isArray(box) ? stacks(box) : firstBoxes()[i] ?? []) tuck(kept, k); return p ? [{ ...p, bed: restow(bag(c).bed, stacks), box: kept, wired: wired === true }] : []; });
+  if (Array.isArray(s.cars)) return s.cars.slice(0, 20).flatMap((c, i) => { const p = spot(c), { box, wired } = bag(c), kept: Stack[] = []; for (const k of Array.isArray(box) ? stacks(box) : firstBoxes()[i] ?? []) tuck(kept, k); return p ? [{ ...p, bed: restow(bag(c).bed, stacks), box: kept, wired: wired === true, ...rigOf(bag(c), i) }] : []; });
   const cars = newCars(); if (s.car !== undefined) cars[0].bed = restow(bag(s.car).bed, stacks);
   return cars;
 }

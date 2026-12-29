@@ -47,6 +47,11 @@ const cans = (stacks: Stack[]) => stacks.flatMap((s) => Array.from({ length: s.n
   return [can(0.03, 0.065, 0.065, CAN[id] ?? '#8a867c'), can(0.024, 0.075, 0.069, '#a7a59e')];
 });
 
+/** One pack to lie on the roof rack, shorter than the ones in the bed. */
+export function createBundles(): (i: number) => Object3D {
+  const soft = new MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 }), made = CLOTH.map((c) => { const all = backpack(c), g = mergeGeometries(all)!; all.forEach((x) => x.dispose()); return g.scale(1, 1, 0.78); });
+  return (i) => { const m = new Mesh(made[i % made.length], soft), o = new Group(); m.castShadow = m.receiveShadow = true; m.rotation.y = Math.sin(i * 7.3) * 0.12; o.add(m); return o; };
+}
 export type BedView = { object: Group; show(all: Stowed[]): void; /** Lights up one place, or none. */ point(cell: number | null): void };
 export function createBedView(from: { worn: Material; pile(stacks: { id: CropId; n: number }[], half: number, long: number): Group; bedroll(): Object3D; carcass(g: Game): Object3D }): BedView {
   const object = new Group(), things = new Group(), soft = new MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 }), spots = Array.from({ length: CELLS }, (_, i) => placeOf(i)), made: BufferGeometry[] = [], heaps: InstancedMesh[] = [];

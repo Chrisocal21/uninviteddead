@@ -11,18 +11,22 @@ export const LID = { lo: { x: -0.76, y: 0.96, z: 0.6 }, hi: { x: -0.26, y: 1.2, 
 type Point = { x: number; y: number; z: number };
 export const lidAhead = (eye: Point, ahead: Point, reach: number) => boxAhead(eye, ahead, reach, LID.lo, LID.hi);
 
+/** Somewhere to keep things loose: how many different ones, and which. */
+export type Place = { name: string; on: 'in' | 'on'; holds: number; fits(id: ItemId): boolean };
+export const GLOVEBOX: Place = { name: 'the glovebox', on: 'in', holds: HOLDS, fits: small };
 /** Puts in what fits. How many did not. */
-export function tuck(all: Stack[], { id, n }: Stack): number {
-  if (!small(id)) return n;
+export function tuck(all: Stack[], { id, n }: Stack, { holds, fits }: Place = GLOVEBOX): number {
+  if (!fits(id)) return n;
   for (const s of all) if (s.id === id) { const k = Math.min(n, most(id) - s.n); s.n += k; n -= k; }
-  while (n > 0 && all.length < HOLDS) { const k = Math.min(n, most(id)); all.push({ id, n: k }); n -= k; }
+  while (n > 0 && all.length < holds) { const k = Math.min(n, most(id)); all.push({ id, n: k }); n -= k; }
   return n;
 }
 /** What you could do at it: take each thing out, or put each small thing you carry in. */
-export function rummage(all: Stack[], pack: Pack): Choice[] {
+export function rummage(all: Stack[], pack: Pack, place: Place = GLOVEBOX): Choice[] {
+  const { name, on } = place, into = `${on[0].toUpperCase()}${on.slice(1)} ${name}`;
   return [
-    ...all.map((s): Choice => ({ say: `take ${told(s).toLowerCase()} from the glovebox`, act: () => { const got = s.n - pack.add({ ...s }); if (!got) return 'Your pack is full'; s.n -= got; if (!s.n) all.splice(all.indexOf(s), 1); return `Took: ${told({ id: s.id, n: got })}`; } })),
-    ...[...new Set(pack.stacks.map((s) => s.id))].filter(small).map((id): Choice => ({ say: `put ${ITEMS[id].name.toLowerCase()} in the glovebox`, act: () => { const n = pack.count(id), k = n - tuck(all, { id, n }); if (!k) return 'The glovebox is full'; for (let i = 0; i < k; i++) pack.take(id); return `In the glovebox: ${told({ id, n: k })}`; } })),
+    ...all.map((s): Choice => ({ say: `take ${told(s).toLowerCase()} ${on === 'on' ? 'off' : 'from'} ${name}`, act: () => { const got = s.n - pack.add({ ...s }); if (!got) return 'Your pack is full'; s.n -= got; if (!s.n) all.splice(all.indexOf(s), 1); return `Took: ${told({ id: s.id, n: got })}`; } })),
+    ...[...new Set(pack.stacks.map((s) => s.id))].filter(place.fits).map((id): Choice => ({ say: `put ${ITEMS[id].name.toLowerCase()} ${on} ${name}`, act: () => { const n = pack.count(id), k = n - tuck(all, { id, n }, place); if (!k) return `T${name.slice(1)} is full`; for (let i = 0; i < k; i++) pack.take(id); return `${into}: ${told({ id, n: k })}`; } })),
   ];
 }
 /** What is in each when you find it, in the order of `PARKED`. */

@@ -12,6 +12,8 @@ export const BED = { floor: 0.61, rim: 1.09, cab: -0.66, gate: -2.6, down: -3.26
 /** Where they are when a new game starts, each pulled over at the side of a road: on the way south out of town, west of the river, and by the farms in the far west. None is near where you wake up. */
 export const PARKED: Pose[] = [{ x: 75.7, z: 269.6, yaw: -0.36 }, { x: -208.1, z: 48.9, yaw: 0.71 }, { x: -531.1, z: 122.5, yaw: 1.64 }];
 
+/** How high up the roof rack starts and ends, for looking at it (m). */
+const RACK = { low: 1.66, high: 2.05 };
 export type Panel = 'hood' | 'left' | 'right' | 'tailgate';
 export const PANELS: Panel[] = ['hood', 'left', 'right', 'tailgate'];
 export type Opened = Record<Panel, boolean>;
@@ -55,11 +57,11 @@ export function boxAhead(eye: Point, ahead: Point, reach: number, lo: Point, hi:
   }
   return near <= far ? near : null;
 }
-/** Which part of it you are looking at, in the car's own metres. `side`: the bed's side, or its shut end, which opens nothing. */
-export function panelAt(eye: Point, ahead: Point, reach: number, open: Opened): { what: Panel | 'side'; far: number } | null {
-  const w = SIZE.half, of = (what: Panel | 'side', x: number, z0: number, z1: number, y0: number, y1: number) => { const far = boxAhead(eye, ahead, reach, { x: -x, y: y0, z: z0 }, { x, y: y1, z: z1 }); return far === null ? [] : [{ what, far }]; };
+/** Which part of it you are looking at, in the car's own metres. `side`: the bed's side, or its shut end, which opens nothing. `roof`: only if there is a `rack` on it. */
+export function panelAt(eye: Point, ahead: Point, reach: number, open: Opened, rack = false): { what: Panel | 'side' | 'roof'; far: number } | null {
+  const w = SIZE.half, of = (what: Panel | 'side' | 'roof', x: number, z0: number, z1: number, y0: number, y1: number) => { const far = boxAhead(eye, ahead, reach, { x: -x, y: y0, z: z0 }, { x, y: y1, z: z1 }); return far === null ? [] : [{ what, far }]; };
   const all = [
-    ...of('hood', w, 0.98, SIZE.front, 0.1, open.hood ? 1.9 : 1.2), ...of(eye.x + ahead.x >= 0 ? 'left' : 'right', open.left || open.right ? w + 0.25 : w, BED.cab, 0.98, 0.1, SIZE.tall),
+    ...of('hood', w, 0.98, SIZE.front, 0.1, open.hood ? 1.9 : 1.2), ...of(eye.x + ahead.x >= 0 ? 'left' : 'right', open.left || open.right ? w + 0.25 : w, BED.cab, 0.98, 0.1, rack ? RACK.low : SIZE.tall), ...(rack ? of('roof', 0.8, -0.45, 0.62, RACK.low, RACK.high) : []),
     ...of('side', w, open.tailgate ? BED.gate : -2.45, BED.cab, 0.1, open.tailgate ? BED.floor : BED.rim), ...(open.tailgate ? of('tailgate', 0.74, BED.down, BED.gate, 0.32, 0.46) : of('tailgate', w, SIZE.back, -2.45, 0.1, BED.rim)),
   ].sort((a, b) => a.far - b.far);
   return all[0] ?? null;
