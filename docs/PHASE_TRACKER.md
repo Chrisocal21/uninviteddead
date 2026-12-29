@@ -353,6 +353,10 @@ Chris, Dec 28, 2026: walk into a house and take it over, like 7 Days to Die, boa
   - The cans rattle when one of the dead walks in. Sleeping there, you are woken less often, and they are still 24 m off or more instead of 9.
   - Rules in `camp/camping.ts`, drawing in `camp/campingView.ts`, tests in `tests/camping.test.ts`.
 - [ ] S.8 More houses you can go into. The ideas file says 71 more pass the rules; nobody has checked that yet.
+- [ ] S.11 Rooms that look lived in, and a picture for everything in the pack. **Built Dec 29, 2026, waiting for Chris:**
+  - Houses have rugs, curtains and pictures on the walls (made in code). Models already in the repo do the rest: plants, a chair, boxes, a lamp or a radio on the drawers, clocks. The workshop has drums, tires, a vice, a toolbox and a dartboard. No Meshy credits were used.
+  - What stands on the floor is solid. Which model goes where is in `world/dressing.ts`, drawing in `world/dressingView.ts`, tests in `tests/dressing.test.ts`. The rooms' own layout is in `world/plans.ts`.
+  - The build now stops if an item is added without a picture (`hud/thumbs.ts`).
 - [ ] S.9 Locks like in Rust, together with lock picks (8.1c). They matter most once other players can get in.
 
 ## Phase 0: Prove it in gray boxes

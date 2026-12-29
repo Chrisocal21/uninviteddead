@@ -2,6 +2,8 @@
 
 *Written Dec 29, 2026 by Claude Code for ChatGPT to review before any more Meshy credits are spent. Nothing was generated and no code was changed.*
 
+*Update, same day: every item in the pack now has a picture, and the rooms are dressed with models we already had (steps 1 and 2 of section 11, task S.11). The tables below show how things stood before that.*
+
 ## The short answer
 
 **The early game needs one new Meshy model: a female walker.** Every walker in the game uses one of two male bodies. Almost everything else exists already, and most of the work is connecting, slimming or animating what we have.

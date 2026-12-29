@@ -75,6 +75,7 @@ import { createBags } from './camp/bagView';
 import { Raid, nightOf, until, warning } from './life/raid';
 import { bedNear, insideOf, isWall, roomPlaces, spotBy, type Block } from './world/inside';
 import { deckOf, onDeck, piers, railPush, walls } from './world/solid';
+import { createDressing } from './world/dressingView';
 import { createTown } from './world/town';
 import { wornMaterial } from './world/worn';
 import { Color, Euler, Matrix4, Quaternion, Vector3, type Object3D } from 'three/webgpu';
@@ -157,12 +158,12 @@ async function main() {
   };
   const floorAt = (x: number, z: number, feet = Infinity) => Math.max(valley.heightAt(x, z), deckAt(x, z, feet), insideAt(x, z)?.floorAt(x, z) ?? -Infinity);
   const town = createTown(PLOTS, open, spans, valley.heightAt, await worn, pieces, CLUTTER, closed); scene.add(closedSigns(closed));
-  const camps = await createCamps(valley.heightAt, await worn), garden = await createGarden(yards, valley.heightAt, land.plantLight);
+  const [camps, dressed] = await Promise.all([createCamps(valley.heightAt, await worn), createDressing(insides)]), garden = await createGarden(yards, valley.heightAt, land.plantLight);
   const store: Storage | null = (() => { try { return localStorage; } catch { return null; } })(), saved = store && load(store); // no storage: nothing is kept, but it plays
   if (saved) { land.clock.hours = saved.hours; land.setHour(land.clock.hour); } else land.setHour(Number(ask.get('hour') ?? 8));
   const doors = doorsOf(insides, saved?.doors), doorsDrawn = createDoors(doors, await worn);
   const ways = waysOf(insides, doors, saved?.ways), waysDrawn = await createWays(ways, await worn), raid = new Raid(saved?.stood, LEVELS[levelOf(saved?.level)].horde), within = (p: Vec) => housed(insides, p), waysIn = new Map(insides.map((s) => [s, ways.filter((w) => w.s === s)]));
-  scene.add(town.object, camps.object, garden.object, doorsDrawn.object, waysDrawn.object, waysDrawn.hands);
+  scene.add(town.object, dressed.object, camps.object, garden.object, doorsDrawn.object, waysDrawn.object, waysDrawn.hands);
   camera.fov = FOV;
   window.addEventListener('resize', land.resize);
   const lost = renderer.onDeviceLost.bind(renderer);
@@ -1179,9 +1180,9 @@ async function main() {
   wiresModel.warm(true); truckViews[0].view.object.add(wiresModel.object); dust.ready(true); dust.object.position.set(0, 0, 0);
   horde.show(true, { x: camera.position.x + ahead.x, y: camera.position.y - 1.5, z: camera.position.z + ahead.z });
   friend.object.visible = true; friend.object.position.copy(twin.object.position);
-  animals.ready(true); waysDrawn.warm(true, camera); const see = camera.getWorldDirection(new Vector3()), off = (m: number, low: number) => ({ x: camera.position.x + see.x * m, y: camera.position.y + see.y * m - low, z: camera.position.z + see.z * m }); camping.warm(off(3.5, 0.6)); bagsDrawn.warm(off(2.5, 0.4));
+  animals.ready(true); waysDrawn.warm(true, camera); const see = camera.getWorldDirection(new Vector3()), off = (m: number, low: number) => ({ x: camera.position.x + see.x * m, y: camera.position.y + see.y * m - low, z: camera.position.z + see.z * m }); camping.warm(off(3.5, 0.6)); bagsDrawn.warm(off(2.5, 0.4)); dressed.warm(off(4, 0.5));
   await land.warm(bar.at);
-  animals.ready(false); waysDrawn.warm(false, camera); bagsDrawn.warm(null); camping.warm(null);
+  animals.ready(false); waysDrawn.warm(false, camera); bagsDrawn.warm(null); camping.warm(null); dressed.warm(null);
   for (const o of hidden) o.visible = false;
   effects.show(false, camera.position); dust.ready(false); wiresModel.warm(false);
   twin.object.visible = false;
@@ -1232,7 +1233,7 @@ async function main() {
     neighbors(dt);
     looting(dt); campingOut(dt); shine(dt); if (playing() || live.on) dust.update(dt);
     town.update(camera); doorsDrawn.update(dt, camera); waysDrawn.update(camera);
-    camps.update(camera);
+    camps.update(camera); dressed.update(camera);
     truckViews.forEach((v, i) => v.view.update(playing() || live.on ? dt : 0, trucks[i].opened, camera));
     land.clock.paused = !playing() && !live.on; // the menu is up: the day waits too
     if (real === null) growing();
