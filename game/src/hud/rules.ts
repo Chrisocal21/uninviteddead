@@ -53,3 +53,11 @@ export function task(pack: Pack, s: { health: number; food: number; water: numbe
 export const TILT = (56 * Math.PI) / 180;
 /** Where a spot is on the drawn map, in metres right and down from the middle. */
 export const onMap = (x: number, y: number, z: number) => ({ u: x, v: z - y / Math.tan(TILT) });
+/** How many metres the round map shows across. */
+export const ACROSS = 160;
+type Spot3 = { x: number; y: number; z: number };
+/** Where somebody else is on it, from its middle, as shares of its width. Too far off to show, they are at its edge. */
+export function marker(you: Spot3, them: Spot3): { u: number; v: number; edge: boolean } {
+  const a = onMap(you.x, you.y, you.z), b = onMap(them.x, them.y, them.z), u = (b.u - a.u) / ACROSS, v = (b.v - a.v) / ACROSS, far = Math.hypot(u, v), k = far > 0.46 ? 0.46 / far : 1;
+  return { u: u * k, v: v * k, edge: k < 1 };
+}

@@ -5,14 +5,14 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 28, 2026
-**Now:** 8.5, the vehicle menu and part slots. Built, waiting for Chris to see it in the game. Next, in the order Claude recommends in [WHATS_NEXT.md](WHATS_NEXT.md): one test companion (H.14), controller (H.13), the map with the expansion view (M.6), the tailgate workbench (8.6), a hidden trader (5.8). Locks and lock picks (8.1c) can go in anywhere.
+**Now:** H.14, one test companion. The first step (follow, wait, come back, ride along, three behaviors) is built on the branch `companion`, waiting for Chris to see it in the game. Next, in the order Claude recommends in [WHATS_NEXT.md](WHATS_NEXT.md): the outside view of the truck (8.8), controller (H.13), the map with the expansion view (M.6), the companion at the wheel (H.15), the tailgate workbench (8.6), a hidden trader (5.8). The companion's loot trips and jobs (H.14) can go in anywhere. So can locks and lock picks (8.1c).
 **On hold:** fishing, hands (H.1b), playing together (H.4, not designed), [choosing a survivor and communities](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md) (a later system, nothing built; only the first companion was moved up, as H.14), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
 
 ## How far along
 
 | Done | Phase | What it is |
 |---|---|---|
-| 80% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD and menus |
+| 81% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD and menus |
 | 64% | Phase M | The map |
 | 6% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
@@ -22,7 +22,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 | 30% | Phase 5 | The valley |
 | 15% | Phase 6 | The five-day life |
 | 0% | Phase 7 | More ways to be a bad host |
-| 70% | Phase 8 | The El Cajon truck |
+| 68% | Phase 8 | The El Cajon truck |
 | 25% | Phase 9 | Give it away |
 
 These are estimates of what is built, not of what Chris has approved. Phases 1, 2, 5, 6 and 9 count parts that were built early under H and M: guns, zombies, the land, stragglers, the loading bar and the live site. Update this table with every task.
@@ -44,7 +44,7 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 ### [ ] H.1b Hands with a life of their own
 - Chris, Dec 28, 2026: one pose for everything looked awful.
 - **Chris, Dec 28, 2026:** running with both hands up looks funny. He wants it more natural: maybe only one hand seen at a time, and the gun hand swinging with the run.
-- **The run, built Dec 28, 2026, waiting for Chris to see it:** the arms swing from the hip, so one hand comes up as the other goes back. The gun hand swings too, with every weapon; the shotgun is carried in one hand. Steps are longer (2.1 m, was 1.25), so arms and view no longer pump too fast.
+- **The run, built Dec 28, 2026, merged:** the arms swing from the hip, so one hand comes up as the other goes back. The gun hand swings too, with every weapon; the shotgun is carried in one hand. Steps are longer (2.1 m, was 1.25), so arms and view no longer pump too fast.
 - **Parked (Chris, Dec 28, 2026):** still not good enough, but good enough for now. Come back to it with better hand art.
 - **Built Dec 28, 2026:** arms that hang from the shoulders, leather gloves, and hands that wrap the grip. The gun is drawn nearer its true size.
 - Each has its own motion: run (one hand with the pistol, across the chest with the shotgun), crawl, climb, jump, search, bandage, pills, swap, resting low, and looking the gun over when left alone. Finger off the trigger unless ready to fire.
@@ -137,7 +137,14 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 - [ ] Follow, wait, come back, ride along, and the three behaviors
 - [ ] A loot trip: gears up, is gone a while, brings things back
 - [ ] Jobs: garden and hunting. Fishing once there is fishing.
-- Chris, Dec 28, 2026: one, soon, so there is time to test. Notes in [WHATS_NEXT.md](WHATS_NEXT.md). Not started.
+- **First step built Dec 28, 2026, waiting for Chris to see it:** a farmhand (Chris's own Meshy model, stand-in name Wes) stands by the bridge where a new game starts. Look at them and press G to ask them along. After that G has them wait or follow, and the wheel changes how they fight: stay out of it, fight only what comes for you (the usual), or go after any dead nearby. J does wait and come back from anywhere.
+- They have a hatchet, so they use no rounds. They step out of your way, crouch when you do, and get in on the passenger's side when the engine runs and the truck stands still. Left far behind, or with no way through, they walk to you out of sight and turn up nearby. A dot on the round map shows where they are.
+- The dead go for whichever of you is nearer. At no health they go down, never for good: G helps them up, or they get up alone after 50 seconds if none of the dead are close. **Claude's choice, for Chris to confirm.**
+- Saved with everything else. Rules in `friend/companion.ts`, body and way-finding in `friend/friend.ts`, the seat in `player/figure.ts`, tests in `tests/friend.test.ts`.
+- **Not yet:** climbing over things, fighting animals (and bears and boar leave them alone), a voice, a pack of their own. The dead cannot find a way round walls to a companion who is far from you.
+
+### [ ] H.15 The companion at the wheel
+- Chris, Dec 28, 2026: put a marker on the map, they drive you there and back, and you shoot out of the window. Not started. Needs the map (M.6) for the marker. Plan in [WHATS_NEXT.md](WHATS_NEXT.md).
 
 ### [ ] H.4 Playing together
 - Not designed yet: how many players, who hosts, and what it costs. One machine must decide what the zombies do.
@@ -412,12 +419,15 @@ Still in the yard. Do not start until Phase 0 passes.
 - [x] 8.3 The neighbors hear it (built with 8.1b)
 - [ ] 8.4 A trailer to hook up, for longer hauls and towing vehicles. For a future DLC (Chris, Dec 28, 2026). Not designed.
 - [ ] 8.5 Parts you bolt on, for every vehicle (Chris, Dec 28, 2026). Plan and art prompts in [TRUCK_PARTS.md](TRUCK_PARTS.md).
-  - **Built Dec 28, 2026, waiting for Chris to see it:** look at the hood, a door or the side of the bed and choose "change its parts". The view steps back to show the whole truck. Up and down pick the slot, left and right try a part on, the search key fits it, lean right closes. With a part in your pack this is offered first.
+  - **Built Dec 28, 2026, merged:** look at the hood, a door or the side of the bed and choose "change its parts". The view steps back to show the whole truck. Up and down pick the slot, left and right try a part on, the search key fits it, lean right closes. With a part in your pack this is offered first.
   - Three slots so far. Front: bull bar or ram bumper. Hood: a rack for one whole animal. Roof: a rack for six kinds of things. A rack has to be empty before it comes off.
   - Parts turn up in truck beds, trunks and tool shelves. The truck west of the river has both racks on it, and the one by the farms has the bull bar. Saves from before get these too.
   - The shapes are made in code for now, to fit the El Cajon. Rules in `car/parts.ts`, drawing in `car/partsView.ts` and `fitView.ts`, tests in `tests/parts.test.ts`.
 - [ ] 8.6 A tailgate workbench for crafting, in a slot of its own. Not started.
 - [ ] 8.7 The rest of the slots: windows, bed hoist, light bar, spare wheel, sides. Each waits for what it needs (lights, flat tires, fuel).
+
+### [ ] 8.8 Seeing the truck from outside while you drive
+- Chris asked, Dec 28, 2026. Today there is only the view from the seat. A key swaps to a camera behind the truck; needs a body in the driver's seat, which the companion's sitting pose already gives. Not started.
 
 ## Phase 9: Give it away
 

@@ -1,14 +1,16 @@
 # What's next
 
-*Chris's ideas from Dec 28, 2026, with the order Claude recommends. The map of all parts is in [MASTER.md](../MASTER.md). Boxes are ticked in [PHASE_TRACKER.md](PHASE_TRACKER.md) only. Nothing on this page is built yet. Each one starts when Chris says so, one at a time.*
+*Chris's ideas from Dec 28, 2026, with the order Claude recommends. The map of all parts is in [MASTER.md](../MASTER.md). Boxes are ticked in [PHASE_TRACKER.md](PHASE_TRACKER.md) only. The first step of the companion is built; nothing else on this page is yet. Each one starts when Chris says so, one at a time.*
 
 ## Recommended order
 
 | # | What | Task | Why here |
 |---|---|---|---|
 | 1 | One test companion | H.14 | Chris wants one in early. The sooner somebody follows him around, the longer we can watch for what breaks. |
+| 1b | The truck from outside | 8.8 | Small, and the companion's sitting pose did half of it |
 | 2 | Controller | H.13 | Before more menus are built, so every new one works with it from the start. |
 | 3 | The map, with the expansion view | M.6 | Needs the first square, which is done. Shows where M.4 goes next. |
+| 3b | The companion at the wheel | H.15 | Needs the map's marker |
 | 4 | Tailgate workbench | 8.6 | Finishes the truck, and starts crafting. |
 | 5 | The first hidden trader | 5.8 | Needs things worth trading, and the companion's way of talking to somebody. |
 
@@ -18,11 +20,23 @@
 
 This changes "parked" to "wanted soon" for the first step of the [companion handoff](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md). Its rules still count: one companion at a time, and they cannot make supplies from nothing. The rest of that file (choosing a survivor, relationships, communities) stays parked.
 
-- **First step:** follow, wait here, come back. They keep up, get around walls, stay out of doorways, and ride in the truck. The Passive, Protective and Aggressive settings come with it.
+- **First step, built Dec 28, 2026:** follow, wait here, come back. They keep up, get around walls, stay out of doorways, and ride in the truck. The Passive, Protective and Aggressive settings come with it.
 - **Second step:** a loot trip. They leave, are really gone for some game hours, and come back with a few things. They keep what they need (a weapon, a coat, food) and give you the rest. They have a pack of their own you can open.
 - **Third step:** jobs that already work for the player: water and pick the garden, hunt and bring the animal back. Fishing waits until there is fishing.
 - **Body:** the people Chris already made in Meshy, to begin with. No new art needed to start.
-- **To decide with Chris:** what happens when they go down (the game's rule is that nothing is lost for good), and who the first one is.
+- **To decide with Chris:** a name (Wes is a stand-in), and whether going down works the way he likes it: help them up, or they get up alone after 50 seconds
+
+### The companion at the wheel (H.15)
+
+**What Chris asked for:** put a marker on the map, the companion drives there and back, and you shoot out of the window.
+
+It can be done. In parts, each one useful alone:
+
+1. **Shooting from the passenger seat.** You sit on the right with your gun out of the window. Today your hands are empty in the truck.
+2. **A marker on the map** (M.6)
+3. **They drive.** They follow the real roads, slow down for bends, go round abandoned cars, and stop at the road nearest to the marker. The truck's own driving rules stay the same, so they can get stuck like you can.
+
+The hard part is the abandoned cars and tight corners. Only the roads at first, never across country.
 
 ## 2. Controller
 

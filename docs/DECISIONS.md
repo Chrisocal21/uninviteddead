@@ -27,6 +27,7 @@
 - **The dates and the HUD (Dec 28, 2026).** The outbreak began in 2019 and the game is set in 2037. Chris approved HUD V1 and a minimap that looks like a small model of the land. Full rules: [UNINVITED_DEAD_WORLD_HUD_ART_HANDOFF.md](handoffs/UNINVITED_DEAD_WORLD_HUD_ART_HANDOFF.md). That file still says Midwest valley; the place is Concrete, Washington.
 - **Multiplayer (Dec 28, 2026).** You will see other players, so bodies and moves must look smooth from outside too. This replaces "solo first" below.
 - **Next ideas (Dec 28, 2026).** Chris wants one test companion soon, the whole game playable with a controller, a 3D map with a switch for expansion areas, and hidden traders. This moves the first companion up from "parked". Details in [WHATS_NEXT.md](WHATS_NEXT.md).
+- **The first companion (Dec 28, 2026).** Carries a hatchet, so no rounds are made out of nothing. Goes down but is never lost. Your bullets pass through them. The name and the going down are Claude's stand-ins until Chris says.
 - **Gun handling and movement come first (Dec 28, 2026),** ahead of the map and of any new Meshy art.
 - **Falling bodies (Dec 28, 2026):** dead weight like a person, never stiff. Crash dummy falls only when hit by a vehicle or the like.
 

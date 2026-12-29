@@ -35,8 +35,9 @@ export function stride(t: number, speed: number, low = 0): Stride {
   return { ahead: sweep * (ease(k) - 0.5), up: (0.05 + 0.055 * speed) * Math.sin(Math.PI * k ** 0.75), down: false }; // the heel kicks up behind, then swings through
 }
 
-export async function loadFigures() {
-  const { scene } = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}assets/players/man.glb`);
+/** `file`: any of Chris's people with the 28 bones. */
+export async function loadFigures(file = 'players/man') {
+  const { scene } = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}assets/${file}.glb`);
   return (ground: Ground, guns: Record<HeldId, THREE.Object3D>) => new Figure(clone(scene), ground, guns);
 }
 
@@ -144,6 +145,23 @@ export class Figure {
       if (s.climbing !== null) { t.set(s.x, s.y + 1.75 - 0.95 * s.climbing, s.z).addScaledVector(look0, 0.42).addScaledVector(side0, k * 0.22); d.copy(look0).addScaledVector(UP, 0.25).normalize(); }
       rig.reach(`${S}Arm`, `${S}ForeArm`, `${S}Hand`, t, v.copy(side0).multiplyScalar(k * (0.55 + 0.6 * p)).addScaledVector(UP, -1 + 0.5 * p).addScaledVector(look0, -0.2));
       rig.point(`${S}Hand`, `${S}HandMiddle4`, d);
+    }
+    object.updateMatrixWorld(true);
+  }
+
+  /** Sitting in a truck, where it is drawn: the hips at `seat` in its own metres, hands on the knees, looking about a little. */
+  sit(truck: THREE.Object3D, seat: THREE.Vector3, dt: number) {
+    const { rig, object } = this, out = new THREE.Vector3(), q = new THREE.Quaternion(), dir = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).normalize().applyQuaternion(truck.quaternion), at = (x: number, y: number, z: number) => truck.localToWorld(new THREE.Vector3(seat.x + x, seat.y + y, seat.z + z));
+    this.doll = null; this.was = null; this.vx = this.vz = this.going = this.sprint = 0; this.time += dt; this.hold.visible = false;
+    truck.updateMatrixWorld(true); rig.back();
+    object.position.copy(at(0, -seat.y, 0)); object.quaternion.copy(truck.quaternion).multiply(q.setFromAxisAngle(UP, Math.PI)); object.updateMatrixWorld(true);
+    rig.bones.Hips.position.copy(rig.bones.Hips.parent!.worldToLocal(at(0, 0, 0)));
+    const left = dir(1, 0, 0), up = dir(0, 1, 0), tip = (k: Parameters<Rig['turn']>[0], axis: THREE.Vector3, angle: number) => { rig.fresh(k); rig.turn(k, q.setFromAxisAngle(axis, angle)); rig.fresh(k); };
+    tip('Hips', left, -0.22); tip('Spine1', left, 0.1 + 0.015 * Math.sin(this.time * 1.6)); tip('Neck', left, 0.08);
+    tip('Head', up, 0.5 * Math.sin(this.time * 0.31) * Math.sin(this.time * 0.13)); object.updateMatrixWorld(true);
+    for (const [S, k] of [['Left', 1], ['Right', -1]] as const) {
+      rig.reach(`${S}UpLeg`, `${S}Leg`, `${S}Foot`, at(k * 0.13, -0.33, 0.68), dir(k * 0.12, 1, 0.5)); rig.point(`${S}Foot`, `${S}ToeBase`, dir(k * 0.15, -0.1, 1));
+      rig.reach(`${S}Arm`, `${S}ForeArm`, `${S}Hand`, at(k * 0.13, 0.1, 0.3), out.copy(dir(k * 0.8, -0.6, -0.5))); rig.point(`${S}Hand`, `${S}HandMiddle4`, dir(-k * 0.1, -0.5, 1));
     }
     object.updateMatrixWorld(true);
   }
