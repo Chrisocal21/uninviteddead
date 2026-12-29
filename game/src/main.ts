@@ -57,6 +57,8 @@ import { createCamps } from './world/campsite';
 import { carPlaces, carSpots, isCar, solidOf, type CarSpot } from './world/clutter';
 import { BRIDGES, CLUTTER, CONCRETE, OPEN, PLOTS } from './world/concrete';
 import { climbs } from './world/climbs';
+import { closures } from './world/closures';
+import { closedSigns } from './world/closuresView';
 import { roadblock } from './world/roadblock';
 import { between, before, doorBy, doorsOf, inDoorway, outOf, slabOf, type Door } from './world/doors';
 import { createDoors } from './world/doorsView';
@@ -119,11 +121,11 @@ async function main() {
   const land = await createLandscape({ canvas, tier, layout: CONCRETE, bare: [...CAMPS.map(clearing), ...beds.map(earth), ...OPEN.map((o) => noGrass(PLOTS[o.plot].p)), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => (isCar(i.kind) || i.kind === 'dumpster' ? noGrass(i.points, 0.2) : { ...noGrass(i.points, 0.3), gravel: undefined, grass: true as const }))], onProgress: (stage, frac) => { if (stage !== 'shaders') bar.at(stage, frac); } });
   const { camera, renderer, valley, scene } = land;
   bar.at('town');
-  const first = CONCRETE.viewpoints[0], pieces = roadblock(first.pos, first.look, valley.heightAt), junk = [...CLUTTER.items.flatMap((i) => solidOf(i, valley.heightAt)), ...CAMPS.flatMap((c) => campSolids(c, valley.heightAt)), ...beds.map((b) => bedSolid(b, valley.heightAt))];
+  const first = CONCRETE.viewpoints[0], pieces = roadblock(first.pos, first.look, valley.heightAt), closed = closures(CONCRETE.roads ?? [], CONCRETE.size, [...PLOTS.map((p) => p.p), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => i.points)], valley.heightAt), junk = [...CLUTTER.items.flatMap((i) => solidOf(i, valley.heightAt)), ...CAMPS.flatMap((c) => campSolids(c, valley.heightAt)), ...beds.map((b) => bedSolid(b, valley.heightAt))];
   const spans = BRIDGES.map((bridge) => ({ bridge, deck: deckOf(bridge) })), insides = OPEN.map((o) => insideOf(PLOTS[o.plot], o.plan, valley.heightAt)), open = new Map(OPEN.map((o, i) => [o.plot, insides[i]])), blocks = insides.flatMap((s) => s.blocks.filter((b) => b.what !== 'boards' || s.plan === 'store').map((b) => ({ s, b }))),
     houses = walls([...PLOTS.filter((_, i) => !open.has(i)).map((q) => q.p), ...blocks.filter(({ b }) => b.y0 < 1.6 && (isWall(b) || b.what === 'boards')).map(({ s, b }) => s.outline(b))]), posts = walls(spans.flatMap((s) => piers(s.deck, valley.heightAt).map((p) => p.points)));
   /** What stands in the rooms can be climbed; the walls cannot. */
-  const tops = climbs([...blocks.filter(({ b }) => !isWall(b) && b.what !== 'boards').map(({ s, b }) => ({ points: s.outline(b), y0: s.floor + b.y0, y1: s.floor + b.y1 })), ...pieces, ...junk]);
+  const tops = climbs([...blocks.filter(({ b }) => !isWall(b) && b.what !== 'boards').map(({ s, b }) => ({ points: s.outline(b), y0: s.floor + b.y0, y1: s.floor + b.y1 })), ...pieces, ...closed, ...junk]);
   /** The trucks are solid too, and move their parts. */
   let truckTops = climbs([]), rideTops: typeof truckTops | null = null; // the one you are in moves
   /** The building you can go into that this spot is in or on the step of, if any. */
@@ -143,7 +145,7 @@ async function main() {
     return moved ? p : null;
   };
   const floorAt = (x: number, z: number, feet = Infinity) => Math.max(valley.heightAt(x, z), deckAt(x, z, feet), insideAt(x, z)?.floorAt(x, z) ?? -Infinity);
-  const town = createTown(PLOTS, open, spans, valley.heightAt, await worn, pieces, CLUTTER);
+  const town = createTown(PLOTS, open, spans, valley.heightAt, await worn, pieces, CLUTTER, closed); scene.add(closedSigns(closed));
   const camps = await createCamps(valley.heightAt, await worn), garden = await createGarden(yards, valley.heightAt, land.plantLight);
   const store: Storage | null = (() => { try { return localStorage; } catch { return null; } })(), saved = store && load(store); // no storage: nothing is kept, but it plays
   if (saved) { land.clock.hours = saved.hours; land.setHour(land.clock.hour); } else land.setHour(Number(ask.get('hour') ?? 8));
@@ -166,7 +168,7 @@ async function main() {
   for (const s of saved?.pack ?? ([{ id: 'rounds', n: 24 }, { id: 'shells', n: 4 }, { id: 'hunting', n: 1 }] as Stack[])) pack.add(s);
   const arms = new Arms(pack.spare(), () => pack.blades()), gun = createViewmodel(await loadBlades()), effects = createEffects(floorAt), sounds = createGunSounds(), carSounds = createCarSounds(), wiresView = createWiresView($('wires')), fitView = createFitView($('fit'));
   if (saved) { Object.assign(arms.ammo, saved.ammo); if (isGun(saved.held) || pack.count(saved.held)) arms.id = saved.held; }
-  const solids: Solid[] = [...PLOTS.filter((_, i) => !open.has(i)).map((q) => ({ points: q.p, y0: q.low, y1: q.top + (q.roof === 'flat' ? 0 : 1.2) })), ...blocks.map(({ s, b }) => ({ points: s.outline(b), y0: s.floor + b.y0, y1: s.floor + b.y1, wood: !isWall(b) })), ...pieces.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.layer !== 'concrete' })), ...junk];
+  const solids: Solid[] = [...PLOTS.filter((_, i) => !open.has(i)).map((q) => ({ points: q.p, y0: q.low, y1: q.top + (q.roof === 'flat' ? 0 : 1.2) })), ...blocks.map(({ s, b }) => ({ points: s.outline(b), y0: s.floor + b.y0, y1: s.floor + b.y1, wood: !isWall(b) })), ...pieces.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.layer !== 'concrete' })), ...closed.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.kind !== 'barrier' })), ...junk];
   const world: World = { solids, heightAt: floorAt, trunksNear: valley.trunksNear };
   /** Every El Cajon on the map, and the one nearest to you. */
   const trucks = (saved?.cars ?? newCars()).map((car) => ({ car, opened: shut(), seat: sits(car, floorAt) })), laid: Laid[] = [...(saved?.laid ?? [])];

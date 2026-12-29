@@ -5,7 +5,7 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 28, 2026
-**Now:** the two heroes (H.23) and the companion's loot trips (H.14). Built on the branch `heroes`, waiting for Chris.
+**Now:** closed roads at the edge of the land (M.6), on the branch `roadblocks`, waiting for Chris. The two heroes (H.23), the loot trips (H.14), hot-wiring and the 3D map are merged. **Next:** the companion eats and drinks from their own pack (H.14).
 **Next:** the companion eats and drinks from their own pack (H.14), then their garden and gathering jobs, then the test menu that drops things into the world (H.22). After that, in the order in [WHATS_NEXT.md](WHATS_NEXT.md).
 **Waiting on Chris:** names for the two heroes (H.23). His traced buildings (M.7). How the graphics (G.1) and the controller (H.13) do on his gaming PC.
 **On hold:** fishing, hands (H.1b), playing together (H.4, not designed), [communities and more companions](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
@@ -279,8 +279,8 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
 - A 3D model of the land on a survival map, with a switch that shows where the game could grow (Chris, Dec 28, 2026). Notes in [WHATS_NEXT.md](WHATS_NEXT.md). Covers 5.6.
 - [ ] Chris has seen it
 - **Built Dec 28, 2026, merged:** the map fills the whole window.
-- **3D map, Dec 28, 2026, on the branch `map-3d`, waiting for Chris to see it:** one real 3D map, from your street out to the islands, Everett, Mount Baker and Ross Lake. Drag to move, right-drag to turn and tilt, wheel to zoom; on a controller the right stick and the triggers. Twelve areas along the valley and five further off, each outlined, with a Road closed sign where its road starts. Real heights, shorelines and highways (USGS, US Census). Rules in `menu/region.ts`, the model in `menu/model.ts`, the land files from `tools/map/region.py`.
-- [ ] Real roadblocks in the game where each road leaves the land, to match the signs on the map (Chris, Dec 28, 2026). Today the road just ends.
+- **3D map, Dec 28, 2026, merged by Chris:** one real 3D map, from your street out to the islands, Everett, Mount Baker and Ross Lake. Drag to move, right-drag to turn and tilt, wheel to zoom; on a controller the right stick and the triggers. Twelve areas along the valley and five further off, each outlined, with a Road closed sign where its road starts. Real heights, shorelines and highways (USGS, US Census). Rules in `menu/region.ts`, the model in `menu/model.ts`, the land files from `tools/map/region.py`.
+- [x] Real roadblocks where each road leaves the land, to match the signs on the map (Chris, Dec 28, 2026). **On the branch `roadblocks`, waiting for Chris to see it.** Concrete barriers right across all 14 roads, striped boards with a Road closed sign, drums, sandbags on the big ones. They stop trucks, you and bullets, and can be climbed. Rules in `world/closures.ts`, drawing in `closuresView.ts`. You can still walk round them on the grass; the land ends a few steps further.
 - [ ] A marker you can place on the map.
 - The areas are ideas (`game/src/menu/region.ts`). Chris picks which comes first (M.4). Facts, distances and building counts for every place are in [LAND.md](LAND.md). The picture is made by `tools/map/region.py`.
 
@@ -519,7 +519,7 @@ Still in the yard. Do not start until Phase 0 passes.
   - Rules in `car/car.ts` and `car/bed.ts`, drawing in `car/carModel.ts`, `carView.ts` and `bedView.ts`, tests in `tests/truck.test.ts`. No badges on it.
 - [x] 8.1b Starting it and driving it, driving from Project Baja
   - **Merged by Chris, Dec 28, 2026.** At the driver's door, the search key gets you in. Once wired, a truck starts by itself. The lean right key gets you out.
-  - **Hot-wiring redone Dec 28, 2026, on the branch `hotwire`, waiting for Chris to try it:** tap L2 and R2 (A and D on the keyboard) back and forth, fast, until the ring is full. About 16 taps, two seconds. Under the steering column you strike two wires together, one in each hand, with a knife in the right (Chris). A screwdriver needs fewer taps; stopping or being hit loses some. The old wire puzzle is gone (Chris: overkill).
+  - **Hot-wiring redone Dec 28, 2026, merged by Chris:** tap L2 and R2 (A and D on the keyboard) back and forth, fast, until the ring is full. About 16 taps, two seconds. Under the steering column you strike two wires together, one in each hand, with a knife in the right (Chris). A screwdriver needs fewer taps; stopping or being hit loses some. The old wire puzzle is gone (Chris: overkill).
   - Only the three El Cajon trucks can be entered. The parked cars in town are only for searching.
   - Driving is from Project Baja: engine and gears, springs, tires that slide, the help catching a slide. Roads grip, grass and wet ground less. It never rolls over. Walls, trunks, deep water and steep ground stop it; hard crashes hurt you. If it is stuck, the search key rocks it free. Hitting the dead or an animal kills it and slows you.
   - The dead hear the starter 40 m off and the engine 30 to 55 m. Near the driver's window they can bite you if you are slower than 3 m/s.
