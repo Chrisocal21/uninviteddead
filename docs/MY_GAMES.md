@@ -24,6 +24,7 @@ Claude read these files on Dec 28, 2026. None of the parts under "Ready to bring
 | Cargo in the bed | Open Most Days | `game/src/farm/cargo.ts`, `cargoView.ts` | Places in the bed, saved, nothing lost or doubled |
 | **Driving physics** | Project Baja | `viewer/bug_viewer/src/rigid.js`, `suspension.js`, `drivetrain.js`, `handling.js`, `vehiclePhysics.js` | **In our game now** (`game/src/car/drive.ts`), rewritten in TypeScript for our land. Left out: rolling over, engine heat, tire pressure. The engine sound came from `audio.js`. |
 | Outside view, wheelspin, dust | Project Baja | `viewer/bug_viewer/src/DriveWorld.jsx`, `wheelSpin.js`, `dust.js` | **In our game now** (`game/src/car/outside.ts`, `spin.ts`, `dust.ts`). Left there: tire tracks (`ruts.js`) |
+| Picking the right controller, and shaking on rough ground | Project Baja | `viewer/bug_viewer/src/game/gamepad.js` | **In our game now** (`game/src/player/pad.ts`) |
 | Rusty El Cajon, and parts that come off | Project Baja | `viewer/bug_viewer/src/cajon/` | The wrecked look. Written for an older Three.js. |
 | Fuel, wear, flat tires, getting stuck | Project Baja | `wear.js`, `tirePressure.js`, `bogDown.js`, `src/rules/fuel.js` | Later |
 | Energy | Least Concern | `game/src/core/actions.ts` | About 3 minutes of running, 7 to get it back |

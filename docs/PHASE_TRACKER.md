@@ -5,15 +5,16 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 28, 2026
-**Now:** 8.8, the outside view of the truck, with wheelspin and dust. Built on the branch `outside-view`, waiting for Chris to see it in the game. Next, in the order Claude recommends in [WHATS_NEXT.md](WHATS_NEXT.md): controller (H.13), the map with the expansion view (M.6), the companion at the wheel (H.15), the tailgate workbench (8.6), a hidden trader (5.8). The companion's loot trips and jobs (H.14), and locks and lock picks (8.1c), can go in anywhere.
+**Now:** H.13, the controller. Built on the branch `controller`, waiting for Chris to try it with a real one. Next, in the order Claude recommends in [WHATS_NEXT.md](WHATS_NEXT.md): the game tunes its own graphics (G.1), light at night (G.2), the map with the expansion view (M.6), the companion at the wheel (H.15), the tailgate workbench (8.6), a hidden trader (5.8). The companion's loot trips and jobs (H.14), and locks and lock picks (8.1c), can go in anywhere.
 **On hold:** fishing, hands (H.1b), playing together (H.4, not designed), [choosing a survivor and communities](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md) (a later system, nothing built; only the first companion was moved up, as H.14), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
 
 ## How far along
 
 | Done | Phase | What it is |
 |---|---|---|
-| 81% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD and menus |
+| 84% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD, menus and controller |
 | 64% | Phase M | The map |
+| 20% | Phase G | Graphics: the game tunes itself, light at night, better effects |
 | 6% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
 | 30% | Phase 2 | Real neighbors |
@@ -131,7 +132,14 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 - **Done when:** Chris has seen them in the game and said yes
 
 ### [ ] H.13 Controller
-- The whole game, menus too, with a controller (Chris, Dec 28, 2026). Notes in [WHATS_NEXT.md](WHATS_NEXT.md). Not started.
+- [ ] Chris has played it with a real controller
+- **Built Dec 28, 2026:** walking and shooting like Call of Duty and Battlefield, driving like GTA and racing games, and every menu. Pick it up and it works: the hints change to its buttons (Xbox or PlayStation names), and back when you touch the mouse or keyboard.
+- **On foot:** left stick walks, right stick looks, RT fires, LT aims, A jumps and climbs, B crouches (hold to crawl), X reloads (hold to search, gather, get in), Y next weapon, RB knife or hatchet, LB heals, L3 runs, R3 hits with the gun. While aiming, LB and RB lean. Arrows: up companion, down bedroll, left eat, right medicine. View shows the pack, Menu pauses.
+- **Driving:** RT gas, LT brake and back up, left stick steers, A or RB hand brake, View changes the view (seat, close, far), R3 looks behind, Y gets out, X glovebox and rocking it free. Pedals and steering go by how far you push.
+- Settings: stick speed, aiming speed, dead zone, up and down reversed, aim help, vibration. Every button can be changed under Controls. Aim help only slows the stick over the dead. It never aims for you.
+- Playing does not depend on the mouse any more. It pauses if the controller comes unplugged or you leave the window.
+- **Known limit:** browsers may keep the sound off until the page has been clicked or a key pressed once. The game says so when that happens.
+- Rules in `player/pad.ts`, tests in `tests/pad.test.ts`. Which controller to listen to, and the shaking on rough ground, are from Project Baja's `gamepad.js`.
 
 ### [ ] H.14 One test companion
 - [ ] Follow, wait, come back, ride along, and the three behaviors
@@ -222,6 +230,23 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
 
 ### [ ] M.6 The map you open
 - A 3D model of the land on a survival map, with a switch that shows where the game could grow (Chris, Dec 28, 2026). Notes in [WHATS_NEXT.md](WHATS_NEXT.md). Not started. Covers 5.6.
+
+## Phase G: Graphics
+
+Chris's plan from Dec 28, 2026, in full in [GRAPHICS.md](GRAPHICS.md). In this order, one at a time.
+
+### [ ] G.1 The game tunes itself
+- [ ] Auto is the first choice in Settings: a first guess from the graphics chip, then measured while you walk, one step at most, for next time
+- [ ] The message for browsers and phones that cannot run it fits the person
+- Chris wants a plan of five lines or fewer first, and says yes before it is built.
+
+### [ ] G.2 Light at night
+- [ ] Flashlight, headlights, campfires that light the ground, a faint cone in fog, a muzzle flash that lights things up. Three lamps for the whole game.
+
+### [ ] G.3 The list of 17
+- [x] Nine are running already
+- [ ] Soft dark corners, then real light beams, on High only. Live reflections wait for rain.
+- Do the crowd test (0.3) before this one.
 
 ## Phase 0: Prove it in gray boxes
 
@@ -427,7 +452,7 @@ Still in the yard. Do not start until Phase 0 passes.
 - [ ] 8.7 The rest of the slots: windows, bed hoist, light bar, spare wheel, sides. Each waits for what it needs (lights, flat tires, fuel).
 
 ### [ ] 8.8 Seeing the truck from outside while you drive
-- **Built Dec 28, 2026, waiting for Chris to see it:** C swaps between the seat and a camera behind the truck. The mouse looks round it, the wheel zooms, and it drifts back behind you when left alone. From Project Baja's `DriveWorld.jsx`; coming in close when a wall is in the way is new. You sit at the wheel with your hands on it. Hot-wiring is always seen from the seat.
+- **Built Dec 28, 2026, merged:** C swaps between the seat and a camera behind the truck. The mouse looks round it, the wheel zooms, and it drifts back behind you when left alone. From Project Baja's `DriveWorld.jsx`; coming in close when a wall is in the way is new. You sit at the wheel with your hands on it. Hot-wiring is always seen from the seat.
 - **Wheels that break loose,** from Baja's `wheelSpin.js`, which was newer than what we had copied: they spin on grass, gravel and wet ground, the engine revs when they do, and the hand brake locks the back ones.
 - **Dust, spray and tire smoke,** from Baja's `dust.js`, in one drawing.
 - Rules in `car/outside.ts` and `car/spin.ts`, drawing in `car/dust.ts`, tests in `tests/outside.test.ts`.
