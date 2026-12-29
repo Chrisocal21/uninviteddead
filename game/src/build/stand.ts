@@ -3,7 +3,7 @@ import type { Solid } from '../gun/cast';
 import type { Pt } from '../land/valley/types';
 import { climbs, type Climb } from '../world/climbs';
 import { pierced, type Hole } from '../world/inside';
-import { DECK, DEEP, STOREY, THICK, at, deckOn, edges, groundUnder, into, isDeck, isRoof, isWall, over, pitch, type Land, type Piece } from './pieces';
+import { DECK, DEEP, STOREY, THICK, at, deckOn, edges, filed, groundUnder, into, isDeck, isRoof, isWall, over, pitch, type Land, type Piece } from './pieces';
 
 /** How high a step you take without climbing (m). */
 const STEP = 0.5, SLICES = 5, BUCKET = 6;
@@ -39,8 +39,9 @@ function sidesOf(p: Piece): Climb[] {
   return solidsOf(p).map((s, i) => ({ ...s, y1: p.y + (STOREY * i) / SLICES - 0.45 })).filter((s) => s.y1 > s.y0);
 }
 
-export function standOf(all: Piece[], heightAt: Land['heightAt']) {
-  const solids = all.flatMap(solidsOf), steps = all.flatMap((p) => { const s = stepsOf(p, all, heightAt); return s ? [{ p, ...s }] : []; });
+/** `near`: everything that stands round these, if they are only a part of it. */
+export function standOf(all: Piece[], heightAt: Land['heightAt'], near: (p: Pt, r?: number) => Piece[] = filed(all)) {
+  const by = near, solids = all.flatMap(solidsOf), steps = all.flatMap((p) => { const s = p.kind === 'door' ? stepsOf(p, by(p, 7), heightAt) : null; return s ? [{ p, ...s }] : []; });
   const flights: Climb[] = steps.flatMap(({ p, drop, long }) => { const n = Math.max(1, Math.round((long - 0.5) / 0.3)); return Array.from({ length: n }, (_, i) => ({ points: quad(p, -0.85, 0.85, i ? 0.5 + (i - 1) * 0.3 : 0, 0.5 + i * 0.3), y0: p.y - drop - 1, y1: p.y - (drop * (i + 1)) / n - 0.4 })).filter((s) => s.y1 > p.y - drop); });
   const sides = climbs([...all.flatMap(sidesOf), ...flights]), tops = climbs(all.filter((p) => isDeck(p.kind) || isWall(p.kind)).flatMap(solidsOf));
   const cells = new Map<string, Piece[]>(), cell = (v: number) => Math.floor(v / BUCKET), doors = new Map<string, typeof steps>();
@@ -69,12 +70,36 @@ export function standOf(all: Piece[], heightAt: Land['heightAt']) {
     /** On or in something built. */
     covers: (x: number, z: number) => here(x, z).length > 0,
     /** The edge of a foundation too high to step off: no way through on foot. */
-    edge(x: number, z: number, r = 0.3) {
+    edge(x: number, z: number, r = 0.3, floor: (x: number, z: number) => number = floorAt) {
       const f = here(x, z).find((p) => p.kind === 'foundation'); if (!f || f.y - heightAt(x, z) < STEP) return false;
-      return [[r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => f.y - Math.max(heightAt(x + a, z + b), floorAt(x + a, z + b)) > STEP);
+      return [[r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => f.y - Math.max(heightAt(x + a, z + b), floor(x + a, z + b)) > STEP);
     },
   };
 }
 export type Stand = ReturnType<typeof standOf>;
+/** Everything built, house by house, so a door that swings does not mean working out the whole street again. `groupOf`: which house a piece is part of; whatever you build is one more. */
+export function standsOf(all: Piece[], heightAt: Land['heightAt'], groupOf: (p: Piece) => number) {
+  type Lot = { stand: Stand; x0: number; x1: number; z0: number; z1: number };
+  const lots = new Map<number, Lot>(); let list: Lot[] = [], solids: Solid[] = [];
+  const make = (only?: Set<number>) => {
+    const by = filed(all), groups = new Map<number, Piece[]>(); for (const p of all) { const g = groupOf(p); if (!only || only.has(g)) (groups.get(g) ?? groups.set(g, []).get(g)!).push(p); }
+    for (const g of only ?? [...lots.keys()]) if (!groups.has(g)) lots.delete(g);
+    for (const [g, ps] of groups) { let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (const p of ps) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); } const m = 9; lots.set(g, { stand: standOf(ps, heightAt, by), x0: x0 - m, x1: x1 + m, z0: z0 - m, z1: z1 + m }); } // steps and roofs reach out past the walls
+    list = [...lots.values()]; solids = list.flatMap((l) => l.stand.solids);
+  }; make();
+  const on = (l: Lot, x: number, z: number) => x > l.x0 && x < l.x1 && z > l.z0 && z < l.z1;
+  const floorAt = (x: number, z: number, feet = Infinity) => { let y = -Infinity; for (const l of list) if (on(l, x, z)) y = Math.max(y, l.stand.floorAt(x, z, feet)); return y; };
+  return {
+    get solids() { return solids; }, floorAt,
+    /** Again after these came, went, opened or shut. */
+    again(changed: Piece[]) { const g = new Set(changed.map(groupOf)); for (const p of changed) for (const [k, l] of lots) if (on(l, p.x, p.z)) g.add(k); make(g); },
+    push(x: number, z: number, r: number, feet: number) { let p = null as Pt | null; for (const l of list) if (on(l, x, z)) p = l.stand.push(p?.x ?? x, p?.z ?? z, r, feet) ?? p; return p; },
+    topAt(x: number, z: number, most: number) { let y = -Infinity; for (const l of list) if (on(l, x, z)) y = Math.max(y, l.stand.topAt(x, z, most)); return y; },
+    roofAt(x: number, z: number, feet: number) { let y = Infinity; for (const l of list) if (on(l, x, z)) y = Math.min(y, l.stand.roofAt(x, z, feet)); return y; },
+    covers: (x: number, z: number) => list.some((l) => on(l, x, z) && l.stand.covers(x, z)),
+    edge: (x: number, z: number, r = 0.3) => list.some((l) => on(l, x, z) && l.stand.edge(x, z, r, floorAt)),
+  };
+}
+export type Stands = ReturnType<typeof standsOf>;
 /** How far down a foundation goes. */
 export const footing = (p: Piece, heightAt: Land['heightAt']) => p.y - groundUnder(p, heightAt).lo + 0.5;

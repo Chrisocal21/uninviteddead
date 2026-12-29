@@ -57,9 +57,14 @@ export function rests(p: Piece, all: Piece[]): Piece[] {
   return all.filter((q) => q !== p && ((isWall(q.kind) && level(q.y + STOREY, top) && sides.some((e) => close(e, q))) || (isRoof(p.kind) ? isRoof(q.kind) && level(eaveOf(q), top) && joined(p, q) : (isDeck(q.kind) && level(q.y, top) && joined(p, q)) || (q.kind === 'stairs' && level(q.y + STOREY, top) && joined(p, q)))));
 }
 const near = (all: Piece[], p: Pt, r = 5) => all.filter((q) => Math.abs(q.x - p.x) < r && Math.abs(q.z - p.z) < r);
+/** The same for a lot of questions about one lot of pieces: they are filed by where they stand first. */
+export function filed(all: Piece[]) {
+  const S = 6, cells = new Map<string, Piece[]>(), k = (v: number) => Math.floor(v / S); for (const p of all) { const c = `${k(p.x)},${k(p.z)}`; (cells.get(c) ?? cells.set(c, []).get(c)!).push(p); }
+  return (p: Pt, r = 5): Piece[] => { const out: Piece[] = []; for (let j = k(p.z - r); j <= k(p.z + r); j++) for (let i = k(p.x - r); i <= k(p.x + r); i++) for (const q of cells.get(`${i},${j}`) ?? []) if (Math.abs(q.x - p.x) < r && Math.abs(q.z - p.z) < r) out.push(q); return out; };
+}
 /** What would come down if this one went. */
 export function falls(gone: Piece, all: Piece[]): Piece[] {
-  const left = all.filter((q) => q !== gone), up = new Set(left.filter((q) => q.kind === 'foundation')), wait = left.filter((q) => !up.has(q)).map((q) => ({ q, on: rests(q, near(left, q)) }));
+  const left = all.filter((q) => q !== gone), by = filed(left), up = new Set(left.filter((q) => q.kind === 'foundation')), wait = left.filter((q) => !up.has(q)).map((q) => ({ q, on: rests(q, by(q)) }));
   for (let more = true; more;) { more = false; for (const { q, on } of wait) if (!up.has(q) && on.some((o) => up.has(o))) { up.add(q); more = true; } }
   return left.filter((q) => !up.has(q));
 }
@@ -177,6 +182,16 @@ export function pointed(all: Piece[], eye: Vec, d: Vec): Piece | null {
 }
 
 const round = (v: number, k: number) => Math.round(v * k) / k;
+/** What has changed about the town's own pieces: doors open or shut, broken ones, glass gone. */
+export type Worn = Record<string, number[]>;
+const spotOf = (p: Piece) => `${KINDS.indexOf(p.kind)}:${p.x.toFixed(1)},${p.y.toFixed(1)},${p.z.toFixed(1)}`, stateOf = (p: Piece) => [p.open ? 1 : 0, Math.round(p.hurt ?? 0), p.gone ? 1 : 0];
+/** `as`: how the town was made, piece by piece. */
+export function worn(all: Piece[], as: Map<string, string>): Worn { return Object.fromEntries(all.filter((p) => p.town && (p.kind === 'door' || p.kind === 'window') && as.get(spotOf(p)) !== stateOf(p).join()).map((p) => [spotOf(p), stateOf(p)])); }
+export const fresh = (town: Piece[]) => new Map(town.map((p) => [spotOf(p), stateOf(p).join()]));
+export function wear(town: Piece[], v: unknown) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return;
+  for (const p of town) { const s = (v as Worn)[spotOf(p)]; if (!Array.isArray(s) || s.length < 3 || s.some((n) => typeof n !== 'number' || !Number.isFinite(n))) continue; p.open = s[0] === 1; if (s[1] > 0) p.hurt = s[1]; if (s[2] === 1) p.gone = true; }
+}
 /** As it is saved: a short row of numbers. */
 export const pack = (all: Piece[]): number[][] => all.filter((p) => !p.town).map((p) => [KINDS.indexOf(p.kind), round(p.x, 1000), round(p.y, 1000), round(p.z, 1000), round(p.yaw, 1e6), round(p.w, 1000), round(p.d, 1000), p.mat, p.paint, round(p.up, 1000), p.open ? 1 : 0, Math.round(p.hurt ?? 0), p.gone ? 1 : 0]);
 export function unpack(v: unknown): Piece[] {

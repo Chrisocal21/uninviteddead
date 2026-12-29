@@ -2,7 +2,7 @@
 import type { Vec } from '../gun/cast';
 import type { Pt } from '../land/valley/types';
 import { BEAT, BLOW, gapes, holds, type Breach } from '../world/ways';
-import { COSTS, STOREY, THICK, at, edges, falls, into, isWall, over, wallOn, type Kind, type Land, type Piece } from './pieces';
+import { COSTS, STOREY, THICK, at, edges, falls, filed, into, isWall, over, wallOn, type Kind, type Land, type Piece } from './pieces';
 import { holeOf } from './stand';
 
 /** What each piece takes (one blow is 5.75, about 5 a second from one of them). Every material is the same until they cost different things. Nothing else is ever hit. */
@@ -40,15 +40,15 @@ export function strike(p: Piece, all: Piece[], by = BLOW): { gave: 'door' | 'gla
 /** The rooms of everything built, and the ways between them. Made again whenever a piece comes, goes, opens or breaks. */
 export function siegeOf(all: Piece[], heightAt: Land['heightAt']) {
   const cells = all.filter((p) => p.kind === 'foundation'), rooms = new Map<Piece, Room>(), seams: { f: Piece; g: Piece | null; e: ReturnType<typeof edges>[number]; w: Piece | undefined }[] = [];
-  const near = (p: Pt, list: Piece[], r = 7) => list.filter((q) => Math.abs(q.x - p.x) < r && Math.abs(q.z - p.z) < r);
-  for (const f of cells) { const by = near(f, cells), walls = near(f, all, 5).filter((q) => isWall(q.kind)); for (const e of edges(f)) { const q = { x: e.x + Math.sin(e.yaw) * 0.4, z: e.z + Math.cos(e.yaw) * 0.4 }, g = by.find((c) => c !== f && over(c, q.x, q.z)) ?? null; seams.push({ f, g, e, w: wallOn(walls, e, f.y) }); } }
+  const grounds = filed(cells), standing = filed(all.filter((q) => isWall(q.kind))), first = new Map(cells.map((c, i) => [c, i])), seams_ = new Map<Piece, typeof seams>();
+  for (const f of cells) { const by = grounds(f, 7), walls = standing(f), own: typeof seams = []; seams_.set(f, own); for (const e of edges(f)) { const q = { x: e.x + Math.sin(e.yaw) * 0.4, z: e.z + Math.cos(e.yaw) * 0.4 }, g = by.find((c) => c !== f && over(c, q.x, q.z)) ?? null; own.push({ f, g, e, w: wallOn(walls, e, f.y) }); seams.push(own.at(-1)!); } }
   // squares with nothing between them are one room
   const root = new Map<Piece, Piece>(cells.map((c) => [c, c])), find = (c: Piece): Piece => { let r = c; while (root.get(r) !== r) r = root.get(r)!; root.set(c, r); return r; };
-  for (const { f, g, w } of seams) if (g && !w && Math.abs(f.y - g.y) <= STEP) { const other = seams.find((s) => s.f === g && s.g === f); if (!other?.w) root.set(find(f), find(g)); }
+  for (const { f, g, w } of seams) if (g && !w && Math.abs(f.y - g.y) <= STEP) { const other = seams_.get(g)!.find((s) => s.g === f); if (!other?.w) root.set(find(f), find(g)); }
   for (const c of cells) { const r = find(c), room = rooms.get(r) ?? { floor: Infinity, cells: [] }; rooms.set(r, room); rooms.set(c, room); room.cells.push(c); room.floor = Math.min(room.floor, c.y); }
   const gates: Gate[] = [], seen = new Set<Piece>();
   for (const { f, g, e, w } of seams) {
-    const a = rooms.get(f)!, b = g ? rooms.get(g)! : null; if (a === b || (w && seen.has(w)) || (g && !w && cells.indexOf(g) < cells.indexOf(f))) continue;
+    const a = rooms.get(f)!, b = g ? rooms.get(g)! : null; if (a === b || (w && seen.has(w)) || (g && !w && first.get(g)! < first.get(f)!)) continue;
     if (w) seen.add(w);
     const yaw = w?.yaw ?? e.yaw, long = w?.w ?? e.long, mid: Pt = w ?? e, ux = Math.cos(yaw), uz = -Math.sin(yaw), turned = Math.cos(yaw - e.yaw) < 0, start = { x: mid.x - (ux * long) / 2, z: mid.z - (uz * long) / 2 };
     const side = { a: start, c: { x: start.x + ux * long, z: start.z + uz * long }, L: long, ux, uz }, beyond = { x: e.x + Math.sin(e.yaw) * 0.6, z: e.z + Math.cos(e.yaw) * 0.6 }, rise = f.y - (g ? g.y : heightAt(beyond.x, beyond.z));

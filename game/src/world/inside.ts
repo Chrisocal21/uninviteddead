@@ -6,7 +6,7 @@ import { along, type Plot, type Side } from './plots';
 
 /** Models that stand on the floor (`dressing.ts`). */
 export type Stood = 'plant' | 'chair' | 'boxes' | 'drum' | 'tires';
-export type What = 'wall' | 'inner' | 'counter' | 'shelf' | 'crate' | 'bench' | 'boards' | 'sofa' | 'table' | 'screen' | 'books' | 'bed' | 'dresser' | 'cabinet' | 'fridge' | 'stove' | 'tub' | 'toilet' | 'stool' | 'desk' | 'tools' | Stood;
+export type What = 'wall' | 'inner' | 'counter' | 'shelf' | 'crate' | 'bench' | 'boards' | 'sofa' | 'table' | 'screen' | 'books' | 'bed' | 'dresser' | 'cabinet' | 'fridge' | 'stove' | 'tub' | 'toilet' | 'stool' | 'desk' | 'tools' | 'armchair' | 'nightstand' | 'seat' | 'rack' | Stood;
 /** A solid box in the building's own frame: `x` along the front, `d` into the building, `y` over the floor. */
 export type Block = {
   what: What; x0: number; x1: number; d0: number; d1: number; y0: number; y1: number;

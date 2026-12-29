@@ -4,6 +4,7 @@ import data from './places.json';
 import traced from './traced.json';
 import { trace, type Building, type TracedFile } from './traced';
 import { OPEN_AT } from './open';
+import { fits } from '../build/house';
 import { clutterOf } from './clutter';
 import { paving, plotOf } from './plots';
 import { backOf, bridgesOf, plotAt, pts, roadsOf, under, type Area, type Open } from './square';
@@ -46,6 +47,7 @@ export const CONCRETE: Layout = {
   // the number keys go to these. The last is where the game starts.
   viewpoints: VIEWS,
 };
-/** Made of the same pieces as whatever you build: one house so far, south of the river road. */
-export const KIT = [plotAt(PLOTS, -30.5, 355)];
+/** Made of the same pieces as whatever you build, with rooms to go into: the houses around the first one, south of the river road. That one comes first. */
+const FIRST = plotAt(PLOTS, -30.5, 355), FROM = PLOTS[FIRST].p[0], ROUND = 100;
+export const KIT = [FIRST, ...PLOTS.flatMap((q, i) => (i !== FIRST && q.kind === 'house' && fits(q) && !OPEN.some((o) => o.plot === i) && Math.hypot(q.p[0].x - FROM.x, q.p[0].z - FROM.z) < ROUND ? [i] : []))];
 export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, clutter: CLUTTER, kit: KIT };

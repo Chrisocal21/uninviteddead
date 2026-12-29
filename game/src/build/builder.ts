@@ -3,23 +3,24 @@ import type { Material, PerspectiveCamera } from 'three/webgpu';
 import type { Solid, Vec } from '../gun/cast';
 import type { Pack } from '../loot/loot';
 import { createBuilds, createGhost, stageOf } from './buildView';
-import { COSTS, KINDS, NAMES, REACH, at, falls, groundUnder, into, isRoof, isWall, over, painted, place, pointed, skinsOf, type Kind, type Land, type Piece, type Plan, type Try } from './pieces';
+import { COSTS, KINDS, NAMES, REACH, at, falls, fresh, wear, worn, groundUnder, into, isRoof, isWall, over, painted, place, pointed, skinsOf, type Kind, type Land, type Piece, type Plan, type Try } from './pieces';
 import { PAINTS } from './skins';
 import { flight, mend, mends, refund, siegeOf, sound, strike, type Siege } from './siege';
-import { standOf, type Stand } from './stand';
+import { standsOf } from './stand';
 
 export type Keys = { put: string; down: string; turn: string; next: string; look: string; paint: string; out: string };
 type Told = { land: Land; pack: Pack; /** Something went up or came down. */ changed(near: Piece[]): void; say(text: string): void; /** The hammer lands. */ knock(up: boolean): void; keys(): Keys; /** Somebody is in the way of it. */ manned(p: Piece): boolean };
 /** One blow of the hammer (s). */
 const BLOW = 0.42;
 
-export async function createBuilder(root: HTMLElement, town: Piece[], kept: Piece[], material: Material, o: Told) {
+export async function createBuilder(root: HTMLElement, houses: Piece[][], kept: Piece[], changed: unknown, material: Material, o: Told) {
+  const town = houses.flat(), of = new Map(houses.flatMap((h, i) => h.map((p) => [p, i] as const))), was = fresh(town); wear(town, changed);
   const all: Piece[] = [...town, ...kept], view = createBuilds(material, o.land.heightAt), ghost = createGhost(o.land.heightAt), plan: Plan = { kind: 'foundation', mat: 0, paint: 0, turn: 0, yaw: 0 };
   /** What you last chose for walls, roofs and floors, each on its own. */
   const last: Record<'wall' | 'roof' | 'floor', { mat: number; paint: number }> = { wall: { mat: 1, paint: 0 }, roof: { mat: 5, paint: 0 }, floor: { mat: 0, paint: 0 } }, group = (k: Kind) => (isWall(k) ? 'wall' : isRoof(k) ? 'roof' : 'floor');
-  let stand: Stand = standOf(all, o.land.heightAt), siege: Siege | null = null, on = false, free = false, now: Try | null = null, target: Piece | null = null, blow = 0, told = '';
+  const stand = standsOf(all, o.land.heightAt, (p) => of.get(p) ?? -1); let siege: Siege | null = null, on = false, free = false, now: Try | null = null, target: Piece | null = null, blow = 0, told = '';
   view.show(all);
-  const redo = (changed: Piece[]) => { stand = standOf(all, o.land.heightAt); siege = null; view.show(all, changed); o.changed(changed); };
+  const redo = (changed: Piece[]) => { stand.again(changed); siege = null; view.show(all, changed); o.changed(changed); };
   /** A doorway with its door gone: there is nothing in it to look at. */
   const near = (eye: Vec, d: Vec) => all.find((p) => p.kind === 'door' && p.gone && Math.abs(eye.y - p.y - 1.2) < 1.6 && [0.5, 1, 1.5, 2].some((t) => { const q = into(p, eye.x + d.x * t, eye.z + d.z * t); return Math.abs(q.u) < 0.7 && Math.abs(q.v) < 0.4; })) ?? null;
   const choose = (k: Kind) => { plan.kind = k; plan.turn = 0; Object.assign(plan, last[group(k)]); }; choose('foundation');
@@ -58,6 +59,8 @@ export async function createBuilder(root: HTMLElement, town: Piece[], kept: Piec
     get free() { return free; }, set free(v: boolean) { free = v; },
     /** 0 to 1 through a blow of the hammer, or null. */
     get blow() { return blow > 0 ? 1 - blow / BLOW : null; },
+    /** What has happened to the town's own doors and windows. */
+    town: () => worn(all, was),
     mine: () => all.filter((p) => !p.town),
     open(yaw: number) { on = true; plan.yaw = Math.round(yaw / (Math.PI / 12)) * (Math.PI / 12); told = ''; root.hidden = false; document.body.classList.add('building'); },
     close() { on = false; now = target = null; blow = 0; ghost.show(null, false, all); root.hidden = true; document.body.classList.remove('building'); },
@@ -84,7 +87,7 @@ export async function createBuilder(root: HTMLElement, town: Piece[], kept: Piec
       }
       return best;
     },
-    swing(p: Piece) { p.open = !p.open; stand = standOf(all, o.land.heightAt); siege = null; o.changed([p]); },
+    swing(p: Piece) { p.open = !p.open; stand.again([p]); siege = null; o.changed([p]); },
     /** One of the dead hits it. What gave way, and what is gone. */
     hit(p: Piece, by: number) {
       const was = stageOf(p), { gave, down } = strike(p, all, by); view.jolt(p);

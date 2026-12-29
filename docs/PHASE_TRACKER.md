@@ -5,8 +5,8 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 29, 2026
-**Now:** the companion's menu (H.27) and full screen (H.28), on the branch `mate-menu`. Waiting for Chris. Storage boxes are merged.
-**Next:** the kit for the rest of the town (3.0c), and fishing, more hunting and a trader in each town (M.4, 5.8).
+**Now:** the first 21 town houses made of the kit, with rooms and furniture (3.0c), on the branch `town-kit`. Waiting for Chris.
+**Next:** the rest of the town's houses (3.0c), taking one over (3.0d), and fishing, more hunting and a trader in each town (M.4, 5.8). Or something from [LOOK_BACK.md](LOOK_BACK.md): a start, a goal after the first house, the first trap.
 **Waiting on Chris:** names for the two heroes (H.23). His traced buildings (M.7). How the graphics (G.1) and the controller (H.13) do on his gaming PC. How Easy and Hard feel (S.10). Whether the dead should notice your lights. Whether a small generator belongs in the early game, and that the generator and fuel can came from his paid Meshy plan. Whether the revolver and target pistol become real guns. About 31 Meshy credits for a female walker and a new look for walker 3. Whether finished branches can be deleted.
 **On hold:** the companion's further jobs and eating from their own pack (H.14, Chris, Dec 28, 2026), hands (H.1b), playing together (H.4, not designed), [communities and more companions](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
 
@@ -217,12 +217,12 @@ Asked for by Chris, Dec 28, 2026. H.18 and H.19 are built, the rest is not start
 - Clicking on them opens a full menu instead of the list at the side: their pack, their health and the rest, with buttons for what they should do.
 - They loot the bodies they kill.
 - They can look for certain things you need and cannot find.
-- **Built Dec 29, 2026, on the branch `mate-menu`:** the search key or a click on them opens the Companion tab, with their health, what they are doing, orders, how they treat the dead, and both packs. Holding the call key opens it from anywhere, and a tap still means follow or wait. The old list at the side is gone. They go through what they kill once it is quiet and you are within 16 m.
+- **Built Dec 29, 2026, and merged:** the search key or a click on them opens the Companion tab, with their health, what they are doing, orders, how they treat the dead, and both packs. Holding the call key opens it from anywhere, and a tap still means follow or wait. The old list at the side is gone. They go through what they kill once it is quiet and you are within 16 m.
 - "Go out and look for" sends them for one thing: rounds, shells, medicine, food, drinks, a hammer, nails, planks, seeds or truck parts. They only go where it could be, bring only that, and if they come back without it, the next trip for the same thing finds some. Rules in `friend/trips.ts`.
 
 ### [ ] H.28 Full screen (Chris, Dec 29, 2026)
 - The game takes the whole screen. Esc does not leave it. The way out is the button at the top of the screen.
-- **Built Dec 29, 2026, on the branch `mate-menu`:** it happens on the first click, because no browser allows it sooner. In Chrome and Edge Esc is only a key in the game, but holding it down still leaves: the browser insists. Firefox and Safari always leave on Esc. Once you leave by the button it stays in a window until you pick Full screen in Settings or open the game again. Code in `player/full.ts`.
+- **Built Dec 29, 2026, and merged:** it happens on the first click, because no browser allows it sooner. In Chrome and Edge Esc is only a key in the game, but holding it down still leaves: the browser insists. Firefox and Safari always leave on Esc. Once you leave by the button it stays in a window until you pick Full screen in Settings or open the game again. Code in `player/full.ts`.
 
 ### [ ] H.23 The two heroes
 - Chris, Dec 28, 2026: you play one of two people, and the other is your companion. More companions come later. The story canon is in `docs/private/`, on his computer only: it has spoilers and this repo is public.
@@ -560,9 +560,16 @@ Still in the yard. Do not start until Phase 0 passes.
   - Mend with the hammer: 1 or 2 nails, and a plank when it is bad. A new door is 2 planks and 4 nails. Taking a beaten piece down gives back only its share.
   - Shut up, your own base is safer to sleep in than the open. A door left open is the worst.
   - The companion opens its doors and shuts them again.
-  - Town pieces stay up: only their doors and glass break, and that is not saved yet (3.0c).
+  - Town pieces stay up: only their doors and glass break. That is saved (3.0c).
   - Rules in `build/siege.ts`, tests in `tests/siege.test.ts`.
 - [ ] **3.0c The rest of the town from the kit,** a group at a time, with rooms and furniture. Houses with more than four sides need a way to be cut into squares. Watch the frame rate.
+  - **First group built Dec 29, 2026, on `town-kit`:** 21 houses around the first one, south of the river road. Every one has a front room, a kitchen, a bedroom and a bath where there is room, and bedrooms upstairs if there are stairs.
+  - The rules lay out and furnish a house of any size. You can always walk to every room and to everything there is to search. All 135 houses that are plain four-sided ones pass the tests, so the next groups only have to be switched on.
+  - Cupboards, fridges, drawers, medicine and shelves can be searched. You can sleep in the beds. The companion can be sent there.
+  - Each piece of furniture is one file that can be replaced. The list, the sizes and the prompt are in [FURNITURE.md](FURNITURE.md).
+  - Doors you open or shut, broken doors and broken glass are saved now.
+  - Not yet: a kit house cannot become yours with its cupboards as storage (3.0d). Houses with more than four sides are still closed.
+  - Rules in `build/home.ts` and `world/furniture.ts`, tests in `tests/home.test.ts`.
 - [ ] **3.0d Taking over a town house:** board up, repair, add on, tear down. Never the permanent ones.
 - **Chris, Dec 28, 2026:** later, building bases in the style of Conan, Satisfactory and Icarus, with the tower defense. Pieces need a foundation that reaches the ground on a slope.
 - [ ] 3.1 Wall tiers: scrap wood, boards, sheet metal, block
