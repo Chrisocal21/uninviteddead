@@ -210,7 +210,7 @@ export type Tools = {
 export function createTestPage(root: HTMLElement, o: Tools) {
   let gave: ItemId = 'rounds', many = 1, place = 0, said = '';
   const show = () => again(root, () => {
-    make('p', root, 'Only for testing. Players of the live game do not see this tab. What you change here is kept if you save afterwards.');
+    make('p', root, 'Only for testing. It goes away when the game is released. What you change here is kept if you save afterwards.');
     const note = make('p', root, said, 'note'); note.setAttribute('role', 'status'); said = '';
     const say = (t: string) => { note.textContent = t; };
     const boxes = make('div', root, '', 'boxes');
