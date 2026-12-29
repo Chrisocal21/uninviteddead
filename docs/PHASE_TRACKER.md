@@ -17,7 +17,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 | 85% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD, menus, controller and test tools |
 | 70% | Phase M | The map |
 | 45% | Phase G | Graphics: the game tunes itself, light at night, better effects |
-| 60% | Phase S | Taking over a house: doors, boards, and nights that can go wrong |
+| 70% | Phase S | Taking over a house: doors, boards, and nights that can go wrong |
 | 6% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
 | 30% | Phase 2 | Real neighbors |
@@ -332,7 +332,12 @@ Chris, Dec 28, 2026: walk into a house and take it over, like 7 Days to Die, boa
   - The first hammer is always in the kitchen cupboards of the house nearest the old bridge. Planks and nails come off pallets, fences, benches, crates, tables and shelves, once each. Nails also turn up in tool shelves, trunks and truck beds.
   - A board is 1 plank and 2 nails, three to a door or window. Until the third you can see and shoot through the gap. Mending costs a nail, a new door 2 planks and 4 nails. Hammering is heard 30 m off.
   - Saved, with broken glass and broken doors. What you pull apart still stands there afterwards: it is drawn as one piece with the street.
-- [ ] S.4 A house of your own: clear it, shut it, sleep there, and it shows on the map
+- [ ] S.4 A house of your own: clear it, shut it, sleep there, and it shows on the map. **Built Dec 28, 2026, waiting for Chris:**
+  - Shut or board every door of a building you can go into and sleep there until morning. It is yours from then on, and you can have more than one.
+  - Its cupboards, fridge, drawers and shelves open your storage once they are searched: 30 places, shared by the whole house. What is in there stays when you die, on every difficulty. New Storage tab in the pause menu.
+  - An orange square on the round map, "Your house" on the big map, and at night the task line says how far home is and which way.
+  - You cannot pull your own searched cupboards apart for planks. The dead do not take what is stored.
+  - Rules in `life/homes.ts`, tests in `tests/homes.test.ts`.
 - [ ] S.5 Sleep that can go wrong. **Built Dec 28, 2026, waiting for Chris:** the bed says how safe it is. With a door open they always wake you, with the doors only shut 1 in 2, with doors and broken windows boarded 1 in 5, with everything boarded 1 in 20, and a little worse every night. Twice a night at most. Claude went with the Forge's lean on Q1.
 - [ ] S.6 Dying costs something. Chris said yes to the bag (Dec 28, 2026). **Built, waiting for him:** your whole pack stays in a bag where you fell. It is on the round map, the big map and the task line. G picks it up. What is loaded in the guns stays with you. If you have a place to wake up, the game saves when you do, so loading again does not undo it.
 - [ ] S.10 Difficulty, picked at the start of each playthrough (Chris, Dec 28, 2026). **Built, waiting for him:** Easy, Normal and Hard, on the page where you pick who you are. It changes how hard they hit, how many there are and how many run, the size of the horde, how fast they break in, hunger, what there is to find, how likely you are to be woken, and what dying costs: Easy keeps your pack, Hard keeps only your last bag and wakes you hurt. It is kept in the save and cannot be changed later. Old saves are Normal. All numbers are in `life/level.ts`, tests in `tests/level.test.ts`.

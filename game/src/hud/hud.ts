@@ -24,12 +24,12 @@ const PAGE = `
 </div>
 <div class="slots">${[1, 2, 3, 4, 5].map(() => '<div><kbd></kbd><i></i><b></b></div>').join('')}</div>
 <div class="side"><p class="rounds">${ICONS.rounds}<b></b><span></span></p><p class="town">Concrete, WA</p></div>
-<div class="map"><canvas></canvas><svg class="you" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 19.5 21 12 16.8 4.5 21z"/></svg><i>N</i><i>E</i><i>S</i><i>W</i><b class="friend"></b><b class="friend sack"></b></div>`;
+<div class="map"><canvas></canvas><svg class="you" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 19.5 21 12 16.8 4.5 21z"/></svg><i>N</i><i>E</i><i>S</i><i>W</i><b class="friend"></b><b class="friend abode"></b><b class="friend sack"></b></div>`;
 
 /** Before the map is made, so there is somewhere to draw it. */
 export const hudPage = (root: HTMLElement) => { root.innerHTML = PAGE; };
 
-export type Shown = { yaw: number; x: number; y: number; z: number; health: number; energy: number; winded: boolean; food: number; water: number; day: number; hour: number; /** Nights until the next big one. */ eve: number; /** The last bag you dropped. */ bag: { x: number; y: number; z: number } | null; slots: () => Slot[]; keys: string[]; task: () => Task | null; /** The driving controls while they are worth showing, or the companion's menu. */ tips: Tips | null; /** Loaded and carried, or what to say instead. */ rounds: [number, number] | string; /** Your companion, if you have one. */ friend: { x: number; y: number; z: number; hurt: boolean } | null };
+export type Shown = { yaw: number; x: number; y: number; z: number; health: number; energy: number; winded: boolean; food: number; water: number; day: number; hour: number; /** Nights until the next big one. */ eve: number; /** The last bag you dropped. */ bag: { x: number; y: number; z: number } | null; /** The nearest house of yours, unless you are in it. */ house: { x: number; y: number; z: number } | null; slots: () => Slot[]; keys: string[]; task: () => Task | null; /** The driving controls while they are worth showing, or the companion's menu. */ tips: Tips | null; /** Loaded and carried, or what to say instead. */ rounds: [number, number] | string; /** Your companion, if you have one. */ friend: { x: number; y: number; z: number; hurt: boolean } | null };
 /** How often the parts that do not move with you are looked at (s), and under how much a reading is low. */
 const EVERY = 0.1, LOW = 25, REST = 6;
 /** Hours before nightfall that the countdown starts to press. */
@@ -41,7 +41,7 @@ export function createHud(root: HTMLElement, map: Minimap, thumbs: Thumbs) {
   const strip = $('.strip'), you = root.querySelector<SVGElement>('.you')!, slots = all('.slots > div').map((e) => ({ e, key: e.children[0] as HTMLElement, pic: e.children[1] as HTMLElement, n: e.children[2] as HTMLElement }));
   const bars = (['health', 'energy'] as const).map((k) => ({ k, e: $(`.${k}`), b: $(`.${k} b`) })), small = (['food', 'water'] as const).map((k) => ({ k, e: $(`.small .${k}`), b: $(`.small .${k} b`) }));
   const goal = $('.task'), [goalName, goalMore] = [$('.task b'), $('.task span')], [day, hour] = [$('.when b'), $('.when span')], until = $('.until'), [untilWhat, untilLeft] = [$('.until span'), $('.until b')], rounds = $('.rounds'), [loaded, spare] = [$('.rounds b'), $('.rounds span')];
-  const mate = $('.map .friend'), sack = $('.map .sack'), tray = $('.slots'), tips = $('.tips'), [tipHead, tipTitle, tipMore, tipList] = [$('.tips p'), $('.tips b'), $('.tips span'), $('.tips ul')]; let wait = 0, tipped = '', held = '', quiet = 0;
+  const mate = $('.map .friend'), sack = $('.map .sack'), abode = $('.map .abode'), tray = $('.slots'), tips = $('.tips'), [tipHead, tipTitle, tipMore, tipList] = [$('.tips p'), $('.tips b'), $('.tips span'), $('.tips ul')]; let wait = 0, tipped = '', held = '', quiet = 0;
   return {
     show(on: boolean) { if (root.hidden === on) root.hidden = !on; },
     update(dt: number, s: Shown) {
@@ -51,6 +51,8 @@ export function createHud(root: HTMLElement, map: Minimap, thumbs: Thumbs) {
       map.at(s.x, s.y, s.z);
       if (mate.hidden === !!s.friend) mate.hidden = !s.friend;
       if (s.friend) { const p = marker(s, s.friend); style(mate, 'transform', `translate(calc(var(--map) * ${p.u.toFixed(3)}), calc(var(--map) * ${p.v.toFixed(3)}))`); mate.classList.toggle('far', p.edge); mate.classList.toggle('low', s.friend.hurt); }
+      if (abode.hidden === !!s.house) abode.hidden = !s.house;
+      if (s.house) { const p = marker(s, s.house); style(abode, 'transform', `translate(calc(var(--map) * ${p.u.toFixed(3)}), calc(var(--map) * ${p.v.toFixed(3)}))`); abode.classList.toggle('far', p.edge); }
       if (sack.hidden === !!s.bag) sack.hidden = !s.bag;
       if (s.bag) { const p = marker(s, s.bag); style(sack, 'transform', `translate(calc(var(--map) * ${p.u.toFixed(3)}), calc(var(--map) * ${p.v.toFixed(3)}))`); sack.classList.toggle('far', p.edge); }
       if ((wait -= dt) > 0) return;
