@@ -49,6 +49,11 @@ export function task(pack: Pack, s: { health: number; food: number; water: numbe
   return null;
 }
 
+export type Tip = { key: string; does: string };
+/** The driving controls, for the short list over your health. A control with no key is left out. */
+export const driving = (k: { gas: string; brake: string; steer: string; hand: string; view: string; out: string }): Tip[] =>
+  [[k.gas, 'Go'], [k.brake, 'Brake, back up'], [k.steer, 'Steer'], [k.hand, 'Hand brake'], [k.view, 'Change view'], [k.out, 'Get out']].map(([key, does]) => ({ key: key.trim(), does })).filter((t) => t.key);
+
 /** The map is drawn from the south, looking down this steeply (radians). North to south keeps its true length, and what stands up leans north. */
 export const TILT = (56 * Math.PI) / 180;
 /** Where a spot is on the drawn map, in metres right and down from the middle. */

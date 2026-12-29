@@ -64,7 +64,7 @@ import { BITE, HEARD, struck as inLine } from './zombie/mind';
 import { Route } from './zombie/route';
 import { createHud, hudPage } from './hud/hud';
 import { createMinimap } from './hud/minimap';
-import { dose, hotbar, snack, task } from './hud/rules';
+import { dose, driving, hotbar, snack, task } from './hud/rules';
 import { createThumbs } from './hud/thumbs';
 import './style.css';
 
@@ -418,7 +418,7 @@ async function main() {
     was_.p.copy(camera.position); was_.q.copy(camera.quaternion);
   };
   /** The truck, or the animal over your shoulder. These are done at once, and come before anything else there. */
-  const handy = (): Chore | null => { if (fitting) return { hint: '' }; const t = atHand(); if (t && (t.list.length || t.none)) return oneOf(t); if (ride) { const k = keyFor; if (!ride.wiring && ride.drive.strain > STUCK) return { hint: `Stuck. ${k('search')} to rock it free`, act: () => { if (ride!.drive.free()) { easing = EASE; carSounds.thud(3); } else say2('It will not move'); } }; return { hint: ride.wiring ? '' : ride.shown > 0 && hands.pad ? `${padName('RT', hands.sony)} to go, ${padName('LT', hands.sony)} to brake and back up, the left stick to steer, ${k('jump')} for the hand brake, ${k('crouch')} to change the view` : ride.shown > 0 ? `${k('forward')} to go, ${k('back')} to brake and back up, ${k('left')} and ${k('right')} to steer, ${k('jump')} for the hand brake, ${k('crouch')} to see it from ${out() ? 'the seat' : 'outside'}` : ride.drive.still ? `${k('leanRight')} to get out, ${k('crouch')} to see it from ${out() ? 'the seat' : 'outside'}` : '' }; } return carry ? { hint: `${keyFor('search')} to set the ${NATURE[carry.kind].name} down`, act: setDown } : null; };
+  const handy = (): Chore | null => { if (fitting) return { hint: '' }; const t = atHand(); if (t && (t.list.length || t.none)) return oneOf(t); if (ride) { const k = keyFor; if (!ride.wiring && ride.drive.strain > STUCK) return { hint: `Stuck. ${k('search')} to rock it free`, act: () => { if (ride!.drive.free()) { easing = EASE; carSounds.thud(3); } else say2('It will not move'); } }; return { hint: '' }; } return carry ? { hint: `${keyFor('search')} to set the ${NATURE[carry.kind].name} down`, act: setDown } : null; };
   /** A dead animal at your feet: one you shot, or one you set down. */
   const downed = (): Offer | null => {
     const shot = herds.fallen(player, 1.9), l = shot ? null : laid.find((q) => Math.hypot(q.x - player.x, q.z - player.z) < 1.7 && Math.abs(q.y - player.y) < 1.2), g: Game | null = shot ?? l ?? null;
@@ -527,6 +527,7 @@ async function main() {
     hud.update(dt, {
       yaw: player.yaw, x: player.x, y: player.y, z: player.z, health, energy, winded, food, water, day: day(), hour,
       slots: () => hotbar(pack, { held: arms.id, health, food, water, using: using.now && using.now.what !== 'search' ? remedy : null }), keys: hands.pad ? ([ride ? 'melee' : 'swap', ride ? 'melee' : 'swap', 'melee', 'eat', 'medicine'] as const).map((a) => padName((ride ? settings.pad.truck : settings.pad.foot)[a]?.find(Boolean) ?? '', hands.sony, true)) : (['pistol', 'shotgun', 'melee', 'eat', 'medicine'] as const).map(keyFor),
+      drive: ride && !ride.wiring && !fitting && !down && (ride.shown > 0 || ride.drive.still) ? driving({ gas: hands.pad ? padName('RT', hands.sony) : keyFor('forward'), brake: hands.pad ? padName('LT', hands.sony) : keyFor('back'), steer: hands.pad ? 'Left stick' : `${keyFor('left')} ${keyFor('right')}`, hand: keyFor('jump'), view: keyFor('crouch'), out: keyFor('leanRight') }) : null,
       task: goal, friend: friend.mind.met ? { x: friend.walker.x, y: friend.walker.y, z: friend.walker.z, hurt: friend.mind.down !== null || friend.mind.health < 35 } : null,
       rounds: ride ? `${Math.round(Math.abs(ride.drive.speed) * 2.237)} mph` : !isGun(arms.id) ? MELEE[arms.id].name : arms.reloading !== null ? 'Reloading' : [arms.ammo[arms.id], arms.spare[arms.id]],
     });

@@ -118,6 +118,7 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 - Left out on purpose: temperature (the game has none) and the amber marker (not locked). Energy is new: running, jumping and swinging use it, rest brings it back.
 - The approved look is in [UNINVITED_DEAD_WORLD_HUD_ART_HANDOFF.md](handoffs/UNINVITED_DEAD_WORLD_HUD_ART_HANDOFF.md) and [ud_hud_v1.png](art-reference/hud/ud_hud_v1.png).
 - **Vitals Chris wants:** health, food, water, energy. Everything else later.
+- The driving controls are a short list over the health bar, not a line across the screen (Chris, Dec 28, 2026). It hides once you are driving, and comes back when the truck stands still. On the branch `quick-keys`, waiting for Chris to see it.
 - **Done when:** Chris has seen it in the game and said yes
 
 ### [x] H.12 Home and pause menus
