@@ -1,5 +1,7 @@
 # Making models for Uninvited Dead
 
+> **Updated production rule (Dec 29, 2026):** [Free-first asset and animation handoff](handoffs/UD_FREE_FIRST_ASSET_ANIMATION_HANDOFF.md) takes priority for future sourcing. Audit what we own, find approved free assets, then quote and seek approval for any necessary Meshy generation. This list is a historical queue, not blanket spending authorization.
+
 For ChatGPT, making models with Meshy and Blender. Written Dec 29, 2026. Chris's credits reset on Dec 31.
 
 Almost everything in this game can be opened, turned, lifted or taken. A good-looking model that is one solid lump is no use to us. The sink cabinet, toilet and bathtub you made are the right kind of model. Make everything below the same way, and read the rules first.
