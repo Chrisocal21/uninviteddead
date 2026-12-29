@@ -19,11 +19,11 @@ describe('how hard it is', () => {
   });
 });
 describe('your bag', () => {
-  it('takes everything and stays where you fell; an empty pack leaves nothing', () => { const bags: Bag[] = [], pack = some(); dropBag(bags, pack, at(3), 5); expect(pack).toEqual([]); expect(bags).toEqual([{ ...at(3), stacks: some() }]); dropBag(bags, [], at(9), 5); expect(bags).toHaveLength(1); });
-  it('on hard, only the last one waits, even if you die with nothing', () => { const bags: Bag[] = []; dropBag(bags, some(), at(1), 1); dropBag(bags, some(), at(2), 1); expect(bags.map((b) => b.x)).toEqual([2]); dropBag(bags, [], at(3), 1); expect(bags).toEqual([]); });
+  it('takes everything and stays where you fell; an empty pack leaves nothing', () => { const bags: Bag[] = [], pack = some(); dropBag(bags, pack, at(3)); expect(pack).toEqual([]); expect(bags).toEqual([{ ...at(3), stacks: some() }]); dropBag(bags, [], at(9)); expect(bags).toHaveLength(1); });
+  it('every one of them waits, however often you die (rule 4)', () => { const bags: Bag[] = []; dropBag(bags, some(), at(1)); dropBag(bags, some(), at(2)); for (let i = 3; i < 12; i++) dropBag(bags, some(), at(i)); dropBag(bags, [], at(20)); expect(bags.map((b) => b.x)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]); });
   it('is not the same as what your pack had no room for, which stays until you pick it up', () => {
     const bags: Bag[] = []; spill(bags, [{ id: 'can', n: 1 }], at(0)); expect(lastBag(bags)).toBeNull(); spill(bags, [{ id: 'can', n: 1 }, { id: 'plank', n: 2 }], at(1)); expect(bags).toEqual([{ ...at(0), spare: true, stacks: [{ id: 'can', n: 2 }, { id: 'plank', n: 2 }] }]);
-    dropBag(bags, some(), at(20), 1); dropBag(bags, some(), at(40), 1); expect(bags.map((b) => b.x)).toEqual([0, 40]); expect(lastBag(bags)!.x).toBe(40); dropBag(bags, [], at(3), 1); expect(bags.map((b) => b.x)).toEqual([0]); spill(bags, [], at(90)); expect(bags).toHaveLength(1);
+    dropBag(bags, some(), at(20)); dropBag(bags, some(), at(40)); expect(bags.map((b) => b.x)).toEqual([0, 20, 40]); expect(lastBag(bags)!.x).toBe(40); spill(bags, [], at(90)); expect(bags).toHaveLength(3);
   });
   it('is found again by how far and which way', () => { const me = { x: 0, z: 0 }; expect(whereTo(me, { x: 0, z: -123 })).toBe('120 m north'); expect(whereTo(me, { x: 20, z: 20 })).toBe('28 m southeast'); expect(whereTo(me, { x: -80, z: 0 })).toBe('80 m west'); expect(whereTo(me, { x: 1, z: 1 })).toBe('Right here'); });
 });

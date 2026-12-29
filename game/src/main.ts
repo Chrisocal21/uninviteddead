@@ -1092,7 +1092,7 @@ async function main() {
     sleeping(dt);
     shotNow = false;
     if (tools.safe) { health = needs.food = needs.water = needs.energy = 100; needs.winded = false; }
-    if (down) { down -= dt; if (down <= 0) { down = 0; const { drops, bags: many, health: wakes, fed } = hard(), had = pack.stacks.length > 0; if (drops) { dropBag(bags, pack.stacks, { x: player.x, y: Math.max(floorAt(player.x, player.z, player.y + 0.5), tops.topAt(player.x, player.z, player.y + 0.1)), z: player.z }, many); bagsDrawn.show(bags); if (!isGun(arms.id)) arms.id = 'pistol'; }
+    if (down) { down -= dt; if (down <= 0) { down = 0; const { drops, health: wakes, fed } = hard(), had = pack.stacks.length > 0; if (drops) { dropBag(bags, pack.stacks, { x: player.x, y: Math.max(floorAt(player.x, player.z, player.y + 0.5), tops.topAt(player.x, player.z, player.y + 0.1)), z: player.z }); bagsDrawn.show(bags); if (!isGun(arms.id)) arms.id = 'pistol'; }
       health = wakes; needs.energy = 100; needs.winded = false; stance.mode = 'stand'; pack.add({ id: 'rounds', n: Math.max(0, 12 - arms.ammo.pistol - pack.count('rounds')) }); needs.food = Math.max(fed, needs.food); needs.water = Math.max(fed, needs.water); goTo(START); if (home) { player.place(home.x, home.z, home.yaw, 0); meet(); horde.begin(you); sign('You wake up'); }
       if (drops) { if (home && !raid.on) save(); if (had) say2('Your bag is where you fell'); } } } // kept, so loading again does not undo it. In a horde it is kept when that is over
     // you wake up where you last slept, or where you began
