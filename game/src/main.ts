@@ -16,6 +16,7 @@ import { LIMIT, butcher, cellAt, choices, heavy, loadOf, loadText, weighs, type 
 import { createBedView, createBundles } from './car/bedView';
 import { carSolids, fromCar, onCar, panelAt, shut, sits, type Panel } from './car/car';
 import { createCarView } from './car/carView';
+import { HEAD, Lights, NOSE, headAt, tailAt } from './car/lights';
 import { Drive, STUCK, UNDER, inWay, knock, roadsUnder, stepOut } from './car/drive';
 import { lidAhead, rummage, type Place } from './car/glovebox';
 import { Fitting, extra, isPart, soft as gentle, tough } from './car/parts';
@@ -27,7 +28,7 @@ import { LOUD, Wiring } from './car/wires';
 import { createWiresModel } from './car/wiresModel';
 import { createWiresView } from './car/wiresView';
 import { ROOF, erase, keep, load, newCars, type Laid, type Save } from './save/save';
-import { GLARE, Torch, wideFor } from './player/torch';
+import { BEAM, GLARE, Torch, wideFor } from './player/torch';
 import { FreeFly } from './land/camera/freefly';
 import { fpsMeter } from './fps';
 import { createLoadingBar } from './loadingBar';
@@ -195,7 +196,7 @@ async function main() {
   /** The truck you are sitting in. `wiring`: until it runs. `turned`: where you look from the seat. */
   type Truck = (typeof trucks)[number];
   type Ride = { t: Truck; drive: Drive; engine: boolean; wiring: Wiring | null; turned: { yaw: number; pitch: number }; /** How far your head is down at the wires, 0 to 1. */ bent: number; /** Until the door shuts, and how long the keys are still shown for (s). */ door: number; shown: number; /** How far off it is heard now (m). */ loud: number; fright: number };
-  let ride: Ride | null = null;
+  let ride: Ride | null = null, stopping = false; const lights = new Lights();
   restand();
   const wants = { fire: false, reload: false, swap: false, bash: false, pick: null as GunId | 'melee' | null, aim: false }, nothing = () => { wants.fire = wants.reload = wants.swap = wants.bash = false; wants.pick = null; }, ahead = new Vector3(), from = new Vector3(), side = new Vector3(), brass = new Vector3();
   const dust = createDust(), outside = new Outside(); /** You like to see it from outside; the wires you always see from the seat. */ let outer = false;
@@ -465,7 +466,7 @@ async function main() {
       ...valley, heightAt: floorAt, wallPush: (x, z, r, feet) => push(x, z, r, feet, false), waterDepthAt: (x, z) => (deckAt(x, z, drive?.y ?? Infinity) > valley.heightAt(x, z) ? 0 : valley.waterDepthAt(x, z)),
     }, (x, z) => (deckAt(x, z, drive.y) > -Infinity ? UNDER.road : roadAt(x, z) ?? (valley.waterDepthAt(x, z) > 0.03 ? UNDER.wet : UNDER.grass)), () => (loadOf(t.car.bed) + extra(t.car)) * 0.4536);
     truckViews[trucks.indexOf(t)].view.object.add(wiresModel.object);
-    ride = { t, drive, engine: false, wiring: new Wiring(t.car.wired), turned: { yaw: 0, pitch: 0 }, bent: 0, door: EASE * 0.8, shown: 9, loud: 0, fright: 0 };
+    lights.reset(); ride = { t, drive, engine: false, wiring: new Wiring(t.car.wired), turned: { yaw: 0, pitch: 0 }, bent: 0, door: EASE * 0.8, shown: 9, loud: 0, fright: 0 };
     t.opened.left = true; t.opened.hood = false; stance.mode = 'stand'; stays.aim = false; stays.lean = 0; easing = EASE; sounds.latch(true); restand(); route.forget(t.car.x, t.car.z, 5);
   };
   /** Out of the seat, wherever that leaves you. */
@@ -500,7 +501,7 @@ async function main() {
     }
     if (!r.wiring) { wiresView.show(null); wiresModel.update(dt, null); }
     r.bent += ((r.wiring && r.door <= 0 ? 1 : 0) - r.bent) * (1 - Math.exp(-dt * 6));
-    const go = r.engine && !down ? forward : 0;
+    const go = r.engine && !down ? forward : 0; stopping = r.engine && (on('jump') || (go * drive.speed < 0 && Math.abs(drive.speed) > 0.5));
     drive.update(dt, { go, turn: -strafe, brake: !r.engine || down > 0 || on('jump') }, r.engine);
     if (r.engine && now_ - shook > 90) { const v = shakeAt(drive.speed, drive.under.loose, drive.slip); if (v) { shook = now_; shake(v * 0.5, v, 105); } }
     if (r.engine) r.loud = LOUD.idle + (LOUD.drive - LOUD.idle) * Math.max(Math.abs(go), Math.min(1, Math.abs(drive.speed) / 15));
@@ -578,10 +579,17 @@ async function main() {
   /** Your flashlight, and whether you have been told about it since you started. */
   const torch = new Torch(); let toldLight = false, gap_ = 9;
   const shine = (dt: number) => {
-    const b = land.beam, free = !filming() && !ride && !down && !asleep && !fly && !fitting;
+    const b = land.beam, r = ride, lit = !!r && !filming() && lights.lit(r.engine, isNight(land.clock.hour)), dim = Math.min(1, 2.7 / renderer.toneMappingExposure);
+    trucks.forEach((t, i) => truckViews[i].view.glow(t === r?.t && lit ? 4 * dim : 0, t === r?.t && !filming() ? tailAt(lit, stopping) * dim * 2 : 0));
+    if (r && lit) { // the truck has the beam
+      const o = truckViews[trucks.indexOf(r.t)].view.object; o.updateMatrixWorld(); b.position.set(NOSE.x, NOSE.y, NOSE.z).applyMatrix4(o.matrixWorld); b.target.position.set(NOSE.x, NOSE.y - 10 * HEAD.dip, NOSE.z + 10).applyMatrix4(o.matrixWorld);
+      ahead.copy(b.target.position).sub(b.position).normalize(); const gap = cast(b.position, ahead, GLARE + 1, world)?.distance ?? GLARE + 1; gap_ += (gap - gap_) * Math.min(1, dt * 9);
+      b.angle = HEAD.wide; b.distance = HEAD.far; b.intensity = headAt(gap_); return;
+    }
+    const free = !filming() && !ride && !down && !asleep && !fly && !fitting;
     camera.getWorldDirection(ahead); const wall = torch.on && free ? cast(camera.position, ahead, GLARE + 1, world)?.distance ?? GLARE + 1 : 0, gap = wall && (horde.hit(camera.position, ahead, wall)?.distance ?? wall);
     b.intensity = torch.update(dt, camera.position, ahead, gap, free);
-    gap_ += (gap - gap_) * Math.min(1, dt * 9); b.angle = wideFor(gap_);
+    gap_ += (gap - gap_) * Math.min(1, dt * 9); b.angle = wideFor(gap_); b.distance = BEAM.far;
     if (b.intensity) { const { at, way } = torch; b.position.set(at.x, at.y, at.z); b.target.position.set(at.x + way.x * 10, at.y + way.y * 10, at.z + way.z * 10); }
     if (torch.on) toldLight = true; else if (!toldLight && free && isNight(land.clock.hour) && !hint.textContent) { toldLight = true; say2(`${keyFor('light')} for your flashlight`); }
   };
@@ -711,7 +719,7 @@ async function main() {
     hud.update(dt, {
       yaw: player.yaw, x: player.x, y: player.y, z: player.z, health, energy, winded, food, water, day: day(), hour, eve: eve(), bag: bags.at(-1) ?? null, house: mine_() ? null : ((s) => s && { ...heart(s), y: s.floor })(nearestHome(homes, insides, player)),
       slots: () => hotbar(pack, { held: arms.id, health, food, water, using: using.now && using.now.what !== 'search' ? remedy : null }), keys: hands.pad ? ([ride ? 'melee' : 'swap', ride ? 'melee' : 'swap', 'melee', 'eat', 'medicine'] as const).map((a) => padName((ride ? settings.pad.truck : settings.pad.foot)[a]?.find(Boolean) ?? '', hands.sony, true)) : (['pistol', 'shotgun', 'melee', 'eat', 'medicine'] as const).map(keyFor),
-      tips: talk ? { ...talkHead(mateNow_(), NAME), list: talkTips(talkRows(mateNow_()), talk.at, hands.pad ? { pick: keyFor('search'), move: 'D-pad', shut: keyFor('leanRight'), numbers: false } : { pick: keyFor('search'), move: keyFor('swap').replace(/ (up|down)$/, ''), shut: keyFor('call'), numbers: true }) } : ride && !ride.wiring && !fitting && !down && (ride.shown > 0 || ride.drive.still) ? { list: driving({ gas: hands.pad ? padName('RT', hands.sony) : keyFor('forward'), brake: hands.pad ? padName('LT', hands.sony) : keyFor('back'), steer: hands.pad ? 'Left stick' : `${keyFor('left')} ${keyFor('right')}`, hand: keyFor('jump'), view: keyFor('crouch'), out: keyFor('leanRight') }) } : null,
+      tips: talk ? { ...talkHead(mateNow_(), NAME), list: talkTips(talkRows(mateNow_()), talk.at, hands.pad ? { pick: keyFor('search'), move: 'D-pad', shut: keyFor('leanRight'), numbers: false } : { pick: keyFor('search'), move: keyFor('swap').replace(/ (up|down)$/, ''), shut: keyFor('call'), numbers: true }) } : ride && !ride.wiring && !fitting && !down && (ride.shown > 0 || ride.drive.still) ? { list: driving({ gas: hands.pad ? padName('RT', hands.sony) : keyFor('forward'), brake: hands.pad ? padName('LT', hands.sony) : keyFor('back'), steer: hands.pad ? 'Left stick' : `${keyFor('left')} ${keyFor('right')}`, hand: keyFor('jump'), view: keyFor('crouch'), light: keyFor('light').replace('D-pad down', '\u2193'), out: keyFor('leanRight') }) } : null,
       task: goal, friend: friend.mind.met && !friend.away ? { x: friend.walker.x, y: friend.walker.y, z: friend.walker.z, hurt: friend.mind.down !== null || friend.mind.health < 35 } : null,
       rounds: ride ? `${Math.round(Math.abs(ride.drive.speed) * 2.237)} mph` : !isGun(arms.id) ? MELEE[arms.id].name : arms.reloading !== null ? 'Reloading' : [arms.ammo[arms.id], arms.spare[arms.id]],
     });
@@ -968,6 +976,7 @@ async function main() {
     if (a === 'heal') patch();
     if (a === 'eat' || a === 'medicine') patch(a);
     if (a === 'make') bedroll();
+    if (a === 'light' && ride) { if (ride.engine && !down) { lights.flick(isNight(land.clock.hour)); sounds.click(); } return; }
     if (a === 'light' && !ride && !down && !asleep && !fly && !fitting) { torch.flick(); sounds.click(); }
     if (a === 'call' && !down && !asleep && !fly) { if (canTalk()) pressing.start(a); else say2(order()); }
     if (a === 'double') double();

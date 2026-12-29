@@ -14,7 +14,7 @@ Chris asked for two things on Dec 28, 2026:
 | Job | Today | To do |
 |---|---|---|
 | **G.1 Tune itself** | Built Dec 28, 2026, in `game/src/tune/`. The rest of this page says how things were before. | Chris tries it on both computers |
-| **G.2 Light at night** | Campfires light the ground and you have a flashlight, since Dec 28, 2026. No headlights yet. | Two of three shared lamps are in |
+| **G.2 Light at night** | Campfires light the ground and you have a flashlight and headlights, since Dec 29, 2026. | Two of three shared lamps are in |
 | **G.3 The list of 17** | 9 are running, and 1 more is here but has nothing to do on this map | Add 3, on High only. Skip 4. |
 
 Do them in that order, one at a time. **G.2 is the one people will notice.**
@@ -114,7 +114,7 @@ Everything else that should look lit gets a bright bulb and a painted glow on th
 ### In this order
 
 - [x] **Flashlight.** Built Dec 28, 2026. You do not see it in your hands yet. One key turns it on and off. It needs no shadows: you are holding it, so you would hardly see them.
-- [ ] **Headlights.** On the El Cajon, both beams are one wide lamp in the middle. Other trucks far off only show bright bulbs.
+- [x] **Headlights.** Built Dec 29, 2026. On the El Cajon, both beams are one wide lamp in the middle. Other trucks far off only show bright bulbs.
 - [ ] **Campfires light the ground** and the faces around them
 - [ ] **A faint cone in the air** in front of the flashlight and headlights, in fog and mist. Zombie Siege does this for street lanterns, in `lightShaft` in `src/render/world.ts`. That is written the old way, so rewrite it in TSL.
 - [ ] **A muzzle flash that lights things up** for a blink, using lamp 1

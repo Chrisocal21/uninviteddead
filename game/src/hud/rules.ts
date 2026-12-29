@@ -60,8 +60,8 @@ export type Tip = { key: string; does: string; /** Picked out. */ on?: boolean; 
 /** The short list over your health. */
 export type Tips = { title?: string; more?: string; list: Tip[] };
 /** The driving controls, for the short list over your health. A control with no key is left out. */
-export const driving = (k: { gas: string; brake: string; steer: string; hand: string; view: string; out: string }): Tip[] =>
-  [[k.gas, 'Go'], [k.brake, 'Brake, back up'], [k.steer, 'Steer'], [k.hand, 'Hand brake'], [k.view, 'Change view'], [k.out, 'Get out']].map(([key, does]) => ({ key: key.trim(), does })).filter((t) => t.key);
+export const driving = (k: { gas: string; brake: string; steer: string; hand: string; view: string; light: string; out: string }): Tip[] =>
+  [[k.gas, 'Go'], [k.brake, 'Brake, back up'], [k.steer, 'Steer'], [k.hand, 'Hand brake'], [k.view, 'Change view'], [k.light, 'Lights'], [k.out, 'Get out']].map(([key, does]) => ({ key: key.trim(), does })).filter((t) => t.key);
 
 /** The map is drawn from the south, looking down this steeply (radians). North to south keeps its true length, and what stands up leans north. */
 export const TILT = (56 * Math.PI) / 180;
