@@ -4,6 +4,7 @@ Chris, Dec 28, 2026. Nothing in this file is built unless it says so. The tasks 
 
 ## What Chris wants
 
+- The companion is whichever of the two heroes you did not pick (H.23). They never die: they come back hurt, but gather, loot, eat, drink and heal like you do.
 - A companion who is "smart as hell": watches over you, helps when you need it, and does anything you ask: farming, hunting, looting, fishing.
 - Hold a button on them and a menu comes up, instead of pressing through choices one at a time.
 - The keys you can press then are listed on the left, like the driving controls.

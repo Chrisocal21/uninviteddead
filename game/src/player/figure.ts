@@ -35,10 +35,27 @@ export function stride(t: number, speed: number, low = 0): Stride {
   return { ahead: sweep * (ease(k) - 0.5), up: (0.05 + 0.055 * speed) * Math.sin(Math.PI * k ** 0.75), down: false }; // the heel kicks up behind, then swings through
 }
 
-/** `file`: any of Chris's people with the 28 bones. */
-export async function loadFigures(file = 'players/man') {
+/** Closes the hands of a body that has fingers, standing with its arms out and palms down: they always hold something. */
+function grip(body: THREE.Object3D) {
+  const at = new THREE.Vector3(), on = new THREE.Vector3(), axis = new THREE.Vector3(), whole = new THREE.Quaternion();
+  for (const S of ['Left', 'Right']) for (const f of ['Index', 'Middle', 'Ring', 'Pinky', 'Thumb']) {
+    const [a, b, c] = [1, 2, 3].map((n) => body.getObjectByName(`mixamorig${S}Hand${f}${n}`)); if (!a || !b || !c) continue;
+    axis.subVectors(b.getWorldPosition(on), a.getWorldPosition(at)).normalize().cross(new THREE.Vector3(0, -1, 0)).normalize(); // the knuckles' own hinge
+    for (const [o, bend] of (f === 'Thumb' ? [[a, 0.35], [b, 0.35], [c, 0.3]] : [[a, 0.95], [b, 1.15], [c, 0.7]]) as [THREE.Object3D, number][]) {
+      o.parent!.getWorldQuaternion(whole); o.quaternion.premultiply(whole).premultiply(new THREE.Quaternion().setFromAxisAngle(axis, bend)).premultiply(whole.invert()); o.updateWorldMatrix(false, true);
+    }
+  }
+}
+
+/** `file`: any of Chris's people with the Meshy bones. `tall`: how tall they stand (m). */
+export async function loadFigures(file = 'players/man', tall = TALL) {
   const { scene } = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}assets/${file}.glb`);
-  return (ground: Ground, guns: Record<HeldId, THREE.Object3D>) => new Figure(clone(scene), ground, guns);
+  scene.updateMatrixWorld(true);
+  const high = new THREE.Box3().setFromObject(scene).max.y, head = scene.getObjectByName('mixamorigHead')!;
+  // the bodies with fingers have no bone at the top of the head
+  if (!scene.getObjectByName('mixamorigHeadTop_End')) { const top = new THREE.Object3D(), at = head.getWorldPosition(new THREE.Vector3()); top.name = 'mixamorigHeadTop_End'; top.position.copy(head.worldToLocal(at.setY(high))); head.add(top); }
+  grip(scene);
+  return (ground: Ground, guns: Record<HeldId, THREE.Object3D>) => new Figure(clone(scene), ground, guns, tall / high);
 }
 
 export class Figure {
@@ -48,8 +65,8 @@ export class Figure {
   private sole: { ankle: number; fall: number }; private hips: number;
   private was: { x: number; z: number } | null = null; private vx = 0; private vz = 0; private twist = 0; private round = 0; private going = 0; private air = 0; private aim = 0; private sprint = 0; private kneel = 0; private shots = -1; private recoil = 0; private time = Math.random() * 9;
 
-  constructor(body: THREE.Object3D, private ground: Ground, guns: Record<HeldId, THREE.Object3D>) {
-    body.scale.setScalar(TALL / 0.9482); body.rotation.y = Math.PI; // the model faces the other way from a walker
+  constructor(body: THREE.Object3D, private ground: Ground, guns: Record<HeldId, THREE.Object3D>, scale: number) {
+    body.scale.setScalar(scale); body.rotation.y = Math.PI; // the model faces the other way from a walker
     body.traverse((o) => { if (o instanceof THREE.Mesh) { o.frustumCulled = false; o.castShadow = o.receiveShadow = true; } });
     this.object.add(body, this.hold); this.object.rotation.order = 'YXZ'; this.object.name = 'player body';
     this.guns = Object.fromEntries(Object.entries(guns).map(([id, g]) => [id, g.clone()])) as Record<HeldId, THREE.Object3D>;

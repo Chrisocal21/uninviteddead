@@ -87,6 +87,7 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
       e.preventDefault(); if ((way === 'Left' || way === 'Right') && change(to, way === 'Right' ? 1 : -1)) return;
       go2(way); return;
     }
+    if (open === 'who' && /^Arrow(Left|Right)$/.test(e.code)) { e.preventDefault(); const all = [...page.querySelectorAll<HTMLElement>('#who button')]; all[step(all.indexOf(document.activeElement as HTMLElement), e.code === 'ArrowRight' ? 1 : -1, all.length)].focus({ preventScroll: true }); return; }
     const by = e.code === 'ArrowDown' ? 1 : e.code === 'ArrowUp' ? -1 : 0, at = document.activeElement;
     if (!by || (at !== document.body && !go.contains(at))) return; // a slider or a list keeps its arrows
     e.preventDefault(); move(by);
@@ -101,7 +102,9 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
       if (yes) { started = true; show(null); cover.classList.add('gone'); return; }
       now = look(); draw(); cover.classList.remove('gone'); show(last); (page.querySelector<HTMLElement>(first || 'none') ?? button('play')).focus({ preventScroll: true }); first = '';
     },
-    get started() { return started; },
+    get started() { return started; }, /** There is a save to go on with. */ get kept() { return save !== null; },
+    /** Before a new game: who you play. */
+    choose() { show('who'); page.querySelector<HTMLElement>('#who button')?.focus({ preventScroll: true }); },
     /** What draws a tab. */
     fill(p: Page, f: Filler) { fill.set(p, f); },
     /** The tab to open next time, and what in it to have picked. */

@@ -1,6 +1,7 @@
 /** What is on the pause menu's own tabs: the map, your pack, your companion, and the test tools. Each is drawn afresh when its tab opens. */
 import { ITEMS, ITEM_IDS, PLACES, type ItemId, type Stack } from '../loot/loot';
 import { clockText } from '../life/needs';
+import { HEROES, WHO, type Who } from '../friend/duo';
 import { onMap } from '../hud/rules';
 import type { Picture } from '../hud/minimap';
 import type { Thumbs } from '../hud/thumbs';
@@ -112,6 +113,13 @@ export function createGearPage(root: HTMLElement, thumbs: Thumbs, look: () => Ge
     const grid = make('div', root, '', 'bag'), more = make('p', root, '', 'more'), tell = (s: Stack | null) => { more.textContent = s ? about(s, keys) : note; };
     cells(grid, thumbs, stacks, PLACES, tell); tell(null);
   } };
+}
+
+/** Who you play, before a new game. */
+export function createWhoPage(root: HTMLElement, pick: (w: Who) => void) {
+  const row = make('div', root, '', 'heroes');
+  for (const w of WHO) { const b = press(row, '', () => pick(w)), pic = make('img', b); pic.src = `${import.meta.env.BASE_URL}assets/players/${w}.webp`; pic.alt = ''; pic.width = 510; pic.height = 660; make('b', b, HEROES[w].name); make('span', b, HEROES[w].look); }
+  make('p', root, 'The other one comes with you. Both can do the same things.', 'more');
 }
 
 /** Facts and a few things to do: enough for a companion now, and for traders or vehicles later. */

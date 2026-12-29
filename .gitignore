@@ -9,3 +9,5 @@ assets-inbox/*
 !assets-inbox/README.md
 # the aerial photo for the tracing page: `python tools/trace/photo.py` gets it
 tools/trace/photo/
+# story notes that would spoil the game: this repo is public, so they stay on this computer
+docs/private/

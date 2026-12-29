@@ -176,6 +176,24 @@ One at a time, each with its own switch. All three parts exist in our exact Thre
 
 ---
 
+## Hair
+
+Chris asked on Dec 28, 2026 what of a hair list works in a browser. An idea, not scheduled. Claude's answer, not tested in the game yet:
+
+| Idea | In a browser? | For us |
+|---|---|---|
+| Hair cards, scalp cap, flyaways, clumps | Yes, the usual way | Only the two heroes, seen close. Needs new art: their hair is part of one solid model today. |
+| Cut-out picture for the strands | Yes | Hard cut-out edges, not see-through ones, which are slow and sort badly |
+| Dark roots, light tips, small color changes, darker near the scalp | Yes, nearly free | Painted into the picture. Do this first. |
+| Shine band along the strands | Yes, cheap | Needs to know which part of the picture is hair |
+| Light through thin edges | A cheap fake | A soft glow at the edge when the sun is behind |
+| Dithered edges smoothed over time | Yes, if the game smooths edges over time | Only if that is on for other reasons |
+| Every strand its own curve | Demos do it | No. Far too heavy next to a horde. |
+
+Order: paint and shine on the hair they have, then cards for the heroes. The dead keep plain hair: there are too many of them.
+
+---
+
 ## A warning about crowds
 
 `zombie/horde.ts` gives every one of the dead its own animated model, about 7,000 triangles each, up to 12 at once. That is the slow way BUILD_NOTES.md warns about. Twelve may be fine. **A horde of 24 to 40 probably is not.**

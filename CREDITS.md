@@ -42,7 +42,7 @@
 | Tomato, onion, lettuce and strawberry plants (`garden/tomato.bin`, `garden/greens.glb`), grown with WeedsJS (commit `0fb4aa2`), baked for Open Most Days. | maxliebscher | github.com/maxliebscher/WeedsJS | MIT, `licenses/weedsjs-LICENSE.txt` |
 | Watering can (Watering Can Metal 01) and basket (Wicker Basket 01), slimmed for Open Most Days. The basket is not used yet. | Charles Nderitu, Kuutti Siitonen, Poly Haven | polyhaven.com/a/watering_can_metal_01, polyhaven.com/a/wicker_basket_01 | CC0 |
 | Planting, picking and watering sounds (`garden/sounds/*.mp3`), from Project Flowerbed (commit `5d6e917`), renamed, not changed. | Meta Platforms, Inc. | github.com/meta-quest/ProjectFlowerbed | CC BY 4.0, `licenses/project-flowerbed-sounds-LICENSE.txt` |
-| The player's body (`game/public/assets/players/man.glb`), two zombie bodies and all their moves (`game/public/assets/zombies/*.glb`) | Chris O'Connell | made by Chris with Meshy on a paid plan (confirmed Dec 28, 2026) | Ours, no credit needed |
+| The two heroes (`game/public/assets/players/her.glb`, `him.glb`, and their pictures), an earlier body (`man.glb`), two zombie bodies and all their moves (`game/public/assets/zombies/*.glb`) | Chris O'Connell | made by Chris with Meshy on a paid plan (confirmed Dec 28, 2026) | Ours, no credit needed |
 
 ## Planned
 

@@ -1,5 +1,5 @@
 /** The companion's menu: what you can tell them, and telling a tap from a hold. Pure rules, no page. Only what they can really do is on it. */
-import { MANNER, MANNERS, NAME, type Manner, type Order } from './companion';
+import { MANNER, MANNERS, type Manner, type Order } from './companion';
 import type { Tip } from '../hud/rules';
 
 export type Now = { order: Order; manner: Manner; health: number; /** Sitting in the truck with you. */ aboard: boolean; /** Walking to you, out of sight. */ trek: boolean; /** Out on a trip: when they mean to be back, in words. */ away?: string; /** Searching what is near. */ looking?: boolean; /** They have something for you, and you are close enough. */ spare?: boolean };
@@ -14,7 +14,7 @@ export function talkRows(s: Now): Row[] {
   return [...order, ...MANNERS.map((m): Row => ({ say: cap(MANNER[m].say), now: m === s.manner, does: m })), ...(s.trek ? [] : [{ say: 'Show me your pack', now: false, does: 'pack' as const }]), ...work];
 }
 /** How they are, over the list. */
-export const talkHead = (s: Now) => ({ title: NAME, more: s.away ? `Out looking, back about ${s.away}` : `${s.looking ? 'Searching near here' : s.trek ? 'On the way to you' : s.aboard ? 'Riding with you' : s.order === 'follow' ? 'Following you' : 'Waiting'}, ${s.health >= 95 ? 'not hurt' : `${Math.round(s.health)}% health`}` });
+export const talkHead = (s: Now, name: string) => ({ title: name, more: s.away ? `Out looking, back about ${s.away}` : `${s.looking ? 'Searching near here' : s.trek ? 'On the way to you' : s.aboard ? 'Riding with you' : s.order === 'follow' ? 'Following you' : 'Waiting'}, ${s.health >= 95 ? 'not hurt' : `${Math.round(s.health)}% health`}` });
 /** The list as it is shown. `at`: the one that is picked out. `keys`: what to press, and nothing for the numbers on a controller. */
 export const talkTips = (rows: Row[], at: number, keys: { pick: string; move: string; shut: string; numbers: boolean }): Tip[] => [
   ...rows.map((r, i): Tip => ({ key: keys.numbers ? String(i + 1) : '', does: r.say, on: i === at, now: r.now })),
