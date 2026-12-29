@@ -49,7 +49,9 @@ export function task(pack: Pack, s: { health: number; food: number; water: numbe
   return null;
 }
 
-export type Tip = { key: string; does: string };
+export type Tip = { key: string; does: string; /** Picked out. */ on?: boolean; /** It is so already. */ now?: boolean };
+/** The short list over your health. */
+export type Tips = { title?: string; more?: string; list: Tip[] };
 /** The driving controls, for the short list over your health. A control with no key is left out. */
 export const driving = (k: { gas: string; brake: string; steer: string; hand: string; view: string; out: string }): Tip[] =>
   [[k.gas, 'Go'], [k.brake, 'Brake, back up'], [k.steer, 'Steer'], [k.hand, 'Hand brake'], [k.view, 'Change view'], [k.out, 'Get out']].map(([key, does]) => ({ key: key.trim(), does })).filter((t) => t.key);

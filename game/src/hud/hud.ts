@@ -1,6 +1,6 @@
 /** Draws the HUD, in the look Chris approved (`docs/art-reference/hud/ud_hud_v1.png`). What it says is worked out in `rules.ts`. */
 import { clockText, leftText, turn } from '../life/needs';
-import { MARKS, along, bearing, dayText, type Slot, type Task, type Tip, marker } from './rules';
+import { MARKS, along, bearing, dayText, type Slot, type Task, type Tips, marker } from './rules';
 import type { Minimap } from './minimap';
 import type { Thumbs } from './thumbs';
 
@@ -18,7 +18,7 @@ const PAGE = `
 <div class="compass"><div class="strip">${MARKS.map((m) => `<i style="left:${along(m.at) * 100}%"${m.name ? ` class="${m.name.length > 1 ? 'half' : 'main'}"` : ''}>${m.name}</i>`).join('')}</div></div>
 <div class="when"><b></b><span></span></div>
 <div class="until"><span></span><b></b></div>
-<div class="vitals"><ul class="tips" aria-label="Driving controls" hidden></ul>
+<div class="vitals"><div class="tips" hidden><p><b></b><span></span></p><ul aria-label="Controls"></ul></div>
   <p class="bar health" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="100">${ICONS.health}<i><b></b></i></p><p class="bar energy" role="meter" aria-label="Energy" aria-valuemin="0" aria-valuemax="100">${ICONS.energy}<i><b></b></i></p>
   <p class="small"><span class="food" aria-label="Food">${ICONS.food}<b></b></span><span class="water" aria-label="Water">${ICONS.water}<b></b></span></p>
 </div>
@@ -29,7 +29,7 @@ const PAGE = `
 /** Before the map is made, so there is somewhere to draw it. */
 export const hudPage = (root: HTMLElement) => { root.innerHTML = PAGE; };
 
-export type Shown = { yaw: number; x: number; y: number; z: number; health: number; energy: number; winded: boolean; food: number; water: number; day: number; hour: number; slots: () => Slot[]; keys: string[]; task: () => Task | null; /** The driving controls, while they are worth showing. */ drive: Tip[] | null; /** Loaded and carried, or what to say instead. */ rounds: [number, number] | string; /** Your companion, if you have one. */ friend: { x: number; y: number; z: number; hurt: boolean } | null };
+export type Shown = { yaw: number; x: number; y: number; z: number; health: number; energy: number; winded: boolean; food: number; water: number; day: number; hour: number; slots: () => Slot[]; keys: string[]; task: () => Task | null; /** The driving controls while they are worth showing, or the companion's menu. */ tips: Tips | null; /** Loaded and carried, or what to say instead. */ rounds: [number, number] | string; /** Your companion, if you have one. */ friend: { x: number; y: number; z: number; hurt: boolean } | null };
 /** How often the parts that do not move with you are looked at (s), and under how much a reading is low. */
 const EVERY = 0.1, LOW = 25, REST = 6;
 /** Hours before nightfall that the countdown starts to press. */
@@ -41,7 +41,7 @@ export function createHud(root: HTMLElement, map: Minimap, thumbs: Thumbs) {
   const strip = $('.strip'), you = root.querySelector<SVGElement>('.you')!, slots = all('.slots > div').map((e) => ({ e, key: e.children[0] as HTMLElement, pic: e.children[1] as HTMLElement, n: e.children[2] as HTMLElement }));
   const bars = (['health', 'energy'] as const).map((k) => ({ k, e: $(`.${k}`), b: $(`.${k} b`) })), small = (['food', 'water'] as const).map((k) => ({ k, e: $(`.small .${k}`), b: $(`.small .${k} b`) }));
   const goal = $('.task'), [goalName, goalMore] = [$('.task b'), $('.task span')], [day, hour] = [$('.when b'), $('.when span')], until = $('.until'), [untilWhat, untilLeft] = [$('.until span'), $('.until b')], rounds = $('.rounds'), [loaded, spare] = [$('.rounds b'), $('.rounds span')];
-  const mate = $('.map .friend'), tray = $('.slots'), tips = $('.tips'); let wait = 0, tipped = '', held = '', quiet = 0;
+  const mate = $('.map .friend'), tray = $('.slots'), tips = $('.tips'), [tipHead, tipTitle, tipMore, tipList] = [$('.tips p'), $('.tips b'), $('.tips span'), $('.tips ul')]; let wait = 0, tipped = '', held = '', quiet = 0;
   return {
     show(on: boolean) { if (root.hidden === on) root.hidden = !on; },
     update(dt: number, s: Shown) {
@@ -58,8 +58,8 @@ export function createHud(root: HTMLElement, map: Minimap, thumbs: Thumbs) {
       text(day, dayText(s.day)); text(hour, clockText(s.hour));
       const { night, left } = turn(s.hour); text(untilWhat, night ? 'Dawn in' : 'More dead in'); text(untilLeft, leftText(left)); until.classList.toggle('soon', !night && left < SOON); until.classList.toggle('night', night);
       const t = s.task(); goal.classList.toggle('none', !t); if (t) { text(goalName, t.title); text(goalMore, t.more); }
-      if (tips.hidden === !!s.drive) tips.hidden = !s.drive;
-      if (s.drive) { const now = s.drive.map((d) => `${d.key}|${d.does}`).join(); if (now !== tipped) { tipped = now; tips.replaceChildren(...s.drive.map((d) => { const li = document.createElement('li'), k = document.createElement('kbd'); k.textContent = d.key; li.append(k, d.does); return li; })); } }
+      if (tips.hidden === !!s.tips) tips.hidden = !s.tips;
+      if (s.tips) { const { title = '', more = '', list } = s.tips, now = JSON.stringify(s.tips); if (now !== tipped) { tipped = now; tipHead.hidden = !title; text(tipTitle, title); text(tipMore, more); tipList.replaceChildren(...list.map((d) => { const li = document.createElement('li'), k = document.createElement('kbd'); k.textContent = d.key; if (d.on !== undefined) li.className = `row${d.on ? ' on' : ''}${d.now ? ' now' : ''}${d.key ? '' : ' bare'}`; li.append(...(d.key ? [k] : []), d.does); return li; })); } }
       const gun = typeof s.rounds !== 'string'; rounds.classList.toggle('word', !gun); text(loaded, gun ? String(s.rounds[0]) : (s.rounds as string)); text(spare, gun ? String(s.rounds[1]) : '');
       const now = s.slots(), key_ = now.map((k) => `${k.what}${k.n}${k.on}`).join(); // it steps back when nothing in it has changed for a while
       quiet = key_ === held ? quiet + EVERY : 0; held = key_; tray.classList.toggle('rest', quiet > REST);

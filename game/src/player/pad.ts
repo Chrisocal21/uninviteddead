@@ -35,11 +35,11 @@ export const ON_FOOT = {
   fire: ['Fire, swing', 'RT', ''], aim: ['Aim', 'LT', ''], reload: ['Reload', 'X', ''], search: ['Search, gather, cook, save, get in the truck', 'X+', ''],
   jump: ['Jump, climb', 'A', ''], crouch: ['Crouch', 'B', ''], crawl: ['Crawl', 'B+', ''], run: ['Run', 'L3', ''], bash: ['Hit with the gun', 'R3', ''],
   swap: ['Next weapon, next choice', 'Y', ''], melee: ['Knife or hatchet', 'RB', ''], heal: ['Whatever you need most', 'LB', ''],
-  call: ['Call your companion, or have them wait', 'Up', ''], make: ['Make, lay out, roll up a bedroll', 'Down', ''], eat: ['Eat or drink', 'Left', ''], medicine: ['Use medicine', 'Right', ''], pack: ['Look in your pack', 'View', ''],
+  call: ['Call your companion or have them wait. Hold for their menu', 'Up', ''], make: ['Make, lay out, roll up a bedroll', 'Down', ''], eat: ['Eat or drink', 'Left', ''], medicine: ['Use medicine', 'Right', ''], pack: ['Look in your pack', 'View', ''],
 } as const satisfies Rows;
 export const DRIVING = {
   jump: ['Hand brake', 'A', 'RB'], crouch: ['Change the view', 'View', ''], leanRight: ['Get out', 'Y', ''], search: ['Glovebox, rock it free', 'X', ''], swap: ['Next choice', 'LB', ''], behind: ['Look behind', 'R3', ''],
-  call: ['Have your companion get out', 'Up', ''], eat: ['Eat or drink', 'Left', ''], medicine: ['Use medicine', 'Right', ''], pack: ['Look in your pack', 'Down', ''],
+  call: ['Have your companion get out. Hold for their menu', 'Up', ''], eat: ['Eat or drink', 'Left', ''], medicine: ['Use medicine', 'Right', ''], pack: ['Look in your pack', 'Down', ''],
 } as const satisfies Rows;
 export type Set_ = Partial<Binds>;
 export type Pads_ = { foot: Set_; truck: Set_ };
@@ -48,6 +48,8 @@ export const usualPad = (): Pads_ => ({ foot: usual(ON_FOOT), truck: usual(DRIVI
 /** These two do not change: under the steering column, and at the vehicle menu. */
 export const WIRES: Set_ = { search: ['X', 'A'], leanRight: ['B', 'Y'], left: ['Left', ''], right: ['Right', ''] };
 export const FIT: Set_ = { search: ['A', 'X'], leanRight: ['B', ''], forward: ['Up', ''], back: ['Down', ''], left: ['Left', ''], right: ['Right', ''] };
+/** While the companion's menu is open these are its own, and every other button does what it did. */
+export const talking = (base: Set_): Set_ => ({ ...Object.fromEntries(Object.entries(base).map(([a, codes]) => [a, codes.map((c) => (/^(A|B|X|Up|Down)\+?$/.test(c) ? '' : c))])), search: ['A', 'X'], leanRight: ['B', ''], call: ['Up', ''], swap: ['Down', ''] });
 /** With a gun at your eye, the two buttons on the shoulders lean. */
 export const aimed = (foot: Set_): Set_ => ({ ...Object.fromEntries(Object.entries(foot).map(([a, codes]) => [a, codes.map((c) => (/^[LR]B\+?$/.test(c) ? '' : c))])), leanLeft: ['LB', ''], leanRight: ['RB', ''] });
 /** Why a button cannot be used, or null. */
