@@ -1,6 +1,6 @@
 # Asset credits
 
-Every file under `public/assets/` is listed here. All are **CC0** (public domain); credit is given as thanks, not obligation.
+The models are listed in the main [CREDITS.md](../../../CREDITS.md). The ground, bark and sound files are listed here. All of these are **CC0** (public domain); credit is given as thanks, not obligation.
 Files were downloaded on 2026-10-08, then resized and re-encoded with `tools/resize.py` (2k at JPEG quality 82, 1k at 85; roughness as one grey channel). The planar ground diffuse maps (meadow, forest, moss, sand, mud) were also evened out with `--flatten`, which removes their large light and dark blotches so the repeat does not show from a distance; ambientCG sets were taken from their 2K-JPG zips (Color, NormalGL, Roughness).
 
 ## Ground textures (`textures/ground/`)

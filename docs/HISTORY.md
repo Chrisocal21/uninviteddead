@@ -29,3 +29,6 @@
 | Dec 28, 2026 | Growing food: planter boxes in three back yards, seven crops, seeds in loot, and food that heals a little. |
 | Dec 28, 2026 | Deer, rabbits, boar and a bear, and the survival loop: hunger, thirst, hunting, cooking, sleeping, and worse nights. |
 | Dec 28, 2026 | Bedrolls made from branches and fiber, which are where you save and wake up. The game now keeps your progress. |
+| Dec 28, 2026 | Saving merged. Fishing parked; the approved HUD is next. Chris's own games listed in MY_GAMES.md for reuse. |
+| Dec 28, 2026 | HUD V1 built on the branch `hud`: compass, vitals with energy, five-slot hotbar, round map of the real land, and a task drawn from real needs. Waiting for Chris to see it in the game. |
+| Dec 28, 2026 | 80 models brought over from Chris's other games: medical, survival items, tools, props, cabins, people and a wolf. Only the medkit, bandage and water bottle show in the game so far, in the hotbar. |
