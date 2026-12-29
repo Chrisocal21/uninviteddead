@@ -1,21 +1,40 @@
 /** Looking for supplies: near you, or away for some game hours. Pure rules, no drawing. Every item comes out of a real place on the map, and that place is empty afterwards. */
 import type { MeleeId } from '../gun/rules';
 import type { Pt } from '../land/valley/types';
-import { ITEMS, eaten, type ItemId, type Pack, type Stack } from '../loot/loot';
+import { ITEMS, SPOTS, eaten, item, type Spot, type ItemId, type Pack, type Stack } from '../loot/loot';
 
 /** `went`, `back`: game hours when they left and when they turn for home. `places`: how many they mean to look through. */
-export type Trip = { went: number; back: number; places: number };
+export type Trip = { went: number; back: number; places: number; /** You asked for this, and nothing else. */ want?: Want };
+/** What you can ask them to find. `one`: one of it is plenty. */
+export const WANTS = {
+  rounds: { name: 'Pistol rounds', ids: ['rounds'] }, shells: { name: 'Shotgun shells', ids: ['shells'] }, medicine: { name: 'Medicine', ids: ['bandage', 'pills', 'kit'] }, food: { name: 'Food', ids: ['beans', 'jerky', 'crackers', 'candy'] }, drinks: { name: 'Drinks', ids: ['water', 'soda', 'beer'] },
+  hammer: { name: 'A hammer', ids: ['hammer'], one: true }, nails: { name: 'Nails', ids: ['nails'] }, planks: { name: 'Planks', ids: ['plank'] }, seeds: { name: 'Seeds', ids: ['cornSeed', 'carrotSeed', 'potatoSeed', 'tomatoSeed', 'onionSeed', 'lettuceSeed', 'strawberrySeed'] }, parts: { name: 'Truck parts', ids: ['bullbar', 'rambar', 'hoodrack', 'roofrack'], one: true },
+} as const satisfies Record<string, { name: string; ids: readonly ItemId[]; one?: boolean }>;
+export type Want = keyof typeof WANTS;
+export const WANT_IDS = Object.keys(WANTS) as Want[];
+export const wantOf = (v: unknown): Want | undefined => WANT_IDS.find((w) => w === v);
+export const fits = (w: Want, id: ItemId) => (WANTS[w].ids as readonly ItemId[]).includes(id);
+/** Could there be any in a place like this? `left`: what is known to be there, once somebody has looked. */
+export const couldHold = (w: Want, spot: Spot, left?: readonly Stack[]) => (left ? left.some((s) => fits(w, s.id)) : WANTS[w].ids.some((id) => ((SPOTS[spot].only as Record<string, number>)[ITEMS[id].kind] ?? 0) > 0));
+/** How likely each place has what they were sent for, when they look for nothing else. */
+const LUCK = 0.24;
+/** What of it they turn up in a place nobody has looked through, or null. `owed`: they came back without any last time, so this time there is some. */
+export function turnedUp(w: Want, owed: boolean, plenty: number, rnd: () => number): Stack | null {
+  if (!owed && rnd() >= LUCK * plenty) return null;
+  const { ids } = WANTS[w], id = ids[Math.min(ids.length - 1, Math.floor(rnd() * ids.length))], [a, b] = item(id).few ?? [1, 2];
+  return { id, n: 'one' in WANTS[w] ? 1 : a + Math.floor(rnd() * (b - a + 1)) };
+}
 /** The most places on one trip, and the least health to go with. They turn round under `TURN`, and a trip never takes them below `LEAST`. */
 export const PLACES_A_TRIP = 6, FIT = 50, TURN = 45, LEAST = 20;
 /** How likely the dead get at them in each place, and how much it hurts. */
 const TROUBLE = 0.12, HARM = 15;
 /** How far from them (m) and from you they look when they stay near, and how long a place takes (s). */
-export const NEAR = 18, TETHER = 30, SEARCH = 2.2;
+export const NEAR = 18, TETHER = 30, /** They leave their own kills alone when you are further off than this (m). */ SPOILS = 16, SEARCH = 2.2;
 
 /** `farthest`: how far off the last place is (m). An hour of the game is a minute of yours. */
-export const plan = (now: number, places: number, farthest: number): Trip => ({ went: now, back: now + Math.min(5, 1.5 + farthest / 120), places });
+export const plan = (now: number, places: number, farthest: number, want?: Want): Trip => ({ went: now, back: now + Math.min(5, 1.5 + farthest / 120), places, ...(want ? { want } : {}) });
 /** Called back early: only the places they had time for. */
-export const cutShort = (t: Trip, now: number): Trip => (now >= t.back ? t : { went: t.went, back: Math.max(t.went, now), places: Math.floor(t.places * Math.max(0, (now - t.went) / (t.back - t.went || 1))) });
+export const cutShort = (t: Trip, now: number): Trip => (now >= t.back ? t : { ...t, back: Math.max(t.went, now), places: Math.floor(t.places * Math.max(0, (now - t.went) / (t.back - t.went || 1))) });
 /** What a trip did to them, place by place: their health after, and how many places they got to. */
 export function dangers(health: number, places: number, rnd: () => number): { health: number; seen: number } {
   let seen = 0;
@@ -23,9 +42,9 @@ export function dangers(health: number, places: number, rnd: () => number): { he
   return { health, seen };
 }
 export function tripOf(v: unknown): Trip | null {
-  const { went, back, places } = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
+  const { went, back, places, want } = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
   if (![went, back, places].every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0)) return null;
-  return { went: went as number, back: Math.min(back as number, (went as number) + 5), places: Math.min(PLACES_A_TRIP, Math.floor(places as number)) };
+  return { went: went as number, back: Math.min(back as number, (went as number) + 5), places: Math.min(PLACES_A_TRIP, Math.floor(places as number)), ...(wantOf(want) ? { want: wantOf(want) } : {}) };
 }
 
 /** What they do not need for themself. They keep the blade they fight with, two things for a wound and two to eat or drink. */

@@ -4,16 +4,16 @@ import { ACTIONS, ALL, MODS, nameOf, rebind, refused, restore, standard, type Ac
 import { DRIVING, ON_FOOT, padName, refusedPad, usualPad, type Pads_, type Set_ } from './pad';
 
 const KEYS = 'uninvited-dead:keys', WAYS = 'uninvited-dead:controls', PAD = 'uninvited-dead:pad';
-export type Ways = { mouse: number; aimMouse: number; crouch: 'press' | 'hold'; aim: 'press' | 'hold'; lean: 'press' | 'hold'; /** The sticks: how fast, and how much of the middle does nothing. */ stick: number; aimStick: number; dead: number; flip: 'on' | 'off'; help: 'on' | 'off'; shake: 'on' | 'off' };
-const USUAL: Ways = { mouse: 1, aimMouse: 0.7, crouch: 'press', aim: 'hold', lean: 'hold', stick: 1, aimStick: 1, dead: 0.14, flip: 'off', help: 'on', shake: 'on' };
+export type Ways = { mouse: number; aimMouse: number; crouch: 'press' | 'hold'; aim: 'press' | 'hold'; lean: 'press' | 'hold'; /** The sticks: how fast, and how much of the middle does nothing. */ stick: number; aimStick: number; dead: number; flip: 'on' | 'off'; help: 'on' | 'off'; shake: 'on' | 'off'; /** The game takes the whole screen. */ full: 'on' | 'off' };
+const USUAL: Ways = { mouse: 1, aimMouse: 0.7, crouch: 'press', aim: 'hold', lean: 'hold', stick: 1, aimStick: 1, dead: 0.14, flip: 'off', help: 'on', shake: 'on', full: 'on' };
 
 /** `testing`: whoever plays has the mod menu, and its keys. */
 export function createSettings(root: HTMLElement, controls: HTMLElement, testing = false) {
   const saved = stored<Partial<Ways>>(WAYS, {}), num = (v: unknown, usual: number) => (typeof v === 'number' && v >= 0.1 && v <= 3 ? v : usual), way = (v: unknown, usual: 'press' | 'hold') => (v === 'press' || v === 'hold' ? v : usual), yes = (v: unknown, usual: 'on' | 'off') => (v === 'on' || v === 'off' ? v : usual);
   const pads = stored<{ foot?: unknown; truck?: unknown } | null>(PAD, null), first = usualPad();
-  const s = { binds: restore(stored<unknown>(KEYS, null)), ways: { mouse: num(saved.mouse, 1), aimMouse: num(saved.aimMouse, 0.7), crouch: way(saved.crouch, 'press'), aim: way(saved.aim, 'hold'), lean: way(saved.lean, 'hold'), stick: num(saved.stick, 1), aimStick: num(saved.aimStick, 1), dead: Math.min(0.4, num(saved.dead, 0.14)), flip: yes(saved.flip, 'off'), help: yes(saved.help, 'on'), shake: yes(saved.shake, 'on') } as Ways,
+  const s = { binds: restore(stored<unknown>(KEYS, null)), ways: { mouse: num(saved.mouse, 1), aimMouse: num(saved.aimMouse, 0.7), crouch: way(saved.crouch, 'press'), aim: way(saved.aim, 'hold'), lean: way(saved.lean, 'hold'), stick: num(saved.stick, 1), aimStick: num(saved.aimStick, 1), dead: Math.min(0.4, num(saved.dead, 0.14)), flip: yes(saved.flip, 'off'), help: yes(saved.help, 'on'), shake: yes(saved.shake, 'on'), full: yes(saved.full, 'on') } as Ways,
     pad: { foot: restore<Set_>(pads?.foot, first.foot, refusedPad), truck: restore<Set_>(pads?.truck, first.truck, refusedPad) } as Pads_ };
-  let sony = false;
+  let sony = false, fullChanged = () => {};
   const make = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', into?: HTMLElement) => { const e = document.createElement(tag); e.textContent = text; into?.append(e); return e; };
   type Where = 'keys' | 'foot' | 'truck';
   let asking: { where: Where; action: Action; slot: 0 | 1; button: HTMLButtonElement } | null = null;
@@ -28,12 +28,13 @@ export function createSettings(root: HTMLElement, controls: HTMLElement, testing
     i.addEventListener('input', () => { s.ways[key] = Number(i.value); show(); remember(WAYS, s.ways); });
     fields.push(show);
   };
-  const choice = (key: 'crouch' | 'aim' | 'lean' | 'flip' | 'help' | 'shake', label: string, ways = [['hold', 'Hold the key'], ['press', 'Press once']]) => {
+  const choice = (key: 'crouch' | 'aim' | 'lean' | 'flip' | 'help' | 'shake' | 'full', label: string, ways = [['hold', 'Hold the key'], ['press', 'Press once']]) => {
     const l = make('label', label, top), pick = make('select', '', l);
     for (const [v, t] of ways) { const o = make('option', t, pick); o.value = v; }
-    pick.addEventListener('change', () => { (s.ways as Record<string, unknown>)[key] = pick.value; remember(WAYS, s.ways); });
+    pick.addEventListener('change', () => { (s.ways as Record<string, unknown>)[key] = pick.value; remember(WAYS, s.ways); if (key === 'full') fullChanged(); });
     fields.push(() => { pick.value = s.ways[key]; });
   };
+  choice('full', 'Full screen', [['on', 'On'], ['off', 'Off']]);
   slider('mouse', 'Mouse speed'); slider('aimMouse', 'Mouse speed while aiming');
   choice('crouch', 'Crouch'); choice('aim', 'Aim'); choice('lean', 'Lean');
   make('h3', 'Controller', top);
@@ -84,10 +85,12 @@ export function createSettings(root: HTMLElement, controls: HTMLElement, testing
   calm.addEventListener('click', () => { s.ways = { ...USUAL }; remember(WAYS, s.ways); show(); });
   show();
   return Object.assign(s, {
+    /** Told when full screen is picked or turned off. */
+    onFull(f: () => void) { fullChanged = f; },
     /** What it says on this controller's buttons. */
     maker(is: boolean) { if (is !== sony) { sony = is; if (!asking) show(); } },
     /** Waiting for a new controller button, or for a new key. */
     wants: () => asking && (asking.where === 'keys' ? 'key' as const : 'button' as const),
     give: (code: string) => { if (code.startsWith('Menu')) stop(); else take(code); }, stop,
-  }) as { readonly binds: Binds; readonly ways: Ways; readonly pad: Pads_; maker(is: boolean): void; wants(): 'key' | 'button' | null; give(code: string): void; stop(): void };
+  }) as { readonly binds: Binds; readonly ways: Ways; readonly pad: Pads_; maker(is: boolean): void; wants(): 'key' | 'button' | null; give(code: string): void; stop(): void; onFull(f: () => void): void };
 }

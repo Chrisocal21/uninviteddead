@@ -48,8 +48,6 @@ export const usualPad = (): Pads_ => ({ foot: usual(ON_FOOT), truck: usual(DRIVI
 /** These two do not change: under the steering column, and at the vehicle menu. */
 export const WIRES: Set_ = { search: ['X', 'A'], leanRight: ['B', 'Y'], left: ['LT', 'Left'], right: ['RT', 'Right'] };
 export const FIT: Set_ = { search: ['A', 'X'], leanRight: ['B', ''], forward: ['Up', ''], back: ['Down', ''], left: ['Left', ''], right: ['Right', ''] };
-/** While the companion's menu is open these are its own, and every other button does what it did. */
-export const talking = (base: Set_): Set_ => ({ ...Object.fromEntries(Object.entries(base).map(([a, codes]) => [a, codes.map((c) => (/^(A|B|X|Up|Down)\+?$/.test(c) ? '' : c))])), search: ['A', 'X'], leanRight: ['B', ''], call: ['Up', ''], swap: ['Down', ''] });
 /** With a gun at your eye, the two buttons on the shoulders lean. */
 export const aimed = (foot: Set_): Set_ => ({ ...Object.fromEntries(Object.entries(foot).map(([a, codes]) => [a, codes.map((c) => (/^[LR]B\+?$/.test(c) ? '' : c))])), leanLeft: ['LB', ''], leanRight: ['RB', ''] });
 /** Why a button cannot be used, or null. */

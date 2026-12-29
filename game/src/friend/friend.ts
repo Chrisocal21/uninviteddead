@@ -8,7 +8,7 @@ import type { Figure } from '../player/figure';
 import type { PlayerState } from '../player/state';
 import { WALK, Walker, type Ground } from '../player/walker';
 import type { Route } from '../zombie/route';
-import { SEARCH, TETHER, cutShort, type Trip } from './trips';
+import { SEARCH, SPOILS, TETHER, cutShort, type Trip } from './trips';
 import { Companion, DOOR, LOST, TREK, TURNS_UP, toDoor, type Foe, type Kept } from './companion';
 
 /** Where the passenger's hips are in the truck (m), how near the door they get in from, and how far off they are still drawn. */
@@ -28,6 +28,8 @@ export type FriendOptions<F extends Foe> = {
   /** The game's clock (hours). */ hours(): number;
   /** The next thing near them to search, leaving out these. They have searched it. That was the last of it. */
   next(from: Pt, not: Set<unknown>): Chore | null; search(c: Chore): void; searched(): void;
+  /** One they brought down themself, once it lies still: how to get to it, or null if there is nothing to go for. */
+  body(what: unknown): Chore | null;
   /** Their trip is over, at this many places: what they bring. They are with you again with it. */
   visit(places: number): Stack[]; back(got: Stack[]): void;
   /** A shut door on the way there that they can walk up to, or null; how to open one; and how to shut one behind them. */
@@ -40,8 +42,8 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
   let figure = first;
   /** In the truck, or walking somewhere you cannot see. */
   let aboard = false, trek = false, stuck = 0, wasUp = true, strafed = 0, swinging = false, behind: Way | null = null;
-  let chore: (Chore & { t: number; on: number }) | null = null, got: Stack[] | null = null, away = mind.trip !== null, leaving = 0, heading: Pt | null = null;
-  const done = new Set<unknown>();
+  let chore: (Chore & { t: number; on: number; /** Something they killed: nobody told them to. */ own?: boolean }) | null = null, got: Stack[] | null = null, away = mind.trip !== null, leaving = 0, heading: Pt | null = null;
+  const done = new Set<unknown>(), spoils: unknown[] = [];
   walker.place(kept.x, kept.z, kept.yaw);
   const eye = () => ({ x: walker.x, y: walker.eyeY, z: walker.z }), gap = (p: Pt) => Math.hypot(p.x - walker.x, p.z - walker.z);
   /** Walk toward a spot this frame, or stand and turn to `face`. */
@@ -87,6 +89,10 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
     recall() { if (!mind.trip) return; if (away) mind.trip = cutShort(mind.trip, o.hours()); else mind.trip = null; },
     /** Search what is near. */
     look() { mind.looking = true; chore = null; done.clear(); },
+    /** They brought this one down: they go through it when it is quiet. */
+    killed(what: unknown) { if (!spoils.includes(what)) spoils.push(what); if (spoils.length > 8) spoils.shift(); },
+    /** Going through one of those. */
+    get robbing() { return !!chore?.own; },
     /** Where their head is, for looking at them and for the dead. */
     eye,
     /** In the truck with you from the start. */
@@ -110,8 +116,10 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
         return;
       }
       if (mind.looking && (truck || gap(you) > TETHER)) mind.looking = false;
-      if (!mind.looking) chore = null;
-      else if (!chore) { const c = o.next(walker, done); if (c) chore = { ...c, t: 0, on: 0 }; else { mind.looking = false; o.searched(); } }
+      const busy = !!truck || !!mind.trip || gap(you) > SPOILS || mind.down !== null; if (busy && !mind.looking) spoils.length = 0;
+      if (!mind.looking && (!chore?.own || busy)) chore = null;
+      if (!chore && !busy && spoils.length && !mind.after && !foes.some((f) => f.hunts && gap(f) < 9)) { const c = o.body(spoils.shift()); if (c) chore = { ...c, t: 0, on: 0, own: true }; }
+      if (mind.looking && !chore) { const c = o.next(walker, done); if (c) chore = { ...c, t: 0, on: 0 }; else { mind.looking = false; o.searched(); } }
       if (mind.trip) { if ((leaving % 1.5) + dt >= 1.5 || !heading) heading = outward(you) ?? heading; leaving += dt; }
       const job = mind.trip ? heading && { ...heading, reach: 0.5, at: heading } : chore && chore.by ? { ...chore.by, reach: 0.45, at: chore.at } : chore && { ...chore.stand, reach: chore.reach, at: chore.at };
       const d = gap(you), act = mind.think(dt, { me: walker, you: { x: you.x, z: you.z, yaw: you.yaw, speed: you.speed, running: you.running, crouched: you.crouched > 0.5, down: you.down }, foes, clear: (f) => o.route.clear(walker, f), job });
@@ -151,7 +159,7 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
       figure.object.visible = d < DRAWN;
       if (figure.object.visible) figure.update(state(), dt);
     },
-    keep(): Kept { return { x: walker.x, z: walker.z, yaw: walker.yaw, health: Math.max(1, mind.health), order: mind.order, manner: mind.manner, met: mind.met, pack: mind.pack.stacks.map((s) => ({ ...s })), weapon: mind.weapon, trip: mind.trip }; },
+    keep(): Kept { return { x: walker.x, z: walker.z, yaw: walker.yaw, health: Math.max(1, mind.health), order: mind.order, manner: mind.manner, met: mind.met, pack: mind.pack.stacks.map((s) => ({ ...s })), weapon: mind.weapon, trip: mind.trip, ...(mind.missed ? { missed: mind.missed } : {}) }; },
   };
 }
 export type Friend<F extends Foe> = ReturnType<typeof createFriend<F>>;

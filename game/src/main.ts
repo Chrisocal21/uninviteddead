@@ -49,6 +49,7 @@ import { createViewmodel } from './gun/viewmodel';
 import { Feel } from './player/feel';
 import { MODS, actionOf, nameOf, type Action } from './player/keys';
 import { about } from './menu/rules';
+import { createFull } from './player/full';
 import { createSettings } from './player/settings';
 import { createMenu, writing } from './menu/menu';
 import { HOME, ROCKPORT, aim as aimAt, above, reel, stand, type Shot } from './menu/film';
@@ -60,8 +61,8 @@ import { clockText } from './life/needs';
 import { HEROES, other, whoOf, type Who } from './friend/duo';
 import { FIRST, MANNER, MANNERS, THEIRS } from './friend/companion';
 import { createFriend, type Chore as Search } from './friend/friend';
-import { FIT as WELL, NEAR, PLACES_A_TRIP, dangers, extra as spareOf, giveOver, goBy, pickPlaces, plan, sum } from './friend/trips';
-import { Hold, step, talkHead, talkRows, talkTips } from './friend/talk';
+import { FIT as WELL, NEAR, PLACES_A_TRIP, WANTS, WANT_IDS, couldHold, dangers, fits as wanted_, turnedUp, type Want, extra as spareOf, giveOver, goBy, pickPlaces, plan, sum } from './friend/trips';
+import { Hold, doing } from './friend/talk';
 import { Pack, Pockets, ITEMS, PLACES, SPOTS, eaten, hand, item, seedOf, told, leaves, type ItemId, type Stack } from './loot/loot';
 import { Use } from './player/use';
 import { BODY, DEEP, EYE, Walker } from './player/walker';
@@ -92,7 +93,7 @@ import { cabin, townHouse } from './build/house';
 import { doorBetween, mends, type Room } from './build/siege';
 import { CLEAR, KINDS, NAMES, against, at as spotOn, isWall as isWall_, over as overIt, pack as packPieces, unpack, type Piece as Built } from './build/pieces';
 import { Color, Euler, Matrix4, Quaternion, Vector3, type Object3D } from 'three/webgpu';
-import { FIT, HOLD, Presses, STILL, Steps, Turning, WIRES, aimed as atEye, choose, helpAt, isSony, moving, padName, read, shakeAt, talking, type Hands } from './player/pad';
+import { FIT, HOLD, Presses, STILL, Steps, Turning, WIRES, aimed as atEye, choose, helpAt, isSony, moving, padName, read, shakeAt, type Hands } from './player/pad';
 import { createHorde, type You } from './zombie/horde';
 import { BITE, HEARD, struck as inLine } from './zombie/mind';
 import { Route } from './zombie/route';
@@ -132,6 +133,7 @@ graphics.options[0].textContent = `Auto (${TITLE[tuner.auto.tier]})`; graphics.v
 graphics.addEventListener('change', () => { const to = tuner.pick(graphics.value as typeof tuner.choice); if (menu.started) $('later').textContent = to === tier ? '' : 'The new graphics start the next time the game loads.'; else if (to !== tier) location.assign(location.pathname); });
 
 const settings = createSettings($('settings'), $('keys'), import.meta.env.DEV || ask.has('test'));
+const full = createFull(() => settings.ways.full === 'on'); settings.onFull(() => full.set());
 /** What you last used, for hints that name a button. */
 const hands = { pad: false, sony: false };
 /** The test tools: always while working on the game, and on the live site with ?test in the address. */
@@ -452,40 +454,30 @@ async function main() {
     camera.getWorldDirection(ahead); if (!inLine(camera.position, ahead, w, friend.eye())) return null;
     if (!mind.met) return { key: 'friend new', list: [{ say: `ask ${NAME} to come along`, act: () => { mind.met = true; mind.order = 'follow'; return `${NAME} comes along. ${keyFor('call')} to have them wait, or come back`; } }] };
     const hurt = mind.health < 60 ? `. ${NAME} is hurt` : '';
-    if (hands.pad) return { key: 'friend', list: [{ say: `talk to ${NAME}`, act: () => { openTalk(); return ''; } }], also: hurt }; // that button is held already
-    return { key: 'friend', list: [{ say: mind.order === 'follow' ? `have ${NAME} wait here` : `have ${NAME} follow you`, act: order }], also: `. Hold ${keyFor('search')} for more${hurt}` };
+    return { key: 'friend', list: [{ say: `talk to ${NAME}`, act: () => { openMate(); return ''; } }], also: hurt };
   };
-  /** Their menu, on the left over your health. The game goes on while it is open. `idle`: since you last touched it (s). */
-  let talk: { at: number; idle: number } | null = null;
   const pressing = new Hold<Action>(HOLD);
   const canTalk = () => friend.mind.met && friend.mind.down === null && !down && !asleep && !fly && !fitting && !ride?.wiring;
-  const mateNow_ = () => ({ order: friend.mind.order, manner: friend.mind.manner, health: friend.mind.health, aboard: friend.aboard, trek: friend.trek, away: friend.mind.trip ? clockText(friend.mind.trip.back % 24) : undefined, looking: friend.mind.looking, spare: withMe() && spareOf(friend.mind.pack.stacks, friend.mind.weapon).length > 0 });
+  const mateNow_ = () => { const { mind } = friend; return { order: mind.order, down: mind.down !== null, aboard: friend.aboard, trek: friend.trek, trip: mind.trip, back: mind.trip ? clockText(mind.trip.back % 24) : '', looking: mind.looking, robbing: friend.robbing }; };
   const withMe = () => friend.aboard || (!friend.trek && Math.hypot(friend.walker.x - player.x, friend.walker.z - player.z) < 5);
   /** Search what is near them. */
   const searchNear = (): string => { if (friend.mind.pack.stacks.length >= THEIRS) return `${NAME}'s pack is full. Take something from them first`; friend.look(); return `${NAME} looks around here`; };
+  /** Where they could find it: anywhere not searched yet, or only places that could have what you asked for. */
+  const placesFor = (want?: Want) => unsearched().filter((h) => !want || couldHold(want, h.place.spot!, looked.get(called(h.place)))), named = (w: Want) => WANTS[w].name.replace(/^A /, 'a ').toLowerCase();
   /** Away for some game hours. */
-  const goOut = (): string => {
+  const goOut = (want?: Want): string => {
     const { mind, walker: w } = friend; if (mind.trip) return `${NAME} is on the way out`;
     if (mind.health < WELL) return `${NAME} is too hurt to go out alone`;
     if (mind.pack.stacks.length >= THEIRS) return `${NAME}'s pack is full. Take something from them first`;
     if (horde.all.some((k) => k.here && k.mind.state !== 'dead' && k.mind.state !== 'wander' && Math.hypot(k.walker.x - w.x, k.walker.z - w.z) < 25)) return `Not with the dead this close`;
-    const to = pickPlaces(unsearched(), w, player, PLACES_A_TRIP); if (!to.length) return 'Every place around here has been searched';
-    const trip = plan(land.clock.hours, to.length, Math.hypot(to.at(-1)!.at.x - w.x, to.at(-1)!.at.z - w.z)); friend.send(trip); return `${NAME} heads out, back about ${clockText(trip.back % 24)}`;
+    const to = pickPlaces(placesFor(want), w, player, PLACES_A_TRIP); if (!to.length) return want ? `Nowhere left around here to look for ${named(want)}` : 'Every place around here has been searched';
+    const trip = plan(land.clock.hours, to.length, Math.hypot(to.at(-1)!.at.x - w.x, to.at(-1)!.at.z - w.z), want); friend.send(trip); return `${NAME} heads out${want ? ` to look for ${named(want)}` : ''}, back about ${clockText(trip.back % 24)}`;
   };
   const giveMe = (): string => { if (!withMe()) return `Get closer to ${NAME}`; const { mind } = friend, some = spareOf(mind.pack.stacks, mind.weapon).length > 0, got = giveOver(mind.pack, pack, mind.weapon); if (got.length) sounds.scuff(); return got.length ? `${NAME} gives you: ${got.map(told).join(', ')}` : some ? 'Your pack is full' : `${NAME} has nothing to spare`; };
-  const openTalk = () => { if (canTalk()) { talk = { at: 0, idle: 0 }; hint.textContent = ''; told_ = 0; sounds.scuff(); } };
-  const tell = (i: number) => {
-    const row = talkRows(mateNow_())[i]; if (!row) return;
-    talk = null; if (row.does === 'order') return say2(order());
-    if (row.does === 'pack') { menu.want('mate', '#mate .cell:not(.empty)'); return pause(); }
-    if (row.does === 'near') return say2(searchNear());
-    if (row.does === 'trip') return say2(goOut());
-    if (row.does === 'give') return say2(giveMe());
-    friend.mind.manner = row.does; say2(`${NAME} ${MANNER[row.does].told}`);
-  };
+  /** Everything about them, on a page of its own. */
+  const openMate = () => { opened = 'mate'; sounds.scuff(); menu.want('mate', '#mate button'); pause(); keyed = true; };
   const talkOver = (dt: number) => {
-    const p = pressing.update(dt, on); if (p) { if (p.held) openTalk(); else if (p.what === 'call') say2(order()); else search(); }
-    if (talk && ((talk.idle += dt) > 12 || !canTalk())) talk = null;
+    const p = pressing.update(dt, on); if (p) { if (p.held && canTalk()) openMate(); else say2(order()); }
   };
   /** Come with me, or wait here. */
   const order = (): string => {
@@ -499,6 +491,8 @@ async function main() {
     mind.order = mind.order === 'follow' ? 'wait' : 'follow';
     return mind.order === 'wait' ? `${NAME} waits here` : `${NAME} is coming`;
   };
+  /** You clicked on them, with nothing going on that a click could be meant for. */
+  const calmMate = () => !using.now && !on('aim') && atFriend()?.key === 'friend' && !horde.all.some((k) => k.here && k.mind.state !== 'dead' && k.mind.state !== 'wander' && Math.hypot(k.walker.x - player.x, k.walker.z - player.z) < 30);
   /** What you are looking at that has several things to do with it. */
   const atHand = () => atFriend() ?? atTruck() ?? atWay();
   /** From the seat you can reach the glovebox, once it has stopped. */
@@ -635,7 +629,7 @@ async function main() {
     return b ? { hint: `${keyFor('search')} to pick up your bag`, act: () => { b.stacks = b.stacks.map((s) => ({ ...s, n: pack.add(s) })).filter((s) => s.n > 0); sounds.scuff(); if (b.stacks.length) return say2('Your pack is full. The rest is still in the bag'); bags.splice(bags.indexOf(b), 1); bagsDrawn.show(bags); say2('You have your things back'); } } : null;
   };
   /** The truck, or the animal over your shoulder. These are done at once, and come before anything else there. */
-  const handy = (): Chore | null => { if (fitting || talk) return { hint: '' }; const mine = bagBy() ?? doorBuilt(); if (mine) return mine; const t = atHand(); if (t && (t.list.length || t.none)) return oneOf(t); if (ride) { const k = keyFor; if (!ride.wiring && ride.drive.strain > STUCK) return { hint: `Stuck. ${k('search')} to rock it free`, act: () => { if (ride!.drive.free()) { easing = EASE; carSounds.thud(3); } else say2('It will not move'); } }; return { hint: '' }; } return carry ? { hint: `${keyFor('search')} to set the ${NATURE[carry.kind].name} down`, act: setDown } : null; };
+  const handy = (): Chore | null => { if (fitting) return { hint: '' }; const mine = bagBy() ?? doorBuilt(); if (mine) return mine; const t = atHand(); if (t && (t.list.length || t.none)) return oneOf(t); if (ride) { const k = keyFor; if (!ride.wiring && ride.drive.strain > STUCK) return { hint: `Stuck. ${k('search')} to rock it free`, act: () => { if (ride!.drive.free()) { easing = EASE; carSounds.thud(3); } else say2('It will not move'); } }; return { hint: '' }; } return carry ? { hint: `${keyFor('search')} to set the ${NATURE[carry.kind].name} down`, act: setDown } : null; };
   /** A dead animal at your feet: one you shot, or one you set down. */
   const downed = (): Offer | null => {
     const shot = herds.fallen(player, 1.9), l = shot ? null : laid.find((q) => Math.hypot(q.x - player.x, q.z - player.z) < 1.7 && Math.abs(q.y - player.y) < 1.2), g: Game | null = shot ?? l ?? null;
@@ -704,7 +698,7 @@ async function main() {
     pay(pack, BOX_NEEDS); boxes.push(...boxesOf([{ ...at, label: '', stacks: [] }])); reboxed(); route.forget(at.x, at.z, 1.5); sounds.nail(); return `A storage box stands in front of you. ${keyFor('search')} at it to open it`;
   };
   /** What you are looking through in the menu: a box, or the cupboards of a house of yours. */
-  let opened: Box | 'house' | null = null;
+  let opened: Box | 'house' | 'mate' | null = null;
   const openUp = (what: Box | 'house') => { opened = what; if (what === 'house') sounds.scuff(); else { sounds.lid(); boxesDrawn.open(what); } menu.want('stash', '#stash .cell:not(.empty)'); pause(); keyed = true; };
   const makeRoll = () => { if (!canMake(pack)) return `A bedroll takes ${makings(pack)}`; if (!make(pack)) return 'Your pack is full'; sounds.scuff(); return `Made a bedroll. ${keyFor('make')} lays it out`; };
   const plant_ = (p: Pt) => `${p.x.toFixed(1)},${p.z.toFixed(1)}`, bareNow = (p: Pt) => (picked.get(plant_(p)) ?? 0) > land.clock.hours;
@@ -851,7 +845,7 @@ async function main() {
     hud.update(dt, {
       yaw: player.yaw, x: player.x, y: player.y, z: player.z, health, energy, winded, food, water, day: day(), hour, eve: eve(), bag: bags.at(-1) ?? null, house: mine_() ? null : ((s) => s && { ...heart(s), y: s.floor })(nearestHome(homes, insides, player)),
       slots: () => hotbar(pack, { held: arms.id, health, food, water, using: using.now && using.now.what !== 'search' ? remedy : null }), keys: hands.pad ? ([ride ? 'melee' : 'swap', ride ? 'melee' : 'swap', 'melee', 'eat', 'medicine'] as const).map((a) => padName((ride ? settings.pad.truck : settings.pad.foot)[a]?.find(Boolean) ?? '', hands.sony, true)) : (['pistol', 'shotgun', 'melee', 'eat', 'medicine'] as const).map(keyFor),
-      tips: talk ? { ...talkHead(mateNow_(), NAME), list: talkTips(talkRows(mateNow_()), talk.at, hands.pad ? { pick: keyFor('search'), move: 'D-pad', shut: keyFor('leanRight'), numbers: false } : { pick: keyFor('search'), move: keyFor('swap').replace(/ (up|down)$/, ''), shut: keyFor('call'), numbers: true }) } : ride && !ride.wiring && !fitting && !down && (ride.shown > 0 || ride.drive.still) ? { list: driving({ gas: hands.pad ? padName('RT', hands.sony) : keyFor('forward'), brake: hands.pad ? padName('LT', hands.sony) : keyFor('back'), steer: hands.pad ? 'Left stick' : `${keyFor('left')} ${keyFor('right')}`, hand: keyFor('jump'), view: keyFor('crouch'), light: keyFor('light').replace('D-pad down', '\u2193'), out: keyFor('leanRight') }) } : null,
+      tips: ride && !ride.wiring && !fitting && !down && (ride.shown > 0 || ride.drive.still) ? { list: driving({ gas: hands.pad ? padName('RT', hands.sony) : keyFor('forward'), brake: hands.pad ? padName('LT', hands.sony) : keyFor('back'), steer: hands.pad ? 'Left stick' : `${keyFor('left')} ${keyFor('right')}`, hand: keyFor('jump'), view: keyFor('crouch'), light: keyFor('light').replace('D-pad down', '\u2193'), out: keyFor('leanRight') }) } : null,
       task: goal, friend: friend.mind.met && !friend.away ? { x: friend.walker.x, y: friend.walker.y, z: friend.walker.z, hurt: friend.mind.down !== null || friend.mind.health < 35 } : null,
       rounds: ride ? `${Math.round(Math.abs(ride.drive.speed) * 2.237)} mph` : !isGun(arms.id) ? MELEE[arms.id].name : arms.reloading !== null ? 'Reloading' : [arms.ammo[arms.id], arms.spare[arms.id]],
     });
@@ -892,7 +886,8 @@ async function main() {
   const seenBy = new Map<Dead, Seen>(), mate: You = { x: 0, y: 0, z: 0, eye: { x: 0, y: 0, z: 0 }, facing: { x: 0, y: 0, z: 0 }, loud: 0, down: false }; let left_ = 0;
   const friend = createFriend<Seen>(saved?.friend ?? FIRST, {
     ground: (who) => groundFor(who), route, figure: (g) => heroes[other(who)](g, gun.guns), open: clear,
-    hit: ({ one }, from) => { const { x, y, z } = one.head, dx = x - from.x, dz = z - from.z, L = Math.hypot(dx, dz) || 1, { damage, push, shove } = MELEE[friend.mind.weapon]; effects.body({ x, y: y - 0.25, z }); if (Math.hypot(player.x - from.x, player.z - from.z) < 30) sounds.cut(); horde.hurt({ one, head: false }, damage, from, { at: { x, y: y - 0.15, z }, d: { x: dx / L, y: 0.1, z: dz / L }, push }, shove); },
+    body: (what) => { const one = horde.all.find((k) => k === what); if (!one?.here || !one.doll || !one.holds || friend.mind.pack.stacks.length >= THEIRS) return null; const { x, z } = one.doll.at('waist'), c = { what: one, at: { x, z }, stand: { x, z }, reach: 0.9 }; if (route.clear(friend.walker, c.stand)) return c; const by = goBy(friend.walker, c.stand, (a, b) => route.clear(a, b)); return by && { ...c, by }; },
+    hit: ({ one }, from) => { const { x, y, z } = one.head, dx = x - from.x, dz = z - from.z, L = Math.hypot(dx, dz) || 1, { damage, push, shove } = MELEE[friend.mind.weapon]; effects.body({ x, y: y - 0.25, z }); if (Math.hypot(player.x - from.x, player.z - from.z) < 30) sounds.cut(); if (horde.hurt({ one, head: false }, damage, from, { at: { x, y: y - 0.15, z }, d: { x: dx / L, y: 0.1, z: dz / L }, push }, shove)) friend.killed(one); },
     hours: () => land.clock.hours,
     next: (from, not) => {
       if (friend.mind.pack.stacks.length >= THEIRS) return null;
@@ -910,8 +905,14 @@ async function main() {
     },
     searched: () => say2(friend.mind.pack.stacks.length >= THEIRS ? `${NAME}'s pack is full` : `${NAME} sees nothing else to search here`),
     visit: (places) => {
-      const { mind, walker: w } = friend, { health: h, seen } = dangers(mind.health, places, Math.random), got: Stack[] = []; mind.health = h;
-      for (const p of pickPlaces(unsearched(), w, player, seen)) { unlid(p.place); const t = theyTake(inIt(p.place)); looked.set(called(p.place), t.left); unlid(p.place); got.push(...t.got); }
+      const { mind, walker: w } = friend, want = mind.trip?.want, { health: h, seen } = dangers(mind.health, places, Math.random), got: Stack[] = []; mind.health = h;
+      if (want) { // only what you asked for: the rest stays where it is, for you
+        for (const p of pickPlaces(placesFor(want), w, player, seen)) {
+          const key = called(p.place), fresh = !looked.has(key), stock = [...inIt(p.place)]; if (fresh && !stock.some((s) => wanted_(want, s.id))) { const more = turnedUp(want, mind.missed === want && !got.length, hard().finds, Math.random); if (more) stock.push(more); }
+          const t = theyTake(stock.filter((s) => wanted_(want, s.id))); looked.set(key, [...t.left, ...stock.filter((s) => !wanted_(want, s.id))]); unlid(p.place); got.push(...t.got); if (got.length && 'one' in WANTS[want]) break;
+        }
+        if (got.length) { if (mind.missed === want) mind.missed = undefined; } else if (seen) mind.missed = want;
+      } else for (const p of pickPlaces(unsearched(), w, player, seen)) { unlid(p.place); const t = theyTake(inIt(p.place)); looked.set(called(p.place), t.left); unlid(p.place); got.push(...t.got); }
       say2(`${NAME} is on the way back`); return sum(got);
     },
     back: (got) => say2(`${NAME} is back${friend.mind.health < 60 ? ', hurt,' : ''} ${got.length ? `with: ${got.map(told).join(', ')}` : 'and found nothing'}`),
@@ -1086,11 +1087,11 @@ async function main() {
   const tapped = new Set<Action>(), stays = { aim: false, lean: 0 };
   const on = (a: Action) => settings.binds[a].some((c) => c !== '' && keys.has(c)) || presses.held.has(a);
   let placed = START;
-  const release = () => { pressing.drop(); talk = null; keys.clear(); tapped.clear(); stays.aim = false; stays.lean = 0; };
+  const release = () => { pressing.drop(); keys.clear(); tapped.clear(); stays.aim = false; stays.lean = 0; };
   /** Starts and stops building. */
   const building = () => {
     if (built!.on) return built!.close();
-    if (ride || fly || down || asleep || fitting || talk || using.now) return;
+    if (ride || fly || down || asleep || fitting || using.now) return;
     if (carry) return say2(`Set the ${NATURE[carry.kind].name} down first`);
     if (!built!.free && !pack.count('hammer')) return say2('You need a hammer to build');
     built!.open(player.yaw); stays.aim = false; stays.lean = 0;
@@ -1102,20 +1103,14 @@ async function main() {
     else if (a === 'leanLeft' || (a === 'melee' && !code)) b.skin(); else if (a === 'leanRight' || (a === 'heal' && !code)) b.paint(); else return a === 'bash' || a === 'melee' || a === 'pistol' || a === 'shotgun';
     return true;
   };
-  const press = (code: string) => { if (built!.on && /^Digit[1-8]$/.test(code)) return built!.choose(KINDS[Number(code.slice(5)) - 1]); if (talk && /^Digit[1-9]$/.test(code)) return tell(Number(code.slice(5)) - 1); const a = actionOf(settings.binds, code); if (a) does(a, code); };
+  const press = (code: string) => { if (built!.on && /^Digit[1-8]$/.test(code)) return built!.choose(KINDS[Number(code.slice(5)) - 1]); const a = actionOf(settings.binds, code); if (a) does(a, code); };
   /** `code`: the key it came from, or nothing from a controller. */
   const does = (a: Action, code = '') => {
     if (a === 'build') return building();
     if (builds(a, code)) return;
     tapped.add(a);
     if (fitting) return; // the vehicle menu has the keys
-    if (talk) { // its own keys; walking, looking and everything else go on
-      talk.idle = 0;
-      if (a === 'swap' || (a === 'call' && !code)) { talk.at = step(talk.at, a === 'call' || code === 'WheelUp' ? -1 : 1, talkRows(mateNow_()).length); return; }
-      if (a === 'search') return tell(talk.at);
-      if (a === 'call' || (a === 'leanRight' && !code)) { talk = null; return; }
-      if (a === 'fire') talk = null;
-    }
+    if (a === 'fire' && calmMate()) return openMate(); // a click on them, not a shot past them
     if (a === 'leanRight' && ride) return getOut();
     if (a === 'swap' && ride?.wiring) return;
     if (a === 'crouch' && ride) return code ? swapView() : nextView();
@@ -1130,7 +1125,7 @@ async function main() {
     if (a === 'melee') { if (pack.blades().length) wants.pick = a; else say2('No knife or hatchet yet'); }
     if (a === 'aim') stays.aim = !stays.aim;
     if (a === 'leanLeft' || a === 'leanRight') { const way = a === 'leanLeft' ? -1 : 1; stays.lean = stays.lean === way ? 0 : way; }
-    if (a === 'search') { if (code && !using.now && atFriend()?.key === 'friend') pressing.start(a); else search(); }
+    if (a === 'search') search();
     if (a === 'heal') patch();
     if (a === 'eat' || a === 'medicine') patch(a);
     if (a === 'make') bedroll();
@@ -1147,8 +1142,8 @@ async function main() {
     if (writing(e.target) && e.code !== 'Tab') return; // a label
     if (settings.binds.speed.includes(e.code) && e.code) { e.preventDefault(); if (!e.repeat) meter.test(); return; }
     if (!playing()) { // the key that opened your pack or the map shuts it, and so does Esc
-      const a = actionOf(settings.binds, e.code), own = (a === 'pack' && menu.at === 'gear') || ((a === 'pack' || a === 'search') && menu.at === 'stash' && opened !== null) || (a === 'map' && menu.at === 'map');
-      if (menu.started && !e.repeat && !e.defaultPrevented && !e.ctrlKey && !e.altKey && !e.metaKey && (own || (keyed && e.code === 'Escape'))) { e.preventDefault(); enter(); }
+      const a = actionOf(settings.binds, e.code), own = (a === 'pack' && menu.at === 'gear') || ((a === 'pack' || a === 'search' || (a === 'call' && opened === 'mate')) && atOpened()) || (a === 'map' && menu.at === 'map');
+      if (menu.started && !e.repeat && !e.defaultPrevented && !e.ctrlKey && !e.altKey && !e.metaKey && (own || ((keyed || document.fullscreenElement) && e.code === 'Escape'))) { e.preventDefault(); enter(); }
       else if (menu.started && !e.repeat && !e.defaultPrevented && (a === 'pack' || a === 'map') && ['map', 'gear', 'stash', 'mate'].includes(menu.at ?? '')) { e.preventDefault(); menu.turn(a === 'pack' ? 'gear' : 'map'); }
       return;
     }
@@ -1181,6 +1176,8 @@ async function main() {
   document.addEventListener('pointerlockchange', () => { if (!locked()) padIn = false; shift(); });
   /** The menu came up by the key for your pack or the map. */
   let keyed = false;
+  /** The page is up that you opened by going to something. */
+  const atOpened = () => opened !== null && menu.at === (opened === 'mate' ? 'mate' : 'stash');
   const pause = () => { padIn = false; if (locked()) document.exitPointerLock(); shift(); };
   const wake = () => { void ambience.resume(); sounds.wake(); carSounds.wake(); };
   const byHand = (pad: boolean, sony = hands.sony) => { if (pad === hands.pad && sony === hands.sony) return; Object.assign(hands, { pad, sony }); settings.maker(sony); menu.hands(pad ? (b) => padName(b, sony) : null); };
@@ -1190,7 +1187,7 @@ async function main() {
   let last_ = -1, buzzer: GamepadHapticActuator | null = null;
   const shake = (strong: number, weak: number, ms: number) => { if (!buzzer || !hands.pad || settings.ways.shake === 'off' || !playing()) return; try { void buzzer.playEffect('dual-rumble', { duration: ms, startDelay: 0, strongMagnitude: Math.min(1, strong), weakMagnitude: Math.min(1, weak) })?.catch(() => {}); } catch { /* this one cannot */ } };
   /** The buttons as they are now: on foot, aiming, at the wheel, under it, or at the vehicle menu. */
-  const usual_ = () => (fitting ? FIT : ride ? (ride.wiring ? WIRES : settings.pad.truck) : on('aim') ? atEye(settings.pad.foot) : settings.pad.foot), binds = () => (talk ? talking(usual_()) : usual_()), seatOf = () => (talk ? 'talk' : fitting ? 'fit' : ride ? (ride.wiring ? 'wires' : 'truck') : 'foot');
+  const usual_ = () => (fitting ? FIT : ride ? (ride.wiring ? WIRES : settings.pad.truck) : on('aim') ? atEye(settings.pad.foot) : settings.pad.foot), binds = usual_, seatOf = () => (fitting ? 'fit' : ride ? (ride.wiring ? 'wires' : 'truck') : 'foot');
   const padding = (dt: number, now: number) => {
     now_ = now;
     const p = choose(navigator.getGamepads?.() ?? [], last_);
@@ -1204,7 +1201,7 @@ async function main() {
       const all = presses.fresh(down).filter((b) => !/^(Up|Down|Left|Right)$/.test(b)), way = steps.update(dt, sticks); if (way) all.push(way);
       if (wants === 'key') { if (all.length) settings.stop(); return; }
       if (Math.hypot(sticks.look.x, sticks.look.y) > 0.2) menu.stick(sticks.look.x * 900 * dt, sticks.look.y * 900 * dt);
-      viaPad = true; for (const b of all) if (b === (settings.pad.foot.pack?.[0] ?? '') && (menu.at === 'gear' || (menu.at === 'stash' && opened !== null))) enter(); else menu.button(b); viaPad = false;
+      viaPad = true; for (const b of all) if (b === (settings.pad.foot.pack?.[0] ?? '') && (menu.at === 'gear' || atOpened())) enter(); else menu.button(b); viaPad = false;
       if (settings.wants()) presses.spend(down);
       return;
     }
@@ -1218,7 +1215,7 @@ async function main() {
     }
     if (dash && !on('run') && (sticks.move.y > -0.5 || on('aim') || on('fire') || tapped.has('crouch') || tapped.has('crawl'))) dash = false;
     // looking round
-    const { ways } = settings, foot = (seat === 'foot' || (seat === 'talk' && !ride)) && !fly; let help = 1;
+    const { ways } = settings, foot = seat === 'foot' && !fly; let help = 1;
     if (foot && ways.help === 'on' && isGun(arms.id) && (sticks.look.x || sticks.look.y)) {
       let near: Vec | null = null;
       for (const one of horde.all) { if (!one.here || one.mind.state === 'dead') continue; const x = one.head.x - camera.position.x, y = one.head.y - 0.3 - camera.position.y, z = one.head.z - camera.position.z, far = Math.hypot(x, y, z) || 1, h = helpAt(Math.acos(Math.min(1, (x * ahead.x + y * ahead.y + z * ahead.z) / far)), far); if (h < help) { help = h; near = one.head; } }
@@ -1252,7 +1249,7 @@ async function main() {
   /** Something left your pack: if it was in your hand, the pistol takes its place. */
   const letGo = () => { if (!isGun(arms.id) && !pack.count(arms.id)) arms.id = 'pistol'; sounds.scuff(); };
   menu.fill('stash', createCardPage($('stash'), () => {
-    const s = mine_(), near = nearestHome(homes, insides, player), box = opened === 'house' ? null : opened ?? boxHere(), kept = box?.pack ?? (s && homes.get(homeKey(s))!);
+    const s = mine_(), near = nearestHome(homes, insides, player), box = opened === 'house' ? null : opened === 'mate' ? boxHere() : opened ?? boxHere(), kept = box?.pack ?? (s && homes.get(homeKey(s))!);
     if (!kept) return { title: near ? homeName(near) : 'Nothing to open here', text: `${near ? `Your things are safe there, ${whereTo(player, heart(near))}. Go inside to get at them. ` : 'Shut the doors of a house and sleep there until morning. Then it is yours, and its cupboards keep your things. '}You can also make storage boxes on the Pack tab, and put them wherever you like.`, facts: [], groups: [] };
     const moved = (n: number, did: string, none: string) => { if (!n) return none; letGo(); return `${did} ${n} ${n === 1 ? 'thing' : 'things'}`; };
     return { title: box ? boxName(box) : homeName(s!), text: 'What you keep here stays here when you die.', facts: [],
@@ -1271,13 +1268,15 @@ async function main() {
   }, thumbs));
   menu.fill('mate', createCardPage($('mate'), () => { const { mind } = friend, blades = mind.pack.blades(), far = Math.round(Math.hypot(friend.walker.x - player.x, friend.walker.z - player.z));
     if (!mind.met) return { title: 'Nobody yet', text: `Somebody is waiting ${HERE === 'concrete' ? 'near the old bridge' : 'by the highway where you came in'}. Walk up to them and ask them to come along.`, facts: [], groups: [] };
-    return { title: NAME, text: '', facts: [['Health', mind.down !== null ? 'Down, needs help' : `${Math.round(mind.health)}%`], ['Where', friend.aboard ? 'In the truck with you' : mind.trip ? `Out looking, back about ${clockText(mind.trip.back % 24)}` : friend.trek ? 'On the way to you' : `${far} m away`]], groups: [
-      ...(mind.trip ? [{ name: 'Orders', acts: [{ label: 'Come back now', act: order }] }] : [{ name: 'Orders', acts: [{ label: 'Follow me', on: mind.order === 'follow' && !mind.looking, act: () => (mind.order === 'follow' && !mind.looking ? `${NAME} already follows you` : order()) }, { label: 'Wait here', on: mind.order === 'wait', act: () => (mind.order === 'wait' ? `${NAME} already waits` : order()) }, ...(friend.aboard || friend.trek ? [] : [{ label: 'Search near here', on: mind.looking, act: searchNear }, { label: 'Go out for supplies', act: goOut }]), ...(withMe() ? [{ label: 'Give me what you can spare', act: giveMe }] : [])] }]),
-      { name: 'With the dead', acts: MANNERS.map((m) => ({ label: m[0].toUpperCase() + m.slice(1), on: mind.manner === m, act: () => { mind.manner = m; return `${NAME} ${MANNER[m].told}`; } })) },
+    const home = !mind.trip && !friend.aboard && !friend.trek && mind.down === null;
+    return { title: NAME, text: '', actsFirst: true, facts: [['Health', `${Math.round(mind.health)}%`], ['Doing', doing(mateNow_())], ...(friend.aboard || friend.trek ? [] : [['Where', far < 3 ? 'Right here' : `${far} m away`] as [string, string]]), ['Fights with', MELEE[mind.weapon].name], ['Carries', `${mind.pack.stacks.length} of ${mind.pack.places} places`]], groups: mind.down !== null ? [] : [
+      { name: 'Orders', acts: mind.trip ? [{ label: 'Come back now', act: order }] : [{ label: 'Follow me', on: mind.order === 'follow' && !mind.looking, act: () => (mind.order === 'follow' && !mind.looking ? `${NAME} already follows you` : order()) }, { label: 'Wait here', on: mind.order === 'wait' && !mind.looking, act: () => { if (mind.order === 'wait' && !mind.looking) return `${NAME} already waits`; if (mind.looking) { mind.looking = false; mind.order = 'follow'; } return order(); } }, ...(home ? [{ label: 'Search near here', on: mind.looking, act: searchNear }] : []), ...(withMe() ? [{ label: 'Give me what you can spare', act: giveMe }] : [])] },
+      ...(home ? [{ name: 'Go out and look for', acts: [{ label: 'Anything useful', act: () => goOut() }, ...WANT_IDS.map((w) => ({ label: WANTS[w].name, act: () => goOut(w) }))] }] : []),
+      { name: 'With the dead', acts: MANNERS.map((m) => ({ label: MANNER[m].say[0].toUpperCase() + MANNER[m].say.slice(1), on: mind.manner === m, act: () => { mind.manner = m; return `${NAME} ${MANNER[m].told}`; } })) },
       ...(blades.length > 1 ? [{ name: 'Fights with', acts: blades.map((b) => ({ label: MELEE[b].name, on: mind.weapon === b, act: () => (mind.wield(b) ? `${NAME} has the ${MELEE[b].name.toLowerCase()} ready` : `${NAME} is in the middle of a swing`) })) }] : []),
     ], trade: { keys: { eat: keyFor('eat'), medicine: keyFor('medicine') }, shut: mind.down !== null ? `Help ${NAME} up first, then you can hand things over.` : friend.aboard || (!friend.trek && far <= 4) ? '' : `Get closer to ${NAME} to see their pack and hand things over.`, packs: [
-      { name: 'Your pack', stacks: pack.stacks, places: PLACES, give: (i, all) => { const s = pack.stacks[i], n = hand(pack, mind.pack, i, all); if (!n) return `${NAME}'s pack is full`; if (!isGun(arms.id) && !pack.count(arms.id)) arms.id = 'pistol'; sounds.scuff(); return `${NAME} takes: ${told({ id: s.id, n })}`; } },
-      { name: `${NAME}'s pack`, stacks: mind.pack.stacks, places: mind.pack.places, give: (i, all) => { const s = mind.pack.stacks[i]; if (!mind.parts(s.id)) return `${NAME} keeps one thing to fight with. Give them another blade first`; const n = hand(mind.pack, pack, i, all); if (!n) return 'Your pack is full'; sounds.scuff(); return `You take: ${told({ id: s.id, n })}`; } },
+      { name: 'Your pack', stacks: pack.stacks, places: PLACES, sort: (how) => sort(pack, how), give: (i, all) => { const s = pack.stacks[i], n = hand(pack, mind.pack, i, all); if (!n) return `${NAME}'s pack is full`; if (!isGun(arms.id) && !pack.count(arms.id)) arms.id = 'pistol'; sounds.scuff(); return `${NAME} takes: ${told({ id: s.id, n })}`; } },
+      { name: `${NAME}'s pack`, stacks: mind.pack.stacks, places: mind.pack.places, sort: (how) => sort(mind.pack, how), give: (i, all) => { const s = mind.pack.stacks[i]; if (!mind.parts(s.id)) return `${NAME} keeps one thing to fight with. Give them another blade first`; const n = hand(mind.pack, pack, i, all); if (!n) return 'Your pack is full'; sounds.scuff(); return `You take: ${told({ id: s.id, n })}`; } },
     ] } }; }, thumbs));
   if (TESTING) {
     const land_ = (x: number, z: number, yaw: number, name: string) => { fly = null; closeFit(); if (ride) friend.out(ride.t.car); quit(); const spot = push(x, z, BODY) ?? { x, z }; player.place(spot.x, spot.z, yaw, 0); look(); camera.getWorldDirection(ahead); meet(); horde.begin(you); sign(name); enter(); };

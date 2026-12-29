@@ -1,25 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { Hold, step, talkHead, talkRows, talkTips, type Now } from '../src/friend/talk';
+import { Hold, doing, type Now } from '../src/friend/talk';
 
-const now: Now = { order: 'follow', manner: 'protective', health: 100, aboard: false, trek: false };
-describe('the companion menu', () => {
-  it('offers the order they are not on, and marks how they fight now', () => {
-    expect(talkRows(now)[0].say).toBe('Wait here'); expect(talkRows({ ...now, order: 'wait' })[0].say).toBe('Follow me'); expect(talkRows({ ...now, aboard: true })[0].say).toBe('Get out and wait here');
-    expect(talkRows(now).filter((r) => r.now).map((r) => r.does)).toEqual(['protective']);
-    expect(talkRows({ ...now, trek: true }).some((r) => r.does === 'order')).toBe(false);
+const now: Now = { order: 'follow', down: false, aboard: false, trek: false, trip: null, back: '', looking: false, robbing: false };
+describe('what the companion is doing', () => {
+  it('is said in a few words, the most pressing first', () => {
+    const trip = { went: 1, back: 2, places: 3 };
+    expect(doing(now)).toBe('Following you'); expect(doing({ ...now, order: 'wait' })).toBe('Waiting'); expect(doing({ ...now, looking: true, robbing: true })).toBe('Searching near here'); expect(doing({ ...now, robbing: true })).toBe('Going through a body');
+    expect(doing({ ...now, trek: true, trip, back: '14:00' })).toBe('Out looking for supplies, back about 14:00'); expect(doing({ ...now, trip: { ...trip, want: 'hammer' }, back: '14:00' })).toBe('Out looking for a hammer, back about 14:00'); expect(doing({ ...now, down: true, trip })).toMatch(/^Down/);
   });
-  it('sends them to look for things only when they can go', () => {
-    const does = (n: Partial<Now>) => talkRows({ ...now, ...n }).map((r) => r.does); expect(does({})).toEqual(expect.arrayContaining(['near', 'trip'])); expect(does({ spare: true })).toContain('give');
-    expect(does({ aboard: true })).not.toContain('trip'); expect(does({ trek: true, away: '14:00' })).toEqual(['order']); expect(talkRows({ ...now, away: '14:00' })[0].say).toBe('Come back now'); expect(talkRows({ ...now, looking: true })[0].say).toBe('Follow me');
-    expect(talkHead({ ...now, trek: true, away: '14:00' }, 'Wes').more).toBe('Out looking, back about 14:00');
-  });
-  it('says how they are', () => { expect(talkHead(now, 'Wes').more).toBe('Following you, not hurt'); expect(talkHead({ ...now, order: 'wait', health: 41.6 }, 'Wes').more).toBe('Waiting, 42% health'); });
-  it('numbers the choices for a keyboard only, and leaves out a key that is not set', () => {
-    const rows = talkRows(now), keys = talkTips(rows, 1, { pick: 'G', move: 'Wheel', shut: 'J', numbers: true }), pad = talkTips(rows, 0, { pick: 'A', move: '', shut: 'B', numbers: false });
-    expect(keys.map((t) => t.key)).toEqual(['1', '2', '3', '4', '5', '6', '7', 'Wheel', 'G', 'J']); expect(keys.findIndex((t) => t.on)).toBe(1);
-    expect(pad.map((t) => t.key)).toEqual(['', '', '', '', '', '', '', 'A', 'B']);
-  });
-  it('goes round', () => { expect(step(3, 1, 4)).toBe(0); expect(step(0, -1, 4)).toBe(3); });
 });
 describe('a tap or a hold', () => {
   it('waits to see which, and says it once', () => {

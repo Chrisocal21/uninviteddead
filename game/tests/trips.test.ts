@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { LEAST, cutShort, dangers, extra, giveOver, goBy, pickPlaces, plan, sum, tripOf } from '../src/friend/trips';
-import { Pack } from '../src/loot/loot';
+import { WANTS, WANT_IDS, couldHold, fits, turnedUp, LEAST, cutShort, dangers, extra, giveOver, goBy, pickPlaces, plan, sum, tripOf } from '../src/friend/trips';
+import { Pack, SPOTS } from '../src/loot/loot';
+import { FIRST, keptOf } from '../src/friend/companion';
 import { CLUTTER } from '../src/world/concrete';
 import { carPlaces, carSpots } from '../src/world/clutter';
 import { chestBy, chestPlaces } from '../src/world/camps';
@@ -28,5 +29,19 @@ describe('a trip for supplies', () => {
     for (const c of cars) for (const s of c.stands) { const got = by(facing(s, c.at)); if (got) expect(got.car === c.place.car ? got.spot : c.place.spot).toBe(c.place.spot); }
     expect(cars.filter((c) => by(facing(c.stands[0], c.at))?.car === c.place.car).length / cars.length).toBeGreaterThan(0.9);
     for (const c of chestPlaces()) expect(chestBy(facing(c.stands[0], c.at))).toBe(c.place);
+  });
+});
+
+describe('sent for one thing', () => {
+  it('every wish can be had somewhere, and only looks where it could be', () => {
+    const spots = Object.keys(SPOTS) as (keyof typeof SPOTS)[]; for (const w of WANT_IDS) expect(spots.some((s) => couldHold(w, s))).toBe(true);
+    expect(couldHold('rounds', 'fridge')).toBe(false); expect(couldHold('drinks', 'fridge')).toBe(true); expect(couldHold('drinks', 'fridge', [])).toBe(false); expect(couldHold('rounds', 'fridge', [{ id: 'rounds', n: 2 }])).toBe(true);
+  });
+  it('turns up what was asked for, sometimes, and always after coming back without', () => {
+    for (const w of WANT_IDS) { expect(turnedUp(w, false, 1, () => 0.99)).toBeNull(); for (const r of [0, 0.5, 0.999]) { const s = turnedUp(w, true, 1, () => r)!; expect(fits(w, s.id)).toBe(true); expect(s.n).toBeGreaterThan(0); if ('one' in WANTS[w]) expect(s.n).toBe(1); } }
+  });
+  it('is remembered when called back and in a save, and nonsense is not', () => {
+    const t = plan(10, 6, 60, 'hammer'); expect(cutShort(t, 11).want).toBe('hammer'); expect(tripOf(JSON.parse(JSON.stringify(t)))).toEqual(t); expect(tripOf({ ...t, want: 'gold' })!.want).toBeUndefined();
+    const k = keptOf({ x: 1, z: 2, missed: 'nails' }, FIRST, 800); expect(k.missed).toBe('nails'); expect(keptOf({ x: 1, z: 2, missed: 7 }, FIRST, 800).missed).toBeUndefined();
   });
 });
