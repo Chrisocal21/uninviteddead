@@ -17,7 +17,7 @@ export class Rig {
   readonly bones: Record<Joint, THREE.Object3D>;
   /** The bones as the clips left them. */
   private plain: THREE.Quaternion[] = []; private seat = new THREE.Vector3();
-  constructor(body: THREE.Object3D) { this.bones = Object.fromEntries([...JOINTS, ...ENDS].map((k) => { const o = body.getObjectByName(`mixamorig${k}`) ?? body.getObjectByName(`mixamorig:${k}`); if (!o) throw new Error(`this body has no ${k}`); return [k, o]; })) as Rig['bones']; }
+  constructor(body: THREE.Object3D) { this.bones = Object.fromEntries([...JOINTS, ...ENDS].map((k) => { const o = [k, k.replace('Middle4', 'Middle3')].flatMap((n) => [`mixamorig${n}`, `mixamorig:${n}`]).map((n) => body.getObjectByName(n)).find((b) => b); if (!o) throw new Error(`this body has no ${k}`); return [k, o]; })) as Rig['bones']; }
 
   keep() { JOINTS.forEach((k, i) => { (this.plain[i] ??= new THREE.Quaternion()).copy(this.bones[k].quaternion); }); this.seat.copy(this.bones.Hips.position); }
   /** Take everything off again. The clips only write a bone when it changes, so this comes before each of their updates. */

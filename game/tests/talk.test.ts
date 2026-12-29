@@ -11,9 +11,9 @@ describe('the companion menu', () => {
   it('sends them to look for things only when they can go', () => {
     const does = (n: Partial<Now>) => talkRows({ ...now, ...n }).map((r) => r.does); expect(does({})).toEqual(expect.arrayContaining(['near', 'trip'])); expect(does({ spare: true })).toContain('give');
     expect(does({ aboard: true })).not.toContain('trip'); expect(does({ trek: true, away: '14:00' })).toEqual(['order']); expect(talkRows({ ...now, away: '14:00' })[0].say).toBe('Come back now'); expect(talkRows({ ...now, looking: true })[0].say).toBe('Follow me');
-    expect(talkHead({ ...now, trek: true, away: '14:00' }).more).toBe('Out looking, back about 14:00');
+    expect(talkHead({ ...now, trek: true, away: '14:00' }, 'Wes').more).toBe('Out looking, back about 14:00');
   });
-  it('says how they are', () => { expect(talkHead(now).more).toBe('Following you, not hurt'); expect(talkHead({ ...now, order: 'wait', health: 41.6 }).more).toBe('Waiting, 42% health'); });
+  it('says how they are', () => { expect(talkHead(now, 'Wes').more).toBe('Following you, not hurt'); expect(talkHead({ ...now, order: 'wait', health: 41.6 }, 'Wes').more).toBe('Waiting, 42% health'); });
   it('numbers the choices for a keyboard only, and leaves out a key that is not set', () => {
     const rows = talkRows(now), keys = talkTips(rows, 1, { pick: 'G', move: 'Wheel', shut: 'J', numbers: true }), pad = talkTips(rows, 0, { pick: 'A', move: '', shut: 'B', numbers: false });
     expect(keys.map((t) => t.key)).toEqual(['1', '2', '3', '4', '5', '6', '7', 'Wheel', 'G', 'J']); expect(keys.findIndex((t) => t.on)).toBe(1);

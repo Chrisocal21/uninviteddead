@@ -1,7 +1,7 @@
 # UNINVITED DEAD — Character selection, companions and survivor communities
 Probably Fine Studios / The Forge — December 28, 2026
 
-**Status: future design direction from Chris; parked.** This is a design handoff, not implementation permission or a new active task. Claude is working on the approved HUD. Do not change the phase tracker or start companion, character-selection, fishing, community or multiplayer code until Chris explicitly schedules it.
+**Status: partly replaced, Dec 28, 2026.** You pick one of two heroes, and the other is your companion from the start (H.23 in the phase tracker). The stranger you recruit first, below, no longer applies. The rest is still a future design direction from Chris, and parked. This is a design handoff, not implementation permission.
 
 ## Core direction from Chris
 

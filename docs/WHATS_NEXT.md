@@ -38,13 +38,13 @@ Chris asked for these on Dec 28, 2026: small things that move the game or the te
 
 **What Chris asked for:** one companion, to test the actions. They follow the player around. The player can set them up like a thrall in Conan, and give them jobs: farm, hunt, fish, loot and so on. When they run off on a looting trip they gear themselves up and bring back things you need.
 
-This changes "parked" to "wanted soon" for the first step of the [companion handoff](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md). Its rules still count: one companion at a time, and they cannot make supplies from nothing. The rest of that file (choosing a survivor, relationships, communities) stays parked.
+This changes "parked" to "wanted soon" for the first step of the [companion handoff](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md). Its rules still count: one companion at a time, and they cannot make supplies from nothing. Choosing who you play is now wanted too (H.23). Relationships and communities stay parked.
 
 - **First step, built Dec 28, 2026:** follow, wait here, come back. They keep up, get around walls, stay out of doorways, and ride in the truck. The Passive, Protective and Aggressive settings come with it.
 - **Second step:** a loot trip. They leave, are really gone for some game hours, and come back with a few things. They keep what they need (a weapon, a coat, food) and give you the rest. They have a pack of their own you can open.
 - **Third step:** jobs that already work for the player: water and pick the garden, hunt and bring the animal back. Fishing waits until there is fishing.
 - **Body:** the people Chris already made in Meshy, to begin with. No new art needed to start.
-- **To decide with Chris:** a name (Wes is a stand-in), and whether going down works the way he likes it: help them up, or they get up alone after 50 seconds
+- **Decided Dec 28, 2026:** the companion is whichever of the two heroes you did not pick (H.23), and never dies.
 
 ### The companion at the wheel (H.15)
 

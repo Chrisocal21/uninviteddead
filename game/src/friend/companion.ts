@@ -5,8 +5,6 @@ import { ITEMS, Pack, item, type ItemId, type Stack } from '../loot/loot';
 import type { Pt } from '../land/valley/types';
 import { tripOf, type Trip } from './trips';
 
-/** Stands in until Chris names the first one. */
-export const NAME = 'Wes';
 export type Order = 'follow' | 'wait';
 export const MANNERS = ['passive', 'protective', 'aggressive'] as const;
 export type Manner = (typeof MANNERS)[number];

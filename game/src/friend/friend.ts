@@ -36,7 +36,8 @@ export type FriendOptions<F extends Foe> = {
 };
 
 export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
-  const mind = new Companion<F>(kept), ground = o.ground(() => walker), walker: Walker = new Walker(ground), figure = o.figure(ground), { object } = figure;
+  const mind = new Companion<F>(kept), ground = o.ground(() => walker), walker: Walker = new Walker(ground), first = o.figure(ground);
+  let figure = first;
   /** In the truck, or walking somewhere you cannot see. */
   let aboard = false, trek = false, stuck = 0, wasUp = true, strafed = 0, swinging = false, behind: Way | null = null;
   let chore: (Chore & { t: number; on: number }) | null = null, got: Stack[] | null = null, away = mind.trip !== null, leaving = 0, heading: Pt | null = null;
@@ -78,7 +79,7 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
   const out = (at: Pt | null, yaw: number) => { aboard = false; const p = at ?? o.beside(); if (p) walker.place(p.x, p.z, yaw); };
 
   return {
-    mind, walker, object,
+    mind, walker, get object() { return figure.object; }, /** Another body for them. */ wear(body: Figure) { body.object.visible = false; figure = body; },
     get aboard() { return aboard; }, get trek() { return trek || away; }, /** Out on a trip, and out of sight. */ get away() { return away; },
     /** Off to look for supplies. */
     send(trip: Trip) { mind.trip = trip; mind.order = 'follow'; mind.looking = false; chore = null; leaving = 0; heading = null; },
@@ -93,14 +94,14 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
     update(dt: number, you: You, foes: F[], truck: Truck | null) {
       if (aboard && truck) { // sitting there
         const p = onCar(truck.car, SEAT.x, SEAT.z); Object.assign(walker, { x: p.x, z: p.z, y: truck.object.position.y, yaw: truck.car.yaw + Math.PI, speed: 0 });
-        object.visible = true; figure.sit(truck.object, SEAT, dt); return;
+        figure.object.visible = true; figure.sit(truck.object, SEAT, dt); return;
       }
       if (away) {
-        object.visible = false; if (o.hours() < mind.trip!.back) return;
-        got = o.visit(mind.trip!.places); mind.trip = null; away = false; trek = true;
+        figure.object.visible = false; if (mind.trip && o.hours() < mind.trip.back) return;
+        got = o.visit(mind.trip?.places ?? 0); mind.trip = null; away = false; trek = true;
       }
       if (trek) {
-        object.visible = false;
+        figure.object.visible = false;
         if (mind.order === 'wait') { trek = false; return; }
         const d = gap(you) || 1;
         if (d > TURNS_UP) { const k = Math.min(d, TREK * dt) / d; walker.x += (you.x - walker.x) * k; walker.z += (you.z - walker.z) * k; } else if (!truck || truck.speed < 4) turnUp(you);
@@ -139,14 +140,14 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
         // too far behind, or no way through: they come round by a way you do not see
         if (mind.trip && wasUp && !mind.after) {
           const ahead = -(walker.x - you.x) * Math.sin(you.yaw) - (walker.z - you.z) * Math.cos(you.yaw) > 0.3 * d;
-          if ((d > 12 && (!ahead || !o.open(you.eye, eye()))) || d > 60 || leaving > 25) { away = true; stuck = 0; object.visible = false; }
-          else if (object.visible = d < DRAWN) figure.update(state(), dt);
+          if ((d > 12 && (!ahead || !o.open(you.eye, eye()))) || d > 60 || leaving > 25) { away = true; stuck = 0; figure.object.visible = false; }
+          else if (figure.object.visible = d < DRAWN) figure.update(state(), dt);
           return;
         }
-        if (!job && mind.order === 'follow' && !you.down && (d > LOST || stuck > 5) && !(d < 60 && o.open(you.eye, eye()))) { trek = true; stuck = 0; object.visible = false; return; }
+        if (!job && mind.order === 'follow' && !you.down && (d > LOST || stuck > 5) && !(d < 60 && o.open(you.eye, eye()))) { trek = true; stuck = 0; figure.object.visible = false; return; }
       } else walker.speed = 0;
-      object.visible = d < DRAWN;
-      if (object.visible) figure.update(state(), dt);
+      figure.object.visible = d < DRAWN;
+      if (figure.object.visible) figure.update(state(), dt);
     },
     keep(): Kept { return { x: walker.x, z: walker.z, yaw: walker.yaw, health: Math.max(1, mind.health), order: mind.order, manner: mind.manner, met: mind.met, pack: mind.pack.stacks.map((s) => ({ ...s })), weapon: mind.weapon, trip: mind.trip }; },
   };
