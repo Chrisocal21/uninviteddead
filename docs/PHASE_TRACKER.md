@@ -258,7 +258,15 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
 - A 3D model of the land on a survival map, with a switch that shows where the game could grow (Chris, Dec 28, 2026). Notes in [WHATS_NEXT.md](WHATS_NEXT.md). Covers 5.6.
 - [ ] Chris has seen it
 - **Built Dec 28, 2026:** the map fills the whole window. A button, Where it could grow, shows the real land from the islands to Ross Lake with seven areas outlined. Choose one to go to it and read what it would bring. Not drawn in 3D yet, and no marker you can place yet.
-- The areas are ideas (`game/src/menu/region.ts`). Chris picks which comes first (M.4). The picture is made by `tools/map/region.py`.
+- The areas are ideas (`game/src/menu/region.ts`). Chris picks which comes first (M.4). Facts, distances and building counts for every place are in [LAND.md](LAND.md). The picture is made by `tools/map/region.py`.
+
+### [ ] M.7 Trace the town properly
+Asked for by Chris, Dec 28, 2026: mapping software to trace every building better before opening more of them, and landmarks. Not started. Waits for his yes.
+- [ ] A tracing page that runs on localhost: the aerial photo and the shape of the land, with today's outlines on top. Drag corners, add or delete a building, draw roads and fences.
+- [ ] For each building: what sort it is, floors, roof, which sides have doors, whether you can go in, and whether it is a landmark
+- [ ] It saves a file that `tools/map/bake.py` reads, so nothing is copied by hand
+- [ ] Landmarks with a look of their own: cement silos, theatre, school, dam if it is inside the square. List in [LAND.md](LAND.md).
+- Claude recommends our own page over QGIS (free, open source): QGIS does more, but it is a big professional program and knows nothing about doors or open houses. Only public domain photos underneath, never Google or OpenStreetMap.
 
 ## Phase G: Graphics
 
