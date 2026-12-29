@@ -1,0 +1,828 @@
+{
+ "about": "Every recorded move we own, where it came from, and which body can wear it. docs/ANIMATIONS.md explains it. Provenance only: the terms are in CREDITS.md. The game loads humanoid.glb and never the files in source.",
+ "rigs": {
+  "humanoid_52": "mixamorig names, with fingers. The reference: both heroes and the fisherman",
+  "humanoid_28": "the same names without fingers (walker4 lacks three end bones)",
+  "raider_22": "Chest, Clavicle_L, UpperArm_L...",
+  "townsfolk_13": "one bone for the whole back, no hands, no toes. Small moves only: the sleeves are fixed to the body",
+  "animal": "each its own"
+ },
+ "shared": {
+  "idle": {
+   "source": "humanoid_52/fisherman",
+   "clip": "Listening_Gesture",
+   "from_s": 5.4,
+   "to_s": 12.2
+  },
+  "listen": {
+   "source": "humanoid_52/fisherman",
+   "clip": "Listening_Gesture",
+   "from_s": 2.4,
+   "to_s": 6
+  },
+  "talk": {
+   "source": "humanoid_52/fisherman",
+   "clip": "Talk_with_Hands_Open",
+   "from_s": 0,
+   "to_s": 3.96
+  },
+  "look": {
+   "source": "humanoid_28/farmhand",
+   "clip": "idle",
+   "from_s": 0,
+   "to_s": 4
+  },
+  "breath": {
+   "source": "humanoid_52/catching_breath",
+   "clip": "Catching_Breath",
+   "from_s": 4.9,
+   "to_s": 7
+  },
+  "walk": {
+   "source": "humanoid_52/hero_moves",
+   "clip": "Walking",
+   "from_s": 0,
+   "to_s": 1.03
+  },
+  "run": {
+   "source": "humanoid_52/hero_moves",
+   "clip": "Running",
+   "from_s": 0,
+   "to_s": 0.63
+  },
+  "crouch": {
+   "source": "humanoid_52/hero_moves",
+   "clip": "Crouch_Walk_with_Torch",
+   "from_s": 0,
+   "to_s": 1.1
+  },
+  "crouch_left": {
+   "source": "humanoid_52/hero_moves",
+   "clip": "Crouch_Walk_Left_with_Torch_inplace",
+   "from_s": 0,
+   "to_s": 1.13
+  },
+  "crouch_right": {
+   "source": "humanoid_52/hero_moves",
+   "clip": "Crouch_Walk_Right_with_Torch_inplace",
+   "from_s": 0,
+   "to_s": 1.13
+  },
+  "climb_left": {
+   "source": "humanoid_52/hero_moves",
+   "clip": "Climb_Left_with_Both_Limbs_inplace",
+   "from_s": 0,
+   "to_s": 1.17
+  },
+  "climb_right": {
+   "source": "humanoid_52/hero_moves",
+   "clip": "Climb_Right_with_Both_Limbs_inplace",
+   "from_s": 0,
+   "to_s": 1.17
+  },
+  "vault": {
+   "source": "humanoid_52/hero_moves",
+   "clip": "Jump_Over_Obstacle_1_inplace",
+   "from_s": 0,
+   "to_s": 1.16
+  },
+  "carry": {
+   "source": "humanoid_52/hero_moves",
+   "clip": "Carry_Heavy_Object_Walk_inplace",
+   "from_s": 0,
+   "to_s": 6.5
+  },
+  "step_down": {
+   "source": "humanoid_28/step_down",
+   "clip": "_01a2b583_bfbc_7143_8014_88d2b3dbf7e6",
+   "from_s": 0.8,
+   "to_s": 4.2
+  },
+  "sit": {
+   "source": "humanoid_28/farmhand",
+   "clip": "sit",
+   "from_s": 0,
+   "to_s": 10.67
+  },
+  "rise": {
+   "source": "humanoid_28/get_up_from_ground",
+   "clip": "_01a2b583_9ad0_709e_a9eb_f40d4ea55aaa",
+   "from_s": 1.2,
+   "to_s": 4.2
+  },
+  "pick": {
+   "source": "humanoid_28/farmhand",
+   "clip": "pick",
+   "from_s": 0.2,
+   "to_s": 3.4
+  },
+  "plant": {
+   "source": "humanoid_28/farmhand",
+   "clip": "plant",
+   "from_s": 0,
+   "to_s": 3.97
+  },
+  "hoe": {
+   "source": "humanoid_28/farmhand",
+   "clip": "hoe",
+   "from_s": 0,
+   "to_s": 3.97
+  },
+  "water": {
+   "source": "humanoid_28/farmhand",
+   "clip": "water",
+   "from_s": 0,
+   "to_s": 3.97
+  },
+  "brow": {
+   "source": "humanoid_28/farmhand",
+   "clip": "brow",
+   "from_s": 0,
+   "to_s": 4.97
+  },
+  "stance": {
+   "source": "humanoid_52/hero_moves",
+   "clip": "Combat_Stance",
+   "from_s": 0,
+   "to_s": 1.66
+  },
+  "hit": {
+   "source": "humanoid_28/hit_reaction",
+   "clip": "Hit_Reaction",
+   "from_s": 0,
+   "to_s": 0.8
+  },
+  "kick": {
+   "source": "humanoid_52/hero_moves",
+   "clip": "Simple_Kick",
+   "from_s": 0,
+   "to_s": 1.3
+  },
+  "shove": {
+   "source": "humanoid_28/punch_both_fists",
+   "clip": "Punch_Forward_with_Both_Fists",
+   "from_s": 0,
+   "to_s": 3.47
+  },
+  "die": {
+   "source": "humanoid_52/hero_moves",
+   "clip": "Dead",
+   "from_s": 0.8,
+   "to_s": 2.97
+  },
+  "die_back": {
+   "source": "humanoid_28/fall_backward",
+   "clip": "Shot_and_Fall_Backward",
+   "from_s": 0,
+   "to_s": 3.5
+  },
+  "die_front": {
+   "source": "humanoid_28/fall_forward",
+   "clip": "Shot_and_Fall_Forward",
+   "from_s": 0,
+   "to_s": 2.17
+  }
+ },
+ "sources": {
+  "humanoid_52/fisherman": {
+   "from": "game/public/assets/people/fisherman.glb",
+   "sha256": "1c37d7726b7cf4db0641025889f4008b7c464bf7b99f7c909cbbcce830446387",
+   "also_bought_as": [
+    "Meshy task 01a2b41b-56b2-7005-93ff-c66583629bdc",
+    "Meshy task 01a2b41b-630e-7008-a339-36f9ac2aff81",
+    "Meshy task 01a2b41b-73a7-7646-8713-61c098aaf936"
+   ],
+   "note": "Three of its clips were also bought alone.",
+   "clips": {
+    "Running": {
+     "seconds": 0.63
+    },
+    "Walking": {
+     "seconds": 1.03
+    },
+    "Idle": {
+     "seconds": 4.0
+    },
+    "Talk_with_Hands_Open": {
+     "seconds": 3.97
+    },
+    "Listening_Gesture": {
+     "seconds": 9.33
+    }
+   }
+  },
+  "humanoid_52/hero_moves": {
+   "from": "The male hero test file, made by Chris with Meshy, Dec 29, 2026",
+   "note": "The male hero test file, made by Chris with Meshy, Dec 29, 2026. Not in ChatGPT's list. Copies of clips inside it left out.",
+   "clips": {
+    "Running": {
+     "seconds": 0.63
+    },
+    "Walking": {
+     "seconds": 1.03
+    },
+    "Archery_Shot": {
+     "seconds": 5.0
+    },
+    "Attack": {
+     "seconds": 2.8
+    },
+    "Carry_Heavy_Object_Walk": {
+     "seconds": 6.5,
+     "travels": [
+      -0.0,
+      -0.0,
+      1.17
+     ]
+    },
+    "Carry_Heavy_Object_Walk_inplace": {
+     "seconds": 6.5
+    },
+    "Climb_Left_with_Both_Limbs_inplace": {
+     "seconds": 1.17
+    },
+    "Climb_Right_with_Both_Limbs_inplace": {
+     "seconds": 1.17
+    },
+    "Combat_Stance": {
+     "seconds": 1.67
+    },
+    "Cowboy_Quick_Draw_Shooting": {
+     "seconds": 7.3
+    },
+    "Crouch_Walk_Left_with_Gun_inplace": {
+     "seconds": 1.27
+    },
+    "Crouch_Walk_Left_with_Torch_inplace": {
+     "seconds": 1.13
+    },
+    "Crouch_Walk_Right_with_Torch_inplace": {
+     "seconds": 1.13
+    },
+    "Crouch_Walk_with_Torch": {
+     "seconds": 1.1,
+     "travels": [
+      -0.0,
+      0.0,
+      0.86
+     ]
+    },
+    "Dead": {
+     "seconds": 2.97,
+     "travels": [
+      0.09,
+      -0.3,
+      0.39
+     ]
+    },
+    "Double_Blade_Spin": {
+     "seconds": 5.67,
+     "travels": [
+      0.41,
+      -0.29,
+      1.06
+     ]
+    },
+    "Double_Combo_Attack": {
+     "seconds": 2.83,
+     "travels": [
+      0.0,
+      -0.0,
+      0.73
+     ]
+    },
+    "Draw_and_Shoot_Left": {
+     "seconds": 5.33
+    },
+    "Draw_and_Shoot_from_Back": {
+     "seconds": 7.83
+    },
+    "Flying_Fist_Kick": {
+     "seconds": 4.67,
+     "travels": [
+      0.68,
+      -0.11,
+      1.03
+     ]
+    },
+    "Idle_10": {
+     "seconds": 3.67
+    },
+    "Jump_Over_Obstacle_1": {
+     "seconds": 1.17,
+     "travels": [
+      -0.0,
+      0.0,
+      2.6
+     ]
+    },
+    "Jump_Over_Obstacle_1_inplace": {
+     "seconds": 1.17
+    },
+    "Run_and_Shoot": {
+     "seconds": 0.67,
+     "travels": [
+      -0.0,
+      -0.0,
+      0.8
+     ]
+    },
+    "Side_Shot": {
+     "seconds": 4.0
+    },
+    "Simple_Kick": {
+     "seconds": 2.33,
+     "travels": [
+      0.0,
+      -0.0,
+      1.08
+     ]
+    },
+    "Sword_Shout": {
+     "seconds": 6.17,
+     "travels": [
+      0.08,
+      -0.01,
+      0.32
+     ]
+    },
+    "Walk_Forward_While_Shooting": {
+     "seconds": 3.27
+    }
+   }
+  },
+  "humanoid_52/catching_breath": {
+   "from": "The walker test file, made by Chris with Meshy, Dec 29, 2026",
+   "note": "The walker test file, made by Chris with Meshy, Dec 29, 2026. Its scream is left out: Chris wants none.",
+   "clips": {
+    "Catching_Breath": {
+     "seconds": 7.0,
+     "travels": [
+      -0.0,
+      -0.05,
+      6.17
+     ]
+    }
+   }
+  },
+  "humanoid_28/farmhand": {
+   "from": "game/public/assets/people/farmhand.glb",
+   "sha256": "262e6372df97f96f2cdc936cf1a3cbb6ed143bdc3d20f4b53b6095c970e53bf4",
+   "also_bought_as": [
+    "Meshy task 01a2b56f-464b-725f-8561-a37599b8c26d",
+    "Meshy task 01a2be3d-70d1-773b-887a-215936af1ee8",
+    "Meshy task 01a2b56f-960a-7500-b47a-9847b03c8033",
+    "Meshy task 01a2b56f-a771-777a-89d1-8ca4f41e493c",
+    "Meshy task 01a2b56f-b357-705b-9b0f-400daaa53b1b",
+    "Meshy task 01a2b56f-be12-7732-bb1f-518e000cbbe5",
+    "Meshy task 01a2b584-0cf1-7758-9786-38c0d28b4b8d",
+    "Meshy task 01a2b584-908c-71d7-9d0f-54fbf13c6680"
+   ],
+   "note": "Seven of its clips were also bought alone.",
+   "clips": {
+    "run": {
+     "seconds": 0.63
+    },
+    "walk": {
+     "seconds": 1.03
+    },
+    "idle": {
+     "seconds": 4.0
+    },
+    "plant": {
+     "seconds": 3.97
+    },
+    "pick": {
+     "seconds": 3.97
+    },
+    "hoe": {
+     "seconds": 3.97
+    },
+    "water": {
+     "seconds": 3.97
+    },
+    "brow": {
+     "seconds": 4.97,
+     "travels": [
+      0.18,
+      0.0,
+      0.28
+     ]
+    },
+    "sit": {
+     "seconds": 10.67
+    }
+   }
+  },
+  "humanoid_28/get_up_from_ground": {
+   "from": "Meshy task 01a2b584-0069-70eb-97ab-7cce1ca9e2d6",
+   "sha256": "bfa40e520f00818f80f128545acf6e9cefbbaf35c0b55c33119a63cabcad36d5",
+   "note": "Had no name. Seen Dec 29, 2026: sits on the ground leaning back on the hands, then stands up.",
+   "clips": {
+    "_01a2b583_9ad0_709e_a9eb_f40d4ea55aaa": {
+     "seconds": 4.97,
+     "travels": [
+      0.01,
+      0.45,
+      0.24
+     ]
+    }
+   }
+  },
+  "humanoid_28/step_down": {
+   "from": "Meshy task 01a2b584-18dd-74c0-9ed4-0f80c4cd749f",
+   "sha256": "eec32b32a8e000cc51f47d1a6cbe147ae9ea135b39ee54e579dec8e4d8c0a756",
+   "note": "Had no name. Seen Dec 29, 2026: stands on something about 30 cm high, turns, and steps down.",
+   "clips": {
+    "_01a2b583_bfbc_7143_8014_88d2b3dbf7e6": {
+     "seconds": 4.97,
+     "travels": [
+      0.5,
+      -0.31,
+      0.15
+     ]
+    }
+   }
+  },
+  "humanoid_28/monster_walk": {
+   "from": "Meshy task 01a2be3d-7db8-7582-87cd-89404c123abe",
+   "sha256": "64ff4053ecdec5d98cdd2646cc2647493ed4461af2284edf63b6086d77b6741c",
+   "note": "The shuffle of the dead comes from this.",
+   "clips": {
+    "Monster_Walk": {
+     "seconds": 4.1
+    }
+   }
+  },
+  "humanoid_28/run_low": {
+   "from": "Meshy task 01a2be3d-8970-7171-84bb-d26fd8de5372",
+   "sha256": "e2f05db2f916dea786a3a5ec69957c848444af9f3a700c177c9c2a88f1204897",
+   "note": "The run of the dead comes from this.",
+   "clips": {
+    "Run_02": {
+     "seconds": 0.7
+    }
+   }
+  },
+  "humanoid_28/punch_both_fists": {
+   "from": "Meshy task 01a2be3d-9738-750d-b0de-e815961d4f0f",
+   "sha256": "68273329c900532aefdfe6f8f53e0181f5df9ddf882072f810b4c2b0cd5ee8c3",
+   "note": "The strike of the dead comes from this.",
+   "clips": {
+    "Punch_Forward_with_Both_Fists": {
+     "seconds": 3.47
+    }
+   }
+  },
+  "humanoid_28/hit_reaction": {
+   "from": "Meshy task 01a2be3d-a2ca-7000-87e7-4d80f2a19904",
+   "sha256": "d0426b27c928d851fcf20f92eac171edde32d7fe14bb724b0964f84c69e15c26",
+   "note": "The stagger of the dead comes from this.",
+   "clips": {
+    "Hit_Reaction": {
+     "seconds": 1.63,
+     "travels": [
+      0.56,
+      -0.0,
+      -0.0
+     ]
+    }
+   }
+  },
+  "humanoid_28/fall_backward": {
+   "from": "Meshy task 01a2be3d-ad7f-75eb-9cd2-158ad2ad7d22",
+   "sha256": "89df47fdeafeef39d4dcd251b5871ec25e5abef7a08d1bf99f6e2547471a6901",
+   "clips": {
+    "Shot_and_Fall_Backward": {
+     "seconds": 3.5,
+     "travels": [
+      -0.18,
+      -0.43,
+      -0.61
+     ]
+    }
+   }
+  },
+  "humanoid_28/fall_forward": {
+   "from": "Meshy task 01a2be3d-ba0a-7107-9164-bc71a07485a8",
+   "sha256": "836023221e25041f70bbece22fd439fb1f6cea460c422c7bc89940f84a888dd5",
+   "clips": {
+    "Shot_and_Fall_Forward": {
+     "seconds": 2.17,
+     "travels": [
+      -0.03,
+      -0.39,
+      0.53
+     ]
+    }
+   }
+  },
+  "raider_22/raider": {
+   "from": "game/public/assets/people/raider.glb",
+   "sha256": "08e03db3797f279765cdfcec6dc566e040dc4468fe70b526bd17cd65c7831457",
+   "clips": {
+    "Idle": {
+     "seconds": 3.03
+    },
+    "Walking": {
+     "seconds": 1.03
+    },
+    "Running": {
+     "seconds": 0.73
+    },
+    "Attack": {
+     "seconds": 0.83
+    },
+    "Hit": {
+     "seconds": 0.43
+    },
+    "Death": {
+     "seconds": 1.83,
+     "travels": [
+      0.0,
+      -0.75,
+      0.0
+     ]
+    }
+   }
+  },
+  "townsfolk_13/mechanic": {
+   "from": "game/public/assets/people/mechanic.glb",
+   "sha256": "6e379fb1fb2b97bcfef11841af966837a89619694529c1a1c80d3329e28db3f2",
+   "clips": {
+    "idle": {
+     "seconds": 2.0
+    },
+    "walk": {
+     "seconds": 1.0
+    },
+    "talk": {
+     "seconds": 2.0
+    },
+    "work": {
+     "seconds": 2.0
+    }
+   }
+  },
+  "animals/rabbit_walk": {
+   "from": "Meshy task 01a2ac03-28a8-71b3-8a23-f84a1492bfe0",
+   "sha256": "0759185a295799ba0ab6e71eccc82ddc9a1b1c2fe33bd6e09f432fec597d69a4",
+   "note": "The rabbit in the game has its own walk and run.",
+   "clips": {
+    "rabbit_ANIM_Rabbit_Walk": {
+     "seconds": 0.67
+    }
+   }
+  },
+  "animals/wolf_walk": {
+   "from": "Meshy task 01a2ac06-cdde-7509-8c5e-20df8034dd5d",
+   "sha256": "7fb7d1c389c82c3af5968ba8de5ae8f21c0d53d8ca8401026b3d676182fffe2b",
+   "note": "The wolf in the game has its own walk and run.",
+   "clips": {
+    "wolf_walk_forward": {
+     "seconds": 1.2
+    }
+   }
+  }
+ },
+ "bodies": {
+  "animals/bear": {
+   "bones": 37,
+   "rig": "animal",
+   "in_the_game": true,
+   "own_clips": [
+    "eat",
+    "stand",
+    "swat",
+    "die",
+    "run",
+    "walk",
+    "tall",
+    "rise"
+   ]
+  },
+  "animals/boar": {
+   "bones": 33,
+   "rig": "animal",
+   "in_the_game": true,
+   "own_clips": [
+    "Running",
+    "Walking"
+   ]
+  },
+  "animals/chicken": {
+   "bones": 0,
+   "rig": "animal",
+   "in_the_game": true,
+   "own_clips": []
+  },
+  "animals/deer": {
+   "bones": 30,
+   "rig": "animal",
+   "in_the_game": true,
+   "own_clips": [
+    "Running",
+    "Walking"
+   ]
+  },
+  "animals/rabbit": {
+   "bones": 24,
+   "rig": "animal",
+   "in_the_game": true,
+   "own_clips": [
+    "Running",
+    "Walking"
+   ]
+  },
+  "animals/wolf": {
+   "bones": 29,
+   "rig": "animal",
+   "in_the_game": true,
+   "own_clips": [
+    "Running",
+    "Walking"
+   ]
+  },
+  "people/butcher": {
+   "bones": 13,
+   "rig": "townsfolk_13",
+   "in_the_game": false,
+   "own_clips": [
+    "idle",
+    "talk"
+   ]
+  },
+  "people/clerk": {
+   "bones": 13,
+   "rig": "townsfolk_13",
+   "in_the_game": false,
+   "own_clips": [
+    "idle",
+    "talk"
+   ]
+  },
+  "people/farmhand": {
+   "bones": 28,
+   "rig": "humanoid_28",
+   "in_the_game": false,
+   "own_clips": [
+    "run",
+    "walk",
+    "idle",
+    "plant",
+    "pick",
+    "hoe",
+    "water",
+    "brow",
+    "sit"
+   ]
+  },
+  "people/fisherman": {
+   "bones": 52,
+   "rig": "humanoid_52",
+   "in_the_game": false,
+   "own_clips": [
+    "Running",
+    "Walking",
+    "Idle",
+    "Talk_with_Hands_Open",
+    "Listening_Gesture"
+   ]
+  },
+  "people/hiker": {
+   "bones": 13,
+   "rig": "townsfolk_13",
+   "in_the_game": false,
+   "own_clips": [
+    "idle",
+    "walk",
+    "talk"
+   ]
+  },
+  "people/man_gray_shirt": {
+   "bones": 13,
+   "rig": "townsfolk_13",
+   "in_the_game": false,
+   "own_clips": [
+    "idle",
+    "walk",
+    "talk"
+   ]
+  },
+  "people/man_white_shirt": {
+   "bones": 13,
+   "rig": "townsfolk_13",
+   "in_the_game": false,
+   "own_clips": [
+    "idle",
+    "walk",
+    "talk"
+   ]
+  },
+  "people/mechanic": {
+   "bones": 13,
+   "rig": "townsfolk_13",
+   "in_the_game": false,
+   "own_clips": [
+    "idle",
+    "walk",
+    "talk",
+    "work"
+   ]
+  },
+  "people/raider": {
+   "bones": 22,
+   "rig": "raider_22",
+   "in_the_game": false,
+   "own_clips": [
+    "Idle",
+    "Walking",
+    "Running",
+    "Attack",
+    "Hit",
+    "Death"
+   ]
+  },
+  "people/road_worker": {
+   "bones": 13,
+   "rig": "townsfolk_13",
+   "in_the_game": false,
+   "own_clips": [
+    "idle",
+    "walk",
+    "talk"
+   ]
+  },
+  "people/shopkeeper": {
+   "bones": 13,
+   "rig": "townsfolk_13",
+   "in_the_game": false,
+   "own_clips": [
+    "idle",
+    "walk",
+    "talk"
+   ]
+  },
+  "people/smoker": {
+   "bones": 13,
+   "rig": "townsfolk_13",
+   "in_the_game": false,
+   "own_clips": [
+    "idle",
+    "talk"
+   ]
+  },
+  "people/woman_white_shirt": {
+   "bones": 13,
+   "rig": "townsfolk_13",
+   "in_the_game": false,
+   "own_clips": [
+    "idle",
+    "walk",
+    "talk"
+   ]
+  },
+  "players/her": {
+   "bones": 52,
+   "rig": "humanoid_52",
+   "in_the_game": true,
+   "own_clips": []
+  },
+  "players/him": {
+   "bones": 52,
+   "rig": "humanoid_52",
+   "in_the_game": true,
+   "own_clips": []
+  },
+  "players/man": {
+   "bones": 28,
+   "rig": "humanoid_28",
+   "in_the_game": false,
+   "own_clips": []
+  },
+  "zombies/walker": {
+   "bones": 28,
+   "rig": "humanoid_28",
+   "in_the_game": true,
+   "own_clips": []
+  },
+  "zombies/walker2": {
+   "bones": 28,
+   "rig": "humanoid_28",
+   "in_the_game": true,
+   "own_clips": []
+  },
+  "zombies/walker3": {
+   "bones": 28,
+   "rig": "humanoid_28",
+   "in_the_game": true,
+   "own_clips": []
+  },
+  "zombies/walker4": {
+   "bones": 25,
+   "rig": "humanoid_28",
+   "in_the_game": true,
+   "own_clips": []
+  }
+ }
+}

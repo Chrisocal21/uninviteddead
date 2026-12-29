@@ -339,10 +339,9 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
 
 - Four of Chris's Meshy zombies walk the town, `walker.glb` to `walker4.glb` in `game/public/assets/zombies`. One is a woman. A new body goes through `tools/zombie/fit.py`, then `shrink.py`, then one line in `BODIES` in `zombie/horde.ts`. Some stop to catch their breath. The originals are in `assets-originals/`, on Chris's computer only.
 - One set of moves drives every body with the same 28 Meshy bones: `moves.glb` (idle, shuffle, run, attack, hit). A new body needs no moves of its own.
-- **Chris's two animation test files, tried Dec 29, 2026, not in the game yet.** Tried in Blender on the game's own bodies:
-  - The male hero file has 31 different clips. Its skeleton is the one both heroes have. Walking, carrying something heavy, vaulting, a crouched walk with a light, a kick and a death all look right on the woman too, once converted.
-  - The walker file has 52 bones and the game's walkers have 28. The scream, the run and catching their breath still look right on them once converted. Its walk is a healthy person's walk: keep the shuffle we have.
-  - **No scream (Chris, Dec 29, 2026).** Best uses: the vault, the heavy carry for a carcass, the kick for doors. Not useful: archery, sword and flying kick clips. `Idle_10` and `Combat_Stance` are fighting stances, not a rest. A calm idle is still missing.
+- **One set of moves for all people (Dec 29, 2026, on `new-assets`).** 29 moves in one small file, `animations/humanoid.glb`, that every body can wear whatever its bones are called. What we own, what the code does, and the ten that are missing: [ANIMATIONS.md](ANIMATIONS.md).
+  - Both heroes use nine: standing at ease, looking round, talking, listening, flinching, standing ready, searching, vaulting, carrying.
+  - **No scream (Chris, Dec 29, 2026).** Still to do: draw the animal in the arms of a player who carries one, as others see them.
 - Eight at a time, near buildings only (the plan says zero to four on ordinary nights: Chris to decide). They wander, see you, hear steps and shots, go round walls and through doors, and strike. Four pistol rounds or one in the head.
 - About one in five runs. That is not the Jogger, who gets his own body in Phase 2.
 - You heal after five quiet seconds. If you go down, you wake up where you began.

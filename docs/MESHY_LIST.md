@@ -93,12 +93,7 @@ The sink, toilet and bathtub cost 16 credits each, and 1,428 were left after the
 - **One file for moves,** each clip named after what it is. Do not send the same body again for each move.
 - **Not needed:** screaming, sword, archery, dancing, flying kicks.
 
-Moves we are short of:
-
-| For | Moves |
-|---|---|
-| The heroes and other people | Hammering a wall, sawing, searching a cupboard, kneeling to search, picking something up, cooking over a fire, eating, drinking, sitting by a fire, sleeping, warming hands, bandaging an arm, helping somebody up, opening a door, dragging something heavy |
-| Zombies | Beating on a door with both fists, pushing on a door, reaching through a gap, climbing over a sill, crawling, getting up off the floor, kneeling and feeding, tripping |
+**Moves we are short of:** only the ten in [ANIMATIONS.md](ANIMATIONS.md), with the text to paste. We own 63 clips already.
 
 ## What we have, sorted
 

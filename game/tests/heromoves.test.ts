@@ -1,6 +1,5 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { GLANCE, moveFor, type Around, type Move } from '../src/player/moves';
+import { GLANCE, moveFor, type Around } from '../src/player/moves';
 import type { PlayerState } from '../src/player/state';
 import { pack, unpack } from '../src/player/wire';
 
@@ -39,9 +38,5 @@ describe('which recorded move a hero shows', () => {
     expect(pack(me())).toHaveLength(17); const s = me({ load: true, hurt: true, foes: true, talk: 'hears', use: { what: 'search', k: 0.5, standing: true } });
     expect(unpack(JSON.parse(JSON.stringify(pack(s))))).toEqual(s); expect(unpack(pack(me({ talk: 'says' }))).talk).toBe('says');
     expect(unpack(pack(s).slice(0, 17))).toEqual(me({ use: { what: 'search', k: 0.5 } })); // from someone who does not know them
-  });
-  it('has every move in one small file', () => {
-    const b = readFileSync('public/assets/players/moves.glb'), j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()) as { animations: { name: string }[] }, all: Record<Move, 1> = { idle: 1, look: 1, talk: 1, listen: 1, stance: 1, hit: 1, pick: 1, carry: 1, vault: 1 };
-    expect(j.animations.map((a) => a.name).sort()).toEqual(Object.keys(all).sort()); expect(b.length).toBeLessThan(700_000);
   });
 });

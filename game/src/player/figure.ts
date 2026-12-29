@@ -3,13 +3,14 @@ import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { letGo } from '../body/fall';
+import type { Bone, Clip } from '../body/clips';
+import { Mover, loadMoves, type Moves } from '../body/mover';
 import type { Ragdoll } from '../body/ragdoll';
 import { Rig } from '../body/rig';
 import { isGun, type HeldId } from '../gun/rules';
 import { Swings, swingAt } from '../gun/swing';
 import { MEALS, lightIn, motion } from './meal';
 import { GLANCE, VAULTS, moveFor, type Move, type Shown } from './moves';
-import { Mover, loadMoves, type Bone, type Moves } from './mover';
 import type { PlayerState } from './state';
 import type { ItemId } from '../loot/loot';
 import { Walker, type Ground } from './walker';
@@ -29,7 +30,7 @@ const AIMED: Record<HeldId, V3> = { pistol: [0.5, 0.02, 0.1], shotgun: [0.3, 0.0
 const ease = (v: number) => { const k = Math.min(1, Math.max(0, v)); return k * k * (3 - 2 * k); };
 
 /** These play through and stop. */
-const ONCE = new Set<Move>(['hit', 'pick', 'vault', 'look']);
+const ONCE = new Set<Clip>(['hit', 'pick', 'vault', 'look']);
 const BACK: Bone[] = ['Spine', 'Spine1', 'Spine2', 'Neck', 'Head'], ARM = { left: ['LeftArm', 'LeftForeArm', 'LeftHand'], right: ['RightArm', 'RightForeArm', 'RightHand'] } as Record<'left' | 'right', Bone[]>;
 
 export type Stride = { /** Ahead of the hips, the way they are going (m). */ ahead: number; up: number; down: boolean };
@@ -56,7 +57,6 @@ function grip(body: THREE.Object3D) {
   }
 }
 
-let moves: Promise<Moves> | null = null;
 /** `file`: any of Chris's people with the Meshy bones. `tall`: how tall they stand (m). */
 export async function loadFigures(file = 'players/man', tall = TALL) {
   const { scene } = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}assets/${file}.glb`);
@@ -64,7 +64,7 @@ export async function loadFigures(file = 'players/man', tall = TALL) {
   const high = new THREE.Box3().setFromObject(scene).max.y, head = scene.getObjectByName('mixamorigHead')!;
   // the bodies with fingers have no bone at the top of the head
   if (!scene.getObjectByName('mixamorigHeadTop_End')) { const top = new THREE.Object3D(), at = head.getWorldPosition(new THREE.Vector3()); top.name = 'mixamorigHeadTop_End'; top.position.copy(head.worldToLocal(at.setY(high))); head.add(top); }
-  grip(scene); const known = await (moves ??= loadMoves());
+  grip(scene); const known = await loadMoves();
   return (ground: Ground, guns: Record<HeldId, THREE.Object3D>) => new Figure(clone(scene), ground, guns, tall / high, known);
 }
 
@@ -91,7 +91,7 @@ export class Figure {
     this.rig = new Rig(body); body.updateMatrixWorld(true);
     const f = this.rig.at('LeftFoot', new THREE.Vector3()), t = this.rig.at('LeftToeBase', new THREE.Vector3());
     this.sole = { ankle: f.y, fall: (f.y - t.y) / Math.hypot(f.x - t.x, f.z - t.z) }; this.toe = t.y; this.hips = this.rig.at('Hips', t).y;
-    this.rig.keep(); this.mover = new Mover(body, known, this.rig);
+    this.rig.keep(); this.mover = new Mover(body, known);
     body.traverse((o) => { if (o.userData.open) { const shut = o.quaternion.clone(); this.fingers[o.name.includes('Left') ? 'left' : 'right'].push({ o, shut, loose: new THREE.Quaternion().fromArray(o.userData.open).slerp(shut, 0.3) }); } });
   }
 

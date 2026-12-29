@@ -34,7 +34,7 @@
 
 ## 1. The new generator and fuel can
 
-Both files are in `assets-inbox/`. Neither is in the game.
+Both files are in `assets-originals/not-used/`. Neither is in the game.
 
 | | Portable generator | Fuel can |
 |---|---|---|
@@ -70,7 +70,7 @@ Both files are in `assets-inbox/`. Neither is in the game.
 
 ## 2. The two V4 protagonists
 
-In `assets-inbox/UNINVITED_DEAD_V4_PROTAGONISTS/`. **Both are already in the game.** The names are stand-ins.
+In `assets-originals/in-the-game/UNINVITED_DEAD_V4_PROTAGONISTS/`. **Both are already in the game.** The names are stand-ins.
 
 | | Her (Nora) | Him (Wes) |
 |---|---|---|

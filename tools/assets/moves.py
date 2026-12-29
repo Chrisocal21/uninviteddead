@@ -1,14 +1,28 @@
-"""Puts the heroes' moves in one small file, from bodies with either Meshy skeleton. Only the bones that matter, no fingers.
-Run: python moves.py <him.glb> <out.glb> hero=<male hero test file> hit=<...move_hit_reaction.glb> fisherman=<...> farmhand=<...>
+"""Bakes the shared moves of every person in the game, `game/public/assets/animations/humanoid.glb`, from the clips in `animations/source`. Only the bones that matter, no fingers.
+Run: python moves.py [out.glb]      A new move is one line in MOVES, and one in `game/src/body/clips.ts`.
 Every bone rests unturned here, with him's joints: what a clip holds is how far each bone turned since the source stood in its T-pose, in its parent's terms.
-`game/src/player/moves.ts` puts that on any body of ours. Hips move in hips' heights."""
-import json, struct, sys
+`game/src/body/mover.ts` puts that on any body of ours. Hips move in hips' heights."""
+import json, os, struct, sys
 import numpy as np
-# name: (source, clip, frames a second kept, from s, to s, stays on the spot, seconds of the end laid over the beginning so it goes round)
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'game', 'public', 'assets')
+SOURCES = {'fisherman': 'humanoid_52/fisherman', 'hero': 'humanoid_52/hero_moves', 'breath': 'humanoid_52/catching_breath', 'farmhand': 'humanoid_28/farmhand', 'rise': 'humanoid_28/get_up_from_ground', 'step': 'humanoid_28/step_down',
+           'punch': 'humanoid_28/punch_both_fists', 'hit': 'humanoid_28/hit_reaction', 'back': 'humanoid_28/fall_backward', 'front': 'humanoid_28/fall_forward'}
+# name: (source, clip, frames a second kept, from s, to s (0: the end), stays on the spot, seconds of the end laid over the beginning so it goes round)
 MOVES = {
+    # standing and talking
     'idle': ('fisherman', 'Listening_Gesture', 10, 5.4, 12.2, True, 1), 'listen': ('fisherman', 'Listening_Gesture', 12, 2.4, 6, True, 0), 'talk': ('fisherman', 'Talk_with_Hands_Open', 15, 0, 3.96, True, 0),
-    'look': ('farmhand', 'idle', 12, 0, 4, True, 0), 'pick': ('farmhand', 'pick', 15, 0.2, 3.4, True, 0), 'hit': ('hit', 'Hit_Reaction', 24, 0, 0.8, False, 0),
-    'vault': ('hero', 'Jump_Over_Obstacle_1_inplace', 30, 0, 1.16, True, 0), 'carry': ('hero', 'Carry_Heavy_Object_Walk_inplace', 12, 0, 6.5, True, 0), 'stance': ('hero', 'Combat_Stance', 12, 0, 1.66, True, 0),
+    'look': ('farmhand', 'idle', 12, 0, 4, True, 0), 'breath': ('breath', 'Catching_Breath', 12, 4.9, 7, True, 0.3),
+    # getting about
+    'walk': ('hero', 'Walking', 20, 0, 0, True, 0), 'run': ('hero', 'Running', 24, 0, 0, True, 0), 'crouch': ('hero', 'Crouch_Walk_with_Torch', 20, 0, 0, True, 0), 'crouch_left': ('hero', 'Crouch_Walk_Left_with_Torch_inplace', 20, 0, 0, True, 0), 'crouch_right': ('hero', 'Crouch_Walk_Right_with_Torch_inplace', 20, 0, 0, True, 0),
+    'climb_left': ('hero', 'Climb_Left_with_Both_Limbs_inplace', 20, 0, 0, True, 0), 'climb_right': ('hero', 'Climb_Right_with_Both_Limbs_inplace', 20, 0, 0, True, 0), 'vault': ('hero', 'Jump_Over_Obstacle_1_inplace', 30, 0, 1.16, True, 0), 'carry': ('hero', 'Carry_Heavy_Object_Walk_inplace', 12, 0, 6.5, True, 0),
+    'step_down': ('step', None, 15, 0.8, 4.2, False, 0),
+    # resting. `rise` played backwards is sitting down on the ground
+    'sit': ('farmhand', 'sit', 8, 0, 0, True, 0), 'rise': ('rise', None, 15, 1.2, 4.2, False, 0),
+    # work
+    'pick': ('farmhand', 'pick', 15, 0.2, 3.4, True, 0), 'plant': ('farmhand', 'plant', 12, 0, 0, True, 0), 'hoe': ('farmhand', 'hoe', 15, 0, 0, True, 0), 'water': ('farmhand', 'water', 12, 0, 0, True, 0), 'brow': ('farmhand', 'brow', 12, 0, 0, True, 0),
+    # fighting and falling
+    'stance': ('hero', 'Combat_Stance', 12, 0, 1.66, True, 0), 'hit': ('hit', 'Hit_Reaction', 24, 0, 0.8, False, 0), 'kick': ('hero', 'Simple_Kick', 20, 0, 1.3, False, 0), 'shove': ('punch', None, 20, 0, 0, True, 0),
+    'die': ('hero', 'Dead', 20, 0.8, 0, False, 0), 'die_back': ('back', None, 15, 0, 0, False, 0), 'die_front': ('front', None, 15, 0, 0, False, 0),
 }
 BONES = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head'] + [s + b for s in ('Left', 'Right') for b in ('Shoulder', 'Arm', 'ForeArm', 'Hand', 'UpLeg', 'Leg', 'Foot', 'ToeBase')]
 UP = {'Spine': 'Hips', 'Spine1': 'Spine', 'Spine2': 'Spine1', 'Neck': 'Spine2', 'Head': 'Neck', **{s + b: (s + p if p not in ('Hips', 'Spine2') else p) for s in ('Left', 'Right') for b, p in (('Shoulder', 'Spine2'), ('Arm', 'Shoulder'), ('ForeArm', 'Arm'), ('Hand', 'ForeArm'), ('UpLeg', 'Hips'), ('Leg', 'UpLeg'), ('Foot', 'Leg'), ('ToeBase', 'Foot'))}}
@@ -37,8 +51,8 @@ class Body:
         if i not in self.up: return t, q
         pt, pq = self.world(self.up[i], pose); return pt + turn(np.broadcast_to(pq, np.broadcast_shapes(pq.shape, t.shape[:-1] + (4,))), np.broadcast_to(t, np.broadcast_shapes(pq.shape[:-1] + (3,), t.shape))), mul(pq, q)
     def clip(self, name, rate, t0, t1, still, over, like):
-        a = next(c for c in self.j['animations'] if c['name'] == name); tr = {}
-        end = max(self.read(s['input'])[-1, 0] for s in a['samplers']); n = max(2, round((t1 - t0) * rate) + 1); times = np.linspace(t0, t1, n); pose = {}
+        a = next(c for c in self.j['animations'] if name in (None, c['name']))
+        end = max(self.read(s['input'])[-1, 0] for s in a['samplers']); t1 = t1 or end; n = max(2, round((t1 - t0) * rate) + 1); times = np.linspace(t0, t1, n); pose = {}
         for c in a['channels']:
             path, node = c['target']['path'], c['target']['node']; s = a['samplers'][c['sampler']]
             if path == 'scale': continue
@@ -54,7 +68,9 @@ class Body:
             if k in AT: r = mul(between(self.rest[AT[k]][0] - self.rest[k][0], like.rest[AT[k]][0] - like.rest[k][0]), r) # as if it had rested like him
             whole[k] = np.broadcast_to(mul(self.world(self.id[k], pose)[1], inv(r)), (n, 4))
         turns = {k: unit(mul(inv(whole[UP[k]]), whole[k]) if k in UP else whole[k]) for k in BONES}
-        hips = np.broadcast_to(self.world(self.id['Hips'], pose)[0], (n, 3)) / self.rest['Hips'][0][1]; hips = hips - np.array([hips[:, 0].mean() if still else hips[0, 0], 0, hips[:, 2].mean() if still else hips[0, 2]])
+        hips = np.broadcast_to(self.world(self.id['Hips'], pose)[0], (n, 3)) / self.rest['Hips'][0][1]
+        if still and abs(hips[-1, 2] - hips[0, 2]) > 0.5: hips = hips - np.linspace(0, 1, n)[:, None] * (hips[-1] - hips[0]) * [1, 0, 1] # it walks along: keep it here
+        hips = hips - np.array([hips[:, 0].mean() if still else hips[0, 0], 0, hips[:, 2].mean() if still else hips[0, 2]])
         if over:
             m = round(over * rate); k = np.linspace(0, 1, m + 1)[:, None]; lay = lambda v: np.concatenate([v[-1 - m:] * (1 - k) + v[:m + 1] * k, v[m + 1:-m]]) # the beginning comes in as the end goes
             for b, v in turns.items(): turns[b] = unit(lay(np.concatenate([v[:-m - 1], v[-m - 1:] * np.where((v[-m - 1:] * v[:m + 1]).sum(-1, keepdims=True) < 0, -1, 1)])))
@@ -62,7 +78,7 @@ class Body:
         return times - t0, turns, hips
 
 def main():
-    him, to, *rest = sys.argv[1:]; like = Body(him); src = {k: Body(v) for k, v in (r.split('=', 1) for r in rest)}
+    to = sys.argv[1] if len(sys.argv) > 1 else f'{ASSETS}/animations/humanoid.glb'; like = Body(f'{ASSETS}/players/him.glb'); src = {k: Body(f'{ASSETS}/animations/source/{v}.glb') for k, v in SOURCES.items()}
     out, views, acc = b'', [], []
     def put(a, kind, whole=False):
         nonlocal out
@@ -73,8 +89,8 @@ def main():
         times, turns, hips = src[who].clip(clip, rate, t0, t1, still, over, like); inp = put(times[:, None], 'SCALAR', True); s, c = [], []
         for i, k in enumerate(BONES): c.append({'sampler': len(s), 'target': {'node': i, 'path': 'rotation'}}); s.append({'input': inp, 'output': put(turns[k], 'VEC4')})
         c.append({'sampler': len(s), 'target': {'node': 0, 'path': 'translation'}}); s.append({'input': inp, 'output': put(hips, 'VEC3', True)}); anims.append({'name': name, 'samplers': s, 'channels': c})
-        print(f'{name:10} {times[-1]:.2f} s, hips {hips[:, 1].min():.2f} to {hips[:, 1].max():.2f}')
+        print(f'{name:12} {times[-1]:.2f} s, hips {hips[:, 1].min():.2f} to {hips[:, 1].max():.2f}')
     out += b'\0' * (-len(out) % 4); j = {'asset': {'version': '2.0'}, 'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': nodes, 'animations': anims, 'accessors': acc, 'bufferViews': views, 'buffers': [{'byteLength': len(out)}]}
     t = json.dumps(j, separators=(',', ':')).encode(); t += b' ' * (-len(t) % 4)
     open(to, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(t) + len(out)) + struct.pack('<I4s', len(t), b'JSON') + t + struct.pack('<I4s', len(out), b'BIN\0') + out); print(28 + len(t) + len(out), 'bytes')
-main()
+if __name__ == '__main__': main()

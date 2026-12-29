@@ -1,8 +1,10 @@
 /** Which recorded move a body shows for what it is doing, and how much of it. Pure rules, no drawing. Walking, running, crouching and crawling stay worked out in `figure.ts`: there the feet keep to the ground they cover. */
+import type { Clip } from '../body/clips';
 import { isGun } from '../gun/rules';
 import type { PlayerState } from './state';
 
-export type Move = 'idle' | 'look' | 'talk' | 'listen' | 'stance' | 'hit' | 'pick' | 'carry' | 'vault';
+/** Those of the shared moves (`body/clips.ts`) a hero shows by itself. */
+export type Move = Extract<Clip, 'idle' | 'look' | 'talk' | 'listen' | 'stance' | 'hit' | 'pick' | 'carry' | 'vault'>;
 /** `legs`, `left`, `right`: these follow the move too, not only the back and head. Whatever is false keeps to the gun or the ground. `quiet`: what the right arm does instead, since it holds something. `away`: nothing is in the hands. */
 export type Shown = { move: Move; legs: boolean; left: boolean; right: boolean; quiet?: Move; away?: boolean };
 export type Around = { /** Over the ground (m/s), and for how long they have stood still (s). */ speed: number; still: number; /** Half way over something. */ vault: boolean; /** Flinching. */ hurt: boolean };
