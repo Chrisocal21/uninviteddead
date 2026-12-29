@@ -8,12 +8,13 @@ import { RACK, firstParts, partsOf, type Rig } from '../car/parts';
 import type { Roll } from '../camp/bedroll';
 import { whoOf, type Who } from '../friend/duo';
 import { FIRST, keptOf, type Kept } from '../friend/companion';
+import { levelOf, type Bag, type LevelId } from '../life/level';
 import { BOARD, DOOR, FULL, type KeptWay } from '../world/ways';
 import { ITEMS, type ItemId, type Stack } from '../loot/loot';
 
 export type Spot = { x: number; z: number; yaw: number };
 export type Save = {
-  v: 1; /** Game hours since midnight before the first day. */ hours: number; /** Where you slept: you start here, and wake up here. */ home: Spot;
+  v: 1; /** How hard this playthrough is. */ level: LevelId; /** Bags you dropped when you died. */ bags: Bag[]; /** Game hours since midnight before the first day. */ hours: number; /** Where you slept: you start here, and wake up here. */ home: Spot;
   health: number; food: number; water: number; energy: number; pack: Stack[]; held: HeldId; ammo: Record<GunId, number>;
   /** In the order the garden has them. */ beds: { wet: number; crop: CropId | null; grown: number }[];
   rolls: Roll[]; /** Places looked through, and what was left there. */ looked: Record<string, Stack[]>; /** Trees and bushes picked, and the hour they have more. */ picked: Record<string, number>;
@@ -26,8 +27,8 @@ export const ROOF: Place = { name: 'the roof rack', on: 'on', holds: RACK, fits:
 export type Laid = Game & { x: number; y: number; z: number; yaw: number };
 
 const KEY = 'uninvited-dead:save', BEFORE = `${KEY}:before`, HALF = 800, MANY = 5000;
-type Bag = Record<string, unknown>;
-const bag = (v: unknown): Bag => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Bag) : {}), list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+type Loose = Record<string, unknown>;
+const bag = (v: unknown): Loose => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Loose) : {}), list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const num = (v: unknown, or: number, lo: number, hi: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : or);
 const has = <T extends object>(o: T, k: unknown): k is keyof T => typeof k === 'string' && Object.hasOwn(o, k);
 const spot = (v: unknown): Spot | null => { const { x, z, yaw } = bag(v); return [x, z].every((n) => typeof n === 'number' && Math.abs(n) < HALF) ? { x: x as number, z: z as number, yaw: num(yaw, 0, -1e6, 1e6) } : null; };
@@ -36,13 +37,13 @@ const stacks = (v: unknown): Stack[] => list(v).flatMap((s) => { const { id, n }
 /** The El Cajons as a new game has them. */
 export const newCars = (): Car[] => { const loads = firstLoads(), boxes = firstBoxes(), parts = firstParts(); return PARKED.map((p, i) => ({ ...p, bed: loads[i], box: boxes[i], wired: false, parts: parts[i], roof: [], hood: null })); };
 /** The parts on a saved one, and what is on them. Saves from before there were any have what a new game has. */
-function rigOf(c: Bag, i: number): Rig {
+function rigOf(c: Loose, i: number): Rig {
   const parts = c.parts === undefined ? firstParts()[i] ?? {} : partsOf(c.parts), roof: Stack[] = [];
   if (parts.roof) for (const k of stacks(c.roof)) tuck(roof, k, ROOF);
   return { parts, roof, hood: parts.hood ? gameOf(c.hood) : null };
 }
 /** Saves from when there was only one, parked where you started, have `car`: what was in it is now in the nearest one. */
-function carsOf(s: Bag): Car[] {
+function carsOf(s: Loose): Car[] {
   if (Array.isArray(s.cars)) return s.cars.slice(0, 20).flatMap((c, i) => { const p = spot(c), { box, wired } = bag(c), kept: Stack[] = []; for (const k of Array.isArray(box) ? stacks(box) : firstBoxes()[i] ?? []) tuck(kept, k); return p ? [{ ...p, bed: restow(bag(c).bed, stacks), box: kept, wired: wired === true, ...rigOf(bag(c), i) }] : []; });
   const cars = newCars(); if (s.car !== undefined) cars[0].bed = restow(bag(s.car).bed, stacks);
   return cars;
@@ -54,7 +55,7 @@ export function restore(kept: unknown): Save | null {
   if (!home || typeof s.hours !== 'number' || !Number.isFinite(s.hours) || s.hours < 0) return null;
   const ammo = bag(s.ammo);
   return {
-    v: 1, hours: s.hours, home, health: num(s.health, 100, 1, 100), food: num(s.food, 80, 0, 100), water: num(s.water, 80, 0, 100), energy: num(s.energy, 100, 0, 100),
+    v: 1, level: levelOf(s.level), bags: list(s.bags).slice(0, 20).flatMap((b) => { const p = spot(b), y = bag(b).y, all = stacks(bag(b).stacks); return p && all.length && typeof y === 'number' && Number.isFinite(y) ? [{ x: p.x, y, z: p.z, stacks: all }] : []; }), hours: s.hours, home, health: num(s.health, 100, 1, 100), food: num(s.food, 80, 0, 100), water: num(s.water, 80, 0, 100), energy: num(s.energy, 100, 0, 100),
     pack: stacks(s.pack), held: HELD_IDS.includes(s.held as HeldId) ? (s.held as HeldId) : 'pistol',
     ammo: Object.fromEntries(GUN_IDS.map((g) => [g, Math.floor(num(ammo[g], 0, 0, GUNS[g].magazine))])) as Record<GunId, number>,
     beds: list(s.beds).map((b) => { const { wet, crop, grown } = bag(b), c = has(CROPS, crop) ? crop : null; return { wet: num(wet, 0, 0, 1), crop: c, grown: c ? num(grown, 0, 0, CROPS[c].ripe) : 0 }; }),

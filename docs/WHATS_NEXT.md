@@ -32,7 +32,7 @@ Chris asked for these on Dec 28, 2026: small things that move the game or the te
 | 4 | The one-handed bash, a first version | H.1b | One new motion for the pistol |
 | 5 | Thicker bushes near you | M.2 | Mostly numbers, then measuring |
 | 6 | A campfire you build, and cans on a string | S.7 | Models and the cooking are here already |
-| 7 | Your bag stays where you fell | S.6 | Makes nights matter. Needs Chris's yes on what dying costs. |
+| 7 | Your bag stays where you fell, built Dec 28, 2026, with difficulty | S.6, S.10 | Makes nights matter |
 
 ## 1. One test companion
 

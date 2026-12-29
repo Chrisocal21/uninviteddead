@@ -56,6 +56,7 @@ const draw = <T>(from: [T, number][], rnd: () => number): T => { let r = rnd() *
 /** Decides what each one carries, and remembers the last few finds so the same thing does not keep turning up. */
 export class Pockets {
   private recent: ItemId[] = [];
+  /** How often there is anything, against usual. */ plenty = 1;
   constructor(private rnd: () => number = Math.random) {}
   life(): Life { return draw((Object.keys(LIVES) as Life[]).map((l) => [l, LIVES[l].share]), this.rnd); }
   /** `short`: 0 to 1, how badly you need rounds. The dead have them more often then, so a bad run is not the end. */
@@ -67,7 +68,7 @@ export class Pockets {
   in(spot: Spot, short = 0): Stack[] { const { luck, only } = SPOTS[spot] as { luck: number; only: Partial<Record<Kind, number>> }; return this.find(luck, (k) => only[k] ?? 0, short); }
   private find(luck: number, share: (k: Kind) => number, short: number): Stack[] {
     const out: Stack[] = [];
-    if (this.rnd() >= luck) return out;
+    if (this.rnd() >= Math.min(0.95, luck * this.plenty)) return out;
     do {
       const kind = draw((Object.keys(USUAL) as Kind[]).map((k) => [k, share(k) * (k === 'ammo' ? 1 + 2.5 * short : 1)]), this.rnd), id = draw(ITEM_IDS.filter((i) => ITEMS[i].kind === kind).map((i) => [i, (i === 'kit' ? 0.2 : 1) * (this.recent.includes(i) ? 0.15 : 1)]), this.rnd);
       if (out.some((s) => s.id === id)) break;

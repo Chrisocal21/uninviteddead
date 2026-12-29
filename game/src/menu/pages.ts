@@ -1,4 +1,5 @@
 /** What is on the pause menu's own tabs: the map, your pack, your companion, and the test tools. Each is drawn afresh when its tab opens. */
+import { LEVELS, LEVEL_IDS, type LevelId } from '../life/level';
 import { ITEMS, ITEM_IDS, PLACES, type ItemId, type Stack } from '../loot/loot';
 import { clockText } from '../life/needs';
 import { HEROES, WHO, type Who } from '../friend/duo';
@@ -13,9 +14,9 @@ const press = (into: HTMLElement, text: string, act: () => void) => { const b = 
 const again = (root: HTMLElement, fill: () => void) => { const at = [...root.querySelectorAll('button')].indexOf(document.activeElement as HTMLButtonElement); root.replaceChildren(); fill(); if (at >= 0) root.querySelectorAll('button')[at]?.focus({ preventScroll: true }); };
 
 /** `far`: a place name, written without a dot. */
-export type Mark = { x: number; y: number; z: number; what: 'friend' | 'truck' | 'bed' | 'home' | 'place'; name: string };
+export type Mark = { x: number; y: number; z: number; what: 'bag' | 'friend' | 'truck' | 'bed' | 'home' | 'place'; name: string };
 export type MapNow = { you: { x: number; y: number; z: number; yaw: number }; marks: Mark[] };
-const COLORS: Record<Mark['what'], string> = { friend: '#f1ede4', truck: '#7fb0cf', bed: '#d3b66a', home: '#e08a5c', place: '#f1ede4' };
+const COLORS: Record<Mark['what'], string> = { bag: '#e8c64a', friend: '#f1ede4', truck: '#7fb0cf', bed: '#d3b66a', home: '#e08a5c', place: '#f1ede4' };
 /** The whole territory in 3D, with what is on it written over the top. `model` is made the first time it opens. `ends`: where a road leaves the land you can walk. */
 export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapModel>, ends: [number, number][], look: () => MapNow) {
   const box = make('div', root, '', 'chart'), canvas = make('canvas', box), key = make('aside', root), g = canvas.getContext('2d')!, still = matchMedia('(prefers-reduced-motion: reduce)'), HALF = BUILT / 2;
@@ -110,10 +111,14 @@ export function createGearPage(root: HTMLElement, thumbs: Thumbs, look: () => Ge
   } };
 }
 
-/** Who you play, before a new game. */
-export function createWhoPage(root: HTMLElement, pick: (w: Who) => void) {
+/** Who you play and how hard it is, before a new game. */
+export function createWhoPage(root: HTMLElement, pick: (w: Who, level: LevelId) => void) {
+  let level: LevelId = 'normal';
+  const hard = make('div', root, '', 'levels'), told = make('p', root, '', 'more'), all = LEVEL_IDS.map((id) => { const b = press(hard, LEVELS[id].name, () => { level = id; mark(); }); return { id, b }; });
+  hard.setAttribute('role', 'group'); hard.setAttribute('aria-label', 'How hard'); told.setAttribute('role', 'status');
+  const mark = () => { for (const { id, b } of all) { b.setAttribute('aria-pressed', String(id === level)); b.classList.toggle('on', id === level); } told.textContent = LEVELS[level].told; }; mark();
   const row = make('div', root, '', 'heroes');
-  for (const w of WHO) { const b = press(row, '', () => pick(w)), pic = make('img', b); pic.src = `${import.meta.env.BASE_URL}assets/players/${w}.webp`; pic.alt = ''; pic.width = 510; pic.height = 660; make('b', b, HEROES[w].name); make('span', b, HEROES[w].look); }
+  for (const w of WHO) { const b = press(row, '', () => pick(w, level)), pic = make('img', b); pic.src = `${import.meta.env.BASE_URL}assets/players/${w}.webp`; pic.alt = ''; pic.width = 510; pic.height = 660; make('b', b, HEROES[w].name); make('span', b, HEROES[w].look); }
   make('p', root, 'The other one comes with you. Both can do the same things.', 'more');
 }
 

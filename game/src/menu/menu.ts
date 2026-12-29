@@ -104,7 +104,7 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
     },
     get started() { return started; }, /** There is a save to go on with. */ get kept() { return save !== null; },
     /** Before a new game: who you play. */
-    choose() { show('who'); page.querySelector<HTMLElement>('#who button')?.focus({ preventScroll: true }); },
+    choose() { show('who'); page.querySelector<HTMLElement>('#who .levels .on')?.focus({ preventScroll: true }); },
     /** What draws a tab. */
     fill(p: Page, f: Filler) { fill.set(p, f); },
     /** The tab to open next time, and what in it to have picked. */

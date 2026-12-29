@@ -5,8 +5,8 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 28, 2026
-**Now:** the loop: find boards, shut up a house, get through the night, and the horde every fifth night (S.2, S.3, S.5, 0.9), on the branch `break-in`, waiting for Chris. The roadblocks (M.6) are merged.
-**Next:** what dying costs (S.6), once Chris has said, then whatever playing three to five nights in a row shows is missing.
+**Now:** the loop: find boards, shut up a house, get through the night, and the horde every fifth night (S.2, S.3, S.5, 0.9), on the branch `break-in`, and difficulty with what dying costs (S.6, S.10) on `difficulty`, which holds both. Waiting for Chris. The roadblocks (M.6) are merged.
+**Next:** whatever playing three to five nights in a row shows is missing.
 **Waiting on Chris:** names for the two heroes (H.23). His traced buildings (M.7). How the graphics (G.1) and the controller (H.13) do on his gaming PC.
 **On hold:** the companion's further jobs and eating from their own pack (H.14, Chris, Dec 28, 2026), fishing, hands (H.1b), playing together (H.4, not designed), [communities and more companions](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
 
@@ -17,7 +17,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 | 85% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD, menus, controller and test tools |
 | 70% | Phase M | The map |
 | 45% | Phase G | Graphics: the game tunes itself, light at night, better effects |
-| 50% | Phase S | Taking over a house: doors, boards, and nights that can go wrong |
+| 60% | Phase S | Taking over a house: doors, boards, and nights that can go wrong |
 | 6% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
 | 30% | Phase 2 | Real neighbors |
@@ -334,7 +334,8 @@ Chris, Dec 28, 2026: walk into a house and take it over, like 7 Days to Die, boa
   - Saved, with broken glass and broken doors. What you pull apart still stands there afterwards: it is drawn as one piece with the street.
 - [ ] S.4 A house of your own: clear it, shut it, sleep there, and it shows on the map
 - [ ] S.5 Sleep that can go wrong. **Built Dec 28, 2026, waiting for Chris:** the bed says how safe it is. With a door open they always wake you, with the doors only shut 1 in 2, with doors and broken windows boarded 1 in 5, with everything boarded 1 in 20, and a little worse every night. Twice a night at most. Claude went with the Forge's lean on Q1.
-- [ ] S.6 Dying costs something. Today it fills your health and tops up your rounds. Chris decides what it costs.
+- [ ] S.6 Dying costs something. Chris said yes to the bag (Dec 28, 2026). **Built, waiting for him:** your whole pack stays in a bag where you fell. It is on the round map, the big map and the task line. G picks it up. What is loaded in the guns stays with you. If you have a place to wake up, the game saves when you do, so loading again does not undo it.
+- [ ] S.10 Difficulty, picked at the start of each playthrough (Chris, Dec 28, 2026). **Built, waiting for him:** Easy, Normal and Hard, on the page where you pick who you are. It changes how hard they hit, how many there are and how many run, the size of the horde, how fast they break in, hunger, what there is to find, how likely you are to be woken, and what dying costs: Easy keeps your pack, Hard keeps only your last bag and wakes you hurt. It is kept in the save and cannot be changed later. Old saves are Normal. All numbers are in `life/level.ts`, tests in `tests/level.test.ts`.
 - [ ] S.7 Camping: a campfire you build, and cans on a string round your bedroll
 - [ ] S.8 More houses you can go into. The ideas file says 71 more pass the rules; nobody has checked that yet.
 - [ ] S.9 Locks like in Rust, together with lock picks (8.1c). They matter most once other players can get in.

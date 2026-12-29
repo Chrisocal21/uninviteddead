@@ -48,7 +48,7 @@ export type HordeOptions = {
   /** Is there nothing between these two? */
   open(a: Vec, b: Vec): boolean;
   /** 0 to 1: how badly the player needs rounds. */
-  short(): number;
+  short(): number; /** How often they have anything on them, against usual. */ plenty(): number;
   /** How many are about at this hour, and how many of those run (0 to 1). */
   many(): number; runners(): number;
   /** The building this one is in, if any, and its ways in. */
@@ -215,7 +215,7 @@ export async function createHorde(o: HordeOptions) {
     one.doll = letGo(rig, w, { x: -Math.sin(w.yaw) * one.pace, y: 0, z: -Math.cos(w.yaw) * one.pace }, o.under, head ? 0.1 : 0.3 + 0.35 * Math.random());
     if (blow) one.doll.hit(blow.at, { x: blow.d.x * blow.push, y: blow.d.y * blow.push * 0.5, z: blow.d.z * blow.push });
     rig.limp(one.doll); rig.drape();
-    one.holds = pockets.of(pockets.life(), o.short());
+    pockets.plenty = o.plenty(); one.holds = pockets.of(pockets.life(), o.short());
   };
 
   return {
