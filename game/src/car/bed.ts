@@ -3,7 +3,7 @@
  * places of its own, so what you see in the bed is what is there. Things go across whole or not at all: nothing is lost or doubled on the way. The places are from Open Most Days (`cargo.ts`).
  */
 import { KINDS, NATURE, type Kind } from '../animals/kinds';
-import { ITEMS, Pack, item, most, told, type ItemId, type Stack } from '../loot/loot';
+import { ITEMS, Pack, item, most, pounds, told, type ItemId, type Stack } from '../loot/loot';
 import { BED, boxAhead } from './car';
 
 /** An animal somebody shot, whole. */
@@ -19,6 +19,15 @@ export const SPOTS = { across: 0.365, along: 0.6, first: -1.02 };
 export const CRATE = 24, CANS = 24, BAG = 6;
 /** Too heavy to carry whole. */
 export const heavy = (k: Kind) => k === 'bear';
+
+/** The most the truck carries (lb), what an animal weighs before you cut it up, and what an empty box does. */
+export const LIMIT = 350;
+const WHOLE: Record<Kind, number> = { deer: 130, boar: 180, rabbit: 4, bear: 500 }, EMPTY: Record<Box, number> = { crate: 8, case: 1, bag: 3 };
+export const weighs = (l: Load): number => ('game' in l ? WHOLE[l.game.kind] * l.game.size : 'roll' in l ? pounds([{ id: 'bedroll', n: 1 }]) : EMPTY[l.box] + pounds(l.stacks));
+export const loadOf = (all: Load[]) => all.reduce((t, l) => t + weighs(l), 0);
+/** "120 of 350 lb". */
+export const loadText = (all: Load[]) => `${Math.round(loadOf(all))} of ${LIMIT} lb`;
+export const TOO_MUCH = 'That is more than the truck can carry';
 
 /** What each thing goes in. A bedroll goes as it is. */
 export const boxFor = (id: ItemId): Box | null => (id === 'bedroll' ? null : item(id).kind === 'crop' ? 'crate' : id === 'beer' || id === 'soda' ? 'case' : 'bag');
@@ -60,19 +69,19 @@ const BOXES: Record<Box, string> = { crate: 'crate', case: 'case', bag: 'bag' },
 /** Everything you could do at one place in the bed, in the order it is offered. `carry`: what is over your shoulder. `lift`: puts one there. */
 export function choices(all: Stowed[], cell: number, pack: Pack, carry: Game | null, blade: boolean, lift: (g: Game | null) => void): Choice[] {
   const here = inCell(all, cell);
-  if (carry) return spotFor(all, { game: carry }, cell) < 0 ? [] : [{ say: `lay the ${NATURE[carry.kind].name} in the bed`, act: () => { if (stow(all, { game: carry }, cell)) lift(null); return ''; } }];
+  if (carry) return spotFor(all, { game: carry }, cell) < 0 || loadOf(all) + weighs({ game: carry }) > LIMIT ? [] : [{ say: `lay the ${NATURE[carry.kind].name} in the bed`, act: () => { if (stow(all, { game: carry }, cell)) lift(null); return ''; } }];
   const ids = [...new Set(pack.stacks.map((s) => s.id))], grown = ids.filter((id) => boxFor(id) === 'crate');
   /** From the pack into this box, or into a new one here. */
   const put = (what: ItemId[], name: string, box: Box): Choice => ({ say: `put ${name} in ${here ? 'the' : 'a'} ${BOXES[box]}`, act: () => {
-    const into = here && 'box' in here ? here : { box, stacks: [] as Stack[] }; let went = 0;
-    for (const id of what) { const n = pack.count(id), k = n - fill(into, { id, n }); out(pack, id, k); went += k; }
-    if (!went) return `The ${BOXES[box]} is full`;
+    const into = here && 'box' in here ? here : { box, stacks: [] as Stack[] }; let went = 0, left = LIMIT - loadOf(all) - (here ? 0 : EMPTY[box]), heavy_ = false;
+    for (const id of what) { const n = pack.count(id), may = Math.min(n, Math.max(0, Math.floor(left / pounds([{ id, n: 1 }]) + 1e-6))), k = may - fill(into, { id, n: may }); heavy_ ||= may < n; left -= pounds([{ id, n: k }]); out(pack, id, k); went += k; }
+    if (!went) return heavy_ ? TOO_MUCH : `The ${BOXES[box]} is full`;
     if (!here) stow(all, into, cell);
     return `In the bed: ${what.length > 1 ? 'your farm goods' : told({ id: what[0], n: went })}`;
   } });
   const puts = (only?: Box): Choice[] => [
     ...(grown.length && (!only || only === 'crate') ? [put(grown, grown.length > 1 ? 'your farm goods' : ITEMS[grown[0]].name.toLowerCase(), 'crate')] : []),
-    ...ids.flatMap((id) => { const box = boxFor(id); return box === 'crate' || (only && box !== only) ? [] : box ? [put([id], ITEMS[id].name.toLowerCase(), box)] : [{ say: 'put the bedroll in the bed', act: () => { if (stow(all, { roll: true }, cell)) pack.take(id); return 'In the bed: Bedroll'; } }]; }),
+    ...ids.flatMap((id) => { const box = boxFor(id); return box === 'crate' || (only && box !== only) ? [] : box ? [put([id], ITEMS[id].name.toLowerCase(), box)] : [{ say: 'put the bedroll in the bed', act: () => { if (loadOf(all) + weighs({ roll: true }) > LIMIT) return TOO_MUCH; if (stow(all, { roll: true }, cell)) pack.take(id); return 'In the bed: Bedroll'; } }]; }),
   ];
   if (!here) return puts();
   const drop = () => { all.splice(all.indexOf(here), 1); }, no = 'Your pack is full';

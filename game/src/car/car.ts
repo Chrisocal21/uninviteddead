@@ -1,4 +1,4 @@
-/** Chris's El Cajon, with nothing about how it looks: where it stands, what of it is solid, and which part of it you are looking at. From Open Most Days (`game/src/farm/car.ts`). It opens and carries things; it does not drive yet. */
+/** Chris's El Cajon, with nothing about how it looks: where it stands, what of it is solid, and which part of it you are looking at. From Open Most Days (`game/src/farm/car.ts`). How it drives is in `drive.ts`. */
 import type { Pt } from '../land/valley/types';
 import type { Climb } from '../world/climbs';
 

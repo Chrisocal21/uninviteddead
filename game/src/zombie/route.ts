@@ -21,6 +21,9 @@ export class Route {
     return this.known[k] === 1;
   }
 
+  /** Look again at the spots within `r` of here: something big came or went. */
+  forget(x: number, z: number, r: number) { for (let j = Math.max(0, this.cell(z - r)); j <= Math.min(N - 1, this.cell(z + r)); j++) for (let i = Math.max(0, this.cell(x - r)); i <= Math.min(N - 1, this.cell(x + r)); i++) this.known[j * N + i] = 0; }
+
   /** Go on with the map of ways, and start it over from `target` once it is done. */
   update(target: Pt, each = EACH) {
     if (this.head >= this.tail) {
