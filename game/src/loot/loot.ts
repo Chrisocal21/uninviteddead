@@ -11,7 +11,7 @@ export const ITEMS = {
   raw: { name: 'Raw meat', kind: 'meat' }, cooked: { name: 'Cooked meat', kind: 'meat', feeds: 45 },
   branch: { name: 'Branches', kind: 'makings' }, fiber: { name: 'Plant fiber', kind: 'makings' }, bedroll: { name: 'Bedroll', kind: 'gear' },
   cornSeed: { name: 'Corn seeds', kind: 'seeds' }, carrotSeed: { name: 'Carrot seeds', kind: 'seeds' }, potatoSeed: { name: 'Seed potatoes', kind: 'seeds' }, tomatoSeed: { name: 'Tomato seeds', kind: 'seeds' }, onionSeed: { name: 'Onion seeds', kind: 'seeds' }, lettuceSeed: { name: 'Lettuce seeds', kind: 'seeds' }, strawberrySeed: { name: 'Strawberry seeds', kind: 'seeds' },
-  water: { name: 'Bottle of water', kind: 'water', wets: 50 }, soda: { name: 'Warm soda', kind: 'water', wets: 30, feeds: 6 },
+  water: { name: 'Bottle of water', kind: 'water', wets: 50 }, soda: { name: 'Warm soda', kind: 'water', wets: 30, feeds: 6 }, beer: { name: 'Can of beer', kind: 'water', wets: 20, feeds: 5 },
   bandage: { name: 'Bandage', kind: 'medic', heals: 35 }, pills: { name: 'Painkillers', kind: 'medic', heals: 20 }, kit: { name: 'First aid kit', kind: 'medic', heals: 80 },
   shirt: { name: 'Work shirt', kind: 'clothes' }, jeans: { name: 'Jeans', kind: 'clothes' }, boots: { name: 'Boots', kind: 'clothes' }, jacket: { name: 'Rain jacket', kind: 'clothes' }, cap: { name: 'Ball cap', kind: 'clothes' }, gloves: { name: 'Work gloves', kind: 'clothes' },
   knife: { name: 'Kitchen knife', kind: 'melee' }, hammer: { name: 'Hammer', kind: 'melee' }, hunting: { name: 'Hunting knife', kind: 'melee' }, stone: { name: 'Stone knife', kind: 'melee' }, hatchet: { name: 'Hatchet', kind: 'melee' }, bat: { name: 'Baseball bat', kind: 'melee' }, wrench: { name: 'Pipe wrench', kind: 'melee' },
@@ -76,7 +76,7 @@ export class Pockets {
 
 /** How many of one thing fit in one place, and how many places there are. */
 const STACK: Record<Kind, number> = { makings: 12, gear: 1, crop: 8, meat: 6, seeds: 4, ammo: 60, food: 4, water: 3, medic: 3, clothes: 1, melee: 1, handgun: 1 };
-export const PLACES = 12;
+export const PLACES = 12, most = (id: ItemId) => STACK[ITEMS[id].kind];
 export class Pack {
   readonly stacks: Stack[] = [];
   /** Puts in what fits. How many did not. */

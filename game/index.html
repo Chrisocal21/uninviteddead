@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="data:," />
+    <link rel="icon" type="image/png" href="/assets/icon.png" />
+    <link rel="preload" as="image" href="/assets/logo.webp" />
     <title>Uninvited Dead</title>
   </head>
   <body>
@@ -18,7 +19,7 @@
     <div id="cut"></div>
     <div id="cover">
       <main id="menu">
-        <h1>Uninvited Dead</h1>
+        <h1><img class="logo" src="/assets/logo.webp" width="1200" height="607" alt="Uninvited Dead" /><span></span></h1>
         <p class="tag">They know where you live.</p>
         <div id="state" hidden></div>
         <nav id="go" aria-label="Menu"><button id="walk" type="button" disabled>Loading</button></nav>
@@ -35,6 +36,7 @@
         </div>
         <div id="keys" hidden></div>
         <div id="credits" hidden>
+          <img class="logo" src="/assets/logo.webp" width="1200" height="607" alt="Uninvited Dead" />
           <p>Uninvited Dead is made by Probably Fine Studios.</p>
           <dl>
             <div><dt>Map</dt><dd>USGS land survey and aerial photos. Building outlines from FEMA and Oak Ridge National Laboratory, USA Structures, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, simplified.</dd></div>

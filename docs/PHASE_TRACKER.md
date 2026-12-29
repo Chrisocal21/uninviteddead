@@ -5,14 +5,14 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 28, 2026
-**Now:** H.12, the home and pause menus. Built, waiting for Chris to see them in the game.
+**Now:** 8.1, the El Cajon: it opens and carries things. Built, waiting for Chris to see it in the game. Then, one at a time (Chris, Dec 28, 2026): the sun and sky from Open Most Days' last updates, and driving.
 **On hold:** fishing, hands (H.1b), playing together (H.4, not designed), [choosing a survivor, companions and communities](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md) (a later system, nothing built), and tasks 0.1 to 0.8.
 
 ## How far along
 
 | Done | Phase | What it is |
 |---|---|---|
-| 87% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD and menus |
+| 88% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD and menus |
 | 65% | Phase M | The map |
 | 5% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
@@ -22,7 +22,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 | 30% | Phase 5 | The valley |
 | 15% | Phase 6 | The five-day life |
 | 0% | Phase 7 | More ways to be a bad host |
-| 0% | Phase 8 | The El Cajon truck |
+| 40% | Phase 8 | The El Cajon truck |
 | 25% | Phase 9 | Give it away |
 
 These are estimates of what is built, not of what Chris has approved. Phases 1, 2, 5, 6 and 9 count parts that were built early under H and M: guns, zombies, the land, stragglers, the loading bar and the live site. Update this table with every task.
@@ -117,11 +117,11 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 - **Vitals Chris wants:** health, food, water, energy. Everything else later.
 - **Done when:** Chris has seen it in the game and said yes
 
-### [ ] H.12 Home and pause menus
+### [x] H.12 Home and pause menus
 - **Who:** `[claude]`. On the branch `menus`, in the HUD's look (Chris, Dec 28, 2026).
 - Home: continue, new game, settings, controls, credits. Pause: the time, what you most need, your vitals, settings, controls, and quitting to the home menu.
 - Behind both: a slow film from high over the land, wide shots only, no hands and no close looks at unfinished places (Chris, Dec 28, 2026). `menu/film.ts` picks the views; the pause camera turns to the side with the fewest buildings. The home menu is always at dusk and does not touch your saved time.
-- Title in a worn letterpress face, not bold capitals. The studio name is at the bottom and the map credit is on the Credits page (Chris, Dec 28, 2026).
+- Chris's own logo is the title, on the loading, home, pause and Credits pages (`assets/logo.webp`), with one of its eyes as the tab icon. "Paused" is in the worn letterpress face. The studio name is at the bottom and the map credit is on the Credits page (Chris, Dec 28, 2026).
 - The HUD moves now: bars glide, what is low breathes, and the hotbar fades back when you leave it alone.
 - New game and quit ask first, because they lose something. Quitting goes back to your last save.
 - Changing the graphics while paused waits for the next load, so it cannot lose your progress.
@@ -368,6 +368,11 @@ Still in the yard. Do not start until Phase 0 passes.
 
 - Chris, Dec 28, 2026: he wants the truck, its physics, and the doors, hood and tailgate opening. The model and the opening parts come from Open Most Days, the driving from Project Baja. See [MY_GAMES.md](MY_GAMES.md).
 - [ ] 8.1 Chris's own truck, slimmed down
+  - **Built Dec 28, 2026, waiting for Chris to see it:** parked by the old bridge. The doors, hood and tailgate open and shut. It is solid, you can climb in the bed, and it is saved with everything in it.
+  - With the tailgate down, look at a place in the bed and press the search key. Farm goods go in wood crates, beer and soda in cases, everything else in packs. Bedrolls and whole animals go in as they are. The wheel goes through the choices.
+  - Deer, boar and rabbits can be carried whole. Your hands are full then: no gun and no running with the big ones. Bears are too heavy.
+  - Rules in `car/car.ts` and `car/bed.ts`, drawing in `car/carModel.ts`, `carView.ts` and `bedView.ts`, tests in `tests/truck.test.ts`. No badges on it.
+- [ ] 8.1b Driving it, from Project Baja
 - [ ] 8.2 Haul scrap in the bed
 - [ ] 8.3 The neighbors hear it
 

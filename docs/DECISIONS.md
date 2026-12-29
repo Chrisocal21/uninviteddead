@@ -13,7 +13,7 @@
 - Built from his own repos and the free ones already found
 - Do not steal. Reinvent from what we have.
 - ChatGPT reviews this file, then Claude builds it in VS Code
-- **Working title: Uninvited Dead.** Selected by Chris on Dec 28, 2026. Availability has not been verified. Keep the tagline "The neighbors are coming over." and the existing in-game terminology.
+- **Working title: Uninvited Dead.** Selected by Chris on Dec 28, 2026. Availability has not been verified. The tagline is "They know where you live." (Chris, Dec 28, 2026; it was "The neighbors are coming over."). Keep the existing in-game terminology.
 
 - **Map first (Dec 28, 2026).** All focus goes on the map and walking it in first person. The gray box maze tests wait until after that.
 - **Set in the Pacific Northwest (Dec 28, 2026):** forest, some towns and places to visit, shaped from real map data. This replaces the Midwest valley wherever the older files still say it.
