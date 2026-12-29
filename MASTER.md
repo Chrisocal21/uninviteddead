@@ -33,6 +33,7 @@ When a file says "Part 6", this table tells you where that is.
 | 7 | [PARTS_LIST.md](docs/PARTS_LIST.md) | Parts we can borrow, and the license rules |
 | 7 | [MY_GAMES.md](docs/MY_GAMES.md) | What Chris has already built in his other games, and what to reuse |
 | | [WHATS_NEXT.md](docs/WHATS_NEXT.md) | Chris's next ideas and the recommended order: companion, controller, map and expansions, workbench, traders |
+| | [QUESTIONS_AND_IDEAS.md](docs/QUESTIONS_AND_IDEAS.md) | Questions for Chris and the details behind Phase S, taking over a house |
 | | [GRAPHICS.md](docs/GRAPHICS.md) | The game tuning itself to each computer, light at night, and which effects to add |
 | | [TRUCK_PARTS.md](docs/TRUCK_PARTS.md) | Bolt-on parts for the vehicles, and the prompts for making them |
 | 8 | [DECISIONS.md](docs/DECISIONS.md) | What is decided and what is not |

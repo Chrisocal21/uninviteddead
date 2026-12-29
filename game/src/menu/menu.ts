@@ -4,7 +4,7 @@ import { nearestTo, type Button } from '../player/pad';
 
 const HELP = { list: [['Up', ''], ['Down', 'Move'], ['Enter', 'Select']], page: [['Esc', 'Back']] }, PADS = { list: [['D-pad', 'Move'], ['A', 'Select']], page: [['D-pad', 'Move and change'], ['A', 'Select'], ['B', 'Back']] };
 /** How things stand, asked for each time the menu opens. */
-export type Now = { hours: number; title: string; more: string; vitals: [string, number][] };
+export type Now = { hours: number; title: string; more: string; vitals: [string, number][]; /** About the graphics, or ''. */ note: string };
 
 export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void; quit(): void }) {
   const $ = <T extends HTMLElement = HTMLElement>(q: string) => cover.querySelector<T>(q)!;
@@ -40,6 +40,7 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
     if (now.title) { const p = line('p', '', state); p.className = 'aim'; line('b', now.title, p); line('span', now.more, p); }
     const d = line('dl', '', state);
     for (const [what, n] of now.vitals) { const r = line('div', '', d); line('dt', what, r); line('dd', `${Math.round(n)}%`, r).className = n < 25 ? 'low' : ''; }
+    if (now.note) line('p', now.note, state).className = 'tune';
   };
   const helps = () => { help.replaceChildren(...(pad ? PADS : HELP)[open ? 'page' : 'list'].flatMap(([k, what]) => { const b = document.createElement('kbd'); b.textContent = pad && k.length === 1 ? pad(k as Button) : k; return [b, what]; })); };
   const show = (to: Page | null, focus = false) => {

@@ -46,7 +46,7 @@ import { MID_LAYER, NEAR_LAYER, VegetationTiles } from './world/tiles';
 export { FreeFly, intentFrom, surfaceAt, toggleDown, type FlyIntent, type FlyWorld } from './camera/freefly';
 export { Glide, viewpointPose } from './camera/viewpoints';
 export { gpuDone, pacing, type Pacing } from './render/pacing';
-export { startQuality, type QualityChoice, type Tier } from './render/quality';
+export type { Tier } from './render/quality';
 export type { Backend } from './render/renderer';
 export { Input } from './shared/input';
 export { remember, stored } from './shared/settings';

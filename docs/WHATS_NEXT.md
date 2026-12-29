@@ -9,12 +9,27 @@
 | 1 | One test companion | H.14 | Chris wants one in early. The sooner somebody follows him around, the longer we can watch for what breaks. |
 | 1b | The truck from outside, built Dec 28, 2026 | 8.8 | Small, and the companion's sitting pose did half of it |
 | 2 | Controller, built Dec 28, 2026 | H.13 | Before more menus are built, so every new one works with it from the start. |
-| 2b | The game tunes its graphics | G.1 | Chris's plan in [GRAPHICS.md](GRAPHICS.md). Small, and every player gains from it. |
+| 2b | The game tunes its graphics, built Dec 28, 2026 | G.1 | Chris's plan in [GRAPHICS.md](GRAPHICS.md). Small, and every player gains from it. |
+| 2b2 | Taking over a house, starting with doors | S.1 | What Chris wants first. Quick wins below can go in before it. |
 | 2c | Light at night | G.2 | The one people will notice |
 | 3 | The map, with the expansion view | M.6 | Needs the first square, which is done. Shows where M.4 goes next. |
 | 3b | The companion at the wheel | H.15 | Needs the map's marker |
 | 4 | Tailgate workbench | 8.6 | Finishes the truck, and starts crafting. |
 | 5 | The first hidden trader | 5.8 | Needs things worth trading, and the companion's way of talking to somebody. |
+
+## Quick wins
+
+Chris asked for these on Dec 28, 2026: small things that move the game or the testing ahead. None is built. In the order Claude recommends:
+
+| # | What | Task | Why |
+|---|---|---|---|
+| 1 | A test menu: set the hour, how many dead, be safe from harm, get any item, jump to a place, go straight into a truck | New | Every later test gets faster. Also answers how many dead the laptop can draw (0.3). |
+| 2 | Doors that open and shut | S.1 | The first real piece of taking over a house |
+| 3 | A flashlight | G.2 | The model is here already |
+| 4 | The one-handed bash, a first version | H.1b | One new motion for the pistol |
+| 5 | Thicker bushes near you | M.2 | Mostly numbers, then measuring |
+| 6 | A campfire you build, and cans on a string | S.7 | Models and the cooking are here already |
+| 7 | Your bag stays where you fell | S.6 | Makes nights matter. Needs Chris's yes on what dying costs. |
 
 ## 1. One test companion
 
