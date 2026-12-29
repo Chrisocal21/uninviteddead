@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SIZE, onCar } from '../src/car/car';
-import { Companion, DOOR, FIRST, UP, keptOf, toDoor, type Foe, type Kept, type Sense } from '../src/friend/companion';
+import { Pack, hand } from '../src/loot/loot';
+import { Companion, DOOR, FIRST, THEIRS, UP, keptOf, toDoor, type Foe, type Kept, type Sense } from '../src/friend/companion';
 import { marker } from '../src/hud/rules';
 
 const mate = (k: Partial<Kept> = {}) => new Companion({ ...FIRST, met: true, order: 'follow', ...k });
@@ -51,9 +52,22 @@ describe('a companion', () => {
     }
   });
   it('comes back from a save, and old saves have a new one', () => {
-    const k: Kept = { x: 5, z: 6, yaw: 1, health: 40, order: 'follow', manner: 'passive', met: true };
+    const k: Kept = { x: 5, z: 6, yaw: 1, health: 40, order: 'follow', manner: 'passive', met: true, pack: [{ id: 'stone', n: 1 }, { id: 'beans', n: 2 }], weapon: 'stone' };
     expect(keptOf(JSON.parse(JSON.stringify(k)), FIRST, 800)).toEqual(k); expect(keptOf(undefined, FIRST, 800)).toEqual(FIRST); expect(keptOf({ ...k, x: 9999 }, FIRST, 800)).toEqual(FIRST);
-    expect(keptOf({ x: 1, z: 2, health: -4, order: 'dance', manner: 3 }, FIRST, 800)).toEqual({ x: 1, z: 2, yaw: 0, health: 1, order: 'wait', manner: 'protective', met: false });
+    expect(keptOf({ x: 1, z: 2, health: -4, order: 'dance', manner: 3 }, FIRST, 800)).toEqual({ x: 1, z: 2, yaw: 0, health: 1, order: 'wait', manner: 'protective', met: false, pack: [{ id: 'hatchet', n: 1 }], weapon: 'hatchet' });
+    const junk = keptOf({ ...k, pack: [null, { id: 'nope', n: 1 }, { id: 'beans', n: 1e9 }], weapon: 'spoon' }, FIRST, 800); expect(junk.pack.length).toBeLessThanOrEqual(THEIRS); expect(junk.weapon).toBe('hatchet'); expect(junk.pack.some((s) => s.id === 'hatchet')).toBe(true);
+  });
+  it('has a pack of their own, and fights with what you give them', () => {
+    const m = mate(), you = new Pack(); you.add({ id: 'hunting', n: 1 }); expect(m.weapon).toBe('hatchet'); expect(m.wield('hunting')).toBe(false); expect(m.parts('hatchet')).toBe(false);
+    expect(hand(you, m.pack, 0)).toBe(1); expect(you.stacks).toEqual([]); expect(m.wield('hunting')).toBe(true); expect(m.weapon).toBe('hunting'); expect(m.parts('hunting')).toBe(true);
+    hand(m.pack, you, m.pack.stacks.findIndex((s) => s.id === 'hunting')); expect(m.weapon).toBe('hatchet'); expect(m.parts('hatchet')).toBe(false);
+  });
+  it('hands over one or all, and only what fits', () => {
+    const a = new Pack(), b = new Pack(1); a.add({ id: 'beans', n: 3 }); a.add({ id: 'water', n: 1 }); expect(hand(a, b, 0, false)).toBe(1); expect(a.count('beans')).toBe(2); expect(hand(a, b, 1)).toBe(0); expect(a.count('water')).toBe(1); expect(hand(a, b, 0)).toBe(2); expect(b.count('beans')).toBe(3); expect(hand(a, b, 9)).toBe(0);
+  });
+  it('sees to a bad wound with what is in their pack, once it is quiet', () => {
+    const m = mate({ health: 40, pack: [{ id: 'hatchet', n: 1 }, { id: 'bandage', n: 1 }] }); m.hurt(1); let used = 0;
+    for (let i = 0; i < 3 / DT; i++) if (m.think(DT, sense(2)).used) used++; expect(used).toBe(0); for (let i = 0; i < 3 / DT; i++) if (m.think(DT, sense(2)).used) used++; expect(used).toBe(1); expect(m.health).toBeGreaterThan(70); expect(m.pack.count('bandage')).toBe(0);
   });
   it('shows on the round map, at its edge when far off', () => {
     const o = { x: 0, y: 0, z: 0 }; expect(marker(o, { x: 40, y: 0, z: 0 })).toEqual({ u: 0.25, v: 0, edge: false }); const f = marker(o, { x: 0, y: 0, z: 900 }); expect([f.v, f.edge]).toEqual([0.46, true]);

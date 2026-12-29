@@ -85,15 +85,16 @@ export const pounds = (s: Stack[]) => s.reduce((t, k) => t + k.n * (item(k.id).l
 export const PLACES = 12, most = (id: ItemId) => STACK[ITEMS[id].kind];
 export class Pack {
   readonly stacks: Stack[] = [];
+  constructor(readonly places: number = PLACES) {}
   /** Puts in what fits. How many did not. */
   add({ id, n }: Stack): number {
     const most = STACK[ITEMS[id].kind];
     for (const s of this.stacks) if (s.id === id) { const k = Math.min(n, most - s.n); s.n += k; n -= k; }
-    while (n > 0 && this.stacks.length < PLACES) { const k = Math.min(n, most); this.stacks.push({ id, n: k }); n -= k; }
+    while (n > 0 && this.stacks.length < this.places) { const k = Math.min(n, most); this.stacks.push({ id, n: k }); n -= k; }
     return n;
   }
   /** How many more of this would fit. */
-  room(id: ItemId): number { const most = STACK[ITEMS[id].kind]; return (PLACES - this.stacks.length) * most + this.stacks.reduce((n, s) => n + (s.id === id ? most - s.n : 0), 0); }
+  room(id: ItemId): number { const most = STACK[ITEMS[id].kind]; return (this.places - this.stacks.length) * most + this.stacks.reduce((n, s) => n + (s.id === id ? most - s.n : 0), 0); }
   /** What there is to plant. */
   seeds(): CropId[] { return CROP_IDS.filter((c) => this.count(seedOf(c)) > 0); }
   take(id: ItemId): boolean { const i = this.stacks.findIndex((s) => s.id === id); if (i < 0) return false; if (--this.stacks[i].n <= 0) this.stacks.splice(i, 1); return true; }
@@ -124,5 +125,11 @@ export class Pack {
     for (const [what, m] of wants) { const it = this.best(what, m); if (it) return it; }
     return wound >= 1 ? this.best('heals', wound) : null;
   }
+}
+/** Hands over what is in one place, all of it or just one, as far as it fits. How many went. */
+export function hand(from: Pack, to: Pack, at: number, all = true): number {
+  const s = from.stacks[at]; if (!s) return 0;
+  const n = all ? s.n : 1, went = n - to.add({ id: s.id, n }); s.n -= went; if (!s.n) from.stacks.splice(at, 1);
+  return went;
 }
 export const told = (s: Stack) => (s.n > 1 ? `${ITEMS[s.id].name} x${s.n}` : ITEMS[s.id].name);

@@ -3,12 +3,12 @@ import { MANNER, MANNERS, NAME, type Manner, type Order } from './companion';
 import type { Tip } from '../hud/rules';
 
 export type Now = { order: Order; manner: Manner; health: number; /** Sitting in the truck with you. */ aboard: boolean; /** Walking to you, out of sight. */ trek: boolean };
-export type Row = { say: string; /** It is so already. */ now: boolean; does: 'order' | Manner };
+export type Row = { say: string; /** It is so already. */ now: boolean; does: 'order' | 'pack' | Manner };
 const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
 
 export function talkRows(s: Now): Row[] {
   const order: Row[] = s.trek ? [] : [{ say: s.aboard ? 'Get out and wait here' : s.order === 'follow' ? 'Wait here' : 'Follow me', now: false, does: 'order' }];
-  return [...order, ...MANNERS.map((m): Row => ({ say: cap(MANNER[m].say), now: m === s.manner, does: m }))];
+  return [...order, ...MANNERS.map((m): Row => ({ say: cap(MANNER[m].say), now: m === s.manner, does: m })), ...(s.trek ? [] : [{ say: 'Show me your pack', now: false, does: 'pack' as const }])];
 }
 /** How they are, over the list. */
 export const talkHead = (s: Now) => ({ title: NAME, more: `${s.trek ? 'On the way to you' : s.aboard ? 'Riding with you' : s.order === 'follow' ? 'Following you' : 'Waiting'}, ${s.health >= 95 ? 'not hurt' : `${Math.round(s.health)}% health`}` });

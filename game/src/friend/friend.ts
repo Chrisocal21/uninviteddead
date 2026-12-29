@@ -2,6 +2,7 @@
 import { Vector3, type Object3D } from 'three/webgpu';
 import { onCar, type Pose } from '../car/car';
 import type { Vec } from '../gun/cast';
+import type { ItemId } from '../loot/loot';
 import type { Pt } from '../land/valley/types';
 import type { Figure } from '../player/figure';
 import type { PlayerState } from '../player/state';
@@ -19,6 +20,7 @@ export type FriendOptions<F extends Foe> = {
   ground(who: () => Walker): Ground; route: Route; figure(ground: Ground): Figure;
   /** Is there nothing between these two? */ open(a: Vec, b: Vec): boolean;
   hit(f: F, from: Pt & { y: number; yaw: number }): void; swing(): void;
+  /** They used this on a wound of their own. */ used(id: ItemId): void;
   /** The door, as they get in or out. */ door(): void; /** Up on their own again. */ up(): void;
   /** A shut door on the way there that they can walk up to, or null; how to open one; and how to shut one behind them. */
   doorTo(from: Pt, to: Pt): Way | null;
@@ -55,7 +57,7 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
   };
   const state = (): PlayerState => ({
     x: walker.x, y: walker.y, z: walker.z, yaw: walker.yaw, pitch: 0, speed: walker.speed, grounded: walker.grounded, running: walker.running, crouched: walker.crouched, prone: walker.prone, lean: 0, climbing: null,
-    gun: 'hatchet', ammo: 0, aiming: false, reload: null, bash: mind.swing, shots: 0, down: mind.down !== null, use: null,
+    gun: mind.weapon, ammo: 0, aiming: false, reload: null, bash: mind.swing, shots: 0, down: mind.down !== null, use: null,
   });
   const out = (at: Pt | null, yaw: number) => { aboard = false; const p = at ?? o.beside(); if (p) walker.place(p.x, p.z, yaw); };
 
@@ -97,6 +99,7 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
         if (behind) { const through = behind.side(walker) < -0.5; if (through && behind.side(you) < -0.5 && behind.swing(false)) behind = null; else if (gap(behind.at) > 5) behind = null; }
         go(dt, to, act.face, act.run || (riding && d > 4), act.crouch && !riding);
         if (act.hit) o.hit(act.hit, walker);
+        if (act.used) o.used(act.used);
         if (mind.swing !== null && !swinging) o.swing();
         swinging = mind.swing !== null;
         // too far behind, or no way through: they come round by a way you do not see
@@ -105,7 +108,7 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
       object.visible = d < DRAWN;
       if (object.visible) figure.update(state(), dt);
     },
-    keep(): Kept { return { x: walker.x, z: walker.z, yaw: walker.yaw, health: Math.max(1, mind.health), order: mind.order, manner: mind.manner, met: mind.met }; },
+    keep(): Kept { return { x: walker.x, z: walker.z, yaw: walker.yaw, health: Math.max(1, mind.health), order: mind.order, manner: mind.manner, met: mind.met, pack: mind.pack.stacks.map((s) => ({ ...s })), weapon: mind.weapon }; },
   };
 }
 export type Friend<F extends Foe> = ReturnType<typeof createFriend<F>>;

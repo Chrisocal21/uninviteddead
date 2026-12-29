@@ -11,8 +11,8 @@ describe('the companion menu', () => {
   it('says how they are', () => { expect(talkHead(now).more).toBe('Following you, not hurt'); expect(talkHead({ ...now, order: 'wait', health: 41.6 }).more).toBe('Waiting, 42% health'); });
   it('numbers the choices for a keyboard only, and leaves out a key that is not set', () => {
     const rows = talkRows(now), keys = talkTips(rows, 1, { pick: 'G', move: 'Wheel', shut: 'J', numbers: true }), pad = talkTips(rows, 0, { pick: 'A', move: '', shut: 'B', numbers: false });
-    expect(keys.map((t) => t.key)).toEqual(['1', '2', '3', '4', 'Wheel', 'G', 'J']); expect(keys.findIndex((t) => t.on)).toBe(1);
-    expect(pad.map((t) => t.key)).toEqual(['', '', '', '', 'A', 'B']);
+    expect(keys.map((t) => t.key)).toEqual(['1', '2', '3', '4', '5', 'Wheel', 'G', 'J']); expect(keys.findIndex((t) => t.on)).toBe(1);
+    expect(pad.map((t) => t.key)).toEqual(['', '', '', '', '', 'A', 'B']);
   });
   it('goes round', () => { expect(step(3, 1, 4)).toBe(0); expect(step(0, -1, 4)).toBe(3); });
 });

@@ -12,7 +12,7 @@ export type Now = { hours: number; title: string; more: string; vitals: [string,
 export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void; quit(): void }, testing = false) {
   const $ = <T extends HTMLElement = HTMLElement>(q: string) => cover.querySelector<T>(q)!;
   const go = $('#go'), page = $('#page'), title = $('#page h2'), back = $<HTMLButtonElement>('#back'), saved = $('#saved'), help = $('#help'), state = $('#state'), name = $('h1 span'), strip = $('#tabs');
-  const fill = new Map<Page, Filler>(), heads = new Map<Page, HTMLButtonElement>(); let last: Page = 'map';
+  const fill = new Map<Page, Filler>(), heads = new Map<Page, HTMLButtonElement>(); let last: Page = 'map', first = '';
   for (const t of tabs(testing)) { const b = document.createElement('button'); b.type = 'button'; b.textContent = PAGES[t]; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'page'); b.addEventListener('click', () => show(t)); strip.append(b); heads.set(t, b); }
   /** The next tab, or the one before. */
   const turn = (by: number) => { const all = tabs(testing); sure = null; label(); show(all[step(all.indexOf(last), by, all.length)]); heads.get(last)!.focus({ preventScroll: true }); };
@@ -99,13 +99,13 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
     /** You went into the world, or came out of it. */
     playing(yes: boolean, look: () => Now) {
       if (yes) { started = true; show(null); cover.classList.add('gone'); return; }
-      now = look(); draw(); cover.classList.remove('gone'); show(last); button('play').focus({ preventScroll: true });
+      now = look(); draw(); cover.classList.remove('gone'); show(last); (page.querySelector<HTMLElement>(first || 'none') ?? button('play')).focus({ preventScroll: true }); first = '';
     },
     get started() { return started; },
     /** What draws a tab. */
     fill(p: Page, f: Filler) { fill.set(p, f); },
-    /** The tab to open next time. */
-    want(p: Page) { last = p; },
+    /** The tab to open next time, and what in it to have picked. */
+    want(p: Page, at = '') { last = p; first = at; },
     /** The right stick (px). */
     stick(x: number, y: number) { const f = started ? fill.get(last) : null; if (f?.stick) f.stick(x, y); else page.scrollBy(0, y); },
     /** A controller is in hand, and what its buttons are called. Null: mouse and keyboard. */
