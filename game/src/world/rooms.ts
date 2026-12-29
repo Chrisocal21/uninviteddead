@@ -2,6 +2,7 @@
 import { mulberry32 } from '../land/util/rng';
 import { AWNINGS, GLASS, HOUSES, ROOFS, look, roof, windowAt, yawOf, type Pair, type V } from './fronts';
 import { PARAPET, THICK as T, type Block, type Inside } from './inside';
+import { partition } from './dressing';
 import { Kit, type Look } from './kit';
 import type { PlanName } from './plans';
 import type { Plot } from './plots';
@@ -83,6 +84,33 @@ function furnish({ shell, trim }: Pair, b: Block, rnd: () => number) {
   }
 }
 
+/** What makes a house a home, made here: rugs, curtains and pictures. */
+function cosy({ trim }: Pair, s: Inside, rnd: () => number, home: () => void) {
+  const pick = <V,>(l: V[]) => l[Math.floor(rnd() * l.length)], lighter = (l: Look, k: number): Look => ({ ...l, tint: l.tint!.map((t) => t * k) as V });
+  const rug = (x0: number, x1: number, d0: number, d1: number) => { const c = pick(CLOTH), b = 0.12; trim.box((x0 + x1) / 2, 0.002, -(d0 + d1) / 2, x1 - x0, 0.01, d1 - d0, c); trim.box((x0 + x1) / 2, 0.004, -(d0 + d1) / 2, x1 - x0 - b * 2, 0.012, d1 - d0 - b * 2, lighter(pick(CLOTH), 1.3)); };
+  home();
+  const table = s.blocks.find((b) => b.what === 'table'), bed = s.blocks.find((b) => b.what === 'bed'), wall = partition(s);
+  if (table) rug(table.x0 - 0.35, table.x1 + 0.75, table.d0 - 0.45, table.d1 + 0.45);
+  if (bed) rug(bed.x0 - 0.7, bed.x0 + 0.3, bed.d0 + 0.35, bed.d1 - 0.35);
+  for (const b of wall) { // a landscape on each piece of the wall wide enough, a little crooked
+    if (b.x1 - b.x0 < 0.7) continue;
+    const x = (b.x0 + b.x1) / 2 + (rnd() - 0.5) * 0.1, w = Math.min(0.75, b.x1 - b.x0 - 0.25), h = w * 0.68, y = 1.42, z = -b.d0, sky = pick([look('plain', 0.42, 0.47, 0.48), look('plain', 0.55, 0.43, 0.28), look('plain', 0.3, 0.36, 0.44)]);
+    trim.box(x, y, z + 0.015, w, h, 0.03, DARK).box(x, y + 0.04, z + 0.022, w - 0.08, h - 0.08, 0.03, sky).box(x, y + 0.04, z + 0.024, w - 0.08, h * 0.26, 0.03, look('plain', 0.11, 0.17, 0.1)).box(x - w * 0.14, y + 0.04 + h * 0.26, z + 0.023, w * 0.4, h * 0.2, 0.03, look('plain', 0.2, 0.25, 0.24));
+  }
+  for (const o of s.outer) {
+    trim.at(o.side.a.x, s.floor, o.side.a.z, yawOf(o.side));
+    for (const h of o.windows) {
+      const c = lighter(pick(CLOTH), 1.5), y0 = h.y0 - 0.03, y1 = h.y1 + 0.1, z = -T - 0.055;
+      trim.box((h.from + h.to) / 2, y1, z, h.to - h.from + 0.7, 0.025, 0.025, DARK);
+      for (const side of [-1, 1]) {
+        if (rnd() < 0.16) continue; // somebody took this one
+        const edge = side < 0 ? h.from : h.to, n = 5, w = 0.075;
+        for (let i = 0; i < n; i++) trim.box(edge + side * (0.24 - i * w), y0 + rnd() * 0.05, z + (i % 2 ? 0.014 : -0.014), w + 0.012, y1 - y0 - 0.03, 0.03, i % 2 ? c : lighter(c, 0.8));
+      }
+    }
+  }
+}
+
 export function raiseOpen(pair: Pair, s: Inside, q: Plot, groundAt: (x: number, z: number) => number) {
   const { shell, trim } = pair, style = STYLE[s.plan], rnd = mulberry32(q.seed ^ 0x51d), out = style.out ?? HOUSES[Math.floor(rnd() * HOUSES.length)], cover = ROOFS[Math.floor(rnd() * ROOFS.length)], { W, D, ceiling: C, top } = s, flat = q.roof === 'flat';
   const home = () => { for (const k of [shell, trim]) k.at(s.front.a.x, s.floor, s.front.a.z, yawOf(s.front)); };
@@ -101,6 +129,7 @@ export function raiseOpen(pair: Pair, s: Inside, q: Plot, groundAt: (x: number, 
     } else if (b.what === 'inner') box(shell, b.x0, b.x1, b.d0, b.d1, b.y0, b.y1, style.walls);
     else if (b.what !== 'boards') furnish(pair, b, mulberry32(q.seed + i * 131));
   });
+  if (s.plan === 'house') { cosy(pair, s, mulberry32(q.seed ^ 0x7e3), home); home(); }
   if (s.plan === 'store') box(shell, W / 2 - 0.12, W / 2 + 0.12, T, D - T, C - 0.26, C, look('wood', 0.5, 0.45, 0.4));
   // the outside, wall by wall, with frames round every opening. The glass is long gone.
   s.outer.forEach((w, n) => {
