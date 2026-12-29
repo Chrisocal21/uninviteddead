@@ -69,3 +69,4 @@
 | Dec 29, 2026 | `asset-audit` merged. On the branch `pictures-and-rooms`: a picture for everything in the pack, and rooms dressed with models we already had. |
 | Dec 29, 2026 | `pictures-and-rooms` merged. On the branch `hands-eat-drink-light`: you see what you eat and drink, and the flashlight is in your hand. |
 | Dec 29, 2026 | `hands-eat-drink-light` merged. On the branch `chest-lid`: camp chests open and show what is inside. Chris's two animation test files were tried on the game's bodies. |
+| Dec 29, 2026 | `chest-lid` merged. Chris does not want the walkers' scream. Stopped for the night with nothing half done. |

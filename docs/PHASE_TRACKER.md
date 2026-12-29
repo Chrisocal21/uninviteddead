@@ -4,10 +4,10 @@
 
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
-**Updated:** Dec 28, 2026
-**Now:** the loop: find boards, shut up a house, get through the night, and the horde every fifth night (S.2, S.3, S.5, 0.9), on the branch `break-in`, and difficulty with what dying costs (S.6, S.10) on `difficulty`, which holds both. Waiting for Chris. The roadblocks (M.6) are merged.
-**Next:** whatever playing three to five nights in a row shows is missing.
-**Waiting on Chris:** names for the two heroes (H.23). His traced buildings (M.7). How the graphics (G.1) and the controller (H.13) do on his gaming PC.
+**Updated:** Dec 29, 2026
+**Now:** nothing half done. Everything built so far is merged into `main`: the house loop, difficulty, lights, dressed rooms, eating and drinking in your hands, and chests that open.
+**Next, Chris picks one:** a calm standing pose, the vault, heavy carry and door kick from his test clips (M.3c), walkers beating on doors and climbing in at windows, or more houses (S.8).
+**Waiting on Chris:** names for the two heroes (H.23). His traced buildings (M.7). How the graphics (G.1) and the controller (H.13) do on his gaming PC. How Easy and Hard feel (S.10). Whether the dead should notice your lights. Whether a small generator belongs in the early game, and that the generator and fuel can came from his paid Meshy plan. Whether the revolver and target pistol become real guns. About 31 Meshy credits for a female walker and a new look for walker 3. Whether finished branches can be deleted.
 **On hold:** the companion's further jobs and eating from their own pack (H.14, Chris, Dec 28, 2026), fishing, hands (H.1b), playing together (H.4, not designed), [communities and more companions](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
 
 ## How far along
@@ -273,7 +273,7 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
 - **Chris's two animation test files, tried Dec 29, 2026, not in the game yet.** Tried in Blender on the game's own bodies:
   - The male hero file has 31 different clips. Its skeleton is the one both heroes have. Walking, carrying something heavy, vaulting, a crouched walk with a light, a kick and a death all look right on the woman too, once converted.
   - The walker file has 52 bones and the game's walkers have 28. The scream, the run and catching their breath still look right on them once converted. Its walk is a healthy person's walk: keep the shuffle we have.
-  - Best uses: the scream when one first sees you, the vault, the heavy carry for a carcass, the kick for doors. Not useful: archery, sword and flying kick clips. `Idle_10` and `Combat_Stance` are fighting stances, not a rest. A calm idle is still missing.
+  - **No scream (Chris, Dec 29, 2026).** Best uses: the vault, the heavy carry for a carcass, the kick for doors. Not useful: archery, sword and flying kick clips. `Idle_10` and `Combat_Stance` are fighting stances, not a rest. A calm idle is still missing.
 - Eight at a time, near buildings only (the plan says zero to four on ordinary nights: Chris to decide). They wander, see you, hear steps and shots, go round walls and through doors, and strike. Four pistol rounds or one in the head.
 - About one in five runs. That is not the Jogger, who gets his own body in Phase 2.
 - You heal after five quiet seconds. If you go down, you wake up where you began.
@@ -367,7 +367,7 @@ Chris, Dec 28, 2026: walk into a house and take it over, like 7 Days to Die, boa
   - Houses have rugs, curtains and pictures on the walls (made in code). Models already in the repo do the rest: plants, a chair, boxes, a lamp or a radio on the drawers, clocks. The workshop has drums, tires, a vice, a toolbox and a dartboard. No Meshy credits were used.
   - What stands on the floor is solid. Which model goes where is in `world/dressing.ts`, drawing in `world/dressingView.ts`, tests in `tests/dressing.test.ts`. The rooms' own layout is in `world/plans.ts`.
   - The build now stops if an item is added without a picture (`hud/thumbs.ts`).
-- [ ] S.12 Chests that open. **Built Dec 29, 2026, waiting for Chris:**
+- [ ] S.12 Chests that open. **Built Dec 29, 2026, merged:**
   - The lid of a camp chest goes up when you search it, with a creak, and stays up, so you can see from a distance which ones are done. That is saved. It opens for your companion too.
   - What is in it lies there, true to size: what you are about to find, or what did not fit in your pack.
   - The model was split by `tools/assets/chest_lid.py`, which also gave it an inside. Rules in `world/chest.ts`, tests in `tests/chest.test.ts`, drawing in `world/campsite.ts`.
