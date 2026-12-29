@@ -20,7 +20,7 @@ export async function createWays(all: Way[], material: Material) {
     const g = new Group(), p = along(w.side, (w.hole.from + w.hole.to) / 2); g.position.set(w.side.a.x, w.s.floor, w.side.a.z); g.rotation.y = yawOf(w.side); object.add(g);
     let glass: Mesh | null = null;
     if (!w.door) { const { from, to, y0, y1 } = w.hole; glass = new Mesh(new PlaneGeometry(to - from, y1 - y0), pane); glass.position.set((from + to) / 2, (y0 + y1) / 2, -0.09); glass.renderOrder = 2; g.add(glass); }
-    return { w, g, glass, at: p, boards: null as Mesh | null, n: -1 };
+    return { w, g, glass, at: p, boards: null as Mesh | null, n: -1, jolt: 0 };
   });
   /** Again after one changed. */
   const show = (w?: Way) => {
@@ -49,6 +49,8 @@ export async function createWays(all: Way[], material: Material) {
   hands.traverse((o) => { o.frustumCulled = false; });
   return {
     object, show, hands, hammer,
+    /** Something struck the boards: they jump. */
+    jolt(w: Way) { const h = hung.find((k) => k.w === w); if (h) h.jolt = 1; },
     /** `k`: 0 to 1 through the work, or null. True when a blow lands. */
     swing: (() => { let was = 0; return (k: number | null, camera: PerspectiveCamera): boolean => {
       hands.visible = k !== null; if (k === null) { was = 0; return false; }
@@ -60,6 +62,6 @@ export async function createWays(all: Way[], material: Material) {
     }; })(),
     /** While the shaders are made. */
     warm(on: boolean, camera: PerspectiveCamera) { hands.visible = on; if (on) { hands.position.copy(camera.position); hands.quaternion.copy(camera.quaternion); } for (const h of hung) { if (on) h.g.visible = true; if (h.glass) { h.glass.visible = on || h.w.glass; h.glass.frustumCulled = !on; } } },
-    update({ position: c }: PerspectiveCamera) { for (const h of hung) { const d = Math.hypot(h.at.x - c.x, h.at.z - c.z); h.g.visible = d < DRAWN; if (h.glass) h.glass.visible = h.w.glass && d < GLASS_DRAWN; } },
+    update({ position: c }: PerspectiveCamera, dt = 0) { for (const h of hung) { if (h.jolt > 0 && h.boards) { h.jolt = Math.max(0, h.jolt - dt / 0.35); const s = h.jolt * h.jolt * Math.cos((1 - h.jolt) * 16); h.boards.position.set(0, 0.006 * s, -0.022 * Math.abs(s)); } const d = Math.hypot(h.at.x - c.x, h.at.z - c.z); h.g.visible = d < DRAWN; if (h.glass) h.glass.visible = h.w.glass && d < GLASS_DRAWN; } },
   };
 }

@@ -10,7 +10,8 @@ import type { Pt } from '../land/valley/types';
 import { Pockets, type Stack } from '../loot/loot';
 import { BODY, WALK, Walker, type Ground } from '../player/walker';
 import { gait, lurch, roundOf, styleOf, type Foot, type Style } from './gait';
-import { HEADSHOT, HEARD, Mind, canSee, struck } from './mind';
+import { CLOSE, LANDS, OVER, TOPPLES, beating, climbing, depth, free, gapAt, hasGap, nextBlow, place as spotAt, type Blow as Hitting } from './breakin';
+import { HEADSHOT, HEARD, Mind, ball, canSee, struck } from './mind';
 import type { Route } from './route';
 import { MOST } from '../life/needs';
 import type { Inside } from '../world/inside';
@@ -37,7 +38,8 @@ type One = {
   head: THREE.Vector3; sees: boolean; look: number; here: boolean; reach: number; pace: number; /** Rounds of its feet so far. */ round: number; style: Style; doll: Ragdoll | null; /** What it has on it, once dead and until searched. */ holds: Stack[] | null; stuck: number; groan: number; /** Seconds of being pushed back still to go, and by whom. */ shoved: number; by: Pt; /** Whom it is after: your companion, or you. */ mate: boolean;
   /** The door or window it is at, from outside or in, and for how long (s). `beat`: since its last blow, or -1 while it is not hitting. `shun`: one it could not get to. */
   job: { way: Way; out: boolean; time: number } | null; beat: number; shun: Way | null;
-  /** Climbing through a window: from where to where, and how far on (s). */ climb: { a: Pt; b: Pt; y0: number; y1: number; sill: number; t: number } | null;
+  /** Climbing through a window: from where to where, and how far on (s). `back`: pushed, and falling out again. */ climb: { way: Way; a: Pt; b: Pt; y0: number; y1: number; sill: number; t: number; back: boolean } | null;
+  /** How it hits just now, how far off that is, how high (m), and how much of it shows, 0 to 1. */ blow: { how: Hitting; far: number; high: number; on: number };
   /** Going round something it walked into: which way, and for how long still (s). */ veer: number; veers: number;
 };
 export type You = { x: number; z: number; y: number; eye: Vec; facing: Vec; /** How far off your steps are heard (m). */ loud: number; down: boolean };
@@ -54,7 +56,7 @@ export type HordeOptions = {
   /** The building this one is in, if any, and its ways in. */
   house(p: Vec): Inside | null; ways(s: Inside): Way[];
   /** One of them hits it. */
-  bang(w: Way): void;
+  bang(w: Way, at: Vec): void;
   /** They will not let go of you: a big night. How many of those are still to come. */
   raid(): boolean; came(n: number): void; dark(): boolean;
   bitten(from: Pt, /** It was your companion. */ mate: boolean): void; groan(at: Pt): void;
@@ -77,7 +79,7 @@ export async function createHorde(o: HordeOptions) {
     const rig = new Rig(body), f = new THREE.Vector3(), b = new THREE.Vector3();
     body.updateMatrixWorld(true); rig.at('LeftFoot', f); rig.at('LeftToeBase', b); // as it was made: standing flat
     const sole = { ankle: f.y, fall: (f.y - b.y) / Math.hypot(f.x - b.x, f.z - b.z) };
-    const one: One = { mind: new Mind('walker', rnd), walker: null as never, object: holder, mixer, moves: play, mix, rig, sole, mesh, head: new THREE.Vector3(), sees: false, look: rnd() * 0.3, here: false, reach: 0, pace: 0, round: rnd(), style: styleOf(rnd), doll: null, holds: null, stuck: 0, groan: 3 + rnd() * 15, shoved: 0, by: { x: 0, z: 0 }, mate: false, job: null, beat: -1, shun: null, climb: null, veer: 0, veers: 1 };
+    const one: One = { mind: new Mind('walker', rnd), walker: null as never, object: holder, mixer, moves: play, mix, rig, sole, mesh, head: new THREE.Vector3(), sees: false, look: rnd() * 0.3, here: false, reach: 0, pace: 0, round: rnd(), style: styleOf(rnd), doll: null, holds: null, stuck: 0, groan: 3 + rnd() * 15, shoved: 0, by: { x: 0, z: 0 }, mate: false, job: null, beat: -1, shun: null, climb: null, blow: { how: 'left', far: 0.5, high: 1.3, on: 0 }, veer: 0, veers: 1 };
     one.walker = new Walker(o.ground(() => one.walker));
     all.push(one);
   };
@@ -96,7 +98,7 @@ export async function createHorde(o: HordeOptions) {
     one.mind = new Mind(Math.random() < o.runners() ? 'jogger' : 'walker', Math.random);
     one.walker.place(x, z, Math.random() * Math.PI * 2);
     one.rig.back(); one.doll = null; one.holds = null; one.style = styleOf(Math.random);
-    one.here = one.object.visible = true; one.sees = one.mate = false; one.job = one.shun = one.climb = null; one.beat = -1; one.veer = 0; one.reach = one.pace = one.stuck = 0; one.object.rotation.set(0, 0, 0, 'YXZ'); for (const n of MOVES) one.mix[n] = n === 'Idle' ? 1 : 0;
+    one.here = one.object.visible = true; one.sees = one.mate = false; one.job = one.shun = one.climb = null; one.beat = -1; one.blow.on = 0; one.veer = 0; one.reach = one.pace = one.stuck = 0; one.object.rotation.set(0, 0, 0, 'YXZ'); for (const n of MOVES) one.mix[n] = n === 'Idle' ? 1 : 0;
   };
   /** Try one spot for one that is missing: never where you could see it appear. */
   const arrive = (you: You, near: number) => {
@@ -125,6 +127,38 @@ export async function createHorde(o: HordeOptions) {
     rig.point(`${S}Foot`, `${S}ToeBase`, own(v, side * out, -sole.fall - Math.sin(f.tip) * 1.1, Math.cos(f.tip)));
   };
 
+  const spot = new THREE.Vector3(), elbow = new THREE.Vector3();
+  /** Its fists, its shoulder or one arm through the gap. */
+  const hammer = (one: One) => {
+    const { rig, walker: w, blow } = one, p = beating(blow.how, Math.max(0, one.beat), blow.far, blow.high), on = blow.on;
+    one.object.position.addScaledVector(fore, p.surge * on); one.object.updateMatrixWorld(true);
+    bend(one, 'Spine', X, p.lean * 0.6 * on); bend(one, 'Spine', UP, p.twist * 0.5 * on); bend(one, 'Spine1', UP, p.twist * 0.5 * on); bend(one, 'Spine2', X, p.lean * 0.4 * on);
+    one.object.updateMatrixWorld(true);
+    for (const [S, k, h] of [['Left', 1, p.left], ['Right', -1, p.right]] as const) {
+      spot.set(w.x, w.y + h.u, w.z).addScaledVector(left, h.l).addScaledVector(fore, h.a - 0.09); // the wrist, a hand short of the wood
+      rig.reach(`${S}Arm`, `${S}ForeArm`, `${S}Hand`, spot, elbow.copy(left).multiplyScalar(k).addScaledVector(UP, -0.5));
+      rig.point(`${S}Hand`, `${S}HandMiddle4`, own(v, 0, blow.how === 'grab' ? -0.1 : 0.75, 0.7));
+    }
+    rig.only(ARMS, on);
+  };
+  /** Over the sill on its belly, hands down first, the bad leg last. */
+  const drag = (one: One) => {
+    const { rig, style, mind } = one, c = one.climb!, k = Math.min(1, c.t / CLIMB), p = climbing(k, c.y0, c.sill, c.y1), mx = (c.a.x + c.b.x) / 2, mz = (c.a.z + c.b.z) / 2, on = Math.min(1, k / 0.1), jerk = mind.state === 'reel' ? 0.3 * Math.sin(Math.min(1, mind.time / 0.4) * Math.PI) : 0;
+    const to = (at: { x: number; y: number }, side: number) => spot.set(mx, at.y, mz).addScaledVector(fore, at.x).addScaledVector(left, side);
+    bend(one, 'Hips', X, (p.pitch * 0.8 - jerk) * on); one.object.updateMatrixWorld(true);
+    const hips = rig.bones.Hips; v.setFromMatrixPosition(hips.matrixWorld).lerp(to(p.hips, 0), on); hips.position.copy(hips.parent!.worldToLocal(v)); one.object.updateMatrixWorld(true);
+    bend(one, 'Spine1', X, (p.pitch * 0.2 - jerk) * on); bend(one, 'Neck', X, -p.pitch * 0.32 * on); bend(one, 'Head', X, -p.pitch * 0.25 * on); one.object.updateMatrixWorld(true);
+    for (const [S, side] of [['Left', 1], ['Right', -1]] as const) {
+      const bad = side === style.bad; to(bad ? p.drag : p.lead, side * 0.12); spot.y += one.sole.ankle;
+      rig.reach(`${S}UpLeg`, `${S}Leg`, `${S}Foot`, spot, elbow.copy(fore).multiplyScalar(Math.max(0.1, 1 - p.pitch * 0.4)).addScaledVector(UP, -p.pitch * 0.6).addScaledVector(left, side * 0.35));
+      rig.point(`${S}Foot`, `${S}ToeBase`, own(v, side * 0.15, p.pitch > 1.2 ? -0.8 : -one.sole.fall, p.pitch > 1.2 ? -0.35 : 1));
+      to(p.hands, side * 0.2); spot.y += 0.04;
+      rig.reach(`${S}Arm`, `${S}ForeArm`, `${S}Hand`, spot, elbow.copy(left).multiplyScalar(side).addScaledVector(UP, 0.4));
+      rig.point(`${S}Hand`, `${S}HandMiddle4`, own(v, 0, -0.25, 1));
+    }
+    rig.only(LEGS, on); rig.only(ARMS, on);
+  };
+
   const pose = (one: One, dt: number) => {
     const { mind, walker: w, rig, style, mix } = one, turned = one.object;
     if (one.doll) { // nobody in there now
@@ -138,13 +172,13 @@ export async function createHorde(o: HordeOptions) {
     const round = roundOf(style, one.pace);
     one.round += (w.speed * dt) / round;
     // the move that fits, and a quick blend over to it
-    const once: Once | null = mind.state === 'strike' || one.beat >= 0 ? 'Attack' : mind.state === 'reel' ? 'Hit' : null;
+    const once: Once | null = mind.state === 'strike' ? 'Attack' : mind.state === 'reel' ? 'Hit' : null;
     const now: Move = once ?? (one.pace < 0.12 ? 'Idle' : one.pace < 2.5 ? 'Zombie_Walk' : 'Zombie_Run'), swap = 1 - Math.exp(-dt * (once ? 16 : 7));
     let sum = 0;
     for (const n of MOVES) sum += mix[n] += ((n === now ? 1 : 0) - mix[n]) * swap;
     for (const n of MOVES) { mix[n] /= sum; one.moves[n].setEffectiveWeight(mix[n]); }
     one.moves.Idle.timeScale = 0.6; one.moves.Zombie_Walk.timeScale = 0.5; one.moves.Zombie_Run.timeScale = Math.min(1.5, one.pace / PACES.Zombie_Run);
-    if (once) one.moves[once].time = Math.min(one.moves[once].getClip().duration - 1e-3, (one.beat >= 0 && once === 'Attack' ? one.beat : mind.time) * ONCE[once]);
+    if (once) one.moves[once].time = Math.min(one.moves[once].getClip().duration - 1e-3, mind.time * ONCE[once]);
     rig.back(); one.mixer.update(dt); rig.keep();
     turned.position.set(w.x, w.y, w.z); turned.rotation.y = w.yaw;
     turned.updateWorldMatrix(true, true);
@@ -174,6 +208,7 @@ export async function createHorde(o: HordeOptions) {
       });
       rig.only(ARMS, loose * (1 - 0.25 * running));
     }
+    if (one.climb) drag(one); else { one.blow.on += ((one.beat >= 0 ? 1 : 0) - one.blow.on) * (1 - Math.exp(-dt * 9)); if (one.blow.on > 0.02) hammer(one); }
     turned.updateMatrixWorld(true);
     rig.at('Head', one.head); one.head.y += 0.07; one.head.addScaledVector(fore, 0.03);
   };
@@ -194,17 +229,23 @@ export async function createHorde(o: HordeOptions) {
     one.job = job; job.time += dt;
     if (o.raid() || o.dark() || job.time < TIRES) mind.hold(prey);
     if (!there) { one.beat = -1; const to = stand(job.way, out); return out ? round(s, w, to) : to; }
+    const mates = all.filter((z) => z !== one && z.here && z.mind.state !== 'dead' && z.job?.way === job.way && z.job.out === out), aside = mates.length ? (all.indexOf(one) < all.indexOf(mates[0]) ? -0.27 : 0.27) : 0;
+    /** Shuffles sideways or up to the wood, without turning. True once it is there. */
+    const shuffle = (l: number, off: number) => { const p = spotAt(job.way, out, l, off), x = p.x - w.x, z = p.z - w.z, L = Math.hypot(x, z), by = Math.min(L, dt * 0.8); if (L > 1e-3) { w.x += (x / L) * by; w.z += (z / L) * by; } return L < 0.06; };
     if (gapes(job.way)) {
       one.beat = -1; const b = stand(job.way, !out);
       if (job.way.door) return b;
-      one.climb = { a: { x: w.x, z: w.z }, b, y0: w.y, y1: w['ground'].heightAt(b.x, b.z, s.floor + 1), sill: s.floor + job.way.hole.y0, t: 0 }; return b;
+      if (!free(job.way, all.some((z) => z !== one && z.climb?.way === job.way))) { one.stuck = 0; return b; }
+      if (!shuffle(0, OVER)) { one.stuck = 0; one.beat = -2; return b; }
+      one.climb = { way: job.way, back: false, a: { x: w.x, z: w.z }, b, y0: w.y, y1: w['ground'].heightAt(b.x, b.z, s.floor + 1), sill: s.floor + job.way.hole.y0, t: 0 }; one.blow.on = 0; return b;
     }
     one.stuck = 0;
-    if (one.beat < 0) one.beat = 0;
-    const was = one.beat; one.beat += dt;
-    if (was < 0.5 && one.beat >= 0.5) { o.bang(job.way); for (const k of all) if (k !== one && k.here && k.mind.state === 'wander' && Math.hypot(k.walker.x - w.x, k.walker.z - w.z) < BANG) k.mind.hold(prey); }
-    if (one.beat >= BEAT) one.beat = 0;
-    return stand(job.way, !out);
+    if (!shuffle(aside, CLOSE) && one.beat < 0) { one.beat = -2; return spotAt(job.way, !out, aside, CLOSE); }
+    if (one.beat < 0) { one.beat = 0; one.blow.how = nextBlow(Math.random, hasGap(job.way), one.blow.how); }
+    const was = one.beat, high = one.blow.how === 'grab' ? s.floor + gapAt(job.way) - w.y : Math.max(1.05, Math.min(1.5, s.floor + (job.way.hole.y0 + job.way.hole.y1) / 2 - w.y + (job.way.door ? 0.35 : 0))); one.beat += dt; one.blow.high = high; one.blow.far = CLOSE + depth(job.way, out);
+    if (was < LANDS && one.beat >= LANDS) { const x = -Math.sin(w.yaw), z = -Math.cos(w.yaw); o.bang(job.way, { x: w.x + x * one.blow.far, y: w.y + high, z: w.z + z * one.blow.far }); for (const k of all) if (k !== one && k.here && k.mind.state === 'wander' && Math.hypot(k.walker.x - w.x, k.walker.z - w.z) < BANG) k.mind.hold(prey); }
+    if (one.beat >= BEAT) { one.beat -= BEAT; one.blow.how = nextBlow(Math.random, hasGap(job.way), one.blow.how); }
+    return spotAt(job.way, !out, aside, CLOSE);
   };
 
   /** It drops: from just as it stood, with what was moving it and what hit it. */
@@ -259,9 +300,9 @@ export async function createHorde(o: HordeOptions) {
         if (o.raid() && mind.state === 'wander') mind.hold(you);
         if (mind.update(dt, { me: w, you: prey, sees: one.sees, noise: noisy && { x: noisy.x, z: noisy.z }, over: prey.down })) o.bitten(w, one.mate);
         if (one.climb) { // over the sill, slowly: hit it now
-          const c = one.climb; if (mind.state !== 'reel') c.t += dt;
-          const k = Math.min(1, c.t / CLIMB), e = k * k * (3 - 2 * k), up = Math.sin(Math.PI * k); w.x = c.a.x + (c.b.x - c.a.x) * e; w.z = c.a.z + (c.b.z - c.a.z) * e; w.y = c.y0 + (c.y1 - c.y0) * e + Math.max(0, c.sill - 0.25 - (c.y0 + c.y1) / 2) * up; w.yaw = Math.atan2(-(c.b.x - c.a.x), -(c.b.z - c.a.z)); w.speed = 0.5;
-          if (k >= 1) { one.climb = null; one.job = null; w.place(c.b.x, c.b.z, w.yaw); }
+          const c = one.climb; if (c.back) c.t -= dt * 3.2; else if (mind.state !== 'reel') c.t += dt;
+          const k = Math.max(0, Math.min(1, c.t / CLIMB)), e = Math.max(0, Math.min(1, climbing(k, c.y0, c.sill, c.y1).hips.x / 1.32 + 0.5)); w.x = c.a.x + (c.b.x - c.a.x) * e; w.z = c.a.z + (c.b.z - c.a.z) * e; w.y = c.y0 + (c.y1 - c.y0) * e; w.yaw = Math.atan2(-(c.b.x - c.a.x), -(c.b.z - c.a.z)); w.speed = 0;
+          if (k >= 1) { one.climb = null; one.job = null; w.place(c.b.x, c.b.z, w.yaw); } else if (c.back && k <= 0) { one.climb = null; w.place(c.a.x, c.a.z, w.yaw); }
         } else if (mind.state !== 'dead') {
           if ((one.groan -= dt) <= 0) { one.groan = (mind.state === 'hunt' ? 4 : 12) + Math.random() * 9; o.groan(w); }
           const at = breaking(one, prey, !one.mate, dt);
@@ -277,7 +318,7 @@ export async function createHorde(o: HordeOptions) {
             const want = Math.atan2(-x, -z), off = Math.atan2(Math.sin(want - w.yaw), Math.cos(want - w.yaw));
             w.yaw += Math.sign(off) * Math.min(Math.abs(off), dt * (mind.state === 'wander' ? 1.8 : 4));
             forward = (mind.pace / WALK) * Math.max(0.15, Math.cos(off)) * one.style.speed * (mind.pace < 2.5 ? lurch(one.round, one.style) : 1);
-            if (one.beat >= 0) forward = 0;
+            if (one.beat >= 0 || one.beat === -2) forward = 0;
           }
           let strafe = 0;
           if ((one.shoved -= dt) > 0) { const L = Math.hypot(w.x - one.by.x, w.z - one.by.z) || 1, ax = (w.x - one.by.x) / L, az = (w.z - one.by.z) / L, s = Math.sin(w.yaw), c = Math.cos(w.yaw); forward = -0.6 * (ax * s + az * c); strafe = 0.6 * (ax * c - az * s); }
@@ -297,7 +338,7 @@ export async function createHorde(o: HordeOptions) {
     /** The first one a bullet meets before `range`. */
     hit(from: Vec, d: Vec, range: number) {
       let best: { distance: number; head: boolean; one: One } | null = null;
-      for (const one of all) if (one.here && one.mind.state !== 'dead') { const s = struck(from, d, one.object.position, one.head); if (s && s.distance < (best?.distance ?? range)) best = { ...s, one }; }
+      for (const one of all) if (one.here && one.mind.state !== 'dead') { let s = struck(from, d, one.object.position, one.head); if (one.climb) { if (s && !s.head) s = null; for (const j of ['Hips', 'Spine2'] as const) { const t = ball(from, d, one.rig.at(j, spot), 0.24); if (t !== null && (!s || t < s.distance)) s = { distance: t, head: false }; } } if (s && s.distance < (best?.distance ?? range)) best = { ...s, one }; }
       return best;
     },
     /** The nearest body here that nobody has searched. */
@@ -318,6 +359,7 @@ export async function createHorde(o: HordeOptions) {
     /** True if that was the end of it. */
     hurt({ one, head }: { one: One; head: boolean }, damage: number, by: Pt, blow: Blow | null = null, shove = false): boolean {
       const end = one.mind.hurt(damage * (head ? HEADSHOT : 1), by, shove);
+      if (shove && one.climb && one.climb.t < CLIMB * TOPPLES) one.climb.back = true;
       if (shove) { one.shoved = 0.28; one.by = { x: by.x, z: by.z }; }
       if (end) drop(one, blow, head);
       return end;

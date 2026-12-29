@@ -70,3 +70,4 @@
 | Dec 29, 2026 | `pictures-and-rooms` merged. On the branch `hands-eat-drink-light`: you see what you eat and drink, and the flashlight is in your hand. |
 | Dec 29, 2026 | `hands-eat-drink-light` merged. On the branch `chest-lid`: camp chests open and show what is inside. Chris's two animation test files were tried on the game's bodies. |
 | Dec 29, 2026 | `chest-lid` merged. Chris does not want the walkers' scream. Stopped for the night with nothing half done. |
+| Dec 29, 2026 | On the branch `beat-and-climb`: the dead beat on doors and drag themselves in at windows, and the big map is ready as soon as you open it. |

@@ -75,6 +75,11 @@ export class Mind {
   }
 }
 
+/** Where this look meets a ball, or null. `d` is one metre long. */
+export function ball(o: Vec, d: Vec, at: Vec, r: number): number | null {
+  const x = o.x - at.x, y = o.y - at.y, z = o.z - at.z, b = x * d.x + y * d.y + z * d.z, q = b * b - (x * x + y * y + z * z - r * r); if (q < 0) return null;
+  const t = -b - Math.sqrt(q); return t > 0 ? t : null;
+}
 /** Where a bullet meets a standing body: how far along, and whether it is the head. `d` is one metre long. */
 export function struck(o: Vec, d: Vec, feet: Vec, head: Vec): { distance: number; head: boolean } | null {
   const x = o.x - head.x, y = o.y - head.y, z = o.z - head.z, b = x * d.x + y * d.y + z * d.z, q = b * b - (x * x + y * y + z * z - 0.15 * 0.15);

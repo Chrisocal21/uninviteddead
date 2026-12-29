@@ -26,18 +26,20 @@ export function createDoors(all: Door[], material: Material) {
     const parts = (o.hinge === 'both' ? (['from', 'to'] as const) : [o.hinge]).map((side) => {
       const p = s.at(hole[side], inner), g = new Group(), to = side === 'from' ? 1 : -1, yaw = yawOf(s.outer[0].side);
       g.position.set(p.x, s.floor, p.z); g.rotation.y = yaw; g.add(leaf(wide, hole.y1, to, PAINT[s.plan], material)); object.add(g);
-      return { g, yaw, turn: -out * to };
+      g.rotation.order = 'YXZ'; return { g, yaw, to, turn: -out * to };
     });
-    return { o, parts, at: s.at((hole.from + hole.to) / 2, d), now: -1 };
+    return { o, parts, at: s.at((hole.from + hole.to) / 2, d), now: -1, wear: 0, jolt: 0 };
   });
   return {
     object,
+    /** How beaten up it is, 0 to 1: it hangs crooked and gives at the latch. `hit`: it was struck just now. */
+    wear(o: Door, share: number, hit = false) { const h = hung.find((k) => k.o === o); if (!h) return; h.wear = share; if (hit) h.jolt = 1; else h.now = -1; },
     update(dt: number, { position: c }: PerspectiveCamera) {
       for (const h of hung) {
-        const goal = h.o.open ? 1 : 0, was = h.now;
+        const goal = h.o.open ? 1 : 0, was = h.now, shut = h.jolt > 0 || was < 0; h.jolt = Math.max(0, h.jolt - dt / 0.4);
         h.now = was < 0 ? goal : goal > was ? Math.min(goal, was + dt / TIME) : Math.max(goal, was - dt / TIME);
         const seen = Math.hypot(h.at.x - c.x, h.at.z - c.z) < DRAWN, e = h.now * h.now * (3 - 2 * h.now);
-        for (const { g, yaw, turn } of h.parts) { g.visible = seen && !h.o.broken; if (h.now !== was) g.rotation.y = yaw + turn * WIDE * e; }
+        for (const { g, yaw, turn, to } of h.parts) { g.visible = seen && !h.o.broken; if (h.now !== was || shut) { const give = (1 - e) * (0.035 * h.wear + 0.05 * h.jolt * h.jolt * Math.abs(Math.cos((1 - h.jolt) * 14))); g.rotation.y = yaw + turn * (WIDE * e + give); g.rotation.z = -to * 0.022 * h.wear * (1 - e); } }
       }
     },
   };
