@@ -46,7 +46,7 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 - Chris played it, Dec 28, 2026: "feels good"
 
 ### [ ] H.1b Hands with a life of their own
-- [ ] **Eating, drinking and the flashlight in your hand. Built Dec 29, 2026, waiting for Chris:**
+- [ ] **Eating, drinking and the flashlight in your hand. Built Dec 29, 2026, merged:**
   - The left hand brings up the very thing you eat or drink. Bottles and cans tip to your mouth. Solid food is gone in three bites. Each mouthful makes a sound.
   - Eating takes 2 seconds and drinking 1.8. Both took 1.1 before. It counts only when finished, so breaking it off wastes nothing.
   - The flashlight is in the left hand with the pistol and the blades, and strapped to the barrel of the shotgun. The hand puts it away to reload, eat, search or climb, and the light stays on.
@@ -270,6 +270,10 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
 
 - Two of Chris's Meshy zombies walk the town: `walker.glb` and `walker2.glb` in `game/public/assets/zombies`, made smaller by `tools/zombie/shrink.py`. The originals are in `assets-inbox/`.
 - One set of moves drives every body with the same 28 Meshy bones: `moves.glb` (idle, shuffle, run, attack, hit). A new body needs no moves of its own.
+- **Chris's two animation test files, tried Dec 29, 2026, not in the game yet.** Tried in Blender on the game's own bodies:
+  - The male hero file has 31 different clips. Its skeleton is the one both heroes have. Walking, carrying something heavy, vaulting, a crouched walk with a light, a kick and a death all look right on the woman too, once converted.
+  - The walker file has 52 bones and the game's walkers have 28. The scream, the run and catching their breath still look right on them once converted. Its walk is a healthy person's walk: keep the shuffle we have.
+  - Best uses: the scream when one first sees you, the vault, the heavy carry for a carcass, the kick for doors. Not useful: archery, sword and flying kick clips. `Idle_10` and `Combat_Stance` are fighting stances, not a rest. A calm idle is still missing.
 - Eight at a time, near buildings only (the plan says zero to four on ordinary nights: Chris to decide). They wander, see you, hear steps and shots, go round walls and through doors, and strike. Four pistol rounds or one in the head.
 - About one in five runs. That is not the Jogger, who gets his own body in Phase 2.
 - You heal after five quiet seconds. If you go down, you wake up where you began.
@@ -363,6 +367,10 @@ Chris, Dec 28, 2026: walk into a house and take it over, like 7 Days to Die, boa
   - Houses have rugs, curtains and pictures on the walls (made in code). Models already in the repo do the rest: plants, a chair, boxes, a lamp or a radio on the drawers, clocks. The workshop has drums, tires, a vice, a toolbox and a dartboard. No Meshy credits were used.
   - What stands on the floor is solid. Which model goes where is in `world/dressing.ts`, drawing in `world/dressingView.ts`, tests in `tests/dressing.test.ts`. The rooms' own layout is in `world/plans.ts`.
   - The build now stops if an item is added without a picture (`hud/thumbs.ts`).
+- [ ] S.12 Chests that open. **Built Dec 29, 2026, waiting for Chris:**
+  - The lid of a camp chest goes up when you search it, with a creak, and stays up, so you can see from a distance which ones are done. That is saved. It opens for your companion too.
+  - What is in it lies there, true to size: what you are about to find, or what did not fit in your pack.
+  - The model was split by `tools/assets/chest_lid.py`, which also gave it an inside. Rules in `world/chest.ts`, tests in `tests/chest.test.ts`, drawing in `world/campsite.ts`.
 - [ ] S.9 Locks like in Rust, together with lock picks (8.1c). They matter most once other players can get in.
 
 ## Phase 0: Prove it in gray boxes

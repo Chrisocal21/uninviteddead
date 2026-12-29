@@ -2,7 +2,7 @@
 
 *Written Dec 29, 2026 by Claude Code for ChatGPT to review before any more Meshy credits are spent. Nothing was generated and no code was changed.*
 
-*Update, same day: every item in the pack now has a picture, and the rooms are dressed with models we already had (steps 1 and 2 of section 11, task S.11). Eating, drinking and holding the flashlight followed (step 3, task H.1b). The tables below show how things stood before that.*
+*Update, same day: every item in the pack now has a picture, and the rooms are dressed with models we already had (steps 1 and 2 of section 11, task S.11). Eating, drinking and holding the flashlight followed (step 3, task H.1b), then the chest lid (step 4, task S.12). The tables below show how things stood before that.*
 
 ## The short answer
 
@@ -175,7 +175,7 @@ All of these came from Meshy and are **very good**: 700 to 2,200 tris, one 2048 
 | Pot | `ud_prop_cooking_pot.glb` | `props/cooking_pot.glb` | **Yes**, old camps | Water and stew inside, steam. `food/stew.glb` may fit | Reuse | P2 |
 | Tripod | `ud_prop_cooking_tripod.glb` | `props/cooking_tripod.glb` | **Yes**, old camps | Nothing | Reuse | P2 |
 | Frying pan | `ud_prop_frying_pan.glb` | `props/frying_pan.glb` | **Yes**, old camps | Meat in the pan | Reuse | P2 |
-| Storage chest | `ud_prop_storage_chest.glb` | `props/storage_chest.glb` | **Yes**, old camps | The lid is part of the mesh and cannot open. Split it. You cannot place one yourself yet | Repair | **P1** |
+| Storage chest | `ud_prop_storage_chest.glb` | `props/storage_chest.glb` | **Yes**, old camps | The lid was part of the mesh. Split Dec 29, 2026, and it opens now. You cannot place one yourself yet | Repair | **P1** |
 | Log table | `ud_prop_table_rustic.glb` | `props/table_rustic.glb` | **Yes**, old camps | Nothing | Reuse | P2 |
 | Metal workbench | `ud_prop_workbench_metal.glb` | `props/workbench_metal.glb` | No | Place it in the workshop or your house. A use animation and a crafting list | Reuse | P2 |
 | Lodge | `ud_building_frontier_lodge.glb` | None | No | 5.9 million tris and 182 MB. Needs a full rebuild, and has no inside | Leave it | Later |
