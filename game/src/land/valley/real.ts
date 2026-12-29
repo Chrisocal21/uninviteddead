@@ -11,17 +11,18 @@ export const FAR_REACH = 13000;
 export type RealLand = { g: HeightGrid; water: WaterMaps; river: RiverSample[]; /** Per map cell: how wooded, and how evergreen those woods are (0 to 255). */ woods: Uint8Array; firs: Uint8Array };
 export type FarHills = { grid: number; h: Float32Array };
 
-const unzip = async (url: string) => {
+export const unzip = async (url: string) => {
   const r = await fetch(url);
   if (!r.ok || !r.body) throw new Error(`The map file ${url} did not load (${r.status}).`);
   return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 };
 
 /** Undo bake.py's `pack`: each row holds steps from sample to sample, and its first value steps from the row above. */
-export function unpack(buffer: ArrayBuffer, grid: number, scale: number, base: number): Float32Array {
-  const d = new Int16Array(buffer), out = new Float32Array(grid * grid);
+export const unpack = (buffer: ArrayBuffer, grid: number, scale: number, base: number) => unpackRows(buffer, grid, grid, scale, base);
+export function unpackRows(buffer: ArrayBuffer, grid: number, rows: number, scale: number, base: number): Float32Array {
+  const d = new Int16Array(buffer), out = new Float32Array(grid * rows);
   if (d.length !== out.length) throw new Error(`A map file holds ${d.length} heights where ${out.length} were expected.`);
-  for (let j = 0, first = 0; j < grid; j++) {
+  for (let j = 0, first = 0; j < rows; j++) {
     first += d[j * grid];
     for (let i = 0, v = first; i < grid; i++) {
       if (i) v += d[j * grid + i];

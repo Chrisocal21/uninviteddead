@@ -165,7 +165,7 @@ Now one of the two heroes (H.23). Everything built here carries over to them.
 - Chris, Dec 28, 2026: the pause menu wastes space. Use it, with tabs for the map and so on, like other games have, ready for more later.
 - [ ] Chris has seen it
 - **Built Dec 28, 2026:** your day, task, vitals, Resume and Quit on the left. The rest of the window is tabs: Map, Pack, Companion, Settings, Controls. Q and E or LB and RB change tab. M opens the map from the game.
-- **Map:** the whole square, from the same picture as the round map. Zoom, drag, find me. Shows you, your companion, trucks you have started, your bedrolls and where you wake up. A marker you can place, the 3D look and the expansion view are still M.6.
+- **Map:** the whole square, from the same picture as the round map. Zoom, drag, find me. Shows you, your companion, trucks you have started, your bedrolls and where you wake up. The 3D map of the whole territory is M.6.
 - **Pack:** all twelve places, with pictures where there is one, and what each thing is good for. **Companion:** how they are, orders and behavior.
 - A new tab is one line in `menu/rules.ts` and an empty section in `index.html`. Traders and vehicles can use the same card as the companion (`menu/pages.ts`).
 
@@ -278,7 +278,10 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
 ### [ ] M.6 The map you open
 - A 3D model of the land on a survival map, with a switch that shows where the game could grow (Chris, Dec 28, 2026). Notes in [WHATS_NEXT.md](WHATS_NEXT.md). Covers 5.6.
 - [ ] Chris has seen it
-- **Built Dec 28, 2026:** the map fills the whole window. A button, Where it could grow, shows the real land from the islands to Ross Lake with seven areas outlined. Choose one to go to it and read what it would bring. Not drawn in 3D yet, and no marker you can place yet.
+- **Built Dec 28, 2026, merged:** the map fills the whole window.
+- **3D map, Dec 28, 2026, on the branch `map-3d`, waiting for Chris to see it:** one real 3D map, from your street out to the islands, Everett, Mount Baker and Ross Lake. Drag to move, right-drag to turn and tilt, wheel to zoom; on a controller the right stick and the triggers. Twelve areas along the valley and five further off, each outlined, with a Road closed sign where its road starts. Real heights, shorelines and highways (USGS, US Census). Rules in `menu/region.ts`, the model in `menu/model.ts`, the land files from `tools/map/region.py`.
+- [ ] Real roadblocks in the game where each road leaves the land, to match the signs on the map (Chris, Dec 28, 2026). Today the road just ends.
+- [ ] A marker you can place on the map.
 - The areas are ideas (`game/src/menu/region.ts`). Chris picks which comes first (M.4). Facts, distances and building counts for every place are in [LAND.md](LAND.md). The picture is made by `tools/map/region.py`.
 
 ### [ ] M.7 Trace the town properly

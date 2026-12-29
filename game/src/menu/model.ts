@@ -1,0 +1,73 @@
+/** The map you open, in 3D: the town in small with every tree and roof, 24 km of fine land round it, and the whole territory beyond. Drawn by the game's own renderer while the menu is up. */
+import { BufferAttribute, BufferGeometry, Color, ConeGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshLambertNodeMaterial, PerspectiveCamera, SRGBColorSpace, TextureLoader, Vector3, type Scene, type Texture, type WebGPURenderer } from 'three/webgpu';
+import { length, luminance, mix, positionGeometry, smoothstep, texture, uniform, uv, vec2, vec3 } from 'three/tsl';
+import { FAR_REACH, loadFar, unzip, unpackRows } from '../land/valley/real';
+import { BUILT, REGION, tall, type Area, type View } from './region';
+
+const HALF = BUILT / 2, NEAR = REGION.near;
+/** Further away than this the town in small is not drawn (m). */
+const TOWN_SEEN = 24000;
+/** From `a` to `b` in even steps of about `step`, without the last. */
+const run = (a: number, b: number, step: number) => { const n = Math.max(1, Math.round((b - a) / step)); return Array.from({ length: n }, (_, i) => a + ((b - a) * i) / n); };
+const smooth = (a: number, b: number, v: number) => { const k = Math.min(1, Math.max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
+
+/** Heights in rows, read between the samples. */
+const reader = (h: Float32Array, nx: number, nz: number, x0: number, x1: number, z0: number, z1: number) => (x: number, z: number) => {
+  const i = Math.min(nx - 1.001, Math.max(0, ((x - x0) / (x1 - x0)) * (nx - 1))), j = Math.min(nz - 1.001, Math.max(0, ((z - z0) / (z1 - z0)) * (nz - 1))), a = Math.floor(i), b = Math.floor(j), u = i - a, v = j - b, at = b * nx + a;
+  return (h[at] * (1 - u) + h[at + 1] * u) * (1 - v) + (h[at + nx] * (1 - u) + h[at + nx + 1] * u) * v;
+};
+
+/** Land over these lines, without the cells `skip` leaves out. `drop`: how far its outer edge hangs down, so no gap shows. */
+function land(xs: number[], zs: number[], h: (x: number, z: number) => number, at: (x: number, z: number) => [number, number], skip: (x: number, z: number) => boolean, drop: number): BufferGeometry {
+  const nx = xs.length, nz = zs.length, rim = 2 * (nx + nz), pos = new Float32Array((nx * nz + rim) * 3), uvs = new Float32Array((nx * nz + rim) * 2), idx: number[] = [];
+  const put = (i: number, x: number, y: number, z: number) => { pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z; const [u, v] = at(x, z); uvs[i * 2] = u; uvs[i * 2 + 1] = v; };
+  zs.forEach((z, j) => xs.forEach((x, i) => { const v = j * nx + i; put(v, x, h(x, z), z); if (i < nx - 1 && j < nz - 1 && !skip((x + xs[i + 1]) / 2, (z + zs[j + 1]) / 2)) idx.push(v, v + nx, v + 1, v + 1, v + nx, v + nx + 1); }));
+  const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(pos, 3)); g.setAttribute('uv', new BufferAttribute(uvs, 2)); g.setIndex(idx); g.computeVertexNormals();
+  // the edge, going round
+  const round = [...xs.map((_, i) => i), ...zs.map((_, j) => j * nx + nx - 1), ...xs.map((_, i) => nz * nx - 1 - i), ...zs.map((_, j) => (nz - 1 - j) * nx)], n = g.getAttribute('normal'), first = nx * nz;
+  round.forEach((v, k) => { put(first + k, pos[v * 3], pos[v * 3 + 1] - drop, pos[v * 3 + 2]); n.setXYZ(first + k, n.getX(v), n.getY(v), n.getZ(v)); const b = round[(k + 1) % rim], c = first + ((k + 1) % rim); idx.push(v, b, first + k, b, c, first + k); });
+  g.setIndex(idx); return g;
+}
+
+export type MapModel = { /** The height of the land there, as drawn (m). */ heightAt(x: number, z: number): number; /** Draws it. */ render(v: View, picked: Area | null, w: number, h: number): void; /** Where a spot on the land is in the window, 0 to 1 across and down, or null behind you. */ spot(x: number, z: number, up?: number): { x: number; y: number } | null };
+/** `town`: the small scene the round map was photographed from, with its lights. `ground`: how high its land is. */
+export async function createMapModel(renderer: WebGPURenderer, town: Scene, ground: (x: number, z: number) => number): Promise<MapModel> {
+  const loader = new TextureLoader(), picture = async (f: string) => { const t = await loader.loadAsync(REGION.base + f); t.colorSpace = SRGBColorSpace; t.flipY = false; t.anisotropy = 8; return t; }, [nx, nz] = REGION.grid;
+  const [wideMap, nearMap, hills, rows] = await Promise.all([picture('region.webp'), picture('near.webp'), loadFar(REGION.base), unzip(`${REGION.base}region.dat`)]);
+  const wide = reader(unpackRows(rows, nx, nz, 1, 0), nx, nz, REGION.west, REGION.east, REGION.north, REGION.south), fine = reader(hills.h, hills.grid, hills.grid, -FAR_REACH, FAR_REACH, -FAR_REACH, FAR_REACH);
+  const inside = (v: number) => Math.min(HALF, Math.max(-HALF, v));
+  /** Every part meets the next at the same height. */
+  const near = (x: number, z: number) => { const out = Math.max(Math.abs(x), Math.abs(z)), k = smooth(NEAR - 1800, NEAR, out), t = 1 - smooth(HALF, HALF + 260, out); let y = fine(x, z); if (k) y += (wide(x, z) - y) * k; if (t) y += (ground(inside(x), inside(z)) - y) * t; return y; };
+  const heightAt = (x: number, z: number) => { const out = Math.max(Math.abs(x), Math.abs(z)); return out <= HALF ? ground(x, z) : out < NEAR ? near(x, z) : wide(x, z); };
+
+  // what cannot be reached yet is duller. The area you chose has its full color.
+  const pick = uniform(new Vector3(0, 0, 0)), paint = (map: Texture) => { const m = new MeshLambertNodeMaterial(), c = texture(map, uv()).rgb, p = positionGeometry.xz, k = smoothstep(pick.z.mul(1.06), pick.z.mul(0.96), length(p.sub(vec2(pick.x, pick.y)))); m.colorNode = mix(mix(vec3(luminance(c)), c, 0.62).mul(0.8), c, k); return m; };
+  const group = new Group(), detail = new Group(), nearPaint = paint(nearMap), P = REGION.nearPicture * 2, U = REGION.east - REGION.west, V = REGION.south - REGION.north;
+  for (const o of [...town.children]) if ((o as Mesh).isMesh) detail.add(o);
+  const nx_ = [...run(-NEAR, -HALF, 64), ...run(-HALF, HALF, 64), ...run(HALF, NEAR, 64), NEAR], within = (r: number) => (x: number, z: number) => Math.abs(x) < r && Math.abs(z) < r, nearAt = (x: number, z: number): [number, number] => [x / P + 0.5, z / P + 0.5];
+  const ring = new Mesh(land(nx_, nx_, near, nearAt, within(HALF), 220), nearPaint), square = [...run(-HALF, HALF, 64), HALF], core = new Mesh(land(square, square, near, nearAt, () => false, 0), nearPaint);
+  const wx = [...run(REGION.west, -NEAR, 333), ...run(-NEAR, NEAR, 333), ...run(NEAR, REGION.east, 333), REGION.east], wz = [...run(REGION.north, -NEAR, 333), ...run(-NEAR, NEAR, 333), ...run(NEAR, REGION.south, 333), REGION.south];
+  const all = new Mesh(land(wx, wz, wide, (x, z) => [(x - REGION.west) / U, (z - REGION.north) / V], within(NEAR), 700), paint(wideMap));
+  // woods past the edge of town, so it does not end in a square of trees
+  const trees: number[] = []; let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 90000 && trees.length < 34000 * 3; i++) { const x = (rnd() - 0.5) * 7000, z = (rnd() - 0.5) * 7000, out = Math.max(Math.abs(x), Math.abs(z)); if (out < HALF + 6 || rnd() < smooth(2200, 3500, out)) continue; const y = near(x, z), steep = Math.hypot(near(x + 25, z) - y, near(x, z + 25) - y) / 25; if (steep > 0.05 && steep < 1.2) trees.push(x, y, z); }
+  const woods = new InstancedMesh(new ConeGeometry(0.19, 1, 6, 1, true).translate(0, 0.5, 0), new MeshLambertNodeMaterial({ flatShading: true }), trees.length / 3), m = new Matrix4(), dark = new Color('#33452f'), pale = new Color('#4b5b3e'), c = new Color();
+  for (let i = 0; i < woods.count; i++) { const s = 24 + rnd() * 18; woods.setMatrixAt(i, m.makeScale(s, s, s).setPosition(trees[i * 3], trees[i * 3 + 1] - 1, trees[i * 3 + 2])); woods.setColorAt(i, c.copy(dark).lerp(pale, rnd())); }
+  woods.frustumCulled = false; detail.add(woods); group.add(detail, ring, core, all); town.add(group); town.background = new Color('#0d1416');
+  for (const o of town.children) { const s = (o as unknown as { shadow?: { autoUpdate: boolean; needsUpdate: boolean } }).shadow; if (s) { s.autoUpdate = false; s.needsUpdate = true; } }
+
+  const camera = new PerspectiveCamera(35, 1, 1, 1e6), look = new Vector3(), v3 = new Vector3(); let up = 1;
+  return {
+    heightAt,
+    render(v, picked, w, h) {
+      up = tall(v.far); group.scale.y = up; detail.visible = v.far < TOWN_SEEN; core.visible = !detail.visible;
+      if (picked) pick.value.set(picked.x, picked.z, picked.r); else pick.value.set(0, 0, HALF);
+      look.set(v.x, heightAt(v.x, v.z) * up, v.z); const flat = Math.cos(v.pitch) * v.far;
+      camera.position.set(look.x + Math.sin(v.yaw) * flat, look.y + Math.sin(v.pitch) * v.far, look.z + Math.cos(v.yaw) * flat);
+      const under = heightAt(camera.position.x, camera.position.z) * up + v.far * 0.05; if (camera.position.y < under) camera.position.y = under; // never inside a mountain
+      camera.near = v.far * 0.03; camera.far = v.far * 3 + 300000; camera.aspect = w / h; camera.updateProjectionMatrix(); camera.lookAt(look); camera.updateMatrixWorld();
+      const light = renderer.toneMappingExposure; renderer.toneMappingExposure = 1; try { renderer.render(town, camera); } finally { renderer.toneMappingExposure = light; }
+    },
+    spot(x, z, over = 0) { v3.set(x, (heightAt(x, z) + over) * up, z).project(camera); return v3.z > 1 || v3.z < -1 ? null : { x: v3.x / 2 + 0.5, y: 0.5 - v3.y / 2 }; },
+  };
+}

@@ -75,6 +75,7 @@ import { dose, driving, hotbar, snack, task } from './hud/rules';
 import { createTuner } from './tune/tune';
 import { TITLE } from './tune/rules';
 import { createThumbs } from './hud/thumbs';
+import { roadEnds } from './menu/region';
 import { createCardPage, createGearPage, createMapPage, createTestPage, createWhoPage } from './menu/pages';
 import './style.css';
 
@@ -933,7 +934,7 @@ async function main() {
   enter = () => { wake(); if (viaPad) { padIn = true; shift(); if (quietYet()) say2('Click, or press any key, to turn the sound on'); return; } void canvas.requestPointerLock()?.catch?.(() => { say.textContent = 'Not yet. Try again in a second.'; setTimeout(() => { say.textContent = ''; }, 1500); }); }; // refused for a moment after Esc
 
   // the pause menu's tabs
-  const chart = createMapPage($('map'), minimap.picture, () => ({ you: { x: player.x, y: player.y, z: player.z, yaw: player.yaw }, marks: [
+  const chart = createMapPage($('map'), async () => (await import('./menu/model')).createMapModel(renderer, minimap.picture.model, minimap.picture.ground), roadEnds(CONCRETE.roads ?? [], CONCRETE.size), () => ({ you: { x: player.x, y: player.y, z: player.z, yaw: player.yaw }, marks: [
     ...CONCRETE.viewpoints.map((v) => ({ x: v.pos.x, y: valley.heightAt(v.pos.x, v.pos.z), z: v.pos.z, what: 'place' as const, name: v.name })),
     ...trucks.filter((t) => t.car.wired).map((t) => ({ x: t.car.x, y: valley.heightAt(t.car.x, t.car.z), z: t.car.z, what: 'truck' as const, name: 'Your truck' })),
     ...rolls.map((r) => { const wake = home !== null && Math.hypot(r.x - home.x, r.z - home.z) < 3; return { x: r.x, y: r.y, z: r.z, what: wake ? 'home' as const : 'bed' as const, name: wake ? 'You wake up here' : 'Your bedroll' }; }),
@@ -1085,7 +1086,7 @@ async function main() {
     land.update(dt);
     ambience.update(dt);
     if (canvas.width === 0) return;
-    land.render();
+    if (!filming() || !chart.draw(dt)) land.render();
     tuner.frame(dt, playing() && !ride && !fitting && !fly && !down && !asleep && player.speed > 0.8 && !insideAt(player.x, player.z)); pace.frame(dt, t0);
   });
   evening(); lift(1.6);
