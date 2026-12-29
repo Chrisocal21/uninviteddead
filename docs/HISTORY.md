@@ -51,3 +51,4 @@
 | Dec 28, 2026 | Doors were merged. On the branch `companion-menu`: hold a button on the companion, or from anywhere, for a menu of orders on the left. |
 | Dec 28, 2026 | The companion's hold menu was merged. On the branch `big-map`: the map fills the window, with a view of the whole Skagit valley and where the game could grow. |
 | Dec 28, 2026 | Research on the whole valley written up in LAND.md, and a story brief for ChatGPT in STORY_BRIEF.md. Chris wants a survivor camp on Fidalgo Island and a tool to trace the town (M.7). |
+| Dec 28, 2026 | The big map, the land research and the story brief were merged. On the branch `tracing`: a page to put every building outline right by hand over the aerial photo. |
