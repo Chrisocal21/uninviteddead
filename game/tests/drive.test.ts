@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LIMIT, choices, loadOf, stow, weighs, type Stowed } from '../src/car/bed';
 import { SIZE, onCar, type Pose } from '../src/car/car';
-import { Drive, FORD, STEEP, STUCK, TRUCK, UNDER, inWay, roadsUnder, stepOut, torque, type Pedals, type Under } from '../src/car/drive';
+import { Drive, FORD, STEEP, STUCK, TRUCK, UNDER, inWay, knock, roadsUnder, stepOut, torque, type Pedals, type Under } from '../src/car/drive';
 import { HOLDS, firstBoxes, rummage, small, tuck } from '../src/car/glovebox';
 import { CRANK, ENDS, PAIRS, TWIST, WIRES, Wiring } from '../src/car/wires';
 import { ITEMS, Pack, pounds, type ItemId, type Stack } from '../src/loot/loot';
@@ -82,4 +82,17 @@ describe('what it carries', () => {
     for (const id of Object.keys(ITEMS) as ItemId[]) expect(pounds([{ id, n: 1 }])).toBeGreaterThan(0); expect(weighs({ game: { kind: 'deer', size: 1, buck: true } })).toBe(130);
   });
   it('is in the save, and an older save gets what the glovebox first had', () => { const s = (c: object) => restore({ hours: 9, home: { x: 0, z: 0 }, cars: [{ x: 1, z: 2, yaw: 0, bed: [], ...c }] })!.cars[0]; expect(s({}).box).toEqual(firstBoxes()[0]); expect(s({}).wired).toBe(false); expect(s({ box: [], wired: true })).toMatchObject({ box: [], wired: true }); expect(s({ box: [{ id: 'bat', n: 1 }, { id: 'pills', n: 1 }] }).box).toEqual([{ id: 'pills', n: 1 }]); });
+});
+
+describe('hitting somebody', () => {
+  const at = { x: 0, z: 0, yaw: 0 };
+  it('throws them the way the truck goes, higher and with more tumble the faster it is', () => {
+    const slow = knock(at, 0, 4, 0, 2), fast = knock(at, 0, 16, 0, 2);
+    expect(slow.v.z).toBeGreaterThan(3); expect(fast.v.z).toBeGreaterThan(slow.v.z * 3); expect(fast.v.y).toBeGreaterThan(slow.v.y * 2); expect(fast.spin).toBeGreaterThan(slow.spin * 1.8);
+    expect(slow.v.x).toBeCloseTo(0);
+  });
+  it('sends them off to the side they were struck on, whichever way it points', () => {
+    expect(knock(at, 0, 10, 0.8, 2).v.x).toBeGreaterThan(1); expect(knock(at, 0, 10, -0.8, 2).v.x).toBeLessThan(-1);
+    expect(knock({ ...at, yaw: Math.PI / 2 }, 10, 0, 2, -0.8).v.z).toBeLessThan(-1);
+  });
 });

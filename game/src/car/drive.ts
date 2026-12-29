@@ -204,3 +204,9 @@ export function roadsUnder(roads: { half: number; kind?: string; points: { x: nu
     return best;
   };
 }
+
+/** How a body leaves the bumper, crash dummy style. `vx`, `vz`: how the truck moves (m/s). The faster it goes, the higher and the more they tumble; struck off to one side, they go off that way. */
+export function knock(car: { x: number; z: number; yaw: number }, vx: number, vz: number, x: number, z: number) {
+  const fast = Math.hypot(vx, vz), rx = Math.cos(car.yaw), rz = -Math.sin(car.yaw), side = Math.max(-1, Math.min(1, (x - car.x) * rx + (z - car.z) * rz)) * fast * 0.3;
+  return { v: { x: vx * 0.95 + rx * side, y: Math.min(6, 1.2 + fast * 0.32), z: vz * 0.95 + rz * side }, spin: Math.min(9, 1.5 + fast * 0.45) };
+}

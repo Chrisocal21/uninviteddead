@@ -5,7 +5,7 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 28, 2026
-**Now:** 8.1b, hot-wiring and driving the truck, its glovebox and its weight limit. Built, waiting for Chris to see it in the game. Asked for by Chris on Dec 28, 2026 and not started: a countdown to the horde (0.9), a more natural run with the gun (H.1b), then locks and lock picks (8.1c). The trailer (8.4) is for a future DLC.
+**Now:** H.1b, a more natural run with the gun, and 0.9, the countdown. Built, waiting for Chris to see them in the game. Next, for Chris to choose: vehicle parts and slots (8.5), then locks and lock picks (8.1c). The trailer (8.4) is for a future DLC.
 **On hold:** fishing, hands (H.1b), playing together (H.4, not designed), [choosing a survivor, companions and communities](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md) (a later system, nothing built), and tasks 0.1 to 0.8.
 
 ## How far along
@@ -14,7 +14,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 |---|---|---|
 | 88% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD and menus |
 | 67% | Phase M | The map |
-| 5% | Phase 0 | Prove the trap maze is fun |
+| 6% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
 | 30% | Phase 2 | Real neighbors |
 | 0% | Phase 3 | A builder worth the maze |
@@ -22,7 +22,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 | 30% | Phase 5 | The valley |
 | 15% | Phase 6 | The five-day life |
 | 0% | Phase 7 | More ways to be a bad host |
-| 70% | Phase 8 | The El Cajon truck |
+| 65% | Phase 8 | The El Cajon truck |
 | 25% | Phase 9 | Give it away |
 
 These are estimates of what is built, not of what Chris has approved. Phases 1, 2, 5, 6 and 9 count parts that were built early under H and M: guns, zombies, the land, stragglers, the loading bar and the live site. Update this table with every task.
@@ -43,7 +43,8 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 
 ### [ ] H.1b Hands with a life of their own
 - Chris, Dec 28, 2026: one pose for everything looked awful.
-- **Chris, Dec 28, 2026:** running with both hands up looks funny. He wants it more natural: maybe only one hand seen at a time, and the gun hand swinging with the run. Not started.
+- **Chris, Dec 28, 2026:** running with both hands up looks funny. He wants it more natural: maybe only one hand seen at a time, and the gun hand swinging with the run.
+- **The run, built Dec 28, 2026, waiting for Chris to see it:** the arms swing from the hip, so one hand comes up as the other goes back. The gun hand swings too, with every weapon; the shotgun is carried in one hand. Steps are longer (2.1 m, was 1.25), so arms and view no longer pump too fast.
 - **Parked (Chris, Dec 28, 2026):** still not good enough, but good enough for now. Come back to it with better hand art.
 - **Built Dec 28, 2026:** arms that hang from the shoulders, leather gloves, and hands that wrap the grip. The gun is drawn nearer its true size.
 - Each has its own motion: run (one hand with the pistol, across the chest with the shotgun), crawl, climb, jump, search, bandage, pills, swap, resting low, and looking the gun over when left alone. Finger off the trigger unless ready to fire.
@@ -265,7 +266,10 @@ No new production art. No story. No valley. A flat test yard, gray shapes and on
 
 ### [ ] 0.9 A countdown to the horde
 
-- Chris, Dec 28, 2026: show how long until the horde comes. There is no scheduled horde yet, only more of the dead at night (from 20:30). Needs a decision: count down to nightfall now, or wait for the real horde (every fifth night).
+- **Built Dec 28, 2026, waiting for Chris to see it:** under the clock, "More dead in 12:30" by day, red for the last two hours, and "Dawn in 8:15" at night. A game hour is a real minute, so it reads as real minutes and seconds.
+- It counts to nightfall (20:30), when more of the dead really do come. There is no scheduled horde yet.
+- [ ] Point it at the real horde, every fifth night, once that exists.
+- Rules in `life/needs.ts` (`turn`, `leftText`), tests in `tests/life.test.ts`.
 
 ### [ ] 0.8 Review
 - **Who:** Codex
@@ -381,17 +385,19 @@ Still in the yard. Do not start until Phase 0 passes.
   - With the tailgate down, look at a place in the bed and press the search key. Farm goods go in wood crates, beer and soda in cases, everything else in packs. Bedrolls and whole animals go in as they are. The wheel goes through the choices.
   - Deer, boar and rabbits can be carried whole. Your hands are full then: no gun and no running with the big ones. Bears are too heavy.
   - Rules in `car/car.ts` and `car/bed.ts`, drawing in `car/carModel.ts`, `carView.ts` and `bedView.ts`, tests in `tests/truck.test.ts`. No badges on it.
-- [ ] 8.1b Starting it and driving it, driving from Project Baja
-  - **Built Dec 28, 2026, waiting for Chris to see it.** At the driver's door, the search key gets you in. Three wires need their partners out of five loose ends: left and right choose, holding the search key twists, then holds the starter until it catches. The wrong wire sparks, hurts a little and is loud. A screwdriver halves the twisting. Once wired, a truck only needs the starter. The lean right key gets you out.
+- [x] 8.1b Starting it and driving it, driving from Project Baja
+  - **Merged by Chris, Dec 28, 2026.** At the driver's door, the search key gets you in. Three wires need their partners out of five loose ends: left and right choose, holding the search key twists, then holds the starter until it catches. The wrong wire sparks, hurts a little and is loud. A screwdriver halves the twisting. Once wired, a truck only needs the starter. The lean right key gets you out.
   - Driving is from Project Baja: engine and gears, springs, tires that slide, the help catching a slide. Roads grip, grass and wet ground less. It never rolls over. Walls, trunks, deep water and steep ground stop it; hard crashes hurt you. If it is stuck, the search key rocks it free. Hitting the dead or an animal kills it and slows you.
   - The dead hear the starter 48 m off and the engine 30 to 55 m. Near the driver's window they can bite you if you are slower than 3 m/s.
   - Glovebox: four small things, from the passenger's door or the seat. The bed carries 350 lb as well as its nine places, and a load makes it slower.
   - Not there: fuel, damage to the truck, headlights, a horn.
   - Rules in `car/drive.ts`, `wires.ts`, `glovebox.ts` and `bed.ts`, tests in `tests/drive.test.ts`.
+  - **Hits, Dec 28, 2026, waiting for Chris to see it:** the dead fly like crash dummies (Chris). The faster you go, the higher they go and the more they tumble, and off to the side you clipped them on. The truck's hood no longer throws them into the sky.
 - [ ] 8.1c Locks and lock picks: found or crafted, for locked places and trunks (Chris's idea, Dec 28, 2026, with a "maybe"). Not designed.
 - [ ] 8.2 Haul scrap in the bed
-- [ ] 8.3 The neighbors hear it (built with 8.1b, waiting for Chris)
+- [x] 8.3 The neighbors hear it (built with 8.1b)
 - [ ] 8.4 A trailer to hook up, for longer hauls and towing vehicles. For a future DLC (Chris, Dec 28, 2026). Not designed.
+- [ ] 8.5 Parts you bolt on, for every vehicle: ram bumpers and grilles, hood and roof racks, hunting gear, and a workbench on the back for crafting. Each is an item you put in a slot on a vehicle menu (Chris, Dec 28, 2026). Plan and art prompts in [TRUCK_PARTS.md](TRUCK_PARTS.md). Not started.
 
 ## Phase 9: Give it away
 

@@ -37,6 +37,8 @@ body:has(#cover:not(.gone)) :is(#hint, #hud, #dot, #pack) { visibility: hidden; 
 #hud .strip i { position: absolute; bottom: 0; width: 5em; margin-left: -2.5em; padding-bottom: 0.65em; text-align: center; font-size: 0.86em; } #hud .strip i::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 1px; height: 0.3em; background: #f1ede4d0; }
 #hud .strip .main { font-weight: 600; font-size: 1em; padding-bottom: 0.55em; } #hud .strip .main::after { height: 0.45em; } #hud .strip .half { opacity: 0.85; }
 #hud .when { position: absolute; top: 4.1em; left: 0; right: 0; display: flex; justify-content: center; gap: 1.2em; letter-spacing: 0.1em; text-transform: uppercase; }
+#hud .until { position: absolute; top: 6.5em; left: 0; right: 0; display: flex; justify-content: center; align-items: baseline; gap: 0.6em; font-size: 0.92em; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.85; transition: color 1s; } #hud .until b { font-weight: 600; font-variant-numeric: tabular-nums; }
+#hud .until.night { color: #ee8a7c; } #hud .until.soon { color: #ee8a7c; opacity: 1; font-weight: 600; }
 #hud .vitals { position: absolute; left: 2.3em; bottom: 3em; display: grid; gap: 0.6em; }
 #hud .bar { display: grid; grid-template-columns: 1.8em 14.6em; align-items: center; } #hud .bar svg { width: 1.15em; height: 1.15em; }
 #hud .bar i { display: block; height: 0.5em; background: #0a0d0f8c; box-shadow: 0 0 0 1px #f1ede42e; mask-image: repeating-linear-gradient(to right, #000 0 calc(20% - 2px), transparent calc(20% - 2px) 20%); }

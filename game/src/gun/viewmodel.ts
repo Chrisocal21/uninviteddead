@@ -7,6 +7,7 @@ import { gloveTexture, paintTexture, sleeveTexture } from './paint';
 import type { Blade } from './blades';
 import { isGun, type HeldId, type MeleeId } from './rules';
 import { Swings, swingAt } from './swing';
+import { RUN_STEP } from '../player/feel';
 import type { PlayerState } from '../player/state';
 import { createShotgun } from './shotgun';
 import { barrelPart, box, profile, softBox } from './weaponGeometry';
@@ -471,7 +472,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
       look = toward(look, turnOver < 2.6 ? 1 : 0, 5);
       climbing = toward(climbing, held.climbing !== null ? 1 : 0, 18); searching = toward(searching, what === 'search' ? 1 : 0, 11); mending = toward(mending, what === 'bandage' ? 1 : 0, 10); pill = toward(pill, what === 'pills' ? 1 : 0, 11);
       jumped = toward(jumped, held.grounded || held.climbing !== null ? 0 : 1, 9);
-      bobPhase += speed * frameSeconds * 1.5; stepped += speed * frameSeconds * (held.running ? 2.5 : 3.4); // in step with your feet
+      bobPhase += speed * frameSeconds * 1.5; stepped += (speed * frameSeconds * Math.PI) / (held.running ? RUN_STEP : 0.92); // in step with your feet
       const bobX = Math.sin(bobPhase) * (0.006 + 0.012 * crawl) * walking, bobY = Math.cos(bobPhase * 2) * (0.004 + 0.006 * sprint) * walking, breathing = Math.sin(time * 1.7) * 0.0015;
 
       // Reload: the empty magazine falls away, the left hand brings up a fresh one and seats it
@@ -512,18 +513,18 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
       // a narrower view brings everything closer: hold the gun further out by as much
       basePosition.z *= Math.tan((LENS * Math.PI) / 360) / Math.tan((camera.fov * Math.PI) / 360);
 
-      // a run with the pistol is one handed, the arms pumping; the shotgun is carried across you
-      const pump = Math.sin(stepped), dash = shotgunHeld ? 0 : sprint, port = shotgunHeld ? sprint : 0, low = rest * (1 - look), wound = Math.max(mending, pill * 0.6);
+      // at a run the arms swing from the hip, one up as the other goes back, so you see one hand at a time; a long gun swings less
+      const pump = Math.sin(stepped), dash = sprint, fore = ((1 - pump) / 2) ** 1.6, back = 1 - fore, other = ((1 + pump) / 2) ** 1.6, heft = shotgunHeld ? 0.6 : 1, low = rest * (1 - look), wound = Math.max(mending, pill * 0.6);
       root.position.set(
-        basePosition.x + bobX * loose - tilt * 0.03 + tucked * 0.02 + hx + dash * 0.09 - port * (0.13 - pump * 0.015) + searching * 0.1 - mending * 0.1 + pill * 0.05 - look * 0.07 + swapDip * 0.08,
+        basePosition.x + bobX * loose - tilt * 0.03 + tucked * 0.02 + hx + dash * (0.05 + back * 0.1) + searching * 0.1 - mending * 0.1 + pill * 0.05 - look * 0.07 + swapDip * 0.08,
         basePosition.y + mending * 0.16 + searching * 0.03 + (bobY + breathing) * loose - landing + tilt * 0.03 + seat * 0.012 - tucked * 0.05 - hung * 0.45 - crawl * 0.03 - swapDip * 0.3 - rise + hy
-          - dash * (0.05 + pump * 0.055) - port * (0.07 + Math.abs(pump) * 0.012) - searching * 0.12 - mending * 0.045 - pill * 0.12 - low * 0.05 + look * 0.03 + jumped * 0.02,
-        basePosition.z + recoil * 0.25 * (1 - aim * 0.5) + tucked * 0.2 + hz + dash * (0.06 + pump * 0.085) + port * 0.03 + mending * 0.02 + look * 0.03,
+          - dash * ((blade ? 0.1 : 0.05) + back * 0.36 * heft) - searching * 0.12 - mending * 0.045 - pill * 0.12 - low * 0.05 + look * 0.03 + jumped * 0.02,
+        basePosition.z + recoil * 0.25 * (1 - aim * 0.5) + tucked * 0.2 + hz + dash * (0.05 + back * 0.24 * heft) + mending * 0.02 + look * 0.03,
       );
       root.rotation.set(
-        REST_PITCH + (AIM_PITCH - REST_PITCH) * aim + swayPitch * loose + recoil * 0.75 * (1 - aim * 0.6) + tilt * 0.3 + tucked * 0.55 - hung * 0.6 + hPitch - dash * (0.35 + pump * 0.4) + port * 0.5 - searching * 0.5 - wound * 0.1 - low * 0.38 + look * 0.32 + jumped * 0.1 - swapDip * 0.9,
-        (shotgunHeld ? 0.23 : REST_YAW) * (1 - aim) + swayYaw * loose + tucked * 0.25 + hYaw + dash * (0.12 + pump * 0.1) + port * 0.95 + mending * 0.95 + low * 0.22 + look * 0.95 - searching * 0.25,
-        -tilt * 0.5 + Math.sin(bobPhase) * walking * 0.012 * loose + tucked * 0.12 + hRoll + crawl * 0.12 - dash * 0.12 + port * (0.25 + pump * 0.05) + mending * 0.5 + low * 0.06 - look * 0.4 + swapDip * 0.4,
+        REST_PITCH + (AIM_PITCH - REST_PITCH) * aim + swayPitch * loose + recoil * 0.75 * (1 - aim * 0.6) + tilt * 0.3 + tucked * 0.55 - hung * 0.6 + hPitch + dash * ((blade ? -0.1 : 0.42) - back * 0.95 * heft) - searching * 0.5 - wound * 0.1 - low * 0.38 + look * 0.32 + jumped * 0.1 - swapDip * 0.9,
+        (shotgunHeld ? 0.23 : REST_YAW) * (1 - aim) + swayYaw * loose + tucked * 0.25 + hYaw + dash * (0.1 + fore * 0.3) + mending * 0.95 + low * 0.22 + look * 0.95 - searching * 0.25,
+        -tilt * 0.5 + Math.sin(bobPhase) * walking * 0.012 * loose + tucked * 0.12 + hRoll + crawl * 0.12 + dash * (0.16 * fore - 0.1) + mending * 0.5 + low * 0.06 - look * 0.4 + swapDip * 0.4,
       );
 
       // 0 to 1: how far the left hand is off the gun
@@ -542,7 +543,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
         wantAt.set(forearm.x - 0.085 - 0.015 * Math.cos(a), forearm.y + 0.025 + 0.05 * Math.sin(a), forearm.z - 0.03 + 0.035 * Math.cos(a)); wantTurn.set(0.1 - 0.35 * Math.sin(a), -0.75, 0.3 + 0.5 * Math.cos(a));
       } else if (what === 'pills') { const lift = smooth(clamp(k / 0.4, 0, 1)) * (1 - smooth(clamp((k - 0.68) / 0.3, 0, 1))); wantAt.set(-0.16 + 0.13 * lift, -0.34 + 0.23 * lift, -0.32 + 0.1 * lift); wantTurn.set(0.9 + 0.6 * lift, -0.5 - 0.3 * lift, 1.4 * lift); }
       else if (planted > 0.3) { const a = stepped * 0.9; wantAt.set(-0.19, -0.24 + 0.07 * Math.max(0, Math.cos(a)), -0.4 - 0.11 * Math.sin(a)); wantTurn.set(0.1, -0.2, 0.1); }
-      else if (dash > 0.3) wantAt.set(-0.19 + 0.035 * pump, -0.17 + 0.075 * pump, -0.33 - 0.1 * pump), wantTurn.set(0.75 + 0.45 * pump, -0.35, 1.25);
+      else if (dash > 0.3) wantAt.set(-0.26 + 0.11 * other, -0.54 + 0.45 * other, -0.14 - 0.28 * other), wantTurn.set(0.2 + 0.85 * other, -0.15 - 0.3 * other, 1.25);
       else if (look > 0.3) wantAt.set(-0.21, -0.27, -0.33), wantTurn.set(0.35, -0.3, 0.9);
       else wantAt.set(-0.2, -0.4, -0.28), wantTurn.set(0.3, -0.2, 0.7);
       const catching = 1 - Math.exp(-frameSeconds * 20); freeAt.lerp(wantAt, catching); freeTurn.lerp(wantTurn, catching);

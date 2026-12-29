@@ -1,3 +1,5 @@
+/** Metres a step covers at a run. */
+export const RUN_STEP = 2.1;
 /** How moving feels: you get going and stop over a moment, your head moves with your steps, and running widens the view. */
 export class Feel {
   forward = 0; strafe = 0;
@@ -36,7 +38,7 @@ export class Feel {
     this.dip *= Math.exp(-dt * 9);
     const going = grounded ? Math.min(1, speed / 4) : 0;
     this.sway += (going - this.sway) * (1 - Math.exp(-dt * 8));
-    this.stride += (speed * dt * Math.PI) / (running ? 1.25 : 0.85); // one step per that many metres
+    this.stride += (speed * dt * Math.PI) / (running ? RUN_STEP : 0.85); // one step per that many metres
     this.up = Math.abs(Math.sin(this.stride)) * (running ? 0.055 : 0.032) * this.sway - this.dip;
     this.side = Math.sin(this.stride) * (running ? 0.03 : 0.018) * this.sway;
     this.wide += ((running && speed > 3 ? 7 : 0) - this.wide) * (1 - Math.exp(-dt * 6));

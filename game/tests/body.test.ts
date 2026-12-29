@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PARTS, Ragdoll, type Floor, type Part } from '../src/body/ragdoll';
+import { knock } from '../src/car/drive';
 import type { Vec } from '../src/gun/cast';
 import { gait, lurch, roundOf, styleOf } from '../src/zombie/gait';
 
@@ -59,5 +60,17 @@ describe('the shamble', () => {
     const s = { ...styleOf(rnd), drag: 1 }, down = { good: 0, bad: 0 }, up = { good: 0, bad: 0 }, pace: number[] = [];
     for (let t = 0; t < 1; t += 0.01) { const p = gait(t, 1, s); for (const k of ['good', 'bad'] as const) { down[k] += Number(p[k].down); up[k] = Math.max(up[k], p[k].up); } pace.push(lurch(t, s)); }
     expect(down.bad).toBeLessThan(down.good * 0.8); expect(up.bad).toBeLessThan(up.good * 0.3); expect(Math.max(...pace) / Math.min(...pace)).toBeGreaterThan(1.8);
+  });
+});
+
+describe('a body the truck hits', () => {
+  it.each([4, 9, 16, 26])('tumbles through the air at %i m/s, and still ends up lying in one piece', (speed) => {
+    for (const x of [0, 0.8]) {
+      const { v, spin } = knock({ x: 0, z: -2, yaw: 0 }, 0, speed, x, 0), d = new Ragdoll(standing(), { x: 0, y: 0, z: 0 }, flat, { fade: 0.4, rnd }), was = standing(); d.throw(v, spin);
+      let high = 0, upside = 0; for (let t = 0; t < 7.1; t += 1 / 60) { d.update(1 / 60); high = Math.max(high, d.at('waist').y); upside = Math.max(upside, d.at('hipL').y - d.at('neck').y); }
+      expect(d.still).toBe(true); expect(d.at('waist').y).toBeLessThan(0.45);
+      if (speed > 8) { expect(high).toBeGreaterThan(1.6); expect(high).toBeLessThan(4); expect(upside).toBeGreaterThan(0.2); }
+      for (const [a, b] of [['hipL', 'kneL'], ['kneR', 'ankR'], ['shoL', 'elbL'], ['neck', 'head']] as [Part, Part][]) expect(Math.abs(far(d.at(a), d.at(b)) - far(was[a], was[b]))).toBeLessThan(0.05);
+    }
   });
 });

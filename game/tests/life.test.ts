@@ -6,7 +6,7 @@ import { KINDS, NATURE, TEMPER } from '../src/animals/kinds';
 import { sampleHeight, type HeightGrid } from '../src/land/valley/generate/shape';
 import { sdPolygon } from '../src/land/valley/geom';
 import { unpack } from '../src/land/valley/real';
-import { FED, MORNING, MOST, Needs, WATERED, clockText, crowd, isNight, runners, sleepy } from '../src/life/needs';
+import { FED, MORNING, MOST, Needs, WATERED, clockText, crowd, isNight, leftText, runners, sleepy, turn } from '../src/life/needs';
 import { ITEMS, Pack } from '../src/loot/loot';
 import { CAMPS, campAt, inCamp } from '../src/world/camps';
 import { PLOTS } from '../src/world/concrete';
@@ -40,3 +40,13 @@ describe('the animals', () => {
   });
 });
 describe('the camps', () => { it('have a bed and a fire you can get to', () => { for (const c of CAMPS) for (const what of ['bedroll', 'campfire'] as const) { const p = c.parts.find((q) => q.what === what)!; expect(campAt(what, inCamp(c, p.x, p.z + 0.9))).toBe(c); } expect(campAt('bedroll', { x: 0, z: 0 })).toBeNull(); }); });
+
+describe('the countdown', () => {
+  it('counts down to nightfall by day and to first light by night', () => {
+    expect(turn(8)).toEqual({ night: false, left: 12.5 });
+    expect(turn(20.5)).toEqual({ night: true, left: 8.25 });
+    expect(turn(1)).toEqual({ night: true, left: 3.75 });
+    for (let h = 0; h < 24; h += 0.05) { const t = turn(h); expect(t.left).toBeGreaterThan(0); expect(t.night).toBe(isNight(h)); expect(isNight((h + t.left + 0.01) % 24)).toBe(!t.night); }
+  });
+  it('reads as minutes and seconds, and says 0:00 only once it is over', () => { expect(leftText(12.5)).toBe('12:30'); expect(leftText(0.99)).toBe('1:00'); expect(leftText(0.001)).toBe('0:01'); expect(leftText(0)).toBe('0:00'); });
+});
