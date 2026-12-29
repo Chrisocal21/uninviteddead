@@ -1,5 +1,7 @@
 # Meshy list for the end of December 2026
 
+> **Updated production rule (Dec 29, 2026):** [Free-first asset and animation handoff](handoffs/UD_FREE_FIRST_ASSET_ANIMATION_HANDOFF.md) takes priority for future sourcing. Audit what we own, find approved free assets, then quote and seek approval for any necessary Meshy generation. This list is a historical queue, not blanket spending authorization.
+
 For ChatGPT. Chris has some Meshy credits left that reset at the end of the month. Help him spend them in this order and stop when they run out. Written Dec 29, 2026.
 
 **Before each one:** check the price Meshy shows. The numbers below are estimates from earlier notes (shape 5, texture 10, rig about 6). Make a picture first, let Chris approve it, then send it to Meshy as image to 3D.
