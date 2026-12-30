@@ -460,7 +460,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
       const inHand = blade ? (cutting && blades[blade].careful) || blades[blade] : { object: shotgunHeld ? shotgun.root : pumpHeld ? pumpGun.root : pistol, hold: shotgunHeld ? holds.shotgun : pumpHeld ? holds.pump : holds.pistol };
       // the trigger finger lies along the gun until you aim or fire; the second barrel has a trigger of its own
       const meant = held.aiming || sinceShot < 0.9; ready = toward(ready, meant && !reloading && held.bash === null ? 1 : 0, meant ? 20 : 8); rear = toward(rear, held.ammo < 2 && triggerPull < 0.3 ? 1 : 0, 16);
-      rightHand.holdWeapon(inHand.object, inHand.hold);
+      rightHand.holdWeapon(inHand.object, held.rod ? blades.hatchet.rod!.right : inHand.hold);
       rightHand.regrip(blade ? [] : pumpHeld ? [[holds.pumpAlong, 1 - ready], [holds.pumpPulled, triggerPull]] : shotgunHeld ? [[holds.second, rear], [holds.shotgunAlong, 1 - ready], [held.ammo ? holds.shotgunPulled : holds.secondPulled, triggerPull]] : [[holds.pistolAlong, 1 - ready], [holds.pistolPulled, triggerPull]]);
       root.updateMatrix(); viewScene.updateWorldMatrix(true, true);
       rootInverse.copy(root.matrixWorld).invert();
@@ -519,7 +519,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
       } else {
         magazine.visible = true;
         magazine.position.set(0, 0, 0); magazine.rotation.x = 0; // parts
-        letGo(both > 0.01 && blade && blades[blade].left ? blades[blade].left! : holds.support);
+        letGo(held.rod ? blades.hatchet.rod!.left : both > 0.01 && blade && blades[blade].left ? blades[blade].left! : holds.support);
       }
       // Track the hand-model wrists, including reload pose changes, instead of
       // guessing sleeve attachment points and leaving gaps at the cuffs.
