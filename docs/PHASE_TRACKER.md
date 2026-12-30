@@ -24,7 +24,7 @@ He asked for this list so the work can go on without him. It counts as his go: d
 |---|---|---|---|
 | 1 | Make it safe, and measure | 0:00 | done `[claude]`: six branches on GitHub, 14 rows in the speed log |
 | 2 | Speed | 0:30 | done `[claude]`: the stops at the start are less than half as long, 14 new rows in the speed log |
-| 3 | Weapon parts | 2:00 | waiting |
+| 3 | Weapon parts | 2:00 | done `[claude]`: 26 parts and a Weapons tab |
 | 4 | Roads | 2:45 | waiting |
 | 5 | Buildings that sit in the land | 3:30 | waiting |
 | 6 | The menus: rounder and more modern | 4:30 | waiting |
@@ -102,7 +102,6 @@ He wants a few screenshots of the game itself today. Give this to a helper in it
 
 | What | Task | State | Branch |
 |---|---|---|---|
-| Weapon parts, and a Weapons tab to put them on | H.1c | 28 parts show on the weapons. Tests and build have not run on it, and the tab has three small faults | `wip/weapon-parts` |
 | Buildings that sit in the land and not on blocks of concrete | M.3 | 8 tests fail. **Do not merge** | `wip/buildings-in-land` |
 | New trees with real bark and branches | M.2 | Seen on its own test page only. Thin crowns, white specks, too green | `wip/trees` |
 | Roads: old asphalt, broken edges, gravel | M.3 | Never run in the game | `wip/roads` |
@@ -212,8 +211,13 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 - Searching and patching up take a moment (`player/use.ts`), and anything else you do breaks them off. Others see them too.
 
 ### [ ] H.1c Putting parts on your weapons (Chris, Dec 29, 2026)
-- **Who:** `[claude]`, a helper in its own copy, started Dec 29, 2026
-- Sights, lights, grips, barrels, stocks, magazines and wraps that you find or make, put on at a table or bench, and see and feel on the weapon. All of them made up, no real makers.
+- [ ] Chris has seen it: Esc, **Weapons**
+- **Built Dec 30, 2026, merged:** 26 parts for the pistol, the shotgun, the knives and the hatchet: sights, muzzles, a light, magazines, grips, a butt pad, shell holders, handles, edges and finishes. All of them made up, no real makers.
+- You find them or make them. The Weapons tab in the pause menu shows every weapon you have, what goes where, and what gets better and worse. Most go on anywhere; the big ones need a workbench or a table. You see your hands put it on, and you see it on the weapon from then on.
+- The dot of the sight is where the shot goes. The muffler makes a shot about a third as loud to the dead. With the light on the pistol, F lights that one.
+- A weapon with nothing on it looks and shoots as before. Saves keep the parts, and older saves load with none.
+- "Long barrels" and "Shoulder stock" are out again: the new shotgun is full length and has a stock.
+- Rules in `gun/parts.ts`, models in `gun/partsModels.ts`, how they go on in `gun/partsView.ts`, the tab in `menu/weapons.ts`, tests in `tests/gunparts.test.ts`. Finishes go by the name of a gun's material, from `tools/assets/guns.py`.
 
 ### [ ] H.2 How bodies fall
 - Dead weight, but human: the body goes limp over a moment, knees and hips first, joints bend only as far as a person's, and it settles on slopes, steps and walls. Never a stiff plank.

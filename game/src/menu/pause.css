@@ -95,8 +95,10 @@
 #cover.paused #say:empty { display: none; }
 #cover.paused #saved { width: min(100%, 18em); margin: .8em 0 0; color: var(--pause-muted); font-size: .9em; opacity: 1; }
 
-#cover.paused #tabs { border-bottom-color: #c0bcaa44; }
+#cover.paused #tabs { gap: 0 .12em; border-bottom-color: #c0bcaa44; }
 #cover.paused #tabs button {
+  padding-inline: .66em;
+  letter-spacing: .055em;
   border-radius: 4px 4px 0 0;
   color: #d5d8cd;
   font-weight: 650;
@@ -229,6 +231,8 @@ body:has(#cover.paused) > :is(#place, #hint) { visibility: hidden; }
 
 /* the weapons tab: the same page, with what gets better and worse */
 #cover.paused #arms .mine { border-bottom: 1px solid var(--pause-edge); }
+#cover.paused #arms .mine .tile { width: 8em; }
+#cover.paused #arms .mine .tile i { width: 5.6em; height: 5.2em; margin: 0 auto -.35em; }
 #cover.paused #arms .tile.is-on em { background: #e8ba79; color: #21190e; }
 #cover.paused #arms :is(.tile.is-make, .mine .tile) em { background: #4c3d28; color: #ffe1ae; }
 #cover.paused #arms .one .good li { color: #c6d8a8; }
