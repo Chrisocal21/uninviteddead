@@ -72,7 +72,7 @@ body:has(#cover:not(.gone)) #pan, body.lens #pan { visibility: hidden; } #hud .s
 @font-face { font-family: "IM Fell Double Pica"; src: url("/assets/fonts/im-fell-double-pica.woff2") format("woff2"); font-display: block; }
 #cut { position: fixed; inset: 0; background: #05070a; opacity: 0; pointer-events: none; }
 #cover { --line: #f1ede426; --warm: #ece0c2; position: fixed; inset: 0; display: grid; grid-template: minmax(0, 1fr) auto / minmax(20em, 32em) minmax(0, 46em) minmax(0, 1fr); column-gap: 3em; padding: 0 4.2em; background: #07090b; color: #f1ede4; font: 400 clamp(14px, min(1.05vw, 2.1vh), 28px)/1.4 "Roboto Condensed", "Arial Narrow", Arial, sans-serif; letter-spacing: 0.03em; }
-#cover.ready { background: linear-gradient(to right, #06080ac0, #06080a70 26%, transparent 50%), linear-gradient(to top, #06080ab3, transparent 24%); } #cover.gone, #cover [hidden] { display: none; }
+#cover.ready { background: url('./menu/grain.png'), linear-gradient(to right, #06080ac0, #06080a70 26%, transparent 50%), linear-gradient(to top, #06080ab3, transparent 24%); } #cover.gone, #cover [hidden] { display: none; }
 #cover.reading { background: linear-gradient(to right, #06080ae6, #06080ab3); }
 #hud, #dot { transition: opacity 0.5s 0.15s; } body:has(#cover:not(.gone)) :is(#hint, #talk, #hud, #dot, .fps) { visibility: hidden; } body:has(#cover:not(.gone)) :is(#hud, #dot) { opacity: 0; transition: none; }
 #cover p { margin: 0; } #cover a { color: inherit; } #cover :is(button, select) { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; cursor: pointer; } #cover select option { background: #0d1113; }
