@@ -36,5 +36,21 @@ That is about 15 minutes for both ways of drawing, and the loading on top.
 
 ## The log
 
+Unless a row says otherwise: Chris's laptop, on the small graphics chip built into it, not on the strong card. That is what a plain laptop has. The strong card is about three times as fast.
+
 | Date | Commit | What changed | Drawn with | Stop | Average fps | Slowest 1% | Sharpness | Drawings a frame | Picture and console |
 |---|---|---|---|---|---|---|---|---|---|
+| Dec 30, 2026 | 7984da7 | Nothing yet: main before today's work | WebGPU | Concrete, Main Street | 64.7 | 26.9 | 100% | 176 | good, no errors |
+| Dec 30, 2026 | 7984da7 | Nothing yet: main before today's work | WebGPU | Concrete, Deep Woods | 43.4 | 20.7 | 85% | 210 | good, no errors |
+| Dec 30, 2026 | 7984da7 | Nothing yet: main before today's work | WebGPU | Concrete, The Old Bridge | 53.3 | 22.4 | 85% | 233 | good, no errors |
+| Dec 30, 2026 | 7984da7 | Nothing yet: main before today's work | WebGPU | Concrete, Main Street with 24 dead | 62.8 | 26.9 | 100% | 194 | good, no errors |
+| Dec 30, 2026 | 7984da7 | Nothing yet: main before today's work | WebGPU | Rockport, Main Street | 61.4 | 28.7 | 99% | 116 | good, no errors |
+| Dec 30, 2026 | 7984da7 | Nothing yet: main before today's work | WebGPU | Rockport, Old Forest | 44.1 | 19.4 | 85% | 220 | good, no errors |
+| Dec 30, 2026 | 7984da7 | Nothing yet: main before today's work | WebGPU | Rockport, The Bridge | 50.8 | 23.7 | 85% | 189 | good, no errors |
+| Dec 30, 2026 | 7984da7 | Nothing yet: main before today's work | WebGL | Concrete, Main Street | 76.3 | 41.5 | 100% | 173 | good, no errors |
+| Dec 30, 2026 | 7984da7 | Nothing yet: main before today's work | WebGL | Concrete, Deep Woods | 51.9 | 34.3 | 85% | 210 | good, no errors |
+| Dec 30, 2026 | 7984da7 | Nothing yet: main before today's work | WebGL | Concrete, The Old Bridge | 60.4 | 38.4 | 88% | 239 | good, no errors |
+| Dec 30, 2026 | 7984da7 | Nothing yet: main before today's work | WebGL | Concrete, Main Street with 24 dead | 73.4 | 40.6 | 100% | 196 | good, no errors |
+| Dec 30, 2026 | 7984da7 | Nothing yet: main before today's work | WebGL | Rockport, Main Street | 69.9 | 45.3 | 100% | 120 | good, no errors |
+| Dec 30, 2026 | 7984da7 | Nothing yet: main before today's work | WebGL | Rockport, Old Forest | 53.7 | 39.0 | 85% | 220 | good, no errors |
+| Dec 30, 2026 | 7984da7 | Nothing yet: main before today's work | WebGL | Rockport, The Bridge | 59.4 | 39.2 | 85% | 180 | good, no errors |
