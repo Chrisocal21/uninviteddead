@@ -12,7 +12,7 @@ type Vec = [number, number, number];
 // skin. `radius` is the handle's half-width toward the palm; `depth` is its half-depth along x.
 // These are fitting targets. The equipped weapon itself is parented to the hand's palm socket.
 export interface HandSocket extends THREE.Object3D {
-  userData: { radius: number; depth: number; hand: 'right' | 'left'; trigger?: Vec };
+  userData: { radius: number; depth: number; hand: 'right' | 'left' };
 }
 
 export function handSocket(parent: THREE.Object3D, name: string, hand: 'right' | 'left', at: Vec, fingers: Vec, thumb: Vec, radius: number, depth = radius): HandSocket {
@@ -27,11 +27,4 @@ export function handSocket(parent: THREE.Object3D, name: string, hand: 'right' |
   socket.userData = { radius, depth, hand };
   parent.add(socket);
   return socket;
-}
-
-// A fingertip contact in the trigger's resting position, expressed in the palm frame.
-export function triggerContact(socket: HandSocket, space: THREE.Object3D, at: Vec): void {
-  space.updateWorldMatrix(true, false); socket.updateWorldMatrix(true, false);
-  const point = new THREE.Vector3(...at).applyMatrix4(space.matrixWorld).applyMatrix4(socket.matrixWorld.clone().invert());
-  socket.userData.trigger = point.toArray() as Vec;
 }
