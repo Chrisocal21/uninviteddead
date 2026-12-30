@@ -2,7 +2,7 @@ import type { Vec3 } from '../util/vec';
 import { buildPolylineIndex, nearestOnPolyline } from './geom';
 import type { RiverSample } from './generate/carve';
 import { sampleHeight, type HeightGrid } from './generate/shape';
-import { TILE_SIZE, TILES, TRUNK_STRIDE, type Biomes, type Pt, type ValleyData } from './types';
+import { TRUNK_STRIDE, WORLD_SIZE, type Biomes, type Pt, type ValleyData } from './types';
 
 /** What every system asks about the ground, the water and the biomes. All positions are world metres (x east, z south). */
 export interface Valley {
@@ -35,13 +35,21 @@ export interface Valley {
   inside(x: number, z: number, margin?: number): boolean;
 }
 
+/** Trunks are filed by squares this wide (m), and so many of them across. */
+const SQUARE = 5, SQUARES = Math.ceil(WORLD_SIZE / SQUARE);
+
 /** Build the query object over generated `ValleyData`. */
 export function createValley(d: ValleyData): Valley {
   const { size } = d, half = size / 2, grid: HeightGrid = { grid: d.grid, size, cell: size / (d.grid - 1), h: d.height };
   const m = d.water.mapGrid, mapCell = size / (m - 1), { kind, level, flow } = d.water;
   const index = buildPolylineIndex(d.river.map((r) => ({ p: { x: r.x, z: r.z }, s: r.s, t: { x: r.tx, z: r.tz } })));
-  const tileAt = new Map<number, Float32Array>(); // tile number -> trunks
-  for (const t of d.tiles) if (t.trunks.length) tileAt.set(t.tz * TILES + t.tx, t.trunks);
+  // Trunks by the squares their circles touch: which tile's list, and where in it. The lists stay the tiles' own: what falls is changed there.
+  const lists = d.tiles.map((t) => t.trunks).filter((k) => k.length), square = (v: number) => Math.min(SQUARES - 1, Math.max(0, Math.floor((v + half) / SQUARE)));
+  const starts = new Int32Array(SQUARES * SQUARES + 1), touched = (put: (square: number, list: number, k: number) => void) => lists.forEach((l, n) => {
+    for (let k = 0; k < l.length; k += TRUNK_STRIDE) { const x = l[k], z = l[k + 1], r = l[k + 2]; for (let j = square(z - r); j <= square(z + r); j++) for (let i = square(x - r); i <= square(x + r); i++) put(j * SQUARES + i, n, k); }
+  });
+  touched((s) => { starts[s + 1]++; }); for (let s = 0; s < SQUARES * SQUARES; s++) starts[s + 1] += starts[s];
+  const inList = new Uint16Array(starts[SQUARES * SQUARES]), atPlace = new Uint32Array(inList.length); { const next = starts.slice(); touched((s, n, k) => { const e = next[s]++; inList[e] = n; atPlace[e] = k; }); }
 
   /** Nearest map node index. */
   const node = (x: number, z: number) => {
@@ -89,16 +97,12 @@ export function createValley(d: ValleyData): Valley {
     },
     trunksNear(x, z, r) {
       const out: { x: number; z: number; r: number; top: number }[] = [];
-      if (tileAt.size === 0) return out;
-      const t = (v: number) => Math.floor((v + half) / TILE_SIZE);
-      // A trunk's own radius is under 4 m; look that far beyond r when choosing tiles.
-      const tx0 = Math.max(0, t(x - r - 4)), tx1 = Math.min(TILES - 1, t(x + r + 4)), tz0 = Math.max(0, t(z - r - 4)), tz1 = Math.min(TILES - 1, t(z + r + 4));
-      for (let tz = tz0; tz <= tz1; tz++) for (let tx = tx0; tx <= tx1; tx++) {
-        const list = tileAt.get(tz * TILES + tx);
-        if (!list) continue;
-        for (let k = 0; k < list.length; k += TRUNK_STRIDE) {
-          if (Math.hypot(list[k] - x, list[k + 1] - z) <= r + list[k + 2]) out.push({ x: list[k], z: list[k + 1], r: list[k + 2], top: list[k + 3] });
-        }
+      const i0 = square(x - r), i1 = square(x + r), j0 = square(z - r), j1 = square(z + r);
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) for (let e = starts[j * SQUARES + i], end = starts[j * SQUARES + i + 1]; e < end; e++) {
+        const l = lists[inList[e]], k = atPlace[e], tx = l[k], tz = l[k + 1], tr = l[k + 2], dx = tx - x, dz = tz - z;
+        if (dx * dx + dz * dz > (r + tr) * (r + tr)) continue;
+        // one that touches several squares counts in the first of them that was asked for
+        if (Math.max(i0, square(tx - tr)) === i && Math.max(j0, square(tz - tr)) === j) out.push({ x: tx, z: tz, r: tr, top: l[k + 3] });
       }
       return out;
     },

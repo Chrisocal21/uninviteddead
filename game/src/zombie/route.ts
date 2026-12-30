@@ -10,6 +10,7 @@ const AROUND = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1,
 export class Route {
   private known = new Uint8Array(N * N); // 0 not looked at yet, 1 open, 2 blocked
   private far = new Uint16Array(W * W); private next = new Uint16Array(W * W); private queue = new Int32Array(W * W);
+  /** How many spots were looked at for the first time. */ private fresh = 0;
   private at = { i: 0, j: 0 }; private to = { i: 0, j: 0 }; private head = 0; private tail = 0; private ready = false;
   constructor(private blocked: (x: number, z: number) => boolean) {}
 
@@ -17,21 +18,22 @@ export class Route {
   open(i: number, j: number): boolean {
     if (i < 0 || j < 0 || i >= N || j >= N) return false;
     const k = j * N + i;
-    if (!this.known[k]) this.known[k] = this.blocked((i + 0.5) * CELL - HALF, (j + 0.5) * CELL - HALF) ? 2 : 1;
+    if (!this.known[k]) { this.fresh++; this.known[k] = this.blocked((i + 0.5) * CELL - HALF, (j + 0.5) * CELL - HALF) ? 2 : 1; }
     return this.known[k] === 1;
   }
 
   /** Look again at the spots within `r` of here: something big came or went. */
   forget(x: number, z: number, r: number) { for (let j = Math.max(0, this.cell(z - r)); j <= Math.min(N - 1, this.cell(z + r)); j++) for (let i = Math.max(0, this.cell(x - r)); i <= Math.min(N - 1, this.cell(x + r)); i++) this.known[j * N + i] = 0; }
 
-  /** Go on with the map of ways, and start it over from `target` once it is done. */
-  update(target: Pt, each = EACH) {
+  /** Go on with the map of ways, and start it over from `target` once it is done. `most`: no more than this many spots nobody has looked at before, as those take a while. */
+  update(target: Pt, most = Infinity, each = EACH) {
+    this.fresh = 0;
     if (this.head >= this.tail) {
       if (this.tail) { [this.far, this.next] = [this.next, this.far]; this.at = this.to; this.ready = true; }
       this.to = { i: this.cell(target.x), j: this.cell(target.z) };
       this.next.fill(0); this.head = 0; this.tail = 1; this.queue[0] = R * W + R; this.next[this.queue[0]] = 1;
     }
-    for (let n = 0; n < each && this.head < this.tail; n++) {
+    for (let n = 0; n < each && this.head < this.tail && this.fresh < most; n++) {
       const c = this.queue[this.head++], x = c % W, y = (c - x) / W;
       for (let k = 0; k < 4; k++) {
         const a = x + AROUND[k][0], b = y + AROUND[k][1], e = b * W + a;

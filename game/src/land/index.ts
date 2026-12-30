@@ -42,6 +42,7 @@ import type { RiverSample } from './valley/generate/carve';
 import { createIndoors, outdoors, type Indoors } from './world/indoors';
 import { shadesOf } from './world/shade';
 import { createSky } from './world/sky';
+import { speakers } from './audio/device';
 import { createTerrain } from './world/terrain';
 import { valleyTextures } from './world/textures';
 import { MID_LAYER, NEAR_LAYER, VegetationTiles } from './world/tiles';
@@ -133,8 +134,8 @@ export type Landscape = {
   beam: SpotLight;
   /** Trees keep their full shape at least this far out (m, from their foot): from high up a crown can be near while its foot is far. 0 for play. */
   shapes(least: number): void;
-  /** Start on the shaders of what you have just added, while you make the rest. `warm` waits for them. */
-  soon(...added: Object3D[]): void;
+  /** Start on the shaders of what you have just added, while you make the rest. `warm` waits for them; later on, wait for them yourself. */
+  soon(...added: Object3D[]): Promise<void>;
   /** Get everything the camera sees now ready to draw, and draw it once, so the first real frame does not stall. Call after adding objects. */
   warm(/** How far it is. */ tell?: (part: 'light' | 'rest', frac: number) => void): Promise<void>;
   /** The light in rooms (Uninvited Dead). */
@@ -361,8 +362,8 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
       try { post.render(); } finally { scene.matrixWorldAutoUpdate = true; }
     },
     shapes(least) { const to = veg.shapes(least); if (to !== null) plants.fade.start.value = to - FADE; },
-    soon(...added) {
-      for (const o of added) { const p = compileTogether(compiler, o, camera, scene); p.catch(() => {}); early.push(p); } // reported by `warm`
+    async soon(...added) {
+      const all = added.map((o) => { const p = compileTogether(compiler, o, camera, scene); p.catch(() => {}); early.push(p); return p; }); await Promise.allSettled(all); // `warm` reports what went wrong
     },
     async warm(tell = () => {}) {
       tell('light', 0);
@@ -395,14 +396,11 @@ export type Ambience = {
 /** The valley's ambient sound (wind, birds, crickets, the lake and the river), following the camera and the hour. */
 export function createAmbience(land: Landscape): Ambience {
   // sound is a nicety: if the browser cannot make any, the valley goes on in silence
-  let audio: AudioContext | null = null, sound: Soundscape;
+  const audio = speakers(); let sound: Soundscape;
   try {
-    audio = new AudioContext();
-    sound = createSoundscape(audio);
+    sound = audio ? createSoundscape(audio) : silentSoundscape();
   } catch (e) {
-    console.warn('sound: no audio in this browser; the valley will be silent', e);
-    void audio?.close().catch(() => {});
-    audio = null;
+    console.warn('sound: the valley will be silent', e);
     sound = silentSoundscape();
   }
   const { camera, clock, valley, wind } = land;

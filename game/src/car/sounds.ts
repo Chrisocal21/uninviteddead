@@ -1,12 +1,14 @@
 /** The truck's sounds, made while you play: there are no sound files. The engine and tires are from Chris's Project Baja (`audio.js`), with the lumpy beat of a V8. */
 export type Running = { rpm: number; /** 0 to 1. */ gas: number; speed: number; /** 0 to 1. */ slip: number; loose: number; wade: number };
+import { speakers } from '../land/audio/device';
+
 export function createCarSounds() {
   let c: AudioContext | null = null, master: GainNode, noise: AudioBuffer, engine: { low: OscillatorNode; high: OscillatorNode; beat: OscillatorNode; soft: BiquadFilterNode; out: GainNode }, tires: { f: BiquadFilterNode; g: GainNode }, water: { f: BiquadFilterNode; g: GainNode }, crank: { g: GainNode; turn: OscillatorNode; pulse: OscillatorNode };
   const hum = (type: BiquadFilterType, f: number, q: number) => { const s = c!.createBufferSource(), fl = c!.createBiquadFilter(), g = c!.createGain(); s.buffer = noise; s.loop = true; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = 0; s.connect(fl).connect(g).connect(master); s.start(); return { f: fl, g }; };
   const osc = (type: OscillatorType, f: number) => { const o = c!.createOscillator(); o.type = type; o.frequency.value = f; o.start(); return o; };
-  const wake = () => {
+  const open = () => {
     if (!c) {
-      c = new AudioContext(); master = c.createGain(); master.gain.value = 0.6; master.connect(c.destination);
+      c = speakers(); if (!c) return; master = c.createGain(); master.gain.value = 0.6; master.connect(c.destination);
       noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       const low = osc('sawtooth', 40), high = osc('square', 20), beat = osc('sine', 10), soft = c.createBiquadFilter(), shake = c.createGain(), depth = c.createGain(), out = c.createGain(); // every other bang is a little louder
       soft.type = 'lowpass'; soft.Q.value = 1.6; out.gain.value = 0; shake.gain.value = 0.75; depth.gain.value = 0.25; low.connect(soft); high.connect(soft); soft.connect(shake); beat.connect(depth).connect(shake.gain); shake.connect(out).connect(master);
@@ -14,10 +16,11 @@ export function createCarSounds() {
       const g = c.createGain(), turn = osc('sawtooth', 95), pulse = osc('sine', 5.5), deep = c.createGain(), mid = c.createGain(), f = c.createBiquadFilter(); // the starter, laboring round
       f.type = 'bandpass'; f.frequency.value = 520; f.Q.value = 1; g.gain.value = 0; mid.gain.value = 0.5; deep.gain.value = 0.45; turn.connect(f).connect(mid).connect(g).connect(master); pulse.connect(deep).connect(mid.gain); crank = { g, turn, pulse };
     }
-    if (c.state === 'suspended') void c.resume();
   };
+  const wake = () => { open(); if (c?.state === 'suspended') void c.resume(); };
   const ease = (p: AudioParam, v: number, k = 0.06) => p.setTargetAtTime(v, c!.currentTime, k);
   const burst = (type: BiquadFilterType, f: number, to: number, long: number, gain: number, wait = 0) => { const t = c!.currentTime + wait, s = c!.createBufferSource(), fl = c!.createBiquadFilter(), g = c!.createGain(); s.buffer = noise; fl.type = type; fl.frequency.setValueAtTime(f, t); fl.frequency.exponentialRampToValueAtTime(to, t + long); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0008, t + long); s.connect(fl).connect(g).connect(master); s.start(t, Math.random()); s.stop(t + long + 0.05); };
+  open(); // now, while the game loads: later it would stop the picture
   return {
     wake,
     /** Every frame while you are in it. Null: silence. */

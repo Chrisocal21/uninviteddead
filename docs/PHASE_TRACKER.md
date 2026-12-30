@@ -18,12 +18,12 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 He asked for this list so the work can go on without him. It counts as his go: do not wait for him to try the game or to say yes to a step. Work down it in order, and change the State column with every push, so he can see from anywhere how far it is.
 
-**What is happening right now** is in [DAY_LOG.md](DAY_LOG.md), written while it happens.
+**What is happening right now** is in [DAY_LOG.md](DAY_LOG.md), written while it happens. Pictures from the game that go with it are in [pictures](pictures/README.md).
 
 | Step | What | Starts at the latest | State |
 |---|---|---|---|
 | 1 | Make it safe, and measure | 0:00 | done `[claude]`: six branches on GitHub, 14 rows in the speed log |
-| 2 | Speed | 0:30 | working on it `[claude]` |
+| 2 | Speed | 0:30 | done `[claude]`: the stops at the start are less than half as long, 14 new rows in the speed log |
 | 3 | Weapon parts | 2:00 | waiting |
 | 4 | Roads | 2:45 | waiting |
 | 5 | Buildings that sit in the land | 3:30 | waiting |
@@ -35,6 +35,15 @@ He asked for this list so the work can go on without him. It counts as his go: d
 - **Not done in time? Leave it on its `wip/` branch,** write down what is missing, and go on. **Step 7 starts at 5:30 whatever is unfinished.** After that nothing new goes on `main`, only fixes.
 - **`main` can be played after every push.** He may stop the work early. If something on `main` turns out broken and is not fixed within 15 minutes, take it out again.
 - Helpers in their own copies are fine, but nothing else runs during a speed run.
+
+**Extra task from Chris, Dec 30, 2026, 9:41 AM: pictures to show somebody.** State: waiting
+
+He wants a few screenshots of the game itself today. Give this to a helper in its own copy, as soon as no speed run is going. The steps go on meanwhile.
+- 8 to 10 pictures of the newest version on `main`, on High if the laptop can hold still for it, 1920 x 1080, the real game and nothing painted over.
+- The old bridge in the morning, Main Street, deep woods, the river, one or two of the shops inside, Nora up close, a house built from the kit with furniture and lamps at night, the dead coming down a street, the pistol or shotgun in the hand, and driving the truck.
+- Without the fps line. Look at each one first: nothing missing, nothing half loaded, no error on screen. Leave out what does not look good.
+- Save them as `.jpg`, under 500 KB each, in `docs/pictures/2026-12-30/`, named by what they show. Push them, and write the time in the day log, so he can get them from anywhere.
+- After step 6, two more: the new start menu and the new pause menu.
 
 **1. Make it safe, and measure.** Bring the six local branches to GitHub, so they are not only on one laptop. Commit what is loose, then push each under a plain name: `wip/speed`, `wip/weapon-parts`, `wip/buildings-in-land`, `wip/trees`, `wip/roads`, `wip/cars`. Only `main` goes live, so this does not touch the game. This repo is public: check rule 9 in [RULES.md](RULES.md) on each branch first, and leave out any file that fails it. Then the full run in [SPEED_LOG.md](SPEED_LOG.md) on `main` as it is.
 
@@ -93,7 +102,6 @@ He asked for this list so the work can go on without him. It counts as his go: d
 
 | What | Task | State | Branch |
 |---|---|---|---|
-| Speed, second part: what did not change skips its work | G.1 | Works, and was checked side by side. Missing: the numbers on the strong graphics card and a second tour through the towns | `wip/speed` |
 | Weapon parts, and a Weapons tab to put them on | H.1c | 28 parts show on the weapons. Tests and build have not run on it, and the tab has three small faults | `wip/weapon-parts` |
 | Buildings that sit in the land and not on blocks of concrete | M.3 | 8 tests fail. **Do not merge** | `wip/buildings-in-land` |
 | New trees with real bark and branches | M.2 | Seen on its own test page only. Thin crowns, white specks, too green | `wip/trees` |
@@ -111,7 +119,6 @@ These began about 40 commits ago. For each: bring the newest `main` into it, fin
 - The light of a lamp you put up goes through inner walls, and a room with many lamps is nearly white at night.
 - While you build, the line "Done: ..." covers the list of keys for a moment.
 - Faint bands in the haze behind the title.
-- In the first four seconds after you pick a hero the picture stops a few times, up to 0.7 s on a first visit and 0.4 s later on. It happens without any key pressed. Nobody has looked for the cause yet.
 
 **Nobody has tried yet:** a controller with the build menu, the companion's ring and taking things apart; a real Firefox on Linux, an older Mac and a gaming PC; driving and a horde in a browser without WebGPU.
 
@@ -149,7 +156,7 @@ These are estimates of what is built, not of what Chris has approved. Phases 1, 
 | 100% | 1. Small things | Found by playing from the title to Rockport: a real flame, berries the right size, a small light at the road out of town, wood counts toward the goal you have, the menu steps aside when you make a fire or a box, no news told twice, a line out of the flyover photo |
 | 100% | 2. The pause menu | H.16. Codex started it, Claude finished it |
 | 100% | 3. Nora's new head | Chris's own head on her body, with her glasses, earrings and loose strands. She blinks, and looks at you when you are near (H.23) |
-| 85% | 4. Playable for everybody | "Not everyone's computers are the same and not everyone's browser is the same." Every browser on a computer can play now, also without WebGPU, and there is a Compatibility mode in Settings (G.1). Loading is about 40% shorter. A street takes about 180 fewer drawings a frame, most of them shadows. The first opening of the phone or the build menu no longer stops the game. Left: the second part of the speed work, see Start here |
+| 85% | 4. Playable for everybody | "Not everyone's computers are the same and not everyone's browser is the same." Every browser on a computer can play now, also without WebGPU, and there is a Compatibility mode in Settings (G.1). Loading is about 40% shorter. A street takes about 180 fewer drawings a frame, most of them shadows. The first opening of the phone or the build menu no longer stops the game, and the stops at the start are less than half as long. Left: the numbers on other computers |
 | 100% | 5. Colors of a world after an outbreak | "Make this place less bright": low cloud and smoke, haze between the trees, duller greens and blues while blood, brick, fire and skin keep their color, darker nights. The sky drifts between closed and broken cloud from day to day |
 | 85% | 6. Building | "Take ideas from the best building games". Live: 14 pieces drawn anew, 16 wall materials, a menu with pictures of the real materials, changing a piece where it stands, undo (H.30). And 89 things to place: beds, tables, storage, stoves, lamps that light the room, rugs, pictures, fences (H.33). Left: sitting on seats, planters that grow, saving a design |
 | 90% | 7. The companion | Built: keeps a distance on the lookout or covers your back, warns you, fetches by kind, gathers wood, logs, fiber and stones, mends, brings you what you need badly, and says what to do next. A ring of orders on J and a clean page (H.27). Left: garden, hunting and fishing with you, sitting on your seats, a voice |
@@ -554,7 +561,7 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
   - [ ] Stage 2, next: 12 to 15 more houses to go into in Concrete, and 6 to 8 in Rockport
   - [ ] **Everything that stands outside (Chris, Dec 29, 2026: "everything in these photos needs major enhancements")** `[claude]`, a team, started Dec 29, 2026, each in its own copy: buildings that sit in the hills instead of on blocks of concrete, better walls, roads, cars, props (tires first) and trees, with one helper watching the speed of all of it
     - Tires (Chris: "tires look terrible"): built Dec 29, 2026, in `main`, waiting for Chris. A real stack, single tires, a wheel and a rim, at their true size, by the garages, behind shops and by a few houses in both towns (`world/tires.ts`). A lighter one for far away comes next
-    - Speed, first part: built Dec 30, 2026, in `main`. What is the same for everything (wind, fog, light) goes to the graphics chip once a pass and no longer with every single thing: about 2,400 small sends a frame are now 700 (`land/render/refresh.ts`). A street takes about 270 drawings a frame since the same day, where it took 450 (`land/world/shade.ts`). The second part, which lets most things skip work when nothing about them changed, is half done (see Start here)
+    - Speed, first part: built Dec 30, 2026, in `main`. What is the same for everything (wind, fog, light) goes to the graphics chip once a pass and no longer with every single thing: about 2,400 small sends a frame are now 700 (`land/render/refresh.ts`). A street takes about 270 drawings a frame since the same day, where it took 450 (`land/world/shade.ts`). The second part is in `main` since the same day: what did not change skips its work, and the stops in the first seconds of a game are less than half as long, 395 to 156 ms on a first visit (GRAPHICS.md, The first seconds of a game)
   - [ ] Stage 3: the street comes alive: lamp posts, hydrants, bins, benches, ivy, leaves and weeds
 - **Streets, sidewalks and buildings that fit together** `[codex]` started it, `[claude]` finished it (Dec 29, 2026), waiting for Chris to drive and walk it
   - Streets in both towns are graded: level from side to side and smooth along the way, and never more than about 0.7 m from the surveyed height. The hills beside them stay the real ones.
