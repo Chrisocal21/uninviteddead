@@ -8,40 +8,33 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 30, 2026
 
-### The pistol, before and after
+### The highway
 
-![Left: as it was this morning. Right: a smaller slide in dark worn steel. The model on a plain background, not in the game.](2026-12-30/1100-pistol-before-after.jpg)
+![Faded lines, sealed cracks, and the woods closing in.](2026-12-30/1049-highway.jpg)
 
-Left: as it was this morning. Right: a smaller slide in dark worn steel. The model on a plain background, not in the game.  
-*11:00 AM, step 3b, Show off. File: `docs/pictures/2026-12-30/1100-pistol-before-after.jpg`*
+Faded lines, sealed cracks, and the woods closing in.  
+*10:49 AM, step 4. File: `docs/pictures/2026-12-30/1049-highway.jpg`*
 
-### The map
+### A gravel road in Rockport
 
-![Concrete on the map, as you open it with M.](2026-12-30/1100-map-concrete.jpg)
+![Two worn tracks, weeds down the middle, loose stones to the sides.](2026-12-30/1049-gravel-road.jpg)
 
-Concrete on the map, as you open it with M.  
-*11:00 AM, Show off. File: `docs/pictures/2026-12-30/1100-map-concrete.jpg`*
+Two worn tracks, weeds down the middle, loose stones to the sides.  
+*10:49 AM, step 4. File: `docs/pictures/2026-12-30/1049-gravel-road.jpg`*
 
-### The whole territory
+### The new streets
 
-![Zoomed out: Concrete and Rockport are open, the places with a dashed line are for later.](2026-12-30/1100-map-territory.jpg)
+![Worn asphalt with patches and cracks, concrete sidewalks with real slabs and curbs, and gravel where the edge broke off.](2026-12-30/1047-new-street.jpg)
 
-Zoomed out: Concrete and Rockport are open, the places with a dashed line are for later.  
-*11:00 AM, Show off. File: `docs/pictures/2026-12-30/1100-map-territory.jpg`*
+Worn asphalt with patches and cracks, concrete sidewalks with real slabs and curbs, and gravel where the edge broke off.  
+*10:47 AM, step 4, Show off. File: `docs/pictures/2026-12-30/1047-new-street.jpg`*
 
-### The theatre and the shops
+### Main Street, new asphalt
 
-![The theatre on Main Street with the tavern, the drugstore, the barber and the bakery.](2026-12-30/1100-theatre-and-shops.jpg)
+![The same street as this morning, with eighteen years of wear on it.](2026-12-30/1047-new-main-street.jpg)
 
-The theatre on Main Street with the tavern, the drugstore, the barber and the bakery.  
-*11:00 AM, Show off. File: `docs/pictures/2026-12-30/1100-theatre-and-shops.jpg`*
-
-### The bridge from the air
-
-![A bridge over the river between the woods, in the evening.](2026-12-30/1100-bridge-from-the-air.jpg)
-
-A bridge over the river between the woods, in the evening.  
-*11:00 AM. File: `docs/pictures/2026-12-30/1100-bridge-from-the-air.jpg`*
+The same street as this morning, with eighteen years of wear on it.  
+*10:47 AM, step 4. File: `docs/pictures/2026-12-30/1047-new-main-street.jpg`*
 
 ### The new Weapons tab
 
