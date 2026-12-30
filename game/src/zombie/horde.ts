@@ -395,6 +395,8 @@ export async function createHorde(o: HordeOptions) {
       for (const one of all) if (one.here && one.doll && one.holds) { const w = one.doll.at('waist'), d = Math.hypot(w.x - at.x, w.z - at.z) + Math.abs(w.y - at.y) * 0.3; if (d < near) { near = d; best = one; } }
       return best;
     },
+    /** A body at your feet that somebody has been through already. */
+    bare: (at: Vec, reach: number): boolean => all.some((one) => { if (!one.here || !one.doll || one.holds) return false; const w = one.doll.at('waist'); return Math.hypot(w.x - at.x, w.z - at.z) + Math.abs(w.y - at.y) * 0.3 < reach; }),
     /** The nearest one in front of you within arm's reach. */
     near(from: Vec, d: Vec, reach: number) {
       let best: { distance: number; head: boolean; one: One } | null = null;
