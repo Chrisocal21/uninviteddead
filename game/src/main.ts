@@ -100,7 +100,8 @@ import { createBags } from './camp/bagView';
 import { Raid, nightOf, until, warning } from './life/raid';
 import { bedNear, insideOf, isWall, roomPlaces, spotBy, type Block, type Inside } from './world/inside';
 import { deckOf, onDeck, piers, railPush, walls } from './world/solid';
-import { createDressing } from './world/dressingView';
+import { createRooms } from './world/roomsView';
+import { loadThings as loadShapes } from './world/things';
 import { createTown } from './world/town';
 import { weatherMap, wornMaterial } from './world/worn';
 import { along } from './world/plots';
@@ -215,13 +216,13 @@ async function main() {
   };
   const floorAt = (x: number, z: number, feet = Infinity) => Math.max(valley.heightAt(x, z), deckAt(x, z, feet), insideAt(x, z)?.floorAt(x, z) ?? -Infinity, built?.stand.floorAt(x, z, feet) ?? -Infinity);
   const town = createTown(PLOTS, open, spans, valley.heightAt, await worn, paneMaterial(scene.environment!, await weather, null), TRADED, pieces, CLUTTER, closed, kit_); scene.add(closedSigns(closed));
-  const [camps, dressed] = await Promise.all([createCamps(valley.heightAt, await worn), createDressing(rooms)]), furniture = await createFurniture(rooms, kitHomes.flatMap((h) => h.rooms.map((s, i) => ({ s, seed: h.seed + i * 77 }))), await worn), garden = await createGarden(yards, valley.heightAt, land.plantLight);
+  const [camps, shapes_] = await Promise.all([createCamps(valley.heightAt, await worn), loadShapes()]), roomsDrawn = createRooms([...insides.map((s, i) => ({ s, seed: PLOTS[OPEN[i].plot].seed })), ...kitHomes.flatMap((h) => h.rooms.map((s, i) => ({ s, seed: h.seed + i * 77 })))], await worn, shapes_), furniture = await createFurniture(rooms), garden = await createGarden(yards, valley.heightAt, land.plantLight);
   const store = STORE, saved = SAVED;
   if (saved) { land.clock.hours = saved.hours; land.setHour(land.clock.hour); } else land.setHour(Number(ask.get('hour') ?? 8));
   const doors = doorsOf(insides, saved?.doors), doorsDrawn = createDoors(doors, await worn);
   const ways = waysOf(insides, doors, saved?.ways), waysDrawn = await createWays(ways, await worn), raid = new Raid(saved?.stood, LEVELS[levelOf(saved?.level)].horde, saved?.tier), within = (p: Vec) => housed(insides, p), waysIn = new Map(insides.map((s) => [s, ways.filter((w) => w.s === s)]));
   const roomLight = createRoomLight(land.indoors, rooms, letsIn(rooms, ways, doors, () => built?.all ?? kitHomes.flatMap((h) => h.pieces))), /** Where the sun is, and how strong. */ sunAt = () => { const s = sunDirection(land.clock.hour); return { ...s, power: Math.max(0, Math.min(1, s.y * 6)) }; };
-  scene.add(town.object, dressed.object, furniture.object, camps.object, garden.object, doorsDrawn.object, waysDrawn.object, waysDrawn.hands);
+  scene.add(town.object, roomsDrawn.object, furniture.object, camps.object, garden.object, doorsDrawn.object, waysDrawn.object, waysDrawn.hands);
   camera.fov = FOV;
   window.addEventListener('resize', land.resize);
   const lost = renderer.onDeviceLost.bind(renderer);
@@ -1692,13 +1693,13 @@ async function main() {
   wiresModel.warm(true); truckViews[0]?.view.object.add(wiresModel.object); dust.ready(true); dust.object.position.set(0, 0, 0);
   horde.show(true, { x: camera.position.x + ahead.x, y: camera.position.y - 1.5, z: camera.position.z + ahead.z });
   friend.object.visible = true; friend.object.position.copy(twin.object.position);
-  animals.ready(true); built.warm(true);  waysDrawn.warm(true, camera); const see = camera.getWorldDirection(new Vector3()), off = (m: number, low: number) => ({ x: camera.position.x + see.x * m, y: camera.position.y + see.y * m - low, z: camera.position.z + see.z * m }); camping.warm(off(3.5, 0.6)); boxesDrawn.warm(off(3, 0.3)); bagsDrawn.warm(off(2.5, 0.4)); dressed.warm(off(4, 0.5)); furniture.warm(off(4.5, 0.6)); camps.warm(off(3, 0.5)); felling.warm(off(3.2, 0.4)); berries.warm(off(3.4, 0.4)); rodView.warm(camera); powerDrawn.warm(off(4, 0.6)); garden.warm(off(5, 1));
+  animals.ready(true); built.warm(true);  waysDrawn.warm(true, camera); const see = camera.getWorldDirection(new Vector3()), off = (m: number, low: number) => ({ x: camera.position.x + see.x * m, y: camera.position.y + see.y * m - low, z: camera.position.z + see.z * m }); camping.warm(off(3.5, 0.6)); boxesDrawn.warm(off(3, 0.3)); bagsDrawn.warm(off(2.5, 0.4)); roomsDrawn.fill(camera.position); furniture.warm(off(4.5, 0.6)); camps.warm(off(3, 0.5)); felling.warm(off(3.2, 0.4)); berries.warm(off(3.4, 0.4)); rodView.warm(camera); powerDrawn.warm(off(4, 0.6)); garden.warm(off(5, 1));
   const truck_ = truckViews[0]?.view.object, stood = truck_?.position.clone(); if (truck_) { const p = off(7, 1); truck_.position.set(p.x, p.y, p.z); truck_.visible = true; } // or the game stops for a moment when you come up to the first one
   roomLight.fill(camera.position, sunAt());
   await land.warm(bar.at);
   await chart.ready();
   if (truck_) truck_.position.copy(stood!);
-  animals.ready(false); built.warm(false); boxesDrawn.warm(null); waysDrawn.warm(false, camera); bagsDrawn.warm(null); camping.warm(null); dressed.warm(null); furniture.warm(null); camps.warm(null); felling.warm(null); felling.stumps(stumps); berries.warm(null); rodView.warm(null); powerDrawn.warm(null); garden.warm(null);
+  animals.ready(false); built.warm(false); boxesDrawn.warm(null); waysDrawn.warm(false, camera); bagsDrawn.warm(null); camping.warm(null); furniture.warm(null); camps.warm(null); felling.warm(null); felling.stumps(stumps); berries.warm(null); rodView.warm(null); powerDrawn.warm(null); garden.warm(null);
   for (const o of hidden) o.visible = false;
   effects.show(false, camera.position); dust.ready(false); wiresModel.warm(false);
   twin.object.visible = false;
@@ -1753,7 +1754,7 @@ async function main() {
     if (playing() || live.on) roadOut();
     if (playing() || live.on) toppling(dt); fishing(dt); berries.update(player); looting(dt); campingOut(dt); shine(dt); if (playing() || live.on) dust.update(dt);
     town.update(camera); doorsDrawn.update(dt, camera); waysDrawn.update(camera, playing() || live.on ? dt : 0);
-    boxesDrawn.update(dt); camps.update(camera, playing() || live.on ? dt : 0); dressed.update(camera); furniture.update(camera, playing() || live.on ? dt : 0); larder.update(camera.position, dt);
+    boxesDrawn.update(dt); camps.update(camera, playing() || live.on ? dt : 0); roomsDrawn.update(camera.position); furniture.update(camera, playing() || live.on ? dt : 0); larder.update(camera.position, dt);
     truckViews.forEach((v, i) => v.view.update(playing() || live.on ? dt : 0, trucks[i].opened, camera));
     land.clock.paused = tools.still || (!playing() && !live.on); // the menu is up: the day waits too
     if (real === null) growing();

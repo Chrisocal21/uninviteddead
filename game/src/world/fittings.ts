@@ -3,41 +3,42 @@
  * Each one is drawn in a frame of its own: its back at z = 0 and its front at +z, its left end at x = 0 as you stand before it, the floor at y = 0.
  */
 import { look } from '../build/skins';
-import { frameIn, quad, shaded, sides, yawOf, type Pair, type V } from './fronts';
-import { STOCK, boxOf, clayPot, fillShelf, lid, tube } from './goods';
+import { frameIn, quad, shaded, type Pair, type V } from './facade';
+import { yawOf } from './fronts';
+import { STOCK, clayPot, fillShelf, lid, tube } from './goods';
 import type { Block, Inside } from './inside';
 import type { Kit, Look } from './kit';
 import { FACING, type Fit, type Stock, type To } from './lay';
-import { hang, type Pic } from './pictures';
+import { hang, pic, type Pic } from './pictures';
 import type { Shapes, ThingName } from './things';
 
-const STEEL = look('plain', 0.3, 0.3, 0.29, 0.42), CHROME = look('plain', 0.52, 0.52, 0.5, 0.22), ENAMEL = look('plain', 0.76, 0.73, 0.64, 0.42), BRASS = look('plain', 0.46, 0.33, 0.13, 0.32), BLACK = look('plain', 0.04, 0.04, 0.041, 0.5), GLASS = look('plain', 0.05, 0.062, 0.066, 0.08), MIRROR = look('plain', 0.4, 0.44, 0.45, 0.07), WOOD = look('wood', 1.35, 1.15, 0.9), OAK = look('panel', 1.2), DARK = look('wood', 0.5, 0.44, 0.38), LINING = look('wood', 0.75, 0.68, 0.6), MARBLE = look('plain', 0.62, 0.59, 0.53, 0.3), RED = look('plain', 0.42, 0.07, 0.055, 0.45), CARD = look('plain', 0.8, 0.77, 0.66, 0.85), RUBBER = look('plain', 0.05, 0.048, 0.046, 0.85), TREAD = look('shutter', 0.06, 0.058, 0.054, 0.95);
-const PAINTS = [look('boards', 0.36, 0.5, 0.46), look('boards', 0.72, 0.66, 0.5), look('boards', 0.5, 0.2, 0.15), look('panel', 1.25), look('boards', 0.3, 0.36, 0.42)];
+export const STEEL = look('plain', 0.3, 0.3, 0.29, 0.42), CHROME = look('plain', 0.52, 0.52, 0.5, 0.22), ENAMEL = look('plain', 0.76, 0.73, 0.64, 0.42), BRASS = look('plain', 0.46, 0.33, 0.13, 0.32), BLACK = look('plain', 0.04, 0.04, 0.041, 0.5), GLASS = look('plain', 0.05, 0.062, 0.066, 0.08), MIRROR = look('plain', 0.4, 0.44, 0.45, 0.07), WOOD = look('wood', 1.35, 1.15, 0.9), OAK = look('panel', 1.2), DARK = look('wood', 0.5, 0.44, 0.38), LINING = look('wood', 0.75, 0.68, 0.6), MARBLE = look('plain', 0.62, 0.59, 0.53, 0.3), RED = look('plain', 0.42, 0.07, 0.055, 0.45), CARD = look('plain', 0.8, 0.77, 0.66, 0.85), RUBBER = look('plain', 0.05, 0.048, 0.046, 0.85), TREAD = look('shutter', 0.06, 0.058, 0.054, 0.95);
+export const PAINTS = [look('boards', 0.36, 0.5, 0.46), look('boards', 0.72, 0.66, 0.5), look('boards', 0.5, 0.2, 0.15), look('panel', 1.25), look('boards', 0.3, 0.36, 0.42)];
 const CLOTHES = ([[0.2, 0.26, 0.38], [0.42, 0.13, 0.1], [0.16, 0.24, 0.16], [0.5, 0.42, 0.28], [0.12, 0.12, 0.13], [0.36, 0.28, 0.2], [0.56, 0.52, 0.44], [0.28, 0.18, 0.28], [0.18, 0.32, 0.34]] as V[]).map((c) => look('cloth', ...c));
 
-type C = { /** Big pieces, and what you only see up close. */ S: Kit; D: Kit; L: number; P: number; H: number; rnd: () => number; b: Block; shapes: Shapes; /** From the floor to the ceiling here. */ ceiling: number; stock: Stock };
+export type C = { /** Big pieces, and what you only see up close. */ S: Kit; D: Kit; L: number; P: number; H: number; rnd: () => number; b: Block; shapes: Shapes; /** From the floor to the ceiling here. */ ceiling: number; stock: Stock };
 /** Puts the kits in the frame of something at this spot that looks `to`. How long it is, and how deep. */
 export function frameOf(s: Inside, r: { x0: number; x1: number; d0: number; d1: number }, to: To, y: number, ...kits: Kit[]): [number, number] {
   const p = to === 'd-' ? s.at(r.x0, r.d1) : to === 'd+' ? s.at(r.x1, r.d0) : to === 'x+' ? s.at(r.x0, r.d0) : s.at(r.x1, r.d1), yaw = yawOf(s.front) + FACING[to]; for (const k of kits) k.at(p.x, s.floor + y, p.z, yaw);
   return to[0] === 'x' ? [r.d1 - r.d0, r.x1 - r.x0] : [r.x1 - r.x0, r.d1 - r.d0];
 }
 /** A box with all six sides, from corner to corner. */
-const solid = (k: Kit, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, l: Look) => k.box((x0 + x1) / 2, y0, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, l);
-const rear = (k: Kit, x0: number, x1: number, y0: number, y1: number, z: number, l: Look) => k.face([[x1, y0, z], [x0, y0, z], [x0, y1, z], [x1, y1, z]], l);
-const disc = (k: Kit, x: number, y: number, z: number, r: number, l: Look, n = 16) => k.face(Array.from({ length: n }, (_, i): V => { const a = (i / n) * 2 * Math.PI; return [x + Math.cos(a) * r, y + Math.sin(a) * r, z]; }), l);
+export const solid = (k: Kit, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, l: Look) => k.box((x0 + x1) / 2, y0, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, l);
+export const rear = (k: Kit, x0: number, x1: number, y0: number, y1: number, z: number, l: Look) => k.face([[x1, y0, z], [x0, y0, z], [x0, y1, z], [x1, y1, z]], l);
+export const disc = (k: Kit, x: number, y: number, z: number, r: number, l: Look, n = 16) => k.face(Array.from({ length: n }, (_, i): V => { const a = (i / n) * 2 * Math.PI; return [x + Math.cos(a) * r, y + Math.sin(a) * r, z]; }), l);
 /** Something round that lies along x: its outline as [x, how thick] from left to right. */
-function lathe(k: Kit, y: number, z: number, line: [number, number][], ls: Look | Look[], n = 12) {
+export function lathe(k: Kit, y: number, z: number, line: [number, number][], ls: Look | Look[], n = 12) {
   for (let i = 1; i < line.length; i++) { const [x0, r0] = line[i - 1], [x1, r1] = line[i], l = Array.isArray(ls) ? ls[i - 1] : ls; for (let j = 0; j < n; j++) { const a = (j / n) * 2 * Math.PI, c = ((j + 1) / n) * 2 * Math.PI, p = (t: number, x: number, r: number): V => [x, y + Math.sin(t) * r, z + Math.cos(t) * r]; const f = [p(a, x0, r0), p(a, x1, r1), p(c, x1, r1), p(c, x0, r0)]; k.face(r0 < 1e-3 ? [f[0], f[1], f[2]] : r1 < 1e-3 ? [f[0], f[1], f[3]] : f, l); } }
 }
 /** A tire standing up, its axle along x. */
 export const tire = (k: Kit, x: number, y: number, z: number, R: number, w: number) => lathe(k, y, z, [[x - w * 0.2, R * 0.6], [x - w * 0.42, R * 0.57], [x - w * 0.5, R * 0.82], [x - w * 0.4, R * 0.97], [x - w * 0.36, R], [x + w * 0.36, R], [x + w * 0.4, R * 0.97], [x + w * 0.5, R * 0.82], [x + w * 0.42, R * 0.57], [x + w * 0.2, R * 0.6]], [BLACK, RUBBER, RUBBER, TREAD, TREAD, TREAD, RUBBER, RUBBER, BLACK], 16);
 const pull = (k: Kit, x: number, y: number, z: number, w = 0.09, l = STEEL) => k.slab(x - w / 2, x + w / 2, y, y + 0.016, z, z + 0.028, l);
 /** Drawers or doors on a front at `z`. */
-function fronts(k: Kit, x0: number, x1: number, y0: number, y1: number, across: number, down: number, z: number, l: Look, rnd: () => number, handle = STEEL, open = 0.08) {
+export function fronts(k: Kit, x0: number, x1: number, y0: number, y1: number, across: number, down: number, z: number, l: Look, rnd: () => number, handle = STEEL, open = 0.08) {
   const w = (x1 - x0) / across, h = (y1 - y0) / down; for (let i = 0; i < across; i++) for (let j = 0; j < down; j++) { const a = x0 + i * w + 0.012, b = a + w - 0.024, u = y0 + j * h + 0.01, v = u + h - 0.02, out = rnd() < open ? 0.06 + rnd() * 0.12 : 0.016; k.slab(a, b, u, v, z, z + out, l); pull(k, (a + b) / 2, h > 0.4 ? v - 0.1 : (u + v) / 2, z + out, Math.min(0.12, w * 0.4), handle); }
 }
 /** Sunk panels in a front. */
-function panels(k: Kit, x0: number, x1: number, y0: number, y1: number, z: number, l: Look, wide = 0.62) { const n = Math.max(1, Math.round((x1 - x0) / wide)), w = (x1 - x0) / n, e = shaded(l, 0.9); for (let i = 0; i < n; i++) frameIn(k, { from: x0 + i * w, to: x0 + (i + 1) * w, y0, y1 }, 0.075, z + 0.02, 0.02, i % 2 ? e : l); }
+export function panels(k: Kit, x0: number, x1: number, y0: number, y1: number, z: number, l: Look, wide = 0.62) { const n = Math.max(1, Math.round((x1 - x0) / wide)), w = (x1 - x0) / n, e = shaded(l, 0.9); for (let i = 0; i < n; i++) frameIn(k, { from: x0 + i * w, to: x0 + (i + 1) * w, y0, y1 }, 0.075, z + 0.02, 0.02, i % 2 ? e : l); }
 
 const SKINS = { steel: { post: look('plain', 0.64, 0.62, 0.54, 0.5), back: look('plain', 0.56, 0.54, 0.47, 0.6), board: look('plain', 0.72, 0.7, 0.61, 0.5), kick: look('plain', 0.12, 0.1, 0.08, 0.7) }, wood: { post: look('wood', 1.7, 1.4, 1.05), back: look('panel', 1.15), board: look('wood', 1.9, 1.6, 1.2), kick: look('wood', 0.8, 0.7, 0.6) } };
 const LIPS = [look('plain', 0.46, 0.1, 0.075, 0.5), look('plain', 0.12, 0.26, 0.2, 0.5), look('plain', 0.14, 0.2, 0.34, 0.5)], WOODEN: Stock[] = ['books', 'spirits', 'bread', 'pots', 'mags', 'shoes', 'odds', 'boxes'];
@@ -73,7 +74,7 @@ const MAKE: Record<Exclude<Fit, 'gondola' | 'rack'>, (c: C) => void> = {
     for (let i = 0; i < n; i++) if (rnd() < 0.6) { const x = (L * i) / n + 0.04, w = L / n - 0.07; rear(S, x, x + w * 0.5, base + 0.02, H - 0.04, 0.012, OAK); quad(S, x, x + w * 0.5, base + 0.02, H - 0.04, 0.012, OAK); }
   },
   bar(c) {
-    const { S, D, L, P, H, rnd } = c; body(c, L, P, H, OAK, look('wood', 1.1, 0.75, 0.5, 0.4), 0.1); panels(D, 0, L, 0.14, H - 0.12, P - 0.02, OAK, 0.8); solid(D, -0.05, L + 0.05, H - 0.1, H - 0.045, P + 0.02, P + 0.07, WOOD);
+    const { D, L, P, H, rnd } = c; body(c, L, P, H, OAK, look('wood', 1.1, 0.75, 0.5, 0.4), 0.1); panels(D, 0, L, 0.14, H - 0.12, P - 0.02, OAK, 0.8); solid(D, -0.05, L + 0.05, H - 0.1, H - 0.045, P + 0.02, P + 0.07, WOOD);
     lathe(D, 0.2, P + 0.13, [[-0.02, 0.022], [L + 0.02, 0.022]], BRASS, 8); for (let x = 0.3; x < L; x += 1.4) { D.beam([x, 0.2, P + 0.13], [x, 0.16, P - 0.02], 0.022, 0.022, BRASS); } const t = L * 0.62; solid(D, t - 0.2, t + 0.2, H, H + 0.2, P * 0.3, P * 0.3 + 0.1, CHROME); for (const x of [t - 0.13, t, t + 0.13]) { D.beam([x, H + 0.13, P * 0.3 + 0.1], [x, H + 0.1, P * 0.3 + 0.17], 0.018, 0.018, CHROME); solid(D, x - 0.016, x + 0.016, H + 0.2, H + 0.36, P * 0.3 + 0.03, P * 0.3 + 0.065, [RED, WOOD, BLACK][Math.floor(rnd() * 3)]); }
     for (let i = 0; i < L * 1.1; i++) { const x = 0.2 + rnd() * (L - 0.4), z = 0.12 + rnd() * (P - 0.24); if (Math.abs(x - t) < 0.3) continue; tube(D, x, H, z, 0.028, 0.034, 0.12, look('plain', 0.45, 0.48, 0.46, 0.12)); lid(D, x, H + 0.02, z, 0.028, look('plain', 0.12, 0.09, 0.05)); }
   },
@@ -210,8 +211,7 @@ const MAKE: Record<Exclude<Fit, 'gondola' | 'rack'>, (c: C) => void> = {
 /** A board all round a picture. */
 function casingRound(k: Kit, x0: number, x1: number, y0: number, y1: number, w: number, l: Look) { k.slab(x0, x1, y1, y1 + w, 0, 0.035, l).slab(x0, x1, y0 - w, y0, 0, 0.035, l).slab(x0 - w, x0, y0 - w, y1 + w, 0, 0.035, l).slab(x1, x1 + w, y0 - w, y1 + w, 0, 0.035, l); }
 /** A picture on any flat piece. */
-function pictured(k: Kit, id: Pic, p: [V, V, V, V], light: number) { k.picture(p, ...picOf(id, light)); }
-void sides; void boxOf;
+function pictured(k: Kit, id: Pic, p: [V, V, V, V], light: number) { const { layer, part } = pic(id); k.picture(p, { layer, tint: [light, light, light], rough: 0.6 }, part); }
 
 /** How it is made, when its plan does not say. */
 export function fitOf(s: Inside, b: Block): Fit | null {

@@ -55,7 +55,7 @@ function bakery(W: number, D: number, at: number, tall = 4.35): Plan {
   const l = new Lay(W, D), { R, B } = l, s = Math.min(D * 0.52, 10.4), r = l.across(s, [way(T + 0.7)]);
   l.room('bakery', T, s, 'globes').room('cook', r, B, 'tubes');
   const till = l.fit('case', 3, R, 6, 6.65, 1.15, 'd-', { stock: 'bread', spot: 'till' }); l.on(till, 'register', 0.12, 0.45).on(till, 'basket', 0.7, 0.5, 0.3); l.fit('rack', 3.1, R, s - 0.4, s, 2, 'd-', { stock: 'bread' });
-  dine(l, 1.4, 2.1); dine(l, R - 1.2, 2.1); dine(l, 1.3, 5); l.stand('plant', R - 0.55, 4.2); l.pin('menu', 'd-', s, 2.5, 1.9, 0.62).pin('picture_dusk', 'x+', T, 3.5, 1.6, 0.6, 0.03).hook('wall_clock', 'd-', s, 5.6, 2.6).pin('help', 'x-', R, 4.9, 1.5, 0.34, -0.05);
+  dine(l, 1.4, 2.1); dine(l, R - 1.2, 2.1); dine(l, 1.3, 5); l.pin('menu', 'd-', s, 2.5, 1.9, 0.62).pin('picture_dusk', 'x+', T, 3.5, 1.6, 0.6, 0.03).hook('wall_clock', 'd-', s, 5.6, 2.6).pin('help', 'x-', R, 4.9, 1.5, 0.34, -0.05);
   l.fit('oven', R - 1, R, r + 1.2, r + 4.4, 1.75, 'x-'); l.fit('steelbench', 3, 5.6, r + 2, r + 2.9, 0.9, 'd-'); l.fit('steelbench', 3, 5.6, r + 4.6, r + 5.5, 0.9, 'd-', { spot: 'cupboard' }); l.fit('sink', T, T + 0.62, r + 3, r + 4.8, 0.92, 'x+');
   l.against('rack', 'x+', T, r + 5.8, { spot: 'shelf' }); l.against('rack', 'x+', T, r + 6.8); l.fit('pallet', R - 1.3, R - 0.1, B - 2.6, B - 1.5, 0.7, 'x-'); l.against('fan', 'x-', R, r + 5.3, { size: 0.5 });
   return l.done({ ...street(W, at, tall), back: way(W / 2 - 0.65), lights: [], high: [up(1.7), up(R - 1.5)], ceiling: under(tall, 3.6) });
@@ -89,7 +89,7 @@ function drugs(W: number, D: number, at: number, tall = 4.35): Plan {
   l.fit('rack', R - 0.4, R, 2.6, 15.6, 2.1, 'x-', { stock: 'drug', spot: 'medicine' }); l.fit('gondola', 3, 3.85, 10, 15.4, 1.45, undefined, { stock: 'drug' }); l.fit('rack', T, T + 0.4, 9.8, 15.6, 2.1, 'x+', { stock: 'house' }); l.fit('spinner', 4.9, 5.5, 8.6, 9.2, 1.7, undefined, { stock: 'mags' });
   const rx = l.fit('panelled', T + 1.5, R, 17, 17.62, 1.18, 'd-'); l.on(rx, 'register', 0.8, 0.5).on(rx, 'medical_box', 0.35, 0.5, 0.2); l.fit('rack', T + 1.9, R, s - 0.4, s, 2.3, 'd-', { stock: 'drug', spot: 'medicine' });
   l.pin('rx_blade', 'd-', s, W / 2 + 0.4, 2.85, 0.8).pin('sign_staff', 'd-', s, T + 0.9, 2.3, 0.42).pin('eyechart', 'x+', T, 16.6, 1.6, 0.5).pin('menu', 'x+', T, 9.1, 1.9, 0.55, 0.02);
-  l.against('desk_office', 'x-', R, r + 1.6, { spot: 'desk' }); stock(l, r + 2.4, B, 1, { left: false }); l.against('tin_milk', 'x+', T, r + 2.2, { size: 1 });
+  const desk = l.against('desk_office', 'x-', R, r + 1.6, { spot: 'desk' }); l.on(desk, 'desk_lamp', 0.84, 0.35, 0.3, { size: 0.6 }).on(desk, 'books_row', 0.22, 0.4).on(desk, 'tin_milk', 0.55, 0.4); stock(l, r + 2.4, B, 1, { left: false });
   return l.done({ ...street(W, at, tall), back: way(W / 2 - 0.65), lights: [], high: [up(1.4)], ceiling: under(tall, 3.6) });
 }
 /** A bar down one side, booths down the other, and a pool table at the back. */
