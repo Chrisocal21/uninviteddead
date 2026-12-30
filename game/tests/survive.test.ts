@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bears } from '../src/camp/berries';
-import { canStew, cook, stew, toCook } from '../src/camp/cooking';
+import { boil } from '../src/camp/cooking';
 import { RECIPE_IDS, canCraft, craft, lacks } from '../src/camp/craft';
 import { FALLS, chops, felled, logsIn, over, stumpKey, treeKey, under } from '../src/camp/felling';
 import { DEEP, FAR, Line, NEAR, PULL, WAIT, castAt, tired } from '../src/life/fishing';
@@ -11,15 +11,10 @@ import { restore } from '../src/save/save';
 
 const packed = (...s: Stack[]) => { const p = new Pack(); s.forEach((k) => p.add(k)); return p; };
 const stuffed = (...s: Stack[]) => { const p = packed(...s); while (p.stacks.length < PLACES) p.add({ id: 'bat', n: 1 }); return p; };
-describe('cooking', () => {
-  it('does everything you have at once, and says what', () => {
-    const p = packed({ id: 'raw', n: 7 }, { id: 'fish', n: 2 }, { id: 'river', n: 3 }); expect(toCook(p)).toBe('cook the meat, grill the fish and boil the river water');
-    expect(cook(p)).toEqual([{ id: 'cooked', n: 7 }, { id: 'grilled', n: 2 }, { id: 'water', n: 3 }]); expect(toCook(p)).toBe(''); expect(cook(p)).toEqual([]);
-  });
-  it('loses nothing with a full pack', () => { const p = stuffed({ id: 'cooked', n: 6 }, { id: 'raw', n: 6 }); expect(cook(p)).toEqual([{ id: 'cooked', n: 6 }]); expect(p.count('cooked')).toBe(12); });
-  it('makes a stew of what is worth least, and gives the bottle back', () => {
-    const p = packed({ id: 'cooked', n: 1 }, { id: 'fish', n: 1 }, { id: 'carrot', n: 2 }, { id: 'river', n: 1 }); expect(canStew(p)).toBe(true); expect(stew(p)).toBe(true);
-    expect([p.count('stew'), p.count('fish'), p.count('cooked'), p.count('carrot'), p.count('bottle')]).toEqual([1, 0, 1, 0, 1]); expect(canStew(p)).toBe(false); expect(stew(p)).toBe(false);
+describe('boiling', () => {
+  it('makes every bottle safe at once, and loses nothing with a full pack', () => {
+    const p = packed({ id: 'raw', n: 7 }, { id: 'river', n: 3 }); expect(boil(p)).toBe(3); expect([p.count('river'), p.count('water'), p.count('raw')]).toEqual([0, 3, 7]); expect(boil(p)).toBe(0);
+    const full = stuffed({ id: 'river', n: 2 }), had = full.count('river') + full.count('water'); boil(full); expect(full.count('river') + full.count('water')).toBe(had);
   });
 });
 describe('making things', () => {

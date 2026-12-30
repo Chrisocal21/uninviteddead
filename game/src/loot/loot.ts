@@ -2,7 +2,7 @@
 import { CROP_IDS, type CropId } from '../farm/garden';
 import { MELEE_IDS, type MeleeId } from '../gun/rules';
 /** `part`: bolts on to a vehicle, from truck beds, trunks and tool shelves. */
-/** `crop`, `meat`, `makings` and `gear`: only ever grown, hunted, gathered and made, never found. */
+/** `crop`, `meat` (raw, and everything cooked), `makings` and `gear`: only ever grown, hunted, gathered and made, never found. */
 /** `build`: what a house is shut up with. */
 /** `mod`: goes on one of your weapons (`gun/parts.ts`). It goes in the side pockets, so it takes up no place. */
 export type Kind = 'build' | 'makings' | 'gear' | 'crop' | 'meat' | 'seeds' | 'ammo' | 'food' | 'water' | 'medic' | 'clothes' | 'melee' | 'handgun' | 'tool' | 'part' | 'mod';
@@ -13,6 +13,8 @@ export const ITEMS = {
   corn: { name: 'Corn', kind: 'crop', feeds: 16 }, carrot: { name: 'Carrot', kind: 'crop', feeds: 9 }, potato: { name: 'Potato', kind: 'crop', feeds: 14 }, tomato: { name: 'Tomato', kind: 'crop', feeds: 9, wets: 6 }, onion: { name: 'Onion', kind: 'crop', feeds: 6 }, lettuce: { name: 'Lettuce', kind: 'crop', feeds: 6, wets: 5 }, strawberry: { name: 'Strawberries', kind: 'crop', feeds: 9, wets: 7 },
   raw: { name: 'Raw meat', kind: 'meat' }, cooked: { name: 'Cooked meat', kind: 'meat', feeds: 45 },
   berries: { name: 'Wild berries', kind: 'crop', feeds: 5, wets: 4, lb: 0.2 }, fish: { name: 'Rainbow trout', kind: 'meat', lb: 2 }, grilled: { name: 'Grilled trout', kind: 'meat', feeds: 35, lb: 2 }, stew: { name: 'Stew', kind: 'meat', feeds: 70, wets: 25, lb: 2 },
+  potatoes: { name: 'Pan potatoes', kind: 'meat', feeds: 36, lb: 1 }, roastCorn: { name: 'Roasted corn', kind: 'meat', feeds: 38, lb: 1 }, berryTea: { name: 'Hot berry tea', kind: 'meat', feeds: 12, wets: 55, lb: 1 }, hash: { name: 'Meat and potato hash', kind: 'meat', feeds: 75, lb: 2 }, chowder: { name: 'River chowder', kind: 'meat', feeds: 78, wets: 28, lb: 2 },
+  chili: { name: 'Bean chili', kind: 'meat', feeds: 95, wets: 10, lb: 2 }, beanSoup: { name: 'Bean soup', kind: 'meat', feeds: 58, wets: 30, lb: 2 }, fishCakes: { name: 'Fish cakes', kind: 'meat', feeds: 66, lb: 1.5 }, cobbler: { name: 'Berry cobbler', kind: 'meat', feeds: 48, wets: 8, lb: 1.5 }, scorched: { name: 'Scorched food', kind: 'meat', feeds: 25, lb: 1 }, burnt: { name: 'Burnt food', kind: 'meat', feeds: 6, lb: 1 },
   generator: { name: 'Generator', kind: 'gear', lb: 50 }, gas: { name: 'Can of gas', kind: 'gear', lb: 18 }, gascan: { name: 'Empty gas can', kind: 'gear', lb: 3 },
   rod: { name: 'Fishing rod', kind: 'gear', lb: 1.5 }, log: { name: 'Logs', kind: 'makings', lb: 15 }, bottle: { name: 'Empty bottles', kind: 'makings', lb: 0.1 }, river: { name: 'River water', kind: 'makings', lb: 1 },
   branch: { name: 'Branches', kind: 'makings' }, fiber: { name: 'Plant fiber', kind: 'makings', lb: 0.4 }, can: { name: 'Empty cans', kind: 'makings', lb: 0.1 }, bedroll: { name: 'Bedroll', kind: 'gear' },

@@ -16,7 +16,7 @@ export const GOALS = {
   rod: { in: 2, title: 'Make a fishing rod', more: '2 branches, 4 fiber, 1 nail, on the Crafting tab' },
   fish: { in: 2, title: 'Catch a fish', more: 'Deep water. Pull when the float goes under' },
   hunt: { in: 2, title: 'Hunt an animal', more: 'Deer feed in the clearings, morning and evening' },
-  meal: { in: 2, title: 'Cook a meal', more: 'Meat or fish, at a fire' },
+  meal: { in: 2, title: 'Cook a meal', more: 'At a fire. Your recipes are on the Crafting tab' },
   grow: { in: 2, title: 'Harvest a planter', more: 'Three back yards have some' },
   stew: { in: 2, title: 'Make a stew', more: 'Meat or fish, 2 vegetables, water, at a fire' },
   build: { in: 3, title: 'Build something', more: 'Hammer, planks and nails' },

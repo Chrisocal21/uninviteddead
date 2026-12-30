@@ -81,3 +81,9 @@ Unless a row says otherwise: Chris's laptop, on the small graphics chip built in
 | Dec 30, 2026 | step 4 of Dec 30 | New roads and sidewalks | WebGL | Concrete, Deep Woods | 60.0 | 15.3 | 85% | 210 | one stop of a third of a second: something else ran on the laptop. Measured again below |
 | Dec 30, 2026 | step 4 of Dec 30 | New roads and sidewalks | WebGL | Concrete, The Old Bridge | 60.9 | 39.9 | 88% | 210 | good, no errors |
 | Dec 30, 2026 | step 4 of Dec 30 | New roads and sidewalks, second run | WebGL | Concrete, Deep Woods | 59.9 | 32.7 | 85% | 210 | good, no errors |
+| Dec 30, 2026 | step 5 of Dec 30 | Cooking | WebGPU | Concrete, Main Street | 74.2 | 34.0 | 100% | 178 | good, no errors |
+| Dec 30, 2026 | step 5 of Dec 30 | Cooking | WebGPU | Concrete, Main Street with 24 dead | 70.6 | 35.1 | 99% | 210 | good, no errors |
+| Dec 30, 2026 | step 5 of Dec 30 | Cooking | WebGL | Concrete, Main Street | 67.7 | 41.5 | 100% | 175 | another browser was using the laptop. Measured again below |
+| Dec 30, 2026 | step 5 of Dec 30 | Cooking | WebGL | Concrete, Main Street with 24 dead | 51.6 | 33.2 | 85% | 205 | another browser was using the laptop. Measured again below |
+| Dec 30, 2026 | step 5 of Dec 30 | Cooking, second run | WebGL | Concrete, Main Street | 84.5 | 41.4 | 100% | 176 | good, no errors |
+| Dec 30, 2026 | step 5 of Dec 30 | Cooking, second run | WebGL | Concrete, Main Street with 24 dead | 77.5 | 43.4 | 100% | 214 | good, no errors |

@@ -41,7 +41,7 @@ How good the animal is counts too. Claude's suggestion, for Chris to confirm: a 
 
 The pack has twelve places, so parts must stack or it fills up after one deer.
 
-**H.21 Recipes.** One list of recipes, used by the campfire, a kitchen stove and later the tailgate. Each has what goes in, where it is cooked, how long, and what it does.
+**H.21 Recipes.** Built Dec 30, 2026: 12 recipes on the Crafting tab, for any fire. The list is in `camp/recipes.ts`. What follows is the plan it came from. One list of recipes, used by the campfire, a kitchen stove and later the tailgate. Each has what goes in, where it is cooked, how long, and what it does.
 
 - **Start with about 12, not hundreds:** steak, ribs, burger, stew, roast corn, roast potato, salad, jerky, bacon, grilled fish (with fishing), coffee, and one tea from plants in the woods. Open Most Days has the first ten in some form.
 - **Buffs, few and easy to feel:** a hot meal fills you for longer, coffee means less tired for a while, tea warms and heals a little, a big stew helps a whole group. No long list of small percentages.

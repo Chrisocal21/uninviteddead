@@ -48,7 +48,7 @@ function build(c: Camp, groundAt: (x: number, z: number) => number): Kit {
   return k;
 }
 
-export type Campsites = { object: Group; /** What a chest shows inside. */ things: Map<ItemId, Object3D>; /** The chest here has been opened, and this is in it. `now`: it was open before you came. */ chest(c: Camp, inside: readonly Stack[], now?: boolean): void; /** One of everything a chest can show, here, so all of it is drawn once before play; null puts it away. */ warm(at: { x: number; y: number; z: number } | null): void; /** Its fire burns, or goes out. */ burn(c: Camp, on: boolean): void; /** Lays these things in a chest's room, as many as fit under the lid. */ fill(into: Group, stacks: readonly Stack[], seed?: number): void; /** Another of the same. */ copy(what: Prop): Object3D; /** Another fire's flames. */ flames(): Object3D; /** Flames keep their color, however far your eyes have opened for the dark. */ see(exposure: number): void; update(camera: PerspectiveCamera, dt: number): void };
+export type Campsites = { object: Group; /** What a chest shows inside. */ things: Map<ItemId, Object3D>; /** The chest here has been opened, and this is in it. `now`: it was open before you came. */ chest(c: Camp, inside: readonly Stack[], now?: boolean): void; /** One of everything a chest can show, here, so all of it is drawn once before play; null puts it away. */ warm(at: { x: number; y: number; z: number } | null): void; /** Its fire burns, or goes out. */ burn(c: Camp, on: boolean): void; /** Lays these things in a chest's room, as many as fit under the lid. */ fill(into: Group, stacks: readonly Stack[], seed?: number): void; /** Another of the same. */ copy(what: Prop): Object3D; /** Another fire's flames. */ flames(): Object3D; /** Flames stay low under what cooks here. */ low(under: readonly { x: number; z: number; tall: number }[]): void; /** Flames keep their color, however far your eyes have opened for the dark. */ see(exposure: number): void; update(camera: PerspectiveCamera, dt: number): void };
 export async function createCamps(groundAt: (x: number, z: number) => number, worn: Material): Promise<Campsites> {
   const models = new Map<Prop, Object3D>(await Promise.all(FILES.map(async (n): Promise<[Prop, Object3D]> => {
     const { scene } = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}assets/props/${n}.glb`), g = new Group();
@@ -87,7 +87,7 @@ export async function createCamps(groundAt: (x: number, z: number) => number, wo
       fill(chest.inside, stacks, c.seed);
     }, fill,
     warm(at) { if (!at) { samples.visible = false; samples.clear(); return; } for (const [id, o] of things) samples.add(lying(o, id).object); samples.position.set(at.x, at.y, at.z); samples.visible = true; },
-    copy: (what) => models.get(what)!.clone(), flames, see: fires.see, burn(c, on) { for (const a of all) if (a.c === c) a.fire.visible = on; }, update({ position: p }, dt) {
+    copy: (what) => models.get(what)!.clone(), flames, low: fires.low, see: fires.see, burn(c, on) { for (const a of all) if (a.c === c) a.fire.visible = on; }, update({ position: p }, dt) {
       for (const { c, g, chest } of all) { g.visible = Math.hypot(p.x - c.x, p.z - c.z) < FAR; if (chest.t === null || !chest.lid) continue; if (chest.t < 3) chest.t += dt; chest.lid.rotation.x = -lidAt(chest.t); chest.inside.visible = chest.t > 0; }
     },
   };
