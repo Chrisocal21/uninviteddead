@@ -8,6 +8,27 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 30, 2026
 
+### The new Weapons tab
+
+![Every part does something better and something worse. You find them or make them.](2026-12-30/1015-weapons-tab.jpg)
+
+Every part does something better and something worse. You find them or make them.  
+*10:15 AM, step 3. File: `docs/pictures/2026-12-30/1015-weapons-tab.jpg`*
+
+### Muffler and weapon light at night
+
+![The same pistol at half past nine in the evening, with a homemade muffler and a light under the barrel.](2026-12-30/1015-weapon-light.jpg)
+
+The same pistol at half past nine in the evening, with a homemade muffler and a light under the barrel.  
+*10:15 AM, step 3, Show off. File: `docs/pictures/2026-12-30/1015-weapon-light.jpg`*
+
+### A dot sight on the pistol
+
+![New: parts for your weapons. The red dot sits where the shot goes.](2026-12-30/1015-dot-sight.jpg)
+
+New: parts for your weapons. The red dot sits where the shot goes.  
+*10:15 AM, step 3, Show off. File: `docs/pictures/2026-12-30/1015-dot-sight.jpg`*
+
 ### The dead on Main Street
 
 ![Two in the afternoon on Main Street in Concrete, with company.](2026-12-30/0920-dead-on-main-street.jpg)

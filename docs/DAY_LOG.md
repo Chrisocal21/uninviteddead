@@ -6,10 +6,10 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 30, 2026, 10:06 AM
+**Last update:** Dec 30, 2026, 10:17 AM
 
 - **Step:** 3 of 8, weapon parts. About half an hour ahead of the plan
-- **Doing:** Looking at all 26 weapon parts on the guns, one by one
+- **Doing:** The short speed run with the weapon parts, then they go live
 - **Next:** The weapon parts go live, then the roads (step 4)
 - **The live game:** The speed version, since 10:04 AM. Continue and New game were tried on the live site
 - **Stuck or broken:** Nothing
@@ -19,17 +19,17 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 All of them, with captions: [docs/pictures](pictures/README.md).
 
-![Two in the afternoon on Main Street in Concrete, with company.](pictures/2026-12-30/0920-dead-on-main-street.jpg)
+![Every part does something better and something worse. You find them or make them.](pictures/2026-12-30/1015-weapons-tab.jpg)
 
-*9:20 AM, step 1: Two in the afternoon on Main Street in Concrete, with company.*
+*10:15 AM, step 3: Every part does something better and something worse. You find them or make them.*
 
-![Checking the phone by the road outside Concrete. Map, notes, camera and weather work; there is no service.](pictures/2026-12-30/0918-phone.jpg)
+![The same pistol at half past nine in the evening, with a homemade muffler and a light under the barrel.](pictures/2026-12-30/1015-weapon-light.jpg)
 
-*9:18 AM, step 1: Checking the phone by the road outside Concrete. Map, notes, camera and weather work; there is no service.*
+*10:15 AM, step 3: The same pistol at half past nine in the evening, with a homemade muffler and a light under the barrel.*
 
-![The truck on the highway into town at ten in the evening, with only its headlights.](pictures/2026-12-30/0918-night-drive.jpg)
+![New: parts for your weapons. The red dot sits where the shot goes.](pictures/2026-12-30/1015-dot-sight.jpg)
 
-*9:18 AM, step 1: The truck on the highway into town at ten in the evening, with only its headlights.*
+*10:15 AM, step 3: New: parts for your weapons. The red dot sits where the shot goes.*
 
 ## Today's steps
 
@@ -50,6 +50,7 @@ What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
 
 **Dec 30, 2026**
 
+- **10:17 AM** Weapon parts work in the game: put on, aimed, fired, saved and loaded again. Fixed on the way: the butt pad hung in the wrong place, bluing also colored the wood, and three small faults of the tab
 - **10:06 AM** Weapon parts: types, 946 tests and the build are good. Next come the pictures
 - **10:06 AM** The speed version is live. All 14 places draw as before, at the same speed or a little better, and the first seconds of a game stop less than half as long
 - **9:50 AM** Ten speed measurements thrown away: a test browser of mine was still open, so two games shared the chip. They are being measured again, and a run now refuses to start next to another game
