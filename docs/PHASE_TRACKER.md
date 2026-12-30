@@ -42,7 +42,7 @@ These are estimates of what is built, not of what Chris has approved. Phases 1, 
 | 100% | 3. Nora's new head | Chris's own head on her body, with her glasses, earrings and loose strands. She blinks, and looks at you when you are near (H.23) |
 | 80% | 4. Playable for everybody | "Not everyone's computers are the same and not everyone's browser is the same." Every browser on a computer can play now, also without WebGPU, and there is a Compatibility mode in Settings (G.1). Loading is about 40% shorter. Still to do: the rest of the speed work |
 | 100% | 5. Colors of a world after an outbreak | "Make this place less bright": low cloud and smoke, haze between the trees, duller greens and blues while blood, brick, fire and skin keep their color, darker nights. The sky drifts between closed and broken cloud from day to day |
-| 45% | 6. Building | "Take ideas from the best building games", pieces that look clean and fit the world, a build menu that shows the materials (H.30) |
+| 70% | 6. Building | "Take ideas from the best building games". Live: 14 pieces drawn anew, 16 wall materials, a menu with pictures of the real materials, changing a piece where it stands, undo (H.30). Next: furniture and other things to place (H.33) |
 | 50% | 7. The companion | Smarter, more to ask of them, less clutter. Keep watch and cover you, fetch by kind (things to build with, food and water), wood and fiber for you (H.14, H.27) |
 | 30% | 8. Take things apart | Props and what you placed, for parts. Not whole houses |
 
@@ -304,7 +304,15 @@ Chris played the core loop: "it needs to be 100% more polished". One step at a t
   - What you put down is only marked out. Your companion builds it from the ground up while you go on, and you can hammer too. Planks and nails come out of your pack, theirs, and your boxes within 30 m. Marked out pieces are kept in the save.
   - Most materials, stairs, the roof ridge and paint are learned from goals. A whole plain house can be built from the start.
   - Rules in `build/plans.ts`, menu in `build/catalogue.ts`, tests in `tests/plans.test.ts`.
-  - Not yet: moving a finished piece a little, swapping a piece where it stands (3.5), saving a whole layout (3.7).
+  - **Built Dec 30, 2026, the second big part:**
+    - Six new pieces, 14 in all: open doorway, big window, low wall, railing, post and front steps. A porch, a cover to shoot from and a big way through can be built now.
+    - 16 wall materials, 10 roofs, 13 floors, 4 kinds of posts and railings, 16 paints, and 13 finishes for the inside of a wall. All from the photos the town is made of, so what you build fits beside it.
+    - Every piece is drawn anew: closed corners, frames, sills, skirting, studs and joists where a wall is rough, rafters under a roof, a rim and blocks under the floor, handrails on the stairs.
+    - Six things to build with: planks, nails, stones, scrap metal, cloth and spare parts. Stone, brick and concrete take stones and stand about twice as long as boards. Stones come off rocks in the woods (more with a hammer) and out of the gravel by the river.
+    - The menu shows every piece as it will look, in the material you chose, with its strength, what it takes, what you have, and where to find what you are short of. Locked materials show what teaches them.
+    - H makes the piece you look at what is in your hands: another material, or a window in place of a wall. You pay only the difference. Z takes back the last 60 steps, Shift and Z does them again. Keys 1 to 9 pick a piece without the menu.
+    - Files: `build/skins.ts` (materials), `build/stuff.ts` (what things take), `build/studio.ts` (the menu's pictures), `build/buildView.ts` (drawing). Tests in `tests/newpieces.test.ts`. The lists in `skins.ts` and `KINDS` in `pieces.ts` are saved by number: only ever add at the end.
+  - Not yet: moving a finished piece a little, saving a whole layout (3.7), a flat porch roof that meets the eaves.
 - [ ] **2. Cooking,** the one that matters most: "it holds the key to all things within this game". A recipe book, and a cooking screen where you see the food cook close up. More recipes with clear buffs (H.21), and meat by the part (H.20).
   - **Started Dec 29, 2026, on `cooking`:** 12 recipes, what can stand in for what, four buffs, and how food goes from raw to burnt. Tests in `tests/recipes.test.ts`. The game does not use them yet.
   - Duet's `claude/small-fixes` is joined into this branch. Chris still has to do the F9 check.

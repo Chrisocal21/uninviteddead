@@ -104,13 +104,13 @@ export class Kit {
     this.three(base, base + 1, base + 2); this.three(base, base + 2, base + 3); return this;
   }
 
-  /** A squared timber or slab from `a` to `b`: `w` across, `h` tall (measured square to it), its middle on the line. */
-  beam(a: V, b: V, w: number, h: number, look: Look, up: V = [0, 1, 0]): this {
+  /** A squared timber or slab from `a` to `b`: `w` across, `h` tall (measured square to it), its middle on the line. `cut`: its two ends can be seen; thin ones have none otherwise. */
+  beam(a: V, b: V, w: number, h: number, look: Look, up: V = [0, 1, 0], cut = w * h >= TINY): this {
     const d = unit(sub(b, a)), r = unit(cross(d, Math.abs(d[0] * up[0] + d[1] * up[1] + d[2] * up[2]) > 0.99 ? [1, 0, 0] : up)), u = cross(r, d);
     const q = (e: V, i: number, j: number): V => [0, 1, 2].map((k) => e[k] + r[k] * i * (w / 2) + u[k] * j * (h / 2)) as V;
     this.face([q(a, 1, -1), q(b, 1, -1), q(b, 1, 1), q(a, 1, 1)], look).face([q(b, -1, -1), q(a, -1, -1), q(a, -1, 1), q(b, -1, 1)], look);
     this.face([q(a, 1, 1), q(b, 1, 1), q(b, -1, 1), q(a, -1, 1)], look).face([q(b, 1, -1), q(a, 1, -1), q(a, -1, -1), q(b, -1, -1)], look);
-    return w * h < TINY ? this : this.face([q(a, -1, -1), q(a, 1, -1), q(a, 1, 1), q(a, -1, 1)], look).face([q(b, 1, -1), q(b, -1, -1), q(b, -1, 1), q(b, 1, 1)], look);
+    return !cut ? this : this.face([q(a, -1, -1), q(a, 1, -1), q(a, 1, 1), q(a, -1, 1)], look).face([q(b, 1, -1), q(b, -1, -1), q(b, -1, 1), q(b, 1, 1)], look);
   }
 
   /** A board on a wall (the wall faces +z): its front and its four edges. */

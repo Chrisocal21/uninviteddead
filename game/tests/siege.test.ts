@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cabin } from '../src/build/house';
-import { COSTS, STOREY, at, into, pack, unpack, type Piece } from '../src/build/pieces';
+import { STOREY, at, costOf, into, pack, unpack, type Piece } from '../src/build/pieces';
+import { lines } from '../src/build/stuff';
 import { STRENGTH, doorBetween, flight, mend, mends, panes, refund, siegeOf, strike } from '../src/build/siege';
 import { standOf } from '../src/build/stand';
 import { Route } from '../src/zombie/route';
@@ -52,8 +53,8 @@ describe('mending and taking down', () => {
   it('costs more the worse it is, and makes it whole', () => { const w = base().find((p) => p.kind === 'wall' || p.kind === 'window')!; w.kind = 'wall'; expect(mends(w)).toBeNull(); w.hurt = 30; expect(mends(w)).toEqual({ plank: 0, nails: 1 }); w.hurt = 280; expect(mends(w)).toEqual({ plank: 1, nails: 2 }); mend(w); expect(mends(w)).toBeNull(); });
   it('never costs more than taking it down and putting up a new one', () => {
     for (const kind of ['wall', 'window', 'door', 'foundation'] as const) for (const gone of kind === 'window' || kind === 'door' ? [false, true] : [false]) for (let k = 0; k < 20; k++) {
-      const p = { ...base()[0], kind, hurt: (STRENGTH[kind]! * k) / 20, ...(gone ? { gone } : {}) }, back = refund(p), m = mends(p) ?? { plank: 0, nails: 0 };
-      expect(COSTS[kind].plank - back.plank).toBeGreaterThanOrEqual(m.plank); expect(COSTS[kind].nails - back.nails).toBeGreaterThanOrEqual(m.nails); expect(back.plank).toBeGreaterThanOrEqual(0); if (!k && !gone) expect(back).toEqual(COSTS[kind]);
+      const p = { ...base()[0], kind, hurt: (STRENGTH[kind]! * k) / 20, ...(gone ? { gone } : {}) }, all_ = costOf(kind, 0), back = refund(p), m = mends(p) ?? {};
+      for (const [s, n] of lines(all_)) { expect(n - (back[s] ?? 0)).toBeGreaterThanOrEqual(m[s] ?? 0); expect(back[s]).toBeGreaterThanOrEqual(0); } if (!k && !gone) expect(back).toEqual(all_);
     }
     expect(refund({ ...base()[0], kind: 'window', gone: true })).toEqual({ plank: 1, nails: 3 });
   });

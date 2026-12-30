@@ -306,6 +306,13 @@ export function createSky(scene: Scene, renderer: WebGPURenderer, tier: Tier, te
   const grade: Grade = { ...NEUTRAL_GRADE, lift: [...NEUTRAL_GRADE.lift], gamma: [...NEUTRAL_GRADE.gamma], gain: [...NEUTRAL_GRADE.gain] };
   let masks: number[] | null = null;
   /** The cascades are made on the first render: give them their layers once they exist. */
+  /**
+   * How far behind whatever casts it a shadow starts: no further than the pixels of that shadow map ask for. With one number for all of them it was 0.9 m,
+   * so the sun shone in under the eaves, and nothing small had a shadow where it touches the ground.
+   */
+  const tighten = () => {
+    if (csm) for (const { shadow: s } of csm.lights) { const c = s!.camera as unknown as { left: number; right: number; far: number }, pixel = (c.right - c.left) / s!.mapSize.x; s!.normalBias = pixel * 1.4; s!.bias = (-0.6 * pixel) / c.far; }
+  };
   const applyMasks = () => {
     if (!csm || !masks || !csm.lights.length) return;
     csm.lights.forEach((l, i) => (l.shadow!.camera.layers.mask = masks![Math.min(i, masks!.length - 1)]));
@@ -370,6 +377,7 @@ export function createSky(scene: Scene, renderer: WebGPURenderer, tier: Tier, te
           [aspect, fov] = [camera.aspect, camera.fov];
           if (csm.camera) csm.updateFrustums();
         }
+        tighten();
       } else {
         const snap = (160 / light.shadow.mapSize.x) * 4; // move in whole texels so the edges do not crawl
         light.target.position.set(Math.round(p.x / snap) * snap, p.y, Math.round(p.z / snap) * snap);

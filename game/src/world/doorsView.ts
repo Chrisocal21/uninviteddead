@@ -1,10 +1,10 @@
 /** Draws the doors of the buildings you can go into, and swings them. */
-import { Mesh, type Material } from 'three/webgpu';
+import type { Material } from 'three/webgpu';
 import { LEAF, type Door } from './doors';
 import { shaded } from './facade';
 import { look, yawOf } from './fronts';
 import { THICK } from './inside';
-import { Kit, type Look } from './kit';
+import type { Look } from './kit';
 import { createLeaves, type Leaf, type Pane } from './leaves';
 import type { PlanName } from './plans';
 
@@ -29,8 +29,14 @@ export const boarded = (wide: number, high: number, to: 1 | -1, paint: Look): Le
   k.box(to * (wide - 0.1), 0.98, 0, 0.05, 0.05, LEAF + 0.12, DARK);
   return null;
 };
-/** That one on its own, for a picture of it. */
-export function leaf(wide: number, high: number, to: 1 | -1, paint: Look, material: Material) { const k = new Kit(); boarded(wide, high, to, paint)(k); const mesh = new Mesh(k.geometry(), material); mesh.name = 'door'; return mesh; }
+/** One with four panels set into it, and a knob on both sides. */
+export const paneled = (wide: number, high: number, to: 1 | -1, paint: Look): Leaf => (k) => {
+  k.indoors = true; const e = shaded(paint, 0.84), st = 0.115, mid = wide / 2, at = (a: number, b: number, y0: number, y1: number, l: Look, t: number) => k.box((to * (a + b)) / 2, y0, 0, b - a, y1 - y0, t, l), rows: [number, number][] = [[0.24, 0.92], [1.06, high - 0.13]];
+  at(0.008, st, 0.015, high - 0.015, paint, LEAF); at(wide - st, wide - 0.008, 0.015, high - 0.015, paint, LEAF); at(st, wide - st, 0.015, 0.24, paint, LEAF * 0.98); at(st, wide - st, 0.92, 1.06, paint, LEAF * 0.98); at(st, wide - st, high - 0.13, high - 0.015, paint, LEAF * 0.98); at(mid - 0.05, mid + 0.05, 0.24, high - 0.13, paint, LEAF * 0.96);
+  for (const [y0, y1] of rows) for (const [a, b] of [[st, mid - 0.05], [mid + 0.05, wide - st]]) { at(a, b, y0, y1, e, LEAF * 0.4); at(a + 0.05, b - 0.05, y0 + 0.05, y1 - 0.05, paint, LEAF * 0.72); }
+  at(wide - 0.085, wide - 0.035, 0.93, 1.07, METAL, LEAF + 0.012); at(wide - 0.08, wide - 0.04, 0.985, 1.025, METAL, LEAF + 0.11);
+  return null;
+};
 
 /** A shop's: a frame round a tall pane, with a bar to push. */
 const glazed = (wide: number, high: number, to: 1 | -1, paint: Look): Leaf => (k): Pane => {

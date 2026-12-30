@@ -1,7 +1,7 @@
 /** Draws the town's buildings from their plots: houses with their porches and gutters, shops with their signs and awnings, sheds and halls. The parts come from `facade.ts`; the names and pictures are made up. */
 import { mulberry32 } from '../land/util/rng';
 import type { Pt } from '../land/valley/types';
-import { COVERS, HOUSE_SKINS, look, wallLook } from '../build/skins';
+import { COVERS, HOUSE_SKINS, TOWN_COVERS, look, wallLook } from '../build/skins';
 import { awning, blade, boardsOver, canopy, casing, cooler, crown, doorIn, downpipe, louver, meter, pent, quad, rollDoor, shaded, sign, wallFace, wallLamp, windowIn, type Crew, type Crown, type DoorKind, type Pair, type Sash, type V, type WindowLook } from './facade';
 import type { Hole, Inside } from './inside';
 import type { Kit, Look } from './kit';
@@ -13,7 +13,7 @@ import { TRADES, type Style, type Trade, type TradeName } from './trades';
 export type { Crew, Pair, V };
 export { look };
 export const HOUSES = HOUSE_SKINS.map(([mat, paint]) => wallLook(mat, paint));
-export const ROOFS = COVERS.map((c) => c.look);
+export const ROOFS = COVERS.slice(0, TOWN_COVERS).map((c) => c.look);
 export const GLASS = look('plain', 0.05, 0.065, 0.07, 0.08), TRIM = look('house_trim', 0.95), DARK = look('wood', 0.35, 0.32, 0.3), BASE = look('concrete', 0.72), BOARD = look('wood', 1, 0.88, 0.72), FELT = look('bitumen', 0.85);
 export const AWNINGS = [look('plain', 0.33, 0.12, 0.1), look('plain', 0.12, 0.24, 0.18), look('plain', 0.16, 0.2, 0.3), look('plain', 0.45, 0.4, 0.3)];
 const TIN = look('steel', 0.62, 0.62, 0.6, 0.5), METAL = look('plain', 0.3, 0.3, 0.29, 0.5), BRICK = look('brick', 0.9, 0.88, 0.85);

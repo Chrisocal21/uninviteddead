@@ -165,7 +165,7 @@ Everything else that should look lit gets a bright bulb and a painted glow on th
 | Bloom | `land/render/post.ts`. Medium and High. |
 | Real sky from the sun's height (Rayleigh and Mie) | `land/world/sky.ts` |
 | The sky lights the world (IBL) | `land/world/sky.ts` |
-| Sharp shadows near, soft ones far (CSM) | `land/world/sky.ts`. 2 steps on Low, 3 on Medium, 4 on High. |
+| Sharp shadows near, soft ones far (CSM) | `land/world/sky.ts`. 2 steps on Low, 3 on Medium, 4 on High. `tighten()` sets each step's bias from the size of its own shadow pixel. One number for all of them made shadows start 0.9 m behind what casts them: a strip of light under every ceiling and eave (found Dec 30, 2026). |
 | Fog that thins with height and glows toward the sun | `land/world/sky.ts` |
 | Less detail far away, one draw for many copies, skip what is off screen | `land/plants/`, `land/world/tiles.ts` |
 
