@@ -53,7 +53,7 @@ export class Lay {
   /** The same, with its back to a wall: `at` is the wall's face, `along` where on it. */
   against(thing: ThingName, to: To, at: number, along: number, o: Partial<Block> = {}) { const p = (sizeOf(thing)[2] * (o.size ?? 1)) / 2 + 0.015, s = to[1] === '+' ? 1 : -1; return to[0] === 'x' ? this.stand(thing, at + s * p, along, to, o) : this.stand(thing, along, at + s * p, to, o); }
   /** On top of something. */
-  on(b: Block, thing: ThingName, u = 0.5, v = 0.5, turn = 0, o: Partial<Decor> = {}) { this.decor.push({ ...onTop(b, u, v), y: b.y1, yaw: FACING[b.to ?? (b.d1 - b.d0 > b.x1 - b.x0 ? 'x+' : 'd-')] + turn, thing, ...o }); return b; }
+  on(b: Block, thing: ThingName, u = 0.5, v = 0.5, turn = 0, o: Partial<Decor> = {}) { this.decor.push({ ...onTop(b, u, v), y: b.y1, yaw: FACING[b.to ?? (b.d1 - b.d0 > b.x1 - b.x0 ? 'x+' : 'd-')] + turn, thing, ...o }); return this; }
   /** Lying about at a height. */
   loose(thing: ThingName, x: number, d: number, y = 0, yaw = 0, o: Partial<Decor> = {}) { this.decor.push({ x, d, y, yaw, thing, ...o }); return this; }
   /** On a wall that looks `to`, whose face is at `at`. */

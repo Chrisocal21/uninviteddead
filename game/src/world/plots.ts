@@ -13,7 +13,7 @@ export type Plot = {
   front: number; door: number;
   /** The sides another building stands against: no window, door or lamp goes there. */
   blind: number[];
-  floor: number; storey: number; floors: number; /** Top of the walls. */ top: number; low: number;
+  floor: number; storey: number; floors: number; /** Top of the walls. */ top: number; low: number; /** Its height is the real one, not a guess. */ measured: boolean;
   roof: 'gable' | 'hip' | 'flat';
   /** Observed roof peak in world metres, when the LiDAR had enough clean returns. */
   roofPeak?: number;
@@ -65,7 +65,7 @@ export function plotOf(b: Omit<Building, 'id'>, i: number, roads: Road[], others
   const floor = b.high + (house ? 0.25 : 0.15), L = sides[front].L, tall = b.top === undefined ? storey : (b.top - floor) / floors;
   return {
     kind: b.kind, p, sides, size, seed, front, blind: sides.flatMap((s, k) => (against(s, round) ? [k] : [])), door: house && L > 5 ? L * (0.36 + 0.28 * rng()) : L / 2,
-    floor, storey: tall, floors, top: floor + tall * floors, low: b.low - 0.6, ...(b.ridge === undefined ? {} : { roofPeak: b.ridge }),
+    floor, storey: tall, floors, top: floor + tall * floors, low: b.low - 0.6, measured: b.top !== undefined, ...(b.ridge === undefined ? {} : { roofPeak: b.ridge }),
     roof: b.roof && (b.roof !== 'gable' || p.length === 4) ? b.roof : p.length === 4 && (house || size < 160) ? 'gable' : house ? 'hip' : 'flat',
   };
 }

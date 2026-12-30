@@ -6,6 +6,8 @@ import type { Shape } from './kit';
 import listed from './props.json';
 
 export type ThingName = keyof typeof listed.things;
+/** The shape of a thing, by its name. */
+export type Shapes = (n: ThingName) => Shape;
 export const THINGS = Object.keys(listed.things) as ThingName[];
 type Row = [at: number, corners: number, thirds: number, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number];
 const row = (n: ThingName) => listed.things[n] as unknown as Row;
@@ -13,7 +15,7 @@ const row = (n: ThingName) => listed.things[n] as unknown as Row;
 export const sizeOf = (n: ThingName): [number, number, number] => { const [, , , x0, y0, z0, x1, y1, z1] = row(n); return [x1 - x0, y1 - y0, z1 - z0]; };
 
 /** Takes the file apart. */
-export function thingsIn(file: ArrayBuffer): (n: ThingName) => Shape {
+export function thingsIn(file: ArrayBuffer): Shapes {
   const all = new Map<ThingName, Shape>();
   return (name) => {
     const had = all.get(name); if (had) return had;
@@ -22,5 +24,5 @@ export function thingsIn(file: ArrayBuffer): (n: ThingName) => Shape {
     all.set(name, s); return s;
   };
 }
-let file: Promise<(n: ThingName) => Shape> | null = null;
+let file: Promise<Shapes> | null = null;
 export const loadThings = () => (file ??= fetch(`${import.meta.env.BASE_URL}assets/props/things.bin`).then(async (r) => { if (!r.ok) throw new Error(`things.bin: ${r.status}`); return thingsIn(await r.arrayBuffer()); }));

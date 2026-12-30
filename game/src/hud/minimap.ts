@@ -22,7 +22,7 @@ type RGB = [number, number, number];
 const GRASS: RGB = [98, 104, 66], WOODS: RGB = [50, 61, 41], ROCK: RGB = [112, 107, 98], SAND: RGB = [148, 137, 112], TALL: RGB = [128, 118, 76], SHALLOW: RGB = [74, 104, 108], DEEP: RGB = [38, 66, 74];
 /** One flat color for each building picture. */
 const FLAT: Record<(typeof LAYERS)[number], string> = {
-  brick: '#7d5548', paintbrick: '#bdb8ae', concrete: '#96928a', stucco: '#bdb8ae', siding: '#b3ab9b', cedar: '#80604a', shakes: '#7d7060', planks: '#806b54', boards: '#bdb8ae', tin: '#8a8078', steel: '#b8b6b0', block: '#bdb8ae', stone: '#a09b90', seam: '#bdb8ae', shutter: '#b8b6b0',
+  goods1: '#a09684', goods2: '#a09684', brick: '#7d5548', paintbrick: '#bdb8ae', concrete: '#96928a', stucco: '#bdb8ae', siding: '#b3ab9b', cedar: '#80604a', shakes: '#7d7060', planks: '#806b54', boards: '#bdb8ae', tin: '#8a8078', steel: '#b8b6b0', block: '#bdb8ae', stone: '#a09b90', seam: '#bdb8ae', shutter: '#b8b6b0',
   shingles: '#6f6d69', shingle: '#6a6259', bitumen: '#6b6966', paint: '#c2bbab', wood: '#77624c', plywood: '#a08a6c', plain: '#aaa498', panel: '#7a5a40', floor: '#7a5e46', checker: '#8a8780', tile: '#bdb8ae', lino: '#94805f', carpet: '#bdb8ae', ceiling: '#bdb8ae', cloth: '#bdb8ae', leather: '#bdb8ae',
   signs1: '#8a7a66', signs2: '#8a7a66', signs3: '#8a7a66', signs4: '#8a7a66', boards_: '#a89a80', papers: '#b3a88c', paper1: '#aaa498', paper2: '#aaa498', paper3: '#8f7a64',
 };
