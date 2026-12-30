@@ -484,8 +484,8 @@ async function main() {
   /** Until when you are heard hammering. */
   let hammered = 0;
   /** With the hammer: what it is for is done at the end. */
-  /** Kneeling over it with a knife, point up in the fist, for a moment. Anything else you do breaks it off. */
-  const carveUp = (act: () => void) => { const mine = pack.blades(), knife = mine.find((b) => b === arms.id) ?? mine.find((b) => b !== 'hatchet') ?? mine[0]; if (arms.reloading !== null) return 'Not while you reload'; arms.id = arms.id === 'hatchet' ? mine.find((b) => b !== 'hatchet') ?? 'hatchet' : knife; bed_ = null; place_ = null; chore_ = { hint: '', act }; using.start('cut'); sounds.cut(); return ''; };
+  /** Kneeling over it with a knife, point up in the fist, for a moment; then back to what you held. Anything else you do breaks it off. */
+  const carveUp = (act: () => void) => { const was = arms.id, mine = pack.blades(), knife = mine.find((b) => b === arms.id) ?? mine.find((b) => b !== 'hatchet') ?? mine[0]; if (arms.reloading !== null) return 'Not while you reload'; arms.id = arms.id === 'hatchet' ? mine.find((b) => b !== 'hatchet') ?? 'hatchet' : knife; bed_ = null; place_ = null; chore_ = { hint: '', act: () => { arms.id = was; act(); } }; using.start('cut'); sounds.cut(); return ''; };
   const hammering = (act: () => void) => { bed_ = null; place_ = null; chore_ = { hint: '', act }; using.start('board'); };
   /** The door or window you are looking at from near enough. */
   const atWay = (): Offer | null => {
