@@ -39,8 +39,8 @@ export const EDGE = 12;
 const SNAP = 0.3;
 /** Longest single step of the simulation (s). */
 const TICK = 1 / 60;
-/** Rocks and logs no higher than this over the ground are stepped over (m). */
-const STEP = 0.35;
+/** Rocks and logs no higher than this over the ground are stepped over, and those no higher than your knee are stepped on to, also up a slope, where the top is `REACH` over your feet at most (m). */
+const STEP = 0.35, KNEE = 0.52, REACH = 0.85;
 /** Slope is measured over this distance (m), so one rough spot is not a wall. */
 const PROBE = 0.6;
 
@@ -56,13 +56,14 @@ export class Walker {
   lean = 0; // -1 left to 1 right
   private climb: { t: number; long: number; x0: number; y0: number; z0: number; x1: number; z1: number; top: number } | null = null;
   private vy = 0;
+  private rise = 0; // a step up the eyes have not caught up with yet (m)
   private jumpHeld = false;
 
   constructor(private ground: Ground) {}
 
   place(x: number, z: number, yaw: number, pitch = 0) {
     this.x = x; this.z = z; this.y = this.ground.heightAt(x, z);
-    this.yaw = yaw; this.pitch = pitch; this.vy = 0; this.grounded = true; this.climb = null; this.lean = 0;
+    this.yaw = yaw; this.pitch = pitch; this.vy = 0; this.rise = 0; this.grounded = true; this.climb = null; this.lean = 0;
   }
 
   /** 0 to 1 through a climb, or null. */
@@ -74,7 +75,7 @@ export class Walker {
   }
 
   get eyeY() {
-    return this.y + EYE - CROUCH_DROP * this.crouched - CRAWL_DROP * this.prone;
+    return this.y + EYE - this.rise - CROUCH_DROP * this.crouched - CRAWL_DROP * this.prone;
   }
 
   /** May the feet go from here to (x, z)? You can always walk out of trouble: to shallower water, or back inside the edge. */
@@ -117,6 +118,7 @@ export class Walker {
   }
 
   private step(dt: number, wish: Wish) {
+    const x0 = this.x, z0 = this.z;
     const g = this.ground, len = Math.hypot(wish.forward, wish.strafe);
     if (this.climb) { // up first, then across
       const c = this.climb, k = Math.min(1, (c.t += dt) / c.long), ease = (v: number) => v * v * (3 - 2 * v), up = ease(Math.min(1, k / 0.65)), on = ease(Math.max(0, (k - 0.35) / 0.65));
@@ -149,7 +151,8 @@ export class Walker {
     if (!wish.jump) this.jumpHeld = false;
     if (wish.jump && this.grounded && !this.jumpHeld) { this.vy = JUMP; this.grounded = false; this.jumpHeld = true; }
     const floor = Math.max(g.heightAt(this.x, this.z, this.y), this.perch(), g.topAt?.(this.x, this.z, this.y) ?? -Infinity);
-    if (this.grounded && this.y - floor < SNAP) { this.y = floor; this.vy = 0; return; }
+    this.rise *= Math.exp(-dt * 11);
+    if (this.grounded && this.y - floor < SNAP) { const up = floor - this.y; if (up > 0.04 + STEEP * Math.hypot(this.x - x0, this.z - z0)) this.rise = Math.min(REACH, this.rise + up); this.y = floor; this.vy = 0; return; } // steeper than any slope: a stair, a curb or a log
     this.grounded = false;
     this.vy += GRAVITY * dt;
     this.y += this.vy * dt;
@@ -157,10 +160,15 @@ export class Walker {
     if (this.y <= floor) { this.y = floor; this.vy = 0; this.grounded = true; }
   }
 
+  /** Can you step on to this log or boulder from where you stand? */
+  private low(t: { x: number; z: number; top?: number }): boolean {
+    const top = t.top ?? Infinity; return this.grounded && (top <= this.y + KNEE || (top <= this.y + REACH && top - this.ground.heightAt(t.x, t.z) <= KNEE));
+  }
+
   /** The top of the log or boulder under your feet, or -Infinity. */
   private perch(): number {
     let y = -Infinity;
-    for (const t of this.ground.trunksNear(this.x, this.z, 0)) if (t.top !== undefined && t.top <= this.y + 0.05 && t.top > y) y = t.top;
+    for (const t of this.ground.trunksNear(this.x, this.z, 0)) if (t.top !== undefined && t.top > y && (t.top <= this.y + 0.05 || (this.low(t) && t.top - this.ground.heightAt(t.x, t.z) > STEP))) y = t.top;
     return y;
   }
 
@@ -171,7 +179,7 @@ export class Walker {
   private pushOut(ox: number, oz: number) {
     const g = this.ground, blocks = (t: { x: number; z: number; r: number; top?: number }) => {
       const top = t.top ?? Infinity;
-      return top > this.y + 0.05 && top - g.heightAt(t.x, t.z) > STEP && Math.hypot(this.x - t.x, this.z - t.z) < t.r + BODY - 1e-3;
+      return top > this.y + 0.05 && !this.low(t) && top - g.heightAt(t.x, t.z) > STEP && Math.hypot(this.x - t.x, this.z - t.z) < t.r + BODY - 1e-3;
     };
     for (let turn = 0; turn < 3; turn++) {
       let hit = false;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cast } from '../src/gun/cast';
 import { OPEN, PLOTS } from '../src/world/concrete';
-import { before, between, doorBy, doorsOf, inDoorway, leaves, outOf, slabOf, type Door } from '../src/world/doors';
+import { before, between, doorBy, doorsOf, inDoorway, leaves, outOf, slabOf, throughBy, type Door } from '../src/world/doors';
 import { insideOf } from '../src/world/inside';
 import { walls } from '../src/world/solid';
 import { Route } from '../src/zombie/route';
@@ -33,6 +33,13 @@ describe('the doors', () => {
     }
     const o = all[0], far = up(spot(o, 3.5), o.s.floor + 1.65); expect(doorBy([{ ...o, open: false }], far, toward(far, spot(o, 0)))).toBeNull();
     const [l] = leaves(o), eye = up(spot(o, 0.8), o.s.floor + 1.65), edge = o.s.at((l.x0 + l.x1) / 2, l.d0); expect(doorBy([{ ...o, open: true }], eye, toward(eye, edge))?.key).toBe(o.key);
+  });
+  it('can be shut while you look through them, from a step away on either side', () => {
+    for (const o of all) for (const off of [1.2, -1.4]) {
+      const eye = up(spot(o, off), o.s.floor + 1.65), d = toward(eye, spot(o, 0)), back = { x: -d.x, y: 0, z: -d.z }, open = { ...o, open: true };
+      expect(throughBy([open], eye, d)?.key).toBe(o.key); expect(throughBy([open], eye, back)).toBeNull(); expect(throughBy([{ ...o, open: false }], eye, d)).toBeNull(); expect(throughBy([{ ...open, broken: true }], eye, d)).toBeNull();
+    }
+    const o = { ...all[0], open: true }, from = (off: number) => up(spot(o, off), o.s.floor + 1.65), d = toward(from(4), spot(o, 0)); expect(throughBy([o], from(4), d), 'too far').toBeNull(); expect(throughBy([o], from(0), d), 'standing in it').toBeNull();
   });
   it('know who stands in them and which side somebody is on', () => {
     for (const o of all) { const y = o.s.floor; expect(inDoorway(o, up(spot(o, -0.1), y))).toBe(true); expect(inDoorway(o, up(spot(o, 1), y))).toBe(false); expect(outOf(o, spot(o, 1))).toBeGreaterThan(0); expect(outOf(o, spot(o, -1))).toBeLessThan(0); expect(outOf(o, before(o, spot(o, -2)))).toBeCloseTo(-0.9); }

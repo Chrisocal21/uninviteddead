@@ -121,5 +121,7 @@ export function risk(ways: Way[] | null, night: number, /** Cans on a string rou
   const base = ways.every((w) => w.boards) ? 0.05 : !ways.some(gapes) && ways.every((w) => !w.door || w.boards) ? 0.2 : 0.5;
   return Math.min(0.95, base + worse);
 }
+/** Is one of the dead `d` m off too close to lie down? One who is after you counts from further off, and one who only wanders by counts for less when you are behind shut doors. */
+export const tooClose = (d: number, after: boolean, shut: boolean) => d < (after ? 45 : shut ? 9 : 22);
 /** What to say about the place you are about to sleep in. */
 export const safety = (r: number) => (r >= 1 ? 'A door is open' : r >= 0.5 ? 'Not safe' : r >= 0.2 ? 'Fairly safe' : 'Safe');

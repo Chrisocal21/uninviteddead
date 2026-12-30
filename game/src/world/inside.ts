@@ -88,11 +88,11 @@ export function insideOf(plot: Plot, plan: PlanName, groundAt: (x: number, z: nu
   };
 }
 
-/** The place to search (or whatever else `is` lets through) that somebody at (x, z) is standing at and facing, if any. */
 /** Is there a bed within reach here? */
 export const bedNear = (all: Inside[], at: { x: number; y: number; z: number }, reach = 1.1) => all.some((s) => { if (Math.abs(at.y - s.floor) > 0.9) return false; const p = s.into(at.x, at.z); return p.x > 0 && p.x < s.W && p.d > 0 && p.d < s.D && s.blocks.some((b) => b.what === 'bed' && !b.gone && Math.hypot(Math.min(b.x1, Math.max(b.x0, p.x)) - p.x, Math.min(b.d1, Math.max(b.d0, p.d)) - p.d) < reach); });
-export function spotBy(all: Inside[], at: { x: number; y: number; z: number; yaw: number }, reach = 0.95, is: (b: Block) => boolean = (b) => !!b.spot): { inside: Inside; block: Block } | null {
-  let best: { inside: Inside; block: Block } | null = null, least = reach;
+/** The place to search (or whatever else `is` lets through) that somebody at (x, z) is standing at and facing, if any. Of two within reach it is the one they look at. */
+export function spotBy(all: Inside[], at: { x: number; y: number; z: number; yaw: number }, reach = 1.3, is: (b: Block) => boolean = (b) => !!b.spot): { inside: Inside; block: Block } | null {
+  let best: { inside: Inside; block: Block } | null = null, least = Infinity;
   for (const s of all) {
     if (Math.abs(at.y - s.floor) > 0.6) continue;
     const p = s.into(at.x, at.z);
@@ -100,10 +100,10 @@ export function spotBy(all: Inside[], at: { x: number; y: number; z: number; yaw
     const q = s.into(at.x - Math.sin(at.yaw), at.z - Math.cos(at.yaw)), look = { x: q.x - p.x, d: q.d - p.d };
     for (const b of s.blocks) {
       if (b.gone || !is(b)) continue;
-      const x = Math.min(b.x1, Math.max(b.x0, p.x)) - p.x, d = Math.min(b.d1, Math.max(b.d0, p.d)) - p.d, far = Math.hypot(x, d);
-      if (far >= least || (far > 1e-6 && (x * look.x + d * look.d) / far < 0.5)) continue;
+      const x = Math.min(b.x1, Math.max(b.x0, p.x)) - p.x, d = Math.min(b.d1, Math.max(b.d0, p.d)) - p.d, far = Math.hypot(x, d), to = far > 1e-6 ? (x * look.x + d * look.d) / far : 1, off = far + 1.2 * (1 - to);
+      if (far >= reach || to < 0.5 || off >= least) continue;
       if (s.blocks.some((w) => w.what === 'inner' && w.y0 < 1.2 && crosses(p, { x: p.x + x, d: p.d + d }, w))) continue; // on the other side of a wall
-      least = far; best = { inside: s, block: b };
+      least = off; best = { inside: s, block: b };
     }
   }
   return best;

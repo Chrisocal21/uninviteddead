@@ -72,6 +72,8 @@ export const MODS_IN: Partial<Record<Spot | Life, { luck: number; of: Partial<Re
   dresser: { luck: 0.035, of: { longMag: 2, rubberSleeve: 1.5, gunLight: 1.4, gunBlue: 1, brake: 0.8, dotSight: 0.5 } }, desk: { luck: 0.035, of: { gunBlue: 1.5, longMag: 1.4, brake: 1, gunLight: 1, dotSight: 0.6 } }, shelf: { luck: 0.08, of: { steelWool: 2.5, whitePaint: 2, greenPaint: 2, gunLight: 0.8, rubberSleeve: 0.6 } }, cupboard: { luck: 0.03, of: { steelWool: 2, whetstone: 2 } },
   hunter: { luck: 0.045, of: { shellCard: 3, buttPad: 1.5, whetstone: 2, dotSight: 0.6, gunBlue: 1 } }, worker: { luck: 0.015, of: { steelWool: 1.5, gunLight: 1.5, greenPaint: 1, whetstone: 1 } }, hiker: { luck: 0.008, of: { whetstone: 2, gunLight: 1.5 } }, neighbor: { luck: 0.006, of: { longMag: 1.5, gunLight: 1.5, rubberSleeve: 1 } },
 };
+/** So many empty places in a row, and the next one has something. */
+export const DRY = 2;
 /** How often a hunter left a gun behind in the back of a truck or a trunk, with a few shells beside it. The first one is always in the sporting goods store (`main.ts`). */
 export const GUNS_IN: Partial<Record<Spot, number>> = { bed: 0.03, trunk: 0.02 };
 /** The chance of a second thing, for one that has a first. */
@@ -94,6 +96,8 @@ export class Pockets {
   /** What is left in a cupboard, a fridge and so on. */
   in(spot: Spot, short = 0): Stack[] { const { luck, only } = SPOTS[spot] as { luck: number; only: Partial<Record<Kind, number>> }; return [...this.find(luck, (k) => only[k] ?? 0, short), ...this.rare(spot), ...this.left(spot)]; }
   private left(at: Spot): Stack[] { const often = GUNS_IN[at]; return often && this.rnd() < often * this.plenty ? [{ id: 'pump', n: 1 }, { id: 'shells', n: 2 + Math.floor(this.rnd() * 3) }] : []; }
+  /** The same for a place that is sure to have something. */
+  sure(spot: Spot, short = 0): Stack[] { const { only } = SPOTS[spot] as { only: Partial<Record<Kind, number>> }; for (let i = 0; i < 60; i++) { const got = this.find(1 / this.plenty, (k) => only[k] ?? 0, short); if (got.length) return got; } return []; }
   /** Drawn apart from the rest, so nothing else gets rarer for it. */
   private rare(at: Spot | Life): Stack[] { const r = MODS_IN[at]; if (!r || this.rnd() >= Math.min(0.9, r.luck * this.plenty)) return []; return [{ id: draw(Object.entries(r.of) as [ItemId, number][], this.rnd), n: 1 }]; }
   private find(luck: number, share: (k: Kind) => number, short: number): Stack[] {

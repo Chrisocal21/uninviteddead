@@ -23,8 +23,8 @@ import { remembered } from './under';
 export const BODIES = { walker: 1.78, walker2: 1.78, walker3: 1.8, walker4: 1.66 };
 /** How near and far from you they turn up (m). */
 const FROM = 45, TO = 105;
-/** Further than this from you, one is taken away and turns up somewhere else (m). The dead lie this long (s). */
-const GONE = 150, LIE = 40;
+/** Further than this from you, one is taken away and turns up somewhere else (m). The dead lie this long (s), and one that nobody has searched stays until its place is needed, or this long. */
+const GONE = 150, LIE = 40, KEEP = 300;
 /** The moves. The shamble's legs, back and arms are worked out in `gait.ts`; its clip only keeps the rest from being stiff. The run has the speed it was made for (m/s). */
 const PACES = { Idle: 0, Zombie_Walk: 0.78, Zombie_Run: 4.6, Breath: 0, Feed: 0 };
 const ONCE = { Attack: 1, Hit: 1.1 }; // how fast they play
@@ -123,9 +123,11 @@ export async function createHorde(o: HordeOptions) {
     one.here = one.object.visible = true; one.sees = one.mate = false; one.job = one.climb = one.road = null; one.shun = ''; one.beat = -1; one.blow.on = 0; one.lag = 0; one.shown = false; one.winded = Math.random() < WINDED; one.breath = -Math.random() * 3; one.veer = 0; one.reach = one.pace = one.stuck = 0; one.object.rotation.set(0, 0, 0, 'YXZ'); for (const n of MOVES) one.mix[n] = n === 'Idle' ? 1 : 0;
   };
   /** Try one spot for one that is missing: never where you could see it appear. */
+  /** A place for one more. If none is free, the one that has lain there longest goes, the searched ones first, and none right beside you. */
+  const place_ = (you: Pt): One | undefined => all.find((k) => !k.here) ?? all.filter((k) => k.mind.state === 'dead' && k.mind.time > LIE && Math.hypot(k.walker.x - you.x, k.walker.z - you.z) > 12).sort((a, b) => Number(!!a.holds) - Number(!!b.holds) || b.mind.time - a.mind.time)[0];
   const arrive = (you: You, near: number) => {
-    const one = all.find((k) => !k.here);
-    if (!one || all.filter((k) => k.here && k.mind.state !== 'dead').length >= o.many()) return;
+    if (all.filter((k) => k.here && k.mind.state !== 'dead').length >= o.many()) return;
+    const one = place_(you); if (!one) return;
     const a = Math.random() * Math.PI * 2, r = near + Math.random() * (TO - near), x = you.x + Math.cos(a) * r, z = you.z + Math.sin(a) * r;
     if (!o.fits(x, z)) return;
     const y = one.walker['ground'].heightAt(x, z), ahead = (x - you.x) * you.facing.x + (z - you.z) * you.facing.z > 0.4 * r;
@@ -314,7 +316,7 @@ export async function createHorde(o: HordeOptions) {
     come(you: You, n: number, near = 9) {
       let k = 0;
       for (let i = 0; i < 400 && k < n; i++) {
-        const one = all.find((z) => !z.here) ?? all.find((z) => z.mind.state === 'wander' || z.mind.state === 'dead'); if (!one) break;
+        const one = place_(you) ?? all.find((z) => z.mind.state === 'wander' || z.mind.state === 'dead'); if (!one) break;
         const a = Math.random() * Math.PI * 2, r = near + Math.random() * 9 + i * 0.03, x = you.x + Math.cos(a) * r, z = you.z + Math.sin(a) * r;
         if (!o.fits(x, z) || o.house({ x, y: you.y + 0.5, z }) || all.some((q) => q.here && Math.hypot(q.walker.x - x, q.walker.z - z) < 1)) continue;
         place(one, x, z); one.mind.hold(you); k++;
@@ -337,7 +339,7 @@ export async function createHorde(o: HordeOptions) {
         const { mind, walker: w } = one, d = Math.hypot(w.x - you.x, w.z - you.z), facing = { x: -Math.sin(w.yaw), z: -Math.cos(w.yaw) };
         const extra = over > 0 && mind.state === 'wander' && d > FROM && !one.sees;
         if (extra) over--;
-        if (extra || d > GONE || (mind.state === 'dead' && mind.time > LIE)) { if (mind.state !== 'dead' && o.raid()) o.lost(1); one.here = one.object.visible = false; continue; }
+        if (extra || d > GONE || (mind.state === 'dead' && mind.time > (one.holds ? KEEP : LIE))) { if (mind.state !== 'dead' && o.raid()) o.lost(1); one.here = one.object.visible = false; continue; }
         if ((one.look -= dt) <= 0 && mind.state !== 'dead') { one.look = 0.25; 
           const spots = (p: You) => !p.down && canSee(w, facing, p) && o.open({ x: w.x, y: w.y + 1.6, z: w.z }, p.eye), a = spots(you), b = friend !== null && spots(friend);
           one.sees = a || b; if (one.sees) one.mate = b && (!a || Math.hypot(w.x - friend!.x, w.z - friend!.z) < d * (one.mate ? 1.1 : 0.8)); // the nearer of you, and it does not keep changing its mind

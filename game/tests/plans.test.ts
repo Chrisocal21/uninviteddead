@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FAR, MOST, ROW, known, learned, lockOf, nextUp, row, stretch, supported, total } from '../src/build/plans';
+import { FAR, MOST, ROW, known, learned, learnedLine, lockOf, nextUp, row, stretch, supported, total } from '../src/build/plans';
 import { CELL, KINDS, STOREY, THICK, place, type Kind, type Land, type Piece, type Plan } from '../src/build/pieces';
 import { COVERS, FLOORS, WALLS } from '../src/build/skins';
 import { GOAL_IDS } from '../src/life/goals';
@@ -45,5 +45,6 @@ describe('learning to build', () => {
     const none = new Set<never>(), all = new Set(GOAL_IDS); for (const k of ['foundation', 'wall', 'window', 'door', 'floor', 'slope'] as const) expect(lockOf(k, known(k, 0, none), none)).toBeNull();
     for (const k of KINDS) (k === 'slope' || k === 'ridge' ? COVERS : ['wall', 'window', 'door'].includes(k) ? WALLS : FLOORS).forEach((_, i) => expect(lockOf(k, i, all)).toBeNull());
   });
+  it('says it in one short line', () => { for (const g of GOAL_IDS) expect(learnedLine(g).length).toBeLessThan(75); expect(learnedLine('build')).toBe('Stairs, Roof ridge'); expect(learnedLine('house')).toBe('16 things for walls, roofs, floors, posts and railings, and paint'); });
   it('says what a goal taught you', () => { expect(learned('build')).toEqual(['Stairs', 'Roof ridge']); expect(learned('tree').join()).toContain('Timber'); expect(learned('fish')).toEqual([]); });
 });

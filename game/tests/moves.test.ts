@@ -69,3 +69,14 @@ describe('handling', () => {
   });
   it('picks a gun by name', () => { const a = new Arms({ pistol: 5, shotgun: 5, pump: 5 }); expect(a.update(0.1, { pick: 'pistol' })).toEqual([]); expect(a.update(0.1, { pick: 'shotgun' })).toEqual(['swap']); expect(a.id).toBe('shotgun'); });
 });
+
+describe('a log across your way', () => {
+  /** A slope that falls away in front of you by `fall`, with a log across it two metres off, `thick` m high. */
+  const slope = (fall: number, thick = 0.44) => { const heightAt = (_: number, z: number) => fall * z, log = Array.from({ length: 9 }, (_, i) => ({ x: (i - 4) * 0.4, z: -2, r: 0.32, top: heightAt(0, -2) + thick })), w = new Walker({ ...flat, heightAt, trunksNear: (x, z, r) => log.filter((t) => Math.hypot(t.x - x, t.z - z) < t.r + r) }); w.place(0, 0, 0); return w; };
+  it('is stepped over if it is no higher than your knee, and has to be jumped if it is', () => {
+    for (const fall of [0.5, 0, -0.15, -0.4]) { const w = slope(fall); go(w, 1.6, { forward: 1 }); expect(w.z).toBeLessThan(-3); expect(w.y).toBeCloseTo(fall * w.z, 1); }
+    for (const fall of [0, -0.3]) { const w = slope(fall, 0.7); go(w, 1.2, { forward: 1 }); expect(w.z).toBeGreaterThan(-1.5); }
+    const over = slope(0, 0.7); go(over, 0.9, { forward: 1, jump: true }); go(over, 0.8, { forward: 1 }); expect(over.z).toBeLessThan(-3);
+  });
+  it('lifts your eyes smoothly', () => { const w = slope(0.5); let was = w.eyeY, most = 0; for (let i = 0; i < 40; i++) { go(w, 1 / 61, { forward: 1 }); most = Math.max(most, w.eyeY - was); was = w.eyeY; } expect(most).toBeLessThan(0.08); });
+});

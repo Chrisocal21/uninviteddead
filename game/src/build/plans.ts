@@ -71,5 +71,11 @@ export const toLearn = (g: GoalId) => `To learn it: ${GOALS[g].title.toLowerCase
 export function learned(g: GoalId): string[] {
   return [...KINDS.filter((k) => FROM_KIND[k] === g).map((k) => NAMES[k]), ...([[FROM_WALL, WALLS, 'walls'], [FROM_COVER, COVERS, 'roofs'], [FROM_FLOOR, FLOORS, 'floors'], [FROM_BEAM, BEAMS, 'posts and railings']] as const).flatMap(([from, list, what]) => list.filter((_, i) => from[i] === g).map((s) => `${s.name} (${what})`)), ...(g === FROM_PAINT ? ['Paint', 'Wallpaper'] : [])];
 }
+/** The same in one short line: three names, or how many and what for. */
+export function learnedLine(g: GoalId): string {
+  const all = learned(g); if (all.length <= 3) return all.join(', ');
+  const kinds = [...new Set(all.map((s) => s.match(/\((.+)\)$/)?.[1]).filter((s) => s !== undefined))]; if (all.includes('Paint')) kinds.push('paint');
+  const last = kinds.pop(); return `${all.length} things${last ? ` for ${kinds.length ? `${kinds.join(', ')} and ${last}` : last}` : ''}`.replace(' and paint', ', and paint');
+}
 /** The first one of these you know. */
 export const known = (kind: Kind, want: number, done: ReadonlySet<GoalId>) => (!lockOf(kind, want, done) ? want : Math.max(0, skinsOf(kind).findIndex((_, i) => !lockOf(kind, i, done))));

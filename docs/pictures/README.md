@@ -8,6 +8,27 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 30, 2026
 
+### Wes in the kitchen
+
+![The first house is ours now. Wes stands by the back door in the morning.](2026-12-30/1310-wes-in-the-kitchen.jpg)
+
+The first house is ours now. Wes stands by the back door in the morning.  
+*1:10 PM, step 7. File: `docs/pictures/2026-12-30/1310-wes-in-the-kitchen.jpg`*
+
+### A fire to boil water
+
+![Day two. A branch on the campfire, and the bottle from the river can go on.](2026-12-30/1310-campfire.jpg)
+
+Day two. A branch on the campfire, and the bottle from the river can go on.  
+*1:10 PM, step 7. File: `docs/pictures/2026-12-30/1310-campfire.jpg`*
+
+### The pump shotgun
+
+![New today, in the hands on Main Street. The first one lies in the case under the counter of the sporting goods store.](2026-12-30/1257-pump-shotgun.jpg)
+
+New today, in the hands on Main Street. The first one lies in the case under the counter of the sporting goods store.  
+*12:57 PM, step 7, Show off. File: `docs/pictures/2026-12-30/1257-pump-shotgun.jpg`*
+
 ### Boarded up
 
 ![Four in the morning. The front door and two windows of the first house are nailed shut, and the walls show where the shooting went.](2026-12-30/1245-boarded-up.jpg)

@@ -6,12 +6,12 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 30, 2026, 12:45 PM
+**Last update:** Dec 30, 2026, 1:11 PM
 
 - **Step:** 7
-- **Doing:** Playing a new game from the title, day 2 of it, and fixing what is wrong. The nine fixes are being tested
-- **Next:** Put the fixes live, then the pump shotgun, then a whole ordinary day in the game
-- **The live game:** cooking, the sawed-off, the rounder menus
+- **Doing:** Day two of the new game: water, fire, cooking and an ordinary day. The gun helper tries fishing, hunting, trees, the garden and the controller
+- **Next:** A whole ordinary day, a horde, an old save, then a check on the live site
+- **The live game:** the pump shotgun, the first round of fixes, cooking, the sawed-off
 - **Stuck or broken:** Nothing
 - **Waiting on Chris:** nothing
 
@@ -19,17 +19,17 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 All of them, with captions: [docs/pictures](pictures/README.md).
 
-![Four in the morning. The front door and two windows of the first house are nailed shut, and the walls show where the shooting went.](pictures/2026-12-30/1245-boarded-up.jpg)
+![The first house is ours now. Wes stands by the back door in the morning.](pictures/2026-12-30/1310-wes-in-the-kitchen.jpg)
 
-*12:45 PM, step 7: Four in the morning. The front door and two windows of the first house are nailed shut, and the walls show where the shooting went.*
+*1:10 PM, step 7: The first house is ours now. Wes stands by the back door in the morning.*
 
-![The first night of a new game: one of the dead on the path, seen through the open front door.](pictures/2026-12-30/1236-at-the-door.jpg)
+![Day two. A branch on the campfire, and the bottle from the river can go on.](pictures/2026-12-30/1310-campfire.jpg)
 
-*12:36 PM, step 7: The first night of a new game: one of the dead on the path, seen through the open front door.*
+*1:10 PM, step 7: Day two. A branch on the campfire, and the bottle from the river can go on.*
 
-![Built from the kit, with furniture you found and oil lamps.](pictures/2026-12-30/1217-house-by-lamplight.jpg)
+![New today, in the hands on Main Street. The first one lies in the case under the counter of the sporting goods store.](pictures/2026-12-30/1257-pump-shotgun.jpg)
 
-*12:17 PM, step extra: Built from the kit, with furniture you found and oil lamps.*
+*12:57 PM, step 7: New today, in the hands on Main Street. The first one lies in the case under the counter of the sporting goods store.*
 
 ## Today's steps
 
@@ -50,6 +50,7 @@ What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
 
 **Dec 30, 2026**
 
+- **1:11 PM** The pump shotgun is in the game: five shells, loaded one at a time, first one in the sporting goods store. Fixed and live: cutting up a fallen tree froze the picture for good, bodies vanished too soon, a fallen log stopped you like a wall, a wanderer 20 meters outside kept you from sleeping behind shut doors, and a message filled the screen after you took over a house. In testing: a door can be shut while you look out through it, and Wes gets in when every door is boarded up.
 - **12:45 PM** Played a new game from the title through the first night: searched and took over the first house, made a campfire, nailed boards, was woken twice, died and got the bag back. Nine faults found and fixed, not live yet: Wes stayed outside when the last door was boarded, bodies vanished before you could search them, several empty searches in a row, a log across the way stopped you like a wall, searching wanted you too close, and four small ones. The pump shotgun is finished and gets two small fixes first.
 - **12:18 PM** Pictures to show somebody are in: the dead on Main Street, Nora, a furnished house at night, the truck, deep woods, the bakery. And [Real Places](REAL_PLACES.md): eight places in the game next to a photo of the real one. The biggest difference: real riverbanks are full of leafy trees, ours are nearly all firs.
 - **12:07 PM** Three things went live: cooking with twelve recipes, the double barrel made over as a sawed-off, and rounder menus with one clear color for what is chosen. All 967 tests pass, and the game is as fast as before (68 to 84 fps on the small chip).
