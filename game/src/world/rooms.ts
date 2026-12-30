@@ -62,9 +62,9 @@ export function furnishOpen({ shell: k }: Pair, s: Inside, q: Plot) {
   k.indoors = false; k.top = null;
 }
 
-/** An uneven patch flat on a wall. */
-function patch(k: Kit, x: number, y: number, rx: number, ry: number, z: number, l: Look, rnd: () => number) {
-  const pts: V[] = [[x - rx * 0.16, y - ry * 0.96, z], [x + rx * 0.2, y - ry * 0.96, z]]; let r = 1; for (let i = 0; i < 19; i++) { const a = -1.15 + (i * 5.35) / 18; r = Math.min(1.1, Math.max(0.68, r + (rnd() - 0.5) * 0.34)); pts.push([x + Math.cos(a) * rx * r, y + Math.sin(a) * ry * r, z]); } k.face(pts, l);
+/** Where the plaster came down under the ceiling, or off the bottom of the wall (`up`): straight along that edge, uneven on the other. `deep`: how far, from left to right (m). */
+function bare(k: Kit, x: number, edge: number, half: number, deep: number[], z: number, l: Look, up: boolean) {
+  const at = deep.map((d, i): V => [x - half + (2 * half * i) / (deep.length - 1), up ? edge + d : edge - d, z]); k.face(up ? [[x, edge, z], [x + half, edge, z], ...at.reverse(), [x - half, edge, z]] : [[x, edge, z], [x - half, edge, z], ...at, [x + half, edge, z]], l);
 }
 const UNDER: Record<'lath' | 'brick' | 'block', Look> = { lath: { ...look('planks', 0.95, 0.82, 0.66), span: 0.42 }, brick: look('brick', 0.95, 0.85, 0.78), block: look('block', 0.5, 0.48, 0.44) };
 /** Skirting, mouldings, the woodwork round the openings, and where the plaster came off. */
@@ -76,8 +76,13 @@ function woodwork({ shell: S, trim: D }: Pair, w: Wall, o: Done, high: number, r
     // the window from the inside: its frame, and the bars across it
     const z = PANE - T + 0.034, i = frameIn(S, g, 0.05, z, 0.034, l), wide = g.to - g.from, m = (g.from + g.to) / 2, v = (g.y0 + g.y1) / 2; if (wide > 1.35 || !house) { if (wide < 2.4) S.slab(m - 0.025, m + 0.025, i.y0, i.y1, z - 0.034, z, l); } else S.slab(i.from, i.to, v - 0.022, v + 0.022, z - 0.034, z, l);
   }
-  if (!o.under || o.wall.layer === 'panel') return; const low = (o.dado ?? 0.2) + 0.1, room = high - 0.25 - low;
-  for (let x = 1 + rnd() * 5; x < w.L - 0.5; x += 3.5 + rnd() * 7) { if (rnd() < 0.42) continue; const rx = 0.26 + rnd() * 0.5, ry = Math.min(room / 2, 0.2 + rnd() * 0.36), y = rnd() < 0.7 ? high - 0.16 - ry : low + ry + rnd() * Math.max(0, room - ry * 2); if (x - rx < 0.1 || x + rx > w.L - 0.1 || !clear(x - rx, x + rx)) continue; patch(D, x, y, rx + 0.028, ry + 0.024, 0.004, o.wall.layer.startsWith('paper') ? look('plain', 0.62, 0.57, 0.46) : shaded(o.wall, 1.25), rnd); patch(D, x, y, rx, ry, 0.0065, UNDER[o.under], rnd); }
+  if (!o.under || o.wall.layer === 'panel' || w.L < 3.5) return;
+  // eighteen years of rain through the roof: now and then the plaster has come down, always from an edge
+  for (let x = 1.2 + rnd() * 6; x < w.L - 1.2; x += 6 + rnd() * 9) {
+    if (rnd() < 0.45) continue; const up = !o.dado && rnd() < 0.3, half = 0.4 + rnd() * 0.75, far = up ? 0.16 + rnd() * 0.2 : 0.2 + rnd() * 0.42, n = 15; if (x - half < 0.12 || x + half > w.L - 0.12 || !clear(x - half, x + half)) continue;
+    let r = 0.8; const deep = Array.from({ length: n }, (_, i) => { r = Math.min(1.05, Math.max(0.45, r + (rnd() - 0.5) * 0.5)); return 0.012 + far * Math.sin((Math.PI * i) / (n - 1)) ** 0.55 * r; }), edge = up ? 0.115 : high - (o.cornice ? 0.125 : 0.002);
+    bare(D, x, edge, half + 0.03, deep.map((d) => d + 0.026), 0.004, o.wall.layer.startsWith('paper') ? look('plain', 0.62, 0.57, 0.46) : shaded(o.wall, 1.2), up); bare(D, x, edge, half, deep, 0.0065, UNDER[o.under], up);
+  }
 }
 
 /** Lights that have not worked since 2019, set out over a room, and the ceiling round them. */

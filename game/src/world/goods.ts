@@ -21,7 +21,7 @@ export const STOCK: Record<Stock, { goods: Good[]; full: number; gap: number }> 
   pets: { full: 0.5, gap: 0.6, goods: [...bags(0.36, 0.13, 'bag_dog', 'bag_coal'), ...boxes(0.17, 0.06, 'box_dog')] },
   drug: { full: 0.42, gap: 0.27, goods: [...boxes(0.095, 0.035, 'med_aspirin', 'med_cold', 'med_bands', 'med_vit', 'med_gauze', 'med_drops'), ...cans(0.055, 'med_rx'), ...boxes(0.18, 0.09, 'pack_tissue')] },
   hardware: { full: 0.55, gap: 0.33, goods: [...boxes(0.13, 0.07, 'nails_a', 'nails_b'), ...boxes(0.075, 0.07, 'bulb'), ...boxes(0.06, 0.03, 'cells_d'), ...cans(0.12, 'paint_white')] },
-  paint: { full: 0.62, gap: 0.31, goods: cans(0.17, 'paint_white', 'paint_red', 'paint_green') },
+  paint: { full: 0.62, gap: 0.31, goods: cans(0.17, 'paint_white', 'paint_red', 'paint_white', 'paint_green') },
   auto: { full: 0.52, gap: 0.33, goods: [...boxes(0.115, 0.06, 'oil'), ...boxes(0.14, 0.08, 'coolant'), ...boxes(0.06, 0.03, 'cells_d')] },
   seed: { full: 0.62, gap: 0.26, goods: (['seed_corn', 'seed_beet', 'seed_tomato', 'seed_squash'] as Pic[]).map((i) => good(i, 'flat', 0.09, 0.05)) },
   shoes: { full: 0.62, gap: 0.37, goods: [good('shoe_end', 'end', 0.2, 0.31)] },
@@ -73,7 +73,7 @@ export function fillShelf(k: Kit, stock: Stock, x0: number, x1: number, y: numbe
   const all = STOCK[stock].goods.filter((g) => g.h < high - 0.015 && g.d < z1 - z0 + 0.03); if (!all.length) return;
   let x = x0 + 0.015 + rnd() * 0.05, g = all[Math.floor(rnd() * all.length)];
   while (x < x1 - 0.05) {
-    if (rnd() < 0.75) g = all[Math.floor(rnd() * all.length)]; const row = g.as === 'row', step = g.w + (row ? 0 : g.as === 'can' ? 0.006 : 0.012), n = row ? 1 : 2 + Math.floor(rnd() * 5), deep = z1 - z0 - g.d;
+    if (rnd() < 0.75) g = all[Math.floor(rnd() * all.length)]; const row = g.as === 'row', step = g.w + (row ? 0 : g.as === 'can' ? 0.006 : 0.012), n = row ? 1 : g.w > 0.15 && g.as === 'can' ? 1 + Math.floor(rnd() * 3) : 2 + Math.floor(rnd() * 5), deep = z1 - z0 - g.d;
     if (rnd() > full) { x += n * step * (0.7 + rnd() * 0.6) + (row ? -rnd() * 0.5 : 0); continue; }
     const up = g.as === 'end' ? Math.max(1, Math.floor((high - 0.02) / g.h)) : g.as === 'can' && g.h * 2 < high - 0.02 && rnd() < 0.45 ? 2 : 1, push = rnd() * deep * 0.5;
     for (let i = 0; i < n; i++, x += step) {

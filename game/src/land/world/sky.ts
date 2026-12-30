@@ -244,7 +244,7 @@ export function createSky(scene: Scene, renderer: WebGPURenderer, tier: Tier, te
   const envSun = new Vector3(0, -1, 0); // the sun the environment was last rendered for
   let sinceEnv = Infinity;
   scene.environment = env.texture;
-  scene.environmentNode = (pmremTexture(env.texture) as unknown as Node<'vec3'>).mul(indoors.share); // less of it in a room
+  scene.environmentNode = indoors.sky(pmremTexture(env.texture) as unknown as Node<'vec3'>); // less of it in a room
   scene.environmentIntensity = ENV_DAY;
 
   // ---------- fog: aerial perspective, glowing towards the key light, and dawn mist hugging the water ----------
