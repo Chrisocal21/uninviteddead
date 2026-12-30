@@ -393,11 +393,20 @@ export class VegetationTiles {
             const copy = new Mesh(g, mesh.material); copy.castShadow = copy.receiveShadow = true; copy.frustumCulled = false; copy.layers.set(NEAR_LAYER); object.add(copy);
           }
         }
+        if (!this.cut.some((c) => c.data === data && c.s === s)) this.cut.push({ data, s, y: data[s + 1], size: data[s + 4] });
         data[s + 1] -= 300; this.splitPos.set(Infinity, 0, 0); this.since = Infinity; // drawn again without it on the next update
         return { object, height };
       }
     }
     return null;
+  }
+
+  /** Trees that were taken out: how high they stood, and how big they were. */
+  private readonly cut: { data: Float32Array; s: number; y: number; size: number }[] = [];
+  /** One that was taken out grows there again, `k` of its full size (Uninvited Dead). 0: not to be seen yet. */
+  grow(x: number, z: number, k: number): boolean {
+    const c = this.cut.find(({ data, s }) => Math.abs(data[s] - x) < 0.06 && Math.abs(data[s + 2] - z) < 0.06); if (!c) return false;
+    c.data[c.s + 1] = k > 0 ? c.y : c.y - 300; if (k > 0) c.data[c.s + 4] = c.size * k; this.splitPos.set(Infinity, 0, 0); this.since = Infinity; return true;
   }
 
   /** Hand a refilled bucket to its mesh: a new buffer if it grew, else just the filled range; the bounds; the count. */

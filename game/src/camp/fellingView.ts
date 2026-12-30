@@ -5,7 +5,7 @@ import { STUB, over } from './felling';
 
 type Spot = { x: number; y: number; z: number; r: number };
 const MANY = 300;
-export type Down = Spot & { dir: Pt; high: number; /** Seconds since it went. */ t: number; /** How far over it ends up (radians): the ground is not level. */ flat: number; logs: number; branches: number; object: Object3D; landed: boolean };
+export type Down = Spot & { dir: Pt; high: number; /** Seconds since it went. */ t: number; /** How far over it ends up (radians): the ground is not level. */ flat: number; logs: number; branches: number; /** Against full grown. */ size: number; object: Object3D; landed: boolean };
 
 export function createFelling() {
   const object = new Group(), bark = new InstancedMesh(new CylinderGeometry(0.92, 1.18, 1, 14, 1, true), new MeshStandardNodeMaterial({ color: '#3d3128', roughness: 1 }), MANY), wood = new InstancedMesh(new CylinderGeometry(0.92, 0.92, 0.02, 14), new MeshStandardNodeMaterial({ color: '#a98a5e', roughness: 0.95 }), MANY);

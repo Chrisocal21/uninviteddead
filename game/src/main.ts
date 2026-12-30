@@ -19,7 +19,7 @@ import { GOODS, RECIPES as DISHES, cardIn, dishAt, goodOf, goodText, portions, p
 import { createPan } from './hud/pan';
 import { createCookPage, createHalves } from './menu/cooking';
 import { RECIPES, RECIPE_IDS, canCraft, craft, type Recipe as Handmade, type RecipeId } from './camp/craft';
-import { LYING, STUB, STUMP, FALLS, chops, felled, logsIn, stumpKey, treeKey, under } from './camp/felling';
+import { LYING, REGROWS, SHOWS, STUB, STUMP, FALLS, chops, felled, grownTo, stumpKey, treeKey, under, woodIn } from './camp/felling';
 import { createFelling, type Down } from './camp/fellingView';
 import { HANDFULS, bears, berryKey } from './camp/berries';
 import { createBerries } from './camp/berriesView';
@@ -1077,12 +1077,32 @@ async function main() {
   const pluck = (b: Pt) => { const got = HANDFULS - pack.add({ id: 'berries', n: HANDFULS }); if (!got) return say2('Your pack is full'); picked.set(berryKey(b), land.clock.hours + 2 * GROWS); berries.show(player); noise('pick'); did('berries'); say2(`Picked: ${told({ id: 'berries', n: got })}`); };
   /** Trees you cut down: the stumps, what is coming down or lying there, and how often you have hit one. */
   const felling = createFelling(), stumps: { x: number; y: number; z: number; r: number }[] = [], downed_: Down[] = [], cuts = new Map<string, number>(); scene.add(felling.object);
-  for (const t of felled(picked.keys())) { const got = land.fell(t.x, t.z, t.clear ? 0 : STUB, false); if (got && !t.clear) stumps.push({ x: t.x, y: valley.heightAt(t.x, t.z), z: t.z, r: got.r }); } felling.stumps(stumps);
+  /** The ones on their way back: `k` is how big they are again. In a save from before, they start now. */
+  const regrowing = new Map<string, Pt & { k: number }>();
+  for (const t of felled(picked.keys())) {
+    const key = treeKey(t), full = picked.get(key)!; if (!t.clear && full <= land.clock.hours) { picked.delete(key); continue; }
+    const got = land.fell(t.x, t.z, t.clear ? 0 : STUB, false); if (!got || t.clear) continue; if (full >= 1e9) picked.set(key, land.clock.hours + REGROWS);
+    regrowing.set(key, { x: t.x, z: t.z, k: 0 }); stumps.push({ x: t.x, y: valley.heightAt(t.x, t.z), z: t.z, r: got.r });
+  }
+  felling.stumps(stumps);
+  const noStump = (t: Pt) => { const i = stumps.findIndex((s) => Math.hypot(s.x - t.x, s.z - t.z) < 0.1); if (i >= 0) stumps.splice(i, 1); };
+  /** Nothing comes up through your floor, your fire or your truck, or right where you stand. */
+  const inTheWay = (t: Pt) => { const near = (all: readonly Pt[], far: number) => all.some((p) => Math.hypot(p.x - t.x, p.z - t.z) < far); return near(built!.all, 2.6) || near(placed_, 1.6) || near(boxes, 1.4) || near(rolls, 1.8) || near(fires, 2.4) || near(trucks.map((q) => q.car), 3.2) || near([player, friend.walker], 1.2) || (!!power.g && near([power.g], 1.6)); };
+  /** Once an hour, all of them grow a little. */
+  const regrow = () => {
+    const now = land.clock.hours; let shown = false;
+    for (const [key, t] of regrowing) {
+      const k = grownTo((picked.get(key) ?? 0) - now); if (Math.abs(k - t.k) < 1e-3) continue;
+      if (t.k === 0 && inTheWay(t)) { picked.set(key, now + REGROWS - SHOWS + 6); continue; } // it waits until there is room
+      if (t.k === 0) { noStump(t); shown = true; } t.k = k; land.grow(t.x, t.z, k, STUB); if (k >= 1) { regrowing.delete(key); picked.delete(key); }
+    }
+    if (shown) felling.stumps(stumps);
+  };
   /** How far over one ends up that falls this way (rad): the ground is not level. */
   const flatTo = (t: Pt & { y: number }, dir: Pt, high: number) => { const far = high * 0.7; return Math.PI / 2 - Math.atan2(valley.heightAt(t.x + dir.x * far, t.z + dir.z * far) - t.y - STUB * 0.5, far); };
   /** The ones you left lying lie there still. */
-  for (const t of saved?.trunks ?? []) { const got = land.fell(t.x, t.z, STUB, true); if (!got?.object) continue; const y = valley.heightAt(t.x, t.z), dir = { x: Math.sin(t.way), z: Math.cos(t.way) }, d: Down = { x: t.x, y, z: t.z, r: got.r, dir, high: got.height, t: FALLS + 1, flat: flatTo({ ...t, y }, dir, got.height), logs: t.logs, branches: t.branches, object: got.object, landed: true }; felling.lay(d); downed_.push(d); stumps.push({ x: t.x, y, z: t.z, r: got.r }); } if (downed_.length) { felling.update(downed_); felling.stumps(stumps); }
-  const takeDown = (d: Down) => { felling.clear(d); downed_.splice(downed_.indexOf(d), 1); picked.set(treeKey(d), 1e9); };
+  for (const t of saved?.trunks ?? []) { if (t.size && land.fell(t.x, t.z, STUB, false)) land.grow(t.x, t.z, t.size, STUB); const got = land.fell(t.x, t.z, STUB, true); if (!got?.object) continue; const y = valley.heightAt(t.x, t.z), dir = { x: Math.sin(t.way), z: Math.cos(t.way) }, d: Down = { x: t.x, y, z: t.z, r: got.r, dir, high: got.height, t: FALLS + 1, flat: flatTo({ ...t, y }, dir, got.height), logs: t.logs, branches: t.branches, size: t.size ?? 1, object: got.object, landed: true }; felling.lay(d); downed_.push(d); stumps.push({ x: t.x, y, z: t.z, r: got.r }); } if (downed_.length) { felling.update(downed_); felling.stumps(stumps); }
+  const takeDown = (d: Down) => { felling.clear(d); downed_.splice(downed_.indexOf(d), 1); if (picked.get(stumpKey(d)) !== undefined) return; picked.set(treeKey(d), land.clock.hours + REGROWS); regrowing.set(treeKey(d), { x: d.x, z: d.z, k: 0 }); };
   /** The hatchet lands in a tree, or in a stump you left. False with neither in front of you. */
   /** Is there a tree before you to swing at? */
   const atWood = () => { const at = { x: camera.position.x, z: camera.position.z, yaw: player.yaw }; return valley.trunksNear(at.x, at.z, 1.5).some((k) => facing(at, k, 4, 0.75) !== null); };
@@ -1090,17 +1110,17 @@ async function main() {
     if (arms.id !== 'hatchet') return false;
     const at = { x: camera.position.x, z: camera.position.z, yaw: player.yaw }, t = valley.trunksNear(at.x, at.z, 1.5).filter((k) => facing(at, k, 4, 0.75) !== null && (k.top === Infinity || picked.has(treeKey(k)))).sort((a, b) => Math.hypot(a.x - at.x, a.z - at.z) - a.r - Math.hypot(b.x - at.x, b.z - at.z) + b.r)[0]; if (!t) return false;
     const stump = t.top !== Infinity, key = stump ? stumpKey(t) : treeKey(t), n = (cuts.get(key) ?? 0) + 1, need = stump ? STUMP : chops(t.r); cuts.set(key, n); sounds.crack(0.35 + 0.1 * Math.random()); feel.kick(0.012, -0.02);
-    if (n < need) { if (n === 1 || n === Math.ceil(need / 2)) say2(stump ? 'The stump is coming loose' : n === 1 ? `This one takes about ${need} hits` : 'Halfway through'); return true; }
+    if (n < need) { if (n === 1 || n === Math.ceil(need / 2)) say2(stump ? 'The stump is coming loose' : n === 1 ? `${regrowing.has(key) ? 'Still growing, so there is less wood in it' : 'This one'}${regrowing.has(key) ? `. About ${need} hits` : ` takes about ${need} hits`}` : 'Halfway through'); return true; }
     cuts.delete(key);
-    if (stump) { picked.set(key, 1e9); land.fell(t.x, t.z, 0, false); stumps.splice(stumps.findIndex((s) => Math.hypot(s.x - t.x, s.z - t.z) < 0.1), 1); felling.stumps(stumps); pack.add({ id: 'branch', n: 1 }); say2('The stump is out'); return true; }
+    if (stump) { picked.set(key, 1e9); picked.set(treeKey(t), 1e9); regrowing.delete(treeKey(t)); land.fell(t.x, t.z, 0, false); stumps.splice(stumps.findIndex((s) => Math.hypot(s.x - t.x, s.z - t.z) < 0.1), 1); felling.stumps(stumps); pack.add({ id: 'branch', n: 1 }); say2('The stump is out. Nothing grows back here'); return true; }
     if (topple(t, at)) did('tree'); return true;
   };
   /** A tree goes, away from whoever cut it. */
   const topple = (t: Pt & { r: number }, at: Pt): Down | null => {
-    const y = valley.heightAt(t.x, t.z), got = land.fell(t.x, t.z, STUB, true); if (!got) return null;
+    const y = valley.heightAt(t.x, t.z), got = land.fell(t.x, t.z, STUB, true), size = regrowing.get(treeKey(t))?.k ?? 1; if (!got) return null; regrowing.delete(treeKey(t)); picked.delete(treeKey(t));
     const L = Math.hypot(t.x - at.x, t.z - at.z) || 1, dir = { x: (t.x - at.x) / L, z: (t.z - at.z) / L }, flat = flatTo({ x: t.x, y, z: t.z }, dir, got.height);
     while (downed_.length >= LYING) takeDown(downed_[0]);
-    const d: Down = { x: t.x, y, z: t.z, r: t.r, dir, high: got.height, t: 0, flat, logs: logsIn(t.r, got.height), branches: 4, object: got.object!, landed: false }; felling.lay(d); downed_.push(d); felling.update(downed_);
+    const d: Down = { x: t.x, y, z: t.z, r: t.r, dir, high: got.height, t: 0, flat, ...woodIn(t.r, got.height, size), size, object: got.object!, landed: false }; felling.lay(d); downed_.push(d); felling.update(downed_);
     stumps.push({ x: t.x, y, z: t.z, r: t.r }); felling.stumps(stumps); sounds.crack(1); setTimeout(() => sounds.crack(0.7), 420); return d;
   };
   /** The one lying next to you, also from behind its stump, where you stood to cut it. */
@@ -1219,7 +1239,7 @@ async function main() {
   /** Everything as it is now. */
   const all_ = (home: Spot): Save => {
     for (const [k, until] of picked) if (until <= land.clock.hours) picked.delete(k);
-    return { v: 1, place: HERE, away: saved?.away ?? {}, hours: land.clock.hours, home, health, food: needs.food, water: needs.water, energy: needs.energy, rested: needs.rested, goods: { full: needs.full, warm: needs.warm, strong: needs.strong }, recipes: [...recipes_], pack: pack.stacks, held: arms.id, ammo: arms.ammo, pump: true, ...(rack.kept ? { fitted: rack.kept } : {}), phone: charge, sick: needs.sick, done: [...done_], hordes, beds: beds.map(({ wet, crop, grown }) => ({ wet, crop, grown })), rolls, fires, ...(dishes.length ? { dishes } : {}), ...(downed_.length ? { trunks: downed_.map((d) => ({ x: d.x, z: d.z, way: Math.atan2(d.dir.x, d.dir.z), logs: d.logs, branches: d.branches })) } : {}), looked: Object.fromEntries(looked), picked: Object.fromEntries(picked), cars: trucks.map((t) => t.car), laid, who, friend: friend.keep(), tier: raid.tier, doors: Object.fromEntries(doors.map((o) => [o.key, o.open])), ways: keepWays(ways), stood: raid.stood, level, bags, homes: keepHomes(homes), ...(power.g ? { power: { ...power.g, place: HERE } } : saved?.power ? { power: saved.power } : {}), built: packPieces(built!.all), plans: packPieces(built!.plans), houses: built!.town(), boxes: keepBoxes(boxes), things: keepThings(placed_) };
+    return { v: 1, place: HERE, away: saved?.away ?? {}, hours: land.clock.hours, home, health, food: needs.food, water: needs.water, energy: needs.energy, rested: needs.rested, goods: { full: needs.full, warm: needs.warm, strong: needs.strong }, recipes: [...recipes_], pack: pack.stacks, held: arms.id, ammo: arms.ammo, pump: true, ...(rack.kept ? { fitted: rack.kept } : {}), phone: charge, sick: needs.sick, done: [...done_], hordes, beds: beds.map(({ wet, crop, grown }) => ({ wet, crop, grown })), rolls, fires, ...(dishes.length ? { dishes } : {}), ...(downed_.length ? { trunks: downed_.map((d) => ({ x: d.x, z: d.z, way: Math.atan2(d.dir.x, d.dir.z), logs: d.logs, branches: d.branches, ...(d.size < 1 ? { size: d.size } : {}) })) } : {}), looked: Object.fromEntries(looked), picked: Object.fromEntries(picked), cars: trucks.map((t) => t.car), laid, who, friend: friend.keep(), tier: raid.tier, doors: Object.fromEntries(doors.map((o) => [o.key, o.open])), ways: keepWays(ways), stood: raid.stood, level, bags, homes: keepHomes(homes), ...(power.g ? { power: { ...power.g, place: HERE } } : saved?.power ? { power: saved.power } : {}), built: packPieces(built!.all), plans: packPieces(built!.plans), houses: built!.town(), boxes: keepBoxes(boxes), things: keepThings(placed_) };
   };
   /** The game keeps itself at sunset before a horde, and once it is over, so closing the page in between takes you back to sunset and never to half a horde. You go on from where you stand; where you wake up stays the same. */
   let owed = false;
@@ -1314,7 +1334,7 @@ async function main() {
     if (mine_() && spotBy(insides, player)) return { hint: `${key} to open your storage`, act: () => openUp('house') };
     const sit_ = seatHere(); if (sit_) return { hint: `${key} to ${sit_.say}`, now: true, act: () => { sit_.act(); } };
     const face = pointedAt(placed_.filter((p) => furn(p.id).does === 'clock'), eye_(), ahead_(), 3.5); if (face && (cast(eye_(), ahead_(), face.t, world)?.distance ?? Infinity) > face.t - 0.14) return { hint: `The clock says ${clockText(land.clock.hour)}` };
-    const wet = atWater(); if (wet) return wet; const trunk = trunkBy(); if (trunk) return { hint: `${key} to cut it up. ${trunk.logs} log${trunk.logs > 1 ? 's' : ''} in it`, act: () => cutUp(trunk) };
+    const wet = atWater(); if (wet) return wet; const trunk = trunkBy(); if (trunk) return { hint: `${key} to cut it up. ${trunk.logs ? `${trunk.logs} log${trunk.logs > 1 ? 's' : ''} in it` : 'Only branches in it'}`, act: () => cutUp(trunk) };
     const apart_ = apartHint(); if (apart_) return apart_;
     if (deckAt(player.x, player.z, player.y) > -Infinity || insideAt(player.x, player.z)) return null;
     const tree = valley.trunksNear(player.x, player.z, 1.1).find((t) => t.top === Infinity && !bareNow(t) && facing(player, t, 4) !== null);
@@ -1415,7 +1435,8 @@ async function main() {
     const { name } = CROPS[b.crop!];
     return job === 'pick' ? `${key} to pick the ${name}` : job === 'water' ? `${key} to water the ${name}` : `${name[0].toUpperCase()}${name.slice(1)}, about ${hoursLeft(b)} hours to go`;
   };
-  const growing = (slept = false) => { const now = land.clock.hours; for (const b of beds) pass(b, now - hours); needs.pass((now - hours) * hard().needs, slept); hours = now; for (const [c, until] of lit) if (now > until) { lit.delete(c); camps.burn(c, false); } };
+  let grew_ = -1;
+  const growing = (slept = false) => { const now = land.clock.hours; for (const b of beds) pass(b, now - hours); needs.pass((now - hours) * hard().needs, slept); hours = now; if (Math.floor(now) !== grew_) { grew_ = Math.floor(now); regrow(); } for (const [c, until] of lit) if (now > until) { lit.delete(c); camps.burn(c, false); } };
   /** Nights until the horde, and none tonight once you got through it. */
   const eve = () => { const n = nightOf(land.clock.hours); return until(n) || (n <= raid.stood ? 5 : 0); };
   const boarded = () => Math.max(0, ...[...waysIn.values()].map((all) => all.reduce((n, w) => n + w.boards, 0)));

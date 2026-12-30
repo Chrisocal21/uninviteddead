@@ -124,6 +124,8 @@ export type Landscape = {
   wear(place: Bare, on: boolean): void;
   /** Take away the tree that stands here, for good (Uninvited Dead): nothing left but its stump, `stub` high, or not even that. `keep`: hand it over, to be moved. */
   fell(x: number, z: number, stub: number, keep: boolean): { object: Object3D | null; height: number; r: number } | null;
+  /** A tree that was felled grows there again, `k` of its full size: no more than its stump at 0. */
+  grow(x: number, z: number, k: number, stub: number): void;
   /** Draw the frame. */
   render(): void;
   /** Match the canvas's size on the page. Call when it changes. */
@@ -348,14 +350,21 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
     }
   };
 
+  const stood: { k: Float32Array; i: number; x: number; z: number; r: number; top: number }[] = [];
   const fell = (x: number, z: number, stub: number, keep: boolean) => {
     const got = veg.fell(x, z, keep); let r = 0; if (got) far.hide(x, z);
-    for (const { trunks: k } of data.tiles) for (let i = 0; i < k.length; i += TRUNK_STRIDE) if (Math.abs(k[i] - x) < 0.06 && Math.abs(k[i + 1] - z) < 0.06) { r = k[i + 2]; if (stub > 0) k[i + 3] = valley.heightAt(x, z) + stub; else k[i] = k[i + 1] = 1e6; }
+    for (const { trunks: k } of data.tiles) for (let i = 0; i < k.length; i += TRUNK_STRIDE) if (Math.abs(k[i] - x) < 0.06 && Math.abs(k[i + 1] - z) < 0.06) {
+      r = k[i + 2]; if (!stood.some((t) => t.k === k && t.i === i)) stood.push({ k, i, x: k[i], z: k[i + 1], r, top: k[i + 3] }); if (stub > 0) k[i + 3] = valley.heightAt(x, z) + stub; else k[i] = k[i + 1] = 1e6;
+    }
     return got && { ...got, r };
+  };
+  const grow = (x: number, z: number, size: number, stub: number) => {
+    if (!veg.grow(x, z, size)) return; far.grow(x, z, size);
+    for (const t of stood) if (Math.abs(t.x - x) < 0.06 && Math.abs(t.z - z) < 0.06) { t.k[t.i] = t.x; t.k[t.i + 1] = t.z; t.k[t.i + 2] = size > 0 ? t.r * size : t.r; t.k[t.i + 3] = size > 0 ? t.top : valley.heightAt(x, z) + stub; }
   };
 
   return {
-    fell, wear, lamp, beam, indoors, renderer, backend, post, scene, camera, valley, data, clock, layout, tier, cached, wind, plantLight: plants.light, update, resize,
+    fell, grow, wear, lamp, beam, indoors, renderer, backend, post, scene, camera, valley, data, clock, layout, tier, cached, wind, plantLight: plants.light, update, resize,
     render() {
       placeShown(scene);
       scene.matrixWorldAutoUpdate = false; // done: three need not do it again for every pass
