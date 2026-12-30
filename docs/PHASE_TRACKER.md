@@ -18,10 +18,12 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 He asked for this list so the work can go on without him. It counts as his go: do not wait for him to try the game or to say yes to a step. Work down it in order, and change the State column with every push, so he can see from anywhere how far it is.
 
+**What is happening right now** is in [DAY_LOG.md](DAY_LOG.md), written while it happens.
+
 | Step | What | Starts at the latest | State |
 |---|---|---|---|
-| 1 | Make it safe, and measure | 0:00 | waiting |
-| 2 | Speed | 0:30 | waiting |
+| 1 | Make it safe, and measure | 0:00 | done `[claude]`: six branches on GitHub, 14 rows in the speed log |
+| 2 | Speed | 0:30 | working on it `[claude]` |
 | 3 | Weapon parts | 2:00 | waiting |
 | 4 | Roads | 2:45 | waiting |
 | 5 | Buildings that sit in the land | 3:30 | waiting |
@@ -87,16 +89,16 @@ He asked for this list so the work can go on without him. It counts as his go: d
 2. **What is still half done.** The table says what is missing.
 3. **Then the next big ones:** cooking you can watch (H.21, H.30), the first trader (5.8), and more houses to go into: 12 to 15 in Concrete and 6 to 8 in Rockport (M.3, stage 2).
 
-**Half done, and only on Chris's laptop, not on GitHub**
+**Half done, each on its own branch on GitHub**
 
-| What | Task | State | Local branch |
+| What | Task | State | Branch |
 |---|---|---|---|
-| Speed, second part: what did not change skips its work | G.1 | Works, and was checked side by side. Missing: the numbers on the strong graphics card and a second tour through the towns | `worktree-agent-a61c98a222c7c8ce6` |
-| Weapon parts, and a Weapons tab to put them on | H.1c | 28 parts show on the weapons. Tests and build have not run on it, and the tab has three small faults | `worktree-agent-ac5b3c615ee51c702` |
-| Buildings that sit in the land and not on blocks of concrete | M.3 | 8 tests fail. **Do not merge** | `worktree-agent-a4955abdee9bf87f4` |
-| New trees with real bark and branches | M.2 | Seen on its own test page only. Thin crowns, white specks, too green | `worktree-agent-ab29c92e0062da5e0` |
-| Roads: old asphalt, broken edges, gravel | M.3 | Never run in the game | `worktree-agent-acbd8f8a8008acb95` |
-| Parked cars, made anew | M.3 | Only the first part of the tool that will draw them | `worktree-agent-a19b5b6b9480668f6` |
+| Speed, second part: what did not change skips its work | G.1 | Works, and was checked side by side. Missing: the numbers on the strong graphics card and a second tour through the towns | `wip/speed` |
+| Weapon parts, and a Weapons tab to put them on | H.1c | 28 parts show on the weapons. Tests and build have not run on it, and the tab has three small faults | `wip/weapon-parts` |
+| Buildings that sit in the land and not on blocks of concrete | M.3 | 8 tests fail. **Do not merge** | `wip/buildings-in-land` |
+| New trees with real bark and branches | M.2 | Seen on its own test page only. Thin crowns, white specks, too green | `wip/trees` |
+| Roads: old asphalt, broken edges, gravel | M.3 | Never run in the game | `wip/roads` |
+| Parked cars, made anew | M.3 | Only the first part of the tool that will draw them | `wip/cars` |
 
 These began about 40 commits ago. For each: bring the newest `main` into it, finish it, check it, look at it in the game, and only then put it on `main`.
 
