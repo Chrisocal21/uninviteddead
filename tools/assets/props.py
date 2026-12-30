@@ -1,8 +1,10 @@
 """The small and middling things in rooms and streets: one file of shapes, and pictures that go into the same stack as the building photos.
 Every thing is thinned out, stands on 0 (or hangs from 0, or has its back at 0) with its front to +z, and its pictures become a tile on a sheet.
 
-1. blender -b --factory-startup -P props.py -- shapes <Poly Haven models> <game/public/assets/props> <work folder>
-2. python props.py pack <Poly Haven models> <game/public/assets/props> <work folder> <game/public/assets/buildings/photos> <game/src/world/props.json>
+1. blender -b --factory-startup -P props.py -- shapes <Poly Haven models> <game/public/assets/props> <work folder> [only these, with commas]
+2. python made.py <Poly Haven models> <sign fonts> <work folder> [only these, with commas]      (what no scan is good enough for: tires)
+3. blender -b --factory-startup -P props.py -- shade <work folder> [only these, with commas]      (how much of the sky each corner sees)
+4. python props.py pack <Poly Haven models> <game/public/assets/props> <work folder> <game/public/assets/buildings/photos> <game/src/world/props.json>
 
 The models are CC0 from Poly Haven, and a few that the game already had (see game/public/assets/CREDITS.md)."""
 import json, os, struct, sys
@@ -32,7 +34,7 @@ THINGS = {
     'cabinet_painted': ('painted_wooden_cabinet', 900, 1, STAND, None, 0), 'chair_painted': ('painted_wooden_chair_01', 700, .5, STAND, None, 0),
     # the game's own, from before
     'plant': ('@potted_plant', 1500, .5, STAND, None, 0), 'chair_lounge': ('@chair_lounge', 1300, .5, STAND, None, 0), 'box': ('@cardboard_box', 300, .5, STAND, None, 0), 'drum_blue': ('@drum_blue', 400, .25, STAND, None, 0), 'drum_green': ('@drum_green', 400, .25, STAND, None, 0),
-    'tires': ('@tire_stack', 800, .25, STAND, None, 0), 'desk_lamp': ('@desk_lamp', 700, .25, STAND, None, 0), 'boombox': ('@boombox', 700, .5, STAND, None, 0), 'wall_clock': ('@wall_clock', 400, .25, FLAT, None, 0), 'dartboard': ('@dartboard', 400, .25, FLAT, None, 0),
+    'desk_lamp': ('@desk_lamp', 700, .25, STAND, None, 0), 'boombox': ('@boombox', 700, .5, STAND, None, 0), 'wall_clock': ('@wall_clock', 400, .25, FLAT, None, 0), 'dartboard': ('@dartboard', 400, .25, FLAT, None, 0),
     'toolbox': ('@toolbox_metal', 600, .25, STAND, None, 0), 'vice': ('@bench_vice', 700, .25, STAND, None, 0),
 }
 
@@ -112,6 +114,28 @@ def shapes(models, own, work, only=None):
         print('MADE', name, len(tri), [round(float(v), 2) for v in (hi - lo)], flush=True)
 
 
+def shade(work, only=None):
+    """How much of the sky every corner sees (0 to 1), past the thing itself and the ground or wall it stands at: hollows and undersides are dark, though the game's sky light goes through everything."""
+    import numpy as np
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    k = np.arange(72) + .5; up, a = np.sqrt(1 - k / 72), k * 2.39996; fan = np.stack([np.sqrt(1 - up ** 2) * np.cos(a), np.sqrt(1 - up ** 2) * np.sin(a), up], 1); FAR = .7
+    for f in sorted(os.listdir(work)):
+        name = f[:-4]
+        if not f.endswith('.npz') or only and name not in only: continue
+        z = dict(np.load(f'{work}/{f}')); pos, nor = z['pos'].astype(float), z['nor'].astype(float); put = THINGS[name][3] if name in THINGS else STAND; tree = BVHTree.FromPolygons([Vector(p) for p in pos], np.arange(len(pos)).reshape(-1, 3).tolist())
+        rows, back = np.unique(np.concatenate([pos.round(5), nor.round(2)], 1), axis=0, return_inverse=True); out = np.ones(len(rows))
+        for i, (px, py, pz, nx, ny, nz) in enumerate(rows):
+            n = np.array([nx, ny, nz]); n /= np.linalg.norm(n) + 1e-9; t = np.cross(n, [0, 1, 0] if abs(n[1]) < .9 else [1, 0, 0]); t /= np.linalg.norm(t); d = fan @ np.stack([t, np.cross(n, t), n]); at = Vector((px, py, pz) + n * .0035); lost = 0
+            for v in d:
+                far = tree.ray_cast(at, Vector(v), FAR)[3]; m = FAR if far is None else far
+                if put == STAND and v[1] < -1e-3: m = min(m, max(py, 0) / -v[1] + .004)
+                if put == FLAT and v[2] < -1e-3: m = min(m, max(pz, 0) / -v[2] + .004)
+                lost += (1 - m / FAR) ** .7
+            out[i] = 1 - lost / len(d)
+        z['ao'] = out[back.reshape(-1)]; np.savez(f'{work}/{f}', **z); print('SHADED', name, len(rows), round(float(out.mean()), 2), flush=True)
+
+
 def pictures(path):
     """The pictures of each material: color, relief (OpenGL), and shade, roughness and metal in one."""
     import io
@@ -132,15 +156,20 @@ def pictures(path):
 def pack(models, own, work, photos, listed):
     import numpy as np
     from PIL import Image
+    from made import MADE
     PX = 1024; made = {}; tiles = []  # (share, key)
-    for name, (src, _, share, *_r) in THINGS.items():
-        z = np.load(f'{work}/{name}.npz'); made[name] = z
+    def key_of(name, label):  # which picture: a thing's own scan, another one ('scan|material'), or one made by script
+        return tuple(label.split('|')) if '|' in label else (THINGS[name][0], label) if name in THINGS else ('made', label)
+    for name in [*THINGS, *MADE]:
+        z = np.load(f'{work}/{name}.npz'); made[name] = z; share = THINGS[name][2] if name in THINGS else .5
         for i in sorted(set(z['mat'].tolist())):
-            key = (src, str(z['names'][i])); uv, pos = z['uv'][z['mat'] == i].reshape(-1, 3, 2), z['pos'][z['mat'] == i].reshape(-1, 3, 3); solid = lambda v: v if v.shape[2] == 3 else np.concatenate([v, 0 * v[..., :1]], 2); wide = lambda v: np.linalg.norm(np.cross(solid(v)[:, 1] - solid(v)[:, 0], solid(v)[:, 2] - solid(v)[:, 0]), axis=1).sum() / 2
-            size, fine = wide(pos), 512 * (wide(uv) / max(wide(pos), 1e-6)) ** .5; s = 1 if size > .1 and (uv.min() < -.02 or uv.max() > 1.02) else share  # a picture that repeats needs a sheet to itself
-            # no bigger than it has to be: this many dots to a metre on the smallest setting are enough
-            enough = 330 if name.startswith(('tin_', 'bleach', 'cleaner', 'spray', 'can_')) else 150 if size < 1 else 130 if size < 3 else 100
-            while s > .125 and (s < 1 or uv.max() <= 1.02 and uv.min() >= -.02) and fine * s / 2 >= enough: s /= 2
+            key = key_of(name, str(z['names'][i])); uv, pos = z['uv'][z['mat'] == i].reshape(-1, 3, 2), z['pos'][z['mat'] == i].reshape(-1, 3, 3); solid = lambda v: v if v.shape[2] == 3 else np.concatenate([v, 0 * v[..., :1]], 2); wide = lambda v: np.linalg.norm(np.cross(solid(v)[:, 1] - solid(v)[:, 0], solid(v)[:, 2] - solid(v)[:, 0]), axis=1).sum() / 2
+            if key[0] == 'made': s = Image.open(f'{work}/pictures/{key[1]}_color.png').size[0] / PX
+            else:
+                size, fine = wide(pos), 512 * (wide(uv) / max(wide(pos), 1e-6)) ** .5; s = 1 if size > .1 and (uv.min() < -.02 or uv.max() > 1.02) else share  # a picture that repeats needs a sheet to itself
+                # no bigger than it has to be: this many dots to a metre on the smallest setting are enough
+                enough = 330 if name.startswith(('tin_', 'bleach', 'cleaner', 'spray', 'can_')) else 150 if size < 1 else 130 if size < 3 else 100
+                while s > .125 and (s < 1 or uv.max() <= 1.02 and uv.min() >= -.02) and fine * s / 2 >= enough: s /= 2
             if key not in [k for _, k in tiles]: tiles.append((s, key))
             else: tiles[:] = [(max(t, s), k) if k == key else (t, k) for t, k in tiles]
     # biggest first, each sheet filled in quarters of quarters
@@ -152,6 +181,8 @@ def pack(models, own, work, photos, listed):
     for s, key in tiles: where[key] = (*take(s), s)
     color = np.zeros((len(sheets), PX, PX, 3), np.float32) + .3; relief = np.zeros((len(sheets), PX, PX, 3), np.float32) + np.array([.5, .5, .8], np.float32); got = {}
     for key, (n, x, y, s) in where.items():
+        if key[0] == 'made':  # drawn for this place, with their own room at the edges
+            px, X, Y = int(PX * s), int(x * PX), int(y * PX); color[n, Y:Y + px, X:X + px], relief[n, Y:Y + px, X:X + px] = (np.asarray(Image.open(f'{work}/pictures/{key[1]}_{k}.png').convert('RGB'), np.float32) / 255 for k in ('color', 'relief')); continue
         path = source(models, own, key[0]); got.setdefault(path, None); got[path] = got[path] or pictures(path); m = got[path].get(key[1]) or next(iter(got[path].values())); px = int(PX * s); X, Y = int(x * PX), int(y * PX)
         lin = lambda im: np.asarray(im.convert('RGB').resize((px, px), Image.LANCZOS), np.float32) / 255
         if m['color'] and key[1] in BLANK:  # a name that looks too much like a real one
@@ -169,22 +200,22 @@ def pack(models, own, work, photos, listed):
     for old in os.listdir(photos):
         if old.startswith('props'): os.remove(f'{photos}/{old}')
     for n in range(len(sheets)):
-        Image.fromarray((np.clip(color[n], 0, 1) * 255 + .5).astype(np.uint8)).save(f'{photos}/props{n + 1}.webp', quality=84, method=6); Image.fromarray((np.clip(relief[n], 0, 1) * 255 + .5).astype(np.uint8)).resize((512, 512), Image.LANCZOS).save(f'{photos}/props{n + 1}.jpg', quality=86)
-    # the shapes: places in 16 bits over the thing's own box, 8 bits for the way a corner looks, 16 bits for its place on the sheet
+        Image.fromarray((np.clip(color[n], 0, 1) * 255 + .5).astype(np.uint8)).save(f'{photos}/props{n + 1}.webp', quality=84, method=6); Image.fromarray((np.clip(relief[n], 0, 1) * 255 + .5).astype(np.uint8)).resize((512, 512), Image.LANCZOS).save(f'{photos}/props{n + 1}.jpg', quality=84, subsampling=0)  # all of its colors: they are slopes
+    # the shapes: places in 16 bits over the thing's own box, 16 bits for its place on the sheet, 8 bits each for the way a corner looks, its sheet and its shade
     out = bytearray(); things = {}
     for name, z in made.items():
-        src = THINGS[name][0]; pos, nor, uv, mat = z['pos'].astype(np.float64), z['nor'], z['uv'].astype(np.float64), z['mat']; lo, hi = pos.min(0), pos.max(0); u = np.zeros_like(uv); sheet = np.zeros(len(pos), np.int64)
+        pos, nor, uv, mat = z['pos'].astype(np.float64), z['nor'], z['uv'].astype(np.float64), z['mat']; lo, hi = pos.min(0), pos.max(0); u = np.zeros_like(uv); sheet = np.zeros(len(pos), np.int64); ao = np.clip(z['ao'], 0, 1); ao = .22 + .78 * ao if name in MADE else .45 + .55 * ao; dark = np.round(ao * 63) * 4 + 3  # a scan has some of it in its pictures
         for i in set(mat.tolist()):
-            n, x, y, s = where[(src, str(z['names'][i]))]; on = mat == i; e = 0 if s == 1 else 1.5 / PX; w = uv[on] if s == 1 else np.clip(uv[on], 0, 1)  # Blender's v runs up, like ours
+            key = key_of(name, str(z['names'][i])); n, x, y, s = where[key]; on = mat == i; e = 0 if s == 1 or key[0] == 'made' else 1.5 / PX; w = uv[on] if s == 1 else np.clip(uv[on], 0, 1)  # Blender's v runs up, like ours
             u[on] = np.stack([x + e + w[:, 0] * (s - 2 * e), 1 - (y + s) + e + w[:, 1] * (s - 2 * e)], 1); sheet[on] = n
         q = np.round((pos - lo) / np.maximum(hi - lo, 1e-9) * 65535).astype(np.uint16); nq = np.round(np.clip(nor, -1, 1) * 127).astype(np.int8); uq = np.round((u + 1) / 3 * 65535).astype(np.uint16)  # from -1 to 2
-        rows = np.concatenate([q.astype(np.int64), nq.astype(np.int64), uq.astype(np.int64), sheet[:, None]], 1); one, back = np.unique(rows, axis=0, return_inverse=True); back = back.reshape(-1)
+        rows = np.concatenate([q.astype(np.int64), nq.astype(np.int64), uq.astype(np.int64), sheet[:, None], dark.astype(np.int64)[:, None]], 1); one, back = np.unique(rows, axis=0, return_inverse=True); back = back.reshape(-1)
         # in the order the triangles use them
         order = np.full(len(one), -1); new = []
         for b in back:
             if order[b] < 0: order[b] = len(new); new.append(b)
         one = one[new]; idx = order[back].astype(np.uint16); at = len(out)
-        out += one[:, :3].astype(np.uint16).tobytes() + one[:, 6:8].astype(np.uint16).tobytes() + idx.tobytes() + one[:, 3:6].astype(np.int8).tobytes() + one[:, 8].astype(np.uint8).tobytes(); out += b'\0' * (-len(out) % 4)
+        out += one[:, :3].astype(np.uint16).tobytes() + one[:, 6:8].astype(np.uint16).tobytes() + idx.tobytes() + one[:, 3:6].astype(np.int8).tobytes() + one[:, 8].astype(np.uint8).tobytes() + one[:, 9].astype(np.uint8).tobytes(); out += b'\0' * (-len(out) % 4)
         things[name] = [at, len(one), len(idx), *[round(float(v), 4) for v in (*lo, *hi)]]
     open(f'{own}/things.bin', 'wb').write(out); json.dump({'sheets': len(sheets), 'things': things}, open(listed, 'w', newline='\n'), separators=(',', ':'))
     print(len(things), 'things on', len(sheets), 'sheets,', len(out) // 1024, 'KB of shapes,', sum(v[2] for v in things.values()) // 3, 'triangles')
@@ -192,4 +223,5 @@ def pack(models, own, work, photos, listed):
 
 a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 if a[0] == 'shapes': shapes(*a[1:4], set(a[4].split(',')) if len(a) > 4 else None)
+elif a[0] == 'shade': shade(a[1], set(a[2].split(',')) if len(a) > 2 else None)
 else: pack(*a[1:6])

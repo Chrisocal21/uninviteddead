@@ -18,7 +18,7 @@ export function thingsIn(file: ArrayBuffer): (n: ThingName) => Shape {
   return (name) => {
     const had = all.get(name); if (had) return had;
     const [at, n, m, x0, y0, z0, x1, y1, z1] = row(name), uv = at + n * 6, idx = uv + n * 4, nor = idx + m * 2;
-    const s: Shape = { n, pos: new Uint16Array(file, at, n * 3), uv: new Uint16Array(file, uv, n * 2), idx: new Uint16Array(file, idx, m), nor: new Int8Array(file, nor, n * 3), sheet: new Uint8Array(file, nor + n * 3, n), lo: [x0, y0, z0], by: [(x1 - x0) / 65535, (y1 - y0) / 65535, (z1 - z0) / 65535] };
+    const s: Shape = { n, pos: new Uint16Array(file, at, n * 3), uv: new Uint16Array(file, uv, n * 2), idx: new Uint16Array(file, idx, m), nor: new Int8Array(file, nor, n * 3), sheet: new Uint8Array(file, nor + n * 3, n), shade: new Uint8Array(file, nor + n * 4, n), lo: [x0, y0, z0], by: [(x1 - x0) / 65535, (y1 - y0) / 65535, (z1 - z0) / 65535] };
     all.set(name, s); return s;
   };
 }

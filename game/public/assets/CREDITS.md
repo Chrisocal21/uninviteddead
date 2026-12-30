@@ -68,6 +68,23 @@ Made by `tools/assets/walls.py`: the color picture (`<name>.webp`), and relief w
 - SIL Open Font License 1.1: Alfa Slab One, Oleo Script, Rye, Limelight, Stint Ultra Expanded, Sancreek, Graduate, Lobster Two, Vast Shadow, Bowlby One SC, Changa One, Anton, Carter One, Ranchers, Abril Fatface, Fugaz One, Chango, Bebas Neue, Caveat Brush, Kalam
 - Apache License 2.0: Permanent Marker, Special Elite
 
+## Things in rooms and streets (`props/things.bin`, `buildings/photos/props1` to `props23`)
+
+Made by `tools/assets/props.py`: every thing thinned out and set to its true size, all shapes in one file, all pictures on 23 shared sheets (color `.webp`, relief with roughness `.jpg`). 61 models from Poly Haven, all CC0, fetched 2026-12-29 at 1k, each on its own page at `https://polyhaven.com/a/<name>`:
+
+`BarberShopChair_01`, `barrel_stove`, `bleach_bottle`, `book_encyclopedia_set_01`, `can_rusted`, `CashRegister_01`, `ceiling_fan`, `compost_bags`, `dining_chair_02`, `drill_press_01`, `exterior_aircon_unit`, `fancy_picture_frame_01`, `fire_hydrant`, `GreenChair_01`, `hand_truck`, `hanging_industrial_lamp`, `long_life_food`, `mantel_clock_01`, `medical_box`, `metal_office_desk`, `metal_stool_01`, `metal_tool_chest`, `metal_trash_can`, `modern_arm_chair_01`, `modern_ceiling_lamp_01`, `mounted_fluorescent_lights`, `ornate_mirror_01`, `outdoor_table_chair_set_01`, `painted_wooden_bench`, `painted_wooden_cabinet`, `painted_wooden_chair_01`, `planter_box_01`, `planter_box_03`, `plastic_broom`, `plastic_crate_02`, `pot_enamel_01`, `propane_tank`, `Rockingchair_01`, `round_wooden_table_01`, `SchoolChair_01`, `SchoolDesk_01`, `small_wooden_table_01`, `spray_paint_bottles`, `standing_chalkboard_01`, `steel_frame_shelves_01`, `steel_frame_shelves_03`, `street_lamp_01`, `television_02`, `tool_cart`, `trashbag`, `utility_box_01`, `vintage_cabinet_01`, `vintage_microwave`, `vintage_oil_lamp`, `wheelchair_01`, `wicker_basket_01`, `wine_bottles_01`, `wooden_bookshelf_worn`, `wooden_crate_01`, `WoodenTable_01`, `worn_metal_rack`
+
+The potted plant, lounge chair, cardboard box, drums, desk lamp, boombox, wall clock, dartboard, toolbox and vice on the same sheets are the models in `props/` that the game already had (see the main `CREDITS.md`).
+
+The tires, the wheel and the rim are ours, made by `tools/assets/made.py`. Two photos went into them:
+
+| Name | Used for | Source asset | URL | Licence | Date |
+| --- | --- | --- | --- | --- | --- |
+| `tires`, `tire`, `tire_up`, `wheel` | the dirt on the rubber | Poly Haven, `old_tyre` | https://polyhaven.com/a/old_tyre | CC0 | 2026-12-29 |
+| `wheel`, `rim` | the rusty steel | Poly Haven, `rusted_wheel_rim_01` by John Hutcheson | https://polyhaven.com/a/rusted_wheel_rim_01 | CC0 | 2026-12-29 |
+
+The letters on the rubber are made up (a tire size and general words, no brand), drawn with Anton and Bebas Neue (SIL Open Font License 1.1, listed above; the font files are not in the game or in this repository).
+
 ## Ambient sound (`audio/`)
 
 Every recording is by Joseph Sardin on BigSoundBank (La Sonothèque), released under **CC0 1.0** ("CC0 (public domain): Free and
