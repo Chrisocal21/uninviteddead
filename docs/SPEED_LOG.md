@@ -68,3 +68,7 @@ Unless a row says otherwise: Chris's laptop, on the small graphics chip built in
 | Dec 30, 2026 | step 2 of Dec 30 | What did not change skips its work, and shorter stops at the start | WebGL | Rockport, Main Street | 69.3 | 44.2 | 100% | 121 | good, no errors |
 | Dec 30, 2026 | step 2 of Dec 30 | What did not change skips its work, and shorter stops at the start | WebGL | Rockport, Old Forest | 53.3 | 33.5 | 85% | 220 | good, no errors |
 | Dec 30, 2026 | step 2 of Dec 30 | What did not change skips its work, and shorter stops at the start | WebGL | Rockport, The Bridge | 60.3 | 45.2 | 85% | 186 | good, no errors |
+| Dec 30, 2026 | step 3 of Dec 30 | 26 weapon parts and the Weapons tab | WebGPU | Concrete, Main Street | 65.7 | 29.0 | 100% | 182 | good, no errors |
+| Dec 30, 2026 | step 3 of Dec 30 | 26 weapon parts and the Weapons tab | WebGPU | Concrete, Main Street with 24 dead | 62.9 | 27.7 | 100% | 206 | good, no errors |
+| Dec 30, 2026 | step 3 of Dec 30 | 26 weapon parts and the Weapons tab | WebGL | Concrete, Main Street | 74.7 | 39.6 | 100% | 177 | good, no errors |
+| Dec 30, 2026 | step 3 of Dec 30 | 26 weapon parts and the Weapons tab | WebGL | Concrete, Main Street with 24 dead | 72.3 | 38.5 | 100% | 200 | good, no errors |
