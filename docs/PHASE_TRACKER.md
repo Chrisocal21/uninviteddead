@@ -342,6 +342,7 @@ On `main`, about 90%, waiting for Chris to try it. Chris: it "does not call or d
 - Chris, Dec 28, 2026: you play one of two people, and the other is your companion. More companions come later. The story canon is in `docs/private/`, on his computer only: it has spoilers and this repo is public.
 - [ ] Chris has seen it
 - **Built Dec 28, 2026:** "Who are you?" before a new game, with a picture of each. The other one is with you from the start and follows you. Kept in the save; old saves go on with Wes along. Both bodies are Chris's own (Meshy, V4), made smaller: 14 and 16 thousand triangles, 0.9 MB each. The game moves them itself, so the walking and running clips he sent are not used.
+- [ ] **Nora looks like her mock-up** `[claude]`, started Dec 29, 2026 (Chris: "she looks scary and needs to look similar to how her mock up looks"). The shape of the model is good; the eyes, glasses, hair and paint are not. New eyes that look at you and blink, thin glasses, soft dark brown hair in a low ponytail, and warm skin. She stays our own character
 - [ ] Names. **Nora and Wes are stand-ins.** One line each in `game/src/friend/duo.ts`.
 - [ ] He or she in what the game says. It says "they" now.
 - [ ] Your own sleeves in first person match who you play. They are the same red plaid for both now.
@@ -385,6 +386,7 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
     - Rooms are lit by their windows and open doors, and get dark at night (`daylight.ts`, `roomLight.ts`)
   - [ ] Stage 2: better rooms, real furniture instead of boxes, and many more buildings to go into, in both towns. Being built: the 16 shops of Main Street that were shut, each with its own counter, shelves and goods
   - [ ] **Everything that stands outside (Chris, Dec 29, 2026: "everything in these photos needs major enhancements")** `[claude]`, a team, started Dec 29, 2026, each in its own copy: buildings that sit in the hills instead of on blocks of concrete, better walls, roads, cars, props (tires first) and trees, with one helper watching the speed of all of it
+    - Tires (Chris: "tires look terrible"): built Dec 29, 2026, in `main`, waiting for Chris. A real stack, single tires, a wheel and a rim, at their true size, by the garages, behind shops and by a few houses in both towns (`world/tires.ts`). A lighter one for far away comes next
   - [ ] Stage 3: the street comes alive: lamp posts, hydrants, bins, benches, ivy, leaves and weeds
 - **Streets, sidewalks and buildings that fit together** `[codex]` started it, `[claude]` finished it (Dec 29, 2026), waiting for Chris to drive and walk it
   - Streets in both towns are graded: level from side to side and smooth along the way, and never more than about 0.7 m from the surveyed height. The hills beside them stay the real ones.

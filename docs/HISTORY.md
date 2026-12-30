@@ -94,3 +94,4 @@
 | Dec 29, 2026 | Buildings that look real, stage 1 (Chris: "give more time with the buildings"): photo textures, daylight in rooms, real glass, and Main Street cut into its 18 real shops at their surveyed heights, with made-up names. |
 | Dec 29, 2026 | A new pistol and a new double barrel shotgun, and hands that fit them (Chris: "the weapons and how they react, aim, the hands holding the weapons"). |
 | Dec 29, 2026 | Research on traders and the best survival and open world games (Chris): [BEST_SURVIVOR_GAME.md](BEST_SURVIVOR_GAME.md). The suggestions are in the tracker and the ideas file, none of them approved yet. |
+| Dec 29, 2026 | Real tires (Chris: "tires look terrible"), and the drive between the two towns shown from above on real aerial photos (Codex). |
