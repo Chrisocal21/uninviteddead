@@ -5,9 +5,11 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { fuse } from './fuse';
 import { opened, single, type Things } from '../hud/things';
 import { ANCHORS, OPEN } from '../player/anchors';
+import { phoneModel } from '../phone/model';
+import { BODY } from '../phone/rules';
 import { doing, reachAt } from '../player/deeds';
 import { MEALS, lightIn, motion } from '../player/meal';
-import { bladeProp, lightProp, propOf, type Prop } from './props';
+import { bladeProp, lightProp, phoneProp, propOf, type Prop } from './props';
 import { handSocket, triggerContact } from './handSockets';
 import { FORE, UPPER, createArm } from './arm';
 import { gloveTexture, paintTexture, sleeveTexture } from './paint';
@@ -22,7 +24,7 @@ import { barrelPart, box, profile, softBox } from './weaponGeometry';
 // Everything here is in metres. The gun points down -z, +x is right, +y is up.
 // As in the games Chris showed: out of the bottom right corner, big, with the barrel running in to the crosshair.
 const REST_POSITION = new THREE.Vector3(0.13, -0.16, -0.4);
-const SCALE = 1.25;
+export const SCALE = 1.25;
 // The gun is angled slightly in toward the crosshair.
 const REST_YAW = 0.04, SHOTGUN_YAW = 0.05;
 const REST_PITCH = 0.01;
@@ -62,6 +64,8 @@ export type Viewmodel = {
   ejection(out: THREE.Vector3): THREE.Vector3;
   /** What the left hand can hold: everything to eat and drink, and the flashlight. */
   stock(things: Things, light: THREE.Object3D): void;
+  /** Your phone while it is out: where the middle of its glass is in front of your eye (m), so the page with its screen lies on it. */
+  phoneAt: { x: number; y: number; z: number };
   /** The guns and blades alone, true to size, for the bodies others see. */
   guns: Record<HeldId, THREE.Object3D>;
 };
@@ -437,7 +441,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
     carried.compose(at.clone().applyQuaternion(tipped), spin, ones.setScalar(SCALE)).premultiply(viewScene.matrixWorld).premultiply(rootInverse).decompose(group.position, group.quaternion, group.scale);
   };
   // what the left hand can hold. The hand goes where the thing is, and its fingers close round it
-  const props = new Map<string, Prop>(), propTurn = new THREE.Euler(0, 0, 0, 'XYZ'), propAt = new THREE.Vector3(), propUp = new THREE.Vector3(); let gunLight: THREE.Object3D | null = null, last = '', eating = '', serving = 0, lamp = 0, bite = { up: 0, over: 0, left: 1 };
+  const props = new Map<string, Prop>(), propTurn = new THREE.Euler(0, 0, 0, 'XYZ'), propAt = new THREE.Vector3(), propUp = new THREE.Vector3(); const phoneAt = { x: 0, y: 0, z: -0.2 }; let gunLight: THREE.Object3D | null = null, last = '', eating = '', serving = 0, lamp = 0, bite = { up: 0, over: 0, left: 1 };
   const lay = (p: Prop, at: THREE.Vector3) => { carried.compose(at, spin.setFromEuler(propTurn), ones.setScalar(SCALE)).premultiply(viewScene.matrixWorld).premultiply(rootInverse).decompose(p.object.position, p.object.quaternion, p.object.scale); p.object.updateMatrixWorld(true); };
   let off = 0, guard = 0, idle = 0, rest = 0, climbing = 0, searching = 0, carving = 0, mending = 0, pill = 0, look = 0, stepped = 0, jumped = 0, deeds = 0, showing = 0, shown_ = '', both = 0, swinging = 0, strafe = 0; const was = { x: NaN, z: NaN };
 
@@ -506,7 +510,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
       const turnOver = idle > 11 && speed < 0.3 ? (idle - 11) % 16 : 9;
       look = toward(look, turnOver < 2.6 ? 1 : 0, 5);
       climbing = toward(climbing, held.climbing !== null ? 1 : 0, 18); const deed = held.climbing === null && held.bash === null && !held.aiming ? held.deed : undefined, reach_ = deed && reachAt(deed.how, deed.k); searching = toward(searching, deed ? doing(deed.how).aside : 0, 11); deeds = toward(deeds, deed ? 1 : 0, deed ? 24 : 14);
-      const thing = deed?.item && reach_!.shows && props.has(deed.item) ? deed.item : ''; if (thing) { shown_ = deed!.how === 'pour' && props.has(`open ${thing}`) ? `open ${thing}` : thing; } showing = toward(showing, thing ? 1 : 0, 26);
+      const item_ = deed?.how === 'phone' ? 'phone' : deed?.item, thing = item_ && reach_!.shows && props.has(item_) ? item_ : ''; if (thing) { shown_ = deed!.how === 'pour' && props.has(`open ${thing}`) ? `open ${thing}` : thing; } showing = toward(showing, thing ? 1 : 0, 26);
       both = toward(both, held.wood && held.bash !== null ? 1 : 0, 20); swinging = toward(swinging, held.bash !== null || held.guard ? 1 : 0, 16);
       { const dx = held.x - was.x, dz = held.z - was.z, side = Math.hypot(dx, dz) < 1 && frameSeconds > 0 ? (dx * Math.cos(held.yaw) - dz * Math.sin(held.yaw)) / frameSeconds : 0; strafe = toward(strafe, clamp((side || 0) / WALKING, -1, 1), 7); was.x = held.x; was.z = held.z; } // it leans into a step to the side
       carving = toward(carving, cutting ? 1 : 0, 9); mending = toward(mending, what === 'bandage' ? 1 : 0, 10); pill = toward(pill, what === 'pills' || what === 'eat' || what === 'drink' ? 1 : 0, 11);
@@ -630,7 +634,8 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
         lay(food, propAt); inLeft.push([food.hold, smooth(clamp(serving * 1.2, 0, 1))]);
       }
       const got = serving < 0.04 && showing > 0.05 ? props.get(shown_) : undefined;
-      if (got) { // what you take, fill, pour or put down: the hand goes where the thing is
+      if (got && shown_ === 'phone') { propTurn.set(0, 0, 0); lay(got, propAt.set(phoneAt.x, phoneAt.y, phoneAt.z - (BODY.deep / 2) * SCALE)); inLeft.push([got.hold, 1]); }
+      else if (got) { // what you take, fill, pour or put down: the hand goes where the thing is
         propTurn.set(got.tilt[0] - (reach_?.over ?? 0) * (got.way === 'round' && deed?.how === 'pour' ? 1.85 : 1), got.tilt[1], got.tilt[2]); got.eaten.scale.set(1, 1, 1); got.eaten.position.set(0, -got.top, 0); propUp.copy(got.at).applyEuler(propTurn).multiplyScalar(SCALE);
         lay(got, propAt.set(freeAt.x, freeAt.y, freeAt.z - 0.03).sub(propUp)); inLeft.push([got.hold, smooth(clamp(showing, 0, 1))]);
       }
@@ -682,11 +687,11 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
       kicking(held.off === 'kick' ? held.bash : null);
       viewScene.updateMatrixWorld(true);
     },
-    aim: () => aim, guns,
+    aim: () => aim, guns, phoneAt,
     stock(things, light) {
       for (const [id] of things) { const a = ANCHORS[id]; if (a) props.set(id, propOf(single(id, things)!, a)); const o = OPEN[id], open = o && opened(id, things); if (open) props.set(`open ${id}`, propOf(open, o)); }
       for (const id of Object.keys(blades) as MeleeId[]) props.set(id, bladeProp(blades[id]));
-      props.set('light', lightProp(light));
+      props.set('light', lightProp(light)); props.set('phone', phoneProp(phoneModel()));
       gunLight = light.clone(); gunLight.position.set(-0.034, 0.02, -0.215); gunLight.scale.setScalar(0.8); gunLight.visible = false; shotgun.sockets.support.parent!.add(gunLight);
       for (const p of props.values()) { p.object.visible = false; root.add(p.object); }
       for (const o of [gunLight, ...[...props.values()].map((p) => p.object)]) o.traverse((m) => { m.frustumCulled = false; if (m instanceof THREE.Mesh) { m.castShadow = false; m.receiveShadow = true; } });

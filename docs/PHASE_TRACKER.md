@@ -299,18 +299,18 @@ Chris played the core loop: "it needs to be 100% more polished". One step at a t
 - [ ] **5. Fishing:** a tackle menu where you see that you have everything you need.
 - [ ] **6. Hunting:** the same and more.
 
-### [ ] H.32 A phone (Chris, Dec 29, 2026). Not started
-Chris: it "does not call or do anything since nothing works. You can just charge it for photos, and notes and other stuff alike."
+### [ ] H.32 A phone (Chris, Dec 29, 2026)
+On `main`, about 90%, waiting for Chris to try it. Chris: it "does not call or do anything since nothing works. You can just charge it for photos, and notes and other stuff alike." It looks like the phone in Open Most Days.
 - **Settled:** no calls, no messages, no internet, ever. It has a battery and has to be charged. It takes photos and keeps notes.
-- **Claude's idea of the rest, for Chris to say yes or no to:**
-  - You hold it up in the left hand and see the screen close up. Always "No service" at the top.
-  - Photos: press to take what you see. They go in an album you can look through, about 24 of them, kept in this browser.
-  - Notes: write your own, and photograph a note you find so you can read it again.
-  - Also a clock, and a weak light that eats the battery.
-  - The battery goes down only while the screen is on. Photos and the light cost more. Charge it in the truck with the engine running, or beside a running generator.
-- **Still to be decided:** whether you start with it or find it, and whether your companion has one.
-- First step: the phone in your hand, battery, charging and photos. Notes second.
-- The model: prompt in [MESHY_LIST.md](MESHY_LIST.md). Look for a free one first.
+- **How it works:** P, or left on the pad, takes it out and puts it away. It is a real phone in your left hand and its screen is on the glass. The world does not stop: you can walk, not run or shoot. A hit makes you put it away. Others see you hold it.
+- **On it:** Camera, Photos, Notes, Map, Weather and Phone. It always says "No service", and Phone only tells you so.
+- **Camera:** it fills the view, with 1x, 2x and 4x. It keeps 24 photos. **Notes:** 40 of them, 600 letters each.
+- **Battery:** you start with 62%. In a real minute the screen takes 4%, the camera 8%, and a photo costs half a percent. Put away it uses nothing. It warns you at 15%.
+- **Charging:** 30% a minute, in the truck with the engine on or within 3 m of a running generator.
+- **Kept:** the battery goes with your save. Photos and notes stay in this browser, even when you start a new game. Old saves get a phone at 62%.
+- **Claude chose, Chris can change it:** you always have it, so it is never in the pack and cannot be lost. It has no light, because the flashlight is free.
+- **Not done:** photographing a note you find, using it while you sit in the truck, a phone for your companion.
+- Code: `game/src/phone/`. The model is made in code, so no bought or downloaded one is needed.
 
 ### [ ] H.23 The two heroes
 - Chris, Dec 28, 2026: you play one of two people, and the other is your companion. More companions come later. The story canon is in `docs/private/`, on his computer only: it has spoilers and this repo is public.

@@ -85,6 +85,12 @@ const UNDER: Grip['pose'] = { index: [[1, 0.06, 0.02], [1, 0.03, 0.06], [0.98, 0
 /** The fingers flat under a thing and the thumb down on top of it, however thick it is. */
 export const FLAT_GRIP: Grip = { wrap: [], cup: 0.03, pose: UNDER, thumb: 'over' };
 
+/** A phone, from behind: it lies on the fingers, their tips come round the far edge, and the thumb goes up the near one. */
+export const PHONE_GRIP: Grip = { wrap: [], cup: 0.03, pose: {
+  index: [[1, 0.05, 0.05], [0.6, 0, 0.8], [-0.3, 0, 0.95]], middle: [[1, 0, 0.06], [0.35, 0, 0.93], [-0.5, 0, 0.86]], ring: [[1, -0.05, 0.06], [0.4, 0, 0.9], [-0.5, 0, 0.86]], pinky: [[1, -0.1, 0.03], [0.7, 0, 0.7], [-0.2, 0, 1]],
+  thumb: [[0.45, 0.8, 0.4], [0.52, 0.84, 0.1], [0.58, 0.8, 0]],
+} };
+
 // A hand-made pose, in its parent's space: +x right, +y up, +z back.
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).normalize();
 

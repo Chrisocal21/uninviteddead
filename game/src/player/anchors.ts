@@ -12,6 +12,8 @@ export type Anchor = {
 };
 const round = (long: number, at = -0.1, more: Partial<Anchor> = {}): Anchor => ({ way: 'round', long, at, ...more }), palm = (long: number, more: Partial<Anchor> = {}): Anchor => ({ way: 'palm', long, ...more }), flat = (long: number, more: Partial<Anchor> = {}): Anchor => ({ way: 'flat', long, ...more });
 const packet = flat(0.115, { turn: [-Math.PI / 2, 0, 0], tilt: [0.85, 0.1, 0] }), can20 = { way: 'top', long: 0.42, turn: [0, Math.PI, 0], spot: [0.12, 0.49, 0], half: [0.012, 0.014], tilt: [0, -1.25, 0] } satisfies Anchor, bottle = round(0.22, -0.12);
+/** Your phone. It is always on you and never in the pack, so it is not one of the things. */
+export const PHONE: { /** Where the middle of the palm goes, from the middle of its back: right and up (m). */ at: [number, number]; /** As others see you hold it. */ tilt: [number, number, number] } = { at: [-0.022, -0.035], tilt: [-0.35, 0, 0] };
 export const ANCHORS = {
   rounds: palm(0.055), shells: palm(0.075), nails: palm(0.085), berries: palm(0.06), strawberry: palm(0.045, { turn: [1.3, 0, 0.3] }), stew: palm(0.15),
   beans: round(0.11), can: round(0.11), soda: round(0.122, -0.08), beer: round(0.122, -0.08), water: round(0.24, -0.14), bottle, river: bottle, pills: round(0.085), bandage: round(0.09, 0), crackers: round(0.15, -0.16),

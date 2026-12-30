@@ -5,7 +5,7 @@ import { nearestTo, type Button } from '../player/pad';
 const HELP = { list: [['Up', ''], ['Down', 'Move'], ['Enter', 'Select']], page: [['Esc', 'Back']] }, PADS = { list: [['D-pad', 'Move'], ['A', 'Select']], page: [['D-pad', 'Move and change'], ['A', 'Select'], ['B', 'Back']] };
 const PAUSED = [['Q', ''], ['E', 'Tabs'], ['Arrows', 'Move'], ['Enter', 'Select']], PADDED = [['LB', ''], ['RB', 'Tabs'], ['D-pad', 'Move and change'], ['A', 'Select'], ['B', 'Resume']];
 /** Somebody is writing on this: the keys are letters. */
-export const writing = (e: EventTarget | null) => e instanceof HTMLInputElement && e.type === 'text';
+export const writing = (e: EventTarget | null) => (e instanceof HTMLInputElement && e.type === 'text') || e instanceof HTMLTextAreaElement;
 /** What fills a tab, each time it opens. `stick`: the right stick over it (px), `zoom`: the triggers. */
 export type Filler = { show(): void; stick?(x: number, y: number): void; zoom?(by: number): void };
 /** How things stand, asked for each time the menu opens. */

@@ -85,7 +85,7 @@ The sink, toilet and bathtub cost 16 credits each, and 1,428 were left after the
 | 18 | Double bed | 1.4 x 1.1 x 2.05 | None. `anchor_recline`, `anchor_recline_head`, `anchor_recline_feet`, `anchor_exit` |
 | 19 | Tree stump, axe cut | 0.8 x 0.6 | None |
 
-**A phone (H.32), when Chris says yes.** 0.072 x 0.148 x 0.010, about 1,000 triangles. Paste this:
+**A phone (H.32). Not needed: the game makes its own.** Only if Chris wants a worn one with a picture on it. 0.072 x 0.148 x 0.010, about 1,000 triangles. Paste this:
 
 ```
 Make one reference picture, then a Meshy model from it.

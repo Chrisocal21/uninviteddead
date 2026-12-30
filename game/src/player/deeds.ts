@@ -52,6 +52,8 @@ export const DEEDS = {
   sow: { long: 1.25, does: 0.74, low: true, aside: 0.7, keys: [[0.16, -0.05, -0.18, -0.48, -0.15, -0.1, 0.2, 'pinch'], [0.32, 0.02, -0.21, -0.54, -0.25, 0.1, 0.1, 'pinch'], [0.46, -0.08, -0.2, -0.51, -0.25, -0.2, 0.3, 'pinch'], [0.6, 0, -0.22, -0.54, -0.25, 0.1, 0.1, 'pinch'], [0.76, -0.05, -0.19, -0.48, -0.15, -0.1, 0.2, 'loose']] },
   /** Somebody down there takes it, and up they come. */
   help: { long: 1.1, does: 0.55, low: true, aside: 0.7, keys: [[0.26, -0.04, -0.2, -0.58, 0, -0.1, 1.6, 'loose'], [0.36, -0.04, -0.2, -0.58, 0, -0.1, 1.6, 'fist'], [0.76, -0.12, -0.08, -0.34, 0.3, -0.1, 1.5, 'fist']] },
+  /** Your phone, in front of your face for as long as you look at it: halfway through is up, and there it stays. */
+  phone: { long: 1, does: 0, aside: 1, shows: [0.02, 0.98], keys: [[0.4, -0.1, -0.12, -0.36, 0.5, -0.2, 1.4, 'loose'], [0.6, -0.1, -0.12, -0.36, 0.5, -0.2, 1.4, 'loose']] },
   /** A felled trunk, with the hatchet. The right hand does this one: see `blowsAt`. */
   chop: { long: 2.7, does: 0.9, low: false, aside: 0, keys: [] },
 } as const satisfies Record<string, Doing>;

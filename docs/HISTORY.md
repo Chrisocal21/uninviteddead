@@ -89,3 +89,4 @@
 | Dec 29, 2026 | New hands in your own view: painted leather gloves, and an arm in one piece from cuff to shoulder (Chris asked for one that is connected properly). The first trader, in the clinic, goes to Claude Duet. |
 | Dec 29, 2026 | Knives are held blade down from now on (Chris), with new swings. The old grip is for cutting up an animal, which now takes a moment. A phone that calls nobody goes into the plan (H.32). |
 | Dec 29, 2026 | Hands that do things (Chris: "I need actions"): a move of the left hand for everything you do, the same on bodies and the companion, and an anchor on every item so it is held the way a person would. Big and floppy things stay out of the hand. All branches went into `main`, and work happens there from now on. |
+| Dec 29, 2026 | A phone in the game (Chris, after the one in Open Most Days): camera, photos, notes, map and weather, no service ever, and a battery you charge at a truck or a generator. |

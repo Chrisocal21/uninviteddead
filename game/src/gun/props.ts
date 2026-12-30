@@ -1,9 +1,10 @@
 /** Things for the left hand: turned upright, true to size, with a place for the palm. */
 import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { TILT, type Anchor, type Way } from '../player/anchors';
+import { BODY } from '../phone/rules';
+import { PHONE, TILT, type Anchor, type Way } from '../player/anchors';
 import type { Blade } from './blades';
-import { CAN_GRIP, FLAT_GRIP, KNIFE_GRIP, PALM_GRIP, type Grip, type Hold } from './hand';
+import { CAN_GRIP, FLAT_GRIP, KNIFE_GRIP, PALM_GRIP, PHONE_GRIP, type Grip, type Hold } from './hand';
 import { handSocket, type HandSocket } from './handSockets';
 
 /** `eaten`: scaled down along its length as it goes, from the top. `top`: from the middle to the top (m). `at`: the anchor, where the palm lies on it. */
@@ -19,6 +20,8 @@ export async function loadLight(): Promise<THREE.Object3D> {
 const propAs = (object: THREE.Group, eaten: THREE.Group, top: number, way: Way, tilt: [number, number, number], grip: Grip, socket: HandSocket): Prop => ({ object, eaten, top, way, tilt, at: socket.position.clone(), hold: { grip, socket } });
 /** The flashlight in a raised fist. */
 export function lightProp(light: THREE.Object3D): Prop { const object = new THREE.Group(); object.add(light.clone()); return propAs(object, new THREE.Group(), 0.09, 'round', TILT.round, KNIFE_GRIP, handSocket(object, 'Flashlight', 'left', [-0.0175, 0, 0.036], [0, 1, -0.12], [0, 0.12, 1], 0.0175)); }
+/** Your phone, the glass towards you. It is already true to size. */
+export function phoneProp(phone: THREE.Object3D): Prop { const object = new THREE.Group(), { at, tilt } = PHONE; object.add(phone); return propAs(object, new THREE.Group(), BODY.tall / 2, 'round', tilt, PHONE_GRIP, handSocket(object, 'Behind the phone', 'left', [at[0], at[1], -BODY.deep / 2 - 0.0018], [1, 0.3, 0], [0, 1, 0], BODY.deep / 2)); }
 /** A knife or the hatchet, as something you take: its handle runs up, the palm is at its origin. */
 export function bladeProp(blade: Blade): Prop { const object = new THREE.Group(), o = (blade.careful?.object ?? blade.object).clone(); o.visible = true; object.add(o); return propAs(object, new THREE.Group(), 0.1, 'round', [-0.25, 0.3, 0.15], KNIFE_GRIP, handSocket(object, 'Taken by the handle', 'left', [-0.014, 0, 0.004], [0.3, 0, -1], [0, 1, -0.3], 0.014, 0.02)); }
 
