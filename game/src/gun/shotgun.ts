@@ -2,7 +2,7 @@
 import * as THREE from 'three/webgpu';
 import { paintTexture } from './paint';
 import { handSocket, triggerContact } from './handSockets';
-import { box, softBox, profile, barrelPart } from './weaponGeometry';
+import { box, softBox, profile, barrelPart, mount } from './weaponGeometry';
 
 interface ShotgunMaterials {
   steel: THREE.MeshStandardMaterial;
@@ -160,6 +160,8 @@ export function createShotgun(materials: ShotgunMaterials) {
   });
   const muzzle = new THREE.Object3D();muzzle.name='Shotgun muzzle';
   muzzle.position.set(-.014,.034,-.247);barrels.add(muzzle);
+  mount(root,'sight',[0,.064,.006]);mount(root,'stock',[0,.034,.078]);
+  mount(barrels,'barrel',[0,.034,.026]);mount(barrels,'muzzle',[0,.034,-.245]);mount(barrels,'under',[0,-.021,-.150]);
   // The trigger hand round the stock's neck, its palm on the right side and the thumb up toward
   // the receiver. The support hand cups the fore-end from below, so it rides the hinge.
   const sockets = {

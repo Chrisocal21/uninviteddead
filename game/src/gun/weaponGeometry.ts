@@ -77,6 +77,17 @@ export function barrelPart(
   parent.add(mesh);
 }
 
+/** Where parts go on. The name says which: `mount sight`, `mount muzzle`, and so on. */
+export type Mount = 'sight' | 'muzzle' | 'barrel' | 'under' | 'magazine' | 'grip' | 'stock' | 'handle' | 'edge';
+/** An empty holder on a weapon for a part, true to size: -z runs towards the muzzle (on a blade, towards the edge) and +y is up. It hangs from the piece it moves with. */
+export function mount(parent: THREE.Object3D, what: Mount, position: [number, number, number]): THREE.Object3D {
+  const o = new THREE.Object3D();
+  o.name = `mount ${what}`;
+  o.position.set(...position);
+  parent.add(o);
+  return o;
+}
+
 export function box(
   parent: THREE.Object3D,
   size: [number, number, number],

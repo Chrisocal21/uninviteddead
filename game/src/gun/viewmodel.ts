@@ -14,12 +14,12 @@ import { handSocket, triggerContact } from './handSockets';
 import { FORE, UPPER, createArm } from './arm';
 import { gloveTexture, paintTexture, sleeveTexture } from './paint';
 import type { Blade } from './blades';
-import { isGun, type HeldId, type MeleeId } from './rules';
+import { isGun, type GunId, type HeldId, type MeleeId } from './rules';
 import { GUARDED, GUARDED_KNIFE, Swings, kickAt, shoveAt, swingAt } from './swing';
 import { RUN_STEP } from '../player/feel';
 import type { PlayerState } from '../player/state';
 import { createShotgun } from './shotgun';
-import { barrelPart, box, profile, softBox } from './weaponGeometry';
+import { barrelPart, box, mount, profile, softBox } from './weaponGeometry';
 
 // Everything here is in metres. The gun points down -z, +x is right, +y is up.
 // As in the games Chris showed: out of the bottom right corner, big, with the barrel running in to the crosshair.
@@ -28,20 +28,24 @@ export const SCALE = 1.25;
 // The gun is angled slightly in toward the crosshair.
 const REST_YAW = 0.04, SHOTGUN_YAW = 0.05;
 const REST_PITCH = 0.01;
-// Aimed, the sights sit dead on the camera's center line. The pitch levels the rear dots
-// with the front dot, and the height puts that line through the eye.
-const AIM_POSITION = new THREE.Vector3(0, -0.0723 * SCALE, -0.42);
+/**
+ * Aimed, the sights sit dead on the middle of the view, worked out from one number for each gun: how high its sight line runs over its
+ * own origin (m, true size). `line` in the viewmodel holds them, so a part that brings its own sights changes that and nothing else.
+ */
+export const SIGHT_LINE: Record<GunId, number> = { pistol: 0.0732, shotgun: 0.0689 };
+/** How far out the front sight is, and how far the muzzle tips up under the line, so you look along the top of it (m, radians). A part's own sight looks straight along the barrel. */
+const FRONT: Record<GunId, number> = { pistol: 0.115, shotgun: 0.256 }, TIP: Record<GunId, number> = { pistol: 0, shotgun: 0.0157 };
+/** How far in front of your eye each gun's origin is when aimed (m). */
+const AIM_OUT: Record<GunId, number> = { pistol: 0.42, shotgun: 0.46 };
 const SHOTGUN_REST_POSITION = new THREE.Vector3(0.17, -0.17, -0.28);
 /** Further out in front of you while you load it, bandage an arm or look it over: right, up, back and how far it turns in. */
 const OUT = { pistol: [-0.03, 0.01, -0.04, 0.06], shotgun: [-0.05, 0.01, -0.2, 0.18] };
 /** The hatchet leans in over the crosshair: pitch, yaw and roll; and how far from there it swings (m). */
 const HATCHET_TURN = [-0.35, 0.4, 0.15], HATCHET_OUT = [0.08, -0.03];
-const SHOTGUN_AIM_POSITION = new THREE.Vector3(0, -0.0723 * SCALE, -0.46);
 /** Where the knives and the hatchet are carried. */
 const BLADE_POSITION: Record<MeleeId, THREE.Vector3> = { hunting: new THREE.Vector3(0.1, -0.165, -0.38), stone: new THREE.Vector3(0.1, -0.165, -0.38), hatchet: new THREE.Vector3(0.17, -0.2, -0.42) };
 /** How a knife is carried: the fist turned over, its back up, so the blade runs out to the right: pitch, yaw and roll. */
 const KNIFE_TURN: [number, number, number] = [0.34, 0.22, 1.78];
-const AIM_PITCH = 0.0157;
 /** The lens the positions above were set for (degrees). */
 const LENS = 75;
 /** How long bringing the gun to your eye takes (s), and a full walk's speed (m/s). */
@@ -68,6 +72,8 @@ export type Viewmodel = {
   phoneAt: { x: number; y: number; z: number };
   /** The guns and blades alone, true to size, for the bodies others see. */
   guns: Record<HeldId, THREE.Object3D>;
+  /** How high each gun's sight line runs over its origin (m). It starts as `SIGHT_LINE`; a part with sights of its own sets it. */
+  line: Record<GunId, number>;
 };
 
 function noiseTexture(): THREE.CanvasTexture {
@@ -211,13 +217,14 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
   barrelPart(slide, 0.0048, 0.0012, darkMetal, [0, 0.0475, -0.1376]);
   barrelPart(slide, 0.0034, 0.0012, darkMetal, [0, 0.0345, -0.1352]);
   // Sights, with three white dots to line up.
-  softBox(slide, [0.0044, 0.0062, 0.01], 0.001, darkMetal, [0, 0.0695, -0.12]);
-  box(slide, [0.0024, 0.0024, 0.0008], sight, [0, 0.0705, -0.1148]);
+  softBox(slide, [0.0044, 0.0097, 0.01], 0.001, darkMetal, [0, 0.07135, -0.12]);
+  box(slide, [0.0024, 0.0024, 0.0008], sight, [0, SIGHT_LINE.pistol, -0.1148]);
   softBox(slide, [0.02, 0.0035, 0.01], 0.001, darkMetal, [0, 0.0683, 0.052]);
   for (const x of [-0.0066, 0.0066]) {
     softBox(slide, [0.0056, 0.0068, 0.009], 0.001, darkMetal, [x, 0.0728, 0.052]);
-    box(slide, [0.0024, 0.0024, 0.0008], sight, [x, 0.0732, 0.0568]);
+    box(slide, [0.0024, 0.0024, 0.0008], sight, [x, SIGHT_LINE.pistol, 0.0568]);
   }
+  mount(slide, 'sight', [0, 0.067, 0.033]);
 
   const muzzle = new THREE.Object3D();
   muzzle.position.set(0, 0.0475, -0.14);
@@ -313,6 +320,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
   const mark = new THREE.Mesh(new THREE.PlaneGeometry(0.052, 0.023), new THREE.MeshStandardMaterial({ map: engraving, transparent: true, roughness: 0.5, depthWrite: false }));
   mark.rotation.y = Math.PI / 2; mark.position.set(0.0152, 0.047, -0.073); slide.add(mark);
   const ejection = new THREE.Object3D(); ejection.position.set(0.02, 0.065, -0.008); root.add(ejection);
+  mount(root, 'muzzle', [0, 0.0475, -0.138]); mount(root, 'barrel', [0, 0.0475, -0.02]); mount(root, 'under', [0, 0.006, -0.094]); mount(grip, 'grip', [0, -0.036, 0]); mount(magazine, 'magazine', [0, -0.0815, -0.002]);
   // Where the palms go on the pistol: the trigger hand on the grip's right side, the support hand
   // over its fingers from the left. Both lie along the grip's lean.
   const pistolSockets = {
@@ -430,8 +438,12 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
 
   let seenShots = 0, heldGun: HeldId = 'pistol', swapDip = 0, flashLeft = 0, slideKick = 0, triggerPull = 0, wasReloading = false, reloadWasEmpty = false;
   let aimProgress = 0, aim = 0, bobPhase = 0, sprint = 0, tucked = 0, hung = 0, crawl = 0, rise = 0, time = 0, swayYaw = 0, swayPitch = 0, lastYaw: number | null = null, lastPitch = 0, recoil = 0, recoilVelocity = 0, lastHeight = 0, fall = 0, landing = 0;
-  const swings = new Swings();
-  const basePosition = new THREE.Vector3();
+  const swings = new Swings(), line = { ...SIGHT_LINE };
+  const basePosition = new THREE.Vector3(), aimed = new THREE.Vector3();
+  /** How far the muzzle tips up when it is at your eye: only under its own sights. */
+  const tipOf = (id: GunId) => (line[id] === SIGHT_LINE[id] ? TIP[id] : 0);
+  /** Where the gun's origin goes so that its sight line runs through the middle of the view. */
+  const aimAt_ = (id: GunId) => { const t = tipOf(id); return aimed.set(0, -(line[id] * Math.cos(t) + FRONT[id] * Math.sin(t)) * SCALE, -AIM_OUT[id]); };
   // the free hands: where each is carried (in the view's terms), and how much it is each kind of hand
   const FREE = { loose: HAND_LOOSE, fist: HAND_FIST, flat: HAND_FLAT, pinch: HAND_PINCH }, kinds = Object.keys(FREE) as (keyof typeof FREE)[], RIGHT_FLAT = mirrored(HAND_FLAT);
   const much = { loose: 1, fist: 0, flat: 0, pinch: 0 }, freeAt = new THREE.Vector3(-0.2, -0.4, -0.3), freeTurn = new THREE.Vector3(), wantAt = new THREE.Vector3(), wantTurn = new THREE.Vector3(), turned = new THREE.Euler(), carried = new THREE.Matrix4(), spin = new THREE.Quaternion(), ones = new THREE.Vector3(1, 1, 1), tipped = new THREE.Quaternion(), xAxis = new THREE.Vector3(1, 0, 0);
@@ -555,7 +567,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
       aimProgress = clamp(aimProgress + (held.aiming ? aimStep : -aimStep), 0, 1);
       aim = smooth(aimProgress);
       const loose = 1 - aim * 0.8;
-      basePosition.copy(blade ? BLADE_POSITION[blade] : shotgunHeld ? SHOTGUN_REST_POSITION : REST_POSITION).lerp(shotgunHeld ? SHOTGUN_AIM_POSITION : AIM_POSITION, aim);
+      basePosition.copy(blade ? BLADE_POSITION[blade] : shotgunHeld ? SHOTGUN_REST_POSITION : REST_POSITION).lerp(aimAt_(shotgunHeld ? 'shotgun' : 'pistol'), aim);
       // a narrower view brings everything closer: hold the gun further out by as much
       const loading = reloading ? smooth(clamp(progress * 6, 0, 1)) * smooth(clamp((1 - progress) * 6, 0, 1)) : 0, out_ = blade ? 0 : Math.max(loading, mending, look) * (1 - aim), place = OUT[shotgunHeld ? 'shotgun' : 'pistol'];
       if (out_) basePosition.x += place[0] * out_, basePosition.y += place[1] * out_, basePosition.z += place[2] * out_;
@@ -573,7 +585,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
         basePosition.z + recoil * 0.25 * (1 - aim * 0.5) + tucked * 0.2 + hz + dash * (0.05 + back * 0.24 * heft) + mending * 0.02 + look * 0.03 - carving * 0.07 - saw * 0.012,
       );
       root.rotation.set(
-        REST_PITCH + (AIM_PITCH - REST_PITCH) * aim + swayPitch * loose + recoil * 0.75 * (1 - aim * 0.6) + tilt * 0.3 + tucked * 0.55 - hung * 0.6 + hPitch + dash * ((blade ? -0.1 : 0.42) - back * 0.95 * heft) - searching * 0.5 - wound * 0.1 - low * (knife ? 0.12 : 0.38) + look * (knife ? 0.4 : 0.32) + jumped * 0.1 - swapDip * 0.9 + KNIFE_TURN[0] * turned_ + HATCHET_TURN[0] * leans - carving * 0.15,
+        REST_PITCH + (tipOf(shotgunHeld ? 'shotgun' : 'pistol') - REST_PITCH) * aim + swayPitch * loose + recoil * 0.75 * (1 - aim * 0.6) + tilt * 0.3 + tucked * 0.55 - hung * 0.6 + hPitch + dash * ((blade ? -0.1 : 0.42) - back * 0.95 * heft) - searching * 0.5 - wound * 0.1 - low * (knife ? 0.12 : 0.38) + look * (knife ? 0.4 : 0.32) + jumped * 0.1 - swapDip * 0.9 + KNIFE_TURN[0] * turned_ + HATCHET_TURN[0] * leans - carving * 0.15,
         ((shotgunHeld ? SHOTGUN_YAW : REST_YAW) + (blade ? 0.06 : place[3] * out_)) * (1 - aim) + swayYaw * loose + tucked * 0.25 + hYaw + dash * (0.1 + fore * 0.3) + mending * 0.95 + low * 0.22 + look * (knife ? -0.2 : 0.95) - searching * 0.25 + KNIFE_TURN[1] * turned_ + HATCHET_TURN[1] * leans - carving * 0.12,
         -tilt * 0.5 + Math.sin(bobPhase) * walking * 0.012 * loose + tucked * 0.12 + hRoll + crawl * 0.12 + dash * (0.16 * fore - 0.1) + mending * 0.5 + low * 0.06 - look * (knife ? 0.35 : 0.4) + swapDip * 0.4 + KNIFE_TURN[2] * turned_ + HATCHET_TURN[2] * leans - cant + carving * 1.8 + saw * 0.06,
       );
@@ -687,7 +699,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
       kicking(held.off === 'kick' ? held.bash : null);
       viewScene.updateMatrixWorld(true);
     },
-    aim: () => aim, guns, phoneAt,
+    aim: () => aim, guns, line, phoneAt,
     stock(things, light) {
       for (const [id] of things) { const a = ANCHORS[id]; if (a) props.set(id, propOf(single(id, things)!, a)); const o = OPEN[id], open = o && opened(id, things); if (open) props.set(`open ${id}`, propOf(open, o)); }
       for (const id of Object.keys(blades) as MeleeId[]) props.set(id, bladeProp(blades[id]));
