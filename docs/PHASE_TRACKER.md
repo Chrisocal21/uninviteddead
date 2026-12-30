@@ -37,7 +37,7 @@ He asked for this list so the work can go on without him. It counts as his go: d
 | 6 | The menus: rounder and more modern | 4:30 | done `[claude]`: one round corner everywhere, fewer frames, one look for what is chosen |
 | 7 | Play the loop as Chris will, and fix what is wrong | 5:30 | done `[claude]`, 2:15 PM: every line below was played through, and what got in the way is fixed. The boxes stay open until Chris has seen it |
 | 8 | Hand it over | 6:30 | working on it `[claude]` since 2:55 PM: the speed run first |
-| 9 | **The hunting rifle** (Chris, 2:45 PM). The model is in the game already, its bolt has to be cut loose. Something to hunt with tonight. Where it is found: [WEAPONS.md](WEAPONS.md) | after the speed run | not started |
+| 9 | **The hunting rifle** (Chris, 2:45 PM). The model is in the game already, its bolt has to be cut loose. Something to hunt with tonight. Where it is found: [WEAPONS.md](WEAPONS.md) | after the speed run | working on it `[claude]`, since 3:30 PM |
 | 10 | **More light in the woods at noon.** A little, so you can see the ground and what stands there. Nights stay as they are. Before and after pictures of the same three places | after 9 | not started |
 | 11 | **Your companion hands you things.** A hand held out with the thing in it, and yours takes it. Both ways. Pull `main` first: the chat is in `game/src/friend/` until about 5:00 PM | after 10 | not started |
 | 12 | Hand it over again: a short speed run of only what 9 to 11 touched, and the handoff notes brought up to date | last | not started |
@@ -1022,6 +1022,7 @@ Still in the yard. Do not start until Phase 0 passes.
 - [ ] 4.5 Sprinkler, and wet plus shock
 - [ ] 4.6 Propane tank
 - [ ] 4.7 Bigger generators and bigger hordes
+- [ ] 4.8 Power and water for your home (Chris, Dec 30, 2026, 3:24 PM; a plan, not started): solar panels so the generator does not have to be filled all the time, a merger and a splitter, a breaker box, and the same for water to the planters. Comes further into the game than the generator. It covers 4.1 and 4.2, and the traps of 4.3 to 4.5 hang on the same lines later. Six steps, each worth playing alone. See [POWER_AND_WATER.md](POWER_AND_WATER.md)
 
 ## Phase 5: The valley
 

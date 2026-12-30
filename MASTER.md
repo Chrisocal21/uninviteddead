@@ -43,6 +43,7 @@ When a file says "Part 6", this table tells you where that is.
 | | [PLAYING_TOGETHER.md](docs/PLAYING_TOGETHER.md) | Up to four players: how it works, what has to change, what it costs, and the steps |
 | | [WORLD_EVENTS.md](docs/WORLD_EVENTS.md) | Things that happen on the map from time to time: the supply drop, the kinds of crates, and sending your companion |
 | | [NIGHT_CREATURES.md](docs/NIGHT_CREATURES.md) | What comes in the wild at night, later: the one that stands still, dead wolves, and who lives in which part of the map |
+| | [POWER_AND_WATER.md](docs/POWER_AND_WATER.md) | Solar panels, batteries, the breaker box, and running water for the house and the planters, later in the game |
 | | [WEAPONS.md](docs/WEAPONS.md) | Every gun, made or planned: ammo, parts they share, pieces of their own, and what to make first |
 | | [MESHY_LIST.md](docs/MESHY_LIST.md) | Models to make next, and the rules for them |
 | | [ASSET_ANCHORS.md](docs/ASSET_ANCHORS.md) | The named anchor points every usable model carries |
