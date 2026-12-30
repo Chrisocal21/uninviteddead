@@ -2,8 +2,10 @@
 export const CLIPS = [
   'idle', 'listen', 'talk', 'look', 'breath', // standing and talking
   'walk', 'run', 'crouch', 'crouch_left', 'crouch_right', 'climb_left', 'climb_right', 'vault', 'carry', 'step_down', // getting about
-  'sit', 'rise', // resting; `rise` backwards is sitting down on the ground
-  'pick', 'plant', 'hoe', 'water', 'brow', // work
+  'arms_folded', 'lean', 'beckon', 'point', // standing about, and telling somebody without a word
+  'lie', 'get_up', 'warm', 'sit', 'rise', // resting; `rise` backwards is sitting down on the ground
+  'pick', 'plant', 'hoe', 'water', 'brow', 'bench', // work
+  'feed', 'crawl', // the dead
   'stance', 'hit', 'kick', 'shove', 'die', 'die_back', 'die_front', // fighting and falling
   'jab', 'cross', 'chop', 'hack', 'cut', 'cut_back', 'block', // blows: `player/moves.ts` says when each lands
 ] as const;

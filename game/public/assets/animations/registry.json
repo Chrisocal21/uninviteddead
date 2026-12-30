@@ -224,6 +224,66 @@
    "clip": "Sword_Block",
    "from_s": 0.1,
    "to_s": 0.45
+  },
+  "lie": {
+   "source": "humanoid_52/ten_moves",
+   "clip": "Sleep",
+   "from_s": 0,
+   "to_s": 1.7
+  },
+  "get_up": {
+   "source": "humanoid_52/ten_moves",
+   "clip": "Get_Up_From_Lying_Down",
+   "from_s": 0,
+   "to_s": 6.17
+  },
+  "bench": {
+   "source": "humanoid_52/ten_moves",
+   "clip": "Bench_Work",
+   "from_s": 0,
+   "to_s": 3
+  },
+  "arms_folded": {
+   "source": "humanoid_52/ten_moves",
+   "clip": "Arms_Folded",
+   "from_s": 0,
+   "to_s": 2
+  },
+  "lean": {
+   "source": "humanoid_52/ten_moves",
+   "clip": "Wall_Lean",
+   "from_s": 0,
+   "to_s": 3.97
+  },
+  "beckon": {
+   "source": "humanoid_52/ten_moves",
+   "clip": "Beckon",
+   "from_s": 0,
+   "to_s": 7.5
+  },
+  "point": {
+   "source": "humanoid_52/ten_moves",
+   "clip": "Point",
+   "from_s": 0,
+   "to_s": 2.97
+  },
+  "warm": {
+   "source": "humanoid_52/ten_moves",
+   "clip": "Warm_Hands",
+   "from_s": 0,
+   "to_s": 4.97
+  },
+  "feed": {
+   "source": "humanoid_52/ten_moves",
+   "clip": "Zombie_Eating",
+   "from_s": 0,
+   "to_s": 4.97
+  },
+  "crawl": {
+   "source": "humanoid_52/ten_moves",
+   "clip": "Zombie_Crawling",
+   "from_s": 0,
+   "to_s": 4.97
   }
  },
  "sources": {
@@ -675,6 +735,55 @@
      "seconds": 1.23
     }
    }
+  },
+  "humanoid_52/ten_moves": {
+   "from": "Made by Chris with Meshy on a paid plan, on the male hero's bones: ud_move_*.glb of UD_TRADER_AND_TEN_MOVES.zip",
+   "fetched": "2026-12-29",
+   "sha256": {
+    "Sleep": "41c12a945b031a79b0860d1eea6ae67735d883637a3842f4a11df0b06fae3da1",
+    "Get_Up_From_Lying_Down": "c0d2a101bc099bdf4e1bfe2c4bb1d5b2662d60757e8d07bb9aa35106ba2437cb",
+    "Bench_Work": "8ba90a60799192b01cc55b07e5c17165f4fdb269da3815214dfb5a3aedc0eb8a",
+    "Arms_Folded": "b02566b351eefabb47e881dd0fa902129649207c6ce8fc68ce7770347b0cf389",
+    "Wall_Lean": "376d89f02e2240f3b7d2fc4d4cd600b7970379258527c49af45f6f277b72d8a4",
+    "Beckon": "69260016f9a584a3fc7c5bd980236e419573cef6872c5a38ba6a11381c97ddf9",
+    "Point": "02d79c7f5432bbfd4d987041320a6ca051130fcc1e3068324697f6588eb79298",
+    "Warm_Hands": "c0bb54d56eb750e4905c2bc909c13c8b8c4f8a1ed47a593f7fef93e5f60ecb46",
+    "Zombie_Eating": "ba594ef7f0b695ea61932a37c7e89fea77497083e26d13bf185735ed562de63c",
+    "Zombie_Crawling": "5af818c5ba5acd9e199a67946e4925a9af8b55f424fa417536ca2e76e611d212"
+   },
+   "note": "Ten files in one. Left out: the scale of the bones, and the place of all but the hips, which never change.",
+   "clips": {
+    "Sleep": {
+     "seconds": 1.7
+    },
+    "Get_Up_From_Lying_Down": {
+     "seconds": 6.17
+    },
+    "Bench_Work": {
+     "seconds": 3.0
+    },
+    "Arms_Folded": {
+     "seconds": 2.0
+    },
+    "Wall_Lean": {
+     "seconds": 3.97
+    },
+    "Beckon": {
+     "seconds": 7.5
+    },
+    "Point": {
+     "seconds": 2.97
+    },
+    "Warm_Hands": {
+     "seconds": 4.97
+    },
+    "Zombie_Eating": {
+     "seconds": 4.97
+    },
+    "Zombie_Crawling": {
+     "seconds": 4.97
+    }
+   }
   }
  },
  "bodies": {
@@ -914,6 +1023,12 @@
    "bones": 25,
    "rig": "humanoid_28",
    "in_the_game": true,
+   "own_clips": []
+  },
+  "people/trader": {
+   "bones": 52,
+   "rig": "humanoid_52",
+   "in_the_game": false,
    "own_clips": []
   }
  }
