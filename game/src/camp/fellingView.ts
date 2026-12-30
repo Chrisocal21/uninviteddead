@@ -18,7 +18,8 @@ export function createFelling() {
   return {
     object, stumps,
     lay(d: Down) { d.object.matrixAutoUpdate = false; object.add(d.object); },
-    clear(d: Down) { object.remove(d.object); d.object.traverse((o) => { (o as { geometry?: { dispose(): void } }).geometry?.dispose(); }); },
+    /** Never throw its shape away: the trees that still stand are drawn with the same one, and the picture would freeze. */
+    clear(d: Down) { object.remove(d.object); },
     update(all: Down[]) {
       for (const d of all) { // it turns about the edge of its stump
         const px = d.x + d.dir.x * d.r, pz = d.z + d.dir.z * d.r, py = d.y + STUB; axis.set(d.dir.z, 0, -d.dir.x);
