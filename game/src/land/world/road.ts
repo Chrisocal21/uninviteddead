@@ -96,7 +96,7 @@ export function layStreets(o: Spot, tex: ValleyTextures, pictures: StreetPicture
       const q = flat().toVar();
       If(dist.lessThan(FINE), () => { q.assign(mix(flat(), layer('pebbles'), fine)); });
       // on a gravel road: two tracks worn hard and bare, moss and weeds between them, loose stones to the sides
-      const on = smoothstep(0.3, -0.3, g).mul(smoothstep(0.2, 0.8, r)), track = exp(side.sub(0.85).div(0.3).pow(2).negate()).mul(on), weeds = smoothstep(0.42, 0.12, side).mul(on).mul(smoothstep(-0.5, 0.3, near.g));
+      const on = smoothstep(0.3, -0.3, g).mul(smoothstep(0.2, 0.8, r)), off = side.sub(0.85).div(0.3), track = exp(off.mul(off).negate()).mul(on), weeds = smoothstep(0.42, 0.12, side).mul(on).mul(smoothstep(-0.5, 0.3, near.g));
       const stone = smoothstep(0.38, 0.8, q.a.add(near.g.mul(0.12))).mul(float(1).sub(track.mul(0.55)));
       const c = mix(vec3(0.118, 0.096, 0.07), vec3(0.205, 0.193, 0.172), stone).mul(mix(1, light(q), 0.9)).mul(wide.r.mul(0.1).add(near.r.mul(0.12)).add(1)).toVar();
       c.assign(mix(c, c.mul(vec3(0.9, 0.86, 0.8)), track));
