@@ -82,7 +82,7 @@ Put the weapon parts live, then go straight on to the roads. **A helper does eve
 - **Nothing new once the run is 5:15 old (about 1:50 PM).** What is not done by then stays on its branch, and step 7 is played with the guns that are in.
 - Pictures: each gun in the hand, at the eye and with parts on, and the double barrel before and after.
 
-**4. Roads** (`wip/roads`, M.3). It has never run in the game, so look first: both towns, on foot and in the truck, by day and by night.
+**4. Roads** (`wip/roads`, M.3). *After this comes cooking (step 5), not the buildings in the land: Chris changed the order at 10:38 AM, and the day log still had the old one.* It has never run in the game, so look first: both towns, on foot and in the truck, by day and by night.
 
 **5. Cooking, with real recipes** (H.21, H.30 step 2). In place of the buildings in the land, which wait under "If there is time left". The 12 recipes, what can stand in for what, the four buffs and raw to burnt are written and tested (`tests/recipes.test.ts`), and the game does not use them yet. Put them in: at a campfire, a stove and a fire barrel you choose a recipe, see what goes in, what you have and where to find the rest, watch it cook, and take it off before it burns. What a meal does for you is said in plain words. Everything in it comes from looting, hunting, fishing and the garden. The big close-up screen with its pictures comes later. A helper can start on it early.
 
@@ -560,8 +560,8 @@ On `main`, about 90%, waiting for Chris to try it. Chris: it "does not call or d
 - [ ] Your own sleeves in first person match who you play. They are the same red plaid for both now.
 
 ### [ ] H.4 Playing together
+- **Chris, Dec 30, 2026:** up to four players, and two more heroes. The plan with its steps, costs and open questions is in [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md). Not today: the daily life of one player comes first.
 - [ ] **Two people walking around in the same world, for testing (Chris, Dec 28, 2026).** The first step; the dead, trucks and loot come after.
-- Not designed yet: how many players, who hosts, and what it costs. One machine must decide what the zombies do.
 - Zombie Siege has rooms for four with a code (`server/worker.ts`). There the whole game runs on Cloudflare, not on a player's computer. Copying that is safer against cheating; what it costs is not worked out.
 
 ## Phase M: The map
