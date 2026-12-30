@@ -12,15 +12,15 @@ export function createPistol(model: THREE.Object3D, glow: THREE.Material) {
   const slide = piece(model, 'slide'), barrel = piece(model, 'barrel'), trigger = piece(model, 'trigger'), hammer = piece(model, 'hammer');
   root.add(slide, barrel, piece(model, 'frame'), piece(model, 'controls'), trigger, hammer);
   // three dots that glow a little, to line up
-  const dot = (r: number, x: number, z: number) => new THREE.CircleGeometry(r, 14).translate(x, 0.0725, z);
-  const dots = new THREE.Mesh(mergeGeometries([dot(0.00105, -0.0064, 0.0565), dot(0.00105, 0.0064, 0.0565), dot(0.0012, 0, -0.11715)]), glow); dots.name = 'Sight dots'; slide.add(dots);
+  const dot = (r: number, x: number, z: number) => new THREE.CircleGeometry(r, 14).translate(x, 0.0629, z);
+  const dots = new THREE.Mesh(mergeGeometries([dot(0.00105, -0.0064, 0.0565), dot(0.00105, 0.0064, 0.0565), dot(0.0012, 0, -0.11575)]), glow); dots.name = 'Sight dots'; slide.add(dots);
 
   // The grip leans, so its holder does too: the magazine and the hands work along the grip's own axis.
   const grip = new THREE.Group(); grip.name = 'Pistol grip'; grip.position.set(0, 0, 0.05); grip.rotation.x = -0.22; root.add(grip);
   const magazine = new THREE.Group(); magazine.name = 'Pistol magazine'; grip.add(magazine); root.updateMatrixWorld(true); magazine.attach(piece(model, 'magazine'));
 
-  const muzzle = new THREE.Object3D(), ejection = new THREE.Object3D(); muzzle.position.set(0, 0.0475, -0.14); ejection.position.set(0.012, 0.064, -0.012); root.add(muzzle, ejection);
-  mount(slide, 'sight', [0, 0.067, 0.033]); mount(root, 'muzzle', [0, 0.0475, -0.1366]); mount(root, 'barrel', [0, 0.0475, -0.02]); mount(root, 'under', [0, 0.006, -0.094]); mount(grip, 'grip', [0, -0.036, 0]); mount(magazine, 'magazine', [0, -0.0845, -0.001]);
+  const muzzle = new THREE.Object3D(), ejection = new THREE.Object3D(); muzzle.position.set(0, 0.0445, -0.14); ejection.position.set(0.011, 0.0545, -0.012); root.add(muzzle, ejection);
+  mount(slide, 'sight', [0, 0.0574, 0.033]); mount(root, 'muzzle', [0, 0.0445, -0.1366]); mount(root, 'barrel', [0, 0.0445, -0.02]); mount(root, 'under', [0, 0.0086, -0.094]); mount(grip, 'grip', [0, -0.036, 0]); mount(magazine, 'magazine', [0, -0.0845, -0.001]);
 
   // What the hands hold on to (holds.ts): the gun itself, and the parts that move with a hand on them.
   const sockets = { gun: moving(root, root), magazine: moving(root, magazine), /** Where the slide is when it is right back: a hand on it comes away from there. */ slide: moving(root, root) };
