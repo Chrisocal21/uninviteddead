@@ -45,11 +45,34 @@ He wants a few screenshots of the game itself today. Give this to a helper in it
 - Save them as `.jpg`, under 500 KB each, in `docs/pictures/2026-12-30/`, named by what they show. Push them, and write the time in the day log, so he can get them from anywhere.
 - After step 6, two more: the new start menu and the new pause menu.
 
+**And pictures all day long (Chris, Dec 30, 2026, 10:11 AM).** He follows the work by its pictures and gets them sent as they come in, about once an hour.
+- Every step from 3 on: 2 to 4 pictures of what is being worked on. Before and after from the same spot where something changes: a gun with and without parts, a road, a house on its land, a menu page. In step 7, one for each part of the loop.
+- Push them as soon as they are good, also when the step is not finished. Say "not finished" in the caption then. At least one push of pictures an hour while there is something to see.
+- They go where all the others go: [pictures](pictures/README.md), with a caption, the time and the step. Not during a speed run.
+
 **1. Make it safe, and measure.** Bring the six local branches to GitHub, so they are not only on one laptop. Commit what is loose, then push each under a plain name: `wip/speed`, `wip/weapon-parts`, `wip/buildings-in-land`, `wip/trees`, `wip/roads`, `wip/cars`. Only `main` goes live, so this does not touch the game. This repo is public: check rule 9 in [RULES.md](RULES.md) on each branch first, and leave out any file that fails it. Then the full run in [SPEED_LOG.md](SPEED_LOG.md) on `main` as it is.
 
 **2. Speed.** Chris, after a first look: "it is a little laggy". Finish the second part (`wip/speed`, G.1). Leave the numbers on the strong graphics card open for him. Then find what stops the picture in the first four seconds after you pick a hero, and write down the longest stop before and after, on a first visit and on a later one. Then the full run again.
 
 **3. Weapon parts** (`wip/weapon-parts`, H.1c). Run tests and build on it, and fix the three small faults of the tab. With no part on it, a gun has to look and shoot as it does now.
+
+**3b. The guns, a line of work of its own (Chris, Dec 30, 2026, 10:20 to 10:25 AM).** State: waiting
+
+Put the weapon parts live, then go straight on to the roads. **A helper does everything below in its own copy** (`wip/guns`), in this order, while the steps go on. It stops during a speed run. Each piece goes on `main` alone, when it is finished. One finished gun is worth more than three half ones. The whole plan is in [WEAPONS.md](WEAPONS.md).
+
+1. **The double barrel, made over.** Chris: it "needs a huge overhaul". It is a sawed-off now: short barrels, no shoulder stock, worn and ordinary, a throwaway gun. Hands that close round it: in the hand today, the fingers of the right one lie open along the wood. It takes cloth and a finish, nothing else. The other shotgun parts wait for the pump: nobody finds or makes them until it is in, and what a save already has stays in the pack.
+2. **The pistol: `[claude]` in the chat has it since 10:40 AM, on `wip/pistol`. Not for the helper.** Chris: the slide "looks oversized", make it smaller, and give it more texture detail. Until it is on `main`, leave these alone: `pistol.glb`, the pistol part of `tools/assets/guns.py`, `gun/pistol.ts` and the pistol's numbers in `SIGHT_LINE` and `holds.ts`. The slide gets lower, so the sight line moves down with it. Go on with 3.
+3. **The pump shotgun,** and the shotgun parts move over to it.
+4. **Every part adjusted to the weapon it is on.** Now that the guns have their shape, so nothing is fitted twice.
+   - **What it does:** a part gives the same percentage on every weapon today (`does` in `gun/parts.ts`). Let a weapon have numbers of its own where it would really differ: a rubber sleeve does more for the pump, which kicks hard, than for the pistol. The rules in the tests stay: better at something, worse at something, never simply the best.
+   - **How it sits:** a place, size and angle of its own on each weapon. The dot is where the shot goes, and no finger or barrel goes through a part.
+   - **What fits where** goes by the places a weapon has and what kind it is, not by its name, so the next gun gets its parts by saying which places it has.
+   - **The Weapons tab** says for each part which other weapons it fits.
+5. **The hunting rifle,** then **the old revolver,** then the submachine gun.
+
+- **Up front you have** the pistol, the sawed-off and the hunting knife, all of them ordinary, and few rounds. Every other gun has to be found, in certain places on the map. The first places are in WEAPONS.md.
+- **Nothing new once the run is 5:15 old (about 1:50 PM).** What is not done by then stays on its branch, and step 7 is played with the guns that are in.
+- Pictures: each gun in the hand, at the eye and with parts on, and the double barrel before and after.
 
 **4. Roads** (`wip/roads`, M.3). It has never run in the game, so look first: both towns, on foot and in the truck, by day and by night.
 
@@ -218,6 +241,13 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 - A weapon with nothing on it looks and shoots as before. Saves keep the parts, and older saves load with none.
 - "Long barrels" and "Shoulder stock" are out again: the new shotgun is full length and has a stock.
 - Rules in `gun/parts.ts`, models in `gun/partsModels.ts`, how they go on in `gun/partsView.ts`, the tab in `menu/weapons.ts`, tests in `tests/gunparts.test.ts`. Finishes go by the name of a gun's material, from `tools/assets/guns.py`.
+
+### [ ] H.1d More guns (Chris, Dec 30, 2026)
+- Eleven more, made up, with the range of a game like Deadside. Shared ammo, shared parts, and pieces only one gun takes. The plan is in [WEAPONS.md](WEAPONS.md), and what happens today is step 3b at the top.
+- [ ] Pump shotgun, and the double barrel becomes the sawed-off
+- [ ] Hunting rifle
+- [ ] Old revolver
+- [ ] The rest of the list
 
 ### [ ] H.2 How bodies fall
 - Dead weight, but human: the body goes limp over a moment, knees and hips first, joints bend only as far as a person's, and it settles on slopes, steps and walls. Never a stiff plank.

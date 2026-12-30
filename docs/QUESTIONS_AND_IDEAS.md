@@ -59,7 +59,7 @@ One at a time, when there is a moment. "Lean" is what Claude would do.
 | Q21 | Only swapping, or some kind of money? | Only swapping | 5.8 |
 | Q22 | Is the fisherman the right trader for Rockport? | Yes | 5.9 |
 | Q23 | Are three saves side by side enough? | Yes | H.34 |
-| Q24 | The shotgun: short, or full length? | Full length first, short as a part you put on | H.1c |
+| Q24 | The shotgun: short, or full length? | **Answered Dec 30, 2026:** the double barrel is a sawed-off with the bare minimum. The pump is the full length one. | H.1d |
 | Q25 | Should the dead one with the face of a skull be rarer? | Yes | M.3c |
 | Q26 | May notices and notes of other survivors hang in the world? | Yes, without telling the story | M.3 |
 
