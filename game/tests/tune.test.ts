@@ -47,6 +47,7 @@ describe('when it cannot run', () => {
   it('takes the new way where there is one, and the older one everywhere else', () => {
     expect(wayOf(all)).toBe('webgpu'); expect(wayOf({ ...all, gl: false })).toBe('webgpu'); expect(wayOf(oldWay)).toBe('webgl2'); expect(wayOf({ gpu: true, chip: false, gl: true })).toBe('webgl2'); expect(wayOf(none)).toBeNull(); expect(wayOf({ gpu: true, chip: false, gl: false })).toBeNull();
     expect(wayOf(all, true)).toBe('webgl2'); expect(wayOf({ ...all, gl: false }, true)).toBe('webgpu'); // compatibility mode, if there is anything to fall back on
+    expect(wayOf(all, false, true)).toBe('webgl2'); expect(wayOf({ ...all, gl: false }, false, true)).toBe('webgpu'); // a small chip draws faster the older way, if there is one
   });
   it('lets every browser on a computer play that has either', () => {
     for (const ua of [win + chrome(100), mac + safari('18.2'), fox('Windows NT 10.0; Win64; x64', 130), fox('Macintosh; Intel Mac OS X 10.15', 140), fox('X11; Linux x86_64', 150)]) { expect(refusal(ua, 0, oldWay)).toBeNull(); expect(refusal(ua, 0, none)).toContain('graphics acceleration'); }

@@ -67,10 +67,10 @@ export function browserOf(ua: string): { name: 'Edge' | 'Opera' | 'Firefox' | 'C
 export const isPhone = (ua: string, points: number) => /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (/Macintosh/.test(ua) && points > 1);
 /** What this browser can draw with. `gpu`: it has WebGPU. `chip`: and gave a graphics chip for it. `gl`: WebGL 2 on a real graphics chip. */
 export type Can = { gpu: boolean; chip: boolean; gl: boolean };
-/** How the game draws: WebGPU, or WebGL 2, the older way that nearly every browser on a computer has. The same game and the same picture, a little slower. */
+/** How the game draws: WebGPU, or WebGL 2, the older way that nearly every browser on a computer has. The same game and the same picture: a little slower on a strong chip, faster on a small one. */
 export type Way = 'webgpu' | 'webgl2';
-/** `safe`: the player wants the older way (Compatibility mode). Null if there is no way. */
-export const wayOf = (can: Can, safe = false): Way | null => (can.gpu && can.chip && !(safe && can.gl) ? 'webgpu' : can.gl ? 'webgl2' : null);
+/** `safe`: the player wants the older way (Compatibility mode). `small`: a small chip, which draws faster that way: 13 to 20% more pictures, and about half as many slow ones (docs/SPEED_LOG.md, Dec 30, 2026). Null if there is no way. */
+export const wayOf = (can: Can, safe = false, small = false): Way | null => (can.gpu && can.chip && !((safe || small) && can.gl) ? 'webgpu' : can.gl ? 'webgl2' : null);
 /** WebGL 2 without a graphics chip behind it draws about a picture a second. */
 export const realChip = (gpu: string) => !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpu);
 /** Why the game cannot run here and what to do about it, or null. */

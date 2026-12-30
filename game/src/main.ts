@@ -182,7 +182,7 @@ const ZOOM = 16, CLOSE = 1.05;
 const SEAT = new Vector3(0.415, 1.47, 0.08), BENT = new Vector3(0.415, 1.03, 0.17), WIRED = new Vector3(0.415, 0.915, 0.6), HIPS = new Vector3(0.42, 0.74, -0.06), EASE = 0.75, HARD = 8;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $<HTMLCanvasElement>('view'), cover = $('cover'), say = $('say'), place = $('place'), dot = $('dot'), work_ = $('work'), hurt = $('hurt'), walk = $<HTMLButtonElement>('walk'), graphics = $<HTMLSelectElement>('graphics');
-const ask = new URLSearchParams(location.search), tuner = await createTuner(ask.get('tier'), ask.has('gl')), { tier } = tuner;
+const ask = new URLSearchParams(location.search), tuner = await createTuner(ask.get('tier'), ask.has('gl'), ask.has('gpu')), { tier } = tuner;
 graphics.options[0].textContent = `Auto (${TITLE[tuner.auto.tier]})`; graphics.value = tuner.choice; $('chips').textContent = tuner.tip;
 /** The older way of drawing, for a computer that shows a broken picture with the new one. Only where there is a choice. */
 const safe = $<HTMLSelectElement>('safe'); safe.value = tuner.safe ? 'on' : 'off'; safe.parentElement!.hidden = !tuner.spare;
@@ -1613,7 +1613,7 @@ async function main() {
   };
 
   const pace = pacing({ renderer, min: WORLD_QUALITY[tier].minScale, done: gpuDone(renderer) }); tuner.paced(pace);
-  const meter = fpsMeter({ tier: `${TITLE[tier]} graphics, ${tuner.choice === 'auto' ? 'picked by Auto' : 'picked by hand'}`, canvas, scale: () => pace.scale, chip: tuner.chip, busy: () => `Of the dead about: ${horde.all.filter((k) => k.here).length}` });
+  const meter = fpsMeter({ tier: `${TITLE[tier]} graphics, ${tuner.choice === 'auto' ? 'picked by Auto' : 'picked by hand'}, drawn with ${tuner.way === 'webgpu' ? 'WebGPU' : 'WebGL 2'}`, canvas, scale: () => pace.scale, chip: tuner.chip, busy: () => `Of the dead about: ${horde.all.filter((k) => k.here).length}` });
   const keys = new Set<string>(), turn = { yaw: 0, pitch: 0 }, stance = new Stance();
   /** Pressed since the last frame, and what stays on until pressed again. */
   const tapped = new Set<Action>(), stays = { aim: false, lean: 0 };
