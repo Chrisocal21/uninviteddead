@@ -63,7 +63,14 @@ He wants a few screenshots of the game itself today. Give this to a helper in it
 - **What fits where:** go by the places a weapon has and what kind it is, not by its name, so the next gun gets its parts by saying which places it has. Go through the list once: is there a part on one gun that would fit the other too?
 - **The Weapons tab** says for each part which other weapons it fits.
 - One picture of every shared part on each weapon it fits.
-- No new guns today.
+- **The double barrel is left out of this.** Chris sees it as a sawed-off, a throwaway gun with the bare minimum on it: see 3c. Spend no time on fitting parts to it.
+
+**3c. More guns (Chris, Dec 30, 2026, 10:21 AM).** State: waiting. The whole plan is in [WEAPONS.md](WEAPONS.md): eleven new guns in order, which ammo and which parts they share, and when a gun is done.
+- **A helper does this in its own copy** (`wip/guns`) while the steps go on, once 3b is on `main`. It stops during a speed run.
+- **One gun at a time, in the order of that list.** Today the first three: pump shotgun, hunting rifle, old revolver. Then the submachine gun, if there is time. Each goes on `main` alone and only when its whole list is ticked. One finished gun is worth more than three half ones.
+- **With the pump, in the same push:** the double barrel becomes the sawed-off again (short barrels, no shoulder stock, only cloth and a finish), and the shotgun parts move over to the pump. A save with such a part on the double barrel gets it back in the pack. Until then it stays as it is, so the parts always have a gun.
+- **Nothing new after 5:15.** What is not done by then stays on its branch, and step 7 is played with the guns that are in.
+- Pictures of each new gun: in the hand, at the eye, and with parts on.
 
 **4. Roads** (`wip/roads`, M.3). It has never run in the game, so look first: both towns, on foot and in the truck, by day and by night.
 
@@ -228,6 +235,13 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 ### [ ] H.1c Putting parts on your weapons (Chris, Dec 29, 2026)
 - **Who:** `[claude]`, a helper in its own copy, started Dec 29, 2026
 - Sights, lights, grips, barrels, stocks, magazines and wraps that you find or make, put on at a table or bench, and see and feel on the weapon. All of them made up, no real makers.
+
+### [ ] H.1d More guns (Chris, Dec 30, 2026)
+- Eleven more, made up, with the range of a game like Deadside. Shared ammo, shared parts, and pieces only one gun takes. The plan is in [WEAPONS.md](WEAPONS.md), and what happens today is step 3c at the top.
+- [ ] Pump shotgun, and the double barrel becomes the sawed-off
+- [ ] Hunting rifle
+- [ ] Old revolver
+- [ ] The rest of the list
 
 ### [ ] H.2 How bodies fall
 - Dead weight, but human: the body goes limp over a moment, knees and hips first, joints bend only as far as a person's, and it settles on slopes, steps and walls. Never a stiff plank.

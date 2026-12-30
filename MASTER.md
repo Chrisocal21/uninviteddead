@@ -40,6 +40,7 @@ When a file says "Part 6", this table tells you where that is.
 | | [BEST_SURVIVOR_GAME.md](docs/BEST_SURVIVOR_GAME.md) | What the best survival and open world games do about traders, hooks, homes, building and driving, about 170 things to place, and what to do first |
 | | [FURNITURE.md](docs/FURNITURE.md) | Every piece of furniture, its size, how to replace it, and the prompt |
 | | [ANIMATIONS.md](docs/ANIMATIONS.md) | Every move we own, which bodies can wear it, and the ones still missing |
+| | [WEAPONS.md](docs/WEAPONS.md) | Every gun, made or planned: ammo, parts they share, pieces of their own, and what to make first |
 | | [MESHY_LIST.md](docs/MESHY_LIST.md) | Models to make next, and the rules for them |
 | | [ASSET_ANCHORS.md](docs/ASSET_ANCHORS.md) | The named anchor points every usable model carries |
 | | [LOOK_BACK.md](docs/LOOK_BACK.md) | The start and the end of the game as it is, and what is missing between |
