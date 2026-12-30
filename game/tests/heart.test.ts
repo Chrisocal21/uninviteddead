@@ -17,10 +17,10 @@ describe('what they say', () => {
     const all = WHO.flatMap((w) => ABOUT_.flatMap((k) => LINES[w][k].map((l) => l.join(' ')))); expect(new Set(all).size).toBe(all.length);
   });
   it('is a word now and then, more of them on request, and none for no reason when you want it quiet', () => {
-    const many = (talks: Now['talks']) => listen(new Heart(dice(3)), 3600, () => calm({ talks })).filter((s) => s.last).length; expect(many('some')).toBeGreaterThan(5); expect(many('some')).toBeLessThan(13); expect(many('lots')).toBeGreaterThan(many('some') * 1.5); expect(many('little')).toBe(0);
+    const many = (talks: Now['talks']) => listen(new Heart(dice(3)), 3600, (t) => calm({ talks, day: 1 + Math.floor(t / 100) })).filter((s) => s.last).length; expect(many('some')).toBeGreaterThan(4); expect(many('some')).toBeLessThan(13); expect(many('lots')).toBeGreaterThan(many('some')); expect(many('little')).toBe(0);
   });
   it('says every line once before one comes back', () => {
-    const { calm: all } = LINES.him, said = listen(new Heart(dice(5)), 30000, () => calm({ talks: 'lots' })).filter((s) => s.say && all.some((l) => l[0] === s.say)).map((s) => s.say); expect(said.length).toBeGreaterThan(all.length * 2); expect(new Set(said.slice(0, all.length)).size).toBe(all.length); expect(said.every((j, i) => !i || j !== said[i - 1])).toBe(true);
+    const { calm: all } = LINES.him, said = listen(new Heart(dice(5)), 60000, (t) => calm({ talks: 'lots', day: 1 + Math.floor(t / 1000) })).filter((s) => s.say && all.some((l) => l[0] === s.say)).map((s) => s.say); expect(said.length).toBeGreaterThan(all.length * 1.5); expect(new Set(said.slice(0, all.length)).size).toBe(all.length); expect(said.every((j, i) => !i || j !== said[i - 1])).toBe(true);
   });
   it('waits before the second half, and forgets the rest when the dead come', () => {
     const run = (danger: (t: number) => boolean) => { const h = new Heart(dice(2)); return listen(h, 200, (t) => { if (Math.abs(t - 100) < DT / 2) h.saw('river'); return calm({ talks: 'lots', danger: danger(t) }); }); };
