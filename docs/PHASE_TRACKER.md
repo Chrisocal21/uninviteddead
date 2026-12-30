@@ -27,8 +27,8 @@ He asked for this list so the work can go on without him. It counts as his go: d
 | 1 | Make it safe, and measure | 0:00 | done `[claude]`: six branches on GitHub, 14 rows in the speed log |
 | 2 | Speed | 0:30 | done `[claude]`: the stops at the start are less than half as long, 14 new rows in the speed log |
 | 3 | Weapon parts | 2:00 | done `[claude]`: 26 parts and a Weapons tab |
-| 4 | Roads | 2:45 | waiting |
-| 5 | Cooking, with real recipes | 3:30 | waiting |
+| 4 | Roads | 2:45 | done `[claude]`: old asphalt, broken edges, gravel and sidewalks in both towns, and faster than before |
+| 5 | Cooking, with real recipes | 3:30 | working on it `[claude]` |
 | 6 | The menus: rounder and more modern | 4:30 | waiting |
 | 7 | Play the loop as Chris will, and fix what is wrong | 5:30 | waiting |
 | 8 | Hand it over | 6:30 | waiting |
@@ -69,7 +69,7 @@ He wants a few screenshots of the game itself today. Give this to a helper in it
 Put the weapon parts live, then go straight on to the roads. **A helper does everything below in its own copy** (`wip/guns`), in this order, while the steps go on. It stops during a speed run. Each piece goes on `main` alone, when it is finished. One finished gun is worth more than three half ones. The whole plan is in [WEAPONS.md](WEAPONS.md).
 
 1. **The double barrel, made over.** Chris: it "needs a huge overhaul". It is a sawed-off now: short barrels, no shoulder stock, worn and ordinary, a throwaway gun. Hands that close round it: in the hand today, the fingers of the right one lie open along the wood. It takes cloth and a finish, nothing else. The other shotgun parts wait for the pump: nobody finds or makes them until it is in, and what a save already has stays in the pack.
-2. **The pistol: `[claude]` in the chat has it since 10:40 AM, on `wip/pistol`. Not for the helper.** Chris: the slide "looks oversized", make it smaller, and give it more texture detail. Until it is on `main`, leave these alone: `pistol.glb`, the pistol part of `tools/assets/guns.py`, `gun/pistol.ts` and the pistol's numbers in `SIGHT_LINE` and `holds.ts`. The slide gets lower, so the sight line moves down with it. Go on with 3.
+2. **The pistol: done `[claude]`, in the chat.** The slide is 26 by 28 mm (it was 30 by 38), in dark worn steel with scratches, and the frame is slimmer. The sight line is at 65.4 mm now (`SIGHT_LINE`), and the muzzle, the hand on the slide and the places for parts moved with it. All tests pass. Looked at with `?gl&tier=low`: at the hip, at the eye, reloading, and with the dot sight, muffler and light. **Not looked at yet: WebGPU and High, and the other parts on it.** Do that before fitting parts in 4. In your copy of `guns.py`, take this one's pistol part.
 3. **The pump shotgun,** and the shotgun parts move over to it.
 4. **Every part adjusted to the weapon it is on.** Now that the guns have their shape, so nothing is fitted twice.
    - **What it does:** a part gives the same percentage on every weapon today (`does` in `gun/parts.ts`). Let a weapon have numbers of its own where it would really differ: a rubber sleeve does more for the pump, which kicks hard, than for the pistol. The rules in the tests stay: better at something, worse at something, never simply the best.
@@ -82,7 +82,7 @@ Put the weapon parts live, then go straight on to the roads. **A helper does eve
 - **Nothing new once the run is 5:15 old (about 1:50 PM).** What is not done by then stays on its branch, and step 7 is played with the guns that are in.
 - Pictures: each gun in the hand, at the eye and with parts on, and the double barrel before and after.
 
-**4. Roads** (`wip/roads`, M.3). It has never run in the game, so look first: both towns, on foot and in the truck, by day and by night.
+**4. Roads** (M.3). Done and on `main`: worn asphalt with cracks and patches, edges that crumble into the gravel, wheel tracks on the forest roads, and sidewalks of separate slabs with curbs.
 
 **5. Cooking, with real recipes** (H.21, H.30 step 2). In place of the buildings in the land, which wait under "If there is time left". The 12 recipes, what can stand in for what, the four buffs and raw to burnt are written and tested (`tests/recipes.test.ts`), and the game does not use them yet. Put them in: at a campfire, a stove and a fire barrel you choose a recipe, see what goes in, what you have and where to find the rest, watch it cook, and take it off before it burns. What a meal does for you is said in plain words. Everything in it comes from looting, hunting, fishing and the garden. The big close-up screen with its pictures comes later. A helper can start on it early.
 
@@ -137,7 +137,6 @@ Put the weapon parts live, then go straight on to the roads. **A helper does eve
 |---|---|---|---|
 | Buildings that sit in the land and not on blocks of concrete | M.3 | 8 tests fail. **Do not merge** | `wip/buildings-in-land` |
 | New trees with real bark and branches | M.2 | Seen on its own test page only. Thin crowns, white specks, too green | `wip/trees` |
-| Roads: old asphalt, broken edges, gravel | M.3 | Never run in the game | `wip/roads` |
 | Parked cars, made anew | M.3 | Only the first part of the tool that will draw them | `wip/cars` |
 
 These began about 40 commits ago. For each: bring the newest `main` into it, finish it, check it, look at it in the game, and only then put it on `main`.
@@ -560,8 +559,8 @@ On `main`, about 90%, waiting for Chris to try it. Chris: it "does not call or d
 - [ ] Your own sleeves in first person match who you play. They are the same red plaid for both now.
 
 ### [ ] H.4 Playing together
+- **Chris, Dec 30, 2026:** up to four players, and two more heroes. The plan with its steps, costs and open questions is in [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md). Not today: the daily life of one player comes first.
 - [ ] **Two people walking around in the same world, for testing (Chris, Dec 28, 2026).** The first step; the dead, trucks and loot come after.
-- Not designed yet: how many players, who hosts, and what it costs. One machine must decide what the zombies do.
 - Zombie Siege has rooms for four with a code (`server/worker.ts`). There the whole game runs on Cloudflare, not on a player's computer. Copying that is safer against cheating; what it costs is not worked out.
 
 ## Phase M: The map

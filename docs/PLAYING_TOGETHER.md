@@ -1,0 +1,101 @@
+# Playing Together
+
+*Belongs to Part 4 of the plan, task H.4. The map of all parts is in [MASTER.md](../MASTER.md).*
+
+**What Chris wants (Dec 30, 2026):** up to four players in one game, with two more main characters. How do we do that, what does it take, and how does it fit the playthrough we have?
+
+**Status: a plan, nothing built, not for today.** Read from the code on Dec 30, 2026. The daily life of one player comes first.
+
+## The short answer
+
+- **One player's game is the world.** The others join it with a room code. That computer decides about the dead, the animals, the loot, the doors and the clock, and tells the others.
+- **A small relay on Cloudflare passes the messages on.** Nobody has to open anything on their router.
+- **Playing alone stays exactly as it is.** It never needs the relay or a connection.
+- **The hard part is not the internet.** It is that today the whole game is written around one "you".
+
+## Four heroes, never more than four
+
+Today you pick one of two, and the other is your companion. With four it stays the same idea:
+
+- Two pairs. Each hero has a partner.
+- **There are at most four heroes in a world, and each is played by a person or by the game.**
+- A friend who joins takes over a hero the game was playing. When they leave, the game plays that hero again. So a companion never vanishes, and nobody appears out of nothing.
+
+| Playing | Who is there |
+|---|---|
+| Alone | You and your partner, as now |
+| Two, one pair | Both played by people |
+| Two, one from each pair | Two people, each with their own partner |
+| Three | Three people and one partner |
+| Four | Four people |
+
+Six bodies on the screen made no difference to the frame time on Chris's laptop (H.3), so four heroes are fine to draw. For stories: each pair has its own, and they cross when both pairs are in the same world. What they are is not written here, because this repo is public.
+
+## What there is already
+
+| Piece | Where | Good for |
+|---|---|---|
+| One record of what a player does | `player/state.ts` | Everything others see of you |
+| Small packets, 20 a second, shown smoothly | `player/wire.ts`, with tests | About 80 bytes each. Ready to send |
+| A body worked out from that record | `player/figure.ts`, and B shows your double | Friends look right from outside |
+| Rooms for four with a code | Zombie Siege, `server/worker.ts`, `src/net/protocol.ts` | The front door, the seats, coming and going |
+| Going down and being helped up | Zombie Siege, `src/game/downed.ts` | Friends picking each other up |
+| Rules without drawing, with tests | Most of `game/src` | Can run for several players |
+
+**What we do not take from Zombie Siege:** there the whole game runs on the server. Here that would mean the map, every wall and every body on Cloudflare. Too much to move, and not needed among friends.
+
+## What has to change in the game we have
+
+| Today | With friends |
+|---|---|
+| Opening a menu stops the world | The world goes on. The menu says so |
+| Sleeping jumps to the morning | Only when everybody lies down. Otherwise you rest while time goes on |
+| Driving to Rockport loads the other town | Everybody goes along. One town at a time |
+| The dead know you and your companion | They go for whoever is nearest, seen or heard |
+| The dead turn up around you, never where you look | Around everybody, and where nobody looks |
+| Loot is rolled when you search | The host rolls it. What is taken is gone for all |
+| One save holds you and the world in one | A part for the world, and one for each player: pack, weapons, health, where you wake up |
+| You die, and your bag lies there | Down first, and a friend can help you up. The bag only if nobody does |
+| Doors, boards, things taken apart, trucks, gardens | Each change goes to everybody |
+| `main.ts`, 2,100 lines around one "you" | The world on one side, a player on the other. **This is most of the work** |
+| `zombie/horde.ts` thinks and draws in one | Thinking on the host, drawing everywhere |
+
+**Your own playthrough is safe:** joining a friend never touches your save. Old saves load as a world with one player in it.
+
+## What it costs
+
+Cloudflare counts 20 messages that come in as one request, and messages that go out are free ([prices](https://developers.cloudflare.com/durable-objects/platform/pricing/), read Dec 30, 2026). The free plan has 100,000 requests a day. Worked out, not measured:
+
+| Room | Free, each day |
+|---|---|
+| Two players, 10 packets a second | About 18 hours |
+| Four players, 10 a second | About 11 hours |
+| Four players, 20 a second | About 6 hours |
+
+That is all rooms together. Enough for Chris and his friends, not for a crowd. The paid plan has a million requests a month in it, about 60 to 110 hours of a full room, and more of them cost cents.
+
+## The steps, each one playable
+
+1. **Two people walk around in the same town.** A room code on the start menu, both see each other move, aim and eat. No trucks yet. Same time of day, same sky. Nothing else is shared. This tells us if it feels right over a real connection, and it is the cheapest step.
+2. **The same world.** Doors, loot, things taken apart, storage, fires, gardens and the clock. The save in two parts.
+3. **The same dead, and animals.** The host thinks for them. Hits, noise, going down and helping up.
+4. **Living together.** Riding in the truck, driving to the other town, sleeping, hordes that grow with the number of players.
+5. **Four.** The two new heroes, a friend taking over a companion and giving them back, and the two stories crossing.
+
+**Before step 1:** the daily life of one player is good, and Chris has said so. Then `main.ts` gets split, with nothing changing for somebody who plays alone.
+
+**From now on, at no extra cost:** new rules stay pure functions with the player handed in. Chance is rolled in one place, not in the drawing. New things in the save say whether they belong to the world or to a player.
+
+## Decided
+
+- **What a friend finds stays in the world they found it in (Chris, Dec 30, 2026).** They cannot take it home into their own game. So the host's save keeps each friend's pack, weapons and health, and gives them back when that friend joins again. That needs a way to know a friend the second time: an id kept in their browser is enough to start with.
+
+## For Chris to decide
+
+| # | Question | Lean |
+|---|---|---|
+| T2 | A small server of our own on Cloudflare? RULES.md says no servers so far | Yes, only as a relay |
+| T3 | Can friends hurt each other? | No |
+| T4 | The host leaves: does it end for everybody? | Yes, saved first |
+| T5 | Strangers too, or only friends with the code? | Only friends |
+| T6 | Do they talk in the game? | No, they use Discord or the phone |

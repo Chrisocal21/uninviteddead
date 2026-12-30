@@ -34,7 +34,7 @@ const REST_PITCH = 0.01;
  * Aimed, the sights sit dead on the middle of the view, worked out from one number for each gun: how high its sight line runs over its
  * own origin (m, true size). `line` in the viewmodel holds them, so a part that brings its own sights changes that and nothing else.
  */
-export const SIGHT_LINE: Record<GunId, number> = { pistol: 0.075, shotgun: 0.0622 };
+export const SIGHT_LINE: Record<GunId, number> = { pistol: 0.0654, shotgun: 0.0622 };
 /** How far out the front sight is, and how far the muzzle tips up under the line, so you look along the top of it (m, radians). A part's own sight looks straight along the barrel. */
 const FRONT: Record<GunId, number> = { pistol: 0.12, shotgun: 0.296 }, TIP: Record<GunId, number> = { pistol: 0, shotgun: 0.07 };
 /** How far in front of your eye each gun's origin is when aimed (m). */
