@@ -11,6 +11,7 @@ import { PLANT_KINDS, TREE_KINDS } from '../land/plants/species';
 import { INSTANCE_STRIDE, type Pt } from '../land/valley/types';
 import { LAYERS, pictureAt } from '../world/kit';
 import { ACROSS, TILT, onMap } from './rules';
+import { dull } from './rows';
 import { snap } from './snap';
 
 const SIZE = 1600, HALF = SIZE / 2, CELLS = 400, PAINT = 2560;
@@ -130,7 +131,8 @@ async function photograph(o: Landscape, town: Object3D): Promise<Picture> {
     c.position.set(u + side / 2, rise * Math.cos(TILT) + 2500 * Math.sin(TILT), -rise * Math.sin(TILT) + 2500 * Math.cos(TILT));
     c.updateMatrixWorld(); shots.push(c); at.push({ u, v });
   }
-  const pictures = await snap(o.renderer, scene, shots, PIECE, PIECE), images = await Promise.all(pictures.map((p) => createImageBitmap(p)));
+  const pictures = await snap(o.renderer, scene, shots, PIECE, PIECE); for (const p of pictures) dull(p.data, 0.62, 0.86);
+  const images = await Promise.all(pictures.map((p) => createImageBitmap(p)));
   return { pieces: images.map((image, i) => ({ image, ...at[i] })), side, model: scene, ground: (x, z) => surface(o, x, z) };
 }
 

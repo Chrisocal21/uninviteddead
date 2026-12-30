@@ -70,17 +70,18 @@ If it steps up and then has to step back down, stay down. Otherwise it flips bac
 
 ### Browsers
 
-The game needs WebGPU. There is no fallback, and that is fine: `main.ts` already stops with a message.
+**Changed Dec 30, 2026** (Chris: "not everyone's browser is the same, so we need to make it playable for all"). The game draws with WebGPU where the browser has it, and with WebGL 2, the older way that nearly every browser on a computer has, everywhere else. It is the same game and the same picture, a little slower.
 
-| Browser | Works |
+| Browser | Draws with |
 |---|---|
-| Chrome and Edge on Windows and Mac | Yes, from version 113 |
-| Safari on a Mac | Yes, from version 26 |
-| Firefox on Windows | Yes, from version 141 |
-| Firefox on a Mac with an Apple chip | Yes, from version 147 |
-| Firefox on an Intel Mac, Linux or Android | Not in the normal version, as of May 2026 |
+| Chrome and Edge from 113, Safari from 26, Firefox from 141 on Windows and 147 on a Mac with an Apple chip | WebGPU |
+| Older ones, Firefox on Linux and on Macs with an Intel chip, and computers whose graphics driver has WebGPU switched off | WebGL 2 |
+| Browsers from before about 2022 | Nothing. They get told to update |
+| No graphics chip in use (graphics acceleration off) | Nothing. They get told to turn it on |
 
-- **Make the message fit the person.** Today it only says to try Chrome or Edge. Name the browser they are in and the version it needs.
+- **Compatibility mode** in Settings (or `?gl` in the address) takes the older way on purpose, for a computer that shows a broken picture. A computer whose chip gives up on Low takes it by itself the next time.
+- **What to watch when adding things:** WebGL 2 hands pictures back with the bottom row first. Anything that copies or reads a picture the game drew asks `bottomUp(renderer)`. Compute shaders and storage buffers do not exist there, so the game does not use them.
+- **Tried by Claude** in a Chrome without WebGPU, on Low and High: title, start, river, town, night, flashlight. Not tried yet: a real Firefox on Linux, a real older Mac.
 - **Phones and tablets:** say "Uninvited Dead needs a computer with a mouse and keyboard" **before** the download starts. A first visit downloads about 27 MB, and the game has no touch controls.
 - **Laptops with two graphics chips:** ask for the strong one with `powerPreference: 'high-performance'`. **Chrome on Windows ignores this.** So if the chip is a built-in one, Settings can show a tip: "Have a gaming laptop? In Windows Settings, search for Graphics settings, add your browser and choose High performance."
 

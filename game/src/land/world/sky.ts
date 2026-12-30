@@ -16,7 +16,7 @@ import { RoomyLight, type Indoors } from './indoors';
 import { mulberry32 } from '../util/rng';
 import type { Vec3 } from '../util/vec';
 import { LATITUDE, elevationDeg } from './clock';
-import type { LightState } from './lighting';
+import type { Air, LightState } from './lighting';
 import { WORLD_QUALITY } from './quality';
 import type { ValleyTextures } from './textures';
 
@@ -81,15 +81,23 @@ const atDepth = (depth: number, clip: Node<'vec4'> = modelViewProjection as Node
     return vec4(p.x, p.y, p.w.mul(depth), p.w);
   })();
 
-/** The day sky: Preetham scattering with light clouds, plus a deep blue that rises at night so the dark stays readable. */
+/** The hue of smoke and low cloud (Uninvited Dead). `greyed` and `dimmed`: how far the sky goes to it and how bright it is (`Air`), for both skies at once. */
+const SMOKE: [number, number, number] = [1.03, 1, 0.95];
+const greyed = uniform(0.5), dimmed = uniform(0.5);
+/** What the sky is made of today. */
+function setAir(sky: SkyMesh, a: Air): void {
+  sky.turbidity.value = a.milk;
+  sky.rayleigh.value = a.blue;
+  sky.cloudCoverage.value = a.clouds;
+  sky.cloudDensity.value = a.solid;
+}
+
+/** The day sky: Preetham scattering with clouds, plus a deep blue that rises at night so the dark stays readable. */
 function makeSkyMesh(night: Node<'color'>): SkyMesh {
   const sky = new SkyMesh();
   sky.scale.setScalar(4500);
-  sky.turbidity.value = 3;
-  sky.rayleigh.value = 1.2;
   sky.mieCoefficient.value = 0.004;
   sky.mieDirectionalG.value = 0.8;
-  sky.cloudCoverage.value = 0.42;
   sky.cloudSpeed.value = 0.00003;
   const raw = sky.material.colorNode as Node<'vec4'>, base = vec3(raw.r, max(raw.g, raw.r.min(raw.b).add(max(raw.b.sub(raw.r), 0).mul(0.25))), raw.b); // the clouds came out faintly purple: green never so far under red and blue
   const dir = normalize(positionWorld.sub(cameraPosition));
@@ -99,7 +107,8 @@ function makeSkyMesh(night: Node<'color'>): SkyMesh {
   // slower, by `SKY_MORE` at most, in its own hue; the disc is a fixed step brighter, just enough for the bloom to put a small halo on it.
   const peak = max(max(base.r, base.g), max(base.b, 1e-4)), over = max(peak.sub(SKY_SOFT), 0);
   const eased = min(peak, SKY_SOFT).add(float(1).sub(exp(over.div(-SKY_MORE))).mul(SKY_MORE)), disc = smoothstep(200, 2000, peak).mul(SUN_DISC);
-  sky.material.colorNode = vec4(base.mul(eased.add(disc).div(peak)).add(night.mul(glow)), 1);
+  const clear = base.mul(eased.add(disc).div(peak)), smoke = vec3(...SMOKE).mul(dot(clear, vec3(0.2126, 0.7152, 0.0722)));
+  sky.material.colorNode = vec4(mix(clear, smoke, greyed).mul(dimmed).add(night.mul(glow)), 1);
   return sky;
 }
 
@@ -332,9 +341,13 @@ export function createSky(scene: Scene, renderer: WebGPURenderer, tier: Tier, te
       envSky.sunPosition.value.copy(v);
       sunDir.value.copy(v);
       sky.position.copy(p);
+      setAir(sky, state.air);
+      setAir(envSky, state.air);
+      greyed.value = state.air.smoke;
+      dimmed.value = state.air.dim;
       night.value.set(state.skyColor).multiplyScalar(state.stars);
       // stars and moon
-      starLevel.value = state.stars;
+      starLevel.value = state.stars * (1 - state.air.veil);
       nightSky.visible = state.stars >= 0.001; // nothing to draw by day
       moon.visible = nightSky.visible || moonDir.y > 0; // the moon stays up in the day sky while it is above the horizon
       pxToMetres.value = (2 * STAR_R * Math.tan((camera.fov * Math.PI) / 360)) / Math.max(1, renderer.domElement.height);

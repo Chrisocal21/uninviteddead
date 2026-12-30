@@ -98,3 +98,4 @@
 | Dec 30, 2026 | First part of the speed work: what is the same for everything goes to the graphics chip once a pass. Nora's looks set aside for now (Chris). |
 | Dec 30, 2026 | Played from the title screen to the first horde and on to Rockport, and fixed what stood out: the flame, the berries, the marker at the road out of town, and what the game says about wood and goals. The pause menu has a new look (Codex and Claude). Chris wrote the next list: it is at the top of the tracker. |
 | Dec 30, 2026 | Nora has her real face: the head Chris made, fitted to her body, with glasses, earrings, a ponytail and eyes that blink and look at you. |
+| Dec 30, 2026 | The game runs in browsers without WebGPU, and the world has its new look: low cloud, smoke and haze, duller colors, darker nights, and weather that drifts from day to day (Chris: "make this place less bright because a zombie outbreak happened"). |

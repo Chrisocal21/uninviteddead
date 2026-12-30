@@ -40,8 +40,8 @@ These are estimates of what is built, not of what Chris has approved. Phases 1, 
 | 100% | 1. Small things | Found by playing from the title to Rockport: a real flame, berries the right size, a small light at the road out of town, wood counts toward the goal you have, the menu steps aside when you make a fire or a box, no news told twice, a line out of the flyover photo |
 | 100% | 2. The pause menu | H.16. Codex started it, Claude finished it |
 | 100% | 3. Nora's new head | Chris's own head on her body, with her glasses, earrings and loose strands. She blinks, and looks at you when you are near (H.23) |
-| 35% | 4. Playable for everybody | "Not everyone's computers are the same and not everyone's browser is the same." Speed, how sharp it is, and browsers without WebGPU (G.1) |
-| 0% | 5. Colors of a world after an outbreak | "Make this place less bright": light, sky and colors, so that the materials show |
+| 65% | 4. Playable for everybody | "Not everyone's computers are the same and not everyone's browser is the same." Every browser on a computer can play now, also without WebGPU, and there is a Compatibility mode in Settings (G.1). Still to do: shorter loading, and the rest of the speed work |
+| 100% | 5. Colors of a world after an outbreak | "Make this place less bright": low cloud and smoke, haze between the trees, duller greens and blues while blood, brick, fire and skin keep their color, darker nights. The sky drifts between closed and broken cloud from day to day |
 | 45% | 6. Building | "Take ideas from the best building games", pieces that look clean and fit the world, a build menu that shows the materials (H.30) |
 | 50% | 7. The companion | Smarter, more to ask of them, less clutter. Keep watch and cover you, fetch by kind (things to build with, food and water), wood and fiber for you (H.14, H.27) |
 | 30% | 8. Take things apart | Props and what you placed, for parts. Not whole houses |
@@ -503,7 +503,8 @@ Chris's plan from Dec 28, 2026, in full in [GRAPHICS.md](GRAPHICS.md). In this o
 ### [ ] G.1 The game tunes itself
 - [ ] Chris has seen it: his laptop starts on Low and the gaming PC on High, without him touching anything
 - **Built Dec 28, 2026:** Auto is the first choice in Settings: a first guess from the graphics chip, then 30 seconds measured while you walk outdoors, one step at most, for next time. A setting picked by hand always wins. Once it had to step down it never goes up again. The pause menu says when it changes.
-- Phones, tablets and old browsers get a message that names what they need, before the game downloads. F9 says the setting, who picked it, and the chip.
+- Phones, tablets and very old browsers get a message that names what they need, before the game downloads. F9 says the setting, who picked it, and the chip.
+- **Dec 30, 2026:** browsers without WebGPU play it with WebGL 2, the older way of drawing. Auto measures there too. Compatibility mode in Settings takes that way on purpose. See GRAPHICS.md, Browsers.
 - **Measured by Claude in a hidden Chrome on the laptop:** it picked Low and stayed there after a full walk. Told it had a gaming card, it started on High, read about 12 fps, and chose Medium for next time.
 - **Not tried:** a real gaming PC, a Mac, Safari or Firefox.
 - Rules in `tune/rules.ts`, tests in `tests/tune.test.ts`.

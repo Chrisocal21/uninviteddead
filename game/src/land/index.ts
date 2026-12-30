@@ -32,7 +32,7 @@ import { loadSkyline } from './world/skyline';
 import { ValleyClock, elevationDeg, moonDirection, moonPhase, sunDirection } from './world/clock';
 import { loadGroundSets } from './world/ground';
 import { createLake } from './world/lake';
-import { lightingAt, type LightState } from './world/lighting';
+import { gloom, lightingAt, type LightState } from './world/lighting';
 import { WORLD_QUALITY } from './world/quality';
 import { createRiver } from './world/river';
 import { createWaterSheet } from './world/water-sheet';
@@ -83,6 +83,8 @@ export type LandscapeOptions = {
   canvas: HTMLCanvasElement;
   /** The quality tier (default High). */
   tier?: Tier;
+  /** Draw with WebGL 2 even if the browser has WebGPU (default no). */
+  older?: boolean;
   /** The valley to make (default `VALLEY`). Its `size` must stay 1600 m. Copy `VALLEY` and change `seed` for different detail on the same shape. */
   layout?: Layout;
   /** Ground somebody has built on since the land was made: no grass or small plants there. The land itself stays as it was. */
@@ -188,7 +190,7 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
   const redRock = layout.real ? Promise.resolve(null) : loadSkyline(), hills = layout.real ? loadFar(layout.real.base) : Promise.resolve(null);
   const ground = loadGroundSets(tier); // photo textures download and decode while the land is made
   const plantTex = Promise.all([ground.then(() => loadBarkSets()), loadCards(tier === 'high' ? 512 : 256), loadFlowerCards(tier === 'high' ? 256 : 128)]); // bark after the ground: one decode at a time
-  const [{ renderer, backend }, { data: made, cached }] = await Promise.all([createRenderer(canvas, tier), loadValley(layout, grid, say)]), data = trample({ ...made, tiles: solidTiles(made.tiles, made.plantModels, WORLD_QUALITY[tier].treeDensity) }, o.bare ?? []);
+  const [{ renderer, backend }, { data: made, cached }] = await Promise.all([createRenderer(canvas, tier, o.older), loadValley(layout, grid, say)]), data = trample({ ...made, tiles: solidTiles(made.tiles, made.plantModels, WORLD_QUALITY[tier].treeDensity) }, o.bare ?? []);
   say('textures', 0);
   const sets = await ground;
   const [barks, cards, flowers] = await plantTex;
@@ -251,7 +253,7 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
   /** Light the world for the clock's current time; `dt = Infinity` snaps the exposure and environment (after a jump). */
   const light = (dt: number): LightState => {
     const hour = clock.hour, sun = sunDirection(hour), moon = moonDirection(clock.hours);
-    const state = lightingAt(hour, sun, moon, moonPhase(clock.hours));
+    const state = lightingAt(hour, sun, moon, moonPhase(clock.hours), gloom(clock.hours));
     if (layout.real) { // under the trees the damp air closes in
       const { x, y, z } = camera.position, over = y - valley.heightAt(x, z), deep = valley.biomeAt(x, z).forest * Math.min(1, Math.max(0, 1 - (over - 12) / 25));
       mist += (deep - mist) * (1 - Math.exp(-dt / 2.5));

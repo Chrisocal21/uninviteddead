@@ -21,6 +21,7 @@ import {
   vec2, vec3, vec4,
 } from 'three/tsl';
 import { probe } from '../render/probe';
+import { bottomUp } from '../render/renderer';
 import type { WorldQuality } from '../world/quality';
 import { GPU_STRIDE, MID_VARIANTS, collectInstances } from '../world/tiles';
 import type { TileData, ValleyData } from '../valley/types';
@@ -204,7 +205,7 @@ export async function bakeImpostors(renderer: WebGPURenderer, models: PlantModel
       scene.remove(...all);
     }
     const ce = Math.cos(BAKE_ELEVATION), se = Math.sin(BAKE_ELEVATION);
-    const at = new Vector2();
+    const at = new Vector2(), down = bottomUp(renderer); // three turns the whole atlas over when it reads it there, so the rows go in from the other end
     rows.forEach((row, r) => {
       const { halfWidth: w, bottom, top } = row.frame, far = 4 * (w + top);
       cam.left = -w; cam.right = w; cam.bottom = bottom * ce; cam.top = top * ce; // the frame's heights back in the tilted view
@@ -222,7 +223,7 @@ export async function bakeImpostors(renderer: WebGPURenderer, models: PlantModel
           renderer.setRenderTarget(rt);
           renderer.render(scene, cam);
           dst.texture.generateMipmaps = r === R - 1 && v === V - 1; // the last copy makes the mips
-          renderer.copyTextureToTexture(rt.texture, dst.texture, null, at.set(v * s, r * s));
+          renderer.copyTextureToTexture(rt.texture, dst.texture, null, at.set(v * s, (down ? R - 1 - r : r) * s));
         }
       }
       scene.remove(...row.meshes);

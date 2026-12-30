@@ -7,7 +7,7 @@ import { elevationDeg } from './clock';
  * `lightingAt` call writes the same object (no allocation per frame), so copy it (the sky eases a copy) to keep it.
  */
 export type LightState = { key: 'sun' | 'moon'; keyDir: Vec3; keyColor: string; keyIntensity: number; skyColor: string; groundColor: string;
-  hemiIntensity: number; exposure: number; fogColor: string; fogDensity: number; stars: number; mist: number; grade: Grade };
+  hemiIntensity: number; exposure: number; fogColor: string; fogDensity: number; stars: number; mist: number; grade: Grade; /** What the sky is made of (shared, like `grade`). */ air: Air };
 
 /** One row of the lighting table. `moon` rows scale `keyI` by how lit the moon is. */
 type Row = { elev: number; key: string; keyI: number; moon: boolean; sky: string; ground: string; hemi: number; exposure: number; fog: string; stars: number };
@@ -15,7 +15,7 @@ type Row = { elev: number; key: string; keyI: number; moon: boolean; sky: string
  * Moonlight: blue with little red (it was #9db4ff). After sunset the key is the only light carrying red (the ambient is deep
  * blue), so a redder moon lit warm-coloured things in full while the ground stayed dark.
  */
-const MOON_COLOR = '#7f9bff';
+const MOON_COLOR = '#8ea3e4';
 const row = (elev: number, key: string, keyI: number, sky: string, ground: string, hemi: number, exposure: number, fog: string, stars: number): Row =>
   ({ elev, key, keyI, moon: key === MOON_COLOR, sky, ground, hemi, exposure, fog, stars });
 
@@ -25,8 +25,8 @@ const row = (elev: number, key: string, keyI: number, sky: string, ground: strin
  * Uninvited Dead: the low sun is gold here, not orange (it was #ff8c50 at 0): these woods are nearly all evergreens, and it turned them rust red.
  */
 const TABLE: Row[] = [
-  row(-18, MOON_COLOR, 0.25, '#1c2a4a', '#0d1018', 0.35, 4.6, '#1a2236', 1),
-  row(-8, MOON_COLOR, 0.2, '#2d3d66', '#151820', 0.4, 3.7, '#2a3350', 0.7),
+  row(-18, MOON_COLOR, 0.25, '#1f2a40', '#0e1016', 0.35, 4.2, '#1c222f', 1),
+  row(-8, MOON_COLOR, 0.2, '#303c58', '#15171d', 0.4, 3.5, '#2b3245', 0.7),
   row(-3, '#ffb38c', 0.1, '#6f7fb0', '#3a3030', 0.5, 2.3, '#8a8aa8', 0.15),
   row(0, '#ffb07c', 0.7, '#9fb0d0', '#5a4a3a', 0.55, 1.7, '#d8a888', 0),
   row(5, '#ffc896', 1.6, '#b8c8e0', '#5a4a34', 0.5, 1.4, '#e4c8a8', 0),
@@ -58,8 +58,26 @@ const MOON_BELOW = -3;
 /** Clear-air haze density per metre (the fog squares distance × density), and the extra the dawn mist adds. */
 const FOG_DENSITY = 0.00032, MIST_DENSITY = 0.00016;
 
-/** Uninvited Dead: the clear, soft sun of Open Most Days, a touch quieter for the wet woods here. 1 everywhere is Open Most Days itself. */
-const DAMP = { key: 0.9, hemi: 1.45, saturation: 0.93, vibrance: 0.6 };
+/**
+ * Uninvited Dead: the air after the outbreak, and what it does to the light. `key` (the sun and the moon), `hemi` (the light of the sky), `exposure`,
+ * `saturation`, `vibrance`, `contrast` and `haze` are times what the tables above say: 1 everywhere is the valley this began as, on a fine day.
+ * `cool`: what everything that is not red or orange keeps of its colour. The rest is the sky itself (`sky.ts`): how much cloud and how solid,
+ * how milky and how blue the air, how far its colour goes to that of smoke, how bright it is, and how much of the stars the cloud hides.
+ */
+export type Air = { key: number; hemi: number; exposure: number; saturation: number; vibrance: number; contrast: number; cool: number; haze: number;
+  clouds: number; solid: number; milk: number; blue: number; smoke: number; dim: number; veil: number };
+/** Chris: "make this place less bright because a zombie outbreak happened". Two skies, and the days drift between them (`gloom`): broken cloud with a little sun, and low cloud with the smoke of fires nobody puts out. */
+export const BROKEN: Air = { key: 0.78, hemi: 1.9, exposure: 0.95, saturation: 0.84, vibrance: 0.3, contrast: 1.05, cool: 0.66, haze: 2, clouds: 0.62, solid: 0.6, milk: 7, blue: 1.2, smoke: 0.62, dim: 0.5, veil: 0.2 };
+export const CLOSED: Air = { key: 0.5, hemi: 2.8, exposure: 1, saturation: 0.78, vibrance: 0.3, contrast: 1.07, cool: 0.64, haze: 4, clouds: 0.86, solid: 0.8, milk: 6, blue: 1.6, smoke: 0.82, dim: 0.28, veil: 0.8 };
+const AIRS = Object.keys(BROKEN) as (keyof Air)[], scratchAir: Air = { ...CLOSED };
+/** Hours from one turn of the weather to the next. */
+const TURN = 10;
+/** How heavy the sky hangs, from 0 (`BROKEN`) to 1 (`CLOSED`), `hours` into the valley's time. The first day is a dark one; after that, more dark ones than light. */
+export function gloom(hours: number): number {
+  const at = (i: number) => { const r = Math.sin(i * 127.1 + 3) * 43758.5453; return i < 2 ? 0.92 : 0.2 + 0.8 * (r - Math.floor(r)); };
+  const k = Math.max(0, hours) / TURN, i = Math.floor(k);
+  return lerp(at(i), at(i + 1), smooth(0, 1, k - i));
+}
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** Each table colour parsed once, at load, so `lightingAt` never parses strings per call. */
@@ -78,7 +96,7 @@ const smooth = (a: number, b: number, x: number) => {
 /** A bell curve centred on `c` with width `w`. */
 const bell = (x: number, c: number, w: number) => Math.exp(-(((x - c) / w) ** 2));
 
-const damp = (g: Grade): Grade => { g.saturation *= DAMP.saturation; g.vibrance *= DAMP.vibrance; return g; };
+const damp = (g: Grade, a: Air): Grade => { g.saturation *= a.saturation; g.vibrance *= a.vibrance; g.cool = a.cool; g.contrast *= a.contrast; return g; };
 
 /** How much light the moon gives: fading in across the horizon (−2° to 4°), 0.3 for a new moon up to 1 when full. */
 export const moonLit = (moon: Vec3, phase: number) => smooth(-2, 4, elevationDeg(moon)) * (0.3 + 0.7 * (1 - Math.abs(phase - 0.5) * 2));
@@ -87,7 +105,9 @@ export const moonLit = (moon: Vec3, phase: number) => smooth(-2, 4, elevationDeg
  * The light at `hour` with the sun and moon at `sun` and `moon` (unit vectors) and the moon at `phase`:
  * the table above interpolated by sun elevation, the sun's key fading out across the horizon (−1° to 1°), the key on the moon below −3° (its intensity dipping to 0 at the switch so the flip is invisible), and the dawn mist (3:30 to 8:00, peaking at 5:30).
  */
-export function lightingAt(hour: number, sun: Vec3, moon: Vec3, phase: number): LightState {
+export function lightingAt(hour: number, sun: Vec3, moon: Vec3, phase: number, heavy = 1): LightState {
+  const air = scratchAir;
+  for (const k of AIRS) air[k] = lerp(BROKEN[k], CLOSED[k], heavy);
   const elev = elevationDeg(sun), lit = moonLit(moon, phase);
   let i = 0;
   while (i < TABLE.length - 2 && elev > TABLE[i + 1].elev) i++;
@@ -103,15 +123,16 @@ export function lightingAt(hour: number, sun: Vec3, moon: Vec3, phase: number): 
     key: moonKey ? 'moon' : 'sun',
     keyDir: moonKey ? moon : sun,
     keyColor: moonKey ? MOON_COLOR : mixHex(a.key, b.key, t),
-    keyIntensity: lerp(keyI(a), keyI(b), t) * smooth(0, 1.5, Math.abs(elev - MOON_BELOW)) * sunUp * (moonKey ? 1 : DAMP.key),
+    keyIntensity: lerp(keyI(a), keyI(b), t) * smooth(0, 1.5, Math.abs(elev - MOON_BELOW)) * sunUp * air.key,
     skyColor: mixHex(a.sky, b.sky, t),
     groundColor: mixHex(a.ground, b.ground, t),
-    hemiIntensity: lerp(a.hemi, b.hemi, t) * (moonKey ? 1 : DAMP.hemi),
-    exposure: lerp(a.exposure, b.exposure, t),
+    hemiIntensity: lerp(a.hemi, b.hemi, t) * (moonKey ? 1 : air.hemi),
+    exposure: lerp(a.exposure, b.exposure, t) * air.exposure,
     fogColor: mixHex(a.fog, b.fog, t),
-    fogDensity: FOG_DENSITY + MIST_DENSITY * mist,
+    fogDensity: FOG_DENSITY * air.haze + MIST_DENSITY * mist,
     stars: lerp(a.stars, b.stars, t),
     mist,
-    grade: damp(mixGradeInto(scratchGrade, GRADES[i], GRADES[i + 1], t)),
+    grade: damp(mixGradeInto(scratchGrade, GRADES[i], GRADES[i + 1], t), air),
+    air,
   };
 }
