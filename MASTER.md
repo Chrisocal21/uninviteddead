@@ -40,11 +40,15 @@ When a file says "Part 6", this table tells you where that is.
 | | [BEST_SURVIVOR_GAME.md](docs/BEST_SURVIVOR_GAME.md) | What the best survival and open world games do about traders, hooks, homes, building and driving, about 170 things to place, and what to do first |
 | | [FURNITURE.md](docs/FURNITURE.md) | Every piece of furniture, its size, how to replace it, and the prompt |
 | | [ANIMATIONS.md](docs/ANIMATIONS.md) | Every move we own, which bodies can wear it, and the ones still missing |
+| | [PLAYING_TOGETHER.md](docs/PLAYING_TOGETHER.md) | Up to four players: how it works, what has to change, what it costs, and the steps |
+| | [WORLD_EVENTS.md](docs/WORLD_EVENTS.md) | Things that happen on the map from time to time: the supply drop, the kinds of crates, and sending your companion |
+| | [WEAPONS.md](docs/WEAPONS.md) | Every gun, made or planned: ammo, parts they share, pieces of their own, and what to make first |
 | | [MESHY_LIST.md](docs/MESHY_LIST.md) | Models to make next, and the rules for them |
 | | [ASSET_ANCHORS.md](docs/ASSET_ANCHORS.md) | The named anchor points every usable model carries |
 | | [LOOK_BACK.md](docs/LOOK_BACK.md) | The start and the end of the game as it is, and what is missing between |
 | | [QUESTIONS_AND_IDEAS.md](docs/QUESTIONS_AND_IDEAS.md) | Questions for Chris and the details behind Phase S, taking over a house |
 | | [EARLY_GAME_ASSET_AUDIT.md](docs/EARLY_GAME_ASSET_AUDIT.md) | Every early-game model: what it is like, what is missing, and what really needs Meshy |
+| | [REAL_PLACES.md](docs/REAL_PLACES.md) | Main places side by side: a picture from the game and one from real life |
 | | [LAND.md](docs/LAND.md) | Research on the real land: every place, distances, building counts, landmarks, how far the game can grow |
 | | [STORY_BRIEF.md](docs/STORY_BRIEF.md) | What to paste into ChatGPT to work on the story |
 | | [COMPANION_AND_FOOD.md](docs/COMPANION_AND_FOOD.md) | The companion's menu, pack and jobs (built, with little left to do), and meat by the part and recipes (still a plan) |

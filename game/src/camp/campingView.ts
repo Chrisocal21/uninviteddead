@@ -7,7 +7,7 @@ import type { Roll } from './bedroll';
 const HIGH = 0.42, BRIGHT = 5;
 type V = { x: number; y: number; z: number };
 /** `work`: an electric light, up here, steady and far brighter than a fire. */
-type Glow = V & { work?: true };
+type Glow = V & { work?: true; /** How much of a fire's light comes out of it: a stove is shut on three sides. */ out?: number };
 const FLAME = new Color('#ff8a3c'), BULB = new Color('#ffe2b0'), WORK = 34, FAR_ = { fire: 15, work: 26 };
 export function createCamping(lamp: PointLight, pit: () => Object3D, flames: () => Object3D, floorAt: (x: number, z: number, feet: number) => number) {
   const object = new Group(), fires = new Map<Fire, { g: Group; flame: Object3D }>(), rings = new Map<Roll, { g: Group; cans: Group[]; shake: number }>(); object.name = 'camping';
@@ -43,7 +43,7 @@ export function createCamping(lamp: PointLight, pit: () => Object3D, flames: () 
       if (best?.work) { lamp.position.set(best.x, best.y, best.z); lamp.color.copy(BULB); lamp.distance = FAR_.work; lamp.intensity = WORK * (1 + 0.03 * Math.sin(t * 31)); }
       else if (best) { lamp.color.copy(FLAME); lamp.distance = FAR_.fire; }
       if (best && !best.work) lamp.position.set(best.x + 0.04 * Math.sin(t * 7), best.y + 0.75 + 0.04 * Math.sin(t * 11), best.z + 0.04 * Math.sin(t * 9));
-      if (!best?.work) lamp.intensity = best ? BRIGHT * (1 + 0.1 * Math.sin(t * 13) + 0.08 * Math.sin(t * 23.7) + 0.05 * Math.sin(t * 5.1)) : 0;
+      if (!best?.work) lamp.intensity = best ? BRIGHT * (best.out ?? 1) * (1 + 0.1 * Math.sin(t * 13) + 0.08 * Math.sin(t * 23.7) + 0.05 * Math.sin(t * 5.1)) : 0;
       for (const d of rings.values()) if (d.shake > 0) { d.shake = Math.max(0, d.shake - dt * 0.7); d.cans.forEach((c, i) => { c.rotation.z = 0.8 * d.shake * Math.sin(t * 24 + i * 2); c.rotation.x = 0.5 * d.shake * Math.sin(t * 19 + i); }); }
     },
     /** One of each in view while the shaders are made. */

@@ -115,6 +115,8 @@ If it steps up and then has to step back down, stay down. Otherwise it flips bac
 - **What did not change is not worked out again** (`land/render/refresh.ts`). Three.js goes over every number of every thing in each of its five drawings a frame. Now a thing that stands still, and whose look did not change, is just drawn. **After changing a picture, a list of numbers or a material in place, set its `needsUpdate = true`,** or the graphics chip never hears of it. Checked with pairs of pictures at 14 places, equal to the last dot.
 - Main Street at noon on Medium went from about 450 drawings a frame to about 270, and those for shadows from about 270 to 109.
 
+- **A material can use 16 pictures and no more**, on every browser. On High the sun's shadows, the sky and the lamps indoors already take 6 of them, so the ground has 10. One more and the whole ground is black. Pictures of the same size go into one stack, which counts as one (`DataArrayTexture`; the ground does it in `land/world/textures.ts` and `road.ts`).
+
 ### Done when
 
 - [ ] The gaming PC starts on High and the laptop starts on Low, without Chris touching anything

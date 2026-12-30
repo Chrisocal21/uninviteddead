@@ -1,4 +1,5 @@
 /** What the menus offer and say. Pure rules, no page. The page is `menu.ts`. */
+import { goodOf, goodText } from '../camp/recipes';
 import { clockText } from '../life/needs';
 import { dayText } from '../hud/rules';
 import { PARTS, isMod } from '../gun/parts';
@@ -38,7 +39,8 @@ const OWN: Partial<Record<Stack['id'], string>> = { river: 'Boil it at a campfir
 export function about({ id, n }: Stack, key: { eat: string; medicine: string }): string {
   const { heals, feeds, wets, kind } = item(id), good = [heals && `${heals} health`, feeds && `${feeds} food`, wets && `${wets} water`].filter(Boolean).join(', '), name = `${ITEMS[id].name}${n > 1 ? `, ${n} of them` : ''}`;
   if (isMod(id)) return `${name}. ${PARTS[id].about} It goes on with the Weapons tab.`;
-  if (good) return `${name}. Gives back ${good}. ${heals ? key.medicine : key.eat} uses the best one for you.`;
+  const meal = goodText({ buff: goodOf(id) });
+  if (good) return `${name}. Gives back ${good}.${meal ? ` ${meal}.` : ''} ${heals ? key.medicine : key.eat} uses the best one for you.`;
   const why: Partial<Record<typeof kind, string>> = { ammo: 'Reloading takes these.', seeds: 'Plant them in a garden.', makings: 'For making things at camp.', gear: 'Lay it out to sleep and save.', part: 'Bolts on to a truck.', melee: 'To hit with.', tool: 'Starts a truck without its key, quicker.' };
   return `${name}.${id === 'raw' || id === 'fish' ? ' Cook it at a campfire.' : OWN[id] ? ` ${OWN[id]}` : why[kind] ? ` ${why[kind]}` : ''}`;
 }

@@ -39,69 +39,97 @@ def moulded(base, at, seed, wear, cav, rough):
 TILT = 0.22; TC, TS = np.cos(TILT), np.sin(TILT)
 along_grip = lambda y, z: (y * TC - (z - 50) * TS, y * TS + (z - 50) * TC)  # up it, and back across it
 SLIDE_BACK, SLIDE_FRONT = 65, -135
-SLIDE_CUT = corners([(-13.4, 29, 0.6), (13.4, 29, 0.6), (15, 31.6, 0.8), (15, 54.6, 2.2), (11.4, 63.6, 1.6), (9.2, 67, 1.0), (-9.2, 67, 1.0), (-11.4, 63.6, 1.6), (-15, 54.6, 2.2), (-15, 31.6, 0.8)], 4)
+SLIDE_CUT = corners([(-12.2, 32.6, 0.5), (12.2, 32.6, 0.5), (12.9, 34.0, 0.6), (12.9, 50.6, 1.4), (9.9, 57.6, 1.2), (7.4, 60.4, 0.8), (-7.4, 60.4, 0.8), (-9.9, 57.6, 1.2), (-12.9, 50.6, 1.4), (-12.9, 34.0, 0.6)], 4)
 def grooves(z, y, first, n, pitch, lean): i = z + (y - 47) * lean - first; return np.abs(i - np.clip(np.round(i / pitch), 0, n - 1) * pitch)
+LOW = 3.0  # the slide, the barrel and the hammer sit this much lower than their own drawing
 def pistol_slide(p):
-    x, y, z = xyz(p); ax = np.abs(x); d = thick(outline(x, y, SLIDE_CUT), z + 35, 100, 0.9)
-    d = both(d, (ax - 15 + (-127 - z) * 0.40) / 1.077, 1.0); d = both(d, (y - 67 + (-126 - z) * 0.38) / 1.07, 1.0); d = both(d, (29 - y + (-129 - z) * 0.35) / 1.06, 0.6)  # the nose slims
-    d = cut(d, block(ax, y, z, (17.1, 33.5, -96), (3.0, 6.6, 46), 1.4), 0.5)  # a step along the lower side
-    g = np.sqrt(np.minimum(grooves(z, y, 24.5, 9, 4.1, 0.16), 5) ** 2 + (ax - 15.5) ** 2) - 1.32; d = cut(d, np.maximum(g, np.maximum(32.5 - y, y - 61.5)), 0.25)
-    g = np.sqrt(np.minimum(grooves(z, y, -121.5, 5, 4.1, 0.16), 5) ** 2 + (ax - 15.5) ** 2) - 1.32; d = cut(d, np.maximum(g, np.maximum(41.5 - y, y - 61.5)), 0.25)
-    d = cut(d, block(x, y, z, (4.4, 62, -17.5), (11.6, 10.6, 26.2), 1.6), 0.5)  # the port, open to the top and the right
-    d = cut(d, block(x, y, z, (0, 33, -52), (10.7, 18.4, 78), 1.0)); d = cut(d, np.maximum(np.hypot(x, y - 47.5) - 7.6, z + 40), 0.4)  # hollow, and bored for the barrel
-    d = cut(d, block(x, y, z, (0, 37, 63), (4.3, 10.5, 9), 0.6), 0.4)  # the hammer's slot
-    d = join(d, thick(outline(z, y, [(43.5, 66), (47.5, 75, 0.7), (55.8, 75, 0.5), (57.6, 66)]), x, 10.6, 0.5)); d = cut(d, block(x, y, z, (0, 76, 50), (2.25, 4.9, 12), 0.3), 0.1)  # the rear sight and its notch
-    d = join(d, thick(outline(z, y, [(-126.5, 65.6), (-122.6, 75, 0.7), (-117.4, 75, 0.3), (-117.0, 65.6)]), x, 1.85, 0.3)); return d
+    x, y, z = xyz(p); y = y + LOW; ax = np.abs(x); d = thick(outline(x, y, SLIDE_CUT), z + 35, 100, 0.8)
+    d = both(d, (ax - 12.9 + (-126 - z) * 0.36) / 1.063, 0.8); d = both(d, (y - 60.4 + (-124 - z) * 0.42) / 1.085, 0.8); d = both(d, (32.6 - y + (-130 - z) * 0.35) / 1.06, 0.5)  # the nose slims
+    d = cut(d, block(ax, y, z, (14.6, 36.4, -97), (2.9, 4.6, 45), 0.9), 0.3)  # a step along the lower side
+    d = cut(d, block(ax, y, z, (14.0, 52.6, -72), (2.2, 1.0, 34), 0.5), 0.3)  # and a long shallow cut above it
+    g = np.sqrt(np.minimum(grooves(z, y, 23.5, 10, 3.7, 0.30), 5) ** 2 + (ax - 13.3) ** 2) - 1.25; d = cut(d, np.maximum(g, np.maximum(35.4 - y, y - 55.5)), 0.15)
+    g = np.sqrt(np.minimum(grooves(z, y, -121.0, 6, 3.7, 0.30), 5) ** 2 + (ax - 13.3) ** 2) - 1.25; d = cut(d, np.maximum(g, np.maximum(43.0 - y, y - 55.5)), 0.15)
+    d = cut(d, block(x, y, z, (4.0, 58.4, -17.5), (10.8, 8.6, 25.4), 1.3), 0.4)  # the port, open to the top and the right
+    d = cut(d, block(x, y, z, (0, 33, -52), (9.2, 17.4, 78), 1.0)); d = cut(d, np.maximum(np.hypot(x, y - 47.5) - 7.6, z + 40), 0.4)  # hollow, and bored for the barrel
+    d = cut(d, block(x, y, z, (0, 38, 63), (4.3, 10.5, 9), 0.6), 0.4)  # the hammer's slot
+    d = join(d, thick(outline(z, y, [(43.5, 59.4), (47.5, 68.4, 0.7), (55.8, 68.4, 0.5), (57.6, 59.4)]), x, 9.0, 0.5)); d = cut(d, block(x, y, z, (0, 69.4, 50), (2.25, 4.9, 12), 0.3), 0.1)  # the rear sight and its notch
+    d = join(d, thick(outline(z, y, [(-124.5, 59.0), (-121.2, 68.4, 0.7), (-116.0, 68.4, 0.3), (-115.4, 59.0)]), x, 1.75, 0.3)); return d
 P9 = engraved('P9', 5.2); MAKER = engraved('NORTHLINE', 2.5); BORE = engraved('9x19', 2.5); NUMBER = engraved('NL 02401', 2.1)
+def strokes(seed, n, box, lean, long):
+    """Scratches: n short lines in a field `box` (z0, z1, y0, y1), mostly one way. Gives how far a point is from the nearest, and how hard that one was pressed."""
+    g = np.random.default_rng(seed); z, y = g.uniform(box[0], box[1], n), g.uniform(box[2], box[3], n); a = g.normal(lean, 0.34, n); l = g.gamma(1.6, long / 1.6, n); w = g.uniform(0.25, 1, n)
+    def at(pz, py):
+        best, hard = np.full(pz.shape, 9.0, F), np.zeros(pz.shape, F)
+        for k in range(n): u, v = pz - z[k], py - y[k]; t = np.clip(u * np.cos(a[k]) + v * np.sin(a[k]), 0, l[k]); d = np.hypot(u - t * np.cos(a[k]), v - t * np.sin(a[k])) + 0.05 * (t / l[k]); m = d < best; best[m] = d[m]; hard[m] = w[k]
+        return best, hard
+    return at
+RUBS = [strokes(301, 46, (-134, 64, 33, 57), 0.02, 15), strokes(302, 42, (-134, 64, 33, 57), -0.04, 13)]; NICKS = [strokes(303, 12, (-134, 64, 33, 58), 1.1, 3.2), strokes(304, 11, (-134, 64, 33, 58), 1.9, 3.0)]
+def slide_scratches(p):
+    x, y, z = xyz(p); y = y + LOW; out = np.zeros(len(p), F); side = ease(np.abs(x), 9.4, 10.4)
+    for k, m in enumerate((x < 0, x >= 0)):
+        for f, thin in ((RUBS[k], 0.10), (NICKS[k], 0.17)): d, w = f(z[m], y[m]); out[m] = np.maximum(out[m], w * ease(thin - d, 0, thin * 0.7))
+    return out * side
+def slide_pits(p): return ease(noise(p, 0.8, 311, 1), 0.74, 0.88) * ease(noise(p, 11, 312, 2), 0.56, 0.72)
 def slide_carve(p):
-    x, y, z = xyz(p); ax = np.abs(x); top = ease(y, 66.2, 66.8) * ease(6.4 - ax, 0, 0.6); deep = 0.34 * ease(0.62 - ribs(x, 2.1), 0, 0.5) * top * np.maximum(ease(z, -112, -111) * ease(-z, 47, 48), ease(z, 11.5, 12.5) * ease(-z, -42, -41))
-    left = ease(-x, 13.6, 14.2); deep = np.maximum(deep, 0.18 * left * np.maximum.reduce([ease(0.34 - P9(z + 56, y - 46), 0, 0.2), ease(0.23 - MAKER(z + 45, y - 49), 0, 0.14), ease(0.23 - BORE(z + 45, y - 45.2), 0, 0.14)]))
-    right = ease(x, 13.6, 14.2); deep = np.maximum(deep, 0.13 * right * ease(0.21 - NUMBER(-z - 68, y - 50.5), 0, 0.14)); deep = np.maximum(deep, 0.5 * right * ease(0.35 - np.abs(np.maximum(np.abs(z - 22) - 13, np.abs(y - 51.6) - 2.3)), 0, 0.3))  # the extractor's gap
-    back = ease(z, 64.4, 64.9); return np.maximum(deep, back * np.maximum(0.4 * ease(0.3 - np.abs(np.maximum(ax - 5.4, np.abs(y - 45.5) - 13.4)), 0, 0.3), 1.2 * ease(1.7 - np.hypot(x, y - 52.4), 0, 0.4)))
+    x, y, z = xyz(p); y = y + LOW; ax = np.abs(x); top = ease(y, 59.6, 60.2) * ease(5.4 - ax, 0, 0.6); deep = 0.36 * ease(0.62 - ribs(x, 1.8), 0, 0.5) * top * np.maximum(ease(z, -111, -110) * ease(-z, 45, 46), ease(z, 11.5, 12.5) * ease(-z, -41, -40))
+    left = ease(-x, 11.8, 12.3); deep = np.maximum(deep, 0.22 * left * np.maximum.reduce([ease(0.34 - P9(z + 56, y - 43.2), 0, 0.2), ease(0.23 - MAKER(z + 42, y - 46.2), 0, 0.14), ease(0.23 - BORE(z + 42, y - 42.8), 0, 0.14)]))
+    right = ease(x, 11.8, 12.3); deep = np.maximum(deep, 0.15 * right * ease(0.21 - NUMBER(-z - 68, y - 46.4), 0, 0.14)); deep = np.maximum(deep, 0.5 * right * ease(0.35 - np.abs(np.maximum(np.abs(z - 21) - 12, np.abs(y - 47.6) - 1.9)), 0, 0.3))  # the claw that pulls the empty out
+    deep = np.maximum(deep, 0.10 * slide_scratches(p)); deep = np.maximum(deep, 0.13 * slide_pits(p))
+    back = ease(z, 64.4, 64.9); return np.maximum(deep, back * np.maximum(0.4 * ease(0.3 - np.abs(np.maximum(ax - 5.4, np.abs(y - 45.8) - 10.4)), 0, 0.3), 1.2 * ease(1.7 - np.hypot(x, y - 51.4), 0, 0.4)))
 def slide_look(p, n, wear, cav):
-    x, y, z = xyz(p); sight = ((y > 66.9) & ((z > 42) | ((np.abs(x) < 2.6) & (z < -115)))).astype(F); holster = 0.16 * ease(-z, 110, 134) + 0.05 * ease(y, 62, 67)
-    c, r, m = worn('#5f564a', '#b8ab96', p, 11, wear + holster * ease(noise(p, 4, 3, 2), 0.42, 0.75), cav, 0.50, 0.36, 0.8); c2, r2, m2 = worn('#1f1c19', '#6f685c', p, 12, wear * 0.7, cav, 0.66, 0.1)
-    c, r, m = mix(c, c2, sight[:, None]), mix(r, r2, sight), mix(m, m2, sight); inner = ease(12.4 - np.abs(x), 0, 0.8) * ease(51 - y, 0, 1) * ease(z, -134, -133) * ease(63 - z, 0, 1); return mix(c, line('#121110'), inner[:, None] * 0.85), mix(r, 0.6, inner), m
+    """Dark steel that was blue once: brushed along its length, silver where the holster and the hands rub, a little rust where nobody wipes."""
+    x, y, z = xyz(p); y = y + LOW; ax = np.abs(x); sight = ((y > 60.7) & ((z > 42) | ((ax < 2.5) & (z < -114)))).astype(F)
+    big, mid = noise(p, 24, 11, 2), noise(p, 6, 16, 2); brush = noise(p * np.array([1, 1, 0.045], F), 0.62, 20, 1); film = noise(p, 13, 23, 2)
+    c = line('#666a6d') * (0.78 + 0.34 * big + 0.34 * (brush - 0.5))[:, None]; c = mix(c, line('#535a64'), (ease(film, 0.52, 0.74) * 0.40)[:, None]); c = mix(c, line('#6f6558'), (ease(-film, -0.40, -0.24) * 0.36)[:, None])  # what is left of the blue, and where it went brown
+    r = 0.50 + 0.20 * (mid - 0.5) + 0.18 * (brush - 0.5); m = np.full(len(p), 0.46, F)
+    nose = ease(-z, 104, 134) * ease(noise(p * np.array([1, 1, 0.5], F), 5, 3, 2), 0.40, 0.72); ridge = 0.13 * ease(y, 55, 60) + 0.10 * ease(-np.abs(y - 51), -2.4, 0); rub = near(ease(wear * 1.05 + 0.20 * nose + ridge + 0.30 * (mid - 0.5) + 0.22 * (brush - 0.5), 0.12, 0.40), 0, 1)
+    c = mix(c, line('#bdbebb') * (0.66 + 0.55 * brush)[:, None], (rub * 0.72)[:, None]); r = mix(r, 0.31, rub); m = mix(m, 1.0, rub)
+    cuts = slide_scratches(p); c = mix(c, line('#b4b5b3'), (cuts * 0.42)[:, None]); r = mix(r, 0.30, cuts); m = mix(m, 1.0, cuts)
+    pits = slide_pits(p); damp = near(ease(cav + 0.45 * (mid - 0.5), 0.34, 0.92) * ease(noise(p, 8, 41, 2), 0.42, 0.66) + 0.8 * pits, 0, 1); c = mix(c, line('#5b3a25') * (0.6 + 0.8 * noise(p, 1.4, 43, 1))[:, None], (damp * 0.62)[:, None]); r = mix(r, 0.86, damp); m = mix(m, 0.15, damp)
+    dust = near(ease(cav + 0.35 * (mid - 0.5), 0.28, 0.95), 0, 1) * (1 - rub); c = mix(c, line('#1c1a18'), (dust * 0.46)[:, None]); r = mix(r, 0.84, dust * 0.7); m = mix(m, 0.1, dust * 0.7)
+    paint_ = ease(-x, 11.8, 12.3) * np.maximum(ease(0.30 - P9(z + 56, y - 43.2), 0, 0.12), 0) * ease(noise(p, 2.2, 47, 1), 0.36, 0.56); c = mix(c, line('#b9b4a6'), (paint_ * 0.8)[:, None]); r = mix(r, 0.7, paint_); m = mix(m, 0.0, paint_)  # white paint in the letters, half of it gone
+    c2, r2, m2 = worn('#1d1d1e', '#777672', p, 12, wear * 0.7, cav, 0.66, 0.1); c, r, m = mix(c, c2, sight[:, None]), mix(r, r2, sight), mix(m, m2, sight)
+    inner = ease(10.6 - ax, 0, 0.8) * ease(50 - y, 0, 1) * ease(z, -134, -133) * ease(63 - z, 0, 1); return mix(c, line('#111111'), inner[:, None] * 0.85), mix(r, 0.6, inner), m
 def pistol_barrel(p):
-    x, y, z = xyz(p); r = np.hypot(x, y - 47.5); d = rod(x, y - 47.5, z, 7.05, -136.6, 2, 0.7); d = join(d, block(x, y, z, (0.6, 52.6, -20), (7.0, 13.2, 23.6), 1.3)); d = both(d, (y - 65.9 + 0.85 * np.maximum(np.abs(x - 0.4) - 4.4, 0)) / 1.2, 0.5)
+    x, y, z = xyz(p); y = y + LOW; r = np.hypot(x, y - 47.5); d = rod(x, y - 47.5, z, 7.05, -136.6, 2, 0.7); d = join(d, block(x, y, z, (0.6, 49.4, -20), (7.0, 10.6, 22.8), 1.1)); d = both(d, (y - 59.5 + 0.85 * np.maximum(np.abs(x - 0.4) - 4.4, 0)) / 1.2, 0.5)
     d = cut(d, np.maximum(r - 4.6, z + 112), 0.5); d = cut(d, np.maximum(r - 5.7 + (z + 136.6) * 0.5, z + 134.8), 0.2)
-    return join(d, cut(rod(x, y - 35.4, z, 4.3, -134.4, -60, 0.5), rod(x, y - 35.4, z, 1.7, -140, -131, 0.2)))
+    return join(d, cut(rod(x, y - 37.0, z, 2.9, -134.4, -60, 0.4), rod(x, y - 37.0, z, 1.2, -140, -131, 0.2)))
 def barrel_carve(p):
-    x, y, z = xyz(p); spring = ease(41 - y, 0, 1) * ease(z, -131.5, -131); return np.maximum(spring * 0.7 * ease(0.8 - ribs(z + np.arctan2(y - 35.4, x) * 0.45, 2.9), 0, 0.7), 0.14 * ease(y, 65.2, 65.7) * ease(0.22 - engraved('9 x 19', 2.8)(z + 34, x + 1.4), 0, 0.14))
+    x, y, z = xyz(p); y = y + LOW; spring = ease(39.6 - y, 0, 1) * ease(z, -131.5, -131); return np.maximum(spring * 0.6 * ease(0.8 - ribs(z + np.arctan2(y - 37.0, x) * 0.45, 2.9), 0, 0.7), 0.14 * ease(y, 58.8, 59.3) * ease(0.22 - engraved('9 x 19', 2.8)(z + 34, x + 1.4), 0, 0.14))
 def barrel_look(p, n, wear, cav):
-    x, y, z = xyz(p); c, r, m = worn('#8b8780', '#c9c4ba', p, 21, wear, cav, 0.36, 0.95, 0.9, dirt='#1c1712'); soot = near(ease(-z, 126, 136.5) * (0.5 + noise(p, 6, 2, 2)), 0, 1); hole = ease(5.4 - np.hypot(x, y - 47.5), 0, 0.9) * ease(-z, 100, 103); c = mix(c, line('#25211d'), (soot * 0.6)[:, None]); return mix(c, line('#060606'), hole[:, None]), mix(r + soot * 0.18, 0.7, hole), mix(m, 0.2, hole)
+    x, y, z = xyz(p); y = y + LOW; c, r, m = worn('#8b8780', '#c9c4ba', p, 21, wear, cav, 0.36, 0.95, 0.9, dirt='#1c1712'); soot = near(ease(-z, 126, 136.5) * (0.5 + noise(p, 6, 2, 2)), 0, 1); hole = ease(5.4 - np.hypot(x, y - 47.5), 0, 0.9) * ease(-z, 100, 103); c = mix(c, line('#25211d'), (soot * 0.6)[:, None]); return mix(c, line('#060606'), hole[:, None]), mix(r + soot * 0.18, 0.7, hole), mix(m, 0.2, hole)
 
 FRONT_STRAP = [(-90, -23.2), (-70, -23.2), (-40, -23.9), (-14, -23.0), (4, -22.4), (20, -22)]; BACK_STRAP = [(-90, 22.6), (-78, 22.8), (-62, 23.0), (-42, 24.7), (-24, 23.6), (-6, 20.0), (6, 21.0), (20, 23)]; HALF = [(-90, 15.2), (-78, 15.2), (-44, 15.7), (-20, 15.0), (4, 14.2), (20, 13.8)]
 def pistol_grip(x, u, w, more=0.0): a, b = curve(u, FRONT_STRAP), curve(u, BACK_STRAP); return oval(x, w - (a + b) / 2, curve(u, HALF) + more, (b - a) / 2 + more, 2.75)
 def pistol_frame(p):
     x, y, z = xyz(p); ax = np.abs(x); u, w = along_grip(y, z)
-    d = thick(outline(z, y, [(-120.6, 29.6, 0.5), (-122.6, 21, 1.5), (-120.6, 9, 3), (-113, 6, 2), (-46, 6, 3), (-34, 2.4, 4), (24, 1, 3), (62, 4, 5), (68, 14, 5), (70, 24, 3), (67, 29.6, 0.8)]), x, 13.7, 2.0)
+    d = thick(outline(z, y, [(-120.6, 30.2, 0.5), (-122.6, 22, 1.5), (-120.6, 11.6, 3), (-113, 8.6, 2), (-46, 8.6, 3), (-34, 3.0, 4), (24, 1, 3), (62, 4, 5), (68, 14, 5), (70, 24, 3), (67, 30.2, 0.8)]), x, 13.4, 1.8)
     grip = both(pistol_grip(x, u, w), np.abs(u + 34) - 42.4, 0.8); d = join(d, grip, 5)
     tz, ty = near(z, 58, 77.5), 0; lip = np.hypot(z - tz, (y - 21.6 + 0.05 * (z - 60)) * 1.0) - (5.6 - 0.07 * near(z - 58, 0, 20)); tail = thick(lip, x, 11.6 - 0.12 * near(z - 62, 0, 20), 2.6); d = join(d, tail, 6)  # over the web of the hand
     guard = np.maximum(outline(z, y, [(-41, 9), (-42.6, -8, 3), (-38.6, -25.5, 4), (-31, -29.6, 4), (8, -29.6, 6), (21, -23, 5), (31, 2), (30, 9)]), -outline(z, y, [(-36, 3.4, 2), (-37, -8, 3), (-33.6, -21.6, 4), (-28, -25, 4), (6, -25, 5), (16.4, -18.6, 5), (18.6, -4, 4), (17, 3.4, 2)])); d = join(d, thick(guard, x, 5.2 + 1.6 * ease(y, -8, 6), 1.7), 2.6)
-    d = cut(d, block(ax, y, z, (14.6, 13.6, -90), (2.6, 2.1, 34), 0.5), 0.3)
-    for at in (-108, -96, -84): d = cut(d, block(x, y, z, (0, 5.2, at), (16, 3.6, 2.7), 0.4), 0.3)  # the rail
+    d = cut(d, block(ax, y, z, (14.3, 15.6, -90), (2.6, 1.9, 34), 0.5), 0.3)
+    for at in (-108, -96, -84): d = cut(d, block(x, y, z, (0, 7.8, at), (16, 3.6, 2.7), 0.4), 0.3)  # the rail
     for s in (-1, 1): d = cut(d, np.sqrt(((x - s * 21.5) / 1.0) ** 2 + ((y - 12.4) / 1.25) ** 2 + ((z - 26) / 3.4) ** 2) - 8.2, 2.2)  # a rest for the thumb
-    d = cut(d, block(x, y, z, (0, 34, -14), (10.6, 16, 34), 1.0)); return cut(d, np.maximum(oval(x, w + 0.4, 11.6, 18.6, 4), u + 60), 0.6)
+    d = cut(d, block(x, y, z, (0, 34, -14), (9.2, 16, 34), 1.0)); return cut(d, np.maximum(oval(x, w + 0.4, 11.6, 18.6, 4), u + 60), 0.6)
 def panel(p): x, y, z = xyz(p); u, w = along_grip(y, z); return ease(u, -73, -71.6) * ease(-u, 7, 8.4 + 3 * ease(w, 0, 16)) * ease(np.abs(x), 9.6, 11.2) * ease(18.4 - np.abs(w - 0.6), 0, 1.4)
 def frame_carve(p):
     x, y, z = xyz(p); u, w = along_grip(y, z); g = panel(p); row = np.round(u / 1.62); dot = np.hypot(u - row * 1.62, (w + (row % 2) * 0.95) - np.round((w + (row % 2) * 0.95) / 1.9) * 1.9); deep = g * 0.42 * ease(dot, 0.42, 0.86); inner = g * (1 - g) * 4; deep = np.maximum(deep, inner * 0.3)
     strap = ease(u, -72, -71) * ease(-u, 10, 11) * ease(9.4 - np.abs(x), 0, 1.4) * np.maximum(ease(-w, 19, 20.5), ease(w, 17.5, 19)); deep = np.maximum(deep, strap * 0.55 * ease(0.9 - ribs(u, 2.5), 0, 0.8)); front = ease(-z, 38.4, 39.6) * ease(-y, 5, 6) * ease(4.6 - np.abs(x), 0, 0.6); return np.maximum(deep, front * 0.5 * ease(0.8 - ribs(y, 2.3), 0, 0.7))
-def frame_look(p, n, wear, cav): g = panel(p); c, r, m = moulded('#2b2722', p, 41, wear, cav, 0.70); return c * (1 - 0.18 * g)[:, None], r + 0.12 * g, m
+def frame_look(p, n, wear, cav): g = panel(p); c, r, m = moulded('#28282a', p, 41, wear, cav, 0.68); return c * (1 - 0.18 * g)[:, None], r + 0.12 * g, m
 def pistol_controls(p):
     x, y, z = xyz(p); ax = np.abs(x); d = thick(outline(z, y, [(-24, 26.8, 1), (-24, 23.2, 1), (-6, 22.4, 2), (4, 20.6, 2), (15.5, 21.4, 2), (16.4, 25.4, 1.5), (6, 27.4, 2)]), x + 14.6, 1.7, 0.6); d = join(d, block(x, y, z, (-16.1, 24.0, 10), (1.5, 1.7, 5.4), 0.8), 1.0)  # what holds the slide open
     d = join(d, np.maximum(np.hypot(y - 19.4, z + 38) - 4.2, np.abs(x + 14.2) - 1.7), 0.4); d = join(d, block(x, y, z, (-15.1, 19.6, -33), (1.2, 1.5, 6), 0.7), 0.8)  # the take-down lever
     d = join(d, thick(oval(z - 35.6, y + 5.2, 4.3, 3.3, 2.6), x + 14.2, 1.7, 0.7))  # the magazine's catch
     for at in ((-47, 15), (22.5, 14.4), (42, 16.6), (-4, 13.2)): d = join(d, np.maximum(np.hypot(z - at[0], y - at[1]) - 1.75, ax - 13.95))
-    return join(d, block(x, y, z, (0, 6.2, -66), (6, 0.6, 9), 0.3))
+    return join(d, block(x, y, z, (0, 8.8, -66), (6, 0.6, 9), 0.3))
 def controls_carve(p):
     x, y, z = xyz(p); return np.maximum(0.45 * ease(-x, 16.4, 16.9) * ease(0.6 - ribs(z, 1.9), 0, 0.5) * ease(z, 5, 6), 0.4 * ease(-x, 15.0, 15.6) * ease(-y, 1, 2) * ease(0.6 - ribs(y, 1.7), 0, 0.5))
 def pistol_trigger(p):
     x, y, z = xyz(p); d = thick(outline(z, y, [(5.6, 4.5), (5.2, -2.4, 2), (2.2, -9.4, 3), (0.2, -15.4, 1.6), (-3.6, -18.6, 1.2), (-6.4, -18.2, 1), (-5.0, -14.4, 2), (-3.0, -8.4, 3), (-2.4, -1.6, 2), (-3.2, 4.5)]), x, 3.5, 1.1); return d
 def trigger_carve(p): x, y, z = xyz(p); return 0.42 * ease(0.35 - np.abs(np.abs(x) - 1.25), 0, 0.3) * ease(-y, 1.5, 2.5) * ease(y, -17.4, -16.4)
 def pistol_hammer(p):
-    x, y, z = xyz(p); d = thick(np.hypot(z - 71.2, y - 50.8) - 5.3, x, 3.3, 0.9); d = join(d, thick(outline(z, y, [(57, 28), (66, 27), (71.5, 42), (75, 47), (68, 53), (64.6, 48.5), (62.8, 40)]), x, 3.3, 0.9), 1.6); return cut(d, np.hypot(z - 71.4, y - 50.9) - 2.35, 0.5)
-def hammer_carve(p): x, y, z = xyz(p); return 0.4 * ease(0.55 - ribs(np.arctan2(y - 50.8, z - 71.2) * 5.3, 1.5), 0, 0.4) * ease(np.hypot(z - 71.2, y - 50.8), 4.4, 5.0) * ease(z + 0.7 * y, 106, 108)
+    x, y, z = xyz(p); y = y + LOW; d = thick(np.hypot(z - 71.2, y - 50.8) - 5.3, x, 3.3, 0.9); d = join(d, thick(outline(z, y, [(57, 28), (66, 27), (71.5, 42), (75, 47), (68, 53), (64.6, 48.5), (62.8, 40)]), x, 3.3, 0.9), 1.6); return cut(d, np.hypot(z - 71.4, y - 50.9) - 2.35, 0.5)
+def hammer_carve(p): x, y, z = xyz(p); y = y + LOW; return 0.4 * ease(0.55 - ribs(np.arctan2(y - 50.8, z - 71.2) * 5.3, 1.5), 0, 0.4) * ease(np.hypot(z - 71.2, y - 50.8), 4.4, 5.0) * ease(z + 0.7 * y, 106, 108)
 def small_steel(seed, base='#302c27', rough=0.5): return lambda p, n, wear, cav: worn(base, '#aa9e89', p, seed, wear, cav, rough, 0.45, 0.95)
 def pistol_magazine(p):
     x, y, z = xyz(p); u, w = along_grip(y, z); body = both(oval(x, w + 0.4, 10.9, 17.6, 4.5), np.abs(u + 32) - 45, 0.6); body = both(body, (np.abs(x) - 10.9 + 0.55 * np.maximum(u - 1, 0)) / 1.1, 0.5)
@@ -117,12 +145,12 @@ def round_look(p, n, wear, cav): x, y, z = xyz(p); tip = ease(-(z - 41.5), 2.6, 
 def pistol():
     steel, frame = 'pistol slide', 'pistol frame'
     return [
-        Part('slide', pistol_slide, slide_look, ((-16, 28, -136), (16, 76, 66)), 5200, steel, carve=slide_carve, step=0.5, dense=1.25),
-        Part('barrel', pistol_barrel, barrel_look, ((-9, 30, -138), (9, 67, 5)), 1500, 'pistol small', turn=(0, 47.5, -5), carve=barrel_carve, step=0.55, dense=0.9),
-        Part('frame', pistol_frame, frame_look, ((-17, -78, -124), (17, 31, 86)), 5600, frame, carve=frame_carve, step=0.6),
-        Part('controls', pistol_controls, small_steel(61), ((-18, -11, -69), (15, 28, 45)), 1100, 'pistol small', carve=controls_carve, step=0.4, dense=1.1),
-        Part('trigger', pistol_trigger, small_steel(62, '#242322', 0.44), ((-4, -20, -8), (4, 6, 7)), 340, 'pistol small', turn=(0, 1, 2), carve=trigger_carve, step=0.4),
-        Part('hammer', pistol_hammer, small_steel(63), ((-4, 26, 56), (4, 57, 77)), 520, 'pistol small', turn=(0, 31, 61.5), carve=hammer_carve, step=0.4, dense=1.2),
+        Part('slide', pistol_slide, slide_look, ((-14, 29, -136), (14, 67, 66)), 5600, steel, carve=slide_carve, step=0.5, dense=1.25),
+        Part('barrel', pistol_barrel, barrel_look, ((-9, 30, -138), (9, 58, 5)), 1500, 'pistol small', turn=(0, 44.5, -5), carve=barrel_carve, step=0.55, dense=0.9),
+        Part('frame', pistol_frame, frame_look, ((-17, -78, -124), (17, 32, 86)), 5600, frame, carve=frame_carve, step=0.6),
+        Part('controls', pistol_controls, small_steel(61, '#2b2c2e'), ((-18, -11, -69), (15, 28, 45)), 1100, 'pistol small', carve=controls_carve, step=0.4, dense=1.1),
+        Part('trigger', pistol_trigger, small_steel(62, '#232324', 0.44), ((-4, -20, -8), (4, 6, 7)), 340, 'pistol small', turn=(0, 1, 2), carve=trigger_carve, step=0.4),
+        Part('hammer', pistol_hammer, small_steel(63, '#2b2c2e'), ((-4, 23, 56), (4, 54, 77)), 520, 'pistol small', turn=(0, 28, 61.5), carve=hammer_carve, step=0.4, dense=1.2),
         Part('magazine', pistol_magazine, magazine_look, ((-17, -90, 15), (17, 14, 90)), 1100, 'pistol small', carve=magazine_carve, step=0.6, dense=0.75, alone=True),
         Part('round', pistol_round, round_look, ((-6, 3, 26), (6, 16, 58)), 260, 'pistol small', parent='magazine', step=0.4, dense=0.8, alone=True),
     ]
@@ -275,5 +303,5 @@ def make(name, parts, size, args):
     write(args.to / f'{name}.glb', nodes, [look(m) for m in dict.fromkeys(q.material for q in parts)], pics)
 if __name__ == '__main__':
     a = argparse.ArgumentParser(); a.add_argument('which', nargs='*', default=['pistol', 'shotgun']); a.add_argument('--draft', action='store_true'); a.add_argument('--blender', default='C:/Program Files/Blender Foundation/Blender 5.2/blender.exe'); a.add_argument('--to', type=pathlib.Path, default=OUT); args = a.parse_args()
-    if 'pistol' in args.which: make('pistol', pistol(), 1024, args)
+    if 'pistol' in args.which: make('pistol', pistol(), 1536, args)
     if 'shotgun' in args.which: make('shotgun', shotgun(), 1536, args)
