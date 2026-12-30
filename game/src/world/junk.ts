@@ -3,7 +3,6 @@ import { mulberry32 } from '../land/util/rng';
 import { BELT, CAB, isCar, parkedPose, type Item } from './clutter';
 import { GLASS, look, type Pair, type V } from './fronts';
 import type { Kit, Look } from './kit';
-import type { Pack } from './things';
 import { laidOf } from './tires';
 import { layTires } from './tiresView';
 
@@ -57,7 +56,7 @@ function car({ shell, trim }: Pair, it: Item, rnd: () => number) {
   [[L - 0.85, 1], [L - 0.85, -1], [-L + 0.9, 1], [-L + 0.9, -1]].forEach(([x, k], i) => { const r = truck ? 0.37 : 0.32, y = i === flat ? r - 0.06 : r; drum(shell, x, y, (W - 0.2) * k, (W + 0.025) * k, r, DARK, STEEL); });
 }
 
-export function drop(pair: Pair, it: Item, groundAt: (x: number, z: number) => number, pack: Pack) {
+export function drop(pair: Pair, it: Item, groundAt: (x: number, z: number) => number) {
   const { shell, trim } = pair, rnd = mulberry32(it.seed), y = groundAt(it.x, it.z);
   if (isCar(it.kind)) {
     const pose = parkedPose(it, groundAt);
@@ -106,7 +105,7 @@ export function drop(pair: Pair, it: Item, groundAt: (x: number, z: number) => n
     case 'paper': { const w = L / 2, d = W / 2, c = 0.35 + rnd() * 0.2; trim.face([[-w, 0.035, d], [w, 0.035, d], [w, 0.05, -d], [-w, 0.035, -d]], look('plain', c, c * 0.97, c * 0.86)); break; }
     case 'tires': case 'tire': { // on the ground as it slopes there, a finger deep in it
       const [a, b, c, d] = it.points.map((p) => groundAt(p.x, p.z)); for (const k of [shell, trim]) k.at(it.x, (a + b + c + d) / 4 - 0.012, it.z, it.yaw, (b + c - a - d) / 2 / L, (c + d - a - b) / 2 / W);
-      layTires(pair, laidOf(it.kind, it.seed), pack, 0.86 + rnd() * 0.22); break;
+      layTires(pair, laidOf(it.kind, it.seed), 0.86 + rnd() * 0.22); break;
     }
     default: break;
   }

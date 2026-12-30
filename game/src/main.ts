@@ -102,7 +102,7 @@ import { bedNear, insideOf, isWall, roomPlaces, spotBy, type Block, type Inside 
 import { deckOf, onDeck, piers, railPush, walls } from './world/solid';
 import { createDressing } from './world/dressingView';
 import { createTown } from './world/town';
-import { loadThings as loadPack } from './world/things';
+import { loadTires } from './world/tiresView';
 import { weatherMap, wornMaterial } from './world/worn';
 import { along } from './world/plots';
 import { createBuilder, type Builder } from './build/builder';
@@ -182,8 +182,8 @@ async function main() {
   const bar = createLoadingBar($('bar'), say, tier);
   bar.at('start');
   if (CAME && !CAME.stay) cover.querySelector('.tag')!.textContent = `On the road to ${TOWNS[HERE].name}`;
-  const weather = weatherMap(), worn = wornMaterial(tier, weather), /** The shapes of what stands about in rooms and streets. */ shapes = loadPack();
-  for (const w of [weather, worn, shapes]) w.catch(() => {}); // reported where it is awaited
+  const weather = weatherMap(), worn = wornMaterial(tier, weather), tires = loadTires();
+  for (const w of [weather, worn, tires]) w.catch(() => {}); // reported where it is awaited
   const yards = newYards(HERE), beds = yards.flatMap((y) => y.beds);
   const land = await createLandscape({ canvas, tier, layout: LAND, bare: [...CAMPS.map(clearing), ...beds.map(earth), ...[...OPEN.map((o) => o.plot), ...KIT].map((i) => noGrass(PLOTS[i].p)), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => (isCar(i.kind) || i.kind === 'dumpster' ? noGrass(i.points, 0.2) : { ...noGrass(i.points, 0.3), gravel: undefined, grass: true as const }))], onProgress: (stage, frac) => { if (stage !== 'shaders') bar.at(stage, frac); } });
   const { camera, renderer, valley, scene } = land;
@@ -201,6 +201,7 @@ async function main() {
   const insideAt = (x: number, z: number) => insides.find((s) => { const p = s.into(x, z); return p.x > -1 && p.x < s.W + 1 && p.d > -2 && p.d < s.D + 2; });
   /** The bridge over this spot, if feet this high are up on it and not underneath. */
   const deckAt = (x: number, z: number, feet: number) => { const y = Math.max(...spans.map((s) => onDeck(s.deck, x, z))); return feet > y - 1.2 ? y : -Infinity; };
+  await tires; // some lie in the streets
   /** The doors, and the shut ones as walls. */
   let shutDoors = walls([]);
   /** Out of the houses, the bridges' rails, and (down below) their piers. */
@@ -215,7 +216,7 @@ async function main() {
     return moved ? p : null;
   };
   const floorAt = (x: number, z: number, feet = Infinity) => Math.max(valley.heightAt(x, z), deckAt(x, z, feet), insideAt(x, z)?.floorAt(x, z) ?? -Infinity, built?.stand.floorAt(x, z, feet) ?? -Infinity);
-  const town = createTown(PLOTS, open, spans, valley.heightAt, await worn, paneMaterial(scene.environment!, await weather, null), TRADED, pieces, CLUTTER, closed, kit_, await shapes); scene.add(closedSigns(closed));
+  const town = createTown(PLOTS, open, spans, valley.heightAt, await worn, paneMaterial(scene.environment!, await weather, null), TRADED, pieces, CLUTTER, closed, kit_); scene.add(closedSigns(closed));
   const [camps, dressed] = await Promise.all([createCamps(valley.heightAt, await worn), createDressing(rooms)]), furniture = await createFurniture(rooms, kitHomes.flatMap((h) => h.rooms.map((s, i) => ({ s, seed: h.seed + i * 77 }))), await worn), garden = await createGarden(yards, valley.heightAt, land.plantLight);
   const store = STORE, saved = SAVED;
   if (saved) { land.clock.hours = saved.hours; land.setHour(land.clock.hour); } else land.setHour(Number(ask.get('hour') ?? 8));

@@ -72,10 +72,9 @@ Move a line up when the part goes in.
 | Crowd steering | Jacob Berry, flowfield-playground | MIT |
 | Reload rules | BridgeMind, Dead Signal | MIT |
 | Building photos: 31 walls, roofs, floors and cloths (`game/public/assets/buildings/photos/`) | Poly Haven and ambientCG | Each one is listed in `game/public/assets/CREDITS.md` | CC0 |
-| Things in rooms and streets (`game/public/assets/props/things.bin`, and `props1` to `props23` in the same folder): 61 models, made lighter by `tools/assets/props.py` | Poly Haven | Each one is listed in `game/public/assets/CREDITS.md` | CC0 |
-| Tires, wheel and rim in the same file, made by `tools/assets/made.py` | Made by Claude for this project, with the dirt of Poly Haven's `old_tyre` and the rust of `rusted_wheel_rim_01` (John Hutcheson) | polyhaven.com/a/old_tyre, polyhaven.com/a/rusted_wheel_rim_01 | Ours, with CC0 photos |
 | Shop signs, posters and wallpaper in the same folder, painted by `tools/assets/signs.py` | Made by Claude for this project, with letters from 22 free fonts | Fonts listed in `game/public/assets/CREDITS.md` | Ours. Fonts OFL 1.1 and Apache 2.0, font files not included |
 | Main Street's shops: where each one ends, its height and its roof (`game/src/world/concrete.ts`) | U.S. Geological Survey, 3DEP laser survey, 2016 | nationalmap.gov | Public domain |
+| Tires, wheel and rim (`tires`, `tire`, `tire_up`, `wheel` and `rim` in `game/public/assets/props/things.bin`), made by `tools/assets/made.py` | Made by Claude for this project, with the dirt of Poly Haven's `old_tyre` and the rust of `rusted_wheel_rim_01` (John Hutcheson) | polyhaven.com/a/old_tyre, polyhaven.com/a/rusted_wheel_rim_01 | Ours, with CC0 photos |
 | Benches, chest, tools and scrap | Recorded as created with Meshy by Probably Fine Studios | Recorded as CC BY 4.0 in prior credits; verify applicable terms before use |
 
 ## Approved concept art (documentation only)

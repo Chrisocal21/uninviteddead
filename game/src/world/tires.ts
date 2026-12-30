@@ -22,8 +22,6 @@ export const HEAPS: readonly (readonly Lain[])[] = [
   [lies('tires', 0.1, -0.2, 1.9), leans('rim', pile(0.1, -0.2), 0.85, 0.3)],
   [lies('tire', flat.x, flat.z, 4), leans('rim', flat, 1.1, 1), lies('tire', 0.6, 0.14, 0.7)],
 ];
-/** In a workshop: the stack in the corner of its place, and the wheel against it. */
-export const INDOORS: readonly Lain[] = [lies('tires', -0.14, -0.16, 0.5), leans('wheel', pile(-0.14, -0.16), 0.8, 0.2)];
 /** What lies there: a heap, by its luck and as in a mirror half of the time, or a single one. */
 export function laidOf(kind: 'tires' | 'tire', seed: number): Lain[] {
   return kind === 'tire' ? [lies('tire', 0, 0, seed % 6)] : HEAPS[seed % HEAPS.length].map((t) => (seed % 2 ? t : { ...t, x: -t.x, yaw: -t.yaw }));

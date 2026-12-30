@@ -4,12 +4,11 @@ import { sdPolygon } from '../src/land/valley/geom';
 import { toSegment } from '../src/land/valley/generate/places';
 import { solidOf, type Item } from '../src/world/clutter';
 import { AREA as CONCRETE } from '../src/world/concrete';
-import { insideOf } from '../src/world/inside';
 import { Kit } from '../src/world/kit';
 import { along, street } from '../src/world/plots';
 import { AREA as ROCKPORT } from '../src/world/rockport';
 import { THINGS, sizeOf, thingsIn } from '../src/world/things';
-import { HEAP, HEAPS, INDOORS, LONE, laidOf, type Lain } from '../src/world/tires';
+import { HEAP, HEAPS, LONE, laidOf, type Lain } from '../src/world/tires';
 import { layTires } from '../src/world/tiresView';
 
 const b = readFileSync('public/assets/props/things.bin'), pack = thingsIn(b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer), SEEDS = [0, 1, 2, 3, 4, 5];
@@ -29,11 +28,11 @@ describe('a heap of tires', () => {
     }
   });
   it('leans on what is there: it touches the stack and does not go into it', () => {
-    for (const all of [...HEAPS, INDOORS]) for (const t of all.filter((o) => o.lean)) {
+    for (const all of HEAPS) for (const t of all.filter((o) => o.lean)) {
       const on = all[0], [, high] = sizeOf(on.thing), near = Math.min(...drawn(t).filter((q) => q.y < high).map((q) => Math.hypot(q.x - on.x, q.z - on.z))); expect(near, t.thing).toBeGreaterThan(0.31); expect(near, t.thing).toBeLessThan(0.38);
     }
   });
-  it('is drawn into the meshes that are there', () => { const shell = new Kit(), trim = new Kit(); layTires({ shell, trim }, laidOf('tires', 1), pack); expect(shell.triangles + trim.triangles).toBeLessThan(8000); expect(shell.triangles).toBeGreaterThan(20); });
+  it('is drawn into the meshes that are there', () => { const shell = new Kit(), trim = new Kit(); layTires({ shell, trim }, laidOf('tires', 1), 1, pack); expect(shell.triangles + trim.triangles).toBeLessThan(8000); expect(shell.triangles).toBeGreaterThan(20); });
 });
 describe.each([['Concrete', CONCRETE], ['Rockport', ROCKPORT]] as const)('the old tires in %s', (_, { plots, clutter, trades, layout }) => {
   const mine = clutter.items.filter((i) => i.kind === 'tires' || i.kind === 'tire'), heaps = mine.filter((i) => i.kind === 'tires'), roads = layout.roads!, far = (a: { x: number; z: number }, c: { x: number; z: number }) => Math.hypot(a.x - c.x, a.z - c.z);
@@ -50,13 +49,9 @@ describe.each([['Concrete', CONCRETE], ['Rockport', ROCKPORT]] as const)('the ol
     expect(mine.length).toBeLessThan(45); for (const [n, a] of mine.entries()) for (const c of mine.slice(n + 1)) expect(far(a, c)).toBeGreaterThan(40);
     for (const a of heaps) { const next = heaps.filter((c) => c !== a).sort((c, d) => far(a, c) - far(a, d))[0]; if (next && far(a, next) < 60) expect(a.seed % HEAPS.length).not.toBe(next.seed % HEAPS.length); }
   });
-  it('are at most garages that have a wall with room for them', () => { const garages = plots.filter((_, i) => ['auto', 'saws', 'gas'].includes(trades.get(i) ?? '')); expect(garages.filter((q) => heaps.some((h) => sdPolygon(h, q.p) < 1)).length).toBeGreaterThanOrEqual(Math.floor(garages.length / 2)); });
+  it('are at the garage and at the saw shop', () => { const garages = plots.filter((_, i) => ['auto', 'saws'].includes(trades.get(i) ?? '')); expect(garages.length).toBe(2); expect(garages.filter((q) => heaps.some((h) => sdPolygon(h, q.p) < 1)).length).toBeGreaterThan(0); });
   it('can be bumped into where they stand up, and stepped over where they lie', () => {
     const up = (i: Item) => solidOf(i, () => 5); for (const i of mine.filter((o) => o.kind === 'tire')) expect(up(i)).toEqual([]);
     for (const i of heaps) { const all = up(i); expect(all.length).toBe(laidOf('tires', i.seed).filter((t) => sizeOf(t.thing)[1] > 0.3).length); for (const s of all) { expect(s.y1).toBeLessThan(5.85); for (const p of s.points) expect(sdPolygon(p, i.points)).toBeLessThan(0.15); } }
   });
-});
-it('has the stack and the wheel in the workshop inside their place', () => {
-  const o = CONCRETE.open.find((s) => s.plan === 'workshop')!, s = insideOf(CONCRETE.plots[o.plot], 'workshop', () => 0), place = s.blocks.find((c) => c.what === 'tires')!, half = [(place.d1 - place.d0) / 2, (place.x1 - place.x0) / 2];
-  expect(place.to).toBe('x-'); for (const t of INDOORS) for (const p of drawn(t)) { expect(Math.abs(p.x)).toBeLessThan(half[0] + 0.03); expect(Math.abs(p.z)).toBeLessThan(half[1] + 0.03); expect(p.y).toBeLessThan(place.y1 + 0.01); }
 });

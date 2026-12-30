@@ -6,7 +6,6 @@ import type { Spot } from '../loot/loot';
 import type { Climb } from './climbs';
 import { along, sidesOf, street, type Plot } from './plots';
 import { HEAP, HEAPS, LONE, laidOf, solidTires } from './tires';
-import type { TradeName } from './trades';
 
 export type Kind = 'sedan' | 'wagon' | 'pickup' | 'bin' | 'bags' | 'dumpster' | 'pallets' | 'bench' | 'mailbox' | 'fence' | 'pole' | 'paper' | 'tires' | 'tire';
 /** `long` runs along its own x, which `yaw` turns. */
@@ -27,11 +26,11 @@ const edge = (p: Pt[]) => sidesOf(p).flatMap((s) => Array.from({ length: Math.ma
 const apart = (a: Item, b: Item) => Math.min(...edge(a.points).map((p) => sdPolygon(p, b.points)), ...edge(b.points).map((p) => sdPolygon(p, a.points)));
 const yawAlong = (ux: number, uz: number) => Math.atan2(-uz, ux);
 
-/** Shops that always have old tires about, as every works does; how likely others and homes are to; and how far apart they lie (m). */
-const GARAGES: readonly (TradeName | null | undefined)[] = ['auto', 'gas', 'saws'], TIRED = { works: 1, shop: 0.16, home: 0.07 }, SPREAD = 45;
+/** How likely somebody is to have old tires about, and how far apart they lie (m). */
+const TIRED = { works: 1, shop: 0.16, home: 0.07 }, SPREAD = 45;
 
-/** `decks`: bridges. `keep`: spots to leave empty. `backs`: ways out at the back of buildings you can go into. `trades`: what each shop is, by plot. */
-export function clutterOf(plots: Plot[], roads: Road[], decks: Pt[][], keep: { x: number; z: number; r: number }[], backs: { from: Pt; to: Pt }[], walks: Walk[], trades: ReadonlyMap<number, TradeName | null> = new Map()): Clutter {
+/** `decks`: bridges. `keep`: spots to leave empty. `backs`: ways out at the back of buildings you can go into. `garages`: plots that always have old tires about, as every works does. */
+export function clutterOf(plots: Plot[], roads: Road[], decks: Pt[][], keep: { x: number; z: number; r: number }[], backs: { from: Pt; to: Pt }[], walks: Walk[], garages: ReadonlySet<number> = new Set()): Clutter {
   const rnd = mulberry32(60217), items: Item[] = [], wires: Clutter['wires'] = [], parking: Pt[][] = [];
   const ways = [
     ...backs,
@@ -128,7 +127,7 @@ export function clutterOf(plots: Plot[], roads: Road[], decks: Pt[][], keep: { x
   const luck = mulberry32(40213), heaps: Item[] = [], paths = walks.filter((w) => w.sidewalk);
   const onPath = (it: Item) => paths.some((w) => w.points.some((b, k) => k > 0 && Math.abs(b.x - it.x) < 5 && Math.abs(b.z - it.z) < 5 && [...it.points, it].some((p) => toWay(p, { from: w.points[k - 1], to: b }) < w.half + 0.1)));
   plots.forEach((q, i) => {
-    const garage = q.kind === 'works' || GARAGES.includes(trades.get(i)), home = !garage && (q.kind === 'house' || q.kind === 'other'), chance = garage ? TIRED.works : home ? TIRED.home : TIRED.shop; let its = Math.floor(luck() * 6e6);
+    const garage = q.kind === 'works' || garages.has(i), home = !garage && (q.kind === 'house' || q.kind === 'other'), chance = garage ? TIRED.works : home ? TIRED.home : TIRED.shop; let its = Math.floor(luck() * 6e6);
     if (luck() >= chance) return;
     const kind = home ? 'tire' : 'tires', [long, wide] = SIZE[kind], n = q.sides.length, away = (p: Pt, m: number) => heaps.every((h) => Math.hypot(h.x - p.x, h.z - p.z) > m);
     for (const k of [1, n - 1, ...Array.from({ length: Math.max(0, n - 3) }, (_, j) => j + 2)]) { // beside the front first, where the street sees it, then round the back

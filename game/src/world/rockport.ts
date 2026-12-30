@@ -29,8 +29,8 @@ plots.forEach((q, i) => {
   if (roof && !open.some((o) => o.plot === i)) fitSurveyRoof(q, building, roof);
 });
 const walks = paving(plots, roads);
-const trades = tradesOf(plots, [], 1892);
-const clutter = clutterOf(plots, roads, bridges.map(under), VIEWS.map((v) => ({ x: v.pos.x, z: v.pos.z, r: 4 })), open.map((o) => backOf(plots, o)), walks, trades);
+const trades = tradesOf(plots, [], 1892), garages = [...trades].flatMap(([i, t]) => (t === 'auto' || t === 'gas' || t === 'saws' ? [i] : []));
+const clutter = clutterOf(plots, roads, bridges.map(under), VIEWS.map((v) => ({ x: v.pos.x, z: v.pos.z, r: 4 })), open.map((o) => backOf(plots, o)), walks, new Set(garages));
 const lots = [...TOWN_LOTS.rockport, ...(clutter.parking ?? [])];
 
 export const AREA: Area = {
