@@ -11,8 +11,11 @@ import { createSoundscape, silentSoundscape, type Soundscape } from './audio/sou
 import { viewpointPose } from './camera/viewpoints';
 import { GROUND_COVER_LAYER, createGroundCover, loadFlowerCards } from './plants/grass';
 import { IMPOSTOR_LAYER, bakeImpostors, createImpostorLayer } from './plants/impostor';
-import { createPlantMaterials, loadBarkSets, loadCards, setPlantLight, type PlantLight } from './plants/material';
+import { CAST_LAYER, PLANT_LAYER, Woods } from './plants/draw';
+import { createFades } from './plants/fade';
+import { createPlantMaterials, setPlantLight, type PlantLight } from './plants/material';
 import { solidTiles } from './plants/solid';
+import { loadPlantTextures } from './plants/textures';
 import { createWind, gustAt, setWind, updateWind, windUniforms, type WindState } from './plants/wind';
 import { compileInTurn, compileTogether, type Compiler } from './render/compile';
 import { BEAM } from '../player/torch';
@@ -43,7 +46,6 @@ import { createIndoors, outdoors, type Indoors } from './world/indoors';
 import { createSky } from './world/sky';
 import { createTerrain } from './world/terrain';
 import { valleyTextures } from './world/textures';
-import { MID_LAYER, NEAR_LAYER, VegetationTiles } from './world/tiles';
 
 export { FreeFly, intentFrom, surfaceAt, toggleDown, type FlyIntent, type FlyWorld } from './camera/freefly';
 export { Glide, viewpointPose } from './camera/viewpoints';
@@ -187,11 +189,11 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
 
   const redRock = layout.real ? Promise.resolve(null) : loadSkyline(), hills = layout.real ? loadFar(layout.real.base) : Promise.resolve(null);
   const ground = loadGroundSets(tier); // photo textures download and decode while the land is made
-  const plantTex = Promise.all([ground.then(() => loadBarkSets()), loadCards(tier === 'high' ? 512 : 256), loadFlowerCards(tier === 'high' ? 256 : 128)]); // bark after the ground: one decode at a time
+  const plantTex = Promise.all([ground.then(() => loadPlantTextures()), loadFlowerCards(tier === 'high' ? 256 : 128)]); // after the ground: one decode at a time
   const [{ renderer, backend }, { data: made, cached }] = await Promise.all([createRenderer(canvas, tier), loadValley(layout, grid, say)]), data = trample({ ...made, tiles: solidTiles(made.tiles, made.plantModels, WORLD_QUALITY[tier].treeDensity) }, o.bare ?? []);
   say('textures', 0);
   const sets = await ground;
-  const [barks, cards, flowers] = await plantTex;
+  const [leaves, flowers] = await plantTex;
   const valley = createValley(data);
 
   const scene = new Scene();
@@ -214,31 +216,26 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
   if (lake) scene.add(lake.object);
   scene.add(...rivers.map((r) => r.object));
   if (pools) scene.add(pools.object);
-  // the mirror draws the mid plants and the far forest's impostors only when the lake is near enough to show them
+  // the mirror draws the plants only when the lake is near enough to show them
   const lakeDistance = (x: number, z: number) => layout.lake.outline.reduce((m, p) => Math.min(m, Math.hypot(p.x - x, p.z - z)), Infinity);
-  lake?.mirrorLayers((cam) => (lakeDistance(cam.position.x, cam.position.z) < MIRROR_PLANTS ? 1 | (1 << MID_LAYER) | (1 << IMPOSTOR_LAYER) : 1));
+  lake?.mirrorLayers((cam) => (lakeDistance(cam.position.x, cam.position.z) < MIRROR_PLANTS ? 1 | (1 << PLANT_LAYER) | (1 << IMPOSTOR_LAYER) : 1));
 
   // the vegetation, swaying in one shared wind
   const wind = createWind(), windU = windUniforms();
-  const plants = createPlantMaterials(cards, barks, windU, tier, sets);
-  const veg = new VegetationTiles(data, data.plantModels, plants, WORLD_QUALITY[tier]);
-  scene.add(veg.object);
+  const q = WORLD_QUALITY[tier], fades = createFades(q), plants = createPlantMaterials(leaves, windU, fades, sets, sky.air);
+  const lists = backend === 'webgpu' && renderer.hasFeature('indirect-first-instance'), woods = new Woods(data, data.plantModels, plants, q, lists);
+  scene.add(woods.object);
   say('trees', 0);
-  // the far forest: every tree's impostor, baked from the mid trees now that their materials exist
-  const bake = await bakeImpostors(renderer, data.plantModels, plants, WORLD_QUALITY[tier].impostorSize);
-  const far = createImpostorLayer(data, bake, WORLD_QUALITY[tier], plants, tier === 'high'); scene.add(far.object);
-  camera.layers.enable(NEAR_LAYER);
-  camera.layers.enable(MID_LAYER);
+  // the far woods: a picture of every tree, taken now that the materials exist
+  const far = createImpostorLayer(data, await bakeImpostors(renderer, data.plantModels, plants, q.impostorSize), q, plants, sky.air, tier === 'high'); scene.add(far.object);
+  camera.layers.enable(PLANT_LAYER);
   camera.layers.enable(IMPOSTOR_LAYER);
   // the ground cover: grass, wildflowers, reeds and lily pads, placed on the GPU around the camera (no shadows cast, no mirror)
-  const cover = createGroundCover(tex, windU, WORLD_QUALITY[tier], { ground: sets, light: plants.light, flowers });
+  const cover = createGroundCover(tex, windU, q, { ground: sets, light: plants.light, flowers });
   scene.add(cover.object);
   camera.layers.enable(GROUND_COVER_LAYER);
-  // Shadow casters by cascade (about 0–75, 75–154, 154–260 and 260–600 m on High): near plants (within ~60 m) in the first
-  // two, mid plants (from ~60 m) in the last three, the impostors (from ~210 m) in the last two. Layer 0 (the land, and
-  // anything you add) in all of them.
-  const NEAR = 1 << NEAR_LAYER, MID = 1 << MID_LAYER, IMP = 1 << IMPOSTOR_LAYER;
-  sky.cascadeLayers([1 | NEAR, 1 | NEAR | MID, 1 | MID | IMP, 1 | MID | IMP]);
+  // each shadow map draws the plants picked for it, the furthest two the far trees as well, and all of them layer 0 (the land, and anything you add)
+  sky.cascadeLayers(Array.from({ length: q.cascades }, (_, i) => 1 | (1 << (CAST_LAYER + i)) | (i > 1 ? 1 << IMPOSTOR_LAYER : 0)));
 
   outdoors(scene); // whatever the land is made of never needs the light of a room
 
@@ -282,13 +279,12 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
   const update = (dt: number) => {
     clock.update(dt);
     camera.updateMatrixWorld();
-    plants.fade.eye.value.copy(camera.position); // the trees' mid/far cross-fade follows the camera
+    fades.eye.value.copy(camera.position); // where one model gives way to the next follows the camera
     terrain.update(camera);
     updateWind(wind, dt, layout.seed);
     setWind(windU, wind);
-    veg.update(camera, dt);
     cover.update(camera);
-    light(dt);
+    woods.update(camera, light(dt).keyDir);
   };
   update(0);
   light(Infinity);
@@ -333,7 +329,7 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
     for (let j = Math.round(node(p.z0)); j <= Math.round(node(p.z1)); j++) for (let i = Math.round(node(p.x0)); i <= Math.round(node(p.x1)); i++) {
       if (!p.inside || p.inside(i * cell - data.size / 2, j * cell - data.size / 2)) px[(j * m + i) * 4 + 3] = on ? 0 : data.cover[j * m + i];
     }
-    tex.biomeB.needsUpdate = true;
+    tex.biomeB.needsUpdate = true; woods.changed();
     for (const t of data.tiles) { // the bushes there go under, and come back up
       const x = t.tx * TILE_SIZE - data.size / 2, z = t.tz * TILE_SIZE - data.size / 2, { data: d } = t.plants; if (p.x1 < x || p.x0 > x + TILE_SIZE || p.z1 < z || p.z0 > z + TILE_SIZE) continue;
       for (let i = 0; i < d.length; i += INSTANCE_STRIDE) if (d[i] > p.x0 && d[i] < p.x1 && d[i + 2] > p.z0 && d[i + 2] < p.z1 && d[i + 1] < -90 !== on && (!(p.bushes ?? p.inside) || (p.bushes ?? p.inside)!(d[i], d[i + 2]))) d[i + 1] += on ? -100 : 100;
@@ -341,7 +337,7 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
   };
 
   const fell = (x: number, z: number, stub: number, keep: boolean) => {
-    const got = veg.fell(x, z, keep); let r = 0; if (got) far.hide(x, z);
+    const got = woods.fell(x, z, keep); let r = 0; if (got) far.hide(x, z);
     for (const { trunks: k } of data.tiles) for (let i = 0; i < k.length; i += TRUNK_STRIDE) if (Math.abs(k[i] - x) < 0.06 && Math.abs(k[i + 1] - z) < 0.06) { r = k[i + 2]; if (stub > 0) k[i + 3] = valley.heightAt(x, z) + stub; else k[i] = k[i + 1] = 1e6; }
     return got && { ...got, r };
   };
@@ -369,7 +365,7 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
       clock.jumpTo(hour);
       light(Infinity);
     },
-    compileRest: () => veg.compile(() => cover.compile(() => sky.withNight(() => compileTogether(compiler, scene, camera)))).then(() => {}),
+    compileRest: () => woods.compile(() => cover.compile(() => sky.withNight(() => compileTogether(compiler, scene, camera)))).then(() => {}),
   };
 }
 

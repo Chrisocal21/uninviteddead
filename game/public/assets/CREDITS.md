@@ -22,8 +22,34 @@ Each set is `<name>_{diff,nor_gl,rough}_{2k,1k}.jpg` (diffuse, OpenGL-style norm
 | --- | --- | --- | --- | --- | --- |
 | `pine` | pine trunks | Poly Haven, Pine Bark (`pine_bark`) | https://polyhaven.com/a/pine_bark | CC0 | 2026-10-08 |
 | `spruce` | spruce and generic trunks | Poly Haven, Bark Brown 02 (`bark_brown_02`) | https://polyhaven.com/a/bark_brown_02 | CC0 | 2026-10-08 |
+| `fir` | Douglas fir | ambientCG, Bark 001 (`Bark001`) | https://ambientcg.com/view?id=Bark001 | CC0 | 2026-12-29 |
+| `hemlock` | western hemlock | ambientCG, Bark 014 (`Bark014`) | https://ambientcg.com/view?id=Bark014 | CC0 | 2026-12-29 |
+| `cedar` | western red cedar | Poly Haven, Japanese Cedar Bark (`japanese_cedar_bark`) | https://polyhaven.com/a/japanese_cedar_bark | CC0 | 2026-12-29 |
+| `alder` | red alder | Poly Haven, Chinese Hackberry Bark (`chinese_hackberry_bark`) | https://polyhaven.com/a/chinese_hackberry_bark | CC0 | 2026-12-29 |
+| `maple` | bigleaf maple | Poly Haven, Tree Bark 03 (`tree_bark_03`) | https://polyhaven.com/a/tree_bark_03 | CC0 | 2026-12-29 |
+| `birch` | birch | ambientCG, Bark 010 (`Bark010`) | https://ambientcg.com/view?id=Bark010 | CC0 | 2026-12-29 |
+| `dead` | dead wood and willow | Poly Haven, Bark Willow 02 (`bark_willow_02`) | https://polyhaven.com/a/bark_willow_02 | CC0 | 2026-12-29 |
 
-Birch bark, and all leaf, needle and fern cards, are painted in code (`src/plants/cards.ts`).
+Each of the seven of 2026-12-29 is two files, `<name>.webp` and `<name>_relief.jpg`, made from the scan by `tools/trees/bark.py`.
+
+## Leaves and needles (`textures/leaves/`)
+
+`branches.webp` and `branches_cut.webp` are one sheet of whole branches, put together by `tools/trees/leaves.py` from single leaves and twigs of these scans.
+
+| Used for | Source asset | URL | Licence | Date |
+|---|---|---|---|---|
+| fir, hemlock, dead twigs | Poly Haven, Fir Tree 01 (`fir_tree_01`) | https://polyhaven.com/a/fir_tree_01 | CC0 | 2026-12-29 |
+| cedar | ambientCG, Leaf Set 019 (`LeafSet019`) | https://ambientcg.com/view?id=LeafSet019 | CC0 | 2026-12-29 |
+| maple, vine maple | ambientCG, Leaf Set 010 (`LeafSet010`) | https://ambientcg.com/view?id=LeafSet010 | CC0 | 2026-12-29 |
+| alder | ambientCG, Leaf Set 024 (`LeafSet024`) | https://ambientcg.com/view?id=LeafSet024 | CC0 | 2026-12-29 |
+| birch | ambientCG, Leaf Set 014 (`LeafSet014`) | https://ambientcg.com/view?id=LeafSet014 | CC0 | 2026-12-29 |
+| willow | Poly Haven, Shrub 02 (`shrub_02`) | https://polyhaven.com/a/shrub_02 | CC0 | 2026-12-29 |
+| salal | ambientCG, Leaf Set 022 (`LeafSet022`) | https://ambientcg.com/view?id=LeafSet022 | CC0 | 2026-12-29 |
+| salmonberry | ambientCG, Leaf Set 005 (`LeafSet005`) | https://ambientcg.com/view?id=LeafSet005 | CC0 | 2026-12-29 |
+| ferns | Poly Haven, Fern 02 (`fern_02`) | https://polyhaven.com/a/fern_02 | CC0 | 2026-12-29 |
+| huckleberry, seedlings | ambientCG, Leaf Set 002 (`LeafSet002`) | https://ambientcg.com/view?id=LeafSet002 | CC0 | 2026-12-29 |
+
+The meadow's four flowers are painted in code (`src/land/plants/cards.ts`).
 
 ## Building photos (`buildings/photos/`)
 

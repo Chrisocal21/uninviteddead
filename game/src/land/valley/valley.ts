@@ -2,7 +2,7 @@ import type { Vec3 } from '../util/vec';
 import { buildPolylineIndex, nearestOnPolyline } from './geom';
 import type { RiverSample } from './generate/carve';
 import { sampleHeight, type HeightGrid } from './generate/shape';
-import { TILE_SIZE, TILES, TRUNK_STRIDE, type Biomes, type Pt, type ValleyData } from './types';
+import { TRUNK_STRIDE, type Biomes, type Pt, type ValleyData } from './types';
 
 /** What every system asks about the ground, the water and the biomes. All positions are world metres (x east, z south). */
 export interface Valley {
@@ -35,13 +35,30 @@ export interface Valley {
   inside(x: number, z: number, margin?: number): boolean;
 }
 
+/** Side of a square of ground whose trunks are kept together (m). */
+const SQUARE = 8;
+/**
+ * The trunks of all tiles by squares of ground: the dead ask hundreds of times a step what stands in their way, and a tile in the woods has
+ * hundreds of trunks, rocks and logs. Trunk `e` of square `s` (`start[s]` up to `start[s + 1]`) begins at `place[e]` in the list of tile
+ * `tile[e]`. A trunk that is taken away stays in its square, but its list says it stands far off.
+ */
+function squares(lists: readonly Float32Array[], size: number) {
+  const side = Math.ceil(size / SQUARE), start = new Int32Array(side * side + 1), at = (v: number) => Math.min(side - 1, Math.max(0, Math.floor((v + size / 2) / SQUARE)));
+  let widest = 0;
+  const each = (f: (s: number, tile: number, k: number) => void) => lists.forEach((l, tile) => { for (let k = 0; k < l.length; k += TRUNK_STRIDE) f(at(l[k + 1]) * side + at(l[k]), tile, k); });
+  each((s, tile, k) => { start[s + 1]++; widest = Math.max(widest, lists[tile][k + 2]); });
+  for (let s = 0; s < side * side; s++) start[s + 1] += start[s];
+  const next = start.slice(), tile = new Uint16Array(start[side * side]), place = new Uint16Array(start[side * side]);
+  each((s, t, k) => { tile[next[s]] = t; place[next[s]++] = k; });
+  return { side, start, tile, place, widest, at };
+}
+
 /** Build the query object over generated `ValleyData`. */
 export function createValley(d: ValleyData): Valley {
   const { size } = d, half = size / 2, grid: HeightGrid = { grid: d.grid, size, cell: size / (d.grid - 1), h: d.height };
   const m = d.water.mapGrid, mapCell = size / (m - 1), { kind, level, flow } = d.water;
   const index = buildPolylineIndex(d.river.map((r) => ({ p: { x: r.x, z: r.z }, s: r.s, t: { x: r.tx, z: r.tz } })));
-  const tileAt = new Map<number, Float32Array>(); // tile number -> trunks
-  for (const t of d.tiles) if (t.trunks.length) tileAt.set(t.tz * TILES + t.tx, t.trunks);
+  const lists = d.tiles.map((t) => t.trunks), trunks = squares(lists, size); // by tile, and by square of ground
 
   /** Nearest map node index. */
   const node = (x: number, z: number) => {
@@ -88,18 +105,17 @@ export function createValley(d: ValleyData): Valley {
       return { d: dist, sample: d.river[i] };
     },
     trunksNear(x, z, r) {
-      const out: { x: number; z: number; r: number; top: number }[] = [];
-      if (tileAt.size === 0) return out;
-      const t = (v: number) => Math.floor((v + half) / TILE_SIZE);
-      // A trunk's own radius is under 4 m; look that far beyond r when choosing tiles.
-      const tx0 = Math.max(0, t(x - r - 4)), tx1 = Math.min(TILES - 1, t(x + r + 4)), tz0 = Math.max(0, t(z - r - 4)), tz1 = Math.min(TILES - 1, t(z + r + 4));
-      for (let tz = tz0; tz <= tz1; tz++) for (let tx = tx0; tx <= tx1; tx++) {
-        const list = tileAt.get(tz * TILES + tx);
-        if (!list) continue;
-        for (let k = 0; k < list.length; k += TRUNK_STRIDE) {
-          if (Math.hypot(list[k] - x, list[k + 1] - z) <= r + list[k + 2]) out.push({ x: list[k], z: list[k + 1], r: list[k + 2], top: list[k + 3] });
+      const out: { x: number; z: number; r: number; top: number }[] = [], found: number[] = [], reach = r + trunks.widest;
+      const x0 = trunks.at(x - reach), x1 = trunks.at(x + reach), z0 = trunks.at(z - reach), z1 = trunks.at(z + reach);
+      for (let sz = z0; sz <= z1; sz++) for (let sx = x0; sx <= x1; sx++) {
+        const s = sz * trunks.side + sx;
+        for (let e = trunks.start[s]; e < trunks.start[s + 1]; e++) {
+          const list = lists[trunks.tile[e]], k = trunks.place[e], dx = list[k] - x, dz = list[k + 1] - z, far = r + list[k + 2];
+          if (dx * dx + dz * dz <= far * far && far >= 0) found.push(trunks.tile[e] * 65536 + k);
         }
       }
+      if (found.length > 1) found.sort((a, b) => a - b); // tile by tile, as they lie in their lists
+      for (const f of found) { const list = lists[Math.floor(f / 65536)], k = f % 65536; out.push({ x: list[k], z: list[k + 1], r: list[k + 2], top: list[k + 3] }); }
       return out;
     },
     inside: (x, z, margin = 0) => Math.abs(x) <= half - margin && Math.abs(z) <= half - margin,

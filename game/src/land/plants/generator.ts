@@ -1,69 +1,66 @@
-/** The plant generator: turns a species recipe, variant and seed into near (LOD0) and mid (LOD1) geometry. */
+/** The plant generator: turns a kind of plant, a variant and a seed into its near (LOD0) and mid (LOD1) model. Pure. */
 import { mulberry32, between } from '../util/rng';
 import { hash } from '../util/hash';
-import { PLANT_KINDS, SPECIES, VARIANTS, type PlantKind, type PlantSpec } from './species';
-import { buildTree } from './forms/tree';
-import { buildShrub } from './forms/shrub';
+import { PLANT_KINDS, SPECIES, VARIANTS, type PlantKind } from './species';
+import { PICTURES } from './pictures';
+import { buildBroadleaf } from './forms/broadleaf';
+import { buildConifer } from './forms/conifer';
 import { buildFern } from './forms/fern';
-import { buildRock } from './forms/rock';
+import { habitOf } from './forms/habits';
 import { buildLog, buildStump } from './forms/log';
+import { buildRock } from './forms/rock';
+import { buildShrub } from './forms/shrub';
 
 export type PlantMesh = {
   positions: Float32Array; normals: Float32Array; uvs: Float32Array;
-  info: Float32Array /*vec4: windWeight 0 base…1 tips, branchLevel, isLeaf 0|1, ao*/; indices: Uint32Array;
+  info: Float32Array /*vec4: see `Info` in mesh.ts*/; indices: Uint32Array;
   groups: { start: number; count: number; material: 'bark' | 'leaf' | 'rock' }[];
 };
-/** One model: two LODs, its height (top of LOD0) and radius (furthest LOD0 vertex from the y axis), in metres. */
-export type PlantModel = { kind: PlantKind; variant: number; lods: [PlantMesh, PlantMesh]; height: number; radius: number };
+/**
+ * One model: its two LODs, its height (the top of LOD0) and radius (LOD0's furthest corner from the y axis), in metres, and how thick it is where it
+ * can be bumped into (logs and stumps: the wood alone, without what grows on it).
+ */
+export type PlantModel = { kind: PlantKind; variant: number; lods: [PlantMesh, PlantMesh]; height: number; radius: number; girth: number };
 /** Every model; index = PLANT_KINDS.indexOf(kind) * VARIANTS + variant. */
 export type PlantModelSet = PlantModel[];
 
-/** Triangle budget per form: [LOD0, LOD1]. */
-export const TRI_BUDGET: Record<PlantSpec['form'], [number, number]> =
-  { tree: [12000, 2500], shrub: [3000, 600], fern: [2000, 400], rock: [2000, 300], log: [1500, 300], stump: [800, 200] };
-
-/** Scales positions about the origin so LOD0's top sits exactly at `h`. */
-function fitHeight(lods: [PlantMesh, PlantMesh], h: number) {
-  const k = h / top(lods[0]);
-  for (const l of lods) for (let i = 0; i < l.positions.length; i++) l.positions[i] *= k;
+/** The highest and the furthest out of the first `n` corners (all of them if left out). */
+function reach(m: PlantMesh, n = m.positions.length / 3) {
+  let top = -Infinity, radius = 0; const p = m.positions;
+  for (let i = 0; i < n * 3; i += 3) { top = Math.max(top, p[i + 1]); radius = Math.max(radius, Math.hypot(p[i], p[i + 2])); }
+  return { top, radius };
 }
-function top(m: PlantMesh) {
-  let y = -Infinity;
-  for (let i = 1; i < m.positions.length; i += 3) y = Math.max(y, m.positions[i]);
-  return y;
+/** Scales positions about the origin so that the top of LOD0's first `n` corners sits exactly at `h`. */
+function fitHeight(lods: [PlantMesh, PlantMesh], h: number, n?: number) {
+  const k = h / reach(lods[0], n).top;
+  for (const l of lods) for (let i = 0; i < l.positions.length; i++) l.positions[i] *= k;
 }
 
 /**
- * One model. Variants 0–1 are young (living plants 45–60% of a random full size, with fewer branches; props from the
- * small end of their range); variants 2–5 are mature, spread evenly over the size range.
+ * One model. Variants 0–1 are young (living plants 45–60% of a random full size; props from the small end of their range);
+ * variants 2–5 are mature, spread evenly over the size range. The size comes first out of the seed and goes by nothing else: how thick and tall
+ * a plant is decides what you bump into and what a felled tree gives, so it must not change when its looks do.
  */
 export function buildPlant(kind: PlantKind, variant: number, seed: number): PlantModel {
   const rng = mulberry32(parseInt(hash([seed, kind, variant]), 16)), s = SPECIES[kind].spec, young = variant < 2;
   const t = young ? rng() : (variant - 2 + rng()) / (VARIANTS - 2);
   const live = ([lo, hi]: [number, number]) => (lo + (hi - lo) * t) * (young ? between(rng, 0.45, 0.6) : 1);
   const prop = ([lo, hi]: [number, number]) => lo + (hi - lo) * (young ? 0.25 * t : t);
-  let lods: [PlantMesh, PlantMesh];
+  let lods: [PlantMesh, PlantMesh], wood: number | undefined, girth: number | undefined;
   switch (s.form) {
     case 'tree': case 'shrub': {
-      const h = live(s.height);
-      lods = s.form === 'tree' ? buildTree(s, rng, h, young, TRI_BUDGET.tree) : buildShrub(s, rng, h, young, TRI_BUDGET.shrub);
-      fitHeight(lods, h);
+      const h = live(s.height), habit = habitOf(kind, variant), R = s.form === 'tree' ? s.trunkRadius * Math.pow(h / ((s.height[0] + s.height[1]) / 2), 0.8) : 0.008 + 0.014 * h;
+      lods = 'boughs' in habit ? buildConifer(rng, h, R, habit) : 'limbs' in habit ? buildBroadleaf(rng, h, R, habit) : buildShrub(rng, h, PICTURES[habit.picture].height, habit);
+      fitHeight(lods, h); girth = R;
       break;
     }
-    case 'fern': lods = buildFern(s, rng, live(s.length), young); break;
+    case 'fern': lods = buildFern(rng, live(s.length), young ? 10 + Math.floor(rng() * 4) : 14 + Math.floor(rng() * 5)); break;
     case 'rock': lods = buildRock(s, rng, prop(s.size)); break;
-    case 'log': lods = buildLog(s, rng, prop(s.length), prop(s.radius)); break;
-    case 'stump': {
-      const h = prop(s.height);
-      lods = buildStump(s, rng, h, prop(s.radius));
-      fitHeight(lods, h); // the lean lifts one side of the top ring a little
-      break;
-    }
+    case 'log': { const l = buildLog(rng, prop(s.length), prop(s.radius), variant); lods = l.lods; wood = l.wood[0]; girth = reach(lods[1], l.wood[1]).top; break; }
+    case 'stump': { const h = prop(s.height), l = buildStump(rng, h, prop(s.radius), variant); lods = l.lods; wood = l.wood[0]; fitHeight(lods, h, wood); girth = l.girth; break; }
   }
-  const p = lods[0].positions;
-  let radius = 0;
-  for (let i = 0; i < p.length; i += 3) radius = Math.max(radius, Math.hypot(p[i], p[i + 2]));
-  return { kind, variant, lods, height: top(lods[0]), radius };
+  const { top, radius } = reach(lods[0], wood);
+  return { kind, variant, lods, height: top, radius, girth: girth ?? radius };
 }
 
 /** All `PLANT_KINDS.length × VARIANTS` models, in index order. */

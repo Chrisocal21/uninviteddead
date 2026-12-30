@@ -3,7 +3,7 @@
  * in, each as thick as its own model. Pure. Ours.
  */
 import { INSTANCE_STRIDE, TRUNK_STRIDE, type TileData } from '../valley/types';
-import type { PlantMesh, PlantModelSet } from './generator';
+import type { PlantModelSet } from './generator';
 import { KEEP } from './scatter';
 import { PLANT_KINDS, SPECIES, TREE_KINDS, VARIANTS } from './species';
 
@@ -13,23 +13,19 @@ export const thinned = (tint: number, index: number, density: number): boolean =
   return f - Math.floor(f) >= density;
 };
 
-const top = (m: PlantMesh) => { let y = 0; for (let i = 1; i < m.positions.length; i += 3) y = Math.max(y, m.positions[i]); return y; };
-/** The widest a model without its roots is, above height `from`. */
-const girth = (m: PlantMesh, from: number) => { let r = 0; for (let i = 0; i < m.positions.length; i += 3) if (m.positions[i + 1] > from) r = Math.max(r, Math.hypot(m.positions[i], m.positions[i + 2])); return r; };
 /** One model as posts: `along` metres from its middle, `r` thick, `h` high. */
 type Post = { along: number; r: number; h: number };
 
 function posts(models: PlantModelSet): Post[][] {
-  return models.map(({ kind, height, radius, lods }): Post[] => {
-    const s = SPECIES[kind].spec;
-    switch (s.form) {
+  return models.map(({ kind, height, radius, girth }): Post[] => {
+    switch (SPECIES[kind].spec.form) {
       // the trunk at chest height, a little over for the flare at its foot
-      case 'tree': return [{ along: 0, r: s.trunkRadius * Math.pow(height / ((s.height[0] + s.height[1]) / 2), 0.8) * 1.1, h: Infinity }];
-      case 'stump': return [{ along: 0, r: girth(lods[1], Math.min(1, height * 0.3)), h: height > 3 ? Infinity : height }];
+      case 'tree': return [{ along: 0, r: girth * 1.1, h: Infinity }];
+      case 'stump': return [{ along: 0, r: girth, h: height > 3 ? Infinity : height }];
       case 'rock': return [{ along: 0, r: radius * 0.82, h: height * 0.92 }];
       case 'log': {
-        const h = top(lods[1]), r = h / 1.75, n = Math.max(2, Math.ceil(radius / r)); // close enough together to be one wall
-        return Array.from({ length: n + 1 }, (_, i) => ({ along: (radius - r) * ((2 * i) / n - 1), r, h }));
+        const r = girth / 1.75, n = Math.max(2, Math.ceil(radius / r)); // close enough together to be one wall
+        return Array.from({ length: n + 1 }, (_, i) => ({ along: (radius - r) * ((2 * i) / n - 1), r, h: girth }));
       }
       default: return [];
     }

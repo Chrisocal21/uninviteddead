@@ -1,5 +1,5 @@
 /**
- * Leaf, needle and fern cards, and birch bark, painted in code. A card is a sprig drawn in a unit square (x right, y down, as on
+ * The meadow's flowers, painted in code. A card is a sprig drawn in a unit square (x right, y down, as on
  * a canvas): it grows from the bottom centre towards the top, with transparent space around it for alpha testing.
  * `cardStrokes` is the pure, seeded recipe (tested in Node); `paintCard` and `cardTextures` draw it (browser only).
  */
@@ -8,13 +8,11 @@ import {
 } from 'three/webgpu';
 import { between, mulberry32 } from '../util/rng';
 import { fnv1a } from '../util/hash';
-import type { LeafSpec } from './species';
 
 /** The meadow's wildflowers (ground cover cards): lupine and fireweed spikes, oxeye daisies and harebells. */
 export type FlowerCard = 'lupine' | 'daisy' | 'fireweed' | 'harebell';
 export const FLOWER_CARDS: readonly FlowerCard[] = ['lupine', 'daisy', 'fireweed', 'harebell'];
-export type CardKind = LeafSpec['card'] | 'birchBark' | FlowerCard;
-export const CARD_KINDS: readonly CardKind[] = ['pine', 'spruce', 'birch', 'alder', 'willow', 'juniper', 'blueberry', 'fern', 'birchBark', ...FLOWER_CARDS];
+export type CardKind = FlowerCard;
 export type RGB = [number, number, number];
 export type LeafShape = 'ovate' | 'round' | 'lance' | 'oval' | 'pinna';
 
@@ -32,8 +30,6 @@ type Bounds = { x0: number; y0: number; x1: number; y1: number };
 
 /** Strokes stay this far inside the card, so mipmaps never smear them across the edge. */
 const MARGIN = 0.01;
-/** Birch bark is a tiling sheet: this background under its strokes. */
-const BARK_BG: RGB = [229, 225, 214];
 
 // ---------- leaf outlines ----------
 
@@ -133,187 +129,7 @@ function along(pts: number[], t: number): { x: number; y: number; dx: number; dy
   const ax = pts[2 * i], ay = pts[2 * i + 1], bx = pts[2 * i + 2], by = pts[2 * i + 3], l = Math.hypot(bx - ax, by - ay) || 1;
   return { x: ax + (bx - ax) * r, y: ay + (by - ay) * r, dx: (bx - ax) / l, dy: (by - ay) / l };
 }
-const rotate = (dx: number, dy: number, a: number) => [dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a)];
-const length = (pts: number[]) => {
-  let l = 0;
-  for (let i = 2; i < pts.length; i += 2) l += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
-  return l;
-};
-const DEG = Math.PI / 180;
-
-/** A needle from (x, y) heading along (dx, dy) turned by `a`, `len` long, curling sideways by `curl`. */
-function needle(x: number, y: number, dx: number, dy: number, a: number, len: number, curl: number, w: number, rgb: RGB, h: number): Stroke {
-  const [nx, ny] = rotate(dx, dy, a), mx = x + nx * len * 0.5 - ny * curl, my = y + ny * len * 0.5 + nx * curl;
-  return { t: 'line', pts: [x, y, mx, my, x + nx * len - ny * curl * 1.6, y + ny * len + nx * curl * 1.6], w0: w, w1: w * 0.22, rgb, h };
-}
-
 type Recipe = (rng: () => number) => Stroke[];
-
-/** Needle sprigs: needles along every twig in `twigs`, `perSide` per side at each step, then the twigs on top. */
-function needles(rng: () => number, twigs: { pts: number[]; w0: number; w1: number }[], o: {
-  step: number; each: () => number; angle: [number, number]; len: (t: number) => number; w: number; old: RGB; young: RGB; twig: RGB;
-}): Stroke[] {
-  const out: Stroke[] = [];
-  for (const tw of twigs) {
-    const n = Math.round(length(tw.pts) / o.step);
-    for (let i = 1; i <= n; i++) {
-      const t = (i - between(rng, 0, 0.5)) / n, p = along(tw.pts, t), k = o.each();
-      for (let j = 0; j < k; j++) {
-        const side = (i + j) % 2 ? 1 : -1, a = side * between(rng, o.angle[0], o.angle[1]) * DEG * (1 - 0.35 * t);
-        const rgb = vary(rng, mixRgb(o.old, o.young, t ** 4), 0.14);
-        const len = o.len(t) * between(rng, 0.8, 1.15), curl = side * between(rng, -0.004, 0.012), wid = o.w * between(rng, 0.85, 1.15);
-        out.push(needle(p.x, p.y, p.dx, p.dy, a, len, curl, wid, rgb, between(rng, 0.6, 0.8)));
-      }
-    }
-  }
-  for (const tw of twigs) out.push({ t: 'line', pts: tw.pts, w0: tw.w0, w1: tw.w1, rgb: vary(rng, o.twig, 0.1), h: 0.55 });
-  return out;
-}
-
-/** Broad-leaved sprigs: a twig with leaves on stalks at alternate nodes, and one at the tip. */
-function leafy(rng: () => number, o: {
-  count: [number, number]; shape: LeafShape; len: [number, number]; ratio: [number, number]; teeth: number; angle: [number, number];
-  stalk: number; rgb: RGB; vein: RGB; twig: RGB; twigW: number; zig: number; lean: number; from?: number;
-}): Stroke[] {
-  const tipX = 0.5 + between(rng, -o.lean, o.lean), pts = twig(rng, 0.5, 0.97, tipX, 0.2, between(rng, -0.06, 0.06), 10, o.zig);
-  const out: Stroke[] = [{ t: 'line', pts, w0: o.twigW, w1: o.twigW * 0.45, rgb: vary(rng, o.twig, 0.1), h: 0.5 }];
-  const n = Math.round(between(rng, o.count[0], o.count[1] + 1) - 0.5), from = o.from ?? 0.25;
-  for (let i = 0; i <= n; i++) {
-    const tip = i === n, t = tip ? 1 : from + ((1 - from) * (i + between(rng, -0.2, 0.2))) / n, p = along(pts, t);
-    const side = i % 2 ? 1 : -1, a = tip ? between(rng, -8, 8) * DEG : side * between(rng, o.angle[0], o.angle[1]) * DEG;
-    const [dx, dy] = rotate(p.dx, p.dy, a), stalk = o.stalk * between(rng, 0.8, 1.2);
-    const sx = p.x + dx * stalk, sy = p.y + dy * stalk, len = between(rng, o.len[0], o.len[1]) * (tip ? 0.85 : 1);
-    if (stalk > 0.005) {
-      const pts = [p.x, p.y, (p.x + sx) / 2 + side * 0.004, (p.y + sy) / 2, sx, sy];
-      out.push({ t: 'line', pts, w0: 0.006, w1: 0.004, rgb: vary(rng, o.twig, 0.15), h: 0.5 });
-    }
-    const rgb = vary(rng, o.rgb, 0.13), leaf: Stroke = {
-      t: 'leaf', x: sx, y: sy, angle: Math.atan2(dy, dx) + between(rng, -6, 6) * DEG, len, wid: len * between(rng, o.ratio[0], o.ratio[1]),
-      shape: o.shape, teeth: o.teeth, rgb, vein: mixRgb(rgb, o.vein, 0.7), h: 0.6,
-    };
-    out.push(leaf);
-  }
-  return out;
-}
-
-const RECIPES: Record<Exclude<CardKind, FlowerCard>, Recipe> = {
-  // Scots pine: long, grey-green needles in pairs (now and then threes) all along a twig, sweeping forwards.
-  pine: (rng) => {
-    const pts = twig(rng, 0.5, 0.97, 0.5 + between(rng, -0.08, 0.08), 0.12, between(rng, -0.05, 0.05));
-    return needles(rng, [{ pts, w0: 0.02, w1: 0.009 }], {
-      step: 0.021, each: () => (rng() < 0.3 ? 3 : 2), angle: [18, 50], len: (t) => 0.36 - 0.1 * t ** 2, w: 0.0075,
-      old: [52, 80, 58], young: [92, 122, 72], twig: [104, 82, 56],
-    });
-  },
-  // Spruce: short, stiff, dark needles crowded on both sides of a twig and its side shoots, fresh green at the tips.
-  spruce: (rng) => {
-    const main = twig(rng, 0.5, 0.97, 0.5 + between(rng, -0.05, 0.05), 0.05, between(rng, -0.04, 0.04));
-    const twigs = [{ pts: main, w0: 0.016, w1: 0.008 }];
-    const sides = 3 + Math.floor(rng() * 2);
-    for (let i = 0; i < sides; i++) {
-      const p = along(main, 0.22 + (0.55 * i) / sides + between(rng, -0.03, 0.03)), side = i % 2 ? 1 : -1;
-      const [dx, dy] = rotate(p.dx, p.dy, side * between(rng, 42, 58) * DEG), l = between(rng, 0.24, 0.32);
-      twigs.push({ pts: twig(rng, p.x, p.y, p.x + dx * l, p.y + dy * l, side * 0.02, 6), w0: 0.009, w1: 0.005 });
-    }
-    return needles(rng, twigs, {
-      step: 0.0085, each: () => 2, angle: [48, 78], len: (t) => 0.072 - 0.02 * t, w: 0.0068,
-      old: [34, 62, 42], young: [84, 128, 62], twig: [112, 84, 60],
-    });
-  },
-  // Birch: small, toothed, triangular-ovate leaves on slim stalks, a fresh yellow-green that glows with the light through it.
-  birch: (rng) => leafy(rng, {
-    count: [5, 7], shape: 'ovate', len: [0.17, 0.23], ratio: [0.62, 0.72], teeth: 9, angle: [40, 65], stalk: 0.055,
-    rgb: [112, 148, 58], vein: [176, 196, 110], twig: [92, 58, 44], twigW: 0.008, zig: 0.012, lean: 0.12,
-  }),
-  // Alder: round, dark, glossy leaves with a blunt or notched tip.
-  alder: (rng) => leafy(rng, {
-    count: [4, 5], shape: 'round', len: [0.24, 0.3], ratio: [0.8, 0.92], teeth: 8, angle: [45, 70], stalk: 0.05,
-    rgb: [50, 86, 40], vein: [96, 130, 70], twig: [86, 74, 62], twigW: 0.011, zig: 0.008, lean: 0.1,
-  }),
-  // Willow: long, narrow, finely toothed grey-green leaves, swept forwards along a slim yellowish twig.
-  willow: (rng) => leafy(rng, {
-    count: [6, 9], shape: 'lance', len: [0.3, 0.4], ratio: [0.13, 0.18], teeth: 24, angle: [18, 34], stalk: 0.02,
-    rgb: [92, 122, 72], vein: [160, 176, 136], twig: [140, 120, 66], twigW: 0.008, zig: 0, lean: 0.06, from: 0.15,
-  }),
-  // Juniper: prickly sprigs, short sharp blue-green needles in threes, and a few frosted blue berries.
-  juniper: (rng) => {
-    const main = twig(rng, 0.5, 0.97, 0.5 + between(rng, -0.08, 0.08), 0.08, between(rng, -0.05, 0.05));
-    const twigs = [{ pts: main, w0: 0.014, w1: 0.006 }];
-    for (let i = 0; i < 4; i++) {
-      const p = along(main, 0.2 + 0.17 * i + between(rng, -0.03, 0.03)), side = i % 2 ? 1 : -1;
-      const [dx, dy] = rotate(p.dx, p.dy, side * between(rng, 30, 50) * DEG), l = between(rng, 0.2, 0.3);
-      twigs.push({ pts: twig(rng, p.x, p.y, p.x + dx * l, p.y + dy * l, side * 0.015, 6), w0: 0.008, w1: 0.004 });
-    }
-    const out = needles(rng, twigs, {
-      step: 0.02, each: () => 3, angle: [25, 60], len: () => 0.07, w: 0.0075, old: [64, 98, 84], young: [96, 132, 104], twig: [110, 86, 64],
-    });
-    for (let i = 0; i < 3; i++) {
-      const tw = twigs[1 + Math.floor(rng() * 4)], p = along(tw.pts, between(rng, 0.3, 0.8)), r = between(rng, 0.016, 0.022);
-      out.push({ t: 'dot', x: p.x, y: p.y, rx: r, ry: r, rgb: vary(rng, [58, 72, 108], 0.1), h: 0.9 });
-      out.push({ t: 'dot', x: p.x - r * 0.3, y: p.y - r * 0.3, rx: r * 0.55, ry: r * 0.55, rgb: [150, 166, 190], h: 1, a: 0.45 });
-    }
-    return out;
-  },
-  // Blueberry: green, angular stems with tiny oval leaves, and a few dusky blue berries.
-  blueberry: (rng) => {
-    const out = leafy(rng, {
-      count: [6, 8], shape: 'oval', len: [0.1, 0.14], ratio: [0.55, 0.65], teeth: 10, angle: [45, 75], stalk: 0.008,
-      rgb: [72, 122, 46], vein: [130, 170, 90], twig: [86, 124, 54], twigW: 0.01, zig: 0.018, lean: 0.15, from: 0.15,
-    });
-    const stem = out[0] as Extract<Stroke, { t: 'line' }>;
-    const berries = 3 + Math.floor(rng() * 3);
-    for (let i = 0; i < berries; i++) {
-      const p = along(stem.pts, between(rng, 0.25, 0.85)), side = rng() < 0.5 ? -1 : 1, r = between(rng, 0.024, 0.03);
-      const x = p.x + side * between(rng, 0.03, 0.06), y = p.y + between(rng, 0.01, 0.03);
-      out.push({ t: 'line', pts: [p.x, p.y, x, y - r], w0: 0.004, w1: 0.003, rgb: [96, 110, 60], h: 0.5 });
-      out.push({ t: 'dot', x, y, rx: r, ry: r * 0.95, rgb: vary(rng, [46, 54, 100], 0.12), h: 0.9 });
-      out.push({ t: 'dot', x: x - r * 0.3, y: y - r * 0.35, rx: r * 0.45, ry: r * 0.4, rgb: [128, 140, 184], h: 1, a: 0.5 });
-      out.push({ t: 'dot', x, y: y + r * 0.7, rx: r * 0.28, ry: r * 0.18, rgb: [30, 30, 50], h: 0.7 });
-    }
-    return out;
-  },
-  // Fern: a once-pinnate frond, the lobed pinnae longest a third of the way up, tapering to the tip.
-  fern: (rng) => {
-    const rachis = twig(rng, 0.5, 0.98, 0.5 + between(rng, -0.06, 0.06), 0.03, between(rng, -0.05, 0.05), 16);
-    const out: Stroke[] = [];
-    const pairs = 20 + Math.floor(rng() * 4), base = vary(rng, [76, 122, 48], 0.08);
-    for (let i = 0; i < pairs; i++) {
-      const t = 0.1 + (0.88 * i) / pairs, p = along(rachis, t);
-      const L = 0.44 * (t < 0.35 ? 0.6 + 0.4 * ((t - 0.1) / 0.25) : (1 - (t - 0.35) / 0.65) ** 0.85) + 0.02;
-      for (const side of [-1, 1]) {
-        const [dx, dy] = rotate(p.dx, p.dy, side * between(rng, 58, 68) * DEG), rgb = vary(rng, base, 0.07);
-        out.push({ // narrow enough to leave light between neighbouring pinnae
-          t: 'leaf', x: p.x, y: p.y, angle: Math.atan2(dy, dx) - side * 6 * DEG, len: L * between(rng, 0.92, 1.05), wid: Math.min(L * 0.24, 0.034),
-          shape: 'pinna', teeth: Math.max(4, Math.round(L * 34)), rgb, vein: mixRgb(rgb, [150, 180, 100], 0.5), h: 0.6,
-        });
-      }
-    }
-    out.push({ t: 'line', pts: rachis, w0: 0.013, w1: 0.003, rgb: vary(rng, [98, 116, 56], 0.08), h: 0.7 });
-    return out;
-  },
-  // Birch bark (tiling): chalk white, banded faintly, with dark horizontal lenticels and a few black scars.
-  birchBark: (rng) => {
-    const out: Stroke[] = [];
-    for (let i = 0; i < 26; i++) {
-      const rx = between(rng, 0.12, 0.3), ry = between(rng, 0.006, 0.02);
-      out.push({ t: 'dot', x: between(rng, rx + MARGIN, 1 - rx - MARGIN), y: between(rng, ry + MARGIN, 1 - ry - MARGIN), rx, ry,
-        rgb: vary(rng, rng() < 0.5 ? [206, 198, 186] : [240, 238, 232], 0.03), h: between(rng, 0.45, 0.55), a: 0.6 });
-    }
-    for (let i = 0; i < 140; i++) {
-      const l = between(rng, 0.02, 0.12) * (rng() < 0.15 ? 1.8 : 1), w = between(rng, 0.004, 0.011);
-      const x = between(rng, 0.02, 0.98 - l), y = between(rng, 0.02, 0.98), pts = [x, y, x + l / 2, y + between(rng, -0.003, 0.003), x + l, y];
-      out.push({ t: 'line', pts, w0: w * 0.5, w1: w * 0.3, rgb: vary(rng, [62, 54, 50], 0.15), h: 0.3 });
-    }
-    for (let i = 0; i < 7; i++) { // black scars: broad, thin, ragged bands across the trunk
-      const x = between(rng, 0.15, 0.85), y = between(rng, 0.1, 0.9), l = between(rng, 0.06, 0.14), w = between(rng, 0.012, 0.03);
-      const sag = between(rng, -0.012, 0.012);
-      out.push({ t: 'line', pts: [x - l, y + sag, x - l / 3, y - between(rng, 0, 0.006), x + l / 3, y + between(rng, 0, 0.006), x + l, y - sag],
-        w0: w * 0.4, w1: w * 0.3, rgb: vary(rng, [40, 34, 32], 0.15), h: 0.25 });
-      out.push({ t: 'dot', x: x + between(rng, -l / 2, l / 2), y, rx: l * 0.35, ry: w * 0.45, rgb: vary(rng, [36, 30, 30], 0.15), h: 0.25 });
-    }
-    return out;
-  },
-};
 
 /** A flowering stem: a gently bent stalk from the card's foot at `x` up to (`tx`, `ty`). */
 function stalk(rng: () => number, x: number, tx: number, ty: number, w: number, rgb: RGB): { pts: number[]; stroke: Stroke } {
@@ -421,8 +237,7 @@ const FLOWER_RECIPES: Record<FlowerCard, Recipe> = {
 
 /** The strokes that paint card `kind` (same kind and seed, same strokes); every one lies inside the card. */
 export function cardStrokes(kind: CardKind, seed: number): Stroke[] {
-  const recipe = kind in FLOWER_RECIPES ? FLOWER_RECIPES[kind as FlowerCard] : RECIPES[kind as Exclude<CardKind, FlowerCard>];
-  return recipe(mulberry32(seed)).map(fit).filter((s): s is Stroke => s !== null);
+  return FLOWER_RECIPES[kind](mulberry32(seed)).map(fit).filter((s): s is Stroke => s !== null);
 }
 
 /** Each kind's own seed, so a kind always paints the same card. */
@@ -573,12 +388,6 @@ export function paintCard(kind: CardKind, size: number, seed = cardSeed(kind)): 
     return g;
   };
   const cg = make(), hg = make();
-  if (kind === 'birchBark') {
-    cg.fillStyle = css(BARK_BG);
-    cg.fillRect(0, 0, 1, 1);
-    hg.fillStyle = grey(0.5);
-    hg.fillRect(0, 0, 1, 1);
-  }
   for (const s of cardStrokes(kind, seed)) {
     paintColour(cg, s);
     paintHeight(hg, s);
@@ -624,10 +433,9 @@ async function suppliedCard(kind: CardKind, size: number): Promise<{ color: Imag
 
 /**
  * Textures for card `kind` at `size` px: `color` (sRGB with alpha, for alpha testing) and `height` (linear grey), with mipmaps.
- * Your own `public/assets/textures/leaves/<kind>.png` wins over the painted card. Birch bark repeats; cards clamp.
+ * Your own `public/assets/textures/leaves/<kind>.png` wins over the painted card.
  */
 export async function cardTextures(kind: CardKind, size: number): Promise<{ color: DataTexture; height: DataTexture }> {
-  const img = (kind !== 'birchBark' && (await suppliedCard(kind, size))) || paintCard(kind, size);
-  const tile = kind === 'birchBark';
-  return { color: toTexture(img.color, true, tile), height: toTexture(img.height, false, tile) };
+  const img = (await suppliedCard(kind, size)) || paintCard(kind, size);
+  return { color: toTexture(img.color, true, false), height: toTexture(img.height, false, false) };
 }

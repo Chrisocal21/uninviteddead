@@ -12,6 +12,7 @@ import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
 import { CSMShadowNode } from 'three/addons/csm/CSMShadowNode.js';
 import { NEUTRAL_GRADE, easeGrade, type Grade } from '../render/grade';
 import type { Tier } from '../render/quality';
+import { createSkyRow, type Horizon, type OpenAir } from './air';
 import { RoomyLight, type Indoors } from './indoors';
 import { mulberry32 } from '../util/rng';
 import type { Vec3 } from '../util/vec';
@@ -46,6 +47,8 @@ const MOON_DEPTH = 0.999998;
 export type Sky = {
   light: DirectionalLight;
   hemi: HemisphereLight;
+  /** The sky's light and the haze, for materials that ask at their corners (the plants'). */
+  air: OpenAir;
   /** `csm`: cascaded shadows; `single`: the fallback, one map following the camera. */
   shadows: 'csm' | 'single';
   /** The colour grade, eased towards the light state's like the exposure (one object, changed in place; the loop hands it to the post). */
@@ -246,10 +249,13 @@ export function createSky(scene: Scene, renderer: WebGPURenderer, tier: Tier, te
   scene.environment = env.texture;
   scene.environmentNode = (pmremTexture(env.texture) as unknown as Node<'vec3'>).mul(indoors.share); // less of it in a room
   scene.environmentIntensity = ENV_DAY;
+  const row = createSkyRow(renderer, env.texture); // what the plants need of it
 
   // ---------- fog: aerial perspective, glowing towards the key light, and dawn mist hugging the water ----------
   const fogColor = uniform(new Color()), keyColor = uniform(new Color()), keyDir = uniform(new Vector3(0, 1, 0));
   const density = uniform(0.00025), mist = uniform(0), away = uniform(0), keyGlow = uniform(0);
+  /** The haze in front of what is at `positionWorld`; `from`: where it takes the sky's colors. Every pixel asks for itself, but the plants ask at their corners. */
+  const hazeAt = (positionWorld: Node<'vec3'>, from: Horizon) => {
   const toFrag = positionWorld.sub(cameraPosition), dist = toFrag.length(), viewDir = toFrag.div(max(dist, 1e-3)).toVar();
   // thinner with height: the density at the average height of the camera and the fragment, falling off above 40 m
   const thin = exp(max(positionWorld.y.add(cameraPosition.y).mul(0.5).sub(40), 0).div(-HAZE_HEIGHT));
@@ -260,18 +266,18 @@ export function createSky(scene: Scene, renderer: WebGPURenderer, tier: Tier, te
   const haze = float(1).sub(exp(depth.mul(depth).mul(thin).negate()));
   const facing = dot(viewDir, keyDir).toVar();
   // the sky's own colour at the horizon behind the fragment
-  const horizon = pmremTexture(env.texture, normalize(vec3(viewDir.x, max(viewDir.y, 0.03), viewDir.z)), float(0.4)) as Node<'vec3'>;
+  const horizon = from.horizon(normalize(vec3(viewDir.x, max(viewDir.y, 0.03), viewDir.z)) as Node<'vec3'>);
   // the warm fog colour is the light scattered towards the low sun: looking away from the sun the haze takes the horizon's hue
   // instead (a warm veil there turned the far ridges peach against a blue sky), then glows towards the key light. The hue is
   // the horizon's most blurred (cloudless) and at the fog's own brightness: the horizon facing away from a low sun is dim, and
   // taken as it is, it darkened the far ridges and printed the clouds' shapes on them. `away` is how low the sun is: only the
   // low sun's fog is warm. The side is the sun's, not the key's: below −3° the key is the moon, and measuring from it made the
   // haze's hue jump at the switch. While `away` is 0 (most of the day and night) the branch skips the extra environment read.
-  const air = Fn(() => {
+  const airColour = Fn(() => {
     const c = vec3(fogColor as unknown as Node<'vec3'>).toVar();
     const sunFacing = dot(viewDir, sunDir).toVar(); // before the branch: it declares `viewDir` outside it
     If(away.greaterThan(0), () => {
-      const skyAway = (pmremTexture(env.texture, normalize(vec3(viewDir.x, 0.05, viewDir.z)), float(1)) as Node<'vec3'>).rgb;
+      const skyAway = from.blurred(normalize(vec3(viewDir.x, 0.05, viewDir.z)) as Node<'vec3'>);
       const luma = vec3(0.2126, 0.7152, 0.0722);
       const awayColour = skyAway.mul(dot(c, luma).div(max(dot(skyAway, luma), 1e-4)));
       c.assign(mix(c, awayColour, float(1).sub(sunFacing.mul(0.5).add(0.5)).mul(away)));
@@ -280,15 +286,18 @@ export function createSky(scene: Scene, renderer: WebGPURenderer, tier: Tier, te
   })();
   // the glow towards the key light, as strong as the key (`keyGlow`): it fades out with the key at the sun-to-moon switch, where
   // its colour and direction flip, instead of stepping from sunset orange to moon blue
-  const tint = mix(air, keyColor, pow(max(facing, 0), 8).mul(keyGlow).mul(0.5));
+  const tint = mix(airColour, keyColor, pow(max(facing, 0), 8).mul(keyGlow).mul(0.5));
   // the thicker the haze, the more it takes the horizon's colour, so distant ridges dissolve into the sky behind them
   const hazeColour = mix(tint, horizon.rgb, haze);
   const moisture = texture(tex.biomeB, tex.mapUv(positionWorld.xz)).g;
   // the mist thins out within the first few tens of metres, so it lies on the water instead of filling the camera's lens
   const near = float(1).sub(exp(dist.div(-60)));
   const mistF = mist.mul(exp(max(positionWorld.y, 0).div(-6))).mul(moisture.mul(moisture)).mul(near);
+  return [hazeColour, min(haze.add(mistF), 1)] as const;
+  };
   scene.fog = null;
-  scene.fogNode = fog(hazeColour, min(haze.add(mistF), 1));
+  scene.fogNode = fog(...hazeAt(positionWorld as Node<'vec3'>, { horizon: (d) => pmremTexture(env.texture, d, float(0.4)) as Node<'vec3'>, blurred: (d) => pmremTexture(env.texture, d, float(1)) as Node<'vec3'> }));
+  const air: OpenAir = { light: row.light, haze: (at) => Fn(() => vec4(...hazeAt(at, row)))() as Node<'vec4'> };
 
   const v = new Vector3(), quat = new Quaternion(), axis = new Vector3(0, Math.sin((LATITUDE * Math.PI) / 180), -Math.cos((LATITUDE * Math.PI) / 180));
   let aspect = 0, fov = 0;
@@ -303,7 +312,7 @@ export function createSky(scene: Scene, renderer: WebGPURenderer, tier: Tier, te
   };
 
   return {
-    light, hemi, shadows: csm ? 'csm' : 'single', grade,
+    light, hemi, air, shadows: csm ? 'csm' : 'single', grade,
     cascadeLayers(m) {
       masks = m;
       if (!csm) light.shadow.camera.layers.mask = m.reduce((a, b) => a | b, 0);
@@ -364,7 +373,7 @@ export function createSky(scene: Scene, renderer: WebGPURenderer, tier: Tier, te
       hemi.color.set(state.skyColor);
       hemi.groundColor.set(state.groundColor);
       hemi.intensity = state.hemiIntensity;
-      scene.environmentIntensity = ENV_DAY + (ENV_NIGHT - ENV_DAY) * state.stars;
+      scene.environmentIntensity = ENV_DAY + (ENV_NIGHT - ENV_DAY) * state.stars; row.set(hemi, scene.environmentIntensity);
       indoors.light({ sky: hemi.color, hemi: hemi.intensity, env: scene.environmentIntensity, sun: light.color, stars: state.stars });
       // exposure and grade ease (dt = Infinity gives ease = 1: a snap); the environment follows the sun
       const ease = 1 - Math.exp(-dt / EXPOSURE_TAU);
@@ -373,7 +382,7 @@ export function createSky(scene: Scene, renderer: WebGPURenderer, tier: Tier, te
       renderer.toneMappingExposure = exposure * indoors.eyes;
       sinceEnv += dt;
       if (sinceEnv >= ENV_STALE && (envSun.angleTo(v) > (ENV_DEG * Math.PI) / 180 || dt === Infinity)) {
-        pmrem.fromScene(envScene, 0, 0.1, 100, { renderTarget: env });
+        pmrem.fromScene(envScene, 0, 0.1, 100, { renderTarget: env }); row.refresh();
         envSun.copy(v);
         sinceEnv = 0;
       }

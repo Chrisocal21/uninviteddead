@@ -1,347 +1,170 @@
 /**
- * The plants' materials: bark (photo sets for pine and spruce, painted birch), alpha-tested translucent leaf cards, and
- * granite boulders with moss on top. Every plant is drawn instanced: the vertex shader places each instance from three
- * packed per-instance vec4s (`i0` x, y, z, yaw · `i1` scale, leanX, leanZ, tint · `i2` age, health, phase, model height)
- * and sways it in the shared wind. Kinds share materials (one for all leaves, one for living bark, one each for birch bark,
- * dead wood and rock): per-kind values sit in uniform arrays indexed by the kind, which the geometry carries in `info.z`
- * (`withKind`). Each distinct material costs a node build and a GPU pipeline per pass at load: seconds, with 20 of them.
+ * What plants are made of: leaves (pictures of whole branches and fronds, cut out, lit from both sides), bark (seven kinds, mossy where it is damp) and
+ * boulders. Every plant is drawn instanced: the vertex shader puts each one in its place from three packed vec4s (`i0` x, y, z, yaw · `i1` scale, leanX,
+ * leanZ, tint · `i2` band, health, phase, how much it bends) and moves it in the shared wind. All kinds share these three materials: which picture or bark
+ * a corner wears is in the corner itself (`Info` in mesh.ts), so one draw can hold any mix of plants, and there is little to build while loading.
+ *
+ * The woods are leaves over leaves, dozens deep, so what is worked out for a pixel of leaf is kept to one look at its picture, its shadow and the lamps.
+ * The sky's light and the haze change slowly over a branch: they are worked out at its corners.
  */
+import { Color, CustomBlending, DoubleSide, LightingModel, NodeMaterial, OneFactor, Vector3, Vector4, ZeroFactor, type Node, type NodeBuilder } from 'three/webgpu';
 import {
-  Color, CustomBlending, DataArrayTexture, DoubleSide, OneFactor, ZeroFactor, LinearFilter, LinearMipmapLinearFilter, MeshStandardNodeMaterial, RGBAFormat, SRGBColorSpace,
-  UnsignedByteType, Vector4, Vector3, type Node, type NodeBuilder,
-} from 'three/webgpu';
-import {
-  Fn, attribute, cameraPosition, clamp, cos, cross, diffuseColor, dot, float, fract, int, log2, max, mix, mx_noise_float, normalLocal,
-  normalMap, normalViewGeometry, normalWorld, positionGeometry, positionWorld, pow, sin, smoothstep, texture, uniform, uv, vec2, vec3, vec4,
-  dFdx, dFdy, fwidth, abs, uniformArray, screenCoordinate, select, varying,
+  Fn, abs, attribute, cameraPosition, clamp, cos, dFdx, dFdy, diffuseColor, dot, float, fract, fwidth, int, log2, max, mix, mx_noise_float, normalLocal, normalMap, normalView, normalViewGeometry,
+  normalWorld, positionGeometry, positionViewDirection, positionWorld, pow, screenCoordinate, select, sin, smoothstep, texture, uniform, uniformArray, uv, varying, vec2, vec3, vec4,
 } from 'three/tsl';
-import type { Tier } from '../render/quality';
+import type { OpenAir } from '../world/air';
+import type { GroundSets } from '../world/ground';
 import type { LightState } from '../world/lighting';
-import { loadPhotoSets, type GroundSets, type PhotoSets } from '../world/ground';
-import { WORLD_QUALITY } from '../world/quality';
-import { cardTextures, paintCard } from './cards';
-import { bayer4Node, farFadeNode, treeFade, type TreeFade } from './fade';
-import { PLANT_KINDS, SPECIES, TREE_KINDS, type LeafSpec, type PlantKind } from './species';
+import { bayer4Node, bandNodes, type Fades } from './fade';
+import { PICTURE, PICTURES, PICTURE_NAMES, type PictureName } from './pictures';
+import type { PlantTextures } from './textures';
 import { windNodes, type WindUniforms } from './wind';
 
-export type LeafCard = LeafSpec['card'];
-export const LEAF_CARDS: readonly LeafCard[] = ['pine', 'spruce', 'birch', 'alder', 'willow', 'juniper', 'blueberry', 'fern'];
-/** Every leaf card's colour (sRGB, alpha for the cut-out), one layer per card in `LEAF_CARDS` order. */
-export type CardSet = { color: DataArrayTexture; size: number };
-export const BARK_SETS = ['pine', 'spruce', 'birch'] as const;
-export type BarkName = (typeof BARK_SETS)[number];
-export type BarkSets = PhotoSets<BarkName>;
-
-/** Leaf cards are cut out where their alpha is below this. */
+/** Leaves are cut out where their alpha is below this. */
 export const ALPHA_TEST = 0.45;
-/** Bark textures are 1k on every tier: a trunk never fills enough of the screen to need more. */
-const BARK_SIZE = 1024;
 
-/** Paint (or fetch) every leaf card at `size` px, into one array texture. */
-export async function loadCards(size: number): Promise<CardSet> {
-  const px = size * size * 4, data = new Uint8Array(px * LEAF_CARDS.length);
-  for (const [i, c] of LEAF_CARDS.entries()) {
-    const { color, height } = await cardTextures(c, size);
-    data.set((color.image as { data: Uint8Array }).data, i * px);
-    color.dispose(); height.dispose();
-  }
-  const t = new DataArrayTexture(data, size, size, LEAF_CARDS.length);
-  t.format = RGBAFormat; t.type = UnsignedByteType; t.colorSpace = SRGBColorSpace;
-  t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4;
-  t.needsUpdate = true;
-  return { color: t, size };
-}
-
-/**
- * A copy of a model's `info` with each vertex's z (isLeaf, which the materials know anyway) replaced by the kind's index in
- * PLANT_KINDS: the shared materials look their per-kind values up by it.
- */
-export function withKind(info: Float32Array, kind: PlantKind): Float32Array {
-  const out = info.slice(), k = PLANT_KINDS.indexOf(kind);
-  for (let i = 2; i < out.length; i += 4) out[i] = k;
-  return out;
-}
-/** The vertex's kind (index into PLANT_KINDS), from `info.z`. */
-const kindIndex = int(attribute('info', 'vec4').z.add(0.5));
-/** Trees are the first kinds in PLANT_KINDS, so "is a tree" is `kindIndex < TREES` (no table needed). */
-const TREES = TREE_KINDS.length;
-if (TREE_KINDS.some((k) => PLANT_KINDS.indexOf(k) >= TREES)) throw new Error('the tree kinds must come first in PLANT_KINDS');
-/** A per-kind value table (indexed by `kindIndex`). */
-const perKind = (f: (k: PlantKind) => number) => uniformArray(PLANT_KINDS.map(f), 'float').element(kindIndex) as unknown as Node<'float'>;
-const perKind3 = (f: (k: PlantKind) => [number, number, number]) =>
-  (uniformArray(PLANT_KINDS.map((k) => new Vector4(...f(k), 0)), 'vec4').element(kindIndex) as unknown as Node<'vec4'>).xyz;
-
-/**
- * The bark sets: the pine and spruce photo sets (spruce also stands in for the generic bark) and birch, painted in code,
- * with a normal map made from its height. Layers in `BARK_SETS` order.
- */
-export function loadBarkSets(base = `${import.meta.env.BASE_URL}assets/textures/bark`): Promise<BarkSets> {
-  return loadPhotoSets(['pine', 'spruce'] as BarkName[], base, BARK_SIZE, { pine: [92, 70, 52], spruce: [84, 70, 58], birch: [229, 225, 214] }, [{
-    name: 'birch',
-    fill(albedo, normal) {
-      const n = BARK_SIZE, { color, height } = paintCard('birchBark', n), c = color.data, h = height.data;
-      for (let p = 0; p < c.length; p += 4) { albedo[p] = c[p]; albedo[p + 1] = c[p + 1]; albedo[p + 2] = c[p + 2]; albedo[p + 3] = 200; }
-      // normal from the height map's slopes (tiling, so wrap at the edges)
-      const at = (x: number, y: number) => h[((((y + n) % n) * n + ((x + n) % n)) * 4)] / 255;
-      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-        const dx = (at(x + 1, y) - at(x - 1, y)) * 3, dy = (at(x, y - 1) - at(x, y + 1)) * 3, l = Math.hypot(dx, dy, 1), o = (y * n + x) * 4;
-        normal[o] = 128 - (127 * dx) / l; normal[o + 1] = 128 - (127 * dy) / l; normal[o + 2] = (255 * 1) / l; normal[o + 3] = 255;
-      }
-    },
-  }]);
-}
-
-/** The light the leaves glow with when the key light shines through them. */
+/** The key light, for what else glows when it shines through (the garden's leaves). */
 export type PlantLight = { key: Node<'color'> & { value: Color }; keyDir: Node<'vec3'> & { value: Vector3 } };
-
 const WHITER = new Color();
 export function setPlantLight(l: PlantLight, s: LightState): void {
   l.key.value.set(s.keyColor);
-  // Uninvited Dead: nearer white than the sun itself, or the low sun turns the evergreens as rusty as autumn
+  // nearer white than the sun itself, or the low sun turns the evergreens as rusty as autumn
   const { r, g, b } = l.key.value, y = r * 0.2126 + g * 0.7152 + b * 0.0722; l.key.value.lerp(WHITER.setRGB(y, y, y), 0.55).multiplyScalar(s.keyIntensity);
   l.keyDir.value.set(s.keyDir.x, s.keyDir.y, s.keyDir.z);
 }
-
 /** How much of the key light comes through a leaf standing at `at`: 1 looking straight at the sun, 0 with it behind you. Shadows are not in it. */
 export const throughLeaf = (l: PlantLight, at: Node<'vec3'>): Node<'float'> => max(dot(at.sub(cameraPosition).normalize(), l.keyDir), 0);
 
-// ---------- per-instance placement ----------
+// ---------- one plant in its place ----------
 
-const i0 = attribute('i0', 'vec4') as Node<'vec4'>, i1 = attribute('i1', 'vec4') as Node<'vec4'>, i2 = attribute('i2', 'vec4') as Node<'vec4'>;
-const info = attribute('info', 'vec4') as Node<'vec4'>;
-/** Instance tint (−1..1), age, health and phase: the "instInfo" of the brief, read from the packed attributes. */
-export const instInfo = vec4(i1.w, i2.x, i2.y, i2.z);
+const i0 = attribute('i0', 'vec4') as Node<'vec4'>, i1 = attribute('i1', 'vec4') as Node<'vec4'>, i2 = attribute('i2', 'vec4') as Node<'vec4'>, info = attribute('info', 'vec4') as Node<'vec4'>;
+/** Which picture or bark this corner wears, and in what time its bough swings (0 to 1): see `lookOf`. */
+const look = int(info.z), phase = clamp(fract(info.z).sub(0.1).div(0.8), 0, 1) as Node<'float'>;
 
-/** Turn `v` about +y by the instance's yaw (models' +x ends up along (cos yaw, 0, −sin yaw), as scatter lays logs). */
-const yawed = (v: Node<'vec3'>) => {
-  const c = cos(i0.w), s = sin(i0.w);
-  return vec3(v.x.mul(c).add(v.z.mul(s)), v.y, v.z.mul(c).sub(v.x.mul(s)));
-};
+/** Turn `v` about +y by the plant's yaw (a model's +x ends up along (cos yaw, 0, −sin yaw), as scatter lays logs). */
+const yawed = (v: Node<'vec3'>) => { const c = cos(i0.w), s = sin(i0.w); return vec3(v.x.mul(c).add(v.z.mul(s)), v.y, v.z.mul(c).sub(v.x.mul(s))) as Node<'vec3'>; };
+/** Where a corner is: scaled, turned, leant (more the higher up), moved to the plant's place, plus `sway`. */
+const placed = (sway: Node<'vec3'> | null) => Fn(() => {
+  const q = yawed(positionGeometry.mul(i1.x)).toVar(), p = vec3(q.x.add(i1.y.mul(q.y)), q.y, q.z.add(i1.z.mul(q.y))).add(i0.xyz);
+  return sway ? p.add(sway) : p;
+})() as Node<'vec3'>;
 
-/** World position of the vertex: scaled, turned, leant (a shear by height) and moved to the instance, plus `sway`. */
-function placed(sway: ((base: Node<'vec3'>) => Node<'vec3'>) | null): Node<'vec3'> {
-  return Fn(() => {
-    const q = yawed(positionGeometry.mul(i1.x));
-    const p = vec3(q.x.add(i1.y.mul(q.y)), q.y, q.z.add(i1.z.mul(q.y))).add(i0.xyz);
-    return sway ? p.add(sway(i0.xyz)) : p;
-  })() as Node<'vec3'>;
-}
+/** A plant's own shade of its kind's green (`tint` −1 to 1): a little lighter or darker, a little yellower or bluer. */
+export const shadeOf = (tint: Node<'float'>): Node<'vec3'> => { const v = fract(tint.mul(91.7).add(0.5)).sub(0.5); return vec3(tint.mul(0.09).add(1), 1, float(1).sub(tint.mul(0.12))).mul(v.mul(0.26).add(1)) as Node<'vec3'>; };
+/** A leaf's color on a plant that is not well: browner as `health` falls from 1. */
+export const withered = (c: Node<'vec3'>, health: Node<'float'>): Node<'vec3'> => mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))).mul(vec3(1.5, 0.98, 0.55)), c, clamp(health.mul(1.35), 0, 1)) as Node<'vec3'>;
 
 /**
- * A plant material: placement in `positionNode` (so the shadow pass, which copies it, places the instances too), the
- * normal turned with the instance in the main pass, and the colour from `plantColorNode` instead of `colorNode`: the shadow
- * pass reads `colorNode.a` for alpha, so the bark's and rocks' shading stays out of every shadow cascade.
- * `cutNode` is the leaves' alpha cut alone (`maskNode` adds the trees' far cross-fade): what an impostor bake draws with.
+ * How much of a pixel (0..1) lies inside the line where `alpha` crosses `cut`. `soft` (0 to 1): the picture is seen so small that its alpha is no line any more
+ * but how much of the pixel is leaf, and that is what is taken. Cut at a line there, fine sprays ran together into broad leaves.
  */
-/** How much of a pixel (0..1) lies inside the line where `alpha` crosses `cut`. */
-export const softEdge = (alpha: Node<'float'>, cut: number) => clamp(alpha.sub(cut).div(max(fwidth(alpha), 1e-4)).add(0.5), 0, 1) as Node<'float'>;
+export const softEdge = (alpha: Node<'float'>, cut: number, soft: Node<'float'> | number = 0) => clamp(alpha.sub(cut).div(max(max(fwidth(alpha), soft), 1e-4)).add(0.5), 0, 1) as Node<'float'>;
 /** Cut `m` out sample by sample by its opacity, leaving the picture's own alpha as it was (the last stage divides by it). */
-export function softly(m: MeshStandardNodeMaterial) {
+export function softly(m: NodeMaterial) {
   m.alphaToCoverage = true;
   m.blending = CustomBlending;
   m.blendSrc = OneFactor; m.blendDst = ZeroFactor;
   m.blendSrcAlpha = ZeroFactor; m.blendDstAlpha = OneFactor;
 }
 
-export class PlantMaterial extends MeshStandardNodeMaterial {
-  plantColorNode: Node<'vec3'> | null = null;
-  cutNode: Node<'bool'> | null = null;
-  setupPosition(builder: NodeBuilder) {
-    normalLocal.assign(yawed(normalLocal));
-    return super.setupPosition(builder);
+// ---------- light ----------
+
+type Direct = { lightDirection: Node<'vec3'>; lightColor: Node<'vec3'>; reflectedLight: { directDiffuse: { addAssign(v: unknown): void }; directSpecular: { addAssign(v: unknown): void } } };
+/**
+ * The light on a plant: the sun and the lamps on the side that faces them and, through a leaf, on the side that does not, brightest looking
+ * into the light; the sky's light as worked out at the corners (`sky`). `shade`: how far a direct light reaches in (0 to 1). `through`: how much a leaf lets by. `gloss`: a wet shine.
+ */
+export class PlantLighting extends LightingModel {
+  constructor(private readonly o: { sky: Node<'vec3'>; shade: Node<'float'>; through?: Node<'float'>; gloss?: Node<'float'>; /** What of any light its waxy skin throws back uncolored. */ sheen?: number }) { super(); }
+  direct(input: unknown) {
+    const { lightDirection: l, lightColor, reflectedLight } = input as Direct, { through, gloss, shade } = this.o, n = normalView, nl = dot(n, l), light = lightColor.mul(shade).mul(1 / Math.PI).toVar(), c = diffuseColor.rgb;
+    if (!through) { reflectedLight.directDiffuse.addAssign(light.mul(c).mul(max(nl, 0))); return; }
+    const against = max(dot(positionViewDirection, l).negate(), 0), front = max(nl.mul(0.8).add(0.2), 0), back = max(nl.mul(-0.5).add(0.12), 0).mul(0.8).add(against.mul(against).mul(0.95)).mul(through);
+    reflectedLight.directDiffuse.addAssign(light.mul(c.add(this.o.sheen ?? 0).mul(front).add(c.mul(vec3(1.3, 1.22, 0.42)).mul(back))));
+    if (gloss) { const h = l.add(positionViewDirection).normalize(), s = max(dot(n, h), 0); reflectedLight.directSpecular.addAssign(light.mul(pow(s, 18).mul(gloss))); }
   }
-  setupDiffuseColor(builder: NodeBuilder) {
-    super.setupDiffuseColor(builder);
-    if (this.plantColorNode) diffuseColor.rgb.assign(this.plantColorNode);
-  }
+  indirect(builder: NodeBuilder) { (builder.context as { reflectedLight: { indirectDiffuse: { addAssign(v: unknown): void } } }).reflectedLight.indirectDiffuse.addAssign(this.o.sky.mul(diffuseColor.rgb.add(this.o.sheen ?? 0))); }
 }
 
-/** How much each kind bends as a whole (the brief's windWeightTrunk): stiff conifers, supple birch and willow. */
-const TRUNK: Partial<Record<PlantKind, number>> = { pine: 0.8, spruce: 0.7, birch: 1.2, alder: 1, willow: 1.15, juniper: 0.5, blueberry: 1, fern: 1 };
-/** Bark per kind: layer, colour gain and how grey it is (0 = as photographed). */
-const BARK: Record<PlantKind, { set: BarkName; gain: [number, number, number]; grey: number }> = {
-  pine: { set: 'spruce', gain: [0.74, 0.66, 0.6], grey: 0.2 },
-  spruce: { set: 'spruce', gain: [0.86, 0.66, 0.54], grey: 0.1 },
-  birch: { set: 'birch', gain: [0.85, 0.84, 0.8], grey: 0 },
-  alder: { set: 'spruce', gain: [0.8, 0.8, 0.78], grey: 0.6 },
-  willow: { set: 'spruce', gain: [0.9, 0.84, 0.74], grey: 0.35 },
-  bush: { set: 'spruce', gain: [0.75, 0.68, 0.5], grey: 0.3 },
-  juniper: { set: 'pine', gain: [0.75, 0.6, 0.5], grey: 0.2 },
-  blueberry: { set: 'spruce', gain: [0.55, 0.85, 0.4], grey: 0.7 },
-  fern: { set: 'spruce', gain: [0.5, 0.8, 0.35], grey: 0.7 },
-  boulder: { set: 'spruce', gain: [1, 1, 1], grey: 0 },
-  log: { set: 'pine', gain: [0.75, 0.72, 0.68], grey: 0.45 },
-  stump: { set: 'pine', gain: [0.6, 0.52, 0.45], grey: 0.35 },
-  snag: { set: 'pine', gain: [0.95, 0.88, 0.78], grey: 0.6 },
-};
-/** Leaf colour gain per card (the painted cards are already coloured; this settles them into the valley's light). */
-const LEAF_GAIN: Record<LeafCard, [number, number, number]> = {
-  pine: [1.05, 1, 0.5], spruce: [0.8, 0.74, 0.44], birch: [1.05, 1, 0.62], alder: [0.95, 0.92, 0.5], willow: [1.05, 1, 0.62],
-  juniper: [0.95, 0.95, 0.58], blueberry: [0.62, 0.66, 0.46], fern: [0.8, 0.72, 0.42],
-};
-
-/** A colour times `gain`, then pulled towards grey by `grey`. Uniforms where a value differs by kind, so kinds share one shader. */
-const grade = (c: Node<'vec3'>, gain: [number, number, number] | Node<'vec3'>, grey: number | Node<'float'>) => {
-  const g = c.mul(Array.isArray(gain) ? vec3(...gain) : gain);
-  return mix(g, vec3(g.dot(vec3(0.2126, 0.7152, 0.0722))), grey);
-};
-/** Rotate a colour's hue by `a` radians (about the grey axis). */
-const hueShift = (c: Node<'vec3'>, a: Node<'float'>) => {
-  const k = vec3(0.57735), ca = cos(a);
-  return c.mul(ca).add(cross(k, c).mul(sin(a))).add(k.mul(dot(k, c)).mul(float(1).sub(ca)));
-};
-
 /**
- * A leaf colour's per-instance tint (`tint` −1..1): ±8% of the hue circle and ±10% value (an independent roll from the same
- * tint), browning as `health` falls. Linear in the colour, so an impostor can apply it to a baked (averaged) colour too.
+ * A plant material: placed in `positionNode` (the shadow pass copies it, so the shadows stand where the plants do), its color from `plantColorNode` and
+ * not `colorNode` (the shadow pass reads that one for its alpha, and would work out the bark for every shadow), its light and its haze as above.
+ * `cutNode` is the leaves' cut alone: what an impostor is baked with.
  */
-export const tinted = (c: Node<'vec3'>, tint: Node<'float'>, health: Node<'float'>): Node<'vec3'> => {
-  const value = fract(tint.mul(91.7).add(0.5)).mul(2).sub(1);
-  const t = hueShift(c, tint.mul(0.08 * 2 * Math.PI)).mul(value.mul(0.1).add(1));
-  return mix(vec3(t.dot(vec3(0.3, 0.59, 0.11))).mul(vec3(1.1, 0.85, 0.55)), t, clamp(health, 0, 1));
+export class PlantMaterial extends NodeMaterial {
+  plantColorNode: Node<'vec3'> | null = null;
+  cutNode: Node<'bool'> | null = null;
+  light: PlantLighting | null = null;
+  haze: Node<'vec4'> | null = null;
+  constructor() { super(); this.lights = true; }
+  setupPosition(builder: NodeBuilder) { normalLocal.assign(yawed(normalLocal)); return super.setupPosition(builder); }
+  setupDiffuseColor(builder: NodeBuilder) { super.setupDiffuseColor(builder); if (this.plantColorNode) diffuseColor.rgb.assign(this.plantColorNode); }
+  setupLightingModel() { return this.light!; }
+  setupFog(builder: NodeBuilder, out: Node<'vec4'>) { const h = this.haze; return h ? (vec4(mix(out.rgb, h.rgb, h.a), out.a) as Node<'vec4'>) : super.setupFog(builder, out); }
+}
+
+/** What of any light a leaf's waxy skin throws back uncolored: without it the woods are greener than any real ones. */
+export const SHEEN = 0.022;
+/** How each picture looks in the valley's light: its color, how much light a leaf lets through, and how much it shines. */
+const LEAVES: Record<PictureName, [r: number, g: number, b: number, through: number, gloss: number]> = {
+  fir: [0.92, 1, 0.9, 0.35, 0], fir2: [0.92, 1, 0.9, 0.35, 0], hemlock: [0.95, 1, 0.85, 0.42, 0], hemlock2: [0.95, 1, 0.85, 0.42, 0], cedar: [0.95, 1, 0.8, 0.42, 0.02], cedar2: [0.95, 1, 0.8, 0.42, 0.02],
+  twigs: [1, 1, 1, 0, 0], fern: [0.9, 1, 0.8, 0.75, 0.03], maple: [0.9, 0.95, 0.75, 0.9, 0.02], alder: [0.9, 0.95, 0.75, 0.8, 0.02], birch: [0.95, 1, 0.75, 0.9, 0.02], willow: [1, 1, 0.8, 0.8, 0.02],
+  vine: [0.9, 0.95, 0.7, 1, 0.02], berry: [0.85, 0.95, 0.75, 0.9, 0.02], salal: [0.85, 0.95, 0.75, 0.35, 0.09], huckle: [0.95, 1, 0.75, 0.9, 0.01],
 };
 
 export type PlantMaterials = {
-  /** The material for `kind`'s bark, leaf or rock group (null if the kind has none). */
-  get(kind: PlantKind, group: 'bark' | 'leaf' | 'rock'): PlantMaterial | null;
-  light: PlantLight;
-  /** The trees' mid/far cross-fade (`fade.ts`): set `fade.eye` to the camera's position every frame. */
-  fade: TreeFade;
-  /** Every material, for compiling up front. */
-  all: MeshStandardNodeMaterial[];
+  bark: PlantMaterial; leaf: PlantMaterial; rock: PlantMaterial;
+  light: PlantLight; /** Where each model gives way to the next (`fade.ts`): set `eye` to the camera's place every frame. */ fades: Fades;
 };
 
-const LIVING_BARK: PlantKind[] = ['pine', 'spruce', 'alder', 'willow', 'juniper', 'blueberry'];
+/** The three materials every plant is drawn with. `air`: the sky's light and the haze, from the sky. */
+export function createPlantMaterials(tex: PlantTextures, wind: WindUniforms, fades: Fades, ground: GroundSets, air: OpenAir): PlantMaterials {
+  const { sway } = windNodes(wind), light: PlantLight = { key: uniform(new Color()) as PlantLight['key'], keyDir: uniform(new Vector3(0, 1, 0)) as PlantLight['keyDir'] };
+  const seen = info.w, normal = yawed(attribute('normal', 'vec3') as Node<'vec3'>);
+  const make = (name: string, flutter: Node<'float'> | null, still = false) => {
+    const m = new PlantMaterial(); m.name = name; m.positionNode = placed(still ? null : (sway(i0.xyz, positionGeometry, positionGeometry.y.mul(i1.x), i2.w, info.x.mul(i1.x), flutter ?? float(0), phase, i2.z) as Node<'vec3'>));
+    m.haze = varying(air.haze(placed(null)), 'vPlantHaze') as Node<'vec4'>; return m;
+  };
+  /** What of it shows between the model before and the model after, and the point of the change at which a trunk goes over whole. */
+  const { share, whole } = bandNodes(fades, i0.xyz, i2.x, i1.w);
 
-/**
- * The plant materials. **The kind must be in `info.z`** of the geometry's `info` attribute (an index into PLANT_KINDS): every
- * per-kind value (card layer, bark layer, gains, greyness, flutter, trunk stiffness) is looked up by it from a uniform array,
- * which is how the kinds share five materials. `withKind` (here; `tiles.ts` applies it when it builds a model's geometry) writes
- * it; anything else that draws plants with these materials (an impostor baker, say) must write it too, or every plant is
- * drawn as the first kind. Each material binds at most 3 per-kind `uniformArray`s in a stage (6 uniform buffers in all, with
- * the object, render and cascade ones; the limit is 12), so they are left unpacked.
- * Leaves: alpha test 0.45 (with the alpha boosted down the mip chain so far cards keep their cover),
- * double sided, tinted per instance (±8% hue, ±10% value), and glowing `key·0.35·max(dot(−viewDir, keyDir), 0)` when the
- * light shines through them. Bark: the photo sets with their normal maps; birch's twigs dark and its base fissured; dead
- * wood mossy on top. Rocks: the ground's granite, mossy where they face up. Everything but rocks and dead wood sways.
- */
-export function createPlantMaterials(cards: CardSet, barks: BarkSets, wind: WindUniforms, tier: Tier, ground: GroundSets): PlantMaterials {
-  const { sway } = windNodes(wind);
-  // the far cross-fade: a tree's share for its impostor (0 for shrubs and props, which have none)
-  const fade = treeFade(WORLD_QUALITY[tier]);
-  const farShare = select(kindIndex.lessThan(TREES), farFadeNode(fade, i0.xyz), float(0));
-  const light: PlantLight = {
-    key: uniform(new Color()) as PlantLight['key'],
-    keyDir: uniform(new Vector3(0, 1, 0)) as PlantLight['keyDir'],
-  };
-  const ao = info.w;
-  const all: PlantMaterial[] = [];
-  const leafOf = (k: PlantKind) => { const s = SPECIES[k].spec; return 'leaf' in s ? s.leaf : null; };
-  const swaying = (base: Node<'vec3'>) => sway(info, base, perKind((k) => leafOf(k)?.flutter ?? 0), i2.w, positionGeometry.y, i1.x, i2.z,
-    perKind((k) => TRUNK[k] ?? 0)) as Node<'vec3'>;
-  const make = (name: string, still = false, side?: typeof DoubleSide) => {
-    const m = new PlantMaterial({ metalness: 0, ...(side ? { side } : {}) });
-    m.positionNode = placed(still ? null : swaying);
-    m.name = name;
-    all.push(m);
+  const bark = (() => {
+    const m = make('bark', null), t = uv(), layer = int(varying(info.z, 'vBarkLook'));
+    m.positionNode = select(whole, m.positionNode!, i0.xyz.sub(vec3(0, 500, 0))) as Node<'vec3'>; // the model that is not its turn's folds away: no pixel has to be thrown out, so what is behind a trunk is never drawn
+    const color = texture(tex.bark, t).depth(layer).rgb, lie = texture(tex.relief, t).depth(layer), n2 = lie.xy.mul(2).sub(1).toVar();
+    m.normalNode = normalMap(vec3(lie.xy, max(float(1).sub(dot(n2, n2)), 0.04).sqrt().mul(0.5).add(0.5)), vec2(1.15));
+    // moss: thick at the foot, on the shaded north side and on top of what lies or leans, thinning into the furrows' ridges
+    const mossy = vec3(...(ground.average.moss.slice(0, 3) as [number, number, number])).mul(vec3(0.62, 0.68, 0.3)), damp = varying(info.y, 'vMoss'), patch = mx_noise_float(positionWorld.mul(vec3(1.7, 0.8, 1.7))), n = normalWorld;
+    const grown = damp.mul(0.62).sub(n.z.mul(0.3)).add(n.y.mul(0.65)).add(patch.mul(0.6)).sub(lie.z.mul(0.35)).sub(0.12);
+    m.plantColorNode = mix(color, mossy.mul(lie.z.mul(0.9).add(0.55)), smoothstep(0.08, 0.5, grown).mul(smoothstep(0.02, 0.15, damp)).mul(0.92)) as Node<'vec3'>;
+    const shade = varying(seen, 'vBarkSeen'); m.light = new PlantLighting({ sky: varying(air.light(normal).mul(seen), 'vBarkSky').mul(lie.z.mul(0.55).add(0.62)) as Node<'vec3'>, shade: shade.mul(0.5).add(0.5) as Node<'float'> });
     return m;
-  };
-
-  /** Bark from the photo sets, by kind (layer, gain, greyness), with its normal map. `extra` adds birch's or dead wood's touches. */
-  const barkMat = (name: string, still: boolean, extra?: (c: Node<'vec3'>) => Node<'vec3'>) => {
-    const m = make(name, still), t = uv();
-    if (!still) {
-      // a far-fading tree's bark goes whole, at a random point of the fade (a trunk is a pixel or two wide there): it folds to
-      // the tree's base in the vertex shader, so the bark keeps its early depth test (no discard). The leaves dither (`leaf`).
-      const at = fract(i1.w.mul(7919.31).add(0.37));
-      m.positionNode = select(farShare.greaterThan(at), i0.xyz, m.positionNode!);
-    }
-    const layer = int(perKind((k) => BARK_SETS.indexOf(BARK[k].set)));
-    const albedo = texture(barks.albedo, t).depth(layer);
-    const c = grade(albedo.rgb, perKind3((k) => BARK[k].gain), perKind((k) => BARK[k].grey));
-    m.plantColorNode = (extra ? extra(c) : c).mul(ao);
-    m.roughnessNode = mix(0.75, 1, albedo.a);
-    m.normalNode = normalMap(texture(barks.normal, t).depth(layer).rgb, vec2(tier === 'low' ? 0.5 : 1));
-    return m;
-  };
-  const mossy = vec3(...(ground.average.moss.slice(0, 3) as [number, number, number])).mul(vec3(0.62, 0.62, 0.34));
-  // moss climbs the trees: thick at the foot, thinning up the shaded north side
-  const living = barkMat('bark', false, (c) => {
-    const up = positionGeometry.y.mul(i1.x), patch = mx_noise_float(positionWorld.mul(vec3(1.9, 0.7, 1.9)));
-    const grown = float(0.62).sub(up.mul(0.06)).sub(normalWorld.z.mul(0.42)).add(patch.mul(0.75));
-    const grain = clamp(c.dot(vec3(0.2126, 0.7152, 0.0722)).mul(9), 0.35, 1.5); // the bark's furrows show through it
-    return mix(c, mossy.mul(grain), smoothstep(0.1, 0.8, grown).mul(0.8).mul(select(kindIndex.lessThan(TREES), float(1), float(0))));
-  });
-  const birch = barkMat('bark-birch', false, (c0) => {
-    // twigs are a dark red-brown, and the base of an old trunk turns black and fissured
-    const c = mix(c0, vec3(0.09, 0.06, 0.05), smoothstep(1.5, 2, info.y));
-    const base = float(1).sub(smoothstep(0.2, 1.6, positionGeometry.y.mul(i1.x))).mul(smoothstep(0.4, 0.8, i2.x));
-    return mix(c, c.mul(vec3(0.22, 0.2, 0.19)), base.mul(smoothstep(0.35, 0.65, mx_noise_float(uv().mul(vec2(6, 2))).add(0.5))));
-  });
-  const dead = barkMat('bark-dead', true, (c) => {
-    // moss where the dead wood faces up
-    const moss = smoothstep(-0.15, 0.7, normalWorld.y).mul(smoothstep(-0.45, 0.15, mx_noise_float(positionWorld.mul(1.7)))).mul(0.85);
-    return mix(c, mossy, moss);
-  });
+  })();
 
   const leaf = (() => {
-    const m = make('leaf', false, DoubleSide), t = uv();
-    const tex = texture(cards.color, t).depth(int(perKind((k) => Math.max(0, LEAF_CARDS.indexOf(leafOf(k)?.card ?? 'pine')))));
-    // alpha keeps its cover down the mip chain (averaged alpha would melt far cards away): boost it by the mip level
-    const dx = dFdx(t).mul(cards.size), dy = dFdy(t).mul(cards.size);
-    const mip = max(log2(max(dot(dx, dx), dot(dy, dy))).mul(0.5), 0);
-    // The alpha test is a mask, not `alphaTest`: the shadow pass's shared material takes each caster's `alphaTest`, and
-    // flipping it between zero and not (bark, ground, leaves) bumps that material's version, which made three re-key every
-    // shadow caster every frame (about 7 ms of CPU). The shadow pass honours the mask just the same.
-    const cover = tex.a.mul(float(1).add(mip.mul(0.25))).toVar();
-    m.cutNode = cover.greaterThan(ALPHA_TEST);
-    // and the far cross-fade: the pixels the impostor takes (see `fade.ts`). The share is worked out per vertex and passed
-    // as one interpolant: worked out per pixel, it cost the forest floor's leaves about 0.8 ms.
-    const mine = bayer4Node(screenCoordinate.xy).greaterThanEqual(varying(farShare, 'vFarShare'));
-    m.maskShadowNode = m.cutNode.and(mine);
-    // the picture's own edges are soft: each of a pixel's samples is in or out by how much of the pixel the leaf fills
-    const edge = softEdge(cover, ALPHA_TEST);
-    m.maskNode = edge.greaterThan(0).and(mine);
-    m.opacityNode = edge;
-    softly(m);
-    // per-instance tint and health
-    const c = tinted(tex.rgb.mul(perKind3((k) => LEAF_GAIN[leafOf(k)?.card ?? 'pine'])), i1.w, i2.y);
-    const col = max(c, 0).mul(ao).toVar();
-    m.plantColorNode = col;
-    // light shining through the leaf: towards the key light, seen from the shade side
-    const viewDir = positionWorld.sub(cameraPosition).normalize(); // camera → leaf, i.e. −viewDir of the brief
-    m.emissiveNode = col.mul(light.key).mul(max(dot(viewDir, light.keyDir), 0).mul(0.35));
-    // crowns shade as volumes: keep the outward normals on both faces instead of flipping them on the back
-    m.normalNode = normalViewGeometry;
-    m.roughnessNode = float(0.8);
+    const m = make('leaf', info.y.mul(i1.x) as Node<'float'>), t = uv(); m.side = DoubleSide;
+    const of = (f: (n: PictureName) => Vector4) => uniformArray(PICTURE_NAMES.map(f), 'vec4').element(look) as unknown as Node<'vec4'>, own = of((n) => new Vector4(...LEAVES[n].slice(0, 3), PICTURES[n].thin)), kind = of((n) => new Vector4(LEAVES[n][3], LEAVES[n][4], 0, 0));
+    const pic = texture(tex.leaves, t).depth(int(varying(info.z, 'vLeafLook'))), tone = varying(vec4(own.xyz.mul(shadeOf(i1.w)), own.w), 'vLeafTone'), more = varying(vec4(kind.xy, seen, i2.y), 'vLeafMore');
+    const dx = dFdx(t).mul(vec2(PICTURE.width, PICTURE.height)), dy = dFdy(t).mul(vec2(PICTURE.width, PICTURE.height)), mip = max(log2(max(dot(dx, dx), dot(dy, dy))).mul(0.5), 0);
+    m.cutNode = pic.a.greaterThan(ALPHA_TEST);
+    // A mask, not `alphaTest`: the shadow pass's shared material takes each caster's `alphaTest`, and flipping it between zero and not made three build every shadow caster's key again every frame (about 7 ms).
+    const lot = bayer4Node(screenCoordinate.xy), s = varying(share, 'vShare'), mine = lot.greaterThanEqual(s.y).and(lot.lessThan(s.x)); m.maskShadowNode = m.cutNode; // what casts a shadow never changes over
+    const edge = softEdge(pic.a as Node<'float'>, ALPHA_TEST, clamp(mip.sub(0.25).mul(0.8), 0, 1) as Node<'float'>).toVar(); m.maskNode = edge.greaterThan(0.1).and(mine); m.opacityNode = edge; softly(m);
+    m.plantColorNode = withered(pic.rgb.mul(tone.xyz) as Node<'vec3'>, more.w as Node<'float'>);
+    m.normalNode = normalViewGeometry; // a crown is lit as one round thing: the normals point out of it on both sides of a leaf
+    m.light = new PlantLighting({ sky: varying(air.light(normal).mul(seen), 'vLeafSky') as Node<'vec3'>, shade: more.z.mul(0.55).add(0.45) as Node<'float'>, through: more.x as Node<'float'>, gloss: more.y as Node<'float'>, sheen: SHEEN });
     return m;
   })();
 
   const rock = (() => {
-    const m = make('rock', true);
-    const granite = 2, moss = 3; // layers in GROUND_SETS order
-    // world-space triplanar granite (the boulders never move), 3 m to a tile
-    const p = positionWorld.div(3), n = normalWorld, w4 = pow(abs(n), vec3(4)), w = w4.div(w4.x.add(w4.y).add(w4.z));
-    const g = texture(ground.albedo, p.zy).depth(int(granite)).mul(w.x)
-      .add(texture(ground.albedo, p.xz).depth(int(granite)).mul(w.y))
-      .add(texture(ground.albedo, p.xy).depth(int(granite)).mul(w.z));
-    const stone = grade(g.rgb, [0.55, 0.55, 0.53], 0.15);
-    const patch = smoothstep(-0.15, 0.25, mx_noise_float(positionWorld.mul(0.9)));
-    const cover = smoothstep(0.45, 0.8, n.y).mul(patch);
-    const mossC = grade(texture(ground.albedo, positionWorld.xz.div(1.5)).depth(int(moss)).rgb, [0.52, 0.56, 0.4], 0.25);
-    m.plantColorNode = mix(stone, mossC, cover).mul(ao);
-    m.roughnessNode = mix(mix(0.75, 1, g.a), 0.95, cover);
+    const m = make('rock', null, true), granite = 2, moss = 3; // layers in GROUND_SETS order
+    // granite from three sides, 3 m to a tile (a boulder never moves), mossy where it faces up
+    const p = positionWorld.div(3), n = normalWorld, w4 = pow(abs(n), vec3(4)), w = w4.div(w4.x.add(w4.y).add(w4.z)), side = (q: Node<'vec2'>) => texture(ground.albedo, q).depth(int(granite)).rgb;
+    const stone = side(p.zy as Node<'vec2'>).mul(w.x).add(side(p.xz as Node<'vec2'>).mul(w.y)).add(side(p.xy as Node<'vec2'>).mul(w.z)).mul(vec3(0.55, 0.55, 0.53)), cover = smoothstep(0.35, 0.8, n.y).mul(smoothstep(-0.35, 0.2, mx_noise_float(positionWorld.mul(0.9))));
+    m.positionNode = select(whole, m.positionNode!, i0.xyz.sub(vec3(0, 500, 0))) as Node<'vec3'>;
+    m.plantColorNode = mix(stone, texture(ground.albedo, positionWorld.xz.div(1.5)).depth(int(moss)).rgb.mul(vec3(0.5, 0.56, 0.32)), cover) as Node<'vec3'>;
+    const shade = varying(seen, 'vRockSeen'); m.light = new PlantLighting({ sky: varying(air.light(normal).mul(seen), 'vRockSky') as Node<'vec3'>, shade });
     return m;
   })();
-
-  return {
-    light, all, fade,
-    get(kind, group) {
-      const s = SPECIES[kind].spec;
-      if (group === 'rock') return rock;
-      if (group === 'leaf') return leafOf(kind) ? leaf : null;
-      if (s.form === 'rock' || s.form === 'fern') return null;
-      return kind === 'birch' ? birch : LIVING_BARK.includes(kind) ? living : dead;
-    },
-  };
+  return { bark, leaf, rock, light, fades };
 }

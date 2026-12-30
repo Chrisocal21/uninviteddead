@@ -13,7 +13,7 @@
 | Three.js, idb | three.js authors, Jake Archibald | npm | MIT, ISC |
 | The land engine in `game/src/land`, from Valley Landscape (commit `e29335f`), by way of Open Most Days (commit `f514f8d`), changed by us for real land | mpsmith414 | github.com/mpsmith414/valley-landscape | MIT, `licenses/valley-landscape-LICENSE.txt` |
 | Walking, from Island Survival by way of Least Concern and Open Most Days | Alexander Angelov | github.com/Chrisocal21/leastconcern | MIT, `licenses/island-survival-LICENSE.txt` |
-| Ground and bark photos, outdoor sounds | Poly Haven, ambientCG, Joseph Sardin of BigSoundBank | Each file is listed in `game/public/assets/CREDITS.md` | CC0 |
+| Ground, bark and leaf photos, outdoor sounds | Poly Haven, ambientCG, Joseph Sardin of BigSoundBank | Each file is listed in `game/public/assets/CREDITS.md` | CC0 |
 | Shape of the land, rivers, aerial photo (used only to find the woods). Concrete's map files: `game/public/assets/map/` land.dat, level.dat, far.dat, water.dat, woods.dat | U.S. Geological Survey: 3DEP, 3DHP; NAIP by USDA | nationalmap.gov | Public domain |
 | Roads | Traced by hand by Claude over the USGS aerial photo and land survey above (`tools/map/roads.py`) | this project | Ours, from public domain sources |
 | Building outlines, simplified, with addresses removed | FEMA and Oak Ridge National Laboratory, USA Structures | gis-fema.hub.arcgis.com | CC BY 4.0. One government listing says public domain. Credited in the game. |

@@ -3,7 +3,7 @@
  * along it. `gustAt` (CPU) and `windNodes(…).gust` (TSL) are twins: the same lattice, the same integer hash, the same blend.
  */
 import { Vector2, type Node } from 'three/webgpu';
-import { Fn, bitAnd, bitOr, bitXor, float, floor, fract, int, mix, shiftLeft, shiftRight, sin, smoothstep, uint, uniform, vec2, vec3 } from 'three/tsl';
+import { Fn, bitAnd, bitOr, bitXor, dot, float, floor, fract, int, max, mix, shiftLeft, shiftRight, sin, smoothstep, uint, uniform, vec2, vec3 } from 'three/tsl';
 
 /**
  * The wind now: unit direction (x, z), strength 0..1, seconds it has blown, and how far (m) the gust field has travelled
@@ -117,11 +117,9 @@ const valueNoiseNode = (p: Node<'vec2'>) => {
 };
 
 /**
- * The wind in TSL. `gust(xz)`: the twin of `gustAt`. `sway(info, base, flutter, height, trunk)`: the world-space offset of a
- * plant vertex, from its `info` (x = wind weight 0 base … 1 tips), the plant's base (world), its leaves' `flutter`, its
- * model `height` and the vertex's height `y` in the model (local), scaled by the instance's `scale`, and `trunk` (how much
- * the whole plant bends): `strength·(0.3 + gust)·trunk·(y/height)²·0.03·height` along the wind, plus branches and leaves
- * fluttering by `info.x·flutter·sin(time·(6 + 4·hash) + phase)·0.04·(0.4 + gust)`.
+ * The wind in TSL. `gust(xz)`: the twin of `gustAt`. `sway(...)`: how far a corner of a plant is off its place. The whole plant leans away from the wind, more
+ * the higher up (`bends`: m per m squared); each bough swings, up and down more than along, `swing` metres at that corner in a strong wind and in
+ * its own time (`phase`, 0 to 1, and the plant's own `start`); and the leaves at its edges flutter, `flutter` metres.
  */
 export const windNodes = (w: WindUniforms) => {
   const gust = (xz: Node<'vec2'>): Node<'float'> => {
@@ -129,16 +127,12 @@ export const windNodes = (w: WindUniforms) => {
     const n = valueNoiseNode(p).mul(0.65).add(valueNoiseNode(p.mul(OCTAVE2).add(vec2(17.3, 5.9))).mul(0.35));
     return smoothstep(0.2, 0.8, n);
   };
-  const sway = Fn(([info, base, flutter, height, y, scale, phase, trunk]: [Node<'vec4'>, Node<'vec3'>, Node<'float'>, Node<'float'>,
-    Node<'float'>, Node<'float'>, Node<'float'>, Node<'float'>]) => {
-    const g = gust(base.xz).toVar();
-    const along = vec3(w.dir.x, 0, w.dir.y);
-    const r = y.div(height).max(0);
-    const bend = w.strength.mul(g.add(0.3)).mul(trunk).mul(r.mul(r)).mul(0.03).mul(height).mul(scale);
-    // a per-vertex rate, so neighbouring leaves do not flap in step (a rendering-only hash)
-    const h = fract(sin(base.x.mul(0.37).add(y.mul(12.9898)).add(info.y.mul(78.233)).add(info.w.mul(37.719))).mul(43758.5453));
-    const flap = info.x.mul(flutter).mul(sin(w.time.mul(h.mul(4).add(6)).add(phase))).mul(0.04).mul(g.add(0.4)).mul(scale);
-    return along.mul(bend.add(flap)).add(vec3(0, flap.mul(0.5), 0));
+  const sway = Fn(([root, corner, y, bends, swing, flutter, phase, start]: [Node<'vec3'>, Node<'vec3'>, Node<'float'>, Node<'float'>, Node<'float'>, Node<'float'>, Node<'float'>, Node<'float'>]) => {
+    const g = smoothstep(0.2, 0.8, valueNoiseNode(root.xz.sub(w.off).div(GUST_SCALE))).mul(w.strength).toVar(), along = vec3(w.dir.x, 0, w.dir.y), up = max(y, 0);
+    const lean = w.strength.mul(0.3).add(g).mul(bends).mul(up.mul(up)), t = w.time.add(start.mul(3)), mine = phase.mul(6.283);
+    const bob = sin(t.mul(phase.mul(0.5).add(1.15)).add(mine)).mul(0.65).add(sin(t.mul(phase.mul(0.9).add(2.3)).add(mine.mul(2.7))).mul(0.35));
+    const move = swing.mul(g.mul(1.5).add(0.12)), shake = sin(w.time.mul(phase.mul(4).add(7)).add(dot(corner, vec3(5.3, 3.1, 4.7)))).mul(flutter).mul(g.mul(1.6).add(0.15));
+    return along.mul(lean.add(move.mul(bob.mul(0.3).add(0.5))).add(shake.mul(0.5))).add(vec3(0, move.mul(bob).mul(0.7).add(shake), 0));
   });
   return { gust, sway };
 };
