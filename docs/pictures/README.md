@@ -8,12 +8,33 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 30, 2026
 
-### A stew over the campfire
+### The recipe book
 
-![You choose a recipe, watch it cook and take it off before it burns. The bar shows when. Low quality, the older way of drawing.](2026-12-30/1128-camp-stew.jpg)
+![Twelve recipes, what each one takes, and what it does for you.](2026-12-30/1155-menus-recipes.jpg)
 
-You choose a recipe, watch it cook and take it off before it burns. The bar shows when. Low quality, the older way of drawing.  
-*11:28 AM, step 5, Show off. File: `docs/pictures/2026-12-30/1128-camp-stew.jpg`*
+Twelve recipes, what each one takes, and what it does for you.  
+*11:55 AM, step 6, Show off. File: `docs/pictures/2026-12-30/1155-menus-recipes.jpg`*
+
+### The crafting page now
+
+![Rounder, fewer frames, more room, and one clearly chosen thing.](2026-12-30/1153-menus-crafting.jpg)
+
+Rounder, fewer frames, more room, and one clearly chosen thing.  
+*11:53 AM, step 6. File: `docs/pictures/2026-12-30/1153-menus-crafting.jpg`*
+
+### The start menu
+
+![The way into the game.](2026-12-30/1152-title-screen.jpg)
+
+The way into the game.  
+*11:52 AM, step 6, Show off. File: `docs/pictures/2026-12-30/1152-title-screen.jpg`*
+
+### The menus, before
+
+![How the crafting page looked this morning: boxes inside boxes.](2026-12-30/1141-menus-before.jpg)
+
+How the crafting page looked this morning: boxes inside boxes.  
+*11:41 AM, step 6. File: `docs/pictures/2026-12-30/1141-menus-before.jpg`*
 
 ### The recipe book
 
@@ -22,12 +43,40 @@ You choose a recipe, watch it cook and take it off before it burns. The bar show
 Twelve recipes: what goes in, what you have, and what it does for you. Six you know, six are on cards in kitchens.  
 *11:28 AM, step 5. File: `docs/pictures/2026-12-30/1128-recipes.jpg`*
 
+### A stew over the campfire
+
+![You choose a recipe, watch it cook and take it off before it burns. The bar shows when. Low quality, the older way of drawing.](2026-12-30/1128-camp-stew.jpg)
+
+You choose a recipe, watch it cook and take it off before it burns. The bar shows when. Low quality, the older way of drawing.  
+*11:28 AM, step 5, Show off. File: `docs/pictures/2026-12-30/1128-camp-stew.jpg`*
+
+### The sawed-off
+
+![The same gun made over: barrels cut short, a sawn grip, worn wood, and hands that close round it.](2026-12-30/1125-sawed-off.jpg)
+
+The same gun made over: barrels cut short, a sawn grip, worn wood, and hands that close round it.  
+*11:25 AM, step 3b, Show off. File: `docs/pictures/2026-12-30/1125-sawed-off.jpg`*
+
+### Reloading the sawed-off
+
+![It breaks open, and the shells go in one after the other.](2026-12-30/1125-sawed-off-reload.jpg)
+
+It breaks open, and the shells go in one after the other.  
+*11:25 AM, step 3b. File: `docs/pictures/2026-12-30/1125-sawed-off-reload.jpg`*
+
 ### Trout on a fire barrel
 
 ![Any fire will do: a campfire, a wood stove or a barrel.](2026-12-30/1121-fish-on-a-barrel.jpg)
 
 Any fire will do: a campfire, a wood stove or a barrel.  
 *11:21 AM, step 5. File: `docs/pictures/2026-12-30/1121-fish-on-a-barrel.jpg`*
+
+### The old double barrel
+
+![How it was: a long double barrel shotgun, with the fingers lying open along the wood.](2026-12-30/1109-shotgun-before.jpg)
+
+How it was: a long double barrel shotgun, with the fingers lying open along the wood.  
+*11:09 AM, step 3b. File: `docs/pictures/2026-12-30/1109-shotgun-before.jpg`*
 
 ### The highway
 
