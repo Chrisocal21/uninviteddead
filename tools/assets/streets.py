@@ -3,8 +3,7 @@ The photos are CC0, from Poly Haven and ambientCG, fetched once into a folder ou
 Run: python streets.py <folder for the originals> <out folder> [names...]
   grain    old asphalt, close up, 2 m across. Gray: how high each stone stands.
   crackle  alligator cracks, 2.4 m. Gray: how high each piece lies (every piece its own height, the cracks lowest), so a road's edge breaks off along its cracks.
-  pebbles  stones in brown earth, 2 m, and crushed: loose gravel, 1.6 m. Gray: how high.
-  slab     a sidewalk's concrete, 2.4 m. Gray: stains.
+  pebbles  stones in brown earth, 2 m. Gray: how high.
   wear     25.6 m of a street, 12.8 m wide, drawn here: patches, tarred and open cracks, potholes in the wheel tracks. The road runs left to right. Gray: what lies loose in it."""
 import io, json, os, sys, urllib.request, zipfile
 import numpy as np
@@ -19,7 +18,6 @@ SETS = {
     'grain': dict(src='Asphalt031', even=.75, hard=1.0, bump=1.0),
     'crackle': dict(src='Asphalt021', even=.5, hard=1.15, bump=1.0),
     'pebbles': dict(src='gravel', even=.6, hard=1.0, bump=1.0),
-    'crushed': dict(src='gravel_floor_02', even=.6, hard=1.1, bump=1.0),
 }
 
 
@@ -76,7 +74,7 @@ def save(out, name, rel, nx, ny, gray, q=82):
 
 
 def photo(name, keep, out):
-    s = SETS[name]; home = fetch(s['src'], keep, '2k' if name != 'crushed' else '1k'); rel = light(home, SIZE, s['even'], s['hard'])
+    s = SETS[name]; home = fetch(s['src'], keep, '2k'); rel = light(home, SIZE, s['even'], s['hard'])
     n = load(f'{home}/normal.jpg', SIZE)[..., :3] * 2 - 1; h = load(f'{home}/height.jpg', SIZE); h = h[..., 0] if h.ndim == 3 else h
     if name != 'crackle': h = h - soft(h, SIZE / 24); h = .5 + h / (h.std() * 5)
     else: # every piece keeps its own height; spread evenly between 0 and 1

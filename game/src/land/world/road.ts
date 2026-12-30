@@ -1,26 +1,29 @@
 /**
- * The streets: eighteen-year-old asphalt with its cracks, patches, holes and worn lines, edges that break off into gravel, gravel roads and lots.
+ * The streets: eighteen-year-old asphalt with its cracks, patches, holes and worn lines, edges that break off into gravel, gravel roads and lots, and the sidewalks' concrete.
  * Worked out for each dot near a road from the maps in textures.ts (how far from its edge and middle, how far along, which way it runs) and a few pictures (made by tools/assets/streets.py).
  */
 import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RGBAFormat, RepeatWrapping, UnsignedByteType, type DataArrayTexture, type Node } from 'three/webgpu';
-import { If, abs, atan, clamp, dot, exp, float, floor, int, max, min, mix, normalize, smoothstep, texture, vec2, vec3, vec4 } from 'three/tsl';
+import { If, abs, atan, clamp, dot, exp, float, floor, fract, int, max, min, mix, normalize, sin, smoothstep, texture, vec2, vec3, vec4 } from 'three/tsl';
 import { HIGHWAY_LANE, type Layout } from '../valley/types';
+import { fillNoise, type NoiseIn } from './noise';
 import { arrayTexture, download, pixels } from './photos';
-import { WEAR, type ValleyTextures } from './textures';
+import { WAY, WEAR, type ValleyTextures } from './textures';
 
 /** The pictures that repeat, in layer order, and how many metres each is across. Red is how light (the root of half), green and blue the relief, alpha how high (or stained). */
-const LAYERS = { grain: 2, crackle: 2.4, pebbles: 2, crushed: 1.6 };
+const LAYERS = { grain: 2, crackle: 2.4, pebbles: 2 };
 type LayerName = keyof typeof LAYERS;
 const NAMES = Object.keys(LAYERS) as LayerName[], SIZE = 1024;
 /** The worn street: `WEAR` metres along, this many across. Alpha is what lies loose in it: dirt in a crack (half), gravel in a hole (1). */
 const ACROSS = 12.8, WORN: [number, number] = [2048, 1024];
-export type StreetPictures = { layers: DataArrayTexture; wear: DataTexture };
+/** After those layers comes the noise, `noise` times along each side. */
+export type StreetPictures = { layers: DataArrayTexture; wear: DataTexture; noise: number };
+export const noiseIn = (p: StreetPictures): NoiseIn => ({ map: p.layers, layer: NAMES.length, times: p.noise });
 
 /** Load the street pictures. One that fails comes out plain, and says so. */
 export async function loadStreets(base = `${import.meta.env.BASE_URL}assets/textures/street`): Promise<StreetPictures> {
   const files = [...NAMES, 'wear'].map((n) => [download(`${base}/${n}.jpg`), download(`${base}/${n}_m.jpg`)] as const), px = SIZE * SIZE * 4;
   for (const f of files.flat()) f.catch(() => {}); // a failure is handled at its turn
-  const all = new Uint8Array(px * NAMES.length), wear = new Uint8Array(WORN[0] * WORN[1] * 4), c = new OffscreenCanvas(SIZE, SIZE), g = c.getContext('2d', { willReadFrequently: true })!;
+  const all = new Uint8Array(px * (NAMES.length + 1)), wear = new Uint8Array(WORN[0] * WORN[1] * 4), c = new OffscreenCanvas(SIZE, SIZE), g = c.getContext('2d', { willReadFrequently: true })!;
   for (const [i, [light, high]] of files.entries()) {
     const worn = i === NAMES.length, to = worn ? wear : all.subarray(i * px, (i + 1) * px);
     try {
@@ -38,7 +41,8 @@ export async function loadStreets(base = `${import.meta.env.BASE_URL}assets/text
   const t = new DataTexture(wear, ...WORN, RGBAFormat, UnsignedByteType);
   t.wrapS = RepeatWrapping; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true;
   t.onUpdate = () => ((t.image as { data: Uint8Array | null }).data = null);
-  return { layers: arrayTexture(all, SIZE, NAMES.length, false), wear: t };
+  const noise = fillNoise(all.subarray(px * NAMES.length), SIZE);
+  return { layers: arrayTexture(all, SIZE, NAMES.length + 1, false), wear: t, noise };
 }
 
 /** What the ground shader has worked out for a dot, and the three things a road changes. */
@@ -51,6 +55,8 @@ export type Spot = {
 };
 /** From here inwards (m from the edge) asphalt hides whatever ground is under it. */
 export const COVERED = -1.2;
+/** Sidewalks are poured in slabs: this many to one round of `WEAR` metres (a metre and a half each). */
+const SLABS = 17;
 /** Metres: the pictures of stones end here, and the picture of the wear here. */
 const FINE = 90, FAR = 260;
 const TURN = Math.PI * 2;
@@ -68,14 +74,15 @@ export function layStreets(o: Spot, tex: ValleyTextures, pictures: StreetPicture
   const widest = Math.max(0, ...layout.roads!.map((q) => (q.paint === 2 ? q.half : 0)));
 
   If(min(r, g).lessThan(3.4), () => {
-    const way = texture(tex.wayTex!, at).level(0).mul(2).sub(1).toVar(), T = normalize(way.zw.add(1e-4)).toVar(), D = vec2(T.y.negate(), T.x).toVar();
+    const way = texture(tex.roads!, at).depth(int(WAY)).level(float(0)).mul(2).sub(1).toVar(), T = normalize(way.zw.add(1e-4)).toVar(), D = vec2(T.y.negate(), T.x).toVar();
     const d = o.road.a.sub(0.5).mul(16 / 1.5).toVar(), side = abs(d).toVar();
     // ---- the picture of the wear, laid along the road ----
     const plain = vec4(Math.SQRT1_2, 0.5, 0.5, 0), w = plain.toVar();
     If(r.lessThan(0.6).and(dist.lessThan(FAR)), () => {
       const u = vec2(atan(way.y, way.x).div(TURN), d.div(ACROSS).add(0.5)), turn = (v: Node<'vec2'>) => vec2(dot(v, T).div(WEAR), dot(v, D).div(ACROSS));
       const known = smoothstep(0.72, 0.95, way.xy.length()).mul(float(1).sub(smoothstep(FAR * 0.6, FAR, dist))); // not where two roads' counts run into each other
-      w.assign(mix(plain, texture(pictures.wear, u).grad(turn(gx), turn(gy)), known));
+      const much = clamp(near.b.mul(0.7).add(wide.r.mul(0.35)).add(0.62), 0.12, 1); // some stretches held up better than others
+      w.assign(mix(plain, texture(pictures.wear, u).grad(turn(gx), turn(gy)), known.mul(much)));
     });
     const worn = light(w).toVar(), loose = w.a.toVar();
 
@@ -97,7 +104,7 @@ export function layStreets(o: Spot, tex: ValleyTextures, pictures: StreetPicture
       If(dist.lessThan(FINE), () => { q.assign(mix(flat(), layer('pebbles'), fine)); });
       // on a gravel road: two tracks worn hard and bare, moss and weeds between them, loose stones to the sides
       const on = smoothstep(0.3, -0.3, g).mul(smoothstep(0.2, 0.8, r)), off = side.sub(0.85).div(0.3), track = exp(off.mul(off).negate()).mul(on), weeds = smoothstep(0.42, 0.12, side).mul(on).mul(smoothstep(-0.5, 0.3, near.g));
-      const stone = smoothstep(0.38, 0.8, q.a.add(near.g.mul(0.12))).mul(float(1).sub(track.mul(0.55)));
+      const stone = mix(0.5, smoothstep(0.38, 0.8, q.a.add(near.g.mul(0.12))), fine).mul(float(1).sub(track.mul(0.55)));
       const c = mix(vec3(0.118, 0.096, 0.07), vec3(0.205, 0.193, 0.172), stone).mul(mix(1, light(q), 0.9)).mul(wide.r.mul(0.1).add(near.r.mul(0.12)).add(1)).toVar();
       c.assign(mix(c, c.mul(vec3(0.9, 0.86, 0.8)), track));
       c.assign(mix(c, vec3(0.062, 0.07, 0.028).mul(light(q)), weeds.mul(0.75)));
@@ -134,5 +141,27 @@ export function layStreets(o: Spot, tex: ValleyTextures, pictures: StreetPicture
       o.normal.assign(normalize(vec3(o.normal.x.add(n.x.mul(over)).add(wn.x.mul(tar)), o.normal.y, o.normal.z.add(n.y.mul(over)).add(wn.y.mul(tar)))));
     });
   });
-  void floor;
+
+  // ---- the sidewalks: concrete slabs, stained and settled, with moss in the joints and earth creeping in from the back ----
+  if (o.walk) If(o.walk.lessThan(0.3).and(dist.lessThan(FAR * 2)), () => {
+    const inner = o.walk!.add(near.a.mul(0.05)).add(near.r.mul(0.05)).toVar(), soft = clamp(pixel, 0.015, 0.4);
+    const cover = smoothstep(soft, soft.negate(), inner).mul(smoothstep(-0.2, 0.05, r)).toVar(); // the asphalt of a crossing street goes through
+    If(cover.greaterThan(0.01), () => {
+      const way = texture(tex.roads!, at).depth(int(WAY)).level(float(0)).mul(2).sub(1).toVar(), s = atan(way.y, way.x).div(TURN).add(1).mul(SLABS).toVar(), which = floor(s);
+      const known = smoothstep(0.6, 0.85, way.xy.length()), to = float(0.5).sub(abs(fract(s).sub(0.5))).mul(WEAR / SLABS).toVar(); // metres to the nearest joint
+      const seam = pixel.mul(0.7).add(0.011).toVar(), joint = smoothstep(seam.mul(1.5), seam.mul(0.5), to).mul(clamp(float(0.022).div(seam), 0, 1)).mul(known).toVar();
+      const dice = fract(sin(vec2(which.mul(12.99), which.mul(78.23).add(3.1))).mul(4375.85)).toVar(), broken = smoothstep(0.74, 0.8, dice.y).mul(known).mul(smoothstep(-0.35, 0.35, near.b));
+      const q = flat().toVar(), split = flat().toVar();
+      If(dist.lessThan(FINE), () => { q.assign(mix(flat(), layer('grain'), fine)); split.assign(mix(flat(), layer('crackle'), fine)); });
+      const gap = max(joint, smoothstep(0.24, 0.06, split.a).mul(broken).mul(0.55)).toVar(), moss = smoothstep(-0.1, 0.45, near.g.mul(0.7).add(near.r.mul(0.4)));
+      const back = smoothstep(-0.5, 0, inner.add(near.g.mul(0.18))), grime = clamp(back.mul(0.55).add(smoothstep(0.16, 0.02, to).mul(known).mul(0.35)).add(smoothstep(0.1, 0.7, near.r.add(near.a.mul(0.4))).mul(0.3)), 0, 1).mul(smoothstep(0.75, 0.2, q.a));
+      const c = vec3(0.262, 0.254, 0.235).mul(mix(0.88, 1.08, mix(0.5, dice.x, known))).mul(mix(1, light(q), 0.4)).mul(wide.r.mul(0.08).add(near.r.mul(0.1)).add(near.a.mul(0.05)).add(1)).toVar();
+      c.assign(mix(c, vec3(0.12, 0.1, 0.072).mul(light(q)), grime));
+      c.assign(mix(c, mix(vec3(0.06, 0.05, 0.036), vec3(0.058, 0.074, 0.022), moss), gap.mul(0.9)));
+      o.colour.assign(mix(o.colour, c, cover));
+      o.rough.assign(mix(o.rough, 0.92, cover));
+      const n = relief(q).mul(0.3).add(relief(split).mul(broken)).mul(fine);
+      o.normal.assign(normalize(mix(o.normal, vec3(o.normal.x.add(n.x), o.normal.y, o.normal.z.add(n.y)), cover)));
+    });
+  });
 }

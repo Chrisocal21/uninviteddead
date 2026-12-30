@@ -314,10 +314,7 @@ export function createGroundCover(tex: ValleyTextures, wind: WindUniforms, q: Wo
     const clip = cameraProjectionMatrix.mul(cameraViewMatrix.mul(vec4(c, 1))), m = r.mul(2);
     return clip.w.greaterThan(m.negate()).and(abs(clip.x).lessThan(clip.w.add(m))).and(abs(clip.y).lessThan(clip.w.add(m)));
   };
-  const biomes = (xz: Node<'vec2'>) => {
-    const uvm = tex.mapUv(xz);
-    return { a: texture(tex.biomeA, uvm).level(float(0)), b: texture(tex.biomeB, uvm).level(float(0)) };
-  };
+  const biomes = (xz: Node<'vec2'>) => ({ a: tex.biomeNode('a', xz).level(float(0)), b: tex.biomeNode('b', xz).level(float(0)) });
 
   const addLayer = (name: string, rings: Rings, geo: BufferGeometry, mat: MeshStandardNodeMaterial, centre: Layer['centre'], water?: Layer['water']) => {
     const offsets = ringLayout(rings.spacings, rings.radii), g = new InstancedBufferGeometry();
@@ -545,7 +542,7 @@ export function createGroundCover(tex: ValleyTextures, wind: WindUniforms, q: Wo
   // ---------- CPU side: where there is water near, and the ground under the camera ----------
   const CELL = 32, n = Math.ceil(tex.size / CELL), reedCell = new Uint8Array(n * n), lakeCell = new Uint8Array(n * n);
   {
-    const m = tex.mapGrid, mc = tex.size / (m - 1), level = tex.waterTex.image.data as Float32Array, bb = tex.biomeB.image.data as Uint8Array;
+    const m = tex.mapGrid, mc = tex.size / (m - 1), level = tex.waterTex.image.data as Float32Array, bb = tex.biomeB;
     for (let iz = 0; iz < m; iz++) for (let ix = 0; ix < m; ix++) {
       const c = iz * m + ix;
       if (level[c] < -999) continue;

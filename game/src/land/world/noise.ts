@@ -1,6 +1,6 @@
 /** One small picture of smooth noise for every shader of the land: reading it costs a fraction of working the noise out for each dot of the screen. */
-import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RGBAFormat, RepeatWrapping, UnsignedByteType, type Node } from 'three/webgpu';
-import { texture, vec2 } from 'three/tsl';
+import { DataTexture, type DataArrayTexture, LinearFilter, LinearMipmapLinearFilter, RGBAFormat, RepeatWrapping, UnsignedByteType, type Node } from 'three/webgpu';
+import { int, texture, vec2 } from 'three/tsl';
 import { mulberry32 } from '../util/rng';
 
 const SIZE = 512;
@@ -34,6 +34,15 @@ export function noisePixels(): Uint8Array<ArrayBuffer> {
   return px;
 }
 
+/** The noise as a layer of another picture, `times` of it along each side: for a material that has no picture to spare. */
+export type NoiseIn = { map: DataArrayTexture; layer: number; times: number };
+/** Fill such a layer of `size` dots across. Returns how many times the noise lies along it. */
+export function fillNoise(to: Uint8Array, size: number): number {
+  const from = new Uint32Array(noisePixels().buffer), all = new Uint32Array(to.buffer, to.byteOffset, size * size);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x += SIZE) all.set(from.subarray((y % SIZE) * SIZE, ((y % SIZE) + 1) * SIZE), y * size + x);
+  return size / SIZE;
+}
+
 let made: DataTexture | null = null;
 function picture(): DataTexture {
   if (made) return made;
@@ -46,7 +55,7 @@ function picture(): DataTexture {
  * Four noises at once, each about -1 to 1, from a picture laid over `across` metres: red and green patches an eighth of that wide, blue a third, alpha
  * a fiftieth. `turn` it, so two sizes of it never line up. Not inside a branch.
  */
-export const noiseNode = (xz: Node<'vec2'>, across: number, turn = 0): Node<'vec4'> => {
+export const noiseNode = (xz: Node<'vec2'>, across: number, turn = 0, from?: NoiseIn): Node<'vec4'> => {
   const c = Math.cos(turn) / across, s = Math.sin(turn) / across, at = turn ? vec2(xz.x.mul(c).sub(xz.y.mul(s)), xz.x.mul(s).add(xz.y.mul(c))) : xz.div(across);
-  return texture(picture(), at).mul(2).sub(1) as Node<'vec4'>;
+  return (from ? texture(from.map, at.div(from.times)).depth(int(from.layer)) : texture(picture(), at)).mul(2).sub(1) as Node<'vec4'>;
 };

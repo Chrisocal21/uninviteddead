@@ -27,8 +27,8 @@ He asked for this list so the work can go on without him. It counts as his go: d
 | 1 | Make it safe, and measure | 0:00 | done `[claude]`: six branches on GitHub, 14 rows in the speed log |
 | 2 | Speed | 0:30 | done `[claude]`: the stops at the start are less than half as long, 14 new rows in the speed log |
 | 3 | Weapon parts | 2:00 | done `[claude]`: 26 parts and a Weapons tab |
-| 4 | Roads | 2:45 | waiting |
-| 5 | Cooking, with real recipes | 3:30 | waiting |
+| 4 | Roads | 2:45 | done `[claude]`: old asphalt, broken edges, gravel and sidewalks in both towns, and faster than before |
+| 5 | Cooking, with real recipes | 3:30 | working on it `[claude]` |
 | 6 | The menus: rounder and more modern | 4:30 | waiting |
 | 7 | Play the loop as Chris will, and fix what is wrong | 5:30 | waiting |
 | 8 | Hand it over | 6:30 | waiting |
@@ -76,7 +76,7 @@ Put the weapon parts live, then go straight on to the roads. **A helper does eve
 - **Nothing new once the run is 5:15 old (about 1:50 PM).** What is not done by then stays on its branch, and step 7 is played with the guns that are in.
 - Pictures: each gun in the hand, at the eye and with parts on, and the double barrel before and after.
 
-**4. Roads** (`wip/roads`, M.3). It has never run in the game, so look first: both towns, on foot and in the truck, by day and by night.
+**4. Roads** (M.3). Done and on `main`: worn asphalt with cracks and patches, edges that crumble into the gravel, wheel tracks on the forest roads, and sidewalks of separate slabs with curbs.
 
 **5. Cooking, with real recipes** (H.21, H.30 step 2). In place of the buildings in the land, which wait under "If there is time left". The 12 recipes, what can stand in for what, the four buffs and raw to burnt are written and tested (`tests/recipes.test.ts`), and the game does not use them yet. Put them in: at a campfire, a stove and a fire barrel you choose a recipe, see what goes in, what you have and where to find the rest, watch it cook, and take it off before it burns. What a meal does for you is said in plain words. Everything in it comes from looting, hunting, fishing and the garden. The big close-up screen with its pictures comes later. A helper can start on it early.
 
@@ -131,7 +131,6 @@ Put the weapon parts live, then go straight on to the roads. **A helper does eve
 |---|---|---|---|
 | Buildings that sit in the land and not on blocks of concrete | M.3 | 8 tests fail. **Do not merge** | `wip/buildings-in-land` |
 | New trees with real bark and branches | M.2 | Seen on its own test page only. Thin crowns, white specks, too green | `wip/trees` |
-| Roads: old asphalt, broken edges, gravel | M.3 | Never run in the game | `wip/roads` |
 | Parked cars, made anew | M.3 | Only the first part of the tool that will draw them | `wip/cars` |
 
 These began about 40 commits ago. For each: bring the newest `main` into it, finish it, check it, look at it in the game, and only then put it on `main`.

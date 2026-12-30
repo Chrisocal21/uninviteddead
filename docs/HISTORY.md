@@ -108,3 +108,4 @@
 | Dec 30, 2026 | Less work for every computer: the walls of a town throw one shadow together, all its glass is one piece, and far trucks throw none. A street takes about 270 drawings a frame where it took 450, and looks the same. |
 | Dec 30, 2026 | The bridges are old concrete now, with a balustrade that has lost a bar here and there, tar in the cracks, worn lines, girders and piers. The one you start at was a flat grey slab. |
 | Dec 30, 2026 | The game no longer stops for half a second when you first take out your phone or open the build menu. All notes brought up to date, with a "Start here" at the top of the phase tracker. |
+| Dec 30, 2026 | The roads are old roads now: grey, cracked and patched asphalt that crumbles into gravel at the edges, two wheel tracks on the forest roads, and sidewalks laid in slabs. Main Street runs about 9 fps faster on a small graphics chip than with the old ones. |

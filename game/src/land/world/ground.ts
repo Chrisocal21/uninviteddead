@@ -5,13 +5,13 @@
 import { MeshStandardNodeMaterial, type DataArrayTexture, type Node, type NodeBuilder } from 'three/webgpu';
 import {
   Fn, If, abs, cameraPosition, cameraViewMatrix, clamp, dFdx, dFdy, diffuseColor, float, floor, fract, int, ivec2, max, mix,
-  mx_noise_float, normalize, positionWorld, pow, property, select, sin, smoothstep, step, texture, vec2, vec3, vec4, min,
+  mx_noise_float, normalize, positionWorld, pow, property, select, sin, smoothstep, step, texture, vec2, vec3, vec4,
 } from 'three/tsl';
 import type { Tier } from '../render/quality';
-import { noiseNode } from './noise';
+import { noiseNode, type NoiseIn } from './noise';
 import { loadPhotoSets, type PhotoSets } from './photos';
 import { WORLD_QUALITY } from './quality';
-import { COVERED, layStreets, loadStreets, type StreetPictures } from './road';
+import { COVERED, layStreets, loadStreets, noiseIn, type StreetPictures } from './road';
 import type { ValleyTextures } from './textures';
 import type { Layout } from '../valley/types';
 
@@ -77,7 +77,7 @@ export function snowNode(p: Node<'vec3'>, up: Node<'float'>, from: readonly [num
 export const PRAIRIE_TINT = [1.95, 1.36, 1.75] as const;
 
 /** The noise over the whole land that `macroTintNode` is made from, and more: patches of 85 and 97 m, 230 m, and 14 m. */
-const wideNoise = (xz: Node<'vec2'>) => noiseNode(xz, 680, 0.6);
+const wideNoise = (xz: Node<'vec2'>, from?: NoiseIn) => noiseNode(xz, 680, 0.6, from);
 /** The ground's large-scale life at world `xz`: brightness ±10% over about 100 m and a slow warm/cool drift (multiply by it). */
 export const macroTintNode = (xz: Node<'vec2'>): Node<'vec3'> => macroTint(wideNoise(xz));
 function macroTint(n: Node<'vec4'>): Node<'vec3'> {
@@ -99,7 +99,7 @@ export class GroundMaterial extends MeshStandardNodeMaterial {
 }
 
 /**
- * The biome-blended ground: weights from `biomeA`/`biomeB`, moss on rock tops and in damp forest, planar sets with
+ * The biome-blended ground: weights from the two biome maps, moss on rock tops and in damp forest, planar sets with
  * anti-tiling, triplanar granite, macro tint, streets, cavity, wet margins by the water, and detail normals whiteout-blended
  * into the terrain normal. Sets whose weight is near zero are not sampled, nor is anything that lies under asphalt, and far
  * ground uses each set's average colour. Low tier skips the sets' detail normals and the second (anti-tiling) sample.
@@ -126,9 +126,9 @@ export function createGroundMaterial(tex: ValleyTextures, sets: GroundSets, tier
   const ground = Fn(() => {
     const p = positionWorld.toVar(), xz = p.xz.toVar(), px = dFdx(p).toVar(), py = dFdy(p).toVar(), gx = px.xz.toVar(), gy = py.xz.toVar();
     const footprint = max(gx.length(), gy.length()).toVar(), dist = p.sub(cameraPosition).length().toVar();
-    const nt = texture(tex.normalTex, tex.worldToUv(xz)).toVar(), uv = tex.mapUv(xz), a = texture(tex.biomeA, uv).toVar(), b = texture(tex.biomeB, uv).toVar();
-    const N = normalize(nt.rgb.mul(2).sub(1)).toVar(), near = noiseNode(xz, 64).toVar(), wide = wideNoise(xz).toVar();
-    const roadUv = xz.div(tex.size).add(0.5), road = tex.roadTex ? texture(tex.roadTex, roadUv).toVar() : null, walk = tex.walkTex ? texture(tex.walkTex, roadUv).r.sub(0.5).mul(8).toVar() : null;
+    const nt = texture(tex.normalTex, tex.worldToUv(xz)).toVar(), a = tex.biomeNode('a', xz).toVar(), b = tex.biomeNode('b', xz).toVar();
+    const N = normalize(nt.rgb.mul(2).sub(1)).toVar(), from = noiseIn(sets.streets), near = noiseNode(xz, 64, 0, from).toVar(), wide = wideNoise(xz, from).toVar();
+    const roadUv = xz.div(tex.size).add(0.5), road = tex.roads ? (texture(tex.roads, roadUv).depth(int(0)) as Node<'vec4'>).toVar() : null, walk = tex.walkTex ? texture(tex.walkTex, roadUv).r.sub(0.5).mul(8).toVar() : null;
 
     // ---- how much of each set lies here ----
     // Ragged patches, `period` metres across (`bias` above 0 makes them fewer), faded to their average where a dot covers

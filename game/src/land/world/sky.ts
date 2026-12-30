@@ -6,7 +6,7 @@ import {
 import {
   Fn, If, cameraPosition, cameraProjectionMatrix, clamp, dot, exp, float, fog, instancedBufferAttribute, max, min, mix,
   modelViewMatrix, modelViewProjection, modelWorldMatrix, mx_fractal_noise_float, normalLocal, normalWorld, normalize, pmremTexture,
-  positionGeometry, positionLocal, positionWorld, pow, smoothstep, texture, uniform, uv, vec3, vec4,
+  positionGeometry, positionLocal, positionWorld, pow, smoothstep, uniform, uv, vec3, vec4,
 } from 'three/tsl';
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
 import { CSMShadowNode } from 'three/addons/csm/CSMShadowNode.js';
@@ -294,7 +294,7 @@ export function createSky(scene: Scene, renderer: WebGPURenderer, tier: Tier, te
   const tint = mix(air, keyColor, pow(max(facing, 0), 8).mul(keyGlow).mul(0.5));
   // the thicker the haze, the more it takes the horizon's colour, so distant ridges dissolve into the sky behind them
   const hazeColour = mix(tint, horizon.rgb, haze);
-  const moisture = texture(tex.biomeB, tex.mapUv(positionWorld.xz)).g;
+  const moisture = tex.biomeNode('b', positionWorld.xz).g;
   // the mist thins out within the first few tens of metres, so it lies on the water instead of filling the camera's lens
   const near = float(1).sub(exp(dist.div(-60)));
   const mistF = mist.mul(exp(max(positionWorld.y, 0).div(-6))).mul(moisture.mul(moisture)).mul(near);

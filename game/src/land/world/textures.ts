@@ -1,6 +1,6 @@
 import {
-  ClampToEdgeWrapping, DataTexture, FloatType, LinearFilter, LinearMipmapLinearFilter, NearestFilter, RGBAFormat, RedFormat, UnsignedByteType,
-  type Node, type Texture,
+  ClampToEdgeWrapping, DataArrayTexture, DataTexture, FloatType, LinearFilter, LinearMipmapLinearFilter, NearestFilter, RGBAFormat, RedFormat, UnsignedByteType,
+  type Node, type Texture, type TextureNode,
 } from 'three/webgpu';
 import { clamp, floor, int, ivec2, min, mix, texture, vec2 } from 'three/tsl';
 import type { Layout, Road, ValleyData } from '../valley/types';
@@ -16,14 +16,17 @@ export type ValleyTextures = {
   heightTex: DataTexture;
   /** RGBA8 normal (RGB, mapped from [-1, 1]) and cavity (A), linear with mipmaps. */
   normalTex: DataTexture;
-  /** RGBA8 at `mapGrid`: forest, meadow, rock, beach weights. */
-  biomeA: DataTexture;
-  /** RGBA8 at `mapGrid`: shore, moisture, calm water (`calmWater` / 255: 1 on the lake, 0.5 → 0 on the river, 0 dry), cover (0 soil, 0.5 ordinary, 1 prairie). */
-  biomeB: DataTexture;
-  /** RGBA8: paving and gravel distances, paint mask and class, then signed distance from the middle of the nearest road. */
-  roadTex: DataTexture | null;
-  /** RGBA8: how far along that road (red and green: once round every `WEAR` metres) and which way it runs (blue and alpha: x and z). */
-  wayTex: DataTexture | null;
+  /**
+   * RGBA8 at `mapGrid`, two layers: `biomeNode` reads one. A: forest, meadow, rock, beach weights. B: shore, moisture, calm water (`calmWater` / 255: 1 on the lake, 0.5 → 0 on the river, 0 dry), cover (0 soil, 0.5 ordinary, 1 prairie).
+   */
+  biomes: DataArrayTexture;
+  /** The bytes of B: set `biomes.needsUpdate` after a change. */
+  biomeB: Uint8Array;
+  /**
+   * RGBA8, two layers. The first: paving and gravel distances, paint mask and class, then signed distance from the middle of the nearest road.
+   * The second (`WAY`): how far along that road (red and green: once round every `WEAR` metres) and which way it runs (blue and alpha: x and z).
+   */
+  roads: DataArrayTexture | null;
   /** How far each spot is from the edge of the nearest concrete (red, 0.5 + metres / 8; under 0.5 is on it). */
   walkTex: DataTexture | null;
   /** R32F water level at `mapGrid`, −1000 where dry. */
@@ -32,6 +35,8 @@ export type ValleyTextures = {
   heightAtNode(xz: Node<'vec2'>): Node<'float'>;
   /** UV of world xz on the height grid (texel centres line up with the samples). */
   worldToUv(xz: Node<'vec2'>): Node<'vec2'>;
+  /** One of the two biome maps at world xz. */
+  biomeNode(which: 'a' | 'b', xz: Node<'vec2'>): TextureNode<'vec4'>;
   /** UV of world xz on the map grid. */
   mapUv(xz: Node<'vec2'>): Node<'vec2'>;
 };
@@ -62,13 +67,23 @@ function dataTexture(data: Float32Array | Uint8Array, n: number, linear: boolean
   return t;
 }
 
+/** Two maps of the land in one picture, a layer each: a graphics chip promises only sixteen pictures to one material, and light and shadows take up to six. */
+function layered(data: Uint8Array, n: number): DataArrayTexture {
+  const t = new DataArrayTexture(data, n, n, 2);
+  t.format = RGBAFormat; t.type = UnsignedByteType; t.wrapS = t.wrapT = ClampToEdgeWrapping;
+  t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
+  return t;
+}
+
 const ROAD_GRID = 2048;
+/** The layer of `roads` that holds which way they run. */
+export const WAY = 1;
 /** Metres along a road after which the picture of its wear starts again. */
 export const WEAR = 25.6;
 /** How far every point near a road is from its edge: smooth between texels, so a road's edge stays crisp up close. And which way the road runs there. */
-function roadTextures(layout: Layout): { roadTex: DataTexture | null; wayTex: DataTexture | null } {
-  if (!layout.roads?.length) return { roadTex: null, wayTex: null };
-  const n = ROAD_GRID, px = new Uint8Array(n * n * 4).fill(255), half = layout.size / 2, cell = layout.size / n;
+function roadTexture(layout: Layout): DataArrayTexture | null {
+  if (!layout.roads?.length) return null;
+  const n = ROAD_GRID, both = new Uint8Array(n * n * 8).fill(255), px = both.subarray(0, n * n * 4), half = layout.size / 2, cell = layout.size / n;
   const draw = (pts: { x: number; z: number }[], pad: number, ch: number, d: (x: number, z: number) => number) => {
     const at = (v: number) => Math.min(n - 1, Math.max(0, Math.round((v + half) / cell - 0.5)));
     const xs = pts.map((p) => p.x), zs = pts.map((p) => p.z), x1 = at(Math.max(...xs) + pad), z1 = at(Math.max(...zs) + pad);
@@ -90,9 +105,8 @@ function roadTextures(layout: Layout): { roadTex: DataTexture | null; wayTex: Da
   for (const w of layout.walks ?? []) for (const corner of w.tar ?? []) draw(corner, 8, 0, (x, z) => sdPolygon({ x, z }, corner) - 0.06);
   for (const lot of layout.lots ?? []) draw(lot, 8, 1, (x, z) => sdPolygon({ x, z }, lot));
   paint(layout, px);
-  const way = dataTexture(ways(layout, px), n, false);
-  way.magFilter = way.minFilter = LinearFilter;
-  return { roadTex: dataTexture(px, n, true), wayTex: way };
+  ways(layout, px, both.subarray(n * n * 4));
+  return layered(both, n);
 }
 
 /** How far every point near a sidewalk or path is from its edge. */
@@ -138,7 +152,7 @@ function paint(layout: Layout, px: Uint8Array) {
 }
 
 /** Every spot within `reach` of the road: which, how far, on which side, how far along, and the way the road runs there. */
-function spotsAlong(layout: Layout, r: Road, reach: number, f: (c: number, d: number, side: number, along: number, ux: number, uz: number) => void) {
+function spotsAlong(layout: Layout, r: Pick<Road, 'points'>, reach: number, f: (c: number, d: number, side: number, along: number, ux: number, uz: number) => void) {
   const n = ROAD_GRID, half = layout.size / 2, cell = layout.size / n, at = (v: number) => Math.min(n - 1, Math.max(0, Math.round((v + half) / cell - 0.5)));
   for (let i = 1, from = 0; i < r.points.length; i++) {
     const a = r.points[i - 1], b = r.points[i], L = Math.hypot(b.x - a.x, b.z - a.z), x1 = at(Math.max(a.x, b.x) + reach), z1 = at(Math.max(a.z, b.z) + reach);
@@ -153,8 +167,9 @@ function spotsAlong(layout: Layout, r: Road, reach: number, f: (c: number, d: nu
 }
 
 /** Which road a spot belongs to (where two meet, the greater one's paving goes through), how far along it, and its direction. Its middle goes into the alpha of `px`. */
-function ways(layout: Layout, px: Uint8Array): Uint8Array {
-  const out = new Uint8Array(ROAD_GRID * ROAD_GRID * 4).fill(128), best = new Float32Array(ROAD_GRID * ROAD_GRID).fill(Infinity), byte = (v: number) => Math.round(127.5 + 127.5 * Math.min(1, Math.max(-1, v)));
+function ways(layout: Layout, px: Uint8Array, out: Uint8Array) {
+  out.fill(128);
+  const best = new Float32Array(ROAD_GRID * ROAD_GRID).fill(Infinity), byte = (v: number) => Math.round(127.5 + 127.5 * Math.min(1, Math.max(-1, v)));
   layout.roads!.forEach((r, k) => {
     const rank = r.paint === 2 ? 3 : r.paint ? 1.5 : r.kind === 'paved' ? 0.5 : 0;
     spotsAlong(layout, r, r.half + 2.5, (c, d, side, along, ux, uz) => {
@@ -165,13 +180,21 @@ function ways(layout: Layout, px: Uint8Array): Uint8Array {
       px[o + 3] = Math.round(255 * Math.min(1, Math.max(0, 0.5 + (d * side * 1.5) / 16)));
     });
   });
-  return out;
+  // a path of its own runs its own way; a sidewalk goes by the street it lies along
+  layout.walks?.forEach((w, k) => {
+    if (!w.solid) spotsAlong(layout, w, w.half + 1, (c, d, _, along, ux, uz) => {
+      if (100 + d >= best[c]) return;
+      best[c] = 100 + d;
+      const turn = ((along + k * 7.3) / WEAR) * Math.PI * 2, o = c * 4;
+      out[o] = byte(Math.cos(turn)); out[o + 1] = byte(Math.sin(turn)); out[o + 2] = byte(ux); out[o + 3] = byte(uz);
+    });
+  });
 }
 
 /** Upload the Valley's height, normals, biomes and water as textures. */
 export function valleyTextures(d: ValleyData, layout?: Layout): ValleyTextures {
   const { size, grid } = d, cell = size / (grid - 1), half = size / 2, m = d.water.mapGrid, mapCell = size / (m - 1);
-  const a = new Uint8Array(m * m * 4), b = new Uint8Array(m * m * 4);
+  const ab = new Uint8Array(m * m * 8), a = ab.subarray(0, m * m * 4), b = ab.subarray(m * m * 4);
   for (let c = 0; c < m * m; c++) {
     const s = c * 6, o = c * 4; // forest, meadow, rock, shore, beach, moisture
     a[o] = d.biomes[s]; a[o + 1] = d.biomes[s + 1]; a[o + 2] = d.biomes[s + 2]; a[o + 3] = d.biomes[s + 4];
@@ -180,6 +203,7 @@ export function valleyTextures(d: ValleyData, layout?: Layout): ValleyTextures {
   }
   const water = Float32Array.from(d.water.level, (l) => (l === l ? l : -1000));
 
+  const biomes = layered(ab, m), mapUv = (xz: Node<'vec2'>) => vec2(xz.add(half).div(mapCell).add(0.5).div(m));
   const heightTex = dataTexture(d.height, grid, false);
   const hBase = texture(heightTex as Texture);
   const heightAtNode = (xz: Node<'vec2'>) => {
@@ -193,13 +217,13 @@ export function valleyTextures(d: ValleyData, layout?: Layout): ValleyTextures {
   return {
     size, grid, cell, mapGrid: m, heightTex,
     normalTex: dataTexture(d.normals, grid, true),
-    biomeA: dataTexture(a, m, true),
-    biomeB: dataTexture(b, m, true),
+    biomes, biomeB: b,
+    biomeNode: (which, xz) => texture(biomes, mapUv(xz)).depth(int(which === 'a' ? 0 : 1)) as TextureNode<'vec4'>,
     waterTex: dataTexture(water, m, false),
-    ...(layout ? roadTextures(layout) : { roadTex: null, wayTex: null }),
+    roads: layout ? roadTexture(layout) : null,
     walkTex: layout ? walkTexture(layout) : null,
     heightAtNode,
     worldToUv: (xz) => xz.add(half).div(cell).add(0.5).div(grid),
-    mapUv: (xz) => vec2(xz.add(half).div(mapCell).add(0.5).div(m)),
+    mapUv,
   };
 }
