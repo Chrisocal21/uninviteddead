@@ -161,28 +161,31 @@ export function fill(l: Line, f: Facts): string[] | null {
   let ok = true; const out = l.map((part) => part.replace(SLOT, (_, k: string) => { const v = f[k[0].toLowerCase() + k.slice(1)]; if (v === undefined) { ok = false; return ''; } const s = typeof v === 'number' ? spoken(v) : v; return k[0] === k[0].toUpperCase() ? s[0].toUpperCase() + s.slice(1) : s; })); return ok ? out : null;
 }
 
-/** Which lines were said, by moment, since the last time all of them were. Kept in the save. */
+/** For each kind of remark, the day each of its lines was last said, 0 for never. Kept in the save. */
 export type Used = Record<string, number[]>;
-const KEYS = new Set<string>(['kin', ...MOMENT_IDS.filter((m) => m !== 'over' && m !== 'shop'), ...HOWS.map((h) => `over.${h}`), ...Object.keys(SHOPS.him).map((p) => `shop.${p}`), ...Object.keys(PIECES.him).map((p) => `apart.${p}`)]);
 export function usedOf(v: unknown): Used {
   const out: Used = {}; if (!v || typeof v !== 'object' || Array.isArray(v)) return out;
-  for (const [k, a] of Object.entries(v)) if (KEYS.has(k) && Array.isArray(a)) { const ok = [...new Set(a.filter((i): i is number => Number.isInteger(i) && i >= 0 && i < 9))]; if (ok.length) out[k] = ok; }
+  for (const [k, a] of Object.entries(v).slice(0, 400)) if (/^[a-z][\w .-]{1,40}$/i.test(k) && Array.isArray(a) && a.length < 40 && a.every((d) => Number.isInteger(d) && d >= 0 && d < 1e6)) out[k] = [...a] as number[];
   return out;
 }
-/** One of these lines that fits the facts: all of them once before any comes back, and never the same twice in a row. */
-export function pickOf(all: readonly Line[], key: string, f: Facts, used: Used, rnd: () => number): string[] | null {
-  const fits = all.map((l, i) => ({ i, l: fill(l, f) })).filter((k): k is { i: number; l: string[] } => k.l !== null); if (!fits.length) return null;
-  const was = used[key] ?? []; let left = fits.filter((k) => !was.includes(k.i)); if (!left.length) { left = fits.length > 1 ? fits.filter((k) => k.i !== was.at(-1)) : fits; used[key] = was.slice(-1); }
-  const one = left[Math.min(left.length - 1, Math.floor(rnd() * left.length))]; used[key] = [...(used[key] ?? []).filter((i) => i !== one.i), one.i]; return one.l;
+/** Said for the last time, as far as this game goes. */
+export const ONCE = 1e9;
+/** One of these lines that fits the facts: the ones never said first, then the one that was said longest ago, and only after so many days. Null when all of them still rest. `not`: these not. */
+export function pickOf(all: readonly Line[], key: string, f: Facts, used: Used, rnd: () => number, day = 1, rest = 0, not: readonly number[] = []): { i: number; say: string[] } | null {
+  const was = used[key] ?? [], fits = all.map((l, i) => ({ i, say: fill(l, f), d: was[i] ?? 0 })).filter((k): k is { i: number; say: string[]; d: number } => k.say !== null && !not.includes(k.i)), fresh = fits.filter((k) => !k.d), old = fits.filter((k) => day - k.d >= rest).sort((a, b) => a.d - b.d), first = old.filter((k) => k.d === old[0].d);
+  const from = fresh.length ? fresh : first; if (!from.length) return null; const one = from[Math.min(from.length - 1, Math.floor(rnd() * from.length))];
+  used[key] = all.map((_, i) => (i === one.i ? Math.max(1, day) : was[i] ?? 0)); return { i: one.i, say: one.say };
 }
+/** A line rests for so many days, so it is not the same evening after evening. When all that fit are resting, nothing is said. */
+export const RESTS = 30;
 /** The one about mom or dad that belongs to this moment, if it was never said. */
-export function kinFor(who: Who, m: Moment, used: Used): Line | null { const i = KIN[who].findIndex((k) => k.m === m); if (i < 0 || used.kin?.includes(i)) return null; used.kin = [...(used.kin ?? []), i]; return KIN[who][i].l; }
+export function kinFor(who: Who, m: Moment, used: Used, day = 1): Line | null { const i = KIN[who].findIndex((k) => k.m === m); if (i < 0 || used.kin?.[i]) return null; used.kin = KIN[who].map((_, j) => (i === j ? Math.max(1, day) : used.kin?.[j] ?? 0)); return KIN[who][i].l; }
 /** What is said about it, or null when there is nothing to say: a shop has its word once, and so have a few things. */
-export function wordsFor(who: Who, m: Moment, f: Facts, used: Used, rnd: () => number): string[] | null {
-  if (m === 'shop') { const l = SHOPS[who][f.plan as PlanName], key = `shop.${f.plan}`; return l && !used[key] ? pickOf([l], key, f, used, rnd) : null; }
-  if (m === 'over') return pickOf(OVER[who][(f.how as How) ?? 'plain'], `over.${f.how ?? 'plain'}`, f, used, rnd);
-  if (m === 'apart') { const l = PIECES[who][f.what as string], key = `apart.${f.what}`; if (l && !used[key]) return pickOf([l], key, f, used, rnd); }
-  return pickOf(SAYS[who][m], m, f, used, rnd);
+export function wordsFor(who: Who, m: Moment, f: Facts, used: Used, rnd: () => number, day = 1): string[] | null {
+  if (m === 'shop') { const l = SHOPS[who][f.plan as PlanName]; return l ? pickOf([l], `shop.${f.plan}`, f, used, rnd, day, ONCE)?.say ?? null : null; }
+  if (m === 'over') return pickOf(OVER[who][(f.how as How) ?? 'plain'], `over.${f.how ?? 'plain'}`, f, used, rnd, day, RESTS)?.say ?? null;
+  if (m === 'apart') { const l = PIECES[who][f.what as string], own = l && pickOf([l], `apart.${f.what}`, f, used, rnd, day, ONCE); if (own) return own.say; }
+  return pickOf(SAYS[who][m], m, f, used, rnd, day, m === 'helped' ? 0 : RESTS)?.say ?? null;
 }
 
 /** From here on it was a real fight: so many of them fell. And a big one. */
