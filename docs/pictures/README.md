@@ -8,6 +8,27 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 30, 2026
 
+### A stew over the campfire
+
+![You choose a recipe, watch it cook and take it off before it burns. The bar shows when. Low quality, the older way of drawing.](2026-12-30/1128-camp-stew.jpg)
+
+You choose a recipe, watch it cook and take it off before it burns. The bar shows when. Low quality, the older way of drawing.  
+*11:28 AM, step 5, Show off. File: `docs/pictures/2026-12-30/1128-camp-stew.jpg`*
+
+### The recipe book
+
+![Twelve recipes: what goes in, what you have, and what it does for you. Six you know, six are on cards in kitchens.](2026-12-30/1128-recipes.jpg)
+
+Twelve recipes: what goes in, what you have, and what it does for you. Six you know, six are on cards in kitchens.  
+*11:28 AM, step 5. File: `docs/pictures/2026-12-30/1128-recipes.jpg`*
+
+### Trout on a fire barrel
+
+![Any fire will do: a campfire, a wood stove or a barrel.](2026-12-30/1121-fish-on-a-barrel.jpg)
+
+Any fire will do: a campfire, a wood stove or a barrel.  
+*11:21 AM, step 5. File: `docs/pictures/2026-12-30/1121-fish-on-a-barrel.jpg`*
+
 ### The highway
 
 ![Faded lines, sealed cracks, and the woods closing in.](2026-12-30/1049-highway.jpg)
