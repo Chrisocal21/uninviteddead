@@ -29,12 +29,12 @@ export function stand(at: { x: number; z: number; yaw: number }, boxes: Box[], o
   if (Math.max(...y) - Math.min(...y) > 0.3) return 'The ground is too steep here';
   return { ...spot, y: g.floorAt(spot.x, spot.z) };
 }
-/** The one somebody is standing at and facing. */
+/** The one somebody is standing at and looks at: what they look past belongs to whatever is behind it. */
 export function boxBy(boxes: Box[], at: { x: number; y: number; z: number; yaw: number }, reach = 1.5): Box | null {
   let best: Box | null = null, near = reach;
   for (const b of boxes) {
-    const x = b.x - at.x, z = b.z - at.z, far = Math.hypot(x, z); if (Math.abs(b.y - at.y) > 1.2) continue;
-    if (far < near && (far < 0.2 || (-Math.sin(at.yaw) * x - Math.cos(at.yaw) * z) / far > 0.6)) { near = far; best = b; }
+    const x = b.x - at.x, z = b.z - at.z, far = Math.hypot(x, z), sin = Math.sin(at.yaw), cos = Math.cos(at.yaw); if (Math.abs(b.y - at.y) > 1.2) continue;
+    if (far < near && (far < 0.2 || (-sin * x - cos * z > 0 && Math.abs(cos * x - sin * z) < SIZE.long / 2 + 0.1))) { near = far; best = b; }
   }
   return best;
 }

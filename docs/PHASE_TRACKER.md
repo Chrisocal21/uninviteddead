@@ -35,8 +35,8 @@ He asked for this list so the work can go on without him. It counts as his go: d
 | 4 | Roads | 2:45 | done `[claude]`: old asphalt, broken edges, gravel and sidewalks in both towns, and faster than before |
 | 5 | Cooking, with real recipes | 3:30 | done `[claude]`: 12 recipes over a campfire, a wood stove or a fire barrel |
 | 6 | The menus: rounder and more modern | 4:30 | done `[claude]`: one round corner everywhere, fewer frames, one look for what is chosen |
-| 7 | Play the loop as Chris will, and fix what is wrong | 5:30 | working on it `[claude]`, started early |
-| 8 | Hand it over | 6:30 | waiting |
+| 7 | Play the loop as Chris will, and fix what is wrong | 5:30 | done `[claude]`, 2:15 PM: every line below was played through, and what got in the way is fixed. The boxes stay open until Chris has seen it |
+| 8 | Hand it over | 6:30 | working on it `[claude]` since 2:55 PM: the speed run first |
 
 - **Done early? Go on with the next step.** All eight done? Take "If there is time left", from the top.
 - **Not done in time? Leave it on its `wip/` branch,** write down what is missing, and go on. **Step 7 starts at 5:30 whatever is unfinished.** After that nothing new goes on `main`, only fixes.
@@ -49,7 +49,12 @@ He asked for this list so the work can go on without him. It counts as his go: d
 - [ ] A crowbar for taking things apart
 - [ ] Sit on chairs, sofas and beds, and let an hour pass
 
-Each goes on `main` by itself when it is finished and tested. What is not in by 3:00 PM waits for tomorrow. **Do the speed run and the last look of step 8 after that,** so they count for what he plays tonight.
+Each goes on `main` by itself when it is finished and tested. **Start step 8 at 3:00 PM all the same.** What comes in later the chat tests and looks at itself.
+
+**Also from Chris this afternoon, being made in the chat `[claude]`. Leave `game/src/camp/felling.ts` and `game/src/friend/` alone today:**
+- [ ] A felled tree stays until you cut it up, also when you leave and come back. After that a new one grows from the stump, full size after four days in the game. Cut it early and there is less wood in it (2:27 PM)
+- [ ] The two talk about what just happened. No canned jokes: all 24 of the old ones come out. Nora is the older sister and has the brains, Wes the younger brother who knows the woods. He teases, she puts him in his place (2:02 to 2:22 PM)
+- [ ] A memory for each of them: how long a trip took, how a fight went, what they already said. Short quiet talks by the fire that hit the spot, never the same twice, even after 100 days. The game stays quiet most of the time (2:12 PM)
 
 **Extra task from Chris, Dec 30, 2026, 9:41 AM: pictures to show somebody.** State: done `[claude]`, 12:20 PM
 
@@ -161,9 +166,7 @@ These began about 40 commits ago. For each: bring the newest `main` into it, fin
 
 - The woods and some rooms are quite dark at noon. That waits for Chris's word on the new look.
 - In some town houses the stairs cut across a window.
-- The light of a lamp you put up goes through inner walls, and a room with many lamps is nearly white at night.
-- While you build, the line "Done: ..." covers the list of keys for a moment.
-- Faint bands in the haze behind the title.
+- The light of a lamp you put up goes through inner walls.
 
 **Nobody has tried yet:** a controller with the build menu, the companion's ring and taking things apart; a real Firefox on Linux, an older Mac and a gaming PC; driving and a horde in a browser without WebGPU.
 

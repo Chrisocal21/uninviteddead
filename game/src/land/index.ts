@@ -243,10 +243,10 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
   scene.add(cover.object);
   camera.layers.enable(GROUND_COVER_LAYER);
   // Shadow casters by cascade (about 0–75, 75–154, 154–260 and 260–600 m on High): near plants (within ~60 m) in the first
-  // two, mid plants (from ~60 m) in the last three, the impostors (from ~210 m) in the last two. Layer 0 (the land, and
-  // anything you add) in all of them.
+  // two, mid plants (from ~60 m) in the middle two, the impostors (from ~210 m) in the last two. Layer 0 (the land, and
+  // anything you add) in all of them. (The last had the mid plants as well: 5 million triangles for shadows that end before it begins.)
   const NEAR = 1 << NEAR_LAYER, MID = 1 << MID_LAYER, IMP = 1 << IMPOSTOR_LAYER;
-  sky.cascadeLayers([1 | NEAR, 1 | NEAR | MID, 1 | MID | IMP, 1 | MID | IMP].map((m, c) => m | shadesOf(c))); // and what only throws a shadow
+  sky.cascadeLayers([1 | NEAR, 1 | NEAR | MID, 1 | MID | IMP, 1 | IMP].map((m, c) => m | shadesOf(c))); // and what only throws a shadow
 
   outdoors(scene); // whatever the land is made of never needs the light of a room
 
