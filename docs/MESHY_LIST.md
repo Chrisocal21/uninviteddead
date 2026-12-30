@@ -111,38 +111,14 @@ Empty nodes: "anchor_grip" at the middle of the back, "anchor_light" at the flas
 
 **Moves we are short of:** only the ten in [ANIMATIONS.md](ANIMATIONS.md), with the text to paste. We own 63 clips already.
 
-### Nora's new head (Dec 29, 2026)
+### Nora's new head: done (Dec 30, 2026)
 
-Her body and clothes came out well, her face did not (gray eyes, broken glasses, hair in spikes). So only a new head is needed. A head on its own gets far more detail than a whole person. Attach her approved pictures, `ud_female_01_tpose.png` and `ud_duo_v4.png` from the originals. She is our own character: no pictures of real people go in.
+Made by Chris with ChatGPT and Meshy, and in the game. What made it work, for the next face:
 
-```
-The attached pictures show Nora, an original character for my survival game. Her body and clothes are done. The last 3D version lost her face, so I need a new HEAD only.
-
-STEP 1: PICTURES
-Make 3 separate square pictures of her head and neck, as large as you can. Same woman in all three: exact front, three-quarter, exact side.
-- An original woman in her early thirties. She must not look like any real or famous person.
-- Naturally pretty, warm and easy to like, someone who has been living rough at the end of the world. Soft oval face, high cheekbones, big almond-shaped dark brown eyes, full soft dark brows, small straight nose, full natural lips.
-- Warm light olive skin with real pores, a few faint freckles, a light smudge of dirt on one cheek. No heavy makeup.
-- Calm and kind, the start of a smile, mouth closed. Eyes open and looking straight ahead. No frown, no lines between the brows.
-- Long, thick, wavy, very dark brown hair, parted in the middle, pulled back into a loose low ponytail. Hair in full smooth shapes, no thin flying strands. Both ears and the whole hairline can be seen.
-- NO glasses, NO earrings, NO hat. I add those myself.
-- Bare neck, nothing below the collarbones.
-- Even, soft light from the front, no hard shadows, plain light gray background, no text.
-Realistic, not cartoon, not a painting. Show me the 3 pictures and wait until I say OK.
-
-STEP 2: MESHY, only after I say OK
-Use multi-image to 3D with the 3 pictures (if that is not possible, image to 3D with the front one).
-- Newest model, realistic, not low poly.
-- As many triangles as it allows, up to 300,000. Remesh OFF.
-- Texture ON at the biggest size it offers, with PBR maps.
-- The eyes must be clear: white, dark brown iris, black pupil.
-- No rig, no animation.
-- Tell me the credits before you spend them. One generation only.
-
-STEP 3
-Show me the finished head from the front, the side and the back, close up. If the eyes are gray or the face is smeared, tell me instead of calling it done.
-Then give me the GLB, named ud_female_01_head_v2.glb.
-```
+- Three pictures of the head alone first (front, three-quarter, side), then one 3D model from all three. A head on its own gets far more detail than a whole person.
+- No glasses, earrings or thin loose hair in the pictures. Those are added afterwards.
+- As many triangles as it allows. `tools/assets/nora/` makes it small and puts it on the body.
+- An original person every time: no pictures of real people go in.
 
 ## What we have, sorted
 

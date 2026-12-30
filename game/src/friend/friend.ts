@@ -15,7 +15,7 @@ import { Companion, DOOR, LOST, TREK, TURNS_UP, toDoor, type Foe, type Kept } fr
 /** Where the passenger's hips are in the truck (m), how near the door they get in from, and how far off they are still drawn. */
 /** How far from you they go on building (m), how long one piece takes them, and one blow (s). */
 const YARD = 45, RAISE = 1.8, BLOW = 0.6;
-const SEAT = new Vector3(-0.42, 0.74, -0.06), DOORWAY = 0.6, DRAWN = 170;
+const SEAT = new Vector3(-0.42, 0.74, -0.06), DOORWAY = 0.6, DRAWN = 170, /** This near, they look at you (m). */ REGARD = 6.5;
 /** How long they talk with their hands, and nod at what you tell them (s), and how near the dead have to be for them to stand ready (m). */
 const SAYS = 3.9, HEARS = 3.5, WARY = 9;
 export type Truck = { car: Pose; object: Object3D; /** It is standing still. */ still: boolean; speed: number };
@@ -122,6 +122,7 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
     /** How far off their steps are heard is up to who listens; this is how they move. */
     update(dt: number, you: You, foes: F[], truck: Truck | null) {
       noticed(dt, foes);
+      { const f = mind.after ?? (sign.for > 0 ? sign.at : null); figure.regard = f ? { x: f.x, y: ground.heightAt(f.x, f.z) + 1.5, z: f.z } : gap(you) < REGARD ? you.eye : null; }
       if (aboard || away || trek || mind.down !== null) { rest.stop(); rising = null; sign.for = 0; }
       if (aboard && truck) { // sitting there
         const p = onCar(truck.car, SEAT.x, SEAT.z); Object.assign(walker, { x: p.x, z: p.z, y: truck.object.position.y, yaw: truck.car.yaw + Math.PI, speed: 0 });

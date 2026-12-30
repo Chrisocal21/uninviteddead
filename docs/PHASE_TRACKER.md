@@ -39,7 +39,7 @@ These are estimates of what is built, not of what Chris has approved. Phases 1, 
 |---|---|---|
 | 100% | 1. Small things | Found by playing from the title to Rockport: a real flame, berries the right size, a small light at the road out of town, wood counts toward the goal you have, the menu steps aside when you make a fire or a box, no news told twice, a line out of the flyover photo |
 | 100% | 2. The pause menu | H.16. Codex started it, Claude finished it |
-| 0% | 3. Nora's new head | Chris's own, in the inbox. Fit it to her body, with glasses, eyes that look at you and blink |
+| 100% | 3. Nora's new head | Chris's own head on her body, with her glasses, earrings and loose strands. She blinks, and looks at you when you are near (H.23) |
 | 35% | 4. Playable for everybody | "Not everyone's computers are the same and not everyone's browser is the same." Speed, how sharp it is, and browsers without WebGPU (G.1) |
 | 0% | 5. Colors of a world after an outbreak | "Make this place less bright": light, sky and colors, so that the materials show |
 | 45% | 6. Building | "Take ideas from the best building games", pieces that look clean and fit the world, a build menu that shows the materials (H.30) |
@@ -358,7 +358,7 @@ On `main`, about 90%, waiting for Chris to try it. Chris: it "does not call or d
 - Chris, Dec 28, 2026: you play one of two people, and the other is your companion. More companions come later. The story canon is in `docs/private/`, on his computer only: it has spoilers and this repo is public.
 - [ ] Chris has seen it
 - **Built Dec 28, 2026:** "Who are you?" before a new game, with a picture of each. The other one is with you from the start and follows you. Kept in the save; old saves go on with Wes along. Both bodies are Chris's own (Meshy, V4), made smaller: 14 and 16 thousand triangles, 0.9 MB each. The game moves them itself, so the walking and running clips he sent are not used.
-- [ ] **Nora looks like her mock-up.** Set aside (Chris, Dec 30, 2026: "dont worry about the character"). The shape of the model is good; the eyes, glasses, hair and paint are not. The way there is a new head only: the prompt is in [MESHY_LIST.md](MESHY_LIST.md). She stays our own character
+- [ ] **Nora looks like her mock-up.** Built Dec 30, 2026 from the new head Chris made (5.8 million triangles, made into 10 thousand with the color and fine shape kept). Glasses, earrings and strands as in her drawing. Real eyeballs and lids: she blinks, her eyes never stay quite still, and head and eyes turn to you within 6.5 m, or to what she is after. The ten steps are in `tools/assets/nora/`. She is our own character
 - [ ] Names. **Nora and Wes are stand-ins.** One line each in `game/src/friend/duo.ts`.
 - [ ] He or she in what the game says. It says "they" now.
 - [ ] Your own sleeves in first person match who you play. They are the same red plaid for both now.
