@@ -36,9 +36,9 @@ He asked for this list so the work can go on without him. It counts as his go: d
 | 5 | Cooking, with real recipes | 3:30 | done `[claude]`: 12 recipes over a campfire, a wood stove or a fire barrel |
 | 6 | The menus: rounder and more modern | 4:30 | done `[claude]`: one round corner everywhere, fewer frames, one look for what is chosen |
 | 7 | Play the loop as Chris will, and fix what is wrong | 5:30 | done `[claude]`, 2:15 PM: every line below was played through, and what got in the way is fixed. The boxes stay open until Chris has seen it |
-| 8 | Hand it over | 6:30 | working on it `[claude]` since 2:55 PM: the speed run first |
-| 9 | **The hunting rifle** (Chris, 2:45 PM). The model is in the game already, its bolt has to be cut loose. Something to hunt with tonight. Where it is found: [WEAPONS.md](WEAPONS.md) | after the speed run | working on it `[claude]`, since 3:30 PM |
-| 10 | **More light in the woods at noon.** A little, so you can see the ground and what stands there. Nights stay as they are. Before and after pictures of the same three places | after 9 | not started |
+| 8 | Hand it over | 6:30 | working on it `[claude]` since 2:55 PM: the speed run is done, the notes come at 4:30 PM |
+| 9 | **The hunting rifle** (Chris, 2:45 PM). The model is in the game already, its bolt has to be cut loose. Something to hunt with tonight. Where it is found: [WEAPONS.md](WEAPONS.md) | after the speed run | done `[claude]`, live since 3:57 PM: made new in code, with a bolt your right hand works after each shot. It lies in the chest of the camp south-east of town, with nine rounds |
+| 10 | **More light in the woods at noon.** A little, so you can see the ground and what stands there. Nights stay as they are. Before and after pictures of the same three places | after 9 | working on it `[claude]`, since 3:57 PM |
 | 11 | **Your companion hands you things.** A hand held out with the thing in it, and yours takes it. Both ways. Pull `main` first: the chat is in `game/src/friend/` until about 5:00 PM | after 10 | not started |
 | 12 | Hand it over again: a short speed run of only what 9 to 11 touched, and the handoff notes brought up to date | last | not started |
 

@@ -8,6 +8,27 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 30, 2026
 
+### The hunting rifle
+
+![New this afternoon, made by our own code: walnut, blued steel, a bolt. It holds four rounds and hits as far as you can see. The first one lies in an abandoned camp.](2026-12-30/1557-hunting-rifle.jpg)
+
+New this afternoon, made by our own code: walnut, blued steel, a bolt. It holds four rounds and hits as far as you can see. The first one lies in an abandoned camp.  
+*3:57 PM, step 9, Show off. File: `docs/pictures/2026-12-30/1557-hunting-rifle.jpg`*
+
+### Working the bolt
+
+![After each shot the right hand lets go of the stock and works the bolt: up, back, forward, down.](2026-12-30/1557-hunting-rifle-bolt.jpg)
+
+After each shot the right hand lets go of the stock and works the bolt: up, back, forward, down.  
+*3:57 PM, step 9. File: `docs/pictures/2026-12-30/1557-hunting-rifle-bolt.jpg`*
+
+### Down the sights
+
+![Two deer on the bridge, 40 and 60 meters off, one round each. Nora is not pleased about the noise.](2026-12-30/1557-hunting-rifle-aim.jpg)
+
+Two deer on the bridge, 40 and 60 meters off, one round each. Nora is not pleased about the noise.  
+*3:57 PM, step 9. File: `docs/pictures/2026-12-30/1557-hunting-rifle-aim.jpg`*
+
 ### Wes in the truck
 
 ![He sits on the seat now, with his head under the roof. Before, the bench went through him.](2026-12-30/1401-wes-in-the-truck.jpg)

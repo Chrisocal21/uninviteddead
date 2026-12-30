@@ -6,12 +6,12 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 30, 2026, 3:30 PM
+**Last update:** Dec 30, 2026, 3:57 PM
 
-- **Step:** 8 and 9
-- **Doing:** The hunting rifle, while Medium and High are measured on the small chip
-- **Next:** A last look at the live site and the handoff notes, then more light in the woods and the companion handing you things
-- **The live game:** Everything up to 2:59 PM, with what the two say to each other from the other chat
+- **Step:** 10
+- **Doing:** More light in the woods at noon, with before and after pictures
+- **Next:** A last look at the live site and the handoff notes. Everything is pushed by 4:45 PM
+- **The live game:** The hunting rifle
 - **Stuck or broken:** Nothing
 - **Waiting on Chris:** Nothing right now
 
@@ -19,17 +19,17 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 All of them, with captions: [docs/pictures](pictures/README.md).
 
-![He sits on the seat now, with his head under the roof. Before, the bench went through him.](pictures/2026-12-30/1401-wes-in-the-truck.jpg)
+![New this afternoon, made by our own code: walnut, blued steel, a bolt. It holds four rounds and hits as far as you can see. The first one lies in an abandoned camp.](pictures/2026-12-30/1557-hunting-rifle.jpg)
 
-*2:01 PM, step 7: He sits on the seat now, with his head under the roof. Before, the bench went through him.*
+*3:57 PM, step 9: New this afternoon, made by our own code: walnut, blued steel, a bolt. It holds four rounds and hits as far as you can see. The first one lies in an abandoned camp.*
 
-![Night five. They tear the boards off one by one, and one is already looking in.](pictures/2026-12-30/1348-horde-at-the-window.jpg)
+![After each shot the right hand lets go of the stock and works the bolt: up, back, forward, down.](pictures/2026-12-30/1557-hunting-rifle-bolt.jpg)
 
-*1:48 PM, step 7: Night five. They tear the boards off one by one, and one is already looking in.*
+*3:57 PM, step 9: After each shot the right hand lets go of the stock and works the bolt: up, back, forward, down.*
 
-![Light a fire and Wes sits down beside it.](pictures/2026-12-30/1337-wes-by-the-fire.jpg)
+![Two deer on the bridge, 40 and 60 meters off, one round each. Nora is not pleased about the noise.](pictures/2026-12-30/1557-hunting-rifle-aim.jpg)
 
-*1:37 PM, step 7: Light a fire and Wes sits down beside it.*
+*3:57 PM, step 9: Two deer on the bridge, 40 and 60 meters off, one round each. Nora is not pleased about the noise.*
 
 ## Today's steps
 
@@ -50,6 +50,7 @@ What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
 
 **Dec 30, 2026**
 
+- **3:57 PM** The hunting rifle is live. Four rounds, a bolt your right hand works after each shot, sights that reach far, its own rounds and sounds. The first one lies with nine rounds in the chest of the abandoned camp south-east of town. Tried on deer at 40, 51 and 60 meters: one round each. All 1070 tests pass. Also measured: the small chip on Medium does 37 fps on Main Street and 19 in the deep woods, so Low is right for it. High on the small chip was left out, to have the time for the rifle.
 - **3:30 PM** Medium and High are measured on the strong chip. Medium is the best of both: 88 fps on Main Street and 62 in the deep woods. High: 62 and 33. The game measures this itself while you walk and steps down when High is too slow. The new steps 9 to 12 from Chris are in the plan, and the hunting rifle has begun.
 - **3:15 PM** The closing speed run on the small chip is done, seven stops, both ways of drawing. With everything new in it, the game is as fast or faster than this morning at every stop: 61 fps on average instead of 54, and the slow moments went from 24 to 30 fps. In the deep woods 51 instead of 43. In browsers without WebGPU 67 instead of 64. No errors.
 - **2:52 PM** Three more fixes, live: on High graphics the farthest shadows no longer draw every tree near you as well (3 million triangles less in the deep woods, same picture), eight lamps in a room make it bright instead of white, and a storage box only offers itself when you look at it. All 1019 tests pass. Now the closing speed run.
