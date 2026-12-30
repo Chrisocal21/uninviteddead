@@ -107,7 +107,7 @@ Put the weapon parts live, then go straight on to the roads. **A helper does eve
 - [ ] One horde, started from the Mods tab
 - [ ] The same start once more with `?gl&tier=low`, up to the first house you search
 
-**8. Hand it over.** Tests, build, the full speed run, then look at the live site. Write in the handoff notes, in under 10 lines: what is new, what was left out and why, whether it got faster, and the first three things to try tonight.
+**8. Hand it over.** Tests, build, the full speed run, then look at the live site. **Then Medium and High as well,** because Chris asked today how Low, Medium and High compare and nobody has measured it: `?tier=medium` and `?tier=high`, Main Street and Deep Woods, both ways of drawing, 8 rows in the speed log. The small chip will be slow on High, and that is a result too. Write in the handoff notes, in under 10 lines: what is new, what was left out and why, whether it got faster, and the first three things to try tonight.
 
 **If there is time left, in this order**
 
@@ -119,7 +119,7 @@ Put the weapon parts live, then go straight on to the roads. **A helper does eve
 6. Parked cars (`wip/cars`, M.3), on their branch.
 7. **Buildings that sit in the land** (`wip/buildings-in-land`, M.3). 8 tests fail. It goes on `main` only when every test passes, every door in both towns can be walked through, and an old save loads with its houses, boards and boxes in place. Otherwise it waits on its branch.
 
-**Not today:** anything new for building, traps and the maze, power, traders, more houses to go into, more towns, playing together.
+**Not today:** anything new for building, traps and the maze, power, traders, more houses to go into, more towns, playing together, world events.
 
 **What only Chris can decide stays open.** Put it under "Waiting on Chris" and go on. He will send the names for the two heroes. Until then Nora and Wes stay as they are.
 
@@ -355,6 +355,7 @@ Now one of the two heroes (H.23). Everything built here carries over to them.
 - [ ] A loot trip: is gone a while, brings things back. Built Dec 28, 2026, waiting for Chris: search what is near (cars, chests, rooms they can walk to, the dead on the ground), or go out for 1.5 to 5 game hours to the six nearest places nobody has searched. What they take is gone from those places. They can come back hurt or with nothing, **never dead (Chris, Dec 28, 2026: like the helper in Sons of the Forest)**. Rules in `friend/trips.ts`, tests in `tests/trips.test.ts`
 - [ ] Eats, drinks and heals from their own pack, like you do. Healing is built; food and water are not.
 - [ ] Jobs: garden and hunting. Fishing once there is fishing.
+- [ ] **Send them for a certain thing (Chris, Dec 30, 2026),** so two jobs get done at once: a crate, a place you mark on the map, something out of a box at home. What they can do already and what is missing is in [WORLD_EVENTS.md](WORLD_EVENTS.md).
 - **First step built Dec 28, 2026, merged:** a farmhand (Chris's own Meshy model, stand-in name Wes) stands by the bridge where a new game starts. Look at them and press G to ask them along. After that G has them wait or follow, and the wheel changes how they fight: stay out of it, fight only what comes for you (the usual), or go after any dead nearby. J does wait and come back from anywhere.
 - They have a hatchet, so they use no rounds. They step out of your way, crouch when you do, and get in on the passenger's side when the engine runs and the truck stands still. Left far behind, or with no way through, they walk to you out of sight and turn up nearby. A dot on the round map shows where they are.
 - The dead go for whichever of you is nearer. At no health they go down, never for good: G helps them up, or they get up alone after 50 seconds if none of the dead are close. Chris confirmed that they never die; the 50 seconds are Claude's.
@@ -983,6 +984,7 @@ Still in the yard. Do not start until Phase 0 passes.
 - [ ] 6.5 Host one early; full-clear bonus only, restart the five-night clock
 - [ ] 6.6 The first ten Open Houses, balanced by playing them
 - [ ] 6.7 Things that find you, and a dream to pick (not started): ten small events, one every 6 to 10 minutes at most, and six big projects for when the 23 goals are done.
+- [ ] 6.8 World events (Chris, Dec 30, 2026; a plan, not started): a helicopter drops supplies over a town, and the dead hear it too. Five kinds of crates, and a companion you can send for one. See [WORLD_EVENTS.md](WORLD_EVENTS.md).
 
 ## Phase 7: More ways to be a bad host
 
