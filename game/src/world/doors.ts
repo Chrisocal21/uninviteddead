@@ -9,7 +9,7 @@ export type Door = {
 };
 type Person = Pt & { y: number };
 /** How far off you can reach one, how thick it is, and how wide one leaf can be (m). */
-export const REACH = 2, LEAF = 0.06, WIDEST = 2;
+export const REACH = 2, LEAF = 0.06, WIDEST = 1.5;
 /** How far to the side of a doorway counts as standing before it. */
 const BEFORE = 0.9;
 const band = ({ d, out }: Door): [number, number] => (out < 0 ? [d, d + THICK] : [d - THICK, d]);

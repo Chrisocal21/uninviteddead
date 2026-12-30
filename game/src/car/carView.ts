@@ -1,5 +1,5 @@
 /** Puts the El Cajon in the world: how it sits on the ground, its doors, hood and tailgate swinging, and what is in its bed. */
-import { Group, type Object3D, type PerspectiveCamera } from 'three/webgpu';
+import { Group, Mesh, type Object3D, type PerspectiveCamera } from 'three/webgpu';
 import type { BedView } from './bedView';
 import { PANELS, SIZE, type Opened, type Panel, type Pose, type Sits } from './car';
 import { createCarModel } from './carModel';
@@ -8,7 +8,7 @@ import { SLOTS, type Fitted, type Rig } from './parts';
 import { partMesh } from './partsView';
 
 /** Seconds each takes to open, and how far off the car is still drawn (m). */
-const SWING: Record<Panel, number> = { hood: 0.7, left: 0.5, right: 0.5, tailgate: 0.45 }, FAR = 260;
+const SWING: Record<Panel, number> = { hood: 0.7, left: 0.5, right: 0.5, tailgate: 0.45 }, FAR = 260, /** Nobody sees its shadow from further than this. */ SHADED = 85;
 const ease = (k: number) => k * k * (3 - 2 * k);
 export type CarView = { object: Group; /** The middle of the steering wheel, for the driver's hands. */ steering: Object3D; triangles: number; place(p: Pose, at: Sits): void; /** The parts on it and what they carry. `as`: other parts, while you try them on. */ rig(r: Rig, as?: Fitted): void; /** As it drives: the body on its springs, the wheels and the steering wheel. */ drive(d: Drive): void; glow(head: number, tail: number): void; /** True while anything is still moving. */ update(dt: number, open: Opened, camera: PerspectiveCamera): boolean };
 /** Where things lie on the roof rack, and the animal on the hood (m). */
@@ -16,7 +16,7 @@ const ROOF = { y: 1.83, across: 0.4, along: 0.44, z: 0.1 }, HOOD = { /** Along t
 export function createCarView(bed: BedView, make: { bundle(i: number): Object3D; carcass(g: NonNullable<Rig['hood']>): Object3D }): CarView {
   const car = createCarModel(), object = new Group(), now: Record<Panel, number> = { hood: 0, left: 0, right: 0, tailgate: 0 };
   object.name = 'the El Cajon'; object.rotation.order = 'YXZ'; object.add(car.object); car.object.add(bed.object);
-  const fixed = new Group(), onLid = new Group(); let rigged = '';
+  const fixed = new Group(), onLid = new Group(); let rigged = '', shaded = true, since = 0;
   onLid.position.copy(car.lid.position).negate(); car.lid.add(onLid); car.object.add(fixed); // what is on the hood goes up with it
   const set: Record<Panel, (k: number) => void> = { hood: car.hood, left: (k) => car.door(1, k), right: (k) => car.door(-1, k), tailgate: car.tailgate };
   const place = (p: Pose, at: Sits) => { object.position.set(p.x, at.y, p.z); object.rotation.set(-Math.atan(at.ahead), p.yaw, Math.atan(at.across)); };
@@ -35,7 +35,8 @@ export function createCarView(bed: BedView, make: { bundle(i: number): Object3D;
       car.steering.rotation.z = -d.steer * 5;
     },
     update(dt, open, { position: c }) {
-      object.visible = Math.hypot(c.x - object.position.x, c.z - object.position.z) < FAR;
+      const far = Math.hypot(c.x - object.position.x, c.z - object.position.z); object.visible = far < FAR;
+      if ((since += dt) > 0.4 || far < SHADED !== shaded) { since = 0; shaded = far < SHADED; object.traverse((o) => { if (!(o instanceof Mesh)) return; o.userData.casts ??= o.castShadow; o.castShadow = shaded && o.userData.casts; }); } // now and then: things are put in and taken off
       let moving = false;
       for (const p of PANELS) {
         const to = Number(open[p]);

@@ -11,6 +11,7 @@ import { PLANT_KINDS, TREE_KINDS } from '../land/plants/species';
 import { INSTANCE_STRIDE, type Pt } from '../land/valley/types';
 import { LAYERS, pictureAt } from '../world/kit';
 import { ACROSS, TILT, onMap } from './rules';
+import { dull } from './rows';
 import { snap } from './snap';
 
 const SIZE = 1600, HALF = SIZE / 2, CELLS = 400, PAINT = 2560;
@@ -22,7 +23,7 @@ type RGB = [number, number, number];
 const GRASS: RGB = [98, 104, 66], WOODS: RGB = [50, 61, 41], ROCK: RGB = [112, 107, 98], SAND: RGB = [148, 137, 112], TALL: RGB = [128, 118, 76], SHALLOW: RGB = [74, 104, 108], DEEP: RGB = [38, 66, 74];
 /** One flat color for each building picture. */
 const FLAT: Record<(typeof LAYERS)[number], string> = {
-  brick: '#7d5548', paintbrick: '#bdb8ae', concrete: '#96928a', stucco: '#bdb8ae', siding: '#b3ab9b', cedar: '#80604a', shakes: '#7d7060', planks: '#806b54', boards: '#bdb8ae', tin: '#8a8078', steel: '#b8b6b0', block: '#bdb8ae', stone: '#a09b90', seam: '#bdb8ae', shutter: '#b8b6b0',
+  goods1: '#a09684', goods2: '#a09684', brick: '#7d5548', paintbrick: '#bdb8ae', concrete: '#96928a', stucco: '#bdb8ae', siding: '#b3ab9b', cedar: '#80604a', shakes: '#7d7060', planks: '#806b54', boards: '#bdb8ae', tin: '#8a8078', steel: '#b8b6b0', block: '#bdb8ae', stone: '#a09b90', seam: '#bdb8ae', shutter: '#b8b6b0',
   shingles: '#6f6d69', shingle: '#6a6259', bitumen: '#6b6966', paint: '#c2bbab', wood: '#77624c', plywood: '#a08a6c', plain: '#aaa498', panel: '#7a5a40', floor: '#7a5e46', checker: '#8a8780', tile: '#bdb8ae', lino: '#94805f', carpet: '#bdb8ae', ceiling: '#bdb8ae', cloth: '#bdb8ae', leather: '#bdb8ae',
   signs1: '#8a7a66', signs2: '#8a7a66', signs3: '#8a7a66', signs4: '#8a7a66', boards_: '#a89a80', papers: '#b3a88c', paper1: '#aaa498', paper2: '#aaa498', paper3: '#8f7a64',
 };
@@ -102,7 +103,7 @@ function trees({ data, valley }: Landscape): InstancedMesh[] {
 /** The town itself, in flat paint. The shapes are shared with the real one. */
 function built(town: Object3D): Mesh[] {
   const colors = LAYERS.map((l) => new Color(FLAT[l])), material = new MeshLambertNodeMaterial({ vertexColors: true, side: 2 });
-  const all: Object3D[] = []; town.traverse((o) => { if (o instanceof Mesh && !/trim|glass|door/.test(o.name)) all.push(o); });
+  const all: Object3D[] = []; town.traverse((o) => { if (o instanceof Mesh && !/trim|glass|door|furnished|flames|shade$/.test(o.name)) all.push(o); });
   return all.flatMap((o) => {
     const { geometry: from } = o as Mesh, layer = from.getAttribute('_layer'), tint = from.getAttribute('color'), g = new BufferGeometry();
     g.setAttribute('position', from.getAttribute('position').clone()); g.setAttribute('normal', from.getAttribute('normal').clone());
@@ -122,6 +123,7 @@ async function photograph(o: Landscape, town: Object3D): Promise<Picture> {
   sun.position.set(-800, 1000, 520); sun.castShadow = true;
   Object.assign(sun.shadow.camera, { left: -1180, right: 1180, top: 1180, bottom: -1180, near: 50, far: 3200 });
   sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 1.2;
+  sun.shadow.autoUpdate = false; sun.shadow.needsUpdate = true; // one shadow does for every piece
   scene.add(mesh, ...trees(o), ...built(town), sun, new HemisphereLight('#cfdbe6', '#5d5546', 1.7));
   const top = onMap(0, high + 40, -HALF).v, bottom = onMap(0, low, HALF).v, at: { u: number; v: number }[] = [], shots: OrthographicCamera[] = [];
   for (let v = top; v < bottom; v += side) for (let u = -HALF; u < HALF; u += side) {
@@ -130,7 +132,8 @@ async function photograph(o: Landscape, town: Object3D): Promise<Picture> {
     c.position.set(u + side / 2, rise * Math.cos(TILT) + 2500 * Math.sin(TILT), -rise * Math.sin(TILT) + 2500 * Math.cos(TILT));
     c.updateMatrixWorld(); shots.push(c); at.push({ u, v });
   }
-  const pictures = await snap(o.renderer, scene, shots, PIECE, PIECE), images = await Promise.all(pictures.map((p) => createImageBitmap(p)));
+  const pictures = await snap(o.renderer, scene, shots, PIECE, PIECE); for (const p of pictures) dull(p.data, 0.62, 0.86);
+  const images = await Promise.all(pictures.map((p) => createImageBitmap(p)));
   return { pieces: images.map((image, i) => ({ image, ...at[i] })), side, model: scene, ground: (x, z) => surface(o, x, z) };
 }
 

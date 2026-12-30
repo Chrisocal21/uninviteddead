@@ -49,7 +49,8 @@ export function alongRoad(road: Road, step: number): Pt[] {
 /** Distance from `p` to the segment a-b, and how far along it (0 to 1). */
 export function toSegment(x: number, z: number, a: Pt, b: Pt): { d: number; t: number } {
   const dx = b.x - a.x, dz = b.z - a.z, t = Math.min(1, Math.max(0, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
-  return { d: Math.hypot(x - a.x - dx * t, z - a.z - dz * t), t };
+  const ex = x - a.x - dx * t, ez = z - a.z - dz * t;
+  return { d: Math.sqrt(ex * ex + ez * ez), t };
 }
 
 /** Metres of bank a road leaves alone on each side of water: a bridge's job. */

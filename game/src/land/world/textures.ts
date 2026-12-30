@@ -4,8 +4,7 @@ import {
 } from 'three/webgpu';
 import { clamp, floor, int, ivec2, min, mix, texture, vec2 } from 'three/tsl';
 import type { Layout, Road, ValleyData } from '../valley/types';
-import { sdPolygon } from '../valley/geom';
-import { toSegment } from '../valley/generate/places';
+import { sdPolygon, toSegment2 } from '../valley/geom';
 import { RIVER_FAST, RIVER_SLOW } from '../valley/generate/carve';
 import { walkOutline, walkSections } from '../valley/walkway';
 import { grown } from '../../world/plots';
@@ -76,7 +75,7 @@ function roadTexture(layout: Layout): DataTexture | null {
   };
   for (const r of layout.roads) for (let i = 1; i < r.points.length; i++) {
     const a = r.points[i - 1], b = r.points[i], ch = r.kind === 'paved' ? 0 : 1, edge = r.half;
-    draw([a, b], edge + 8, ch, (x, z) => toSegment(x, z, a, b).d - edge);
+    draw([a, b], edge + 8, ch, (x, z) => Math.sqrt(toSegment2(x, z, a, b)) - edge);
   }
   for (const end of layout.bridgeEnds ?? []) {
     const at = (out: number, side: number) => ({ x: end.x + end.nx * out - end.nz * side, z: end.z + end.nz * out + end.nx * side });
@@ -130,7 +129,7 @@ function paint(layout: Layout, px: Uint8Array) {
     for (let i = 1; i < r.points.length; i++) {
       const a = r.points[i - 1], b = r.points[i], x1 = at(Math.max(a.x, b.x) + reach), z1 = at(Math.max(a.z, b.z) + reach);
       for (let iz = at(Math.min(a.z, b.z) - reach); iz <= z1; iz++) for (let ix = at(Math.min(a.x, b.x) - reach); ix <= x1; ix++) {
-        const x = -half + (ix + 0.5) * cell, z = -half + (iz + 0.5) * cell, { d } = toSegment(x, z, a, b);
+        const x = -half + (ix + 0.5) * cell, z = -half + (iz + 0.5) * cell, d = Math.sqrt(toSegment2(x, z, a, b));
         if (d < reach) f(iz * n + ix, d, (b.x - a.x) * (z - a.z) < (b.z - a.z) * (x - a.x) ? -1 : 1);
       }
     }

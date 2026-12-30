@@ -4,10 +4,10 @@
  * furniture, the dead and your own hands, takes its sky light from the grid. Nothing is added to or taken from the scene while playing, so no shader is made again.
  */
 import { ClampToEdgeWrapping, Color, Data3DTexture, HemisphereLight, HemisphereLightNode, LinearFilter, Node, RGBAFormat, UnsignedByteType, Vector4, type Material, type NodeBuilder, type Object3D, type WebGPURenderer } from 'three/webgpu';
-import { Break, Fn, If, Loop, clamp, context, float, int, max, min, mix, normalWorld, normalWorldGeometry, positionWorld, property, select, texture3D, uniform, uniformArray, vec2, vec3, vec4 } from 'three/tsl';
+import { Break, Fn, If, Loop, clamp, context, dot, float, int, max, min, mix, normalWorld, normalWorldGeometry, positionWorld, property, select, texture3D, uniform, uniformArray, vec2, vec3, vec4 } from 'three/tsl';
 
 /** The most rooms with light of their own at once, and the squares of a grid: across, in, and up. */
-export const SLOTS = 12;
+export const SLOTS = 12, GRID: readonly [number, number, number] = [96, 96, 3];
 export type RoomBox = { /** Its front left corner, and the way along its front. */ a: { x: number; z: number }; ux: number; uz: number; W: number; D: number; floor: number; ceiling: number };
 /** Walls this thick are left out of the grid (m), and how far off a surface the light is read. */
 const THICK = 0.22, LIFT = 0.12;
@@ -23,6 +23,21 @@ const sky = uniform(new Color(0.7, 0.85, 1)), sun = uniform(new Color(1, 0.9, 0.
 /** The sky's light on something that looks out at it, for whoever paints a room that is not there. */
 export const skyLight = sky as unknown as Node<'vec3'>;
 
+/** The most lamps of your own that light up what is round them at once. They throw no shadow, and cost nothing while none is lit. */
+export const LAMPS = 8;
+/** `far`: how far it reaches (m). `color`: how bright in red, green and blue. */
+export type LampLight = { x: number; y: number; z: number; far: number; color: readonly [number, number, number] };
+const lampSpots = Array.from({ length: LAMPS }, () => new Vector4(0, 0, 0, 1)), lampLooks = Array.from({ length: LAMPS }, () => new Vector4()), lampAt = uniformArray(lampSpots, 'vec4'), lampLook = uniformArray(lampLooks, 'vec4'), lampsLit = uniform(0, 'int');
+/** What the lamps near by throw on a surface. A little of it gets round to what faces half away, as it does in a room with light walls. */
+const lamplight = Fn(() => {
+  const sum = vec3(0).toVar();
+  Loop({ start: int(0), end: lampsLit as unknown as Node<'int'>, type: 'int', condition: '<' }, ({ i }: { i: Node<'int'> }) => {
+    const l = lampAt.element(i) as unknown as Node<'vec4'>, to = l.xyz.sub(positionWorld).toVar(), d2 = dot(to, to).toVar(), near = float(1).sub(d2.div(l.w.mul(l.w))).toVar();
+    If(near.greaterThan(0), () => { sum.addAssign((lampLook.element(i) as unknown as Node<'vec4'>).xyz.mul(clamp(dot(normalWorld, to).div(d2.sqrt().add(0.02)).mul(0.84).add(0.16), 0, 1)).mul(near.mul(near)).div(d2.add(0.4))); });
+  });
+  return sum;
+});
+
 /** The hemisphere light, with rooms. */
 export class RoomyLight extends HemisphereLight {}
 class RoomyLightNode extends HemisphereLightNode {
@@ -31,16 +46,16 @@ class RoomyLightNode extends HemisphereLightNode {
     const self = this as unknown as { colorNode: Node<'vec3'>; groundColorNode: Node<'vec3'>; lightDirectionNode: Node<'vec3'> }, n = normalWorld;
     const open = mix(self.groundColorNode, self.colorNode, n.dot(self.lightDirectionNode).mul(0.5).add(0.5));
     const from = room.yz, side = max(float(1).add(n.xz.dot(from).mul(1.15)).sub(from.length().mul(0.12)), 0.3), color = mix(sky as unknown as Node<'vec3'>, sun as unknown as Node<'vec3'>, room.w);
-    (builder.context as { irradiance: { addAssign(v: unknown): void } }).irradiance.addAssign(mix(open, color.mul(room.x).mul(side).mul(n.y.mul(0.13).add(0.9)), within));
+    (builder.context as { irradiance: { addAssign(v: unknown): void } }).irradiance.addAssign(mix(open, color.mul(room.x).mul(side).mul(n.y.mul(0.13).add(0.9)), within).add(lamplight()));
   }
 }
-/** What of the sky's picture reaches a surface: its glints as bright as the room, and none of its even light, which `RoomyLightNode` gives instead. */
-class RoomShareNode extends Node {
-  constructor() { super('float'); }
+/** What of the sky's picture reaches a surface. In a room: its glints, as bright as the room and with hardly any blue, for there it is the walls that shine on the floor; and none of its even light, which `RoomyLightNode` gives instead. */
+class RoomSkyNode extends Node {
+  constructor(private picture: Node<'vec3'>) { super('vec3'); }
   setup(builder: NodeBuilder): Node {
-    if (never(builder.material as Material)) return float(1) as unknown as Node;
+    const c = this.picture; if (never(builder.material as Material)) return c as unknown as Node;
     const level = (builder.context as { getTextureLevel?: (n: Node) => { isConstNode?: boolean } }).getTextureLevel?.(this);
-    return (level?.isConstNode ? float(1).sub(within) : mix(1, room.x.mul(0.85), within)) as unknown as Node;
+    return (level?.isConstNode ? c.mul(float(1).sub(within)) : mix(c, mix(c, vec3(1.06, 1, 0.85).mul(dot(c, vec3(0.2126, 0.7152, 0.0722))), 0.88).mul(room.x.mul(0.85)), within)) as unknown as Node;
   }
 }
 
@@ -49,10 +64,11 @@ export type Indoors = {
   /** Nothing in this slot. */ clear(slot: number): void;
   /** How much further your eyes have opened, 1 out in the open. */ eyes: number;
   /** The sky's light as it reaches a room, and the sun's. */ light(from: { sky: Color; hemi: number; env: number; sun: Color; stars: number }): void;
-  /** What the sky's picture is multiplied with. */ share: Node<'float'>;
+  /** Your lamps that are lit, the nearest first. */ lamps(list: readonly LampLight[]): void;
+  /** The sky's picture, with less of it in a room. */ sky(picture: Node<'vec3'>): Node<'vec3'>;
 };
 /** `grid`: squares across, in and up. */
-export function createIndoors(renderer: WebGPURenderer, grid: readonly [number, number, number] = [48, 48, 3]): Indoors {
+export function createIndoors(renderer: WebGPURenderer, grid = GRID): Indoors {
   const [nx, nd, ny] = grid, size = nx * nd * ny * 4, data = new Uint8Array(size * SLOTS), map = new Data3DTexture(data, nx, nd, ny * SLOTS), boxes = Array.from({ length: SLOTS * 2 }, () => new Vector4(0, 0, 1, 0)), all = uniformArray(boxes, 'vec4');
   map.format = RGBAFormat; map.type = UnsignedByteType; map.minFilter = map.magFilter = LinearFilter; map.wrapS = map.wrapT = map.wrapR = ClampToEdgeWrapping; map.unpackAlignment = 1; map.needsUpdate = true;
   const boxAt = (i: Node<'int'>) => [all.element(i.mul(2)) as unknown as Node<'vec4'>, all.element(i.mul(2).add(1)) as unknown as Node<'vec4'>] as const;
@@ -81,13 +97,14 @@ export function createIndoors(renderer: WebGPURenderer, grid: readonly [number, 
   (renderer.library as unknown as { addLight(node: unknown, light: unknown): void }).addLight(RoomyLightNode, RoomyLight);
   const tint = new Color();
   return {
-    eyes: 1, share: new RoomShareNode() as unknown as Node<'float'>,
+    eyes: 1, sky: (picture) => new RoomSkyNode(picture) as unknown as Node<'vec3'>,
     put(slot, { a, ux, uz, W, D, floor, ceiling }, cells) { data.set(cells, slot * size); boxes[slot * 2].set(a.x, a.z, ux, uz); boxes[slot * 2 + 1].set(W, D, floor, ceiling); map.needsUpdate = true; },
     clear(slot) { boxes[slot * 2 + 1].set(-9, -9, 0, 0); },
+    lamps(list) { const n = Math.min(LAMPS, list.length); lampsLit.value = n; for (let i = 0; i < n; i++) { const l = list[i]; lampSpots[i].set(l.x, l.y, l.z, l.far); lampLooks[i].set(l.color[0], l.color[1], l.color[2], 0); } },
     light({ sky: s, hemi, env, sun: k, stars }) {
-      const lum = (c: Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; tint.copy(s).multiplyScalar(hemi + env * 2.2); const l = lum(tint), plain = 0.72 - 0.35 * stars;
+      const lum = (c: Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; tint.copy(s).multiplyScalar(hemi + env * 2.2); const l = lum(tint), plain = 0.86 - 0.46 * stars;
       // walls and floors have taken most of the blue out of it by the time it is all over the room
-      sky.value.setRGB(tint.r + (l * 1.07 - tint.r) * plain, tint.g + (l - tint.g) * plain, tint.b + (l * 0.84 - tint.b) * plain);
+      sky.value.setRGB(tint.r + (l * 1.09 - tint.r) * plain, tint.g + (l - tint.g) * plain, tint.b + (l * 0.8 - tint.b) * plain);
       const w = lum(k) || 1; sun.value.setRGB((k.r / w) * l * 1.12, (k.g / w) * l * 0.98, (k.b / w) * l * 0.7);
     },
   };

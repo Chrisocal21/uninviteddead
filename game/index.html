@@ -12,6 +12,7 @@
     <div id="place"></div>
     <div id="hurt"></div>
     <div id="dot" hidden><i></i><i></i><i></i><i></i></div>
+    <div id="work" hidden></div>
     <div id="hud" hidden></div>
     <div id="sleep"></div>
     <div id="wires" role="group" hidden></div>
@@ -19,6 +20,7 @@
     <div id="build" role="group" aria-label="Building" hidden></div>
     <p id="tips" aria-hidden="true"></p>
     <div id="book" role="dialog" aria-label="Build menu" hidden></div>
+    <div id="orders" aria-hidden="true"></div>
     <div id="hint" role="status"></div>
     <div id="lens" hidden></div>
     <div id="phone" role="dialog" aria-label="Your phone" hidden></div>
@@ -45,7 +47,7 @@
         <div id="mate" hidden></div>
         <div id="tools" hidden></div>
         <div id="settings" hidden>
-          <div class="ways"><label>Graphics <select id="graphics"><option value="auto">Auto</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label></div>
+          <div class="ways"><label>Graphics <select id="graphics"><option value="auto">Auto</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label><label hidden>Compatibility mode <select id="safe" title="For a broken picture or a game that will not start. A little slower."><option value="off">Off</option><option value="on">On</option></select></label></div>
           <p id="later" class="note" role="status"></p>
           <p id="chips"></p>
         </div>
@@ -67,6 +69,12 @@
         </div>
       </section>
     </div>
+    <script>
+      // a browser too old to read the game says so, instead of loading for ever
+      function tooOld() { document.getElementById('say').textContent = 'This browser is too old for Uninvited Dead. Update it, or use a new Chrome, Edge, Firefox or Safari.'; }
+      window.addEventListener('error', function (e) { if (/SyntaxError/.test(e.message)) tooOld(); });
+    </script>
+    <script nomodule>tooOld();</script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

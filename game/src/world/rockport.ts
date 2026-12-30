@@ -28,12 +28,13 @@ const buildings = trace(data.buildings.map((b) => ({ ...b, points: pts(b.points)
 const plots = buildings.map((b, i) => plotOf(b, b.id, roads, outlines.filter((_, k) => k !== i))), open = OPEN_AT.map(({ x, z, plan }) => ({ plot: plotAt(plots, x, z), plan }));
 seatAll(plots, buildings, ground.rockport, surveyData.roofs, (i) => open.some((o) => o.plot === i));
 const walks = paving(plots, roads);
-const clutter = clutterOf(plots, roads, bridges.map(under), VIEWS.map((v) => ({ x: v.pos.x, z: v.pos.z, r: 4 })), open.map((o) => backOf(plots, o)), walks);
+const trades = tradesOf(plots, [], 1892), garages = [...trades].flatMap(([i, t]) => (t === 'auto' || t === 'gas' || t === 'saws' ? [i] : []));
+const clutter = clutterOf(plots, roads, bridges.map(under), VIEWS.map((v) => ({ x: v.pos.x, z: v.pos.z, r: 4 })), open.map((o) => backOf(plots, o)), walks, new Set(garages));
 const lots = [...TOWN_LOTS.rockport, ...(clutter.parking ?? [])];
 
 export const AREA: Area = {
   kit: [],
-  plots, bridges, open, clutter, trades: tradesOf(plots, [], 1892),
+  plots, bridges, open, clutter, trades,
   layout: {
     ...REAL, real: { base: '/assets/map/rockport/', version: 1, river: data.river as [number, number, number][] }, seed: 40177,
     roads, walks, lots, bridgeEnds: bridges.flatMap(bridgeEnds), pads: plots.map((q) => padOf(q, walks)), clear: [...outlines, ...bridges.map(under), ...lots], viewpoints: VIEWS,

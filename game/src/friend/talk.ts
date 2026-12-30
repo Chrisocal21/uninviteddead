@@ -1,9 +1,11 @@
 /** What the companion's page says they are doing, and telling a tap from a hold. Pure rules, no page. */
 import type { Order } from './companion';
+import type { Stance } from './post';
+import { TASKS, type Task } from './tasks';
 import { WANTS, type Trip } from './trips';
 
-export type Now = { order: Order; down: boolean; /** Sitting in the truck with you. */ aboard: boolean; /** Walking to you, out of sight. */ trek: boolean; trip: Trip | null; /** When they mean to be back, in words. */ back: string; /** Searching what is near. */ looking: boolean; /** Going through one they killed. */ robbing: boolean };
-export const doing = (s: Now): string => (s.down ? 'Down, needs your help' : s.trip ? `Out looking for ${s.trip.want ? WANTS[s.trip.want].name.replace(/^A /, 'a ').toLowerCase() : 'supplies'}, back about ${s.back}` : s.aboard ? 'Riding with you' : s.trek ? 'On the way to you' : s.looking ? 'Searching near here' : s.robbing ? 'Going through a body' : s.order === 'follow' ? 'Following you' : 'Waiting');
+export type Now = { order: Order; down: boolean; /** Sitting in the truck with you. */ aboard: boolean; /** Walking to you, out of sight. */ trek: boolean; trip: Trip | null; /** When they mean to be back, in words. */ back: string; /** What they do near here. */ task: Task | null; /** Going through one they killed. */ robbing: boolean; /** On their way to you with something. */ brings?: boolean; stance?: Stance };
+export const doing = (s: Now): string => (s.down ? 'Down, needs your help' : s.trip ? `Out looking for ${s.trip.want ? WANTS[s.trip.want].name.replace(/^A /, 'a ').toLowerCase() : 'supplies'}, back about ${s.back}` : s.aboard ? 'Riding with you' : s.trek ? 'On the way to you' : s.task ? TASKS[s.task].doing : s.robbing ? 'Going through a body' : s.brings ? 'Bringing you something' : s.order === 'wait' ? 'Waiting' : s.stance === 'apart' ? 'On the lookout' : s.stance === 'back' ? 'Covering your back' : 'Following you');
 
 /** A key that does one thing when tapped and another when held. */
 export class Hold<K> {

@@ -20,7 +20,9 @@ import {
   int, max, mix, normalGeometry, positionGeometry, positionWorld, pow, screenCoordinate, select, texture, uniform, uniformArray, uv, varying,
   vec2, vec3, vec4,
 } from 'three/tsl';
+import { compileTogether } from '../render/compile';
 import { probe } from '../render/probe';
+import { bottomUp } from '../render/renderer';
 import type { WorldQuality } from '../world/quality';
 import { GPU_STRIDE, MID_VARIANTS, collectInstances } from '../world/tiles';
 import type { TileData, ValleyData } from '../valley/types';
@@ -118,8 +120,10 @@ export function packImpostors(tiles: readonly TileData[], density: readonly numb
 /** The baked atlases: colour (sRGB-encoded, premultiplied by coverage) and normal (half size), and each row's quad. */
 export type ImpostorBake = {
   albedo: Texture; normal: Texture; frames: ViewFrame[]; size: number;
-  /** Milliseconds the bake took, and the atlases' GPU memory (bytes, with their mips). */
-  ms: number; bytes: number;
+  /** The pictures are in (they are clear until then), and how many milliseconds that took. */
+  done: Promise<number>;
+  /** The atlases' GPU memory (with their mips). */
+  bytes: number;
   dispose(): void;
 };
 
@@ -149,8 +153,11 @@ function bakeGeometries(model: PlantModelSet[number], age: number) {
  * Bake the impostor atlases (see the top of this file): `size` px per view (`WorldQuality.impostorSize`), so the colour
  * atlas is `8·size × 15·size` and the normal atlas half that. Each model is drawn with its kind's plant materials' own
  * colour and leaf cut (unlit, unswayed) and its geometry normals, one view at a time into a small target, then copied in.
+ *
+ * It returns at once, with the atlases still clear, and fills them as soon as the graphics chip has built the shaders for it
+ * (`done`): the rest of the world goes up in the meantime. Nothing it changes on the renderer is left so across a wait.
  */
-export async function bakeImpostors(renderer: WebGPURenderer, models: PlantModelSet, materials: PlantMaterials, size: number): Promise<ImpostorBake> {
+export function bakeImpostors(renderer: WebGPURenderer, models: PlantModelSet, materials: PlantMaterials, size: number): ImpostorBake {
   const t0 = performance.now();
   const V = IMPOSTOR_VIEWS, R = IMPOSTOR_ROWS, ns = size / 2;
   const atlas = (w: number, h: number) => {
@@ -192,19 +199,16 @@ export async function bakeImpostors(renderer: WebGPURenderer, models: PlantModel
     rows.push({ meshes, mats, frame: viewFrame(model.lods[0].positions) });
   }
 
-  const clear = renderer.getClearColor(new Color()), alpha = renderer.getClearAlpha(), target = renderer.getRenderTarget();
-  renderer.setClearColor(0x000000, 0);
-  try {
-    // compile every bake pipeline at once (in parallel), for the targets' formats
-    for (const [p, rt] of [[0, rtA], [1, rtN]] as const) {
-      const all = rows.flatMap((r) => r.meshes.map((m, i) => { const c = m.clone(); c.material = r.mats[i][p]; return c; }));
-      scene.add(...all);
-      renderer.setRenderTarget(rt);
-      await renderer.compileAsync(scene, cam);
-      scene.remove(...all);
-    }
+  /** Compile every bake pipeline side by side, for the targets' formats. */
+  const compile = () => Promise.all(([[0, rtA], [1, rtN]] as const).map(([p, rt]) => {
+    const all = new Scene(), was = renderer.getRenderTarget();
+    all.add(...rows.flatMap((r) => r.meshes.map((m, i) => { const c = m.clone(); c.material = r.mats[i][p]; c.frustumCulled = false; return c; })));
+    renderer.setRenderTarget(rt); // three takes the target before it first waits
+    try { return compileTogether(renderer, all, cam); } finally { renderer.setRenderTarget(was); }
+  }));
+  const draw = () => {
     const ce = Math.cos(BAKE_ELEVATION), se = Math.sin(BAKE_ELEVATION);
-    const at = new Vector2();
+    const at = new Vector2(), down = bottomUp(renderer); // three turns the whole atlas over when it reads it there, so the rows go in from the other end
     rows.forEach((row, r) => {
       const { halfWidth: w, bottom, top } = row.frame, far = 4 * (w + top);
       cam.left = -w; cam.right = w; cam.bottom = bottom * ce; cam.top = top * ce; // the frame's heights back in the tilted view
@@ -222,33 +226,39 @@ export async function bakeImpostors(renderer: WebGPURenderer, models: PlantModel
           renderer.setRenderTarget(rt);
           renderer.render(scene, cam);
           dst.texture.generateMipmaps = r === R - 1 && v === V - 1; // the last copy makes the mips
-          renderer.copyTextureToTexture(rt.texture, dst.texture, null, at.set(v * s, r * s));
+          renderer.copyTextureToTexture(rt.texture, dst.texture, null, at.set(v * s, (down ? R - 1 - r : r) * s));
         }
       }
       scene.remove(...row.meshes);
     });
-  } catch (e) {
-    atlasA.dispose();
-    atlasN.dispose();
-    throw e;
-  } finally {
-    renderer.setRenderTarget(target);
-    renderer.setClearColor(clear, alpha);
-    for (const row of rows) for (const m of row.meshes) m.geometry.dispose();
-    for (const [a, n] of bakeMats.values()) { a.dispose(); n.dispose(); }
-    rtA.dispose();
-    rtN.dispose();
-  }
-  // the last copy made the mips (three r186's copyTextureToTexture honours `generateMipmaps`); without them the far forest shimmers
-  if (import.meta.env.DEV) {
+  };
+  const fill = async () => {
+    try {
+      await compile();
+      const clear = renderer.getClearColor(new Color()), alpha = renderer.getClearAlpha(), target = renderer.getRenderTarget();
+      renderer.setClearColor(0x000000, 0);
+      try { draw(); } finally { renderer.setRenderTarget(target); renderer.setClearColor(clear, alpha); }
+    } finally {
+      for (const row of rows) for (const m of row.meshes) m.geometry.dispose();
+      for (const [a, n] of bakeMats.values()) { a.dispose(); n.dispose(); }
+      rtA.dispose();
+      rtN.dispose();
+    }
+    // the last copy made the mips (three r186's copyTextureToTexture honours `generateMipmaps`); without them the far forest shimmers
+    if (import.meta.env.DEV) checkMips();
+    return performance.now() - t0;
+  };
+  const checkMips = () => {
     const backend = renderer.backend as unknown as { get(t: Texture): { texture?: { mipLevelCount?: number } }; copyTextureToTexture?: unknown };
     const levels = backend.get(atlasA.texture).texture?.mipLevelCount; // WebGPU only
     const makesMips = String(backend.copyTextureToTexture).includes('generateMipmaps');
     if (levels !== undefined) probe(levels > 1 && makesMips, `the impostor atlas has ${levels} mip level(s) and the copy ${makesMips ? 'does' : 'does not'} make mips, so the far forest may shimmer (impostor.ts)`);
-  }
+  };
+  const done = fill();
+  done.catch(() => {}); // told by whoever waits for it
   const bytes = Math.round((size * V * size * R + ns * V * ns * R) * 4 * (4 / 3));
   return {
-    albedo: atlasA.texture, normal: atlasN.texture, frames: rows.map((r) => r.frame), size, ms: performance.now() - t0, bytes,
+    albedo: atlasA.texture, normal: atlasN.texture, frames: rows.map((r) => r.frame), size, done, bytes,
     dispose() { atlasA.dispose(); atlasN.dispose(); },
   };
 }

@@ -56,6 +56,10 @@ export const DEEDS = {
   phone: { long: 1, does: 0, aside: 1, shows: [0.02, 0.98], keys: [[0.4, -0.1, -0.12, -0.36, 0.5, -0.2, 1.4, 'loose'], [0.6, -0.1, -0.12, -0.36, 0.5, -0.2, 1.4, 'loose']] },
   /** A felled trunk, with the hatchet. The right hand does this one: see `blowsAt`. */
   chop: { long: 2.7, does: 0.9, low: false, aside: 0, keys: [] },
+  /** A tool at work on a bolt: between 0.3 and 0.7 it pulls and goes back, for as long as it takes (`toil`). */
+  wrench: { long: 1.6, does: 0, aside: 0.9, shows: [0.02, 0.98], keys: [[0.3, -0.05, -0.13, -0.54, -0.2, -0.1, 0.5, 'fist', 0.55], [0.5, -0.05, -0.17, -0.52, -0.25, -0.1, 0.5, 'fist', 1], [0.7, -0.06, -0.22, -0.48, -0.3, -0.1, 0.5, 'fist', 1.5]] },
+  /** A knife through cloth, drawn back and pushed on in the same way. */
+  saw: { long: 1.6, does: 0, aside: 0.9, shows: [0.02, 0.98], keys: [[0.3, 0, -0.18, -0.6, -0.3, -0.1, 0.4, 'fist', 1.35], [0.5, -0.02, -0.18, -0.53, -0.3, -0.1, 0.4, 'fist', 1.5], [0.7, -0.04, -0.19, -0.45, -0.3, -0.1, 0.4, 'fist', 1.65]] },
 } as const satisfies Record<string, Doing>;
 export type Deed = keyof typeof DEEDS;
 export const DEED_IDS = Object.keys(DEEDS) as Deed[];
@@ -75,6 +79,8 @@ export function reachAt(how: Deed, k: number): Reach {
 }
 /** How much of the body is in it: 0 as it begins and ends. */
 export const muchAt = (k: number) => { const e = (v: number) => { const x = Math.min(1, Math.max(0, v)); return x * x * (3 - 2 * x); }; return e(k * 6) * e((1 - k) * 5); };
+/** Back and forth between those two, slowly one way and quicker back. `t`: how many times so far. */
+export function toil(t: number): number { const x = ((t % 1) + 1) % 1, e = (v: number) => v * v * (3 - 2 * v); return 0.3 + 0.4 * (x < 0.62 ? e(x / 0.62) : 1 - e((x - 0.62) / 0.38)); }
 /** Three blows on a trunk: which one this is, how far through it, and null between them. */
 export function blowsAt(k: number, times = 3): { n: number; k: number } { const t = Math.min(0.9999, Math.max(0, k)) * times; return { n: Math.floor(t), k: t % 1 }; }
 

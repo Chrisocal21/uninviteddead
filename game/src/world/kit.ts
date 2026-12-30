@@ -3,11 +3,15 @@
  * From Open Most Days (`game/src/world/kit.ts`), with only the layers this game uses, and for each corner how high it is, how far under the top of its wall, and whether it is indoors.
  */
 import { BufferAttribute, BufferGeometry } from 'three/webgpu';
+import props from './props.json';
 
-/** The order the pictures are stacked in. The photos (`tools/assets/walls.py`) come first, then the pictures we painted (`tools/assets/signs.py`). */
+/** The order the pictures are stacked in. The photos (`tools/assets/walls.py`) come first, then the pictures we painted (`tools/assets/signs.py`, `goods.py`). */
 export const PHOTOS = ['brick', 'paintbrick', 'concrete', 'stucco', 'siding', 'cedar', 'shakes', 'planks', 'boards', 'tin', 'steel', 'block', 'stone', 'seam', 'shutter', 'shingles', 'shingle', 'bitumen', 'paint', 'wood', 'plywood', 'plain', 'panel', 'floor', 'checker', 'tile', 'lino', 'carpet', 'ceiling', 'cloth', 'leather'] as const;
-export const PAINTINGS = ['signs1', 'signs2', 'signs3', 'signs4', 'boards_', 'papers', 'paper1', 'paper2', 'paper3'] as const;
-export const LAYERS = [...PHOTOS, ...PAINTINGS] as const;
+export const PAINTINGS = ['signs1', 'signs2', 'signs3', 'signs4', 'boards_', 'papers', 'paper1', 'paper2', 'paper3', 'goods1', 'goods2'] as const;
+/** The pictures of the things that stand about (`things.ts`, `tools/assets/props.py`). */
+export const SHEETS = Array.from({ length: props.sheets }, (_, i) => `props${i + 1}` as const);
+export const LAYERS: readonly ((typeof PHOTOS)[number] | (typeof PAINTINGS)[number] | (typeof SHEETS)[number])[] = [...PHOTOS, ...PAINTINGS, ...SHEETS];
+const FIRST_SHEET = PHOTOS.length + PAINTINGS.length;
 /** Kinds that are one of the photos in a color of their own. */
 const PAINTED = {
   trim: ['paint', [0.93, 0.93, 0.93]], house_trim: ['paint', [1, 1, 1]], door: ['paint', [0.25, 0.149, 0.155]], green: ['boards', [0.093, 0.16, 0.117]], house_roof: ['seam', [0.162, 0.182, 0.2]], asphalt: ['shingles', [0.91, 1, 1]],
@@ -20,7 +24,9 @@ const SPAN: Record<(typeof PHOTOS)[number], number> = {
 };
 /** `span`: metres across one repeat, when it is not the usual. */
 export type Look = { layer: Layer; tint?: [number, number, number]; rough?: number; span?: number };
-type V = [number, number, number];
+export type V = [number, number, number];
+/** Something with a shape and pictures of its own: `n` corners as parts of its box (`lo`, and `by` for each of 65535 steps), which sheet each is on, and how much of the sky it sees (255: all of it). */
+export type Shape = { n: number; pos: Uint16Array; uv: Uint16Array; idx: Uint16Array; nor: Int8Array; sheet: Uint8Array; shade: Uint8Array; lo: V; by: V };
 /** Which photo a kind is, and the color it is washed in. */
 export function photoOf(layer: Layer): { index: number; wash: readonly [number, number, number] } { const p = (PAINTED as Record<string, readonly [string, readonly [number, number, number]]>)[layer]; return { index: LAYERS.indexOf((p ? p[0] : layer) as (typeof LAYERS)[number]), wash: p ? p[1] : [1, 1, 1] }; }
 
@@ -44,6 +50,9 @@ export const PACK = { pictures: 65535 / 256, low: -16, tall: 80, under: OPEN } a
 /** The picture a corner has, from the first number of `_layer`. */
 export const pictureAt = (part: number) => Math.round(part * PACK.pictures);
 
+/** Takes a stretch out of a finished mesh: its triangles shrink to nothing, and nothing else is drawn again. */
+export function blank(g: BufferGeometry, from: number, to: number) { const i = g.index!; if (to <= from) return; i.array.fill(i.array[from], from, to); i.needsUpdate = true; }
+
 export class Kit {
   /** Corners and thirds of triangles so far, and the packed numbers: they grow by themselves. */
   private n = 0; private m = 0;
@@ -62,6 +71,8 @@ export class Kit {
   /** The same frame, this much higher. */
   lift(by: number): this { this.oy += by; const g = this.ground; if (g) this.ground = (x) => g(x) - by; if (this.top !== null) this.top -= by; return this; }
   get triangles() { return this.m / 3; }
+  /** Corners of triangles so far: what is drawn between two of these can be taken out of the finished mesh again (`blank`). */
+  get thirds() { return this.m; }
   /** Corners so far. */
   get points() { return this.n; }
 
@@ -78,13 +89,18 @@ export class Kit {
   private three(a: number, b: number, c: number) { if (this.m + 3 > this.idx.length) this.idx = twice(this.idx); this.idx[this.m++] = a; this.idx[this.m++] = b; this.idx[this.m++] = c; }
   private turned(n: V): V { return this.riseX || this.riseZ ? unit([n[0] - n[1] * this.riseX, n[1], n[2] - n[1] * this.riseZ]) : n; }
 
-  /** A flat face; corners anticlockwise from outside. `u` runs from the first corner to the second. The picture starts at `from`, so pieces of one wall that share it line up. Bricks and boards on an upright wall are counted from the floor, so they run on round a corner. */
-  face(points: V[], look: Look, from: V = points[0]): this {
-    const { index, wash } = photoOf(look.layer), k = look.span ?? SPAN[LAYERS[index] as keyof typeof SPAN] ?? 0.95, [a, b] = points, ux = unit(sub(b, a)), n = unit(cross(sub(b, a), sub(points[points.length - 1], a))), vx = cross(n, ux);
-    const t = look.tint ?? [1, 1, 1], tint = t.map((v, i) => v * wash[i]) as V, base = this.points, shift = (from[0] * 0.37 + from[2] * 0.61 + from[1] * 0.13) % 1, wall = Math.abs(n[1]) < 0.02 && Math.abs(ux[1]) < 0.02, way = this.turned(n);
-    for (const p of points) {
-      const d = sub(p, from);
-      this.corner(p, way, (d[0] * ux[0] + d[1] * ux[1] + d[2] * ux[2]) / k + shift, wall ? (p[1] * Math.sign(vx[1])) / k : (d[0] * vx[0] + d[1] * vx[1] + d[2] * vx[2]) / k + shift, index, tint, look.rough ?? 0.92);
+  /**
+   * What is drawn now is thin and fixed to a wall that faces +z: a molding, a picture frame. The light in a room is kept in squares, and one that lies in a wall has the light of
+   * the darker room beside it. The edges of such things lean into the room, as if they were softly rounded, so they are lit by it and not by the wall.
+   */
+  thin = false;
+  /** A flat face; corners anticlockwise from outside. `u` runs from the first corner to the second. The picture starts at `from`, so pieces of one wall that share it line up. Bricks and boards on an upright wall are counted from the floor, so they run on round a corner. `facing`: say which way it looks if the first, second and last corner are in one line; or one for each corner, for something that is round. */
+  face(points: V[], look: Look, from: V = points[0], facing?: V | V[]): this {
+    const { index, wash } = photoOf(look.layer), k = look.span ?? SPAN[LAYERS[index] as keyof typeof SPAN] ?? 0.95, [a, b] = points, ux = unit(sub(b, a)), round = Array.isArray(facing?.[0]) ? (facing as V[]) : null, n = round ? round[0] : (facing as V | undefined) ?? unit(cross(sub(b, a), sub(points[points.length - 1], a))), vx = cross(n, ux);
+    const t = look.tint ?? [1, 1, 1], tint = t.map((v, i) => v * wash[i]) as V, base = this.points, shift = (from[0] * 0.37 + from[2] * 0.61 + from[1] * 0.13) % 1, wall = Math.abs(n[1]) < 0.02 && Math.abs(ux[1]) < 0.02, way = this.turned(this.thin && Math.abs(n[2]) < 0.3 ? unit([n[0], n[1], 0.9]) : n);
+    for (let i = 0; i < points.length; i++) {
+      const p = points[i], d = sub(p, from);
+      this.corner(p, round ? this.turned(round[i]) : way, (d[0] * ux[0] + d[1] * ux[1] + d[2] * ux[2]) / k + shift, wall ? (p[1] * Math.sign(vx[1])) / k : (d[0] * vx[0] + d[1] * vx[1] + d[2] * vx[2]) / k + shift, index, tint, look.rough ?? 0.92);
     }
     for (let i = 2; i < points.length; i++) this.three(base, base + i - 1, base + i);
     return this;
@@ -97,20 +113,21 @@ export class Kit {
     this.three(base, base + 1, base + 2); this.three(base, base + 2, base + 3); return this;
   }
 
-  /** A squared timber or slab from `a` to `b`: `w` across, `h` tall (measured square to it), its middle on the line. */
-  beam(a: V, b: V, w: number, h: number, look: Look, up: V = [0, 1, 0]): this {
+  /** A squared timber or slab from `a` to `b`: `w` across, `h` tall (measured square to it), its middle on the line. `cut`: its two ends can be seen; thin ones have none otherwise. */
+  beam(a: V, b: V, w: number, h: number, look: Look, up: V = [0, 1, 0], cut = w * h >= TINY): this {
     const d = unit(sub(b, a)), r = unit(cross(d, Math.abs(d[0] * up[0] + d[1] * up[1] + d[2] * up[2]) > 0.99 ? [1, 0, 0] : up)), u = cross(r, d);
     const q = (e: V, i: number, j: number): V => [0, 1, 2].map((k) => e[k] + r[k] * i * (w / 2) + u[k] * j * (h / 2)) as V;
     this.face([q(a, 1, -1), q(b, 1, -1), q(b, 1, 1), q(a, 1, 1)], look).face([q(b, -1, -1), q(a, -1, -1), q(a, -1, 1), q(b, -1, 1)], look);
     this.face([q(a, 1, 1), q(b, 1, 1), q(b, -1, 1), q(a, -1, 1)], look).face([q(b, 1, -1), q(a, 1, -1), q(a, -1, -1), q(b, -1, -1)], look);
-    return w * h < TINY ? this : this.face([q(a, -1, -1), q(a, 1, -1), q(a, 1, 1), q(a, -1, 1)], look).face([q(b, 1, -1), q(b, -1, -1), q(b, -1, 1), q(b, 1, 1)], look);
+    return !cut ? this : this.face([q(a, -1, -1), q(a, 1, -1), q(a, 1, 1), q(a, -1, 1)], look).face([q(b, 1, -1), q(b, -1, -1), q(b, -1, 1), q(b, 1, 1)], look);
   }
 
   /** A board on a wall (the wall faces +z): its front and its four edges. */
   slab(x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, look: Look): this {
-    const t = z1 - z0; this.face([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], look);
+    const t = z1 - z0, was = this.thin; this.face([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], look); if (this.indoors && t < 0.08 && z0 < 0.03) this.thin = true;
     if ((x1 - x0) * t > TINY) this.face([[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]], look).face([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], look);
-    return (y1 - y0) * t < TINY ? this : this.face([[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], look).face([[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], look);
+    if ((y1 - y0) * t >= TINY) this.face([[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], look).face([[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], look);
+    this.thin = was; return this;
   }
 
   /** A box standing on `y`, centred on (x, z). */
@@ -118,9 +135,28 @@ export class Kit {
     return w >= d ? this.beam([x - w / 2, y + h / 2, z], [x + w / 2, y + h / 2, z], d, h, look) : this.beam([x, y + h / 2, z - d / 2], [x, y + h / 2, z + d / 2], w, h, look);
   }
 
+  /** Something made elsewhere (`things.ts`) at (x, y, z), turned by `yaw`, as big as it is times `size`. `lean`: tipped forward (radians). */
+  thing(s: Shape, x: number, y: number, z: number, yaw = 0, size: number | V = 1, tint: V = [1, 1, 1], rough = 0.92, lean = 0): this {
+    const [kx, ky, kz] = typeof size === 'number' ? [size, size, size] : size, c = Math.cos(yaw), t = Math.sin(yaw), cl = Math.cos(lean), sl = Math.sin(lean), base = this.n, { pos, nor, uv, idx, sheet, shade, lo, by } = s, paint: V = [0, 0, 0];
+    for (let i = 0; i < s.n; i++) {
+      const a = i * 3, px = (lo[0] + pos[a] * by[0]) * kx, h = (lo[1] + pos[a + 1] * by[1]) * ky, q = (lo[2] + pos[a + 2] * by[2]) * kz, py = h * cl - q * sl, pz = h * sl + q * cl;
+      const l = Math.hypot(nor[a] / kx, nor[a + 1] / ky, nor[a + 2] / kz) || 1, nx = nor[a] / kx / l, m = nor[a + 1] / ky / l, o = nor[a + 2] / kz / l, ny = m * cl - o * sl, nz = m * sl + o * cl, open = shade[i] / 255; for (let j = 0; j < 3; j++) paint[j] = tint[j] * open;
+      this.corner([x + px * c + pz * t, y + py, z - px * t + pz * c], [nx * c + nz * t, ny, nz * c - nx * t], (uv[i * 2] / 65535) * 3 - 1, (uv[i * 2 + 1] / 65535) * 3 - 1, FIRST_SHEET + sheet[i], paint, rough);
+    }
+    for (let i = 0; i < idx.length; i += 3) this.three(base + idx[i], base + idx[i + 1], base + idx[i + 2]);
+    return this;
+  }
+
   /** A post, square, from the ground up. */
   post(x: number, y: number, z: number, t: number, h: number, look: Look): this { return this.beam([x, y, z], [x, y + h, z], t, t, look, [0, 0, 1]); }
 
+  /** Only the shapes of all of them, for one shadow (`shade.ts`). `starts` gets where each begins in it: corners, and thirds of triangles. */
+  static shapes(all: Kit[], starts: Map<Kit, [points: number, thirds: number]>): BufferGeometry {
+    let n = 0, m = 0; for (const k of all) { starts.set(k, [n, m]); n += k.n; m += k.m; }
+    const g = new BufferGeometry(), pos = new Float32Array(n * 3), idx = new Uint32Array(m);
+    for (const k of all) { const [a, b] = starts.get(k)!; pos.set(k.pos.subarray(0, k.n * 3), a * 3); for (let i = 0; i < k.m; i++) idx[b + i] = k.idx[i] + a; }
+    g.setAttribute('position', new BufferAttribute(pos, 3)); g.setIndex(new BufferAttribute(idx, 1)); g.computeBoundingSphere(); return g;
+  }
   geometry(): BufferGeometry {
     const g = new BufferGeometry(), { n } = this;
     g.setAttribute('position', new BufferAttribute(this.pos.slice(0, n * 3), 3));

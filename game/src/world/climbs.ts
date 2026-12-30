@@ -19,6 +19,8 @@ export function climbs(all: Climb[]) {
       for (const c of near(x, z, r + 0.5)) if (feet < c.y1 - SKIN && feet + TALL > c.y0) { const q = c.out(p.x, p.z, r); if (q) { p = q; moved = true; } }
       return moved ? p : null;
     },
+    /** This one is gone: the outline it was made of. */
+    drop(points: Pt[]) { for (const l of cells.values()) { const i = l.findIndex((c) => c.points === points); if (i >= 0) l.splice(i, 1); } },
     /** The highest top here that is no higher than `most`, or -Infinity. */
     topAt(x: number, z: number, most: number): number {
       let y = -Infinity;

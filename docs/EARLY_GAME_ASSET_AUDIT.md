@@ -129,8 +129,8 @@ In `assets-originals/in-the-game/UNINVITED_DEAD_V4_PROTAGONISTS/`. **Both are al
 
 | Asset | Path | Quality | Animated | Verdict | Priority |
 |---|---|---|---|---|---|
-| Pistol | Built in code: `gun/weaponGeometry.ts` | Good | Yes: slide, trigger, magazine, reload, bash | Reuse | **P1** |
-| Shotgun | Built in code, the same file | Good | Yes: loading shells, firing | Reuse | **P1** |
+| Pistol | `weapons/pistol.glb`, made by `tools/assets/guns.py` | Good | Yes: slide, trigger, magazine, reload, bash | Reuse | **P1** |
+| Shotgun | `weapons/shotgun.glb`, the same script | Good | Yes: loading shells, firing | Reuse | **P1** |
 | Hatchet | inbox `ud_weapon_hatchet.glb`; game `weapons/hatchet.glb` | Very good. 3,450 tris, 1024 C | Swings, in code | Reuse | **P1** |
 | Hunting knife | inbox `ud_weapon_hunting_knife.glb`; game `weapons/hunting_knife.glb` | Very good. 2,382 tris, 1024 C | Swings, in code | Reuse | **P1** |
 | Stone knife | inbox `ud_weapon_stone_knife.glb`; game `weapons/stone_knife.glb` | Very good. 2,413 tris, 1024 C | Swings, in code | Reuse | **P1** |
@@ -220,7 +220,7 @@ These have no file. All are in the game.
 |---|---|---|---|---|---|
 | Sofa, bed, dresser, cupboards, stove, fridge, tub, toilet, shelves, desks, stools, TV | `world/rooms.ts` | Fair to good: plain boxes in a worn texture that match the buildings | Doors and drawers do not open. **Rooms look empty** | Reuse, and dress the rooms with section 8 | **P1** |
 | Doors, frames, glass, boards | `world/doorsView.ts`, `waysView.ts` | Good | They swing, break and board up already | Reuse | **P1** |
-| Old cars, bins, dumpsters, bags, pallets, benches, fences, mailboxes, poles, paper | `world/junk.ts` | Not looked at this time | Pallets, fences and benches stay whole after you pull them apart | Reuse | **P1** |
+| Old cars, bins, dumpsters, bags, pallets, benches, fences, mailboxes, poles, paper | `world/junk.ts` | Taking them apart: works since Dec 30 | None. What you take apart is gone, and a car comes apart in three goes | Reuse | Done |
 | Road closures, signs, barriers | `world/closuresView.ts`, `roadblock.ts` | Not looked at this time | Nothing | Reuse | Done |
 | Flames, smoke, muzzle flash, bullet marks | `world/campsite.ts`, `gun/effects.ts` | Good | Generator smoke | Reuse | **P1** |
 | Cans on a string | `camp/campingView.ts` | Good | Nothing | Reuse | **P1** |

@@ -1,6 +1,7 @@
 /** Is there enough stuff in Concrete? Adds up what can be found in the town (searched places, wood pulled apart, the dead) and what the goals and one small house take. Reads the rules only, changes nothing. `BALANCE=1 npx vitest run tests/balance.test.ts` prints the tables that are in docs/BALANCE.md. */
 import { describe, expect, it } from 'vitest';
 import { cabin, townHouse } from '../src/build/house';
+import { CAR, stripOf, stripStreet, together } from '../src/build/strip';
 import { COSTS } from '../src/build/pieces';
 import { total } from '../src/build/plans';
 import { BOX_NEEDS } from '../src/camp/boxes';
@@ -10,9 +11,9 @@ import { FED, WATERED } from '../src/life/needs';
 import { EVERY, sizeOf } from '../src/life/raid';
 import { ITEMS, LIVES, Pockets, type Life, type Spot, type Stack } from '../src/loot/loot';
 import { chestPlaces } from '../src/world/camps';
-import { carPlaces } from '../src/world/clutter';
+import { carPlaces, isCar } from '../src/world/clutter';
 import { CLUTTER, CONCRETE, KIT, OPEN, PLOTS } from '../src/world/concrete';
-import { insideOf, isWall, roomPlaces } from '../src/world/inside';
+import { insideOf, roomPlaces } from '../src/world/inside';
 import { COST } from '../src/world/ways';
 
 const luck = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -28,9 +29,9 @@ const places: Place[] = [
   ...carPlaces(CLUTTER.items).map(({ place }) => ({ spot: place.spot })),
   ...chestPlaces().map(({ place }) => ({ spot: place.spot, sure: place.sure })),
 ];
-// Wooden things you pull apart with a hammer, once each (main.ts, WOODEN): planks, nails.
-const WOODEN: Record<string, [number, number]> = { pallets: [3, 4], fence: [2, 2], bench: [2, 2], crate: [2, 3], shelf: [2, 2], table: [2, 2], books: [2, 2] };
-const wooden = [...CLUTTER.items.map((i) => i.kind as string), ...rooms.flatMap((s) => s.blocks.filter((b) => !isWall(b) || !storeys.includes(s)).map((b) => b.what as string))].filter((k) => k in WOODEN);
+// Everything that comes apart, once each: by the tool it takes, and what is in all of it.
+const strips = [...CLUTTER.items.flatMap((i) => (isCar(i.kind) ? CAR.map((_, n) => stripStreet(i.kind, CAR.slice(0, n))) : [stripStreet(i.kind)])), ...rooms.flatMap((s) => s.blocks.map((b) => stripOf(b, s.plan)))].filter((s) => s !== null);
+const parts = (only?: string) => together(strips.filter((s) => !only || s.tool === only).flatMap((s) => s.gives));
 
 /** What we add up. */
 type Sum = { plank: number; nails: number; foodPts: number; waterPts: number; medic: number; healPts: number; rounds: number; shells: number; hammer: number; hatchet: number };
@@ -76,9 +77,9 @@ const horde10 = Array.from({ length: 10 }, (_, t) => sizeOf(t)).reduce((a, b) =>
 
 describe('is there enough stuff in Concrete', () => {
   const normal = town(LEVELS.normal.finds);
-  it('has places to search, wood to pull apart and a sure hammer', () => {
+  it('has places to search, things to take apart and a sure hammer', () => {
     expect(places.length).toBeGreaterThan(50);
-    expect(wooden.length).toBeGreaterThan(0);
+    const all = new Map(parts().map((g) => [g.id, g.n])); for (const [id, n] of [['plank', 1000], ['nails', 1000], ['scrap', 300], ['cloth', 100], ['parts', 100]] as const) expect(all.get(id) ?? 0, id).toBeGreaterThan(n);
     expect(toolbox).toBeTruthy();
     expect(normal.low.hammer).toBeGreaterThanOrEqual(1);
   });
@@ -87,9 +88,9 @@ describe('is there enough stuff in Concrete', () => {
     const f = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1)), out: string[] = [];
     const bySpot = places.reduce<Record<string, number>>((m, q) => ({ ...m, [q.spot]: (m[q.spot] ?? 0) + 1 }), {});
     out.push(`Places to search: ${places.length} (${Object.entries(bySpot).map(([k, v]) => `${k} ${v}`).join(', ')})`);
-    out.push(`Buildings: ${insides.length} open, ${KIT.length} kit houses with ${storeys.length} storeys. Wooden things: ${wooden.length} (${Object.entries(wooden.reduce<Record<string, number>>((m, k) => ({ ...m, [k]: (m[k] ?? 0) + 1 }), {})).map(([k, v]) => `${k} ${v}`).join(', ')})`);
-    const woodPlank = wooden.reduce((s, k) => s + WOODEN[k][0], 0), woodNails = wooden.reduce((s, k) => s + WOODEN[k][1], 0);
-    out.push(`Wood pulled apart: ${woodPlank} planks, ${woodNails} nails`);
+    out.push(`Buildings: ${insides.length} open, ${KIT.length} kit houses with ${storeys.length} storeys. Things that come apart: ${strips.length} (${['hammer', 'wrench', 'screwdriver', 'blade', 'hands'].map((t) => `${t} ${strips.filter((s) => s.tool === t).length}`).join(', ')})`);
+    for (const t of [undefined, 'hammer', 'wrench', 'screwdriver', 'blade', 'hands']) out.push(`Out of it${t ? ` with ${t}` : ''}: ${parts(t).map((g) => `${g.id} ${g.n}`).join(', ')}`);
+    const fences = strips.filter((s) => s.name === 'fence'); out.push(`Fences: ${fences.length}`);
     for (const [name, l] of Object.entries(LEVELS)) { const { mean, low } = town(l.finds), d = dead(l.finds); out.push(`${name}: ` + KEYS.map((k) => `${k} ${f(mean[k])}/${f(low[k])}/${f(d[k])}`).join(', ')); }
     for (const [name, l] of Object.entries(LEVELS)) { const { mean, low } = town(l.finds, 1), d = dead(l.finds, 1); out.push(`${name}, out of rounds the whole time: rounds ${f(mean.rounds)}/${f(low.rounds)}/${f(d.rounds)}, shells ${f(mean.shells)}/${f(low.shells)}/${f(d.shells)}`); }
     out.push(`Goals: ${JSON.stringify(goals)} all ${JSON.stringify(goalsAll)}`);

@@ -1,23 +1,23 @@
 # What's next
 
-*Chris's ideas from Dec 28, 2026, with the order Claude recommends. The map of all parts is in [MASTER.md](../MASTER.md). Boxes are ticked in [PHASE_TRACKER.md](PHASE_TRACKER.md) only. The first step of the companion, the outside view and the controller are built; nothing else on this page is yet. Each one starts when Chris says so, one at a time.*
+*Chris's ideas from Dec 28, 2026, with the order Claude recommended then. The map of all parts is in [MASTER.md](../MASTER.md). **Updated Dec 30, 2026: most of it is built,** the table says what. What comes next now is under "Start here" in [PHASE_TRACKER.md](PHASE_TRACKER.md), and boxes are ticked only there.*
 
 ## Recommended order
 
 | # | What | Task | Why here |
 |---|---|---|---|
-| 1 | One test companion | H.14 | Chris wants one in early. The sooner somebody follows him around, the longer we can watch for what breaks. |
+| 1 | One test companion, built Dec 28, 2026, and a good helper since Dec 30 (H.27) | H.14 | Chris wants one in early. The sooner somebody follows him around, the longer we can watch for what breaks. |
 | 1b | The truck from outside, built Dec 28, 2026 | 8.8 | Small, and the companion's sitting pose did half of it |
 | 2 | Controller, built Dec 28, 2026 | H.13 | Before more menus are built, so every new one works with it from the start. |
 | 2b | The game tunes its graphics, built Dec 28, 2026 | G.1 | Chris's plan in [GRAPHICS.md](GRAPHICS.md). Small, and every player gains from it. |
 | 2b2 | Taking over a house: doors, boards, break-ins, bad nights, the fifth-night horde and a house of your own with storage, built Dec 28, 2026 | S.1 to S.5, 0.9 | What Chris wants first. Quick wins below can go in before it. |
-| 2b3 | On the back burner since Dec 28, 2026: the companion's menu, pack, loot trips and jobs | H.18, H.19, H.14 | Chris, Dec 28, 2026. Plan in [COMPANION_AND_FOOD.md](COMPANION_AND_FOOD.md). |
-| 2b4 | Meat by the part, and recipes | H.20, H.21 | Hunting by the companion brings more in than one kind of meat can use |
-| 2c | Light at night | G.2 | The one people will notice |
-| 3 | The map, with the expansion view | M.6 | Needs the first square, which is done. Shows where M.4 goes next. |
-| 3b | The companion at the wheel | H.15 | Needs the map's marker |
-| 4 | Tailgate workbench | 8.6 | Finishes the truck, and starts crafting. |
-| 5 | The first hidden trader | 5.8 | Needs things worth trading, and the companion's way of talking to somebody. |
+| 2b3 | The companion's menu, pack, loot trips and jobs, built by Dec 30, 2026. Left: the garden, hunting and fishing with you | H.18, H.19, H.14, H.27 | Plan in [COMPANION_AND_FOOD.md](COMPANION_AND_FOOD.md). |
+| 2b4 | Meat by the part, and recipes: not built | H.20, H.21 | Hunting by the companion brings more in than one kind of meat can use |
+| 2c | Light at night, built Dec 28 to 30, 2026: flashlight, headlights, muzzle flash, lamps in your house | G.2, H.33 | The one people will notice |
+| 3 | The map, with the expansion view, built Dec 28, 2026. Left: a marker you can place | M.6 | Needs the first square, which is done. Shows where M.4 goes next. |
+| 3b | The companion at the wheel: not built | H.15 | Needs the map's marker |
+| 4 | Tailgate workbench: not built | 8.6 | Finishes the truck, and starts crafting. |
+| 5 | The first hidden trader: not built, his body is ready | 5.8 | Needs things worth trading, and the companion's way of talking to somebody. |
 
 ## Quick wins
 
