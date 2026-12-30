@@ -37,8 +37,13 @@ He asked for this list so the work can go on without him. It counts as his go: d
 | 6 | The menus: rounder and more modern | 4:30 | done `[claude]`: one round corner everywhere, fewer frames, one look for what is chosen |
 | 7 | Play the loop as Chris will, and fix what is wrong | 5:30 | done `[claude]`, 2:15 PM: every line below was played through, and what got in the way is fixed. The boxes stay open until Chris has seen it |
 | 8 | Hand it over | 6:30 | working on it `[claude]` since 2:55 PM: the speed run first |
+| 9 | **The hunting rifle** (Chris, 2:45 PM). The model is in the game already, its bolt has to be cut loose. Something to hunt with tonight. Where it is found: [WEAPONS.md](WEAPONS.md) | after the speed run | not started |
+| 10 | **More light in the woods at noon.** A little, so you can see the ground and what stands there. Nights stay as they are. Before and after pictures of the same three places | after 9 | not started |
+| 11 | **Your companion hands you things.** A hand held out with the thing in it, and yours takes it. Both ways. Pull `main` first: the chat is in `game/src/friend/` until about 5:00 PM | after 10 | not started |
+| 12 | Hand it over again: a short speed run of only what 9 to 11 touched, and the handoff notes brought up to date | last | not started |
 
-- **Done early? Go on with the next step.** All eight done? Take "If there is time left", from the top.
+- **Steps 9 to 12 are new (Chris on the phone, about 2:45 PM): "I feel like we could do a lot more."** He wants the time until he is home used, so the run does not end at 3:34. Finish the speed run you are in, then go on with 9. The chat makes the wild food (below) at the same time.
+- **Done early? Go on with the next step.** All twelve done? Take "If there is time left", from the top.
 - **Not done in time? Leave it on its `wip/` branch,** write down what is missing, and go on. **Step 7 starts at 5:30 whatever is unfinished.** After that nothing new goes on `main`, only fixes.
 - **`main` can be played after every push.** He may stop the work early. If something on `main` turns out broken and is not fixed within 15 minutes, take it out again.
 - Helpers in their own copies are fine, but nothing else runs during a speed run.
@@ -53,8 +58,9 @@ Each goes on `main` by itself when it is finished and tested. **Start step 8 at 
 
 **Also from Chris this afternoon, being made in the chat `[claude]`. Leave `game/src/camp/felling.ts` and `game/src/friend/` alone today:**
 - [x] A felled tree stays until you cut it up, also when you leave and come back. After that a new one grows from the stump, full size after four days in the game. Cut it early and there is less wood in it (2:27 PM). `[claude]` Live. The first day there is only the stump. Nothing comes up through a floor, a fire or the truck, and where you dig the stump out nothing grows again. Trees from an older save start growing when it is loaded. Up to 12 trees can lie about at once. Rules in `game/src/camp/felling.ts`, tests in `tests/survive.test.ts`
+- [ ] **Wild food, and recipes you find** (2:50 PM). Real things that grow around Concrete, found in the woods, that do not keep for ever. Seeds and materials from the stores for what you grow yourself. Recipe books in the restaurants that teach you new dishes. Files: `game/src/loot/`, `game/src/life/`, `game/src/camp/berries*`. Leave them alone today
 - [x] The two talk about what just happened. No canned jokes: all 24 of the old ones come out. Nora is the older sister and has the brains, Wes the younger brother who knows the woods. He teases, she puts him in his place (2:02 to 2:22 PM)
-- [x] A memory for each of them: how long a trip took, how a fight went, what they already said. Short quiet talks by the fire that hit the spot, never the same twice, even after 100 days. The game stays quiet most of the time (2:12 PM)
+- [x] A memory for each of them: how long a trip took, how a fight went, what they already said. Short quiet talks by the fire that hit the spot, never the same twice, even after 100 days. The game stays quiet most of the time (2:12 PM). `[claude]` Rules in `game/src/friend/memory.ts` and `talks.ts`, about 60 talks. At most one in an evening, by a fire after dark or when you sit down, and every second evening at most. How much they talk is on their page
 
 **Extra task from Chris, Dec 30, 2026, 9:41 AM: pictures to show somebody.** State: done `[claude]`, 12:20 PM
 
@@ -1043,6 +1049,7 @@ Still in the yard. Do not start until Phase 0 passes.
 - [ ] 6.6 The first ten Open Houses, balanced by playing them
 - [ ] 6.7 Things that find you, and a dream to pick (not started): ten small events, one every 6 to 10 minutes at most, and six big projects for when the 23 goals are done.
 - [ ] 6.8 World events (Chris, Dec 30, 2026; a plan, not started): a helicopter drops supplies over a town, and the dead hear it too. Five kinds of crates, and a companion you can send for one. See [WORLD_EVENTS.md](WORLD_EVENTS.md).
+- [ ] 6.9 Night creatures (Chris, Dec 30, 2026; a note for later, not started): out in the wild at night, never in town and not every night, something watches you. One of the dead that stands still like a tree while you look, around Concrete, and dead wolves around Rockport. See [NIGHT_CREATURES.md](NIGHT_CREATURES.md)
 
 ## Phase 7: More ways to be a bad host
 

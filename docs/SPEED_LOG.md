@@ -91,3 +91,17 @@ Unless a row says otherwise: Chris's laptop, on the small graphics chip built in
 | Dec 30, 2026 | step 6 of Dec 30 | Rounder menus and the sawed-off | WebGPU | Concrete, Main Street with 24 dead | 68.2 | 30.9 | 100% | 218 | good, no errors |
 | Dec 30, 2026 | step 6 of Dec 30 | Rounder menus and the sawed-off | WebGL | Concrete, Main Street | 84.4 | 42.4 | 100% | 178 | good, no errors |
 | Dec 30, 2026 | step 6 of Dec 30 | Rounder menus and the sawed-off | WebGL | Concrete, Main Street with 24 dead | 74.9 | 42.1 | 100% | 217 | good, no errors |
+| Dec 30, 2026 | step 8 of Dec 30 | The end of the day: everything of today | WebGPU | Concrete, Main Street | 72.4 | 35.7 | 100% | 178 | good, no errors |
+| Dec 30, 2026 | step 8 of Dec 30 | The end of the day: everything of today | WebGPU | Concrete, Deep Woods | 51.0 | 26.2 | 85% | 210 | good, no errors |
+| Dec 30, 2026 | step 8 of Dec 30 | The end of the day: everything of today | WebGPU | Concrete, The Old Bridge | 61.5 | 29.8 | 87% | 230 | good, no errors |
+| Dec 30, 2026 | step 8 of Dec 30 | The end of the day: everything of today | WebGPU | Concrete, Main Street with 24 dead | 69.3 | 34.0 | 100% | 198 | good, no errors |
+| Dec 30, 2026 | step 8 of Dec 30 | The end of the day: everything of today | WebGPU | Rockport, Main Street | 67.2 | 34.0 | 100% | 119 | good, no errors |
+| Dec 30, 2026 | step 8 of Dec 30 | The end of the day: everything of today | WebGPU | Rockport, Old Forest | 48.2 | 24.6 | 85% | 220 | good, no errors |
+| Dec 30, 2026 | step 8 of Dec 30 | The end of the day: everything of today | WebGPU | Rockport, The Bridge | 57.1 | 28.7 | 85% | 180 | good, no errors |
+| Dec 30, 2026 | step 8 of Dec 30 | The end of the day: everything of today | WebGL | Concrete, Main Street | 82.2 | 44.6 | 100% | 172 | good, no errors |
+| Dec 30, 2026 | step 8 of Dec 30 | The end of the day: everything of today | WebGL | Concrete, Deep Woods | 60.6 | 40.0 | 85% | 210 | good, no errors |
+| Dec 30, 2026 | step 8 of Dec 30 | The end of the day: everything of today | WebGL | Concrete, The Old Bridge | 60.2 | 42.9 | 99% | 236 | good, no errors |
+| Dec 30, 2026 | step 8 of Dec 30 | The end of the day: everything of today | WebGL | Concrete, Main Street with 24 dead | 75.6 | 41.3 | 100% | 199 | good, no errors |
+| Dec 30, 2026 | step 8 of Dec 30 | The end of the day: everything of today | WebGL | Rockport, Main Street | 75.8 | 44.6 | 100% | 121 | good, no errors |
+| Dec 30, 2026 | step 8 of Dec 30 | The end of the day: everything of today | WebGL | Rockport, Old Forest | 57.8 | 42.2 | 85% | 220 | good, no errors |
+| Dec 30, 2026 | step 8 of Dec 30 | The end of the day: everything of today | WebGL | Rockport, The Bridge | 60.2 | 40.8 | 92% | 177 | good, no errors |
