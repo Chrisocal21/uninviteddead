@@ -198,7 +198,7 @@ const hands = { pad: false, sony: false };
 /** The mod menu is there for everybody until the game is let out (Chris wants it hidden then). Its two keys are only for testing. */
 const TESTING = true, TEST_KEYS = import.meta.env.DEV || ask.has('test');
 /** Into the world. Set once there is one. */
-let enter = () => {};
+let enter = () => {}, /** What is still being got ready behind the title, or null. */ leftovers: Promise<unknown> | null = null;
 const again = () => location.assign(location.pathname + (ask.has('test') ? '?test' : '')), menu = createMenu(cover, { play: () => (menu.started || menu.kept ? enter() : menu.choose()), fresh: () => { try { erase(localStorage); } catch { /* nothing was kept */ } again(); }, quit: again }, TESTING);
 
 /** No grass coming up through the floor. */
@@ -1429,6 +1429,7 @@ async function main() {
     if (w !== who) {
       who = w; NAME = HEROES[other(w)].name; scene.remove(mine.object, twin.object, friend.object); mine = body(); twin = body(); mine.object.visible = twin.object.visible = false;
       friend.wear(heroes[other(w)](groundFor(() => friend.walker), gun.guns)); scene.add(mine.object, twin.object, friend.object);
+      friend.object.visible = true; const first = land.soon(friend.object); friend.object.visible = false; leftovers = Promise.all([leftovers, first]); // the other body, before it is first seen
     }
     // the two of you start out together, side by side
     const { x, z } = { x: player.x + Math.cos(player.yaw) * 1.7, z: player.z - Math.sin(player.yaw) * 1.7 }, at = push(x, z, 0.35) ?? { x, z };
@@ -1582,9 +1583,9 @@ async function main() {
     if (dot.style.getPropertyValue('--gap') !== gap) dot.style.setProperty('--gap', gap);
   };
   /** The controller: what it is doing, what its buttons mean, and whether it is what you came in with. */
-  let inHand = () => false, grabbing = 0, charge = batteryOf(saved?.phone);
+  let inHand = () => false, grabbing = 0, /** The mouse is ours already, and the last of the loading is not done. */ waits = false, charge = batteryOf(saved?.phone);
   let sticks: Hands = STILL, padIn = false, viaPad = false, dash = false, menuHeld = false, seat_ = 'foot', looked_ = 0, now_ = 0, shook = 0;
-  const presses = new Presses(), steps = new Steps(), turning = new Turning(), locked = () => document.pointerLockElement === canvas, playing = () => padIn || locked() || inHand() || grabbing > 0;
+  const presses = new Presses(), steps = new Steps(), turning = new Turning(), locked = () => document.pointerLockElement === canvas, playing = () => !waits && (padIn || locked() || inHand() || grabbing > 0);
   const feel = new Feel();
   let fly: FreeFly | null = null;
   const sign = (text: string) => { place.textContent = text; place.classList.remove('show'); void place.offsetWidth; place.classList.add('show'); };
@@ -1816,11 +1817,19 @@ async function main() {
     const by = turning.update(dt, sticks.look, { speed: ways.stick, aimSpeed: ways.aimStick, aim: foot ? gun.aim() : 0, help, flip: ways.flip === 'on' });
     if (by.x || by.y) { turnBy(by.x * dt, by.y * dt); looked_ = 0; } else if (ride && !ride.wiring && hands.pad && !out() && (looked_ += dt) > 1 && Math.abs(ride!.drive.speed) > 2) { const { turned } = ride!, k = Math.exp(-dt * 4); turned.yaw *= k; turned.pitch *= k; } // eyes back on the road
   };
-  enter = () => { wake(); if (viaPad) { padIn = true; shift(); if (quietYet()) say2('Click, or press any key, to turn the sound on'); return; } void canvas.requestPointerLock()?.catch?.(() => { say.textContent = 'Not yet. Try again in a second.'; setTimeout(() => { say.textContent = ''; }, 1500); }); }; // refused for a moment after Esc
+  const goIn = () => { if (viaPad) { padIn = true; shift(); if (quietYet()) say2('Click, or press any key, to turn the sound on'); return; } void canvas.requestPointerLock()?.catch?.(() => { say.textContent = 'Not yet. Try again in a second.'; setTimeout(() => { say.textContent = ''; }, 1500); }); }; // refused for a moment after Esc
+  // the last of the loading goes on behind the title. If you are quicker than that, you wait for it a moment, or it would stop your first steps. The mouse is asked for at once: a few seconds after your click the browser says no.
+  enter = () => {
+    wake();
+    if (leftovers && !waits) { waits = true; say.textContent = 'Almost ready...'; void Promise.race([leftovers, new Promise((go) => setTimeout(go, 3000))]).then(() => { waits = false; leftovers = null; say.textContent = ''; shift(); }); }
+    goIn();
+  };
 
   // the pause menu's tabs
   const inHome = (p: Pt) => insides.some((s) => homes.has(homeKey(s)) && within({ x: p.x, y: s.floor + 0.5, z: p.z }) === s);
-  const chart = createMapPage($('map'), () => createMapModel(renderer, minimap.picture.model, minimap.picture.ground, TOWNS[HERE]), roadEnds(LAND.roads ?? [], LAND.size, GATES[HERE]), () => ({ you: { x: player.x, y: player.y, z: player.z, yaw: player.yaw }, marks: [
+  // the big map is built while the rest is still loading: once you play, it would take your pictures' time
+  const mapModel = () => createMapModel(renderer, minimap.picture.model, minimap.picture.ground, TOWNS[HERE]); let early_: ReturnType<typeof mapModel> | null = mapModel(); early_.catch(() => {});
+  const chart = createMapPage($('map'), () => { const made = early_ ?? mapModel(); early_ = null; return made; }, roadEnds(LAND.roads ?? [], LAND.size, GATES[HERE]), () => ({ you: { x: player.x, y: player.y, z: player.z, yaw: player.yaw }, marks: [
     ...GATES[HERE].map((g) => ({ x: g.x, y: valley.heightAt(g.x, g.z), z: g.z, what: 'place' as const, name: `To ${TOWNS[g.to].name}` })),
     ...LAND.viewpoints.map((v) => ({ x: v.pos.x, y: valley.heightAt(v.pos.x, v.pos.z), z: v.pos.z, what: 'place' as const, name: v.name })),
     ...trucks.filter((t) => t.car.wired).map((t) => ({ x: t.car.x, y: valley.heightAt(t.car.x, t.car.z), z: t.car.z, what: 'truck' as const, name: 'Your truck' })),
@@ -2039,7 +2048,7 @@ async function main() {
     tapped.clear();
     if (live.on) begin();
     phoning(dt); shoot(dt);
-    land.shapes(filming() ? SHAPES : 0); if (filming()) film(dt);
+    land.shapes(filming() ? SHAPES : 0); if (filming()) { film(dt); route.update(player, 300); } // the ways round you are known when you come in
     bodies(dt);
     neighbors(dt);
     if (playing() || live.on) roadOut();
@@ -2066,8 +2075,7 @@ async function main() {
   bar.done();
   menu.ready(saved?.hours ?? null, CAME !== undefined && !CAME.stay);
   if (import.meta.env.DEV) Object.assign(window, { ud: { props: props_, apartAt, phone, album, notes, setCharge: (n: number) => { charge = n; }, charge: () => charge, power, larder, fridges_: roomOf_, lookedAt: looked, nameOf_: called, insides_: () => rooms, modelFor, plumbing, gassing, setPower, rodView, did, done: done_, felling, fallen: downed_, stumps, hew, berries, line: () => line, castOut, pullIn, atWater, inWater, cook: () => cook(pack), hordes: () => hordes, storeys, kitHomes, furniture, boxes, makeBox, boxesDrawn, menu, built, building, builds, does, serve, double, camps, unlid, look4: search, torch, flash, fires, camping, makeFire, makeCans, makeRoll, bedroll, homes, mine_, bags, raidOf: () => raid, level: () => level, playAs, ways, waysIn, waysDrawn, raid, banged, changed, within, danger, tools, atWay, doors, swingDoor, tuner, pace, film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getOut, ride: () => ride, outside, swapView, dust, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = heroes[who](groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, fly: () => fly, takeOff, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
-  await land.compileRest();
-  await chart.ready();
+  const rest = leftovers = land.compileRest().then(() => chart.ready()); await rest; if (leftovers === rest) leftovers = null;
 }
 
 function fail(e: Error) {

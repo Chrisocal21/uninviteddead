@@ -76,6 +76,8 @@ export function writtenKey(o: Drawn): string {
 }
 
 const COLUMNS = new WeakMap<object, InterleavedBufferAttribute[]>(), PLACES = new WeakSet<object>();
+/** Whether this list holds the places of a group of copies, of whichever group the shader was written for. */
+export const isPlaces = (list: unknown): boolean => PLACES.has(list as object);
 /** The places of a group of copies as the four lists a shader reads, new for the chip when `instanceMatrix.needsUpdate` was set. */
 export function columnsOf(of: InstancedBufferAttribute): InterleavedBufferAttribute[] {
   let four = COLUMNS.get(of);
