@@ -4,7 +4,7 @@
  */
 import { SLOTS, type Indoors } from '../land/world/indoors';
 import type { Piece } from '../build/pieces';
-import { ND, NX, NY, blend, brightAt, openingsOf, spread, type Lit, type Opening } from './daylight';
+import { GD, GX, NY, blend, brightAt, openingsOf, spread, type Lit, type Opening } from './daylight';
 import type { Door } from './doors';
 import type { Inside } from './inside';
 import type { Way } from './ways';
@@ -37,7 +37,7 @@ export function letsIn(rooms: Inside[], ways: Way[], doors: Door[], pieces: () =
 }
 
 export function createRoomLight(indoors: Indoors, rooms: Inside[], lets: (n: number) => number[]) {
-  const lit = new Map<number, Lit>(), used: number[] = [], slots: { n: number; told: string }[] = Array.from({ length: SLOTS }, () => ({ n: -1, told: '' })), cells = new Uint8Array(NX * ND * NY * 4);
+  const lit = new Map<number, Lit>(), used: number[] = [], slots: { n: number; told: string }[] = Array.from({ length: SLOTS }, () => ({ n: -1, told: '' })), cells = new Uint8Array(GX * GD * NY * 4);
   const middle = rooms.map((s) => ({ ...s.at(s.W / 2, s.D / 2), r: Math.hypot(s.W, s.D) / 2 })), openings: (Opening & { wx: number; wz: number })[][] = [];
   const looks = (n: number) => (openings[n] ??= openingsOf(rooms[n]).map((o) => { const a = rooms[n].at(o.x, o.d), b = rooms[n].at(o.x + o.nx, o.d + o.nd); return { ...o, wx: b.x - a.x, wz: b.z - a.z }; }));
   let work: { n: number; g: Generator<void, Lit> } | null = null, wait = 0;

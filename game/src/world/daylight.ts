@@ -7,10 +7,13 @@ import { INNER, THICK, type Block, type Inside } from './inside';
 /** Squares across the front, into the building, and heights: at the floor, at the chest, under the ceiling. */
 export const NX = 48, ND = 48, NY = 3;
 const AREA = NX * ND;
+/** It is worked out on that grid and drawn from one this many times as fine: a wall is thinner than a square, and so each half of it has the light of its own side. */
+const FINE = 2;
+export const GX = NX * FINE, GD = ND * FINE;
 /** One way for light to get in. `nx`, `nd`: straight out of it, in the building's own frame. */
 export type Opening = { x: number; d: number; half: number; y0: number; y1: number; nx: number; nd: number; door: boolean };
-/** For each opening how much of its light gets to each square (`much`, three heights one after the other) and where it comes from; `shade`: how hidden each square is by walls and furniture. */
-export type Lit = { openings: Opening[]; much: Float32Array[]; fromX: Float32Array[]; fromD: Float32Array[]; shade: Float32Array };
+/** For each opening how much of its light gets to each square (`much`, three heights one after the other) and where it comes from; `shade`: how hidden each square is by walls and furniture. `takes`: which four squares each fine one is mixed from, and how much of each. */
+export type Lit = { openings: Opening[]; much: Float32Array[]; fromX: Float32Array[]; fromD: Float32Array[]; shade: Float32Array; takes: { from: Uint16Array; part: Float32Array } };
 
 /** The windows and outside doors of a room, one wall after another: along the front, up the right side, along the back, down the left side. */
 export function openingsOf(s: Inside): Opening[] {
@@ -33,6 +36,27 @@ function cuts(ax: number, ad: number, bx: number, bd: number, w: Box): boolean {
 const off = (v: number, lo: number, hi: number) => Math.max(lo - v, v - hi, 0);
 /** How much of the light a tall shelf lets past. */
 const PAST = 0.4;
+
+/** Which squares each fine one is mixed from: those round it, but none in a wall and none on the wall's other side. */
+function* mixed(walls: Uint8Array, solid: Box[], X: Float32Array, D: Float32Array): Generator<void, Lit['takes']> {
+  const from = new Uint16Array(GX * GD * 4), part = new Float32Array(GX * GD * 4), wide = X[1] - X[0], deep = D[1] - D[0];
+  // what counts is which side of a wall's middle something is on
+  const middles = solid.map((w): Box => { const x = (w.x0 + w.x1) / 2, d = (w.d0 + w.d1) / 2; return w.x1 - w.x0 > w.d1 - w.d0 ? { ...w, d0: d - 1e-4, d1: d + 1e-4 } : { ...w, x0: x - 1e-4, x1: x + 1e-4 }; });
+  for (let q = 0; q < GD; q++) {
+    for (let p = 0; p < GX; p++) {
+      const u = (p + 0.5) / FINE - 0.5, v = (q + 0.5) / FINE - 0.5, i = Math.min(NX - 2, Math.max(0, Math.floor(u))), j = Math.min(ND - 2, Math.max(0, Math.floor(v))), a = Math.min(1, Math.max(0, u - i)), b = Math.min(1, Math.max(0, v - j));
+      const c = j * NX + i, f = (q * GX + p) * 4, near = walls[c] || walls[c + 1] || walls[c + NX] || walls[c + NX + 1], x = X[0] + u * wide, d = D[0] + v * deep;
+      const open = (ci: number, cj: number) => !walls[cj * NX + ci] && !middles.some((w) => cuts(x, d, X[ci], D[cj], w));
+      let sum = 0; for (let k = 0; k < 4; k++) { const ci = i + (k & 1), cj = j + (k >> 1), w = (k & 1 ? a : 1 - a) * (k >> 1 ? b : 1 - b); from[f + k] = cj * NX + ci; part[f + k] = w > 0 && (!near || open(ci, cj)) ? w : 0; sum += part[f + k]; }
+      if (sum > 0.02) { for (let k = 0; k < 4; k++) part[f + k] /= sum; continue; }
+      // in the wall, or close to it: the nearest square on this side
+      let best = Infinity, to = c; for (let cj = Math.max(0, j - 3); cj <= Math.min(ND - 1, j + 4); cj++) for (let ci = Math.max(0, i - 3); ci <= Math.min(NX - 1, i + 4); ci++) { const far = (X[ci] - x) ** 2 + (D[cj] - d) ** 2; if (far < best && open(ci, cj)) { best = far; to = cj * NX + ci; } }
+      from[f] = to; part[f] = 1; part[f + 1] = part[f + 2] = part[f + 3] = 0;
+    }
+    if (q % 6 === 5) yield;
+  }
+  return { from, part };
+}
 
 /** Works it out a bit at a time: stops after every opening, so it can be spread over frames. */
 export function* spread(s: Inside): Generator<void, Lit> {
@@ -72,11 +96,6 @@ export function* spread(s: Inside): Generator<void, Lit> {
       const at = (k: number, ok: boolean) => (ok && !walls[k] ? glow[k] : g), gx = (at(c + 1, i < NX - 1) - at(c - 1, i > 0)) / wide, gd = (at(c + NX, j < ND - 1) - at(c - NX, j > 0)) / deep, L = Math.hypot(gx, gd) + g * 0.35;
       for (let h = 0; h < NY; h++) { const q = h * AREA + c; a[q] += g; fx[q] += (g * 0.6 * gx) / L; fd[q] += (g * 0.6 * gd) / L; }
     }
-    // squares inside a wall take what is beside them, so nothing dark shows along its foot
-    for (let again = 0; again < 2; again++) for (let j = 0; j < ND; j++) for (let i = 0; i < NX; i++) {
-      const c = j * NX + i; if (!walls[c]) continue;
-      for (let h = 0; h < NY; h++) { const q = h * AREA + c; let best = a[q]; for (const [k, ok] of [[q - 1, i > 0], [q + 1, i < NX - 1], [q - NX, j > 0], [q + NX, j < ND - 1]] as const) if (ok && a[k] > 0 && (best === 0 || a[k] < best)) { best = a[k]; fx[q] = fx[k]; fd[q] = fd[k]; } a[q] = best; }
-    }
     much.push(a); fromX.push(fx); fromD.push(fd); yield;
   }
   const shade = new Float32Array(AREA * NY), standing = s.blocks.filter((b) => b.what !== 'wall' && b.what !== 'boards' && b.y0 < 0.3);
@@ -86,21 +105,25 @@ export function* spread(s: Inside): Generator<void, Lit> {
     for (const b of standing) { const far = Math.hypot(off(x, b.x0, b.x1), off(d, b.d0, b.d1)); if (far > 1.4) continue; const k = Math.min(1, b.y1 / 0.8); low *= 1 - (far ? 0.42 : 0.68) * k * Math.exp(-far / 0.24); if (b.y1 > 1.2) mid *= 1 - 0.3 * Math.exp(-far / 0.3); }
     shade[c] = low; shade[AREA + c] = mid; shade[2 * AREA + c] = high;
   }
-  return { openings, much, fromX, fromD, shade };
+  return { openings, much, fromX, fromD, shade, takes: yield* mixed(walls, solid, X, D) };
 }
 /** All of it at once. */
 export function lightOf(s: Inside): Lit { const g = spread(s); for (let r = g.next(); ; r = g.next()) if (r.done) return r.value; }
 
 /** How bright a square looks for how much of the sky it sees: eyes get used to a dark room. */
 export const seen = (much: number) => 1 - Math.exp(-9 * much);
-/** Adds the openings up into four bytes a square: how bright (its root), where from (across and in), and how much of it is the sun's. `through`: how much each lets in, 0 to 1. `sun`: how much brighter each is for the sun shining in at it. */
+const plain = new Float32Array(AREA * NY * 4);
+/** Adds the openings up into four bytes for each square of the fine grid: how bright (its root), where from (across and in), and how much of it is the sun's. `through`: how much each lets in, 0 to 1. `sun`: how much brighter each is for the sun shining in at it. */
 export function blend(lit: Lit, through: number[], sun: number[], out: Uint8Array, at = 0): void {
-  const { openings, much, fromX, fromD, shade } = lit, n = openings.length;
+  const { openings, much, fromX, fromD, shade, takes: { from, part } } = lit, n = openings.length;
   for (let q = 0; q < AREA * NY; q++) {
     let sum = 0, x = 0, d = 0, warm = 0;
     for (let k = 0; k < n; k++) { const w = through[k]; if (!w) continue; const sky = w * much[k][q], all = 1 + sun[k]; sum += sky * all; warm += sky * sun[k]; x += w * all * fromX[k][q]; d += w * all * fromD[k][q]; }
-    const e = at + q * 4, t = sum || 1;
-    out[e] = Math.round(Math.sqrt(seen(sum) * shade[q]) * 255); out[e + 1] = Math.round((Math.max(-1, Math.min(1, x / t)) * 0.5 + 0.5) * 255); out[e + 2] = Math.round((Math.max(-1, Math.min(1, d / t)) * 0.5 + 0.5) * 255); out[e + 3] = Math.round(Math.min(1, warm / t) * 255);
+    const e = q * 4, t = sum || 1;
+    plain[e] = Math.sqrt(seen(sum) * shade[q]) * 255; plain[e + 1] = (Math.max(-1, Math.min(1, x / t)) * 0.5 + 0.5) * 255; plain[e + 2] = (Math.max(-1, Math.min(1, d / t)) * 0.5 + 0.5) * 255; plain[e + 3] = Math.min(1, warm / t) * 255;
+  }
+  for (let h = 0, e = at; h < NY; h++) for (let f = 0, base = h * AREA; f < from.length; f += 4) for (let c = 0; c < 4; c++) {
+    out[e++] = 0.5 + plain[(base + from[f]) * 4 + c] * part[f] + plain[(base + from[f + 1]) * 4 + c] * part[f + 1] + plain[(base + from[f + 2]) * 4 + c] * part[f + 2] + plain[(base + from[f + 3]) * 4 + c] * part[f + 3];
   }
 }
 /** How bright it is at a spot on the floor (0 to 1), for the rules and the tests. */

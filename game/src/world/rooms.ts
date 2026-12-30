@@ -64,13 +64,15 @@ export function furnishOpen({ shell: k }: Pair, s: Inside, q: Plot) {
 
 /** Where the plaster came down under the ceiling, or off the bottom of the wall (`up`): straight along that edge, uneven on the other. `deep`: how far, from left to right (m). */
 function bare(k: Kit, x: number, edge: number, half: number, deep: number[], z: number, l: Look, up: boolean) {
-  const at = deep.map((d, i): V => [x - half + (2 * half * i) / (deep.length - 1), up ? edge + d : edge - d, z]); k.face(up ? [[x, edge, z], [x + half, edge, z], ...at.reverse(), [x - half, edge, z]] : [[x, edge, z], [x - half, edge, z], ...at, [x + half, edge, z]], l);
+  const at = deep.map((d, i): V => [x - half + (2 * half * i) / (deep.length - 1), up ? edge + d : edge - d, z]); k.face(up ? [[x, edge, z], [x + half, edge, z], ...at.reverse(), [x - half, edge, z]] : [[x, edge, z], [x - half, edge, z], ...at, [x + half, edge, z]], l, undefined, [0, 0, 1]);
 }
 const UNDER: Record<'lath' | 'brick' | 'block', Look> = { lath: { ...look('planks', 0.95, 0.82, 0.66), span: 0.42 }, brick: look('brick', 0.95, 0.85, 0.78), block: look('block', 0.5, 0.48, 0.44) };
 /** Skirting, mouldings, the woodwork round the openings, and where the plaster came off. */
 function woodwork({ shell: S, trim: D }: Pair, w: Wall, o: Done, high: number, rnd: () => number, house: boolean) {
   const l = woodOf(o), clear = (a: number, b: number) => !w.gaps.some((g) => b > g.from - 0.1 && a < g.to + 0.1);
-  for (const [a, b, y0, y1] of w.pieces) { if (y0 < 0.01) S.slab(a, b, 0, 0.115, 0, 0.017, o.skirt); if (o.rail && o.dado && o.dado > y0 && o.dado < y1) S.slab(a, b, o.dado - 0.022, o.dado + 0.034, 0, 0.026, o.rail); if (o.cornice && y1 > high - 0.01) S.slab(a, b, high - 0.1, high, 0, 0.05, o.cornice).slab(a, b, high - 0.125, high - 0.1, 0, 0.022, o.cornice); }
+  // the rail stops at the woodwork of a door or window
+  const beside = (x: number, side: 'from' | 'to', y: number) => { const g = w.gaps.find((g) => Math.abs(g[side] - x) < 0.02 && g.y0 < y + 0.05 && g.y1 > y - 0.05); return g ? (g.kind === 'window' ? 0.074 : 0.084) : 0; };
+  for (const [a, b, y0, y1] of w.pieces) { if (y0 < 0.01) S.slab(a, b, 0, 0.115, 0, 0.017, o.skirt); if (o.rail && o.dado && o.dado > y0 && o.dado < y1) { const from = a + beside(a, 'to', o.dado), to = b - beside(b, 'from', o.dado); if (to > from) S.slab(from, to, o.dado - 0.022, o.dado + 0.034, 0, 0.026, o.rail); } if (o.cornice && y1 > high - 0.01) S.slab(a, b, high - 0.1, high, 0, 0.05, o.cornice).slab(a, b, high - 0.125, high - 0.1, 0, 0.022, o.cornice); }
   for (const g of w.gaps) {
     if (g.kind !== 'window') { casing(S, g, 0.085, 0.024, l); continue; } casing(S, g, 0.075, 0.022, l); S.slab(g.from - 0.12, g.to + 0.12, g.y0 - 0.032, g.y0 + 0.004, 0, 0.075, l); D.slab(g.from - 0.075, g.to + 0.075, g.y0 - 0.12, g.y0 - 0.032, 0, 0.016, l);
     // the window from the inside: its frame, and the bars across it
@@ -124,7 +126,7 @@ function stood(pair: Pair, s: Inside, b: Block, rnd: () => number, shapes: Shape
 }
 /** A picture in a wooden frame, its middle at (0, y) on a wall that faces +z. */
 function framed(k: Kit, id: Pic, x: number, y: number, z: number, w: number, h: number, tilt: number) {
-  const c = Math.cos(tilt), n = Math.sin(tilt), e = 0.032, p = (u: number, v: number): V => [x + u * c - v * n, y + u * n + v * c, z + 0.013], a = w / 2 + e / 2, b = h / 2 + e / 2; hang(k, id, x, y, z + 0.008, w, h, tilt); k.beam(p(-a - e / 2, b), p(a + e / 2, b), 0.026, e, FRAME).beam(p(-a - e / 2, -b), p(a + e / 2, -b), 0.026, e, FRAME).beam(p(-a, -b), p(-a, b), 0.026, e, FRAME).beam(p(a, -b), p(a, b), 0.026, e, FRAME);
+  const c = Math.cos(tilt), n = Math.sin(tilt), e = 0.032, p = (u: number, v: number): V => [x + u * c - v * n, y + u * n + v * c, z + 0.013], a = w / 2 + e / 2, b = h / 2 + e / 2; hang(k, id, x, y, z + 0.008, w, h, tilt); k.thin = true; k.beam(p(-a - e / 2, b), p(a + e / 2, b), 0.026, e, FRAME).beam(p(-a - e / 2, -b), p(a + e / 2, -b), 0.026, e, FRAME).beam(p(-a, -b), p(-a, b), 0.026, e, FRAME).beam(p(a, -b), p(a, b), 0.026, e, FRAME); k.thin = false;
 }
 /** Something on a wall, on a shelf, or lying about. */
 function laid({ shell: S, trim: D }: Pair, s: Inside, t: Decor, shapes: Shapes) {

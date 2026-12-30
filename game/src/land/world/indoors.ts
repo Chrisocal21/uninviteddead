@@ -7,7 +7,7 @@ import { ClampToEdgeWrapping, Color, Data3DTexture, HemisphereLight, HemisphereL
 import { Break, Fn, If, Loop, clamp, context, dot, float, int, max, min, mix, normalWorld, normalWorldGeometry, positionWorld, property, select, texture3D, uniform, uniformArray, vec2, vec3, vec4 } from 'three/tsl';
 
 /** The most rooms with light of their own at once, and the squares of a grid: across, in, and up. */
-export const SLOTS = 12;
+export const SLOTS = 12, GRID: readonly [number, number, number] = [96, 96, 3];
 export type RoomBox = { /** Its front left corner, and the way along its front. */ a: { x: number; z: number }; ux: number; uz: number; W: number; D: number; floor: number; ceiling: number };
 /** Walls this thick are left out of the grid (m), and how far off a surface the light is read. */
 const THICK = 0.22, LIFT = 0.12;
@@ -52,7 +52,7 @@ export type Indoors = {
   /** The sky's picture, with less of it in a room. */ sky(picture: Node<'vec3'>): Node<'vec3'>;
 };
 /** `grid`: squares across, in and up. */
-export function createIndoors(renderer: WebGPURenderer, grid: readonly [number, number, number] = [48, 48, 3]): Indoors {
+export function createIndoors(renderer: WebGPURenderer, grid = GRID): Indoors {
   const [nx, nd, ny] = grid, size = nx * nd * ny * 4, data = new Uint8Array(size * SLOTS), map = new Data3DTexture(data, nx, nd, ny * SLOTS), boxes = Array.from({ length: SLOTS * 2 }, () => new Vector4(0, 0, 1, 0)), all = uniformArray(boxes, 'vec4');
   map.format = RGBAFormat; map.type = UnsignedByteType; map.minFilter = map.magFilter = LinearFilter; map.wrapS = map.wrapT = map.wrapR = ClampToEdgeWrapping; map.unpackAlignment = 1; map.needsUpdate = true;
   const boxAt = (i: Node<'int'>) => [all.element(i.mul(2)) as unknown as Node<'vec4'>, all.element(i.mul(2).add(1)) as unknown as Node<'vec4'>] as const;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { NX, ND, NY, blend, brightAt, lightOf, openingsOf } from '../src/world/daylight';
+import { GRID } from '../src/land/world/indoors';
+import { GD, GX, NX, ND, NY, blend, brightAt, lightOf, openingsOf } from '../src/world/daylight';
 import { insideOf } from '../src/world/inside';
 import { plotOf } from '../src/world/plots';
 
@@ -31,8 +32,15 @@ describe('daylight in a room', () => {
     expect(back).toBeGreaterThanOrEqual(0);
   });
   it('packs a room into bytes, and marks the sun\'s share', () => {
-    const out = new Uint8Array(NX * ND * NY * 4), n = open.length; blend(lit, all, Array(n).fill(0), out); const plain = out.slice(); blend(lit, all, Array(n).fill(2), out);
+    const out = new Uint8Array(GX * GD * NY * 4), n = open.length; blend(lit, all, Array(n).fill(0), out); const plain = out.slice(); blend(lit, all, Array(n).fill(2), out);
     let brighter = 0, warm = 0; for (let q = 0; q < out.length; q += 4) { if (out[q] > plain[q]) brighter++; if (out[q + 3] > 100) warm++; expect(plain[q + 3]).toBe(0); }
     expect(brighter).toBeGreaterThan(NX * ND); expect(warm).toBeGreaterThan(NX * ND);
+  });
+  it('is drawn from as many squares as there are', () => { expect([GX, GD, NY]).toEqual([...GRID]); });
+  it('gives each half of a wall the light of its own side', () => {
+    const one = open.map((_, i) => (i === front ? 1 : 0)), out = new Uint8Array(GX * GD * NY * 4); blend(lit, one, open.map(() => 0), out);
+    const wall = s.blocks.find((b) => b.what === 'inner' && b.y0 === 0 && b.x1 - b.x0 > 1)!, x = (wall.x0 + wall.x1) / 2, deep = (s.D - 0.44) / GD, md = (wall.d0 + wall.d1) / 2;
+    const cell = (d: number) => out[(GX * GD + Math.floor((d - 0.22) / deep) * GX + Math.floor(((x - 0.22) / (s.W - 0.44)) * GX)) * 4];
+    const ahead = cell(md - deep), behind = cell(md + deep); expect(ahead).toBeGreaterThan(behind * 1.08); expect(Math.abs(ahead - cell(md - 0.35))).toBeLessThan(12); expect(Math.abs(behind - cell(md + 0.35))).toBeLessThan(12);
   });
 });

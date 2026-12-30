@@ -400,7 +400,13 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
     - The long blocks on Main Street are cut into the 18 shops they really are, with the widths, heights and roofs of the laser survey (`rows.ts`, `concrete.ts`). What they sold is made up (`trades.ts`), and so is every sign (`tools/assets/signs.py`)
     - 13 kinds of shop front, houses in many boards and colors, halls and works (`fronts.ts`, `facade.ts`). Dark, dusty, cracked or boarded windows with a room behind them (`panes.ts`)
     - Rooms are lit by their windows and open doors, and get dark at night (`daylight.ts`, `roomLight.ts`)
-  - [ ] Stage 2: better rooms, real furniture instead of boxes, and many more buildings to go into, in both towns. Being built: the 16 shops of Main Street that were shut, each with its own counter, shelves and goods
+  - [~] Stage 2, better rooms and many more buildings to go into. **First part built Dec 30, 2026, on `main`, waiting for Chris to see it:**
+    - The 16 shops of Main Street that were shut are open: hardware, sporting goods, bakery, barber, theatre, drugstore, tavern, shoes, thrift, bank, books, grocery, car parts, feed, laundry and flowers. That makes 23 buildings to go into in Concrete. Each has its own counter, fittings, goods on the shelves, posters and three to eight places to search. All names are made up
+    - Rooms have wallpaper, tiles, panels, moldings, rails and door frames, lamps, water stains, and plaster that came down. The seven buildings that were open before got the same, and kept their layout, so old saves fit
+    - Real things stand in them: tables, chairs, sofas, beds, barber chairs, tills and lamps from the free pack
+    - Every room has its own daylight, right up to both sides of a thin wall (`daylight.ts`)
+    - Rules in `lay.ts`, `plans.ts` and `shops.ts`, how a room is done up in `finishes.ts`, fittings in `fittings.ts` and `stands.ts`, goods in `goods.ts` (painted by `tools/assets/goods.py`)
+  - [ ] Stage 2, next: 12 to 15 more houses to go into in Concrete, and 6 to 8 in Rockport
   - [ ] **Everything that stands outside (Chris, Dec 29, 2026: "everything in these photos needs major enhancements")** `[claude]`, a team, started Dec 29, 2026, each in its own copy: buildings that sit in the hills instead of on blocks of concrete, better walls, roads, cars, props (tires first) and trees, with one helper watching the speed of all of it
     - Tires (Chris: "tires look terrible"): built Dec 29, 2026, in `main`, waiting for Chris. A real stack, single tires, a wheel and a rim, at their true size, by the garages, behind shops and by a few houses in both towns (`world/tires.ts`). A lighter one for far away comes next
     - Speed, first part: built Dec 30, 2026, in `main`. What is the same for everything (wind, fog, light) goes to the graphics chip once a pass and no longer with every single thing: about 2,400 small sends a frame are now 700 (`land/render/refresh.ts`). The second part, which lets most things skip work when nothing about them changed, is being checked
@@ -420,7 +426,7 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
 
 - Sidewalks on streets with buildings, paved fronts at shops, and a path from each house door. Four tight streets were narrowed. The highway has no sidewalk. Rules in `game/src/world/plots.ts`.
 - All 249 outlines have worn buildings with made-up fronts: windows, doors, porches, awnings, roofs. Drawn by `fronts.ts`, `town.ts`, `worn.ts`, `kit.ts`.
-- **Seven buildings you can go into, waiting for Chris to see them:** the shop on Main Street, three homes, a diner, a clinic and a workshop. Each has a front and a back door, rooms and furniture.
+- **The first seven buildings you can go into, waiting for Chris to see them** (23 now, see M.3)**:** the shop on Main Street, three homes, a diner, a clinic and a workshop. Each has a front and a back door, rooms and furniture.
 - Rooms are laid out in `plans.ts` by kind of building, so another one is one line in `OPEN` (`concrete.ts`). Walls and doors are in `inside.ts`, drawing in `rooms.ts`. Tests check that you and the dead can reach every room, and that everything searchable can be reached.
 - G searches fridges, cupboards, drawers, medicine, shelves, desks, tools and behind counters, once each. About half have something, and it fits the place (`SPOTS` in `loot/loot.ts`).
 - Furniture is drawn in code from simple boxes. No Meshy art needed yet.

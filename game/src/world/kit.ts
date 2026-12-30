@@ -80,10 +80,15 @@ export class Kit {
   private three(a: number, b: number, c: number) { if (this.m + 3 > this.idx.length) this.idx = twice(this.idx); this.idx[this.m++] = a; this.idx[this.m++] = b; this.idx[this.m++] = c; }
   private turned(n: V): V { return this.riseX || this.riseZ ? unit([n[0] - n[1] * this.riseX, n[1], n[2] - n[1] * this.riseZ]) : n; }
 
-  /** A flat face; corners anticlockwise from outside. `u` runs from the first corner to the second. The picture starts at `from`, so pieces of one wall that share it line up. Bricks and boards on an upright wall are counted from the floor, so they run on round a corner. */
-  face(points: V[], look: Look, from: V = points[0]): this {
-    const { index, wash } = photoOf(look.layer), k = look.span ?? SPAN[LAYERS[index] as keyof typeof SPAN] ?? 0.95, [a, b] = points, ux = unit(sub(b, a)), n = unit(cross(sub(b, a), sub(points[points.length - 1], a))), vx = cross(n, ux);
-    const t = look.tint ?? [1, 1, 1], tint = t.map((v, i) => v * wash[i]) as V, base = this.points, shift = (from[0] * 0.37 + from[2] * 0.61 + from[1] * 0.13) % 1, wall = Math.abs(n[1]) < 0.02 && Math.abs(ux[1]) < 0.02, way = this.turned(n);
+  /**
+   * What is drawn now is thin and fixed to a wall that faces +z: a molding, a picture frame. The light in a room is kept in squares, and one that lies in a wall has the light of
+   * the darker room beside it. The edges of such things lean into the room, as if they were softly rounded, so they are lit by it and not by the wall.
+   */
+  thin = false;
+  /** A flat face; corners anticlockwise from outside. `u` runs from the first corner to the second. The picture starts at `from`, so pieces of one wall that share it line up. Bricks and boards on an upright wall are counted from the floor, so they run on round a corner. `facing`: say which way it looks if the first, second and last corner are in one line. */
+  face(points: V[], look: Look, from: V = points[0], facing?: V): this {
+    const { index, wash } = photoOf(look.layer), k = look.span ?? SPAN[LAYERS[index] as keyof typeof SPAN] ?? 0.95, [a, b] = points, ux = unit(sub(b, a)), n = facing ?? unit(cross(sub(b, a), sub(points[points.length - 1], a))), vx = cross(n, ux);
+    const t = look.tint ?? [1, 1, 1], tint = t.map((v, i) => v * wash[i]) as V, base = this.points, shift = (from[0] * 0.37 + from[2] * 0.61 + from[1] * 0.13) % 1, wall = Math.abs(n[1]) < 0.02 && Math.abs(ux[1]) < 0.02, way = this.turned(this.thin && Math.abs(n[2]) < 0.3 ? unit([n[0], n[1], 0.9]) : n);
     for (const p of points) {
       const d = sub(p, from);
       this.corner(p, way, (d[0] * ux[0] + d[1] * ux[1] + d[2] * ux[2]) / k + shift, wall ? (p[1] * Math.sign(vx[1])) / k : (d[0] * vx[0] + d[1] * vx[1] + d[2] * vx[2]) / k + shift, index, tint, look.rough ?? 0.92);
@@ -110,9 +115,10 @@ export class Kit {
 
   /** A board on a wall (the wall faces +z): its front and its four edges. */
   slab(x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, look: Look): this {
-    const t = z1 - z0; this.face([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], look);
+    const t = z1 - z0, was = this.thin; this.face([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], look); if (this.indoors && t < 0.08 && z0 < 0.03) this.thin = true;
     if ((x1 - x0) * t > TINY) this.face([[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]], look).face([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], look);
-    return (y1 - y0) * t < TINY ? this : this.face([[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], look).face([[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], look);
+    if ((y1 - y0) * t >= TINY) this.face([[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], look).face([[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], look);
+    this.thin = was; return this;
   }
 
   /** A box standing on `y`, centred on (x, z). */
