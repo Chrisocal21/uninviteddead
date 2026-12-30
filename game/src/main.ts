@@ -144,6 +144,7 @@ import { roadBeacon } from './travel/beacon';
 import { roadFrom, tripHash } from './travel/route';
 import { prepareRoad, scenicRoad } from './travel/scenic';
 import './style.css';
+import './menu/pause.css';
 
 /** You have only just come in by the road. */
 const CAME = SAVED?.at;
@@ -198,7 +199,7 @@ async function main() {
   const yards = newYards(HERE), beds = yards.flatMap((y) => y.beds);
   const land = await createLandscape({ canvas, tier, layout: LAND, bare: [...CAMPS.map(clearing), ...beds.map(earth), ...[...OPEN.map((o) => o.plot), ...KIT].map((i) => noGrass(PLOTS[i].p)), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => (isCar(i.kind) || i.kind === 'dumpster' ? noGrass(i.points, 0.2) : { ...noGrass(i.points, 0.3), gravel: undefined, grass: true as const }))], onProgress: (stage, frac) => { if (stage !== 'shaders') bar.at(stage, frac); } });
   const { camera, renderer, valley, scene } = land;
-  for (const gate of GATES[HERE]) scene.add(roadBeacon(gate, valley.heightAt));
+  const beacons = GATES[HERE].map((gate) => roadBeacon(gate, valley.heightAt)); for (const b of beacons) scene.add(b.object);
   bar.at('town');
   const first = LAND.viewpoints[0], pieces = HERE === 'concrete' ? roadblock(first.pos, first.look, valley.heightAt) : [], closed = closures(LAND.roads ?? [], LAND.size, [...PLOTS.map((p) => p.p), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => i.points)], valley.heightAt, GATES[HERE]), junk = [...CLUTTER.items.flatMap((i) => solidOf(i, valley.heightAt)), ...CAMPS.flatMap((c) => campSolids(c, valley.heightAt)), ...beds.map((b) => bedSolid(b, valley.heightAt))];
   const spans = BRIDGES.map((bridge) => ({ bridge, deck: deckOf(bridge) })), insides = OPEN.map((o) => insideOf(PLOTS[o.plot], o.plan, valley.heightAt)), open = new Map(OPEN.map((o, i) => [o.plot, insides[i]])), kitHomes = KIT.map((i) => ({ ...townHouse(PLOTS[i]), seed: PLOTS[i].seed })), /** The storeys of the houses made of the kit. Their walls are the kit's. */ storeys = kitHomes.flatMap((h) => h.rooms), rooms = [...insides, ...storeys], blocks = rooms.flatMap((s) => s.blocks.filter((b) => (b.what !== 'boards' || s.plan === 'store') && !(isWall(b) && storeys.includes(s))).map((b) => ({ s, b }))),
@@ -757,7 +758,7 @@ async function main() {
   /** Fires burn, light what is near, and are heard; and somebody walks into a string. */
   const campingOut = (dt: number) => {
     const now = land.clock.hours, burning = [...fires.filter((f) => burns(f, now)), ...[...lit.keys()].map((c) => ({ x: c.x, y: valley.heightAt(c.x, c.z), z: c.z }))];
-    burning_ = burning; camping.update(dt, now, [...burning, ...workLight()], player); running(dt); camps.see(renderer.toneMappingExposure); if (!playing() && !live.on) return;
+    burning_ = burning; camping.update(dt, now, [...burning, ...workLight()], player); running(dt); camps.see(renderer.toneMappingExposure); for (const b of beacons) b.see(renderer.toneMappingExposure); if (!playing() && !live.on) return;
     if ((snap_ -= dt) <= 0) { snap_ = 0.06 + Math.random() * 0.35; const d = Math.min(...burning.map((f) => Math.hypot(f.x - player.x, f.z - player.z))); if (d < 14) sounds.crackle(0.35 * (1 - d / 14) ** 2); }
     if (rolls.some((r) => r.cans)) for (const k of horde.all) { if (!k.here || k.mind.state === 'dead') continue; const r = trips.step(k, k.walker, rolls), d = Math.hypot(k.walker.x - player.x, k.walker.z - player.z); if (r) { camping.rattle(r); if (d < 60) { sounds.rattle(0.9 * (1 - d / 60)); if (!down && !asleep) say2('The cans rattle'); } } }
   };
@@ -777,7 +778,9 @@ async function main() {
   const openUp = (what: Box | 'house') => { opened = what; if (what === 'house') sounds.scuff(); else { sounds.lid(); boxesDrawn.open(what); } menu.want('stash', '#stash .cell:not(.empty)'); pause(); keyed = true; };
   const makeRoll = () => { if (!canMake(pack)) return `A bedroll takes ${makings(pack)}`; if (!make(pack)) return 'Your pack is full'; sounds.scuff(); return `Made a bedroll. ${keyFor('make')} lays it out`; };
   const plant_ = (p: Pt) => `${p.x.toFixed(1)},${p.z.toFixed(1)}`, bareNow = (p: Pt) => (picked.get(plant_(p)) ?? 0) > land.clock.hours;
-  const gather = (id: 'branch' | 'fiber', n: number, from: Pt) => { const got = n - pack.add({ id, n }); if (!got) return say2('Your pack is full'); picked.set(plant_(from), land.clock.hours + GROWS); sounds.scuff(); say2(`Took: ${told({ id, n: got })}. ${canMake(pack) ? `${keyFor('make')} to make a bedroll` : `Bedroll: ${makings(pack)}`}`); };
+  /** What this wood and fiber is for: the campfire first, then a bedroll, then nothing in particular. */
+  const forWhat = () => (!done_.has('fire') ? (has(pack, FIRE_NEEDS) ? `. Enough for a campfire: ${keyFor('craft')}` : `. Campfire: ${soFar(pack, FIRE_NEEDS)}`) : done_.has('bedroll') ? '' : canMake(pack) ? `. ${keyFor('make')} to make a bedroll` : `. Bedroll: ${makings(pack)}`);
+  const gather = (id: 'branch' | 'fiber', n: number, from: Pt) => { const got = n - pack.add({ id, n }); if (!got) return say2('Your pack is full'); picked.set(plant_(from), land.clock.hours + GROWS); sounds.scuff(); say2(`Took: ${told({ id, n: got })}${forWhat()}`); };
   /** Handfuls of berries off a bush. The bush has its fiber still. */
   const berries = createBerries((x, z, r) => soft.all(x, z, r), (key) => (picked.get(key) ?? 0) > land.clock.hours); scene.add(berries.object);
   const pluck = (b: Pt) => { const got = HANDFULS - pack.add({ id: 'berries', n: HANDFULS }); if (!got) return say2('Your pack is full'); picked.set(berryKey(b), land.clock.hours + 2 * GROWS); berries.show(player); noise('pick'); did('berries'); say2(`Picked: ${told({ id: 'berries', n: got })}`); };
@@ -1066,10 +1069,12 @@ async function main() {
   /** Nights until the horde, and none tonight once you got through it. */
   const eve = () => { const n = nightOf(land.clock.hours); return until(n) || (n <= raid.stood ? 5 : 0); };
   const boarded = () => Math.max(0, ...[...waysIn.values()].map((all) => all.reduce((n, w) => n + w.boards, 0)));
+  let fresh = !!saved;
   /** The next thing there is to do. What you can see for yourself is done counts, however it came about. */
   const aim = () => {
     const seen: [GoalId, () => boolean][] = [['fire', () => fires.length > 0], ['bedroll', () => rolls.length > 0 || pack.count('bedroll') > 0], ['hammer', () => pack.count('hammer') > 0], ['boards', () => boarded() >= 4], ['house', () => homes.size > 0], ['box', () => boxes.length > 0], ['rod', () => pack.count('rod') > 0], ['build', () => built!.all.some((p) => !p.town)]];
-    for (const [g, so] of seen) if (!done_.has(g) && so()) did(g); for (const g of forHordes(hordes)) did(g);
+    for (const [g, so] of seen) if (!done_.has(g) && so()) { if (fresh) done_.add(g); else did(g); } fresh = false; // what the save shows was done already is not news
+    for (const g of forHordes(hordes)) did(g);
     const g = nextGoal(done_); if (!g) return { title: 'Hold out', more: `Night ${nightOf(land.clock.hours)}. Hordes survived: ${hordes}` };
     const { title, more } = GOALS[g], n = eve(); if (g === 'hammer' && HERE !== 'concrete') return { title, more: 'Back in Concrete, by the old bridge' };
     return { title, more: g.startsWith('horde') ? (n ? `The next one comes in ${n} ${n === 1 ? 'night' : 'nights'}` : 'It comes tonight') : g === 'tree' && !pack.count('hatchet') ? 'A chest at a camp has a hatchet' : more };
@@ -1576,13 +1581,15 @@ async function main() {
   const stills = await takePictures(renderer, (['campfire', 'storage_chest'] as const).map((n): [string, Object3D] => { const g = new Group(), one = camps.copy(n)!; one.position.set(0, 0, 0); one.rotation.set(0.45, -0.6, 0); g.add(one); return [n, g]; }));
   menu.fill('craft', createCraftPage($('craft'), () => {
     const need = (n: Partial<Record<ItemId, number>>) => (Object.entries(n) as [ItemId, number][]).map(([id, k]) => ({ name: ITEMS[id].name, pic: thumbs.css(id), need: k, have: pack.count(id) })), tool = (id: ItemId) => ({ name: ITEMS[id].name, pic: thumbs.css(id), need: 1, have: pack.count(id), tool: true });
+    /** Made, and it stands in front of you: back to the game, so you see it. */
+    const placed = (make: () => string) => () => { const all = () => fires.length + boxes.length + rolls.filter((r) => r.cans).length + (power.g ? 1 : 0), n = all(), said = make(); if (all() > n) { enter(); say2(said); } return said; };
     const about: Record<RecipeId, string> = { planks: 'Split your logs into boards. It cuts every log you carry.', bandage: 'Old clothes, torn into strips. They stop a wound from getting worse.', rod: 'A straight branch, a cord and a bent nail. Stand at deep water to use it.' }, group: Record<RecipeId, string> = { planks: 'For building', bandage: 'For you', rod: 'For food' };
     return [
-      { id: 'fire', label: 'Campfire', group: 'For camp', about: 'Cook on it, boil water, and keep warm. It is lit where you stand.', pic: stills.get('campfire') ?? null, needs: need(FIRE_NEEDS), ready: has(pack, FIRE_NEEDS), act: makeFire },
+      { id: 'fire', label: 'Campfire', group: 'For camp', about: 'Cook on it, boil water, and keep warm. It is lit where you stand.', pic: stills.get('campfire') ?? null, needs: need(FIRE_NEEDS), ready: has(pack, FIRE_NEEDS), act: placed(makeFire) },
       { id: 'roll', label: 'Bedroll', group: 'For camp', about: `Sleep and save anywhere. ${keyFor('make')} lays it out.`, pic: thumbs.css('bedroll'), needs: need({ branch: 4, fiber: 8 }), ready: canMake(pack), act: makeRoll },
-      { id: 'cans', label: 'Cans on a string', group: 'For camp', about: 'They rattle when the dead come near your bedroll.', pic: thumbs.css('can'), needs: need(CANS_NEED), ready: has(pack, CANS_NEED), act: makeCans },
-      { id: 'box', label: 'Storage box', group: 'For camp', about: 'Holds 24 kinds of things, with a label you write yourself. It stands in front of you.', pic: stills.get('storage_chest') ?? null, needs: [...need(BOX_NEEDS), tool('hammer')], ready: has(pack, BOX_NEEDS) && pack.count('hammer') > 0, act: makeBox },
-      ...(pack.count('generator') ? [{ id: 'power', label: 'Generator', does: 'Set it down', group: 'For camp', about: 'A work light and a lot of noise. One can of gas runs it for 6 hours, and every one of the dead near it comes to look.', pic: thumbs.css('generator'), needs: need({ generator: 1 }), ready: true, act: setPower }] : []),
+      { id: 'cans', label: 'Cans on a string', group: 'For camp', about: 'They rattle when the dead come near your bedroll.', pic: thumbs.css('can'), needs: need(CANS_NEED), ready: has(pack, CANS_NEED), act: placed(makeCans) },
+      { id: 'box', label: 'Storage box', group: 'For camp', about: 'Holds 24 kinds of things, with a label you write yourself. It stands in front of you.', pic: stills.get('storage_chest') ?? null, needs: [...need(BOX_NEEDS), tool('hammer')], ready: has(pack, BOX_NEEDS) && pack.count('hammer') > 0, act: placed(makeBox) },
+      ...(pack.count('generator') ? [{ id: 'power', label: 'Generator', does: 'Set it down', group: 'For camp', about: 'A work light and a lot of noise. One can of gas runs it for 6 hours, and every one of the dead near it comes to look.', pic: thumbs.css('generator'), needs: need({ generator: 1 }), ready: true, act: placed(setPower) }] : []),
       ...RECIPE_IDS.map((id) => { const it: Handmade = RECIPES[id], any = it.any, best = any?.of.find((i) => pack.count(i)) ?? any?.of[0];
         return { id, label: it.label, group: group[id], about: about[id], pic: thumbs.css(it.gives.id), needs: [...need(it.needs), ...(any ? [{ name: any.name.replace(/^a /, '').replace(/^./, (c) => c.toUpperCase()), pic: thumbs.css(best!), need: 1, have: any.of.reduce((n, i) => n + pack.count(i), 0) }] : []), ...(it.tool ? [tool(it.tool)] : [])], ready: canCraft(pack, id), act: () => { const { made, say } = craft(pack, id); if (made) { sounds.scuff(); if (id === 'planks') did('planks'); } return say; } }; }),
     ];

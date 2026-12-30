@@ -15,13 +15,13 @@ export function roadBeacon(gate: Gate, ground: (x: number, z: number) => number)
   const ink = canvas.getContext('2d');
   if (ink) {
     const light = ink.createRadialGradient(64, 64, 0, 64, 64, 64);
-    light.addColorStop(0, '#ffedb8'); light.addColorStop(0.09, '#ffd180e8');
-    light.addColorStop(0.27, '#ff9e4077'); light.addColorStop(1, '#ff862500');
+    // Falls off like real glare: bright in the middle, then a long way down to nothing.
+    for (const [at, a] of [[0, 1], [0.05, 0.8], [0.12, 0.36], [0.24, 0.13], [0.42, 0.045], [0.7, 0.012], [1, 0]]) light.addColorStop(at, `rgba(255, ${Math.round(150 + 80 * a)}, ${Math.round(60 + 110 * a)}, ${a})`);
     ink.fillStyle = light; ink.fillRect(0, 0, 128, 128);
   }
   const map = new CanvasTexture(canvas); map.colorSpace = SRGBColorSpace;
   const light = new Sprite(new SpriteMaterial({ map, transparent: true, blending: AdditiveBlending, depthWrite: false, toneMapped: false }));
-  light.position.y = 2.58; light.scale.set(5.5, 5.5, 1);
+  light.position.y = 2.58; light.scale.set(3.6, 3.6, 1);
   group.add(post, housing, light);
-  return group;
+  return { object: group, /** The glow stays small, however far your eyes have opened for the dark. */ see(exposure: number) { light.material.opacity = Math.min(1, 1.6 / exposure); } };
 }

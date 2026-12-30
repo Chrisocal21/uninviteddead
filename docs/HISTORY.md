@@ -96,3 +96,4 @@
 | Dec 29, 2026 | Research on traders and the best survival and open world games (Chris): [BEST_SURVIVOR_GAME.md](BEST_SURVIVOR_GAME.md). The suggestions are in the tracker and the ideas file, none of them approved yet. |
 | Dec 29, 2026 | Real tires (Chris: "tires look terrible"), and the drive between the two towns shown from above on real aerial photos (Codex). |
 | Dec 30, 2026 | First part of the speed work: what is the same for everything goes to the graphics chip once a pass. Nora's looks set aside for now (Chris). |
+| Dec 30, 2026 | Played from the title screen to the first horde and on to Rockport, and fixed what stood out: the flame, the berries, the marker at the road out of town, and what the game says about wood and goals. The pause menu has a new look (Codex and Claude). Chris wrote the next list: it is at the top of the tracker. |
