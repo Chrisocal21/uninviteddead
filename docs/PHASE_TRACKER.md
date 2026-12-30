@@ -34,8 +34,8 @@ He asked for this list so the work can go on without him. It counts as his go: d
 | 3 | Weapon parts | 2:00 | done `[claude]`: 26 parts and a Weapons tab |
 | 4 | Roads | 2:45 | done `[claude]`: old asphalt, broken edges, gravel and sidewalks in both towns, and faster than before |
 | 5 | Cooking, with real recipes | 3:30 | done `[claude]`: 12 recipes over a campfire, a wood stove or a fire barrel |
-| 6 | The menus: rounder and more modern | 4:30 | working on it `[claude]` |
-| 7 | Play the loop as Chris will, and fix what is wrong | 5:30 | waiting |
+| 6 | The menus: rounder and more modern | 4:30 | done `[claude]`: one round corner everywhere, fewer frames, one look for what is chosen |
+| 7 | Play the loop as Chris will, and fix what is wrong | 5:30 | working on it `[claude]`, started early |
 | 8 | Hand it over | 6:30 | waiting |
 
 - **Done early? Go on with the next step.** All eight done? Take "If there is time left", from the top.
@@ -376,7 +376,7 @@ Now one of the two heroes (H.23). Everything built here carries over to them.
 ### [ ] H.16 The pause menu with tabs
 - **New look, Dec 30, 2026:** started by Codex, finished by Claude. Your day, goal and vitals in cards with bars on the left, warm highlights, calmer panels, crafting in the same style. The tab says where you are, so the page no longer repeats it. The map and the HUD in play are as they were.
 - Chris, Dec 28, 2026: the pause menu wastes space. Use it, with tabs for the map and so on, like other games have, ready for more later.
-- **Chris, Dec 30, 2026:** the start and pause menus are a little boxy. Rounder and more modern: see "Today" at the top.
+- **Chris, Dec 30, 2026:** the start and pause menus are a little boxy. Rounder and more modern. **Built Dec 30, 2026, on `main`, waiting for Chris to look.** Every corner comes from one number (`--round` at the top of `game/src/style.css`): panels take 1.5 of it, small marks half. Amber means "this one is chosen", in every tab. Before and after are in [pictures](pictures/README.md).
 - [ ] Chris has seen it
 - **Built Dec 28, 2026:** your day, task, vitals, Resume and Quit on the left. The rest of the window is tabs: Map, Pack, Companion, Settings, Controls. Q and E or LB and RB change tab. M opens the map from the game.
 - **Map:** the whole square, from the same picture as the round map. Zoom, drag, find me. Shows you, your companion, trucks you have started, your bedrolls and where you wake up. The 3D map of the whole territory is M.6.
