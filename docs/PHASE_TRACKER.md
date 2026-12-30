@@ -56,6 +56,15 @@ He wants a few screenshots of the game itself today. Give this to a helper in it
 
 **3. Weapon parts** (`wip/weapon-parts`, H.1c). Run tests and build on it, and fix the three small faults of the tab. With no part on it, a gun has to look and shoot as it does now.
 
+**3b. Every part adjusted to the weapon it is on (Chris, Dec 30, 2026, 10:20 AM).** State: waiting. Put the parts live first, then do this before the roads, in 30 minutes at most.
+- He wants a part to fit on several weapons where that makes sense, and to be adjusted for each of them.
+- **What it does:** a part gives the same percentage on every weapon today (`does` in `gun/parts.ts`). Let a weapon have numbers of its own for a part where it would really differ. For example, a rubber sleeve should do more for the shotgun, which kicks hard, than for the pistol. The rules in the tests stay: better at something, worse at something, never simply the best, on every weapon it fits.
+- **How it sits:** a place, size and angle of its own on each weapon. The dot is where the shot goes, and no finger or barrel goes through a part.
+- **What fits where:** go by the places a weapon has and what kind it is, not by its name, so the next gun gets its parts by saying which places it has. Go through the list once: is there a part on one gun that would fit the other too?
+- **The Weapons tab** says for each part which other weapons it fits.
+- One picture of every shared part on each weapon it fits.
+- No new guns today.
+
 **4. Roads** (`wip/roads`, M.3). It has never run in the game, so look first: both towns, on foot and in the truck, by day and by night.
 
 **5. Buildings that sit in the land** (`wip/buildings-in-land`, M.3). 8 tests fail. It goes on `main` only when every test passes, every door in both towns can be walked through, and an old save loads with its houses, boards and boxes in place. Otherwise it waits on its branch. This is the one most likely to spoil tonight.
