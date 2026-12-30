@@ -8,6 +8,34 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 30, 2026
 
+### The highway
+
+![Faded lines, sealed cracks, and the woods closing in.](2026-12-30/1049-highway.jpg)
+
+Faded lines, sealed cracks, and the woods closing in.  
+*10:49 AM, step 4. File: `docs/pictures/2026-12-30/1049-highway.jpg`*
+
+### A gravel road in Rockport
+
+![Two worn tracks, weeds down the middle, loose stones to the sides.](2026-12-30/1049-gravel-road.jpg)
+
+Two worn tracks, weeds down the middle, loose stones to the sides.  
+*10:49 AM, step 4. File: `docs/pictures/2026-12-30/1049-gravel-road.jpg`*
+
+### The new streets
+
+![Worn asphalt with patches and cracks, concrete sidewalks with real slabs and curbs, and gravel where the edge broke off.](2026-12-30/1047-new-street.jpg)
+
+Worn asphalt with patches and cracks, concrete sidewalks with real slabs and curbs, and gravel where the edge broke off.  
+*10:47 AM, step 4, Show off. File: `docs/pictures/2026-12-30/1047-new-street.jpg`*
+
+### Main Street, new asphalt
+
+![The same street as this morning, with eighteen years of wear on it.](2026-12-30/1047-new-main-street.jpg)
+
+The same street as this morning, with eighteen years of wear on it.  
+*10:47 AM, step 4. File: `docs/pictures/2026-12-30/1047-new-main-street.jpg`*
+
 ### The new Weapons tab
 
 ![Every part does something better and something worse. You find them or make them.](2026-12-30/1015-weapons-tab.jpg)

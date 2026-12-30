@@ -72,3 +72,12 @@ Unless a row says otherwise: Chris's laptop, on the small graphics chip built in
 | Dec 30, 2026 | step 3 of Dec 30 | 26 weapon parts and the Weapons tab | WebGPU | Concrete, Main Street with 24 dead | 62.9 | 27.7 | 100% | 206 | good, no errors |
 | Dec 30, 2026 | step 3 of Dec 30 | 26 weapon parts and the Weapons tab | WebGL | Concrete, Main Street | 74.7 | 39.6 | 100% | 177 | good, no errors |
 | Dec 30, 2026 | step 3 of Dec 30 | 26 weapon parts and the Weapons tab | WebGL | Concrete, Main Street with 24 dead | 72.3 | 38.5 | 100% | 200 | good, no errors |
+| Dec 30, 2026 | step 4 of Dec 30 | New roads and sidewalks | WebGPU | Concrete, Main Street | 74.7 | 32.5 | 100% | 175 | good, no errors |
+| Dec 30, 2026 | step 4 of Dec 30 | New roads and sidewalks | WebGPU | Concrete, Main Street with 24 dead | 70.6 | 33.4 | 100% | 205 | good, no errors |
+| Dec 30, 2026 | step 4 of Dec 30 | New roads and sidewalks | WebGPU | Concrete, Deep Woods | 50.4 | 22.7 | 85% | 210 | good, no errors |
+| Dec 30, 2026 | step 4 of Dec 30 | New roads and sidewalks | WebGPU | Concrete, The Old Bridge | 50.5 | 23.7 | 85% | 210 | good, no errors |
+| Dec 30, 2026 | step 4 of Dec 30 | New roads and sidewalks | WebGL | Concrete, Main Street | 84.5 | 39.6 | 100% | 180 | good, no errors |
+| Dec 30, 2026 | step 4 of Dec 30 | New roads and sidewalks | WebGL | Concrete, Main Street with 24 dead | 71.2 | 37.1 | 99% | 216 | good, no errors |
+| Dec 30, 2026 | step 4 of Dec 30 | New roads and sidewalks | WebGL | Concrete, Deep Woods | 60.0 | 15.3 | 85% | 210 | one stop of a third of a second: something else ran on the laptop. Measured again below |
+| Dec 30, 2026 | step 4 of Dec 30 | New roads and sidewalks | WebGL | Concrete, The Old Bridge | 60.9 | 39.9 | 88% | 210 | good, no errors |
+| Dec 30, 2026 | step 4 of Dec 30 | New roads and sidewalks, second run | WebGL | Concrete, Deep Woods | 59.9 | 32.7 | 85% | 210 | good, no errors |

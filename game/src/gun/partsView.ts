@@ -51,7 +51,7 @@ function dress(o: THREE.Object3D, id: HeldId, on: On, from: THREE.Object3D) {
 /** What the view of your own gun has to know. `out`: how much further out the muzzle is (m). `flash` and `slow`: its flash and the time it takes to your eye, as factors. `pair`: two magazines taped together, turned over and never dropped. `line`: how high its own sight line runs over the gun's origin (m), or null for the sights it was made with. */
 export type Worn = { on: On; out: number; flash: number; slow: number; pair: boolean; line: number | null };
 const OUT: Partial<Record<ModId, number>> = { muffler: 0.1035, brake: 0.0315, slottedBarrels: LONG.slotted };
-const NONE: On = {}, SIGHT_TOP: Partial<Record<HeldId, number>> = { pistol: 0.067, shotgun: 0.063 };
+const NONE: On = {}, SIGHT_TOP: Partial<Record<HeldId, number>> = { pistol: 0.0574, shotgun: 0.063 };
 function wornOf(id: HeldId, on: On): Worn {
   const g = isGun(id) ? gunWith(id, on) : null; return { on, out: (Object.values(on) as ModId[]).reduce((s, p) => s + (OUT[p] ?? 0), 0), flash: g?.flash ?? 1, slow: g?.aim ?? 1, pair: on.magazine === 'tapedMags', line: on.sight === 'dotSight' ? SIGHT_TOP[id]! + WINDOW.y : null };
 }
