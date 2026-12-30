@@ -6,7 +6,7 @@ import { stumpShapes, stumpSkins } from './stump';
 
 type Spot = { x: number; y: number; z: number; r: number };
 const MANY = 300, /** How deep a stump goes into the ground, which may slope (m). */ SUNK = 0.3;
-export type Down = Spot & { dir: Pt; high: number; /** Seconds since it went. */ t: number; /** How far over it ends up (radians): the ground is not level. */ flat: number; logs: number; branches: number; object: Object3D; landed: boolean };
+export type Down = Spot & { dir: Pt; high: number; /** Seconds since it went. */ t: number; /** How far over it ends up (radians): the ground is not level. */ flat: number; logs: number; branches: number; /** Against full grown. */ size: number; object: Object3D; landed: boolean };
 
 export function createFelling() {
   const object = new Group(), shapes = stumpShapes(STUB + SUNK), skins = stumpSkins(), bark = new InstancedMesh(shapes.bark, skins.bark, MANY), wood = new InstancedMesh(shapes.wood, skins.wood, MANY);

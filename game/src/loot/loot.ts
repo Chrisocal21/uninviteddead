@@ -26,7 +26,7 @@ export const ITEMS = {
   bandage: { name: 'Bandage', kind: 'medic', heals: 35 }, pills: { name: 'Painkillers', kind: 'medic', heals: 20 }, kit: { name: 'First aid kit', kind: 'medic', heals: 80 },
   shirt: { name: 'Work shirt', kind: 'clothes' }, jeans: { name: 'Jeans', kind: 'clothes' }, boots: { name: 'Boots', kind: 'clothes' }, jacket: { name: 'Rain jacket', kind: 'clothes' }, cap: { name: 'Ball cap', kind: 'clothes' }, gloves: { name: 'Work gloves', kind: 'clothes' },
   knife: { name: 'Kitchen knife', kind: 'melee' }, hammer: { name: 'Hammer', kind: 'melee' }, hunting: { name: 'Hunting knife', kind: 'melee' }, stone: { name: 'Stone knife', kind: 'melee' }, hatchet: { name: 'Hatchet', kind: 'melee' }, bat: { name: 'Baseball bat', kind: 'melee' }, wrench: { name: 'Pipe wrench', kind: 'melee' },
-  screwdriver: { name: 'Screwdriver', kind: 'tool' },
+  screwdriver: { name: 'Screwdriver', kind: 'tool' }, crowbar: { name: 'Crowbar', kind: 'tool', lb: 4 },
   bullbar: { name: 'Bull bar', kind: 'part', lb: 45 }, rambar: { name: 'Ram bumper', kind: 'part', lb: 120 }, hoodrack: { name: 'Hood rack', kind: 'part', lb: 30 }, roofrack: { name: 'Roof rack', kind: 'part', lb: 50 },
   revolver: { name: 'Old revolver', kind: 'handgun' }, target: { name: 'Target pistol', kind: 'handgun' }, pump: { name: 'Pump shotgun', kind: 'gun' },
   dotSight: { name: 'Dot sight', kind: 'mod' }, whiteSight: { name: 'White front sight', kind: 'mod', lb: 0.05 }, muffler: { name: 'Homemade muffler', kind: 'mod', lb: 0.8 }, brake: { name: 'Muzzle brake', kind: 'mod' }, gunLight: { name: 'Weapon light', kind: 'mod' }, railWeight: { name: 'Rail weight', kind: 'mod', lb: 0.8 },

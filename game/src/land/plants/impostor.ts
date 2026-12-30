@@ -298,7 +298,7 @@ class ImpostorMaterial extends MeshStandardNodeMaterial {
   }
 }
 
-export type ImpostorLayer = { object: Group; mesh: Mesh; count: number; /** The tree standing here is gone (Uninvited Dead). */ hide(x: number, z: number): void; dispose(): void };
+export type ImpostorLayer = { object: Group; mesh: Mesh; count: number; /** The tree standing here is gone (Uninvited Dead). */ hide(x: number, z: number): void; /** And grows there again, `k` of its full size. */ grow(x: number, z: number, k: number): void; dispose(): void };
 
 /**
  * One instanced quad per tree of the valley (`packImpostors`, thinned by `q.treeDensity`), showing `bake`'s views, in one
@@ -375,13 +375,14 @@ export function createImpostorLayer(data: ValleyData, bake: ImpostorBake, q: Wor
   mesh.renderOrder = 1; // after the land and the near trees, so their depth hides what is behind them
   mesh.layers.set(IMPOSTOR_LAYER);
   const object = new Group();
-  object.name = 'impostors';
+  object.name = 'impostors'; const cut = new Map<number, { y: number; size: number }>();
   object.add(mesh);
   return {
     object, mesh, count,
     hide(x, z) { // out of sight: past the farthest that is drawn
-      for (let i = 0; i < inst.length; i += GPU_STRIDE) if (Math.abs(inst[i] - x) < 0.06 && Math.abs(inst[i + 2] - z) < 0.06 && inst[i + 1] > -1e4) { inst[i + 1] = -1e5; buf.addUpdateRange(i, GPU_STRIDE); buf.needsUpdate = true; }
+      for (let i = 0; i < inst.length; i += GPU_STRIDE) if (Math.abs(inst[i] - x) < 0.06 && Math.abs(inst[i + 2] - z) < 0.06 && inst[i + 1] > -1e4) { if (!cut.has(i)) cut.set(i, { y: inst[i + 1], size: inst[i + 4] }); inst[i + 1] = -1e5; buf.addUpdateRange(i, GPU_STRIDE); buf.needsUpdate = true; }
     },
+    grow(x, z, k) { for (const [i, was] of cut) if (Math.abs(inst[i] - x) < 0.06 && Math.abs(inst[i + 2] - z) < 0.06) { inst[i + 1] = k > 0 ? was.y : -1e5; inst[i + 4] = was.size * Math.max(k, 0.01); buf.addUpdateRange(i, GPU_STRIDE); buf.needsUpdate = true; } },
     dispose() { object.remove(mesh); geo.dispose(); mat.dispose(); },
   };
 }

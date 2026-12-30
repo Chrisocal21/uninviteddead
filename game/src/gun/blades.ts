@@ -14,7 +14,7 @@ const FIT: Record<MeleeId, { file: string; at: [number, number]; slope: number; 
   hatchet: { file: 'hatchet', at: [0.13, 0.073], slope: -0.216, tip: -0.2, half: [0.016, 0.026], edge: [0.28, 0.073] },
 };
 /** `careful`: the same blade point up in the fist, for slow work such as cutting up an animal. A knife is fought with the other way round. */
-export type Blade = { object: THREE.Group; hold: Hold; careful?: { object: THREE.Group; hold: Hold }; /** Where the left hand goes, for what is swung with both. */ left?: Hold };
+export type Blade = { object: THREE.Group; hold: Hold; careful?: { object: THREE.Group; hold: Hold }; /** Where the left hand goes, for what is swung with both. */ left?: Hold; /** Both hands on a fishing rod that lies where the handle is: from underneath, thumbs along it. */ rod?: { right: Hold; left: Hold } };
 export async function loadBlades(): Promise<Record<MeleeId, Blade>> {
   const loader = new GLTFLoader();
   return Object.fromEntries(await Promise.all((Object.keys(FIT) as MeleeId[]).map(async (id) => {
@@ -27,7 +27,8 @@ export async function loadBlades(): Promise<Record<MeleeId, Blade>> {
     mount(lean, 'handle', [0, 0, 0]); mount(lean, 'edge', [0, f.edge[0], -f.edge[1]]);
     lean.add(scene); held.add(lean); object.add(held);
     const socketOn = (o: THREE.Object3D, name: string) => ({ grip: KNIFE_GRIP, socket: handSocket(o, name, 'right', [f.half[0], 0, 0.004], [0.3, 0, -1], [0, 1, 0], ...f.half) }), careful = { object, hold: socketOn(held, `${id} handle`) };
-    if (id === 'hatchet') return [id, { ...careful, left: { grip: KNIFE_GRIP, socket: handSocket(held, 'hatchet handle, left', 'left', [-f.half[0], -0.092, 0.012], [-0.3, 0, -1], [0, 1, 0], ...f.half) } }] as const;
+    const under = (hand: 'right' | 'left', y: number, turn: number) => { const a = turn * (hand === 'right' ? 1 : -1), k = hand === 'right' ? 1 : -1; return { grip: KNIFE_GRIP, socket: handSocket(object, `rod, ${hand}`, hand, [k * Math.cos(a) * 0.014, y, -k * Math.sin(a) * 0.014], [-Math.sin(a), 0, -Math.cos(a)], [0, 1, 0], 0.014) }; };
+    if (id === 'hatchet') return [id, { ...careful, rod: { right: under('right', 0, 1.9), left: under('left', -0.13, 1.9) }, left: { grip: KNIFE_GRIP, socket: handSocket(held, 'hatchet handle, left', 'left', [-f.half[0], -0.092, 0.012], [-0.3, 0, -1], [0, 1, 0], ...f.half) } }] as const;
     // a knife is held to fight with its blade out past the little finger, the edge still away from you
     const down = new THREE.Group(), fist = new THREE.Group(); down.rotation.z = Math.PI; down.position.y = -(f.out ?? 0); down.add(lean.clone()); fist.add(down); fist.name = id;
     return [id, { object: fist, hold: socketOn(fist, `${id} handle, blade down`), careful }] as const;
