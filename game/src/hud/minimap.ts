@@ -123,6 +123,7 @@ async function photograph(o: Landscape, town: Object3D): Promise<Picture> {
   sun.position.set(-800, 1000, 520); sun.castShadow = true;
   Object.assign(sun.shadow.camera, { left: -1180, right: 1180, top: 1180, bottom: -1180, near: 50, far: 3200 });
   sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 1.2;
+  sun.shadow.autoUpdate = false; sun.shadow.needsUpdate = true; // one shadow does for every piece
   scene.add(mesh, ...trees(o), ...built(town), sun, new HemisphereLight('#cfdbe6', '#5d5546', 1.7));
   const top = onMap(0, high + 40, -HALF).v, bottom = onMap(0, low, HALF).v, at: { u: number; v: number }[] = [], shots: OrthographicCamera[] = [];
   for (let v = top; v < bottom; v += side) for (let u = -HALF; u < HALF; u += side) {

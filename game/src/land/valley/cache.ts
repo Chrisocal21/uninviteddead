@@ -12,12 +12,17 @@ const open = () => openDB(DB, 1, { upgrade(d) { d.createObjectStore(STORE, { key
 const plantsFit = (d: ValleyData) =>
   d.plantModels?.length === PLANT_KINDS.length * VARIANTS && d.plantModels.every((m, i) => m.kind === PLANT_KINDS[Math.floor(i / VARIANTS)]);
 
-/** The saved Valley with this key, or null if there is none or its plants are out of date (also null when IndexedDB is unavailable, e.g. private mode). */
-export async function loadCached(key: string): Promise<ValleyData | null> {
+/** The name a Valley is kept under: which land it is, then its key. */
+export const nameOf = (place: string, key: string) => `${place}|${key}`;
+/** What to throw away when this one is kept: an older make of the same land, and what is from before lands had a name. The other town stays, so the way back does not make it again. */
+export const outdated = (names: readonly string[], keep: string) => names.filter((n) => n !== keep && (!n.includes('|') || n.split('|')[0] === keep.split('|')[0]));
+
+/** The saved Valley with this name, or null if there is none or its plants are out of date (also null when IndexedDB is unavailable, e.g. private mode). */
+export async function loadCached(name: string): Promise<ValleyData | null> {
   try {
     const db = await open();
     try {
-      const d = (await db.get(STORE, key)) as ValleyData | undefined;
+      const d = (await db.get(STORE, name)) as ValleyData | undefined;
       return d && plantsFit(d) ? d : null;
     } finally { db.close(); }
   } catch (e) {
@@ -26,17 +31,19 @@ export async function loadCached(key: string): Promise<ValleyData | null> {
   }
 }
 
-/** Save a Valley, replacing whatever was saved before (only the newest is kept). Never throws. */
-export async function saveCached(data: ValleyData): Promise<void> {
-  try {
+/** Save a Valley, in the place of the last one of the same land. Never throws. */
+export async function saveCached(data: ValleyData, name: string): Promise<void> {
+  /** `alone`: there was no room for both, so only this one. */
+  const put = async (alone: boolean) => {
     const db = await open();
     try {
       const tx = db.transaction(STORE, 'readwrite');
       tx.done.catch(() => {}); // a failed request also rejects `done`; the request's own error is the one we report
-      await tx.store.clear();
-      await Promise.all([tx.store.put(data), tx.done]);
+      if (alone) await tx.store.clear(); else for (const old of outdated((await tx.store.getAllKeys()) as string[], name)) await tx.store.delete(old);
+      await Promise.all([tx.store.put({ ...data, key: name }), tx.done]);
     } finally { db.close(); }
-  } catch (e) {
+  };
+  try { await put(false).catch(() => put(true)); } catch (e) {
     console.warn('could not save the valley cache', e);
   }
 }
@@ -54,8 +61,10 @@ const viaWorker: Generate = async (l, g, p) => {
 export async function loadValley(
   layout: Layout, grid: number, onProgress: (stage: GenStage, frac: number) => void, generate: Generate = viaWorker,
 ): Promise<{ data: ValleyData; cached: boolean; saved: Promise<void> }> {
-  const hit = await loadCached(cacheKey(layout, grid));
+  const key = cacheKey(layout, grid), name = nameOf(layout.real?.base ?? '', key), hit = await loadCached(name);
   if (hit) return { data: hit, cached: true, saved: Promise.resolve() };
+  const before = await loadCached(key); // kept before lands had a name: the same land, so it only needs its name
+  if (before) return { data: before, cached: true, saved: saveCached(before, name) };
   const data = await generate(layout, grid, onProgress);
-  return { data, cached: false, saved: saveCached(data) };
+  return { data, cached: false, saved: saveCached(data, name) };
 }

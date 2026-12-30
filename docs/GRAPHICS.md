@@ -85,6 +85,16 @@ If it steps up and then has to step back down, stay down. Otherwise it flips bac
 - **Phones and tablets:** say "Uninvited Dead needs a computer with a mouse and keyboard" **before** the download starts. A first visit downloads about 27 MB, and the game has no touch controls.
 - **Laptops with two graphics chips:** ask for the strong one with `powerPreference: 'high-performance'`. **Chrome on Windows ignores this.** So if the chip is a built-in one, Settings can show a tip: "Have a gaming laptop? In Windows Settings, search for Graphics settings, add your browser and choose High performance."
 
+### Loading
+
+**Changed Dec 30, 2026.** What a visit waits for, and what keeps it short. When you add something big, keep to these:
+
+- **A shader is written once** (`land/render/same.ts`). Two things that look different but need the same shader share it. Three.js on its own wrote 379 for one visit, and only 155 of them were different. After an upgrade of Three.js, check the notes at the top of that file.
+- **Nothing waits for the graphics chip that can go on meanwhile.** The far trees' pictures are made while the town goes up. Tell the land about new things with `land.soon(object)`, and their shaders start at once.
+- **Ask the cheap question first.** "Is it anywhere near?" (`boxOf`, `atLeast` in `land/valley/geom.ts`) comes before "how far is it exactly?". Planting the woods went from 13 to 3 seconds with it, with every plant in the same place.
+- **What nobody sees yet comes later.** The big map is built after the title is up, a few milliseconds at a time (`land/util/breather.ts`).
+- **Both towns' land stays in the browser.** It used to keep one, so every drive between them made the land again.
+
 ### Done when
 
 - [ ] The gaming PC starts on High and the laptop starts on Low, without Chris touching anything

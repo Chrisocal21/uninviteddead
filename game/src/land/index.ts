@@ -10,7 +10,7 @@ import { isLake, listenerPlace } from './audio/place';
 import { createSoundscape, silentSoundscape, type Soundscape } from './audio/soundscape';
 import { viewpointPose } from './camera/viewpoints';
 import { GROUND_COVER_LAYER, createGroundCover, loadFlowerCards } from './plants/grass';
-import { IMPOSTOR_LAYER, bakeImpostors, createImpostorLayer } from './plants/impostor';
+import { FADE, IMPOSTOR_LAYER, bakeImpostors, createImpostorLayer } from './plants/impostor';
 import { createPlantMaterials, loadBarkSets, loadCards, setPlantLight, type PlantLight } from './plants/material';
 import { solidTiles } from './plants/solid';
 import { createWind, gustAt, setWind, updateWind, windUniforms, type WindState } from './plants/wind';
@@ -130,6 +130,10 @@ export type Landscape = {
   lamp: PointLight;
   /** The beam you point: your flashlight. The same rule. */
   beam: SpotLight;
+  /** Trees keep their full shape at least this far out (m, from their foot): from high up a crown can be near while its foot is far. 0 for play. */
+  shapes(least: number): void;
+  /** Start on the shaders of what you have just added, while you make the rest. `warm` waits for them. */
+  soon(...added: Object3D[]): void;
   /** Get everything the camera sees now ready to draw, and draw it once, so the first real frame does not stall. Call after adding objects. */
   warm(/** How far it is. */ tell?: (part: 'light' | 'rest', frac: number) => void): Promise<void>;
   /** The light in rooms (Uninvited Dead). */
@@ -226,8 +230,8 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
   const veg = new VegetationTiles(data, data.plantModels, plants, WORLD_QUALITY[tier]);
   scene.add(veg.object);
   say('trees', 0);
-  // the far forest: every tree's impostor, baked from the mid trees now that their materials exist
-  const bake = await bakeImpostors(renderer, data.plantModels, plants, WORLD_QUALITY[tier].impostorSize);
+  // the far forest: every tree's impostor, baked from the mid trees now that their materials exist (`warm` waits for the pictures)
+  const bake = bakeImpostors(renderer, data.plantModels, plants, WORLD_QUALITY[tier].impostorSize);
   const far = createImpostorLayer(data, bake, WORLD_QUALITY[tier], plants, tier === 'high'); scene.add(far.object);
   camera.layers.enable(NEAR_LAYER);
   camera.layers.enable(MID_LAYER);
@@ -305,7 +309,7 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
   // what the opening view shows starts compiling now, and goes on while the caller adds its own things: `warm` waits for it
   say('shaders', 0);
   const compiler: Compiler = { compileAsync: (o, c, s) => post.into(() => renderer.compileAsync(o, c, s as Scene)) }; // three takes the target before it first waits
-  const land = compileTogether(compiler, scene, camera);
+  const land = compileTogether(compiler, scene, camera), early: Promise<void>[] = [];
   land.catch(() => {}); // reported by `warm`
 
   /**
@@ -355,11 +359,15 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
       scene.matrixWorldAutoUpdate = false; // done: three need not do it again for every pass
       try { post.render(); } finally { scene.matrixWorldAutoUpdate = true; }
     },
+    shapes(least) { const to = veg.shapes(least); if (to !== null) plants.fade.start.value = to - FADE; },
+    soon(...added) {
+      for (const o of added) { const p = compileTogether(compiler, o, camera, scene); p.catch(() => {}); early.push(p); } // reported by `warm`
+    },
     async warm(tell = () => {}) {
       tell('light', 0);
       update(0);
       light(Infinity);
-      await land;
+      await Promise.all([land, bake.done, ...early]);
       tell('rest', 0);
       shadowsOnly();
       await compileInTurn(compiler, scene, camera, (frac) => tell('rest', frac * 0.9));

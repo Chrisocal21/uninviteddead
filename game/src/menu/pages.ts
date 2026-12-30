@@ -86,9 +86,9 @@ export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapMod
     const list = make('ul', key); make('li', list, 'You', 'you'); make('li', list, 'Road closed', 'shut'); for (const m of now!.marks) if (m.what !== 'place') { const li = make('li', list, m.name); li.style.setProperty('--dot', COLORS[m.what]); }
   });
   /** Makes the model, once. If it cannot be fetched, the next time the map opens tries again. */
-  const fetch_ = async () => { if (asked) return; asked = true; box.classList.add('wait'); try { model = await makeModel(); for (const far of [ALL.far, 2300]) model.render({ ...at, far }, null, 160, 90); box.classList.remove('wait'); } catch (e) { asked = false; console.error(e); } };
+  const fetch_ = async () => { if (asked) return; asked = true; box.classList.add('wait'); try { const made = await makeModel(); await made.warm({ ...at, far: ALL.far }); for (const far of [ALL.far, 2300]) made.render({ ...at, far }, null, 160, 90); model = made; box.classList.remove('wait'); } catch (e) { asked = false; console.error(e); } };
   return {
-    zoom, pan, /** While the game loads, so it is there the moment you open it. */ ready: fetch_,
+    zoom, pan, /** Once the game is up, a little at a time, so it is there when you open it. */ ready: fetch_,
     show() { const fresh = !now; now = look_(); if (fresh) { at = to = kept({ ...to, x: now.you.x, z: now.you.z }); } side_(); void fetch_(); },
     /** Draws it in place of the game while its tab is open. False: it is not open. */
     draw(dt: number) { if (!model || !now || !w || !h || !canvas.getClientRects().length) return false; at = still.matches ? to : glide(at, to, 1 - Math.exp(-dt * 7)); model.render(at, area > 0 ? AREAS[area] : null, w, h); over_(); return true; },
