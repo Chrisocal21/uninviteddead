@@ -105,3 +105,11 @@ Unless a row says otherwise: Chris's laptop, on the small graphics chip built in
 | Dec 30, 2026 | step 8 of Dec 30 | The end of the day: everything of today | WebGL | Rockport, Main Street | 75.8 | 44.6 | 100% | 121 | good, no errors |
 | Dec 30, 2026 | step 8 of Dec 30 | The end of the day: everything of today | WebGL | Rockport, Old Forest | 57.8 | 42.2 | 85% | 220 | good, no errors |
 | Dec 30, 2026 | step 8 of Dec 30 | The end of the day: everything of today | WebGL | Rockport, The Bridge | 60.2 | 40.8 | 92% | 177 | good, no errors |
+| Dec 30, 2026 | step 8 of Dec 30 | Strong chip, High graphics | WebGPU | Concrete, Main Street | 62.4 | 38.6 | 82% | 467 | good, no errors |
+| Dec 30, 2026 | step 8 of Dec 30 | Strong chip, High graphics | WebGPU | Concrete, Deep Woods | 33.1 | 28.1 | 70% | 401 | good, no errors |
+| Dec 30, 2026 | step 8 of Dec 30 | Strong chip, High graphics | WebGL | Concrete, Main Street | 65.7 | 29.8 | 98% | 455 | good, no errors |
+| Dec 30, 2026 | step 8 of Dec 30 | Strong chip, High graphics | WebGL | Concrete, Deep Woods | 38.9 | 35.1 | 70% | 401 | good, no errors |
+| Dec 30, 2026 | step 8 of Dec 30 | Strong chip, Medium graphics | WebGPU | Concrete, Main Street | 88.2 | 50.0 | 100% | 355 | good, no errors |
+| Dec 30, 2026 | step 8 of Dec 30 | Strong chip, Medium graphics | WebGPU | Concrete, Deep Woods | 61.8 | 45.8 | 70% | 368 | good, no errors |
+| Dec 30, 2026 | step 8 of Dec 30 | Strong chip, Medium graphics | WebGL | Concrete, Main Street | 75.9 | 42.8 | 100% | 363 | good, no errors |
+| Dec 30, 2026 | step 8 of Dec 30 | Strong chip, Medium graphics | WebGL | Concrete, Deep Woods | 61.7 | 46.5 | 92% | 368 | good, no errors |
