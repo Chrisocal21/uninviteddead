@@ -73,6 +73,8 @@ export const MODS_IN: Partial<Record<Spot | Life, { luck: number; of: Partial<Re
 };
 /** Parts for a real shotgun: nobody finds or makes one until the pump shotgun is in the game. Then this goes. What you have already stays in your pack. */
 export const LATER: readonly ItemId[] = ['slottedBarrels', 'handStop', 'buttPad', 'shellLoops', 'shellCard'];
+/** So many empty places in a row, and the next one has something. */
+export const DRY = 2;
 /** The chance of a second thing, for one that has a first. */
 const SECOND = 0.12;
 /** How likely one is against the others of its kind, if not the same. */
@@ -92,6 +94,8 @@ export class Pockets {
   }
   /** What is left in a cupboard, a fridge and so on. */
   in(spot: Spot, short = 0): Stack[] { const { luck, only } = SPOTS[spot] as { luck: number; only: Partial<Record<Kind, number>> }; return [...this.find(luck, (k) => only[k] ?? 0, short), ...this.rare(spot)]; }
+  /** The same for a place that is sure to have something. */
+  sure(spot: Spot, short = 0): Stack[] { const { only } = SPOTS[spot] as { only: Partial<Record<Kind, number>> }; for (let i = 0; i < 60; i++) { const got = this.find(1 / this.plenty, (k) => only[k] ?? 0, short); if (got.length) return got; } return []; }
   /** Drawn apart from the rest, so nothing else gets rarer for it. Where one of `LATER` would be there is nothing, so nothing else gets commoner for that. */
   private rare(at: Spot | Life): Stack[] { const r = MODS_IN[at]; if (!r || this.rnd() >= Math.min(0.9, r.luck * this.plenty)) return []; const id = draw(Object.entries(r.of) as [ItemId, number][], this.rnd); return LATER.includes(id) ? [] : [{ id, n: 1 }]; }
   private find(luck: number, share: (k: Kind) => number, short: number): Stack[] {

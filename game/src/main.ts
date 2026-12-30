@@ -86,7 +86,7 @@ import { GATHERS, SLIM, TASKS, enough as plenty, type Task } from './friend/task
 import { Nudge, advise, lends, tally, type Deed as Idea, type Helps, type Look } from './friend/advice';
 import { FIT as WELL, KINDS, NEAR, PLACES_A_TRIP, TETHER, WANTS, couldHold, dangers, fits as wanted_, turnedUp, type Want, extra as spareOf, giveOver, goBy, pickPlaces, plan, sum } from './friend/trips';
 import { Hold, doing as mateDoing } from './friend/talk';
-import { Pack, Pockets, ITEMS, PLACES, SPOTS, placesIn, eaten, hand, item, seedOf, told, leaves, type ItemId, type Stack } from './loot/loot';
+import { DRY, Pack, Pockets, ITEMS, PLACES, SPOTS, placesIn, eaten, hand, item, seedOf, told, leaves, type ItemId, type Stack } from './loot/loot';
 import { toil, blowsAt, changed as gained, deedFor, doing, muchAt, type Deed } from './player/deeds';
 import { Use } from './player/use';
 import { BODY, DEEP, EYE, Walker } from './player/walker';
@@ -102,7 +102,7 @@ import { createDoors } from './world/doorsView';
 import { createMapModel } from './menu/model';
 import { createRoomLight, letsIn } from './world/roomLight';
 import { paneMaterial } from './world/panes';
-import { BLOW, DOOR, FULL, HAMMER, COST, bang, housed, jobOf, keepWays, meets, pry, risk, round as goRound, safety, solidsOf, stand as standAt, wayBy, waysOf, work, type Way } from './world/ways';
+import { BLOW, DOOR, FULL, HAMMER, COST, bang, housed, jobOf, keepWays, meets, pry, risk, round as goRound, safety, tooClose, solidsOf, stand as standAt, wayBy, waysOf, work, type Way } from './world/ways';
 import { createWays } from './world/waysView';
 import { heart, homeKey, homeName, homesOf, keepHomes, nearestHome, settle as moveIn, shut as allShut } from './life/homes';
 import { LEVELS, biteFor, dropBag, lastBag, levelOf, spill, whereTo, type Bag, type LevelId } from './life/level';
@@ -120,7 +120,7 @@ import { createBuilder, type Builder } from './build/builder';
 import { createStudio } from './build/studio';
 import { CAR, NEEDS, carKey, inWords, isGone, meets as inSight, nearest as nearestOn, stripKey, stripOf, stripStreet, toolFor, type Strip } from './build/strip';
 import { enough as enough_, lacking, payFrom, stockOf, told as listed } from './build/stuff';
-import { learned } from './build/plans';
+import { learnedLine } from './build/plans';
 import { cabin, townHouse } from './build/house';
 import { bedBy as cotBy, comfortAt, furn, keepThings, lightAt, pointedAt, restedFor, round as aroundIt, shines, solidOf as bulkOf, storeBy, thingOf, townComfort, type Around, type Placed } from './build/furnish';
 import { yawOf } from './world/fronts';
@@ -278,7 +278,7 @@ async function main() {
   const pack = new Pack(PLACES + extraPlaces(hordes)), using = new Use();
   for (const s of saved?.pack ?? ([{ id: 'rounds', n: 24 }, { id: 'shells', n: 4 }, { id: 'hunting', n: 1 }, { id: 'bottle', n: 1 }] as Stack[])) pack.add(s);
   /** What you have done of what there is to do. */
-  const done_ = new Set<GoalId>(saved?.done ?? []), did = (g: GoalId) => { if (done_.has(g)) return; done_.add(g); const more = learned(g); setTimeout(() => { sign(`Done: ${GOALS[g].title}`); if (more.length) say2(`New in the build menu: ${more.join(', ')}`); }, 900); };
+  const done_ = new Set<GoalId>(saved?.done ?? []), did = (g: GoalId) => { if (done_.has(g)) return; done_.add(g); const more = learnedLine(g); setTimeout(() => { sign(`Done: ${GOALS[g].title}`); if (more) say2(`New in the build menu: ${more}`); }, 900); };
   const rack = new Rack(saved?.fitted), arms = new Arms(pack.spare(), () => pack.blades(), rack), /** Your companion's, with your parts on it if you gave them yours. */ mates = (id: MeleeId) => (pack.count(id) ? MELEE[id] : rack.blade(id)), gun = createViewmodel(...await Promise.all([loadBlades(), loadGuns()])), effects = createEffects(floorAt), sounds = createGunSounds(), carSounds = createCarSounds(), wiresView = createWiresView($('wires')), fitView = createFitView($('fit'));
   if (saved) { Object.assign(arms.ammo, saved.ammo); if (isGun(saved.held) || pack.count(saved.held)) arms.id = saved.held; }
   /** How hard this playthrough is, and the bags you dropped in it. */
@@ -1139,7 +1139,7 @@ async function main() {
     const x = player.x - Math.sin(player.yaw) * 1.1, z = player.z - Math.cos(player.yaw) * 1.1; if (deckAt(player.x, player.z, player.y) > -Infinity) return null;
     const wet = Math.max(inWater(x, z), inWater(player.x, player.z)) > 0.04, list: Choice[] = [], n = Math.min(pack.count('bottle'), pack.room('river') + 3);
     const drink: Choice | null = wet && needs.water < 95 ? { say: 'drink. It is not clean', act: () => { needs.take({ wets: 40 }); noise('water'); if (needs.sick || Math.random() >= FOUL) return 'You drink from the river'; needs.sick = ILL; return 'That was bad water. You feel sick'; } } : null;
-    if (drink && needs.water < 40 && !pack.count('water')) list.push(drink);
+    if (drink && needs.water < 20 && !pack.count('water')) list.push(drink); // else the bottle comes first, if you have one
     if (pack.count('rod') && castAt(player, inWater)) list.push({ say: 'cast your line', act: () => { castOut(); return ''; } });
     if (wet && n) list.push({ say: `fill ${n > 1 ? `${n} bottles` : 'your bottle'}`, act: () => { let k = 0; while (pack.count('bottle') && pack.room('river')) { pack.take('bottle'); pack.add({ id: 'river', n: 1 }); k++; } if (!k) return 'Your pack is full'; noise('water'); return `Filled ${k > 1 ? `${k} bottles` : 'a bottle'}. Boil it at a fire`; } });
     if (drink && !list.includes(drink)) list.push(drink);
@@ -1241,11 +1241,11 @@ async function main() {
       if (mineFire && !own) return { hint: on ? state : `${state}. It needs a branch` };
     }
     if (own || campAt('bedroll', player, 1.3) || bedNear(rooms, player) || cotBy(placed_, player)) {
-      if (horde.all.some((k) => k.here && k.mind.state !== 'dead' && (k.mind.state !== 'wander' || Math.hypot(k.walker.x - player.x, k.walker.z - player.z) < 22))) return { hint: 'You cannot rest with the dead so close' };
+      const open_ = danger(), at_ = { x: player.x, y: player.y + 0.5, z: player.z }, shut_ = open_ < 1 && (!!within(at_) || !!built!.siege.roomAt(at_)); if (horde.all.some((k) => k.here && k.mind.state !== 'dead' && tooClose(Math.hypot(k.walker.x - player.x, k.walker.z - player.z), k.mind.state !== 'wander', shut_))) return { hint: 'You cannot rest with the dead so close' };
       if (raid.on) return { hint: 'You cannot sleep through this' };
       const big = raid.waits(land.clock.hours);
       if (big || !sleepy(land.clock.hour)) return { hint: `${key} to save here${big ? '. No sleep tonight: the horde is coming' : ''}${own ? `. ${keyFor('make')} to roll it up` : ''}`, act: () => { if (save()) { sounds.scuff(); say2('Saved. You will wake up here'); } } };
-      return { hint: `${key} to sleep until morning and save. ${safety(danger())}${yours()}`, act: () => { asleep = 1.8; $('sleep').classList.add('on'); } };
+      return { hint: `${key} to sleep until morning and save. ${safety(open_)}${yours()}`, act: () => { asleep = 1.8; $('sleep').classList.add('on'); } };
     }
     if (mine_() && spotBy(insides, player)) return { hint: `${key} to open your storage`, act: () => openUp('house') };
     const face = pointedAt(placed_.filter((p) => furn(p.id).does === 'clock'), eye_(), ahead_(), 3.5); if (face && (cast(eye_(), ahead_(), face.t, world)?.distance ?? Infinity) > face.t - 0.14) return { hint: `The clock says ${clockText(land.clock.hour)}` };
@@ -1303,17 +1303,19 @@ async function main() {
   };
   /** Kitchens looked through for a card. */
   const searched_ = new Set(looked.keys());
+  let dry_ = 0; // empty places in a row
   const found = () => {
     if (bed_) return tended();
     if (chore_) { const { act } = chore_; chore_ = null; act?.(); return; } // it may start the next one
     const one = place_ ? null : horde.fallen(player, 1.9);
     if (!one && !place_) return;
     const kitchen = !one && 'spot' in place_! && (place_.spot === 'cupboard' || place_.spot === 'fridge') && !searched_.has(called(place_)), card = kitchen ? cardIn(recipes_, bare_, Math.random) : null; if (kitchen) { searched_.add(called(place_!)); bare_ = card ? 0 : bare_ + 1; } if (card) recipes_.add(card);
-    const got = one ? one.holds! : inIt(place_!), left = got.map((s) => ({ ...s, n: pack.add(s) })).filter((s) => s.n > 0); // what does not fit stays on the body
+    const fresh = !one && !looked.has(called(place_!)), had = one ? one.holds! : inIt(place_!), got = fresh && !had.length && !card && dry_ >= DRY ? pockets.sure(place_!.spot!, pack.short(arms.ammo.pistol + arms.ammo.shotgun * 4)) : had, left = got.map((s) => ({ ...s, n: pack.add(s) })).filter((s) => s.n > 0); // what does not fit stays on the body
     if (one) one.holds = left.length ? left : null; else { looked.set(called(place_!), left); unlid(place_); }
-    sounds.scuff(); did('search');
+    if (fresh) dry_ = got.length || card ? 0 : dry_ + 1;
+    sounds.scuff(); if (got.length || card) did('search');
     if (card) return say2(`Found: a recipe for ${DISHES[card].name.toLowerCase()}${got.length && !(left.length === got.length && left.every((s, i) => s.n === got[i].n)) ? `, ${got.map(told).join(', ')}` : ''}. Your recipes are on the Crafting tab`);
-    say2(!got.length ? (one ? 'Nothing on this one' : 'Nothing left here') : left.length === got.length && left.every((s, i) => s.n === got[i].n) ? 'Your pack is full' : `Found: ${got.map(told).join(', ')}`);
+    say2(!got.length ? (one ? 'Nothing on this one' : fresh ? 'Nothing in here' : 'Nothing left here') : left.length === got.length && left.every((s, i) => s.n === got[i].n) ? 'Your pack is full' : `Found: ${got.map(told).join(', ')}`);
   };
   const patched = () => { if (remedy && pack.take(remedy)) { if (remedy === 'pills' || remedy === 'kit') needs.sick = 0; health = Math.min(100, health + (item(remedy).heals ?? 0)); needs.take(item(remedy)); const good = goodOf(remedy); if (good) needs.good(good); const rest = leaves(remedy), all = !rest || take([{ id: rest, n: 1 }]); say2(`${!eaten(remedy) ? 'Used' : (item(remedy).wets ?? 0) > (item(remedy).feeds ?? 0) ? 'Drank' : 'Ate'}: ${ITEMS[remedy].name}${good ? `. ${goodText({ buff: good })}` : ''}${all ? '' : '. The empty can is at your feet'}`); } remedy = null; };
   /** Picked in your pack: back in the game, and it is in your hands. */

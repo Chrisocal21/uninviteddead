@@ -58,6 +58,8 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
   let figure = first;
   /** In the truck, or walking somewhere you cannot see. */
   let aboard = false, trek = false, stuck = 0, wasUp = true, strafed = 0, swinging = false, behind: Way | null = null;
+  /** How long a wall has stood between you with no open way round it (s), and how long they have been on their way in, if every door is boarded up. */
+  let parted = 0, shutOut: number | null = null;
   let chore: (Chore & { t: number; on: number; /** Something they killed: nobody told them to. */ own?: boolean; /** Something to build. */ build?: boolean; /** Only this one, then no more. */ only?: boolean }) | null = null, got: Stack[] | null = null, away = mind.trip !== null, leaving = 0, heading: Pt | null = null;
   /** They have something for you. Where you told them to stand, whether they are on the way there, and for how long. Where they look while they look out. */
   let brings = false, stay: { at: Pt; by?: Pt; goes: boolean; t: number } | null = null, eyes: Pt | null = null;
@@ -89,13 +91,13 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
     strafed -= dt;
     walker.update(dt, { forward, strafe: strafed > 0 ? (Math.floor(stuck / 1.5) % 2 ? -0.9 : 0.9) : 0, run, crouch, jump: false });
   };
-  /** Somewhere near you with a way to you, that you cannot see. */
+  /** Somewhere near you with a way to you, that you cannot see. Boarded up in a house with you if that is where you are: they slipped in before the last board. */
   const turnUp = (you: You) => {
-    const a = Math.random() * Math.PI * 2, r = 12 + Math.random() * (TURNS_UP - 12), p = { x: you.x + Math.cos(a) * r, z: you.z + Math.sin(a) * r };
+    const a = Math.random() * Math.PI * 2, r = shutOut !== null ? 1.6 + Math.random() * 7 : 12 + Math.random() * (TURNS_UP - 12), p = { x: you.x + Math.cos(a) * r, z: you.z + Math.sin(a) * r };
     if (!o.route.step(p) && !o.route.clear(p, you) && !o.doorTo(p, you)) return;
     const y = ground.heightAt(p.x, p.z), ahead = -(p.x - you.x) * Math.sin(you.yaw) - (p.z - you.z) * Math.cos(you.yaw) > 0.3 * r;
     if (ground.waterDepthAt(p.x, p.z) > 0.5 || (ahead && o.open(you.eye, { x: p.x, y: y + 1.5, z: p.z }))) return;
-    trek = false; stuck = 0; walker.place(p.x, p.z, Math.atan2(p.x - you.x, p.z - you.z)); if (got) { show.says = SAYS; o.back(got); got = null; }
+    trek = false; shutOut = null; stuck = parted = 0; walker.place(p.x, p.z, Math.atan2(p.x - you.x, p.z - you.z)); if (got) { show.says = SAYS; o.back(got); got = null; }
   };
   /** On their way out: the open way that leads furthest from you, and out of your sight if there is one. */
   const outward = (you: You): Pt | null => {
@@ -155,6 +157,7 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
       if (trek) {
         figure.object.visible = false;
         if (mind.order === 'wait') { trek = false; return; }
+        if (shutOut !== null && ((shutOut += dt) > 6 || gap(you) > 12)) { shutOut = null; if (gap(you) <= 12) { trek = false; parted = -20; return; } } // there is no room for them: back to where they stood
         const d = gap(you) || 1;
         if (d > TURNS_UP) { const k = Math.min(d, TREK * dt) / d; walker.x += (you.x - walker.x) * k; walker.z += (you.z - walker.z) * k; } else if (!truck || truck.speed < 4) turnUp(you);
         return;
@@ -204,6 +207,9 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
           if (truck.still && gap(door) < DOORWAY) { aboard = true; stuck = 0; o.door(); return; }
           to = d < 11 ? toDoor(truck.car, walker) : you;
         }
+        // the wall of a house between you is not beside you: in by a door, or before the last board went up
+        parted = !to && !job && !mind.after && !truck && !mind.trip && mind.order === 'follow' && !you.down && d < 9 && Math.abs(you.eye.y - walker.eyeY) < 1.3 && !o.route.clear(walker, you) && !o.route.step(walker) ? parted + dt : Math.min(0, parted + dt);
+        if (parted > 1) { to = you; if (parted > 2.5 && !o.doorTo(walker, you) && !o.open(you.eye, eye())) { trek = true; shutOut = 0; figure.object.visible = false; return; } }
         if (to && (!job || comes) && !(riding && d < 11) && !o.route.clear(walker, to) && !mind.after) {
           const step = o.route.step(walker), way = step ? null : o.doorTo(walker, to);
           if (way && gap(way.at) < 0.45 && way.swing(true)) behind = way;

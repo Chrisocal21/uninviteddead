@@ -52,7 +52,7 @@ export function createWaterSheet(d: ValleyData, tex: ValleyTextures, scene: Scen
   const a = layer(0), b = layer(0.5), sum = max(a.w.add(b.w), 1e-3);
   const N = a.N.mul(a.w).add(b.N.mul(b.w)).div(sum).normalize(), churn = a.foam.mul(a.w).add(b.foam.mul(b.w)).div(sum);
   const streaks = smoothstep(mix(0.35, -0.45, steep), mix(0.75, 0.15, steep), churn);
-  const white = steep.mul(mix(streaks, steep.mul(0.6), smoothstep(60, 200, positionWorld.sub(cameraPosition).length()))).mul(0.9);
+  const white = steep.mul(mix(streaks, steep.mul(0.6), smoothstep(60, 200, positionWorld.sub(cameraPosition).length()))).mul(0.9).mul(smoothstep(0.15, 0.6, depth)); // not over the shallows: it drew a wide white rim there
   const env = scene.environment as Texture, mat = new NodeMaterial();
   mat.transparent = true;
   mat.depthWrite = false;

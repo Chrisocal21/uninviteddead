@@ -5,7 +5,7 @@ import { Pack } from '../src/loot/loot';
 import { OPEN, PLOTS } from '../src/world/concrete';
 import { doorsOf } from '../src/world/doors';
 import { insideOf } from '../src/world/inside';
-import { BEAT, BOARD, COST, DOOR, FULL, bang, boardsOf, gapes, holds, housed, jobOf, keepWays, meets, pry, risk, round, solidsOf, stand, wayBy, waysOf, weakest, work, type Way } from '../src/world/ways';
+import { BEAT, BOARD, COST, DOOR, FULL, bang, boardsOf, gapes, holds, housed, jobOf, keepWays, meets, pry, risk, round, solidsOf, stand, tooClose, wayBy, waysOf, weakest, work, type Way } from '../src/world/ways';
 
 const insides = OPEN.map((o) => insideOf(PLOTS[o.plot], o.plan, () => 0)), fresh = () => { const doors = doorsOf(insides); return waysOf(insides, doors); }, none = () => 0;
 const of = (all: Way[], k = 1) => all.filter((w) => w.s === insides[k]);
@@ -57,6 +57,8 @@ describe('where the dead go', () => {
 describe('sleeping', () => {
   it('is safer the better the house is shut, and worse every night', () => {
     const all = of(fresh()); for (const w of all) if (w.door) w.door.open = true; expect(risk(all, 1)).toBe(1);
+    expect(tooClose(20, false, false)).toBe(true); expect(tooClose(20, false, true)).toBe(false); expect(tooClose(6, false, true)).toBe(true); // one who wanders by, outside and behind shut doors
+    expect(tooClose(30, true, true)).toBe(true); expect(tooClose(60, true, false)).toBe(false); // one who is after you
     for (const w of all) if (w.door) w.door.open = false; expect(risk(all, 1)).toBe(0.5);
     for (const w of all) if (w.door || !w.glass) w.boards = 1; expect(risk(all, 1)).toBe(0.2);
     for (const w of all) w.boards = 1; expect(risk(all, 1)).toBe(0.05); expect(risk(all, 4)).toBeGreaterThan(risk(all, 1)); expect(risk(null, 1)).toBe(0.5); expect(risk(null, 99)).toBeLessThan(1);
