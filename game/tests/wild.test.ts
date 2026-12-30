@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { baitsOf } from '../src/camp/bait';
 import { booksIn } from '../src/camp/counters';
-import { BOOKS, BOOK_IDS, RECIPES, RECIPE_IDS, bookKey, gather, knownAtFirst, learned, type RecipeId } from '../src/camp/recipes';
+import { BOOKS, BOOK_IDS, RECIPES, RECIPE_IDS, gather, knownAtFirst, learned, type RecipeId } from '../src/camp/recipes';
 import { HOSTS, WILD, WILD_IDS, cattails, growsBy, on, reach, wildKey, type Growing, type Host } from '../src/camp/wild';
 import { FIT, SHAPES, fitter, restsFit, runsFit, shapeOf } from '../src/life/fit';
 import { HEAVES, Needs } from '../src/life/needs';
@@ -16,10 +16,10 @@ const host = (kind: string, p: { x: number; z: number }): Host => ({ ...p, y: 2,
 describe('wild food', () => {
   it('grows where it really does: berries on stumps and logs, mushrooms on dead wood, nettles under alders, the bad ones in the shade', () => {
     const at = (kind: string) => new Set(spots.map((p) => on(kind, p)).filter(Boolean));
-    expect(at('stump')).toEqual(new Set(['huckle'])); expect(at('log')).toEqual(new Set(['huckle', 'oyster'])); expect(at('snag')).toEqual(new Set(['oyster'])); expect(at('alder')).toEqual(new Set(['nettle'])); expect(at('spruce')).toEqual(new Set(['baneberry'])); expect(at('pine').size).toBe(0);
+    expect(at('stump')).toEqual(new Set(['huckle'])); expect(at('log')).toEqual(new Set(['huckle'])); expect(at('snag')).toEqual(new Set(['oyster'])); expect(at('alder')).toEqual(new Set(['nettle'])); expect(at('spruce')).toEqual(new Set(['baneberry'])); expect(at('pine').size).toBe(0);
   });
   it('is always in the same place, near what it grows on, and not on every one', () => {
-    for (const kind of HOSTS) { const got = spots.map((p) => growsBy(host(kind, p), flat)); expect(got).toEqual(spots.map((p) => growsBy(host(kind, p), flat))); const some = got.filter((g): g is Growing => !!g); expect(some.length).toBeGreaterThan(60); expect(some.length).toBeLessThan(spots.length * 0.55);
+    for (const kind of HOSTS) { const got = spots.map((p) => growsBy(host(kind, p), flat)); expect(got).toEqual(spots.map((p) => growsBy(host(kind, p), flat))); const some = got.filter((g): g is Growing => !!g); expect(some.length).toBeGreaterThan(60); expect(some.length).toBeLessThan(spots.length * 0.62);
       for (const [i, g] of got.entries()) if (g) { expect(Math.hypot(g.x - spots[i].x, g.z - spots[i].z)).toBeLessThan(1.6); expect(g.y - 2).toBeLessThan(1.4); expect(g.y - 2).toBeGreaterThanOrEqual(0); } }
   });
   it('has cattails only in still, shallow water', () => {
@@ -43,7 +43,7 @@ describe('recipe books', () => {
   it('teach real dishes you do not know at first, each dish in one book only', () => { const all = BOOK_IDS.flatMap((b) => [...BOOKS[b].teaches]), first = knownAtFirst(); expect(new Set(all).size).toBe(all.length); for (const r of all) { expect(RECIPES[r]).toBeDefined(); expect(first).not.toContain(r); } expect([...first, ...all].sort()).toEqual([...RECIPE_IDS].sort()); });
   it('lie on a counter in Concrete, in reach, one for each', () => {
     const rooms = OPEN.map((o) => insideOf(PLOTS[o.plot], o.plan, () => 0)), books = booksIn(rooms); expect(CONCRETE).toBeDefined(); expect(books.map((b) => b.id).sort()).toEqual([...BOOK_IDS].sort());
-    for (const b of books) { const s = rooms.find((q) => q.plan === b.id)!, p = s.into(b.x, b.z); expect(p.x).toBeGreaterThan(0); expect(p.x).toBeLessThan(s.W); expect(p.d).toBeGreaterThan(0); expect(p.d).toBeLessThan(s.D); expect(b.y - s.floor).toBeGreaterThan(0.6); expect(b.y - s.floor).toBeLessThan(1.3); expect(bookKey(b.id)).toBe(`cookbook:${b.id}`); }
+    for (const b of books) { const s = rooms.find((q) => q.plan === b.id)!, p = s.into(b.x, b.z); expect(p.x).toBeGreaterThan(0); expect(p.x).toBeLessThan(s.W); expect(p.d).toBeGreaterThan(0); expect(p.d).toBeLessThan(s.D); expect(b.y - s.floor).toBeGreaterThan(0.6); expect(b.y - s.floor).toBeLessThan(1.3); }
   });
   it('say what is new in them, and that you know it all the second time', () => { const known = new Set<RecipeId>(['chili']); expect(learned('diner', known).fresh).toEqual(['hash', 'venison']); expect(learned('diner', known).say).toContain('You learn: meat and potato hash and venison with huckleberries'); expect(learned('diner', new Set(BOOKS.diner.teaches)).fresh).toEqual([]); });
   it('the new dishes can be cooked with what grows here, and wild greens go into any stew', () => { const p = new Pack(); for (const [id, n] of [['nettle', 2], ['potato', 1], ['river', 1], ['oyster', 2], ['onion', 2], ['cattail', 2], ['raw', 1], ['huckle', 2], ['fish', 1], ['plank', 1]] as const) p.add({ id, n }); for (const r of ['nettleSoup', 'skillet', 'cattailCakes', 'venison', 'plankFish'] as const) expect(gather(r, p).short, r).toEqual({}); expect(gather('stew', p).use.map((u) => u.id)).toContain('nettle'); });

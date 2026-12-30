@@ -11,7 +11,7 @@ export const WILD_IDS: readonly Wild[] = ['huckle', 'baneberry', 'oyster', 'nett
 export const WILD: Record<Wild, { id: ItemId; n: number; back: number; /** As in "G to ...". */ say: string }> = {
   /** Out of the top of old stumps and logs. */ huckle: { id: 'huckle', n: 3, back: 48, say: 'pick red huckleberries' },
   /** Red as well, and people do mix them up. But it stands on the ground in the shade, its leaves have teeth, and each berry has a black dot. It makes you sick. */ baneberry: { id: 'baneberry', n: 2, back: 72, say: 'pick the red berries' },
-  /** In shelves on dead trees, standing or lying. */ oyster: { id: 'oyster', n: 2, back: 72, say: 'cut oyster mushrooms' },
+  /** In shelves on dead trees that still stand. */ oyster: { id: 'oyster', n: 2, back: 72, say: 'cut oyster mushrooms' },
   /** Under alder and willow, where the ground is damp. */ nettle: { id: 'nettle', n: 3, back: 48, say: 'pick stinging nettles' },
   /** With their feet in still, shallow water. */ cattail: { id: 'cattail', n: 2, back: 72, say: 'pull up cattail roots' },
 };
@@ -21,7 +21,7 @@ export const roll = (p: Pt, salt = 0) => { const f = Math.sin(Math.round(p.x * 1
 /** What this one has, always the same. */
 export function on(kind: string, p: Pt): Wild | null {
   const r = roll(p, 1);
-  return kind === 'stump' ? (r < 0.5 ? 'huckle' : null) : kind === 'log' ? (r < 0.22 ? 'huckle' : r < 0.45 ? 'oyster' : null) : kind === 'snag' ? (r < 0.4 ? 'oyster' : null) : kind === 'alder' || kind === 'willow' ? (r < 0.16 ? 'nettle' : null) : kind === 'spruce' ? (r < 0.035 ? 'baneberry' : null) : null;
+  return kind === 'stump' ? (r < 0.5 ? 'huckle' : null) : kind === 'log' ? (r < 0.3 ? 'huckle' : null) : kind === 'snag' ? (r < 0.55 ? 'oyster' : null) : kind === 'alder' || kind === 'willow' ? (r < 0.16 ? 'nettle' : null) : kind === 'spruce' ? (r < 0.035 ? 'baneberry' : null) : null;
 }
 /** One that grows there: `yaw` is the way it looks, `size` against its own. */
 export type Growing = { what: Wild; x: number; y: number; z: number; yaw: number; size: number };
@@ -30,7 +30,7 @@ export type Host = Pt & { y: number; kind: string; /** How tall (m), and how thi
 export function growsBy(h: Host, ground: (x: number, z: number) => number): Growing | null {
   const what = on(h.kind, h); if (!what) return null; const a = roll(h, 2) * Math.PI * 2, size = 0.85 + 0.35 * roll(h, 3), x = Math.cos(a), z = Math.sin(a);
   if (what === 'nettle' || what === 'baneberry') { const d = h.r + 1.1, at = { x: h.x + x * d, z: h.z + z * d }; return { what, ...at, y: ground(at.x, at.z), yaw: a, size }; }
-  if (what === 'oyster' && h.kind === 'snag') { const up = 0.55 + 0.7 * roll(h, 4); return { what, x: h.x + x * h.r * 0.94, z: h.z + z * h.r * 0.94, y: h.y + up, yaw: Math.atan2(x, z), size }; }
+  if (what === 'oyster') { const up = 0.55 + 0.7 * roll(h, 4); return { what, x: h.x + x * h.r * 0.94, z: h.z + z * h.r * 0.94, y: h.y + up, yaw: Math.atan2(x, z), size }; }
   return { what, x: h.x, z: h.z, y: h.y + h.high * (h.kind === 'stump' ? 0.86 : 0.8), yaw: a, size };
 }
 /** How deep cattails stand (m), how far apart the places are they may stand in, and how many of those have some. */

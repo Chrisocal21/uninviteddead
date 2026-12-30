@@ -10,7 +10,7 @@ export type Part = keyof typeof PARTS;
 export const PART_NAMES: Record<Part, { name: string; from: string }> = {
   meat: { name: 'Raw meat', from: 'Hunt deer, boar or rabbits' }, fish: { name: 'Trout', from: 'Make a rod and fish in deep water' }, flesh: { name: 'Meat or fish', from: 'Hunt, or fish in deep water' },
   root: { name: 'Carrot, potato or onion', from: 'Grow them, or look in old gardens' }, green: { name: 'Any vegetable or wild green', from: 'Grow them, or look in the woods' }, fruit: { name: 'Berries', from: 'Pick them in the woods, or grow strawberries' },
-  huckle: { name: 'Red huckleberries', from: 'They grow out of old stumps and logs' }, nettle: { name: 'Stinging nettles', from: 'Under alders, where it is damp' }, oyster: { name: 'Oyster mushrooms', from: 'On dead trees in the woods' }, cattail: { name: 'Cattail roots', from: 'In still, shallow water' }, board: { name: 'A plank', from: 'Take wooden things apart, or cut up logs' },
+  huckle: { name: 'Red huckleberries', from: 'They grow out of old stumps and logs' }, nettle: { name: 'Stinging nettles', from: 'Under alders, where it is damp' }, oyster: { name: 'Oyster mushrooms', from: 'On dead trees that still stand' }, cattail: { name: 'Cattail roots', from: 'In still, shallow water' }, board: { name: 'A plank', from: 'Take wooden things apart, or cut up logs' },
   beans: { name: 'Can of beans', from: 'Search kitchens and shops' }, corn: { name: 'Corn', from: 'Grow it, or look in old gardens' }, potato: { name: 'Potatoes', from: 'Grow them, or look in old gardens' }, onion: { name: 'Onion', from: 'Grow them, or look in old gardens' },
   tomato: { name: 'Tomato', from: 'Grow them, or look in old gardens' }, crackers: { name: 'Crackers', from: 'Search kitchens and shops' }, water: { name: 'Water, any kind', from: 'Fill a bottle at the river' },
 };
@@ -116,8 +116,7 @@ export const BOOKS: Record<BookId, { title: string; /** Its cover. */ color: str
   books: { title: 'Wild Food of the Upper Skagit', color: '#4c6b7d', teaches: ['nettleSoup', 'skillet', 'cattailCakes'] },
 };
 export const BOOK_IDS = Object.keys(BOOKS) as BookId[];
-export const bookKey = (id: BookId) => `cookbook:${id}`;
-/** What it says when you take one. */
+/** What it says when you read one. The book stays on its counter and what you learn is yours alone, so nobody can bring you a recipe: you have to go there. */
 export const learned = (id: BookId, known: ReadonlySet<RecipeId>): { fresh: RecipeId[]; say: string } => {
   const fresh = BOOKS[id].teaches.filter((r) => !known.has(r)), names = fresh.map((r) => RECIPES[r].name.toLowerCase());
   return { fresh, say: fresh.length ? `${BOOKS[id].title}. You learn: ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]}` : `${BOOKS[id].title}. You know all of these already` };
