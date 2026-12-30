@@ -38,9 +38,9 @@ const REST_PITCH = 0.01;
  */
 export const SIGHT_LINE: Record<GunId, number> = { pistol: 0.0654, shotgun: 0.0622, pump: 0.0676 };
 /** How far out the front sight is, and how far the muzzle tips up under the line, so you look along the top of it (m, radians). A part's own sight looks straight along the barrel. */
-const FRONT: Record<GunId, number> = { pistol: 0.12, shotgun: 0.296, pump: 0.5405 }, TIP: Record<GunId, number> = { pistol: 0, shotgun: 0.07, pump: 0.024 };
+const FRONT: Record<GunId, number> = { pistol: 0.12, shotgun: 0.296, pump: 0.5405 }, TIP: Record<GunId, number> = { pistol: 0, shotgun: 0.07, pump: 0.045 };
 /** How far in front of your eye each gun's origin is when aimed (m). */
-const AIM_OUT: Record<GunId, number> = { pistol: 0.285, shotgun: 0.4, pump: 0.27 };
+const AIM_OUT: Record<GunId, number> = { pistol: 0.285, shotgun: 0.4, pump: 0.33 };
 /** Where each gun is carried. */
 const REST_AT: Record<GunId, THREE.Vector3> = { pistol: REST_POSITION, shotgun: new THREE.Vector3(0.155, -0.165, -0.37), pump: new THREE.Vector3(0.16, -0.185, -0.39) };
 /** Further out in front of you while you load it, bandage an arm or look it over: right, up, back and how far it turns in. */

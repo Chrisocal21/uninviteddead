@@ -347,7 +347,7 @@ def pump_receiver_look(p, n, wear, cav):
 def pump_bolt(p):
     x, y, z = xyz(p); d = rod(x, y - AXIS, z, 11.3, FACE, 2, 0.8); d = both(d, x - 10.6, 0.3); d = cut(d, block(x, y, z, (11.6, 51.0, -66), (2.2, 2.6, 13), 0.4), 0.2); return cut(d, block(x, y, z, (12, 40, -22), (2.4, 1.3, 20), 0.4), 0.2)  # the claw that pulls the empties out
 def pump_lifter(p):
-    x, y, z = xyz(p); d = thick(outline(z, y, [(-74, 10.6, 1), (-74, 5.6, 1.5), (-4, 5.6, 2), (5, 8.6, 3), (5, 14, 3), (-5, 13, 3), (-14, 10.0, 6), (-66, 9.0)]), x, 11.1, 0.8); return cut(d, np.maximum(np.hypot(x, y - 21) - 12.4, z + 12), 0.3)
+    x, y, z = xyz(p); d = thick(outline(z, y, [(-78.3, 10.6, 1), (-78.3, 5.6, 1.5), (-4, 5.6, 2), (5, 8.6, 3), (5, 14, 3), (-5, 13, 3), (-14, 10.0, 6), (-70, 9.0)]), x, 11.6, 0.8); return cut(d, np.maximum(np.hypot(x, y - 21) - 12.4, z + 12), 0.3)
 bright_steel = lambda seed: lambda p, n, wear, cav: worn('#77756f', '#c9c5bb', p, seed, wear, cav, 0.34, 0.9, 0.8, dirt='#1f1a15')
 PUMP_WIDE = [(-366, 14), (-361, 18.6), (-350, 22.4), (-325, 24.4), (-287, 23.8), (-248, 24.4), (-222, 23.0), (-213, 20.4), (-208, 17)]; PUMP_HIGH = [(-366, 12.8), (-361, 16.6), (-350, 20.0), (-325, 22.0), (-287, 21.4), (-248, 22.0), (-222, 20.8), (-213, 18.6), (-208, 15.6)]
 def pump_forend(p):
@@ -382,7 +382,7 @@ def pump():
         Part('forend', pump_forend, pump_forend_look, ((-26, -4, -364), (26, 40, -209)), 2300, wood, turn=slide, carve=pump_forend_carve, step=0.8, dense=1.0),
         Part('bars', pump_bars, bright_steel(137), ((-17, 12, -220), (17, 26, -84)), 160, steel, turn=slide, parent='forend', step=0.7, dense=0.6),
         Part('bolt', pump_bolt, bright_steel(138), ((-12, 34, -79), (12, 58, 4)), 460, steel, turn=(0, AXIS, FACE), step=0.5, dense=1.0),
-        Part('lifter', pump_lifter, bright_steel(139), ((-12, 4, -76), (12, 16, 7)), 260, steel, turn=(0, 10, 2), step=0.5, dense=0.9),
+        Part('lifter', pump_lifter, bright_steel(139), ((-13, 4, -80), (13, 16, 7)), 260, steel, turn=(0, 10, 2), step=0.5, dense=0.9),
         Part('trigger', shotgun_trigger(48, 0), small_steel(140, '#55524c', 0.34), ((-4, -22, 40), (4, 7, 55)), 260, steel, turn=(0, 3, 50), step=0.5),
     ]
 
