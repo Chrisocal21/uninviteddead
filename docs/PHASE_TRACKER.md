@@ -449,6 +449,8 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
   - Not there yet: a garden, a truck of its own, sounds or things to find that are only Rockport's. The camp chests hold what any chest holds.
   - Made with `tools/map/` (`UD_PLACE=rockport`). Rules in `game/src/world/places.ts` and `game/src/save/cross.ts`.
   - [ ] Chris has seen it
+- [ ] **[codex] Scenic SR 20 handoff, built and waiting for Chris to try.** Both town approaches have an amber roadside marker. The loading flyover follows 11.5 km of SR 20 using the same aerial and highway sources as the map tools. The town loads during the flyover. Go on returns you to the running truck if you drove.
+  - Tested on port 3000 in both directions through the actual gates. Both restored the truck and showed the right route. Build and 656 tests passed. Concrete's exit F9 averaged 49.3 FPS at 70% sharpness, with a 25.9 FPS slowest 1%. The old terrain boundary is still visible beyond the Rockport exit and the middle stretch is shown from above.
 - [ ] **Fishing** in the river there, and at Baker Lake later (Chris, Dec 29, 2026: it comes with the new areas). Open Most Days has the rules to start from.
 - [ ] **Hunting** as a reason to go: more and other animals than around Concrete, and somebody who wants the meat.
 - [ ] **One trader in each town** (Chris, Dec 29, 2026), because the map is so big. See 5.8.
