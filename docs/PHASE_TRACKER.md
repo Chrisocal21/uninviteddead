@@ -69,7 +69,7 @@ He wants a few screenshots of the game itself today. Give this to a helper in it
 - **A helper does this in its own copy** (`wip/guns`) while the steps go on, once 3b is on `main`. It stops during a speed run.
 - **One gun at a time, in the order of that list.** Today the first three: pump shotgun, hunting rifle, old revolver. Then the submachine gun, if there is time. Each goes on `main` alone and only when its whole list is ticked. One finished gun is worth more than three half ones.
 - **With the pump, in the same push:** the double barrel becomes the sawed-off again (short barrels, no shoulder stock, only cloth and a finish), and the shotgun parts move over to the pump. A save with such a part on the double barrel gets it back in the pack. Until then it stays as it is, so the parts always have a gun.
-- **Nothing new after 5:15.** What is not done by then stays on its branch, and step 7 is played with the guns that are in.
+- **Nothing new once the run is 5:15 old (about 1:50 PM).** What is not done by then stays on its branch, and step 7 is played with the guns that are in.
 - Pictures of each new gun: in the hand, at the eye, and with parts on.
 
 **4. Roads** (`wip/roads`, M.3). It has never run in the game, so look first: both towns, on foot and in the truck, by day and by night.
