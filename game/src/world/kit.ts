@@ -5,9 +5,9 @@
 import { BufferAttribute, BufferGeometry } from 'three/webgpu';
 import props from './props.json';
 
-/** The order the pictures are stacked in. The photos (`tools/assets/walls.py`) come first, then the pictures we painted (`tools/assets/signs.py`). */
+/** The order the pictures are stacked in. The photos (`tools/assets/walls.py`) come first, then the pictures we painted (`tools/assets/signs.py`, `goods.py`). */
 export const PHOTOS = ['brick', 'paintbrick', 'concrete', 'stucco', 'siding', 'cedar', 'shakes', 'planks', 'boards', 'tin', 'steel', 'block', 'stone', 'seam', 'shutter', 'shingles', 'shingle', 'bitumen', 'paint', 'wood', 'plywood', 'plain', 'panel', 'floor', 'checker', 'tile', 'lino', 'carpet', 'ceiling', 'cloth', 'leather'] as const;
-export const PAINTINGS = ['signs1', 'signs2', 'signs3', 'signs4', 'boards_', 'papers', 'paper1', 'paper2', 'paper3'] as const;
+export const PAINTINGS = ['signs1', 'signs2', 'signs3', 'signs4', 'boards_', 'papers', 'paper1', 'paper2', 'paper3', 'goods1', 'goods2'] as const;
 /** The pictures of the things that stand about (`things.ts`, `tools/assets/props.py`). */
 export const SHEETS = Array.from({ length: props.sheets }, (_, i) => `props${i + 1}` as const);
 export const LAYERS: readonly ((typeof PHOTOS)[number] | (typeof PAINTINGS)[number] | (typeof SHEETS)[number])[] = [...PHOTOS, ...PAINTINGS, ...SHEETS];
