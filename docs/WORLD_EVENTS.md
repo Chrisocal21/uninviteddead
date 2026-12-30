@@ -17,7 +17,7 @@ Chris: some of what Deadside does may fit, a lot of it he does not want to steal
 ## The drop
 
 1. **You hear it first.** A helicopter, from down the valley, about a minute before you see it. No mark on the map and no message.
-2. **It comes over, lets one crate go, and leaves.** The crate hangs under a parachute and lands in the open: a street, a yard, a field, the bank of the river.
+2. **It comes over, lets one crate go, and leaves.** It always comes up the valley from the west and goes back the same way, so somebody who pays attention can notice. The crate hangs under a parachute and lands in the open: a street, a yard, a field, the bank of the river.
 3. **The dead heard it too.** Those near turn and walk there. 6 to 12 of them, never more than the map holds at that hour.
 4. **Opening it takes a few seconds,** out in the open, with your back to something.
 5. **It does not wait for ever.** After about a day it has been opened and is empty. The case and the parachute stay, so you see what you missed. The cloth can be cut up and used.
@@ -88,6 +88,4 @@ The ten small things that find you (6.7) are the little brothers of these. They 
 
 **First to build:** the noise, then the drop with food and first aid only. If going for it is exciting, the other crates are quick.
 
-## For Chris to decide
-
-- **Who flies it?** That is story, so the answer goes in the private notes and not here.
+**Who flies it** is story. Chris has an idea (Dec 30, 2026), and it is in his private notes, not here.
