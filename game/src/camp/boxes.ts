@@ -14,7 +14,7 @@ export type KeptBox = Omit<Box, 'pack'> & { stacks: Stack[] };
 
 /** What you typed, as it goes on the box: one line, no stray spaces, not too long. */
 export const written = (text: string) => Array.from(text.replace(/[\p{C}\s]+/gu, ' ').trim()).slice(0, LETTERS).join('').trim();
-export const called = (b: { label: string }) => b.label || 'Storage box';
+export const called = (b: { label?: string; name?: string }) => b.label || b.name || 'Storage box';
 /** A spot on the map: `u` along its front, `v` out in front of it. */
 const on = (b: { x: number; z: number; yaw: number }, u: number, v: number): Pt => ({ x: b.x + u * Math.cos(b.yaw) + v * Math.sin(b.yaw), z: b.z - u * Math.sin(b.yaw) + v * Math.cos(b.yaw) });
 export const outline = (b: { x: number; z: number; yaw: number }, spare = 0): Pt[] => ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([u, v]) => on(b, u * (SIZE.long / 2 + spare), v * (SIZE.deep / 2 + spare)));

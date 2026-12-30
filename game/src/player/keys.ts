@@ -2,7 +2,7 @@
 export const ACTIONS = {
   forward: ['Walk forward', 'KeyW', 'ArrowUp'], back: ['Walk back', 'KeyS', 'ArrowDown'], left: ['Step left', 'KeyA', 'ArrowLeft'], right: ['Step right', 'KeyD', 'ArrowRight'],
   run: ['Run', 'ShiftLeft', 'ShiftRight'], jump: ['Jump, climb, hand brake', 'Space', ''], crouch: ['Crouch, see the truck from outside', 'KeyC', ''], crawl: ['Crawl', 'KeyZ', ''],
-  call: ['Call your companion or have them wait. Hold for their menu', 'KeyJ', ''],
+  call: ['Call your companion or have them wait. Hold for orders', 'KeyJ', ''],
   light: ['Flashlight, headlights', 'KeyF', ''],
   leanLeft: ['Lean left', 'KeyQ', ''], leanRight: ['Lean right, get out of the truck', 'KeyE', ''],
   fire: ['Fire, swing', 'Mouse0', ''], aim: ['Aim, block with a blade', 'Mouse2', ''], bash: ['Shove, kick while blocking, hit with a gun', 'KeyV', 'Mouse1'], reload: ['Reload', 'KeyR', ''],

@@ -11,6 +11,11 @@ export const tierOf = (stood: number) => Math.floor(stood / EVERY);
 /** Nights until the next, 0 for tonight. */
 export const until = (night: number) => (EVERY - (night % EVERY)) % EVERY;
 export const warning = (night: number) => ['The horde comes tonight', 'The horde comes tomorrow night'][until(night)] ?? '';
+/** Hours until the dark of the next big night, if that is within a day, or null. 0: it is on. `stood`: the last one you got through. */
+export function hoursTo(hours: number, stood: number): number | null {
+  const n = nightOf(hours), nights = until(n); if (nights === 0 && n <= stood) return null;
+  const left = (n + nights - 1) * 24 + NIGHTFALL - hours; return left > 24 ? null : Math.max(0, left);
+}
 const dark = (hour: number) => hour >= NIGHTFALL || hour < DAWN;
 
 export class Raid {

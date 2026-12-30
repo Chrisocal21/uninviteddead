@@ -6,6 +6,7 @@ export function fuse(gun: THREE.Object3D): THREE.Group {
   const parts = new Map<THREE.Material, THREE.BufferGeometry[]>(), out = new THREE.Group(), home = new THREE.Matrix4();
   gun.updateMatrixWorld(true); home.copy(gun.matrixWorld).invert();
   gun.traverse((o) => {
+    if (o.name.startsWith('mount ')) { const m = new THREE.Object3D(); m.name = o.name; m.applyMatrix4(new THREE.Matrix4().multiplyMatrices(home, o.matrixWorld)); out.add(m); return; } // parts still find their place on it
     if (!(o instanceof THREE.Mesh) || Array.isArray(o.material)) return;
     const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); // one kind only, or they do not join
     for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);

@@ -11,12 +11,13 @@ import {
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
 import { CSMShadowNode } from 'three/addons/csm/CSMShadowNode.js';
 import { NEUTRAL_GRADE, easeGrade, type Grade } from '../render/grade';
+import { MARGIN } from './shade';
 import type { Tier } from '../render/quality';
 import { RoomyLight, type Indoors } from './indoors';
 import { mulberry32 } from '../util/rng';
 import type { Vec3 } from '../util/vec';
 import { LATITUDE, elevationDeg } from './clock';
-import type { LightState } from './lighting';
+import type { Air, LightState } from './lighting';
 import { WORLD_QUALITY } from './quality';
 import type { ValleyTextures } from './textures';
 
@@ -81,15 +82,23 @@ const atDepth = (depth: number, clip: Node<'vec4'> = modelViewProjection as Node
     return vec4(p.x, p.y, p.w.mul(depth), p.w);
   })();
 
-/** The day sky: Preetham scattering with light clouds, plus a deep blue that rises at night so the dark stays readable. */
+/** The hue of smoke and low cloud (Uninvited Dead). `greyed` and `dimmed`: how far the sky goes to it and how bright it is (`Air`), for both skies at once. */
+const SMOKE: [number, number, number] = [1.03, 1, 0.95];
+const greyed = uniform(0.5), dimmed = uniform(0.5);
+/** What the sky is made of today. */
+function setAir(sky: SkyMesh, a: Air): void {
+  sky.turbidity.value = a.milk;
+  sky.rayleigh.value = a.blue;
+  sky.cloudCoverage.value = a.clouds;
+  sky.cloudDensity.value = a.solid;
+}
+
+/** The day sky: Preetham scattering with clouds, plus a deep blue that rises at night so the dark stays readable. */
 function makeSkyMesh(night: Node<'color'>): SkyMesh {
   const sky = new SkyMesh();
   sky.scale.setScalar(4500);
-  sky.turbidity.value = 3;
-  sky.rayleigh.value = 1.2;
   sky.mieCoefficient.value = 0.004;
   sky.mieDirectionalG.value = 0.8;
-  sky.cloudCoverage.value = 0.42;
   sky.cloudSpeed.value = 0.00003;
   const raw = sky.material.colorNode as Node<'vec4'>, base = vec3(raw.r, max(raw.g, raw.r.min(raw.b).add(max(raw.b.sub(raw.r), 0).mul(0.25))), raw.b); // the clouds came out faintly purple: green never so far under red and blue
   const dir = normalize(positionWorld.sub(cameraPosition));
@@ -99,7 +108,8 @@ function makeSkyMesh(night: Node<'color'>): SkyMesh {
   // slower, by `SKY_MORE` at most, in its own hue; the disc is a fixed step brighter, just enough for the bloom to put a small halo on it.
   const peak = max(max(base.r, base.g), max(base.b, 1e-4)), over = max(peak.sub(SKY_SOFT), 0);
   const eased = min(peak, SKY_SOFT).add(float(1).sub(exp(over.div(-SKY_MORE))).mul(SKY_MORE)), disc = smoothstep(200, 2000, peak).mul(SUN_DISC);
-  sky.material.colorNode = vec4(base.mul(eased.add(disc).div(peak)).add(night.mul(glow)), 1);
+  const clear = base.mul(eased.add(disc).div(peak)), smoke = vec3(...SMOKE).mul(dot(clear, vec3(0.2126, 0.7152, 0.0722)));
+  sky.material.colorNode = vec4(mix(clear, smoke, greyed).mul(dimmed).add(night.mul(glow)), 1);
   return sky;
 }
 
@@ -214,7 +224,7 @@ export function createSky(scene: Scene, renderer: WebGPURenderer, tier: Tier, te
   cam.far = 3000;
   let csm: CSMShadowNode | null = null;
   try {
-    csm = new CSMShadowNode(light, { cascades: q.cascades, maxFar: q.shadowFar, mode: 'practical', lightMargin: 200 });
+    csm = new CSMShadowNode(light, { cascades: q.cascades, maxFar: q.shadowFar, mode: 'practical', lightMargin: MARGIN });
     // The cascade tests are shader branches, and three declares `normalWorld` where it is first used: inside one of them. Beyond the last
     // cascade no branch runs, so the ambient light would see a zero normal and jump brighter/darker at the shadow limit. Use it up front.
     const cascaded = csm as unknown as Node<'vec4'>;
@@ -244,7 +254,7 @@ export function createSky(scene: Scene, renderer: WebGPURenderer, tier: Tier, te
   const envSun = new Vector3(0, -1, 0); // the sun the environment was last rendered for
   let sinceEnv = Infinity;
   scene.environment = env.texture;
-  scene.environmentNode = (pmremTexture(env.texture) as unknown as Node<'vec3'>).mul(indoors.share); // less of it in a room
+  scene.environmentNode = indoors.sky(pmremTexture(env.texture) as unknown as Node<'vec3'>); // less of it in a room
   scene.environmentIntensity = ENV_DAY;
 
   // ---------- fog: aerial perspective, glowing towards the key light, and dawn mist hugging the water ----------
@@ -267,11 +277,12 @@ export function createSky(scene: Scene, renderer: WebGPURenderer, tier: Tier, te
   // taken as it is, it darkened the far ridges and printed the clouds' shapes on them. `away` is how low the sun is: only the
   // low sun's fog is warm. The side is the sun's, not the key's: below −3° the key is the moon, and measuring from it made the
   // haze's hue jump at the switch. While `away` is 0 (most of the day and night) the branch skips the extra environment read.
+  // `skyAway` is made once, out here: made in the function, every shader had three numbers of its own for it and could share its light's with no other
+  const skyAway = (pmremTexture(env.texture, normalize(vec3(viewDir.x, 0.05, viewDir.z)), float(1)) as Node<'vec3'>).rgb;
   const air = Fn(() => {
     const c = vec3(fogColor as unknown as Node<'vec3'>).toVar();
     const sunFacing = dot(viewDir, sunDir).toVar(); // before the branch: it declares `viewDir` outside it
     If(away.greaterThan(0), () => {
-      const skyAway = (pmremTexture(env.texture, normalize(vec3(viewDir.x, 0.05, viewDir.z)), float(1)) as Node<'vec3'>).rgb;
       const luma = vec3(0.2126, 0.7152, 0.0722);
       const awayColour = skyAway.mul(dot(c, luma).div(max(dot(skyAway, luma), 1e-4)));
       c.assign(mix(c, awayColour, float(1).sub(sunFacing.mul(0.5).add(0.5)).mul(away)));
@@ -296,6 +307,13 @@ export function createSky(scene: Scene, renderer: WebGPURenderer, tier: Tier, te
   const grade: Grade = { ...NEUTRAL_GRADE, lift: [...NEUTRAL_GRADE.lift], gamma: [...NEUTRAL_GRADE.gamma], gain: [...NEUTRAL_GRADE.gain] };
   let masks: number[] | null = null;
   /** The cascades are made on the first render: give them their layers once they exist. */
+  /**
+   * How far behind whatever casts it a shadow starts: no further than the pixels of that shadow map ask for. With one number for all of them it was 0.9 m,
+   * so the sun shone in under the eaves, and nothing small had a shadow where it touches the ground.
+   */
+  const tighten = () => {
+    if (csm) for (const { shadow: s } of csm.lights) { const c = s!.camera as unknown as { left: number; right: number; far: number }, pixel = (c.right - c.left) / s!.mapSize.x; s!.normalBias = pixel * 1.4; s!.bias = (-0.6 * pixel) / c.far; }
+  };
   const applyMasks = () => {
     if (!csm || !masks || !csm.lights.length) return;
     csm.lights.forEach((l, i) => (l.shadow!.camera.layers.mask = masks![Math.min(i, masks!.length - 1)]));
@@ -331,9 +349,13 @@ export function createSky(scene: Scene, renderer: WebGPURenderer, tier: Tier, te
       envSky.sunPosition.value.copy(v);
       sunDir.value.copy(v);
       sky.position.copy(p);
+      setAir(sky, state.air);
+      setAir(envSky, state.air);
+      greyed.value = state.air.smoke;
+      dimmed.value = state.air.dim;
       night.value.set(state.skyColor).multiplyScalar(state.stars);
       // stars and moon
-      starLevel.value = state.stars;
+      starLevel.value = state.stars * (1 - state.air.veil);
       nightSky.visible = state.stars >= 0.001; // nothing to draw by day
       moon.visible = nightSky.visible || moonDir.y > 0; // the moon stays up in the day sky while it is above the horizon
       pxToMetres.value = (2 * STAR_R * Math.tan((camera.fov * Math.PI) / 360)) / Math.max(1, renderer.domElement.height);
@@ -356,6 +378,7 @@ export function createSky(scene: Scene, renderer: WebGPURenderer, tier: Tier, te
           [aspect, fov] = [camera.aspect, camera.fov];
           if (csm.camera) csm.updateFrustums();
         }
+        tighten();
       } else {
         const snap = (160 / light.shadow.mapSize.x) * 4; // move in whole texels so the edges do not crawl
         light.target.position.set(Math.round(p.x / snap) * snap, p.y, Math.round(p.z / snap) * snap);

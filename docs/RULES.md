@@ -4,7 +4,7 @@
 
 ## Read before you start
 
-1. **Part 4:** find your task. Do only that one.
+1. **Part 4:** read "Start here" at the top, then find your task. Do only that one.
 2. **Part 6:** speed limits and traps. Read it before touching zombies, routes, building, saving or the land.
 3. **Part 7:** only when your task borrows something
 4. **Part 5:** only when your task changes how something looks
@@ -80,7 +80,7 @@ Do not upgrade, add or swap a library without asking Chris.
 6. **Rules and looks stay in separate files.** Damage, cost and power in one. Meshes and textures in another.
 7. **Routes, damage, power, loot and refunds are pure functions with tests**
 8. **Never say something works unless you ran it.** If you could not see it on screen, say that.
-9. **This repo is public. Only clean files go in.** A model, sound, texture or other asset with no verified source and redistribution terms stays out, even if it came from another game of ours. Audit the copied game before the first public commit; public availability or previous inclusion is not verification.
+9. **This repo is public. Only clean files go in.** A model, sound, texture or other asset with no verified source and redistribution terms stays out, even if it came from another game of ours. Audit the copied game before the first public commit; public availability or previous inclusion is not verification. **Nothing private goes in either:** no private address, full name or folder path in a file, a picture or a commit. Commits carry the noreply address GitHub gives the account.
 10. **Clearing a siege and surviving a siege are different outcomes.** Only a successful clear advances the horde tier.
 11. **No free restoration of siege damage through construction.** Apply the same material/refund rules to all ways of moving, dismantling or rebuilding pieces.
 

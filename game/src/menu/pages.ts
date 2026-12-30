@@ -86,9 +86,9 @@ export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapMod
     const list = make('ul', key); make('li', list, 'You', 'you'); make('li', list, 'Road closed', 'shut'); for (const m of now!.marks) if (m.what !== 'place') { const li = make('li', list, m.name); li.style.setProperty('--dot', COLORS[m.what]); }
   });
   /** Makes the model, once. If it cannot be fetched, the next time the map opens tries again. */
-  const fetch_ = async () => { if (asked) return; asked = true; box.classList.add('wait'); try { model = await makeModel(); for (const far of [ALL.far, 2300]) model.render({ ...at, far }, null, 160, 90); box.classList.remove('wait'); } catch (e) { asked = false; console.error(e); } };
+  const fetch_ = async () => { if (asked) return; asked = true; box.classList.add('wait'); try { const made = await makeModel(); await made.warm({ ...at, far: ALL.far }); for (const far of [ALL.far, 2300]) made.render({ ...at, far }, null, 160, 90); model = made; box.classList.remove('wait'); } catch (e) { asked = false; console.error(e); } };
   return {
-    zoom, pan, /** While the game loads, so it is there the moment you open it. */ ready: fetch_,
+    zoom, pan, /** Once the game is up, a little at a time, so it is there when you open it. */ ready: fetch_,
     show() { const fresh = !now; now = look_(); if (fresh) { at = to = kept({ ...to, x: now.you.x, z: now.you.z }); } side_(); void fetch_(); },
     /** Draws it in place of the game while its tab is open. False: it is not open. */
     draw(dt: number) { if (!model || !now || !w || !h || !canvas.getClientRects().length) return false; at = still.matches ? to : glide(at, to, 1 - Math.exp(-dt * 7)); model.render(at, area > 0 ? AREAS[area] : null, w, h); over_(); return true; },
@@ -166,27 +166,29 @@ export function createWhoPage(root: HTMLElement, pick: (w: Who, level: LevelId) 
   make('p', root, 'The other one comes with you. Both can do the same things.', 'more');
 }
 
-/** Facts and a few things to do: enough for a companion now, and for traders or vehicles later. */
-export type Card = { title: string; text: string; facts: [string, string][]; groups: { name: string; acts: { label: string; on?: boolean; act(): string }[] }[]; /** What is written on it, for you to change. `set`: what it says now. `guess`: a name for it by what is inside. */ label?: { value: string; most: number; set(v: string): string; guess(): string }; /** Two packs side by side, to hand things over: yours, then theirs. */ trade?: Trade; /** The buttons come before the packs. */ actsFirst?: boolean };
+/** Facts and a few things to do: a box, a house of yours, and later traders or vehicles. */
+export type Card = { title: string; text: string; facts: [string, string][]; groups: { name: string; acts: { label: string; on?: boolean; act(): string }[] }[]; /** What is written on it, for you to change. `set`: what it says now. `guess`: a name for it by what is inside. */ label?: { value: string; most: number; set(v: string): string; guess(): string }; /** Two packs side by side, to hand things over: yours, then theirs. */ trade?: Trade; };
 /** Said over two packs before anything is picked. */
 const PICK = 'Choose something to hand it over.';
 export type Trade = { packs: { name: string; stacks: Stack[]; places: number; /** Hands over what is in this place. What came of it, in words. */ give(i: number, all: boolean): string; /** Puts it in order. */ sort?(how: Sort): void }[]; /** More to do with the two of them. */ acts?: { label: string; act(): string }[]; keys: GearNow['keys']; /** Why nothing can change hands now, or ''. */ shut: string; /** Other words for handing over, where it is not to somebody. */ pick?: string; allText?: string };
+/** Two packs side by side. `all`: whether a press hands over all of it; `show`: draws the page again; `root`: the page it stands on. */
+export function drawTrade(into: HTMLElement, t: Trade, thumbs: Thumbs, { all, set, show, root }: { all: boolean; set(all: boolean): void; show(said?: string): void; root: HTMLElement }) {
+  if (t.shut) { make('p', into, t.shut); return; }
+  const row = make('div', into, '', 'acts'); for (const [label, v] of [[t.allText ?? 'Hand over all of it', true], ['One at a time', false]] as const) { const b = press(row, label, () => { set(v); show(); }); b.setAttribute('aria-pressed', String(all === v)); b.classList.toggle('on', all === v); }
+  for (const a of t.acts ?? []) press(row, a.label, () => show(a.act()));
+  const two = make('div', into, '', 'two'), more = make('p', into, '', 'more'), tell = (s: Stack | null) => { more.textContent = s ? about(s, t.keys) : t.pick ?? PICK; };
+  t.packs.forEach((p, k) => {
+    const half = make('div', two); make('h3', half, `${p.name}, ${placesIn(p.stacks)} of ${p.places}`);
+    if (p.sort) { const s = make('div', half, '', 'sorts'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', `Sort: ${p.name}`); make('span', s, 'Sort by'); for (const how of SORT_IDS) press(s, SORTS[how], () => { p.sort!(how); show(`Sorted by ${SORTS[how].toLowerCase()}`); }); }
+    // the same place stays picked, or the last one, so pressing again never hands over something from the other pack
+    const mine = () => [...root.querySelectorAll('.two > div')[k].querySelectorAll<HTMLButtonElement>('.bag button')];
+    cells(half, thumbs, p.stacks, p.places, tell, (i) => { const at = Math.max(0, mine().indexOf(document.activeElement as HTMLButtonElement)); show(p.give(i, all)); const left = mine(); (left[Math.min(at, left.length - 1)] ?? root.querySelector('button'))?.focus({ preventScroll: true }); });
+  });
+  tell(null);
+}
 export function createCardPage(root: HTMLElement, look: () => Card, thumbs: Thumbs) {
   let all = true;
-  const trade = (t: Trade) => {
-    if (t.shut) { make('p', root, t.shut); return; }
-    const row = make('div', root, '', 'acts'); for (const [label, v] of [[t.allText ?? 'Hand over all of it', true], ['One at a time', false]] as const) { const b = press(row, label, () => { all = v; show(); }); b.setAttribute('aria-pressed', String(all === v)); b.classList.toggle('on', all === v); }
-    for (const a of t.acts ?? []) press(row, a.label, () => show(a.act()));
-    const two = make('div', root, '', 'two'), more = make('p', root, '', 'more'), tell = (s: Stack | null) => { more.textContent = s ? about(s, t.keys) : t.pick ?? PICK; };
-    t.packs.forEach((p, k) => {
-      const half = make('div', two); make('h3', half, `${p.name}, ${placesIn(p.stacks)} of ${p.places}`);
-      if (p.sort) { const s = make('div', half, '', 'sorts'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', `Sort: ${p.name}`); make('span', s, 'Sort by'); for (const how of SORT_IDS) press(s, SORTS[how], () => { p.sort!(how); show(`Sorted by ${SORTS[how].toLowerCase()}`); }); }
-      // the same place stays picked, or the last one, so pressing again never hands over something from the other pack
-      const mine = () => [...root.querySelectorAll('.two > div')[k].querySelectorAll<HTMLButtonElement>('.bag button')];
-      cells(half, thumbs, p.stacks, p.places, tell, (i) => { const at = Math.max(0, mine().indexOf(document.activeElement as HTMLButtonElement)); show(p.give(i, all)); const left = mine(); (left[Math.min(at, left.length - 1)] ?? root.querySelector('button'))?.focus({ preventScroll: true }); });
-    });
-    tell(null);
-  };
+  const trade = (t: Trade) => drawTrade(root, t, thumbs, { all, set: (v) => { all = v; }, show, root });
   /** The words on it change as you type. */
   const labels = (l: NonNullable<Card['label']>, head: HTMLElement) => {
     const row = make('div', root, '', 'label'), field = make('label', row, 'Label '), i = make('input', field); i.type = 'text'; i.value = l.value; i.maxLength = l.most; i.placeholder = 'Write on it'; i.autocomplete = 'off'; i.spellcheck = false;
@@ -196,7 +198,6 @@ export function createCardPage(root: HTMLElement, look: () => Card, thumbs: Thum
     const c = look(), head = make('h3', root, c.title, 'big'); if (c.label) labels(c.label, head); if (c.text) make('p', root, c.text);
     if (c.facts.length) { const bar = make('dl', root, '', 'facts'); for (const [k, v] of c.facts) { const d = make('div', bar); make('dt', d, k); make('dd', d, v); } }
     const acts = () => { for (const q of c.groups) { make('h3', root, q.name); const row = make('div', root, '', 'acts'); for (const a of q.acts) { const b = press(row, a.label, () => show(a.act())); if (a.on !== undefined) { b.setAttribute('aria-pressed', String(a.on)); b.classList.toggle('on', a.on); } } } };
-    if (c.actsFirst) { acts(); make('p', root, said, 'note').setAttribute('role', 'status'); if (c.trade) trade(c.trade); return; }
     if (c.trade) { trade(c.trade); make('p', root, said, 'note').setAttribute('role', 'status'); }
     acts();
     if (!c.trade) make('p', root, said, 'note').setAttribute('role', 'status');

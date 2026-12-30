@@ -17,6 +17,7 @@ export const ITEMS = {
   rod: { name: 'Fishing rod', kind: 'gear', lb: 1.5 }, log: { name: 'Logs', kind: 'makings', lb: 15 }, bottle: { name: 'Empty bottles', kind: 'makings', lb: 0.1 }, river: { name: 'River water', kind: 'makings', lb: 1 },
   branch: { name: 'Branches', kind: 'makings' }, fiber: { name: 'Plant fiber', kind: 'makings', lb: 0.4 }, can: { name: 'Empty cans', kind: 'makings', lb: 0.1 }, bedroll: { name: 'Bedroll', kind: 'gear' },
   plank: { name: 'Planks', kind: 'build', lb: 4 }, nails: { name: 'Nails', kind: 'build', lb: 0.02, few: [6, 14] },
+  scrap: { name: 'Scrap metal', kind: 'build', lb: 2, few: [1, 3] }, cloth: { name: 'Cloth', kind: 'build', lb: 0.4, few: [1, 3] }, parts: { name: 'Spare parts', kind: 'build', lb: 0.6, few: [1, 2] }, stones: { name: 'Stones', kind: 'makings', lb: 3 },
   cornSeed: { name: 'Corn seeds', kind: 'seeds' }, carrotSeed: { name: 'Carrot seeds', kind: 'seeds' }, potatoSeed: { name: 'Seed potatoes', kind: 'seeds' }, tomatoSeed: { name: 'Tomato seeds', kind: 'seeds' }, onionSeed: { name: 'Onion seeds', kind: 'seeds' }, lettuceSeed: { name: 'Lettuce seeds', kind: 'seeds' }, strawberrySeed: { name: 'Strawberry seeds', kind: 'seeds' },
   water: { name: 'Bottle of water', kind: 'water', wets: 50 }, soda: { name: 'Warm soda', kind: 'water', wets: 30, feeds: 6 }, beer: { name: 'Can of beer', kind: 'water', wets: 20, feeds: 5 },
   bandage: { name: 'Bandage', kind: 'medic', heals: 35 }, pills: { name: 'Painkillers', kind: 'medic', heals: 20 }, kit: { name: 'First aid kit', kind: 'medic', heals: 80 },
@@ -42,7 +43,7 @@ export const leaves = (id: ItemId): ItemId | null => (id === 'beans' || id === '
 export type Stack = { id: ItemId; n: number };
 
 /** How likely each kind is against the others, once there is anything at all. */
-const USUAL: Record<Kind, number> = { build: 0.8, makings: 0, gear: 0, crop: 0, meat: 0, seeds: 6, ammo: 24, food: 23, water: 15, medic: 11, clothes: 21, melee: 4, handgun: 2, tool: 1.5, part: 0, mod: 0 };
+const USUAL: Record<Kind, number> = { build: 1.1, makings: 0, gear: 0, crop: 0, meat: 0, seeds: 6, ammo: 24, food: 23, water: 15, medic: 11, clothes: 21, melee: 4, handgun: 2, tool: 1.5, part: 0, mod: 0 };
 /** Who they were. `luck`: how often they have anything on them; `more`: what they are likelier to have. */
 export const LIVES = {
   neighbor: { share: 40, luck: 0.26, more: { food: 1.4, clothes: 1.3, seeds: 1.6 } }, hiker: { share: 20, luck: 0.36, more: { water: 2.5, food: 1.5, medic: 1.5, ammo: 0.4 } }, hunter: { share: 14, luck: 0.38, more: { ammo: 3, melee: 2, handgun: 1.5, medic: 0.5 } },
@@ -54,8 +55,8 @@ export const SPOTS = {
   fridge: { name: 'the fridge', luck: 0.5, only: { food: 1, water: 1.4 } }, cupboard: { name: 'the cupboards', luck: 0.45, only: { food: 5, water: 1, melee: 0.8, seeds: 0.9 } },
   dresser: { name: 'the drawers', luck: 0.5, only: { clothes: 6, ammo: 1, handgun: 0.25 } }, medicine: { name: 'the medicine', luck: 0.5, only: { medic: 1 } },
   shelf: { name: 'the shelves', luck: 0.4, only: { food: 3, water: 2, ammo: 1.2, medic: 0.6, clothes: 1, seeds: 1.4 } }, desk: { name: 'the shelf and drawers', luck: 0.3, only: { ammo: 2, food: 1, medic: 0.6, handgun: 0.2 } },
-  tools: { name: 'the tools', luck: 0.5, only: { melee: 2.5, clothes: 1, ammo: 1, seeds: 1.8, tool: 2, part: 1, build: 4 } }, till: { name: 'behind the counter', luck: 0.5, only: { ammo: 3, food: 1.5, melee: 0.8, handgun: 0.3 } },
-  trunk: { name: 'the trunk', luck: 0.34, only: { part: 0.6, tool: 1.2, melee: 2, clothes: 1.5, water: 1.4, food: 1, medic: 0.8, ammo: 0.8, build: 1.2 } }, bed: { name: 'the truck bed', luck: 0.34, only: { part: 2, tool: 1.5, melee: 3, clothes: 1, water: 1, ammo: 0.8, build: 3 } },
+  tools: { name: 'the tools', luck: 0.5, only: { melee: 2.5, clothes: 1, ammo: 1, seeds: 1.8, tool: 2, part: 1, build: 6 } }, till: { name: 'behind the counter', luck: 0.5, only: { ammo: 3, food: 1.5, melee: 0.8, handgun: 0.3 } },
+  trunk: { name: 'the trunk', luck: 0.34, only: { part: 0.6, tool: 1.2, melee: 2, clothes: 1.5, water: 1.4, food: 1, medic: 0.8, ammo: 0.8, build: 1.8 } }, bed: { name: 'the truck bed', luck: 0.34, only: { part: 2, tool: 1.5, melee: 3, clothes: 1, water: 1, ammo: 0.8, build: 3 } },
   chest: { name: 'the chest', luck: 0.75, only: { seeds: 1.2, food: 3, water: 2, medic: 1.6, ammo: 1.6, clothes: 1, melee: 1.2, handgun: 0.15 } },
   glovebox: { name: 'the glovebox', luck: 0.3, only: { tool: 1, ammo: 2, food: 1.6, medic: 1.2, clothes: 0.4, handgun: 0.3 } },
 } as const satisfies Record<string, { name: string; luck: number; only: Partial<Record<Kind, number>> }>;
@@ -70,6 +71,8 @@ export const RARE: Partial<Record<Spot | Life, { luck: number; of: Partial<Recor
 };
 /** The chance of a second thing, for one that has a first. */
 const SECOND = 0.12;
+/** How likely one is against the others of its kind, if not the same. */
+const RARE: Partial<Record<ItemId, number>> = { kit: 0.2, scrap: 0.6, cloth: 0.5, parts: 0.4 };
 
 const draw = <T>(from: [T, number][], rnd: () => number): T => { let r = rnd() * from.reduce((s, [, w]) => s + w, 0); for (const [v, w] of from) if ((r -= w) < 0) return v; return from[from.length - 1][0]; };
 /** Decides what each one carries, and remembers the last few finds so the same thing does not keep turning up. */
@@ -91,7 +94,7 @@ export class Pockets {
     const out: Stack[] = [];
     if (this.rnd() >= Math.min(0.95, luck * this.plenty)) return out;
     do {
-      const kind = draw((Object.keys(USUAL) as Kind[]).map((k) => [k, share(k) * (k === 'ammo' ? 1 + 2.5 * short : 1)]), this.rnd), id = draw(ITEM_IDS.filter((i) => ITEMS[i].kind === kind).map((i) => [i, (i === 'kit' ? 0.2 : 1) * (this.recent.includes(i) ? 0.15 : 1)]), this.rnd);
+      const kind = draw((Object.keys(USUAL) as Kind[]).map((k) => [k, share(k) * (k === 'ammo' ? 1 + 2.5 * short : 1)]), this.rnd), id = draw(ITEM_IDS.filter((i) => ITEMS[i].kind === kind).map((i) => [i, (RARE[i] ?? 1) * (this.recent.includes(i) ? 0.15 : 1)]), this.rnd);
       if (out.some((s) => s.id === id)) break;
       const [a, b] = item(id).few ?? [1, 1];
       out.push({ id, n: a + Math.floor(this.rnd() * (b - a + 1)) });
@@ -106,7 +109,7 @@ const STACK: Record<Kind, number> = { build: 12, makings: 12, gear: 1, crop: 8, 
 /** What one of each weighs (lb). */
 const POUNDS: Record<Kind, number> = { build: 4, makings: 2, gear: 6, crop: 0.5, meat: 6, seeds: 0.1, ammo: 0.05, food: 0.8, water: 1, medic: 0.6, clothes: 1.8, melee: 2.5, handgun: 2.5, tool: 0.4, part: 60, mod: 0.3 };
 export const pounds = (s: Stack[]) => s.reduce((t, k) => t + k.n * (item(k.id).lb ?? POUNDS[ITEMS[k.id].kind]), 0);
-const OWN: Partial<Record<ItemId, number>> = { nails: 60, log: 6, river: 3 };
+const OWN: Partial<Record<ItemId, number>> = { nails: 60, plank: 20, scrap: 20, cloth: 20, parts: 20, stones: 20, log: 6, river: 3 };
 export const PLACES = 16, most = (id: ItemId) => OWN[id] ?? STACK[ITEMS[id].kind];
 /** It goes in the side pockets and takes up no place. */
 export const pocketed = (id: ItemId) => ITEMS[id].kind === 'mod';

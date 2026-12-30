@@ -64,17 +64,21 @@ export function softBox(
   return mesh;
 }
 
-export function barrelPart(
-  parent: THREE.Object3D,
-  radius: number,
-  length: number,
-  material: THREE.Material,
-  position: [number, number, number],
-): void {
-  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 24), material);
-  mesh.rotation.x = Math.PI / 2;
-  mesh.position.set(...position);
-  parent.add(mesh);
+/** Where parts go on. The name says which: `mount sight`, `mount muzzle`, and so on. */
+export type Mount = 'sight' | 'muzzle' | 'barrel' | 'under' | 'magazine' | 'grip' | 'stock' | 'butt' | 'handle' | 'edge';
+/** An empty holder on a weapon for a part, true to size: -z runs towards the muzzle (on a blade, towards the edge) and +y is up. It hangs from the piece it moves with. */
+export function mount(parent: THREE.Object3D, what: Mount, position: [number, number, number]): THREE.Object3D {
+  const o = new THREE.Object3D();
+  o.name = `mount ${what}`;
+  o.position.set(...position);
+  parent.add(o);
+  return o;
+}
+
+/** A piece of a gun for a hand to hold on to: it lies as the whole gun does while nothing has moved, and then goes where the piece goes. */
+export function moving(gun: THREE.Object3D, piece: THREE.Object3D): THREE.Object3D {
+  const o = new THREE.Object3D(); o.name = `hold on ${piece.name}`; gun.add(o); gun.updateMatrixWorld(true); if (piece !== gun) piece.attach(o);
+  return o;
 }
 
 export function box(

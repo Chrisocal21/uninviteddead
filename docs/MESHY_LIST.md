@@ -111,6 +111,15 @@ Empty nodes: "anchor_grip" at the middle of the back, "anchor_light" at the flas
 
 **Moves we are short of:** only the ten in [ANIMATIONS.md](ANIMATIONS.md), with the text to paste. We own 63 clips already.
 
+### Nora's new head: done (Dec 30, 2026)
+
+Made by Chris with ChatGPT and Meshy, and in the game. What made it work, for the next face:
+
+- Three pictures of the head alone first (front, three-quarter, side), then one 3D model from all three. A head on its own gets far more detail than a whole person.
+- No glasses, earrings or thin loose hair in the pictures. Those are added afterwards.
+- As many triangles as it allows. `tools/assets/nora/` makes it small and puts it on the body.
+- An original person every time: no pictures of real people go in.
+
 ## What we have, sorted
 
 **Good as they are, with parts that move:** sink cabinet, toilet, bathtub, storage chest, hydraulic jack, table saw, tube bender, tool drawers, garage shutters, and the wheels and tailgates of the trucks.

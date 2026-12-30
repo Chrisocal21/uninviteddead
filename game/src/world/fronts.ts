@@ -1,7 +1,7 @@
 /** Draws the town's buildings from their plots: houses with their porches and gutters, shops with their signs and awnings, sheds and halls. The parts come from `facade.ts`; the names and pictures are made up. */
 import { mulberry32 } from '../land/util/rng';
 import type { Pt } from '../land/valley/types';
-import { COVERS, HOUSE_SKINS, look, wallLook } from '../build/skins';
+import { COVERS, HOUSE_SKINS, TOWN_COVERS, look, wallLook } from '../build/skins';
 import { awning, blade, boardsOver, canopy, casing, cooler, crown, doorIn, downpipe, louver, meter, pent, quad, rollDoor, shaded, sign, wallFace, wallLamp, windowIn, type Crew, type Crown, type DoorKind, type Pair, type Sash, type V, type WindowLook } from './facade';
 import type { Hole, Inside } from './inside';
 import type { Kit, Look } from './kit';
@@ -13,7 +13,7 @@ import { TRADES, type Style, type Trade, type TradeName } from './trades';
 export type { Crew, Pair, V };
 export { look };
 export const HOUSES = HOUSE_SKINS.map(([mat, paint]) => wallLook(mat, paint));
-export const ROOFS = COVERS.map((c) => c.look);
+export const ROOFS = COVERS.slice(0, TOWN_COVERS).map((c) => c.look);
 export const GLASS = look('plain', 0.05, 0.065, 0.07, 0.08), TRIM = look('house_trim', 0.95), DARK = look('wood', 0.35, 0.32, 0.3), BASE = look('concrete', 0.72), BOARD = look('wood', 1, 0.88, 0.72), FELT = look('bitumen', 0.85);
 export const AWNINGS = [look('plain', 0.33, 0.12, 0.1), look('plain', 0.12, 0.24, 0.18), look('plain', 0.16, 0.2, 0.3), look('plain', 0.45, 0.4, 0.3)];
 const TIN = look('steel', 0.62, 0.62, 0.6, 0.5), METAL = look('plain', 0.3, 0.3, 0.29, 0.5), BRICK = look('brick', 0.9, 0.88, 0.85);
@@ -315,8 +315,8 @@ function works(c: Crew, q: Plot, { groundAt, clear }: Site) {
 /** The outside of a building you can go into: the same fronts, round holes you can look and climb through. */
 export function outsideOf(c: Crew, s: Inside, q: Plot, { groundAt, clear, trade }: Site) {
   const { shell, trim } = c, rnd = mulberry32(q.seed ^ 0x2b5), T = s.top, own: Plot = { ...q, floor: s.floor, top: s.floor + T }, n = q.sides.length, at = (k: Side) => { for (const j of [shell, trim, c.panes]) j.at(k.a.x, s.floor, k.a.z, yawOf(k)); shell.top = trim.top = T; };
-  const upstairs = (L: number, l: WindowLook, wall: Look) => { for (let f = 1; f < (q.roof === 'flat' ? 1 : q.floors); f++) { const y = f * q.storey, m = Math.max(1, Math.floor(L / 3)), holes = Array.from({ length: m }, (_, k) => ((k + 0.5) * L) / m).map((x) => ({ from: x - 0.46, to: x + 0.46, y0: y + 0.72, y1: Math.min(y + 2.1, T - 0.25) })); wallFace(shell, L, y, f === q.floors - 1 ? T : y + q.storey, holes, wall); for (const h of holes) windowIn(c, h, l, room(Math.max(0.15, h.from - 1.4), Math.min(L - 0.15, h.to + 1.4), y, 2.45, 3.6, 'home', Math.floor(rnd() * 1023))); } };
-  const first = q.roof === 'flat' || q.floors < 2 ? T : q.storey, door = (k: Side, h: Hole, w: number, edge: Look, t = 0.035) => { casing(trim, h, 0.11, t, edge); const p = along(k, (h.from + h.to) / 2, 1.2), drop = s.floor - groundAt(p.x, p.z); if (drop > 0.04) steps(c, (h.from + h.to) / 2, w, drop, -0.55, drop > 0.6); };
+  const storeys = q.roof === 'flat' && !q.measured ? 1 : q.floors, upstairs = (L: number, l: WindowLook, wall: Look) => { for (let f = 1; f < storeys; f++) { const y = f * q.storey, m = Math.max(1, Math.floor(L / 3)), holes = Array.from({ length: m }, (_, k) => ((k + 0.5) * L) / m).map((x) => ({ from: x - 0.46, to: x + 0.46, y0: y + 0.72, y1: Math.min(y + 2.1, T - 0.25) })); wallFace(shell, L, y, f === storeys - 1 ? T : y + q.storey, holes, wall); for (const h of holes) windowIn(c, h, l, room(Math.max(0.15, h.from - 1.4), Math.min(L - 0.15, h.to + 1.4), y, 2.45, 3.6, 'home', Math.floor(rnd() * 1023))); } };
+  const first = storeys < 2 ? T : q.storey, door = (k: Side, h: Hole, w: number, edge: Look, t = 0.035) => { casing(trim, h, 0.11, t, edge); const p = along(k, (h.from + h.to) / 2, 1.2), drop = s.floor - groundAt(p.x, p.z); if (drop > 0.04) steps(c, (h.from + h.to) / 2, w, drop, -0.55, drop > 0.6); };
   if (s.plan === 'house') {
     const { wall, cover, edge, hard, base, shutters, win, gable } = homeOf(q, rnd);
     s.outer.forEach((w, i) => {
@@ -332,7 +332,7 @@ export function outsideOf(c: Crew, s: Inside, q: Plot, { groundAt, clear, trade 
   s.outer.forEach((w, i) => {
     const L = w.side.L; at(w.side); foot(shell, own, w.side, groundAt, BASE);
     if (i === 0 && !metal) {
-      const h = w.doors[0]; shopFront(c, { L, T, floors: q.roof === 'flat' ? 1 : q.floors, storey: q.storey, door: h, shown: w.windows, ridge: q.roof === 'gable' && hidden ? ridgeOf(own) : undefined }, hidden ? d : { ...d, crown: 'flat', rise: 0.02 }, trade, false, q.seed); shell.top = trim.top = T;
+      const h = w.doors[0]; shopFront(c, { L, T, floors: storeys, storey: q.storey, door: h, shown: w.windows, roll: s.roll, ridge: q.roof === 'gable' && hidden ? ridgeOf(own) : undefined }, hidden ? d : { ...d, crown: 'flat', rise: 0.02 }, trade, false, q.seed); shell.top = trim.top = T;
       trim.slab(h.from - 0.1, h.from, 0, h.y1, 0, 0.05, d.frame).slab(h.to, h.to + 0.1, 0, h.y1, 0, 0.05, d.frame).slab(h.from - 0.1, h.to + 0.1, h.y1, h.y1 + 0.12, 0, 0.06, d.frame); const p = along(w.side, (h.from + h.to) / 2, 1.2), drop = s.floor - groundAt(p.x, p.z); if (drop > 0.04) steps(c, (h.from + h.to) / 2, 2, drop, -0.55, false);
       if (s.plan === 'store') boardsOver(trim, w.windows[0], rnd); return;
     }

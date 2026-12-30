@@ -16,7 +16,7 @@ describe('a house of your own', () => {
     close(all); expect(settle(homes, house, all)).toBe(true); homes.get(homeKey(house))!.add({ id: 'beans', n: 2 }); expect(settle(homes, house, all)).toBe(false); expect(homes.get(homeKey(house))!.count('beans')).toBe(2);
   });
   it('counts a broken door as open until it is boarded', () => { const all = close(), w = all.find((k) => k.door)!; w.door!.open = w.door!.broken = true; expect(shut(all)).toBe(false); w.boards = 1; expect(shut(all)).toBe(true); });
-  it('has a name of its own, and its middle is inside it', () => { expect(new Set(insides.map(homeKey)).size).toBe(insides.length); for (const s of insides) { const p = heart(s); expect(housed(insides, { ...p, y: s.floor + 0.5 })).toBe(s); expect(homeName(s)).toMatch(/^Your \w+$/); } });
+  it('has a name of its own, and its middle is inside it', () => { expect(new Set(insides.map(homeKey)).size).toBe(insides.length); for (const s of insides) { const p = heart(s); expect(housed(insides, { ...p, y: s.floor + 0.5 })).toBe(s); expect(homeName(s)).toMatch(/^Your [a-z]+( [a-z]+)*$/); } });
   it('is found again: the nearest one', () => { const homes = homesOf({ [homeKey(insides[0])]: [], [homeKey(house)]: [] }); expect(nearestHome(homes, insides, heart(house))).toBe(house); expect(nearestHome(homes, insides, heart(insides[0]))).toBe(insides[0]); expect(nearestHome(new Map(), insides, heart(house))).toBeNull(); });
   it('keeps your things through a save, and old saves have none', () => {
     const homes: Homes = new Map(); settle(homes, house, close()); homes.get(homeKey(house))!.add({ id: 'nails', n: 90 });

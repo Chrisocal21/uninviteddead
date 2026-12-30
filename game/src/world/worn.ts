@@ -36,7 +36,7 @@ export async function weatherMap(): Promise<Texture> {
 
 /** The paint is in `color`, how rough it is in its alpha; `_layer` holds which picture, how high over its floor the corner is, how far under the top of its wall, and whether it is indoors. */
 export async function wornMaterial(tier: Tier, weather: Promise<Texture> = weatherMap()): Promise<GroundMaterial> {
-  const [big, small] = SIZES[tier], photo = (n: string) => (PHOTOS as readonly string[]).includes(n);
+  const [big, small] = SIZES[tier], photo = (n: string) => (PHOTOS as readonly string[]).includes(n) || n.startsWith('props');
   const [colors, relief, sky] = await Promise.all([stack(LAYERS.map((n) => `${n}.webp`), big, true), stack(LAYERS.map((n) => (photo(n) ? `${n}.jpg` : null)), small, false), weather]);
   const paint = attribute('color', 'vec4') as Node<'vec4'>, at = varying(attribute('_layer', 'vec4') as Node<'vec4'>), which = int(at.x.mul(PACK.pictures).add(0.5)), high = at.y.mul(PACK.tall).add(PACK.low), under = at.z.mul(PACK.under), inside = at.w, outside = float(1).sub(inside);
   const n = normalWorldGeometry, level = abs(n.y).greaterThan(0.6), along = positionWorld.x.mul(n.z).sub(positionWorld.z.mul(n.x)), wall = vec2(along, positionWorld.y), flat = positionWorld.xz;

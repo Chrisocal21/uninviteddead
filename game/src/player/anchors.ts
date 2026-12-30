@@ -15,7 +15,7 @@ const packet = flat(0.115, { turn: [-Math.PI / 2, 0, 0], tilt: [0.85, 0.1, 0] })
 /** Your phone. It is always on you and never in the pack, so it is not one of the things. */
 export const PHONE: { /** Where the middle of the palm goes, from the middle of its back: right and up (m). */ at: [number, number]; /** As others see you hold it. */ tilt: [number, number, number] } = { at: [-0.022, -0.035], tilt: [-0.35, 0, 0] };
 export const ANCHORS = {
-  rounds: palm(0.055), shells: palm(0.075), nails: palm(0.085), berries: palm(0.06), strawberry: palm(0.045, { turn: [1.3, 0, 0.3] }), stew: palm(0.15),
+  rounds: palm(0.055), shells: palm(0.075), nails: palm(0.085), berries: palm(0.06), parts: palm(0.075), stones: palm(0.1), strawberry: palm(0.045, { turn: [1.3, 0, 0.3] }), stew: palm(0.15),
   beans: round(0.11), can: round(0.11), soda: round(0.122, -0.08), beer: round(0.122, -0.08), water: round(0.24, -0.14), bottle, river: bottle, pills: round(0.085), bandage: round(0.09, 0), crackers: round(0.15, -0.16),
   jerky: round(0.15, -0.22), candy: round(0.14, -0.2), corn: round(0.2, -0.24), carrot: round(0.19, -0.2, { flip: true }), potato: round(0.1), tomato: round(0.075, 0), onion: round(0.09, 0), lettuce: palm(0.17), fiber: round(0.3, 0.29),
   cornSeed: packet, carrotSeed: packet, potatoSeed: packet, tomatoSeed: packet, onionSeed: packet, lettuceSeed: packet, strawberrySeed: packet,
@@ -27,7 +27,7 @@ export const ANCHORS = {
   dotSight: palm(0.045), whiteSight: palm(0.035), muffler: round(0.13), brake: palm(0.038), gunLight: palm(0.072), railWeight: palm(0.06), longMag: round(0.165), tapedMags: round(0.14), clothWrap: palm(0.075), rubberSleeve: palm(0.065), handStop: palm(0.07), buttPad: flat(0.115), shellLoops: palm(0.1), shellCard: flat(0.095),
   cordWrap: palm(0.08), wristLoop: palm(0.09), whetstone: flat(0.15), backWeight: palm(0.06), gunBlue: round(0.1), steelWool: palm(0.075), greenPaint: round(0.1), whitePaint: round(0.1), burlap: palm(0.08), rustWater: round(0.11),
   // too big or too floppy for one hand: these go straight to the pack, and the empty hand shows the move
-  longBarrels: null, slottedBarrels: null, longStock: null, longHandle: null, revolver: null, target: null, generator: null, log: null, plank: null, rod: null, bedroll: null, bullbar: null, rambar: null, hoodrack: null, roofrack: null, shirt: null, jacket: null, jeans: null, boots: null, cap: null, gloves: null,
+  longBarrels: null, slottedBarrels: null, longStock: null, longHandle: null, revolver: null, target: null, generator: null, log: null, plank: null, scrap: null, cloth: null, rod: null, bedroll: null, bullbar: null, rambar: null, hoodrack: null, roofrack: null, shirt: null, jacket: null, jeans: null, boots: null, cap: null, gloves: null,
 } satisfies Record<ItemId, Anchor | null>;
 /** Out of its box, or with its lid up. */
 export const OPEN: Partial<Record<ItemId, Anchor>> = { water: round(0.21, -0.1), soda: round(0.122, -0.08), beer: round(0.122, -0.08), beans: round(0.15, -0.2), crackers: flat(0.052), candy: round(0.13, -0.24) };
