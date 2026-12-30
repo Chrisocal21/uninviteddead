@@ -6,12 +6,12 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 30, 2026, 9:50 AM
+**Last update:** Dec 30, 2026, 10:06 AM
 
-- **Step:** 2 of 8, speed. Nearly done, about an hour ahead of the plan
-- **Doing:** The last ten stops of the speed run, measured again
-- **Next:** Put the speed version live, then the weapon parts (step 3)
-- **The live game:** As it was last night, nothing new yet. It works.
+- **Step:** 3 of 8, weapon parts. About half an hour ahead of the plan
+- **Doing:** Looking at all 26 weapon parts on the guns, one by one
+- **Next:** The weapon parts go live, then the roads (step 4)
+- **The live game:** The speed version, since 10:04 AM. Continue and New game were tried on the live site
 - **Stuck or broken:** Nothing
 - **Waiting on Chris:** nothing
 
@@ -36,8 +36,8 @@ All of them, with captions: [docs/pictures](pictures/README.md).
 | Step | What | State |
 |---|---|---|
 | 1 | Make it safe, and measure | done |
-| 2 | Speed | working on it |
-| 3 | Weapon parts | waiting |
+| 2 | Speed | done |
+| 3 | Weapon parts | working on it |
 | 4 | Roads | waiting |
 | 5 | Buildings that sit in the land | waiting |
 | 6 | The menus: rounder and more modern | waiting |
@@ -50,6 +50,8 @@ What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
 
 **Dec 30, 2026**
 
+- **10:06 AM** Weapon parts: types, 946 tests and the build are good. Next come the pictures
+- **10:06 AM** The speed version is live. All 14 places draw as before, at the same speed or a little better, and the first seconds of a game stop less than half as long
 - **9:50 AM** Ten speed measurements thrown away: a test browser of mine was still open, so two games shared the chip. They are being measured again, and a run now refuses to start next to another game
 - **9:50 AM** Started the picture folder: pictures from the game with captions, for each step of the day
 - **9:41 AM** Weapon parts: fitted to the newest guns. Two of the 28 parts are taken out, because the shotgun is full length by now
