@@ -3,7 +3,7 @@ import { bears } from '../src/camp/berries';
 import { boil } from '../src/camp/cooking';
 import { RECIPE_IDS, canCraft, craft, lacks } from '../src/camp/craft';
 import { BufferGeometry, Mesh } from 'three/webgpu';
-import { FALLS, LYING, REGROWS, SHOWS, chops, felled, grownTo, logsIn, over, stumpKey, treeKey, trunksOf, under, woodIn } from '../src/camp/felling';
+import { FALLS, LYING, REGROWS, SHOWS, chops, felled, grownTo, grows, logsIn, over, stumpKey, treeKey, trunksOf, under, woodIn } from '../src/camp/felling';
 import { createFelling, type Down } from '../src/camp/fellingView';
 import { DEEP, FAR, Line, NEAR, PULL, WAIT, castAt, tired } from '../src/life/fishing';
 import { CHAPTERS, GOALS, GOAL_IDS, doneOf, extraPlaces, forHordes, nextGoal, type GoalId } from '../src/life/goals';
@@ -42,6 +42,7 @@ describe('cutting down a tree', () => {
     expect(REGROWS).toBe(96); expect(grownTo(REGROWS)).toBe(0); expect(grownTo(REGROWS - SHOWS + 0.01)).toBe(0); expect(grownTo(0)).toBe(1); expect(grownTo(-5)).toBe(1);
     let was = 0; for (let left = REGROWS; left >= 0; left--) { const k = grownTo(left); expect(k).toBeGreaterThanOrEqual(was); was = k; } expect(grownTo(REGROWS - SHOWS)).toBeCloseTo(0.15);
   });
+  it('tells you how long it still takes', () => { expect(grows(96, 0)).toBe('A new tree grows here, full size in about 4 days. Dig the stump out if you want the room'); expect(grows(50, 0.4)).toBe('Still growing. Full size in about 2 days'); expect(grows(5, 0.9)).toBe('Still growing. Full size in about a day'); });
   it('has less wood in it when you cut it early: only branches at first, and never more than the full one', () => {
     for (const [r, high] of [[0.2, 12], [0.33, 20], [0.7, 48]]) {
       const full = woodIn(r, high), at = (k: number) => woodIn(r * k, high * k, k); expect(full).toEqual({ logs: logsIn(r, high), branches: 4 }); expect(at(0.2).logs).toBe(0); expect(at(0.2).branches).toBeGreaterThan(0);
