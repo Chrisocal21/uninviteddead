@@ -3,7 +3,7 @@ import { PAGES, entries, isPage, saveLine, step, tabs, when, type Entry, type It
 import { nearestTo, type Button } from '../player/pad';
 
 const HELP = { list: [['Up', ''], ['Down', 'Move'], ['Enter', 'Select']], page: [['Esc', 'Back']] }, PADS = { list: [['D-pad', 'Move'], ['A', 'Select']], page: [['D-pad', 'Move and change'], ['A', 'Select'], ['B', 'Back']] };
-const PAUSED = [['Q', ''], ['E', 'Tabs'], ['Arrows', 'Move'], ['Enter', 'Select']], PADDED = [['LB', ''], ['RB', 'Tabs'], ['D-pad', 'Move and change'], ['A', 'Select'], ['B', 'Resume']];
+const WHO = [['Arrows', 'Move'], ['Enter', 'Select'], ['Esc', 'Back']], PAUSED = [['Q', ''], ['E', 'Tabs'], ['Arrows', 'Move'], ['Enter', 'Select']], PADDED = [['LB', ''], ['RB', 'Tabs'], ['D-pad', 'Move and change'], ['A', 'Select'], ['B', 'Resume']];
 /** Somebody is writing on this: the keys are letters. */
 export const writing = (e: EventTarget | null) => (e instanceof HTMLInputElement && e.type === 'text') || e instanceof HTMLTextAreaElement;
 /** What fills a tab, each time it opens. `stick`: the right stick over it (px), `zoom`: the triggers. */
@@ -60,7 +60,7 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
     }
     if (now.note) line('p', now.note, state).className = 'tune';
   };
-  const helps = () => { help.replaceChildren(...(started ? (pad ? PADDED : PAUSED) : (pad ? PADS : HELP)[open ? 'page' : 'list']).flatMap(([k, what]) => { const b = document.createElement('kbd'); b.textContent = pad && /^(.|[LR]B)$/.test(k) ? pad(k as Button) : k; return [b, what]; })); };
+  const helps = () => { help.replaceChildren(...(started ? (pad ? PADDED : PAUSED) : !pad && open === 'who' ? WHO : (pad ? PADS : HELP)[open ? 'page' : 'list']).flatMap(([k, what]) => { const b = document.createElement('kbd'); b.textContent = pad && /^(.|[LR]B)$/.test(k) ? pad(k as Button) : k; return [b, what]; })); };
   const show = (to: Page | null, focus = false) => {
     const was = open; open = to; if (to && started) last = to; helps();
     page.hidden = !to; cover.classList.toggle('reading', to !== null);
@@ -110,6 +110,7 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
       go2(way); return;
     }
     if (open === 'who' && /^Arrow(Left|Right)$/.test(e.code)) { e.preventDefault(); const all = [...page.querySelectorAll<HTMLElement>('#who button')]; all[step(all.indexOf(document.activeElement as HTMLElement), e.code === 'ArrowRight' ? 1 : -1, all.length)].focus({ preventScroll: true }); return; }
+    if (open === 'who' && /^Arrow(Up|Down)$/.test(e.code)) { e.preventDefault(); go2(e.code.slice(5) as Button); return; } // from how hard to who you play, and back
     const by = e.code === 'ArrowDown' ? 1 : e.code === 'ArrowUp' ? -1 : 0, at = document.activeElement;
     if (!by || (at !== document.body && !go.contains(at))) return; // a slider or a list keeps its arrows
     e.preventDefault(); move(by);
