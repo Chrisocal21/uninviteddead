@@ -81,6 +81,7 @@ import { HEROES, other, whoOf, type Who } from './friend/duo';
 import { FIRST, MANNER, MANNERS } from './friend/companion';
 import { createFriend, type Chore as Search } from './friend/friend';
 import { Heart, TALKS, TALK_IDS, reads } from './friend/heart';
+import { SEATS, Watch, spoken, type Facts, type Moment } from './friend/moments';
 import { FEELS } from './friend/mood';
 import { STANCE, STANCES, type Stance as Keeps } from './friend/post';
 import { Lookout, spotted } from './friend/lookout';
@@ -397,7 +398,7 @@ async function main() {
   const hint = $('hint'), say2 = (text: string) => { hint.textContent = text; told_ = Math.max(2.6, text.length * 0.05); };
   /** What your companion says has its own line, so it never covers what G does. */
   const talk = $('talk'); let talks_ = 0;
-  const speak = (text: string) => { const who = document.createElement('b'); who.textContent = `${NAME}: `; talk.replaceChildren(who, text); talk.classList.add('on'); talks_ = Math.max(3, text.length * 0.06); };
+  const speak = (text: string) => { inside_.heard(); const who = document.createElement('b'); who.textContent = `${NAME}: `; talk.replaceChildren(who, text); talk.classList.add('on'); talks_ = Math.max(3, text.length * 0.06); };
   let remedy: ItemId | null = null, at_ = 0;
   hudPage($('hud'));
   { const light = await loadLight(); gun.stock(things, light); Figure.carried = { light, food: new Map([...things.keys()].flatMap((id) => { const a = anchorOf(id); return a ? [[id, propOf(single(id, things)!, a)] as const] : []; })) }; Figure.carried.food.set('phone', phoneProp(phoneModel())); }
@@ -509,7 +510,7 @@ async function main() {
     camera.getWorldDirection(ahead); const eye = { x: player.x, y: player.eyeY, z: player.z }, through = carry ? null : throughBy(doors, eye, ahead), o = doorBy(doors, eye, ahead) ?? (through && !chore()?.act ? through : null), w = o ? ways.find((k) => k.door === o)! : wayBy(ways, eye, ahead);
     if (!w) return null;
     const thing = w.door ? 'door' : 'window', inside = within({ x: player.x, y: player.y + 0.5, z: player.z }) === w.s, list: Choice[] = [], hammer = pack.count('hammer') > 0;
-    if (o && !w.boards) list.push({ say: `${o.open ? 'shut' : 'open'} the door`, act: () => (swingDoor(o, !o.open) ? '' : 'Something is in the doorway') });
+    if (o && !w.boards) list.push({ say: `${o.open ? 'shut' : 'open'} the door`, act: () => { if (!swingDoor(o, !o.open)) return 'Something is in the doorway'; if (o.open) ajar_ = o; return ''; } });
     const job = jobOf(w), need = job && COST[job], enough = need && pack.count('plank') >= need.plank && pack.count('nails') >= need.nails, takes = need ? [need.plank ? `${need.plank} plank${need.plank > 1 ? 's' : ''}` : '', `${need.nails} nail${need.nails > 1 ? 's' : ''}`].filter(Boolean).join(' and ') : '';
     const does = job === 'mend' ? 'mend it' : job === 'door' ? 'hang a new door' : `nail a board over the ${thing} (${w.boards + 1} of ${FULL})`;
     if (job && enough && hammer && inside && !carry) list.push({ say: does, act: () => { hammering(() => { if (jobOf(w) !== job || !pack.spend('nails', need.nails) || !pack.spend('plank', need.plank)) return; work(w, job); changed(w); say2(job === 'mend' ? 'Mended' : job === 'door' ? 'The door is back up' : w.boards === FULL ? `The ${thing} is shut up tight` : `${w.boards} of ${FULL} boards up`); }); return ''; } });
@@ -569,7 +570,7 @@ async function main() {
   /** It, or the next part of a car. True when all of it went. */
   const undo = (p: Prop): boolean => { const part = p.it && isCar(p.it.kind) ? CAR.find((q) => !off_(p.it!).includes(q)) : undefined; if (!part) { vanish(p); return true; } picked.set(carKey(p.it!, part), 1e9); town.gone(p.it!, part); return false; };
   const cameApart = () => {
-    const { p, strip, at, by } = prying!, sort = sortOf(strip), all_ = undo(p); prying = null;
+    const { p, strip, at, by } = prying!, sort = sortOf(strip), all_ = undo(p); prying = null; moment(SEATS.includes(strip.name) ? 'seat' : 'apart', { what: strip.name });
     if (sort === 'wood') sounds.crack(0.6); else if (sort === 'metal') { sounds.clank(0.6); sounds.latch(false); } else sounds.scuff();
     chips(at, sort, 1); if (all_) for (let i = 0; i < 4; i++) { const k = Math.random(), a = p.points[i % p.points.length], c = p.points[(i + 2) % p.points.length]; chips({ x: a.x + (c.x - a.x) * k * 0.6, y: p.y0 + (p.y1 - p.y0) * Math.random(), z: a.z + (c.z - a.z) * k * 0.6 }, sort, 0.5); }
     const all = take(strip.gives.map((s) => ({ ...s }))); say2(`Took: ${strip.gives.map(told).join(', ')}${all ? '' : FULL_}`); onward = true; grip.start(by); // on to the next one, as long as the key is held
@@ -632,7 +633,7 @@ async function main() {
   const atFriend = (): Offer | null => {
     if (!friend || friend.aboard || friend.trek || ride || fitting || carry || fly || down || asleep || Math.hypot(friend.walker.x - player.x, friend.walker.z - player.z) > 2.6) return null;
     const { mind, walker: w } = friend, low = mind.down !== null, near = Math.hypot(w.x - player.x, w.z - player.z);
-    if (low) return near < 1.9 ? { key: 'friend down', list: [{ say: `help ${NAME} up`, act: () => { mind.rise(true); return `${NAME} is back on their feet`; } }] } : null;
+    if (low) return near < 1.9 ? { key: 'friend down', list: [{ say: `help ${NAME} up`, act: () => { mind.rise(true); moment('helped'); return `${NAME} is back on their feet`; } }] } : null;
     camera.getWorldDirection(ahead); if (!inLine(camera.position, ahead, w, friend.eye())) return null;
     if (!mind.met) return { key: 'friend new', list: [{ say: `ask ${NAME} to come along`, act: () => { mind.met = true; mind.order = 'follow'; return `${NAME} comes along. ${keyFor('call')} to have them wait or come, hold it for more`; } }] };
     const hurt = mind.health < 60 ? `. ${NAME} is hurt` : '';
@@ -771,14 +772,25 @@ async function main() {
     const [n, back] = task === 'wood' ? [theirs.count('hatchet') ? BY_HATCHET : BY_HAND, GROWS] : task === 'fiber' ? [FIBER, GROWS] : [theirs.count('hammer') ? CHIPPED : CHIPS, 2 * GROWS]; if (more(TASKS[task].gives!, n)) picked.set(what as string, land.clock.hours + back); if (Math.hypot(player.x - friend.walker.x, player.z - friend.walker.z) < 14) noise('pick');
   };
   /** They look out for you, bring you what you need badly, and say what is on their mind now and then. */
-  const lookouts = new Lookout<Seen>(), nudge = new Nudge(), inside_ = new Heart(); let care_ = 0, lent_ = 0;
+  const lookouts = new Lookout<Seen>(), nudge = new Nudge(), kept_ = { ...(saved?.friend ?? FIRST), said: saved?.friend.said ?? {} }, inside_ = new Heart(Math.random, kept_.said), watch_ = new Watch(); let care_ = 0, lent_ = 0, /** The door you opened last. */ ajar_: Door | null = null;
+  /** Something just happened, or stands right in front of you, that they may have a remark about. */
+  const moment = (m: Moment, facts?: Facts) => { if (friend.mind.met && !friend.trek && (friend.aboard || Math.hypot(friend.walker.x - player.x, friend.walker.z - player.z) < 25)) inside_.saw(m, facts); };
+  /** What fills your pack and is hardly worth it. */
+  const clutter = (): Facts => { const most = pack.stacks.filter((s) => ['can', 'bottle', 'stones', 'branch', 'fiber'].includes(s.id)).map((s) => ({ id: s.id, n: pack.count(s.id) })).sort((a, b) => b.n - a.n)[0]; return most && most.n >= 5 ? { what: `${most.n < 100 ? spoken(most.n) : most.n} ${most.id === 'fiber' ? 'bits of plant' : ITEMS[most.id].name.toLowerCase()}` } : {}; };
   /** How they feel, and what they say that is not about the job. */
   const feelings = (dt: number, foes: Seen[]) => {
-    const { mind, walker: w } = friend; if (!mind.met || friend.trek || asleep || fly) return; const gap = Math.hypot(w.x - player.x, w.z - player.z), hour = land.clock.hour;
+    const { mind, walker: w } = friend; if (!mind.met || friend.trek || asleep || fly) return; const gap = Math.hypot(w.x - player.x, w.z - player.z), hour = land.clock.hour, clear_ = foes.reduce((n, f) => Math.min(n, Math.hypot(f.x - player.x, f.z - player.z)), 1e3), at = { x: player.x, y: player.y + 0.5, z: player.z };
+    for (const { m, facts } of watch_.update(dt, {
+      free: playing() && !using.now && !phone.out && !built!.on && !fitting && !place_ && !line && !down, y: player.y, grounded: player.grounded || player.climbing !== null, crouched: player.crouched, speed: player.speed, yaw: player.yaw, pitch: player.pitch, depth: ride ? 0 : inWater(player.x, player.z), clear: clear_,
+      wall: () => Math.abs(player.pitch) < 0.5 && cast(camera.position, camera.getWorldDirection(ahead), 1.9, world) !== null, them: () => gap < 4 && !friend.aboard && !!inLine(camera.position, camera.getWorldDirection(ahead), w, friend.eye()),
+      drives: ride ? Math.abs(ride.drive.speed) : null, off: !!ride && (ride.drive.under === UNDER.grass || ride.drive.under === UNDER.wet), plan: ride ? null : within(at)?.plan ?? null, day: day(),
+    })) moment(m, facts);
+    if (ajar_) { const p = before(ajar_, player); if (!ajar_.open) ajar_ = null; else if (Math.hypot(p.x - player.x, p.z - player.z) > 16) { ajar_ = null; moment('doors'); } }
     const s = inside_.update(dt, {
       who: other(who), talks: mind.talks, hour, night: isNight(hour), indoors: !!shelter({ x: w.x, y: w.y + 0.5, z: w.z }), fire: friend.warm, danger: raid.on || foes.some((f) => f.hunts && Math.min(Math.hypot(f.x - player.x, f.z - player.z), Math.hypot(f.x - w.x, f.z - w.z)) < 28), horde: until(nightOf(land.clock.hours)) === 0 && nightOf(land.clock.hours) > raid.stood, stood: raid.stood,
       health, down: down > 0, theirs: mind.health, theirsDown: mind.down !== null, drives: ride && friend.aboard ? Math.abs(ride.drive.speed) : null, gap: friend.aboard ? 1 : gap, comes: player.speed < 0.4 && gap < 14 && mind.order === 'follow' && !mind.task,
-      free: talks_ <= 0 && !line && !using.now && !phone.out && !built!.on && !fitting && !place_ && arms.reloading === null,
+      clear: clear_, rounds: arms.guns().length ? arms.rounds : null,
+      free: talks_ <= 0 && (!line || (!line.bite && dull_ > 30)) && !using.now && !phone.out && !built!.on && !fitting && !place_ && arms.reloading === null,
     }); mind.mood = inside_.mood.is; if (!s) return; if (s.say === null) { friend.comeUp(); return; }
     speak(s.say); friend.speaks(reads(s.say) + 0.4);
   };
@@ -865,7 +877,7 @@ async function main() {
     friend.out(t.car); quit(); player.place(at.x, at.z, t.car.yaw + Math.PI + turned.yaw, 0); if (!anyhow) easing = EASE; sounds.latch(true);
   };
   const wiresModel = createWiresModel(); wiresModel.object.position.copy(WIRED); wiresModel.object.rotation.set(0.2, Math.PI, 0); wiresModel.update(0, null);
-  const crashed = (v: number) => { carSounds.thud(v); shake(Math.min(1, v / 9), 0.4, 180); outside.knock(v); feel.kick(-0.012 * Math.min(6, v), (Math.random() - 0.5) * 0.05); const hard = HARD + tough(ride!.t.car.parts); if (v > hard) struck((v - hard) * 4, 'You crashed'); };
+  const crashed = (v: number) => { if (v > 3) moment('crash'); carSounds.thud(v); shake(Math.min(1, v / 9), 0.4, 180); outside.knock(v); feel.kick(-0.012 * Math.min(6, v), (Math.random() - 0.5) * 0.05); const hard = HARD + tough(ride!.t.car.parts); if (v > hard) struck((v - hard) * 4, 'You crashed'); };
   /** A moment at the wheel, or under it. */
   const riding = (dt: number, forward: number, strafe: number) => {
     const r = ride!, { t, drive } = r, car = t.car;
@@ -891,7 +903,7 @@ async function main() {
     const vx = drive.speed * Math.sin(car.yaw) + drive.slide * Math.cos(car.yaw), vz = drive.speed * Math.cos(car.yaw) - drive.slide * Math.sin(car.yaw), fast = Math.hypot(vx, vz);
     for (const one of horde.all) {
       const k = one.walker; if (!one.here || one.mind.state === 'dead' || Math.abs(k.y - drive.y) > 1.8 || !inWay(car, k.x, k.z, 0.3)) continue;
-      if (fast > 2.5) { const hit = knock(car, vx, vz, k.x, k.z); horde.runDown(one, hit.v, hit.spin); drive.slow(0.07 * gentle(car.parts)); carSounds.thud(5); feel.kick(-0.02, (Math.random() - 0.5) * 0.03); } else { const q = rideTops.push(k.x, k.z, BODY, k.y); if (q) Object.assign(k, q); }
+      if (fast > 2.5) { const hit = knock(car, vx, vz, k.x, k.z); horde.runDown(one, hit.v, hit.spin); if (fast > 6) moment('hood'); drive.slow(0.07 * gentle(car.parts)); carSounds.thud(5); feel.kick(-0.02, (Math.random() - 0.5) * 0.03); } else { const q = rideTops.push(k.x, k.z, BODY, k.y); if (q) Object.assign(k, q); }
     }
     if (fast > 4) for (const a of herds.animals) if (a.state !== 'dead' && Math.hypot(a.x - car.x, a.z - car.z) < 4 && inWay(car, a.x, a.z, 0.3)) { herds.strike(a, 999, car); drive.slow(a.kind === 'bear' ? 0.5 : a.kind === 'rabbit' ? 0 : 0.18); carSounds.thud(a.kind === 'rabbit' ? 2 : 7); }
     if (r.engine && (r.fright -= dt) <= 0) { r.fright = 1; herds.scare(car, 45); }
@@ -1088,23 +1100,23 @@ async function main() {
   const toppling = (dt: number) => {
     if (!downed_.length) return;
     for (const d of downed_) {
-      d.t += dt; if (d.landed || d.t < FALLS) continue; d.landed = true; const far = Math.hypot(d.x - player.x, d.z - player.z); if (far < 60) { sounds.pound(1); sounds.crack(0.8); shake(0.7, 0.5, 260); feel.kick(0.02, 0); }
+      d.t += dt; if (d.landed || d.t < FALLS) continue; d.landed = true; const far = Math.hypot(d.x - player.x, d.z - player.z); if (!theirs_.has(d)) moment('tree'); if (far < 60) { sounds.pound(1); sounds.crack(0.8); shake(0.7, 0.5, 260); feel.kick(0.02, 0); }
       for (const one of horde.all) if (one.here && one.mind.state !== 'dead' && under(d, d.dir, d.high * 0.8, one.walker)) { const w = one.head; horde.hurt({ one, head: false }, 500, you, { at: { x: w.x, y: w.y, z: w.z }, d: { x: d.dir.x * 0.3, y: -1, z: d.dir.z * 0.3 }, push: 3 }); }
     }
     felling.update(downed_);
   };
   /** Your line in the water, and where you have had fish lately. */
-  let line: Line | null = null, cast_ = 0; const rodView = createFishing(things.get('fish')!.clone()), caught: Caught[] = []; scene.add(rodView.object);
+  let line: Line | null = null, cast_ = 0, /** How long nothing has bitten. */ dull_ = 0; const rodView = createFishing(things.get('fish')!.clone()), caught: Caught[] = []; scene.add(rodView.object);
   const inWater = (x: number, z: number) => (deckAt(x, z, player.y + 2) === -Infinity ? valley.waterDepthAt(x, z) : 0);
   const takeIn = () => { line = null; rodView.away(); };
-  const castOut = () => { const at = castAt(player, inWater); if (!at) return say2('Not deep enough here'); line = new Line(at, land.clock.hour, tired(caught, at, land.clock.hours)); cast_ = 0; sounds.swing(); };
+  const castOut = () => { const at = castAt(player, inWater); if (!at) return say2('Not deep enough here'); line = new Line(at, land.clock.hour, tired(caught, at, land.clock.hours)); cast_ = dull_ = 0; sounds.swing(); };
   const pullIn = () => {
     const l = line; if (!l) return; takeIn(); if (!l.pull()) { sounds.scuff(); return say2('You take the line in'); }
-    noise('water'); rodView.caught(); caught.push({ ...l.at, hours: land.clock.hours }); if (caught.length > 40) caught.shift(); did('fish');
+    noise('water'); rodView.caught(); caught.push({ ...l.at, hours: land.clock.hours }); if (caught.length > 40) caught.shift(); did('fish'); moment('fish');
     if (pack.add({ id: 'fish', n: 1 })) return say2('Your pack is full. It swims off'); say2('Caught a rainbow trout. Cook it at a fire');
   };
   const fishing = (dt: number) => {
-    if (line && (playing() || live.on)) { cast_ += dt; const now = cast_ > 0.8 ? line.update(dt) : null; if (now === 'bite') { sounds.gulp(); feel.kick(0.006, 0); } else if (now === 'gone') say2('It got away. Wait for the next one'); }
+    if (line && (playing() || live.on)) { cast_ += dt; const now = cast_ > 0.8 ? line.update(dt) : null; if (dull_ < 75 && (dull_ += dt) >= 75) moment('nobite'); if (now) dull_ = 0; if (now === 'gone') moment('gotaway'); if (now === 'bite') { sounds.gulp(); feel.kick(0.006, 0); } else if (now === 'gone') say2('It got away. Wait for the next one'); }
     rodView.update(dt, camera, line && !filming() ? { x: line.at.x, y: valley.waterLevelAt(line.at.x, line.at.z), z: line.at.z } : null, Math.min(1, cast_ / 0.8), line?.bite != null);
   };
   /** The sink, the bathtub and the toilet. What is left in the pipes and in the tank is there once: the name of it is kept with what you picked. */
@@ -1243,7 +1255,7 @@ async function main() {
   /** Takes it off the fire, however it turned out. */
   const offFire = (d: Dish): string => {
     const stage = stageAt(d.id, d.secs), all = offIt(d); if (!all) return 'It is not done yet'; dishes.splice(dishes.indexOf(d), 1); dished(); sounds.clank(0.4);
-    const fits = take(all), { name, makes } = DISHES[d.id], good = goodOf(makes); if (stage !== 'burnt') { did('meal'); if (d.id === 'stew') did('stew'); }
+    const fits = take(all), { name, makes } = DISHES[d.id], good = goodOf(makes); if (stage !== 'burnt') { did('meal'); if (d.id === 'stew') did('stew'); } if (stage !== 'charred') moment(stage === 'burnt' ? 'burnt' : 'dish');
     return `${stage === 'done' ? `Ready: ${told(all[0])}${good ? `. ${GOODS[good.what].name} for ${good.hours} hours when you eat it` : ''}` : stage === 'charred' ? `${name}: a bit black, but it will do` : `${name}: burnt. Hardly a meal`}${fits ? '' : FULL_}`;
   };
   /** The recipe book, with the fire you stand at ready for it. */
@@ -1340,7 +1352,7 @@ async function main() {
   };
   /** Kitchens looked through for a card. */
   const searched_ = new Set(looked.keys());
-  let dry_ = 0; // empty places in a row
+  let dry_ = 0, nil_ = 0; // empty places in a row, and with the ones you searched for nothing
   const found = () => {
     if (bed_) return tended();
     if (chore_) { const { act } = chore_; chore_ = null; act?.(); return; } // it may start the next one
@@ -1349,7 +1361,8 @@ async function main() {
     const kitchen = !one && 'spot' in place_! && (place_.spot === 'cupboard' || place_.spot === 'fridge') && !searched_.has(called(place_)), card = kitchen ? cardIn(recipes_, bare_, Math.random) : null; if (kitchen) { searched_.add(called(place_!)); bare_ = card ? 0 : bare_ + 1; } if (card) recipes_.add(card);
     const fresh = !one && !looked.has(called(place_!)), had = one ? one.holds! : inIt(place_!), got = fresh && !had.length && !card && dry_ >= DRY ? pockets.sure(place_!.spot!, pack.short(arms.loaded(4)), noFood()) : had, left = got.map((s) => ({ ...s, n: pack.add(s) })).filter((s) => s.n > 0); // what does not fit stays on the body
     if (one) one.holds = left.length ? left : null; else { looked.set(called(place_!), left); unlid(place_); }
-    if (fresh) dry_ = got.length || card ? 0 : dry_ + 1;
+    if (fresh) dry_ = got.length || card ? 0 : dry_ + 1; if (fresh || one) { nil_ = got.length || card ? 0 : nil_ + 1; if (nil_ >= 3) moment('empty', { n: nil_ }); }
+    if (left.length) moment('full', clutter()); else if (got.some((s) => ['handgun', 'gun', 'mod'].includes(ITEMS[s.id].kind) || s.id === 'kit' || s.id === 'generator')) moment('find');
     sounds.scuff(); if (got.length || card) did('search');
     if (card) return say2(`Found: a recipe for ${DISHES[card].name.toLowerCase()}${got.length && !(left.length === got.length && left.every((s, i) => s.n === got[i].n)) ? `, ${got.map(told).join(', ')}` : ''}. Your recipes are on the Crafting tab`);
     const took = got.map((s) => ({ ...s, n: s.n - (left.find((l) => l.id === s.id)?.n ?? 0) })).filter((s) => s.n > 0);
@@ -1459,7 +1472,7 @@ async function main() {
   type Dead = (typeof horde.all)[number]; type Seen = { x: number; z: number; hunts: boolean; one: Dead };
   /** Pieces your companion could not get at, until when. */ let lacks_ = false; const skipped = new WeakMap<Built, number>();
   const seenBy = new Map<Dead, Seen>(), mate: You = { x: 0, y: 0, z: 0, eye: { x: 0, y: 0, z: 0 }, facing: { x: 0, y: 0, z: 0 }, loud: 0, down: false }; let left_ = 0;
-  const friend = createFriend<Seen>(saved?.friend ?? FIRST, {
+  const friend = createFriend<Seen>(kept_, {
     ground: (who) => groundFor(who), route, figure: (g) => heroes[other(who)](g, gun.guns), open: clear,
     body: (what) => { const one = horde.all.find((k) => k === what); if (!one?.here || !one.doll || !one.holds || friend.mind.pack.full) return null; const { x, z } = one.doll.at('waist'), c = { what: one, at: { x, z }, stand: { x, z }, reach: 0.9 }; if (route.clear(friend.walker, c.stand)) return c; const by = goBy(friend.walker, c.stand, (a, b) => route.clear(a, b)); return by && { ...c, by }; },
     hit: ({ one }, from) => { const { x, y, z } = one.head, dx = x - from.x, dz = z - from.z, L = Math.hypot(dx, dz) || 1, { damage, push, shove } = mates(friend.mind.weapon); effects.body({ x, y: y - 0.25, z }); if (Math.hypot(player.x - from.x, player.z - from.z) < 30) sounds.cut(); if (horde.hurt({ one, head: false }, damage, from, { at: { x, y: y - 0.15, z }, d: { x: dx / L, y: 0.1, z: dz / L }, push }, shove)) friend.killed(one); },
@@ -1537,7 +1550,7 @@ async function main() {
   createWhoPage($('who'), playAs);
   const befriend = (dt: number) => {
     const foes: Seen[] = [], w = friend.walker, r = ride;
-    for (const one of horde.all) { if (!one.here || one.mind.state === 'dead') { seenBy.delete(one); continue; } let s = seenBy.get(one); if (!s) seenBy.set(one, (s = { x: 0, z: 0, hunts: false, one })); s.x = one.walker.x; s.z = one.walker.z; s.hunts = one.mind.state !== 'wander'; foes.push(s); }
+    for (const one of horde.all) { if (!one.here || one.mind.state === 'dead') { if (seenBy.delete(one) && one.here) { inside_.fight.fell(); const k = one.walker; if (Math.hypot(k.x - w.x, k.z - w.z) < 2.4) moment('blood'); else if (!r && Math.hypot(k.x - player.x, k.z - player.z) < 2.2) moment('bloodYou'); } continue; } let s = seenBy.get(one); if (!s) seenBy.set(one, (s = { x: 0, z: 0, hunts: false, one })); s.x = one.walker.x; s.z = one.walker.z; s.hunts = one.mind.state !== 'wander'; foes.push(s); }
     if (r && !friend.aboard && inWay(r.t.car, w.x, w.z, BODY) && rideTops) { const q = rideTops.push(w.x, w.z, BODY, w.y); if (q) Object.assign(w, q); } // pushed aside, never run over
     friend.update(dt, { x: player.x, y: player.y, z: player.z, yaw: player.yaw, speed: r ? Math.abs(r.drive.speed) : player.speed, running: player.running, crouched: r ? 0 : player.crouched, down: down > 0 || fly !== null, eye: you.eye }, foes, r && { car: r.t.car, object: truckViews[trucks.indexOf(r.t)].view.object, still: r.drive.still && r.engine, speed: Math.abs(r.drive.speed) });
     minding(dt, foes); feelings(dt, foes);
@@ -1591,6 +1604,7 @@ async function main() {
       return { hit, end: hit?.at ?? { x: camera.position.x + d.x * far, y: camera.position.y + d.y * far, z: camera.position.z + d.z * far } };
     });
     if (!steady.matches) flash.fire(arms.id, Math.min(...hits.map((h) => Math.hypot(h.end.x - camera.position.x, h.end.y - camera.position.y, h.end.z - camera.position.z))), (renderer.toneMappingExposure - 1.4) / 2);
+    inside_.fight.shot(); { const w = friend.walker, c = camera.position, to = { x: w.x - c.x, y: w.y + 1.3 - c.y, z: w.z - c.z }, t = to.x * ahead.x + to.y * ahead.y + to.z * ahead.z, far = Math.max(...hits.map((h) => Math.hypot(h.end.x - c.x, h.end.y - c.y, h.end.z - c.z))); if (t > 0.6 && t < Math.min(far, 25) && Math.hypot(to.x - ahead.x * t, to.y - ahead.y * t, to.z - ahead.z * t) < 0.6) moment('nearMiss'); }
     effects.shot(gun.muzzle(from), hits, arms.id === 'pistol' ? gun.ejection(brass) : null, side.set(1, 0, 0).applyQuaternion(camera.quaternion));
     const soft = 1 - 0.3 * player.crouched - 0.2 * player.prone; // steadier from low down
     player.look((Math.random() - 0.5) * stats.kick * 0.5, -stats.kick * stats.climb * 0.45 * soft);
@@ -1605,7 +1619,7 @@ async function main() {
     const met = (end = false, hard = 1) => { arms.catch(catchOf(way, end)); if (!steady.matches) feel.jolt(...(JOLT[way].map((v) => v * hard) as [number, number, number])); };
     if (!wild && !them && !arms.off && hew()) return met();
     if (wild) { herds.strike(wild.animal, damage, player); effects.body(camera.position.clone().addScaledVector(ahead, wild.distance)); sounds[blunt ? 'thump' : 'cut'](); met(); }
-    else if (them) { const w = them.one.head, end = horde.hurt(them, damage, you, { at: { x: w.x, y: w.y - 0.15, z: w.z }, d: { x: ahead.x, y: 0.1, z: ahead.z }, push }, shove); if (!arms.off) effects.body({ x: camera.position.x + ahead.x * 0.9, y: camera.position.y + ahead.y * 0.9 - 0.1, z: camera.position.z + ahead.z * 0.9 }); sounds[blunt ? 'thump' : 'cut'](); met(end, end ? 1.35 : 1); }
+    else if (them) { const w = them.one.head, end = horde.hurt(them, damage, you, { at: { x: w.x, y: w.y - 0.15, z: w.z }, d: { x: ahead.x, y: 0.1, z: ahead.z }, push }, shove); if (end) inside_.fight.hand(arms.off ? undefined : isGun(arms.id) ? 'the back of a gun' : `a ${ITEMS[arms.id].name.toLowerCase()}`); if (!arms.off) effects.body({ x: camera.position.x + ahead.x * 0.9, y: camera.position.y + ahead.y * 0.9 - 0.1, z: camera.position.z + ahead.z * 0.9 }); sounds[blunt ? 'thump' : 'cut'](); met(end, end ? 1.35 : 1); }
     else if (((pane) => { if (pane) smash(pane); return pane; })(ways.find((w) => w.glass && meets(w, camera.position, ahead) < 1.4))) met();
     else if (((g) => { if (g) smashKit(g); return g; })(panes(built!.all, camera.position, ahead, 1.4).find((g) => g.t < (cast(camera.position, ahead, 1.4, world)?.distance ?? 9)))) met();
     else if (cast(camera.position, ahead, 1.3, world)) { sounds.knock(); met(false, 0.8); }
@@ -1750,7 +1764,7 @@ async function main() {
   };
   /** The picture that has just been drawn is the photo. */
   const develop = () => {
-    snapping = false; if (!phone.lens || album.full) return;
+    snapping = false; if (!phone.lens || album.full) return; moment('photo');
     const c = document.createElement('canvas'), when = { day: day(), hour: land.clock.hour, town: TOWNS[HERE].name }; c.width = 960; c.height = Math.round((960 * canvas.height) / canvas.width);
     const g = c.getContext('2d')!; g.imageSmoothingQuality = 'high'; g.drawImage(canvas, 0, 0, c.width, c.height); charge = Math.max(0, charge - SHOT); sounds.click();
     c.toBlob((b) => { if (b) void album.add(when, b).then((ok) => phone.took(true, ok ? '' : 'This browser will not keep it once you close the page')); }, 'image/webp', 0.86);
@@ -2004,7 +2018,7 @@ async function main() {
       rows: low ? [] : out ? [{ name: 'On the road', about: `Out looking for ${mind.trip!.want ? named(mind.trip!.want) : 'anything useful'}. Called back early, they bring what they have so far.`, acts: [{ label: 'Come back now', act: order }] }] : [
         { name: 'Where', about: mind.order === 'wait' ? 'Stands where you left them, and comes when you call.' : `${STANCE[mind.stance].about}.`, acts: [...STANCES.map((s) => ({ label: STANCE[s].say, on: mind.order === 'follow' && mind.stance === s, act: () => keepTo(s) })), { label: 'Wait here', on: mind.order === 'wait', act: () => (mind.order === 'wait' ? `${NAME} already waits` : friend.trek || friend.aboard ? busyMate() : (friend.stop(), order())) }] },
         { name: 'With the dead', about: { passive: 'Keeps out of it, whatever comes.', protective: 'Goes for the ones that are after you two.', aggressive: 'Goes for any they see, even one that has not noticed you.' }[mind.manner], acts: MANNERS.map((m) => ({ label: wide(MANNER[m].say), on: mind.manner === m, act: () => { mind.manner = m; return `${NAME} ${MANNER[m].told}`; } })) },
-        { name: 'Talk', about: 'Jokes, worries, and what is on their mind. Never in a fight.', acts: TALK_IDS.map((t) => ({ label: TALKS[t].say, on: mind.talks === t, act: () => { mind.talks = t; return `${NAME} ${TALKS[t].told}`; } })) },
+        { name: 'Talk', about: 'What just happened, and what is on their mind. Never in a fight.', acts: TALK_IDS.map((t) => ({ label: TALKS[t].say, on: mind.talks === t, act: () => { mind.talks = t; return `${NAME} ${TALKS[t].told}`; } })) },
         { name: 'Go and get', about: 'Away for some hours. What they find they bring to you.', acts: [...KINDS.map((w) => ({ label: WANTS[w].name, act: () => goOut(w) })), { label: 'Anything useful', act: () => goOut() }] },
         { name: 'Near here', about: mind.task ? `${TASKS[mind.task].doing}.` : 'As much as they can carry in one go, and then straight to you.', acts: (['search', ...GATHERS, 'strip', ...(broken ? ['mend' as const] : [])] as Task[]).map((t) => ({ label: TASKS[t].say, on: mind.task === t, act: () => { if (mind.task !== t) return setTo(t); friend.stop(); return `${NAME} stops`; } })) },
         ...(blades.length > 1 ? [{ name: 'Fights with', about: 'Whatever you put in their pack to fight with.', acts: blades.map((b) => ({ label: MELEE[b].name, on: mind.weapon === b, act: () => (mind.wield(b) ? `${NAME} has the ${MELEE[b].name.toLowerCase()} ready` : `${NAME} is in the middle of a swing`) })) }] : []),

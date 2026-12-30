@@ -245,7 +245,7 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
       figure.object.visible = d < DRAWN;
       if (figure.object.visible) figure.update(state(), dt);
     },
-    keep(): Kept { return { x: walker.x, z: walker.z, yaw: walker.yaw, health: Math.max(1, mind.health), order: mind.order, manner: mind.manner, met: mind.met, pack: mind.pack.stacks.map((s) => ({ ...s })), weapon: mind.weapon, trip: mind.trip, ...(mind.missed ? { missed: mind.missed } : {}), ...(mind.stance !== 'easy' ? { stance: mind.stance } : {}), ...(mind.talks !== 'some' ? { talks: mind.talks } : {}) }; },
+    keep(): Kept { return { x: walker.x, z: walker.z, yaw: walker.yaw, health: Math.max(1, mind.health), order: mind.order, manner: mind.manner, met: mind.met, pack: mind.pack.stacks.map((s) => ({ ...s })), weapon: mind.weapon, trip: mind.trip, ...(mind.missed ? { missed: mind.missed } : {}), ...(mind.stance !== 'easy' ? { stance: mind.stance } : {}), ...(mind.talks !== 'some' ? { talks: mind.talks } : {}), ...(Object.keys(mind.said).length ? { said: mind.said } : {}) }; },
   };
 }
 export type Friend<F extends Foe> = ReturnType<typeof createFriend<F>>;

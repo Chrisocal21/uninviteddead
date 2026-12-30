@@ -445,8 +445,15 @@ Asked for by Chris, Dec 28, 2026. H.18 and H.19 are built, the rest is not start
   - Waiting and "Stay close" do not stare any more either. The three other orders stay. The same order twice gives them back their own way.
 - **They walk up to you first** when they are done with something or want to say something, and look at you while they talk.
 - **Feelings** (`friend/mood.ts`): all right, in a good mood, a bit down, tired, on edge, badly shaken. Bites, falls, fights, the night, a horde, a fire and a good morning move them. It shows: on edge they stay nearer, stroll less and keep checking every side. Their page says how they feel.
-- **Words** (`friend/lines.ts`, `friend/heart.ts`): about 115 lines written for this game. Jokes with a pause before the point, small thoughts, worries, and asking after you when you are hurt. Never in a fight, never two at once, and in one sitting every line once before one comes back. On their page: a lot, now and then, or only when it matters.
-  - **Who they are (Chris said yes, Dec 30, 2026, 2:02 PM; the names are still stand-ins):** Wes tells dumb jokes with a straight face and drops them at once when it counts. Nora is dry and sharp, and kind in a hurry. No story in the lines, because this repo is public.
+- **Words** (`friend/lines.ts`, `friend/heart.ts`): about 90 lines written for this game: small thoughts, worries, and asking after you when you are hurt. Never in a fight, never two at once, and in one sitting every line once before one comes back. The 24 jokes that could be told anywhere (knock knock and so on) are out since 3 PM: Chris wants it funny the way it is in real life. On their page: a lot, now and then, or only when it matters.
+- **Remarks about what just happened** (`friend/moments.ts`, 216 lines, 108 each; tests in `tests/moments.test.ts`):
+  - After a real fight (three or more down): a few seconds of quiet, then one remark that fits how it went. A horde, a close one, hardly a shot left, all of it by hand, far too many shots, a big one, not a scratch, or nobody left standing within 60 m. Once per fight, and never while one still walks within 25 m.
+  - Blood on their face or on yours. Many shots for one of them, a shot at nothing, a blade while the gun is loaded, a shot right past them.
+  - Burnt food and good food, a hard landing, hopping, sneaking for nobody, standing in the river, a crash, one over the hood, driving off the road, three empty places in a row, a good find, a pack full of cans, something taken apart, a tree down, fishing, staring at a wall or at them, a photo, a thank you for helping them up, a round number of days, a door left open, and the first step into each kind of shop.
+  - **How often:** Wes at most once in 4 minutes, Nora at most once in 6. After a fight sooner, 2 and 3 minutes. 40 seconds of quiet after any line first. The same kind again after 12 minutes at the earliest, mostly. Small talk came down to once in 5 to 9 minutes. With "A lot" more, with "Only when it matters" none.
+  - None when one of you is badly hurt, badly shaken, or was down in the last 3 minutes.
+  - Every line of a moment once before one comes back, and that is in the save.
+- **Who they are (Chris, Dec 30, 2026, 2:02 to 2:21 PM; the names are still stand-ins):** brother and sister, both grown up. Nora is the older one: a solid head on her shoulders, plans, keeps count, jokes seldom and dry. Wes is the younger one: teases, shows off with what he knows about the woods, gets caught out, and is on your side at once when it counts. Their running thing: she calls him mommy's boy, he says she was dad's favorite (10 lines, each once in a whole game). What became of anybody is story and does not go in this repo.
 - **In the truck:** the bench was 24 cm above where their hips were, so they stuck in it up to the stomach, with their feet through the floor. The bench is lower now, and they sit on it, lean back, and have their heads under the roof and their feet on the floor.
 
 **Looked at** with `?gl&tier=low` only: beside you on Main Street, a joke on the screen, their page, and both in the truck. **Still to look at: WebGPU, High, indoors, and a real night.**
@@ -455,8 +462,9 @@ Asked for by Chris, Dec 28, 2026. H.18 and H.19 are built, the rest is not start
 - [ ] A gesture for giving you something, and taking it
 - [ ] Posture goes with the mood: shoulders up on edge, hands in the pockets, leaning on a wall, wiping the brow, warming their hands. Many of the moves are in the pack already and unused
 - [ ] They use the place: sit on your seats, look out of a window, try a door, look at a shelf
-- [ ] Remarks about what just happened: a missed shot, burnt food, a good find, a door left open, a town they see for the first time
-- [ ] They remember across a save which jokes they told
+- [x] Remarks about what just happened: a missed shot, burnt food, a good find, a door left open, shops they see for the first time. Still to do: a town they see for the first time
+- [x] They remember across a save which remarks they made
+- [ ] A real count of how many of the dead are left in a town. Today new ones keep walking in from 45 m and more, so a town is never empty, only the street you stand in
 - [ ] The garden, hunting and fishing with you (H.27), and a voice one day
 
 ### [ ] H.27 The companion's menu (Chris, Dec 29, 2026)
