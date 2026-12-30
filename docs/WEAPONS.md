@@ -47,7 +47,7 @@ The rest of this part is suggested by Claude, for Chris to change.
 - **You get arrows back.** Most can be pulled out again, some break.
 - **It is quiet, not silent.** Only the dead right next to where it lands turn round. In the head it kills, anywhere else it slows them. So it is no use against a horde, and guns stay worth having.
 - **Animals** do not run off after a miss as they do after a shot.
-- **What it needs:** the string and the arms of the bow have to bend, so the model has to be cut or bent in code. An arrow, in the hand, in flight and stuck in things. A hold for the hands, and how others see it. Places for parts: grip and finish.
+- **What it needs:** the string and the arms of the bow have to bend, so the model has to be cut or bent in code. The arrow, in the hand, in flight and stuck in things (models: `arrow_handmade.glb` and `arrows_factory.glb` in `assets/items`). A hold for the hands, and how others see it. Places for parts: grip and finish.
 
 Heavy weapons are left out for now: they do not fit the town, and they would make a horde too easy.
 
