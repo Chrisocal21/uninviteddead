@@ -3,11 +3,15 @@
  * From Open Most Days (`game/src/world/kit.ts`), with only the layers this game uses, and for each corner how high it is, how far under the top of its wall, and whether it is indoors.
  */
 import { BufferAttribute, BufferGeometry } from 'three/webgpu';
+import props from './props.json';
 
 /** The order the pictures are stacked in. The photos (`tools/assets/walls.py`) come first, then the pictures we painted (`tools/assets/signs.py`). */
 export const PHOTOS = ['brick', 'paintbrick', 'concrete', 'stucco', 'siding', 'cedar', 'shakes', 'planks', 'boards', 'tin', 'steel', 'block', 'stone', 'seam', 'shutter', 'shingles', 'shingle', 'bitumen', 'paint', 'wood', 'plywood', 'plain', 'panel', 'floor', 'checker', 'tile', 'lino', 'carpet', 'ceiling', 'cloth', 'leather'] as const;
 export const PAINTINGS = ['signs1', 'signs2', 'signs3', 'signs4', 'boards_', 'papers', 'paper1', 'paper2', 'paper3'] as const;
-export const LAYERS = [...PHOTOS, ...PAINTINGS] as const;
+/** The pictures of the things that stand about (`things.ts`, `tools/assets/props.py`). */
+export const SHEETS = Array.from({ length: props.sheets }, (_, i) => `props${i + 1}` as const);
+export const LAYERS: readonly ((typeof PHOTOS)[number] | (typeof PAINTINGS)[number] | (typeof SHEETS)[number])[] = [...PHOTOS, ...PAINTINGS, ...SHEETS];
+const FIRST_SHEET = PHOTOS.length + PAINTINGS.length;
 /** Kinds that are one of the photos in a color of their own. */
 const PAINTED = {
   trim: ['paint', [0.93, 0.93, 0.93]], house_trim: ['paint', [1, 1, 1]], door: ['paint', [0.25, 0.149, 0.155]], green: ['boards', [0.093, 0.16, 0.117]], house_roof: ['seam', [0.162, 0.182, 0.2]], asphalt: ['shingles', [0.91, 1, 1]],
@@ -21,6 +25,8 @@ const SPAN: Record<(typeof PHOTOS)[number], number> = {
 /** `span`: metres across one repeat, when it is not the usual. */
 export type Look = { layer: Layer; tint?: [number, number, number]; rough?: number; span?: number };
 type V = [number, number, number];
+/** Something with a shape and pictures of its own: `n` corners as parts of its box (`lo`, and `by` for each of 65535 steps), which sheet each is on, and how much of the sky it sees (255: all of it). */
+export type Shape = { n: number; pos: Uint16Array; uv: Uint16Array; idx: Uint16Array; nor: Int8Array; sheet: Uint8Array; shade: Uint8Array; lo: V; by: V };
 /** Which photo a kind is, and the color it is washed in. */
 export function photoOf(layer: Layer): { index: number; wash: readonly [number, number, number] } { const p = (PAINTED as Record<string, readonly [string, readonly [number, number, number]]>)[layer]; return { index: LAYERS.indexOf((p ? p[0] : layer) as (typeof LAYERS)[number]), wash: p ? p[1] : [1, 1, 1] }; }
 
@@ -112,6 +118,18 @@ export class Kit {
   /** A box standing on `y`, centred on (x, z). */
   box(x: number, y: number, z: number, w: number, h: number, d: number, look: Look): this {
     return w >= d ? this.beam([x - w / 2, y + h / 2, z], [x + w / 2, y + h / 2, z], d, h, look) : this.beam([x, y + h / 2, z - d / 2], [x, y + h / 2, z + d / 2], w, h, look);
+  }
+
+  /** Something made elsewhere (`things.ts`) at (x, y, z), turned by `yaw`, as big as it is times `size`. `lean`: tipped forward (radians). */
+  thing(s: Shape, x: number, y: number, z: number, yaw = 0, size: number | V = 1, tint: V = [1, 1, 1], rough = 0.92, lean = 0): this {
+    const [kx, ky, kz] = typeof size === 'number' ? [size, size, size] : size, c = Math.cos(yaw), t = Math.sin(yaw), cl = Math.cos(lean), sl = Math.sin(lean), base = this.n, { pos, nor, uv, idx, sheet, shade, lo, by } = s, paint: V = [0, 0, 0];
+    for (let i = 0; i < s.n; i++) {
+      const a = i * 3, px = (lo[0] + pos[a] * by[0]) * kx, h = (lo[1] + pos[a + 1] * by[1]) * ky, q = (lo[2] + pos[a + 2] * by[2]) * kz, py = h * cl - q * sl, pz = h * sl + q * cl;
+      const l = Math.hypot(nor[a] / kx, nor[a + 1] / ky, nor[a + 2] / kz) || 1, nx = nor[a] / kx / l, m = nor[a + 1] / ky / l, o = nor[a + 2] / kz / l, ny = m * cl - o * sl, nz = m * sl + o * cl, open = shade[i] / 255; for (let j = 0; j < 3; j++) paint[j] = tint[j] * open;
+      this.corner([x + px * c + pz * t, y + py, z - px * t + pz * c], [nx * c + nz * t, ny, nz * c - nx * t], (uv[i * 2] / 65535) * 3 - 1, (uv[i * 2 + 1] / 65535) * 3 - 1, FIRST_SHEET + sheet[i], paint, rough);
+    }
+    for (let i = 0; i < idx.length; i += 3) this.three(base + idx[i], base + idx[i + 1], base + idx[i + 2]);
+    return this;
   }
 
   /** A post, square, from the ground up. */
