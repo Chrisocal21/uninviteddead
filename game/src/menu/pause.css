@@ -19,64 +19,21 @@
 }
 
 #cover.paused #state { width: 100%; max-width: 18em; margin: 0 0 1.25em; }
-#cover.paused #state .when {
-  margin-bottom: 1em;
-  padding-bottom: .7em;
-  border-bottom: 1px solid var(--pause-edge);
-  color: var(--pause-muted);
-  font-size: .88em;
-  font-weight: 600;
-  letter-spacing: .1em;
-  opacity: 1;
-  text-transform: uppercase;
-}
-#cover.paused #state .aim {
-  gap: .15em;
-  margin-bottom: 1em;
-  padding: .65em .85em;
-  border-left: 2px solid var(--pause-accent);
-  background: linear-gradient(90deg, #d4ac691b, #19221e18);
-}
+#cover.paused #state .when { margin-bottom: 1em; color: var(--pause-muted); font-size: .88em; font-weight: 600; letter-spacing: .1em; opacity: 1; text-transform: uppercase; }
+#cover.paused #state .aim { gap: .15em; margin-bottom: 1.4em; }
 #cover.paused #state .aim b { color: var(--pause-ink); font-size: 1.13em; font-weight: 700; }
 #cover.paused #state .aim span { color: var(--pause-muted); }
-#cover.paused #state dl { width: 100%; gap: .5em; }
-#cover.paused #state dl > div {
-  --vital-ink: #b9b78e;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: .35em;
-  align-items: baseline;
-  padding: .52em .6em .6em;
-  border: 1px solid var(--pause-edge);
-  background: #111714cc;
-}
+#cover.paused #state dl { width: 100%; gap: 1em 1.4em; }
+#cover.paused #state dl > div { --vital-ink: #cfc79a; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4em; align-items: baseline; }
 #cover.paused #state dl > div:has(.low) { --vital-ink: #ee8a7c; }
-#cover.paused #state dl > div::after {
-  grid-column: 1 / -1;
-  height: 2px;
-  background: linear-gradient(90deg, var(--vital-ink) var(--vital), #bfc5b429 var(--vital));
-  content: '';
-}
+#cover.paused #state dl > div::after { grid-column: 1 / -1; height: 5px; border-radius: 1em; background: linear-gradient(90deg, var(--vital-ink) var(--vital), #bfc5b433 var(--vital)); content: ''; }
 #cover.paused #state dt { color: var(--pause-muted); opacity: 1; }
 #cover.paused #state dd { font-size: 1em; font-weight: 650; }
 
-#cover.paused #go { width: min(100%, 18em); margin: 0; gap: .4em; }
-#cover.paused #go button {
-  min-height: 2.55em;
-  margin: 0;
-  padding: .55em .8em;
-  border: 1px solid var(--pause-edge);
-  border-radius: 3px;
-  background: #171e1be6;
-  color: var(--pause-ink);
-  font-size: 1em;
-  font-weight: 600;
-  text-shadow: none;
-  transform: none;
-  transition: background-color .15s, border-color .15s;
-}
+#cover.paused #go { width: min(100%, 18em); margin: 0; gap: .3em; }
+#cover.paused #go button { min-height: 2.7em; margin: 0; padding: .6em 1.1em; border-radius: var(--round); background: none; color: var(--pause-ink); font-size: 1em; font-weight: 600; text-shadow: 0 1px 4px #000a; transform: none; transition: background-color .15s, color .15s; }
 #cover.paused #go button::before { display: none; }
-#cover.paused #go #walk { background: var(--pause-accent); border-color: transparent; color: #21190e; }
+#cover.paused #go #walk { background: var(--pause-lift); color: var(--pause-accent); }
 #cover.paused #go #walk::after {
   position: absolute;
   top: 50%;
@@ -88,53 +45,24 @@
   transform: translateY(-50%) rotate(45deg);
   content: '';
 }
-#cover.paused #go #walk:hover { background: #f8d49e; }
-#cover.paused #go button:not(#walk):is(:hover, :focus) { background: var(--pause-lift); color: var(--pause-ink); }
+#cover.paused #go #walk:hover { background: #3f4a43; color: #f8d49e; }
+#cover.paused #go button:not(#walk):is(:hover, :focus) { background: #aeb7a721; color: #fff7e9; }
 #cover.paused #go button:focus-visible,
 #cover.paused.pad #go button:focus { outline: 2px solid #ffda9f; outline-offset: 2px; }
 #cover.paused #say:empty { display: none; }
 #cover.paused #saved { width: min(100%, 18em); margin: .8em 0 0; color: var(--pause-muted); font-size: .9em; opacity: 1; }
 
-#cover.paused #tabs { border-bottom-color: #c0bcaa44; }
-#cover.paused #tabs button {
-  border-radius: 4px 4px 0 0;
-  color: #d5d8cd;
-  font-weight: 650;
-  text-shadow: 0 1px 4px #000a;
-  transition: background-color .15s, color .15s;
-}
+#cover.paused #tabs { align-self: start; justify-self: start; max-width: 100%; box-sizing: border-box; gap: .2em; margin: 1.5em 0 .8em; padding: .35em; border: 0; border-radius: calc(var(--round) * 1.5); background: #0d1210d9; }
+#cover.paused #tabs button { margin: 0; padding: .45em 1em .5em; border: 0; border-radius: var(--round); color: #d5d8cd; font-size: 1.08em; font-weight: 650; letter-spacing: .06em; transition: background-color .2s, color .2s; }
 #cover.paused #tabs button:hover { background: #aeb7a721; color: #fff7e9; }
-#cover.paused #tabs button[aria-selected="true"] {
-  border-color: var(--pause-accent);
-  background: linear-gradient(15deg, #b18d5144, #303a2cd9 88%);
-  color: #ffe3b9;
-}
+#cover.paused #tabs button[aria-selected="true"] { background: var(--pause-accent); color: #21190e; }
 #cover.paused #tabs button:focus-visible,
-#cover.paused.pad #tabs button:focus { outline: 2px solid #ffda9f; outline-offset: -3px; }
+#cover.paused.pad #tabs button:focus { outline: 2px solid #fff1d6; outline-offset: 2px; }
 
 #cover.paused #help { flex-wrap: wrap; justify-content: flex-end; }
-#cover.paused #help kbd {
-  min-width: 1.6em;
-  padding: .1em .4em;
-  border-color: #d6c7ab66;
-  border-radius: 3px;
-  background: #191e1add;
-  color: #f4e6cd;
-  text-align: center;
-}
+#cover.paused #help kbd { min-width: 1.6em; padding: .1em .45em; border: 0; border-radius: calc(var(--round) * .5); background: #f1ede226; color: #f4e6cd; text-align: center; }
 
-#cover.paused #page:not([data-open="map"]) {
-  --section-space: clamp(14px, 2vw, 34px);
-  min-width: 0;
-  padding: var(--section-space);
-  border: 1px solid var(--pause-edge);
-  border-top: 0;
-  border-radius: 0 0 5px 5px;
-  background: radial-gradient(ellipse at top left, #272e24bb, transparent 70%), #111614f0;
-  color: var(--pause-ink);
-  scrollbar-color: #858d7c #171d19;
-  scrollbar-width: thin;
-}
+#cover.paused #page:not([data-open="map"]) { --section-space: clamp(16px, 2.2vw, 40px); min-width: 0; padding: var(--section-space); border-radius: calc(var(--round) * 1.5); background: radial-gradient(ellipse at top left, #29312666, transparent 65%), #111614f2; color: var(--pause-ink); scrollbar-color: #858d7c #0000; scrollbar-width: thin; }
 #cover.paused #page > header { display: none; } /* the tab already says it */
 body:has(#cover.paused) > :is(#place, #hint) { visibility: hidden; }
 #cover.paused #page:not([data-open="map"]) h3 { color: var(--pause-ink); font-weight: 650; }
@@ -147,85 +75,56 @@ body:has(#cover.paused) > :is(#place, #hint) { visibility: hidden; }
   outline-offset: 2px;
 }
 #cover.paused #page:not([data-open="map"]) :is(.acts, .sorts, .ways, .keys) :is(button, select),
-#cover.paused #page:not([data-open="map"]) .label button {
-  border: 1px solid var(--pause-edge);
-  border-radius: 3px;
-  background: var(--pause-control);
-}
-#cover.paused #page:not([data-open="map"]) :is(.acts, .sorts, .ways, .keys, .label) :is(button, select):hover { background: var(--pause-lift); }
-#cover.paused #page:not([data-open="map"]) :is(.acts, .keys) :is(.on, .asking) {
-  border-color: #e8ba7970;
-  background: #4c3d28;
-  color: #ffe1ae;
-}
+#cover.paused #page:not([data-open="map"]) .label button { border-radius: var(--round); background-color: var(--pause-control); }
+#cover.paused #page:not([data-open="map"]) :is(.acts, .sorts, .ways, .keys, .label) :is(button, select):hover { background-color: var(--pause-lift); }
+#cover.paused #page:not([data-open="map"]) :is(.acts, .keys) :is(.on, .asking) { background: var(--pause-accent); color: #21190e; }
 #cover.paused #page:not([data-open="map"]) input { accent-color: var(--pause-accent); }
 
-#cover.paused #page:not([data-open="map"]) .facts { gap: .65em; }
-#cover.paused #page:not([data-open="map"]) .facts > div {
-  flex: 0 1 auto;
-  min-width: 8em;
-  padding: .6em .9em .7em;
-  border: 1px solid var(--pause-edge);
-  border-top-color: #b8ae8260;
-  border-radius: 3px;
-  background: #1c2320b3;
-}
+#cover.paused #page:not([data-open="map"]) .facts { gap: .9em 2.6em; margin-bottom: 1.6em; }
+#cover.paused #page:not([data-open="map"]) .facts > div { flex: 0 1 auto; }
 #cover.paused #page:not([data-open="map"]) .facts dt { color: var(--pause-muted); opacity: 1; }
 #cover.paused #page:not([data-open="map"]) .facts dd { font-size: 1.18em; font-weight: 600; font-variant-numeric: tabular-nums; }
 
-#cover.paused #goals .chapters { gap: .85em; margin-top: 1em; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr)); }
-#cover.paused #goals .chapters > div { padding: .85em; border: 1px solid var(--pause-edge); border-radius: 3px; background: #19201c91; }
-#cover.paused #goals .chapters h3 { margin: 0; padding: 0 .2em .45em; border-bottom: 1px solid var(--pause-edge); }
+#cover.paused #goals .chapters { gap: 1.4em 2.2em; margin-top: 1.4em; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr)); }
+#cover.paused #goals .chapters > div { min-width: 0; }
+#cover.paused #goals .chapters h3 { margin: 0; padding: 0 .45em .2em; font-size: 1.2em; }
 #cover.paused #goals ul { margin: .45em 0 0; }
 #cover.paused #goals li { margin: .1em 0; padding: .45em .45em .45em 1.85em; }
 #cover.paused #goals li::before { left: .55em; top: .82em; width: .64em; height: .64em; }
-#cover.paused #goals li.now { background: #d7a95719; box-shadow: inset 2px 0 var(--pause-accent); }
+#cover.paused #goals li.now { background: #d7a95726; border-radius: var(--round); }
 #cover.paused #goals li.now::before { border-color: var(--pause-accent); }
 #cover.paused #goals li.now b { color: #ffda9f; }
 
 #cover.paused #page:not([data-open="map"]) .bag { max-width: none; }
 #cover.paused #gear .bag { grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.1em), 1fr)); }
-#cover.paused #page:not([data-open="map"]) .cell {
-  grid-template-rows: minmax(0, 1fr) minmax(2.3em, auto);
-  border-color: #c4c7b435;
-  border-radius: 4px;
-  background: radial-gradient(ellipse at 50% 22%, #41483a, #222a24 74%);
-  color: var(--pause-ink);
-}
+#cover.paused #page:not([data-open="map"]) .cell { grid-template-rows: minmax(0, 1fr) minmax(2.3em, auto); border: 0; border-radius: var(--round); background: radial-gradient(ellipse at 50% 22%, #3f463a, #222a24 78%); color: var(--pause-ink); transition: background-color .15s, box-shadow .15s; }
 #cover.paused #gear .cell i:not(.none) { width: 4.5em; height: 4.5em; }
 #cover.paused #page:not([data-open="map"]) .cell span { align-self: center; overflow-wrap: anywhere; }
-#cover.paused #page:not([data-open="map"]) .cell.empty { border-color: #c4c7b41f; background: #0b100e66; opacity: 1; }
-#cover.paused #page:not([data-open="map"]) .cell:not(.empty):is(:hover, :focus) { border-color: #e8ba79c0; background: radial-gradient(ellipse at 50% 22%, #54513a, #2e2b1f 78%); }
-#cover.paused #page:not([data-open="map"]) .cell b { padding: .15em .38em; border-radius: 2px; background: #121812e0; color: #ffdc9e; font-variant-numeric: tabular-nums; }
+#cover.paused #page:not([data-open="map"]) .cell.empty { background: #070b0966; opacity: 1; }
+#cover.paused #page:not([data-open="map"]) .cell:not(.empty):is(:hover, :focus) { box-shadow: 0 0 0 2px var(--pause-accent); background: radial-gradient(ellipse at 50% 22%, #54513a, #2e2b1f 78%); }
+#cover.paused #page:not([data-open="map"]) .cell b { padding: .1em .5em; border-radius: calc(var(--round) * .5); background: #0f1411d9; color: #ffdc9e; font-variant-numeric: tabular-nums; }
 #cover.paused #page:not([data-open="map"]) .two > div { min-width: 0; }
 #cover.paused :is(#stash, #mate) > p:not(.note) { max-width: 58ch; color: var(--pause-muted); }
 
-#cover.paused :is(#craft, #arms) .handbook {
-  grid-template-columns: minmax(0, 1fr) minmax(13em, 24%);
-  color: var(--pause-ink);
-  background: #141b17;
-  box-shadow: none;
-  border: 1px solid var(--pause-edge);
-  border-radius: 4px;
-}
-#cover.paused :is(#craft, #arms) .handbook .known { gap: .3em 1.2em; padding: 1em; }
+#cover.paused :is(#craft, #arms) .handbook { grid-template-columns: minmax(0, 1fr) minmax(13em, 24%); gap: 0 1.6em; color: var(--pause-ink); background: none; box-shadow: none; }
+#cover.paused :is(#craft, #arms) .handbook .known { gap: .3em 1.2em; padding: 0; }
 #cover.paused :is(#craft, #arms) .handbook .known header { gap: .5em 1em; flex-wrap: wrap; border-bottom: 1px solid var(--pause-edge); }
 #cover.paused :is(#craft, #arms) .handbook .known header p { color: var(--pause-muted); }
-#cover.paused :is(#craft, #arms) .handbook .one { padding: 1em; border-left: 1px solid var(--pause-edge); background: #252e25; }
-#cover.paused :is(#craft, #arms) .handbook .tile { display: grid; grid-template-rows: auto minmax(2.5em, auto); width: 7em; color: #d6d9d1; border: 1px solid #c4c7b438; border-radius: 3px; background: #222a24; }
+#cover.paused :is(#craft, #arms) .handbook .one { align-self: start; padding: 1.3em; border: 0; border-radius: calc(var(--round) * 1.5); background: #232b25; }
+#cover.paused :is(#craft, #arms) .handbook .tile { display: grid; grid-template-rows: auto minmax(2.5em, auto); width: 7em; color: #d6d9d1; border: 0; border-radius: var(--round); background: #1f2621; }
 #cover.paused :is(#craft, #arms) .handbook .tile span { align-self: center; line-height: 1.2; }
 #cover.paused :is(#craft, #arms) .handbook .tile i { width: 4.85em; height: 4.85em; filter: grayscale(.3) opacity(.78); }
-#cover.paused :is(#craft, #arms) .handbook .tile:is(.on, :hover) { color: #ffe1ae; border-color: var(--pause-accent); background: #393424; }
-#cover.paused :is(#craft, #arms) .handbook .tile.on { outline: none; box-shadow: inset 0 -2px var(--pause-accent); }
+#cover.paused :is(#craft, #arms) .handbook .tile:is(.on, :hover) { color: #ffe1ae; background: #393424; }
+#cover.paused :is(#craft, #arms) .handbook .tile.on { outline: none; box-shadow: 0 0 0 2px var(--pause-accent); }
 #cover.paused :is(#craft, #arms) .handbook .tile.ready i { filter: none; }
-#cover.paused :is(#craft, #arms) .handbook .tile em { color: #e7edda; background: #3b5439; }
+#cover.paused :is(#craft, #arms) .handbook .tile em { border-radius: 0 var(--round) 0 calc(var(--round) * .5); color: #e7edda; background: #3b5439; }
 #cover.paused :is(#craft, #arms) .handbook .big { width: min(100%, 9em); height: 9em; }
 #cover.paused :is(#craft, #arms) .handbook li { border-color: var(--pause-edge); }
 #cover.paused :is(#craft, #arms) .handbook li.short b { color: #ffb29b; }
 #cover.paused :is(#craft, #arms) .handbook li.ok b { color: #c6d8a8; }
-#cover.paused :is(#craft, #arms) .handbook .go { border-radius: 3px; background: var(--pause-accent); color: #21190e; }
+#cover.paused :is(#craft, #arms) .handbook .go { border-radius: var(--round); background: var(--pause-accent); color: #21190e; }
 #cover.paused :is(#craft, #arms) .handbook .go:not(:disabled):hover { background: #f8d49e; }
-#cover.paused :is(#craft, #arms) .handbook .go:disabled { border: 1px solid var(--pause-edge); background: #1e241f; color: #bdbeb5; opacity: 1; cursor: default; }
+#cover.paused :is(#craft, #arms) .handbook .go:disabled { background: #313a34; color: #bdbeb5; opacity: 1; cursor: default; }
 
 /* the weapons tab: the same page, with what gets better and worse */
 #cover.paused #arms .mine { border-bottom: 1px solid var(--pause-edge); }
@@ -236,37 +135,29 @@ body:has(#cover.paused) > :is(#place, #hint) { visibility: hidden; }
 #cover.paused #arms .one .next:not(.far) { color: var(--pause-muted); }
 #cover.paused #page :is(#settings, #keys, #tools) { max-width: 64em; }
 #cover.paused #page .ways { gap: .25em; }
-#cover.paused #page .ways label {
-  min-width: 0;
-  grid-template-columns: minmax(0, 1fr) minmax(6em, 13em) minmax(2.5em, 3.3em);
-  gap: .5em;
-  min-height: 2.65em;
-  padding: .22em .65em;
-  border-bottom: 1px solid var(--pause-edge);
-}
+#cover.paused #page .ways label { min-width: 0; grid-template-columns: minmax(0, 1fr) minmax(6em, 13em) minmax(2.5em, 3.3em); gap: .5em; min-height: 2.9em; padding: .25em .9em; border-radius: var(--round); transition: background-color .15s; }
 #cover.paused #page .ways label select { grid-column: 2 / -1; }
 #cover.paused #page .ways label :is(select, input) { width: 100%; min-width: 0; }
 #cover.paused #page .ways label output { text-align: right; color: #e8ba79; }
 #cover.paused #page #keys .note { top: 0; }
-#cover.paused #page .keys {
-  grid-template-columns: minmax(0, 1fr) repeat(2, minmax(3.7em, 7em));
-  padding: .65em;
-  border: 1px solid var(--pause-edge);
-  border-radius: 3px;
-}
+#cover.paused #page .keys { grid-template-columns: minmax(0, 1fr) repeat(2, minmax(3.7em, 7em)); padding: 0 .65em; }
 #cover.paused #page .keys .none { opacity: .75; }
-#cover.paused #page :is(#settings, #keys) > button { margin-top: .65em; border: 1px solid var(--pause-edge); }
-#cover.paused #tools .boxes > label { padding: .65em; border: 1px solid var(--pause-edge); border-radius: 3px; background: #1c2320; }
+#cover.paused #page :is(#settings, #keys) > button { margin-top: .65em; padding-inline: 1.2em; }
+#cover.paused #tools .boxes > label { padding: .7em .9em; border-radius: var(--round); transition: background-color .15s; }
 #cover.paused #tools .boxes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr)); }
-#cover.paused #tools .do { padding: .25em .65em; border-bottom: 1px solid var(--pause-edge); }
+#cover.paused #tools .do { padding: .35em .9em; }
 
+/* what the mouse or the controller is on comes forward, so a row needs no frame of its own */
+#cover.paused #page:is(#page, .x) :is(.ways, .boxes) > label:is(:hover, :focus-within) { background: #aeb7a71f; }
+#cover.paused #menu, #cover.paused #tabs { animation: page 0.28s cubic-bezier(0.2, 0.8, 0.3, 1); }
+#cover.paused :is(#craft, #arms) .handbook .known header { border: 0; }
 @media (max-width: 1250px) {
   #cover.paused:has(#page:not([data-open="map"])) #tabs { gap: 0 .12em; }
   #cover.paused:has(#page:not([data-open="map"])) #tabs button { padding-inline: .62em; font-size: 1em; }
 }
 @media (max-width: 1100px) {
   #cover.paused :is(#craft, #arms) .handbook { grid-template-columns: 1fr; }
-  #cover.paused :is(#craft, #arms) .handbook .one { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25em 1em; border-left: 0; border-top: 1px solid var(--pause-edge); }
+  #cover.paused :is(#craft, #arms) .handbook .one { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25em 1em; }
   #cover.paused :is(#craft, #arms) .handbook .one > :is(h2, p:not(.said)) { grid-column: 1; }
   #cover.paused :is(#craft, #arms) .handbook .one > :is(h3, ul, button, .said) { grid-column: 1 / -1; }
   #cover.paused :is(#craft, #arms) .handbook .big { grid-area: 1 / 2 / 3 / 3; width: 5em; height: 5em; margin: 0; }
@@ -288,5 +179,6 @@ body:has(#cover.paused) > :is(#place, #hint) { visibility: hidden; }
   #cover.paused #page:not([data-open="map"]) .cell i:not(.none) { width: 4.3em; height: 4.3em; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #cover.paused :is(#go, #tabs) button { transition: none; }
+  #cover.paused :is(#go, #tabs) button, #cover.paused :is(.cell, label) { transition: none; }
+  #cover.paused :is(#menu, #tabs) { animation: none; }
 }
