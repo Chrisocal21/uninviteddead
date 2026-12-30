@@ -8,6 +8,55 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 30, 2026
 
+### A house of your own
+
+![Built from the kit, with furniture you found and oil lamps.](2026-12-30/1217-house-by-lamplight.jpg)
+
+Built from the kit, with furniture you found and oil lamps.  
+*12:17 PM, step extra, Show off. File: `docs/pictures/2026-12-30/1217-house-by-lamplight.jpg`*
+
+### Home, from outside
+
+![The same house in the meadow after dark. The lamps burn oil, and the door stands open.](2026-12-30/1217-house-at-night.jpg)
+
+The same house in the meadow after dark. The lamps burn oil, and the door stands open.  
+*12:17 PM, step extra, Show off. File: `docs/pictures/2026-12-30/1217-house-at-night.jpg`*
+
+### Nora
+
+![Up close, on the road outside Concrete.](2026-12-30/1215-nora.jpg)
+
+Up close, on the road outside Concrete.  
+*12:15 PM, step extra, Show off. File: `docs/pictures/2026-12-30/1215-nora.jpg`*
+
+### Into town
+
+![The truck on the way into Concrete.](2026-12-30/1215-driving-the-truck.jpg)
+
+The truck on the way into Concrete.  
+*12:15 PM, step extra, Show off. File: `docs/pictures/2026-12-30/1215-driving-the-truck.jpg`*
+
+### Company on Main Street
+
+![The dead coming down Main Street, and the sawed-off in your hands.](2026-12-30/1213-the-dead-come.jpg)
+
+The dead coming down Main Street, and the sawed-off in your hands.  
+*12:13 PM, step extra, Show off. File: `docs/pictures/2026-12-30/1213-the-dead-come.jpg`*
+
+### Inside a shop
+
+![The bakery on Main Street. Go in and see what is left.](2026-12-30/1213-inside-the-bakery.jpg)
+
+The bakery on Main Street. Go in and see what is left.  
+*12:13 PM, step extra. File: `docs/pictures/2026-12-30/1213-inside-the-bakery.jpg`*
+
+### Deep woods
+
+![Off the road it gets quiet fast.](2026-12-30/1213-deep-woods.jpg)
+
+Off the road it gets quiet fast.  
+*12:13 PM, step extra. File: `docs/pictures/2026-12-30/1213-deep-woods.jpg`*
+
 ### The recipe book
 
 ![Twelve recipes, what each one takes, and what it does for you.](2026-12-30/1155-menus-recipes.jpg)

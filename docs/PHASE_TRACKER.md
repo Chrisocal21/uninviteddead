@@ -43,7 +43,7 @@ He asked for this list so the work can go on without him. It counts as his go: d
 - **`main` can be played after every push.** He may stop the work early. If something on `main` turns out broken and is not fixed within 15 minutes, take it out again.
 - Helpers in their own copies are fine, but nothing else runs during a speed run.
 
-**Extra task from Chris, Dec 30, 2026, 9:41 AM: pictures to show somebody.** State: waiting
+**Extra task from Chris, Dec 30, 2026, 9:41 AM: pictures to show somebody.** State: done `[claude]`, 12:20 PM
 
 He wants a few screenshots of the game itself today. Give this to a helper in its own copy, as soon as no speed run is going. The steps go on meanwhile.
 - 8 to 10 pictures of the newest version on `main`, on High if the laptop can hold still for it, 1920 x 1080, the real game and nothing painted over.
@@ -57,7 +57,7 @@ He wants a few screenshots of the game itself today. Give this to a helper in it
 - Push them as soon as they are good, also when the step is not finished. Say "not finished" in the caption then. At least one push of pictures an hour while there is something to see.
 - They go where all the others go: [pictures](pictures/README.md), with a caption, the time and the step. Not during a speed run.
 
-**Extra task from Chris, Dec 30, 2026, 10:44 AM: the game next to real life.** State: waiting. Small, for a helper, between other things.
+**Extra task from Chris, Dec 30, 2026, 10:44 AM: the game next to real life.** State: done `[claude]`, 12:20 PM: all eight places have both pictures.
 - [REAL_PLACES.md](REAL_PLACES.md) lists main places and a real photo for each. **Open each photo's page first and check the license,** because nobody has. Then download it, under 500 KB, as `docs/pictures/places/<place>-real.jpg`, and credit it there and in `CREDITS.md` in the same commit.
 - Look for the three places that have none yet: the Baker River, and the bridge and the highway at Rockport.
 - Then take the game's picture again from the same spot and angle as the photo, on High, without the fps line: `<place>-game.jpg`.

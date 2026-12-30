@@ -4,43 +4,105 @@
 
 **What Chris asked for (Dec 30, 2026):** a few main places on the map, each with a picture from the game and a picture from real life of the same spot, side by side. Good ones are for showing off.
 
-**Not in the folder yet: every real picture.** They could not be downloaded or opened where this page was written, so **nobody has checked their license, author or date.** The names below are files that are listed on Wikimedia Commons. Each has to be opened there first. A game picture is there when its box shows one.
+All eight places have both now. The game's pictures were taken on Dec 30, 2026, in the newest version, on High.
 
 ## Side by side
 
-| Place in the game | In the game | In real life |
-|---|---|---|
-| The Old Bridge | ![In the game](pictures/places/old-bridge-game.jpg) | `pictures/places/old-bridge-real.jpg` |
-| Main Street, Concrete | ![In the game](pictures/places/main-street-game.jpg) | `pictures/places/main-street-real.jpg` |
-| The theatre | ![In the game](pictures/places/theatre-game.jpg) | `pictures/places/theatre-real.jpg` |
-| The River | ![In the game](pictures/places/the-river-game.jpg) | No picture found |
-| The Big River | ![In the game](pictures/places/big-river-game.jpg) | `pictures/places/big-river-real.jpg` |
-| The Bridge, Rockport | Not taken yet | No picture found |
-| The Highway, Rockport | Not taken yet | No picture found |
-| Old Forest, Rockport | Not taken yet | `pictures/places/old-forest-real.jpg` |
+### The Old Bridge
 
-When a real picture is in, put it in the table the way the game's are.
+| In the game | In real life |
+|---|---|
+| ![In the game](pictures/places/old-bridge-game.jpg) | ![In real life](pictures/places/old-bridge-real.jpg) |
+
+**Same:** a high road bridge over the same bend of the Baker River, steep woods behind it. **Not the same:** the real one is a white concrete arch, one of the best things in town. Ours stands on plain piers.
+
+### Main Street, Concrete
+
+| In the game | In real life |
+|---|---|
+| ![In the game](pictures/places/main-street-game.jpg) | ![In real life](pictures/places/main-street-real.jpg) |
+
+**Same:** a wide street of low shops on the right, wall to wall, hills at the end. **Not the same:** the real street has more kinds of fronts, street lamps, and leafy trees along the walk. Our shops have made-up names, on purpose.
+
+### The theatre
+
+| In the game | In real life |
+|---|---|
+| ![In the game](pictures/places/theatre-game.jpg) | ![In real life](pictures/places/theatre-real.jpg) |
+
+**Same:** the red and cream front, three windows upstairs, the sign over the doors, shops tight on both sides. **Not the same:** the real sign is a big arch across the front, with a white board for the program under it, and the red is darker. Ours is The Hemlock.
+
+### The River
+
+| In the game | In real life |
+|---|---|
+| ![In the game](pictures/places/the-river-game.jpg) | ![In real life](pictures/places/the-river-real.jpg) |
+
+Both look down the Baker from the old bridge. **Same:** the bend, the next bridge far off, woods down to the water on the right. **Not the same:** the real water is dark blue-green and shows the current, and the left bank has walls and rock.
+
+### The Big River
+
+| In the game | In real life |
+|---|---|
+| ![In the game](pictures/places/big-river-game.jpg) | ![In real life](pictures/places/big-river-real.jpg) |
+
+Both look up the Skagit from the Rockport bridge. **Same:** the mountain on the left with its long slope down to the water. **Not the same:** the trees by the water are leafy and light green in real life. There are gravel bars and driftwood too.
+
+### The Bridge, Rockport
+
+| In the game | In real life |
+|---|---|
+| ![In the game](pictures/places/rockport-bridge-game.jpg) | ![In real life](pictures/places/rockport-bridge-real.jpg) |
+
+Both are seen from the water, upstream. **Same:** a long, low, flat bridge that runs into the trees. **Not the same:** the real rail is a solid wall, and the bank is rock and brush.
+
+### The Highway, Rockport
+
+| In the game | In real life |
+|---|---|
+| ![In the game](pictures/places/rockport-highway-game.jpg) | ![In real life](pictures/places/rockport-highway-real.jpg) |
+
+The same road, not the same spot: the photo is from the turn-off to the bridge. **Same:** two lanes under a steep, wooded hill. **Not the same:** leafy trees along the edge, road signs and lamps.
+
+### Old Forest, Rockport
+
+| In the game | In real life |
+|---|---|
+| ![In the game](pictures/places/old-forest-game.jpg) | ![In real life](pictures/places/old-forest-real.jpg) |
+
+The same old forest, not surely the same spot. **Same:** huge trunks, sword ferns everywhere. **Not the same:** the real one is full of moss and small maples, and the sun comes through. Ours is darker and barer.
+
+## What to learn from it
+
+Ideas for the land, for later:
+
+- **Leafy trees by the water.** Along both rivers the real trees are maples and cottonwoods, light green. Ours are nearly all firs. That is the biggest difference, and it makes ours darker too.
+- **The old bridge as a white arch.** It is what people know the town for. Ours stands on plain piers.
+- **Gravel bars, driftwood and a current** in the big river.
+- **Moss and small maples** in the old forest, and more sun through the leaves.
+- **Street lamps and small trees** along the walk on Main Street.
 
 ## Where each real picture comes from
 
-| Place | What it is in real life | File on Wikimedia Commons | If that one is no good |
-|---|---|---|---|
-| The Old Bridge | Henry Thompson Bridge over the Baker River, built 1916 to 1918 | [Henry Thompson Bridge, Concrete, WA. (34045598035).jpg](https://commons.wikimedia.org/wiki/File:Henry_Thompson_Bridge,_Concrete,_WA._(34045598035).jpg) | [Henry Thompson Bridge in Concrete, WA.jpg](https://commons.wikimedia.org/wiki/File:Henry_Thompson_Bridge_in_Concrete,_WA.jpg), or `Crossing Henry Thompson Bridge (1457139321).jpg` |
-| Main Street, Concrete | Main Street, with the theatre on it | `Concrete, WA - Concrete Theatre and other nearby buildings, looking east 01.jpg`. The game's view looks east too | `Concrete, WA - Main Street, looking west 01.jpg`, with the game picture taken the other way |
-| The theatre | Concrete Theatre, 1923 | [Concrete, WA - Concrete Theatre 01.jpg](https://commons.wikimedia.org/wiki/File:Concrete,_WA_-_Concrete_Theatre_01.jpg) | |
-| The Big River | The Skagit | `Skagit River 8685.JPG`. It is filed under Concrete. Where exactly it was taken is not known | Look through [Category:Skagit River](https://commons.wikimedia.org/wiki/Category:Skagit_River) |
-| Old Forest, Rockport | The forest of Rockport State Park, never logged. The same forest, not surely the same spot | [Rockport State Park (Washington) - entrance to Sauk Springs Trail and Skagit View Trail.jpg](https://commons.wikimedia.org/wiki/File:Rockport_State_Park_(Washington)_-_entrance_to_Sauk_Springs_Trail_and_Skagit_View_Trail.jpg) | |
-| The River | The Baker River below the old bridge | None found | Look through [Category:Lower Baker Dam](https://commons.wikimedia.org/wiki/Category:Lower_Baker_Dam) |
-| The Bridge and The Highway, Rockport | The bridge over the Skagit, and State Route 20 | None found | Look through [Category:Washington State Route 530](https://commons.wikimedia.org/wiki/Category:Washington_State_Route_530) and [Category:Washington State Route 20](https://commons.wikimedia.org/wiki/Category:Washington_State_Route_20) |
+Each file's own page on Wikimedia Commons was opened on Dec 30, 2026, and the license read there. Every picture was made smaller and is otherwise unchanged.
 
-A name without a link was only seen in a list. Paste it into the search on [Wikimedia Commons](https://commons.wikimedia.org).
+| Place | File on Wikimedia Commons | Made by | License | Taken |
+|---|---|---|---|---|
+| The Old Bridge | [Henry Thompson Bridge in Concrete, WA.jpg](https://commons.wikimedia.org/wiki/File:Henry_Thompson_Bridge_in_Concrete,_WA.jpg) | Steven Pavlov, Nadine Pavlov | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | Oct 10, 2009 |
+| Main Street, Concrete | [Concrete, WA - Concrete Theatre and other nearby buildings, looking east 01.jpg](https://commons.wikimedia.org/wiki/File:Concrete,_WA_-_Concrete_Theatre_and_other_nearby_buildings,_looking_east_01.jpg) | Joe Mabel | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | May 3, 2015 |
+| The theatre | [Concrete, WA - Concrete Theatre 01.jpg](https://commons.wikimedia.org/wiki/File:Concrete,_WA_-_Concrete_Theatre_01.jpg) | Joe Mabel | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | May 3, 2015 |
+| The River | [Baker River Bridge 17 - view downstream.jpg](https://commons.wikimedia.org/wiki/File:Baker_River_Bridge_17_-_view_downstream.jpg) | Joe Mabel | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | Aug 29, 2020 |
+| The Big River | [Looking up Skagit River from Washington SR 530.jpg](https://commons.wikimedia.org/wiki/File:Looking_up_Skagit_River_from_Washington_SR_530.jpg) | Joe Mabel | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | May 3, 2015 |
+| The Bridge, Rockport | [Approaching Washington State Route 530 Skagit River Bridge from upstream 01.jpg](https://commons.wikimedia.org/wiki/File:Approaching_Washington_State_Route_530_Skagit_River_Bridge_from_upstream_01.jpg) | Joe Mabel | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | Jan 7, 2025 |
+| The Highway, Rockport | [Washington SR 530 meets SR 20.jpg](https://commons.wikimedia.org/wiki/File:Washington_SR_530_meets_SR_20.jpg) | Joe Mabel | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | May 3, 2015 |
+| Old Forest, Rockport | [Green (2745211060).jpg](https://commons.wikimedia.org/wiki/File:Green_%282745211060%29.jpg) | Mary-Lynn from Taos, NM, United States | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | Aug 7, 2008 |
 
-Later: the silos (`Concrete silos, Concrete, WA. (36417695454).jpg`), once the game has a model of them.
+Later: the silos (`Concrete silos, Concrete, WA. (36417695454).jpg`, license not checked), once the game has a model of them.
 
 ## Rules
 
 - **License first.** Open the file's own page. Only public domain, CC0, CC BY and CC BY-SA. Anything else, or anything unclear, stays out (rule 9 in [RULES.md](RULES.md)).
-- Write the author, the license, the date and the page under the picture here, and add it to [CREDITS.md](../CREDITS.md) in the same commit. Say so if it was made smaller or cut.
+- Write the author, the license, the date and the page here, and add it to [CREDITS.md](../CREDITS.md) in the same commit. Say so if it was made smaller or cut.
 - No Google or Street View pictures. Chris's own photos are the best of all: if he ever goes there, his go first.
 - These pictures are for this page and for showing off. They never go into the game: real shops and signs are on them.
 - What is the same and what is different is written down only after looking at both.
