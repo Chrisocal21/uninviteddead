@@ -31,6 +31,7 @@ describe('a storage box', () => {
     expect(stand(me, [], [], { ...flat, wet: () => true })).toMatch(/wet/); expect(stand(me, [], [], { ...flat, blocked: () => true })).toMatch(/room/); expect(stand(me, [], [{ x: 0, z: -1, r: 1 }], flat)).toMatch(/camp/);
     expect(stand(me, [], [], { ...flat, floorAt: (x) => x })).toMatch(/steep/); expect(stand(me, Array.from({ length: MANY }, () => made({})), [], flat)).toMatch(/already/);
   });
+  it('leaves you alone when you look past it', () => { const a = made({ z: -1.2 }); expect(boxBy([a], { ...me, yaw: 0.3 })).toBe(a); expect(boxBy([a], { ...me, yaw: 0.6 })).toBeNull(); expect(boxBy([a], { ...me, yaw: -0.6 })).toBeNull(); });
   it('is the one you face, on your own floor', () => { const a = made({ z: -1.1 }), b = made({ z: 1.1 }), up = made({ z: -1, y: 4.75 }); expect(boxBy([b, up, a], me)).toBe(a); expect(boxBy([a, b], { ...me, yaw: Math.PI })).toBe(b); expect(boxBy([a], { ...me, yaw: Math.PI / 2 })).toBeNull(); });
   it('takes a label of one short line', () => { expect(written('  Ammo \n and\t guns ')).toBe('Ammo and guns'); expect(written('x'.repeat(99))).toHaveLength(LETTERS); expect(called({ label: '' })).toBe('Storage box'); });
   it('keeps its things and its label through a save and a trip to another town, and old saves have none', () => {
