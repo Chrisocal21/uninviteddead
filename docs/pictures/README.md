@@ -8,6 +8,20 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 30, 2026
 
+### Boarded up
+
+![Four in the morning. The front door and two windows of the first house are nailed shut, and the walls show where the shooting went.](2026-12-30/1245-boarded-up.jpg)
+
+Four in the morning. The front door and two windows of the first house are nailed shut, and the walls show where the shooting went.  
+*12:45 PM, step 7. File: `docs/pictures/2026-12-30/1245-boarded-up.jpg`*
+
+### Somebody at the door
+
+![The first night of a new game: one of the dead on the path, seen through the open front door.](2026-12-30/1236-at-the-door.jpg)
+
+The first night of a new game: one of the dead on the path, seen through the open front door.  
+*12:36 PM, step 7, Show off. File: `docs/pictures/2026-12-30/1236-at-the-door.jpg`*
+
 ### A house of your own
 
 ![Built from the kit, with furniture you found and oil lamps.](2026-12-30/1217-house-by-lamplight.jpg)
