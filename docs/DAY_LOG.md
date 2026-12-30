@@ -6,13 +6,13 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 30, 2026, 9:19 AM
+**Last update:** Dec 30, 2026, 9:41 AM
 
-- **Step:** 2 of 8, Speed
-- **Doing:** The game no longer stops so long right after you pick a hero, and it skips work for things that did not change. Both are built. I am checking that nothing on screen gets stuck, then I measure the speed.
-- **Next:** The speed test on the new version, then it goes live. After that step 3, weapon parts.
+- **Step:** 2 of 8, speed. Nearly done, about an hour ahead of the plan
+- **Doing:** The last ten stops of the speed run on the new version. Types, 925 tests and the build are good
+- **Next:** Put the speed version live, then the weapon parts (step 3)
 - **The live game:** As it was last night, nothing new yet. It works.
-- **Stuck or broken:** nothing
+- **Stuck or broken:** Nothing
 - **Waiting on Chris:** nothing
 
 ## Today's steps
@@ -34,6 +34,9 @@ What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
 
 **Dec 30, 2026**
 
+- **9:41 AM** Weapon parts: fitted to the newest guns. Two of the 28 parts are taken out, because the shotgun is full length by now
+- **9:41 AM** The first seconds of a game: the longest stop is down from 395 to 156 ms on a first visit, and from 375 to 127 ms later
+- **9:41 AM** The speed run found a fault in my new version before it went live: on a slow chip, Continue could leave you on the title. Repeated three times, fixed, and checked three times
 - **9:19 AM** Compared pictures in 14 places with the speed change on and off (night, flashlight, reloading, a falling tree, building, driving, doors, phone): equal to the pixel.
 - **9:14 AM** Fixed those three. Longest stop on a first visit 395 ms before, 156 ms now. On a later visit 375 ms before, 127 ms now. All 925 tests pass.
 - **9:03 AM** Found why the game stops after you pick a hero: it opened the sound at that moment, looked for ways around the town all at once, and got the big map ready while you were already playing.
