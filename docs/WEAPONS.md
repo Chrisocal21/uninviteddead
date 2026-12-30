@@ -31,6 +31,24 @@ Order: what to make first. "Own pieces" fit nothing else.
 | 10 | Ranch rifle | Rifle | Carbine rounds | Good | Sight, muzzle, magazine, stock, sling, finish | None | Not started |
 | 11 | Marksman rifle | Sniper rifle | Rifle rounds | Rare, for far off | Sight, muzzle, under, magazine, grip, stock, sling, finish | Cheek rest | Not started |
 
+## The bows
+
+**Chris, Dec 30, 2026, 12:15 PM: yes, 100%.** They come after the hunting rifle. Noise is what brings the dead here, so a quiet weapon that you make yourself belongs in this game.
+
+| Order | Bow | How you get it | How good | Where it stands |
+|---|---|---|---|---|
+| After 2 | Wooden bow | You make it | Quiet, slow, weak at a distance. Good for hunting | The model is in `assets/tools/bow_wood.glb`, one lump |
+| Later | Recurve bow | You find it: a camp in the woods, sporting goods | Quiet, hits harder and further | The model is in `assets/tools/bow_recurve.glb`, one lump |
+
+The rest of this part is suggested by Claude, for Chris to change.
+
+- **Making it:** branches and plant fiber for the bow. For arrows, a branch, a stone and fiber. All of that is in the game already, and the companion can gather it.
+- **Shooting it:** hold to draw, let go to shoot. The longer you draw, the further it goes, and your arms get tired if you wait. The arrow drops on the way.
+- **You get arrows back.** Most can be pulled out again, some break.
+- **It is quiet, not silent.** Only the dead right next to where it lands turn round. In the head it kills, anywhere else it slows them. So it is no use against a horde, and guns stay worth having.
+- **Animals** do not run off after a miss as they do after a shot.
+- **What it needs:** the string and the arms of the bow have to bend, so the model has to be cut or bent in code. The arrow, in the hand, in flight and stuck in things (models: `arrow_handmade.glb` and `arrows_factory.glb` in `assets/items`). A hold for the hands, and how others see it. Places for parts: grip and finish.
+
 Heavy weapons are left out for now: they do not fit the town, and they would make a horde too easy.
 
 ## What you start with, and where the rest is
@@ -65,6 +83,7 @@ Two kinds are in the game: pistol rounds and shells. Four more, brought in one a
 | Heavy rounds | Revolver, lever rifle |
 | Carbine rounds | Patrol carbine, ranch rifle |
 | Small rounds | Small-bore rifle, target pistol |
+| Arrows | Both bows. You make them |
 
 ## In your hands: the pump and the keys
 

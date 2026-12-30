@@ -106,3 +106,18 @@ The SR 20 travel flyover (`tools/map/drive.py`, `game/public/assets/map/sr20.web
 Rockport (`game/public/assets/map/rockport/`, `game/src/world/rockport.json`), made Dec 29, 2026 by `tools/map/fetch.py` and `bake.py`: land from the USGS 3D Elevation Program, rivers from USGS 3DHP, woods from USGS/USDA NAIP aerial photos, all public domain. Streets traced by hand from those. Building outlines from FEMA and Oak Ridge National Laboratory, USA Structures, CC BY 4.0, simplified.
 
 The roof and bridge heights for Concrete and Rockport (`game/src/world/survey-heights.json`) were estimated by `tools/map/measure.py` from the public-domain Western Washington 2016 USGS 3DEP point clouds, distributed by [NOAA Digital Coast](https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/laz/geoid18/6331/index.html).
+
+## Photos of the real places (documentation only)
+
+Used on [Real Places](docs/REAL_PLACES.md), next to pictures from the game. They are in `docs/pictures/places/` and never go into the game. Each keeps its own license.
+
+| File | Made by | Source | License |
+|---|---|---|---|
+| `old-bridge-real.jpg` | Steven Pavlov, Nadine Pavlov | [Henry Thompson Bridge in Concrete, WA.jpg](https://commons.wikimedia.org/wiki/File:Henry_Thompson_Bridge_in_Concrete,_WA.jpg), Wikimedia Commons, Oct 10, 2009 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0). Made smaller |
+| `main-street-real.jpg` | Joe Mabel | [Concrete, WA - Concrete Theatre and other nearby buildings, looking east 01.jpg](https://commons.wikimedia.org/wiki/File:Concrete,_WA_-_Concrete_Theatre_and_other_nearby_buildings,_looking_east_01.jpg), Wikimedia Commons, May 3, 2015 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0). Made smaller |
+| `theatre-real.jpg` | Joe Mabel | [Concrete, WA - Concrete Theatre 01.jpg](https://commons.wikimedia.org/wiki/File:Concrete,_WA_-_Concrete_Theatre_01.jpg), Wikimedia Commons, May 3, 2015 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0). Made smaller |
+| `the-river-real.jpg` | Joe Mabel | [Baker River Bridge 17 - view downstream.jpg](https://commons.wikimedia.org/wiki/File:Baker_River_Bridge_17_-_view_downstream.jpg), Wikimedia Commons, Aug 29, 2020 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). Made smaller |
+| `big-river-real.jpg` | Joe Mabel | [Looking up Skagit River from Washington SR 530.jpg](https://commons.wikimedia.org/wiki/File:Looking_up_Skagit_River_from_Washington_SR_530.jpg), Wikimedia Commons, May 3, 2015 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0). Made smaller |
+| `rockport-bridge-real.jpg` | Joe Mabel | [Approaching Washington State Route 530 Skagit River Bridge from upstream 01.jpg](https://commons.wikimedia.org/wiki/File:Approaching_Washington_State_Route_530_Skagit_River_Bridge_from_upstream_01.jpg), Wikimedia Commons, Jan 7, 2025 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). Made smaller |
+| `rockport-highway-real.jpg` | Joe Mabel | [Washington SR 530 meets SR 20.jpg](https://commons.wikimedia.org/wiki/File:Washington_SR_530_meets_SR_20.jpg), Wikimedia Commons, May 3, 2015 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0). Made smaller |
+| `old-forest-real.jpg` | Mary-Lynn from Taos, NM, United States | [Green (2745211060).jpg](https://commons.wikimedia.org/wiki/File:Green_%282745211060%29.jpg), Wikimedia Commons, Aug 7, 2008 | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0). Made smaller |

@@ -34,8 +34,8 @@ He asked for this list so the work can go on without him. It counts as his go: d
 | 3 | Weapon parts | 2:00 | done `[claude]`: 26 parts and a Weapons tab |
 | 4 | Roads | 2:45 | done `[claude]`: old asphalt, broken edges, gravel and sidewalks in both towns, and faster than before |
 | 5 | Cooking, with real recipes | 3:30 | done `[claude]`: 12 recipes over a campfire, a wood stove or a fire barrel |
-| 6 | The menus: rounder and more modern | 4:30 | working on it `[claude]` |
-| 7 | Play the loop as Chris will, and fix what is wrong | 5:30 | waiting |
+| 6 | The menus: rounder and more modern | 4:30 | done `[claude]`: one round corner everywhere, fewer frames, one look for what is chosen |
+| 7 | Play the loop as Chris will, and fix what is wrong | 5:30 | working on it `[claude]`, started early |
 | 8 | Hand it over | 6:30 | waiting |
 
 - **Done early? Go on with the next step.** All eight done? Take "If there is time left", from the top.
@@ -43,7 +43,7 @@ He asked for this list so the work can go on without him. It counts as his go: d
 - **`main` can be played after every push.** He may stop the work early. If something on `main` turns out broken and is not fixed within 15 minutes, take it out again.
 - Helpers in their own copies are fine, but nothing else runs during a speed run.
 
-**Extra task from Chris, Dec 30, 2026, 9:41 AM: pictures to show somebody.** State: waiting
+**Extra task from Chris, Dec 30, 2026, 9:41 AM: pictures to show somebody.** State: done `[claude]`, 12:20 PM
 
 He wants a few screenshots of the game itself today. Give this to a helper in its own copy, as soon as no speed run is going. The steps go on meanwhile.
 - 8 to 10 pictures of the newest version on `main`, on High if the laptop can hold still for it, 1920 x 1080, the real game and nothing painted over.
@@ -57,7 +57,7 @@ He wants a few screenshots of the game itself today. Give this to a helper in it
 - Push them as soon as they are good, also when the step is not finished. Say "not finished" in the caption then. At least one push of pictures an hour while there is something to see.
 - They go where all the others go: [pictures](pictures/README.md), with a caption, the time and the step. Not during a speed run.
 
-**Extra task from Chris, Dec 30, 2026, 10:44 AM: the game next to real life.** State: waiting. Small, for a helper, between other things.
+**Extra task from Chris, Dec 30, 2026, 10:44 AM: the game next to real life.** State: done `[claude]`, 12:20 PM: all eight places have both pictures.
 - [REAL_PLACES.md](REAL_PLACES.md) lists main places and a real photo for each. **Open each photo's page first and check the license,** because nobody has. Then download it, under 500 KB, as `docs/pictures/places/<place>-real.jpg`, and credit it there and in `CREDITS.md` in the same commit.
 - Look for the three places that have none yet: the Baker River, and the bridge and the highway at Rockport.
 - Then take the game's picture again from the same spot and angle as the photo, on High, without the fps line: `<place>-game.jpg`.
@@ -81,7 +81,7 @@ Put the weapon parts live, then go straight on to the roads. **A helper does eve
    - **How it sits:** a place, size and angle of its own on each weapon. The dot is where the shot goes, and no finger or barrel goes through a part.
    - **What fits where** goes by the places a weapon has and what kind it is, not by its name, so the next gun gets its parts by saying which places it has.
    - **The Weapons tab** says for each part which other weapons it fits.
-5. **The hunting rifle,** then **the old revolver,** then the submachine gun.
+5. **The hunting rifle,** then **the wooden bow you make yourself** (Chris, Dec 30, 2026, 12:15 PM), then **the old revolver,** then the submachine gun. The bow is not for today.
 
 - **Up front you have** the pistol, the sawed-off and the hunting knife, all of them ordinary, and few rounds. Every other gun has to be found, in certain places on the map. The first places are in WEAPONS.md.
 - **Nothing new once the run is 5:15 old (about 1:50 PM).** What is not done by then stays on its branch, and step 7 is played with the guns that are in.
@@ -376,7 +376,7 @@ Now one of the two heroes (H.23). Everything built here carries over to them.
 ### [ ] H.16 The pause menu with tabs
 - **New look, Dec 30, 2026:** started by Codex, finished by Claude. Your day, goal and vitals in cards with bars on the left, warm highlights, calmer panels, crafting in the same style. The tab says where you are, so the page no longer repeats it. The map and the HUD in play are as they were.
 - Chris, Dec 28, 2026: the pause menu wastes space. Use it, with tabs for the map and so on, like other games have, ready for more later.
-- **Chris, Dec 30, 2026:** the start and pause menus are a little boxy. Rounder and more modern: see "Today" at the top.
+- **Chris, Dec 30, 2026:** the start and pause menus are a little boxy. Rounder and more modern. **Built Dec 30, 2026, on `main`, waiting for Chris to look.** Every corner comes from one number (`--round` at the top of `game/src/style.css`): panels take 1.5 of it, small marks half. Amber means "this one is chosen", in every tab. Before and after are in [pictures](pictures/README.md).
 - [ ] Chris has seen it
 - **Built Dec 28, 2026:** your day, task, vitals, Resume and Quit on the left. The rest of the window is tabs: Map, Pack, Companion, Settings, Controls. Q and E or LB and RB change tab. M opens the map from the game.
 - **Map:** the whole square, from the same picture as the round map. Zoom, drag, find me. Shows you, your companion, trucks you have started, your bedrolls and where you wake up. The 3D map of the whole territory is M.6.
