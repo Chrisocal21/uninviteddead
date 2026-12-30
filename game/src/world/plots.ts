@@ -11,6 +11,8 @@ export type Plot = {
   kind: string; p: Pt[]; sides: Side[]; size: number; seed: number;
   /** Which side faces the street, and how far along it the middle of the door is. */
   front: number; door: number;
+  /** The sides another building stands against: no window, door or lamp goes there. */
+  blind: number[];
   floor: number; storey: number; floors: number; /** Top of the walls. */ top: number; low: number;
   roof: 'gable' | 'hip' | 'flat';
   /** Observed roof peak in world metres, when the LiDAR had enough clean returns. */
@@ -40,6 +42,11 @@ export function street(p: Pt, roads: Road[]) {
   return best;
 }
 const near = (list: Pt[][], p: Pt, m: number) => list.filter((o) => o.some((q) => Math.abs(q.x - p.x) < m && Math.abs(q.z - p.z) < m));
+/** Does one of these outlines stand against this wall, anywhere along it? */
+export function against(s: Side, others: Pt[][]): boolean {
+  const n = Math.max(2, Math.ceil(s.L / 1.5)), spots = Array.from({ length: n + 1 }, (_, k) => along(s, s.L * (0.15 + (0.7 * k) / n), 0.8));
+  return others.some((o) => spots.some((p) => sdPolygon(p, o) < 0));
+}
 
 /** `i`: its number, which decides everything about it that is left to luck. */
 export function plotOf(b: Omit<Building, 'id'>, i: number, roads: Road[], others: Pt[][]): Plot {
@@ -57,7 +64,7 @@ export function plotOf(b: Omit<Building, 'id'>, i: number, roads: Road[], others
   const floors = b.floors ?? luck;
   const floor = b.high + (house ? 0.25 : 0.15), L = sides[front].L, tall = b.top === undefined ? storey : (b.top - floor) / floors;
   return {
-    kind: b.kind, p, sides, size, seed, front, door: house && L > 5 ? L * (0.36 + 0.28 * rng()) : L / 2,
+    kind: b.kind, p, sides, size, seed, front, blind: sides.flatMap((s, k) => (against(s, round) ? [k] : [])), door: house && L > 5 ? L * (0.36 + 0.28 * rng()) : L / 2,
     floor, storey: tall, floors, top: floor + tall * floors, low: b.low - 0.6, ...(b.ridge === undefined ? {} : { roofPeak: b.ridge }),
     roof: b.roof && (b.roof !== 'gable' || p.length === 4) ? b.roof : p.length === 4 && (house || size < 160) ? 'gable' : house ? 'hip' : 'flat',
   };

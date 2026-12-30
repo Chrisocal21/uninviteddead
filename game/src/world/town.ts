@@ -4,11 +4,10 @@ import type { Material, PerspectiveCamera } from 'three/webgpu';
 import { DECK_TOP, HIGHWAY_LANE } from '../land/valley/types';
 import { RAIL, RAIL_THICK, piers, type Deck } from './solid';
 import type { Bridge } from './square';
-import { sdPolygon } from '../land/valley/geom';
 import { outsideOf, raise, type Crew, type Site } from './fronts';
 import { Kit } from './kit';
 import { Panes } from './panes';
-import { along, type Plot } from './plots';
+import type { Plot } from './plots';
 import type { Piece } from './roadblock';
 import type { Part } from './closures';
 import { putClosure } from './closuresView';
@@ -72,12 +71,10 @@ export type Town = { object: Group; update(camera: PerspectiveCamera): void };
 export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { bridge: Bridge; deck: Deck }[], groundAt: (x: number, z: number) => number, worn: Material, glass: Material, /** What each shop is, by plot. */ trades: Map<number, TradeName | null>, extra: Piece[] = [], clutter: Clutter = { items: [], wires: [] }, closed: Part[] = [], /** Drawn by somebody else. */ skip: Set<number> = new Set()): Town {
   const spans = new Shapes(), object = new Group(), squares = new Map<string, Crew>(), fine: Mesh[] = [];
   const pairAt = (x: number, z: number) => { const key = `${Math.floor(x / SQUARE)},${Math.floor(z / SQUARE)}`; return squares.get(key) ?? squares.set(key, { shell: new Kit(), trim: new Kit(), panes: new Panes() }).get(key)!; };
-  /** Does nothing stand against this wall? */
-  const clear = (i: number) => { const q = plots[i], near = plots.filter((o, k) => k !== i && o.p.some((p) => Math.abs(p.x - q.p[0].x) < 90 && Math.abs(p.z - q.p[0].z) < 90)); return (side: number) => { const s = q.sides[side]; return !near.some((o) => [0.15, 0.5, 0.85].some((t) => sdPolygon(along(s, s.L * t, 0.8), o.p) < 0)); }; };
   plots.forEach((q, i) => {
     if (skip.has(i)) return;
     const pair = pairAt(q.p[0].x, q.p[0].z);
-    const s = open.get(i), site: Site = { groundAt, clear: clear(i), trade: trades.get(i) ?? null };
+    const s = open.get(i), site: Site = { groundAt, clear: (side) => !q.blind.includes(side), trade: trades.get(i) ?? null };
     if (s) { outsideOf(pair, s, q, site); furnishOpen(pair, s, q); } else raise(pair, q, site);
   });
   for (const p of extra) {
