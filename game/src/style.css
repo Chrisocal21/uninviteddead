@@ -159,6 +159,8 @@ body.building #hud .slots { visibility: hidden; } body.building #hud .tips { dis
 /* Your phone: its screen, laid over the glass of the one in your hand (`phone/view.ts`). The shell is from Open Most Days. One em is a 48th of its height. */
 #phone { position: fixed; z-index: 3; overflow: hidden; outline: 0; background: #11161b; color: #e8e2d6; color-scheme: dark; font: 1em/1.35 "Roboto Condensed", "Arial Narrow", Arial, sans-serif; will-change: transform; }
 #phone[hidden], #phone [hidden], #lens[hidden] { display: none !important; }
+/* shown once while the game loads, too faint to see (hud/glimpse.ts) */
+body.glimpse :is(#phone, #book) { visibility: visible !important; opacity: 0.01; z-index: 9; pointer-events: none; }
 #phone :is(h2, p, b, small, dl, dd) { margin: 0; } #phone .screen { position: relative; height: 100%; display: flex; flex-direction: column; } #phone .screen > div:not(.status) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 #phone .status { position: absolute; z-index: 1; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; padding: 0.75em 1.3em 0; font-weight: 600; font-size: 0.86em; color: #fff; pointer-events: none; } #phone .signs { display: flex; align-items: center; gap: 0.5em; }
 #phone .none { color: #e2a04a; } #phone .cell { position: relative; width: 1.7em; height: 0.85em; padding: 1px; border: 1px solid #fff; border-radius: 0.22em; } #phone .cell::after { content: ""; position: absolute; right: -0.22em; top: 28%; width: 0.13em; height: 44%; background: #fff; } #phone .cell b { display: block; height: 100%; background: #fff; border-radius: 0.1em; } #phone .cell.low b { background: #e0584a; } #phone .cell.on b { background: #7fbf5a; }

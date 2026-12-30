@@ -179,6 +179,8 @@ export async function createBuilder(root: HTMLElement, book: HTMLElement, houses
     slot(i: number) { const s = SLOTS[i]; if (!s) return; const at_ = s.indexOf(plan.kind); if (try_(at_ < 0 || catalogue.on ? held[i] : s[(at_ + 1) % s.length])) { catalogue.close(); o.tick(); } },
     down, hammer, change, undo: () => travel(past, ahead, 'back'), again: () => travel(ahead, past, 'again'),
     put: () => { if (catalogue.on) catalogue.click(); else if (home.id || home.idle) home.put(); else put(); },
+    /** Only the menu, while the game loads (`hud/glimpse.ts`). */
+    peek(on_: boolean) { if (on_) catalogue.open(); else catalogue.close(); },
     /** The build menu, open or shut; the pointer in it; its pages. */
     menu() { drag = null; if (catalogue.on) catalogue.close(); else catalogue.open(); o.tick(); }, point: catalogue.move,
     /** The wheel. */

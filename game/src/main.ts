@@ -130,6 +130,7 @@ import { FIT, HOLD, Presses, STILL, Steps, Turning, WIRES, aimed as atEye, choos
 import { createHorde, type You } from './zombie/horde';
 import { HEARD, SMELLS, struck as inLine } from './zombie/mind';
 import { Route } from './zombie/route';
+import { glimpse } from './hud/glimpse';
 import { createHud, hudPage } from './hud/hud';
 import { createOrders, type Icon, type Order } from './hud/orders';
 import { createMinimap } from './hud/minimap';
@@ -1986,6 +1987,7 @@ async function main() {
   const truck_ = truckViews[0]?.view.object, stood = truck_?.position.clone(); if (truck_) { const p = off(7, 1); truck_.position.set(p.x, p.y, p.z); truck_.visible = true; } // or the game stops for a moment when you come up to the first one
   roomLight.fill(camera.position, sunAt());
   await land.warm(bar.at);
+  await glimpse([{ show: () => phone.show(), hide: () => { phone.hide(); $('phone').hidden = true; } }, { show: () => built!.peek(true), hide: () => built!.peek(false) }]);
   if (truck_) truck_.position.copy(stood!);
   animals.ready(false); built.warm(false); boxesDrawn.warm(null); waysDrawn.warm(false, camera); bagsDrawn.warm(null); camping.warm(null); furniture.warm(null); camps.warm(null); felling.warm(null); felling.stumps(stumps); berries.warm(null); rodView.warm(null); powerDrawn.warm(null); garden.warm(null);
   for (const o of hidden) o.visible = false;
