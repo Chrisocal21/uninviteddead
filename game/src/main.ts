@@ -1672,7 +1672,7 @@ async function main() {
   /** 0 to 1: how far the gun is up after a run or a climb. `early`: a pull of the trigger that is waiting for that. */
   let up = 1, early = 0, still = 0, chopped = -1;
   const shoot = (dt: number) => {
-    gun.object.visible = !rodView.held && !line && !fly && !down && !filming() && !carry && !ride && !fitting && (!built!.on || (prying !== null && prying.tool !== 'hammer')) && !phone.lens && using.now?.what !== 'board' && !(prying && prying.tool === 'hammer'); // the menus show only the place
+    gun.object.visible = !fly && !down && !filming() && !carry && !ride && !fitting && (!built!.on || (prying !== null && prying.tool !== 'hammer')) && !phone.lens && using.now?.what !== 'board' && !(prying && prying.tool === 'hammer'); // the menus show only the place
     if (carry && (down || wants.fire || wants.bash || wants.pick)) setDown(); // you need your hands
     if (carry && carried) {
       nothing();
@@ -1735,6 +1735,7 @@ async function main() {
       else if (tool !== 'hammer') me = { ...me, use: null, deed: { how: tool === 'knife' ? 'saw' : 'wrench', k: k * long < 0.24 ? (k * long / 0.24) * 0.3 : toil(tool === 'screwdriver' ? t * 1.3 : t), item: tool } };
     }
     if (arms.bashing !== null && arms.id === 'hatchet' && !arms.off && atWood()) me = { ...me, wood: true };
+    if (line || rodView.held) me = { ...me, gun: 'hatchet', rod: true, bash: null, reload: null, aiming: false, use: null, deed: undefined };
     if (phone.up > 0 && !deed) { me = { ...me, aiming: false, deed: { how: 'phone', k: phone.out ? phone.eased * 0.5 : 1 - phone.eased * 0.5 } }; Object.assign(gun.phoneAt, heldAt(phone.box, innerWidth, innerHeight, camera.fov, SCALE, phone.eased)); }
     gun.update(me, tucked, camera, dt);
     effects.update(dt);

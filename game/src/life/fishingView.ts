@@ -1,8 +1,9 @@
 /** Draws the rod in your hands, the line and the float. */
+import { ROD } from '../gun/viewmodel';
 import { Box3, CylinderGeometry, Group, Mesh, MeshStandardNodeMaterial, Quaternion, SphereGeometry, Vector3, type Object3D, type PerspectiveCamera } from 'three/webgpu';
 
 /** The rod before your eyes: where you hold it, and where its tip is (m, right, up, back). */
-const GRIP = new Vector3(0.24, -0.34, -0.42), TIP = new Vector3(0.1, 0.42, -2.1), UP = new Vector3(0, 1, 0), BITS = 8, /** Which end of the model along z its head is. */ HEAD = -1, /** Where it swings in to: near your left hand. */ CLOSE = new Vector3(-0.1, -0.08, -0.85);
+const GRIP = new Vector3(...ROD.at), TIP = new Vector3(0.02, 0.55, -2.03), UP = new Vector3(0, 1, 0), BITS = 8, /** Which end of the model along z its head is. */ HEAD = -1, /** Where it swings in to: near your left hand. */ CLOSE = new Vector3(-0.1, -0.08, -0.85);
 /** How long you look at what you caught (s). */
 const SHOWN = 2.6;
 /** `fish`: the model, any size, as long as it lies along z. */
@@ -25,7 +26,7 @@ export function createFishing(fish: Object3D) {
       t += dt; has = at ? 0 : Math.max(0, has - dt); object.visible = at !== null || has > 0; hung.visible = has > 0; float.visible = !hung.visible; if (hung.visible) return this.dangle(camera); if (!at) return;
       const bend = under ? 0.32 + 0.06 * Math.sin(t * 21) : 0.05 + 0.25 * (1 - cast); along(1, bend, camera, tip);
       for (let i = 0; i < BITS; i++) stretch(rod[i], along(i / BITS, bend, camera, a), along((i + 1) / BITS, bend, camera, b), 0.011 - 0.0085 * ((i + 0.5) / BITS));
-      stretch(butt, along(-0.06, bend, camera, a), along(0.09, bend, camera, b), 0.016);
+      stretch(butt, along(-0.12, 0, camera, a), along(0.09, bend, camera, b), 0.016);
       const bob = under ? -0.1 + 0.05 * Math.sin(t * 17) : 0.012 * Math.sin(t * 2.1); float.position.set(at.x, at.y + bob, at.z).lerp(tip, 1 - cast); float.position.y += Math.sin(cast * Math.PI) * 1.4; float.rotation.set(0.22 * Math.sin(t * 1.3), 0, 0.18 * Math.sin(t * 1.7) + (under ? 0.7 : 0));
       end.copy(float.position); end.y += 0.1; const slack = under ? 0.02 : 0.35;
       for (let i = 0; i < BITS; i++) { const p = (k: number, o: Vector3) => { o.copy(tip).lerp(end, k); o.y -= slack * Math.sin(k * Math.PI); return o; }; stretch(line[i], p(i / BITS, a), p((i + 1) / BITS, b), 1); }
@@ -34,7 +35,7 @@ export function createFishing(fish: Object3D) {
     caught() { has = SHOWN; }, away() { has = 0; },
     dangle(camera: PerspectiveCamera) {
       const up = Math.min(1, (SHOWN - has) / 0.5), bend = 0.3 + 0.03 * Math.sin(t * 19) * (has / SHOWN); for (let i = 0; i < BITS; i++) stretch(rod[i], along(i / BITS, bend, camera, a), along((i + 1) / BITS, bend, camera, b), 0.011 - 0.0085 * ((i + 0.5) / BITS));
-      stretch(butt, along(-0.06, bend, camera, a), along(0.09, bend, camera, b), 0.016); along(1, bend, camera, tip); hung.position.copy(CLOSE).applyQuaternion(camera.quaternion).add(camera.position).lerp(end.copy(tip).add(d.set(0, -0.8, 0)), 1 - up * up * (3 - 2 * up)); hung.rotation.set(0.12 * Math.sin(t * 7), camera.rotation.y + 1.35 + 0.5 * Math.sin(t * 2.2), 0.22 * Math.sin(t * 23) * (has / SHOWN) ** 2);
+      stretch(butt, along(-0.12, 0, camera, a), along(0.09, bend, camera, b), 0.016); along(1, bend, camera, tip); hung.position.copy(CLOSE).applyQuaternion(camera.quaternion).add(camera.position).lerp(end.copy(tip).add(d.set(0, -0.8, 0)), 1 - up * up * (3 - 2 * up)); hung.rotation.set(0.12 * Math.sin(t * 7), camera.rotation.y + 1.35 + 0.5 * Math.sin(t * 2.2), 0.22 * Math.sin(t * 23) * (has / SHOWN) ** 2);
       for (let i = 0; i < BITS; i++) stretch(line[i], a.copy(tip).lerp(hung.position, i / BITS), b.copy(tip).lerp(hung.position, (i + 1) / BITS), 1);
     },
     warm(camera: PerspectiveCamera | null) { if (!camera) { object.visible = hung.visible = false; return; } d.set(0, -0.3, -4).applyQuaternion(camera.quaternion).add(camera.position); const p = d.clone(); this.update(0, camera, p); hung.visible = true; hung.position.copy(p); },

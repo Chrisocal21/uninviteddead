@@ -29,6 +29,8 @@ import { createShotgun } from './shotgun';
 // As in the games Chris showed: out of the bottom right corner, big, with the barrel running in to the crosshair.
 const REST_POSITION = new THREE.Vector3(0.13, -0.16, -0.4);
 export const SCALE = 1.25;
+/** The fishing rod is held in both hands, as the hatchet is in a tree: where, and turned so that a handle would lie along the rod (`life/fishingView.ts` draws that). */
+export const ROD = { at: [0.14, -0.2, -0.43], turn: [-1.13, 0.07, 0] } as const;
 // The gun is angled slightly in toward the crosshair.
 const REST_YAW = 0.04, SHOTGUN_YAW = 0.05;
 const REST_PITCH = 0.01;
@@ -355,7 +357,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
       const fitting = what === 'fit' || what === 'bench'; look = toward(look, turnOver < 2.6 || fitting ? 1 : 0, 5); // parts: held out and turned over while you work on it
       climbing = toward(climbing, held.climbing !== null ? 1 : 0, 18); const deed = held.climbing === null && held.bash === null && !held.aiming ? held.deed : undefined, reach_ = deed && reachAt(deed.how, deed.k); searching = toward(searching, deed ? doing(deed.how).aside : 0, 11); deeds = toward(deeds, deed ? 1 : 0, deed ? 24 : 14);
       const item_ = deed?.how === 'phone' ? 'phone' : deed?.item, thing = item_ && reach_!.shows && props.has(item_) ? item_ : ''; if (thing) { shown_ = deed!.how === 'pour' && props.has(`open ${thing}`) ? `open ${thing}` : thing; } showing = toward(showing, thing ? 1 : 0, 26);
-      both = toward(both, held.wood && held.bash !== null ? 1 : 0, 20); swinging = toward(swinging, held.bash !== null || held.guard ? 1 : 0, 16);
+      both = toward(both, held.rod || (held.wood && held.bash !== null) ? 1 : 0, 20); swinging = toward(swinging, held.bash !== null || held.guard ? 1 : 0, 16);
       { const dx = held.x - was.x, dz = held.z - was.z, side = Math.hypot(dx, dz) < 1 && frameSeconds > 0 ? (dx * Math.cos(held.yaw) - dz * Math.sin(held.yaw)) / frameSeconds : 0; strafe = toward(strafe, clamp((side || 0) / WALKING, -1, 1), 7); was.x = held.x; was.z = held.z; } // it leans into a step to the side
       carving = toward(carving, cutting ? 1 : 0, 9); mending = toward(mending, what === 'bandage' ? 1 : 0, 10); pill = toward(pill, what === 'pills' || what === 'eat' || what === 'drink' ? 1 : 0, 11);
       const meal = held.use?.item ? MEALS[held.use.item] : undefined, lit = lightIn(held);
@@ -422,6 +424,8 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
         tilt * load[2] - across * (0.3 - 0.05 * pump) + Math.sin(bobPhase) * walking * 0.012 * loose + tucked * 0.12 + hRoll + crawl * 0.12 + dash * (0.16 * fore - 0.1) + mending * 0.5 + low * 0.06 - look * (knife ? 0.35 : 0.4) - racked * 0.07 * loose + swapDip * 0.4 + KNIFE_TURN[2] * turned_ + HATCHET_TURN[2] * leans - cant + carving * 1.8 + saw * 0.06,
       );
 
+      if (held.rod) { root.position.set(ROD.at[0] + bobX * 0.4, ROD.at[1] + breathing - 0.3 * swapDip, ROD.at[2]); root.rotation.set(ROD.turn[0], ROD.turn[1], ROD.turn[2], 'YXZ'); } else root.rotation.order = 'XYZ';
+
       // 0 to 1: how far the left hand is off the gun
       const planted = crawl * (held.aiming ? 0 : 1), away = blade || striking ? 1 - both : reloading ? 0 : held.aiming ? (lamp > 0.05 ? 1 : 0) : Math.max(dash, planted, climbing, deeds, mending, pill, serving > 0.1 ? 1 : 0, lamp > 0.05 ? 1 : 0, look * (long ? 0 : 1), swapDip > 0.35 ? 1 : 0);
       off = away > off ? Math.max(away, toward(off, away, 16)) : toward(off, away, reloading ? 30 : 13);
@@ -449,7 +453,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
       if (off < 0.02) { freeAt.copy(wantAt); freeTurn.copy(wantTurn); }
       const stowed = held.climbing !== null && hung > 0.8;
       pistol.visible = !long && !blade && !stowed; shotgun.root.visible = shotgunHeld && !stowed; pumpGun.root.visible = pumpHeld && !stowed;
-      for (const id of Object.keys(blades) as MeleeId[]) { const { object, careful } = blades[id], mine = id === blade && !stowed; object.visible = mine && !(cutting && careful); if (careful && careful.object !== object) careful.object.visible = mine && cutting; }
+      for (const id of Object.keys(blades) as MeleeId[]) { const { object, careful } = blades[id], mine = id === blade && !stowed; object.visible = mine && !held.rod && !(cutting && careful); if (careful && careful.object !== object) careful.object.visible = mine && cutting; }
       roll.visible = mending > 0.2 && off > 0.4; wrap.visible = mending > 0.2 && k > 0.12; wrap.scale.y = 0.02 + 0.09 * k; wrap.position.z = 0.115;
 
       rightGroup.position.set(0, 0, 0); rightGroup.quaternion.identity(); rightGroup.scale.set(1, 1, 1);
