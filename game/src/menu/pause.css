@@ -62,7 +62,7 @@
 #cover.paused #help { flex-wrap: wrap; justify-content: flex-end; }
 #cover.paused #help kbd { min-width: 1.6em; padding: .1em .45em; border: 0; border-radius: calc(var(--round) * .5); background: #f1ede226; color: #f4e6cd; text-align: center; }
 
-#cover.paused #page:not([data-open="map"]) { --section-space: clamp(16px, 2.2vw, 40px); min-width: 0; padding: var(--section-space); border-radius: calc(var(--round) * 1.5); background: radial-gradient(ellipse at top left, #29312666, transparent 65%), #111614f2; color: var(--pause-ink); scrollbar-color: #858d7c #0000; scrollbar-width: thin; }
+#cover.paused #page:not([data-open="map"]) { --section-space: clamp(16px, 2.2vw, 40px); min-width: 0; padding: var(--section-space); border-radius: calc(var(--round) * 1.5); background: radial-gradient(ellipse at top left, #29312666, transparent 65%), #111614f2; color: var(--pause-ink); scrollbar-gutter: stable; }
 #cover.paused #page > header { display: none; } /* the tab already says it */
 body:has(#cover.paused:not(.gone)) > :is(#place, #hint) { visibility: hidden; }
 #cover.paused #page:not([data-open="map"]) h3 { color: var(--pause-ink); font-weight: 650; }
@@ -85,7 +85,7 @@ body:has(#cover.paused:not(.gone)) > :is(#place, #hint) { visibility: hidden; }
 #cover.paused #page:not([data-open="map"]) .facts dt { color: var(--pause-muted); opacity: 1; }
 #cover.paused #page:not([data-open="map"]) .facts dd { font-size: 1.18em; font-weight: 600; font-variant-numeric: tabular-nums; }
 
-#cover.paused #goals .chapters { gap: 1.4em 2.2em; margin-top: 1.4em; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr)); }
+#cover.paused #goals .chapters { gap: 1.4em 1.5em; margin-top: 1.4em; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13em), 1fr)); }
 #cover.paused #goals .chapters > div { min-width: 0; }
 #cover.paused #goals .chapters h3 { margin: 0; padding: 0 .45em .2em; font-size: 1.2em; }
 #cover.paused #goals ul { margin: .45em 0 0; }
@@ -110,7 +110,7 @@ body:has(#cover.paused:not(.gone)) > :is(#place, #hint) { visibility: hidden; }
 #cover.paused :is(#craft, #arms) .handbook .known { gap: .3em 1.2em; padding: 0; }
 #cover.paused :is(#craft, #arms) .handbook .known header { gap: .5em 1em; flex-wrap: wrap; border-bottom: 1px solid var(--pause-edge); }
 #cover.paused :is(#craft, #arms) .handbook .known header p { color: var(--pause-muted); }
-#cover.paused :is(#craft, #arms) .handbook .one { align-self: start; padding: 1.3em; border: 0; border-radius: calc(var(--round) * 1.5); background: #232b25; }
+#cover.paused :is(#craft, #arms) .handbook .one { align-self: start; padding: 1.1em 1.3em .8em; border: 0; border-radius: calc(var(--round) * 1.5); background: #232b25; }
 #cover.paused :is(#craft, #arms) .handbook .tile { display: grid; grid-template-rows: auto minmax(2.5em, auto); width: 7em; color: #d6d9d1; border: 0; border-radius: var(--round); background: #1f2621; }
 #cover.paused :is(#craft, #arms) .handbook .tile span { align-self: center; line-height: 1.2; }
 #cover.paused :is(#craft, #arms) .handbook .tile i { width: 4.85em; height: 4.85em; filter: grayscale(.3) opacity(.78); }
@@ -118,16 +118,16 @@ body:has(#cover.paused:not(.gone)) > :is(#place, #hint) { visibility: hidden; }
 #cover.paused :is(#craft, #arms) .handbook .tile.on { outline: none; box-shadow: 0 0 0 2px var(--pause-accent); }
 #cover.paused :is(#craft, #arms) .handbook .tile.ready i { filter: none; }
 #cover.paused :is(#craft, #arms) .handbook .tile em { border-radius: 0 var(--round) 0 calc(var(--round) * .5); color: #e7edda; background: #3b5439; }
-#cover.paused :is(#craft, #arms) .handbook .big { width: min(100%, 9em); height: 9em; }
+#cover.paused :is(#craft, #arms) .handbook .big { width: min(100%, 7.6em); height: 7.6em; }
 #cover.paused :is(#craft, #arms) .handbook li { border-color: var(--pause-edge); }
 #cover.paused :is(#craft, #arms) .handbook li.short b { color: #ffb29b; }
 #cover.paused :is(#craft, #arms) .handbook li.ok b { color: #c6d8a8; }
-#cover.paused :is(#craft, #arms) .handbook .go { border-radius: var(--round); background: var(--pause-accent); color: #21190e; }
-/* The Crafting tab has two pages: what you make by hand, and the recipe book. */
-#cover.paused #craft .halves { display: inline-flex; gap: .2em; margin: 0 0 1.2em; padding: .3em; border-radius: calc(var(--round) * 1.4); background: #070b0980; }
-#cover.paused #craft .halves button { width: auto; min-width: 8em; margin: 0; padding: .5em 1.1em; text-align: center; color: #d5d8cd; background: none; border: 0; border-radius: var(--round); transition: background-color .2s, color .2s; }
-#cover.paused #craft .halves button:hover { background: #aeb7a721; color: #fff7e9; }
-#cover.paused #craft .halves button.on { color: #ffe1ae; background: #4a4129; font-weight: 700; }
+#cover.paused :is(#craft, #arms) .handbook .go { margin: .8em 0 .3em; border-radius: var(--round); background: var(--pause-accent); color: #21190e; }
+/* a page with two halves: by hand and the recipe book, orders and packs */
+#cover.paused :is(.halves, .leaves) { display: flex; width: max-content; gap: .2em; margin: 0 0 1.2em; padding: .3em; border-radius: calc(var(--round) * 1.4); background: #070b0980; }
+#cover.paused #page :is(.halves, .leaves) button { width: auto; font-size: 1em; opacity: 1; min-width: 8em; margin: 0; padding: .5em 1.1em; text-align: center; color: #d5d8cd; background: none; border: 0; border-radius: var(--round); transition: background-color .2s, color .2s; }
+#cover.paused #page :is(.halves, .leaves) button:hover { background: #aeb7a721; color: #fff7e9; }
+#cover.paused #page :is(.halves, .leaves) button.on { color: #ffe1ae; background: #4a4129; font-weight: 700; }
 #cover.paused #craft .handbook .unknown i, #cover.paused #craft .handbook i.unknown { filter: brightness(0) opacity(.5); }
 #cover.paused #craft .handbook .tile.unknown span { color: var(--pause-muted); font-style: italic; }
 #cover.paused #craft .cook { grid-template-columns: minmax(0, 1fr) minmax(19em, 34%); }
@@ -187,7 +187,7 @@ body:has(#cover.paused:not(.gone)) > :is(#place, #hint) { visibility: hidden; }
   #cover.paused #go { display: flex; width: auto; flex-wrap: wrap; }
   #cover.paused #go #walk { padding-right: 1.85em; }
   #cover.paused #saved { display: none; }
-  #cover.paused:has(#page:not([data-open="map"])) #tabs { flex-wrap: nowrap; padding-bottom: 2px; overflow-x: auto; scrollbar-width: thin; }
+  #cover.paused:has(#page:not([data-open="map"])) #tabs { flex-wrap: nowrap; padding-bottom: 2px; overflow-x: auto; scrollbar-width: none; }
   #cover.paused #page:not([data-open="map"]) { margin-bottom: .6em; }
   #cover.paused footer { gap: .65em; padding-bottom: .7em; }
   #cover.paused #help { font-size: .9em; }
