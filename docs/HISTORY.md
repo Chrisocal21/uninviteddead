@@ -95,3 +95,4 @@
 | Dec 29, 2026 | A new pistol and a new double barrel shotgun, and hands that fit them (Chris: "the weapons and how they react, aim, the hands holding the weapons"). |
 | Dec 29, 2026 | Research on traders and the best survival and open world games (Chris): [BEST_SURVIVOR_GAME.md](BEST_SURVIVOR_GAME.md). The suggestions are in the tracker and the ideas file, none of them approved yet. |
 | Dec 29, 2026 | Real tires (Chris: "tires look terrible"), and the drive between the two towns shown from above on real aerial photos (Codex). |
+| Dec 30, 2026 | First part of the speed work: what is the same for everything goes to the graphics chip once a pass. Nora's looks set aside for now (Chris). |
