@@ -1,24 +1,20 @@
 /**
- * What a companion says that is not about the job: jokes, worries, and what anybody would say. Written for this game. Nothing here is about
- * the story, because this repo is public. Chris said yes to who they are (Dec 30, 2026). The names are still stand-ins.
- *   Wes: dumb jokes with a straight face, and he drops them at once when it counts. Then he is the one who asks how you are.
- *   Nora: dry and sharp, sees everything, funny as if by accident. Says the kind thing quickly and looks away.
+ * What a companion says that is not about the job and not about something that just happened: worries, and what anybody would say. What they
+ * say about what just happened, the jokes with it, is in `moments.ts`. Written for this game. Nothing here is about the story, because this
+ * repo is public. The names are still stand-ins. They are brother and sister (Chris, Dec 30, 2026).
+ *   Wes, the younger: teases, and drops it at once when it counts. Then he is the one who asks how you are.
+ *   Nora, the older: dry and sharp, sees everything. Says the kind thing quickly and looks away.
  */
 import type { Who } from './duo';
 /** Several parts are said one after another, with a pause before the last. */
 export type Line = readonly string[];
-export const ABOUT_ = ['joke', 'calm', 'drive', 'fire', 'morning', 'dusk', 'uneasy', 'scared', 'low', 'after', 'youHurt', 'hurt', 'horde'] as const;
+export const ABOUT_ = ['calm', 'drive', 'fire', 'morning', 'dusk', 'uneasy', 'scared', 'low', 'after', 'youHurt', 'hurt', 'horde'] as const;
 export type Topic = (typeof ABOUT_)[number];
 
 export const LINES: Record<Who, Record<Topic, readonly Line[]>> = {
   him: {
-    joke: [
-      ['Knock knock.', 'Sorry. Bad idea. Forget I said that.'], ['I named the truck.', 'It’s Gary. Don’t make it weird.'], ['You think the mailman is still trying?', 'Eighteen years late. No tip.'], ['What’s brown and sticky?', 'A stick. I found it earlier. It’s a really good stick.'],
-      ['I used to hate Mondays.', 'Now I never know what day it is. Huge improvement.'], ['I had a plan.', 'It was a bad plan. I just liked having one.'], ['I could eat a horse.', 'Relax. I haven’t seen any horses.'], ['My back hurts, my feet hurt, and lunch was cold beans.', 'Best week in years.'],
-      ['I’ve been working on my owl call.', 'Don’t ask me to do it. It’s mostly coughing.'], ['Do I look different? I cleaned the hat.', 'I moved the dirt around. Same thing.'], ['If I ever get too serious, tell me.', 'Not now. Now is great.'], ['I counted. You open every door and shut about half.', 'Were you raised in a barn? I like barns.'],
-    ],
     calm: [['I still look both ways before I cross. Every time.'], ['Somebody planted those trees. I hope they got to see them this big.'], ['You did good today. Somebody should say it, so I’m saying it.'], ['It gets so quiet here you can hear your own coat.'], ['I keep wondering who lived here. Nice curtains, whoever it was.'], ['One day I’m going to sit down and not get up for a week.']],
-    drive: [['Seat belt. I mean it. After all this, I’m not losing you to a ditch.'], ['Are we there yet?', 'What? Somebody had to.'], ['You drive like there’s nobody else on the road.', 'Which, fair.'], ['Traffic really cleared up around here.']],
+    drive: [['Seat belt. I mean it. After all this, I’m not losing you to a ditch.'], ['You drive like there’s nobody else on the road.', 'Which, fair.'], ['Traffic really cleared up around here.']],
     fire: [['This right here. This is the good part.'], ['I’d tell you a ghost story.', 'But I feel like we’ve covered that.'], ['Warm feet. People used to have those all the time and never said a word about it.'], ['If I fall asleep, that’s me trusting you. So don’t wander off.']],
     morning: [['Morning. We’re still here. I’m calling that a win.'], ['Sleep okay?', 'You talk in your sleep, by the way. Very bossy.'], ['New day. Same boots.'], ['I dreamed about pancakes. Don’t talk to me for a minute.']],
     dusk: [['Light’s going. Let’s not be heroes about it.'], ['I don’t love this time of day. Let’s find a door that shuts.'], ['Say when, and we head in. I’d say now.']],
@@ -31,14 +27,9 @@ export const LINES: Record<Who, Record<Topic, readonly Line[]>> = {
     horde: [['We’re still standing. I didn’t think we’d be standing.'], ['Is that all they had?', 'Please don’t tell them I said that.'], ['Come here. No, come here. We made it.']],
   },
   her: {
-    joke: [
-      ['I put our cans in order. By name.', 'There are four. It still felt good.'], ['I’m in charge of the map from now on.', 'You can be in charge of getting lost.'], ['If anybody asks, I was never afraid of geese.', 'If a goose asks, I’m not here.'], ['I still have a library book from before.', 'The fine must be incredible.'],
-      ['You snore.', 'I’m not complaining. I’m collecting evidence.'], ['I’d kill for a coffee.', 'Poor choice of words. I’d walk very far for a coffee.'], ['Do you know what I miss? Being bored.', 'Really bored. In a waiting room. With one magazine.'], ['I read the whole manual for a generator once.', 'The ending was weak.'],
-      ['Somebody wrote "back in five minutes" on a door I saw.', 'I respect the confidence.'], ['I made a list of everything that could go wrong today.', 'I ran out of paper, so we’re fine.'], ['You have something on your face.', 'All of it, really. We should find some soap.'], ['I laughed at something you said yesterday.', 'I thought you should know. It won’t happen often.'],
-    ],
     calm: [['The moss doesn’t care what year it is. I find that calming.'], ['Look at that light. No, stop for one second and look at it.'], ['I keep a list of the good days. It’s longer than you’d think.'], ['Thank you, by the way. Don’t make me say what for.'], ['There used to be a hum. Fridges, wires, cars. I only noticed it when it stopped.'], ['You’re quiet today. I like it. I just noticed, that’s all.']],
     drive: [['Both hands on the wheel. I’ve seen you open a can.'], ['You missed the turn.', 'There’s no turn. I wanted to see if you were listening.'], ['I like this part. Hardly anything can sneak up on a truck.'], ['Slow down a little. I’m trying to enjoy something here.']],
-    fire: [['Five minutes. We’re allowed five minutes.'], ['You’re burning that.', 'I’m kidding. Mostly.'], ['I could sit here until spring.'], ['Give me your hands. No, over the fire. You’re freezing.']],
+    fire: [['Five minutes. We’re allowed five minutes.'], ['I could sit here until spring.'], ['Give me your hands. No, over the fire. You’re freezing.']],
     morning: [['You were asleep, so I let you be. Don’t get used to it.'], ['Good morning. Nothing ate us.', 'I want that on a pillow.'], ['I checked the doors twice. Then once more. We’re fine.'], ['Eat something before you make any decisions.']],
     dusk: [['We have about an hour of good light. I’d like to spend it indoors.'], ['The birds have stopped. We should take the hint.'], ['Pick a house. Any house. With walls.']],
     uneasy: [['Slowly. Something’s not right here.'], ['Keep your voice down.'], ['I’ve counted the ways out. There are fewer than I like.'], ['If I say run, don’t ask me why.']],
