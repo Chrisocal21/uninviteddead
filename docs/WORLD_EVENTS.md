@@ -36,6 +36,7 @@ Chris: some of what Deadside does may fit, a lot of it he does not want to steal
 | Tools and building | Orange | Nails, scrap, cloth, spare parts, a tool, seeds, a can of gas | Sometimes |
 | Weapons | Gray | One part for a weapon, a few rounds, and seldom a gun | Rare |
 
+- **Some have a note with them** *(Chris)*. You can read it and keep it. It is kept in the Notes app on your phone, and a note you have found does not come again. What they say is story, so the words are written in his private notes first.
 - **You see which kind it is** as it hangs under the parachute. Then going for it is a decision and not a lottery ticket.
 - **Weapon crates and "every gun has to be found in its place" get in each other's way.** So a gun out of a crate is one of the ordinary ones, and worn. The good ones are only where [WEAPONS.md](WEAPONS.md) puts them.
 - `props/crate.glb`, the wooden one, stays for farm goods in the truck. Its look is too plain to be the prize.
@@ -82,6 +83,7 @@ The ten small things that find you (6.7) are the little brothers of these. They 
 - [ ] **The dead go to a noise that is not you or your companion.** `zombie/mind.ts` can do it already, `zombie/horde.ts` only ever hands it your noise and theirs. A bell or a radio to lure them ([IDEAS.md](IDEAS.md)) needs the same thing, so it is worth doing first
 - [ ] The rules of events as pure functions with tests: what, where, when, how long. They go in the save, on the world's side. Old saves load
 - [ ] The case in five colors, a parachute made in code, and a lid that opens. The case is one solid piece today
+- [ ] Notes you find: a page to read them on, and a place to keep them
 - [ ] A helicopter. It is only ever seen from below and far off, so a simple one is enough. A free one with a license we checked, or made in code. No markings
 - [ ] Its sound, made in code like the others, louder and duller with the distance
 - [ ] No row in the speed log more than 5 fps slower while it flies over
