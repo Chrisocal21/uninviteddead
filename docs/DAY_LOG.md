@@ -6,18 +6,22 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 30, 2026, 1:50 PM
+**Last update:** Dec 30, 2026, 2:15 PM
 
-- **Step:** 7
-- **Doing:** The big horde night, one wall with the build menu, then the same start on the lowest graphics setting
-- **Next:** Step 8: the last tests, a full speed run and the handoff notes
-- **The live game:** Everything found so far is fixed and on the live site (13:30)
+- **Step:** 7, done; small faults until the speed run
+- **Doing:** Small faults from the list, while the four quick wins are made in the other chat
+- **Next:** After 3:00 PM step 8: the speed run, a last look at the live site and the handoff notes
+- **The live game:** The newest version with all fixes up to 2:15 PM and the new companion
 - **Stuck or broken:** Nothing
 - **Waiting on Chris:** Nothing right now
 
 ## Newest pictures
 
 All of them, with captions: [docs/pictures](pictures/README.md).
+
+![He sits on the seat now, with his head under the roof. Before, the bench went through him.](pictures/2026-12-30/1401-wes-in-the-truck.jpg)
+
+*2:01 PM, step 7: He sits on the seat now, with his head under the roof. Before, the bench went through him.*
 
 ![Night five. They tear the boards off one by one, and one is already looking in.](pictures/2026-12-30/1348-horde-at-the-window.jpg)
 
@@ -26,10 +30,6 @@ All of them, with captions: [docs/pictures](pictures/README.md).
 ![Light a fire and Wes sits down beside it.](pictures/2026-12-30/1337-wes-by-the-fire.jpg)
 
 *1:37 PM, step 7: Light a fire and Wes sits down beside it.*
-
-![Berries from the woods, water from the river, a pot over the campfire.](pictures/2026-12-30/1337-berry-tea.jpg)
-
-*1:37 PM, step 7: Berries from the woods, water from the river, a pot over the campfire.*
 
 ## Today's steps
 
@@ -41,7 +41,7 @@ All of them, with captions: [docs/pictures](pictures/README.md).
 | 4 | Roads | done |
 | 5 | Cooking with real recipes | done |
 | 6 | The menus: rounder and more modern | done |
-| 7 | Play the loop, and fix what is wrong | working on it |
+| 7 | Play the loop, and fix what is wrong | done `[claude]`: every line of the list played, the faults that got in the way are fixed |
 | 8 | Hand it over | waiting |
 
 What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
@@ -50,6 +50,7 @@ What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
 
 **Dec 30, 2026**
 
+- **2:15 PM** Step 7 is played through. The new companion: he walks along at your pace, strolls about the house, jokes when all is quiet, called out four of the dead around the truck and shot at them from the other side, and sits properly in the truck. One wall up and down with the build menu, everything given back. The start on the lowest setting runs at 60 to 72 fps on the small chip. Live since 1:57 and 2:15 PM: you fall where you are, you can nail a window shut with a body under it, the horde night has its own line, goals say which way, and the arrow keys reach the heroes on the first page.
 - **1:50 PM** Played a horde night inside a boarded house: they tore the boards off a window and climbed in, and two waves were beaten with the pump and the pistol. A save made the way last night's game wrote it loads with everything in place. Fixed, not live yet: when you fell, the view jumped to where you had fallen the time before; the top line said get inside in the middle of the fight; the goal line now tells you which way to go for a hammer, a hatchet and ripe food; and a body you have already searched says so.
 - **1:32 PM** Played a whole day and a night in the game. Dug up potatoes from a planter, planted again, cooked them on a campfire, ate, boiled water from a tap, made a storage box, slept, got woken at midnight. The dead came in by the one door I had left open and did not touch the boarded one, as they should. Wes went down in the fight and could be helped up. With the door shut I slept until morning. Fixed on the way: kitchens have food more often when you are hungry and carry none, the goals now name the tap and know what you already have, K opens the right page, what Wes says no longer covers the prompt, names on the map stay clear of the menu, the quit question can be read, bullet marks are finger-sized. The helper finished its list too (fishing, hunting, garden, trees, hot-wiring, driving, a controller) and fixed seven things, the worst a freeze when you cut up a fallen tree. 993 tests pass.
 - **1:11 PM** The pump shotgun is in the game: five shells, loaded one at a time, first one in the sporting goods store. Fixed and live: cutting up a fallen tree froze the picture for good, bodies vanished too soon, a fallen log stopped you like a wall, a wanderer 20 meters outside kept you from sleeping behind shut doors, and a message filled the screen after you took over a house. In testing: a door can be shut while you look out through it, and Wes gets in when every door is boarded up.

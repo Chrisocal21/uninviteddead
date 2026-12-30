@@ -552,6 +552,8 @@ async function main() {
   const orApart = (text: string): string => { if (!text || text.startsWith('Hold') || built!.on) return text; const a = apartAt(); return a && !a.no ? `${text}. Hold ${keyFor('search')} to ${a.strip.say}` : text; };
   /** The one you are at, for as long as you hold the key. The dead hear a hammer and a wrench. */
   let prying: { p: Prop; strip: Strip; tool: ItemId | null | undefined; at: Vec; by: Action; long: number; beat: number } | null = null; const grip = new Hold<Action>(HOLD), BEAT_ = 0.8; let onward = false; // the key is still down from the last one
+  /** When the key was tapped with your hands still busy: just before they are free again, it counts. For so long (ms). */
+  let tapped_ = 0; const SOON = 500;
   const unmake = (by: Action, quiet = false): void => {
     const a = apartAt(), free_ = built!.free; if (!a || !free() || using.now) return; if (a.no && !(free_ && a.tool === null)) { if (!quiet) say2(a.no); return; }
     const long = free_ ? 0.4 : a.strip.long; if (!using.start('strip', null, undefined, long)) return; bed_ = null; place_ = null; chore_ = null; prying = { ...a, by, long, beat: 0 };
@@ -1448,7 +1450,7 @@ async function main() {
     if (talks_ > 0 && (talks_ -= dt) <= 0) talk.classList.remove('on');
     const now = fly || down || using.now || asleep ? null : handy(), cell = now?.act ? atHand()?.cell : undefined;
     { const by = cell === undefined || filming() ? null : nearest().by; truckViews.forEach((v, i) => v.bed.point(trucks[i] === by ? cell! : null)); }
-    if (!told_ || line?.bite != null) { const key = keyFor('search'), body = now ? null : corpse(), here = now || body ? null : spot(), box = now || body || here ? null : bed(), idle = fly ? `${keyFor('jump')} up, ${keyFor('crouch')} down, ${keyFor('run')} fast. Touch the ground to walk` : down || phone.out ? '' : using.now ? (prying ? `The ${prying.strip.name}: ${inWords(prying.strip.gives)}` : '') : now ? (now.act ? orApart(now.hint) : now.hint) : body ? `${key} to search` : here ? `${key} to search ${SPOTS[here.spot!].name}` : box ? tend(box, key) : asleep ? '' : orApart(chore()?.hint ?? '') || (player.pitch < -0.35 && horde.bare(player, 1.3) ? 'Nothing left on this one' : ''), text = line ? (line.bite !== null ? `Now! ${key} to pull it in` : `Watch the float. ${key} to take the line in`) : idle; if (hint.textContent !== text) hint.textContent = text; }
+    if (!told_ || line?.bite != null) { const key = keyFor('search'), body = now ? null : corpse(), here = now || body ? null : spot(), box = now || body || here ? null : bed(), idle = fly ? `${keyFor('jump')} up, ${keyFor('crouch')} down, ${keyFor('run')} fast. Touch the ground to walk` : down || phone.out || built!.book ? '' : using.now ? (prying ? `The ${prying.strip.name}: ${inWords(prying.strip.gives)}` : '') : now ? (now.act ? orApart(now.hint) : now.hint) : body ? `${key} to search` : here ? `${key} to search ${SPOTS[here.spot!].name}` : box ? tend(box, key) : asleep ? '' : orApart(chore()?.hint ?? '') || (player.pitch < -0.35 && horde.bare(player, 1.3) ? 'Nothing left on this one' : ''), text = line ? (line.bite !== null ? `Now! ${key} to pull it in` : `Watch the float. ${key} to take the line in`) : idle; if (hint.textContent !== text) hint.textContent = text; }
   };
   // the stragglers
   const route = new Route((x, z) => {
@@ -1664,6 +1666,7 @@ async function main() {
     if (hands || off) using.stop(); // anything else you do breaks it off
     const held_ = grip.update(dt, on); if (held_) { if (held_.held) unmake(held_.what, onward); else if (!onward && held_.what === 'search') { if (taps()) search(); else { const it = apartHint(); if (it) say2(it.hint); } } }
     const done = using.update(dt); if (done !== 'strip') { if (prying && using.now?.what !== 'strip') prying = null; working(); }
+    if (tapped_ && !using.now) { const soon = performance.now() - tapped_ < SOON; tapped_ = 0; if (soon && playing()) { if (on('search')) does('search', ''); else if (taps()) search(); } }
     const busy = player.running || player.climbing !== null || using.now !== null || carry !== null;
     const meal = using.now && remedy && (using.now.what === 'eat' || using.now.what === 'drink') ? MEALS[remedy] : undefined;
     if (meal) { if (mouthful(meal.way, at_, using.now!.k)) { if (using.now!.what === 'drink') sounds.gulp(); else sounds.bite(!!meal.crisp); } at_ = using.now!.k; }
@@ -1836,7 +1839,7 @@ async function main() {
     if (a === 'aim') stays.aim = !stays.aim;
     if (a === 'leanLeft' || a === 'leanRight') { const way = a === 'leanLeft' ? -1 : 1; stays.lean = stays.lean === way ? 0 : way; }
     if (a === 'search') { // held, it takes apart what you look at
-      if (using.now) return; const it = apartAt(); if (it && !it.no) { onward = false; grip.start(a); } else if (it && !taps()) say2(it.no!); else search();
+      if (using.now) { tapped_ = performance.now(); return; } const it = apartAt(); if (it && !it.no) { onward = false; grip.start(a); } else if (it && !taps()) say2(it.no!); else search();
     }
     if (a === 'heal') patch();
     if (a === 'eat' || a === 'medicine') patch(a);

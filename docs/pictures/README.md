@@ -8,6 +8,13 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 30, 2026
 
+### Wes in the truck
+
+![He sits on the seat now, with his head under the roof. Before, the bench went through him.](2026-12-30/1401-wes-in-the-truck.jpg)
+
+He sits on the seat now, with his head under the roof. Before, the bench went through him.  
+*2:01 PM, step 7. File: `docs/pictures/2026-12-30/1401-wes-in-the-truck.jpg`*
+
 ### The horde at the window
 
 ![Night five. They tear the boards off one by one, and one is already looking in.](2026-12-30/1348-horde-at-the-window.jpg)
