@@ -55,6 +55,7 @@ import { createLoadingBar } from './loadingBar';
 import { cast, scatter, type Solid, type Vec, type World } from './gun/cast';
 import { createEffects } from './gun/effects';
 import { loadBlades } from './gun/blades';
+import { loadGuns } from './gun/guns';
 import { Arms, GUARD, GUNS, HELD_IDS, stops, MELEE, isGun, strayOf, type GunId, type HeldId } from './gun/rules';
 import { createGunSounds } from './gun/sounds';
 import { Swings, catchOf, swingAt, timesOf, wayOf, type Way as Blow } from './gun/swing';
@@ -240,7 +241,7 @@ async function main() {
   for (const s of saved?.pack ?? ([{ id: 'rounds', n: 24 }, { id: 'shells', n: 4 }, { id: 'hunting', n: 1 }, { id: 'bottle', n: 1 }] as Stack[])) pack.add(s);
   /** What you have done of what there is to do. */
   const done_ = new Set<GoalId>(saved?.done ?? []), did = (g: GoalId) => { if (done_.has(g)) return; done_.add(g); const more = learned(g); setTimeout(() => { sign(`Done: ${GOALS[g].title}`); if (more.length) say2(`New in the build menu: ${more.join(', ')}`); }, 900); };
-  const arms = new Arms(pack.spare(), () => pack.blades()), gun = createViewmodel(await loadBlades()), effects = createEffects(floorAt), sounds = createGunSounds(), carSounds = createCarSounds(), wiresView = createWiresView($('wires')), fitView = createFitView($('fit'));
+  const arms = new Arms(pack.spare(), () => pack.blades()), gun = createViewmodel(...await Promise.all([loadBlades(), loadGuns()])), effects = createEffects(floorAt), sounds = createGunSounds(), carSounds = createCarSounds(), wiresView = createWiresView($('wires')), fitView = createFitView($('fit'));
   if (saved) { Object.assign(arms.ammo, saved.ammo); if (isGun(saved.held) || pack.count(saved.held)) arms.id = saved.held; }
   /** How hard this playthrough is, and the bags you dropped in it. */
   let level = levelOf(saved?.level); const hard = () => LEVELS[level], bags: Bag[] = [...(saved?.bags ?? [])], bagsDrawn = createBags(); bagsDrawn.show(bags); scene.add(bagsDrawn.object);
