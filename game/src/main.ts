@@ -1064,7 +1064,7 @@ async function main() {
   /** Your line in the water, and where you have had fish lately. */
   let line: Line | null = null, cast_ = 0; const rodView = createFishing(things.get('fish')!.clone()), caught: Caught[] = []; scene.add(rodView.object);
   const inWater = (x: number, z: number) => (deckAt(x, z, player.y + 2) === -Infinity ? valley.waterDepthAt(x, z) : 0);
-  const takeIn = () => { line = null; };
+  const takeIn = () => { line = null; rodView.away(); };
   const castOut = () => { const at = castAt(player, inWater); if (!at) return say2('Not deep enough here'); line = new Line(at, land.clock.hour, tired(caught, at, land.clock.hours)); cast_ = 0; sounds.swing(); };
   const pullIn = () => {
     const l = line; if (!l) return; takeIn(); if (!l.pull()) { sounds.scuff(); return say2('You take the line in'); }
@@ -1573,7 +1573,7 @@ async function main() {
   /** 0 to 1: how far the gun is up after a run or a climb. `early`: a pull of the trigger that is waiting for that. */
   let up = 1, early = 0, still = 0, chopped = -1;
   const shoot = (dt: number) => {
-    gun.object.visible = !line && !fly && !down && !filming() && !carry && !ride && !fitting && (!built!.on || (prying !== null && prying.tool !== 'hammer')) && !phone.lens && using.now?.what !== 'board' && !(prying && prying.tool === 'hammer'); // the menus show only the place
+    gun.object.visible = !rodView.held && !line && !fly && !down && !filming() && !carry && !ride && !fitting && (!built!.on || (prying !== null && prying.tool !== 'hammer')) && !phone.lens && using.now?.what !== 'board' && !(prying && prying.tool === 'hammer'); // the menus show only the place
     if (carry && (down || wants.fire || wants.bash || wants.pick)) setDown(); // you need your hands
     if (carry && carried) {
       nothing();
@@ -1581,7 +1581,7 @@ async function main() {
       carried.quaternion.copy(camera.quaternion).multiply(ACROSS); carried.position.set(big ? 0.12 : 0.2, big ? -0.98 : -0.5, big ? -0.85 : -0.6).applyQuaternion(camera.quaternion).add(camera.position);
     }
     if (built!.on && (ride || fitting || fly || down || asleep || carry || using.now?.what === 'board')) built!.close();
-    if (line && (wants.fire || wants.aim || wants.swap || wants.pick || wants.bash || wants.reload || player.speed > 1.2 || player.climbing !== null || ride || fitting || built!.on || down || asleep)) takeIn();
+    if ((line || rodView.held) && (wants.fire || wants.aim || wants.swap || wants.pick || wants.bash || wants.reload || player.speed > 1.2 || player.climbing !== null || ride || fitting || built!.on || down || asleep)) takeIn();
     if (ride || fitting || built!.on || line || phone.out) nothing();
     { const job = using.now && (using.now.what === 'strip' || using.now.what === 'board' || using.now.what === 'cut') ? using.now.k : null; if ((job === null) !== work_.hidden) work_.hidden = job === null; if (job !== null) work_.style.setProperty('--k', job.toFixed(3)); }
     dot.hidden = built!.book || fly !== null || fitting !== null || (ride !== null && !atSeat());
@@ -1700,7 +1700,7 @@ async function main() {
     if (down || asleep || fly || fitting || leaving || using.now || player.climbing !== null) return;
     if (ride) return say2(charge > 0 ? `Your phone is at ${percent(charge)}${ride.engine ? ' and charging' : ''}. Get out to use it` : DEAD);
     if (carry) return say2(`Set the ${NATURE[carry.kind].name} down first`); if (charge < 0.5) return say2(DEAD);
-    built!.close(); if (line) takeIn(); release(); if (torch.on && !isGun(arms.id)) torch.flick(); // it needs that hand
+    built!.close(); takeIn(); release(); if (torch.on && !isGun(arms.id)) torch.flick(); // it needs that hand
     phone.show(); steps.spend(); presses.spend(sticks.down); canvas.style.cursor = ''; if (locked()) document.exitPointerLock();
   };
   const onPhone = (a: Action, code: string) => {
