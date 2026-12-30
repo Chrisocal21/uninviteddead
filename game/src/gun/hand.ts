@@ -184,6 +184,8 @@ export interface Hand {
   regrip(other: Hold, amount: number): void;
   // Wrist in the local space of the parent passed to loadHand.
   getWrist(out: THREE.Vector3): boolean;
+  /** The knuckle of the middle finger, in the same space: from there to the wrist is the way the arm wants to go on. */
+  getKnuckle(out: THREE.Vector3): boolean;
 }
 
 function aimChain(chain: THREE.Bone[], directions: THREE.Vector3[], rig: Rig): void {
@@ -258,7 +260,7 @@ function currentWorld(object: THREE.Object3D, out: THREE.Matrix4): THREE.Matrix4
 
 // Adds a hand to the parent as soon as its model has loaded.
 export function loadHand(parent: THREE.Object3D, url: string): Hand {
-  const hand: Hand = { ready: Promise.resolve(), holdWeapon: () => false, pullIndex: () => {}, blendPose: () => {}, mix: () => {}, regrip: () => {}, getWrist: () => false };
+  const hand: Hand = { ready: Promise.resolve(), holdWeapon: () => false, pullIndex: () => {}, blendPose: () => {}, mix: () => {}, regrip: () => {}, getWrist: () => false, getKnuckle: () => false };
 
   hand.ready = new GLTFLoader().loadAsync(url).then((gltf) => {
     gltf.scene.name = url === RIGHT_HAND_MODEL ? 'Primary hand mesh' : 'Support hand mesh';
@@ -540,6 +542,7 @@ export function loadHand(parent: THREE.Object3D, url: string): Hand {
       equipped = weapon;
       return true;
     };
+    hand.getKnuckle = out => { out.copy(rig.point(bones.get(CHAINS.middle[0])!)).applyQuaternion(gltf.scene.quaternion).add(gltf.scene.position); return true; };
     hand.getWrist = out => {
       out.copy(rig.point(bones.get('wrist')!)).applyQuaternion(gltf.scene.quaternion).add(gltf.scene.position);
       return true;

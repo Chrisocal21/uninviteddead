@@ -8,8 +8,8 @@ What moves we own, what body can wear them, and the only ones still missing. Che
 
 | What | Where |
 |---|---|
-| The pack the game loads: 35 moves, 430 KB | `game/public/assets/animations/humanoid.glb` |
-| The clips it is made from: 18 files, 71 clips, no bodies or pictures | `game/public/assets/animations/source/` |
+| The pack the game loads: 36 moves, 437 KB | `game/public/assets/animations/humanoid.glb` |
+| The clips it is made from: 18 files, 72 clips, no bodies or pictures | `game/public/assets/animations/source/` |
 | Where each clip came from, and which bodies have which bones | `game/public/assets/animations/registry.json` |
 | The dead's own six moves, with their tuned strike and stagger | `game/public/assets/zombies/moves.glb` |
 | Bakes the pack | `tools/assets/moves.py` |
@@ -35,9 +35,9 @@ One set of moves, for everybody. The pack stores how far each bone turns, not wh
 
 ## What we have
 
-**In the shared pack:** idle, listen, talk, look, breath, walk, run, crouch, crouch_left, crouch_right, climb_left, climb_right, vault, carry, step_down, sit, rise, pick, plant, hoe, water, brow, stance, hit, kick, shove, die, die_back, die_front, and the blows: jab, cross, chop, hack, cut, cut_back.
+**In the shared pack:** idle, listen, talk, look, breath, walk, run, crouch, crouch_left, crouch_right, climb_left, climb_right, vault, carry, step_down, sit, rise, pick, plant, hoe, water, brow, stance, hit, kick, shove, die, die_back, die_front, and the blows: jab, cross, chop, hack, cut, cut_back, block.
 
-- **In use now:** idle, look, talk, listen, stance, hit, pick, vault, carry, and the six blows.
+- **In use now:** idle, look, talk, listen, stance, hit, pick, vault, carry, kick, block and the six blows.
 - **Ready, waiting for something to use them:** the other 20.
 - `rise` starts sitting on the ground, leaning back on the hands. Backwards it is sitting down. Its first moment may also do for **lying back in the bathtub**.
 - `step_down` is stepping off something 30 cm high, for the **bathtub** or a truck. Backwards it is stepping up.
@@ -53,7 +53,7 @@ One set of moves, for everybody. The pack stores how far each bone turns, not wh
 
 ## Blows (Dec 29, 2026): free ones first
 
-All six come from Quaternius's two free libraries (CC0). Nothing was bought.
+All but the kick come from Quaternius's two free libraries (CC0). Nothing was bought.
 
 | Hit | Move of the body | From |
 |---|---|---|
@@ -61,11 +61,13 @@ All six come from Quaternius's two free libraries (CC0). Nothing was bought.
 | Hatchet: down, then from the side | `chop`, `hack` | Sword_Attack, TreeChopping_Loop |
 | Pistol, with the gun in the hand | `hack` | TreeChopping_Loop |
 | Shotgun: back and legs only, the arms stay on the gun | `cross` | Punch_Cross |
+| Block, held | `block` | Sword_Block |
+| Kick, from behind the block | `kick` | our own Simple_Kick |
 | Shove with the free hand (the hit key, with a blade out) | `jab` | Punch_Jab |
 
 - When each lands in the recording is in `BLOWS`, `player/moves.ts`. The recording is stretched so it lands just when the rules say. Your own view is worked out in `gun/swing.ts`.
 - **Looked at and left out:** Melee_Hook (drops to one knee), our own Attack and Double_Combo_Attack (slow, both hands), Double_Blade_Spin, Sword_Shout and Flying_Fist_Kick (fantasy), and the bought pistol bash (rejected). The free KinemIQ pack (CC0) was fetched but not looked at closely.
-- **Good and free, waiting for a use:** Sword_Block and Idle_Shield_Break (a block), Hit_Chest and Hit_Head, Push_Loop, OverhandThrow, our own `kick`.
+- **Good and free, waiting for a use:** Idle_Shield_Break (a block that fails), Hit_Chest and Hit_Head, Push_Loop, OverhandThrow.
 - **Still missing:** a true two-handed blow with the butt of a long gun. The one in the game is made by hand.
 
 ## Worked out in code. Do not buy

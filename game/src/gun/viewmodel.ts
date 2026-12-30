@@ -1,6 +1,7 @@
 /** The gun in your hands: the drawn pistol and shotgun, the hands and sleeves, and how they move. From Zombie Siege (`src/render/viewmodel.ts`), cut down to these two guns. */
 import * as THREE from 'three/webgpu';
 import { HAND_FIST, HAND_FLAT, HAND_LOOSE, HAND_PINCH, mirrored, offTrigger, FOREND_GRIP, GUN_GRIP, LEFT_HAND_LOADING_SHOTGUN, LEFT_HAND_MODEL, LEFT_HAND_ON_MAGAZINE, LEFT_HAND_ON_SLIDE, RIGHT_HAND_MODEL, SHOTGUN_GRIP, SUPPORT_GRIP, loadHand, type HandPose, type Hold } from './hand';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { fuse } from './fuse';
 import type { Things } from '../hud/things';
 import { MEALS, lightIn, motion } from '../player/meal';
@@ -9,7 +10,7 @@ import { handSocket, triggerContact } from './handSockets';
 import { gloveTexture, paintTexture, sleeveTexture } from './paint';
 import type { Blade } from './blades';
 import { isGun, type HeldId, type MeleeId } from './rules';
-import { Swings, shoveAt, swingAt } from './swing';
+import { GUARDED, Swings, kickAt, shoveAt, swingAt } from './swing';
 import { RUN_STEP } from '../player/feel';
 import type { PlayerState } from '../player/state';
 import { createShotgun } from './shotgun';
@@ -344,7 +345,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
   const handOffset = new THREE.Vector3();
 
   // The arms hang from your shoulders, in the view's own terms: shoulder, elbow and wrist, each bone a fixed length.
-  const forwardAxis = new THREE.Vector3(0, 0, 1), UPPER = 0.3, FORE = 0.27, WRIST = 0.0275, ELBOW = 0.046;
+  const forwardAxis = new THREE.Vector3(0, 0, 1), UPPER = 0.3, FORE = 0.27, WRIST = 0.0275, ELBOW = 0.046, /** How far a wrist bends (radians). */ BENDS = 0.75;
   const tube = (from: number, to: number, folds: number) => new THREE.LatheGeometry(Array.from({ length: 48 }, (_, i) => {
     const t = i / 47, wrinkle = Math.sin(t * Math.PI * folds + Math.sin(t * 9) * 1.3) * 0.0016 * Math.sin(t * Math.PI) ** 0.5;
     return new THREE.Vector2(from + (to - from) * t ** 0.8 + wrinkle, t);
@@ -360,15 +361,20 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
   };
   const rightArm = makeArm('Right arm'), leftArm = makeArm('Left arm'), rightWrist = new THREE.Vector3(), leftWrist = new THREE.Vector3();
   const reach = new THREE.Vector3(), pole = new THREE.Vector3(), elbow = new THREE.Vector3(), shoulder = new THREE.Vector3(), forearm = new THREE.Vector3();
-  const syncArm = (arm: ReturnType<typeof makeArm>, wrist: THREE.Vector3, side: number, out: number) => {
+  const natural = new THREE.Vector3(), knuckle = new THREE.Vector3(), hinge = new THREE.Vector3();
+  const syncArm = (arm: ReturnType<typeof makeArm>, wrist: THREE.Vector3, side: number, out: number, bends = Infinity) => {
     shoulder.set(side * 0.19, -0.27, 0.1); reach.copy(wrist).sub(shoulder);
     const far = UPPER + FORE - 0.012, long = reach.length();
     if (long > far) shoulder.addScaledVector(reach, 1 - far / long); // you lean into a long reach
     const d = Math.min(long, far), along = (UPPER ** 2 - FORE ** 2 + d * d) / (2 * d), off = Math.sqrt(Math.max(0, UPPER ** 2 - along ** 2));
     reach.normalize(); pole.set(side * out, -1, 0.1).addScaledVector(reach, -pole.dot(reach)).normalize();
     elbow.copy(shoulder).addScaledVector(reach, along).addScaledVector(pole, off);
-    arm.lower.position.copy(wrist); arm.lower.quaternion.setFromUnitVectors(forwardAxis, forearm.copy(elbow).sub(wrist).normalize());
-    arm.upper.position.copy(elbow); arm.upper.quaternion.setFromUnitVectors(forwardAxis, reach.copy(shoulder).sub(elbow).normalize());
+    forearm.copy(elbow).sub(wrist).normalize();
+    // a wrist only bends so far: past that the elbow comes round to follow the hand
+    natural.copy(wrist).sub(knuckle).normalize(); const bent = forearm.angleTo(natural); arm.lower.userData.bend = bent;
+    if (bent > bends) { hinge.copy(forearm).cross(natural).normalize(); forearm.applyAxisAngle(hinge, bent - bends); if (forearm.y > -0.2) forearm.setY(-0.2).normalize(); elbow.copy(wrist).addScaledVector(forearm, FORE); }
+    arm.lower.position.copy(wrist); arm.lower.quaternion.setFromUnitVectors(forwardAxis, forearm);
+    arm.upper.scale.z = Math.max(1, elbow.distanceTo(shoulder) / UPPER); arm.upper.position.copy(elbow); arm.upper.quaternion.setFromUnitVectors(forwardAxis, reach.copy(shoulder).sub(elbow).normalize());
   };
   // what goes on a wound: the roll in your hand, and the wrap it leaves
   const linen = new THREE.MeshStandardMaterial({ color: 0xd9d3c4, roughness: 0.95, bumpMap: grain, bumpScale: 0.0004 });
@@ -392,6 +398,25 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
   viewScene.traverse((object) => { if (object instanceof THREE.Mesh) { object.castShadow = false; object.receiveShadow = true; object.frustumCulled = false; } });
 
   // The empty magazine that falls out at the start of a reload.
+  // your right leg, for a kick: jeans and a work boot, bent at the knee like the arms at the elbow
+  const THIGH = 0.46, SHIN = 0.44, denim = new THREE.MeshStandardMaterial({ color: '#3b3f45', roughness: 0.97, bumpMap: textile, bumpScale: 0.0008 }), hide = new THREE.MeshStandardMaterial({ color: '#4d3423', roughness: 0.82, bumpMap: gloveMap, bumpScale: 0.0003 }), rubber = new THREE.MeshStandardMaterial({ color: '#1c1a18', roughness: 0.95 });
+  const leg = new THREE.Group(), shin = new THREE.Group(), thigh = new THREE.Group(); leg.name = 'Kicking leg'; leg.visible = false; leg.add(shin, thigh); viewScene.add(leg);
+  { // each part hangs from its lower end and runs along z; the toes point along the shin's y
+    const part = (to: THREE.Group, g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); to.add(o); return o; }, along = (g: THREE.BufferGeometry) => g.rotateX(Math.PI / 2);
+    part(shin, along(tube(0.078, 0.092, 9).scale(1, SHIN - 0.1, 1)), denim, 0, 0, 0.1); part(shin, new THREE.SphereGeometry(0.092, 24, 16), denim, 0, 0, SHIN); part(thigh, along(tube(0.092, 0.115, 6).scale(1, THIGH, 1)), denim, 0, 0, 0);
+    part(shin, along(new THREE.CylinderGeometry(0.072, 0.062, 0.13, 24)), hide, 0, 0, 0.075); part(shin, along(new THREE.TorusGeometry(0.07, 0.008, 8, 28).rotateX(Math.PI / 2)), hide, 0, 0, 0.138);
+    part(shin, new RoundedBoxGeometry(0.118, 0.29, 0.09, 5, 0.04), hide, 0, 0.065, -0.012); part(shin, new RoundedBoxGeometry(0.124, 0.305, 0.03, 3, 0.012), rubber, 0, 0.066, -0.05);
+    for (let i = 0; i < 4; i++) part(shin, new THREE.BoxGeometry(0.074, 0.007, 0.007), rubber, 0, 0.074 + i * 0.024, 0.033);
+  }
+  const hip = new THREE.Vector3(), sole = new THREE.Vector3(), knee = new THREE.Vector3(), legWay = new THREE.Vector3(), legSide = new THREE.Vector3(), legUp = new THREE.Vector3(), basis = new THREE.Matrix4();
+  const kicking = (k: number | null) => {
+    const { up, out } = kickAt(k); leg.visible = up > 0.01; if (!leg.visible) return;
+    hip.set(0.11, -0.72, 0.12); sole.set(0.1 - 0.06 * out, -1.25 + 0.62 * up + 0.36 * out, -0.34 - 0.46 * out); legWay.copy(sole).sub(hip);
+    const most = THIGH + SHIN - 0.02, long = legWay.length(); if (long > most) hip.addScaledVector(legWay, 1 - most / long); // you lean back into it
+    const d = Math.min(most, long), a = (THIGH ** 2 - SHIN ** 2 + d * d) / (2 * d), bend = Math.sqrt(Math.max(0, THIGH ** 2 - a * a)); legWay.normalize(); legUp.set(0.1, 1, -0.5); legUp.addScaledVector(legWay, -legUp.dot(legWay)).normalize(); knee.copy(hip).addScaledVector(legWay, a).addScaledVector(legUp, bend);
+    const lay_ = (g: THREE.Group, from: THREE.Vector3, to: THREE.Vector3) => { legWay.copy(to).sub(from).normalize(); legSide.set(0, 1, -0.35).cross(legWay).normalize(); legUp.copy(legWay).cross(legSide); g.position.copy(from); g.quaternion.setFromRotationMatrix(basis.makeBasis(legSide, legUp, legWay)); };
+    lay_(shin, sole, knee); lay_(thigh, knee, hip);
+  };
   const droppedMagazine = magazine.clone();
   droppedMagazine.visible = false;
   viewScene.add(droppedMagazine);
@@ -413,7 +438,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
   // what the left hand can hold. The hand goes where the thing is, and its fingers close round it
   const props = new Map<string, Prop>(), propTurn = new THREE.Euler(0, 0, 0, 'XYZ'), propAt = new THREE.Vector3(), propUp = new THREE.Vector3(); let gunLight: THREE.Object3D | null = null, last = '', serving = 0, lamp = 0, bite = { up: 0, over: 0, left: 1 };
   const lay = (p: Prop, at: THREE.Vector3) => { carried.compose(at, spin.setFromEuler(propTurn), ones.setScalar(SCALE)).premultiply(viewScene.matrixWorld).premultiply(rootInverse).decompose(p.object.position, p.object.quaternion, p.object.scale); p.object.updateMatrixWorld(true); };
-  let off = 0, idle = 0, rest = 0, climbing = 0, searching = 0, mending = 0, pill = 0, look = 0, stepped = 0, jumped = 0;
+  let off = 0, guard = 0, idle = 0, rest = 0, climbing = 0, searching = 0, mending = 0, pill = 0, look = 0, stepped = 0, jumped = 0;
 
   return {
     object: viewScene,
@@ -472,7 +497,8 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
       crawl = toward(crawl, held.prone * Math.min(1, held.speed), 8);
       rise = toward(rise, held.grounded || held.climbing !== null ? 0 : clamp(fall * 0.006, -0.05, 0.04), 10); // the gun floats up as you drop
       // a hit: drawn back, thrown forward, and home again
-      const [hx, hy, hz, hPitch, hYaw, hRoll] = swingAt(held.gun, held.bash, swings.see(held.bash), held.shove), out = held.shove ? shoveAt(held.bash) : 0, striking = held.bash !== null && !shotgunHeld;
+      guard = toward(guard, held.guard && held.bash === null ? 1 : 0, 20);
+      const [hx, hy, hz, hPitch, hYaw, hRoll] = swingAt(held.gun, held.bash, swings.see(held.bash), held.off).map((v, i) => v + GUARDED[i] * guard), out = held.off === 'shove' ? shoveAt(held.bash) : 0, striking = (held.bash !== null || !!held.guard) && !shotgunHeld;
       // left alone, the gun sinks and the finger comes off the trigger; now and then you look it over
       idle = busy || flashLeft > 0 || held.running || !held.grounded || swapDip > 0.3 ? 0 : idle + frameSeconds;
       rest = toward(rest, idle > 3.5 ? 1 : 0, idle > 3.5 ? 2.2 : 14);
@@ -541,7 +567,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
       // 0 to 1: how far the left hand is off the gun
       const planted = crawl * (held.aiming ? 0 : 1), away = blade || striking ? 1 : reloading ? 0 : held.aiming ? (lamp > 0.05 ? 1 : 0) : Math.max(dash, planted, climbing, searching, mending, pill, serving > 0.1 ? 1 : 0, lamp > 0.05 ? 1 : 0, look * (shotgunHeld ? 0 : 1), swapDip > 0.35 ? 1 : 0);
       off = away > off ? Math.max(away, toward(off, away, 16)) : toward(off, away, reloading ? 30 : 13);
-      const kind: keyof typeof FREE = climbing > 0.4 || planted > 0.4 ? 'flat' : mending > 0.4 || pill > 0.4 || searching > 0.4 ? 'pinch' : held.shove && held.bash !== null ? 'flat' : dash > 0.4 || striking ? 'fist' : 'loose';
+      const kind: keyof typeof FREE = climbing > 0.4 || planted > 0.4 ? 'flat' : mending > 0.4 || pill > 0.4 || searching > 0.4 ? 'pinch' : held.off === 'shove' && held.bash !== null ? 'flat' : dash > 0.4 || striking ? 'fist' : 'loose';
       for (const id of kinds) much[id] = toward(much[id], id === kind ? 1 : 0, 14);
       // where it goes: turned as pitch, yaw and roll from palm down, fingers ahead
       let level = 0;
@@ -553,13 +579,13 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
         const a = k * Math.PI * 2 * 3.5 + 1.2; forearm.set(0, 0, 0.115).applyQuaternion(rightArm.lower.quaternion).add(rightArm.lower.position);
         wantAt.set(forearm.x - 0.085 - 0.015 * Math.cos(a), forearm.y + 0.025 + 0.05 * Math.sin(a), forearm.z - 0.03 + 0.035 * Math.cos(a)); wantTurn.set(0.1 - 0.35 * Math.sin(a), -0.75, 0.3 + 0.5 * Math.cos(a));
       } else if (what === 'pills') { const lift = smooth(clamp(k / 0.4, 0, 1)) * (1 - smooth(clamp((k - 0.68) / 0.3, 0, 1))); wantAt.set(-0.16 + 0.13 * lift, -0.34 + 0.23 * lift, -0.32 + 0.1 * lift); wantTurn.set(0.9 + 0.6 * lift, -0.5 - 0.3 * lift, 1.4 * lift); }
-      else if (held.shove && held.bash !== null) { const o = Math.max(0, out), b = Math.max(0, -out); wantAt.set(-0.2 + 0.13 * o, -0.36 + 0.24 * o + 0.06 * b, -0.3 - 0.3 * o + 0.12 * b); wantTurn.set(0.4 + 0.95 * o, -0.2, 0.5 - 0.4 * o); }
+      else if (held.off === 'shove' && held.bash !== null) { const o = Math.max(0, out), b = Math.max(0, -out); wantAt.set(-0.2 + 0.13 * o, -0.36 + 0.24 * o + 0.06 * b, -0.3 - 0.3 * o + 0.12 * b); wantTurn.set(0.4 + 0.95 * o, -0.2, 0.5 - 0.4 * o); }
       else if (striking) wantAt.set(-0.2, -0.2, -0.38), wantTurn.set(0.8, -0.45, 1.1); // up on guard
       else if (planted > 0.3) { const a = stepped * 0.9; wantAt.set(-0.19, -0.24 + 0.07 * Math.max(0, Math.cos(a)), -0.4 - 0.11 * Math.sin(a)); wantTurn.set(0.1, -0.2, 0.1); }
       else if (dash > 0.3) wantAt.set(-0.26 + 0.11 * other, -0.54 + 0.45 * other, -0.14 - 0.28 * other), wantTurn.set(0.2 + 0.85 * other, -0.15 - 0.3 * other, 1.25);
       else if (look > 0.3) wantAt.set(-0.21, -0.27, -0.33), wantTurn.set(0.35, -0.3, 0.9);
       else wantAt.set(-0.2, -0.4, -0.28), wantTurn.set(0.3, -0.2, 0.7);
-      const catching = 1 - Math.exp(-frameSeconds * (held.shove ? 45 : 20)); freeAt.lerp(wantAt, catching); freeTurn.lerp(wantTurn, catching);
+      const catching = 1 - Math.exp(-frameSeconds * (held.off ? 45 : 20)); freeAt.lerp(wantAt, catching); freeTurn.lerp(wantTurn, catching);
       if (off < 0.02) { freeAt.copy(wantAt); freeTurn.copy(wantTurn); }
       const stowed = held.climbing !== null && hung > 0.8;
       pistol.visible = !shotgunHeld && !blade && !stowed; shotgun.root.visible = shotgunHeld && !stowed;
@@ -635,8 +661,9 @@ if (tip) propAt.set(-0.2 + 0.19 * up, -0.52 + 0.44 * up, -0.36 + 0.23 * up).addS
       // Track the hand-model wrists, including reload pose changes, instead of
       // guessing sleeve attachment points and leaving gaps at the cuffs.
       const toView = (group: THREE.Group, wrist: THREE.Vector3) => { group.updateMatrix(); wrist.applyMatrix4(group.matrix).applyMatrix4(root.matrix); };
-      if (rightHand.getWrist(rightWrist)) toView(rightGroup, rightWrist); if (supportHand.getWrist(leftWrist)) toView(leftHand, leftWrist);
-      syncArm(rightArm, rightWrist, 1, 0.55 + 0.5 * mending); syncArm(leftArm, leftWrist, -1, 0.55 + 0.4 * off);
+      if (rightHand.getWrist(rightWrist)) toView(rightGroup, rightWrist); if (rightHand.getKnuckle(knuckle)) toView(rightGroup, knuckle); syncArm(rightArm, rightWrist, 1, 0.55 + 0.5 * mending, blade ? BENDS : Infinity); if (supportHand.getWrist(leftWrist)) toView(leftHand, leftWrist); if (supportHand.getKnuckle(knuckle)) toView(leftHand, knuckle);
+      syncArm(leftArm, leftWrist, -1, 0.55 + 0.4 * off);
+      kicking(held.off === 'kick' ? held.bash : null);
       viewScene.updateMatrixWorld(true);
     },
     aim: () => aim, guns,

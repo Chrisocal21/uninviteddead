@@ -157,7 +157,7 @@
    "source": "humanoid_52/hero_moves",
    "clip": "Simple_Kick",
    "from_s": 0,
-   "to_s": 1.3
+   "to_s": 1.05
   },
   "shove": {
    "source": "humanoid_28/punch_both_fists",
@@ -218,6 +218,12 @@
    "clip": "TreeChopping_Loop",
    "from_s": 0.6,
    "to_s": 1.4
+  },
+  "block": {
+   "source": "quaternius_65/library_2",
+   "clip": "Sword_Block",
+   "from_s": 0.1,
+   "to_s": 0.45
   }
  },
  "sources": {
@@ -664,6 +670,9 @@
     },
     "TreeChopping_Loop": {
      "seconds": 0.97
+    },
+    "Sword_Block": {
+     "seconds": 1.23
     }
    }
   }

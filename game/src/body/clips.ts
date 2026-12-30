@@ -5,7 +5,7 @@ export const CLIPS = [
   'sit', 'rise', // resting; `rise` backwards is sitting down on the ground
   'pick', 'plant', 'hoe', 'water', 'brow', // work
   'stance', 'hit', 'kick', 'shove', 'die', 'die_back', 'die_front', // fighting and falling
-  'jab', 'cross', 'chop', 'hack', 'cut', 'cut_back', // blows: `player/moves.ts` says when each lands
+  'jab', 'cross', 'chop', 'hack', 'cut', 'cut_back', 'block', // blows: `player/moves.ts` says when each lands
 ] as const;
 export type Clip = (typeof CLIPS)[number];
 

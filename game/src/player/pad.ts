@@ -32,8 +32,8 @@ export const moving = (h: Hands) => h.down.size > 0 || [h.move.x, h.move.y, h.lo
 /** What can be changed: what it is called, and its usual buttons. */
 type Rows = Partial<Record<Action, [string, string, string]>>;
 export const ON_FOOT = {
-  fire: ['Fire, swing', 'RT', ''], aim: ['Aim', 'LT', ''], reload: ['Reload', 'X', ''], search: ['Search, gather, cook, save, get in the truck', 'X+', ''],
-  jump: ['Jump, climb', 'A', ''], crouch: ['Crouch', 'B', ''], crawl: ['Crawl', 'B+', ''], run: ['Run', 'L3', ''], bash: ['Shove, hit with a gun', 'R3', ''],
+  fire: ['Fire, swing', 'RT', ''], aim: ['Aim, block with a blade', 'LT', ''], reload: ['Reload', 'X', ''], search: ['Search, gather, cook, save, get in the truck', 'X+', ''],
+  jump: ['Jump, climb', 'A', ''], crouch: ['Crouch', 'B', ''], crawl: ['Crawl', 'B+', ''], run: ['Run', 'L3', ''], bash: ['Shove, kick while blocking, hit with a gun', 'R3', ''],
   swap: ['Next weapon, next choice', 'Y', ''], melee: ['Knife or hatchet', 'RB', ''], heal: ['Whatever you need most', 'LB', ''],
   call: ['Call your companion or have them wait. Hold for their menu', 'Up', ''], make: ['Make, lay out, roll up a bedroll', 'Down', ''], light: ['Flashlight', 'Down+', ''], eat: ['Eat or drink', 'Left', ''], medicine: ['Use medicine', 'Right', ''], build: ['Build with your hammer', 'Right+', ''], pack: ['Look in your pack', 'View', ''],
 } as const satisfies Rows;

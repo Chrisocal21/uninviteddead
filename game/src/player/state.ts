@@ -1,5 +1,5 @@
 /** Everything there is to know about what a player is doing. Your own view is drawn from this and nothing else, so the body others see can be drawn from the same record. */
-import type { HeldId } from '../gun/rules';
+import type { HeldId, Off } from '../gun/rules';
 import type { ItemId } from '../loot/loot';
 import type { Using } from './use';
 export type PlayerState = {
@@ -8,5 +8,5 @@ export type PlayerState = {
   /** What is in their hands. */ gun: HeldId; ammo: number; aiming: boolean; /** 0 to 1 through a reload or a bash, or null. */ reload: number | null; bash: number | null; /** Shots fired so far. */ shots: number; down: boolean;
   /** Something being done with the hands, and 0 to 1 through it. */ use: { what: Using; k: number; /** What they eat or drink. */ item?: ItemId; /** Searching something that stands there, not lying at their feet. */ standing?: boolean } | null;
   /** Their flashlight is on. */ light?: boolean;
-  /** Left out when there is nothing to say. An animal in their arms; just hurt; the dead are close; talking, or being talked to. */ load?: boolean; hurt?: boolean; /** This hit is a shove with the free hand. */ shove?: boolean; /** It is a hammer they are swinging, at something they build. */ builds?: boolean; foes?: boolean; talk?: 'says' | 'hears';
+  /** Left out when there is nothing to say. An animal in their arms; just hurt; the dead are close; talking, or being talked to. */ load?: boolean; hurt?: boolean; /** This hit is with the free hand, or a foot. */ off?: Off; /** Their blade is up, against a blow. */ guard?: boolean; /** It is a hammer they are swinging, at something they build. */ builds?: boolean; foes?: boolean; talk?: 'says' | 'hears';
 };

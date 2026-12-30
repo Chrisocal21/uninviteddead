@@ -242,12 +242,15 @@ Asked for by Chris, Dec 28, 2026. H.18 and H.19 are built, the rest is not start
 - [ ] Chris has played it
 
 ### [ ] H.31 Hitting things feels right (Chris, Dec 29, 2026). Comes before the rest of H.30
-From [the free-first handoff](handoffs/UD_FREE_FIRST_ASSET_ANIMATION_HANDOFF.md). Built on `melee-moves`, about 70%.
+From [the free-first handoff](handoffs/UD_FREE_FIRST_ASSET_ANIMATION_HANDOFF.md). Built on `melee-moves`, about 85%.
 - **Built:** six free recorded blows, on both heroes and the companion, with the whole body in them. In your own view every swing winds up, goes through and comes back. The knife has three hits in turn, the hatchet two.
 - A hit sticks for a moment, and jolts the view the way it was going (not with "reduce motion" on). What is knocked back goes about a metre and reels for 0.75 s.
 - **New: shove.** The hit key with a blade out. It does 6 damage, but always knocks them back.
+- **New: block.** Hold aim with a blade out. From the front, 15% of a bite gets through, or half of a big animal's blow. The dead one reels away. Each costs 7 energy, and out of breath you cannot.
+- **New: kick.** The hit key while blocking. 18 damage, about 2 m back, 4 energy.
+- Wrists: with a blade the forearm now follows the hand, and knives sit more upright in the fist. They used to fold up to 109 degrees.
 - Rules in `gun/rules.ts`, `gun/swing.ts`, `player/moves.ts`. Tests in `tests/melee.test.ts`.
-- Not yet: blocking, kicking, bare fists, worn-out weapons, a spear or bat in the hand, the dead reeling away from the side they were hit on, a free butt stroke for the shotgun.
+- Not yet: the companion blocking or kicking, bare fists, worn-out weapons, a spear or bat in the hand, the dead reeling away from the side they were hit on, a free butt stroke for the shotgun.
 - [ ] Chris has played it, on keys and on a controller
 - [ ] Two players see each other's hits
 

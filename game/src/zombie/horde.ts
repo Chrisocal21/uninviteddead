@@ -398,6 +398,8 @@ export async function createHorde(o: HordeOptions) {
       }
       return best;
     },
+    /** Its blow was stopped: it reels off whoever stopped it. */
+    turnAway(from: Pt, by: Pt) { const one = all.find((o) => o.walker === from); if (one && one.mind.state !== 'dead') { one.mind.hurt(0, by, true); one.shoved = 0.2; one.by = { x: by.x, z: by.z }; } },
     /** True if that was the end of it. */
     hurt({ one, head }: { one: One; head: boolean }, damage: number, by: Pt, blow: Blow | null = null, shove = false): boolean {
       const end = one.mind.hurt(damage * (head ? HEADSHOT : 1), by, shove);

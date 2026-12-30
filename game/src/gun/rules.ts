@@ -29,9 +29,18 @@ export const SWAP = 0.4;
 export const BASH: Swing = { seconds: 0.62, lands: 0.2, reach: 1.9, damage: 35, push: 2.8, shove: true };
 /** With a blade in one hand the other shoves them off you: it hardly hurts, but it buys you room. */
 export const SHOVE: Swing = { seconds: 0.6, lands: 0.15, reach: 1.7, damage: 6, push: 3.4, shove: true };
+/** From behind a raised blade: slower and it takes more out of you, but it sends them right back. */
+export const KICK: Swing = { seconds: 0.85, lands: 0.27, reach: 2, damage: 18, push: 6, shove: true };
+/** Hits that do not use what is in your hand. */
+export type Off = 'shove' | 'kick';
+export const OFF: Record<Off, Swing> = { shove: SHOVE, kick: KICK };
+/** A blade held up. `takes`: how much of a blow still gets through, or of a big animal's. `costs`: energy for each. `wide`: how far to each side it helps (radians). */
+export const GUARD = { takes: 0.15, beast: 0.5, costs: 7, wide: 1.2 };
+/** Is a blow from there one you can stop, facing this way? */
+export function stops(me: { x: number; z: number; yaw: number }, from: { x: number; z: number }): boolean { const x = from.x - me.x, z = from.z - me.z, d = Math.hypot(x, z); return d < 1e-3 || (-Math.sin(me.yaw) * x - Math.cos(me.yaw) * z) / d > Math.cos(GUARD.wide); }
 export const swingOf = (id: HeldId): Swing => (isGun(id) ? BASH : MELEE[id]);
 
-export type Wants = { /** The trigger was pressed since last time. */ fire?: boolean; reload?: boolean; swap?: boolean; /** This one. `melee`: what you hit with, or the next of them. */ pick?: GunId | 'melee' | null; bash?: boolean };
+export type Wants = { /** The trigger was pressed since last time. */ fire?: boolean; reload?: boolean; swap?: boolean; /** This one. `melee`: what you hit with, or the next of them. */ pick?: GunId | 'melee' | null; bash?: boolean; /** The blade is held up. */ guard?: boolean };
 export type Happened = 'shot' | 'dry' | 'reload' | 'loaded' | 'swap' | 'swing' | 'bash';
 
 /** Half the angle a shot can stray by (radians). From the hip it depends on how you move; at your eye, hardly at all. */
@@ -46,7 +55,7 @@ export class Arms {
   shots = 0;
   readonly ammo: Record<GunId, number>;
   private cool = 0; private left = 0; private swing = 0; private landed = false; private stuck = 0;
-  /** This hit is a shove with the free hand. */ shoving = false;
+  /** This hit is with the free hand, or a foot. */ off: Off | null = null;
   /** `spare`: rounds carried beyond what is loaded. `blades`: what there is to hit with. */
   constructor(readonly spare: Record<GunId, number>, private blades: () => MeleeId[] = () => []) { this.ammo = { pistol: GUNS.pistol.magazine, shotgun: GUNS.shotgun.magazine }; }
 
@@ -60,7 +69,7 @@ export class Arms {
   }
 
   /** What this hit does. */
-  get hit(): Swing { return this.shoving ? SHOVE : swingOf(this.id); }
+  get hit(): Swing { return this.off ? OFF[this.off] : swingOf(this.id); }
   /** 0 to 1 through a hit, or null. */
   get bashing(): number | null { return this.swing > 0 ? 1 - this.swing / this.hit.seconds : null; }
   /** It met something: it stays there this long (s) before it goes on. */
@@ -83,7 +92,7 @@ export class Arms {
       if (!this.landed && this.swing <= hit.seconds - hit.lands) { this.landed = true; out.push('bash'); }
       if (this.swing > 0) return out; // both hands are busy
     }
-    if (w.bash || (w.fire && !isGun(id) && this.cool <= 0)) { this.left = 0; this.shoving = !!w.bash && !isGun(id); this.swing = this.hit.seconds; this.landed = false; this.stuck = 0; return [...out, 'swing']; } // so does this
+    if (w.bash || (w.fire && !isGun(id) && this.cool <= 0)) { this.left = 0; this.off = !w.bash || isGun(id) ? null : w.guard ? 'kick' : 'shove'; this.swing = this.hit.seconds; this.landed = false; this.stuck = 0; return [...out, 'swing']; } // so does this
     const other = this.other(w);
     if (other !== id) { // this drops a reload half done
       this.id = other;

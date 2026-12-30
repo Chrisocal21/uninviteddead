@@ -8,9 +8,9 @@ import type { MeleeId } from './rules';
 
 /** `at`: where the palm goes on the model, along it and up it (m). `slope`: how far its handle leans. `tip`: how far forward it is held. `half`: half the handle, across and front to back. */
 const FIT: Record<MeleeId, { file: string; at: [number, number]; slope: number; tip: number; half: [number, number] }> = {
-  hunting: { file: 'hunting_knife', at: [0.055, 0.025], slope: 0, tip: -0.95, half: [0.011, 0.018] },
-  stone: { file: 'stone_knife', at: [0.06, 0.053], slope: 0.17, tip: -0.95, half: [0.017, 0.019] },
-  hatchet: { file: 'hatchet', at: [0.13, 0.073], slope: -0.216, tip: -0.35, half: [0.016, 0.026] },
+  hunting: { file: 'hunting_knife', at: [0.055, 0.025], slope: 0, tip: -0.45, half: [0.011, 0.018] },
+  stone: { file: 'stone_knife', at: [0.06, 0.053], slope: 0.17, tip: -0.45, half: [0.017, 0.019] },
+  hatchet: { file: 'hatchet', at: [0.13, 0.073], slope: -0.216, tip: -0.2, half: [0.016, 0.026] },
 };
 export type Blade = { object: THREE.Group; hold: Hold };
 export async function loadBlades(): Promise<Record<MeleeId, Blade>> {

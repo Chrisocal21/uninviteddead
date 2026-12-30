@@ -7,7 +7,7 @@ import { createGarden } from './farm/gardenView';
 import { HERDS, Herds, ROCKPORT_HERDS } from './animals/herds';
 import { createAnimals } from './animals/animalView';
 import { NATURE } from './animals/kinds';
-import { FOUL, ILL, LEAP, MORNING, MOST, Needs, SWUNG, crowdOn, isNight, runners, sleepy } from './life/needs';
+import { FOUL, ILL, KICKED, LEAP, MORNING, MOST, Needs, SWUNG, crowdOn, isNight, runners, sleepy } from './life/needs';
 import { BY_HAND, BY_HATCHET, FIBER, GROWS, canMake, facing, lay, make, makings, rollBy, undergrowth, type Roll } from './camp/bedroll';
 import { CANS_NEED, FIRE_NEEDS, Trips, feed, fireBy, has, hungry, kindle, left as hoursOf, lit as burns, pay, pit, soFar, strung, type Fire } from './camp/camping';
 import { createCamping } from './camp/campingView';
@@ -55,7 +55,7 @@ import { createLoadingBar } from './loadingBar';
 import { cast, scatter, type Solid, type Vec, type World } from './gun/cast';
 import { createEffects } from './gun/effects';
 import { loadBlades } from './gun/blades';
-import { Arms, GUNS, HELD_IDS, MELEE, isGun, strayOf, type GunId, type HeldId } from './gun/rules';
+import { Arms, GUARD, GUNS, HELD_IDS, stops, MELEE, isGun, strayOf, type GunId, type HeldId } from './gun/rules';
 import { createGunSounds } from './gun/sounds';
 import { Swings, catchOf, swingAt, wayOf, type Way as Blow } from './gun/swing';
 import { createViewmodel } from './gun/viewmodel';
@@ -290,7 +290,8 @@ async function main() {
   type Ride = { t: Truck; drive: Drive; engine: boolean; wiring: Wiring | null; turned: { yaw: number; pitch: number }; /** How far your head is down at the wires, 0 to 1. */ bent: number; /** Until the door shuts, and how long the keys are still shown for (s). */ door: number; shown: number; /** How far off it is heard now (m). */ loud: number; fright: number };
   let ride: Ride | null = null, stopping = false; const lights = new Lights();
   restand();
-  const wants = { fire: false, reload: false, swap: false, bash: false, pick: null as GunId | 'melee' | null, aim: false }, nothing = () => { wants.fire = wants.reload = wants.swap = wants.bash = false; wants.pick = null; }, ahead = new Vector3(), from = new Vector3(), side = new Vector3(), brass = new Vector3();
+  let guarding = false;
+  const wants = { guard: false, fire: false, reload: false, swap: false, bash: false, pick: null as GunId | 'melee' | null, aim: false }, nothing = () => { wants.fire = wants.reload = wants.swap = wants.bash = false; wants.pick = null; }, ahead = new Vector3(), from = new Vector3(), side = new Vector3(), brass = new Vector3();
   const dust = createDust(), outside = new Outside(); /** You like to see it from outside; the wires you always see from the seat. */ let outer = false;
   const out = () => outer && ride !== null && ride.wiring === null;
   scene.add(gun.object, effects.object, dust.object);
@@ -1051,6 +1052,12 @@ async function main() {
   /** You died in this horde, so it does not count. */
   let fell_ = false;
   let health = saved?.health ?? 100, calm = 0, down = 0, shotNow = false;
+  /** Behind a raised blade most of a blow stays out, while you have the strength. */
+  const blocked = (from: Pt, bite: number, end: string): boolean => {
+    if (!guarding || !stops(player, from)) return false;
+    needs.spend(GUARD.costs); if (!tools.safe && !asleep) { health -= bite; calm = 0; } sounds.knock(); sounds.thump(); shake(0.4, 0.3, 120); if (!steady.matches) feel.jolt(-0.03, (Math.random() - 0.5) * 0.05, (Math.random() - 0.5) * 0.04);
+    if (health <= 0 && !down) { down = 3; sign(end); } return true;
+  };
   const struck = (bite: number, end: string) => { if (asleep || tools.safe) return; using.stop(); closeFit(); ride?.wiring?.stop(); health -= bite; calm = 0; sounds.thump(); shake(0.75, 0.5, 200); feel.kick(-0.07, (Math.random() - 0.5) * 0.16); if (health <= 0 && !down) { down = 3; sign(end); } };
   const you: You = { x: 0, y: 0, z: 0, eye: camera.position, facing: ahead, loud: 0, down: false };
   const standing = () => horde.all.filter((k) => k.here && k.mind.state !== 'dead').length;
@@ -1065,7 +1072,7 @@ async function main() {
    
     fits: (x, z) => (isNight(land.clock.hour) || PLOTS.some((q) => Math.hypot(q.p[0].x - x, q.p[0].z - z) < 38)) && !built!.stand.covers(x, z) && route.open(Math.floor((x + 800) * 2), Math.floor((z + 800) * 2)),
     short: () => pack.short(arms.ammo.pistol + arms.ammo.shotgun * 4),
-    bitten: (_, mate) => { if (mate) { if (friend.mind.hurt(biteFor(hard()))) say2(`${NAME} is down. Help them up`); return; } if (!ride || Math.abs(ride.drive.speed) < 3) struck(biteFor(hard()), 'They got you'); }, // through the window, if you let them
+    bitten: (from, mate) => { if (mate) { if (friend.mind.hurt(biteFor(hard()))) say2(`${NAME} is down. Help them up`); return; } const bite = biteFor(hard()); if (!ride && blocked(from, bite * GUARD.takes, 'They got you')) return horde.turnAway(from, player); if (!ride || Math.abs(ride.drive.speed) < 3) struck(bite, 'They got you'); }, // through the window, if you let them
     groan: (at) => { const d = Math.hypot(at.x - player.x, at.z - player.z); if (d < 45) sounds.groan(0.55 * (1 - d / 45) ** 2); },
   });
   scene.add(horde.object);
@@ -1158,7 +1165,7 @@ async function main() {
     if (down && ride) getOut(true);
     if (shotNow) herds.scare(player, 90);
     herds.update(dt, land.clock.hour, player, fly || down || tools.unseen ? null : { x: player.x, z: player.z, crouching: player.crouched > 0.5 || player.prone > 0.5, running: player.running, moving: player.speed > 0.3 });
-    for (const { what, at, bite } of herds.told) { const far = Math.hypot(at.x - player.x, at.z - player.z); if (what === 'hit') struck(bite * hard().bite, `The ${NATURE[at.kind].name} got you`); else if (far < 95) sounds.groan((what === 'huff' ? 0.35 : 1) * (1 - far / 95) ** 2); }
+    for (const { what, at, bite } of herds.told) { const far = Math.hypot(at.x - player.x, at.z - player.z); if (what === 'hit' && blocked(at, bite * hard().bite * GUARD.beast, `The ${NATURE[at.kind].name} got you`)) continue; else if (what === 'hit') struck(bite * hard().bite, `The ${NATURE[at.kind].name} got you`); else if (far < 95) sounds.groan((what === 'huff' ? 0.35 : 1) * (1 - far / 95) ** 2); }
     sleeping(dt);
     shotNow = false;
     if (tools.safe) { health = needs.food = needs.water = needs.energy = 100; needs.winded = false; }
@@ -1194,15 +1201,15 @@ async function main() {
     feel.kick(stats.kick * 1.1 * soft, (Math.random() - 0.5) * stats.kick * 0.6);
   };
   const strayNow = () => strayOf(GUNS[isGun(arms.id) ? arms.id : 'pistol'], { aim: gun.aim(), speed: player.speed, grounded: player.grounded, crouched: player.crouched, prone: player.prone, heat: feel.heat });
-  const blows = new Swings(), JOLT: Record<Blow, [number, number, number]> = { whip: [-0.016, 0.014, 0.012], butt: [-0.008, 0.024, 0.014], chop: [-0.03, 0.006, 0.01], hack: [-0.012, 0.024, 0.02], cut: [-0.005, 0.016, 0.012], cut_back: [-0.005, -0.016, -0.012], stab: [0.014, 0.004, 0.004], shove: [0.01, -0.006, -0.006] };
+  const blows = new Swings(), JOLT: Record<Blow, [number, number, number]> = { whip: [-0.016, 0.014, 0.012], butt: [-0.008, 0.024, 0.014], chop: [-0.03, 0.006, 0.01], hack: [-0.012, 0.024, 0.02], cut: [-0.005, 0.016, 0.012], cut_back: [-0.005, -0.016, -0.012], stab: [0.014, 0.004, 0.004], shove: [0.01, -0.006, -0.006], kick: [0.026, 0.008, 0.008] };
   /** What you swung lands: on whoever is in front of you, or on the wall. */
   const strike = () => {
-    const { reach, damage, push, shove } = arms.hit, way = wayOf(arms.id, blows.n, arms.shoving), blunt = isGun(arms.id) || arms.shoving, them = horde.near(camera.position, ahead, reach), wild = them ? null : herds.hit(camera.position, ahead, reach + 0.3);
+    const { reach, damage, push, shove } = arms.hit, way = wayOf(arms.id, blows.n, arms.off), blunt = isGun(arms.id) || arms.off, them = horde.near(camera.position, ahead, reach), wild = them ? null : herds.hit(camera.position, ahead, reach + 0.3);
     /** It meets something: the blow stays there a moment, and you feel it the way it was going. */
     const met = (end = false, hard = 1) => { arms.catch(catchOf(way, end)); if (!steady.matches) feel.jolt(...(JOLT[way].map((v) => v * hard) as [number, number, number])); };
-    if (!wild && !them && !arms.shoving && hew()) return met();
+    if (!wild && !them && !arms.off && hew()) return met();
     if (wild) { herds.strike(wild.animal, damage, player); effects.body(camera.position.clone().addScaledVector(ahead, wild.distance)); sounds[blunt ? 'thump' : 'cut'](); met(); }
-    else if (them) { const w = them.one.head, end = horde.hurt(them, damage, you, { at: { x: w.x, y: w.y - 0.15, z: w.z }, d: { x: ahead.x, y: 0.1, z: ahead.z }, push }, shove); if (!arms.shoving) effects.body({ x: camera.position.x + ahead.x * 0.9, y: camera.position.y + ahead.y * 0.9 - 0.1, z: camera.position.z + ahead.z * 0.9 }); sounds[blunt ? 'thump' : 'cut'](); met(end, end ? 1.35 : 1); }
+    else if (them) { const w = them.one.head, end = horde.hurt(them, damage, you, { at: { x: w.x, y: w.y - 0.15, z: w.z }, d: { x: ahead.x, y: 0.1, z: ahead.z }, push }, shove); if (!arms.off) effects.body({ x: camera.position.x + ahead.x * 0.9, y: camera.position.y + ahead.y * 0.9 - 0.1, z: camera.position.z + ahead.z * 0.9 }); sounds[blunt ? 'thump' : 'cut'](); met(end, end ? 1.35 : 1); }
     else if (((pane) => { if (pane) smash(pane); return pane; })(ways.find((w) => w.glass && meets(w, camera.position, ahead) < 1.4))) met();
     else if (((g) => { if (g) smashKit(g); return g; })(panes(built!.all, camera.position, ahead, 1.4).find((g) => g.t < (cast(camera.position, ahead, 1.4, world)?.distance ?? 9)))) met();
     else if (cast(camera.position, ahead, 1.3, world)) { sounds.knock(); met(false, 0.8); }
@@ -1238,11 +1245,12 @@ async function main() {
     wants.fire = early > 0 && (blade ? arms.bashing === null : up >= 1 && tucked <= 0.75); // a gun not while running, nor with the muzzle against a wall
     if (wants.fire || (!blade && arms.bashing !== null)) early = 0;
     if (player.climbing !== null) nothing();
-    const turned_ = swingAt(arms.id, arms.bashing, blows.see(arms.bashing), arms.shoving), much = steady.matches ? 0 : 1; // the view goes a little with it
+    guarding = wants.aim && blade && !down && !busy && !needs.winded && arms.bashing === null; wants.guard = guarding;
+    const turned_ = swingAt(arms.id, arms.bashing, blows.see(arms.bashing), arms.off), much = steady.matches ? 0 : 1; // the view goes a little with it
     feel.swing[0] = turned_[3] * 0.018 * much; feel.swing[1] = turned_[5] * 0.016 * much; feel.swing[2] = turned_[5] * 0.022 * much;
     for (const what of arms.update(dt, wants)) {
       if (what === 'shot') { sounds[arms.id === 'pistol' ? 'shot' : 'shotgun'](); fire(); }
-      if (what === 'swing') { sounds.swing(); needs.spend(SWUNG); }
+      if (what === 'swing') { sounds.swing(); needs.spend(arms.off === 'kick' ? KICKED : SWUNG); }
       if (what === 'bash') strike();
       if (what === 'dry') { sounds.dryClick(); if (isGun(arms.id) && !arms.spare[arms.id]) say2(arms.ammo.pistol + arms.spare.pistol + arms.ammo.shotgun + arms.spare.shotgun ? 'Empty. Try the other gun' : `Out of rounds. ${keyFor('bash')} to hit`); }
       if (what === 'reload') sounds.reloadOut();
@@ -1251,7 +1259,7 @@ async function main() {
     nothing();
     me = {
       x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch, speed: player.speed, grounded: player.grounded, running: player.running, crouched: player.crouched, prone: player.prone, lean: player.lean, climbing: player.climbing,
-      gun: arms.id, ammo: isGun(arms.id) ? arms.ammo[arms.id] : 0, aiming, reload: arms.reloading, bash: arms.bashing, shots: arms.shots, down: down > 0, use: using.now && remedy && (using.now.what === 'eat' || using.now.what === 'drink') ? { ...using.now, item: remedy } : using.now, light: torch.on, ...(carry ? { load: true } : {}), ...(arms.shoving && arms.bashing !== null ? { shove: true } : {}), ...(calm < 0.3 && health < 100 ? { hurt: true } : {}),
+      gun: arms.id, ammo: isGun(arms.id) ? arms.ammo[arms.id] : 0, aiming, reload: arms.reloading, bash: arms.bashing, shots: arms.shots, down: down > 0, use: using.now && remedy && (using.now.what === 'eat' || using.now.what === 'drink') ? { ...using.now, item: remedy } : using.now, light: torch.on, ...(carry ? { load: true } : {}), ...(arms.off && arms.bashing !== null ? { off: arms.off } : {}), ...(guarding ? { guard: true } : {}), ...(calm < 0.3 && health < 100 ? { hurt: true } : {}),
     };
     gun.update(me, tucked, camera, dt);
     effects.update(dt);

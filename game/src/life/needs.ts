@@ -2,7 +2,7 @@
 /** Hours from full to empty. */
 export const FED = 30, WATERED = 20;
 /** Energy: seconds of running from full to nothing, and of rest from nothing to full (Least Concern's). A jump or a climb, and a swing, cost this much. */
-export const RUNS = 170, RESTS = 420, LEAP = 2.5, SWUNG = 1.5;
+export const RUNS = 170, RESTS = 420, LEAP = 2.5, SWUNG = 1.5, KICKED = 4;
 /** Out of breath, you cannot run again until you have this much back. */
 export const BREATH = 6;
 /** Asleep you need this much of what you need awake. */

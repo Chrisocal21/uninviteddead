@@ -17,7 +17,7 @@ import { Walker, type Ground } from './walker';
 
 const TALL = 1.8, UP = new THREE.Vector3(0, 1, 0);
 type V3 = [number, number, number];
-const BLADE: { right: [V3, V3]; left: [V3, V3] } = { right: [[0.02, 0.045, 0.075], [-0.05, -0.55, -0.85]], left: [[-0.4, 0, 0], [0, 0, -1]] };
+const BLADE: { right: [V3, V3]; left: [V3, V3] } = { right: [[0.02, 0.045, 0.075], [-0.05, -0.35, -0.94]], left: [[-0.4, 0, 0], [0, 0, -1]] };
 /** In the gun's own frame (it points down -z): each wrist, and which way the hand lies from it. */
 const HOLD: Record<HeldId, { right: [V3, V3]; left: [V3, V3] }> = {
   pistol: { right: [[0.012, -0.045, 0.14], [-0.05, 0.05, -1]], left: [[-0.05, -0.065, 0.115], [0.4, 0.05, -0.9]] },
@@ -30,7 +30,7 @@ const AIMED: Record<HeldId, V3> = { pistol: [0.5, 0.02, 0.1], shotgun: [0.3, 0.0
 const ease = (v: number) => { const k = Math.min(1, Math.max(0, v)); return k * k * (3 - 2 * k); };
 
 /** These play through and stop. */
-const ONCE = new Set<Clip>(['hit', 'pick', 'vault', 'look']);
+const ONCE = new Set<Clip>(['block', 'hit', 'pick', 'vault', 'look']);
 const BACK: Bone[] = ['Spine', 'Spine1', 'Spine2', 'Neck', 'Head'], ARM = { left: ['LeftArm', 'LeftForeArm', 'LeftHand'], right: ['RightArm', 'RightForeArm', 'RightHand'] } as Record<'left' | 'right', Bone[]>;
 
 export type Stride = { /** Ahead of the hips, the way they are going (m). */ ahead: number; up: number; down: boolean };
@@ -117,11 +117,11 @@ export class Figure {
     const had = this.shown?.move, want = (this.shown = moveFor(s, { speed, still: this.still, vault: !!this.over, hurt: this.flinch > 0, ...(this.way ? { way: this.way } : {}) })), move: Move | null = want?.move ?? null, blow = want?.blow && this.way ? BLOWS[this.way] : null;
     if (blow && this.began) mover.start(blow.move, 0.07);
     else if (blow) { /* on it already */ }
-    else if (move && (move !== mover.now || (ONCE.has(move) && had !== move))) mover.start(move, move === 'vault' || move === 'hit' ? 0.12 : 0.4);
+    else if (move && (move !== mover.now || (ONCE.has(move) && had !== move))) mover.start(move, move === 'block' ? 0.1 : move === 'vault' || move === 'hit' ? 0.12 : 0.4);
     else if (move && share.back === 0) mover.start(move); // it had faded away: from the beginning
-    mover.play(dt, mover.now === 'look' ? GLANCE.rate : mover.now === 'carry' ? Math.min(1.4, speed) : mover.now === 'pick' ? 1.4 : 1, mover.now === 'vault' && this.over ? this.over.t : blow ? blowAt(s.bash!, timesOf(s.gun, s.shove), blow.lands, mover.long(blow.move)) : null, !!mover.now && ONCE.has(mover.now), want?.quiet && !isGun(s.gun) ? want.quiet : null);
-    const fast = blow ? 30 : move === 'vault' || move === 'hit' ? 22 : 8, hands = s.bash !== null || s.aiming || s.reload !== null ? 26 : fast;
-    share.back = near(share.back, want ? 1 : 0, want ? fast : 9); share.legs = near(share.legs, Number(want?.legs ?? 0), speed > 1 ? Math.max(12, fast) : fast); share.left = near(share.left, want?.left ? 1 : 0, hands); share.right = near(share.right, want?.right ? 1 : 0, hands); share.fist = near(share.fist, blow && want!.right ? 1 : 0, blow ? 30 : 12);
+    mover.play(dt, mover.now === 'look' ? GLANCE.rate : mover.now === 'carry' ? Math.min(1.4, speed) : mover.now === 'pick' ? 1.4 : 1, mover.now === 'vault' && this.over ? this.over.t : blow ? blowAt(s.bash!, timesOf(s.gun, s.off), blow.lands, mover.long(blow.move), blow.from) : null, !!mover.now && ONCE.has(mover.now), want?.quiet && !isGun(s.gun) ? want.quiet : null);
+    const fast = blow || move === 'block' ? 30 : move === 'vault' || move === 'hit' ? 22 : 8, hands = s.bash !== null || s.aiming || s.reload !== null ? 26 : fast;
+    share.back = near(share.back, want ? 1 : 0, want ? fast : 9); share.legs = near(share.legs, Number(want?.legs ?? 0), speed > 1 ? Math.max(12, fast) : fast); share.left = near(share.left, want?.left ? 1 : 0, hands); share.right = near(share.right, want?.right ? 1 : 0, hands); share.fist = near(share.fist, want?.blow && want.right ? 1 : 0, want?.blow ? 30 : 12);
   }
 
   update(s: PlayerState, dt: number) {
@@ -144,7 +144,7 @@ export class Figure {
     this.aim = near(this.aim, s.aiming ? 1 : 0, 14); this.sprint = near(this.sprint, s.running && s.reload === null && s.bash === null ? 1 : 0, 10);
     if (this.shots >= 0 && s.shots > this.shots) this.recoil = 1;
     this.shots = s.shots; this.recoil *= Math.exp(-dt * 13);
-    const nth = this.swings.see(s.bash); this.began = nth !== this.nth; this.nth = nth; this.way = s.bash === null ? null : wayOf(s.gun, nth, s.shove);
+    const nth = this.swings.see(s.bash); this.began = nth !== this.nth; this.nth = nth; this.way = s.bash === null ? null : wayOf(s.gun, nth, s.off);
     this.choose(s, speed, dt); const { mover, share } = this;
     const round = p > 0.5 ? 0.9 : roundOf(speed, c);
     this.round += (speed * dt) / round;
@@ -201,7 +201,7 @@ export class Figure {
     }
 
     // the gun, and the arms to it
-    const where = lightIn(s), hold = this.hold, g = s.gun, gunned = isGun(g), [hx, hy, hz, hPitch, hYaw, hRoll] = swingAt(s.builds ? 'hatchet' : g, s.bash, this.nth, s.shove), load = s.reload === null ? 0 : Math.sin(Math.PI * Math.min(1, s.reload)), run = this.sprint * (1 - p);
+    const where = lightIn(s), hold = this.hold, g = s.gun, gunned = isGun(g), [hx, hy, hz, hPitch, hYaw, hRoll] = swingAt(s.builds ? 'hatchet' : g, s.bash, this.nth, s.off), load = s.reload === null ? 0 : Math.sin(Math.PI * Math.min(1, s.reload)), run = this.sprint * (1 - p);
     const at = [0, 1, 2].map((i) => READY[g][i] + (AIMED[g][i] - READY[g][i]) * Math.max(this.aim, p * 0.6)).map((a, i) => a + (RUNNING[i] - a) * run);
     hold.visible = (s.climbing === null || !!this.over) && !(this.shown?.away && share.right > 0.5);
     for (const id in this.guns) this.guns[id as HeldId].visible = id === g;
@@ -234,7 +234,7 @@ export class Figure {
     if (clip && (share.left || share.right)) { // what is in the right hand stays in it
       const hand = rig.bones.RightHand, was = hand.getWorldQuaternion(new THREE.Quaternion()).invert(), at = rig.at('RightHand', new THREE.Vector3()), lies = was.clone().multiply(aimed), from = spot.clone().sub(at).applyQuaternion(was);
       if (share.fist > 0) { // in a blow the fist keeps hold of it as a fist does, however the arm turns
-        if (this.way) this.tip = BLOWS[this.way].tip;
+        this.tip = this.way ? BLOWS[this.way].tip : s.guard ? -0.1 : this.tip;
         const [wrist, along] = HOLD[g].right, set = (d: THREE.Vector3, up: THREE.Vector3) => { d.normalize(); up.addScaledVector(d, -up.dot(d)).normalize(); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(up.clone().cross(d), up, d)); };
         const held = set(rig.at('RightHandMiddle4', new THREE.Vector3()).sub(at).applyQuaternion(was), this.thumb.clone()).multiply(set(new THREE.Vector3(...along), new THREE.Vector3(0, 1, 0)).invert()); if (!gunned) held.multiply(q.setFromAxisAngle(new THREE.Vector3(1, 0, 0), -this.tip));
         lies.slerp(held, share.fist); from.lerp(new THREE.Vector3(...wrist).negate().applyQuaternion(lies), share.fist);

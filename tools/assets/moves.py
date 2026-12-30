@@ -22,10 +22,10 @@ MOVES = {
     # work
     'pick': ('farmhand', 'pick', 15, 0.2, 3.4, True, 0), 'plant': ('farmhand', 'plant', 12, 0, 0, True, 0), 'hoe': ('farmhand', 'hoe', 15, 0, 0, True, 0), 'water': ('farmhand', 'water', 12, 0, 0, True, 0), 'brow': ('farmhand', 'brow', 12, 0, 0, True, 0),
     # fighting and falling
-    'stance': ('hero', 'Combat_Stance', 12, 0, 1.66, True, 0), 'hit': ('hit', 'Hit_Reaction', 24, 0, 0.8, False, 0), 'kick': ('hero', 'Simple_Kick', 20, 0, 1.3, False, 0), 'shove': ('punch', None, 20, 0, 0, True, 0),
+    'stance': ('hero', 'Combat_Stance', 12, 0, 1.66, True, 0), 'hit': ('hit', 'Hit_Reaction', 24, 0, 0.8, False, 0), 'kick': ('hero', 'Simple_Kick', 20, 0, 1.05, False, 0), 'shove': ('punch', None, 20, 0, 0, True, 0),
     # blows. When each lands is in `game/src/player/moves.ts`
     'jab': ('free1', 'Punch_Jab', 30, 0.1, 0.8, True, 0), 'cross': ('free1', 'Punch_Cross', 30, 0.13, 0.9, True, 0), 'chop': ('free1', 'Sword_Attack', 30, 0.1, 1.2, True, 0),
-    'cut': ('free2', 'Sword_Regular_A', 30, 0.07, 0.43, True, 0), 'cut_back': ('free2', 'Sword_Regular_B', 30, 0, 0.53, True, 0), 'hack': ('free2', 'TreeChopping_Loop', 30, 0.6, 1.4, True, 0),
+    'cut': ('free2', 'Sword_Regular_A', 30, 0.07, 0.43, True, 0), 'cut_back': ('free2', 'Sword_Regular_B', 30, 0, 0.53, True, 0), 'block': ('free2', 'Sword_Block', 30, 0.1, 0.45, True, 0), 'hack': ('free2', 'TreeChopping_Loop', 30, 0.6, 1.4, True, 0),
     'die': ('hero', 'Dead', 20, 0.8, 0, False, 0), 'die_back': ('back', None, 15, 0, 0, False, 0), 'die_front': ('front', None, 15, 0, 0, False, 0),
 }
 BONES = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head'] + [s + b for s in ('Left', 'Right') for b in ('Shoulder', 'Arm', 'ForeArm', 'Hand', 'UpLeg', 'Leg', 'Foot', 'ToeBase')]
