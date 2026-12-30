@@ -86,11 +86,14 @@ That is all rooms together. Enough for Chris and his friends, not for a crowd. T
 
 **From now on, at no extra cost:** new rules stay pure functions with the player handed in. Chance is rolled in one place, not in the drawing. New things in the save say whether they belong to the world or to a player.
 
+## Decided
+
+- **What a friend finds stays in the world they found it in (Chris, Dec 30, 2026).** They cannot take it home into their own game. So the host's save keeps each friend's pack, weapons and health, and gives them back when that friend joins again. That needs a way to know a friend the second time: an id kept in their browser is enough to start with.
+
 ## For Chris to decide
 
 | # | Question | Lean |
 |---|---|---|
-| T1 | What a friend finds in your world: does it stay there for next time, or do they take it home into their own game? | It stays in your world. Fair, and nobody can bring in a full pack |
 | T2 | A small server of our own on Cloudflare? RULES.md says no servers so far | Yes, only as a relay |
 | T3 | Can friends hurt each other? | No |
 | T4 | The host leaves: does it end for everybody? | Yes, saved first |
