@@ -10,10 +10,10 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ### The pistol, before and after
 
-![Left: as it was this morning. Right: a smaller slide in dark worn steel. The model on a plain background, not in the game.](2026-12-30/1110-pistol-before-after.jpg)
+![Left: as it was this morning. Right: a smaller slide in dark worn steel. The model on a plain background, not in the game.](2026-12-30/1100-pistol-before-after.jpg)
 
 Left: as it was this morning. Right: a smaller slide in dark worn steel. The model on a plain background, not in the game.  
-*11:10 AM, step 3b, Show off. File: `docs/pictures/2026-12-30/1110-pistol-before-after.jpg`*
+*11:00 AM, step 3b, Show off. File: `docs/pictures/2026-12-30/1100-pistol-before-after.jpg`*
 
 ### The map
 
