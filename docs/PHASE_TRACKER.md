@@ -18,7 +18,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 He asked for this list so the work can go on without him. It counts as his go: do not wait for him to try the game or to say yes to a step. Work down it in order, and change the State column with every push, so he can see from anywhere how far it is.
 
-**What is happening right now** is in [DAY_LOG.md](DAY_LOG.md), written while it happens.
+**What is happening right now** is in [DAY_LOG.md](DAY_LOG.md), written while it happens. Pictures from the game that go with it are in [pictures](pictures/README.md).
 
 | Step | What | Starts at the latest | State |
 |---|---|---|---|
