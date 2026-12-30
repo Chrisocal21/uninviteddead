@@ -24,7 +24,7 @@ const SPAN: Record<(typeof PHOTOS)[number], number> = {
 };
 /** `span`: metres across one repeat, when it is not the usual. */
 export type Look = { layer: Layer; tint?: [number, number, number]; rough?: number; span?: number };
-type V = [number, number, number];
+export type V = [number, number, number];
 /** Something with a shape and pictures of its own: `n` corners as parts of its box (`lo`, and `by` for each of 65535 steps), which sheet each is on, and how much of the sky it sees (255: all of it). */
 export type Shape = { n: number; pos: Uint16Array; uv: Uint16Array; idx: Uint16Array; nor: Int8Array; sheet: Uint8Array; shade: Uint8Array; lo: V; by: V };
 /** Which photo a kind is, and the color it is washed in. */
