@@ -14,6 +14,9 @@ const row = (n: ThingName) => listed.things[n] as unknown as Row;
 /** How wide, how high and how deep it is (m). Its front is +z. */
 export const sizeOf = (n: ThingName): [number, number, number] => { const [, , , x0, y0, z0, x1, y1, z1] = row(n); return [x1 - x0, y1 - y0, z1 - z0]; };
 
+/** From where to where it is, round its own middle or foot (m). */
+export const spanOf = (n: ThingName) => { const [, , , x0, y0, z0, x1, y1, z1] = row(n); return { x0, x1, y0, y1, z0, z1 }; };
+
 /** Takes the file apart. */
 export function thingsIn(file: ArrayBuffer): Shapes {
   const all = new Map<ThingName, Shape>();

@@ -3,7 +3,7 @@ import { Box3, DirectionalLight, Group, HemisphereLight, Mesh, OrthographicCamer
 import { snap } from '../hud/snap';
 
 /** Its name, and how to make it when it is wanted. `flat`: it fills its square to the edge. */
-export type Shot = { key: string; make(): Object3D; flat?: boolean };
+export type Shot = { key: string; make(): Object3D; flat?: boolean; /** How strong the light is on it, against the usual. */ lit?: number };
 /** How big one is (pixels), and how many are taken together. */
 const SMALL = 160, BIG = 384, TOGETHER = 12, WIDE = 4;
 
@@ -16,7 +16,7 @@ export function createStudio(renderer: WebGPURenderer) {
   const paint = (to: HTMLCanvasElement, from: HTMLCanvasElement) => { to.width = from.width; to.height = from.height; to.getContext('2d')!.drawImage(from, 0, 0); };
   const take = async (list: Shot[], big: boolean) => {
     const wide = big ? 1 : WIDE, rows = Math.ceil(list.length / wide), cell = big ? BIG : SMALL;
-    for (const [l, much] of lights) l.intensity = much * (list[0].flat ? 0.36 : 0.62); // something flat has the light full on it
+    for (const [l, much] of lights) l.intensity = much * (list[0].flat ? 0.36 : 0.62) * (list[0].lit ?? 1); // something flat has the light full on it
     list.forEach((shot, i) => { // each to fill its square
       const o = shot.make(), one = new Group(); one.add(o); one.updateMatrixWorld(true); box.makeEmpty();
       o.traverseVisible((m) => { const p = m instanceof Mesh && m.geometry.getAttribute('position'); if (p) for (let k = 0; k < p.count; k++) box.expandByPoint(v.fromBufferAttribute(p, k).applyMatrix4(m.matrixWorld)); });
@@ -28,7 +28,7 @@ export function createStudio(renderer: WebGPURenderer) {
       list.forEach((s, i) => { const c = document.createElement('canvas'), name = nameOf(s, big); c.width = c.height = cell; c.getContext('2d')!.putImageData(shot, -(i % wide) * cell, -Math.floor(i / wide) * cell); kept.set(name, c); for (const to of asked.get(name) ?? []) paint(to, c); asked.delete(name); });
     } finally { shelf.traverse((m) => { if (m instanceof Mesh) m.geometry.dispose(); }); shelf.clear(); }
   };
-  const work = async () => { while (queue.length) { const { big, shot: { flat } } = queue[0], now = queue.filter((q) => q.big === big && !q.shot.flat === !flat).slice(0, big ? 1 : TOGETHER); queue = queue.filter((q) => !now.includes(q)); await take(now.map((q) => q.shot), big); } };
+  const work = async () => { while (queue.length) { const { big, shot: { flat, lit } } = queue[0], now = queue.filter((q) => q.big === big && !q.shot.flat === !flat && q.shot.lit === lit).slice(0, big ? 1 : TOGETHER); queue = queue.filter((q) => !now.includes(q)); await take(now.map((q) => q.shot), big); } };
   const run = () => (busy ??= Promise.resolve().then(work).catch((e: unknown) => console.error(e)).finally(() => { busy = null; if (queue.length) void run(); }));
   return {
     /** Takes these ahead of time. */

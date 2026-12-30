@@ -23,6 +23,21 @@ const sky = uniform(new Color(0.7, 0.85, 1)), sun = uniform(new Color(1, 0.9, 0.
 /** The sky's light on something that looks out at it, for whoever paints a room that is not there. */
 export const skyLight = sky as unknown as Node<'vec3'>;
 
+/** The most lamps of your own that light up what is round them at once. They throw no shadow, and cost nothing while none is lit. */
+export const LAMPS = 8;
+/** `far`: how far it reaches (m). `color`: how bright in red, green and blue. */
+export type LampLight = { x: number; y: number; z: number; far: number; color: readonly [number, number, number] };
+const lampSpots = Array.from({ length: LAMPS }, () => new Vector4(0, 0, 0, 1)), lampLooks = Array.from({ length: LAMPS }, () => new Vector4()), lampAt = uniformArray(lampSpots, 'vec4'), lampLook = uniformArray(lampLooks, 'vec4'), lampsLit = uniform(0, 'int');
+/** What the lamps near by throw on a surface. A little of it gets round to what faces half away, as it does in a room with light walls. */
+const lamplight = Fn(() => {
+  const sum = vec3(0).toVar();
+  Loop({ start: int(0), end: lampsLit as unknown as Node<'int'>, type: 'int', condition: '<' }, ({ i }: { i: Node<'int'> }) => {
+    const l = lampAt.element(i) as unknown as Node<'vec4'>, to = l.xyz.sub(positionWorld).toVar(), d2 = dot(to, to).toVar(), near = float(1).sub(d2.div(l.w.mul(l.w))).toVar();
+    If(near.greaterThan(0), () => { sum.addAssign((lampLook.element(i) as unknown as Node<'vec4'>).xyz.mul(clamp(dot(normalWorld, to).div(d2.sqrt().add(0.02)).mul(0.84).add(0.16), 0, 1)).mul(near.mul(near)).div(d2.add(0.4))); });
+  });
+  return sum;
+});
+
 /** The hemisphere light, with rooms. */
 export class RoomyLight extends HemisphereLight {}
 class RoomyLightNode extends HemisphereLightNode {
@@ -31,7 +46,7 @@ class RoomyLightNode extends HemisphereLightNode {
     const self = this as unknown as { colorNode: Node<'vec3'>; groundColorNode: Node<'vec3'>; lightDirectionNode: Node<'vec3'> }, n = normalWorld;
     const open = mix(self.groundColorNode, self.colorNode, n.dot(self.lightDirectionNode).mul(0.5).add(0.5));
     const from = room.yz, side = max(float(1).add(n.xz.dot(from).mul(1.15)).sub(from.length().mul(0.12)), 0.3), color = mix(sky as unknown as Node<'vec3'>, sun as unknown as Node<'vec3'>, room.w);
-    (builder.context as { irradiance: { addAssign(v: unknown): void } }).irradiance.addAssign(mix(open, color.mul(room.x).mul(side).mul(n.y.mul(0.13).add(0.9)), within));
+    (builder.context as { irradiance: { addAssign(v: unknown): void } }).irradiance.addAssign(mix(open, color.mul(room.x).mul(side).mul(n.y.mul(0.13).add(0.9)), within).add(lamplight()));
   }
 }
 /** What of the sky's picture reaches a surface. In a room: its glints, as bright as the room and with hardly any blue, for there it is the walls that shine on the floor; and none of its even light, which `RoomyLightNode` gives instead. */
@@ -49,6 +64,7 @@ export type Indoors = {
   /** Nothing in this slot. */ clear(slot: number): void;
   /** How much further your eyes have opened, 1 out in the open. */ eyes: number;
   /** The sky's light as it reaches a room, and the sun's. */ light(from: { sky: Color; hemi: number; env: number; sun: Color; stars: number }): void;
+  /** Your lamps that are lit, the nearest first. */ lamps(list: readonly LampLight[]): void;
   /** The sky's picture, with less of it in a room. */ sky(picture: Node<'vec3'>): Node<'vec3'>;
 };
 /** `grid`: squares across, in and up. */
@@ -84,6 +100,7 @@ export function createIndoors(renderer: WebGPURenderer, grid = GRID): Indoors {
     eyes: 1, sky: (picture) => new RoomSkyNode(picture) as unknown as Node<'vec3'>,
     put(slot, { a, ux, uz, W, D, floor, ceiling }, cells) { data.set(cells, slot * size); boxes[slot * 2].set(a.x, a.z, ux, uz); boxes[slot * 2 + 1].set(W, D, floor, ceiling); map.needsUpdate = true; },
     clear(slot) { boxes[slot * 2 + 1].set(-9, -9, 0, 0); },
+    lamps(list) { const n = Math.min(LAMPS, list.length); lampsLit.value = n; for (let i = 0; i < n; i++) { const l = list[i]; lampSpots[i].set(l.x, l.y, l.z, l.far); lampLooks[i].set(l.color[0], l.color[1], l.color[2], 0); } },
     light({ sky: s, hemi, env, sun: k, stars }) {
       const lum = (c: Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; tint.copy(s).multiplyScalar(hemi + env * 2.2); const l = lum(tint), plain = 0.86 - 0.46 * stars;
       // walls and floors have taken most of the blue out of it by the time it is all over the room

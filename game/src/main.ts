@@ -112,6 +112,7 @@ import { createStudio } from './build/studio';
 import { enough as enough_, lacking, payFrom, stockOf, told as listed } from './build/stuff';
 import { learned } from './build/plans';
 import { cabin, townHouse } from './build/house';
+import { bedBy as cotBy, comfortAt, furn, keepThings, lightAt, pointedAt, restedFor, round as aroundIt, shines, solidOf as bulkOf, storeBy, thingOf, townComfort, type Around, type Placed } from './build/furnish';
 import { yawOf } from './world/fronts';
 import { modelFor } from './world/furniture';
 import { LARDER, keepsCold, roomFor } from './world/larder';
@@ -277,6 +278,8 @@ async function main() {
   };
   /** Your storage boxes: solid, and standing on whatever is under them now. */
   const boxes: Box[] = boxesOf(saved?.boxes), boxesDrawn = createBoxes(() => camps.copy('storage_chest'), camps.fill); let boxed_ = new Set<Solid>(); scene.add(boxesDrawn.object);
+  /** Furniture and whatever else you put somewhere (`build/furnish.ts`). What holds things opens like a box, and a stove has a fire of its own. */
+  const placed_: Placed[] = (saved?.things ?? []).map((t) => thingOf(t.id, t, t.label, t.stacks, t.until, t.off)), holding = (): Box[] => [...boxes, ...placed_.filter((p): p is Placed & { pack: Pack; label: string } => !!p.pack)], stoves = () => placed_.filter((p): p is Placed & Fire => furn(p.id).does === 'stove');
   const things = await loadThings();
   /** The one generator there is: in the workshop, with a full can beside it, until you take it. Null: it is in another town. */
   const power: { g: Generator | null; can: { x: number; y: number; z: number; yaw: number } | null; pulls: number; call: number; hours: number } = (() => {
@@ -286,12 +289,26 @@ async function main() {
   const reboxed = () => {
     if (power.g && !power.g.held) power.g.y = floorAt(power.g.x, power.g.z, power.g.y + 0.5);
     for (const b of boxes) b.y = floorAt(b.x, b.z, b.y + 0.5);
-    const now = boxes.map((b) => ({ points: boxRound(b), y0: b.y, y1: b.y + BOX.high, wood: true })); if (power.g && !power.g.held) now.push({ points: powerRound(power.g), y0: power.g.y, y1: power.g.y + POWER.high, wood: false }); world.solids = [...world.solids.filter((s) => !boxed_.has(s)), ...now]; boxed_ = new Set(now); boxTops = climbs(now); boxesDrawn.show(boxes);
+    const now: Solid[] = [...boxes.map((b) => ({ points: boxRound(b), y0: b.y, y1: b.y + BOX.high, wood: true })), ...placed_.flatMap((p) => bulkOf(p) ?? [])]; if (power.g && !power.g.held) now.push({ points: powerRound(power.g), y0: power.g.y, y1: power.g.y + POWER.high, wood: false }); world.solids = [...world.solids.filter((s) => !boxed_.has(s)), ...now]; boxed_ = new Set(now); boxTops = climbs(now); boxesDrawn.show(boxes);
   };
   /** No grass or bushes come up through a floor. They are back when it goes. */
   const bareUnder = (list: Built[], on = true) => { for (const p of list) if (p.kind === 'foundation' && !p.town) { const o = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => spotOn(p, (u * p.w) / 2, (v * p.d) / 2)); const b = noGrass(o, 0.3); land.wear({ ...b, x0: b.x0 - 1, x1: b.x1 + 1, z0: b.z0 - 1, z1: b.z1 + 1, bushes: (x, z) => sdPolygon({ x, z }, o) < 1.5 }, on); } };
+  /** And none through what stands on it, or a rug. */
+  const mown_ = new Map<string, { p: Pt[] }>(), mown = () => {
+    const now = new Map(placed_.filter((p) => { const q = furn(p.id); return q.fit === 'floor' && (q.x1 - q.x0) * (q.z1 - q.z0) > 0.2 && Math.abs(p.y - valley.heightAt(p.x, p.z)) < 0.08; }).map((p) => [`${p.id} ${p.x.toFixed(2)} ${p.z.toFixed(2)} ${p.yaw.toFixed(2)}`, { p: aroundIt(p, 0.04) }])), wear = (o: Pt[], on: boolean) => { const b = noGrass(o, 0.02); land.wear({ ...b, x0: b.x0 - 1, x1: b.x1 + 1, z0: b.z0 - 1, z1: b.z1 + 1, bushes: (x, z) => sdPolygon({ x, z }, o) < 0.9 }, on); };
+    for (const [k, v] of mown_) if (!now.has(k)) { wear(v.p, false); mown_.delete(k); } for (const [k, v] of now) if (!mown_.has(k)) { wear(v.p, true); mown_.set(k, v); }
+  };
   /** Whatever you build with comes out of your pack, your companion's, and your boxes near by. */
-  const stores = () => [pack, ...(friend.trek ? [] : [friend.mind.pack]), ...boxes.filter((b) => Math.hypot(b.x - player.x, b.z - player.z) < 30).map((b) => b.pack)];
+  const stores = () => [pack, ...(friend.trek ? [] : [friend.mind.pack]), ...holding().filter((b) => Math.hypot(b.x - player.x, b.z - player.z) < 30).map((b) => b.pack)];
+  /** The world as whoever puts furniture somewhere needs to know it. */
+  const stem = (x: number, z: number, r: number, feet: number): Pt | null => { const t = valley.trunksNear(x, z, r).find((q) => q.top > feet && Math.hypot(q.x - x, q.z - z) < r + q.r); if (!t) return null; const d = Math.hypot(x - t.x, z - t.z) || 1, k = (r + t.r) / d; return { x: t.x + (x - t.x) * k, z: t.z + (z - t.z) * k }; };
+  const mine_ground = groundFor(() => player), around: Around = {
+    cast: (o, d, far) => cast(o, d, far, world), floor: floorAt, top: (x, z, most) => Math.max(floorAt(x, z, most), mine_ground.topAt(x, z, most)), push: (x, z, r, feet) => push(x, z, r, feet) ?? stem(x, z, r, feet), over: (x, z, feet) => mine_ground.roofAt(x, z, feet),
+    doors: (x, z, r) => [...doors.map((o) => o.s.at((o.hole.from + o.hole.to) / 2, o.d)), ...built!.all.filter((p) => p.kind === 'door' || p.kind === 'arch')].filter((p) => Math.hypot(p.x - x, p.z - z) < r),
+    wet: (x, z) => inWater(x, z) > 0.02,
+  };
+  /** The kinds of comfort where you stand: what you put there, and what the room had already. */
+  const cosyHere = () => { const s = insideAt(player.x, player.z), near = kitHomes.flatMap((h) => h.rooms).filter((r) => Math.hypot(r.at(r.W / 2, r.D / 2).x - player.x, r.at(r.W / 2, r.D / 2).z - player.z) < 7); return comfortAt(placed_, player, [...(s ? townComfort(s) : []), ...near.flatMap(townComfort)]); };
   const wornNow_ = await worn;
   built = await createBuilder($('build'), $('book'), kitHomes.map((h) => h.pieces), unpack(saved?.built), unpack(saved?.plans), saved?.houses, wornNow_, createStudio(renderer), {
     land: { heightAt: valley.heightAt, taken }, pack, say: (t) => say2(t), knock: (up) => { if (up) { sounds.nail(); hammered = performance.now() + 700; feel.kick(0.004, 0); } else sounds.crack(0.5); },
@@ -302,8 +319,10 @@ async function main() {
     tool: () => pack.count('hammer') > 0 || (!friend.trek && friend.mind.pack.count('hammer') > 0),
     helper: () => (friend.mind.met && !friend.trek && !friend.aboard && friend.mind.down === null && Math.hypot(friend.walker.x - player.x, friend.walker.z - player.z) < 45 ? NAME : null),
     manned: (p) => [player, ...(friend.trek ? [] : [friend.walker]), ...horde.all.filter((k) => k.here && k.mind.state !== 'dead').map((k) => k.walker)].some((w) => overIt(p, w.x, w.z, 0.33) && (p.kind === 'foundation' ? p.y - w.y > 0.5 : p.kind === 'floor' || p.kind === 'slope' || p.kind === 'ridge' ? w.y < p.y - 0.1 && w.y > p.y - 1.9 : Math.abs(w.y - p.y) < 2)),
+    things: placed_, shapes: shapes_, around, me: () => player, flames: camps.flames, hours: () => land.clock.hours, power: () => (power.g?.on ? power.g : null), lamps: (l) => land.indoors.lamps(l), exposure: () => renderer.toneMappingExposure, furnished: (list) => { reboxed(); mown(); for (const p of list) route.forget(p.x, p.z, 2.5); }, cosy: () => { const n = cosyHere().size; return { n, rested: restedFor(n) }; },
+    fell: (list) => { reboxed(); const all = take(list.flatMap((p) => [...Object.entries(furn(p.id).cost).map(([id, n]) => ({ id: id as ItemId, n: n! })), ...(p.pack?.stacks ?? [])])); say2(`${list.length > 1 ? 'What hung there' : `The ${furn(list[0].id).name.toLowerCase()}`} came down with it. You have the parts${all ? '' : FULL_}`); },
   });
-  rebuilt(); reboxed(); for (const b of bags) b.y = Math.max(floorAt(b.x, b.z, b.y + 0.5), tops.topAt(b.x, b.z, b.y + 0.1)); bagsDrawn.show([]); bagsDrawn.show(bags); /* the ground may lie a little differently than when you saved */ bareUnder(built.all); town.object.add(built.object); scene.add(built.ghost);
+  rebuilt(); reboxed(); built.home.redraw(); mown(); for (const b of bags) b.y = Math.max(floorAt(b.x, b.z, b.y + 0.5), tops.topAt(b.x, b.z, b.y + 0.1)); bagsDrawn.show([]); bagsDrawn.show(bags); /* the ground may lie a little differently than when you saved */ bareUnder(built.all); town.object.add(built.object); scene.add(built.ghost);
   /** Every El Cajon on the map, and the one nearest to you. */
   const trucks = (saved?.cars ?? newCars(HERE)).map((car) => ({ car, opened: shut(), seat: sits(car, floorAt) })), laid: Laid[] = [...(saved?.laid ?? [])];
   /** Stands in for the nearest truck where there is none: too far off to do anything with. */
@@ -363,7 +382,7 @@ async function main() {
   };
   const needs = new Needs(), day = () => land.clock.day + 1, herds = new Herds({ ...valley, wallPush: (x, z, r) => push(x, z, r) }, land.clock.hour, 1, HERE === 'rockport' ? ROCKPORT_HERDS : HERDS), animals = await createAnimals(herds.animals, valley.heightAt, tier);
   scene.add(animals.object);
-  if (saved) { needs.food = saved.food; needs.water = saved.water; needs.energy = saved.energy; needs.sick = saved.sick; saved.beds.forEach((b, i) => { if (beds[i]) Object.assign(beds[i], b); }); }
+  if (saved) { needs.food = saved.food; needs.water = saved.water; needs.energy = saved.energy; needs.sick = saved.sick; needs.rested = saved.rested; saved.beds.forEach((b, i) => { if (beds[i]) Object.assign(beds[i], b); }); }
   const wornNow = await worn, bundle = createBundles(), truckViews = trucks.map((t) => { const bed = createBedView({ worn: wornNow, pile: garden.pile, bedroll: () => camps.copy('bedroll'), carcass: animals.carcass }), view = createCarView(bed, { bundle, carcass: animals.carcass }); view.place(t.car, t.seat); view.rig(t.car); bed.show(t.car.bed); scene.add(view.object); return { bed, view }; }), lying_ = new Map<Laid, Object3D>();
   /** The animal over your shoulder, and what you see of it. */
   const ACROSS = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI / 2 - 0.12);
@@ -384,7 +403,8 @@ async function main() {
   const looked = new Map<string, Stack[]>(Object.entries(saved?.looked ?? {})), names = new Map(rooms.flatMap((s) => s.blocks.map((b) => { const p = s.at(b.x0, b.d0); return [b, `${b.spot}:${p.x.toFixed(1)},${p.z.toFixed(1)}`] as const; }))), pockets = Object.assign(new Pockets(), { plenty: hard().finds }), carBy = carSpots(CLUTTER.items);
   /** Named by where it is, so a save still fits when more places are added. */
   const called = (p: Block | CarSpot | CampChest) => { const at = 'car' in p ? p.car : 'camp' in p ? p.camp : null; return at ? `${p.spot}:${at.x.toFixed(1)},${at.z.toFixed(1)}` : names.get(p as Block)!; };
-  const boxHere = () => boxBy(boxes, player), spot = () => { if (boxHere()) return null; const s = spotBy(rooms, player)?.block ?? carBy(player) ?? chestBy(player); return s && looked.get(called(s))?.length !== 0 ? s : null; };
+  const ahead_ = () => ({ x: -Math.sin(player.yaw) * Math.cos(player.pitch), y: Math.sin(player.pitch), z: -Math.cos(player.yaw) * Math.cos(player.pitch) }), eye_ = () => ({ x: player.x, y: player.eyeY, z: player.z });
+  const boxHere = (): Box | null => { const eye = eye_(), d = ahead_(), mine = storeBy(placed_, player, eye, d, (t) => (cast(eye, d, t, world)?.distance ?? Infinity) > t - 0.14); return (mine as Box | null) ?? boxBy(boxes, player); }, spot = () => { if (boxHere()) return null; const s = spotBy(rooms, player)?.block ?? carBy(player) ?? chestBy(player); return s && looked.get(called(s))?.length !== 0 ? s : null; };
   /** Houses of yours, and the one you are in or null. */
   const homes = homesOf(saved?.homes), mine_ = () => { const s = within({ x: player.x, y: player.y + 0.5, z: player.z }); return s && homes.has(homeKey(s)) ? s : null; };
   type Hidden = { place: Block | CarSpot | CampChest; at: Pt; stands: Pt[] };
@@ -761,8 +781,8 @@ async function main() {
   };
   /** Fires burn, light what is near, and are heard; and somebody walks into a string. */
   const campingOut = (dt: number) => {
-    const now = land.clock.hours, burning = [...fires.filter((f) => burns(f, now)), ...[...lit.keys()].map((c) => ({ x: c.x, y: valley.heightAt(c.x, c.z), z: c.z }))];
-    burning_ = burning; camping.update(dt, now, [...burning, ...workLight()], player); running(dt); camps.see(renderer.toneMappingExposure); for (const b of beacons) b.see(renderer.toneMappingExposure); if (!playing() && !live.on) return;
+    const now = land.clock.hours, burning = [...fires.filter((f) => burns(f, now)), ...stoves().filter((f) => burns(f, now)).map((f) => (f.id === 'barrel' ? { x: f.x, y: f.y + 0.4, z: f.z } : { x: f.x + Math.sin(f.yaw) * 1.05, y: f.y + 0.05, z: f.z + Math.cos(f.yaw) * 1.05 })), ...[...lit.keys()].map((c) => ({ x: c.x, y: valley.heightAt(c.x, c.z), z: c.z }))];
+    burning_ = burning; camping.update(dt, now, [...burning, ...workLight(), ...streetLights()], player); running(dt); camps.see(renderer.toneMappingExposure); for (const b of beacons) b.see(renderer.toneMappingExposure); if (!playing() && !live.on) return;
     if ((snap_ -= dt) <= 0) { snap_ = 0.06 + Math.random() * 0.35; const d = Math.min(...burning.map((f) => Math.hypot(f.x - player.x, f.z - player.z))); if (d < 14) sounds.crackle(0.35 * (1 - d / 14) ** 2); }
     if (rolls.some((r) => r.cans)) for (const k of horde.all) { if (!k.here || k.mind.state === 'dead') continue; const r = trips.step(k, k.walker, rolls), d = Math.hypot(k.walker.x - player.x, k.walker.z - player.z); if (r) { camping.rattle(r); if (d < 60) { sounds.rattle(0.9 * (1 - d / 60)); if (!down && !asleep) say2('The cans rattle'); } } }
   };
@@ -779,7 +799,7 @@ async function main() {
   };
   /** What you are looking through in the menu: a box, or the cupboards of a house of yours. */
   let opened: Box | 'house' | 'mate' | null = null;
-  const openUp = (what: Box | 'house') => { opened = what; if (what === 'house') sounds.scuff(); else { sounds.lid(); boxesDrawn.open(what); } menu.want('stash', '#stash .cell:not(.empty)'); pause(); keyed = true; };
+  const openUp = (what: Box | 'house') => { opened = what; if (what === 'house') sounds.scuff(); else if ('id' in what) sounds.latch(true); else { sounds.lid(); boxesDrawn.open(what); } menu.want('stash', '#stash .cell:not(.empty)'); pause(); keyed = true; };
   const makeRoll = () => { if (!canMake(pack)) return `A bedroll takes ${makings(pack)}`; if (!make(pack)) return 'Your pack is full'; sounds.scuff(); return `Made a bedroll. ${keyFor('make')} lays it out`; };
   const plant_ = (p: Pt) => `${p.x.toFixed(1)},${p.z.toFixed(1)}`, bareNow = (p: Pt) => (picked.get(plant_(p)) ?? 0) > land.clock.hours;
   /** What this wood and fiber is for: the campfire first, then a bedroll, then nothing in particular. */
@@ -907,6 +927,8 @@ async function main() {
   };
   /** Where its light hangs, while it runs. */
   const workLight = () => { const { g } = power; if (!g?.on) return []; const s = Math.sin(g.yaw), c = Math.cos(g.yaw), u = 0.24, v = 0.12; return [{ x: g.x + u * c + v * s, y: g.y + LAMP_HIGH, z: g.z - u * s + v * c, work: true as const }]; };
+  /** Street lamps you put up: the nearest of them lights the ground too. */
+  const streetLights = () => placed_.filter((p) => p.id === 'lamp_post' && shines(p, power.g?.on ? power.g : null)).map((p) => ({ ...lightAt(p), work: true as const }));
   /** What there is to do at the water, what you need most first. */
   const atWater = (): Chore | null => {
     const x = player.x - Math.sin(player.yaw) * 1.1, z = player.z - Math.cos(player.yaw) * 1.1; if (deckAt(player.x, player.z, player.y) > -Infinity) return null;
@@ -931,7 +953,7 @@ async function main() {
   /** Everything as it is now. */
   const all_ = (home: Spot): Save => {
     for (const [k, until] of picked) if (until <= land.clock.hours) picked.delete(k);
-    return { v: 1, place: HERE, away: saved?.away ?? {}, hours: land.clock.hours, home, health, food: needs.food, water: needs.water, energy: needs.energy, pack: pack.stacks, held: arms.id, ammo: arms.ammo, phone: charge, sick: needs.sick, done: [...done_], hordes, beds: beds.map(({ wet, crop, grown }) => ({ wet, crop, grown })), rolls, fires, looked: Object.fromEntries(looked), picked: Object.fromEntries(picked), cars: trucks.map((t) => t.car), laid, who, friend: friend.keep(), tier: raid.tier, doors: Object.fromEntries(doors.map((o) => [o.key, o.open])), ways: keepWays(ways), stood: raid.stood, level, bags, homes: keepHomes(homes), ...(power.g ? { power: { ...power.g, place: HERE } } : saved?.power ? { power: saved.power } : {}), built: packPieces(built!.all), plans: packPieces(built!.plans), houses: built!.town(), boxes: keepBoxes(boxes) };
+    return { v: 1, place: HERE, away: saved?.away ?? {}, hours: land.clock.hours, home, health, food: needs.food, water: needs.water, energy: needs.energy, rested: needs.rested, pack: pack.stacks, held: arms.id, ammo: arms.ammo, phone: charge, sick: needs.sick, done: [...done_], hordes, beds: beds.map(({ wet, crop, grown }) => ({ wet, crop, grown })), rolls, fires, looked: Object.fromEntries(looked), picked: Object.fromEntries(picked), cars: trucks.map((t) => t.car), laid, who, friend: friend.keep(), tier: raid.tier, doors: Object.fromEntries(doors.map((o) => [o.key, o.open])), ways: keepWays(ways), stood: raid.stood, level, bags, homes: keepHomes(homes), ...(power.g ? { power: { ...power.g, place: HERE } } : saved?.power ? { power: saved.power } : {}), built: packPieces(built!.all), plans: packPieces(built!.plans), houses: built!.town(), boxes: keepBoxes(boxes), things: keepThings(placed_) };
   };
   /** The game keeps itself at sunset before a horde, and once it is over, so closing the page in between takes you back to sunset and never to half a horde. You go on from where you stand; where you wake up stays the same. */
   let owed = false;
@@ -980,8 +1002,10 @@ async function main() {
   const chore = (): Chore | null => {
     const key = keyFor('search'), prey = downed();
     if (prey) return oneOf(prey);
-    const mine_box = boxHere(); if (mine_box) return { hint: `${key} to open ${mine_box.label ? `the box: ${mine_box.label}` : 'your storage box'}`, act: () => openUp(mine_box) };
-    const own = rollBy(rolls, player), mineFire = fireBy(fires, player), camp = campAt('campfire', player), now = land.clock.hours, fire = mineFire ?? (camp && { x: camp.x, z: camp.z, until: lit.get(camp) ?? 0 });
+    const lamp = pointedAt(placed_.filter((p) => furn(p.id).lamp), eye_(), ahead_(), 2.8);
+    if (lamp && (cast(eye_(), ahead_(), lamp.t, world)?.distance ?? Infinity) > lamp.t - 0.3) { const { p } = lamp; return !p.off && !shines(p, power.g?.on ? power.g : null) ? { hint: 'No power. It needs a running generator near by' } : { hint: `${key} to ${p.off ? 'light it' : 'put it out'}`, act: () => { if (p.off) delete p.off; else p.off = true; sounds.click(); } }; }
+    const mine_box = boxHere(); if (mine_box) return { hint: `${key} to open ${mine_box.label ? `the ${'id' in mine_box ? furn((mine_box as Placed).id).name.toLowerCase() : 'box'}: ${mine_box.label}` : 'id' in mine_box ? `the ${furn((mine_box as Placed).id).name.toLowerCase()}` : 'your storage box'}`, act: () => openUp(mine_box) };
+    const own = rollBy(rolls, player), mineFire = fireBy([...fires, ...stoves()], player), camp = campAt('campfire', player), now = land.clock.hours, fire = mineFire ?? (camp && { x: camp.x, z: camp.z, until: lit.get(camp) ?? 0 });
     const beside = fire && (!own || Math.hypot(fire.x - player.x, fire.z - player.z) < Math.hypot(own.x - player.x, own.z - player.z)); // nearer than the bedroll
     if (fire && beside && (camp || burns(mineFire!, now))) {
       const what = toCook(pack), list: Choice[] = [], alight = () => { if (!mineFire) { lit.set(camp!, Math.max(fire.until, land.clock.hours + 1)); camps.burn(camp!, true); } sounds.scuff(); };
@@ -991,11 +1015,11 @@ async function main() {
       if (list.length) return oneOf({ key: `fire ${what} ${list.length}`, list });
     }
     if (fire && beside) {
-      const on = fire.until > now, state = on ? `Burns about ${Math.max(1, Math.round(hoursOf(fire as Fire, now)))} more hours` : 'The fire is out';
+      const on = fire.until > now, burns_ = Math.max(1, Math.round(hoursOf(fire as Fire, now))), state = on ? `Burns about ${burns_} more hour${burns_ > 1 ? 's' : ''}` : 'The fire is out';
       if (pack.count('branch') && hungry(fire, now)) return { hint: `${state}. ${key} to put a branch on`, act: () => { if (!pack.take('branch')) return; feed(fire, land.clock.hours); if (!mineFire) { lit.set(camp!, fire.until); camps.burn(camp!, true); } sounds.scuff(); } };
       if (mineFire && !own) return { hint: on ? state : `${state}. It needs a branch` };
     }
-    if (own || campAt('bedroll', player, 1.3) || bedNear(rooms, player)) {
+    if (own || campAt('bedroll', player, 1.3) || bedNear(rooms, player) || cotBy(placed_, player)) {
       if (horde.all.some((k) => k.here && k.mind.state !== 'dead' && (k.mind.state !== 'wander' || Math.hypot(k.walker.x - player.x, k.walker.z - player.z) < 22))) return { hint: 'You cannot rest with the dead so close' };
       if (raid.on) return { hint: 'You cannot sleep through this' };
       const big = raid.waits(land.clock.hours);
@@ -1003,6 +1027,7 @@ async function main() {
       return { hint: `${key} to sleep until morning and save. ${safety(danger())}${yours()}`, act: () => { asleep = 1.8; $('sleep').classList.add('on'); } };
     }
     if (mine_() && spotBy(insides, player)) return { hint: `${key} to open your storage`, act: () => openUp('house') };
+    const face = pointedAt(placed_.filter((p) => furn(p.id).does === 'clock'), eye_(), ahead_(), 3.5); if (face && (cast(eye_(), ahead_(), face.t, world)?.distance ?? Infinity) > face.t - 0.14) return { hint: `The clock says ${clockText(land.clock.hour)}` };
     const wet = atWater(); if (wet) return wet; const trunk = trunkBy(); if (trunk) return { hint: `${key} to cut it up. ${trunk.logs} log${trunk.logs > 1 ? 's' : ''} in it`, act: () => cutUp(trunk) };
     const wood = boards(); if (wood) return wood;
     if (deckAt(player.x, player.z, player.y) > -Infinity || insideAt(player.x, player.z)) return null;
@@ -1030,7 +1055,7 @@ async function main() {
   const sleeping = (dt: number) => {
     if (!asleep) return;
     const was = asleep; asleep = Math.max(0, asleep - dt);
-    if (was > 0.9 && asleep <= 0.9 && !startled()) { land.setHour(MORNING); health = needs.energy = 100; needs.winded = false; growing(true); const s = within({ x: player.x, y: player.y + 0.5, z: player.z }), won = s !== null && moveIn(homes, s, waysIn.get(s)!), kept = save(); meet(); horde.begin(you); sign(won ? `${homeName(s)} now` : `Day ${day()}${kept ? '. Saved' : ''}`); const next = warning(nightOf(land.clock.hours)); if (won) say2(`Its cupboards keep your things now, even if you die${next ? `. ${next}` : ''}`); else if (next) say2(next); }
+    if (was > 0.9 && asleep <= 0.9 && !startled()) { land.setHour(MORNING); health = needs.energy = 100; needs.winded = false; growing(true); const cosy = cosyHere().size, rested = restedFor(cosy); needs.rested = rested; const s = within({ x: player.x, y: player.y + 0.5, z: player.z }), won = s !== null && moveIn(homes, s, waysIn.get(s)!), kept = save(); meet(); horde.begin(you); sign(won ? `${homeName(s)} now` : `Day ${day()}${kept ? '. Saved' : ''}`); const next = warning(nightOf(land.clock.hours)); if (won) say2(`Its cupboards keep your things now, even if you die${next ? `. ${next}` : ''}`); else if (next) say2(next); else if (cosy > 2) say2(`You slept well. Rested for ${rested} hours: you run longer and heal faster`); }
     if (asleep <= 0.9) $('sleep').classList.remove('on');
   };
   /** What the hand does for this. A felled trunk takes the hatchet, if you have it. */
@@ -1086,7 +1111,7 @@ async function main() {
   let fresh = !!saved;
   /** The next thing there is to do. What you can see for yourself is done counts, however it came about. */
   const aim = () => {
-    const seen: [GoalId, () => boolean][] = [['fire', () => fires.length > 0], ['bedroll', () => rolls.length > 0 || pack.count('bedroll') > 0], ['hammer', () => pack.count('hammer') > 0], ['boards', () => boarded() >= 4], ['house', () => homes.size > 0], ['box', () => boxes.length > 0], ['rod', () => pack.count('rod') > 0], ['build', () => built!.all.some((p) => !p.town)]];
+    const seen: [GoalId, () => boolean][] = [['fire', () => fires.length > 0], ['bedroll', () => rolls.length > 0 || pack.count('bedroll') > 0], ['hammer', () => pack.count('hammer') > 0], ['boards', () => boarded() >= 4], ['house', () => homes.size > 0], ['box', () => holding().length > 0], ['rod', () => pack.count('rod') > 0], ['build', () => built!.all.some((p) => !p.town)]];
     for (const [g, so] of seen) if (!done_.has(g) && so()) { if (fresh) done_.add(g); else did(g); } fresh = false; // what the save shows was done already is not news
     for (const g of forHordes(hordes)) did(g);
     const g = nextGoal(done_); if (!g) return { title: 'Hold out', more: `Night ${nightOf(land.clock.hours)}. Hordes survived: ${hordes}` };
@@ -1618,7 +1643,8 @@ async function main() {
     const moved = (n: number, did: string, none: string) => { if (!n) return none; letGo(); return `${did} ${n} ${n === 1 ? 'thing' : 'things'}`; };
     return { title: box ? boxName(box) : homeName(s!), text: 'What you keep here stays here when you die.', facts: [],
       ...(box ? { label: { value: box.label, most: LETTERS, set: (v: string) => { box.label = written(v); boxesDrawn.show(boxes); return boxName(box); }, guess: () => { const was = nameFor(kept.stacks); if (was) box.label = was; boxesDrawn.show(boxes); return was ? '' : 'There is nothing in it yet'; } } } : {}),
-      groups: box && opened === box ? [{ name: 'The box', acts: [{ label: 'Take it apart', act: () => {
+      groups: box && opened === box ? [{ name: 'id' in box ? `The ${furn((box as Placed).id).name.toLowerCase()}` : 'The box', acts: [{ label: 'Take it apart', act: () => {
+        if ('id' in box) { const no = built!.home.apart(box as Placed); if (no) return no; opened = 'house'; return 'You have its parts back'; }
         if (kept.stacks.length) return 'Empty it first'; if (Object.entries(BOX_NEEDS).some(([id, n]) => pack.room(id as ItemId) < n)) return 'Your pack is too full for the planks';
         for (const [id, n] of Object.entries(BOX_NEEDS)) pack.add({ id: id as ItemId, n }); boxes.splice(boxes.indexOf(box), 1); reboxed(); route.forget(box.x, box.z, 1.5); sounds.crack(0.5); opened = 'house'; return 'You have its planks and nails back';
       } }] }] : [],
@@ -1627,7 +1653,7 @@ async function main() {
         { label: 'Take everything', act: () => moved(everything(kept, pack), 'You take', kept.stacks.length ? 'Your pack is full' : 'There is nothing to take') },
       ], packs: [
         { name: 'Your pack', stacks: pack.stacks, places: pack.places, sort: (how) => sort(pack, how), give: (i, all) => { const { id } = pack.stacks[i], n = hand(pack, kept, i, all); if (!n) return 'No room left here'; letGo(); return `Put away: ${told({ id, n })}`; } },
-        { name: box ? 'In the box' : 'Kept here', stacks: kept.stacks, places: kept.places, sort: (how) => sort(kept, how), give: (i, all) => { const { id } = kept.stacks[i], n = hand(kept, pack, i, all); if (!n) return 'Your pack is full'; sounds.scuff(); return `You take: ${told({ id, n })}`; } },
+        { name: box && 'id' in box ? `In the ${furn((box as Placed).id).name.toLowerCase()}` : box ? 'In the box' : 'Kept here', stacks: kept.stacks, places: kept.places, sort: (how) => sort(kept, how), give: (i, all) => { const { id } = kept.stacks[i], n = hand(kept, pack, i, all); if (!n) return 'Your pack is full'; sounds.scuff(); return `You take: ${told({ id, n })}`; } },
       ] } };
   }, thumbs));
   menu.fill('mate', createCardPage($('mate'), () => { const { mind } = friend, blades = mind.pack.blades(), far = Math.round(Math.hypot(friend.walker.x - player.x, friend.walker.z - player.z));

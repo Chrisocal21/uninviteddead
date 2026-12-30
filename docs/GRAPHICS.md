@@ -129,6 +129,8 @@ Every lamp makes every surface slower to draw, so nobody gets their own. Three l
 
 Everything else that should look lit gets a bright bulb and a painted glow on the ground. No lamp.
 
+**The lamps you put up at home (Dec 30, 2026) are not real ones either.** The eight nearest are a short list the shader of everything built, worn or carried goes through (`lamplight` in `land/world/indoors.ts`). They cost nothing while none is lit, and nothing is built again when one goes on. They throw no shadow, and land, grass and trees do not see them: the nearest street lamp borrows lamp 2 for that. What shines in the glass is one drawing for all of them (`build/lampView.ts`).
+
 ### In this order
 
 - [x] **Flashlight.** Built Dec 28, 2026. You do not see it in your hands yet. One key turns it on and off. It needs no shadows: you are holding it, so you would hardly see them.

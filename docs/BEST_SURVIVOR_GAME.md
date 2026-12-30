@@ -27,8 +27,8 @@ The 10 things that matter most, in order.
 | Part | Ours now | How the best do it | What closes the gap |
 |---|---|---|---|
 | Trading | None. His body and two moves are ready | RDR2: shelves and a catalogue. 7 Days to Die: hours, stock, jobs | Part 3 |
-| Placing things | 8 house pieces, boards, bedroll, campfire, cans on a string, storage box, one generator. No furniture | The Long Dark, VEIN: move what is there | One move tool (part 6) |
-| Fixing a mistake | Take down, turn, copy, rows up to 10. No undo, no nudge | Satisfactory: nudge by 1 m or 0.5 m, take down 50 at once | Undo first, then nudge (3.5) |
+| Placing things | 14 house pieces and 89 things for the home, moved with all that is in them, with undo (Dec 30, 2026) | The Long Dark, VEIN: move what is there | Sit and lie on them, save a design (part 6) |
+| Fixing a mistake | Take down, turn, copy, rows up to 10, change a piece where it stands, undo and redo (Dec 30, 2026). No nudge | Satisfactory: nudge by 1 m or 0.5 m, take down 50 at once | Nudge (3.5) |
 | Using things | Fridge, sink, toilet, taps and chests open. You cannot sit or lie on furniture | VEIN: nearly all of it works | Sit, lie, switch, wind up |
 | Cooking | The fire works. 12 recipes and 4 effects are written and tested, not in the game | Valheim: an effect you feel for minutes | H.21, H.30 step 2 |
 | A home | Shut the doors and sleep there: yours. 30 shared places | Valheim: a nicer home gives a longer effect | "Home feeling" (part 5) |
@@ -235,6 +235,8 @@ What others have. Satisfactory holds the ghost still so you can look at it, nudg
 10. **Share it:** a line of text to copy and paste. Forza players share with short number codes ([community page, Oct 2026](https://forza.net/news/forza-horizon-6-community-spotlight-october-26)), which need a server. We have none, so our code holds the design itself: about 4 letters a piece, so a 60 piece house is roughly 250 letters (our sum, from the rows `pack()` already saves).
 
 ### The list
+**Since Dec 30, 2026 you can place 89 things** (`game/src/build/furnish.ts`): most of what has an f:, a p: or "code" below. What many of them still lack is the second column: what they do.
+
 Models: **now** = you can place it today. **f:** is in `world/furniture.ts`. **p:** is in `world/props.json` of the shop insides work. **a:** is in `game/public/assets`. **code** = simple enough to make in code. **none** = still needed.
 
 | Thing | What it does | How you get it | Model |

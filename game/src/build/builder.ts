@@ -1,11 +1,15 @@
 /** Building: the piece in your hands, where it would go, putting it up and taking it down. The rules are in `pieces.ts`. */
-import { Group, type Material, type PerspectiveCamera } from 'three/webgpu';
+import { Group, type Material, type Object3D, type PerspectiveCamera } from 'three/webgpu';
 import type { Solid, Vec } from '../gun/cast';
 import type { Pack } from '../loot/loot';
 import type { GoalId } from '../life/goals';
 import type { Pt } from '../land/valley/types';
+import type { Shapes } from '../world/things';
 import { createBuilds, createDraft, createGrid, sample, stageOf, swatch } from './buildView';
 import { SLOTS, createCatalogue, firstShots, groupOf, priceOf, slotOf, type Pick, type Sitter } from './catalogue';
+import { FURN_IDS, furn, onPage, type Around, type FurnId, type Placed } from './furnish';
+import { furnMesh } from './furnishView';
+import { createPlacer, type PlacerTold, type Step } from './placer';
 import { FROM_PAINT, WAITING, known, lockOf, nextUp, row, sight, stands, stretch, supported, toLearn, total } from './plans';
 import { BUILT, NAMES, REACH, at, costOf, falls, fresh, wear, worn, groundUnder, into, isDeck, isLow, isRoof, isWall, lined, onEdge, over, painted, place, pointed, skinsOf, type Kind, type Land, type Piece, type Plan, type Try } from './pieces';
 import { BEAMS, COVERS, FLOORS, LININGS, PAINTS, wallLook } from './skins';
@@ -16,13 +20,12 @@ import { enough, lacking, lines, told, type Cost, type Stuff } from './stuff';
 import type { ItemId } from '../loot/loot';
 
 export type Keys = { put: string; down: string; turn: string; menu: string; look: string; paint: string; snap: string; copy: string; change: string; hammer: string; undo: string; redo: string; out: string };
-type Told = { land: Land; pack: Pack; /** Something went up or came down. */ changed(near: Piece[]): void; say(text: string): void; /** The hammer lands. */ knock(up: boolean): void; /** A pencil on wood, and a page turning. */ mark(): void; tick(): void; /** What there is to build with, here and in your boxes near by, and taking some of it. */ stock(): Record<Stuff, number>; pay(c: Cost): boolean; /** Is the button still held: to drag a row, and to go on hammering? */ holds(what: 'put' | 'hammer'): boolean; /** The goals you have reached: they teach you to build. */ done: ReadonlySet<GoalId>; /** Has either of you a hammer? */ tool(): boolean; /** Who builds along with you, or null. */ helper(): string | null; keys(): Keys; /** Somebody is in the way of it. */ manned(p: Piece): boolean };
+type Told = { land: Land; pack: Pack; /** Something went up or came down. */ changed(near: Piece[]): void; say(text: string): void; /** The hammer lands. */ knock(up: boolean): void; /** A pencil on wood, and a page turning. */ mark(): void; tick(): void; /** What there is to build with, here and in your boxes near by, and taking some of it. */ stock(): Record<Stuff, number>; pay(c: Cost): boolean; /** Is the button still held: to drag a row, and to go on hammering? */ holds(what: 'put' | 'hammer'): boolean; /** The goals you have reached: they teach you to build. */ done: ReadonlySet<GoalId>; /** Has either of you a hammer? */ tool(): boolean; /** Who builds along with you, or null. */ helper(): string | null; keys(): Keys; /** Somebody is in the way of it. */ manned(p: Piece): boolean;
+  /** Furniture: what stands about, its shapes, and the world round it. */ things: Placed[]; shapes: Shapes; around: Around; me(): Vec; /** Some of it came, went or moved. */ furnished(near: { x: number; z: number }[]): void; /** These came down with the wall they hung on. */ fell(list: Placed[]): void; flames(): Object3D; hours(): number; power: PlacerTold['power']; lamps: PlacerTold['lamps']; exposure: PlacerTold['exposure']; /** Kinds of comfort where you stand, and how long a night there leaves you rested. */ cosy(): { n: number; rested: number } };
 /** One blow of the hammer (s). */
 const HAMMERLESS = 'You need a hammer to put it up. Search houses for one', BLOW = 0.42;
 /** How many steps can be taken back. */
 const STEPS = 60;
-/** Something you did, taken back and done again. Why not, or null. */
-type Step = { back(): string | null; again(): string | null };
 /** How far each is tipped toward you for its picture. */
 const tip = (k: Kind) => (isDeck(k) ? 0.62 : isRoof(k) ? 0.5 : k === 'stairs' || k === 'steps' ? 0.4 : 0.24);
 
@@ -34,27 +37,30 @@ export async function createBuilder(root: HTMLElement, book: HTMLElement, houses
   const good = createDraft(o.land.heightAt, '#f3ead6', 0.2), bad = createDraft(o.land.heightAt, '#d8553f', 0.22), waits = createDraft(o.land.heightAt, '#8fc0e6', 0.13), grid = createGrid(o.land.heightAt), ghost = new Group(); ghost.add(good.object, bad.object, waits.object, grid.object);
   /** What you last chose for walls, roofs, floors and posts, each on its own, and the piece on each number key. */
   const last: Record<ReturnType<typeof groupOf>, { mat: number; paint: number; lining: number }> = { wall: { mat: 1, paint: 0, lining: 0 }, roof: { mat: 2, paint: 0, lining: 0 }, floor: { mat: 0, paint: 0, lining: 0 }, beam: { mat: 0, paint: 0, lining: 0 } }, held: Kind[] = SLOTS.map((s) => s[0]);
-  const stand = standsOf(all, o.land.heightAt, (p) => of.get(p) ?? -1); let siege: Siege | null = null, on = false, free = false, now: Try | null = null, target: Piece | null = null, blow = 0, shown = '', from = '', drag: { first: Piece; list: Try[]; from?: ReturnType<typeof sight> } | null = null, icons: ((id: ItemId) => string | null) | null = null; const past: Step[] = [], ahead: Step[] = [];
+  const stand = standsOf(all, o.land.heightAt, (p) => of.get(p) ?? -1); let siege: Siege | null = null, on = false, free = false, now: Try | null = null, target: Piece | null = null, blow = 0, shown = '', from = '', drag: { first: Piece; list: Try[]; from?: ReturnType<typeof sight> } | null = null, icons: ((id: ItemId) => string | null) | null = null;
   const replan = (list: Piece[]) => { plans = supported(list, all); both = [...all, ...plans]; stamp++; waits.show(plans, both, stamp); };
+  const past: Step[] = [], ahead: Step[] = [];
+  /** Remembers what you did, so you can take it back. */
+  const step = (s: Step) => { past.push(s); if (past.length > STEPS) past.shift(); ahead.length = 0; };
+  const home = createPlacer(o.things, material, o.shapes, { around: o.around, me: o.me, pay: o.pay, keep: (c) => keep(c), free: () => free, handless: (c) => (c.nails && !o.tool() ? HAMMERLESS : null), say: o.say, knock: o.knock, set: o.mark, step, changed: o.furnished, flames: o.flames, hours: o.hours, power: o.power, lamps: o.lamps, exposure: o.exposure }); view.object.add(home.object); ghost.add(home.ghost);
   view.show(all); replan(plans);
-  const settle = (changed: Piece[]) => { stand.again(changed); siege = null; view.show(all, changed); o.changed(changed); replan(plans); };
+  const settle = (changed: Piece[]) => { stand.again(changed); siege = null; view.show(all, changed); o.changed(changed); replan(plans); const { falls: fell } = home.settle(changed); if (fell.length) o.fell(fell); };
   /** A doorway with its door gone: there is nothing in it to look at. */
   const near = (eye: Vec, d: Vec) => all.find((p) => p.kind === 'door' && p.gone && Math.abs(eye.y - p.y - 1.2) < 1.6 && [0.5, 1, 1.5, 2].some((t) => { const q = into(p, eye.x + d.x * t, eye.z + d.z * t); return Math.abs(q.u) < 0.7 && Math.abs(q.v) < 0.4; })) ?? null;
   const lock = (k: Kind, mat: number) => (free ? null : lockOf(k, mat, o.done)), paintLock = () => !free && !o.done.has(FROM_PAINT);
   /** One as you last made it, as far as you know how to. */
   const made = (kind: Kind): Pick => { const l = last[groupOf(kind)], some = !paintLock(); return { kind, mat: free ? l.mat : known(kind, l.mat, o.done), paint: painted(kind) && some ? l.paint : 0, lining: lined(kind) && some ? l.lining : 0 }; };
-  const choose = (k: Kind, as: Partial<Pick> = {}) => { Object.assign(last[groupOf(k)], Object.fromEntries((['mat', 'paint', 'lining'] as const).flatMap((n) => (as[n] === undefined ? [] : [[n, as[n]]])))); if (k !== plan.kind) plan.turn = 0; Object.assign(plan, made(k)); held[slotOf(k)] = k; drag = null; }; choose('foundation');
+  const choose = (k: Kind, as: Partial<Pick> = {}) => { Object.assign(last[groupOf(k)], Object.fromEntries((['mat', 'paint', 'lining'] as const).flatMap((n) => (as[n] === undefined ? [] : [[n, as[n]]])))); if (k !== plan.kind) plan.turn = 0; Object.assign(plan, made(k)); held[slotOf(k)] = k; drag = null; home.choose(null); }; choose('foundation');
   const sit: Sitter = {
     piece: (p, inside) => { const g = new Group(), one = sample(p.kind, p.mat, p.paint, p.lining, material); one.rotation.set(tip(p.kind), inside ? Math.PI - 0.5 : p.kind === 'stairs' || p.kind === 'steps' ? -0.75 : -0.5, 0, 'XYZ'); g.add(one); return g; },
     swatch: (of, mat) => swatch(of === 'wall' ? wallLook(mat, 0) : of === 'lining' ? LININGS[mat].look! : (of === 'roof' ? COVERS : of === 'floor' ? FLOORS : BEAMS)[mat].look, material),
+    thing: (id) => { const g = new Group(), one = furnMesh(id, material, o.shapes), { fit, flat } = furn(id); one.rotation.set(flat ? 0.75 : fit === 'wall' ? 0.08 : 0.3, fit === 'wall' ? -0.3 : -0.55, 0, 'XYZ'); g.add(one); return g; },
   };
   const catalogue = createCatalogue(book, {
     now: () => ({ plan, made, lock: (k, m) => { const g = lock(k, m); return g && toLearn(g); }, paintLock: paintLock() ? toLearn(FROM_PAINT) : null, have: o.stock(), free, note: free || o.tool() ? '' : HAMMERLESS, keys: { pick: o.keys().put, shut: o.keys().menu, scroll: o.keys().turn } }),
-    pick: (p) => { choose(p.kind, p); o.mark(); }, tick: () => o.tick(), studio, sit, icon: (id) => icons?.(id) ?? null,
+    pick: (p) => { choose(p.kind, p); o.mark(); }, furnish: (id) => { home.choose(id); o.mark(); }, home: () => ({ id: home.id, count: home.all.length, ...o.cosy() }), tick: () => o.tick(), studio, sit, icon: (id) => icons?.(id) ?? null,
   });
   const try_ = (k: Kind) => { const g = lock(k, made(k).mat); if (g) { o.say(`${NAMES[k]}. ${toLearn(g)}`); return false; } choose(k); return true; };
-  /** Remembers what you did, so you can take it back. */
-  const step = (s: Step) => { past.push(s); if (past.length > STEPS) past.shift(); ahead.length = 0; };
   const drop_ = (list: Piece[]) => replan(plans.filter((q) => !list.includes(q))), up = (list: Piece[]) => { all.push(...list); settle(list); }, off = (list: Piece[]) => { all.splice(0, all.length, ...all.filter((q) => !list.includes(q))); settle(list); };
   /** What would come down with all of these. */
   const leaning = (list: Piece[]) => { const rest = all.filter((q) => q === list[0] || !list.includes(q)); return list.length ? falls(list[0], rest) : []; };
@@ -92,7 +98,7 @@ export async function createBuilder(root: HTMLElement, book: HTMLElement, houses
     const no = free ? null : keep(refund(p)); if (no) return no; off([p]); return null; // what is beaten up gives back less
   };
   const down = () => {
-    if (drag) { drag = null; return; }
+    if (drag) { drag = null; return; } if (home.down() || home.id) return;
     const p = target; if (!p || blow > 0) return;
     if (plans.includes(p)) { drop_([p]); target = null; step({ back: () => { replan([...plans, p]); return null; }, again: () => { drop_([p]); return null; } }); return o.mark(); }
     if (p.town) return o.say('This one belongs to the town');
@@ -110,7 +116,7 @@ export async function createBuilder(root: HTMLElement, book: HTMLElement, houses
   const become = (p: Piece, m: Made) => { Object.assign(p, m); for (const k of ['lining', 'hurt', 'gone'] as const) if (!p[k]) delete p[k]; if (plans.includes(p)) replan(plans); else settle([p]); };
   /** Makes the one you look at what is in your hands, where it stands: another material, a window in place of a wall. */
   const change = () => {
-    const p = target, it = p && offer(p); if (!p || !it || blow > 0) return; const drawn = plans.includes(p), was: Made = { kind: p.kind, mat: p.mat, paint: p.paint, lining: p.lining ?? 0, hurt: p.hurt ?? 0, gone: !!p.gone, open: p.open }, anew = it.to.kind !== p.kind || it.to.mat !== p.mat;
+    if (home.lift() || home.idle) return; const p = target, it = p && offer(p); if (!p || !it || blow > 0) return; const drawn = plans.includes(p), was: Made = { kind: p.kind, mat: p.mat, paint: p.paint, lining: p.lining ?? 0, hurt: p.hurt ?? 0, gone: !!p.gone, open: p.open }, anew = it.to.kind !== p.kind || it.to.mat !== p.mat;
     if (!drawn && anew) {
       if (!free && !o.tool()) return o.say(HAMMERLESS); if (isLow(it.to.kind) && isWall(p.kind) && falls(p, all).length) return o.say('Something stands on it. Take that down first'); if (it.to.kind !== p.kind && o.manned(p)) return o.say('Somebody is in the way');
       if (!free) { if (!enough(it.need, o.stock())) return o.say(`It takes ${told(it.need)}`); const no = keep(it.back); if (no) return o.say(no); o.pay(it.need); }
@@ -118,20 +124,32 @@ export async function createBuilder(root: HTMLElement, book: HTMLElement, houses
     const now_: Made = { ...it.to, ...(anew ? { hurt: 0, gone: false, open: false } : {}) }; become(p, now_); if (drawn || !anew) o.mark(); else { blow = BLOW; o.knock(true); }
     const swap = (to: Made, give: Cost, get: Cost) => (): string | null => { if (!all.includes(p) && !plans.includes(p)) return 'It is gone'; if (!free && all.includes(p) && lines(give).length + lines(get).length) { if (!enough(give, o.stock())) return `It takes ${told(give)}`; const no = keep(get); if (no) return no; o.pay(give); } become(p, to); return null; }; step({ back: swap(was, it.back, it.need), again: swap(now_, it.need, it.back) });
   };
-  const travel = (from: Step[], to: Step[], way: 'back' | 'again') => { if (drag) { drag = null; return; } const s = from.at(-1); if (!s) return o.say(way === 'back' ? 'Nothing to take back' : 'Nothing to do again'); const no = s[way](); if (no) return o.say(no); from.pop(); to.push(s); target = null; o.mark(); };
+  const travel = (from: Step[], to: Step[], way: 'back' | 'again') => { if (drag) { drag = null; return; } if (home.cancel()) return; const s = from.at(-1); if (!s) return o.say(way === 'back' ? 'Nothing to take back' : 'Nothing to do again'); const no = s[way](); if (no) return o.say(no); from.pop(); to.push(s); target = null; o.mark(); };
   /** What the screen says while you build. Drawn again only when some of it changes. */
+  const make = (tag: string, into: HTMLElement, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; into.append(e); return e; }, keysOf = (into: HTMLElement, list: [string, string][]) => { for (const [b, t] of list) { const e = make('p', into, t); e.prepend(Object.assign(document.createElement('b'), { textContent: b })); } };
+  /** A small card about a thing you look at. */
+  const card = (p: Placed) => { const k = o.keys(), { name, holds } = furn(p.id), n = p.pack?.stacks.length ?? 0, box = make('div', root, '', 'aimed'); make('strong', box, p.label || name); make('span', box, holds ? (n ? `${n} of ${holds} places in it are full` : `Empty. Holds ${holds} things`) : 'You put it here'); keysOf(box, [[k.down, 'take it apart'], [k.copy, 'one more of these'], [k.change, 'move it']]); };
+  const cardKey = (p: Placed | null) => p && [p.id, p.label, p.pack?.stacks.length];
+  /** The same while furniture is in your hands. */
+  const tellHome = (id: FurnId) => {
+    const k = o.keys(), { name, cost, holds } = furn(id), have = o.stock(), moved = !!home.moving, no = home.now?.no ?? (home.now ? '' : { wall: 'Look at a wall', ceiling: 'Look at the ceiling', floor: 'Look at the floor', small: 'Look at the floor or at a table' }[furn(id).fit]), price = moved ? [] : priceOf(cost, have, free);
+    const main: [string, string][] = [[k.put, moved ? 'set it down here' : 'put it down'], [k.turn, 'turn it'], ...(moved ? [[k.down, 'back to where it was'] as [string, string]] : [[k.look, 'the next one of its kind'] as [string, string], [k.menu, 'build menu'] as [string, string]]), [k.snap, plan.loose ? 'snapping is off' : 'snapping is on'], ...(past.length && !moved ? [[k.undo, 'take it back'] as [string, string]] : []), ...(ahead.length && !moved ? [[k.redo, 'do it again'] as [string, string]] : []), [k.out, 'stop']];
+    const key = JSON.stringify([id, main, no, price, cardKey(home.target)]); if (key === shown) return; shown = key; root.replaceChildren(); keysOf(make('div', root, '', 'keys'), main); if (home.target) card(home.target); if (no) make('p', root, no, 'no');
+    const what = make('div', root, '', 'what low'); make('strong', what, name); if (holds) make('span', what, `Holds ${holds} things`); if (moved) make('span', what, 'With all that is in it and on it'); else if (free) make('span', what, 'Free, for testing', 'have'); for (const q of price) make('span', what, q.text, q.short ? 'short' : 'have');
+  };
+  /** Nothing in your hands: moving things about. */
+  const tellIdle = () => { const k = o.keys(), p = home.target, key = JSON.stringify(['idle', cardKey(p), past.length, ahead.length, k.menu]); if (key === shown) return; shown = key; root.replaceChildren(); keysOf(make('div', root, '', 'keys'), [[k.put, 'pick up what you look at'], [k.down, 'take it apart'], [k.menu, 'build menu'], ['1 to 9', 'pieces of a house'], ...(past.length ? [[k.undo, 'take it back'] as [string, string]] : []), ...(ahead.length ? [[k.redo, 'do it again'] as [string, string]] : []), [k.out, 'stop']]); if (p) card(p); };
   const tell = () => {
-    if (catalogue.on) { if (shown) { root.replaceChildren(); shown = ''; } return; }
+    if (catalogue.on) { if (shown) { root.replaceChildren(); shown = ''; } return; } if (home.id) return tellHome(home.id); if (home.idle) return tellIdle();
     const k = o.keys(), have = o.stock(), laid = drag ? drag.list.filter((t) => !t.no) : [], cost = drag ? total(laid.map((t) => t.piece)) : costOf(plan.kind, plan.mat), all_ = total(plans), who = o.helper(), short = !free && !enough(all_, have), mine = !!target && plans.includes(target), it = target && offer(target), aim = drag ? null : target;
     const no = drag ? '' : now?.no ?? (now || plan.kind === 'foundation' ? '' : 'Look at where it should go'), skin = skinsOf(plan.kind)[plan.mat].name, some = !paintLock(), about = (p: Pick | Piece) => [skinsOf(p.kind)[p.mat].name, painted(p.kind) && p.paint ? PAINTS[p.paint].name.toLowerCase() : '', lined(p.kind) && p.lining ? `${LININGS[p.lining].name.toLowerCase()} inside` : ''].filter(Boolean).join(', ');
     const main: [string, string][] = drag ? [[k.put, 'let go to mark them out'], [k.down, 'never mind']] : [[k.put, 'mark it out, hold for a row'], [k.turn, 'turn it'], [k.menu, 'build menu'], ...(plans.length ? [[k.hammer, 'hammer it up, hold to go on'] as [string, string]] : []), [k.look, 'material'], ...(painted(plan.kind) && some ? [[k.paint, 'paint'] as [string, string]] : []), [k.snap, plan.loose ? 'snapping is off' : 'snapping is on'], ...(past.length ? [[k.undo, 'take it back'] as [string, string]] : []), ...(ahead.length ? [[k.redo, 'do it again'] as [string, string]] : []), [k.out, 'stop']];
     const aimed: [string, string][] = !aim ? [] : [...(aim.town ? [] : [[k.down, mine ? 'rub it out' : 'take it down'] as [string, string]]), [k.copy, 'the same again'], ...(it ? [[k.change, `make it: ${it.to.kind !== aim.kind ? `${NAMES[it.to.kind].toLowerCase()}, ` : ''}${about(it.to).toLowerCase()}${free || mine || !lines(it.need).length ? '' : ` (${told(it.need)})`}`] as [string, string]] : [])];
     const tiles = SLOTS.map((s, i) => { const kind = s.includes(plan.kind) ? plan.kind : held[i], p = kind === plan.kind ? { ...plan } : made(kind); return { p: { kind, mat: p.mat, paint: p.paint, lining: p.lining }, on: kind === plan.kind, locked: !!lock(kind, p.mat), more: s.length > 1 }; });
-    const price = priceOf(cost, have, free), queue = plans.length ? `${plans.length} marked out${free ? '' : `, ${told(all_)}`}. ${!free && !o.tool() ? HAMMERLESS : short ? `Short of ${told(lacking(all_, have))}` : who ? `${who} is building` : 'Hammer them up yourself'}` : '', key = JSON.stringify([main, aimed, aim && [aim.kind, about(aim), sound(aim) < 0.99 && Math.round(sound(aim) * 100)], tiles, no, skin, plan.paint, plan.lining, price, queue, laid.length, drag?.list.length]);
+    const price = priceOf(cost, have, free), queue = plans.length ? `${plans.length} marked out${free ? '' : `, ${told(all_)}`}. ${!free && !o.tool() ? HAMMERLESS : short ? `Short of ${told(lacking(all_, have))}` : who ? `${who} is building` : 'Hammer them up yourself'}` : '', key = JSON.stringify([main, aimed, aim && [aim.kind, about(aim), sound(aim) < 0.99 && Math.round(sound(aim) * 100)], tiles, no, skin, plan.paint, plan.lining, price, queue, laid.length, drag?.list.length, cardKey(home.target)]);
     if (key === shown) return; shown = key; root.replaceChildren();
-    const make = (tag: string, into: HTMLElement, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; into.append(e); return e; }, keys = (into: HTMLElement, list: [string, string][]) => { for (const [b, t] of list) { const e = make('p', into, t); e.prepend(Object.assign(document.createElement('b'), { textContent: b })); } };
-    keys(make('div', root, '', 'keys'), main);
-    if (aim) { const box = make('div', root, '', 'aimed'); make('strong', box, NAMES[aim.kind]); make('span', box, aim.town ? 'Part of the town' : mine ? `${about(aim)}. Not built yet` : `${about(aim)}${sound(aim) < 0.99 ? `. ${Math.round(sound(aim) * 100)}% sound` : ''}`); keys(box, aimed); }
+    keysOf(make('div', root, '', 'keys'), main);
+    if (home.target) card(home.target); else if (aim) { const box = make('div', root, '', 'aimed'); make('strong', box, NAMES[aim.kind]); make('span', box, aim.town ? 'Part of the town' : mine ? `${about(aim)}. Not built yet` : `${about(aim)}${sound(aim) < 0.99 ? `. ${Math.round(sound(aim) * 100)}% sound` : ''}`); keysOf(box, aimed); }
     if (no) make('p', root, no, 'no');
     const what = make('div', root, '', 'what'); make('strong', what, `${drag && laid.length > 1 ? `${laid.length} x ` : ''}${NAMES[plan.kind]}`); make('span', what, about(plan)); if (free) make('span', what, 'Free, for testing', 'have'); for (const q of price) make('span', what, q.text, q.short ? 'short' : 'have');
     const row_ = make('div', root, '', 'kinds'); tiles.forEach((q, i) => { const e = make('div', row_, '', `${q.on ? 'on' : ''}${q.locked ? ' locked' : ''}${q.more ? ' more' : ''}`); catalogue.picture(e, q.p); make('b', e, String(i + 1)); });
@@ -141,6 +159,7 @@ export async function createBuilder(root: HTMLElement, book: HTMLElement, houses
     object: view.object, ghost, all, plan, get plans() { return plans; }, /** The build menu is open. */ get book() { return catalogue.on; }, finish: raise,
     /** The little pictures of what you build with. */ dress(icon: (id: ItemId) => string | null) { icons = icon; shown = ''; },
     /** Takes the first pictures of the menu, so it opens at once. */ pictures: () => studio.ready(firstShots(sit, (k) => ({ ...made(k), paint: 0, lining: 0 }))),
+    /** Furniture and the like. */ home, things: FURN_IDS,
     get on() { return on; }, get stand() { return stand; }, /** The rooms and the ways into them. */ get siege() { return (siege ??= siegeOf(all, o.land.heightAt)); }, get now() { return now; }, get target() { return target; }, get solids(): Solid[] { return stand.solids; },
     get free() { return free; }, set free(v: boolean) { free = v; },
     /** 0 to 1 through a blow of the hammer, or null. */
@@ -149,31 +168,33 @@ export async function createBuilder(root: HTMLElement, book: HTMLElement, houses
     town: () => worn(all, was),
     mine: () => all.filter((p) => !p.town),
     open(yaw: number) { on = true; plan.yaw = Math.round(yaw / (Math.PI / 12)) * (Math.PI / 12); shown = ''; root.hidden = false; document.body.classList.add('building'); choose(plan.kind); catalogue.open(); },
-    close() { on = false; now = target = null; drag = null; blow = 0; past.length = ahead.length = 0; catalogue.close(); good.show([], all, 0); bad.show([], all, 0); grid.show(null); root.hidden = true; document.body.classList.remove('building'); },
+    close() { on = false; home.choose(null); home.rest(); now = target = null; drag = null; blow = 0; past.length = ahead.length = 0; catalogue.close(); good.show([], all, 0); bad.show([], all, 0); grid.show(null); root.hidden = true; document.body.classList.remove('building'); },
     /** A number key: the piece on it, and with the same key again the next one that shares it. */
     slot(i: number) { const s = SLOTS[i]; if (!s) return; const at_ = s.indexOf(plan.kind); if (try_(at_ < 0 || catalogue.on ? held[i] : s[(at_ + 1) % s.length])) { catalogue.close(); o.tick(); } },
     down, hammer, change, undo: () => travel(past, ahead, 'back'), again: () => travel(ahead, past, 'again'),
-    put: () => { if (catalogue.on) catalogue.click(); else put(); },
+    put: () => { if (catalogue.on) catalogue.click(); else if (home.id || home.idle) home.put(); else put(); },
     /** The build menu, open or shut; the pointer in it; its pages. */
     menu() { drag = null; if (catalogue.on) catalogue.close(); else catalogue.open(); o.tick(); }, point: catalogue.move,
     /** The wheel. */
-    turn(way = 1) { if (catalogue.on) return catalogue.scroll(way); if (drag) return; plan.turn = (plan.turn + way + 72) % 72; o.tick(); },
+    turn(way = 1) { if (catalogue.on) return catalogue.scroll(way); if (drag) return; if (home.id || home.idle) { if (home.id) { home.turn(way); o.tick(); } return; } plan.turn = (plan.turn + way + 72) % 72; o.tick(); },
     snap() { plan.loose = !plan.loose; plan.turn = 0; o.tick(); o.say(plan.loose ? 'Snapping is off: a foundation goes right where you look' : 'Snapping is on: foundations line up with the grid'); },
     /** The same as the one you look at. */
-    copy() { const p = target; if (!p) return; const g = lock(p.kind, p.mat); if (g) return o.say(toLearn(g)); choose(p.kind, { mat: p.mat, paint: p.paint, lining: p.lining ?? 0 }); o.mark(); },
-    skin() { const n = skinsOf(plan.kind).length; do plan.mat = (plan.mat + 1) % n; while (lock(plan.kind, plan.mat)); last[groupOf(plan.kind)].mat = plan.mat; o.tick(); },
-    paint() { if (painted(plan.kind) && !paintLock()) { plan.paint = (plan.paint + 1) % PAINTS.length; last[groupOf(plan.kind)].paint = plan.paint; o.tick(); } },
+    copy() { if (home.target) { home.choose(home.target.id); return o.mark(); } const p = target; if (!p) return; const g = lock(p.kind, p.mat); if (g) return o.say(toLearn(g)); choose(p.kind, { mat: p.mat, paint: p.paint, lining: p.lining ?? 0 }); o.mark(); },
+    skin() { if (home.idle) return; if (home.id) { if (home.moving) return; const l = onPage(furn(home.id).page); home.choose(l[(l.indexOf(home.id) + 1) % l.length]); return o.tick(); } const n = skinsOf(plan.kind).length; do plan.mat = (plan.mat + 1) % n; while (lock(plan.kind, plan.mat)); last[groupOf(plan.kind)].mat = plan.mat; o.tick(); },
+    paint() { if (home.id || home.idle) return; if (painted(plan.kind) && !paintLock()) { plan.paint = (plan.paint + 1) % PAINTS.length; last[groupOf(plan.kind)].paint = plan.paint; o.tick(); } },
     /** The next one for somebody else to build from where they stand, or null: nothing to do, or nothing to do it with. */
     next(from: Pt, not: (p: Piece) => boolean): Piece | null { if (!plans.length || (!free && !o.tool())) return null; const have = free ? null : o.stock(); return nextUp(plans, all, from, (p) => !not(p) && (!have || enough(costOf(p.kind, p.mat), have)) && !o.manned(p)); },
     /** Puts up a whole lot at once. For testing. */
     raise(list: Piece[]) { all.push(...list); settle(list); },
     /** Out of whatever is in your hands right now. */
     update(dt: number, eye: Vec, d: Vec, camera: PerspectiveCamera) {
-      view.update(dt, camera); if (!on) return;
+      view.update(dt, camera); home.near(camera.position); if (!on) return;
       blow = Math.max(0, blow - dt);
-      if (catalogue.on) { now = target = null; good.show([], all, 0); bad.show([], all, 0); grid.show(null); return tell(); }
+      if (catalogue.on) { home.rest(); now = target = null; good.show([], all, 0); bad.show([], all, 0); grid.show(null); return tell(); }
       if (o.holds('hammer')) hammer(eye, true);
-      target = drag ? null : pointed(both, eye, d);
+      home.update(eye, d, !!plan.loose, o.around.cast(eye, d, 7)?.distance ?? 99);
+      if (home.id || home.idle) { now = target = null; good.show([], all, 0); bad.show([], all, 0); grid.show(null); return tell(); }
+      target = drag || home.target ? null : pointed(both, eye, d);
       if (drag) {
         const s = stretch(drag.first, eye, d, (drag.from ??= sight(drag.first, eye, d))); drag.list = row(drag.first, s, both, o.land); now = null;
         if (!o.holds('put')) lay();
@@ -207,7 +228,7 @@ export async function createBuilder(root: HTMLElement, book: HTMLElement, houses
     },
     mend(p: Piece) { mend(p); settle([p]); },
     stairs: (from: Vec, to: Vec) => flight(all, from, to), sound,
-    warm(yes: boolean) { const p: Piece = all[0] ?? { kind: 'foundation', x: 0, y: 0, z: 0, yaw: 0, w: 3, d: 3, mat: 0, paint: 0, up: 0, open: false }; for (const g of [good, bad]) g.show(yes ? [p] : [], all, 0); waits.show(yes ? [p] : plans, both, yes ? -1 : stamp); grid.show(yes ? p : null); },
+    warm(yes: boolean) { home.warm(yes, { x: all[0]?.x ?? 0, y: all[0]?.y ?? 0, z: all[0]?.z ?? 0 }); const p: Piece = all[0] ?? { kind: 'foundation', x: 0, y: 0, z: 0, yaw: 0, w: 3, d: 3, mat: 0, paint: 0, up: 0, open: false }; for (const g of [good, bad]) g.show(yes ? [p] : [], all, 0); waits.show(yes ? [p] : plans, both, yes ? -1 : stamp); grid.show(yes ? p : null); },
     /** How low the ground gets under a cabin. */
     level: (list: Piece[]) => Math.max(...list.filter((p) => p.kind === 'foundation').map((p) => groundUnder(p, o.land.heightAt).hi)),
     inside: (p: Piece, x: number, z: number, y: number) => Math.abs(y - p.y) < 2 && over(p, x, z, 0.35) && REACH > 0,

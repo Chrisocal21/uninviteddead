@@ -42,7 +42,7 @@ These are estimates of what is built, not of what Chris has approved. Phases 1, 
 | 100% | 3. Nora's new head | Chris's own head on her body, with her glasses, earrings and loose strands. She blinks, and looks at you when you are near (H.23) |
 | 80% | 4. Playable for everybody | "Not everyone's computers are the same and not everyone's browser is the same." Every browser on a computer can play now, also without WebGPU, and there is a Compatibility mode in Settings (G.1). Loading is about 40% shorter. Still to do: the rest of the speed work |
 | 100% | 5. Colors of a world after an outbreak | "Make this place less bright": low cloud and smoke, haze between the trees, duller greens and blues while blood, brick, fire and skin keep their color, darker nights. The sky drifts between closed and broken cloud from day to day |
-| 70% | 6. Building | "Take ideas from the best building games". Live: 14 pieces drawn anew, 16 wall materials, a menu with pictures of the real materials, changing a piece where it stands, undo (H.30). Next: furniture and other things to place (H.33) |
+| 85% | 6. Building | "Take ideas from the best building games". Live: 14 pieces drawn anew, 16 wall materials, a menu with pictures of the real materials, changing a piece where it stands, undo (H.30). And 89 things to place: beds, tables, storage, stoves, lamps that light the room, rugs, pictures, fences (H.33). Left: sitting on seats, planters that grow, saving a design |
 | 50% | 7. The companion | Smarter, more to ask of them, less clutter. Keep watch and cover you, fetch by kind (things to build with, food and water), wood and fiber for you (H.14, H.27) |
 | 30% | 8. Take things apart | Props and what you placed, for parts. Not whole houses |
 
@@ -344,14 +344,18 @@ On `main`, about 90%, waiting for Chris to try it. Chris: it "does not call or d
 - **Not done:** photographing a note you find, using it while you sit in the truck, a phone for your companion.
 - Code: `game/src/phone/`. The model is made in code, so no bought or downloaded one is needed.
 
-### [ ] H.33 The move tool (suggested Dec 29, 2026, not started)
-- Look at a piece of furniture, hold a key, and it is in your hands with what is in it. Put it down or cancel.
-- Free placing with soft snapping to walls, floors and table tops. Turn 15 degrees a step, 1 with Shift. Nudge 5 cm and 1 cm.
-- Undo and redo, 20 steps, for this and for the building kit.
-- First with the 19 things in `world/furniture.ts`, then the 81 in `world/props.json`.
-- Same things are drawn together. About 300 to a home, and the game shows how much room is left.
-- [ ] Saved, and old saves load
+### [~] H.33 Things to place, and moving them (Chris, Dec 30, 2026: "add so much more placeables"). Built, waiting for Chris
+- [ ] **89 things in the build menu,** second tab, on eight pages: seats and beds, tables, storage, fire and light, on the wall, small things, workshop, outside. Each shows what it does and what it takes.
+- [ ] **They find their place.** Backs go to the wall, small things to the floor, a table or a shelf, chairs turn to the table, counters and fences line up in a row. X turns that off, the wheel turns them.
+- [ ] **H picks one up** with all that is in it and on it. Right click puts it back where it was, or takes one apart: you get all its parts again. Z and Shift+Z undo and redo.
+- [ ] **They work.** Beds: sleep and save. Wardrobes, chests and shelves: storage with a label, and building takes from them. Stoves and fire barrels: cook and keep warm. Clocks: the time.
+- [ ] **Lamps light the room.** An oil lamp always. Electric ones while your generator runs within 40 m. A street lamp lights the ground too.
+- [ ] **Comfort.** Twelve kinds of it (a bed, a lamp, a rug, books...). Sleep in a comfortable room and you are rested: you run longer and heal faster. A second one of a kind adds nothing.
+- [ ] Take a wall down and what hung on it comes down too, and you have the parts.
+- [ ] Saved for each town, and old saves load. 240 things to a town, and the menu shows how many there are.
 - [ ] Chris has moved in somewhere
+- Measured: 240 things in view on Low without WebGPU, 94 fps before and 85 after.
+- Next: sit on the seats and let the companion use them, planters as garden beds, the 19 things in `world/furniture.ts`, nudging by 5 cm, and the dead breaking furniture that is in their way (until then a ring of sandbags keeps them out).
 
 ### [ ] H.34 Several saves (suggested Dec 29, 2026, not started)
 - Three playthroughs side by side, each with a photo, its day and its level. The save there is now becomes the first one.
