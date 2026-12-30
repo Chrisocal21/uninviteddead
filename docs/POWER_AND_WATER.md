@@ -1,0 +1,147 @@
+# Power and Water
+
+*Belongs to Part 4 of the plan, task 4.8. The map of all parts is in [MASTER.md](../MASTER.md).*
+
+**What Chris wants (Dec 30, 2026, 3:24 PM):** filling the generator every single time is tedious. So further into the game there are solar panels you add to your build. And a real system of electricity, with several parts that go together: panels, something that brings their power together, something that splits it, and a breaker box. The same for running water to your planters. Rust, The Front and Icarus have this, each in its own way. It should be a common part of this game too.
+
+**Status: a plan. Not for today, and not for the first days of a playthrough.** Lines marked *(Chris)* are his. Everything else is a suggestion by Claude, for him to change.
+
+## In one line
+
+Sources go into the breaker box, the breaker box feeds your house, and one evening you notice that you have not touched the gas can for a week.
+
+## How it plays
+
+1. **The generator, as today.** Gas, a pull on the cord, and every lamp within 40 m shines. No wires, nothing to learn. Every one of the dead within 45 m hears it. *This never changes. Whoever does not want wires can stay here for ever.*
+2. **A battery beside it.** Out of a dead car. It fills while the generator runs. Then you switch the noise off, and the light stays on for the evening.
+3. **The first solar panel** *(Chris)*. One panel fills one battery on a good day. Enough for light, not for the fridge.
+4. **More of them, brought together** *(Chris)*. Three or four panels and two batteries keep a fridge cold day and night, so your food keeps.
+5. **Water.** A pump at the river, a tank by the house, a tap in the kitchen, and planters that water themselves.
+6. **The house that runs itself.** You come home from three days on the road. The porch light is on, the beans are ripe and the milk is cold.
+
+**It is a second reason to loot.** Every part is something you saw on the first day and could not use yet: car batteries, the wire in a television, the panel on a road sign.
+
+## The parts
+
+Power is counted in small whole numbers. **One bulb is 1.** Nobody should need a calculator.
+
+### Where it comes from
+
+| Part | What it does | Where from |
+|---|---|---|
+| Generator | 6 at any hour, for gas. Loud | Found, in the game today |
+| Solar panel *(Chris)* | Up to 3 at noon with a broken sky, about 1 under heavy cloud, nothing at night. Silent | Off the arrow boards at road works and the roofs of campers, which really do carry them. Later one you put together at the workbench: scrap, wire, a pane of glass, a circuit board |
+| Battery | Keeps 6, gives up to 2. Fills when there is more than you use, empties when there is less | Dead cars. A row of four on a shelf is one big one |
+
+### What it goes through
+
+| Part | What it does | Cost, about |
+|---|---|---|
+| Cable | Joins an "out" to an "in". You see it hang | Wire, out of televisions, fridges and cars |
+| Merger *(Chris)* | Up to 4 cables in, 1 out. The panels on the roof become one cable | 2 scrap, 1 wire |
+| Splitter *(Chris)* | 1 cable in, up to 4 out. Each gets what it needs, not simply a quarter | 2 scrap, 1 wire |
+| **Breaker box** *(Chris)* | The heart of it. All power comes in here, and six lines go out | Found in houses and shops, or 4 scrap, 2 parts, 3 wire |
+| Outlet | Everything within 5 m in the same room has power, without a cable of its own | 1 scrap, 1 wire |
+| Light switch | One touch for all lamps of the room | 1 scrap |
+
+### What uses it
+
+| Uses | What |
+|---|---|
+| 1 | A lamp, a fridge, charging your phone, a radio |
+| 2 | A freezer, the water pump, a fan |
+| 3 | A floodlight |
+| 4 | A heater, the table saw, the welder |
+
+## Putting it together without getting tired of it
+
+In the other games the fun is the evening when it works for the first time. What people get tired of is the twentieth lamp. So:
+
+- **You wire the big things, the small ones join by themselves.** Panels, merger, battery, breaker box, outlets: by hand, with cables you see. Lamps and the fridge: put them near an outlet, done.
+- **One tool, two clicks.** The cable from an "out" to an "in". What fits lights up, what does not cannot be clicked. A cable is up to 20 m long and may have corners. Clicking it again takes it off, and you get all of it back.
+- **Hold the tool, and you see through the walls:** every cable, which way it flows, and where it is thin. Put it away, and they are ordinary cables on a wall.
+- **It says what is wrong, in words.** "The freezer needs 1 more." "Nothing comes in here. The panels are not connected."
+- **Your companion helps.** "Something is not connected on the roof." Nora sees it at once. Wes says he meant to do that.
+
+## The breaker box
+
+The one place where you see and switch everything. You open it and look at a real panel with six breakers, and a strip of tape beside each one that you write on.
+
+- **On top:** what comes in now, what goes out now, and how long the batteries last. "Until about 4 in the morning."
+- **Six lines,** each with its name, its switch and what hangs on it. **The order is what matters:** when power gets short, the lowest one goes first. So the fridge is at the top and the porch light at the bottom.
+- **Too little power is not a power cut.** First the lamps of the lowest line get dim, then that line goes off by itself, then the next. When there is enough again, they come back. Icarus had it the other way at first: with too little, things simply shut off, and players ran around unplugging machines until it was changed.
+- **Too much on one line trips its breaker.** Each line carries 6. More than that, and it flickers for a few seconds, then it snaps off and stays off until you walk there and flip it. This is from the old plan, and it stays: *in the middle of a horde, that is a great bad moment.*
+- **A clock for each line, later:** the porch light at dusk, the sprinklers at six in the morning.
+
+## Day and night
+
+- A day here is 24 real minutes, and about 8 of them are night. That makes this better than in a slow game: **you see the batteries fill and empty every time you play.**
+- Our sky is more often heavy than broken. So the weather matters, and a dark week is a small story: you turn the freezer off, or you go and find gas.
+- **A panel wants open sky.** On the roof, or in the yard away from the trees. Which way it faces does not count: turning panels by a few degrees is work and no fun.
+- In numbers: one panel brings about 10 on an average day. The lamps of a house for one evening take about 6. A fridge takes 24 a day. So **one panel is light, four are a cold fridge.**
+
+## Water, by the same rules
+
+Whoever understands the power understands this. The same tool, with a hose in place of a cable. The merger and the splitter are one part here, a T-piece.
+
+| Part | What it does |
+|---|---|
+| Rain barrel | Fills slowly by itself, faster under heavy cloud. No power. The first step, and good from day one |
+| Hand pump | Water at your home for a bit of work. No power |
+| River pump | Uses 2 power. Fills a tank from the river |
+| Tank | Keeps it. The same as a battery |
+| Tap | Fill bottles, wash, cook. River water still has to be boiled, unless there is a filter in the hose |
+| Sprinkler *(Chris: planters)* | Waters all planters within 4 m, when the clock or your hand says so. Damp soil grows, exactly as in the garden today |
+
+**This needs one thing first:** planters you can build and plant at your own home. Today only the three old back yards grow anything.
+
+## What the dead make of it
+
+- **Noise as today:** the generator calls them. Panels and batteries do not. That is the real prize of all this work: **a quiet house.**
+- **Light calls as well, a little.** A lit window at night is seen from the street. Curtains help, and they are in the game already.
+- On the night of a horde they break what stands in their way. A panel in the yard is in their way, one on the roof is not. The same for a cable across the door.
+- The shock floor, the turrets and the sprinkler from the old trap plan hang on the same lines, when the time comes. Nothing has to be built twice.
+
+## Later, the big one
+
+Concrete has a dam at the edge of town. In real life it makes electricity. **Getting one turbine to turn again** would be a job for late in the game, with parts from all over the map, and then the street lamps of Main Street come on. Suggested by Claude.
+
+## What is not worth it here
+
+- **Logic:** gates, counters, sensors that send numbers. A few people love it, most never touch it, and it fills the build menu for everybody.
+- **Volts, amps, thin and thick cable, panels turned to the sun.** Real, and no fun.
+- **Cables that swing and collide.** They hang in a fixed curve. All of them are one drawing, so a hundred cost as much as one.
+- **Counting all the time.** It is worked out again when you change something, and once every game minute. Never every frame. So it costs no speed.
+- **Power for the whole map.** Your home, and one more place at most. The town stays dark, until the dam.
+
+## What it takes
+
+- [ ] The rules as pure functions with tests: `game/src/life/grid.ts`. One set of rules for power and for water
+- [ ] New things to carry: wire, a circuit board. We own models for the car battery, wire, circuit board, bulb and the blue drum (`game/public/assets/items`, `props`)
+- [ ] Made in code: the panel, breaker box, merger, splitter, outlet, switch, hose, tap and sprinkler. Worn, never new and shiny ([STYLE.md](STYLE.md))
+- [ ] The cable tool in the build menu, by mouse and by controller
+- [ ] The page of the breaker box
+- [ ] It goes in the save with the house. Old saves load, and lamps near a running generator still shine without any cable
+- [ ] Playing together: the host works it out, everybody sees the same light
+- [ ] No row in the speed log slower
+
+## In which order
+
+Each step is worth playing alone. Stop after any of them, and nothing is half done.
+
+- [ ] **1. The battery and the breaker box.** The generator fills a battery, you switch it off, and the light stays on. Two cables to connect, and you have understood the system
+- [ ] **2. The solar panel and the merger.** Found on the road first. The fridge in your own house runs, and food keeps longer in it
+- [ ] **3. Six lines, their order, and the breaker that trips.** With the splitter, the outlets and the light switch
+- [ ] **4. Water at home:** rain barrel, tank, tap, river pump
+- [ ] **5. Planters at home, and sprinklers with a clock**
+- [ ] **6. Big things to use it for:** heater, saw, floodlight. Then the bigger generators from the old plan, and the dam
+
+**When you may have it:** the battery at any time, if you find one. The breaker box from about the second week. Panels you make yourself last.
+
+## Where the ideas come from
+
+Looked at on Dec 30, 2026. We take what they learned, not their parts, names or numbers.
+
+- Rust: [electricity guide on Corrosion Hour](https://www.corrosionhour.com/rust-electricity-guide/). Sources, combiners, splitters and branches joined with one tool. Panels only by day, so batteries for the night. The guide itself says that it scares many players off
+- Icarus: [batteries and a new network, week 117](https://devtrackers.gg/icarus/p/42d80bfb-icarus-week-117-update-batteries-and-a-full-network-upgrade). Why too little power now means dim and slow, not off, and why there is an order
+- The Front: [generator and water pump](https://xboxplay.games/the-front/how-to-setup-generators-and-water-pump-in-the-front-46036). Generator to pump by wire, collector to pump by pipe. That page is thin, so what is said about planters there is from Chris, who plays it

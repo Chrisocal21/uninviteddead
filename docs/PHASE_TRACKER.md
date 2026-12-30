@@ -1019,6 +1019,7 @@ Still in the yard. Do not start until Phase 0 passes.
 - [ ] 4.5 Sprinkler, and wet plus shock
 - [ ] 4.6 Propane tank
 - [ ] 4.7 Bigger generators and bigger hordes
+- [ ] 4.8 Power and water for your home (Chris, Dec 30, 2026, 3:24 PM; a plan, not started): solar panels so the generator does not have to be filled all the time, a merger and a splitter, a breaker box, and the same for water to the planters. Comes further into the game than the generator. It covers 4.1 and 4.2, and the traps of 4.3 to 4.5 hang on the same lines later. Six steps, each worth playing alone. See [POWER_AND_WATER.md](POWER_AND_WATER.md)
 
 ## Phase 5: The valley
 
