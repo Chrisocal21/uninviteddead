@@ -15,7 +15,7 @@ Sources go into the breaker box, the breaker box feeds your house, and one eveni
 1. **The generator, as today.** Gas, a pull on the cord, and every lamp within 40 m shines. No wires, nothing to learn. Every one of the dead within 45 m hears it. *This never changes. Whoever does not want wires can stay here for ever.*
 2. **A battery beside it.** Out of a dead car. It fills while the generator runs. Then you switch the noise off, and the light stays on for the evening.
 3. **The first solar panel** *(Chris)*. One panel fills one battery on a good day. Enough for light, not for the fridge.
-4. **More of them, brought together** *(Chris)*. Three or four panels and two batteries keep a fridge cold day and night, so your food keeps.
+4. **More of them, brought together** *(Chris)*. Three panels and two batteries keep a fridge cold day and night, so your food keeps.
 5. **Water.** A pump at the river, a tank by the house, a tap in the kitchen, and planters that water themselves.
 6. **The house that runs itself.** You come home from three days on the road. The porch light is on, the beans are ripe and the milk is cold.
 
@@ -30,7 +30,7 @@ Power is counted in small whole numbers. **One bulb is 1.** Nobody should need a
 | Part | What it does | Where from |
 |---|---|---|
 | Generator | 6 at any hour, for gas. Loud | Found, in the game today |
-| Solar panel *(Chris)* | Up to 3 at noon with a broken sky, about 1 under heavy cloud, nothing at night. Silent | Off the arrow boards at road works and the roofs of campers, which really do carry them. Later one you put together at the workbench: scrap, wire, a pane of glass, a circuit board |
+| Solar panel *(Chris)* | Up to 2 at noon with a broken sky, about a quarter of that under heavy cloud, nothing at night. Silent | Off the arrow boards at road works and the roofs of campers, which really do carry them. Later one you put together at the workbench: scrap, wire, a pane of glass, a circuit board |
 | Battery | Keeps 6, gives up to 2. Fills when there is more than you use, empties when there is less | Dead cars. A row of four on a shelf is one big one |
 
 ### What it goes through
@@ -78,7 +78,7 @@ The one place where you see and switch everything. You open it and look at a rea
 - A day here is 24 real minutes, and about 8 of them are night. That makes this better than in a slow game: **you see the batteries fill and empty every time you play.**
 - Our sky is more often heavy than broken. So the weather matters, and a dark week is a small story: you turn the freezer off, or you go and find gas.
 - **A panel wants open sky.** On the roof, or in the yard away from the trees. Which way it faces does not count: turning panels by a few degrees is work and no fun.
-- In numbers: one panel brings about 10 on an average day. The lamps of a house for one evening take about 6. A fridge takes 24 a day. So **one panel is light, four are a cold fridge.**
+- In numbers: one panel brings about 12 on an average day under our sky, 8 on a dark one and 18 on the best. The lamps of a house for one evening take about 6. A fridge takes 24 a day. So **one panel is light, three with two batteries are a cold fridge as well.** Worked out with the real sky of the game, in the tests of the rules
 
 ## Water, by the same rules
 
@@ -116,7 +116,7 @@ Concrete has a dam at the edge of town. In real life it makes electricity. **Get
 
 ## What it takes
 
-- [ ] The rules as pure functions with tests: `game/src/life/grid.ts`. One set of rules for power and for water
+- [x] The rules as pure functions with tests: `game/src/life/grid.ts`, one set for power and for water `[claude]`. On the branch `wip/power`, not in the game yet
 - [ ] New things to carry: wire, a circuit board. We own models for the car battery, wire, circuit board, bulb and the blue drum (`game/public/assets/items`, `props`)
 - [ ] Made in code: the panel, breaker box, merger, splitter, outlet, switch, hose, tap and sprinkler. Worn, never new and shiny ([STYLE.md](STYLE.md))
 - [ ] The cable tool in the build menu, by mouse and by controller
@@ -144,4 +144,4 @@ Looked at on Dec 30, 2026. We take what they learned, not their parts, names or 
 
 - Rust: [electricity guide on Corrosion Hour](https://www.corrosionhour.com/rust-electricity-guide/). Sources, combiners, splitters and branches joined with one tool. Panels only by day, so batteries for the night. The guide itself says that it scares many players off
 - Icarus: [batteries and a new network, week 117](https://devtrackers.gg/icarus/p/42d80bfb-icarus-week-117-update-batteries-and-a-full-network-upgrade). Why too little power now means dim and slow, not off, and why there is an order
-- The Front: [generator and water pump](https://xboxplay.games/the-front/how-to-setup-generators-and-water-pump-in-the-front-46036). Generator to pump by wire, collector to pump by pipe. That page is thin, so what is said about planters there is from Chris, who plays it
+- The Front: [generator and water pump](https://xboxplay.games/the-front/how-to-setup-generators-and-water-pump-in-the-front-46036). Generator to pump by wire, collector to pump by pipe. That page is thin. That the planters are hooked up to running water there is from Chris
