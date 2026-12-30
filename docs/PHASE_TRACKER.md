@@ -81,7 +81,7 @@ Put the weapon parts live, then go straight on to the roads. **A helper does eve
    - **How it sits:** a place, size and angle of its own on each weapon. The dot is where the shot goes, and no finger or barrel goes through a part.
    - **What fits where** goes by the places a weapon has and what kind it is, not by its name, so the next gun gets its parts by saying which places it has.
    - **The Weapons tab** says for each part which other weapons it fits.
-5. **The hunting rifle,** then **the old revolver,** then the submachine gun.
+5. **The hunting rifle,** then **the wooden bow you make yourself** (Chris, Dec 30, 2026, 12:15 PM), then **the old revolver,** then the submachine gun. The bow is not for today.
 
 - **Up front you have** the pistol, the sawed-off and the hunting knife, all of them ordinary, and few rounds. Every other gun has to be found, in certain places on the map. The first places are in WEAPONS.md.
 - **Nothing new once the run is 5:15 old (about 1:50 PM).** What is not done by then stays on its branch, and step 7 is played with the guns that are in.
