@@ -1,5 +1,5 @@
 import {
-  AdditiveBlending, BackSide, Color, DirectionalLight, HemisphereLight, InstancedBufferAttribute, InstancedMesh, Mesh, NodeMaterial,
+  AdditiveBlending, BackSide, Color, DirectionalLight, type HemisphereLight, InstancedBufferAttribute, InstancedMesh, Mesh, NodeMaterial,
   Object3D, PlaneGeometry, PMREMGenerator, Quaternion, Scene, SphereGeometry, Vector3,
   type Node, type PerspectiveCamera, type RenderTarget, type WebGPURenderer,
 } from 'three/webgpu';
@@ -12,6 +12,7 @@ import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
 import { CSMShadowNode } from 'three/addons/csm/CSMShadowNode.js';
 import { NEUTRAL_GRADE, easeGrade, type Grade } from '../render/grade';
 import type { Tier } from '../render/quality';
+import { RoomyLight, type Indoors } from './indoors';
 import { mulberry32 } from '../util/rng';
 import type { Vec3 } from '../util/vec';
 import { LATITUDE, elevationDeg } from './clock';
@@ -192,7 +193,7 @@ function makeMoon(sunDir: Node<'vec3'>): Mesh {
  * The sky and its light: the sky dome, stars, Milky Way and moon; the key light (sun or moon) with cascaded shadows, the ambient
  * hemisphere, the environment map, the exposure, and the aerial-perspective fog with the dawn mist over the water.
  */
-export function createSky(scene: Scene, renderer: WebGPURenderer, tier: Tier, tex: ValleyTextures): Sky {
+export function createSky(scene: Scene, renderer: WebGPURenderer, tier: Tier, tex: ValleyTextures, indoors: Indoors): Sky {
   const q = WORLD_QUALITY[tier];
   const night = uniform(new Color(0, 0, 0)), starLevel = uniform(0), pxToMetres = uniform(1);
   const sunDir = uniform(new Vector3(0, 1, 0));
@@ -226,7 +227,7 @@ export function createSky(scene: Scene, renderer: WebGPURenderer, tier: Tier, te
     cam.right = cam.top = 80;
     cam.far = 1500;
   }
-  const hemi = new HemisphereLight();
+  const hemi = new RoomyLight();
   // A camera finds its lights through its layers: these light every layer, so a camera that draws only some still lights
   // them the same and shares the main view's pipelines.
   light.layers.enableAll();
@@ -243,6 +244,7 @@ export function createSky(scene: Scene, renderer: WebGPURenderer, tier: Tier, te
   const envSun = new Vector3(0, -1, 0); // the sun the environment was last rendered for
   let sinceEnv = Infinity;
   scene.environment = env.texture;
+  scene.environmentNode = (pmremTexture(env.texture) as unknown as Node<'vec3'>).mul(indoors.share); // less of it in a room
   scene.environmentIntensity = ENV_DAY;
 
   // ---------- fog: aerial perspective, glowing towards the key light, and dawn mist hugging the water ----------
@@ -363,11 +365,12 @@ export function createSky(scene: Scene, renderer: WebGPURenderer, tier: Tier, te
       hemi.groundColor.set(state.groundColor);
       hemi.intensity = state.hemiIntensity;
       scene.environmentIntensity = ENV_DAY + (ENV_NIGHT - ENV_DAY) * state.stars;
+      indoors.light({ sky: hemi.color, hemi: hemi.intensity, env: scene.environmentIntensity, sun: light.color, stars: state.stars });
       // exposure and grade ease (dt = Infinity gives ease = 1: a snap); the environment follows the sun
       const ease = 1 - Math.exp(-dt / EXPOSURE_TAU);
       exposure += (state.exposure - exposure) * ease;
       easeGrade(grade, state.grade, dt, EXPOSURE_TAU);
-      renderer.toneMappingExposure = exposure;
+      renderer.toneMappingExposure = exposure * indoors.eyes;
       sinceEnv += dt;
       if (sinceEnv >= ENV_STALE && (envSun.angleTo(v) > (ENV_DEG * Math.PI) / 180 || dt === Infinity)) {
         pmrem.fromScene(envScene, 0, 0.1, 100, { renderTarget: env });

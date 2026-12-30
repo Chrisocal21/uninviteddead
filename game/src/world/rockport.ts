@@ -7,6 +7,7 @@ import { paving, plotOf } from './plots';
 import { REAL, backOf, bridgeEnds, bridgesOf, plotAt, pts, roadsOf, under, type Area } from './square';
 import { trace, type TracedFile } from './traced';
 import { TOWN_LOTS } from './frontage';
+import { tradesOf } from './trades';
 import survey from './survey-heights.json';
 import { fitSurveyRoof, type Survey } from './survey';
 
@@ -33,7 +34,7 @@ const lots = [...TOWN_LOTS.rockport, ...(clutter.parking ?? [])];
 
 export const AREA: Area = {
   kit: [],
-  plots, bridges, open, clutter,
+  plots, bridges, open, clutter, trades: tradesOf(plots, [], 1892),
   layout: {
     ...REAL, real: { base: '/assets/map/rockport/', version: 1, river: data.river as [number, number, number][] }, seed: 40177,
     roads, walks, lots, bridgeEnds: bridges.flatMap(bridgeEnds), pads: plots.map((q) => ({ points: q.p, floor: q.floor })), clear: [...outlines, ...bridges.map(under), ...lots], viewpoints: VIEWS,

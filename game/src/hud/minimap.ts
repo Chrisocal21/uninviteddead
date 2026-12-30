@@ -9,7 +9,7 @@ import {
 import type { Landscape } from '../land';
 import { PLANT_KINDS, TREE_KINDS } from '../land/plants/species';
 import { INSTANCE_STRIDE, type Pt } from '../land/valley/types';
-import { LAYERS, type Layer } from '../world/kit';
+import { LAYERS, pictureAt } from '../world/kit';
 import { ACROSS, TILT, onMap } from './rules';
 import { snap } from './snap';
 
@@ -21,8 +21,10 @@ const NIGHT = '#141b1c';
 type RGB = [number, number, number];
 const GRASS: RGB = [98, 104, 66], WOODS: RGB = [50, 61, 41], ROCK: RGB = [112, 107, 98], SAND: RGB = [148, 137, 112], TALL: RGB = [128, 118, 76], SHALLOW: RGB = [74, 104, 108], DEEP: RGB = [38, 66, 74];
 /** One flat color for each building picture. */
-const FLAT: Record<Layer, string> = {
-  tin: '#8a8c8b', door: '#6e4a40', trim: '#bdb6a6', house_trim: '#c2bbab', siding: '#b3ab9b', house_roof: '#6b655e', stone: '#827d74', brick: '#7d5548', planks: '#806b54', shingle: '#5d6166', wood: '#77624c', green: '#5a6b52', asphalt: '#7b7871', concrete: '#96928a', plain: '#aaa498',
+const FLAT: Record<(typeof LAYERS)[number], string> = {
+  brick: '#7d5548', paintbrick: '#bdb8ae', concrete: '#96928a', stucco: '#bdb8ae', siding: '#b3ab9b', cedar: '#80604a', shakes: '#7d7060', planks: '#806b54', boards: '#bdb8ae', tin: '#8a8078', steel: '#b8b6b0', block: '#bdb8ae', stone: '#a09b90', seam: '#bdb8ae', shutter: '#b8b6b0',
+  shingles: '#6f6d69', shingle: '#6a6259', bitumen: '#6b6966', paint: '#c2bbab', wood: '#77624c', plywood: '#a08a6c', plain: '#aaa498', panel: '#7a5a40', floor: '#7a5e46', checker: '#8a8780', tile: '#bdb8ae', lino: '#94805f', carpet: '#bdb8ae', ceiling: '#bdb8ae', cloth: '#bdb8ae', leather: '#bdb8ae',
+  signs1: '#8a7a66', signs2: '#8a7a66', signs3: '#8a7a66', signs4: '#8a7a66', boards_: '#a89a80', papers: '#b3a88c', paper1: '#aaa498', paper2: '#aaa498', paper3: '#8f7a64',
 };
 const mix = (a: RGB, b: RGB, k: number): RGB => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
@@ -105,8 +107,9 @@ function built(town: Object3D): Mesh[] {
     const { geometry: from } = o as Mesh, layer = from.getAttribute('_layer'), tint = from.getAttribute('color'), g = new BufferGeometry();
     g.setAttribute('position', from.getAttribute('position').clone()); g.setAttribute('normal', from.getAttribute('normal').clone());
     if (from.index) g.setIndex(from.index.clone());
-    const col = new Float32Array(tint.count * 3);
-    for (let i = 0; i < tint.count; i++) { const c = layer ? colors[Math.round(layer.getX(i))] : { r: 1, g: 1, b: 1 }; col[i * 3] = c.r * tint.getX(i); col[i * 3 + 1] = c.g * tint.getY(i); col[i * 3 + 2] = c.b * tint.getZ(i); }
+    const n = from.getAttribute('position').count, col = new Float32Array(n * 3);
+    if (!tint) for (let i = 0; i < n * 3; i++) col[i] = 0.1; // window glass
+    else for (let i = 0; i < n; i++) { const c = layer ? colors[pictureAt(layer.getX(i))] : { r: 1, g: 1, b: 1 }; col[i * 3] = c.r * tint.getX(i); col[i * 3 + 1] = c.g * tint.getY(i); col[i * 3 + 2] = c.b * tint.getZ(i); }
     g.setAttribute('color', new BufferAttribute(col, 3));
     const m = new Mesh(g, material); m.castShadow = m.receiveShadow = true;
     return [m];

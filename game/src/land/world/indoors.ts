@@ -1,0 +1,94 @@
+/**
+ * The light in rooms (Uninvited Dead). Out in the open everything gets the whole sky. In a room the sky is only what comes in at the windows and doors, so each room has a
+ * box with a grid of how bright it is there and where the light comes from (`src/world/daylight.ts` works that out). Whatever is drawn in one of the boxes, the walls, the
+ * furniture, the dead and your own hands, takes its sky light from the grid. Nothing is added to or taken from the scene while playing, so no shader is made again.
+ */
+import { ClampToEdgeWrapping, Color, Data3DTexture, HemisphereLight, HemisphereLightNode, LinearFilter, Node, RGBAFormat, UnsignedByteType, Vector4, type Material, type NodeBuilder, type Object3D, type WebGPURenderer } from 'three/webgpu';
+import { Break, Fn, If, Loop, clamp, context, float, int, max, min, mix, normalWorld, normalWorldGeometry, positionWorld, property, select, texture3D, uniform, uniformArray, vec2, vec3, vec4 } from 'three/tsl';
+
+/** The most rooms with light of their own at once, and the squares of a grid: across, in, and up. */
+export const SLOTS = 12;
+export type RoomBox = { /** Its front left corner, and the way along its front. */ a: { x: number; z: number }; ux: number; uz: number; W: number; D: number; floor: number; ceiling: number };
+/** Walls this thick are left out of the grid (m), and how far off a surface the light is read. */
+const THICK = 0.22, LIFT = 0.12;
+
+/** `bright` (0 to 1), where the light comes from along x and z, and the sun's share of it. */
+const room = property('vec4', 'roomLight') as unknown as Node<'vec4'> & { assign(v: unknown): void }, within = property('float', 'indoors') as unknown as Node<'float'> & { assign(v: unknown): void };
+/** Land, trees and water are never in a room: their shaders leave all this out. */
+const never = (m: Material | null) => !m || m.userData.outdoors === true || (m as { lights?: boolean }).lights === false;
+/** Marks everything in here as such. */
+export function outdoors(o: Object3D) { o.traverse((c) => { const m = (c as { material?: Material | Material[] }).material; for (const k of Array.isArray(m) ? m : m ? [m] : []) k.userData.outdoors = true; }); }
+
+const sky = uniform(new Color(0.7, 0.85, 1)), sun = uniform(new Color(1, 0.9, 0.7));
+/** The sky's light on something that looks out at it, for whoever paints a room that is not there. */
+export const skyLight = sky as unknown as Node<'vec3'>;
+
+/** The hemisphere light, with rooms. */
+export class RoomyLight extends HemisphereLight {}
+class RoomyLightNode extends HemisphereLightNode {
+  setup(builder: NodeBuilder): undefined {
+    if (never(builder.material as Material)) { super.setup(builder); return; }
+    const self = this as unknown as { colorNode: Node<'vec3'>; groundColorNode: Node<'vec3'>; lightDirectionNode: Node<'vec3'> }, n = normalWorld;
+    const open = mix(self.groundColorNode, self.colorNode, n.dot(self.lightDirectionNode).mul(0.5).add(0.5));
+    const from = room.yz, side = max(float(1).add(n.xz.dot(from).mul(1.15)).sub(from.length().mul(0.12)), 0.3), color = mix(sky as unknown as Node<'vec3'>, sun as unknown as Node<'vec3'>, room.w);
+    (builder.context as { irradiance: { addAssign(v: unknown): void } }).irradiance.addAssign(mix(open, color.mul(room.x).mul(side).mul(n.y.mul(0.13).add(0.9)), within));
+  }
+}
+/** What of the sky's picture reaches a surface: its glints as bright as the room, and none of its even light, which `RoomyLightNode` gives instead. */
+class RoomShareNode extends Node {
+  constructor() { super('float'); }
+  setup(builder: NodeBuilder): Node {
+    if (never(builder.material as Material)) return float(1) as unknown as Node;
+    const level = (builder.context as { getTextureLevel?: (n: Node) => { isConstNode?: boolean } }).getTextureLevel?.(this);
+    return (level?.isConstNode ? float(1).sub(within) : mix(1, room.x.mul(0.85), within)) as unknown as Node;
+  }
+}
+
+export type Indoors = {
+  /** Put this room's grid in a slot: `cells` are 4 bytes a square, all of one height after another. */ put(slot: number, box: RoomBox, cells: Uint8Array): void;
+  /** Nothing in this slot. */ clear(slot: number): void;
+  /** How much further your eyes have opened, 1 out in the open. */ eyes: number;
+  /** The sky's light as it reaches a room, and the sun's. */ light(from: { sky: Color; hemi: number; env: number; sun: Color; stars: number }): void;
+  /** What the sky's picture is multiplied with. */ share: Node<'float'>;
+};
+/** `grid`: squares across, in and up. */
+export function createIndoors(renderer: WebGPURenderer, grid: readonly [number, number, number] = [48, 48, 3]): Indoors {
+  const [nx, nd, ny] = grid, size = nx * nd * ny * 4, data = new Uint8Array(size * SLOTS), map = new Data3DTexture(data, nx, nd, ny * SLOTS), boxes = Array.from({ length: SLOTS * 2 }, () => new Vector4(0, 0, 1, 0)), all = uniformArray(boxes, 'vec4');
+  map.format = RGBAFormat; map.type = UnsignedByteType; map.minFilter = map.magFilter = LinearFilter; map.wrapS = map.wrapT = map.wrapR = ClampToEdgeWrapping; map.unpackAlignment = 1; map.needsUpdate = true;
+  const boxAt = (i: Node<'int'>) => [all.element(i.mul(2)) as unknown as Node<'vec4'>, all.element(i.mul(2).add(1)) as unknown as Node<'vec4'>] as const;
+  /** Along its front, into it, and over its floor. */
+  const placed = (p: Node<'vec3'>, a: Node<'vec4'>, b: Node<'vec4'>) => { const q = p.xz.sub(a.xy); return vec3(q.x.mul(a.z).add(q.y.mul(a.w)), q.x.mul(a.w).sub(q.y.mul(a.z)), p.y.sub(b.z)); };
+  // which box it is in first, with nothing else in the loop: that is quick to compile, and quick
+  const read = Fn(() => {
+    const p = positionWorld.add(normalWorldGeometry.mul(LIFT)).toVar(), out = vec4(0, 0, 0, 0).toVar(), slot = int(-1).toVar(); within.assign(0);
+    Loop({ start: int(0), end: int(SLOTS), type: 'int', condition: '<' }, ({ i }: { i: Node<'int'> }) => {
+      const [a, b] = boxAt(i), at = placed(p as unknown as Node<'vec3'>, a, b).toVar();
+      If(min(min(at.x, at.y), at.z.add(0.24)).greaterThan(-0.01).and(max(max(at.x.sub(b.x), at.y.sub(b.y)), at.z.sub(b.w)).lessThan(0.015)), () => { slot.assign(i); Break(); });
+    });
+    If(slot.greaterThanEqual(0), () => {
+      const [a, b] = boxAt(slot as unknown as Node<'int'>), at = placed(p as unknown as Node<'vec3'>, a, b).toVar(), h = at.z, n = normalWorldGeometry;
+      const up = clamp(select(h.lessThan(1.25), h.sub(0.12).div(1.13), float(1).add(h.sub(1.25).div(max(b.w.sub(1.45), float(0.2))))) as unknown as Node<'float'>, 0, ny - 1);
+      // a wall reads the light a square and a half before it, clear of the wall's own squares, or the next room would shine through it
+      const wide = b.x.sub(2 * THICK), deep = b.y.sub(2 * THICK), ax = at.x.sub(THICK).div(wide).add(n.x.mul(a.z).add(n.z.mul(a.w)).mul(1.4 / nx)), ad = at.y.sub(THICK).div(deep).add(n.x.mul(a.w).sub(n.z.mul(a.z)).mul(1.4 / nd));
+      const t = texture3D(map, vec3(clamp(ax, 0.5 / nx, 1 - 0.5 / nx), clamp(ad, 0.5 / nd, 1 - 0.5 / nd), float(slot).mul(ny).add(0.5).add(up).div(ny * SLOTS))).level(int(0)) as unknown as Node<'vec4'>, f = t.yz.mul(2).sub(1);
+      out.assign(vec4(t.x.mul(t.x), vec2(f.x.mul(a.z).add(f.y.mul(a.w)), f.x.mul(a.w).sub(f.y.mul(a.z))), t.w)); within.assign(1);
+    });
+    return out;
+  });
+  for (let i = 0; i < SLOTS; i++) boxes[i * 2 + 1].set(-9, -9, 0, 0);
+  // worked out once for a surface, before any light asks for it
+  renderer.contextNode = context({ getAO: (ao: Node | null, builder: NodeBuilder) => { if (!never(builder.material as Material)) room.assign(read()); return ao; } }) as unknown as typeof renderer.contextNode;
+  (renderer.library as unknown as { addLight(node: unknown, light: unknown): void }).addLight(RoomyLightNode, RoomyLight);
+  const tint = new Color();
+  return {
+    eyes: 1, share: new RoomShareNode() as unknown as Node<'float'>,
+    put(slot, { a, ux, uz, W, D, floor, ceiling }, cells) { data.set(cells, slot * size); boxes[slot * 2].set(a.x, a.z, ux, uz); boxes[slot * 2 + 1].set(W, D, floor, ceiling); map.needsUpdate = true; },
+    clear(slot) { boxes[slot * 2 + 1].set(-9, -9, 0, 0); },
+    light({ sky: s, hemi, env, sun: k, stars }) {
+      const lum = (c: Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; tint.copy(s).multiplyScalar(hemi + env * 2.2); const l = lum(tint), plain = 0.72 - 0.35 * stars;
+      // walls and floors have taken most of the blue out of it by the time it is all over the room
+      sky.value.setRGB(tint.r + (l * 1.07 - tint.r) * plain, tint.g + (l - tint.g) * plain, tint.b + (l * 0.84 - tint.b) * plain);
+      const w = lum(k) || 1; sun.value.setRGB((k.r / w) * l * 1.12, (k.g / w) * l * 0.98, (k.b / w) * l * 0.7);
+    },
+  };
+}

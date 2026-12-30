@@ -23,7 +23,7 @@ export const NEW = 1000;
 export const CLEAR = { paved: 1.2, gravel: 0.7 }, EDGE = 796, LEAST = 4;
 
 export type Base = { kind: string; low: number; high: number; points: Pt[] };
-export type Building = Base & { id: number; floors?: number; roof?: Roof; front?: Pt };
+export type Building = Base & { id: number; floors?: number; roof?: Roof; front?: Pt; /** Measured: the top of its walls and of its ridge (world metres). */ top?: number; ridge?: number };
 const pt = ([x, z]: [number, number]): Pt => ({ x, z });
 
 /** Every building that stands: the survey's, as changed, then the new ones. */

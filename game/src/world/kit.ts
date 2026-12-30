@@ -1,48 +1,96 @@
 /**
- * A small carpenter: boxes, beams and flat faces in the worn building textures, merged into as few meshes as possible.
- * From Open Most Days (`game/src/world/kit.ts`), with only the layers this game uses, and each corner's height kept for the dirt.
+ * A small carpenter: boxes, beams and flat faces in the building photos, merged into as few meshes as possible.
+ * From Open Most Days (`game/src/world/kit.ts`), with only the layers this game uses, and for each corner how high it is, how far under the top of its wall, and whether it is indoors.
  */
 import { BufferAttribute, BufferGeometry } from 'three/webgpu';
 
-/** The order the pictures are stacked in. */
-export const LAYERS = ['tin', 'door', 'trim', 'house_trim', 'siding', 'house_roof', 'stone', 'brick', 'planks', 'shingle', 'wood', 'green', 'asphalt', 'concrete', 'plain'] as const;
-export type Layer = (typeof LAYERS)[number];
-/** Metres across one repeat of a layer. */
-const SPAN: Partial<Record<Layer, number>> = { tin: 5.4, wood: 2.4, door: 2.4, planks: 3, concrete: 5 };
-export type Look = { layer: Layer; tint?: [number, number, number]; rough?: number };
+/** The order the pictures are stacked in. The photos (`tools/assets/walls.py`) come first, then the pictures we painted (`tools/assets/signs.py`). */
+export const PHOTOS = ['brick', 'paintbrick', 'concrete', 'stucco', 'siding', 'cedar', 'shakes', 'planks', 'boards', 'tin', 'steel', 'block', 'stone', 'seam', 'shutter', 'shingles', 'shingle', 'bitumen', 'paint', 'wood', 'plywood', 'plain', 'panel', 'floor', 'checker', 'tile', 'lino', 'carpet', 'ceiling', 'cloth', 'leather'] as const;
+export const PAINTINGS = ['signs1', 'signs2', 'signs3', 'signs4', 'boards_', 'papers', 'paper1', 'paper2', 'paper3'] as const;
+export const LAYERS = [...PHOTOS, ...PAINTINGS] as const;
+/** Kinds that are one of the photos in a color of their own. */
+const PAINTED = {
+  trim: ['paint', [0.93, 0.93, 0.93]], house_trim: ['paint', [1, 1, 1]], door: ['paint', [0.25, 0.149, 0.155]], green: ['boards', [0.093, 0.16, 0.117]], house_roof: ['seam', [0.162, 0.182, 0.2]], asphalt: ['shingles', [0.91, 1, 1]],
+} as const satisfies Record<string, [(typeof LAYERS)[number], [number, number, number]]>;
+export type Layer = (typeof LAYERS)[number] | keyof typeof PAINTED;
+/** Metres across one repeat of a photo, by the size of its bricks and boards. */
+const SPAN: Record<(typeof PHOTOS)[number], number> = {
+  brick: 1.6, paintbrick: 1.65, concrete: 3, stucco: 2.6, siding: 1.5, cedar: 1.8, shakes: 1.4, planks: 1.45, boards: 1.9, tin: 1.5, steel: 1.6, block: 2.1, stone: 2, seam: 2, shutter: 2, shingles: 2.3, shingle: 2.8, bitumen: 2.7,
+  paint: 1.3, wood: 1.2, plywood: 1.2, plain: 2.4, panel: 1.4, floor: 1.6, checker: 1.24, tile: 0.7, lino: 1.3, carpet: 1.7, ceiling: 3.6, cloth: 0.4, leather: 0.5,
+};
+/** `span`: metres across one repeat, when it is not the usual. */
+export type Look = { layer: Layer; tint?: [number, number, number]; rough?: number; span?: number };
 type V = [number, number, number];
+/** Which photo a kind is, and the color it is washed in. */
+export function photoOf(layer: Layer): { index: number; wash: readonly [number, number, number] } { const p = (PAINTED as Record<string, readonly [string, readonly [number, number, number]]>)[layer]; return { index: LAYERS.indexOf((p ? p[0] : layer) as (typeof LAYERS)[number]), wash: p ? p[1] : [1, 1, 1] }; }
 
 const sub = (a: V, b: V): V => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross = (a: V, b: V): V => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const len = (a: V) => Math.hypot(...a);
 const unit = (a: V): V => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+/** Under nothing: as far below a top as is still told apart (m). */
+const OPEN = 9;
+
+/** Ends of boards smaller than this are left out (m²): nobody sees them, and there are a great many. */
+const TINY = 0.0045;
+const part = (v: number) => Math.round(Math.min(1, Math.max(0, v)) * 65535);
+/** Room for as much again. */
+const twice = <T extends Float32Array | Int8Array | Uint8Array | Uint16Array | Uint32Array>(a: T): T => { const b = new (a.constructor as new (n: number) => T)(a.length * 2); b.set(a as never); return b; };
+/**
+ * What `_layer` holds, each as a part of one in 16 bits: which picture, how high over its floor the corner is, how far under the top of its wall, and whether it is indoors.
+ * Not half floats: three r186 stores those twice as wide as it then reads them, and every second number comes out as 0.
+ */
+export const PACK = { pictures: 65535 / 256, low: -16, tall: 80, under: OPEN } as const;
+/** The picture a corner has, from the first number of `_layer`. */
+export const pictureAt = (part: number) => Math.round(part * PACK.pictures);
 
 export class Kit {
-  private pos: number[] = []; private nor: number[] = []; private uv: number[] = []; private col: number[] = []; private lay: number[] = []; private idx: number[] = [];
+  /** Corners and thirds of triangles so far, and the packed numbers: they grow by themselves. */
+  private n = 0; private m = 0;
+  private pos = new Float32Array(192); private nor = new Int8Array(256); private uv = new Float32Array(128); private col = new Uint8Array(256); private lay = new Uint16Array(256); private idx = new Uint32Array(384);
   private ox = 0; private oy = 0; private oz = 0; private c = 1; private s = 0;
   private riseX = 0; private riseZ = 0;
+  /** The top of the wall being drawn, over the frame's own zero: rain runs down from there, and the eaves shade it. Null when there is none. */
+  top: number | null = null;
+  /** What is drawn now is in a room: it gets stains and dust there, and no moss. */
+  indoors = false;
 
   /** Work in a frame at (x, y, z) turned by `yaw` about y (yaw 0: front faces +z) until the next call. */
   at(x: number, y: number, z: number, yaw = 0, riseX = 0, riseZ = 0): this { this.ox = x; this.oy = y; this.oz = z; this.c = Math.cos(yaw); this.s = Math.sin(yaw); this.riseX = riseX; this.riseZ = riseZ; return this; }
-  get triangles() { return this.idx.length / 3; }
+  get triangles() { return this.m / 3; }
   /** Corners so far. */
-  get points() { return this.lay.length / 2; }
+  get points() { return this.n; }
 
-  /** A flat face; corners anticlockwise from outside. `u` runs from the first corner to the second. The texture starts at `from`, so pieces of one wall that share it line up. */
+  /** One corner: where it is, which way its face looks, where on the picture it lies. */
+  private corner(p: V, n: V, u: number, v: number, index: number, tint: V, rough: number) {
+    if (this.n * 4 >= this.col.length) { this.pos = twice(this.pos); this.nor = twice(this.nor); this.uv = twice(this.uv); this.col = twice(this.col); this.lay = twice(this.lay); }
+    const { c, s, pos, nor, col, lay } = this, i = this.n++, a = i * 3, b = i * 4, [x, y, z] = p;
+    pos[a] = this.ox + x * c + z * s; pos[a + 1] = this.oy + y + x * this.riseX + z * this.riseZ; pos[a + 2] = this.oz - x * s + z * c;
+    nor[b] = Math.round((n[0] * c + n[2] * s) * 127); nor[b + 1] = Math.round(n[1] * 127); nor[b + 2] = Math.round((n[2] * c - n[0] * s) * 127);
+    this.uv[i * 2] = u; this.uv[i * 2 + 1] = v;
+    for (let k = 0; k < 3; k++) col[b + k] = Math.round(Math.min(1, tint[k]) * 255); col[b + 3] = Math.round(rough * 255);
+    lay[b] = index * 256; lay[b + 1] = part((y - PACK.low) / PACK.tall); lay[b + 2] = this.top === null ? 65535 : part((this.top - y) / OPEN); lay[b + 3] = this.indoors ? 65535 : 0;
+  }
+  private three(a: number, b: number, c: number) { if (this.m + 3 > this.idx.length) this.idx = twice(this.idx); this.idx[this.m++] = a; this.idx[this.m++] = b; this.idx[this.m++] = c; }
+  private turned(n: V): V { return this.riseX || this.riseZ ? unit([n[0] - n[1] * this.riseX, n[1], n[2] - n[1] * this.riseZ]) : n; }
+
+  /** A flat face; corners anticlockwise from outside. `u` runs from the first corner to the second. The picture starts at `from`, so pieces of one wall that share it line up. Bricks and boards on an upright wall are counted from the floor, so they run on round a corner. */
   face(points: V[], look: Look, from: V = points[0]): this {
-    const k = SPAN[look.layer] ?? 4, [a, b] = points, ux = unit(sub(b, a)), n = unit(cross(sub(b, a), sub(points[points.length - 1], a))), vx = cross(n, ux);
-    const t = look.tint ?? [1, 1, 1], base = this.pos.length / 3, shift = (from[0] * 0.37 + from[2] * 0.61 + from[1] * 0.13) % 1;
-    const tilted = this.riseX || this.riseZ ? unit([n[0] - n[1] * this.riseX, n[1], n[2] - n[1] * this.riseZ]) : n;
+    const { index, wash } = photoOf(look.layer), k = look.span ?? SPAN[LAYERS[index] as keyof typeof SPAN] ?? 0.95, [a, b] = points, ux = unit(sub(b, a)), n = unit(cross(sub(b, a), sub(points[points.length - 1], a))), vx = cross(n, ux);
+    const t = look.tint ?? [1, 1, 1], tint = t.map((v, i) => v * wash[i]) as V, base = this.points, shift = (from[0] * 0.37 + from[2] * 0.61 + from[1] * 0.13) % 1, wall = Math.abs(n[1]) < 0.02 && Math.abs(ux[1]) < 0.02, way = this.turned(n);
     for (const p of points) {
       const d = sub(p, from);
-      this.pos.push(this.ox + p[0] * this.c + p[2] * this.s, this.oy + p[1] + p[0] * this.riseX + p[2] * this.riseZ, this.oz - p[0] * this.s + p[2] * this.c);
-      this.nor.push(tilted[0] * this.c + tilted[2] * this.s, tilted[1], -tilted[0] * this.s + tilted[2] * this.c);
-      this.uv.push((d[0] * ux[0] + d[1] * ux[1] + d[2] * ux[2]) / k + shift, (d[0] * vx[0] + d[1] * vx[1] + d[2] * vx[2]) / k + shift);
-      this.col.push(...t.map((v) => Math.round(Math.min(1, v) * 255)), Math.round((look.rough ?? 0.92) * 255));
-      this.lay.push(LAYERS.indexOf(look.layer), p[1]);
+      this.corner(p, way, (d[0] * ux[0] + d[1] * ux[1] + d[2] * ux[2]) / k + shift, wall ? (p[1] * Math.sign(vx[1])) / k : (d[0] * vx[0] + d[1] * vx[1] + d[2] * vx[2]) / k + shift, index, tint, look.rough ?? 0.92);
     }
-    for (let i = 2; i < points.length; i++) this.idx.push(base, base + i - 1, base + i);
+    for (let i = 2; i < points.length; i++) this.three(base, base + i - 1, base + i);
     return this;
+  }
+
+  /** A flat piece with one part of a picture on it, not repeated: a sign, a poster, a rug. `part`: left, bottom, right and top of it on its sheet (0 to 1). Corners as in `face`, from the lower left one. */
+  picture(points: [V, V, V, V], look: Look, [u0, v0, u1, v1]: readonly [number, number, number, number]): this {
+    const { index, wash } = photoOf(look.layer), [a, b, , d] = points, n = this.turned(unit(cross(sub(b, a), sub(d, a)))), tint = (look.tint ?? [1, 1, 1]).map((v, i) => v * wash[i]) as V, base = this.points;
+    points.forEach((p, i) => this.corner(p, n, i === 1 || i === 2 ? u1 : u0, i > 1 ? v1 : v0, index, tint, look.rough ?? 0.92));
+    this.three(base, base + 1, base + 2); this.three(base, base + 2, base + 3); return this;
   }
 
   /** A squared timber or slab from `a` to `b`: `w` across, `h` tall (measured square to it), its middle on the line. */
@@ -51,14 +99,14 @@ export class Kit {
     const q = (e: V, i: number, j: number): V => [0, 1, 2].map((k) => e[k] + r[k] * i * (w / 2) + u[k] * j * (h / 2)) as V;
     this.face([q(a, 1, -1), q(b, 1, -1), q(b, 1, 1), q(a, 1, 1)], look).face([q(b, -1, -1), q(a, -1, -1), q(a, -1, 1), q(b, -1, 1)], look);
     this.face([q(a, 1, 1), q(b, 1, 1), q(b, -1, 1), q(a, -1, 1)], look).face([q(b, 1, -1), q(a, 1, -1), q(a, -1, -1), q(b, -1, -1)], look);
-    return this.face([q(a, -1, -1), q(a, 1, -1), q(a, 1, 1), q(a, -1, 1)], look).face([q(b, 1, -1), q(b, -1, -1), q(b, -1, 1), q(b, 1, 1)], look);
+    return w * h < TINY ? this : this.face([q(a, -1, -1), q(a, 1, -1), q(a, 1, 1), q(a, -1, 1)], look).face([q(b, 1, -1), q(b, -1, -1), q(b, -1, 1), q(b, 1, 1)], look);
   }
 
   /** A board on a wall (the wall faces +z): its front and its four edges. */
   slab(x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, look: Look): this {
-    this.face([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], look).face([[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]], look);
-    this.face([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], look);
-    return this.face([[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], look).face([[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], look);
+    const t = z1 - z0; this.face([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], look);
+    if ((x1 - x0) * t > TINY) this.face([[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]], look).face([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], look);
+    return (y1 - y0) * t < TINY ? this : this.face([[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], look).face([[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], look);
   }
 
   /** A box standing on `y`, centred on (x, z). */
@@ -70,13 +118,13 @@ export class Kit {
   post(x: number, y: number, z: number, t: number, h: number, look: Look): this { return this.beam([x, y, z], [x, y + h, z], t, t, look, [0, 0, 1]); }
 
   geometry(): BufferGeometry {
-    const g = new BufferGeometry();
-    g.setAttribute('position', new BufferAttribute(new Float32Array(this.pos), 3));
-    g.setAttribute('normal', new BufferAttribute(new Float32Array(this.nor), 3));
-    g.setAttribute('uv', new BufferAttribute(new Float32Array(this.uv), 2));
-    g.setAttribute('color', new BufferAttribute(new Uint8Array(this.col), 4, true));
-    g.setAttribute('_layer', new BufferAttribute(new Float32Array(this.lay), 2));
-    g.setIndex(this.idx);
+    const g = new BufferGeometry(), { n } = this;
+    g.setAttribute('position', new BufferAttribute(this.pos.slice(0, n * 3), 3));
+    g.setAttribute('normal', new BufferAttribute(this.nor.slice(0, n * 4), 4, true));
+    g.setAttribute('uv', new BufferAttribute(this.uv.slice(0, n * 2), 2));
+    g.setAttribute('color', new BufferAttribute(this.col.slice(0, n * 4), 4, true));
+    g.setAttribute('_layer', new BufferAttribute(this.lay.slice(0, n * 4), 4, true));
+    g.setIndex(new BufferAttribute(n < 65535 ? new Uint16Array(this.idx.subarray(0, this.m)) : this.idx.slice(0, this.m), 1));
     g.computeBoundingSphere();
     return g;
   }

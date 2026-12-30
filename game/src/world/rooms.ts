@@ -1,27 +1,25 @@
 /** Draws the buildings you can go into: walls with real openings, rooms, and what stands in them. */
 import { mulberry32 } from '../land/util/rng';
-import { AWNINGS, GLASS, HOUSES, ROOFS, look, roof, windowAt, yawOf, type Pair, type V } from './fronts';
-import { PARAPET, THICK as T, isWall, type Block, type Inside } from './inside';
+import { GLASS, look, yawOf, type Pair, type V } from './fronts';
+import { THICK as T, isWall, type Block, type Inside } from './inside';
 import { partition } from './dressing';
 import { modelFor } from './furniture';
 import { Kit, type Look } from './kit';
 import type { PlanName } from './plans';
 import type { Plot } from './plots';
 
-const TRIM = look('house_trim', 0.95), BASE = look('concrete', 0.72), BOARD = look('wood', 1, 0.88, 0.72), FELT = look('asphalt', 0.6), DARK = look('wood', 0.35, 0.32, 0.3);
+const BASE = look('concrete', 0.72), BOARD = look('wood', 1, 0.88, 0.72), DARK = look('wood', 0.35, 0.32, 0.3);
 const WOOD = look('wood', 0.62, 0.56, 0.5), PALE = look('plain', 0.52, 0.5, 0.44, 0.55), STEEL = look('plain', 0.24, 0.25, 0.25, 0.45);
-/** Outside (null: a house color), inside walls, floor and the sign over the front. */
-const STYLE: Record<PlanName, { out: Look | null; walls: Look; floor: Look; sign: Look | null }> = {
-  store: { out: look('brick', 0.95, 0.85, 0.78), walls: look('plain', 0.34, 0.29, 0.2), floor: look('planks', 0.42, 0.36, 0.3), sign: AWNINGS[1] },
-  house: { out: null, walls: look('plain', 0.36, 0.33, 0.25), floor: look('planks', 0.5, 0.4, 0.31), sign: null },
-  diner: { out: look('siding', 0.85, 0.8, 0.7), walls: look('plain', 0.4, 0.33, 0.24), floor: look('concrete', 0.5, 0.44, 0.4), sign: AWNINGS[0] },
-  clinic: { out: look('siding', 0.9, 0.9, 0.86), walls: look('plain', 0.4, 0.43, 0.38), floor: look('concrete', 0.62, 0.64, 0.6), sign: AWNINGS[2] },
-  workshop: { out: look('tin', 0.9), walls: look('planks', 0.55, 0.47, 0.38), floor: look('concrete', 0.5), sign: null },
+/** The inside walls and the floor. */
+const STYLE: Record<PlanName, { walls: Look; floor: Look }> = {
+  store: { walls: look('plain', 0.34, 0.29, 0.2), floor: look('planks', 0.42, 0.36, 0.3) }, house: { walls: look('plain', 0.36, 0.33, 0.25), floor: look('planks', 0.5, 0.4, 0.31) },
+  diner: { walls: look('plain', 0.4, 0.33, 0.24), floor: look('concrete', 0.5, 0.44, 0.4) }, clinic: { walls: look('plain', 0.4, 0.43, 0.38), floor: look('concrete', 0.62, 0.64, 0.6) }, workshop: { walls: look('planks', 0.55, 0.47, 0.38), floor: look('concrete', 0.5) },
 };
 const CLOTH = [look('plain', 0.2, 0.24, 0.2), look('plain', 0.28, 0.17, 0.13), look('plain', 0.18, 0.21, 0.28), look('plain', 0.3, 0.25, 0.17)], TINS = [look('plain', 0.4, 0.14, 0.1), look('plain', 0.14, 0.24, 0.32), look('plain', 0.5, 0.44, 0.3), look('plain', 0.2, 0.3, 0.16), look('tin', 0.7)];
 
 /** One thing in a room. `part` takes `u` along it and `v` out from its back. */
 function furnish({ shell, trim }: Pair, b: Block, rnd: () => number) {
+  shell.indoors = trim.indoors = true;
   const to = b.to ?? (b.d1 - b.d0 > b.x1 - b.x0 ? 'x+' : 'd-'), turned = to[0] === 'x', U = turned ? b.d1 - b.d0 : b.x1 - b.x0, V = turned ? b.x1 - b.x0 : b.d1 - b.d0, H = b.y1;
   const part = (k: Kit, u0: number, u1: number, v0: number, v1: number, y0: number, y1: number, l: Look) => {
     const a = to[1] === '+' ? v0 : V - v1, c = to[1] === '+' ? v1 : V - v0, [x0, x1, d0, d1] = turned ? [b.x0 + a, b.x0 + c, b.d0 + u0, b.d0 + u1] : [b.x0 + u0, b.x0 + u1, b.d0 + a, b.d0 + c];
@@ -116,50 +114,24 @@ function cosy({ trim }: Pair, s: Inside, rnd: () => number, home: () => void) {
 export function fillRoom(pair: Pair, s: Inside, seed: number) {
   const home = () => { for (const k of [pair.shell, pair.trim]) k.at(s.front.a.x, s.floor, s.front.a.z, yawOf(s.front)); }; home();
   s.blocks.forEach((b, i) => { if (!isWall(b) && b.what !== 'boards' && !modelFor(b)) furnish(pair, b, mulberry32(seed + i * 131)); });
-  cosy(pair, s, mulberry32(seed ^ 0x7e3), home);
+  cosy(pair, s, mulberry32(seed ^ 0x7e3), home); for (const k of [pair.shell, pair.trim]) k.indoors = false;
 }
 
-export function raiseOpen(pair: Pair, s: Inside, q: Plot, groundAt: (x: number, z: number) => number) {
-  const { shell, trim } = pair, style = STYLE[s.plan], rnd = mulberry32(q.seed ^ 0x51d), out = style.out ?? HOUSES[Math.floor(rnd() * HOUSES.length)], cover = ROOFS[Math.floor(rnd() * ROOFS.length)], { W, D, ceiling: C, top } = s, flat = q.roof === 'flat';
+/** The inside of a building you can go into. The outside is in `fronts.ts`. */
+export function furnishOpen(pair: Pair, s: Inside, q: Plot) {
+  const { shell, trim } = pair, style = STYLE[s.plan], { W, D, ceiling: C } = s;
   const home = () => { for (const k of [shell, trim]) k.at(s.front.a.x, s.floor, s.front.a.z, yawOf(s.front)); };
   const box = (k: Kit, x0: number, x1: number, d0: number, d1: number, y0: number, y1: number, l: Look) => k.box((x0 + x1) / 2, y0, -(d0 + d1) / 2, x1 - x0, y1 - y0, d1 - d0, l);
-  home();
-  let low = Infinity;
-  for (const [x, d] of [[0, 0], [W, 0], [W, D], [0, D], [W / 2, 0], [W / 2, D]]) { const p = s.at(x, d); low = Math.min(low, groundAt(p.x, p.z)); }
-  box(shell, -0.02, W + 0.02, -0.02, D + 0.02, low - s.floor - 0.6, -0.03, BASE);
+  home(); shell.indoors = trim.indoors = true; shell.top = trim.top = C;
   shell.face([[0, 0, 0], [W, 0, 0], [W, 0, -D], [0, 0, -D]], style.floor);
   shell.face([[0, C, -D], [W, C, -D], [W, C, 0], [0, C, 0]], { ...style.walls, tint: style.walls.tint!.map((v) => v * 0.62) as V });
-  if (flat) shell.face([[0, C + 0.3, 0], [W, C + 0.3, 0], [W, C + 0.3, -D], [0, C + 0.3, -D]], FELT);
+  shell.face([[0, C + 0.27, -D], [W, C + 0.27, -D], [W, C + 0.27, 0], [0, C + 0.27, 0]], BASE); // never seen: it keeps the sun out along the top of the walls
   s.blocks.forEach((b, i) => {
-    if (b.what === 'wall') { // plaster inside; the outside is laid over it below
-      const e = 0.012, y1 = flat ? b.y1 : Math.min(b.y1, C);
-      if (y1 > b.y0) box(shell, Math.max(e, b.x0), Math.min(W - e, b.x1), Math.max(e, b.d0), Math.min(D - e, b.d1), b.y0, y1, style.walls);
-    } else if (b.what === 'inner') box(shell, b.x0, b.x1, b.d0, b.d1, b.y0, b.y1, style.walls);
+    if (b.what === 'wall') { const e = 0.012, y1 = Math.min(b.y1, C); if (y1 > b.y0) box(shell, Math.max(e, b.x0), Math.min(W - e, b.x1), Math.max(e, b.d0), Math.min(D - e, b.d1), b.y0, y1, style.walls); }
+    else if (b.what === 'inner') box(shell, b.x0, b.x1, b.d0, b.d1, b.y0, b.y1, style.walls);
     else if (b.what !== 'boards' && !modelFor(b)) furnish(pair, b, mulberry32(q.seed + i * 131));
   });
   if (s.plan === 'house') { cosy(pair, s, mulberry32(q.seed ^ 0x7e3), home); home(); }
   if (s.plan === 'store') box(shell, W / 2 - 0.12, W / 2 + 0.12, T, D - T, C - 0.26, C, look('wood', 0.5, 0.45, 0.4));
-  // the outside, wall by wall, with frames round every opening. The glass is long gone.
-  s.outer.forEach((w, n) => {
-    for (const k of [shell, trim]) k.at(w.side.a.x, s.floor, w.side.a.z, yawOf(w.side));
-    for (const [a, b, y0, y1] of w.pieces) shell.face([[a, y0, 0], [b, y0, 0], [b, y1, 0], [a, y1, 0]], out, [0, 0, 0]);
-    if (out.layer !== 'brick') trim.slab(0, 0.11, 0, top, 0, 0.035, TRIM).slab(w.side.L - 0.11, w.side.L, 0, top, 0, 0.035, TRIM);
-    for (const h of w.windows) {
-      trim.slab(h.from - 0.1, h.from, h.y0 - 0.1, h.y1 + 0.1, 0, 0.06, TRIM).slab(h.to, h.to + 0.1, h.y0 - 0.1, h.y1 + 0.1, 0, 0.06, TRIM).slab(h.from, h.to, h.y1, h.y1 + 0.1, 0, 0.06, TRIM).slab(h.from - 0.14, h.to + 0.14, h.y0 - 0.1, h.y0, 0, 0.12, TRIM);
-      trim.box((h.from + h.to) / 2, h.y0, -0.09, 0.05, h.y1 - h.y0, 0.05, TRIM);
-      if (s.plan !== 'store' ? (rnd(), false) : h === w.windows[0] && n === 0) for (let y = h.y0 + 0.1, i = 0; y < h.y1 - 0.1; y += 0.42, i++) shell.beam([h.from - 0.15, y + 0.05 * (i % 2), 0.1], [h.to + 0.15, y + 0.09 * ((i + 1) % 3), 0.1], 0.035, 0.24, BOARD); // somebody boarded it up
-    }
-    for (let f = 1; f < (flat ? 1 : q.floors); f++) { const n = Math.floor(w.side.L / 3.1); for (let c = 0; c < n; c++) windowAt(pair, ((c + 0.5) * w.side.L) / n, f * q.storey + 0.9, f * q.storey + 2.1, 1, rnd); }
-  });
-  home();
-  for (const { d, out: way, hole: h } of s.doors) { // frames, and steps down
-    const z = -d, z1 = z - 0.07 * way; // `way` is into the depth
-    for (const [x0, x1, y0, y1] of [[h.from - 0.12, h.from, 0, h.y1 + 0.12], [h.to, h.to + 0.12, 0, h.y1 + 0.12], [h.from, h.to, h.y1, h.y1 + 0.12]]) trim.box((x0 + x1) / 2, y0, (z + z1) / 2, x1 - x0, y1 - y0, 0.07, TRIM);
-    const p = s.at((h.from + h.to) / 2, d + way * 1.2), drop = s.floor - groundAt(p.x, p.z), n = Math.max(1, Math.ceil(drop / 0.2));
-    for (let i = 0; i < n; i++) { const w = (1.3 * (n - i)) / n; box(shell, h.from - 0.25, h.to + 0.25, way < 0 ? -w : d, way < 0 ? 0 : d + w, -drop - 0.4, (-drop * (n - 1 - i)) / n - (i === n - 1 ? 0.01 : 0), BASE); }
-  }
-  const { sign } = style;
-  if (sign) { shell.slab(0.2, W - 0.2, 2.78, 3.45, 0, 0.1, sign); trim.slab(0.1, W - 0.1, 3.45, 3.58, 0, 0.18, TRIM).slab(0.1, W - 0.1, 2.68, 2.78, 0, 0.14, TRIM); }
-  if (flat) trim.slab(-0.05, W + 0.05, PARAPET - 0.35, PARAPET - 0.08, 0, 0.2, TRIM);
-  else roof(pair, { ...q, floor: s.floor, top: s.floor + top }, out, cover);
+  shell.indoors = trim.indoors = false; shell.top = trim.top = null;
 }

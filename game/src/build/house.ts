@@ -50,9 +50,9 @@ export function townHouse(q: Plot): { pieces: Piece[]; rooms: Inside[] } {
 function roomIn(q: Plot, pieces: Piece[], D: number, { nx, nd, w, d, way, back, up }: ReturnType<typeof shapeOf>, s: Storey, f: number, rnd: () => number): Inside {
   const front = q.sides[q.front], W = front.L, floor = q.floor + f * STOREY, at = (x: number, deep: number) => along(front, x, -deep), windows = new Set<string>();
   const outer: Outer[] = [[at(0, 0), at(W, 0), nx], [at(W, 0), at(W, D), nd], [at(W, D), at(0, D), nx], [at(0, D), at(0, 0), nd]].map(([a, c, n], side) => {
-    const p = a as Pt, e = c as Pt, count = n as number, L = side % 2 ? D : W, one = L / count, wall: Side = { a: p, c: e, L, ux: (e.x - p.x) / L, uz: (e.z - p.z) / L }, holes: Hole[] = [];
-    for (let k = 0; k < count; k++) { const m = along(wall, (k + 0.5) * one), piece = pieces.find((v) => (v.kind === 'window' || v.kind === 'wall' || v.kind === 'door') && Math.abs(v.y - floor) < 0.1 && Math.hypot(v.x - m.x, v.z - m.z) < 0.3); if (piece?.kind !== 'window') continue; windows.add(`${side}:${side < 2 ? k : count - 1 - k}`); holes.push({ from: (k + 0.5) * one - 0.5, to: (k + 0.5) * one + 0.5, y0: 0.9, y1: 2.1 }); }
-    return { side: wall, pieces: [], windows: holes, doors: [] };
+    const p = a as Pt, e = c as Pt, count = n as number, L = side % 2 ? D : W, one = L / count, wall: Side = { a: p, c: e, L, ux: (e.x - p.x) / L, uz: (e.z - p.z) / L }, holes: Hole[] = [], doors: Hole[] = [];
+    for (let k = 0; k < count; k++) { const m = along(wall, (k + 0.5) * one), piece = pieces.find((v) => (v.kind === 'window' || v.kind === 'wall' || v.kind === 'door') && Math.abs(v.y - floor) < 0.1 && Math.hypot(v.x - m.x, v.z - m.z) < 0.3); if (piece?.kind === 'door') doors.push({ from: (k + 0.5) * one - 0.65, to: (k + 0.5) * one + 0.65, y0: 0, y1: 2.1 }); if (piece?.kind !== 'window') continue; windows.add(`${side}:${side < 2 ? k : count - 1 - k}`); holes.push({ from: (k + 0.5) * one - 0.5, to: (k + 0.5) * one + 0.5, y0: 0.9, y1: 2.1 }); }
+    return { side: wall, pieces: [], windows: holes, doors };
   });
   const walls: Block[] = wallsIn(s, { w, d }).map((r) => ({ what: 'inner', ...r, y0: 0, y1: STOREY - DECK }));
   const things = furnish(s, { w, d, nx, nd, way: f ? null : way, back: f ? null : back, up, top: f > 0, windows }, rnd), into = (x: number, z: number) => { const dx = x - front.a.x, dz = z - front.a.z; return { x: dx * front.ux + dz * front.uz, d: dx * front.uz - dz * front.ux }; };

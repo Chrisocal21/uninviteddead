@@ -1,39 +1,66 @@
-/** The worn building material: one stack of pictures for every wall, roof and board. From Open Most Days (`game/src/world/buildings.ts`); the pictures are threejs-worldgen's (AskAlice, Apache 2.0). */
-import { DataArrayTexture, LinearFilter, LinearMipmapLinearFilter, RGBAFormat, RepeatWrapping, SRGBColorSpace, UnsignedByteType, type Node } from 'three/webgpu';
-import { attribute, float, int, mix, mx_noise_float, positionWorld, smoothstep, texture, uv, varying, vec3 } from 'three/tsl';
+/**
+ * What every wall, roof and board is made of: one material over two stacks of pictures (`kit.ts` says which picture a face has).
+ * The photos are CC0, from Poly Haven and ambientCG (`tools/assets/walls.py`). Eighteen years of weather are put on them here: dirt splashed up from the ground, streaks run down from the top of a wall, moss on roofs and north sides, stains and dust indoors.
+ */
+import { DataArrayTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, NormalRGPacking, RGBAFormat, RepeatWrapping, SRGBColorSpace, Texture, UnsignedByteType, type Node } from 'three/webgpu';
+import { Fn, abs, attribute, float, int, max, mix, normalMap, normalWorldGeometry, positionWorld, select, smoothstep, texture, uv, varying, vec2, vec3 } from 'three/tsl';
 import type { Tier } from '../land';
 import { GroundMaterial } from '../land/world/ground';
-import { LAYERS } from './kit';
+import { LAYERS, PACK, PHOTOS } from './kit';
 
-const BASE = `${import.meta.env.BASE_URL}assets/buildings/textures/`;
+const BASE = `${import.meta.env.BASE_URL}assets/buildings/photos/`;
+/** Pixels to a side: the colors, and the relief with the roughness. */
+const SIZES: Record<Tier, [number, number]> = { low: [512, 256], medium: [768, 512], high: [1024, 512] };
 
-async function pictures(size: number): Promise<DataArrayTexture> {
-  const px = size * size * 4, data = new Uint8Array(px * LAYERS.length), g = new OffscreenCanvas(size, size).getContext('2d', { willReadFrequently: true })!;
-  g.imageSmoothingQuality = 'high';
-  const files = LAYERS.map(async (n) => { const r = await fetch(`${BASE}${n}.jpg`); if (!r.ok) throw new Error(`${n}.jpg: ${r.status}`); return r.blob(); });
-  for (const f of files) f.catch(() => {}); // a failure is thrown when its turn comes
-  for (const [i, f] of files.entries()) {
-    const image = await createImageBitmap(await f);
-    g.drawImage(image, 0, 0, size, size);
-    image.close();
-    data.set(g.getImageData(0, 0, size, size).data, i * px);
+const fetched = async (file: string) => { const r = await fetch(`${BASE}${file}`); if (!r.ok) throw new Error(`${file}: ${r.status}`); return r.blob(); };
+/** Pictures in one stack. The bottom of a picture is at v = 0. `null` leaves that layer flat. */
+async function stack(files: (string | null)[], size: number, colors: boolean): Promise<DataArrayTexture> {
+  const px = size * size * 4, data = new Uint8Array(px * files.length), g = new OffscreenCanvas(size, size).getContext('2d', { willReadFrequently: true })!, blobs = files.map((f) => (f ? fetched(f) : null));
+  for (const b of blobs) b?.catch(() => {}); // a failure is thrown when its turn comes
+  for (const [i, b] of blobs.entries()) {
+    const blob = await b; if (!blob) { new Uint32Array(data.buffer, i * px, size * size).fill(0xffe68080); continue; }
+    const image = await createImageBitmap(blob, { imageOrientation: 'flipY', colorSpaceConversion: 'none', premultiplyAlpha: 'none', resizeWidth: size, resizeHeight: size, resizeQuality: 'high' });
+    g.drawImage(image, 0, 0); image.close(); data.set(g.getImageData(0, 0, size, size).data, i * px);
   }
-  const t = new DataArrayTexture(data, size, size, LAYERS.length);
-  t.format = RGBAFormat; t.type = UnsignedByteType; t.colorSpace = SRGBColorSpace;
-  t.wrapS = t.wrapT = RepeatWrapping; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter;
-  t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true;
+  g.canvas.width = g.canvas.height = 0;
+  const t = new DataArrayTexture(data, size, size, files.length);
+  t.format = RGBAFormat; t.type = UnsignedByteType; t.colorSpace = colors ? SRGBColorSpace : NoColorSpace;
+  t.wrapS = t.wrapT = RepeatWrapping; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = colors ? 8 : 4; t.needsUpdate = true;
   t.onUpdate = () => ((t.image as { data: Uint8Array | null }).data = null); // uploaded: let the CPU copy go
   return t;
 }
+/** Blotches (red), streaks down a wall (green) and specks (blue), without a seam. */
+export async function weatherMap(): Promise<Texture> {
+  const t = new Texture(await createImageBitmap(await fetched('weather.jpg'), { colorSpaceConversion: 'none' })); t.wrapS = t.wrapT = RepeatWrapping; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.flipY = false; t.needsUpdate = true; return t;
+}
 
-/** Colour in `color`, smoothness in its alpha; `_layer` holds which picture, and how high over its floor the corner is. */
-export async function wornMaterial(tier: Tier): Promise<GroundMaterial> {
-  const stack = await pictures(tier === 'low' ? 512 : 1024), paint = attribute('color', 'vec4') as Node<'vec4'>, at = varying(attribute('_layer', 'vec2') as Node<'vec2'>);
-  // dirt splashed up the walls: heaviest at the ground, gone 2.5 m up
-  const splash = smoothstep(2.5, -0.3, at.y.add(mx_noise_float(positionWorld.mul(0.9)).mul(0.9))), dull = smoothstep(0.1, 0.3, paint.a);
-  const c = texture(stack, uv()).depth(int(at.x.add(0.5))).rgb.mul(paint.rgb), m = new GroundMaterial({ metalness: 0 });
-  m.name = 'worn building';
-  m.groundColorNode = mix(c, c.mul(vec3(0.6, 0.53, 0.45)).add(vec3(0.02, 0.014, 0.008)), splash.mul(splash).mul(0.7).mul(dull));
-  m.roughnessNode = mix(paint.a, float(0.95), splash.mul(0.5).mul(dull));
+/** The paint is in `color`, how rough it is in its alpha; `_layer` holds which picture, how high over its floor the corner is, how far under the top of its wall, and whether it is indoors. */
+export async function wornMaterial(tier: Tier, weather: Promise<Texture> = weatherMap()): Promise<GroundMaterial> {
+  const [big, small] = SIZES[tier], photo = (n: string) => (PHOTOS as readonly string[]).includes(n);
+  const [colors, relief, sky] = await Promise.all([stack(LAYERS.map((n) => `${n}.webp`), big, true), stack(LAYERS.map((n) => (photo(n) ? `${n}.jpg` : null)), small, false), weather]);
+  const paint = attribute('color', 'vec4') as Node<'vec4'>, at = varying(attribute('_layer', 'vec4') as Node<'vec4'>), which = int(at.x.mul(PACK.pictures).add(0.5)), high = at.y.mul(PACK.tall).add(PACK.low), under = at.z.mul(PACK.under), inside = at.w, outside = float(1).sub(inside);
+  const n = normalWorldGeometry, level = abs(n.y).greaterThan(0.6), along = positionWorld.x.mul(n.z).sub(positionWorld.z.mul(n.x)), wall = vec2(along, positionWorld.y), flat = positionWorld.xz;
+  const wide = texture(sky, select(level, flat, wall).div(7.3)), close = texture(sky, select(level, flat.yx, wall.yx).div(2.3)), run = texture(sky, vec2(along.div(3.1), positionWorld.y.div(13))).g;
+  const fine = texture(relief, uv()).depth(which), dull = smoothstep(0.1, 0.3, paint.a), upright = float(1).sub(smoothstep(0.3, 0.6, abs(n.y))), up = smoothstep(0.35, 0.7, n.y);
+  let c: Node<'vec3'> = texture(colors, uv()).depth(which).rgb.mul(paint.rgb);
+  c = c.mul(mix(mix(0.84, 1.12, wide.r), mix(0.93, 1.04, wide.r), inside));
+  // outdoors: dirt splashed up the walls, soot and rain run down from the top, the shade under the eaves, and moss where it stays damp
+  const splash = smoothstep(1.7, -0.15, high.add(wide.r.add(close.r).sub(1).mul(1.1))), streak = run.mul(smoothstep(3, 0.05, under)).mul(upright).mul(outside), eaves = mix(1, smoothstep(-0.25, 0.75, under), upright.mul(outside).mul(0.55));
+  const north = smoothstep(0.25, -0.75, n.z).mul(upright), damp = wide.r.mul(0.62).add(close.r.mul(0.38)).add(up.mul(0.17)).add(north.mul(0.07)).add(smoothstep(1.3, -0.1, high).mul(0.16).sub(0.09).mul(upright));
+  const moss = smoothstep(0.74, 0.95, damp).mul(outside).mul(dull).mul(mix(0.85, 0.55, upright)).mul(close.b.mul(0.5).add(0.6));
+  c = mix(c, c.mul(vec3(0.52, 0.48, 0.42)), streak.mul(0.75).mul(dull));
+  c = mix(c, c.mul(vec3(0.58, 0.51, 0.43)).add(vec3(0.014, 0.011, 0.007)), splash.mul(splash).mul(upright.mul(outside).mul(0.8).add(inside.mul(upright).mul(0.35))).mul(dull));
+  c = mix(c, mix(vec3(0.045, 0.06, 0.018), vec3(0.1, 0.115, 0.04), close.r), moss);
+  // indoors: water stains under the ceiling, and dust lying in drifts on the floor
+  const stain = smoothstep(0.62, 0.72, wide.r).mul(smoothstep(1.7, 0.1, under)).mul(upright).mul(inside);
+  c = mix(c, c.mul(vec3(0.74, 0.6, 0.42)), stain.mul(0.7).mul(dull));
+  const dust = smoothstep(0.35, 0.85, wide.r.mul(0.6).add(close.r.mul(0.4))).mul(up).mul(inside).mul(dull);
+  c = mix(c, vec3(0.17, 0.15, 0.125), dust.mul(0.42));
+  const m = new GroundMaterial({ metalness: 0 }); m.name = 'worn building';
+  m.groundColorNode = c.mul(eaves);
+  m.receivedShadowNode = Fn((([shadow]: [Node<'float'>]) => shadow.mul(float(1).sub(inside.mul(smoothstep(0.34, 0.2, under)).mul(upright)))) as never) as unknown as () => Node; // no sun gets in over the top of a wall
+  const rough = mix(paint.a, fine.b.mul(paint.a.div(0.92)), dull);
+  m.roughnessNode = max(mix(rough, float(0.95), max(max(splash.mul(0.5), moss), dust.mul(0.8)).mul(dull)), 0.05);
+  const bump = normalMap(fine.rgb as unknown as Node<'vec3'>, vec2(1.15, 1.15).mul(dull)); bump.unpackNormalMode = NormalRGPacking; m.normalNode = bump;
   return m;
 }

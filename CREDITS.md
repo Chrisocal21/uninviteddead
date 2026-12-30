@@ -71,7 +71,9 @@ Move a line up when the part goes in.
 | Turret orders | Djordje Pavlovic, threejs-tower-defense | MIT |
 | Crowd steering | Jacob Berry, flowfield-playground | MIT |
 | Reload rules | BridgeMind, Dead Signal | MIT |
-| Building photos | Poly Haven and ambientCG | CC0 |
+| Building photos: 31 walls, roofs, floors and cloths (`game/public/assets/buildings/photos/`) | Poly Haven and ambientCG | Each one is listed in `game/public/assets/CREDITS.md` | CC0 |
+| Shop signs, posters and wallpaper in the same folder, painted by `tools/assets/signs.py` | Made by Claude for this project, with letters from 22 free fonts | Fonts listed in `game/public/assets/CREDITS.md` | Ours. Fonts OFL 1.1 and Apache 2.0, font files not included |
+| Main Street's shops: where each one ends, its height and its roof (`game/src/world/concrete.ts`) | U.S. Geological Survey, 3DEP laser survey, 2016 | nationalmap.gov | Public domain |
 | Benches, chest, tools and scrap | Recorded as created with Meshy by Probably Fine Studios | Recorded as CC BY 4.0 in prior credits; verify applicable terms before use |
 
 ## Approved concept art (documentation only)

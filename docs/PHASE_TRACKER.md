@@ -5,8 +5,8 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 29, 2026
-**Now:** Chris's new models and moves, on the branch `new-assets`. `cooking` is merged. The list and rules for more models are in [MESHY_LIST.md](MESHY_LIST.md) and [ASSET_ANCHORS.md](ASSET_ANCHORS.md).
-**Next:** the cooking screen itself: the camera goes down to the fire, the food browns as you watch, and you take it off in time. Then the recipe book page, the buffs, and pages found in kitchens. The pot, tripod, grate, pan and bowl are already in `game/public/assets/props` and `items`.
+**Now:** the buildings (M.3). Three helpers work next to it, each in its own copy: how weapons move and are held (H.1b), putting parts on weapons (H.1c), and better trees (M.2). The list and rules for more models are in [MESHY_LIST.md](MESHY_LIST.md) and [ASSET_ANCHORS.md](ASSET_ANCHORS.md).
+**Next:** more rooms and real furniture (M.3, stage 2). Later the cooking screen itself: the camera goes down to the fire, the food browns as you watch, and you take it off in time. Then the recipe book page, the buffs, and pages found in kitchens. The pot, tripod, grate, pan and bowl are already in `game/public/assets/props` and `items`.
 **Waiting on Chris:** names for the two heroes (H.23). His traced buildings (M.7). How the graphics (G.1) and the controller (H.13) do on his gaming PC. How Easy and Hard feel (S.10). Whether the dead should notice your lights. Whether the revolver and target pistol become real guns. Whether finished branches can be deleted.
 **On hold:** the companion's further jobs and eating from their own pack (H.14, Chris, Dec 28, 2026), hands (H.1b), playing together (H.4, not designed), [communities and more companions](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
 
@@ -15,7 +15,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 | Done | Phase | What it is |
 |---|---|---|
 | 90% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD, menus, controller and test tools |
-| 82% | Phase M | The map |
+| 84% | Phase M | The map |
 | 65% | Phase G | Graphics: the game tunes itself, light at night, better effects |
 | 75% | Phase S | Taking over a house: doors, boards, and nights that can go wrong |
 | 6% | Phase 0 | Prove the trap maze is fun |
@@ -68,6 +68,7 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
   - Leather work gloves with seams, stitches, creases and a palm patch, painted by `tools/assets/glove.py` for the hand model we already had.
   - With the guns the wrists bent 57 to 96 degrees. Now 34 to 44. The shotgun is held anew with both hands.
   - Hot-wiring and boarding up a window use the same arm. Test in `tests/arm.test.ts`.
+- [ ] **Weapons that react, aim and sit in the hands like real ones (Chris, Dec 29, 2026)** `[claude]`, a helper in its own copy, started Dec 29, 2026: kick, weight and sway for each weapon, aiming down the sights, and how the hands hold them.
 - [ ] **A better bash (Chris, Dec 28, 2026):** one hand on the pistol. You step forward and reach out with the right hand to knock them back.
 - Chris, Dec 28, 2026: one pose for everything looked awful.
 - **Chris, Dec 28, 2026:** running with both hands up looks funny. He wants it more natural: maybe only one hand seen at a time, and the gun hand swinging with the run.
@@ -76,6 +77,10 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 - **Built Dec 28, 2026:** arms that hang from the shoulders, leather gloves, and hands that wrap the grip. The gun is drawn nearer its true size.
 - Each has its own motion: run (one hand with the pistol, across the chest with the shotgun), crawl, climb, jump, search, bandage, pills, swap, resting low, and looking the gun over when left alone. Finger off the trigger unless ready to fire.
 - Searching and patching up take a moment (`player/use.ts`), and anything else you do breaks them off. Others see them too.
+
+### [ ] H.1c Putting parts on your weapons (Chris, Dec 29, 2026)
+- **Who:** `[claude]`, a helper in its own copy, started Dec 29, 2026
+- Sights, lights, grips, barrels, stocks, magazines and wraps that you find or make, put on at a table or bench, and see and feel on the weapon. All of them made up, no real makers.
 
 ### [ ] H.2 How bodies fall
 - Dead weight, but human: the body goes limp over a moment, knees and hips first, joints bend only as far as a person's, and it settles on slopes, steps and walls. Never a stiff plank.
@@ -342,6 +347,7 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
 - Also fixed: roads ran under buildings, trees grew on roads and against walls, hidden trees blocked the way on Low, bridge rails did not stop you. You can jump up on logs and rocks.
 - Roads redone (Dec 28, 2026): traced over the aerial photo and land survey instead of the Census lines, which were 3 to 8 m off. Buildings moved 2 m east and 3 m north to match. No road or gravel edge touches a building, and the map builder refuses to build one that does. Lane lines added.
 - [ ] **Overgrown as hell (Chris, Dec 28, 2026):** more trees, more huge bushes, as far as the speed allows. Low draws half the trees and 65% of the bushes today. Bushes and vines near you first, measured before and after.
+- [ ] **Trees that look real (Chris, Dec 29, 2026)** `[claude]`, a helper in its own copy, started Dec 29, 2026: bark, branches, needles and leaves up close, and the same speed as now.
 - Still to do: rain (Chris put it off, Dec 28, 2026)
 
 ### [x] M.5 The sun and sky from Open Most Days
@@ -350,6 +356,14 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
 - **Done when:** Chris has walked it and said yes
 
 ### [ ] M.3 A real town
+- **Buildings that look real, inside and out** `[claude]`, started Dec 29, 2026 (Chris: "give more time with the buildings, adding interiors and real textures, and actually look real"). Moving cars come after it.
+  - [~] Stage 1, built Dec 29, 2026, waiting for Chris to see it: photo textures on everything, daylight that comes in at the windows, real glass, and new fronts after the real town
+    - 31 free building photos (`tools/assets/walls.py`), weathered in the game: dirt splashed up the walls, streaks, moss on roofs, stains and dust in rooms
+    - The long blocks on Main Street are cut into the 18 shops they really are, with the widths, heights and roofs of the laser survey (`rows.ts`, `concrete.ts`). What they sold is made up (`trades.ts`), and so is every sign (`tools/assets/signs.py`)
+    - 13 kinds of shop front, houses in many boards and colors, halls and works (`fronts.ts`, `facade.ts`). Dark, dusty, cracked or boarded windows with a room behind them (`panes.ts`)
+    - Rooms are lit by their windows and open doors, and get dark at night (`daylight.ts`, `roomLight.ts`)
+  - [ ] Stage 2: better rooms, real furniture instead of boxes, and many more buildings to go into, in both towns
+  - [ ] Stage 3: the street comes alive: lamp posts, hydrants, bins, benches, ivy, leaves and weeds
 - **Streets, sidewalks and buildings that fit together** `[codex]` started it, `[claude]` finished it (Dec 29, 2026), waiting for Chris to drive and walk it
   - Streets in both towns are graded: level from side to side and smooth along the way, and never more than about 0.7 m from the surveyed height. The hills beside them stay the real ones.
   - Sidewalks stand 15 cm over the street with a real curb, have square ends, and run round street corners in one piece. Bridges meet the road without a step.

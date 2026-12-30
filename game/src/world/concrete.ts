@@ -3,17 +3,30 @@ import type { Layout } from '../land/valley/types';
 import data from './places.json';
 import traced from './traced.json';
 import { trace, type Building, type TracedFile } from './traced';
+import { rowed, type Row } from './rows';
 import { OPEN_AT } from './open';
 import { fits } from '../build/house';
 import { clutterOf } from './clutter';
 import { paving, plotOf } from './plots';
 import { TOWN_LOTS } from './frontage';
+import { tradesOf, type Fixed } from './trades';
 import survey from './survey-heights.json';
 import { fitSurveyRoof, type Survey } from './survey';
 import { backOf, bridgeEnds, bridgesOf, plotAt, pts, roadsOf, under, type Area, type Open } from './square';
 
 export type { Building };
-export const BUILDINGS: Building[] = trace(data.buildings.map((b) => ({ ...b, points: pts(b.points) })), traced as TracedFile);
+/** Both sides of Main Street. */
+const ROWS: Row[] = [
+  { id: 238, a: { x: -45, z: 156.9 }, b: { x: 82.2, z: 155.8 }, back: 1, shops: [
+    { to: 15.1, deep: 37.6, ground: 26.34, top: 31.7 }, { to: 24.8, deep: 37.6, ground: 26.42, top: 32.25 }, { to: 33.4, deep: 20, ground: 26.48, top: 31.55 }, { to: 41.4, deep: 30.5, ground: 26.52, top: 31.65 },
+    { to: 50.9, deep: 29, ground: 26.54, top: 33.4, floors: 2 }, { to: 57.9, deep: 29, ground: 26.44, top: 31.55 }, { to: 65.9, deep: 29, ground: 26.36, top: 31.7 }, { to: 72.9, deep: 28.5, ground: 26.3, top: 31.4 }, { to: 81.4, deep: 28, ground: 26.22, top: 32.3 },
+    { to: 88.9, deep: 16.9, ground: 26.1, top: 31.2 }, { to: 96.4, deep: 16.9, ground: 26, top: 31 }, { to: 111.5, deep: 25, ground: 25.98, top: 31.85 }, { to: 127.2, deep: 24.9, ground: 25.74, top: 30.1 },
+  ] },
+  { id: 227, a: { x: -47.3, z: 135.2 }, b: { x: -4.4, z: 136.5 }, back: -1, shops: [
+    { to: 4.6, deep: 9.6, ground: 26.08, top: 29.7, ridge: 30.65 }, { to: 20.1, deep: 32, ground: 26.26, top: 31.4, ridge: 34.5 }, { to: 27.6, deep: 25, ground: 26.34, top: 31.4 }, { to: 35.1, deep: 22, ground: 26.38, top: 31.9 }, { to: 42.9, deep: 18.5, ground: 26.46, top: 32.9, ridge: 34.8, floors: 2 },
+  ], behind: [{ kind: 'other', low: 26.4, high: 27.1, points: pts([[-11.7, 100.2], [-3.3, 100.4], [-3.8, 117.2], [-12.1, 117]]), roof: 'gable', front: { x: -3.5, z: 109 }, top: 30.2, ridge: 31.3 }] },
+];
+export const BUILDINGS: Building[] = rowed(trace(data.buildings.map((b) => ({ ...b, points: pts(b.points) })), traced as TracedFile), ROWS, traced as TracedFile);
 const surveyData: Survey = survey.concrete;
 export const BRIDGES = bridgesOf(data, surveyData.decks);
 
@@ -58,6 +71,11 @@ const FIRST = plotAt(PLOTS, -30.5, 355), FROM = PLOTS[FIRST].p[0], ROUND = 100;
 export const KIT = [FIRST, ...PLOTS.flatMap((q, i) => (i !== FIRST && q.kind === 'house' && fits(q) && !OPEN.some((o) => o.plot === i) && Math.hypot(q.p[0].x - FROM.x, q.p[0].z - FROM.z) < ROUND ? [i] : []))];
 PLOTS.forEach((q, i) => {
   const building = BUILDINGS[i], roof = surveyData.roofs[building.id];
-  if (roof && !KIT.includes(i) && !OPEN.some((o) => o.plot === i)) fitSurveyRoof(q, building, roof);
+  if (roof && building.top === undefined && !KIT.includes(i) && !OPEN.some((o) => o.plot === i)) fitSurveyRoof(q, building, roof);
 });
-export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, clutter: CLUTTER, kit: KIT };
+/** The shops that are always the same one. */
+const SHOPS: Fixed = [{ x: -69, z: 122, trade: 'market' }, { x: 88, z: 121, trade: 'clinic' }, { x: 74, z: 210, trade: 'cafe' }, { x: -36, z: -138, trade: 'saws' },
+  { x: -37, z: 170, trade: 'hardware' }, { x: -25, z: 170, trade: 'sports' }, { x: -16, z: 166, trade: 'bakery' }, { x: -8, z: 170, trade: 'barber' }, { x: 1, z: 170, trade: 'theatre' }, { x: 9, z: 170, trade: 'drugs' }, { x: 17, z: 170, trade: 'tavern' },
+  { x: 24, z: 170, trade: 'shoes' }, { x: 32, z: 170, trade: 'thrift' }, { x: 40, z: 164, trade: 'bank' }, { x: 48, z: 164, trade: 'books' }, { x: 59, z: 168, trade: 'grocery' }, { x: 74, z: 168, trade: 'auto' },
+  { x: -45, z: 131, trade: 'photo' }, { x: -35, z: 120, trade: 'feed' }, { x: -23.5, z: 125, trade: 'laundry' }, { x: -16, z: 125, trade: 'florist' }, { x: -8, z: 125, trade: 'antiques' }, { x: 50, z: 120, trade: 'hall' }];
+export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: tradesOf(PLOTS, SHOPS, 1909), clutter: CLUTTER, kit: KIT };

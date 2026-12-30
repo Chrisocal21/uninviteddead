@@ -1,5 +1,5 @@
 /** Uninvited Dead: load the real land and walk around in it. */
-import { WORLD_QUALITY, createAmbience, createLandscape, gpuDone, pacing, viewpointPose } from './land';
+import { WORLD_QUALITY, createAmbience, createLandscape, gpuDone, pacing, sunDirection, viewpointPose } from './land';
 import { sdPolygon } from './land/valley/geom';
 import type { Pt } from './land/valley/types';
 import { CROPS, bedBy, bedSolid, jobAt, left as hoursLeft, newYards, pass, patch as earth, pick, plant, water, type Bed } from './farm/garden';
@@ -90,6 +90,8 @@ import { roadblock } from './world/roadblock';
 import { between, before, doorBy, doorsOf, inDoorway, outOf, slabOf, type Door } from './world/doors';
 import { createDoors } from './world/doorsView';
 import { createMapModel } from './menu/model';
+import { createRoomLight, letsIn } from './world/roomLight';
+import { paneMaterial } from './world/panes';
 import { BLOW, DOOR, FULL, HAMMER, COST, bang, housed, jobOf, keepWays, meets, pry, risk, round as goRound, safety, solidsOf, stand as standAt, wayBy, waysOf, work, type Way } from './world/ways';
 import { createWays } from './world/waysView';
 import { heart, homeKey, homeName, homesOf, keepHomes, nearestHome, settle as moveIn, shut as allShut } from './life/homes';
@@ -100,7 +102,7 @@ import { bedNear, insideOf, isWall, roomPlaces, spotBy, type Block, type Inside 
 import { deckOf, onDeck, piers, railPush, walls } from './world/solid';
 import { createDressing } from './world/dressingView';
 import { createTown } from './world/town';
-import { wornMaterial } from './world/worn';
+import { weatherMap, wornMaterial } from './world/worn';
 import { along } from './world/plots';
 import { createBuilder, type Builder } from './build/builder';
 import { sample } from './build/buildView';
@@ -139,7 +141,7 @@ import { createCardPage, createCraftPage, createGearPage, createGoalsPage, creat
 import './style.css';
 
 /** The place you are in. Only its own file is fetched. */
-const { AREA: { layout: LAND, plots: PLOTS, bridges: BRIDGES, open: OPEN, clutter: CLUTTER, kit: KIT } } = await (HERE === 'rockport' ? import('./world/rockport') : import('./world/concrete'));
+const { AREA: { layout: LAND, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADED, clutter: CLUTTER, kit: KIT } } = await (HERE === 'rockport' ? import('./world/rockport') : import('./world/concrete'));
 /** You have only just come in by the road. */
 const CAME = SAVED?.at;
 /** Where the travel key goes: the views, then the nearest camp and garden. Kept out of the map's own list, so the land is not made again. */
@@ -179,8 +181,8 @@ async function main() {
   const bar = createLoadingBar($('bar'), say, tier);
   bar.at('start');
   if (CAME && !CAME.stay) cover.querySelector('.tag')!.textContent = `On the road to ${TOWNS[HERE].name}`;
-  const worn = wornMaterial(tier);
-  worn.catch(() => {}); // reported where it is awaited
+  const weather = weatherMap(), worn = wornMaterial(tier, weather);
+  for (const w of [weather, worn]) w.catch(() => {}); // reported where it is awaited
   const yards = newYards(HERE), beds = yards.flatMap((y) => y.beds);
   const land = await createLandscape({ canvas, tier, layout: LAND, bare: [...CAMPS.map(clearing), ...beds.map(earth), ...[...OPEN.map((o) => o.plot), ...KIT].map((i) => noGrass(PLOTS[i].p)), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => (isCar(i.kind) || i.kind === 'dumpster' ? noGrass(i.points, 0.2) : { ...noGrass(i.points, 0.3), gravel: undefined, grass: true as const }))], onProgress: (stage, frac) => { if (stage !== 'shaders') bar.at(stage, frac); } });
   const { camera, renderer, valley, scene } = land;
@@ -212,12 +214,13 @@ async function main() {
     return moved ? p : null;
   };
   const floorAt = (x: number, z: number, feet = Infinity) => Math.max(valley.heightAt(x, z), deckAt(x, z, feet), insideAt(x, z)?.floorAt(x, z) ?? -Infinity, built?.stand.floorAt(x, z, feet) ?? -Infinity);
-  const town = createTown(PLOTS, open, spans, valley.heightAt, await worn, pieces, CLUTTER, closed, kit_); scene.add(closedSigns(closed));
+  const town = createTown(PLOTS, open, spans, valley.heightAt, await worn, paneMaterial(scene.environment!, await weather, null), TRADED, pieces, CLUTTER, closed, kit_); scene.add(closedSigns(closed));
   const [camps, dressed] = await Promise.all([createCamps(valley.heightAt, await worn), createDressing(rooms)]), furniture = await createFurniture(rooms, kitHomes.flatMap((h) => h.rooms.map((s, i) => ({ s, seed: h.seed + i * 77 }))), await worn), garden = await createGarden(yards, valley.heightAt, land.plantLight);
   const store = STORE, saved = SAVED;
   if (saved) { land.clock.hours = saved.hours; land.setHour(land.clock.hour); } else land.setHour(Number(ask.get('hour') ?? 8));
   const doors = doorsOf(insides, saved?.doors), doorsDrawn = createDoors(doors, await worn);
   const ways = waysOf(insides, doors, saved?.ways), waysDrawn = await createWays(ways, await worn), raid = new Raid(saved?.stood, LEVELS[levelOf(saved?.level)].horde, saved?.tier), within = (p: Vec) => housed(insides, p), waysIn = new Map(insides.map((s) => [s, ways.filter((w) => w.s === s)]));
+  const roomLight = createRoomLight(land.indoors, rooms, letsIn(rooms, ways, doors, () => built?.all ?? kitHomes.flatMap((h) => h.pieces))), /** Where the sun is, and how strong. */ sunAt = () => { const s = sunDirection(land.clock.hour); return { ...s, power: Math.max(0, Math.min(1, s.y * 6)) }; };
   scene.add(town.object, dressed.object, furniture.object, camps.object, garden.object, doorsDrawn.object, waysDrawn.object, waysDrawn.hands);
   camera.fov = FOV;
   window.addEventListener('resize', land.resize);
@@ -290,7 +293,7 @@ async function main() {
   const nearest = () => { let by = trucks[0] ?? nowhere, far = Infinity; for (const t of trucks) { const d = Math.hypot(player.x - t.car.x, player.z - t.car.z); if (d < far) [by, far] = [t, d]; } return { by, far }; };
   /** Again after a door opens or shuts. */
   let slabs_ = new Set<Solid>();
-  const redoor = () => { const now: Solid[] = [...doors.filter((o) => !o.open).map(slabOf), ...ways.flatMap(solidsOf)]; shutDoors = walls(now.map((s) => s.points)); world.solids = [...world.solids.filter((s) => !slabs_.has(s)), ...now]; slabs_ = new Set(now); };
+  const redoor = () => { roomLight.changed(); const now: Solid[] = [...doors.filter((o) => !o.open).map(slabOf), ...ways.flatMap(solidsOf)]; shutDoors = walls(now.map((s) => s.points)); world.solids = [...world.solids.filter((s) => !slabs_.has(s)), ...now]; slabs_ = new Set(now); };
   redoor();
   /** Again after one moves, or its tailgate does. */
   const restand = () => { const now = trucks.filter((t) => t !== ride?.t).flatMap((t) => { t.seat = sits(t.car, floorAt); return carSolids(t.car, t.seat, t.opened); }); truckTops = climbs(now); world.solids = [...world.solids.filter((s) => !own_.has(s)), ...now]; own_ = new Set(now); };
@@ -1691,6 +1694,7 @@ async function main() {
   friend.object.visible = true; friend.object.position.copy(twin.object.position);
   animals.ready(true); built.warm(true);  waysDrawn.warm(true, camera); const see = camera.getWorldDirection(new Vector3()), off = (m: number, low: number) => ({ x: camera.position.x + see.x * m, y: camera.position.y + see.y * m - low, z: camera.position.z + see.z * m }); camping.warm(off(3.5, 0.6)); boxesDrawn.warm(off(3, 0.3)); bagsDrawn.warm(off(2.5, 0.4)); dressed.warm(off(4, 0.5)); furniture.warm(off(4.5, 0.6)); camps.warm(off(3, 0.5)); felling.warm(off(3.2, 0.4)); berries.warm(off(3.4, 0.4)); rodView.warm(camera); powerDrawn.warm(off(4, 0.6)); garden.warm(off(5, 1));
   const truck_ = truckViews[0]?.view.object, stood = truck_?.position.clone(); if (truck_) { const p = off(7, 1); truck_.position.set(p.x, p.y, p.z); truck_.visible = true; } // or the game stops for a moment when you come up to the first one
+  roomLight.fill(camera.position, sunAt());
   await land.warm(bar.at);
   await chart.ready();
   if (truck_) truck_.position.copy(stood!);
@@ -1755,7 +1759,7 @@ async function main() {
     if (real === null) growing();
     readings(dt);
     animals.update(playing() || live.on ? dt : 0, camera);
-    garden.update(camera);
+    garden.update(camera); roomLight.update(dt, camera.position, sunAt());
     land.update(dt);
     ambience.update(dt);
     if (canvas.width === 0) return;

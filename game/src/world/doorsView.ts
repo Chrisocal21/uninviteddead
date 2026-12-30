@@ -11,7 +11,7 @@ const PAINT = { house: look('door', 0.95), store: look('green', 0.8), diner: loo
 const DARK = look('wood', 0.35, 0.32, 0.3);
 
 export function leaf(wide: number, high: number, to: 1 | -1, paint: ReturnType<typeof look>, material: Material) {
-  const k = new Kit(), w = wide - 0.015, m = (to * wide) / 2, rail = { ...paint, tint: paint.tint!.map((v) => v * 0.8) as [number, number, number] };
+  const k = new Kit(); k.indoors = true; const w = wide - 0.015, m = (to * wide) / 2, rail = { ...paint, tint: paint.tint!.map((v) => v * 0.8) as [number, number, number] };
   k.box(m, 0.015, 0, w, high - 0.03, LEAF * 0.7, paint);
   for (const y of [0.015, high * 0.46, high - 0.165]) k.box(m, y, 0, w, 0.15, LEAF, rail);
   for (const x of [0.07, wide - 0.07]) k.box(to * x, 0.02, 0, 0.12, high - 0.04, LEAF * 0.98, rail);

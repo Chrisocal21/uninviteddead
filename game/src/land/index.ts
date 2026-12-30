@@ -39,6 +39,7 @@ import { createWaterSheet } from './world/water-sheet';
 import { loadFar } from './valley/real';
 import { sdPolygon } from './valley/geom';
 import type { RiverSample } from './valley/generate/carve';
+import { createIndoors, outdoors, type Indoors } from './world/indoors';
 import { createSky } from './world/sky';
 import { createTerrain } from './world/terrain';
 import { valleyTextures } from './world/textures';
@@ -129,6 +130,8 @@ export type Landscape = {
   beam: SpotLight;
   /** Get everything the camera sees now ready to draw, and draw it once, so the first real frame does not stall. Call after adding objects. */
   warm(/** How far it is. */ tell?: (part: 'light' | 'rest', frac: number) => void): Promise<void>;
+  /** The light in rooms (Uninvited Dead). */
+  indoors: Indoors;
   /** Every plant, by tile (Uninvited Dead). */
   tiles: readonly TileData[];
   /** Go straight to this hour of the day (0..24), with the light snapped to it. */
@@ -203,7 +206,7 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
   if (skyline) scene.add(skyline.object);
 
   const clock = new ValleyClock();
-  const sky = createSky(scene, renderer, tier, tex);
+  const indoors = createIndoors(renderer), sky = createSky(scene, renderer, tier, tex, indoors);
   // the water (after the sky: it mirrors the sky's environment map)
   const lake = layout.real ? null : createLake(data, tex, tier, scene, { level: layout.lake.level, outlines: [layout.lake.outline] });
   const rivers = layout.real ? [createWaterSheet(data, tex, scene)] : layout.streams ? splitCourses(data.river, layout).map((c) => createRiver(data, tex, tier, scene, c)) : [createRiver(data, tex, tier, scene)];
@@ -236,6 +239,8 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
   // anything you add) in all of them.
   const NEAR = 1 << NEAR_LAYER, MID = 1 << MID_LAYER, IMP = 1 << IMPOSTOR_LAYER;
   sky.cascadeLayers([1 | NEAR, 1 | NEAR | MID, 1 | MID | IMP, 1 | MID | IMP]);
+
+  outdoors(scene); // whatever the land is made of never needs the light of a room
 
   const start = viewpointPose(layout.viewpoints[layout.viewpoints.length - 1], valley);
   camera.position.set(start.pos.x, start.pos.y, start.pos.z);
@@ -342,7 +347,7 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
   };
 
   return {
-    fell, wear, lamp, beam, renderer, backend, post, scene, camera, valley, data, clock, layout, tier, cached, wind, plantLight: plants.light, update, resize,
+    fell, wear, lamp, beam, indoors, renderer, backend, post, scene, camera, valley, data, clock, layout, tier, cached, wind, plantLight: plants.light, update, resize,
     render() {
       placeShown(scene);
       scene.matrixWorldAutoUpdate = false; // done: three need not do it again for every pass

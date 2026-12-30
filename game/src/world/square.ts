@@ -1,5 +1,6 @@
 /** What every place is made from: the file bake.py wrote for it, as streets, buildings and bridges. */
 import type { BridgeEnd, Pt, Road } from '../land/valley/types';
+import type { TradeName } from './trades';
 import type { Clutter } from './clutter';
 import type { Layout } from '../land/valley/types';
 import { sdPolygon } from '../land/valley/geom';
@@ -9,7 +10,7 @@ import { along, type Plot } from './plots';
 export type Bridge = { half: number; paint: number; a: { x: number; z: number; y: number }; b: { x: number; z: number; y: number } };
 export type Open = { plot: number; plan: PlanName };
 /** One place, ready to be built. */
-export type Area = { layout: Layout; plots: Plot[]; bridges: Bridge[]; open: Open[]; clutter: Clutter; /** The buildings made of the building kit, by plot. */ kit: number[] };
+export type Area = { layout: Layout; plots: Plot[]; bridges: Bridge[]; open: Open[]; /** What each shop is, by plot. */ trades: Map<number, TradeName | null>; clutter: Clutter; /** The buildings made of the building kit, by plot. */ kit: number[] };
 type Baked = { roads: { kind: string; half: number; paint: number; points: number[][] }[]; bridges: { half: number; paint: number; a: number[]; b: number[] }[] };
 
 export const pts = (list: number[][]): Pt[] => list.map(([x, z]) => ({ x, z }));

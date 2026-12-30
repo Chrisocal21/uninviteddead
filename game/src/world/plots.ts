@@ -55,10 +55,10 @@ export function plotOf(b: Omit<Building, 'id'>, i: number, roads: Road[], others
   const house = b.kind === 'house', shop = b.kind === 'shop', storey = house ? 2.75 : 3.6;
   const luck = house ? (rng() < 0.35 && size > 70 && size < 260 ? 2 : 1) : shop && size < 700 && rng() < 0.5 ? 2 : 1;
   const floors = b.floors ?? luck;
-  const floor = b.high + (house ? 0.25 : 0.15), L = sides[front].L;
+  const floor = b.high + (house ? 0.25 : 0.15), L = sides[front].L, tall = b.top === undefined ? storey : (b.top - floor) / floors;
   return {
     kind: b.kind, p, sides, size, seed, front, door: house && L > 5 ? L * (0.36 + 0.28 * rng()) : L / 2,
-    floor, storey, floors, top: floor + storey * floors, low: b.low - 0.6,
+    floor, storey: tall, floors, top: floor + tall * floors, low: b.low - 0.6, ...(b.ridge === undefined ? {} : { roofPeak: b.ridge }),
     roof: b.roof && (b.roof !== 'gable' || p.length === 4) ? b.roof : p.length === 4 && (house || size < 160) ? 'gable' : house ? 'hip' : 'flat',
   };
 }
@@ -155,12 +155,12 @@ export function paving(plots: Plot[], roads: Road[]): Walk[] {
   return out;
 }
 
-/** An outline moved out (or in, below 0) by `d`, or null if it folds over itself. */
-export function grown(p: Pt[], d: number): Pt[] | null {
-  const s = sidesOf(p), n = p.length;
+/** An outline moved out (or in, below 0) by `by`, the same on every side or one for each, or null if it folds over itself. */
+export function grown(p: Pt[], by: number | number[]): Pt[] | null {
+  const s = sidesOf(p), n = p.length, far = (i: number) => (typeof by === 'number' ? by : by[i]);
   const q = s.map((v, i) => {
     const u = s[(i + n - 1) % n], turn = u.ux * v.uz - u.uz * v.ux;
-    const a = along(u, 0, d), b = along(v, 0, d);
+    const d = far(i), a = along(u, 0, far((i + n - 1) % n)), b = along(v, 0, d);
     if (Math.abs(turn) < 0.05) return b;
     const t = ((b.x - a.x) * v.uz - (b.z - a.z) * v.ux) / turn; // where the two moved walls cross
     return { x: a.x + u.ux * t, z: a.z + u.uz * t };

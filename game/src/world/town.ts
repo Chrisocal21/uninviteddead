@@ -4,16 +4,19 @@ import type { Material, PerspectiveCamera } from 'three/webgpu';
 import { DECK_TOP, HIGHWAY_LANE } from '../land/valley/types';
 import { RAIL, RAIL_THICK, piers, type Deck } from './solid';
 import type { Bridge } from './square';
-import { raise, type Pair } from './fronts';
+import { sdPolygon } from '../land/valley/geom';
+import { outsideOf, raise, type Crew, type Site } from './fronts';
 import { Kit } from './kit';
-import type { Plot } from './plots';
+import { Panes } from './panes';
+import { along, type Plot } from './plots';
 import type { Piece } from './roadblock';
 import type { Part } from './closures';
 import { putClosure } from './closuresView';
 import type { Clutter } from './clutter';
 import { drop, wire } from './junk';
 import type { Inside } from './inside';
-import { raiseOpen } from './rooms';
+import { furnishOpen } from './rooms';
+import type { TradeName } from './trades';
 
 const CONCRETE = '#85847d', SURFACE = '#6c6b65', METAL = '#6d6c66';
 
@@ -66,14 +69,16 @@ function bridge(s: Shapes, d: Bridge, deck: Deck, groundAt: (x: number, z: numbe
 const SQUARE = 160, NEAR = 190;
 export type Town = { object: Group; update(camera: PerspectiveCamera): void };
 /** `open`: the buildings you can go into, by plot, in place of the usual ones. */
-export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { bridge: Bridge; deck: Deck }[], groundAt: (x: number, z: number) => number, worn: Material, extra: Piece[] = [], clutter: Clutter = { items: [], wires: [] }, closed: Part[] = [], /** Drawn by somebody else. */ skip: Set<number> = new Set()): Town {
-  const spans = new Shapes(), object = new Group(), squares = new Map<string, Pair>(), fine: Mesh[] = [];
-  const pairAt = (x: number, z: number) => { const key = `${Math.floor(x / SQUARE)},${Math.floor(z / SQUARE)}`; return squares.get(key) ?? squares.set(key, { shell: new Kit(), trim: new Kit() }).get(key)!; };
+export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { bridge: Bridge; deck: Deck }[], groundAt: (x: number, z: number) => number, worn: Material, glass: Material, /** What each shop is, by plot. */ trades: Map<number, TradeName | null>, extra: Piece[] = [], clutter: Clutter = { items: [], wires: [] }, closed: Part[] = [], /** Drawn by somebody else. */ skip: Set<number> = new Set()): Town {
+  const spans = new Shapes(), object = new Group(), squares = new Map<string, Crew>(), fine: Mesh[] = [];
+  const pairAt = (x: number, z: number) => { const key = `${Math.floor(x / SQUARE)},${Math.floor(z / SQUARE)}`; return squares.get(key) ?? squares.set(key, { shell: new Kit(), trim: new Kit(), panes: new Panes() }).get(key)!; };
+  /** Does nothing stand against this wall? */
+  const clear = (i: number) => { const q = plots[i], near = plots.filter((o, k) => k !== i && o.p.some((p) => Math.abs(p.x - q.p[0].x) < 90 && Math.abs(p.z - q.p[0].z) < 90)); return (side: number) => { const s = q.sides[side]; return !near.some((o) => [0.15, 0.5, 0.85].some((t) => sdPolygon(along(s, s.L * t, 0.8), o.p) < 0)); }; };
   plots.forEach((q, i) => {
     if (skip.has(i)) return;
     const pair = pairAt(q.p[0].x, q.p[0].z);
-    const s = open.get(i);
-    if (s) raiseOpen(pair, s, q, groundAt); else raise(pair, q, groundAt);
+    const s = open.get(i), site: Site = { groundAt, clear: clear(i), trade: trades.get(i) ?? null };
+    if (s) { outsideOf(pair, s, q, site); furnishOpen(pair, s, q); } else raise(pair, q, site);
   });
   for (const p of extra) {
     const { shell } = pairAt(p.x, p.z), h = p.y1 - p.y0, wood = p.layer !== 'concrete';
@@ -85,6 +90,7 @@ export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { 
   for (const it of clutter.items) drop(pairAt(it.x, it.z), it, groundAt);
   for (const [a, b] of clutter.wires) wire(pairAt(a.x, a.z), a, b, groundAt);
   object.name = 'town';
+  for (const { panes } of squares.values()) if (panes.triangles) { const m = new Mesh(panes.geometry(), glass); m.name = 'panes'; m.castShadow = m.receiveShadow = true; object.add(m); }
   for (const { shell, trim } of squares.values()) for (const kit of [shell, trim]) {
     if (!kit.triangles) continue;
     const m = new Mesh(kit.geometry(), worn);
