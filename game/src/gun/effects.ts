@@ -34,6 +34,8 @@ export function createEffects(groundAt: (x: number, z: number, feet: number) => 
     const tint = (g: THREE.BufferGeometry, color: string) => { const c = new THREE.Color(color), n = g.getAttribute('position').count; g.setAttribute('color', new THREE.BufferAttribute(Float32Array.from({ length: n * 3 }, (_, i) => [c.r, c.g, c.b][i % 3]), 3)); return g; };
     return mergeGeometries([tint(new THREE.CylinderGeometry(0.0102, 0.0102, 0.052, 14, 1, true).translate(0, 0.009, 0), '#8f2a20'), tint(new THREE.CylinderGeometry(0.0094, 0.0094, 0.05, 14, 1, true).scale(-1, 1, 1).translate(0, 0.009, 0), '#3a1712'), tint(new THREE.CylinderGeometry(0.0105, 0.0114, 0.016, 14).translate(0, -0.025, 0), '#b8934c')])!;
   })(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.15 })));
+  // a long brass case from the rifle
+  const longs = pool(5, mesh(mergeGeometries([new THREE.CylinderGeometry(0.0055, 0.006, 0.04, 14).translate(0, -0.004, 0), new THREE.CylinderGeometry(0.004, 0.0055, 0.005, 14).translate(0, 0.0185, 0), new THREE.CylinderGeometry(0.004, 0.004, 0.009, 14, 1, true).translate(0, 0.0255, 0)])!, new THREE.MeshStandardMaterial({ color: '#c19a4e', metalness: 0.85, roughness: 0.29, side: THREE.DoubleSide })));
   const streaks = pool(16, mesh(new THREE.CylinderGeometry(0.004, 0.001, 0.5, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ebca8b').multiplyScalar(3), transparent: true, opacity: 0.6, depthWrite: false })));
   const marks = pool(80, mesh(new THREE.PlaneGeometry(0.09, 0.09), new THREE.MeshStandardMaterial({ map: scar, roughness: 1, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })));
   const smokes = pool(28, () => new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false })));
@@ -63,7 +65,7 @@ export function createEffects(groundAt: (x: number, z: number, feet: number) => 
   return {
     object,
     /** Show one of each, in front of the camera, so their shaders are ready before the first shot. */
-    show(on: boolean, at: THREE.Vector3Like) { for (const p of [dust, splinters, dirt, shards, cases, empties, streaks, marks, smokes]) { p.all[0].visible = on; p.all[0].position.set(at.x, at.y, at.z); } },
+    show(on: boolean, at: THREE.Vector3Like) { for (const p of [dust, splinters, dirt, shards, cases, empties, longs, streaks, marks, smokes]) { p.all[0].visible = on; p.all[0].position.set(at.x, at.y, at.z); } },
     shot(muzzle: THREE.Vector3, hits: { hit: Hit | null; end: THREE.Vector3Like }[], ejection: THREE.Vector3 | null, right: THREE.Vector3) {
       for (const { hit, end } of hits) {
         const s = streaks.take(), v = new THREE.Vector3(end.x, end.y, end.z).sub(muzzle), L = v.length();
@@ -75,8 +77,8 @@ export function createEffects(groundAt: (x: number, z: number, feet: number) => 
       if (ejection) add(cases.take(), ejection, right.clone().multiplyScalar(1.4 + Math.random()).add(new THREE.Vector3(0, 1.5 + Math.random(), 0)), 2.8, 9.8, 1, groundAt(ejection.x, ejection.z, ejection.y) + 0.008);
       smoke(muzzle, 0.13, '#a8b3b8', 0.16);
     },
-    /** The empty shell a pump throws out to the side. */
-    empty(at: THREE.Vector3, right: THREE.Vector3) { const o = empties.take(); o.quaternion.setFromUnitVectors(UP, new THREE.Vector3(-right.z, 0, right.x)); add(o, at, right.clone().multiplyScalar(1.7 + Math.random() * 0.6).add(new THREE.Vector3(0, 1.3 + Math.random() * 0.5, 0)), 3.2, 9.8, 1, groundAt(at.x, at.z, at.y) + 0.012); },
+    /** The empty shell a pump throws out to the side, or the long case out of a rifle. */
+    empty(at: THREE.Vector3, right: THREE.Vector3, long = false) { const o = (long ? longs : empties).take(); o.quaternion.setFromUnitVectors(UP, new THREE.Vector3(-right.z, 0, right.x)); add(o, at, right.clone().multiplyScalar(1.7 + Math.random() * 0.6).add(new THREE.Vector3(0, 1.3 + Math.random() * 0.5, 0)), 3.2, 9.8, 1, groundAt(at.x, at.z, at.y) + 0.012); },
     /** A blow on a door or boards, or a window going: which way it flies, what off it, and how much of it. */
     knock(at: THREE.Vector3Like, way: THREE.Vector3Like, what: 'wood' | 'glass' | 'metal' | 'soft', much: number) {
       const glass = what === 'glass', floor = groundAt(at.x + way.x * 0.6, at.z + way.z * 0.6, at.y) + 0.01, n = Math.round((glass ? 30 : 12) * much), wide = glass ? 0.9 : 0.25;

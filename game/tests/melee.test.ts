@@ -5,7 +5,7 @@ import { BLOWS, blowAt } from '../src/player/moves';
 import { KNOCKED, Mind, REEL } from '../src/zombie/mind';
 import { Pack } from '../src/loot/loot';
 
-const armed = (...blades: MeleeId[]) => new Arms({ pistol: 20, shotgun: 5, pump: 0 }, () => blades);
+const armed = (...blades: MeleeId[]) => new Arms({ pistol: 20, shotgun: 5, pump: 0, rifle: 0 }, () => blades);
 const run = (a: Arms, seconds: number, w = {}) => { const out: string[] = []; for (let t = 0; t < seconds; t += 1 / 60) out.push(...a.update(1 / 60, w)); return out; };
 describe('knives and the hatchet', () => {
   it('have to be found before they can be held', () => {
