@@ -775,10 +775,16 @@ async function main() {
     if (mind.order === 'follow') { friend.hold(friend.walker); return `${NAME} waits here`; }
     mind.order = 'follow'; return `${NAME} is coming`;
   };
+  /** When you last shot or swung at something. */
+  let shotAt = -Infinity;
   /** You clicked on them, with nothing going on that a click could be meant for. */
-  const calmMate = () => !using.now && !on('aim') && atFriend()?.key === 'friend' && !horde.all.some((k) => k.here && k.mind.state !== 'dead' && k.mind.state !== 'wander' && Math.hypot(k.walker.x - player.x, k.walker.z - player.z) < 30);
-  /** What you are looking at that has several things to do with it. */
-  const atHand = () => atFriend() ?? atTruck() ?? atWay();
+  const calmMate = () => !using.now && !on('aim') && calm > 5 && performance.now() - shotAt > 5000 && atFriend()?.key === 'friend' && !horde.all.some((k) => k.here && k.mind.state !== 'dead' && k.mind.state !== 'wander' && Math.hypot(k.walker.x - player.x, k.walker.z - player.z) < 30);
+  /** What you are looking at that has several things to do with it. Your companion stands close to you, so often in front of the thing you mean. A word with them comes after a door or the truck, and not at all where there is something else to do: the click and the call key are still there. */
+  const atHand = (): Offer | null => {
+    const f = atFriend(); if (f && f.key !== 'friend') return f;
+    const o = atTruck() ?? atWay(); if (!f || !o) return o ?? (f && !(horde.fallen(player, 1.7) || spot() || bed() || chore()?.act) ? f : null);
+    return o.list.length ? { ...o, list: [...o.list, ...f.list] } : f;
+  };
   /** From the seat you can reach the glovebox, once it has stopped. */
   const atSeat = (): Offer | null => {
     if (!ride || ride.wiring || !ride.drive.still || out()) return null;
@@ -1752,7 +1758,7 @@ async function main() {
     if (builds(a, code)) return;
     tapped.add(a);
     if (fitting) return; // the vehicle menu has the keys
-    if (a === 'fire' && calmMate()) return openMate(); // a click on them, not a shot past them
+    if (a === 'fire') { if (calmMate()) return openMate(); shotAt = performance.now(); } // a click on them, not a shot past them, and never in a fight
     if (a === 'leanRight' && ride) return getOut();
     if (a === 'swap' && ride?.wiring) return;
     if (a === 'crouch' && ride) return code ? swapView() : nextView();
