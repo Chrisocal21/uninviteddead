@@ -21,8 +21,10 @@ export type ValleyTextures = {
   biomeA: DataTexture;
   /** RGBA8 at `mapGrid`: shore, moisture, calm water (`calmWater` / 255: 1 on the lake, 0.5 → 0 on the river, 0 dry), cover (0 soil, 0.5 ordinary, 1 prairie). */
   biomeB: DataTexture;
-  /** RGBA8: paving and gravel distances, paint mask and class, then signed distance from the centreline. */
+  /** RGBA8: paving and gravel distances, paint mask and class, then signed distance from the middle of the nearest road. */
   roadTex: DataTexture | null;
+  /** RGBA8: how far along that road (red and green: once round every `WEAR` metres) and which way it runs (blue and alpha: x and z). */
+  wayTex: DataTexture | null;
   /** How far each spot is from the edge of the nearest concrete (red, 0.5 + metres / 8; under 0.5 is on it). */
   walkTex: DataTexture | null;
   /** R32F water level at `mapGrid`, −1000 where dry. */
@@ -62,9 +64,11 @@ function dataTexture(data: Float32Array | Uint8Array, n: number, linear: boolean
 }
 
 const ROAD_GRID = 2048;
-/** How far every point near a road is from its edge: smooth between texels, so a road's edge stays crisp up close. */
-function roadTexture(layout: Layout): DataTexture | null {
-  if (!layout.roads?.length) return null;
+/** Metres along a road after which the picture of its wear starts again. */
+export const WEAR = 25.6;
+/** How far every point near a road is from its edge: smooth between texels, so a road's edge stays crisp up close. And which way the road runs there. */
+function roadTextures(layout: Layout): { roadTex: DataTexture | null; wayTex: DataTexture | null } {
+  if (!layout.roads?.length) return { roadTex: null, wayTex: null };
   const n = ROAD_GRID, px = new Uint8Array(n * n * 4).fill(255), half = layout.size / 2, cell = layout.size / n;
   const draw = (pts: { x: number; z: number }[], pad: number, ch: number, d: (x: number, z: number) => number) => {
     const at = (v: number) => Math.min(n - 1, Math.max(0, Math.round((v + half) / cell - 0.5)));
@@ -87,7 +91,9 @@ function roadTexture(layout: Layout): DataTexture | null {
   for (const w of layout.walks ?? []) for (const corner of w.tar ?? []) draw(corner, 8, 0, (x, z) => sdPolygon({ x, z }, corner) - 0.06);
   for (const lot of layout.lots ?? []) draw(lot, 8, 1, (x, z) => sdPolygon({ x, z }, lot));
   paint(layout, px);
-  return dataTexture(px, n, true);
+  const way = dataTexture(ways(layout, px), n, false);
+  way.magFilter = way.minFilter = LinearFilter;
+  return { roadTex: dataTexture(px, n, true), wayTex: way };
 }
 
 /** How far every point near a sidewalk or path is from its edge. */
@@ -121,35 +127,46 @@ function walkTexture(layout: Layout): DataTexture | null {
 
 /** Bare paving left between the lines and the edge of a street that meets this one (m). */
 const JUNCTION = 1.5;
-/** Blue below 0.5 enables paint, below 0.25 adds highway edge lines. Alpha locates the centreline. */
+/** Blue below 0.5 enables paint, below 0.25 adds highway edge lines. */
 function paint(layout: Layout, px: Uint8Array) {
-  const paved = layout.roads!.filter((r) => r.kind === 'paved'), n = ROAD_GRID, half = layout.size / 2, cell = layout.size / n;
-  const at = (v: number) => Math.min(n - 1, Math.max(0, Math.round((v + half) / cell - 0.5))), byte = (d: number) => Math.round(255 * Math.min(1, Math.max(0, 0.5 + d / 16)));
-  /** Every spot within `reach` of the road: which, how far, and on which side. */
-  const along = (r: Road, reach: number, f: (c: number, d: number, side: number) => void) => {
-    for (let i = 1; i < r.points.length; i++) {
-      const a = r.points[i - 1], b = r.points[i], x1 = at(Math.max(a.x, b.x) + reach), z1 = at(Math.max(a.z, b.z) + reach);
-      for (let iz = at(Math.min(a.z, b.z) - reach); iz <= z1; iz++) for (let ix = at(Math.min(a.x, b.x) - reach); ix <= x1; ix++) {
-        const x = -half + (ix + 0.5) * cell, z = -half + (iz + 0.5) * cell, { d } = toSegment(x, z, a, b);
-        if (d < reach) f(iz * n + ix, d, (b.x - a.x) * (z - a.z) < (b.z - a.z) * (x - a.x) ? -1 : 1);
-      }
-    }
-  };
+  const paved = layout.roads!.filter((r) => r.kind === 'paved');
   for (const r of paved) if (r.paint) {
-    const spots = new Map<number, { d: number; side: number; out: number }>();
-    along(r, r.half + 2, (c, d, side) => { if (d < (spots.get(c)?.d ?? Infinity)) spots.set(c, { d, side, out: d - r.half - 0.5 }); });
-    for (const o of paved) if (o !== r) along(o, o.half + JUNCTION + 2, (c, d) => { const s = spots.get(c); if (s) s.out = Math.max(s.out, o.half + JUNCTION - d); });
-    for (const [c, s] of spots) {
-      const o = c * 4;
-      const distance = byte(s.d * s.side * 1.5);
-      if (s.out < 0) {
-        px[o + 2] = r.paint === 2 ? 24 : 90;
-        px[o + 3] = distance;
-      } else if (px[o + 2] === 255 && Math.abs(distance - 128) < Math.abs(px[o + 3] - 128)) {
-        px[o + 3] = distance;
-      }
-    }
+    const spots = new Map<number, { d: number; out: number }>();
+    spotsAlong(layout, r, r.half + 2, (c, d) => { if (d < (spots.get(c)?.d ?? Infinity)) spots.set(c, { d, out: d - r.half - 0.5 }); });
+    for (const o of paved) if (o !== r) spotsAlong(layout, o, o.half + JUNCTION + 2, (c, d) => { const s = spots.get(c); if (s) s.out = Math.max(s.out, o.half + JUNCTION - d); });
+    for (const [c, s] of spots) if (s.out < 0) px[c * 4 + 2] = r.paint === 2 ? 24 : 90;
   }
+}
+
+/** Every spot within `reach` of the road: which, how far, on which side, how far along, and the way the road runs there. */
+function spotsAlong(layout: Layout, r: Road, reach: number, f: (c: number, d: number, side: number, along: number, ux: number, uz: number) => void) {
+  const n = ROAD_GRID, half = layout.size / 2, cell = layout.size / n, at = (v: number) => Math.min(n - 1, Math.max(0, Math.round((v + half) / cell - 0.5)));
+  for (let i = 1, from = 0; i < r.points.length; i++) {
+    const a = r.points[i - 1], b = r.points[i], L = Math.hypot(b.x - a.x, b.z - a.z), x1 = at(Math.max(a.x, b.x) + reach), z1 = at(Math.max(a.z, b.z) + reach);
+    if (L < 1e-3) continue;
+    const ux = (b.x - a.x) / L, uz = (b.z - a.z) / L;
+    for (let iz = at(Math.min(a.z, b.z) - reach); iz <= z1; iz++) for (let ix = at(Math.min(a.x, b.x) - reach); ix <= x1; ix++) {
+      const x = -half + (ix + 0.5) * cell - a.x, z = -half + (iz + 0.5) * cell - a.z, t = Math.min(L, Math.max(0, x * ux + z * uz)), d = Math.hypot(x - ux * t, z - uz * t);
+      if (d < reach) f(iz * n + ix, d, ux * z < uz * x ? -1 : 1, from + t, ux, uz);
+    }
+    from += L;
+  }
+}
+
+/** Which road a spot belongs to (where two meet, the greater one's paving goes through), how far along it, and its direction. Its middle goes into the alpha of `px`. */
+function ways(layout: Layout, px: Uint8Array): Uint8Array {
+  const out = new Uint8Array(ROAD_GRID * ROAD_GRID * 4).fill(128), best = new Float32Array(ROAD_GRID * ROAD_GRID).fill(Infinity), byte = (v: number) => Math.round(127.5 + 127.5 * Math.min(1, Math.max(-1, v)));
+  layout.roads!.forEach((r, k) => {
+    const rank = r.paint === 2 ? 3 : r.paint ? 1.5 : r.kind === 'paved' ? 0.5 : 0;
+    spotsAlong(layout, r, r.half + 2.5, (c, d, side, along, ux, uz) => {
+      if (d - r.half - rank >= best[c]) return;
+      best[c] = d - r.half - rank;
+      const turn = ((along + k * 7.3) / WEAR) * Math.PI * 2, o = c * 4;
+      out[o] = byte(Math.cos(turn)); out[o + 1] = byte(Math.sin(turn)); out[o + 2] = byte(ux); out[o + 3] = byte(uz);
+      px[o + 3] = Math.round(255 * Math.min(1, Math.max(0, 0.5 + (d * side * 1.5) / 16)));
+    });
+  });
+  return out;
 }
 
 /** Upload the Valley's height, normals, biomes and water as textures. */
@@ -180,7 +197,7 @@ export function valleyTextures(d: ValleyData, layout?: Layout): ValleyTextures {
     biomeA: dataTexture(a, m, true),
     biomeB: dataTexture(b, m, true),
     waterTex: dataTexture(water, m, false),
-    roadTex: layout ? roadTexture(layout) : null,
+    ...(layout ? roadTextures(layout) : { roadTex: null, wayTex: null }),
     walkTex: layout ? walkTexture(layout) : null,
     heightAtNode,
     worldToUv: (xz) => xz.add(half).div(cell).add(0.5).div(grid),

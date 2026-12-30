@@ -16,6 +16,18 @@ Each set is `<name>_{diff,nor_gl,rough}_{2k,1k}.jpg` (diffuse, OpenGL-style norm
 | `sand` | lake beach | Poly Haven, Coast Sand 01 (`coast_sand_01`) | https://polyhaven.com/a/coast_sand_01 | CC0 | 2026-10-08 |
 | `mud` | wet shore | Poly Haven, Brown Mud 02 (`brown_mud_02`) | https://polyhaven.com/a/brown_mud_02 | CC0 | 2026-10-08 |
 
+## Street pictures (`textures/street/`)
+
+Made by `tools/assets/streets.py` from the photos below: `<name>.jpg` (red how light, green and blue the relief) and `<name>_m.jpg` (gray: height, or what lies loose).
+
+| Name | Used for | Source asset | URL | Licence | Date |
+| --- | --- | --- | --- | --- | --- |
+| `grain` | old asphalt, close up | ambientCG, Asphalt 031 (`Asphalt031`) | https://ambientcg.com/view?id=Asphalt031 | CC0 | 2026-12-29 |
+| `crackle` | alligator cracks and broken road edges | ambientCG, Asphalt 021 (`Asphalt021`) | https://ambientcg.com/view?id=Asphalt021 | CC0 | 2026-12-29 |
+| `pebbles` | shoulders and gravel roads | Poly Haven, Gravel (`gravel`), Dimitrios Savva | https://polyhaven.com/a/gravel | CC0 | 2026-12-29 |
+| `crushed` | loose gravel | Poly Haven, Gravel Floor 02 (`gravel_floor_02`), Jenelle van Heerden and Dimitrios Savva | https://polyhaven.com/a/gravel_floor_02 | CC0 | 2026-12-29 |
+| `wear` | patches, cracks and holes along a street (drawn in code, with worn lanes from the photo) | ambientCG, Road 015 C (`Road015C`) | https://ambientcg.com/view?id=Road015C | CC0 | 2026-12-29 |
+
 ## Bark textures (`textures/bark/`)
 
 | Name | Used for | Source asset | URL | Licence | Date |
