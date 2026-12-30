@@ -95,6 +95,8 @@ No raw pack or derived editable model was introduced into runtime. The gallery i
 
 The valley map (`game/public/assets/map/region.webp`, `region.dat`, `near.webp`), made Dec 28, 2026 by `tools/map/region.py`: land from the USGS 3D Elevation Program, the river from USGS 3DHP, highways from US Census TIGER. All public domain.
 
+The SR 20 travel flyover (`tools/map/drive.py`, `game/public/assets/map/sr20.webp`, `game/src/travel/sr20.json`) follows U.S. Census TIGER/Line highway centerlines over USDA NAIP aerial photography, served by the Microsoft Planetary Computer with a USGS National Map fallback. Both datasets are public domain.
+
 Rockport (`game/public/assets/map/rockport/`, `game/src/world/rockport.json`), made Dec 29, 2026 by `tools/map/fetch.py` and `bake.py`: land from the USGS 3D Elevation Program, rivers from USGS 3DHP, woods from USGS/USDA NAIP aerial photos, all public domain. Streets traced by hand from those. Building outlines from FEMA and Oak Ridge National Laboratory, USA Structures, CC BY 4.0, simplified.
 
 The roof and bridge heights for Concrete and Rockport (`game/src/world/survey-heights.json`) were estimated by `tools/map/measure.py` from the public-domain Western Washington 2016 USGS 3DEP point clouds, distributed by [NOAA Digital Coast](https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/laz/geoid18/6331/index.html).
