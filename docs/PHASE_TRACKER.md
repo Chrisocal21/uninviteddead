@@ -69,7 +69,7 @@ He wants a few screenshots of the game itself today. Give this to a helper in it
 
 **3. Weapon parts** (`wip/weapon-parts`, H.1c). Run tests and build on it, and fix the three small faults of the tab. With no part on it, a gun has to look and shoot as it does now.
 
-**3b. The guns, a line of work of its own (Chris, Dec 30, 2026, 10:20 to 10:25 AM).** State: waiting
+**3b. The guns, a line of work of its own (Chris, Dec 30, 2026, 10:20 to 10:25 AM).** State: working on it. The pistol and the sawed-off are in, the pump is being made
 
 Put the weapon parts live, then go straight on to the roads. **A helper does everything below in its own copy** (`wip/guns`), in this order, while the steps go on. It stops during a speed run. Each piece goes on `main` alone, when it is finished. One finished gun is worth more than three half ones. The whole plan is in [WEAPONS.md](WEAPONS.md).
 
@@ -258,7 +258,8 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 
 ### [ ] H.1d More guns (Chris, Dec 30, 2026)
 - Eleven more, made up, with the range of a game like Deadside. Shared ammo, shared parts, and pieces only one gun takes. The plan is in [WEAPONS.md](WEAPONS.md), and what happens today is step 3b at the top.
-- [ ] Pump shotgun, and the double barrel becomes the sawed-off
+- [ ] The double barrel becomes the sawed-off. **Built Dec 30, 2026, on `main`, waiting for Chris to try it.** Short barrels, no stock, both hands closed round it. It strays more, reaches less far and jumps harder. It takes cloth and a finish. Parts an old save had on it are back in the pack.
+- [ ] Pump shotgun
 - [ ] Hunting rifle
 - [ ] Old revolver
 - [ ] The rest of the list
