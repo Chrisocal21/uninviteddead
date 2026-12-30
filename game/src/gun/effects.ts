@@ -33,7 +33,7 @@ export function createEffects(groundAt: (x: number, z: number, feet: number) => 
   const streaks = pool(16, mesh(new THREE.CylinderGeometry(0.004, 0.001, 0.5, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ebca8b').multiplyScalar(3), transparent: true, opacity: 0.6, depthWrite: false })));
   const marks = pool(80, mesh(new THREE.PlaneGeometry(0.16, 0.16), new THREE.MeshBasicMaterial({ map: scar, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })));
   const smokes = pool(28, () => new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false })));
-  const flights: { object: THREE.Mesh; v: THREE.Vector3; left: number; hit: Hit | null }[] = [];
+  const flights: { object: THREE.Mesh; v: THREE.Vector3; left: number; hit: Hit | null; /** One of many pellets. */ few: boolean }[] = [];
 
   const add = (o: Bit['object'], at: THREE.Vector3Like, v: THREE.Vector3, life: number, pull: number, size: number, floor = -Infinity, opacity = 1) => {
     const old = bits.findIndex((b) => b.object === o);
@@ -46,12 +46,12 @@ export function createEffects(groundAt: (x: number, z: number, feet: number) => 
     m.color.set(color); m.opacity = opacity; m.rotation = Math.random() * 6;
     add(s, at, new THREE.Vector3((Math.random() - 0.5) * 0.13, 0.16, 0), 0.65, -0.06, size, -Infinity, opacity);
   };
-  const land = ({ at, normal: n, what }: Hit, few: boolean) => {
+  const land = ({ at, normal: n, what, clean }: Hit, few: boolean) => {
     const from = what === 'wood' ? splinters : what === 'ground' ? dirt : dust, tint = what === 'wood' ? '#a48b67' : what === 'ground' ? '#6d5f4a' : '#b0aaa0', out = new THREE.Vector3(n.x, n.y, n.z);
     for (let i = 0; i < (few ? 4 : 10); i++) add(from.take(), at, out.clone().multiplyScalar(0.8 + Math.random() * 1.2).add(new THREE.Vector3((Math.random() - 0.5) * 2.5, Math.random() * 2, (Math.random() - 0.5) * 2.5)), 0.45, 9, 0.3 + Math.random());
     smoke(at, few ? 0.2 : 0.3, tint, 0.24);
-    if (what === 'ground') return; // the grass hides it
-    const m = marks.take();
+    if (what === 'ground' || clean) return; // the grass hides it
+    const m = marks.take(); m.scale.setScalar(few ? 0.4 : 0.7);
     m.position.set(at.x, at.y, at.z).addScaledVector(out, 0.012);
     m.quaternion.setFromUnitVectors(OUT, out); m.rotateZ(Math.random() * Math.PI * 2);
   };
@@ -66,7 +66,7 @@ export function createEffects(groundAt: (x: number, z: number, feet: number) => 
         v.divideScalar(L || 1); s.position.copy(muzzle); s.quaternion.setFromUnitVectors(UP, v);
         const old = flights.findIndex((f) => f.object === s);
         if (old >= 0) flights.splice(old, 1);
-        flights.push({ object: s, v: v.multiplyScalar(SPEED), left: L / SPEED, hit });
+        flights.push({ object: s, v: v.multiplyScalar(SPEED), left: L / SPEED, hit, few: hits.length > 1 });
       }
       if (ejection) add(cases.take(), ejection, right.clone().multiplyScalar(1.4 + Math.random()).add(new THREE.Vector3(0, 1.5 + Math.random(), 0)), 2.8, 9.8, 1, groundAt(ejection.x, ejection.z, ejection.y) + 0.008);
       smoke(muzzle, 0.13, '#a8b3b8', 0.16);
@@ -87,7 +87,7 @@ export function createEffects(groundAt: (x: number, z: number, feet: number) => 
         f.left -= dt;
         if (f.left > 0) { f.object.position.addScaledVector(f.v, dt); continue; }
         f.object.visible = false; flights.splice(i, 1);
-        if (f.hit) land(f.hit, flights.length > 1);
+        if (f.hit) land(f.hit, f.few);
       }
       for (let i = bits.length - 1; i >= 0; i--) {
         const b = bits[i], o = b.object;

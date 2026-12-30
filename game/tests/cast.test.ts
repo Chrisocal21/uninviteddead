@@ -19,5 +19,9 @@ describe('a line through the town', () => {
     }
     expect(hits).toBeGreaterThan(500);
   });
+  it('knows a truck, where a shot leaves no mark, from the wall behind it', () => {
+    const slab = (z: number, y1: number, clean?: boolean): Solid => ({ points: [{ x: -2, z }, { x: 2, z }, { x: 2, z: z + 1 }, { x: -2, z: z + 1 }], y0: 0, y1, clean }), w = world([slab(5, 1.4, true), slab(9, 3)]), at = (y: number) => cast({ x: 0, y, z: 0 }, { x: 0, y: 0, z: 1 }, 40, w)!;
+    expect(at(1)).toMatchObject({ distance: 5, clean: true }); expect(at(2).distance).toBe(9); expect(at(2).clean).toBeUndefined();
+  });
   it('sees a new list as soon as there is one', () => { const wall = (z: number): Solid => ({ points: [{ x: -9, z }, { x: 9, z }, { x: 9, z: z + 0.2 }, { x: -9, z: z + 0.2 }], y0: 0, y1: 3 }), many = Array.from({ length: 80 }, (_, i) => wall(50 + i)), w = world(many), o = { x: 0, y: 1, z: 0 }, d = { x: 0, y: 0, z: 1 }; expect(cast(o, d, 200, w)!.distance).toBeCloseTo(50); w.solids = [...many, wall(20)]; expect(cast(o, d, 200, w)!.distance).toBeCloseTo(20); });
 });
