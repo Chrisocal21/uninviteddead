@@ -3,6 +3,7 @@ import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { letGo } from '../body/fall';
+import { Mover, loadMoves } from '../body/mover';
 import type { Ragdoll } from '../body/ragdoll';
 import { Rig, type Joint } from '../body/rig';
 import type { Vec } from '../gun/cast';
@@ -24,12 +25,12 @@ const FROM = 45, TO = 105;
 /** Further than this from you, one is taken away and turns up somewhere else (m). The dead lie this long (s). */
 const GONE = 150, LIE = 40;
 /** The moves. The shamble's legs, back and arms are worked out in `gait.ts`; its clip only keeps the rest from being stiff. The run has the speed it was made for (m/s). */
-const PACES = { Idle: 0, Zombie_Walk: 0.78, Zombie_Run: 4.6, Breath: 0 };
+const PACES = { Idle: 0, Zombie_Walk: 0.78, Zombie_Run: 4.6, Breath: 0, Feed: 0 };
 const ONCE = { Attack: 1, Hit: 1.1 }; // how fast they play
 type Loop = keyof typeof PACES; type Once = keyof typeof ONCE; type Move = Loop | Once;
 const LOOPS = Object.keys(PACES) as Loop[], MOVES = [...LOOPS, ...(Object.keys(ONCE) as Once[])];
 /** The names the moves have in `moves.glb`. */
-export const CLIPS: readonly string[] = MOVES;
+export const CLIPS: readonly string[] = MOVES.filter((n) => n !== 'Feed'); // that one comes from the shared moves
 /** How many of them stop to catch their breath when they stand about, as if they still had any: a habit left over. */
 const WINDED = 0.45;
 /** By day one gives up on a house after this long at it (s). */
@@ -74,6 +75,7 @@ export type HordeOptions = {
   /** They will not let go of you: a big night. How many of those are still to come. */
   raid(): boolean; came(n: number): void; /** So many of them are out of reach, not dead. */ lost(n: number): void; dark(): boolean;
   /** Could the camera see something as big as a body here? */ seen(x: number, y: number, z: number): boolean;
+  /** The nearest dead animal, if any is about. */ meal?(at: Pt): Pt | null;
   bitten(from: Pt, /** It was your companion. */ mate: boolean): void; groan(at: Pt): void;
 };
 
@@ -81,7 +83,8 @@ export async function createHorde(o: HordeOptions) {
   const file = (n: string) => new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}assets/zombies/${n}.glb`), [moves, ...bodies] = await Promise.all(['moves', ...Object.keys(BODIES)].map(file)), talls = Object.values(BODIES);
   const object = new THREE.Group(), all: One[] = [], turn = new THREE.Quaternion(), frame = new THREE.Quaternion(), whole = new THREE.Quaternion();
   object.name = 'zombies';
-  const clip = (n: string) => { const c = moves.animations.find((a) => a.name === n); if (!c) throw new Error(`no zombie move called ${n}`); return c; };
+  const eats = new Mover(clone(bodies[0].scene), await loadMoves()).clip('Feed', 'feed');
+  const clip = (n: string) => { if (n === 'Feed') return eats; const c = moves.animations.find((a) => a.name === n); if (!c) throw new Error(`no zombie move called ${n}`); return c; };
   // washed out and dirtied a little differently, so they are not all the same four people
   const skins = bodies.map((b) => b.scene.getObjectByProperty('isSkinnedMesh', true) as THREE.SkinnedMesh);
   /** What makes each body as tall as it should be: they were not all made to one measure. */
@@ -191,9 +194,9 @@ export async function createHorde(o: HordeOptions) {
     one.round += (w.speed * dt) / round;
     // the move that fits, and a quick blend over to it
     const once: Once | null = mind.state === 'strike' ? 'Attack' : mind.state === 'reel' ? 'Hit' : null;
-    const about = one.winded && mind.state === 'wander' && one.pace < 0.12;
+    const about = one.winded && !mind.feeds && mind.state === 'wander' && one.pace < 0.12;
     one.breath = about ? one.breath + dt : -0.5 - Math.random() * 2;
-    const now: Move = once ?? (one.breath > 0 ? 'Breath' : one.pace < 0.12 ? 'Idle' : one.pace < 2.5 ? 'Zombie_Walk' : 'Zombie_Run'), swap = 1 - Math.exp(-dt * (once ? 16 : now === 'Breath' || (now === 'Idle' && mix.Breath > 0.05) ? 2.5 : 7)); // down onto its knees, and up again, in its own time
+    const now: Move = once ?? (mind.feeds ? 'Feed' : one.breath > 0 ? 'Breath' : one.pace < 0.12 ? 'Idle' : one.pace < 2.5 ? 'Zombie_Walk' : 'Zombie_Run'), swap = 1 - Math.exp(-dt * (once ? 16 : now === 'Breath' || now === 'Feed' || (now === 'Idle' && mix.Breath + mix.Feed > 0.05) ? 2.5 : 7)); // down onto its knees, and up again, in its own time
     let sum = 0;
     for (const n of MOVES) { mix[n] += ((n === now ? 1 : 0) - mix[n]) * swap; if (n !== now && mix[n] < 0.004) mix[n] = 0; sum += mix[n]; } // one that no longer shows is not worked out at all
     for (const n of MOVES) { mix[n] /= sum; one.moves[n].setEffectiveWeight(mix[n]); }
@@ -341,7 +344,7 @@ export async function createHorde(o: HordeOptions) {
         if (!friend || (friend.down && one.mate)) { if (one.mate) one.sees = one.mate = false; }
         const prey = one.mate ? friend! : you, noisy = !you.down && d < (shot ? HEARD.shot : you.loud) ? you : friend && !friend.down && Math.hypot(w.x - friend.x, w.z - friend.z) < friend.loud ? friend : null;
         if (o.raid() && mind.state === 'wander') mind.hold(you);
-        if (mind.update(dt, { me: w, you: prey, sees: one.sees, noise: noisy && { x: noisy.x, z: noisy.z }, over: prey.down })) o.bitten(w, one.mate);
+        if (mind.update(dt, { me: w, you: prey, sees: one.sees, noise: noisy && { x: noisy.x, z: noisy.z }, over: prey.down, meal: mind.state === 'wander' && !o.raid() ? (o.meal?.(w) ?? null) : null })) o.bitten(w, one.mate);
         if (one.climb) { // over the sill, slowly: hit it now
           const c = one.climb; if (c.back) c.t -= dt * 3.2; else if (mind.state !== 'reel') c.t += dt;
           const k = Math.max(0, Math.min(1, c.t / CLIMB)), e = Math.max(0, Math.min(1, climbing(k, c.y0, c.sill, c.y1).hips.x / 1.32 + 0.5)); w.x = c.a.x + (c.b.x - c.a.x) * e; w.z = c.a.z + (c.b.z - c.a.z) * e; w.y = c.y0 + (c.y1 - c.y0) * e; w.yaw = Math.atan2(-(c.b.x - c.a.x), -(c.b.z - c.a.z)); w.speed = 0;
@@ -369,7 +372,7 @@ export async function createHorde(o: HordeOptions) {
           // walking on the spot against something: give this up
           one.stuck = forward > 0.05 && w.speed < mind.pace * 0.15 ? one.stuck + dt : 0;
           if (one.stuck > 0.9 && one.veer <= -1 && mind.state === 'hunt') { one.veer = 1; one.veers = Math.random() < 0.5 ? 1 : -1; }
-          if (one.stuck > 2 && mind.state === 'wander') { mind.goal = null; one.stuck = 0; }
+          if (one.stuck > 2 && mind.state === 'wander' && !mind.feeds) { mind.goal = null; one.stuck = 0; }
           for (const p of friend ? [you, friend] : [you]) { const e = Math.hypot(w.x - p.x, w.z - p.z); if (e < BODY * 2 && e > 1e-3 && !p.down) { w.x = p.x + ((w.x - p.x) / e) * BODY * 2; w.z = p.z + ((w.z - p.z) / e) * BODY * 2; } }
         }
         show(one, dt, d);

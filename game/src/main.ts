@@ -116,7 +116,7 @@ import { CLEAR, KINDS, NAMES, against, at as spotOn, into, isWall as isWall_, ov
 import { Color, Euler, Group, Frustum, Matrix4, Quaternion, Sphere, Vector3, type Object3D } from 'three/webgpu';
 import { FIT, HOLD, Presses, STILL, Steps, Turning, WIRES, aimed as atEye, choose, helpAt, isSony, moving, padName, read, shakeAt, type Hands } from './player/pad';
 import { createHorde, type You } from './zombie/horde';
-import { HEARD, struck as inLine } from './zombie/mind';
+import { HEARD, SMELLS, struck as inLine } from './zombie/mind';
 import { Route } from './zombie/route';
 import { createHud, hudPage } from './hud/hud';
 import { createMinimap } from './hud/minimap';
@@ -695,7 +695,7 @@ async function main() {
   const rolls: Roll[] = [...(saved?.rolls ?? [])], rollsDrawn = createBedrolls(() => camps.copy('bedroll'), floorAt), picked = new Map<string, number>(Object.entries(saved?.picked ?? {})), soft = undergrowth(land.tiles, WORLD_QUALITY[tier].shrubDensity, (kind, variant) => land.data.plantModels[kind * VARIANTS + variant].height);
   rollsDrawn.show(rolls); scene.add(rollsDrawn.object);
   /** Your own campfires, and the cans round your bedrolls. */
-  const fires: Fire[] = [...(saved?.fires ?? [])], camping = createCamping(land.lamp, () => camps.copy('campfire'), camps.flames, floorAt), trips = new Trips(), ground_ = () => ({ floorAt: (x: number, z: number) => floorAt(x, z, player.y + 0.5), wet: (x: number, z: number) => valley.waterDepthAt(x, z) > 0.02 && floorAt(x, z, player.y + 0.5) <= valley.heightAt(x, z), blocked: (x: number, z: number, r: number) => push(x, z, r, player.y) !== null || valley.trunksNear(x, z, r).length > 0 });
+  let burning_: { x: number; z: number }[] = []; const fires: Fire[] = [...(saved?.fires ?? [])], camping = createCamping(land.lamp, () => camps.copy('campfire'), camps.flames, floorAt), trips = new Trips(), ground_ = () => ({ floorAt: (x: number, z: number) => floorAt(x, z, player.y + 0.5), wet: (x: number, z: number) => valley.waterDepthAt(x, z) > 0.02 && floorAt(x, z, player.y + 0.5) <= valley.heightAt(x, z), blocked: (x: number, z: number, r: number) => push(x, z, r, player.y) !== null || valley.trunksNear(x, z, r).length > 0 });
   /** No grass grows up through it. */
   const scorch = (f: Fire) => land.wear({ x0: f.x - 1.3, x1: f.x + 1.3, z0: f.z - 1.3, z1: f.z + 1.3, inside: (x, z) => Math.hypot(x - f.x, z - f.z) < 1.3, gravel: false }, true);
   fires.forEach(scorch); camping.show(fires, rolls); scene.add(camping.object);
@@ -729,7 +729,7 @@ async function main() {
   /** Fires burn, light what is near, and are heard; and somebody walks into a string. */
   const campingOut = (dt: number) => {
     const now = land.clock.hours, burning = [...fires.filter((f) => burns(f, now)), ...[...lit.keys()].map((c) => ({ x: c.x, y: valley.heightAt(c.x, c.z), z: c.z }))];
-    camping.update(dt, now, [...burning, ...workLight()], player); running(dt); camps.see(renderer.toneMappingExposure); if (!playing() && !live.on) return;
+    burning_ = burning; camping.update(dt, now, [...burning, ...workLight()], player); running(dt); camps.see(renderer.toneMappingExposure); if (!playing() && !live.on) return;
     if ((snap_ -= dt) <= 0) { snap_ = 0.06 + Math.random() * 0.35; const d = Math.min(...burning.map((f) => Math.hypot(f.x - player.x, f.z - player.z))); if (d < 14) sounds.crackle(0.35 * (1 - d / 14) ** 2); }
     if (rolls.some((r) => r.cans)) for (const k of horde.all) { if (!k.here || k.mind.state === 'dead') continue; const r = trips.step(k, k.walker, rolls), d = Math.hypot(k.walker.x - player.x, k.walker.z - player.z); if (r) { camping.rattle(r); if (d < 60) { sounds.rattle(0.9 * (1 - d / 60)); if (!down && !asleep) say2('The cans rattle'); } } }
   };
@@ -1075,6 +1075,7 @@ async function main() {
   /** What the camera sees, and the room a body needs in it: a little more than its size, for the turn it makes before the next picture. */
   const view_ = new Frustum(), body_ = new Sphere(), sight_ = new Matrix4();
   const horde = await createHorde({
+    meal: (at) => herds.fallen(at, SMELLS),
     ground: groundFor, under: groundFor(() => player, false), route, open: clear,
     many: () => tools.dead ?? (raid.on ? Math.min(MOST, raid.coming + standing()) : raid.stood === nightOf(land.clock.hours) ? 5 : crowdOn(land.clock.hour, day(), hard())),
     house: shelter, round: (w, from, to) => goRound((w as Way).s, from, to), bang: (w, at) => { if (w.piece) beaten(w.piece as Built, at); else banged(w as Way, at); },
@@ -1095,6 +1096,7 @@ async function main() {
     ground: (who) => groundFor(who), route, figure: (g) => heroes[other(who)](g, gun.guns), open: clear,
     body: (what) => { const one = horde.all.find((k) => k === what); if (!one?.here || !one.doll || !one.holds || friend.mind.pack.stacks.length >= THEIRS) return null; const { x, z } = one.doll.at('waist'), c = { what: one, at: { x, z }, stand: { x, z }, reach: 0.9 }; if (route.clear(friend.walker, c.stand)) return c; const by = goBy(friend.walker, c.stand, (a, b) => route.clear(a, b)); return by && { ...c, by }; },
     hit: ({ one }, from) => { const { x, y, z } = one.head, dx = x - from.x, dz = z - from.z, L = Math.hypot(dx, dz) || 1, { damage, push, shove } = MELEE[friend.mind.weapon]; effects.body({ x, y: y - 0.25, z }); if (Math.hypot(player.x - from.x, player.z - from.z) < 30) sounds.cut(); if (horde.hurt({ one, head: false }, damage, from, { at: { x, y: y - 0.15, z }, d: { x: dx / L, y: 0.1, z: dz / L }, push }, shove)) friend.killed(one); },
+    fires: () => burning_, taken: (p) => push(p.x, p.z, 0.25) !== null,
     hours: () => land.clock.hours,
     toBuild: (what) => built!.plans.includes(what as Built), skip: (what) => skipped.set(what as Built, performance.now() + 15000), knock: () => { if (Math.hypot(player.x - friend.walker.x, player.z - friend.walker.z) < 40) sounds.nail(); },
     built: (what) => { if (built!.finish(what as Built)) skipped.set(what as Built, performance.now() + 4000); },

@@ -5,7 +5,7 @@ import type { Way } from '../gun/swing';
 import type { PlayerState } from './state';
 
 /** Those of the shared moves (`body/clips.ts`) a hero shows by itself. */
-export type Move = Extract<Clip, 'idle' | 'look' | 'talk' | 'listen' | 'stance' | 'hit' | 'pick' | 'carry' | 'vault' | 'jab' | 'cross' | 'chop' | 'hack' | 'cut' | 'cut_back' | 'block' | 'kick'>;
+export type Move = Extract<Clip, 'idle' | 'look' | 'arms_folded' | 'point' | 'talk' | 'listen' | 'stance' | 'hit' | 'pick' | 'carry' | 'vault' | 'jab' | 'cross' | 'chop' | 'hack' | 'cut' | 'cut_back' | 'block' | 'kick'>;
 /** `legs`, `left`, `right`: these follow the move too, not only the back and head. Whatever is false keeps to the gun or the ground. `quiet`: what the right arm does instead, since it holds something. `away`: nothing is in the hands. */
 export type Shown = { move: Move; legs: boolean | number; left: boolean; right: boolean; quiet?: Move; away?: boolean; /** A blow. */ blow?: boolean };
 /** What the body does for each way to hit, how far into the move it lands (s), and how far the wrist tips a blade forward (radians). */
@@ -21,6 +21,8 @@ export type Around = { /** Over the ground (m/s), and for how long they have sto
 export const VAULTS = 1.35;
 /** Standing about, they look round them this often, for this long (s), this fast. */
 export const GLANCE = { every: 21, long: 5, rate: 0.8 };
+/** With nothing in their hands they fold their arms every other time in between: from when, and until when (s). */
+export const FOLDS = { from: 24, to: 34 };
 /** Walking pace starts here (m/s), and they settle after this long (s). */
 const SLOW = 0.35, SETTLE = 0.25;
 
@@ -37,6 +39,8 @@ export function moveFor(s: PlayerState, a: Around): Shown | null {
   if (!still || s.crouched > 0.2 || Math.abs(s.lean) > 0.15) return null;
   if (s.foes) return { move: 'stance', legs: true, left: left && s.bash === null, right: false };
   if (busy || a.still < SETTLE) return null;
+  if (s.points) return { move: 'point', legs: true, left: !s.light, right: true, away: true };
   if (s.talk) return { move: s.talk === 'says' ? 'talk' : 'listen', legs: true, left: !s.light && s.gun !== 'shotgun', right: free, quiet: 'idle' };
+  const round = a.still % (GLANCE.every * 2); if (left && round > FOLDS.from && round < FOLDS.to) return { move: 'arms_folded', legs: true, left, right: true, away: true };
   return { move: free && a.still % GLANCE.every > GLANCE.every - GLANCE.long ? 'look' : 'idle', legs: true, left, right: free };
 }

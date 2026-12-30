@@ -8,8 +8,8 @@ What moves we own, what body can wear them, and the only ones still missing. Che
 
 | What | Where |
 |---|---|
-| The pack the game loads: 36 moves, 437 KB | `game/public/assets/animations/humanoid.glb` |
-| The clips it is made from: 18 files, 72 clips, no bodies or pictures | `game/public/assets/animations/source/` |
+| The pack the game loads: 46 moves, 577 KB | `game/public/assets/animations/humanoid.glb` |
+| The clips it is made from: 19 files, 82 clips, no bodies or pictures | `game/public/assets/animations/source/` |
 | Where each clip came from, and which bodies have which bones | `game/public/assets/animations/registry.json` |
 | The dead's own six moves, with their tuned strike and stagger | `game/public/assets/zombies/moves.glb` |
 | Bakes the pack | `tools/assets/moves.py` |
@@ -30,15 +30,15 @@ One set of moves, for everybody. The pack stores how far each bone turns, not wh
 | 13, one bone for the whole back, no hands | Hiker, mechanic, road worker, shopkeeper, clerk, butcher, smoker, two men, one woman | Seen on the mechanic. Standing, talking and walking are fine. **The sleeves are fixed to the body and stretch when the arms go up** |
 
 - **In the game today:** both heroes (the companion is one of them) and the four zombies. No townsfolk, fisherman, farmhand or raider stands in the game yet, but they can now wear every move.
-- **The dead keep their own pack.** It works and is tuned.
+- **The dead keep their own pack.** It works and is tuned. Only `feed` comes from the shared one.
 - **To add a move:** put its clip in `source`, add one line to `MOVES` in `moves.py`, one to `clips.ts`, and one to `registry.json`. A test fails if one is forgotten.
 
 ## What we have
 
-**In the shared pack:** idle, listen, talk, look, breath, walk, run, crouch, crouch_left, crouch_right, climb_left, climb_right, vault, carry, step_down, sit, rise, pick, plant, hoe, water, brow, stance, hit, kick, shove, die, die_back, die_front, and the blows: jab, cross, chop, hack, cut, cut_back, block.
+**In the shared pack:** idle, listen, talk, look, breath, walk, run, crouch, crouch_left, crouch_right, climb_left, climb_right, vault, carry, step_down, sit, rise, pick, plant, hoe, water, brow, stance, hit, kick, shove, die, die_back, die_front, and the blows: jab, cross, chop, hack, cut, cut_back, block. Since the ten of Dec 29: lie, get_up, warm, arms_folded, lean, beckon, point, bench, feed, crawl.
 
-- **In use now:** idle, look, talk, listen, stance, hit, pick, vault, carry, kick, block and the six blows.
-- **Ready, waiting for something to use them:** the other 20.
+- **In use now:** idle, look, talk, listen, stance, hit, pick, vault, carry, kick, block, the six blows, rise, get_up, warm, arms_folded, point and feed.
+- **Ready, waiting for something to use them:** the other 25.
 - `rise` starts sitting on the ground, leaning back on the hands. Backwards it is sitting down. Its first moment may also do for **lying back in the bathtub**.
 - `step_down` is stepping off something 30 cm high, for the **bathtub** or a truck. Backwards it is stepping up.
 - `climb_left` and `climb_right` are hanging from a wall and going sideways. They are not climbing up.
@@ -76,22 +76,22 @@ Walking and running in any direction, turning, stopping, sprinting, crouching, c
 
 ## Still missing
 
-### Worth buying now: 10 clips
+### The ten that were missing: made Dec 29, 2026
 
-At the 3 credits a clip ChatGPT gave, that is about **30 credits**, not the 225 of the 75-clip batch.
+Chris had them made with Meshy, on the male hero. All ten were looked at on the trader and on one of the dead, and fit without stretching.
 
-| # | Move | Loop | Why |
-|---|---|---|---|
-| 1 | Get up from lying on the back | No | A companion who is helped up snaps upright today |
-| 2 | Asleep, lying on the back or side | Yes | Beds and bedrolls for the companion |
-| 3 | Standing, working with both hands at waist height | Yes | Benches, stove, sink, car engine, generator |
-| 4 | Standing with arms folded | Yes | Traders and guards |
-| 5 | Leaning on a wall or counter | Yes | Traders and townsfolk |
-| 6 | Waving someone over | No | Meeting people, calling the companion |
-| 7 | Pointing ahead | No | The companion showing you something |
-| 8 | Sitting and warming hands at a fire | Yes | Campfires. `sit` is for a chair |
-| 9 | The dead: kneeling and eating | Yes | They only stand or walk about today |
-| 10 | The dead: crawling on the belly | Yes | One that lost its legs, or got up badly |
+| Move | Name | In the game |
+|---|---|---|
+| Get up from lying on the back | `get_up` | Yes. The companion, after being helped up or coming round |
+| Asleep on the back | `lie` | Not yet. Needs beds the companion can use |
+| Working with both hands | `bench` | Not yet. For benches and engines. The hands are high: they need moving down to the bench |
+| Arms folded | `arms_folded` | Yes. Heroes and companion standing about with free hands |
+| Leaning on a wall | `lean` | Not yet. For the trader |
+| Waving someone over | `beckon` | **No. It is a man on the telephone.** Still missing |
+| Pointing | `point` | Yes. The companion points at the dead nobody has noticed, 9 to 32 m off. The hand is flat, not one finger |
+| Sitting by a fire | `warm` | Yes. The companion sits down by a fire when it is quiet, and gets up when you leave or something comes |
+| The dead: kneeling and eating | `feed` | Yes. They smell a dead animal from 34 m and kneel at it, until they see or hear you |
+| The dead: crawling | `crawl` | Not yet. One down there needs its own reach, its own way through doors, and to be hit low |
 
 ### Later, when the game has the thing itself
 
@@ -109,23 +109,4 @@ At the 3 credits a clip ChatGPT gave, that is about **30 credits**, not the 225 
 
 ### Not moves, but in the way
 
-The ten 13-bone townsfolk need new bones before they can be traders who use their hands. Choose who the trader is first, and do that one only.
-
-## To paste into ChatGPT
-
-> The animation audit is done. Do not buy the 75-clip batch. We already own 63 clips, and most movement is worked out in code. Only these 10 are missing:
->
-> 1. Get up from lying on the back, one time
-> 2. Sleeping while lying on the back or side, loop
-> 3. Standing and working with both hands at waist height, loop
-> 4. Standing with arms folded, loop
-> 5. Leaning on a wall or counter, loop
-> 6. Waving someone over, one time
-> 7. Pointing ahead, one time
-> 8. Sitting on the ground by a fire, warming hands, loop
-> 9. Zombie kneeling and eating off the ground, loop
-> 10. Zombie crawling on its belly, loop, staying in place
->
-> Before spending anything: find the best match for each in Meshy's animation library, and send me the names, the previews and the total credits. Leave out any without a good match. Do not swap in something close without telling me. Wait for my yes.
->
-> When I say yes: put all 10 on ONE character that is already rigged with the 52 `mixamorig:` bones, such as the male hero. Do not rig or make a new character. No screaming. Loops must end where they start. Deliver one GLB with all the clips named after what they are, or one GLB per clip with no body and no textures if Meshy cannot put them together. Add a note with each Meshy task ID and the credits used. Put it in `assets-inbox`.
+The ten 13-bone townsfolk need new bones before they can use their hands. The trader does not: his own body (`people/trader.glb`) has all 52 and 11 anchors.

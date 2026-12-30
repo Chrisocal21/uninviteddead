@@ -24,6 +24,7 @@ Approved by Chris December 29, 2026: all interactive assets must have named anch
 
 ## In the game with its anchors
 - Refrigerator (`furniture/fridge.glb`): 14 anchors. The shelf heights in `game/src/world/larder.ts` come from its loot anchors.
+- Main trader (`people/trader.glb`): approach, interact, trade, talk, head, grips, backpack, seat, feet. In the files, not in the game yet.
 
 ## Retrofit queue
 Previously made sink cabinet, toilet, generator, fuel can, bedroll, fishing rod and other existing props need an asset-by-asset audit; not yet retrofitted. Never regenerate solely for anchors when existing source can be edited locally.

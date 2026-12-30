@@ -162,6 +162,8 @@ Now one of the two heroes (H.23). Everything built here carries over to them.
 - They have a hatchet, so they use no rounds. They step out of your way, crouch when you do, and get in on the passenger's side when the engine runs and the truck stands still. Left far behind, or with no way through, they walk to you out of sight and turn up nearby. A dot on the round map shows where they are.
 - The dead go for whichever of you is nearer. At no health they go down, never for good: G helps them up, or they get up alone after 50 seconds if none of the dead are close. Chris confirmed that they never die; the 50 seconds are Claude's.
 - Saved with everything else. Rules in `friend/companion.ts`, body and way-finding in `friend/friend.ts`, the seat in `player/figure.ts`, tests in `tests/friend.test.ts`.
+- **Built on `melee-moves` (Dec 29, 2026):** helped up, they get up off the ground instead of snapping upright. With nothing to do they sit down by a burning fire, fold their arms, and point at dead ones nobody has noticed. Rules in `friend/rest.ts`.
+- The dead smell a dead animal from 34 m and kneel to eat, so a kill you leave lying draws them. They do not use it up.
 - **Not yet:** climbing over things, fighting animals (and bears and boar leave them alone), a voice. The dead cannot find a way round walls to a companion who is far from you.
 
 ### [ ] H.15 The companion at the wheel
@@ -655,7 +657,7 @@ Still in the yard. Do not start until Phase 0 passes.
 - [ ] 5.5 The rest of the places
 - [ ] 5.6 The map
 - [ ] 5.7 The roadside stand
-- [ ] 5.8 A hidden trader: a sealed-up shop that is still open, in through the back and a security gate (Chris, Dec 28, 2026). Notes in [WHATS_NEXT.md](WHATS_NEXT.md). **Probably one in each town** (Chris, Dec 29, 2026).
+- [ ] 5.8 (his body is ready, `people/trader.glb`; not in the game yet) A hidden trader: a sealed-up shop that is still open, in through the back and a security gate (Chris, Dec 28, 2026). Notes in [WHATS_NEXT.md](WHATS_NEXT.md). **Probably one in each town** (Chris, Dec 29, 2026).
 
 **Stop and look:** is it worth leaving home?
 

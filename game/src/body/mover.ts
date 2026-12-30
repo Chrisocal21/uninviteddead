@@ -53,6 +53,8 @@ export class Mover {
   start(m: Clip, soft = 0.3, from = 0) {
     this.turns.forEach((t, i) => this.was[i].copy(t)); this.wasHips.copy(this.hips); this.fade = this.now ? 0 : 1; this.now = m; this.t = from; this.soft = soft;
   }
+  /** Go on from how the bones lie now; `hips`: in hips' heights. */
+  adopt(hips: THREE.Vector3) { this.bones.forEach((o, i) => { if (o) this.turns[i].copy(o.quaternion); }); this.hips.copy(hips); this.now ??= 'idle'; }
   /** `rate`: how fast it plays, under 0 backwards; `at`: exactly here in it (s), instead. `hush`: the right arm does this other move, since it has something in its hand. */
   play(dt: number, rate = 1, at: number | null = null, once = false, hush: Clip | null = null) {
     if (!this.now) return; const { long } = this.moves.clips[this.now];
@@ -76,6 +78,13 @@ export class Mover {
     if (seated) this.bones[0]!.position.copy(v.copy(this.hips).multiplyScalar(this.seat.high).applyMatrix4(this.seat.back));
   }
   /** The shoulders and toes, which nothing else moves, back as they rest. */
+  /** A move as a clip for a mixer, made for this body, which stands as it was made while this is done. */
+  clip(name: string, m: Clip, rate = 10): THREE.AnimationClip {
+    const n = Math.round(this.long(m) * rate) + 1, times = Array.from({ length: n }, (_, i) => (i * this.long(m)) / (n - 1)), turns = this.bones.map(() => [] as number[]), hips: number[] = [], was = this.bones.map((o) => o?.quaternion.clone()), at = this.bones[0]!.position.clone();
+    for (const t of times) { this.read(m, t, 0, N); this.wear(true); this.bones.forEach((o, i) => { if (o) turns[i].push(...o.quaternion.toArray()); }); hips.push(...this.bones[0]!.position.toArray()); }
+    this.bones.forEach((o, i) => { if (o) o.quaternion.copy(was[i]!); }); this.bones[0]!.position.copy(at);
+    return new THREE.AnimationClip(name, -1, [...this.bones.flatMap((o, i) => (o ? [new THREE.QuaternionKeyframeTrack(`${o.name}.quaternion`, times, turns[i])] : [])), new THREE.VectorKeyframeTrack(`${this.bones[0]!.name}.position`, times, hips)]);
+  }
   bare() { for (const s of SIDES) for (const k of [`${s}Shoulder`, `${s}ToeBase`]) { const i = on(k); this.bones[i]?.quaternion.copy(this.plain[i]); } }
   /** These bones this much of the way to the move. */
   toward(ks: readonly Bone[], share: number) { if (share > 0) for (const k of ks) { const i = on(k); this.bones[i]?.quaternion.slerp(this.turns[i], share); } }

@@ -21,13 +21,16 @@ export const canSee = (me: Pt, facing: Pt, you: Pt) => {
   return d < BESIDE || (d < SIGHT && x * facing.x + z * facing.z > Math.cos(WIDE) * d);
 };
 
-export type Sense = { me: Pt; you: Pt; /** You are in plain view. */ sees: boolean; /** Something was heard here. */ noise: Pt | null; /** You are down. */ over?: boolean };
+export type Sense = { me: Pt; you: Pt; /** You are in plain view. */ sees: boolean; /** Something was heard here. */ noise: Pt | null; /** You are down. */ over?: boolean; /** A dead animal nearby. */ meal?: Pt | null };
+/** How far off they smell a dead animal (m), and how near they kneel to it. */
+export const SMELLS = 34, KNEELS = 0.95;
 export class Mind {
   state: 'wander' | 'hunt' | 'strike' | 'reel' | 'dead' = 'wander';
   health = HEALTH;
   /** Seconds in this state. */
   time = 0;
   goal: Pt | null = null;
+  /** On its knees at a dead animal. */ feeds = false;
   private lost = Infinity; private rest = 0; private steady = 0; private landed = false; /** How long this time (s). */ reel = REEL;
   constructor(readonly kind: Kind, private rnd: () => number) { this.rest = rnd() * 5; }
 
@@ -41,7 +44,7 @@ export class Mind {
   /** True once, when a strike lands. */
   update(dt: number, s: Sense): boolean {
     if (this.state === 'dead') { this.time += dt; return false; }
-    this.time += dt; this.steady -= dt;
+    this.time += dt; this.steady -= dt; this.feeds = false;
     const gap = Math.hypot(s.you.x - s.me.x, s.you.z - s.me.z), there = this.goal !== null && Math.hypot(this.goal.x - s.me.x, this.goal.z - s.me.z) < 0.7;
     if (s.over) this.lost = Infinity;
     else if (s.sees) { this.lost = 0; this.goal = { ...s.you }; }
@@ -62,6 +65,7 @@ export class Mind {
       return false;
     }
     if (this.state !== 'wander') { this.to('wander'); this.goal = null; this.rest = 2; }
+    if (s.meal) { const far = Math.hypot(s.meal.x - s.me.x, s.meal.z - s.me.z); if (far < KNEELS + (this.goal ? 0 : 0.5)) { this.goal = null; this.rest = 1.5; this.feeds = true; return false; } if (far < SMELLS) { if (!this.goal || Math.hypot(this.goal.x - s.meal.x, this.goal.z - s.meal.z) > 0.5) this.time = 0; if (this.time < 40) { this.goal = { x: s.meal.x, z: s.meal.z }; return false; } } }
     if (this.goal && (there || this.time > 25)) { this.goal = null; this.rest = 2 + this.rnd() * 7; }
     if (!this.goal && (this.rest -= dt) <= 0) { const a = this.rnd() * Math.PI * 2, r = 5 + this.rnd() * 14; this.goal = { x: s.me.x + Math.cos(a) * r, z: s.me.z + Math.sin(a) * r }; this.time = 0; }
     return false;

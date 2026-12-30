@@ -9,6 +9,7 @@ import type { PlayerState } from '../player/state';
 import { WALK, Walker, type Ground } from '../player/walker';
 import type { Route } from '../zombie/route';
 import { SEARCH, SPOILS, TETHER, cutShort, type Trip } from './trips';
+import { POINT, REST as BYFIRE, Rest, seatBy, worthPointing } from './rest';
 import { Companion, DOOR, LOST, TREK, TURNS_UP, toDoor, type Foe, type Kept } from './companion';
 
 /** Where the passenger's hips are in the truck (m), how near the door they get in from, and how far off they are still drawn. */
@@ -40,6 +41,7 @@ export type FriendOptions<F extends Foe> = {
   visit(places: number): Stack[]; back(got: Stack[]): void;
   /** A shut door on the way there that they can walk up to, or null; how to open one; and how to shut one behind them. */
   doorTo(from: Pt, to: Pt): Way | null;
+  /** The fires that burn. */ fires(): readonly Pt[]; /** Something the size of this at a spot would be in the way. */ taken(p: Pt): boolean;
   /** A free spot beside the truck, or null. */ beside(): Pt | null;
 };
 
@@ -59,6 +61,8 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
     was = { health: mind.health, told: now, met: mind.met };
   };
   const done = new Set<unknown>(), spoils: unknown[] = [];
+  /** Getting up off the ground (s), sitting by the fire, and pointing at one of the dead: how long still, and how long until the next. */
+  let rising: number | null = null; const rest = new Rest(), told_ = new WeakSet<F>(), sign: { at: F | null; for: number; wait: number } = { at: null, for: 0, wait: 8 };
   walker.place(kept.x, kept.z, kept.yaw);
   const eye = () => ({ x: walker.x, y: walker.eyeY, z: walker.z }), gap = (p: Pt) => Math.hypot(p.x - walker.x, p.z - walker.z);
   /** Walk toward a spot this frame, or stand and turn to `face`. */
@@ -92,6 +96,7 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
   const state = (): PlayerState => ({
     x: walker.x, y: walker.y, z: walker.z, yaw: walker.yaw, pitch: 0, speed: walker.speed, grounded: walker.grounded, running: walker.running, crouched: walker.crouched, prone: walker.prone, lean: 0, climbing: null,
     gun: mind.weapon, ammo: 0, aiming: false, reload: null, bash: mind.swing ?? (chore?.build && chore.on > 0 ? (chore.on % BLOW) / BLOW : null), shots: 0, down: mind.down !== null, use: chore && !chore.build && chore.on > 0 ? { what: 'search', k: Math.min(1, chore.on / SEARCH), standing: Math.hypot(chore.at.x - chore.stand.x, chore.at.z - chore.stand.z) > 0.1 } : null,
+    ...(rising !== null ? { whole: { move: 'get_up' as const, at: rising } } : rest.shows ? { whole: rest.shows } : {}), ...(sign.for > 0 ? { points: true } : {}),
     ...(mind.swing === null && chore?.build ? { builds: true } : {}), ...(show.hurt > 0 ? { hurt: true } : {}), ...(show.foes > 0 ? { foes: true } : {}), ...(show.says > 0 ? { talk: 'says' as const } : show.hears > 0 ? { talk: 'hears' as const } : {}),
   });
   const out = (at: Pt | null, yaw: number) => { aboard = false; const p = at ?? o.beside(); if (p) walker.place(p.x, p.z, yaw); };
@@ -117,6 +122,7 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
     /** How far off their steps are heard is up to who listens; this is how they move. */
     update(dt: number, you: You, foes: F[], truck: Truck | null) {
       noticed(dt, foes);
+      if (aboard || away || trek || mind.down !== null) { rest.stop(); rising = null; sign.for = 0; }
       if (aboard && truck) { // sitting there
         const p = onCar(truck.car, SEAT.x, SEAT.z); Object.assign(walker, { x: p.x, z: p.z, y: truck.object.position.y, yaw: truck.car.yaw + Math.PI, speed: 0 });
         figure.object.visible = true; figure.sit(truck.object, SEAT, dt); return;
@@ -142,14 +148,26 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
       if (mind.trip) { if ((leaving % 1.5) + dt >= 1.5 || !heading) heading = outward(you) ?? heading; leaving += dt; }
       const job = mind.trip ? heading && { ...heading, reach: 0.5, at: heading } : chore && chore.by ? { ...chore.by, reach: 0.45, at: chore.at } : chore && { ...chore.stand, reach: chore.reach, at: chore.at };
       const d = gap(you), act = mind.think(dt, { me: walker, you: { x: you.x, z: you.z, yaw: you.yaw, speed: you.speed, running: you.running, crouched: you.crouched > 0.5, down: you.down }, foes, clear: (f) => o.route.clear(walker, f), job });
-      if (mind.down === null && !wasUp) { show.says = SAYS; o.up(); }
+      if (mind.down === null && !wasUp) { show.says = SAYS; o.up(); if (figure.object.visible) { rising = 0; walker.yaw = figure.lies; } }
       wasUp = mind.down === null;
       if (chore?.build) {
         const c = chore, was = c.on; if (act.work && c.by) c.by = undefined; else if (act.work) { c.on += dt; if (Math.floor(c.on / BLOW) > Math.floor(was / BLOW)) o.knock(); if (c.on >= RAISE) { chore = null; o.built(c.what); } } else if (!mind.after && (c.t += dt) > 7) { if (gap(c.at) < 9) { c.stand = { x: walker.x, z: walker.z }; c.by = undefined; c.t = 0; } else { chore = null; o.skip(c.what); } } // near enough to reach it from there
       } else if (chore) {
         if (act.work && chore.by) chore.by = undefined; else if (act.work) { chore.on += dt; if (chore.on >= SEARCH) { done.add(chore.what); const c = chore; chore = null; o.search(c); } } else { chore.on = 0; if (!mind.after && (chore.t += dt) > 12) { done.add(chore.what); chore = null; } } // no way to it after all
       }
+      if (rising !== null) { // on their feet again, but not at once
+        walker.speed = 0; rising += dt * (foes.some((f) => f.hunts && gap(f) < 6) ? 3.4 : 2); if (rising > 5.6) rising = null;
+        if (figure.object.visible = d < DRAWN) figure.update(state(), dt); return;
+      }
       if (wasUp) {
+        // nothing to do: sit down by the fire, or show you what is out there
+        const danger = foes.some((f) => f.hunts && gap(f) < 25), idle = !act.to && !act.hit && !job && !mind.after && !truck && !mind.trip && mind.swing === null && !you.down && you.speed < 0.3 && d < 9, fire = idle && !danger ? o.fires().find((f) => gap(f) < BYFIRE.near) : undefined, seat = fire && seatBy(fire, walker), off = seat ? gap(seat) : 0;
+        const turned = fire ? Math.cos(walker.yaw - Math.atan2(walker.x - fire.x, walker.z - fire.z)) > 0.97 : false, near = !!seat && off < 0.3;
+        rest.update(dt, !!fire, near && turned && walker.speed < 0.2 && !o.taken(walker), danger || mind.after !== null || d > 9);
+        if (rest.on) { walker.speed = 0; sign.for = 0; if (figure.object.visible = d < DRAWN) figure.update(state(), dt); return; }
+        if (seat && rest.ready) { if (!near && !o.taken(seat) && o.route.clear(walker, seat)) act.to = seat; act.face = fire!; }
+        sign.wait -= dt; sign.for = idle && !danger && sign.at ? Math.max(0, sign.for - dt) : 0;
+        if (sign.for > 0) act.face = sign.at; else if (idle && !rest.ready && sign.wait <= 0) { sign.wait = 1; const f = mind.met ? worthPointing(walker, foes, told_, (f) => o.open(eye(), { x: f.x, y: ground.heightAt(f.x, f.z) + 1.4, z: f.z })) : null; if (f) { told_.add(f); sign.at = f; sign.for = POINT.long; sign.wait = POINT.again; } }
         let to = act.to, riding = false;
         if (truck && !mind.trip && mind.order === 'follow' && !mind.after && mind.swing === null) { // you are at the wheel
           const door = onCar(truck.car, DOOR.left, DOOR.ahead); riding = true;

@@ -30,7 +30,7 @@ const AIMED: Record<HeldId, V3> = { pistol: [0.5, 0.02, 0.1], shotgun: [0.3, 0.0
 const ease = (v: number) => { const k = Math.min(1, Math.max(0, v)); return k * k * (3 - 2 * k); };
 
 /** These play through and stop. */
-const ONCE = new Set<Clip>(['block', 'hit', 'pick', 'vault', 'look']);
+const ONCE = new Set<Clip>(['point', 'block', 'hit', 'pick', 'vault', 'look']);
 const BACK: Bone[] = ['Spine', 'Spine1', 'Spine2', 'Neck', 'Head'], ARM = { left: ['LeftArm', 'LeftForeArm', 'LeftHand'], right: ['RightArm', 'RightForeArm', 'RightHand'] } as Record<'left' | 'right', Bone[]>;
 
 export type Stride = { /** Ahead of the hips, the way they are going (m). */ ahead: number; up: number; down: boolean };
@@ -124,6 +124,21 @@ export class Figure {
     share.back = near(share.back, want ? 1 : 0, want ? fast : 9); share.legs = near(share.legs, Number(want?.legs ?? 0), speed > 1 ? Math.max(12, fast) : fast); share.left = near(share.left, want?.left ? 1 : 0, hands); share.right = near(share.right, want?.right ? 1 : 0, hands); share.fist = near(share.fist, want?.blow && want.right ? 1 : 0, want?.blow ? 30 : 12);
   }
 
+  /** Which way they would look if they got up from where they lie, feet first. */
+  get lies(): number { const h = this.rig.at('Head', new THREE.Vector3()).sub(this.rig.at('Hips', new THREE.Vector3())); return Math.atan2(h.x, h.z); }
+  /** Nothing but a recorded move, hips and all: getting up, sitting on the ground. */
+  private wholly(s: PlayerState, { move, at }: NonNullable<PlayerState['whole']>, dt: number) {
+    const { object, mover, rig } = this, { Hips } = rig.bones, tall = this.hips, was = this.doll && { at: rig.at('Hips', new THREE.Vector3()), turn: Hips.getWorldQuaternion(new THREE.Quaternion()) };
+    object.position.set(s.x, s.y, s.z); object.rotation.set(0, s.yaw, 0); object.updateMatrixWorld(true); this.hold.visible = false;
+    if (was) { // out of the heap they lay in
+      this.doll = null; Hips.quaternion.copy(Hips.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(was.turn)); const h = object.worldToLocal(was.at).divideScalar(tall); mover.adopt(h.set(-h.x, h.y, -h.z)); mover.start(move, 0.9);
+    } else if (mover.now !== move) mover.start(move, 0.6);
+    mover.play(dt, 1, move === 'warm' ? at % mover.long(move) : at, true); mover.wear(); const h = mover.hips;
+    Hips.position.copy(Hips.parent!.worldToLocal(object.localToWorld(new THREE.Vector3(-h.x * tall, h.y * tall, -h.z * tall)))); object.updateMatrixWorld(true);
+    for (const side of ['left', 'right'] as const) for (const { o, loose } of this.fingers[side]) o.quaternion.copy(loose);
+    this.was = null; this.still = 0; this.shown = null; this.share.back = this.share.legs = this.share.left = this.share.right = 1;
+  }
+
   update(s: PlayerState, dt: number) {
     const { rig, object } = this;
     if (s.down) {
@@ -131,6 +146,7 @@ export class Figure {
       if (!this.doll.still) { this.doll.update(dt); object.updateMatrixWorld(true); rig.drape(); }
       return;
     }
+    if (s.whole) return this.wholly(s, s.whole, dt);
     if (this.doll) { this.doll = null; this.was = null; }
     const near = (v: number, to: number, rate: number) => v + (to - v) * (1 - Math.exp(-dt * rate));
     // how they are moving, from where they have been

@@ -5,7 +5,7 @@ Every bone rests unturned here, with him's joints: what a clip holds is how far 
 import json, os, struct, sys
 import numpy as np
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'game', 'public', 'assets')
-SOURCES = {'fisherman': 'humanoid_52/fisherman', 'hero': 'humanoid_52/hero_moves', 'breath': 'humanoid_52/catching_breath', 'farmhand': 'humanoid_28/farmhand', 'rise': 'humanoid_28/get_up_from_ground', 'step': 'humanoid_28/step_down',
+SOURCES = {'fisherman': 'humanoid_52/fisherman', 'hero': 'humanoid_52/hero_moves', 'breath': 'humanoid_52/catching_breath', 'ten': 'humanoid_52/ten_moves', 'farmhand': 'humanoid_28/farmhand', 'rise': 'humanoid_28/get_up_from_ground', 'step': 'humanoid_28/step_down',
            'punch': 'humanoid_28/punch_both_fists', 'hit': 'humanoid_28/hit_reaction', 'back': 'humanoid_28/fall_backward', 'front': 'humanoid_28/fall_forward',
            'free1': 'quaternius_65/library_1', 'free2': 'quaternius_65/library_2'}
 # name: (source, clip, frames a second kept, from s, to s (0: the end), stays on the spot, seconds of the end laid over the beginning so it goes round)
@@ -19,7 +19,12 @@ MOVES = {
     'step_down': ('step', None, 15, 0.8, 4.2, False, 0),
     # resting. `rise` played backwards is sitting down on the ground
     'sit': ('farmhand', 'sit', 8, 0, 0, True, 0), 'rise': ('rise', None, 15, 1.2, 4.2, False, 0),
+    'lie': ('ten', 'Sleep', 8, 0, 0, True, 0), 'get_up': ('ten', 'Get_Up_From_Lying_Down', 15, 0, 0, False, 0), 'warm': ('ten', 'Warm_Hands', 8, 0, 0, True, 0),
+    'arms_folded': ('ten', 'Arms_Folded', 8, 0, 0, True, 0), 'lean': ('ten', 'Wall_Lean', 8, 0, 0, True, 0), 'beckon': ('ten', 'Beckon', 12, 0, 0, True, 0), 'point': ('ten', 'Point', 15, 0, 0, True, 0),
+    # the dead
+    'feed': ('ten', 'Zombie_Eating', 10, 0, 0, True, 0), 'crawl': ('ten', 'Zombie_Crawling', 12, 0, 0, True, 0),
     # work
+    'bench': ('ten', 'Bench_Work', 12, 0, 0, True, 0),
     'pick': ('farmhand', 'pick', 15, 0.2, 3.4, True, 0), 'plant': ('farmhand', 'plant', 12, 0, 0, True, 0), 'hoe': ('farmhand', 'hoe', 15, 0, 0, True, 0), 'water': ('farmhand', 'water', 12, 0, 0, True, 0), 'brow': ('farmhand', 'brow', 12, 0, 0, True, 0),
     # fighting and falling
     'stance': ('hero', 'Combat_Stance', 12, 0, 1.66, True, 0), 'hit': ('hit', 'Hit_Reaction', 24, 0, 0.8, False, 0), 'kick': ('hero', 'Simple_Kick', 20, 0, 1.05, False, 0), 'shove': ('punch', None, 20, 0, 0, True, 0),
