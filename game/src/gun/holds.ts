@@ -15,11 +15,11 @@ export const PISTOL = {
 /** The index finger alone: straight along the frame, and with the trigger pulled. */
 export const PISTOL_INDEX = { along: [9.9, 5.4, 0.9, 2.9], pulled: [13.7, -5.1, 34, 25.3] };
 
-/** The right hand round the neck of the stock, the left under the fore-end, and a shell between the fingers. */
+/** The right hand round the grip, the left under the fore-end, and a shell between the fingers. */
 export const SHOTGUN = {
-  right: { at: [17.3, 3.9, 130.1], turn: [0.6126, 0.0111, -0.2063, 0.7629], bends: [-14.9, -7.3, 24.9, 5, 39.7, -8.1, 90.4, 26.6, 62.2, 0.8, 70.2, 27.6, 67.6, 16.7, 53.3, 37.7, 16.7, -1.5, -24.1, -1.2, 36.1, 2.2] },
-  left: { at: [-14.4, 20.5, -150.4], turn: [0.4612, 0.1341, 0.4254, 0.767], bends: [25.5, -3, 41.4, 54.1, 26.9, 5.9, 75.6, 39.6, 29.4, 16.9, 85.1, 0, 36.8, 27.4, 49.8, 31.4, 15.9, -24.7, 6.7, -15.2, 3.2, 11.5] },
+  right: { at: [15.6, -26.2, 123.4], turn: [0.7807, 0.0498, 0.0621, 0.6198], bends: [9.6, -10.6, 17, 8.6, 60.3, -5.4, 75.3, 45.8, 71.3, 1.3, 54.1, 58, 68, 4.5, 42.6, 51.3, 4.3, 3.8, 25.3, 19.4, 24.3, -0.2] },
+  left: { at: [-15.3, 21.4, -115.7], turn: [0.4816, 0.1515, 0.45, 0.7366], bends: [5.2, -6.5, 52.6, 12.9, 23.7, 2.6, 69.3, 41.8, 21.3, 13.2, 86.1, 0.9, 30.2, 24.9, 48.3, 34.8, 18, -24.6, 7.6, -15.5, 11.7, 10.3] },
   shell: { at: [-38.9, -3.7, 35.7], turn: [0.861, -0.3892, -0.3199, 0.07], bends: [51.2, -2.2, 29.3, 28.6, 27.8, 7.3, 61.8, 17.7, 6.8, 16.4, 96.5, 75, 7.9, 28.2, 106.3, 62.6, 44.5, -1.7, -25.1, 5.7, 27.4, 13.1] },
 } satisfies Record<string, Fit>;
 /** The index finger alone: along the side, with the front trigger pulled, and on the rear one. */
-export const SHOTGUN_INDEX = { along: [-7.4, -6.8, 3.3, -0.1], pulled: [-13.8, -9.7, 32.9, 0], second: [-11.2, -11.7, 49.6, 72.1], secondPulled: [-11.7, -12.1, 52.8, 71.6] };
+export const SHOTGUN_INDEX = { along: [-2.9, -1.9, 4.3, 1.6], pulled: [6, -10.7, 33, 3.8], second: [11.8, -10.9, 44, 72], secondPulled: [14, -10.3, 50.9, 70.1] };

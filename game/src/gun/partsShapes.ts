@@ -61,7 +61,8 @@ export function wound(on: Body, o: { from: number; to: number; turns: number; wi
     grid.push(cut.map(([u, h], j) => onto(on, mid + dir * u * wide, a, o.thick * h * end * (j ? 1 + 0.22 * high(s * 2.7 + j * 0.37) : 1))));
   }
   const tile = o.tile ?? 0.08, long = grid.map(() => 0); for (let i = 1; i <= steps; i++) long[i] = long[i - 1] + grid[i][2].distanceTo(grid[i - 1][2]);
-  return surface(grid, (i, j) => [long[i] / tile, 1 - (cut[j][0] + 0.5)], (i) => { const g = on(grid[i][2].y); return new THREE.Vector3(g.x, grid[i][2].y, g.z); });
+  const bare = (i: number) => 1 - 0.5 * Math.min(1, Math.max(0, (i / 40 - o.turns + 1.2) * 6)); // no turn lies over the last one, so it gets the half of its picture without the shadow
+  return surface(grid, (i, j) => [long[i] / tile, 1 - (cut[j][0] + 0.5) * bare(i)], (i) => { const g = on(grid[i][2].y); return new THREE.Vector3(g.x, grid[i][2].y, g.z); });
 }
 /** Pulled over it like a sock: `thick(k, angle)` along it, from 0 to 1, and round it. `grain`: the picture lies along it, as in wood. */
 export function sleeve(on: Body, o: { from: number; to: number; rows: number; tile: number; grain?: boolean; thick: (k: number, angle: number) => number }): THREE.BufferGeometry {

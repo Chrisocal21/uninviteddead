@@ -70,7 +70,7 @@ describe('a swing', () => {
   });
   it('is not the same twice running with a blade', () => {
     const s = new Swings(), n: number[] = []; for (const k of [null, 0.1, 0.5, null, 0.1, 0.9, 0.05]) n.push(s.see(k)); expect(n).toEqual([0, 1, 1, 1, 2, 2, 3]);
-    expect([1, 2, 3, 4].map((i) => wayOf('stone', i))).toEqual(['cut', 'cut_back', 'stab', 'cut']); expect([1, 2, 3].map((i) => wayOf('hatchet', i))).toEqual(['chop', 'hack', 'chop']); expect(wayOf('hatchet', 1, 'shove')).toBe('shove');
+    expect([1, 2, 3, 4].map((i) => wayOf('stone', i))).toEqual(['cut', 'cut_back', 'stab', 'cut']); expect([1, 2, 3].map((i) => wayOf('hatchet', i))).toEqual(['chop', 'hack', 'chop']); expect(wayOf('hatchet', 1, 'shove')).toBe('shove'); expect([1, 2].map((i) => wayOf('shotgun', i))).toEqual(['club', 'club']);
   });
   it('lands in the recorded move just when it lands in the rules', () => {
     for (const [way, b] of Object.entries(BLOWS)) { const hit = way === 'shove' ? SHOVE : BASH, long = 1.3; expect(blowAt(0, hit, b.lands, long, b.from)).toBe(b.from ?? 0); expect(blowAt(hit.lands / hit.seconds, hit, b.lands, long, b.from)).toBeCloseTo(b.lands); expect(blowAt(1, hit, b.lands, long)).toBeCloseTo(long); }

@@ -18,7 +18,7 @@ Order: what to make first. "Own pieces" fit nothing else.
 | Order | Gun | Type | Ammo | How good | Places for parts | Own pieces | Where it stands |
 |---|---|---|---|---|---|---|---|
 | | Service pistol | Pistol | Pistol rounds | Good to start with | Sight, muzzle, under, magazine, grip, finish | Long magazine, taped magazines | In the game |
-| | Sawed-off double barrel | Shotgun | Shells | Throwaway | Grip, finish | None | In the game, but with long barrels and a shoulder stock. To be made over |
+| | Sawed-off double barrel | Shotgun | Shells | Throwaway | Grip, finish | None | In the game. Made over on Dec 30, 2026: both ends sawn off, worn and a little rusty |
 | 1 | Pump shotgun | Shotgun | Shells | Good | Sight, muzzle, barrel, under, forend, stock, shells, finish | Longer tube (holds more), pump grip | Not started |
 | 2 | Hunting rifle, bolt action | Rifle | Rifle rounds | Good, slow, hits hard and far | Sight, muzzle, stock, under, sling, finish | Bolt handle, round holder on the stock | The model is in `assets/weapons`, 6,000 triangles, one lump. The bolt has to be cut free |
 | 3 | Old revolver | Pistol | Heavy rounds | Six hard hits, slow to load | Sight, grip, finish | Speed loader, long barrel | You can find one, but not use it |
@@ -81,7 +81,7 @@ A part goes by the place it needs and the kind of gun, never by a gun's name. It
 | Muffler, long (new) | Guns for rifle rounds and carbine rounds |
 | Muzzle brake | Everything with a muzzle place, but shotguns get their own (new) |
 | Choke (new) | Pump and self-loading shotgun: a tighter shot |
-| Slotted barrel | Pump and self-loading shotgun |
+| Slotted barrel | Pump and self-loading shotgun. Until the pump is in, nobody finds or makes the parts of a shotgun |
 | Weapon light, weight | Everything with a place under the barrel |
 | Small laser (new) | Pistols, submachine gun, carbine: shoots straighter from the hip |
 | Hand stop | Pump, carbine, submachine gun |
