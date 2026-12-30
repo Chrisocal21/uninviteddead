@@ -3,9 +3,11 @@ import * as THREE from 'three/webgpu';
 import { HAND_FIST, HAND_FLAT, HAND_LOOSE, HAND_PINCH, mirrored, offTrigger, FOREND_GRIP, GUN_GRIP, LEFT_HAND_LOADING_SHOTGUN, LEFT_HAND_MODEL, LEFT_HAND_ON_MAGAZINE, LEFT_HAND_ON_SLIDE, RIGHT_HAND_MODEL, SHOTGUN_GRIP, SUPPORT_GRIP, loadHand, type HandPose, type Hold } from './hand';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { fuse } from './fuse';
-import type { Things } from '../hud/things';
+import { opened, single, type Things } from '../hud/things';
+import { ANCHORS, OPEN } from '../player/anchors';
+import { doing, reachAt } from '../player/deeds';
 import { MEALS, lightIn, motion } from '../player/meal';
-import { propOf, type Prop } from './props';
+import { bladeProp, lightProp, propOf, type Prop } from './props';
 import { handSocket, triggerContact } from './handSockets';
 import { FORE, UPPER, createArm } from './arm';
 import { gloveTexture, paintTexture, sleeveTexture } from './paint';
@@ -18,15 +20,20 @@ import { createShotgun } from './shotgun';
 import { barrelPart, box, profile, softBox } from './weaponGeometry';
 
 // Everything here is in metres. The gun points down -z, +x is right, +y is up.
-const REST_POSITION = new THREE.Vector3(0.1, -0.15, -0.44);
+// As in the games Chris showed: out of the bottom right corner, big, with the barrel running in to the crosshair.
+const REST_POSITION = new THREE.Vector3(0.13, -0.16, -0.4);
 const SCALE = 1.25;
 // The gun is angled slightly in toward the crosshair.
-const REST_YAW = 0.1;
-const REST_PITCH = 0.03;
+const REST_YAW = 0.04, SHOTGUN_YAW = 0.05;
+const REST_PITCH = 0.01;
 // Aimed, the sights sit dead on the camera's center line. The pitch levels the rear dots
 // with the front dot, and the height puts that line through the eye.
 const AIM_POSITION = new THREE.Vector3(0, -0.0723 * SCALE, -0.42);
-const SHOTGUN_REST_POSITION = new THREE.Vector3(0.12, -0.16, -0.48);
+const SHOTGUN_REST_POSITION = new THREE.Vector3(0.17, -0.17, -0.28);
+/** Further out in front of you while you load it, bandage an arm or look it over: right, up, back and how far it turns in. */
+const OUT = { pistol: [-0.03, 0.01, -0.04, 0.06], shotgun: [-0.05, 0.01, -0.2, 0.18] };
+/** The hatchet leans in over the crosshair: pitch, yaw and roll; and how far from there it swings (m). */
+const HATCHET_TURN = [-0.35, 0.4, 0.15], HATCHET_OUT = [0.08, -0.03];
 const SHOTGUN_AIM_POSITION = new THREE.Vector3(0, -0.0723 * SCALE, -0.46);
 /** Where the knives and the hatchet are carried. */
 const BLADE_POSITION: Record<MeleeId, THREE.Vector3> = { hunting: new THREE.Vector3(0.1, -0.165, -0.38), stone: new THREE.Vector3(0.1, -0.165, -0.38), hatchet: new THREE.Vector3(0.17, -0.2, -0.42) };
@@ -430,9 +437,9 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
     carried.compose(at.clone().applyQuaternion(tipped), spin, ones.setScalar(SCALE)).premultiply(viewScene.matrixWorld).premultiply(rootInverse).decompose(group.position, group.quaternion, group.scale);
   };
   // what the left hand can hold. The hand goes where the thing is, and its fingers close round it
-  const props = new Map<string, Prop>(), propTurn = new THREE.Euler(0, 0, 0, 'XYZ'), propAt = new THREE.Vector3(), propUp = new THREE.Vector3(); let gunLight: THREE.Object3D | null = null, last = '', serving = 0, lamp = 0, bite = { up: 0, over: 0, left: 1 };
+  const props = new Map<string, Prop>(), propTurn = new THREE.Euler(0, 0, 0, 'XYZ'), propAt = new THREE.Vector3(), propUp = new THREE.Vector3(); let gunLight: THREE.Object3D | null = null, last = '', eating = '', serving = 0, lamp = 0, bite = { up: 0, over: 0, left: 1 };
   const lay = (p: Prop, at: THREE.Vector3) => { carried.compose(at, spin.setFromEuler(propTurn), ones.setScalar(SCALE)).premultiply(viewScene.matrixWorld).premultiply(rootInverse).decompose(p.object.position, p.object.quaternion, p.object.scale); p.object.updateMatrixWorld(true); };
-  let off = 0, guard = 0, idle = 0, rest = 0, climbing = 0, searching = 0, carving = 0, mending = 0, pill = 0, look = 0, stepped = 0, jumped = 0;
+  let off = 0, guard = 0, idle = 0, rest = 0, climbing = 0, searching = 0, carving = 0, mending = 0, pill = 0, look = 0, stepped = 0, jumped = 0, deeds = 0, showing = 0, shown_ = '', both = 0, swinging = 0, strafe = 0; const was = { x: NaN, z: NaN };
 
   return {
     object: viewScene,
@@ -484,7 +491,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
 
       const speed = held.grounded ? held.speed : 0, walking = Math.min(1, speed / WALKING);
       const toward = (v: number, to: number, rate: number) => v + (to - v) * (1 - Math.exp(-frameSeconds * rate));
-      const what = held.use?.what, k = held.use?.k ?? 0, busy = held.reload !== null || held.bash !== null || held.aiming || held.use !== null || held.climbing !== null;
+      const what = held.use?.what, k = held.use?.k ?? 0, busy = held.reload !== null || held.bash !== null || held.aiming || held.use !== null || !!held.deed || held.climbing !== null;
       sprint = toward(sprint, held.running && held.reload === null && held.bash === null ? 1 : 0, 10);
       tucked = toward(tucked, held.bash === null ? wall : 0, 12);
       hung = toward(hung, held.climbing !== null || held.down ? 1 : 0, 14);
@@ -498,9 +505,13 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
       rest = toward(rest, idle > 3.5 ? 1 : 0, idle > 3.5 ? 2.2 : 14);
       const turnOver = idle > 11 && speed < 0.3 ? (idle - 11) % 16 : 9;
       look = toward(look, turnOver < 2.6 ? 1 : 0, 5);
-      climbing = toward(climbing, held.climbing !== null ? 1 : 0, 18); searching = toward(searching, what === 'search' ? 1 : 0, 11); carving = toward(carving, cutting ? 1 : 0, 9); mending = toward(mending, what === 'bandage' ? 1 : 0, 10); pill = toward(pill, what === 'pills' || what === 'eat' || what === 'drink' ? 1 : 0, 11);
+      climbing = toward(climbing, held.climbing !== null ? 1 : 0, 18); const deed = held.climbing === null && held.bash === null && !held.aiming ? held.deed : undefined, reach_ = deed && reachAt(deed.how, deed.k); searching = toward(searching, deed ? doing(deed.how).aside : 0, 11); deeds = toward(deeds, deed ? 1 : 0, deed ? 24 : 14);
+      const thing = deed?.item && reach_!.shows && props.has(deed.item) ? deed.item : ''; if (thing) { shown_ = deed!.how === 'pour' && props.has(`open ${thing}`) ? `open ${thing}` : thing; } showing = toward(showing, thing ? 1 : 0, 26);
+      both = toward(both, held.wood && held.bash !== null ? 1 : 0, 20); swinging = toward(swinging, held.bash !== null || held.guard ? 1 : 0, 16);
+      { const dx = held.x - was.x, dz = held.z - was.z, side = Math.hypot(dx, dz) < 1 && frameSeconds > 0 ? (dx * Math.cos(held.yaw) - dz * Math.sin(held.yaw)) / frameSeconds : 0; strafe = toward(strafe, clamp((side || 0) / WALKING, -1, 1), 7); was.x = held.x; was.z = held.z; } // it leans into a step to the side
+      carving = toward(carving, cutting ? 1 : 0, 9); mending = toward(mending, what === 'bandage' ? 1 : 0, 10); pill = toward(pill, what === 'pills' || what === 'eat' || what === 'drink' ? 1 : 0, 11);
       const meal = held.use?.item ? MEALS[held.use.item] : undefined, lit = lightIn(held);
-      if (meal && props.has(held.use!.item!)) { last = held.use!.item!; bite = motion(meal.way, k); }
+      if (meal && props.has(held.use!.item!)) { eating = held.use!.item!; last = props.has(`open ${eating}`) ? `open ${eating}` : eating; bite = motion(meal.way, k); }
       serving = toward(serving, meal ? 1 : 0, meal ? 16 : 12); lamp = toward(lamp, lit === 'hand' ? 1 : 0, lit === 'hand' ? 10 : 18); if (gunLight) gunLight.visible = lit === 'gun';
       jumped = toward(jumped, held.grounded || held.climbing !== null ? 0 : 1, 9);
       bobPhase += speed * frameSeconds * 1.5; stepped += (speed * frameSeconds * Math.PI) / (held.running ? RUN_STEP : 0.92); // in step with your feet
@@ -542,34 +553,38 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
       const loose = 1 - aim * 0.8;
       basePosition.copy(blade ? BLADE_POSITION[blade] : shotgunHeld ? SHOTGUN_REST_POSITION : REST_POSITION).lerp(shotgunHeld ? SHOTGUN_AIM_POSITION : AIM_POSITION, aim);
       // a narrower view brings everything closer: hold the gun further out by as much
+      const loading = reloading ? smooth(clamp(progress * 6, 0, 1)) * smooth(clamp((1 - progress) * 6, 0, 1)) : 0, out_ = blade ? 0 : Math.max(loading, mending, look) * (1 - aim), place = OUT[shotgunHeld ? 'shotgun' : 'pistol'];
+      if (out_) basePosition.x += place[0] * out_, basePosition.y += place[1] * out_, basePosition.z += place[2] * out_;
+      if (blade === 'hatchet') basePosition.x += HATCHET_OUT[0] * (1 - swinging), basePosition.y += HATCHET_OUT[1] * (1 - swinging);
+      const leans = blade === 'hatchet' ? (1 - swinging) * (1 - 0.6 * sprint) : 0, cant = (0.07 * held.crouched - 0.05 * strafe) * loose * (1 - sprint);
       basePosition.z *= Math.tan((LENS * Math.PI) / 360) / Math.tan((camera.fov * Math.PI) / 360);
 
       // at a run the arms swing from the hip, one up as the other goes back, so you see one hand at a time; a long gun swings less
       const saw = carving * Math.sin(k * 34), turned_ = knife ? 1 - 0.65 * sprint : 0;
       const pump = Math.sin(stepped), dash = sprint, fore = ((1 - pump) / 2) ** 1.6, back = 1 - fore, other = ((1 + pump) / 2) ** 1.6, heft = shotgunHeld ? 0.6 : 1, low = rest * (1 - look), wound = Math.max(mending, pill * 0.6);
       root.position.set(
-        basePosition.x + bobX * loose - tilt * 0.03 + tucked * 0.02 + hx + dash * (0.05 + back * 0.1) + searching * 0.1 - mending * 0.1 + pill * 0.05 - look * (knife ? 0.04 : 0.07) + swapDip * 0.08 - carving * 0.01 + saw * 0.03,
+        basePosition.x + bobX * loose - strafe * 0.008 * loose - tilt * 0.03 + tucked * 0.02 + hx + dash * (0.05 + back * 0.1) + searching * 0.1 - mending * 0.1 + pill * 0.05 - look * (knife ? 0.04 : 0.07) + swapDip * 0.08 - carving * 0.01 + saw * 0.03,
         basePosition.y + mending * 0.16 + searching * 0.03 + (bobY + breathing) * loose - landing + tilt * 0.03 + seat * 0.012 - tucked * 0.05 - hung * 0.45 - crawl * 0.03 - swapDip * 0.3 - rise + hy
           - dash * ((knife ? -0.06 : blade ? 0.1 : 0.05) + back * (knife ? 0.3 : 0.36) * heft) - searching * 0.12 - mending * 0.045 - pill * 0.12 - low * (knife ? 0.025 : 0.05) + look * (knife ? 0.09 : 0.03) + jumped * 0.02 - carving * 0.035,
         basePosition.z + recoil * 0.25 * (1 - aim * 0.5) + tucked * 0.2 + hz + dash * (0.05 + back * 0.24 * heft) + mending * 0.02 + look * 0.03 - carving * 0.07 - saw * 0.012,
       );
       root.rotation.set(
-        REST_PITCH + (AIM_PITCH - REST_PITCH) * aim + swayPitch * loose + recoil * 0.75 * (1 - aim * 0.6) + tilt * 0.3 + tucked * 0.55 - hung * 0.6 + hPitch + dash * ((blade ? -0.1 : 0.42) - back * 0.95 * heft) - searching * 0.5 - wound * 0.1 - low * (knife ? 0.12 : 0.38) + look * (knife ? 0.4 : 0.32) + jumped * 0.1 - swapDip * 0.9 + KNIFE_TURN[0] * turned_ - carving * 0.15,
-        (shotgunHeld ? 0.23 : REST_YAW) * (1 - aim) + swayYaw * loose + tucked * 0.25 + hYaw + dash * (0.1 + fore * 0.3) + mending * 0.95 + low * 0.22 + look * (knife ? -0.2 : 0.95) - searching * 0.25 + KNIFE_TURN[1] * turned_ - carving * 0.12,
-        -tilt * 0.5 + Math.sin(bobPhase) * walking * 0.012 * loose + tucked * 0.12 + hRoll + crawl * 0.12 + dash * (0.16 * fore - 0.1) + mending * 0.5 + low * 0.06 - look * (knife ? 0.35 : 0.4) + swapDip * 0.4 + KNIFE_TURN[2] * turned_ + carving * 1.8 + saw * 0.06,
+        REST_PITCH + (AIM_PITCH - REST_PITCH) * aim + swayPitch * loose + recoil * 0.75 * (1 - aim * 0.6) + tilt * 0.3 + tucked * 0.55 - hung * 0.6 + hPitch + dash * ((blade ? -0.1 : 0.42) - back * 0.95 * heft) - searching * 0.5 - wound * 0.1 - low * (knife ? 0.12 : 0.38) + look * (knife ? 0.4 : 0.32) + jumped * 0.1 - swapDip * 0.9 + KNIFE_TURN[0] * turned_ + HATCHET_TURN[0] * leans - carving * 0.15,
+        ((shotgunHeld ? SHOTGUN_YAW : REST_YAW) + (blade ? 0.06 : place[3] * out_)) * (1 - aim) + swayYaw * loose + tucked * 0.25 + hYaw + dash * (0.1 + fore * 0.3) + mending * 0.95 + low * 0.22 + look * (knife ? -0.2 : 0.95) - searching * 0.25 + KNIFE_TURN[1] * turned_ + HATCHET_TURN[1] * leans - carving * 0.12,
+        -tilt * 0.5 + Math.sin(bobPhase) * walking * 0.012 * loose + tucked * 0.12 + hRoll + crawl * 0.12 + dash * (0.16 * fore - 0.1) + mending * 0.5 + low * 0.06 - look * (knife ? 0.35 : 0.4) + swapDip * 0.4 + KNIFE_TURN[2] * turned_ + HATCHET_TURN[2] * leans - cant + carving * 1.8 + saw * 0.06,
       );
 
       // 0 to 1: how far the left hand is off the gun
-      const planted = crawl * (held.aiming ? 0 : 1), away = blade || striking ? 1 : reloading ? 0 : held.aiming ? (lamp > 0.05 ? 1 : 0) : Math.max(dash, planted, climbing, searching, mending, pill, serving > 0.1 ? 1 : 0, lamp > 0.05 ? 1 : 0, look * (shotgunHeld ? 0 : 1), swapDip > 0.35 ? 1 : 0);
+      const planted = crawl * (held.aiming ? 0 : 1), away = blade || striking ? 1 - both : reloading ? 0 : held.aiming ? (lamp > 0.05 ? 1 : 0) : Math.max(dash, planted, climbing, deeds, mending, pill, serving > 0.1 ? 1 : 0, lamp > 0.05 ? 1 : 0, look * (shotgunHeld ? 0 : 1), swapDip > 0.35 ? 1 : 0);
       off = away > off ? Math.max(away, toward(off, away, 16)) : toward(off, away, reloading ? 30 : 13);
-      const kind: keyof typeof FREE = climbing > 0.4 || planted > 0.4 ? 'flat' : mending > 0.4 || pill > 0.4 || searching > 0.4 || carving > 0.4 ? 'pinch' : held.off === 'shove' && held.bash !== null ? 'flat' : dash > 0.4 || striking ? 'fist' : 'loose';
+      const kind: keyof typeof FREE = reach_ ? reach_.grip : climbing > 0.4 || planted > 0.4 ? 'flat' : mending > 0.4 || pill > 0.4 || carving > 0.4 ? 'pinch' : held.off === 'shove' && held.bash !== null ? 'flat' : dash > 0.4 || striking ? 'fist' : 'loose';
       for (const id of kinds) much[id] = toward(much[id], id === kind ? 1 : 0, 14);
       // where it goes: turned as pitch, yaw and roll from palm down, fingers ahead
       let level = 0;
       if (held.climbing !== null) { // both palms on the ledge, then pushed down past your chest as you come up
         const up = smooth(clamp(held.climbing / 0.22, 0, 1)), press = smooth(clamp((held.climbing - 0.25) / 0.65, 0, 1));
         wantAt.set(-0.17, -0.4 + 0.36 * up - 0.24 * press, -0.4 + 0.08 * press); wantTurn.set(0.5 - 0.5 * press, -0.12 - 0.35 * press, 0); level = held.pitch;
-      } else if (what === 'search') wantAt.set(-0.07 + 0.055 * Math.sin(k * 17), -0.13 + 0.03 * Math.sin(k * 23) - 0.05 * Math.sin(k * Math.PI), -0.42 - 0.05 * Math.sin(k * 11)), wantTurn.set(-0.75 + 0.2 * Math.sin(k * 19), -0.25 + 0.35 * Math.sin(k * 13), 0.35);
+      } else if (reach_) wantAt.set(...reach_.at), wantTurn.set(...reach_.turn);
       else if (cutting) wantAt.set(-0.2 + 0.008 * Math.sin(k * 11), -0.23 - 0.01 * Math.sin(k * 17), -0.42), wantTurn.set(-0.2, -0.45, 0.2); // it holds the hide taut
       else if (what === 'bandage') { // round and round the other forearm
         const a = k * Math.PI * 2 * 3.5 + 1.2; forearm.set(0, 0, 0.115).applyQuaternion(rightArm.fore.quaternion).add(rightArm.fore.position);
@@ -581,7 +596,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
       else if (dash > 0.3) wantAt.set(-0.26 + 0.11 * other, -0.54 + 0.45 * other, -0.14 - 0.28 * other), wantTurn.set(0.2 + 0.85 * other, -0.15 - 0.3 * other, 1.25);
       else if (look > 0.3) wantAt.set(-0.21, -0.27, -0.33), wantTurn.set(0.35, -0.3, 0.9);
       else wantAt.set(-0.2, -0.4, -0.28), wantTurn.set(0.3, -0.2, 0.7);
-      const catching = 1 - Math.exp(-frameSeconds * (held.off ? 45 : 20)); freeAt.lerp(wantAt, catching); freeTurn.lerp(wantTurn, catching);
+      const catching = 1 - Math.exp(-frameSeconds * (held.off || reach_ ? 45 : 20)); freeAt.lerp(wantAt, catching); freeTurn.lerp(wantTurn, catching);
       if (off < 0.02) { freeAt.copy(wantAt); freeTurn.copy(wantTurn); }
       const stowed = held.climbing !== null && hung > 0.8;
       pistol.visible = !shotgunHeld && !blade && !stowed; shotgun.root.visible = shotgunHeld && !stowed;
@@ -597,7 +612,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
       if (stowed) { reach.copy(freeAt).setX(-freeAt.x); pole.set(freeTurn.x, -freeTurn.y, -freeTurn.z); carry(rightGroup, reach, pole, level); rightHand.mix(RIGHT_FLAT, []); }
       // the flashlight, up beside your cheek; and whatever you eat, up from the pack to your mouth
       const inLeft: [HandPose, number][] = [];
-      for (const [id, p] of props) p.object.visible = id === 'light' ? lamp > 0.04 : id === last && serving > 0.04;
+      for (const [id, p] of props) { const seen = (p.object.visible = id === 'light' ? lamp > 0.04 : (id === last && serving > 0.04) || (id === shown_ && showing > 0.05 && serving < 0.04)); if (seen !== !!p.object.parent && (seen || time > 1)) seen ? root.add(p.object) : root.remove(p.object); } // what is not in the hand costs nothing; all of it is there while loading, to be drawn once
       const beam = props.get('light');
       if (beam?.object.visible) {
         propTurn.set(0.02 + swayPitch * 0.5, -0.05 + swayYaw * 0.5, 0);
@@ -605,12 +620,19 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
       }
       const food = props.get(last);
       if (food?.object.visible) {
-        const { up, over, left } = bite, tip = MEALS[last as keyof typeof MEALS]!.way === 'tip';
-        propTurn.set(0.15 + over * (tip ? 1.6 : 1.1), 0.5 - 0.25 * over, 0.12 * (1 - over)); propUp.set(0, food.top * SCALE, 0).applyEuler(propTurn);
-if (tip) propAt.set(-0.2 + 0.19 * up, -0.52 + 0.44 * up, -0.36 + 0.23 * up).addScaledVector(propUp, -up);
+        const { up, over, left } = bite, tip = MEALS[eating as keyof typeof MEALS]!.way === 'tip';
+        propTurn.set(0.15 + over * (food.way === 'palm' ? (tip ? 0.75 : 0.5) : tip ? 1.6 : 1.1), 0.5 - 0.25 * over, 0.12 * (1 - over)); propUp.set(0, food.top * SCALE, 0).applyEuler(propTurn);
+        if (tip) propAt.set(-0.2 + 0.19 * up, -0.52 + 0.44 * up, -0.36 + 0.23 * up).addScaledVector(propUp, -up);
         else { const held = Math.min(1, up / 0.72), near = clamp((up - 0.72) / 0.28, 0, 1); propAt.set(-0.22 + 0.13 * held + 0.07 * near, -0.5 + 0.355 * held + 0.02 * near, -0.36 + 0.13 * near); }
+        if (tip && food.way === 'palm') propAt.z -= 0.13 * up, propAt.y -= 0.05 * up; // a bowl is wide: not into your face
         propAt.y -= 0.3 * (1 - serving);
-        food.eaten.scale.set(left ? 1 : 0.001, Math.max(left, 0.001), left ? 1 : 0.001); lay(food, propAt); inLeft.push([food.hold, smooth(clamp(serving * 1.2, 0, 1))]);
+        { const s = Math.max(left, 0.001), all = food.way === 'round' ? (left ? 1 : 0.001) : s, base = -food.top; food.eaten.scale.set(all, s, all); if (food.way !== 'round') food.eaten.position.set(food.at.x * (1 - s), food.at.y - (food.at.y - base) * s, food.at.z * (1 - s)); } // it goes from the top, or gets smaller where you hold it
+        lay(food, propAt); inLeft.push([food.hold, smooth(clamp(serving * 1.2, 0, 1))]);
+      }
+      const got = serving < 0.04 && showing > 0.05 ? props.get(shown_) : undefined;
+      if (got) { // what you take, fill, pour or put down: the hand goes where the thing is
+        propTurn.set(got.tilt[0] - (reach_?.over ?? 0) * (got.way === 'round' && deed?.how === 'pour' ? 1.85 : 1), got.tilt[1], got.tilt[2]); got.eaten.scale.set(1, 1, 1); got.eaten.position.set(0, -got.top, 0); propUp.copy(got.at).applyEuler(propTurn).multiplyScalar(SCALE);
+        lay(got, propAt.set(freeAt.x, freeAt.y, freeAt.z - 0.03).sub(propUp)); inLeft.push([got.hold, smooth(clamp(showing, 0, 1))]);
       }
       supportMatrix.copy(rootInverse).multiply(grip.matrixWorld);
       offsetSupport(handOffset.set(0, 0, 0));
@@ -651,7 +673,7 @@ if (tip) propAt.set(-0.2 + 0.19 * up, -0.52 + 0.44 * up, -0.36 + 0.23 * up).addS
       } else {
         magazine.visible = true;
         magazine.position.set(0, 0, 0);
-        letGo(holds.pistolSupport);
+        letGo(both > 0.01 && blade && blades[blade].left ? blades[blade].left! : holds.pistolSupport);
       }
       rightHand.pullIndex(triggerPull);
       // Track the hand-model wrists, including reload pose changes, instead of
@@ -662,8 +684,9 @@ if (tip) propAt.set(-0.2 + 0.19 * up, -0.52 + 0.44 * up, -0.36 + 0.23 * up).addS
     },
     aim: () => aim, guns,
     stock(things, light) {
-      for (const [id, m] of Object.entries(MEALS)) { const o = things.get(id as keyof typeof MEALS); if (o) props.set(id, propOf(o, m!.long, m!.way === 'tip' ? -0.08 : -0.22, false, m!.flip)); }
-      props.set('light', propOf(light, 0.18, -0.2, true));
+      for (const [id] of things) { const a = ANCHORS[id]; if (a) props.set(id, propOf(single(id, things)!, a)); const o = OPEN[id], open = o && opened(id, things); if (open) props.set(`open ${id}`, propOf(open, o)); }
+      for (const id of Object.keys(blades) as MeleeId[]) props.set(id, bladeProp(blades[id]));
+      props.set('light', lightProp(light));
       gunLight = light.clone(); gunLight.position.set(-0.034, 0.02, -0.215); gunLight.scale.setScalar(0.8); gunLight.visible = false; shotgun.sockets.support.parent!.add(gunLight);
       for (const p of props.values()) { p.object.visible = false; root.add(p.object); }
       for (const o of [gunLight, ...[...props.values()].map((p) => p.object)]) o.traverse((m) => { m.frustumCulled = false; if (m instanceof THREE.Mesh) { m.castShadow = false; m.receiveShadow = true; } });

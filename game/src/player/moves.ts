@@ -30,7 +30,7 @@ export function moveFor(s: PlayerState, a: Around): Shown | null {
   if (s.down) return null;
   if (a.vault) return { move: 'vault', legs: true, left: true, right: true };
   if (s.climbing !== null || !s.grounded || s.prone > 0.1) return null;
-  const gun = isGun(s.gun), still = a.speed < SLOW, busy = s.bash !== null || s.reload !== null || s.aiming, free = !busy && !s.use && !gun, left = free && !s.light;
+  const gun = isGun(s.gun), still = a.speed < SLOW, busy = s.bash !== null || s.reload !== null || s.aiming || !!s.deed, free = !busy && !s.use && !gun, left = free && !s.light;
   if (s.load) return { move: 'carry', legs: false, left: true, right: true, away: true };
   if (s.bash !== null && a.way && !s.builds) return { move: BLOWS[a.way].move, legs: a.way === 'kick' ? 1 : still && s.crouched < 0.2 ? 0.6 : 0, left: a.way !== 'butt' && !s.light, right: a.way !== 'butt' && a.way !== 'kick', blow: true };
   if (s.guard && !s.use) return { move: 'block', legs: still && s.crouched < 0.2 ? 0.7 : 0, left: !s.light, right: true, blow: true };

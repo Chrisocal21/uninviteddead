@@ -1,5 +1,5 @@
 /** What you can carry, as things to look at: the game's own models, and plain shapes built here for what has no model. For the small pictures, and for your hands. */
-import { BoxGeometry, CapsuleGeometry, Color, CylinderGeometry, Group, LatheGeometry, Mesh, MeshStandardNodeMaterial, SphereGeometry, TorusGeometry, Vector2, type BufferGeometry, type Object3D } from 'three/webgpu';
+import { Box3, BoxGeometry, BufferAttribute, BufferGeometry as Geometry, CapsuleGeometry, Color, CylinderGeometry, Group, LatheGeometry, Mesh, MeshStandardNodeMaterial, SphereGeometry, TorusGeometry, Vector2, Vector3, type BufferGeometry, type MeshStandardMaterial, type Object3D } from 'three/webgpu';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { PartId } from '../car/parts';
 import { partMesh } from '../car/partsView';
@@ -50,11 +50,10 @@ const BUILT = {
   berries: () => group(...[[0, 0, 0], [0.34, 0.04, 0.1], [-0.33, 0.02, 0.08], [0.16, 0.05, -0.3], [-0.18, 0.03, -0.28], [0.14, 0.3, 0.02], [-0.14, 0.31, -0.06], [0.02, 0.02, 0.34]].map(([x, y, z], i) => piece(ball(0.2), i % 3 ? '#4a3f78' : '#6a3f70', x, y, z, 0.45)), ...leaves(3, 0.3, '#5f7a3c', 0.4)),
   bottle: () => group(piece(tube(0.3, 0.3, 0.9), '#a9bcc2', 0, -0.15, 0, 0.25), piece(tube(0.12, 0.3, 0.22), '#a9bcc2', 0, 0.41, 0, 0.25), piece(tube(0.12, 0.12, 0.14), '#d8d2c2', 0, 0.58)),
   river: () => group(piece(tube(0.3, 0.3, 0.9), '#6f6b45', 0, -0.15, 0, 0.25), piece(tube(0.12, 0.3, 0.22), '#a9bcc2', 0, 0.41, 0, 0.25), piece(tube(0.12, 0.12, 0.14), '#4d5a5e', 0, 0.58)),
-  log: () => turned(group(...[[-0.27, 0], [0.27, 0], [0, 0.46]].flatMap(([x, y]) => [piece(tube(0.26, 0.26, 1.5).rotateX(Math.PI / 2), '#6b4f38', x, y, 0, 0.95), piece(tube(0.22, 0.22, 1.52).rotateX(Math.PI / 2), '#c9a878', x, y, 0, 0.9)])), 0.2, 0.7),
   rod: () => long(group(piece(tube(0.012, 0.035, 2), '#8a6a42', 0, 0.1), piece(tube(0.045, 0.045, 0.36), GRIP, 0, -0.75), piece(tube(0.006, 0.006, 1.5), '#e8e4d8', 0.16, 0.35).rotateZ(0.2), piece(ball(0.06), '#c0392b', 0.32, -0.4)), -0.6),
   pills: () => group(piece(tube(0.34, 0.34, 0.85), '#b8652c', 0, -0.1, 0, 0.3), piece(tube(0.345, 0.345, 0.45), '#d8d2c2', 0, -0.12), piece(tube(0.38, 0.38, 0.24), '#dedacd', 0, 0.44)),
 } satisfies Partial<Record<ItemId, () => Object3D>>;
-export const FILES = { raw: 'food/meat', branch: 'items/sticks', fiber: 'items/fiber', bedroll: 'props/bedroll', jerky: 'food/jerky', carrot: 'food/carrot', potato: 'food/potato', cooked: 'food/steak', fish: 'food/trout', generator: 'props/generator', gas: 'items/fuel_can', gascan: 'items/fuel_can', grilled: 'food/pike', stew: 'food/stew', water: 'items/water_bottle', bandage: 'items/bandage_cloth', kit: 'items/medkit', plank: 'props/planks', nails: 'props/nuts_and_bolts', hammer: 'props/hammer' } satisfies Partial<Record<ItemId, string>>;
+export const FILES = { raw: 'food/meat', branch: 'items/sticks', log: 'items/logs', fiber: 'items/fiber', bedroll: 'props/bedroll', jerky: 'food/jerky', carrot: 'food/carrot', potato: 'food/potato', cooked: 'food/steak', fish: 'food/trout', generator: 'props/generator', gas: 'items/fuel_can', gascan: 'items/fuel_can', grilled: 'food/pike', stew: 'food/stew', water: 'items/water_bottle', bandage: 'items/bandage_cloth', kit: 'items/medkit', plank: 'props/planks', nails: 'props/nuts_and_bolts', hammer: 'props/hammer' } satisfies Partial<Record<ItemId, string>>;
 /** Anything you can carry that has no picture stops the build here. */
 const NONE: Record<Exclude<ItemId, HeldId | keyof typeof BUILT | keyof typeof FILES>, never> = {}; void NONE;
 
@@ -63,3 +62,67 @@ export async function loadThings(): Promise<Things> {
   const loader = new GLTFLoader();
   return new Map<ItemId, Object3D>([...Object.entries(BUILT).map(([id, make]) => [id as ItemId, make()] as [ItemId, Object3D]), ...await Promise.all(Object.entries(FILES).map(async ([id, f]) => [id as ItemId, (await loader.loadAsync(`${import.meta.env.BASE_URL}assets/${f}.glb`)).scene] as [ItemId, Object3D]))]);
 }
+
+const { PI } = Math;
+/** Lying down, one across the other, true to size (m). */
+const lying = (n: number, one: () => Object3D, long: number, size: number, gap: number) => group(...Array.from({ length: n }, (_, i) => { const o = group(one()), g = group(o); o.scale.setScalar(size / long); o.rotation.z = PI / 2; g.rotation.y = 0.5 + (i % 2 ? -0.3 : 0.12) + i * 0.1; g.position.set((i % 2) * 0.004, 0, (i - (n - 1) / 2) * gap); return g; }));
+/** What the hand takes where the picture will not do: one or a few where that shows many, and things put together to be carried. Metres, standing the way they are held. */
+const HELD: Partial<Record<ItemId, (things: Things) => Object3D>> = {
+  rounds: () => lying(3, () => group(...round(0, 0)), 0.9, 0.03, 0.013), shells: () => lying(2, () => group(...shell(0, 0)), 0.89, 0.068, 0.024),
+  nails: () => group(...Array.from({ length: 7 }, (_, i) => { const g = group(piece(tube(0.0017, 0.0017, 0.07), STEEL, 0, 0, 0, 0.4, 0.4), piece(tube(0.0044, 0.0044, 0.0014), STEEL, 0, 0.035, 0, 0.4, 0.4), piece(tube(0.0017, 0.0002, 0.005), STEEL, 0, -0.0375, 0, 0.4, 0.4)); g.rotation.set(0, 0, PI / 2 + (i % 3 - 1) * 0.06); const o = group(g); o.rotation.y = 0.6 + ((i * 37) % 11 - 5) * 0.13 + (i % 2 ? PI : 0); o.position.set(((i * 13) % 7 - 3) * 0.002, 0.003 * (i % 3), (i - 3) * 0.0055); return o; })),
+  stew: (things) => { const dish = things.get('stew')!.clone(); dish.scale.multiplyScalar(0.52); dish.position.y = 0.036; return group(piece(new LatheGeometry([[0, 0], [0.036, 0], [0.04, 0.006], [0.062, 0.026], [0.074, 0.056], [0.07, 0.057], [0.058, 0.03], [0.036, 0.012], [0, 0.01]].map(([x, y]) => new Vector2(x, y)), 30), '#8a6238', 0, 0, 0, 0.7), dish); },
+  /** Cooked over a fire: on a stick, and brown. */
+  grilled: (things) => { const fish = things.get('grilled')!.clone(); fish.traverse((m) => { if (m instanceof Mesh) { const skin = (m.material as MeshStandardMaterial).clone(); skin.color.multiply(new Color('#ffc185').multiplyScalar(1.9)); skin.roughness = 0.6; m.material = skin; } }); const o = group(fish); fish.position.y = -0.1; o.rotation.z = PI / 2; o.scale.setScalar(0.34); o.position.y = 0.06; return group(o, piece(tube(0.0045, 0.0055, 0.46), '#7a5a3a', 0, -0.03, 0, 0.95)); },
+  crackers: () => { const o = BUILT.crackers(); o.scale.set(0.72, 1, 0.95); return group(o); },
+  bottle: () => { const o = BUILT.bottle(); o.children[2].scale.set(0.96, 0.5, 0.96); o.children[2].position.y = 0.55; o.add(piece(tube(0.095, 0.095, 0.012), '#0d0c0b', 0, 0.584, 0, 0.9)); o.scale.set(0.62, 1, 0.62); return group(o); }, river: () => { const o = BUILT.river(); o.scale.set(0.62, 1, 0.62); return group(o); },
+};
+/** A model without what is above this height (in its own metres): a bottle without its cap. */
+function below(o: Object3D, high: number): Object3D {
+  const g = new Group(), v = new Vector3(); o.updateMatrixWorld(true);
+  o.traverse((m) => {
+    if (!(m instanceof Mesh)) return;
+    const from = m.geometry as BufferGeometry, at = from.getAttribute('position'), index = from.index, n = index ? index.count : at.count, keep: number[] = [];
+    for (let i = 0; i < n; i += 3) { const all = [0, 1, 2].map((k) => (index ? index.getX(i + k) : i + k)); if (all.reduce((s, q) => s + v.fromBufferAttribute(at, q).applyMatrix4(m.matrixWorld).y, 0) / 3 < high) keep.push(...all); }
+    const cut = from.clone(); cut.setIndex(keep); g.add(new Mesh(cut.applyMatrix4(m.matrixWorld), m.material));
+  });
+  return g;
+}
+/** The hole in the lid of a drink, and its tab. */
+const drunk = (make: () => Object3D, r: number, top: number) => () => group(make(), piece(tube(0.1, 0.1, 0.012).scale(1, 1, 1.35), '#0d0c0b', 0, top, r * 0.52, 0.9), piece(new TorusGeometry(0.055, 0.016, 6, 16).rotateX(PI / 2).scale(1, 1, 1.5), '#c2c0ba', 0, top + 0.012, -r * 0.16, 0.35, 0.3));
+/** The same thing as you eat or drink it: open, and out of its box. */
+const OPENED: Partial<Record<ItemId, (things: Things) => Object3D>> = {
+  water: (things) => group(below(things.get('water')!, 0.2), piece(new LatheGeometry([[0.03, 0.19], [0.025, 0.2], [0.024, 0.212], [0.021, 0.212], [0.021, 0.196]].map(([x, y]) => new Vector2(x, y)), 26), '#b9bcbd', 0.0005, 0, 0, 0.35, 0.4), piece(tube(0.0215, 0.0215, 0.002), '#0d0c0b', 0.0005, 0.198, 0, 0.9)),
+  soda: drunk(BUILT.soda, 0.32, 0.592), beer: drunk(BUILT.beer, 0.32, 0.592),
+  beans: () => group(BUILT.can(), piece(tube(0.37, 0.37, 0.02), '#7a3a1c', 0, 0.515, 0, 0.5), ...Array.from({ length: 26 }, (_, i) => { const a = i * 2.4, r = 0.34 * Math.sqrt((i + 0.5) / 26), m = piece(ball(0.055).scale(1.5, 0.8, 1), i % 3 ? '#a4582c' : '#8e4a24', r * Math.cos(a), 0.53, r * Math.sin(a), 0.45); m.rotation.y = i * 1.7; return m; })),
+  crackers: () => { const dots = [-0.013, 0, 0.013]; return group(piece(slab(0.052, 0.005, 0.052), '#d8b27a', 0, 0, 0, 0.95), piece(slab(0.047, 0.0056, 0.047), '#e2c28d', 0, 0, 0, 0.95), ...dots.flatMap((x) => dots.map((z) => piece(tube(0.0014, 0.0014, 0.0062), '#8a6238', x, 0, z, 0.95)))); },
+  candy: () => { const o = group(piece(slab(0.62, 0.3, 0.13), '#43261a', 0.34, 0, 0, 0.55), piece(slab(0.75, 0.42, 0.15), '#6d3b2b', -0.3), piece(slab(0.4, 0.43, 0.16), '#c09a52', -0.3), piece(slab(0.1, 0.5, 0.05), '#8d5a45', -0.68), piece(slab(0.06, 0.47, 0.19), '#8d5a45', 0.08)); return group(o); },
+};
+/** Models that are a set lying side by side. */
+const SETS: ItemId[] = ['branch'];
+/** The longest single piece of a model that is made of several that do not touch. */
+function longest(o: Object3D): Object3D {
+  let best: Mesh | null = null, most = 0; o.updateMatrixWorld(true);
+  o.traverse((m) => {
+    if (!(m instanceof Mesh)) return;
+    const g = m.geometry as BufferGeometry, at = g.getAttribute('position'), index = g.index, n = index ? index.count : at.count, vertex = (i: number) => (index ? index.getX(i) : i), root = Array.from({ length: at.count }, (_, i) => i), seen = new Map<string, number>();
+    const find = (i: number): number => { while (root[i] !== i) i = root[i] = root[root[i]]; return i; }, join = (a: number, b: number) => { root[find(a)] = find(b); };
+    for (let i = 0; i < at.count; i++) { const key = `${at.getX(i).toFixed(4)},${at.getY(i).toFixed(4)},${at.getZ(i).toFixed(4)}`, was = seen.get(key); if (was === undefined) seen.set(key, i); else join(i, was); }
+    for (let i = 0; i < n; i += 3) { join(vertex(i), vertex(i + 1)); join(vertex(i), vertex(i + 2)); }
+    const parts = new Map<number, number[]>(); for (let i = 0; i < n; i++) { const r = find(vertex(i)), all = parts.get(r); if (all) all.push(vertex(i)); else parts.set(r, [vertex(i)]); }
+    for (const all of parts.values()) {
+      const box = new Box3(), v = new Vector3(); for (const i of all) box.expandByPoint(v.fromBufferAttribute(at, i).applyMatrix4(m.matrixWorld)); const size = box.getSize(v).length(); if (size <= most) continue;
+      const one = new Geometry(); for (const [name, a] of Object.entries(g.attributes)) { const out = new Float32Array(all.length * a.itemSize); all.forEach((i, k) => { for (let c = 0; c < a.itemSize; c++) out[k * a.itemSize + c] = a.getComponent(i, c); }); one.setAttribute(name, new BufferAttribute(out, a.itemSize)); }
+      most = size; best = new Mesh(one.applyMatrix4(m.matrixWorld), m.material);
+    }
+  });
+  return best ?? o;
+}
+const singles = new Map<ItemId, Object3D>();
+/** This thing as a hand holds it: one stick, not the whole armful. */
+export function single(id: ItemId, things: Things): Object3D | undefined {
+  let o = singles.get(id); if (o) return o;
+  const all = things.get(id); if (!all) return undefined;
+  o = HELD[id]?.(things) ?? (SETS.includes(id) ? longest(all) : all); singles.set(id, o); return o;
+}
+/** What you eat or drink, opened, if it looks any different. */
+export const opened = (id: ItemId, things: Things): Object3D | undefined => OPENED[id]?.(things);

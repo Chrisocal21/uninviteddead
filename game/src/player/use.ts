@@ -1,17 +1,36 @@
 /** Things done with your hands that take a moment, and can be broken off. Pure rules. */
+import type { ItemId } from '../loot/loot';
+import { doing, type Deed } from './deeds';
+
 export const USES = { search: 0.95, bandage: 1.7, pills: 1.1, eat: 2, drink: 1.8, /** Hammering: a board goes up, or one comes off something. */ board: 3.2, /** Cutting up an animal. */ cut: 2.4 } as const;
 export type Using = keyof typeof USES;
 export const USE_IDS = Object.keys(USES) as Using[];
 
 export class Use {
-  private what: Using | null = null; private t = 0;
-  start(what: Using): boolean { if (this.what) return false; this.what = what; this.t = 0; return true; }
-  stop() { this.what = null; }
+  private what: Using | null = null; private t = 0; private long = 1; private how: Deed | null = null; private item: ItemId | undefined;
+  /** What the free hand is still doing after the thing is done, or shows for one that is done at once. */ private after: { how: Deed; t: number; item?: ItemId } | null = null;
+  /** `how`: what the hand does, for a search. It takes as long as that takes. */
+  start(what: Using, how: Deed | null = null, item?: ItemId): boolean {
+    if (this.what) return false;
+    this.what = what; this.t = 0; this.how = what === 'search' ? how ?? 'rummage' : how; this.item = item; this.after = null; this.long = what === 'search' && how ? doing(how).long * (doing(how).does || 1) : USES[what]; return true;
+  }
+  /** The hand shows it, and nothing waits for it. */
+  touch(how: Deed, item?: ItemId) { if (!this.what) this.after = { how, t: 0, ...(item ? { item } : {}) }; }
+  /** What came out of it is in the hand from now on. */
+  holds(item: ItemId | undefined) { if (this.after && item) this.after.item = item; }
+  stop() { this.what = null; this.after = null; }
   /** What, and 0 to 1 through it. */
-  get now(): { what: Using; k: number } | null { return this.what && { what: this.what, k: Math.min(1, this.t / USES[this.what]) }; }
+  get now(): { what: Using; k: number } | null { return this.what && { what: this.what, k: Math.min(1, this.t / this.long) }; }
+  /** What the free hand is doing, and 0 to 1 through that. */
+  get deed(): { how: Deed; k: number; item?: ItemId } | null {
+    if (this.what === 'search' && this.how) return { how: this.how, k: Math.min(1, this.t / doing(this.how).long), ...(this.item ? { item: this.item } : {}) };
+    return this.after && { how: this.after.how, k: Math.min(1, this.after.t / doing(this.after.how).long), ...(this.after.item ? { item: this.after.item } : {}) };
+  }
   /** What was just finished, or null. */
   update(dt: number): Using | null {
-    if (!this.what || (this.t += dt) < USES[this.what]) return null;
-    const done = this.what; this.what = null; return done;
+    if (this.after && (this.after.t += dt) >= doing(this.after.how).long) this.after = null;
+    if (!this.what || (this.t += dt) < this.long) return null;
+    const done = this.what; this.what = null; if (done === 'search' && this.how) this.after = { how: this.how, t: this.t, ...(this.item ? { item: this.item } : {}) };
+    return done;
   }
 }

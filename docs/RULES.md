@@ -44,6 +44,9 @@ Chris said it: **do not steal, reinvent from what we have.**
 - One step at a time, one question at a time
 - Put commit messages and commands in a copy-paste box
 - No emojis
+- **Work, commit and push on `main`.** A branch only for a big overhaul (Chris, Dec 29, 2026). Pushing `main` updates the live game.
+- **Nothing goes in or gets pushed if something in it is known to be broken** (Chris, Dec 29, 2026). Tests are not enough: look at it in the game first. Fix it or leave it out.
+- What a hand holds looks real: one of a thing, true to size, held where a person would. Every new item gets an anchor in `game/src/player/anchors.ts`, or `null` if it does not belong in a hand.
 - Say so before you remove or change anything that already works
 - End every task with: what changed, what to look at, what is next. Under 10 lines.
 

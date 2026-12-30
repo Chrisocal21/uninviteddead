@@ -72,7 +72,7 @@ All but the kick come from Quaternius's two free libraries (CC0). Nothing was bo
 
 ## Worked out in code. Do not buy
 
-Walking and running in any direction, turning, stopping, sprinting, crouching, crawling, jumping, falling, landing, climbing up on a ledge, leaning, aiming, shooting, reloading, swinging a blade or hammer, bandaging, eating, drinking, kneeling to search, holding a flashlight, sitting in and driving a truck, and going down when killed. For the dead: the shuffle, beating on doors, shouldering, reaching through a gap, climbing through a window, and falling. For animals: grazing, looking up, and lying dead.
+Walking and running in any direction, turning, stopping, sprinting, crouching, crawling, jumping, falling, landing, climbing up on a ledge, leaning, aiming, shooting, reloading, swinging a blade or hammer, bandaging, eating, drinking, kneeling to search, picking berries, pulling branches, opening and shutting, taking and putting down, filling, pouring, sowing, pulling a cord, helping somebody up, chopping a trunk with both hands, holding a flashlight, sitting in and driving a truck, and going down when killed. For the dead: the shuffle, beating on doors, shouldering, reaching through a gap, climbing through a window, and falling. For animals: grazing, looking up, and lying dead.
 
 ## Still missing
 

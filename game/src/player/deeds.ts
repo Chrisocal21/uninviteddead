@@ -1,0 +1,96 @@
+/** What the free hand does while you do something: taking, searching, picking, filling, pouring, opening. One table for your own view, the body others see and your companion. Pure rules, no drawing. */
+import type { ItemId } from '../loot/loot';
+
+export type Grip = 'loose' | 'fist' | 'flat' | 'pinch';
+/** Where the hand is at this point (0 to 1): right, up and back from the eye (m), then its pitch, yaw and roll from palm down with the fingers ahead (radians), how the fingers are, and how far what it holds is tipped over ahead. */
+type Key = [number, number, number, number, number, number, number, Grip, number?];
+export type Doing = {
+  /** From the reach until the hand is back (s). */ long: number;
+  /** How far through it the thing is done, 0 to 1. What has 0 is done at the press, and the hand only shows it. */ does: number;
+  /** It is on the ground: you go down to it. */ low?: boolean;
+  /** How far the thing in your right hand gets out of the way. */ aside: number;
+  /** When what you take or use is in the hand. */ shows?: [number, number];
+  keys: Key[];
+};
+/** Down out of sight; and down to the pack at your side. */
+const AWAY: Key = [0, -0.24, -0.46, -0.24, 0.2, -0.2, 0.7, 'loose', 0], PACK: Key = [1, -0.3, -0.44, -0.16, 0.1, 0.35, 0.9, 'fist', 0];
+
+export const DEEDS = {
+  /** A button, a switch, something to talk to or look at. */
+  press: { long: 0.45, does: 0, aside: 0.15, keys: [[0.42, 0, -0.1, -0.58, 0.55, -0.1, 0.2, 'pinch'], [0.56, 0, -0.1, -0.55, 0.55, -0.1, 0.2, 'pinch']] },
+  /** A door, away from you. */
+  push: { long: 0.6, does: 0, aside: 0.25, keys: [[0.24, -0.08, -0.13, -0.42, 0.95, -0.1, 0.2, 'flat'], [0.58, -0.02, -0.1, -0.64, 1.05, -0.1, 0.15, 'flat']] },
+  /** A door or a lid, to you. */
+  pull: { long: 0.65, does: 0, aside: 0.3, keys: [[0.26, -0.02, -0.13, -0.58, -0.05, -0.15, 1.2, 'loose'], [0.36, -0.02, -0.13, -0.59, -0.05, -0.15, 1.2, 'fist'], [0.72, -0.13, -0.18, -0.36, 0, -0.1, 1.25, 'fist']] },
+  /** A tap, a knob, a valve. */
+  turn: { long: 0.7, does: 0, aside: 0.25, keys: [[0.26, -0.03, -0.14, -0.55, -0.05, -0.1, -0.35, 'pinch'], [0.7, -0.03, -0.14, -0.55, -0.05, -0.1, 0.95, 'pinch']] },
+  /** Something that opens upwards. */
+  lift: { long: 0.7, does: 0, aside: 0.3, keys: [[0.28, -0.04, -0.24, -0.52, 0.05, -0.1, 2.5, 'loose'], [0.68, -0.05, -0.07, -0.46, 0.4, -0.1, 2.5, 'loose']] },
+  /** Off the ground or a shelf, and into the pack. */
+  take: { long: 0.7, does: 0, aside: 0.3, shows: [0.36, 0.97], keys: [[0.28, -0.03, -0.17, -0.55, -0.35, -0.1, 0.35, 'loose'], [0.38, -0.03, -0.18, -0.55, -0.4, -0.1, 0.45, 'fist'], [0.62, -0.09, -0.15, -0.4, -0.1, -0.05, 0.6, 'fist']] },
+  /** Out of the pack, and there it stands. */
+  put: { long: 0.7, does: 0, aside: 0.3, shows: [0.04, 0.6], keys: [[0.3, -0.09, -0.15, -0.4, -0.1, -0.05, 0.6, 'fist'], [0.54, -0.03, -0.19, -0.56, -0.35, -0.1, 0.45, 'fist'], [0.64, -0.03, -0.18, -0.53, -0.3, -0.1, 0.4, 'loose']] },
+  /** Through the pockets of one that lies there, or a bag, a bin, a chest. */
+  rummage: { long: 1.45, does: 0.66, low: true, aside: 1, shows: [0.68, 0.97], keys: [[0.13, -0.05, -0.17, -0.48, -0.15, -0.1, 0.3, 'loose'], [0.25, 0.03, -0.21, -0.56, -0.3, 0.25, 0.1, 'pinch'], [0.38, -0.12, -0.19, -0.5, -0.25, -0.35, 0.55, 'loose'], [0.5, 0.02, -0.24, -0.57, -0.4, 0.2, -0.05, 'pinch'], [0.62, -0.05, -0.2, -0.52, -0.25, -0.15, 0.4, 'fist'], [0.8, -0.08, -0.14, -0.4, -0.1, -0.05, 0.6, 'fist']] },
+  /** Something that stands there: it is pulled open, felt through, and out comes what was in it. */
+  drawer: { long: 1.5, does: 0.68, aside: 0.8, shows: [0.7, 0.97], keys: [[0.11, -0.02, -0.15, -0.57, -0.05, -0.15, 1.2, 'loose'], [0.16, -0.02, -0.15, -0.58, -0.05, -0.15, 1.2, 'fist'], [0.29, -0.09, -0.18, -0.42, 0, -0.1, 1.2, 'fist'], [0.41, -0.01, -0.15, -0.56, -0.25, 0.15, 0.2, 'pinch'], [0.52, -0.1, -0.16, -0.53, -0.25, -0.3, 0.45, 'loose'], [0.64, 0, -0.16, -0.57, -0.3, 0.1, 0.25, 'fist'], [0.82, -0.08, -0.14, -0.4, -0.1, -0.05, 0.6, 'fist']] },
+  /** Small things off a bush, one after the other. */
+  pluck: { long: 1.45, does: 0.76, aside: 0.7, shows: [0.78, 0.97], keys: [[0.13, -0.09, -0.08, -0.52, -0.1, -0.2, 0.5, 'loose'], [0.19, -0.09, -0.08, -0.53, -0.1, -0.2, 0.5, 'pinch'], [0.29, -0.07, -0.17, -0.4, -0.3, -0.1, 0.6, 'pinch'], [0.4, 0.03, -0.12, -0.54, -0.1, 0.1, 0.4, 'loose'], [0.46, 0.03, -0.12, -0.55, -0.1, 0.1, 0.4, 'pinch'], [0.56, -0.03, -0.19, -0.4, -0.3, -0.1, 0.6, 'pinch'], [0.66, -0.03, -0.05, -0.54, 0, -0.1, 0.45, 'loose'], [0.72, -0.03, -0.05, -0.55, 0, -0.1, 0.45, 'pinch'], [0.84, -0.09, -0.16, -0.38, -0.1, -0.05, 0.6, 'pinch']] },
+  /** Something that is stuck: two pulls, and at the third it comes. */
+  yank: { long: 1.3, does: 0.72, aside: 0.8, shows: [0.72, 0.97], keys: [[0.16, -0.02, -0.11, -0.56, 0, -0.1, 1.1, 'loose'], [0.23, -0.02, -0.11, -0.57, 0, -0.1, 1.1, 'fist'], [0.34, -0.06, -0.15, -0.47, 0, -0.1, 1.15, 'fist'], [0.44, -0.02, -0.11, -0.56, 0, -0.1, 1.1, 'fist'], [0.55, -0.08, -0.16, -0.45, 0, -0.1, 1.15, 'fist'], [0.64, -0.02, -0.12, -0.56, 0, -0.1, 1.1, 'fist'], [0.8, -0.18, -0.13, -0.32, 0.1, 0, 1.1, 'fist']] },
+  /** A bottle under water until it is full. */
+  dip: { long: 1.9, does: 0.62, low: true, aside: 0.8, shows: [0.04, 0.97], keys: [[0.16, -0.08, -0.15, -0.42, -0.1, -0.05, 0.6, 'fist', 0], [0.32, -0.03, -0.3, -0.5, -0.4, -0.1, 0.6, 'fist', 1], [0.6, -0.02, -0.31, -0.5, -0.4, -0.1, 0.6, 'fist', 0.8], [0.8, -0.07, -0.13, -0.4, 0, -0.05, 0.6, 'fist', 0]] },
+  /** Held under a tap, or in a tank that stands there, until it is full. */
+  fill: { long: 2, does: 0.72, aside: 0.8, shows: [0.03, 0.97], keys: [[0.16, -0.1, -0.17, -0.42, -0.1, -0.05, 0.6, 'fist', 0], [0.32, -0.03, -0.12, -0.6, -0.15, -0.05, 0.6, 'fist', -0.1], [0.72, -0.03, -0.13, -0.6, -0.15, -0.05, 0.6, 'fist', -0.15], [0.86, -0.1, -0.17, -0.42, -0.1, -0.05, 0.6, 'fist', 0]] },
+  /** Out of the hollow of your hand. */
+  sip: { long: 1.7, does: 0.66, low: true, aside: 0.8, keys: [[0.2, -0.02, -0.33, -0.46, 0, 0, 2.9, 'loose'], [0.34, -0.01, -0.33, -0.44, 0.1, 0, 2.9, 'loose'], [0.58, -0.01, -0.17, -0.25, 0.4, 0.1, 2.8, 'loose'], [0.74, -0.01, -0.16, -0.24, 0.5, 0.1, 2.8, 'loose']] },
+  /** Out of a can or a bottle, tipped over. */
+  pour: { long: 2.4, does: 0.76, aside: 0.7, shows: [0.03, 0.97], keys: [[0.13, -0.1, -0.16, -0.44, -0.1, -0.05, 0.6, 'fist', 0], [0.28, -0.05, -0.16, -0.52, -0.2, -0.05, 0.6, 'fist', 0.7], [0.74, -0.04, -0.16, -0.53, -0.2, -0.05, 0.6, 'fist', 1], [0.87, -0.1, -0.17, -0.42, -0.1, -0.05, 0.6, 'fist', 0]] },
+  /** The cord of an engine. */
+  cord: { long: 0.85, does: 0.42, aside: 0.6, keys: [[0.24, 0.03, -0.22, -0.54, -0.2, 0, 0.3, 'loose'], [0.33, 0.03, -0.22, -0.55, -0.2, 0, 0.3, 'fist'], [0.52, -0.17, -0.08, -0.26, 0.2, 0.2, 0.6, 'fist'], [0.74, -0.04, -0.2, -0.48, -0.1, 0, 0.4, 'fist']] },
+  /** Seeds into the soil, or kindling. */
+  sow: { long: 1.25, does: 0.74, low: true, aside: 0.7, keys: [[0.16, -0.05, -0.18, -0.48, -0.15, -0.1, 0.2, 'pinch'], [0.32, 0.02, -0.21, -0.54, -0.25, 0.1, 0.1, 'pinch'], [0.46, -0.08, -0.2, -0.51, -0.25, -0.2, 0.3, 'pinch'], [0.6, 0, -0.22, -0.54, -0.25, 0.1, 0.1, 'pinch'], [0.76, -0.05, -0.19, -0.48, -0.15, -0.1, 0.2, 'loose']] },
+  /** Somebody down there takes it, and up they come. */
+  help: { long: 1.1, does: 0.55, low: true, aside: 0.7, keys: [[0.26, -0.04, -0.2, -0.58, 0, -0.1, 1.6, 'loose'], [0.36, -0.04, -0.2, -0.58, 0, -0.1, 1.6, 'fist'], [0.76, -0.12, -0.08, -0.34, 0.3, -0.1, 1.5, 'fist']] },
+  /** A felled trunk, with the hatchet. The right hand does this one: see `blowsAt`. */
+  chop: { long: 2.7, does: 0.9, low: false, aside: 0, keys: [] },
+} as const satisfies Record<string, Doing>;
+export type Deed = keyof typeof DEEDS;
+export const DEED_IDS = Object.keys(DEEDS) as Deed[];
+export const doing = (how: Deed): Doing => DEEDS[how];
+
+export type Reach = { at: [number, number, number]; turn: [number, number, number]; grip: Grip; /** How far what it holds is tipped over ahead (radians). */ over: number; /** Is it in the hand? */ shows: boolean };
+/** Never past the next key, and never stopping dead at one it goes on through. */
+const curve = (t: number, before: number, a: number, b: number, after: number, spans: [number, number, number]) => {
+  const [w0, w, w1] = spans, m = (b - a) / w, m0 = w0 ? (a - before) / w0 : 0, m1 = w1 ? (after - b) / w1 : 0, mean = (p: number, q: number) => (p * q > 0 ? (2 * p * q) / (p + q) : 0), va = mean(m0, m), vb = mean(m, m1), s = t * t, c = s * t;
+  return a * (2 * c - 3 * s + 1) + b * (3 * s - 2 * c) + w * (va * (c - 2 * s + t) + vb * (c - s));
+};
+/** The hand, this far through (0 to 1). It comes from out of sight and ends out of sight. */
+export function reachAt(how: Deed, k: number): Reach {
+  const d = doing(how), into = d.shows && d.shows[1] > 0.9, keys: Key[] = [AWAY, ...d.keys, into ? PACK : [1, ...AWAY.slice(1)] as Key], t = Math.min(1, Math.max(0, k)), i = Math.max(1, keys.findIndex((q) => q[0] >= t)), a = keys[i - 1], b = keys[i], p = keys[i - 2] ?? a, n = keys[i + 1] ?? b, u = (t - a[0]) / (b[0] - a[0]);
+  const v = (j: number) => curve(u, (p[j] ?? 0) as number, (a[j] ?? 0) as number, (b[j] ?? 0) as number, (n[j] ?? 0) as number, [a[0] - p[0], b[0] - a[0], n[0] - b[0]]);
+  return { at: [v(1), v(2), v(3)], turn: [v(4), v(5), v(6)], grip: (u > 0.5 ? b : a)[7], over: v(8), shows: !!d.shows && t >= d.shows[0] && t <= d.shows[1] };
+}
+/** How much of the body is in it: 0 as it begins and ends. */
+export const muchAt = (k: number) => { const e = (v: number) => { const x = Math.min(1, Math.max(0, v)); return x * x * (3 - 2 * x); }; return e(k * 6) * e((1 - k) * 5); };
+/** Three blows on a trunk: which one this is, how far through it, and null between them. */
+export function blowsAt(k: number, times = 3): { n: number; k: number } { const t = Math.min(0.9999, Math.max(0, k)) * times; return { n: Math.floor(t), k: t % 1 }; }
+
+/** What the hand does for what it says you can do. The first that fits counts. */
+const WORDS: [RegExp, Deed, ItemId?][] = [
+  [/^fill .*bottles? (at the tap|from the tank)/, 'fill', 'bottle'], [/^fill (a bottle|your bottle|\d+ bottles)/, 'dip', 'bottle'], [/^fill your can/, 'fill', 'gascan'], [/^drink\b/, 'sip'], [/^pour/, 'pour', 'gas'], [/^pull the cord/, 'cord'], [/^put a branch on/, 'put', 'branch'],
+  [/^gather branches/, 'yank'], [/^pull plant fiber/, 'yank'], [/^pick berries/, 'pluck'], [/^cut it up/, 'chop'], [/^help/, 'help'], [/^water\b/, 'pour', 'water'], [/^plant\b/, 'sow'], [/^pick the/, 'yank'],
+  [/^open the door/, 'push'], [/^shut the door/, 'pull'], [/^(turn|unlock|lock|fit|loosen|tighten)\b/, 'turn'], [/^flush|^switch|^talk|^ask|^sleep|^save|^get in|^cast|^change|^tell/, 'press'], [/^(lift the lid|look in the tank|open the hood|raise)/, 'lift'], [/^(put the lid|shut the hood|push|shut)/, 'push'],
+  [/^(open|pull|swing|drop)/, 'pull'], [/^(put|lay|set|give|hang)/, 'put'], [/^(take|pick|lift|grab|roll)/, 'take'],
+];
+/** `say`: as it stands in the hint, with or without the key before it. */
+export function deedFor(say: string): { how: Deed; item?: ItemId } {
+  const s = say.replace(/^.*?\bto (?=[a-z])/, ''), one = WORDS.find(([w]) => w.test(s)) ?? WORDS.find(([w]) => w.test(say));
+  return one ? { how: one[1], ...(one[2] ? { item: one[2] } : {}) } : { how: 'press' };
+}
+
+/** What there is more of than before, or else what there is less of: that is what is in the hand. */
+export function changed(before: { id: ItemId; n: number }[], after: { id: ItemId; n: number }[]): ItemId | undefined {
+  const sum = (all: { id: ItemId; n: number }[]) => { const m = new Map<ItemId, number>(); for (const { id, n } of all) m.set(id, (m.get(id) ?? 0) + n); return m; }, a = sum(before), b = sum(after);
+  return [...b].find(([id, n]) => n > (a.get(id) ?? 0))?.[0] ?? [...a].find(([id, n]) => n > (b.get(id) ?? 0))?.[0];
+}

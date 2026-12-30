@@ -52,7 +52,18 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
   - The flashlight is in the left hand with the pistol and the blades, and strapped to the barrel of the shotgun. The hand puts it away to reload, eat, search or climb, and the light stays on.
   - Bodies others see do all of it too.
   - Rules in `player/meal.ts`, how things sit in the hand in `gun/props.ts`, tests in `tests/meal.test.ts`. The items themselves are in `hud/things.ts`, shared with the small pictures.
-- [ ] **New hands and arms. Built Dec 29, 2026, on `melee-moves`:** Chris: "those hands still look terrible", and asked for an arm that is connected properly.
+- [ ] **Hands that do things. Built Dec 29, 2026, on `main`:** Chris: "I need actions", loot moves for the left hand, body moves for every action, and guns placed on the screen the way big shooters place them.
+  - The left hand does what you do: press, push or pull a door, turn a tap, lift a lid, take, put down, go through pockets, search a drawer, pick berries, pull branches, fill a bottle, drink from your palm, pour, pull a cord, sow, help up. What you got is in the hand as it comes back.
+  - Bodies others see, and your companion, do the same: they kneel, bend and reach, and the gun goes down to the hip meanwhile.
+  - Felled trunks are cut up with three blows of the hatchet, held in both hands. So is the swing at a tree. Without a hatchet you pull it apart by hand.
+  - Filling, pouring and the cord take a moment now. They used to be done at once.
+  - Guns sit lower and more to the right, and lean a little into a step to the side.
+  - **Every thing has an anchor:** its real size, and where the palm goes on it. The fingers and the thumb close until they touch. One of a thing, not the whole bundle: one stick, not five. Rules in `player/anchors.ts`.
+  - **Not in the hand, because it is too big or floppy (Chris: "some items don't need to be in the player's hand"):** generator, logs, planks, bedroll, fishing rod, clothes, truck parts and old handguns. They go straight to the pack, and the empty hand shows the move.
+  - Food is opened: the bottle without its cap, cans with their hole or lid, crackers out of the box, trout on a stick, stew in a bowl.
+  - Moves in `player/deeds.ts`, tests in `tests/deeds.test.ts`.
+  - Not yet: two hands for big things, hands on the fishing rod. Not tried: two players watching each other do it, and a controller.
+- [ ] **New hands and arms. Built Dec 29, 2026:** Chris: "those hands still look terrible", and asked for an arm that is connected properly.
   - The arm is one piece now, from the cuff over the elbow to the shoulder (`gun/arm.ts`). It was five loose parts that only touched. The glove bends into the sleeve at the wrist.
   - Leather work gloves with seams, stitches, creases and a palm patch, painted by `tools/assets/glove.py` for the hand model we already had.
   - With the guns the wrists bent 57 to 96 degrees. Now 34 to 44. The shotgun is held anew with both hands.
@@ -249,7 +260,7 @@ Asked for by Chris, Dec 28, 2026. H.18 and H.19 are built, the rest is not start
 - [ ] Chris has played it
 
 ### [ ] H.31 Hitting things feels right (Chris, Dec 29, 2026). Comes before the rest of H.30
-From [the free-first handoff](handoffs/UD_FREE_FIRST_ASSET_ANIMATION_HANDOFF.md). Built on `melee-moves`, about 85%.
+From [the free-first handoff](handoffs/UD_FREE_FIRST_ASSET_ANIMATION_HANDOFF.md). On `main`, about 87%.
 - **Built:** six free recorded blows, on both heroes and the companion, with the whole body in them. In your own view every swing winds up, goes through and comes back. The knife has three hits in turn, the hatchet two.
 - A hit sticks for a moment, and jolts the view the way it was going (not with "reduce motion" on). What is knocked back goes about a metre and reels for 0.75 s.
 - **New: shove.** The hit key with a blade out. It does 6 damage, but always knocks them back.
@@ -264,7 +275,7 @@ From [the free-first handoff](handoffs/UD_FREE_FIRST_ASSET_ANIMATION_HANDOFF.md)
 - [ ] Two players see each other's hits
 
 ### [ ] H.30 The menus and the work feel right (Chris, Dec 29, 2026)
-Chris played the core loop: "it needs to be 100% more polished". One step at a time, each on its own branch.
+Chris played the core loop: "it needs to be 100% more polished". One step at a time, on `main`.
 - [ ] **1. Building,** like Dune, Conan, Satisfactory, Green Hell and Sons of the Forest, but right for this time and place.
   - **Built Dec 29, 2026, and merged:** the hammer opens a build menu like an old lumberyard catalogue: pages, a picture of every piece in every material, what it costs, what you used last. The wheel turns a piece. X switches snapping on and off, with the grid chalked on the ground. Hold the button and drag for a whole row, floor or wall at once, up to 40 pieces.
   - What you put down is only marked out. Your companion builds it from the ground up while you go on, and you can hammer too. Planks and nails come out of your pack, theirs, and your boxes within 30 m. Marked out pieces are kept in the save.

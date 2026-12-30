@@ -27,6 +27,8 @@ export interface Grip {
   pose: Partial<Record<Finger, Vec[]>>;
   cup: number;
   opposeThumb?: boolean;
+  /** The thumb closes round the other side until it touches, or comes down on top. */
+  thumb?: 'round' | 'over';
   /** The index finger stays out along `pose` even when there is a trigger. */
   offTrigger?: boolean;
 }
@@ -75,7 +77,13 @@ export const KNIFE_GRIP: Grip = {
 };
 
 /** Round a can, a bottle or something to eat, the thumb up the near side. */
-export const CAN_GRIP: Grip = { wrap: ['index', 'middle', 'ring', 'pinky'], cup: 0.04, pose: { thumb: [[0.25, 0.7, 0.65], [0.3, 0.35, 0.9], [0.55, 0.15, 0.8]] } };
+export const CAN_GRIP: Grip = { wrap: ['index', 'middle', 'ring', 'pinky'], cup: 0.04, pose: {}, thumb: 'round' };
+
+/** Open, palm up, a little hollow: small things lie in it. */
+export const PALM_GRIP: Grip = { wrap: [], cup: 0.22, pose: { index: [[1, 0.05, 0.12], [0.93, 0, 0.36], [0.8, -0.02, 0.6]], middle: [[1, 0, 0.16], [0.9, 0, 0.42], [0.75, 0, 0.66]], ring: [[1, -0.05, 0.22], [0.86, -0.02, 0.5], [0.68, 0, 0.73]], pinky: [[0.98, -0.12, 0.3], [0.8, -0.05, 0.6], [0.6, 0, 0.8]], thumb: [[0.55, 0.75, 0.3], [0.8, 0.5, 0.35], [0.9, 0.2, 0.4]] } };
+const UNDER: Grip['pose'] = { index: [[1, 0.06, 0.02], [1, 0.03, 0.06], [0.98, 0, 0.2]], middle: [[1, 0, 0.02], [1, 0, 0.07], [0.97, 0, 0.22]], ring: [[1, -0.06, 0.03], [1, -0.03, 0.08], [0.97, 0, 0.24]], pinky: [[0.99, -0.14, 0.05], [0.99, -0.08, 0.1], [0.96, 0, 0.26]] };
+/** The fingers flat under a thing and the thumb down on top of it, however thick it is. */
+export const FLAT_GRIP: Grip = { wrap: [], cup: 0.03, pose: UNDER, thumb: 'over' };
 
 // A hand-made pose, in its parent's space: +x right, +y up, +z back.
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).normalize();
@@ -223,12 +231,12 @@ function touchChain(chain: THREE.Bone[], target: THREE.Vector3, padDirection: TH
 // Solve successive fixed-length phalanges against an oval handle cross-section. The pad
 // clearance is different for each finger; the grip's depth follows its actual geometry.
 function wrapChain(chain: THREE.Bone[], centre: THREE.Vector3, axis: THREE.Vector3, forward: THREE.Vector3,
-  palmNormal: THREE.Vector3, radius: number, depth: number, rig: Rig, /** The middle finger's place along the handle: the others close up to it. */ middle: number): void {
+  palmNormal: THREE.Vector3, radius: number, depth: number, rig: Rig, /** The middle finger's place along the handle: the others close up to it. */ middle: number, /** How far each joint goes on up the handle (m). */ rise = 0): void {
   for (let i = 0; i < chain.length - 1; i++) {
     const from = rig.point(chain[i]);
     const length = rig.point(chain[i + 1]).distanceTo(from);
     const offset = from.clone().sub(centre);
-    const along = middle + (offset.dot(axis) - middle) * (i ? 1 : CLOSE);
+    const along = middle + (offset.dot(axis) - middle) * (i ? 1 : CLOSE) + rise;
     const current = rig.point(chain[i + 1]).sub(from).normalize();
     const start = Math.atan2(offset.dot(palmNormal) / radius, offset.dot(forward) / depth);
     const target = new THREE.Vector3();
@@ -425,6 +433,8 @@ export function loadHand(parent: THREE.Object3D, url: string): Hand {
           radius + FINGER_RADII[finger], depth + FINGER_RADII[finger], rig, rig.point(bones.get(CHAINS.middle[0])!).sub(centre).dot(thumbSide));
         else if (grip.pose[finger]) aimChain(chain, grip.pose[finger]!.map(inHand), rig);
       }
+      if (grip.thumb === 'round') { const chain = CHAINS.thumb.map((name) => bones.get(name)!); wrapChain(chain, centre, thumbSide, forward.clone().negate(), palmNormal, radius + FINGER_RADII.thumb, depth + FINGER_RADII.thumb, rig, rig.point(chain[0]).sub(centre).dot(thumbSide), 0.008); }
+      if (grip.thumb === 'over') touchChain(CHAINS.thumb.map((name) => bones.get(name)!), palmAnchor.clone().addScaledVector(forward, 0.046).addScaledVector(thumbSide, 0.03).addScaledVector(palmNormal, radius * 2 + FINGER_RADII.thumb * 0.9), forward.clone().multiplyScalar(0.8).addScaledVector(thumbSide, -0.25).addScaledVector(palmNormal, -0.45).normalize(), palmNormal, rig);
       if (socket.userData.trigger && !grip.offTrigger) {
         const target = new THREE.Vector3(...socket.userData.trigger).applyQuaternion(toSocket.clone().invert()).add(palmAnchor);
         touchChain(index, target, palmNormal, palmNormal.clone().negate(), rig);

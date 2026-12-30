@@ -9,7 +9,7 @@ export const MEALS: Partial<Record<ItemId, Meal>> = {
   water: { way: 'tip', long: 0.23 }, soda: { way: 'tip', long: 0.122, fizz: true }, beer: { way: 'tip', long: 0.122, fizz: true }, beans: { way: 'tip', long: 0.11 },
   jerky: { way: 'bite', long: 0.15 }, candy: { way: 'bite', long: 0.13 }, crackers: { way: 'bite', long: 0.15, crisp: true }, cooked: { way: 'bite', long: 0.14 },
   corn: { way: 'bite', long: 0.18, crisp: true }, carrot: { way: 'bite', long: 0.18, crisp: true, flip: true }, potato: { way: 'bite', long: 0.1, crisp: true }, tomato: { way: 'bite', long: 0.075 },
-  berries: { way: 'bite', long: 0.05 }, grilled: { way: 'bite', long: 0.24, crisp: true }, stew: { way: 'bite', long: 0.14 },
+  berries: { way: 'bite', long: 0.05 }, grilled: { way: 'bite', long: 0.24, crisp: true }, stew: { way: 'tip', long: 0.14 },
   onion: { way: 'bite', long: 0.085, crisp: true }, lettuce: { way: 'bite', long: 0.11, crisp: true }, strawberry: { way: 'bite', long: 0.05 },
 };
 /** What your hands do with this. */
@@ -29,8 +29,8 @@ export function motion(way: Meal['way'], k: number): { up: number; over: number;
 export const mouthful = (way: Meal['way'], from: number, to: number) => TIMES[way].some((t) => t > from && t <= to);
 
 /** Where the flashlight is: in the left hand, strapped to a gun that needs both hands, or out of sight while that hand is busy. */
-export function lightIn(s: Pick<PlayerState, 'light' | 'gun' | 'use' | 'reload' | 'climbing' | 'down' | 'prone' | 'speed'>): 'hand' | 'gun' | null {
+export function lightIn(s: Pick<PlayerState, 'light' | 'gun' | 'use' | 'deed' | 'reload' | 'climbing' | 'down' | 'prone' | 'speed'>): 'hand' | 'gun' | null {
   if (!s.light || s.down || s.climbing !== null) return null;
   if (s.gun === 'shotgun') return 'gun';
-  return s.use || s.reload !== null || (s.prone > 0.5 && s.speed > 0.3) ? null : 'hand';
+  return s.use || s.deed || s.reload !== null || (s.prone > 0.5 && s.speed > 0.3) ? null : 'hand';
 }
