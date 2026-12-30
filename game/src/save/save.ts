@@ -11,6 +11,8 @@ import { WAITING } from '../build/plans';
 import { MANY as BOXES, written, type KeptBox } from '../camp/boxes';
 import type { Fire } from '../camp/camping';
 import { trunksOf, type Trunk } from '../camp/felling';
+import { baitsOf, type Bait } from '../camp/bait';
+import { FIT } from '../life/fit';
 import { dishesOf, recipesOf, type Dish, type RecipeId } from '../camp/recipes';
 import { whoOf, type Who } from '../friend/duo';
 import { FIRST, keptOf, type Kept } from '../friend/companion';
@@ -31,14 +33,14 @@ export type Save = {
   v: 1; /** How hard this playthrough is. */ level: LevelId; /** Bags you dropped when you died. */ bags: Bag[]; /** Game hours since midnight before the first day. */ hours: number; /** Where you slept: you start here, and wake up here. */ home: Spot;
   health: number; food: number; water: number; energy: number; pack: Stack[]; held: HeldId; ammo: Record<GunId, number>; /** Saved since there is a pump shotgun to be found. */ pump?: true; /** What is on your weapons. None in saves from before there was anything to put on them. */ fitted?: Fitted;
   /** In the order the garden has them. */ beds: { wet: number; crop: CropId | null; grown: number }[];
-  rolls: Roll[]; /** Campfires of your own. */ fires: Fire[]; /** What is cooking over a fire here. None in saves from before you could. */ dishes?: Dish[]; /** Trees you cut down that still lie there. None in saves from before they stayed. */ trunks?: Trunk[]; /** Places looked through, and what was left there. */ looked: Record<string, Stack[]>; /** Trees and bushes picked, and the hour they have more. */ picked: Record<string, number>;
+  rolls: Roll[]; /** Campfires of your own. */ fires: Fire[]; /** What is cooking over a fire here. None in saves from before you could. */ dishes?: Dish[]; /** Trees you cut down that still lie there. None in saves from before they stayed. */ /** Poisoned bait you laid out, and how much of it is left. */ baits?: Bait[]; trunks?: Trunk[]; /** Places looked through, and what was left there. */ looked: Record<string, Stack[]>; /** Trees and bushes picked, and the hour they have more. */ picked: Record<string, number>;
   /** Every El Cajon: where it stands and what is in its bed. */ cars: Car[]; /** Animals you laid down somewhere. */ laid: Laid[]; /** Your companion: where they are, how they are, and what you told them. */ friend: Kept; /** Which of the two you play. */ who: Who; /** Doors and windows of the houses made of the kit that are not as they were. */ houses: Worn; /** Doors you left another way than they were: is it open? */ doors: Record<string, boolean>; /** Boards, glass and broken doors. Empty in saves from before there were any. */ ways: Record<string, KeptWay>; /** The last big night you got through. */ stood: number; /** How many hordes you have cleared. */ tier: number; /** Houses of yours, and what you keep there. */ homes: KeptHomes; /** What you built, piece by piece. */ built: number[][]; /** Marked out, but not built yet. */ plans: number[][]; /** Your storage boxes, and what is in them. */ boxes: KeptBox[]; /** Furniture and whatever else you put somewhere. */ things: KeptThing[]; /** Hours you are still rested. */ rested: number; /** Hours of what else a good meal does. */ goods?: { full: number; warm: number; strong: number }; /** The recipes you know, once you have found one. */ recipes?: RecipeId[];
-  /** Percent left in your phone. */ phone: number; /** Hours of being sick to go. */ sick: number; /** The goals you have reached. */ done: GoalId[]; /** How many hordes you got through alive. */ hordes: number;
+  /** Percent left in your phone. */ phone: number; /** Hours of being sick to go. */ sick: number; /** How fit you are, 0 to 100. */ fit: number; /** The goals you have reached. */ done: GoalId[]; /** How many hordes you got through alive. */ hordes: number;
   /** The generator, and the place it is in. None in saves from before there was one: then it is where a new game has it. */ power?: Generator & { place: PlaceId };
   /** Where you are. */ place: PlaceId; /** The places you have been in and left, as you left them. */ away: Partial<Record<PlaceId, Left>>; /** You have only just come in by the road: here, in this one of the cars or on foot. */ at?: Spot & { car: number | null; mate: boolean; /** You did not come by the road: the game kept itself, before a horde or after it. Whether the truck was running. */ stay?: 'running' | 'still' };
 };
 /** What stays behind when you go to another place. `hours`: when you left. `home`: where you would wake up there, if anywhere. */
-export type Left = Pick<Save, 'hours' | 'bags' | 'beds' | 'rolls' | 'fires' | 'dishes' | 'trunks' | 'looked' | 'picked' | 'cars' | 'laid' | 'doors' | 'ways' | 'homes' | 'built' | 'plans' | 'houses' | 'boxes' | 'things'> & { home: Spot | null };
+export type Left = Pick<Save, 'hours' | 'bags' | 'beds' | 'rolls' | 'fires' | 'dishes' | 'trunks' | 'baits' | 'looked' | 'picked' | 'cars' | 'laid' | 'doors' | 'ways' | 'homes' | 'built' | 'plans' | 'houses' | 'boxes' | 'things'> & { home: Spot | null };
 /** `box`: what is in the glovebox. `wired`: you have started it without its key once, so it is quick from now on. */
 export type Car = Pose & Rig & { bed: Stowed[]; box: Stack[]; wired: boolean };
 /** What lies on a roof rack. */
@@ -74,7 +76,7 @@ const localOf = (s: Loose, place: PlaceId) => ({
   beds: list(s.beds).map((b) => { const { wet, crop, grown } = bag(b), c = has(CROPS, crop) ? crop : null; return { wet: num(wet, 0, 0, 1), crop: c, grown: c ? num(grown, 0, 0, CROPS[c].ripe) : 0 }; }),
   rolls: list(s.rolls).flatMap((r): Roll[] => { const p = spot(r), y = bag(r).y; return p && typeof y === 'number' && Number.isFinite(y) ? [{ ...p, y, ...(bag(r).cans === true ? { cans: true } : {}) }] : []; }),
   fires: list(s.fires).slice(0, 20).flatMap((f) => { const p = spot(f), { y, until } = bag(f); return p && [y, until].every((n) => typeof n === 'number' && Number.isFinite(n)) ? [{ x: p.x, y: y as number, z: p.z, until: until as number }] : []; }),
-  ...((all) => (all.length ? { dishes: all } : {}))(dishesOf(s.dishes)), ...((all) => (all.length ? { trunks: all } : {}))(trunksOf(s.trunks)),
+  ...((all) => (all.length ? { dishes: all } : {}))(dishesOf(s.dishes)), ...((all) => (all.length ? { trunks: all } : {}))(trunksOf(s.trunks)), ...((all) => (all.length ? { baits: all } : {}))(baitsOf(s.baits)),
   looked: Object.fromEntries(Object.entries(bag(s.looked)).map(([k, v]) => [k, stacks(v)])),
   picked: Object.fromEntries(Object.entries(bag(s.picked)).filter((e): e is [string, number] => typeof e[1] === 'number' && Number.isFinite(e[1]))),
   doors: Object.fromEntries(Object.entries(bag(s.doors)).filter((e): e is [string, boolean] => typeof e[1] === 'boolean')),
@@ -98,7 +100,7 @@ export function restore(kept: unknown): Save | null {
     level: levelOf(s.level), hours: s.hours, home, health: num(s.health, 100, 1, 100), food: num(s.food, 80, 0, 100), water: num(s.water, 80, 0, 100), energy: num(s.energy, 100, 0, 100),
     pack: [...stacks(s.pack), ...looseOf(s.fitted)], held: HELD_IDS.includes(s.held as HeldId) ? (s.held as HeldId) : 'pistol',
     ammo: Object.fromEntries(GUN_IDS.map((g) => [g, Math.floor(num(ammo[g], 0, 0, gunWith(g, fitted[g]).magazine))])) as Record<GunId, number>, ...(s.pump === true ? { pump: true as const } : {}), ...(Object.keys(fitted).length ? { fitted } : {}),
-    phone: batteryOf(s.phone), sick: num(s.sick, 0, 0, 24), rested: num(s.rested, 0, 0, 48), ...(s.goods ? { goods: { full: num(bag(s.goods).full, 0, 0, 48), warm: num(bag(s.goods).warm, 0, 0, 48), strong: num(bag(s.goods).strong, 0, 0, 48) } } : {}), ...(Array.isArray(s.recipes) ? { recipes: recipesOf(s.recipes) } : {}), done: doneOf(s.done), hordes: Math.floor(num(s.hordes, num(s.stood, 0, 0, 1e6) / 5, 0, 1e6)), stood, tier: Math.floor(num(s.tier, tierOf(stood), 0, 1e6)), who: whoOf(s.who), friend: keptOf(s.friend, FIRST, HALF),
+    phone: batteryOf(s.phone), sick: num(s.sick, 0, 0, 24), fit: num(s.fit, FIT, 0, 100), rested: num(s.rested, 0, 0, 48), ...(s.goods ? { goods: { full: num(bag(s.goods).full, 0, 0, 48), warm: num(bag(s.goods).warm, 0, 0, 48), strong: num(bag(s.goods).strong, 0, 0, 48) } } : {}), ...(Array.isArray(s.recipes) ? { recipes: recipesOf(s.recipes) } : {}), done: doneOf(s.done), hordes: Math.floor(num(s.hordes, num(s.stood, 0, 0, 1e6) / 5, 0, 1e6)), stood, tier: Math.floor(num(s.tier, tierOf(stood), 0, 1e6)), who: whoOf(s.who), friend: keptOf(s.friend, FIRST, HALF),
   };
 }
 

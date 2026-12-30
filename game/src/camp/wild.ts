@@ -27,7 +27,7 @@ export function on(kind: string, p: Pt): Wild | null {
 export type Growing = { what: Wild; x: number; y: number; z: number; yaw: number; size: number };
 export type Host = Pt & { y: number; kind: string; /** How tall (m), and how thick its trunk is there. */ high: number; r: number };
 /** Where on it, or beside it. `ground`: how high the ground is there. */
-export function spotOn(h: Host, ground: (x: number, z: number) => number): Growing | null {
+export function growsBy(h: Host, ground: (x: number, z: number) => number): Growing | null {
   const what = on(h.kind, h); if (!what) return null; const a = roll(h, 2) * Math.PI * 2, size = 0.85 + 0.35 * roll(h, 3), x = Math.cos(a), z = Math.sin(a);
   if (what === 'nettle' || what === 'baneberry') { const d = h.r + 1.1, at = { x: h.x + x * d, z: h.z + z * d }; return { what, ...at, y: ground(at.x, at.z), yaw: a, size }; }
   if (what === 'oyster' && h.kind === 'snag') { const up = 0.55 + 0.7 * roll(h, 4); return { what, x: h.x + x * h.r * 0.94, z: h.z + z * h.r * 0.94, y: h.y + up, yaw: Math.atan2(x, z), size }; }
