@@ -1889,7 +1889,7 @@ async function main() {
   const inHome = (p: Pt) => insides.some((s) => homes.has(homeKey(s)) && within({ x: p.x, y: s.floor + 0.5, z: p.z }) === s);
   // the big map is built while the rest is still loading: once you play, it would take your pictures' time
   const mapModel = () => createMapModel(renderer, minimap.picture.model, minimap.picture.ground, TOWNS[HERE]); let early_: ReturnType<typeof mapModel> | null = mapModel(); early_.catch(() => {});
-  const chart = createMapPage($('map'), () => { const made = early_ ?? mapModel(); early_ = null; return made; }, roadEnds(LAND.roads ?? [], LAND.size, GATES[HERE]), () => ({ you: { x: player.x, y: player.y, z: player.z, yaw: player.yaw }, marks: [
+  const chart = createMapPage($('map'), () => { const made = early_ ?? mapModel(); early_ = null; return made; }, roadEnds(LAND.roads ?? [], LAND.size, GATES[HERE]), () => ({ pad: hands.pad ? `${padName('LT', hands.sony)} and ${padName('RT', hands.sony)}` : '', you: { x: player.x, y: player.y, z: player.z, yaw: player.yaw }, marks: [
     ...GATES[HERE].map((g) => ({ x: g.x, y: valley.heightAt(g.x, g.z), z: g.z, what: 'place' as const, name: `To ${TOWNS[g.to].name}` })),
     ...LAND.viewpoints.map((v) => ({ x: v.pos.x, y: valley.heightAt(v.pos.x, v.pos.z), z: v.pos.z, what: 'place' as const, name: v.name })),
     ...trucks.filter((t) => t.car.wired).map((t) => ({ x: t.car.x, y: valley.heightAt(t.car.x, t.car.z), z: t.car.z, what: 'truck' as const, name: 'Your truck' })),
