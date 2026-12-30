@@ -14,7 +14,9 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 ### Today: seven hours, and a game to play tonight (Chris, Dec 30, 2026)
 
-**What it is for:** tonight Chris wants to sit down and play: build, run around, shoot the dead, live the loop. No late game. When two things compete, the one he will notice tonight goes first.
+**What it is for:** tonight Chris wants to sit down and play: run around, loot, shoot the dead, live the loop. No late game. When two things compete, the one he will notice tonight goes first.
+
+**What matters now (Chris, Dec 30, 2026, 10:38 AM):** living on the map from day to day. Loot, salvage whatever you need, cook, clean, kill the dead, do what you would normally do, and make better what is already there. **Building and the tower defense are on the back burner:** they stay in and must not break, but nobody works on them now.
 
 He asked for this list so the work can go on without him. It counts as his go: do not wait for him to try the game or to say yes to a step. Work down it in order, and change the State column with every push, so he can see from anywhere how far it is.
 
@@ -26,7 +28,7 @@ He asked for this list so the work can go on without him. It counts as his go: d
 | 2 | Speed | 0:30 | done `[claude]`: the stops at the start are less than half as long, 14 new rows in the speed log |
 | 3 | Weapon parts | 2:00 | done `[claude]`: 26 parts and a Weapons tab |
 | 4 | Roads | 2:45 | waiting |
-| 5 | Buildings that sit in the land | 3:30 | waiting |
+| 5 | Cooking, with real recipes | 3:30 | waiting |
 | 6 | The menus: rounder and more modern | 4:30 | waiting |
 | 7 | Play the loop as Chris will, and fix what is wrong | 5:30 | waiting |
 | 8 | Hand it over | 6:30 | waiting |
@@ -76,7 +78,7 @@ Put the weapon parts live, then go straight on to the roads. **A helper does eve
 
 **4. Roads** (`wip/roads`, M.3). It has never run in the game, so look first: both towns, on foot and in the truck, by day and by night.
 
-**5. Buildings that sit in the land** (`wip/buildings-in-land`, M.3). 8 tests fail. It goes on `main` only when every test passes, every door in both towns can be walked through, and an old save loads with its houses, boards and boxes in place. Otherwise it waits on its branch. This is the one most likely to spoil tonight.
+**5. Cooking, with real recipes** (H.21, H.30 step 2). In place of the buildings in the land, which wait under "If there is time left". The 12 recipes, what can stand in for what, the four buffs and raw to burnt are written and tested (`tests/recipes.test.ts`), and the game does not use them yet. Put them in: at a campfire, a stove and a fire barrel you choose a recipe, see what goes in, what you have and where to find the rest, watch it cook, and take it off before it burns. What a meal does for you is said in plain words. Everything in it comes from looting, hunting, fishing and the garden. The big close-up screen with its pictures comes later. A helper can start on it early.
 
 **6. The menus.** Chris: the start menu and the pause menu are "looking a little boxy". He wants them rounder and more like today's big games, with the feel of Red Dead, Grand Theft Auto, Dune and Conan.
 - The feel, not the thing: no layout, icon, font or picture of theirs (see "Reinvent, do not steal" in RULES.md).
@@ -88,14 +90,16 @@ Put the weapon parts live, then go straight on to the roads. **A helper does eve
 - [ ] Title, pick a hero, and you can move. No error in the console, no long stop
 - [ ] Search a house, find the hammer in the house by the old bridge, take a few things apart for planks and nails
 - [ ] Shoot: pistol, shotgun, aim, reload, knife. The dead see you, come, fall, and can be searched. You are not out of rounds in the first hour
-- [ ] Build a small house from what you found: foundation, walls, window, door, roof, then the stairs, which you learn from your first building. Undo, swap a piece, take one down. Your companion builds what you marked out
+- [ ] Take over a house: clear it, shut and board it, make it yours, sleep there
 - [ ] Move in: bed, lamp, storage box, stove
-- [ ] Eat, drink, light a fire, boil water, cook
+- [ ] Eat, drink, light a fire, boil water, cook three of the recipes from what you found
+- [ ] A whole day of ordinary life: loot, take things apart, hunt or fish, pick or water the garden, cook, come home. Nothing in it is a dead end, and you always know what you could do next
 - [ ] Get through a night in it: they go for the open way first, the door and walls hold or break as they should, you can mend them, and morning comes
 - [ ] Die once. You wake up where you should, and your bag is where you fell
+- [ ] The build menu still opens, and one wall goes up and comes down. No more than that
 - [ ] Save, close the page, open it again: everything is there. A save from before today loads too
 - [ ] One horde, started from the Mods tab
-- [ ] The same start once more with `?gl&tier=low`, up to the first wall you build
+- [ ] The same start once more with `?gl&tier=low`, up to the first house you search
 
 **8. Hand it over.** Tests, build, the full speed run, then look at the live site. Write in the handoff notes, in under 10 lines: what is new, what was left out and why, whether it got faster, and the first three things to try tonight.
 
@@ -104,12 +108,12 @@ Put the weapon parts live, then go straight on to the roads. **A helper does eve
 1. The small faults below.
 2. Guns that feel better (H.1b): a kick of its own for each, brass and hulls that fall, smoke, better hit marks. In code only.
 3. Gun art, ready for Chris: he says it has to be dealt with at some point. Pictures of both guns in the hand, what looks wrong, and a prompt for each. He makes the models. No Meshy credits.
-4. What is left of last night's list: sitting on seats, a crowbar, planters that grow, saving a design (3.7).
+4. Ordinary life: sit on seats, a crowbar for salvage, planters that grow, and the first small piece of cleaning up a house of your own (S.14): bag the junk, sweep, wash a window. No timer, never needed, and you see the difference.
 5. New trees (`wip/trees`, M.2), **on their branch only.** Chris says the woods look great as they are, so new ones do not go on `main` until he has seen both. Fix the thin crowns, the white specks and the green, and take pictures side by side.
 6. Parked cars (`wip/cars`, M.3), on their branch.
-7. Cooking you can watch (H.21, H.30), on a branch of its own.
+7. **Buildings that sit in the land** (`wip/buildings-in-land`, M.3). 8 tests fail. It goes on `main` only when every test passes, every door in both towns can be walked through, and an old save loads with its houses, boards and boxes in place. Otherwise it waits on its branch.
 
-**Not today:** traps and the maze, power, traders, more houses to go into, more towns, playing together.
+**Not today:** anything new for building, traps and the maze, power, traders, more houses to go into, more towns, playing together.
 
 **What only Chris can decide stays open.** Put it under "Waiting on Chris" and go on. He will send the names for the two heroes. Until then Nora and Wes stay as they are.
 
