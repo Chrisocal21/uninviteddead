@@ -28,8 +28,8 @@ He asked for this list so the work can go on without him. It counts as his go: d
 | 2 | Speed | 0:30 | done `[claude]`: the stops at the start are less than half as long, 14 new rows in the speed log |
 | 3 | Weapon parts | 2:00 | done `[claude]`: 26 parts and a Weapons tab |
 | 4 | Roads | 2:45 | done `[claude]`: old asphalt, broken edges, gravel and sidewalks in both towns, and faster than before |
-| 5 | Cooking, with real recipes | 3:30 | working on it `[claude]` |
-| 6 | The menus: rounder and more modern | 4:30 | waiting |
+| 5 | Cooking, with real recipes | 3:30 | done `[claude]`: 12 recipes over a campfire, a wood stove or a fire barrel |
+| 6 | The menus: rounder and more modern | 4:30 | working on it `[claude]` |
 | 7 | Play the loop as Chris will, and fix what is wrong | 5:30 | waiting |
 | 8 | Hand it over | 6:30 | waiting |
 
@@ -84,7 +84,7 @@ Put the weapon parts live, then go straight on to the roads. **A helper does eve
 
 **4. Roads** (M.3). Done and on `main`: worn asphalt with cracks and patches, edges that crumble into the gravel, wheel tracks on the forest roads, and sidewalks of separate slabs with curbs.
 
-**5. Cooking, with real recipes** (H.21, H.30 step 2). In place of the buildings in the land, which wait under "If there is time left". The 12 recipes, what can stand in for what, the four buffs and raw to burnt are written and tested (`tests/recipes.test.ts`), and the game does not use them yet. Put them in: at a campfire, a stove and a fire barrel you choose a recipe, see what goes in, what you have and where to find the rest, watch it cook, and take it off before it burns. What a meal does for you is said in plain words. Everything in it comes from looting, hunting, fishing and the garden. The big close-up screen with its pictures comes later. A helper can start on it early.
+**5. Cooking, with real recipes** (H.21, H.30 step 2). Done and on `main`. At a campfire, a wood stove or a fire barrel you pick a recipe on the Crafting tab, under Cooking: what goes in, what you have, where to find the rest, and what it does for you. Then you see it cook in the pot or the pan, and take it off before it burns. The big close-up screen with its pictures comes later.
 
 **6. The menus.** Chris: the start menu and the pause menu are "looking a little boxy". He wants them rounder and more like today's big games, with the feel of Red Dead, Grand Theft Auto, Dune and Conan.
 - The feel, not the thing: no layout, icon, font or picture of theirs (see "Reinvent, do not steal" in RULES.md).
@@ -386,7 +386,7 @@ Asked for by Chris, Dec 28, 2026. H.18 and H.19 are built, the rest is not start
 - [ ] H.18 Hold a button on the companion for a menu, with the keys listed on the left. Built Dec 28, 2026: orders and how they fight. Their pack, weapon and jobs go in the same menu when they are built.
 - [ ] H.19 Their own pack. Built Dec 28, 2026, merged: eight places, both packs side by side, hand over one or all, choose which blade they fight with, and they bandage themself from it when badly hurt. Tools can be given but do nothing until the jobs (H.14). No guns for them yet
 - [ ] H.20 Meat by the part of the animal, from Open Most Days
-- [ ] H.21 Recipes with a few clear buffs, about 12 to start, with ideas from Cookbookverse
+- [ ] H.21 Recipes with a few clear buffs, about 12 to start, with ideas from Cookbookverse. **Built Dec 30, 2026, waiting for Chris:** 12 recipes. You know six, the other six are on cards in kitchens, about one in every third you search
 
 ### [ ] H.22 The test menu drops things into the world
 - Chris, Dec 28, 2026: a mod menu for testing. Drop any item, material, vehicle or new companion, god mode, and so on. It builds on the Test tab (H.17).
@@ -443,7 +443,7 @@ Asked for by Chris, Dec 28, 2026. H.18 and H.19 are built, the rest is not start
   - **Fishing:** make a rod, cast, wait for the bite, pull it in. Better at dawn and dusk.
   - **Trees:** any tree falls to a hatchet and leaves a stump. Cut it up for logs, and logs into planks.
   - **Berries** on some of the bushes. They are back after two days.
-  - **Cooking:** meat, fish and water at once, or a stew.
+  - **Cooking:** from recipes, one dish on each fire (H.21). Boiling river water does every bottle at once.
   - **Crafting** on the Pack tab: planks, bandages from clothes, a fishing rod.
   - **A purpose:** the Goals tab, 23 goals in 4 chapters. The next one is always at the top left. Each horde you survive lets you carry more (from 16 places up to 24), and the dead of a horde carry twice as much.
 - Rules in `camp/cooking.ts`, `craft.ts`, `felling.ts`, `berries.ts`, `life/fishing.ts` and `goals.ts`. Tests in `tests/survive.test.ts`.
@@ -484,7 +484,7 @@ Chris played the core loop: "it needs to be 100% more polished". One step at a t
     - Files: `build/skins.ts` (materials), `build/stuff.ts` (what things take), `build/studio.ts` (the menu's pictures), `build/buildView.ts` (drawing). Tests in `tests/newpieces.test.ts`. The lists in `skins.ts` and `KINDS` in `pieces.ts` are saved by number: only ever add at the end.
   - Not yet: moving a finished piece a little, saving a whole layout (3.7), a flat porch roof that meets the eaves.
 - [ ] **2. Cooking,** the one that matters most: "it holds the key to all things within this game". A recipe book, and a cooking screen where you see the food cook close up. More recipes with clear buffs (H.21), and meat by the part (H.20).
-  - **Started Dec 29, 2026, on `cooking`:** 12 recipes, what can stand in for what, four buffs, and how food goes from raw to burnt. Tests in `tests/recipes.test.ts`. The game does not use them yet.
+  - **Built Dec 30, 2026, waiting for Chris:** the recipe book is the second page of the Crafting tab. Up to four portions at once. A pot hangs under a tripod, a pan stands on a grate, and the food in it goes from raw to brown to black while a small bar says when to take it off. Too late gives you a scorched or a burnt meal. A good one does something for hours, and the words stand next to food and water: Full (no hunger), Rested (you run longer), Warm (you heal sooner and twice as fast), Strong (your blows land harder). It goes on while you walk off, and burns if you sleep. Rules in `camp/recipes.ts`, tests in `tests/recipes.test.ts`, drawing in `camp/cookingView.ts`, the page in `menu/cooking.ts`.
   - Duet's `claude/small-fixes` is joined into this branch. Chris still has to do the F9 check.
 - [ ] **3. Crafting by hand:** a menu that feels like making something with your hands, not a list.
   - **First part built Dec 29, 2026, on `cooking`:** a Crafting tab of its own (K), with pictures and what each thing takes against what you have. It used to be a row of buttons under the pack. Laying the parts out by hand waits for the new look.

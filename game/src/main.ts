@@ -1918,7 +1918,7 @@ async function main() {
     const mine = fireBy([...fires, ...stoves()], player), camp = campAt('campfire', player), now = land.clock.hours, lit_ = mine && burns(mine, now) ? mine : null, at = lit_ ?? (camp && { x: camp.x, y: valley.heightAt(camp.x, camp.z), z: camp.z }), there = dishAt(dishes, at), name = lit_ && 'id' in lit_ ? furn((lit_ as unknown as Placed).id).name.toLowerCase() : 'campfire';
     return { pack, known: recipes_, fire: at && name, busy: there && DISHES[there.id].name, cook: (id, n) => {
       const spot = at && !lit_ && camp ? (() => { const p = camp.parts.find((q) => q.what === (DISHES[id].where === 'pot' ? 'cooking_pot' : 'frying_pan') && Math.hypot(q.x, q.z) < 0.3), s = p && inCamp(camp, p.x, p.z), w = p && p.what === 'frying_pan' ? camp.yaw + p.yaw : null; return { ...at, ...(s ?? {}), ...(s && w !== null ? { x: s.x + ROUND * Math.cos(w), z: s.z - ROUND * Math.sin(w) } : {}) }; })() : at, d = spot && putOn(spot, id, n, pack); if (!d) return 'Something is missing';
-      if (!lit_ && camp) { lit.set(camp, Math.max(lit.get(camp) ?? 0, now + 1)); camps.burn(camp, true); } dishes.push(d); dished(); letGo(); enter(); say2(`${DISHES[id].name} is on the ${name}. Take it off when it is done`); return '';
+      if (!lit_ && camp) { lit.set(camp, Math.max(lit.get(camp) ?? 0, now + 1)); camps.burn(camp, true); } dishes.push(d); dished(); letGo(); enter(); say2(`On the ${name}: ${DISHES[id].name.toLowerCase()}. Take it off when it is done`); return '';
     } };
   }) }]);
   menu.fill('craft', halves);

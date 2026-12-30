@@ -30,7 +30,7 @@ The 10 things that matter most, in order.
 | Placing things | 14 house pieces and 89 things for the home, moved with all that is in them, with undo (Dec 30, 2026) | The Long Dark, VEIN: move what is there | Sit and lie on them, save a design (part 6) |
 | Fixing a mistake | Take down, turn, copy, rows up to 10, change a piece where it stands, undo and redo (Dec 30, 2026). No nudge | Satisfactory: nudge by 1 m or 0.5 m, take down 50 at once | Nudge (3.5) |
 | Using things | Fridge, sink, toilet, taps and chests open. You cannot sit or lie on furniture | VEIN: nearly all of it works | Sit, lie, switch, wind up |
-| Cooking | The fire works. 12 recipes and 4 effects are written and tested, not in the game | Valheim: an effect you feel for minutes | H.21, H.30 step 2 |
+| Cooking | 12 recipes over any fire, raw to burnt, and 4 effects you feel for hours | Valheim: an effect you feel for minutes | H.21, H.30 step 2 |
 | A home | Shut the doors and sleep there: yours. 30 shared places | Valheim: a nicer home gives a longer effect | "Home feeling" (part 5) |
 | Cleaning up | None. Taking over a town house is planned (3.0d) | Forza Horizon 6, The Long Dark | Ruin to home (part 5) |
 | Sharing builds | None. Each piece is already saved as a short row of numbers | Forza: number codes. Dune: copy a whole base | A text code (part 6) |
@@ -428,7 +428,7 @@ It starts with the core loop, as Chris wants. Numbers are the tracker's own. "Ne
 
 | Step | Fits in | Done looks like this for the player | Needs first |
 |---|---|---|---|
-| 1. Cooking goes live | H.21, H.30 | You see the food brown, take it off in time, and feel what it does for you | Nothing, the rules are done |
+| 1. Cooking goes live: **done Dec 30, 2026** | H.21, H.30 | You see the food brown, take it off in time, and feel what it does for you | Later: the close-up screen |
 | 2. Sit, lie, switch | H.30 (3b) | You sit on any sofa, chair or bench, eat there, and an hour passes if you like | The moves exist |
 | 3. The move tool | new H.33 | You carry the bed to the window, with undo. It is there when you load again | Same things drawn together |
 | 4. Trader, first version | 5.8, M.4 | You find the back door, point at a thing on a shelf and swap two trout for it | 1. Better with the shop insides |
