@@ -225,6 +225,17 @@ body:has(#cover.paused) > :is(#place, #hint) { visibility: hidden; }
 #cover.paused :is(#craft, #arms) .handbook li { border-color: var(--pause-edge); }
 #cover.paused :is(#craft, #arms) .handbook li.short b { color: #ffb29b; }
 #cover.paused :is(#craft, #arms) .handbook li.ok b { color: #c6d8a8; }
+/* The Crafting tab has two pages: what you make by hand, and the recipe book. */
+#craft .halves { display: flex; gap: .5em; margin: 0 0 .8em; }
+#cover.paused #craft .halves button { width: auto; min-width: 8em; margin: 0; padding: .5em 1.1em; text-align: center; color: var(--pause-ink); background: #141b17; border: 1px solid var(--pause-edge); border-radius: 3px; }
+#cover.paused #craft .halves button.on { color: #21190e; background: var(--pause-accent); font-weight: 700; }
+#cover.paused #craft .handbook .unknown i, #cover.paused #craft .handbook i.unknown { filter: brightness(0) opacity(.5); }
+#cover.paused #craft .handbook .tile.unknown span { color: var(--pause-muted); font-style: italic; }
+#cover.paused #craft .cook li small { display: block; color: var(--pause-muted); }
+#cover.paused #craft .cook .good li { display: block; }
+#cover.paused #craft .cook .many { display: flex; align-items: center; justify-content: space-between; gap: .6em; margin-top: .8em; }
+#cover.paused #craft .cook .many button { width: auto; margin: 0; padding: .35em .9em; border: 1px solid var(--pause-edge); border-radius: 3px; background: #1e241f; color: var(--pause-ink); }
+#cover.paused #craft .cook .many button:disabled { opacity: .45; }
 #cover.paused :is(#craft, #arms) .handbook .go { border-radius: 3px; background: var(--pause-accent); color: #21190e; }
 #cover.paused :is(#craft, #arms) .handbook .go:not(:disabled):hover { background: #f8d49e; }
 #cover.paused :is(#craft, #arms) .handbook .go:disabled { border: 1px solid var(--pause-edge); background: #1e241f; color: #bdbeb5; opacity: 1; cursor: default; }
