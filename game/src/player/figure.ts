@@ -35,6 +35,8 @@ const AIMED: Record<HeldId, V3> = { pistol: [0.5, 0.02, 0.1], shotgun: [0.5, 0.0
 const ease = (v: number) => { const k = Math.min(1, Math.max(0, v)); return k * k * (3 - 2 * k); };
 
 /** These play through and stop. */
+/** In a car: how far they lean back (rad), how far apart their feet are, how far under their hips the floor is, and how far ahead their feet are (m). */
+const SEATED = { back: -0.5, feet: 0.13, floor: -0.175, reach: 0.74 };
 const ONCE = new Set<Clip>(['point', 'block', 'hit', 'pick', 'vault', 'look']);
 const BACK: Bone[] = ['Spine', 'Spine1', 'Spine2', 'Neck', 'Head'], ARM = { left: ['LeftArm', 'LeftForeArm', 'LeftHand'], right: ['RightArm', 'RightForeArm', 'RightHand'] } as Record<'left' | 'right', Bone[]>;
 
@@ -333,6 +335,7 @@ export class Figure {
   }
 
   /** Sitting in a truck, where it is drawn: the hips at `seat` in its own metres, hands on the knees, looking about a little. `wheel`: driving, with both hands on it, turned this far. */
+  /** `seat`: where their hips go, just above the cushion. They lean back a little, with their feet on the floor. */
   sit(truck: THREE.Object3D, seat: THREE.Vector3, dt: number, wheel: { at: THREE.Object3D; turned: number } | null = null) {
     const { rig, object } = this, out = new THREE.Vector3(), q = new THREE.Quaternion(), dir = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).normalize().applyQuaternion(truck.quaternion), at = (x: number, y: number, z: number) => truck.localToWorld(new THREE.Vector3(seat.x + x, seat.y + y, seat.z + z));
     this.over = null; Object.assign(this.share, { back: 0, legs: 0, left: 0, right: 0, fist: 0 }); this.mover.bare();
@@ -341,10 +344,10 @@ export class Figure {
     object.position.copy(at(0, -seat.y, 0)); object.quaternion.copy(truck.quaternion).multiply(q.setFromAxisAngle(UP, Math.PI)); object.updateMatrixWorld(true);
     rig.bones.Hips.position.copy(rig.bones.Hips.parent!.worldToLocal(at(0, 0, 0)));
     const left = dir(1, 0, 0), up = dir(0, 1, 0), tip = (k: Parameters<Rig['turn']>[0], axis: THREE.Vector3, angle: number) => { rig.fresh(k); rig.turn(k, q.setFromAxisAngle(axis, angle)); rig.fresh(k); };
-    tip('Hips', left, -0.22); tip('Spine1', left, 0.1 + 0.015 * Math.sin(this.time * 1.6)); tip('Neck', left, 0.08);
+    tip('Hips', left, SEATED.back); tip('Spine1', left, 0.09 + 0.015 * Math.sin(this.time * 1.6)); tip('Neck', left, 0.3);
     tip('Head', up, wheel ? 0.5 * wheel.turned : 0.5 * Math.sin(this.time * 0.31) * Math.sin(this.time * 0.13)); object.updateMatrixWorld(true);
     for (const [S, k] of [['Left', 1], ['Right', -1]] as const) {
-      rig.reach(`${S}UpLeg`, `${S}Leg`, `${S}Foot`, at(k * 0.13, -0.33, 0.68), dir(k * 0.12, 1, 0.5)); rig.point(`${S}Foot`, `${S}ToeBase`, dir(k * 0.15, -0.1, 1));
+      rig.reach(`${S}UpLeg`, `${S}Leg`, `${S}Foot`, at(k * SEATED.feet, SEATED.floor + 0.1, SEATED.reach), dir(k * 0.22, 1, 0.35)); rig.point(`${S}Foot`, `${S}ToeBase`, dir(k * 0.15, 0.1, 1));
       const a = wheel ? Math.max(-0.7, Math.min(0.7, wheel.turned * 2)) : 0, hand = wheel ? wheel.at.getWorldPosition(new THREE.Vector3()).add(dir(k * Math.cos(a), k * -Math.sin(a) + 0.15, -0.12).multiplyScalar(0.165)).addScaledVector(dir(0, -0.2, -1), 0.07) : at(k * 0.13, 0.1, 0.3);
       rig.reach(`${S}Arm`, `${S}ForeArm`, `${S}Hand`, hand, out.copy(dir(k * 0.8, -0.6, -0.5))); rig.point(`${S}Hand`, `${S}HandMiddle4`, wheel ? dir(-k * 0.35, 0.25, 1) : dir(-k * 0.1, -0.5, 1));
     }

@@ -3,6 +3,9 @@ import { SIZE, onCar, type Pose } from '../car/car';
 import { MELEE, MELEE_IDS, type MeleeId, type Swing } from '../gun/rules';
 import { ITEMS, Pack, item, type ItemId, type Stack } from '../loot/loot';
 import type { Pt } from '../land/valley/types';
+import { Easy, Gaze, bodyTo } from './easy';
+import { TALK_IDS, type Talks } from './heart';
+import type { Feeling } from './mood';
 import { Post, STANCES, type Stance } from './post';
 import type { Task } from './tasks';
 import { tripOf, wantOf, type Trip, type Want } from './trips';
@@ -16,7 +19,7 @@ export const MANNER: Record<Manner, { say: string; told: string; /** How near on
   aggressive: { say: 'go after any dead nearby', told: 'will go after any dead nearby', sees: 20, leash: 26, hunting: false },
 };
 /** What is kept in a save. `met`: you have asked them along. */
-export type Kept = { x: number; z: number; yaw: number; health: number; order: Order; manner: Manner; met: boolean; /** What they carry, and which of it they fight with. */ pack: Stack[]; weapon: MeleeId; /** Away looking for supplies. */ trip: Trip | null; /** What they last looked for and came back without. */ missed?: Want; /** Where they keep to while they come along. Not there: close by you. */ stance?: Stance };
+export type Kept = { x: number; z: number; yaw: number; health: number; order: Order; manner: Manner; met: boolean; /** What they carry, and which of it they fight with. */ pack: Stack[]; weapon: MeleeId; /** Away looking for supplies. */ trip: Trip | null; /** What they last looked for and came back without. */ missed?: Want; /** Where they keep to while they come along. Not there: as they like. */ stance?: Stance; /** How much they talk, if not now and then. */ talks?: Talks };
 /** Places in their pack: fewer than yours. */
 export const THEIRS = 8;
 /** At the side of the road near where you wake up, until you ask. */
@@ -30,16 +33,18 @@ export const LOST = 42, TREK = 3.8, TURNS_UP = 24;
 const REST = 0.55, CALM = 8;
 /** How far off they still go for one you pointed out (m), and how long they stand still for you when you turn to them (s). */
 const SENT = 45, TALK = 5;
+/** The dead after you this near, and until this long after (s): they are at your back then, wherever they were. */
+const COVERS = 22, WARY = 5;
 /** They see to a wound under this much health, once nothing has hurt them for this long (s). */
 const HURTS = 55, SAFE = 4;
 export const UP = 50;
 
 export type Foe = { x: number; z: number; hunts: boolean };
 export type Sense<F extends Foe> = {
-  me: Pt; you: Pt & { yaw: number; speed: number; running: boolean; crouched: boolean; down: boolean };
-  foes: F[]; /** Is there a straight way to it? */ clear(f: F): boolean; /** Somewhere to go and search, or on their way out. `reach`: near enough (m). */ job?: (Pt & { reach: number; at: Pt }) | null; /** Could they walk straight there and stand there? */ free?(p: Pt): boolean;
+  me: Pt & { yaw?: number }; you: Pt & { yaw: number; speed: number; running: boolean; crouched: boolean; down: boolean };
+  foes: F[]; /** Is there a straight way to it? */ clear(f: F): boolean; /** Somewhere to go and search, or on their way out. `reach`: near enough (m). */ job?: (Pt & { reach: number; at: Pt }) | null; /** Could they walk straight there and stand there? */ free?(p: Pt): boolean; /** Something keeps them where they are while you stand: a fire. */ settled?: boolean;
 };
-export type Act<F> = { to: Pt | null; run: boolean; crouch: boolean; face: Pt | null; /** Where their eyes go while they look out. */ eyes?: Pt | null; /** Their swing lands on it now. */ hit: F | null; /** They used this on a wound. */ used: ItemId | null; /** At the place they were sent to, with their hands free. */ work: boolean };
+export type Act<F> = { to: Pt | null; run: boolean; /** How fast, against a walk, if not at a walk. */ pace?: number; crouch: boolean; face: Pt | null; /** Where their eyes go while they look out. */ eyes?: Pt | null; /** Their swing lands on it now. */ hit: F | null; /** They used this on a wound. */ used: ItemId | null; /** At the place they were sent to, with their hands free. */ work: boolean };
 const far = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.z - b.z);
 /** How far in front of you something is (m). */
 const before = (you: Pt & { yaw: number }, p: Pt) => -(p.x - you.x) * Math.sin(you.yaw) - (p.z - you.z) * Math.cos(you.yaw);
@@ -52,11 +57,11 @@ export class Companion<F extends Foe = Foe> {
   after: F | null = null;
   /** One you told them to go for, whatever else you told them. */ told: F | null = null;
   /** What they do near here. */ task: Task | null = null;
-  /** Where they keep to while they come along. */ stance: Stance; private keeps: Stance = 'close'; private looked = 0; private readonly post = new Post();
-  trip: Trip | null; missed: Want | undefined;
+  /** Where they keep to while they come along. */ stance: Stance; private keeps: Stance = 'close'; private looked = 0; private wary = WARY; private readonly post = new Post(); private readonly easy: Easy; private readonly gaze: Gaze;
+  trip: Trip | null; missed: Want | undefined; /** How much they talk. */ talks: Talks;
   private walking = false; private swung = 0; private swings = 1; private landed = false; private rest = 0; private calm = CALM;
   /** What each blade can do. Theirs may be one you put something on (`gun/parts.ts`). */ can: (id: MeleeId) => Swing = (id) => MELEE[id];
-  constructor(k: Kept) { this.order = k.order; this.manner = k.manner; this.health = k.health; this.met = k.met; this.held = k.weapon; this.trip = k.trip; this.missed = k.missed; this.stance = k.stance ?? 'close'; for (const s of k.pack) this.pack.add(s); }
+  constructor(k: Kept, rnd: () => number = Math.random) { this.easy = new Easy(rnd); this.gaze = new Gaze(rnd); this.order = k.order; this.manner = k.manner; this.health = k.health; this.met = k.met; this.held = k.weapon; this.trip = k.trip; this.missed = k.missed; this.stance = k.stance ?? 'easy'; this.talks = k.talks ?? 'some'; for (const s of k.pack) this.pack.add(s); }
 
   /** What they fight with: what you told them, or the best they have if that is gone. */
   get weapon(): MeleeId { const all = this.pack.blades(); return all.includes(this.held) || !all.length ? this.held : all.reduce((a, b) => (MELEE[b].damage > MELEE[a].damage ? b : a)); }
@@ -67,6 +72,11 @@ export class Companion<F extends Foe = Foe> {
 
   /** 0 to 1 through a swing, or null. */
   get swing(): number | null { return this.swung > 0 ? 1 - this.swung / this.swings : null; }
+
+  /** How they feel. It shows in how they stand about and look round. */
+  set mood(m: Feeling) { this.easy.mood = this.gaze.mood = m; } get mood() { return this.gaze.mood; }
+  /** They cannot get to the spot they were strolling to: where they are will do. */
+  enough() { this.easy.enough(); }
 
   /** The way they would behave if you told them to change. */
   next(): Manner { return MANNERS[(MANNERS.indexOf(this.manner) + 1) % MANNERS.length]; }
@@ -110,15 +120,19 @@ export class Companion<F extends Foe = Foe> {
       const n = Math.sin(you.yaw), c = Math.cos(you.yaw), side = (me.x - you.x) * c - (me.z - you.z) * n >= 0 ? 1 : -1;
       act.to = { x: me.x + (side * c + n * 0.3) * 1.2, z: me.z + (-side * n + c * 0.3) * 1.2 }; act.run = you.running; return act;
     }
-    if (this.order === 'wait' || you.down) { this.walking = false; this.post.reset(); if (gap < 5) act.face = you; return act; }
+    // you came to talk: they turn to you, for as long as anybody would
+    const danger = s.foes.some((f) => f.hunts && far(f, you) < COVERS), stands = this.order === 'wait' || (this.stance === 'close' ? !this.walking : this.stance === 'easy' ? this.easy.stands : this.post.stands), free = s.free ?? (() => true), seen = s.foes.filter((f) => far(f, me) < 40 && s.clear(f));
+    this.looked = this.met && gap < 3.6 && stands && you.speed < 0.6 && before(you, me) > 0.85 * gap && !danger ? this.looked + dt : 0; this.wary = danger ? 0 : this.wary + dt;
+    const talks = this.looked > 0 && this.looked < TALK;
+    if (this.order === 'wait' || you.down) { this.walking = false; this.post.reset(); this.easy.reset(); if (you.down || !this.met) { if (gap < 5) act.face = you; } else if (talks) act.face = you; else { act.eyes = this.gaze.update(dt, me, you, me.yaw === undefined ? 0 : me.yaw + Math.PI, seen, false); act.face = act.eyes && bodyTo(me, act.eyes); } return act; }
     if (this.stance !== 'close' && this.met) {
-      if (this.keeps !== this.stance) { this.keeps = this.stance; this.post.reset(); }
-      this.looked = gap < 3.6 && this.post.stands && you.speed < 0.6 && before(you, me) > 0.85 * gap && !s.foes.some((f) => f.hunts && far(f, you) < 20) ? this.looked + dt : 0;
-      if (this.looked > 0 && this.looked < TALK) { act.face = you; return act; } // you came to talk
-      return Object.assign(act, this.post.update(dt, this.stance, me, you, s.free ?? (() => true)));
+      const how = this.stance === 'easy' && this.wary < WARY ? 'back' : this.stance; // on their own they have your back when it counts
+      if (this.keeps !== how) { this.keeps = how; this.post.reset(); this.easy.reset(); }
+      if (talks) { act.face = you; return act; }
+      return Object.assign(act, how === 'easy' ? this.easy.update(dt, me, you, seen, free, s.settled) : this.post.update(dt, how, me, you, free));
     }
     this.walking = gap > (this.walking ? STOP : START);
-    if (this.walking) { act.to = { x: you.x, z: you.z }; act.run = gap > HURRY || you.running; } else if (gap < 2.6 && you.speed < 0.2) act.face = you;
+    if (this.walking) { act.to = { x: you.x, z: you.z }; act.run = gap > HURRY || you.running; } else if (talks || !this.met) act.face = gap < 2.6 && you.speed < 0.2 ? you : null; else { act.eyes = this.gaze.update(dt, me, you, Math.atan2(me.x - you.x, me.z - you.z), seen, false); act.face = you.speed < 0.2 ? act.eyes && bodyTo(me, act.eyes) : null; }
     return act;
   }
 }
@@ -139,5 +153,5 @@ export function keptOf(v: unknown, first: Kept, within: number): Kept {
   if (x === null || z === null || Math.max(Math.abs(x), Math.abs(z)) >= within) return { ...first };
   const pack = new Pack(THEIRS); if (Array.isArray(s.pack)) for (const k of s.pack.slice(0, 50)) if (k && typeof k === 'object' && Object.hasOwn(ITEMS, k.id) && Number.isFinite(k.n) && k.n >= 1) pack.add({ id: k.id, n: Math.min(999, Math.floor(k.n)) });
   if (!pack.blades().length) { if (pack.full) pack.stacks.pop(); pack.add(first.pack[0]); } // saves from before they had a pack
-  return { x, z, yaw: n('yaw') ?? 0, health: Math.min(100, Math.max(1, n('health') ?? 100)), order: s.order === 'follow' ? 'follow' : 'wait', manner: MANNERS.find((m) => m === s.manner) ?? 'protective', met: s.met === true, pack: pack.stacks, weapon: MELEE_IDS.find((m) => m === s.weapon && pack.count(m)) ?? pack.blades()[0], trip: tripOf(s.trip), ...(wantOf(s.missed) ? { missed: wantOf(s.missed) } : {}), ...(s.stance !== 'close' && STANCES.includes(s.stance as Stance) ? { stance: s.stance as Stance } : {}) };
+  return { x, z, yaw: n('yaw') ?? 0, health: Math.min(100, Math.max(1, n('health') ?? 100)), order: s.order === 'follow' ? 'follow' : 'wait', manner: MANNERS.find((m) => m === s.manner) ?? 'protective', met: s.met === true, pack: pack.stacks, weapon: MELEE_IDS.find((m) => m === s.weapon && pack.count(m)) ?? pack.blades()[0], trip: tripOf(s.trip), ...(wantOf(s.missed) ? { missed: wantOf(s.missed) } : {}), ...(s.stance !== 'easy' && STANCES.includes(s.stance as Stance) ? { stance: s.stance as Stance } : {}), ...(s.talks !== 'some' && TALK_IDS.includes(s.talks as Talks) ? { talks: s.talks as Talks } : {}) };
 }

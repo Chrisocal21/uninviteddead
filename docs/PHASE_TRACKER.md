@@ -106,6 +106,7 @@ Put the weapon parts live, then go straight on to the roads. **A helper does eve
 - [ ] Eat, drink, light a fire, boil water, cook three of the recipes from what you found
 - [ ] A whole day of ordinary life: loot, take things apart, hunt or fish, pick or water the garden, cook, come home. Nothing in it is a dead end, and you always know what you could do next
 - [ ] Get through a night in it: they go for the open way first, the door and walls hold or break as they should, you can mend them, and morning comes
+- [ ] Your companion (H.37, new since about 1:50 PM): beside you on a walk, about you when you stand, indoors, at your back when the dead come, a joke or two, and both of you in the truck
 - [ ] Die once. You wake up where you should, and your bag is where you fell
 - [ ] The build menu still opens, and one wall goes up and comes down. No more than that
 - [ ] Save, close the page, open it again: everything is there. A save from before today loads too
@@ -420,6 +421,35 @@ Asked for by Chris, Dec 28, 2026. H.18 and H.19 are built, the rest is not start
 - One click sorts it, in four different ways: kind, name, amount, weight (Claude's advice, taken by Chris).
 - **Built Dec 29, 2026, and merged:** make one on the Pack tab with 4 planks, 8 nails and a hammer. It stands in front of you, holds 24 kinds of things, and has its label on a paper tag on the front. Up to 32 in each town. Your pack and the box each have the four sort buttons. "Put away what matches" and "Take everything" move a lot at once. An empty box can be taken apart, and you get the planks and nails back. The cupboards of a house of yours work the same way, without a label. Rules in `camp/boxes.ts` and `loot/sort.ts`, tests in `tests/boxes.test.ts`.
 - Not yet: the dead leave boxes alone, boxes are not on the map, and the camps' chests can only be looted.
+
+### [ ] H.37 The companion acts like a person (Chris, Dec 30, 2026, 1:17 to 1:25 PM)
+
+**What Chris wants:** they act like a human player would. They look around, keep some distance, have your back, and do things of their own, but stick by you when it matters. They walk up when they want to talk or give you something. They have feelings and a character: dumb jokes, and serious too. Not somebody who stands there and stares, and not somebody you have to steer with hand signals.
+
+**Why they looked like a mummy:** "Stay close" was what everybody started with. It walked straight at you, stopped 2.3 m off and turned to face you for as long as you stood. The clever ways (lookout, your back) only came on an order.
+
+**First part built Dec 30, 2026, in `main`, waiting for Chris to try it:**
+- **"Walk with me" is how they start now,** in new games and in old saves. Rules in `friend/easy.ts`, tests in `tests/easy.test.ts`.
+  - They walk beside you, about 1.9 m to one side, at your own pace. They jog to catch up, run when you run, and go behind you where it is narrow or when you sneak.
+  - They notice after a moment that you go on. When you stand they stand about, look at the street, the woods, the dead far off and what you look at, and stroll a few steps now and then. They look at you now and then, for a second.
+  - Once the dead come after you they are at your back, without being told.
+  - Come up to them and they turn to you, for about 5 seconds.
+  - Waiting and "Stay close" do not stare any more either. The three other orders stay. The same order twice gives them back their own way.
+- **They walk up to you first** when they are done with something or want to say something, and look at you while they talk.
+- **Feelings** (`friend/mood.ts`): all right, in a good mood, a bit down, tired, on edge, badly shaken. Bites, falls, fights, the night, a horde, a fire and a good morning move them. It shows: on edge they stay nearer, stroll less and keep checking every side. Their page says how they feel.
+- **Words** (`friend/lines.ts`, `friend/heart.ts`): about 115 lines written for this game. Jokes with a pause before the point, small thoughts, worries, and asking after you when you are hurt. Never in a fight, never two at once, and in one sitting every line once before one comes back. On their page: a lot, now and then, or only when it matters.
+  - **Who they are is a stand-in until Chris says:** Wes tells dumb jokes with a straight face and drops them at once when it counts. Nora is dry and sharp, and kind in a hurry. No story in the lines, because this repo is public.
+- **In the truck:** the bench was 24 cm above where their hips were, so they stuck in it up to the stomach, with their feet through the floor. The bench is lower now, and they sit on it, lean back, and have their heads under the roof and their feet on the floor.
+
+**Looked at** with `?gl&tier=low` only: beside you on Main Street, a joke on the screen, their page, and both in the truck. **Still to look at: WebGPU, High, indoors, and a real night.**
+
+**Next, in this order:**
+- [ ] A gesture for giving you something, and taking it
+- [ ] Posture goes with the mood: shoulders up on edge, hands in the pockets, leaning on a wall, wiping the brow, warming their hands. Many of the moves are in the pack already and unused
+- [ ] They use the place: sit on your seats, look out of a window, try a door, look at a shelf
+- [ ] Remarks about what just happened: a missed shot, burnt food, a good find, a door left open, a town they see for the first time
+- [ ] They remember across a save which jokes they told
+- [ ] The garden, hunting and fishing with you (H.27), and a voice one day
 
 ### [ ] H.27 The companion's menu (Chris, Dec 29, 2026)
 - Clicking on them opens a full menu instead of the list at the side: their pack, their health and the rest, with buttons for what they should do.

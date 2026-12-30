@@ -8,6 +8,55 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 30, 2026
 
+### The horde at the window
+
+![Night five. They tear the boards off one by one, and one is already looking in.](2026-12-30/1348-horde-at-the-window.jpg)
+
+Night five. They tear the boards off one by one, and one is already looking in.  
+*1:48 PM, step 7, Show off. File: `docs/pictures/2026-12-30/1348-horde-at-the-window.jpg`*
+
+### Wes takes a break
+
+![Light a fire and Wes sits down beside it.](2026-12-30/1337-wes-by-the-fire.jpg)
+
+Light a fire and Wes sits down beside it.  
+*1:37 PM, step 7. File: `docs/pictures/2026-12-30/1337-wes-by-the-fire.jpg`*
+
+### Berry tea on the boil
+
+![Berries from the woods, water from the river, a pot over the campfire.](2026-12-30/1337-berry-tea.jpg)
+
+Berries from the woods, water from the river, a pot over the campfire.  
+*1:37 PM, step 7, Show off. File: `docs/pictures/2026-12-30/1337-berry-tea.jpg`*
+
+### The map
+
+![Concrete from above, day three. Names no longer run under the menu.](2026-12-30/1329-the-map.jpg)
+
+Concrete from above, day three. Names no longer run under the menu.  
+*1:29 PM, step 7. File: `docs/pictures/2026-12-30/1329-the-map.jpg`*
+
+### Something is in the doorway
+
+![A door left open at night. They found the open way in and left the boarded front door alone.](2026-12-30/1323-in-the-doorway.jpg)
+
+A door left open at night. They found the open way in and left the boarded front door alone.  
+*1:23 PM, step 7, Show off. File: `docs/pictures/2026-12-30/1323-in-the-doorway.jpg`*
+
+### Take it off when it is done
+
+![Pan potatoes on a campfire by the road. Leave them too long and they burn.](2026-12-30/1317-pan-potatoes.jpg)
+
+Pan potatoes on a campfire by the road. Leave them too long and they burn.  
+*1:17 PM, step 7. File: `docs/pictures/2026-12-30/1317-pan-potatoes.jpg`*
+
+### Dinner from the garden
+
+![Potatoes out of a planter behind a house. The cooking page shows what you can make from what you carry.](2026-12-30/1317-cooking-page.jpg)
+
+Potatoes out of a planter behind a house. The cooking page shows what you can make from what you carry.  
+*1:17 PM, step 7. File: `docs/pictures/2026-12-30/1317-cooking-page.jpg`*
+
 ### Wes in the kitchen
 
 ![The first house is ours now. Wes stands by the back door in the morning.](2026-12-30/1310-wes-in-the-kitchen.jpg)

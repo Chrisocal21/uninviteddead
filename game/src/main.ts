@@ -80,6 +80,8 @@ import { clockText } from './life/needs';
 import { HEROES, other, whoOf, type Who } from './friend/duo';
 import { FIRST, MANNER, MANNERS } from './friend/companion';
 import { createFriend, type Chore as Search } from './friend/friend';
+import { Heart, TALKS, TALK_IDS, reads } from './friend/heart';
+import { FEELS } from './friend/mood';
 import { STANCE, STANCES, type Stance as Keeps } from './friend/post';
 import { Lookout, spotted } from './friend/lookout';
 import { GATHERS, SLIM, TASKS, enough as plenty, type Task } from './friend/tasks';
@@ -185,7 +187,7 @@ const RAISE = 0.22, EARLY = 0.3, LEAN = 0.42;
 /** How much narrower the view is with the gun at your eye (degrees), and how near a wall has to be for you to lower it (m). */
 const ZOOM = 16, CLOSE = 1.05;
 /** The driver's eyes, and with your head down at the wires; how long getting in and out takes (s); a knock harder than this hurts (m/s). */
-const SEAT = new Vector3(0.415, 1.47, 0.08), BENT = new Vector3(0.415, 1.03, 0.17), WIRED = new Vector3(0.415, 0.915, 0.6), HIPS = new Vector3(0.42, 0.74, -0.06), EASE = 0.75, HARD = 8;
+const SEAT = new Vector3(0.415, 1.47, 0.08), BENT = new Vector3(0.415, 1.03, 0.17), WIRED = new Vector3(0.415, 0.915, 0.6), HIPS = new Vector3(0.42, 0.845, -0.03), EASE = 0.75, HARD = 8;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $<HTMLCanvasElement>('view'), cover = $('cover'), say = $('say'), place = $('place'), dot = $('dot'), work_ = $('work'), hurt = $('hurt'), walk = $<HTMLButtonElement>('walk'), graphics = $<HTMLSelectElement>('graphics');
 const ask = new URLSearchParams(location.search), tuner = await createTuner(ask.get('tier'), ask.has('gl')), { tier } = tuner;
@@ -651,7 +653,7 @@ async function main() {
     mended_ = 0; friend.begin(t); return `${NAME} ${told}`;
   };
   /** Where they keep to while they come along. */
-  const keepTo = (s: Keeps): string => { const { mind } = friend; if (friend.mind.trip) return busyMate(); friend.stop(); mind.order = 'follow'; mind.stance = s; return `${NAME} ${STANCE[s].told}`; };
+  const keepTo = (s: Keeps): string => { const { mind } = friend; if (friend.mind.trip) return busyMate(); friend.stop(); const to = mind.order === 'follow' && mind.stance === s ? 'easy' : s; mind.order = 'follow'; mind.stance = to; return `${NAME} ${STANCE[to].told}`; }; // the same order twice: as they like again
   /** You see to their wound with something of yours. */
   const patchMate = (): string => { const { mind } = friend, r = pack.remedy(100 - mind.health); if (!r) return 'You have nothing for a wound'; if (!withMe()) return `Get closer to ${NAME}`; if (mind.health >= 100) return `${NAME} is not hurt`; pack.take(r); mind.health = Math.min(100, mind.health + item(r).heals!); sounds.scuff(); return `${NAME} is better off. You used: ${ITEMS[r].name}`; };
   /** They hand you what you need: here, or they come over with it. */
@@ -709,7 +711,7 @@ async function main() {
   };
   const openRing = () => {
     const { mind } = friend, tips = advise(lookOver(true)), idea = tips.find((t) => t.deed), out = mind.trip !== null, no = busyMate() || undefined, that = no ? null : thatOne();
-    const keep = (s: Keeps): Order => ({ icon: s, label: STANCE[s].say, about: STANCE[s].about, on: mind.order === 'follow' && mind.stance === s, ...(out ? { no } : {}), act: () => keepTo(s) });
+    const keep = (s: Exclude<Keeps, 'easy'>): Order => ({ icon: s, label: STANCE[s].say, about: STANCE[s].about, on: mind.order === 'follow' && mind.stance === s, ...(out ? { no } : {}), act: () => keepTo(s) });
     const job = (t: Task, icon: Icon): Order => ({ icon, label: TASKS[t].order, about: TASKS[t].about, on: mind.task === t, ...(no ? { no } : {}), act: () => { if (mind.task !== t) return setTo(t); friend.stop(); return `${NAME} stops`; } });
     ring.open([
       out ? { icon: 'come', label: 'Come back now', about: `${NAME} turns round, with what they have so far`, act: order } : idea ? { icon: 'idea', label: idea.label!, about: idea.say, act: () => carryOut(idea.deed!) } : { icon: 'idea', label: 'No idea', about: '', no: 'All is well', act: () => '' },
@@ -769,7 +771,17 @@ async function main() {
     const [n, back] = task === 'wood' ? [theirs.count('hatchet') ? BY_HATCHET : BY_HAND, GROWS] : task === 'fiber' ? [FIBER, GROWS] : [theirs.count('hammer') ? CHIPPED : CHIPS, 2 * GROWS]; if (more(TASKS[task].gives!, n)) picked.set(what as string, land.clock.hours + back); if (Math.hypot(player.x - friend.walker.x, player.z - friend.walker.z) < 14) noise('pick');
   };
   /** They look out for you, bring you what you need badly, and say what is on their mind now and then. */
-  const lookouts = new Lookout<Seen>(), nudge = new Nudge(); let care_ = 0, lent_ = 0;
+  const lookouts = new Lookout<Seen>(), nudge = new Nudge(), inside_ = new Heart(); let care_ = 0, lent_ = 0;
+  /** How they feel, and what they say that is not about the job. */
+  const feelings = (dt: number, foes: Seen[]) => {
+    const { mind, walker: w } = friend; if (!mind.met || friend.trek || asleep || fly) return; const gap = Math.hypot(w.x - player.x, w.z - player.z), hour = land.clock.hour;
+    const s = inside_.update(dt, {
+      who: other(who), talks: mind.talks, hour, night: isNight(hour), indoors: !!shelter({ x: w.x, y: w.y + 0.5, z: w.z }), fire: friend.warm, danger: raid.on || foes.some((f) => f.hunts && Math.min(Math.hypot(f.x - player.x, f.z - player.z), Math.hypot(f.x - w.x, f.z - w.z)) < 28), horde: until(nightOf(land.clock.hours)) === 0 && nightOf(land.clock.hours) > raid.stood, stood: raid.stood,
+      health, down: down > 0, theirs: mind.health, theirsDown: mind.down !== null, drives: ride && friend.aboard ? Math.abs(ride.drive.speed) : null, gap: friend.aboard ? 1 : gap, comes: player.speed < 0.4 && gap < 14 && mind.order === 'follow' && !mind.task,
+      free: talks_ <= 0 && !line && !using.now && !phone.out && !built!.on && !fitting && !place_ && arms.reloading === null,
+    }); mind.mood = inside_.mood.is; if (!s) return; if (s.say === null) { friend.comeUp(); return; }
+    speak(s.say); friend.speaks(reads(s.say) + 0.4);
+  };
   const minding = (dt: number, foes: Seen[]) => {
     const { mind, walker: w } = friend; if (!mind.met || friend.trek || mind.down !== null || down || asleep || fly) return;
     if (!ride && Math.hypot(w.x - player.x, w.z - player.z) < 40) { const t = lookouts.update(dt, player, foes, mind.order === 'wait' ? 'close' : mind.stance, (f) => clear(friend.eye(), { x: f.x, y: f.one.head.y - 0.25, z: f.z })); if (t) speak(t); }
@@ -1528,7 +1540,7 @@ async function main() {
     for (const one of horde.all) { if (!one.here || one.mind.state === 'dead') { seenBy.delete(one); continue; } let s = seenBy.get(one); if (!s) seenBy.set(one, (s = { x: 0, z: 0, hunts: false, one })); s.x = one.walker.x; s.z = one.walker.z; s.hunts = one.mind.state !== 'wander'; foes.push(s); }
     if (r && !friend.aboard && inWay(r.t.car, w.x, w.z, BODY) && rideTops) { const q = rideTops.push(w.x, w.z, BODY, w.y); if (q) Object.assign(w, q); } // pushed aside, never run over
     friend.update(dt, { x: player.x, y: player.y, z: player.z, yaw: player.yaw, speed: r ? Math.abs(r.drive.speed) : player.speed, running: player.running, crouched: r ? 0 : player.crouched, down: down > 0 || fly !== null, eye: you.eye }, foes, r && { car: r.t.car, object: truckViews[trucks.indexOf(r.t)].view.object, still: r.drive.still && r.engine, speed: Math.abs(r.drive.speed) });
-    minding(dt, foes);
+    minding(dt, foes); feelings(dt, foes);
     // driving off without them
     const left = r && Math.abs(r.drive.speed) > 4 && !friend.aboard && !friend.trek && friend.mind.met && friend.mind.order === 'follow';
     left_ = left ? left_ + dt : 0; if (left_ > 0.5 && left_ - dt <= 0.5) say2(`${NAME} is not in the truck. Stop to let them in`);
@@ -1987,11 +1999,12 @@ async function main() {
     const wide = (m: string) => m[0].toUpperCase() + m.slice(1), ideas = low || out ? [] : advise(lookOver(true)), broken = built!.all.some((p) => !p.town && mends(p));
     return {
       name: NAME, picture: `${import.meta.env.BASE_URL}assets/players/${other(who)}.webp`, health: Math.round(mind.health),
-      facts: [['Now', mateDoing(mateNow_())], ...(friend.aboard || friend.trek ? [] : [['Where', far < 3 ? 'Right here' : `${far} m away`] as [string, string]]), ['Fights with', MELEE[mind.weapon].name], ['Carries', `${placesIn(mind.pack.stacks)} of ${mind.pack.places} kinds of things`]],
+      facts: [['Now', mateDoing(mateNow_())], ['Feels', FEELS[mind.mood]], ...(friend.aboard || friend.trek ? [] : [['Where', far < 3 ? 'Right here' : `${far} m away`] as [string, string]]), ['Fights with', MELEE[mind.weapon].name], ['Carries', `${placesIn(mind.pack.stacks)} of ${mind.pack.places} kinds of things`]],
       thoughts: ideas.map((t) => ({ say: t.say, ...(t.deed ? { label: t.label, act: () => carryOut(t.deed!) } : {}) })),
       rows: low ? [] : out ? [{ name: 'On the road', about: `Out looking for ${mind.trip!.want ? named(mind.trip!.want) : 'anything useful'}. Called back early, they bring what they have so far.`, acts: [{ label: 'Come back now', act: order }] }] : [
         { name: 'Where', about: mind.order === 'wait' ? 'Stands where you left them, and comes when you call.' : `${STANCE[mind.stance].about}.`, acts: [...STANCES.map((s) => ({ label: STANCE[s].say, on: mind.order === 'follow' && mind.stance === s, act: () => keepTo(s) })), { label: 'Wait here', on: mind.order === 'wait', act: () => (mind.order === 'wait' ? `${NAME} already waits` : friend.trek || friend.aboard ? busyMate() : (friend.stop(), order())) }] },
         { name: 'With the dead', about: { passive: 'Keeps out of it, whatever comes.', protective: 'Goes for the ones that are after you two.', aggressive: 'Goes for any they see, even one that has not noticed you.' }[mind.manner], acts: MANNERS.map((m) => ({ label: wide(MANNER[m].say), on: mind.manner === m, act: () => { mind.manner = m; return `${NAME} ${MANNER[m].told}`; } })) },
+        { name: 'Talk', about: 'Jokes, worries, and what is on their mind. Never in a fight.', acts: TALK_IDS.map((t) => ({ label: TALKS[t].say, on: mind.talks === t, act: () => { mind.talks = t; return `${NAME} ${TALKS[t].told}`; } })) },
         { name: 'Go and get', about: 'Away for some hours. What they find they bring to you.', acts: [...KINDS.map((w) => ({ label: WANTS[w].name, act: () => goOut(w) })), { label: 'Anything useful', act: () => goOut() }] },
         { name: 'Near here', about: mind.task ? `${TASKS[mind.task].doing}.` : 'As much as they can carry in one go, and then straight to you.', acts: (['search', ...GATHERS, 'strip', ...(broken ? ['mend' as const] : [])] as Task[]).map((t) => ({ label: TASKS[t].say, on: mind.task === t, act: () => { if (mind.task !== t) return setTo(t); friend.stop(); return `${NAME} stops`; } })) },
         ...(blades.length > 1 ? [{ name: 'Fights with', about: 'Whatever you put in their pack to fight with.', acts: blades.map((b) => ({ label: MELEE[b].name, on: mind.weapon === b, act: () => (mind.wield(b) ? `${NAME} has the ${MELEE[b].name.toLowerCase()} ready` : `${NAME} is in the middle of a swing`) })) }] : []),
@@ -2174,7 +2187,7 @@ async function main() {
   cover.classList.add('ready');
   bar.done();
   menu.ready(saved?.hours ?? null, CAME !== undefined && !CAME.stay);
-  if (import.meta.env.DEV) Object.assign(window, { ud: { rack, refit, benchHere, props: props_, apartAt, phone, album, notes, setCharge: (n: number) => { charge = n; }, charge: () => charge, power, larder, fridges_: roomOf_, lookedAt: looked, nameOf_: called, insides_: () => rooms, modelFor, plumbing, gassing, setPower, rodView, did, done: done_, felling, fallen: downed_, stumps, hew, berries, line: () => line, castOut, pullIn, atWater, inWater, dishes, recipes: recipes_, needs_: needs, openCook, hordes: () => hordes, storeys, kitHomes, furniture, boxes, makeBox, boxesDrawn, menu, built, building, builds, does, serve, double, camps, unlid, look4: search, torch, flash, fires, camping, makeFire, makeCans, makeRoll, bedroll, homes, mine_, bags, raidOf: () => raid, level: () => level, playAs, ways, waysIn, waysDrawn, raid, banged, changed, within, danger, tools, atWay, doors, swingDoor, tuner, pace, film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getOut, ride: () => ride, outside, swapView, dust, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = heroes[who](groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, fly: () => fly, takeOff, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
+  if (import.meta.env.DEV) Object.assign(window, { ud: { heart: inside_, rack, refit, benchHere, props: props_, apartAt, phone, album, notes, setCharge: (n: number) => { charge = n; }, charge: () => charge, power, larder, fridges_: roomOf_, lookedAt: looked, nameOf_: called, insides_: () => rooms, modelFor, plumbing, gassing, setPower, rodView, did, done: done_, felling, fallen: downed_, stumps, hew, berries, line: () => line, castOut, pullIn, atWater, inWater, dishes, recipes: recipes_, needs_: needs, openCook, hordes: () => hordes, storeys, kitHomes, furniture, boxes, makeBox, boxesDrawn, menu, built, building, builds, does, serve, double, camps, unlid, look4: search, torch, flash, fires, camping, makeFire, makeCans, makeRoll, bedroll, homes, mine_, bags, raidOf: () => raid, level: () => level, playAs, ways, waysIn, waysDrawn, raid, banged, changed, within, danger, tools, atWay, doors, swingDoor, tuner, pace, film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getOut, ride: () => ride, outside, swapView, dust, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = heroes[who](groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, fly: () => fly, takeOff, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
   const rest = leftovers = land.compileRest().then(() => chart.ready()); await rest; if (leftovers === rest) leftovers = null;
 }
 
