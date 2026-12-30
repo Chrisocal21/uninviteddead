@@ -28,14 +28,17 @@ export const LAMPS = 8;
 /** `far`: how far it reaches (m). `color`: how bright in red, green and blue. */
 export type LampLight = { x: number; y: number; z: number; far: number; color: readonly [number, number, number] };
 const lampSpots = Array.from({ length: LAMPS }, () => new Vector4(0, 0, 0, 1)), lampLooks = Array.from({ length: LAMPS }, () => new Vector4()), lampAt = uniformArray(lampSpots, 'vec4'), lampLook = uniformArray(lampLooks, 'vec4'), lampsLit = uniform(0, 'int');
+/** How much the other lamps can add to the brightest one on a surface: eight in a room are bright, not white. */
+const MORE = 1.6;
 /** What the lamps near by throw on a surface. A little of it gets round to what faces half away, as it does in a room with light walls. */
 const lamplight = Fn(() => {
-  const sum = vec3(0).toVar();
+  const sum = vec3(0).toVar(), most = vec3(0).toVar();
   Loop({ start: int(0), end: lampsLit as unknown as Node<'int'>, type: 'int', condition: '<' }, ({ i }: { i: Node<'int'> }) => {
     const l = lampAt.element(i) as unknown as Node<'vec4'>, to = l.xyz.sub(positionWorld).toVar(), d2 = dot(to, to).toVar(), near = float(1).sub(d2.div(l.w.mul(l.w))).toVar();
-    If(near.greaterThan(0), () => { sum.addAssign((lampLook.element(i) as unknown as Node<'vec4'>).xyz.mul(clamp(dot(normalWorld, to).div(d2.sqrt().add(0.02)).mul(0.84).add(0.16), 0, 1)).mul(near.mul(near)).div(d2.add(0.4))); });
+    If(near.greaterThan(0), () => { const got = (lampLook.element(i) as unknown as Node<'vec4'>).xyz.mul(clamp(dot(normalWorld, to).div(d2.sqrt().add(0.02)).mul(0.84).add(0.16), 0, 1)).mul(near.mul(near)).div(d2.add(0.4)).toVar(); sum.addAssign(got); most.assign(max(most, got)); });
   });
-  return sum;
+  const rest = sum.sub(most).toVar();
+  return most.add(rest.div(max(max(rest.x, rest.y), rest.z).div(MORE).add(1)));
 });
 
 /** The hemisphere light, with rooms. */
