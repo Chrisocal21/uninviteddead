@@ -12,8 +12,8 @@ export function over(t: number): number {
   const k = t / FALLS; if (k <= 0) return 0; if (k < 1) return k ** 2.6;
   const b = (t - FALLS) / 0.5; return b < 1 ? 1 - 0.025 * Math.sin(b * Math.PI) : 1;
 }
-/** Is somebody at `p` under a tree that came down from `at` towards `dir` (a unit)? */
-export const under = (at: Pt, dir: Pt, high: number, p: Pt, wide = 1.1) => { const x = p.x - at.x, z = p.z - at.z, along = x * dir.x + z * dir.z; return along > 0.4 && along < high && Math.abs(x * dir.z - z * dir.x) < wide; };
+/** Is somebody at `p` under a tree that came down from `at` towards `dir` (a unit)? `from`: how far along it that starts (m), below 0 behind the stump. */
+export const under = (at: Pt, dir: Pt, high: number, p: Pt, wide = 1.1, from = 0.4) => { const x = p.x - at.x, z = p.z - at.z, along = x * dir.x + z * dir.z; return along > from && along < high && Math.abs(x * dir.z - z * dir.x) < wide; };
 const at = (p: Pt) => `${p.x.toFixed(1)},${p.z.toFixed(1)}`;
 /** What it is called in a save, among the places that have been picked. */
 export const treeKey = (p: Pt) => `tree:${at(p)}`, stumpKey = (p: Pt) => `stump:${at(p)}`;

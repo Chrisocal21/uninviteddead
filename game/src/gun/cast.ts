@@ -2,8 +2,8 @@
 import type { Pt } from '../land/valley/types';
 
 export type Vec = { x: number; y: number; z: number };
-export type Solid = { points: Pt[]; y0: number; y1: number; wood?: boolean };
-export type Hit = { distance: number; at: Vec; /** Which way the surface faces. */ normal: Vec; what: 'wall' | 'wood' | 'ground' };
+export type Solid = { points: Pt[]; y0: number; y1: number; wood?: boolean; /** A shot leaves no mark on it: it drives off, and it has windows this box has not. */ clean?: boolean };
+export type Hit = { distance: number; at: Vec; /** Which way the surface faces. */ normal: Vec; what: 'wall' | 'wood' | 'ground'; clean?: boolean };
 export type World = {
   solids: Solid[];
   heightAt(x: number, z: number, feet: number): number;
@@ -34,8 +34,8 @@ function filed(all: Solid[]): Files {
 
 /** `d` is one metre long. */
 export function cast(o: Vec, d: Vec, range: number, w: World): Hit | null {
-  let best = range, normal: Vec | null = null, what: Hit['what'] = 'wall';
-  const flat = Math.hypot(d.x, d.z), take = (t: number, n: Vec, kind: Hit['what']) => { if (t >= 0 && t < best) { best = t; normal = n; what = kind; } };
+  let best = range, normal: Vec | null = null, what: Hit['what'] = 'wall', clean = false as boolean;
+  const flat = Math.hypot(d.x, d.z), take = (t: number, n: Vec, kind: Hit['what']) => { if (t >= 0 && t < best) { best = t; normal = n; what = kind; clean = false; } };
   if (flat > 1e-6) {
     let first = -1; // of two at the same spot, the one listed first counts
     const meet = (n: number) => {
@@ -49,7 +49,7 @@ export function cast(o: Vec, d: Vec, range: number, w: World): Hit | null {
       const y = o.y + d.y * t;
       if (y < s.y0 || y > s.y1) continue;
       const L = Math.hypot(ex, ez), k = Math.sign(over) || 1; // facing back at the gun
-      best = t; first = n; normal = { x: (-ez / L) * k, y: 0, z: (ex / L) * k }; what = s.wood ? 'wood' : 'wall';
+      best = t; first = n; normal = { x: (-ez / L) * k, y: 0, z: (ex / L) * k }; what = s.wood ? 'wood' : 'wall'; clean = !!s.clean;
       }
     };
     if (w.solids.length <= FEW) for (let n = 0; n < w.solids.length; n++) meet(n);
@@ -82,7 +82,7 @@ export function cast(o: Vec, d: Vec, range: number, w: World): Hit | null {
     take(hi, { x: nx / L, y: (2 * e) / L, z: nz / L }, 'ground');
     break;
   }
-  return normal && { distance: best, at: { x: o.x + d.x * best, y: o.y + d.y * best, z: o.z + d.z * best }, normal, what };
+  return normal && { distance: best, at: { x: o.x + d.x * best, y: o.y + d.y * best, z: o.z + d.z * best }, normal, what, ...(clean && { clean }) };
 }
 
 /** `d` turned a little off its line, evenly spread over a cone `spread` wide each way. */

@@ -73,7 +73,7 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
     const tab = started && to ? heads.get(to) : undefined;
     if (tab) page.setAttribute('role', 'tabpanel'); else page.removeAttribute('role');
     page.setAttribute('aria-labelledby', tab?.id ?? title.id);
-    if (!to) { if (focus) buttons.get((was ?? 'play') as Item)?.focus(); return; }
+    if (!to) { if (focus) (buttons.get(was as Item) ?? button('play')).focus(); return; } // the page to choose who you are has no line of its own
     title.textContent = PAGES[to]; page.scrollTop = 0;
     if (started) {
       if (strip.scrollWidth > strip.clientWidth) tab?.scrollIntoView({ block: 'nearest', inline: 'nearest' });

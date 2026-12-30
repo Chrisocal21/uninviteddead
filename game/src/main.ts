@@ -353,7 +353,7 @@ async function main() {
   const redoor = () => { roomLight.changed(); const now: Solid[] = [...doors.filter((o) => !o.open).map(slabOf), ...ways.flatMap(solidsOf)]; shutDoors = walls(now.map((s) => s.points)); world.solids = [...world.solids.filter((s) => !slabs_.has(s)), ...now]; slabs_ = new Set(now); };
   redoor();
   /** Again after one moves, or its tailgate does. */
-  const restand = () => { const now = trucks.filter((t) => t !== ride?.t).flatMap((t) => { t.seat = sits(t.car, floorAt); return carSolids(t.car, t.seat, t.opened); }); truckTops = climbs(now); world.solids = [...world.solids.filter((s) => !own_.has(s)), ...now]; own_ = new Set(now); };
+  const restand = () => { const now = trucks.filter((t) => t !== ride?.t).flatMap((t) => { t.seat = sits(t.car, floorAt); return carSolids(t.car, t.seat, t.opened).map((s) => ({ ...s, clean: true })); }); truckTops = climbs(now); world.solids = [...world.solids.filter((s) => !own_.has(s)), ...now]; own_ = new Set(now); };
   /** The truck you are sitting in. `wiring`: until it runs. `turned`: where you look from the seat. */
   type Truck = (typeof trucks)[number];
   type Ride = { t: Truck; drive: Drive; engine: boolean; wiring: Wiring | null; turned: { yaw: number; pitch: number }; /** How far your head is down at the wires, 0 to 1. */ bent: number; /** Until the door shuts, and how long the keys are still shown for (s). */ door: number; shown: number; /** How far off it is heard now (m). */ loud: number; fright: number };
@@ -489,8 +489,8 @@ async function main() {
   /** Until when you are heard hammering. */
   let hammered = 0;
   /** With the hammer: what it is for is done at the end. */
-  /** Kneeling over it with a knife, point up in the fist, for a moment. Anything else you do breaks it off. */
-  const carveUp = (act: () => void) => { const mine = pack.blades(), knife = mine.find((b) => b === arms.id) ?? mine.find((b) => b !== 'hatchet') ?? mine[0]; if (arms.reloading !== null) return 'Not while you reload'; arms.id = arms.id === 'hatchet' ? mine.find((b) => b !== 'hatchet') ?? 'hatchet' : knife; bed_ = null; place_ = null; chore_ = { hint: '', act }; using.start('cut'); sounds.cut(); return ''; };
+  /** Kneeling over it with a knife, point up in the fist, for a moment; then back to what you held. Anything else you do breaks it off. */
+  const carveUp = (act: () => void) => { const was = arms.id, mine = pack.blades(), knife = mine.find((b) => b === arms.id) ?? mine.find((b) => b !== 'hatchet') ?? mine[0]; if (arms.reloading !== null) return 'Not while you reload'; arms.id = arms.id === 'hatchet' ? mine.find((b) => b !== 'hatchet') ?? 'hatchet' : knife; bed_ = null; place_ = null; chore_ = { hint: '', act: () => { arms.id = was; act(); } }; using.start('cut'); sounds.cut(); return ''; };
   const hammering = (act: () => void) => { bed_ = null; place_ = null; chore_ = { hint: '', act }; using.start('board'); };
   /** The door or window you are looking at from near enough. */
   const atWay = (): Offer | null => {
@@ -1057,8 +1057,8 @@ async function main() {
     const d: Down = { x: t.x, y, z: t.z, r: t.r, dir, high: got.height, t: 0, flat, logs: logsIn(t.r, got.height), branches: 4, object: got.object!, landed: false }; felling.lay(d); downed_.push(d); felling.update(downed_);
     stumps.push({ x: t.x, y, z: t.z, r: t.r }); felling.stumps(stumps); sounds.crack(1); setTimeout(() => sounds.crack(0.7), 420); return d;
   };
-  /** The one lying next to you. */
-  const trunkBy = () => downed_.find((d) => d.landed && under(d, d.dir, Math.min(d.high, 22), player, 1.7) && Math.abs(player.y - valley.heightAt(player.x, player.z)) < 1.2) ?? null;
+  /** The one lying next to you, also from behind its stump, where you stood to cut it. */
+  const trunkBy = () => downed_.find((d) => d.landed && under(d, d.dir, Math.min(d.high, 22), player, 1.7, -1.6) && Math.abs(player.y - valley.heightAt(player.x, player.z)) < 1.2) ?? null;
   const cutUp = (d: Down) => {
     const logs = d.logs - pack.add({ id: 'log', n: d.logs }), more = d.branches ? d.branches - pack.add({ id: 'branch', n: d.branches }) : 0; d.logs -= logs; d.branches -= more; sounds.crack(0.5);
     if (!logs && !more) return say2('Your pack is full'); if (!d.logs) takeDown(d);
@@ -1906,7 +1906,7 @@ async function main() {
   const inHome = (p: Pt) => insides.some((s) => homes.has(homeKey(s)) && within({ x: p.x, y: s.floor + 0.5, z: p.z }) === s);
   // the big map is built while the rest is still loading: once you play, it would take your pictures' time
   const mapModel = () => createMapModel(renderer, minimap.picture.model, minimap.picture.ground, TOWNS[HERE]); let early_: ReturnType<typeof mapModel> | null = mapModel(); early_.catch(() => {});
-  const chart = createMapPage($('map'), () => { const made = early_ ?? mapModel(); early_ = null; return made; }, roadEnds(LAND.roads ?? [], LAND.size, GATES[HERE]), () => ({ you: { x: player.x, y: player.y, z: player.z, yaw: player.yaw }, marks: [
+  const chart = createMapPage($('map'), () => { const made = early_ ?? mapModel(); early_ = null; return made; }, roadEnds(LAND.roads ?? [], LAND.size, GATES[HERE]), () => ({ pad: hands.pad ? `${padName('LT', hands.sony)} and ${padName('RT', hands.sony)}` : '', you: { x: player.x, y: player.y, z: player.z, yaw: player.yaw }, marks: [
     ...GATES[HERE].map((g) => ({ x: g.x, y: valley.heightAt(g.x, g.z), z: g.z, what: 'place' as const, name: `To ${TOWNS[g.to].name}` })),
     ...LAND.viewpoints.map((v) => ({ x: v.pos.x, y: valley.heightAt(v.pos.x, v.pos.z), z: v.pos.z, what: 'place' as const, name: v.name })),
     ...trucks.filter((t) => t.car.wired).map((t) => ({ x: t.car.x, y: valley.heightAt(t.car.x, t.car.z), z: t.car.z, what: 'truck' as const, name: 'Your truck' })),

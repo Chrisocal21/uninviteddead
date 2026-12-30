@@ -37,6 +37,7 @@ describe('cutting down a tree', () => {
   it('takes longer for a thicker one, which has more wood', () => { expect(chops(0.15)).toBeLessThan(chops(0.33)); expect(chops(2)).toBe(20); expect(logsIn(0.33, 20)).toBe(4); expect(logsIn(0.15, 10)).toBe(1); expect(logsIn(2, 58)).toBe(10); });
   it('comes down slowly at first, and lies still in the end', () => { expect(over(0)).toBe(0); expect(over(FALLS / 2)).toBeLessThan(0.3); expect(over(FALLS + 9)).toBe(1); let was = 0; for (let t = 0; t < FALLS; t += 0.1) { expect(over(t)).toBeGreaterThanOrEqual(was); was = over(t); } });
   it('lands on whoever is in its way', () => { const at = { x: 0, z: 0 }, dir = { x: 1, z: 0 }; expect(under(at, dir, 15, { x: 9, z: 0.5 })).toBe(true); expect(under(at, dir, 15, { x: 9, z: 3 })).toBe(false); expect(under(at, dir, 15, { x: -3, z: 0 })).toBe(false); expect(under(at, dir, 15, { x: 16, z: 0 })).toBe(false); });
+  it('can be reached from behind the stump, where you stood to cut it', () => { const at = { x: 0, z: 0 }, dir = { x: 1, z: 0 }; expect(under(at, dir, 15, { x: -1.2, z: 0.2 }, 1.7, -1.6)).toBe(true); expect(under(at, dir, 15, { x: -2, z: 0 }, 1.7, -1.6)).toBe(false); expect(under(at, dir, 15, { x: -1.2, z: 0 })).toBe(false); });
   it('is found again in a save', () => { const a = { x: -12.34, z: 5.06 }, b = { x: 3, z: 4 }, all = felled([treeKey(a), treeKey(b), stumpKey(b), 'wood:1.0,2.0', '4.0,5.0', 'tree:x']); expect(all).toEqual([{ x: -12.3, z: 5.1, clear: false }, { x: 3, z: 4, clear: true }]); });
 });
 describe('fishing', () => {
