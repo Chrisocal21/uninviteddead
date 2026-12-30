@@ -44,15 +44,15 @@ He asked for this list so the work can go on without him. It counts as his go: d
 - Helpers in their own copies are fine, but nothing else runs during a speed run.
 
 **Four quick wins for tonight (Chris, Dec 30, 2026, about 1:30 PM).** Being made in the chat `[claude]`, on `wip/quick-wins`. Leave them alone, go on with 7 and 8.
-- [ ] A tree you felled still lies there when you load the game
-- [ ] The fishing rod is in your hands while you fish
-- [ ] A crowbar for taking things apart
-- [ ] Sit on chairs, sofas and beds, and let an hour pass
+- [x] A tree you felled still lies there when you load the game `[claude]`
+- [x] The fishing rod is in your hands while you fish `[claude]`
+- [x] A crowbar for taking things apart `[claude]`. Wood comes apart in about half the time, with a board more, and the dead do not hear it. It pulls boards off windows as well. The first one is with the tools in a shop or garage other than the workshop
+- [x] Sit on chairs, sofas and beds, and let an hour pass `[claude]`. G to sit, G again for an hour, walk to get up
 
 Each goes on `main` by itself when it is finished and tested. **Start step 8 at 3:00 PM all the same.** What comes in later the chat tests and looks at itself.
 
 **Also from Chris this afternoon, being made in the chat `[claude]`. Leave `game/src/camp/felling.ts` and `game/src/friend/` alone today:**
-- [ ] A felled tree stays until you cut it up, also when you leave and come back. After that a new one grows from the stump, full size after four days in the game. Cut it early and there is less wood in it (2:27 PM)
+- [x] A felled tree stays until you cut it up, also when you leave and come back. After that a new one grows from the stump, full size after four days in the game. Cut it early and there is less wood in it (2:27 PM). `[claude]` Live. The first day there is only the stump. Nothing comes up through a floor, a fire or the truck, and where you dig the stump out nothing grows again. Trees from an older save start growing when it is loaded. Up to 12 trees can lie about at once. Rules in `game/src/camp/felling.ts`, tests in `tests/survive.test.ts`
 - [ ] The two talk about what just happened. No canned jokes: all 24 of the old ones come out. Nora is the older sister and has the brains, Wes the younger brother who knows the woods. He teases, she puts him in his place (2:02 to 2:22 PM)
 - [ ] A memory for each of them: how long a trip took, how a fight went, what they already said. Short quiet talks by the fire that hit the spot, never the same twice, even after 100 days. The game stays quiet most of the time (2:12 PM)
 
@@ -208,7 +208,7 @@ These are estimates of what is built, not of what Chris has approved. Phases 1, 
 | 100% | 5. Colors of a world after an outbreak | "Make this place less bright": low cloud and smoke, haze between the trees, duller greens and blues while blood, brick, fire and skin keep their color, darker nights. The sky drifts between closed and broken cloud from day to day |
 | 85% | 6. Building | "Take ideas from the best building games". Live: 14 pieces drawn anew, 16 wall materials, a menu with pictures of the real materials, changing a piece where it stands, undo (H.30). And 89 things to place: beds, tables, storage, stoves, lamps that light the room, rugs, pictures, fences (H.33). Left: sitting on seats, planters that grow, saving a design |
 | 90% | 7. The companion | Built: keeps a distance on the lookout or covers your back, warns you, fetches by kind, gathers wood, logs, fiber and stones, mends, brings you what you need badly, and says what to do next. A ring of orders on J and a clean page (H.27). Left: garden, hunting and fishing with you, sitting on your seats, a voice |
-| 90% | 8. Take things apart | Built: hold the use key on nearly anything in the rooms and streets and it comes apart into planks, nails, scrap, cloth and parts, a car in three goes. Your companion can do it for you (H.36). Whole houses stay. Left: a crowbar |
+| 90% | 8. Take things apart | Built: hold the use key on nearly anything in the rooms and streets and it comes apart into planks, nails, scrap, cloth and parts, a car in three goes. Your companion can do it for you (H.36). Whole houses stay. A crowbar does wood faster and quietly |
 
 - [ ] Chris has seen each of them
 
@@ -503,7 +503,7 @@ Asked for by Chris, Dec 28, 2026. H.18 and H.19 are built, the rest is not start
   - **Crafting** on the Pack tab: planks, bandages from clothes, a fishing rod.
   - **A purpose:** the Goals tab, 23 goals in 4 chapters. The next one is always at the top left. Each horde you survive lets you carry more (from 16 places up to 24), and the dead of a horde carry twice as much.
 - Rules in `camp/cooking.ts`, `craft.ts`, `felling.ts`, `berries.ts`, `life/fishing.ts` and `goals.ts`. Tests in `tests/survive.test.ts`.
-- Known: a fallen tree you do not cut up stands again when you load the game. Cut trees never grow back. Nails only come from looting and taking wooden things apart. No hands on the fishing rod yet. The trout looks like a pike.
+- Known: nails only come from looting and taking wooden things apart. The trout looks like a pike.
 - [ ] Try it all on a controller
 - [ ] Better models for the stand-ins: prompts in [FURNITURE.md](FURNITURE.md)
 - [ ] Chris has played it
@@ -594,7 +594,7 @@ On `main`, about 90%, waiting for Chris to try it. Chris: it "does not call or d
 - Not with your things in it: search it first, take off what lies on it, and the last cupboard of your own house stays. The buildings stay, with the bank's vault door, the garage lift and the stage.
 - The first wrench and screwdriver are always in the workshop in Concrete.
 - Rules in `game/src/build/strip.ts`, tests in `tests/strip.test.ts`. What it all adds up to is in [BALANCE.md](BALANCE.md): a lot. If parts should be harder to come by, that table is the place to change it.
-- Next: a crowbar as a tool, and pieces that lie about where a thing came apart.
+- Next: pieces that lie about where a thing came apart.
 
 ### [ ] H.34 Several saves (suggested Dec 29, 2026, not started)
 - Three playthroughs side by side, each with a photo, its day and its level. The save there is now becomes the first one.
