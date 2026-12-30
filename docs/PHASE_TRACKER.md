@@ -43,6 +43,14 @@ He asked for this list so the work can go on without him. It counts as his go: d
 - **`main` can be played after every push.** He may stop the work early. If something on `main` turns out broken and is not fixed within 15 minutes, take it out again.
 - Helpers in their own copies are fine, but nothing else runs during a speed run.
 
+**Four quick wins for tonight (Chris, Dec 30, 2026, about 1:30 PM).** Being made in the chat `[claude]`, on `wip/quick-wins`. Leave them alone, go on with 7 and 8.
+- [ ] A tree you felled still lies there when you load the game
+- [ ] The fishing rod is in your hands while you fish
+- [ ] A crowbar for taking things apart
+- [ ] Sit on chairs, sofas and beds, and let an hour pass
+
+Each goes on `main` by itself when it is finished and tested. What is not in by 3:00 PM waits for tomorrow. **Do the speed run and the last look of step 8 after that,** so they count for what he plays tonight.
+
 **Extra task from Chris, Dec 30, 2026, 9:41 AM: pictures to show somebody.** State: done `[claude]`, 12:20 PM
 
 He wants a few screenshots of the game itself today. Give this to a helper in its own copy, as soon as no speed run is going. The steps go on meanwhile.
@@ -438,7 +446,7 @@ Asked for by Chris, Dec 28, 2026. H.18 and H.19 are built, the rest is not start
 - **They walk up to you first** when they are done with something or want to say something, and look at you while they talk.
 - **Feelings** (`friend/mood.ts`): all right, in a good mood, a bit down, tired, on edge, badly shaken. Bites, falls, fights, the night, a horde, a fire and a good morning move them. It shows: on edge they stay nearer, stroll less and keep checking every side. Their page says how they feel.
 - **Words** (`friend/lines.ts`, `friend/heart.ts`): about 115 lines written for this game. Jokes with a pause before the point, small thoughts, worries, and asking after you when you are hurt. Never in a fight, never two at once, and in one sitting every line once before one comes back. On their page: a lot, now and then, or only when it matters.
-  - **Who they are is a stand-in until Chris says:** Wes tells dumb jokes with a straight face and drops them at once when it counts. Nora is dry and sharp, and kind in a hurry. No story in the lines, because this repo is public.
+  - **Who they are (Chris said yes, Dec 30, 2026, 2:02 PM; the names are still stand-ins):** Wes tells dumb jokes with a straight face and drops them at once when it counts. Nora is dry and sharp, and kind in a hurry. No story in the lines, because this repo is public.
 - **In the truck:** the bench was 24 cm above where their hips were, so they stuck in it up to the stomach, with their feet through the floor. The bench is lower now, and they sit on it, lean back, and have their heads under the roof and their feet on the floor.
 
 **Looked at** with `?gl&tier=low` only: beside you on Main Street, a joke on the screen, their page, and both in the truck. **Still to look at: WebGPU, High, indoors, and a real night.**
