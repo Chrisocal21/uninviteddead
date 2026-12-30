@@ -15,9 +15,9 @@
 | The theatre | ![In the game](pictures/places/theatre-game.jpg) | `pictures/places/theatre-real.jpg` |
 | The River | ![In the game](pictures/places/the-river-game.jpg) | No picture found |
 | The Big River | ![In the game](pictures/places/big-river-game.jpg) | `pictures/places/big-river-real.jpg` |
-| The Bridge, Rockport | ![In the game](pictures/places/rockport-bridge-game.jpg) | No picture found |
-| The Highway, Rockport | ![In the game](pictures/places/rockport-highway-game.jpg) | No picture found |
-| Old Forest, Rockport | ![In the game](pictures/places/old-forest-game.jpg) | `pictures/places/old-forest-real.jpg` |
+| The Bridge, Rockport | Not taken yet | No picture found |
+| The Highway, Rockport | Not taken yet | No picture found |
+| Old Forest, Rockport | Not taken yet | `pictures/places/old-forest-real.jpg` |
 
 When a real picture is in, put it in the table the way the game's are.
 

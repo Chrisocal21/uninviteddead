@@ -8,6 +8,41 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 30, 2026
 
+### The pistol, before and after
+
+![Left: as it was this morning. Right: a smaller slide in dark worn steel. The model on a plain background, not in the game.](2026-12-30/1110-pistol-before-after.jpg)
+
+Left: as it was this morning. Right: a smaller slide in dark worn steel. The model on a plain background, not in the game.  
+*11:10 AM, step 3b, Show off. File: `docs/pictures/2026-12-30/1110-pistol-before-after.jpg`*
+
+### The map
+
+![Concrete on the map, as you open it with M.](2026-12-30/1100-map-concrete.jpg)
+
+Concrete on the map, as you open it with M.  
+*11:00 AM, Show off. File: `docs/pictures/2026-12-30/1100-map-concrete.jpg`*
+
+### The whole territory
+
+![Zoomed out: Concrete and Rockport are open, the places with a dashed line are for later.](2026-12-30/1100-map-territory.jpg)
+
+Zoomed out: Concrete and Rockport are open, the places with a dashed line are for later.  
+*11:00 AM, Show off. File: `docs/pictures/2026-12-30/1100-map-territory.jpg`*
+
+### The theatre and the shops
+
+![The theatre on Main Street with the tavern, the drugstore, the barber and the bakery.](2026-12-30/1100-theatre-and-shops.jpg)
+
+The theatre on Main Street with the tavern, the drugstore, the barber and the bakery.  
+*11:00 AM, Show off. File: `docs/pictures/2026-12-30/1100-theatre-and-shops.jpg`*
+
+### The bridge from the air
+
+![A bridge over the river between the woods, in the evening.](2026-12-30/1100-bridge-from-the-air.jpg)
+
+A bridge over the river between the woods, in the evening.  
+*11:00 AM. File: `docs/pictures/2026-12-30/1100-bridge-from-the-air.jpg`*
+
 ### The new Weapons tab
 
 ![Every part does something better and something worse. You find them or make them.](2026-12-30/1015-weapons-tab.jpg)
