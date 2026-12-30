@@ -40,11 +40,9 @@ export const PARTS: Record<ModId, Part> = {
   tapedMags: { slots: ['magazine'], does: { reload: 0.62, sway: 1.12, aim: 1.1 }, about: 'Two magazines taped together. Pull it out, flip it, push it in.' },
   clothWrap: { slots: ['grip', 'forend'], does: { hip: 0.85, sway: 0.92, reload: 1.08 }, about: 'Strips of an old shirt. It never slips, but it gets in the way when you reload.' },
   rubberSleeve: { slots: ['grip', 'forend'], does: { kick: 0.85, climb: 0.85, swap: 1.15 }, about: 'Cut from a boot. It takes the sting out of it, and it catches on your coat.' },
-  longBarrels: { slots: ['barrels'], bench: true, does: { spread: 0.72, range: 1.4, aim: 1.25, swap: 1.25, sway: 1.1 }, about: 'Nobody sawed these off. The shot stays together, and they are slow to bring round.' },
   slottedBarrels: { slots: ['barrels'], bench: true, does: { kick: 0.75, climb: 0.7, heard: 1.2, flash: 1.5, range: 0.92 }, about: 'Slots near the ends let the blast out upward. It stays down, and it is louder.' },
   handStop: { slots: ['forend'], does: { hip: 0.75, sway: 0.9, swap: 1.12, reload: 1.05 }, about: 'A peg of birch in front of your hand, to pull it in tight.' },
   buttPad: { slots: ['stock'], bench: true, does: { kick: 0.78, climb: 0.9, swap: 1.18 }, about: 'Soft rubber on the end of it. Kinder to your wrist, and it grips your coat.' },
-  longStock: { slots: ['stock'], bench: true, does: { kick: 0.7, sway: 0.72, swap: 1.32, aim: 1.15, hip: 1.1 }, about: 'Cut from a plank, for your shoulder. Steady as a fence post, and just as handy.' },
   shellLoops: { slots: ['shells'], does: { reload: 0.82, swap: 1.12 }, about: 'Leather loops round the barrels, with shells in them.' },
   shellCard: { slots: ['shells'], does: { reload: 0.7, aim: 1.12, sway: 1.06 }, about: 'Four shells on the side of it, right where your hand is. It makes it heavy.' },
   cordWrap: { slots: ['handle'], does: { damage: 1.1, push: 1.1, swap: 1.25 }, about: 'Cord round the handle. You can hit harder with a grip like that.' },
@@ -74,7 +72,7 @@ const CLOTH = { of: ['shirt', 'jeans', 'jacket'], name: 'a shirt, jeans or jacke
 /** What you can make yourself. The rest you have to find. */
 export const MADE: Partial<Record<ModId, Recipe>> = Object.fromEntries((Object.entries({
   whiteSight: { needs: { nails: 2 }, tool: 'whitePaint' }, muffler: { needs: { nails: 12, bandage: 1 }, any: CLOTH }, railWeight: { needs: { nails: 20, bandage: 1 } }, tapedMags: { needs: { bandage: 2 } }, clothWrap: { needs: {}, any: CLOTH }, rubberSleeve: { needs: { boots: 1 } },
-  handStop: { needs: { branch: 1, nails: 2 } }, longStock: { needs: { plank: 2, nails: 8 }, tool: 'hatchet' }, shellLoops: { needs: { gloves: 1, fiber: 2 } }, cordWrap: { needs: { fiber: 4 } }, wristLoop: { needs: { fiber: 3 } }, longHandle: { needs: { branch: 2, nails: 2 } }, backWeight: { needs: { nails: 12, fiber: 3 } },
+  handStop: { needs: { branch: 1, nails: 2 } }, shellLoops: { needs: { gloves: 1, fiber: 2 } }, cordWrap: { needs: { fiber: 4 } }, wristLoop: { needs: { fiber: 3 } }, longHandle: { needs: { branch: 2, nails: 2 } }, backWeight: { needs: { nails: 12, fiber: 3 } },
   burlap: { needs: { fiber: 2 }, any: CLOTH }, rustWater: { needs: { can: 1, river: 1 } },
 } satisfies Partial<Record<ModId, Omit<Recipe, 'label' | 'gives'>>>) as [ModId, Omit<Recipe, 'label' | 'gives'>][]).map(([id, r]) => [id, { ...r, label: ITEMS[id].name, gives: { id, n: 1 } }]));
 

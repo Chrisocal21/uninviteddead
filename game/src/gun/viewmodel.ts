@@ -259,7 +259,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
   };
   const droppedMagazine = magazine.clone();
   droppedMagazine.visible = false;
-  viewScene.add(droppedMagazine); dresser.also('pistol', droppedMagazine); magazine.pivot = new THREE.Vector3(0, -0.0815, -0.002); // parts: two taped together turn over round their middle
+  viewScene.add(droppedMagazine); dresser.also('pistol', droppedMagazine); magazine.pivot = new THREE.Vector3(0, -0.0845, -0.001); // parts: two taped together turn over round their middle
   const droppedVelocity = new THREE.Vector3();
   const local = new THREE.Matrix4();
 
@@ -294,7 +294,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
         heldGun = held.gun; swapDip = 1;
         (shotgunHeld ? shotgun.muzzle : nine.muzzle).add(muzzle);
       }
-      const worn = dresser.wear(held.gun, held.parts); muzzle.position.z = (shotgunHeld ? 0 : -0.14) - worn.out; // parts: a muffler or longer barrels, and the flash and the smoke start there
+      const worn = dresser.wear(held.gun, held.parts); muzzle.position.z = -worn.out; if (isGun(held.gun)) line[held.gun] = worn.line ?? SIGHT_LINE[held.gun]; // parts: a muffler is longer, and the flash and the smoke start there; a dot sight brings its own sight line
       swapDip *= Math.exp(-frameSeconds * 8);
       time += frameSeconds;
       if (held.shots !== seenShots) {
@@ -395,7 +395,6 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
       aim = smooth(aimProgress);
       const loose = 1 - aim * 0.8;
       basePosition.copy(blade ? BLADE_POSITION[blade] : shotgunHeld ? SHOTGUN_REST_POSITION : REST_POSITION).lerp(aimAt_(shotgunHeld ? 'shotgun' : 'pistol'), aim);
-      if (worn.line !== null) basePosition.y -= (worn.line - 0.0723) * SCALE * aim; // parts: a dot sight brings its own sight line
       // a narrower view brings everything closer: hold the gun further out by as much
       const loading = reloading ? smooth(clamp(progress * 6, 0, 1)) * smooth(clamp((1 - progress) * 6, 0, 1)) : 0, out_ = blade ? 0 : Math.max(loading, mending, look) * (1 - aim), place = OUT[shotgunHeld ? 'shotgun' : 'pistol'], load = LOADING[shotgunHeld ? 'shotgun' : 'pistol'];
       if (out_) basePosition.x += place[0] * out_, basePosition.y += place[1] * out_, basePosition.z += place[2] * out_;
