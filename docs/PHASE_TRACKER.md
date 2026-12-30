@@ -18,6 +18,11 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **What matters now (Chris, Dec 30, 2026, 10:38 AM):** living on the map from day to day. Loot, salvage whatever you need, cook, clean, kill the dead, do what you would normally do, and make better what is already there. **Building and the tower defense are on the back burner:** they stay in and must not break, but nobody works on them now.
 
+**Fixes come before new guns and new looks (Chris, Dec 30, 2026, 11:46 AM).** Step 7, playing the loop and fixing it, decides whether tonight is good, so nothing takes time from it:
+- It starts by 5:30 into the run (about 2:05 PM), or sooner if the menus are done sooner. A menu page that is not finished by then stays as it is now.
+- If the guns run long, the hunting rifle, the revolver and the submachine gun wait for tomorrow. The sawed-off and the pump come first.
+- Whoever works on the guns helps with the fixes from then on.
+
 He asked for this list so the work can go on without him. It counts as his go: do not wait for him to try the game or to say yes to a step. Work down it in order, and change the State column with every push, so he can see from anywhere how far it is.
 
 **What is happening right now** is in [DAY_LOG.md](DAY_LOG.md), written while it happens. Pictures from the game that go with it are in [pictures](pictures/README.md).
