@@ -6,23 +6,39 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 30, 2026, 9:19 AM
+**Last update:** Dec 30, 2026, 10:39 AM
 
-- **Step:** 2 of 8, Speed
-- **Doing:** The game no longer stops so long right after you pick a hero, and it skips work for things that did not change. Both are built. I am checking that nothing on screen gets stuck, then I measure the speed.
-- **Next:** The speed test on the new version, then it goes live. After that step 3, weapon parts.
-- **The live game:** As it was last night, nothing new yet. It works.
-- **Stuck or broken:** nothing
+- **Step:** 4 of 8, roads. Still about half an hour ahead of the plan
+- **Doing:** Looking at the new roads in the game for the first time
+- **Next:** Buildings that sit in the land (step 5), then the menus
+- **The live game:** Speed (10:04 AM) and weapon parts (10:41 AM)
+- **Stuck or broken:** Nothing
 - **Waiting on Chris:** nothing
+
+## Newest pictures
+
+All of them, with captions: [docs/pictures](pictures/README.md).
+
+![Every part does something better and something worse. You find them or make them.](pictures/2026-12-30/1015-weapons-tab.jpg)
+
+*10:15 AM, step 3: Every part does something better and something worse. You find them or make them.*
+
+![The same pistol at half past nine in the evening, with a homemade muffler and a light under the barrel.](pictures/2026-12-30/1015-weapon-light.jpg)
+
+*10:15 AM, step 3: The same pistol at half past nine in the evening, with a homemade muffler and a light under the barrel.*
+
+![New: parts for your weapons. The red dot sits where the shot goes.](pictures/2026-12-30/1015-dot-sight.jpg)
+
+*10:15 AM, step 3: New: parts for your weapons. The red dot sits where the shot goes.*
 
 ## Today's steps
 
 | Step | What | State |
 |---|---|---|
 | 1 | Make it safe, and measure | done |
-| 2 | Speed | working on it |
-| 3 | Weapon parts | waiting |
-| 4 | Roads | waiting |
+| 2 | Speed | done |
+| 3 | Weapon parts | done |
+| 4 | Roads | working on it |
 | 5 | Buildings that sit in the land | waiting |
 | 6 | The menus: rounder and more modern | waiting |
 | 7 | Play the loop, and fix what is wrong | waiting |
@@ -34,6 +50,15 @@ What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
 
 **Dec 30, 2026**
 
+- **10:39 AM** Weapon parts are live: 26 parts for the pistol, the shotgun, the knives and the hatchet, and a Weapons tab in the pause menu. 956 tests pass, and it is as fast as before
+- **10:17 AM** Weapon parts work in the game: put on, aimed, fired, saved and loaded again. Fixed on the way: the butt pad hung in the wrong place, bluing also colored the wood, and three small faults of the tab
+- **10:06 AM** Weapon parts: types, 946 tests and the build are good. Next come the pictures
+- **10:06 AM** The speed version is live. All 14 places draw as before, at the same speed or a little better, and the first seconds of a game stop less than half as long
+- **9:50 AM** Ten speed measurements thrown away: a test browser of mine was still open, so two games shared the chip. They are being measured again, and a run now refuses to start next to another game
+- **9:50 AM** Started the picture folder: pictures from the game with captions, for each step of the day
+- **9:41 AM** Weapon parts: fitted to the newest guns. Two of the 28 parts are taken out, because the shotgun is full length by now
+- **9:41 AM** The first seconds of a game: the longest stop is down from 395 to 156 ms on a first visit, and from 375 to 127 ms later
+- **9:41 AM** The speed run found a fault in my new version before it went live: on a slow chip, Continue could leave you on the title. Repeated three times, fixed, and checked three times
 - **9:19 AM** Compared pictures in 14 places with the speed change on and off (night, flashlight, reloading, a falling tree, building, driving, doors, phone): equal to the pixel.
 - **9:14 AM** Fixed those three. Longest stop on a first visit 395 ms before, 156 ms now. On a later visit 375 ms before, 127 ms now. All 925 tests pass.
 - **9:03 AM** Found why the game stops after you pick a hero: it opened the sound at that moment, looked for ways around the town all at once, and got the big map ready while you were already playing.

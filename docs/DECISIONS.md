@@ -37,6 +37,8 @@
 - **Building on the level of the best building games (Dec 30, 2026).** Clean, professional pieces that fit the world, many materials, and a menu that shows them.
 - **The companion is a helper with a head of their own (Dec 30, 2026).** They keep a distance and look out, cover you, fetch a kind of thing and never one certain item, and gather wood and fiber. Many options, but a page that is not cluttered.
 - **You can take most things apart, but not a whole house (Dec 30, 2026).** Furniture, props and what you placed give parts to build with.
+- **Daily life first (Dec 30, 2026).** What matters now is living on the map from day to day: loot, salvage, cook, clean, kill the dead, and make better what is there. Building and the tower defense are on the back burner until Chris brings them back.
+- **Many more guns (Dec 30, 2026).** With the range of a game like Deadside, all of them made up. Some share ammo, some share parts, some have pieces of their own. The double barrel is the sawed-off: a throwaway gun with the bare minimum. Better guns take many parts. You start with basic weapons and find every other one in certain areas on the map. This replaces "no other guns until Chris approves it" above. Plan in [WEAPONS.md](WEAPONS.md).
 - **Rounder, more modern menus (Dec 30, 2026).** The start and pause menus should feel like today's big games and not boxy. The feel only, nothing copied.
 
 ## Decided by the Forge

@@ -1,5 +1,5 @@
 /** The map you open, in 3D: the town in small with every tree and roof, 24 km of fine land round it, and the whole territory beyond. Drawn by the game's own renderer while the menu is up. */
-import { BufferAttribute, BufferGeometry, Color, ConeGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshLambertNodeMaterial, PerspectiveCamera, SRGBColorSpace, TextureLoader, Vector3, type DirectionalLight, type Scene, type Texture, type WebGPURenderer } from 'three/webgpu';
+import { BufferAttribute, BufferGeometry, Color, ConeGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshLambertNodeMaterial, PerspectiveCamera, SRGBColorSpace, Sphere, Texture, Vector3, type DirectionalLight, type Scene, type WebGPURenderer } from 'three/webgpu';
 import { length, luminance, mix, positionGeometry, smoothstep, texture, uniform, uv, vec2, vec3 } from 'three/tsl';
 import { breather } from '../land/util/breather';
 import { FAR_REACH, loadFar, unzip, unpackRows } from '../land/valley/real';
@@ -27,13 +27,15 @@ async function land(xs: number[], zs: number[], h: (x: number, z: number) => num
   // the edge, going round
   const round = [...xs.map((_, i) => i), ...zs.map((_, j) => j * nx + nx - 1), ...xs.map((_, i) => nz * nx - 1 - i), ...zs.map((_, j) => (nz - 1 - j) * nx)], n = g.getAttribute('normal'), first = nx * nz;
   round.forEach((v, k) => { put(first + k, pos[v * 3], pos[v * 3 + 1] - drop, pos[v * 3 + 2]); n.setXYZ(first + k, n.getX(v), n.getY(v), n.getZ(v)); const b = round[(k + 1) % rim], c = first + ((k + 1) % rim); idx.push(v, b, first + k, b, c, first + k); });
-  g.setIndex(idx); return g;
+  g.setIndex(idx); g.boundingSphere = AROUND; return g;
 }
 
+/** Around all of it, so nobody has to work it out from every corner. */
+const AROUND = new Sphere(new Vector3(), 2e5);
 export type MapModel = { /** Get its shaders ready, a little at a time, before it is first drawn. */ warm(v: View): Promise<void>; /** The height of the land there, as drawn (m). */ heightAt(x: number, z: number): number; /** Draws it. */ render(v: View, picked: Area | null, w: number, h: number): void; /** Where a spot on the land is in the window, 0 to 1 across and down, or null behind you. */ spot(x: number, z: number, up?: number): { x: number; y: number } | null };
 /** `town`: the small scene the round map was photographed from, with its lights. `ground`: how high its land is. `mid`: where its middle is. */
 export async function createMapModel(renderer: WebGPURenderer, town: Scene, ground: (x: number, z: number) => number, mid = { x: 0, z: 0 }): Promise<MapModel> {
-  const rest = breather(), loader = new TextureLoader(), picture = async (f: string) => { const t = await loader.loadAsync(REGION.base + f); t.colorSpace = SRGBColorSpace; t.flipY = false; t.anisotropy = 8; return t; }, [nx, nz] = REGION.grid;
+  const rest = breather(), picture = async (f: string) => { const t = new Texture(await createImageBitmap(await (await fetch(REGION.base + f)).blob(), { colorSpaceConversion: 'none' })); t.needsUpdate = true; t.colorSpace = SRGBColorSpace; t.flipY = false; t.anisotropy = 8; return t; }, [nx, nz] = REGION.grid;
   const [wideMap, nearMap, hills, rows] = await Promise.all([picture('region.webp'), picture('near.webp'), loadFar(REGION.base), unzip(`${REGION.base}region.dat`)]);
   const wide = reader(unpackRows(rows, nx, nz, 1, 0), nx, nz, REGION.west, REGION.east, REGION.north, REGION.south), fine = reader(hills.h, hills.grid, hills.grid, -FAR_REACH, FAR_REACH, -FAR_REACH, FAR_REACH);
   const { x: X, z: Z } = mid, from = (x: number, z: number) => Math.max(Math.abs(x - X), Math.abs(z - Z)), here = (x: number, z: number) => ground(inside(x - X), inside(z - Z));

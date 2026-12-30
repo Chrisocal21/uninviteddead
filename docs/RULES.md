@@ -51,6 +51,7 @@ Chris said it: **do not steal, reinvent from what we have.**
 - Say so before you remove or change anything that already works
 - End every task with: what changed, what to look at, what is next. Under 10 lines.
 - **On a long run, keep [DAY_LOG.md](DAY_LOG.md) going** (Chris, Dec 30, 2026): what you are doing, what is done, what is stuck. Push it whenever something is finished, and at least every half hour. It is how he follows along from another device.
+- **Pictures go with the log** (Chris, Dec 30, 2026): every step that changes how the game looks puts a few pictures from the game in [pictures](pictures/README.md), in the folder of that day, with a caption and the step they belong to. The best ones are marked "Show off". At most about 30 a day, up to 1920 wide, and only pictures of the game itself: no desktop, no names, no folder paths.
 
 ## Technical choices
 

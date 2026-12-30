@@ -3,6 +3,8 @@ import { Box3, BoxGeometry, BufferAttribute, BufferGeometry as Geometry, Capsule
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { PartId } from '../car/parts';
 import { partMesh } from '../car/partsView';
+import { loosePart } from '../gun/partsView';
+import { MOD_IDS, type ModId } from '../gun/parts';
 import type { HeldId } from '../gun/rules';
 import type { ItemId } from '../loot/loot';
 
@@ -63,12 +65,12 @@ const BUILT = {
 } satisfies Partial<Record<ItemId, () => Object3D>>;
 export const FILES = { raw: 'food/meat', branch: 'items/sticks', log: 'items/logs', fiber: 'items/fiber', bedroll: 'props/bedroll', jerky: 'food/jerky', carrot: 'food/carrot', potato: 'food/potato', cooked: 'food/steak', fish: 'food/trout', generator: 'props/generator', gas: 'items/fuel_can', gascan: 'items/fuel_can', grilled: 'food/pike', stew: 'food/stew', water: 'items/water_bottle', bandage: 'items/bandage_cloth', kit: 'items/medkit', plank: 'props/planks', nails: 'props/nuts_and_bolts', hammer: 'props/hammer' } satisfies Partial<Record<ItemId, string>>;
 /** Anything you can carry that has no picture stops the build here. */
-const NONE: Record<Exclude<ItemId, HeldId | keyof typeof BUILT | keyof typeof FILES>, never> = {}; void NONE;
+const NONE: Record<Exclude<ItemId, HeldId | ModId | keyof typeof BUILT | keyof typeof FILES>, never> = {}; void NONE;
 
 export type Things = Map<ItemId, Object3D>;
 export async function loadThings(): Promise<Things> {
   const loader = new GLTFLoader();
-  return new Map<ItemId, Object3D>([...Object.entries(BUILT).map(([id, make]) => [id as ItemId, make()] as [ItemId, Object3D]), ...await Promise.all(Object.entries(FILES).map(async ([id, f]) => [id as ItemId, (await loader.loadAsync(`${import.meta.env.BASE_URL}assets/${f}.glb`)).scene] as [ItemId, Object3D]))]);
+  return new Map<ItemId, Object3D>([...Object.entries(BUILT).map(([id, make]) => [id as ItemId, make()] as [ItemId, Object3D]), ...MOD_IDS.map((id) => [id, loosePart(id)] as [ItemId, Object3D]), ...await Promise.all(Object.entries(FILES).map(async ([id, f]) => [id as ItemId, (await loader.loadAsync(`${import.meta.env.BASE_URL}assets/${f}.glb`)).scene] as [ItemId, Object3D]))]);
 }
 
 /** Lying down, one across the other, true to size (m). */

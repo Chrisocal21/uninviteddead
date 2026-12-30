@@ -1,0 +1,109 @@
+# Weapons
+
+*Belongs to Part 4 of the plan, tasks H.1c and H.1d. The map of all parts is in [MASTER.md](../MASTER.md).*
+
+**What Chris asked for (Dec 30, 2026):** many more guns than the two we have, with the kind of range Deadside has. Some share ammo, some share parts, and some have pieces only they take. As many weapons and parts as we can.
+
+**Ours, not theirs.** Deadside gives us the types and the idea of sharing: pistols, shotguns, submachine guns, assault rifles, sniper rifles and heavy weapons ([overview](https://gameservercheck.com/en/wiki/equipment-and-weapons-in-deadside)). Every gun here is made up: no real maker, name or marking, and nothing copied from another game. They are what a small logging town and its sheriff would have left behind.
+
+## The two ends of it
+
+- **The sawed-off double barrel is a throwaway gun.** You have it, you use it for a few minutes, you get over it, and you hope for a better shotgun. Two shells, short barrels, no shoulder stock, and next to no parts: cloth round the grip and a finish. That is all it ever takes.
+- **A good gun is one you build up.** The pump shotgun, the carbine and the rifles have many places for parts, and those parts are worth looking for.
+
+## The guns
+
+Order: what to make first. "Own pieces" fit nothing else.
+
+| Order | Gun | Type | Ammo | How good | Places for parts | Own pieces | Where it stands |
+|---|---|---|---|---|---|---|---|
+| | Service pistol | Pistol | Pistol rounds | Good to start with | Sight, muzzle, under, magazine, grip, finish | Long magazine, taped magazines | In the game |
+| | Sawed-off double barrel | Shotgun | Shells | Throwaway | Grip, finish | None | In the game, but with long barrels and a shoulder stock. To be made over |
+| 1 | Pump shotgun | Shotgun | Shells | Good | Sight, muzzle, barrel, under, forend, stock, shells, finish | Longer tube (holds more), pump grip | Not started |
+| 2 | Hunting rifle, bolt action | Rifle | Rifle rounds | Good, slow, hits hard and far | Sight, muzzle, stock, under, sling, finish | Bolt handle, round holder on the stock | The model is in `assets/weapons`, 6,000 triangles, one lump. The bolt has to be cut free |
+| 3 | Old revolver | Pistol | Heavy rounds | Six hard hits, slow to load | Sight, grip, finish | Speed loader, long barrel | You can find one, but not use it |
+| 4 | Compact submachine gun | Submachine gun | Pistol rounds | Good up close, eats ammo | Sight, muzzle, under, magazine, grip, stock, finish | Folding stock, long magazine | Not started. Needs a trigger you can hold |
+| 5 | Patrol carbine | Assault rifle | Carbine rounds | Rare, the best all round | Sight, muzzle, under, magazine, grip, forend, stock, sling, finish | Its magazines, short barrel | Not started. Needs a trigger you can hold |
+| 6 | Lever rifle | Rifle | Heavy rounds | Good, quick for a rifle | Sight, forend, stock, sling, finish | Big lever loop | Not started |
+| 7 | Small-bore rifle | Rifle | Small rounds | Weak, but the dead hardly hear it | Sight, muzzle, magazine, stock, finish | None | Not started |
+| 8 | Target pistol | Pistol | Small rounds | Weak and quiet | Sight, muzzle, magazine, grip, finish | None | You can find one, but not use it |
+| 9 | Self-loading shotgun | Shotgun | Shells | Rare, fast | Sight, muzzle, barrel, under, forend, stock, shells, finish | Box magazine | Not started |
+| 10 | Ranch rifle | Rifle | Carbine rounds | Good | Sight, muzzle, magazine, stock, sling, finish | None | Not started |
+| 11 | Marksman rifle | Sniper rifle | Rifle rounds | Rare, for far off | Sight, muzzle, under, magazine, grip, stock, sling, finish | Cheek rest | Not started |
+
+Heavy weapons are left out for now: they do not fit the town, and they would make a horde too easy.
+
+## What you start with, and where the rest is
+
+**Chris, Dec 30, 2026:** you start with a couple of basic weapons, nothing special and nothing from the end of the game. Every other weapon has to be found, in certain areas on the map.
+
+- **Up front:** the service pistol, the sawed-off and the hunting knife, with few rounds.
+- **The better the gun, the further you go for it** and the more dead stand in the way.
+
+The places below are suggestions by Claude, for Chris to change and add to. They are all places that exist.
+
+| Gun | Where |
+|---|---|
+| Pump shotgun | Sporting goods on Main Street, trucks of hunters |
+| Hunting rifle | The abandoned camps in the woods |
+| Old revolver | The bank, bedroom drawers, now and then on one of the dead |
+| Target pistol, small-bore rifle | Houses, the feed store |
+| Submachine gun, patrol carbine | The roadblocks where the roads out of town are closed |
+| Lever rifle | The thrift store |
+| Self-loading shotgun, ranch rifle | Rockport |
+| Marksman rifle | Further out than Rockport, when there is a place |
+
+## Ammo
+
+Two kinds are in the game: pistol rounds and shells. Four more, brought in one at a time with the first gun that takes them.
+
+| Ammo | Taken by |
+|---|---|
+| Pistol rounds | Service pistol, submachine gun |
+| Shells | Sawed-off, pump, self-loading shotgun |
+| Rifle rounds | Hunting rifle, marksman rifle |
+| Heavy rounds | Revolver, lever rifle |
+| Carbine rounds | Patrol carbine, ranch rifle |
+| Small rounds | Small-bore rifle, target pistol |
+
+Ammo is meant to run out ([BALANCE.md](BALANCE.md)). A new kind does not make the others more common, and the dead carry more of what you have a gun for.
+
+## Parts that are shared
+
+A part goes by the place it needs and the kind of gun, never by a gun's name. It is adjusted for each gun it fits: how it sits, and what it does (step 3b in the tracker).
+
+| Part | Goes on |
+|---|---|
+| Dot sight | Every gun with a sight place, but not the sawed-off |
+| White front sight | Pistols, shotguns, lever rifle |
+| Scope (new) | Rifles and carbines |
+| Muffler, small | Guns for pistol rounds and small rounds |
+| Muffler, long (new) | Guns for rifle rounds and carbine rounds |
+| Muzzle brake | Everything with a muzzle place, but shotguns get their own (new) |
+| Choke (new) | Pump and self-loading shotgun: a tighter shot |
+| Slotted barrel | Pump and self-loading shotgun |
+| Weapon light, weight | Everything with a place under the barrel |
+| Small laser (new) | Pistols, submachine gun, carbine: shoots straighter from the hip |
+| Hand stop | Pump, carbine, submachine gun |
+| Two legs (new) | Hunting rifle, marksman rifle: steady when you crouch or lie down |
+| Cloth wrap, rubber sleeve | Every grip and forend. Cloth is the only one for the sawed-off |
+| Butt pad | Everything with a shoulder stock |
+| Shell loops, shell card | Pump and self-loading shotgun |
+| Taped magazines | Everything with a magazine |
+| Sling (new) | Every long gun: quicker to bring up |
+| Finishes | Everything |
+
+The rule of the parts stays: each makes something better and something worse, and none is simply the best.
+
+## A gun is done when
+
+- [ ] Its moving pieces move: slide, pump, bolt, cylinder, magazine
+- [ ] The hands fit it, and it sits right at the hip, at your eye and at a run
+- [ ] It fires, reloads step by step, runs out, and has its own kick and sound
+- [ ] Others see you hold it, and the picture in the pack is right
+- [ ] You can find it and its ammo in places that make sense, and it is saved. Old saves load
+- [ ] Every part that fits it has been looked at on it
+- [ ] Keys and controller can reach it, also when you carry several
+- [ ] About 15,000 triangles at most in your hands, and a small one for the ground
+
+**How it looks:** made in code first (`tools/assets/guns.py`), like the pistol and the double barrel. Chris makes better skins for them later. No Meshy credits. Sounds are free ones with a license we can use, and go in `CREDITS.md`.

@@ -1,6 +1,6 @@
 import { NeutralToneMapping, PCFShadowMap, WebGPURenderer } from 'three/webgpu';
 import { QUALITY, type Tier } from './quality';
-import { once, type GroupBuilder } from './refresh';
+import { once, watchThings, type GroupBuilder } from './refresh';
 import { writeOnce } from './same';
 import { shareShaders, type Builder } from './share';
 
@@ -22,6 +22,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, tier: Tier, olde
   renderer.toneMappingExposure = 0.95;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap; // what three r186 draws when asked for the soft one, without its warning
+  watchThings();
   renderer.debug.onNodeBuilderCreated = (builder, of) => { shareShaders(builder as unknown as Builder, of as Parameters<typeof shareShaders>[1]); once(builder as unknown as GroupBuilder, of as Parameters<typeof once>[1]); };
   await renderer.init();
   writeOnce(renderer);

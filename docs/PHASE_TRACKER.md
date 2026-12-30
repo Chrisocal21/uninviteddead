@@ -14,19 +14,21 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 ### Today: seven hours, and a game to play tonight (Chris, Dec 30, 2026)
 
-**What it is for:** tonight Chris wants to sit down and play: build, run around, shoot the dead, live the loop. No late game. When two things compete, the one he will notice tonight goes first.
+**What it is for:** tonight Chris wants to sit down and play: run around, loot, shoot the dead, live the loop. No late game. When two things compete, the one he will notice tonight goes first.
+
+**What matters now (Chris, Dec 30, 2026, 10:38 AM):** living on the map from day to day. Loot, salvage whatever you need, cook, clean, kill the dead, do what you would normally do, and make better what is already there. **Building and the tower defense are on the back burner:** they stay in and must not break, but nobody works on them now.
 
 He asked for this list so the work can go on without him. It counts as his go: do not wait for him to try the game or to say yes to a step. Work down it in order, and change the State column with every push, so he can see from anywhere how far it is.
 
-**What is happening right now** is in [DAY_LOG.md](DAY_LOG.md), written while it happens.
+**What is happening right now** is in [DAY_LOG.md](DAY_LOG.md), written while it happens. Pictures from the game that go with it are in [pictures](pictures/README.md).
 
 | Step | What | Starts at the latest | State |
 |---|---|---|---|
 | 1 | Make it safe, and measure | 0:00 | done `[claude]`: six branches on GitHub, 14 rows in the speed log |
-| 2 | Speed | 0:30 | working on it `[claude]` |
-| 3 | Weapon parts | 2:00 | waiting |
+| 2 | Speed | 0:30 | done `[claude]`: the stops at the start are less than half as long, 14 new rows in the speed log |
+| 3 | Weapon parts | 2:00 | done `[claude]`: 26 parts and a Weapons tab |
 | 4 | Roads | 2:45 | waiting |
-| 5 | Buildings that sit in the land | 3:30 | waiting |
+| 5 | Cooking, with real recipes | 3:30 | waiting |
 | 6 | The menus: rounder and more modern | 4:30 | waiting |
 | 7 | Play the loop as Chris will, and fix what is wrong | 5:30 | waiting |
 | 8 | Hand it over | 6:30 | waiting |
@@ -36,15 +38,47 @@ He asked for this list so the work can go on without him. It counts as his go: d
 - **`main` can be played after every push.** He may stop the work early. If something on `main` turns out broken and is not fixed within 15 minutes, take it out again.
 - Helpers in their own copies are fine, but nothing else runs during a speed run.
 
+**Extra task from Chris, Dec 30, 2026, 9:41 AM: pictures to show somebody.** State: waiting
+
+He wants a few screenshots of the game itself today. Give this to a helper in its own copy, as soon as no speed run is going. The steps go on meanwhile.
+- 8 to 10 pictures of the newest version on `main`, on High if the laptop can hold still for it, 1920 x 1080, the real game and nothing painted over.
+- The old bridge in the morning, Main Street, deep woods, the river, one or two of the shops inside, Nora up close, a house built from the kit with furniture and lamps at night, the dead coming down a street, the pistol or shotgun in the hand, and driving the truck.
+- Without the fps line. Look at each one first: nothing missing, nothing half loaded, no error on screen. Leave out what does not look good.
+- Save them as `.jpg`, under 500 KB each, in `docs/pictures/2026-12-30/`, named by what they show. Push them, and write the time in the day log, so he can get them from anywhere.
+- After step 6, two more: the new start menu and the new pause menu.
+
+**And pictures all day long (Chris, Dec 30, 2026, 10:11 AM).** He follows the work by its pictures and gets them sent as they come in, about once an hour.
+- Every step from 3 on: 2 to 4 pictures of what is being worked on. Before and after from the same spot where something changes: a gun with and without parts, a road, a house on its land, a menu page. In step 7, one for each part of the loop.
+- Push them as soon as they are good, also when the step is not finished. Say "not finished" in the caption then. At least one push of pictures an hour while there is something to see.
+- They go where all the others go: [pictures](pictures/README.md), with a caption, the time and the step. Not during a speed run.
+
 **1. Make it safe, and measure.** Bring the six local branches to GitHub, so they are not only on one laptop. Commit what is loose, then push each under a plain name: `wip/speed`, `wip/weapon-parts`, `wip/buildings-in-land`, `wip/trees`, `wip/roads`, `wip/cars`. Only `main` goes live, so this does not touch the game. This repo is public: check rule 9 in [RULES.md](RULES.md) on each branch first, and leave out any file that fails it. Then the full run in [SPEED_LOG.md](SPEED_LOG.md) on `main` as it is.
 
 **2. Speed.** Chris, after a first look: "it is a little laggy". Finish the second part (`wip/speed`, G.1). Leave the numbers on the strong graphics card open for him. Then find what stops the picture in the first four seconds after you pick a hero, and write down the longest stop before and after, on a first visit and on a later one. Then the full run again.
 
 **3. Weapon parts** (`wip/weapon-parts`, H.1c). Run tests and build on it, and fix the three small faults of the tab. With no part on it, a gun has to look and shoot as it does now.
 
+**3b. The guns, a line of work of its own (Chris, Dec 30, 2026, 10:20 to 10:25 AM).** State: waiting
+
+Put the weapon parts live, then go straight on to the roads. **A helper does everything below in its own copy** (`wip/guns`), in this order, while the steps go on. It stops during a speed run. Each piece goes on `main` alone, when it is finished. One finished gun is worth more than three half ones. The whole plan is in [WEAPONS.md](WEAPONS.md).
+
+1. **The double barrel, made over.** Chris: it "needs a huge overhaul". It is a sawed-off now: short barrels, no shoulder stock, worn and ordinary, a throwaway gun. Hands that close round it: in the hand today, the fingers of the right one lie open along the wood. It takes cloth and a finish, nothing else. The other shotgun parts wait for the pump: nobody finds or makes them until it is in, and what a save already has stays in the pack.
+2. **The pistol: `[claude]` in the chat has it since 10:40 AM, on `wip/pistol`. Not for the helper.** Chris: the slide "looks oversized", make it smaller, and give it more texture detail. Until it is on `main`, leave these alone: `pistol.glb`, the pistol part of `tools/assets/guns.py`, `gun/pistol.ts` and the pistol's numbers in `SIGHT_LINE` and `holds.ts`. The slide gets lower, so the sight line moves down with it. Go on with 3.
+3. **The pump shotgun,** and the shotgun parts move over to it.
+4. **Every part adjusted to the weapon it is on.** Now that the guns have their shape, so nothing is fitted twice.
+   - **What it does:** a part gives the same percentage on every weapon today (`does` in `gun/parts.ts`). Let a weapon have numbers of its own where it would really differ: a rubber sleeve does more for the pump, which kicks hard, than for the pistol. The rules in the tests stay: better at something, worse at something, never simply the best.
+   - **How it sits:** a place, size and angle of its own on each weapon. The dot is where the shot goes, and no finger or barrel goes through a part.
+   - **What fits where** goes by the places a weapon has and what kind it is, not by its name, so the next gun gets its parts by saying which places it has.
+   - **The Weapons tab** says for each part which other weapons it fits.
+5. **The hunting rifle,** then **the old revolver,** then the submachine gun.
+
+- **Up front you have** the pistol, the sawed-off and the hunting knife, all of them ordinary, and few rounds. Every other gun has to be found, in certain places on the map. The first places are in WEAPONS.md.
+- **Nothing new once the run is 5:15 old (about 1:50 PM).** What is not done by then stays on its branch, and step 7 is played with the guns that are in.
+- Pictures: each gun in the hand, at the eye and with parts on, and the double barrel before and after.
+
 **4. Roads** (`wip/roads`, M.3). It has never run in the game, so look first: both towns, on foot and in the truck, by day and by night.
 
-**5. Buildings that sit in the land** (`wip/buildings-in-land`, M.3). 8 tests fail. It goes on `main` only when every test passes, every door in both towns can be walked through, and an old save loads with its houses, boards and boxes in place. Otherwise it waits on its branch. This is the one most likely to spoil tonight.
+**5. Cooking, with real recipes** (H.21, H.30 step 2). In place of the buildings in the land, which wait under "If there is time left". The 12 recipes, what can stand in for what, the four buffs and raw to burnt are written and tested (`tests/recipes.test.ts`), and the game does not use them yet. Put them in: at a campfire, a stove and a fire barrel you choose a recipe, see what goes in, what you have and where to find the rest, watch it cook, and take it off before it burns. What a meal does for you is said in plain words. Everything in it comes from looting, hunting, fishing and the garden. The big close-up screen with its pictures comes later. A helper can start on it early.
 
 **6. The menus.** Chris: the start menu and the pause menu are "looking a little boxy". He wants them rounder and more like today's big games, with the feel of Red Dead, Grand Theft Auto, Dune and Conan.
 - The feel, not the thing: no layout, icon, font or picture of theirs (see "Reinvent, do not steal" in RULES.md).
@@ -56,14 +90,16 @@ He asked for this list so the work can go on without him. It counts as his go: d
 - [ ] Title, pick a hero, and you can move. No error in the console, no long stop
 - [ ] Search a house, find the hammer in the house by the old bridge, take a few things apart for planks and nails
 - [ ] Shoot: pistol, shotgun, aim, reload, knife. The dead see you, come, fall, and can be searched. You are not out of rounds in the first hour
-- [ ] Build a small house from what you found: foundation, walls, window, door, roof, then the stairs, which you learn from your first building. Undo, swap a piece, take one down. Your companion builds what you marked out
+- [ ] Take over a house: clear it, shut and board it, make it yours, sleep there
 - [ ] Move in: bed, lamp, storage box, stove
-- [ ] Eat, drink, light a fire, boil water, cook
+- [ ] Eat, drink, light a fire, boil water, cook three of the recipes from what you found
+- [ ] A whole day of ordinary life: loot, take things apart, hunt or fish, pick or water the garden, cook, come home. Nothing in it is a dead end, and you always know what you could do next
 - [ ] Get through a night in it: they go for the open way first, the door and walls hold or break as they should, you can mend them, and morning comes
 - [ ] Die once. You wake up where you should, and your bag is where you fell
+- [ ] The build menu still opens, and one wall goes up and comes down. No more than that
 - [ ] Save, close the page, open it again: everything is there. A save from before today loads too
 - [ ] One horde, started from the Mods tab
-- [ ] The same start once more with `?gl&tier=low`, up to the first wall you build
+- [ ] The same start once more with `?gl&tier=low`, up to the first house you search
 
 **8. Hand it over.** Tests, build, the full speed run, then look at the live site. Write in the handoff notes, in under 10 lines: what is new, what was left out and why, whether it got faster, and the first three things to try tonight.
 
@@ -72,12 +108,12 @@ He asked for this list so the work can go on without him. It counts as his go: d
 1. The small faults below.
 2. Guns that feel better (H.1b): a kick of its own for each, brass and hulls that fall, smoke, better hit marks. In code only.
 3. Gun art, ready for Chris: he says it has to be dealt with at some point. Pictures of both guns in the hand, what looks wrong, and a prompt for each. He makes the models. No Meshy credits.
-4. What is left of last night's list: sitting on seats, a crowbar, planters that grow, saving a design (3.7).
+4. Ordinary life: sit on seats, a crowbar for salvage, planters that grow, and the first small piece of cleaning up a house of your own (S.14): bag the junk, sweep, wash a window. No timer, never needed, and you see the difference.
 5. New trees (`wip/trees`, M.2), **on their branch only.** Chris says the woods look great as they are, so new ones do not go on `main` until he has seen both. Fix the thin crowns, the white specks and the green, and take pictures side by side.
 6. Parked cars (`wip/cars`, M.3), on their branch.
-7. Cooking you can watch (H.21, H.30), on a branch of its own.
+7. **Buildings that sit in the land** (`wip/buildings-in-land`, M.3). 8 tests fail. It goes on `main` only when every test passes, every door in both towns can be walked through, and an old save loads with its houses, boards and boxes in place. Otherwise it waits on its branch.
 
-**Not today:** traps and the maze, power, traders, more houses to go into, more towns, playing together.
+**Not today:** anything new for building, traps and the maze, power, traders, more houses to go into, more towns, playing together.
 
 **What only Chris can decide stays open.** Put it under "Waiting on Chris" and go on. He will send the names for the two heroes. Until then Nora and Wes stay as they are.
 
@@ -93,8 +129,6 @@ He asked for this list so the work can go on without him. It counts as his go: d
 
 | What | Task | State | Branch |
 |---|---|---|---|
-| Speed, second part: what did not change skips its work | G.1 | Works, and was checked side by side. Missing: the numbers on the strong graphics card and a second tour through the towns | `wip/speed` |
-| Weapon parts, and a Weapons tab to put them on | H.1c | 28 parts show on the weapons. Tests and build have not run on it, and the tab has three small faults | `wip/weapon-parts` |
 | Buildings that sit in the land and not on blocks of concrete | M.3 | 8 tests fail. **Do not merge** | `wip/buildings-in-land` |
 | New trees with real bark and branches | M.2 | Seen on its own test page only. Thin crowns, white specks, too green | `wip/trees` |
 | Roads: old asphalt, broken edges, gravel | M.3 | Never run in the game | `wip/roads` |
@@ -111,7 +145,6 @@ These began about 40 commits ago. For each: bring the newest `main` into it, fin
 - The light of a lamp you put up goes through inner walls, and a room with many lamps is nearly white at night.
 - While you build, the line "Done: ..." covers the list of keys for a moment.
 - Faint bands in the haze behind the title.
-- In the first four seconds after you pick a hero the picture stops a few times, up to 0.7 s on a first visit and 0.4 s later on. It happens without any key pressed. Nobody has looked for the cause yet.
 
 **Nobody has tried yet:** a controller with the build menu, the companion's ring and taking things apart; a real Firefox on Linux, an older Mac and a gaming PC; driving and a horde in a browser without WebGPU.
 
@@ -149,7 +182,7 @@ These are estimates of what is built, not of what Chris has approved. Phases 1, 
 | 100% | 1. Small things | Found by playing from the title to Rockport: a real flame, berries the right size, a small light at the road out of town, wood counts toward the goal you have, the menu steps aside when you make a fire or a box, no news told twice, a line out of the flyover photo |
 | 100% | 2. The pause menu | H.16. Codex started it, Claude finished it |
 | 100% | 3. Nora's new head | Chris's own head on her body, with her glasses, earrings and loose strands. She blinks, and looks at you when you are near (H.23) |
-| 85% | 4. Playable for everybody | "Not everyone's computers are the same and not everyone's browser is the same." Every browser on a computer can play now, also without WebGPU, and there is a Compatibility mode in Settings (G.1). Loading is about 40% shorter. A street takes about 180 fewer drawings a frame, most of them shadows. The first opening of the phone or the build menu no longer stops the game. Left: the second part of the speed work, see Start here |
+| 85% | 4. Playable for everybody | "Not everyone's computers are the same and not everyone's browser is the same." Every browser on a computer can play now, also without WebGPU, and there is a Compatibility mode in Settings (G.1). Loading is about 40% shorter. A street takes about 180 fewer drawings a frame, most of them shadows. The first opening of the phone or the build menu no longer stops the game, and the stops at the start are less than half as long. Left: the numbers on other computers |
 | 100% | 5. Colors of a world after an outbreak | "Make this place less bright": low cloud and smoke, haze between the trees, duller greens and blues while blood, brick, fire and skin keep their color, darker nights. The sky drifts between closed and broken cloud from day to day |
 | 85% | 6. Building | "Take ideas from the best building games". Live: 14 pieces drawn anew, 16 wall materials, a menu with pictures of the real materials, changing a piece where it stands, undo (H.30). And 89 things to place: beds, tables, storage, stoves, lamps that light the room, rugs, pictures, fences (H.33). Left: sitting on seats, planters that grow, saving a design |
 | 90% | 7. The companion | Built: keeps a distance on the lookout or covers your back, warns you, fetches by kind, gathers wood, logs, fiber and stones, mends, brings you what you need badly, and says what to do next. A ring of orders on J and a clean page (H.27). Left: garden, hunting and fishing with you, sitting on your seats, a voice |
@@ -205,8 +238,20 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 - Searching and patching up take a moment (`player/use.ts`), and anything else you do breaks them off. Others see them too.
 
 ### [ ] H.1c Putting parts on your weapons (Chris, Dec 29, 2026)
-- **Who:** `[claude]`, a helper in its own copy, started Dec 29, 2026
-- Sights, lights, grips, barrels, stocks, magazines and wraps that you find or make, put on at a table or bench, and see and feel on the weapon. All of them made up, no real makers.
+- [ ] Chris has seen it: Esc, **Weapons**
+- **Built Dec 30, 2026, merged:** 26 parts for the pistol, the shotgun, the knives and the hatchet: sights, muzzles, a light, magazines, grips, a butt pad, shell holders, handles, edges and finishes. All of them made up, no real makers.
+- You find them or make them. The Weapons tab in the pause menu shows every weapon you have, what goes where, and what gets better and worse. Most go on anywhere; the big ones need a workbench or a table. You see your hands put it on, and you see it on the weapon from then on.
+- The dot of the sight is where the shot goes. The muffler makes a shot about a third as loud to the dead. With the light on the pistol, F lights that one.
+- A weapon with nothing on it looks and shoots as before. Saves keep the parts, and older saves load with none.
+- "Long barrels" and "Shoulder stock" are out again: the new shotgun is full length and has a stock.
+- Rules in `gun/parts.ts`, models in `gun/partsModels.ts`, how they go on in `gun/partsView.ts`, the tab in `menu/weapons.ts`, tests in `tests/gunparts.test.ts`. Finishes go by the name of a gun's material, from `tools/assets/guns.py`.
+
+### [ ] H.1d More guns (Chris, Dec 30, 2026)
+- Eleven more, made up, with the range of a game like Deadside. Shared ammo, shared parts, and pieces only one gun takes. The plan is in [WEAPONS.md](WEAPONS.md), and what happens today is step 3b at the top.
+- [ ] Pump shotgun, and the double barrel becomes the sawed-off
+- [ ] Hunting rifle
+- [ ] Old revolver
+- [ ] The rest of the list
 
 ### [ ] H.2 How bodies fall
 - Dead weight, but human: the body goes limp over a moment, knees and hips first, joints bend only as far as a person's, and it settles on slopes, steps and walls. Never a stiff plank.
@@ -554,7 +599,7 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
   - [ ] Stage 2, next: 12 to 15 more houses to go into in Concrete, and 6 to 8 in Rockport
   - [ ] **Everything that stands outside (Chris, Dec 29, 2026: "everything in these photos needs major enhancements")** `[claude]`, a team, started Dec 29, 2026, each in its own copy: buildings that sit in the hills instead of on blocks of concrete, better walls, roads, cars, props (tires first) and trees, with one helper watching the speed of all of it
     - Tires (Chris: "tires look terrible"): built Dec 29, 2026, in `main`, waiting for Chris. A real stack, single tires, a wheel and a rim, at their true size, by the garages, behind shops and by a few houses in both towns (`world/tires.ts`). A lighter one for far away comes next
-    - Speed, first part: built Dec 30, 2026, in `main`. What is the same for everything (wind, fog, light) goes to the graphics chip once a pass and no longer with every single thing: about 2,400 small sends a frame are now 700 (`land/render/refresh.ts`). A street takes about 270 drawings a frame since the same day, where it took 450 (`land/world/shade.ts`). The second part, which lets most things skip work when nothing about them changed, is half done (see Start here)
+    - Speed, first part: built Dec 30, 2026, in `main`. What is the same for everything (wind, fog, light) goes to the graphics chip once a pass and no longer with every single thing: about 2,400 small sends a frame are now 700 (`land/render/refresh.ts`). A street takes about 270 drawings a frame since the same day, where it took 450 (`land/world/shade.ts`). The second part is in `main` since the same day: what did not change skips its work, and the stops in the first seconds of a game are less than half as long, 395 to 156 ms on a first visit (GRAPHICS.md, The first seconds of a game)
   - [ ] Stage 3: the street comes alive: lamp posts, hydrants, bins, benches, ivy, leaves and weeds
 - **Streets, sidewalks and buildings that fit together** `[codex]` started it, `[claude]` finished it (Dec 29, 2026), waiting for Chris to drive and walk it
   - Streets in both towns are graded: level from side to side and smooth along the way, and never more than about 0.7 m from the surveyed height. The hills beside them stay the real ones.

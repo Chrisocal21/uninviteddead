@@ -1,5 +1,6 @@
 /** Draws the generator with its work light on a pole, and the can of gas beside it, and makes its noise. Its light is the fire's lamp (`campingView.ts`): the game has only two. */
 import { Box3, BoxGeometry, Color, CylinderGeometry, Group, Mesh, MeshStandardNodeMaterial, Vector3, type Object3D } from 'three/webgpu';
+import { speakers } from '../land/audio/device';
 import type { Generator } from './power';
 
 /** How high the work light hangs (m). */
@@ -22,7 +23,7 @@ export function createPower(body: Object3D, can: Object3D) {
   const lit = new Color('#ffe9bd'), dark = new Color('#000000'); let t = 0, tug = 0, shaded = true, hum: { c: AudioContext; out: GainNode } | null = null;
   /** A small one-cylinder engine: a rough low note, chopped up. */
   const start = () => {
-    const c = new AudioContext(), out = c.createGain(), soft = c.createBiquadFilter(), chop = c.createGain(), low = c.createOscillator(), beat = c.createOscillator(), deep = c.createGain(); out.gain.value = 0; chop.gain.value = 0.6; deep.gain.value = 0.4;
+    const c = speakers(); if (!c) return null; const out = c.createGain(), soft = c.createBiquadFilter(), chop = c.createGain(), low = c.createOscillator(), beat = c.createOscillator(), deep = c.createGain(); out.gain.value = 0; chop.gain.value = 0.6; deep.gain.value = 0.4;
     low.type = 'sawtooth'; low.frequency.value = 58; beat.type = 'square'; beat.frequency.value = 29; soft.type = 'lowpass'; soft.frequency.value = 520; low.connect(soft).connect(chop).connect(out).connect(c.destination); beat.connect(deep).connect(chop.gain); low.start(); beat.start(); return { c, out };
   };
   return {

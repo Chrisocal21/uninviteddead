@@ -30,6 +30,7 @@ When a file says "Part 6", this table tells you where that is.
 | 4 | [ROADMAP.md](docs/ROADMAP.md) | The phases at a glance |
 | 4 | [PHASE_TRACKER.md](docs/PHASE_TRACKER.md) | **Start here.** Then every task, tick boxes, handoff notes |
 | 4 | [DAY_LOG.md](docs/DAY_LOG.md) | What Claude is doing right now, updated all day during a long run |
+| 4 | [pictures](docs/pictures/README.md) | Pictures from the game with captions, a folder for each day, for updates and for showing off |
 | 5 | [STYLE.md](docs/STYLE.md) | The look, and art prompts |
 | 6 | [BUILD_NOTES.md](docs/BUILD_NOTES.md) | What was tested, speed limits, traps |
 | 6 | [SPEED_LOG.md](docs/SPEED_LOG.md) | Every speed test in one table, how to run it, and when a change is too slow |
@@ -39,6 +40,7 @@ When a file says "Part 6", this table tells you where that is.
 | | [BEST_SURVIVOR_GAME.md](docs/BEST_SURVIVOR_GAME.md) | What the best survival and open world games do about traders, hooks, homes, building and driving, about 170 things to place, and what to do first |
 | | [FURNITURE.md](docs/FURNITURE.md) | Every piece of furniture, its size, how to replace it, and the prompt |
 | | [ANIMATIONS.md](docs/ANIMATIONS.md) | Every move we own, which bodies can wear it, and the ones still missing |
+| | [WEAPONS.md](docs/WEAPONS.md) | Every gun, made or planned: ammo, parts they share, pieces of their own, and what to make first |
 | | [MESHY_LIST.md](docs/MESHY_LIST.md) | Models to make next, and the rules for them |
 | | [ASSET_ANCHORS.md](docs/ASSET_ANCHORS.md) | The named anchor points every usable model carries |
 | | [LOOK_BACK.md](docs/LOOK_BACK.md) | The start and the end of the game as it is, and what is missing between |
