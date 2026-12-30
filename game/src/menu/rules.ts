@@ -1,15 +1,16 @@
 /** What the menus offer and say. Pure rules, no page. The page is `menu.ts`. */
 import { clockText } from '../life/needs';
 import { dayText } from '../hud/rules';
+import { PARTS, isMod } from '../gun/parts';
 import { item, ITEMS, type Stack } from '../loot/loot';
 
 export type Item = 'play' | 'fresh' | 'settings' | 'keys' | 'credits' | 'quit';
 /** `sure`: what the button says once you have pressed it, because pressing it again loses something. */
 export type Entry = { id: Item; label: string; sure?: string };
-export const PAGES = { map: 'Map', goals: 'Goals', gear: 'Pack', craft: 'Crafting', stash: 'Storage', mate: 'Companion', settings: 'Settings', keys: 'Controls', tools: 'Mods', credits: 'Credits', who: 'A new game' } as const;
+export const PAGES = { map: 'Map', goals: 'Goals', gear: 'Pack', arms: 'Weapons', craft: 'Crafting', stash: 'Storage', mate: 'Companion', settings: 'Settings', keys: 'Controls', tools: 'Mods', credits: 'Credits', who: 'A new game' } as const;
 export type Page = keyof typeof PAGES;
 /** The tabs of the pause menu, left to right. A new one goes in here, in `PAGES`, and gets an empty section in `index.html`. */
-const TABS: readonly Page[] = ['map', 'goals', 'gear', 'craft', 'stash', 'mate', 'settings', 'keys', 'tools'], HOME: readonly Page[] = ['settings', 'keys', 'credits'];
+const TABS: readonly Page[] = ['map', 'goals', 'gear', 'arms', 'craft', 'stash', 'mate', 'settings', 'keys', 'tools'], HOME: readonly Page[] = ['settings', 'keys', 'credits'];
 /** `testing`: whoever plays may have the test tools. */
 export const tabs = (testing: boolean): Page[] => TABS.filter((t) => t !== 'tools' || testing);
 export const isPage = (id: string): id is Page => Object.hasOwn(PAGES, id);
@@ -36,6 +37,7 @@ const OWN: Partial<Record<Stack['id'], string>> = { river: 'Boil it at a campfir
 /** What a thing in your pack is good for, in one line. */
 export function about({ id, n }: Stack, key: { eat: string; medicine: string }): string {
   const { heals, feeds, wets, kind } = item(id), good = [heals && `${heals} health`, feeds && `${feeds} food`, wets && `${wets} water`].filter(Boolean).join(', '), name = `${ITEMS[id].name}${n > 1 ? `, ${n} of them` : ''}`;
+  if (isMod(id)) return `${name}. ${PARTS[id].about} It goes on with the Weapons tab.`;
   if (good) return `${name}. Gives back ${good}. ${heals ? key.medicine : key.eat} uses the best one for you.`;
   const why: Partial<Record<typeof kind, string>> = { ammo: 'Reloading takes these.', seeds: 'Plant them in a garden.', makings: 'For making things at camp.', gear: 'Lay it out to sleep and save.', part: 'Bolts on to a truck.', melee: 'To hit with.', tool: 'Starts a truck without its key, quicker.' };
   return `${name}.${id === 'raw' || id === 'fish' ? ' Cook it at a campfire.' : OWN[id] ? ` ${OWN[id]}` : why[kind] ? ` ${why[kind]}` : ''}`;

@@ -7,6 +7,7 @@ import { opened, single, type Things } from '../hud/things';
 import { ANCHORS, OPEN } from '../player/anchors';
 import { phoneModel } from '../phone/model';
 import { BODY } from '../phone/rules';
+import { createDresser, type Dresser } from './partsView'; // parts
 import { doing, reachAt } from '../player/deeds';
 import { MEALS, lightIn, motion } from '../player/meal';
 import { bladeProp, lightProp, phoneProp, propOf, type Prop } from './props';
@@ -60,6 +61,7 @@ export type Viewmodel = {
   update(held: PlayerState, tucked: number, camera: THREE.PerspectiveCamera, dt: number): void;
   /** How far up to the eye the gun is, 0 to 1. */
   aim(): number;
+  /** Puts parts on weapons: yours, other people's, and the one on the table. */ dresser: Dresser;
   muzzle(out: THREE.Vector3): THREE.Vector3;
   ejection(out: THREE.Vector3): THREE.Vector3;
   /** What the left hand can hold: everything to eat and drink, and the flashlight. */
@@ -340,6 +342,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
   root.add(shotgun.root);
   const guns = { pistol: fuse(pistol), shotgun: fuse(shotgun.root), hunting: blades.hunting.careful!.object.clone(), stone: blades.stone.careful!.object.clone(), hatchet: blades.hatchet.object.clone() };
   for (const { object, careful } of Object.values(blades)) for (const o of [object, careful?.object]) if (o) { o.visible = false; root.add(o); }
+  const both_ = (b: Blade) => (b.careful ? [b.object, b.careful.object] : [b.object]), dresser = createDresser({ pistol: [pistol], shotgun: [shotgun.root], hunting: both_(blades.hunting), stone: both_(blades.stone), hatchet: both_(blades.hatchet) }); viewScene.add(dresser.warm); // parts
   const holds = {
     pistol: { grip: GUN_GRIP, socket: pistolSockets.primary },
     pistolSupport: { grip: SUPPORT_GRIP, socket: pistolSockets.support },
@@ -424,7 +427,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
   };
   const droppedMagazine = magazine.clone();
   droppedMagazine.visible = false;
-  viewScene.add(droppedMagazine);
+  viewScene.add(droppedMagazine); dresser.also('pistol', droppedMagazine); magazine.pivot = new THREE.Vector3(0, -0.0815, -0.002); // parts: two taped together turn over round their middle
   const droppedVelocity = new THREE.Vector3();
   const local = new THREE.Matrix4();
 
@@ -456,6 +459,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
         (shotgunHeld ? shotgun.muzzle : slide).add(muzzle);
         if (shotgunHeld) muzzle.position.set(0, 0, 0); else muzzle.position.set(0, 0.0475, -0.14);
       }
+      const fitted = dresser.wear(held.gun, held.parts); muzzle.position.z = (shotgunHeld ? 0 : -0.14) - fitted.out; // parts: a muffler or longer barrels, and the flash and the smoke start there
       swapDip *= Math.exp(-frameSeconds * 8);
       time += frameSeconds;
       if (held.shots !== seenShots) {
@@ -465,6 +469,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
         flashLeft = FLASH_SECONDS;
         flashMaterial.rotation = Math.random() * Math.PI * 2;
         flash.scale.setScalar(FLASH_SIZE * (shotgunHeld ? 1.6 : 1) * (0.8 + Math.random() * 0.5));
+        flash.scale.multiplyScalar(Math.sqrt(fitted.flash)); // parts
       }
       // Integrate a damped spring in short steps so 30 Hz and 144 Hz settle alike.
       for (let elapsed = 0; elapsed < frameSeconds;) {
@@ -508,7 +513,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
       idle = busy || flashLeft > 0 || held.running || !held.grounded || swapDip > 0.3 ? 0 : idle + frameSeconds;
       rest = toward(rest, idle > 3.5 ? 1 : 0, idle > 3.5 ? 2.2 : 14);
       const turnOver = idle > 11 && speed < 0.3 ? (idle - 11) % 16 : 9;
-      look = toward(look, turnOver < 2.6 ? 1 : 0, 5);
+      const fitting = what === 'fit' || what === 'bench'; look = toward(look, turnOver < 2.6 || fitting ? 1 : 0, 5); // parts: held out and turned over while you work on it
       climbing = toward(climbing, held.climbing !== null ? 1 : 0, 18); const deed = held.climbing === null && held.bash === null && !held.aiming ? held.deed : undefined, reach_ = deed && reachAt(deed.how, deed.k); searching = toward(searching, deed ? doing(deed.how).aside : 0, 11); deeds = toward(deeds, deed ? 1 : 0, deed ? 24 : 14);
       const item_ = deed?.how === 'phone' ? 'phone' : deed?.item, thing = item_ && reach_!.shows && props.has(item_) ? item_ : ''; if (thing) { shown_ = deed!.how === 'pour' && props.has(`open ${thing}`) ? `open ${thing}` : thing; } showing = toward(showing, thing ? 1 : 0, 26);
       both = toward(both, held.wood && held.bash !== null ? 1 : 0, 20); swinging = toward(swinging, held.bash !== null || held.guard ? 1 : 0, 16);
@@ -532,7 +537,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
         viewScene.updateWorldMatrix(true, true);
         local.copy(viewScene.matrixWorld).invert().multiply(magazine.matrixWorld).decompose(droppedMagazine.position, droppedMagazine.quaternion, droppedMagazine.scale);
         droppedVelocity.set(-0.12, -0.5, 0.06);
-        droppedMagazine.visible = true;
+        droppedMagazine.visible = !fitted.pair; // parts: two taped together are turned over, not dropped
       }
       wasReloading = reloading;
       if (droppedMagazine.visible) {
@@ -551,11 +556,12 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
       slide.position.z = shotgunHeld ? 0 : SLIDE_TRAVEL * Math.max(slideKick, slideLocked ? 1 : 0);
 
       // Raising the gun to the eye. It also steadies the bob, sway, and recoil.
-      const aimStep = frameSeconds / AIM_SECONDS;
+      const aimStep = frameSeconds / AIM_SECONDS / fitted.slow; // parts
       aimProgress = clamp(aimProgress + (held.aiming ? aimStep : -aimStep), 0, 1);
       aim = smooth(aimProgress);
       const loose = 1 - aim * 0.8;
       basePosition.copy(blade ? BLADE_POSITION[blade] : shotgunHeld ? SHOTGUN_REST_POSITION : REST_POSITION).lerp(shotgunHeld ? SHOTGUN_AIM_POSITION : AIM_POSITION, aim);
+      if (fitted.line !== null) basePosition.y -= (fitted.line - 0.0723) * SCALE * aim; // parts: a dot sight brings its own sight line
       // a narrower view brings everything closer: hold the gun further out by as much
       const loading = reloading ? smooth(clamp(progress * 6, 0, 1)) * smooth(clamp((1 - progress) * 6, 0, 1)) : 0, out_ = blade ? 0 : Math.max(loading, mending, look) * (1 - aim), place = OUT[shotgunHeld ? 'shotgun' : 'pistol'];
       if (out_) basePosition.x += place[0] * out_, basePosition.y += place[1] * out_, basePosition.z += place[2] * out_;
@@ -598,6 +604,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
       else if (striking) wantAt.set(-0.2, -0.2, -0.38), wantTurn.set(0.8, -0.45, 1.1); // up on guard
       else if (planted > 0.3) { const a = stepped * 0.9; wantAt.set(-0.19, -0.24 + 0.07 * Math.max(0, Math.cos(a)), -0.4 - 0.11 * Math.sin(a)); wantTurn.set(0.1, -0.2, 0.1); }
       else if (dash > 0.3) wantAt.set(-0.26 + 0.11 * other, -0.54 + 0.45 * other, -0.14 - 0.28 * other), wantTurn.set(0.2 + 0.85 * other, -0.15 - 0.3 * other, 1.25);
+      else if (fitting) { const a = k * (what === 'bench' ? 34 : 26); wantAt.set(-0.12 + 0.012 * Math.sin(a), -0.17 + 0.008 * Math.sin(a * 1.7), -0.42 + 0.02 * Math.cos(a)); wantTurn.set(0.3 + 0.1 * Math.sin(a), -0.75, 0.9 + 0.35 * Math.sin(a)); } // parts
       else if (look > 0.3) wantAt.set(-0.21, -0.27, -0.33), wantTurn.set(0.35, -0.3, 0.9);
       else wantAt.set(-0.2, -0.4, -0.28), wantTurn.set(0.3, -0.2, 0.7);
       const catching = 1 - Math.exp(-frameSeconds * (held.off || reach_ ? 45 : 20)); freeAt.lerp(wantAt, catching); freeTurn.lerp(wantTurn, catching);
@@ -658,10 +665,11 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
       } else if (reloading) {
         // Keep both hands joined as the pistol rolls inward, then bring a fresh
         // magazine up from the belt, insert it, work the slide and rebuild the grip.
-        magazine.visible = progress > 0.22;
+        magazine.visible = progress > 0.22 || fitted.pair; // parts
         magazine.position.copy(MAGAZINE_AWAY)
           .lerp(MAGAZINE_READY, stage(0.22, 0.49))
           .multiplyScalar(1 - stage(0.49, 0.66));
+        if (fitted.pair) { magazine.rotation.x = progress < 0.66 ? Math.PI * stage(0.24, 0.46) : 0; magazine.position.multiplyScalar(stage(0.06, 0.22)); } // parts: out, over, and in with the other end
         if (progress < 0.22) {
           offsetSupport(handOffset.copy(MAGAZINE_AWAY).multiplyScalar(stage(0.06, 0.22)));
           supportHand.blendPose(holds.pistolSupport, LEFT_HAND_ON_MAGAZINE, stage(0.04, 0.18));
@@ -677,7 +685,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
         }
       } else {
         magazine.visible = true;
-        magazine.position.set(0, 0, 0);
+        magazine.position.set(0, 0, 0); magazine.rotation.x = 0; // parts
         letGo(both > 0.01 && blade && blades[blade].left ? blades[blade].left! : holds.pistolSupport);
       }
       rightHand.pullIndex(triggerPull);
@@ -686,8 +694,10 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
       syncArm(rightArm, rightHand, rightGroup, rightWrist, 1, 0.55 + 0.5 * mending, shotgunHeld ? 0.78 : BENDS); syncArm(leftArm, supportHand, leftHand, leftWrist, -1, 0.55 + 0.4 * off, shotgunHeld ? 0.78 : BENDS);
       kicking(held.off === 'kick' ? held.bash : null);
       viewScene.updateMatrixWorld(true);
+      dresser.see(held.gun, camera, lit === 'gun'); // parts
     },
     aim: () => aim, guns, phoneAt,
+    dresser, // parts
     stock(things, light) {
       for (const [id] of things) { const a = ANCHORS[id]; if (a) props.set(id, propOf(single(id, things)!, a)); const o = OPEN[id], open = o && opened(id, things); if (open) props.set(`open ${id}`, propOf(open, o)); }
       for (const id of Object.keys(blades) as MeleeId[]) props.set(id, bladeProp(blades[id]));

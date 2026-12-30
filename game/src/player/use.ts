@@ -2,7 +2,7 @@
 import type { ItemId } from '../loot/loot';
 import { doing, type Deed } from './deeds';
 
-export const USES = { search: 0.95, bandage: 1.7, pills: 1.1, eat: 2, drink: 1.8, /** Hammering: a board goes up, or one comes off something. */ board: 3.2, /** Cutting up an animal. */ cut: 2.4 } as const;
+export const USES = { search: 0.95, bandage: 1.7, pills: 1.1, eat: 2, drink: 1.8, /** Hammering: a board goes up, or one comes off something. */ board: 3.2, /** Cutting up an animal. */ cut: 2.4, /** A part goes on a weapon, or comes off: with your hands, or at a bench. */ fit: 3, bench: 5 } as const;
 export type Using = keyof typeof USES;
 export const USE_IDS = Object.keys(USES) as Using[];
 

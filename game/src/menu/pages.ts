@@ -2,7 +2,7 @@
 import { CHAPTERS, GOALS, GOAL_IDS, MORE, MOST, type GoalId } from '../life/goals';
 import { TOWNS } from '../world/places';
 import { LEVELS, LEVEL_IDS, type LevelId } from '../life/level';
-import { ITEMS, ITEM_IDS, type ItemId, type Stack } from '../loot/loot';
+import { ITEMS, ITEM_IDS, placesIn, pocketed, type ItemId, type Stack } from '../loot/loot';
 import { clockText } from '../life/needs';
 import { HEROES, WHO, type Who } from '../friend/duo';
 import { SORTS, SORT_IDS, type Sort } from '../loot/sort';
@@ -11,10 +11,10 @@ import type { MapModel } from './model';
 import { ALL, AREAS, BUILT, glide, kept, over, slid, type View } from './region';
 import { about } from './rules';
 
-const make = <K extends keyof HTMLElementTagNameMap>(tag: K, into: HTMLElement, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; into.append(e); return e; };
-const press = (into: HTMLElement, text: string, act: () => void) => { const b = make('button', into, text); b.type = 'button'; b.addEventListener('click', act); return b; };
+export const make = <K extends keyof HTMLElementTagNameMap>(tag: K, into: HTMLElement, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; into.append(e); return e; };
+export const press = (into: HTMLElement, text: string, act: () => void) => { const b = make('button', into, text); b.type = 'button'; b.addEventListener('click', act); return b; };
 /** Draws it again without losing which button you were on. */
-const again = (root: HTMLElement, fill: () => void) => { const at = [...root.querySelectorAll('button')].indexOf(document.activeElement as HTMLButtonElement); root.replaceChildren(); fill(); if (at >= 0) root.querySelectorAll('button')[at]?.focus({ preventScroll: true }); };
+export const again = (root: HTMLElement, fill: () => void) => { const at = [...root.querySelectorAll('button')].indexOf(document.activeElement as HTMLButtonElement); root.replaceChildren(); fill(); if (at >= 0) root.querySelectorAll('button')[at]?.focus({ preventScroll: true }); };
 
 /** `far`: a place name, written without a dot. */
 export type Mark = { x: number; y: number; z: number; what: 'bag' | 'friend' | 'truck' | 'bed' | 'home' | 'place'; name: string };
@@ -95,16 +95,17 @@ export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapMod
   };
 }
 
-/** What is in a pack, a place each. `press`: what clicking one does, if anything. */
-function cells(grid: HTMLElement, thumbs: Thumbs, stacks: Stack[], places: number, tell: (s: Stack | null) => void, press?: (i: number) => void) {
-  for (let i = 0; i < places; i++) {
-    const s = stacks[i];
-    if (!s) { make('div', grid, '', 'cell empty'); continue; }
+/** What is in a pack: a place each, and under that the weapon parts, which take none. `press`: what clicking one does. */
+function cells(into: HTMLElement, thumbs: Thumbs, stacks: Stack[], places: number, tell: (s: Stack | null) => void, press: (i: number) => void) {
+  const all = stacks.map((s, i) => ({ s, i })), things = all.filter(({ s }) => !pocketed(s.id)), parts = all.filter(({ s }) => pocketed(s.id)), grid = make('div', into, '', 'bag');
+  const cell = (grid: HTMLElement, { s, i }: { s: Stack; i: number }) => {
     const b = make('button', grid, '', 'cell'), pic = make('i', b), css = thumbs.css(s.id); b.type = 'button'; if (css) pic.style.background = css; else pic.className = 'none';
     make('span', b, ITEMS[s.id].name); if (s.n > 1) make('b', b, String(s.n));
     b.addEventListener('focus', () => tell(s)); b.addEventListener('pointerenter', () => tell(s)); b.addEventListener('pointerleave', () => tell(null)); b.addEventListener('blur', () => tell(null));
-    if (press) b.addEventListener('click', () => press(i));
-  }
+    b.addEventListener('click', () => press(i));
+  };
+  for (let k = 0; k < Math.max(places, things.length); k++) if (things[k]) cell(grid, things[k]); else make('div', grid, '', 'cell empty');
+  if (parts.length) { make('h3', into, 'Weapon parts, they take no places'); const row = make('div', into, '', 'bag'); for (const p of parts) cell(row, p); }
 }
 
 export type GearNow = { stacks: Stack[]; places: number; /** What is in your hands and the guns. */ held: [string, string][]; note: string; /** What the keys are called now. */ keys: { eat: string; medicine: string }; /** You picked one: it is used, or held. Why not, or ''. */ use(s: Stack): string };
@@ -112,9 +113,9 @@ export function createGearPage(root: HTMLElement, thumbs: Thumbs, look: () => Ge
   const show = (said = '') => again(root, () => {
     const { stacks, places, held, note, keys, use } = look();
     const bar = make('dl', root, '', 'facts'); for (const [k, v] of held) { const d = make('div', bar); make('dt', d, k); make('dd', d, v); }
-    make('h3', root, `Pack, ${stacks.length} of ${places} places used`);
-    const grid = make('div', root, '', 'bag'), more = make('p', root, '', 'more'), tell = (s: Stack | null) => { more.textContent = s ? `${about(s, keys)}${ITEMS[s.id].kind === 'melee' || 'heals' in ITEMS[s.id] || 'feeds' in ITEMS[s.id] || 'wets' in ITEMS[s.id] ? ' Pick it to use this one now.' : ''}` : said || note; };
-    cells(grid, thumbs, stacks, places, tell, (i) => { const no = use(stacks[i]); if (no) more.textContent = no; }); tell(null);
+    make('h3', root, `Pack, ${placesIn(stacks)} of ${places} places used`);
+    const bags = make('div', root), more = make('p', root, '', 'more'), tell = (s: Stack | null) => { more.textContent = s ? `${about(s, keys)}${ITEMS[s.id].kind === 'melee' || 'heals' in ITEMS[s.id] || 'feeds' in ITEMS[s.id] || 'wets' in ITEMS[s.id] ? ' Pick it to use this one now.' : ''}` : said || note; };
+    cells(bags, thumbs, stacks, places, tell, (i) => { const no = use(stacks[i]); if (no) more.textContent = no; }); tell(null);
     more.setAttribute('role', 'status');
   });
   return { show: () => show() };
@@ -178,10 +179,11 @@ export function createCardPage(root: HTMLElement, look: () => Card, thumbs: Thum
     for (const a of t.acts ?? []) press(row, a.label, () => show(a.act()));
     const two = make('div', root, '', 'two'), more = make('p', root, '', 'more'), tell = (s: Stack | null) => { more.textContent = s ? about(s, t.keys) : t.pick ?? PICK; };
     t.packs.forEach((p, k) => {
-      const half = make('div', two); make('h3', half, `${p.name}, ${p.stacks.length} of ${p.places}`);
+      const half = make('div', two); make('h3', half, `${p.name}, ${placesIn(p.stacks)} of ${p.places}`);
       if (p.sort) { const s = make('div', half, '', 'sorts'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', `Sort: ${p.name}`); make('span', s, 'Sort by'); for (const how of SORT_IDS) press(s, SORTS[how], () => { p.sort!(how); show(`Sorted by ${SORTS[how].toLowerCase()}`); }); }
       // the same place stays picked, or the last one, so pressing again never hands over something from the other pack
-      cells(make('div', half, '', 'bag'), thumbs, p.stacks, p.places, tell, (i) => { show(p.give(i, all)); const left = [...root.querySelectorAll('.two .bag')[k].querySelectorAll('button')]; (left[Math.min(i, left.length - 1)] ?? root.querySelector('button'))?.focus({ preventScroll: true }); });
+      const mine = () => [...root.querySelectorAll('.two > div')[k].querySelectorAll<HTMLButtonElement>('.bag button')];
+      cells(half, thumbs, p.stacks, p.places, tell, (i) => { const at = Math.max(0, mine().indexOf(document.activeElement as HTMLButtonElement)); show(p.give(i, all)); const left = mine(); (left[Math.min(at, left.length - 1)] ?? root.querySelector('button'))?.focus({ preventScroll: true }); });
     });
     tell(null);
   };
@@ -205,7 +207,7 @@ export function createCardPage(root: HTMLElement, look: () => Card, thumbs: Thum
 export type Tools = {
   /** The boxes to check. `set` says what that did, or why it could not. */ boxes: { label: string; about: string; on(): boolean; set(yes: boolean): string }[];
   hour(): number; setHour(h: number): void; dead(): number | null; setDead(n: number | null): void;
-  /** How many did not fit. */ give(s: Stack): number; kit(): void; heal(): void; places(): { name: string; go(): void }[]; truck(): void; speed(): void; horde(): void; shutUp(): string; cabin(): string;
+  /** How many did not fit. */ give(s: Stack): number; kit(): void; /** One of every weapon part. */ parts(): number; heal(): void; places(): { name: string; go(): void }[]; truck(): void; speed(): void; horde(): void; shutUp(): string; cabin(): string;
 };
 export function createTestPage(root: HTMLElement, o: Tools) {
   let gave: ItemId = 'rounds', many = 1, place = 0, said = '';
@@ -227,7 +229,7 @@ export function createTestPage(root: HTMLElement, o: Tools) {
     const all = o.places(), p = row('Go to'); pick('Place', all.map((q, i) => [String(i), q.name]), String(place), (v) => { place = Number(v); }, p); press(p, 'Go', () => all[place].go());
     const a = make('div', root, '', 'acts');
     press(a, 'Start a big night', () => { o.horde(); say('They are coming'); }); press(a, 'Board up the house I am in', () => say(o.shutUp())); press(a, 'Put up a cabin in front of me', () => say(o.cabin()));
-    press(a, 'Into a truck, engine running', () => o.truck()); press(a, 'A full kit', () => { o.kit(); say('Rounds, food, water, medicine, a knife and a hatchet'); }); press(a, 'Heal, feed and rest me', () => { o.heal(); say('As good as new'); }); press(a, 'Speed test, 60 seconds', () => o.speed());
+    press(a, 'Into a truck, engine running', () => o.truck()); press(a, 'A full kit', () => { o.kit(); say('Rounds, food, water, medicine, a knife and a hatchet'); }); press(a, 'Every weapon part', () => { const n = o.parts(); say(n ? `${n} parts are in your pack. Put them on with the Weapons tab` : 'You have one of each already'); }); press(a, 'Heal, feed and rest me', () => { o.heal(); say('As good as new'); }); press(a, 'Speed test, 60 seconds', () => o.speed());
   });
   return { show };
 }

@@ -31,7 +31,7 @@ const GUNS_AND_STEEL: readonly HeldId[] = ['pistol', 'shotgun', 'hunting', 'hatc
 /** Numbers are chosen so that no part is simply best, and so that no mix of them breaks a weapon (`gunparts.test.ts` tries every mix). */
 export const PARTS: Record<ModId, Part> = {
   dotSight: { slots: ['sight'], does: { aim: 0.82, sway: 0.8, swap: 1.15 }, about: 'A red dot in a little window. Put it on them and shoot.' },
-  whiteSight: { slots: ['sight'], does: { aim: 0.88, range: 0.85 }, about: 'A new front sight, painted white. Quick to find in the dark, too fat for far off.' },
+  whiteSight: { slots: ['sight'], does: { aim: 0.88, range: 0.85 }, about: 'A new front sight, painted white. Quick to find, and too fat for far off.' },
   muffler: { slots: ['muzzle'], does: { heard: 0.35, flash: 0.12, kick: 0.92, range: 0.75, aim: 1.22, swap: 1.3 }, about: 'Scrap, cloth and tape. It is ugly and long, and far fewer of them hear you.' },
   brake: { slots: ['muzzle'], does: { kick: 0.72, climb: 0.65, heard: 1.25, flash: 1.6, swap: 1.1 }, about: 'It holds the muzzle down. Everybody around hears it, and it blinds you at night.' },
   gunLight: { slots: ['under'], does: { sway: 0.92, swap: 1.15, aim: 1.06 }, lamp: true, about: 'Your flashlight key turns it on. Both hands stay on the gun.' },
@@ -45,7 +45,7 @@ export const PARTS: Record<ModId, Part> = {
   handStop: { slots: ['forend'], does: { hip: 0.75, sway: 0.9, swap: 1.12, reload: 1.05 }, about: 'A peg of birch in front of your hand, to pull it in tight.' },
   buttPad: { slots: ['stock'], bench: true, does: { kick: 0.78, climb: 0.9, swap: 1.18 }, about: 'Soft rubber on the end of it. Kinder to your wrist, and it grips your coat.' },
   longStock: { slots: ['stock'], bench: true, does: { kick: 0.7, sway: 0.72, swap: 1.32, aim: 1.15, hip: 1.1 }, about: 'Cut from a plank, for your shoulder. Steady as a fence post, and just as handy.' },
-  shellLoops: { slots: ['shells'], does: { reload: 0.82, swap: 1.12 }, about: 'Leather loops on the stock, with shells in them.' },
+  shellLoops: { slots: ['shells'], does: { reload: 0.82, swap: 1.12 }, about: 'Leather loops round the barrels, with shells in them.' },
   shellCard: { slots: ['shells'], does: { reload: 0.7, aim: 1.12, sway: 1.06 }, about: 'Four shells on the side of it, right where your hand is. It makes it heavy.' },
   cordWrap: { slots: ['handle'], does: { damage: 1.1, push: 1.1, swap: 1.25 }, about: 'Cord round the handle. You can hit harder with a grip like that.' },
   wristLoop: { slots: ['handle'], does: { swing: 0.88, swap: 1.4 }, about: 'It cannot fly out of your hand, so you can swing faster. You need a moment to get into it.' },
@@ -77,9 +77,6 @@ export const MADE: Partial<Record<ModId, Recipe>> = Object.fromEntries((Object.e
   handStop: { needs: { branch: 1, nails: 2 } }, longStock: { needs: { plank: 2, nails: 8 }, tool: 'hatchet' }, shellLoops: { needs: { gloves: 1, fiber: 2 } }, cordWrap: { needs: { fiber: 4 } }, wristLoop: { needs: { fiber: 3 } }, longHandle: { needs: { branch: 2, nails: 2 } }, backWeight: { needs: { nails: 12, fiber: 3 } },
   burlap: { needs: { fiber: 2 }, any: CLOTH }, rustWater: { needs: { can: 1, river: 1 } },
 } satisfies Partial<Record<ModId, Omit<Recipe, 'label' | 'gives'>>>) as [ModId, Omit<Recipe, 'label' | 'gives'>][]).map(([id, r]) => [id, { ...r, label: ITEMS[id].name, gives: { id, n: 1 } }]));
-
-/** Seconds with your hands busy. */
-export const TAKES = { hand: 3, bench: 5 } as const;
 
 export type GunNow = GunStats & { hip: number; climb: number; sway: number; aim: number; /** Metres. */ heard: number; flash: number; /** Seconds. */ swap: number };
 export type BladeNow = Swing & { name: string; swap: number };
@@ -126,6 +123,9 @@ const put = (on: On, slot: Slot, part: ModId | null): On => { const next = { ...
 
 /** How it goes: with your hands anywhere, or at a bench. */
 export const benchFor = (now: ModId | null | undefined, next: ModId | null) => !!((now && PARTS[now].bench) || (next && PARTS[next].bench));
+/** How a part stands for you: on the weapon, in your pack, something you could make right now, or none of these. */
+export type Standing = 'on' | 'have' | 'make' | 'none';
+export const standing = (on: On, slot: Slot, part: ModId, p: Pack): Standing => (on[slot] === part ? 'on' : p.count(part) ? 'have' : MADE[part] && canCraft(p, MADE[part]!) ? 'make' : 'none');
 /** What is still missing to make one, in words. */
 export const missing = (p: Pack, part: ModId) => { const r = MADE[part]; return r ? lacks(p, r) : 'You have to find one'; };
 
@@ -135,10 +135,6 @@ export function fittedOf(v: unknown): Fitted {
   for (const id of HELD_IDS) { const o = (s[id] && typeof s[id] === 'object' ? s[id] : {}) as Record<string, unknown>, on: On = {}; for (const slot of SLOTS[id]) { const p = o[slot]; if (isMod(p) && fits(id, slot, p)) on[slot] = p; } if (Object.keys(on).length) out[id] = on; }
   return out;
 }
-/** What is on a weapon as one number, for others to see it. */
-export const codeOf = (id: HeldId, on: On = {}) => SLOTS[id].reduceRight((n, s) => { const p = on[s]; return n * 64 + (p ? MOD_IDS.indexOf(p) + 1 : 0); }, 0);
-export function onOf(id: HeldId, code: number): On { const on: On = {}; for (const s of SLOTS[id]) { const p = MOD_IDS[(code % 64) - 1]; code = Math.floor(code / 64); if (p && fits(id, s, p)) on[s] = p; } return on; }
-
 const ROUNDS: Record<GunId, ItemId> = { pistol: 'rounds', shotgun: 'shells' };
 /** Your weapons and what is on each. What is on one kind of knife is on the one you use. */
 export class Rack implements Numbers {

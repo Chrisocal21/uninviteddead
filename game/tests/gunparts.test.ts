@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { craft } from '../src/camp/craft';
 import { GUNS, GUN_IDS, HELD_IDS, MELEE, MELEE_IDS, SWAP, Arms, strayOf, type HeldId } from '../src/gun/rules';
-import { MADE, MOD_IDS, PARTS, Rack, SLOTS, SLOT_NAMES, TAKES, benchFor, bladeWith, changes, codeOf, fits, fittedOf, goesOn, gunWith, isMod, lamp, looksOnly, missing, onName, onOf, options, swaying, type ModId, type On } from '../src/gun/parts';
+import { MADE, MOD_IDS, PARTS, Rack, SLOTS, SLOT_NAMES, benchFor, bladeWith, changes, fits, fittedOf, goesOn, gunWith, isMod, lamp, looksOnly, missing, onName, options, standing, swaying, type ModId, type On } from '../src/gun/parts';
 import { ITEMS, LIVES, Pack, Pockets, RARE, SPOTS, item, pocketed, type ItemId, type Life, type Spot } from '../src/loot/loot';
 import { Feel } from '../src/player/feel';
+import { USES } from '../src/player/use';
 import { Companion, FIRST } from '../src/friend/companion';
 import { restore } from '../src/save/save';
 import { HEADSHOT, HEALTH, HEARD } from '../src/zombie/mind';
@@ -43,7 +44,7 @@ describe('weapon parts', () => {
     expect(changes('hunting', 'edge', 'whetstone').better).toEqual(['Hits for 50, not 36']); expect(changes('pistol', 'magazine', null, { magazine: 'longMag' }).worse).toEqual(['Holds 12 rounds, not 20']);
     for (const id of HELD_IDS) for (const slot of SLOTS[id]) for (const p of options(id, slot)) for (const t of Object.values(changes(id, slot, p)).flat()) { expect(t.length).toBeLessThan(48); expect(t).not.toMatch(/NaN|undefined|Infinity/); } for (const p of MOD_IDS) { expect(PARTS[p].about.length).toBeLessThan(110); expect(onName(p).length).toBeLessThan(22); } for (const s of Object.values(SLOT_NAMES)) expect(s.length).toBeLessThan(18);
   });
-  it('that need a bench are the barrels, the stock, the edge and a new handle', () => { expect(MOD_IDS.filter((p) => PARTS[p].bench).sort()).toEqual(['backWeight', 'buttPad', 'longBarrels', 'longHandle', 'longStock', 'slottedBarrels', 'whetstone']); expect(benchFor('longStock', null)).toBe(true); expect(benchFor(undefined, 'dotSight')).toBe(false); expect(TAKES.bench).toBeGreaterThan(TAKES.hand); });
+  it('that need a bench are the barrels, the stock, the edge and a new handle', () => { expect(MOD_IDS.filter((p) => PARTS[p].bench).sort()).toEqual(['backWeight', 'buttPad', 'longBarrels', 'longHandle', 'longStock', 'slottedBarrels', 'whetstone']); expect(benchFor('longStock', null)).toBe(true); expect(benchFor(undefined, 'dotSight')).toBe(false); expect(USES.bench).toBeGreaterThan(USES.fit); });
 });
 describe('putting parts on', () => {
   it('takes it out of your pack, and gives back what was there', () => {
@@ -55,6 +56,7 @@ describe('putting parts on', () => {
     const r = new Rack(), p = pack(['bandage', 2]), a = full(); expect(r.stops('pistol', 'magazine', 'tapedMags', p, a)).toBeNull(); expect(p.count('bandage')).toBe(2); expect(r.fit('pistol', 'magazine', 'tapedMags', p, a)).toBeNull(); expect(p.stacks).toEqual([]); expect(r.gun('pistol').reload).toBeCloseTo(1.9 * 0.62);
     expect(r.fit('pistol', 'muzzle', 'muffler', pack(['nails', 5]), a)).toMatch(/5 of 12 nails/); expect(missing(new Pack(), 'dotSight')).toBe('You have to find one'); expect(r.fit('pistol', 'grip', null, new Pack(), a)).toMatch(/nothing/);
   });
+  it('knows what is on, what you have, what you could make and what you have to look for', () => { const p = pack(['dotSight', 1], ['bandage', 2]), on: On = { grip: 'clothWrap' }; expect((['grip:clothWrap', 'sight:dotSight', 'magazine:tapedMags', 'magazine:longMag', 'muzzle:muffler'] as const).map((s) => { const [slot, part] = s.split(':') as ['grip', ModId]; return standing(on, slot, part, p); })).toEqual(['on', 'have', 'make', 'none', 'none']); });
   it('keeps a tin or a whetstone in your pack, for the next weapon', () => { const r = new Rack(), p = pack(['whetstone', 1], ['greenPaint', 1], ['hunting', 1]), a = full(); expect(r.fit('hunting', 'edge', 'whetstone', p, a)).toBeNull(); expect(p.count('whetstone')).toBe(1); expect(r.fit('pistol', 'finish', 'greenPaint', p, a)).toBeNull(); expect(r.fit('shotgun', 'finish', 'greenPaint', p, a)).toBeNull(); expect(r.fit('pistol', 'finish', null, p, a)).toBeNull(); expect(p.count('greenPaint')).toBe(1); });
   it('gives back the rounds that no longer fit in', () => { const r = new Rack({ pistol: { magazine: 'longMag' } }), p = pack(['rounds', 3]), a = { pistol: 20, shotgun: 2 }; expect(r.fit('pistol', 'magazine', null, p, a)).toBeNull(); expect(a.pistol).toBe(12); expect(p.count('rounds')).toBe(11); expect(p.count('longMag')).toBe(1); });
   it('is refused when those rounds have nowhere to go, and nothing changes', () => { const r = new Rack({ pistol: { magazine: 'longMag' } }), p = new Pack(), a = { pistol: 20, shotgun: 2 }; for (let i = 0; i < p.places; i++) p.add({ id: 'bat', n: 1 }); const was = JSON.stringify(p.stacks); expect(r.fit('pistol', 'magazine', null, p, a)).toMatch(/No room/); expect([a.pistol, JSON.stringify(p.stacks), r.on.pistol.magazine]).toEqual([20, was, 'longMag']); a.pistol = 12; expect(r.fit('pistol', 'magazine', null, p, a)).toBeNull(); });
@@ -85,7 +87,6 @@ describe('kept and sent', () => {
     const base = { hours: 30, home: { x: 1, z: 2 }, ammo: { pistol: 20, shotgun: 2 } }, kept = restore(JSON.parse(JSON.stringify({ ...base, fitted: { pistol: { magazine: 'longMag', sight: 'dotSight' } } })))!; expect(kept.fitted).toEqual({ pistol: { magazine: 'longMag', sight: 'dotSight' } }); expect(kept.ammo).toEqual({ pistol: 20, shotgun: 2 });
     for (const old of [base, { ...base, fitted: 'x' }, { ...base, fitted: { pistol: { magazine: 'brake' } } }]) { const s = restore(old)!; expect('fitted' in s).toBe(false); expect(s.ammo.pistol).toBe(12); }
   });
-  it('goes to others as one number, and comes back the same', () => { for (const id of HELD_IDS) { expect(codeOf(id)).toBe(0); expect(onOf(id, 0)).toEqual({}); for (const on of mixes(id)) for (const f of [undefined, ...options(id, 'finish')]) { const all: On = f ? { ...on, finish: f } : on, c = codeOf(id, all); expect(Number.isSafeInteger(c)).toBe(true); expect(onOf(id, c)).toEqual(all); } } expect(onOf('pistol', 1e12)).toBeTypeOf('object'); });
 });
 describe('finding and making them', () => {
   it('take up no place in a pack, however many', () => { const p = new Pack(2); for (const m of MOD_IDS) expect(p.add({ id: m, n: 3 })).toBe(0); expect(p.full).toBe(false); p.add({ id: 'bat', n: 2 }); expect(p.full).toBe(true); expect(p.add({ id: 'dotSight', n: 9 })).toBe(0); expect(p.add({ id: 'cap', n: 1 })).toBe(1); expect([p.room('cap'), p.room('dotSight') > 50, pocketed('dotSight'), pocketed('bat')]).toEqual([0, true, true, false]); });
