@@ -56,21 +56,23 @@ He wants a few screenshots of the game itself today. Give this to a helper in it
 
 **3. Weapon parts** (`wip/weapon-parts`, H.1c). Run tests and build on it, and fix the three small faults of the tab. With no part on it, a gun has to look and shoot as it does now.
 
-**3b. Every part adjusted to the weapon it is on (Chris, Dec 30, 2026, 10:20 AM).** State: waiting. Put the parts live first, then do this before the roads, in 30 minutes at most.
-- He wants a part to fit on several weapons where that makes sense, and to be adjusted for each of them.
-- **What it does:** a part gives the same percentage on every weapon today (`does` in `gun/parts.ts`). Let a weapon have numbers of its own for a part where it would really differ. For example, a rubber sleeve should do more for the shotgun, which kicks hard, than for the pistol. The rules in the tests stay: better at something, worse at something, never simply the best, on every weapon it fits.
-- **How it sits:** a place, size and angle of its own on each weapon. The dot is where the shot goes, and no finger or barrel goes through a part.
-- **What fits where:** go by the places a weapon has and what kind it is, not by its name, so the next gun gets its parts by saying which places it has. Go through the list once: is there a part on one gun that would fit the other too?
-- **The Weapons tab** says for each part which other weapons it fits.
-- One picture of every shared part on each weapon it fits.
-- **The double barrel is left out of this.** Chris sees it as a sawed-off, a throwaway gun with the bare minimum on it: see 3c. Spend no time on fitting parts to it.
+**3b. The guns, a line of work of its own (Chris, Dec 30, 2026, 10:20 to 10:25 AM).** State: waiting
 
-**3c. More guns (Chris, Dec 30, 2026, 10:21 AM).** State: waiting. The whole plan is in [WEAPONS.md](WEAPONS.md): eleven new guns in order, which ammo and which parts they share, and when a gun is done.
-- **A helper does this in its own copy** (`wip/guns`) while the steps go on, once 3b is on `main`. It stops during a speed run.
-- **One gun at a time, in the order of that list.** Today the first three: pump shotgun, hunting rifle, old revolver. Then the submachine gun, if there is time. Each goes on `main` alone and only when its whole list is ticked. One finished gun is worth more than three half ones.
-- **With the pump, in the same push:** the double barrel becomes the sawed-off again (short barrels, no shoulder stock, only cloth and a finish), and the shotgun parts move over to the pump. A save with such a part on the double barrel gets it back in the pack. Until then it stays as it is, so the parts always have a gun.
+Put the weapon parts live, then go straight on to the roads. **A helper does everything below in its own copy** (`wip/guns`), in this order, while the steps go on. It stops during a speed run. Each piece goes on `main` alone, when it is finished. One finished gun is worth more than three half ones. The whole plan is in [WEAPONS.md](WEAPONS.md).
+
+1. **The double barrel, made over.** Chris: it "needs a huge overhaul". It is a sawed-off now: short barrels, no shoulder stock, worn and ordinary, a throwaway gun. Hands that close round it: in the hand today, the fingers of the right one lie open along the wood. It takes cloth and a finish, nothing else. The other shotgun parts wait for the pump: nobody finds or makes them until it is in, and what a save already has stays in the pack.
+2. **The pistol, only if Chris says so.** It was made new last night, and he is looking at pictures of it. His answer goes here: *not yet*. If there is none when 1 is done, go on with 3.
+3. **The pump shotgun,** and the shotgun parts move over to it.
+4. **Every part adjusted to the weapon it is on.** Now that the guns have their shape, so nothing is fitted twice.
+   - **What it does:** a part gives the same percentage on every weapon today (`does` in `gun/parts.ts`). Let a weapon have numbers of its own where it would really differ: a rubber sleeve does more for the pump, which kicks hard, than for the pistol. The rules in the tests stay: better at something, worse at something, never simply the best.
+   - **How it sits:** a place, size and angle of its own on each weapon. The dot is where the shot goes, and no finger or barrel goes through a part.
+   - **What fits where** goes by the places a weapon has and what kind it is, not by its name, so the next gun gets its parts by saying which places it has.
+   - **The Weapons tab** says for each part which other weapons it fits.
+5. **The hunting rifle,** then **the old revolver,** then the submachine gun.
+
+- **Up front you have** the pistol, the sawed-off and the hunting knife, all of them ordinary, and few rounds. Every other gun has to be found, in certain places on the map. The first places are in WEAPONS.md.
 - **Nothing new once the run is 5:15 old (about 1:50 PM).** What is not done by then stays on its branch, and step 7 is played with the guns that are in.
-- Pictures of each new gun: in the hand, at the eye, and with parts on.
+- Pictures: each gun in the hand, at the eye and with parts on, and the double barrel before and after.
 
 **4. Roads** (`wip/roads`, M.3). It has never run in the game, so look first: both towns, on foot and in the truck, by day and by night.
 
@@ -237,7 +239,7 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 - Sights, lights, grips, barrels, stocks, magazines and wraps that you find or make, put on at a table or bench, and see and feel on the weapon. All of them made up, no real makers.
 
 ### [ ] H.1d More guns (Chris, Dec 30, 2026)
-- Eleven more, made up, with the range of a game like Deadside. Shared ammo, shared parts, and pieces only one gun takes. The plan is in [WEAPONS.md](WEAPONS.md), and what happens today is step 3c at the top.
+- Eleven more, made up, with the range of a game like Deadside. Shared ammo, shared parts, and pieces only one gun takes. The plan is in [WEAPONS.md](WEAPONS.md), and what happens today is step 3b at the top.
 - [ ] Pump shotgun, and the double barrel becomes the sawed-off
 - [ ] Hunting rifle
 - [ ] Old revolver

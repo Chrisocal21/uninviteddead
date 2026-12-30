@@ -18,7 +18,7 @@ Order: what to make first. "Own pieces" fit nothing else.
 | Order | Gun | Type | Ammo | How good | Places for parts | Own pieces | Where it stands |
 |---|---|---|---|---|---|---|---|
 | | Service pistol | Pistol | Pistol rounds | Good to start with | Sight, muzzle, under, magazine, grip, finish | Long magazine, taped magazines | In the game |
-| | Sawed-off double barrel | Shotgun | Shells | Throwaway | Grip, finish | None | In the game, but with long barrels and a shoulder stock. Make it short |
+| | Sawed-off double barrel | Shotgun | Shells | Throwaway | Grip, finish | None | In the game, but with long barrels and a shoulder stock. To be made over |
 | 1 | Pump shotgun | Shotgun | Shells | Good | Sight, muzzle, barrel, under, forend, stock, shells, finish | Longer tube (holds more), pump grip | Not started |
 | 2 | Hunting rifle, bolt action | Rifle | Rifle rounds | Good, slow, hits hard and far | Sight, muzzle, stock, under, sling, finish | Bolt handle, round holder on the stock | The model is in `assets/weapons`, 6,000 triangles, one lump. The bolt has to be cut free |
 | 3 | Old revolver | Pistol | Heavy rounds | Six hard hits, slow to load | Sight, grip, finish | Speed loader, long barrel | You can find one, but not use it |
@@ -32,6 +32,26 @@ Order: what to make first. "Own pieces" fit nothing else.
 | 11 | Marksman rifle | Sniper rifle | Rifle rounds | Rare, for far off | Sight, muzzle, under, magazine, grip, stock, sling, finish | Cheek rest | Not started |
 
 Heavy weapons are left out for now: they do not fit the town, and they would make a horde too easy.
+
+## What you start with, and where the rest is
+
+**Chris, Dec 30, 2026:** you start with a couple of basic weapons, nothing special and nothing from the end of the game. Every other weapon has to be found, in certain areas on the map.
+
+- **Up front:** the service pistol, the sawed-off and the hunting knife, with few rounds.
+- **The better the gun, the further you go for it** and the more dead stand in the way.
+
+The places below are suggestions by Claude, for Chris to change and add to. They are all places that exist.
+
+| Gun | Where |
+|---|---|
+| Pump shotgun | Sporting goods on Main Street, trucks of hunters |
+| Hunting rifle | The abandoned camps in the woods |
+| Old revolver | The bank, bedroom drawers, now and then on one of the dead |
+| Target pistol, small-bore rifle | Houses, the feed store |
+| Submachine gun, patrol carbine | The roadblocks where the roads out of town are closed |
+| Lever rifle | The thrift store |
+| Self-loading shotgun, ranch rifle | Rockport |
+| Marksman rifle | Further out than Rockport, when there is a place |
 
 ## Ammo
 
