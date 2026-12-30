@@ -43,7 +43,7 @@ These are estimates of what is built, not of what Chris has approved. Phases 1, 
 | 80% | 4. Playable for everybody | "Not everyone's computers are the same and not everyone's browser is the same." Every browser on a computer can play now, also without WebGPU, and there is a Compatibility mode in Settings (G.1). Loading is about 40% shorter. Still to do: the rest of the speed work |
 | 100% | 5. Colors of a world after an outbreak | "Make this place less bright": low cloud and smoke, haze between the trees, duller greens and blues while blood, brick, fire and skin keep their color, darker nights. The sky drifts between closed and broken cloud from day to day |
 | 85% | 6. Building | "Take ideas from the best building games". Live: 14 pieces drawn anew, 16 wall materials, a menu with pictures of the real materials, changing a piece where it stands, undo (H.30). And 89 things to place: beds, tables, storage, stoves, lamps that light the room, rugs, pictures, fences (H.33). Left: sitting on seats, planters that grow, saving a design |
-| 50% | 7. The companion | Smarter, more to ask of them, less clutter. Keep watch and cover you, fetch by kind (things to build with, food and water), wood and fiber for you (H.14, H.27) |
+| 90% | 7. The companion | Built: keeps a distance on the lookout or covers your back, warns you, fetches by kind, gathers wood, logs, fiber and stones, mends, brings you what you need badly, and says what to do next. A ring of orders on J and a clean page (H.27). Left: garden, hunting and fishing with you, sitting on your seats, a voice |
 | 30% | 8. Take things apart | Props and what you placed, for parts. Not whole houses |
 
 - [ ] Chris has seen each of them
@@ -260,6 +260,16 @@ Asked for by Chris, Dec 28, 2026. H.18 and H.19 are built, the rest is not start
 - They can look for certain things you need and cannot find.
 - **Built Dec 29, 2026, and merged:** the search key or a click on them opens the Companion tab, with their health, what they are doing, orders, how they treat the dead, and both packs. Holding the call key opens it from anywhere, and a tap still means follow or wait. The old list at the side is gone. They go through what they kill once it is quiet and you are within 16 m.
 - "Go out and look for" sends them for one thing: rounds, shells, medicine, food, drinks, a hammer, nails, planks, seeds or truck parts. They only go where it could be, bring only that, and if they come back without it, the next trip for the same thing finds some. Rules in `friend/trips.ts`.
+- **Built anew Dec 30, 2026, waiting for Chris to try it:** a helper you can lean on, with less on the page.
+  - **Hold J** (up on a controller) for eight orders in a ring, over the game: point with the mouse and let go. Their own idea, the thing you look at, keep a distance, cover my back, stay close, fiber, wood, search near here. A tap on J is still come or wait. A click in the middle opens the page.
+  - **The thing you look at** changes with what it is: one of the dead (they go for it, whatever else you told them), a cupboard or car (they search that one), a tree (they cut it down), or a spot (they go there, wait, and come back to it after a fight).
+  - **Where they keep to:** close by, about 9 m off on the lookout and moving on round you now and then, or 3 m behind you looking the other way. They walk round you, never through you. Kept in the save. Rules in `friend/post.ts`.
+  - **They call out** what comes at you from where you do not look, with how many and which side, and point out the dead that have not noticed you. How far they see depends on where they keep to. Rules in `friend/lookout.ts`.
+  - **Gathering:** branches, logs (they cut one tree down, away from you and never on to a house, and cut it up), plant fiber and stones, from the same trees, plants and rocks as you, once each until they grow back. Then they walk up to you and hand it over. Rules in `friend/tasks.ts`.
+  - **Going out** is by kind now, not by thing: building materials (a hammer first if you have none), food and water, medicine, ammo, or anything useful. What you asked for they bring to you. Old saves with an old wish still work.
+  - **They mend** what is broken of what you built, out of your stores, when you ask.
+  - **What now?** They look at how you both are, what you carry, what you marked out, what is broken and when the horde comes, and offer up to three things to do, each on a button that does it. The most pressing they say out loud now and then. You badly need medicine, water, food or rounds and have none: they bring theirs without being asked. Rules in `friend/advice.ts`.
+  - The page has two leaves, orders and packs, so neither is in the way of the other (`menu/matePage.ts`, the ring in `hud/orders.ts`, tests in `tests/mate.test.ts`).
 
 ### [ ] H.28 Full screen (Chris, Dec 29, 2026)
 - The game takes the whole screen. Esc does not leave it. The way out is the button at the top of the screen.

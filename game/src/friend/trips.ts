@@ -8,10 +8,13 @@ export type Trip = { went: number; back: number; places: number; /** You asked f
 /** What you can ask them to find. `one`: one of it is plenty. */
 export const WANTS = {
   rounds: { name: 'Pistol rounds', ids: ['rounds'] }, shells: { name: 'Shotgun shells', ids: ['shells'] }, medicine: { name: 'Medicine', ids: ['bandage', 'pills', 'kit'] }, food: { name: 'Food', ids: ['beans', 'jerky', 'crackers', 'candy'] }, drinks: { name: 'Drinks', ids: ['water', 'soda', 'beer'] },
+  build: { name: 'Building materials', ids: ['plank', 'nails', 'scrap', 'cloth', 'parts'] }, meals: { name: 'Food and water', ids: ['beans', 'jerky', 'crackers', 'water', 'soda', 'water'] }, ammo: { name: 'Ammo', ids: ['rounds', 'rounds', 'shells'] },
   hammer: { name: 'A hammer', ids: ['hammer'], one: true }, nails: { name: 'Nails', ids: ['nails'] }, planks: { name: 'Planks', ids: ['plank'] }, seeds: { name: 'Seeds', ids: ['cornSeed', 'carrotSeed', 'potatoSeed', 'tomatoSeed', 'onionSeed', 'lettuceSeed', 'strawberrySeed'] }, parts: { name: 'Truck parts', ids: ['bullbar', 'rambar', 'hoodrack', 'roofrack'], one: true },
 } as const satisfies Record<string, { name: string; ids: readonly ItemId[]; one?: boolean }>;
 export type Want = keyof typeof WANTS;
 export const WANT_IDS = Object.keys(WANTS) as Want[];
+/** What you ask for: a kind of thing. The rest of them are from before, and may still be in a save. */
+export const KINDS = ['build', 'meals', 'medicine', 'ammo'] as const satisfies readonly Want[];
 export const wantOf = (v: unknown): Want | undefined => WANT_IDS.find((w) => w === v);
 export const fits = (w: Want, id: ItemId) => (WANTS[w].ids as readonly ItemId[]).includes(id);
 /** Could there be any in a place like this? `left`: what is known to be there, once somebody has looked. */
@@ -19,7 +22,8 @@ export const couldHold = (w: Want, spot: Spot, left?: readonly Stack[]) => (left
 /** How likely each place has what they were sent for, when they look for nothing else. */
 const LUCK = 0.24;
 /** What of it they turn up in a place nobody has looked through, or null. `owed`: they came back without any last time, so this time there is some. */
-export function turnedUp(w: Want, owed: boolean, plenty: number, rnd: () => number): Stack | null {
+export function turnedUp(w: Want, owed: boolean, plenty: number, rnd: () => number, /** A tool you have none of: that first. */ short?: ItemId): Stack | null {
+  if (short) return { id: short, n: 1 };
   if (!owed && rnd() >= LUCK * plenty) return null;
   const { ids } = WANTS[w], id = ids[Math.min(ids.length - 1, Math.floor(rnd() * ids.length))], [a, b] = item(id).few ?? [1, 2];
   return { id, n: 'one' in WANTS[w] ? 1 : a + Math.floor(rnd() * (b - a + 1)) };
