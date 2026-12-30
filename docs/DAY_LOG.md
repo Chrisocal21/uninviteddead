@@ -6,12 +6,12 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 30, 2026, 2:52 PM
+**Last update:** Dec 30, 2026, 3:15 PM
 
 - **Step:** 8, hand it over
-- **Doing:** The full speed run, both ways of drawing, then Medium and High
+- **Doing:** Medium and High on the strong chip
 - **Next:** A last look at the live site, then the handoff notes with the first three things to try tonight
-- **The live game:** The newest version with all fixes up to 2:54 PM
+- **The live game:** Everything up to 2:59 PM, with what the two say to each other from the other chat
 - **Stuck or broken:** Nothing
 - **Waiting on Chris:** Nothing right now
 
@@ -50,6 +50,7 @@ What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
 
 **Dec 30, 2026**
 
+- **3:15 PM** The closing speed run on the small chip is done, seven stops, both ways of drawing. With everything new in it, the game is as fast or faster than this morning at every stop: 61 fps on average instead of 54, and the slow moments went from 24 to 30 fps. In the deep woods 51 instead of 43. In browsers without WebGPU 67 instead of 64. No errors.
 - **2:52 PM** Three more fixes, live: on High graphics the farthest shadows no longer draw every tree near you as well (3 million triangles less in the deep woods, same picture), eight lamps in a room make it bright instead of white, and a storage box only offers itself when you look at it. All 1019 tests pass. Now the closing speed run.
 - **2:38 PM** Small faults fixed and live: stumps have bark and rings instead of being plain dark cylinders, a tap of G just before an action ends counts, the arrow keys work on the page for a new game, nothing shines through the build menu, and the stripes in the haze behind the title are gone. Measured on the strong chip on High against this morning: Main Street 61 fps then, 62 now, and the worst moment is 29 instead of 13. The deep woods are slow in both, 30 and 31 fps. That is what I look into next.
 - **2:15 PM** Step 7 is played through. The new companion: he walks along at your pace, strolls about the house, jokes when all is quiet, called out four of the dead around the truck and shot at them from the other side, and sits properly in the truck. One wall up and down with the build menu, everything given back. The start on the lowest setting runs at 60 to 72 fps on the small chip. Live since 1:57 and 2:15 PM: you fall where you are, you can nail a window shut with a body under it, the horde night has its own line, goals say which way, and the arrow keys reach the heroes on the first page.
