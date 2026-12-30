@@ -9,11 +9,11 @@ export type ModId = { [K in ItemId]: (typeof ITEMS)[K]['kind'] extends 'mod' ? K
 export const MOD_IDS = ITEM_IDS.filter((i) => ITEMS[i].kind === 'mod') as ModId[];
 export const isMod = (id: unknown): id is ModId => MOD_IDS.includes(id as ModId);
 
-export const SLOT_NAMES = { sight: 'Sight', muzzle: 'Muzzle', under: 'Under the barrel', magazine: 'Magazine', grip: 'Grip', barrels: 'Barrels', forend: 'Forend', stock: 'Stock', shells: 'Shells', handle: 'Handle', edge: 'Edge', finish: 'Finish' } as const;
+export const SLOT_NAMES = { sight: 'Sight', muzzle: 'Muzzle', under: 'Under the barrel', magazine: 'Magazine', grip: 'Grip', barrels: 'Barrel', forend: 'Forend', stock: 'Stock', shells: 'Shells', handle: 'Handle', edge: 'Edge', finish: 'Finish' } as const;
 export type Slot = keyof typeof SLOT_NAMES;
 const BLADE: readonly Slot[] = ['handle', 'edge', 'finish'];
-/** The shotgun is a sawed-off, a throwaway gun: cloth round the grip and a finish, and that is all it ever takes. */
-export const SLOTS: Record<HeldId, readonly Slot[]> = { pistol: ['sight', 'muzzle', 'under', 'magazine', 'grip', 'finish'], shotgun: ['grip', 'finish'], hunting: BLADE, stone: BLADE, hatchet: BLADE };
+/** The sawed-off is a throwaway gun: cloth round the grip and a finish, and that is all it ever takes. The pump is the shotgun that takes parts. */
+export const SLOTS: Record<HeldId, readonly Slot[]> = { pistol: ['sight', 'muzzle', 'under', 'magazine', 'grip', 'finish'], shotgun: ['grip', 'finish'], pump: ['sight', 'barrels', 'forend', 'stock', 'shells', 'finish'], hunting: BLADE, stone: BLADE, hatchet: BLADE };
 /** What is on one weapon. */
 export type On = Partial<Record<Slot, ModId>>;
 export type Fitted = Partial<Record<HeldId, On>>;
@@ -28,7 +28,7 @@ export type Part = {
   /** What it is called on the weapon, where that is something else than in your pack. */ on?: string; /** It is a tin or a tool: it stays in your pack and does every weapon. */ stays?: true;
   /** It lights the way, so the flashlight is not in your left hand. */ lamp?: true; /** Goes on and comes off at a workbench or a table. */ bench?: true;
 };
-const GUNS_AND_STEEL: readonly HeldId[] = ['pistol', 'shotgun', 'hunting', 'hatchet'];
+const GUNS_AND_STEEL: readonly HeldId[] = ['pistol', 'shotgun', 'pump', 'hunting', 'hatchet'];
 /** Numbers are chosen so that no part is simply best, and so that no mix of them breaks a weapon (`gunparts.test.ts` tries every mix). */
 export const PARTS: Record<ModId, Part> = {
   dotSight: { slots: ['sight'], does: { aim: 0.82, sway: 0.8, swap: 1.15 }, about: 'A red dot in a little window. Put it on them and shoot.' },
@@ -39,13 +39,12 @@ export const PARTS: Record<ModId, Part> = {
   railWeight: { slots: ['under'], does: { kick: 0.8, sway: 0.9, aim: 1.12, swap: 1.15 }, about: 'A lump of scrap under the muzzle, taped tight.' },
   longMag: { slots: ['magazine'], does: { rounds: 5 / 3, reload: 1.2, swap: 1.08, aim: 1.05 }, about: 'It sticks out of the grip, and it holds a lot more.' },
   tapedMags: { slots: ['magazine'], does: { reload: 0.62, sway: 1.12, aim: 1.1 }, about: 'Two magazines taped together. Pull it out, flip it, push it in.' },
-  clothWrap: { slots: ['grip', 'forend'], only: ['pistol', 'shotgun'], does: { hip: 0.85, sway: 0.92, reload: 1.08 }, about: 'Strips of an old shirt. It never slips, but it gets in the way when you reload.' },
-  rubberSleeve: { slots: ['grip', 'forend'], only: ['pistol'], does: { kick: 0.85, climb: 0.85, swap: 1.15 }, about: 'Cut from a boot. It takes the sting out of it, and it catches on your coat.' },
-  // the next one and the four after `buttPad` are for a real shotgun: nothing takes them until there is one (`LATER` in `loot.ts`)
-  slottedBarrels: { slots: ['barrels'], bench: true, does: { kick: 0.75, climb: 0.7, heard: 1.2, flash: 1.5, range: 0.92 }, about: 'Slots near the ends let the blast out upward. It stays down, and it is louder.' },
+  clothWrap: { slots: ['grip', 'forend'], only: ['pistol', 'shotgun', 'pump'], does: { hip: 0.85, sway: 0.92, reload: 1.08 }, about: 'Strips of an old shirt. It never slips, but it gets in the way when you reload.' },
+  rubberSleeve: { slots: ['grip', 'forend'], only: ['pistol', 'pump'], does: { kick: 0.85, climb: 0.85, swap: 1.15 }, about: 'Cut from a boot. It takes the sting out of it, and it catches on your coat.' },
+  slottedBarrels: { slots: ['barrels'], bench: true, does: { kick: 0.75, climb: 0.7, heard: 1.2, flash: 1.5, range: 0.92 }, about: 'Slots near the end let the blast out upward. It stays down, and it is louder.' },
   handStop: { slots: ['forend'], does: { hip: 0.75, sway: 0.9, swap: 1.12, reload: 1.05 }, about: 'A peg of birch in front of your hand, to pull it in tight.' },
-  buttPad: { slots: ['stock'], bench: true, does: { kick: 0.78, climb: 0.9, swap: 1.18 }, about: 'Soft rubber on the end of it. Kinder to your wrist, and it grips your coat.' },
-  shellLoops: { slots: ['shells'], does: { reload: 0.82, swap: 1.12 }, about: 'Leather loops round the barrels, with shells in them.' },
+  buttPad: { slots: ['stock'], bench: true, does: { kick: 0.78, climb: 0.9, swap: 1.18 }, about: 'Soft rubber on the end of it. Kinder to your shoulder, and it catches on your coat.' },
+  shellLoops: { slots: ['shells'], does: { reload: 0.82, swap: 1.12 }, about: 'Leather loops round the stock, with shells in them.' },
   shellCard: { slots: ['shells'], does: { reload: 0.7, aim: 1.12, sway: 1.06 }, about: 'Four shells on the side of it, right where your hand is. It makes it heavy.' },
   cordWrap: { slots: ['handle'], does: { damage: 1.1, push: 1.1, swap: 1.25 }, about: 'Cord round the handle. You can hit harder with a grip like that.' },
   wristLoop: { slots: ['handle'], does: { swing: 0.88, swap: 1.4 }, about: 'It cannot fly out of your hand, so you can swing faster. You need a moment to get into it.' },
@@ -56,7 +55,7 @@ export const PARTS: Record<ModId, Part> = {
   steelWool: { slots: ['finish'], only: GUNS_AND_STEEL, stays: true, on: 'Bare steel', does: {}, about: 'Scrub it down to the metal.' },
   greenPaint: { slots: ['finish'], stays: true, on: 'Green, by hand', does: {}, about: 'Tractor green, and you can see the brush.' },
   whitePaint: { slots: ['finish'], stays: true, on: 'Winter white', does: {}, about: 'House paint, for the snow. It chips.' },
-  burlap: { slots: ['finish'], only: ['shotgun', 'hatchet'], on: 'Cloth wrapped', does: {}, about: 'Strips of sacking wound round it, so nothing shines.' },
+  burlap: { slots: ['finish'], only: ['shotgun', 'pump', 'hatchet'], on: 'Cloth wrapped', does: {}, about: 'Strips of sacking wound round it, so nothing shines.' },
   rustWater: { slots: ['finish'], only: GUNS_AND_STEEL, stays: true, on: 'Old rust', does: {}, about: 'Brown all over, like everything else out here.' },
 };
 export const nameOf = (id: ModId): string => ITEMS[id].name;
@@ -84,7 +83,7 @@ const all = (on: On, f: Factor) => (Object.values(on) as ModId[]).reduce((k, p) 
 /** A gun's numbers with these parts on it. */
 export function gunWith(id: GunId, on: On = {}): GunNow {
   const g = GUNS[id], k = (f: Factor) => all(on, f);
-  return { ...g, kick: g.kick * k('kick'), magazine: Math.round(g.magazine * k('rounds')), reload: g.reload * k('reload'), spread: g.spread * k('spread'), range: g.range * k('range'), hip: k('hip'), climb: k('climb'), sway: k('sway'), aim: k('aim'), heard: HEARD.shot * k('heard'), flash: k('flash'), swap: SWAP * k('swap') };
+  return { ...g, kick: g.kick * k('kick'), magazine: Math.round(g.magazine * k('rounds')), reload: g.reload * k('reload'), ...(g.each ? { each: g.each * k('reload') } : {}), spread: g.spread * k('spread'), range: g.range * k('range'), hip: k('hip'), climb: k('climb'), sway: k('sway'), aim: k('aim'), heard: HEARD.shot * k('heard'), flash: k('flash'), swap: SWAP * k('swap') };
 }
 /** The same for something to hit with. */
 export function bladeWith(id: MeleeId, on: On = {}): BladeNow {
@@ -141,7 +140,7 @@ export function looseOf(v: unknown): Stack[] {
   for (const id of HELD_IDS) { const o = (s[id] && typeof s[id] === 'object' ? s[id] : {}) as Record<string, unknown>; for (const slot of Object.keys(SLOT_NAMES) as Slot[]) { const p = o[slot]; if (isMod(p) && PARTS[p].slots.includes(slot) && !PARTS[p].stays && on[id]?.[slot] !== p) out.push({ id: p, n: 1 }); } }
   return out;
 }
-const ROUNDS: Record<GunId, ItemId> = { pistol: 'rounds', shotgun: 'shells' };
+const ROUNDS: Record<GunId, ItemId> = { pistol: 'rounds', shotgun: 'shells', pump: 'shells' };
 /** Your weapons and what is on each. What is on one kind of knife is on the one you use. */
 export class Rack implements Numbers {
   readonly on: Record<HeldId, On>;
@@ -158,7 +157,7 @@ export class Rack implements Numbers {
     const was = this.on[id][slot] ?? null;
     if (part === was) return part ? 'It is on there already' : 'There is nothing on there';
     if (part && !fits(id, slot, part)) return 'It does not go there';
-    if (!isGun(id) && !pack.count(id)) return 'You do not have one';
+    if (id in ITEMS && !pack.count(id as ItemId)) return 'You do not have one';
     if (part && !pack.count(part)) { const r = MADE[part]; if (!r || !canCraft(pack, r)) return `${nameOf(part)}: ${missing(pack, part)}`; }
     return isGun(id) && this.over(id, put(this.on[id], slot, part), ammo) > pack.room(ROUNDS[id]) ? 'No room in your pack for the rounds that are in it' : null;
   }

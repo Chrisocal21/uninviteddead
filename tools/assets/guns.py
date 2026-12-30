@@ -1,6 +1,6 @@
-"""Makes the two guns in your hands from nothing but numbers: game/public/assets/weapons/pistol.glb and shotgun.glb. Both are our own designs.
+"""Makes the guns in your hands from nothing but numbers: game/public/assets/weapons/pistol.glb, shotgun.glb and pump.glb. All are our own designs.
 
-    python tools/assets/guns.py [pistol|shotgun] [--draft] [--blender <path>]
+    python tools/assets/guns.py [pistol|shotgun|pump] [--draft] [--blender <path>]
 
 Everything is in mm: x to the right, y up, -z towards the muzzle. The origin is the game's own for each gun, so sights, mounts and hands stay where
 they are. Every piece that moves is its own node, hung from the point it turns round. `solid.py` holds the tools.
@@ -302,6 +302,91 @@ def shotgun():
     ]
 
 
+# ======================================================================= the pump shotgun: a plain hunting gun, blued steel and oiled walnut, looked after once
+FACE, MUZZLE, AXIS, MAG = -78, -548, 46, 19.5  # where the shell's foot stands, the end of the barrel, and how high the barrel and the magazine tube lie
+PIPE = [(-560, 10.7), (-548, 10.7), (-400, 11.0), (-250, 11.7), (-150, 12.8), (-100, 13.4), (-60, 13.4)]
+def pump_barrel(p):
+    x, y, z = xyz(p); r = np.hypot(x, y - AXIS); d = both(r - curve(z, PIPE), np.maximum(MUZZLE - z, z - FACE), 0.6); d = cut(d, np.maximum(r - 9.2, z + 470), 0.3); d = cut(d, np.maximum(r - 10.6, -z - 130), 0.3); q = np.hypot(x, y - MAG)
+    return join(d, np.minimum(both(q - 12.2, np.maximum(-z - 440, z + 92), 0.2), both(q - 14.4, np.maximum(-z - 460, z + 439), 2.2)))
+def pump_barrel_mesh():
+    a, f = turned([(-470, 0.05), (-470, 9.2), (-547.5, 9.2), (-548, 9.7), (-548, 10.1), (-547.4, 10.7), (-475, 10.82), (-400, 11), (-325, 11.3), (-250, 11.7), (-200, 12.2), (-150, 12.8), (-112, 13.3), (-78.3, 13.4), (-78, 13.0), (-78, 10.9), (-78.6, 10.6), (-130, 10.5), (-130, 0.05)], 36, AXIS)
+    b, g = turned([(-460, 0.05), (-460, 9.2), (-459.4, 11.6), (-457.6, 13.6), (-455.6, 14.4), (-441, 14.4), (-439.4, 13.6), (-439, 12.2), (-360, 12.2), (-240, 12.2), (-92, 12.2), (-92, 0.05)], 32, MAG); return np.concatenate([a, b]), np.concatenate([f, g + len(a)])
+def pump_barrel_carve(p):
+    x, y, z = xyz(p); a = np.arctan2(y - MAG, x); q = np.hypot(x, y - MAG); knurl = 0.45 * ease(q, 13.8, 14.2) * ease(16 - q, 0, 0.5) * ease(-z, 441.5, 442) * ease(z, -455, -454) * ease(0.62 - np.minimum(ribs(a * 14.4 + z, 1.9), ribs(a * 14.4 - z, 1.9)), 0, 0.5)
+    return np.maximum(np.maximum(knurl, pits(p, 131, -0.10)), 0.16 * ease(-x, 9, 10) * ease(y, 40, 41) * ease(0.24 - engraved('12 GA', 3.0)(z + 160, y - 44.6), 0, 0.14))
+def blued(p, seed, wear, cav, rough=0.40, much=-0.09):
+    """Good blue that has been carried for years: nearly black, plum where it thins, bare on the edges."""
+    c, r, m = worn('#3b3f46', '#b4b0a8', p, seed, wear, cav, rough, 0.62, 0.95, dirt='#241f1a'); thin = ease(noise(p * np.array([1, 1, 0.45], F), 27, seed + 3, 3), 0.50, 0.80); c = mix(c, line('#43383a'), (thin * 0.45)[:, None])
+    rubbed = ease(noise(p * np.array([1, 1, 0.03], F), 0.7, seed + 6, 1), 0.70, 0.86) * ease(noise(p, 15, seed + 7, 1), 0.45, 0.7); c = mix(c, line('#85827d'), (rubbed * 0.30)[:, None]); return rusted(p, c, r - 0.05 * rubbed, m, seed + 60, much)
+def pump_barrel_look(p, n, wear, cav):
+    x, y, z = xyz(p); q = np.hypot(x, y - MAG); slid = ease(29 - y, 0, 2) * ease(z, -437, -420) * ease(-z, 125, 140) * (1 - ease(q, 13, 13.6)); c, r, m = blued(p, 71, np.where((z < -462) | (z > -138), 0, wear) + 0.10 * slid + 0.35 * ease(-z, 546, 547.6), cav)
+    ring = slid * ease(noise(p * np.array([1, 1, 0.02], F), 0.9, 133, 1), 0.38, 0.72); c = mix(c, line('#8f8d88'), (ring * 0.55)[:, None]); r = mix(r, 0.28, ring * 0.7); m = mix(m, 1.0, ring * 0.6)  # the fore-end has polished the tube
+    hole = ease(10.7 - np.hypot(x, y - AXIS), 0, 0.8) * ease(np.minimum(-z - 78, z + 548), 0.8, 20); return mix(c, line('#0a0908'), hole[:, None]), mix(r, 0.6, hole), mix(m, 0.4, hole)
+def pump_band(p):  # holds the barrel to the tube
+    x, y, z = xyz(p); return thick(join(np.hypot(x, y - AXIS) - 12.7, np.hypot(x, y - MAG) - 14.2, 5), z + 430, 5.2, 1.2)
+def pump_bead(p):
+    x, y, z = xyz(p); d = thick(outline(z, y, [(-545.5, 54), (-545, 64.0, 1), (-537, 64.4, 2), (-511, 57.2, 8), (-500, 55.6)]), x, 2.9 + 0.5 * ease(-y, -62, -57), 0.6); d = both(d, 10.0 - np.hypot(x, y - AXIS), 0.1); return join(d, ball(x, y, z, (0, 65.5, -540.5), 2.1), 0.2)
+def pump_bead_carve(p): x, y, z = xyz(p); return 0.3 * ease(0.5 - ribs(z, 2.0), 0, 0.4) * ease(z, -536, -535) * ease(-z, 512, 514)
+def pump_bead_look(p, n, wear, cav): x, y, z = xyz(p); c, r, m = blued(p, 134, wear * 0.7, cav, 0.55); b = ease(y, 64.5, 64.8); return mix(c, line('#c39a4e') * (0.8 + 0.4 * noise(p, 2, 135, 1))[:, None], b[:, None]), mix(r, 0.26, b), mix(m, 1.0, b)
+
+BODY = [(-112, 4.0), (-112, 64.6), (44, 64.6, 24), (84, 57.4, 16), (100, 48.2, 3), (100, 5.4, 1.5), (60, 4.0, 4)]
+def pump_receiver(p):
+    x, y, z = xyz(p); ax = np.abs(x); d = thick(outline(z, y, BODY), x, 18.6 - 1.3 * ease(z, 40, 100), 3.4); d = both(d, 0.72 * (ax + y) - 57.4, 6); d = both(d, -z - 100, 0.8)  # the top edges round off towards the barrel
+    ring = np.maximum(outline(z, y, [(4, 8), (7, -9, 7), (15, -25, 9), (29, -31.4, 9), (56, -31.4, 10), (71, -24, 9), (80, -9, 6), (90, 1.5, 3), (92, 8)]), -outline(z, y, [(13, 2), (12.4, -9, 5), (19, -21.5, 7), (31, -27.6, 7), (55, -27.6, 9), (66.4, -21, 8), (71.4, -8, 6), (70.6, 2)])); d = join(d, thick(ring, x, 5.8 + 1.4 * ease(y, -6, 4), 1.9), 2.6)
+    d = join(d, np.maximum(np.hypot(z - 79.5, y + 1.2) - 3.5, ax - 8.6), 0.3)  # the safety, a button behind the trigger
+    d = cut(d, np.maximum(np.hypot(x, y - AXIS) - 11.9, np.maximum(-z - 80, z - 46)), 0.3); d = cut(d, block(x, y, z, (0, 18, -37), (11.9, 20, 42), 1.2), 0.5)  # hollow for the bolt, and open below where the shells go in
+    d = cut(d, block(x, y, z, (21, 46.4, -43), (12, 11.2, 35.2), 3.0), 0.5)  # where the empties fly out
+    d = cut(d, block(ax, y, z, (13.9, 19, -92), (1.6, 6.8, 16), 0.3)); return cut(d, block(x, y, z, (0, 6, 43), (3.6, 14, 14), 1.0), 0.2)  # where the bars run in, and the trigger's slot
+def pump_receiver_carve(p):
+    x, y, z = xyz(p); ax = np.abs(x); side = ease(ax, 16.4, 17.2); deep = 0.28 * ease(y, 63.4, 64.0) * ease(5.6 - ax, 0, 0.5) * ease(z, -98, -97) * ease(40 - z, 0, 6) * ease(0.55 - ribs(x, 1.6), 0, 0.45)  # fine lines along the top, against the shine
+    for a, b, r in ((26, 17, 2.7), (66, 17, 2.7), (-88, 33, 2.2)): deep = np.maximum(deep, side * 0.34 * ease(0.30 - np.abs(np.hypot(z - a, y - b) - r), 0, 0.22))
+    deep = np.maximum(deep, 0.15 * ease(-x, 16.6, 17.2) * ease(0.24 - engraved('40921', 2.6)(z + 70, y - 12.4), 0, 0.14)); return np.maximum(np.maximum(deep, 0.12 * side * ease(0.26 - np.abs(np.maximum(np.maximum(-94 - z, z - 40), np.abs(y - 31) - 21.5)), 0, 0.2) * ease(-x, 0, 1)), pits(p, 141, -0.10))
+def pump_receiver_look(p, n, wear, cav):
+    x, y, z = xyz(p); hands = 0.10 * ease(noise(p, 19, 142, 2), 0.5, 0.8) * ease(24 - y, 0, 14); c, r, m = blued(p, 81, wear + hands, cav)
+    inner = np.maximum(ease(11.7 - np.hypot(x, y - AXIS), 0, 0.6), ease(11.6 - np.abs(x), 0, 0.5) * ease(36 - y, 0, 1) * ease(y, 4.6, 6)) * ease(z, -80, -79) * ease(46 - z, 0, 1); return mix(c, line('#0e0d0d'), (inner * 0.80)[:, None]), mix(r, 0.7, inner), mix(m, 0.3, inner)
+def pump_bolt(p):
+    x, y, z = xyz(p); d = rod(x, y - AXIS, z, 11.3, FACE, 2, 0.8); d = both(d, x - 10.6, 0.3); d = cut(d, block(x, y, z, (11.6, 51.0, -66), (2.2, 2.6, 13), 0.4), 0.2); return cut(d, block(x, y, z, (12, 40, -22), (2.4, 1.3, 20), 0.4), 0.2)  # the claw that pulls the empties out
+def pump_lifter(p):
+    x, y, z = xyz(p); d = thick(outline(z, y, [(-78.3, 10.6, 1), (-78.3, 5.6, 1.5), (-4, 5.6, 2), (5, 8.6, 3), (5, 14, 3), (-5, 13, 3), (-14, 10.0, 6), (-70, 9.0)]), x, 11.6, 0.8); return cut(d, np.maximum(np.hypot(x, y - 21) - 12.4, z + 12), 0.3)
+bright_steel = lambda seed: lambda p, n, wear, cav: worn('#77756f', '#c9c5bb', p, seed, wear, cav, 0.34, 0.9, 0.8, dirt='#1f1a15')
+PUMP_WIDE = [(-366, 14), (-361, 18.6), (-350, 22.4), (-325, 24.4), (-287, 23.8), (-248, 24.4), (-222, 23.0), (-213, 20.4), (-208, 17)]; PUMP_HIGH = [(-366, 12.8), (-361, 16.6), (-350, 20.0), (-325, 22.0), (-287, 21.4), (-248, 22.0), (-222, 20.8), (-213, 18.6), (-208, 15.6)]
+def pump_forend(p):
+    x, y, z = xyz(p); d = oval(x, y - MAG, curve(z, PUMP_WIDE), curve(z, PUMP_HIGH), 2.5); d = both(d, y - 37.6, 1.6); d = both(d, np.maximum(-z - 361, z + 211), 1.4); d = cut(d, np.hypot(x, y - AXIS) - 13.2, 0.4); return cut(d, np.hypot(x, y - MAG) - 12.8, 0.5)
+def pump_forend_carve(p):  # rings all round it, for wet hands
+    x, y, z = xyz(p); gone = 0.55 + 0.45 * ease(noise(p, 21, 106, 1), 0.36, 0.62); ring = 1.0 * gone * ease(1.7 - ribs(z + 287, 9.0), 0, 1.5) * ease(z, -347, -345) * ease(-z, 227, 229) * ease(33.5 - y, 0, 1.4); dent = 0.45 * ease(noise(p * np.array([1, 1, 0.4], F), 6, 107), 0.82, 0.96); return np.maximum(ring, dent)
+def oiled(p, seed, wear, cav, flow):
+    c, r, m = walnut(p, seed, wear, cav, flow); dry = ease(noise(p, 30, seed + 9, 2), 0.54, 0.76); c = mix(c * np.array([1.02, 0.90, 0.80], F), line('#6d553d') * (0.75 + 0.5 * noise(p * np.array([1, 1, 0.1], F), 1.6, seed + 10, 1))[:, None], (dry * 0.22)[:, None]); return c, r - 0.05 + 0.14 * dry, m
+def pump_forend_look(p, n, wear, cav): c, r, m = oiled(p + np.array([40, 0, 0], F), 111, wear * 0.8, cav, 0.0); return c * 0.94, r, m
+def pump_bars(p): x, y, z = xyz(p); return block(np.abs(x), y, z, (13.9, 19, -152), (1.2, 6.0, 66), 0.4)
+STOCK_TOP = [(90, 50.5), (100, 48.9), (114, 45.2), (128, 39.8), (142, 34.0), (156, 30.0), (168, 28.8), (180, 30.4), (194, 31.8), (214, 31.2), (260, 26), (330, 17.5), (398, 9.5), (420, 7)]
+STOCK_LOW = [(90, 4.6), (100, 4.8), (114, 3.0), (128, -2), (142, -9.6), (156, -17.2), (168, -21.4), (182, -23), (198, -24.5), (216, -29), (260, -47.5), (330, -80), (398, -112), (420, -122)]
+STOCK_WIDE = [(90, 18.0), (100, 17.8), (114, 17.2), (128, 16.3), (142, 16.0), (156, 16.6), (172, 18), (194, 19.8), (214, 20.6), (300, 22.4), (398, 20.8), (420, 20)]
+def pump_stock(p):
+    x, y, z = xyz(p); a, b, w = curve(z, STOCK_TOP), curve(z, STOCK_LOW), curve(z, STOCK_WIDE); mid, high = (a + b) / 2, (a - b) / 2; up = near((y - mid) / high, -1, 1)
+    w = w * (1 - 0.30 * ease(z, 165, 200) * near(up, 0, 1) ** 1.4 - 0.10 * ease(z, 210, 300) * near(-up, 0, 1) ** 2); return both(oval(x, y - mid, w, high, 2.35), np.abs(z - 248.8) - 149.2, 0.7)
+def pump_panel(p): x, y, z = xyz(p); lean = z + 0.30 * (y - 10); a, b = curve(z, STOCK_TOP), curve(z, STOCK_LOW); v = (y - (a + b) / 2) / ((a - b) / 2); return np.minimum(np.minimum(lean - 112, 168 - lean), np.minimum(0.60 - v, v + 0.74) * 20)
+def pump_stock_carve(p):
+    x, y, z = xyz(p); gone = 0.35 + 0.65 * ease(noise(p, 18, 121, 1), 0.36, 0.62); dent = 0.5 * ease(noise(p * np.array([1, 0.6, 0.4], F), 6.5, 122), 0.82, 0.96); plate = 0.7 * ease(0.5 - np.abs(z - 391), 0, 0.3); back = 0.35 * ease(z, 397.3, 397.7) * ease(0.6 - ribs(y, 3.0), 0, 0.5) * ease(14 - np.abs(x), 0, 1)
+    return np.maximum.reduce([criss(z * 0.52 + y * 1.0, z * 0.52 - y * 1.0, 2.0, pump_panel(p), gone), dent * ease(391 - z, 0, 1), plate, back])
+def pump_stock_look(p, n, wear, cav):
+    x, y, z = xyz(p); c, r, m = oiled(p, 113, wear, cav, 0.16); sweat = ease(z, 112, 130) * ease(180 - z, 0, 20) * (1 - 0.6 * near(wear, 0, 1)); c = c * (1 - 0.26 * sweat)[:, None]; plate = ease(z, 390.8, 391.2); c2, r2, m2 = moulded('#1f1e1d', p, 92, wear, cav, 0.62); return mix(c, c2, plate[:, None]), mix(r, r2, plate), m
+
+def pump():
+    steel, blue, wood = 'pump steel', 'pump barrel', 'pump wood'; slide = (0, MAG, -286)
+    return [
+        Part('receiver', pump_receiver, pump_receiver_look, ((-21, -34, -102), (21, 66, 102)), 4300, steel, carve=pump_receiver_carve, step=0.7, dense=1.25),
+        Part('barrel', pump_barrel, pump_barrel_look, ((-16, 3, -550), (16, 61, -76)), 0, blue, carve=pump_barrel_carve, step=0.8, dense=0.9, mesh=pump_barrel_mesh, fixed=True),
+        Part('band', pump_band, lambda p, n, wear, cav: blued(p, 136, wear, cav, 0.45), ((-16, 3, -437), (16, 60, -423)), 300, blue, step=0.6, dense=0.9),
+        Part('bead', pump_bead, pump_bead_look, ((-5, 53, -548), (5, 69, -498)), 300, blue, carve=pump_bead_carve, step=0.4, dense=1.5),
+        Part('stock', pump_stock, pump_stock_look, ((-24, -122, 98), (24, 52, 400)), 2500, wood, carve=pump_stock_carve, step=1.0, dense=0.80),
+        Part('forend', pump_forend, pump_forend_look, ((-26, -4, -364), (26, 40, -209)), 2300, wood, turn=slide, carve=pump_forend_carve, step=0.8, dense=1.0),
+        Part('bars', pump_bars, bright_steel(137), ((-17, 12, -220), (17, 26, -84)), 160, steel, turn=slide, parent='forend', step=0.7, dense=0.6),
+        Part('bolt', pump_bolt, bright_steel(138), ((-12, 34, -79), (12, 58, 4)), 460, steel, turn=(0, AXIS, FACE), step=0.5, dense=1.0),
+        Part('lifter', pump_lifter, bright_steel(139), ((-13, 4, -80), (13, 16, 7)), 260, steel, turn=(0, 10, 2), step=0.5, dense=0.9),
+        Part('trigger', shotgun_trigger(48, 0), small_steel(140, '#55524c', 0.34), ((-4, -22, 40), (4, 7, 55)), 260, steel, turn=(0, 3, 50), step=0.5),
+    ]
+
+
 # ======================================================================= from parts to a file
 def paint(parts, laid, size, over, quality):
     """The three pictures all of a gun's parts share: colour, bumps, and how rough (green) and how much metal (blue)."""
@@ -326,16 +411,19 @@ def paint(parts, laid, size, over, quality):
     print('filled', round(have.mean(), 2)); out = []
     for im in (colour, bumps, shine): im = smaller(spread(im, have), over); out.append(im)
     n = unit(out[1]); return meshes, [webp(srgb(out[0]), quality), webp(n * 0.5 + 0.5, min(quality + 6, 95)), webp(out[2], quality)]
-def make(name, parts, size, args):
+def make(name, parts, size, args, small=0):
     raw = []
     for q in parts:
         p, f, q.known = skin(q.f, *q.box, q.step * (1.6 if args.draft and not q.fixed else 1)); p, f = q.mesh() if q.mesh else (p, f); print(q.name, len(f), 'faces', round(time.time() - t0), 's', flush=True); raw.append((q.name, p, f, q.tris, q.dense, q.angle))
-    over = 1 if args.draft else 2; meshes, pics = paint(parts, lay_flat(raw, args.blender, 'AABB'), size, over, 88); mm = 0.001
+    over = 1 if args.draft else 2; laid = lay_flat(raw, args.blender, 'AABB'); meshes, pics = paint(parts, laid, size, over, 88); mm = 0.001
     look = lambda n, **k: {'name': n, 'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicRoughnessTexture': {'index': 2}, 'metallicFactor': 1, 'roughnessFactor': 1, **k}, 'normalTexture': {'index': 1}}
     turn = {q.name: np.array(q.turn, float) for q in parts}; nodes = [(name, None, (0, 0, 0), None, None, None, None, None)]
     for q, (a, n, w, t) in zip(parts, meshes): at = turn[q.name] - (turn[q.parent] if q.parent else 0); nodes.append((q.name, q.parent or name, at * mm, (a - turn[q.name].astype(F)) * mm, n, w, t, q.material))
+    if small: # one light piece, for a gun that lies in a truck or a chest
+        base = np.cumsum([0] + [len(p) for p, _, _ in laid]); a, n, w, t = split(*fewer(np.concatenate([p for p, _, _ in laid]), np.concatenate([f + b for (_, f, _), b in zip(laid, base)]), np.concatenate([uv for _, _, uv in laid]), small, args.blender)); nodes.append(('small', name, (0, 0, 0), a * mm, n, w, t, parts[0].material)); print('small', len(t), 'triangles')
     write(args.to / f'{name}.glb', nodes, [look(m) for m in dict.fromkeys(q.material for q in parts)], pics)
 if __name__ == '__main__':
-    a = argparse.ArgumentParser(); a.add_argument('which', nargs='*', default=['pistol', 'shotgun']); a.add_argument('--draft', action='store_true'); a.add_argument('--blender', default='C:/Program Files/Blender Foundation/Blender 5.2/blender.exe'); a.add_argument('--to', type=pathlib.Path, default=OUT); args = a.parse_args()
+    a = argparse.ArgumentParser(); a.add_argument('which', nargs='*', default=['pistol', 'shotgun', 'pump']); a.add_argument('--draft', action='store_true'); a.add_argument('--blender', default='C:/Program Files/Blender Foundation/Blender 5.2/blender.exe'); a.add_argument('--to', type=pathlib.Path, default=OUT); args = a.parse_args()
     if 'pistol' in args.which: make('pistol', pistol(), 1536, args)
     if 'shotgun' in args.which: make('shotgun', shotgun(), 1280, args)
+    if 'pump' in args.which: make('pump', pump(), 1536, args, small=2400)

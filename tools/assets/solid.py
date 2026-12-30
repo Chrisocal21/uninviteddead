@@ -161,6 +161,20 @@ def lay_flat(parts, blender, way='CONCAVE', margin=0.0022):
         print('\n'.join(l for l in r.stdout.splitlines() if l[:4] in ('DONE', 'LAID', 'PACK')))
         with np.load(t / 'out.npz') as d: return [(d[f'p{k}'], d[f'f{k}'], d[f'uv{k}']) for k in range(len(parts))]
 
+FEWER = r'''
+import bpy, sys, numpy as np
+src, out = sys.argv[sys.argv.index('--') + 1:]; d = np.load(src); bpy.ops.wm.read_factory_settings(use_empty=True)
+me = bpy.data.meshes.new('small'); me.from_pydata(d['p'].tolist(), [], d['f'].tolist()); me.update(); uv = me.uv_layers.new(name='uv'); uv.data.foreach_set('uv', d['uv'].reshape(-1)); o = bpy.data.objects.new('small', me); bpy.context.collection.objects.link(o); bpy.context.view_layer.objects.active = o; o.select_set(True)
+m = o.modifiers.new('fewer', 'DECIMATE'); m.ratio = int(d['want']) / len(me.polygons); m.use_collapse_triangulate = True; bpy.ops.object.modifier_apply(modifier='fewer'); m = o.modifiers.new('tri', 'TRIANGULATE'); bpy.ops.object.modifier_apply(modifier='tri')
+me = o.data; n = len(me.polygons); v = np.empty(len(me.vertices) * 3, 'f4'); me.vertices.foreach_get('co', v); i = np.empty(n * 3, 'i4'); me.polygons.foreach_get('vertices', i); a = np.empty(n * 6, 'f4'); me.uv_layers.active.data.foreach_get('uv', a); np.savez(out, p=v.reshape(-1, 3), f=i.reshape(-1, 3), uv=a.reshape(-1, 3, 2))
+'''
+def fewer(p, f, uv, want, blender):
+    """The same thing in fewer triangles, on the same picture: for where it lies about."""
+    with tempfile.TemporaryDirectory() as tmp:
+        t = pathlib.Path(tmp); np.savez(t / 'in.npz', p=p, f=f, uv=uv, want=want); (t / 'few.py').write_text(FEWER); r = subprocess.run([blender, '-b', '--factory-startup', '-P', str(t / 'few.py'), '--', str(t / 'in.npz'), str(t / 'out.npz')], capture_output=True, text=True)
+        if not (t / 'out.npz').exists(): sys.exit(r.stdout[-3000:] + r.stderr[-3000:])
+        with np.load(t / 'out.npz') as d: return d['p'], d['f'], d['uv']
+
 
 # ---- from corners to the points a graphics chip wants, and the picture's spots laid back on the part
 def split(p, f, uv):

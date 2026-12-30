@@ -1,11 +1,12 @@
 /** What the dead have on them. Usually nothing. Pure rules, no page. */
 import { CROP_IDS, type CropId } from '../farm/garden';
-import { MELEE_IDS, type MeleeId } from '../gun/rules';
+import { GUN_IDS, MELEE_IDS, YOURS, type GunId, type MeleeId } from '../gun/rules';
 /** `part`: bolts on to a vehicle, from truck beds, trunks and tool shelves. */
 /** `crop`, `meat` (raw, and everything cooked), `makings` and `gear`: only ever grown, hunted, gathered and made, never found. */
 /** `build`: what a house is shut up with. */
+/** `gun`: a long gun. It takes up a place, and it is found where somebody kept one, never by chance among the rest (`GUNS_IN`). */
 /** `mod`: goes on one of your weapons (`gun/parts.ts`). It goes in the side pockets, so it takes up no place. */
-export type Kind = 'build' | 'makings' | 'gear' | 'crop' | 'meat' | 'seeds' | 'ammo' | 'food' | 'water' | 'medic' | 'clothes' | 'melee' | 'handgun' | 'tool' | 'part' | 'mod';
+export type Kind = 'build' | 'makings' | 'gear' | 'crop' | 'meat' | 'seeds' | 'ammo' | 'food' | 'water' | 'medic' | 'clothes' | 'melee' | 'handgun' | 'gun' | 'tool' | 'part' | 'mod';
 type Item = { name: string; kind: Kind; /** What one weighs (lb), if not what its kind does. */ lb?: number; /** How many turn up at once. */ few?: [number, number]; /** How much health it gives back. */ heals?: number; /** How much food and water it gives back, out of 100. */ feeds?: number; wets?: number };
 export const ITEMS = {
   rounds: { name: 'Pistol rounds', kind: 'ammo', few: [3, 8] }, shells: { name: 'Shotgun shells', kind: 'ammo', few: [2, 4] },
@@ -27,10 +28,10 @@ export const ITEMS = {
   knife: { name: 'Kitchen knife', kind: 'melee' }, hammer: { name: 'Hammer', kind: 'melee' }, hunting: { name: 'Hunting knife', kind: 'melee' }, stone: { name: 'Stone knife', kind: 'melee' }, hatchet: { name: 'Hatchet', kind: 'melee' }, bat: { name: 'Baseball bat', kind: 'melee' }, wrench: { name: 'Pipe wrench', kind: 'melee' },
   screwdriver: { name: 'Screwdriver', kind: 'tool' },
   bullbar: { name: 'Bull bar', kind: 'part', lb: 45 }, rambar: { name: 'Ram bumper', kind: 'part', lb: 120 }, hoodrack: { name: 'Hood rack', kind: 'part', lb: 30 }, roofrack: { name: 'Roof rack', kind: 'part', lb: 50 },
-  revolver: { name: 'Old revolver', kind: 'handgun' }, target: { name: 'Target pistol', kind: 'handgun' },
+  revolver: { name: 'Old revolver', kind: 'handgun' }, target: { name: 'Target pistol', kind: 'handgun' }, pump: { name: 'Pump shotgun', kind: 'gun' },
   dotSight: { name: 'Dot sight', kind: 'mod' }, whiteSight: { name: 'White front sight', kind: 'mod', lb: 0.05 }, muffler: { name: 'Homemade muffler', kind: 'mod', lb: 0.8 }, brake: { name: 'Muzzle brake', kind: 'mod' }, gunLight: { name: 'Weapon light', kind: 'mod' }, railWeight: { name: 'Rail weight', kind: 'mod', lb: 0.8 },
   longMag: { name: 'Long magazine', kind: 'mod' }, tapedMags: { name: 'Taped magazines', kind: 'mod', lb: 0.6 }, clothWrap: { name: 'Cloth wrap', kind: 'mod', lb: 0.1 }, rubberSleeve: { name: 'Rubber sleeve', kind: 'mod', lb: 0.1 },
-  slottedBarrels: { name: 'Slotted barrels', kind: 'mod', lb: 2.6 }, handStop: { name: 'Wooden hand stop', kind: 'mod' }, buttPad: { name: 'Rubber butt pad', kind: 'mod' }, shellLoops: { name: 'Shell loops', kind: 'mod', lb: 0.2 }, shellCard: { name: 'Shell holder', kind: 'mod', lb: 0.2 },
+  slottedBarrels: { name: 'Slotted barrel', kind: 'mod', lb: 2.6 }, handStop: { name: 'Wooden hand stop', kind: 'mod' }, buttPad: { name: 'Rubber butt pad', kind: 'mod' }, shellLoops: { name: 'Shell loops', kind: 'mod', lb: 0.2 }, shellCard: { name: 'Shell holder', kind: 'mod', lb: 0.2 },
   cordWrap: { name: 'Cord wrap', kind: 'mod', lb: 0.1 }, wristLoop: { name: 'Wrist loop', kind: 'mod', lb: 0.1 }, longHandle: { name: 'Longer handle', kind: 'mod', lb: 1 }, whetstone: { name: 'Whetstone', kind: 'mod', lb: 0.5 }, backWeight: { name: 'Weighted back', kind: 'mod', lb: 0.7 },
   gunBlue: { name: 'Gun blue', kind: 'mod' }, steelWool: { name: 'Steel wool', kind: 'mod', lb: 0.1 }, greenPaint: { name: 'Green paint', kind: 'mod', lb: 0.6 }, whitePaint: { name: 'White paint', kind: 'mod', lb: 0.6 }, burlap: { name: 'Burlap strips', kind: 'mod' }, rustWater: { name: 'Rust water', kind: 'mod', lb: 0.4 },
 } as const satisfies Record<string, Item>;
@@ -45,7 +46,7 @@ export const leaves = (id: ItemId): ItemId | null => (id === 'beans' || id === '
 export type Stack = { id: ItemId; n: number };
 
 /** How likely each kind is against the others, once there is anything at all. */
-const USUAL: Record<Kind, number> = { build: 1.1, makings: 0, gear: 0, crop: 0, meat: 0, seeds: 6, ammo: 24, food: 23, water: 15, medic: 11, clothes: 21, melee: 4, handgun: 2, tool: 1.5, part: 0, mod: 0 };
+const USUAL: Record<Kind, number> = { build: 1.1, makings: 0, gear: 0, crop: 0, meat: 0, seeds: 6, ammo: 24, food: 23, water: 15, medic: 11, clothes: 21, melee: 4, handgun: 2, gun: 0, tool: 1.5, part: 0, mod: 0 };
 /** Who they were. `luck`: how often they have anything on them; `more`: what they are likelier to have. */
 export const LIVES = {
   neighbor: { share: 40, luck: 0.26, more: { food: 1.4, clothes: 1.3, seeds: 1.6 } }, hiker: { share: 20, luck: 0.36, more: { water: 2.5, food: 1.5, medic: 1.5, ammo: 0.4 } }, hunter: { share: 14, luck: 0.38, more: { ammo: 3, melee: 2, handgun: 1.5, medic: 0.5 } },
@@ -71,10 +72,10 @@ export const MODS_IN: Partial<Record<Spot | Life, { luck: number; of: Partial<Re
   dresser: { luck: 0.035, of: { longMag: 2, rubberSleeve: 1.5, gunLight: 1.4, gunBlue: 1, brake: 0.8, dotSight: 0.5 } }, desk: { luck: 0.035, of: { gunBlue: 1.5, longMag: 1.4, brake: 1, gunLight: 1, dotSight: 0.6 } }, shelf: { luck: 0.08, of: { steelWool: 2.5, whitePaint: 2, greenPaint: 2, gunLight: 0.8, rubberSleeve: 0.6 } }, cupboard: { luck: 0.03, of: { steelWool: 2, whetstone: 2 } },
   hunter: { luck: 0.045, of: { shellCard: 3, buttPad: 1.5, whetstone: 2, dotSight: 0.6, gunBlue: 1 } }, worker: { luck: 0.015, of: { steelWool: 1.5, gunLight: 1.5, greenPaint: 1, whetstone: 1 } }, hiker: { luck: 0.008, of: { whetstone: 2, gunLight: 1.5 } }, neighbor: { luck: 0.006, of: { longMag: 1.5, gunLight: 1.5, rubberSleeve: 1 } },
 };
-/** Parts for a real shotgun: nobody finds or makes one until the pump shotgun is in the game. Then this goes. What you have already stays in your pack. */
-export const LATER: readonly ItemId[] = ['slottedBarrels', 'handStop', 'buttPad', 'shellLoops', 'shellCard'];
 /** So many empty places in a row, and the next one has something. */
 export const DRY = 2;
+/** How often a hunter left a gun behind in the back of a truck or a trunk, with a few shells beside it. The first one is always in the sporting goods store (`main.ts`). */
+export const GUNS_IN: Partial<Record<Spot, number>> = { bed: 0.03, trunk: 0.02 };
 /** The chance of a second thing, for one that has a first. */
 const SECOND = 0.12;
 /** How likely one is against the others of its kind, if not the same. */
@@ -93,11 +94,12 @@ export class Pockets {
     return [...this.find(luck, (k) => USUAL[k] * (more[k] ?? 1), short), ...this.rare(life)];
   }
   /** What is left in a cupboard, a fridge and so on. */
-  in(spot: Spot, short = 0): Stack[] { const { luck, only } = SPOTS[spot] as { luck: number; only: Partial<Record<Kind, number>> }; return [...this.find(luck, (k) => only[k] ?? 0, short), ...this.rare(spot)]; }
+  in(spot: Spot, short = 0): Stack[] { const { luck, only } = SPOTS[spot] as { luck: number; only: Partial<Record<Kind, number>> }; return [...this.find(luck, (k) => only[k] ?? 0, short), ...this.rare(spot), ...this.left(spot)]; }
+  private left(at: Spot): Stack[] { const often = GUNS_IN[at]; return often && this.rnd() < often * this.plenty ? [{ id: 'pump', n: 1 }, { id: 'shells', n: 2 + Math.floor(this.rnd() * 3) }] : []; }
   /** The same for a place that is sure to have something. */
   sure(spot: Spot, short = 0): Stack[] { const { only } = SPOTS[spot] as { only: Partial<Record<Kind, number>> }; for (let i = 0; i < 60; i++) { const got = this.find(1 / this.plenty, (k) => only[k] ?? 0, short); if (got.length) return got; } return []; }
-  /** Drawn apart from the rest, so nothing else gets rarer for it. Where one of `LATER` would be there is nothing, so nothing else gets commoner for that. */
-  private rare(at: Spot | Life): Stack[] { const r = MODS_IN[at]; if (!r || this.rnd() >= Math.min(0.9, r.luck * this.plenty)) return []; const id = draw(Object.entries(r.of) as [ItemId, number][], this.rnd); return LATER.includes(id) ? [] : [{ id, n: 1 }]; }
+  /** Drawn apart from the rest, so nothing else gets rarer for it. */
+  private rare(at: Spot | Life): Stack[] { const r = MODS_IN[at]; if (!r || this.rnd() >= Math.min(0.9, r.luck * this.plenty)) return []; return [{ id: draw(Object.entries(r.of) as [ItemId, number][], this.rnd), n: 1 }]; }
   private find(luck: number, share: (k: Kind) => number, short: number): Stack[] {
     const out: Stack[] = [];
     if (this.rnd() >= Math.min(0.95, luck * this.plenty)) return out;
@@ -113,9 +115,9 @@ export class Pockets {
 }
 
 /** How many of one thing fit in one place, and how many places there are. */
-const STACK: Record<Kind, number> = { build: 12, makings: 12, gear: 1, crop: 8, meat: 6, seeds: 4, ammo: 60, food: 4, water: 3, medic: 3, clothes: 1, melee: 1, handgun: 1, tool: 1, part: 1, mod: 4 };
+const STACK: Record<Kind, number> = { build: 12, makings: 12, gear: 1, crop: 8, meat: 6, seeds: 4, ammo: 60, food: 4, water: 3, medic: 3, clothes: 1, melee: 1, handgun: 1, gun: 1, tool: 1, part: 1, mod: 4 };
 /** What one of each weighs (lb). */
-const POUNDS: Record<Kind, number> = { build: 4, makings: 2, gear: 6, crop: 0.5, meat: 6, seeds: 0.1, ammo: 0.05, food: 0.8, water: 1, medic: 0.6, clothes: 1.8, melee: 2.5, handgun: 2.5, tool: 0.4, part: 60, mod: 0.3 };
+const POUNDS: Record<Kind, number> = { build: 4, makings: 2, gear: 6, crop: 0.5, meat: 6, seeds: 0.1, ammo: 0.05, food: 0.8, water: 1, medic: 0.6, clothes: 1.8, melee: 2.5, handgun: 2.5, gun: 7, tool: 0.4, part: 60, mod: 0.3 };
 export const pounds = (s: Stack[]) => s.reduce((t, k) => t + k.n * (item(k.id).lb ?? POUNDS[ITEMS[k.id].kind]), 0);
 const OWN: Partial<Record<ItemId, number>> = { nails: 60, plank: 20, scrap: 20, cloth: 20, parts: 20, stones: 20, log: 6, river: 3 };
 export const PLACES = 16, most = (id: ItemId) => OWN[id] ?? STACK[ITEMS[id].kind];
@@ -145,14 +147,16 @@ export class Pack {
   count(id: ItemId): number { return this.stacks.reduce((n, s) => n + (s.id === id ? s.n : 0), 0); }
   /** What there is to hit with that you can hold. */
   blades(): MeleeId[] { return MELEE_IDS.filter((id) => this.count(id) > 0); }
+  /** The guns you have. */
+  guns(): GunId[] { return GUN_IDS.filter((id) => YOURS.includes(id) || this.count(id as ItemId) > 0); }
   /** Rounds beyond what is loaded: what the guns reload from. Taking some out empties the smallest stack first. */
-  spare(): { pistol: number; shotgun: number } {
+  spare(): Record<GunId, number> {
     const count = (id: ItemId) => this.count(id), set = (id: ItemId, to: number) => {
       let out = this.count(id) - to;
       if (out < 0) this.add({ id, n: -out });
       for (const s of this.stacks.filter((s) => s.id === id).sort((a, b) => a.n - b.n)) { const k = Math.min(s.n, Math.max(0, out)); s.n -= k; out -= k; if (!s.n) this.stacks.splice(this.stacks.indexOf(s), 1); }
     };
-    return { get pistol() { return count('rounds'); }, set pistol(n) { set('rounds', n); }, get shotgun() { return count('shells'); }, set shotgun(n) { set('shells', n); } };
+    return { get pistol() { return count('rounds'); }, set pistol(n) { set('rounds', n); }, get shotgun() { return count('shells'); }, set shotgun(n) { set('shells', n); }, get pump() { return count('shells'); }, set pump(n) { set('shells', n); } };
   }
   /** 0 with plenty of rounds, 1 with none. */
   short(loaded = 0): number { return Math.min(1, Math.max(0, 1 - (loaded + this.count('rounds') + this.count('shells') * 4) / 40)); }

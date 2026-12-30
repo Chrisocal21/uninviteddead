@@ -1,13 +1,25 @@
 /** What the guns can do, and firing, reloading and swapping. Pure rules, no drawing. Numbers from Zombie Siege (`src/config.ts`). */
-export type GunId = 'pistol' | 'shotgun';
+export type GunId = 'pistol' | 'shotgun' | 'pump';
 export type GunStats = {
   name: string; /** For each pellet. */ damage: number; pellets: number; /** Half the angle the pellets scatter in (radians). */ spread: number;
   between: number; magazine: number; reload: number; range: number; /** How far the view jumps (radians). */ kick: number; /** What it does to a body it drops (m/s). */ push: number; /** How far shots stray from the hip, against usual. */ hip?: number;
+  /** Its rounds go in one at a time: how long each takes (s). You can stop after any of them. `reload` is then all of them. */ each?: number;
 };
 export const GUNS: Record<GunId, GunStats> = {
   pistol: { name: 'Service pistol', damage: 25, pellets: 1, spread: 0.004, between: 0.15, magazine: 12, reload: 1.9, range: 60, kick: 0.009, push: 1.8 },
   /** A sawed-off: terrible past a room's length, and it jumps. */ shotgun: { name: 'Sawed-off shotgun', damage: 22, pellets: 8, spread: 0.095, between: 0.45, magazine: 2, reload: 2.3, range: 22, kick: 0.045, push: 5 },
+  /** The same shells out of a long barrel: they stay together further, and there are five in it. Slow between shots, and slow to fill. */ pump: { name: 'Pump shotgun', damage: 22, pellets: 8, spread: 0.055, between: 0.85, magazine: 5, reload: 3.55, each: 0.66, range: 34, kick: 0.036, push: 5 },
 };
+/** Yours from the start. Any other gun is a thing in your pack, like the hatchet: found, carried, left in a truck, lost with your bag. */
+export const YOURS: readonly GunId[] = ['pistol', 'shotgun'];
+/** They share a key, a place on screen and their shells. */
+export const SHOTGUNS: readonly GunId[] = ['shotgun', 'pump'];
+/** Held in both hands, with a stock or a fore-end to hold on to. */
+export const twoHands = (id: HeldId) => id === 'shotgun' || id === 'pump';
+/** Working the pump: how long after a shot it starts, and how long it takes (s). `first`: what the first shell takes on top, to turn the gun over. `home`: how long until your hand is back on the wood. */
+export const PUMP = { after: 0.16, takes: 0.5, first: 0.25, home: 0.24 };
+/** How far back the wood is, 0 to 1, this far through working the pump. */
+export function pumped(k: number): number { const s = (a: number, b: number) => { const t = Math.min(1, Math.max(0, (k - a) / (b - a))); return t * t * (3 - 2 * t); }; return s(0, 0.4) * (1 - s(0.5, 0.88)); }
 export const GUN_IDS = Object.keys(GUNS) as GunId[];
 
 /** Things to hit with, once you have found one. Quiet, and they never run out. `shove`: it knocks them back. */
@@ -44,7 +56,8 @@ export type Numbers = { gun(id: GunId): GunStats; swing(id: HeldId): Swing; swap
 export const PLAIN: Numbers = { gun: (id) => GUNS[id], swing: swingOf, swap: () => SWAP };
 
 export type Wants = { /** The trigger was pressed since last time. */ fire?: boolean; reload?: boolean; swap?: boolean; /** This one. `melee`: what you hit with, or the next of them. */ pick?: GunId | 'melee' | null; bash?: boolean; /** The blade is held up. */ guard?: boolean };
-export type Happened = 'shot' | 'dry' | 'reload' | 'loaded' | 'swap' | 'swing' | 'bash';
+/** `rack`: the pump goes back and forward, and the empty flies out. */
+export type Happened = 'shot' | 'dry' | 'reload' | 'loaded' | 'rack' | 'swap' | 'swing' | 'bash';
 
 /** Half the angle a shot can stray by (radians). From the hip it depends on how you move; at your eye, hardly at all. */
 export function strayOf(gun: GunStats, s: { /** 0 to 1. */ aim: number; speed: number; grounded: boolean; crouched: number; prone: number; /** 0 to 1: how much the last shots still shake it. */ heat: number }): number {
@@ -54,21 +67,40 @@ export function strayOf(gun: GunStats, s: { /** 0 to 1. */ aim: number; speed: n
 
 export class Arms {
   id: HeldId = 'pistol';
-  /** Shots fired so far, by either gun. */
+  /** Shots fired so far, by any gun. */
   shots = 0;
   readonly ammo: Record<GunId, number>;
   private cool = 0; private left = 0; private swing = 0; private landed = false; private stuck = 0;
+  /** How long this reload, or this shell, takes. */ private whole = 1; /** It was empty when you began to load. */ private fresh = false; /** Until the pump is worked, and what is left of working it (s). */ private wait = 0; private work = 0; /** Asked for while your hands were busy: done as soon as they are free. */ private due: 'fire' | 'reload' | null = null; private last: GunId = 'pump';
   /** This hit is with the free hand, or a foot. */ off: Off | null = null;
   /** `spare`: rounds carried beyond what is loaded. `blades`: what there is to hit with. `can`: what each of them can do. */
-  constructor(readonly spare: Record<GunId, number>, private blades: () => MeleeId[] = () => [], private can: Numbers = PLAIN) { this.ammo = { pistol: can.gun('pistol').magazine, shotgun: can.gun('shotgun').magazine }; }
+  constructor(readonly spare: Record<GunId, number>, private blades: () => MeleeId[] = () => [], private can: Numbers = PLAIN, /** The guns you have. */ readonly guns: () => readonly GunId[] = () => YOURS) { this.ammo = { pistol: can.gun('pistol').magazine, shotgun: can.gun('shotgun').magazine, pump: 0 }; }
 
-  /** 0 to 1 through a reload, or null. */
-  get reloading(): number | null { return this.left > 0 && isGun(this.id) ? 1 - this.left / this.can.gun(this.id).reload : null; }
+  /** 0 to 1 through a reload, or through this shell of it, or null. */
+  get reloading(): number | null { return this.left > 0 && isGun(this.id) ? 1 - this.left / this.whole : null; }
+  /** 0 to 1 through working the pump, or null. */
+  get racking(): number | null { return this.work > 0 ? 1 - this.work / PUMP.takes : null; }
+  has(id: HeldId) { return isGun(id) ? this.guns().includes(id) : this.blades().includes(id); }
+  /** What was in your hand has left your pack: back to the pistol. */
+  keep() { if (this.has(this.id)) return; this.id = 'pistol'; this.drop(); }
+  /** The shotgun its key and its place on screen stand for: the one in your hand, or the one you held last. */
+  get shotgun(): GunId { return SHOTGUNS.includes(this.id as GunId) ? (this.id as GunId) : this.has(this.last) ? this.last : 'shotgun'; }
+  /** Rounds in the guns you have. A shell is worth `shell` of them. */
+  loaded(shell = 1): number { return this.guns().reduce((n, id) => n + this.ammo[id] * (id === 'pistol' ? 1 : shell), 0); }
+  /** With all you carry for them. */
+  get rounds(): number { return this.loaded() + this.spare.pistol + this.spare.shotgun; }
+  /** Hands off whatever they were doing with it. */
+  private drop() { this.left = this.wait = this.work = 0; this.due = null; }
+  private begin(id: GunId, out: Happened[]) { const gun = this.can.gun(id); this.fresh = !this.ammo[id]; this.whole = this.left = gun.each ? gun.each + PUMP.first : gun.reload; this.due = null; out.push('reload'); }
+  /** No more shells: the hand goes home, and works the pump first if there was nothing in the barrel. */
+  private shut(out: Happened[]) { this.left = 0; if (this.fresh && this.ammo[this.id as GunId]) { this.work = PUMP.takes; out.push('rack'); } this.fresh = false; this.cool = Math.max(this.cool, this.work || PUMP.home); }
 
   private other(w: Wants): HeldId {
+    if (w.pick && w.pick !== 'melee' && !this.has(w.pick)) return this.id;
     const mine = this.blades(), next = (all: HeldId[]) => all[(all.indexOf(this.id) + 1) % all.length];
     if (w.pick === 'melee') return mine.length ? next(mine) : this.id;
-    return w.pick ?? (w.swap ? next([...GUN_IDS, ...mine]) : this.id);
+    if (w.pick === 'shotgun' && this.has('pump')) return this.id === 'pump' ? 'shotgun' : this.id === 'shotgun' ? 'pump' : this.shotgun; // one key for both: again for the other one
+    return w.pick ?? (w.swap ? next([...this.guns(), ...mine]) : this.id);
   }
 
   /** What this hit does. */
@@ -84,33 +116,38 @@ export class Arms {
     if (this.left > 0 && isGun(id)) {
       this.left -= dt;
       if (this.left <= 0) { // rounds only move once the reload is done
-        const n = Math.max(0, Math.min(this.can.gun(id).magazine - this.ammo[id], this.spare[id]));
+        const gun = this.can.gun(id), room = Math.max(0, Math.min(gun.magazine - this.ammo[id], this.spare[id])), n = gun.each ? Math.min(1, room) : room;
         this.left = 0; this.ammo[id] += n; this.spare[id] -= n;
         out.push('loaded');
+        if (gun.each) { if (room > 1 && !this.due) this.whole = this.left = gun.each; else this.shut(out); }
       }
     }
+    if (this.wait > 0) { this.wait -= dt; if (this.wait <= 0) { this.work = PUMP.takes; out.push('rack'); } } else this.work = Math.max(0, this.work - dt);
     if (this.swing > 0) {
       if (this.stuck > 0) { const wait = Math.min(dt, this.stuck); this.stuck -= wait; dt -= wait; }
       this.swing = Math.max(0, this.swing - dt);
       if (!this.landed && this.swing <= hit.seconds - hit.lands) { this.landed = true; out.push('bash'); }
       if (this.swing > 0) return out; // both hands are busy
     }
-    if (w.bash || (w.fire && !isGun(id) && this.cool <= 0)) { this.left = 0; this.off = !w.bash || isGun(id) ? null : w.guard ? 'kick' : 'shove'; this.swing = this.hit.seconds; this.landed = false; this.stuck = 0; return [...out, 'swing']; } // so does this
+    if (w.bash || (w.fire && !isGun(id) && this.cool <= 0)) { this.drop(); this.off = !w.bash || isGun(id) ? null : w.guard ? 'kick' : 'shove'; this.swing = this.hit.seconds; this.landed = false; this.stuck = 0; return [...out, 'swing']; } // so does this
     const other = this.other(w);
     if (other !== id) { // this drops a reload half done
-      this.id = other;
-      this.left = 0; this.cool = this.can.swap(other);
+      this.id = other; if (SHOTGUNS.includes(other as GunId)) this.last = other as GunId;
+      this.drop(); this.cool = this.can.swap(other);
       return [...out, 'swap'];
     }
     if (!isGun(id)) return out;
     const gun = this.can.gun(id), can = this.left <= 0 && this.ammo[id] < gun.magazine && this.spare[id] > 0;
-    if (w.fire && this.left <= 0 && this.cool <= 0) {
-      if (this.ammo[id] > 0) { this.ammo[id]--; this.shots++; this.cool = gun.between; return [...out, 'shot']; }
+    if (gun.each && w.fire && this.left > 0) { this.due = 'fire'; if (this.ammo[id]) this.shut(out); return out; } // enough: the shell in your hand stays yours. With nothing in it yet, it shoots after this one
+    if ((w.fire || this.due === 'fire') && this.left <= 0 && this.cool <= 0) {
+      this.due = null;
+      if (this.ammo[id] > 0) { this.ammo[id]--; this.shots++; this.cool = gun.between; if (gun.each) this.wait = PUMP.after; return [...out, 'shot']; }
       out.push('dry');
-      if (can) { this.left = gun.reload; out.push('reload'); }
+      if (can) this.begin(id, out);
       return out;
     }
-    if (w.reload && can) { this.left = gun.reload; out.push('reload'); }
+    if (gun.each && w.reload && can && this.cool > 0) this.due = 'reload'; // your hand is still on the pump
+    if (can && this.cool <= 0 ? w.reload || this.due === 'reload' : w.reload && can && !gun.each) this.begin(id, out);
     return out;
   }
 }

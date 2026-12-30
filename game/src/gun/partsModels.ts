@@ -49,7 +49,7 @@ function dotSight(g: THREE.Object3D, back: number) {
 /** The window of the dot sight: its middle over the place it goes on, and half its size (m). */
 export const WINDOW = { y: 0.0157, z: -0.0152, wide: 0.0102, high: 0.0074 };
 /** How far back the dot sight sits on each gun. */
-export const DOT_BACK: Partial<Record<HeldId, number>> = { pistol: -0.008, shotgun: 0.006 };
+export const DOT_BACK: Partial<Record<HeldId, number>> = { pistol: -0.008, pump: -0.004 };
 
 /** Scrap, cloth and tape round the muzzle. */
 function muffler(g: THREE.Object3D, stub = true) {
@@ -112,24 +112,24 @@ function clothWrap(g: THREE.Object3D, on: Body, from: number, to: number, knot: 
 /** Rubber pulled over it, with ribs to hold on to. */
 const rubberSleeve = (g: THREE.Object3D, on: Body, from: number, to: number) => { const long = Math.abs(to - from), ribs = Math.round(long / 0.0085); put(g, sleeve(on, { from, to, rows: ribs * 6, tile: 0.08, thick: (k, a) => { const edge = Math.min(k, 1 - k) * long, inside = Math.min(1, Math.max(0, (edge - 0.005) / 0.004)); return 0.0019 + 0.0012 * inside * Math.max(0, Math.sin(k * ribs * Math.PI * 2)) ** 1.5 * (0.75 + 0.25 * Math.sin(a * 3)) + (edge < 0.004 ? 0.0008 : 0); } }), stuff('rubber')); };
 
-/** Two tubes and the rib between them, from here to there along z (in the terms of the barrels). */
-function tubes(g: THREE.Object3D, from: number, to: number, r0: number, r1: number) {
-  const steel = stuff('steel'), hole = plain('hole');
-  for (const x of [-0.014, 0.014]) { turned(g, [[r0 - 0.0022, from + 0.0004], [r0, from], [r0 - (r0 - r1) * 0.6, from + (to - from) * 0.4], [r1, to + 0.0014], [r1 - 0.0006, to], [0.0106, to - 0.0004], [0.0101, to + 0.002], [0.0101, to + 0.09]], steel, [x, 0, 0], 40); rod(g, 0.0102, 0.002, hole, [x, 0, to + 0.088]); put(g, new THREE.TorusGeometry(0.0116, 0.0007, 8, 40), plain('bright'), [x, 0, to - 0.0001]); }
-  const long = Math.abs(to - from); softBox(g, [0.009, 0.006, long - 0.004], 0.001, steel, [0, 0.0116, (from + to) / 2]); softBox(g, [0.0045, 0.0012, long - 0.006], 0.0003, hole, [0, 0.0148, (from + to) / 2]);
+/** The plain end of the pump's barrel (m): how thick it is, and how high the line of its sights runs over the middle of it. */
+const BARREL = 0.0107, SIGHTS = 0.0216;
+/** A tube over the end of the barrel, from behind it to in front of it (z), open at the end. */
+function tube(g: THREE.Object3D, from: number, to: number, r0: number, r1: number, deep: number) {
+  turned(g, [[r0 - 0.0022, from + 0.0004], [r0, from], [r0 - (r0 - r1) * 0.6, from + (to - from) * 0.4], [r1, to + 0.0014], [r1 - 0.0006, to], [0.0101, to - 0.0004], [0.0096, to + 0.002], [0.0096, to + deep]], stuff('steel'), [0, 0, 0], 40); rod(g, 0.0098, 0.002, plain('hole'), [0, 0, to + deep]); put(g, new THREE.TorusGeometry(0.0111, 0.0007, 8, 40), plain('bright'), [0, 0, to - 0.0001]);
 }
-/** The bead at the end of the rib. `high`: over the middle of the barrels. */
-const bead = (g: THREE.Object3D, high: number, z: number, white: boolean) => { const r = white ? 0.0043 : 0.0026, m = white ? stuff('white') : plain('brass'); put(g, new THREE.SphereGeometry(r, 20, 14), m, [0, high, z]); rod(g, white ? 0.0022 : 0.0016, high - 0.014, m, [0, (high + 0.014) / 2, z], [0, 0, 0]); if (white) softBox(g, [0.0085, 0.0007, 0.015], 0.0003, m, [0.0003, 0.0156, z + 0.001]).rotation.y = 0.05; };
-/** How far out the slotted barrels reach, and where the beads go, from the end of the plain ones (m). */
-export const LONG = { slotted: 0.045 }, BEAD = { short: [0.0229, 0.015], slotted: [0.0222, -0.031] } as const;
-/** A clamp round both barrels, with its screw. */
+/** The bead at the end of the barrel: its top is on the line of the sights, whatever it is made of. */
+const bead = (g: THREE.Object3D, z: number, white: boolean, foot = BARREL - 0.0004) => { const r = white ? 0.0046 : 0.0022, m = white ? stuff('white') : plain('brass'), high = SIGHTS + (white ? 0.0003 : 0) - r; put(g, new THREE.SphereGeometry(r, 20, 14), m, [0, high, z]); rod(g, white ? 0.0024 : 0.0015, high - foot, white ? m : stuff('steel'), [0, (high + foot) / 2, z], [0, 0, 0]); };
+/** How far out the slotted barrel reaches, and where the beads go, from the end of the plain one (m). */
+export const LONG = { slotted: 0.045 }, BEAD = { short: 0.011, slotted: -0.036 } as const;
+/** A clamp round the barrel, with its screw. */
 function band(g: THREE.Object3D, z: number, r: number) {
-  const path = Array.from({ length: 49 }, (_, i) => { const a = (i / 48) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); return v(Math.sign(c) * 0.014 * Math.min(1, Math.abs(c) * 6) + c * r, s * r, z); }); put(g, sweep(path, [[-0.0036, 0], [-0.0036, 0.0011], [0.0036, 0.0011], [0.0036, 0]], { up: (i) => { const a = (i / 48) * Math.PI * 2; return v(Math.cos(a), Math.sin(a), 0); }, closed: true, tile: 0.08, sharp: true }), stuff('steel'));
-  softBox(g, [0.0075, 0.006, 0.0085], 0.0012, stuff('steel'), [0, -r - 0.002, z]); rod(g, 0.0021, 0.0012, plain('bright'), [0.0043, -r - 0.002, z], [0, 0, Math.PI / 2]);
+  const round = (i: number) => (i / 40) * Math.PI * 2; put(g, sweep(Array.from({ length: 41 }, (_, i) => v(Math.cos(round(i)) * r, Math.sin(round(i)) * r, z)), [[-0.0036, 0], [-0.0036, 0.0011], [0.0036, 0.0011], [0.0036, 0]], { up: (i) => v(Math.cos(round(i)), Math.sin(round(i)), 0), closed: true, tile: 0.08, sharp: true }), stuff('steel'));
+  for (const x of [-0.0028, 0.0028]) softBox(g, [0.0034, 0.0072, 0.0072], 0.0009, stuff('steel'), [x, -r - 0.0026, z]); rod(g, 0.0018, 0.0128, plain('bright'), [0, -r - 0.003, z], [0, 0, Math.PI / 2]);
 }
-function slottedBarrels(g: THREE.Object3D, white: boolean) {
-  tubes(g, 0.02, -LONG.slotted, 0.0144, 0.0139); band(g, 0.0175, 0.0145); bead(g, BEAD.slotted[0], BEAD.slotted[1], white);
-  for (const x of [-0.014, 0.014]) for (let i = 0; i < 4; i++) for (const a of [0.52, 1.05]) { const s = Math.sign(x), z = 0.003 - i * 0.0102; const o = softBox(g, [0.0014, 0.0062, 0.0036], 0.0004, plain('hole'), [x + s * Math.cos(a) * 0.01385, Math.sin(a) * 0.01385, z]); o.rotation.z = s * a; }
+function slottedBarrel(g: THREE.Object3D, white: boolean) {
+  tube(g, 0.026, -LONG.slotted, BARREL + 0.0021, BARREL + 0.0018, LONG.slotted - 0.0005); band(g, 0.0205, BARREL + 0.0021); bead(g, BEAD.slotted, white, 0.0122);
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) for (const a of [0.55, 1.12]) softBox(g, [0.0014, 0.0058, 0.0034], 0.0004, plain('hole'), [s * Math.cos(a) * 0.0122, Math.sin(a) * 0.0122, 0.0085 - i * 0.0102]).rotation.z = s * a;
 }
 const PEG: [number, number][] = [[0.0001, 0.0425], [0.0062, 0.042], [0.0098, 0.0392], [0.0114, 0.034], [0.0108, 0.021], [0.0104, 0.0095], [0.0122, 0.002], [0.013, -0.004], [0.0001, -0.0045]];
 /** A peg of birch in front of your hand, tied on with cord. */
@@ -139,8 +139,8 @@ function handStop(g: THREE.Object3D, on: Body, y: number) {
   const c = stuff('cord'); put(g, coil(thicker(on, 0.0002), y - 0.0135, y - 0.0275, 0.0016, { seed: 61 }), c); put(g, coil(thicker(on, 0.0002), y + 0.0135, y + 0.0245, 0.0016, { seed: 62, start: 2 }), c);
   for (const [dx, s] of [[0.0128, 1], [-0.0128, -1]]) put(g, cord([v(dx, y - 0.0205, base.z - 0.0015), v(dx * 1.02, y - 0.008, base.z - 0.0062 - 0.001 * s), v(dx, y + 0.008, base.z - 0.0058), v(dx * 0.9, y + 0.0185, base.z - 0.0012)].reduce<THREE.Vector3[]>((all, p, i, q) => { if (i < q.length - 1) for (let k = 0; k < 6; k++) all.push(p.clone().lerp(q[i + 1], k / 6)); else all.push(p); return all; }, []), 0.0015), c);
 }
-/** The end of the shotgun's stock, measured off its model: how high from the middle of it, and half as wide as it is there (m). */
-const BUTT: readonly [number, number][] = [[-0.0645, 0.0035], [-0.0625, 0.0068], [-0.057, 0.0131], [-0.047, 0.0162], [-0.037, 0.0181], [-0.027, 0.0198], [-0.012, 0.021], [0.002, 0.0216], [0.013, 0.0209], [0.024, 0.0183], [0.034, 0.0162], [0.044, 0.0148], [0.053, 0.0108], [0.058, 0.006], [0.0598, 0.003]];
+/** The end of the pump's stock, as `tools/assets/guns.py` makes it: how high from the middle of it, and half as wide as it is there (m). */
+const BUTT: readonly [number, number][] = [[-0.0606, 0.0021], [-0.0595, 0.0052], [-0.056, 0.009], [-0.05, 0.0127], [-0.042, 0.0157], [-0.032, 0.0182], [-0.02, 0.0199], [-0.008, 0.0207], [0.004, 0.0206], [0.016, 0.0195], [0.026, 0.0178], [0.036, 0.0154], [0.045, 0.0125], [0.052, 0.0095], [0.0565, 0.0069], [0.0596, 0.0039], [0.0606, 0.0016]];
 /** Soft rubber over the end of the stock: three ribs that give, on a plate with two screws. It stands in z = 0 and goes back from there. */
 function buttPad(g: THREE.Object3D) {
   const slab = (from: number, deep: number, wider: number, round: number, m: THREE.Material) => {
@@ -193,27 +193,28 @@ export type On_ = { id: HeldId; on: On; weapon: THREE.Object3D; place: (name: st
 /** Handles: how far up and down the palm a wrap goes, and where the end of it is (m). */
 const HANDLE: Record<MeleeId, { from: number; to: number; end: number; hang: number }> = { hunting: { from: 0.031, to: -0.041, end: -0.052, hang: 0.1 }, stone: { from: 0.024, to: -0.041, end: -0.044, hang: 0.1 }, hatchet: { from: 0.092, to: -0.052, end: -0.058, hang: 0.105 } };
 const handleOf = (w: On_) => bodyOf([[w.weapon, w.place('handle')]], [-0.085, -0.06, -0.05, -0.035, -0.02, 0, 0.02, 0.032, 0.05, 0.075, 0.1, 0.12, 0.15], [-0.03, 0.03, -0.05, 0.07]);
-/** The forend with the barrels over it, along the barrels: +y ahead, +z up. */
+/** What lies along the barrel: +y ahead, +z up. */
 const lying = (g: THREE.Object3D) => { const o = new THREE.Group(); o.rotation.x = -Math.PI / 2; g.add(o); return o; };
-function forendOf(w: On_) { const frame = new THREE.Object3D(); frame.rotation.x = -Math.PI / 2; const m = w.place('under'); m.add(frame); const b = bodyOf([[w.weapon, frame]], [-0.074, -0.066, -0.055, -0.03, 0, 0.03, 0.055, 0.07, 0.08], [-0.05, 0.05, -0.02, 0.09]); m.remove(frame); return b; }
-/** Where a wrap round the forend starts: here, or in front of the leather cuff with the shells. */
-const BEHIND = (w: On_, from: number, off = 0) => (w.on.shells === 'shellLoops' ? -0.05 - off : from);
+const along = (at: THREE.Object3D, thing: THREE.Object3D, heights: number[], near: [number, number, number, number]) => { const frame = new THREE.Object3D(); frame.rotation.x = -Math.PI / 2; at.add(frame); const b = bodyOf([[thing, frame]], heights, near); at.remove(frame); return b; };
+/** The wood your left hand slides, without the barrel over it: what is on it slides too. */
+const forendOf = (w: On_) => along(w.place('under'), w.weapon.getObjectByName('forend')!, [-0.074, -0.066, -0.05, -0.03, 0, 0.03, 0.05, 0.066, 0.073], [-0.05, 0.05, -0.02, 0.05]);
+const stockOf = (w: On_) => along(w.place('cuff'), w.weapon.getObjectByName('stock')!, [-0.075, -0.05, -0.025, 0, 0.025, 0.05, 0.07], [-0.05, 0.05, -0.075, 0.075]);
 const gripOf = (w: On_) => (w.id === 'pistol' ? bodyOf([[w.weapon, w.place('grip')]], [-0.034, -0.025, -0.01, 0.005, 0.018, 0.026], [-0.03, 0.03, -0.036, 0.034]) : bodyOf([[w.weapon, w.place('grip')]], [-0.047, -0.036, -0.024, -0.012, 0, 0.01, 0.02], [-0.024, 0.024, -0.0285, 0.028]));
 
 /** Builds a part on a weapon. `to(name)` gives the holder for the place of that name. */
 export const MODELS: Record<ModId, (to: (name: string) => THREE.Group, w: On_) => void> = {
   dotSight: (to, w) => dotSight(to('sight'), DOT_BACK[w.id]!),
-  whiteSight: (to, w) => { if (w.id === 'pistol') { const g = to('sight'), m = stuff('white'); softBox(g, [0.0058, 0.0104, 0.0118], 0.0011, m, [0, 0.0049, -0.153]); softBox(g, [0.0098, 0.0008, 0.0165], 0.0003, m, [0.0004, 0.0003, -0.1525]).rotation.y = 0.06; } else if (!w.on.barrels) bead(to('muzzle'), BEAD.short[0], BEAD.short[1], true); },
+  whiteSight: (to, w) => { if (w.id === 'pistol') { const g = to('sight'), m = stuff('white'); softBox(g, [0.0058, 0.0104, 0.0118], 0.0011, m, [0, 0.0049, -0.153]); softBox(g, [0.0098, 0.0008, 0.0165], 0.0003, m, [0.0004, 0.0003, -0.1525]).rotation.y = 0.06; } else if (!w.on.barrels) bead(to('muzzle'), BEAD.short, true); },
   muffler: (to) => muffler(to('muzzle')), brake: (to) => brake(to('muzzle')), gunLight: (to, w) => gunLight(to('under'), w.lens), railWeight: (to) => railWeight(to('under')), longMag: (to) => longMag(to('magazine')), tapedMags: (to) => tapedMags(to('magazine')),
-  clothWrap: (to, w) => { if (w.id === 'pistol') clothWrap(to('grip'), gripOf(w), 0.02, -0.0245, [2.6, -0.012]); else clothWrap(to('grip'), gripOf(w), 0.012, -0.036, [2.2, -0.031, 1]); },
-  rubberSleeve: (to, w) => { if (w.id === 'pistol') rubberSleeve(to('grip'), gripOf(w), 0.026, -0.0335); else rubberSleeve(lying(to('under')), forendOf(w), BEHIND(w, -0.086, 0.011), 0.05); },
-  slottedBarrels: (to, w) => slottedBarrels(to('muzzle'), w.on.sight === 'whiteSight'),
-  handStop: (to, w) => handStop(lying(to('under')), forendOf(w), 0.03), buttPad: (to) => buttPad(to('butt')),
-  shellLoops: (to, w) => shellLoops(lying(to('under')), forendOf(w), -0.086), shellCard: (to) => { const g = new THREE.Group(); g.position.set(-0.0305, -0.0305, 0.0135); to('sight').add(g); shellCard(g); },
+  clothWrap: (to, w) => { if (w.id === 'pistol') clothWrap(to('grip'), gripOf(w), 0.02, -0.0245, [2.6, -0.012]); else if (w.id === 'pump') clothWrap(lying(to('under')), forendOf(w), -0.062, 0.066, [-1.15, -0.05, 1]); else clothWrap(to('grip'), gripOf(w), 0.012, -0.036, [2.2, -0.031, 1]); },
+  rubberSleeve: (to, w) => { if (w.id === 'pistol') rubberSleeve(to('grip'), gripOf(w), 0.026, -0.0335); else rubberSleeve(lying(to('under')), forendOf(w), -0.068, 0.068); },
+  slottedBarrels: (to, w) => slottedBarrel(to('muzzle'), w.on.sight === 'whiteSight'),
+  handStop: (to, w) => handStop(lying(to('under')), forendOf(w), 0.05), buttPad: (to) => buttPad(to('butt')),
+  shellLoops: (to, w) => shellLoops(lying(to('cuff')), stockOf(w), 0), shellCard: (to) => shellCard(to('side')),
   cordWrap: (to, w) => { const h = HANDLE[w.id as MeleeId]; cordWrap(to('handle'), handleOf(w), h.from, h.to); }, wristLoop: (to, w) => { const h = HANDLE[w.id as MeleeId]; wristLoop(to('handle'), handleOf(w), h.end, h.hang); }, longHandle: (to, w) => longHandle(to('handle'), handleOf(w)),
   whetstone: () => {}, backWeight: (to, w) => { const g = new THREE.Group(), f = new THREE.Object3D(), m = w.place('edge'); for (const o of [g, f]) { o.position.set(0, -0.0085, 0); o.rotation.x = 0.13; } to('edge').add(g); m.add(f); const head = bodyOf([[w.weapon, f]], [-0.018, 0, 0.018], [-0.04, 0.04, 0.128, 0.25]); m.remove(f); backWeight(g, head); },
   gunBlue: () => {}, steelWool: () => {}, greenPaint: () => {}, whitePaint: () => {}, rustWater: () => {},
-  burlap: (to, w) => { if (w.id === 'hatchet') { const on = handleOf(w); clothWrap(to('handle'), on, 0.105, w.on.handle ? 0.06 : -0.045, [2.5, 0.07], true); return; } clothWrap(lying(to('under')), forendOf(w), -0.05, 0.06, [2.75, 0.052], true); if (!w.on.grip) clothWrap(to('grip'), gripOf(w), 0.01, -0.034, [2.2, -0.029, 1], true); },
+  burlap: (to, w) => { if (w.id === 'hatchet') { const on = handleOf(w); clothWrap(to('handle'), on, 0.105, w.on.handle ? 0.06 : -0.045, [2.5, 0.07], true); return; } if (w.id === 'pump') { clothWrap(lying(to('under')), forendOf(w), -0.062, w.on.forend === 'handStop' ? 0.03 : 0.064, [-1.15, -0.05, 1], true); if (w.on.shells !== 'shellLoops') clothWrap(lying(to('cuff')), stockOf(w), -0.045, 0.05, [2.6, -0.034, 1], true); return; } if (!w.on.grip) clothWrap(to('grip'), gripOf(w), 0.01, -0.034, [2.2, -0.029, 1], true); },
 };
 
 /** Joins the pieces of a part, with the right picture laid over each. */
@@ -239,9 +240,9 @@ const LOOSE: Partial<Record<ModId, (g: THREE.Group) => void>> = {
   dotSight: (g) => dotSight(g, 0), whiteSight: (g) => { const m = plain('cream'); softBox(g, [0.0066, 0.0128, 0.0125], 0.0012, m, [0, 0.0088, 0]); softBox(g, [0.0098, 0.0036, 0.033], 0.001, coat('black'), [0, 0.0016, 0]); softBox(g, [0.0104, 0.0007, 0.016], 0.0003, m, [0.0003, 0.0036, 0.001]).rotation.y = 0.07; }, muffler: (g) => muffler(g, false), brake: (g) => brake(g, false), gunLight: (g) => gunLight(g, plain('lens')), railWeight: (g) => railWeight(g, true),
   longMag: (g) => { magazine(g, [0, 0, 0]); longMag(g); }, tapedMags: (g) => { magazine(g, [0, 0, 0]); tapedMags(g); },
   clothWrap: (g) => { put(g, rolled({ inner: 0.007, turns: 9, wide: 0.042, thick: 0.0021, seed: 101, tail: 0.03 }), stuff('cloth')); }, burlap: (g) => { put(g, rolled({ inner: 0.008, turns: 7, wide: 0.05, thick: 0.0032, seed: 102, tail: 0.034 }), stuff('burlap')); },
-  rubberSleeve: (g) => rubberSleeve(g, boxBody(0.0155, 0.022, 0.012, 0), 0.032, -0.032), slottedBarrels: (g) => { tubes(g, 0.026, -0.29, 0.0142, 0.0139); const s = new THREE.Group(); s.position.z = -0.245; g.add(s); slottedBarrels(s, false); softBox(g, [0.022, 0.018, 0.05], 0.003, stuff('steel'), [0, -0.0185, -0.004]); },
+  rubberSleeve: (g) => rubberSleeve(g, boxBody(0.0155, 0.022, 0.012, 0), 0.032, -0.032), slottedBarrels: (g) => { turned(g, [[0.0098, 0.235], [0.0128, 0.2348], [0.0134, 0.234], [0.0134, 0.21], [0.0117, 0.063], [0.011, -0.087], [BARREL, -0.236]], stuff('steel'), [0, 0, 0], 36); rod(g, 0.0099, 0.001, plain('hole'), [0, 0, 0.2351]); const s = new THREE.Group(); s.position.z = -0.235; g.add(s); slottedBarrel(s, false); },
   handStop: (g) => { const o = new THREE.Group(); g.add(o); o.rotation.x = Math.PI; put(o, lathe(PEG, 24), stuff('wood')); put(o, coil(pipe(0.0107), 0.022, 0.012, 0.0016, { seed: 63 }), stuff('cord')); },
-  buttPad: (g) => { buttPad(g); }, shellLoops: (g) => shellLoops(g, boxBody(0.0215, 0.027, 0.02, 0), 0), shellCard,
+  buttPad: (g) => { buttPad(g); }, shellLoops: (g) => shellLoops(g, boxBody(0.0215, 0.036, 0.02, 0), 0), shellCard,
   cordWrap: (g) => { const c = stuff('cord'), path: THREE.Vector3[] = []; for (let i = 0; i <= 8 * 28; i++) { const t = (i / 28) * Math.PI * 2, k = i / 28; path.push(v(Math.cos(t) * (0.0305 + 0.0012 * Math.sin(k * 2.3)), Math.sin(t) * (0.0148 + 0.0011 * Math.cos(k * 1.7)), -0.0066 + 0.00165 * k + 0.0011 * Math.sin(t * 2 + k))); } put(g, cord(path, 0.0016), c); const mid = new THREE.Group(); mid.rotation.z = Math.PI / 2; g.add(mid); put(mid, coil(boxBody(0.0172, 0.0098, 0.007, 0), -0.0085, 0.0085, 0.0016, { seed: 83 }), c); },
   wristLoop: (g) => wristLoop(g, pipe(0.0055), 0.03, 0.07), longHandle: (g) => { const n = 9, ys = Array.from({ length: n }, (_, i) => -0.19 + (0.38 * i) / (n - 1)), w = [0.0205, 0.0172, 0.0158, 0.0155, 0.0158, 0.0162, 0.0165, 0.0162, 0.0135]; put(g, sleeve(blend(ys, w.map((r, i) => ({ x: 0, z: 0.006 * Math.sin(i * 0.8), r: new Float32Array(36).map((_, k) => { const a = (k / 36) * Math.PI * 2; return r / Math.hypot(Math.cos(a), Math.sin(a) * 0.66); }) }))), { from: -0.19, to: 0.19, rows: 36, tile: 0.16, grain: true, thick: () => 0.0005 }), stuff('wood')); for (const s of [-1, 1]) put(g, new THREE.CylinderGeometry(0.0145, 0.0145, 0.002, 24), stuff('wood'), [0, s * 0.1895, s > 0 ? 0 : 0]).scale.set(s > 0 ? 0.95 : 1.4, 1, s > 0 ? 1.4 : 2.1); },
   whetstone: (g) => { softBox(g, [0.15, 0.024, 0.05], 0.002, stuff('stone'), [0, 0, 0]); softBox(g, [0.151, 0.0092, 0.0508], 0.002, plain('hole'), [0, -0.0082, 0]); }, backWeight: (g) => { const s = stuff('scrap'); softBox(g, [0.043, 0.05, 0.011], 0.0022, s, [0, 0, 0]); softBox(g, [0.0385, 0.0435, 0.0105], 0.0022, s, [0.0008, -0.0015, 0.0102]).rotation.z = 0.09; for (const [x, y] of [[-0.011, 0.012], [0.012, -0.0135]]) put(g, new THREE.CylinderGeometry(0.0058, 0.0058, 0.0042, 6), s, [x, y, 0.0172], [Math.PI / 2, 0.3, 0]); const o = new THREE.Group(); o.position.z = 0.005; g.add(o); for (const y of [-0.0125, 0.012]) put(o, coil(boxBody(0.0224, 0.0115, 0.002, 0), y - 0.004, y + 0.004, 0.0016, { seed: 97 }), stuff('cord')); },

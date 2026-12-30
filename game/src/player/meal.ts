@@ -1,5 +1,6 @@
 /** Eating and drinking with your hands, and which hand has the flashlight. Pure rules, no drawing. */
 import { lamp } from '../gun/parts';
+import { twoHands } from '../gun/rules';
 import { eaten, item, type ItemId } from '../loot/loot';
 import type { PlayerState } from './state';
 import type { Using } from './use';
@@ -34,6 +35,6 @@ export const mouthful = (way: Meal['way'], from: number, to: number) => TIMES[wa
 /** Where the flashlight is: in the left hand, strapped to a gun that needs both hands, or out of sight while that hand is busy. */
 export function lightIn(s: Pick<PlayerState, 'light' | 'gun' | 'parts' | 'use' | 'deed' | 'reload' | 'climbing' | 'down' | 'prone' | 'speed'>): 'hand' | 'gun' | null {
   if (!s.light || s.down || s.climbing !== null) return null;
-  if (s.gun === 'shotgun' || lamp(s.parts)) return 'gun';
+  if (twoHands(s.gun) || lamp(s.parts)) return 'gun';
   return s.use || s.deed || s.reload !== null || (s.prone > 0.5 && s.speed > 0.3) ? null : 'hand';
 }

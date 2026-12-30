@@ -9,7 +9,7 @@ describe('what the dead have on them', () => {
   for (let i = 0; i < N; i++) { const got = usual(p.of(p.life())); if (!got.length) empty++; if (got.length > 1) two++; for (const s of got) { found.push(s.id); kinds[ITEMS[s.id].kind] = (kinds[ITEMS[s.id].kind] ?? 0) + 1; } }
   it('is usually nothing, and hardly ever two things', () => { expect(empty / N).toBeGreaterThan(0.62); expect(empty / N).toBeLessThan(0.76); expect(two / N).toBeLessThan(0.05); });
   it('is a weapon only rarely', () => { expect(kinds.handgun! / N).toBeLessThan(0.012); expect(kinds.melee! / N).toBeLessThan(0.035); expect(kinds.handgun).toBeGreaterThan(0); });
-  it('hardly repeats itself', () => { let same = 0; for (let i = 1; i < found.length; i++) if (found[i] === found[i - 1]) same++; expect(same / found.length).toBeLessThan(0.06); expect(new Set(found).size).toBe(Object.values(ITEMS).filter((i) => !['crop', 'meat', 'makings', 'gear', 'part', 'mod'].includes(i.kind)).length); });
+  it('hardly repeats itself', () => { let same = 0; for (let i = 1; i < found.length; i++) if (found[i] === found[i - 1]) same++; expect(same / found.length).toBeLessThan(0.06); expect(new Set(found).size).toBe(Object.values(ITEMS).filter((i) => !['crop', 'meat', 'makings', 'gear', 'part', 'mod', 'gun'].includes(i.kind)).length); });
   it('depends on who they were', () => {
     const share = (l: Life, k: Kind) => { const q = new Pockets(luck(3)); let n = 0; for (let i = 0; i < 6000; i++) n += q.of(l).filter((s) => ITEMS[s.id].kind === k).length; return n; };
     expect(share('nurse', 'medic')).toBeGreaterThan(3 * share('neighbor', 'medic')); expect(share('hunter', 'ammo')).toBeGreaterThan(2 * share('worker', 'ammo')); expect(Object.keys(LIVES)).toHaveLength(5);
@@ -41,6 +41,6 @@ describe('things done with your hands', () => {
 });
 describe('what is left in the buildings', () => {
   it('is nothing about half the time, and always something that belongs there', () => {
-    for (const spot of Object.keys(SPOTS) as Spot[]) { const p = new Pockets(luck(11)); let some = 0; for (let i = 0; i < 4000; i++) { const got = p.in(spot, 1).filter((s) => ITEMS[s.id].kind !== 'mod'); if (got.length) some++; for (const g of got) expect(Object.keys(SPOTS[spot].only)).toContain(ITEMS[g.id].kind); } expect(some / 4000).toBeGreaterThan(0.25); expect(some / 4000).toBeLessThan(spot === 'chest' ? 0.8 : 0.55); /* only six chests, and a walk to each */ }
+    for (const spot of Object.keys(SPOTS) as Spot[]) { const p = new Pockets(luck(11)); let some = 0; for (let i = 0; i < 4000; i++) { const all = p.in(spot, 1), gun = all.findIndex((s) => s.id === 'pump'), got = all.slice(0, gun < 0 ? undefined : gun).filter((s) => ITEMS[s.id].kind !== 'mod') /* a gun and its shells come last, on top: `pump.test.ts` */; if (got.length) some++; for (const g of got) expect(Object.keys(SPOTS[spot].only)).toContain(ITEMS[g.id].kind); } expect(some / 4000).toBeGreaterThan(0.25); expect(some / 4000).toBeLessThan(spot === 'chest' ? 0.8 : 0.55); /* only six chests, and a walk to each */ }
   });
 });

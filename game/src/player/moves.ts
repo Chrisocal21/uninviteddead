@@ -1,6 +1,6 @@
 /** Which recorded move a body shows for what it is doing, and how much of it. Pure rules, no drawing. Walking, running, crouching and crawling stay worked out in `figure.ts`: there the feet keep to the ground they cover. */
 import type { Clip } from '../body/clips';
-import { isGun } from '../gun/rules';
+import { isGun, twoHands } from '../gun/rules';
 import type { Way } from '../gun/swing';
 import type { PlayerState } from './state';
 
@@ -40,7 +40,7 @@ export function moveFor(s: PlayerState, a: Around): Shown | null {
   if (s.foes) return { move: 'stance', legs: true, left: left && s.bash === null, right: false };
   if (busy || a.still < SETTLE) return null;
   if (s.points) return { move: 'point', legs: true, left: !s.light, right: true, away: true };
-  if (s.talk) return { move: s.talk === 'says' ? 'talk' : 'listen', legs: true, left: !s.light && s.gun !== 'shotgun', right: free, quiet: 'idle' };
+  if (s.talk) return { move: s.talk === 'says' ? 'talk' : 'listen', legs: true, left: !s.light && !twoHands(s.gun), right: free, quiet: 'idle' };
   const round = a.still % (GLANCE.every * 2); if (left && round > FOLDS.from && round < FOLDS.to) return { move: 'arms_folded', legs: true, left, right: true, away: true };
   return { move: free && a.still % GLANCE.every > GLANCE.every - GLANCE.long ? 'look' : 'idle', legs: true, left, right: free };
 }

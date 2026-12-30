@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { cast, scatter, type World } from '../src/gun/cast';
 import { Arms, GUNS } from '../src/gun/rules';
 
-const spare = (pistol: number, shotgun = 10) => new Arms({ pistol, shotgun });
+const spare = (pistol: number, shotgun = 10) => new Arms({ pistol, shotgun, pump: shotgun });
 const run = (a: Arms, seconds: number) => { const out: string[] = []; for (let t = 0; t < seconds; t += 1 / 60) out.push(...a.update(1 / 60, {})); return out; };
 
 describe('the guns', () => {

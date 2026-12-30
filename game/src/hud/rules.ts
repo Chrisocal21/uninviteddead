@@ -1,5 +1,5 @@
 /** What the HUD shows, worked out from what is really so. Pure rules, no page. */
-import { GUN_IDS, MELEE_IDS, isGun, type HeldId } from '../gun/rules';
+import { MELEE_IDS, isGun, type GunId, type HeldId } from '../gun/rules';
 import { sleepy } from '../life/needs';
 import { ITEMS, eaten, item, type ItemId, type Pack } from '../loot/loot';
 
@@ -22,13 +22,15 @@ export const snack = (pack: Pack, at: { food: number; water: number }): ItemId |
 export const dose = (pack: Pack, health: number): ItemId | null => pack.remedy(Math.max(1, 100 - health));
 
 export type Slot = { what: HeldId | ItemId | null; name: string; /** How many, where it matters. */ n: number | null; on: boolean };
-/** The five places at the bottom: pistol, shotgun, blade, something to eat or drink, something for a wound. */
-export function hotbar(pack: Pack, s: { held: HeldId; food: number; water: number; health: number; using: ItemId | null }): Slot[] {
+/** What you call a gun: in its place on screen, on the Weapons tab and in the list of keys. */
+export const GUN_NAMES: Record<GunId, string> = { pistol: 'Pistol', shotgun: 'Sawed-off', pump: 'Pump shotgun' };
+/** The five places at the bottom: pistol, shotgun (the one its key brings up), blade, something to eat or drink, something for a wound. */
+export function hotbar(pack: Pack, s: { held: HeldId; /** Which of your shotguns. */ shotgun?: GunId; food: number; water: number; health: number; using: ItemId | null }): Slot[] {
   const blades = MELEE_IDS.filter((id) => pack.count(id) > 0), blade = isGun(s.held) ? blades[0] ?? null : s.held;
   const carried = (id: ItemId | null, on: boolean): Slot => ({ what: id, name: id ? ITEMS[id].name : '', n: id ? pack.count(id) : null, on });
   const busy = s.using, food = busy && eaten(busy) ? busy : snack(pack, s), medic = busy && !eaten(busy) ? busy : dose(pack, s.health);
   return [
-    ...GUN_IDS.map((id): Slot => ({ what: id, name: id === 'pistol' ? 'Pistol' : 'Shotgun', n: null, on: !busy && s.held === id })),
+    ...(['pistol', s.shotgun ?? 'shotgun'] as const).map((id): Slot => ({ what: id, name: GUN_NAMES[id], n: null, on: !busy && s.held === id })),
     { what: blade, name: blade ? ITEMS[blade].name : '', n: null, on: !busy && blade !== null && s.held === blade },
     carried(food, busy !== null && food === busy), carried(medic, busy !== null && medic === busy),
   ];

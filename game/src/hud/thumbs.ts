@@ -14,7 +14,7 @@ export async function createThumbs(renderer: WebGPURenderer, held: Record<HeldId
   const scene = new Scene(), all: [HeldId | ItemId, Object3D][] = [];
   for (const id of HELD_IDS) { // they point down -z: turned to point right, tip up
     const o = held[id].clone(), side = group(o); o.visible = true; o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); side.rotation.y = -Math.PI / 2 + 0.25;
-    const up = group(side); up.rotation.z = id === 'pistol' ? 0.12 : id === 'shotgun' ? 0.3 : -0.1; all.push([id, up]);
+    const up = group(side); up.rotation.z = id === 'pistol' ? 0.12 : id === 'shotgun' ? 0.3 : id === 'pump' ? 0.72 /* long and thin: corner to corner */ : -0.1; all.push([id, up]);
   }
   for (const [id, thing] of things) {
     const o = thing.clone(), lean = group(o), file = (FILES as Partial<Record<ItemId, string>>)[id];

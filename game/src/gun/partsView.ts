@@ -15,7 +15,7 @@ function modelOf(o: THREE.Object3D, id: MeleeId): THREE.Object3D | undefined { l
 const COAT: Partial<Record<ModId, [CoatId, Role[]]>> = { gunBlue: ['blue', ['steel']], steelWool: ['steel', ['steel']], rustWater: ['rust', ['steel']], greenPaint: ['green', ['steel', 'frame', 'wood']], whitePaint: ['white', ['steel', 'frame', 'wood']] };
 type Role = 'steel' | 'frame' | 'wood';
 /** What a piece of a gun is, by the name its material has in `tools/assets/guns.py`. Triggers, pins, the magazine and the shells stay as they are. */
-const PIECES: Record<string, Role> = { 'pistol slide': 'steel', 'pistol frame': 'frame', 'shotgun steel': 'steel', 'shotgun barrels': 'steel', 'shotgun wood': 'wood' };
+const PIECES: Record<string, Role> = { 'pistol slide': 'steel', 'pistol frame': 'frame', 'shotgun steel': 'steel', 'shotgun barrels': 'steel', 'shotgun wood': 'wood', 'pump steel': 'steel', 'pump barrel': 'steel', 'pump wood': 'wood' };
 const role = (m: THREE.Material): Role | null => PIECES[m.name] ?? null;
 const laid = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 const coated = (g: THREE.BufferGeometry, m: THREE.Material) => { let e = laid.get(g); if (!e) laid.set(g, (e = even(g, m.userData.lay))); return e; };
@@ -30,7 +30,7 @@ type Taken = { parts: THREE.Object3D[]; hidden: THREE.Object3D[]; coats: [THREE.
 const models = new Map<string, Map<string, THREE.Group>>();
 /** One part for one weapon, built once: a piece for each place it hangs on. Some look different with others beside them. */
 function model(part: ModId, id: HeldId, on: On, from: THREE.Object3D): Map<string, THREE.Group> {
-  const beside = part === 'whiteSight' ? !!on.barrels : part === 'slottedBarrels' ? on.sight === 'whiteSight' : part === 'burlap' ? !!(on.grip || on.handle) : false, cuff = on.shells === 'shellLoops' && ['clothWrap', 'rubberSleeve', 'burlap'].includes(part), key = `${id} ${part} ${beside} ${cuff}`; let m = models.get(key); if (m) return m;
+  const beside = part === 'whiteSight' ? !!on.barrels : part === 'slottedBarrels' ? on.sight === 'whiteSight' : part === 'burlap' ? !!(on.grip || on.handle || on.shells === 'shellLoops') : false, stop = part === 'burlap' && on.forend === 'handStop', key = `${id} ${part} ${beside} ${stop}`; let m = models.get(key); if (m) return m;
   const to = new Map<string, THREE.Group>(), w: On_ = { id, on, weapon: from, place: (n) => from.getObjectByName(`mount ${n}`)!, lens: plain('lens') };
   MODELS[part]((n) => { let g = to.get(n); if (!g) to.set(n, (g = new THREE.Group())); return g; }, w);
   models.set(key, (m = new Map([...to].map(([n, g]) => { const d = done(g); d.name = `part ${part}`; for (const o of d.children) { o.receiveShadow = true; o.frustumCulled = false; } return [n, d]; })))); return m;
@@ -40,7 +40,7 @@ function dress(o: THREE.Object3D, id: HeldId, on: On, from: THREE.Object3D) {
   const was = o.userData.taken as Taken | undefined; if (was) { for (const p of was.parts) p.removeFromParent(); for (const h of was.hidden) h.visible = true; for (const [m, material, g] of was.coats) { m.material = material; m.geometry = g; } for (const [m, y] of was.moved) m.position.y = y; }
   const now: Taken = { parts: [], hidden: [], coats: [], moved: [] }; o.userData.taken = now;
   for (const part of Object.values(on) as ModId[]) for (const [n, g] of model(part, id, on, from)) { const at = o.getObjectByName(`mount ${n}`); if (at) { const p = g.clone(); at.add(p); now.parts.push(p); } }
-  if (on.barrels) { const old = o.getObjectByName('Shotgun front bead'); if (old) { const all = old.parent!.children, post = all[all.indexOf(old) + 1]; for (const h of [old, post]) { h.visible = false; now.hidden.push(h); } } }
+  if (on.barrels || on.sight === 'whiteSight') { const old = o.getObjectByName('bead'); if (old) { old.visible = false; now.hidden.push(old); } } // there is a new one
   if (on.handle === 'longHandle') for (const m of [modelOf(o, id as MeleeId), o.getObjectByName('mount edge')]) if (m) { now.moved.push([m, m.position.y]); m.position.y += HIGHER; }
   const mine = (m: THREE.Object3D) => { for (let p: THREE.Object3D | null = m; p && p !== o; p = p.parent) if (now.parts.includes(p)) return false; return true; };
   const paint = on.finish && COAT[on.finish];
@@ -51,7 +51,7 @@ function dress(o: THREE.Object3D, id: HeldId, on: On, from: THREE.Object3D) {
 /** What the view of your own gun has to know. `out`: how much further out the muzzle is (m). `flash` and `slow`: its flash and the time it takes to your eye, as factors. `pair`: two magazines taped together, turned over and never dropped. `line`: how high its own sight line runs over the gun's origin (m), or null for the sights it was made with. */
 export type Worn = { on: On; out: number; flash: number; slow: number; pair: boolean; line: number | null };
 const OUT: Partial<Record<ModId, number>> = { muffler: 0.1035, brake: 0.0315, slottedBarrels: LONG.slotted };
-const NONE: On = {}, SIGHT_TOP: Partial<Record<HeldId, number>> = { pistol: 0.0574, shotgun: 0.063 };
+const NONE: On = {}, SIGHT_TOP: Partial<Record<HeldId, number>> = { pistol: 0.0574, pump: 0.0646 };
 function wornOf(id: HeldId, on: On): Worn {
   const g = isGun(id) ? gunWith(id, on) : null; return { on, out: (Object.values(on) as ModId[]).reduce((s, p) => s + (OUT[p] ?? 0), 0), flash: g?.flash ?? 1, slow: g?.aim ?? 1, pair: on.magazine === 'tapedMags', line: on.sight === 'dotSight' ? SIGHT_TOP[id]! + WINDOW.y : null };
 }
@@ -63,7 +63,7 @@ export function createDresser(own: Record<HeldId, THREE.Object3D[]>) {
   const lens = (plain('lens') as THREE.MeshStandardMaterial).clone(), dot = new THREE.Mesh(new THREE.CircleGeometry(0.00105, 20).toNonIndexed(), plain('dot')), inverse = new THREE.Matrix4(), eye = new THREE.Vector3(), way = new THREE.Vector3(); dot.name = 'dot'; dot.receiveShadow = true; dot.frustumCulled = false; let light: THREE.Object3D | undefined;
   /** One of each kind, for the loading screen to draw once. */
   const warm = new THREE.Group(); warm.name = 'weapon parts'; warm.visible = false;
-  { const on: On = { sight: 'dotSight', under: 'gunLight' }; for (const part of Object.values(on) as ModId[]) for (const g of model(part, 'pistol', on, made.pistol).values()) warm.add(g.clone()); for (const g of model('shellCard', 'shotgun', { shells: 'shellCard' }, made.shotgun).values()) warm.add(g.clone()); warm.add(dot.clone()); }
+  { const on: On = { sight: 'dotSight', under: 'gunLight' }; for (const part of Object.values(on) as ModId[]) for (const g of model(part, 'pistol', on, made.pistol).values()) warm.add(g.clone()); for (const g of model('shellCard', 'pump', { shells: 'shellCard' }, made.pump).values()) warm.add(g.clone()); warm.add(dot.clone()); }
   return {
     warm, /** More of the same weapon: the magazine that falls. */ also(id: HeldId, o: THREE.Object3D) { own[id].push(o); },
     /** Puts on what you have on this weapon now. Costs nothing while it stays the same. */

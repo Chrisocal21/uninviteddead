@@ -69,13 +69,13 @@ He wants a few screenshots of the game itself today. Give this to a helper in it
 
 **3. Weapon parts** (`wip/weapon-parts`, H.1c). Run tests and build on it, and fix the three small faults of the tab. With no part on it, a gun has to look and shoot as it does now.
 
-**3b. The guns, a line of work of its own (Chris, Dec 30, 2026, 10:20 to 10:25 AM).** State: working on it. The pistol and the sawed-off are in, the pump is finished on `wip/guns` and gets two small fixes before it goes live
+**3b. The guns, a line of work of its own (Chris, Dec 30, 2026, 10:20 to 10:25 AM).** State: the pistol, the sawed-off and the pump are in. No new gun today: the helper plays and fixes
 
 Put the weapon parts live, then go straight on to the roads. **A helper does everything below in its own copy** (`wip/guns`), in this order, while the steps go on. It stops during a speed run. Each piece goes on `main` alone, when it is finished. One finished gun is worth more than three half ones. The whole plan is in [WEAPONS.md](WEAPONS.md).
 
 1. **The double barrel, made over.** Chris: it "needs a huge overhaul". It is a sawed-off now: short barrels, no shoulder stock, worn and ordinary, a throwaway gun. Hands that close round it: in the hand today, the fingers of the right one lie open along the wood. It takes cloth and a finish, nothing else. The other shotgun parts wait for the pump: nobody finds or makes them until it is in, and what a save already has stays in the pack.
 2. **The pistol: done `[claude]`, in the chat.** The slide is 26 by 28 mm (it was 30 by 38), in dark worn steel with scratches, and the frame is slimmer. The sight line is at 65.4 mm now (`SIGHT_LINE`), and the muzzle, the hand on the slide and the places for parts moved with it. All tests pass. Looked at with `?gl&tier=low`: at the hip, at the eye, reloading, and with the dot sight, muffler and light. **Not looked at yet: WebGPU and High, and the other parts on it.** Do that before fitting parts in 4. In your copy of `guns.py`, take this one's pistol part.
-3. **The pump shotgun,** and the shotgun parts move over to it.
+3. **The pump shotgun: done `[claude]`, in the game since 12:57 PM,** and the shotgun parts move over to it. It lies in the case under the counter of the sporting goods store on Main Street.
 4. **Every part adjusted to the weapon it is on.** Now that the guns have their shape, so nothing is fitted twice.
    - **What it does:** a part gives the same percentage on every weapon today (`does` in `gun/parts.ts`). Let a weapon have numbers of its own where it would really differ: a rubber sleeve does more for the pump, which kicks hard, than for the pistol. The rules in the tests stay: better at something, worse at something, never simply the best.
    - **How it sits:** a place, size and angle of its own on each weapon. The dot is where the shot goes, and no finger or barrel goes through a part.

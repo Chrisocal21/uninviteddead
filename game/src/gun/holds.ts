@@ -1,5 +1,5 @@
 /**
- * How your hands hold the two guns, worked out beforehand against the guns' real shapes (`tools/assets/guns.py`): no finger goes through anything, every
+ * How your hands hold the guns, worked out beforehand against the guns' real shapes (`tools/assets/guns.py`): no finger goes through anything, every
  * pad lies on something, and no joint bends further than a hand can. They no longer fit if a gun's shape changes. See `Fit` in hand.ts for the numbers.
  */
 import type { Fit } from './hand';
@@ -23,3 +23,12 @@ export const SHOTGUN = {
 } satisfies Record<string, Fit>;
 /** The index finger alone: along the side, with the front trigger pulled, and on the rear one. */
 export const SHOTGUN_INDEX = { along: [-2.9, -1.9, 4.3, 1.6], pulled: [6, -10.7, 33, 3.8], second: [11.8, -10.9, 44, 72], secondPulled: [14, -10.3, 50.9, 70.1] };
+
+/** The right hand round the neck of the stock, its thumb forward along the side so it never stands before the sights, the left under the wood that slides, and a shell pushed in from below with the thumb. */
+export const PUMP_HOLDS = {
+  right: { at: [13.1, -2.4, 143.1], turn: [0.5899, -0.0597, -0.3931, 0.7028], bends: [-20.8, 0.8, 2.2, 0, 52.9, -8.1, 81.9, 19.8, 75.3, 0, 52, 18.7, 85.7, -5.3, 27, 23.5, 22.8, -20.7, -25.1, -15.1, -2.5, -0.1] },
+  left: { at: [-8.9, -2.1, -270.9], turn: [0.3551, 0.2607, 0.6268, 0.6427], bends: [1.6, -10.5, 59.6, 39.8, 28.7, -1.8, 66.1, 49.9, 44.4, 5.6, 55.5, 42.7, 51.3, 13.2, 31.8, 44.2, 20.4, -8.8, 25.2, -15, 6.3, -0.1] },
+  shell: { at: [-47, -37.6, 15.9], turn: [0.8885, -0.061, 0.1356, 0.4342], bends: [68.1, -5, -0.1, -0.2, 38.5, -8.2, 68.6, -0.1, 44.3, 0.2, 60.6, 38.1, 40.1, 11.7, 55, 34.9, 36.4, 9.7, 16.8, 11.9, -25, 7.4] },
+} satisfies Record<string, Fit>;
+/** The index finger alone: along the side, and with the trigger pulled. */
+export const PUMP_INDEX = { along: [-21.1, 3.2, 13.8, 9.5], pulled: [-20.9, -1, 4.7, 23.7] };
