@@ -85,6 +85,20 @@ The sink, toilet and bathtub cost 16 credits each, and 1,428 were left after the
 | 18 | Double bed | 1.4 x 1.1 x 2.05 | None. `anchor_recline`, `anchor_recline_head`, `anchor_recline_feet`, `anchor_exit` |
 | 19 | Tree stump, axe cut | 0.8 x 0.6 | None |
 
+**A phone (H.32), when Chris says yes.** 0.072 x 0.148 x 0.010, about 1,000 triangles. Paste this:
+
+```
+Make one reference picture, then a Meshy model from it.
+
+A worn, ordinary smartphone from about 2015 in a scuffed dark gray rubber case. Our own plain design: no logo, no brand, no text, no icons. The screen is off, flat, black glass, with one thin crack across a lower corner and a few fingerprints. One small camera lens and one small round flash on the back. One round button below the screen, a charging slot in the bottom edge, two buttons on the side. Dust and pocket wear on the corners. No hand, no cable, no stand.
+
+Picture: front and back side by side, straight on, flat even light, no shadows, plain light gray background, sharp from edge to edge.
+
+Model: GLB, metres, Y up. The phone stands upright, 0.072 wide, 0.148 high, 0.010 deep. The screen looks to +Z. Origin in the very middle. About 1,000 triangles. One material and one 1024 texture with color, roughness, metal and normal maps.
+Separate objects: "body" and "screen". The screen is one flat rectangle with its own material and its picture area filling the whole square of its texture, because the game draws on it.
+Empty nodes: "anchor_grip" at the middle of the back, "anchor_light" at the flash, "anchor_lens" at the camera, "anchor_plug" at the charging slot.
+```
+
 **Guns last, and only if Chris says yes.** A pistol, a double barrel shotgun, a bolt action rifle and a revolver, each our own design and not a copy of a real make. Everything that moves is separate: `slide`, `magazine`, `trigger`, `hammer`, `bolt`, `cylinder`, `barrels`. Add `anchor_grip_main`, `anchor_grip_offhand`, `anchor_muzzle` and `anchor_shell`.
 
 ## People, zombies and moves

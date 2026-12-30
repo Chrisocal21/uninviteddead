@@ -256,6 +256,8 @@ From [the free-first handoff](handoffs/UD_FREE_FIRST_ASSET_ANIMATION_HANDOFF.md)
 - **New: block.** Hold aim with a blade out. From the front, 15% of a bite gets through, or half of a big animal's blow. The dead one reels away. Each costs 7 energy, and out of breath you cannot.
 - **New: kick.** The hit key while blocking. 18 damage, about 2 m back, 4 energy.
 - Wrists: with a blade the forearm now follows the hand, and knives sit more upright in the fist. They used to fold up to 109 degrees.
+- **New: the knife is held blade down (Chris, Dec 29, 2026: "this way of holding the knife should be the default way").** Both knives, with new swings, block, run and rest. The third hit comes down from above. The fingers close up round every handle. The companion and other players hold it low at the hip when they stand about.
+- **The old grip is for careful work:** cutting up an animal on the ground. That takes 2.4 seconds now, with the blade drawn across, and anything else you do breaks it off. On the truck it is still done at once.
 - Rules in `gun/rules.ts`, `gun/swing.ts`, `player/moves.ts`. Tests in `tests/melee.test.ts`.
 - Not yet: the companion blocking or kicking, bare fists, worn-out weapons, a spear or bat in the hand, the dead reeling away from the side they were hit on, a free butt stroke for the shotgun.
 - [ ] Chris has played it, on keys and on a controller
@@ -285,6 +287,19 @@ Chris played the core loop: "it needs to be 100% more polished". One step at a t
 - [ ] **4. Boxes, benches and the like close up,** the same way as the cooking screen.
 - [ ] **5. Fishing:** a tackle menu where you see that you have everything you need.
 - [ ] **6. Hunting:** the same and more.
+
+### [ ] H.32 A phone (Chris, Dec 29, 2026). Not started
+Chris: it "does not call or do anything since nothing works. You can just charge it for photos, and notes and other stuff alike."
+- **Settled:** no calls, no messages, no internet, ever. It has a battery and has to be charged. It takes photos and keeps notes.
+- **Claude's idea of the rest, for Chris to say yes or no to:**
+  - You hold it up in the left hand and see the screen close up. Always "No service" at the top.
+  - Photos: press to take what you see. They go in an album you can look through, about 24 of them, kept in this browser.
+  - Notes: write your own, and photograph a note you find so you can read it again.
+  - Also a clock, and a weak light that eats the battery.
+  - The battery goes down only while the screen is on. Photos and the light cost more. Charge it in the truck with the engine running, or beside a running generator.
+- **Still to be decided:** whether you start with it or find it, and whether your companion has one.
+- First step: the phone in your hand, battery, charging and photos. Notes second.
+- The model: prompt in [MESHY_LIST.md](MESHY_LIST.md). Look for a free one first.
 
 ### [ ] H.23 The two heroes
 - Chris, Dec 28, 2026: you play one of two people, and the other is your companion. More companions come later. The story canon is in `docs/private/`, on his computer only: it has spoilers and this repo is public.

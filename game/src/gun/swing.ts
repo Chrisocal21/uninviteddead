@@ -9,14 +9,15 @@ const WAYS: Record<Way, { draw: Six; hit: Six; past: Six }> = {
   butt: { draw: [0.04, -0.02, 0.08, 0.12, -0.15, 0.1], hit: [-0.12, 0.05, -0.13, 0.3, 1.2, -0.4], past: [-0.19, 0.04, -0.07, 0.25, 1.5, -0.5] },
   chop: { draw: [0.05, 0.12, 0.02, 0.4, 0, -0.3], hit: [-0.1, 0.02, -0.18, -0.5, 0.1, 0.25], past: [-0.2, -0.15, -0.1, -0.75, 0.25, 0.55] },
   hack: { draw: [0.14, 0.07, 0.02, 0.1, -0.25, -0.75], hit: [-0.1, 0.03, -0.17, -0.25, 0.6, 0.35], past: [-0.3, -0.04, -0.08, -0.25, 1.1, 0.8] },
-  cut: { draw: [0.1, 0.05, 0.01, 0.2, -0.3, -0.6], hit: [-0.13, 0.01, -0.13, -0.15, 0.7, 0.4], past: [-0.3, -0.04, -0.07, -0.2, 1.2, 0.75] },
-  cut_back: { draw: [-0.24, 0.02, 0.02, -0.15, 1.15, 0.7], hit: [-0.12, 0.02, -0.13, -0.15, 0.6, 0.2], past: [0.1, 0.02, -0.05, 0.1, -0.3, -0.6] },
-  stab: { draw: [0.03, -0.03, 0.08, 0, 0.3, 0.2], hit: [-0.14, 0, -0.2, -0.5, 0.6, 0.65], past: [-0.12, -0.02, -0.14, -0.45, 0.55, 0.6] },
+  // a knife is held with its blade out past the little finger: a hook across, the back of the fist home again, and then down from above
+  cut: { draw: [0.12, 0.04, 0.03, 0.05, -0.4, -0.1], hit: [-0.07, 0.06, -0.15, 0, 0.42, 0.5], past: [-0.25, 0.01, -0.07, 0, 0.75, 0.6] },
+  cut_back: { draw: [-0.22, 0.02, 0.03, 0.05, 0.75, 0.45], hit: [-0.04, 0.05, -0.15, 0.1, 0.1, -0.05], past: [0.15, 0.02, -0.05, 0.1, -0.4, -0.35] },
+  stab: { draw: [0.09, 0.2, 0.04, 0.95, -0.2, -2.05], hit: [0, 0.1, -0.17, 0.45, -0.15, -2.15], past: [-0.05, -0.07, -0.11, 0.05, -0.1, -2] },
   shove: { draw: [0.04, -0.03, 0.05, 0.1, -0.1, -0.1], hit: [0.07, -0.05, 0.09, 0.15, -0.25, -0.25], past: [0.06, -0.05, 0.07, 0.12, -0.2, -0.2] },
   kick: { draw: [0.03, -0.04, 0.06, 0.1, 0, -0.1], hit: [0.12, -0.08, 0.1, 0.3, -0.3, -0.5], past: [0.09, -0.07, 0.08, 0.2, -0.2, -0.35] },
 };
-/** Where a blade is held to stop a blow: up, and across. */
-export const GUARDED: Six = [-0.12, 0.09, -0.04, 0.1, 0.75, 0.85];
+/** Where a blade is held to stop a blow: up, and across. A knife lies along the forearm. */
+export const GUARDED: Six = [-0.12, 0.09, -0.04, 0.1, 0.75, 0.85], GUARDED_KNIFE: Six = [-0.13, 0.12, -0.02, 0.1, -0.25, -0.1];
 /** The `n`th hit with it: a knife goes across, back again, and then straight in; a hatchet comes down, then round from the side. */
 export const wayOf = (id: HeldId, n: number, off?: Off | null): Way => (off ? off : id === 'pistol' ? 'whip' : id === 'shotgun' ? 'butt' : id === 'hatchet' ? (n % 2 ? 'chop' : 'hack') : (['stab', 'cut', 'cut_back'] as const)[n % 3]);
 export const timesOf = (id: HeldId, off?: Off | null): Swing => (off ? OFF[off] : swingOf(id));

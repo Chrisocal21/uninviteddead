@@ -57,7 +57,7 @@ All but the kick come from Quaternius's two free libraries (CC0). Nothing was bo
 
 | Hit | Move of the body | From |
 |---|---|---|
-| Knife: across, back again, straight in | `cut`, `cut_back`, `cross` | Sword_Regular_A, Sword_Regular_B, Punch_Cross |
+| Knife, held blade down: across, back again, down from above | `cut`, `cut_back`, `chop` | Sword_Regular_A, Sword_Regular_B, Sword_Attack |
 | Hatchet: down, then from the side | `chop`, `hack` | Sword_Attack, TreeChopping_Loop |
 | Pistol, with the gun in the hand | `hack` | TreeChopping_Loop |
 | Shotgun: back and legs only, the arms stay on the gun | `cross` | Punch_Cross |

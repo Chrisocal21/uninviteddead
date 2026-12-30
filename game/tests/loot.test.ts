@@ -31,6 +31,9 @@ describe('running short', () => {
   it('makes rounds likelier, but still far from sure', () => { const with_ = (short: number) => { const p = new Pockets(luck(11)); let n = 0; for (let i = 0; i < 8000; i++) if (p.of(p.life(), short).some((s) => ITEMS[s.id].kind === 'ammo')) n++; return n / 8000; }; expect(with_(1)).toBeGreaterThan(with_(0) * 1.6); expect(with_(1)).toBeLessThan(0.25); });
 });
 describe('things done with your hands', () => {
+  it('takes longer to cut up an animal than to search one, and stops half way if you do something else', () => {
+    const u = new Use(); expect(USES.cut).toBeGreaterThan(USES.search); expect(u.start('cut')).toBe(true); expect(u.update(USES.cut / 2)).toBeNull(); u.stop(); expect(u.update(9)).toBeNull(); expect(u.start('cut')).toBe(true); expect(u.update(USES.cut)).toBe('cut'); expect(u.now).toBeNull();
+  });
   it('finish once, one at a time, and can be broken off', () => {
     const u = new Use(); expect(u.start('search')).toBe(true); expect(u.start('pills')).toBe(false); expect(u.update(0.5)).toBeNull(); expect(u.now!.k).toBeCloseTo(0.5 / USES.search); expect(u.update(0.5)).toBe('search'); expect(u.now).toBeNull(); expect(u.update(5)).toBeNull();
     u.start('bandage'); u.stop(); expect(u.update(9)).toBeNull();

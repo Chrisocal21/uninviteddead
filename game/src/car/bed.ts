@@ -64,7 +64,7 @@ export function fill(b: { box: Box; stacks: Stack[] }, { id, n }: Stack): number
 }
 
 /** One thing you could do at the place you are looking at. */
-export type Choice = { say: string; act(): string };
+export type Choice = { say: string; act(): string; /** Done at the press, with no looking about first. */ now?: boolean };
 const BOXES: Record<Box, string> = { crate: 'crate', case: 'case', bag: 'bag' }, out = (p: Pack, id: ItemId, n: number) => { for (let i = 0; i < n; i++) p.take(id); };
 /** Everything you could do at one place in the bed, in the order it is offered. `carry`: what is over your shoulder. `lift`: puts one there. */
 export function choices(all: Stowed[], cell: number, pack: Pack, carry: Game | null, blade: boolean, lift: (g: Game | null) => void): Choice[] {

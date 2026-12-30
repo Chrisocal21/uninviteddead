@@ -25,7 +25,7 @@ const HOLD: Record<HeldId, { right: [V3, V3]; left: [V3, V3] }> = {
   hunting: BLADE, stone: BLADE, hatchet: BLADE,
 };
 /** From the bottom of the neck, along the way they look: ahead, right, up (m). */
-const CUT: V3 = [0.36, 0.2, -0.16];
+const CUT: V3 = [0.36, 0.2, -0.16], LOW: V3 = [0.24, 0.27, -0.44];
 const AIMED: Record<HeldId, V3> = { pistol: [0.5, 0.02, 0.1], shotgun: [0.3, 0.09, 0.05], hunting: CUT, stone: CUT, hatchet: CUT }, READY: Record<HeldId, V3> = { pistol: [0.4, 0.07, -0.13], shotgun: [0.27, 0.12, -0.12], hunting: CUT, stone: CUT, hatchet: CUT }, RUNNING: V3 = [0.25, 0.04, -0.27];
 const ease = (v: number) => { const k = Math.min(1, Math.max(0, v)); return k * k * (3 - 2 * k); };
 
@@ -80,7 +80,7 @@ export class Figure {
   private was: { x: number; z: number } | null = null; private vx = 0; private vz = 0; private twist = 0; private round = 0; private going = 0; private air = 0; private aim = 0; private sprint = 0; private kneel = 0; private shots = -1; private recoil = 0; private time = Math.random() * 9;
 
   private nth = 0; private began = false; private tip = 0;
-  private mover: Mover; private shown: Shown | null = null; private share = { back: 0, legs: 0, left: 0, right: 0, fist: 0 }; private way: Way | null = null; /** Which way the thumb of the right hand lies, in the hand's own terms: whatever it holds stands up along it. */ private thumb = new THREE.Vector3(); private still = 0; private flinch = 0; private wasHurt = false; private fingers: Record<'left' | 'right', { o: THREE.Object3D; shut: THREE.Quaternion; loose: THREE.Quaternion }[]> = { left: [], right: [] };
+  private mover: Mover; private shown: Shown | null = null; private share = { back: 0, legs: 0, left: 0, right: 0, fist: 0 }; private way: Way | null = null; /** Which way the thumb of the right hand lies, in the hand's own terms: whatever it holds stands up along it. */ private thumb = new THREE.Vector3(); private still = 0; /** A knife is held low and ready at the hip while they stand about. */ private low = 0; private flinch = 0; private wasHurt = false; private fingers: Record<'left' | 'right', { o: THREE.Object3D; shut: THREE.Quaternion; loose: THREE.Quaternion }[]> = { left: [], right: [] };
   /** Over something, and how far up its height the feet are, 0 to 1. */ private over: { t: number; up: number; from: number; peak: number; landed: boolean } | null = null; private wasClimbing = false; private toe: number;
 
   constructor(body: THREE.Object3D, private ground: Ground, guns: Record<HeldId, THREE.Object3D>, scale: number, known: Moves) {
@@ -120,8 +120,9 @@ export class Figure {
     else if (move && (move !== mover.now || (ONCE.has(move) && had !== move))) mover.start(move, move === 'block' ? 0.1 : move === 'vault' || move === 'hit' ? 0.12 : 0.4);
     else if (move && share.back === 0) mover.start(move); // it had faded away: from the beginning
     mover.play(dt, mover.now === 'look' ? GLANCE.rate : mover.now === 'carry' ? Math.min(1.4, speed) : mover.now === 'pick' ? 1.4 : 1, mover.now === 'vault' && this.over ? this.over.t : blow ? blowAt(s.bash!, timesOf(s.gun, s.off), blow.lands, mover.long(blow.move), blow.from) : null, !!mover.now && ONCE.has(mover.now), want?.quiet && !isGun(s.gun) ? want.quiet : null);
+    const low = (s.gun === 'hunting' || s.gun === 'stone') && !!want?.right && !want.away && !want.blow && move !== 'vault' && move !== 'hit';
     const fast = blow || move === 'block' ? 30 : move === 'vault' || move === 'hit' ? 22 : 8, hands = s.bash !== null || s.aiming || s.reload !== null ? 26 : fast;
-    share.back = near(share.back, want ? 1 : 0, want ? fast : 9); share.legs = near(share.legs, Number(want?.legs ?? 0), speed > 1 ? Math.max(12, fast) : fast); share.left = near(share.left, want?.left ? 1 : 0, hands); share.right = near(share.right, want?.right ? 1 : 0, hands); share.fist = near(share.fist, want?.blow && want.right ? 1 : 0, want?.blow ? 30 : 12);
+    share.back = near(share.back, want ? 1 : 0, want ? fast : 9); share.legs = near(share.legs, Number(want?.legs ?? 0), speed > 1 ? Math.max(12, fast) : fast); share.left = near(share.left, want?.left ? 1 : 0, hands); share.right = near(share.right, want?.right && !low ? 1 : 0, hands); this.low = near(this.low, low ? 1 : 0, 8); share.fist = near(share.fist, want?.blow && want.right ? 1 : 0, want?.blow ? 30 : 12);
   }
 
   /** Which way they would look if they got up from where they lie, feet first. */
@@ -153,7 +154,7 @@ export class Figure {
     if (this.was && dt > 0 && Math.hypot(s.x - this.was.x, s.z - this.was.z) < 3) { this.vx = near(this.vx, (s.x - this.was.x) / dt, 14); this.vz = near(this.vz, (s.z - this.was.z) / dt, 14); } else if (!this.was) this.vx = this.vz = 0;
     this.was = { x: s.x, z: s.z }; this.time += dt;
     const sin = Math.sin(s.yaw), cos = Math.cos(s.yaw), speed = Math.hypot(this.vx, this.vz), on = -this.vx * sin - this.vz * cos, aside = -this.vx * cos + this.vz * sin; // forward, and to their left
-    const way = speed > 0.15 ? Math.atan2(aside, on) : 0, back = Math.abs(way) > 1.75, p = s.prone, c = Math.max(s.crouched, (this.kneel = near(this.kneel, s.use?.what === 'search' ? 1 : 0, 10))) * (1 - p), climb = s.climbing === null ? 0 : Math.sin(Math.PI * s.climbing);
+    const way = speed > 0.15 ? Math.atan2(aside, on) : 0, back = Math.abs(way) > 1.75, p = s.prone, c = Math.max(s.crouched, (this.kneel = near(this.kneel, s.use?.what === 'search' || s.use?.what === 'cut' ? 1 : 0, 10))) * (1 - p), climb = s.climbing === null ? 0 : Math.sin(Math.PI * s.climbing);
     // the hips turn towards where they are going; the shoulders stay with the gun
     this.twist = near(this.twist, (1 - p) * Math.max(-0.85, Math.min(0.85, back ? way - Math.sign(way) * Math.PI : way)) * Math.min(1, speed), 9);
     this.going = near(this.going, s.climbing === null ? Math.min(1, speed / 0.8) : 0, 12); this.air = near(this.air, s.grounded || s.climbing !== null ? 0 : 1, 12);
@@ -218,13 +219,17 @@ export class Figure {
 
     // the gun, and the arms to it
     const where = lightIn(s), hold = this.hold, g = s.gun, gunned = isGun(g), [hx, hy, hz, hPitch, hYaw, hRoll] = swingAt(s.builds ? 'hatchet' : g, s.bash, this.nth, s.off), load = s.reload === null ? 0 : Math.sin(Math.PI * Math.min(1, s.reload)), run = this.sprint * (1 - p);
-    const at = [0, 1, 2].map((i) => READY[g][i] + (AIMED[g][i] - READY[g][i]) * Math.max(this.aim, p * 0.6)).map((a, i) => a + (RUNNING[i] - a) * run);
+    const at = [0, 1, 2].map((i) => READY[g][i] + (AIMED[g][i] - READY[g][i]) * Math.max(this.aim, p * 0.6)).map((a, i) => a + (RUNNING[i] - a) * run).map((a, i) => a + (LOW[i] - a) * this.low);
     hold.visible = (s.climbing === null || !!this.over) && !(this.shown?.away && share.right > 0.5);
-    for (const id in this.guns) this.guns[id as HeldId].visible = id === g;
+    for (const id in this.guns) this.guns[id as HeldId].visible = id === g; if (!gunned && g !== 'hatchet') this.guns[g].rotation.z = s.use?.what === 'cut' ? 0 : Math.PI; // a knife is fought with blade down
     object.updateMatrixWorld(true);
     const facing = new THREE.Quaternion().setFromEuler(new THREE.Euler(s.pitch, s.yaw, -0.15 * lean, 'YXZ')), aimed = facing.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.55 * run + 0.35 * load + 0.16 * this.recoil + hPitch, 0.75 * run + 0.2 * load + hYaw, 0.3 * run - 0.4 * load + hRoll, 'YXZ')));
     const bob = run * 0.035 * Math.sin(this.round * Math.PI * 2), neck = rig.at('Neck', new THREE.Vector3());
     const spot = new THREE.Vector3(at[1] + bob + hx, at[2] - 0.04 * load + Math.abs(bob) + hy, hz - at[0] + 0.05 * this.recoil).applyQuaternion(facing).add(neck);
+    if (s.use?.what === 'cut') { // down at the animal, palm down, drawing the blade across
+      const on = s.use.k, much = ease(on * 6) * ease((1 - on) * 6), saw = Math.sin(on * 26);
+      spot.lerp(new THREE.Vector3(s.x, s.y + 0.4, s.z).addScaledVector(look0, 0.46).addScaledVector(side0, -0.17 + 0.06 * saw), much); aimed.slerp(facing.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.55, 0.25, 1.85 + 0.1 * saw, 'YXZ'))), much);
+    }
     spot.y = Math.max(spot.y, this.ground.heightAt(spot.x, spot.z, s.y + 0.4) + 0.12);
     // `hold` hangs off the body's holder: put it there in the world's terms
     hold.quaternion.copy(object.quaternion).invert().multiply(aimed); hold.position.copy(object.worldToLocal(spot.clone())); hold.updateMatrixWorld(true);
@@ -238,13 +243,14 @@ export class Figure {
       if (k > 0 && where === 'hand') { t.set(-0.21, -0.02, -0.3).applyQuaternion(facing).add(neck); d.copy(UP).addScaledVector(look0, 0.15).normalize(); } // up beside the cheek
       if (k > 0 && s.use) { // the left hand is busy: in a pocket, round the other arm, or at the mouth
         const { what, k: on } = s.use, much = ease(on * 6) * ease((1 - on) * 6), to = new THREE.Vector3();
-        if (what === 'search') to.set(s.x, s.y + 0.18 + 0.05 * Math.sin(on * 21), s.z).addScaledVector(look0, 0.55 + 0.06 * Math.sin(on * 13)).addScaledVector(side0, 0.1 * Math.sin(on * 17));
+        if (what === 'search' || what === 'cut') to.set(s.x, s.y + 0.18 + 0.05 * Math.sin(on * 21), s.z).addScaledVector(look0, 0.55 + 0.06 * Math.sin(on * 13)).addScaledVector(side0, 0.1 * Math.sin(on * 17));
         else if (what === 'bandage') to.copy(rig.at('RightForeArm', to)).lerp(rig.at('RightHand', new THREE.Vector3()), 0.6).addScaledVector(UP, 0.07 * Math.sin(on * 22)).addScaledVector(look0, 0.07 * Math.cos(on * 22)).addScaledVector(side0, 0.08);
         else rig.at('Head', to).addScaledVector(look0, 0.17).addScaledVector(UP, -0.06);
-        t.lerp(to, much); d.lerp(what === 'search' ? new THREE.Vector3(look0.x, -1, look0.z) : side0.clone().multiplyScalar(-1).addScaledVector(UP, 0.3), much).normalize();
+        t.lerp(to, much); d.lerp(what === 'search' || what === 'cut' ? new THREE.Vector3(look0.x, -1, look0.z) : side0.clone().multiplyScalar(-1).addScaledVector(UP, 0.3), much).normalize();
       }
       if (s.climbing !== null && !this.over) { t.set(s.x, s.y + 1.75 - 0.95 * s.climbing, s.z).addScaledVector(look0, 0.42).addScaledVector(side0, k * 0.22); d.copy(look0).addScaledVector(UP, 0.25).normalize(); }
       rig.reach(`${S}Arm`, `${S}ForeArm`, `${S}Hand`, t, v.copy(side0).multiplyScalar(k * (0.55 + 0.6 * p)).addScaledVector(UP, -1 + 0.5 * p).addScaledVector(look0, -0.2));
+      if (k < 0 && s.use?.what === 'cut') { spot.add(rig.at('RightHand', v).sub(t)); hold.position.copy(object.worldToLocal(spot.clone())); hold.updateMatrixWorld(true); } // as far down as the arm goes, and the knife with it
       rig.point(`${S}Hand`, `${S}HandMiddle4`, d);
     }
     if (clip && (share.left || share.right)) { // what is in the right hand stays in it
@@ -256,7 +262,7 @@ export class Figure {
         lies.slerp(held, share.fist); from.lerp(new THREE.Vector3(...wrist).negate().applyQuaternion(lies), share.fist);
       }
       mover.toward(ARM.left, share.left); mover.toward(ARM.right, share.right); object.updateMatrixWorld(true);
-      if (share.right && !gunned && this.shown?.move !== 'vault' && this.shown?.move !== 'hit' && share.fist < 0.5) { // hanging at the side, a blade points ahead: the forearm and the wrist each turn half of that
+      if (share.right && g === 'hatchet' && this.shown?.move !== 'vault' && this.shown?.move !== 'hit' && share.fist < 0.5) { // hanging at the side, a hatchet points ahead: the forearm and the wrist each turn half of that
         const along = rig.at('RightHandMiddle4', new THREE.Vector3()).sub(rig.at('RightHand', at)).normalize(), blade = UP.clone().applyQuaternion(hand.getWorldQuaternion(new THREE.Quaternion()).multiply(lies)).projectOnPlane(along), ahead = look0.clone().projectOnPlane(along);
         if (blade.length() > 0.2 && ahead.length() > 0.2) { const turn = blade.angleTo(ahead) * Math.sign(blade.cross(ahead).dot(along)) * share.right * 0.5; tip('RightForeArm', along, turn); object.updateMatrixWorld(true); tip('RightHand', along, turn); object.updateMatrixWorld(true); }
       }

@@ -19,7 +19,7 @@ describe('which recorded move a hero shows', () => {
   });
   it('puts the whole body into a blow, but keeps its feet when it moves, and lets a hammer be', () => {
     expect(at({ bash: 0.3 }, { way: 'cut' })).toMatchObject({ move: 'cut', blow: true, left: true, right: true }); expect(at({ bash: 0.3 }, { way: 'cut' })!.legs).toBeGreaterThan(0.3); expect(at({ bash: 0.3 }, { way: 'cut', speed: 3 })!.legs).toBe(0);
-    expect(at({ bash: 0.3, gun: 'shotgun' }, { way: 'butt' })).toMatchObject({ left: false, right: false }); expect(at({ bash: 0.3, hurt: true, foes: true }, { way: 'stab', hurt: true })!.move).toBe('cross');
+    expect(at({ bash: 0.3, gun: 'shotgun' }, { way: 'butt' })).toMatchObject({ left: false, right: false }); expect(at({ bash: 0.3, hurt: true, foes: true }, { way: 'stab', hurt: true })!.move).toBe('chop');
     expect(at({ bash: 0.3, builds: true }, { way: 'chop' })?.blow).toBeUndefined(); expect(at({ bash: 0.3, prone: 1 }, { way: 'cut' })).toBeNull();
   });
   it('leaves walking, crouching, crawling, falling and lying down to the ground', () => {

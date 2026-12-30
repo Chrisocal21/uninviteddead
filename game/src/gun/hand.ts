@@ -168,6 +168,8 @@ const PALM_PATCH = 0.006;
 const FINGER_RADII: Record<Finger, number> = { index: 0.008, middle: 0.0085, ring: 0.008, pinky: 0.007, thumb: 0.009 };
 /** How thick the glove's leather is, and how far its cuff runs up the arm from the wrist (m). */
 const LEATHER = 0.001, CUFF = 0.034;
+/** Fingers round a handle lie side by side: how far apart they are left, of how far apart the knuckles are. */
+const CLOSE = 0.88;
 type Rig = ReturnType<typeof articulateHand>;
 
 export interface Hand {
@@ -221,12 +223,12 @@ function touchChain(chain: THREE.Bone[], target: THREE.Vector3, padDirection: TH
 // Solve successive fixed-length phalanges against an oval handle cross-section. The pad
 // clearance is different for each finger; the grip's depth follows its actual geometry.
 function wrapChain(chain: THREE.Bone[], centre: THREE.Vector3, axis: THREE.Vector3, forward: THREE.Vector3,
-  palmNormal: THREE.Vector3, radius: number, depth: number, rig: Rig): void {
+  palmNormal: THREE.Vector3, radius: number, depth: number, rig: Rig, /** The middle finger's place along the handle: the others close up to it. */ middle: number): void {
   for (let i = 0; i < chain.length - 1; i++) {
     const from = rig.point(chain[i]);
     const length = rig.point(chain[i + 1]).distanceTo(from);
     const offset = from.clone().sub(centre);
-    const along = offset.dot(axis);
+    const along = middle + (offset.dot(axis) - middle) * (i ? 1 : CLOSE);
     const current = rig.point(chain[i + 1]).sub(from).normalize();
     const start = Math.atan2(offset.dot(palmNormal) / radius, offset.dot(forward) / depth);
     const target = new THREE.Vector3();
@@ -420,7 +422,7 @@ export function loadHand(parent: THREE.Object3D, url: string): Hand {
       for (const finger of Object.keys(CHAINS) as Finger[]) {
         const chain = CHAINS[finger].map(name => bones.get(name)!);
         if (grip.wrap.includes(finger)) wrapChain(chain, centre, thumbSide, forward, palmNormal,
-          radius + FINGER_RADII[finger], depth + FINGER_RADII[finger], rig);
+          radius + FINGER_RADII[finger], depth + FINGER_RADII[finger], rig, rig.point(bones.get(CHAINS.middle[0])!).sub(centre).dot(thumbSide));
         else if (grip.pose[finger]) aimChain(chain, grip.pose[finger]!.map(inHand), rig);
       }
       if (socket.userData.trigger && !grip.offTrigger) {
