@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { restore } from '../src/save/save';
 import { bears } from '../src/camp/berries';
 import { boil } from '../src/camp/cooking';
 import { RECIPE_IDS, canCraft, craft, lacks } from '../src/camp/craft';
