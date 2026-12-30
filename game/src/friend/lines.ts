@@ -1,6 +1,6 @@
 /**
  * What a companion says that is not about the job: jokes, worries, and what anybody would say. Written for this game. Nothing here is about
- * the story, because this repo is public. The two of them are stand-ins until Chris says who they are.
+ * the story, because this repo is public. Chris said yes to who they are (Dec 30, 2026). The names are still stand-ins.
  *   Wes: dumb jokes with a straight face, and he drops them at once when it counts. Then he is the one who asks how you are.
  *   Nora: dry and sharp, sees everything, funny as if by accident. Says the kind thing quickly and looks away.
  */
