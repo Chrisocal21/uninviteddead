@@ -11,7 +11,7 @@ BALANCE=1 npx vitest run tests/balance.test.ts --disableConsoleIntercept
 
 ## The answer
 
-- **Planks and nails: plenty.** Pulling wooden things apart gives about 1,140 planks and 1,170 nails. The goals and one small house need 56 planks and 93 nails.
+- **Building parts: more than plenty.** Since Dec 30, 2026 nearly everything comes apart. All of Concrete gives about 2,480 planks, 2,750 nails, 2,140 scrap metal, 740 cloth and 690 spare parts. The goals and one small house need 52 planks, 93 nails and 8 scrap metal.
 - **Food: about 10 days of it on Normal.** After that it has to come from the dead, the garden, berries, fishing and hunting.
 - **Water: about 5 days of it on Normal.** After that it is the river and a fire.
 - **Medicine: about 27 things, almost 1,000 health, on Normal.**
@@ -40,22 +40,20 @@ These are in the 7 buildings you can go into, the 21 houses made of building pie
 
 Two things are always there: the hammer and 12 nails in the house by the old bridge, and the hatchet and stone knife in the first camp chest.
 
-## Wood you can pull apart with a hammer
+## What comes apart
 
-562 things, once each:
+Counted again Dec 30, 2026, after nearly everything in the rooms and streets started to come apart (`game/src/build/strip.ts`). About 2,010 goes, once each. A car counts as three.
 
-| Thing | How many | Planks each | Nails each |
-|---|---|---|---|
-| Fence | 463 | 2 | 2 |
-| Bench | 22 | 2 | 2 |
-| Bookshelf | 21 | 2 | 2 |
-| Pallets | 19 | 3 | 4 |
-| Table | 18 | 2 | 2 |
-| Shelf | 11 | 2 | 2 |
-| Crate | 8 | 2 | 3 |
-| **All** | **562** | **1,143 planks** | **1,170 nails** |
+| With | How many | Planks | Nails | Scrap metal | Cloth | Spare parts |
+|---|---|---|---|---|---|---|
+| A hammer | 978 | 2,327 | 2,627 | 126 | 155 | 26 |
+| A wrench | 666 | 10 | 0 | 1,869 | 283 | 571 |
+| A screwdriver | 30 | 27 | 0 | 34 | 0 | 58 |
+| A knife | 62 | 99 | 118 | 0 | 154 | 0 |
+| Bare hands | 274 | 21 | 0 | 113 | 145 | 36 |
+| **All** | **2,010** | **2,484** | **2,745** | **2,142** | **737** | **691** |
 
-Fences are four fifths of it. Without them it is still 217 planks and 244 nails. A log also cuts into 2 planks, and trees do not run out.
+The 470 stretches of fence are 940 of the planks. A log also cuts into 2 planks, and trees do not run out. The other tables on this page are from Dec 29, before the 16 shops of Main Street opened: there are 474 places to search now.
 
 ## What the searched places give
 
@@ -139,7 +137,7 @@ On Hard, food is about 7 days and water about 4. On Easy, food is about 14 days 
 
 These are notes, not changes. Nothing was changed.
 
-1. **Wood is far too easy.** One stretch of fence pays for a small house. If building should feel earned, fences could give less, or only some of them could come apart.
+1. **Wood is far too easy,** and since Dec 30 so are scrap metal, cloth and spare parts. One stretch of fence pays for a small house. If building should feel earned, fences could give less, or only some of them could come apart.
 2. **Nails are not the limit either,** for the same reason. Without the wood, searching alone would not even pay for one small house (48 nails against 73).
 3. **Water runs out first,** after about 5 days. That fits "Make water safe" being one of the first goals, if that is the plan.
 4. **Ammunition runs short for the hordes,** even with the help when you are out. If guns are meant to be scarce, this works. If the hordes are meant to be shot, there is not enough.

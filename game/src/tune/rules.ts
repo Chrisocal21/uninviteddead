@@ -65,16 +65,20 @@ export function browserOf(ua: string): { name: 'Edge' | 'Opera' | 'Firefox' | 'C
 }
 /** `points`: how many fingers the screen takes. An iPad says it is a Mac. */
 export const isPhone = (ua: string, points: number) => /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (/Macintosh/.test(ua) && points > 1);
-/** Why the game cannot run here and what to do about it, or null. `gpu`: the browser has WebGPU. `chip`: and it gave a graphics chip; leave it out before asking. */
-export function refusal(ua: string, points: number, gpu: boolean, chip = true): string | null {
+/** What this browser can draw with. `gpu`: it has WebGPU. `chip`: and gave a graphics chip for it. `gl`: WebGL 2 on a real graphics chip. */
+export type Can = { gpu: boolean; chip: boolean; gl: boolean };
+/** How the game draws: WebGPU, or WebGL 2, the older way that nearly every browser on a computer has. The same game and the same picture, a little slower. */
+export type Way = 'webgpu' | 'webgl2';
+/** `safe`: the player wants the older way (Compatibility mode). Null if there is no way. */
+export const wayOf = (can: Can, safe = false): Way | null => (can.gpu && can.chip && !(safe && can.gl) ? 'webgpu' : can.gl ? 'webgl2' : null);
+/** WebGL 2 without a graphics chip behind it draws about a picture a second. */
+export const realChip = (gpu: string) => !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpu);
+/** Why the game cannot run here and what to do about it, or null. */
+export function refusal(ua: string, points: number, can: Can): string | null {
   if (isPhone(ua, points)) return 'Uninvited Dead needs a computer, with a mouse and keyboard or a controller. Phones and tablets cannot run it yet.';
-  if (gpu && chip) return null;
-  const { name, version } = browserOf(ua), old = (need: string) => `Uninvited Dead needs ${need}. You have ${name} ${version}.`, speed = `${name} is not giving the game your graphics chip. Turn on graphics acceleration in the browser's settings, start it again, and update your graphics driver if that does not help.`;
-  if (gpu) return speed;
-  if (name === 'Firefox') return /Windows/.test(ua) ? (version < 141 ? old('Firefox 141 or newer, or Chrome or Edge') : speed) : /Macintosh/.test(ua) ? (version < 147 ? old('Firefox 147 or newer on a Mac with an Apple chip, or Chrome') : 'Firefox can only run Uninvited Dead on Macs with an Apple chip. Try Chrome.') : 'Firefox cannot run Uninvited Dead on this computer yet. Try Chrome.';
-  if (name === 'Safari') return version < 26 ? old('Safari 26 or newer, or Chrome') : speed;
-  if (name === 'Chrome' || name === 'Edge') return version < 113 ? old(`${name} 113 or newer`) : speed;
-  return `${name} cannot run Uninvited Dead. Try a new Chrome or Edge.`;
+  return wayOf(can) ? null : `${browserOf(ua).name} is not giving the game your graphics chip. Turn on graphics acceleration in the browser's settings and start it again. If that does not help, update the browser and your graphics driver.`;
 }
+/** For people whose browser only has the older way. */
+export const older = (ua: string) => { const { name } = browserOf(ua); return `${name} draws the game the older way (WebGL 2), which is a little slower. ${name === 'Chrome' || name === 'Edge' ? `The newest ${name}` : 'A new Chrome or Edge'} may run it faster.`; };
 /** A laptop with two chips may be using the small one. Chrome on Windows cannot be asked for the other. */
 export const twoChips = (gpu: string, ua: string) => (/Windows/.test(ua) && gpu && chipTier(gpu) === 'low' ? 'Have a gaming laptop? In Windows Settings, search for Graphics settings, add your browser and choose High performance.' : '');

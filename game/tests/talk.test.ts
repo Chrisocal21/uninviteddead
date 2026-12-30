@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { Hold, doing, type Now } from '../src/friend/talk';
 
-const now: Now = { order: 'follow', down: false, aboard: false, trek: false, trip: null, back: '', looking: false, robbing: false };
+const now: Now = { order: 'follow', down: false, aboard: false, trek: false, trip: null, back: '', task: null, robbing: false };
 describe('what the companion is doing', () => {
   it('is said in a few words, the most pressing first', () => {
     const trip = { went: 1, back: 2, places: 3 };
-    expect(doing(now)).toBe('Following you'); expect(doing({ ...now, order: 'wait' })).toBe('Waiting'); expect(doing({ ...now, looking: true, robbing: true })).toBe('Searching near here'); expect(doing({ ...now, robbing: true })).toBe('Going through a body');
+    expect(doing(now)).toBe('Following you'); expect(doing({ ...now, order: 'wait' })).toBe('Waiting'); expect(doing({ ...now, task: 'search', robbing: true })).toBe('Searching near here'); expect(doing({ ...now, robbing: true })).toBe('Going through a body');
     expect(doing({ ...now, trek: true, trip, back: '14:00' })).toBe('Out looking for supplies, back about 14:00'); expect(doing({ ...now, trip: { ...trip, want: 'hammer' }, back: '14:00' })).toBe('Out looking for a hammer, back about 14:00'); expect(doing({ ...now, down: true, trip })).toMatch(/^Down/);
   });
 });

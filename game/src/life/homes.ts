@@ -10,7 +10,10 @@ export type Homes = Map<string, Pack>;
 export type KeptHomes = Record<string, Stack[]>;
 type Vec = { x: number; z: number };
 export const homeKey = (s: Inside) => `${s.front.a.x.toFixed(1)},${s.front.a.z.toFixed(1)}`;
-const NAMES: Record<Inside['plan'], string> = { house: 'house', store: 'shop', diner: 'diner', clinic: 'clinic', workshop: 'workshop' };
+const NAMES: Record<Inside['plan'], string> = {
+  house: 'house', store: 'shop', diner: 'diner', clinic: 'clinic', workshop: 'workshop', hardware: 'hardware store', sports: 'sporting goods store', bakery: 'bakery', barber: 'barber shop', theatre: 'theatre', drugs: 'drugstore', tavern: 'tavern',
+  shoes: 'shoe store', thrift: 'thrift store', bank: 'bank', books: 'bookstore', grocery: 'grocery', auto: 'garage', feed: 'feed store', laundry: 'laundromat', florist: 'flower shop',
+};
 export const homeName = (s: Inside) => `Your ${NAMES[s.plan]}`;
 /** A house is only yours with every door shut or boarded. Broken windows are up to you. */
 export const shut = (ways: Way[]) => !ways.some((w) => w.door && gapes(w));

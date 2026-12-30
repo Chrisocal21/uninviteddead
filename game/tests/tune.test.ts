@@ -1,5 +1,5 @@
 import { describe, expect, it, test } from 'vitest';
-import { Trial, browserOf, chipTier, guess, judge, nextTime, refusal, sameChip, start, twoChips, type Auto } from '../src/tune/rules';
+import { Trial, browserOf, chipTier, guess, judge, nextTime, older, realChip, refusal, sameChip, start, twoChips, wayOf, type Auto } from '../src/tune/rules';
 
 const RTX = 'ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11)', LAPTOP = 'ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)';
 const pc = { gpu: RTX, cores: 16, memory: 8, browser: 'Chrome' }, small = { ...pc, gpu: LAPTOP };
@@ -42,11 +42,17 @@ describe('measuring', () => {
 describe('when it cannot run', () => {
   const win = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) ', mac = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ', chrome = (v: number) => `AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${v}.0.0.0 Safari/537.36`, safari = (v: string) => `AppleWebKit/605.1.15 (KHTML, like Gecko) Version/${v} Safari/605.1.15`, fox = (os: string, v: number) => `Mozilla/5.0 (${os}; rv:${v}.0) Gecko/20100101 Firefox/${v}.0`;
   it('knows the browser', () => { expect(browserOf(win + chrome(140))).toEqual({ name: 'Chrome', version: 140 }); expect(browserOf(`${win + chrome(140)} Edg/140.0`).name).toBe('Edge'); expect(browserOf(mac + safari('18.2'))).toEqual({ name: 'Safari', version: 18 }); });
-  it('says nothing when all is well', () => { expect(refusal(win + chrome(140), 0, true)).toBeNull(); expect(refusal(win + chrome(140), 10, true)).toBeNull(); });
-  it('names the browser and what it needs', () => {
-    expect(refusal(win + chrome(100), 0, false)).toContain('Chrome 113 or newer. You have Chrome 100'); expect(refusal(mac + safari('18.2'), 0, false)).toContain('Safari 26'); expect(refusal(fox('Windows NT 10.0; Win64; x64', 130), 0, false)).toContain('Firefox 141');
-    expect(refusal(fox('Macintosh; Intel Mac OS X 10.15', 140), 0, false)).toContain('Firefox 147'); expect(refusal(fox('X11; Linux x86_64', 150), 0, false)).toContain('Try Chrome'); expect(refusal(win + chrome(140), 0, true, false)).toContain('graphics acceleration');
+  const all = { gpu: true, chip: true, gl: true }, oldWay = { gpu: false, chip: false, gl: true }, none = { gpu: false, chip: false, gl: false };
+  it('says nothing when all is well', () => { expect(refusal(win + chrome(140), 0, all)).toBeNull(); expect(refusal(win + chrome(140), 10, all)).toBeNull(); });
+  it('takes the new way where there is one, and the older one everywhere else', () => {
+    expect(wayOf(all)).toBe('webgpu'); expect(wayOf({ ...all, gl: false })).toBe('webgpu'); expect(wayOf(oldWay)).toBe('webgl2'); expect(wayOf({ gpu: true, chip: false, gl: true })).toBe('webgl2'); expect(wayOf(none)).toBeNull(); expect(wayOf({ gpu: true, chip: false, gl: false })).toBeNull();
+    expect(wayOf(all, true)).toBe('webgl2'); expect(wayOf({ ...all, gl: false }, true)).toBe('webgpu'); // compatibility mode, if there is anything to fall back on
   });
-  it('tells phones and tablets first, also an iPad that says it is a Mac', () => { expect(refusal(`Mozilla/5.0 (Linux; Android 15) ${chrome(140)}`, 5, true)).toContain('needs a computer'); expect(refusal(mac + safari('26.0'), 5, true)).toContain('needs a computer'); });
+  it('lets every browser on a computer play that has either', () => {
+    for (const ua of [win + chrome(100), mac + safari('18.2'), fox('Windows NT 10.0; Win64; x64', 130), fox('Macintosh; Intel Mac OS X 10.15', 140), fox('X11; Linux x86_64', 150)]) { expect(refusal(ua, 0, oldWay)).toBeNull(); expect(refusal(ua, 0, none)).toContain('graphics acceleration'); }
+    expect(refusal(fox('X11; Linux x86_64', 150), 0, none)).toContain('Firefox'); expect(older(fox('X11; Linux x86_64', 150))).toContain('A new Chrome or Edge'); expect(older(win + chrome(100))).toContain('The newest Chrome');
+  });
+  it('knows a graphics chip from a processor that plays one', () => { for (const no of ['ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)', 'llvmpipe (LLVM 15.0.7, 256 bits)', 'ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11)']) expect(realChip(no)).toBe(false); for (const yes of [RTX, LAPTOP, 'Apple GPU', '']) expect(realChip(yes)).toBe(true); });
+  it('tells phones and tablets first, also an iPad that says it is a Mac', () => { expect(refusal(`Mozilla/5.0 (Linux; Android 15) ${chrome(140)}`, 5, all)).toContain('needs a computer'); expect(refusal(mac + safari('26.0'), 5, all)).toContain('needs a computer'); });
   it('tips off people whose laptop may have a second chip', () => { expect(twoChips(LAPTOP, win)).toContain('High performance'); expect(twoChips(RTX, win)).toBe(''); expect(twoChips('Apple GPU', mac)).toBe(''); });
 });

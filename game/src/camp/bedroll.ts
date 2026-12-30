@@ -7,6 +7,8 @@ import type { Pack } from '../loot/loot';
 export const NEEDS = { branch: 4, fiber: 8 } as const;
 /** How many you get at once: from a tree by hand or with a hatchet, and from a bush or a fern. */
 export const BY_HAND = 2, BY_HATCHET = 4, FIBER = 2;
+/** Stones off a rock, by hand and with a hammer, and out of the gravel by the water. */
+export const CHIPS = 3, CHIPPED = 5, PEBBLES = 3;
 /** Game hours before the same tree or bush has more. */
 export const GROWS = 24;
 
@@ -48,15 +50,16 @@ export function rollBy(rolls: Roll[], at: { x: number; y: number; z: number }, r
   return best;
 }
 
-const SOFT = new Set(['bush', 'juniper', 'blueberry', 'fern'].map((k) => PLANT_KINDS.indexOf(k as (typeof PLANT_KINDS)[number]))), TILES = Math.round(WORLD_SIZE / TILE_SIZE);
+const kinds = (...k: (typeof PLANT_KINDS)[number][]) => new Set(k.map((q) => PLANT_KINDS.indexOf(q))), SOFT = kinds('bush', 'juniper', 'blueberry', 'fern'), TILES = Math.round(WORLD_SIZE / TILE_SIZE);
+export const ROCKS = kinds('boulder');
 /** A bush or a fern as it stands: `high` is how tall it is (m). */
 export type Bush = Pt & { y: number; kind: string; high: number };
-/** Finds the nearest bush or fern in front of somebody, out of those that are drawn at this quality. `skip`: not this one. */
-export function undergrowth(tiles: readonly TileData[], density: number, tall: (kind: number, variant: number) => number = () => 1) {
+/** Finds the nearest bush or fern in front of somebody, out of those that are drawn at this quality, or the nearest of other `these`. `skip`: not this one. */
+export function undergrowth(tiles: readonly TileData[], density: number, tall: (kind: number, variant: number) => number = () => 1, these: ReadonlySet<number> = SOFT) {
   const by = new Map<number, Bush[]>();
   for (const { tx, tz, plants: { kind, variant, data } } of tiles) {
     const out: Bush[] = [];
-    for (let i = 0; i < kind.length; i++) { const s = i * INSTANCE_STRIDE; if (SOFT.has(kind[i]) && data[s + 1] > -90 && (data[s + 9] > 1 || !thinned(data[s + 7], i, density))) out.push({ x: data[s], y: data[s + 1], z: data[s + 2], kind: PLANT_KINDS[kind[i]], high: tall(kind[i], variant[i]) * data[s + 4] }); }
+    for (let i = 0; i < kind.length; i++) { const s = i * INSTANCE_STRIDE; if (these.has(kind[i]) && data[s + 1] > -90 && (data[s + 9] > 1 || !thinned(data[s + 7], i, density))) out.push({ x: data[s], y: data[s + 1], z: data[s + 2], kind: PLANT_KINDS[kind[i]], high: tall(kind[i], variant[i]) * data[s + 4] }); }
     by.set(tz * TILES + tx, out);
   }
   const t = (v: number) => Math.floor((v + WORLD_SIZE / 2) / TILE_SIZE);

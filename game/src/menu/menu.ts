@@ -15,7 +15,12 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
   const $ = <T extends HTMLElement = HTMLElement>(q: string) => cover.querySelector<T>(q)!;
   const go = $('#go'), page = $('#page'), title = $('#page h2'), back = $<HTMLButtonElement>('#back'), saved = $('#saved'), help = $('#help'), state = $('#state'), name = $('h1 span'), strip = $('#tabs');
   const fill = new Map<Page, Filler>(), heads = new Map<Page, HTMLButtonElement>(); let last: Page = 'map', first = '';
-  for (const t of tabs(testing)) { const b = document.createElement('button'); b.type = 'button'; b.textContent = PAGES[t]; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'page'); b.addEventListener('click', () => show(t)); strip.append(b); heads.set(t, b); }
+  for (const t of tabs(testing)) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = `tab-${t}`; b.textContent = PAGES[t];
+    b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'page');
+    b.addEventListener('click', () => show(t)); strip.append(b); heads.set(t, b);
+  }
   /** The next tab, or the one before. */
   const turn = (by: number) => { const all = tabs(testing); sure = null; label(); show(all[step(all.indexOf(last), by, all.length)]); heads.get(last)!.focus({ preventScroll: true }); };
   const buttons = new Map<Item, HTMLButtonElement>([['play', $<HTMLButtonElement>('#walk')]]);
@@ -48,7 +53,11 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
     line('p', when(now.hours), state).className = 'when';
     if (now.title) { const p = line('p', '', state); p.className = 'aim'; line('b', now.title, p); line('span', now.more, p); }
     const d = line('dl', '', state);
-    for (const [what, n] of now.vitals) { const r = line('div', '', d); line('dt', what, r); line('dd', `${Math.round(n)}%`, r).className = n < 25 ? 'low' : ''; }
+    for (const [what, n] of now.vitals) {
+      const r = line('div', '', d);
+      r.style.setProperty('--vital', `${Math.max(0, Math.min(100, n))}%`);
+      line('dt', what, r); line('dd', `${Math.round(n)}%`, r).className = n < 25 ? 'low' : '';
+    }
     if (now.note) line('p', now.note, state).className = 'tune';
   };
   const helps = () => { help.replaceChildren(...(started ? (pad ? PADDED : PAUSED) : (pad ? PADS : HELP)[open ? 'page' : 'list']).flatMap(([k, what]) => { const b = document.createElement('kbd'); b.textContent = pad && /^(.|[LR]B)$/.test(k) ? pad(k as Button) : k; return [b, what]; })); };
@@ -56,10 +65,20 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
     const was = open; open = to; if (to && started) last = to; helps();
     page.hidden = !to; cover.classList.toggle('reading', to !== null);
     page.dataset.open = to ?? '';
-    for (const [p, b] of heads) { b.classList.toggle('on', p === to); b.setAttribute('aria-selected', String(p === to)); }
+    for (const [p, b] of heads) {
+      b.classList.toggle('on', p === to); b.setAttribute('aria-selected', String(p === to));
+      b.tabIndex = p === (to ?? last) ? 0 : -1;
+    }
     for (const p of Object.keys(PAGES) as Page[]) { $(`#${p}`).hidden = p !== to; const b = buttons.get(p as Item); if (b) { b.classList.toggle('on', p === to); b.setAttribute('aria-expanded', String(p === to)); } }
-    if (to && started) { page.scrollTop = 0; fill.get(to)?.show(); return; }
-    if (to) { title.textContent = PAGES[to]; page.scrollTop = 0; if (focus) back.focus({ preventScroll: true }); } else if (focus) buttons.get((was ?? 'play') as Item)?.focus();
+    const tab = started && to ? heads.get(to) : undefined;
+    if (tab) page.setAttribute('role', 'tabpanel'); else page.removeAttribute('role');
+    page.setAttribute('aria-labelledby', tab?.id ?? title.id);
+    if (!to) { if (focus) buttons.get((was ?? 'play') as Item)?.focus(); return; }
+    title.textContent = PAGES[to]; page.scrollTop = 0;
+    if (started) {
+      if (strip.scrollWidth > strip.clientWidth) tab?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      fill.get(to)?.show();
+    } else if (focus) back.focus({ preventScroll: true });
   };
   back.addEventListener('click', () => show(null, true));
   // the settings take the keys first while they are asking for one
@@ -73,7 +92,7 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
   };
   /** With the pause menu up: whatever is nearest that way. Up and down stay in the list, the tabs or the page while there is more of it. */
   const go2 = (b: Button) => {
-    const all = [...cover.querySelectorAll<HTMLElement>('#tabs button, #go button, #page button, #page input, #page select, #page a')].filter((e) => e.offsetParent), at = document.activeElement as HTMLElement, i = all.includes(at);
+    const all = [...cover.querySelectorAll<HTMLElement>('#tabs button, #go button, #page button, #page input, #page select, #page a')].filter((e) => e.offsetParent && !e.matches(':disabled')), at = document.activeElement as HTMLElement, i = all.includes(at);
     if (!i) { button('play').focus({ preventScroll: true }); return; }
     const part = (e: Element) => (go.contains(e) ? 1 : strip.contains(e) ? 2 : 3), near = (list: HTMLElement[]) => list[nearestTo(at.getBoundingClientRect(), list.map((e) => e.getBoundingClientRect()), b)], flat = b === 'Left' || b === 'Right';
     const to = (flat ? undefined : near(all.filter((e) => part(e) === part(at)))) ?? (part(at) === 2 && b === 'Down' ? all.find((e) => part(e) === 3) : part(at) === 3 && b === 'Up' ? heads.get(last) : flat ? near(all) ?? (b === 'Right' && part(at) === 1 ? all.find((e) => part(e) === 3) : b === 'Left' && part(at) === 3 ? button('play') : undefined) : undefined);

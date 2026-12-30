@@ -4,6 +4,8 @@ Chris wants every menu redrawn: "visually it's ok, needs a complete overhaul" (D
 
 **How to use this:** give ChatGPT this file and a screenshot of the screen you are on. Paste prompt 0, then one prompt at a time. Approved pictures go in `docs/art-reference/menus/`.
 
+**Since then (Chris, Dec 30, 2026):** the start and pause menus are "looking a little boxy". Rounder corners, more modern, with the feel of Red Dead, Grand Theft Auto, Dune and Conan, and nothing copied from them. The first step happens in code, without new pictures (tracker, "Today", step 6). Give ChatGPT this line too.
+
 ## The idea
 
 Each menu is a real thing you could find in a house in a small Washington town, used for years. You are holding it, or standing over it.

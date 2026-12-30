@@ -4,8 +4,7 @@ import {
 } from 'three/webgpu';
 import { clamp, floor, int, ivec2, min, mix, texture, vec2 } from 'three/tsl';
 import type { Layout, Road, ValleyData } from '../valley/types';
-import { sdPolygon } from '../valley/geom';
-import { toSegment } from '../valley/generate/places';
+import { sdPolygon, toSegment2 } from '../valley/geom';
 import { RIVER_FAST, RIVER_SLOW } from '../valley/generate/carve';
 import { walkOutline, walkSections } from '../valley/walkway';
 import { grown } from '../../world/plots';
@@ -80,7 +79,7 @@ function roadTextures(layout: Layout): { roadTex: DataTexture | null; wayTex: Da
   };
   for (const r of layout.roads) for (let i = 1; i < r.points.length; i++) {
     const a = r.points[i - 1], b = r.points[i], ch = r.kind === 'paved' ? 0 : 1, edge = r.half;
-    draw([a, b], edge + 8, ch, (x, z) => toSegment(x, z, a, b).d - edge);
+    draw([a, b], edge + 8, ch, (x, z) => Math.sqrt(toSegment2(x, z, a, b)) - edge);
   }
   for (const end of layout.bridgeEnds ?? []) {
     const at = (out: number, side: number) => ({ x: end.x + end.nx * out - end.nz * side, z: end.z + end.nz * out + end.nx * side });

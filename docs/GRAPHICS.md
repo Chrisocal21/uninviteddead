@@ -70,19 +70,41 @@ If it steps up and then has to step back down, stay down. Otherwise it flips bac
 
 ### Browsers
 
-The game needs WebGPU. There is no fallback, and that is fine: `main.ts` already stops with a message.
+**Changed Dec 30, 2026** (Chris: "not everyone's browser is the same, so we need to make it playable for all"). The game draws with WebGPU where the browser has it, and with WebGL 2, the older way that nearly every browser on a computer has, everywhere else. It is the same game and the same picture, a little slower.
 
-| Browser | Works |
+| Browser | Draws with |
 |---|---|
-| Chrome and Edge on Windows and Mac | Yes, from version 113 |
-| Safari on a Mac | Yes, from version 26 |
-| Firefox on Windows | Yes, from version 141 |
-| Firefox on a Mac with an Apple chip | Yes, from version 147 |
-| Firefox on an Intel Mac, Linux or Android | Not in the normal version, as of May 2026 |
+| Chrome and Edge from 113, Safari from 26, Firefox from 141 on Windows and 147 on a Mac with an Apple chip | WebGPU |
+| Older ones, Firefox on Linux and on Macs with an Intel chip, and computers whose graphics driver has WebGPU switched off | WebGL 2 |
+| Browsers from before about 2022 | Nothing. They get told to update |
+| No graphics chip in use (graphics acceleration off) | Nothing. They get told to turn it on |
 
-- **Make the message fit the person.** Today it only says to try Chrome or Edge. Name the browser they are in and the version it needs.
+- **Compatibility mode** in Settings (or `?gl` in the address) takes the older way on purpose, for a computer that shows a broken picture. A computer whose chip gives up on Low takes it by itself the next time.
+- **What to watch when adding things:** WebGL 2 hands pictures back with the bottom row first. Anything that copies or reads a picture the game drew asks `bottomUp(renderer)`. Compute shaders and storage buffers do not exist there, so the game does not use them.
+- **Tried by Claude** in a Chrome without WebGPU, on Low and High: title, start, river, town, night, flashlight. Not tried yet: a real Firefox on Linux, a real older Mac.
 - **Phones and tablets:** say "Uninvited Dead needs a computer with a mouse and keyboard" **before** the download starts. A first visit downloads about 27 MB, and the game has no touch controls.
 - **Laptops with two graphics chips:** ask for the strong one with `powerPreference: 'high-performance'`. **Chrome on Windows ignores this.** So if the chip is a built-in one, Settings can show a tip: "Have a gaming laptop? In Windows Settings, search for Graphics settings, add your browser and choose High performance."
+
+### Loading
+
+**Changed Dec 30, 2026.** What a visit waits for, and what keeps it short. When you add something big, keep to these:
+
+- **A shader is written once** (`land/render/same.ts`). Two things that look different but need the same shader share it. Three.js on its own wrote 379 for one visit, and only 155 of them were different. After an upgrade of Three.js, check the notes at the top of that file.
+- **Nothing waits for the graphics chip that can go on meanwhile.** The far trees' pictures are made while the town goes up. Tell the land about new things with `land.soon(object)`, and their shaders start at once.
+- **Ask the cheap question first.** "Is it anywhere near?" (`boxOf`, `atLeast` in `land/valley/geom.ts`) comes before "how far is it exactly?". Planting the woods went from 13 to 3 seconds with it, with every plant in the same place.
+- **A page shows once before anybody needs it** (`hud/glimpse.ts`). The first time the phone or the build menu opened, the browser stopped for 587 and 287 ms to work out how to paint it. Now both are shown once while the game loads, too faint to see, and take 27 and 42 ms. The pack, crafting and the map gained from it too: no first press of a key stopped the finished build for longer than about 65 ms. On the live site the phone took 95 ms on a first visit and less than 60 on the next. A new page with pictures and soft shadows goes into that list in `main.ts`.
+- **What nobody sees yet comes later.** The big map is built after the title is up, a few milliseconds at a time (`land/util/breather.ts`).
+- **Both towns' land stays in the browser.** It used to keep one, so every drive between them made the land again.
+
+### Fewer things to draw
+
+**Added Dec 30, 2026.** Every separate thing costs the page 0.03 to 0.04 ms each time it is drawn, and it is drawn again for every layer of shadow. Small things add up long before triangles do.
+
+- **Many of one kind go in one mesh**, also when they move now and then. All doors are one mesh with one more for their glass (`world/leaves.ts`): each door has its own stretch of it, and only a door that moves is written again. That took 145 drawings out of every frame in town.
+- Nothing to show means nothing to draw: hide a mesh with no triangles or no copies in it.
+- **What stands still throws one shadow together** (`land/world/shade.ts`). Such a mesh holds only the shapes of many things and lies on layers that the sun's shadow sees and the camera does not. The walls of a town are drawn in squares but throw one shadow, and the four wheels of a truck are four plain discs in it. Whatever takes a piece out of the walls has to take it out of the shadow too (`gone` in `world/town.ts`).
+- **What is small and far throws none:** a truck beyond 85 m, a generator beyond 45 m. The far rings of the land throw one only in the layers of shadow that can see them.
+- Main Street at noon on Medium went from about 450 drawings a frame to about 270, and those for shadows from about 270 to 109.
 
 ### Done when
 
@@ -110,6 +132,8 @@ Every lamp makes every surface slower to draw, so nobody gets their own. Three l
 | 3. **Home** | A spotlight with shadows | Later: the floodlight over the door (task 4.3). Do not build it yet. |
 
 Everything else that should look lit gets a bright bulb and a painted glow on the ground. No lamp.
+
+**The lamps you put up at home (Dec 30, 2026) are not real ones either.** The eight nearest are a short list the shader of everything built, worn or carried goes through (`lamplight` in `land/world/indoors.ts`). They cost nothing while none is lit, and nothing is built again when one goes on. They throw no shadow, and land, grass and trees do not see them: the nearest street lamp borrows lamp 2 for that. What shines in the glass is one drawing for all of them (`build/lampView.ts`).
 
 ### In this order
 
@@ -147,7 +171,7 @@ Everything else that should look lit gets a bright bulb and a painted glow on th
 | Bloom | `land/render/post.ts`. Medium and High. |
 | Real sky from the sun's height (Rayleigh and Mie) | `land/world/sky.ts` |
 | The sky lights the world (IBL) | `land/world/sky.ts` |
-| Sharp shadows near, soft ones far (CSM) | `land/world/sky.ts`. 2 steps on Low, 3 on Medium, 4 on High. |
+| Sharp shadows near, soft ones far (CSM) | `land/world/sky.ts`. 2 steps on Low, 3 on Medium, 4 on High. `tighten()` sets each step's bias from the size of its own shadow pixel. One number for all of them made shadows start 0.9 m behind what casts them: a strip of light under every ceiling and eave (found Dec 30, 2026). |
 | Fog that thins with height and glows toward the sun | `land/world/sky.ts` |
 | Less detail far away, one draw for many copies, skip what is off screen | `land/plants/`, `land/world/tiles.ts` |
 

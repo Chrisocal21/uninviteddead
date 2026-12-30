@@ -9,9 +9,9 @@ export type Step = keyof typeof STEPS;
 export type Times = Record<Step, number>;
 const ORDER = Object.keys(STEPS) as Step[];
 
-/** Seconds each step takes: the first visit, which makes the land, and later ones, which find it in the browser's cache. */
-export const FIRST: Times = { start: 1.8, shape: 0.1, erode: 0.1, carve: 0.1, biomes: 1.4, scatter: 13.2, plants: 0.5, textures: 1.4, trees: 5.7, town: 1, people: 3, light: 3.8, rest: 5.5 };
-export const AGAIN: Times = { start: 1.3, shape: 0, erode: 0, carve: 0, biomes: 0, scatter: 0, plants: 0, textures: 2.1, trees: 0.8, town: 1, people: 1.1, light: 0.1, rest: 2.9 };
+/** Seconds each step takes (the finished game on a laptop's small chip, Dec 30, 2026): the first visit, which makes the land, and later ones, which find it in the browser's cache. */
+export const FIRST: Times = { start: 1.2, shape: 0.1, erode: 0.1, carve: 2, biomes: 1.2, scatter: 4.2, plants: 0.6, textures: 1.5, trees: 0.9, town: 9.1, people: 4.7, light: 0.1, rest: 8.5 };
+export const AGAIN: Times = { start: 2, shape: 0, erode: 0, carve: 0, biomes: 0, scatter: 0, plants: 0, textures: 2.8, trees: 0.6, town: 5.6, people: 2.7, light: 0.1, rest: 5 };
 
 /** What an earlier visit measured, if it can be trusted. */
 export const readTimes = (saved: unknown): Times | null => {

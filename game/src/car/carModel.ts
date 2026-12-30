@@ -10,6 +10,7 @@ import {
 import { attribute, color, uniform } from 'three/tsl';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { shade } from '../land/world/shade';
 import { SIZE } from './car';
 import { HEADS, TAILS } from './lights';
 
@@ -247,7 +248,7 @@ export function createCarModel(): CarModel {
     for (const [list, m] of [[solid[p], p === 'hood' || p === 'left' || p === 'right' ? both : plain], [glass[p], clear]] as [BufferGeometry[] | undefined, Material][]) {
       if (!list) continue;
       const joined = mergeGeometries(list).translate(shape.x, shape.y, shape.z), mesh = new Mesh(joined, m);
-      list.forEach((x) => x.dispose()); mesh.castShadow = m === plain || m === both; mesh.receiveShadow = m !== clear;
+      list.forEach((x) => x.dispose()); mesh.castShadow = (m === plain || m === both) && p !== 'wheel' && p !== 'steering'; mesh.receiveShadow = m !== clear;
       triangles += (joined.index!.count / 3) * (p === 'wheel' ? 4 : 1); g.add(mesh);
     }
     return g;
@@ -260,6 +261,8 @@ export function createCarModel(): CarModel {
     for (const c of tire.children) { const m = (c as Mesh).clone(); if (s < 0) m.rotation.y = Math.PI; turn.add(m); }
     hub.position.set(s * SIZE.wheelX, SIZE.wheel, z); hub.add(turn); object.add(hub); return hub;
   });
+  // the four of them throw one plain shadow, and the steering wheel none: it is under the roof
+  object.add(shade(mergeGeometries(wheels.map((w) => new CylinderGeometry(SIZE.wheel, SIZE.wheel, 0.29, 16).rotateZ(Math.PI / 2).translate(...w.position.toArray()))), 'wheels shade'));
   // the dark under it, so it sits on the ground and does not seem to float
   const dark = document.createElement('canvas'); dark.width = 32; dark.height = 64;
   const ink = dark.getContext('2d')!, picture = ink.createImageData(32, 64), edge = (t: number) => Math.min(1, (1 - Math.abs(t * 2 - 1)) * 3.2);

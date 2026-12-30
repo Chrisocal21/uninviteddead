@@ -6,6 +6,7 @@ import { partMesh } from '../car/partsView';
 import type { HeldId } from '../gun/rules';
 import type { ItemId } from '../loot/loot';
 
+const { PI } = Math;
 const paints = new Map<string, MeshStandardNodeMaterial>();
 const paint = (color: string, rough: number, metal: number) => { const key = `${color},${rough},${metal}`; let m = paints.get(key); if (!m) paints.set(key, (m = new MeshStandardNodeMaterial({ color: new Color(color).multiplyScalar(0.42), roughness: rough, metalness: metal }))); return m; };
 const piece = (g: BufferGeometry, color: string, x = 0, y = 0, z = 0, rough = 0.7, metal = 0) => { const m = new Mesh(g, paint(color, rough, metal)); m.position.set(x, y, z); return m; };
@@ -51,6 +52,13 @@ const BUILT = {
   bottle: () => group(piece(tube(0.3, 0.3, 0.9), '#a9bcc2', 0, -0.15, 0, 0.25), piece(tube(0.12, 0.3, 0.22), '#a9bcc2', 0, 0.41, 0, 0.25), piece(tube(0.12, 0.12, 0.14), '#d8d2c2', 0, 0.58)),
   river: () => group(piece(tube(0.3, 0.3, 0.9), '#6f6b45', 0, -0.15, 0, 0.25), piece(tube(0.12, 0.3, 0.22), '#a9bcc2', 0, 0.41, 0, 0.25), piece(tube(0.12, 0.12, 0.14), '#4d5a5e', 0, 0.58)),
   rod: () => long(group(piece(tube(0.012, 0.035, 2), '#8a6a42', 0, 0.1), piece(tube(0.045, 0.045, 0.36), GRIP, 0, -0.75), piece(tube(0.006, 0.006, 1.5), '#e8e4d8', 0.16, 0.35).rotateZ(0.2), piece(ball(0.06), '#c0392b', 0.32, -0.4)), -0.6),
+  scrap: () => long(group(
+    ...[-3, -2, -1, 0, 1, 2, 3].map((i) => turned(piece(slab(0.15, 0.95, 0.03), i % 2 ? '#8b8f8d' : '#7b6f63', i * 0.13, 0.12, i % 2 ? 0.03 : 0, 0.55, 0.35), 0, i % 2 ? 0.6 : -0.6)), piece(slab(0.24, 0.2, 0.035), '#7d4a2c', 0.24, 0.38, 0.05, 0.9),
+    turned(group(piece(slab(1.25, 0.16, 0.03), '#6f7476', 0, 0, 0, 0.5, 0.4), piece(slab(1.25, 0.03, 0.16), '#5f6466', 0, -0.07, 0.08, 0.5, 0.4), piece(tube(0.028, 0.028, 0.04).rotateX(PI / 2), '#2c2f30', -0.4), piece(tube(0.028, 0.028, 0.04).rotateX(PI / 2), '#2c2f30', 0.35)), 0, 0, 0.5), turned(piece(tube(0.07, 0.07, 1.15), '#8a5638', -0.1, -0.42, 0.2, 0.7, 0.3), 0, 0, 1.42)), 0.12),
+  cloth: () => group(...['#6d5f4c', '#a29376', '#4f6170', '#8a4436'].flatMap((c, i) => [piece(slab(1.05 - i * 0.05, 0.17, 0.72), c, 0, i * 0.18 - 0.3, 0, 0.95), piece(new CapsuleGeometry(0.085, 0.94 - i * 0.05, 4, 10).rotateZ(PI / 2), c, 0, i * 0.18 - 0.3, 0.36, 0.95), piece(slab(1.03 - i * 0.05, 0.012, 0.7), '#2b2521', 0, i * 0.18 - 0.21, 0.015, 1)])),
+  parts: () => group(piece(slab(0.86, 0.05, 0.6), '#2f5a40', 0.1, -0.3, 0), ...[[-0.1, 0], [0.16, 0.1], [0.38, -0.08]].map(([x, z], i) => piece(slab(0.16, 0.1 + i * 0.03, 0.18), ['#1d1f21', '#b9a24c', '#33383c'][i], x, -0.23, z, 0.5)), piece(tube(0.05, 0.05, 0.2), '#3f6f9a', 0.02, -0.18, -0.2, 0.4),
+    ...[0, 1, 2, 3, 4].map((i) => piece(new TorusGeometry(0.27, 0.045, 10, 28).rotateX(PI / 2), i % 2 ? '#c07a3c' : '#a9652f', -0.34, -0.22 + i * 0.085, 0.24, 0.35, 0.4)), piece(ball(0.17), '#d9d3bd', 0.36, 0.22, 0.2, 0.25), piece(tube(0.1, 0.1, 0.16), BRASS, 0.36, 0.02, 0.2, 0.35, 0.4), turned(piece(tube(0.02, 0.02, 0.6), '#a5342b', 0, 0.06, 0.32, 0.5), 0.3, 0, 1.1)),
+  stones: () => group(...([[-0.36, -0.18, 0.08, 0.42, '#8d897f', 0.4], [0.34, -0.2, 0.14, 0.38, '#77736b', 1.3], [0, 0.24, 0, 0.36, '#9a958a', 2.2], [0.02, -0.26, 0.42, 0.24, '#6a665f', 0.9]] as const).map(([x, y, z, r, c, a]) => { const g = new SphereGeometry(r, 9, 6).scale(1.12, 0.74, 0.9).toNonIndexed(); g.computeVertexNormals(); return turned(piece(g, c, x, y, z, 0.95), a * 0.3, a, a * 0.2); })),
   pills: () => group(piece(tube(0.34, 0.34, 0.85), '#b8652c', 0, -0.1, 0, 0.3), piece(tube(0.345, 0.345, 0.45), '#d8d2c2', 0, -0.12), piece(tube(0.38, 0.38, 0.24), '#dedacd', 0, 0.44)),
 } satisfies Partial<Record<ItemId, () => Object3D>>;
 export const FILES = { raw: 'food/meat', branch: 'items/sticks', log: 'items/logs', fiber: 'items/fiber', bedroll: 'props/bedroll', jerky: 'food/jerky', carrot: 'food/carrot', potato: 'food/potato', cooked: 'food/steak', fish: 'food/trout', generator: 'props/generator', gas: 'items/fuel_can', gascan: 'items/fuel_can', grilled: 'food/pike', stew: 'food/stew', water: 'items/water_bottle', bandage: 'items/bandage_cloth', kit: 'items/medkit', plank: 'props/planks', nails: 'props/nuts_and_bolts', hammer: 'props/hammer' } satisfies Partial<Record<ItemId, string>>;
@@ -63,7 +71,6 @@ export async function loadThings(): Promise<Things> {
   return new Map<ItemId, Object3D>([...Object.entries(BUILT).map(([id, make]) => [id as ItemId, make()] as [ItemId, Object3D]), ...await Promise.all(Object.entries(FILES).map(async ([id, f]) => [id as ItemId, (await loader.loadAsync(`${import.meta.env.BASE_URL}assets/${f}.glb`)).scene] as [ItemId, Object3D]))]);
 }
 
-const { PI } = Math;
 /** Lying down, one across the other, true to size (m). */
 const lying = (n: number, one: () => Object3D, long: number, size: number, gap: number) => group(...Array.from({ length: n }, (_, i) => { const o = group(one()), g = group(o); o.scale.setScalar(size / long); o.rotation.z = PI / 2; g.rotation.y = 0.5 + (i % 2 ? -0.3 : 0.12) + i * 0.1; g.position.set((i % 2) * 0.004, 0, (i - (n - 1) / 2) * gap); return g; }));
 /** What the hand takes where the picture will not do: one or a few where that shows many, and things put together to be carried. Metres, standing the way they are held. */

@@ -5,7 +5,7 @@ import type { Block, Hole, Inside, Outer } from '../world/inside';
 import { along, type Plot, type Side } from '../world/plots';
 import { CELL, DECK, SLOPE, STOREY, THICK, type Kind, type Piece } from './pieces';
 import { furnish, roomsOf, wallsIn, type Shape, type Storey, type Up } from './home';
-import { COVERS, HOUSE_SKINS } from './skins';
+import { HOUSE_SKINS, TOWN_COVERS } from './skins';
 
 type Looks = { wall: [number, number]; roof: number; floor: number };
 /** Can this outline be made of square pieces? */
@@ -42,7 +42,7 @@ export function houseOf(front: Side, D: number, floor: number, floors: number, d
 /** One of the town's own houses, in the colors it always had, and its rooms, one storey after another. */
 export function townHouse(q: Plot): { pieces: Piece[]; rooms: Inside[] } {
   const rnd = mulberry32(q.seed ^ 0x2b5); rnd(); // the same luck as `raise`
-  const wall = HOUSE_SKINS[Math.floor(rnd() * HOUSE_SKINS.length)], roof = Math.floor(rnd() * COVERS.length), front = q.sides[q.front], W = front.L, D = q.sides[(q.front + 1) % 4].L, shape = shapeOf(W, D, q.floors, q.door), luck = mulberry32(q.seed ^ 0x91a), storeys = roomsOf(shape, luck);
+  const wall = HOUSE_SKINS[Math.floor(rnd() * HOUSE_SKINS.length)], roof = Math.floor(rnd() * TOWN_COVERS), front = q.sides[q.front], W = front.L, D = q.sides[(q.front + 1) % 4].L, shape = shapeOf(W, D, q.floors, q.door), luck = mulberry32(q.seed ^ 0x91a), storeys = roomsOf(shape, luck);
   const pieces = houseOf(front, D, q.floor, q.floors, q.door, { wall, roof, floor: 0 }, rnd, true, storeys);
   return { pieces, rooms: storeys.map((s, f) => roomIn(q, pieces, D, shape, s, f, luck)) };
 }
