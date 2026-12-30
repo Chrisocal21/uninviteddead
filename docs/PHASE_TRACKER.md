@@ -14,7 +14,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **The next steps, in this order**
 
-1. **Chris plays the live site** and says what is wrong. That comes before everything else here.
+1. **Chris plays the live site** and says what is wrong. That comes before everything else here. Keep one game tab open, more of them slow each other down. F9 measures the speed, and **Copy result** copies it for the chat.
 2. **Finish what is half done, one thing at a time.** Chris asked for all of it. Speed first. The table says what is missing.
 3. **Then the next big ones:** cooking you can watch (H.21, H.30), the first trader (5.8), and more houses to go into: 12 to 15 in Concrete and 6 to 8 in Rockport (M.3, stage 2).
 
@@ -783,13 +783,14 @@ Still in the yard. Do not start until Phase 0 passes.
 
 - **Chris, Dec 29, 2026, the main idea:** one building kit for the whole game. The town's houses and whatever players build use the same pieces and textures, so they never look like apples and oranges. Players bring their own style with material and paint. Conan, Satisfactory and 7 Days to Die are the feel.
 - **Chris, Dec 29, 2026: some buildings are permanent.** Nobody can take them down, so they can carry missions later. Which ones is still open.
+- **Where the kit stands (Dec 30, 2026):** 14 pieces and 16 wall materials, a menu with pictures, a piece can be changed where it stands, and steps can be undone. H.30 has the list. 3.0 below is how it began.
 - [ ] **3.0 The kit, and one house as proof. Built Dec 29, 2026, and merged:**
   - Eight pieces: foundation, wall, window, door, floor, stairs, roof, roof ridge. They snap together, on slopes too. A foundation reaches down to the ground, and a door gets its own steps.
   - 8 wall materials and 7 paints, 6 roofs, 3 floors, all from the list the town's houses are drawn from (`game/src/build/skins.ts`).
   - B to build, with a hammer, planks and nails. Taking a piece down gives all of it back. What holds something else up cannot be taken down.
   - One real two-storey house south of the highway is made of the kit, on its true outline. You can go in, go upstairs and build on to it. It is empty inside. All its pieces belong to the town and stay up for now.
   - 135 of the 203 houses in Concrete are plain four-sided ones the kit should fit.
-  - Every material costs the same planks and nails until there are better ones to find (3.1).
+  - At first every material cost the same planks and nails. Since Dec 30, 2026 stone takes stones and metal takes scrap (3.1).
   - Test tab: free building, a cabin at once, and a jump to the house.
   - Rules in `build/pieces.ts`, `house.ts` and `stand.ts`, tests in `tests/build.test.ts`.
 - [ ] **3.0b The dead and what you build. Built Dec 29, 2026, and merged:**
@@ -813,12 +814,12 @@ Still in the yard. Do not start until Phase 0 passes.
   - Rules in `build/home.ts` and `world/furniture.ts`, tests in `tests/home.test.ts`.
 - [ ] **3.0d Taking over a town house:** board up, repair, add on, tear down. Never the permanent ones.
 - **Chris, Dec 28, 2026:** later, building bases in the style of Conan, Satisfactory and Icarus, with the tower defense. Pieces need a foundation that reaches the ground on a slope.
-- [ ] 3.1 Wall tiers: scrap wood, boards, sheet metal, block
+- [ ] 3.1 Wall tiers: scrap wood, boards, sheet metal, block. **Built Dec 30, 2026, waiting for Chris:** each material has its own strength and takes its own things (H.30).
 - [ ] 3.2 Barn doors, gates, windows to shoot through
-- [ ] 3.3 Catwalks, railings, stairs. The neighbors stay on the ground.
-- [ ] 3.4 Row building
-- [ ] 3.5 Nudge, and swap a piece in place
-- [ ] 3.6 Full refund outside an Open House, condition-based siege refunds, and area dismantle; no bypass through swap, undo, nudge or batch actions
+- [ ] 3.3 Catwalks, railings, stairs. The neighbors stay on the ground. **Stairs and railings are built.** Left: catwalks. And the dead take stairs now (3.0b), so whether they stay on the ground is open again.
+- [ ] 3.4 Row building. **Built Dec 29, 2026, waiting for Chris:** hold the button and drag, up to 40 pieces.
+- [ ] 3.5 Nudge, and swap a piece in place. **Swapping is built** (H, Dec 30, 2026). Left: the nudge.
+- [ ] 3.6 Full refund outside an Open House, condition-based siege refunds, and area dismantle; no bypass through swap, undo, nudge or batch actions. **Built:** a damaged piece gives back only its share, and swapping and undoing pay the same. Left: a test that proves it, and taking down a whole area.
 - [ ] 3.7 Save a layout and build it again
 - [ ] 3.8 Share a design (not started): a saved layout (3.7) as a line of text to copy and paste, made from the rows `pack()` already saves. It goes up as marked-out pieces that still cost what they cost.
 

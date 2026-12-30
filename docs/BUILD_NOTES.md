@@ -177,6 +177,8 @@ Added Dec 30, 2026. Look here first when something is black, missing or slow.
 - **After moving a copy** in an `InstancedMesh`, set `instanceMatrix.needsUpdate = true`. After changing a picture or a list in place, set `needsUpdate` too.
 - **Shaders made one after the other are slow.** `compileTogether` makes them side by side.
 - **`THREE.LineLoop` is not drawn.** Close the line yourself.
+- **Shadows are drawn from the back sides** of one-sided walls. In a hollow house the glass has to throw a shadow too, or the sun shines in on one side and out on the other.
+- **A mesh that only throws a shadow** (`land/world/shade.ts`) has no normals. Whatever goes through all meshes, like the small map, must leave it out.
 - **One frame with a camera at "not a number"** turns the picture black for good, because each frame is mixed with the one before.
 - **Browsers without WebGPU** hand pictures back with the bottom row first, and have no compute shaders. See [GRAPHICS.md](GRAPHICS.md), Browsers.
 - **Measure a finished build** (`pnpm build`, `pnpm preview`), not the copy you work on. That one loads and runs a good deal slower.
