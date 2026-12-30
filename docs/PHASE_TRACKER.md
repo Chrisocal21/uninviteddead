@@ -12,6 +12,17 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Where it stands:** everything that is finished is on `main` and live. Types, all 915 tests and the build pass. All eight points of Chris's list of Dec 30 (below) are in the game, some with a little left to do, and wait for him to play them.
 
+**While Chris cannot play (his word, Dec 30, 2026)**
+
+He said yes to this list, so do not wait for him to try the game or to say go.
+
+1. **Leave out step 1 below and begin with step 2.** Step 1 stays open for him.
+2. **First, bring the six local branches to GitHub,** so they are not only on one laptop. Commit what is loose, then push each one under a plain name: `wip/speed`, `wip/weapon-parts`, `wip/buildings-in-land`, `wip/trees`, `wip/roads`, `wip/cars`. Only `main` goes live, so this does not touch the game. This repo is public: check rule 9 in [RULES.md](RULES.md) on each branch first, and leave out any file that fails it. Pushing one here does not make it ready for `main`.
+3. **Measure the speed and look at the picture around every merge,** and write it in [SPEED_LOG.md](SPEED_LOG.md). The first run is `main` as it is now, before anything else is merged. That file says how, and when a change is too slow to push.
+4. **Find what stops the picture in the first four seconds** after you pick a hero (see "Small faults"). A good job between two branches. Write down the longest stop before and after, on a first visit and on a later one.
+5. **What only Chris can decide stays open.** Put it under "Waiting on Chris" and go on with the next thing. He will send the names for the two heroes: until then Nora and Wes stay as they are.
+6. **Before you stop,** write in the handoff notes what is finished, what is not, and what he should look at first.
+
 **The next steps, in this order**
 
 1. **Chris plays the live site** and says what is wrong. That comes before everything else here. Keep one game tab open, more of them slow each other down. F9 measures the speed, and **Copy result** copies it for the chat.
@@ -31,7 +42,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 These began about 40 commits ago. For each: bring the newest `main` into it, finish it, check it, look at it in the game, and only then put it on `main`.
 
-**Before anything goes to `main`:** in `game/` run `pnpm test` and `pnpm build`. Then look at it in the game three times: as usual, with `?gl` in the address (browsers without WebGPU), and with `?tier=low`. A push to `main` is live about a minute later.
+**Before anything goes to `main`:** in `game/` run `pnpm test` and `pnpm build`. Then look at it in the game three times: as usual, with `?gl` in the address (browsers without WebGPU), and with `?tier=low`. Then the run in [SPEED_LOG.md](SPEED_LOG.md). A push to `main` is live about a minute later.
 
 **Small faults we know of**
 
