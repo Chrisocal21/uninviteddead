@@ -93,11 +93,12 @@ export class Pockets {
     const { luck, more } = LIVES[life] as { luck: number; more: Partial<Record<Kind, number>> };
     return [...this.find(luck, (k) => USUAL[k] * (more[k] ?? 1), short), ...this.rare(life)];
   }
-  /** What is left in a cupboard, a fridge and so on. */
-  in(spot: Spot, short = 0): Stack[] { const { luck, only } = SPOTS[spot] as { luck: number; only: Partial<Record<Kind, number>> }; return [...this.find(luck, (k) => only[k] ?? 0, short), ...this.rare(spot), ...this.left(spot)]; }
+  /** What is left in a cupboard, a fridge and so on. `empty`: 0 to 1, how badly you need to eat. Kitchens and shelves are kinder then, so a bad run is not the end. */
+  in(spot: Spot, short = 0, empty = 0): Stack[] { const { luck, only } = SPOTS[spot] as { luck: number; only: Partial<Record<Kind, number>> }; return [...this.find(luck * (only.food ? 1 + 0.6 * empty : 1), Pockets.feeding(only, empty), short), ...this.rare(spot), ...this.left(spot)]; }
+  private static feeding(only: Partial<Record<Kind, number>>, empty: number) { return (k: Kind) => (only[k] ?? 0) * (k === 'food' ? 1 + 2 * empty : 1); }
   private left(at: Spot): Stack[] { const often = GUNS_IN[at]; return often && this.rnd() < often * this.plenty ? [{ id: 'pump', n: 1 }, { id: 'shells', n: 2 + Math.floor(this.rnd() * 3) }] : []; }
   /** The same for a place that is sure to have something. */
-  sure(spot: Spot, short = 0): Stack[] { const { only } = SPOTS[spot] as { only: Partial<Record<Kind, number>> }; for (let i = 0; i < 60; i++) { const got = this.find(1 / this.plenty, (k) => only[k] ?? 0, short); if (got.length) return got; } return []; }
+  sure(spot: Spot, short = 0, empty = 0): Stack[] { const { only } = SPOTS[spot] as { only: Partial<Record<Kind, number>> }; for (let i = 0; i < 60; i++) { const got = this.find(1 / this.plenty, Pockets.feeding(only, empty), short); if (got.length) return got; } return []; }
   /** Drawn apart from the rest, so nothing else gets rarer for it. */
   private rare(at: Spot | Life): Stack[] { const r = MODS_IN[at]; if (!r || this.rnd() >= Math.min(0.9, r.luck * this.plenty)) return []; return [{ id: draw(Object.entries(r.of) as [ItemId, number][], this.rnd), n: 1 }]; }
   private find(luck: number, share: (k: Kind) => number, short: number): Stack[] {

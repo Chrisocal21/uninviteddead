@@ -4,7 +4,7 @@ type Goal = { in: number; title: string; more: string };
 export const GOALS = {
   search: { in: 0, title: 'Look for supplies', more: 'Search a house, a car or a body' },
   fire: { in: 0, title: 'Light a campfire', more: '6 branches from trees, 2 fiber from ferns. Then K' },
-  boil: { in: 0, title: 'Make water safe', more: 'Fill a bottle at the river, boil it at a fire' },
+  boil: { in: 0, title: 'Make water safe', more: 'Fill a bottle at a tap or the river, boil it at a fire' },
   bedroll: { in: 1, title: 'Make a bedroll', more: 'Branches from trees, fiber from bushes' },
   hammer: { in: 1, title: 'Find a hammer', more: 'The house by the old bridge' },
   boards: { in: 1, title: 'Shut up a house', more: 'Nail 4 boards over its doors and windows' },
@@ -29,8 +29,8 @@ export const GOALS = {
 export type GoalId = keyof typeof GOALS;
 export const GOAL_IDS = Object.keys(GOALS) as GoalId[];
 export const doneOf = (v: unknown): GoalId[] => (Array.isArray(v) ? GOAL_IDS.filter((g) => v.includes(g)) : []);
-/** The first one still open, or null when you have done them all. */
-export const nextGoal = (done: ReadonlySet<GoalId>): GoalId | null => GOAL_IDS.find((g) => !done.has(g)) ?? null;
+/** The first one still open, or null when you have done them all. `later`: not what you need now, so it waits until the rest is done. */
+export const nextGoal = (done: ReadonlySet<GoalId>, later: readonly GoalId[] = []): GoalId | null => GOAL_IDS.find((g) => !done.has(g) && !later.includes(g)) ?? GOAL_IDS.find((g) => !done.has(g)) ?? null;
 /** Which goals this many hordes are worth. */
 export const forHordes = (n: number): GoalId[] => ([1, 2, 3, 5, 10] as const).filter((k) => n >= k).map((k) => `horde${k}` as const);
 /** Each horde you get through teaches you to carry more: places in your pack, on top of the usual. */

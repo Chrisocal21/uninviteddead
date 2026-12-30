@@ -37,14 +37,16 @@ export function hotbar(pack: Pack, s: { held: HeldId; /** Which of your shotguns
 }
 
 export type Task = { title: string; more: string };
+const DRY_TAP = { title: 'Find water', more: 'A tap with a bottle, or the river if you boil it' }, UNBOILED = { title: 'Make water safe', more: 'Boil your river water at a fire' };
 /** The one thing you most need to do, or null when nothing presses. `key`: what a key is called now. */
 export function task(pack: Pack, s: { health: number; food: number; water: number; hour: number; loaded: number; /** There is a bedroll of yours laid out. */ camp: boolean; /** Shutting up a house: is there a hammer, enough boards and nails for a start, and how many boards are up? `eve`: a big night is this near (nights). */ /** Where your bag lies, if you dropped one. */ bag?: string | null; /** The nearest house of yours: how far and which way, or '' when you are in it. Null with none yet. */ house?: string | null; fort?: { up: number; eve: number }; /** Bad water made you sick. */ sick?: boolean; /** The next thing to do, once nothing presses. */ goal?: Task | null }, key: { eat: string; medicine: string; make: string }): Task | null {
   const has = (what: 'feeds' | 'wets') => pack.stacks.some((k) => item(k.id)[what]);
+  const wetless = pack.count('river') ? UNBOILED : DRY_TAP;
   if (s.health < 40) return pack.remedy(1) ? { title: 'Treat your wounds', more: `Press ${key.medicine} to use medicine` } : { title: 'Find medicine', more: 'Check the clinic and bathrooms' };
   if (s.sick && pack.count('pills')) return { title: 'You are sick', more: `Press ${key.medicine} to take painkillers` };
-  if (s.water < 30 && s.water <= s.food) return has('wets') ? { title: 'Drink something', more: `Press ${key.eat} to drink` } : { title: 'Find water', more: 'A fridge, or the river if you boil it' };
-  if (s.food < 30) return has('feeds') ? { title: 'Eat something', more: `Press ${key.eat} to eat` } : { title: 'Find food', more: 'Berries, kitchens, fish, or hunt' };
-  if (s.water < 30) return has('wets') ? { title: 'Drink something', more: `Press ${key.eat} to drink` } : { title: 'Find water', more: 'A fridge, or the river if you boil it' };
+  if (s.water < 30 && s.water <= s.food) return has('wets') ? { title: 'Drink something', more: `Press ${key.eat} to drink` } : wetless;
+  if (s.food < 30) return has('feeds') ? { title: 'Eat something', more: `Press ${key.eat} to eat` } : { title: 'Find food', more: 'Kitchens, gardens, berries, fish, or hunt' };
+  if (s.water < 30) return has('wets') ? { title: 'Drink something', more: `Press ${key.eat} to drink` } : wetless;
   if (s.bag) return { title: 'Get your bag back', more: s.bag };
   const { fort } = s;
   if (fort?.eve === 0 && s.hour >= 12) return { title: 'The horde comes tonight', more: fort.up < 4 ? 'Board up a house, or keep moving' : 'Get inside and shut the doors' };

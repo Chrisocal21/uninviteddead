@@ -18,9 +18,13 @@ export function createEffects(groundAt: (x: number, z: number, feet: number) => 
   };
   const mesh = (g: THREE.BufferGeometry, m: THREE.Material) => () => { const o = new THREE.Mesh(g, m); o.receiveShadow = true; return o; };
   const chip = new THREE.IcosahedronGeometry(0.02, 0), map = glowTexture();
+  // a bullet mark, 9 cm across: the hole itself is a finger wide, round it the paint has chipped off and cracked
   const scar = paintTexture(128, 711, (g, size, random) => {
     g.clearRect(0, 0, size, size); g.translate(size / 2, size / 2);
-    for (let i = 0; i < 20; i++) { g.rotate(random() * 0.8); g.fillStyle = `rgba(13,12,10,${0.1 + random() * 0.2})`; g.beginPath(); g.ellipse(0, 0, 7 + random() * 16, 6 + random() * 14, 0, 0, Math.PI * 2); g.fill(); }
+    const ragged = (r: number, rough: number, color: string) => { g.fillStyle = color; g.beginPath(); for (let i = 0; i <= 22; i++) { const a = (i / 22) * Math.PI * 2, q = r * (1 - rough + random() * rough * 2); g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.fill(); };
+    g.strokeStyle = 'rgba(20,18,15,0.5)'; g.lineWidth = 1.2;
+    for (let i = 0; i < 6; i++) { let a = random() * Math.PI * 2, r = 14; g.beginPath(); g.moveTo(Math.cos(a) * r, Math.sin(a) * r); for (let k = 0; k < 3; k++) { r += 4 + random() * 7; a += (random() - 0.5) * 0.35; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.stroke(); }
+    ragged(27, 0.25, 'rgba(24,21,17,0.22)'); ragged(19, 0.24, 'rgba(158,149,133,0.75)'); ragged(13.5, 0.2, 'rgba(74,66,55,0.9)'); ragged(9.5, 0.14, 'rgba(9,8,7,1)');
   });
   const dust = pool(60, mesh(chip, new THREE.MeshStandardMaterial({ color: '#8d8881', roughness: 1 }))), splinters = pool(60, mesh(chip, new THREE.MeshStandardMaterial({ color: '#a48255', roughness: 1 }))), dirt = pool(60, mesh(chip, new THREE.MeshStandardMaterial({ color: '#3d3223', roughness: 1 })));
   const shards = pool(36, mesh(new THREE.TetrahedronGeometry(0.03, 0), new THREE.MeshStandardMaterial({ color: '#b9cbc9', roughness: 0.15, metalness: 0.1 })));
@@ -31,7 +35,7 @@ export function createEffects(groundAt: (x: number, z: number, feet: number) => 
     return mergeGeometries([tint(new THREE.CylinderGeometry(0.0102, 0.0102, 0.052, 14, 1, true).translate(0, 0.009, 0), '#8f2a20'), tint(new THREE.CylinderGeometry(0.0094, 0.0094, 0.05, 14, 1, true).scale(-1, 1, 1).translate(0, 0.009, 0), '#3a1712'), tint(new THREE.CylinderGeometry(0.0105, 0.0114, 0.016, 14).translate(0, -0.025, 0), '#b8934c')])!;
   })(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.15 })));
   const streaks = pool(16, mesh(new THREE.CylinderGeometry(0.004, 0.001, 0.5, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ebca8b').multiplyScalar(3), transparent: true, opacity: 0.6, depthWrite: false })));
-  const marks = pool(80, mesh(new THREE.PlaneGeometry(0.16, 0.16), new THREE.MeshBasicMaterial({ map: scar, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })));
+  const marks = pool(80, mesh(new THREE.PlaneGeometry(0.09, 0.09), new THREE.MeshStandardMaterial({ map: scar, roughness: 1, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })));
   const smokes = pool(28, () => new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false })));
   const flights: { object: THREE.Mesh; v: THREE.Vector3; left: number; hit: Hit | null }[] = [];
 

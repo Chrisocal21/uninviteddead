@@ -28,6 +28,11 @@ describe('the pack', () => {
   it('knows when you are short', () => { const k = new Pack(); expect(k.short()).toBe(1); k.add({ id: 'rounds', n: 20 }); expect(k.short()).toBeCloseTo(0.5); k.add({ id: 'shells', n: 10 }); expect(k.short()).toBe(0); });
 });
 describe('running short', () => {
+  it('makes a kitchen kinder when you are hungry, and says nothing about a medicine cabinet', () => {
+    const fed = (spot: Spot, empty: number) => { const p = new Pockets(luck(5)); let n = 0; for (let i = 0; i < 4000; i++) if (p.in(spot, 0, empty).some((s) => ITEMS[s.id].kind === 'food')) n++; return n / 4000; };
+    for (const s of ['cupboard', 'fridge'] as const) { expect(fed(s, 1)).toBeGreaterThan(fed(s, 0) * 1.3); expect(fed(s, 1)).toBeLessThan(0.85); }
+    expect(fed('medicine', 1)).toBe(0);
+  });
   it('makes rounds likelier, but still far from sure', () => { const with_ = (short: number) => { const p = new Pockets(luck(11)); let n = 0; for (let i = 0; i < 8000; i++) if (p.of(p.life(), short).some((s) => ITEMS[s.id].kind === 'ammo')) n++; return n / 8000; }; expect(with_(1)).toBeGreaterThan(with_(0) * 1.6); expect(with_(1)).toBeLessThan(0.25); });
 });
 describe('things done with your hands', () => {

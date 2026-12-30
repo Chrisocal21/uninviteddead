@@ -24,7 +24,7 @@ export function stand(at: { x: number; z: number; yaw: number }, boxes: Box[], o
   if (boxes.length >= MANY) return `You have ${MANY} boxes here already`;
   const spot = { x: at.x - Math.sin(at.yaw) * 1.1, z: at.z - Math.cos(at.yaw) * 1.1, yaw: at.yaw }, feet = [...outline(spot), spot], y = feet.map((p) => g.floorAt(p.x, p.z));
   if (feet.some((p) => g.wet(p.x, p.z))) return 'It would get wet there';
-  if (feet.some((p) => g.blocked(p.x, p.z, 0.04))) return 'No room for a box here';
+  if (feet.some((p) => g.blocked(p.x, p.z, 0.04))) return 'No room for a box here. Face a clear bit of floor';
   if (others.some((o) => Math.hypot(o.x - spot.x, o.z - spot.z) < o.r)) return 'Too close to your camp things';
   if (Math.max(...y) - Math.min(...y) > 0.3) return 'The ground is too steep here';
   return { ...spot, y: g.floorAt(spot.x, spot.z) };
