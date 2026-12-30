@@ -33,6 +33,7 @@ When a file says "Part 6", this table tells you where that is.
 | 7 | [PARTS_LIST.md](docs/PARTS_LIST.md) | Parts we can borrow, and the license rules |
 | 7 | [MY_GAMES.md](docs/MY_GAMES.md) | What Chris has already built in his other games, and what to reuse |
 | | [WHATS_NEXT.md](docs/WHATS_NEXT.md) | Chris's next ideas and the recommended order: companion, controller, map and expansions, workbench, traders |
+| | [BEST_SURVIVOR_GAME.md](docs/BEST_SURVIVOR_GAME.md) | What the best survival and open world games do about traders, hooks, homes, building and driving, about 170 things to place, and what to do first |
 | | [FURNITURE.md](docs/FURNITURE.md) | Every piece of furniture, its size, how to replace it, and the prompt |
 | | [ANIMATIONS.md](docs/ANIMATIONS.md) | Every move we own, which bodies can wear it, and the ones still missing |
 | | [MESHY_LIST.md](docs/MESHY_LIST.md) | Models to make next, and the rules for them |

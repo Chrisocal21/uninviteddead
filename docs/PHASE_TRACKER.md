@@ -5,7 +5,7 @@
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Updated:** Dec 29, 2026
-**Now:** the buildings (M.3). Three helpers work next to it, each in its own copy: how weapons move and are held (H.1b), putting parts on weapons (H.1c), and better trees (M.2). The list and rules for more models are in [MESHY_LIST.md](MESHY_LIST.md) and [ASSET_ANCHORS.md](ASSET_ANCHORS.md).
+**Now:** how the whole place looks (M.3), with a team of helpers, each in its own copy: speed, buildings and how they sit in the land, roads, cars, props, trees (M.2), weapons (H.1b) and parts for them (H.1c). Nothing goes live before it is checked and looked at in the game. The list and rules for more models are in [MESHY_LIST.md](MESHY_LIST.md) and [ASSET_ANCHORS.md](ASSET_ANCHORS.md).
 **Next:** more rooms and real furniture (M.3, stage 2). Later the cooking screen itself: the camera goes down to the fire, the food browns as you watch, and you take it off in time. Then the recipe book page, the buffs, and pages found in kitchens. The pot, tripod, grate, pan and bowl are already in `game/public/assets/props` and `items`.
 **Waiting on Chris:** names for the two heroes (H.23). His traced buildings (M.7). How the graphics (G.1) and the controller (H.13) do on his gaming PC. How Easy and Hard feel (S.10). Whether the dead should notice your lights. Whether the revolver and target pistol become real guns. Whether finished branches can be deleted.
 **On hold:** the companion's further jobs and eating from their own pack (H.14, Chris, Dec 28, 2026), hands (H.1b), playing together (H.4, not designed), [communities and more companions](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
@@ -69,6 +69,8 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
   - With the guns the wrists bent 57 to 96 degrees. Now 34 to 44. The shotgun is held anew with both hands.
   - Hot-wiring and boarding up a window use the same arm. Test in `tests/arm.test.ts`.
 - [ ] **Weapons that react, aim and sit in the hands like real ones (Chris, Dec 29, 2026)** `[claude]`, a helper in its own copy, started Dec 29, 2026: kick, weight and sway for each weapon, aiming down the sights, and how the hands hold them.
+  - **First part built Dec 29, 2026, in `main`, waiting for Chris to try it:** a new pistol and a new double barrel shotgun with a shoulder stock, made in code (`tools/assets/guns.py`). Hands that fit them without a finger going through anything, a trigger finger that lies along the side until you aim or shoot, and both reloads step by step. Other players and the companion hold the shotgun at the shoulder.
+  - Not yet: a kick of its own for each gun, weight and sway, brass and hulls that fall and lie there, smoke, better hit marks.
 - [ ] **A better bash (Chris, Dec 28, 2026):** one hand on the pistol. You step forward and reach out with the right hand to knock them back.
 - Chris, Dec 28, 2026: one pose for everything looked awful.
 - **Chris, Dec 28, 2026:** running with both hands up looks funny. He wants it more natural: maybe only one hand seen at a time, and the gun hand swinging with the run.
@@ -303,6 +305,7 @@ Chris played the core loop: "it needs to be 100% more polished". One step at a t
 - [ ] **4. Boxes, benches and the like close up,** the same way as the cooking screen.
 - [ ] **5. Fishing:** a tackle menu where you see that you have everything you need.
 - [ ] **6. Hunting:** the same and more.
+  - [ ] Sit and lie on all seats and beds. Eat there, and let an hour pass (suggested Dec 29, 2026, not started)
 
 ### [ ] H.32 A phone (Chris, Dec 29, 2026)
 On `main`, about 90%, waiting for Chris to try it. Chris: it "does not call or do anything since nothing works. You can just charge it for photos, and notes and other stuff alike." It looks like the phone in Open Most Days.
@@ -316,6 +319,24 @@ On `main`, about 90%, waiting for Chris to try it. Chris: it "does not call or d
 - **Claude chose, Chris can change it:** you always have it, so it is never in the pack and cannot be lost. It has no light, because the flashlight is free.
 - **Not done:** photographing a note you find, using it while you sit in the truck, a phone for your companion.
 - Code: `game/src/phone/`. The model is made in code, so no bought or downloaded one is needed.
+
+### [ ] H.33 The move tool (suggested Dec 29, 2026, not started)
+- Look at a piece of furniture, hold a key, and it is in your hands with what is in it. Put it down or cancel.
+- Free placing with soft snapping to walls, floors and table tops. Turn 15 degrees a step, 1 with Shift. Nudge 5 cm and 1 cm.
+- Undo and redo, 20 steps, for this and for the building kit.
+- First with the 19 things in `world/furniture.ts`, then the 81 in `world/props.json`.
+- Same things are drawn together. About 300 to a home, and the game shows how much room is left.
+- [ ] Saved, and old saves load
+- [ ] Chris has moved in somewhere
+
+### [ ] H.34 Several saves (suggested Dec 29, 2026, not started)
+- Three playthroughs side by side, each with a photo, its day and its level. The save there is now becomes the first one.
+- Photos, saved designs and the recipe book belong to all of them.
+- [ ] Old saves load
+
+### [ ] H.35 Start situations, your own rules, challenges (suggested Dec 29, 2026, not started). Needs H.34
+- Ten ways to begin, six ways to play and ten challenges: see BEST_SURVIVOR_GAME.md, part 4.
+- The rules are the numbers in `life/level.ts` as sliders, with a short code to share them.
 
 ### [ ] H.23 The two heroes
 - Chris, Dec 28, 2026: you play one of two people, and the other is your companion. More companions come later. The story canon is in `docs/private/`, on his computer only: it has spoilers and this repo is public.
@@ -362,7 +383,8 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
     - The long blocks on Main Street are cut into the 18 shops they really are, with the widths, heights and roofs of the laser survey (`rows.ts`, `concrete.ts`). What they sold is made up (`trades.ts`), and so is every sign (`tools/assets/signs.py`)
     - 13 kinds of shop front, houses in many boards and colors, halls and works (`fronts.ts`, `facade.ts`). Dark, dusty, cracked or boarded windows with a room behind them (`panes.ts`)
     - Rooms are lit by their windows and open doors, and get dark at night (`daylight.ts`, `roomLight.ts`)
-  - [ ] Stage 2: better rooms, real furniture instead of boxes, and many more buildings to go into, in both towns
+  - [ ] Stage 2: better rooms, real furniture instead of boxes, and many more buildings to go into, in both towns. Being built: the 16 shops of Main Street that were shut, each with its own counter, shelves and goods
+  - [ ] **Everything that stands outside (Chris, Dec 29, 2026: "everything in these photos needs major enhancements")** `[claude]`, a team, started Dec 29, 2026, each in its own copy: buildings that sit in the hills instead of on blocks of concrete, better walls, roads, cars, props (tires first) and trees, with one helper watching the speed of all of it
   - [ ] Stage 3: the street comes alive: lamp posts, hydrants, bins, benches, ivy, leaves and weeds
 - **Streets, sidewalks and buildings that fit together** `[codex]` started it, `[claude]` finished it (Dec 29, 2026), waiting for Chris to drive and walk it
   - Streets in both towns are graded: level from side to side and smooth along the way, and never more than about 0.7 m from the surveyed height. The hills beside them stay the real ones.
@@ -479,6 +501,13 @@ Chris's plan from Dec 28, 2026, in full in [GRAPHICS.md](GRAPHICS.md). In this o
 - [ ] Soft dark corners, then real light beams, on High only. Live reflections wait for rain.
 - Do the crowd test (0.3) before this one.
 
+### [ ] G.4 The cheap things that change every picture (suggested Dec 29, 2026, not started)
+- One table for each hour: sun, sky, fog, shade, brightness. Eight good moments, picked by eye.
+- Fog in layers that hides the flat far hills.
+- Glows as stickers for windows, lamps and far lights, all in one or two draws.
+- A soft dark patch under what stands on the ground, merged into one draw.
+- [ ] Measured on both chips, before and after
+
 ## Phase S: Taking over a house
 
 Chris, Dec 28, 2026: walk into a house and take it over, like 7 Days to Die, board up the windows, and later lock it like in Rust. Details and numbers to try are in [QUESTIONS_AND_IDEAS.md](QUESTIONS_AND_IDEAS.md), Part 3. The questions there marked "For Chris" are asked when a step needs them. Much of it is built and waits for Chris: see each step.
@@ -523,6 +552,8 @@ Chris, Dec 28, 2026: walk into a house and take it over, like 7 Days to Die, boa
   - What is in it lies there, true to size: what you are about to find, or what did not fit in your pack.
   - The model was split by `tools/assets/chest_lid.py`, which also gave it an inside. Rules in `world/chest.ts`, tests in `tests/chest.test.ts`, drawing in `world/campsite.ts`.
 - [ ] S.9 Locks like in Rust, together with lock picks (8.1c). They matter most once other players can get in.
+- [ ] S.13 Home feeling (suggested Dec 29, 2026, not started): a room is Bare, Livable, Cozy or Home. Each step makes *rested* and *warm* last longer. A second chair adds nothing. Words, never a bar. Needs H.21 and H.33.
+- [ ] S.14 From ruin to home (suggested Dec 29, 2026, not started): air it, bag the junk, sweep, wash the windows, scrub, mend, paint, move in, first light. The phone lays a before and an after picture side by side. Never needed, no timer. One house first. Goes with 3.0d.
 
 ## Phase 0: Prove it in gray boxes
 
@@ -689,6 +720,7 @@ Still in the yard. Do not start until Phase 0 passes.
 - [ ] 3.5 Nudge, and swap a piece in place
 - [ ] 3.6 Full refund outside an Open House, condition-based siege refunds, and area dismantle; no bypass through swap, undo, nudge or batch actions
 - [ ] 3.7 Save a layout and build it again
+- [ ] 3.8 Share a design (not started): a saved layout (3.7) as a line of text to copy and paste, made from the rows `pack()` already saves. It goes up as marked-out pieces that still cost what they cost.
 
 **Stop and look:** can Chris rebuild a whole hall in one minute?
 
@@ -712,6 +744,9 @@ Still in the yard. Do not start until Phase 0 passes.
 - [ ] 5.6 The map
 - [ ] 5.7 The roadside stand
 - [ ] 5.8 (his body is ready, `people/trader.glb`; not in the game yet. Given to Claude Duet, Dec 29, 2026: the clinic in Concrete, see [DUET_TASKS.md](DUET_TASKS.md)) A hidden trader: a sealed-up shop that is still open, in through the back and a security gate (Chris, Dec 28, 2026). Notes in [WHATS_NEXT.md](WHATS_NEXT.md). **Probably one in each town** (Chris, Dec 29, 2026).
+  - [ ] First version (not started): the clinic in Concrete, 12 kinds of thing really on the shelves, point at one and see two fair swaps, a scale for your own offers, open 7:00 to 19:00, a delivery the morning after a horde, "Not with company" when the dead are after you, cannot be hurt. A test that no round of swaps leaves you with more.
+  - [ ] Then (not started): chalkboard of what he is short of, the hatch and four steps of trust, a drop box for the night, jobs on a corkboard.
+- [ ] 5.9 The river trader in Rockport (not started): has rounds, hides, smoked fish and truck parts, is short of medicine, tins and tools. Crates to carry between the towns in the truck bed. Needs 5.8 and a truck in Rockport.
 
 **Stop and look:** is it worth leaving home?
 
@@ -723,6 +758,7 @@ Still in the yard. Do not start until Phase 0 passes.
 - [ ] 6.4 Two and three directions, marked on the map and in the doormat route preview
 - [ ] 6.5 Host one early; full-clear bonus only, restart the five-night clock
 - [ ] 6.6 The first ten Open Houses, balanced by playing them
+- [ ] 6.7 Things that find you, and a dream to pick (not started): ten small events, one every 6 to 10 minutes at most, and six big projects for when the 23 goals are done.
 
 ## Phase 7: More ways to be a bad host
 
@@ -761,6 +797,7 @@ Still in the yard. Do not start until Phase 0 passes.
   - The shapes are made in code for now, to fit the El Cajon. Rules in `car/parts.ts`, drawing in `car/partsView.ts` and `fitView.ts`, tests in `tests/parts.test.ts`.
 - [ ] 8.6 A tailgate workbench for crafting, in a slot of its own. Not started.
 - [ ] 8.7 The rest of the slots: windows, bed hoist, light bar, spare wheel, sides. Each waits for what it needs (lights, flat tires, fuel).
+- [ ] 8.9 The truck you look after (not started): weight you can see, four grounds you can hear, a load that rattles, a horn, damage you mend by hand. Gas is 6.3.
 
 ### [ ] 8.8 Seeing the truck from outside while you drive
 - **Built Dec 28, 2026, merged:** C swaps between the seat and a camera behind the truck. The mouse looks round it, the wheel zooms, and it drifts back behind you when left alone. From Project Baja's `DriveWorld.jsx`; coming in close when a wall is in the way is new. You sit at the wheel with your hands on it. Hot-wiring is always seen from the seat.
