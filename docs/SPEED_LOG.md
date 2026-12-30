@@ -6,10 +6,11 @@ Every speed test goes in this file, so Chris can see in one table whether a chan
 
 ## When to run it
 
-- Once on `main` as it is, before the next change. Those are the first rows, and everything after is held against them.
-- After every merge into `main`, before the push. The last rows on `main` are the "before", so nothing is measured twice.
+- **The full run:** once on `main` as it is, before the next change. Those are the first rows, and everything after is held against them. Then after any change made for speed, and at the end of a day's work.
+- **The short run:** after every other merge into `main`, before the push. Only Main Street in Concrete, and Main Street with 24 of the dead about, in both ways of drawing. About 5 minutes. If the change is about one place (a road, the woods), add a stop there.
+- The last rows on `main` are the "before", so nothing is measured twice.
 
-## The run
+## The full run
 
 On Chris's laptop, one game tab, nothing else heavy open, 1536 x 776. The same way every time:
 

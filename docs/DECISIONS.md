@@ -37,6 +37,7 @@
 - **Building on the level of the best building games (Dec 30, 2026).** Clean, professional pieces that fit the world, many materials, and a menu that shows them.
 - **The companion is a helper with a head of their own (Dec 30, 2026).** They keep a distance and look out, cover you, fetch a kind of thing and never one certain item, and gather wood and fiber. Many options, but a page that is not cluttered.
 - **You can take most things apart, but not a whole house (Dec 30, 2026).** Furniture, props and what you placed give parts to build with.
+- **Rounder, more modern menus (Dec 30, 2026).** The start and pause menus should feel like today's big games and not boxy. The feel only, nothing copied.
 
 ## Decided by the Forge
 

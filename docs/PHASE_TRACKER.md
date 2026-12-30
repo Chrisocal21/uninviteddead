@@ -12,21 +12,79 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Where it stands:** everything that is finished is on `main` and live. Types, all 915 tests and the build pass. All eight points of Chris's list of Dec 30 (below) are in the game, some with a little left to do, and wait for him to play them.
 
-**While Chris cannot play (his word, Dec 30, 2026)**
+### Today: seven hours, and a game to play tonight (Chris, Dec 30, 2026)
 
-He said yes to this list, so do not wait for him to try the game or to say go.
+**What it is for:** tonight Chris wants to sit down and play: build, run around, shoot the dead, live the loop. No late game. When two things compete, the one he will notice tonight goes first.
 
-1. **Leave out step 1 below and begin with step 2.** Step 1 stays open for him.
-2. **First, bring the six local branches to GitHub,** so they are not only on one laptop. Commit what is loose, then push each one under a plain name: `wip/speed`, `wip/weapon-parts`, `wip/buildings-in-land`, `wip/trees`, `wip/roads`, `wip/cars`. Only `main` goes live, so this does not touch the game. This repo is public: check rule 9 in [RULES.md](RULES.md) on each branch first, and leave out any file that fails it. Pushing one here does not make it ready for `main`.
-3. **Measure the speed and look at the picture around every merge,** and write it in [SPEED_LOG.md](SPEED_LOG.md). The first run is `main` as it is now, before anything else is merged. That file says how, and when a change is too slow to push.
-4. **Find what stops the picture in the first four seconds** after you pick a hero (see "Small faults"). A good job between two branches. Write down the longest stop before and after, on a first visit and on a later one.
-5. **What only Chris can decide stays open.** Put it under "Waiting on Chris" and go on with the next thing. He will send the names for the two heroes: until then Nora and Wes stay as they are.
-6. **Before you stop,** write in the handoff notes what is finished, what is not, and what he should look at first.
+He asked for this list so the work can go on without him. It counts as his go: do not wait for him to try the game or to say yes to a step. Work down it in order, and change the State column with every push, so he can see from anywhere how far it is.
 
-**The next steps, in this order**
+| Step | What | Starts at the latest | State |
+|---|---|---|---|
+| 1 | Make it safe, and measure | 0:00 | waiting |
+| 2 | Speed | 0:30 | waiting |
+| 3 | Weapon parts | 2:00 | waiting |
+| 4 | Roads | 2:45 | waiting |
+| 5 | Buildings that sit in the land | 3:30 | waiting |
+| 6 | The menus: rounder and more modern | 4:30 | waiting |
+| 7 | Play the loop as Chris will, and fix what is wrong | 5:30 | waiting |
+| 8 | Hand it over | 6:30 | waiting |
 
-1. **Chris plays the live site** and says what is wrong. That comes before everything else here. Keep one game tab open, more of them slow each other down. F9 measures the speed, and **Copy result** copies it for the chat.
-2. **Finish what is half done, one thing at a time.** Chris asked for all of it. Speed first. The table says what is missing.
+- **Done early? Go on with the next step.** All eight done? Take "If there is time left", from the top.
+- **Not done in time? Leave it on its `wip/` branch,** write down what is missing, and go on. **Step 7 starts at 5:30 whatever is unfinished.** After that nothing new goes on `main`, only fixes.
+- **`main` can be played after every push.** He may stop the work early. If something on `main` turns out broken and is not fixed within 15 minutes, take it out again.
+- Helpers in their own copies are fine, but nothing else runs during a speed run.
+
+**1. Make it safe, and measure.** Bring the six local branches to GitHub, so they are not only on one laptop. Commit what is loose, then push each under a plain name: `wip/speed`, `wip/weapon-parts`, `wip/buildings-in-land`, `wip/trees`, `wip/roads`, `wip/cars`. Only `main` goes live, so this does not touch the game. This repo is public: check rule 9 in [RULES.md](RULES.md) on each branch first, and leave out any file that fails it. Then the full run in [SPEED_LOG.md](SPEED_LOG.md) on `main` as it is.
+
+**2. Speed.** Chris, after a first look: "it is a little laggy". Finish the second part (`wip/speed`, G.1). Leave the numbers on the strong graphics card open for him. Then find what stops the picture in the first four seconds after you pick a hero, and write down the longest stop before and after, on a first visit and on a later one. Then the full run again.
+
+**3. Weapon parts** (`wip/weapon-parts`, H.1c). Run tests and build on it, and fix the three small faults of the tab. With no part on it, a gun has to look and shoot as it does now.
+
+**4. Roads** (`wip/roads`, M.3). It has never run in the game, so look first: both towns, on foot and in the truck, by day and by night.
+
+**5. Buildings that sit in the land** (`wip/buildings-in-land`, M.3). 8 tests fail. It goes on `main` only when every test passes, every door in both towns can be walked through, and an old save loads with its houses, boards and boxes in place. Otherwise it waits on its branch. This is the one most likely to spoil tonight.
+
+**6. The menus.** Chris: the start menu and the pause menu are "looking a little boxy". He wants them rounder and more like today's big games, with the feel of Red Dead, Grand Theft Auto, Dune and Conan.
+- The feel, not the thing: no layout, icon, font or picture of theirs (see "Reinvent, do not steal" in RULES.md).
+- Start menu and pause menu with all its tabs. Corners are 3 and 4 px nearly everywhere in `game/src/style.css`. Make it one value and larger, and use it everywhere. Fewer boxes inside boxes, more room, one thing that is clearly chosen, soft moves between pages.
+- Keep the logo, the colors, the fonts, the words on the buttons and the approved HUD layout. It still has to work with a mouse, keys and a controller, and be read from a couch.
+- Keep a picture of each page before and after for him. The big redraw in [MENU_LOOK_BRIEF.md](MENU_LOOK_BRIEF.md) comes later.
+
+**7. Play the loop as Chris will.** The built game, a new game on Normal, from the title, with real keys and without the Mods tab unless it says so. Write down every fault, then fix what is broken first, what is annoying second. No new features here.
+- [ ] Title, pick a hero, and you can move. No error in the console, no long stop
+- [ ] Search a house, find the hammer in the house by the old bridge, take a few things apart for planks and nails
+- [ ] Shoot: pistol, shotgun, aim, reload, knife. The dead see you, come, fall, and can be searched. You are not out of rounds in the first hour
+- [ ] Build a small house from what you found: foundation, walls, window, door, roof, then the stairs, which you learn from your first building. Undo, swap a piece, take one down. Your companion builds what you marked out
+- [ ] Move in: bed, lamp, storage box, stove
+- [ ] Eat, drink, light a fire, boil water, cook
+- [ ] Get through a night in it: they go for the open way first, the door and walls hold or break as they should, you can mend them, and morning comes
+- [ ] Die once. You wake up where you should, and your bag is where you fell
+- [ ] Save, close the page, open it again: everything is there. A save from before today loads too
+- [ ] One horde, started from the Mods tab
+- [ ] The same start once more with `?gl&tier=low`, up to the first wall you build
+
+**8. Hand it over.** Tests, build, the full speed run, then look at the live site. Write in the handoff notes, in under 10 lines: what is new, what was left out and why, whether it got faster, and the first three things to try tonight.
+
+**If there is time left, in this order**
+
+1. The small faults below.
+2. Guns that feel better (H.1b): a kick of its own for each, brass and hulls that fall, smoke, better hit marks. In code only.
+3. Gun art, ready for Chris: he says it has to be dealt with at some point. Pictures of both guns in the hand, what looks wrong, and a prompt for each. He makes the models. No Meshy credits.
+4. What is left of last night's list: sitting on seats, a crowbar, planters that grow, saving a design (3.7).
+5. New trees (`wip/trees`, M.2), **on their branch only.** Chris says the woods look great as they are, so new ones do not go on `main` until he has seen both. Fix the thin crowns, the white specks and the green, and take pictures side by side.
+6. Parked cars (`wip/cars`, M.3), on their branch.
+7. Cooking you can watch (H.21, H.30), on a branch of its own.
+
+**Not today:** traps and the maze, power, traders, more houses to go into, more towns, playing together.
+
+**What only Chris can decide stays open.** Put it under "Waiting on Chris" and go on. He will send the names for the two heroes. Until then Nora and Wes stay as they are.
+
+**His first look, Dec 30, 2026:** the trees, the wilderness and the inside of the houses look great. The menus are boxy, the guns need better art at some point, and it is a little laggy. He has not tried the rest.
+
+### After today, in this order
+
+1. **What Chris says after playing.** That comes before everything else. Keep one game tab open, more of them slow each other down. F9 measures the speed, and **Copy result** copies it for the chat.
+2. **What is still half done.** The table says what is missing.
 3. **Then the next big ones:** cooking you can watch (H.21, H.30), the first trader (5.8), and more houses to go into: 12 to 15 in Concrete and 6 to 8 in Rockport (M.3, stage 2).
 
 **Half done, and only on Chris's laptop, not on GitHub**
@@ -42,7 +100,7 @@ He said yes to this list, so do not wait for him to try the game or to say go.
 
 These began about 40 commits ago. For each: bring the newest `main` into it, finish it, check it, look at it in the game, and only then put it on `main`.
 
-**Before anything goes to `main`:** in `game/` run `pnpm test` and `pnpm build`. Then look at it in the game three times: as usual, with `?gl` in the address (browsers without WebGPU), and with `?tier=low`. Then the run in [SPEED_LOG.md](SPEED_LOG.md). A push to `main` is live about a minute later.
+**Before anything goes to `main`:** in `game/` run `pnpm test` and `pnpm build`. Then look at it in the game three times: as usual, with `?gl` in the address (browsers without WebGPU), and with `?tier=low`. Then the short run in [SPEED_LOG.md](SPEED_LOG.md). A push to `main` is live about a minute later.
 
 **Small faults we know of**
 
@@ -259,6 +317,7 @@ Now one of the two heroes (H.23). Everything built here carries over to them.
 ### [ ] H.16 The pause menu with tabs
 - **New look, Dec 30, 2026:** started by Codex, finished by Claude. Your day, goal and vitals in cards with bars on the left, warm highlights, calmer panels, crafting in the same style. The tab says where you are, so the page no longer repeats it. The map and the HUD in play are as they were.
 - Chris, Dec 28, 2026: the pause menu wastes space. Use it, with tabs for the map and so on, like other games have, ready for more later.
+- **Chris, Dec 30, 2026:** the start and pause menus are a little boxy. Rounder and more modern: see "Today" at the top.
 - [ ] Chris has seen it
 - **Built Dec 28, 2026:** your day, task, vitals, Resume and Quit on the left. The rest of the window is tabs: Map, Pack, Companion, Settings, Controls. Q and E or LB and RB change tab. M opens the map from the game.
 - **Map:** the whole square, from the same picture as the round map. Zoom, drag, find me. Shows you, your companion, trucks you have started, your bedrolls and where you wake up. The 3D map of the whole territory is M.6.
