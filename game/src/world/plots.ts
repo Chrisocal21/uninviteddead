@@ -1,6 +1,6 @@
 /** What stands on each building outline: which way it faces, where its door is, how tall it is, and the paving round it. Pure rules, no drawing. */
 import { mulberry32 } from '../land/util/rng';
-import { sdPolygon } from '../land/valley/geom';
+import { atLeast, boxOf, sdPolygon, type Box } from '../land/valley/geom';
 import { alongRoad } from '../land/valley/generate/places';
 import type { Pt, Road, Walk } from '../land/valley/types';
 import type { Building } from './traced';
@@ -30,18 +30,30 @@ const nearest = (x: number, z: number, a: Pt, b: Pt) => {
   const dx = b.x - a.x, dz = b.z - a.z, t = Math.min(1, Math.max(0, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
   return { x: a.x + dx * t, z: a.z + dz * t };
 };
+/** A line in stretches of some points each, with a box round every one: most of them are nowhere near. Kept, since the same roads are asked about thousands of times while the game loads. */
+const STRETCH = 12, stretches = new WeakMap<readonly Pt[], { n: number; all: (Box & { from: number; to: number })[] }>();
+const stretchesOf = (p: readonly Pt[]) => {
+  let made = stretches.get(p);
+  if (!made || made.n !== p.length) { made = { n: p.length, all: [] }; for (let i = 1; i < p.length; i += STRETCH) { const to = Math.min(p.length, i + STRETCH); made.all.push({ ...boxOf(p.slice(i - 1, to)), from: i, to }); } stretches.set(p, made); }
+  return made.all;
+};
 /** Distance to the nearest road edge and its corresponding point on the centreline. */
 export function street(p: Pt, roads: Road[]) {
   let best = { d: Infinity, at: p, road: roads[0] };
-  for (const road of roads) for (let i = 1; i < road.points.length; i++) {
-    const a = road.points[i - 1], b = road.points[i];
-    if (Math.min(a.x, b.x) - p.x > 60 || p.x - Math.max(a.x, b.x) > 60 || Math.min(a.z, b.z) - p.z > 60 || p.z - Math.max(a.z, b.z) > 60) continue;
-    const at = nearest(p.x, p.z, a, b), d = Math.hypot(at.x - p.x, at.z - p.z) - road.half;
-    if (d < best.d) best = { d, at, road };
+  for (const road of roads) for (const s of stretchesOf(road.points)) {
+    const least = atLeast(s, p.x, p.z); if (least > 60 || least - road.half > best.d) continue;
+    for (let i = s.from; i < s.to; i++) {
+      const a = road.points[i - 1], b = road.points[i];
+      if (Math.min(a.x, b.x) - p.x > 60 || p.x - Math.max(a.x, b.x) > 60 || Math.min(a.z, b.z) - p.z > 60 || p.z - Math.max(a.z, b.z) > 60) continue;
+      const at = nearest(p.x, p.z, a, b), d = Math.hypot(at.x - p.x, at.z - p.z) - road.half;
+      if (d < best.d) best = { d, at, road };
+    }
   }
   return best;
 }
-const near = (list: Pt[][], p: Pt, m: number) => list.filter((o) => o.some((q) => Math.abs(q.x - p.x) < m && Math.abs(q.z - p.z) < m));
+const boxes = new WeakMap<Pt[], Box>(), boxFor = (o: Pt[]) => { let b = boxes.get(o); if (!b) boxes.set(o, (b = boxOf(o))); return b; };
+/** Those with a corner within `m`. `reach`: only the ones that can be this close themselves. */
+const near = (list: Pt[][], p: Pt, m: number, reach = m) => list.filter((o) => atLeast(boxFor(o), p.x, p.z) < Math.min(m, reach) && o.some((q) => Math.abs(q.x - p.x) < m && Math.abs(q.z - p.z) < m));
 /** Does one of these outlines stand against this wall, anywhere along it? */
 export function against(s: Side, others: Pt[][]): boolean {
   const n = Math.max(2, Math.ceil(s.L / 1.5)), spots = Array.from({ length: n + 1 }, (_, k) => along(s, s.L * (0.15 + (0.7 * k) / n), 0.8));
@@ -81,7 +93,7 @@ const CORNER = 11;
 /** Where two streets meet, the sidewalk of one runs round the corner into the other's, with its curb. Joins them in place. */
 export function roundCorners(walks: Walk[], roads: Road[], outlines: Pt[][]): void {
   type End = { w: Walk; last: boolean; p: Pt; ux: number; uz: number };
-  const endsOf = (w: Walk): End[] => [false, true].map((last) => { const at = last ? w.points : [...w.points].reverse(), p = at[at.length - 1], a = at[Math.max(0, at.length - 3)], L = Math.hypot(p.x - a.x, p.z - a.z) || 1; return { w, last, p, ux: (p.x - a.x) / L, uz: (p.z - a.z) / L }; });
+  const endsOf = (w: Walk): End[] => [false, true].map((last) => { const n = w.points.length, p = w.points[last ? n - 1 : 0], a = w.points[last ? Math.max(0, n - 3) : Math.min(n - 1, 2)], L = Math.hypot(p.x - a.x, p.z - a.z) || 1; return { w, last, p, ux: (p.x - a.x) / L, uz: (p.z - a.z) / L }; });
   /** The way round from one end to the other, or null: something is in the way, or they do not turn towards each other. */
   const round = (a: End, b: End): Pt[] | null => {
     const dx = b.p.x - a.p.x, dz = b.p.z - a.p.z, far = Math.hypot(dx, dz); if (far > CORNER || far < 0.3) return null;
@@ -91,12 +103,13 @@ export function roundCorners(walks: Walk[], roads: Road[], outlines: Pt[][]): vo
       via = { x: a.p.x + a.ux * s, z: a.p.z + a.uz * s };
     } else if (a.ux * b.ux + a.uz * b.uz > 0 || (a.ux * dx + a.uz * dz) / far < 0.9) return null; // side by side, and not one after the other
     const n = Math.max(3, Math.ceil(far / 0.7)), way = Array.from({ length: n - 1 }, (_, k) => { const t = (k + 1) / n, u = 1 - t; return { x: a.p.x * u * u + via.x * 2 * u * t + b.p.x * t * t, z: a.p.z * u * u + via.z * 2 * u * t + b.p.z * t * t }; });
-    return way.some((p) => street(p, roads).d < SIDEWALK / 2 - 0.12 || near(outlines, p, 42).some((o) => sdPolygon(p, o) < SIDEWALK / 2 - 0.1)) ? null : way;
+    return way.some((p) => street(p, roads).d < SIDEWALK / 2 - 0.12 || near(outlines, p, 42, SIDEWALK / 2).some((o) => sdPolygon(p, o) < SIDEWALK / 2 - 0.1)) ? null : way;
   };
   for (let again = true; again;) {
     again = false; const ends = walks.filter((w) => w.sidewalk).flatMap(endsOf); let best: { a: End; b: End; way: Pt[]; far: number } | null = null;
     for (let i = 0; i < ends.length; i++) for (let j = i + 1; j < ends.length; j++) {
-      const a = ends[i], b = ends[j], far = Math.hypot(a.p.x - b.p.x, a.p.z - b.p.z); if (a.w === b.w || far > (best?.far ?? CORNER)) continue;
+      const a = ends[i], b = ends[j]; if (a.w === b.w || Math.abs(a.p.x - b.p.x) > CORNER || Math.abs(a.p.z - b.p.z) > CORNER) continue;
+      const far = Math.hypot(a.p.x - b.p.x, a.p.z - b.p.z); if (far > (best?.far ?? CORNER)) continue;
       if ((a.last ? 1 : -1) * a.w.curbSide! !== (b.last ? -1 : 1) * b.w.curbSide!) continue; // the curb stays on the street's side
       const way = round(a, b); if (way) best = { a, b, way, far };
     }
@@ -120,7 +133,7 @@ export function paving(plots: Plot[], roads: Road[]): Walk[] {
       const dx = b.x - a.x, dz = b.z - a.z, off = (r.half + SIDEWALK / 2) * k / (Math.hypot(dx, dz) || 1);
       return { x: p.x - dz * off, z: p.z + dx * off };
     });
-    const wanted = spots.map((p) => near(outlines, p, REACH + 40).some((o) => sdPolygon(p, o) < REACH));
+    const wanted = spots.map((p) => near(outlines, p, REACH + 40, REACH).some((o) => sdPolygon(p, o) < REACH));
     for (let i = 0; i < wanted.length;) { // no gaps under 16 m, no scraps under 8 m
       let j = i; while (j < wanted.length && wanted[j] === wanted[i]) j++;
       if (!wanted[i] && i > 0 && j < wanted.length && j - i < 8) wanted.fill(true, i, j);
@@ -129,7 +142,7 @@ export function paving(plots: Plot[], roads: Road[]): Walk[] {
     const otherRoads = roads.filter((o) => o !== r);
     spots.forEach((p, i) => {
       if (wanted[i] && (street(p, otherRoads).d < SIDEWALK / 2 + 0.25 ||
-        near(outlines, p, 42).some((o) => sdPolygon(p, o) < SIDEWALK / 2))) wanted[i] = false;
+        near(outlines, p, 42, SIDEWALK / 2).some((o) => sdPolygon(p, o) < SIDEWALK / 2))) wanted[i] = false;
     });
     for (let i = 0; i < wanted.length;) {
       let j = i; while (j < wanted.length && wanted[j] === wanted[i]) j++;
@@ -153,7 +166,7 @@ export function paving(plots: Plot[], roads: Road[]): Walk[] {
       const n = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) / 0.65));
       const close = near(outlines, from, 85);
       const samples = Array.from({ length: n + 1 }, (_, k) => ({ x: from.x + (to.x - from.x) * k / n, z: from.z + (to.z - from.z) * k / n }));
-      if (samples.some((p, k) => close.some((o) => (o !== outlines[i] || k > 2) && sdPolygon(p, o) < half))) continue;
+      if (samples.some((p, k) => close.some((o) => (o !== outlines[i] || k > 2) && atLeast(boxFor(o), p.x, p.z) < half && sdPolygon(p, o) < half))) continue;
       if (samples.some((p) => street(p, roads).d < -0.2)) continue;
       out.push({ half, points: [from, to], doorstep: q.floor - 0.15 });
       break;

@@ -165,7 +165,7 @@ All numbers are guesses to tune by playing.
 - **T2. Then measure while walking around,** and move one step at most, for next time. Never reload while somebody is playing.
 - **T3. A setting picked by hand always wins**
 - **T4. Do not use the 55 fps rule that is there.** It picks High for anything over 55 fps, even measured on Low. A laptop would jump to High and crawl.
-- **T5. A clear message for people who cannot play,** before the download starts. The game needs WebGPU: Chrome or Edge 113, Safari 26, Firefox 141 on Windows. Phones and tablets have no way to play it yet.
+- **T5. A clear message for people who cannot play,** before the download starts. Since Dec 30, 2026 browsers without WebGPU can play too (GRAPHICS.md, Browsers). Phones and tablets have no way to play it yet.
 
 ---
 

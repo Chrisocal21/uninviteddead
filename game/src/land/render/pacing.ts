@@ -7,15 +7,30 @@ export type PacingOptions = {
   renderer: PixelRatioTarget;
   /** The dynamic resolution floor (the tier's `minScale`). */
   min: number;
-  /** Resolves when the GPU has finished the work submitted so far (WebGPU), or null (WebGL 2). */
+  /** Resolves when the GPU has finished the work submitted so far, or null if there is no way to know. */
   done: (() => Promise<unknown>) | null;
   now?: () => number;
 };
 
-/** The renderer's "GPU finished" signal (WebGPU), or null when there is none (WebGL 2). */
+/** The renderer's "GPU finished" signal, or null when there is none. */
 export function gpuDone(renderer: { backend: unknown }): (() => Promise<unknown>) | null {
-  const device = (renderer.backend as { device?: GPUDevice }).device;
-  return device ? () => device.queue.onSubmittedWorkDone() : null;
+  const { device, gl } = renderer.backend as { device?: GPUDevice; gl?: WebGL2RenderingContext };
+  return device ? () => device.queue.onSubmittedWorkDone() : gl?.fenceSync ? () => fenced(gl) : null;
+}
+/** WebGL 2 tells nobody by itself: a fence goes in behind the frame's work, and we look every few ms whether it has been reached. */
+function fenced(gl: WebGL2RenderingContext): Promise<void> {
+  return new Promise((ok, no) => {
+    const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    if (!fence) return no(new Error('no fence'));
+    gl.flush();
+    const look = () => {
+      const is = gl.clientWaitSync(fence, 0, 0);
+      if (is === gl.TIMEOUT_EXPIRED) return void setTimeout(look, 1);
+      gl.deleteSync(fence);
+      if (is === gl.WAIT_FAILED) no(new Error('the fence was lost')); else ok();
+    };
+    setTimeout(look, 1);
+  });
 }
 
 /**
@@ -23,7 +38,7 @@ export function gpuDone(renderer: { backend: unknown }): (() => Promise<unknown>
  * picture is held at full resolution (a lowered one would flatter the frame rate) and the scaler sits out.
  * The scale only ever changes the pixel ratio, and `resize` only the CSS size, so the two never undo each other.
  *
- * What a frame cost: the shorter of its interval and its working time (from its start to the GPU finishing it; WebGPU only).
+ * What a frame cost: the shorter of its interval and its working time (from its start to the GPU finishing it).
  * The interval alone is capped by the screen (on a 60 Hz screen it never drops below 16.7 ms, so the scaler could never see
  * a light frame and come back to full resolution, and Auto could not tell a fast computer from a capped screen); the working
  * time alone counts the GPU's queue of earlier frames when frames overlap (it read 21 ms at 85 fps).
@@ -63,8 +78,8 @@ export function pacing(o: PacingOptions) {
     /** One live frame, just after its render: `dt` its interval (s), `t0` when its work began (ms, `now`'s clock). */
     frame(dt: number, t0: number) {
       if (!(dt > 0)) return;
-      // WebGL 2 has no GPU-done signal, so it feeds the raw interval: on a screen that caps the frame rate (16.7 ms at
-      // 60 Hz) the frames never read as light, so once lowered the resolution only comes back on faster screens.
+      // without a GPU-done signal it feeds the raw interval: on a screen that caps the frame rate (16.7 ms at 60 Hz) the
+      // frames never read as light, so once lowered the resolution only comes back on faster screens.
       if (!o.done) return feed(dt, dt * 1000);
       const g = generation, handed = now();
       void o.done().then(() => {

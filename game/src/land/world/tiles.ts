@@ -260,7 +260,11 @@ export class VegetationTiles {
   private readonly v2 = new Vector3();
   private readonly box = new Box3();
 
-  constructor(data: ValleyData, models: PlantModelSet, materials: PlantMaterials, private readonly q: WorldQuality) {
+  /** The distances in use: the setting's, or longer ones for a view from high up. */
+  private q: WorldQuality;
+
+  constructor(data: ValleyData, models: PlantModelSet, materials: PlantMaterials, private readonly set: WorldQuality) {
+    const q = this.q = set;
     this.object.name = 'vegetation';
     this.tiles = data.tiles;
     this.seenBy = new Uint8Array(this.tiles.length);
@@ -294,6 +298,15 @@ export class VegetationTiles {
       });
       return { parts, buf: null, reach: model.radius, height: model.height };
     }));
+  }
+
+  /** Trees keep their shape at least this far out (m, from their foot). Returns how far that is now, or null if it is no change. */
+  shapes(least: number): number | null {
+    const midTree = Math.max(this.set.midTree, least);
+    if (midTree === this.q.midTree) return null;
+    this.q = { ...this.set, midTree };
+    this.since = Infinity; this.splitPos.set(Infinity, 0, 0); // at the next update
+    return midTree;
   }
 
   /**

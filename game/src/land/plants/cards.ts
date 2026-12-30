@@ -605,8 +605,11 @@ function toTexture(img: ImageData, srgb: boolean, tile: boolean): DataTexture {
   return t;
 }
 
+/** The kinds with a picture of their own in `public/assets/textures/leaves/`. Name one here when its file goes in: nothing asks for a file that is not there. */
+export const OWN_LEAVES: readonly CardKind[] = [];
 /** Your own atlas at `public/assets/textures/leaves/<kind>.png`, as colour, with height from its brightness (null if absent). */
 async function suppliedCard(kind: CardKind, size: number): Promise<{ color: ImageData; height: ImageData } | null> {
+  if (!OWN_LEAVES.includes(kind)) return null;
   try {
     const res = await fetch(`${import.meta.env.BASE_URL}assets/textures/leaves/${kind}.png`);
     if (!res.ok || !res.headers.get('content-type')?.startsWith('image/')) return null; // the dev server answers missing files with HTML
@@ -624,7 +627,7 @@ async function suppliedCard(kind: CardKind, size: number): Promise<{ color: Imag
 
 /**
  * Textures for card `kind` at `size` px: `color` (sRGB with alpha, for alpha testing) and `height` (linear grey), with mipmaps.
- * Your own `public/assets/textures/leaves/<kind>.png` wins over the painted card. Birch bark repeats; cards clamp.
+ * Your own `public/assets/textures/leaves/<kind>.png` (named in `OWN_LEAVES`) wins over the painted card. Birch bark repeats; cards clamp.
  */
 export async function cardTextures(kind: CardKind, size: number): Promise<{ color: DataTexture; height: DataTexture }> {
   const img = (kind !== 'birchBark' && (await suppliedCard(kind, size))) || paintCard(kind, size);

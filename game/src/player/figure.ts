@@ -11,6 +11,7 @@ import { isGun, type HeldId } from '../gun/rules';
 import { Swings, swingAt, timesOf, wayOf, type Way } from '../gun/swing';
 import type { Prop } from '../gun/props';
 import { PHONE } from './anchors';
+import { Eyes, HEAD, toward } from './eyes';
 import { doing, muchAt, reachAt } from './deeds';
 import { MEALS, lightIn, motion } from './meal';
 import { BLOWS, GLANCE, VAULTS, blowAt, moveFor, type Move, type Shown } from './moves';
@@ -18,7 +19,7 @@ import type { PlayerState } from './state';
 import type { ItemId } from '../loot/loot';
 import { Walker, type Ground } from './walker';
 
-const TALL = 1.8, UP = new THREE.Vector3(0, 1, 0);
+const TALL = 1.8, UP = new THREE.Vector3(0, 1, 0), /** How far a lid turns to shut the eye (rad). */ LID = 0.6;
 type V3 = [number, number, number];
 const BLADE: { right: [V3, V3]; left: [V3, V3] } = { right: [[0.02, 0.045, 0.075], [-0.05, -0.35, -0.94]], left: [[-0.4, 0, 0], [0, 0, -1]] };
 /** In the gun's own frame (it points down -z): each wrist, and which way the hand lies from it. */
@@ -78,6 +79,8 @@ export class Figure {
   private light: THREE.Object3D | null = null; private meal: { id: ItemId | 'phone'; o: THREE.Object3D } | null = null;
   private knuckles: [THREE.Object3D, THREE.Object3D] | null = null; // the first and last finger of the left hand, where they start
   readonly object = new THREE.Group();
+  /** Somewhere in the world they look at while nothing else has their eyes. */ regard: { x: number; y: number; z: number } | null = null;
+  private eyes_: { eyes: Eyes; balls: { o: THREE.Object3D; rest: THREE.Quaternion }[]; lids: { o: THREE.Object3D; rest: THREE.Quaternion }[] } | null = null; private turned = { yaw: 0, pitch: 0 };
   doll: Ragdoll | null = null;
   private rig: Rig; private hold = new THREE.Group(); private guns: Record<HeldId, THREE.Object3D>; private swings = new Swings();
   private sole: { ankle: number; fall: number }; private hips: number;
@@ -89,11 +92,13 @@ export class Figure {
 
   constructor(body: THREE.Object3D, private ground: Ground, guns: Record<HeldId, THREE.Object3D>, scale: number, known: Moves) {
     body.scale.setScalar(scale); body.rotation.y = Math.PI; // the model faces the other way from a walker
-    body.traverse((o) => { if (o instanceof THREE.Mesh) { o.frustumCulled = false; o.castShadow = o.receiveShadow = true; } });
+    let bones: THREE.Skeleton | null = null; // a body in two parts has one set of bones, sent once
+    body.traverse((o) => { if (o instanceof THREE.Mesh) { o.frustumCulled = false; o.castShadow = o.receiveShadow = true; } if (o instanceof THREE.SkinnedMesh) { if (bones && bones.bones.length === o.skeleton.bones.length && bones.bones.every((b, i) => b === o.skeleton.bones[i])) o.skeleton = bones; else bones ??= o.skeleton; } });
     this.object.add(body, this.hold); this.object.rotation.order = 'YXZ'; this.object.name = 'player body';
     this.guns = Object.fromEntries(Object.entries(guns).map(([id, g]) => [id, g.clone()])) as Record<HeldId, THREE.Object3D>;
     for (const g of Object.values(this.guns)) { g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.traverse((o) => { o.frustumCulled = false; if (o instanceof THREE.Mesh) o.castShadow = true; }); this.hold.add(g); }
     this.rig = new Rig(body); body.updateMatrixWorld(true);
+    { const of = (k: string) => ['Left', 'Right'].flatMap((S) => { const o = body.getObjectByName(`mixamorig${S}${k}`); return o ? [{ o, rest: o.quaternion.clone() }] : []; }), balls = of('Eye'); if (balls.length) this.eyes_ = { eyes: new Eyes(), balls, lids: of('Lid') }; }
     const f = this.rig.at('LeftFoot', new THREE.Vector3()), t = this.rig.at('LeftToeBase', new THREE.Vector3());
     this.sole = { ankle: f.y, fall: (f.y - t.y) / Math.hypot(f.x - t.x, f.z - t.z) }; this.toe = t.y; this.hips = this.rig.at('Hips', t).y;
     this.thumb.set(0, 0, 1).applyQuaternion(body.getWorldQuaternion(new THREE.Quaternion())).applyQuaternion(this.rig.bones.RightHand.getWorldQuaternion(new THREE.Quaternion()).invert());
@@ -142,7 +147,23 @@ export class Figure {
     mover.play(dt, 1, move === 'warm' ? at % mover.long(move) : at, true); mover.wear(); const h = mover.hips;
     Hips.position.copy(Hips.parent!.worldToLocal(object.localToWorld(new THREE.Vector3(-h.x * tall, h.y * tall, -h.z * tall)))); object.updateMatrixWorld(true);
     for (const side of ['left', 'right'] as const) for (const { o, loose } of this.fingers[side]) o.quaternion.copy(loose);
-    this.was = null; this.still = 0; this.shown = null; this.share.back = this.share.legs = this.share.left = this.share.right = 1;
+    this.was = null; this.still = 0; this.shown = null; this.share.back = this.share.legs = this.share.left = this.share.right = 1; this.look(dt, null);
+  }
+
+  /** The eyes, and the lids that follow them. `at`: out from the face (rad). */
+  private look(dt: number, at: { yaw: number; pitch: number } | null, asleep = false) {
+    const e = this.eyes_; if (!e) return;
+    const { yaw, pitch, shut } = e.eyes.update(dt, at, asleep), q = new THREE.Quaternion(), turn = new THREE.Euler();
+    for (const { o, rest } of e.balls) o.quaternion.copy(rest).multiply(q.setFromEuler(turn.set(-pitch, yaw, 0, 'YXZ')));
+    const lid = 0.05 - pitch * 0.75; for (const { o, rest } of e.lids) o.quaternion.copy(rest).multiply(q.setFromEuler(turn.set(lid + (LID - lid) * shut, 0, 0)));
+  }
+
+  /** The head goes some of the way to what they look at, the eyes the rest. */
+  private regards(s: PlayerState, side: THREE.Vector3, dt: number) {
+    const { rig, turned } = this, free = !s.aiming && !s.use && !s.deed && s.bash === null && s.climbing === null && s.prone < 0.3 && !s.running, h = rig.at('Head', new THREE.Vector3()), to = free && this.regard ? toward(s.yaw, h.setY(h.y + 0.08), this.regard) : null, k = 1 - Math.exp(-dt * 5);
+    const most = (v: number, m: number) => Math.min(m, Math.max(-m, v)); turned.yaw += (most((to?.yaw ?? 0) * HEAD.yaw, HEAD.most) - turned.yaw) * k; turned.pitch += (most((to?.pitch ?? 0) * HEAD.pitch, HEAD.up) - turned.pitch) * k;
+    if (Math.abs(turned.yaw) + Math.abs(turned.pitch) > 0.004) { const q = new THREE.Quaternion(); rig.fresh('Neck'); rig.turn('Neck', q.setFromAxisAngle(UP, turned.yaw * 0.35)); rig.fresh('Neck', 'Head'); rig.turn('Head', q.setFromAxisAngle(UP, turned.yaw * 0.65)); rig.fresh('Head'); rig.turn('Head', q.setFromAxisAngle(side, -turned.pitch)); rig.fresh('Head'); }
+    this.look(dt, to ? { yaw: to.yaw - turned.yaw, pitch: to.pitch - turned.pitch } : s.pitch ? { yaw: 0, pitch: s.pitch * 0.2 } : null);
   }
 
   update(s: PlayerState, dt: number) {
@@ -150,7 +171,7 @@ export class Figure {
     if (s.down) {
       if (!this.doll) { object.updateMatrixWorld(true); this.doll = letGo(rig, s, { x: this.vx, y: 0, z: this.vz }, this.ground, 0.4); rig.limp(this.doll); this.hold.visible = false; }
       if (!this.doll.still) { this.doll.update(dt); object.updateMatrixWorld(true); rig.drape(); }
-      return;
+      this.look(dt, null, true); return;
     }
     if (s.whole) return this.wholly(s, s.whole, dt);
     if (this.doll) { this.doll = null; this.was = null; }
@@ -221,6 +242,8 @@ export class Figure {
       rig.point(`${S}Foot`, `${S}ToeBase`, v);
       if (clip && mine) { const o = rig.bones[`${S}Foot`], up = o.parent!.getWorldQuaternion(new THREE.Quaternion()); o.quaternion.copy(up.clone().multiply(o.quaternion).slerp(clip.turn[i], mine)).premultiply(up.invert()); mover.toward([`${S}ToeBase`], mine); }
     }
+
+    this.regards(s, side0, dt);
 
     // the gun, and the arms to it
     this.set = near(this.set, (isGun(s.gun) || s.gun === 'hatchet') && s.deed && s.climbing === null ? Math.min(1, doing(s.deed.how).aside * 1.4) : 0, 9);

@@ -1,6 +1,6 @@
 /** Seeded scattering of trees, shrubs and props over the Valley, one 64 m tile at a time. */
 import { hash } from '../util/hash';
-import { sdPolygon } from '../valley/geom';
+import { atLeast, boxOf, sdPolygon } from '../valley/geom';
 import { createNoise2D } from '../valley/generate/noise';
 import { toSegment } from '../valley/generate/places';
 import { mulberry32 } from '../util/rng';
@@ -53,11 +53,15 @@ export function scatterTile(valley: Valley, tx: number, tz: number, seed: number
   const bearing = new Points(), data = new Map<PlantKind, number[]>(), noise = createNoise2D(seed ^ 0x3f17);
   const near = (p: { x: number; z: number }, m: number) => p.x > x0 - m && p.x < x0 + TILE_SIZE + m && p.z > z0 - m && p.z < z0 + TILE_SIZE + m;
   const streets = [...(layout.roads ?? []), ...(layout.walks ?? []).filter((w) => !w.solid)].flatMap((r) => r.points.slice(1).map((b, i) => ({ a: r.points[i], b, half: r.half })))
-    .filter(({ a, b }) => near({ x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }, 12 + Math.hypot(b.x - a.x, b.z - a.z) / 2));
+    .filter(({ a, b }) => near({ x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }, 12 + Math.hypot(b.x - a.x, b.z - a.z) / 2)).map((s) => ({ ...s, box: boxOf([s.a, s.b]) }));
+  const onStreet = (x: number, z: number, m: number) => streets.some((s) => atLeast(s.box, x, z) < s.half + m && toSegment(x, z, s.a, s.b).d < s.half + m);
   const site: SiteInfo = { b: undefined as never, slope: 0, moisture: 0, waterDepth: 0, wet: false, edge: 0, patch: 0, northness: 0, height: 0 };
   // what people planted goes in first, and the wild plants keep clear of it
   const planted = (layout.planted ?? []).filter((p) => p.x >= x0 && p.x < x0 + TILE_SIZE && p.z >= z0 && p.z < z0 + TILE_SIZE && !valley.isWater(p.x, p.z));
-  const yards = (layout.clear ?? []).filter((c) => c.some((p) => p.x > x0 - 200 && p.x < x0 + 264 && p.z > z0 - 200 && p.z < z0 + 264)); // near this tile
+  const yards = (layout.clear ?? []).filter((c) => c.some((p) => p.x > x0 - 200 && p.x < x0 + 264 && p.z > z0 - 200 && p.z < z0 + 264)).map((c) => ({ c, box: boxOf(c) })) // near this tile
+    .filter(({ box: b }) => b.x1 > x0 - 12 && b.x0 < x0 + TILE_SIZE + 12 && b.z1 > z0 - 12 && b.z0 < z0 + TILE_SIZE + 12);
+  const inYard = (x: number, z: number, m: number) => yards.some(({ c, box }) => atLeast(box, x, z) < m && sdPolygon({ x, z }, c) < m);
+  const firs = (layout.evergreen ?? []).map((c) => ({ c, box: boxOf(c) }));
 
   for (const kind of ORDER) {
     const rule = SPECIES[kind].scatter, isTree = TREE_KINDS.includes(kind), big = BEARING.has(kind), evergreen = kind === 'pine' || kind === 'spruce', // firs never turn yellow
@@ -78,14 +82,14 @@ export function scatterTile(valley: Valley, tx: number, tz: number, seed: number
       if (own.near(lx, lz, rule.spacing) || bearing.near(lx, lz, CLEARANCE)) continue;
       // Every rule's suitability is zero in water, so skip the rest of the survey there.
       if (valley.isWater(x, z) || valley.coverAt(x, z) < -0.15) continue; // nor in a tilled field
-      if (yards.some((c) => sdPolygon({ x, z }, c) < (big ? TREE_WALL : SMALL_WALL))) continue; // nor in or against a house
-      if (streets.some((s) => toSegment(x, z, s.a, s.b).d < s.half + (big ? TREE_ROAD : SMALL_ROAD))) continue; // nor on a road
+      if (inYard(x, z, big ? TREE_WALL : SMALL_WALL)) continue; // nor in or against a house
+      if (onStreet(x, z, big ? TREE_ROAD : SMALL_ROAD)) continue; // nor on a road
       const n = valley.normalAt(x, z), b = valley.biomeAt(x, z);
       site.b = b; site.slope = Math.acos(Math.min(1, n.y)) * RAD2DEG; site.moisture = valley.moistureAt(x, z);
       site.waterDepth = valley.waterDepthAt(x, z); site.wet = false;
       site.patch = Math.max(-1, Math.min(1, noise(x / 15, z / 15) + 0.4 * noise(x / 5 + 9, z / 5)));
       site.edge = 4 * b.forest * (1 - b.forest); site.northness = -n.z; site.height = valley.heightAt(x, z);
-      site.fir = valley.firAt(x, z) ?? (layout.evergreen?.some((e) => sdPolygon({ x, z }, e) < 0) ? 1 : 0);
+      site.fir = valley.firAt(x, z) ?? (firs.some(({ c, box }) => atLeast(box, x, z) < 0 && sdPolygon({ x, z }, c) < 0) ? 1 : 0);
       if (roll >= rule.suit(site)) continue;
 
       let yaw = rng() * Math.PI * 2;
@@ -93,7 +97,7 @@ export function scatterTile(valley: Valley, tx: number, tz: number, seed: number
         // on a slope it came to rest across the hill, not poking out of it
         if (n.y < 0.99) yaw = Math.atan2(-n.x, -n.z) + 0.25 * (yaw / Math.PI - 1);
         const c = Math.cos(yaw) * LOG_REACH, s = -Math.sin(yaw) * LOG_REACH, y = valley.heightAt(x, z);
-        if ([-1, -0.5, 0.5, 1].some((k) => Math.abs(valley.heightAt(x + c * k, z + s * k) - y) > 0.8 || yards.some((o) => sdPolygon({ x: x + c * k, z: z + s * k }, o) < 1) || streets.some((o) => toSegment(x + c * k, z + s * k, o.a, o.b).d < o.half + 1))) continue;
+        if ([-1, -0.5, 0.5, 1].some((k) => Math.abs(valley.heightAt(x + c * k, z + s * k) - y) > 0.8 || inYard(x + c * k, z + s * k, 1) || onStreet(x + c * k, z + s * k, 1))) continue;
       }
       const scale = 0.85 + 0.3 * rng();
       const h = Math.hypot(n.x, n.z) || 1, downhill = 0.15 * (1 - n.y) / h;

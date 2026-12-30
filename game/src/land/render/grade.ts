@@ -5,14 +5,17 @@ export type RGB = [number, number, number];
 /**
  * A colour grade, applied to the display-referred picture after tone mapping: white balance (`warmth` warms red over blue,
  * `tint` lifts green), lift/gamma/gain per channel, contrast about 0.45, saturation plus vibrance (which saturates the dull
- * colours more than the vivid ones) and a vignette.
+ * colours more than the vivid ones), and a vignette. `cool`: how much of its colour everything keeps that is not red or
+ * orange (1: all of it), so blood, brick, fire and skin stand out from grass, trees and sky. Uninvited Dead.
  */
-export type Grade = { warmth: number; tint: number; lift: RGB; gamma: RGB; gain: RGB; contrast: number; saturation: number; vibrance: number; vignette: number };
+export type Grade = { warmth: number; tint: number; lift: RGB; gamma: RGB; gain: RGB; contrast: number; saturation: number; vibrance: number; cool: number; vignette: number };
 
 /** The grade that changes nothing. */
-export const NEUTRAL_GRADE: Grade = { warmth: 0, tint: 0, lift: [0, 0, 0], gamma: [1, 1, 1], gain: [1, 1, 1], contrast: 1, saturation: 1, vibrance: 0, vignette: 0 };
+export const NEUTRAL_GRADE: Grade = { warmth: 0, tint: 0, lift: [0, 0, 0], gamma: [1, 1, 1], gain: [1, 1, 1], contrast: 1, saturation: 1, vibrance: 0, cool: 1, vignette: 0 };
 
 const LUMA: RGB = [0.2126, 0.7152, 0.0722];
+/** How soon a colour counts as warm: red this much (1 / WARM) over the other two is as warm as it gets. */
+const WARM = 6;
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -29,7 +32,8 @@ export function gradeCPU(c: RGB, g: Grade, uv: [number, number] = [0.5, 0.5]): R
   }) as RGB;
   const y = o[0] * LUMA[0] + o[1] * LUMA[1] + o[2] * LUMA[2];
   const sat = Math.max(...o) - Math.min(...o);
-  const k = g.saturation + g.vibrance * (1 - sat);
+  const warm = Math.min(1, Math.max(0, (o[0] - Math.max(o[1], o[2])) * WARM));
+  const k = (g.saturation + g.vibrance * (1 - sat)) * (g.cool + (1 - g.cool) * warm);
   const v = 1 - g.vignette * smooth(0.35, 1, 1.4142 * Math.hypot(uv[0] - 0.5, uv[1] - 0.5));
   o = o.map((x) => Math.min(1, Math.max(0, (y + (x - y) * k) * v))) as RGB;
   return o;
@@ -38,13 +42,13 @@ export function gradeCPU(c: RGB, g: Grade, uv: [number, number] = [0.5, 0.5]): R
 /** The grade's uniforms (one set per pipeline; `setGrade` changes them without rebuilding anything). */
 type F = UniformNode<'float', number>;
 type V = UniformNode<'vec3', Vector3>;
-export type GradeUniforms = { warmth: F; tint: F; lift: V; gamma: V; gain: V; contrast: F; saturation: F; vibrance: F; vignette: F };
+export type GradeUniforms = { warmth: F; tint: F; lift: V; gamma: V; gain: V; contrast: F; saturation: F; vibrance: F; cool: F; vignette: F };
 
 /** The grade as uniforms. */
 export function gradeUniforms(g: Grade = NEUTRAL_GRADE): GradeUniforms {
   const u: GradeUniforms = {
     warmth: uniform(0), tint: uniform(0), lift: uniform(new Vector3()), gamma: uniform(new Vector3(1, 1, 1)), gain: uniform(new Vector3(1, 1, 1)),
-    contrast: uniform(1), saturation: uniform(1), vibrance: uniform(0), vignette: uniform(0),
+    contrast: uniform(1), saturation: uniform(1), vibrance: uniform(0), cool: uniform(1), vignette: uniform(0),
   };
   setGrade(u, g);
   return u;
@@ -60,6 +64,7 @@ export function setGrade(u: GradeUniforms, g: Grade): void {
   u.contrast.value = g.contrast;
   u.saturation.value = g.saturation;
   u.vibrance.value = g.vibrance;
+  u.cool.value = g.cool;
   u.vignette.value = g.vignette;
 }
 
@@ -73,7 +78,8 @@ export function gradeNode(color: Node, u: GradeUniforms): Node {
     c.assign(c.sub(0.45).mul(u.contrast).add(0.45));
     const y = dot(c, vec3(...LUMA)).toVar();
     const sat = max(c.r, max(c.g, c.b)).sub(min(c.r, min(c.g, c.b)));
-    const k = u.saturation.add(u.vibrance.mul(float(1).sub(sat)));
+    const warm = clamp(c.r.sub(max(c.g, c.b)).mul(WARM), 0, 1);
+    const k = u.saturation.add(u.vibrance.mul(float(1).sub(sat))).mul(mix(u.cool, 1, warm));
     c.assign(mix(vec3(y), c, k));
     c.mulAssign(float(1).sub(u.vignette.mul(smoothstep(0.35, 1, screenUV.sub(0.5).length().mul(1.4142)))));
     return vec4(clamp(c, 0, 1), src.a);
@@ -96,6 +102,7 @@ export function easeGrade(g: Grade, to: Grade, dt: number, tau: number): void {
   g.contrast += (to.contrast - g.contrast) * k;
   g.saturation += (to.saturation - g.saturation) * k;
   g.vibrance += (to.vibrance - g.vibrance) * k;
+  g.cool += (to.cool - g.cool) * k;
   g.vignette += (to.vignette - g.vignette) * k;
 }
 
@@ -115,6 +122,7 @@ export function mixGradeInto(out: Grade, a: Grade, b: Grade, t: number): Grade {
   out.contrast = a.contrast * s + b.contrast * t;
   out.saturation = a.saturation * s + b.saturation * t;
   out.vibrance = a.vibrance * s + b.vibrance * t;
+  out.cool = a.cool * s + b.cool * t;
   out.vignette = a.vignette * s + b.vignette * t;
   return out;
 }

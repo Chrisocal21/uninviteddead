@@ -4,7 +4,7 @@
 
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
-**Updated:** Dec 29, 2026
+**Updated:** Dec 30, 2026
 **Now:** how the whole place looks (M.3), with a team of helpers, each in its own copy: speed, buildings and how they sit in the land, roads, cars, props, trees (M.2), weapons (H.1b) and parts for them (H.1c). Nothing goes live before it is checked and looked at in the game. The list and rules for more models are in [MESHY_LIST.md](MESHY_LIST.md) and [ASSET_ANCHORS.md](ASSET_ANCHORS.md).
 **Next:** more rooms and real furniture (M.3, stage 2). Later the cooking screen itself: the camera goes down to the fire, the food browns as you watch, and you take it off in time. Then the recipe book page, the buffs, and pages found in kitchens. The pot, tripod, grate, pan and bowl are already in `game/public/assets/props` and `items`.
 **Waiting on Chris:** names for the two heroes (H.23). His traced buildings (M.7). How the graphics (G.1) and the controller (H.13) do on his gaming PC. How Easy and Hard feel (S.10). Whether the dead should notice your lights. Whether the revolver and target pistol become real guns. Whether finished branches can be deleted.
@@ -32,6 +32,21 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 These are estimates of what is built, not of what Chris has approved. Phases 1, 2, 5, 6 and 9 count parts that were built early under H and M: guns, zombies, the land, stragglers, the loading bar and the live site. Update this table with every task.
 
 **Tick a box only when it works in the game and Chris has seen it.** Phase 0 and 1 are written out in full. Later phases get written out when we reach them.
+
+## Chris's list, Dec 30, 2026 (his order, comes before everything below)
+
+| Done | Step | What it is |
+|---|---|---|
+| 100% | 1. Small things | Found by playing from the title to Rockport: a real flame, berries the right size, a small light at the road out of town, wood counts toward the goal you have, the menu steps aside when you make a fire or a box, no news told twice, a line out of the flyover photo |
+| 100% | 2. The pause menu | H.16. Codex started it, Claude finished it |
+| 100% | 3. Nora's new head | Chris's own head on her body, with her glasses, earrings and loose strands. She blinks, and looks at you when you are near (H.23) |
+| 80% | 4. Playable for everybody | "Not everyone's computers are the same and not everyone's browser is the same." Every browser on a computer can play now, also without WebGPU, and there is a Compatibility mode in Settings (G.1). Loading is about 40% shorter. Still to do: the rest of the speed work |
+| 100% | 5. Colors of a world after an outbreak | "Make this place less bright": low cloud and smoke, haze between the trees, duller greens and blues while blood, brick, fire and skin keep their color, darker nights. The sky drifts between closed and broken cloud from day to day |
+| 45% | 6. Building | "Take ideas from the best building games", pieces that look clean and fit the world, a build menu that shows the materials (H.30) |
+| 50% | 7. The companion | Smarter, more to ask of them, less clutter. Keep watch and cover you, fetch by kind (things to build with, food and water), wood and fiber for you (H.14, H.27) |
+| 30% | 8. Take things apart | Props and what you placed, for parts. Not whole houses |
+
+- [ ] Chris has seen each of them
 
 ## Phase H: Handling and movement (top of the list)
 
@@ -193,6 +208,7 @@ Now one of the two heroes (H.23). Everything built here carries over to them.
 - Chris, Dec 28, 2026: put a marker on the map, they drive you there and back, and you shoot out of the window. Not started. Needs the map (M.6) for the marker. Plan in [WHATS_NEXT.md](WHATS_NEXT.md).
 
 ### [ ] H.16 The pause menu with tabs
+- **New look, Dec 30, 2026:** started by Codex, finished by Claude. Your day, goal and vitals in cards with bars on the left, warm highlights, calmer panels, crafting in the same style. The tab says where you are, so the page no longer repeats it. The map and the HUD in play are as they were.
 - Chris, Dec 28, 2026: the pause menu wastes space. Use it, with tabs for the map and so on, like other games have, ready for more later.
 - [ ] Chris has seen it
 - **Built Dec 28, 2026:** your day, task, vitals, Resume and Quit on the left. The rest of the window is tabs: Map, Pack, Companion, Settings, Controls. Q and E or LB and RB change tab. M opens the map from the game.
@@ -342,7 +358,7 @@ On `main`, about 90%, waiting for Chris to try it. Chris: it "does not call or d
 - Chris, Dec 28, 2026: you play one of two people, and the other is your companion. More companions come later. The story canon is in `docs/private/`, on his computer only: it has spoilers and this repo is public.
 - [ ] Chris has seen it
 - **Built Dec 28, 2026:** "Who are you?" before a new game, with a picture of each. The other one is with you from the start and follows you. Kept in the save; old saves go on with Wes along. Both bodies are Chris's own (Meshy, V4), made smaller: 14 and 16 thousand triangles, 0.9 MB each. The game moves them itself, so the walking and running clips he sent are not used.
-- [ ] **Nora looks like her mock-up.** Set aside (Chris, Dec 30, 2026: "dont worry about the character"). The shape of the model is good; the eyes, glasses, hair and paint are not. The way there is a new head only: the prompt is in [MESHY_LIST.md](MESHY_LIST.md). She stays our own character
+- [ ] **Nora looks like her mock-up.** Built Dec 30, 2026 from the new head Chris made (5.8 million triangles, made into 10 thousand with the color and fine shape kept). Glasses, earrings and strands as in her drawing. Real eyeballs and lids: she blinks, her eyes never stay quite still, and head and eyes turn to you within 6.5 m, or to what she is after. The ten steps are in `tools/assets/nora/`. She is our own character
 - [ ] Names. **Nora and Wes are stand-ins.** One line each in `game/src/friend/duo.ts`.
 - [ ] He or she in what the game says. It says "they" now.
 - [ ] Your own sleeves in first person match who you play. They are the same red plaid for both now.
@@ -487,7 +503,8 @@ Chris's plan from Dec 28, 2026, in full in [GRAPHICS.md](GRAPHICS.md). In this o
 ### [ ] G.1 The game tunes itself
 - [ ] Chris has seen it: his laptop starts on Low and the gaming PC on High, without him touching anything
 - **Built Dec 28, 2026:** Auto is the first choice in Settings: a first guess from the graphics chip, then 30 seconds measured while you walk outdoors, one step at most, for next time. A setting picked by hand always wins. Once it had to step down it never goes up again. The pause menu says when it changes.
-- Phones, tablets and old browsers get a message that names what they need, before the game downloads. F9 says the setting, who picked it, and the chip.
+- Phones, tablets and very old browsers get a message that names what they need, before the game downloads. F9 says the setting, who picked it, and the chip.
+- **Dec 30, 2026:** browsers without WebGPU play it with WebGL 2, the older way of drawing. Auto measures there too. Compatibility mode in Settings takes that way on purpose. See GRAPHICS.md, Browsers.
 - **Measured by Claude in a hidden Chrome on the laptop:** it picked Low and stayed there after a full walk. Told it had a gaming card, it started on High, read about 12 fps, and chose Medium for next time.
 - **Not tried:** a real gaming PC, a Mac, Safari or Firefox.
 - Rules in `tune/rules.ts`, tests in `tests/tune.test.ts`.

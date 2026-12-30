@@ -10,17 +10,29 @@ export function pointInPolygon(p: Pt, poly: Pt[]): boolean {
   return inside;
 }
 
-export function distToSegment(p: Pt, a: Pt, b: Pt): number {
+/** The square of the distance to a stretch of line. (`Math.hypot` is many times slower than a square root, and this is asked millions of times while the game loads.) */
+export function toSegment2(x: number, z: number, a: Pt, b: Pt): number {
   const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz;
-  const t = l2 < 1e-12 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / l2));
-  return Math.hypot(p.x - (a.x + t * dx), p.z - (a.z + t * dz));
+  const t = l2 < 1e-12 ? 0 : Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2)), ex = x - (a.x + t * dx), ez = z - (a.z + t * dz);
+  return ex * ex + ez * ez;
 }
+export const distToSegment = (p: Pt, a: Pt, b: Pt): number => Math.sqrt(toSegment2(p.x, p.z, a, b));
+
+/** A box round some points. */
+export type Box = { x0: number; x1: number; z0: number; z1: number };
+export function boxOf(points: readonly Pt[]): Box {
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (const { x, z } of points) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+  return { x0, x1, z0, z1 };
+}
+/** Nothing in the box is nearer to this spot than so many metres. Ask this first: it is far cheaper than the distance to what is in it. */
+export const atLeast = (b: Box, x: number, z: number): number => Math.max(b.x0 - x, x - b.x1, b.z0 - z, z - b.z1) - 1e-6;
 
 /** Signed distance to a polygon's edge: negative inside, positive outside. */
 export function sdPolygon(p: Pt, poly: Pt[]): number {
   let d = Infinity;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) d = Math.min(d, distToSegment(p, poly[j], poly[i]));
-  return pointInPolygon(p, poly) ? -d : d;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) d = Math.min(d, toSegment2(p.x, p.z, poly[j], poly[i]));
+  return pointInPolygon(p, poly) ? -Math.sqrt(d) : Math.sqrt(d);
 }
 
 /** Uniform Catmull-Rom point at `u` (0 … n-1: integers are the control points). Ends are duplicated. */
