@@ -12,7 +12,7 @@ const plaster = (r: number, g: number, b: number, rough = 0.9) => look('plain', 
 const WHITE = painted(0.52, 0.49, 0.42), WOOD = look('panel', 1.15), DARK = look('panel', 0.6), TILES = look('ceiling', 0.82, 0.8, 0.74), OPEN: [Look, number] = [look('wood', 1.1, 0.95, 0.75), 0.62], BOARDS = look('wood', 0.9, 0.82, 0.7);
 const FIXED: Partial<Record<Finish, Done>> = {
   store: { floor: look('lino', 1.05), wall: plaster(0.66, 0.6, 0.46), low: look('boards', 0.42, 0.5, 0.42), dado: 1.05, rail: WHITE, skirt: DARK, ceiling: TILES, under: 'lath' },
-  hardware: { floor: look('planks', 0.95, 0.84, 0.7), wall: look('boards', 0.84, 0.8, 0.66), skirt: DARK, ceiling: look('boards', 0.7, 0.68, 0.6), cornice: WHITE },
+  hardware: { floor: look('planks', 1.25, 0.98, 0.7), wall: look('boards', 0.84, 0.8, 0.66), skirt: DARK, ceiling: look('boards', 0.7, 0.68, 0.6), cornice: WHITE },
   sports: { floor: look('floor', 1.15), wall: plaster(0.6, 0.56, 0.45), low: look('panel', 1.25), dado: 1.25, rail: WOOD, skirt: DARK, ceiling: TILES, under: 'lath' },
   bakery: { floor: look('checker', 1.05), wall: plaster(0.78, 0.6, 0.44), low: look('tile', 0.95, 0.94, 0.88, 0.35), dado: 1.45, rail: look('tile', 0.3, 0.12, 0.1, 0.35), skirt: look('tile', 0.3, 0.12, 0.1, 0.35), cornice: WHITE, ceiling: plaster(0.74, 0.72, 0.66), under: 'lath' },
   barber: { floor: look('checker', 1.15), wall: plaster(0.76, 0.74, 0.6), low: look('tile', 0.5, 0.74, 0.66, 0.35), dado: 1.3, rail: look('tile', 0.1, 0.12, 0.12, 0.35), skirt: look('tile', 0.1, 0.12, 0.12, 0.35), cornice: WHITE, ceiling: plaster(0.72, 0.71, 0.66), under: 'lath' },
@@ -26,7 +26,7 @@ const FIXED: Partial<Record<Finish, Done>> = {
   books: { floor: look('floor', 1.05), wall: look('paper1', 1.15), low: look('panel', 1.05), dado: 0.95, rail: WOOD, skirt: DARK, cornice: WOOD, ceiling: plaster(0.72, 0.69, 0.6), under: 'brick' },
   grocery: { floor: look('tile', 0.72, 0.7, 0.6, 0.5), wall: plaster(0.76, 0.76, 0.66), low: painted(0.12, 0.26, 0.19), dado: 1.1, rail: WHITE, skirt: DARK, ceiling: TILES, under: 'block' },
   garage: { floor: look('concrete', 0.95, 0.94, 0.9), wall: look('block', 0.74, 0.72, 0.64), low: look('block', 0.24, 0.34, 0.4), dado: 1.25, rail: look('block', 0.7, 0.56, 0.12), skirt: look('concrete', 0.5), ceiling: look('seam', 0.5, 0.5, 0.48), beams: [look('steel', 0.3, 0.16, 0.12, 0.6), 2.6] },
-  feed: { floor: look('planks', 1.05, 0.95, 0.8), wall: look('planks', 1.5, 1.4, 1.25), skirt: DARK, ceiling: look('wood', 1.3, 1.15, 0.95), beams: [look('wood', 1.05, 0.9, 0.7), 1.25] },
+  feed: { floor: look('planks', 1.3, 1.05, 0.78), wall: look('planks', 1.5, 1.4, 1.25), skirt: DARK, ceiling: look('wood', 1.3, 1.15, 0.95), beams: [look('wood', 1.05, 0.9, 0.7), 1.25] },
   laundry: { floor: look('lino', 1.15), wall: plaster(0.8, 0.74, 0.46), low: look('tile', 0.6, 0.78, 0.8, 0.35), dado: 1.3, rail: look('tile', 0.16, 0.3, 0.36, 0.35), skirt: look('tile', 0.16, 0.3, 0.36, 0.35), ceiling: TILES, under: 'block' },
   florist: { floor: look('tile', 0.5, 0.29, 0.2, 0.6), wall: look('boards', 0.68, 0.8, 0.66), skirt: WHITE, cornice: WHITE, ceiling: look('boards', 0.9, 0.89, 0.82) },
   diner: { floor: look('checker', 1.1), wall: plaster(0.74, 0.54, 0.38), low: look('tile', 0.82, 0.8, 0.72, 0.35), dado: 1.1, rail: look('tile', 0.4, 0.08, 0.06, 0.35), skirt: look('tile', 0.4, 0.08, 0.06, 0.35), ceiling: TILES, under: 'lath' },

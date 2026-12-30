@@ -7,8 +7,8 @@ import type { Shapes } from './things';
 
 /** How far off (m) the big things in a building show, and the small ones. It is put together from `MAKE`, and thrown away beyond `DROP`. */
 const BIG = 48, SMALL = 28, MAKE = 62, DROP = 130;
-/** How much of a frame that may take (ms). */
-const SLICE = 2;
+/** How much of a frame that may take (ms): from far off, and right in front of it. */
+const SLICE = 2, HURRY = 7, CLOSE = 14;
 type Room = { s: Inside; seed: number; far: number; making: { shell: Kit; trim: Kit; work: Generator<void> } | null; done: { big: Mesh | null; small: Mesh | null } | null };
 export type Rooms = { object: Group; /** Puts together everything near this spot at once. */ fill(at: { x: number; z: number }): void; update(at: { x: number; z: number }): void };
 
@@ -32,7 +32,7 @@ export function createRooms(all: { s: Inside; seed: number }[], worn: Material, 
         if (r.far > DROP) { r.making = null; if (r.done) { for (const m of [r.done.big, r.done.small]) if (m) { object.remove(m); m.geometry.dispose(); } r.done = null; } }
         else if (!r.done && r.far < MAKE && (!next || r.far < next.far)) next = r;
       }
-      if (next) work(next, performance.now() + SLICE); show();
+      if (next) work(next, performance.now() + (next.far < CLOSE ? HURRY : SLICE)); show();
     },
   };
 }

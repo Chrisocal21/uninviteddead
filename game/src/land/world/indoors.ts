@@ -85,9 +85,9 @@ export function createIndoors(renderer: WebGPURenderer, grid: readonly [number, 
     put(slot, { a, ux, uz, W, D, floor, ceiling }, cells) { data.set(cells, slot * size); boxes[slot * 2].set(a.x, a.z, ux, uz); boxes[slot * 2 + 1].set(W, D, floor, ceiling); map.needsUpdate = true; },
     clear(slot) { boxes[slot * 2 + 1].set(-9, -9, 0, 0); },
     light({ sky: s, hemi, env, sun: k, stars }) {
-      const lum = (c: Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; tint.copy(s).multiplyScalar(hemi + env * 2.2); const l = lum(tint), plain = 0.72 - 0.35 * stars;
+      const lum = (c: Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; tint.copy(s).multiplyScalar(hemi + env * 2.2); const l = lum(tint), plain = 0.86 - 0.46 * stars;
       // walls and floors have taken most of the blue out of it by the time it is all over the room
-      sky.value.setRGB(tint.r + (l * 1.07 - tint.r) * plain, tint.g + (l - tint.g) * plain, tint.b + (l * 0.84 - tint.b) * plain);
+      sky.value.setRGB(tint.r + (l * 1.09 - tint.r) * plain, tint.g + (l - tint.g) * plain, tint.b + (l * 0.8 - tint.b) * plain);
       const w = lum(k) || 1; sun.value.setRGB((k.r / w) * l * 1.12, (k.g / w) * l * 0.98, (k.b / w) * l * 0.7);
     },
   };
