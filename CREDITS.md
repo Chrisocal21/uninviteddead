@@ -99,6 +99,8 @@ No raw pack or derived editable model was introduced into runtime. The gallery i
 
 The valley map (`game/public/assets/map/region.webp`, `region.dat`, `near.webp`), made Dec 28, 2026 by `tools/map/region.py`: land from the USGS 3D Elevation Program, the river from USGS 3DHP, highways from US Census TIGER. All public domain.
 
+The six towns compared when the place was picked (`docs/map/pnw_candidates.jpg`), made Dec 28, 2026: land from the USGS 3D Elevation Program, roads from US Census TIGER. Both public domain.
+
 The SR 20 travel flyover (`tools/map/drive.py`, `game/public/assets/map/sr20.webp`, `game/src/travel/sr20.json`) follows U.S. Census TIGER/Line highway centerlines over USDA NAIP aerial photography, served by the Microsoft Planetary Computer with a USGS National Map fallback. Both datasets are public domain.
 
 Rockport (`game/public/assets/map/rockport/`, `game/src/world/rockport.json`), made Dec 29, 2026 by `tools/map/fetch.py` and `bake.py`: land from the USGS 3D Elevation Program, rivers from USGS 3DHP, woods from USGS/USDA NAIP aerial photos, all public domain. Streets traced by hand from those. Building outlines from FEMA and Oak Ridge National Laboratory, USA Structures, CC BY 4.0, simplified.
