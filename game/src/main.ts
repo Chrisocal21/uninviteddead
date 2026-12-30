@@ -1052,8 +1052,8 @@ async function main() {
     const d: Down = { x: t.x, y, z: t.z, r: t.r, dir, high: got.height, t: 0, flat, logs: logsIn(t.r, got.height), branches: 4, object: got.object!, landed: false }; felling.lay(d); downed_.push(d); felling.update(downed_);
     stumps.push({ x: t.x, y, z: t.z, r: t.r }); felling.stumps(stumps); sounds.crack(1); setTimeout(() => sounds.crack(0.7), 420); return d;
   };
-  /** The one lying next to you. */
-  const trunkBy = () => downed_.find((d) => d.landed && under(d, d.dir, Math.min(d.high, 22), player, 1.7) && Math.abs(player.y - valley.heightAt(player.x, player.z)) < 1.2) ?? null;
+  /** The one lying next to you, also from behind its stump, where you stood to cut it. */
+  const trunkBy = () => downed_.find((d) => d.landed && under(d, d.dir, Math.min(d.high, 22), player, 1.7, -1.6) && Math.abs(player.y - valley.heightAt(player.x, player.z)) < 1.2) ?? null;
   const cutUp = (d: Down) => {
     const logs = d.logs - pack.add({ id: 'log', n: d.logs }), more = d.branches ? d.branches - pack.add({ id: 'branch', n: d.branches }) : 0; d.logs -= logs; d.branches -= more; sounds.crack(0.5);
     if (!logs && !more) return say2('Your pack is full'); if (!d.logs) takeDown(d);
