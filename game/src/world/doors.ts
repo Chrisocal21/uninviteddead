@@ -56,6 +56,15 @@ export function doorBy(all: Door[], eye: Person, look: { x: number; y: number; z
   }
   return best;
 }
+/** The open door you look out or in through, from a step or two away: you can shut it without looking for the leaf first. */
+export function throughBy(all: Door[], eye: Person, look: { x: number; y: number; z: number }): Door | null {
+  return all.find((o) => {
+    if (o.broken || !o.open || Math.abs(eye.y - o.s.floor - 1.2) > 1.6) return false;
+    const p = o.s.into(eye.x, eye.z), q = o.s.into(eye.x + look.x, eye.z + look.z), [d0, d1] = band(o), off = (d0 + d1) / 2 - p.d, t = off / (q.d - p.d);
+    if (Math.abs(off) < 0.45 || Math.abs(off) > 2.4 || !(t > 0 && t < 3)) return false;
+    const x = p.x + (q.x - p.x) * t, y = eye.y - o.s.floor + look.y * t; return x > o.hole.from && x < o.hole.to && y > 0 && y < o.hole.y1;
+  }) ?? null;
+}
 /** Is somebody standing in the doorway? */
 export const inDoorway = (o: Door, p: Person, r = 0.32) => { const { x, d } = o.s.into(p.x, p.z), [d0, d1] = band(o); return Math.abs(p.y - o.s.floor) < 1.5 && x > o.hole.from - r && x < o.hole.to + r && d > d0 - r && d < d1 + r; };
 /** How far out from the middle of the doorway somebody is: above 0 outdoors, below 0 indoors. */

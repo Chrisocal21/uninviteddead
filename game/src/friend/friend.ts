@@ -208,8 +208,8 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
           to = d < 11 ? toDoor(truck.car, walker) : you;
         }
         // the wall of a house between you is not beside you: in by a door, or before the last board went up
-        parted = !to && !job && !mind.after && !truck && !mind.trip && mind.order === 'follow' && !you.down && d < 9 && Math.abs(you.eye.y - walker.eyeY) < 1.3 && !o.route.clear(walker, you) && !o.route.step(walker) ? parted + dt : Math.min(0, parted + dt);
-        if (parted > 1) { to = you; if (parted > 2.5 && !o.doorTo(walker, you) && !o.open(you.eye, eye())) { trek = true; shutOut = 0; figure.object.visible = false; return; } }
+        parted = !job && !mind.after && !truck && !mind.trip && mind.order === 'follow' && !you.down && d < 9 && Math.abs(you.eye.y - walker.eyeY) < 1.3 && !o.route.clear(walker, you) && !o.route.step(walker) ? parted + dt : Math.min(0, parted + dt);
+        if (parted > 1) { to = you; const inView = -(walker.x - you.x) * Math.sin(you.yaw) - (walker.z - you.z) * Math.cos(you.yaw) > 0.3 * d; if (parted > 2.5 && !o.doorTo(walker, you) && !(inView && o.open(you.eye, eye()))) { trek = true; shutOut = 0; figure.object.visible = false; return; } }
         if (to && (!job || comes) && !(riding && d < 11) && !o.route.clear(walker, to) && !mind.after) {
           const step = o.route.step(walker), way = step ? null : o.doorTo(walker, to);
           if (way && gap(way.at) < 0.45 && way.swing(true)) behind = way;

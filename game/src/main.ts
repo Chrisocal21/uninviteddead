@@ -97,7 +97,7 @@ import { climbs } from './world/climbs';
 import { closures } from './world/closures';
 import { closedSigns } from './world/closuresView';
 import { roadblock } from './world/roadblock';
-import { between, before, doorBy, doorsOf, inDoorway, outOf, slabOf, type Door } from './world/doors';
+import { between, before, doorBy, doorsOf, inDoorway, outOf, slabOf, throughBy, type Door } from './world/doors';
 import { createDoors } from './world/doorsView';
 import { createMapModel } from './menu/model';
 import { createRoomLight, letsIn } from './world/roomLight';
@@ -490,7 +490,7 @@ async function main() {
   /** The door or window you are looking at from near enough. */
   const atWay = (): Offer | null => {
     if (ride || fitting || fly || down || asleep || horde.fallen(player, 1.7) || spot()) return null;
-    camera.getWorldDirection(ahead); const eye = { x: player.x, y: player.eyeY, z: player.z }, o = doorBy(doors, eye, ahead), w = o ? ways.find((k) => k.door === o)! : wayBy(ways, eye, ahead);
+    camera.getWorldDirection(ahead); const eye = { x: player.x, y: player.eyeY, z: player.z }, through = carry ? null : throughBy(doors, eye, ahead), o = doorBy(doors, eye, ahead) ?? (through && !chore()?.act ? through : null), w = o ? ways.find((k) => k.door === o)! : wayBy(ways, eye, ahead);
     if (!w) return null;
     const thing = w.door ? 'door' : 'window', inside = within({ x: player.x, y: player.y + 0.5, z: player.z }) === w.s, list: Choice[] = [], hammer = pack.count('hammer') > 0;
     if (o && !w.boards) list.push({ say: `${o.open ? 'shut' : 'open'} the door`, act: () => (swingDoor(o, !o.open) ? '' : 'Something is in the doorway') });
