@@ -52,6 +52,12 @@ He wants a few screenshots of the game itself today. Give this to a helper in it
 - Push them as soon as they are good, also when the step is not finished. Say "not finished" in the caption then. At least one push of pictures an hour while there is something to see.
 - They go where all the others go: [pictures](pictures/README.md), with a caption, the time and the step. Not during a speed run.
 
+**Extra task from Chris, Dec 30, 2026, 10:44 AM: the game next to real life.** State: waiting. Small, for a helper, between other things.
+- [REAL_PLACES.md](REAL_PLACES.md) lists main places and a real photo for each. **Open each photo's page first and check the license,** because nobody has. Then download it, under 500 KB, as `docs/pictures/places/<place>-real.jpg`, and credit it there and in `CREDITS.md` in the same commit.
+- Look for the three places that have none yet: the Baker River, and the bridge and the highway at Rockport.
+- Then take the game's picture again from the same spot and angle as the photo, on High, without the fps line: `<place>-game.jpg`.
+- Put both in the table, with one line on what is the same and what is not.
+
 **1. Make it safe, and measure.** Bring the six local branches to GitHub, so they are not only on one laptop. Commit what is loose, then push each under a plain name: `wip/speed`, `wip/weapon-parts`, `wip/buildings-in-land`, `wip/trees`, `wip/roads`, `wip/cars`. Only `main` goes live, so this does not touch the game. This repo is public: check rule 9 in [RULES.md](RULES.md) on each branch first, and leave out any file that fails it. Then the full run in [SPEED_LOG.md](SPEED_LOG.md) on `main` as it is.
 
 **2. Speed.** Chris, after a first look: "it is a little laggy". Finish the second part (`wip/speed`, G.1). Leave the numbers on the strong graphics card open for him. Then find what stops the picture in the first four seconds after you pick a hero, and write down the longest stop before and after, on a first visit and on a later one. Then the full run again.
@@ -63,7 +69,7 @@ He wants a few screenshots of the game itself today. Give this to a helper in it
 Put the weapon parts live, then go straight on to the roads. **A helper does everything below in its own copy** (`wip/guns`), in this order, while the steps go on. It stops during a speed run. Each piece goes on `main` alone, when it is finished. One finished gun is worth more than three half ones. The whole plan is in [WEAPONS.md](WEAPONS.md).
 
 1. **The double barrel, made over.** Chris: it "needs a huge overhaul". It is a sawed-off now: short barrels, no shoulder stock, worn and ordinary, a throwaway gun. Hands that close round it: in the hand today, the fingers of the right one lie open along the wood. It takes cloth and a finish, nothing else. The other shotgun parts wait for the pump: nobody finds or makes them until it is in, and what a save already has stays in the pack.
-2. **The pistol: `[claude]` in the chat has it since 10:40 AM, on `wip/pistol`. Not for the helper.** Chris: the slide "looks oversized", make it smaller, and give it more texture detail. Until it is on `main`, leave these alone: `pistol.glb`, the pistol part of `tools/assets/guns.py`, `gun/pistol.ts` and the pistol's numbers in `SIGHT_LINE` and `holds.ts`. The slide gets lower, so the sight line moves down with it. Go on with 3.
+2. **The pistol: done `[claude]`, in the chat.** The slide is 26 by 28 mm (it was 30 by 38), in dark worn steel with scratches, and the frame is slimmer. The sight line is at 65.4 mm now (`SIGHT_LINE`), and the muzzle, the hand on the slide and the places for parts moved with it. All tests pass. Looked at with `?gl&tier=low`: at the hip, at the eye, reloading, and with the dot sight, muffler and light. **Not looked at yet: WebGPU and High, and the other parts on it.** Do that before fitting parts in 4. In your copy of `guns.py`, take this one's pistol part.
 3. **The pump shotgun,** and the shotgun parts move over to it.
 4. **Every part adjusted to the weapon it is on.** Now that the guns have their shape, so nothing is fitted twice.
    - **What it does:** a part gives the same percentage on every weapon today (`does` in `gun/parts.ts`). Let a weapon have numbers of its own where it would really differ: a rubber sleeve does more for the pump, which kicks hard, than for the pistol. The rules in the tests stay: better at something, worse at something, never simply the best.
@@ -553,8 +559,8 @@ On `main`, about 90%, waiting for Chris to try it. Chris: it "does not call or d
 - [ ] Your own sleeves in first person match who you play. They are the same red plaid for both now.
 
 ### [ ] H.4 Playing together
+- **Chris, Dec 30, 2026:** up to four players, and two more heroes. The plan with its steps, costs and open questions is in [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md). Not today: the daily life of one player comes first.
 - [ ] **Two people walking around in the same world, for testing (Chris, Dec 28, 2026).** The first step; the dead, trucks and loot come after.
-- Not designed yet: how many players, who hosts, and what it costs. One machine must decide what the zombies do.
 - Zombie Siege has rooms for four with a code (`server/worker.ts`). There the whole game runs on Cloudflare, not on a player's computer. Copying that is safer against cheating; what it costs is not worked out.
 
 ## Phase M: The map
