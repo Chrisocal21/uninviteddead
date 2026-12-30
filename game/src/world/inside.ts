@@ -42,13 +42,13 @@ export function pierced(length: number, holes: Hole[], top: number, start = 0): 
   return [...out, [at, length, 0, top]].filter(([a, b, y0, y1]) => b - a > 1e-3 && y1 - y0 > 1e-3);
 }
 
-/** `plot.front` is the street side. */
+/** `plot.front` is the street side. The floor is the building's own (`seat.ts`): its land is dug out for it, so nothing comes up through it. */
 export function insideOf(plot: Plot, plan: PlanName, groundAt: (x: number, z: number) => number): Inside {
   const side = plot.front, front = plot.sides[side], n = plot.sides.length, W = front.L, D = Math.min(plot.sides[(side + 1) % n].L, plot.sides[(side + n - 1) % n].L);
   const at = (x: number, d: number) => along(front, x, -d), T = THICK;
   let high = -Infinity;
   for (let x = 0; x <= W; x += 0.5) for (let d = 0; d <= D; d += 0.5) { const p = at(x, d); high = Math.max(high, groundAt(p.x, p.z)); }
-  const floor = high + 0.06, { door, back, shown, lights, ceiling, rows, things } = PLANS[plan](W, D, plot.door), top = plot.roof === 'flat' ? PARAPET : plot.storey * plot.floors;
+  const floor = Math.max(plot.floor, high + 0.06), { door, back, shown, lights, ceiling, rows, things } = PLANS[plan](W, D, plot.door), top = plot.roof === 'flat' ? PARAPET : plot.storey * plot.floors;
   const blocks: Block[] = [], row = (what: 'wall' | 'inner', d0: number, d1: number, pieces: number[][]) => { for (const [x0, x1, y0, y1] of pieces) blocks.push({ what, x0, x1, d0, d1, y0, y1 }); };
   row('wall', 0, T, pierced(W, [door, ...shown], top));
   row('wall', D - T, D, pierced(W, [back], top));

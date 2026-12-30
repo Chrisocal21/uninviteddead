@@ -31,10 +31,11 @@ export type Save = {
   /** Every El Cajon: where it stands and what is in its bed. */ cars: Car[]; /** Animals you laid down somewhere. */ laid: Laid[]; /** Your companion: where they are, how they are, and what you told them. */ friend: Kept; /** Which of the two you play. */ who: Who; /** Doors and windows of the houses made of the kit that are not as they were. */ houses: Worn; /** Doors you left another way than they were: is it open? */ doors: Record<string, boolean>; /** Boards, glass and broken doors. Empty in saves from before there were any. */ ways: Record<string, KeptWay>; /** The last big night you got through. */ stood: number; /** How many hordes you have cleared. */ tier: number; /** Houses of yours, and what you keep there. */ homes: KeptHomes; /** What you built, piece by piece. */ built: number[][]; /** Marked out, but not built yet. */ plans: number[][]; /** Your storage boxes, and what is in them. */ boxes: KeptBox[];
   /** Percent left in your phone. */ phone: number; /** Hours of being sick to go. */ sick: number; /** The goals you have reached. */ done: GoalId[]; /** How many hordes you got through alive. */ hordes: number;
   /** The generator, and the place it is in. None in saves from before there was one: then it is where a new game has it. */ power?: Generator & { place: PlaceId };
+  /** Which land its heights belong to: none in saves from before the yards of buildings were dug and filled (`settle.ts`). */ land?: number;
   /** Where you are. */ place: PlaceId; /** The places you have been in and left, as you left them. */ away: Partial<Record<PlaceId, Left>>; /** You have only just come in by the road: here, in this one of the cars or on foot. */ at?: Spot & { car: number | null; mate: boolean; /** You did not come by the road: the game kept itself, before a horde or after it. Whether the truck was running. */ stay?: 'running' | 'still' };
 };
 /** What stays behind when you go to another place. `hours`: when you left. `home`: where you would wake up there, if anywhere. */
-export type Left = Pick<Save, 'hours' | 'bags' | 'beds' | 'rolls' | 'fires' | 'looked' | 'picked' | 'cars' | 'laid' | 'doors' | 'ways' | 'homes' | 'built' | 'plans' | 'houses' | 'boxes'> & { home: Spot | null };
+export type Left = Pick<Save, 'hours' | 'bags' | 'beds' | 'rolls' | 'fires' | 'looked' | 'picked' | 'cars' | 'laid' | 'doors' | 'ways' | 'homes' | 'built' | 'plans' | 'houses' | 'boxes' | 'land'> & { home: Spot | null };
 /** `box`: what is in the glovebox. `wired`: you have started it without its key once, so it is quick from now on. */
 export type Car = Pose & Rig & { bed: Stowed[]; box: Stack[]; wired: boolean };
 /** What lies on a roof rack. */
@@ -66,6 +67,7 @@ function carsOf(s: Loose, place: PlaceId): Car[] {
 
 /** What belongs to one place. */
 const localOf = (s: Loose, place: PlaceId) => ({
+  ...(Number.isInteger(s.land) ? { land: s.land as number } : {}),
   bags: list(s.bags).slice(0, 200).flatMap((b) => { const p = spot(b), y = bag(b).y, all = stacks(bag(b).stacks); return p && all.length && typeof y === 'number' && Number.isFinite(y) ? [{ x: p.x, y, z: p.z, stacks: all, ...(bag(b).spare === true ? { spare: true as const } : {}) }] : []; }),
   beds: list(s.beds).map((b) => { const { wet, crop, grown } = bag(b), c = has(CROPS, crop) ? crop : null; return { wet: num(wet, 0, 0, 1), crop: c, grown: c ? num(grown, 0, 0, CROPS[c].ripe) : 0 }; }),
   rolls: list(s.rolls).flatMap((r): Roll[] => { const p = spot(r), y = bag(r).y; return p && typeof y === 'number' && Number.isFinite(y) ? [{ ...p, y, ...(bag(r).cans === true ? { cans: true } : {}) }] : []; }),

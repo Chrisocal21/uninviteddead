@@ -3,6 +3,7 @@ import { sdPolygon } from '../geom';
 import { DECK_TOP, type Layout, type Road } from '../types';
 import { curbRise, walkSections } from '../walkway';
 import type { WaterMaps } from './carve';
+import { shapePads } from './pads';
 import { alongRoad, near, toSegment } from './places';
 import { sampleHeight, type HeightGrid } from './shape';
 
@@ -11,10 +12,8 @@ const CROWN = 0.02, STEP = 2;
 const CUT = 1.2, FILL = 0.8, SHOULDER = 0.9, BANK = 9;
 /** The survey knows the hills best: smoothing a street moves it no further than this (m). */
 const MOVED = 0.7;
-/** How far round a building its own ground counts, and how far under the floor it stays (m). */
-const YARD = 6, UNDER = 0.08;
-/** A front path follows the lie of the land: this much smoother, and never a trench or a wall (m). */
-const PATH = 0.3;
+/** How far round a building the ground it was surveyed on counts (m). */
+const YARD = 6;
 const smooth = (x: number) => {
   const t = Math.min(1, Math.max(0, x));
   return t * t * (3 - 2 * t);
@@ -130,24 +129,16 @@ export function gradeStreets(g: HeightGrid, layout: Layout, water: WaterMaps): v
     const correction = Math.min(0.8, Math.max(-0.8, level - h[c]));
     h[c] += correction * blend * smooth(cell.edge / 0.8);
   });
-  for (const w of layout.walks ?? []) {
-    if (w.doorstep === undefined) continue;
-    const a = w.points[0], b = w.points[w.points.length - 1], length = Math.hypot(b.x - a.x, b.z - a.z);
-    if (length < 0.5 || wet(a.x, a.z) || wet(b.x, b.z)) continue;
-    const end = sampleHeight(g, b.x, b.z);
-    // A doorstep is a short landing. Avoid turning a hillside lot into a sheer cut.
-    const start = end + Math.max(-0.23 * length, Math.min(0.23 * length, w.doorstep - end));
-    near(size, grid, [a, b], w.half + 1.4, (c, x, z) => {
-      const { d, t } = toSegment(x, z, a, b), edge = cells.get(c)?.edge ?? Infinity;
-      const blend = smooth(1 - (d - w.half) / 1.4) * smooth((1 - t) * length / 2) * smooth(edge / 2.5);
-      if (blend > 0 && !wet(x, z)) h[c] += Math.min(PATH, Math.max(-PATH, start + (end - start) * t - h[c])) * blend;
-    });
-  }
-  // Buildings keep the ground they were surveyed on: the nearer to a wall, the less of it a street may move, and none of it comes up through a floor.
-  for (const { points, floor } of layout.pads ?? []) near(size, grid, points, YARD, (c, x, z) => {
+  // Buildings keep the ground they were surveyed on: the nearer to a wall, the less of it a street may move.
+  for (const { points } of layout.pads ?? []) near(size, grid, points, YARD, (c, x, z) => {
     const d = sdPolygon({ x, z }, points); if (d > YARD) return;
     const free = 0.25 + Math.max(0, d) * 0.4, kept = Math.min(was[c] + free, Math.max(was[c] - free, h[c])), street = smooth((cells.get(c)?.edge ?? Infinity) / 1.5);
-    h[c] = Math.min(h[c] + (kept - h[c]) * (d < 0 ? 1 : street), floor - UNDER + Math.max(0, d - 0.8) * 0.6);
+    h[c] += (kept - h[c]) * (d < 0 ? 1 : street);
+  });
+  // Then each gets its yard: a bank up, a bank down, a landing and an even path. Streets, sidewalks and water stay as they are.
+  shapePads(g, layout.pads ?? [], (c) => {
+    const off = Math.min(cells.get(c)?.edge ?? Infinity, beside.get(c) ?? Infinity); if (off < 0.5 || wet((c % grid) * g.cell - size / 2, Math.floor(c / grid) * g.cell - size / 2)) return 0;
+    return smooth((off - 0.5) / 1.2);
   });
   // A flush landing across the whole deck width, with the surveyed approach resuming inland.
   for (const end of layout.bridgeEnds ?? []) near(size, grid, [end], end.half + 8, (c, x, z) => {

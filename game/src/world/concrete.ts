@@ -11,7 +11,9 @@ import { paving, plotOf } from './plots';
 import { TOWN_LOTS } from './frontage';
 import { tradesOf, type Fixed } from './trades';
 import survey from './survey-heights.json';
-import { fitSurveyRoof, type Survey } from './survey';
+import type { Survey } from './survey';
+import ground from './ground.json';
+import { padOf, seatAll } from './seat';
 import { backOf, bridgeEnds, bridgesOf, plotAt, pts, roadsOf, under, type Area, type Open } from './square';
 
 export type { Building };
@@ -44,6 +46,12 @@ PLOTS[SHOP_AT].front = SHOP_SIDE; PLOTS[SHOP_AT].door = PLOTS[SHOP_AT].sides[SHO
 /** Every building you can go into: its plot, and how it is laid out. */
 export const OPEN: Open[] = OPEN_AT.map(({ x, z, plan }) => ({ plot: plotAt(PLOTS, x, z), plan }));
 
+/** Made of the same pieces as whatever you build, with rooms to go into: the houses around the first one, south of the river road. That one comes first. */
+const FIRST = plotAt(PLOTS, -30.5, 355), FROM = PLOTS[FIRST].p[0], ROUND = 100;
+export const KIT = [FIRST, ...PLOTS.flatMap((q, i) => (i !== FIRST && q.kind === 'house' && fits(q) && !OPEN.some((o) => o.plot === i) && Math.hypot(q.p[0].x - FROM.x, q.p[0].z - FROM.z) < ROUND ? [i] : []))];
+// every building in its land, before anything is laid out round it
+seatAll(PLOTS, BUILDINGS, ground.concrete, surveyData.roofs, (i) => KIT.includes(i) || OPEN.some((o) => o.plot === i));
+
 const VIEWS = [
   { name: 'Main Street', pos: { x: -130, z: 148, h: 1.7 }, look: { x: 60, z: 146, h: 3 } },
   { name: 'The River', pos: { x: 118, z: -128, h: 1.7 }, look: { x: 96, z: -260, h: 1 } },
@@ -61,18 +69,11 @@ export const CONCRETE: Layout = {
   real: { base: '/assets/map/', version: 6, river: data.river as [number, number, number][] },
   seed: 98237, size: 1600, floor: 0, rim: 0, base: 'meadow', unmown: true,
   ridges: [], areas: [], lake: { outline: [], depth: 0, level: 0 }, river: { points: [], width0: 0, width1: 0, depth: 0 },
-  roads: ROADS, walks: WALKS, lots: LOTS, bridgeEnds: BRIDGES.flatMap(bridgeEnds), pads: PLOTS.map((q) => ({ points: q.p, floor: q.floor })),
+  roads: ROADS, walks: WALKS, lots: LOTS, bridgeEnds: BRIDGES.flatMap(bridgeEnds), pads: PLOTS.map((q) => padOf(q, WALKS)),
   clear: [...OUTLINES, ...BRIDGES.map(under), ...LOTS],
   // the number keys go to these. The last is where the game starts.
   viewpoints: VIEWS,
 };
-/** Made of the same pieces as whatever you build, with rooms to go into: the houses around the first one, south of the river road. That one comes first. */
-const FIRST = plotAt(PLOTS, -30.5, 355), FROM = PLOTS[FIRST].p[0], ROUND = 100;
-export const KIT = [FIRST, ...PLOTS.flatMap((q, i) => (i !== FIRST && q.kind === 'house' && fits(q) && !OPEN.some((o) => o.plot === i) && Math.hypot(q.p[0].x - FROM.x, q.p[0].z - FROM.z) < ROUND ? [i] : []))];
-PLOTS.forEach((q, i) => {
-  const building = BUILDINGS[i], roof = surveyData.roofs[building.id];
-  if (roof && building.top === undefined && !KIT.includes(i) && !OPEN.some((o) => o.plot === i)) fitSurveyRoof(q, building, roof);
-});
 /** The shops that are always the same one. */
 const SHOPS: Fixed = [{ x: -69, z: 122, trade: 'market' }, { x: 88, z: 121, trade: 'clinic' }, { x: 74, z: 210, trade: 'cafe' }, { x: -36, z: -138, trade: 'saws' },
   { x: -37, z: 170, trade: 'hardware' }, { x: -25, z: 170, trade: 'sports' }, { x: -16, z: 166, trade: 'bakery' }, { x: -8, z: 170, trade: 'barber' }, { x: 1, z: 170, trade: 'theatre' }, { x: 9, z: 170, trade: 'drugs' }, { x: 17, z: 170, trade: 'tavern' },

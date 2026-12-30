@@ -9,7 +9,9 @@ import { trace, type TracedFile } from './traced';
 import { TOWN_LOTS } from './frontage';
 import { tradesOf } from './trades';
 import survey from './survey-heights.json';
-import { fitSurveyRoof, type Survey } from './survey';
+import type { Survey } from './survey';
+import ground from './ground.json';
+import { padOf, seatAll } from './seat';
 
 /** Houses that stand open. The rest are closed up. */
 export const OPEN_AT: { x: number; z: number; plan: PlanName }[] = [{ x: 77, z: -12, plan: 'house' }, { x: 40, z: 23, plan: 'house' }, { x: -46, z: -71, plan: 'house' }];
@@ -24,10 +26,7 @@ const VIEWS = [
 const surveyData: Survey = survey.rockport;
 const buildings = trace(data.buildings.map((b) => ({ ...b, points: pts(b.points) })), traced as TracedFile), roads = roadsOf(data), bridges = bridgesOf(data, surveyData.decks), outlines = buildings.map((b) => b.points);
 const plots = buildings.map((b, i) => plotOf(b, b.id, roads, outlines.filter((_, k) => k !== i))), open = OPEN_AT.map(({ x, z, plan }) => ({ plot: plotAt(plots, x, z), plan }));
-plots.forEach((q, i) => {
-  const building = buildings[i], roof = surveyData.roofs[building.id];
-  if (roof && !open.some((o) => o.plot === i)) fitSurveyRoof(q, building, roof);
-});
+seatAll(plots, buildings, ground.rockport, surveyData.roofs, (i) => open.some((o) => o.plot === i));
 const walks = paving(plots, roads);
 const clutter = clutterOf(plots, roads, bridges.map(under), VIEWS.map((v) => ({ x: v.pos.x, z: v.pos.z, r: 4 })), open.map((o) => backOf(plots, o)), walks);
 const lots = [...TOWN_LOTS.rockport, ...(clutter.parking ?? [])];
@@ -37,6 +36,6 @@ export const AREA: Area = {
   plots, bridges, open, clutter, trades: tradesOf(plots, [], 1892),
   layout: {
     ...REAL, real: { base: '/assets/map/rockport/', version: 1, river: data.river as [number, number, number][] }, seed: 40177,
-    roads, walks, lots, bridgeEnds: bridges.flatMap(bridgeEnds), pads: plots.map((q) => ({ points: q.p, floor: q.floor })), clear: [...outlines, ...bridges.map(under), ...lots], viewpoints: VIEWS,
+    roads, walks, lots, bridgeEnds: bridges.flatMap(bridgeEnds), pads: plots.map((q) => padOf(q, walks)), clear: [...outlines, ...bridges.map(under), ...lots], viewpoints: VIEWS,
   },
 };

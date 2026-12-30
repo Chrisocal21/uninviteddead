@@ -7,13 +7,20 @@ import type { Building } from './traced';
 
 /** One wall, from `a` along (ux, uz). Outside is the way (-uz, ux). */
 export type Side = { a: Pt; c: Pt; L: number; ux: number; uz: number };
+/** The lowest and highest the ground may stand along each side, evenly spaced, and the landing at the street door. */
+export type Yard = { ring: [number, number][][]; door: Pt & { y: number; half: number }; /** How steep the banks may be, if not as usual. */ bank?: number };
 export type Plot = {
+  /** Its number in the survey, or the one it got when it was drawn. */ id: number;
   kind: string; p: Pt[]; sides: Side[]; size: number; seed: number;
   /** Which side faces the street, and how far along it the middle of the door is. */
   front: number; door: number;
   /** The sides another building stands against: no window, door or lamp goes there. */
   blind: number[];
   floor: number; storey: number; floors: number; /** Top of the walls. */ top: number; low: number;
+  /** On a hill (`seat.ts`): let into it, with earth against its lowest storey on the high side; and with a storey under this floor where the land falls away behind it. */
+  dug?: boolean; stands?: boolean;
+  /** What the ground at its walls is shaped to. */
+  yard?: Yard;
   roof: 'gable' | 'hip' | 'flat';
   /** Observed roof peak in world metres, when the LiDAR had enough clean returns. */
   roofPeak?: number;
@@ -64,7 +71,7 @@ export function plotOf(b: Omit<Building, 'id'>, i: number, roads: Road[], others
   const floors = b.floors ?? luck;
   const floor = b.high + (house ? 0.25 : 0.15), L = sides[front].L, tall = b.top === undefined ? storey : (b.top - floor) / floors;
   return {
-    kind: b.kind, p, sides, size, seed, front, blind: sides.flatMap((s, k) => (against(s, round) ? [k] : [])), door: house && L > 5 ? L * (0.36 + 0.28 * rng()) : L / 2,
+    id: i, kind: b.kind, p, sides, size, seed, front, blind: sides.flatMap((s, k) => (against(s, round) ? [k] : [])), door: house && L > 5 ? L * (0.36 + 0.28 * rng()) : L / 2,
     floor, storey: tall, floors, top: floor + tall * floors, low: b.low - 0.6, ...(b.ridge === undefined ? {} : { roofPeak: b.ridge }),
     roof: b.roof && (b.roof !== 'gable' || p.length === 4) ? b.roof : p.length === 4 && (house || size < 160) ? 'gable' : house ? 'hip' : 'flat',
   };
@@ -155,7 +162,7 @@ export function paving(plots: Plot[], roads: Road[]): Walk[] {
       const samples = Array.from({ length: n + 1 }, (_, k) => ({ x: from.x + (to.x - from.x) * k / n, z: from.z + (to.z - from.z) * k / n }));
       if (samples.some((p, k) => close.some((o) => (o !== outlines[i] || k > 2) && sdPolygon(p, o) < half))) continue;
       if (samples.some((p) => street(p, roads).d < -0.2)) continue;
-      out.push({ half, points: [from, to], doorstep: q.floor - 0.15 });
+      out.push({ half, points: [from, to], doorstep: q.yard?.door.y ?? q.floor - 0.15 });
       break;
     }
   });

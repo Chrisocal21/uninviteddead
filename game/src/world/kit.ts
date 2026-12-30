@@ -54,9 +54,13 @@ export class Kit {
   top: number | null = null;
   /** What is drawn now is in a room: it gets stains and dust there, and no moss. */
   indoors = false;
+  /** How high the ground is by the wall being drawn, at `x` along it, over the frame's own zero: dirt and moss rise from there. Null: from the frame's own zero. */
+  ground: ((x: number) => number) | null = null;
 
   /** Work in a frame at (x, y, z) turned by `yaw` about y (yaw 0: front faces +z) until the next call. */
   at(x: number, y: number, z: number, yaw = 0, riseX = 0, riseZ = 0): this { this.ox = x; this.oy = y; this.oz = z; this.c = Math.cos(yaw); this.s = Math.sin(yaw); this.riseX = riseX; this.riseZ = riseZ; return this; }
+  /** The same frame, this much higher. */
+  lift(by: number): this { this.oy += by; const g = this.ground; if (g) this.ground = (x) => g(x) - by; if (this.top !== null) this.top -= by; return this; }
   get triangles() { return this.m / 3; }
   /** Corners so far. */
   get points() { return this.n; }
@@ -69,7 +73,7 @@ export class Kit {
     nor[b] = Math.round((n[0] * c + n[2] * s) * 127); nor[b + 1] = Math.round(n[1] * 127); nor[b + 2] = Math.round((n[2] * c - n[0] * s) * 127);
     this.uv[i * 2] = u; this.uv[i * 2 + 1] = v;
     for (let k = 0; k < 3; k++) col[b + k] = Math.round(Math.min(1, tint[k]) * 255); col[b + 3] = Math.round(rough * 255);
-    lay[b] = index * 256; lay[b + 1] = part((y - PACK.low) / PACK.tall); lay[b + 2] = this.top === null ? 65535 : part((this.top - y) / OPEN); lay[b + 3] = this.indoors ? 65535 : 0;
+    lay[b] = index * 256; lay[b + 1] = part((y - (this.ground ? this.ground(x) : 0) - PACK.low) / PACK.tall); lay[b + 2] = this.top === null ? 65535 : part((this.top - y) / OPEN); lay[b + 3] = this.indoors ? 65535 : 0;
   }
   private three(a: number, b: number, c: number) { if (this.m + 3 > this.idx.length) this.idx = twice(this.idx); this.idx[this.m++] = a; this.idx[this.m++] = b; this.idx[this.m++] = c; }
   private turned(n: V): V { return this.riseX || this.riseZ ? unit([n[0] - n[1] * this.riseX, n[1], n[2] - n[1] * this.riseZ]) : n; }
