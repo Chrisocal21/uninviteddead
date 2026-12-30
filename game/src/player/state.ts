@@ -8,7 +8,7 @@ import type { Using } from './use';
 export type PlayerState = {
   x: number; y: number; z: number; yaw: number; pitch: number; speed: number; grounded: boolean; running: boolean;
   /** 0 to 1. Crawling is both at 1. */ crouched: number; prone: number; /** -1 left to 1 right. */ lean: number; /** 0 to 1 through a climb, or null. */ climbing: number | null;
-  /** What is in their hands. */ gun: HeldId; ammo: number; aiming: boolean; /** 0 to 1 through a reload or a bash, or null. */ reload: number | null; bash: number | null; /** Shots fired so far. */ shots: number; down: boolean;
+  /** What is in their hands. */ gun: HeldId; ammo: number; aiming: boolean; /** 0 to 1 through a reload or a bash, or null. */ reload: number | null; bash: number | null; /** 0 to 1 through working the pump of a shotgun. */ rack?: number; /** Shots fired so far. */ shots: number; down: boolean;
   /** Something being done with the hands, and 0 to 1 through it. */ use: { what: Using; k: number; /** What they eat or drink. */ item?: ItemId; /** Searching something that stands there, not lying at their feet. */ standing?: boolean } | null;
   /** What the free hand is doing, 0 to 1 through it, and what it holds. */ deed?: { how: Deed; k: number; item?: ItemId }; /** What they swing at is wood: both hands are on it. */ wood?: boolean;
   /** Their flashlight is on. */ light?: boolean; /** What is on the weapon in their hands, if anything. */ parts?: On;

@@ -21,7 +21,7 @@ const WAYS: Record<Way, { draw: Six; hit: Six; past: Six }> = {
 /** Where a blade is held to stop a blow: up, and across. A knife lies along the forearm. */
 export const GUARDED: Six = [-0.12, 0.09, -0.04, 0.1, 0.75, 0.85], GUARDED_KNIFE: Six = [-0.13, 0.12, -0.02, 0.1, -0.25, -0.1];
 /** The `n`th hit with it: a knife goes across, back again, and then straight in; a hatchet comes down, then round from the side. */
-export const wayOf = (id: HeldId, n: number, off?: Off | null): Way => (off ? off : id === 'pistol' ? 'whip' : id === 'shotgun' ? 'club' : id === 'hatchet' ? (n % 2 ? 'chop' : 'hack') : (['stab', 'cut', 'cut_back'] as const)[n % 3]);
+export const wayOf = (id: HeldId, n: number, off?: Off | null): Way => (off ? off : id === 'pistol' ? 'whip' : id === 'shotgun' ? 'club' : id === 'pump' ? 'butt' : id === 'hatchet' ? (n % 2 ? 'chop' : 'hack') : (['stab', 'cut', 'cut_back'] as const)[n % 3]);
 export const timesOf = (id: HeldId, off?: Off | null): Swing => (off ? OFF[off] : swingOf(id));
 /** From `a` to `b`, leaving and arriving at these speeds. */
 const run = (k: number, span: number, a: number, b: number, va: number, vb: number) => { const s = k * k, c = s * k; return a * (2 * c - 3 * s + 1) + b * (3 * s - 2 * c) + span * (va * (c - 2 * s + k) + vb * (c - s)); };

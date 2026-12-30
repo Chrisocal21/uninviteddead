@@ -1,5 +1,5 @@
 /** Gun sounds, made from noise and tones while you play: there are no sound files. From Zombie Siege (`src/client/audio.ts`). */
-export type GunSounds = { /** Call on a click: browsers allow no sound before one. */ wake(): void; shot(): void; /** A shot through scrap and cloth. */ muffled(): void; shotgun(): void; reloadOut(): void; reloadIn(): void; dryClick(): void; /** `gain` 0 to 1 by how near it is. */ groan(gain: number): void; nail(): void; /** A wrench on metal that has not moved in years. */ clank(gain: number): void; pound(gain: number): void; crack(gain: number): void; glass(gain: number): void; /** A switch. */ click(): void; /** Cans on a string. */ rattle(gain: number): void; /** One snap of a fire. */ crackle(gain: number): void; /** Something in a hot pan. */ sizzle(gain: number): void; thump(): void; swing(): void; /** A blade going in. */ cut(): void; knock(): void; scuff(): void; /** A mouthful. */ bite(crisp: boolean): void; gulp(): void; /** A can opens. */ fizz(): void; latch(open: boolean): void; /** A wooden lid on dry hinges. */ lid(): void };
+export type GunSounds = { /** Call on a click: browsers allow no sound before one. */ wake(): void; shot(): void; /** A shot through scrap and cloth. */ muffled(): void; shotgun(): void; /** The same shell from a long barrel: harder, and less of a boom. */ pump(): void; /** The pump going back and forward. */ rack(): void; /** A shell pushed up into the tube. */ shell(): void; reloadOut(): void; reloadIn(): void; dryClick(): void; /** `gain` 0 to 1 by how near it is. */ groan(gain: number): void; nail(): void; /** A wrench on metal that has not moved in years. */ clank(gain: number): void; pound(gain: number): void; crack(gain: number): void; glass(gain: number): void; /** A switch. */ click(): void; /** Cans on a string. */ rattle(gain: number): void; /** One snap of a fire. */ crackle(gain: number): void; /** Something in a hot pan. */ sizzle(gain: number): void; thump(): void; swing(): void; /** A blade going in. */ cut(): void; knock(): void; scuff(): void; /** A mouthful. */ bite(crisp: boolean): void; gulp(): void; /** A can opens. */ fizz(): void; latch(open: boolean): void; /** A wooden lid on dry hinges. */ lid(): void };
 
 import { speakers } from '../land/audio/device';
 
@@ -19,7 +19,7 @@ export function createGunSounds(): GunSounds {
       noise = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
       const data = noise.getChannelData(0);
       for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-      shotBuffer(1); shotBuffer(1.6); reverb();
+      shotBuffer(1); shotBuffer(1.32); shotBuffer(1.6); reverb();
     }
   };
   const wake = (): void => { open(); if (context?.state === 'suspended') void context.resume(); };
@@ -169,6 +169,15 @@ export function createGunSounds(): GunSounds {
     tone(out, t + 0.16, 0.05, 'square', 1100, 500, 0.15);
   }
 
+  /** Back: wood, a bolt letting go. Forward: heavier, and it locks. */
+  function rack(): void {
+    const t = context!.currentTime, out = output(0.75);
+    burst(out, t, 0.05, 'bandpass', 1500, 850, 0.8, 1.6); tone(out, t, 0.05, 'square', 330, 170, 0.16); burst(out, t + 0.02, 0.13, 'bandpass', 2300, 1300, 0.35, 1.4); burst(out, t + 0.14, 0.035, 'bandpass', 2700, 1700, 0.85, 2.4); tone(out, t + 0.14, 0.05, 'triangle', 720, 420, 0.2);
+    burst(out, t + 0.25, 0.1, 'bandpass', 1700, 2500, 0.32, 1.4); burst(out, t + 0.345, 0.045, 'bandpass', 2100, 1000, 1, 1.8); tone(out, t + 0.345, 0.07, 'square', 420, 170, 0.22); tone(out, t + 0.345, 0.09, 'sine', 170, 80, 0.5);
+  }
+  /** It clicks past the catch, and the spring gives. */
+  function shell(): void { const t = context!.currentTime, out = output(0.55); burst(out, t, 0.06, 'bandpass', 1100, 1900, 0.45, 2); burst(out, t + 0.05, 0.025, 'bandpass', 3300, 2300, 0.9, 3.5); tone(out, t + 0.05, 0.04, 'square', 980, 520, 0.13); burst(out, t + 0.07, 0.05, 'bandpass', 800, 500, 0.35, 3); }
+
   function groan(gain: number): void {
     const t = context!.currentTime, out = output(gain), low = 62 + Math.random() * 26, long = 0.9 + Math.random() * 0.8;
     const soft = context!.createBiquadFilter();
@@ -212,5 +221,5 @@ export function createGunSounds(): GunSounds {
 
   const ready = (play: () => void) => () => { if (context) play(); };
   open(); // now, while the game loads: later it would stop the picture
-  return { wake, shot: ready(() => bang(output(0.95), context!.currentTime, 1)), muffled: ready(muffled), shotgun: ready(() => bang(output(1), context!.currentTime, 1.6)), reloadOut: ready(reloadOut), reloadIn: ready(reloadIn), dryClick: ready(dryClick), thump: ready(thump), swing: ready(swing), cut: ready(cut), knock: ready(knock), scuff: ready(scuff), gulp: ready(gulp), fizz: ready(fizz), bite: (crisp: boolean) => { if (context) bite(crisp); }, nail: ready(nail), clank: (gain: number) => { if (context) clank(gain); }, click: ready(click), pound: (gain: number) => { if (context) pound(gain); }, crack: (gain: number) => { if (context) crack(gain); }, glass: (gain: number) => { if (context) glass(gain); }, rattle: (gain: number) => { if (context) rattle(gain); }, crackle: (gain: number) => { if (context) crackle(gain); }, sizzle: (gain: number) => { if (context) sizzle(gain); }, lid: ready(lid), latch: (open: boolean) => { if (context) latch(open); }, groan: (gain) => { if (context) groan(gain); } };
+  return { wake, shot: ready(() => bang(output(0.95), context!.currentTime, 1)), muffled: ready(muffled), shotgun: ready(() => bang(output(1), context!.currentTime, 1.6)), pump: ready(() => bang(output(1), context!.currentTime, 1.32)), rack: ready(rack), shell: ready(shell), reloadOut: ready(reloadOut), reloadIn: ready(reloadIn), dryClick: ready(dryClick), thump: ready(thump), swing: ready(swing), cut: ready(cut), knock: ready(knock), scuff: ready(scuff), gulp: ready(gulp), fizz: ready(fizz), bite: (crisp: boolean) => { if (context) bite(crisp); }, nail: ready(nail), clank: (gain: number) => { if (context) clank(gain); }, click: ready(click), pound: (gain: number) => { if (context) pound(gain); }, crack: (gain: number) => { if (context) crack(gain); }, glass: (gain: number) => { if (context) glass(gain); }, rattle: (gain: number) => { if (context) rattle(gain); }, crackle: (gain: number) => { if (context) crackle(gain); }, sizzle: (gain: number) => { if (context) sizzle(gain); }, lid: ready(lid), latch: (open: boolean) => { if (context) latch(open); }, groan: (gain) => { if (context) groan(gain); } };
 }

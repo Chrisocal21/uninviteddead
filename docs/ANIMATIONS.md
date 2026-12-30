@@ -60,7 +60,7 @@ All but the kick come from Quaternius's two free libraries (CC0). Nothing was bo
 | Knife, held blade down: across, back again, down from above | `cut`, `cut_back`, `chop` | Sword_Regular_A, Sword_Regular_B, Sword_Attack |
 | Hatchet: down, then from the side | `chop`, `hack` | Sword_Attack, TreeChopping_Loop |
 | Pistol, with the gun in the hand | `hack` | TreeChopping_Loop |
-| Sawed-off, brought down with both hands on it: back and legs only, the arms stay on the gun | `hack` | TreeChopping_Loop |
+| Sawed-off or pump, brought round with both hands on it: back and legs only, the arms stay on the gun | `hack` | TreeChopping_Loop |
 | Block, held | `block` | Sword_Block |
 | Kick, from behind the block | `kick` | our own Simple_Kick |
 | Shove with the free hand (the hit key, with a blade out) | `jab` | Punch_Jab |

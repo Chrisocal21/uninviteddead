@@ -19,7 +19,7 @@ Order: what to make first. "Own pieces" fit nothing else.
 |---|---|---|---|---|---|---|---|
 | | Service pistol | Pistol | Pistol rounds | Good to start with | Sight, muzzle, under, magazine, grip, finish | Long magazine, taped magazines | In the game |
 | | Sawed-off double barrel | Shotgun | Shells | Throwaway | Grip, finish | None | In the game. Made over on Dec 30, 2026: both ends sawn off, worn and a little rusty |
-| 1 | Pump shotgun | Shotgun | Shells | Good | Sight, muzzle, barrel, under, forend, stock, shells, finish | Longer tube (holds more), pump grip | Not started |
+| 1 | Pump shotgun | Shotgun | Shells | Good | Sight, barrel, forend, stock, shells, finish. Later: muzzle, under | Later: longer tube (holds more), pump grip | In the game since Dec 30, 2026. Holds five, one shell at a time, and the left hand works the pump after each shot |
 | 2 | Hunting rifle, bolt action | Rifle | Rifle rounds | Good, slow, hits hard and far | Sight, muzzle, stock, under, sling, finish | Bolt handle, round holder on the stock | The model is in `assets/weapons`, 6,000 triangles, one lump. The bolt has to be cut free |
 | 3 | Old revolver | Pistol | Heavy rounds | Six hard hits, slow to load | Sight, grip, finish | Speed loader, long barrel | You can find one, but not use it |
 | 4 | Compact submachine gun | Submachine gun | Pistol rounds | Good up close, eats ammo | Sight, muzzle, under, magazine, grip, stock, finish | Folding stock, long magazine | Not started. Needs a trigger you can hold |
@@ -44,7 +44,7 @@ The places below are suggestions by Claude, for Chris to change and add to. They
 
 | Gun | Where |
 |---|---|
-| Pump shotgun | Sporting goods on Main Street, trucks of hunters |
+| Pump shotgun | **In the game:** always one in the case under the counter of the sporting goods store on Main Street, with six shells. Now and then one in the bed or the trunk of a truck, with a few |
 | Hunting rifle | The abandoned camps in the woods |
 | Old revolver | The bank, bedroom drawers, now and then on one of the dead |
 | Target pistol, small-bore rifle | Houses, the feed store |
@@ -66,6 +66,12 @@ Two kinds are in the game: pistol rounds and shells. Four more, brought in one a
 | Carbine rounds | Patrol carbine, ranch rifle |
 | Small rounds | Small-bore rifle, target pistol |
 
+## In your hands: the pump and the keys
+
+- The pump is a thing in your pack: one place, 7 lb. You can put it in a chest or a truck, and you lose it with your bag. The pistol and the sawed-off are always with you.
+- Both shotguns share the second place on the screen and its key (2). Press it for the one you held last, and again for the other one. The controller goes through everything you carry, as before.
+- Loading stops when you shoot. If the gun was empty, the first shell goes in, the pump is worked, and it shoots.
+
 Ammo is meant to run out ([BALANCE.md](BALANCE.md)). A new kind does not make the others more common, and the dead carry more of what you have a gun for.
 
 ## Parts that are shared
@@ -81,14 +87,14 @@ A part goes by the place it needs and the kind of gun, never by a gun's name. It
 | Muffler, long (new) | Guns for rifle rounds and carbine rounds |
 | Muzzle brake | Everything with a muzzle place, but shotguns get their own (new) |
 | Choke (new) | Pump and self-loading shotgun: a tighter shot |
-| Slotted barrel | Pump and self-loading shotgun. Until the pump is in, nobody finds or makes the parts of a shotgun |
+| Slotted barrel | Pump and self-loading shotgun |
 | Weapon light, weight | Everything with a place under the barrel |
 | Small laser (new) | Pistols, submachine gun, carbine: shoots straighter from the hip |
 | Hand stop | Pump, carbine, submachine gun |
 | Two legs (new) | Hunting rifle, marksman rifle: steady when you crouch or lie down |
 | Cloth wrap, rubber sleeve | Every grip and forend. Cloth is the only one for the sawed-off |
 | Butt pad | Everything with a shoulder stock |
-| Shell loops, shell card | Pump and self-loading shotgun |
+| Shell loops, shell holder | Pump and self-loading shotgun. The loops go round the stock, the holder on the left side |
 | Taped magazines | Everything with a magazine |
 | Sling (new) | Every long gun: quicker to bring up |
 | Finishes | Everything |

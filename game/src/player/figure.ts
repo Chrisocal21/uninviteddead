@@ -7,7 +7,7 @@ import type { Bone, Clip } from '../body/clips';
 import { Mover, loadMoves, type Moves } from '../body/mover';
 import type { Ragdoll } from '../body/ragdoll';
 import { Rig } from '../body/rig';
-import { isGun, type HeldId } from '../gun/rules';
+import { isGun, pumped, twoHands, type HeldId } from '../gun/rules';
 import { Swings, swingAt, timesOf, wayOf, type Way } from '../gun/swing';
 import type { Prop } from '../gun/props';
 import { PHONE } from './anchors';
@@ -26,11 +26,12 @@ const BLADE: { right: [V3, V3]; left: [V3, V3] } = { right: [[0.02, 0.045, 0.075
 const HOLD: Record<HeldId, { right: [V3, V3]; left: [V3, V3] }> = {
   pistol: { right: [[0.012, -0.045, 0.14], [-0.05, 0.05, -1]], left: [[-0.05, -0.065, 0.115], [0.4, 0.05, -0.9]] },
   shotgun: { right: [[0.02, -0.045, 0.19], [-0.05, 0.2, -0.97]], left: [[-0.05, -0.035, -0.07], [0.5, 0.42, -0.76]] },
+  pump: { right: [[0.02, -0.02, 0.21], [-0.05, 0.12, -0.98]], left: [[-0.046, -0.03, -0.214], [0.5, 0.42, -0.76]] },
   hunting: BLADE, stone: BLADE, hatchet: BLADE,
 };
 /** From the bottom of the neck, along the way they look: ahead, right, up (m). */
 const CUT: V3 = [0.36, 0.2, -0.16], LOW: V3 = [0.24, 0.27, -0.44], /** While the other hand is at work, whatever it holds is down at the hip. */ DOWN: V3 = [0.2, 0.25, -0.4];
-const AIMED: Record<HeldId, V3> = { pistol: [0.5, 0.02, 0.1], shotgun: [0.5, 0.06, 0.07], hunting: CUT, stone: CUT, hatchet: CUT }, READY: Record<HeldId, V3> = { pistol: [0.4, 0.07, -0.13], shotgun: [0.37, 0.11, -0.2], hunting: CUT, stone: CUT, hatchet: CUT }, RUNNING: V3 = [0.25, 0.04, -0.27];
+const AIMED: Record<HeldId, V3> = { pistol: [0.5, 0.02, 0.1], shotgun: [0.5, 0.06, 0.07], pump: [0.42, 0.105, 0.065], hunting: CUT, stone: CUT, hatchet: CUT }, READY: Record<HeldId, V3> = { pistol: [0.4, 0.07, -0.13], shotgun: [0.37, 0.11, -0.2], pump: [0.33, 0.13, -0.17], hunting: CUT, stone: CUT, hatchet: CUT }, RUNNING: V3 = [0.25, 0.04, -0.27];
 const ease = (v: number) => { const k = Math.min(1, Math.max(0, v)); return k * k * (3 - 2 * k); };
 
 /** These play through and stop. */
@@ -87,7 +88,7 @@ export class Figure {
   private was: { x: number; z: number } | null = null; private vx = 0; private vz = 0; private twist = 0; private round = 0; private going = 0; private air = 0; private aim = 0; private sprint = 0; private kneel = 0; private shots = -1; private recoil = 0; private time = Math.random() * 9;
 
   private nth = 0; private began = false; private tip = 0;
-  private mover: Mover; private shown: Shown | null = null; private share = { back: 0, legs: 0, left: 0, right: 0, fist: 0 }; private way: Way | null = null; /** Which way the thumb of the right hand lies, in the hand's own terms: whatever it holds stands up along it. */ private thumb = new THREE.Vector3(); private still = 0; /** A knife is held low and ready at the hip while they stand about. */ private low = 0; /** How far the gun is down while the left hand does something. */ private set = 0; /** A long gun turns the shoulders: the left one ahead. */ private side = 0; private flinch = 0; private wasHurt = false; private fingers: Record<'left' | 'right', { o: THREE.Object3D; shut: THREE.Quaternion; loose: THREE.Quaternion }[]> = { left: [], right: [] };
+  private mover: Mover; private shown: Shown | null = null; private share = { back: 0, legs: 0, left: 0, right: 0, fist: 0 }; private way: Way | null = null; /** Which way the thumb of the right hand lies, in the hand's own terms: whatever it holds stands up along it. */ private thumb = new THREE.Vector3(); private still = 0; /** A knife is held low and ready at the hip while they stand about. */ private low = 0; /** How far the gun is down while the left hand does something. */ private set = 0; /** A long gun turns the shoulders: the left one ahead. */ private side = 0; private loading = 0; private flinch = 0; private wasHurt = false; private fingers: Record<'left' | 'right', { o: THREE.Object3D; shut: THREE.Quaternion; loose: THREE.Quaternion }[]> = { left: [], right: [] };
   /** Over something, and how far up its height the feet are, 0 to 1. */ private over: { t: number; up: number; from: number; peak: number; landed: boolean } | null = null; private wasClimbing = false; private toe: number;
 
   constructor(body: THREE.Object3D, private ground: Ground, guns: Record<HeldId, THREE.Object3D>, scale: number, known: Moves) {
@@ -214,7 +215,7 @@ export class Figure {
     v.set(s.x, s.y + high, s.z).addScaledVector(look0, -0.55 * p - 0.1 * c).addScaledVector(side0, -0.1 * lean);
     rig.bones.Hips.position.copy(rig.bones.Hips.parent!.worldToLocal(v));
     const pitched = 1.42 * p + 0.3 * c + 0.16 * quick * (back ? -0.3 : 1) + 0.25 * climb, hands = s.deed && !this.shown?.away ? muchAt(s.deed.k) : 0, bent = (0.3 * c + 0.05 - s.pitch * 0.5 + hands * (doing(s.deed?.how ?? 'press').low ? 0.2 : 0.14)) * (1 - p) - p * (0.42 + s.pitch * 0.3) + 0.02 * Math.sin(this.time * 1.7);
-    tip('Hips', left, pitched); this.side = near(this.side, s.gun === 'shotgun' && s.climbing === null ? 0.45 * (1 - p) : 0, 8);
+    tip('Hips', left, pitched); this.side = near(this.side, twoHands(s.gun) && s.climbing === null ? 0.45 * (1 - p) : 0, 8);
     for (const k of ['Spine', 'Spine1', 'Spine2'] as const) { tip(k, UP, (-this.twist * (1 - p) - this.side) / 3); tip(k, side0, bent / 3); tip(k, look0, (0.42 * lean) / 3); }
     const face = Math.max(-1.15, Math.min(1.15, -(pitched + bent) - s.pitch * 0.9 + 0.12 * this.aim));
     tip('Neck', UP, this.side * 0.5); tip('Head', UP, this.side * 0.5); tip('Neck', side0, face * 0.5); tip('Head', side0, face * 0.5); tip('Head', look0, -0.25 * lean + 0.1 * this.aim);
@@ -247,7 +248,7 @@ export class Figure {
 
     // the gun, and the arms to it
     this.set = near(this.set, (isGun(s.gun) || s.gun === 'hatchet') && s.deed && s.climbing === null ? Math.min(1, doing(s.deed.how).aside * 1.4) : 0, 9);
-    const where = lightIn(s), hold = this.hold, g = s.gun, gunned = isGun(g), [hx, hy, hz, hPitch, hYaw, hRoll] = swingAt(s.builds ? 'hatchet' : g, s.bash, this.nth, s.off), load = s.reload === null ? 0 : Math.sin(Math.PI * Math.min(1, s.reload)), run = this.sprint * (1 - p);
+    const where = lightIn(s), hold = this.hold, g = s.gun, gunned = isGun(g), [hx, hy, hz, hPitch, hYaw, hRoll] = swingAt(s.builds ? 'hatchet' : g, s.bash, this.nth, s.off), load = (this.loading = g === 'pump' ? near(this.loading, s.reload === null ? 0 : 0.65 + 0.35 * Math.sin(Math.PI * Math.min(1, s.reload)), 12) : s.reload === null ? 0 : Math.sin(Math.PI * Math.min(1, s.reload))) /* shell after shell: the gun stays turned over */, run = this.sprint * (1 - p);
     const at = [0, 1, 2].map((i) => READY[g][i] + (AIMED[g][i] - READY[g][i]) * Math.max(this.aim, p * 0.6)).map((a, i) => a + (RUNNING[i] - a) * run).map((a, i) => a + (LOW[i] - a) * this.low).map((a, i) => a + (DOWN[i] - a) * this.set);
     hold.visible = (s.climbing === null || !!this.over) && !(this.shown?.away && share.right > 0.5);
     for (const id in this.guns) this.guns[id as HeldId].visible = id === g; if (!gunned && g !== 'hatchet') this.guns[g].rotation.z = s.use?.what === 'cut' ? 0 : Math.PI; // a knife is fought with blade down
@@ -263,7 +264,8 @@ export class Figure {
     // `hold` hangs off the body's holder: put it there in the world's terms
     hold.quaternion.copy(object.quaternion).invert().multiply(aimed); hold.position.copy(object.worldToLocal(spot.clone())); hold.updateMatrixWorld(true);
     for (const [S, k] of [['Right', -1], ['Left', 1]] as const) {
-      const [wrist, lies] = HOLD[g][S === 'Right' ? 'right' : 'left'], t = new THREE.Vector3(...wrist).applyQuaternion(aimed).add(spot), d = new THREE.Vector3(...lies).applyQuaternion(aimed).normalize(); let under = k > 0 && g === 'shotgun' && s.climbing === null ? 1 : 0; // the left palm lies under the wood
+      const [wrist, lies] = HOLD[g][S === 'Right' ? 'right' : 'left'], t = new THREE.Vector3(...wrist).applyQuaternion(aimed).add(spot), d = new THREE.Vector3(...lies).applyQuaternion(aimed).normalize(); let under = k > 0 && twoHands(g) && s.climbing === null ? 1 : 0; // the left palm lies under the wood
+      if (k > 0 && s.rack !== undefined) t.add(d.clone().set(0, 0, 0.078 * pumped(s.rack)).applyQuaternion(aimed)); // and works the pump
       if (k > 0 && !gunned) { // a free hand hangs at the side and swings as they walk
         rig.at('Hips', v).addScaledVector(side0, 0.3).addScaledVector(UP, 0.02 + 0.12 * c).addScaledVector(look0, 0.1 + 0.2 * c - 0.17 * Math.sin(this.round * Math.PI * 2) * this.going);
         t.lerp(v, 1 - p); d.lerp(new THREE.Vector3(look0.x * 0.5, -1, look0.z * 0.5), 1 - p).normalize();
