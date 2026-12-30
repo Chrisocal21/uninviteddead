@@ -1,5 +1,5 @@
 /** Textures painted on a canvas while loading, so there are no picture files. From Zombie Siege (`materials.ts` and `gearTextures.ts`). */
-import { CanvasTexture, ClampToEdgeWrapping, RepeatWrapping, SRGBColorSpace } from 'three/webgpu';
+import { CanvasTexture, ClampToEdgeWrapping, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, TextureLoader, Vector2 } from 'three/webgpu';
 import { mulberry32 } from '../land/util/rng';
 
 type Painter = (context: CanvasRenderingContext2D, size: number, random: () => number) => void;
@@ -12,7 +12,12 @@ export function paintTexture(size: number, seed: number, paint: Painter): Canvas
   return t;
 }
 
-export const GLOVE = '#84693f', GLOVE_ACCENT = '#ab8f5e';
+let glove: Promise<MeshStandardMaterial> | null = null;
+/** The leather of the work gloves, painted for the hand model by `tools/assets/glove.py`. Every hand wears the same one. */
+export const gloveSkin = () => (glove ??= Promise.all(['color', 'bumps', 'shine'].map((n) => new TextureLoader().loadAsync(`${import.meta.env.BASE_URL}assets/hands/glove_${n}.webp`))).then(([map, normalMap, roughnessMap]) => {
+  for (const t of [map, normalMap, roughnessMap]) { t.flipY = false; t.anisotropy = 8; t.needsUpdate = true; } map.colorSpace = SRGBColorSpace;
+  return new MeshStandardMaterial({ map, normalMap, roughnessMap, roughness: 1, metalness: 0, normalScale: new Vector2(1, 1) });
+}));
 export const gloveTexture = () => paintTexture(256, 1007, (g, size, random) => {
   g.fillStyle = '#d2d4d0'; g.fillRect(0, 0, size, size);
   for (let y = 0; y < size; y += 3) for (let x = 0; x < size; x += 3) { g.fillStyle = `rgba(20,28,27,${0.04 + random() * 0.14})`; g.fillRect(x, y, 1.5, 2); }

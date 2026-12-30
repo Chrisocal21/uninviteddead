@@ -3,8 +3,9 @@ import { BoxGeometry, BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, 
 import { vertexColor } from 'three/tsl';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { HAND_LOOSE, HAND_PINCH, LEFT_HAND_MODEL, RIGHT_HAND_MODEL, loadHand, mirrored } from '../gun/hand';
-import { gloveTexture, sleeveTexture } from '../gun/paint';
+import { HAND_LOOSE, HAND_PINCH, LEFT_HAND_MODEL, RIGHT_HAND_MODEL, loadHand, mirrored, type HandPose } from '../gun/hand';
+import { FORE, UPPER, createArm } from '../gun/arm';
+import { sleeveTexture } from '../gun/paint';
 import type { Did, Wiring } from './wires';
 
 const SEGS = 30, ROUND = 7, BITS = 26, COPPER = '#d98d4f';
@@ -47,28 +48,25 @@ function loose(): BufferGeometry {
   for (const [color, by, to] of ends) { pipe(color, 0.0036, [[by[0] * 0.12, 0.115, -0.05], [by[0] * 0.6, 0.1, -0.045], by, to]); const n = new Vector3(...to).sub(new Vector3(...by)).normalize().multiplyScalar(0.012); pipe(COPPER, 0.0018, [to, [to[0] + n.x * 0.5, to[1] + n.y * 0.5, to[2] + n.z * 0.5], [to[0] + n.x, to[1] + n.y, to[2] + n.z]]); }
   return done();
 }
-/** A sleeve with a few folds in it, from the wrist back towards you. */
-function sleeveShape(): BufferGeometry {
-  const g = new CylinderGeometry(0.05, 0.0345, 0.34, 28, 26, true), p = g.getAttribute('position');
-  for (let i = 0; i < p.count; i++) { const y = p.getY(i) + 0.17, a = Math.atan2(p.getZ(i), p.getX(i)), k = 1 + Math.min(1, y * 14) * (0.045 * Math.sin(y * 62 + a * 2) + 0.03 * Math.sin(y * 118 - a * 3)); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); }
-  g.computeVertexNormals(); return g.rotateX(Math.PI / 2).translate(0, -0.006, 0.265);
-}
-
-let worn: { sleeve: MeshStandardNodeMaterial; cuff: MeshStandardNodeMaterial; long: BufferGeometry; edge: BufferGeometry } | null = null;
-/** A gloved hand in the same shirt as with a gun in it. */
+let worn: { sleeve: MeshStandardNodeMaterial; button: MeshStandardNodeMaterial } | null = null;
+/** A gloved hand in the same shirt as with a gun in it, in one piece from the fingers to the elbow. Hands are drawn at 0.8 of their size with a gun. */
 export function sleeved(side: 1 | -1) {
   if (!worn) {
-    const plaid = sleeveTexture(), hide = gloveTexture(); hide.repeat.set(3, 3);
-    worn = { sleeve: new MeshStandardNodeMaterial({ color: '#c8c8c8', roughness: 0.96, map: plaid, bumpMap: plaid, bumpScale: 0.6, emissive: '#ffffff', emissiveMap: plaid, emissiveIntensity: 0.12 }), cuff: new MeshStandardNodeMaterial({ color: '#4a3322', roughness: 0.9, map: hide, side: DoubleSide }), long: sleeveShape(), edge: new CylinderGeometry(0.037, 0.03, 0.055, 24, 1, true).rotateX(Math.PI / 2).translate(0, -0.004, 0.085) };
+    const plaid = sleeveTexture(); plaid.repeat.set(1, 1);
+    worn = { sleeve: new MeshStandardNodeMaterial({ color: '#d8d8d8', roughness: 0.97, map: plaid, bumpMap: plaid, bumpScale: 0.5, vertexColors: true, side: DoubleSide, emissive: '#ffffff', emissiveMap: plaid, emissiveIntensity: 0.12 }), button: new MeshStandardNodeMaterial({ color: '#33261c', roughness: 0.7 }) };
   }
-  const g = new Group(), hand = loadHand(g, side > 0 ? RIGHT_HAND_MODEL : LEFT_HAND_MODEL), cloth = new Group(); cloth.rotation.y = side * 0.2; cloth.add(new Mesh(worn.long, worn.sleeve), new Mesh(worn.edge, worn.cuff)); g.add(cloth);
-  return { g, hand };
+  const g = new Group(), hand = loadHand(g, side > 0 ? RIGHT_HAND_MODEL : LEFT_HAND_MODEL), arm = createArm(side > 0 ? 'Right sleeve' : 'Left sleeve', side, worn.sleeve, worn.button), wrist = new Vector3(), elbow = new Vector3(), shoulder = new Vector3(), thumbward = new Vector3(), back = new Vector3(side * 0.2, -0.04, 1).normalize();
+  arm.object.scale.setScalar(0.8); g.add(arm.object);
+  return { g, hand, /** Poses the hand and lays the arm to it. */ pose(from: HandPose, to: HandPose, amount: number) {
+    hand.blendPose(from, to, amount); if (!hand.getWrist(wrist)) return; hand.getSide(thumbward); wrist.divideScalar(0.8);
+    arm.pose(wrist, elbow.copy(wrist).addScaledVector(back, FORE), shoulder.copy(elbow).addScaledVector(back, UPPER), thumbward); hand.bendWrist(back);
+  } };
 }
 
 export function createWiresModel() {
   const object = new Group(), material = new MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.05 }); material.emissiveNode = vertexColor().rgb.mul(0.3); // it is dark under a dash
   const back = new Mesh(loose(), material), right = new Lead(material, new Vector3(0.005, 0.114, -0.05), '#c23a2e', 1), left = new Lead(material, new Vector3(-0.005, 0.114, -0.05), '#d8d2c2', -1);
-  const hold = ([1, -1] as const).map((side) => { const { g, hand } = sleeved(side); object.add(g); return { g, hand, side, at: new Vector3(side * 0.3, -0.3, 0.2), jab: 0 }; });
+  const hold = ([1, -1] as const).map((side) => { const { g, hand, pose } = sleeved(side); object.add(g); return { g, hand, pose, side, at: new Vector3(side * 0.3, -0.3, 0.2), jab: 0 }; });
   const POSES = hold.map(({ side }) => [HAND_LOOSE, HAND_PINCH].map((p) => (side > 0 ? mirrored(p) : p)));
   object.name = 'wires'; object.add(back, right.mesh, left.mesh);
   // it lies across the palm, under the last three fingers, with the blade out past them
@@ -90,7 +88,7 @@ export function createWiresModel() {
       for (const [i, h] of hold.entries()) {
         const mine = i ? tip2 : tip; h.jab = did === (i ? 'left' : 'right') || w.wired ? 1 : Math.max(0, h.jab - dt * 6); const off = (1 - h.jab) * (0.024 - 0.012 * w.fill);
         want.set(meet.x + h.side * (off + 0.0015), meet.y - off * 0.5 + Math.sin(t * 61 + i * 2) * 0.0012 * rough, meet.z + off * 0.8); mine.lerp(want, k);
-        h.at.set(mine.x + h.side * 0.034, mine.y + 0.026, mine.z + 0.066); h.g.position.lerp(h.at, shown === w ? k : 1); h.g.rotation.set(0.62, h.side * 0.3, h.side * (-0.1 + 0.12 * h.jab)); h.hand.blendPose(POSES[i][0], POSES[i][1], 1);
+        h.at.set(mine.x + h.side * 0.034, mine.y + 0.026, mine.z + 0.066); h.g.position.lerp(h.at, shown === w ? k : 1); h.g.rotation.set(0.62, h.side * 0.3, h.side * (-0.1 + 0.12 * h.jab)); h.pose(POSES[i][0], POSES[i][1], 1);
       }
       for (const [lead, at, side] of [[right, tip, 1], [left, tip2, -1]] as const) lead.bend(by.set(at.x + side * 0.014, at.y + 0.022, at.z - 0.004), at);
       flash.visible = blink > 0.05; flash.position.copy(meet); flash.scale.setScalar(0.3 + blink * (0.7 + Math.random() * 0.5));

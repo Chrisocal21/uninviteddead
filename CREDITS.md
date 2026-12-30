@@ -18,6 +18,7 @@
 | Roads | Traced by hand by Claude over the USGS aerial photo and land survey above (`tools/map/roads.py`) | this project | Ours, from public domain sources |
 | Building outlines, simplified, with addresses removed | FEMA and Oak Ridge National Laboratory, USA Structures | gis-fema.hub.arcgis.com | CC BY 4.0. One government listing says public domain. Credited in the game. |
 | Hands, `generic-hand` from WebXR Input Profiles, by way of Zombie Siege | Amazon | github.com/immersive-web/webxr-input-profiles | MIT, `licenses/hands-LICENSE.txt` |
+| Leather gloves on those hands (`game/public/assets/hands/glove_*.webp`), painted by `tools/assets/glove.py` | Made by Claude for this project | this project | Ours |
 | Worn building textures (`game/public/assets/buildings/textures`), threejs-worldgen (commit `625146f`), weathered for Open Most Days | AskAlice | github.com/AskAlice/threejs-worldgen | Apache 2.0, `licenses/threejs-worldgen-LICENSE.txt` |
 | Building kit and worn material code, from Open Most Days | Probably Fine Studios | this studio | Ours |
 | Roboto Condensed, the HUD's letters (`game/public/assets/fonts/roboto-condensed.woff2`, from npm `@fontsource-variable/roboto-condensed` 6.0.1, unchanged) | The Roboto Project Authors | github.com/googlefonts/roboto-classic | OFL 1.1, `licenses/roboto-condensed-OFL.txt` |

@@ -7,6 +7,7 @@ import type { Things } from '../hud/things';
 import { MEALS, lightIn, motion } from '../player/meal';
 import { propOf, type Prop } from './props';
 import { handSocket, triggerContact } from './handSockets';
+import { FORE, UPPER, createArm } from './arm';
 import { gloveTexture, paintTexture, sleeveTexture } from './paint';
 import type { Blade } from './blades';
 import { isGun, type HeldId, type MeleeId } from './rules';
@@ -150,9 +151,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
   });
   const textile = sleeveTexture();
   const gloveMap = gloveTexture(); gloveMap.repeat.set(3, 3);
-  const sleeve = new THREE.MeshStandardMaterial({ color: '#c8c8c8', roughness: 0.96, map: textile, bumpMap: textile, bumpScale: 0.0006 });
-  // A short glove cuff joins the source hand's wrist cut to the shirt cuff.
-  const sleeveCuff = new THREE.MeshStandardMaterial({ color: '#4a3322', roughness: 0.9, map: gloveMap, bumpMap: gloveMap, bumpScale: 0.00014 });
+  const plaid = textile.clone(); plaid.repeat.set(1, 1); const sleeve = new THREE.MeshStandardMaterial({ color: '#d8d8d8', roughness: 0.97, map: plaid, bumpMap: plaid, bumpScale: 0.5, vertexColors: true, side: THREE.DoubleSide }), horn = new THREE.MeshStandardMaterial({ color: '#33261c', roughness: 0.7 });
   const sight = new THREE.MeshStandardMaterial({
     color: 0xf4efd6,
     emissive: 0xf4efd6,
@@ -345,24 +344,18 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
   const handOffset = new THREE.Vector3();
 
   // The arms hang from your shoulders, in the view's own terms: shoulder, elbow and wrist, each bone a fixed length.
-  const forwardAxis = new THREE.Vector3(0, 0, 1), UPPER = 0.3, FORE = 0.27, WRIST = 0.0275, ELBOW = 0.046, /** How far a wrist bends (radians). */ BENDS = 0.75;
+  const /** How far a wrist bends (radians): the elbow comes round for the rest. */ BENDS = 0.6;
   const tube = (from: number, to: number, folds: number) => new THREE.LatheGeometry(Array.from({ length: 48 }, (_, i) => {
     const t = i / 47, wrinkle = Math.sin(t * Math.PI * folds + Math.sin(t * 9) * 1.3) * 0.0016 * Math.sin(t * Math.PI) ** 0.5;
     return new THREE.Vector2(from + (to - from) * t ** 0.8 + wrinkle, t);
   }), 28);
-  const foreGeometry = tube(WRIST + 0.003, ELBOW, 11), upperGeometry = tube(ELBOW, 0.06, 7), cuffGeometry = new THREE.LatheGeometry([[0.0275, -0.012], [0.0292, -0.004], [0.0295, 0.006], [0.0325, 0.03], [0.0362, 0.052], [0.0368, 0.054], [0.035, 0.055], [0.03, 0.05]].map(([x, y]) => new THREE.Vector2(x, y)), 32), knobGeometry = new THREE.SphereGeometry(0.0288, 24, 16), elbowGeometry = new THREE.SphereGeometry(ELBOW, 20, 12);
-  const stitch = new THREE.MeshStandardMaterial({ color: '#6b5232', roughness: 0.9 });
-  const makeArm = (name: string) => {
-    const lower = new THREE.Group(), upper = new THREE.Group(); lower.name = name; viewScene.add(lower, upper);
-    const add = (to: THREE.Group, g: THREE.BufferGeometry, m: THREE.Material, z: number, long = 1) => { const o = new THREE.Mesh(g, m); o.rotation.x = Math.PI / 2; o.position.z = z; o.scale.y = long; to.add(o); return o; };
-    add(lower, knobGeometry, sleeveCuff, 0); add(lower, cuffGeometry, sleeveCuff, 0); add(lower, foreGeometry, sleeve, 0.03, FORE - 0.03);
-    for (const [z, r] of [[0.0135, 0.0312], [0.047, 0.0363]]) { const seam = new THREE.Mesh(new THREE.TorusGeometry(r, 0.0011, 6, 36), stitch); seam.position.z = z; lower.add(seam); } add(lower, elbowGeometry, sleeve, FORE); add(upper, upperGeometry, sleeve, 0, UPPER);
-    return { lower, upper };
-  };
-  const rightArm = makeArm('Right arm'), leftArm = makeArm('Left arm'), rightWrist = new THREE.Vector3(), leftWrist = new THREE.Vector3();
+  const rightArm = createArm('Right arm', 1, sleeve, horn), leftArm = createArm('Left arm', -1, sleeve, horn), rightWrist = new THREE.Vector3(), leftWrist = new THREE.Vector3(); viewScene.add(rightArm.object, leftArm.object);
   const reach = new THREE.Vector3(), pole = new THREE.Vector3(), elbow = new THREE.Vector3(), shoulder = new THREE.Vector3(), forearm = new THREE.Vector3();
-  const natural = new THREE.Vector3(), knuckle = new THREE.Vector3(), hinge = new THREE.Vector3();
-  const syncArm = (arm: ReturnType<typeof makeArm>, wrist: THREE.Vector3, side: number, out: number, bends = Infinity) => {
+  const natural = new THREE.Vector3(), knuckle = new THREE.Vector3(), hinge = new THREE.Vector3(), thumbward = new THREE.Vector3(), toHand = new THREE.Quaternion();
+  /** Lays an arm from its shoulder to its hand, and bends the hand's glove into it. */
+  const syncArm = (arm: typeof rightArm, hand: typeof rightHand, group: THREE.Group, wrist: THREE.Vector3, side: number, out: number, bends = BENDS) => {
+    if (!hand.getWrist(wrist) || !hand.getKnuckle(knuckle) || !hand.getSide(thumbward)) return;
+    group.updateMatrix(); for (const v of [wrist, knuckle]) v.applyMatrix4(group.matrix).applyMatrix4(root.matrix); toHand.copy(root.quaternion).multiply(group.quaternion); thumbward.applyQuaternion(toHand);
     shoulder.set(side * 0.19, -0.27, 0.1); reach.copy(wrist).sub(shoulder);
     const far = UPPER + FORE - 0.012, long = reach.length();
     if (long > far) shoulder.addScaledVector(reach, 1 - far / long); // you lean into a long reach
@@ -371,15 +364,14 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
     elbow.copy(shoulder).addScaledVector(reach, along).addScaledVector(pole, off);
     forearm.copy(elbow).sub(wrist).normalize();
     // a wrist only bends so far: past that the elbow comes round to follow the hand
-    natural.copy(wrist).sub(knuckle).normalize(); const bent = forearm.angleTo(natural); arm.lower.userData.bend = bent;
+    natural.copy(wrist).sub(knuckle).normalize(); const bent = forearm.angleTo(natural);
     if (bent > bends) { hinge.copy(forearm).cross(natural).normalize(); forearm.applyAxisAngle(hinge, bent - bends); if (forearm.y > -0.2) forearm.setY(-0.2).normalize(); elbow.copy(wrist).addScaledVector(forearm, FORE); }
-    arm.lower.position.copy(wrist); arm.lower.quaternion.setFromUnitVectors(forwardAxis, forearm);
-    arm.upper.scale.z = Math.max(1, elbow.distanceTo(shoulder) / UPPER); arm.upper.position.copy(elbow); arm.upper.quaternion.setFromUnitVectors(forwardAxis, reach.copy(shoulder).sub(elbow).normalize());
+    arm.object.userData.bend = forearm.angleTo(natural); arm.pose(wrist, elbow, shoulder, thumbward); hand.bendWrist(forearm.applyQuaternion(toHand.invert()));
   };
   // what goes on a wound: the roll in your hand, and the wrap it leaves
   const linen = new THREE.MeshStandardMaterial({ color: 0xd9d3c4, roughness: 0.95, bumpMap: grain, bumpScale: 0.0004 });
-  const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.05, 20), linen), wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.038, 1, 24), linen);
-  roll.position.set(0.012, -0.034, -0.03); roll.rotation.z = Math.PI / 2; leftHand.add(roll); wrap.rotation.x = Math.PI / 2; rightArm.lower.add(wrap);
+  const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.05, 20), linen), wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.054, 1, 28), linen);
+  roll.position.set(0.012, -0.034, -0.03); roll.rotation.z = Math.PI / 2; leftHand.add(roll); wrap.rotation.x = Math.PI / 2; rightArm.fore.add(wrap);
 
   // Muzzle flash: a soft glowing burst, shown for a moment after each shot.
   const flashMaterial = new THREE.SpriteMaterial({
@@ -576,7 +568,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>): Viewmodel {
         wantAt.set(-0.17, -0.4 + 0.36 * up - 0.24 * press, -0.4 + 0.08 * press); wantTurn.set(0.5 - 0.5 * press, -0.12 - 0.35 * press, 0); level = held.pitch;
       } else if (what === 'search') wantAt.set(-0.07 + 0.055 * Math.sin(k * 17), -0.13 + 0.03 * Math.sin(k * 23) - 0.05 * Math.sin(k * Math.PI), -0.42 - 0.05 * Math.sin(k * 11)), wantTurn.set(-0.75 + 0.2 * Math.sin(k * 19), -0.25 + 0.35 * Math.sin(k * 13), 0.35);
       else if (what === 'bandage') { // round and round the other forearm
-        const a = k * Math.PI * 2 * 3.5 + 1.2; forearm.set(0, 0, 0.115).applyQuaternion(rightArm.lower.quaternion).add(rightArm.lower.position);
+        const a = k * Math.PI * 2 * 3.5 + 1.2; forearm.set(0, 0, 0.115).applyQuaternion(rightArm.fore.quaternion).add(rightArm.fore.position);
         wantAt.set(forearm.x - 0.085 - 0.015 * Math.cos(a), forearm.y + 0.025 + 0.05 * Math.sin(a), forearm.z - 0.03 + 0.035 * Math.cos(a)); wantTurn.set(0.1 - 0.35 * Math.sin(a), -0.75, 0.3 + 0.5 * Math.cos(a));
       } else if (what === 'pills') { const lift = smooth(clamp(k / 0.4, 0, 1)) * (1 - smooth(clamp((k - 0.68) / 0.3, 0, 1))); wantAt.set(-0.16 + 0.13 * lift, -0.34 + 0.23 * lift, -0.32 + 0.1 * lift); wantTurn.set(0.9 + 0.6 * lift, -0.5 - 0.3 * lift, 1.4 * lift); }
       else if (held.off === 'shove' && held.bash !== null) { const o = Math.max(0, out), b = Math.max(0, -out); wantAt.set(-0.2 + 0.13 * o, -0.36 + 0.24 * o + 0.06 * b, -0.3 - 0.3 * o + 0.12 * b); wantTurn.set(0.4 + 0.95 * o, -0.2, 0.5 - 0.4 * o); }
@@ -660,9 +652,7 @@ if (tip) propAt.set(-0.2 + 0.19 * up, -0.52 + 0.44 * up, -0.36 + 0.23 * up).addS
       rightHand.pullIndex(triggerPull);
       // Track the hand-model wrists, including reload pose changes, instead of
       // guessing sleeve attachment points and leaving gaps at the cuffs.
-      const toView = (group: THREE.Group, wrist: THREE.Vector3) => { group.updateMatrix(); wrist.applyMatrix4(group.matrix).applyMatrix4(root.matrix); };
-      if (rightHand.getWrist(rightWrist)) toView(rightGroup, rightWrist); if (rightHand.getKnuckle(knuckle)) toView(rightGroup, knuckle); syncArm(rightArm, rightWrist, 1, 0.55 + 0.5 * mending, blade ? BENDS : Infinity); if (supportHand.getWrist(leftWrist)) toView(leftHand, leftWrist); if (supportHand.getKnuckle(knuckle)) toView(leftHand, knuckle);
-      syncArm(leftArm, leftWrist, -1, 0.55 + 0.4 * off);
+      syncArm(rightArm, rightHand, rightGroup, rightWrist, 1, 0.55 + 0.5 * mending, shotgunHeld ? 0.78 : BENDS); syncArm(leftArm, supportHand, leftHand, leftWrist, -1, 0.55 + 0.4 * off, shotgunHeld ? 0.78 : BENDS);
       kicking(held.off === 'kick' ? held.bash : null);
       viewScene.updateMatrixWorld(true);
     },

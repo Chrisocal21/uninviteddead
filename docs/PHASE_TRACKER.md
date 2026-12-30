@@ -52,6 +52,11 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
   - The flashlight is in the left hand with the pistol and the blades, and strapped to the barrel of the shotgun. The hand puts it away to reload, eat, search or climb, and the light stays on.
   - Bodies others see do all of it too.
   - Rules in `player/meal.ts`, how things sit in the hand in `gun/props.ts`, tests in `tests/meal.test.ts`. The items themselves are in `hud/things.ts`, shared with the small pictures.
+- [ ] **New hands and arms. Built Dec 29, 2026, on `melee-moves`:** Chris: "those hands still look terrible", and asked for an arm that is connected properly.
+  - The arm is one piece now, from the cuff over the elbow to the shoulder (`gun/arm.ts`). It was five loose parts that only touched. The glove bends into the sleeve at the wrist.
+  - Leather work gloves with seams, stitches, creases and a palm patch, painted by `tools/assets/glove.py` for the hand model we already had.
+  - With the guns the wrists bent 57 to 96 degrees. Now 34 to 44. The shotgun is held anew with both hands.
+  - Hot-wiring and boarding up a window use the same arm. Test in `tests/arm.test.ts`.
 - [ ] **A better bash (Chris, Dec 28, 2026):** one hand on the pistol. You step forward and reach out with the right hand to knock them back.
 - Chris, Dec 28, 2026: one pose for everything looked awful.
 - **Chris, Dec 28, 2026:** running with both hands up looks funny. He wants it more natural: maybe only one hand seen at a time, and the gun hand swinging with the run.
@@ -657,7 +662,7 @@ Still in the yard. Do not start until Phase 0 passes.
 - [ ] 5.5 The rest of the places
 - [ ] 5.6 The map
 - [ ] 5.7 The roadside stand
-- [ ] 5.8 (his body is ready, `people/trader.glb`; not in the game yet) A hidden trader: a sealed-up shop that is still open, in through the back and a security gate (Chris, Dec 28, 2026). Notes in [WHATS_NEXT.md](WHATS_NEXT.md). **Probably one in each town** (Chris, Dec 29, 2026).
+- [ ] 5.8 (his body is ready, `people/trader.glb`; not in the game yet. Given to Claude Duet, Dec 29, 2026: the clinic in Concrete, see [DUET_TASKS.md](DUET_TASKS.md)) A hidden trader: a sealed-up shop that is still open, in through the back and a security gate (Chris, Dec 28, 2026). Notes in [WHATS_NEXT.md](WHATS_NEXT.md). **Probably one in each town** (Chris, Dec 29, 2026).
 
 **Stop and look:** is it worth leaving home?
 

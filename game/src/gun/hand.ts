@@ -1,6 +1,6 @@
 // From Zombie Siege (`src/render/hand.ts`). The hand models are Amazon's generic-hand (MIT, licenses/hands-LICENSE.txt).
 import * as THREE from 'three/webgpu';
-import { GLOVE, GLOVE_ACCENT, gloveTexture } from './paint';
+import { gloveSkin } from './paint';
 import type { HandSocket } from './handSockets';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { articulateHand, refineHandSurface, FINGER_CHAINS as CHAINS } from './handRig';
@@ -57,7 +57,7 @@ export const SUPPORT_GRIP: Grip = {
 export const FOREND_GRIP: Grip = {
   wrap: ['index', 'middle', 'ring', 'pinky'],
   cup: 0.08,
-  pose: { thumb: [[0.5, 0.75, 0.45], [0.3, 0.95, 0.1], [0.2, 1, 0]] },
+  pose: { thumb: [[0.45, 0.72, 0.52], [0.5, 0.2, 0.85], [0.6, -0.1, 0.8]] },
 };
 
 export const SHOTGUN_GRIP: Grip = {
@@ -165,7 +165,9 @@ const PALM_CENTRE = 0.78;
 // and it catches the ball of the thumb.
 const PALM_PATCH = 0.006;
 // Half a finger's thickness: a wrapped finger's joints stay this far out from the handle.
-const FINGER_RADII: Record<Finger, number> = { index: 0.007, middle: 0.0075, ring: 0.007, pinky: 0.006, thumb: 0.008 };
+const FINGER_RADII: Record<Finger, number> = { index: 0.008, middle: 0.0085, ring: 0.008, pinky: 0.007, thumb: 0.009 };
+/** How thick the glove's leather is, and how far its cuff runs up the arm from the wrist (m). */
+const LEATHER = 0.001, CUFF = 0.034;
 type Rig = ReturnType<typeof articulateHand>;
 
 export interface Hand {
@@ -186,6 +188,10 @@ export interface Hand {
   getWrist(out: THREE.Vector3): boolean;
   /** The knuckle of the middle finger, in the same space: from there to the wrist is the way the arm wants to go on. */
   getKnuckle(out: THREE.Vector3): boolean;
+  /** The way from the little finger to the thumb, in the same space. */
+  getSide(out: THREE.Vector3): boolean;
+  /** Bends the glove's cuff to run on along the forearm: the way from the wrist to the elbow, in the same space. */
+  bendWrist(toElbow: THREE.Vector3): void;
 }
 
 function aimChain(chain: THREE.Bone[], directions: THREE.Vector3[], rig: Rig): void {
@@ -260,9 +266,9 @@ function currentWorld(object: THREE.Object3D, out: THREE.Matrix4): THREE.Matrix4
 
 // Adds a hand to the parent as soon as its model has loaded.
 export function loadHand(parent: THREE.Object3D, url: string): Hand {
-  const hand: Hand = { ready: Promise.resolve(), holdWeapon: () => false, pullIndex: () => {}, blendPose: () => {}, mix: () => {}, regrip: () => {}, getWrist: () => false, getKnuckle: () => false };
+  const hand: Hand = { ready: Promise.resolve(), holdWeapon: () => false, pullIndex: () => {}, blendPose: () => {}, mix: () => {}, regrip: () => {}, getWrist: () => false, getKnuckle: () => false, getSide: () => false, bendWrist: () => {} };
 
-  hand.ready = new GLTFLoader().loadAsync(url).then((gltf) => {
+  hand.ready = Promise.all([new GLTFLoader().loadAsync(url), gloveSkin()]).then(([gltf, leather]) => {
     gltf.scene.name = url === RIGHT_HAND_MODEL ? 'Primary hand mesh' : 'Support hand mesh';
     let mesh: THREE.SkinnedMesh | undefined;
     gltf.scene.traverse((object) => {
@@ -276,11 +282,7 @@ export function loadHand(parent: THREE.Object3D, url: string): Hand {
     mesh.frustumCulled = false;
     mesh.castShadow = false;
     mesh.receiveShadow = true;
-    const leather = gloveTexture().clone(); leather.repeat.set(3, 3);
-    const gloveMaterial = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.82,
-      map: leather, bumpMap: leather, bumpScale: 0.00014, vertexColors: true });
-    mesh.material = gloveMaterial;
-    const cuffMaterial = gloveMaterial.clone(); cuffMaterial.vertexColors = false;
+    mesh.material = leather;
 
     const bones = new Map(mesh.skeleton.bones.map((bone) => [bone.name, bone]));
     const position = (name: string) => bones.get(name)!.position.clone();
@@ -293,41 +295,20 @@ export function loadHand(parent: THREE.Object3D, url: string): Hand {
     const thumbSide = side.clone().cross(forward).normalize();
     const palmNormal = url === RIGHT_HAND_MODEL ? side.clone().negate() : side.clone();
 
-    // Reinforcement and stitched seams are vertex panels on the skinned surface, so
-    // every pad follows the finger rig through support grips, magazines and slide racks.
-    const vertexPositions = mesh.geometry.attributes.position;
-    const panelWeights = new Float32Array(vertexPositions.count);
-    const seams = new Float32Array(vertexPositions.count);
-    const wristOrigin = position('wrist');
-    const knuckles = (['index', 'middle', 'ring', 'pinky'] as Finger[]).map(finger => position(CHAINS[finger][0]));
-    const fingerJoints = Object.values(CHAINS).flatMap(chain => chain.slice(1, 3).map(name => position(name)));
-    const point = new THREE.Vector3();
+    // the leather over the hand, and the glove's cuff, which runs on a little way up the arm
+    const vertexPositions = mesh.geometry.attributes.position, outward = mesh.geometry.attributes.normal, wristOrigin = position('wrist'), point = new THREE.Vector3(), out_ = new THREE.Vector3();
+    const upHand = new Float32Array(vertexPositions.count);
+    // the model's wrist is cut off on a slant: the flat end tells how, and the cuff is drawn out to end level
+    const cut = new THREE.Vector3(), slant = new THREE.Vector3(); let ends = 0;
+    for (let i = 0; i < vertexPositions.count; i++) if (out_.fromBufferAttribute(outward, i).dot(forward) < -0.85 && point.fromBufferAttribute(vertexPositions, i).sub(wristOrigin).dot(forward) < 0) { cut.add(point); slant.add(out_); ends++; }
+    cut.divideScalar(Math.max(ends, 1)); slant.normalize();
+    const tailAt = (p: THREE.Vector3) => { const a = p.dot(forward), off = p.clone().addScaledVector(forward, -a), c = cut.dot(forward), level = cut.clone().addScaledVector(forward, -c); return Math.min(-0.004, c - off.sub(level).dot(slant) / slant.dot(forward)); };
     for (let i = 0; i < vertexPositions.count; i++) {
-      point.fromBufferAttribute(vertexPositions, i);
-      const fromWrist = point.clone().sub(wristOrigin);
-      const along = fromWrist.dot(forward), depth = -fromWrist.dot(palmNormal);
-      // The source includes a long, irregular wrist tail. Keep a short overlap inside
-      // the cuff so it cannot protrude through the shirt when a weapon changes the grip.
-      if (along < 0) {
-        point.addScaledVector(forward, -along * 0.96);
-        vertexPositions.setXYZ(i, point.x, point.y, point.z);
-      }
-      let weight = 0;
-      for (const center of knuckles) weight = Math.max(weight, Math.exp(-point.distanceToSquared(center) / 0.00012));
-      for (const center of fingerJoints) weight = Math.max(weight, Math.exp(-point.distanceToSquared(center) / 0.000035) * 0.7);
-      // Dark palm grip, lighter dorsal reinforcement, narrow stitched boundary.
-      panelWeights[i] = depth > 0 ? THREE.MathUtils.smoothstep(weight, 0.2, 0.65) : weight * 0.2;
-      seams[i] = depth > 0 && Math.abs(weight - 0.35) < 0.025 ? 0.8 : Math.abs(along - 0.022) < 0.0007 ? 0.55 : 0;
+      point.fromBufferAttribute(vertexPositions, i).addScaledVector(out_.fromBufferAttribute(outward, i), LEATHER);
+      const from = point.clone().sub(wristOrigin), along = from.dot(forward), to = along < 0 ? (along / tailAt(from)) * -CUFF : along; point.addScaledVector(forward, to - along);
+      upHand[i] = to; vertexPositions.setXYZ(i, point.x, point.y, point.z);
     }
     vertexPositions.needsUpdate = true;
-    const colorArray = new Float32Array(vertexPositions.count * 3);
-    mesh.geometry.setAttribute('color', new THREE.BufferAttribute(colorArray, 3));
-    const base = new THREE.Color(GLOVE), accent = new THREE.Color(GLOVE_ACCENT), darkGrip = base.clone().multiplyScalar(0.75), color = new THREE.Color();
-    cuffMaterial.color.copy(base);
-    for (let i = 0; i < vertexPositions.count; i++) {
-      color.copy(darkGrip).lerp(base, 0.7).lerp(accent, panelWeights[i] * 0.78 + seams[i] * 0.35);
-      colorArray[i * 3] = color.r; colorArray[i * 3 + 1] = color.g; colorArray[i * 3 + 2] = color.b;
-    }
 
     // The palm: its middle, and the skin over it, from the joints and the mesh. The models are
     // mirror images, so the palm is on the opposite side of the hand's axes in each.
@@ -355,18 +336,18 @@ export function loadHand(parent: THREE.Object3D, url: string): Hand {
     weaponSocket.quaternion.copy(toSocket).invert();
     rig.armature.add(weaponSocket);
     rig.palm.attach(weaponSocket);
-    // The short glove gauntlet follows the wrist, so the hand's open cut stays covered
-    // even when the forearm and palm have different orientations during a reload.
-    const cuff = new THREE.Mesh(new THREE.LatheGeometry([
-      new THREE.Vector2(0.020, -0.012), new THREE.Vector2(0.022, -0.008),
-      new THREE.Vector2(0.020, 0), new THREE.Vector2(0.014, 0.010),
-    ], 28), cuffMaterial);
-    cuff.name = 'Articulated glove cuff';
-    cuff.position.copy(wristOrigin);
-    cuff.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), forward);
-    cuff.receiveShadow = true;
-    rig.armature.add(cuff);
-    rig.wrist.attach(cuff); cuff.visible = false; // the viewmodel's arm has its own
+    // The cuff bends over from the hand to the forearm across the wrist, so there is no edge where they meet.
+    const forearm = new THREE.Bone(); forearm.name = 'forearm'; forearm.position.copy(wristOrigin); rig.armature.add(forearm); rig.wrist.attach(forearm);
+    { const skeleton = mesh.skeleton, at = boneList.length, ids = mesh.geometry.getAttribute('skinIndex'), much = mesh.geometry.getAttribute('skinWeight'); rig.armature.updateWorldMatrix(true, true);
+      for (let i = 0; i < upHand.length; i++) {
+        const share = 1 - THREE.MathUtils.smoothstep(upHand[i], -0.015, 0.016); if (share < 0.004) continue;
+        let least = 0; for (let j = 1; j < 4; j++) if (much.getComponent(i, j) < much.getComponent(i, least)) least = j;
+        const left = 1 - much.getComponent(i, least); for (let j = 0; j < 4; j++) much.setComponent(i, j, j === least ? share : (much.getComponent(i, j) / Math.max(left, 1e-6)) * (1 - share)); ids.setComponent(i, least, at);
+      }
+      mesh.skeleton = new THREE.Skeleton([...skeleton.bones, forearm], [...skeleton.boneInverses, forearm.matrixWorld.clone().invert()]); skeleton.dispose(); }
+    const straight = forearm.quaternion.clone(), backward = forward.clone().negate(), bendTo = new THREE.Quaternion(), wristWay = new THREE.Vector3(), unturn = new THREE.Quaternion();
+    hand.bendWrist = (toElbow) => { forearm.quaternion.copy(straight); forearm.updateWorldMatrix(true, false); wristWay.copy(toElbow).applyQuaternion(unturn.copy(gltf.scene.quaternion).invert()); rig.rotate(forearm, bendTo.setFromUnitVectors(backward, wristWay.normalize())); };
+    hand.getSide = (out) => { out.copy(thumbSide).applyQuaternion(gltf.scene.quaternion); return true; };
 
     // Remember the resting index finger, so each pull starts again from there.
     const index = CHAINS.index.map((name) => bones.get(name)!);
