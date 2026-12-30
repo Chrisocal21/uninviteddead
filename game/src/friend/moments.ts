@@ -3,7 +3,7 @@
  * needs its moment. Chris asked for this on Dec 30, 2026: funny the way it is in real life, never annoying. They are brother and sister, both grown up.
  *   Wes, the younger: teases, shows off with what he knows about the woods, and gets caught out. On your side the moment it counts.
  *   Nora, the older: thinks ahead, keeps count, stays calm. She jokes seldom and dry, so it lands when she does.
- * Their running thing: she calls him mommy's boy, he says she was dad's favorite. Never what became of anybody: that is the story, and this repo is public.
+ * Their running thing is who was mom's and who was dad's: he learned the woods from dad, as a scout; she was mom's girl and a tomboy. Never what became of anybody: that is the story, and this repo is public.
  * Pure rules, no page. The words in curly brackets are filled in with what really happened.
  */
 import type { PlanName } from '../world/plans';
@@ -142,12 +142,12 @@ export const PIECES: Record<Who, Readonly<Record<string, Line>>> = {
 /** Their running thing. Each of these once in a whole game, far apart, and only because of what just happened. */
 export const KIN: Record<Who, readonly { m: Moment; l: Line }[]> = {
   him: [
-    { m: 'crash', l: ['Dad let you drive his truck.', 'He never let me. I’m just bringing it up now.'] }, { m: 'find', l: ['Of course you found it.', 'Dad’s favorite.'] }, { m: 'fish', l: ['Dad always put you in the good spot.', 'I see it still works.'] },
-    { m: 'wasted', l: ['Dad said you were a natural.', 'He said it a lot. I’m just thinking about it.'] }, { m: 'dish', l: ['Mom’s was better.', 'What? I was her favorite. I’m allowed to say it.'] },
+    { m: 'crash', l: ['Dad let you steer the truck once.', 'Once. I finally get it.'] }, { m: 'find', l: ['You found all the Easter eggs, too.', 'Mom hid them. I always thought that was strange.'] }, { m: 'fish', l: ['Dad said you talk too much to fish.', 'No, wait. That was me.'] },
+    { m: 'tree', l: ['Mom would do your hair, and you’d be up a tree by eight.', 'She blamed me, you know.'] }, { m: 'dish', l: ['That’s mom’s. You made mom’s.', 'Mommy’s girl.'] },
   ],
   her: [
-    { m: 'landing', l: ['Mommy’s boy.', 'Come here. Let me see your knee.'] }, { m: 'burnt', l: ['Mom used to scrape the black off for you.', 'I’m not going to do that.'] }, { m: 'river', l: ['You always came home wet.', 'And I got the blame, because you were mom’s.'] },
-    { m: 'dish', l: ['Mom showed you that one.', 'She never showed me. I noticed.'] }, { m: 'doors', l: ['Somebody always shut the doors behind you.', 'It was mom. It was always mom.'] },
+    { m: 'landing', l: ['Mommy’s boy.', 'Come here. Let me see your knee.'] }, { m: 'burnt', l: ['All those camping trips with dad.', 'He never let you cook, did he.'] }, { m: 'river', l: ['You did this on every camping trip.', 'Dad came home with one wet boy and no fish.'] },
+    { m: 'tree', l: ['That’s how dad did it.', 'He also told you to stand further back.'] }, { m: 'doors', l: ['You never shut a door when we were kids, either.', 'Mom just followed you around the house.'] },
   ],
 };
 export const SEATS: readonly string[] = ['couch', 'armchair', 'chair', 'bed', 'stool', 'bench', 'rocking chair', 'barber chair', 'school chair'];
