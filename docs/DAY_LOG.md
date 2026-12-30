@@ -6,12 +6,12 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 30, 2026, 10:17 AM
+**Last update:** Dec 30, 2026, 10:39 AM
 
-- **Step:** 3 of 8, weapon parts. About half an hour ahead of the plan
-- **Doing:** The short speed run with the weapon parts, then they go live
-- **Next:** The weapon parts go live, then the roads (step 4)
-- **The live game:** The speed version, since 10:04 AM. Continue and New game were tried on the live site
+- **Step:** 4 of 8, roads. Still about half an hour ahead of the plan
+- **Doing:** Looking at the new roads in the game for the first time
+- **Next:** Buildings that sit in the land (step 5), then the menus
+- **The live game:** Speed (10:04 AM) and weapon parts (10:41 AM)
 - **Stuck or broken:** Nothing
 - **Waiting on Chris:** nothing
 
@@ -37,8 +37,8 @@ All of them, with captions: [docs/pictures](pictures/README.md).
 |---|---|---|
 | 1 | Make it safe, and measure | done |
 | 2 | Speed | done |
-| 3 | Weapon parts | working on it |
-| 4 | Roads | waiting |
+| 3 | Weapon parts | done |
+| 4 | Roads | working on it |
 | 5 | Buildings that sit in the land | waiting |
 | 6 | The menus: rounder and more modern | waiting |
 | 7 | Play the loop, and fix what is wrong | waiting |
@@ -50,6 +50,7 @@ What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
 
 **Dec 30, 2026**
 
+- **10:39 AM** Weapon parts are live: 26 parts for the pistol, the shotgun, the knives and the hatchet, and a Weapons tab in the pause menu. 956 tests pass, and it is as fast as before
 - **10:17 AM** Weapon parts work in the game: put on, aimed, fired, saved and loaded again. Fixed on the way: the butt pad hung in the wrong place, bluing also colored the wood, and three small faults of the tab
 - **10:06 AM** Weapon parts: types, 946 tests and the build are good. Next come the pictures
 - **10:06 AM** The speed version is live. All 14 places draw as before, at the same speed or a little better, and the first seconds of a game stop less than half as long
