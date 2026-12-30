@@ -36,6 +36,15 @@ He asked for this list so the work can go on without him. It counts as his go: d
 - **`main` can be played after every push.** He may stop the work early. If something on `main` turns out broken and is not fixed within 15 minutes, take it out again.
 - Helpers in their own copies are fine, but nothing else runs during a speed run.
 
+**Extra task from Chris, Dec 30, 2026, 9:41 AM: pictures to show somebody.** State: waiting
+
+He wants a few screenshots of the game itself today. Give this to a helper in its own copy, as soon as no speed run is going. The steps go on meanwhile.
+- 8 to 10 pictures of the newest version on `main`, on High if the laptop can hold still for it, 1920 x 1080, the real game and nothing painted over.
+- The old bridge in the morning, Main Street, deep woods, the river, one or two of the shops inside, Nora up close, a house built from the kit with furniture and lamps at night, the dead coming down a street, the pistol or shotgun in the hand, and driving the truck.
+- Without the fps line. Look at each one first: nothing missing, nothing half loaded, no error on screen. Leave out what does not look good.
+- Save them as `.jpg`, under 500 KB each, in `docs/pictures/2026-12-30/`, named by what they show. Push them, and write the time in the day log, so he can get them from anywhere.
+- After step 6, two more: the new start menu and the new pause menu.
+
 **1. Make it safe, and measure.** Bring the six local branches to GitHub, so they are not only on one laptop. Commit what is loose, then push each under a plain name: `wip/speed`, `wip/weapon-parts`, `wip/buildings-in-land`, `wip/trees`, `wip/roads`, `wip/cars`. Only `main` goes live, so this does not touch the game. This repo is public: check rule 9 in [RULES.md](RULES.md) on each branch first, and leave out any file that fails it. Then the full run in [SPEED_LOG.md](SPEED_LOG.md) on `main` as it is.
 
 **2. Speed.** Chris, after a first look: "it is a little laggy". Finish the second part (`wip/speed`, G.1). Leave the numbers on the strong graphics card open for him. Then find what stops the picture in the first four seconds after you pick a hero, and write down the longest stop before and after, on a first visit and on a later one. Then the full run again.
