@@ -87,3 +87,7 @@ Unless a row says otherwise: Chris's laptop, on the small graphics chip built in
 | Dec 30, 2026 | step 5 of Dec 30 | Cooking | WebGL | Concrete, Main Street with 24 dead | 51.6 | 33.2 | 85% | 205 | another browser was using the laptop. Measured again below |
 | Dec 30, 2026 | step 5 of Dec 30 | Cooking, second run | WebGL | Concrete, Main Street | 84.5 | 41.4 | 100% | 176 | good, no errors |
 | Dec 30, 2026 | step 5 of Dec 30 | Cooking, second run | WebGL | Concrete, Main Street with 24 dead | 77.5 | 43.4 | 100% | 214 | good, no errors |
+| Dec 30, 2026 | step 6 of Dec 30 | Rounder menus and the sawed-off | WebGPU | Concrete, Main Street | 74.6 | 32.9 | 100% | 174 | good, no errors |
+| Dec 30, 2026 | step 6 of Dec 30 | Rounder menus and the sawed-off | WebGPU | Concrete, Main Street with 24 dead | 68.2 | 30.9 | 100% | 218 | good, no errors |
+| Dec 30, 2026 | step 6 of Dec 30 | Rounder menus and the sawed-off | WebGL | Concrete, Main Street | 84.4 | 42.4 | 100% | 178 | good, no errors |
+| Dec 30, 2026 | step 6 of Dec 30 | Rounder menus and the sawed-off | WebGL | Concrete, Main Street with 24 dead | 74.9 | 42.1 | 100% | 217 | good, no errors |
