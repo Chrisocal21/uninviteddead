@@ -10,6 +10,7 @@ import { erode } from './erosion';
 import { carveWater } from './carve';
 import { computeBiomes, computeCover, computeNormals } from './biomes';
 import { gradeRoads, shapeMarsh, levelFlats } from './places';
+import { gradeStreets } from './streets';
 
 export type GenStage = 'shape' | 'erode' | 'carve' | 'biomes' | 'scatter' | 'plants';
 
@@ -27,7 +28,10 @@ export function generateValley(
   const g = stage('shape', () => real?.g ?? baseShape(layout, grid));
   if (!real) stage('erode', () => erode(g, layout.seed));
   const { river, water } = stage('carve', () => {
-    if (real) return { river: real.river, water: real.water };
+    if (real) {
+      gradeStreets(g, layout, real.water);
+      return { river: real.river, water: real.water };
+    }
     levelFlats(g, layout);
     const carved = carveWater(g, layout);
     shapeMarsh(g, layout, carved.water);

@@ -157,6 +157,7 @@ export function computeCover(water: WaterMaps, layout: Layout, size: number): Ui
     if (w.solid) visit(w.points, w.half, (c, x, z) => { if (sdPolygon({ x, z }, w.points) < w.half - 0.3) out[c] = 0; });
     else for (let i = 1; i < w.points.length; i++) visit([w.points[i - 1], w.points[i]], w.half + 0.5, (c, x, z) => { if (toSegment(x, z, w.points[i - 1], w.points[i]).d < w.half - 0.3) out[c] = 0; });
   }
+  for (const w of layout.walks ?? []) for (const corner of w.tar ?? []) visit(corner, 0, (c, x, z) => { if (sdPolygon({ x, z }, corner) < 0.1) out[c] = 0; });
   for (const lot of layout.lots ?? []) visit(lot, 0, (c, x, z) => { if (sdPolygon({ x, z }, lot) < 0) out[c] = 0; });
   return out;
 }

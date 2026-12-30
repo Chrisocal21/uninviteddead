@@ -1,6 +1,7 @@
 /** Puts the town up: every building on its real outline, in blocks so only the ones in view are drawn, and the two bridges. The fronts are made up. */
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, Group, Mesh, MeshStandardNodeMaterial } from 'three/webgpu';
 import type { Material, PerspectiveCamera } from 'three/webgpu';
+import { DECK_TOP, HIGHWAY_LANE } from '../land/valley/types';
 import { RAIL, RAIL_THICK, piers, type Deck } from './solid';
 import type { Bridge } from './square';
 import { raise, type Pair } from './fronts';
@@ -14,7 +15,7 @@ import { drop, wire } from './junk';
 import type { Inside } from './inside';
 import { raiseOpen } from './rooms';
 
-const CONCRETE = '#85847d', METAL = '#6d6c66';
+const CONCRETE = '#85847d', SURFACE = '#6c6b65', METAL = '#6d6c66';
 
 class Shapes {
   private pos: number[] = []; private col: number[] = []; private c = new Color();
@@ -45,11 +46,15 @@ function bridge(s: Shapes, d: Bridge, deck: Deck, groundAt: (x: number, z: numbe
     s.face(hex, 0.8, at(t0, s0, y0), at(t0, s1, y0), at(t0, s1, y1), at(t0, s0, y1));
     s.face(hex, 0.8, at(t1, s0, y0), at(t1, s1, y0), at(t1, s1, y1), at(t1, s0, y1));
   };
-  beam(-1.5, L + 1.5, -1, 1, -1, 0.06, CONCRETE);
+  beam(0, L, -1, 1, -1, DECK_TOP, CONCRETE);
+  s.face(SURFACE, 1, at(0, -1, DECK_TOP + 0.003), at(0, 1, DECK_TOP + 0.003), at(L, 1, DECK_TOP + 0.003), at(L, -1, DECK_TOP + 0.003));
+  for (const t of [0, L - 0.045]) {
+    s.face('#444443', 1, at(t, -1, DECK_TOP + 0.006), at(t, 1, DECK_TOP + 0.006), at(t + 0.045, 1, DECK_TOP + 0.006), at(t + 0.045, -1, DECK_TOP + 0.006));
+  }
   // the road's lines carry on over the deck
-  const stripe = (m: number, w: number, hex: string) => s.face(hex, 1, at(-1.5, (m - w / 2) / d.half, 0.075), at(-1.5, (m + w / 2) / d.half, 0.075), at(L + 1.5, (m + w / 2) / d.half, 0.075), at(L + 1.5, (m - w / 2) / d.half, 0.075));
+  const stripe = (m: number, w: number, hex: string) => s.face(hex, 1, at(0.05, (m - w / 2) / d.half, 0.075), at(0.05, (m + w / 2) / d.half, 0.075), at(L - 0.05, (m + w / 2) / d.half, 0.075), at(L - 0.05, (m - w / 2) / d.half, 0.075));
   if (d.paint) for (const m of [-0.14, 0.14]) stripe(m, 0.11, '#8f7024');
-  if (d.paint === 2) for (const k of [-1, 1]) stripe(k * (d.half - 1), 0.12, '#a5a59f');
+  if (d.paint === 2) for (const k of [-1, 1]) stripe(k * Math.min(d.half - 1, HIGHWAY_LANE), 0.12, '#a5a59f');
   for (const side of [-1, 1]) {
     beam(0, L, side, side * thin, RAIL - 0.17, RAIL, METAL);
     for (let k = 0; k <= steps * 3; k++) { const t = (L * k) / (steps * 3); beam(Math.max(0, t - 0.12), Math.min(L, t + 0.12), side, side * thin, 0, 1, METAL); }

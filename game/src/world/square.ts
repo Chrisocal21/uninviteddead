@@ -1,5 +1,5 @@
 /** What every place is made from: the file bake.py wrote for it, as streets, buildings and bridges. */
-import type { Pt, Road } from '../land/valley/types';
+import type { BridgeEnd, Pt, Road } from '../land/valley/types';
 import type { Clutter } from './clutter';
 import type { Layout } from '../land/valley/types';
 import { sdPolygon } from '../land/valley/geom';
@@ -15,7 +15,15 @@ type Baked = { roads: { kind: string; half: number; paint: number; points: numbe
 export const pts = (list: number[][]): Pt[] => list.map(([x, z]) => ({ x, z }));
 const end = ([x, z, y]: number[]) => ({ x, z, y });
 export const roadsOf = (data: Baked): Road[] => data.roads.map((r, i) => ({ name: `road ${i}`, kind: r.kind as 'paved' | 'gravel', half: r.half, paint: r.paint, points: pts(r.points) }));
-export const bridgesOf = (data: Baked): Bridge[] => data.bridges.map((b) => ({ half: b.half, paint: b.paint, a: end(b.a), b: end(b.b) }));
+export const bridgesOf = (data: Baked, surveyed: readonly (number[] | null)[] = []): Bridge[] => data.bridges.map((span, i) => {
+  const a = end(span.a), b = end(span.b), fitting = surveyed[i];
+  if (fitting?.length === 2 && fitting.every(Number.isFinite)) [a.y, b.y] = fitting;
+  return { half: span.half, paint: span.paint, a, b };
+});
+export const bridgeEnds = ({ half, a, b }: Bridge): BridgeEnd[] => {
+  const length = Math.hypot(b.x - a.x, b.z - a.z), x = (b.x - a.x) / length, z = (b.z - a.z) / length, pitch = (b.y - a.y) / length;
+  return [{ ...a, half, nx: -x, nz: -z, pitch: -pitch }, { ...b, half, nx: x, nz: z, pitch }];
+};
 /** The ground under a bridge, where no tree can grow up through the deck. */
 export const under = ({ half, a, b }: Bridge): Pt[] => {
   const L = Math.hypot(b.x - a.x, b.z - a.z), nx = (-(b.z - a.z) / L) * half, nz = ((b.x - a.x) / L) * half;

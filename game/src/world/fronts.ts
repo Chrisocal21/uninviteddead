@@ -64,7 +64,9 @@ export function roof({ shell, trim }: Pair, q: Plot, wall: Look, cover: Look) {
   if (q.roof === 'gable') {
     // along the longer way
     const p = q.sides[0].L >= q.sides[1].L ? q.p : [q.p[1], q.p[2], q.p[3], q.p[0]], out = grown(p, 0.45) ?? p, mid = (u: Pt, v: Pt): Pt => ({ x: (u.x + v.x) / 2, z: (u.z + v.z) / 2 });
-    const wide = Math.hypot(p[2].x - p[1].x, p[2].z - p[1].z), rise = Math.min(3.4, wide * 0.36), eave = T - 0.16, high = T + rise, r0 = mid(out[3], out[0]), r1 = mid(out[1], out[2]), g0 = mid(p[3], p[0]), g1 = mid(p[1], p[2]);
+    const wide = Math.hypot(p[2].x - p[1].x, p[2].z - p[1].z);
+    const rise = q.roofPeak === undefined ? Math.min(3.4, wide * 0.36) : Math.max(0.3, q.roofPeak - q.top - 0.14);
+    const eave = T - 0.16, high = T + rise, r0 = mid(out[3], out[0]), r1 = mid(out[1], out[2]), g0 = mid(p[3], p[0]), g1 = mid(p[1], p[2]);
     const at = (v: Pt, h: number): V => [v.x, h, v.z], t = 0.14;
     for (const [a, b, c, d] of [[out[0], out[1], r1, r0], [out[2], out[3], r0, r1]]) {
       const face = [at(a, eave), at(b, eave), at(c, high), at(d, high)];
@@ -82,7 +84,8 @@ export function roof({ shell, trim }: Pair, q: Plot, wall: Look, cover: Look) {
     for (let d = 0.5; d < 6; d += 0.25) { const g = grown(q.p, -d); if (!g) break; inset = d; inner = g; }
     const out = grown(q.p, 0.45);
     if (inner && out && inset > 0.9) {
-      const rise = Math.min(2.8, inset * 0.55), eave = T - 0.12, high = T + rise, n = q.p.length;
+      const rise = q.roofPeak === undefined ? Math.min(2.8, inset * 0.55) : Math.max(0.3, q.roofPeak - q.top);
+      const eave = T - 0.12, high = T + rise, n = q.p.length;
       for (let i = 0; i < n; i++) {
         const a = out[i], b = out[(i + 1) % n], c = inner[(i + 1) % n], d = inner[i];
         up(shell, [[a.x, eave, a.z], [b.x, eave, b.z], [c.x, high, c.z], [d.x, high, d.z]], cover);
@@ -108,9 +111,15 @@ export function roof({ shell, trim }: Pair, q: Plot, wall: Look, cover: Look) {
 export function raise(k: Pair, q: Plot, groundAt: (x: number, z: number) => number) {
   const { shell, trim } = k, rnd = mulberry32(q.seed ^ 0x2b5), pick = <T>(a: T[]) => a[Math.floor(rnd() * a.length)], house = q.kind === 'house', shop = q.kind === 'shop', works = q.kind === 'works';
   const fade = 0.82 + 0.18 * rnd(), chosen = pick(house || q.kind === 'other' ? HOUSES : shop ? SHOPS : works ? WORKS : PUBLIC), wall = { ...chosen, tint: chosen.tint!.map((v) => v * fade) as V }, cover = pick(ROOFS), paint = pick([look('door', 0.9), look('green', 0.8), look('wood', 0.7), look('trim', 0.55, 0.65, 0.75)]);
-  const T = q.top - q.floor, B = q.low - q.floor;
+  const T = q.top - q.floor;
   q.sides.forEach((s, i) => {
     const yaw = yawOf(s), front = i === q.front, L = s.L;
+    const ends = Math.ceil(L / 3);
+    const support = Array.from({ length: ends + 1 }, (_, j) => {
+      const p = along(s, L * j / ends, 0.04);
+      return groundAt(p.x, p.z);
+    });
+    const B = Math.min(q.low, ...support) - q.floor - 0.2;
     shell.at(s.a.x, q.floor, s.a.z, yaw); trim.at(s.a.x, q.floor, s.a.z, yaw);
     shell.face([[0, -0.12, 0], [L, -0.12, 0], [L, T, 0], [0, T, 0]], wall, [0, 0, 0]);
     shell.face([[0, B, 0.03], [L, B, 0.03], [L, -0.12, 0.03], [0, -0.12, 0.03]], BASE).face([[0, -0.12, 0.03], [L, -0.12, 0.03], [L, -0.12, 0], [0, -0.12, 0]], BASE);
@@ -130,10 +139,16 @@ export function raise(k: Pair, q: Plot, groundAt: (x: number, z: number) => numb
     const x = q.door, step = along(s, x, 0.6), drop = q.floor - groundAt(step.x, step.z);
     if (shopfront) {
       const sign = pick(AWNINGS);
-      doorAt(k, x, 2.25, 1.05, paint, true);
-      for (const [a, b] of [[0.45, x - 0.85], [x + 0.85, L - 0.45]]) { const m = Math.max(1, Math.round((b - a) / 2.3)); if (b - a > 0.8) for (let j = 0; j < m; j++) windowAt(k, a + ((j + 0.5) * (b - a)) / m, 0.55, 2.4, (b - a) / m - 0.24, rnd, 0); }
-      shell.slab(0.2, L - 0.2, 2.72, 3.3, 0, 0.1, sign); trim.slab(0.12, L - 0.12, 3.3, 3.42, 0, 0.18, TRIM).slab(0.12, L - 0.12, 2.62, 2.72, 0, 0.14, TRIM);
-      if (rnd() < 0.55) { // an awning
+      const bays = L < 18 ? 1 : Math.max(3, 2 * Math.floor(L / 18) + 1), span = L / bays;
+      for (let bay = 0; bay < bays; bay++) {
+        const left = bay * span + 0.2, right = (bay + 1) * span - 0.2;
+        const entry = bay === (bays - 1) / 2 ? x : (left + right) / 2, fascia = bay === 0 ? sign : pick(AWNINGS);
+        doorAt(k, entry, 2.25, 1.05, paint, true); if (bays > 1 && bay !== (bays - 1) / 2) { const out = along(s, entry, 0.6), fall = q.floor - groundAt(out.x, out.z); if (fall > 0.1) steps(shell, entry, 2, fall, 0); }
+        for (const [a, b] of [[left + 0.25, entry - 0.85], [entry + 0.85, right - 0.25]]) { const m = Math.max(1, Math.round((b - a) / 2.3)); if (b - a > 0.8) for (let j = 0; j < m; j++) windowAt(k, a + ((j + 0.5) * (b - a)) / m, 0.55, 2.4, (b - a) / m - 0.24, rnd, 0); }
+        shell.slab(left, right, 2.72, 3.3, 0, 0.1, fascia);
+        trim.slab(left, right, 3.3, 3.42, 0, 0.18, TRIM).slab(left, right, 2.62, 2.72, 0, 0.14, TRIM);
+      }
+      if (bays === 1 && rnd() < 0.55) { // an awning
         const c = pick(AWNINGS), a: V[] = [[0.3, 2.62, 1.15], [L - 0.3, 2.62, 1.15], [L - 0.3, 3.2, 0.12], [0.3, 3.2, 0.12]];
         shell.face(a, c).face([...a].reverse(), { ...c, tint: c.tint!.map((v) => v * 0.6) as V }).slab(0.3, L - 0.3, 2.42, 2.63, 1.12, 1.15, c).face([[L - 0.3, 2.42, 1.12], [0.3, 2.42, 1.12], [0.3, 2.63, 1.12], [L - 0.3, 2.63, 1.12]], c);
       }

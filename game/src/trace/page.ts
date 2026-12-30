@@ -1,14 +1,21 @@
 /** The tracing page: the survey's outlines over the aerial photo, to put right by hand. Only served while working on the game (`vite.config.ts`). The rules are in `world/traced.ts`. */
 import { pointInPolygon } from '../land/valley/geom';
-import { unpack } from '../land/valley/real';
+import { unpack, unzip } from '../land/valley/real';
 import type { Pt, Road } from '../land/valley/types';
-import { OPEN_AT } from '../world/open';
-import data from '../world/places.json';
+import { OPEN_AT as CONCRETE_OPEN } from '../world/open';
+import concrete from '../world/places.json';
+import rockport from '../world/rockport.json';
+import { OPEN_AT as ROCKPORT_OPEN } from '../world/rockport';
+import { placeOf } from '../world/places';
+import { TOWN_LOTS } from '../world/frontage';
 import { plotOf, sidesOf, wound } from '../world/plots';
 import { KINDS, NEW, readTraced, squared, wrong, type Kind, type Roof, type Traced, type TracedFile } from '../world/traced';
 
 type One = { id: number; p: Pt[]; kind: Kind; floors?: number; roof?: Roof; /** Which wall, from its first corner. */ front: number | null; doors: number[]; inside: boolean; landmark: string; ok: boolean; gone: boolean };
-const DRAFT = 'uninvited-dead:trace', $ = <T extends HTMLElement = HTMLButtonElement>(id: string) => document.getElementById(id) as T;
+const town = placeOf(new URLSearchParams(location.search).get('town')), north = town === 'rockport';
+const data = north ? rockport : concrete, OPEN_AT = north ? ROCKPORT_OPEN : CONCRETE_OPEN;
+const DRAFT = north ? 'uninvited-dead:trace:rockport' : 'uninvited-dead:trace', FILE = north ? '/trace-data/file/rockport' : '/trace-data/file';
+const $ = <T extends HTMLElement = HTMLButtonElement>(id: string) => document.getElementById(id) as T;
 const pts = (l: number[][]): Pt[] => l.map(([x, z]) => ({ x, z })), r1 = (v: number) => Math.round(v * 100) / 100;
 const ROADS: Road[] = data.roads.map((r) => ({ name: '', kind: r.kind as 'paved' | 'gravel', half: r.half, paint: r.paint, points: pts(r.points) }));
 const FIRST = data.buildings.map((b) => ({ kind: b.kind as Kind, low: b.low, high: b.high, p: wound(pts(b.points)) }));
@@ -34,21 +41,24 @@ const pack = (): TracedFile => ({ v: 1, buildings: [...all.values()].flatMap((o)
 const unpackAll = (f: TracedFile) => { all = new Map(FIRST.map((_, i) => [i, fresh(i)])); for (const t of f.buildings) { const o = fresh(t.id); if (t.points) o.p = wound(pts(t.points)); if (!o.p.length) continue; Object.assign(o, { kind: t.kind ?? o.kind, floors: t.floors, roof: t.roof, front: t.front ? wallAt(o.p, t.front) : null, doors: (t.doors ?? []).map((d) => wallAt(o.p, d)), inside: !!t.inside, landmark: t.landmark ?? '', ok: !!t.ok, gone: !!t.gone }); all.set(t.id, o); } };
 
 let all = new Map<number, One>(), pick = -1, saved = '', undo: string[] = [], redo: string[] = [], pen: Pt[] | null = null, door: 'front' | 'more' | null = null;
-let show = { photo: true, roads: true, old: false }, at = { x: -40, z: 140, k: 3 }, mouse: Pt = { x: 0, z: 0 }, hot: { corner?: number; edge?: number } | null = null;
+let show = { photo: true, roads: true, old: false }, at = north ? { x: 40, z: -45, k: 2 } : { x: -40, z: 140, k: 3 }, mouse: Pt = { x: 0, z: 0 }, hot: { corner?: number; edge?: number } | null = null;
 const cv = document.querySelector('canvas')!, g = cv.getContext('2d')!, PANEL = 310;
 const X = (x: number) => (x - at.x) * at.k + (innerWidth + PANEL) / 2, Y = (z: number) => (z - at.z) * at.k + innerHeight / 2, back = (px: number, py: number): Pt => ({ x: (px - (innerWidth + PANEL) / 2) / at.k + at.x, z: (py - innerHeight / 2) / at.k + at.z });
 const sel = () => all.get(pick) ?? null, locked = () => LOCKED.has(pick), text = () => JSON.stringify(pack());
 const problem = (o: One) => { if (o.gone) return null; const others = [...all.values()].filter((q) => q !== o && !q.gone).map((q) => q.p), now = wrong(o.p, ROADS, others); return now && FIRST[o.id] && now === wrong(FIRST[o.id].p, ROADS, others) ? null : now; }; // as the survey had it: not Chris's doing
 const say = (t: string, how = '') => { $('say').textContent = t; $('say').className = how; };
 
-const photo = Array.from({ length: 16 }, (_, i) => { const m = new Image(), c = i % 4, r = (i - c) / 4; m.onload = () => paint(); m.onerror = () => { if (!i) say('No photo yet. Run: python tools/trace/photo.py', 'bad'); }; m.src = `/trace-data/photo/${c}_${r}.jpg`; return { m, x: -800 + c * 400, z: -800 + r * 400 }; });
+const photo = Array.from({ length: 16 }, (_, i) => { const m = new Image(), c = i % 4, r = (i - c) / 4; m.onload = () => paint(); m.onerror = () => { if (!i) say(`No photo yet. Run python tools/trace/photo.py ${town}`, 'bad'); }; m.src = `/trace-data/photo/${north ? 'rockport/' : ''}${c}_${r}.jpg`; return { m, x: -800 + c * 400, z: -800 + r * 400 }; });
 const path = (p: Pt[], shut = true) => { g.beginPath(); p.forEach((q, i) => (i ? g.lineTo(X(q.x), Y(q.z)) : g.moveTo(X(q.x), Y(q.z)))); if (shut) g.closePath(); };
 let asked = 0; const paint = () => { asked ||= requestAnimationFrame(() => { asked = 0; draw(); }); };
 function draw() {
   const d = Math.min(2, devicePixelRatio); if (cv.width !== Math.round(innerWidth * d) || cv.height !== Math.round(innerHeight * d)) { cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); }
   g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = '#0d1213'; g.fillRect(0, 0, innerWidth, innerHeight); g.imageSmoothingQuality = 'high'; g.lineJoin = 'round';
   if (show.photo) for (const { m, x, z } of photo) if (m.complete && m.naturalWidth) g.drawImage(m, X(x), Y(z), 400 * at.k + 0.6, 400 * at.k + 0.6);
-  if (show.roads) for (const r of ROADS) { path(r.points, false); g.lineWidth = r.half * 2 * at.k; g.strokeStyle = r.kind === 'paved' ? '#9fc3ff50' : '#ffd59050'; g.stroke(); }
+  if (show.roads) {
+    for (const lot of TOWN_LOTS[town]) { path(lot); g.fillStyle = '#ffd59050'; g.fill(); }
+    for (const r of ROADS) { path(r.points, false); g.lineWidth = r.half * 2 * at.k; g.strokeStyle = r.kind === 'paved' ? '#9fc3ff50' : '#ffd59050'; g.stroke(); }
+  }
   if (show.old) for (const b of FIRST) { path(b.p); g.lineWidth = 1.5; g.strokeStyle = '#ff5fd0'; g.setLineDash([5, 4]); g.stroke(); g.setLineDash([]); }
   for (const o of all.values()) {
     if (o.gone && o.id !== pick) continue;
@@ -103,7 +113,7 @@ const save = async () => {
   const bad = [...all.values()].filter((o) => { const b = FIRST[o.id]; return !b || o.p.length !== b.p.length || o.p.some((q, i) => q.x !== b.p[i].x || q.z !== b.p[i].z); }).map((o) => ({ o, why: problem(o) })).filter((b) => b.why);
   if (bad.length) { goTo(bad[0].o); return say(`Not saved. ${bad.length === 1 ? 'One building needs' : `${bad.length} buildings need`} fixing first: this one. ${bad[0].why}.`, 'bad'); }
   const t = text();
-  try { const r = await fetch('/trace-data/file', { method: 'POST', headers: { 'content-type': 'application/json' }, body: t }); if (!r.ok) throw new Error(await r.text()); saved = t; try { localStorage.removeItem(DRAFT); } catch { /* nothing kept */ } say('Saved. The game has it the next time it loads.', 'good'); } catch (e) { say(`Not saved: ${(e as Error).message}. Your changes are still here.`, 'bad'); }
+  try { const r = await fetch(FILE, { method: 'POST', headers: { 'content-type': 'application/json' }, body: t }); if (!r.ok) throw new Error(await r.text()); saved = t; try { localStorage.removeItem(DRAFT); } catch { /* nothing kept */ } say('Saved. The game has it the next time it loads.', 'good'); } catch (e) { say(`Not saved: ${(e as Error).message}. Your changes are still here.`, 'bad'); }
   panel();
 };
 
@@ -158,8 +168,14 @@ $<HTMLSelectElement>('kind').onchange = (e) => edit((o) => { o.kind = (e.target 
 $<HTMLInputElement>('inside').onchange = (e) => edit((o) => { o.inside = (e.target as HTMLInputElement).checked; }); $<HTMLInputElement>('landmark').onchange = (e) => edit((o) => { o.landmark = (e.target as HTMLInputElement).value; }, true);
 
 const start = async () => {
+  const selector = $<HTMLSelectElement>('town');
+  selector.value = town;
+  selector.onchange = () => {
+    location.assign(selector.value === 'rockport' ? '?town=rockport' : location.pathname);
+    selector.value = town;
+  };
   unpackAll({ v: 1, buildings: [] }); panel();
-  const [f, land] = await Promise.all([fetch('/trace-data/file').then((r) => r.json()), fetch('/assets/map/land.dat').then((r) => new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())]);
+  const [f, land] = await Promise.all([fetch(FILE).then((r) => r.json()), unzip(north ? '/assets/map/rockport/land.dat' : '/assets/map/land.dat')]);
   heights = unpack(land, 2049, 0.02, -100); const file = readTraced(f); if (!file) return say('traced.json does not make sense. Nothing was changed.', 'bad');
   unpackAll(file); saved = text(); let draft: TracedFile | null = null; try { draft = readTraced(JSON.parse(localStorage.getItem(DRAFT) ?? 'null')); } catch { /* no draft */ }
   if (draft) { unpackAll(draft); if (text() !== saved) say('Your unsaved changes from last time are here.'); }

@@ -1,6 +1,7 @@
 /** What stands on each building outline: which way it faces, where its door is, how tall it is, and the paving round it. Pure rules, no drawing. */
 import { mulberry32 } from '../land/util/rng';
 import { sdPolygon } from '../land/valley/geom';
+import { alongRoad } from '../land/valley/generate/places';
 import type { Pt, Road, Walk } from '../land/valley/types';
 import type { Building } from './traced';
 
@@ -12,6 +13,8 @@ export type Plot = {
   front: number; door: number;
   floor: number; storey: number; floors: number; /** Top of the walls. */ top: number; low: number;
   roof: 'gable' | 'hip' | 'flat';
+  /** Observed roof peak in world metres, when the LiDAR had enough clean returns. */
+  roofPeak?: number;
 };
 
 const area = (p: Pt[]) => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a.x * b.z - b.x * a.z; }, 0) / 2;
@@ -25,7 +28,7 @@ const nearest = (x: number, z: number, a: Pt, b: Pt) => {
   const dx = b.x - a.x, dz = b.z - a.z, t = Math.min(1, Math.max(0, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
   return { x: a.x + dx * t, z: a.z + dz * t };
 };
-/** The nearest road's edge: how far, and the spot on it. */
+/** Distance to the nearest road edge and its corresponding point on the centreline. */
 export function street(p: Pt, roads: Road[]) {
   let best = { d: Infinity, at: p, road: roads[0] };
   for (const road of roads) for (let i = 1; i < road.points.length; i++) {
@@ -62,39 +65,92 @@ export function plotOf(b: Omit<Building, 'id'>, i: number, roads: Road[], others
 
 /** How wide a sidewalk is, and how far a building may be from it for the street to have one (m). */
 export const SIDEWALK = 1.8, REACH = 22;
+export function roadEdge(from: Pt, { d, at, road }: ReturnType<typeof street>, extra = 0): Pt {
+  const t = Math.max(0, Math.min(1, (road.half + extra) / (d + road.half)));
+  return { x: at.x + (from.x - at.x) * t, z: at.z + (from.z - at.z) * t };
+}
+/** How far apart two sidewalks may end at a street corner and still be one (m). */
+const CORNER = 11;
+/** Where two streets meet, the sidewalk of one runs round the corner into the other's, with its curb. Joins them in place. */
+export function roundCorners(walks: Walk[], roads: Road[], outlines: Pt[][]): void {
+  type End = { w: Walk; last: boolean; p: Pt; ux: number; uz: number };
+  const endsOf = (w: Walk): End[] => [false, true].map((last) => { const at = last ? w.points : [...w.points].reverse(), p = at[at.length - 1], a = at[Math.max(0, at.length - 3)], L = Math.hypot(p.x - a.x, p.z - a.z) || 1; return { w, last, p, ux: (p.x - a.x) / L, uz: (p.z - a.z) / L }; });
+  /** The way round from one end to the other, or null: something is in the way, or they do not turn towards each other. */
+  const round = (a: End, b: End): Pt[] | null => {
+    const dx = b.p.x - a.p.x, dz = b.p.z - a.p.z, far = Math.hypot(dx, dz); if (far > CORNER || far < 0.3) return null;
+    const cross = a.ux * b.uz - a.uz * b.ux; let via = { x: (a.p.x + b.p.x) / 2, z: (a.p.z + b.p.z) / 2 };
+    if (Math.abs(cross) > 0.2) { // where the two would meet, if each went straight on
+      const s = (dx * b.uz - dz * b.ux) / cross, t = (dx * a.uz - dz * a.ux) / cross; if (s < -0.6 || t < -0.6 || s > CORNER || t > CORNER) return null;
+      via = { x: a.p.x + a.ux * s, z: a.p.z + a.uz * s };
+    } else if (a.ux * b.ux + a.uz * b.uz > 0 || (a.ux * dx + a.uz * dz) / far < 0.9) return null; // side by side, and not one after the other
+    const n = Math.max(3, Math.ceil(far / 0.7)), way = Array.from({ length: n - 1 }, (_, k) => { const t = (k + 1) / n, u = 1 - t; return { x: a.p.x * u * u + via.x * 2 * u * t + b.p.x * t * t, z: a.p.z * u * u + via.z * 2 * u * t + b.p.z * t * t }; });
+    return way.some((p) => street(p, roads).d < SIDEWALK / 2 - 0.12 || near(outlines, p, 42).some((o) => sdPolygon(p, o) < SIDEWALK / 2 - 0.1)) ? null : way;
+  };
+  for (let again = true; again;) {
+    again = false; const ends = walks.filter((w) => w.sidewalk).flatMap(endsOf); let best: { a: End; b: End; way: Pt[]; far: number } | null = null;
+    for (let i = 0; i < ends.length; i++) for (let j = i + 1; j < ends.length; j++) {
+      const a = ends[i], b = ends[j], far = Math.hypot(a.p.x - b.p.x, a.p.z - b.p.z); if (a.w === b.w || far > (best?.far ?? CORNER)) continue;
+      if ((a.last ? 1 : -1) * a.w.curbSide! !== (b.last ? -1 : 1) * b.w.curbSide!) continue; // the curb stays on the street's side
+      const way = round(a, b); if (way) best = { a, b, way, far };
+    }
+    if (!best) break;
+    const { a, b, way } = best, side = (a.last ? 1 : -1) * a.w.curbSide! * (SIDEWALK / 2), outer = (p: Pt, ux: number, uz: number): Pt => ({ x: p.x - uz * side, z: p.z + ux * side });
+    const arc = [a.p, ...way, b.p], rim = arc.map((p, i) => { const u = arc[Math.max(0, i - 1)], v = arc[Math.min(arc.length - 1, i + 1)], L = Math.hypot(v.x - u.x, v.z - u.z) || 1; return i === 0 ? outer(p, a.ux, a.uz) : i === arc.length - 1 ? outer(p, -b.ux, -b.uz) : outer(p, (v.x - u.x) / L, (v.z - u.z) / L); });
+    const cross = a.ux * b.uz - a.uz * b.ux, [p, q] = [rim[0], rim[rim.length - 1]], s = Math.abs(cross) > 0.2 ? ((q.x - p.x) * b.uz - (q.z - p.z) * b.ux) / cross : 0;
+    // out over the streets as well: the tip alone is finer than the map it is painted on
+    const tip = { x: p.x + a.ux * s, z: p.z + a.uz * s }, ox = tip.x - (p.x + q.x) / 2, oz = tip.z - (p.z + q.z) / 2, far = (2.5 / (Math.hypot(ox, oz) || 1)), out = (v: Pt): Pt => ({ x: v.x + ox * far, z: v.z + oz * far });
+    const tar = s > 0 ? [[...rim, out(q), out(tip), out(p)]] : [], from = a.last ? a.w.points : [...a.w.points].reverse(), to = b.last ? [...b.w.points].reverse() : b.w.points;
+    a.w.tar = [...(a.w.tar ?? []), ...(b.w.tar ?? []), ...tar]; a.w.points = [...from, ...way, ...to]; a.w.curbSide = ((a.last ? 1 : -1) * a.w.curbSide!) as 1 | -1; walks.splice(walks.indexOf(b.w), 1); again = true;
+  }
+}
 /** Sidewalks along the streets that have buildings, paving round shops and from their fronts to the street, and a path from each door to its street. */
 export function paving(plots: Plot[], roads: Road[]): Walk[] {
   const out: Walk[] = [], outlines = plots.map((q) => q.p);
-  for (const r of roads) if (r.kind === 'paved' && r.paint !== 2) for (const k of [-1, 1]) {
-    // spots every 2 m or so along this side of the street
-    const spots: Pt[] = [];
-    for (let i = 1; i < r.points.length; i++) {
-      const a = r.points[i - 1], b = r.points[i], L = Math.hypot(b.x - a.x, b.z - a.z) || 1, n = Math.max(1, Math.round(L / 2)), off = (r.half + SIDEWALK / 2 - 0.05) * k;
-      for (let j = i === 1 ? 0 : 1; j <= n; j++) spots.push({ x: a.x + ((b.x - a.x) * j) / n - ((b.z - a.z) / L) * off, z: a.z + ((b.z - a.z) * j) / n + ((b.x - a.x) / L) * off });
-    }
+  for (const r of roads) if (r.kind === 'paved' && r.paint !== 2) for (const k of [-1, 1] as const) {
+    const line = alongRoad(r, 1.8);
+    const spots = line.map((p, i) => {
+      const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)];
+      const dx = b.x - a.x, dz = b.z - a.z, off = (r.half + SIDEWALK / 2) * k / (Math.hypot(dx, dz) || 1);
+      return { x: p.x - dz * off, z: p.z + dx * off };
+    });
     const wanted = spots.map((p) => near(outlines, p, REACH + 40).some((o) => sdPolygon(p, o) < REACH));
     for (let i = 0; i < wanted.length;) { // no gaps under 16 m, no scraps under 8 m
       let j = i; while (j < wanted.length && wanted[j] === wanted[i]) j++;
       if (!wanted[i] && i > 0 && j < wanted.length && j - i < 8) wanted.fill(true, i, j);
       i = j;
     }
+    const otherRoads = roads.filter((o) => o !== r);
+    spots.forEach((p, i) => {
+      if (wanted[i] && (street(p, otherRoads).d < SIDEWALK / 2 + 0.25 ||
+        near(outlines, p, 42).some((o) => sdPolygon(p, o) < SIDEWALK / 2))) wanted[i] = false;
+    });
     for (let i = 0; i < wanted.length;) {
       let j = i; while (j < wanted.length && wanted[j] === wanted[i]) j++;
-      if (wanted[i] && j - i >= 4) out.push({ half: SIDEWALK / 2, points: spots.slice(i, j) });
+      if (wanted[i] && j - i >= 3) out.push({ half: SIDEWALK / 2, points: spots.slice(i, j), sidewalk: true, curbSide: k === -1 ? 1 : -1 });
       i = j;
     }
   }
+  roundCorners(out, roads, outlines);
   plots.forEach((q, i) => {
     if (q.kind !== 'house' && q.kind !== 'other') out.push({ half: 1.4, points: q.p, solid: true });
-    const from = along(q.sides[q.front], q.door, 0.2), first = along(q.sides[q.front], q.door, 1.2), { d, at } = street(first, roads);
-    if (d > 26 || d < 0) return;
-    const n = Math.ceil(d / 0.8), blocked = Array.from({ length: n }, (_, k) => ({ x: first.x + ((at.x - first.x) * k) / n, z: first.z + ((at.z - first.z) * k) / n }))
-      .some((p) => outlines.some((o, k) => (k !== i || Math.hypot(p.x - from.x, p.z - from.z) > 2) && Math.abs(o[0].x - p.x) < 90 && Math.abs(o[0].z - p.z) < 90 && sdPolygon(p, o) < 0.3));
-    if (!blocked && q.kind !== 'house' && q.kind !== 'other' && d < 20) { // a forecourt as wide as the front
-      const s = q.sides[q.front], w = Math.min(s.L / 2, 14), reach = d + 1.2, quad = [along(s, q.door - w), along(s, q.door + w), along(s, q.door + w, reach), along(s, q.door - w, reach)];
-      if (!outlines.some((o, k) => k !== i && o.some((p) => sdPolygon(p, quad) < 0.5))) out.push({ half: 0.1, points: quad, solid: true });
+    const from = along(q.sides[q.front], q.door, 0.25), first = along(q.sides[q.front], q.door, 1.2);
+    const isShop = q.kind === 'shop' || q.kind === 'public' || q.kind === 'works';
+    const half = isShop ? 1.15 : 0.65;
+    const targets = roads.map((r) => street(first, [r]))
+      .filter(({ d }) => d >= 0 && d <= (isShop ? 42 : 32))
+      .sort((a, b) => a.d + (a.road.paint === 2 ? 12 : 0) - b.d - (b.road.paint === 2 ? 12 : 0));
+    for (const target of targets) {
+      const to = roadEdge(first, target, target.road.paint === 2 ? 1 : 0.35);
+      const front = q.sides[q.front];
+      if ((to.z - from.z) * front.ux - (to.x - from.x) * front.uz <= 0) continue;
+      const n = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) / 0.65));
+      const close = near(outlines, from, 85);
+      const samples = Array.from({ length: n + 1 }, (_, k) => ({ x: from.x + (to.x - from.x) * k / n, z: from.z + (to.z - from.z) * k / n }));
+      if (samples.some((p, k) => close.some((o) => (o !== outlines[i] || k > 2) && sdPolygon(p, o) < half))) continue;
+      if (samples.some((p) => street(p, roads).d < -0.2)) continue;
+      out.push({ half, points: [from, to], doorstep: q.floor - 0.15 });
+      break;
     }
-    if (!blocked) out.push({ half: q.kind === 'house' ? 0.55 : 0.9, points: [from, first, at] });
   });
   return out;
 }

@@ -7,11 +7,15 @@ import { OPEN_AT } from './open';
 import { fits } from '../build/house';
 import { clutterOf } from './clutter';
 import { paving, plotOf } from './plots';
-import { backOf, bridgesOf, plotAt, pts, roadsOf, under, type Area, type Open } from './square';
+import { TOWN_LOTS } from './frontage';
+import survey from './survey-heights.json';
+import { fitSurveyRoof, type Survey } from './survey';
+import { backOf, bridgeEnds, bridgesOf, plotAt, pts, roadsOf, under, type Area, type Open } from './square';
 
 export type { Building };
 export const BUILDINGS: Building[] = trace(data.buildings.map((b) => ({ ...b, points: pts(b.points) })), traced as TracedFile);
-export const BRIDGES = bridgesOf(data);
+const surveyData: Survey = survey.concrete;
+export const BRIDGES = bridgesOf(data, surveyData.decks);
 
 const ROADS = roadsOf(data);
 const OUTLINES = BUILDINGS.map((b) => b.points);
@@ -36,18 +40,24 @@ const VIEWS = [
   { name: 'The Old Bridge', pos: { x: 98, z: -18, h: 1.7 }, look: { x: 188, z: -58, h: 5 } },
 ];
 /** What people left in the streets. Main Street's roadblock and the places you start from stay clear. */
-export const CLUTTER = clutterOf(PLOTS, ROADS, BRIDGES.map(under), [{ x: -114, z: 147, r: 11 }, ...VIEWS.map((v) => ({ x: v.pos.x, z: v.pos.z, r: 4 }))], OPEN.map((o) => backOf(PLOTS, o)));
+const WALKS = paving(PLOTS, ROADS);
+export const CLUTTER = clutterOf(PLOTS, ROADS, BRIDGES.map(under), [{ x: -114, z: 147, r: 11 }, ...VIEWS.map((v) => ({ x: v.pos.x, z: v.pos.z, r: 4 }))], OPEN.map((o) => backOf(PLOTS, o)), WALKS);
+const LOTS = [...TOWN_LOTS.concrete, ...(CLUTTER.parking ?? [])];
 
 export const CONCRETE: Layout = {
   real: { base: '/assets/map/', version: 6, river: data.river as [number, number, number][] },
   seed: 98237, size: 1600, floor: 0, rim: 0, base: 'meadow', unmown: true,
   ridges: [], areas: [], lake: { outline: [], depth: 0, level: 0 }, river: { points: [], width0: 0, width1: 0, depth: 0 },
-  roads: ROADS, walks: paving(PLOTS, ROADS),
-  clear: [...BUILDINGS.map((b) => b.points), ...BRIDGES.map(under)],
+  roads: ROADS, walks: WALKS, lots: LOTS, bridgeEnds: BRIDGES.flatMap(bridgeEnds), pads: PLOTS.map((q) => ({ points: q.p, floor: q.floor })),
+  clear: [...OUTLINES, ...BRIDGES.map(under), ...LOTS],
   // the number keys go to these. The last is where the game starts.
   viewpoints: VIEWS,
 };
 /** Made of the same pieces as whatever you build, with rooms to go into: the houses around the first one, south of the river road. That one comes first. */
 const FIRST = plotAt(PLOTS, -30.5, 355), FROM = PLOTS[FIRST].p[0], ROUND = 100;
 export const KIT = [FIRST, ...PLOTS.flatMap((q, i) => (i !== FIRST && q.kind === 'house' && fits(q) && !OPEN.some((o) => o.plot === i) && Math.hypot(q.p[0].x - FROM.x, q.p[0].z - FROM.z) < ROUND ? [i] : []))];
+PLOTS.forEach((q, i) => {
+  const building = BUILDINGS[i], roof = surveyData.roofs[building.id];
+  if (roof && !KIT.includes(i) && !OPEN.some((o) => o.plot === i)) fitSurveyRoof(q, building, roof);
+});
 export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, clutter: CLUTTER, kit: KIT };

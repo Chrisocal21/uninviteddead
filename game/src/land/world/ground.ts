@@ -13,7 +13,7 @@ import {
 import type { Tier } from '../render/quality';
 import { WORLD_QUALITY } from './quality';
 import type { ValleyTextures } from './textures';
-import type { Layout } from '../valley/types';
+import { HIGHWAY_LANE, type Layout } from '../valley/types';
 
 /** The ground sets, in layer order. */
 export const GROUND_SETS = ['meadow', 'forest', 'granite', 'moss', 'sand', 'mud'] as const;
@@ -206,17 +206,17 @@ function roads(under: Node<'vec3'>, surf: Node<'vec4'>, xz: Node<'vec2'>, map: N
   const grit = clamp(surf.rgb.dot(LUM).div(mean), 0.4, 1.9), sd = map.sub(0.5).mul(16), dist = xz.sub(cameraPosition.xz).length();
   const ragged = mx_noise_float(xz.div(1.7)).mul(0.22), soft = clamp(dist.mul(0.004), 0.05, 1.2);
   const cover = (d: Node<'float'>, w: Node<'float'>) => smoothstep(w, w.negate(), d);
+  const walkDistance = walk?.sub(0.5).mul(8);
   // gravel: pale gray
   let c = mix(under, vec3(0.27, 0.255, 0.225).mul(mix(1, grit, 0.75)).mul(mx_noise_float(xz.div(5)).mul(0.1).add(1)), cover(sd.g.add(ragged), soft.add(0.18)));
   // paving: old gray asphalt with a gravel shoulder crumbling into it
-  c = mix(c, vec3(0.27, 0.245, 0.2).mul(mix(1, grit, 0.7)), cover(sd.r.sub(1.1).add(ragged.mul(1.5)), soft.add(0.2)));
-  if (walk) { // concrete slabs, a dark seam every metre and a half, and a paler kerb along the paving
-    const w = walk.sub(0.5).mul(8), seam = clamp(dist.mul(0.002), 0.012, 0.5), slab = abs(xz.div(1.5).sub(floor(xz.div(1.5))).sub(0.5)).mul(-1.5).add(0.75);
+  const shoulder = walkDistance ? smoothstep(0.6, 3.2, walkDistance) : float(1);
+  c = mix(c, vec3(0.27, 0.245, 0.2).mul(mix(1, grit, 0.7)), cover(sd.r.sub(1.1).add(ragged.mul(1.5)), soft.add(0.2)).mul(shoulder));
+  if (walkDistance) { // concrete slabs and narrow, straight tooling joints
+    const w = walkDistance, seam = clamp(dist.mul(0.002), 0.012, 0.5), slab = abs(xz.div(1.5).sub(floor(xz.div(1.5))).sub(0.5)).mul(-1.5).add(0.75);
     const joint = smoothstep(seam.mul(2), seam, min(slab.x, slab.y)).mul(clamp(float(0.02).div(seam), 0, 1)).mul(0.5), stained = mx_noise_float(xz.div(3.1)).mul(0.12).add(mx_noise_float(xz.div(0.7)).mul(0.06)).add(1);
-    const kerb = smoothstep(0.3, 0.26, sd.r).mul(smoothstep(0.45, -0.1, w));
-    let stone: Node<'vec3'> = vec3(0.255, 0.25, 0.235).mul(mix(1, grit, 0.3)).mul(stained).mul(float(1).sub(joint.mul(float(1).sub(kerb))));
-    stone = mix(stone, vec3(0.34, 0.335, 0.32).mul(mix(1, grit, 0.2)), kerb.mul(0.8));
-    c = mix(c, stone, cover(w.add(ragged.mul(0.3)), soft.mul(0.6)));
+    const stone = vec3(0.255, 0.25, 0.235).mul(mix(1, grit, 0.3)).mul(stained).mul(float(1).sub(joint));
+    c = mix(c, stone, cover(w, clamp(dist.mul(0.0015), 0.025, 0.35)));
   }
   const patch = smoothstep(0.35, 0.6, mx_noise_float(xz.div(vec2(9, 7)))).mul(0.35);
   let tar: Node<'vec3'> = vec3(0.092, 0.092, 0.094).mul(mix(1, grit, 0.35)).mul(float(1).sub(patch));
@@ -225,8 +225,8 @@ function roads(under: Node<'vec3'>, surf: Node<'vec4'>, xz: Node<'vec2'>, map: N
   // a double yellow down the middle, and white edges on the highway (the only road this wide)
   const wide = Math.max(...layout.roads!.map((r) => (r.paint === 2 ? r.half : 0))), side = abs(sd.a.div(1.5)), inside = smoothstep(0.15, -0.15, sd.b).mul(worn);
   tar = mix(tar, vec3(0.5, 0.33, 0.05), line(side, 0.14, 0.11).mul(inside));
-  if (wide) tar = mix(tar, vec3(0.52, 0.52, 0.5), line(side, wide - 0.4, 0.12).mul(inside));
-  return mix(c, tar, cover(sd.r.add(ragged.mul(0.25)), soft));
+  if (wide) tar = mix(tar, vec3(0.52, 0.52, 0.5), line(side, Math.min(wide - 0.4, HIGHWAY_LANE), 0.12).mul(inside).mul(smoothstep(0.27, 0.20, map.b)));
+  return mix(c, tar, cover(sd.r.add(ragged.mul(0.25).mul(shoulder)), mix(soft.mul(0.4), soft, shoulder)));
 }
 
 /**

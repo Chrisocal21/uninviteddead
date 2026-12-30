@@ -4,6 +4,7 @@ import type { Layout } from '../valley/types';
 import type { Tier } from '../render/quality';
 import { createGroundMaterial, type GroundSets } from './ground';
 import type { ValleyTextures } from './textures';
+import { createCurbs } from './curbs';
 
 /** Clipmap levels, and cells per level side. */
 export const LEVELS = 6, N = 128;
@@ -82,6 +83,10 @@ export type Terrain = {
 export function createTerrain(tex: ValleyTextures, tier: Tier, sets: GroundSets, layout?: Layout): Terrain {
   const object = new Group();
   object.name = 'terrain';
+  if (layout?.walks?.some((w) => w.curbSide)) {
+    const h = tex.heightTex.image.data as Float32Array;
+    object.add(createCurbs({ grid: tex.grid, size: tex.size, cell: tex.cell, h }, layout));
+  }
   const half = tex.size / 2;
   const levels = Array.from({ length: LEVELS }, (_, k) => {
     const centre = uniform(new Vector2()), shift = uniform(new Vector2()), spacing = tex.cell * 2 ** k;

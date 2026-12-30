@@ -1,6 +1,6 @@
 /** What a body bumps into and stands on: building walls, bridge decks, their rails and piers. Pure rules, no drawing. */
 import { sdPolygon } from '../land/valley/geom';
-import type { Pt } from '../land/valley/types';
+import { DECK_TOP, type Pt } from '../land/valley/types';
 
 export type Deck = { x: number; z: number; y0: number; y1: number; ux: number; uz: number; length: number; half: number };
 type End = { x: number; z: number; y: number };
@@ -12,12 +12,12 @@ export function deckOf(b: { half: number; a: End; b: End }): Deck {
 
 /** Where a spot is on a bridge: metres along it, and to its side. */
 const across = (d: Deck, x: number, z: number) => ({ t: (x - d.x) * d.ux + (z - d.z) * d.uz, side: (z - d.z) * d.ux - (x - d.x) * d.uz });
-const level = (d: Deck, t: number) => d.y0 + ((d.y1 - d.y0) * Math.min(d.length, Math.max(0, t))) / d.length + 0.06;
+const level = (d: Deck, t: number) => d.y0 + ((d.y1 - d.y0) * Math.min(d.length, Math.max(0, t))) / d.length + DECK_TOP;
 
 /** How high the bridge is here, or -Infinity beside it. */
 export function onDeck(d: Deck, x: number, z: number): number {
   const { t, side } = across(d, x, z);
-  return t < -1.5 || t > d.length + 1.5 || Math.abs(side) > d.half ? -Infinity : level(d, t);
+  return t < 0 || t > d.length || Math.abs(side) > d.half ? -Infinity : level(d, t);
 }
 
 /** The top of the rail over the deck (m), and how thick it is. */

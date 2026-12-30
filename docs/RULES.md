@@ -36,6 +36,7 @@ Chris said it: **do not steal, reinvent from what we have.**
 
 - Claim a task in Part 4 before you start: `[claude]`, `[codex]` or `[copilot]`
 - Never edit a file another tool is working on
+- **One tool in a folder at a time.** If `git status` shows changes you did not make, another tool is in the middle of something: leave its files alone and work in your own copy (`git worktree add ../ud-codex main --detach`). Before you stop, write in the handoff notes of Part 4 what is finished and what is not.
 - Start commit messages with your tag, for example `[claude] Add the doormat line`
 
 ## Working with Chris

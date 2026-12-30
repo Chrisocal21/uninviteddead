@@ -10,15 +10,23 @@ const version = () => {
 
 /** For the tracing page (`trace.html`), while working on the game only: its aerial photo, and the one file it reads and writes. None of this is in the built game. */
 const tracing = (): Plugin => {
-  const FILE = fileURLToPath(new URL('./src/world/traced.json', import.meta.url)), PHOTO = fileURLToPath(new URL('../tools/trace/photo/', import.meta.url));
+  const files = {
+    concrete: fileURLToPath(new URL('./src/world/traced.json', import.meta.url)),
+    rockport: fileURLToPath(new URL('./src/world/rockport-traced.json', import.meta.url)),
+  };
+  const PHOTO = fileURLToPath(new URL('../tools/trace/photo/', import.meta.url));
   // saving must not reload the tracing page, or a game somebody is in the middle of: the game reads it the next time it loads
-  return { name: 'tracing', apply: 'serve', handleHotUpdate: ({ file }) => (file.endsWith('/src/world/traced.json') ? [] : undefined), configureServer(server) {
+  return { name: 'tracing', apply: 'serve', handleHotUpdate: ({ file }) => (/\/src\/world\/(rockport-)?traced\.json$/.test(file) ? [] : undefined), configureServer(server) {
     server.middlewares.use('/trace-data', async (req, res) => {
       const end = (code: number, body: string | Buffer, type = 'text/plain') => { res.statusCode = code; res.setHeader('content-type', type); res.setHeader('cache-control', type === 'image/jpeg' ? 'max-age=3600' : 'no-store'); res.end(body); };
       try {
-        const photo = /^\/photo\/([0-3]_[0-3]\.jpg)$/.exec(req.url ?? '');
-        if (photo) return end(200, await readFile(PHOTO + photo[1]).catch(() => null) ?? '', 'image/jpeg');
-        if (req.url !== '/file') return end(404, 'Not here');
+        const photo = /^\/photo\/(rockport\/)?([0-3]_[0-3]\.jpg)$/.exec(req.url ?? '');
+        if (photo) {
+          const data = await readFile(PHOTO + (photo[1] ?? '') + photo[2]).catch(() => null);
+          return data ? end(200, data, 'image/jpeg') : end(404, 'Photo unavailable');
+        }
+        const town = req.url === '/file/rockport' ? 'rockport' : 'concrete', FILE = files[town];
+        if (req.url !== '/file' && req.url !== '/file/rockport') return end(404, 'Not here');
         if (req.method === 'GET') return end(200, await readFile(FILE, 'utf8'), 'application/json');
         // only this page may write it, not some other site that is open in the browser
         if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json' || req.headers.origin !== `http://${req.headers.host}` || !/^(localhost|127\.0\.0\.1):\d+$/.test(req.headers.host ?? '')) return end(403, 'Not allowed');

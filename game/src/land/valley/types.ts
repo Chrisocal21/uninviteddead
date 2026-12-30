@@ -5,8 +5,9 @@ import type { PlantModelSet } from '../plants/generator';
 export type { PlantModelSet };
 
 /** Bump whenever any generator output changes; part of the cache key. */
-export const GENERATOR_VERSION = 12;
+export const GENERATOR_VERSION = 16;
 export const WORLD_SIZE = 1600, DEFAULT_GRID = 2049, TILE_SIZE = 64, TILES = 25, LAKE_LEVEL = 0;
+export const HIGHWAY_LANE = 3.5;
 /** Floats per plant instance: x, y, z, yaw, scale, leanX, leanZ, tint, age, health. */
 export const INSTANCE_STRIDE = 10;
 
@@ -28,7 +29,10 @@ export type Road = {
   paint?: number;
 };
 /** Concrete: a path down `points`, `half` metres to each edge, or (`solid`) an outline with `half` metres round it. */
-export type Walk = { half: number; points: Pt[]; solid?: true };
+export type Walk = { half: number; points: Pt[]; solid?: true; sidewalk?: true; curbSide?: 1 | -1; doorstep?: number; /** Where it runs round a street corner: the paving between its curb and the two streets. */ tar?: Pt[][] };
+/** Deck ends with the direction onto the bank and the surveyed deck grade. */
+export type BridgeEnd = Pt & { y: number; nx: number; nz: number; half: number; pitch: number };
+export const DECK_TOP = 0.06;
 /** Wet low ground at just over `level`, with pools of standing water at `level`. */
 export type Marsh = { points: Pt[]; soft: number; level: number; pools: { outline: Pt[]; depth: number }[] };
 export type AreaKind = 'meadow' | 'rock' | 'beach' | 'forest' | 'soil' | 'prairie'; // the layout's `base` is the default everywhere else
@@ -45,8 +49,12 @@ export type Layout = {
   /** Watercourses used instead of `river`. */
   streams?: Stream[]; flats?: Flat[]; marsh?: Marsh;
   roads?: Road[];
+  /** Surveyed deck elevations to meet at the ends of real roads. */
+  bridgeEnds?: BridgeEnd[];
   /** Sidewalks, paths and the paving round shops. */
   walks?: Walk[];
+  /** The ground each building stands on: its outline, and how high its floor is. The land there is right already, and nothing may come up through it. */
+  pads?: { points: Pt[]; floor: number }[];
   /** Gravel yards and parking. */
   lots?: Pt[][];
   /** Yards and building sites: the grass is short, and no trees, shrubs or rocks grow inside these. */

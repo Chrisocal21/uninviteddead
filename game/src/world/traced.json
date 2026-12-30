@@ -1,1 +1,7 @@
-{"v":1,"buildings":[]}
+{"v":1,"buildings":[
+{"id":98,"roof":"flat","front":[-60.45,156.15]},
+{"id":104,"kind":"shop","roof":"gable","front":[43.4,120]},
+{"id":152,"roof":"flat","front":[-87,156.15]},
+{"id":227,"roof":"flat","front":[-25.85,135.85]},
+{"id":238,"roof":"flat","front":[18.6,156.35]}
+]}

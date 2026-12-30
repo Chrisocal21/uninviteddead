@@ -11,7 +11,7 @@ const smoothstep = (a: number, b: number, x: number) => {
 };
 
 /** Visit every grid sample within `pad` metres of the outline's box. */
-function near(size: number, n: number, pts: Pt[], pad: number, f: (c: number, x: number, z: number) => void) {
+export function near(size: number, n: number, pts: Pt[], pad: number, f: (c: number, x: number, z: number) => void) {
   const cell = size / (n - 1), half = size / 2;
   const at = (v: number) => Math.min(n - 1, Math.max(0, Math.round((v + half) / cell)));
   const xs = pts.map((p) => p.x), zs = pts.map((p) => p.z);

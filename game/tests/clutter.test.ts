@@ -46,8 +46,8 @@ describe('what is left in the streets', () => {
     for (const car of items.filter((i) => isCar(i.kind))) {
       const c = Math.cos(car.yaw), s = Math.sin(car.yaw), from = (u: number, v: number, away = 0) => { const x = car.x + u * c + v * s, z = car.z - u * s + v * c, near = { u: Math.max(-car.long / 2, Math.min(car.long / 2, u)), v: Math.max(-car.wide / 2, Math.min(car.wide / 2, v)) }, tx = car.x + near.u * c + near.v * s, tz = car.z - near.u * s + near.v * c; return by({ x, z, yaw: Math.atan2(-(tx - x), -(tz - z)) + away }); };
       const back = from(-car.long / 2 - 0.5, 0), door = from(0.4, car.wide / 2 + 0.5);
-      expect(back?.spot).toBe(car.kind === 'pickup' ? 'bed' : 'trunk'); expect(back?.car).toBe(car); expect(door?.spot).toBe('glovebox'); expect(from(0.4, -car.wide / 2 - 0.5)).toBe(door); // one glovebox, two doors
-      expect(from(car.long / 2 + 0.5, 0)?.car).not.toBe(car); expect(from(-car.long / 2 - 0.5, 0, Math.PI)?.car).not.toBe(car); expect(from(0, 0)?.car).not.toBe(car); expect(from(-car.long / 2 - 1.5, 0)?.car).not.toBe(car);
+      expect(back?.spot).toBe(car.kind === 'pickup' ? 'bed' : 'trunk'); expect(back?.vehicle).toBe(car); expect(back?.car).toBe(car.saveAt); expect(door?.spot).toBe('glovebox'); expect(from(0.4, -car.wide / 2 - 0.5)).toBe(door); // one glovebox, two doors
+      expect(from(car.long / 2 + 0.5, 0)?.vehicle).not.toBe(car); expect(from(-car.long / 2 - 0.5, 0, Math.PI)?.vehicle).not.toBe(car); expect(from(0, 0)?.vehicle).not.toBe(car); expect(from(-car.long / 2 - 1.5, 0)?.vehicle).not.toBe(car);
     }
   });
 });

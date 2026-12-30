@@ -1,6 +1,6 @@
 /** Draws what is left in the streets (`clutter.ts` says where), in the same worn material as the buildings. No real makes. */
 import { mulberry32 } from '../land/util/rng';
-import { BELT, CAB, isCar, type Item } from './clutter';
+import { BELT, CAB, isCar, parkedPose, type Item } from './clutter';
 import { GLASS, look, type Pair, type V } from './fronts';
 import type { Kit, Look } from './kit';
 
@@ -56,8 +56,12 @@ function car({ shell, trim }: Pair, it: Item, rnd: () => number) {
 
 export function drop(pair: Pair, it: Item, groundAt: (x: number, z: number) => number) {
   const { shell, trim } = pair, rnd = mulberry32(it.seed), y = groundAt(it.x, it.z);
+  if (isCar(it.kind)) {
+    const pose = parkedPose(it, groundAt);
+    for (const k of [shell, trim]) k.at(it.x, pose.y, it.z, it.yaw, pose.pitch, pose.roll);
+    return car(pair, it, rnd);
+  }
   for (const k of [shell, trim]) k.at(it.x, y, it.z, it.yaw);
-  if (isCar(it.kind)) return car(pair, it, rnd);
   const { long: L, wide: W, high: H } = it;
   switch (it.kind) {
     case 'bin': {

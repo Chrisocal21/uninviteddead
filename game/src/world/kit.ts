@@ -20,9 +20,10 @@ const unit = (a: V): V => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a
 export class Kit {
   private pos: number[] = []; private nor: number[] = []; private uv: number[] = []; private col: number[] = []; private lay: number[] = []; private idx: number[] = [];
   private ox = 0; private oy = 0; private oz = 0; private c = 1; private s = 0;
+  private riseX = 0; private riseZ = 0;
 
   /** Work in a frame at (x, y, z) turned by `yaw` about y (yaw 0: front faces +z) until the next call. */
-  at(x: number, y: number, z: number, yaw = 0): this { this.ox = x; this.oy = y; this.oz = z; this.c = Math.cos(yaw); this.s = Math.sin(yaw); return this; }
+  at(x: number, y: number, z: number, yaw = 0, riseX = 0, riseZ = 0): this { this.ox = x; this.oy = y; this.oz = z; this.c = Math.cos(yaw); this.s = Math.sin(yaw); this.riseX = riseX; this.riseZ = riseZ; return this; }
   get triangles() { return this.idx.length / 3; }
   /** Corners so far. */
   get points() { return this.lay.length / 2; }
@@ -31,10 +32,11 @@ export class Kit {
   face(points: V[], look: Look, from: V = points[0]): this {
     const k = SPAN[look.layer] ?? 4, [a, b] = points, ux = unit(sub(b, a)), n = unit(cross(sub(b, a), sub(points[points.length - 1], a))), vx = cross(n, ux);
     const t = look.tint ?? [1, 1, 1], base = this.pos.length / 3, shift = (from[0] * 0.37 + from[2] * 0.61 + from[1] * 0.13) % 1;
+    const tilted = this.riseX || this.riseZ ? unit([n[0] - n[1] * this.riseX, n[1], n[2] - n[1] * this.riseZ]) : n;
     for (const p of points) {
       const d = sub(p, from);
-      this.pos.push(this.ox + p[0] * this.c + p[2] * this.s, this.oy + p[1], this.oz - p[0] * this.s + p[2] * this.c);
-      this.nor.push(n[0] * this.c + n[2] * this.s, n[1], -n[0] * this.s + n[2] * this.c);
+      this.pos.push(this.ox + p[0] * this.c + p[2] * this.s, this.oy + p[1] + p[0] * this.riseX + p[2] * this.riseZ, this.oz - p[0] * this.s + p[2] * this.c);
+      this.nor.push(tilted[0] * this.c + tilted[2] * this.s, tilted[1], -tilted[0] * this.s + tilted[2] * this.c);
       this.uv.push((d[0] * ux[0] + d[1] * ux[1] + d[2] * ux[2]) / k + shift, (d[0] * vx[0] + d[1] * vx[1] + d[2] * vx[2]) / k + shift);
       this.col.push(...t.map((v) => Math.round(Math.min(1, v) * 255)), Math.round((look.rough ?? 0.92) * 255));
       this.lay.push(LAYERS.indexOf(look.layer), p[1]);

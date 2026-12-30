@@ -15,7 +15,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 | Done | Phase | What it is |
 |---|---|---|
 | 90% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD, menus, controller and test tools |
-| 78% | Phase M | The map |
+| 82% | Phase M | The map |
 | 65% | Phase G | Graphics: the game tunes itself, light at night, better effects |
 | 75% | Phase S | Taking over a house: doors, boards, and nights that can go wrong |
 | 6% | Phase 0 | Prove the trap maze is fun |
@@ -350,6 +350,15 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
 - **Done when:** Chris has walked it and said yes
 
 ### [ ] M.3 A real town
+- **Streets, sidewalks and buildings that fit together** `[codex]` started it, `[claude]` finished it (Dec 29, 2026), waiting for Chris to drive and walk it
+  - Streets in both towns are graded: level from side to side and smooth along the way, and never more than about 0.7 m from the surveyed height. The hills beside them stay the real ones.
+  - Sidewalks stand 15 cm over the street with a real curb, have square ends, and run round street corners in one piece. Bridges meet the road without a step.
+  - The ground never comes up through a floor, and doors keep their height over the ground (a test checks every building in both towns). Long shops have more than one door, with steps where they need them.
+  - Wall and roof heights come from the laser survey where it could measure them: 149 of 249 buildings in Concrete, 37 of 84 in Rockport (`tools/map/measure.py`).
+  - Lanes are 3 m in town and 3.5 m on the highway, where the real street has the room. Parked cars stand out of the lanes and lean with the ground. [WSDOT Active Transportation Programs Design Guide](https://wsdot.wa.gov/sites/default/files/2024-02/WSDOT-Active-Transportation-Programs-Design-Guide_0.pdf), [Epic Landscape Splines](https://dev.epicgames.com/documentation/en-us/unreal-engine/landscape-splines?application_version=4.27)
+  - The tracing page (`trace.html`) now does both towns.
+  - Bags, boxes, bedrolls, fires and the generator from an old save settle onto the new ground.
+  - [ ] Still to do: each real storefront and house front matched to its photo, and moving cars
 - Real models on the building outlines, starting with one you can go in
 
 **Done so far (Dec 28, 2026):**
@@ -759,8 +768,7 @@ Still in the yard. Do not start until Phase 0 passes.
 
 ## Handoff notes
 
-- [claude to codex]
-- [codex to claude]
+- [claude to codex] Dec 29, 2026: your usage ran out in the middle of the roads, sidewalks and roof heights (M.3). Chris asked me to finish it, and it is done and in `main`. Do not go on with that chat. Start with `git status` and `git pull`, work in your own worktree (see `RULES.md`), and ask Chris for a new task.
 - [claude] Dec 29, 2026, fixes on the branch `claude/quirky-darwin-fj3gwc`, waiting for Chris to play it:
   - Horde: outrunning it no longer clears it. Only a clear raises the tier. Those about at nightfall count toward it. The game keeps itself at nightfall and when it is over, never in between, and the road out is shut meanwhile.
   - Open ways in always win. Broken glass is no longer free. Kit windows break when you shoot or hit them.

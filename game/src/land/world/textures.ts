@@ -7,6 +7,8 @@ import type { Layout, Road, ValleyData } from '../valley/types';
 import { sdPolygon } from '../valley/geom';
 import { toSegment } from '../valley/generate/places';
 import { RIVER_FAST, RIVER_SLOW } from '../valley/generate/carve';
+import { walkOutline, walkSections } from '../valley/walkway';
+import { grown } from '../../world/plots';
 
 /** The Valley's maps on the GPU, and TSL helpers to read them at a world position. */
 export type ValleyTextures = {
@@ -19,7 +21,7 @@ export type ValleyTextures = {
   biomeA: DataTexture;
   /** RGBA8 at `mapGrid`: shore, moisture, calm water (`calmWater` / 255: 1 on the lake, 0.5 → 0 on the river, 0 dry), cover (0 soil, 0.5 ordinary, 1 prairie). */
   biomeB: DataTexture;
-  /** RGBA8, `ROAD_GRID`²: metres outside the nearest paving, gravel, and the part of a road with painted lines, then metres to the side of its middle, as 0.5 + d / 16. Null without roads. */
+  /** RGBA8: paving and gravel distances, paint mask and class, then signed distance from the centreline. */
   roadTex: DataTexture | null;
   /** How far each spot is from the edge of the nearest concrete (red, 0.5 + metres / 8; under 0.5 is on it). */
   walkTex: DataTexture | null;
@@ -76,6 +78,13 @@ function roadTexture(layout: Layout): DataTexture | null {
     const a = r.points[i - 1], b = r.points[i], ch = r.kind === 'paved' ? 0 : 1, edge = r.half;
     draw([a, b], edge + 8, ch, (x, z) => toSegment(x, z, a, b).d - edge);
   }
+  for (const end of layout.bridgeEnds ?? []) {
+    const at = (out: number, side: number) => ({ x: end.x + end.nx * out - end.nz * side, z: end.z + end.nz * out + end.nx * side });
+    const wing = end.half - 0.15;
+    const apron = [at(-0.2, -wing), at(2.6, -wing + 0.75), at(2.6, wing - 0.75), at(-0.2, wing)];
+    draw(apron, 8, 0, (x, z) => sdPolygon({ x, z }, apron));
+  }
+  for (const w of layout.walks ?? []) for (const corner of w.tar ?? []) draw(corner, 8, 0, (x, z) => sdPolygon({ x, z }, corner) - 0.06);
   for (const lot of layout.lots ?? []) draw(lot, 8, 1, (x, z) => sdPolygon({ x, z }, lot));
   paint(layout, px);
   return dataTexture(px, n, true);
@@ -93,8 +102,17 @@ function walkTexture(layout: Layout): DataTexture | null {
     }
   };
   for (const w of layout.walks) {
-    if (w.solid) draw(w.points, w.half + 4, (x, z) => sdPolygon({ x, z }, w.points) - w.half);
-    else for (let i = 1; i < w.points.length; i++) { const a = w.points[i - 1], b = w.points[i]; draw([a, b], w.half + 4, (x, z) => toSegment(x, z, a, b).d - w.half); }
+    if (w.solid) {
+      const slab = grown(w.points, w.half) ?? w.points;
+      draw(slab, 4, (x, z) => sdPolygon({ x, z }, slab));
+      continue;
+    }
+    const sections = walkSections(w.points);
+    // Short, overlapping polygons keep the texel raster local and leave the true ends square.
+    for (let i = 0; i + 1 < sections.length; i += 7) {
+      const slab = walkOutline(sections.slice(Math.max(0, i - 1), i + 9), w.half);
+      draw(slab, 4, (x, z) => sdPolygon({ x, z }, slab));
+    }
   }
   const t = new DataTexture(px, n, n, RedFormat, UnsignedByteType);
   t.wrapS = t.wrapT = ClampToEdgeWrapping; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
@@ -103,7 +121,7 @@ function walkTexture(layout: Layout): DataTexture | null {
 
 /** Bare paving left between the lines and the edge of a street that meets this one (m). */
 const JUNCTION = 1.5;
-/** Where the painted lines go (blue: under 0 is inside), and how far to which side of the middle a spot is (alpha, half as fine again). They stop at every junction. */
+/** Blue below 0.5 enables paint, below 0.25 adds highway edge lines. Alpha locates the centreline. */
 function paint(layout: Layout, px: Uint8Array) {
   const paved = layout.roads!.filter((r) => r.kind === 'paved'), n = ROAD_GRID, half = layout.size / 2, cell = layout.size / n;
   const at = (v: number) => Math.min(n - 1, Math.max(0, Math.round((v + half) / cell - 0.5))), byte = (d: number) => Math.round(255 * Math.min(1, Math.max(0, 0.5 + d / 16)));
@@ -121,7 +139,16 @@ function paint(layout: Layout, px: Uint8Array) {
     const spots = new Map<number, { d: number; side: number; out: number }>();
     along(r, r.half + 2, (c, d, side) => { if (d < (spots.get(c)?.d ?? Infinity)) spots.set(c, { d, side, out: d - r.half - 0.5 }); });
     for (const o of paved) if (o !== r) along(o, o.half + JUNCTION + 2, (c, d) => { const s = spots.get(c); if (s) s.out = Math.max(s.out, o.half + JUNCTION - d); });
-    for (const [c, s] of spots) { px[c * 4 + 2] = byte(s.out); px[c * 4 + 3] = byte(s.d * s.side * 1.5); }
+    for (const [c, s] of spots) {
+      const o = c * 4;
+      const distance = byte(s.d * s.side * 1.5);
+      if (s.out < 0) {
+        px[o + 2] = r.paint === 2 ? 24 : 90;
+        px[o + 3] = distance;
+      } else if (px[o + 2] === 255 && Math.abs(distance - 128) < Math.abs(px[o + 3] - 128)) {
+        px[o + 3] = distance;
+      }
+    }
   }
 }
 
