@@ -41,6 +41,7 @@ When a file says "Part 6", this table tells you where that is.
 | | [FURNITURE.md](docs/FURNITURE.md) | Every piece of furniture, its size, how to replace it, and the prompt |
 | | [ANIMATIONS.md](docs/ANIMATIONS.md) | Every move we own, which bodies can wear it, and the ones still missing |
 | | [PLAYING_TOGETHER.md](docs/PLAYING_TOGETHER.md) | Up to four players: how it works, what has to change, what it costs, and the steps |
+| | [WORLD_EVENTS.md](docs/WORLD_EVENTS.md) | Things that happen on the map from time to time: the supply drop, the kinds of crates, and sending your companion |
 | | [WEAPONS.md](docs/WEAPONS.md) | Every gun, made or planned: ammo, parts they share, pieces of their own, and what to make first |
 | | [MESHY_LIST.md](docs/MESHY_LIST.md) | Models to make next, and the rules for them |
 | | [ASSET_ANCHORS.md](docs/ASSET_ANCHORS.md) | The named anchor points every usable model carries |
