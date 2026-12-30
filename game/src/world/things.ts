@@ -12,8 +12,11 @@ const row = (n: ThingName) => listed.things[n] as unknown as Row;
 /** How wide, how high and how deep it is (m). Its front is +z. */
 export const sizeOf = (n: ThingName): [number, number, number] => { const [, , , x0, y0, z0, x1, y1, z1] = row(n); return [x1 - x0, y1 - y0, z1 - z0]; };
 
+/** Gives the shape of any of them. */
+export type Pack = (n: ThingName) => Shape;
+
 /** Takes the file apart. */
-export function thingsIn(file: ArrayBuffer): (n: ThingName) => Shape {
+export function thingsIn(file: ArrayBuffer): Pack {
   const all = new Map<ThingName, Shape>();
   return (name) => {
     const had = all.get(name); if (had) return had;
@@ -22,5 +25,5 @@ export function thingsIn(file: ArrayBuffer): (n: ThingName) => Shape {
     all.set(name, s); return s;
   };
 }
-let file: Promise<(n: ThingName) => Shape> | null = null;
+let file: Promise<Pack> | null = null;
 export const loadThings = () => (file ??= fetch(`${import.meta.env.BASE_URL}assets/props/things.bin`).then(async (r) => { if (!r.ok) throw new Error(`things.bin: ${r.status}`); return thingsIn(await r.arrayBuffer()); }));

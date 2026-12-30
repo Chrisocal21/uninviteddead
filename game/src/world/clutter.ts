@@ -5,13 +5,15 @@ import { HIGHWAY_LANE, type Pt, type Road, type Walk } from '../land/valley/type
 import type { Spot } from '../loot/loot';
 import type { Climb } from './climbs';
 import { along, sidesOf, street, type Plot } from './plots';
+import { HEAP, HEAPS, LONE, laidOf, solidTires } from './tires';
+import type { TradeName } from './trades';
 
-export type Kind = 'sedan' | 'wagon' | 'pickup' | 'bin' | 'bags' | 'dumpster' | 'pallets' | 'bench' | 'mailbox' | 'fence' | 'pole' | 'paper';
+export type Kind = 'sedan' | 'wagon' | 'pickup' | 'bin' | 'bags' | 'dumpster' | 'pallets' | 'bench' | 'mailbox' | 'fence' | 'pole' | 'paper' | 'tires' | 'tire';
 /** `long` runs along its own x, which `yaw` turns. */
 export type Item = { kind: Kind; x: number; z: number; yaw: number; long: number; wide: number; high: number; seed: number; points: Pt[]; /** Original parking spot for loot in old saves. */ saveAt?: Pt; /** Knocked over. */ down?: boolean };
 export type Clutter = { items: Item[]; /** Pairs of poles with wires between them. */ wires: [Item, Item][]; parking?: Pt[][] };
 export const CARS: Kind[] = ['sedan', 'wagon', 'pickup'];
-const SIZE: Record<Kind, [number, number, number]> = { sedan: [4.5, 1.8, 1.42], wagon: [4.7, 1.82, 1.5], pickup: [5.2, 1.9, 1.75], bin: [0.6, 0.65, 1.05], bags: [0.9, 0.6, 0.5], dumpster: [1.9, 1.2, 1.25], pallets: [1.2, 1.05, 0.75], bench: [1.6, 0.5, 0.85], mailbox: [0.25, 0.5, 1.2], fence: [2, 0.1, 1.15], pole: [0.3, 0.3, 8.4], paper: [0.3, 0.22, 0] };
+const SIZE: Record<Kind, readonly [number, number, number]> = { sedan: [4.5, 1.8, 1.42], wagon: [4.7, 1.82, 1.5], pickup: [5.2, 1.9, 1.75], bin: [0.6, 0.65, 1.05], bags: [0.9, 0.6, 0.5], dumpster: [1.9, 1.2, 1.25], pallets: [1.2, 1.05, 0.75], bench: [1.6, 0.5, 0.85], mailbox: [0.25, 0.5, 1.2], fence: [2, 0.1, 1.15], pole: [0.3, 0.3, 8.4], paper: [0.3, 0.22, 0], tires: HEAP, tire: LONE };
 export const isCar = (k: Kind) => CARS.includes(k);
 export const TOWN_LANE = 3, PARKING = 2.25;
 export const laneWidth = (r: Road) => r.paint === 2 ? HIGHWAY_LANE : TOWN_LANE;
@@ -25,8 +27,11 @@ const edge = (p: Pt[]) => sidesOf(p).flatMap((s) => Array.from({ length: Math.ma
 const apart = (a: Item, b: Item) => Math.min(...edge(a.points).map((p) => sdPolygon(p, b.points)), ...edge(b.points).map((p) => sdPolygon(p, a.points)));
 const yawAlong = (ux: number, uz: number) => Math.atan2(-uz, ux);
 
-/** `decks`: bridges. `keep`: spots to leave empty. `backs`: ways out at the back of buildings you can go into. */
-export function clutterOf(plots: Plot[], roads: Road[], decks: Pt[][], keep: { x: number; z: number; r: number }[], backs: { from: Pt; to: Pt }[], walks: Walk[]): Clutter {
+/** Shops that always have old tires about, as every works does; how likely others and homes are to; and how far apart they lie (m). */
+const GARAGES: readonly (TradeName | null | undefined)[] = ['auto', 'gas', 'saws'], TIRED = { works: 1, shop: 0.16, home: 0.07 }, SPREAD = 45;
+
+/** `decks`: bridges. `keep`: spots to leave empty. `backs`: ways out at the back of buildings you can go into. `trades`: what each shop is, by plot. */
+export function clutterOf(plots: Plot[], roads: Road[], decks: Pt[][], keep: { x: number; z: number; r: number }[], backs: { from: Pt; to: Pt }[], walks: Walk[], trades: ReadonlyMap<number, TradeName | null> = new Map()): Clutter {
   const rnd = mulberry32(60217), items: Item[] = [], wires: Clutter['wires'] = [], parking: Pt[][] = [];
   const ways = [
     ...backs,
@@ -119,13 +124,31 @@ export function clutterOf(plots: Plot[], roads: Road[], decks: Pt[][], keep: { x
       for (let k = 0; k < 5; k++) { const p = along(s, rnd() * s.L, 0.6 + rnd() * 7); if (!plots.some((o) => Math.abs(o.p[0].x - p.x) < 90 && sdPolygon(p, o.p) < 0.4)) items.push(make('paper', p, rnd() * 6, seed())); }
     }
   }
+  // old tires last, with luck of their own: everything before them stays where it always was
+  const luck = mulberry32(40213), heaps: Item[] = [], paths = walks.filter((w) => w.sidewalk);
+  const onPath = (it: Item) => paths.some((w) => w.points.some((b, k) => k > 0 && Math.abs(b.x - it.x) < 5 && Math.abs(b.z - it.z) < 5 && [...it.points, it].some((p) => toWay(p, { from: w.points[k - 1], to: b }) < w.half + 0.1)));
+  plots.forEach((q, i) => {
+    const garage = q.kind === 'works' || GARAGES.includes(trades.get(i)), home = !garage && (q.kind === 'house' || q.kind === 'other'), chance = garage ? TIRED.works : home ? TIRED.home : TIRED.shop; let its = Math.floor(luck() * 6e6);
+    if (luck() >= chance) return;
+    const kind = home ? 'tire' : 'tires', [long, wide] = SIZE[kind], n = q.sides.length, away = (p: Pt, m: number) => heaps.every((h) => Math.hypot(h.x - p.x, h.z - p.z) > m);
+    for (const k of [1, n - 1, ...Array.from({ length: Math.max(0, n - 3) }, (_, j) => j + 2)]) { // beside the front first, where the street sees it, then round the back
+      const w = q.sides[(q.front + k) % n];
+      for (let m = long / 2 + (home ? 1.5 : 0.5); m < w.L - long / 2 - 0.3; m += 1.3) {
+        const p = along(w, k === n - 1 ? w.L - m : m, wide / 2 + 0.14); if (!away(p, SPREAD) || Math.max(Math.abs(p.x), Math.abs(p.z)) > 690) continue;
+        while (!home && heaps.some((h) => h.kind === kind && h.seed % HEAPS.length === its % HEAPS.length && Math.hypot(h.x - p.x, h.z - p.z) < SPREAD * 2) && its % 12 < 11) its++; // not the same heap twice in a row
+        const it = make(kind, p, yawAlong(w.ux, w.uz), its); if (onPath(it) || !add(it, 0.4)) continue;
+        heaps.push(it); return;
+      }
+    }
+  });
   return { items, wires, parking };
 }
 
 /** What of it is solid, to bump into, climb and shoot. */
 export function solidOf(it: Item, groundAt: (x: number, z: number) => number): (Climb & { wood: boolean })[] {
-  if (it.kind === 'paper') return [];
+  if (it.kind === 'paper' || it.kind === 'tire') return [];
   const y = Math.min(...it.points.map((p) => groundAt(p.x, p.z))) - 0.1, base = groundAt(it.x, it.z), c = Math.cos(it.yaw), s = Math.sin(it.yaw), wood = it.kind === 'fence' || it.kind === 'pallets' || it.kind === 'pole' || it.kind === 'bench';
+  if (it.kind === 'tires') return solidTires(laidOf('tires', it.seed), (u, v) => ({ x: it.x + u * c + v * s, z: it.z - u * s + v * c }), y, base).map((b) => ({ ...b, wood }));
   if (!isCar(it.kind)) return [{ points: it.points, y0: y, y1: base + (it.kind === 'bench' ? 0.45 : it.high), wood }];
   const [from, to] = CAB[it.kind as keyof typeof CAB], mid = (from + to) / 2;
   const pose = parkedPose(it, groundAt);

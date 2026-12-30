@@ -5,7 +5,8 @@ import { DECK_TOP, HIGHWAY_LANE } from '../land/valley/types';
 import { RAIL, RAIL_THICK, piers, type Deck } from './solid';
 import type { Bridge } from './square';
 import { sdPolygon } from '../land/valley/geom';
-import { outsideOf, raise, type Crew, type Site } from './fronts';
+import { outsideOf, raise, yawOf, type Crew, type Pair, type Site } from './fronts';
+import { facing } from './furniture';
 import { Kit } from './kit';
 import { Panes } from './panes';
 import { along, type Plot } from './plots';
@@ -16,6 +17,9 @@ import type { Clutter } from './clutter';
 import { drop, wire } from './junk';
 import type { Inside } from './inside';
 import { furnishOpen } from './rooms';
+import type { Pack } from './things';
+import { INDOORS } from './tires';
+import { layTires } from './tiresView';
 import type { TradeName } from './trades';
 
 const CONCRETE = '#85847d', SURFACE = '#6c6b65', METAL = '#6d6c66';
@@ -65,11 +69,18 @@ function bridge(s: Shapes, d: Bridge, deck: Deck, groundAt: (x: number, z: numbe
   for (const { t, down } of piers(deck, groundAt)) beam(t - 0.7, t + 0.7, -0.75, 0.75, down, -0.9, CONCRETE);
 }
 
+/** The old tires in a workshop. */
+function tiresIn(pair: Pair, s: Inside, pack: Pack) {
+  const { shell, trim } = pair; for (const k of [shell, trim]) { k.at(s.front.a.x, s.floor, s.front.a.z, yawOf(s.front)); k.indoors = true; }
+  for (const b of s.blocks) if (b.what === 'tires') layTires(pair, INDOORS, pack, 0.95, { x: (b.x0 + b.x1) / 2, z: -(b.d0 + b.d1) / 2, yaw: facing(b) });
+  shell.indoors = trim.indoors = false;
+}
+
 /** The town is drawn in squares this wide (m), and the fine work on a front only within `NEAR` of you. */
 const SQUARE = 160, NEAR = 190;
 export type Town = { object: Group; update(camera: PerspectiveCamera): void };
 /** `open`: the buildings you can go into, by plot, in place of the usual ones. */
-export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { bridge: Bridge; deck: Deck }[], groundAt: (x: number, z: number) => number, worn: Material, glass: Material, /** What each shop is, by plot. */ trades: Map<number, TradeName | null>, extra: Piece[] = [], clutter: Clutter = { items: [], wires: [] }, closed: Part[] = [], /** Drawn by somebody else. */ skip: Set<number> = new Set()): Town {
+export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { bridge: Bridge; deck: Deck }[], groundAt: (x: number, z: number) => number, worn: Material, glass: Material, /** What each shop is, by plot. */ trades: Map<number, TradeName | null>, extra: Piece[] = [], clutter: Clutter = { items: [], wires: [] }, closed: Part[] = [], /** Drawn by somebody else. */ skip: Set<number> = new Set(), /** The shapes of the things that stand about. */ pack: Pack): Town {
   const spans = new Shapes(), object = new Group(), squares = new Map<string, Crew>(), fine: Mesh[] = [];
   const pairAt = (x: number, z: number) => { const key = `${Math.floor(x / SQUARE)},${Math.floor(z / SQUARE)}`; return squares.get(key) ?? squares.set(key, { shell: new Kit(), trim: new Kit(), panes: new Panes() }).get(key)!; };
   /** Does nothing stand against this wall? */
@@ -78,7 +89,7 @@ export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { 
     if (skip.has(i)) return;
     const pair = pairAt(q.p[0].x, q.p[0].z);
     const s = open.get(i), site: Site = { groundAt, clear: clear(i), trade: trades.get(i) ?? null };
-    if (s) { outsideOf(pair, s, q, site); furnishOpen(pair, s, q); } else raise(pair, q, site);
+    if (s) { outsideOf(pair, s, q, site); furnishOpen(pair, s, q); tiresIn(pair, s, pack); } else raise(pair, q, site);
   });
   for (const p of extra) {
     const { shell } = pairAt(p.x, p.z), h = p.y1 - p.y0, wood = p.layer !== 'concrete';
@@ -87,7 +98,7 @@ export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { 
     else shell.box(0, 0, 0, p.long, 0.32, p.wide + 0.22, { layer: p.layer, tint: [0.72, 0.71, 0.67] }); // a wider foot
   }
   for (const p of closed) putClosure(pairAt(p.x, p.z).shell, p);
-  for (const it of clutter.items) drop(pairAt(it.x, it.z), it, groundAt);
+  for (const it of clutter.items) drop(pairAt(it.x, it.z), it, groundAt, pack);
   for (const [a, b] of clutter.wires) wire(pairAt(a.x, a.z), a, b, groundAt);
   object.name = 'town';
   for (const { panes } of squares.values()) if (panes.triangles) { const m = new Mesh(panes.geometry(), glass); m.name = 'panes'; m.castShadow = m.receiveShadow = true; object.add(m); }

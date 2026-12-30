@@ -4,7 +4,7 @@ import type { Pt } from '../land/valley/types';
 import { PLANS, type PlanName } from './plans';
 import { along, type Plot, type Side } from './plots';
 
-/** Models that stand on the floor (`dressing.ts`). */
+/** Models that stand on the floor (`dressing.ts`; the tires are in `tires.ts`). */
 export type Stood = 'plant' | 'chair' | 'boxes' | 'drum' | 'tires';
 export type What = 'wall' | 'inner' | 'counter' | 'shelf' | 'crate' | 'bench' | 'boards' | 'sofa' | 'table' | 'screen' | 'books' | 'bed' | 'dresser' | 'cabinet' | 'fridge' | 'stove' | 'tub' | 'toilet' | 'stool' | 'desk' | 'tools' | 'armchair' | 'nightstand' | 'seat' | 'rack' | Stood;
 /** A solid box in the building's own frame: `x` along the front, `d` into the building, `y` over the floor. */

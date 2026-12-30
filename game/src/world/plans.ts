@@ -68,7 +68,7 @@ function workshop(W: number, D: number, at: number): Plan {
   put('bench', 3, W - 2.4, B - 0.8, B, 0.95); put('tools', W - 2.2, W - 1.2, B - 0.55, B, 1.25, 'd-', 'tools');
   put('shelf', T, T + 0.5, 2, 4.4, 2, 'x+', 'shelf'); put('shelf', T, T + 0.5, 4.7, 7, 2, 'x+', 'tools'); put('desk', R - 0.75, R, 3.6, 5.1, 0.78, 'x-', 'desk');
   put('crate', R - 1.1, R - 0.1, 1, 2, 0.95); put('crate', R - 1, R - 0.2, 2.15, 2.95, 0.7); put('crate', R - 0.95, R - 0.25, 1.15, 1.85, 1.6, undefined, undefined, 0.95);
-  put('drum', T + 0.02, T + 0.6, 0.3, 0.88, 0.87); put('drum', T + 0.64, T + 1.22, 0.34, 0.92, 0.87); put('tires', R - 1.02, R - 0.02, 5.6, 6.6, 0.75);
+  put('drum', T + 0.02, T + 0.6, 0.3, 0.88, 0.87); put('drum', T + 0.64, T + 1.22, 0.34, 0.92, 0.87); put('tires', R - 1.06, R - 0.02, 5.6, 6.7, 0.81, 'x-');
   put('table', W / 2 - 1, W / 2 + 1, 4.3, 5.2, 0.8);
   return { door: way(at - 1.35, 2.7, 2.6), back: way(1.2), shown: [], lights: [light(D * 0.35, 0.7, 1.7, 2.6), light(D * 0.7, 0.7, 1.7, 2.6)], ceiling: 3.3, rows: [], things };
 }
