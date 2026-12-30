@@ -5,14 +5,15 @@ import { DECK_TOP, HIGHWAY_LANE } from '../land/valley/types';
 import { RAIL, RAIL_THICK, piers, type Deck } from './solid';
 import type { Bridge } from './square';
 import { outsideOf, raise, type Crew, type Site } from './fronts';
-import { Kit } from './kit';
+import { Kit, blank } from './kit';
 import { Panes } from './panes';
 import type { Plot } from './plots';
 import type { Piece } from './roadblock';
 import type { Part } from './closures';
 import { putClosure } from './closuresView';
-import type { Clutter } from './clutter';
-import { drop, wire } from './junk';
+import type { CarPart } from '../build/strip';
+import type { Clutter, Item } from './clutter';
+import { drop, during, sinks, wire, type Span } from './junk';
 import type { Inside } from './inside';
 import { furnishOpen } from './rooms';
 import type { TradeName } from './trades';
@@ -66,7 +67,7 @@ function bridge(s: Shapes, d: Bridge, deck: Deck, groundAt: (x: number, z: numbe
 
 /** The town is drawn in squares this wide (m), and the fine work on a front only within `NEAR` of you. */
 const SQUARE = 160, NEAR = 190;
-export type Town = { object: Group; update(camera: PerspectiveCamera): void };
+export type Town = { object: Group; update(camera: PerspectiveCamera): void; /** Something in the streets was taken apart, or that part of a car. */ gone(it: Item, part?: CarPart): void };
 /** `open`: the buildings you can go into, by plot, in place of the usual ones. */
 export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { bridge: Bridge; deck: Deck }[], groundAt: (x: number, z: number) => number, worn: Material, glass: Material, /** What each shop is, by plot. */ trades: Map<number, TradeName | null>, extra: Piece[] = [], clutter: Clutter = { items: [], wires: [] }, closed: Part[] = [], /** Drawn by somebody else. */ skip: Set<number> = new Set()): Town {
   const spans = new Shapes(), object = new Group(), squares = new Map<string, Crew>(), fine: Mesh[] = [];
@@ -84,7 +85,9 @@ export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { 
     else shell.box(0, 0, 0, p.long, 0.32, p.wide + 0.22, { layer: p.layer, tint: [0.72, 0.71, 0.67] }); // a wider foot
   }
   for (const p of closed) putClosure(pairAt(p.x, p.z).shell, p);
-  for (const it of clutter.items) drop(pairAt(it.x, it.z), it, groundAt);
+  /** Where each thing in the streets is in the meshes, so it can be taken out of them. */
+  const lies = new Map<Item, { pair: Crew; all: Span; parts: Record<CarPart, Span> | null; points: [number, number, number, number] }>(), meshes = new Map<Kit, Mesh>();
+  for (const it of clutter.items) { const pair = pairAt(it.x, it.z), a = pair.shell.points, c = pair.trim.points; let parts: Record<CarPart, Span> | null = null; const all = during(pair, () => { parts = drop(pair, it, groundAt); }); lies.set(it, { pair, all, parts, points: [a, pair.shell.points, c, pair.trim.points] }); }
   for (const [a, b] of clutter.wires) wire(pairAt(a.x, a.z), a, b, groundAt);
   object.name = 'town';
   for (const { panes } of squares.values()) if (panes.triangles) { const m = new Mesh(panes.geometry(), glass); m.name = 'panes'; m.castShadow = m.receiveShadow = true; object.add(m); }
@@ -92,7 +95,7 @@ export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { 
     if (!kit.triangles) continue;
     const m = new Mesh(kit.geometry(), worn);
     m.name = kit === shell ? 'buildings' : 'trim';
-    m.receiveShadow = true; m.castShadow = kit === shell;
+    m.receiveShadow = true; m.castShadow = kit === shell; meshes.set(kit, m);
     if (kit === trim) fine.push(m);
     object.add(m);
   }
@@ -100,6 +103,11 @@ export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { 
   object.add(spans.mesh('bridges'));
   return {
     object,
+    gone(it, part) {
+      const l = lies.get(it), span = part ? l?.parts?.[part] : l?.all; if (!l || !span) return; const big = meshes.get(l.pair.shell), small = meshes.get(l.pair.trim);
+      if (big) blank(big.geometry, ...span.shell); if (small) blank(small.geometry, ...span.trim); if (part !== 'wheels') return;
+      const [a, b, c, d] = l.points, low = sinks(it); for (const [m, from, to] of [[big, a, b], [small, c, d]] as const) { const p = m?.geometry.getAttribute('position'); if (!p) continue; for (let i = from; i < to; i++) p.setY(i, p.getY(i) - low); p.needsUpdate = true; }
+    },
     update({ position: p }) { for (const m of fine) { const s = m.geometry.boundingSphere!; m.visible = p.distanceTo(s.center) < s.radius + NEAR; } },
   };
 }

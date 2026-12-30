@@ -4,7 +4,7 @@
  */
 import { mulberry32 } from '../land/util/rng';
 import { look } from '../build/skins';
-import { dress, partition } from './dressing';
+import { dress, partition, restsOn } from './dressing';
 import { casing, frameIn, quad, shaded, sides, type Pair, type V } from './facade';
 import { finishOf, type Done } from './finishes';
 import { fitOut, frameOf, lathe, solid } from './fittings';
@@ -152,15 +152,15 @@ function homely({ trim: k }: Pair, s: Inside, rnd: () => number) {
   }
 }
 
-/** Everything in a building that you only see from close by, one thing at a time. `shell` is for the big parts, `trim` for the small ones. */
-export function* nearRoom(pair: Pair, s: Inside, seed: number, shapes: Shapes): Generator<void> {
+/** Everything in a building that you only see from close by, one thing at a time. `shell` is for the big parts, `trim` for the small ones. After each thing it says which one on the floor that was, or lies on. */
+export function* nearRoom(pair: Pair, s: Inside, seed: number, shapes: Shapes): Generator<Block | null> {
   const { shell: S, trim: D } = pair, all = gapsOf(s), house = s.plan === 'house'; S.indoors = D.indoors = true;
   for (const [i, z] of (s.zones ?? []).entries()) {
     const o = finishOf(z.as, seed), rnd = mulberry32(seed + i * 977 + 5), high = z.high ?? s.ceiling;
     for (const w of wallsOf(s, z, all)) { frameOf(s, z, w.to, 0, S, D); woodwork(pair, w, o, high, rnd, house); if (s.roll && w.to === 'd+' && z.d0 < T + 0.01) { const { from, to, y1 } = s.roll, a = w.u(to), b = w.u(from), l = look('shutter', 0.62, 0.6, 0.55, 0.6); quad(S, a, b, 0, y1, 0.03, l); for (const x of [a - 0.07, b - 0.01]) S.slab(x, x + 0.08, 0, y1 + 0.3, 0, 0.09, METAL); lathe(S, y1 + 0.2, 0.22, [[a - 0.05, 0.19], [b + 0.05, 0.19]], l, 12); } }
-    yield; overhead(pair, s, z, o, shapes, rnd); yield;
+    yield null; overhead(pair, s, z, o, shapes, rnd); yield null;
   }
-  for (const [i, b] of s.blocks.entries()) { if (isWall(b)) continue; stood(pair, s, b, mulberry32(seed + i * 131), shapes); yield; }
-  for (const t of dress(s)) { laid(pair, s, t, shapes); yield; }
+  for (const [i, b] of s.blocks.entries()) { if (isWall(b) || b.gone) continue; stood(pair, s, b, mulberry32(seed + i * 131), shapes); yield b; }
+  for (const t of dress(s)) { const on = restsOn(s, t); if (on?.gone) continue; laid(pair, s, t, shapes); yield on; }
   if (house) homely(pair, s, mulberry32(seed ^ 0x7e3)); S.indoors = D.indoors = false;
 }

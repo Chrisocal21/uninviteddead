@@ -8,7 +8,7 @@ import { yawOf } from './fronts';
 import { STOCK, clayPot, fillShelf, lid, tube } from './goods';
 import type { Block, Inside } from './inside';
 import type { Kit, Look } from './kit';
-import { FACING, type Fit, type Stock, type To } from './lay';
+import { FACING, WOODEN, type Fit, type Stock, type To } from './lay';
 import { hang, pic, type Pic } from './pictures';
 import type { Shapes, ThingName } from './things';
 
@@ -43,7 +43,7 @@ export function fronts(k: Kit, x0: number, x1: number, y0: number, y1: number, a
 export function panels(k: Kit, x0: number, x1: number, y0: number, y1: number, z: number, l: Look, wide = 0.62) { const n = Math.max(1, Math.round((x1 - x0) / wide)), w = (x1 - x0) / n, e = shaded(l, 0.9); for (let i = 0; i < n; i++) frameIn(k, { from: x0 + i * w, to: x0 + (i + 1) * w, y0, y1 }, 0.075, z + 0.02, 0.02, i % 2 ? e : l); }
 
 const SKINS = { steel: { post: metal(0.64, 0.62, 0.54, 0.5), back: metal(0.56, 0.54, 0.47, 0.6), board: metal(0.72, 0.7, 0.61, 0.5), kick: metal(0.12, 0.1, 0.08, 0.7) }, wood: { post: look('wood', 1.7, 1.4, 1.05), back: look('panel', 1.15), board: look('wood', 1.9, 1.6, 1.2), kick: look('wood', 0.8, 0.7, 0.6) } };
-const LIPS = [metal(0.46, 0.1, 0.075, 0.5), metal(0.12, 0.26, 0.2, 0.5), metal(0.14, 0.2, 0.34, 0.5)], WOODEN: Stock[] = ['books', 'spirits', 'bread', 'pots', 'mags', 'shoes', 'odds', 'boxes'];
+const LIPS = [metal(0.46, 0.1, 0.075, 0.5), metal(0.12, 0.26, 0.2, 0.5), metal(0.14, 0.2, 0.34, 0.5)];
 const ODDS: ThingName[] = ['basket', 'pot', 'frame', 'mantel_clock', 'oil_lamp', 'boombox', 'books_row', 'desk_lamp', 'medical_box', 'tin_milk', 'toolbox', 'wall_clock'];
 /** Shelves against a wall, or one side of a row in the middle of a shop. */
 function rack(c: C, L: number, P: number, H: number, stock: Stock) {

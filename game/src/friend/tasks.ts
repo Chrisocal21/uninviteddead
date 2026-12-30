@@ -9,6 +9,7 @@ export const TASKS = {
   stones: { say: 'Stones', order: 'Gather stones', about: 'Stones from the rocks near here', gives: 'stones', enough: 15, doing: 'Gathering stones', told: 'gathers stones', none: 'sees no rocks here to gather stones from' },
   search: { say: 'Search this place', order: 'Search near here', about: 'Every cupboard, car and body near here', gives: null, enough: 0, doing: 'Searching near here', told: 'looks around here', none: 'sees nothing else to search here' },
   mend: { say: 'Mend what is broken', order: 'Mend what is broken', about: 'Walls and doors, with planks and nails from your stores', gives: null, enough: 0, doing: 'Mending what is broken', told: 'mends what is broken', none: 'sees nothing else to mend' },
+  strip: { say: 'Take things apart', order: 'Take things apart', about: 'Fences, pallets, trash cans and cars out here, for planks, nails and scrap. With the tools in their pack', gives: null, enough: 0, doing: 'Taking things apart', told: 'takes things apart', none: 'sees nothing else here to take apart' },
 } as const satisfies Record<string, { say: string; order: string; about: string; gives: ItemId | null; enough: number; doing: string; told: string; none: string }>;
 export type Task = keyof typeof TASKS;
 export const TASK_IDS = Object.keys(TASKS) as Task[];

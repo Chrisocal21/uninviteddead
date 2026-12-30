@@ -50,6 +50,9 @@ export const PACK = { pictures: 65535 / 256, low: -16, tall: 80, under: OPEN } a
 /** The picture a corner has, from the first number of `_layer`. */
 export const pictureAt = (part: number) => Math.round(part * PACK.pictures);
 
+/** Takes a stretch out of a finished mesh: its triangles shrink to nothing, and nothing else is drawn again. */
+export function blank(g: BufferGeometry, from: number, to: number) { const i = g.index!; if (to <= from) return; i.array.fill(i.array[from], from, to); i.needsUpdate = true; }
+
 export class Kit {
   /** Corners and thirds of triangles so far, and the packed numbers: they grow by themselves. */
   private n = 0; private m = 0;
@@ -64,6 +67,8 @@ export class Kit {
   /** Work in a frame at (x, y, z) turned by `yaw` about y (yaw 0: front faces +z) until the next call. */
   at(x: number, y: number, z: number, yaw = 0, riseX = 0, riseZ = 0): this { this.ox = x; this.oy = y; this.oz = z; this.c = Math.cos(yaw); this.s = Math.sin(yaw); this.riseX = riseX; this.riseZ = riseZ; return this; }
   get triangles() { return this.m / 3; }
+  /** Corners of triangles so far: what is drawn between two of these can be taken out of the finished mesh again (`blank`). */
+  get thirds() { return this.m; }
   /** Corners so far. */
   get points() { return this.n; }
 

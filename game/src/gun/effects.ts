@@ -66,9 +66,9 @@ export function createEffects(groundAt: (x: number, z: number, feet: number) => 
       smoke(muzzle, 0.13, '#a8b3b8', 0.16);
     },
     /** A blow on a door or boards, or a window going: which way it flies, what off it, and how much of it. */
-    knock(at: THREE.Vector3Like, way: THREE.Vector3Like, what: 'wood' | 'glass', much: number) {
+    knock(at: THREE.Vector3Like, way: THREE.Vector3Like, what: 'wood' | 'glass' | 'metal' | 'soft', much: number) {
       const glass = what === 'glass', floor = groundAt(at.x + way.x * 0.6, at.z + way.z * 0.6, at.y) + 0.01, n = Math.round((glass ? 30 : 12) * much), wide = glass ? 0.9 : 0.25;
-      for (let i = 0; i < n; i++) { const o = { x: at.x - way.z * (Math.random() - 0.5) * wide, y: at.y + (Math.random() - 0.5) * wide, z: at.z + way.x * (Math.random() - 0.5) * wide }, v = 0.5 + Math.random() * 1.6; add((glass ? shards : splinters).take(), o, new THREE.Vector3(way.x * v + (Math.random() - 0.5), Math.random() * 1.2, way.z * v + (Math.random() - 0.5)), glass ? 1.6 : 0.9, 9.8, 0.4 + Math.random() * (glass ? 1.4 : 0.9), floor); }
+      for (let i = 0; i < n; i++) { const o = { x: at.x - way.z * (Math.random() - 0.5) * wide, y: at.y + (Math.random() - 0.5) * wide, z: at.z + way.x * (Math.random() - 0.5) * wide }, v = 0.5 + Math.random() * 1.6; add((glass ? shards : what === 'wood' ? splinters : dust).take(), o, new THREE.Vector3(way.x * v + (Math.random() - 0.5), Math.random() * 1.2, way.z * v + (Math.random() - 0.5)), glass ? 1.6 : 0.9, 9.8, 0.4 + Math.random() * (glass ? 1.4 : 0.9), floor); }
       if (!glass) smoke(at, 0.2 + 0.2 * much, '#8f8069', 0.2 + 0.15 * much);
     },
     /** A bullet in a body: dark dust off the clothes, no blood until Chris decides how much. */

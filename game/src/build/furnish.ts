@@ -289,7 +289,7 @@ export const bedBy = (all: Placed[], at: Vec, reach = 1) => all.find((p) => furn
 
 /** What a room of the town has of it already. */
 const FOUND: Record<string, Comfort> = { bed: 'bed', sofa: 'seat', armchair: 'seat', table: 'table', desk: 'table', books: 'books', plant: 'plant' };
-export const townComfort = (s: { plan: string; blocks: readonly { what: string }[] }): Comfort[] => [...new Set<Comfort>([...s.blocks.flatMap((b) => FOUND[b.what] ?? []), ...(s.plan === 'house' ? (['rug', 'curtain', 'picture'] as const) : [])])];
+export const townComfort = (s: { plan: string; blocks: readonly { what: string; gone?: boolean }[] }): Comfort[] => [...new Set<Comfort>([...s.blocks.flatMap((b) => (b.gone ? [] : FOUND[b.what] ?? [])), ...(s.plan === 'house' ? (['rug', 'curtain', 'picture'] as const) : [])])];
 /** The kinds of comfort round a spot. */
 export const comfortAt = (all: Placed[], at: { x: number; y: number; z: number }, more: Iterable<Comfort> = [], reach = 11): Set<Comfort> => { const out = new Set<Comfort>(more); for (const p of all) { const { cosy } = furn(p.id); if (cosy && Math.hypot(p.x - at.x, p.z - at.z) < reach && Math.abs(p.y - at.y) < 4.5) out.add(cosy); } return out; };
 /** How long a night there leaves you rested (hours). Rested, running takes less out of you and you heal faster. */

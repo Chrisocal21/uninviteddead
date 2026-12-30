@@ -44,7 +44,7 @@ These are estimates of what is built, not of what Chris has approved. Phases 1, 
 | 100% | 5. Colors of a world after an outbreak | "Make this place less bright": low cloud and smoke, haze between the trees, duller greens and blues while blood, brick, fire and skin keep their color, darker nights. The sky drifts between closed and broken cloud from day to day |
 | 85% | 6. Building | "Take ideas from the best building games". Live: 14 pieces drawn anew, 16 wall materials, a menu with pictures of the real materials, changing a piece where it stands, undo (H.30). And 89 things to place: beds, tables, storage, stoves, lamps that light the room, rugs, pictures, fences (H.33). Left: sitting on seats, planters that grow, saving a design |
 | 90% | 7. The companion | Built: keeps a distance on the lookout or covers your back, warns you, fetches by kind, gathers wood, logs, fiber and stones, mends, brings you what you need badly, and says what to do next. A ring of orders on J and a clean page (H.27). Left: garden, hunting and fishing with you, sitting on your seats, a voice |
-| 30% | 8. Take things apart | Props and what you placed, for parts. Not whole houses |
+| 90% | 8. Take things apart | Built: hold the use key on nearly anything in the rooms and streets and it comes apart into planks, nails, scrap, cloth and parts, a car in three goes. Your companion can do it for you (H.36). Whole houses stay. Left: a crowbar |
 
 - [ ] Chris has seen each of them
 
@@ -367,6 +367,19 @@ On `main`, about 90%, waiting for Chris to try it. Chris: it "does not call or d
 - Measured: 240 things in view on Low without WebGPU, 94 fps before and 85 after.
 - Next: sit on the seats and let the companion use them, planters as garden beds, the 19 things in `world/furniture.ts`, nudging by 5 cm, and the dead breaking furniture that is in their way (until then a ring of sandbags keeps them out).
 
+### [~] H.36 Taking things apart (Chris, Dec 30, 2026: "we should be able to take apart most stuff"). Built, waiting for Chris
+- [ ] **Hold the use key (F) on a thing** and it comes apart: about 2,000 things in Concrete, in the rooms and in the streets. The line under the crosshair says what is in it. A tap still searches, opens or drinks as before.
+- [ ] **With the right tool:** wood with a hammer (or a hatchet), metal with a wrench, televisions with a screwdriver, couches with a knife, and the rest by hand. You see the tool work. A hammer and a wrench are heard by the dead.
+- [ ] **A car in three goes:** the wheels, the engine, the doors and seats. The shell stays.
+- [ ] **It is gone for good,** also after loading, and so is its shadow. You and the dead walk through where it stood. Old saves load.
+- [ ] While building, the right mouse button does the same to what was there before you.
+- [ ] **Your companion does it too:** "Take that apart" for what you look at, or "Take things apart" for what stands outside near by. They need the tool in their own pack.
+- [ ] Chris has taken a car apart
+- Not with your things in it: search it first, take off what lies on it, and the last cupboard of your own house stays. The buildings stay, with the bank's vault door, the garage lift and the stage.
+- The first wrench and screwdriver are always in the workshop in Concrete.
+- Rules in `game/src/build/strip.ts`, tests in `tests/strip.test.ts`. What it all adds up to is in [BALANCE.md](BALANCE.md): a lot. If parts should be harder to come by, that table is the place to change it.
+- Next: a crowbar as a tool, and pieces that lie about where a thing came apart.
+
 ### [ ] H.34 Several saves (suggested Dec 29, 2026, not started)
 - Three playthroughs side by side, each with a photo, its day and its level. The save there is now becomes the first one.
 - Photos, saved designs and the recipe book belong to all of them.
@@ -575,14 +588,14 @@ Chris, Dec 28, 2026: walk into a house and take it over, like 7 Days to Die, boa
   - How the body moves is in `zombie/breakin.ts`, tests in `tests/breakin.test.ts`.
   - Rules in `world/ways.ts`, what each of them does in `zombie/horde.ts`, tests in `tests/ways.test.ts`.
 - [ ] S.3 Boards on doors and windows, from planks and nails, with a hammer. **Built Dec 28, 2026, waiting for Chris:**
-  - The first hammer is always in the kitchen cupboards of the house nearest the old bridge. Planks and nails come off pallets, fences, benches, crates, tables and shelves, once each. Nails also turn up in tool shelves, trunks and truck beds.
+  - The first hammer is always in the kitchen cupboards of the house nearest the old bridge. Planks and nails come off pallets, fences, benches, crates, tables and shelves, once each (since Dec 30 nearly everything comes apart, see H.36). Nails also turn up in tool shelves, trunks and truck beds.
   - A board is 1 plank and 2 nails, three to a door or window. Until the third you can see and shoot through the gap. Mending costs a nail, a new door 2 planks and 4 nails. Hammering is heard 30 m off.
-  - Saved, with broken glass and broken doors. What you pull apart still stands there afterwards: it is drawn as one piece with the street.
+  - Saved, with broken glass and broken doors. What you take apart is gone (since Dec 30).
 - [ ] S.4 A house of your own: clear it, shut it, sleep there, and it shows on the map. **Built Dec 28, 2026, waiting for Chris:**
   - Shut or board every door of a building you can go into and sleep there until morning. It is yours from then on, and you can have more than one.
   - Its cupboards, fridge, drawers and shelves open your storage once they are searched: 30 places, shared by the whole house. What is in there stays when you die, on every difficulty. New Storage tab in the pause menu.
   - An orange square on the round map, "Your house" on the big map, and at night the task line says how far home is and which way.
-  - You cannot pull your own searched cupboards apart for planks. The dead do not take what is stored.
+  - The last cupboard with your storage in it cannot be taken apart. The dead do not take what is stored.
   - Rules in `life/homes.ts`, tests in `tests/homes.test.ts`.
 - [ ] S.5 Sleep that can go wrong. **Built Dec 28, 2026, waiting for Chris:** the bed says how safe it is. With a door open they always wake you, with the doors only shut 1 in 2, with doors and broken windows boarded 1 in 5, with everything boarded 1 in 20, and a little worse every night. Twice a night at most. Claude went with the Forge's lean on Q1.
 - [ ] S.6 Dying costs something. Chris said yes to the bag (Dec 28, 2026). **Built, waiting for him:** your whole pack stays in a bag where you fell. It is on the round map, the big map and the task line. G picks it up. What is loaded in the guns stays with you. If you have a place to wake up, the game saves when you do, so loading again does not undo it.

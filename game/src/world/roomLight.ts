@@ -48,7 +48,9 @@ export function createRoomLight(indoors: Indoors, rooms: Inside[], lets: (n: num
     const through = lets(n), warm = shone(n, sun), told = [...through, ...warm].map((v) => v.toFixed(2)).join(); if (slots[slot].n === n && slots[slot].told === told) return false;
     blend(lit.get(n)!, through, warm, cells); indoors.put(slot, box(rooms[n]), cells); slots[slot] = { n, told }; return true;
   };
-  const done = (n: number, l: Lit) => { lit.set(n, l); used.push(n); while (used.length > KEEP) { const k = used.findIndex((q) => !slots.some((s) => s.n === q)); if (k < 0) break; lit.delete(used.splice(k, 1)[0]); } };
+  /** Rooms where something was taken out: worked out again, and the old light stays until then. */
+  const again = new Set<number>();
+  const done = (n: number, l: Lit) => { again.delete(n); for (const s of slots) if (s.n === n) s.told = ''; if (!lit.has(n)) used.push(n); lit.set(n, l); while (used.length > KEEP) { const k = used.findIndex((q) => !slots.some((s) => s.n === q)); if (k < 0) break; lit.delete(used.splice(k, 1)[0]); } };
   /** The nearest rooms, the one you are in first. */
   const wanted = (x: number, y: number, z: number) => middle.map((m, n) => { const s = rooms[n], p = s.into(x, z), far = Math.hypot(Math.max(-p.x, p.x - s.W, 0), Math.max(-p.d, p.d - s.D, 0)); return { n, far: far + Math.abs(y - 1.6 - s.floor) * 0.4, flat: far }; }).filter((q) => q.flat < FAR).sort((a, b) => a.far - b.far).slice(0, SLOTS).map((q) => q.n);
   let list: number[] = [];
@@ -61,13 +63,15 @@ export function createRoomLight(indoors: Indoors, rooms: Inside[], lets: (n: num
       if (wait <= 0) { wait = 0.4; list = wanted(at.x, at.y, at.z); slots.forEach((s, i) => { if (s.n >= 0 && !list.includes(s.n)) { indoors.clear(i); slots[i] = { n: -1, told: '' }; } }); stale = true; }
       if (stale) { stale = false; let left = 3; for (const n of list) if (lit.has(n) && left > 0) { const has = slots.findIndex((s) => s.n === n), i = has >= 0 ? has : slots.findIndex((s) => s.n < 0); if (i >= 0 && show(i, n, sun)) { left--; if (!left) stale = true; } } }
       const until = performance.now() + SPARE;
-      while (performance.now() < until) { work ??= ((n) => (n === undefined ? null : { n, g: spread(rooms[n]) }))(list.find((q) => !lit.has(q))); if (!work) break; const r = work.g.next(); if (r.done) { done(work.n, r.value); work = null; stale = true; } }
+      while (performance.now() < until) { work ??= ((n) => (n === undefined ? null : { n, g: spread(rooms[n]) }))(list.find((q) => !lit.has(q)) ?? list.find((q) => again.has(q))); if (!work) break; const r = work.g.next(); if (r.done) { done(work.n, r.value); work = null; stale = true; } }
       // your eyes open in the dark
       const n = list.find((q) => { const s = rooms[q], p = s.into(at.x, at.z); return p.x > 0 && p.x < s.W && p.d > 0 && p.d < s.D && at.y > s.floor && at.y < s.floor + s.ceiling + 0.2; }), l = n === undefined ? undefined : lit.get(n), p = n === undefined ? null : rooms[n].into(at.x, at.z);
       const goal = l && p ? 1 + 0.55 * (1 - brightAt(rooms[n!], l, p.x, p.d, lets(n!))) : 1; indoors.eyes += (goal - indoors.eyes) * (1 - Math.exp(-dt / 0.7));
     },
     /** A door or a window is not what it was. */
     changed() { stale = true; },
+    /** Something that stood in this room is gone, and its shade with it. */
+    moved(s: Inside) { const n = rooms.indexOf(s); if (n < 0) return; if (lit.has(n)) again.add(n); if (work?.n === n) work = null; },
     /** All of the nearest at once: while loading. */
     fill(at: { x: number; y: number; z: number }, sun: Sun) { list = wanted(at.x, at.y, at.z); for (const n of list) if (!lit.has(n)) { const g = spread(rooms[n]); for (let r = g.next(); ; r = g.next()) if (r.done) { done(n, r.value); break; } } list.forEach((n, i) => show(i, n, sun)); wait = 0.4; },
     /** For testing. */

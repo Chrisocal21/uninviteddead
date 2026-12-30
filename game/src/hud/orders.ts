@@ -12,6 +12,7 @@ const ICONS = {
   fiber: 'M12 21c0-6-.5-10-6.5-13 .3 5 2.3 8.3 6.5 9M12 21c0-7 1-13 7-16 .6 6.5-1.8 10.8-7 12',
   search: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.3 15.3L20.5 20.5',
   come: 'M20 12H5M11 5.5L4.5 12l6.5 6.5',
+  parts: 'M20.2 5.6a4.7 4.7 0 0 1-6.2 6.1L6.6 19a1.9 1.9 0 0 1-2.7-2.7l7.4-7.3a4.7 4.7 0 0 1 6.1-6.2l-2.8 2.8.6 2.5 2.4.6 2.6-3.1z',
 } as const;
 export type Icon = keyof typeof ICONS;
 export type Order = { icon: Icon; label: string; about: string; /** It is what they do now. */ on?: boolean; /** Why not now. */ no?: string; act(): string };

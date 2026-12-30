@@ -1,6 +1,6 @@
 /** What dresses the rooms you can go into: which things lie on what, and what hangs where. Pure rules, no drawing. What stands on the floor is laid out in `plans.ts`, so nobody walks through it. */
 import { FACING as TURNED, facing } from './furniture';
-import type { Block, Inside } from './inside';
+import { isWall, type Block, type Inside } from './inside';
 import type { Decor } from './lay';
 import { sizeOf, type ThingName } from './things';
 
@@ -9,6 +9,9 @@ export function partition(s: Inside): Block[] {
   const all = s.blocks.filter((b) => b.what === 'inner' && b.y0 === 0 && b.d1 - b.d0 < 0.2), first = Math.min(...all.map((b) => b.d0));
   return all.filter((b) => b.d0 === first).sort((a, b) => a.x0 - b.x0);
 }
+
+/** What this lies on, if it lies on something that stands on the floor: it goes when that goes. */
+export const restsOn = (s: Inside, t: Decor): Block | null => (!t.thing || t.hangs || t.flat || t.y < 0.15 ? null : s.blocks.find((b) => !isWall(b) && b.y1 > t.y - 0.05 && b.y0 < t.y - 0.05 && t.x > b.x0 - 0.04 && t.x < b.x1 + 0.04 && t.d > b.d0 - 0.04 && t.d < b.d1 + 0.04) ?? null);
 
 export function dress(s: Inside): Decor[] {
   const out: Decor[] = [...(s.decor ?? [])], seed = Math.abs(Math.round(s.front.a.x * 7 + s.front.a.z * 13)), pick = <V,>(l: readonly V[], n = 0) => l[(seed + n) % l.length];

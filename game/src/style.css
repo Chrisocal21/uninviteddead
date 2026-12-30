@@ -10,6 +10,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night)
 #hurt { position: fixed; inset: 0; opacity: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 35%, #5a0d0acc 100%); transition: opacity 0.25s; }
 #dot { position: fixed; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: var(--cream); box-shadow: 0 0 3px #000; opacity: 0.8; pointer-events: none; }
 #dot.gone { opacity: 0; }
+/* how far you are with something that takes a moment */
+#work { position: fixed; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: conic-gradient(var(--cream) calc(var(--k, 0) * 1turn), rgb(14 13 11 / 0.5) 0); mask: radial-gradient(closest-side, transparent 80%, #000 83%); pointer-events: none; }
+#work[hidden] { display: none; }
 body:has(#cover:not(.gone)) :is(#hint, #hud, #dot) { visibility: hidden; }
 .fps { position: fixed; top: 12px; right: 14px; text-align: right; font-size: 14px; white-space: pre-line; text-shadow: 0 1px 4px #000; pointer-events: none; }
 .fps button { pointer-events: auto; font: inherit; margin-top: 6px; }

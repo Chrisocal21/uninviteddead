@@ -15,6 +15,7 @@ export type Block = {
   /** Which way its front looks. */ to?: 'x+' | 'x-' | 'd+' | 'd-';
   /** What sort of place it is to search, if it is one. */ spot?: Spot;
   thing?: ThingName; /** Against its own size. */ size?: number; /** How it is made, if not the usual way. */ fit?: Fit; /** What was on its shelves. */ stock?: Stock;
+  /** Taken apart: it is not there any more. It keeps its place in the list, so the others keep their luck. */ gone?: boolean;
 };
 export type Hole = { from: number; to: number; y0: number; y1: number };
 /** One outside wall, looked at from outside: its pieces as [from, to, bottom, top], and its openings. */
@@ -89,7 +90,7 @@ export function insideOf(plot: Plot, plan: PlanName, groundAt: (x: number, z: nu
 
 /** The place to search (or whatever else `is` lets through) that somebody at (x, z) is standing at and facing, if any. */
 /** Is there a bed within reach here? */
-export const bedNear = (all: Inside[], at: { x: number; y: number; z: number }, reach = 1.1) => all.some((s) => { if (Math.abs(at.y - s.floor) > 0.9) return false; const p = s.into(at.x, at.z); return p.x > 0 && p.x < s.W && p.d > 0 && p.d < s.D && s.blocks.some((b) => b.what === 'bed' && Math.hypot(Math.min(b.x1, Math.max(b.x0, p.x)) - p.x, Math.min(b.d1, Math.max(b.d0, p.d)) - p.d) < reach); });
+export const bedNear = (all: Inside[], at: { x: number; y: number; z: number }, reach = 1.1) => all.some((s) => { if (Math.abs(at.y - s.floor) > 0.9) return false; const p = s.into(at.x, at.z); return p.x > 0 && p.x < s.W && p.d > 0 && p.d < s.D && s.blocks.some((b) => b.what === 'bed' && !b.gone && Math.hypot(Math.min(b.x1, Math.max(b.x0, p.x)) - p.x, Math.min(b.d1, Math.max(b.d0, p.d)) - p.d) < reach); });
 export function spotBy(all: Inside[], at: { x: number; y: number; z: number; yaw: number }, reach = 0.95, is: (b: Block) => boolean = (b) => !!b.spot): { inside: Inside; block: Block } | null {
   let best: { inside: Inside; block: Block } | null = null, least = reach;
   for (const s of all) {
@@ -98,7 +99,7 @@ export function spotBy(all: Inside[], at: { x: number; y: number; z: number; yaw
     if (p.x < 0 || p.x > s.W || p.d < 0 || p.d > s.D) continue;
     const q = s.into(at.x - Math.sin(at.yaw), at.z - Math.cos(at.yaw)), look = { x: q.x - p.x, d: q.d - p.d };
     for (const b of s.blocks) {
-      if (!is(b)) continue;
+      if (b.gone || !is(b)) continue;
       const x = Math.min(b.x1, Math.max(b.x0, p.x)) - p.x, d = Math.min(b.d1, Math.max(b.d0, p.d)) - p.d, far = Math.hypot(x, d);
       if (far >= least || (far > 1e-6 && (x * look.x + d * look.d) / far < 0.5)) continue;
       if (s.blocks.some((w) => w.what === 'inner' && w.y0 < 1.2 && crosses(p, { x: p.x + x, d: p.d + d }, w))) continue; // on the other side of a wall

@@ -82,12 +82,12 @@ import { Nudge, advise, lends, tally, type Deed as Idea, type Helps, type Look }
 import { FIT as WELL, KINDS, NEAR, PLACES_A_TRIP, TETHER, WANTS, couldHold, dangers, fits as wanted_, turnedUp, type Want, extra as spareOf, giveOver, goBy, pickPlaces, plan, sum } from './friend/trips';
 import { Hold, doing as mateDoing } from './friend/talk';
 import { Pack, Pockets, ITEMS, PLACES, SPOTS, eaten, hand, item, seedOf, told, leaves, type ItemId, type Stack } from './loot/loot';
-import { blowsAt, changed as gained, deedFor, doing, muchAt, type Deed } from './player/deeds';
+import { toil, blowsAt, changed as gained, deedFor, doing, muchAt, type Deed } from './player/deeds';
 import { Use } from './player/use';
 import { BODY, DEEP, EYE, Walker } from './player/walker';
 import { CAMPS, campAt, campSolids, chestBy, chestPlaces, clearing, type Camp, type CampChest } from './world/camps';
 import { createCamps } from './world/campsite';
-import { carPlaces, carSpots, isCar, solidOf, type CarSpot } from './world/clutter';
+import { carPlaces, carSpots, isCar, solidOf, type CarSpot, type Item as Litter } from './world/clutter';
 import { climbs } from './world/climbs';
 import { closures } from './world/closures';
 import { closedSigns } from './world/closuresView';
@@ -113,6 +113,7 @@ import { weatherMap, wornMaterial } from './world/worn';
 import { along } from './world/plots';
 import { createBuilder, type Builder } from './build/builder';
 import { createStudio } from './build/studio';
+import { CAR, NEEDS, carKey, inWords, isGone, meets as inSight, nearest as nearestOn, stripKey, stripOf, stripStreet, toolFor, type Strip } from './build/strip';
 import { enough as enough_, lacking, payFrom, stockOf, told as listed } from './build/stuff';
 import { learned } from './build/plans';
 import { cabin, townHouse } from './build/house';
@@ -159,12 +160,14 @@ const CAME = SAVED?.at;
 const fromRoad = roadFrom(location.hash, HERE, CAME !== undefined && !CAME.stay);
 const arrivalRoad = fromRoad ? scenicRoad(fromRoad, HERE, true) : null;
 /** The place you are in. Only its own file is fetched. */
-const { AREA: { layout: LAND, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADED, clutter: CLUTTER, kit: KIT } } = await (HERE === 'rockport' ? import('./world/rockport') : import('./world/concrete')).catch((error: unknown) => {
+const { AREA: { layout: LAND, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADED, clutter: LITTER, kit: KIT } } = await (HERE === 'rockport' ? import('./world/rockport') : import('./world/concrete')).catch((error: unknown) => {
   arrivalRoad?.stop();
   const message = document.getElementById('say')!;
   message.textContent = 'The town could not load. Reload the page to try again.';
   throw error;
 });
+/** What is still in the streets: some of it was taken apart. */
+const CLUTTER = { ...LITTER, items: LITTER.items.filter((i) => !isGone(SAVED?.picked, i.kind, i)) };
 /** Where the travel key goes: the views, then the nearest camp and garden. Kept out of the map's own list, so the land is not made again. */
 const STOPS = [...LAND.viewpoints, ...CAMPS.slice(0, 1).map((c) => ({ name: 'The Campsite', pos: { x: c.x + 5 * Math.sin(c.yaw + 0.5), z: c.z + 5 * Math.cos(c.yaw + 0.5), h: 1.7 }, look: { x: c.x, z: c.z, h: 0.7 } })), ...(HERE === 'concrete' ? [{ name: 'The Back Yard', pos: { x: 71, z: 78.6, h: 1.7 }, look: { x: 74.6, z: 81.5, h: 0.4 } }] : [])];
 const LOOK = 0.0022, FOV = 68, START = 5;
@@ -177,7 +180,7 @@ const ZOOM = 16, CLOSE = 1.05;
 /** The driver's eyes, and with your head down at the wires; how long getting in and out takes (s); a knock harder than this hurts (m/s). */
 const SEAT = new Vector3(0.415, 1.47, 0.08), BENT = new Vector3(0.415, 1.03, 0.17), WIRED = new Vector3(0.415, 0.915, 0.6), HIPS = new Vector3(0.42, 0.74, -0.06), EASE = 0.75, HARD = 8;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const canvas = $<HTMLCanvasElement>('view'), cover = $('cover'), say = $('say'), place = $('place'), dot = $('dot'), hurt = $('hurt'), walk = $<HTMLButtonElement>('walk'), graphics = $<HTMLSelectElement>('graphics');
+const canvas = $<HTMLCanvasElement>('view'), cover = $('cover'), say = $('say'), place = $('place'), dot = $('dot'), work_ = $('work'), hurt = $('hurt'), walk = $<HTMLButtonElement>('walk'), graphics = $<HTMLSelectElement>('graphics');
 const ask = new URLSearchParams(location.search), tuner = await createTuner(ask.get('tier'), ask.has('gl')), { tier } = tuner;
 graphics.options[0].textContent = `Auto (${TITLE[tuner.auto.tier]})`; graphics.value = tuner.choice; $('chips').textContent = tuner.tip;
 /** The older way of drawing, for a computer that shows a broken picture with the new one. Only where there is a choice. */
@@ -212,11 +215,13 @@ async function main() {
   const { camera, renderer, valley, scene } = land;
   const beacons = GATES[HERE].map((gate) => roadBeacon(gate, valley.heightAt)); for (const b of beacons) scene.add(b.object);
   bar.at('town');
-  const first = LAND.viewpoints[0], pieces = HERE === 'concrete' ? roadblock(first.pos, first.look, valley.heightAt) : [], closed = closures(LAND.roads ?? [], LAND.size, [...PLOTS.map((p) => p.p), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => i.points)], valley.heightAt, GATES[HERE]), junk = [...CLUTTER.items.flatMap((i) => solidOf(i, valley.heightAt)), ...CAMPS.flatMap((c) => campSolids(c, valley.heightAt)), ...beds.map((b) => bedSolid(b, valley.heightAt))];
-  const spans = BRIDGES.map((bridge) => ({ bridge, deck: deckOf(bridge) })), insides = OPEN.map((o) => insideOf(PLOTS[o.plot], o.plan, valley.heightAt)), open = new Map(OPEN.map((o, i) => [o.plot, insides[i]])), kitHomes = KIT.map((i) => ({ ...townHouse(PLOTS[i]), seed: PLOTS[i].seed })), /** The storeys of the houses made of the kit. Their walls are the kit's. */ storeys = kitHomes.flatMap((h) => h.rooms), rooms = [...insides, ...storeys], blocks = rooms.flatMap((s) => s.blocks.filter((b) => (b.what !== 'boards' || s.plan === 'store') && !(isWall(b) && storeys.includes(s))).map((b) => ({ s, b }))),
-    kit_ = new Set(KIT), houses = walls([...PLOTS.filter((_, i) => !open.has(i) && !kit_.has(i)).map((q) => q.p), ...blocks.filter(({ b }) => b.y0 < 1.6 && (isWall(b) || b.what === 'boards')).map(({ s, b }) => s.outline(b))]), posts = walls(spans.flatMap((s) => piers(s.deck, valley.heightAt).map((p) => p.points)));
+  const first = LAND.viewpoints[0], pieces = HERE === 'concrete' ? roadblock(first.pos, first.look, valley.heightAt) : [], closed = closures(LAND.roads ?? [], LAND.size, [...PLOTS.map((p) => p.p), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => i.points)], valley.heightAt, GATES[HERE]), litter = new Map(CLUTTER.items.map((i) => [i, solidOf(i, valley.heightAt)] as const)), junk = [...[...litter.values()].flat(), ...CAMPS.flatMap((c) => campSolids(c, valley.heightAt)), ...beds.map((b) => bedSolid(b, valley.heightAt))];
+  const spans = BRIDGES.map((bridge) => ({ bridge, deck: deckOf(bridge) })), insides = OPEN.map((o) => insideOf(PLOTS[o.plot], o.plan, valley.heightAt)), open = new Map(OPEN.map((o, i) => [o.plot, insides[i]])), kitHomes = KIT.map((i) => ({ ...townHouse(PLOTS[i]), seed: PLOTS[i].seed })), /** The storeys of the houses made of the kit. Their walls are the kit's. */ storeys = kitHomes.flatMap((h) => h.rooms), rooms = [...insides, ...storeys], storeyOf = new Map<Inside, number>(kitHomes.flatMap((h) => h.rooms.map((s, i) => [s, i] as const))), heartOf = (s: Inside, b: Block) => s.at((b.x0 + b.x1) / 2, (b.d0 + b.d1) / 2);
+  for (const s of rooms) for (const b of s.blocks) if (!isWall(b) && isGone(SAVED?.picked, b.what, heartOf(s, b), storeyOf.get(s))) b.gone = true;
+  const blocks = rooms.flatMap((s) => s.blocks.filter((b) => !b.gone && (b.what !== 'boards' || s.plan === 'store') && !(isWall(b) && storeys.includes(s))).map((b) => ({ s, b, points: s.outline(b) }))),
+    kit_ = new Set(KIT), houses = walls([...PLOTS.filter((_, i) => !open.has(i) && !kit_.has(i)).map((q) => q.p), ...blocks.filter(({ b }) => b.y0 < 1.6 && (isWall(b) || b.what === 'boards')).map(({ points }) => points)]), posts = walls(spans.flatMap((s) => piers(s.deck, valley.heightAt).map((p) => p.points)));
   /** What stands in the rooms can be climbed; the walls cannot. */
-  const tops = climbs([...blocks.filter(({ b }) => !isWall(b) && b.what !== 'boards').map(({ s, b }) => ({ points: s.outline(b), y0: s.floor + b.y0, y1: s.floor + b.y1 })), ...pieces, ...closed, ...junk]);
+  const tops = climbs([...blocks.filter(({ b }) => !isWall(b) && b.what !== 'boards').map(({ s, b, points }) => ({ points, y0: s.floor + b.y0, y1: s.floor + b.y1 })), ...pieces, ...closed, ...junk]);
   /** Everything made of the building kit: your own, and the town's. */
   let built: Builder | null = null;
   /** The trucks are solid too, and move their parts. */
@@ -271,7 +276,7 @@ async function main() {
   if (saved) { Object.assign(arms.ammo, saved.ammo); if (isGun(saved.held) || pack.count(saved.held)) arms.id = saved.held; }
   /** How hard this playthrough is, and the bags you dropped in it. */
   let level = levelOf(saved?.level); const hard = () => LEVELS[level], bags: Bag[] = [...(saved?.bags ?? [])], bagsDrawn = createBags(); bagsDrawn.show(bags); scene.add(bagsDrawn.object);
-  const solids: Solid[] = [...PLOTS.filter((_, i) => !open.has(i) && !kit_.has(i)).map((q) => ({ points: q.p, y0: q.low, y1: q.top + (q.roof === 'flat' ? 0 : 1.2) })), ...blocks.map(({ s, b }) => ({ points: s.outline(b), y0: s.floor + b.y0, y1: s.floor + b.y1, wood: !isWall(b) })), ...pieces.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.layer !== 'concrete' })), ...closed.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.kind !== 'barrier' })), ...junk];
+  const solids: Solid[] = [...PLOTS.filter((_, i) => !open.has(i) && !kit_.has(i)).map((q) => ({ points: q.p, y0: q.low, y1: q.top + (q.roof === 'flat' ? 0 : 1.2) })), ...blocks.map(({ s, b, points }) => ({ points, y0: s.floor + b.y0, y1: s.floor + b.y1, wood: !isWall(b) })), ...pieces.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.layer !== 'concrete' })), ...closed.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.kind !== 'barrier' })), ...junk];
   const world: World = { solids, heightAt: floorAt, trunksNear: valley.trunksNear };
   let built_ = new Set<Solid>();
   const rebuilt = () => { const now = built!.solids; world.solids = [...world.solids.filter((s) => !built_.has(s)), ...now]; built_ = new Set(now); };
@@ -323,6 +328,7 @@ async function main() {
     mark: () => sounds.scuff(), tick: () => sounds.click(), done: done_, holds: (what) => on(what === 'put' ? 'fire' : 'search'),
     stock: () => stockOf(stores()), pay: (c) => payFrom(stores(), c),
     tool: () => pack.count('hammer') > 0 || (!friend.trek && friend.mind.pack.count('hammer') > 0),
+    prop: () => { const a = apartAt(); return a && { name: a.strip.name, about: a.no && !(built!.free && a.tool === null) ? a.no : inWords(a.strip.gives), can: !a.no || (built!.free && a.tool === null) }; },
     helper: () => (friend.mind.met && !friend.trek && !friend.aboard && friend.mind.down === null && Math.hypot(friend.walker.x - player.x, friend.walker.z - player.z) < 45 ? NAME : null),
     manned: (p) => [player, ...(friend.trek ? [] : [friend.walker]), ...horde.all.filter((k) => k.here && k.mind.state !== 'dead').map((k) => k.walker)].some((w) => overIt(p, w.x, w.z, 0.33) && (p.kind === 'foundation' ? p.y - w.y > 0.5 : p.kind === 'floor' || p.kind === 'slope' || p.kind === 'ridge' ? w.y < p.y - 0.1 && w.y > p.y - 1.9 : Math.abs(w.y - p.y) < 2)),
     things: placed_, shapes: shapes_, around, me: () => player, flames: camps.flames, hours: () => land.clock.hours, power: () => (power.g?.on ? power.g : null), lamps: (l) => land.indoors.lamps(l), exposure: () => renderer.toneMappingExposure, furnished: (list) => { reboxed(); mown(); for (const p of list) route.forget(p.x, p.z, 2.5); }, cosy: () => { const n = cosyHere().size; return { n, rested: restedFor(n) }; },
@@ -417,9 +423,12 @@ async function main() {
   const caches: Hidden[] = [...roomPlaces(rooms), ...carPlaces(CLUTTER.items), ...chestPlaces()], unsearched = () => caches.filter((h) => looked.get(called(h.place))?.length !== 0);
   /** The first hammer is always in the house nearest to where you start. */
   const start_ = STOPS[START].pos, near_ = insides.filter((s) => s.plan === 'house').sort((a, b) => Math.hypot(a.front.a.x - start_.x, a.front.a.z - start_.z) - Math.hypot(b.front.a.x - start_.x, b.front.a.z - start_.z))[0], toolbox = HERE !== 'concrete' ? undefined : near_?.blocks.find((b) => b.spot === 'cupboard');
+  /** And the first wrench is in the workshop, with a screwdriver. */
+  const wrenches = insides.find((s) => s.plan === 'workshop')?.blocks.find((b) => b.spot === 'tools' && !b.gone);
+  if (wrenches && saved && looked.get(called(wrenches))?.length === 0 && !pack.count('wrench') && !Object.keys(saved.picked).some((k) => k.startsWith('strip:'))) looked.set(called(wrenches), [{ id: 'wrench', n: 1 }, { id: 'screwdriver', n: 1 }]); // a save from before they were there
   if (toolbox && saved && !Object.keys(saved.ways).length && !pack.count('hammer')) looked.delete(called(toolbox)); // a save from before there was any use for one
   /** What is in one of them: what was left there, or decided now. */
-  const inIt = (p: Hidden['place']): Stack[] => looked.get(called(p)) ?? (p === toolbox ? [{ id: 'hammer', n: 1 }, { id: 'nails', n: 12 }] : undefined) ?? ('sure' in p ? p.sure : undefined) ?? pockets.in(p.spot!, pack.short(arms.ammo.pistol + arms.ammo.shotgun * 4));
+  const inIt = (p: Hidden['place']): Stack[] => looked.get(called(p)) ?? (p === toolbox ? [{ id: 'hammer', n: 1 }, { id: 'nails', n: 12 }] : p === wrenches ? [{ id: 'wrench', n: 1 }, { id: 'screwdriver', n: 1 }] : undefined) ?? ('sure' in p ? p.sure : undefined) ?? pockets.in(p.spot!, pack.short(arms.ammo.pistol + arms.ammo.shotgun * 4));
   for (const [id, o] of [...things, ...HELD_IDS.filter((id): id is HeldId & ItemId => id in ITEMS).map((id) => [id, gun.guns[id]] as const)]) camps.things.set(id, o);
   /** The lid goes up, and stays up: what is in there is settled from then on. */
   const unlid = (p: Hidden['place'] | null) => { if (p && 'what' in p && p.what === 'fridge') { if (!looked.has(called(p))) looked.set(called(p), inIt(p)); for (const { id } of looked.get(called(p))!) if (keepsCold(id)) furniture.move(p, LARDER[roomFor(id)].move, 1); } if (p && 'what' in p && (p.what === 'counter' || p.what === 'fridge') && !furniture.opened(p, 'doors')) { furniture.move(p, 'doors', 1); if (Math.hypot(player.x - names_(p).x, player.z - names_(p).z) < 25) sounds.latch(true); } if (!p || !('camp' in p)) return; const fresh = !looked.has(called(p)); if (fresh) looked.set(called(p), inIt(p)); camps.chest(p.camp, looked.get(called(p))!); if (fresh && Math.hypot(player.x - p.camp.x, player.z - p.camp.z) < 25) sounds.lid(); };
@@ -486,15 +495,58 @@ async function main() {
     const lacks = job && inside && !carry && !(enough && hammer) && (hammer || !w.door || w.door.broken) ? (hammer ? `. It takes ${takes} to ${job === 'board' ? 'board it up' : does}` : '. You need a hammer to board it up') : '';
     return { key: `way ${w.key} ${w.boards}`, list, also: lacks, none: lacks.slice(2) || (w.boards ? 'Boarded up' : '') };
   };
-  /** Wooden things you can pull apart with a hammer, once each: planks and nails. */
-  const WOODEN = { pallets: [3, 4], fence: [2, 2], bench: [2, 2], crate: [2, 3], shelf: [2, 2], table: [2, 2], books: [2, 2] } as const;
-  const wooden = [...CLUTTER.items.map((i) => ({ kind: i.kind as string, x: i.x, z: i.z, y: valley.heightAt(i.x, i.z), points: i.points })), ...rooms.flatMap((s) => s.blocks.filter((b) => !isWall(b) || !storeys.includes(s)).map((b) => { const p = s.at((b.x0 + b.x1) / 2, (b.d0 + b.d1) / 2); return { kind: b.what as string, ...p, y: s.floor + b.y0, points: s.outline(b) }; }))].filter((i): i is typeof i & { kind: keyof typeof WOODEN } => i.kind in WOODEN);
-  const boards = (): Chore | null => {
-    if (!pack.count('hammer') || carry || pack.room('plank') < 1) return null;
-    const it = wooden.find((i) => { const dx = i.x - player.x, dz = i.z - player.z, L = Math.hypot(dx, dz) || 1; return L < 3 && Math.abs(i.y - player.y) < 1.2 && (-Math.sin(player.yaw) * dx - Math.cos(player.yaw) * dz) / L > 0.5 && sdPolygon(player, i.points) < 0.9 && !picked.has(`wood:${plant_(i)}`); });
-    if (!it) return null;
-    const [planks, nails] = WOODEN[it.kind];
-    return { hint: `${keyFor('search')} to pull planks off the ${it.kind === 'books' ? 'bookshelf' : it.kind}`, with: 'board', act: () => { picked.set(`wood:${plant_(it)}`, 1e9); const got: Stack[] = [{ id: 'plank', n: planks }, { id: 'nails', n: nails }], all = take(got); sounds.crack(0.5); say2(`Took: ${got.map(told).join(', ')}${all ? '' : FULL_}`); } };
+  /** Everything in town that comes apart (`build/strip.ts`): what stands in the rooms, and what was left in the streets. */
+  type Prop = { x: number; z: number; y0: number; y1: number; /** How far it reaches from its middle. */ r: number; points: Pt[]; key: string; s?: Inside; b?: Block; it?: Litter };
+  const props_: Prop[] = [...blocks.filter(({ s, b }) => stripOf(b, s.plan)).map(({ s, b, points }): Prop => { const p = heartOf(s, b); return { ...p, y0: s.floor + b.y0, y1: s.floor + b.y1, r: Math.hypot(b.x1 - b.x0, b.d1 - b.d0) / 2, points, key: stripKey(p, storeyOf.get(s)), s, b }; }),
+    ...CLUTTER.items.filter((it) => stripStreet(it.kind)).map((it): Prop => { const y = valley.heightAt(it.x, it.z); return { x: it.x, z: it.z, y0: y - 0.1, y1: y + it.high, r: Math.hypot(it.long, it.wide) / 2, points: it.points, key: stripKey(it), it }; })];
+  const off_ = (it: Litter) => CAR.filter((part) => picked.has(carKey(it, part))), stripNow = (p: Prop): Strip | null => (p.b ? stripOf(p.b, p.s!.plan) : stripStreet(p.it!.kind, isCar(p.it!.kind) ? off_(p.it!) : []));
+  /** What has to happen before anybody can take it apart. */
+  const before_ = ({ s, b, points, y0, y1 }: Prop): string | undefined => (b?.spot && looked.get(called(b))?.length !== 0 ? 'Look through it first' : s && b?.spot && homes.has(homeKey(s)) && !s.blocks.some((q) => q !== b && q.spot && !q.gone) ? 'Your things are in there' : [...placed_, ...boxes].some((q) => q.y > y0 + 0.05 && q.y < y1 + 0.15 && sdPolygon(q, points) < 0.03) ? 'Take your things off it first' : undefined);
+  /** The one you look at from near enough, or stand right before, with what it takes and what speaks against it. `t`: how far along your line of sight (m). */
+  const apartAt = (): { p: Prop; strip: Strip; tool: ItemId | null | undefined; at: Vec; no?: string } | null => {
+    if (ride || fitting || fly || down || asleep || carry || line) return null;
+    const eye = eye_(), d = ahead_(), near = props_.filter((p) => Math.abs(p.x - eye.x) < p.r + 3 && Math.abs(p.z - eye.z) < p.r + 3 && p.y1 > player.y - 0.5 && p.y0 < player.y + 2.4); let p: Prop | null = null, t = 2.7, at: Vec = eye;
+    for (const q of near) { const far = inSight(q.points, q.y0, q.y1, eye, d, t); if (far !== null && far < t && stripNow(q)) { p = q; t = far; } }
+    if (p) { if ((cast(eye, d, t, world)?.distance ?? Infinity) < t - 0.15) return null; at = { x: eye.x + d.x * t, y: eye.y + d.y * t, z: eye.z + d.z * t }; } else {
+      let least = 0.8; for (const q of near) {
+        const e = nearestOn(q.points, player), dx = e.x - player.x, dz = e.z - player.z, far = Math.hypot(dx, dz); if (far >= least || far < 0.02 || Math.abs(q.y0 - player.y) > 1.2 || (-Math.sin(player.yaw) * dx - Math.cos(player.yaw) * dz) / far < 0.7 || !stripNow(q)) continue;
+        const y = Math.max(player.y + 0.2, Math.min(eye.y, (q.y0 + q.y1) / 2)); if ((cast({ x: player.x, y, z: player.z }, { x: dx / far, y: 0, z: dz / far }, far, world)?.distance ?? Infinity) < far - 0.12) continue; p = q; least = far; at = { x: e.x, y, z: e.z };
+      }
+    }
+    if (!p) return null; const strip = stripNow(p)!, tool = toolFor(strip.tool, (id) => pack.count(id));
+    const no = before_(p) ?? (tool === null ? `You need ${NEEDS[strip.tool]} to ${strip.say}${strip.tool === 'wrench' ? '. Look in workshops, garages and truck beds' : ''}` : undefined);
+    return { p, strip, tool, at, no };
+  };
+  /** What it is and what is in it, for whoever has the tool. */
+  const apartHint = (): Chore | null => { const a = built!.on ? null : apartAt(); return a && !a.no ? { hint: `Hold ${keyFor('search')} to ${a.strip.say}: ${inWords(a.strip.gives)}` } : null; };
+  /** The same after what else you can do there. */
+  const orApart = (text: string): string => { if (!text || text.startsWith('Hold') || built!.on) return text; const a = apartAt(); return a && !a.no ? `${text}. Hold ${keyFor('search')} to ${a.strip.say}` : text; };
+  /** The one you are at, for as long as you hold the key. The dead hear a hammer and a wrench. */
+  let prying: { p: Prop; strip: Strip; tool: ItemId | null | undefined; at: Vec; by: Action; long: number; beat: number } | null = null; const grip = new Hold<Action>(HOLD), BEAT_ = 0.8; let onward = false; // the key is still down from the last one
+  const unmake = (by: Action, quiet = false): void => {
+    const a = apartAt(), free_ = built!.free; if (!a || !free() || using.now) return; if (a.no && !(free_ && a.tool === null)) { if (!quiet) say2(a.no); return; }
+    const long = free_ ? 0.4 : a.strip.long; if (!using.start('strip', null, undefined, long)) return; bed_ = null; place_ = null; chore_ = null; prying = { ...a, by, long, beat: 0 };
+  };
+  const isHeld = (id: string): id is HeldId => (HELD_IDS as readonly string[]).includes(id);
+  const sortOf = (s: Strip) => (s.tool === 'hammer' ? 'wood' : s.tool === 'wrench' || s.tool === 'screwdriver' ? 'metal' : 'soft'), chips = (at: Vec, sort: 'wood' | 'metal' | 'soft', much: number) => effects.knock(at, { x: -ahead.x * 0.6, y: 0, z: -ahead.z * 0.6 }, sort, much);
+  const working = () => {
+    if (!prying || !using.now) return; const { p, strip, at, long } = prying, sort = sortOf(strip), e = nearestOn(p.points, player); if (!on(prying.by) || Math.hypot(e.x - player.x, e.z - player.z) > 3) { using.stop(); prying = null; return; }
+    const times = prying.tool && prying.tool !== 'hammer' && isHeld(prying.tool) ? timesOf(prying.tool) : null, n = Math.floor((using.now.k * long) / BEAT_ + (times ? 1 - times.lands / times.seconds : 0.24)); if (n <= prying.beat) return; prying.beat = n;
+    if (sort === 'wood') sounds.nail(); else if (sort === 'metal') sounds.clank(0.4); else if (strip.tool === 'blade') sounds.cut(); else sounds.scuff();
+    if (strip.tool === 'hammer' || strip.tool === 'wrench') hammered = performance.now() + 700; chips(at, sort, sort === 'soft' ? 0.2 : 0.35); if (!steady.matches && sort !== 'soft') feel.kick(0.004, 0);
+  };
+  /** Gone, and out of everybody's way. */
+  const vanish = (p: Prop) => {
+    props_.splice(props_.indexOf(p), 1); picked.set(p.key, 1e9); if (p.b) { p.b.gone = true; if (p.b.spot) looked.set(called(p.b), []); roomsDrawn.gone(p.b); furniture.again(); roomLight.moved(p.s!); } else town.gone(p.it!);
+    const gone = new Set(p.it ? litter.get(p.it)!.map((c) => c.points) : [p.points]); for (const q of gone) tops.drop(q); world.solids = world.solids.filter((s) => !gone.has(s.points)); route.forget(p.x, p.z, p.r + 1); reboxed();
+  };
+  /** It, or the next part of a car. True when all of it went. */
+  const undo = (p: Prop): boolean => { const part = p.it && isCar(p.it.kind) ? CAR.find((q) => !off_(p.it!).includes(q)) : undefined; if (!part) { vanish(p); return true; } picked.set(carKey(p.it!, part), 1e9); town.gone(p.it!, part); return false; };
+  const cameApart = () => {
+    const { p, strip, at, by } = prying!, sort = sortOf(strip), all_ = undo(p); prying = null;
+    if (sort === 'wood') sounds.crack(0.6); else if (sort === 'metal') { sounds.clank(0.6); sounds.latch(false); } else sounds.scuff();
+    chips(at, sort, 1); if (all_) for (let i = 0; i < 4; i++) { const k = Math.random(), a = p.points[i % p.points.length], c = p.points[(i + 2) % p.points.length]; chips({ x: a.x + (c.x - a.x) * k * 0.6, y: p.y0 + (p.y1 - p.y0) * Math.random(), z: a.z + (c.z - a.z) * k * 0.6 }, sort, 0.5); }
+    const all = take(strip.gives.map((s) => ({ ...s }))); say2(`Took: ${strip.gives.map(told).join(', ')}${all ? '' : FULL_}`); onward = true; grip.start(by); // on to the next one, as long as the key is held
   };
   let place_: Block | CarSpot | CampChest | null = null;
   /** The box you are at, when there is nobody and nothing to search, and which of your seeds is next. */
@@ -625,6 +677,8 @@ async function main() {
     if (far === null) return null; const at = { x: from.x + ahead.x * far, y: from.y + ahead.y * far, z: from.z + ahead.z * far };
     const h = unsearched().filter((q) => Math.hypot(q.at.x - at.x, q.at.z - at.z) < 1.1).sort((a, b) => Math.hypot(a.at.x - at.x, a.at.z - at.z) - Math.hypot(b.at.x - at.x, b.at.z - at.z))[0];
     if (h) { const s = h.stands.find((q) => !push(q.x, q.z, 0.25)); if (s) return { icon: 'search', label: 'Search that', about: `${NAME} looks through ${SPOTS[h.place.spot!].name}`, act: () => { if (friend.mind.pack.stacks.length >= THEIRS) return FULLPACK(); const by = route.clear(w, s) ? undefined : goBy(w, s, (a, b) => route.clear(a, b)) ?? undefined; friend.begin('search', { what: h, at: h.at, stand: s, reach: 0.4, ...(by ? { by } : {}) }, true); return `${NAME} looks through ${SPOTS[h.place.spot!].name}`; } }; }
+    let prop: Prop | null = null, t = far + 0.5; for (const p of props_) { if (Math.abs(p.x - from.x) > 46 || Math.abs(p.z - from.z) > 46) continue; const d = inSight(p.points, p.y0, p.y1, from, ahead, t); if (d !== null && d < t && stripNow(p)) { prop = p; t = d; } }
+    if (prop) { const p = prop, strip = stripNow(p)!, c = atProp(p, w), no = before_(p) ?? (toolFor(strip.tool, (id) => friend.mind.pack.count(id)) === null ? `${NAME} needs ${NEEDS[strip.tool]} for that` : c ? undefined : `${NAME} cannot get to it`); return { icon: 'parts', label: 'Take that apart', about: `${NAME} takes the ${strip.name} apart: ${inWords(strip.gives)}`, no, act: () => { friend.begin('strip', c!, true); return `${NAME} takes the ${strip.name} apart`; } }; }
     const tree = valley.trunksNear(at.x, at.z, 0.4).find((t) => t.top === Infinity); if (tree) { const c = cutting(tree); return { icon: 'wood', label: 'Cut that tree down', about: `${NAME} cuts it up into logs and brings them to you`, no: tree.r > 0.6 ? 'That one is too big for them' : friend.mind.pack.count('hatchet') ? undefined : `${NAME} needs a hatchet for that`, act: () => { friend.begin('logs', c); return `${NAME} cuts that one down`; } }; }
     if (ahead.y > 0.05 || valley.waterDepthAt(at.x, at.z) > 0.4) return null; const spot = push(at.x, at.z, 0.35, at.y) ?? at;
     return { icon: 'there', label: 'Wait over there', about: `${NAME} goes to the spot you look at and stands there`, act: () => { friend.hold(spot); return `${NAME} goes there and waits`; } };
@@ -665,10 +719,25 @@ async function main() {
     const p = built!.all.filter((q) => !q.town && !not.has(q) && mends(q) && Math.abs(q.y - from.y) < 2.5 && Math.hypot(q.x - from.x, q.z - from.z) < 40).sort((a, b) => Math.hypot(a.x - from.x, a.z - from.z) - Math.hypot(b.x - from.x, b.z - from.z))[0]; if (!p || !enough_(mends(p)!, stockOf(stores()))) return null;
     const c: Search = { ...atPiece(p, from), does: 'hammer' }; if (route.clear(from, c.stand)) return c; const by = goBy(from, c.stand, (a, b) => route.clear(a, b)); return by ? { ...c, by } : c;
   };
+  /** Where they stand to take something apart, and with what. `what`: its name, and how much of it is gone already. */
+  const atProp = (p: Prop, from: Pt): Search | null => {
+    const strip = stripNow(p), tool = strip ? toolFor(strip.tool, (id) => friend.mind.pack.count(id)) : null; if (!strip || tool === null) return null; const off = (q: Pt) => Math.hypot(q.x - from.x, q.z - from.z), out = 0.5;
+    const spots = p.points.map((a, i) => { const c = p.points[(i + 1) % p.points.length], x = (a.x + c.x) / 2, z = (a.z + c.z) / 2, L = Math.hypot(c.x - a.x, c.z - a.z) || 1, side = ((c.z - a.z) * (x - p.x) - (c.x - a.x) * (z - p.z)) / L > 0 ? out : -out; return { x: x + ((c.z - a.z) / L) * side, z: z - ((c.x - a.x) / L) * side }; }).filter((q) => !push(q.x, q.z, 0.25, p.s ? p.s.floor : p.y0 + 0.1)).sort((a, b) => off(a) - off(b));
+    const how = { what: `${p.key}|${p.it ? off_(p.it).length : 0}`, at: { x: p.x, z: p.z }, reach: 0.45, long: strip.long, ...(strip.tool === 'hammer' ? { does: 'hammer' as const } : strip.tool === 'hands' || strip.tool === 'blade' ? { does: 'yank' as const } : { does: 'wrench' as const, with: tool }) };
+    for (const stand of spots) if (route.clear(from, stand)) return { ...how, stand }; for (const stand of spots) { const by = goBy(from, stand, (a, b) => route.clear(a, b)); if (by) return { ...how, stand, by }; }
+    return null;
+  };
+  /** On their own only what stands outside, and nothing close to what you built. */
+  const toStrip = (from: Pt, not: Set<unknown>): Search | null => {
+    const off = (p: Pt) => Math.hypot(p.x - from.x, p.z - from.z), mine = built!.all.filter((q) => !q.town);
+    for (const p of props_.filter((q) => q.it && !not.has(`${q.key}|${off_(q.it).length}`) && off(q) < NEAR && Math.hypot(q.x - player.x, q.z - player.z) < TETHER - 4 && !before_(q) && !mine.some((m) => Math.hypot(m.x - q.x, m.z - q.z) < 9)).sort((a, b) => off(a) - off(b)).slice(0, 14)) { const c = atProp(p, from); if (c) return c; }
+    return null;
+  };
   /** They are done with one of those. */
   const gathered = (task: Task, what: unknown) => {
     const theirs = friend.mind.pack, more = (id: ItemId, n: number) => { const got = n - theirs.add({ id, n }); keeps(id, got); return got; };
     if (task === 'mend') { const p = what as Built, cost = built!.all.includes(p) ? mends(p) : null; if (cost && payFrom(stores(), cost)) { built!.mend(p); mended_++; } return; }
+    if (task === 'strip') { const [key] = (what as string).split('|'), p = props_.find((q) => q.key === key), strip = p && stripNow(p); if (!p || !strip) return; const rest = strip.gives.map((g) => ({ id: g.id, n: g.n - more(g.id, g.n) })).filter((g) => g.n > 0); undo(p); if (rest.length) { spill(bags, rest, { ...friend.walker }); bagsDrawn.show(bags); } if (Math.hypot(player.x - p.x, player.z - p.z) < 30) { chips({ x: p.x, y: (p.y0 + p.y1) / 2, z: p.z }, sortOf(strip), 1); if (strip.tool === 'wrench') sounds.clank(0.4); else sounds.crack(0.4); } return; }
     if (task === 'logs') {
       if (typeof what !== 'string') { const d = what as Down; d.logs -= more('log', d.logs); d.branches -= more('branch', d.branches); sounds.crack(0.5); if (!d.logs) { theirs_.delete(d); takeDown(d); } return; }
       const [x, z] = what.slice(4).split(',').map(Number), t = valley.trunksNear(x, z, 0.3).find((q) => q.top === Infinity && `cut:${plant_(q)}` === what), d = t && topple(t, friend.walker); if (d) theirs_.add(d); return;
@@ -851,6 +920,7 @@ async function main() {
   const lit = new Map<Camp, number>();
   /** Your own bedrolls, and the trees and bushes that have nothing more for now. */
   const rolls: Roll[] = [...(saved?.rolls ?? [])], rollsDrawn = createBedrolls(() => camps.copy('bedroll'), floorAt), picked = new Map<string, number>(Object.entries(saved?.picked ?? {})), soft = undergrowth(land.tiles, WORLD_QUALITY[tier].shrubDensity, (kind, variant) => land.data.plantModels[kind * VARIANTS + variant].height);
+  for (const it of CLUTTER.items) if (isCar(it.kind)) for (const part of CAR) if (picked.has(carKey(it, part))) town.gone(it, part);
   for (const r of rolls) r.y = floorAt(r.x, r.z, r.y + 0.5);
   rollsDrawn.show(rolls); scene.add(rollsDrawn.object);
   /** Your own campfires, and the cans round your bedrolls. */
@@ -1140,7 +1210,7 @@ async function main() {
     if (mine_() && spotBy(insides, player)) return { hint: `${key} to open your storage`, act: () => openUp('house') };
     const face = pointedAt(placed_.filter((p) => furn(p.id).does === 'clock'), eye_(), ahead_(), 3.5); if (face && (cast(eye_(), ahead_(), face.t, world)?.distance ?? Infinity) > face.t - 0.14) return { hint: `The clock says ${clockText(land.clock.hour)}` };
     const wet = atWater(); if (wet) return wet; const trunk = trunkBy(); if (trunk) return { hint: `${key} to cut it up. ${trunk.logs} log${trunk.logs > 1 ? 's' : ''} in it`, act: () => cutUp(trunk) };
-    const wood = boards(); if (wood) return wood;
+    const apart_ = apartHint(); if (apart_) return apart_;
     if (deckAt(player.x, player.z, player.y) > -Infinity || insideAt(player.x, player.z)) return null;
     const tree = valley.trunksNear(player.x, player.z, 1.1).find((t) => t.top === Infinity && !bareNow(t) && facing(player, t, 4) !== null);
     if (tree && pack.room('branch')) return { hint: `${key} to gather branches${arms.id === 'hatchet' ? `. ${keyFor('fire')} to cut it down` : pack.count('hatchet') ? `. ${keyFor('melee')} for your hatchet` : ''}`, act: () => gather('branch', pack.count('hatchet') ? BY_HATCHET : BY_HAND, tree) };
@@ -1179,6 +1249,8 @@ async function main() {
   };
   const search = () => { if (line) return pullIn(); if (ride?.wiring || !free() || using.now) return; const now = handy(); if (now) { if (now.act) perform(now); return; } bed_ = bed(); if (bed_) { const job = jobAt(bed_); if (job === 'wait' || (job === 'plant' && !seed())) bed_ = null; else using.start('search', job === 'plant' ? 'sow' : job === 'water' ? 'pour' : 'yank', job === 'water' ? 'water' : undefined); return; }
     chore_ = horde.fallen(player, 1.7) || spot() ? null : chore(); if (chore_?.now) { const { act } = chore_; chore_ = null; act!(); return; } if (chore_) { if (chore_.act) { const { how, item } = handsFor(chore_); using.start(chore_.with ?? 'search', how, item); } else chore_ = null; return; } place_ = horde.fallen(player, 1.7) ? null : spot(); if (place_ || horde.fallen(player, 1.7)) { using.start('search', place_ && !('camp' in place_) ? 'drawer' : 'rummage'); unlid(place_); } };
+  /** Does a tap on the key do anything here? */
+  const taps = () => !!line || !!handy()?.act || !!bed() || !!horde.fallen(player, 1.7) || !!spot() || !!chore()?.act;
   /** The key for whatever you need most, or for just one kind of it. */
   const serve = (id: ItemId) => { remedy = id; at_ = 0; if (using.start(useFor(id)) && MEALS[id]?.fizz) sounds.fizz(); };
   const patch = (only?: 'eat' | 'medicine') => {
@@ -1246,7 +1318,7 @@ async function main() {
     told_ = Math.max(0, told_ - dt);
     const now = fly || down || using.now || asleep ? null : handy(), cell = now?.act ? atHand()?.cell : undefined;
     { const by = cell === undefined || filming() ? null : nearest().by; truckViews.forEach((v, i) => v.bed.point(trucks[i] === by ? cell! : null)); }
-    if (!told_ || line?.bite != null) { const key = keyFor('search'), body = now ? null : horde.fallen(player, 1.7), here = now || body ? null : spot(), box = now || body || here ? null : bed(), idle = fly ? `${keyFor('jump')} up, ${keyFor('crouch')} down, ${keyFor('run')} fast. Touch the ground to walk` : down || using.now || phone.out ? '' : now ? now.hint : body ? `${key} to search` : here ? `${key} to search ${SPOTS[here.spot!].name}` : box ? tend(box, key) : asleep ? '' : chore()?.hint ?? '', text = line ? (line.bite !== null ? `Now! ${key} to pull it in` : `Watch the float. ${key} to take the line in`) : idle; if (hint.textContent !== text) hint.textContent = text; }
+    if (!told_ || line?.bite != null) { const key = keyFor('search'), body = now ? null : horde.fallen(player, 1.7), here = now || body ? null : spot(), box = now || body || here ? null : bed(), idle = fly ? `${keyFor('jump')} up, ${keyFor('crouch')} down, ${keyFor('run')} fast. Touch the ground to walk` : down || phone.out ? '' : using.now ? (prying ? `The ${prying.strip.name}: ${inWords(prying.strip.gives)}` : '') : now ? (now.act ? orApart(now.hint) : now.hint) : body ? `${key} to search` : here ? `${key} to search ${SPOTS[here.spot!].name}` : box ? tend(box, key) : asleep ? '' : orApart(chore()?.hint ?? ''), text = line ? (line.bite !== null ? `Now! ${key} to pull it in` : `Watch the float. ${key} to take the line in`) : idle; if (hint.textContent !== text) hint.textContent = text; }
   };
   // the stragglers
   const route = new Route((x, z) => {
@@ -1294,7 +1366,7 @@ async function main() {
     hit: ({ one }, from) => { const { x, y, z } = one.head, dx = x - from.x, dz = z - from.z, L = Math.hypot(dx, dz) || 1, { damage, push, shove } = MELEE[friend.mind.weapon]; effects.body({ x, y: y - 0.25, z }); if (Math.hypot(player.x - from.x, player.z - from.z) < 30) sounds.cut(); if (horde.hurt({ one, head: false }, damage, from, { at: { x, y: y - 0.15, z }, d: { x: dx / L, y: 0.1, z: dz / L }, push }, shove)) friend.killed(one); },
     fires: () => burning_, taken: (p) => push(p.x, p.z, 0.25) !== null,
     hours: () => land.clock.hours,
-    toBuild: (what) => built!.plans.includes(what as Built), skip: (what) => skipped.set(what as Built, performance.now() + 15000), knock: () => { if (Math.hypot(player.x - friend.walker.x, player.z - friend.walker.z) < 40) sounds.nail(); },
+    toBuild: (what) => built!.plans.includes(what as Built), skip: (what) => skipped.set(what as Built, performance.now() + 15000), knock: (metal) => { const far = Math.hypot(player.x - friend.walker.x, player.z - friend.walker.z); if (far < 40) { if (metal) sounds.clank(0.4 * (1 - far / 44)); else sounds.nail(); } },
     built: (what) => { if (built!.finish(what as Built)) skipped.set(what as Built, performance.now() + 4000); },
     build: (from) => {
       const p = built!.next(from, (q) => (skipped.get(q) ?? 0) > performance.now()); if (!p) { const first = built!.free ? null : built!.plans[0], short = first ? lacking(costOf(first.kind, first.mat), stockOf(stores())) : {}; if (Object.keys(short).length && !lacks_) { lacks_ = true; say2(`${NAME} needs ${listed(short)} to go on building`); } return null; } lacks_ = false;
@@ -1302,7 +1374,7 @@ async function main() {
       if (route.clear(from, stand)) return c; const by = goBy(from, stand, (a, b) => route.clear(a, b)); return by ? { ...c, by } : c;
     },
     next: (from, not, task): Search | 'wait' | null => {
-      if (task === 'mend') return toMend(friend.walker, not); const { gives } = TASKS[task];
+      if (task === 'mend') return toMend(friend.walker, not); if (task === 'strip') return friend.mind.pack.stacks.length >= THEIRS ? null : toStrip(from, not); const { gives } = TASKS[task];
       if (gives) return !friend.mind.pack.room(gives) || plenty(task, haul.get(gives) ?? 0) ? null : task === 'logs' ? timber(from, not) : nearestOf(task, from, not);
       if (friend.mind.pack.stacks.length >= THEIRS) return null;
       const all: Search[] = horde.all.flatMap((one) => { if (!one.here || !one.doll || !one.holds) return []; const { x, z } = one.doll.at('waist'); return [{ what: one, at: { x, z }, stand: { x, z }, reach: 0.9 }]; });
@@ -1319,7 +1391,7 @@ async function main() {
       if (got.length) say2(`${NAME} found: ${got.map(told).join(', ')}`); else if (left.length) say2(`${NAME}'s pack is full`);
     },
     searched: (task) => {
-      const { gives, none } = TASKS[task]; if (gives && haul.size) return friend.bring(); if (gives ? !friend.mind.pack.room(gives) : friend.mind.pack.stacks.length >= THEIRS) return say2(`${NAME}'s pack is full`);
+      const { gives, none } = TASKS[task]; if ((gives || task === 'strip') && haul.size) return friend.bring(); if (gives ? !friend.mind.pack.room(gives) : friend.mind.pack.stacks.length >= THEIRS) return say2(`${NAME}'s pack is full`);
       say2(task === 'mend' && mended_ ? `${NAME} has mended ${mended_ > 1 ? `${mended_} pieces` : 'it'}` : `${NAME} ${none}`);
     },
     chop: () => { const far = Math.hypot(player.x - friend.walker.x, player.z - friend.walker.z); if (far < 45) sounds.crack((0.35 + 0.1 * Math.random()) * (1 - far / 50)); },
@@ -1442,7 +1514,7 @@ async function main() {
   /** 0 to 1: how far the gun is up after a run or a climb. `early`: a pull of the trigger that is waiting for that. */
   let up = 1, early = 0, still = 0, chopped = -1;
   const shoot = (dt: number) => {
-    gun.object.visible = !line && !fly && !down && !filming() && !carry && !ride && !fitting && !built!.on && !phone.lens && using.now?.what !== 'board'; // the menus show only the place
+    gun.object.visible = !line && !fly && !down && !filming() && !carry && !ride && !fitting && (!built!.on || (prying !== null && prying.tool !== 'hammer')) && !phone.lens && using.now?.what !== 'board' && !(prying && prying.tool === 'hammer'); // the menus show only the place
     if (carry && (down || wants.fire || wants.bash || wants.pick)) setDown(); // you need your hands
     if (carry && carried) {
       nothing();
@@ -1452,18 +1524,21 @@ async function main() {
     if (built!.on && (ride || fitting || fly || down || asleep || carry || using.now?.what === 'board')) built!.close();
     if (line && (wants.fire || wants.aim || wants.swap || wants.pick || wants.bash || wants.reload || player.speed > 1.2 || player.climbing !== null || ride || fitting || built!.on || down || asleep)) takeIn();
     if (ride || fitting || built!.on || line || phone.out) nothing();
+    { const job = using.now && (using.now.what === 'strip' || using.now.what === 'board' || using.now.what === 'cut') ? using.now.k : null; if ((job === null) !== work_.hidden) work_.hidden = job === null; if (job !== null) work_.style.setProperty('--k', job.toFixed(3)); }
     dot.hidden = built!.book || fly !== null || fitting !== null || (ride !== null && !atSeat());
     if (fly || down) { nothing(); early = 0; if (fly) return; }
     camera.getWorldDirection(ahead); built!.update(playing() || live.on ? dt : 0, camera.position, ahead, camera);
     const blade = !isGun(arms.id), near = blade ? null : cast(camera.position, ahead, CLOSE, world), tucked = near ? Math.min(1, (CLOSE - near.distance) / 0.5) : 0, 
       hands = wants.fire || wants.aim || wants.reload || wants.swap || wants.bash || wants.pick || player.running || player.climbing !== null || down > 0 || player.speed > 3;
     if (hands) using.stop(); // anything else you do breaks it off
-    const done = using.update(dt), busy = player.running || player.climbing !== null || using.now !== null || carry !== null;
+    const held_ = grip.update(dt, on); if (held_) { if (held_.held) unmake(held_.what, onward); else if (!onward && held_.what === 'search') { if (taps()) search(); else { const it = apartHint(); if (it) say2(it.hint); } } }
+    const done = using.update(dt); if (done !== 'strip') { if (prying && using.now?.what !== 'strip') prying = null; working(); }
+    const busy = player.running || player.climbing !== null || using.now !== null || carry !== null;
     const meal = using.now && remedy && (using.now.what === 'eat' || using.now.what === 'drink') ? MEALS[remedy] : undefined;
     if (meal) { if (mouthful(meal.way, at_, using.now!.k)) { if (using.now!.what === 'drink') sounds.gulp(); else sounds.bite(!!meal.crisp); } at_ = using.now!.k; }
     if (using.now?.what === 'search' && using.deed?.how === 'chop') { const b = blowsAt(using.deed.k / doing('chop').does), hit = timesOf('hatchet').lands / timesOf('hatchet').seconds; if (b.k >= hit && (chopped !== b.n)) { chopped = b.n; sounds.crack(0.35 + 0.1 * Math.random()); if (!steady.matches) feel.jolt(...JOLT.chop); } } else chopped = -1;
-    if (done) { const had = packed(); (done === 'search' || done === 'board' || done === 'cut' ? found : patched)(); using.holds(gained(had, pack.stacks)); }
-    if (waysDrawn.swing(filming() ? null : using.now?.what === 'board' ? using.now.k : built!.on && !using.now && (built!.free || pack.count('hammer')) ? 0.5 + 0.25 * (built!.blow ?? 0) : null, camera) && !built!.on) { sounds.nail(); hammered = performance.now() + 700; feel.kick(0.004, 0); }
+    if (done === 'strip') { if (prying) cameApart(); } else if (done) { const had = packed(); (done === 'search' || done === 'board' || done === 'cut' ? found : patched)(); using.holds(gained(had, pack.stacks)); }
+    if (waysDrawn.swing(filming() ? null : using.now?.what === 'board' || (using.now && prying?.tool === 'hammer') ? using.now.k : built!.on && !using.now && (built!.free || pack.count('hammer')) ? 0.5 + 0.25 * (built!.blow ?? 0) : null, camera, prying ? prying.long / BEAT_ : undefined) && !built!.on && !prying) { sounds.nail(); hammered = performance.now() + 700; feel.kick(0.004, 0); }
     up = busy ? 0 : Math.min(1, up + dt / RAISE);
     const aiming = wants.aim && !blade && !down && arms.reloading === null && arms.bashing === null && !busy && tucked < 0.5;
     if (wants.fire) early = EARLY;
@@ -1490,6 +1565,13 @@ async function main() {
     const deed = using.deed;
     if (deed?.how === 'chop') { if (deed.k < doing('chop').does) me = { ...me, gun: 'hatchet', bash: blowsAt(deed.k / doing('chop').does).k, wood: true, use: null }; }
     else if (deed) me = { ...me, deed };
+    if (prying && using.now) { // a hammer has hands of its own (`waysDrawn`)
+      const { tool, long } = prying, { k } = using.now, t = (k * long) / BEAT_;
+      if (!tool) me = { ...me, use: null, deed: { how: 'yank', k } };
+      else if (tool === 'hatchet') me = { ...me, gun: tool, bash: t % 1, wood: true, use: null };
+      else if (isHeld(tool)) me = { ...me, gun: tool, use: { what: 'cut', k } };
+      else if (tool !== 'hammer') me = { ...me, use: null, deed: { how: tool === 'knife' ? 'saw' : 'wrench', k: k * long < 0.24 ? (k * long / 0.24) * 0.3 : toil(tool === 'screwdriver' ? t * 1.3 : t), item: tool } };
+    }
     if (arms.bashing !== null && arms.id === 'hatchet' && !arms.off && atWood()) me = { ...me, wood: true };
     if (phone.up > 0 && !deed) { me = { ...me, aiming: false, deed: { how: 'phone', k: phone.out ? phone.eased * 0.5 : 1 - phone.eased * 0.5 } }; Object.assign(gun.phoneAt, heldAt(phone.box, innerWidth, innerHeight, camera.fov, SCALE, phone.eased)); }
     gun.update(me, tucked, camera, dt);
@@ -1577,7 +1659,7 @@ async function main() {
     if (phone.out && charge <= 0) { stow(); say2(DEAD); } else if (phone.out && (down || asleep || ride || fly || fitting)) stow();
     phone.update(on_ ? dt : 0, steady.matches);
   };
-  const release = () => { ring.shut(); pressing.drop(); keys.clear(); tapped.clear(); stays.aim = false; stays.lean = 0; };
+  const release = () => { ring.shut(); pressing.drop(); grip.drop(); keys.clear(); tapped.clear(); stays.aim = false; stays.lean = 0; };
   /** Starts and stops building. */
   const building = () => {
     if (built!.on) return built!.close();
@@ -1588,7 +1670,7 @@ async function main() {
   /** What the buttons do while you build. False: they do what they always do. */
   const builds = (a: Action, code: string): boolean => {
     const b = built!; if (!b.on) return false;
-    if (a === 'fire') b.put(); else if (a === 'reload' || (a === 'aim' && b.book)) b.menu(); else if (a === 'aim') b.down(); else if (a === 'swap') b.turn(code === 'WheelUp' ? -1 : 1); else if (b.book) return a !== 'pack' && a !== 'map' && a !== 'craft';
+    if (a === 'fire') b.put(); else if (a === 'reload' || (a === 'aim' && b.book)) b.menu(); else if (a === 'aim') { if (!b.down()) unmake(a); } else if (a === 'swap') b.turn(code === 'WheelUp' ? -1 : 1); else if (b.book) return a !== 'pack' && a !== 'map' && a !== 'craft';
     else if (a === 'make') b.snap(); else if (a === 'bash') b.copy(); else if (a === 'search') return b.plans.length > 0 && b.hammer(camera.position);
     else if (a === 'leanLeft' || (a === 'melee' && !code)) b.skin(); else if (a === 'leanRight' || (a === 'heal' && !code)) b.paint(); else if (a === (code ? 'heal' : 'medicine')) b.change(); else if (a === (code ? 'crawl' : 'eat')) { if (code && on('run')) b.again(); else b.undo(); } else if (a === 'phone' && !code) b.again(); else return a === 'melee' || a === 'pistol' || a === 'shotgun';
     return true;
@@ -1620,7 +1702,9 @@ async function main() {
     if (a === 'melee') { if (pack.blades().length) wants.pick = a; else say2('No knife or hatchet yet'); }
     if (a === 'aim') stays.aim = !stays.aim;
     if (a === 'leanLeft' || a === 'leanRight') { const way = a === 'leanLeft' ? -1 : 1; stays.lean = stays.lean === way ? 0 : way; }
-    if (a === 'search') search();
+    if (a === 'search') { // held, it takes apart what you look at
+      if (using.now) return; const it = apartAt(); if (it && !it.no) { onward = false; grip.start(a); } else if (it && !taps()) say2(it.no!); else search();
+    }
     if (a === 'heal') patch();
     if (a === 'eat' || a === 'medicine') patch(a);
     if (a === 'make') bedroll();
@@ -1800,7 +1884,7 @@ async function main() {
         { name: 'Where', about: mind.order === 'wait' ? 'Stands where you left them, and comes when you call.' : `${STANCE[mind.stance].about}.`, acts: [...STANCES.map((s) => ({ label: STANCE[s].say, on: mind.order === 'follow' && mind.stance === s, act: () => keepTo(s) })), { label: 'Wait here', on: mind.order === 'wait', act: () => (mind.order === 'wait' ? `${NAME} already waits` : friend.trek || friend.aboard ? busyMate() : (friend.stop(), order())) }] },
         { name: 'With the dead', about: { passive: 'Keeps out of it, whatever comes.', protective: 'Goes for the ones that are after you two.', aggressive: 'Goes for any they see, even one that has not noticed you.' }[mind.manner], acts: MANNERS.map((m) => ({ label: wide(MANNER[m].say), on: mind.manner === m, act: () => { mind.manner = m; return `${NAME} ${MANNER[m].told}`; } })) },
         { name: 'Go and get', about: 'Away for some hours. What they find they bring to you.', acts: [...KINDS.map((w) => ({ label: WANTS[w].name, act: () => goOut(w) })), { label: 'Anything useful', act: () => goOut() }] },
-        { name: 'Near here', about: mind.task ? `${TASKS[mind.task].doing}.` : 'As much as they can carry in one go, and then straight to you.', acts: (['search', ...GATHERS, ...(broken ? ['mend' as const] : [])] as Task[]).map((t) => ({ label: TASKS[t].say, on: mind.task === t, act: () => { if (mind.task !== t) return setTo(t); friend.stop(); return `${NAME} stops`; } })) },
+        { name: 'Near here', about: mind.task ? `${TASKS[mind.task].doing}.` : 'As much as they can carry in one go, and then straight to you.', acts: (['search', ...GATHERS, 'strip', ...(broken ? ['mend' as const] : [])] as Task[]).map((t) => ({ label: TASKS[t].say, on: mind.task === t, act: () => { if (mind.task !== t) return setTo(t); friend.stop(); return `${NAME} stops`; } })) },
         ...(blades.length > 1 ? [{ name: 'Fights with', about: 'Whatever you put in their pack to fight with.', acts: blades.map((b) => ({ label: MELEE[b].name, on: mind.weapon === b, act: () => (mind.wield(b) ? `${NAME} has the ${MELEE[b].name.toLowerCase()} ready` : `${NAME} is in the middle of a swing`) })) }] : []),
       ],
       trade: { keys: { eat: keyFor('eat'), medicine: keyFor('medicine') }, shut: low ? `Help ${NAME} up first, then you can hand things over.` : friend.aboard || (!friend.trek && far <= 4) ? '' : `Get closer to ${NAME} to see their pack and hand things over.`, acts: [{ label: 'Give me what you can spare', act: giveMe }], packs: [
@@ -1979,7 +2063,7 @@ async function main() {
   cover.classList.add('ready');
   bar.done();
   menu.ready(saved?.hours ?? null, CAME !== undefined && !CAME.stay);
-  if (import.meta.env.DEV) Object.assign(window, { ud: { phone, album, notes, setCharge: (n: number) => { charge = n; }, charge: () => charge, power, larder, fridges_: roomOf_, lookedAt: looked, nameOf_: called, insides_: () => rooms, modelFor, plumbing, gassing, setPower, rodView, did, done: done_, felling, fallen: downed_, stumps, hew, berries, line: () => line, castOut, pullIn, atWater, inWater, cook: () => cook(pack), hordes: () => hordes, storeys, kitHomes, furniture, boxes, makeBox, boxesDrawn, menu, built, building, builds, does, serve, double, camps, unlid, look4: search, torch, flash, fires, camping, makeFire, makeCans, makeRoll, bedroll, homes, mine_, bags, raidOf: () => raid, level: () => level, playAs, ways, waysIn, waysDrawn, raid, banged, changed, within, danger, tools, atWay, doors, swingDoor, tuner, pace, film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getOut, ride: () => ride, outside, swapView, dust, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = heroes[who](groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, fly: () => fly, takeOff, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
+  if (import.meta.env.DEV) Object.assign(window, { ud: { props: props_, apartAt, phone, album, notes, setCharge: (n: number) => { charge = n; }, charge: () => charge, power, larder, fridges_: roomOf_, lookedAt: looked, nameOf_: called, insides_: () => rooms, modelFor, plumbing, gassing, setPower, rodView, did, done: done_, felling, fallen: downed_, stumps, hew, berries, line: () => line, castOut, pullIn, atWater, inWater, cook: () => cook(pack), hordes: () => hordes, storeys, kitHomes, furniture, boxes, makeBox, boxesDrawn, menu, built, building, builds, does, serve, double, camps, unlid, look4: search, torch, flash, fires, camping, makeFire, makeCans, makeRoll, bedroll, homes, mine_, bags, raidOf: () => raid, level: () => level, playAs, ways, waysIn, waysDrawn, raid, banged, changed, within, danger, tools, atWay, doors, swingDoor, tuner, pace, film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getOut, ride: () => ride, outside, swapView, dust, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = heroes[who](groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, fly: () => fly, takeOff, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
   await land.compileRest();
   await chart.ready();
 }

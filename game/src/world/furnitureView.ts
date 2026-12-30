@@ -12,7 +12,7 @@ const FAR = 45, AGAIN = 3, MOST = 96;
 const DIM = 0.85;
 type Part = { mesh: InstancedMesh; at: Matrix4; /** What it is called in the file. */ name: string };
 type Pose = Partial<Record<Move, { k: number; to: number }>>;
-export type Furniture = { object: Group; warm(at: { x: number; y: number; z: number } | null): void; update(camera: PerspectiveCamera, dt?: number): void; /** Opens (1) or shuts (0) a part of it, or at once. The flush goes back by itself. */ move(b: Block, m: Move, to: number, now?: boolean): void; /** Is it open, or on its way there? */ opened(b: Block, m: Move): boolean; /** How far open it is now, 0 to 1. */ how(b: Block, m: Move): number; /** Something beside it is in the way of its doors. */ tight(b: Block): boolean; /** From the sizes in its file to where it stands; null when it has no file. */ place(b: Block): Matrix4 | null };
+export type Furniture = { object: Group; warm(at: { x: number; y: number; z: number } | null): void; update(camera: PerspectiveCamera, dt?: number): void; /** Opens (1) or shuts (0) a part of it, or at once. The flush goes back by itself. */ move(b: Block, m: Move, to: number, now?: boolean): void; /** Is it open, or on its way there? */ opened(b: Block, m: Move): boolean; /** How far open it is now, 0 to 1. */ how(b: Block, m: Move): number; /** Something beside it is in the way of its doors. */ tight(b: Block): boolean; /** From the sizes in its file to where it stands; null when it has no file. */ place(b: Block): Matrix4 | null; /** Something was taken apart (`Block.gone`): look again at what there is. */ again(): void };
 
 /** `insides`: every room there is. */
 export async function createFurniture(insides: Inside[]): Promise<Furniture> {
@@ -41,12 +41,13 @@ export async function createFurniture(insides: Inside[]): Promise<Furniture> {
     move(b, m, to, now = false) { let p = poses.get(b); if (!p) poses.set(b, (p = {})); const q = (p[m] ??= { k: 0, to: 0 }); q.to = to; if (now) { q.k = to; was.x = Infinity; } },
     opened: (b, m) => (poses.get(b)?.[m]?.to ?? 0) > 0.5, tight: (b) => all.find((q) => q.block === b)?.tight ?? false, how: (b, m) => ease(poses.get(b)?.[m]?.k ?? 0),
     place(b) { const a = all.find((q) => q.block === b); return a ? a.matrix.clone().multiply(fits.get(a.slot)!) : null; },
+    again() { was.x = Infinity; },
     update({ position: c }, dt = 0) {
       const stirred = new Set<Slot>(); // only what is near is seen to move
       if (dt) for (const a of near) for (const [m, q] of Object.entries(poses.get(a.block) ?? {}) as [Move, { k: number; to: number }][]) { if (q.k === q.to) continue; const d = q.to - q.k, s = QUICK[m] * dt; q.k = Math.abs(d) <= s ? q.to : q.k + Math.sign(d) * s; if (m === 'flush' && q.k === 1) q.to = 0; stirred.add(a.slot); }
       for (const n of stirred) show(n, near.filter((a) => a.slot === n), true);
       if (Math.hypot(c.x - was.x, c.z - was.z) < AGAIN) return; was.copy(c);
-      near = all.map((a) => ({ a, far: Math.hypot(a.x - c.x, a.z - c.z) })).filter((q) => q.far < FAR).sort((p, q) => p.far - q.far).map((q) => q.a);
+      near = all.filter((a) => !a.block.gone).map((a) => ({ a, far: Math.hypot(a.x - c.x, a.z - c.z) })).filter((q) => q.far < FAR).sort((p, q) => p.far - q.far).map((q) => q.a);
       for (const n of FILES) show(n, near.filter((a) => a.slot === n));
     },
   };

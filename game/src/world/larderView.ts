@@ -23,7 +23,7 @@ export function createLarder(fridges: Block[], furniture: Furniture, things: Map
     update(eye, dt) {
       clock += dt; const look = clock > AGAIN; if (look) clock = 0;
       for (const f of all) {
-        const near = Math.hypot(f.x - eye.x, f.y - eye.y, f.z - eye.z) < FAR; let any = false;
+        const near = !f.block.gone && Math.hypot(f.x - eye.x, f.y - eye.y, f.z - eye.z) < FAR; let any = false;
         for (const r of ROOMS) { const k = near ? furniture.how(f.block, LARDER[r].move) : 0; f.rooms[r].visible = k > 0; any ||= k > 0; if (r === 'drawer') f.rooms[r].position.z = f.pull * k; }
         const first = any && !f.g.visible; f.g.visible = any; if (!any || !(look || first)) continue;
         const stacks = stock(f.block).filter((s) => keepsCold(s.id) && things.has(s.id)), key = JSON.stringify(stacks); if (key === f.key) continue; f.key = key;

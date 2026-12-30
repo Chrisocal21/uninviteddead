@@ -4,6 +4,7 @@ import { onCar, type Pose } from '../car/car';
 import type { Vec } from '../gun/cast';
 import type { ItemId, Stack } from '../loot/loot';
 import type { Pt } from '../land/valley/types';
+import { toil } from '../player/deeds';
 import type { Figure } from '../player/figure';
 import type { PlayerState } from '../player/state';
 import { WALK, Walker, type Ground } from '../player/walker';
@@ -17,8 +18,8 @@ import { Companion, DOOR, LOST, TREK, TURNS_UP, toDoor, type Foe, type Kept } fr
 /** How far from you they go on building (m), how long one piece takes them, and one blow (s). */
 const YARD = 45, RAISE = 1.8, BLOW = 0.6;
 /** What their hands do at a chore, how long that takes if nobody says (s), and how long one blow is. */
-export type Does = 'search' | 'yank' | 'rummage' | 'chop' | 'hammer';
-const LONG: Record<Does, number> = { search: SEARCH, yank: 1.5, rummage: 1.6, chop: 2.4, hammer: RAISE }, BEAT: Partial<Record<Does, number>> = { chop: 0.8, hammer: BLOW };
+export type Does = 'search' | 'yank' | 'rummage' | 'chop' | 'hammer' | 'wrench';
+const LONG: Record<Does, number> = { search: SEARCH, yank: 1.5, rummage: 1.6, chop: 2.4, hammer: RAISE, wrench: 3 }, BEAT: Partial<Record<Does, number>> = { chop: 0.8, hammer: BLOW, wrench: 0.8 };
 /** How far they stray from where you told them to stand before they walk back (m). */
 const STRAYS = 6;
 const SEAT = new Vector3(-0.42, 0.74, -0.06), DOORWAY = 0.6, DRAWN = 170, /** This near, they look at you (m). */ REGARD = 6.5;
@@ -29,7 +30,7 @@ export type You = Pt & { y: number; yaw: number; speed: number; running: boolean
 /** A shut door they can use. `side` is above 0 while somebody is on the side they came from. */
 export type Way = { /** Where to stand before it. */ at: Pt; side(p: Pt): number; swing(open: boolean): boolean };
 /** Something to search. `stand`: where from, `reach`: how near that (m). */
-export type Chore = { what: unknown; at: Pt; stand: Pt; reach: number; /** Somewhere to go by first. */ by?: Pt; /** What their hands do there, if not searching. */ does?: Does; /** How long it takes (s), if not as long as usual. */ long?: number };
+export type Chore = { what: unknown; at: Pt; stand: Pt; reach: number; /** Somewhere to go by first. */ by?: Pt; /** What their hands do there, if not searching. */ does?: Does; /** How long it takes (s), if not as long as usual. */ long?: number; /** The tool in their hand for it. */ with?: ItemId };
 export type FriendOptions<F extends Foe> = {
   ground(who: () => Walker): Ground; route: Route; figure(ground: Ground): Figure;
   /** Is there nothing between these two? */ open(a: Vec, b: Vec): boolean;
@@ -41,7 +42,7 @@ export type FriendOptions<F extends Foe> = {
   next(from: Pt, not: Set<unknown>, task: Task): Chore | 'wait' | null; search(c: Chore, task: Task | null): void; searched(task: Task): void;
   /** Their hatchet lands in a tree. */ chop(): void; /** They stand before you with what they bring. */ hands(): void; /** They show you one of the dead that has not noticed anybody. */ points(f: F): void;
   /** The next piece of what you marked out for them to build, whether it still is one, that they put it up, that they cannot get at it, and a blow of their hammer. */
-  build(from: Pt & { y: number }): Chore | null; toBuild(what: unknown): boolean; built(what: unknown): void; skip(what: unknown): void; knock(): void;
+  build(from: Pt & { y: number }): Chore | null; toBuild(what: unknown): boolean; built(what: unknown): void; skip(what: unknown): void; /** Their hammer, or a wrench, comes down. */ knock(metal?: boolean): void;
   /** One they brought down themself, once it lies still: how to get to it, or null if there is nothing to go for. */
   body(what: unknown): Chore | null;
   /** Their trip is over, at this many places: what they bring. They are with you again with it. */
@@ -104,10 +105,10 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
   };
   /** What their hands do right now, and the move that goes with it. */
   const does = (c: NonNullable<typeof chore>): Does => c.does ?? (c.build ? 'hammer' : 'search'), hands = (): Does | null => (chore && chore.on > 0 && mind.swing === null ? does(chore) : null);
-  const gesture = () => { const h = hands(); if (!h || !chore) return null; const how = h === 'yank' || h === 'rummage' ? h : h === 'search' && Math.hypot(chore.at.x - chore.stand.x, chore.at.z - chore.stand.z) <= 0.1 ? 'rummage' as const : null; return how && { how, k: Math.min(1, chore.on / (chore.long ?? LONG[h])) }; };
+  const gesture = () => { const h = hands(); if (!h || !chore) return null; if (h === 'wrench') return { how: h, k: toil(chore.on / BEAT.wrench!), ...(chore.with ? { item: chore.with } : {}) }; const how = h === 'yank' || h === 'rummage' ? h : h === 'search' && Math.hypot(chore.at.x - chore.stand.x, chore.at.z - chore.stand.z) <= 0.1 ? 'rummage' as const : null; return how && { how, k: Math.min(1, chore.on / (chore.long ?? LONG[h])) }; };
   const state = (): PlayerState => ({
     x: walker.x, y: walker.y, z: walker.z, yaw: walker.yaw, pitch: 0, speed: walker.speed, grounded: walker.grounded, running: walker.running, crouched: walker.crouched, prone: walker.prone, lean: 0, climbing: null,
-    gun: hands() === 'chop' ? 'hatchet' : mind.weapon, ammo: 0, aiming: false, reload: null, bash: mind.swing ?? (BEAT[hands() ?? 'search'] ? (chore!.on % BEAT[hands()!]!) / BEAT[hands()!]! : null), shots: 0, down: mind.down !== null, use: hands() === 'search' ? { what: 'search', k: Math.min(1, chore!.on / SEARCH), standing: Math.hypot(chore!.at.x - chore!.stand.x, chore!.at.z - chore!.stand.z) > 0.1 } : null,
+    gun: hands() === 'chop' ? 'hatchet' : mind.weapon, ammo: 0, aiming: false, reload: null, bash: mind.swing ?? (hands() !== 'wrench' && BEAT[hands() ?? 'search'] ? (chore!.on % BEAT[hands()!]!) / BEAT[hands()!]! : null), shots: 0, down: mind.down !== null, use: hands() === 'search' ? { what: 'search', k: Math.min(1, chore!.on / SEARCH), standing: Math.hypot(chore!.at.x - chore!.stand.x, chore!.at.z - chore!.stand.z) > 0.1 } : null,
     ...(gesture() ? { deed: gesture()! } : {}), ...(hands() === 'chop' ? { wood: true } : {}),
     ...(rising !== null ? { whole: { move: 'get_up' as const, at: rising } } : rest.shows ? { whole: rest.shows } : {}), ...(sign.for > 0 ? { points: true } : {}),
     ...(mind.swing === null && chore && does(chore) === 'hammer' ? { builds: true } : {}), ...(show.hurt > 0 ? { hurt: true } : {}), ...(show.foes > 0 ? { foes: true } : {}), ...(show.says > 0 ? { talk: 'says' as const } : show.hears > 0 ? { talk: 'hears' as const } : {}),
@@ -182,7 +183,7 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
         const c = chore, was = c.on; if (act.work && c.by) c.by = undefined; else if (act.work) { c.on += dt; if (Math.floor(c.on / BLOW) > Math.floor(was / BLOW)) o.knock(); if (c.on >= RAISE) { chore = null; o.built(c.what); } } else if (!mind.after && (c.t += dt) > 7) { if (gap(c.at) < 9) { c.stand = { x: walker.x, z: walker.z }; c.by = undefined; c.t = 0; } else { chore = null; o.skip(c.what); } } // near enough to reach it from there
       } else if (chore) {
         const c = chore, beat = BEAT[does(c)], was = c.on;
-        if (act.work && c.by) c.by = undefined; else if (act.work) { c.on += dt; if (beat && Math.floor(c.on / beat) > Math.floor(was / beat)) { if (does(c) === 'chop') o.chop(); else o.knock(); } if (c.on >= (c.long ?? LONG[does(c)])) { done.add(c.what); chore = null; const { task } = mind; if (c.only) mind.task = null; o.search(c, task); } } else { chore.on = 0; if (!mind.after && (chore.t += dt) > 12) { done.add(chore.what); chore = null; } } // no way to it after all
+        if (act.work && c.by) c.by = undefined; else if (act.work) { c.on += dt; if (beat && Math.floor(c.on / beat) > Math.floor(was / beat)) { if (does(c) === 'chop') o.chop(); else o.knock(does(c) === 'wrench'); } if (c.on >= (c.long ?? LONG[does(c)])) { done.add(c.what); chore = null; const { task } = mind; if (c.only) mind.task = null; o.search(c, task); } } else { chore.on = 0; if (!mind.after && (chore.t += dt) > 12) { done.add(chore.what); chore = null; } } // no way to it after all
       }
       if (rising !== null) { // on their feet again, but not at once
         walker.speed = 0; rising += dt * (foes.some((f) => f.hunts && gap(f) < 6) ? 3.4 : 2); if (rising > 5.6) rising = null;

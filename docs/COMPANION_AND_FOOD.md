@@ -15,7 +15,7 @@ Chris, Dec 28, 2026. Nothing in this file is built unless it says so. The tasks 
 
 ## What the companion can do today (built)
 
-Follow, wait, come back from anywhere, ride in the truck, crouch when you do, fight the dead in three ways, help themselves up, and use doors. They shut the door behind you both. They have a pack of their own. They search for loot near you, and go out for supplies alone. Since Dec 30, 2026 they also keep a distance as a lookout or cover your back, call out what comes from behind, gather wood, logs, fiber and stones for you, mend what you built, and tell you what they would do next (H.27 in the tracker). **They do not farm, hunt or fish yet.**
+Follow, wait, come back from anywhere, ride in the truck, crouch when you do, fight the dead in three ways, help themselves up, and use doors. They shut the door behind you both. They have a pack of their own. They search for loot near you, and go out for supplies alone. Since Dec 30, 2026 they also keep a distance as a lookout or cover your back, call out what comes from behind, gather wood, logs, fiber and stones for you, mend what you built, take things apart for parts, and tell you what they would do next (H.27 and H.36 in the tracker). **They do not farm, hunt or fish yet.**
 
 ## Steps, in order
 

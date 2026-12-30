@@ -220,7 +220,7 @@ These have no file. All are in the game.
 |---|---|---|---|---|---|
 | Sofa, bed, dresser, cupboards, stove, fridge, tub, toilet, shelves, desks, stools, TV | `world/rooms.ts` | Fair to good: plain boxes in a worn texture that match the buildings | Doors and drawers do not open. **Rooms look empty** | Reuse, and dress the rooms with section 8 | **P1** |
 | Doors, frames, glass, boards | `world/doorsView.ts`, `waysView.ts` | Good | They swing, break and board up already | Reuse | **P1** |
-| Old cars, bins, dumpsters, bags, pallets, benches, fences, mailboxes, poles, paper | `world/junk.ts` | Not looked at this time | Pallets, fences and benches stay whole after you pull them apart | Reuse | **P1** |
+| Old cars, bins, dumpsters, bags, pallets, benches, fences, mailboxes, poles, paper | `world/junk.ts` | Taking them apart: works since Dec 30 | None. What you take apart is gone, and a car comes apart in three goes | Reuse | Done |
 | Road closures, signs, barriers | `world/closuresView.ts`, `roadblock.ts` | Not looked at this time | Nothing | Reuse | Done |
 | Flames, smoke, muzzle flash, bullet marks | `world/campsite.ts`, `gun/effects.ts` | Good | Generator smoke | Reuse | **P1** |
 | Cans on a string | `camp/campingView.ts` | Good | Nothing | Reuse | **P1** |

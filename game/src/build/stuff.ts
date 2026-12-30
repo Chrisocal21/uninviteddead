@@ -8,7 +8,7 @@ export type Cost = Partial<Record<Stuff, number>>;
 /** One of it, and more than one. */
 const WORDS: Record<Stuff, [string, string]> = { plank: ['plank', 'planks'], nails: ['nail', 'nails'], stones: ['stone', 'stones'], scrap: ['scrap metal', 'scrap metal'], cloth: ['cloth', 'cloth'], parts: ['spare part', 'spare parts'] };
 /** Where to get it, for whoever is short of it. */
-export const WHERE: Record<Stuff, string> = { plank: 'Pull pallets, fences and old furniture apart, or saw up a tree', nails: 'In toolboxes and workshops, and out of old furniture', stones: 'Look down at a rock in the woods, or at the gravel by the river', scrap: 'In workshops, garages and truck beds', cloth: 'In workshops and trunks', parts: 'In workshops, garages and truck beds' };
+export const WHERE: Record<Stuff, string> = { plank: 'Take pallets, fences and old furniture apart with a hammer, or saw up a tree', nails: 'In toolboxes and workshops, and out of the furniture you take apart', stones: 'Look down at a rock in the woods, or at the gravel by the river', scrap: 'Take cars, fridges and steel shelves apart with a wrench', cloth: 'Cut up couches and armchairs with a knife, or empty a rack of clothes', parts: 'Out of cars and televisions. It takes a wrench or a screwdriver' };
 export const wordFor = (s: Stuff, n: number) => WORDS[s][n === 1 ? 0 : 1];
 
 /** Each thing in it, and how many: nothing that takes none. */

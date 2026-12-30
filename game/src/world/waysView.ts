@@ -53,13 +53,13 @@ export async function createWays(all: Way[], material: Material) {
     /** Something struck the boards: they jump. */
     jolt(w: Way) { const h = hung.find((k) => k.w === w); if (h) h.jolt = 1; },
     /** `k`: 0 to 1 through the work, or null. True when a blow lands. */
-    swing: (() => { let was = 0; return (k: number | null, camera: PerspectiveCamera): boolean => {
+    swing: (() => { let was = 0; return (k: number | null, camera: PerspectiveCamera, blows: number = BLOWS): boolean => {
       hands.visible = k !== null; if (k === null) { was = 0; return false; }
-      const beat = k * BLOWS, on = beat % 1, back = on < 0.62 ? Math.sin((on / 0.62) * Math.PI * 0.5) : Math.max(0, 1 - ((on - 0.62) / 0.14) ** 2), rise = Math.min(1, k * 9, (1 - k) * 9), landed = Math.floor(beat + 0.24) > was; if (landed) was = Math.floor(beat + 0.24);
+      const beat = k * blows, on = beat % 1, back = on < 0.62 ? Math.sin((on / 0.62) * Math.PI * 0.5) : Math.max(0, 1 - ((on - 0.62) / 0.14) ** 2), rise = Math.min(1, k * 9, (1 - k) * 9), landed = Math.floor(beat + 0.24) > was; if (landed) was = Math.floor(beat + 0.24);
       hands.position.copy(camera.position); hands.quaternion.copy(camera.quaternion);
       right.g.position.set(0.2 + 0.05 * back, -0.2 + 0.13 * back - 0.4 * (1 - rise), -0.42 + 0.12 * back); right.g.rotation.set(-0.35 + 1.05 * back, 0.25, 0.1); right.pose(FIST, FIST, 1);
       left.g.position.set(-0.17, -0.13 - 0.4 * (1 - rise), -0.5); left.g.rotation.set(0.5, -0.35, 0.25); left.pose(HAND_FLAT, HAND_FLAT, 1);
-      return landed && was <= BLOWS;
+      return landed && was <= blows;
     }; })(),
     /** While the shaders are made. */
     warm(on: boolean, camera: PerspectiveCamera) { hands.visible = on; if (on) { hands.position.copy(camera.position); hands.quaternion.copy(camera.quaternion); } for (const h of hung) { if (on) h.g.visible = true; if (h.glass) { h.glass.visible = on || h.w.glass; h.glass.frustumCulled = !on; } } },

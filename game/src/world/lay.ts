@@ -23,6 +23,8 @@ export type Decor = {
 };
 /** What a shelf was filled with. */
 export type Stock = 'food' | 'tins' | 'drinks' | 'house' | 'pets' | 'drug' | 'hardware' | 'paint' | 'auto' | 'seed' | 'shoes' | 'books' | 'video' | 'ammo' | 'spirits' | 'mags' | 'bread' | 'boxes' | 'odds' | 'pots';
+/** What stood on wooden shelves; everything else was on steel ones. */
+export const WOODEN: readonly Stock[] = ['books', 'spirits', 'bread', 'pots', 'mags', 'shoes', 'odds', 'boxes'];
 /** Made in code (`fittings.ts`). */
 export type Fit = 'gondola' | 'rack' | 'case' | 'panelled' | 'bar' | 'backbar' | 'cooler' | 'clothes' | 'seats' | 'pool' | 'washers' | 'dryers' | 'grilles' | 'boxwall' | 'vaultdoor' | 'pegs' | 'tirerack' | 'lift' | 'basins' | 'pallet' | 'spinner' | 'drawers' | 'checkout' | 'popcorn' | 'ticket' | 'oven' | 'stage' | 'produce' | 'tiers' | 'lumber' | 'hay' | 'kegs' | 'jukebox' | 'steelbench' | 'sink' | 'compressor' | 'freezer' | 'racks' | 'post' | 'guns' | 'boiler';
 

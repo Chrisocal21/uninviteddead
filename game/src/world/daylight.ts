@@ -60,7 +60,7 @@ function* mixed(walls: Uint8Array, solid: Box[], X: Float32Array, D: Float32Arra
 
 /** Works it out a bit at a time: stops after every opening, so it can be spread over frames. */
 export function* spread(s: Inside): Generator<void, Lit> {
-  const openings = openingsOf(s), solid = s.blocks.filter((b) => b.what === 'inner' && b.y0 < 0.1), tall = s.blocks.filter((b) => b.what !== 'inner' && b.what !== 'wall' && b.what !== 'boards' && b.y0 < 0.1 && b.y1 > 1.45);
+  const openings = openingsOf(s), solid = s.blocks.filter((b) => b.what === 'inner' && b.y0 < 0.1), tall = s.blocks.filter((b) => !b.gone && b.what !== 'inner' && b.what !== 'wall' && b.what !== 'boards' && b.y0 < 0.1 && b.y1 > 1.45);
   const walls = new Uint8Array(AREA), heights = [0.12, 1.25, Math.max(1.6, s.ceiling - 0.2)], X = new Float32Array(NX), D = new Float32Array(ND);
   for (let i = 0; i < NX; i++) X[i] = middle(s, i, 0).x;
   for (let j = 0; j < ND; j++) D[j] = middle(s, 0, j).d;
@@ -98,7 +98,7 @@ export function* spread(s: Inside): Generator<void, Lit> {
     }
     much.push(a); fromX.push(fx); fromD.push(fd); yield;
   }
-  const shade = new Float32Array(AREA * NY), standing = s.blocks.filter((b) => b.what !== 'wall' && b.what !== 'boards' && b.y0 < 0.3);
+  const shade = new Float32Array(AREA * NY), standing = s.blocks.filter((b) => !b.gone && b.what !== 'wall' && b.what !== 'boards' && b.y0 < 0.3);
   for (let j = 0; j < ND; j++) for (let i = 0; i < NX; i++) {
     const c = j * NX + i, x = X[i], d = D[j], edge = Math.min(x - THICK, s.W - THICK - x, d - THICK, s.D - THICK - d);
     let low = 1 - 0.4 * Math.exp(-edge / 0.28), mid = 1 - 0.18 * Math.exp(-edge / 0.35); const high = 1 - 0.34 * Math.exp(-edge / 0.32);
