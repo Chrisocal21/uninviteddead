@@ -103,11 +103,11 @@ const taping = (g: THREE.Object3D, y: number) => { const o = new THREE.Group(); 
 /** The second magazine, upside down under the first, with tape round both. */
 const tapedMags = (g: THREE.Object3D) => { magazine(g, [0, -0.0042, 0], [Math.PI, 0, 0]); taping(g, -0.0006); };
 
-/** Cloth wound round a grip or a forend, tied off with its ends hanging. `knot`: which side, and how far along. */
-function clothWrap(g: THREE.Object3D, on: Body, from: number, to: number, knot: [number, number], sack = false) {
+/** Cloth wound round a grip or a forend, tied off with its ends hanging. `knot`: which side, how far along, and 1 for ends that hang straight down, clear of the fingers. */
+function clothWrap(g: THREE.Object3D, on: Body, from: number, to: number, knot: [number, number, number?], sack = false) {
   const m = stuff(sack ? 'burlap' : 'cloth'), long = Math.abs(to - from), wide = sack ? 0.026 : 0.0225, thick = sack ? 0.0019 : 0.0014; put(g, wound(on, { from, to, turns: long / (wide * 0.66), wide, thick, loose: 0.0016, seed: sack ? 41 : 42, start: 0.5, tile: 0.05 }), m);
-  const [a, y] = knot, p = onto(on, y, a, thick * 1.2), way = v(Math.cos(a), 0, Math.sin(a)), side = v(-Math.sin(a), 0, Math.cos(a)); put(g, lump([0.0085, 0.0075, 0.0065], 43, 0.35), m, p.toArray() as At, [0, -a, 0]);
-  for (const [s, l] of [[1, 0.026], [-1, 0.019]]) put(g, strip([p.clone(), p.clone().addScaledVector(side, s * l * 0.4).addScaledVector(way, 0.0032), p.clone().addScaledVector(side, s * l).addScaledVector(way, 0.0012).add(v(0, -l * 0.35, 0))], 0.0085, 0.0009, way, { tile: 0.05 }), m);
+  const [a, y, down = 0] = knot, p = onto(on, y, a, thick * 1.2), way = v(Math.cos(a), 0, Math.sin(a)), side = v(-Math.sin(a), 0, Math.cos(a)); put(g, lump([0.0085, 0.0075, 0.0065], 43, 0.35), m, p.toArray() as At, [0, -a, 0]);
+  for (const [s, l] of [[1, 0.026], [-1, 0.019]]) put(g, strip([p.clone(), p.clone().addScaledVector(side, s * l * (0.4 - 0.2 * down)).addScaledVector(way, 0.0032).add(v(0, -l * 0.4 * down, 0)), p.clone().addScaledVector(side, s * l * (1 - 0.6 * down)).addScaledVector(way, 0.0012 + 0.003 * down).add(v(0, -l * (0.35 + 0.6 * down), 0))], 0.0085, 0.0009, way, { tile: 0.05 }), m);
 }
 /** Rubber pulled over it, with ribs to hold on to. */
 const rubberSleeve = (g: THREE.Object3D, on: Body, from: number, to: number) => { const long = Math.abs(to - from), ribs = Math.round(long / 0.0085); put(g, sleeve(on, { from, to, rows: ribs * 6, tile: 0.08, thick: (k, a) => { const edge = Math.min(k, 1 - k) * long, inside = Math.min(1, Math.max(0, (edge - 0.005) / 0.004)); return 0.0019 + 0.0012 * inside * Math.max(0, Math.sin(k * ribs * Math.PI * 2)) ** 1.5 * (0.75 + 0.25 * Math.sin(a * 3)) + (edge < 0.004 ? 0.0008 : 0); } }), stuff('rubber')); };
@@ -205,7 +205,7 @@ export const MODELS: Record<ModId, (to: (name: string) => THREE.Group, w: On_) =
   dotSight: (to, w) => dotSight(to('sight'), DOT_BACK[w.id]!),
   whiteSight: (to, w) => { if (w.id === 'pistol') { const g = to('sight'), m = stuff('white'); softBox(g, [0.0058, 0.0104, 0.0118], 0.0011, m, [0, 0.0049, -0.153]); softBox(g, [0.0098, 0.0008, 0.0165], 0.0003, m, [0.0004, 0.0003, -0.1525]).rotation.y = 0.06; } else if (!w.on.barrels) bead(to('muzzle'), BEAD.short[0], BEAD.short[1], true); },
   muffler: (to) => muffler(to('muzzle')), brake: (to) => brake(to('muzzle')), gunLight: (to, w) => gunLight(to('under'), w.lens), railWeight: (to) => railWeight(to('under')), longMag: (to) => longMag(to('magazine')), tapedMags: (to) => tapedMags(to('magazine')),
-  clothWrap: (to, w) => { if (w.id === 'pistol') clothWrap(to('grip'), gripOf(w), 0.02, -0.0245, [2.6, -0.012]); else clothWrap(to('grip'), gripOf(w), 0.012, -0.036, [2.5, 0.006]); },
+  clothWrap: (to, w) => { if (w.id === 'pistol') clothWrap(to('grip'), gripOf(w), 0.02, -0.0245, [2.6, -0.012]); else clothWrap(to('grip'), gripOf(w), 0.012, -0.036, [2.2, -0.031, 1]); },
   rubberSleeve: (to, w) => { if (w.id === 'pistol') rubberSleeve(to('grip'), gripOf(w), 0.026, -0.0335); else rubberSleeve(lying(to('under')), forendOf(w), BEHIND(w, -0.086, 0.011), 0.05); },
   slottedBarrels: (to, w) => slottedBarrels(to('muzzle'), w.on.sight === 'whiteSight'),
   handStop: (to, w) => handStop(lying(to('under')), forendOf(w), 0.03), buttPad: (to) => buttPad(to('butt')),
@@ -213,7 +213,7 @@ export const MODELS: Record<ModId, (to: (name: string) => THREE.Group, w: On_) =
   cordWrap: (to, w) => { const h = HANDLE[w.id as MeleeId]; cordWrap(to('handle'), handleOf(w), h.from, h.to); }, wristLoop: (to, w) => { const h = HANDLE[w.id as MeleeId]; wristLoop(to('handle'), handleOf(w), h.end, h.hang); }, longHandle: (to, w) => longHandle(to('handle'), handleOf(w)),
   whetstone: () => {}, backWeight: (to, w) => { const g = new THREE.Group(), f = new THREE.Object3D(), m = w.place('edge'); for (const o of [g, f]) { o.position.set(0, -0.0085, 0); o.rotation.x = 0.13; } to('edge').add(g); m.add(f); const head = bodyOf([[w.weapon, f]], [-0.018, 0, 0.018], [-0.04, 0.04, 0.128, 0.25]); m.remove(f); backWeight(g, head); },
   gunBlue: () => {}, steelWool: () => {}, greenPaint: () => {}, whitePaint: () => {}, rustWater: () => {},
-  burlap: (to, w) => { if (w.id === 'hatchet') { const on = handleOf(w); clothWrap(to('handle'), on, 0.105, w.on.handle ? 0.06 : -0.045, [2.5, 0.07], true); return; } clothWrap(lying(to('under')), forendOf(w), -0.05, 0.06, [2.75, 0.052], true); if (!w.on.grip) clothWrap(to('grip'), gripOf(w), 0.01, -0.034, [2.5, 0.004], true); },
+  burlap: (to, w) => { if (w.id === 'hatchet') { const on = handleOf(w); clothWrap(to('handle'), on, 0.105, w.on.handle ? 0.06 : -0.045, [2.5, 0.07], true); return; } clothWrap(lying(to('under')), forendOf(w), -0.05, 0.06, [2.75, 0.052], true); if (!w.on.grip) clothWrap(to('grip'), gripOf(w), 0.01, -0.034, [2.2, -0.029, 1], true); },
 };
 
 /** Joins the pieces of a part, with the right picture laid over each. */
