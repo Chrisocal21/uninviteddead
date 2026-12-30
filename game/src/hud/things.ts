@@ -1,6 +1,7 @@
 /** What you can carry, as things to look at: the game's own models, and plain shapes built here for what has no model. For the small pictures, and for your hands. */
 import { Box3, BoxGeometry, BufferAttribute, BufferGeometry as Geometry, CapsuleGeometry, Color, CylinderGeometry, Group, LatheGeometry, Mesh, MeshStandardNodeMaterial, SphereGeometry, TorusGeometry, Vector2, Vector3, type BufferGeometry, type MeshStandardMaterial, type Object3D } from 'three/webgpu';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { PartId } from '../car/parts';
 import { partMesh } from '../car/partsView';
 import { loosePart } from '../gun/partsView';
@@ -20,20 +21,27 @@ const can = (r: number, h: number, label: string, band: string) => group(piece(t
 const leaves = (n: number, long: number, color: string, y: number) => Array.from({ length: n }, (_, i) => { const m = piece(new CapsuleGeometry(long * 0.1, long, 3, 8), color, 0, y), a = (i / n) * Math.PI * 2; m.geometry.translate(0, long / 2, 0); m.rotation.set(0.75 * Math.cos(a), 0, 0.75 * Math.sin(a)); return m; });
 const round = (x: number, z: number) => [piece(tube(0.1, 0.1, 0.5), BRASS, x, 0, z, 0.35, 0.4), piece(tube(0.108, 0.108, 0.04), BRASS, x, -0.26, z, 0.35, 0.4), piece(new CapsuleGeometry(0.088, 0.12, 6, 16), '#b06a45', x, 0.27, z, 0.4, 0.3)];
 const shell = (x: number, z: number) => [piece(tube(0.15, 0.15, 0.62), '#a5342b', x, 0.12, z, 0.5), piece(tube(0.155, 0.155, 0.24), BRASS, x, -0.28, z, 0.35, 0.4), piece(tube(0.17, 0.17, 0.04), BRASS, x, -0.41, z, 0.35, 0.4), piece(tube(0.11, 0.15, 0.03), '#7d251f', x, 0.44, z)];
-/** Lumps of food: every one a little different, spread over a round of `r`, `y` high. `n`, colour, size, and how flat. */
+/** Lumps of food: every one a little different, spread over a round of `r`, `y` high. `n`, colour, size, and how flat. All of one colour are one piece. */
 type Lump = [n: number, color: string, size: number, flat?: number];
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 export const lumps = (r: number, y: number, all: readonly Lump[], seed = 1) => {
-  const total = all.reduce((s, [n]) => s + n, 0); let k = 0;
-  return all.flatMap(([n, color, size, flat = 0.75], j) => Array.from({ length: n }, () => {
-    const i = (k++ * 7 + seed) % total, a = i * 2.4 + seed, d = r * Math.sqrt((i + 0.5) / total), g = new SphereGeometry(size, 7, 5).scale(1 + 0.3 * Math.sin(a * 3), flat, 1 + 0.3 * Math.cos(a * 5)), m = piece(g, color, d * Math.cos(a), y + size * flat * 0.25, d * Math.sin(a), 0.75);
-    m.rotation.set(0.35 * Math.sin(a * 2), a * 1.7 + j, 0.35 * Math.cos(a)); return m;
-  }));
+  const total = all.reduce((s, [n]) => s + n, 0); let k = 0, step = 7; while (gcd(step, total) !== 1) step++; // so that each has a place of its own
+  return all.map(([n, color, size, flat = 0.75], j) => piece(mergeGeometries(Array.from({ length: n }, () => {
+    const i = (k++ * step + seed) % total, a = i * 2.4 + seed, d = r * Math.sqrt((i + 0.5) / total), g = new SphereGeometry(size, 8, 6).scale(1 + 0.3 * Math.sin(a * 3), flat, 1 + 0.3 * Math.cos(a * 5));
+    return g.rotateZ(0.35 * Math.cos(a)).rotateY(a * 1.7 + j).rotateX(0.35 * Math.sin(a * 2)).translate(d * Math.cos(a), y + size * flat * 0.25, d * Math.sin(a));
+  }))!, color, 0, 0, 0, 0.75));
+};
+/** An ear of corn, kernel by kernel: `burnt` of ten are black. */
+const ear = (burnt: number) => {
+  const rows = 11, long = 17, kinds: BufferGeometry[][] = [[], [], []];
+  for (let i = 0; i < rows; i++) for (let j = 0; j < long; j++) { const a = ((i + (j % 2) * 0.12) / rows) * PI * 2, t = j / (long - 1), r = 0.17 * Math.sqrt(1 - Math.max(0, t - 0.35) ** 2 * 1.6), dark = (i * 37 + j * 53 + i * j * 11) % 10; kinds[dark < burnt ? 2 : dark < burnt + 3 ? 1 : 0].push(new SphereGeometry(0.052, 6, 4).scale(1, 0.72, 0.75).rotateY(-a).translate(r * Math.cos(a), (t - 0.5) * 1.05, r * Math.sin(a))); }
+  return group(piece(tube(0.1, 0.13, 1.1), '#d9b45c', 0, -0.01), ...kinds.map((g, k) => piece(mergeGeometries(g)!, ['#e0a93c', '#b87a24', '#3a2413'][k], 0, 0, 0, 0.55)));
 };
 /** What is in a pot of it: the colour of the broth, and what swims in it. */
 export const BROTH = {
-  stew: { wet: '#7a4a26', bits: [[5, '#6b3f26', 0.13], [4, '#c4702e', 0.09], [4, '#c9a866', 0.1], [4, '#7f8f45', 0.07]] }, chowder: { wet: '#d8c7a0', bits: [[5, '#e6ddc8', 0.12], [5, '#cfae62', 0.1], [9, '#d9a93a', 0.05], [4, '#8d9a56', 0.04]] },
+  stew: { wet: '#7a4a26', bits: [[5, '#6b3f26', 0.13], [4, '#c4702e', 0.09], [4, '#c9a866', 0.1], [4, '#7f8f45', 0.07]] }, chowder: { wet: '#d8c7a0', bits: [[5, '#dcc9a4', 0.1, 0.55], [5, '#c9a866', 0.09, 0.6], [10, '#d9a93a', 0.045], [5, '#8d9a56', 0.035]] },
   chili: { wet: '#7a2a18', bits: [[12, '#4f2318', 0.075], [6, '#5f3622', 0.1], [4, '#a5382a', 0.09]] }, beanSoup: { wet: '#a06a3c', bits: [[13, '#7a4526', 0.07], [4, '#c4702e', 0.09]] },
-  berryTea: { wet: '#5c1f30', bits: [[4, '#4a3f78', 0.06], [3, '#a8322d', 0.055]] }, cobbler: { wet: '#4a1f3c', bits: [[9, '#c99a58', 0.17, 0.5], [5, '#4a3f78', 0.07]] },
+  berryTea: { wet: '#5c1f30', bits: [[4, '#4a3f78', 0.06], [3, '#a8322d', 0.055]] }, cobbler: { wet: '#4a1f3c', bits: [[9, '#c99a58', 0.15, 0.45], [6, '#4a3f78', 0.06]] },
 } as const satisfies Record<string, { wet: string; bits: readonly Lump[] }>;
 /** A wooden bowl with this in it. */
 const bowl = (id: keyof typeof BROTH) => () => { const { wet, bits } = BROTH[id]; return group(piece(new LatheGeometry([[0, -0.34], [0.26, -0.34], [0.28, -0.3], [0.44, -0.14], [0.53, 0.08], [0.5, 0.09], [0.42, -0.1], [0.24, -0.26], [0, -0.27]].map(([x, y]) => new Vector2(x, y)), 34), '#8a6238', 0, 0, 0, 0.7), piece(tube(0.47, 0.44, 0.03), wet, 0, 0.015, 0, 0.35), ...lumps(0.4, 0.03, bits)); };
@@ -65,11 +73,11 @@ const BUILT = {
   bullbar: () => bolted('bullbar'), rambar: () => bolted('rambar'), hoodrack: () => bolted('hoodrack'), roofrack: () => bolted('roofrack'),
   beans: () => can(0.4, 1.05, '#7b3a2c', '#c9b98d'), soda: () => can(0.32, 1.15, '#4b6a72', '#c7c3b4'), can: () => group(piece(new CylinderGeometry(0.4, 0.4, 1.05, 28, 1, true), '#a3a19b', 0, 0, 0, 0.4, 0.3), piece(tube(0.404, 0.404, 0.7), '#7b3a2c'), piece(tube(0.37, 0.37, 0.02), '#2b2a28', 0, 0.5), piece(tube(0.38, 0.38, 0.03).rotateX(1.25), '#c2c0ba', 0, 0.86, -0.34, 0.35, 0.3)), beer: () => can(0.32, 1.15, '#b98b3a', '#ece2c6'),
   candy: () => group(piece(slab(1.3, 0.42, 0.14), '#6d3b2b'), piece(slab(0.7, 0.43, 0.15), '#c09a52'), piece(slab(0.1, 0.5, 0.05), '#8d5a45', -0.68), piece(slab(0.1, 0.5, 0.05), '#8d5a45', 0.68)),
-  chowder: bowl('chowder'), chili: bowl('chili'), beanSoup: bowl('beanSoup'), cobbler: bowl('cobbler'),
+  stew: bowl('stew'), chowder: bowl('chowder'), chili: bowl('chili'), beanSoup: bowl('beanSoup'), cobbler: bowl('cobbler'),
   berryTea: () => group(piece(new LatheGeometry([[0, -0.48], [0.36, -0.48], [0.4, -0.44], [0.41, 0.46], [0.43, 0.48], [0.4, 0.485], [0.375, 0.44], [0.365, -0.4], [0, -0.42]].map(([x, y]) => new Vector2(x, y)), 34), '#6f7a80', 0, 0, 0, 0.45, 0.25), piece(tube(0.372, 0.372, 0.02), BROTH.berryTea.wet, 0, 0.3, 0, 0.25), ...lumps(0.26, 0.31, BROTH.berryTea.bits), piece(new TorusGeometry(0.2, 0.035, 8, 22, PI).rotateZ(-PI / 2).scale(0.9, 1.25, 1), '#6f7a80', 0.4, 0.02, 0, 0.45, 0.25)),
   hash: () => plate(...lumps(0.33, -0.05, [[9, '#c99b45', 0.1, 0.8], [8, '#5f3622', 0.1, 0.8], [6, '#d8c08a', 0.055]]), ...lumps(0.16, 0.05, [[4, '#d3a64e', 0.09, 0.8], [3, '#6b3f26', 0.09, 0.8]], 4)), fishCakes: () => plate(cake(-0.2, 0.06), cake(0.2, 0.1), cake(0, -0.16, 0.05)),
   potatoes: () => plate(...[0, 1, 2, 3, 4].map((i) => { const a = i * 1.26 + 0.3, m = group(piece(new SphereGeometry(0.17, 16, 8, 0, PI * 2, 0, PI / 2).scale(1.3, 0.75, 0.95).rotateX(PI), '#8a5f30', 0, 0, 0, 0.85), piece(tube(0.165, 0.165, 0.012).scale(1.3, 1, 0.95), '#d8a245', 0, 0.004, 0, 0.7), piece(tube(0.12, 0.12, 0.012).scale(1.2, 1, 0.8), '#a8692a', 0.02, 0.008, 0.01, 0.8)); m.position.set(i ? 0.25 * Math.cos(a) : 0, i ? 0.03 : 0.09, i ? 0.25 * Math.sin(a) : 0); m.rotation.set(0.2 * Math.sin(a), -a, 0.15); return m; })),
-  roastCorn: () => group(...[-0.24, 0.24].flatMap((x, j) => { const cob = piece(new CapsuleGeometry(0.17, 0.95, 6, 20), '#cf9a34', x, 0.05 * j, 0, 0.6); return [turned(cob, 0, 0, 0.09 - j * 0.2), ...Array.from({ length: 13 }, (_, i) => { const a = i * 2.4 + j, m = piece(ball(0.045).scale(1, 1.2, 0.5), i % 3 ? '#4a2c14' : '#7a4a1e', x + 0.168 * Math.sin(a), (i / 13 - 0.5) * 0.95, 0.168 * Math.cos(a), 0.9); m.rotation.y = a; return m; })]; })),
+  roastCorn: () => ear(2),
   scorched: () => plate(...lumps(0.33, -0.05, [[9, '#4a2f1c', 0.11, 0.8], [6, '#2b1d14', 0.1, 0.8], [3, '#8a5a30', 0.08]])), burnt: () => plate(...lumps(0.3, -0.05, [[10, '#17120f', 0.11, 0.8], [5, '#2a211b', 0.09, 0.8]])),
   crackers: () => group(piece(slab(0.8, 1.15, 0.32), '#a8803f'), piece(slab(0.81, 0.4, 0.33), '#7a2f28', 0, 0.2), piece(tube(0.22, 0.22, 0.03).rotateX(Math.PI / 2), '#dbc28d', 0, -0.25, 0.17)),
   tomato: () => group(piece(ball(0.5).scale(1.08, 0.88, 1.08), '#a5382a', 0, 0, 0, 0.4), ...leaves(5, 0.2, '#5a6e3a', 0.4)),
@@ -90,7 +98,7 @@ const BUILT = {
   stones: () => group(...([[-0.36, -0.18, 0.08, 0.42, '#8d897f', 0.4], [0.34, -0.2, 0.14, 0.38, '#77736b', 1.3], [0, 0.24, 0, 0.36, '#9a958a', 2.2], [0.02, -0.26, 0.42, 0.24, '#6a665f', 0.9]] as const).map(([x, y, z, r, c, a]) => { const g = new SphereGeometry(r, 9, 6).scale(1.12, 0.74, 0.9).toNonIndexed(); g.computeVertexNormals(); return turned(piece(g, c, x, y, z, 0.95), a * 0.3, a, a * 0.2); })),
   pills: () => group(piece(tube(0.34, 0.34, 0.85), '#b8652c', 0, -0.1, 0, 0.3), piece(tube(0.345, 0.345, 0.45), '#d8d2c2', 0, -0.12), piece(tube(0.38, 0.38, 0.24), '#dedacd', 0, 0.44)),
 } satisfies Partial<Record<ItemId, () => Object3D>>;
-export const FILES = { raw: 'food/meat', branch: 'items/sticks', log: 'items/logs', fiber: 'items/fiber', bedroll: 'props/bedroll', jerky: 'food/jerky', carrot: 'food/carrot', potato: 'food/potato', cooked: 'food/steak', fish: 'food/trout', generator: 'props/generator', gas: 'items/fuel_can', gascan: 'items/fuel_can', grilled: 'food/pike', stew: 'food/stew', water: 'items/water_bottle', bandage: 'items/bandage_cloth', kit: 'items/medkit', plank: 'props/planks', nails: 'props/nuts_and_bolts', hammer: 'props/hammer' } satisfies Partial<Record<ItemId, string>>;
+export const FILES = { raw: 'food/meat', branch: 'items/sticks', log: 'items/logs', fiber: 'items/fiber', bedroll: 'props/bedroll', jerky: 'food/jerky', carrot: 'food/carrot', potato: 'food/potato', cooked: 'food/steak', fish: 'food/trout', generator: 'props/generator', gas: 'items/fuel_can', gascan: 'items/fuel_can', grilled: 'food/pike', water: 'items/water_bottle', bandage: 'items/bandage_cloth', kit: 'items/medkit', plank: 'props/planks', nails: 'props/nuts_and_bolts', hammer: 'props/hammer' } satisfies Partial<Record<ItemId, string>>;
 /** Anything you can carry that has no picture stops the build here. */
 const NONE: Record<Exclude<ItemId, HeldId | ModId | keyof typeof BUILT | keyof typeof FILES>, never> = {}; void NONE;
 
@@ -106,7 +114,6 @@ const lying = (n: number, one: () => Object3D, long: number, size: number, gap: 
 const HELD: Partial<Record<ItemId, (things: Things) => Object3D>> = {
   rounds: () => lying(3, () => group(...round(0, 0)), 0.9, 0.03, 0.013), shells: () => lying(2, () => group(...shell(0, 0)), 0.89, 0.068, 0.024),
   nails: () => group(...Array.from({ length: 7 }, (_, i) => { const g = group(piece(tube(0.0017, 0.0017, 0.07), STEEL, 0, 0, 0, 0.4, 0.4), piece(tube(0.0044, 0.0044, 0.0014), STEEL, 0, 0.035, 0, 0.4, 0.4), piece(tube(0.0017, 0.0002, 0.005), STEEL, 0, -0.0375, 0, 0.4, 0.4)); g.rotation.set(0, 0, PI / 2 + (i % 3 - 1) * 0.06); const o = group(g); o.rotation.y = 0.6 + ((i * 37) % 11 - 5) * 0.13 + (i % 2 ? PI : 0); o.position.set(((i * 13) % 7 - 3) * 0.002, 0.003 * (i % 3), (i - 3) * 0.0055); return o; })),
-  stew: (things) => { const dish = things.get('stew')!.clone(); dish.scale.multiplyScalar(0.52); dish.position.y = 0.036; return group(piece(new LatheGeometry([[0, 0], [0.036, 0], [0.04, 0.006], [0.062, 0.026], [0.074, 0.056], [0.07, 0.057], [0.058, 0.03], [0.036, 0.012], [0, 0.01]].map(([x, y]) => new Vector2(x, y)), 30), '#8a6238', 0, 0, 0, 0.7), dish); },
   /** Cooked over a fire: on a stick, and brown. */
   grilled: (things) => { const fish = things.get('grilled')!.clone(); fish.traverse((m) => { if (m instanceof Mesh) { const skin = (m.material as MeshStandardMaterial).clone(); skin.color.multiply(new Color('#ffc185').multiplyScalar(1.9)); skin.roughness = 0.6; m.material = skin; } }); const o = group(fish); fish.position.y = -0.1; o.rotation.z = PI / 2; o.scale.setScalar(0.34); o.position.y = 0.06; return group(o, piece(tube(0.0045, 0.0055, 0.46), '#7a5a3a', 0, -0.03, 0, 0.95)); },
   crackers: () => { const o = BUILT.crackers(); o.scale.set(0.72, 1, 0.95); return group(o); },

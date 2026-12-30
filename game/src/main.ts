@@ -14,7 +14,7 @@ import { createCamping } from './camp/campingView';
 import { createBedrolls } from './camp/bedrollView';
 import { VARIANTS } from './land/plants/species';
 import { boil } from './camp/cooking';
-import { createCooking, type Hob } from './camp/cookingView';
+import { ROUND, createCooking, type Hob } from './camp/cookingView';
 import { GOODS, RECIPES as DISHES, cardIn, dishAt, goodOf, goodText, portions, putOn, recipesOf, stageAt, takeOff as offIt, type Dish, type RecipeId as MealId } from './camp/recipes';
 import { createPan } from './hud/pan';
 import { createCookPage, createHalves } from './menu/cooking';
@@ -943,7 +943,7 @@ async function main() {
   const heat = (d: { x: number; z: number }): { until: number; on: Fire | Placed | Camp } | null => { const near = (f: { x: number; z: number }) => Math.hypot(f.x - d.x, f.z - d.z) < 0.6, f = [...fires, ...stoves()].find(near); if (f) return { until: f.until, on: f }; const c = CAMPS.find(near); return c ? { until: lit.get(c) ?? 0, on: c } : null; };
   /** What it stands on there: a stove or a barrel has a top, and a camp has its own pot or pan over the fire. */
   const hobOf = (d: Dish): Hob => { const f = heat(d)?.on; if (f && 'id' in f) return f.id === 'stove' ? { top: 0.708, grate: false, out: 0.11, side: -0.13, yaw: f.yaw } : { top: 0.857, grate: true, out: 0, yaw: f.yaw }; if (f && 'parts' in f) return { top: null, grate: false, out: 0, yaw: f.yaw, has: f.parts.some((p) => p.what === 'cooking_tripod') ? 'pot' : 'fire' }; return { top: null, grate: false, out: 0, yaw: ((d.x * 7 + d.z * 3) % 6) }; };
-  const dished = () => cooking.show(dishes, hobOf), hot = (d: Dish) => (heat(d)?.until ?? 0) > land.clock.hours; dished();
+  const dished = () => { cooking.show(dishes, hobOf); camps.low(dishes.map((d) => { const { top, grate } = hobOf(d); return { x: d.x, z: d.z, tall: top === null ? (DISHES[d.id].where === 'pot' ? 0.72 : 0.4) : grate ? 0.62 : 1 }; })); }, hot = (d: Dish) => (heat(d)?.until ?? 0) > land.clock.hours; dished();
   /** They cook while the fire burns. Whatever stood on a fire that is gone comes back to you. */
   const dishing = (dt: number) => {
     for (const d of [...dishes]) {
@@ -982,8 +982,8 @@ async function main() {
   };
   /** Fires burn, light what is near, and are heard; and somebody walks into a string. */
   const campingOut = (dt: number) => {
-    const now = land.clock.hours, burning = [...fires.filter((f) => burns(f, now)), ...stoves().filter((f) => burns(f, now)).map((f) => (f.id === 'barrel' ? { x: f.x, y: f.y + 0.4, z: f.z } : { x: f.x + Math.sin(f.yaw) * 1.05, y: f.y + 0.05, z: f.z + Math.cos(f.yaw) * 1.05 })), ...[...lit.keys()].map((c) => ({ x: c.x, y: valley.heightAt(c.x, c.z), z: c.z }))];
-    burning_ = burning; cooking.see(renderer.toneMappingExposure); camping.update(dt, now, [...burning, ...workLight(), ...streetLights()], player); running(dt); camps.see(renderer.toneMappingExposure); for (const b of beacons) b.see(renderer.toneMappingExposure); if (!playing() && !live.on) return; dishing(dt); { const d = dishes.length ? dishes.reduce((a, b) => (Math.hypot(a.x - player.x, a.z - player.z) <= Math.hypot(b.x - player.x, b.z - player.z) ? a : b)) : null; pan.show(d && !down && !asleep && !live.on && Math.hypot(d.x - player.x, d.z - player.z) < 14 ? d : null, !!d && hot(d)); }
+    const now = land.clock.hours, burning = [...fires.filter((f) => burns(f, now)), ...stoves().filter((f) => burns(f, now)).map((f) => (f.id === 'barrel' ? { x: f.x, y: f.y + 0.4, z: f.z } : { x: f.x + Math.sin(f.yaw) * 0.6, y: f.y + 0.4, z: f.z + Math.cos(f.yaw) * 0.6, out: 0.65 })), ...[...lit.keys()].map((c) => ({ x: c.x, y: valley.heightAt(c.x, c.z), z: c.z }))];
+    burning_ = burning; cooking.see(renderer.toneMappingExposure); camping.update(dt, now, [...burning, ...workLight(), ...streetLights()], player); running(dt); camps.see(renderer.toneMappingExposure); for (const b of beacons) b.see(renderer.toneMappingExposure); if (!playing() && !live.on) return; dishing(dt); { const d = dishes.length ? dishes.reduce((a, b) => (Math.hypot(a.x - player.x, a.z - player.z) <= Math.hypot(b.x - player.x, b.z - player.z) ? a : b)) : null; const far = d ? Math.hypot(d.x - player.x, d.z - player.z) : 99, wants = d && !using.now && (far < 3.5 || (far < 14 && hot(d) && !['raw', 'nearly'].includes(stageAt(d.id, d.secs)))); pan.show(wants && !down && !asleep && !live.on ? d : null, !!d && hot(d)); }
     if ((snap_ -= dt) <= 0) { snap_ = 0.06 + Math.random() * 0.35; const d = Math.min(...burning.map((f) => Math.hypot(f.x - player.x, f.z - player.z))); if (d < 14) sounds.crackle(0.35 * (1 - d / 14) ** 2); }
     if (rolls.some((r) => r.cans)) for (const k of horde.all) { if (!k.here || k.mind.state === 'dead') continue; const r = trips.step(k, k.walker, rolls), d = Math.hypot(k.walker.x - player.x, k.walker.z - player.z); if (r) { camping.rattle(r); if (d < 60) { sounds.rattle(0.9 * (1 - d / 60)); if (!down && !asleep) say2('The cans rattle'); } } }
   };
@@ -1312,10 +1312,10 @@ async function main() {
     const got = one ? one.holds! : inIt(place_!), left = got.map((s) => ({ ...s, n: pack.add(s) })).filter((s) => s.n > 0); // what does not fit stays on the body
     if (one) one.holds = left.length ? left : null; else { looked.set(called(place_!), left); unlid(place_); }
     sounds.scuff(); did('search');
-    if (card) return say2(`Found: a recipe card, ${DISHES[card].name}${got.length && !(left.length === got.length && left.every((s, i) => s.n === got[i].n)) ? `, ${got.map(told).join(', ')}` : ''}. It is on the Crafting tab, under Cooking`);
+    if (card) return say2(`Found: a recipe for ${DISHES[card].name.toLowerCase()}${got.length && !(left.length === got.length && left.every((s, i) => s.n === got[i].n)) ? `, ${got.map(told).join(', ')}` : ''}. Your recipes are on the Crafting tab`);
     say2(!got.length ? (one ? 'Nothing on this one' : 'Nothing left here') : left.length === got.length && left.every((s, i) => s.n === got[i].n) ? 'Your pack is full' : `Found: ${got.map(told).join(', ')}`);
   };
-  const patched = () => { if (remedy && pack.take(remedy)) { if (remedy === 'pills' || remedy === 'kit') needs.sick = 0; health = Math.min(100, health + (item(remedy).heals ?? 0)); needs.take(item(remedy)); const good = goodOf(remedy); if (good) needs.good(good); const rest = leaves(remedy), all = !rest || take([{ id: rest, n: 1 }]); say2(`${!eaten(remedy) ? 'Used' : ITEMS[remedy].kind === 'water' ? 'Drank' : 'Ate'}: ${ITEMS[remedy].name}${good ? `. ${goodText({ buff: good })}` : ''}${all ? '' : '. The empty can is at your feet'}`); } remedy = null; };
+  const patched = () => { if (remedy && pack.take(remedy)) { if (remedy === 'pills' || remedy === 'kit') needs.sick = 0; health = Math.min(100, health + (item(remedy).heals ?? 0)); needs.take(item(remedy)); const good = goodOf(remedy); if (good) needs.good(good); const rest = leaves(remedy), all = !rest || take([{ id: rest, n: 1 }]); say2(`${!eaten(remedy) ? 'Used' : (item(remedy).wets ?? 0) > (item(remedy).feeds ?? 0) ? 'Drank' : 'Ate'}: ${ITEMS[remedy].name}${good ? `. ${goodText({ buff: good })}` : ''}${all ? '' : '. The empty can is at your feet'}`); } remedy = null; };
   /** Picked in your pack: back in the game, and it is in your hands. */
   const useOne = ({ id }: Stack): string => {
     const it = item(id), blade = pack.blades().find((b) => b === id);
@@ -1917,7 +1917,7 @@ async function main() {
   halves = createHalves($('craft'), [{ id: 'hand', name: 'By hand', fill: handPage }, { id: 'cook', name: 'Cooking', fill: (root) => createCookPage(root, thumbs, () => {
     const mine = fireBy([...fires, ...stoves()], player), camp = campAt('campfire', player), now = land.clock.hours, lit_ = mine && burns(mine, now) ? mine : null, at = lit_ ?? (camp && { x: camp.x, y: valley.heightAt(camp.x, camp.z), z: camp.z }), there = dishAt(dishes, at), name = lit_ && 'id' in lit_ ? furn((lit_ as unknown as Placed).id).name.toLowerCase() : 'campfire';
     return { pack, known: recipes_, fire: at && name, busy: there && DISHES[there.id].name, cook: (id, n) => {
-      const spot = at && !lit_ && camp ? (() => { const p = camp.parts.find((q) => q.what === (DISHES[id].where === 'pot' ? 'cooking_pot' : 'frying_pan') && Math.hypot(q.x, q.z) < 0.3), s = p && inCamp(camp, p.x, p.z); return { ...at, ...(s ?? {}) }; })() : at, d = spot && putOn(spot, id, n, pack); if (!d) return 'Something is missing';
+      const spot = at && !lit_ && camp ? (() => { const p = camp.parts.find((q) => q.what === (DISHES[id].where === 'pot' ? 'cooking_pot' : 'frying_pan') && Math.hypot(q.x, q.z) < 0.3), s = p && inCamp(camp, p.x, p.z), w = p && p.what === 'frying_pan' ? camp.yaw + p.yaw : null; return { ...at, ...(s ?? {}), ...(s && w !== null ? { x: s.x + ROUND * Math.cos(w), z: s.z - ROUND * Math.sin(w) } : {}) }; })() : at, d = spot && putOn(spot, id, n, pack); if (!d) return 'Something is missing';
       if (!lit_ && camp) { lit.set(camp, Math.max(lit.get(camp) ?? 0, now + 1)); camps.burn(camp, true); } dishes.push(d); dished(); letGo(); enter(); say2(`${DISHES[id].name} is on the ${name}. Take it off when it is done`); return '';
     } };
   }) }]);

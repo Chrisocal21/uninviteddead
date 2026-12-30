@@ -3,6 +3,7 @@ import { GOODS, MOST, PARTS, PART_NAMES, RECIPES, RECIPE_IDS, burnsAt, cardIn, d
 import { Needs, STRONG, WARM } from '../src/life/needs';
 import { Pack, item, type ItemId } from '../src/loot/loot';
 import { worth } from '../src/menu/cooking';
+import { mulberry32 } from '../src/land/util/rng';
 import { MEALS } from '../src/player/meal';
 import { restore } from '../src/save/save';
 
@@ -46,9 +47,9 @@ describe('what a meal does for you', () => {
 });
 describe('recipe cards', () => {
   it('turn up in kitchens, sooner the longer you found none, and never twice', () => {
-    const known = new Set<RecipeId>(knownAtFirst()); let kitchens = 0, dry = 0;
-    while (known.size < RECIPE_IDS.length && kitchens < 200) { kitchens++; const card = cardIn(known, dry, Math.random); if (card) { expect(known.has(card)).toBe(false); known.add(card); dry = 0; } else dry++; }
-    expect(known.size).toBe(12); expect(kitchens).toBeLessThan(40); expect(cardIn(known, 99, () => 0)).toBeNull(); expect(cardIn(new Set(knownAtFirst()), 5, () => 0.99)).toBeTruthy();
+    const known = new Set<RecipeId>(knownAtFirst()); const rnd = mulberry32(12); let kitchens = 0, dry = 0;
+    while (known.size < RECIPE_IDS.length && kitchens < 200) { kitchens++; const card = cardIn(known, dry, rnd); if (card) { expect(known.has(card)).toBe(false); known.add(card); dry = 0; } else dry++; }
+    expect(known.size).toBe(12); expect(kitchens).toBeLessThan(40); expect(cardIn(known, 99, () => 0)).toBeNull(); expect(cardIn(new Set(knownAtFirst()), 9, () => 0.99)).toBeTruthy();
   });
 });
 describe('in a save', () => {

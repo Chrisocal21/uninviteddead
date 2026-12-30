@@ -32,5 +32,9 @@ export function createFlames() {
   m.colorNode = mix(color, vec3(1, 0.42, 0.08), spark).mul(dim) as unknown as Node<'vec3'>;
   m.opacityNode = mix(smoothstep(0.03, 0.4, heat).mul(smoothstep(1, 0.7, v)).mul(0.94), life.oneMinus(), spark);
   const g = geometry();
-  return { one: () => { const f = new Mesh(g, m); f.name = 'flames'; return f; }, /** Fire keeps its color, however far your eyes have opened for the dark. */ see(exposure: number) { dim.value = Math.min(1.25, 3 / exposure); } };
+  const all: Mesh[] = [], at = new Vector3();
+  return { one: () => { const f = new Mesh(g, m); f.name = 'flames'; all.push(f); return f; },
+    /** Under something that cooks they stay low, and under nothing they stand up again. */
+    low(under: readonly { x: number; z: number; tall: number }[]) { for (const f of all) { if (!f.parent) continue; f.getWorldPosition(at); const d = under.find((u) => Math.hypot(u.x - at.x, u.z - at.z) < 0.6); f.scale.y = f.scale.x * (d ? d.tall : 1); } },
+    /** Fire keeps its color, however far your eyes have opened for the dark. */ see(exposure: number) { dim.value = Math.min(1.25, 3 / exposure); } };
 }

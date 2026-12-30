@@ -95,7 +95,7 @@ export function dishesOf(kept: unknown): Dish[] {
 
 /** Recipe cards lie about in kitchens. `rnd`: 0 to 1, twice. The one you find, or null. Every kitchen without one makes the next likelier. */
 export const cardIn = (known: ReadonlySet<RecipeId>, looked: number, rnd: () => number): RecipeId | null => {
-  const left = RECIPE_IDS.filter((r) => !known.has(r)); return left.length && rnd() < 0.3 + 0.15 * looked ? left[Math.min(left.length - 1, Math.floor(rnd() * left.length))] : null;
+  const left = RECIPE_IDS.filter((r) => !known.has(r)); return left.length && rnd() < 0.18 + 0.1 * looked ? left[Math.min(left.length - 1, Math.floor(rnd() * left.length))] : null;
 };
 export const knownAtFirst = (): RecipeId[] => RECIPE_IDS.filter((r) => RECIPES[r].known);
 /** The ones you know, from a save. The first ones are always among them. */
