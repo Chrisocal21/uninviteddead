@@ -7,15 +7,17 @@ import { GUN_IDS, MELEE_IDS, YOURS, type GunId, type MeleeId } from '../gun/rule
 /** `gun`: a long gun. It takes up a place, and it is found where somebody kept one, never by chance among the rest (`GUNS_IN`). */
 /** `mod`: goes on one of your weapons (`gun/parts.ts`). It goes in the side pockets, so it takes up no place. */
 export type Kind = 'build' | 'makings' | 'gear' | 'crop' | 'meat' | 'seeds' | 'ammo' | 'food' | 'water' | 'medic' | 'clothes' | 'melee' | 'handgun' | 'gun' | 'tool' | 'part' | 'mod';
-type Item = { name: string; kind: Kind; /** What one weighs (lb), if not what its kind does. */ lb?: number; /** How many turn up at once. */ few?: [number, number]; /** How much health it gives back. */ heals?: number; /** How much food and water it gives back, out of 100. */ feeds?: number; wets?: number };
+type Item = { name: string; kind: Kind; /** Goes bad after this many game hours (`spoil.ts`). Without it, it never does. */ keeps?: number; /** Eating it makes you sick for this many game hours. */ ills?: number; /** What one weighs (lb), if not what its kind does. */ lb?: number; /** How many turn up at once. */ few?: [number, number]; /** How much health it gives back. */ heals?: number; /** How much food and water it gives back, out of 100. */ feeds?: number; wets?: number };
 export const ITEMS = {
   rounds: { name: 'Pistol rounds', kind: 'ammo', few: [3, 8] }, shells: { name: 'Shotgun shells', kind: 'ammo', few: [2, 4] },
   beans: { name: 'Can of beans', kind: 'food', feeds: 35 }, jerky: { name: 'Jerky', kind: 'food', feeds: 20 }, candy: { name: 'Candy bar', kind: 'food', feeds: 10 }, crackers: { name: 'Crackers', kind: 'food', feeds: 15 },
-  corn: { name: 'Corn', kind: 'crop', feeds: 16 }, carrot: { name: 'Carrot', kind: 'crop', feeds: 9 }, potato: { name: 'Potato', kind: 'crop', feeds: 14 }, tomato: { name: 'Tomato', kind: 'crop', feeds: 9, wets: 6 }, onion: { name: 'Onion', kind: 'crop', feeds: 6 }, lettuce: { name: 'Lettuce', kind: 'crop', feeds: 6, wets: 5 }, strawberry: { name: 'Strawberries', kind: 'crop', feeds: 9, wets: 7 },
-  raw: { name: 'Raw meat', kind: 'meat' }, cooked: { name: 'Cooked meat', kind: 'meat', feeds: 45 },
-  berries: { name: 'Wild berries', kind: 'crop', feeds: 5, wets: 4, lb: 0.2 }, fish: { name: 'Rainbow trout', kind: 'meat', lb: 2 }, grilled: { name: 'Grilled trout', kind: 'meat', feeds: 35, lb: 2 }, stew: { name: 'Stew', kind: 'meat', feeds: 70, wets: 25, lb: 2 },
-  potatoes: { name: 'Pan potatoes', kind: 'meat', feeds: 36, lb: 1 }, roastCorn: { name: 'Roasted corn', kind: 'meat', feeds: 38, lb: 1 }, berryTea: { name: 'Hot berry tea', kind: 'meat', feeds: 12, wets: 55, lb: 1 }, hash: { name: 'Meat and potato hash', kind: 'meat', feeds: 75, lb: 2 }, chowder: { name: 'River chowder', kind: 'meat', feeds: 78, wets: 28, lb: 2 },
-  chili: { name: 'Bean chili', kind: 'meat', feeds: 95, wets: 10, lb: 2 }, beanSoup: { name: 'Bean soup', kind: 'meat', feeds: 58, wets: 30, lb: 2 }, fishCakes: { name: 'Fish cakes', kind: 'meat', feeds: 66, lb: 1.5 }, cobbler: { name: 'Berry cobbler', kind: 'meat', feeds: 48, wets: 8, lb: 1.5 }, scorched: { name: 'Scorched food', kind: 'meat', feeds: 25, lb: 1 }, burnt: { name: 'Burnt food', kind: 'meat', feeds: 6, lb: 1 },
+  corn: { name: 'Corn', kind: 'crop', feeds: 16, keeps: 120 }, carrot: { name: 'Carrot', kind: 'crop', feeds: 9 }, potato: { name: 'Potato', kind: 'crop', feeds: 14 }, tomato: { name: 'Tomato', kind: 'crop', feeds: 9, wets: 6, keeps: 96 }, onion: { name: 'Onion', kind: 'crop', feeds: 6 }, lettuce: { name: 'Lettuce', kind: 'crop', feeds: 6, wets: 5, keeps: 72 }, strawberry: { name: 'Strawberries', kind: 'crop', feeds: 9, wets: 7, keeps: 48 },
+  raw: { name: 'Raw meat', kind: 'meat', keeps: 48 }, cooked: { name: 'Cooked meat', kind: 'meat', feeds: 45, keeps: 72 },
+  berries: { name: 'Wild berries', kind: 'crop', feeds: 5, wets: 4, lb: 0.2, keeps: 48 },
+  huckle: { name: 'Red huckleberries', kind: 'crop', feeds: 5, wets: 4, lb: 0.2, keeps: 48 }, baneberry: { name: 'Baneberries', kind: 'crop', feeds: 1, lb: 0.2, keeps: 96, ills: 8 }, bait: { name: 'Poisoned bait', kind: 'gear', lb: 6, keeps: 72 }, oyster: { name: 'Oyster mushrooms', kind: 'crop', lb: 0.3, keeps: 48 }, nettle: { name: 'Stinging nettles', kind: 'crop', lb: 0.2, keeps: 48 }, cattail: { name: 'Cattail roots', kind: 'crop', lb: 0.5, keeps: 120 },
+  nettleSoup: { name: 'Nettle soup', kind: 'meat', feeds: 42, wets: 30, lb: 2, keeps: 72 }, mushrooms: { name: 'Mushrooms and onions', kind: 'meat', feeds: 40, lb: 1, keeps: 72 }, cattailCakes: { name: 'Cattail cakes', kind: 'meat', feeds: 48, lb: 1, keeps: 72 }, venison: { name: 'Venison with huckleberries', kind: 'meat', feeds: 82, wets: 6, lb: 2, keeps: 72 }, plankFish: { name: 'Cedar plank trout', kind: 'meat', feeds: 62, lb: 2, keeps: 72 }, fish: { name: 'Rainbow trout', kind: 'meat', lb: 2, keeps: 48 }, grilled: { name: 'Grilled trout', kind: 'meat', feeds: 35, lb: 2, keeps: 72 }, stew: { name: 'Stew', kind: 'meat', feeds: 70, wets: 25, lb: 2, keeps: 72 },
+  potatoes: { name: 'Pan potatoes', kind: 'meat', feeds: 36, lb: 1, keeps: 72 }, roastCorn: { name: 'Roasted corn', kind: 'meat', feeds: 38, lb: 1, keeps: 72 }, berryTea: { name: 'Hot berry tea', kind: 'meat', feeds: 12, wets: 55, lb: 1 }, hash: { name: 'Meat and potato hash', kind: 'meat', feeds: 75, lb: 2, keeps: 72 }, chowder: { name: 'River chowder', kind: 'meat', feeds: 78, wets: 28, lb: 2, keeps: 72 },
+  chili: { name: 'Bean chili', kind: 'meat', feeds: 95, wets: 10, lb: 2, keeps: 72 }, beanSoup: { name: 'Bean soup', kind: 'meat', feeds: 58, wets: 30, lb: 2, keeps: 72 }, fishCakes: { name: 'Fish cakes', kind: 'meat', feeds: 66, lb: 1.5, keeps: 72 }, cobbler: { name: 'Berry cobbler', kind: 'meat', feeds: 48, wets: 8, lb: 1.5, keeps: 72 }, scorched: { name: 'Scorched food', kind: 'meat', feeds: 25, lb: 1 }, burnt: { name: 'Burnt food', kind: 'meat', feeds: 6, lb: 1 },
   generator: { name: 'Generator', kind: 'gear', lb: 50 }, gas: { name: 'Can of gas', kind: 'gear', lb: 18 }, gascan: { name: 'Empty gas can', kind: 'gear', lb: 3 },
   rod: { name: 'Fishing rod', kind: 'gear', lb: 1.5 }, log: { name: 'Logs', kind: 'makings', lb: 15 }, bottle: { name: 'Empty bottles', kind: 'makings', lb: 0.1 }, river: { name: 'River water', kind: 'makings', lb: 1 },
   branch: { name: 'Branches', kind: 'makings' }, fiber: { name: 'Plant fiber', kind: 'makings', lb: 0.4 }, can: { name: 'Empty cans', kind: 'makings', lb: 0.1 }, bedroll: { name: 'Bedroll', kind: 'gear' },
@@ -43,7 +45,7 @@ export const seedOf = (c: CropId) => `${c}Seed` as const;
 export const eaten = (id: ItemId) => !!(item(id).feeds || item(id).wets);
 /** What is left in your hand when it is finished. */
 export const leaves = (id: ItemId): ItemId | null => (id === 'beans' || id === 'soda' || id === 'beer' ? 'can' : id === 'water' ? 'bottle' : null);
-export type Stack = { id: ItemId; n: number };
+export type Stack = { id: ItemId; n: number; /** The game hour this goes bad (`spoil.ts`). */ by?: number };
 
 /** How likely each kind is against the others, once there is anything at all. */
 const USUAL: Record<Kind, number> = { build: 1.1, makings: 0, gear: 0, crop: 0, meat: 0, seeds: 6, ammo: 24, food: 23, water: 15, medic: 11, clothes: 21, melee: 4, handgun: 2, gun: 0, tool: 1.5, part: 0, mod: 0 };
@@ -132,10 +134,10 @@ export class Pack {
   /** No place is left. */
   get full(): boolean { return placesIn(this.stacks) >= this.places; }
   /** Puts in what fits. How many did not. */
-  add({ id, n }: Stack): number {
+  add({ id, n, by }: Stack): number {
     const full = most(id);
-    for (const s of this.stacks) if (s.id === id) { const k = Math.min(n, full - s.n); s.n += k; n -= k; }
-    while (n > 0 && (pocketed(id) || !this.full)) { const k = Math.min(n, full); this.stacks.push({ id, n: k }); n -= k; }
+    for (const s of this.stacks) if (s.id === id) { const k = Math.min(n, full - s.n); if (k > 0 && by !== undefined) s.by = s.by === undefined ? by : (s.by * s.n + by * k) / (s.n + k); s.n += k; n -= k; }
+    while (n > 0 && (pocketed(id) || !this.full)) { const k = Math.min(n, full); this.stacks.push({ id, n: k, ...(by !== undefined ? { by } : {}) }); n -= k; }
     return n;
   }
   /** How many more of this would fit. */
@@ -178,7 +180,7 @@ export class Pack {
 /** Hands over what is in one place, all of it or just one, as far as it fits. How many went. */
 export function hand(from: Pack, to: Pack, at: number, all = true): number {
   const s = from.stacks[at]; if (!s) return 0;
-  const n = all ? s.n : 1, went = n - to.add({ id: s.id, n }); s.n -= went; if (!s.n) from.stacks.splice(at, 1);
+  const n = all ? s.n : 1, went = n - to.add({ id: s.id, n, by: s.by }); s.n -= went; if (!s.n) from.stacks.splice(at, 1);
   return went;
 }
 export const told = (s: Stack) => (s.n > 1 ? `${ITEMS[s.id].name} x${s.n}` : ITEMS[s.id].name);

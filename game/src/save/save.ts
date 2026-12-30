@@ -51,7 +51,7 @@ const bag = (v: unknown): Loose => (v && typeof v === 'object' && !Array.isArray
 const num = (v: unknown, or: number, lo: number, hi: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : or);
 const has = <T extends object>(o: T, k: unknown): k is keyof T => typeof k === 'string' && Object.hasOwn(o, k);
 const spot = (v: unknown): Spot | null => { const { x, z, yaw } = bag(v); return [x, z].every((n) => typeof n === 'number' && Math.abs(n) < HALF) ? { x: x as number, z: z as number, yaw: num(yaw, 0, -1e6, 1e6) } : null; };
-const stacks = (v: unknown): Stack[] => list(v).flatMap((s) => { const { id, n } = bag(s), k = Math.floor(num(n, 0, 0, 999)); return has(ITEMS, id) && k > 0 ? [{ id: id as ItemId, n: k }] : []; });
+const stacks = (v: unknown): Stack[] => list(v).flatMap((s) => { const { id, n, by } = bag(s), k = Math.floor(num(n, 0, 0, 999)); return has(ITEMS, id) && k > 0 ? [{ id: id as ItemId, n: k, ...(typeof by === 'number' && Number.isFinite(by) ? { by } : {}) }] : []; });
 
 /** The El Cajons as a new game has them. */
 export const newCars = (place: PlaceId = 'concrete'): Car[] => { if (place !== 'concrete') return []; const loads = firstLoads(), boxes = firstBoxes(), parts = firstParts(); return PARKED.map((p, i) => ({ ...p, bed: loads[i], box: boxes[i], wired: false, parts: parts[i], roof: [], hood: null })); };
