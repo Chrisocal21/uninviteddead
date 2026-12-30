@@ -6,11 +6,11 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 30, 2026, 12:18 PM
+**Last update:** Dec 30, 2026, 12:45 PM
 
 - **Step:** 7
-- **Doing:** Playing the game from the title like Chris will, and fixing what is wrong
-- **Next:** The checklist of step 7: first hour, taking over a house, a day, a night
+- **Doing:** Playing a new game from the title, day 2 of it, and fixing what is wrong. The nine fixes are being tested
+- **Next:** Put the fixes live, then the pump shotgun, then a whole ordinary day in the game
 - **The live game:** cooking, the sawed-off, the rounder menus
 - **Stuck or broken:** Nothing
 - **Waiting on Chris:** nothing
@@ -19,17 +19,17 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 All of them, with captions: [docs/pictures](pictures/README.md).
 
+![Four in the morning. The front door and two windows of the first house are nailed shut, and the walls show where the shooting went.](pictures/2026-12-30/1245-boarded-up.jpg)
+
+*12:45 PM, step 7: Four in the morning. The front door and two windows of the first house are nailed shut, and the walls show where the shooting went.*
+
+![The first night of a new game: one of the dead on the path, seen through the open front door.](pictures/2026-12-30/1236-at-the-door.jpg)
+
+*12:36 PM, step 7: The first night of a new game: one of the dead on the path, seen through the open front door.*
+
 ![Built from the kit, with furniture you found and oil lamps.](pictures/2026-12-30/1217-house-by-lamplight.jpg)
 
 *12:17 PM, step extra: Built from the kit, with furniture you found and oil lamps.*
-
-![The same house in the meadow after dark. The lamps burn oil, and the door stands open.](pictures/2026-12-30/1217-house-at-night.jpg)
-
-*12:17 PM, step extra: The same house in the meadow after dark. The lamps burn oil, and the door stands open.*
-
-![Up close, on the road outside Concrete.](pictures/2026-12-30/1215-nora.jpg)
-
-*12:15 PM, step extra: Up close, on the road outside Concrete.*
 
 ## Today's steps
 
@@ -50,6 +50,7 @@ What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
 
 **Dec 30, 2026**
 
+- **12:45 PM** Played a new game from the title through the first night: searched and took over the first house, made a campfire, nailed boards, was woken twice, died and got the bag back. Nine faults found and fixed, not live yet: Wes stayed outside when the last door was boarded, bodies vanished before you could search them, several empty searches in a row, a log across the way stopped you like a wall, searching wanted you too close, and four small ones. The pump shotgun is finished and gets two small fixes first.
 - **12:18 PM** Pictures to show somebody are in: the dead on Main Street, Nora, a furnished house at night, the truck, deep woods, the bakery. And [Real Places](REAL_PLACES.md): eight places in the game next to a photo of the real one. The biggest difference: real riverbanks are full of leafy trees, ours are nearly all firs.
 - **12:07 PM** Three things went live: cooking with twelve recipes, the double barrel made over as a sawed-off, and rounder menus with one clear color for what is chosen. All 967 tests pass, and the game is as fast as before (68 to 84 fps on the small chip).
 - **11:37 AM** Cooking tried in the game: camp stew, chili, fish, potatoes, tea and oats, on a campfire, a stove and a barrel. Take it off in time or it burns. Recipe cards turn up in kitchens. Also found and fixed on the live game: after the first pause, words like G to search stayed hidden.
