@@ -24,9 +24,9 @@ const walk = (m: Companion, seconds: number, you: You, me: { x: number; z: numbe
 const still = (yaw = 0): You => ({ x: 0, z: 0, yaw, speed: 0, running: false, crouched: false, down: false });
 
 describe('where they keep to', () => {
-  it('has words for each, and an old save has them close by', () => {
+  it('has words for each, and an old save has them as they like', () => {
     for (const s of STANCES) expect([STANCE[s].say, STANCE[s].about, STANCE[s].told].every((t) => t.length > 5 && t.length < 60)).toBe(true);
-    expect(mate().stance).toBe('close'); expect(keptOf({ x: 1, z: 2 }, FIRST, 800).stance).toBeUndefined(); expect(keptOf({ x: 1, z: 2, stance: 'apart' }, FIRST, 800).stance).toBe('apart'); expect(keptOf({ x: 1, z: 2, stance: 'moon' }, FIRST, 800).stance).toBeUndefined();
+    expect(mate().stance).toBe('easy'); expect(keptOf({ x: 1, z: 2 }, FIRST, 800).stance).toBeUndefined(); expect(keptOf({ x: 1, z: 2, stance: 'apart' }, FIRST, 800).stance).toBe('apart'); expect(keptOf({ x: 1, z: 2, stance: 'moon' }, FIRST, 800).stance).toBeUndefined();
   });
   it('covers your back: behind you, facing away, and round you when you turn, never through you', () => {
     const m = mate({ stance: 'back' }), you = still(), me = { x: 0.5, z: -4 }, a = walk(m, 6, you, me); // you look along minus z, they start in front of you

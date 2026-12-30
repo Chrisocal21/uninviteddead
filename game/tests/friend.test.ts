@@ -4,7 +4,7 @@ import { Pack, hand } from '../src/loot/loot';
 import { Companion, DOOR, FIRST, THEIRS, UP, keptOf, toDoor, type Foe, type Kept, type Sense } from '../src/friend/companion';
 import { marker } from '../src/hud/rules';
 
-const mate = (k: Partial<Kept> = {}) => new Companion({ ...FIRST, met: true, order: 'follow', ...k });
+const mate = (k: Partial<Kept> = {}) => new Companion({ ...FIRST, met: true, order: 'follow', stance: 'close', ...k });
 const sense = (gap: number, s: Partial<Sense<Foe>> = {}, you: Partial<Sense<Foe>['you']> = {}): Sense<Foe> => ({ me: { x: 0, z: gap }, you: { x: 0, z: 0, yaw: 0, speed: 0, running: false, crouched: false, down: false, ...you }, foes: [], clear: () => true, ...s });
 const DT = 1 / 60;
 

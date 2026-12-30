@@ -1,9 +1,10 @@
 /** Where a companion keeps to while they come along: right by you, some way off as a lookout, or at your back. Pure rules, no drawing. */
 import type { Pt } from '../land/valley/types';
 
-export const STANCES = ['close', 'apart', 'back'] as const;
+export const STANCES = ['easy', 'close', 'apart', 'back'] as const;
 export type Stance = (typeof STANCES)[number];
 export const STANCE: Record<Stance, { say: string; about: string; told: string }> = {
+  easy: { say: 'Walk with me', about: 'Beside you or a few steps off, with their eyes open', told: 'walks with you and keeps their eyes open' },
   close: { say: 'Stay close', about: 'Right by you, wherever you go', told: 'stays close to you' },
   apart: { say: 'Keep a distance', about: 'Some steps off, on the lookout for both of you', told: 'keeps a distance and looks out for both of you' },
   back: { say: 'Cover my back', about: 'Behind you, watching the way you do not', told: 'has your back' },
@@ -34,7 +35,7 @@ export class Post {
   get stands() { return this.there && !this.walking; }
   reset() { this.way = this.spot = null; this.walking = this.trailing = this.there = false; this.stood = 0; }
   /** `free`: could they walk straight there and stand there? */
-  update(dt: number, stance: Exclude<Stance, 'close'>, me: Pt, you: You, free: (p: Pt) => boolean): Placed { this.look += dt; return stance === 'back' ? this.behind(dt, me, you, free) : this.apart(dt, me, you, free); }
+  update(dt: number, stance: 'apart' | 'back', me: Pt, you: You, free: (p: Pt) => boolean): Placed { this.look += dt; return stance === 'back' ? this.behind(dt, me, you, free) : this.apart(dt, me, you, free); }
 
   private behind(dt: number, me: Pt, you: You, free: (p: Pt) => boolean): Placed {
     this.way ??= you.yaw; const off = turn(this.way, you.yaw);

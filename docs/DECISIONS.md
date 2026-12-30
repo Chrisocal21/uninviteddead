@@ -37,6 +37,7 @@
 - **Building on the level of the best building games (Dec 30, 2026).** Clean, professional pieces that fit the world, many materials, and a menu that shows them.
 - **The companion is a helper with a head of their own (Dec 30, 2026).** They keep a distance and look out, cover you, fetch a kind of thing and never one certain item, and gather wood and fiber. Many options, but a page that is not cluttered.
 - **You can take most things apart, but not a whole house (Dec 30, 2026).** Furniture, props and what you placed give parts to build with.
+- **The companion is a person (Dec 30, 2026).** Smart and with a mind of their own, never a mummy that follows and stares, and nobody has to steer them with hand signals. They have feelings, they joke (dumb jokes are fine), and they are serious when it counts. See H.37 in the tracker.
 - **Bows (Dec 30, 2026).** A wooden bow you make yourself comes after the hunting rifle, as a quiet weapon. The recurve bow comes later, and is found. Plan in [WEAPONS.md](WEAPONS.md).
 - **World events (Dec 30, 2026).** Things happen on the map from time to time, such as supplies dropped from a helicopter. Crates of different kinds: food and water, first aid, ammo, weapons, other things. Some of what Deadside does may fit, but nothing is copied. Plan in [WORLD_EVENTS.md](WORLD_EVENTS.md).
 - **Four can play together (Dec 30, 2026).** Up to four players in one game, and four heroes. It comes after the daily life of one player. What a friend finds stays in the world they found it in. Plan in [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md).

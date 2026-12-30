@@ -11,7 +11,7 @@ export function sideOf(you: Pt & { yaw: number }, p: Pt): Side {
 const COUNT = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 export const many = (n: number) => COUNT[n] ?? 'A lot of them';
 /** How far from you they notice something for you (m): a lookout sees most. How near is close (m). */
-const SEES: Record<Stance, number> = { close: 14, back: 24, apart: 32 }, CLOSE = 7;
+const SEES: Record<Stance, number> = { easy: 26, close: 14, back: 24, apart: 32 }, CLOSE = 7;
 /** Between two calls, between two when it is urgent, and until the same one counts as news again (s). */
 const WAIT = 7, URGENT = 2.5, NEWS = 30;
 

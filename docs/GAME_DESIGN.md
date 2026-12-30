@@ -28,7 +28,7 @@ You watch them take the first turn. The nail turret starts. You planned for this
 
 **The feeling:** you are the host. It is your house, your rules, and your floor plan.
 
-**The tone rule:** the world is played straight. The signs are funny. The zombies are never a joke when you are in a hall with one.
+**The tone rule:** the world is played straight. The signs are funny. The zombies are never a joke when you are in a hall with one. Your companion may joke, dumb jokes too, but only when all is quiet (Chris, Dec 30, 2026).
 
 ## The loop
 
