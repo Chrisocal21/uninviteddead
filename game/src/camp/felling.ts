@@ -14,6 +14,13 @@ export function over(t: number): number {
 }
 /** Is somebody at `p` under a tree that came down from `at` towards `dir` (a unit)? `from`: how far along it that starts (m), below 0 behind the stump. */
 export const under = (at: Pt, dir: Pt, high: number, p: Pt, wide = 1.1, from = 0.4) => { const x = p.x - at.x, z = p.z - at.z, along = x * dir.x + z * dir.z; return along > from && along < high && Math.abs(x * dir.z - z * dir.x) < wide; };
+/** A tree that lies where it fell, in a save: where it stood, which way it went (rad), and what is still on it. */
+export type Trunk = Pt & { way: number; logs: number; branches: number };
+/** How many lie about at once. More, and the oldest is gone. */
+export const LYING = 3;
+export function trunksOf(v: unknown): Trunk[] {
+  return (Array.isArray(v) ? v : []).flatMap((t) => { const k = (t && typeof t === 'object' ? t : {}) as Record<string, unknown>, n = (a: string, lo: number, hi: number) => (typeof k[a] === 'number' && Number.isFinite(k[a]) ? Math.min(hi, Math.max(lo, k[a] as number)) : null), x = n('x', -800, 800), z = n('z', -800, 800), way = n('way', -7, 7), logs = n('logs', 0, 10), branches = n('branches', 0, 4); return x === null || z === null || way === null || !logs ? [] : [{ x, z, way, logs: Math.floor(logs), branches: Math.floor(branches ?? 0) }]; }).slice(-LYING);
+}
 const at = (p: Pt) => `${p.x.toFixed(1)},${p.z.toFixed(1)}`;
 /** What it is called in a save, among the places that have been picked. */
 export const treeKey = (p: Pt) => `tree:${at(p)}`, stumpKey = (p: Pt) => `stump:${at(p)}`;

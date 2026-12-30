@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { restore } from '../src/save/save';
 import { bears } from '../src/camp/berries';
 import { boil } from '../src/camp/cooking';
 import { RECIPE_IDS, canCraft, craft, lacks } from '../src/camp/craft';
 import { BufferGeometry, Mesh } from 'three/webgpu';
-import { FALLS, chops, felled, logsIn, over, stumpKey, treeKey, under } from '../src/camp/felling';
+import { FALLS, LYING, chops, felled, logsIn, over, stumpKey, treeKey, trunksOf, under } from '../src/camp/felling';
 import { createFelling, type Down } from '../src/camp/fellingView';
 import { DEEP, FAR, Line, NEAR, PULL, WAIT, castAt, tired } from '../src/life/fishing';
 import { CHAPTERS, GOALS, GOAL_IDS, doneOf, extraPlaces, forHordes, nextGoal, type GoalId } from '../src/life/goals';
@@ -38,6 +39,10 @@ describe('cutting down a tree', () => {
   it('comes down slowly at first, and lies still in the end', () => { expect(over(0)).toBe(0); expect(over(FALLS / 2)).toBeLessThan(0.3); expect(over(FALLS + 9)).toBe(1); let was = 0; for (let t = 0; t < FALLS; t += 0.1) { expect(over(t)).toBeGreaterThanOrEqual(was); was = over(t); } });
   it('lands on whoever is in its way', () => { const at = { x: 0, z: 0 }, dir = { x: 1, z: 0 }; expect(under(at, dir, 15, { x: 9, z: 0.5 })).toBe(true); expect(under(at, dir, 15, { x: 9, z: 3 })).toBe(false); expect(under(at, dir, 15, { x: -3, z: 0 })).toBe(false); expect(under(at, dir, 15, { x: 16, z: 0 })).toBe(false); });
   it('can be reached from behind the stump, where you stood to cut it', () => { const at = { x: 0, z: 0 }, dir = { x: 1, z: 0 }; expect(under(at, dir, 15, { x: -1.2, z: 0.2 }, 1.7, -1.6)).toBe(true); expect(under(at, dir, 15, { x: -2, z: 0 }, 1.7, -1.6)).toBe(false); expect(under(at, dir, 15, { x: -1.2, z: 0 })).toBe(false); });
+  it('still lies there after loading, with what is left on it, and no more of them than before', () => {
+    const t = { x: 3.2, z: -40.1, way: 1.2, logs: 4, branches: 0 }; expect(trunksOf([t, null, { ...t, logs: 0 }, { ...t, way: 'west' }, { ...t, logs: 99 }])).toEqual([t, { ...t, logs: 10 }]); expect(trunksOf(undefined)).toEqual([]); expect(trunksOf(Array.from({ length: 9 }, (_, i) => ({ ...t, x: i })))).toHaveLength(LYING);
+    const s = restore({ v: 1, hours: 30, home: { x: 1, z: 2, yaw: 0 }, fires: [], pack: [], trunks: [t] })!; expect(s.trunks).toEqual([t]); expect(restore({ v: 1, hours: 30, home: { x: 1, z: 2, yaw: 0 }, fires: [], pack: [] })!.trunks).toBeUndefined();
+  });
   it('is found again in a save', () => { const a = { x: -12.34, z: 5.06 }, b = { x: 3, z: 4 }, all = felled([treeKey(a), treeKey(b), stumpKey(b), 'wood:1.0,2.0', '4.0,5.0', 'tree:x']); expect(all).toEqual([{ x: -12.3, z: 5.1, clear: false }, { x: 3, z: 4, clear: true }]); });
 });
 describe('fishing', () => {

@@ -19,7 +19,7 @@ import { GOODS, RECIPES as DISHES, cardIn, dishAt, goodOf, goodText, portions, p
 import { createPan } from './hud/pan';
 import { createCookPage, createHalves } from './menu/cooking';
 import { RECIPES, RECIPE_IDS, canCraft, craft, type Recipe as Handmade, type RecipeId } from './camp/craft';
-import { STUB, STUMP, FALLS, chops, felled, logsIn, stumpKey, treeKey, under } from './camp/felling';
+import { LYING, STUB, STUMP, FALLS, chops, felled, logsIn, stumpKey, treeKey, under } from './camp/felling';
 import { createFelling, type Down } from './camp/fellingView';
 import { HANDFULS, bears, berryKey } from './camp/berries';
 import { createBerries } from './camp/berriesView';
@@ -1057,6 +1057,10 @@ async function main() {
   /** Trees you cut down: the stumps, what is coming down or lying there, and how often you have hit one. */
   const felling = createFelling(), stumps: { x: number; y: number; z: number; r: number }[] = [], downed_: Down[] = [], cuts = new Map<string, number>(); scene.add(felling.object);
   for (const t of felled(picked.keys())) { const got = land.fell(t.x, t.z, t.clear ? 0 : STUB, false); if (got && !t.clear) stumps.push({ x: t.x, y: valley.heightAt(t.x, t.z), z: t.z, r: got.r }); } felling.stumps(stumps);
+  /** How far over one ends up that falls this way (rad): the ground is not level. */
+  const flatTo = (t: Pt & { y: number }, dir: Pt, high: number) => { const far = high * 0.7; return Math.PI / 2 - Math.atan2(valley.heightAt(t.x + dir.x * far, t.z + dir.z * far) - t.y - STUB * 0.5, far); };
+  /** The ones you left lying lie there still. */
+  for (const t of saved?.trunks ?? []) { const got = land.fell(t.x, t.z, STUB, true); if (!got?.object) continue; const y = valley.heightAt(t.x, t.z), dir = { x: Math.sin(t.way), z: Math.cos(t.way) }, d: Down = { x: t.x, y, z: t.z, r: got.r, dir, high: got.height, t: FALLS + 1, flat: flatTo({ ...t, y }, dir, got.height), logs: t.logs, branches: t.branches, object: got.object, landed: true }; felling.lay(d); downed_.push(d); stumps.push({ x: t.x, y, z: t.z, r: got.r }); } if (downed_.length) { felling.update(downed_); felling.stumps(stumps); }
   const takeDown = (d: Down) => { felling.clear(d); downed_.splice(downed_.indexOf(d), 1); picked.set(treeKey(d), 1e9); };
   /** The hatchet lands in a tree, or in a stump you left. False with neither in front of you. */
   /** Is there a tree before you to swing at? */
@@ -1073,8 +1077,8 @@ async function main() {
   /** A tree goes, away from whoever cut it. */
   const topple = (t: Pt & { r: number }, at: Pt): Down | null => {
     const y = valley.heightAt(t.x, t.z), got = land.fell(t.x, t.z, STUB, true); if (!got) return null;
-    const L = Math.hypot(t.x - at.x, t.z - at.z) || 1, dir = { x: (t.x - at.x) / L, z: (t.z - at.z) / L }, far = got.height * 0.7, flat = Math.PI / 2 - Math.atan2(valley.heightAt(t.x + dir.x * far, t.z + dir.z * far) - y - STUB * 0.5, far);
-    while (downed_.length > 2) takeDown(downed_[0]);
+    const L = Math.hypot(t.x - at.x, t.z - at.z) || 1, dir = { x: (t.x - at.x) / L, z: (t.z - at.z) / L }, flat = flatTo({ x: t.x, y, z: t.z }, dir, got.height);
+    while (downed_.length >= LYING) takeDown(downed_[0]);
     const d: Down = { x: t.x, y, z: t.z, r: t.r, dir, high: got.height, t: 0, flat, logs: logsIn(t.r, got.height), branches: 4, object: got.object!, landed: false }; felling.lay(d); downed_.push(d); felling.update(downed_);
     stumps.push({ x: t.x, y, z: t.z, r: t.r }); felling.stumps(stumps); sounds.crack(1); setTimeout(() => sounds.crack(0.7), 420); return d;
   };
@@ -1194,7 +1198,7 @@ async function main() {
   /** Everything as it is now. */
   const all_ = (home: Spot): Save => {
     for (const [k, until] of picked) if (until <= land.clock.hours) picked.delete(k);
-    return { v: 1, place: HERE, away: saved?.away ?? {}, hours: land.clock.hours, home, health, food: needs.food, water: needs.water, energy: needs.energy, rested: needs.rested, goods: { full: needs.full, warm: needs.warm, strong: needs.strong }, recipes: [...recipes_], pack: pack.stacks, held: arms.id, ammo: arms.ammo, pump: true, ...(rack.kept ? { fitted: rack.kept } : {}), phone: charge, sick: needs.sick, done: [...done_], hordes, beds: beds.map(({ wet, crop, grown }) => ({ wet, crop, grown })), rolls, fires, ...(dishes.length ? { dishes } : {}), looked: Object.fromEntries(looked), picked: Object.fromEntries(picked), cars: trucks.map((t) => t.car), laid, who, friend: friend.keep(), tier: raid.tier, doors: Object.fromEntries(doors.map((o) => [o.key, o.open])), ways: keepWays(ways), stood: raid.stood, level, bags, homes: keepHomes(homes), ...(power.g ? { power: { ...power.g, place: HERE } } : saved?.power ? { power: saved.power } : {}), built: packPieces(built!.all), plans: packPieces(built!.plans), houses: built!.town(), boxes: keepBoxes(boxes), things: keepThings(placed_) };
+    return { v: 1, place: HERE, away: saved?.away ?? {}, hours: land.clock.hours, home, health, food: needs.food, water: needs.water, energy: needs.energy, rested: needs.rested, goods: { full: needs.full, warm: needs.warm, strong: needs.strong }, recipes: [...recipes_], pack: pack.stacks, held: arms.id, ammo: arms.ammo, pump: true, ...(rack.kept ? { fitted: rack.kept } : {}), phone: charge, sick: needs.sick, done: [...done_], hordes, beds: beds.map(({ wet, crop, grown }) => ({ wet, crop, grown })), rolls, fires, ...(dishes.length ? { dishes } : {}), ...(downed_.length ? { trunks: downed_.map((d) => ({ x: d.x, z: d.z, way: Math.atan2(d.dir.x, d.dir.z), logs: d.logs, branches: d.branches })) } : {}), looked: Object.fromEntries(looked), picked: Object.fromEntries(picked), cars: trucks.map((t) => t.car), laid, who, friend: friend.keep(), tier: raid.tier, doors: Object.fromEntries(doors.map((o) => [o.key, o.open])), ways: keepWays(ways), stood: raid.stood, level, bags, homes: keepHomes(homes), ...(power.g ? { power: { ...power.g, place: HERE } } : saved?.power ? { power: saved.power } : {}), built: packPieces(built!.all), plans: packPieces(built!.plans), houses: built!.town(), boxes: keepBoxes(boxes), things: keepThings(placed_) };
   };
   /** The game keeps itself at sunset before a horde, and once it is over, so closing the page in between takes you back to sunset and never to half a horde. You go on from where you stand; where you wake up stays the same. */
   let owed = false;
