@@ -1,6 +1,6 @@
 # The companion's work, and food
 
-Chris, Dec 28, 2026. Nothing in this file is built unless it says so. The tasks are H.14 and H.18 to H.21 in [PHASE_TRACKER.md](PHASE_TRACKER.md).
+Chris, Dec 28, 2026. **The companion's part is built** (Dec 30, 2026, H.27), the food part is not, unless it says so. The tasks are H.14 and H.18 to H.21 in [PHASE_TRACKER.md](PHASE_TRACKER.md).
 
 ## What Chris wants
 

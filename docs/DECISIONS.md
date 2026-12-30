@@ -32,6 +32,12 @@
 - **Gun handling and movement come first (Dec 28, 2026),** ahead of the map and of any new Meshy art.
 - **Falling bodies (Dec 28, 2026):** dead weight like a person, never stiff. Crash dummy falls only when hit by a vehicle or the like.
 
+- **Everybody can play (Dec 30, 2026).** Not everyone's computer is the same and not everyone's browser is the same, so the game has to run on as many as it can.
+- **The world after an outbreak (Dec 30, 2026)** is less bright. The colors changed for the whole game, not the brightness alone.
+- **Building on the level of the best building games (Dec 30, 2026).** Clean, professional pieces that fit the world, many materials, and a menu that shows them.
+- **The companion is a helper with a head of their own (Dec 30, 2026).** They keep a distance and look out, cover you, fetch a kind of thing and never one certain item, and gather wood and fiber. Many options, but a page that is not cluttered.
+- **You can take most things apart, but not a whole house (Dec 30, 2026).** Furniture, props and what you placed give parts to build with.
+
 ## Decided by the Forge
 
 Chris can change any of these.

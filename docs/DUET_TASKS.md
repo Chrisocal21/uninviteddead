@@ -1,10 +1,10 @@
 # Little jobs for Claude Duet
 
-Written Dec 29, 2026. Pick one at a time. Paste the start text, then the job.
+Written Dec 29, 2026, looked over Dec 30. Pick one at a time. Paste the start text, then the job.
 
 ## Start text (paste this first)
 
-> You are helping on Uninvited Dead, repo `Chrisocal21/uninviteddead`. Read `docs/RULES.md` first, then `docs/PHASE_TRACKER.md`. Start a new branch from `origin/melee-moves` named `claude/` and a short name. Do one job only. Another Claude is working on hands and fighting at the same time, so do **not** touch `game/src/gun/`, `game/src/player/`, `game/src/zombie/`, `game/src/camp/` or `game/src/build/`. Keep changes in `game/src/main.ts`, `game/src/style.css` and `game/index.html` small and in one place. Run `npx tsc --noEmit`, `npx vitest run` and `npx vite build` in `game/` before you push. Do not merge, and do not delete branches. Do not add libraries or assets. The repo is public: no story spoilers, no real brands, addresses or street names. End with what changed and what Chris should look at, in under 10 lines.
+> You are helping on Uninvited Dead, repo `Chrisocal21/uninviteddead`. Read `docs/RULES.md` first, then "Start here" in `docs/PHASE_TRACKER.md`. Start a new branch from `origin/main` named `claude/` and a short name. Do one job only. Another Claude may be working at the same time, so do **not** touch `game/src/gun/`, `game/src/player/`, `game/src/zombie/`, `game/src/camp/` or `game/src/build/`. Keep changes in `game/src/main.ts`, `game/src/style.css` and `game/index.html` small and in one place. Run `npx tsc --noEmit`, `npx vitest run` and `npx vite build` in `game/` before you push. Do not merge, and do not delete branches. Do not add libraries or assets. The repo is public: no story spoilers, no real brands, addresses or street names. End with what changed and what Chris should look at, in under 10 lines.
 
 ## Job now: the first trader
 

@@ -45,6 +45,24 @@ All numbers are guesses to tune by playing.
 | Q14 | Where does the map grow first? | **Answered:** Rockport, Dec 29, 2026. Next is still open: Baker Lake or Marblemount. | M.4 |
 | Q15 | Which buildings are permanent, for missions? | Open. Claude's advice: the clinic, the old bridge, the shop and the biggest public buildings. | 3.0d |
 
+## Asked since, still open (Dec 30, 2026)
+
+One at a time, when there is a moment. "Lean" is what Claude would do.
+
+| # | Question | Lean | Needed for |
+|---|---|---|---|
+| Q16 | Is the darker look right? The woods and some rooms are quite dark at noon. | Keep it, with a little more light in the woods | M.5 |
+| Q17 | Should building parts be harder to come by? Everything in Concrete together gives about 2,500 planks and 2,700 nails, and a small house takes 42 and 73. | Play first, then about half | H.36, [BALANCE.md](BALANCE.md) |
+| Q18 | Should the dead also notice the lamps you put up? Goes with Q5. | Yes, and then curtains and boards hide the light | H.33 |
+| Q19 | Do you always have your phone, or do you find it? | Always, as it is now | H.32 |
+| Q20 | Does your companion get a phone too? | Not yet | H.32 |
+| Q21 | Only swapping, or some kind of money? | Only swapping | 5.8 |
+| Q22 | Is the fisherman the right trader for Rockport? | Yes | 5.9 |
+| Q23 | Are three saves side by side enough? | Yes | H.34 |
+| Q24 | The shotgun: short, or full length? | Full length first, short as a part you put on | H.1c |
+| Q25 | Should the dead one with the face of a skull be rarer? | Yes | M.3c |
+| Q26 | May notices and notes of other survivors hang in the world? | Yes, without telling the story | M.3 |
+
 ## For Claude, from the code
 
 | # | Question |

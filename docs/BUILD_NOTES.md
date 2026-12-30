@@ -168,6 +168,19 @@ Our renderer does not run the old way of patching materials: `onBeforeCompile`, 
 | Drowned Shift, Dead Tide, Yose Guardian, Popelyshche, Dead Signal, Zombie Siege, Salvage Road | Take rules, numbers, models and sounds. Never the graphics code. |
 | Least Concern, Open Most Days, navcat's demos | Same renderer as ours |
 
+## Three.js 0.186.1: traps we fell into
+
+Added Dec 30, 2026. Look here first when something is black, missing or slow.
+
+- **Numbers kept in 8 or 16 bits** need `normalized: true` on their attribute. Without it, and with `Float16BufferAttribute`, they arrive wrong.
+- **A real lamp is only ever moved and turned up or down in play.** Adding one or taking one away makes every shader again, and the game stops for seconds.
+- **After moving a copy** in an `InstancedMesh`, set `instanceMatrix.needsUpdate = true`. After changing a picture or a list in place, set `needsUpdate` too.
+- **Shaders made one after the other are slow.** `compileTogether` makes them side by side.
+- **`THREE.LineLoop` is not drawn.** Close the line yourself.
+- **One frame with a camera at "not a number"** turns the picture black for good, because each frame is mixed with the one before.
+- **Browsers without WebGPU** hand pictures back with the bottom row first, and have no compute shaders. See [GRAPHICS.md](GRAPHICS.md), Browsers.
+- **Measure a finished build** (`pnpm build`, `pnpm preview`), not the copy you work on. That one loads and runs a good deal slower.
+
 ## Other traps
 
 - **Yose Guardian has .exe files in it.** Do not run them. We only read its code.

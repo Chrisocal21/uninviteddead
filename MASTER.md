@@ -1,7 +1,8 @@
 # UNINVITED DEAD: Master File
 
 **By:** Probably Fine Studios
-**Updated:** Dec 28, 2026 — title selected and planning review integrated
+**Updated:** Dec 30, 2026
+**Where to start:** "Start here", at the top of [PHASE_TRACKER.md](docs/PHASE_TRACKER.md)
 **Working title:** Uninvited Dead (selected by Chris; availability not yet verified)
 **This is the front page of the plan.** Each part lives in its own file, listed below.
 
@@ -27,12 +28,12 @@ When a file says "Part 6", this table tells you where that is.
 | 1, 2 | [GAME_DESIGN.md](docs/GAME_DESIGN.md) | One night in the game, and how it works |
 | 3 | [RULES.md](docs/RULES.md) | The rules every AI tool follows |
 | 4 | [ROADMAP.md](docs/ROADMAP.md) | The phases at a glance |
-| 4 | [PHASE_TRACKER.md](docs/PHASE_TRACKER.md) | Every task, tick boxes, handoff notes |
+| 4 | [PHASE_TRACKER.md](docs/PHASE_TRACKER.md) | **Start here.** Then every task, tick boxes, handoff notes |
 | 5 | [STYLE.md](docs/STYLE.md) | The look, and art prompts |
 | 6 | [BUILD_NOTES.md](docs/BUILD_NOTES.md) | What was tested, speed limits, traps |
 | 7 | [PARTS_LIST.md](docs/PARTS_LIST.md) | Parts we can borrow, and the license rules |
 | 7 | [MY_GAMES.md](docs/MY_GAMES.md) | What Chris has already built in his other games, and what to reuse |
-| | [WHATS_NEXT.md](docs/WHATS_NEXT.md) | Chris's next ideas and the recommended order: companion, controller, map and expansions, workbench, traders |
+| | [WHATS_NEXT.md](docs/WHATS_NEXT.md) | Chris's ideas of Dec 28 and what became of them: companion, controller, map and expansions, workbench, traders |
 | | [BEST_SURVIVOR_GAME.md](docs/BEST_SURVIVOR_GAME.md) | What the best survival and open world games do about traders, hooks, homes, building and driving, about 170 things to place, and what to do first |
 | | [FURNITURE.md](docs/FURNITURE.md) | Every piece of furniture, its size, how to replace it, and the prompt |
 | | [ANIMATIONS.md](docs/ANIMATIONS.md) | Every move we own, which bodies can wear it, and the ones still missing |
@@ -43,7 +44,7 @@ When a file says "Part 6", this table tells you where that is.
 | | [EARLY_GAME_ASSET_AUDIT.md](docs/EARLY_GAME_ASSET_AUDIT.md) | Every early-game model: what it is like, what is missing, and what really needs Meshy |
 | | [LAND.md](docs/LAND.md) | Research on the real land: every place, distances, building counts, landmarks, how far the game can grow |
 | | [STORY_BRIEF.md](docs/STORY_BRIEF.md) | What to paste into ChatGPT to work on the story |
-| | [COMPANION_AND_FOOD.md](docs/COMPANION_AND_FOOD.md) | The companion's menu, pack and jobs, meat by the part, and recipes: a plan, not built |
+| | [COMPANION_AND_FOOD.md](docs/COMPANION_AND_FOOD.md) | The companion's menu, pack and jobs (built, with little left to do), and meat by the part and recipes (still a plan) |
 | | [GRAPHICS.md](docs/GRAPHICS.md) | The game tuning itself to each computer, light at night, and which effects to add |
 | | [TRUCK_PARTS.md](docs/TRUCK_PARTS.md) | Bolt-on parts for the vehicles, and the prompts for making them |
 | 8 | [DECISIONS.md](docs/DECISIONS.md) | What is decided and what is not |

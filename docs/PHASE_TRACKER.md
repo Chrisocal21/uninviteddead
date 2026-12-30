@@ -4,11 +4,48 @@
 
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
-**Updated:** Dec 30, 2026
-**Now:** how the whole place looks (M.3), with a team of helpers, each in its own copy: speed, buildings and how they sit in the land, roads, cars, props, trees (M.2), weapons (H.1b) and parts for them (H.1c). Nothing goes live before it is checked and looked at in the game. The list and rules for more models are in [MESHY_LIST.md](MESHY_LIST.md) and [ASSET_ANCHORS.md](ASSET_ANCHORS.md).
-**Next:** more rooms and real furniture (M.3, stage 2). Later the cooking screen itself: the camera goes down to the fire, the food browns as you watch, and you take it off in time. Then the recipe book page, the buffs, and pages found in kitchens. The pot, tripod, grate, pan and bowl are already in `game/public/assets/props` and `items`.
-**Waiting on Chris:** names for the two heroes (H.23). His traced buildings (M.7). How the graphics (G.1) and the controller (H.13) do on his gaming PC. How Easy and Hard feel (S.10). Whether the dead should notice your lights. Whether the revolver and target pistol become real guns. Whether finished branches can be deleted.
-**On hold:** the companion's further jobs and eating from their own pack (H.14, Chris, Dec 28, 2026), hands (H.1b), playing together (H.4, not designed), [communities and more companions](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8.
+**Updated:** Dec 30, 2026, in the morning
+
+## Start here
+
+*Where the work stopped on Dec 30, 2026. Whoever goes on, Chris or an AI tool, begins with this part.*
+
+**Where it stands:** everything that is finished is on `main` and live. Types, all 915 tests and the build pass. All eight points of Chris's list of Dec 30 (below) are in the game, some with a little left to do, and wait for him to play them.
+
+**The next steps, in this order**
+
+1. **Chris plays the live site** and says what is wrong. That comes before everything else here.
+2. **Finish what is half done, one thing at a time.** Chris asked for all of it. Speed first. The table says what is missing.
+3. **Then the next big ones:** cooking you can watch (H.21, H.30), the first trader (5.8), and more houses to go into: 12 to 15 in Concrete and 6 to 8 in Rockport (M.3, stage 2).
+
+**Half done, and only on Chris's laptop, not on GitHub**
+
+| What | Task | State | Local branch |
+|---|---|---|---|
+| Speed, second part: what did not change skips its work | G.1 | Works, and was checked side by side. Missing: the numbers on the strong graphics card and a second tour through the towns | `worktree-agent-a61c98a222c7c8ce6` |
+| Weapon parts, and a Weapons tab to put them on | H.1c | 28 parts show on the weapons. Tests and build have not run on it, and the tab has three small faults | `worktree-agent-ac5b3c615ee51c702` |
+| Buildings that sit in the land and not on blocks of concrete | M.3 | 8 tests fail. **Do not merge** | `worktree-agent-a4955abdee9bf87f4` |
+| New trees with real bark and branches | M.2 | Seen on its own test page only. Thin crowns, white specks, too green | `worktree-agent-ab29c92e0062da5e0` |
+| Roads: old asphalt, broken edges, gravel | M.3 | Never run in the game | `worktree-agent-acbd8f8a8008acb95` |
+| Parked cars, made anew | M.3 | Only the first part of the tool that will draw them | `worktree-agent-a19b5b6b9480668f6` |
+
+These began about 40 commits ago. For each: bring the newest `main` into it, finish it, check it, look at it in the game, and only then put it on `main`.
+
+**Before anything goes to `main`:** in `game/` run `pnpm test` and `pnpm build`. Then look at it in the game three times: as usual, with `?gl` in the address (browsers without WebGPU), and with `?tier=low`. A push to `main` is live about a minute later.
+
+**Small faults we know of**
+
+- The woods and some rooms are quite dark at noon. That waits for Chris's word on the new look.
+- In some town houses the stairs cut across a window.
+- The light of a lamp you put up goes through inner walls, and a room with many lamps is nearly white at night.
+- While you build, the line "Done: ..." covers the list of keys for a moment.
+- Faint bands in the haze behind the title.
+
+**Nobody has tried yet:** a controller with the build menu, the companion's ring and taking things apart; a real Firefox on Linux, an older Mac and a gaming PC; driving and a horde in a browser without WebGPU.
+
+**Waiting on Chris:** names for the two heroes (H.23). His traced buildings (M.7). How the graphics (G.1) and the controller (H.13) do on his gaming PC. How Easy and Hard feel (S.10). Whether the revolver and target pistol become real guns. All open questions are in [QUESTIONS_AND_IDEAS.md](QUESTIONS_AND_IDEAS.md), under "Asked since".
+
+**On hold:** playing together (H.4, not designed), [communities and more companions](handoffs/UNINVITED_DEAD_COMPANION_AND_CHARACTER_DESIGN.md), the trailer (8.4, a future DLC), and tasks 0.1 to 0.8. Rules for more models are in [MESHY_LIST.md](MESHY_LIST.md) and [ASSET_ANCHORS.md](ASSET_ANCHORS.md).
 
 ## How far along
 
@@ -16,12 +53,12 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 |---|---|---|
 | 90% | Phase H | Moving, guns, bodies, loot, food, animals, day and night, saving, HUD, menus, controller and test tools |
 | 84% | Phase M | The map |
-| 65% | Phase G | Graphics: the game tunes itself, light at night, better effects |
+| 72% | Phase G | Graphics: the game tunes itself, every browser, light at night, better effects |
 | 75% | Phase S | Taking over a house: doors, boards, and nights that can go wrong |
 | 6% | Phase 0 | Prove the trap maze is fun |
 | 10% | Phase 1 | One Open House (the first full night) |
 | 30% | Phase 2 | Real neighbors |
-| 40% | Phase 3 | A builder worth the maze |
+| 60% | Phase 3 | A builder worth the maze |
 | 0% | Phase 4 | Power |
 | 30% | Phase 5 | The valley |
 | 15% | Phase 6 | The five-day life |
@@ -40,7 +77,7 @@ These are estimates of what is built, not of what Chris has approved. Phases 1, 
 | 100% | 1. Small things | Found by playing from the title to Rockport: a real flame, berries the right size, a small light at the road out of town, wood counts toward the goal you have, the menu steps aside when you make a fire or a box, no news told twice, a line out of the flyover photo |
 | 100% | 2. The pause menu | H.16. Codex started it, Claude finished it |
 | 100% | 3. Nora's new head | Chris's own head on her body, with her glasses, earrings and loose strands. She blinks, and looks at you when you are near (H.23) |
-| 85% | 4. Playable for everybody | "Not everyone's computers are the same and not everyone's browser is the same." Every browser on a computer can play now, also without WebGPU, and there is a Compatibility mode in Settings (G.1). Loading is about 40% shorter. A street takes about 180 fewer drawings a frame, most of them shadows. Still to do: the rest of the speed work |
+| 85% | 4. Playable for everybody | "Not everyone's computers are the same and not everyone's browser is the same." Every browser on a computer can play now, also without WebGPU, and there is a Compatibility mode in Settings (G.1). Loading is about 40% shorter. A street takes about 180 fewer drawings a frame, most of them shadows. The first opening of the phone or the build menu no longer stops the game. Left: the second part of the speed work, see Start here |
 | 100% | 5. Colors of a world after an outbreak | "Make this place less bright": low cloud and smoke, haze between the trees, duller greens and blues while blood, brick, fire and skin keep their color, darker nights. The sky drifts between closed and broken cloud from day to day |
 | 85% | 6. Building | "Take ideas from the best building games". Live: 14 pieces drawn anew, 16 wall materials, a menu with pictures of the real materials, changing a piece where it stands, undo (H.30). And 89 things to place: beds, tables, storage, stoves, lamps that light the room, rugs, pictures, fences (H.33). Left: sitting on seats, planters that grow, saving a design |
 | 90% | 7. The companion | Built: keeps a distance on the lookout or covers your back, warns you, fetches by kind, gathers wood, logs, fiber and stones, mends, brings you what you need badly, and says what to do next. A ring of orders on J and a clean page (H.27). Left: garden, hunting and fishing with you, sitting on your seats, a voice |
@@ -444,7 +481,7 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
   - [ ] Stage 2, next: 12 to 15 more houses to go into in Concrete, and 6 to 8 in Rockport
   - [ ] **Everything that stands outside (Chris, Dec 29, 2026: "everything in these photos needs major enhancements")** `[claude]`, a team, started Dec 29, 2026, each in its own copy: buildings that sit in the hills instead of on blocks of concrete, better walls, roads, cars, props (tires first) and trees, with one helper watching the speed of all of it
     - Tires (Chris: "tires look terrible"): built Dec 29, 2026, in `main`, waiting for Chris. A real stack, single tires, a wheel and a rim, at their true size, by the garages, behind shops and by a few houses in both towns (`world/tires.ts`). A lighter one for far away comes next
-    - Speed, first part: built Dec 30, 2026, in `main`. What is the same for everything (wind, fog, light) goes to the graphics chip once a pass and no longer with every single thing: about 2,400 small sends a frame are now 700 (`land/render/refresh.ts`). The second part, which lets most things skip work when nothing about them changed, is being checked
+    - Speed, first part: built Dec 30, 2026, in `main`. What is the same for everything (wind, fog, light) goes to the graphics chip once a pass and no longer with every single thing: about 2,400 small sends a frame are now 700 (`land/render/refresh.ts`). A street takes about 270 drawings a frame since the same day, where it took 450 (`land/world/shade.ts`). The second part, which lets most things skip work when nothing about them changed, is half done (see Start here)
   - [ ] Stage 3: the street comes alive: lamp posts, hydrants, bins, benches, ivy, leaves and weeds
 - **Streets, sidewalks and buildings that fit together** `[codex]` started it, `[claude]` finished it (Dec 29, 2026), waiting for Chris to drive and walk it
   - Streets in both towns are graded: level from side to side and smooth along the way, and never more than about 0.7 m from the surveyed height. The hills beside them stay the real ones.
@@ -882,6 +919,7 @@ Still in the yard. Do not start until Phase 0 passes.
 
 ## Handoff notes
 
+- [claude] Dec 30, 2026, morning: stopped on Chris's word at a safe point. Everything finished is on `main`. Begin with "Start here" at the top of this file.
 - [claude to codex] Dec 29, 2026: your usage ran out in the middle of the roads, sidewalks and roof heights (M.3). Chris asked me to finish it, and it is done and in `main`. Do not go on with that chat. Start with `git status` and `git pull`, work in your own worktree (see `RULES.md`), and ask Chris for a new task.
 - [claude] Dec 29, 2026, fixes on the branch `claude/quirky-darwin-fj3gwc`, waiting for Chris to play it:
   - Horde: outrunning it no longer clears it. Only a clear raises the tier. Those about at nightfall count toward it. The game keeps itself at nightfall and when it is over, never in between, and the road out is shut meanwhile.
