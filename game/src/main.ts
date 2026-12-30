@@ -1104,7 +1104,7 @@ async function main() {
     const { g } = power, live_ = playing() || live.on, now = land.clock.hours, far = g ? Math.hypot(g.x - player.x, g.z - player.z) : Infinity;
     if (g && burn(g, now - power.hours) && far < 60) say2('The generator has run dry'); power.hours = now;
     if (g?.on && live_ && (power.call -= dt) <= 0) { power.call = CALLS; for (const k of horde.all) if (k.here && k.mind.state === 'wander' && Math.hypot(k.walker.x - g.x, k.walker.z - g.z) < HUM) k.mind.hold(g); }
-    powerDrawn.update(dt, g, power.can, live_ ? Math.max(0, 1 - far / 55) ** 2 : 0);
+    powerDrawn.update(dt, g, power.can, live_ ? Math.max(0, 1 - far / 55) ** 2 : 0, Math.min(far, power.can ? Math.hypot(power.can.x - player.x, power.can.z - player.z) : Infinity));
   };
   /** Where its light hangs, while it runs. */
   const workLight = () => { const { g } = power; if (!g?.on) return []; const s = Math.sin(g.yaw), c = Math.cos(g.yaw), u = 0.24, v = 0.12; return [{ x: g.x + u * c + v * s, y: g.y + LAMP_HIGH, z: g.z - u * s + v * c, work: true as const }]; };

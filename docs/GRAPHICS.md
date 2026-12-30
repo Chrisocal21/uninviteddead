@@ -101,6 +101,9 @@ If it steps up and then has to step back down, stay down. Otherwise it flips bac
 
 - **Many of one kind go in one mesh**, also when they move now and then. All doors are one mesh with one more for their glass (`world/leaves.ts`): each door has its own stretch of it, and only a door that moves is written again. That took 145 drawings out of every frame in town.
 - Nothing to show means nothing to draw: hide a mesh with no triangles or no copies in it.
+- **What stands still throws one shadow together** (`land/world/shade.ts`). Such a mesh holds only the shapes of many things and lies on layers that the sun's shadow sees and the camera does not. The walls of a town are drawn in squares but throw one shadow, and the four wheels of a truck are four plain discs in it. Whatever takes a piece out of the walls has to take it out of the shadow too (`gone` in `world/town.ts`).
+- **What is small and far throws none:** a truck beyond 85 m, a generator beyond 45 m. The far rings of the land throw one only in the layers of shadow that can see them.
+- Main Street at noon on Medium went from about 450 drawings a frame to about 270, and those for shadows from about 270 to 109.
 
 ### Done when
 

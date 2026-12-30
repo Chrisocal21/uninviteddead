@@ -11,6 +11,7 @@ import {
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
 import { CSMShadowNode } from 'three/addons/csm/CSMShadowNode.js';
 import { NEUTRAL_GRADE, easeGrade, type Grade } from '../render/grade';
+import { MARGIN } from './shade';
 import type { Tier } from '../render/quality';
 import { RoomyLight, type Indoors } from './indoors';
 import { mulberry32 } from '../util/rng';
@@ -223,7 +224,7 @@ export function createSky(scene: Scene, renderer: WebGPURenderer, tier: Tier, te
   cam.far = 3000;
   let csm: CSMShadowNode | null = null;
   try {
-    csm = new CSMShadowNode(light, { cascades: q.cascades, maxFar: q.shadowFar, mode: 'practical', lightMargin: 200 });
+    csm = new CSMShadowNode(light, { cascades: q.cascades, maxFar: q.shadowFar, mode: 'practical', lightMargin: MARGIN });
     // The cascade tests are shader branches, and three declares `normalWorld` where it is first used: inside one of them. Beyond the last
     // cascade no branch runs, so the ambient light would see a zero normal and jump brighter/darker at the shadow limit. Use it up front.
     const cascaded = csm as unknown as Node<'vec4'>;

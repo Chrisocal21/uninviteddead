@@ -2,6 +2,8 @@ import { BufferAttribute, BufferGeometry, Group, Mesh, Vector2, type Camera, typ
 import { abs, clamp, fract, max, positionLocal, step, uniform, vec3 } from 'three/tsl';
 import type { Layout } from '../valley/types';
 import type { Tier } from '../render/quality';
+import { WORLD_QUALITY } from './quality';
+import { SHADE, firstFor } from './shade';
 import { createGroundMaterial, type GroundSets } from './ground';
 import type { ValleyTextures } from './textures';
 import { createCurbs } from './curbs';
@@ -87,7 +89,7 @@ export function createTerrain(tex: ValleyTextures, tier: Tier, sets: GroundSets,
     const h = tex.heightTex.image.data as Float32Array;
     object.add(createCurbs({ grid: tex.grid, size: tex.size, cell: tex.cell, h }, layout));
   }
-  const half = tex.size / 2;
+  const half = tex.size / 2, { cascades, shadowFar } = WORLD_QUALITY[tier];
   const levels = Array.from({ length: LEVELS }, (_, k) => {
     const centre = uniform(new Vector2()), shift = uniform(new Vector2()), spacing = tex.cell * 2 ** k;
     const local = positionLocal.xz, d = max(abs(local.x), abs(local.y));
@@ -100,8 +102,10 @@ export function createTerrain(tex: ValleyTextures, tier: Tier, sets: GroundSets,
     const mesh = new Mesh(levelGeometry(ringCells(k)), mat);
     mesh.name = `terrain-level-${k}`;
     mesh.frustumCulled = false; // positions are made in the shader
-    mesh.castShadow = mesh.receiveShadow = true; // ridges shade the valley at low sun
-    object.add(mesh);
+    mesh.receiveShadow = true; object.add(mesh);
+    // ridges shade the valley at low sun, but no layer of shadow sees the rings far outside of it
+    const from = firstFor(k ? (N / 4) * spacing : 0, cascades, shadowFar);
+    if (from !== null) { const dark = new Mesh(mesh.geometry, mat); dark.name = `terrain-shade-${k}`; dark.frustumCulled = false; dark.castShadow = true; dark.layers.set(SHADE + from); object.add(dark); }
     return { centre, shift };
   });
 

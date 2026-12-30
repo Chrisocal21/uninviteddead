@@ -9,11 +9,11 @@ export type Down = Spot & { dir: Pt; high: number; /** Seconds since it went. */
 
 export function createFelling() {
   const object = new Group(), bark = new InstancedMesh(new CylinderGeometry(0.92, 1.18, 1, 14, 1, true), new MeshStandardNodeMaterial({ color: '#3d3128', roughness: 1 }), MANY), wood = new InstancedMesh(new CylinderGeometry(0.92, 0.92, 0.02, 14), new MeshStandardNodeMaterial({ color: '#a98a5e', roughness: 0.95 }), MANY);
-  object.name = 'felling'; for (const m of [bark, wood]) { m.count = 0; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; object.add(m); }
+  object.name = 'felling'; for (const m of [bark, wood]) { m.count = 0; m.visible = false; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; object.add(m); }
   const m4 = new Matrix4(), q = new Quaternion(), axis = new Vector3(), at = new Vector3(), turn = new Matrix4(), back = new Matrix4(), none = new Quaternion();
   const stumps = (all: Spot[]) => {
     const some = all.slice(-MANY); some.forEach((s, i) => { bark.setMatrixAt(i, m4.compose(at.set(s.x, s.y + STUB / 2 - 0.15, s.z), none, new Vector3(s.r, STUB + 0.3, s.r))); wood.setMatrixAt(i, m4.compose(at.set(s.x, s.y + STUB, s.z), none, new Vector3(s.r, 1, s.r))); });
-    for (const m of [bark, wood]) { m.count = some.length; m.instanceMatrix.needsUpdate = true; }
+    for (const m of [bark, wood]) { m.count = some.length; m.visible = some.length > 0; m.instanceMatrix.needsUpdate = true; }
   };
   return {
     object, stumps,

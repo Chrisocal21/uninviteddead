@@ -103,7 +103,7 @@ function trees({ data, valley }: Landscape): InstancedMesh[] {
 /** The town itself, in flat paint. The shapes are shared with the real one. */
 function built(town: Object3D): Mesh[] {
   const colors = LAYERS.map((l) => new Color(FLAT[l])), material = new MeshLambertNodeMaterial({ vertexColors: true, side: 2 });
-  const all: Object3D[] = []; town.traverse((o) => { if (o instanceof Mesh && !/trim|glass|door|furnished|flames/.test(o.name)) all.push(o); });
+  const all: Object3D[] = []; town.traverse((o) => { if (o instanceof Mesh && !/trim|glass|door|furnished|flames|shade$/.test(o.name)) all.push(o); });
   return all.flatMap((o) => {
     const { geometry: from } = o as Mesh, layer = from.getAttribute('_layer'), tint = from.getAttribute('color'), g = new BufferGeometry();
     g.setAttribute('position', from.getAttribute('position').clone()); g.setAttribute('normal', from.getAttribute('normal').clone());

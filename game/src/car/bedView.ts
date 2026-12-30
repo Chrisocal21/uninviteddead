@@ -70,7 +70,7 @@ export function createBedView(from: { worn: Material; pile(stacks: { id: CropId;
         crate: (s, x, z, turn) => {
           kit.at(x, BED.floor, z, turn); crate(kit);
           const heap = from.pile(s.stacks as { id: CropId; n: number }[], W - 0.03, L - 0.04);
-          heap.position.set(x, BED.floor + 0.026, z); heap.rotation.y = turn; things.add(heap); heaps.push(...(heap.children as InstancedMesh[]));
+          heap.position.set(x, BED.floor + 0.026, z); heap.rotation.y = turn; things.add(heap); for (const h of heap.children as InstancedMesh[]) { h.visible = h.count > 0; heaps.push(h); }
         },
         case: (s, x, z, turn) => { kit.at(x, BED.floor, z, turn); cardboard(kit); for (const g of cans(s.stacks)) bits.push(g.applyMatrix4(at(x, BED.floor, z, 0, turn))); },
         bag: (s, x, z, turn) => { for (const g of backpack(CLOTH[s.at % CLOTH.length])) bits.push(g.applyMatrix4(at(x, BED.floor, z, 0, turn * 3))); },

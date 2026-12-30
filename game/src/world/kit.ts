@@ -146,6 +146,13 @@ export class Kit {
   /** A post, square, from the ground up. */
   post(x: number, y: number, z: number, t: number, h: number, look: Look): this { return this.beam([x, y, z], [x, y + h, z], t, t, look, [0, 0, 1]); }
 
+  /** Only the shapes of all of them, for one shadow (`shade.ts`). `starts` gets where each begins in it: corners, and thirds of triangles. */
+  static shapes(all: Kit[], starts: Map<Kit, [points: number, thirds: number]>): BufferGeometry {
+    let n = 0, m = 0; for (const k of all) { starts.set(k, [n, m]); n += k.n; m += k.m; }
+    const g = new BufferGeometry(), pos = new Float32Array(n * 3), idx = new Uint32Array(m);
+    for (const k of all) { const [a, b] = starts.get(k)!; pos.set(k.pos.subarray(0, k.n * 3), a * 3); for (let i = 0; i < k.m; i++) idx[b + i] = k.idx[i] + a; }
+    g.setAttribute('position', new BufferAttribute(pos, 3)); g.setIndex(new BufferAttribute(idx, 1)); g.computeBoundingSphere(); return g;
+  }
   geometry(): BufferGeometry {
     const g = new BufferGeometry(), { n } = this;
     g.setAttribute('position', new BufferAttribute(this.pos.slice(0, n * 3), 3));

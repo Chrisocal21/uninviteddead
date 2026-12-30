@@ -17,6 +17,7 @@ import type { Route } from './route';
 import { MOST } from '../life/needs';
 import { along } from '../world/plots';
 import { BANG, BEAT, CLIMB, choose, gapes, stand, type Breach } from '../world/ways';
+import { remembered } from './under';
 
 /** The bodies, and how tall each is (m), give or take a twentieth. All have the same bones, so every move fits every one: see `tools/zombie/fit.py`. */
 export const BODIES = { walker: 1.78, walker2: 1.78, walker3: 1.8, walker4: 1.66 };
@@ -236,7 +237,7 @@ export async function createHorde(o: HordeOptions) {
     rig.at('Head', one.head); one.head.y += 0.07; one.head.addScaledVector(fore, 0.03);
   };
 
-  let frame_ = 0;
+  let frame_ = 0; const under = remembered(o.house);
   /** Puts its body in place, as often as anybody could tell. Where it stands and its head are right every frame, so it can always be hit. */
   const show = (one: One, dt: number, d: number) => {
     const { walker: w, object: body } = one, seen = o.seen(w.x, w.y + 1, w.z), every = one.doll || one.climb || (seen && (!one.shown || one.beat >= 0 || one.blow.on > 0.02)) ? 1 : posing(d, seen);
@@ -256,10 +257,10 @@ export async function createHorde(o: HordeOptions) {
   };
   /** Shut out, or in: which way it goes for, and what it does there. Where to walk now, or null if this is not what it is doing. */
   const breaking = (one: One, prey: You, same: boolean, dt: number): Pt | null => {
-    const { mind, walker: w } = one, at = { x: w.x, y: w.y + 0.5, z: w.z }, mine = o.house(at), theirs = o.house({ x: prey.x, y: prey.y + 0.5, z: prey.z });
-    const drop = () => { one.job = null; one.beat = -1; return null; };
+    const { mind, walker: w } = one, drop = () => { one.job = null; one.beat = -1; return null; };
     if (mind.state === 'reel' || mind.state === 'strike') { one.beat = -1; return null; }
-    if (mind.state !== 'hunt' || (!mine && !theirs)) return drop();
+    if (mind.state !== 'hunt') return drop();
+    const mine = under.of(w), theirs = under.of(prey); if (!mine && !theirs) return drop();
     if (mine) { const up = o.stairs(w, prey); if (up) { drop(); return up; } }
     const over = mine !== null && prey.y - w.y > 1.8 && Math.hypot(prey.x - w.x, prey.z - w.z) < 9 && o.props(mine).length > 0;
     if (!over && (mine === theirs || (same && o.route.step(w)))) return drop();
@@ -326,7 +327,7 @@ export async function createHorde(o: HordeOptions) {
     show(on: boolean, at: Vec) { for (const k of all.slice(0, bodies.length * 4)) { k.object.visible = on || k.here; if (on) { k.object.position.set(at.x, at.y, at.z); k.mesh.castShadow = k.mesh.visible = true; } } },
     /** `friend`: your companion, if they are somewhere the dead could find them. */
     update(dt: number, you: You, shot: boolean, friend: You | null = null) {
-      frame_++; for (let i = 0; i < 4; i++) arrive(you, FROM);
+      frame_++; under.tick(dt); for (let i = 0; i < 4; i++) arrive(you, FROM);
       o.route.update(you);
       // by day the extra ones are gone, once you are not near enough to see them go
       let over = all.filter((k) => k.here && k.mind.state !== 'dead').length - o.many();

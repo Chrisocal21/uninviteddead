@@ -19,11 +19,11 @@ function cluster(bunches: number, each: number, size: number): BufferGeometry {
   const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('normal', new BufferAttribute(new Float32Array(nor), 3)); return g;
 }
 export function createBerries(near: (x: number, z: number, r: number) => Bush[], bare: (key: string) => boolean) {
-  const object = new Group(), of = (bunches: number, each: number, size: number, color: string) => { const m = new InstancedMesh(cluster(bunches, each, size), new MeshStandardNodeMaterial({ color, roughness: 0.38 }), MANY); m.count = 0; m.castShadow = false; m.receiveShadow = true; m.frustumCulled = false; object.add(m); return m; };
+  const object = new Group(), of = (bunches: number, each: number, size: number, color: string) => { const m = new InstancedMesh(cluster(bunches, each, size), new MeshStandardNodeMaterial({ color, roughness: 0.38 }), MANY); m.count = 0; m.visible = m.castShadow = false; m.receiveShadow = true; m.frustumCulled = false; object.add(m); return m; };
   const salal = of(30, 4, 0.0075, '#241c48'), salmon = of(44, 1, 0.0085, '#a3280f'), was = new Vector3(Infinity, 0, 0), m4 = new Matrix4(), q = new Quaternion(), at = new Vector3(), size = new Vector3(); object.name = 'berries';
   const put = (all: Bush[]) => {
     for (const [mesh, kind] of [[salal, 'blueberry'], [salmon, 'bush']] as const) {
-      const some = all.filter((b) => b.kind === kind).slice(0, MANY); some.forEach((b, i) => mesh.setMatrixAt(i, m4.compose(at.set(b.x, b.y, b.z), q, size.set(b.high, b.high, b.high)))); mesh.count = some.length; mesh.instanceMatrix.needsUpdate = true;
+      const some = all.filter((b) => b.kind === kind).slice(0, MANY); some.forEach((b, i) => mesh.setMatrixAt(i, m4.compose(at.set(b.x, b.y, b.z), q, size.set(b.high, b.high, b.high)))); mesh.count = some.length; mesh.visible = some.length > 0; mesh.instanceMatrix.needsUpdate = true;
     }
   };
   const show = (eye: { x: number; z: number }) => { was.set(eye.x, 0, eye.z); put(near(eye.x, eye.z, REACH).filter((b) => bears(b.kind, b) && !bare(berryKey(b)))); };

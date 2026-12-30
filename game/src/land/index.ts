@@ -40,6 +40,7 @@ import { loadFar } from './valley/real';
 import { sdPolygon } from './valley/geom';
 import type { RiverSample } from './valley/generate/carve';
 import { createIndoors, outdoors, type Indoors } from './world/indoors';
+import { shadesOf } from './world/shade';
 import { createSky } from './world/sky';
 import { createTerrain } from './world/terrain';
 import { valleyTextures } from './world/textures';
@@ -244,7 +245,7 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
   // two, mid plants (from ~60 m) in the last three, the impostors (from ~210 m) in the last two. Layer 0 (the land, and
   // anything you add) in all of them.
   const NEAR = 1 << NEAR_LAYER, MID = 1 << MID_LAYER, IMP = 1 << IMPOSTOR_LAYER;
-  sky.cascadeLayers([1 | NEAR, 1 | NEAR | MID, 1 | MID | IMP, 1 | MID | IMP]);
+  sky.cascadeLayers([1 | NEAR, 1 | NEAR | MID, 1 | MID | IMP, 1 | MID | IMP].map((m, c) => m | shadesOf(c))); // and what only throws a shadow
 
   outdoors(scene); // whatever the land is made of never needs the light of a room
 
