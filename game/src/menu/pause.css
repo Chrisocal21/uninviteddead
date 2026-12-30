@@ -34,6 +34,7 @@
 #cover.paused #go button { min-height: 2.7em; margin: 0; padding: .6em 1.1em; border-radius: var(--round); background: none; color: var(--pause-ink); font-size: 1em; font-weight: 600; text-shadow: 0 1px 4px #000a; transform: none; transition: background-color .15s, color .15s; }
 #cover.paused #go button::before { display: none; }
 #cover.paused #go #walk { background: var(--pause-lift); color: var(--pause-accent); }
+#cover.paused #go button.sure, #cover.paused #go button.sure:is(:focus, .on, :hover) { background: #4a201b; color: #ffc9bf !important; }
 #cover.paused #go #walk::after {
   position: absolute;
   top: 50%;

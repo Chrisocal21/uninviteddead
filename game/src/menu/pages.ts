@@ -25,7 +25,7 @@ export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapMod
   // what the game calls the middle is somewhere else on the big map
   const ends = ends_.map(([x, z]): [number, number] => [x + spot.x, z + spot.z]), look_ = (): MapNow => { const n = look(); return { you: { ...n.you, x: n.you.x + spot.x, z: n.you.z + spot.z }, pad: n.pad, marks: n.marks.map((m) => ({ ...m, x: m.x + spot.x, z: m.z + spot.z })) }; };
   const box = make('div', root, '', 'chart'), canvas = make('canvas', box), key = make('aside', root), g = canvas.getContext('2d')!, still = matchMedia('(prefers-reduced-motion: reduce)'), HALF = BUILT / 2;
-  let model: MapModel | null = null, asked = false, now: MapNow | null = null, w = 0, h = 0, dpr = 1, area = -1, at: View = { x: 0, z: 0, far: 2300, yaw: 0, pitch: 0.7 }, to = at, taken: [number, number, number, number][] = [], em = 16;
+  let model: MapModel | null = null, asked = false, now: MapNow | null = null, w = 0, h = 0, dpr = 1, area = -1, at: View = { x: 0, z: 0, far: 2300, yaw: 0, pitch: 0.7 }, to = at, taken: [number, number, number, number][] = [], lying: typeof taken = [], em = 16;
   const place = (x: number, z: number, up = 0) => { const p = model!.spot(x, z, up); return p && { x: p.x * w, y: p.y * h }; };
   /** Words with a dark edge, unless something more important is written there already. */
   const word = (t: string, x: number, y: number, font: string, side: 'center' | 'left' = 'center') => {
@@ -34,16 +34,18 @@ export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapMod
     g.textAlign = 'left'; g.lineWidth = 3.5; g.strokeStyle = '#0a0e11d9'; g.strokeText(t, l, y); g.fillStyle = '#f1ede4'; g.fillText(t, l, y);
   };
   const line = (points: ({ x: number; y: number } | null)[], shut = true) => { g.beginPath(); let pen = false; for (const p of points) { if (!p) { pen = false; continue; } if (pen) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); pen = true; } if (shut && points.every(Boolean)) g.closePath(); };
+  /** Where the menu and the list lie over the map: nothing is written under them. */
+  const panels = () => { const b = box.getBoundingClientRect(); return [...document.querySelectorAll<HTMLElement>('#menu, #map aside')].map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r): [number, number, number, number] => [r.left - b.left - em, r.top - b.top - em, r.right - b.left + em * 0.5, r.bottom - b.top + em]); };
   /** A striped board on two legs: the road is closed here. */
   const closed = (x: number, z: number, size: number) => {
-    const p = place(x, z); if (!p) return; const a = size, b = size * 0.42; g.save(); g.translate(p.x, p.y - size * 0.62);
+    const p = place(x, z); if (!p || lying.some(([a, b, c, d]) => p.x > a && p.x < c && p.y > b && p.y < d)) return; const a = size, b = size * 0.42; g.save(); g.translate(p.x, p.y - size * 0.62);
     g.fillStyle = '#d8d2c4'; g.strokeStyle = '#0a0e11'; g.lineWidth = 2; for (const s of [-1, 1]) { g.fillRect(s * a * 0.62 - 1.5, 0, 3, size * 0.6); }
     g.beginPath(); g.rect(-a, -b, a * 2, b * 2); g.fill(); g.stroke(); g.clip(); g.fillStyle = '#c8502e'; for (let i = -3; i < 4; i++) { const l = i * a * 0.62; g.beginPath(); g.moveTo(l, b); g.lineTo(l + a * 0.31, b); g.lineTo(l + a * 0.31 + b * 1.4, -b); g.lineTo(l + b * 1.4, -b); g.fill(); }
     g.restore(); taken.push([p.x - a, p.y - size * 1.1, p.x + a, p.y]);
   };
   const SERIF = '"IM Fell Double Pica", Georgia, serif', SANS = '"Roboto Condensed", "Arial Narrow", Arial, sans-serif';
   const over_ = () => {
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); if (!now || !model) return; g.textBaseline = 'middle'; g.lineJoin = 'round'; taken = []; const { you } = now, close = at.far < 9000;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); if (!now || !model) return; g.textBaseline = 'middle'; g.lineJoin = 'round'; lying = panels(); taken = [...lying]; const { you } = now, close = at.far < 9000;
     // the land you can walk
     for (const o of Object.values(TOWNS)) { const edge: [number, number][] = []; for (const [a, b, c, d] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) for (let i = 0; i < 12; i++) edge.push([o.x + (a + ((c - a) * i) / 12) * HALF, o.z + (b + ((d - b) * i) / 12) * HALF]);
     line(edge.map(([x, z]) => place(x, z))); g.lineWidth = 2.5; g.strokeStyle = close ? '#f1ede480' : '#fff'; g.stroke(); }

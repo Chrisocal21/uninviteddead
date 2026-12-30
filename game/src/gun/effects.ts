@@ -55,7 +55,7 @@ export function createEffects(groundAt: (x: number, z: number, feet: number) => 
     for (let i = 0; i < (few ? 4 : 10); i++) add(from.take(), at, out.clone().multiplyScalar(0.8 + Math.random() * 1.2).add(new THREE.Vector3((Math.random() - 0.5) * 2.5, Math.random() * 2, (Math.random() - 0.5) * 2.5)), 0.45, 9, 0.3 + Math.random());
     smoke(at, few ? 0.2 : 0.3, tint, 0.24);
     if (what === 'ground' || clean) return; // the grass hides it
-    const m = marks.take(); m.scale.setScalar(few ? 0.4 : 0.7);
+    const m = marks.take(); m.scale.setScalar(few ? 0.7 : 1);
     m.position.set(at.x, at.y, at.z).addScaledVector(out, 0.012);
     m.quaternion.setFromUnitVectors(OUT, out); m.rotateZ(Math.random() * Math.PI * 2);
   };
