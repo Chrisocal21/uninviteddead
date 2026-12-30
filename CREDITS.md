@@ -33,7 +33,8 @@
 | Second batch, Chris's Meshy models, from Project Baja, Least Concern and Open Most Days: `vehicles/` pickup_blue_rust, pickup_blue_lifted, pickup_brown_rust, tow_truck_gold, tow_truck_white, tractor, plow; `people/` mechanic, man_gray_shirt, road_worker, shopkeeper, hiker, woman_white_shirt, man_white_shirt; chicken, flounder, garden plot and plants, benches, tarp, axe_iron, knife_iron, spear_fishing, hide, lodge_pavilion, arms_sleeves, hunting_rifle | Probably Fine Studios | this studio | Ours |
 | `assets/props/`: entry_arch, flag, truss_gantry, traction_boards, compressor_old, grinder_old, grinder_station, table_saw, tube_bender, welder_cart, welder_tarped, sawhorses, picnic_table, planks, cans, newspapers, brush_pile, fridge, workbench_rustic, electronics_bench. From Project Baja (confirmed by Chris, Dec 29, 2026). All but the last two built by script; those two look like second copies of `table_rustic` and `workbench_metal` | Probably Fine Studios | this studio | Ours |
 | `assets/nature/`: boulder, rock, stone, oak, pine, shrub, received for Least Concern and not used there | Probably Fine Studios with ChatGPT | this studio | Ours, going by Least Concern's notes |
-| Pistol, shotgun, gun handling, effects and generated gun sounds, from Zombie Siege | Probably Fine Studios | this studio | Ours |
+| Gun handling, effects and generated gun sounds, from Zombie Siege | Probably Fine Studios | this studio | Ours |
+| Pistol and double barrel shotgun (`game/public/assets/weapons/pistol.glb`, `shotgun.glb`) | this studio | own design, made in code by `tools/assets/guns.py` | Ours |
 | Camp gear: campfire, grate, tripod, pot, pan, bedroll, chest, table (`game/public/assets/props/*.glb`) | Probably Fine Studios | made by Chris with Meshy on a paid plan (confirmed Dec 28, 2026) | Ours, no credit needed |
 | Hatchet, hunting knife, stone knife (`game/public/assets/weapons/*.glb`) | Probably Fine Studios | made by Chris with Meshy on a paid plan (confirmed Dec 28, 2026) | Ours, no credit needed |
 | Corn, carrot, potato and their plants, planter box; and in `food/`: raw and cooked meat, jerky, stew, bluegill, pike, waterskin, drying rack; `garden/roots.glb` holds the carrot and potato. By way of Open Most Days and Least Concern. What is in `food/` is not used in the game yet. | Models created with Meshy (https://www.meshy.ai) by Probably Fine Studios | this studio | Ours. Open Most Days lists them as CC BY 4.0, so keep this credit |
@@ -76,6 +77,7 @@ Move a line up when the part goes in.
 | Labels, boxes, books and posters in the shops (`goods1`, `goods2`), painted by `tools/assets/goods.py` | Made by Claude for this project, with the same free fonts | `game/public/assets/CREDITS.md` | Ours |
 | Shop signs, posters and wallpaper in the same folder, painted by `tools/assets/signs.py` | Made by Claude for this project, with letters from 22 free fonts | Fonts listed in `game/public/assets/CREDITS.md` | Ours. Fonts OFL 1.1 and Apache 2.0, font files not included |
 | Main Street's shops: where each one ends, its height and its roof (`game/src/world/concrete.ts`) | U.S. Geological Survey, 3DEP laser survey, 2016 | nationalmap.gov | Public domain |
+| Tires, wheel and rim (`tires`, `tire`, `tire_up`, `wheel` and `rim` in `game/public/assets/props/things.bin`), made by `tools/assets/made.py` | Made by Claude for this project, with the dirt of Poly Haven's `old_tyre` and the rust of `rusted_wheel_rim_01` (John Hutcheson) | polyhaven.com/a/old_tyre, polyhaven.com/a/rusted_wheel_rim_01 | Ours, with CC0 photos |
 | Benches, chest, tools and scrap | Recorded as created with Meshy by Probably Fine Studios | Recorded as CC BY 4.0 in prior credits; verify applicable terms before use |
 
 ## Approved concept art (documentation only)
@@ -96,6 +98,10 @@ The research handoff does not import or license any third-party assets. Existing
 No raw pack or derived editable model was introduced into runtime. The gallery is art history, not production weapon assets; hosted review images are compressed copies of private original reviews.
 
 The valley map (`game/public/assets/map/region.webp`, `region.dat`, `near.webp`), made Dec 28, 2026 by `tools/map/region.py`: land from the USGS 3D Elevation Program, the river from USGS 3DHP, highways from US Census TIGER. All public domain.
+
+The six towns compared when the place was picked (`docs/map/pnw_candidates.jpg`), made Dec 28, 2026: land from the USGS 3D Elevation Program, roads from US Census TIGER. Both public domain.
+
+The SR 20 travel flyover (`tools/map/drive.py`, `game/public/assets/map/sr20.webp`, `game/src/travel/sr20.json`) follows U.S. Census TIGER/Line highway centerlines over USDA NAIP aerial photography, served by the Microsoft Planetary Computer with a USGS National Map fallback. Both datasets are public domain.
 
 Rockport (`game/public/assets/map/rockport/`, `game/src/world/rockport.json`), made Dec 29, 2026 by `tools/map/fetch.py` and `bake.py`: land from the USGS 3D Elevation Program, rivers from USGS 3DHP, woods from USGS/USDA NAIP aerial photos, all public domain. Streets traced by hand from those. Building outlines from FEMA and Oak Ridge National Laboratory, USA Structures, CC BY 4.0, simplified.
 

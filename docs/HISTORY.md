@@ -92,3 +92,7 @@
 | Dec 29, 2026 | A phone in the game (Chris, after the one in Open Most Days): camera, photos, notes, map and weather, no service ever, and a battery you charge at a truck or a generator. |
 | Dec 29, 2026 | Streets like the real ones (Chris): graded roads, real curbs, sidewalks round the corners, clean bridge joints, and roofs at their surveyed height, in both towns. Codex started it and ran out of usage; Claude Code finished it. New rule: one tool in a folder at a time. |
 | Dec 29, 2026 | Buildings that look real, stage 1 (Chris: "give more time with the buildings"): photo textures, daylight in rooms, real glass, and Main Street cut into its 18 real shops at their surveyed heights, with made-up names. |
+| Dec 29, 2026 | A new pistol and a new double barrel shotgun, and hands that fit them (Chris: "the weapons and how they react, aim, the hands holding the weapons"). |
+| Dec 29, 2026 | Research on traders and the best survival and open world games (Chris): [BEST_SURVIVOR_GAME.md](BEST_SURVIVOR_GAME.md). The suggestions are in the tracker and the ideas file, none of them approved yet. |
+| Dec 29, 2026 | Real tires (Chris: "tires look terrible"), and the drive between the two towns shown from above on real aerial photos (Codex). |
+| Dec 30, 2026 | First part of the speed work: what is the same for everything goes to the graphics chip once a pass. Nora's looks set aside for now (Chris). |

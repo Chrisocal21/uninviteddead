@@ -267,11 +267,12 @@ export function createSky(scene: Scene, renderer: WebGPURenderer, tier: Tier, te
   // taken as it is, it darkened the far ridges and printed the clouds' shapes on them. `away` is how low the sun is: only the
   // low sun's fog is warm. The side is the sun's, not the key's: below −3° the key is the moon, and measuring from it made the
   // haze's hue jump at the switch. While `away` is 0 (most of the day and night) the branch skips the extra environment read.
+  // `skyAway` is made once, out here: made in the function, every shader had three numbers of its own for it and could share its light's with no other
+  const skyAway = (pmremTexture(env.texture, normalize(vec3(viewDir.x, 0.05, viewDir.z)), float(1)) as Node<'vec3'>).rgb;
   const air = Fn(() => {
     const c = vec3(fogColor as unknown as Node<'vec3'>).toVar();
     const sunFacing = dot(viewDir, sunDir).toVar(); // before the branch: it declares `viewDir` outside it
     If(away.greaterThan(0), () => {
-      const skyAway = (pmremTexture(env.texture, normalize(vec3(viewDir.x, 0.05, viewDir.z)), float(1)) as Node<'vec3'>).rgb;
       const luma = vec3(0.2126, 0.7152, 0.0722);
       const awayColour = skyAway.mul(dot(c, luma).div(max(dot(skyAway, luma), 1e-4)));
       c.assign(mix(c, awayColour, float(1).sub(sunFacing.mul(0.5).add(0.5)).mul(away)));

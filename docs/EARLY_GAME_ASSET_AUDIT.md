@@ -129,8 +129,8 @@ In `assets-originals/in-the-game/UNINVITED_DEAD_V4_PROTAGONISTS/`. **Both are al
 
 | Asset | Path | Quality | Animated | Verdict | Priority |
 |---|---|---|---|---|---|
-| Pistol | Built in code: `gun/weaponGeometry.ts` | Good | Yes: slide, trigger, magazine, reload, bash | Reuse | **P1** |
-| Shotgun | Built in code, the same file | Good | Yes: loading shells, firing | Reuse | **P1** |
+| Pistol | `weapons/pistol.glb`, made by `tools/assets/guns.py` | Good | Yes: slide, trigger, magazine, reload, bash | Reuse | **P1** |
+| Shotgun | `weapons/shotgun.glb`, the same script | Good | Yes: loading shells, firing | Reuse | **P1** |
 | Hatchet | inbox `ud_weapon_hatchet.glb`; game `weapons/hatchet.glb` | Very good. 3,450 tris, 1024 C | Swings, in code | Reuse | **P1** |
 | Hunting knife | inbox `ud_weapon_hunting_knife.glb`; game `weapons/hunting_knife.glb` | Very good. 2,382 tris, 1024 C | Swings, in code | Reuse | **P1** |
 | Stone knife | inbox `ud_weapon_stone_knife.glb`; game `weapons/stone_knife.glb` | Very good. 2,413 tris, 1024 C | Swings, in code | Reuse | **P1** |

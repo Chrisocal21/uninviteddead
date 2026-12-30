@@ -25,6 +25,17 @@ Each set is `<name>_{diff,nor_gl,rough}_{2k,1k}.jpg` (diffuse, OpenGL-style norm
 
 Birch bark, and all leaf, needle and fern cards, are painted in code (`src/plants/cards.ts`).
 
+## Tires (`props/things.bin`, on the same sheets as the other things)
+
+The stack, the single tires, the wheel and the rim are ours, made by `tools/assets/made.py`. Two photos went into them:
+
+| Name | Used for | Source asset | URL | Licence | Date |
+| --- | --- | --- | --- | --- | --- |
+| `tires`, `tire`, `tire_up`, `wheel` | the dirt on the rubber | Poly Haven, `old_tyre` | https://polyhaven.com/a/old_tyre | CC0 | 2026-12-29 |
+| `wheel`, `rim` | the rusty steel | Poly Haven, `rusted_wheel_rim_01` by John Hutcheson | https://polyhaven.com/a/rusted_wheel_rim_01 | CC0 | 2026-12-29 |
+
+The letters on the rubber are made up (a tire size and general words, no brand), drawn with Anton and Bebas Neue (SIL Open Font License 1.1, listed below; the font files are not in the game or in this repository).
+
 ## Building photos (`buildings/photos/`)
 
 Made by `tools/assets/walls.py`: the color picture (`<name>.webp`), and relief with roughness in one file (`<name>.jpg`). Large blotches were evened out and most paintable ones turned gray, because the game paints them. Downloaded at 1k.
@@ -68,7 +79,7 @@ Made by `tools/assets/walls.py`: the color picture (`<name>.webp`), and relief w
 - SIL Open Font License 1.1: Alfa Slab One, Oleo Script, Rye, Limelight, Stint Ultra Expanded, Sancreek, Graduate, Lobster Two, Vast Shadow, Bowlby One SC, Changa One, Anton, Carter One, Ranchers, Abril Fatface, Fugaz One, Chango, Bebas Neue, Caveat Brush, Kalam
 - Apache License 2.0: Permanent Marker, Special Elite
 
-## Things in rooms and streets (`props/things.bin`, pictures `props1` to `props22` in `buildings/photos/`)
+## Things in rooms and streets (`props/things.bin`, pictures `props1` to `props23` in `buildings/photos/`)
 
 61 free models from Poly Haven (CC0, https://polyhaven.com/license), thinned out and packed into one file by `tools/assets/props.py`. 12 more were already in the game and are listed in `CREDITS.md`: `bench_vice`, `boombox`, `cardboard_box`, `chair_lounge`, `dartboard`, `desk_lamp`, `drum_blue`, `drum_green`, `potted_plant`, `tire_stack`, `toolbox_metal`, `wall_clock`.
 The labels, boxes, book backs and posters on `goods1` and `goods2` are painted by `tools/assets/goods.py`, with the same fonts as the signs: every name on them is made up.

@@ -55,6 +55,7 @@ import { createLoadingBar } from './loadingBar';
 import { cast, scatter, type Solid, type Vec, type World } from './gun/cast';
 import { createEffects } from './gun/effects';
 import { loadBlades } from './gun/blades';
+import { loadGuns } from './gun/guns';
 import { Arms, GUARD, GUNS, HELD_IDS, stops, MELEE, isGun, strayOf, type GunId, type HeldId } from './gun/rules';
 import { createGunSounds } from './gun/sounds';
 import { Swings, catchOf, swingAt, timesOf, wayOf, type Way as Blow } from './gun/swing';
@@ -103,6 +104,7 @@ import { deckOf, onDeck, piers, railPush, walls } from './world/solid';
 import { createRooms } from './world/roomsView';
 import { loadThings as loadShapes } from './world/things';
 import { createTown } from './world/town';
+import { loadTires } from './world/tiresView';
 import { weatherMap, wornMaterial } from './world/worn';
 import { along } from './world/plots';
 import { createBuilder, type Builder } from './build/builder';
@@ -139,12 +141,22 @@ import { createPhone } from './phone/view';
 import { MEALS, mouthful, useFor } from './player/meal';
 import { roadEnds } from './menu/region';
 import { createCardPage, createCraftPage, createGearPage, createGoalsPage, createMapPage, createTestPage, createWhoPage } from './menu/pages';
+import { roadBeacon } from './travel/beacon';
+import { roadFrom, tripHash } from './travel/route';
+import { prepareRoad, scenicRoad } from './travel/scenic';
 import './style.css';
 
-/** The place you are in. Only its own file is fetched. */
-const { AREA: { layout: LAND, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADED, clutter: CLUTTER, kit: KIT } } = await (HERE === 'rockport' ? import('./world/rockport') : import('./world/concrete'));
 /** You have only just come in by the road. */
 const CAME = SAVED?.at;
+const fromRoad = roadFrom(location.hash, HERE, CAME !== undefined && !CAME.stay);
+const arrivalRoad = fromRoad ? scenicRoad(fromRoad, HERE, true) : null;
+/** The place you are in. Only its own file is fetched. */
+const { AREA: { layout: LAND, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADED, clutter: CLUTTER, kit: KIT } } = await (HERE === 'rockport' ? import('./world/rockport') : import('./world/concrete')).catch((error: unknown) => {
+  arrivalRoad?.stop();
+  const message = document.getElementById('say')!;
+  message.textContent = 'The town could not load. Reload the page to try again.';
+  throw error;
+});
 /** Where the travel key goes: the views, then the nearest camp and garden. Kept out of the map's own list, so the land is not made again. */
 const STOPS = [...LAND.viewpoints, ...CAMPS.slice(0, 1).map((c) => ({ name: 'The Campsite', pos: { x: c.x + 5 * Math.sin(c.yaw + 0.5), z: c.z + 5 * Math.cos(c.yaw + 0.5), h: 1.7 }, look: { x: c.x, z: c.z, h: 0.7 } })), ...(HERE === 'concrete' ? [{ name: 'The Back Yard', pos: { x: 71, z: 78.6, h: 1.7 }, look: { x: 74.6, z: 81.5, h: 0.4 } }] : [])];
 const LOOK = 0.0022, FOV = 68, START = 5;
@@ -182,11 +194,12 @@ async function main() {
   const bar = createLoadingBar($('bar'), say, tier);
   bar.at('start');
   if (CAME && !CAME.stay) cover.querySelector('.tag')!.textContent = `On the road to ${TOWNS[HERE].name}`;
-  const weather = weatherMap(), worn = wornMaterial(tier, weather);
-  for (const w of [weather, worn]) w.catch(() => {}); // reported where it is awaited
+  const weather = weatherMap(), worn = wornMaterial(tier, weather), tires = loadTires();
+  for (const w of [weather, worn, tires]) w.catch(() => {}); // reported where it is awaited
   const yards = newYards(HERE), beds = yards.flatMap((y) => y.beds);
   const land = await createLandscape({ canvas, tier, layout: LAND, bare: [...CAMPS.map(clearing), ...beds.map(earth), ...[...OPEN.map((o) => o.plot), ...KIT].map((i) => noGrass(PLOTS[i].p)), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => (isCar(i.kind) || i.kind === 'dumpster' ? noGrass(i.points, 0.2) : { ...noGrass(i.points, 0.3), gravel: undefined, grass: true as const }))], onProgress: (stage, frac) => { if (stage !== 'shaders') bar.at(stage, frac); } });
   const { camera, renderer, valley, scene } = land;
+  for (const gate of GATES[HERE]) scene.add(roadBeacon(gate, valley.heightAt));
   bar.at('town');
   const first = LAND.viewpoints[0], pieces = HERE === 'concrete' ? roadblock(first.pos, first.look, valley.heightAt) : [], closed = closures(LAND.roads ?? [], LAND.size, [...PLOTS.map((p) => p.p), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => i.points)], valley.heightAt, GATES[HERE]), junk = [...CLUTTER.items.flatMap((i) => solidOf(i, valley.heightAt)), ...CAMPS.flatMap((c) => campSolids(c, valley.heightAt)), ...beds.map((b) => bedSolid(b, valley.heightAt))];
   const spans = BRIDGES.map((bridge) => ({ bridge, deck: deckOf(bridge) })), insides = OPEN.map((o) => insideOf(PLOTS[o.plot], o.plan, valley.heightAt)), open = new Map(OPEN.map((o, i) => [o.plot, insides[i]])), kitHomes = KIT.map((i) => ({ ...townHouse(PLOTS[i]), seed: PLOTS[i].seed })), /** The storeys of the houses made of the kit. Their walls are the kit's. */ storeys = kitHomes.flatMap((h) => h.rooms), rooms = [...insides, ...storeys], blocks = rooms.flatMap((s) => s.blocks.filter((b) => (b.what !== 'boards' || s.plan === 'store') && !(isWall(b) && storeys.includes(s))).map((b) => ({ s, b }))),
@@ -201,6 +214,7 @@ async function main() {
   const insideAt = (x: number, z: number) => insides.find((s) => { const p = s.into(x, z); return p.x > -1 && p.x < s.W + 1 && p.d > -2 && p.d < s.D + 2; });
   /** The bridge over this spot, if feet this high are up on it and not underneath. */
   const deckAt = (x: number, z: number, feet: number) => { const y = Math.max(...spans.map((s) => onDeck(s.deck, x, z))); return feet > y - 1.2 ? y : -Infinity; };
+  await tires; // some lie in the streets
   /** The doors, and the shut ones as walls. */
   let shutDoors = walls([]);
   /** Out of the houses, the bridges' rails, and (down below) their piers. */
@@ -241,7 +255,7 @@ async function main() {
   for (const s of saved?.pack ?? ([{ id: 'rounds', n: 24 }, { id: 'shells', n: 4 }, { id: 'hunting', n: 1 }, { id: 'bottle', n: 1 }] as Stack[])) pack.add(s);
   /** What you have done of what there is to do. */
   const done_ = new Set<GoalId>(saved?.done ?? []), did = (g: GoalId) => { if (done_.has(g)) return; done_.add(g); const more = learned(g); setTimeout(() => { sign(`Done: ${GOALS[g].title}`); if (more.length) say2(`New in the build menu: ${more.join(', ')}`); }, 900); };
-  const arms = new Arms(pack.spare(), () => pack.blades()), gun = createViewmodel(await loadBlades()), effects = createEffects(floorAt), sounds = createGunSounds(), carSounds = createCarSounds(), wiresView = createWiresView($('wires')), fitView = createFitView($('fit'));
+  const arms = new Arms(pack.spare(), () => pack.blades()), gun = createViewmodel(...await Promise.all([loadBlades(), loadGuns()])), effects = createEffects(floorAt), sounds = createGunSounds(), carSounds = createCarSounds(), wiresView = createWiresView($('wires')), fitView = createFitView($('fit'));
   if (saved) { Object.assign(arms.ammo, saved.ammo); if (isGun(saved.held) || pack.count(saved.held)) arms.id = saved.held; }
   /** How hard this playthrough is, and the bags you dropped in it. */
   let level = levelOf(saved?.level); const hard = () => LEVELS[level], bags: Bag[] = [...(saved?.bags ?? [])], bagsDrawn = createBags(); bagsDrawn.show(bags); scene.add(bagsDrawn.object);
@@ -920,12 +934,15 @@ async function main() {
     const by = ride && ride.engine ? { car: trucks.indexOf(ride.t), mate: friend.aboard } : null;
     if (carry) setDown(); land.clock.hours += by ? DRIVES : WALKS; land.setHour(land.clock.hour); growing();
     if (!store || !keep(store, cross(all_({ x: player.x, z: player.z, yaw: player.yaw }), g, home, by))) { leaving = false; return say2('This browser will not keep anything for this page, so you cannot leave'); }
-    cut.style.opacity = '1'; cut.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700 }); sign(`On the road to ${TOWNS[g.to].name}`); setTimeout(again, 1300);
+    scenicRoad(HERE, g.to, false);
+    // Changing only the hash would keep this town's document. Reload after setting the trip direction.
+    setTimeout(() => { history.replaceState(history.state, '', tripHash(HERE)); location.reload(); }, 380);
   };
   /** Near the end of the road you are told where it goes, and then you are on your way. */
   const roadOut = () => {
     if (leaving || down || fly || fitting || asleep) return; const near = gateBy(HERE, player.x, player.z, TOLD);
     if (!near) { told2 = false; return; }
+    prepareRoad();
     if (gateBy(HERE, player.x, player.z)) { if (!raid.on) return goOn(near); if (!barred) { barred = true; say2('You cannot leave while the horde is after you'); } return; }
     barred = false;
     if (!told2) { told2 = true; say2(`${TOWNS[near.to].name} is ${near.km} km on${ride ? '' : `. It takes ${WALKS} hours on foot`}`); }
@@ -1706,6 +1723,7 @@ async function main() {
   horde.show(false, camera.position);
   let last = performance.now(), leaping = false;
   renderer.setAnimationLoop((now: number) => {
+    if (leaving) return;
     const t0 = performance.now(), dt = Math.min(0.1, Math.max(0, now - last) / 1000);
     last = now;
     meter.frame(now); padding(dt, now);
@@ -1752,6 +1770,7 @@ async function main() {
     bodies(dt);
     neighbors(dt);
     if (playing() || live.on) roadOut();
+    if (leaving) return;
     if (playing() || live.on) toppling(dt); fishing(dt); berries.update(player); looting(dt); campingOut(dt); shine(dt); if (playing() || live.on) dust.update(dt);
     town.update(camera); doorsDrawn.update(dt, camera); waysDrawn.update(camera, playing() || live.on ? dt : 0);
     boxesDrawn.update(dt); camps.update(camera, playing() || live.on ? dt : 0); roomsDrawn.update(camera.position); furniture.update(camera, playing() || live.on ? dt : 0); larder.update(camera.position, dt);
@@ -1769,6 +1788,7 @@ async function main() {
     tuner.frame(dt, playing() && !ride && !fitting && !fly && !down && !asleep && player.speed > 0.8 && !insideAt(player.x, player.z)); pace.frame(dt, t0);
   });
   evening(); lift(1.6);
+  if (arrivalRoad) { await arrivalRoad.finish(); history.replaceState(history.state, '', location.pathname + location.search); }
   cover.classList.add('ready');
   bar.done();
   menu.ready(saved?.hours ?? null, CAME !== undefined && !CAME.stay);
@@ -1778,6 +1798,7 @@ async function main() {
 
 function fail(e: Error) {
   console.error(e);
+  arrivalRoad?.stop();
   cover.classList.remove('gone', 'ready');
   walk.hidden = $('bar').hidden = true;
   say.textContent = e.message;
