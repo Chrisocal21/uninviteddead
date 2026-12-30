@@ -11,11 +11,13 @@ import { wordFor, type Stuff } from './stuff';
 
 export type Tool = 'hammer' | 'wrench' | 'screwdriver' | 'blade' | 'hands';
 /** What in the pack does for each, the best first. */
-export const DOES: Record<Tool, readonly ItemId[]> = { hammer: ['hammer', 'hatchet'], wrench: ['wrench'], screwdriver: ['screwdriver', 'wrench'], blade: ['knife', 'hunting', 'stone', 'hatchet'], hands: [] };
-export const NEEDS: Record<Tool, string> = { hammer: 'a hammer', wrench: 'a wrench', screwdriver: 'a screwdriver', blade: 'a knife', hands: 'nothing' };
+export const DOES: Record<Tool, readonly ItemId[]> = { hammer: ['crowbar', 'hammer', 'hatchet'], wrench: ['wrench'], screwdriver: ['screwdriver', 'wrench'], blade: ['knife', 'hunting', 'stone', 'hatchet'], hands: [] };
+export const NEEDS: Record<Tool, string> = { hammer: 'a hammer or a crowbar', wrench: 'a wrench', screwdriver: 'a screwdriver', blade: 'a knife', hands: 'nothing' };
 /** Which one you would use for it, null when you have none, and nothing when it takes none. */
 export const toolFor = (t: Tool, count: (id: ItemId) => number): ItemId | null | undefined => (t === 'hands' ? undefined : DOES[t].find((id) => count(id) > 0) ?? null);
 
+/** With a crowbar wood comes apart in about half the time, and a board that would have split comes off whole. The dead do not hear it either. */
+export const withTool = (s: Strip, tool: ItemId | null | undefined): Strip => (tool === 'crowbar' && s.tool === 'hammer' ? { ...s, long: s.long * 0.55, gives: s.gives.map((g) => (g.id === 'plank' && g.n >= 2 ? { ...g, n: g.n + 1 } : { ...g })) } : s);
 /** `name`: as in "the ...". `say`: what you do, as in "Hold F to ...". `long`: how long it takes (s). */
 export type Strip = { name: string; say: string; tool: Tool; long: number; gives: Stack[] };
 type Parts = Partial<Record<ItemId, number>>;

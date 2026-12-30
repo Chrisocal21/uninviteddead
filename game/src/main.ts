@@ -120,7 +120,7 @@ import { weatherMap, wornMaterial } from './world/worn';
 import { along } from './world/plots';
 import { createBuilder, type Builder } from './build/builder';
 import { createStudio } from './build/studio';
-import { CAR, NEEDS, carKey, inWords, isGone, meets as inSight, nearest as nearestOn, stripKey, stripOf, stripStreet, toolFor, type Strip } from './build/strip';
+import { CAR, NEEDS, carKey, inWords, isGone, meets as inSight, nearest as nearestOn, stripKey, stripOf, stripStreet, toolFor, withTool, type Strip } from './build/strip';
 import { enough as enough_, lacking, payFrom, stockOf, told as listed } from './build/stuff';
 import { learnedLine } from './build/plans';
 import { cabin, townHouse } from './build/house';
@@ -443,6 +443,8 @@ async function main() {
   const start_ = STOPS[START].pos, near_ = insides.filter((s) => s.plan === 'house').sort((a, b) => Math.hypot(a.front.a.x - start_.x, a.front.a.z - start_.z) - Math.hypot(b.front.a.x - start_.x, b.front.a.z - start_.z))[0], toolbox = HERE !== 'concrete' ? undefined : near_?.blocks.find((b) => b.spot === 'cupboard');
   /** And the first wrench is in the workshop, with a screwdriver. */
   const wrenches = insides.find((s) => s.plan === 'workshop')?.blocks.find((b) => b.spot === 'tools' && !b.gone);
+  /** A crowbar lies with the tools in another place. */
+  const prys = insides.filter((s) => !wrenches || !s.blocks.includes(wrenches)).flatMap((s) => s.blocks).find((b) => b.spot === 'tools' && !b.gone);
   if (wrenches && saved && looked.get(called(wrenches))?.length === 0 && !pack.count('wrench') && !Object.keys(saved.picked).some((k) => k.startsWith('strip:'))) looked.set(called(wrenches), [{ id: 'wrench', n: 1 }, { id: 'screwdriver', n: 1 }]); // a save from before they were there
   if (toolbox && saved && !Object.keys(saved.ways).length && !pack.count('hammer')) looked.delete(called(toolbox)); // a save from before there was any use for one
   /** The pump shotgun is in the sporting goods store, in the case under the counter, with a few shells. */
@@ -451,7 +453,7 @@ async function main() {
   /** What is in one of them: what was left there, or decided now. */
   /** Hungry, with nothing to eat on you: 1, else 0. */
   const noFood = () => (needs.food < 60 && !pack.stacks.some((s) => item(s.id).feeds) ? 1 : 0);
-  const inIt = (p: Hidden['place']): Stack[] => looked.get(called(p)) ?? (p === toolbox ? [{ id: 'hammer', n: 1 }, { id: 'nails', n: 12 }] : p === wrenches ? [{ id: 'wrench', n: 1 }, { id: 'screwdriver', n: 1 }] : p === gunCase ? SHELVED.map((k) => ({ ...k })) : undefined) ?? ('sure' in p ? p.sure : undefined) ?? pockets.in(p.spot!, pack.short(arms.loaded(4)), noFood());
+  const inIt = (p: Hidden['place']): Stack[] => looked.get(called(p)) ?? (p === toolbox ? [{ id: 'hammer', n: 1 }, { id: 'nails', n: 12 }] : p === prys ? [{ id: 'crowbar', n: 1 }] : p === wrenches ? [{ id: 'wrench', n: 1 }, { id: 'screwdriver', n: 1 }] : p === gunCase ? SHELVED.map((k) => ({ ...k })) : undefined) ?? ('sure' in p ? p.sure : undefined) ?? pockets.in(p.spot!, pack.short(arms.loaded(4)), noFood());
   for (const [id, o] of [...things, ...HELD_IDS.filter((id): id is HeldId & ItemId => id in ITEMS).map((id) => [id, gun.lying[id] ?? gun.guns[id]] as const)]) camps.things.set(id, o);
   /** The lid goes up, and stays up: what is in there is settled from then on. */
   const unlid = (p: Hidden['place'] | null) => { if (p && 'what' in p && p.what === 'fridge') { if (!looked.has(called(p))) looked.set(called(p), inIt(p)); for (const { id } of looked.get(called(p))!) if (keepsCold(id)) furniture.move(p, LARDER[roomFor(id)].move, 1); } if (p && 'what' in p && (p.what === 'counter' || p.what === 'fridge') && !furniture.opened(p, 'doors')) { furniture.move(p, 'doors', 1); if (Math.hypot(player.x - names_(p).x, player.z - names_(p).z) < 25) sounds.latch(true); } if (!p || !('camp' in p)) return; const fresh = !looked.has(called(p)); if (fresh) looked.set(called(p), inIt(p)); camps.chest(p.camp, looked.get(called(p))!); if (fresh && Math.hypot(player.x - p.camp.x, player.z - p.camp.z) < 25) sounds.lid(); };
@@ -500,11 +502,13 @@ async function main() {
   /** Kneeling over it with a knife, point up in the fist, for a moment; then back to what you held. Anything else you do breaks it off. */
   const carveUp = (act: () => void) => { const was = arms.id, mine = pack.blades(), knife = mine.find((b) => b === arms.id) ?? mine.find((b) => b !== 'hatchet') ?? mine[0]; if (arms.reloading !== null) return 'Not while you reload'; arms.id = arms.id === 'hatchet' ? mine.find((b) => b !== 'hatchet') ?? 'hatchet' : knife; bed_ = null; place_ = null; chore_ = { hint: '', act: () => { arms.id = was; act(); } }; using.start('cut'); sounds.cut(); return ''; };
   const hammering = (act: () => void) => { bed_ = null; place_ = null; chore_ = { hint: '', act }; using.start('board'); };
+  /** With a crowbar, if you have one. */
+  const levering = (act: () => void) => { if (!pack.count('crowbar')) return hammering(act); bed_ = null; place_ = null; chore_ = { hint: '', act }; using.start('search', 'wrench', 'crowbar'); };
   /** The body at your feet to search. Not while you look straight at a door, or with a hammer at a window: after a bad night they lie right under them. */
   const corpse = () => {
     const one = horde.fallen(player, 1.7); if (!one || player.pitch < -0.35 || ride || carry) return one;
     camera.getWorldDirection(ahead); const eye = { x: player.x, y: player.eyeY, z: player.z };
-    return doorBy(doors, eye, ahead) || (pack.count('hammer') && wayBy(ways, eye, ahead)) ? null : one;
+    return doorBy(doors, eye, ahead) || ((pack.count('hammer') || pack.count('crowbar')) && wayBy(ways, eye, ahead)) ? null : one;
   };
   /** The door or window you are looking at from near enough. */
   const atWay = (): Offer | null => {
@@ -520,7 +524,7 @@ async function main() {
       const to = standAt(w, inside), at = push(to.x, to.z, BODY, w.s.floor + 0.05) ?? to; if (Math.hypot(at.x - to.x, at.z - to.z) > 0.9) return 'Something is in the way';
       if (w.glass) smash(w); player.place(at.x, at.z, player.yaw, player.pitch); easing = EASE; needs.spend(LEAP); sounds.scuff(); return '';
     } });
-    if (w.boards && hammer && inside && !carry) list.push({ say: 'pull a board off', act: () => { hammering(() => { if (!pry(w)) return; const all = take([{ id: 'plank', n: 1 }, { id: 'nails', n: 1 }]); changed(w); say2(all ? 'You keep the plank and a nail' : `The board is off${FULL_}`); }); return ''; } });
+    if (w.boards && (hammer || pack.count('crowbar')) && inside && !carry) list.push({ say: 'pull a board off', act: () => { levering(() => { if (!pry(w)) return; const all = take([{ id: 'plank', n: 1 }, { id: 'nails', n: 1 }]); changed(w); say2(all ? 'You keep the plank and a nail' : `The board is off${FULL_}`); }); return ''; } });
     const lacks = job && inside && !carry && !(enough && hammer) && (hammer || !w.door || w.door.broken) ? (hammer ? `. It takes ${takes} to ${job === 'board' ? 'board it up' : does}` : '. You need a hammer to board it up') : '';
     return { key: `way ${w.key} ${w.boards}`, list, also: lacks, none: lacks.slice(2) || (w.boards ? 'Boarded up' : '') };
   };
@@ -542,7 +546,7 @@ async function main() {
         const y = Math.max(player.y + 0.2, Math.min(eye.y, (q.y0 + q.y1) / 2)); if ((cast({ x: player.x, y, z: player.z }, { x: dx / far, y: 0, z: dz / far }, far, world)?.distance ?? Infinity) < far - 0.12) continue; p = q; least = far; at = { x: e.x, y, z: e.z };
       }
     }
-    if (!p) return null; const strip = stripNow(p)!, tool = toolFor(strip.tool, (id) => pack.count(id));
+    if (!p) return null; const bare_ = stripNow(p)!, tool = toolFor(bare_.tool, (id) => pack.count(id)), strip = withTool(bare_, tool);
     const no = before_(p) ?? (tool === null ? `You need ${NEEDS[strip.tool]} to ${strip.say}${strip.tool === 'wrench' ? '. Look in workshops, garages and truck beds' : ''}` : undefined);
     return { p, strip, tool, at, no };
   };
@@ -563,8 +567,8 @@ async function main() {
   const working = () => {
     if (!prying || !using.now) return; const { p, strip, at, long } = prying, sort = sortOf(strip), e = nearestOn(p.points, player); if (!on(prying.by) || Math.hypot(e.x - player.x, e.z - player.z) > 3) { using.stop(); prying = null; return; }
     const times = prying.tool && prying.tool !== 'hammer' && isHeld(prying.tool) ? timesOf(prying.tool) : null, n = Math.floor((using.now.k * long) / BEAT_ + (times ? 1 - times.lands / times.seconds : 0.24)); if (n <= prying.beat) return; prying.beat = n;
-    if (sort === 'wood') sounds.nail(); else if (sort === 'metal') sounds.clank(0.4); else if (strip.tool === 'blade') sounds.cut(); else sounds.scuff();
-    if (strip.tool === 'hammer' || strip.tool === 'wrench') hammered = performance.now() + 700; chips(at, sort, sort === 'soft' ? 0.2 : 0.35); if (!steady.matches && sort !== 'soft') feel.kick(0.004, 0);
+    const levers = prying.tool === 'crowbar'; if (levers) sounds.crack(0.18); else if (sort === 'wood') sounds.nail(); else if (sort === 'metal') sounds.clank(0.4); else if (strip.tool === 'blade') sounds.cut(); else sounds.scuff();
+    if (!levers && (strip.tool === 'hammer' || strip.tool === 'wrench')) hammered = performance.now() + 700; chips(at, sort, sort === 'soft' ? 0.2 : 0.35); if (!steady.matches && sort !== 'soft') feel.kick(0.004, 0);
   };
   /** Gone, and out of everybody's way. */
   const vanish = (p: Prop) => {
@@ -983,6 +987,7 @@ async function main() {
   const lit = new Map<Camp, number>();
   /** Your own bedrolls, and the trees and bushes that have nothing more for now. */
   const rolls: Roll[] = [...(saved?.rolls ?? [])], rollsDrawn = createBedrolls(() => camps.copy('bedroll'), floorAt), picked = new Map<string, number>(Object.entries(saved?.picked ?? {})), soft = undergrowth(land.tiles, WORLD_QUALITY[tier].shrubDensity, (kind, variant) => land.data.plantModels[kind * VARIANTS + variant].height);
+  if (!picked.has('tool:crowbar')) { picked.set('tool:crowbar', 1e9); if (prys && saved && looked.get(called(prys))?.length === 0) looked.set(called(prys), [{ id: 'crowbar', n: 1 }]); } // a save from before there was one
   for (const it of CLUTTER.items) if (isCar(it.kind)) for (const part of CAR) if (picked.has(carKey(it, part))) town.gone(it, part);
   for (const r of rolls) r.y = floorAt(r.x, r.z, r.y + 0.5);
   rollsDrawn.show(rolls); scene.add(rollsDrawn.object);

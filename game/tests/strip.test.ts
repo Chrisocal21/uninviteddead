@@ -1,6 +1,6 @@
 /** Taking things apart: what everything in the towns gives, with what, and what a save remembers of it. */
 import { describe, expect, it } from 'vitest';
-import { CAR, DOES, FIXED, NEEDS, carKey, inWords, isGone, meets, nearest, stripKey, stripOf, stripStreet, together, toolFor, type Tool } from '../src/build/strip';
+import { CAR, DOES, FIXED, NEEDS, carKey, inWords, isGone, meets, nearest, stripKey, stripOf, stripStreet, together, toolFor, withTool, type Tool } from '../src/build/strip';
 import { townHouse } from '../src/build/house';
 import { ITEMS, type ItemId } from '../src/loot/loot';
 import { anchorOf } from '../src/player/anchors';
@@ -47,7 +47,12 @@ describe('what comes apart', () => {
 describe('with what', () => {
   const has = (...ids: ItemId[]) => (id: ItemId) => (ids.includes(id) ? 1 : 0);
   it('picks the best you have, and says when you have none', () => {
-    expect(toolFor('hammer', has('hatchet', 'hammer'))).toBe('hammer'); expect(toolFor('hammer', has('hatchet'))).toBe('hatchet'); expect(toolFor('screwdriver', has('wrench'))).toBe('wrench'); expect(toolFor('wrench', has('hammer'))).toBeNull(); expect(toolFor('hands', has())).toBeUndefined();
+    expect(toolFor('hammer', has('hammer', 'crowbar'))).toBe('crowbar'); expect(toolFor('hammer', has('hatchet', 'hammer'))).toBe('hammer'); expect(toolFor('hammer', has('hatchet'))).toBe('hatchet'); expect(toolFor('screwdriver', has('wrench'))).toBe('wrench'); expect(toolFor('wrench', has('hammer'))).toBeNull(); expect(toolFor('hands', has())).toBeUndefined();
+  });
+  it('takes wood apart faster with a crowbar and gets a board more out of it, and does nothing else for you', () => {
+    const wood = { name: 'pallet', say: 'x', tool: 'hammer' as const, long: 2.2, gives: [{ id: 'plank' as const, n: 3 }, { id: 'nails' as const, n: 4 }] }, was = structuredClone(wood), by = withTool(wood, 'crowbar');
+    expect(by.long).toBeLessThan(1.3); expect(by.gives).toEqual([{ id: 'plank', n: 4 }, { id: 'nails', n: 4 }]); expect(wood).toEqual(was); expect(withTool(wood, 'hammer')).toBe(wood);
+    const tub = { ...wood, tool: 'wrench' as const }; expect(withTool(tub, 'crowbar')).toBe(tub); expect(withTool({ ...wood, gives: [{ id: 'plank', n: 1 }] }, 'crowbar').gives).toEqual([{ id: 'plank', n: 1 }]);
   });
   it('can hold each of them', () => { for (const t of Object.keys(DOES) as Tool[]) for (const id of DOES[t]) expect(anchorOf(id), id).not.toBeNull(); });
   it('shows the tool the whole time it works', () => {
