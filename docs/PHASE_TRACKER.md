@@ -40,6 +40,7 @@ These began about 40 commits ago. For each: bring the newest `main` into it, fin
 - The light of a lamp you put up goes through inner walls, and a room with many lamps is nearly white at night.
 - While you build, the line "Done: ..." covers the list of keys for a moment.
 - Faint bands in the haze behind the title.
+- In the first four seconds after you pick a hero the picture stops a few times, up to 0.7 s on a first visit and 0.4 s later on. It happens without any key pressed. Nobody has looked for the cause yet.
 
 **Nobody has tried yet:** a controller with the build menu, the companion's ring and taking things apart; a real Firefox on Linux, an older Mac and a gaming PC; driving and a horde in a browser without WebGPU.
 
