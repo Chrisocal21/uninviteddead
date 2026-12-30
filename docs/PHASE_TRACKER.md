@@ -42,6 +42,7 @@ He asked for this list so the work can go on without him. It counts as his go: d
 | 11 | **Your companion hands you things.** A hand held out with the thing in it, and yours takes it. Both ways. Pull `main` first: the chat is in `game/src/friend/` until about 5:00 PM | after 10 | not started |
 | 12 | Hand it over again: a short speed run of only what 9 to 11 touched, and the handoff notes brought up to date | last | not started |
 
+- **HARD STOP AT 5:00 PM (Chris, 3:35 PM). He takes the laptop home then, and goes on from there tonight.** By 4:45 PM everything that works is on `main` and everything else is pushed on its `wip/` branch, with one line here on what is missing. After 4:45 start nothing new: write the handoff notes and the last line in the day log.
 - **Steps 9 to 12 are new (Chris on the phone, about 2:45 PM): "I feel like we could do a lot more."** He wants the time until he is home used, so the run does not end at 3:34. Finish the speed run you are in, then go on with 9. The chat makes the wild food (below) at the same time.
 - **Done early? Go on with the next step.** All twelve done? Take "If there is time left", from the top.
 - **Not done in time? Leave it on its `wip/` branch,** write down what is missing, and go on. **Step 7 starts at 5:30 whatever is unfinished.** After that nothing new goes on `main`, only fixes.
