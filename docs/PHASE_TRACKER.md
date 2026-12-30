@@ -36,7 +36,7 @@ He asked for this list so the work can go on without him. It counts as his go: d
 | 5 | Cooking, with real recipes | 3:30 | done `[claude]`: 12 recipes over a campfire, a wood stove or a fire barrel |
 | 6 | The menus: rounder and more modern | 4:30 | done `[claude]`: one round corner everywhere, fewer frames, one look for what is chosen |
 | 7 | Play the loop as Chris will, and fix what is wrong | 5:30 | done `[claude]`, 2:15 PM: every line below was played through, and what got in the way is fixed. The boxes stay open until Chris has seen it |
-| 8 | Hand it over | 6:30 | start at 3:00 PM `[claude]`, and do not wait for the chat: nothing it still brings today changes the speed. Small faults until then |
+| 8 | Hand it over | 6:30 | working on it `[claude]` since 2:55 PM: the speed run first |
 
 - **Done early? Go on with the next step.** All eight done? Take "If there is time left", from the top.
 - **Not done in time? Leave it on its `wip/` branch,** write down what is missing, and go on. **Step 7 starts at 5:30 whatever is unfinished.** After that nothing new goes on `main`, only fixes.
@@ -166,7 +166,7 @@ These began about 40 commits ago. For each: bring the newest `main` into it, fin
 
 - The woods and some rooms are quite dark at noon. That waits for Chris's word on the new look.
 - In some town houses the stairs cut across a window.
-- The light of a lamp you put up goes through inner walls, and a room with many lamps is nearly white at night.
+- The light of a lamp you put up goes through inner walls.
 
 **Nobody has tried yet:** a controller with the build menu, the companion's ring and taking things apart; a real Firefox on Linux, an older Mac and a gaming PC; driving and a horde in a browser without WebGPU.
 
