@@ -29,7 +29,7 @@ export function createArmsPage(root: HTMLElement, thumbs: Thumbs, look: () => Ar
     const row = make('div', left, '', 'row mine'); for (const w of mine) { const n = Object.keys(rack.on[w]).length; tile(row, w, weaponName(w), n ? `${n} on it` : '', ' ready', w === id, () => { id = w; part = null; said = ''; show(); }); }
     for (const slot of SLOTS[id]) {
       const place = make('section', left), row = (make('h3', place, SLOT_NAMES[slot]), make('div', place, '', 'row'));
-      for (const o of all) if (o.slot === slot) tile(row, o.p, o.is === 'on' ? onName(o.p) : nameOf(o.p), TAGS[o.is], o.is === 'none' ? '' : ` ready ${o.is}`, o === it, () => { part = o.p; said = ''; show(); });
+      for (const o of all) if (o.slot === slot) tile(row, o.p, o.is === 'on' ? onName(o.p) : nameOf(o.p), TAGS[o.is], o.is === 'none' ? '' : ` ready is-${o.is}`, o === it, () => { part = o.p; said = ''; show(); });
     }
     const worn = it.is === 'on', there = worn ? undefined : on[it.slot], rest: On = { ...on }; if (worn) delete rest[it.slot];
     picture(right, it.p, 'big'); make('h2', right, worn ? onName(it.p) : nameOf(it.p)); make('p', right, PARTS[it.p].about);
