@@ -1046,6 +1046,7 @@ Still in the yard. Do not start until Phase 0 passes.
 - [ ] 6.6 The first ten Open Houses, balanced by playing them
 - [ ] 6.7 Things that find you, and a dream to pick (not started): ten small events, one every 6 to 10 minutes at most, and six big projects for when the 23 goals are done.
 - [ ] 6.8 World events (Chris, Dec 30, 2026; a plan, not started): a helicopter drops supplies over a town, and the dead hear it too. Five kinds of crates, and a companion you can send for one. See [WORLD_EVENTS.md](WORLD_EVENTS.md).
+- [ ] 6.9 Night creatures (Chris, Dec 30, 2026; a note for later, not started): out in the wild at night, never in town and not every night, something watches you. One of the dead that stands still like a tree while you look, around Concrete, and dead wolves around Rockport. See [NIGHT_CREATURES.md](NIGHT_CREATURES.md)
 
 ## Phase 7: More ways to be a bad host
 
