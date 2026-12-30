@@ -100,7 +100,7 @@ export const coat = (id: CoatId): MeshStandardMaterial => material(`coat ${id}`,
   const m = new MeshStandardMaterial({ map, bumpMap: map, bumpScale: c.bump, roughness: c.rough, metalness: c.metal }); m.userData.lay = { tile: 0.2, worn: true } satisfies Lay; return m;
 });
 
-/** How a picture goes on. `tile`: metres to one picture. `worn`: a coat, with the slanted edges of the shape on its worn strip. `folds`: cloth and tape, only the half without a shadow. */
+/** How a picture goes on. `tile`: metres to one picture. `worn`: a coat, with the slanted edges of the shape on its worn strip (not on a gun's own model: that is round all over). `folds`: cloth and tape, only the half without a shadow. */
 export type Lay = { tile: number; worn?: true; folds?: true };
 const ROUND = ['CylinderGeometry', 'LatheGeometry', 'TorusGeometry', 'SphereGeometry'];
 /** A copy of a shape with a picture laid evenly over it, whatever its size, each face on its own. `userData` of a shape: `laid` when it is right already, `upright` for a lathe round y, `deep` for a frame cut from the front. */
@@ -116,7 +116,7 @@ export function even(from: BufferGeometry, { tile, worn = false as true, folds =
       const r = Math.hypot(ax, pos[a + side]); let first = 0; for (let k = 0; k < 3; k++) { const o = a + k * 3; let t = Math.atan2(pos[o + side], pos[o]); if (!k) first = t; while (t - first > Math.PI) t -= Math.PI * 2; while (t - first < -Math.PI) t += Math.PI * 2; uv[(i + k) * 2] = pos[o + along] / tile + shift; uv[(i + k) * 2 + 1] = fold((t * r) / tile + 0.2); } continue;
     }
     // the bevels: along x on what was cut from the side, along z on a frame, all round on a block. The other faces are seen from the side, from above, or from the front
-    const lean = soft ? Math.max(nx, ny, nz) : deep ? nz : nx, slant = worn && lean > 0.24 && lean < 0.95, v0 = slant ? RIM + 0.02 + ((lean - 0.24) / 0.71) * (0.96 - RIM) : 0;
+    const lean = soft ? Math.max(nx, ny, nz) : deep ? nz : nx, slant = worn && from.type !== 'BufferGeometry' && lean > 0.24 && lean < 0.95, v0 = slant ? RIM + 0.02 + ((lean - 0.24) / 0.71) * (0.96 - RIM) : 0;
     for (let k = 0; k < 3; k++) { const o = a + k * 3, x = pos[o], y = pos[o + 1], z = pos[o + 2]; uv[(i + k) * 2] = (slant ? z + y : nz > nx && nz > ny ? x : z) / tile + shift; uv[(i + k) * 2 + 1] = slant ? v0 : fold(ny > nx && ny >= nz ? x / tile + 0.2 : y / tile + 0.4); }
   }
   return g;

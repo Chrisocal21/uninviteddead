@@ -7,23 +7,6 @@ import { coat, even, plain, type CoatId } from './partsPaint';
 import { HELD_IDS, isGun, type HeldId, type MeleeId } from './rules';
 export { loosePart };
 
-// ---- Only until the weapons bring their own places for parts (`mount` in `weaponGeometry.ts`): the same ones, made here. A weapon that has them is left as it is. ----
-type V3 = [number, number, number];
-const GROUPS: Record<string, [V3, number]> = { 'Pistol slide': [[0, 0, 0], 0], 'Pistol grip': [[0, 0, 0.05], -0.22], 'Pistol magazine': [[0, 0, 0.05], -0.22], 'Shotgun break action': [[0, 0.012, -0.026], 0] };
-const PLACES: Record<HeldId, [string, string, V3][]> = {
-  pistol: [['sight', 'Pistol slide', [0, 0.067, 0.033]], ['muzzle', '', [0, 0.0475, -0.138]], ['barrel', '', [0, 0.0475, -0.02]], ['under', '', [0, 0.006, -0.094]], ['grip', 'Pistol grip', [0, -0.036, 0]], ['magazine', 'Pistol magazine', [0, -0.0815, -0.002]]],
-  shotgun: [['sight', '', [0, 0.064, 0.006]], ['stock', '', [0, 0.034, 0.078]], ['barrel', 'Shotgun break action', [0, 0.034, 0.026]], ['muzzle', 'Shotgun break action', [0, 0.034, -0.245]], ['under', 'Shotgun break action', [0, -0.021, -0.15]]],
-  hunting: [['handle', 'lean', [0, 0, 0]], ['edge', 'lean', [0, 0.125, -0.02]]], stone: [['handle', 'lean', [0, 0, 0]], ['edge', 'lean', [0, 0.13, -0.053]]], hatchet: [['handle', 'lean', [0, 0, 0]], ['edge', 'lean', [0, 0.28, -0.073]]],
-};
-function places(o: THREE.Object3D, id: HeldId) {
-  if (o.getObjectByName(`mount ${PLACES[id][0][0]}`)) return;
-  for (const [what, on, at] of PLACES[id]) {
-    const m = new THREE.Object3D(), group = on === 'lean' ? modelOf(o, id as MeleeId)?.parent : on ? o.getObjectByName(on) : o; m.name = `mount ${what}`; m.position.set(...at);
-    if (group) group.add(m); else if (on !== 'lean') { const [p, turn] = GROUPS[on]; m.rotation.x = turn; m.position.applyEuler(m.rotation).add(new THREE.Vector3(...p)); o.add(m); } // joined into one piece: all of it hangs from the gun itself
-  }
-}
-// ---- so far ----
-
 /** Where a blade's own model hangs: the palm on it (as in `blades.ts`). */
 const PALM: Record<MeleeId, [number, number]> = { hunting: [0.055, 0.025], stone: [0.06, 0.053], hatchet: [0.13, 0.073] };
 function modelOf(o: THREE.Object3D, id: MeleeId): THREE.Object3D | undefined { let found: THREE.Object3D | undefined; o.traverse((m) => { if (!found && Math.abs(m.position.z + PALM[id][1]) < 1e-5 && m.position.y >= PALM[id][0] - 1e-5) found = m; }); return found; }
@@ -31,11 +14,9 @@ function modelOf(o: THREE.Object3D, id: MeleeId): THREE.Object3D | undefined { l
 /** Which finish is which coat, and what it goes over. */
 const COAT: Partial<Record<ModId, [CoatId, Role[]]>> = { gunBlue: ['blue', ['steel']], steelWool: ['steel', ['steel']], rustWater: ['rust', ['steel']], greenPaint: ['green', ['steel', 'frame', 'wood']], whitePaint: ['white', ['steel', 'frame', 'wood']] };
 type Role = 'steel' | 'frame' | 'wood';
-/** What a piece of a gun is, from its material. Small bright pins, sights, rubber and writing stay as they are. */
-function role(m: THREE.Material): Role | null {
-  if (!(m instanceof THREE.MeshStandardMaterial) || m.transparent || m.name.startsWith('part ')) return null; const { r, g, b } = m.color, grey = Math.max(r, g, b) - Math.min(r, g, b) < 0.03;
-  return m.map ? (m.metalness > 0.25 ? 'steel' : 'wood') : !m.bumpMap && grey && m.metalness < 0.15 && m.roughness > 0.55 && m.roughness < 0.7 && m.emissive.getHex() === 0 ? 'frame' : null;
-}
+/** What a piece of a gun is, by the name its material has in `tools/assets/guns.py`. Triggers, pins, the magazine and the shells stay as they are. */
+const PIECES: Record<string, Role> = { 'pistol slide': 'steel', 'pistol frame': 'frame', 'shotgun steel': 'steel', 'shotgun barrels': 'steel', 'shotgun wood': 'wood' };
+const role = (m: THREE.Material): Role | null => PIECES[m.name] ?? null;
 const laid = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 const coated = (g: THREE.BufferGeometry, m: THREE.Material) => { let e = laid.get(g); if (!e) laid.set(g, (e = even(g, m.userData.lay))); return e; };
 
@@ -49,7 +30,7 @@ type Taken = { parts: THREE.Object3D[]; hidden: THREE.Object3D[]; coats: [THREE.
 const models = new Map<string, Map<string, THREE.Group>>();
 /** One part for one weapon, built once: a piece for each place it hangs on. Some look different with others beside them. */
 function model(part: ModId, id: HeldId, on: On, from: THREE.Object3D): Map<string, THREE.Group> {
-  const beside = part === 'whiteSight' ? !!on.barrels : part === 'longBarrels' || part === 'slottedBarrels' ? on.sight === 'whiteSight' : part === 'burlap' ? !!(on.forend || on.handle) : false, cuff = on.shells === 'shellLoops' && ['clothWrap', 'rubberSleeve', 'burlap'].includes(part), key = `${id} ${part} ${beside} ${cuff}`; let m = models.get(key); if (m) return m;
+  const beside = part === 'whiteSight' ? !!on.barrels : part === 'slottedBarrels' ? on.sight === 'whiteSight' : part === 'burlap' ? !!(on.forend || on.handle) : false, cuff = on.shells === 'shellLoops' && ['clothWrap', 'rubberSleeve', 'burlap'].includes(part), key = `${id} ${part} ${beside} ${cuff}`; let m = models.get(key); if (m) return m;
   const to = new Map<string, THREE.Group>(), w: On_ = { id, on, weapon: from, place: (n) => from.getObjectByName(`mount ${n}`)!, lens: plain('lens') };
   MODELS[part]((n) => { let g = to.get(n); if (!g) to.set(n, (g = new THREE.Group())); return g; }, w);
   models.set(key, (m = new Map([...to].map(([n, g]) => { const d = done(g); d.name = `part ${part}`; for (const o of d.children) { o.receiveShadow = true; o.frustumCulled = false; } return [n, d]; })))); return m;
@@ -69,15 +50,15 @@ function dress(o: THREE.Object3D, id: HeldId, on: On, from: THREE.Object3D) {
 
 /** What the view of your own gun has to know. `out`: how much further out the muzzle is (m). `flash` and `slow`: its flash and the time it takes to your eye, as factors. `pair`: two magazines taped together, turned over and never dropped. `line`: how high its own sight line runs over the gun's origin (m), or null for the sights it was made with. */
 export type Worn = { on: On; out: number; flash: number; slow: number; pair: boolean; line: number | null };
-const OUT: Partial<Record<ModId, number>> = { muffler: 0.1035, brake: 0.0315, longBarrels: LONG.out, slottedBarrels: LONG.slotted };
-const NONE: On = {}, SIGHT_TOP: Partial<Record<HeldId, number>> = { pistol: 0.067, shotgun: 0.064 };
+const OUT: Partial<Record<ModId, number>> = { muffler: 0.1035, brake: 0.0315, slottedBarrels: LONG.slotted };
+const NONE: On = {}, SIGHT_TOP: Partial<Record<HeldId, number>> = { pistol: 0.067, shotgun: 0.063 };
 function wornOf(id: HeldId, on: On): Worn {
   const g = isGun(id) ? gunWith(id, on) : null; return { on, out: (Object.values(on) as ModId[]).reduce((s, p) => s + (OUT[p] ?? 0), 0), flash: g?.flash ?? 1, slow: g?.aim ?? 1, pair: on.magazine === 'tapedMags', line: on.sight === 'dotSight' ? SIGHT_TOP[id]! + WINDOW.y : null };
 }
 /** `own`: the weapons in your hands, more than one object where a weapon has more. */
 export function createDresser(own: Record<HeldId, THREE.Object3D[]>) {
   const made = {} as Record<HeldId, THREE.Object3D>, worn = {} as Record<HeldId, Worn>;
-  for (const id of HELD_IDS) { for (const o of own[id]) places(o, id); made[id] = own[id][own[id].length - 1].clone(); made[id].visible = true; worn[id] = wornOf(id, NONE); }
+  for (const id of HELD_IDS) { made[id] = own[id][own[id].length - 1].clone(); made[id].visible = true; worn[id] = wornOf(id, NONE); }
   // the light under the pistol has a lens of its own, and the dot of the sight is drawn where shots go
   const lens = (plain('lens') as THREE.MeshStandardMaterial).clone(), dot = new THREE.Mesh(new THREE.CircleGeometry(0.00105, 20).toNonIndexed(), plain('dot')), inverse = new THREE.Matrix4(), eye = new THREE.Vector3(), way = new THREE.Vector3(); dot.name = 'dot'; dot.receiveShadow = true; dot.frustumCulled = false; let light: THREE.Object3D | undefined;
   /** One of each kind, for the loading screen to draw once. */

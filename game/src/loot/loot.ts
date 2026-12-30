@@ -28,7 +28,7 @@ export const ITEMS = {
   revolver: { name: 'Old revolver', kind: 'handgun' }, target: { name: 'Target pistol', kind: 'handgun' },
   dotSight: { name: 'Dot sight', kind: 'mod' }, whiteSight: { name: 'White front sight', kind: 'mod', lb: 0.05 }, muffler: { name: 'Homemade muffler', kind: 'mod', lb: 0.8 }, brake: { name: 'Muzzle brake', kind: 'mod' }, gunLight: { name: 'Weapon light', kind: 'mod' }, railWeight: { name: 'Rail weight', kind: 'mod', lb: 0.8 },
   longMag: { name: 'Long magazine', kind: 'mod' }, tapedMags: { name: 'Taped magazines', kind: 'mod', lb: 0.6 }, clothWrap: { name: 'Cloth wrap', kind: 'mod', lb: 0.1 }, rubberSleeve: { name: 'Rubber sleeve', kind: 'mod', lb: 0.1 },
-  longBarrels: { name: 'Long barrels', kind: 'mod', lb: 3.6 }, slottedBarrels: { name: 'Slotted barrels', kind: 'mod', lb: 2.6 }, handStop: { name: 'Wooden hand stop', kind: 'mod' }, buttPad: { name: 'Rubber butt pad', kind: 'mod' }, longStock: { name: 'Shoulder stock', kind: 'mod', lb: 1.9 }, shellLoops: { name: 'Shell loops', kind: 'mod', lb: 0.2 }, shellCard: { name: 'Shell holder', kind: 'mod', lb: 0.2 },
+  slottedBarrels: { name: 'Slotted barrels', kind: 'mod', lb: 2.6 }, handStop: { name: 'Wooden hand stop', kind: 'mod' }, buttPad: { name: 'Rubber butt pad', kind: 'mod' }, shellLoops: { name: 'Shell loops', kind: 'mod', lb: 0.2 }, shellCard: { name: 'Shell holder', kind: 'mod', lb: 0.2 },
   cordWrap: { name: 'Cord wrap', kind: 'mod', lb: 0.1 }, wristLoop: { name: 'Wrist loop', kind: 'mod', lb: 0.1 }, longHandle: { name: 'Longer handle', kind: 'mod', lb: 1 }, whetstone: { name: 'Whetstone', kind: 'mod', lb: 0.5 }, backWeight: { name: 'Weighted back', kind: 'mod', lb: 0.7 },
   gunBlue: { name: 'Gun blue', kind: 'mod' }, steelWool: { name: 'Steel wool', kind: 'mod', lb: 0.1 }, greenPaint: { name: 'Green paint', kind: 'mod', lb: 0.6 }, whitePaint: { name: 'White paint', kind: 'mod', lb: 0.6 }, burlap: { name: 'Burlap strips', kind: 'mod' }, rustWater: { name: 'Rust water', kind: 'mod', lb: 0.4 },
 } as const satisfies Record<string, Item>;
@@ -62,10 +62,10 @@ export const SPOTS = {
 } as const satisfies Record<string, { name: string; luck: number; only: Partial<Record<Kind, number>> }>;
 export type Spot = keyof typeof SPOTS;
 /** What goes on a weapon turns up on top of the rest, and rarely: who had a bench, who kept a gun in the car, who died with one. `of`: how likely each is there, against the others. */
-export const RARE: Partial<Record<Spot | Life, { luck: number; of: Partial<Record<ItemId, number>> }>> = {
-  tools: { luck: 0.3, of: { whetstone: 3, steelWool: 2.5, greenPaint: 2.5, whitePaint: 2, gunBlue: 1.5, buttPad: 1.5, rubberSleeve: 1.2, slottedBarrels: 1, longBarrels: 0.8, brake: 1, gunLight: 0.8 } },
-  till: { luck: 0.25, of: { longMag: 2, gunLight: 1.5, brake: 1, dotSight: 0.6, gunBlue: 1 } }, chest: { luck: 0.15, of: { shellCard: 2, whetstone: 2, dotSight: 0.8, longBarrels: 0.8, greenPaint: 1 } },
-  trunk: { luck: 0.035, of: { shellCard: 1.6, buttPad: 1.4, longBarrels: 1.2, gunLight: 1, dotSight: 0.5, greenPaint: 1, whitePaint: 0.8 } }, bed: { luck: 0.05, of: { whetstone: 1.5, steelWool: 1.2, greenPaint: 1.2, buttPad: 1, shellCard: 1, slottedBarrels: 0.7 } }, glovebox: { luck: 0.022, of: { gunLight: 2, longMag: 1.5, whetstone: 0.8, dotSight: 0.4 } },
+export const MODS_IN: Partial<Record<Spot | Life, { luck: number; of: Partial<Record<ItemId, number>> }>> = {
+  tools: { luck: 0.3, of: { whetstone: 3, steelWool: 2.5, greenPaint: 2.5, whitePaint: 2, gunBlue: 1.5, buttPad: 1.5, rubberSleeve: 1.2, slottedBarrels: 1, brake: 1, gunLight: 0.8 } },
+  till: { luck: 0.25, of: { longMag: 2, gunLight: 1.5, brake: 1, dotSight: 0.6, gunBlue: 1 } }, chest: { luck: 0.15, of: { shellCard: 2, whetstone: 2, dotSight: 0.8, greenPaint: 1 } },
+  trunk: { luck: 0.035, of: { shellCard: 1.6, buttPad: 1.4, gunLight: 1, dotSight: 0.5, greenPaint: 1, whitePaint: 0.8 } }, bed: { luck: 0.05, of: { whetstone: 1.5, steelWool: 1.2, greenPaint: 1.2, buttPad: 1, shellCard: 1, slottedBarrels: 0.7 } }, glovebox: { luck: 0.022, of: { gunLight: 2, longMag: 1.5, whetstone: 0.8, dotSight: 0.4 } },
   dresser: { luck: 0.035, of: { longMag: 2, rubberSleeve: 1.5, gunLight: 1.4, gunBlue: 1, brake: 0.8, dotSight: 0.5 } }, desk: { luck: 0.035, of: { gunBlue: 1.5, longMag: 1.4, brake: 1, gunLight: 1, dotSight: 0.6 } }, shelf: { luck: 0.08, of: { steelWool: 2.5, whitePaint: 2, greenPaint: 2, gunLight: 0.8, rubberSleeve: 0.6 } }, cupboard: { luck: 0.03, of: { steelWool: 2, whetstone: 2 } },
   hunter: { luck: 0.045, of: { shellCard: 3, buttPad: 1.5, whetstone: 2, dotSight: 0.6, gunBlue: 1 } }, worker: { luck: 0.015, of: { steelWool: 1.5, gunLight: 1.5, greenPaint: 1, whetstone: 1 } }, hiker: { luck: 0.008, of: { whetstone: 2, gunLight: 1.5 } }, neighbor: { luck: 0.006, of: { longMag: 1.5, gunLight: 1.5, rubberSleeve: 1 } },
 };
@@ -89,7 +89,7 @@ export class Pockets {
   /** What is left in a cupboard, a fridge and so on. */
   in(spot: Spot, short = 0): Stack[] { const { luck, only } = SPOTS[spot] as { luck: number; only: Partial<Record<Kind, number>> }; return [...this.find(luck, (k) => only[k] ?? 0, short), ...this.rare(spot)]; }
   /** Drawn apart from the rest, so nothing else gets rarer for it. */
-  private rare(at: Spot | Life): Stack[] { const r = RARE[at]; return r && this.rnd() < Math.min(0.9, r.luck * this.plenty) ? [{ id: draw(Object.entries(r.of) as [ItemId, number][], this.rnd), n: 1 }] : []; }
+  private rare(at: Spot | Life): Stack[] { const r = MODS_IN[at]; return r && this.rnd() < Math.min(0.9, r.luck * this.plenty) ? [{ id: draw(Object.entries(r.of) as [ItemId, number][], this.rnd), n: 1 }] : []; }
   private find(luck: number, share: (k: Kind) => number, short: number): Stack[] {
     const out: Stack[] = [];
     if (this.rnd() >= Math.min(0.95, luck * this.plenty)) return out;

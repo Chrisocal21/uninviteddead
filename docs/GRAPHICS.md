@@ -96,6 +96,14 @@ If it steps up and then has to step back down, stay down. Otherwise it flips bac
 - **What nobody sees yet comes later.** The big map is built after the title is up, a few milliseconds at a time (`land/util/breather.ts`).
 - **Both towns' land stays in the browser.** It used to keep one, so every drive between them made the land again.
 
+### The first seconds of a game
+
+**Changed Dec 30, 2026.** After you picked a hero the picture stopped several times, up to 0.7 s. Measured on the finished build, picking Wes and pressing nothing: the longest stop went from 395 to 156 ms on a first visit, and from 375 to 127 ms on a later one. What it was, and the rules that came out of it:
+
+- **The browser takes about 350 ms to open the sound.** There is one sound device for the whole game now, opened while the game loads (`land/audio/device.ts`). Anything that makes a sound asks `speakers()` for it and never opens its own. The first click only wakes it up.
+- **The dead work out the ways to you a little each frame.** The first search of the land around you took 30 to 60 ms several times in a row. `route.update` now takes a limit on how many new spots it looks at in one frame, and starts during the title.
+- **What is left over from loading is finished before you go in.** If it is not, the button says "Almost ready..." for up to 3 seconds. The big map is made while loading too.
+
 ### Fewer things to draw
 
 **Added Dec 30, 2026.** Every separate thing costs the page 0.03 to 0.04 ms each time it is drawn, and it is drawn again for every layer of shadow. Small things add up long before triangles do.
@@ -104,6 +112,7 @@ If it steps up and then has to step back down, stay down. Otherwise it flips bac
 - Nothing to show means nothing to draw: hide a mesh with no triangles or no copies in it.
 - **What stands still throws one shadow together** (`land/world/shade.ts`). Such a mesh holds only the shapes of many things and lies on layers that the sun's shadow sees and the camera does not. The walls of a town are drawn in squares but throw one shadow, and the four wheels of a truck are four plain discs in it. Whatever takes a piece out of the walls has to take it out of the shadow too (`gone` in `world/town.ts`).
 - **What is small and far throws none:** a truck beyond 85 m, a generator beyond 45 m. The far rings of the land throw one only in the layers of shadow that can see them.
+- **What did not change is not worked out again** (`land/render/refresh.ts`). Three.js goes over every number of every thing in each of its five drawings a frame. Now a thing that stands still, and whose look did not change, is just drawn. **After changing a picture, a list of numbers or a material in place, set its `needsUpdate = true`,** or the graphics chip never hears of it. Checked with pairs of pictures at 14 places, equal to the last dot.
 - Main Street at noon on Medium went from about 450 drawings a frame to about 270, and those for shadows from about 270 to 109.
 
 ### Done when

@@ -328,7 +328,7 @@ export async function createHorde(o: HordeOptions) {
     /** `shot`: how far off a shot of yours is heard now (m), 0 if there was none. `friend`: your companion, if they are somewhere the dead could find them. */
     update(dt: number, you: You, shot: number, friend: You | null = null) {
       frame_++; under.tick(dt); for (let i = 0; i < 4; i++) arrive(you, FROM);
-      o.route.update(you);
+      o.route.update(you, 250);
       // by day the extra ones are gone, once you are not near enough to see them go
       let over = all.filter((k) => k.here && k.mind.state !== 'dead').length - o.many();
       for (const one of all) {
