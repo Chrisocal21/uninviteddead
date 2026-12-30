@@ -2,6 +2,8 @@
 
 *Written Dec 29, 2026 by Claude (Duet job 2), on the branch `claude/credits-check`, made from `cooking`. Nothing was deleted, moved or changed. Only this file is new.*
 
+*Update, same day: Chris confirmed the 20 files in section 1 came from Project Baja. `CREDITS.md` now has a line for them and names every file in section 2. Section 3 is still open.*
+
 ## The short answer
 
 **20 files in `game/public/assets/` have no line in `CREDITS.md` at all.** All 20 came in with the second batch of 124 models from Chris's games (commit `ec18a10`, Dec 28). Their own file data says they were built by script, like Project Baja's other props, so they are most likely ours. Nobody has written that down yet.
