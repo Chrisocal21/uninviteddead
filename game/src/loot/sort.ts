@@ -5,7 +5,7 @@ export const SORTS = { kind: 'Kind', name: 'Name', amount: 'Amount', weight: 'We
 export type Sort = keyof typeof SORTS;
 export const SORT_IDS = Object.keys(SORTS) as Sort[];
 /** What you need in a hurry comes first. The names are what goes on a box that is mostly that. */
-const GROUPS: [string, Kind[]][] = [['Ammo', ['ammo']], ['Weapons', ['handgun', 'melee']], ['Medicine', ['medic']], ['Food', ['food', 'crop', 'meat']], ['Drinks', ['water']], ['Tools', ['tool']], ['Building', ['build']], ['Camp', ['makings', 'gear']], ['Seeds', ['seeds']], ['Clothes', ['clothes']], ['Truck parts', ['part']]];
+const GROUPS: [string, Kind[]][] = [['Ammo', ['ammo']], ['Weapons', ['handgun', 'melee']], ['Medicine', ['medic']], ['Food', ['food', 'crop', 'meat']], ['Drinks', ['water']], ['Tools', ['tool']], ['Building', ['build']], ['Camp', ['makings', 'gear']], ['Seeds', ['seeds']], ['Clothes', ['clothes']], ['Weapon parts', ['mod']], ['Truck parts', ['part']]];
 const groupOf = (s: Stack) => GROUPS.findIndex(([, kinds]) => kinds.includes(ITEMS[s.id].kind));
 const byName = (a: Stack, b: Stack) => item(a.id).name.localeCompare(item(b.id).name);
 

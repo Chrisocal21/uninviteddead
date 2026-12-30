@@ -10,14 +10,16 @@ export const RECIPES = {
 } as const satisfies Record<string, Recipe>;
 export type RecipeId = keyof typeof RECIPES;
 export const RECIPE_IDS = Object.keys(RECIPES) as RecipeId[];
-const of = (id: RecipeId): Recipe => RECIPES[id];
+/** One of these, or one from another list (`gun/parts.ts`). */
+type Which = RecipeId | Recipe;
+const of = (r: Which): Recipe => (typeof r === 'string' ? RECIPES[r] : r);
 
 const cloth = (p: Pack, r: Recipe) => r.any?.of.find((i) => p.count(i)) ?? null;
-export const canCraft = (p: Pack, id: RecipeId) => { const r = of(id); return has(p, r.needs) && (!r.any || cloth(p, r) !== null) && (!r.tool || p.count(r.tool) > 0); };
+export const canCraft = (p: Pack, id: Which) => { const r = of(id); return has(p, r.needs) && (!r.any || cloth(p, r) !== null) && (!r.tool || p.count(r.tool) > 0); };
 /** What it takes, and what there is of it. */
-export const lacks = (p: Pack, id: RecipeId): string => { const r = of(id), own = soFar(p, r.needs); return [own, r.any && (cloth(p, r) ? `One ${ITEMS[cloth(p, r)!].name.toLowerCase()}` : `Takes ${r.any.name}`), r.tool && !p.count(r.tool) && `and a ${ITEMS[r.tool].name.toLowerCase()}`].filter(Boolean).join(', '); };
+export const lacks = (p: Pack, id: Which): string => { const r = of(id), own = soFar(p, r.needs); return [own, r.any && (cloth(p, r) ? `One ${ITEMS[cloth(p, r)!].name.toLowerCase()}` : `Takes ${r.any.name}`), r.tool && !p.count(r.tool) && `and a ${ITEMS[r.tool].name.toLowerCase()}`].filter(Boolean).join(', '); };
 /** Makes it. What came of it, in words. Nothing is lost when there is no room. */
-export function craft(p: Pack, id: RecipeId): { made: number; say: string } {
+export function craft(p: Pack, id: Which): { made: number; say: string } {
   const r = of(id); if (!canCraft(p, id)) return { made: 0, say: `${r.label}: ${lacks(p, id)}` };
   let made = 0;
   do {

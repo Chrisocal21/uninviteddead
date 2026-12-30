@@ -24,8 +24,10 @@ export const ANCHORS = {
   gas: can20, gascan: can20, kit: { way: 'top', long: 0.25, spot: [0, 0.485, 0], half: [0.006, 0.012] },
   knife: round(0.3, -0.3), hammer: round(0.33, -0.27), bat: round(0.84, -0.33, { tilt: [-0.85, 0.3, 0.5] }), wrench: round(0.42, -0.26), screwdriver: round(0.22, -0.3),
   hunting: round(0.28), stone: round(0.24), hatchet: round(0.36),
+  dotSight: palm(0.045), whiteSight: palm(0.035), muffler: round(0.13), brake: palm(0.038), gunLight: palm(0.072), railWeight: palm(0.06), longMag: round(0.165), tapedMags: round(0.14), clothWrap: palm(0.075), rubberSleeve: palm(0.065), handStop: palm(0.07), buttPad: flat(0.115), shellLoops: palm(0.1), shellCard: flat(0.095),
+  cordWrap: palm(0.08), wristLoop: palm(0.09), whetstone: flat(0.15), backWeight: palm(0.06), gunBlue: round(0.1), steelWool: palm(0.075), greenPaint: round(0.1), whitePaint: round(0.1), burlap: palm(0.08), rustWater: round(0.11),
   // too big or too floppy for one hand: these go straight to the pack, and the empty hand shows the move
-  revolver: null, target: null, generator: null, log: null, plank: null, rod: null, bedroll: null, bullbar: null, rambar: null, hoodrack: null, roofrack: null, shirt: null, jacket: null, jeans: null, boots: null, cap: null, gloves: null,
+  longBarrels: null, slottedBarrels: null, longStock: null, longHandle: null, revolver: null, target: null, generator: null, log: null, plank: null, rod: null, bedroll: null, bullbar: null, rambar: null, hoodrack: null, roofrack: null, shirt: null, jacket: null, jeans: null, boots: null, cap: null, gloves: null,
 } satisfies Record<ItemId, Anchor | null>;
 /** Out of its box, or with its lid up. */
 export const OPEN: Partial<Record<ItemId, Anchor>> = { water: round(0.21, -0.1), soda: round(0.122, -0.08), beer: round(0.122, -0.08), beans: round(0.15, -0.2), crackers: flat(0.052), candy: round(0.13, -0.24) };

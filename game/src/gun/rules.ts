@@ -2,7 +2,7 @@
 export type GunId = 'pistol' | 'shotgun';
 export type GunStats = {
   name: string; /** For each pellet. */ damage: number; pellets: number; /** Half the angle the pellets scatter in (radians). */ spread: number;
-  between: number; magazine: number; reload: number; range: number; /** How far the view jumps (radians). */ kick: number; /** What it does to a body it drops (m/s). */ push: number;
+  between: number; magazine: number; reload: number; range: number; /** How far the view jumps (radians). */ kick: number; /** What it does to a body it drops (m/s). */ push: number; /** How far shots stray from the hip, against usual. */ hip?: number;
 };
 export const GUNS: Record<GunId, GunStats> = {
   pistol: { name: 'Service pistol', damage: 25, pellets: 1, spread: 0.004, between: 0.15, magazine: 12, reload: 1.9, range: 60, kick: 0.009, push: 1.8 },
@@ -39,13 +39,16 @@ export const GUARD = { takes: 0.15, beast: 0.5, costs: 7, wide: 1.2 };
 /** Is a blow from there one you can stop, facing this way? */
 export function stops(me: { x: number; z: number; yaw: number }, from: { x: number; z: number }): boolean { const x = from.x - me.x, z = from.z - me.z, d = Math.hypot(x, z); return d < 1e-3 || (-Math.sin(me.yaw) * x - Math.cos(me.yaw) * z) / d > Math.cos(GUARD.wide); }
 export const swingOf = (id: HeldId): Swing => (isGun(id) ? BASH : MELEE[id]);
+/** Where a weapon's numbers come from: as it was made, or with parts on it (`parts.ts`). `swap`: seconds after taking it in hand before you can use it. */
+export type Numbers = { gun(id: GunId): GunStats; swing(id: HeldId): Swing; swap(id: HeldId): number };
+export const PLAIN: Numbers = { gun: (id) => GUNS[id], swing: swingOf, swap: () => SWAP };
 
 export type Wants = { /** The trigger was pressed since last time. */ fire?: boolean; reload?: boolean; swap?: boolean; /** This one. `melee`: what you hit with, or the next of them. */ pick?: GunId | 'melee' | null; bash?: boolean; /** The blade is held up. */ guard?: boolean };
 export type Happened = 'shot' | 'dry' | 'reload' | 'loaded' | 'swap' | 'swing' | 'bash';
 
 /** Half the angle a shot can stray by (radians). From the hip it depends on how you move; at your eye, hardly at all. */
 export function strayOf(gun: GunStats, s: { /** 0 to 1. */ aim: number; speed: number; grounded: boolean; crouched: number; prone: number; /** 0 to 1: how much the last shots still shake it. */ heat: number }): number {
-  const hip = (0.012 + s.speed * 0.0035) * (1 - 0.3 * s.crouched - 0.25 * s.prone) + (s.grounded ? 0 : 0.045);
+  const hip = (0.012 + s.speed * 0.0035) * (1 - 0.3 * s.crouched - 0.25 * s.prone) * (gun.hip ?? 1) + (s.grounded ? 0 : 0.045);
   return gun.spread * (1 - 0.5 * s.aim) + hip * (1 - s.aim) + s.heat * (0.016 - 0.012 * s.aim);
 }
 
@@ -56,11 +59,11 @@ export class Arms {
   readonly ammo: Record<GunId, number>;
   private cool = 0; private left = 0; private swing = 0; private landed = false; private stuck = 0;
   /** This hit is with the free hand, or a foot. */ off: Off | null = null;
-  /** `spare`: rounds carried beyond what is loaded. `blades`: what there is to hit with. */
-  constructor(readonly spare: Record<GunId, number>, private blades: () => MeleeId[] = () => []) { this.ammo = { pistol: GUNS.pistol.magazine, shotgun: GUNS.shotgun.magazine }; }
+  /** `spare`: rounds carried beyond what is loaded. `blades`: what there is to hit with. `can`: what each of them can do. */
+  constructor(readonly spare: Record<GunId, number>, private blades: () => MeleeId[] = () => [], private can: Numbers = PLAIN) { this.ammo = { pistol: can.gun('pistol').magazine, shotgun: can.gun('shotgun').magazine }; }
 
   /** 0 to 1 through a reload, or null. */
-  get reloading(): number | null { return this.left > 0 && isGun(this.id) ? 1 - this.left / GUNS[this.id].reload : null; }
+  get reloading(): number | null { return this.left > 0 && isGun(this.id) ? 1 - this.left / this.can.gun(this.id).reload : null; }
 
   private other(w: Wants): HeldId {
     const mine = this.blades(), next = (all: HeldId[]) => all[(all.indexOf(this.id) + 1) % all.length];
@@ -69,7 +72,7 @@ export class Arms {
   }
 
   /** What this hit does. */
-  get hit(): Swing { return this.off ? OFF[this.off] : swingOf(this.id); }
+  get hit(): Swing { return this.off ? OFF[this.off] : this.can.swing(this.id); }
   /** 0 to 1 through a hit, or null. */
   get bashing(): number | null { return this.swing > 0 ? 1 - this.swing / this.hit.seconds : null; }
   /** It met something: it stays there this long (s) before it goes on. */
@@ -81,7 +84,7 @@ export class Arms {
     if (this.left > 0 && isGun(id)) {
       this.left -= dt;
       if (this.left <= 0) { // rounds only move once the reload is done
-        const n = Math.min(GUNS[id].magazine - this.ammo[id], this.spare[id]);
+        const n = Math.max(0, Math.min(this.can.gun(id).magazine - this.ammo[id], this.spare[id]));
         this.left = 0; this.ammo[id] += n; this.spare[id] -= n;
         out.push('loaded');
       }
@@ -96,11 +99,11 @@ export class Arms {
     const other = this.other(w);
     if (other !== id) { // this drops a reload half done
       this.id = other;
-      this.left = 0; this.cool = SWAP;
+      this.left = 0; this.cool = this.can.swap(other);
       return [...out, 'swap'];
     }
     if (!isGun(id)) return out;
-    const gun = GUNS[id], can = this.left <= 0 && this.ammo[id] < gun.magazine && this.spare[id] > 0;
+    const gun = this.can.gun(id), can = this.left <= 0 && this.ammo[id] < gun.magazine && this.spare[id] > 0;
     if (w.fire && this.left <= 0 && this.cool <= 0) {
       if (this.ammo[id] > 0) { this.ammo[id]--; this.shots++; this.cool = gun.between; return [...out, 'shot']; }
       out.push('dry');

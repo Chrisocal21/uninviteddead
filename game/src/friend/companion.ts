@@ -124,6 +124,6 @@ export function keptOf(v: unknown, first: Kept, within: number): Kept {
   const s = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>, n = (k: string) => (typeof s[k] === 'number' && Number.isFinite(s[k]) ? (s[k] as number) : null), x = n('x'), z = n('z');
   if (x === null || z === null || Math.max(Math.abs(x), Math.abs(z)) >= within) return { ...first };
   const pack = new Pack(THEIRS); if (Array.isArray(s.pack)) for (const k of s.pack.slice(0, 50)) if (k && typeof k === 'object' && Object.hasOwn(ITEMS, k.id) && Number.isFinite(k.n) && k.n >= 1) pack.add({ id: k.id, n: Math.min(999, Math.floor(k.n)) });
-  if (!pack.blades().length) { if (pack.stacks.length >= THEIRS) pack.stacks.pop(); pack.add(first.pack[0]); } // saves from before they had a pack
+  if (!pack.blades().length) { if (pack.full) pack.stacks.pop(); pack.add(first.pack[0]); } // saves from before they had a pack
   return { x, z, yaw: n('yaw') ?? 0, health: Math.min(100, Math.max(1, n('health') ?? 100)), order: s.order === 'follow' ? 'follow' : 'wait', manner: MANNERS.find((m) => m === s.manner) ?? 'protective', met: s.met === true, pack: pack.stacks, weapon: MELEE_IDS.find((m) => m === s.weapon && pack.count(m)) ?? pack.blades()[0], trip: tripOf(s.trip), ...(wantOf(s.missed) ? { missed: wantOf(s.missed) } : {}) };
 }

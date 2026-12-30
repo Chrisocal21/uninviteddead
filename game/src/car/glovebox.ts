@@ -4,8 +4,8 @@ import type { Choice } from './bed';
 import { boxAhead } from './car';
 
 export const HOLDS = 4;
-const SMALL: Kind[] = ['ammo', 'food', 'water', 'medic', 'seeds', 'handgun', 'tool'], KNIVES: ItemId[] = ['hunting', 'stone', 'knife'];
-export const small = (id: ItemId) => SMALL.includes(item(id).kind) || KNIVES.includes(id);
+const SMALL: Kind[] = ['ammo', 'food', 'water', 'medic', 'seeds', 'handgun', 'tool', 'mod'], KNIVES: ItemId[] = ['hunting', 'stone', 'knife'], TOO_LONG: ItemId[] = ['longBarrels', 'slottedBarrels', 'longStock', 'longHandle'];
+export const small = (id: ItemId) => (SMALL.includes(item(id).kind) && !TOO_LONG.includes(id)) || KNIVES.includes(id);
 /** Where it is, in the car's own metres. */
 export const LID = { lo: { x: -0.76, y: 0.96, z: 0.6 }, hi: { x: -0.26, y: 1.2, z: 0.86 } };
 type Point = { x: number; y: number; z: number };
