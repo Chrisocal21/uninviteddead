@@ -2,10 +2,12 @@
 import { KICK, OFF, SHOVE, swingOf, type HeldId, type Off, type Swing } from './rules';
 
 type Six = [number, number, number, number, number, number];
-export type Way = 'whip' | 'butt' | 'chop' | 'hack' | 'cut' | 'cut_back' | 'stab' | Off;
+export type Way = 'whip' | 'club' | 'butt' | 'chop' | 'hack' | 'cut' | 'cut_back' | 'stab' | Off;
 /** Drawn back, where it lands, and how far it carries on: right, up, back (m), then pitch, yaw and roll (radians). */
 const WAYS: Record<Way, { draw: Six; hit: Six; past: Six }> = {
   whip: { draw: [0.09, 0.13, 0.08, 0.85, -0.25, -0.35], hit: [-0.1, 0.05, -0.22, -0.1, 0.55, 0.45], past: [-0.22, -0.09, -0.12, -0.5, 0.85, 0.75] },
+  // a sawed-off has no stock to hit with: both hands stay on it, and the barrels come down across them
+  club: { draw: [0.05, 0.1, 0.07, 0.7, -0.35, -0.2], hit: [-0.09, 0.03, -0.16, -0.12, 0.45, 0.3], past: [-0.18, -0.08, -0.1, -0.42, 0.75, 0.5] },
   butt: { draw: [0.04, -0.02, 0.08, 0.12, -0.15, 0.1], hit: [-0.12, 0.05, -0.13, 0.3, 1.2, -0.4], past: [-0.19, 0.04, -0.07, 0.25, 1.5, -0.5] },
   chop: { draw: [0.05, 0.12, 0.02, 0.4, 0, -0.3], hit: [-0.1, 0.02, -0.18, -0.5, 0.1, 0.25], past: [-0.2, -0.15, -0.1, -0.75, 0.25, 0.55] },
   hack: { draw: [0.14, 0.07, 0.02, 0.1, -0.25, -0.75], hit: [-0.1, 0.03, -0.17, -0.25, 0.6, 0.35], past: [-0.3, -0.04, -0.08, -0.25, 1.1, 0.8] },
@@ -19,7 +21,7 @@ const WAYS: Record<Way, { draw: Six; hit: Six; past: Six }> = {
 /** Where a blade is held to stop a blow: up, and across. A knife lies along the forearm. */
 export const GUARDED: Six = [-0.12, 0.09, -0.04, 0.1, 0.75, 0.85], GUARDED_KNIFE: Six = [-0.13, 0.12, -0.02, 0.1, -0.25, -0.1];
 /** The `n`th hit with it: a knife goes across, back again, and then straight in; a hatchet comes down, then round from the side. */
-export const wayOf = (id: HeldId, n: number, off?: Off | null): Way => (off ? off : id === 'pistol' ? 'whip' : id === 'shotgun' ? 'butt' : id === 'hatchet' ? (n % 2 ? 'chop' : 'hack') : (['stab', 'cut', 'cut_back'] as const)[n % 3]);
+export const wayOf = (id: HeldId, n: number, off?: Off | null): Way => (off ? off : id === 'pistol' ? 'whip' : id === 'shotgun' ? 'club' : id === 'hatchet' ? (n % 2 ? 'chop' : 'hack') : (['stab', 'cut', 'cut_back'] as const)[n % 3]);
 export const timesOf = (id: HeldId, off?: Off | null): Swing => (off ? OFF[off] : swingOf(id));
 /** From `a` to `b`, leaving and arriving at these speeds. */
 const run = (k: number, span: number, a: number, b: number, va: number, vb: number) => { const s = k * k, c = s * k; return a * (2 * c - 3 * s + 1) + b * (3 * s - 2 * c) + span * (va * (c - 2 * s + k) + vb * (c - s)); };
@@ -45,6 +47,6 @@ export function kickAt(k: number | null): { up: number; out: number } {
   return { up: ease(0, lands * 0.6) * (1 - ease(lands + 0.22, seconds)), out: ease(lands * 0.5, lands) * (1 - ease(lands + 0.07, lands + 0.32)) };
 }
 /** How long a blow sticks in what it meets before it goes on (s). */
-export const catchOf = (way: Way, end: boolean) => ({ whip: 0.05, butt: 0.07, chop: 0.08, hack: 0.075, cut: 0.035, cut_back: 0.035, stab: 0.055, shove: 0.04, kick: 0.07 })[way] + (end ? 0.025 : 0);
+export const catchOf = (way: Way, end: boolean) => ({ whip: 0.05, club: 0.07, butt: 0.07, chop: 0.08, hack: 0.075, cut: 0.035, cut_back: 0.035, stab: 0.055, shove: 0.04, kick: 0.07 })[way] + (end ? 0.025 : 0);
 /** Counts hits as they begin, from `bash` alone. */
 export class Swings { n = 0; private was: number | null = null; see(k: number | null) { if (k !== null && (this.was === null || k < this.was)) this.n++; this.was = k; return this.n; } }

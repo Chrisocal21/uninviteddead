@@ -10,7 +10,7 @@ export type Move = Extract<Clip, 'idle' | 'look' | 'arms_folded' | 'point' | 'ta
 export type Shown = { move: Move; legs: boolean | number; left: boolean; right: boolean; quiet?: Move; away?: boolean; /** A blow. */ blow?: boolean };
 /** What the body does for each way to hit, how far into the move it lands (s), and how far the wrist tips a blade forward (radians). */
 export const BLOWS: Record<Way, { move: Move; lands: number; tip: number; /** It begins here (s). */ from?: number }> = {
-  whip: { move: 'hack', lands: 0.52, tip: 0 }, butt: { move: 'cross', lands: 0.13, tip: 0 }, chop: { move: 'chop', lands: 0.32, tip: 0.3 }, hack: { move: 'hack', lands: 0.52, tip: 0.3 },
+  whip: { move: 'hack', lands: 0.52, tip: 0 }, club: { move: 'hack', lands: 0.52, tip: 0 }, butt: { move: 'cross', lands: 0.13, tip: 0 }, chop: { move: 'chop', lands: 0.32, tip: 0.3 }, hack: { move: 'hack', lands: 0.52, tip: 0.3 },
   /* a knife points down out of the fist */ cut: { move: 'cut', lands: 0.155, tip: -0.35 }, cut_back: { move: 'cut_back', lands: 0.235, tip: -0.35 }, stab: { move: 'chop', lands: 0.32, tip: -0.55 }, shove: { move: 'jab', lands: 0.1, tip: 0.2 }, kick: { move: 'kick', from: 0.45, lands: 0.82, tip: 0.2 },
 };
 /** Where in a move that is `long` a hit is that is this far through (0 to 1): the two land together, whatever each takes. */
@@ -32,7 +32,7 @@ export function moveFor(s: PlayerState, a: Around): Shown | null {
   if (s.climbing !== null || !s.grounded || s.prone > 0.1) return null;
   const gun = isGun(s.gun), still = a.speed < SLOW, busy = s.bash !== null || s.reload !== null || s.aiming || !!s.deed, free = !busy && !s.use && !gun, left = free && !s.light;
   if (s.load) return { move: 'carry', legs: false, left: true, right: true, away: true };
-  if (s.bash !== null && a.way && !s.builds) return { move: BLOWS[a.way].move, legs: a.way === 'kick' ? 1 : still && s.crouched < 0.2 ? 0.6 : 0, left: a.way !== 'butt' && !s.light, right: a.way !== 'butt' && a.way !== 'kick', blow: true };
+  if (s.bash !== null && a.way && !s.builds) { const both = a.way === 'butt' || a.way === 'club'; /* hands stay on the gun */ return { move: BLOWS[a.way].move, legs: a.way === 'kick' ? 1 : still && s.crouched < 0.2 ? 0.6 : 0, left: !both && !s.light, right: !both && a.way !== 'kick', blow: true }; }
   if (s.guard && !s.use) return { move: 'block', legs: still && s.crouched < 0.2 ? 0.7 : 0, left: !s.light, right: true, blow: true };
   if (a.hurt && !s.use) return { move: 'hit', legs: still && s.crouched < 0.2, left, right: free };
   if (s.use) return s.use.what === 'search' && s.use.standing && still ? { move: 'pick', legs: true, left: true, right: true, away: true } : null;

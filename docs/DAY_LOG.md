@@ -6,12 +6,12 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 30, 2026, 11:08 AM
+**Last update:** Dec 30, 2026, 11:37 AM
 
-- **Step:** Step 5: cooking with real recipes
-- **Doing:** The new roads are going live. Cooking is written and gets its first try in the game next: pick a recipe at a fire, watch it cook, take it off before it burns.
-- **Next:** Look at the live site from the truck, then cook three meals in the game. After that the rounder menus (step 6).
-- **The live game:** New roads and sidewalks in both towns, the new pistol, weapon parts and the Weapons tab.
+- **Step:** Step 5: cooking with real recipes, almost done
+- **Doing:** Cooking works in the game: pots, pans, a wood stove and a fire barrel, meals you can see, and meals that do more than fill you up. The last tests are running, then it goes live.
+- **Next:** The rounder menus (step 6). First a picture of every page as it is now.
+- **The live game:** New roads and sidewalks in both towns, the new pistol, weapon parts and the Weapons tab, and the prompts that went missing after a pause are back.
 - **Stuck or broken:** Nothing
 - **Waiting on Chris:** nothing
 
@@ -19,17 +19,17 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 All of them, with captions: [docs/pictures](pictures/README.md).
 
-![Faded lines, sealed cracks, and the woods closing in.](pictures/2026-12-30/1049-highway.jpg)
+![You choose a recipe, watch it cook and take it off before it burns. The bar shows when. Low quality, the older way of drawing.](pictures/2026-12-30/1128-camp-stew.jpg)
 
-*10:49 AM, step 4: Faded lines, sealed cracks, and the woods closing in.*
+*11:28 AM, step 5: You choose a recipe, watch it cook and take it off before it burns. The bar shows when. Low quality, the older way of drawing.*
 
-![Two worn tracks, weeds down the middle, loose stones to the sides.](pictures/2026-12-30/1049-gravel-road.jpg)
+![Twelve recipes: what goes in, what you have, and what it does for you. Six you know, six are on cards in kitchens.](pictures/2026-12-30/1128-recipes.jpg)
 
-*10:49 AM, step 4: Two worn tracks, weeds down the middle, loose stones to the sides.*
+*11:28 AM, step 5: Twelve recipes: what goes in, what you have, and what it does for you. Six you know, six are on cards in kitchens.*
 
-![Worn asphalt with patches and cracks, concrete sidewalks with real slabs and curbs, and gravel where the edge broke off.](pictures/2026-12-30/1047-new-street.jpg)
+![Any fire will do: a campfire, a wood stove or a barrel.](pictures/2026-12-30/1121-fish-on-a-barrel.jpg)
 
-*10:47 AM, step 4: Worn asphalt with patches and cracks, concrete sidewalks with real slabs and curbs, and gravel where the edge broke off.*
+*11:21 AM, step 5: Any fire will do: a campfire, a wood stove or a barrel.*
 
 ## Today's steps
 
@@ -50,6 +50,7 @@ What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
 
 **Dec 30, 2026**
 
+- **11:37 AM** Cooking tried in the game: camp stew, chili, fish, potatoes, tea and oats, on a campfire, a stove and a barrel. Take it off in time or it burns. Recipe cards turn up in kitchens. Also found and fixed on the live game: after the first pause, words like G to search stayed hidden.
 - **11:08 AM** The new roads are on main: worn, cracked asphalt, edges that crumble into gravel, wheel tracks on the forest roads, slab sidewalks. They are also faster: Main Street went from 66 to 75 fps on the small chip, and from 75 to 85 with the older way of drawing.
 - **10:39 AM** Weapon parts are live: 26 parts for the pistol, the shotgun, the knives and the hatchet, and a Weapons tab in the pause menu. 956 tests pass, and it is as fast as before
 - **10:17 AM** Weapon parts work in the game: put on, aimed, fired, saved and loaded again. Fixed on the way: the butt pad hung in the wrong place, bluing also colored the wood, and three small faults of the tab

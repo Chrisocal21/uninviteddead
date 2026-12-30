@@ -18,6 +18,11 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **What matters now (Chris, Dec 30, 2026, 10:38 AM):** living on the map from day to day. Loot, salvage whatever you need, cook, clean, kill the dead, do what you would normally do, and make better what is already there. **Building and the tower defense are on the back burner:** they stay in and must not break, but nobody works on them now.
 
+**Fixes come before new guns and new looks (Chris, Dec 30, 2026, 11:46 AM).** Step 7, playing the loop and fixing it, decides whether tonight is good, so nothing takes time from it:
+- It starts by 5:30 into the run (about 2:05 PM), or sooner if the menus are done sooner. A menu page that is not finished by then stays as it is now.
+- If the guns run long, the hunting rifle, the revolver and the submachine gun wait for tomorrow. The sawed-off and the pump come first.
+- Whoever works on the guns helps with the fixes from then on.
+
 He asked for this list so the work can go on without him. It counts as his go: do not wait for him to try the game or to say yes to a step. Work down it in order, and change the State column with every push, so he can see from anywhere how far it is.
 
 **What is happening right now** is in [DAY_LOG.md](DAY_LOG.md), written while it happens. Pictures from the game that go with it are in [pictures](pictures/README.md).
@@ -64,7 +69,7 @@ He wants a few screenshots of the game itself today. Give this to a helper in it
 
 **3. Weapon parts** (`wip/weapon-parts`, H.1c). Run tests and build on it, and fix the three small faults of the tab. With no part on it, a gun has to look and shoot as it does now.
 
-**3b. The guns, a line of work of its own (Chris, Dec 30, 2026, 10:20 to 10:25 AM).** State: waiting
+**3b. The guns, a line of work of its own (Chris, Dec 30, 2026, 10:20 to 10:25 AM).** State: working on it. The pistol and the sawed-off are in, the pump is being made
 
 Put the weapon parts live, then go straight on to the roads. **A helper does everything below in its own copy** (`wip/guns`), in this order, while the steps go on. It stops during a speed run. Each piece goes on `main` alone, when it is finished. One finished gun is worth more than three half ones. The whole plan is in [WEAPONS.md](WEAPONS.md).
 
@@ -253,7 +258,8 @@ Chris's targets: Red Dead, GTA, Call of Duty, Battlefield. Each step waits for h
 
 ### [ ] H.1d More guns (Chris, Dec 30, 2026)
 - Eleven more, made up, with the range of a game like Deadside. Shared ammo, shared parts, and pieces only one gun takes. The plan is in [WEAPONS.md](WEAPONS.md), and what happens today is step 3b at the top.
-- [ ] Pump shotgun, and the double barrel becomes the sawed-off
+- [ ] The double barrel becomes the sawed-off. **Built Dec 30, 2026, on `main`, waiting for Chris to try it.** Short barrels, no stock, both hands closed round it. It strays more, reaches less far and jumps harder. It takes cloth and a finish. Parts an old save had on it are back in the pack.
+- [ ] Pump shotgun
 - [ ] Hunting rifle
 - [ ] Old revolver
 - [ ] The rest of the list
