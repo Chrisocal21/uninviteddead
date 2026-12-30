@@ -5,6 +5,7 @@ import { ITEMS, Pack, item, type ItemId, type Stack } from '../loot/loot';
 import type { Pt } from '../land/valley/types';
 import { Easy, Gaze, bodyTo } from './easy';
 import { TALK_IDS, type Talks } from './heart';
+import { memoryOf, type KeptMemory } from './memory';
 import { usedOf, type Used } from './moments';
 import type { Feeling } from './mood';
 import { Post, STANCES, type Stance } from './post';
@@ -20,7 +21,7 @@ export const MANNER: Record<Manner, { say: string; told: string; /** How near on
   aggressive: { say: 'go after any dead nearby', told: 'will go after any dead nearby', sees: 20, leash: 26, hunting: false },
 };
 /** What is kept in a save. `met`: you have asked them along. */
-export type Kept = { x: number; z: number; yaw: number; health: number; order: Order; manner: Manner; met: boolean; /** What they carry, and which of it they fight with. */ pack: Stack[]; weapon: MeleeId; /** Away looking for supplies. */ trip: Trip | null; /** What they last looked for and came back without. */ missed?: Want; /** Where they keep to while they come along. Not there: as they like. */ stance?: Stance; /** How much they talk, if not now and then. */ talks?: Talks; /** Which remarks they made already. */ said?: Used };
+export type Kept = { x: number; z: number; yaw: number; health: number; order: Order; manner: Manner; met: boolean; /** What they carry, and which of it they fight with. */ pack: Stack[]; weapon: MeleeId; /** Away looking for supplies. */ trip: Trip | null; /** What they last looked for and came back without. */ missed?: Want; /** Where they keep to while they come along. Not there: as they like. */ stance?: Stance; /** How much they talk, if not now and then. */ talks?: Talks; /** Which remarks they made already, and on which day. */ said?: Used; /** What the two of you lived through. */ lived?: KeptMemory };
 /** Places in their pack: fewer than yours. */
 export const THEIRS = 8;
 /** At the side of the road near where you wake up, until you ask. */
@@ -59,10 +60,10 @@ export class Companion<F extends Foe = Foe> {
   /** One you told them to go for, whatever else you told them. */ told: F | null = null;
   /** What they do near here. */ task: Task | null = null;
   /** Where they keep to while they come along. */ stance: Stance; private keeps: Stance = 'close'; private looked = 0; private wary = WARY; private readonly post = new Post(); private readonly easy: Easy; private readonly gaze: Gaze;
-  trip: Trip | null; missed: Want | undefined; /** How much they talk. */ talks: Talks; said: Used;
+  trip: Trip | null; missed: Want | undefined; /** How much they talk. */ talks: Talks; said: Used; lived: () => KeptMemory;
   private walking = false; private swung = 0; private swings = 1; private landed = false; private rest = 0; private calm = CALM;
   /** What each blade can do. Theirs may be one you put something on (`gun/parts.ts`). */ can: (id: MeleeId) => Swing = (id) => MELEE[id];
-  constructor(k: Kept, rnd: () => number = Math.random) { this.easy = new Easy(rnd); this.gaze = new Gaze(rnd); this.order = k.order; this.manner = k.manner; this.health = k.health; this.met = k.met; this.held = k.weapon; this.trip = k.trip; this.missed = k.missed; this.stance = k.stance ?? 'easy'; this.talks = k.talks ?? 'some'; this.said = k.said ?? {}; for (const s of k.pack) this.pack.add(s); }
+  constructor(k: Kept, rnd: () => number = Math.random) { this.easy = new Easy(rnd); this.gaze = new Gaze(rnd); this.order = k.order; this.manner = k.manner; this.health = k.health; this.met = k.met; this.held = k.weapon; this.trip = k.trip; this.missed = k.missed; this.stance = k.stance ?? 'easy'; this.talks = k.talks ?? 'some'; this.said = k.said ?? {}; this.lived = () => k.lived ?? { list: [], sums: {} }; for (const s of k.pack) this.pack.add(s); }
 
   /** What they fight with: what you told them, or the best they have if that is gone. */
   get weapon(): MeleeId { const all = this.pack.blades(); return all.includes(this.held) || !all.length ? this.held : all.reduce((a, b) => (MELEE[b].damage > MELEE[a].damage ? b : a)); }
@@ -154,5 +155,5 @@ export function keptOf(v: unknown, first: Kept, within: number): Kept {
   if (x === null || z === null || Math.max(Math.abs(x), Math.abs(z)) >= within) return { ...first };
   const pack = new Pack(THEIRS); if (Array.isArray(s.pack)) for (const k of s.pack.slice(0, 50)) if (k && typeof k === 'object' && Object.hasOwn(ITEMS, k.id) && Number.isFinite(k.n) && k.n >= 1) pack.add({ id: k.id, n: Math.min(999, Math.floor(k.n)) });
   if (!pack.blades().length) { if (pack.full) pack.stacks.pop(); pack.add(first.pack[0]); } // saves from before they had a pack
-  return { x, z, yaw: n('yaw') ?? 0, health: Math.min(100, Math.max(1, n('health') ?? 100)), order: s.order === 'follow' ? 'follow' : 'wait', manner: MANNERS.find((m) => m === s.manner) ?? 'protective', met: s.met === true, pack: pack.stacks, weapon: MELEE_IDS.find((m) => m === s.weapon && pack.count(m)) ?? pack.blades()[0], trip: tripOf(s.trip), ...(wantOf(s.missed) ? { missed: wantOf(s.missed) } : {}), ...(s.stance !== 'easy' && STANCES.includes(s.stance as Stance) ? { stance: s.stance as Stance } : {}), ...(s.talks !== 'some' && TALK_IDS.includes(s.talks as Talks) ? { talks: s.talks as Talks } : {}), ...(Object.keys(usedOf(s.said)).length ? { said: usedOf(s.said) } : {}) };
+  return { x, z, yaw: n('yaw') ?? 0, health: Math.min(100, Math.max(1, n('health') ?? 100)), order: s.order === 'follow' ? 'follow' : 'wait', manner: MANNERS.find((m) => m === s.manner) ?? 'protective', met: s.met === true, pack: pack.stacks, weapon: MELEE_IDS.find((m) => m === s.weapon && pack.count(m)) ?? pack.blades()[0], trip: tripOf(s.trip), ...(wantOf(s.missed) ? { missed: wantOf(s.missed) } : {}), ...(s.stance !== 'easy' && STANCES.includes(s.stance as Stance) ? { stance: s.stance as Stance } : {}), ...(s.talks !== 'some' && TALK_IDS.includes(s.talks as Talks) ? { talks: s.talks as Talks } : {}), ...(Object.keys(usedOf(s.said)).length ? { said: usedOf(s.said) } : {}), ...(Object.keys(memoryOf(s.lived).sums).length ? { lived: memoryOf(s.lived) } : {}) };
 }
