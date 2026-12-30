@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { bears } from '../src/camp/berries';
 import { boil } from '../src/camp/cooking';
 import { RECIPE_IDS, canCraft, craft, lacks } from '../src/camp/craft';
+import { BufferGeometry, Mesh } from 'three/webgpu';
 import { FALLS, chops, felled, logsIn, over, stumpKey, treeKey, under } from '../src/camp/felling';
+import { createFelling, type Down } from '../src/camp/fellingView';
 import { DEEP, FAR, Line, NEAR, PULL, WAIT, castAt, tired } from '../src/life/fishing';
 import { CHAPTERS, GOALS, GOAL_IDS, doneOf, extraPlaces, forHordes, nextGoal, type GoalId } from '../src/life/goals';
 import { ILL, Needs } from '../src/life/needs';
@@ -27,6 +29,11 @@ describe('making things', () => {
   it('gives everything back when there is no room', () => { const p = stuffed({ id: 'branch', n: 3 }, { id: 'fiber', n: 5 }, { id: 'nails', n: 2 }), was = JSON.stringify(p.stacks); expect(craft(p, 'rod').say).toBe('Your pack is full'); expect(JSON.stringify(p.stacks)).toBe(was); });
 });
 describe('cutting down a tree', () => {
+  it('leaves the shape alone when a fallen one is cut up: the trees that still stand share it', () => {
+    const shape = new BufferGeometry(), object = new Mesh(shape), view = createFelling(); let gone = false; shape.addEventListener('dispose', () => { gone = true; });
+    const d: Down = { x: 0, y: 0, z: 0, r: 0.3, dir: { x: 1, z: 0 }, high: 12, t: 9, flat: 1.5, logs: 0, branches: 0, object, landed: true };
+    view.lay(d); expect(object.parent).toBe(view.object); view.clear(d); expect(object.parent).toBeNull(); expect(gone).toBe(false);
+  });
   it('takes longer for a thicker one, which has more wood', () => { expect(chops(0.15)).toBeLessThan(chops(0.33)); expect(chops(2)).toBe(20); expect(logsIn(0.33, 20)).toBe(4); expect(logsIn(0.15, 10)).toBe(1); expect(logsIn(2, 58)).toBe(10); });
   it('comes down slowly at first, and lies still in the end', () => { expect(over(0)).toBe(0); expect(over(FALLS / 2)).toBeLessThan(0.3); expect(over(FALLS + 9)).toBe(1); let was = 0; for (let t = 0; t < FALLS; t += 0.1) { expect(over(t)).toBeGreaterThanOrEqual(was); was = over(t); } });
   it('lands on whoever is in its way', () => { const at = { x: 0, z: 0 }, dir = { x: 1, z: 0 }; expect(under(at, dir, 15, { x: 9, z: 0.5 })).toBe(true); expect(under(at, dir, 15, { x: 9, z: 3 })).toBe(false); expect(under(at, dir, 15, { x: -3, z: 0 })).toBe(false); expect(under(at, dir, 15, { x: 16, z: 0 })).toBe(false); });
