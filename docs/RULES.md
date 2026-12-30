@@ -50,6 +50,7 @@ Chris said it: **do not steal, reinvent from what we have.**
 - What a hand holds looks real: one of a thing, true to size, held where a person would. Every new item gets an anchor in `game/src/player/anchors.ts`, or `null` if it does not belong in a hand.
 - Say so before you remove or change anything that already works
 - End every task with: what changed, what to look at, what is next. Under 10 lines.
+- **On a long run, keep [DAY_LOG.md](DAY_LOG.md) going** (Chris, Dec 30, 2026): what you are doing, what is done, what is stuck. Push it whenever something is finished, and at least every half hour. It is how he follows along from another device.
 
 ## Technical choices
 
