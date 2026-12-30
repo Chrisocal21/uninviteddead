@@ -45,6 +45,11 @@ He wants a few screenshots of the game itself today. Give this to a helper in it
 - Save them as `.jpg`, under 500 KB each, in `docs/pictures/2026-12-30/`, named by what they show. Push them, and write the time in the day log, so he can get them from anywhere.
 - After step 6, two more: the new start menu and the new pause menu.
 
+**And pictures all day long (Chris, Dec 30, 2026, 10:11 AM).** He follows the work by its pictures and gets them sent as they come in, about once an hour.
+- Every step from 3 on: 2 to 4 pictures of what is being worked on. Before and after from the same spot where something changes: a gun with and without parts, a road, a house on its land, a menu page. In step 7, one for each part of the loop.
+- Push them as soon as they are good, also when the step is not finished. Say "not finished" in the caption then. At least one push of pictures an hour while there is something to see.
+- They go where all the others go: [pictures](pictures/README.md), with a caption, the time and the step. Not during a speed run.
+
 **1. Make it safe, and measure.** Bring the six local branches to GitHub, so they are not only on one laptop. Commit what is loose, then push each under a plain name: `wip/speed`, `wip/weapon-parts`, `wip/buildings-in-land`, `wip/trees`, `wip/roads`, `wip/cars`. Only `main` goes live, so this does not touch the game. This repo is public: check rule 9 in [RULES.md](RULES.md) on each branch first, and leave out any file that fails it. Then the full run in [SPEED_LOG.md](SPEED_LOG.md) on `main` as it is.
 
 **2. Speed.** Chris, after a first look: "it is a little laggy". Finish the second part (`wip/speed`, G.1). Leave the numbers on the strong graphics card open for him. Then find what stops the picture in the first four seconds after you pick a hero, and write down the longest stop before and after, on a first visit and on a later one. Then the full run again.
