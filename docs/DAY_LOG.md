@@ -6,11 +6,11 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 30, 2026, 1:32 PM
+**Last update:** Dec 30, 2026, 1:50 PM
 
 - **Step:** 7
-- **Doing:** Playing day three in the game: berries, hunting, and cooking more from what I find
-- **Next:** Mend a door, one wall up and down, older saves, one horde, then the same start on Low
+- **Doing:** The big horde night, one wall with the build menu, then the same start on the lowest graphics setting
+- **Next:** Step 8: the last tests, a full speed run and the handoff notes
 - **The live game:** Everything found so far is fixed and on the live site (13:30)
 - **Stuck or broken:** Nothing
 - **Waiting on Chris:** Nothing right now
@@ -19,17 +19,17 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 All of them, with captions: [docs/pictures](pictures/README.md).
 
-![Concrete from above, day three. Names no longer run under the menu.](pictures/2026-12-30/1329-the-map.jpg)
+![Night five. They tear the boards off one by one, and one is already looking in.](pictures/2026-12-30/1348-horde-at-the-window.jpg)
 
-*1:29 PM, step 7: Concrete from above, day three. Names no longer run under the menu.*
+*1:48 PM, step 7: Night five. They tear the boards off one by one, and one is already looking in.*
 
-![A door left open at night. They found the open way in and left the boarded front door alone.](pictures/2026-12-30/1323-in-the-doorway.jpg)
+![Light a fire and Wes sits down beside it.](pictures/2026-12-30/1337-wes-by-the-fire.jpg)
 
-*1:23 PM, step 7: A door left open at night. They found the open way in and left the boarded front door alone.*
+*1:37 PM, step 7: Light a fire and Wes sits down beside it.*
 
-![Pan potatoes on a campfire by the road. Leave them too long and they burn.](pictures/2026-12-30/1317-pan-potatoes.jpg)
+![Berries from the woods, water from the river, a pot over the campfire.](pictures/2026-12-30/1337-berry-tea.jpg)
 
-*1:17 PM, step 7: Pan potatoes on a campfire by the road. Leave them too long and they burn.*
+*1:37 PM, step 7: Berries from the woods, water from the river, a pot over the campfire.*
 
 ## Today's steps
 
@@ -50,6 +50,7 @@ What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
 
 **Dec 30, 2026**
 
+- **1:50 PM** Played a horde night inside a boarded house: they tore the boards off a window and climbed in, and two waves were beaten with the pump and the pistol. A save made the way last night's game wrote it loads with everything in place. Fixed, not live yet: when you fell, the view jumped to where you had fallen the time before; the top line said get inside in the middle of the fight; the goal line now tells you which way to go for a hammer, a hatchet and ripe food; and a body you have already searched says so.
 - **1:32 PM** Played a whole day and a night in the game. Dug up potatoes from a planter, planted again, cooked them on a campfire, ate, boiled water from a tap, made a storage box, slept, got woken at midnight. The dead came in by the one door I had left open and did not touch the boarded one, as they should. Wes went down in the fight and could be helped up. With the door shut I slept until morning. Fixed on the way: kitchens have food more often when you are hungry and carry none, the goals now name the tap and know what you already have, K opens the right page, what Wes says no longer covers the prompt, names on the map stay clear of the menu, the quit question can be read, bullet marks are finger-sized. The helper finished its list too (fishing, hunting, garden, trees, hot-wiring, driving, a controller) and fixed seven things, the worst a freeze when you cut up a fallen tree. 993 tests pass.
 - **1:11 PM** The pump shotgun is in the game: five shells, loaded one at a time, first one in the sporting goods store. Fixed and live: cutting up a fallen tree froze the picture for good, bodies vanished too soon, a fallen log stopped you like a wall, a wanderer 20 meters outside kept you from sleeping behind shut doors, and a message filled the screen after you took over a house. In testing: a door can be shut while you look out through it, and Wes gets in when every door is boarded up.
 - **12:45 PM** Played a new game from the title through the first night: searched and took over the first house, made a campfire, nailed boards, was woken twice, died and got the bag back. Nine faults found and fixed, not live yet: Wes stayed outside when the last door was boarded, bodies vanished before you could search them, several empty searches in a row, a log across the way stopped you like a wall, searching wanted you too close, and four small ones. The pump shotgun is finished and gets two small fixes first.

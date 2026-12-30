@@ -8,6 +8,27 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 30, 2026
 
+### The horde at the window
+
+![Night five. They tear the boards off one by one, and one is already looking in.](2026-12-30/1348-horde-at-the-window.jpg)
+
+Night five. They tear the boards off one by one, and one is already looking in.  
+*1:48 PM, step 7, Show off. File: `docs/pictures/2026-12-30/1348-horde-at-the-window.jpg`*
+
+### Wes takes a break
+
+![Light a fire and Wes sits down beside it.](2026-12-30/1337-wes-by-the-fire.jpg)
+
+Light a fire and Wes sits down beside it.  
+*1:37 PM, step 7. File: `docs/pictures/2026-12-30/1337-wes-by-the-fire.jpg`*
+
+### Berry tea on the boil
+
+![Berries from the woods, water from the river, a pot over the campfire.](2026-12-30/1337-berry-tea.jpg)
+
+Berries from the woods, water from the river, a pot over the campfire.  
+*1:37 PM, step 7, Show off. File: `docs/pictures/2026-12-30/1337-berry-tea.jpg`*
+
 ### The map
 
 ![Concrete from above, day three. Names no longer run under the menu.](2026-12-30/1329-the-map.jpg)
