@@ -6,7 +6,7 @@ export type GunStats = {
 };
 export const GUNS: Record<GunId, GunStats> = {
   pistol: { name: 'Service pistol', damage: 25, pellets: 1, spread: 0.004, between: 0.15, magazine: 12, reload: 1.9, range: 60, kick: 0.009, push: 1.8 },
-  shotgun: { name: 'Double barrel shotgun', damage: 22, pellets: 8, spread: 0.075, between: 0.45, magazine: 2, reload: 2.3, range: 30, kick: 0.035, push: 5 },
+  /** A sawed-off: terrible past a room's length, and it jumps. */ shotgun: { name: 'Sawed-off shotgun', damage: 22, pellets: 8, spread: 0.095, between: 0.45, magazine: 2, reload: 2.3, range: 22, kick: 0.045, push: 5 },
 };
 export const GUN_IDS = Object.keys(GUNS) as GunId[];
 

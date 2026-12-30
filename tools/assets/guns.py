@@ -128,59 +128,89 @@ def pistol():
     ]
 
 
-# ======================================================================= the shotgun: a short double, two hammers, two triggers
-LONG = 508; HINGE = (0, 12, -26)
+# ======================================================================= the shotgun: an old double with two hammers and two triggers, sawn off at both ends
+LONG = 305; HINGE = (0, 12, -26)
 run = lambda z: near(-z / LONG, 0, 1)
-TUBE = [(-520, 10.8), (-500, 10.7), (-470, 10.5), (-300, 10.9), (-180, 11.8), (-80, 13.2), (-30, 13.9), (20, 14.0)]
-apart = lambda z: 14.0 - 2.7 * run(z); tube = lambda z: curve(z, TUBE); RIB = lambda z: 62.4 - 4.0 * run(z)
+TUBE = [(-320, 11.5), (-300, 11.6), (-180, 12.2), (-80, 13.3), (-30, 13.9), (20, 14.0)]
+apart = lambda z: 14.0 - 1.6 * run(z); tube = lambda z: curve(z, TUBE); RIB = lambda z: 62.4 - 2.4 * run(z)
+sawn = lambda x, y, z: -z - LONG + 0.030 * x + 0.022 * (y - 46)  # where the hacksaw went: not quite square. Over 0 is gone
+BEAD = -296
 def two_barrels(x, y, z): return np.hypot(np.abs(x) - apart(z), y - 46) - tube(z)
 def shotgun_barrels(p):
-    x, y, z = xyz(p); ax = np.abs(x); d = thick(two_barrels(x, y, z), z + LONG / 2, LONG / 2, 0.5)
-    rib = np.maximum(np.maximum(ax - 4.3 + 0.9 * run(z), y - RIB(z) - 0.02 * x * x), 46 - y); d = join(d, thick(rib, z + LONG / 2, LONG / 2 - 1.5, 0.3), 0.8); low = np.maximum(np.maximum(ax - 5, 36.5 - y), y - 46); d = join(d, thick(low, z + 380, 126, 0.3), 1.0)
-    bore = np.hypot(ax - apart(z), y - 46); d = cut(d, np.maximum(bore - 9.3, z + 430), 0.4); d = cut(d, np.maximum(bore - 10.5, -z - 66), 0.3); d = cut(d, np.maximum(bore - 11.6, -z - 1.9), 0.1)
-    return join(d, np.minimum(ball(x, y, z, (0, RIB(-499) + 1.9, -499), 2.5), rod(x, z + 499, y, 1.4, 56, RIB(-499) + 1.2)))
+    x, y, z = xyz(p); ax = np.abs(x); end = np.maximum(sawn(x, y, z), z); d = both(two_barrels(x, y, z), end, 0.4)
+    rib = np.maximum(np.maximum(ax - 4.3 + 0.6 * run(z), y - RIB(z) - 0.02 * x * x), 46 - y); d = join(d, both(rib, np.maximum(sawn(x, y, z), z + 1.5), 0.25), 0.8); low = np.maximum(np.maximum(ax - 5, 36.5 - y), y - 46); d = join(d, both(low, np.maximum(sawn(x, y, z), z + 190), 0.25), 1.0)
+    bore = np.hypot(ax - apart(z), y - 46); d = cut(d, np.maximum(bore - 9.3, z + 240), 0.3); d = cut(d, np.maximum(bore - 10.5, -z - 66), 0.3); d = cut(d, np.maximum(bore - 11.6, -z - 1.9), 0.1)
+    return join(d, np.maximum(np.hypot(x, z - BEAD) - 2.3, np.hypot(np.hypot(x, z - BEAD), y - RIB(BEAD) + 0.5) - 3.0))  # the head of a brass screw for a bead: the real one went with the barrels
 def barrels_mesh():
     """Built ring by ring, so the long edges run straight and true."""
-    pts, faces, n = [], [], 0; Z = [0, -0.6, -30, -90, -200, -300, -470, -500, -507.4, -508]; S = 28; a = np.arange(S) / S * 2 * np.pi
+    pts, faces, n = [], [], 0; Z = [0, -0.6, -30, -90, -180, -270, -300, -304.6, -305]; S = 32; a = np.arange(S) / S * 2 * np.pi
     def rings(rows, turn=False):
         nonlocal n
-        k = len(rows[0]); pts.extend(np.concatenate(rows)); f = [(n + i * k + j, n + i * k + (j + 1) % k, n + (i + 1) * k + (j + 1) % k, n + (i + 1) * k + j) for i in range(len(rows) - 1) for j in range(k)]; faces.extend([q[::-1] for q in f] if turn else f); n += len(rows) * k
+        k = len(rows[0]); rows = [r + np.where(r[:, 2:] < -285, np.concatenate([0 * r[:, :2], (0.030 * r[:, :1] + 0.022 * (r[:, 1:2] - 46))], 1), 0) for r in rows]; pts.extend(np.concatenate(rows)); f = [(n + i * k + j, n + i * k + (j + 1) % k, n + (i + 1) * k + (j + 1) % k, n + (i + 1) * k + j) for i in range(len(rows) - 1) for j in range(k)]; faces.extend([q[::-1] for q in f] if turn else f); n += len(rows) * k
     def ring(side, z, r): return np.stack([side * apart(np.float32(z)) + r * np.cos(a), 46 + r * np.sin(a), np.full(S, z)], 1)
     for side in (-1, 1):
-        out = [ring(side, z, float(tube(np.float32(z))) - (0.5 if z in (0, -508) else 0)) for z in Z]; front = [ring(side, -508, 9.6), ring(side, -507.6, 9.3), ring(side, -430, 9.3), ring(side, -430, 0.2)]; back = [ring(side, 0, 11.7), ring(side, -1.9, 11.5), ring(side, -1.9, 10.6), ring(side, -66, 10.4), ring(side, -66, 0.2)]; rings(back[::-1] + out + front, True)
+        out = [ring(side, z, float(tube(np.float32(z))) - (0.4 if z in (0, -305) else 0)) for z in Z]; front = [ring(side, -305, 9.65), ring(side, -304.6, 9.3), ring(side, -240, 9.3), ring(side, -240, 0.2)]; back = [ring(side, 0, 11.7), ring(side, -1.9, 11.5), ring(side, -1.9, 10.6), ring(side, -66, 10.4), ring(side, -66, 0.2)]; rings(back[::-1] + out + front, True)
     def strip(half, lo, hi, zs):  # a bar between the two tubes
         rows = [np.array([(-half(z), lo(z), z), (half(z), lo(z), z), (half(z), hi(z) - 0.3, z), (half(z) - 0.4, hi(z), z), (0, hi(z) - 0.25, z), (-half(z) + 0.4, hi(z), z), (-half(z), hi(z) - 0.3, z)]) for z in zs]; c = lambda r: np.repeat(r.mean(0)[None], 7, 0); rings([c(rows[0])] + rows + [c(rows[-1])], True)
-    strip(lambda z: 4.3 - 0.9 * float(run(z)), lambda z: 48, lambda z: float(RIB(z)), [-1.5, -60, -130, -210, -300, -400, -506.5]); strip(lambda z: 5, lambda z: 36.5, lambda z: 44, [-256, -300, -400, -506])
-    b = np.arange(10) / 10 * 2 * np.pi; top = float(RIB(-499)) + 1.9
-    rings([np.stack([2.5 * np.sin(t) * np.cos(b), np.full(10, top - 2.5 * np.cos(t)), -499 - 2.5 * np.sin(t) * np.sin(b)], 1) for t in np.linspace(0.05, np.pi - 0.05, 8)], True)
+    strip(lambda z: 4.3 - 0.6 * float(run(z)), lambda z: 48, lambda z: float(RIB(z)), [-1.5, -60, -130, -210, -270, -304.9]); strip(lambda z: 5, lambda z: 36.5, lambda z: 44, [-190, -240, -270, -304.9])
+    b = np.arange(12) / 12 * 2 * np.pi; top = float(RIB(BEAD)); ringed = lambda r, y: np.stack([r * np.cos(b), np.full(12, y), BEAD - r * np.sin(b)], 1)
+    rings([ringed(2.3, top - 1), ringed(2.3, top + 1.4), ringed(1.75, top + 1.95), ringed(0.95, top + 2.35), ringed(0.05, top + 2.5)], True)
     return np.array(pts, F), np.array(faces)
 def shotgun_lump(p): x, y, z = xyz(p); return cut(block(x, y, z, (0, 21, -31), (8.4, 14, 29), 1.2), np.hypot(y - HINGE[1], z - HINGE[2]) - 6.4, 0.3)
+def rust(p, seed, much):
+    """Where it has been wet and nobody wiped it off: 0 to 1, in freckles that run together."""
+    return near(ease(noise(p * np.array([1, 1, 0.55], F), 30, seed, 3) + 0.30 * (noise(p, 2.6, seed + 4, 1) - 0.5) + much, 0.56, 0.74), 0, 1)
+def rusted(p, c, r, m, seed, much):
+    k = rust(p, seed, much); g = noise(p, 1.7, seed + 8, 1); brown = mix(line('#3d2314'), line('#7d4a26'), (g * noise(p, 9, seed + 9, 1) * 1.7)[:, None]); return mix(c, brown, (k * 0.80)[:, None]), mix(r, 0.88, k), mix(m, 0.15, k * 0.85)
+def pits(p, seed, much): return 0.16 * rust(p, seed, much) * ease(noise(p, 1.5, seed + 8, 1), 0.52, 0.72)
 def barrels_carve(p):
-    x, y, z = xyz(p); top = ease(y, RIB(z) - 0.8, RIB(z) - 0.5) * ease(3.4 - np.abs(x), 0, 0.4) * ease(-z, 6, 7) * ease(z, -493, -492); deep = 0.26 * top * ease(0.5 - ribs(z, 1.9), 0, 0.45)
-    return np.maximum(deep, 0.16 * ease(-x, 15, 17) * np.maximum(ease(0.24 - engraved('NORTHLINE  S/12', 2.9)(z + 196, y - 49.5), 0, 0.14), 0))
+    x, y, z = xyz(p); top = ease(y, RIB(z) - 0.8, RIB(z) - 0.5) * ease(3.4 - np.abs(x), 0, 0.4) * ease(-z, 6, 7) * ease(z, -286, -285); deep = 0.26 * top * ease(0.5 - ribs(z, 1.9), 0, 0.45); end = ease(sawn(x, y, z), -0.5, -0.3)
+    deep = np.maximum(deep, 0.16 * ease(-x, 15, 17) * np.maximum(ease(0.24 - engraved('NORTHLINE  S/12', 2.9)(z + 108, y - 49.5), 0, 0.14), 0)); deep = np.maximum(deep, end * 0.20 * ease(0.45 - ribs(y + 0.35 * x + 0.8 * noise(p, 5, 73), 1.15), 0, 0.4))  # the file went over the cut once
+    slot = ease(y, RIB(BEAD) + 1.4, RIB(BEAD) + 1.8) * ease(2.4 - np.hypot(x, z - BEAD), 0, 0.2); return np.maximum(np.maximum(deep, slot * 0.6 * ease(0.45 - np.abs(x * 0.94 + (z - BEAD) * 0.34), 0, 0.2)), pits(p, 75, 0.0) * (1 - end))
 def barrels_look(p, n, wear, cav):
-    x, y, z = xyz(p); wear = np.where(z < -424, 0.5 * ease(-z, 505, 507.6), wear)  # the thin wall at the muzzle is no worn edge
-    c, r, m = worn('#423b33', '#a69a86', p, 71, wear + 0.10 * ease(-z, 470, 506) * noise(p, 5, 3, 2), cav, 0.40, 0.55, 0.9, dirt='#33261a'); brown = near(ease(noise(p * np.array([1, 1, 0.4], F), 34, 74, 3), 0.52, 0.80), 0, 1); c = mix(c, line('#4d3f33'), (brown * 0.42)[:, None]); r = r + 0.14 * brown
-    hole = ease(10.9 - np.hypot(np.abs(x) - apart(z), y - 46), 0, 0.8); c, r, m = mix(c, line('#0a0908'), (hole * ease(np.minimum(-z, z + LONG), 2, 26))[:, None]), mix(r, 0.6, hole), mix(m, 0.4, hole * ease(np.minimum(-z, z + LONG), 2, 26))
-    bead = ease(y, RIB(z) + 0.25, RIB(z) + 0.5) * ease(-z, 495, 496); return mix(c, line('#d1a34c'), bead[:, None]), mix(r, 0.24, bead), mix(m, 1.0, bead)
+    x, y, z = xyz(p); out = sawn(x, y, z); wear = np.where(z < -240, 0.45 * ease(out, -2.4, -0.4), wear)  # the wall at the muzzle is no worn edge
+    hands = 0.10 * ease(noise(p, 21, 76, 2), 0.5, 0.8); c, r, m = worn('#3b3732', '#a59a88', p, 71, wear + hands, cav, 0.42, 0.62, 0.9, dirt='#33261a'); brown = near(ease(noise(p * np.array([1, 1, 0.4], F), 34, 74, 3), 0.48, 0.78), 0, 1); c = mix(c, line('#4a3a2c'), (brown * 0.5)[:, None]); r = r + 0.14 * brown
+    c, r, m = rusted(p, c, r, m, 75, 0.05 * ease(-z, 200, 300)); end = ease(out, -0.6, -0.3); g = noise(p * np.array([1, 0.35, 1], F), 1.1, 77, 1); bare = mix(line('#6f675b'), line('#a39a8b'), g[:, None]); spots = rust(p * 2.2, 78, 0.04); bare = mix(bare, line('#6a3c1e'), (0.75 * spots)[:, None]); c, r, m = mix(c, bare, end[:, None]), mix(r, 0.40 + 0.4 * spots, end), mix(m, 0.95 - 0.7 * spots, end)
+    hole = ease(10.9 - np.hypot(np.abs(x) - apart(z), y - 46), 0, 0.8) * ease(np.minimum(-z, -out), 0.8, 22); c, r, m = mix(c, line('#0a0908'), hole[:, None]), mix(r, 0.6, hole), mix(m, 0.4, hole)
+    bead = ease(y, RIB(z) + 0.25, RIB(z) + 0.5) * ease(3.4 - np.abs(z - BEAD), 0, 0.3); return mix(c, line('#b98d42') * (0.75 + 0.5 * noise(p, 2, 79, 1))[:, None], bead[:, None]), mix(r, 0.30, bead), mix(m, 1.0, bead)
+
+# what is left of the stock: a line down its middle, and how deep and wide the wood is along it
+MIDDLE = [(56, 28), (74, 25.2), (89, 17.6), (101, 6), (111, -7.6), (119.4, -22.6), (126.2, -38.5), (131.6, -55), (136, -71)]
+DEEP = [22.3, 21.3, 20.2, 19.6, 19.4, 19.7, 20.3, 21.2, 22.0]; BROAD = [19.6, 18.6, 16.8, 15.7, 15.5, 15.8, 16.4, 17.2, 17.8]
+_t = np.linspace(0, len(MIDDLE) - 1, 57); LINE = np.stack([curve(_t, [(i, q[k]) for i, q in enumerate(MIDDLE)]) for k in (0, 1)], 1).astype(F); FAR = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(LINE, axis=0), axis=1))]).astype(F); GRIP = float(FAR[-1])
+_at = [float(np.interp(i, _t, FAR)) for i in range(len(MIDDLE))]; deep_at = lambda s: curve(near(s, 0, GRIP), list(zip(_at, DEEP))); broad_at = lambda s: curve(near(s, 0, GRIP), list(zip(_at, BROAD)))
+def along_wood(y, z):
+    """How far along the grip a point is (mm, past the end too), and how far off its middle line: over 0 towards its back."""
+    best = np.full(y.shape, 1e12, F); s, v = np.zeros(y.shape, F), np.zeros(y.shape, F); K = len(LINE) - 1
+    for i in range(K):
+        a, e = LINE[i], LINE[i + 1] - LINE[i]; L = float(np.hypot(*e)); e = e / L; pz, py = z - a[0], y - a[1]; t = near(pz * e[0] + py * e[1], -1e4 if i == 0 else 0, 1e4 if i == K - 1 else L); dz, dy = pz - e[0] * t, py - e[1] * t; d = dz * dz + dy * dy; m = d < best
+        best = np.where(m, d, best); s = np.where(m, FAR[i] + t, s); side = dy * e[0] - dz * e[1]; v = np.where(m, np.sqrt(d) * np.where(side < 0, -1, 1), v)
+    return s, v
+def strap(back, s0, s1, off, n=7):
+    """Points along the back of the grip or its front, `off` above the wood."""
+    out = []
+    for s in np.linspace(s0, s1, n):
+        z, y = np.interp(s, FAR, LINE[:, 0]), np.interp(s, FAR, LINE[:, 1]); e = np.array([np.interp(s + 1, FAR, LINE[:, k]) - np.interp(s - 1, FAR, LINE[:, k]) for k in (0, 1)]); e = e / np.hypot(*e); h = (float(deep_at(np.float32(s))) + off) * (1 if back else -1); out.append((z - e[1] * h, y + e[0] * h))
+    return out
+TANG = strap(True, 3, 41, 0.7) + strap(True, 41, 3, -4.5); TAIL = strap(False, 20, 60, 1.5, 9) + strap(False, 60, 20, -2.5, 9)
 def shotgun_action(p):
     x, y, z = xyz(p); ax = np.abs(x); d = thick(outline(z, y, [(-41, 11, 4), (-36, 29, 3), (0.2, 30.6), (0.2, 57.5, 1), (16, 57.5, 5), (34, 53.5, 8), (61, 49.6, 1), (61, 6, 1), (44, 2.6, 6), (-24, 1.6, 8)]), x, 21.4 - 1.6 * ease(z, 20, 60), 4.4)
     d = join(d, np.maximum(np.sqrt((ax - 14) ** 2 + (y - 46) ** 2 + (0.86 * np.maximum(z - 6, 0)) ** 2) - 15.2, 0.2 - z), 5)  # rounded shoulders behind the barrels
     d = join(d, thick(np.hypot(y - 13, z + 27) - 13.6, x, 20.6, 2.5), 3); d = join(d, thick(outline(z, y, [(0.2, 52), (0.2, 63.0, 1), (15, 62.0, 3), (24, 56, 4), (24, 50)]), x, 6.4, 1.6), 3)  # the knuckle, and the bridge the rib runs into
-    d = join(d, thick(outline(z, y, [(20, 57.2), (60, 52.6, 8), (99, 41.2, 1), (99, 36), (60, 46), (20, 48)]), x, np.sqrt(near(1 - (np.maximum(z - 91.6, 0) / 6.6) ** 2, 0.01, 1)) * (6.8 - 1.2 * ease(z, 66, 90)), 0.9), 1.0)  # the tang
-    ring = np.maximum(outline(z, y, [(16, 7), (13.4, -9, 5), (18.6, -25, 8), (32, -31, 8), (66, -31, 10), (83, -21.5, 12), (96, -7.5, 14), (118, -3.4), (118, 0.6), (84, 7)]), -outline(z, y, [(20, 1), (17.4, -9, 5), (22, -22, 7), (33, -27.4, 7), (65, -27.4, 9), (80, -19, 10), (88, -8, 8), (86, 1)])); d = join(d, thick(ring, x, 5.4 - 1.4 * ease(z, 84, 112), 1.9), 2.4)
+    d = join(d, thick(outline(z, y, [(20, 57.2), (50, 53.6, 8), *TANG, (20, 48)]), x, np.sqrt(near(1 - (np.maximum(along_wood(y, z)[0] - 34.4, 0) / 6.6) ** 2, 0.01, 1)) * (6.8 - 1.0 * ease(z, 60, 84)), 0.9), 1.0)  # the tang
+    ring = np.maximum(outline(z, y, [(16, 7), (13.4, -9, 5), (18.6, -25, 8), (32, -31, 8), (62, -31, 10), (77, -23.5, 9), (84.5, -9, 5), (87, 3), (80, 7)]), -outline(z, y, [(20, 1), (17.4, -9, 5), (22, -22, 7), (33, -27.4, 7), (61, -27.4, 9), (73.8, -20.6, 8), (79.6, -8, 6), (79, 1)])); d = join(d, thick(ring, x, 5.4 - 0.9 * ease(z, 74, 86), 1.9), 2.4)
+    d = join(d, thick(outline(z, y, TAIL), x, 4.6 * np.sqrt(near(1 - (np.maximum(along_wood(y, z)[0] - 54, 0) / 6.2) ** 2, 0.01, 1)), 0.9), 1.4)  # the guard's tail, let into the front of the grip
     d = join(d, np.maximum(np.hypot(y - HINGE[1], z - HINGE[2]) - 5.6, ax - 21.6), 0.3)
     for at in ((10, 14, 3.1), (50, 14, 2.7), (52, 40, 2.4)): d = join(d, np.maximum(np.hypot(z - at[0], y - at[1]) - at[2], ax - 21.2 + 1.6 * ease(z, 20, 60)), 0.1)
     d = cut(d, block(x, y, z, (0, 26, -30), (8.9, 20, 31), 0.6), 0.3); d = cut(d, np.hypot(ax - 14, y - 46) - 1.7 + 20 * (np.abs(z) > 3), 0.2)  # where the lump drops in, and the holes of the pins
     return d
+def screw(a, b, r, turn): return np.maximum(0.6 * ease(0.40 - np.abs(a * np.cos(turn) + b * np.sin(turn)), 0, 0.2) * ease(r - 0.5 - np.hypot(a, b), 0, 0.3), 0.36 * ease(0.28 - np.abs(np.hypot(a, b) - r), 0, 0.2))
 def action_carve(p):
-    x, y, z = xyz(p); ax = np.abs(x); side = ease(ax, 17.5, 18.8); frame = np.maximum(np.abs(z - 27) - 27.5, np.abs(y - 26.5) - 17.5); edge = np.minimum(np.abs(frame + 0.2), np.abs(frame + 2.2) + 0.08); deep = 0.30 * side * ease(0.34 - edge, 0, 0.26)
+    x, y, z = xyz(p); ax = np.abs(x); side = ease(ax, 17.5, 18.8); frame = np.maximum(np.abs(z - 27) - 27.5, np.abs(y - 26.5) - 17.5); deep = 0.26 * side * ease(0.34 - np.abs(frame + 0.2), 0, 0.26)  # one plain line round the plates, and nothing else: it was never a fine gun
     for at in ((10, 14, 3.1), (50, 14, 2.7), (52, 40, 2.4), (HINGE[2], HINGE[1], 5.6)): a = 0.6 + at[0]; r = np.hypot(z - at[0], y - at[1]); deep = np.maximum(deep, side * np.maximum(0.6 * ease(0.36 - np.abs((z - at[0]) * np.sin(a) + (y - at[1]) * np.cos(a)), 0, 0.2) * ease(at[2] - 0.5 - r, 0, 0.3), 0.34 * ease(0.28 - np.abs(r - at[2] - 0.15), 0, 0.2)))
-    sc = np.hypot(x, z - 86); deep = np.maximum(deep, ease(y, 38, 40) * np.maximum(0.6 * ease(0.40 - np.abs(x * 0.9 + (z - 86) * 0.44), 0, 0.2) * ease(2.7 - sc, 0, 0.3), 0.36 * ease(0.28 - np.abs(sc - 3.2), 0, 0.2))); curl = 0
-    for cz, cy, turn in ((37, 27, 1), (22, 24, -1), (44, 20, -1), (30, 36, 1)): r = np.hypot(z - cz, y - cy); t = np.arctan2(y - cy, z - cz); curl = np.maximum(curl, ease(0.42 - np.abs(((r * 0.5 + turn * t / 6.283 * 1.0) % 1) - 0.5) * 2, 0, 0.3) * ease(7.4 - r, 0, 1.2) * ease(r, 0.8, 1.4))  # scrolls cut by hand
-    return np.maximum(deep, 0.20 * side * curl * ease(-frame, 3, 4))
+    s, v = along_wood(y, z); deep = np.maximum(deep, ease(v, 14, 16) * screw(x, s - 30, 3.1, 0.45)); deep = np.maximum(deep, ease(-v, 14, 16) * screw(x, s - 52, 2.9, 1.1)); return np.maximum(deep, pits(p, 82, -0.02))
 def action_look(p, n, wear, cav):
-    x, y, z = xyz(p); c, r, m = worn('#756a5c', '#bdb09b', p, 81, wear, cav, 0.42, 0.60, 0.85, dirt='#2b2219'); case = noise(p, 13, 83, 3); c = mix(c, line('#5b4a3a'), (ease(case, 0.55, 0.8) * 0.34)[:, None]); c = mix(c, line('#4f4c49'), (ease(-case, -0.42, -0.25) * 0.30)[:, None]); return c, r, m
+    x, y, z = xyz(p); c, r, m = worn('#5e564c', '#b3a793', p, 81, wear, cav, 0.46, 0.66, 0.8, dirt='#2b2219'); case = noise(p, 13, 83, 3); c = mix(c, line('#4d3e31'), (ease(case, 0.52, 0.8) * 0.45)[:, None]); c = mix(c, line('#45433f'), (ease(-case, -0.42, -0.25) * 0.30)[:, None]); return rusted(p, c, r, m, 82, -0.02)
 def shotgun_lever(p):
     x, y, z = xyz(p); h = 58.6 - 0.115 * (z - 22) - 0.0009 * np.maximum(z - 22, 0) ** 2; d = thick(outline(x, z, [(-5, 18, 3), (5, 18, 3), (4.0, 34, 5), (3.6, 44, 4), (7.4, 54, 4), (6.2, 63, 3), (-6.2, 63, 3), (-7.4, 54, 4), (-3.6, 44, 4), (-4.0, 34, 5)]), y - h, 2.0 + 0.9 * ease(z, 46, 60), 1.0); return join(d, rod(x, z - 22, y, 4.4, 52, 60.6, 0.8), 0.8)
 def lever_carve(p): x, y, z = xyz(p); return np.maximum(0.36 * ease(z, 50, 51.5) * ease(0.62 - np.minimum(ribs(x + z, 2.1), ribs(x - z, 2.1)), 0, 0.5) * ease(n_up(y, z), 0, 1), 0.6 * ease(0.42 - np.abs(x * 0.8 + (z - 22) * 0.6), 0, 0.2) * ease(3.6 - np.hypot(x, z - 22), 0, 0.3) * ease(y, 59, 60))
@@ -194,48 +224,52 @@ def shotgun_hammer_carve(p): x, y, z = xyz(p); s = 0.8 * z + 0.6 * y; return np.
 def shotgun_trigger(at, off):
     def f(p): x, y, z = xyz(p); z = z - at; return thick(outline(z, y, [(5, 6), (4.6, -2, 3), (1.4, -10, 5), (-0.2, -17, 3), (-3.6, -20.6, 1.4), (-6.2, -19.6, 1.2), (-5.4, -14, 4), (-3.8, -7, 5), (-3.6, 6)]), x - off, 2.7, 1.2)
     return f
-TOP = [(40, 52), (58, 50), (80, 45), (105, 37.4), (130, 28.0), (148, 21.4), (160, 21.6), (172, 25.4), (188, 26.4), (230, 22.8), (300, 14.6), (402, 2.6), (430, 0)]; BOTTOM = [(40, 5), (58, 5), (80, 3.4), (105, -4.0), (130, -14.6), (150, -22.4), (166, -25.6), (184, -25.0), (206, -28.6), (250, -48), (300, -71), (402, -119), (430, -132)]; WIDE = [(40, 20), (58, 19.6), (80, 17.5), (105, 16.3), (130, 16.2), (150, 17.0), (172, 18.6), (200, 20.2), (300, 22.4), (402, 21), (430, 20)]
-def stock_shape(x, y, z):
-    a, b, w = curve(z, TOP), curve(z, BOTTOM), curve(z, WIDE); mid, high = (a + b) / 2, (a - b) / 2; up = near((y - mid) / high, -1, 1); w = w * (1 - 0.30 * ease(z, 165, 200) * near(up, 0, 1) ** 1.4 - 0.10 * ease(z, 210, 300) * near(-up, 0, 1) ** 2); return oval(x, y - mid, w, high, 2.35)
-def shotgun_stock(p):
-    x, y, z = xyz(p); d = both(stock_shape(x, y, z), np.abs(z - 235.4) - 175, 0.6); inlet = thick(outline(z, y, [(20, 70), (20, 47), (60, 45), (98.8, 35), (98.8, 70)]), x, np.sqrt(near(1 - (np.maximum(z - 91.6, 0) / 7.0) ** 2, 0.01, 1)) * (7.0 - 1.2 * ease(z, 66, 90)), 0.6); return cut(d, inlet, 0.2)
-def wrist_panel(p):  # where it is cut in a criss-cross for a better hold
-    x, y, z = xyz(p); lean = z + 0.30 * (y - 10); a, b = curve(z, TOP), curve(z, BOTTOM); v = (y - (a + b) / 2) / ((a - b) / 2); return np.minimum(np.minimum(lean - 84, 158 - lean), np.minimum(0.62 - v, v + 0.74) * 20)
-def criss(p, u, v, pitch, inside): return np.maximum(0.40 * ease(inside, 0.8, 1.1) * ease(0.62 - np.minimum(ribs(u, pitch), ribs(v, pitch)), 0, 0.55), 0.45 * ease(0.42 - np.abs(inside - 0.3), 0, 0.3))
-def stock_carve(p): x, y, z = xyz(p); return np.maximum(criss(p, z * 0.52 + y * 1.0, z * 0.52 - y * 1.0, 2.0, wrist_panel(p)), 0.7 * ease(0.5 - np.abs(z - 397.2), 0, 0.3))
+def shotgun_grip(p):
+    x, y, z = xyz(p); s, v = along_wood(y, z); d = oval(x, v, broad_at(s), deep_at(s), 2.3); d = both(d, 60.4 - z, 0.6); d = both(d, s - GRIP + 0.05 * v + 0.03 * x, 3.4)  # sawn off behind the hand, its edge taken down with a rasp
+    d = cut(d, np.maximum(outline(z, y, TANG), np.abs(x) - np.sqrt(near(1 - (np.maximum(s - 34.4, 0) / 7.0) ** 2, 0.01, 1)) * (7.0 - 1.0 * ease(z, 60, 84))), 0.2); return cut(d, np.maximum(outline(z, y, TAIL), np.abs(x) - 4.8 * np.sqrt(near(1 - (np.maximum(s - 54, 0) / 6.5) ** 2, 0.01, 1))), 0.2)
+def criss(u, v, pitch, inside, left=1.0): return np.maximum(0.40 * left * ease(inside, 0.8, 1.1) * ease(0.62 - np.minimum(ribs(u, pitch), ribs(v, pitch)), 0, 0.55), 0.45 * ease(0.42 - np.abs(inside - 0.3), 0, 0.3))
+def grip_panel(p):  # where it was cut in a criss-cross for a better hold
+    x, y, z = xyz(p); s, v = along_wood(y, z); u = v / deep_at(s); return np.minimum(np.minimum(s - 48 - 7 * u, GRIP - 26 - s - 5 * u), np.minimum(0.56 - u, u + 0.56) * 20)
+def crack(p): x, y, z = xyz(p); s, v = along_wood(y, z); return ease(-x, 6, 9) * ease(0.30 - np.abs(v - 8.6 + 0.17 * (s - 20) + 2.6 * (noise(p * np.array([0, 1, 1], F), 9, 95, 1) - 0.5)), 0, 0.22) * ease(s, 4, 6) * ease(46 - s, 0, 12)
+def grip_carve(p):
+    x, y, z = xyz(p); s, v = along_wood(y, z); gone = 0.25 + 0.75 * ease(noise(p, 17, 96, 1), 0.36, 0.62); end = ease(s - GRIP + 0.05 * v + 0.03 * x, -0.6, -0.2); saw = 0.22 * end * ease(0.7 - ribs(v * 0.9 + 0.5 * x + 1.4 * noise(p, 8, 97), 2.3), 0, 0.6)
+    dent = 0.5 * ease(noise(p * np.array([1, 0.5, 0.5], F), 5.5, 98), 0.80, 0.95) * (1 - end); wood = ease(-x, 13, 15) * screw(s - 22, v - 7.6, 3.0, 0.9); return np.maximum.reduce([criss(s + v * 0.62, s - v * 0.62, 2.1, grip_panel(p), gone), saw, dent, 0.7 * crack(p), wood])
 def walnut(p, seed, wear, cav, flow):
     """Old oiled walnut: long grain, dark pores, paler and drier where hands have taken the oil off."""
     q = p.copy(); q[:, 1] = q[:, 1] + flow * q[:, 2] + 5 * (noise(p, 60, seed) - 0.5); bend = noise(q * np.array([1, 1, 0.10], F), 11, seed + 1, 2); ring = 0.5 + 0.5 * np.sin((q[:, 1] * 0.55 + q[:, 0] * 0.28 + 9 * bend)); streak = noise(q * np.array([1, 1, 0.045], F), 1.9, seed + 2, 1); pore = ease(noise(q * np.array([1, 1, 0.09], F), 0.75, seed + 3), 0.66, 0.86); cloud = noise(p, 46, seed + 4, 2)
-    c = mix(line('#3c2113'), line('#80502f'), near(0.40 * ring + 0.55 * streak + 0.45 * (cloud - 0.42), 0, 1)[:, None]); c = c * (1 - 0.62 * pore)[:, None]; mid = noise(p, 6, seed + 5, 2); rub = near(ease(wear * 0.9 + 0.34 * (mid - 0.5), 0.12, 0.42), 0, 1); c = mix(c, line('#a9794c') * (0.7 + 0.5 * streak)[:, None], (rub * 0.55)[:, None]); grime = near(ease(cav + 0.3 * (mid - 0.5), 0.25, 0.9), 0, 1); c = mix(c, line('#1d120b'), (grime * 0.55)[:, None])
+    c = mix(line('#3c2113'), line('#80502f'), near(0.38 * ring + 0.55 * streak + 0.30 * (cloud - 0.42), 0, 1)[:, None]); c = c * (1 - 0.62 * pore)[:, None]; mid = noise(p, 6, seed + 5, 2); rub = near(ease(wear * 0.9 + 0.34 * (mid - 0.5), 0.12, 0.42), 0, 1); c = mix(c, line('#a9794c') * (0.7 + 0.5 * streak)[:, None], (rub * 0.55)[:, None]); grime = near(ease(cav + 0.3 * (mid - 0.5), 0.25, 0.9), 0, 1); c = mix(c, line('#1d120b'), (grime * 0.55)[:, None])
     return c, 0.44 + 0.16 * (mid - 0.4) + 0.12 * pore + 0.16 * rub + 0.12 * grime, np.zeros(len(p), F)
-def stock_look(p, n, wear, cav):
-    x, y, z = xyz(p); c, r, m = walnut(p, 91, wear, cav, 0.16); pad = ease(z, 397.0, 397.4); c2, r2, m2 = moulded('#23211f', p, 92, wear, cav, 0.86); return mix(c, c2, pad[:, None]), mix(r, r2, pad), m
-FORE_WIDE = [(-275, 10), (-268, 16.4), (-256, 20), (-236, 22), (-160, 23.6), (-80, 24.6), (-36, 24.4)]; FORE_LOW = [(-275, 33), (-268, 27.6), (-256, 23.6), (-236, 20.8), (-160, 17.4), (-80, 14.4), (-36, 13.0)]
+def grip_look(p, n, wear, cav):
+    x, y, z = xyz(p); s, v = along_wood(y, z); c, r, m = walnut(p, 91, wear, cav, 0.16); dry = ease(noise(p, 24, 99, 2), 0.50, 0.72); c = mix(c, line('#6d553d') * (0.75 + 0.5 * noise(p * np.array([1, 1, 0.1], F), 1.6, 100, 1))[:, None], (dry * 0.42)[:, None]); r = r + 0.22 * dry; sweat = ease(s, 40, 58) * ease(GRIP - 8 - s, 0, 16) * (1 - 0.6 * near(wear, 0, 1)); c = c * (1 - 0.34 * sweat)[:, None]; r = r - 0.05 * sweat
+    end = ease(s - GRIP + 0.05 * v + 0.03 * x, -1.4, -0.5); grain = 0.5 + 0.5 * np.sin(1.5 * np.hypot(x + 24, v + 52) + 3 * noise(p, 7, 101)); raw = mix(line('#6b4f33'), line('#b08f62'), near(0.25 + 0.55 * grain + 0.5 * (noise(p, 4, 102, 1) - 0.5), 0, 1)[:, None]) * (0.72 + 0.4 * noise(p, 11, 103, 1))[:, None]; c, r = mix(c, raw, end[:, None]), mix(r, 0.88, end); c = c * (1 - 0.8 * crack(p))[:, None]
+    head = ease(-x, 13, 14.5) * ease(3.0 - np.hypot(s - 22, v - 7.6), 0, 0.3); c2, r2, m2 = rusted(p, *worn('#6b6358', '#a59a88', p, 104, wear, cav, 0.5, 0.6), 105, 0.06); return mix(c, c2, head[:, None]), mix(r, r2, head), mix(m, m2, head)
+FORE_WIDE = [(-222, 9), (-216, 15.6), (-205, 19.4), (-188, 21.6), (-135, 23.4), (-80, 24.6), (-36, 24.4)]; FORE_LOW = [(-222, 34), (-216, 28.4), (-205, 24.2), (-188, 21.2), (-135, 17.6), (-80, 14.4), (-36, 13.0)]
 def shotgun_forend(p):
-    x, y, z = xyz(p); w, low = curve(z, FORE_WIDE), curve(z, FORE_LOW); d = oval(x, y - 45, w, 45 - low, 2.7); d = both(d, y - 45.2, 1.6); d = both(d, -z - 269, 2.0); d = both(d, z + 43, 0.6); d = cut(d, two_barrels(x, y, z) - 0.25, 0.3); d = cut(d, block(x, y, z, (0, 40, -160), (12, 16, 130), 1)); return cut(d, np.hypot(y - 13, z + 27) - 14.0, 0.3)
-def fore_panel(p): x, y, z = xyz(p); low = curve(z, FORE_LOW); v = (y - low) / (45 - low); return np.minimum(np.minimum(z + 236 - 14 * v, -72 - z - 12 * v), np.minimum(v - 0.20, 0.80 - v) * 26)
-def forend_carve(p): x, y, z = xyz(p); return np.maximum(criss(p, z * 0.52 + y * 1.0, z * 0.52 - y * 1.0, 2.0, fore_panel(p)), 0)
-def forend_look(p, n, wear, cav): return walnut(p + np.array([40, 0, 0], F), 95, wear, cav, 0.0)
+    x, y, z = xyz(p); w, low = curve(z, FORE_WIDE), curve(z, FORE_LOW); d = oval(x, y - 45, w, 45 - low, 2.7); d = both(d, y - 45.2, 1.6); d = both(d, -z - 217, 2.0); d = both(d, z + 43, 0.6); d = cut(d, two_barrels(x, y, z) - 0.25, 0.3); d = cut(d, block(x, y, z, (0, 40, -130), (12, 16, 100), 1)); return cut(d, np.hypot(y - 13, z + 27) - 14.0, 0.3)
+def fore_panel(p): x, y, z = xyz(p); low = curve(z, FORE_LOW); v = (y - low) / (45 - low); return np.minimum(np.minimum(z + 194 - 14 * v, -72 - z - 12 * v), np.minimum(v - 0.20, 0.80 - v) * 26)
+def forend_carve(p): x, y, z = xyz(p); gone = 0.2 + 0.8 * ease(noise(p, 19, 106, 1), 0.38, 0.64); dent = 0.5 * ease(noise(p * np.array([1, 1, 0.4], F), 6, 107), 0.80, 0.95); return np.maximum(criss(z * 0.52 + y * 1.0, z * 0.52 - y * 1.0, 2.0, fore_panel(p), gone), dent)
+def forend_look(p, n, wear, cav): c, r, m = walnut(p + np.array([40, 0, 0], F), 95, wear, cav, 0.0); dry = ease(noise(p, 28, 108, 2), 0.48, 0.70); c = mix(c, line('#6d553d') * (0.75 + 0.5 * noise(p * np.array([1, 1, 0.1], F), 1.6, 109, 1))[:, None], (dry * 0.42)[:, None]); return c * 0.92, r + 0.22 * dry, m
 def shotgun_shell(p):
     x, y, z = xyz(p); r = np.hypot(x, y); d = rod(x, y, z, 10.15, -58, -2, 1.6); d = cut(d, np.maximum(r - 7.6 + 0.5 * np.abs(z + 58), -z - 60 + 0 * r), 0.6); return join(join(d, rod(x, y, z, 10.35, -15, -0.6, 0.3)), rod(x, y, z, 11.4, -1.9, 0, 0.3))
 def shell_carve(p):
     x, y, z = xyz(p); a = np.arctan2(y, x); r = np.hypot(x, y); return np.maximum(0.5 * ease(-z, 54, 56) * ease(0.2 - np.abs(((a / 6.2832 * 6) % 1) - 0.5) * 2, 0, 0.2) * ease(8.5 - r, 0, 1), np.maximum(0.35 * ease(z, -0.5, -0.2) * ease(0.3 - np.abs(r - 3.2), 0, 0.2), 0.16 * ease(z, -0.5, -0.2) * ease(0.24 - engraved('12', 2.6)(x + 2.2, y - 5.2), 0, 0.14)))
 def shell_look(p, n, wear, cav):
     x, y, z = xyz(p); brass = ease(z, -15.4, -15.0); g = noise(p, 4, 97, 2); fine = noise(p * np.array([1, 1, 0.3], F), 1.2, 98); c = line('#8f2a20') * (0.75 + 0.4 * g + 0.15 * fine)[:, None]; c = mix(c, line('#c9a79c'), (ease(wear + 0.3 * (g - 0.5), 0.2, 0.5) * 0.3)[:, None]); return mix(c, line('#b8934c') * (0.72 + 0.5 * g)[:, None], brass[:, None]), mix(0.5 + 0.2 * (g - 0.5), 0.26 + 0.2 * g, brass), brass
+def rusty_steel(seed, base, rough, much): return lambda p, n, wear, cav: rusted(p, *worn(base, '#aa9e89', p, seed, wear, cav, rough, 0.55, 0.95), seed + 40, much)
 
 def shotgun():
-    steel, blue, wood = 'shotgun steel', 'shotgun barrels', 'shotgun wood'; ham = (0, 37, 26)
+    steel, blue, wood = 'shotgun steel', 'shotgun barrels', 'shotgun wood'
     return [
-        Part('action', shotgun_action, action_look, ((-31, -33, -43), (31, 64, 120)), 5200, steel, carve=action_carve, step=0.6, dense=1.45),
-        Part('stock', shotgun_stock, stock_look, ((-24, -126, 58), (24, 53, 412)), 2800, wood, carve=stock_carve, step=1.0, dense=0.86),
-        Part('lever', shotgun_lever, small_steel(84, '#625747', 0.40), ((-9, 46, 16), (9, 62, 65)), 620, steel, turn=(0, 57, 22), carve=lever_carve, step=0.5, dense=1.9),
+        Part('action', shotgun_action, action_look, ((-31, -33, -43), (31, 64, 108)), 5000, steel, carve=action_carve, step=0.6, dense=1.45),
+        Part('grip', shotgun_grip, grip_look, ((-20, -82, 58), (20, 53, 162)), 1900, wood, carve=grip_carve, step=0.7, dense=1.1),
+        Part('lever', shotgun_lever, rusty_steel(84, '#544c41', 0.42, -0.03), ((-9, 46, 16), (9, 62, 65)), 620, steel, turn=(0, 57, 22), carve=lever_carve, step=0.5, dense=1.9),
         Part('trigger1', shotgun_trigger(48, 1.6), small_steel(85, '#6d6354', 0.34), ((-2, -22, 40), (5, 7, 55)), 260, steel, turn=(1.6, 3, 50), step=0.5),
         Part('trigger2', shotgun_trigger(66, -1.6), small_steel(86, '#6d6354', 0.34), ((-5, -22, 58), (2, 7, 73)), 260, steel, turn=(-1.6, 3, 68), step=0.5),
-        Part('hammer1', shotgun_hammer(1), small_steel(87, '#584f43', 0.40), ((12, 28, 11), (27, 77, 45)), 620, steel, turn=(21.6, 37, 26), carve=shotgun_hammer_carve, step=0.5, dense=1.7),
-        Part('hammer2', shotgun_hammer(-1), small_steel(88, '#584f43', 0.40), ((-27, 28, 11), (-12, 77, 45)), 620, steel, turn=(-21.6, 37, 26), carve=shotgun_hammer_carve, step=0.5, dense=1.7),
-        Part('barrels', shotgun_barrels, barrels_look, ((-26, 6, -509), (26, 66, 1)), 0, blue, turn=HINGE, carve=barrels_carve, step=0.7, dense=0.88, mesh=barrels_mesh, fixed=True),
+        Part('hammer1', shotgun_hammer(1), rusty_steel(87, '#4c453b', 0.42, -0.02), ((12, 28, 11), (27, 77, 45)), 620, steel, turn=(21.6, 37, 26), carve=shotgun_hammer_carve, step=0.5, dense=1.7),
+        Part('hammer2', shotgun_hammer(-1), rusty_steel(88, '#4c453b', 0.42, -0.02), ((-27, 28, 11), (-12, 77, 45)), 620, steel, turn=(-21.6, 37, 26), carve=shotgun_hammer_carve, step=0.5, dense=1.7),
+        Part('barrels', shotgun_barrels, barrels_look, ((-27, 6, -307), (27, 66, 1)), 0, blue, turn=HINGE, carve=barrels_carve, step=0.7, dense=1.05, mesh=barrels_mesh, fixed=True),
         Part('lump', shotgun_lump, small_steel(89, '#6d6354', 0.36), ((-9, 6, -61), (9, 36, -1)), 200, steel, parent='barrels', turn=HINGE, step=0.8, dense=0.7),
-        Part('forend', shotgun_forend, forend_look, ((-26, 11, -272), (26, 46, -36)), 2000, wood, parent='barrels', turn=HINGE, carve=forend_carve, step=0.8, dense=1.0),
+        Part('forend', shotgun_forend, forend_look, ((-26, 11, -220), (26, 46, -36)), 1900, wood, parent='barrels', turn=HINGE, carve=forend_carve, step=0.8, dense=1.0),
         Part('shell', shotgun_shell, shell_look, ((-12, -12, -60), (12, 12, 1)), 420, 'shotgun shell', carve=shell_carve, step=0.6, dense=0.8, alone=True),
     ]
 
@@ -276,4 +310,4 @@ def make(name, parts, size, args):
 if __name__ == '__main__':
     a = argparse.ArgumentParser(); a.add_argument('which', nargs='*', default=['pistol', 'shotgun']); a.add_argument('--draft', action='store_true'); a.add_argument('--blender', default='C:/Program Files/Blender Foundation/Blender 5.2/blender.exe'); a.add_argument('--to', type=pathlib.Path, default=OUT); args = a.parse_args()
     if 'pistol' in args.which: make('pistol', pistol(), 1024, args)
-    if 'shotgun' in args.which: make('shotgun', shotgun(), 1536, args)
+    if 'shotgun' in args.which: make('shotgun', shotgun(), 1280, args)

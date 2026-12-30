@@ -1,6 +1,6 @@
 /** Weapon parts: what goes where, what each does for better and for worse, and how it is made. Pure rules, no drawing (`partsView.ts` draws them). `GUNS` and `MELEE` stay as they were made: ask a `Rack` for a weapon with its parts on. */
 import { canCraft, craft, lacks, type Recipe } from '../camp/craft';
-import { ITEMS, ITEM_IDS, type ItemId, type Pack } from '../loot/loot';
+import { ITEMS, ITEM_IDS, type ItemId, type Pack, type Stack } from '../loot/loot';
 import { HEARD } from '../zombie/mind';
 import { BASH, GUNS, HELD_IDS, MELEE, SWAP, isGun, type GunId, type GunStats, type HeldId, type MeleeId, type Numbers, type Swing } from './rules';
 
@@ -12,7 +12,8 @@ export const isMod = (id: unknown): id is ModId => MOD_IDS.includes(id as ModId)
 export const SLOT_NAMES = { sight: 'Sight', muzzle: 'Muzzle', under: 'Under the barrel', magazine: 'Magazine', grip: 'Grip', barrels: 'Barrels', forend: 'Forend', stock: 'Stock', shells: 'Shells', handle: 'Handle', edge: 'Edge', finish: 'Finish' } as const;
 export type Slot = keyof typeof SLOT_NAMES;
 const BLADE: readonly Slot[] = ['handle', 'edge', 'finish'];
-export const SLOTS: Record<HeldId, readonly Slot[]> = { pistol: ['sight', 'muzzle', 'under', 'magazine', 'grip', 'finish'], shotgun: ['sight', 'barrels', 'forend', 'stock', 'shells', 'finish'], hunting: BLADE, stone: BLADE, hatchet: BLADE };
+/** The shotgun is a sawed-off, a throwaway gun: cloth round the grip and a finish, and that is all it ever takes. */
+export const SLOTS: Record<HeldId, readonly Slot[]> = { pistol: ['sight', 'muzzle', 'under', 'magazine', 'grip', 'finish'], shotgun: ['grip', 'finish'], hunting: BLADE, stone: BLADE, hatchet: BLADE };
 /** What is on one weapon. */
 export type On = Partial<Record<Slot, ModId>>;
 export type Fitted = Partial<Record<HeldId, On>>;
@@ -38,8 +39,9 @@ export const PARTS: Record<ModId, Part> = {
   railWeight: { slots: ['under'], does: { kick: 0.8, sway: 0.9, aim: 1.12, swap: 1.15 }, about: 'A lump of scrap under the muzzle, taped tight.' },
   longMag: { slots: ['magazine'], does: { rounds: 5 / 3, reload: 1.2, swap: 1.08, aim: 1.05 }, about: 'It sticks out of the grip, and it holds a lot more.' },
   tapedMags: { slots: ['magazine'], does: { reload: 0.62, sway: 1.12, aim: 1.1 }, about: 'Two magazines taped together. Pull it out, flip it, push it in.' },
-  clothWrap: { slots: ['grip', 'forend'], does: { hip: 0.85, sway: 0.92, reload: 1.08 }, about: 'Strips of an old shirt. It never slips, but it gets in the way when you reload.' },
-  rubberSleeve: { slots: ['grip', 'forend'], does: { kick: 0.85, climb: 0.85, swap: 1.15 }, about: 'Cut from a boot. It takes the sting out of it, and it catches on your coat.' },
+  clothWrap: { slots: ['grip', 'forend'], only: ['pistol', 'shotgun'], does: { hip: 0.85, sway: 0.92, reload: 1.08 }, about: 'Strips of an old shirt. It never slips, but it gets in the way when you reload.' },
+  rubberSleeve: { slots: ['grip', 'forend'], only: ['pistol'], does: { kick: 0.85, climb: 0.85, swap: 1.15 }, about: 'Cut from a boot. It takes the sting out of it, and it catches on your coat.' },
+  // the next one and the four after `buttPad` are for a real shotgun: nothing takes them until there is one (`LATER` in `loot.ts`)
   slottedBarrels: { slots: ['barrels'], bench: true, does: { kick: 0.75, climb: 0.7, heard: 1.2, flash: 1.5, range: 0.92 }, about: 'Slots near the ends let the blast out upward. It stays down, and it is louder.' },
   handStop: { slots: ['forend'], does: { hip: 0.75, sway: 0.9, swap: 1.12, reload: 1.05 }, about: 'A peg of birch in front of your hand, to pull it in tight.' },
   buttPad: { slots: ['stock'], bench: true, does: { kick: 0.78, climb: 0.9, swap: 1.18 }, about: 'Soft rubber on the end of it. Kinder to your wrist, and it grips your coat.' },
@@ -131,6 +133,12 @@ export const missing = (p: Pack, part: ModId) => { const r = MADE[part]; return 
 export function fittedOf(v: unknown): Fitted {
   const s = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>, out: Fitted = {};
   for (const id of HELD_IDS) { const o = (s[id] && typeof s[id] === 'object' ? s[id] : {}) as Record<string, unknown>, on: On = {}; for (const slot of SLOTS[id]) { const p = o[slot]; if (isMod(p) && fits(id, slot, p)) on[slot] = p; } if (Object.keys(on).length) out[id] = on; }
+  return out;
+}
+/** What a save has on a weapon that no longer takes it: it goes back to your pack, so nothing you own is lost. A tin or a whetstone never left the pack. */
+export function looseOf(v: unknown): Stack[] {
+  const s = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>, on = fittedOf(v), out: Stack[] = [];
+  for (const id of HELD_IDS) { const o = (s[id] && typeof s[id] === 'object' ? s[id] : {}) as Record<string, unknown>; for (const slot of Object.keys(SLOT_NAMES) as Slot[]) { const p = o[slot]; if (isMod(p) && PARTS[p].slots.includes(slot) && !PARTS[p].stays && on[id]?.[slot] !== p) out.push({ id: p, n: 1 }); } }
   return out;
 }
 const ROUNDS: Record<GunId, ItemId> = { pistol: 'rounds', shotgun: 'shells' };

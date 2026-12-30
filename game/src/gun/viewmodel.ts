@@ -34,14 +34,14 @@ const REST_PITCH = 0.01;
  * Aimed, the sights sit dead on the middle of the view, worked out from one number for each gun: how high its sight line runs over its
  * own origin (m, true size). `line` in the viewmodel holds them, so a part that brings its own sights changes that and nothing else.
  */
-export const SIGHT_LINE: Record<GunId, number> = { pistol: 0.075, shotgun: 0.0604 };
+export const SIGHT_LINE: Record<GunId, number> = { pistol: 0.075, shotgun: 0.0622 };
 /** How far out the front sight is, and how far the muzzle tips up under the line, so you look along the top of it (m, radians). A part's own sight looks straight along the barrel. */
-const FRONT: Record<GunId, number> = { pistol: 0.12, shotgun: 0.499 }, TIP: Record<GunId, number> = { pistol: 0, shotgun: 0.062 };
+const FRONT: Record<GunId, number> = { pistol: 0.12, shotgun: 0.296 }, TIP: Record<GunId, number> = { pistol: 0, shotgun: 0.07 };
 /** How far in front of your eye each gun's origin is when aimed (m). */
-const AIM_OUT: Record<GunId, number> = { pistol: 0.285, shotgun: 0.25 };
-const SHOTGUN_REST_POSITION = new THREE.Vector3(0.17, -0.17, -0.28);
+const AIM_OUT: Record<GunId, number> = { pistol: 0.285, shotgun: 0.4 };
+const SHOTGUN_REST_POSITION = new THREE.Vector3(0.155, -0.165, -0.37);
 /** Further out in front of you while you load it, bandage an arm or look it over: right, up, back and how far it turns in. */
-const OUT = { pistol: [-0.03, 0.01, -0.04, 0.06], shotgun: [-0.05, 0.01, -0.2, 0.18] };
+const OUT = { pistol: [-0.03, 0.01, -0.04, 0.06], shotgun: [-0.05, 0.015, -0.07, 0.18] };
 /** How each gun is turned while you load it: pitch, yaw and roll. The broken shotgun shows its open end to the hand with the shells. */
 const LOADING = { pistol: [0.3, 0, -0.5], shotgun: [0.22, -0.3, 0.22] };
 /** The hatchet leans in over the crosshair: pitch, yaw and roll; and how far from there it swings (m). */
@@ -299,7 +299,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
       time += frameSeconds;
       if (held.shots !== seenShots) {
         seenShots = held.shots;
-        recoilVelocity += shotgunHeld ? 5 : 2.2;
+        recoilVelocity += shotgunHeld ? 6 : 2.2;
         slideKick = triggerPull = 1; sinceShot = 0;
         flashLeft = FLASH_SECONDS;
         flashMaterial.rotation = Math.random() * Math.PI * 2;
@@ -520,7 +520,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
       for (const [id] of things) { const a = ANCHORS[id]; if (a) props.set(id, propOf(single(id, things)!, a)); const o = OPEN[id], open = o && opened(id, things); if (open) props.set(`open ${id}`, propOf(open, o)); }
       for (const id of Object.keys(blades) as MeleeId[]) props.set(id, bladeProp(blades[id]));
       props.set('light', lightProp(light)); props.set('phone', phoneProp(phoneModel()));
-      gunLight = light.clone(); gunLight.position.set(-0.041, 0.03, -0.29); gunLight.scale.setScalar(0.8); gunLight.visible = false; shotgun.barrels.add(gunLight);
+      gunLight = light.clone(); gunLight.position.set(-0.0385, 0.03, -0.21); gunLight.scale.setScalar(0.7); gunLight.visible = false; shotgun.barrels.add(gunLight);
       for (const p of props.values()) { p.object.visible = false; root.add(p.object); }
       for (const o of [gunLight, ...[...props.values()].map((p) => p.object)]) o.traverse((m) => { m.frustumCulled = false; if (m instanceof THREE.Mesh) { m.castShadow = false; m.receiveShadow = true; } });
     },

@@ -30,7 +30,7 @@ type Taken = { parts: THREE.Object3D[]; hidden: THREE.Object3D[]; coats: [THREE.
 const models = new Map<string, Map<string, THREE.Group>>();
 /** One part for one weapon, built once: a piece for each place it hangs on. Some look different with others beside them. */
 function model(part: ModId, id: HeldId, on: On, from: THREE.Object3D): Map<string, THREE.Group> {
-  const beside = part === 'whiteSight' ? !!on.barrels : part === 'slottedBarrels' ? on.sight === 'whiteSight' : part === 'burlap' ? !!(on.forend || on.handle) : false, cuff = on.shells === 'shellLoops' && ['clothWrap', 'rubberSleeve', 'burlap'].includes(part), key = `${id} ${part} ${beside} ${cuff}`; let m = models.get(key); if (m) return m;
+  const beside = part === 'whiteSight' ? !!on.barrels : part === 'slottedBarrels' ? on.sight === 'whiteSight' : part === 'burlap' ? !!(on.grip || on.handle) : false, cuff = on.shells === 'shellLoops' && ['clothWrap', 'rubberSleeve', 'burlap'].includes(part), key = `${id} ${part} ${beside} ${cuff}`; let m = models.get(key); if (m) return m;
   const to = new Map<string, THREE.Group>(), w: On_ = { id, on, weapon: from, place: (n) => from.getObjectByName(`mount ${n}`)!, lens: plain('lens') };
   MODELS[part]((n) => { let g = to.get(n); if (!g) to.set(n, (g = new THREE.Group())); return g; }, w);
   models.set(key, (m = new Map([...to].map(([n, g]) => { const d = done(g); d.name = `part ${part}`; for (const o of d.children) { o.receiveShadow = true; o.frustumCulled = false; } return [n, d]; })))); return m;

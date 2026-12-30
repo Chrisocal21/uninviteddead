@@ -1,7 +1,7 @@
 /** What is kept between visits: one save in this browser, made at a bedroll or a bed. Old saves always load: whatever is missing or makes no sense falls back to how a new game has it. */
 import { CROPS, type CropId } from '../farm/garden';
 import { GUN_IDS, HELD_IDS, type GunId, type HeldId } from '../gun/rules';
-import { fittedOf, gunWith, type Fitted } from '../gun/parts';
+import { fittedOf, gunWith, looseOf, type Fitted } from '../gun/parts';
 import { firstLoads, gameOf, restow, type Game, type Stowed } from '../car/bed';
 import { PARKED, type Pose } from '../car/car';
 import { firstBoxes, tuck, type Place } from '../car/glovebox';
@@ -93,7 +93,7 @@ export function restore(kept: unknown): Save | null {
   return {
     v: 1, ...here, place, away, ...(power ? { power: { ...power, place: placeOf(bag(s.power).place) } } : {}), ...(at ? { at: { ...at, car: in_, mate: in_ !== null && mate === true, ...(stay === 'running' || stay === 'still' ? { stay } : {}) } } : {}),
     level: levelOf(s.level), hours: s.hours, home, health: num(s.health, 100, 1, 100), food: num(s.food, 80, 0, 100), water: num(s.water, 80, 0, 100), energy: num(s.energy, 100, 0, 100),
-    pack: stacks(s.pack), held: HELD_IDS.includes(s.held as HeldId) ? (s.held as HeldId) : 'pistol',
+    pack: [...stacks(s.pack), ...looseOf(s.fitted)], held: HELD_IDS.includes(s.held as HeldId) ? (s.held as HeldId) : 'pistol',
     ammo: Object.fromEntries(GUN_IDS.map((g) => [g, Math.floor(num(ammo[g], 0, 0, gunWith(g, fitted[g]).magazine))])) as Record<GunId, number>, ...(Object.keys(fitted).length ? { fitted } : {}),
     phone: batteryOf(s.phone), sick: num(s.sick, 0, 0, 24), rested: num(s.rested, 0, 0, 48), done: doneOf(s.done), hordes: Math.floor(num(s.hordes, num(s.stood, 0, 0, 1e6) / 5, 0, 1e6)), stood, tier: Math.floor(num(s.tier, tierOf(stood), 0, 1e6)), who: whoOf(s.who), friend: keptOf(s.friend, FIRST, HALF),
   };

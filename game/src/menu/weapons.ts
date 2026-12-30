@@ -8,7 +8,7 @@ import { again, make, press } from './pages';
 
 export type ArmsNow = { rack: Rack; pack: Pack; /** The weapons you have, and the one in your hands. */ mine: HeldId[]; held: HeldId; /** A workbench or a table is within reach. */ bench: boolean; /** Back to the game, and it is done there. Why not, or ''. */ fit(id: HeldId, slot: Slot, part: ModId | null): string };
 const TAGS: Record<Standing, string> = { on: 'On it', have: 'You have it', make: 'You can make it', none: '' }, ORDER: Standing[] = ['on', 'have', 'make', 'none'];
-export const weaponName = (id: HeldId) => (isGun(id) ? (id === 'pistol' ? 'Pistol' : 'Shotgun') : MELEE[id].name);
+export const weaponName = (id: HeldId) => (isGun(id) ? (id === 'pistol' ? 'Pistol' : 'Sawed-off') : MELEE[id].name);
 /** What goes into one, and how much of it you have. */
 const needs = (r: Recipe, pack: Pack): { id: ItemId; name: string; need: number; have: number; tool?: true }[] => [
   ...(Object.entries(r.needs) as [ItemId, number][]).map(([id, need]) => ({ id, name: ITEMS[id].name, need, have: pack.count(id) })),

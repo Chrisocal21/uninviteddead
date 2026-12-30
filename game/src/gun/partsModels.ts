@@ -195,17 +195,17 @@ const HANDLE: Record<MeleeId, { from: number; to: number; end: number; hang: num
 const handleOf = (w: On_) => bodyOf([[w.weapon, w.place('handle')]], [-0.085, -0.06, -0.05, -0.035, -0.02, 0, 0.02, 0.032, 0.05, 0.075, 0.1, 0.12, 0.15], [-0.03, 0.03, -0.05, 0.07]);
 /** The forend with the barrels over it, along the barrels: +y ahead, +z up. */
 const lying = (g: THREE.Object3D) => { const o = new THREE.Group(); o.rotation.x = -Math.PI / 2; g.add(o); return o; };
-function forendOf(w: On_) { const frame = new THREE.Object3D(); frame.rotation.x = -Math.PI / 2; const m = w.place('under'); m.add(frame); const b = bodyOf([[w.weapon, frame]], [-0.11, -0.105, -0.095, -0.07, -0.03, 0, 0.03, 0.055, 0.066, 0.072], [-0.05, 0.05, -0.02, 0.09]); m.remove(frame); return b; }
+function forendOf(w: On_) { const frame = new THREE.Object3D(); frame.rotation.x = -Math.PI / 2; const m = w.place('under'); m.add(frame); const b = bodyOf([[w.weapon, frame]], [-0.074, -0.066, -0.055, -0.03, 0, 0.03, 0.055, 0.07, 0.08], [-0.05, 0.05, -0.02, 0.09]); m.remove(frame); return b; }
 /** Where a wrap round the forend starts: here, or in front of the leather cuff with the shells. */
 const BEHIND = (w: On_, from: number, off = 0) => (w.on.shells === 'shellLoops' ? -0.05 - off : from);
-const gripOf = (w: On_) => bodyOf([[w.weapon, w.place('grip')]], [-0.034, -0.025, -0.01, 0.005, 0.018, 0.026], [-0.03, 0.03, -0.036, 0.034]);
+const gripOf = (w: On_) => (w.id === 'pistol' ? bodyOf([[w.weapon, w.place('grip')]], [-0.034, -0.025, -0.01, 0.005, 0.018, 0.026], [-0.03, 0.03, -0.036, 0.034]) : bodyOf([[w.weapon, w.place('grip')]], [-0.047, -0.036, -0.024, -0.012, 0, 0.01, 0.02], [-0.024, 0.024, -0.0285, 0.028]));
 
 /** Builds a part on a weapon. `to(name)` gives the holder for the place of that name. */
 export const MODELS: Record<ModId, (to: (name: string) => THREE.Group, w: On_) => void> = {
   dotSight: (to, w) => dotSight(to('sight'), DOT_BACK[w.id]!),
   whiteSight: (to, w) => { if (w.id === 'pistol') { const g = to('sight'), m = stuff('white'); softBox(g, [0.0058, 0.0104, 0.0118], 0.0011, m, [0, 0.0049, -0.153]); softBox(g, [0.0098, 0.0008, 0.0165], 0.0003, m, [0.0004, 0.0003, -0.1525]).rotation.y = 0.06; } else if (!w.on.barrels) bead(to('muzzle'), BEAD.short[0], BEAD.short[1], true); },
   muffler: (to) => muffler(to('muzzle')), brake: (to) => brake(to('muzzle')), gunLight: (to, w) => gunLight(to('under'), w.lens), railWeight: (to) => railWeight(to('under')), longMag: (to) => longMag(to('magazine')), tapedMags: (to) => tapedMags(to('magazine')),
-  clothWrap: (to, w) => { if (w.id === 'pistol') clothWrap(to('grip'), gripOf(w), 0.02, -0.0245, [2.6, -0.012]); else clothWrap(lying(to('under')), forendOf(w), BEHIND(w, -0.082), 0.05, [2.75, 0.036]); },
+  clothWrap: (to, w) => { if (w.id === 'pistol') clothWrap(to('grip'), gripOf(w), 0.02, -0.0245, [2.6, -0.012]); else clothWrap(to('grip'), gripOf(w), 0.012, -0.036, [2.5, 0.006]); },
   rubberSleeve: (to, w) => { if (w.id === 'pistol') rubberSleeve(to('grip'), gripOf(w), 0.026, -0.0335); else rubberSleeve(lying(to('under')), forendOf(w), BEHIND(w, -0.086, 0.011), 0.05); },
   slottedBarrels: (to, w) => slottedBarrels(to('muzzle'), w.on.sight === 'whiteSight'),
   handStop: (to, w) => handStop(lying(to('under')), forendOf(w), 0.03), buttPad: (to) => buttPad(to('butt')),
@@ -213,7 +213,7 @@ export const MODELS: Record<ModId, (to: (name: string) => THREE.Group, w: On_) =
   cordWrap: (to, w) => { const h = HANDLE[w.id as MeleeId]; cordWrap(to('handle'), handleOf(w), h.from, h.to); }, wristLoop: (to, w) => { const h = HANDLE[w.id as MeleeId]; wristLoop(to('handle'), handleOf(w), h.end, h.hang); }, longHandle: (to, w) => longHandle(to('handle'), handleOf(w)),
   whetstone: () => {}, backWeight: (to, w) => { const g = new THREE.Group(), f = new THREE.Object3D(), m = w.place('edge'); for (const o of [g, f]) { o.position.set(0, -0.0085, 0); o.rotation.x = 0.13; } to('edge').add(g); m.add(f); const head = bodyOf([[w.weapon, f]], [-0.018, 0, 0.018], [-0.04, 0.04, 0.128, 0.25]); m.remove(f); backWeight(g, head); },
   gunBlue: () => {}, steelWool: () => {}, greenPaint: () => {}, whitePaint: () => {}, rustWater: () => {},
-  burlap: (to, w) => { if (w.id === 'hatchet') { const on = handleOf(w); clothWrap(to('handle'), on, 0.105, w.on.handle ? 0.06 : -0.045, [2.5, 0.07], true); return; } if (!w.on.forend) clothWrap(lying(to('under')), forendOf(w), BEHIND(w, -0.082), 0.052, [2.75, 0.04], true); const g = new THREE.Group(); g.position.set(0, -0.0045, 0.024); g.rotation.x = Math.PI / 2 + 0.32; to('stock').add(g); const f = new THREE.Object3D(); f.position.copy(g.position); f.rotation.copy(g.rotation); w.place('stock').add(f); const neck = bodyOf([[w.weapon, f]], [0.002, 0.02, 0.04, 0.052], [-0.03, 0.03, -0.034, 0.036]); w.place('stock').remove(f); clothWrap(g, neck, 0.004, 0.034, [2.7, 0.02], true); },
+  burlap: (to, w) => { if (w.id === 'hatchet') { const on = handleOf(w); clothWrap(to('handle'), on, 0.105, w.on.handle ? 0.06 : -0.045, [2.5, 0.07], true); return; } clothWrap(lying(to('under')), forendOf(w), -0.05, 0.06, [2.75, 0.052], true); if (!w.on.grip) clothWrap(to('grip'), gripOf(w), 0.01, -0.034, [2.5, 0.004], true); },
 };
 
 /** Joins the pieces of a part, with the right picture laid over each. */
