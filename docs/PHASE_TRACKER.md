@@ -271,6 +271,7 @@ Chris played the core loop: "it needs to be 100% more polished". One step at a t
   - The new look of all menus: [MENU_LOOK_BRIEF.md](MENU_LOOK_BRIEF.md) for ChatGPT.
 - [ ] **3b. Everything can be used (Chris, Dec 29, 2026):** "I need everything to be interactive".
   - **Built on `new-assets`:** the sink's cupboards open when searched and its tap turns; the toilet's lid, seat, handle and tank cover move; the bathtub's taps and plug move. A sink and a toilet each hold one last bottle of water, to be boiled.
+  - **Built on `melee-moves`:** a new refrigerator. Its door, freezer and drawer open, and what is inside stands on the shelves: meat and fish in the freezer, vegetables in the drawer. In your own house it shows the food you keep there, and opens your storage. Beside a wall the doors stop square. Not yet: the light inside.
   - The generator stands in the workshop with a full can of gas beside it. Pour, pull the cord (up to three pulls), and it runs six hours a can, with a work light, and every one of the dead within 45 m comes to look. It can be carried home. The empty can is filled again from old cars, once each. Rules in `life/power.ts`.
   - A trout hangs from the line when you catch one.
   - Not yet: getting into the bathtub (its anchors are in the file), sitting on things, and drawers and doors on the furniture that is one solid lump. The list is in MESHY_LIST.md.

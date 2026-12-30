@@ -108,6 +108,8 @@ import { learned } from './build/plans';
 import { cabin, townHouse } from './build/house';
 import { yawOf } from './world/fronts';
 import { modelFor } from './world/furniture';
+import { LARDER, keepsCold, roomFor } from './world/larder';
+import { createLarder } from './world/larderView';
 import { createFurniture } from './world/furnitureView';
 import { doorBetween, mends, panes, type Room } from './build/siege';
 import { CLEAR, KINDS, NAMES, against, at as spotOn, into, isWall as isWall_, over as overIt, pack as packPieces, skinsOf, unpack, type Piece as Built } from './build/pieces';
@@ -365,9 +367,12 @@ async function main() {
   const inIt = (p: Hidden['place']): Stack[] => looked.get(called(p)) ?? (p === toolbox ? [{ id: 'hammer', n: 1 }, { id: 'nails', n: 12 }] : undefined) ?? ('sure' in p ? p.sure : undefined) ?? pockets.in(p.spot!, pack.short(arms.ammo.pistol + arms.ammo.shotgun * 4));
   for (const [id, o] of [...things, ...HELD_IDS.filter((id): id is HeldId & ItemId => id in ITEMS).map((id) => [id, gun.guns[id]] as const)]) camps.things.set(id, o);
   /** The lid goes up, and stays up: what is in there is settled from then on. */
-  const unlid = (p: Hidden['place'] | null) => { if (p && 'what' in p && p.what === 'counter' && !furniture.opened(p, 'doors')) { furniture.move(p, 'doors', 1); if (Math.hypot(player.x - names_(p).x, player.z - names_(p).z) < 25) sounds.latch(true); } if (!p || !('camp' in p)) return; const fresh = !looked.has(called(p)); if (fresh) looked.set(called(p), inIt(p)); camps.chest(p.camp, looked.get(called(p))!); if (fresh && Math.hypot(player.x - p.camp.x, player.z - p.camp.z) < 25) sounds.lid(); };
+  const unlid = (p: Hidden['place'] | null) => { if (p && 'what' in p && p.what === 'fridge') { if (!looked.has(called(p))) looked.set(called(p), inIt(p)); for (const { id } of looked.get(called(p))!) if (keepsCold(id)) furniture.move(p, LARDER[roomFor(id)].move, 1); } if (p && 'what' in p && (p.what === 'counter' || p.what === 'fridge') && !furniture.opened(p, 'doors')) { furniture.move(p, 'doors', 1); if (Math.hypot(player.x - names_(p).x, player.z - names_(p).z) < 25) sounds.latch(true); } if (!p || !('camp' in p)) return; const fresh = !looked.has(called(p)); if (fresh) looked.set(called(p), inIt(p)); camps.chest(p.camp, looked.get(called(p))!); if (fresh && Math.hypot(player.x - p.camp.x, player.z - p.camp.z) < 25) sounds.lid(); };
   const names_ = (b: Block) => { const h = caches.find((c) => c.place === b); return h ? h.at : { x: Infinity, z: 0 }; };
-  for (const { place: p } of caches) if ('what' in p && p.what === 'counter' && looked.has(called(p))) furniture.move(p, 'doors', 1, true);
+  for (const { place: p } of caches) if ('what' in p && (p.what === 'counter' || p.what === 'fridge') && looked.has(called(p))) furniture.move(p, 'doors', 1, true);
+  /** What a fridge shows inside: what was left there, or the food you keep in that house. */
+  const roomOf_ = new Map(rooms.flatMap((s) => s.blocks.filter((b) => b.what === 'fridge' && modelFor(b)).map((b) => [b, s] as const)));
+  const larder = createLarder([...roomOf_.keys()], furniture, camps.things, (b) => homes.get(homeKey(roomOf_.get(b)!))?.stacks ?? looked.get(called(b)) ?? []); scene.add(larder.object);
   for (const { place: p } of caches) if ('camp' in p && looked.has(called(p))) camps.chest(p.camp, looked.get(called(p))!, true);
   /** Your companion goes through it. What they took. */
   const theyTake = (all: Stack[]) => { const left: Stack[] = [], got: Stack[] = []; for (const { id, n } of all) { const k = friend.mind.pack.add({ id, n }); if (k) left.push({ id, n: k }); if (n > k) got.push({ id, n: n - k }); } return { left, got }; };
@@ -797,10 +802,16 @@ async function main() {
   };
   /** The sink, the bathtub and the toilet. What is left in the pipes and in the tank is there once: the name of it is kept with what you picked. */
   const plumbing = (): Chore | null => {
-    const hit = spotBy(rooms, player, 1.05, (b) => (b.what === 'toilet' || b.what === 'counter' || b.what === 'tub') && modelFor(b) !== null); if (!hit) return null;
+    const hit = spotBy(rooms, player, 1.05, (b) => (b.what === 'toilet' || b.what === 'counter' || b.what === 'tub' || b.what === 'fridge') && modelFor(b) !== null); if (!hit) return null;
     const { block: b, inside: s } = hit, at = s.at(b.x0, b.d0), key = `pipe:${at.x.toFixed(1)},${at.z.toFixed(1)},${s.floor.toFixed(0)}`, dry = picked.has(key), list: Choice[] = [];
     const fill = (from: string, m: 'tank' | 'tap') => ({ say: `fill a bottle ${from}`, act: () => { if (!pack.room('river') || !pack.take('bottle')) return 'Your pack is full'; pack.add({ id: 'river', n: 1 }); picked.set(key, 1e9); furniture.move(b, m, 1); noise('water'); return 'Filled a bottle. Boil it at a fire. That was the last of it'; } });
-    if (b.what === 'tub') {
+    if (b.what === 'fridge') {
+      const open = furniture.opened(b, 'doors'), cold = furniture.opened(b, 'freezer'), out = furniture.opened(b, 'drawer'), swing = (m: 'doors' | 'freezer' | 'drawer', to: number) => { furniture.move(b, m, to); if (m === 'drawer') sounds.scuff(); else sounds.latch(to > 0); return ''; };
+      if (mine_()) list.push({ say: 'open your storage', act: () => { openUp('house'); return ''; } });
+      list.push({ say: `${open ? 'shut' : 'open'} the fridge`, act: () => { if (open && out) swing('drawer', 0); return swing('doors', open ? 0 : 1); } });
+      if (open) list.push({ say: `${out ? 'push the drawer in' : 'pull the drawer out'}`, act: () => swing('drawer', out ? 0 : 1) });
+      list.push({ say: `${cold ? 'shut' : 'open'} the freezer`, act: () => swing('freezer', cold ? 0 : 1) });
+    } else if (b.what === 'tub') {
       const on = furniture.opened(b, 'tap'), shut_ = furniture.opened(b, 'plug'); list.push({ say: `turn the taps${on ? ' back' : ''}`, act: () => { furniture.move(b, 'tap', on ? 0 : 1); sounds.click(); return on ? '' : 'They cough, and stay dry'; } });
       list.push({ say: shut_ ? 'pull the plug out' : 'put the plug in', act: () => { furniture.move(b, 'plug', shut_ ? 0 : 1); sounds.click(); return ''; } });
     } else if (b.what === 'toilet') {
@@ -1656,7 +1667,7 @@ async function main() {
     if (playing() || live.on) roadOut();
     if (playing() || live.on) toppling(dt); fishing(dt); berries.update(player); looting(dt); campingOut(dt); shine(dt); if (playing() || live.on) dust.update(dt);
     town.update(camera); doorsDrawn.update(dt, camera); waysDrawn.update(camera, playing() || live.on ? dt : 0);
-    boxesDrawn.update(dt); camps.update(camera, playing() || live.on ? dt : 0); dressed.update(camera); furniture.update(camera, playing() || live.on ? dt : 0);
+    boxesDrawn.update(dt); camps.update(camera, playing() || live.on ? dt : 0); dressed.update(camera); furniture.update(camera, playing() || live.on ? dt : 0); larder.update(camera.position, dt);
     truckViews.forEach((v, i) => v.view.update(playing() || live.on ? dt : 0, trucks[i].opened, camera));
     land.clock.paused = tools.still || (!playing() && !live.on); // the menu is up: the day waits too
     if (real === null) growing();
@@ -1673,7 +1684,7 @@ async function main() {
   cover.classList.add('ready');
   bar.done();
   menu.ready(saved?.hours ?? null, CAME !== undefined && !CAME.stay);
-  if (import.meta.env.DEV) Object.assign(window, { ud: { power, insides_: () => rooms, modelFor, plumbing, gassing, setPower, rodView, did, done: done_, felling, fallen: downed_, stumps, hew, berries, line: () => line, castOut, pullIn, atWater, inWater, cook: () => cook(pack), hordes: () => hordes, storeys, kitHomes, furniture, boxes, makeBox, boxesDrawn, menu, built, building, builds, does, serve, double, camps, unlid, look4: search, torch, flash, fires, camping, makeFire, makeCans, makeRoll, bedroll, homes, mine_, bags, raidOf: () => raid, level: () => level, playAs, ways, waysIn, waysDrawn, raid, banged, changed, within, danger, tools, atWay, doors, swingDoor, tuner, pace, film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getOut, ride: () => ride, outside, swapView, dust, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = heroes[who](groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, fly: () => fly, takeOff, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
+  if (import.meta.env.DEV) Object.assign(window, { ud: { power, larder, fridges_: roomOf_, lookedAt: looked, nameOf_: called, insides_: () => rooms, modelFor, plumbing, gassing, setPower, rodView, did, done: done_, felling, fallen: downed_, stumps, hew, berries, line: () => line, castOut, pullIn, atWater, inWater, cook: () => cook(pack), hordes: () => hordes, storeys, kitHomes, furniture, boxes, makeBox, boxesDrawn, menu, built, building, builds, does, serve, double, camps, unlid, look4: search, torch, flash, fires, camping, makeFire, makeCans, makeRoll, bedroll, homes, mine_, bags, raidOf: () => raid, level: () => level, playAs, ways, waysIn, waysDrawn, raid, banged, changed, within, danger, tools, atWay, doors, swingDoor, tuner, pace, film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getOut, ride: () => ride, outside, swapView, dust, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = heroes[who](groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, fly: () => fly, takeOff, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
   await land.compileRest();
 }
 

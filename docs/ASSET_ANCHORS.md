@@ -22,5 +22,8 @@ Approved by Chris December 29, 2026: all interactive assets must have named anch
 | Pickup & portable items | grip_main, grip_offhand, carry, place/drop, inventory orientation where needed |
 | NPCs / companions | talk/interaction target, carry/hold sockets, sit/stand/riding targets on furniture and vehicles |
 
+## In the game with its anchors
+- Refrigerator (`furniture/fridge.glb`): 14 anchors. The shelf heights in `game/src/world/larder.ts` come from its loot anchors.
+
 ## Retrofit queue
 Previously made sink cabinet, toilet, generator, fuel can, bedroll, fishing rod and other existing props need an asset-by-asset audit; not yet retrofitted. Never regenerate solely for anchors when existing source can be edited locally.

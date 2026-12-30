@@ -19,14 +19,15 @@ export type Slot = keyof typeof FURNITURE;
 export const SLOTS = Object.keys(FURNITURE) as Slot[];
 export const slot = (s: Slot): Entry => FURNITURE[s];
 /** Parts that move, by the name they have in the file: turned about their own axis (radians) or shifted (m) when all the way open. `quick`: how much of the way in a second. */
-export type Move = 'doors' | 'tap' | 'lid' | 'flush' | 'tank' | 'plug';
-type Turn = { move: Move; turn?: [number, number, number]; shift?: [number, number, number] };
+export type Move = 'doors' | 'tap' | 'lid' | 'flush' | 'tank' | 'plug' | 'freezer' | 'drawer';
+type Turn = { move: Move; turn?: [number, number, number]; shift?: [number, number, number]; /** How much of that it does with something right beside it. */ tight?: number };
 export const MOVES: Partial<Record<Slot, Record<string, Turn>>> = {
   counter: { door_left: { move: 'doors', turn: [0, -1.3, 0] }, door_right: { move: 'doors', turn: [0, 1.22, 0] }, faucet_spout: { move: 'tap', turn: [0, 0.5, 0] } },
+  fridge: { fridge_door: { move: 'doors', turn: [0, 1.91, 0], tight: 0.815 }, freezer_door: { move: 'freezer', turn: [0, 1.92, 0], tight: 0.81 }, crisper_drawer: { move: 'drawer', shift: [0, 0, 0.24], tight: 0.42 } },
   tub: { tap_hot: { move: 'tap', turn: [0, 0.78, 0] }, tap_cold: { move: 'tap', turn: [0, -0.78, 0] }, drain_plug: { move: 'plug', shift: [0.089, 0.002, -0.006] } },
   toilet: { toilet_lid: { move: 'lid', turn: [-1.57, 0, 0] }, toilet_seat: { move: 'lid', turn: [-1.4, 0, 0] }, flush_handle: { move: 'flush', turn: [0, 0, 0.28] }, tank_cover: { move: 'tank', turn: [0, 0.32, 0.05], shift: [0.07, 0.012, 0.03] } },
 };
-export const QUICK: Record<Move, number> = { doors: 1.7, tap: 3, lid: 2.2, flush: 6, tank: 1.8, plug: 2.5 };
+export const QUICK: Record<Move, number> = { doors: 1.7, tap: 3, lid: 2.2, flush: 6, tank: 1.8, plug: 2.5, freezer: 1.7, drawer: 2 };
 /** The ones with a file of their own. */
 export const FILES = SLOTS.filter((s) => slot(s).from !== 'code');
 export const topOf = (s: Slot) => slot(s).top ?? slot(s).size[1];
