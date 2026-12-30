@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { craft } from '../src/camp/craft';
 import { GUNS, GUN_IDS, HELD_IDS, MELEE, MELEE_IDS, SWAP, Arms, strayOf, type HeldId } from '../src/gun/rules';
-import { MADE, MOD_IDS, PARTS, Rack, SLOTS, SLOT_NAMES, TAKES, benchFor, bladeWith, changes, codeOf, fits, fittedOf, goesOn, gunWith, isMod, lamp, looksOnly, missing, onName, onOf, options, type ModId, type On } from '../src/gun/parts';
+import { MADE, MOD_IDS, PARTS, Rack, SLOTS, SLOT_NAMES, TAKES, benchFor, bladeWith, changes, codeOf, fits, fittedOf, goesOn, gunWith, isMod, lamp, looksOnly, missing, onName, onOf, options, swaying, type ModId, type On } from '../src/gun/parts';
 import { ITEMS, LIVES, Pack, Pockets, RARE, SPOTS, item, pocketed, type ItemId, type Life, type Spot } from '../src/loot/loot';
+import { Feel } from '../src/player/feel';
+import { Companion, FIRST } from '../src/friend/companion';
+import { restore } from '../src/save/save';
 import { HEADSHOT, HEALTH, HEARD } from '../src/zombie/mind';
 
 const luck = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -69,12 +72,18 @@ describe('the numbers in play', () => {
   });
   it('a magazine that shrinks under a reload never takes rounds out of the gun by itself', () => { const p = pack(['rounds', 20]), r = new Rack({ pistol: { magazine: 'longMag' } }), a = new Arms(p.spare(), () => [], r); a.ammo.pistol = 5; a.update(0.1, { reload: true }); r.fit('pistol', 'magazine', null, p, a.ammo); a.ammo.pistol = 12; a.update(3, {}); expect([a.ammo.pistol, p.count('rounds')]).toEqual([12, 20]); });
   it('shots stray less from the hip with a grip, and just as little at your eye', () => { const s = { aim: 0, speed: 0, grounded: true, crouched: 0, prone: 0, heat: 0 }; expect(strayOf(gunWith('pistol', { grip: 'clothWrap' }), s)).toBeLessThan(strayOf(GUNS.pistol, s)); expect(strayOf(gunWith('pistol', { grip: 'clothWrap' }), { ...s, aim: 1 })).toBeCloseTo(strayOf(GUNS.pistol, { ...s, aim: 1 })); });
+  it('your aim moves as much as its sway says, crouched or not', () => { const at = (sway: number, steady: number) => { const f = new Feel(); f.aim(0.7, 1, swaying(sway, steady), 0, 0, 0, null); return f.pitch; }; for (const steady of [0, 0.5, 0.9]) for (const sway of [0.5, 0.8, 1.19]) expect(at(sway, steady)).toBeCloseTo(at(1, steady) * sway, 10); expect(swaying(1, 0.4)).toBeCloseTo(0.4); });
+  it('your companion swings what you made, if you gave it away', () => { const c = new Companion({ ...FIRST, met: true }), r = new Rack({ hatchet: { edge: 'backWeight' } }), foe = { x: 1, z: 0, hunts: true }, s = { me: { x: 0, z: 0 }, you: { x: 0, z: 1, yaw: 0, speed: 0, running: false, crouched: false, down: false }, foes: [foe], clear: () => true }; const long = () => { let t = 0, on = false; for (let i = 0; i < 400; i++) { c.think(0.01, s); if (c.swing !== null) { on = true; t += 0.01; } else if (on) break; } return t; }; const plain = long(); c.can = (id) => r.blade(id); for (let i = 0; i < 80; i++) c.think(0.01, { ...s, foes: [] }); expect(long()).toBeGreaterThan(plain * 1.08); });
   it('only a light under the barrel lights the way', () => { expect(lamp({ under: 'gunLight' })).toBe(true); expect(lamp({ under: 'railWeight', sight: 'dotSight' })).toBe(false); expect(lamp(undefined)).toBe(false); });
 });
 describe('kept and sent', () => {
   it('a save keeps what is on, and old saves and nonsense are plain weapons', () => {
     const on = { pistol: { sight: 'dotSight', muzzle: 'muffler' }, hatchet: { edge: 'backWeight' } } as const, r = new Rack(JSON.parse(JSON.stringify(on))); expect(r.kept).toEqual(on); expect(new Rack(r.kept).kept).toEqual(on);
     for (const v of [undefined, null, 7, 'x', [], { pistol: null }, { pistol: { sight: 'hatchet', muzzle: 'dotSight', stock: 'buttPad' }, rifle: { sight: 'dotSight' }, hunting: { handle: 'longHandle', edge: 4 } }]) expect(fittedOf(v)).toEqual({}); expect(isMod('toString')).toBe(false);
+  });
+  it('a save file keeps them, and as many rounds as fit in with them on', () => {
+    const base = { hours: 30, home: { x: 1, z: 2 }, ammo: { pistol: 20, shotgun: 2 } }, kept = restore(JSON.parse(JSON.stringify({ ...base, fitted: { pistol: { magazine: 'longMag', sight: 'dotSight' } } })))!; expect(kept.fitted).toEqual({ pistol: { magazine: 'longMag', sight: 'dotSight' } }); expect(kept.ammo).toEqual({ pistol: 20, shotgun: 2 });
+    for (const old of [base, { ...base, fitted: 'x' }, { ...base, fitted: { pistol: { magazine: 'brake' } } }]) { const s = restore(old)!; expect('fitted' in s).toBe(false); expect(s.ammo.pistol).toBe(12); }
   });
   it('goes to others as one number, and comes back the same', () => { for (const id of HELD_IDS) { expect(codeOf(id)).toBe(0); expect(onOf(id, 0)).toEqual({}); for (const on of mixes(id)) for (const f of [undefined, ...options(id, 'finish')]) { const all: On = f ? { ...on, finish: f } : on, c = codeOf(id, all); expect(Number.isSafeInteger(c)).toBe(true); expect(onOf(id, c)).toEqual(all); } } expect(onOf('pistol', 1e12)).toBeTypeOf('object'); });
 });

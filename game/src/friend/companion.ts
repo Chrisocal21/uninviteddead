@@ -1,6 +1,6 @@
 /** What a companion does: follows, waits, comes back, and fights as much as you tell them to. Pure rules, no drawing. They make nothing out of nothing: a hatchet needs no rounds. */
 import { SIZE, onCar, type Pose } from '../car/car';
-import { MELEE, MELEE_IDS, type MeleeId } from '../gun/rules';
+import { MELEE, MELEE_IDS, type MeleeId, type Swing } from '../gun/rules';
 import { ITEMS, Pack, item, type ItemId, type Stack } from '../loot/loot';
 import type { Pt } from '../land/valley/types';
 import { tripOf, wantOf, type Trip, type Want } from './trips';
@@ -49,6 +49,7 @@ export class Companion<F extends Foe = Foe> {
   /** Searching what is near. */ looking = false;
   trip: Trip | null; missed: Want | undefined;
   private walking = false; private swung = 0; private swings = 1; private landed = false; private rest = 0; private calm = CALM;
+  /** What each blade can do. Theirs may be one you put something on (`gun/parts.ts`). */ can: (id: MeleeId) => Swing = (id) => MELEE[id];
   constructor(k: Kept) { this.order = k.order; this.manner = k.manner; this.health = k.health; this.met = k.met; this.held = k.weapon; this.trip = k.trip; this.missed = k.missed; for (const s of k.pack) this.pack.add(s); }
 
   /** What they fight with: what you told them, or the best they have if that is gone. */
@@ -75,7 +76,7 @@ export class Companion<F extends Foe = Foe> {
   rise(helped: boolean) { if (this.down === null) return; this.down = null; this.health = helped ? 60 : 30; this.calm = this.rest = 0; }
 
   think(dt: number, s: Sense<F>): Act<F> {
-    const { me, you } = s, gap = far(me, you), act: Act<F> = { to: null, run: false, crouch: you.crouched && this.order === 'follow', face: null, hit: null, used: null, work: false }, blade = MELEE[this.weapon];
+    const { me, you } = s, gap = far(me, you), act: Act<F> = { to: null, run: false, crouch: you.crouched && this.order === 'follow', face: null, hit: null, used: null, work: false }, blade = this.can(this.weapon);
     if (this.down !== null) { this.down += dt; if (this.down > UP && !s.foes.some((f) => far(f, me) < 9)) this.rise(false); return act; }
     if ((this.calm += dt) > CALM) this.health = Math.min(100, this.health + dt * 1.5);
     if (this.health < HURTS && this.calm > SAFE && !this.after) { const r = this.pack.remedy(100 - this.health); if (r && this.pack.take(r)) { this.health = Math.min(100, this.health + item(r).heals!); act.used = r; } }

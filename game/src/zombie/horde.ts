@@ -12,7 +12,7 @@ import { Pockets, type Stack } from '../loot/loot';
 import { BODY, WALK, Walker, type Ground } from '../player/walker';
 import { SHADOW, gait, lurch, posing, roundOf, styleOf, type Foot, type Style } from './gait';
 import { CLOSE, LANDS, OVER, TOPPLES, beating, climbing, depth, free, gapAt, hasGap, nextBlow, place as spotAt, type Blow as Hitting } from './breakin';
-import { HEADSHOT, HEARD, Mind, ball, canSee, struck } from './mind';
+import { HEADSHOT, Mind, ball, canSee, struck } from './mind';
 import type { Route } from './route';
 import { MOST } from '../life/needs';
 import { along } from '../world/plots';
@@ -324,8 +324,8 @@ export async function createHorde(o: HordeOptions) {
     grow(n: number) { while (all.length < n) more(all.length); },
     /** One of each body in each of its colors in view while the shaders are made, or the first sight of one would stall. */
     show(on: boolean, at: Vec) { for (const k of all.slice(0, bodies.length * 4)) { k.object.visible = on || k.here; if (on) { k.object.position.set(at.x, at.y, at.z); k.mesh.castShadow = k.mesh.visible = true; } } },
-    /** `friend`: your companion, if they are somewhere the dead could find them. */
-    update(dt: number, you: You, shot: boolean, friend: You | null = null) {
+    /** `shot`: how far off a shot of yours is heard now (m), 0 if there was none. `friend`: your companion, if they are somewhere the dead could find them. */
+    update(dt: number, you: You, shot: number, friend: You | null = null) {
       frame_++; for (let i = 0; i < 4; i++) arrive(you, FROM);
       o.route.update(you);
       // by day the extra ones are gone, once you are not near enough to see them go
@@ -342,7 +342,7 @@ export async function createHorde(o: HordeOptions) {
           one.sees = a || b; if (one.sees) one.mate = b && (!a || Math.hypot(w.x - friend!.x, w.z - friend!.z) < d * (one.mate ? 1.1 : 0.8)); // the nearer of you, and it does not keep changing its mind
         }
         if (!friend || (friend.down && one.mate)) { if (one.mate) one.sees = one.mate = false; }
-        const prey = one.mate ? friend! : you, noisy = !you.down && d < (shot ? HEARD.shot : you.loud) ? you : friend && !friend.down && Math.hypot(w.x - friend.x, w.z - friend.z) < friend.loud ? friend : null;
+        const prey = one.mate ? friend! : you, noisy = !you.down && d < Math.max(shot, you.loud) ? you : friend && !friend.down && Math.hypot(w.x - friend.x, w.z - friend.z) < friend.loud ? friend : null;
         if (o.raid() && mind.state === 'wander') mind.hold(you);
         if (mind.update(dt, { me: w, you: prey, sees: one.sees, noise: noisy && { x: noisy.x, z: noisy.z }, over: prey.down, meal: mind.state === 'wander' && !o.raid() ? (o.meal?.(w) ?? null) : null })) o.bitten(w, one.mate);
         if (one.climb) { // over the sill, slowly: hit it now

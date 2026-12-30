@@ -94,6 +94,8 @@ export function bladeWith(id: MeleeId, on: On = {}): BladeNow {
   const m = MELEE[id], k = (f: Factor) => all(on, f), slow = k('swing');
   return { ...m, seconds: m.seconds * slow, lands: m.lands * slow, reach: m.reach * k('reach'), damage: m.damage * k('damage'), push: m.push * k('push'), swap: SWAP * k('swap') };
 }
+/** How still you hold it (`Feel.aim`, 0 to 1) with something on it that sways this much. Under 0: less still than usual. */
+export const swaying = (sway: number, steady: number) => (1 - sway * (1 - 0.8 * steady)) / 0.8;
 /** Does something on it light the way? */
 export const lamp = (on: On | undefined) => !!on && (Object.values(on) as ModId[]).some((p) => PARTS[p].lamp);
 

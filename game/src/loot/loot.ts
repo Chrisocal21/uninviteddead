@@ -111,12 +111,12 @@ export const PLACES = 16, most = (id: ItemId) => OWN[id] ?? STACK[ITEMS[id].kind
 /** It goes in the side pockets and takes up no place. */
 export const pocketed = (id: ItemId) => ITEMS[id].kind === 'mod';
 /** Places taken up by these. */
-export const taken = (stacks: Stack[]) => stacks.reduce((n, s) => n + (pocketed(s.id) ? 0 : 1), 0);
+export const placesIn = (stacks: Stack[]) => stacks.reduce((n, s) => n + (pocketed(s.id) ? 0 : 1), 0);
 export class Pack {
   readonly stacks: Stack[] = [];
   constructor(public places: number = PLACES) {}
   /** No place is left. */
-  get full(): boolean { return taken(this.stacks) >= this.places; }
+  get full(): boolean { return placesIn(this.stacks) >= this.places; }
   /** Puts in what fits. How many did not. */
   add({ id, n }: Stack): number {
     const full = most(id);
@@ -125,7 +125,7 @@ export class Pack {
     return n;
   }
   /** How many more of this would fit. */
-  room(id: ItemId): number { const full = most(id); return (pocketed(id) ? 99 : this.places - taken(this.stacks)) * full + this.stacks.reduce((n, s) => n + (s.id === id ? full - s.n : 0), 0); }
+  room(id: ItemId): number { const full = most(id); return (pocketed(id) ? 99 : this.places - placesIn(this.stacks)) * full + this.stacks.reduce((n, s) => n + (s.id === id ? full - s.n : 0), 0); }
   /** What there is to plant. */
   seeds(): CropId[] { return CROP_IDS.filter((c) => this.count(seedOf(c)) > 0); }
   take(id: ItemId): boolean { const i = this.stacks.findIndex((s) => s.id === id); if (i < 0) return false; if (--this.stacks[i].n <= 0) this.stacks.splice(i, 1); return true; }
