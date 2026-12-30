@@ -3,7 +3,7 @@ import { Group, Mesh, PlaneGeometry, type Material, type Object3D, type Perspect
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { sleeved } from '../car/wiresModel';
 import { HAND_FIST, HAND_FLAT, mirrored } from '../gun/hand';
-import { clearGlass } from './doorsView';
+import { clearGlass } from './leaves';
 import { look, yawOf } from './fronts';
 import { THICK } from './inside';
 import { Kit } from './kit';

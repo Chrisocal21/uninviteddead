@@ -1782,7 +1782,7 @@ async function main() {
     if (playing() || live.on) roadOut();
     if (leaving) return;
     if (playing() || live.on) toppling(dt); fishing(dt); berries.update(player); looting(dt); campingOut(dt); shine(dt); if (playing() || live.on) dust.update(dt);
-    town.update(camera); doorsDrawn.update(dt, camera); waysDrawn.update(camera, playing() || live.on ? dt : 0);
+    town.update(camera); doorsDrawn.update(dt); waysDrawn.update(camera, playing() || live.on ? dt : 0);
     boxesDrawn.update(dt); camps.update(camera, playing() || live.on ? dt : 0); roomsDrawn.update(camera.position); furniture.update(camera, playing() || live.on ? dt : 0); larder.update(camera.position, dt);
     truckViews.forEach((v, i) => v.view.update(playing() || live.on ? dt : 0, trucks[i].opened, camera));
     land.clock.paused = tools.still || (!playing() && !live.on); // the menu is up: the day waits too

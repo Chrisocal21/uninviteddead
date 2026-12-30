@@ -3,15 +3,16 @@ import { BufferAttribute, BufferGeometry, DoubleSide, EdgesGeometry, Group, Line
 import type { V } from '../world/fronts';
 import { pierced } from '../world/inside';
 import { Kit, type Look } from '../world/kit';
-import { leaf } from '../world/doorsView';
+import { boarded, leaf } from '../world/doorsView';
+import { createLeaves } from '../world/leaves';
 import { CELL, DECK, STOREY, THICK, at, eaveOf, edges, filed, isRoof, isWall, pitch, roofOn, type Kind, type Land, type Piece } from './pieces';
 import { COVERS, FLOORS, PLASTER, WALLS, look, wallLook } from './skins';
 import { sound } from './siege';
 import { footing, holeOf, stepsOf } from './stand';
 
 const TRIM = look('house_trim', 0.95), UNDER = look('house_trim', 0.5, 0.48, 0.45), BASE = look('concrete', 0.72), BEAM = look('wood', 0.5, 0.45, 0.4), PAINT = [look('door', 0.95), look('green', 0.8), look('trim', 0.5, 0.32, 0.28), look('planks', 0.7, 0.62, 0.52)];
-/** How far a roof hangs over (m), how wide a block of it is drawn together (yours, which changes often, and the town's), how far off the fine work and the doors show, and how far a piece looks for its neighbors. */
-const EAVE = 0.45, BLOCK = 14, STREET = 34, NEAR = 70, REACH = 5, INDOORS = 26;
+/** How far a roof hangs over (m), how wide a block of it is drawn together (yours, which changes often, and the town's), how far off the fine work shows, and how far a piece looks for its neighbors. */
+const EAVE = 0.45, BLOCK = 14, STREET = 34, NEAR = 70, REACH = 5, GONE = 99;
 const darker = (l: Look, k: number): Look => ({ ...l, tint: l.tint!.map((t) => t * k) as V });
 type Out = { shell: Kit; trim: Kit; glass: Kit };
 
@@ -118,7 +119,8 @@ function roof({ shell }: Out, p: Piece, by: Piece[]) {
 export function createBuilds(material: Material, heightAt: Land['heightAt']) {
   const object = new Group(); object.name = 'built';
   const pane = new MeshStandardNodeMaterial({ color: '#9fb0ae', roughness: 0.12, metalness: 0, transparent: true, opacity: 0.2, depthWrite: false, side: DoubleSide });
-  const blocks = new Map<string, { group: Group; fine: Mesh[]; x: number; z: number; r: number }>(), doors = new Map<Piece, { g: Group; now: number; jolt: number }>(), key = (p: Piece) => { const b = p.town ? STREET : BLOCK; return `${Math.floor(p.x / b)},${Math.floor(p.z / b)},${b}`; };
+  const blocks = new Map<string, { group: Group; fine: Mesh[]; x: number; z: number; r: number }>(), doors = new Map<Piece, { i: number; x: number; z: number; now: number; jolt: number; /** How it hangs, and `GONE` when it does not. */ yaw: number; lean: number }>(), leaves = createLeaves(material), key = (p: Piece) => { const b = p.town ? STREET : BLOCK; return `${Math.floor(p.x / b)},${Math.floor(p.z / b)},${b}`; };
+  object.add(leaves.object);
   const make = (all: Piece[], k: string) => {
     const old = blocks.get(k); if (old) { object.remove(old.group); old.group.traverse((o) => { if (o instanceof Mesh) o.geometry.dispose(); }); blocks.delete(k); }
     const mine = all.filter((p) => key(p) === k); if (!mine.length) return; const by = filed(all);
@@ -137,15 +139,19 @@ export function createBuilds(material: Material, heightAt: Land['heightAt']) {
       const keys = new Set((changed ? changed.flatMap((c) => [...all.filter((q) => Math.abs(q.x - c.x) < CELL * 2.2 && Math.abs(q.z - c.z) < CELL * 2.2), c]) : all).map(key));
       if (!changed) for (const k of blocks.keys()) keys.add(k);
       for (const k of keys) make(all, k);
-      const have = new Set(all.filter((p) => p.kind === 'door'));
-      for (const [p, d] of doors) if (!have.has(p)) { object.remove(d.g); doors.delete(p); }
-      for (const p of have) if (!doors.has(p)) { const g = new Group(), h = holeOf(p)!, q = at(p, h.from - p.w / 2, -THICK + 0.05); g.position.set(q.x, p.y, q.z); g.rotation.y = p.yaw; g.add(leaf(h.to - h.from, h.y1, 1, doorPaint(p), material)); object.add(g); doors.set(p, { g, now: p.open ? 1 : 0, jolt: 0 }); g.rotation.y = p.yaw + (p.open ? 1.62 : 0); }
+      const have = all.filter((p) => p.kind === 'door'); if (have.length === doors.size && have.every((p) => doors.has(p))) return;
+      const was = new Map(doors); doors.clear(); leaves.fill(have.map((p) => { const h = holeOf(p)!; return boarded(h.to - h.from, h.y1, 1, doorPaint(p)); }));
+      have.forEach((p, i) => { const { x, z } = at(p, holeOf(p)!.from - p.w / 2, -THICK + 0.05), d = was.get(p); doors.set(p, { i, x, z, now: d?.now ?? (p.open ? 1 : 0), jolt: d?.jolt ?? 0, yaw: GONE, lean: 0 }); });
     },
     /** It was struck just now. */
     jolt(p: Piece) { const d = doors.get(p); if (d) d.jolt = 1; },
     update(dt: number, { position: c }: PerspectiveCamera) {
       for (const b of blocks.values()) { const on = Math.hypot(b.x - c.x, b.z - c.z) < NEAR + b.r; for (const m of b.fine) m.visible = on; }
-      for (const [p, d] of doors) { d.g.visible = !p.gone && Math.hypot(p.x - c.x, p.z - c.z) < (p.town && p.mat === 7 ? INDOORS : NEAR * 1.5); const goal = p.open ? 1 : 0, worn = 1 - sound(p), give = 0.035 * worn + 0.05 * d.jolt * d.jolt * Math.abs(Math.cos((1 - d.jolt) * 14)); d.jolt = Math.max(0, d.jolt - dt / 0.4); if (d.now === goal) { if (!goal) d.g.rotation.set(0, p.yaw + give, -0.022 * worn, 'YXZ'); continue; } d.now = goal > d.now ? Math.min(goal, d.now + dt / 0.32) : Math.max(goal, d.now - dt / 0.32); d.g.rotation.y = p.yaw + 1.62 * d.now * d.now * (3 - 2 * d.now); }
+      for (const [p, d] of doors) {
+        const goal = p.open ? 1 : 0, worn = 1 - sound(p); d.jolt = Math.max(0, d.jolt - dt / 0.4); d.now = goal > d.now ? Math.min(goal, d.now + dt / 0.32) : Math.max(goal, d.now - dt / 0.32);
+        const e = d.now * d.now * (3 - 2 * d.now), give = (1 - e) * (0.035 * worn + 0.05 * d.jolt * d.jolt * Math.abs(Math.cos((1 - d.jolt) * 14))), yaw = p.gone ? GONE : p.yaw + 1.62 * e + give, lean = -0.022 * worn * (1 - e);
+        if (yaw === d.yaw && lean === d.lean) continue; d.yaw = yaw; d.lean = lean; if (p.gone) leaves.hide(d.i); else leaves.put(d.i, d.x, p.y, d.z, yaw, lean);
+      }
     },
   };
 }

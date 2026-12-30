@@ -95,6 +95,13 @@ If it steps up and then has to step back down, stay down. Otherwise it flips bac
 - **What nobody sees yet comes later.** The big map is built after the title is up, a few milliseconds at a time (`land/util/breather.ts`).
 - **Both towns' land stays in the browser.** It used to keep one, so every drive between them made the land again.
 
+### Fewer things to draw
+
+**Added Dec 30, 2026.** Every separate thing costs the page 0.03 to 0.04 ms each time it is drawn, and it is drawn again for every layer of shadow. Small things add up long before triangles do.
+
+- **Many of one kind go in one mesh**, also when they move now and then. All doors are one mesh with one more for their glass (`world/leaves.ts`): each door has its own stretch of it, and only a door that moves is written again. That took 145 drawings out of every frame in town.
+- Nothing to show means nothing to draw: hide a mesh with no triangles or no copies in it.
+
 ### Done when
 
 - [ ] The gaming PC starts on High and the laptop starts on Low, without Chris touching anything
