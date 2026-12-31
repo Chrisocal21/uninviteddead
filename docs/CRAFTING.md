@@ -38,6 +38,17 @@ These shops stand in town already. The models are in the game's files unless it 
 
 **Other towns have their own,** and not the same ones again: that is one more reason to drive there ([NIGHT_IDEAS.md](NIGHT_IDEAS.md), "Some things only live in certain places"). The best bow out of yew wood would be made at Rockport, where the wood is.
 
+## Whatever you put down, you can move (Dec 31, 11:23 AM)
+
+**Chris:** "If you put the table down and want to move that table or anything that you place down, any placeable in reality, it should give you the option of dismantling if you have said tools to dismantle." With the hammer, for now. "Or you can literally place it in inventory. So somebody can walk over to a bench and instead of dismantling it, they place it in their inventory, and that way they can move that item to either a different building or a different area of the building."
+
+- **Two choices on everything you put down:** pick it up whole, or take it apart.
+- **Pick it up:** no tool, nothing lost. It goes into your pack as one thing and you put it down again anywhere it fits. It weighs what it weighs.
+- **Take it apart:** needs the tool, a hammer as a rule. You get the parts back.
+- A box with something in it says so: empty it first. A fire that burns has to go out first.
+- **The special benches stay where they are,** and so does what belongs to a shop.
+- Basket: January.
+
 ## The first special gun: a hunting rifle with a scope
 
 **Chris (Dec 31, 11:00 AM), asked for the first one:** "Yeah, I think so. I think we can work on that." It fits the hunting, and it is a reason to come back.
