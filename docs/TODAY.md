@@ -4,6 +4,40 @@
 
 **From 11:45 AM on: Chris is home and the laptop runs again.** Everything from this morning is merged, tested (1,670 tests, build) and looked at in the game once: it is on `day/dec-31`, together with the chat's rain (switched off), the deer you carry and the crafting table. **Start with the next section.** What stands under "The rules for today" still counts, except the clock times: those were for this morning.
 
+## NOW (Chris, 1:49 PM): stop the green and the wear, put in the real places first
+
+**Chris:** pause the moss, the ground and all of that, "because we're gonna end up having to do it all over again if there's certain buildings that change." First what is missing in town, then the eighteen years run over all of it.
+
+**For the Claude on the laptop, in this order:**
+
+1. **Stop cleanly.** Each lane finishes only the step it is in (at most 15 minutes), so that nothing is half done. Type check, tests, commit, push, merge into `day/dec-31`. What is built stays in, nothing gets thrown away or undone. Tick what is done in the list of quick wins, and write one line for each open one: where it stops.
+2. **Then all three lanes on the real places,** each on a new branch from `day/dec-31`:
+
+| Lane | Branch | What |
+|---|---|---|
+| 1 | `wip/map` | **The map gets bigger.** The high school, the football field, the airfield and the dam are not on our map today, they lie just past its edge (table below). Same middle, so every place, house and old save stays exactly where it is, only the edge moves out: from 1,600 m to **2,700 m** across. Same way as before (`tools/map/fetch.py`, `bake.py`). While it is downloading anyway, fetch the rest once: tree tops, what grows where, river, weather ([REAL_VALLEY.md](REAL_VALLEY.md), "For whoever fetches it"). Move the road out to Rockport and the edge of the world with it. **Measure first:** memory, download size and frames before and after. More than 3 frames or 5 MB: use a coarser grid for the new outer ring, and tell Chris |
+| 2 | `wip/real-1` | **What belongs on the map we have,** one at a time, each with real pictures first: the **cement silos** and the old office building of the plant, the **town hall** (the wooden schoolhouse of 1908, with the sheriff's office), the **two churches**, the **ball field on Main Street** (backstop, dugouts, shed, small stand), the front of the **theater** |
+| 3 | `wip/real-2` | **The school,** built as a thing of its own, so that it does not have to wait for lane 1: the high school **with the road running under it**, the gym, the **football field with track, stands, scoreboard and floodlights**. Then the **airfield** with its hangars. They go in their real places as soon as `wip/map` is merged |
+
+3. **Then the eighteen years go on,** where they stopped, and over the new places as well: alders, the flood, layers ([CALENDAR_OF_18_YEARS.md](CALENDAR_OF_18_YEARS.md)).
+
+**Every new building:** clean version first (`age` 0), wear only through `age.ts`, so the moss and the cracks come by themselves. Real picture next to ours before it counts as done (Wikimedia Commons has a category "Concrete, Washington" with the school, the silos, the town hall and more; license on each file's own page). No real names on signs. Good for something in the game, not only scenery. Pictures on the page while it is being built (`tools/show.mjs`).
+
+**Where they really are,** worked out from the public list of place names of the USGS (GNIS) and the FAA, in the metres of our map. The points are good to about 30 m, the aerial photo decides:
+
+| Place | x | z | On the map today? |
+|---|---|---|---|
+| Old bridge (as a check: ours is there) | 140 | -47 | Yes |
+| Fire department | 120 | 131 | Yes, but **ours stands at -11, 71.** Leave it for today, it goes live as it is. Look at the photo for which building it really is, and tell Chris |
+| Museum | 39 | 207 | Yes |
+| High school | -982 | 894 | **No, past the edge** |
+| Middle school | -863 | 959 | **No** |
+| Elementary school | -1247 | 906 | **No** |
+| Airfield, runway from | -1271 | 1173 | **No** |
+| Airfield, runway to | -471 | 1160 | **No** |
+| Lower Baker Dam | 370 | -829 | **No, by about 30 m** |
+| Silos, town hall, churches, ball field | | | Look them up the same way |
+
 ## This afternoon: the real Concrete, abandoned and not deserted (Chris, 11:12 and 11:27 AM)
 
 **What Chris wants when he is home:** "The next thing that we work on is making the world seem abandoned, adding all those little pieces to the world itself. An enhancement of the world, and polishing everything within that world. And also throw in a few little quick wins that we can check off that are solid for that."
