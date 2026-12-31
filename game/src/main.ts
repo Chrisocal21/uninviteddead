@@ -1842,7 +1842,7 @@ async function main() {
     enter(); serve(id); return '';
   };
   /** A workbench, a table, a desk or a counter at your hands. */
-  const benchHere = () => spotBy(rooms, player, 1.4, (b) => (b.what === 'bench' && b.y1 > 0.8) || (b.what === 'table' && b.y1 - b.y0 >= 0.6) || b.what === 'desk' || b.what === 'counter') !== null || campAt('table_rustic', player, 1.6) !== null;
+  const benchHere = () => spotBy(rooms, player, 1.4, (b) => (b.what === 'bench' && b.y1 > 0.8) || (b.what === 'table' && b.y1 - b.y0 >= 0.6) || b.what === 'desk' || b.what === 'counter') !== null || campAt('table_rustic', player, 1.6) !== null || placed_.some((p) => (p.id === 'craft_table' || furn(p.id).tops?.some((y) => y > 0.6 && y < 1.1)) && Math.hypot(p.x - player.x, p.z - player.z) < 1.5);
   /** Picked on the weapons tab: back in the game, and in a moment the part is on, or off (`null`). Until then nothing changes. */
   const refit = (id: HeldId, slot: Slot, part: ModId | null): string => {
     const was = rack.on[id][slot], bench = benchFor(was, part), no = rack.stops(id, slot, part, pack, arms.ammo); if (no) return no;
