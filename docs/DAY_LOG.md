@@ -6,12 +6,12 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 30, 2026, 4:16 PM
+**Last update:** Dec 30, 2026, 4:19 PM
 
 - **Step:** If there is time left: small faults
-- **Doing:** The game picks its graphics level by itself, and picks one too high on the strong chip. Looking whether that can be put right safely
-- **Next:** Everything is pushed by 4:45 PM, then the last line here
-- **The live game:** More light in the woods by day
+- **Doing:** A small fault or two that can be finished and checked before 4:45 PM
+- **Next:** The last line here at 4:45 PM
+- **The live game:** A gaming laptop starts on Medium graphics
 - **Stuck or broken:** Nothing
 - **Waiting on Chris:** Nothing right now
 
@@ -50,6 +50,7 @@ What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
 
 **Dec 30, 2026**
 
+- **4:19 PM** **A gaming laptop starts on Medium now, not on High.** The game took its chip for a desktop card. At the old bridge, the first thing a new player sees, that is 62 fps instead of 42, with nearly the same picture. A faster laptop still goes up to High by itself, and what a player picked in Settings stays.
 - **4:16 PM** **The handoff notes are written**, at the top of [PHASE_TRACKER.md](PHASE_TRACKER.md): what is new, what was left out, whether it got faster, and what to try first tonight. Before that, a last look at the live site in a clean browser: new game, pause, pack, phone, cooking, handing things to Wes, the pump, the rifle, the truck, Compatibility mode and Low all work, with no error. The new light in the woods costs nothing: 61 fps with and without it.
 - **4:03 PM** **More light in the woods by day** is live. Deep under the trees the ground, the ferns and the trunks can be made out at noon, about three quarters brighter on the ground. Open land, dawn, dusk and night are as they were, and it costs no speed. Step 11 (your companion hands you things) is left out today, because another chat is working in that part of the code until 5:00 PM.
 - **3:57 PM** The hunting rifle is live. Four rounds, a bolt your right hand works after each shot, sights that reach far, its own rounds and sounds. The first one lies with nine rounds in the chest of the abandoned camp south-east of town. Tried on deer at 40, 51 and 60 meters: one round each. All 1070 tests pass. Also measured: the small chip on Medium does 37 fps on Main Street and 19 in the deep woods, so Low is right for it. High on the small chip was left out, to have the time for the rifle.

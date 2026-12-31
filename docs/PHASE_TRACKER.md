@@ -10,13 +10,13 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 *Where the work stopped on Dec 30, 2026. Whoever goes on, Chris or an AI tool, begins with this part.*
 
-**Where it stands:** everything that is finished is on `main` and live. Types, all 1,075 tests and the build pass, and the live site was played through once more at 4:05 PM in a clean browser: title, new game, pause, pack, phone, cooking, handing things to Wes, pump, rifle, truck, Compatibility mode and Low. No errors.
+**Where it stands:** everything that is finished is on `main` and live. Types, all 1,081 tests and the build pass, and the live site was played through once more at 4:05 PM in a clean browser: title, new game, pause, pack, phone, cooking, handing things to Wes, pump, rifle, truck, Compatibility mode and Low. No errors.
 
 ### Handoff notes, Dec 30, 2026
 
 1. **New today:** 26 weapon parts and a Weapons tab, a new sawed-off, pistol and pump shotgun, **the hunting rifle**, old roads and sidewalks in both towns, cooking with 12 recipes, rounder menus, more light in the woods by day. From the chat: a crowbar, sitting down, trees that stay felled and grow again, talks that come from what just happened.
 2. **Faster? Yes.** Low on the small graphics chip: 61 fps on average, 54 this morning, and the slowest moments went from 24 to 30. The stops right after you pick a hero are less than half as long. The rifle and the light in the woods cost nothing.
-3. **Tip:** on the strong AMD chip the game picks High by itself, and Medium runs much better there: 88 fps on Main Street and 62 in the Deep Woods, against 62 and 33. Settings, Graphics. On the small chip stay on Low.
+3. **Play on Medium on the strong AMD chip:** 88 fps on Main Street and 62 in the Deep Woods, against 62 and 33 on High. A gaming laptop starts on Medium by itself now. If Settings still says High or Auto (High), pick Medium there. On the small chip stay on Low.
 4. **Left out:** your companion handing you things with a real hand (step 11), because the chat was working in `game/src/friend/` until the end of the day. High on the small chip was not measured: Medium is already too slow there.
 5. **Try first tonight:** the hunting rifle, in the chest of the camp south-east of town, and a deer to go with it. Then cook that meat at the fire. Then take the truck to Main Street, with Medium on.
 6. **Nobody has listened to the sounds** of the pump, the rifle and the cooking yet. Say what sounds wrong.
