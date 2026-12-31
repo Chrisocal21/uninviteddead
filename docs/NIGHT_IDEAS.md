@@ -24,6 +24,7 @@ Chris likes these: things that are true outside the game too, so nobody needs a 
 ## Power
 
 - **Chris:** the generator is in the volunteer fire station in Concrete, and not in the auto shop or the workshop. The fire axe is there too. People go there for the axe, see the generator, and remember it when they need power. No marker.
+- **Chris (Dec 31, 9:59 AM):** the axe hangs in a glass case, as a memorial for a fallen firefighter. It was his. You have to break the glass to get it.
 - **Chris:** it runs on propane, not on gas
 - **Chris:** nothing comes through gas pipes any more. Houses out in the country have a big white propane tank in the yard, and some still have something in them.
 - Yes: small tanks come off backyard grills. One tank is about one night of power.
