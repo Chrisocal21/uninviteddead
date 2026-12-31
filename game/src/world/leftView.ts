@@ -95,7 +95,7 @@ function kettle(shell: Kit, trim: Kit, f: Turn, lid: V, l: Look) {
   bowl(f, 0.66, -1); for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2 + 0.4; tube(shell, f, [[Math.cos(a) * 0.16, 0.5, Math.sin(a) * 0.16], [Math.cos(a) * 0.3, 0, Math.sin(a) * 0.3]], 0.024, TIN); } tube(trim, f, [[-0.27, 0.66, 0], [0.27, 0.66, 0]], 0.012, RUST); for (const z of [-0.14, 0, 0.14]) tube(trim, f, [[-0.23, 0.66, z], [0.23, 0.66, z]], 0.01, RUST); for (const z of [-0.09, 0.09]) wheel(shell, trim, f, -0.27, 0.08, 0.08, 0.03, 8, 0, DARK, RUST, z);
   const put = over(2.75, 0.2); bowl((p) => { const q = put([p[0], p[1] - 0.66, p[2]]); return [q[0] + lid[0], q[1] + lid[1] + 0.02, q[2] + lid[2]]; }, 0.66, 1);
 }
-const WASH: V[] = [[0.62, 0.6, 0.53], [0.4, 0.46, 0.52], [0.5, 0.34, 0.31], [0.42, 0.46, 0.38], [0.56, 0.5, 0.36], [0.3, 0.33, 0.4]], POST = look('plain', 0.2, 0.19, 0.175, 0.85);
+const WASH: V[] = [[0.74, 0.72, 0.64], [0.46, 0.55, 0.66], [0.64, 0.38, 0.33], [0.74, 0.7, 0.6], [0.66, 0.56, 0.36], [0.36, 0.42, 0.55]], POST = look('plain', 0.2, 0.19, 0.175, 0.85);
 /** Something that has hung here for eighteen years: torn off below, and thin. `wide` at the pegs, `high` down to its longest rag. Its shape: a sheet or towel, a shirt, trousers. */
 function wash(k: Kit, [x, y, z]: V, wide: number, high: number, shape: 'sheet' | 'shirt' | 'legs', l: Look, one: boolean, rnd: () => number) {
   const n = Math.max(4, Math.round(wide / 0.13)), wind = (rnd() - 0.4) * 0.2, turn = rnd() * 6, foot = Array.from({ length: n + 1 }, () => high * (0.62 + 0.38 * rnd())), rows = 4;

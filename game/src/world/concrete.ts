@@ -9,7 +9,10 @@ import { yearsOf } from './age';
 import { fits } from '../build/house';
 import { clutterOf } from './clutter';
 import { droppedOf, queueOf } from './queue';
-import { paving, plotOf } from './plots';
+import { yardsOf } from './backyards';
+import { grillsOf } from './grills';
+import { along, paving, plotOf } from './plots';
+import { newYards } from '../farm/garden';
 import { TOWN_LOTS } from './frontage';
 import { tradesOf, type Fixed } from './trades';
 import survey from './survey-heights.json';
@@ -86,4 +89,7 @@ const SHOPS: Fixed = [{ x: -69, z: 122, trade: 'market' }, { x: 88, z: 121, trad
   { x: 24, z: 170, trade: 'shoes' }, { x: 32, z: 170, trade: 'thrift' }, { x: 40, z: 164, trade: 'bank' }, { x: 48, z: 164, trade: 'books' }, { x: 59, z: 168, trade: 'grocery' }, { x: 74, z: 168, trade: 'auto' },
   { x: -45, z: 131, trade: 'photo' }, { x: -35, z: 120, trade: 'feed' }, { x: -23.5, z: 125, trade: 'laundry' }, { x: -16, z: 125, trade: 'florist' }, { x: -8, z: 125, trade: 'antiques' }, { x: 50, z: 120, trade: 'hall' }, { x: -11, z: 71, trade: 'fire' }];
 const YEARS = yearsOf(PLOTS, ROADS, new Set([...KIT, ...OPEN.map((o) => o.plot)]));
+/** What stands in the yards. It comes last: it knows which houses tell of people. */
+CLUTTER.left!.push(...yardsOf({ plots: PLOTS, years: YEARS, roads: ROADS, taken: CLUTTER.items, ways: [...OPEN.map((o) => backOf(PLOTS, o)), ...WALKS.filter((w) => w.doorstep !== undefined).map(({ points }) => ({ from: points[0], to: points[points.length - 1] })), ...PLOTS.map((q) => { const s = q.sides[q.front]; return { from: along(s, q.door, 0.1), to: along(s, q.door, 3.4) }; })],
+  keep: [...VIEWS.map((v) => ({ x: v.pos.x, z: v.pos.z, r: 4 })), ...newYards().map((y) => ({ x: y.x, z: y.z, r: 5 }))], not: new Set(KIT), grills: new Set(grillsOf(PLOTS, () => true).map((v) => v.plot)) }));
 export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: tradesOf(PLOTS, SHOPS, 1909), clutter: CLUTTER, kit: KIT, years: YEARS };
