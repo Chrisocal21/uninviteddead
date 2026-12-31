@@ -31,7 +31,7 @@ export function layLoose(o: Dot, old: number, washed: Layout['washed'], litter: 
     const lies = washedAt(washed, xz).add(near.r.mul(0.32)).add(near.a.mul(0.2)).toVar();
     If(lies.greaterThan(0.3), () => {
       const q = pebbles().toVar(), high = q.a.sub(0.5), cover = smoothstep(0.42, 0.62, lies.add(high.mul(0.5))).toVar(), stones = smoothstep(0.62, 0.8, q.a.add(near.g.mul(0.12))).toVar();
-      const light = q.r.mul(q.r).mul(2), wet = smoothstep(0.55, 1, lies), c = mix(vec3(0.118, 0.082, 0.05), vec3(0.082, 0.056, 0.034), wet).mul(mix(0.75, 1.15, light)).toVar();
+      const light = q.r.mul(q.r).mul(2), wet = smoothstep(0.55, 1, lies), c = mix(vec3(0.125, 0.097, 0.066), vec3(0.086, 0.066, 0.046), wet).mul(mix(0.75, 1.15, light)).toVar();
       c.assign(mix(c, vec3(0.2, 0.185, 0.165).mul(light), stones.mul(0.75)));
       // the water ran on and left stripes
       const ran = sin(near.b.mul(9).add(near.r.mul(7))).mul(0.5).add(0.5); c.mulAssign(mix(0.86, 1.08, ran));
@@ -42,6 +42,6 @@ export function layLoose(o: Dot, old: number, washed: Layout['washed'], litter: 
   const thick = heaped(xz, o.tar, o.walk, o.wall).mul(old).add(near.a.mul(0.12)).toVar();
   If(thick.greaterThan(0.12).and(o.dist.lessThan(140)), () => {
     const q = litter().toVar(), l = dot(q.rgb, vec3(0.2126, 0.7152, 0.0722)).toVar(), cover = smoothstep(0.34, 0.6, thick.add(clamp(l.mul(2.6), 0, 0.5).sub(0.2))).mul(smoothstep(140, 90, o.dist)).toVar();
-    o.colour.assign(mix(o.colour, mix(vec3(l), q.rgb, 0.8).mul(vec3(0.78, 0.58, 0.38)), cover.mul(0.95))); o.rough.assign(mix(o.rough, 0.92, cover));
+    o.colour.assign(mix(o.colour, mix(vec3(l), q.rgb, 0.5).mul(vec3(0.43, 0.36, 0.27)), cover.mul(0.95))); o.rough.assign(mix(o.rough, 0.92, cover));
   });
 }

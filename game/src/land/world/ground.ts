@@ -11,6 +11,7 @@ import type { Tier } from '../render/quality';
 import { noiseNode, type NoiseIn } from './noise';
 import { loadPhotoSets, type PhotoSets } from './photos';
 import { WORLD_QUALITY } from './quality';
+import { layLong } from './long';
 import { layLoose } from './loose';
 import { COVERED, PEBBLES, layStreets, loadStreets, noiseIn, type StreetPictures } from './road';
 import type { ValleyTextures } from './textures';
@@ -195,6 +196,10 @@ export function createGroundMaterial(tex: ValleyTextures, sets: GroundSets, tier
     colour.mulAssign(mix(vec3(1), vec3(0.85, 0.76, 0.7).mul(rows.mul(0.28).add(1)), soil));
     // from afar the woods are the green of their crowns and undergrowth, not the brown of the leaf litter
     colour.assign(mix(colour, vec3(0.034, 0.05, 0.018), a.r.mul(smoothstep(70, 260, dist)).mul(0.8)));
+    if (layout?.overgrown) {
+      const [mr, mg, mb] = sets.average.meadow, over = (arr: DataArrayTexture) => (across: number) => sample(arr, 'meadow', xz.div(across), [gx.div(across), gy.div(across)]);
+      layLong({ dist, near, meadow: a.g.mul(wild), cover: b.a, colour, normal }, layout.overgrown.age, 0.2126 * mr + 0.7152 * mg + 0.0722 * mb, over(sets.albedo), low ? null : over(sets.normal));
+    }
     if (road) layStreets({ xz, dist, footprint, gx, gy, near, wide, road, walk, woods: a.r, colour, rough: roughness, normal }, tex, sets.streets, layout!);
     if (road && concrete && layout?.overgrown) {
       const lu = xz.div(1.7), pu = xz.div(PEBBLES[0]);

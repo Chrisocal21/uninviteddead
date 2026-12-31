@@ -25,6 +25,7 @@ import type { WorldQuality } from '../world/quality';
 import { LAKE_CALM, REED_CALM, WAY, WEAR, type ValleyTextures } from '../world/textures';
 import { ACROSS, SLABS } from '../world/road';
 import { CELLS } from '../world/cracks';
+import { longNode } from '../world/long';
 import { heaped } from '../world/loose';
 import { PRAIRIE_TINT, SNOW, gradedAverage, macroTintNode, prairieNode, soilNode, type GroundSets } from '../world/ground';
 import { mulberry32, between } from '../util/rng';
@@ -41,7 +42,7 @@ export const GROUND_COVER_LAYER = 5;
  * Each layer's ring spacings (m), finest first. They must double ring to ring (`spacingsDouble`): then the camera snapped to
  * the coarsest spacing plus any ring's offset lies on the finest lattice, which the shader hashes and reads levels from.
  */
-export const COVER_SPACINGS = { grass: [0.35, 0.7, 1.4], flowers: [0.9, 1.8], reeds: [0.6], lilies: [1.5], leaves: [0.28, 0.56] } as const;
+export const COVER_SPACINGS = { grass: [0.35, 0.7, 1.4], flowers: [0.9, 1.8], reeds: [0.6], lilies: [1.5], leaves: [0.28, 0.56], tufts: [2.4] } as const;
 
 /** Whether each spacing is exactly twice the one before. */
 export const spacingsDouble = (s: readonly number[]): boolean => s.every((v, k) => k === 0 || v === s[k - 1] * 2);
@@ -54,17 +55,17 @@ export function ringCounts(spacings: readonly number[], radii: readonly number[]
 /**
  * Local (x, z) offsets for a layer's rings, ring by ring, nearest first within a ring (so a draw runs roughly front to back).
  * Ring k is the lattice of spacing `spacings[k]` between radii[k−1] (inclusive; 0 for the first) and radii[k]: the rings
- * never overlap, and a ring whose radius does not exceed the last one's is empty.
+ * never overlap, and a ring whose radius does not exceed the last one's is empty. Nothing lies nearer than `from`.
  */
-export function ringLayout(spacings: readonly number[], radii: readonly number[]): Float32Array {
-  const rings = ringsOf(spacings, radii), out = new Float32Array(rings.reduce((n, r) => n + r.length, 0));
+export function ringLayout(spacings: readonly number[], radii: readonly number[], from = 0): Float32Array {
+  const rings = ringsOf(spacings, radii, from), out = new Float32Array(rings.reduce((n, r) => n + r.length, 0));
   let o = 0;
   for (const r of rings) { out.set(r, o); o += r.length; }
   return out;
 }
 
-function ringsOf(spacings: readonly number[], radii: readonly number[]): number[][] {
-  let inner = 0;
+function ringsOf(spacings: readonly number[], radii: readonly number[], from = 0): number[][] {
+  let inner = from;
   return spacings.map((s, k) => {
     const outer = radii[k], pts: [number, number, number][] = [];
     if (outer > inner) {
@@ -84,8 +85,8 @@ function leafGeometry(): BufferGeometry {
   const a: Arrays = { position: { data: [], size: 3 }, ll: { data: [], size: 4 } }, idx: number[] = [];
   for (const [which, dx, dz] of [[0, -0.07, 0.05], [1, 0.08, -0.06]]) {
     const o = a.position.data.length / 3;
-    for (const [x, y, z, l] of [[-0.95, 0.05, 0, 0.8], [-0.35, 0.16, 0.62, 1.05], [-0.35, 0.16, -0.62, 1.1], [0.1, 0.02, 0, 0.75], [0.45, 0.2, 0.42, 1.1], [0.45, 0.2, -0.42, 1], [1.05, 0.28, 0, 1]]) { a.position.data.push(x, y, z); a.ll.data.push(dx, dz, l, which); }
-    for (const [i, j, k] of [[0, 1, 3], [0, 3, 2], [3, 1, 4], [3, 5, 2], [3, 4, 6], [3, 6, 5]]) idx.push(o + i, o + j, o + k);
+    for (const [x, y, z, l] of [[-1, 0.05, 0, 0.8], [-0.12, 0.2, 0.6, 1.05], [-0.12, 0.2, -0.6, 1.1], [0, 0.02, 0, 0.75], [1.05, 0.28, 0, 1]]) { a.position.data.push(x, y, z); a.ll.data.push(dx, dz, l, which); }
+    for (const [i, j, k] of [[0, 1, 3], [0, 3, 2], [3, 1, 4], [3, 4, 2]]) idx.push(o + i, o + j, o + k);
   }
   return geometry(a, idx);
 }
@@ -154,6 +155,13 @@ function grassGeometry(): BufferGeometry {
       (t) => [Math.cos(la) * lean * t ** 1.6 * hb, hb * t, Math.sin(la) * lean * t ** 1.6 * hb],
       (t) => w * (1 - t ** 1.2), la + Math.PI / 2 + between(rng, -0.4, 0.4), [0, 0.35, 0.7], []);
   }
+  return geometry(a, idx);
+}
+
+/** A tuft of long grass seen from afar: seven blades of one triangle each, standing well apart. As wide as the shader says (`gb` holds the way across). */
+function tuftGeometry(): BufferGeometry {
+  const rng = mulberry32(0x7af7), a: Arrays = { position: { data: [], size: 3 }, gb: { data: [], size: 4 } }, idx: number[] = [];
+  for (let b = 0; b < 7; b++) { const ang = b * 2.39996, r = 0.85 * Math.sqrt((b + 0.5) / 7), la = ang + between(rng, -0.9, 0.9), lean = between(rng, 0.1, 0.38), hb = between(rng, 0.6, 1); blade(a, idx, [Math.cos(ang) * r, Math.sin(ang) * r], (t) => [Math.cos(la) * lean * t * hb, hb * t, Math.sin(la) * lean * t * hb], () => 1, la + Math.PI / 2, [0], []); }
   return geometry(a, idx);
 }
 
@@ -245,7 +253,7 @@ const noise01 = (p: Node<'vec2'>) => mx_noise_float(p).mul(0.5).add(0.5);
 /** Turn `v` about +y by the angle with cosine `c` and sine `s`. */
 const turnY = (v: Node<'vec3'>, c: Node<'float'>, s: Node<'float'>) => vec3(v.x.mul(c).add(v.z.mul(s)), v.y, v.z.mul(c).sub(v.x.mul(s)));
 
-type Rings = { spacings: number[]; radii: number[] };
+type Rings = { spacings: number[]; radii: number[]; /** Nothing nearer than this (m). */ from?: number };
 
 /** One ground cover layer: its rings, the uniform its centre snaps to, and the mesh. */
 type Layer = { name: string; rings: Rings; cell: number; reach: number; centre: Node<'vec2'> & { value: Vector2 }; mesh: Mesh; water?: 'reeds' | 'lake' };
@@ -337,7 +345,7 @@ export function createGroundCover(tex: ValleyTextures, wind: WindUniforms, q: Wo
   const biomes = (xz: Node<'vec2'>) => ({ a: tex.biomeNode('a', xz).level(float(0)), b: tex.biomeNode('b', xz).level(float(0)) });
 
   const addLayer = (name: string, rings: Rings, geo: BufferGeometry, mat: MeshStandardNodeMaterial, centre: Layer['centre'], water?: Layer['water']) => {
-    const offsets = ringLayout(rings.spacings, rings.radii), g = new InstancedBufferGeometry();
+    const offsets = ringLayout(rings.spacings, rings.radii, rings.from), g = new InstancedBufferGeometry();
     for (const [k, v] of Object.entries(geo.attributes)) g.setAttribute(k, v);
     g.setIndex(geo.index);
     g.setAttribute('off', new InstancedBufferAttribute(offsets, 2));
@@ -466,21 +474,45 @@ export function createGroundCover(tex: ValleyTextures, wind: WindUniforms, q: Wo
     addLayer('grass', rings, grassGeometry(), mat, centre);
   }
 
+  // ---------- long grass from afar: where the blades end, a tuft here and there, so the lawn does not drop to the ground ----------
+  if (old) {
+    const from = R * 0.72, rings = { spacings: [...COVER_SPACINGS.tufts], radii: [R * 1.95], from: from - 2 };
+    const centre = uniform(new Vector2()) as Layer['centre'], vCol = varyingProperty('vec3', 'vTuftColour'), meadowC = vec3(...gradedAverage(look.ground, 'meadow')), gb = attribute('gb', 'vec4') as Node<'vec4'>, c = positionGeometry, mat = material('tufts');
+    mat.positionNode = Fn(() => {
+      const it = instance(rings, centre, 0x7af7), out = it.base.toVar(); vCol.assign(vec3(0));
+      If(it.fade.greaterThan(0.01).and(inView(it.base, float(1.6))), () => {
+        const { a, b } = biomes(it.xz), p = paved(it.xz), patch = noise01(it.xz.div(9)).toVar(), prairie = prairieNode(b.a).mul(a.g).toVar();
+        const want = longNode(b.a).mul(a.g).mul(smoothstep(0.7, 1.1, min(min(p.tar, p.walk), min(p.gravel, p.wall)))).mul(float(1).sub(smoothstep(-0.12, -0.04, waterLevel(it.xz).sub(it.y)))).mul(old).mul(0.9);
+        const size = clamp(want.sub(it.r(0)).div(0.15), 0, 1).mul(it.fade).mul(smoothstep(from, from * 1.3, it.d)).toVar();
+        If(size.greaterThan(0.01), () => {
+          const H = mix(0.42, 0.98, it.r(3)).mul(patch.mul(0.7).add(0.65)).mul(prairie.mul(0.6).add(1)).mul(size).toVar(), W = max(it.d.mul(0.0013), 0.04).mul(size), yaw = it.r(5).mul(Math.PI * 2), t = c.y;
+          const local = turnY(vec3(gb.x.mul(size).add(c.x.mul(H)).add(gb.z.mul(W)), c.y.mul(H), gb.y.mul(size).add(c.z.mul(H)).add(gb.w.mul(W))), cos(yaw), sin(yaw));
+          const at = it.xz.add(vec2(local.x, local.z)); // a slope would leave the outer blades in the air
+          out.assign(vec3(at.x, mix(tex.heightAtNode(at), it.y, t.mul(0.5)).sub(0.03).add(local.y), at.y).add(along.mul(wind.strength.mul(gust(it.xz)).mul(t).mul(H).mul(0.4))));
+          vCol.assign(meadowC.mul(macroTintNode(it.xz)).mul(mix(vec3(1), vec3(...PRAIRIE_TINT), prairie)).mul(mix(vec3(1.1, 1.02, 0.85), vec3(1.7, 1.35, 0.8), smoothstep(0.4, 0.8, patch).mul(0.6).add(it.r(8).mul(0.4)))).mul(mix(0.6, 1.5, t)));
+        });
+      });
+      return out;
+    })();
+    mat.colorNode = vec4(vCol, 1); mat.normalNode = viewNormal(vec3(0, 1, 0)); mat.roughnessNode = float(0.85);
+    addLayer('tufts', rings, tuftGeometry(), mat, centre);
+  }
+
   // ---------- dead leaves on the paving, thick where the painted ones are (world/loose.ts) and one here and there between ----------
   if (old) {
-    const rings = { spacings: [...COVER_SPACINGS.leaves], radii: [7, 17].map((r) => Math.min(r, R)) };
+    const rings = { spacings: [...COVER_SPACINGS.leaves], radii: [6, 14].map((r) => Math.min(r, R)) };
     const centre = uniform(new Vector2()) as Layer['centre'], vCol = varyingProperty('vec3', 'vLeafColour'), vN = varyingProperty('vec3', 'vLeafNormal');
     const ll = attribute('ll', 'vec4') as Node<'vec4'>, mat = material('leaves');
     mat.positionNode = Fn(() => {
       const it = instance(rings, centre, 0x1eaf), out = it.base.toVar(); vCol.assign(vec3(0)); vN.assign(vec3(0, 1, 0));
       If(it.fade.greaterThan(0.01).and(inView(it.base, float(0.4))), () => {
         const p = paved(it.xz), { a, b } = biomes(it.xz), hard = smoothstep(0.1, -0.1, min(p.tar, p.walk)).toVar(), thick = heaped(it.xz, p.tar, p.walk, p.wall).toVar();
-        const want = max(thick.mul(0.85), hard.mul(a.r.mul(0.3).add(0.05))).mul(max(hard, smoothstep(0.9, 0.3, p.wall))).mul(step(-0.02, p.wall)).mul(float(1).sub(soilNode(b.a))).mul(old).toVar();
-        const S = step(it.r(0).add(ll.w.mul(0.37)).fract(), want).mul(it.fade).mul(mix(0.055, 0.125, it.r(3).add(ll.w.mul(0.6)).fract())).toVar();
+        const want = max(thick.mul(0.85), hard.mul(a.r.mul(0.3).add(0.04))).mul(max(hard, smoothstep(0.9, 0.3, p.wall))).mul(step(-0.02, p.wall)).mul(float(1).sub(soilNode(b.a))).mul(old).toVar();
+        const S = step(it.r(0).add(ll.w.mul(0.37)).fract(), want).mul(it.fade).mul(mix(0.036, 0.082, it.r(3).add(ll.w.mul(0.6)).fract())).toVar();
         If(S.greaterThan(0.004), () => {
           const yaw = it.r(4).add(ll.w.mul(0.43)).mul(Math.PI * 2), cy = cos(yaw), sy = sin(yaw), tilt = it.r(5).sub(0.5).mul(0.7), local = turnY(vec3(positionGeometry.x.mul(S), positionGeometry.y.mul(S).add(max(positionGeometry.x.mul(tilt), positionGeometry.x.mul(tilt).mul(-0.3)).mul(S)), positionGeometry.z.mul(S)), cy, sy);
           const at = it.xz.add(vec2(ll.x, ll.y)).toVar(); out.assign(vec3(at.x, tex.heightAtNode(at).add(0.014).add(thick.mul(it.r(6)).mul(0.03)), at.y).add(local));
-          const age_ = it.r(7).add(ll.w.mul(0.31)).fract(); vCol.assign(mix(mix(vec3(0.085, 0.048, 0.024), vec3(0.2, 0.115, 0.045), age_), vec3(0.27, 0.19, 0.055), step(0.9, age_)).mul(ll.z));
+          const age_ = it.r(7).add(ll.w.mul(0.31)).fract(); vCol.assign(mix(mix(vec3(0.06, 0.042, 0.027), vec3(0.145, 0.098, 0.052), age_), vec3(0.21, 0.16, 0.062), step(0.92, age_)).mul(ll.z));
           vN.assign(turnY(vec3(tilt.negate().mul(0.6), 1, 0), cy, sy).normalize());
         });
       });

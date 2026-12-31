@@ -9,7 +9,7 @@ import { along, street, type Plot } from './plots';
 /** `turn`: which way it lies. */
 export type Branch = Pt & { size: number; grows: 'branch'; turn: number };
 /** To how many yards and sidewalks it happened, how far apart branches lie at least, and how far they keep from the ways and from what stands about (m). */
-const YARD = 0.4, WALK = 0.07, APART = 14, CLEAR = { way: 1.9, road: 0.9, thing: 1.3, wall: 1.4 };
+const YARD = 0.4, WALK = 0.04, APART = 14, CLEAR = { way: 1.9, road: 0.9, thing: 1.3, wall: 1.4 };
 
 export function branchesOf(plots: Plot[], roads: Road[], walks: Walk[], items: Item[], years: Years[], backs: Path[] = [], age_ = town.age): Branch[] {
   const out: Branch[] = [], houses = plots.map((q) => ({ p: q.p, box: boxOf(q.p) })), things = items.filter((i) => i.kind !== 'paper'), two = (v: number) => Math.round(v * 100) / 100; if (!age_) return out;

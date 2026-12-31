@@ -125,7 +125,7 @@ export const SPECIES: Record<PlantKind, { spec: PlantSpec; scatter: ScatterRule 
   },
   // what a storm brought down: only where world/fallen.ts put it
   branch: {
-    spec: { form: 'branch', length: [2.6, 4.2], radius: 0.055 },
+    spec: { form: 'branch', length: [2.8, 4.4], radius: 0.078 },
     scatter: { perHa: 0, spacing: 1, trunk: 0, suit: () => 0 },
   },
 };
