@@ -4,6 +4,10 @@ import { createPrecipitation, type Precipitation } from '../vendor/allweather/pr
 import type { Cover } from './cover';
 import { Keeper, MORE, Rain, type Look } from './rain';
 
+/** Where the drops are: close round you, where you see them one by one (m). Spread out as far as the library has them, the street looked almost dry. */
+const NEAR = { radius: 9, above: 6.5, below: 4.5 };
+/** The splash of a drop is drawn for a wide view: from eye height it looked like a little hand. */
+const SOFT: Record<string, number> = { splash: 0.28, ring: 0.6 };
 export type Quality = 'low' | 'medium' | 'high';
 
 export function createRain(o: { scene: Object3D; tier: Quality; groundAt: (x: number, z: number) => number; cover: Cover; /** The light of the sky. */ sky: () => HemisphereLight | null; wind: () => { dirX: number; dirZ: number; strength: number } }) {
@@ -22,7 +26,7 @@ export function createRain(o: { scene: Object3D; tier: Quality; groundAt: (x: nu
       const { x, z } = camera.position; if (look || rain.falls) o.cover.ready(x, z, 24);
       if (!rain.falls) { if (drawn) drop(); cost = 0; return; }
       const t0 = performance.now();
-      if (look && look !== made) { drop(); made = look; drawn = createPrecipitation({ scene: o.scene, quality: o.tier, seed: 1231, groundAt: o.groundAt, roofAt: o.cover.roofAt, rainDensity: Math.min(6, look.many * MORE[o.tier]), exposure: look.long, dropDiameters: look.fine }); }
+      if (look && look !== made) { drop(); made = look; drawn = createPrecipitation({ scene: o.scene, quality: o.tier, seed: 1231, groundAt: o.groundAt, roofAt: o.cover.roofAt, rainDensity: Math.min(6, look.many * MORE[o.tier]), exposure: look.long, volume: NEAR, dropDiameters: look.fine }); for (const m of drawn.group.children) { const s = SOFT[m.name.replace('Precipitation ', '')]; if (s) ((m as Mesh).material as MeshBasicMaterial).opacity = s; } }
       if (!drawn || !made) return;
       const l = o.sky(), k = l ? (l.intensity / Math.PI) * made.bright : 1; for (const m of drawn.group.children) { const c = ((m as Mesh).material as MeshBasicMaterial).color; if (l) c.copy(l.color).multiplyScalar(k); else c.setScalar(k); }
       const w = o.wind(), hard = made.wind * w.strength; time += dt;

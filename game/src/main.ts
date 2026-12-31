@@ -2547,7 +2547,7 @@ async function main() {
     });
     if (!TEST_KEYS) menu.fill('tools', cheats);
     else void import('./tryout').then(({ createTryOut, halves }) => {
-      const mine_ = $('tools').appendChild(document.createElement('div')); tryOut = createTryOut(mine_, { scene, camera, tier, sound: ambience.sound, here: () => ambience.sound.heard, inside: () => ride !== null || !!shelter(player), playing: () => playing(), groundAt: valley.heightAt, town: town.object.children.find((o) => o.name === 'buildings shade') as import('three').Mesh, pieces: () => built!.all, wind: () => land.wind,
+      const mine_ = $('tools').appendChild(document.createElement('div')); tryOut = createTryOut(mine_, { scene, camera, tier, sound: ambience.sound, here: () => ambience.sound.heard, inside: () => ride !== null || !!shelter(player), playing: () => playing(), groundAt: valley.heightAt, town: town.object.children.find((o) => o.name === 'buildings shade') as import('three').Mesh, pieces: () => built!.all, wind: () => land.wind, weather: land.weather,
         cab: () => (ride && !out() ? { x: camera.position.x, z: camera.position.z, yaw: ride.t.car.yaw, wide: TRUCK_SIZE.half * 2, long: 2.4, top: camera.position.y + 0.45 } : null) });
       menu.fill('tools', halves($('tools'), cheats_, mine_, cheats.show, tryOut.show));
     });

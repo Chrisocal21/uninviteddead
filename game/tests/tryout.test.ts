@@ -15,7 +15,7 @@ describe('what there is to try', () => {
   it('has the file and the license of every choice, and each file is in the credits', () => {
     const credits = readFileSync('public/assets/CREDITS.md', 'utf8');
     for (const r of ROWS) for (const c of r.choices) {
-      expect(c.by, `${r.id} ${c.id}`).toMatch(/CC0|CC BY 4\.0|MIT|public domain/); expect([c.file, c.made, c.owls, c.look].filter(Boolean)).toHaveLength(1);
+      expect(c.by, `${r.id} ${c.id}`).toMatch(/CC0|CC BY 4\.0|MIT|public domain|Made by us/); expect([c.file, c.made, c.owls, c.look, c.ground].filter(Boolean)).toHaveLength(1);
       if (c.file) { expect(existsSync(`public/assets/audio/${c.file}.ogg`), c.file).toBe(true); expect(credits).toContain(`${c.file.replace('try/', '')}.ogg`); }
     }
     expect(existsSync('../licenses/allweatherjs-LICENSE.txt')).toBe(true);

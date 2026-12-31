@@ -13,7 +13,7 @@ export function createTryPage(root: HTMLElement, o: Doing) {
     for (const w of waysOf(r)) { const b = press(ways, nameOf(r, w), () => { o.play(r.id, w); show(); }); b.classList.toggle('on', w === way); b.setAttribute('aria-pressed', String(w === way)); }
     make('p', box, c ? `${c.about}. ${c.by}.` : r.choices.length ? '' : 'Nothing else to choose from yet. Say so if it bothers you.', 'about');
     const last = make('div', box, '', 'do');
-    if (r.id !== 'rainLook' && r.id !== 'owl' && r.id !== 'birds') { const l = make('label', last, 'How loud '), i = make('input', l); i.type = 'range'; i.min = '0'; i.max = '2'; i.step = '0.1'; i.value = String(loudOf(state, r.id)); i.disabled = way === 'now' || way === 'off'; i.addEventListener('input', () => o.loud(r.id, Number(i.value))); }
+    if (!['rainLook', 'rainGround', 'owl', 'birds'].includes(r.id)) { const l = make('label', last, 'How loud '), i = make('input', l); i.type = 'range'; i.min = '0'; i.max = '2'; i.step = '0.1'; i.value = String(loudOf(state, r.id)); i.disabled = way === 'now' || way === 'off'; i.addEventListener('input', () => o.loud(r.id, Number(i.value))); }
     const on = state.pin === r.id; const pin = press(last, on ? 'Pinned: [ and ] go through it' : 'Pin it', () => { o.pin(on ? null : r.id); show(); }); pin.classList.toggle('on', on);
     const use = press(last, p && p.way !== 'none' ? `Picked: ${nameOf(r, p.way)}` : 'Use this one', () => { o.pick(r.id, p?.way === way ? null : way); show(); }); use.classList.toggle('on', !!p && p.way === way);
     const none = press(last, 'None of these', () => { o.pick(r.id, p?.way === 'none' ? null : 'none'); show(); }); none.classList.toggle('on', p?.way === 'none');

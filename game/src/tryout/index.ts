@@ -15,7 +15,7 @@ import { choiceOf, nameOf, rowOf, ROWS, type RowId } from './rows';
 const KEY = 'uninvited-dead:try';
 export type World = {
   scene: Object3D; camera: Camera; tier: Quality; sound: Soundscape; /** What the listener's surroundings are, as the game's own sound has them. */ here: () => Listener | null; inside: () => boolean; playing: () => boolean;
-  groundAt: (x: number, z: number) => number; /** The shapes of the town, all in one. */ town: Mesh; pieces: () => readonly Piece[]; /** Your truck's cab, while you are in it. */ cab: () => Cover['cab']; wind: () => { dirX: number; dirZ: number; strength: number };
+  groundAt: (x: number, z: number) => number; /** The shapes of the town, all in one. */ town: Mesh; pieces: () => readonly Piece[]; /** Your truck's cab, while you are in it. */ cab: () => Cover['cab']; wind: () => { dirX: number; dirZ: number; strength: number }; /** Where the land looks up how hard it rains and how wet it is. */ weather: { falls: number; wet: number; pools: number };
 };
 export function createTryOut(root: HTMLElement, w: World) {
   const kept = (): unknown => { try { return JSON.parse(localStorage.getItem(KEY) ?? 'null'); } catch { return null; } };
@@ -27,15 +27,16 @@ export function createTryOut(root: HTMLElement, w: World) {
   const apply = (id: RowId) => {
     const way = wayOf(s, id), c = choiceOf(rowOf(id), way);
     if (id === 'rainLook') rain.set(c?.look ?? null);
+    else if (id === 'rainGround') return; // `update` looks it up
     else if (id === 'birds') w.sound.level('birds', way === 'off' ? 0 : 1);
     else if (id === 'owl') { w.sound.level('owl', way === 'off' ? 0 : 1); w.sound.owls(c?.owls === 'often'); }
     else { if (id === 'crickets') w.sound.level('night', way === 'now' ? 1 : 0); beds?.set(id, way, (why) => { said = why; page.show(); }); }
   };
   const turn = (id: RowId, way: string) => { if (way === 'now') delete s.on[id]; else s.on[id] = way; save(); apply(id); };
-  const tell = () => { const id = s.pin; if (!id) { label.hidden = true; return; } const r = rowOf(id); label.textContent = `${r.name === 'How it looks' || r.name === 'How it sounds' ? `Rain, ${r.name.toLowerCase()}` : r.name}: ${nameOf(r, wayOf(s, id))}`; label.hidden = false; shown = 5; };
+  const tell = () => { const id = s.pin; if (!id) { label.hidden = true; return; } const r = rowOf(id); label.textContent = `${r.id === 'rainLook' || r.id === 'rainSound' ? `Rain, ${r.name.toLowerCase()}` : r.name}: ${nameOf(r, wayOf(s, id))}`; label.hidden = false; shown = 5; };
   const page = createTryPage(root, {
     get state() { return s; },
-    play(id, way) { said = ''; solo = id === 'rainLook' || way === 'off' || (way === 'now' && rowOf(id).none) ? null : id; turn(id, way); if (id === 'owl' && way !== 'off') w.sound.hoot(); },
+    play(id, way) { said = ''; solo = id === 'rainLook' || id === 'rainGround' || way === 'off' || (way === 'now' && rowOf(id).none) ? null : id; turn(id, way); if (id === 'owl' && way !== 'off') w.sound.hoot(); },
     loud(id, k) { s.loud[id] = k; save(); }, pin(id) { s.pin = id; save(); }, pick(id, way, why) { if (way === null) delete s.picked[id]; else s.picked[id] = { way, ...(why ? { why } : {}) }; save(); },
     clear() { const pin = s.pin; s = { ...fresh(), pin }; solo = null; save(); for (const r of ROWS) apply(r.id); },
     cost() { const { share, fps } = rain.keeper; return rain.rain.falls ? `The rain takes ${rain.cost.toFixed(1)} ms of the 16 a smooth frame has, for ${rain.drops} drops. ${Math.round(fps)} frames a second.${share < 1 ? ` It is down to ${Math.round(share * 100)}% so the game stays smooth.` : ''}` : 'No rain, no cost.'; },
@@ -49,6 +50,7 @@ export function createTryOut(root: HTMLElement, w: World) {
     update(dt: number, real: number) {
       const playing = w.playing(); if (playing) solo = null; if ((checked -= real) <= 0) { checked = 0.7; if (rain.rain.falls || s.on.rainLook) cover.built(w.pieces()); }
       cover.cab = w.cab(); rain.update(w.camera, dt, real);
+      const g = choiceOf(rowOf('rainGround'), wayOf(s, 'rainGround'))?.ground, k = s.on.rainLook || rain.rain.falls ? Math.min(1, rain.rain.wet * 1.3) : 1; w.weather.falls = rain.rain.falls; w.weather.wet = g ? g.wet * k : 0; w.weather.pools = g ? g.pools * k : 0;
       const l = w.here(); if (l) beds?.update({ ...l, inside: w.inside() }, (id) => loudOf(s, id), playing ? null : solo, s.on.rainLook ? rain.rain.falls : null); w.sound.level('all', !playing && solo && solo !== 'birds' && solo !== 'owl' ? 0.12 : 1);
       if (shown > 0 && (shown -= real) <= 0 && !s.pin) label.hidden = true; label.classList.toggle('rest', shown <= 0);
     },

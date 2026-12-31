@@ -3,7 +3,7 @@ import { smoothstep, type Listener } from '../land/audio/mix';
 import type { RowId } from './rows';
 
 export type Here = Pick<Listener, 'gust' | 'strength' | 'heightAboveGround' | 'riverDistance' | 'forestAround' | 'sunElevation'> & { /** You are under a roof with walls round you. */ inside: boolean };
-export type Loud = Record<Exclude<RowId, 'rainLook' | 'owl' | 'birds'>, number>;
+export type Loud = Record<Exclude<RowId, 'rainLook' | 'rainGround' | 'owl' | 'birds'>, number>;
 export function loudness(h: Here): Loud {
   const { inside } = h, blow = 0.35 + 0.65 * h.gust * (0.5 + h.strength), shut = inside ? 0.3 : 1;
   return {

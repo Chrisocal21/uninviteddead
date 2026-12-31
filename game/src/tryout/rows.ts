@@ -1,13 +1,13 @@
 /** What Chris can listen to and look at in "Try things out" (docs/TRY_OUT.md), and pick. Pure data: a row is one thing in the game, with what it does now and what it could do. */
 import type { Look } from '../weather/rain';
 
-export type RowId = 'birds' | 'crickets' | 'owl' | 'wind' | 'woods' | 'river' | 'rainSound' | 'rainLook';
+export type RowId = 'birds' | 'crickets' | 'owl' | 'wind' | 'woods' | 'river' | 'rainSound' | 'rainLook' | 'rainGround';
 /** `file`: a recording in `public/assets/audio`. `made`: made by code as it plays. `owls`: when the owl calls. `look`: how the rain falls. */
-export type Choice = { id: string; name: string; about: string; file?: string; made?: 'rain' | 'wind'; owls?: 'often'; look?: Look; /** Whose it is, and the license, as read on its own page. */ by: string };
+export type Choice = { id: string; name: string; about: string; file?: string; made?: 'rain' | 'wind'; owls?: 'often'; look?: Look; /** How wet the ground gets, and how much of it stands in puddles (0 to 1). */ ground?: { wet: number; pools: number }; /** Whose it is, and the license, as read on its own page. */ by: string };
 export type Row = { id: RowId; name: string; about: string; /** What the game does today, in words. */ now: string; /** The game is silent, or dry, here today: then Now is Off. */ none?: true; choices: readonly Choice[] };
 export type Group = { id: string; name: string; about: string; rows: readonly Row[] };
 
-const SARDIN = 'Joseph Sardin, BigSoundBank, CC0', AW = 'AllWeatherJS by Max Liebscher, MIT';
+const SARDIN = 'Joseph Sardin, BigSoundBank, CC0', AW = 'AllWeatherJS by Max Liebscher, MIT', OURS = 'Made by us';
 export const GROUPS: readonly Group[] = [
   { id: 'outside', name: 'Outside', about: 'What you hear when nothing happens. They get louder and quieter with where you stand.', rows: [
     { id: 'wind', name: 'Wind', about: 'Rises and falls with the same gusts that move the grass.', now: 'Nothing', none: true, choices: [
@@ -26,9 +26,13 @@ export const GROUPS: readonly Group[] = [
   ] },
   { id: 'rain', name: 'Rain', about: 'Under a roof you hear it on the roof, and you stay dry.', rows: [
     { id: 'rainLook', name: 'How it looks', about: 'It gives way by itself when the computer gets slow.', now: 'It never rains', none: true, choices: [
-      { id: 'drizzle', name: 'Drizzle', about: 'Fine and light, a gray Washington morning', look: { rain: 0.8, many: 2, long: 0.03, fine: [0.001, 0.002], wind: 2, bright: 1.6 }, by: AW },
+      { id: 'drizzle', name: 'Drizzle', about: 'Fine and light, a gray Washington morning', look: { rain: 0.9, many: 2.2, long: 0.03, fine: [0.0014, 0.0026], wind: 2, bright: 2.6 }, by: AW },
       { id: 'steady', name: 'Steady rain', about: 'You would put a hood on', look: { rain: 0.8, many: 1.4, long: 0.026, wind: 4, bright: 1.5 }, by: AW },
       { id: 'pour', name: 'Downpour', about: 'Thick, and driven by the wind', look: { rain: 1, many: 2, long: 0.034, wind: 9, bright: 1.6 }, by: AW },
+    ] },
+    { id: 'rainGround', name: 'Wet ground', about: 'Streets, roofs and grass. It comes with the rain and dries afterwards. Without rain you see it right away.', now: 'Always dry', none: true, choices: [
+      { id: 'damp', name: 'Damp', about: 'Darker, and a bit of shine', ground: { wet: 0.6, pools: 0 }, by: OURS },
+      { id: 'soaked', name: 'Soaked', about: 'Black streets, and puddles that mirror the sky', ground: { wet: 1, pools: 1 }, by: OURS },
     ] },
     { id: 'rainSound', name: 'How it sounds', about: 'Duller and closer when you are inside.', now: 'Nothing', none: true, choices: [
       { id: 'real', name: 'Real rain', about: 'A recording', file: 'try/rain_rec', by: 'alex36917, Freesound 524605, CC BY 4.0' },
