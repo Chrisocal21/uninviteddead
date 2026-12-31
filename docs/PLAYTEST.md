@@ -16,6 +16,7 @@
 | 6 | **The companion walks off while you are still in his menu.** Chris: "If you're still in the companion's menu, he should be standing there. If you press go search something and you're still there, he should still be there, because you're technically still talking to him. As soon as you exit that menu, that's when he runs off." | True: an order starts the moment you press it, with the menu still open. And "go get" closes the menu by itself | **Next**, small, together with number 1 |
 | 7 | **"He just morphed inside."** Chris: "You can just climb through the windows. There's no animation to climbing through windows, so that's where he said it was just morphing through the window." | In your own view there is only a small tilt of the camera, no hands and no legs. Seen from outside the body does play a move for getting over something, but it was not made for a window | **On today's list** |
 | 8 | **Backpacks lie on the ground, and you want to take one whole.** Chris: "Different backpack sizes, and then basically be able to take a backpack in whole with everything in it, and just toss it in the back of your truck. And grab another one and just keep going around like that." | Was not in the plan. Only "a bigger pack" from a sewing machine was. What lies on the ground today is your own bag from when you died, and you can only take the things out of it. The truck bed does draw bags | January, after the pack page: it builds on that one |
+| 9 | **"Driving's not available. It doesn't act like it is."** Chris: "It's in there. You just have to find the car." | You can get into every parked car, turn the key once, and it says "Dead. This one will never run again". Only three trucks run, and nothing in the game says so or where to look | Small, with the next ones. When the truck stands on the lift there is one, and it is the big goal |
 
 **What worked:** the companion's menu when you walk up to him. Chris: "It used to be a full-blown page, but it was way too much. You gotta keep it simple. I like that better." With me, behind me, protect: "That way he's not running off, and I can just do what I gotta do." It stays this small.
 
@@ -134,3 +135,9 @@
 - The bag you leave when you die is this same thing now, so you can pick it up whole.
 - Your body shows which one you wear, for your friend.
 - Needs first: dropping things (number 2) and the pack page (number 5).
+
+## 9. You know that something still drives
+
+- The third dead car makes your companion say it: "We need one that somebody looked after. The auto shop, maybe." Once, and from then on it is a task in the corner.
+- Until the truck is on the lift, the hint points to the road south out of town.
+- A car that will never run looks like it from outside: flat on its rims, hood open, battery gone. The one that runs stands on its wheels. This afternoon's work on the cars does the first half of that.
