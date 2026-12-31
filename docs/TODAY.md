@@ -15,27 +15,56 @@
 > - **Leave `game/src/roadmap/` alone until then.** The page goes by months now, and the chat ticks the boxes. When it is in the way of a merge, take the version of `day/dec-31`.
 > - **Do not push to `main`.** Vercel is full for now (100 in 24 hours), see [RULES.md](RULES.md).
 
-## This afternoon: the real Concrete (Chris, 11:12 AM)
+## This afternoon: the real Concrete, abandoned and not deserted (Chris, 11:12 and 11:27 AM)
 
-**He drives home at 11:30 and turns the laptop on again there.** "The first thing we should do, I know this is cutting into everything else, but I think we need one agent working on that stuff, the landmarks, the making the game feel real life." And: "If we need multiple agents to do that, that's 100% fine."
+**What Chris wants when he is home:** "The next thing that we work on is making the world seem abandoned, adding all those little pieces to the world itself. An enhancement of the world, and polishing everything within that world. And also throw in a few little quick wins that we can check off that are solid for that."
 
-**What it is for:** like Grand Theft Auto 5. You play here for years, then you go there, and you recognize everything. Read [REAL_PLACES.md](REAL_PLACES.md) first: the rule, the list, and the test.
+And why: "I want it to feel like a place that people lived, people fled, and over time, one by one, people just died." Read ["Abandoned, not deserted"](NIGHT_IDEAS.md) first: every place shows one of four times, and every house answers who left last, and how.
 
-**For the Claude on the laptop:** pull `day/dec-31`. Three agents at once, as this morning, each in its own copy and on its own branch, and you merge. **First of all, look:** for each landmark find two or three real pictures with a license we may use (Wikimedia Commons, opened on the file's own page), look at them, and write down shape, size, color and what stands around it. Only then build. The exact spot comes from the outlines on the map.
+**For the Claude on the laptop:** pull `day/dec-31`. Three agents at once, each in its own copy and on its own branch, and you merge.
 
-| Branch | What | Mostly in |
+### First: ten quick wins, one after the other
+
+Each one is small, seen from the street, and finished before the next one starts. A picture for each, a tick here, and merge after every two or three. **None of these is in the game today** (searched the code for them at 11:29 AM). About 20 minutes each; what takes longer goes down to the big pieces. The notices and signs are painted the way the shop signs are (`tools/assets/signs.py`, `world/pictures.ts`).
+
+| Done | Quick win | Branch |
 |---|---|---|
-| `wip/real-1` | **The cement silos** by the highway, and the ruins of the plant. You see them from half the town. Faded letters on them, made up: no real words | new files in `world/` |
-| `wip/real-2` | **Main Street like the real one.** The real photo is in the repo (`docs/pictures/places/main-street-real.jpg`): lamps with a white globe on dark green posts, small round trees in the walk, wide crossings, red curbs at the corners, plain plastered fronts next to wooden ones, glass bricks. Then **road signs**: the highway number, miles to the next towns, mile markers. Real names for highways, rivers, lakes and mountains, all else made up | `world/clutter.ts`, `world/fronts.ts` (the style `firehall` belongs to the chat), new files for signs |
-| `wip/real-3` | **The school over the road, and the two ball fields:** the old one on Main Street, and the football field with its track and stands. First the shapes, so you know where you are. Then the evacuation zone on the football field: tents, a fence, tables with lists, and a helicopter that never left ([NIGHT_IDEAS.md](NIGHT_IDEAS.md), "Abandoned, not deserted") | `world/concrete.ts`, new files |
-| The chat | **The old bridge as the white arch** (`wip/arch-bridge`), the fire hall with its engine (`wip/fire-hall`), crafting, sleeping. Leave these alone | `world/bridge.ts`, `world/station.ts`, `world/cars/`, `camp/craft.ts`, `life/` |
+| [ ] | **1. Painted arrows** on walls and on the road, faded, all pointing to the school field. A few say "FIELD", one says "NO ROOM" | `wip/world-1` |
+| [ ] | **2. Notices** on poles and doors: where to go, what to bring, which day. Gone gray, half torn off. And handmade ones: "Have you seen him?", with a face too faded to make out | `wip/world-1` |
+| [ ] | **3. The line of cars** out of town: the models we have, bumper to bumper, all pointing the same way, some doors open. The truck still gets past | `wip/world-1` |
+| [ ] | **4. Suitcases and boxes** along that road, first the big ones, further on the small ones. A few burst open, with clothes in the grass. Some hold something | `wip/world-1` |
+| [ ] | **5. Marks on doors:** a painted sign for each house that was searched back then. The same few signs everywhere, so you learn to read them | `wip/world-1` |
+| [ ] | **6. Weeds and young trees** in the cracks of the road, in gutters and on steps, vines up one side of a house, leaves blown into doorways | `wip/world-2` |
+| [ ] | **7. In the yards:** a washing line with rags on it, a bicycle in the grass, a garden chair on its side (`chair_garden` is in the repo). The grills are there already | `wip/world-2` |
+| [ ] | **8. The table for four with one clean plate,** and the beds pushed together in the one room with a stove | `wip/world-2` |
+| [ ] | **9. Mail in front of a door,** a stack of old papers, and a "for sale" sign that has fallen over (no real names, no real firms) | `wip/world-2` |
+| [ ] | **10. Birds that fly up** from a wreck or a roof when you come close. No new sound for it: Chris picks the sounds himself | `wip/world-3` |
 
-- **Abandoned, not deserted** (Chris, 11:22 AM): "I want it to feel like a place that people lived, people fled." Whatever you build shows what happened there. An empty corner is not finished.
+### Then the big pieces
+
+| Branch | What |
+|---|---|
+| `wip/world-1` | **The school bus** with its door open, in the line of cars. **A house that was never finished:** the bare wooden frame, a mixer with hard concrete in it, lunch boxes on a beam |
+| `wip/world-2` | **Five houses, each with its own ending:** two where they died there, two where they ran, one where the last one swept the floor, locked up and left a note. What you find fits how they left. Make them different, and look at every room |
+| `wip/world-3` | **The school over the road, and the football field with its track and stands.** Look at real pictures of it first (Wikimedia Commons, license on the file's own page). Then the evacuation zone on the field: tents, a fence, tables with lists, and **the helicopter that never left:** flat tires, moss, a nest in the pilot's seat |
+
+### And polish: the walk through town
+
+One agent, once the quick wins are merged. Walk down Main Street and four side streets, and take a picture every 25 m. For each picture two questions: **what happened here?** and **what looks wrong?** (things that hover, stick in a wall, stand all in the same direction, or look the same three times in a row). Write the ten worst into [FOUND.md](FOUND.md), fix those, and take the same pictures again.
+
+### Still coming from the real Concrete, after this
+
+- **The cement silos** by the highway, **Main Street like the real photo** (lamps with a white globe on dark green posts, small round trees, wide crossings, plastered fronts, glass bricks) and **the road signs**: [REAL_PLACES.md](REAL_PLACES.md). Whoever is done first takes one of them, as `wip/real-1` or `wip/real-2`.
+- **The chat has these, leave them alone:** the old bridge as the white arch (`world/bridge.ts`), the fire hall with its engine (`world/station.ts`, `world/cars/`, the style `firehall` in `world/fronts.ts`), crafting (`camp/craft.ts`), sleeping (`life/`), and picking up or taking apart what you placed (`camp/`, `build/`).
+
+### The rules for it
+
 - Everything in code, or out of what is in the repo. No paid art, nothing downloaded into the game without its license.
-- It has to run as fast as before: count triangles and draw calls, measure on this laptop before and after, and write both numbers down.
+- **With respect:** no dead children, no graves to dig up, no real names, no real firms, no real disaster.
+- **It has to run as fast as before.** Many small things are what makes a game slow: draw the same thing many times in one go, leave it out from far away, count triangles and draw calls, measure on this laptop before and after, and write both numbers down.
+- **Not everywhere.** Thin it out: a street where every yard tells something feels made up. One strong thing for every three or four houses, and quiet in between.
 - Nothing may block the truck, the dead, a door or an old save.
-- For each finished one: our picture from the same spot as the real one, side by side in [REAL_PLACES.md](REAL_PLACES.md). Be hard on it: would somebody who lives there know where he is?
-- Still true: nothing on `main` (Vercel, and his yes), one game open at a time, `game/src/roadmap/` belongs to the chat, a picture and a line in the log for every piece.
+- Nothing on `main` (Vercel, and his yes), one game open at a time, `game/src/roadmap/` belongs to the chat, a picture and a line in the log for every piece.
 
 ## The rules for today
 

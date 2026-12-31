@@ -61,6 +61,13 @@
 2. **The trail.** The evacuation zones show which way people went, town after town. Chris: it is almost a side story of its own, and it leads to the main one.
 3. **People with work.** Each one has a place, one thing he cares about, and a story that ends.
 
+> **Chris, 11:26 AM: not everybody, only a chosen few.** "There's not many people that live around, so we have to specifically choose certain people for those storylines. Maybe the trader has missions, maybe you go resupply him." And: "Each trader will have supply runs. He'll have mission storylines." "We're pulling little things from GTA, but changing them completely to our realm."
+>
+> - **So the work comes from the traders.** Every trader is somebody with a story, and no town gets a second one just for jobs.
+> - **Supply runs are the everyday part:** he is short of something, you bring it, and his shelf fills up while you look. That makes the whole town a little better off, you too.
+> - **The story is the other part:** three or four jobs that belong together and end.
+> - The first is the old woman with the barge (March). The car guy below is one of the traders too, so he lives where a trader lives.
+
 **Two ways into the same job, that is the point of it:**
 
 - **Out in the world.** You come across the thing before you have met him. A note under the wiper of an old car: he wants this one, bring it to the landing. You can do that without ever having seen him, and then he already knows who you are when you walk in.
@@ -80,5 +87,5 @@
 - With two players one drives the car and the other clears the way.
 - What keeps it from becoming work: a job never fills a house up again, and nobody ever needs one to get on ([BEST_SURVIVOR_GAME.md](BEST_SURVIVOR_GAME.md), part 3).
 - **What is missing today:** only the truck can be driven (checked Dec 31). The other cars stand there. So first one more car has to drive, or the truck has to tow.
-- **Basket: May 2027** for the car guy and his three jobs, with the roads and the junkyard. **2028:** one more person in each town, each with a different kind of work.
-- Not settled: where he lives. The auto shop in Concrete, or the garage in Rockport that is already planned.
+- **Basket: March 2027** for the first supply runs, with the trader on the barge. **May 2027** for the car guy and his three jobs, with the roads and the junkyard. **2028:** the traders of the other towns.
+- Not settled: whether the car guy lives in the auto shop in Concrete or is the man in the garage in Rockport.
