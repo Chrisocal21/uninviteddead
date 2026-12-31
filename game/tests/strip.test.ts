@@ -11,7 +11,8 @@ import { insideOf, isWall, type Block, type Inside } from '../src/world/inside';
 import { AREA as ROCKPORT } from '../src/world/rockport';
 
 const rooms: { s: Inside; storey: number }[] = [AREA, ROCKPORT].flatMap((a) => [...a.open.map((o) => ({ s: insideOf(a.plots[o.plot], o.plan, () => 0), storey: 0 })), ...a.kit.flatMap((i) => townHouse(a.plots[i]).rooms.map((s, storey) => ({ s, storey })))]);
-const things = rooms.flatMap(({ s, storey }) => s.blocks.filter((b) => !isWall(b) && b.what !== 'boards').map((b) => ({ s, b, storey, p: s.at((b.x0 + b.x1) / 2, (b.d0 + b.d1) / 2) })));
+/** The fire engine is no furniture (`station.test.ts`). */
+const things = rooms.flatMap(({ s, storey }) => s.blocks.filter((b) => !isWall(b) && b.what !== 'boards' && b.what !== 'rig').map((b) => ({ s, b, storey, p: s.at((b.x0 + b.x1) / 2, (b.d0 + b.d1) / 2) })));
 const street = [...AREA.clutter.items, ...ROCKPORT.clutter.items];
 const count = (gives: { n: number }[]) => gives.reduce((n, g) => n + g.n, 0);
 
@@ -20,9 +21,9 @@ describe('what comes apart', () => {
     const left = things.filter(({ s, b }) => !stripOf(b, s.plan)), names = new Set(left.map(({ b }) => b.thing ?? b.fit ?? b.what));
     expect([...names].filter((n) => !(FIXED as readonly string[]).includes(n))).toEqual([]); expect(things.length).toBeGreaterThan(700); expect(left.length / things.length).toBeLessThan(0.03);
   });
-  it('is what lies in the streets, but no pole and no paper', () => {
+  it('is what lies in the streets, but no pole, no paper and not the ambulance', () => {
     const left = new Set(street.filter((i) => !stripStreet(i.kind)).map((i) => i.kind)); for (const k of ['fence', 'pallets', 'bench', 'bin', 'bags', 'dumpster', 'mailbox', 'tires'] as const) expect(left.has(k), k).toBe(false); for (const i of street) if (isCar(i.kind)) expect(stripStreet(i.kind)?.tool).toBe('wrench');
-    expect([...left].every((k) => /pole|paper|cone|sign|hydrant|light|leaves|barrier|post/.test(k)), [...left].join()).toBe(true);
+    expect([...left].every((k) => /pole|paper|ambulance|cone|sign|hydrant|light|leaves|barrier|post/.test(k)), [...left].join()).toBe(true);
   });
   it('gives real things, a sensible amount of them, in a sensible time', () => {
     for (const g of [...things.map(({ s, b }) => stripOf(b, s.plan)), ...street.map((i) => stripStreet(i.kind)), ...CAR.map((_, i) => stripStreet('sedan', CAR.slice(0, i)))]) {

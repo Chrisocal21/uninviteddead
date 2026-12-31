@@ -10,9 +10,20 @@ import { ANCHORS } from '../src/player/anchors';
 import { sdPolygon } from '../src/land/valley/geom';
 import { AREA, CONCRETE, OPEN, PLOTS } from '../src/world/concrete';
 import { grillKey, grillsOf, hooked } from '../src/world/grills';
-import { insideOf, roomPlaces } from '../src/world/inside';
+import { insideOf, roomPlaces, spotBy } from '../src/world/inside';
 import { OPEN_AT } from '../src/world/open';
-import { BROKEN, PANE, PLATE, TAKEN, axeAt, caseNow, glassAt, powerAt } from '../src/world/station';
+import { toSegment } from '../src/land/valley/generate/places';
+import { openingsOf } from '../src/world/daylight';
+import { panesOf } from '../src/world/firehall';
+import { MODELS } from '../src/world/cars/models';
+import { PIECES, carOf } from '../src/world/cars/body';
+import { NOSE, RIGS, rigOf } from '../src/world/cars/rigs';
+import { LEFT, STRETCHER, leftAt, type LeftThere } from '../src/world/breakdown';
+import { leftovers } from '../src/world/breakdownView';
+import { Kit } from '../src/world/kit';
+import { carPlaces, carSpots, isCar, laneWidth, solidOf } from '../src/world/clutter';
+import { stripOf, stripStreet } from '../src/build/strip';
+import { BROKEN, ENGINE, LOCKER, PANE, PLATE, PRIED, RAMP, TAKEN, TANKFUL, VALVE, axeAt, caseNow, engineOf, glassAt, onEngine, powerAt, rampOf, rampOn, fromTank, waterLeft, yardOf } from '../src/world/station';
 import { TRADES } from '../src/world/trades';
 import { restore } from '../src/save/save';
 
@@ -84,4 +95,90 @@ describe('grills in the backyards', () => {
   it('there is one with a tank not far from where you start and one near the station', () => { const s = hall.at(hall.W / 2, 0), far = (p: { x: number; z: number }) => Math.min(...all.filter((g) => g.tank).map((g) => Math.hypot(g.x - p.x, g.z - p.z))); expect(far(start)).toBeLessThan(150); expect(far(s)).toBeLessThan(110); });
   it('a tank you took is gone for good', () => { const g = all.find((k) => k.tank)!; expect(hooked(g, new Map())).toBe(true); expect(hooked(g, new Map([[grillKey(g), 1e9]]))).toBe(false); });
   it('one goes away when its place is taken', () => { const one = all[0]; expect(grillsOf(PLOTS, (x, z) => Math.hypot(x - one.x, z - one.z) > 0.5).some((g) => Math.hypot(g.x - one.x, g.z - one.z) < 0.5)).toBe(false); });
+});
+describe('the fire station from the street', () => {
+  const s = hall, ground = (x: number, z: number) => { const p = s.into(x, z); return s.floor - 0.8 + Math.max(0, p.x) * 0.01; }, ramp = rampOf(insides, ground)!, on = (x: number, out: number) => { const p = s.at(x, -out); return ramp.at(p.x, p.z) - s.floor; };
+  it('has a ramp from the floor of the hall to the street, as wide as its two doors, that you can walk and drive up', () => {
+    expect(RAMP.from).toBeLessThan(s.roll!.from); expect(RAMP.to).toBeGreaterThan(s.roll2!.to);
+    for (const x of [10, 14.6, 19]) { expect(on(x, 0.01)).toBeGreaterThan(-0.06); let was = on(x, 0.01); for (let out = 0.25; out < RAMP.out; out += 0.25) { const y = on(x, out); expect(Math.abs(y - was)).toBeLessThan(0.05); was = y; } const p = s.at(x, -RAMP.out + 0.01); expect(ramp.at(p.x, p.z) - ground(p.x, p.z)).toBeLessThan(0.05); }
+  });
+  it('slopes off at its sides, so nobody meets a step there, and is nowhere under the ground', () => {
+    for (const out of [0.5, 3, 6]) for (let x = RAMP.from - RAMP.side + 0.01; x < RAMP.to + RAMP.side; x += 0.2) { const p = s.at(x, -out); expect(ramp.at(p.x, p.z)).toBeGreaterThanOrEqual(ground(p.x, p.z) - 1e-9); }
+    for (const x of [RAMP.from - RAMP.side + 0.01, RAMP.to + RAMP.side - 0.01]) { const p = s.at(x, -1); expect(ramp.at(p.x, p.z) - ground(p.x, p.z)).toBeLessThan(0.02); }
+    expect(on(5, 2)).toBe(-Infinity); expect(on(14, -1)).toBe(-Infinity); expect(on(14, 9)).toBe(-Infinity); expect(rampOf(insides.filter((i) => i !== s), ground)).toBeNull();
+  });
+  it('has no pole, car or bin in front of the engines, and the bell and the flag pole stand beside the way to the door', () => {
+    const front = s.front, area = rampOn(front); for (const it of AREA.clutter.items) if (it.kind !== 'paper') for (const p of [it, ...it.points]) expect(sdPolygon(p, area), it.kind).toBeGreaterThan(0);
+    const yard = yardOf(insides, ground), door = s.doors[0].hole; expect(yard).toHaveLength(2);
+    for (const { points } of yard) for (const p of points) { const q = s.into(p.x, p.z); expect(q.d).toBeLessThan(-1); expect(q.x < door.from - 1.1 || q.x > door.to + 1).toBe(true); expect(sdPolygon(p, area)).toBeGreaterThan(0.3); for (const r of CONCRETE.roads!) for (let i = 1; i < r.points.length; i++) expect(toSegment(p.x, p.z, r.points[i - 1], r.points[i]).d).toBeGreaterThan(r.half + 1); }
+  });
+  it('has panes in both doors that you can see through, and light comes in by them', () => {
+    for (const h of [s.roll!, s.roll2!]) { const all = panesOf(h); expect(all).toHaveLength(12); for (const p of all) { expect(p.from).toBeGreaterThan(h.from); expect(p.to).toBeLessThan(h.to); expect(p.y0).toBeGreaterThan(1); expect(p.y1).toBeLessThan(h.y1); } }
+    expect(openingsOf(s)).toHaveLength(openingsOf({ ...s, roll: undefined, roll2: undefined }).length + 2);
+    expect(s.doors).toHaveLength(2); // nobody gets in there
+  });
+});
+describe('the fire engine that never left', () => {
+  const s = hall, e = engineOf(insides)!, { long, wide } = RIGS.engine, rigs = s.blocks.filter((b) => b.what === 'rig'), solid = rigs.filter((b) => !b.spot);
+  it('is as long as a real old pumper and still fits: nose in the first door, and the length of a man and more behind it', () => {
+    expect(long).toBeGreaterThan(6.5); expect(wide).toBeGreaterThan(2.2); expect(Math.min(...solid.map((b) => b.d0))).toBeCloseTo(-NOSE); expect(Math.max(...solid.map((b) => b.d1))).toBeCloseTo(long - NOSE); expect(s.D - 0.22 - (long - NOSE)).toBeGreaterThan(5);
+    expect(ENGINE.x - wide / 2).toBeGreaterThan(s.roll!.from + 0.3); expect(ENGINE.x + wide / 2).toBeLessThan(s.roll!.to - 0.3); expect(RIGS.engine.high).toBeLessThan(s.ceiling - 0.4);
+    const nose = s.into(e.x + Math.cos(e.yaw) * (long / 2), e.z - Math.sin(e.yaw) * (long / 2)); expect(nose.d).toBeCloseTo(-NOSE); expect(nose.x).toBeCloseTo(ENGINE.x); expect(e.level).toBe(s.floor); // it looks out of the door
+  });
+  it('is solid, and you can walk all the way round it but for the door, and to everything in the hall', () => {
+    const others = s.blocks.filter((b) => b.what !== 'rig' && b.y0 < 1 && b.x1 > 8.6), gap = (b: { x0: number; x1: number; d0: number; d1: number }) => Math.max(ENGINE.x - wide / 2 - b.x1, b.x0 - ENGINE.x - wide / 2, b.d0 - (long - NOSE));
+    for (const b of others) if (b.d1 > 0.3) expect(gap(b), b.what).toBeGreaterThan(1.2); const p = s.into(powerAt(insides)!.x, powerAt(insides)!.z), a = s.into(axeAt(insides)!.x, axeAt(insides)!.z); expect(p.x - ENGINE.x - wide / 2).toBeGreaterThan(2); expect(a.x - ENGINE.x - wide / 2).toBeGreaterThan(2);
+    for (const { hole, d } of s.doors) if (d > 1) expect(d - (long - NOSE), `door at ${hole.from}`).toBeGreaterThan(3);
+  });
+  it('stands in a door that is open just far enough for its hood, and still nobody gets in there', () => {
+    expect(s.ajar).toBeGreaterThan(RIGS.engine.parts[2][2] + 0.3); expect(s.ajar).toBeLessThan(RIGS.engine.parts[1][2]); expect(s.doors).toHaveLength(2);
+    expect(s.blocks.some((b) => b.what === 'wall' && b.d0 === 0 && b.x0 <= s.roll!.from && b.x1 >= s.roll!.to && b.y0 === 0)).toBe(true);
+  });
+  it('comes last in the hall, so nothing in an old save moves, and is no furniture to take apart', () => {
+    const first = s.blocks.findIndex((b) => b.what === 'rig'); expect(s.blocks.slice(first).every((b) => b.what === 'rig')).toBe(true); for (const b of rigs) expect(stripOf(b, 'fire')).toBeNull(); expect(AREA.clutter.items.some((i) => i.kind === 'engine')).toBe(false);
+  });
+  it('costs less to draw than a parked car', () => {
+    const count = (c: ReturnType<typeof rigOf>) => PIECES.reduce((n, p) => n + c.far[p].triangles + c.near[p].triangles, 0) + c.glass.idx.length / 3, car = count(carOf(MODELS.hauler));
+    for (const n of ['engine', 'ambulance'] as const) { const near = rigOf(n), far = rigOf(n, true); expect(count(near)).toBeLessThan(car * 0.75); expect(count(far)).toBeLessThan(count(near) * 0.4); for (const c of [near, far]) for (const p of PIECES) for (const v of [...c.far[p].pos, ...c.far[p].nor, ...c.near[p].pos, ...c.near[p].nor]) expect(Number.isFinite(v)).toBe(true); }
+  });
+});
+describe('what is left on the engine', () => {
+  const s = hall, from = (p: { x: number; z: number }, x: number, d: number) => { const at = s.at(x, d); return { ...at, y: s.floor, yaw: Math.atan2(at.x - p.x, at.z - p.z) }; };
+  it('has one locker nobody got open, with the same in it for everybody, and room to stand before it', () => {
+    const l = onEngine(insides, LOCKER)!, got = spotBy([s], from(l, LOCKER.x + 0.7, LOCKER.d)); expect(got?.block.spot).toBe('locker'); expect(s.blocks.filter((b) => b.spot === 'locker')).toHaveLength(1); expect(roomPlaces([s]).find((p) => p.place.spot === 'locker')!.stands.length).toBeGreaterThan(0);
+    const all = new Pockets(() => 0.999).in('locker', 0, 0, goodsIn('fire', got!.block)); expect(all.length).toBeGreaterThan(1); expect(new Pockets(() => 0.001).in('locker')).toEqual(all); for (const { id } of all) { expect(['medic', 'gun', 'ammo', 'food', 'water']).not.toContain(ITEMS[id].kind); expect(id).not.toBe('fireaxe'); }
+    all[0].n = 99; expect(new Pockets().in('locker')[0].n).not.toBe(99);
+  });
+  it('gives old water from its tank, a few bottles a day, and not for ever', () => {
+    const gone = new Map<string, number>(), fill = (now: number) => { const t = fromTank(gone, now); if (t) for (const [k, until] of t) gone.set(k, until); return !!t; }; let all = 0;
+    expect(waterLeft(gone, 5)).toEqual({ all: TANKFUL.all, now: TANKFUL.day }); for (let i = 0; i < 9; i++) if (fill(5)) all++; expect(all).toBe(TANKFUL.day); expect(waterLeft(gone, 5).now).toBe(0); expect(waterLeft(gone, 5 + TANKFUL.back)).toEqual({ all: TANKFUL.all - TANKFUL.day, now: TANKFUL.day });
+    let days = 1; for (let day = 1; day < 60; day++) { for (const [k, until] of gone) if (until <= 5 + day * 24) gone.delete(k); /* as the game does */ let n = 0; while (fill(5 + day * 24)) n++; expect(n).toBeLessThanOrEqual(TANKFUL.day); if (n) days++; all += n; } expect(all).toBe(TANKFUL.all); expect(days).toBeGreaterThan(5); expect(waterLeft(gone, 1e6).all).toBe(0);
+    const grills = new Set(grillsOf(PLOTS, () => true).map(grillKey)); for (const k of gone.keys()) expect(grills.has(k)).toBe(false); // names of its own
+    const picked = { ...Object.fromEntries(gone), [PRIED]: 1e9 }; expect(restore({ hours: 30, home: { x: 1, z: 2 }, picked })!.picked).toMatchObject(picked);
+  });
+  it('has the valve and the locker far enough apart to know which one you mean', () => { const a = onEngine(insides, LOCKER)!, b = onEngine(insides, VALVE)!; expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(2.9); });
+});
+describe('the ambulance that did not make it home', () => {
+  const a = AREA.clutter.items.at(-1)!, others = AREA.clutter.items.slice(0, -1), on = (u: number, v: number) => ({ x: a.x + u * Math.cos(a.yaw) + v * Math.sin(a.yaw), z: a.z - u * Math.sin(a.yaw) + v * Math.cos(a.yaw) }), looking = (u: number, v: number, to: [number, number] = [0, 0]) => { const p = on(u, v), t = on(...to); return { ...p, yaw: Math.atan2(p.x - t.x, p.z - t.z) }; };
+  it('is the last thing in the streets, so everything else keeps its place', () => { expect(a.kind).toBe('ambulance'); expect(others.some((i) => i.kind === 'ambulance')).toBe(false); });
+  it('stands beside the road and leaves both lanes free, as every parked car does', () => {
+    for (const r of CONCRETE.roads!) for (const p of [...a.points, a, on(-4.4, 0)]) for (let i = 1; i < r.points.length; i++) expect(toSegment(p.x, p.z, r.points[i - 1], r.points[i]).d).toBeGreaterThan(laneWidth(r) + 1.4);
+    expect(Math.min(...CONCRETE.roads!.flatMap((r) => a.points.map((p) => Math.min(...r.points.slice(1).map((b, i) => toSegment(p.x, p.z, r.points[i], b).d - r.half)))))).toBeLessThan(2.6); // and you see it from there
+  });
+  it('is in nobody\'s way: no wall, door, sidewalk or thing near it', () => {
+    for (const q of PLOTS) for (const p of a.points) expect(sdPolygon(p, q.p)).toBeGreaterThan(2); for (const o of others) if (o.kind !== 'paper') for (const p of [o, ...o.points]) expect(sdPolygon(p, a.points), o.kind).toBeGreaterThan(0.95);
+    for (const w of CONCRETE.walks!) for (const p of a.points) for (let i = 1; i < w.points.length; i++) expect(toSegment(p.x, p.z, w.points[i - 1], w.points[i]).d).toBeGreaterThan(w.half);
+  });
+  it('is searched from behind, where its doors stand open, and nowhere else', () => {
+    const find = carSpots(AREA.clutter.items); for (const [u, v] of [[-4.4, 0], [-3.8, 0.8], [-3.8, -0.8]]) { expect(find(looking(u, v))?.spot).toBe('ambulance'); expect(find(looking(u, v, [u * 2, v * 2]))).toBeNull(); } for (const [u, v] of [[0, 1.7], [4, 0], [-6, 0]]) expect(find(looking(u, v))).toBeNull();
+    const [place] = carPlaces([a]); expect(place.place.spot).toBe('ambulance'); for (const s of place.stands) for (const b of solidOf(a, () => 0)) expect(sdPolygon(s, b.points)).toBeGreaterThan(0.25);
+  });
+  it('broke down: they rolled the stretcher over the sidewalk to the edge of the road, and nothing of it lies in a lane', () => {
+    const road = (p: { x: number; z: number }) => Math.min(...CONCRETE.roads!.flatMap((r) => r.points.slice(1).map((b, i) => toSegment(p.x, p.z, r.points[i], b).d - r.half)));
+    const bed = solidOf(a, () => 0).at(-1)!; expect(bed.y1).toBeCloseTo(STRETCHER[2]); for (const p of bed.points) { expect(road(p)).toBeGreaterThan(-0.05); expect(sdPolygon(p, a.points)).toBeGreaterThan(1.2); } expect(road(leftAt(a, 'stretcher'))).toBeLessThan(1.4); expect(road(leftAt(a, 'stretcher'))).toBeLessThan(road(on(-3.2, 0)) - 1);
+    for (const what of Object.keys(LEFT) as LeftThere[]) expect(road(leftAt(a, what)), what).toBeGreaterThan(0.1); const [t, f] = [leftAt(a, 'triangle'), leftAt(a, 'fallen')]; for (const p of [t, f]) expect(road(p)).toBeLessThan(0.75); expect(Math.hypot(t.x - a.x, t.z - a.z)).toBeGreaterThan(10);
+    const pair = { shell: new Kit(), trim: new Kit() }; leftovers(pair, a, () => 0); expect(pair.shell.triangles + pair.trim.triangles).toBeLessThan(1400); expect(pair.shell.triangles).toBeGreaterThan(100);
+  });
+  it('has one thing worth coming for, and else only what nobody wanted', () => { const all = new Pockets().in('ambulance'); expect(all.filter((k) => ['medic', 'ammo', 'melee', 'gun', 'tool'].includes(ITEMS[k.id].kind))).toEqual([{ id: 'kit', n: 1 }]); });
+  it('is no car to take apart or to draw gas from', () => { expect(isCar(a.kind)).toBe(false); expect(stripStreet(a.kind)).toBeNull(); });
 });
