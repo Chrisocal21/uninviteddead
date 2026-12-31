@@ -12,6 +12,7 @@ The first day played from the start as a new player: once alone (until the secon
 
 - The first time the glass of the fire axe breaks, the game stands still for almost a second. The splinters are drawn there for the first time; they belong with what is drawn once while loading (`world/memorialView.ts`, like `grillsDrawn.warm` in `main.ts`).
 - While you hit with the gun, G does nothing. Press it after the hit. It was like that before.
+- While you nail a board, your left hand holds nothing: the board is only there once it is up.
 - Your friend sees you **sit** on the bed while you wait for the night, not lie in it.
 - Right next to a tree the line says "G to gather branches", even while you look at your fire.
 
@@ -39,11 +40,11 @@ The first day played from the start as a new player: once alone (until the secon
 - **6.** The campfire finds the nearest level ground around you by itself, and only says no when there is none.
 - **11.** "The dead got you. You wake up …": it says what it was.
 - The tripod stands around the fire, and the pot hangs on its hook. A short red mark shows where a hit came from.
+- **13.** The curtains hang a little further into the room, behind the boards, and the hammer is held further from your eye.
 
 ## Fixed in the code, not looked at in the game yet
 
 - **7.** Only boxes that look empty are left on those shelves.
-- **13.** The curtains hang a little further into the room, behind the boards, and the hammer is held further from your eye.
 - **14.** The line for the fire is only there while you look at it and do not aim.
 - **15.** It is called "Broken target pistol" now, and finding one is no longer celebrated as a new gun.
 - From the small table: how wide you see, "I am stuck" in the pause menu, sorting your own pack, the glovebox only from the seat, and taking everything out of it.
