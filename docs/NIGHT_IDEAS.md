@@ -225,6 +225,16 @@ How it could work, suggested by Claude:
 - Suggested by Claude: **do it early.** It changes how Concrete looks from the first minute, and it is what people see in a demo. The parts are there: boards, fences, barrels, planters. Four or five houses are enough to begin with, each with one idea of its own: the one with the roof garden, the one that was broken into, the one somebody left in order.
 - It is more than the ready-made places in [PEOPLE_AND_PLACES.md](PEOPLE_AND_PLACES.md): those you take over, these tell you something. One house can be both.
 
+## Smoke you follow (Dec 31, 10:35 AM)
+
+- **Chris:** "seeing smoke coming from areas, and you go explore those areas and find like people. NPCs."
+- **Basket: 2028, "Other people".** It needs people who live somewhere, and those come then. **A small first piece in January:** the woman with the barge has a stove on board. When you see her smoke over the river, she is at the landing. So everybody learns early that smoke means somebody.
+- Suggested by Claude:
+  - It is the same rule as for your own fire ([SEASONS.md](SEASONS.md)): smoke by day, a glow at night, and the dead see it, too. What gives them away gives you away.
+  - You never know who it is. Somebody who trades, somebody who wants to be left alone, a camp they left an hour ago with the fire still warm, or a house that is burning.
+  - It is not there every day, and in rain or fog you do not see it. So seeing it is news.
+  - No marker on the map. You look, you take a bearing, and you go.
+
 ## Some things only live in certain places (Dec 31, 10:09 AM)
 
 - **Chris:** "to find a rare item in a certain area, like say bees in a certain area that basically would make honey that would mix into the recipes." "Like you have to go to a certain place to get hops. You have to go to a certain place to get aloe. Like we need to make it almost like that." And he thinks of many people playing it.
