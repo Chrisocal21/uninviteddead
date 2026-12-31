@@ -43,7 +43,7 @@ The numbers are rules of thumb for things lying around outside. They are good en
 
 - **The wash on the line** (`backyards.ts`). It is torn cotton today. After eighteen years only the pins are left, one nylon jacket, a zipper and buttons in the grass, and the line has cut into the tree.
 - **The newspapers on the steps** ([SMALL_THINGS.md](SMALL_THINGS.md), 2). Only under a porch roof and in their plastic sleeves.
-- **Paper on doors and walls:** only behind glass, under a deep roof, or inside. In the open there is the staple, with a corner of paper under it.
+- **Paper on doors and walls:** only behind glass, under a deep roof, or inside. In the open there is the staple, with a corner of paper under it. **Unless somebody hung it up a few months ago** ([the power pole](SMALL_THINGS.md), Chris).
 - **Lawns.** They still look mowed. That comes with the green, which is paused.
 
 ### And this makes it part of the game

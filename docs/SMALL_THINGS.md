@@ -25,6 +25,20 @@ Both at once: **up in the hills north of town, where the quarry left its piles o
 
 Hinted at in town: a drawing of the fort on a fridge, a bicycle with dirt from up there on it.
 
+## The power pole (Chris, 2:17 PM)
+
+"You see a power pole that has hundreds of staples in it, and then there's a new piece of paper on top. Maybe it's been a few months since somebody dropped that paper there, because after 18 years those things would not be there. So people keep stapling stuff up there."
+
+- **Staples, hundreds of them,** from knee height to as high as an arm reaches, thickest at the height of your eyes. All rusty, with a brown streak under each one. Nails, thumbtacks and torn corners of paper in between. The wood below is chewed up and soft.
+- **One paper on top, at most two.** A few weeks old: white, readable. A few months: yellow, wavy, the ink has run. Half a year: only the upper half. Older than that does not exist.
+- **So every paper you can read out in the open is news.** Somebody was here not long ago. The date on it is a lie or a clue.
+- **Which poles:** the one in the middle of Main Street, the one at the bridge, one at the school, one at the store. All others have staples and nothing on them: the habit died out there.
+- **What hangs there:** somebody is looking for somebody. A trade: "salt for boots". A warning about a street. A drawing of a dog. The numbers people crossed out. Nobody puts a name.
+- How to build it: one picture of staples and rust with depth in it, around the pole like a sleeve. No single staples, so it costs next to nothing. Papers come through `age.ts` like everything else, only that they are months old and not years.
+- Later it tells you what is new in the game: [LIVABLE.md](LIVABLE.md)
+
+**The same goes for signs** (Chris: "aging to like signs"): paint goes first on the south side, red fades before black, screws leave rust tears, moss sits on the upper edge and in carved letters. Behind a sign that fell off, the wall is as bright as in 2019.
+
 ## In front of the house
 
 1. **The pot and the tree** (Chris). The little tree on the porch steps went through the bottom of its pot and into the ground. The pot is split and still sits around the trunk like a collar. The tree is higher than the porch, and the porch roof gave way to it.

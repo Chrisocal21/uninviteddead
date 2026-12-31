@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 14:30",
+  "updated": "2026-12-31 14:40",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -74,6 +74,7 @@
           { "name": "A bigger map, out to the high school, the airfield and the dam", "state": "now" },
           { "name": "An airfield with hangars, an RV park, a school garden gone wild, and the ruins of a cement plant", "state": "next" },
           { "name": "Small things in every yard: a pot whose little tree is higher than the porch now", "state": "next" },
+          { "name": "Power poles with hundreds of old staples, and now and then a fresh sheet of paper", "state": "next" },
           { "name": "A fort some kids once dug into the dirt hills above town", "state": "next" },
           { "name": "A time lapse of the town, one picture for every year from 2019 to 2037", "state": "next" },
           { "name": "A ball field on Main Street, and the football field where everybody waited for help", "state": "next" },
@@ -108,6 +109,8 @@
       { "month": "2027-04", "picture": "side-street", "name": "A free demo", "goal": "Concrete, the first five days, free for everybody.", "blocks": [
         [
           { "name": "The free demo", "state": "later" },
+          { "name": "After that, something small and new every week, announced on a power pole on Main Street", "state": "later" },
+          { "name": "The laundromat runs again when you bring a generator and water", "state": "later" },
           { "name": "A button to tell us what went wrong", "state": "later" },
           { "name": "Marks on doors, and locked rooms with the key somewhere in the building", "state": "later" },
           { "name": "Good gear with a story next to it", "state": "later" },
