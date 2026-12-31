@@ -12,9 +12,9 @@ const of = (all: Way[], k = 1) => all.filter((w) => w.s === insides[k]);
 const blows = (w: Way, until: () => boolean) => { let n = 0; while (!until() && n < 500) { bang(w); n++; } return n; };
 
 describe('the ways in', () => {
-  it('are every door and every low window, each with a name of its own, and two windows of a house are broken', () => {
+  it('are every door and every low window, each with a name of its own, two more in a deep house, and two windows of a house are broken', () => {
     const all = fresh(); expect(new Set(all.map((w) => w.key)).size).toBe(all.length);
-    for (const s of insides) { const own = all.filter((w) => w.s === s); expect(own.filter((w) => w.door)).toHaveLength(2); if (s.plan === 'house') { expect(own).toHaveLength(8); expect(own.filter((w) => !w.door && !w.glass)).toHaveLength(2); } }
+    for (const s of insides) { const own = all.filter((w) => w.s === s); expect(own.filter((w) => w.door)).toHaveLength(2); if (s.plan === 'house') { expect(own).toHaveLength(s.zones!.length > 4 ? 10 : 8); expect(own.filter((w) => !w.door && !w.glass)).toHaveLength(2); } }
   });
   it('go door or glass first, then board by board: about 20 s for a door and 12 for a board', () => {
     const all = of(fresh()), d = all.find((w) => w.door && !w.door.open)!, g = all.find((w) => w.glass)!;

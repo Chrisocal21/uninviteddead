@@ -8,6 +8,118 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 31, 2026
 
+### One number for the years
+
+![The same street clean and after eighteen years. So far only the dirt on the walls follows from the number. Everything that grows, breaks and falls comes on top of it now](2026-12-31/1206-one-number-for-18-years.jpg)
+
+The same street clean and after eighteen years. So far only the dirt on the walls follows from the number. Everything that grows, breaks and falls comes on top of it now  
+*12:06 PM, step The eighteen years. File: `docs/pictures/2026-12-31/1206-one-number-for-18-years.jpg`*
+
+### A campfire on steep ground
+
+![It finds the nearest level spot by itself. This morning it said the ground is too steep, three times in a row](2026-12-31/1110-fire-on-a-slope.jpg)
+
+It finds the nearest level spot by itself. This morning it said the ground is too steep, three times in a row  
+*11:10 AM, step 7. File: `docs/pictures/2026-12-31/1110-fire-on-a-slope.jpg`*
+
+### Two players sleep
+
+![Nora lies down and waits, Wes reads that she is in bed already, and both wake up on day 2](2026-12-31/1104-two-players-sleep.jpg)
+
+Nora lies down and waits, Wes reads that she is in bed already, and both wake up on day 2  
+*11:04 AM, step 7, Show off. File: `docs/pictures/2026-12-31/1104-two-players-sleep.jpg`*
+
+### The fire axe behind glass
+
+![In memory, 1978. On the left the case as you find it, on the right after you broke the glass. The dead hear it](2026-12-31/1057-fire-axe-in-memory.jpg)
+
+In memory, 1978. On the left the case as you find it, on the right after you broke the glass. The dead hear it  
+*10:57 AM, step 4, Show off. File: `docs/pictures/2026-12-31/1057-fire-axe-in-memory.jpg`*
+
+### The hand that picks things up
+
+![It comes open, turned the way it will hold, closes round the thing and brings it to you](2026-12-31/1057-a-real-grab.jpg)
+
+It comes open, turned the way it will hold, closes round the thing and brings it to you  
+*10:57 AM, step 7, Show off. File: `docs/pictures/2026-12-31/1057-a-real-grab.jpg`*
+
+### The fire station
+
+![Volunteer Fire Hall, on the street up from the bridge. A hall, a kitchen, a meeting room, and a generator that runs on propane](2026-12-31/1056-fire-station.jpg)
+
+Volunteer Fire Hall, on the street up from the bridge. A hall, a kitchen, a meeting room, and a generator that runs on propane  
+*10:56 AM, step 4, Show off. File: `docs/pictures/2026-12-31/1056-fire-station.jpg`*
+
+### A knife is a knife
+
+![Butchering a deer with a knife from the kitchen. This morning the game said you had no knife](2026-12-31/1047-kitchen-knife-cuts.jpg)
+
+Butchering a deer with a knife from the kitchen. This morning the game said you had no knife  
+*10:47 AM, step 7. File: `docs/pictures/2026-12-31/1047-kitchen-knife-cuts.jpg`*
+
+### Words that help
+
+![The bed now says what to do: board up two broken windows. And the line at the top says when it gets light](2026-12-31/1047-bed-says-what-to-do.jpg)
+
+The bed now says what to do: board up two broken windows. And the line at the top says when it gets light  
+*10:47 AM, step 7. File: `docs/pictures/2026-12-31/1047-bed-says-what-to-do.jpg`*
+
+### The sawed-off has to be found
+
+![Under the bar in the tavern, with two shells. Slot 2 stays empty until you find a gun for it](2026-12-31/1042-sawed-off-under-the-bar.jpg)
+
+Under the bar in the tavern, with two shells. Slot 2 stays empty until you find a gun for it  
+*10:42 AM, step 5, Show off. File: `docs/pictures/2026-12-31/1042-sawed-off-under-the-bar.jpg`*
+
+### Boards get weak
+
+![The same window. On the left the boards are two weeks old, on the right a plank and three nails later](2026-12-31/1033-boards-get-weak.jpg)
+
+The same window. On the left the boards are two weeks old, on the right a plank and three nails later  
+*10:33 AM, step 6, Show off. File: `docs/pictures/2026-12-31/1033-boards-get-weak.jpg`*
+
+### The shops show the panic
+
+![The food is gone and a cart lies on its side. Nobody thought of the fishing line and the seeds](2026-12-31/0938-shops-show-the-panic.jpg)
+
+The food is gone and a cart lies on its side. Nobody thought of the fishing line and the seeds  
+*9:38 AM, step step 4, Show off. File: `docs/pictures/2026-12-31/0938-shops-show-the-panic.jpg`*
+
+### 14 more houses you can walk into
+
+![Two of them from the street, a kitchen and a living room. Fourteen new ones, all over town](2026-12-31/0925-14-more-houses.jpg)
+
+Two of them from the street, a kitchen and a living room. Fourteen new ones, all over town  
+*9:25 AM, step step 4, Show off. File: `docs/pictures/2026-12-31/0925-14-more-houses.jpg`*
+
+### The game saves itself
+
+![Closed the page in the middle of the game, came back: same place, same hour, same rounds. The menu says when it last saved.](2026-12-31/0909-game-saves-itself.jpg)
+
+Closed the page in the middle of the game, came back: same place, same hour, same rounds. The menu says when it last saved.  
+*9:09 AM, step Step 3: your game is kept, Show off. File: `docs/pictures/2026-12-31/0909-game-saves-itself.jpg`*
+
+### The first night
+
+![Played from the start as a new player. Something is outside, Wes has killed it in the living room.](2026-12-31/0840-first-night.jpg)
+
+Played from the start as a new player. Something is outside, Wes has killed it in the living room.  
+*8:40 AM, step Step 2: look for problems. File: `docs/pictures/2026-12-31/0840-first-night.jpg`*
+
+### Cooking, and then somebody comes
+
+![One hand on the gun while you cook. As soon as one of the dead is in sight, the second hand comes to it, and the shot goes where the dot is.](2026-12-31/0814-gun-and-cooking.jpg)
+
+One hand on the gun while you cook. As soon as one of the dead is in sight, the second hand comes to it, and the shot goes where the dot is.  
+*8:14 AM, step 1: Last night put together. File: `docs/pictures/2026-12-31/0814-gun-and-cooking.jpg`*
+
+### The deer pile
+
+![Three deer and a boar in the truck, two layers. A fifth does not fit. You open the tailgate with a deer on your shoulder and lay it on top.](2026-12-31/0814-deer-pile.jpg)
+
+Three deer and a boar in the truck, two layers. A fifth does not fit. You open the tailgate with a deer on your shoulder and lay it on top.  
+*8:14 AM, step 1: Last night put together, Show off. File: `docs/pictures/2026-12-31/0814-deer-pile.jpg`*
+
 ### In a parked car
 
 ![Left: what Nora sees, Wes behind the wheel of a parked pickup. Right: what Wes sees. Before tonight he was drawn standing next to it.](2026-12-31/0004-in-a-parked-car.jpg)

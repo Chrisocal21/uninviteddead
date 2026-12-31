@@ -71,10 +71,10 @@ describe('what it carries', () => {
     while (box.length) rummage(box, p)[0].act(); expect(count(p, box)).toEqual(was); expect(tuck(box, { id: 'hatchet', n: 1 })).toBe(1); for (const s of firstBoxes().flat()) expect(small(s.id)).toBe(true);
   });
   it('carries so many pounds and no more, and what does not go stays in your pack', () => {
-    const bed: Stowed[] = [], p = new Pack(), lift = () => {}; stow(bed, { game: { kind: 'boar', size: 1.5, buck: false } }); p.add({ id: 'branch', n: 144 });
-    for (let i = 0; i < 9; i++) for (const cell of [6, 7, 8]) choices(bed, cell, p, null, false, lift).find((c) => c.say.startsWith('put'))?.act();
+    const bed: Stowed[] = [], p = new Pack(), lift = () => {}; for (let i = 0; i < 2; i++) stow(bed, { game: { kind: 'boar', size: 1.5, buck: false } }); p.add({ id: 'branch', n: 144 });
+    for (let i = 0; i < 9; i++) for (const cell of [6, 7, 8, 9, 10, 11]) choices(bed, cell, p, null, false, lift).find((c) => c.say.startsWith('put'))?.act();
     expect(loadOf(bed)).toBeLessThanOrEqual(LIMIT); expect(loadOf(bed)).toBeGreaterThan(LIMIT - 6); expect(p.count('branch') + bed.flatMap((s) => ('box' in s ? s.stacks : [])).reduce((n, s) => n + s.n, 0)).toBe(144); expect(choices(bed, 6, p, null, false, lift).find((c) => c.say.startsWith('put'))!.act()).toMatch(/more than the truck/);
-    expect(choices([{ box: 'bag', stacks: [{ id: 'branch', n: 72 }], at: 6 }, { box: 'bag', stacks: [{ id: 'branch', n: 60 }], at: 7 }], 0, p, { kind: 'deer', size: 1, buck: true }, false, lift)).toEqual([]);
+    const heavy_: Stowed[] = [270, 270].map((_, i) => ({ game: { kind: 'boar' as const, size: 1.5, buck: false }, at: i ? 12 : 0 })); heavy_.push({ box: 'bag', stacks: [{ id: 'branch', n: 72 }], at: 6 }); expect(loadOf(heavy_) + 130).toBeGreaterThan(LIMIT); expect(choices(heavy_, 0, p, { kind: 'deer', size: 1, buck: true }, false, lift)).toEqual([]);
     for (const id of Object.keys(ITEMS) as ItemId[]) expect(pounds([{ id, n: 1 }])).toBeGreaterThan(0); expect(weighs({ game: { kind: 'deer', size: 1, buck: true } })).toBe(130);
   });
   it('is in the save, and an older save gets what the glovebox first had', () => { const s = (c: object) => restore({ hours: 9, home: { x: 0, z: 0 }, cars: [{ x: 1, z: 2, yaw: 0, bed: [], ...c }] })!.cars[0]; expect(s({}).box).toEqual(firstBoxes()[0]); expect(s({}).wired).toBe(false); expect(s({ box: [], wired: true })).toMatchObject({ box: [], wired: true }); expect(s({ box: [{ id: 'bat', n: 1 }, { id: 'pills', n: 1 }] }).box).toEqual([{ id: 'pills', n: 1 }]); });

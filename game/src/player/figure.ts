@@ -7,7 +7,7 @@ import type { Bone, Clip } from '../body/clips';
 import { Mover, loadMoves, type Moves } from '../body/mover';
 import type { Ragdoll } from '../body/ragdoll';
 import { Rig } from '../body/rig';
-import { isGun, pumped, twoHands, type HeldId } from '../gun/rules';
+import { isAxe, isGun, pumped, twoHands, type HeldId } from '../gun/rules';
 import { Swings, swingAt, timesOf, wayOf, type Way } from '../gun/swing';
 import type { Prop } from '../gun/props';
 import { PHONE } from './anchors';
@@ -23,16 +23,18 @@ const TALL = 1.8, UP = new THREE.Vector3(0, 1, 0), /** How far a lid turns to sh
 type V3 = [number, number, number];
 const BLADE: { right: [V3, V3]; left: [V3, V3] } = { right: [[0.02, 0.045, 0.075], [-0.05, -0.35, -0.94]], left: [[-0.4, 0, 0], [0, 0, -1]] };
 /** In the gun's own frame (it points down -z): each wrist, and which way the hand lies from it. */
+/** How far forward a knife leans in the fist (radians). */
+const LEANS = 0.6;
 const HOLD: Record<HeldId, { right: [V3, V3]; left: [V3, V3] }> = {
   pistol: { right: [[0.012, -0.045, 0.14], [-0.05, 0.05, -1]], left: [[-0.05, -0.065, 0.115], [0.4, 0.05, -0.9]] },
   shotgun: { right: [[0.02, -0.045, 0.19], [-0.05, 0.2, -0.97]], left: [[-0.05, -0.035, -0.07], [0.5, 0.42, -0.76]] },
   pump: { right: [[0.02, -0.02, 0.21], [-0.05, 0.12, -0.98]], left: [[-0.046, -0.03, -0.214], [0.5, 0.42, -0.76]] },
   rifle: { right: [[0.02, -0.02, 0.21], [-0.05, 0.12, -0.98]], left: [[-0.046, -0.03, -0.214], [0.5, 0.42, -0.76]] },
-  hunting: BLADE, stone: BLADE, hatchet: BLADE,
+  hunting: BLADE, stone: BLADE, hatchet: BLADE, fireaxe: BLADE,
 };
 /** From the bottom of the neck, along the way they look: ahead, right, up (m). */
 const CUT: V3 = [0.36, 0.2, -0.16], LOW: V3 = [0.24, 0.27, -0.44], /** While the other hand is at work, whatever it holds is down at the hip. */ DOWN: V3 = [0.2, 0.25, -0.4];
-const AIMED: Record<HeldId, V3> = { pistol: [0.5, 0.02, 0.1], shotgun: [0.5, 0.06, 0.07], pump: [0.42, 0.105, 0.065], rifle: [0.42, 0.105, 0.065], hunting: CUT, stone: CUT, hatchet: CUT }, READY: Record<HeldId, V3> = { pistol: [0.4, 0.07, -0.13], shotgun: [0.37, 0.11, -0.2], pump: [0.33, 0.13, -0.17], rifle: [0.33, 0.13, -0.17], hunting: CUT, stone: CUT, hatchet: CUT }, RUNNING: V3 = [0.25, 0.04, -0.27];
+const AIMED: Record<HeldId, V3> = { pistol: [0.5, 0.02, 0.1], shotgun: [0.5, 0.06, 0.07], pump: [0.42, 0.105, 0.065], rifle: [0.42, 0.105, 0.065], hunting: CUT, stone: CUT, hatchet: CUT, fireaxe: CUT }, READY: Record<HeldId, V3> = { pistol: [0.4, 0.07, -0.13], shotgun: [0.37, 0.11, -0.2], pump: [0.33, 0.13, -0.17], rifle: [0.33, 0.13, -0.17], hunting: CUT, stone: CUT, hatchet: CUT, fireaxe: CUT }, RUNNING: V3 = [0.25, 0.04, -0.27];
 const ease = (v: number) => { const k = Math.min(1, Math.max(0, v)); return k * k * (3 - 2 * k); };
 
 /** These play through and stop. */
@@ -94,7 +96,7 @@ export class Figure {
   private eyes_: { eyes: Eyes; balls: { o: THREE.Object3D; rest: THREE.Quaternion }[]; lids: { o: THREE.Object3D; rest: THREE.Quaternion }[] } | null = null; private turned = { yaw: 0, pitch: 0 };
   doll: Ragdoll | null = null;
   private rig: Rig; private hold = new THREE.Group(); private guns: Record<HeldId, THREE.Object3D>; private swings = new Swings();
-  private sole: { ankle: number; fall: number }; private hips: number;
+  private sole: { ankle: number; fall: number }; private hips: number; /** Undoes how the chest bone lies when they stand straight. */ private chest: THREE.Quaternion;
   private was: { x: number; z: number } | null = null; private vx = 0; private vz = 0; private twist = 0; private round = 0; private going = 0; private air = 0; private aim = 0; private sprint = 0; private kneel = 0; private shots = -1; private recoil = 0; private time = Math.random() * 9;
 
   private nth = 0; private began = false; private tip = 0;
@@ -108,7 +110,7 @@ export class Figure {
     this.object.add(body, this.hold); this.object.rotation.order = 'YXZ'; this.object.name = 'player body';
     this.guns = Object.fromEntries(Object.entries(guns).map(([id, g]) => [id, g.clone()])) as Record<HeldId, THREE.Object3D>;
     for (const g of Object.values(this.guns)) { g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.traverse((o) => { o.frustumCulled = false; if (o instanceof THREE.Mesh) o.castShadow = true; }); this.hold.add(g); }
-    this.rig = new Rig(body); body.updateMatrixWorld(true);
+    this.rig = new Rig(body); body.updateMatrixWorld(true); this.chest = this.rig.bones.Spine2.getWorldQuaternion(new THREE.Quaternion()).invert();
     { const of = (k: string) => ['Left', 'Right'].flatMap((S) => { const o = body.getObjectByName(`mixamorig${S}${k}`); return o ? [{ o, rest: o.quaternion.clone() }] : []; }), balls = of('Eye'); if (balls.length) this.eyes_ = { eyes: new Eyes(), balls, lids: of('Lid') }; }
     const f = this.rig.at('LeftFoot', new THREE.Vector3()), t = this.rig.at('LeftToeBase', new THREE.Vector3());
     this.sole = { ankle: f.y, fall: (f.y - t.y) / Math.hypot(f.x - t.x, f.z - t.z) }; this.toe = t.y; this.hips = this.rig.at('Hips', t).y;
@@ -140,7 +142,7 @@ export class Figure {
     else if (blow) { /* on it already */ }
     else if (move && (move !== mover.now || (ONCE.has(move) && had !== move))) mover.start(move, move === 'block' ? 0.1 : move === 'vault' || move === 'hit' ? 0.12 : 0.4);
     else if (move && share.back === 0) mover.start(move); // it had faded away: from the beginning
-    mover.play(dt, mover.now === 'look' ? GLANCE.rate : mover.now === 'carry' ? Math.min(1.4, speed) : mover.now === 'pick' ? 1.4 : 1, mover.now === 'vault' && this.over ? this.over.t : blow ? blowAt(s.bash!, timesOf(s.gun, s.off), blow.lands, mover.long(blow.move), blow.from) : null, !!mover.now && ONCE.has(mover.now), want?.quiet && !isGun(s.gun) ? want.quiet : null);
+    mover.play(dt, mover.now === 'look' ? GLANCE.rate : mover.now === 'carry' ? Math.min(1.4, speed) : mover.now === 'pick' ? 1.4 : 1, mover.now === 'vault' && this.over ? this.over.t : blow ? blowAt(s.bash!, timesOf(s.gun, s.off, this.nth), blow.lands, mover.long(blow.move), blow.from) : null, !!mover.now && ONCE.has(mover.now), want?.quiet && !isGun(s.gun) ? want.quiet : null);
     const low = (s.gun === 'hunting' || s.gun === 'stone') && !!want?.right && !want.away && !want.blow && move !== 'vault' && move !== 'hit';
     const fast = blow || move === 'block' ? 30 : move === 'vault' || move === 'hit' ? 22 : 8, hands = s.bash !== null || s.aiming || s.reload !== null ? 26 : fast;
     share.back = near(share.back, want ? 1 : 0, want ? fast : 9); share.legs = near(share.legs, Number(want?.legs ?? 0), speed > 1 ? Math.max(12, fast) : fast); share.left = near(share.left, want?.left ? 1 : 0, hands); share.right = near(share.right, want?.right && !low ? 1 : 0, hands); this.low = near(this.low, low ? 1 : 0, 8); share.fist = near(share.fist, want?.blow && want.right ? 1 : 0, want?.blow ? 30 : 12);
@@ -257,11 +259,11 @@ export class Figure {
     this.regards(s, side0, dt);
 
     // the gun, and the arms to it
-    this.set = near(this.set, (isGun(s.gun) || s.gun === 'hatchet') && s.deed && s.climbing === null ? Math.min(1, doing(s.deed.how).aside * 1.4) : 0, 9);
+    this.set = near(this.set, (isGun(s.gun) || isAxe(s.gun)) && s.deed && s.climbing === null ? Math.min(1, doing(s.deed.how).aside * 1.4) : 0, 9);
     const where = lightIn(s), hold = this.hold, g = s.gun, gunned = isGun(g), [hx, hy, hz, hPitch, hYaw, hRoll] = swingAt(s.builds ? 'hatchet' : g, s.bash, this.nth, s.off), load = (this.loading = g === 'pump' || g === 'rifle' ? near(this.loading, s.reload === null ? 0 : 0.65 + 0.35 * Math.sin(Math.PI * Math.min(1, s.reload)), 12) : s.reload === null ? 0 : Math.sin(Math.PI * Math.min(1, s.reload))) /* shell after shell: the gun stays turned over */, run = this.sprint * (1 - p);
     const at = [0, 1, 2].map((i) => READY[g][i] + (AIMED[g][i] - READY[g][i]) * Math.max(this.aim, p * 0.6)).map((a, i) => a + (RUNNING[i] - a) * run).map((a, i) => a + (LOW[i] - a) * this.low).map((a, i) => a + (DOWN[i] - a) * this.set);
     hold.visible = (s.climbing === null || !!this.over) && !(this.shown?.away && share.right > 0.5);
-    for (const id in this.guns) this.guns[id as HeldId].visible = id === g; if (!gunned && g !== 'hatchet') this.guns[g].rotation.z = s.use?.what === 'cut' ? 0 : Math.PI; // a knife is fought with blade down
+    for (const id in this.guns) this.guns[id as HeldId].visible = id === g; if (!gunned && !isAxe(g)) this.guns[g].rotation.x = s.use?.what === 'cut' ? 0 : -LEANS; // a knife lies slantwise in the fist, with its blade running on ahead
     object.updateMatrixWorld(true);
     const facing = new THREE.Quaternion().setFromEuler(new THREE.Euler(s.pitch, s.yaw, -0.15 * lean, 'YXZ')), aimed = facing.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.55 * run + 0.35 * load + 0.16 * this.recoil + hPitch - 0.85 * this.set, 0.75 * run + 0.2 * load + hYaw, 0.3 * run - 0.4 * load + hRoll, 'YXZ')));
     const bob = run * 0.035 * Math.sin(this.round * Math.PI * 2), neck = rig.at('Neck', new THREE.Vector3());
@@ -315,13 +317,13 @@ export class Figure {
         lies.slerp(held, share.fist); from.lerp(new THREE.Vector3(...wrist).negate().applyQuaternion(lies), share.fist);
       }
       mover.toward(ARM.left, share.left); mover.toward(ARM.right, share.right); object.updateMatrixWorld(true);
-      if (share.right && g === 'hatchet' && this.shown?.move !== 'vault' && this.shown?.move !== 'hit' && share.fist < 0.5) { // hanging at the side, a hatchet points ahead: the forearm and the wrist each turn half of that
+      if (share.right && isAxe(g) && this.shown?.move !== 'vault' && this.shown?.move !== 'hit' && share.fist < 0.5) { // hanging at the side, a hatchet points ahead: the forearm and the wrist each turn half of that
         const along = rig.at('RightHandMiddle4', new THREE.Vector3()).sub(rig.at('RightHand', at)).normalize(), blade = UP.clone().applyQuaternion(hand.getWorldQuaternion(new THREE.Quaternion()).multiply(lies)).projectOnPlane(along), ahead = look0.clone().projectOnPlane(along);
         if (blade.length() > 0.2 && ahead.length() > 0.2) { const turn = blade.angleTo(ahead) * Math.sign(blade.cross(ahead).dot(along)) * share.right * 0.5; tip('RightForeArm', along, turn); object.updateMatrixWorld(true); tip('RightHand', along, turn); object.updateMatrixWorld(true); }
       }
       if (share.right) { hand.getWorldQuaternion(was); aimed.copy(was).multiply(lies); spot.copy(from).applyQuaternion(was).add(rig.at('RightHand', at)); hold.quaternion.copy(object.quaternion).invert().multiply(aimed); hold.position.copy(object.worldToLocal(spot.clone())); }
     }
-    if (s.wood && s.bash !== null && s.gun === 'hatchet') { rig.reach('LeftArm', 'LeftForeArm', 'LeftHand', new THREE.Vector3(-0.03, -0.11, 0.05).applyQuaternion(aimed).add(spot), side0.clone().multiplyScalar(0.7).addScaledVector(UP, -1)); rig.point('LeftHand', 'LeftHandMiddle4', new THREE.Vector3(0.5, 0.1, -0.9).applyQuaternion(aimed)); } // both hands on it, for wood
+    if ((s.wood && s.bash !== null && s.gun === 'hatchet') || (s.gun === 'fireaxe' && !s.deed && !s.off && !s.use && s.climbing === null && !s.running && !s.down)) { rig.reach('LeftArm', 'LeftForeArm', 'LeftHand', new THREE.Vector3(-0.03, -0.11, 0.05).applyQuaternion(aimed).add(spot), side0.clone().multiplyScalar(0.7).addScaledVector(UP, -1)); rig.point('LeftHand', 'LeftHandMiddle4', new THREE.Vector3(0.5, 0.1, -0.9).applyQuaternion(aimed)); } // both hands on it, for wood
     const empty = { left: where === 'hand' || (s.use && !this.shown?.away) ? 0 : share.left || (gunned ? 0 : 0.5), right: this.shown?.away ? share.right : 0 }; if (s.deed && !this.shown?.away) { const { grip } = reachAt(s.deed.how, s.deed.k); empty.left = s.deed.how === 'phone' ? 0.6 : grip === 'fist' || grip === 'pinch' ? 0.15 : 1; }
     for (const k of ['left', 'right'] as const) for (const f of this.fingers[k]) f.o.quaternion.slerpQuaternions(f.shut, f.loose, empty[k]);
     object.updateMatrixWorld(true);
@@ -373,6 +375,19 @@ export class Figure {
     const { rig, object } = this, v = new THREE.Vector3(), on = big ? (['LeftHand', 'RightHand', 'LeftForeArm', 'RightForeArm'] as const) : (['RightHand', 'RightForeArm'] as const), at = o.position.set(0, 0, 0); for (const k of on) at.addScaledVector(rig.at(k, v), 1 / on.length);
     if (big) { o.quaternion.copy(object.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(UP, Math.PI / 2)); at.addScaledVector(v.set(0, 0, -1).applyQuaternion(object.quaternion), 0.16).y -= 0.34; }
     else { const way = rig.at('RightHand', new THREE.Vector3()).sub(rig.at('RightForeArm', v)); o.rotation.set(0, Math.atan2(way.x, way.z), 0); at.y += 0.03; }
+  }
+  /** Hangs a deer or a boar over their right shoulder: it goes where the chest goes, the right fist holds it by the hind legs and the left arm swings. After `update`. `legs`: where those are, in the animal's own terms (`BODY` in animals/carried.ts). */
+  shoulders(o: THREE.Object3D, legs: THREE.Vector3) {
+    const { rig, object } = this, v = new THREE.Vector3(), chest = rig.bones.Spine2.getWorldQuaternion(new THREE.Quaternion()).multiply(this.chest); this.hold.visible = false;
+    o.position.copy(rig.at('LeftArm', new THREE.Vector3())).add(rig.at('RightArm', v)).multiplyScalar(0.5); o.quaternion.copy(chest).multiply(new THREE.Quaternion().setFromAxisAngle(UP, Math.PI)); o.updateMatrixWorld(true);
+    if (this.wasClimbing) return; // they need both hands
+    const way = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).normalize().applyQuaternion(o.quaternion), fingers = way(1, 0.1, 0.1), wrist = o.localToWorld(legs.clone()).addScaledVector(way(0, 0, 1), RIM.palm + 0.02).addScaledVector(fingers, -RIM.wrist);
+    rig.reach('RightArm', 'RightForeArm', 'RightHand', wrist, way(-0.7, -0.7, 0.1)); object.updateMatrixWorld(true); this.clasp('Right', fingers, way(0, 1, 0)); for (const f of this.fingers.right) f.o.quaternion.copy(f.shut);
+    if (!this.light?.visible) {
+      const side = new THREE.Vector3(-1, 0, 0).applyQuaternion(object.quaternion), ahead = new THREE.Vector3(0, 0, -1).applyQuaternion(object.quaternion), t = rig.at('Hips', new THREE.Vector3()).addScaledVector(side, 0.28).addScaledVector(ahead, 0.05 - 0.17 * Math.sin(this.round * Math.PI * 2) * this.going); t.y -= 0.06;
+      rig.reach('LeftArm', 'LeftForeArm', 'LeftHand', t, side.clone().multiplyScalar(0.55).addScaledVector(UP, -0.6).addScaledVector(ahead, -0.4)); rig.point('LeftHand', 'LeftHandMiddle4', v.copy(ahead).multiplyScalar(0.3).addScaledVector(UP, -1).normalize()); for (const f of this.fingers.left) f.o.quaternion.copy(f.loose);
+    }
+    object.updateMatrixWorld(true);
   }
 
   /** Turns a hand so its fingers and its thumb lie these ways. Half of the turn is in the forearm, as it is in an arm. */

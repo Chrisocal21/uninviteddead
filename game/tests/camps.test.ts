@@ -13,6 +13,9 @@ import { street } from '../src/world/plots';
 const read = (f: string) => { const b = gunzipSync(readFileSync(`public/assets/map/${f}.dat`)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
 const g: HeightGrid = { grid: 2049, size: 1600, cell: 1600 / 2048, h: unpack(read('land'), 2049, 0.02, -100) }, land = (x: number, z: number) => sampleHeight(g, x, z), wet = new Uint8Array(read('water')), M = 1025;
 describe('the camps', () => {
+  it('hang the pot over the middle of the fire, and the tripod stands round it', () => { // the hook and the feet as they are in the model
+    const hung = CAMPS.flatMap((c) => c.parts.filter((p) => p.what === 'cooking_tripod')); expect(hung.length).toBeGreaterThan(0); for (const p of hung) { const at = (x: number, z: number) => ({ x: p.x + x * Math.cos(p.yaw) + z * Math.sin(p.yaw), z: p.z - x * Math.sin(p.yaw) + z * Math.cos(p.yaw) }), hook = at(-0.18, 0); expect(Math.hypot(hook.x, hook.z)).toBeLessThan(0.01); for (const [x, z] of [[-0.444, -0.526], [-0.443, 0.531], [0.454, -0.009]]) { const f = at(x, z); expect(Math.hypot(f.x, f.z)).toBeGreaterThan(0.55); } }
+  });
   it('are on flat dry ground in the woods, off the roads and away from houses', () => {
     for (const c of CAMPS) {
       const h: number[] = [];

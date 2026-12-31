@@ -88,7 +88,7 @@ Back in the Day (walk-in rec room), Castle, Nova Saga, Ourcade (`artcade`), Grid
 **Chris:** "I want to save old, like clean assets versus worn down assets. Because I want to make these assets be usable in different games."
 
 1. **Nothing clean is ever overwritten.** Every thing exists the way it was in 2019. The 18 years are a layer on top of it.
-2. **One number does it: `age`, from 0 (new) to 1 (eighteen years).** Rust, moss, dirt, what is bent and what is missing all follow from it, always the same for the same thing. So one fence is every fence, from new to fallen down.
+2. **One number does it: `age`, from 0 (new) to 1 (eighteen years).** Rust, moss, dirt, what is bent and what is missing all follow from it, always the same for the same thing. So one fence is every fence, from new to fallen down. **Built on Dec 31, 2026:** `game/src/world/age.ts`. It says how old every building is and what it tells: kept, quiet, grown over, fallen, or left behind by people. In the copy we work on, `?age=0` shows the clean town and `?age=1` the old one.
 3. **A model that is a file** (`.glb`) keeps its clean file. When a worn one is needed as a file of its own, it gets the same name with `-worn` at the end, and never takes the place of the first.
 4. **Later: a small tool that writes both out as `.glb`,** clean and worn, with name, size and license, so another game can load them. Not today. First the world has to look right.
 5. **Only what may go into another game goes on that shelf:** made in our own code, made by Chris, or CC0. The rest stays here. [CREDITS](../game/public/assets/CREDITS.md) says which is which.

@@ -5,7 +5,7 @@ import type { ModId } from './parts';
 import type { MeleeId } from './rules';
 
 /** The models lie along x, their head at -x and their edge down (m). `steel`: everything before this is blade. `wood`: everything after this is handle. `ground`: how wide a new edge is. `bit`: how far from the edge a painted head stays bare, or 0 for a blade that is not painted. */
-const PARTS_OF: Record<MeleeId, { steel: number; wood: number; ground: number; bit: number }> = { hunting: { steel: -0.0135, wood: 0.0145, ground: 0.0062, bit: 0 }, stone: { steel: -0.0125, wood: 0.027, ground: 0.0075, bit: 0 }, hatchet: { steel: -0.0985, wood: -0.098, ground: 0.0125, bit: 0.042 } };
+const PARTS_OF: Record<MeleeId, { steel: number; wood: number; ground: number; bit: number }> = { hunting: { steel: -0.0135, wood: 0.0145, ground: 0.0062, bit: 0 }, stone: { steel: -0.0125, wood: 0.027, ground: 0.0075, bit: 0 }, hatchet: { steel: -0.0985, wood: -0.098, ground: 0.0125, bit: 0.042 }, fireaxe: { steel: -0.09, wood: -0.09, ground: 0.0125, bit: 0.042 } };
 let dice: Float32Array | null = null;
 /** Soft noise in space, 0 to 1. It comes round again after 32. */
 function noise(x: number, y: number, z: number): number {

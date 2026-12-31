@@ -108,7 +108,7 @@ Since Dec 30, 2026 (Chris) every one of them has cloth and one useful thing that
 | Build something (one wall, the cheapest) | 2 | 3 |
 | **All** | **10** | **20** |
 
-"Make a house yours" costs nothing if its doors still shut. A new door is 2 planks and 4 nails.
+"Make a house yours" costs nothing if its doors still shut. A new door is 2 planks and 4 nails. Boards get weak outside: from day 7 on, 1 plank and 3 nails make all the boards of one door or window good again. A whole house after two weeks is about 8 planks and 24 nails, a third of what it took.
 
 **One small house:** the 2 by 2 cabin in `build/house.ts`, one storey. 4 foundations, 4 floors over it, 1 wall, 5 windows, 2 doors and 4 roof pieces: **46 planks and 73 nails.**
 
@@ -152,3 +152,7 @@ These are notes, not changes. Nothing was changed.
 - The dead who are about every night outside the hordes. How many you kill depends on how you play.
 - Things your companion brings back.
 - Boards you pull off windows and doors you boarded yourself.
+
+## The first two days (Dec 31, 2026)
+
+Since the shelves are as bare as they look, somebody new still finds enough. The test `panic.test.ts` lets 400 of them open three places an hour, the nearest first, and eat only what lies in those: no river, no berries, no deer, nothing from the dead. In the middle game food never drops under 54 of 100, in one of ten it drops to 24, and in 4 of 100 it runs out once. Before today that was 54, 26 and 2 of 100. There are 585 places to search now.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GOODS, MOST, PARTS, PART_NAMES, RECIPES, RECIPE_IDS, burnsAt, cardIn, dishAt, dishesOf, gather, goodOf, goodText, knownAtFirst, portions, putOn, recipesOf, stageAt, takeOff, type Part, type Recipe, type RecipeId } from '../src/camp/recipes';
+import { GOODS, MOST, POT, PARTS, PART_NAMES, RECIPES, RECIPE_IDS, burnsAt, cardIn, dishesOf, gather, goodsOf, goodText, knownAtFirst, portions, putOn, recipesOf, stageAt, takeOff, type Part, type Recipe, type RecipeId } from '../src/camp/recipes';
 import { Needs, STRONG, WARM } from '../src/life/needs';
 import { Pack, item, type ItemId } from '../src/loot/loot';
 import { worth } from '../src/menu/cooking';
@@ -11,13 +11,13 @@ const pack = (...s: [ItemId, number][]) => { const p = new Pack(); for (const [i
 /** What it is worth to eat what goes in as it is. */
 const plain = (r: Recipe) => Object.entries(r.needs).reduce((n, [part, k]) => n + k! * Math.min(...PARTS[part as Part].map((i) => (i === 'water' || i === 'river' ? 0 : item(i).feeds ?? 0))), 0);
 describe('the recipe book', () => {
-  it('has seventeen, six of them known from the start, each with a meal of its own that can be eaten', () => {
-    expect(RECIPE_IDS).toHaveLength(17); expect(knownAtFirst()).toHaveLength(6); const all = RECIPE_IDS.map((r) => RECIPES[r].makes); expect(new Set(all).size).toBe(17);
+  it('has twenty-three, ten of them known from the start, each with a meal of its own that can be eaten', () => {
+    expect(RECIPE_IDS).toHaveLength(23); expect(knownAtFirst()).toHaveLength(10); const all = RECIPE_IDS.map((r) => RECIPES[r].makes); expect(new Set(all).size).toBe(23);
     for (const id of [...all, 'scorched', 'burnt'] as ItemId[]) { expect(item(id).feeds, id).toBeGreaterThan(0); expect(MEALS[id as keyof typeof MEALS], id).toBeTruthy(); }
   });
   it('says for every part what it is called and where to find it, and uses only things the game has', () => { for (const [part, of] of Object.entries(PARTS)) { expect(PART_NAMES[part as Part].from.length).toBeGreaterThan(8); for (const id of of) expect(item(id).name).toBeTruthy(); } });
   it('makes every meal worth more than what went into it, and a burnt one hardly any', () => { for (const r of RECIPE_IDS) { const { feeds = 0, wets = 0 } = item(RECIPES[r].makes); expect(feeds + wets, r).toBeGreaterThan(plain(RECIPES[r])); expect(feeds, r).toBeGreaterThanOrEqual(item('burnt').feeds! * 2); } expect(item('scorched').feeds!).toBeGreaterThan(item('burnt').feeds!); });
-  it('says what a good meal does in plain words', () => { for (const r of RECIPE_IDS) { const { buff } = RECIPES[r] as Recipe; expect(goodText(RECIPES[r])).toBe(buff ? `${GOODS[buff.what].name} for ${buff.hours} hours: ${GOODS[buff.what].does}` : ''); expect(goodOf(RECIPES[r].makes)).toEqual(buff); } expect(goodOf('beans')).toBeNull(); expect(worth('stew')).toMatch(/food and \d+ water/); });
+  it('says what a good meal does in plain words', () => { for (const r of RECIPE_IDS) { const { buff, also } = RECIPES[r] as Recipe, all = [buff, also].filter((b) => !!b); expect(goodText(RECIPES[r])).toBe(all.map((b) => `${GOODS[b.what].name} for ${b.hours} hours: ${GOODS[b.what].does}`).join('. ')); expect(goodsOf(RECIPES[r].makes)).toEqual(all); } expect(goodsOf('beans')).toEqual([]); expect(worth('stew')).toMatch(/food and \d+ water/); });
 });
 describe('cooking', () => {
   it('takes the right things, and never counts one twice', () => {
@@ -38,7 +38,6 @@ describe('cooking', () => {
   it('stays on until it is done, and gives the bottles and cans back', () => {
     const p = pack(['raw', 1], ['beans', 1], ['tomato', 1]), d = putOn(AT, 'chili', 1, p)!; expect(takeOff(d)).toBeNull(); d.secs = RECIPES.chili.secs * 1.1; expect(takeOff(d)![0]).toEqual({ id: 'chili', n: 1 }); expect(takeOff(d)!.length).toBe(2);
     const stew = putOn(AT, 'stew', 1, pack(['raw', 1], ['carrot', 2], ['river', 1]))!; stew.secs = 1e4; expect(takeOff(stew)).toEqual([{ id: 'burnt', n: 1 }, { id: 'bottle', n: 1 }]);
-    expect(dishAt([stew], AT)).toBe(stew); expect(dishAt([stew], { x: 5, z: -4 })).toBeNull(); expect(dishAt([stew], null)).toBeNull();
   });
 });
 describe('what a meal does for you', () => {
@@ -49,7 +48,7 @@ describe('recipe cards', () => {
   it('turn up in kitchens, sooner the longer you found none, and never twice', () => {
     const known = new Set<RecipeId>(knownAtFirst()); const rnd = mulberry32(12); let kitchens = 0, dry = 0;
     while (known.size < RECIPE_IDS.length && kitchens < 200) { kitchens++; const card = cardIn(known, dry, rnd); if (card) { expect(known.has(card)).toBe(false); known.add(card); dry = 0; } else dry++; }
-    expect(known.size).toBe(17); expect(kitchens).toBeLessThan(40); expect(cardIn(known, 99, () => 0)).toBeNull(); expect(cardIn(new Set(knownAtFirst()), 9, () => 0.99)).toBeTruthy();
+    expect(known.size).toBe(23); expect(kitchens).toBeLessThan(50); expect(cardIn(known, 99, () => 0)).toBeNull(); expect(cardIn(new Set(knownAtFirst()), 9, () => 0.99)).toBeTruthy();
   });
 });
 describe('in a save', () => {
@@ -57,6 +56,6 @@ describe('in a save', () => {
   it('loads an older one, with the first recipes and nothing on the fire', () => { const s = restore(old)!; expect(s.dishes).toBeUndefined(); expect(recipesOf(s.recipes)).toEqual(knownAtFirst()); expect(s.goods).toBeUndefined(); });
   it('keeps a dish, the recipes and what a meal still does, and drops what makes no sense', () => {
     const d = { ...AT, id: 'stew', n: 2, secs: 7, used: [{ id: 'raw', n: 2 }] }, s = restore({ ...old, dishes: [d, { ...d, id: 'gold' }, { ...d, secs: 'x' }, null], recipes: ['chili', 'gold'], goods: { full: 3, warm: -1, strong: 'x' } })!;
-    expect(s.dishes).toEqual([d]); expect(s.recipes).toEqual([...knownAtFirst(), 'chili']); expect(s.goods).toEqual({ full: 3, warm: 0, strong: 0 }); expect(dishesOf([{ ...d, n: 99 }])[0].n).toBe(MOST); expect(dishesOf('x')).toEqual([]);
+    expect(s.dishes).toEqual([d]); expect([...s.recipes!].sort()).toEqual([...knownAtFirst(), 'chili'].sort()); expect(s.goods).toEqual({ full: 3, warm: 0, strong: 0 }); expect(dishesOf([{ ...d, n: 99 }])[0].n).toBe(POT); expect(dishesOf('x')).toEqual([]);
   });
 });

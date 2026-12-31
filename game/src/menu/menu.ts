@@ -3,15 +3,15 @@ import { PAGES, entries, isPage, saveLine, step, tabs, when, type Entry, type It
 import { nearestTo, type Button } from '../player/pad';
 
 const HELP = { list: [['Up', ''], ['Down', 'Move'], ['Enter', 'Select']], page: [['Esc', 'Back']] }, PADS = { list: [['D-pad', 'Move'], ['A', 'Select']], page: [['D-pad', 'Move and change'], ['A', 'Select'], ['B', 'Back']] };
-const WHO = [['Arrows', 'Move'], ['Enter', 'Select'], ['Esc', 'Back']], PAUSED = [['Q', ''], ['E', 'Tabs'], ['Arrows', 'Move'], ['Enter', 'Select']], PADDED = [['LB', ''], ['RB', 'Tabs'], ['D-pad', 'Move and change'], ['A', 'Select'], ['B', 'Resume']];
+const WHO = [['Arrows', 'Move'], ['Enter', 'Select'], ['Esc', 'Back']], PAUSED = [['Q', ''], ['E', 'Tabs'], ['Arrows', 'Move'], ['Enter', 'Select'], ['Esc', 'Back to the game']], PADDED = [['LB', ''], ['RB', 'Tabs'], ['D-pad', 'Move and change'], ['A', 'Select'], ['B', 'Resume']];
 /** Somebody is writing on this: the keys are letters. */
 export const writing = (e: EventTarget | null) => (e instanceof HTMLInputElement && e.type === 'text') || e instanceof HTMLTextAreaElement;
 /** What fills a tab, each time it opens. `stick`: the right stick over it (px), `zoom`: the triggers. */
 export type Filler = { show(): void; stick?(x: number, y: number): void; zoom?(by: number): void };
 /** How things stand, asked for each time the menu opens. */
-export type Now = { hours: number; title: string; more: string; vitals: [string, number][]; /** About the graphics, or ''. */ note: string };
+export type Now = { hours: number; title: string; more: string; vitals: [string, number][]; /** Closing the game now loses nothing. */ safe: boolean; horde: boolean; /** About the graphics, or ''. */ note: string };
 
-export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void; quit(): void; /** Hands on the way into this room. What came of it, for the button. */ invite?(): Promise<string>; /** Out of the room. */ alone?(): void }, testing = false, room: { far: boolean } | null = null) {
+export function createMenu(cover: HTMLElement, on: { play(): void; /** You are stuck in something. */ loose(): void; fresh(): void; quit(): void; /** Hands on the way into this room. What came of it, for the button. */ invite?(): Promise<string>; /** Out of the room. */ alone?(): void }, testing = false, room: { far: boolean } | null = null) {
   const $ = <T extends HTMLElement = HTMLElement>(q: string) => cover.querySelector<T>(q)!;
   const go = $('#go'), page = $('#page'), title = $('#page h2'), back = $<HTMLButtonElement>('#back'), saved = $('#saved'), help = $('#help'), state = $('#state'), name = $('h1 span'), strip = $('#tabs');
   const fill = new Map<Page, Filler>(), heads = new Map<Page, HTMLButtonElement>(); let last: Page = 'map', first = '';
@@ -31,7 +31,7 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
     if (e.sure && sure !== e.id) { sure = e.id; label(); return; }
     sure = null; label();
     if (isPage(e.id)) show(e.id, true);
-    else if (e.id === 'play') on.play(); else if (e.id === 'fresh') on.fresh(); else if (e.id === 'alone') on.alone?.(); else if (e.id === 'invite') { const b = buttons.get('invite')!; void on.invite?.().then((said) => { b.textContent = said; setTimeout(label, 5000); }); } else on.quit();
+    else if (e.id === 'play') on.play(); else if (e.id === 'loose') on.loose(); else if (e.id === 'fresh') on.fresh(); else if (e.id === 'alone') on.alone?.(); else if (e.id === 'invite') { const b = buttons.get('invite')!; void on.invite?.().then((said) => { b.textContent = said; setTimeout(label, 5000); }); } else on.quit();
   };
   const button = (id: Item) => {
     let b = buttons.get(id);
@@ -41,12 +41,12 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
   };
   const line = (tag: string, text: string, into: HTMLElement) => { const e = document.createElement(tag); e.textContent = text; into.append(e); return e; };
   const draw = () => {
-    list = entries({ started, saved: save !== null, came, room }); sure = null;
+    list = entries({ started, saved: save !== null, came, room, safe: now?.safe }); sure = null;
     go.replaceChildren(...list.map((e) => { const b = button(e.id); b.onclick = () => press(e); b.onblur = () => { if (sure === e.id) { sure = null; label(); } }; if (isPage(e.id)) b.setAttribute('aria-controls', 'page'); return b; }));
     label();
     cover.classList.toggle('paused', started); strip.hidden = !started;
     name.textContent = started ? 'Paused' : ''; // the name itself is a picture
-    saved.textContent = ready ? saveLine({ started, hours: save, now: now?.hours ?? 0 }) : '';
+    saved.textContent = ready ? saveLine({ started, hours: save, now: now?.hours ?? 0, safe: now?.safe, horde: now?.horde }) : '';
     state.hidden = !started || !now;
     state.replaceChildren();
     if (!started || !now) return;

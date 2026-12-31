@@ -2,7 +2,33 @@
 
 *Belongs to Part 4 of the plan. The map of all parts is in [MASTER.md](../MASTER.md).*
 
-**Status: an idea, written down on Dec 30, 2026, 10:41 PM. Nothing of it is started.** Chris looks at pictures of today's cooking first and gives his pointers. Then it gets tasks.
+**Status: the first part is built (Dec 31, 2026).** Chris calls all of this the **Cooking DLC**: only a name, it is part of the free game. This first part is meant to get it from about 5% to about 25%.
+
+## What is built `[claude]`
+
+- **The prep table.** The plain wood table, with a board, a hand grinder, a mortar and a bowl. You make it on the Crafting tab. Look at it and press the use key: it offers the next job, and all you carry goes through in one go, in 2 to 6 seconds. The mouse wheel shows the other jobs.
+- **The way of a patty:** cut up meat and onions, grind the meat, crush nettle and onion, mix it and shape patties. Four times the use key, for a whole deer.
+- **Also at the table:** skewers (cut meat, onion, a branch), cattail flour, flatbread dough, and a burger out of a patty, a flatbread and onion.
+- **Anything flat will do to cut on,** with a knife: a camp table, a counter, a desk. Grinding, crushing and mixing need the prep table.
+- **Four places round every fire,** none in the middle. A patty, a pan or a pot on each, in any mix. A wood stove has two, and patties go in a pan there, two at a time. A tripod keeps its pot on the hook.
+- **You lay a piece down and take it off yourself.** The one you look at. Each has its own time.
+- **You see how far it is:** raw and red, pale from the rim in, brown with the marks of the grate, black with cracks. Too early is red in the middle and makes you sick, but it can go back on. Smoke only comes from what burns. Nothing catches fire.
+- **No bar and no message.** Whoever wants them back: Settings, Cooking bar.
+- **Soup up to the wall of the pot,** with cut pieces in it, fat on it, and small bubbles where it boils.
+- **The pot at your camp.** It holds 8 bowls and never burns. Eat from it, take a bowl with you, or put more of the same in. The level goes down as you eat.
+- **New to eat:** venison patties, skewers, flatbread, venison burger, hunter's stew, mushroom soup, tomato soup. 23 recipes now, and some meals do two things for you.
+- **The smell draws nobody,** neither animals nor the dead (Chris).
+- **To try it at once:** Mods, "A place to cook in front of me".
+
+The rules are in `camp/prep.ts`, `recipes.ts` and `hobs.ts`, the looks in `patty.ts`, `broth.ts`, `cookingView.ts` and `prepView.ts`.
+
+## What comes next
+
+1. **Butchering is a job of its own** (Chris, 11:07 PM: "that whole thing should be something"). A knife at the animal or on a table, and different pieces come off it: good cuts for the grate, the lesser ones for the grinder, bones for broth, fat.
+2. More that goes through the table: sausage, broth, more seasonings that change what a meal does.
+3. A drying rack and a smoker, so meat keeps.
+4. The kitchens in the houses, once there is power or gas.
+5. The older dishes in a pan (steak, potatoes, fish, corn, hash) get the same looks as the patties.
 
 ## What Chris wants
 
@@ -12,15 +38,6 @@
 - **Deep perks and buffs.** That goes further than H.21, which said few and simple.
 - It should look good too.
 - Icarus is the example for how deep it goes. The Front is the second one. His own site, CookbookVerse, is a source of ideas for dishes. The game does not need its AI key: recipes in a game are fixed.
-
-## What is in the game today
-
-- **17 recipes.** You know six from the start. The rest are on cards in kitchens and in four books that lie in town.
-- **Two ways: in a pan or in a pot.** On a campfire, at a camp, on a wood stove you built, or on a fire barrel. Up to four portions at once, one dish on each fire.
-- **One step.** Everything goes in at once. Nothing is cut, ground, mixed or dried first.
-- **It burns.** You have to come back in time.
-- **Four effects:** Full, Rested, Warm and Strong.
-- **The stoves in the houses do not work.** They are only furniture.
 
 ## What the two games do
 
@@ -70,9 +87,7 @@ Sources: [pindrop.gg](https://pindrop.gg/icarus/guides/best-food), [eip.gg](http
   - **Nothing ever catches fire.**
 - **On an open fire or a barbecue it burns if you leave it.**
 - **A pot on a stove just goes on.** It simmers, and nothing happens to it, however long you are away (Chris).
-
-What that changes in the game of today: the bar that says "Done. Take it off" is no longer needed. Claude's suggestion: off as it comes, and a switch in Settings for whoever wants it. Today you cannot take food off before it is done. Then you could, and undercooked meat would make you sick.
-
-## The first thing to build (a suggestion, waits for Chris's yes)
-
-One dish, all the way, before any other: **venison patties.** Cut the deer on the board, grind the lesser cuts, crush dried nettle and onion in the mortar, mix it in the bowl, and into the pan. If that one is fun, the rest is more of the same. If it is a chore, we find out after one dish and not after thirty.
+- **Four places round the sides, "like a stove almost"** (11:16 PM). Nobody puts an iron pan in the middle of the flames.
+- **"Almost that hands on"** (10:55 PM): you put things on and take them off yourself. But no standing there and acting it out.
+- **A pot of chili at your camp at all times** (11:19 PM), the same pot as now.
+- **No depth in hunting and fishing for now** (11:07 PM). The animals on the map are enough to live off.

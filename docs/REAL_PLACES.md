@@ -108,6 +108,8 @@ Read up on Dec 31, 2026. **What they look like is not checked yet:** the chat ge
 
 **More that is really there** (airfield with a museum of old planes, RV park, power plant, cable way, library, the carved bear), and which building of ours is the town hall and which are the churches: [TODAY.md](TODAY.md), at the top (Dec 31, 2:04 PM).
 
+**The whole list, 47 places, to tick off: [THE_LIST.md](THE_LIST.md).**
+
 ## Ball fields and real roads (Dec 31, 11:11 AM)
 
 - **Chris:** "I want to add things into it, so like ballparks, football stadiums, stuff like that." The real town has both. They are small-town ones, a big stadium belongs in a city far down the road.

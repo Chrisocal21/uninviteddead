@@ -7,4 +7,10 @@ export const OPEN_AT: { x: number; z: number; plan: PlanName }[] = [
   { x: -37, z: 170, plan: 'hardware' }, { x: -25, z: 170, plan: 'sports' }, { x: -16, z: 166, plan: 'bakery' }, { x: -8, z: 170, plan: 'barber' }, { x: 1, z: 170, plan: 'theatre' }, { x: 9, z: 170, plan: 'drugs' }, { x: 17, z: 170, plan: 'tavern' },
   { x: 24, z: 170, plan: 'shoes' }, { x: 32, z: 170, plan: 'thrift' }, { x: 40, z: 164, plan: 'bank' }, { x: 48, z: 164, plan: 'books' }, { x: 59, z: 168, plan: 'grocery' }, { x: 74, z: 168, plan: 'auto' },
   { x: -35, z: 120, plan: 'feed' }, { x: -23.5, z: 125, plan: 'laundry' }, { x: -16, z: 125, plan: 'florist' },
+  // homes all over town (Dec 31, 2026): one near where you start, one across the river, the west side, and the south
+  { x: 60, z: 56, plan: 'house' }, { x: 186, z: -204, plan: 'house' },
+  { x: -305, z: 118, plan: 'house' }, { x: -326, z: 78, plan: 'house' }, { x: -325, z: 124, plan: 'house' }, { x: -340, z: 168, plan: 'house' }, { x: -405, z: 22, plan: 'house' }, { x: -354, z: 306, plan: 'house' }, { x: -331, z: 359, plan: 'house' },
+  { x: 13, z: 460, plan: 'house' }, { x: 38, z: 475, plan: 'house' }, { x: 26, z: 458, plan: 'house' }, { x: 2, z: 461, plan: 'house' }, { x: -451, z: 98, plan: 'house' },
+  // the volunteer fire station, with the axe and the generator
+  { x: -11, z: 71, plan: 'fire' },
 ];

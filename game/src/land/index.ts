@@ -32,6 +32,7 @@ import { loadSkyline } from './world/skyline';
 import { ValleyClock, elevationDeg, moonDirection, moonPhase, sunDirection } from './world/clock';
 import { loadGroundSets } from './world/ground';
 import { createLake } from './world/lake';
+import { pooled, rained, skyHigh, skyLow } from './world/wet';
 import { gloom, lightingAt, shaded, type LightState } from './world/lighting';
 import { worldOf } from './world/quality';
 import { createRiver } from './world/river';
@@ -117,7 +118,7 @@ export type Landscape = {
   tier: Tier;
   /** Was the land read from the browser's cache rather than made fresh? */
   cached: boolean;
-  wind: WindState;
+  wind: WindState; /** Rain: set from outside. */ weather: { falls: number; wet: number; pools: number };
   /** The light that shines through leaves. Plants of your own can glow with it too, and it follows the clock. */
   plantLight: PlantLight;
   /** Advance time, wind and water and fit the plants to the camera. Call once a frame, after moving the camera. */
@@ -258,12 +259,17 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
   camera.position.set(start.pos.x, start.pos.y, start.pos.z);
   camera.rotation.set(start.pitch, start.yaw, 0, 'YXZ');
 
+  /** `falls`: how hard it rains, 0 to 1. `wet`: how wet everything is, and `pools`: how much of it stands in puddles. */
+  const weather = { falls: 0, wet: 0, pools: 0 };
   let mist = 0; // how far into the woods the air is, eased
   let waterTime = 0; // seconds the water has run
   /** Light the world for the clock's current time; `dt = Infinity` snaps the exposure and environment (after a jump). */
   const light = (dt: number): LightState => {
     const hour = clock.hour, sun = sunDirection(hour), moon = moonDirection(clock.hours);
-    const state = lightingAt(hour, sun, moon, moonPhase(clock.hours), gloom(clock.hours));
+    const state = lightingAt(hour, sun, moon, moonPhase(clock.hours), Math.max(gloom(clock.hours), weather.falls * 1.05));
+    if (weather.falls) { state.stars *= Math.max(0.12, 1 - weather.falls * 3); state.fogDensity *= 1 + 1.6 * weather.falls; }
+    rained.value = weather.wet; pooled.value = weather.pools;
+    if (weather.wet) { skyHigh.value.set(state.skyColor).multiplyScalar(state.hemiIntensity / Math.PI); skyLow.value.set(state.fogColor).lerp(skyHigh.value, 0.5); }
     if (layout.real) { // under the trees the damp air closes in
       const { x, y, z } = camera.position, over = y - valley.heightAt(x, z), deep = valley.biomeAt(x, z).forest * Math.min(1, Math.max(0, 1 - (over - 12) / 25));
       mist += (deep - mist) * (1 - Math.exp(-dt / 2.5));
@@ -366,7 +372,7 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
   };
 
   return {
-    fell, grow, wear, lamp, beam, indoors, renderer, backend, post, scene, camera, valley, data, clock, layout, tier, cached, wind, plantLight: plants.light, update, resize,
+    fell, grow, wear, lamp, beam, indoors, renderer, backend, post, scene, camera, valley, data, clock, layout, tier, cached, wind, weather, plantLight: plants.light, update, resize,
     render() {
       placeShown(scene);
       scene.matrixWorldAutoUpdate = false; // done: three need not do it again for every pass

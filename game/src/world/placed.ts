@@ -20,16 +20,16 @@ export type { Row };
 export type Standing = { pieces: Piece[]; worn: Worn; things: Placed[]; boxes: Box[]; rolls: Roll[]; fires: Fire[]; beds: Bed[]; gen: Generator | null; /** Animals you laid down. */ laid?: Laid[]; /** What you dropped. */ bags?: Bag[]; baits?: Bait[]; /** What is over a fire. */ dishes?: Dish[]; /** Which camps have a fire burning, and until when. */ camps?: readonly (readonly [number, number])[]; /** Marked out, not built. */ plans?: Piece[] };
 const mm = (v: number) => Math.round(v * 1000) / 1000, c2 = (v: number) => Math.round(v * 100) / 100, near = (v: number) => mm(v).toFixed(1), on = (p: { x: number; z: number }) => `${near(p.x)},${near(p.z)}`;
 /** What each of them is called. */
-export const nameOf = { thing: (p: Placed) => `thing:${p.id}:${near(p.x)},${near(p.y)},${near(p.z)}`, box: (b: { x: number; z: number }) => `box:${on(b)}`, roll: (r: { x: number; z: number }) => `roll:${on(r)}`, fire: (f: { x: number; z: number }) => `fire:${on(f)}`, game: (l: { x: number; z: number }) => `game:${on(l)}`, bag: (b: { x: number; z: number }) => `bag:${on(b)}`, bait: (b: { x: number; z: number }) => `bait:${on(b)}`, dish: (d: { x: number; z: number }) => `dish:${on(d)}` };
+export const nameOf = { thing: (p: Placed) => `thing:${p.id}:${near(p.x)},${near(p.y)},${near(p.z)}`, box: (b: { x: number; z: number }) => `box:${on(b)}`, roll: (r: { x: number; z: number }) => `roll:${on(r)}`, fire: (f: { x: number; z: number }) => `fire:${on(f)}`, game: (l: { x: number; z: number }) => `game:${on(l)}`, bag: (b: { x: number; z: number }) => `bag:${on(b)}`, bait: (b: { x: number; z: number }) => `bait:${on(b)}`, dish: (d: { x: number; z: number; slot?: number }) => `dish:${on(d)},${d.slot ?? 0}` };
 type Grows = Pick<Bed, 'crop' | 'wet' | 'grown' | 'fed'>;
-const bedRow = (b: Grows) => [b.crop ? CROP_IDS.indexOf(b.crop) : -1, Math.ceil(b.wet * 4) / 4, Math.floor(b.grown / 2) * 2, b.fed ? 1 : 0], genRow = (g: Generator) => [mm(g.x), mm(g.y), mm(g.z), mm(g.yaw), Math.ceil(g.left * 2) / 2, g.on ? 1 : 0, g.held ? 1 : 0];
+const bedRow = (b: Grows) => [b.crop ? CROP_IDS.indexOf(b.crop) : -1, Math.ceil(b.wet * 4) / 4, Math.floor(b.grown / 2) * 2, b.fed ? 1 : 0], genRow = (g: Generator) => [mm(g.x), mm(g.y), mm(g.z), mm(g.yaw), Math.ceil(g.left * 2) / 2, g.on ? 1 : 0, g.held ? 1 : 0, g.propane ? 1 : 0];
 /** A planter as the other one tells it. While both would say the same, your own finer count stays. Whatever differs is theirs, or the two would tell each other forever. */
 export function tended(b: Bed, to: Grows) { if (!equal(bedRow(b), bedRow(to))) { b.crop = to.crop; b.wet = to.wet; b.grown = to.grown; b.fed = !!to.fed; } }
 /** The generator, in the same way. */
 export function fuelled(g: Generator | null, to: Generator): Generator { return g ? Object.assign(g, to, { left: Math.ceil(g.left * 2) === Math.ceil(to.left * 2) ? g.left : to.left }) : to; }
-const dishRow = (d: Dish) => [mm(d.x), mm(d.y), mm(d.z), RECIPE_IDS.indexOf(d.id), d.n, Math.floor(d.secs / 4) * 4, things(d.used)];
-/** What cooks, in the same way. */
-export function simmered(d: Dish, to: Dish) { if (!equal(dishRow(d), dishRow(to))) Object.assign(d, { id: to.id, n: to.n, secs: to.secs, used: to.used }); }
+const cooked = (d: Dish) => Math.floor(d.secs / 4) * 4, dishRow = (d: Dish) => [mm(d.x), mm(d.y), mm(d.z), RECIPE_IDS.indexOf(d.id), d.n, cooked(d), things(d.used), ...(d.slot === undefined ? [] : [d.slot])];
+/** What cooks, in the same way. As long as both are as far, your own finer count stays: a pot that is done does not go back when somebody takes a bowl. */
+export function simmered(d: Dish, to: Dish) { if (!equal(dishRow(d), dishRow(to))) Object.assign(d, { id: to.id, n: to.n, secs: d.id === to.id && cooked(d) === cooked(to) ? d.secs : to.secs, used: to.used }); }
 /** Its own pieces and the rest apart, so what does not change has not to be gone through again. */
 export function* piecesOf({ pieces, worn }: Pick<Standing, 'pieces' | 'worn'>): IterableIterator<[string, Row]> {
   for (const p of pieces) yield [keyOf(p), pack([p])[0]];
@@ -68,11 +68,11 @@ export function found(key: string, row: Row): Found | null {
     case 'game': { const g = here() && numbers(7) ? gameOf({ kind: KINDS[row[4] as number], size: row[5], buck: row[6] === 1 }) : null; return g && { is: 'game', l: { ...g, x, y, z, yaw } }; }
     case 'bag': return here() && Array.isArray(row[4]) ? { is: 'bag', b: { x, y, z, stacks: stacks(row[4]), ...(yaw === 1 ? { spare: true as const } : {}) } } : null;
     case 'bait': { const b = here() ? baitsOf([{ x, y, z, left: yaw }])[0] : undefined; return b ? { is: 'bait', b } : null; }
-    case 'dish': { const d = here() && numbers(6) ? dishesOf([{ x, y, z, id: RECIPE_IDS[row[3] as number], n: row[4] as number, secs: row[5] as number, used: stacks(row[6]) }])[0] : undefined; return d ? { is: 'dish', d } : null; }
+    case 'dish': { const d = here() && numbers(6) ? dishesOf([{ x, y, z, id: RECIPE_IDS[row[3] as number], n: row[4] as number, secs: row[5] as number, used: stacks(row[6]), ...(typeof row[7] === 'number' ? { slot: row[7] } : {}) }])[0] : undefined; return d ? { is: 'dish', d } : null; }
     case 'camp': { const i = Number(id); return Number.isInteger(i) && i >= 0 && numbers(1) ? { is: 'camp', i, until: x } : null; }
     case 'plan': { const p = unpack([row])[0]; return p && `plan:${keyOf(p)}` === key ? { is: 'plan', p } : null; }
     case 'bed': { const i = Number(id), [c, wet, grown] = row as number[], crop = CROP_IDS[c] ?? null; return Number.isInteger(i) && i >= 0 && numbers(3) ? { is: 'bed', i, crop, wet: Math.max(0, Math.min(1, wet)), grown: crop ? Math.max(0, Math.min(CROPS[crop].ripe, grown)) : 0, fed: !!crop && row[3] === 1 } : null; }
-    case 'gen': { const g = numbers(7) ? generatorOf({ x, y, z, yaw, left: row[4], on: row[5] === 1, held: row[6] === 1 }) : null; return g && { is: 'gen', g }; }
+    case 'gen': { const g = numbers(8) ? generatorOf({ x, y, z, yaw, left: row[4], on: row[5] === 1, held: row[6] === 1, propane: row[7] === 1 }) : null; return g && { is: 'gen', g }; }
     default: return null;
   }
 }

@@ -4,7 +4,7 @@
  */
 import { MeshStandardNodeMaterial, type DataArrayTexture, type Node, type NodeBuilder } from 'three/webgpu';
 import {
-  Fn, If, abs, cameraPosition, cameraViewMatrix, clamp, dFdx, dFdy, diffuseColor, float, floor, fract, int, ivec2, max, mix,
+  Fn, If, abs, cameraPosition, cameraViewMatrix, clamp, dFdx, dFdy, diffuseColor, float, floor, fract, int, ivec2, max, min, mix,
   mx_noise_float, normalize, positionWorld, pow, property, select, sin, smoothstep, step, texture, vec2, vec3, vec4,
 } from 'three/tsl';
 import type { Tier } from '../render/quality';
@@ -14,6 +14,7 @@ import { WORLD_QUALITY } from './quality';
 import { COVERED, layStreets, loadStreets, noiseIn, type StreetPictures } from './road';
 import type { ValleyTextures } from './textures';
 import type { Layout } from '../valley/types';
+import { mirror, pooled, rained } from './wet';
 
 export { loadPhotoSets, type PhotoSets };
 
@@ -118,7 +119,7 @@ export function createGroundMaterial(tex: ValleyTextures, sets: GroundSets, tier
   let highest = -Infinity; for (let i = 0; i < heights.length; i += 17) highest = Math.max(highest, heights[i]);
 
   // The colour's function works out roughness and normal on the way (they come from the same pictures) and leaves them here: the material asks for the colour first.
-  const rough = property('float', 'GroundRough'), shape = property('vec3', 'GroundShape');
+  const rough = property('float', 'GroundRough'), shape = property('vec3', 'GroundShape'), glow = property('vec3', 'GroundGlow');
   /**
    * Everything the branches share is made into variables at the top. Inside a branch, derivatives are undefined, and three declares a shared
    * value where it is first used, so a value first used in one set's branch would be missing in the next set's.
@@ -218,6 +219,16 @@ export function createGroundMaterial(tex: ValleyTextures, sets: GroundSets, tier
       colour.assign(mix(colour, vec3(0.78, 0.82, 0.88), snow));
       roughness.assign(mix(roughness, 0.7, snow));
     }
+    // Rain: asphalt gets nearly black and mirrors the sky, grass and earth only darken. Puddles stand where it is flat, in patches a few metres wide.
+    glow.assign(vec3(0));
+    If(rained.greaterThan(0.002), () => {
+      const w = rained.mul(float(1).sub(under)).toVar(), hard = (road ? float(1).sub(smoothstep(COVERED - 0.2, COVERED + 1.4, road.r.sub(0.5).mul(16))) : float(0)).toVar(), level = smoothstep(0.965, 0.992, N.y);
+      const spot = near.r.mul(0.62).add(near.g.mul(0.38)).mul(0.5).add(0.5), pool = smoothstep(0.7, 0.76, spot.add(pooled.mul(0.17))).mul(level).mul(smoothstep(0.25, 0.8, w)).mul(pooled).mul(mix(0.3, 1, hard)).toVar();
+      colour.mulAssign(mix(1, mix(0.74, 0.58, hard), w)); colour.mulAssign(mix(1, 0.5, pool));
+      roughness.assign(mix(mix(roughness, min(roughness, mix(0.68, 0.36, hard)), w), 0.06, pool));
+      normal.assign(normalize(mix(normal, N, pool.mul(0.94))));
+      glow.assign(mirror(normalize(cameraPosition.sub(p)).dot(mix(N, normal, 0.35).normalize()), mix(w.mul(mix(0.05, 0.34, hard)), 0.8, pool)));
+    });
     rough.assign(roughness);
     shape.assign(normal);
     return colour;
@@ -226,6 +237,7 @@ export function createGroundMaterial(tex: ValleyTextures, sets: GroundSets, tier
   const mat = new GroundMaterial({ metalness: 0 });
   mat.groundColorNode = ground() as Node<'vec3'>;
   mat.roughnessNode = rough;
+  mat.emissiveNode = glow; // the sky in the puddles
   mat.normalNode = cameraViewMatrix.mul(vec4(shape, 0)).xyz.normalize();
   return mat;
 }

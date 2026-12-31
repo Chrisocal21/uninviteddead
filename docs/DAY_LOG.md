@@ -6,50 +6,59 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 31, 2026, 12:05 AM
+**Last update:** Dec 31, 2026, 12:06 PM
 
-- **Step:** Two players: the same world for both
-- **Doing:** Getting ready for the new cooking: up to four pieces on one fire, the camp pot and the prep table, the same for both
-- **Next:** Put that on main once the new cooking is there
-- **The live game:** Two players share the whole world: the dead, animals, doors, boards, drawers, trees, what you build, fires and the trucks, and can help each other up
-- **Stuck or broken:** Nothing known to be broken. Left out for now: standing in the truck's bed while the other one drives, shooting out of it, and a crash that hurts both
-- **Waiting on Chris:** How helping each other up feels: 45 seconds on the ground, 4 to lift, from two meters away
+- **Step:** the eighteen years, ten quick wins
+- **Doing:** Three agents at once: what grows, what breaks, what people left behind
+- **Next:** Merge after every two or three wins, with all tests and the frame rate, and show Chris the first three
+- **The live game:** Nothing goes live before Chris says yes
+- **Stuck or broken:** nothing
+- **Waiting on Chris:** A yes or no for what was finished this morning. And a name for the brass plate, or it stays "In memory"
 
 ## Newest pictures
 
 All of them, with captions: [docs/pictures](pictures/README.md).
 
-![Left: what Nora sees, Wes behind the wheel of a parked pickup. Right: what Wes sees. Before tonight he was drawn standing next to it.](pictures/2026-12-31/0004-in-a-parked-car.jpg)
+![The same street clean and after eighteen years. So far only the dirt on the walls follows from the number. Everything that grows, breaks and falls comes on top of it now](pictures/2026-12-31/1206-one-number-for-18-years.jpg)
 
-*12:04 AM, step Two players: Left: what Nora sees, Wes behind the wheel of a parked pickup. Right: what Wes sees. Before tonight he was drawn standing next to it.*
+*12:06 PM, step The eighteen years: The same street clean and after eighteen years. So far only the dirt on the walls follows from the number. Everything that grows, breaks and falls comes on top of it now*
 
-![Left: what Nora sees, Wes with a deer in his arms. Right: what Wes sees at the same moment. The animals are the same for both now, and so is who shot one and who carries it.](pictures/2026-12-30/2251-carried-deer.jpg)
+![It finds the nearest level spot by itself. This morning it said the ground is too steep, three times in a row](pictures/2026-12-31/1110-fire-on-a-slope.jpg)
 
-*10:51 PM, step Two players: Left: what Nora sees, Wes with a deer in his arms. Right: what Wes sees at the same moment. The animals are the same for both now, and so is who shot one and who carries it.*
+*11:10 AM, step 7: It finds the nearest level spot by itself. This morning it said the ground is too steep, three times in a row*
 
-![Two copies of the game side by side. The deer in front of Wes is the one Nora sees behind him.](pictures/2026-12-30/2240-same-deer.jpg)
+![Nora lies down and waits, Wes reads that she is in bed already, and both wake up on day 2](pictures/2026-12-31/1104-two-players-sleep.jpg)
 
-*10:40 PM, step Two players: Two copies of the game side by side. The deer in front of Wes is the one Nora sees behind him.*
+*11:04 AM, step 7: Nora lies down and waits, Wes reads that she is in bed already, and both wake up on day 2*
 
 ## Today's steps
 
 | Step | What | State |
 |---|---|---|
-| 1 | Make it safe, and measure | done |
-| 2 | Speed | done |
-| 3 | Weapon parts | done |
-| 4 | Roads | done |
-| 5 | Cooking with real recipes | done |
-| 6 | The menus: rounder and more modern | done |
-| 7 | Play the loop, and fix what is wrong | done `[claude]`: every line of the list played, the faults that got in the way are fixed |
-| 8 | Hand it over | done |
+| 1 | Put last night together, and test it | done, on the branch |
+| 2 | Look for problems, and named starts | done, on the branch |
+| 3 | Your game is kept when you close it | done, on the branch |
+| 4 | Concrete stops feeling empty | done, on the branch |
+| 5 | The sawed-off is found, not given | done, on the branch |
+| 6 | Boards get weak | done, on the branch |
+| 7 | Polish, worst first | done as far as it goes, the rest is in FOUND.md |
+| 8 | The first trader | not today, February |
 
-What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
+What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day/dec-31`, nothing on `main` yet.
 
 ## What happened, newest first
 
 **Dec 31, 2026**
 
+- **12:06 PM** One number for the eighteen years is built (`game/src/world/age.ts`). It says how old every building is, keeps one or two houses in every street good enough to live in, and shares out what each one tells, so that not everything happens to the same house. The clean town is still there: `?age=0` in the copy we work on. 1,687 tests and the build are green. Frame rate before: Main Street 63, the first houses 56, the west street 59, Deep Woods 61
+- **11:11 AM** **Everything is together on the branch `day/dec-31`.** Two players can go to bed together and the night passes, seen in two windows. A kitchen knife skins and butchers. The campfire finds a level spot on a steep bank by itself. 13 of the 18 things found this morning are fixed and seen in the game. Four more are built and not seen yet, and the deer that floats is the chat's. All 1,609 tests, the types and the build pass, also with the older way of drawing and on Low. The trader has her rules (days, swaps, what she remembers) on `wip/lane-2`, and nothing of her is in the game
+- **10:57 AM** **What a new player trips over, first part:** the line at the bottom is two short lines now, the bed says what to do ("board up 2 broken windows"), the top line says "Dark in", a kitchen knife cuts a deer, you start with your face to the town, the campfire finds a level spot by itself. Built and tested, but not all seen in the game yet: two players going to sleep together. **The hand that picks things up** comes open, closes round the thing and brings it to you. The open field runs at 55 fps on the strong chip. All 1,609 tests, the types and the build pass
+- **10:46 AM** **The fire axe hangs behind glass**, in memory of a firefighter: a wooden case with a helmet on top and a brass plate, "In memory, 1978". You break the glass with a hit, the dead hear it, and the case stays open and empty after. **The sawed-off has to be found:** three shells lie in a drawer near the start, the gun lies under the bar in the tavern. Tried with a fresh save (found it) and an old one (kept its gun, and its old generator still runs on gas). All 1,581 tests, the types and the build pass
+- **10:33 AM** **Boards get weak.** The boards on your doors and windows turn gray after three days, are weak after a week and barely hold after two. One plank and three nails make all of them good again, and the hint says when it is time. An old save loads, and its boards count as new. The second player sees the same boards. All 1,564 tests, the types and the build pass
+- **10:29 AM** **From here on three lanes at once**, each in a copy of its own, one game open at a time. Lane 1: the fire station and the sawed-off. Lane 2: boards get weak, then the trader. Lane 3: the list in FOUND.md and the polish. Whatever is finished is merged here one by one, with every test, the types and the build after each. The fire station stands: a hall, a kitchen, a meeting room, a generator that runs on propane, and tanks on backyard grills
+- **9:17 AM** The game now saves itself: every two minutes, when you close the page, and when you quit. You come back where you stood, on the same floor, in the truck if you sat in it. Not in the middle of a horde: then you go on from sunset. Dying still takes you to your bed. One save takes 2 thousandths of a second. An old save from last night loads. In a room for two nothing is saved, as before, and your own game stays as you left it
+- **8:58 AM** Played the first day from the start, alone and with two windows. 18 things written down in FOUND.md, worst first, with pictures. The worst: with two players you cannot sleep, and a deer you carry floats through you. Three named starts for testing (first evening, just before the horde, a base in week three), only in the copy we work on
+- **8:17 AM** **Step 1: everything from last night runs together** on the branch `day/dec-31`: cooking, the two tables, the lock on the build menu, the gun and the hands, the deer pile, the menu keys, and the cooking for two. Types, build and all 1,381 tests pass. Played: cooking with the gun in hand and shooting in between, skinning a rabbit at a table and at a fire, four animals in the truck, and a save made in the live version, which opens with everything in its place.
 - **12:05 AM** Two players: whoever sits in a parked car is really drawn in it. Looked at and measured in all eleven kinds of cars, and nobody sticks out of a roof or a door. Also played helping each other up at three distances: 45 seconds are enough for a friend within about 250 meters.
 
 **Dec 30, 2026**

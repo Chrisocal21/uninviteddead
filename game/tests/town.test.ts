@@ -7,6 +7,7 @@ import { sdPolygon } from '../src/land/valley/geom';
 import { unpack } from '../src/land/valley/real';
 import { Walker, type Ground } from '../src/player/walker';
 import { CONCRETE, OPEN, PLOTS } from '../src/world/concrete';
+import { OPEN_AT } from '../src/world/open';
 import { ears } from '../src/world/fronts';
 import { along, grown } from '../src/world/plots';
 import { insideOf, isWall, spotBy } from '../src/world/inside';
@@ -37,6 +38,16 @@ describe('the town', () => {
 });
 
 const insides = OPEN.map((o) => insideOf(PLOTS[o.plot], o.plan, land));
+describe('more houses you can walk into', () => {
+  const homes = OPEN.filter((o) => o.plan === 'house').map((o) => PLOTS[o.plot]), mid = (q: (typeof PLOTS)[number]) => ({ x: q.p.reduce((n, p) => n + p.x, 0) / q.p.length, z: q.p.reduce((n, p) => n + p.z, 0) / q.p.length });
+  it('there are at least fifteen, no plot twice, and one of the new ones is near where you start', () => {
+    expect(homes.length).toBeGreaterThanOrEqual(15); expect(new Set(OPEN.map((o) => o.plot)).size).toBe(OPEN.length); expect(homes.filter((q) => Math.hypot(mid(q).x - 98, mid(q).z + 18) < 100).length).toBeGreaterThanOrEqual(3);
+  });
+  it('they lie all over town: west, south and across the river', () => { const all = homes.map(mid); for (const there of [(p: { x: number; z: number }) => p.x < -250, (p: { x: number; z: number }) => p.z > 380, (p: { x: number; z: number }) => p.x > 150]) expect(all.some(there)).toBe(true); });
+  it('the ones there were keep their place in the list, so an old save finds the same things in the same drawers', () => { expect(OPEN_AT.slice(0, 4).map((o) => o.plan)).toEqual(['store', 'house', 'house', 'house']); expect(OPEN_AT.findIndex((o) => o.plan === 'florist')).toBe(22); });
+  it('a deep one has more rooms, not one big empty one', () => { for (const s of insides.filter((k) => k.plan === 'house')) for (const z of s.zones!) expect((z.x1 - z.x0) * (z.d1 - z.d0), `${s.W.toFixed(1)} x ${s.D.toFixed(1)}`).toBeLessThan(62); });
+});
+
 describe.each(insides.map((s, i) => ({ s, name: `${s.plan} ${i}` })))('going into the $name', ({ s }) => {
   const blocks = s.blocks.filter((b) => b.y0 < 1.6), push = walls(blocks.map(s.outline)), N = 0.5;
   const ground: Ground = { heightAt: (x, z) => Math.max(land(x, z), s.floorAt(x, z)), waterDepthAt: () => 0, trunksNear: () => [], inside: () => true, wallPush: push, roofAt: s.roofAt };
@@ -71,9 +82,9 @@ describe.each(insides.map((s, i) => ({ s, name: `${s.plan} ${i}` })))('going int
     if (wall) for (const { x, z, p } of indoors) for (let a = 0; a < 6.2; a += 0.8) { const hit = spotBy([s], { x, z, y: s.floor, yaw: a }); if (hit && wall.d1 - wall.d0 < 0.2 && p.x > wall.x0 && p.x < wall.x1) expect(p.d < wall.d0).toBe((hit.block.d0 + hit.block.d1) / 2 < wall.d0); }
   });
   it('has its things inside its walls, clear of each other, and no wall you can walk through', () => {
-    const things = s.blocks.filter((b) => !isWall(b) && b.what !== 'boards');
+    const things = s.blocks.filter((b) => !isWall(b) && b.what !== 'boards' && b.what !== 'rig'), solid = s.blocks.filter((b) => b.what !== 'rig'); // the engine's nose stands out of its door: `station.test.ts`
     for (const b of things) { expect(b.x1 - b.x0, b.what).toBeGreaterThan(0.2); expect(b.d1 - b.d0, b.what).toBeGreaterThan(0.2); expect(b.x0).toBeGreaterThan(0.2); expect(b.x1).toBeLessThan(s.W - 0.2); expect(b.d0).toBeGreaterThan(0.2); expect(b.d1).toBeLessThan(s.D - 0.2); }
-    for (const [i, a] of s.blocks.entries()) for (const b of s.blocks.slice(i + 1)) if (!isWall(a) || !isWall(b)) expect(Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 0.01 && Math.min(a.d1, b.d1) - Math.max(a.d0, b.d0) > 0.01 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 0.01, `${a.what} in ${b.what}`).toBe(false);
+    for (const [i, a] of solid.entries()) for (const b of solid.slice(i + 1)) if (!isWall(a) || !isWall(b)) expect(Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 0.01 && Math.min(a.d1, b.d1) - Math.max(a.d0, b.d0) > 0.01 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 0.01, `${a.what} in ${b.what}`).toBe(false);
     for (let x = 0.1; x < s.W; x += 0.4) for (let d = 0.1; d < s.D; d += 0.4) { const p = s.at(x, d); expect(s.floor).toBeGreaterThan(land(p.x, p.z)); }
     expect(indoors.some(({ p }) => p.x < 0.2 || p.x > s.W - 0.2)).toBe(false);
   });

@@ -1,32 +1,65 @@
-/** Things you make in your hands, from the pack page. Pure rules. What stands on the ground (fires, bedrolls, boxes) has its own rules. */
+/** Things you make: in your hands anywhere, and the better ones at a crafting table. Pure rules. What stands on the ground (fires, bedrolls, boxes) has its own rules. What only a special bench makes is not in here (docs/CRAFTING.md). */
 import { ITEMS, told, type ItemId, type Pack, type Stack } from '../loot/loot';
 import { has, pay, soFar, type Need } from './camping';
 
-export type Recipe = { label: string; needs: Need; /** Any one of these will do as well. */ any?: { of: readonly ItemId[]; name: string }; /** You need to have it, and you keep it. */ tool?: ItemId; gives: Stack; /** Makes as many as you have the makings for. */ all?: true };
+export type Recipe = { label: string; needs: Need; /** Any one of these will do as well. */ any?: { of: readonly ItemId[]; name: string }; /** This one does for all of that one, and it is used first. */ instead?: Partial<Record<ItemId, ItemId>>; /** You need to have it, and you keep it. */ tool?: ItemId; gives: Stack; /** Makes as many as you have the makings for. */ all?: true; /** Only at a crafting table. */ table?: true };
 export const RECIPES = {
   planks: { label: 'Planks', needs: { log: 1 }, tool: 'hatchet', gives: { id: 'plank', n: 2 }, all: true },
   bandage: { label: 'Bandages', needs: {}, any: { of: ['shirt', 'jeans', 'jacket'], name: 'a shirt, jeans or jacket' }, gives: { id: 'bandage', n: 2 } },
-  rod: { label: 'Fishing rod', needs: { branch: 2, fiber: 4, nails: 1 }, gives: { id: 'rod', n: 1 } },
-  bait: { label: 'Poisoned bait', needs: { raw: 1, baneberry: 2 }, gives: { id: 'bait', n: 1 } },
+  hatchet: { label: 'Hatchet', needs: { scrap: 3, branch: 1, fiber: 2 }, tool: 'hammer', gives: { id: 'hatchet', n: 1 }, table: true },
+  crowbar: { label: 'Crowbar', needs: { scrap: 6 }, tool: 'hammer', gives: { id: 'crowbar', n: 1 }, table: true },
+  wrench: { label: 'Pipe wrench', needs: { scrap: 4, parts: 2 }, tool: 'hammer', gives: { id: 'wrench', n: 1 }, table: true },
+  screwdriver: { label: 'Screwdriver', needs: { scrap: 1, branch: 1 }, tool: 'hammer', gives: { id: 'screwdriver', n: 1 }, table: true },
+  nails: { label: 'Nails', needs: { scrap: 1 }, tool: 'hammer', gives: { id: 'nails', n: 10 }, table: true },
+  flattened: { label: 'Flattened cans', needs: { can: 5 }, tool: 'hammer', gives: { id: 'scrap', n: 1 }, table: true },
+  dressing: { label: 'Cloth bandage', needs: { cloth: 4 }, gives: { id: 'bandage', n: 1 }, table: true },
+  rod: { label: 'Fishing rod', needs: { branch: 2, fiber: 4, nails: 1 }, instead: { fiber: 'fishline' }, gives: { id: 'rod', n: 1 }, table: true },
+  fertilizer: { label: 'Fish fertilizer', needs: { fish: 1, nettle: 3 }, gives: { id: 'fertilizer', n: 1 }, table: true },
+  bait: { label: 'Poisoned bait', needs: { raw: 1, baneberry: 2 }, gives: { id: 'bait', n: 1 }, table: true },
 } as const satisfies Record<string, Recipe>;
 export type RecipeId = keyof typeof RECIPES;
 export const RECIPE_IDS = Object.keys(RECIPES) as RecipeId[];
+/** Where each stands on the page, and what it is for, in a sentence or two. */
+export const SAID: Record<RecipeId, { group: string; about: string }> = {
+  planks: { group: 'For building', about: 'Split your logs into boards. It cuts every log you carry.' }, bandage: { group: 'For you', about: 'Old clothes, torn into strips. They stop a wound from getting worse.' },
+  hatchet: { group: 'Tools', about: 'A steel head tied to a branch. For trees, logs and the dead.' },
+  crowbar: { group: 'Tools', about: 'Wood comes apart in about half the time, and quietly.' },
+  wrench: { group: 'Tools', about: 'For cars, fridges and whatever is bolted. Most of the metal is there.' },
+  screwdriver: { group: 'Tools', about: 'Opens televisions and machines. Spare parts are in there.' },
+  nails: { group: 'For your place', about: 'Cut from sheet metal. One piece makes ten.' }, flattened: { group: 'For your place', about: 'Five empty cans, hammered flat, are one piece of scrap metal.' },
+  dressing: { group: 'For you', about: 'Cloth from couches, beds and the dead, cut into strips.' },
+  rod: { group: 'For food', about: 'A straight branch, a cord and a bent nail. Fishing line from a shop does for the cord. Stand at deep water to use it.' },
+  fertilizer: { group: 'For food', about: 'A trout and nettles, chopped up. Dig it in, and your crop is ready sooner.' },
+  bait: { group: 'Against the dead', about: 'Meat with the wrong berries in it. Lay it down where the dead walk: whatever eats from it does not get up again.' },
+};
+/** The two tables you can make, out of what you bring home. They stand in front of you afterwards. */
+export const TABLES = {
+  prep: { label: 'Prep table', needs: { plank: 4, nails: 6, scrap: 3, stones: 1 } }, craft_table: { label: 'Crafting table', needs: { plank: 6, nails: 10, scrap: 5, parts: 2 } },
+} as const satisfies Record<string, { label: string; needs: Need }>;
+/** Made at a crafting table, and it stands in front of you as well. It costs what it does as furniture, so taking it apart gives back what went in. */
+export const STANDS = { barrel: { label: 'Fire barrel', needs: { scrap: 3 } } } as const satisfies Record<string, { label: string; needs: Need }>;
+export type TableId = keyof typeof TABLES;
+export const TABLE_IDS = Object.keys(TABLES) as TableId[];
 /** One of these, or one from another list (`gun/parts.ts`). */
 type Which = RecipeId | Recipe;
 const of = (r: Which): Recipe => (typeof r === 'string' ? RECIPES[r] : r);
 
+/** What it takes out of this pack: the short way where you have what that takes. */
+export const needsOf = (p: Pack, r: Recipe): Need => Object.fromEntries((Object.entries(r.needs) as [ItemId, number][]).map(([id, n]) => { const o = r.instead?.[id]; return o && p.count(o) ? [o, 1] : [id, n]; }));
 const cloth = (p: Pack, r: Recipe) => r.any?.of.find((i) => p.count(i)) ?? null;
-export const canCraft = (p: Pack, id: Which) => { const r = of(id); return has(p, r.needs) && (!r.any || cloth(p, r) !== null) && (!r.tool || p.count(r.tool) > 0); };
+export const canCraft = (p: Pack, id: Which) => { const r = of(id); return has(p, needsOf(p, r)) && (!r.any || cloth(p, r) !== null) && (!r.tool || hasTool(p, r.tool)); };
+/** A fire axe cuts whatever a hatchet does. */
+export const hasTool = (p: Pack, id: ItemId) => p.count(id) > 0 || (id === 'hatchet' && p.count('fireaxe') > 0);
 /** What it takes, and what there is of it. */
-export const lacks = (p: Pack, id: Which): string => { const r = of(id), own = soFar(p, r.needs); return [own, r.any && (cloth(p, r) ? `One ${ITEMS[cloth(p, r)!].name.toLowerCase()}` : `Takes ${r.any.name}`), r.tool && !p.count(r.tool) && `and a ${ITEMS[r.tool].name.toLowerCase()}`].filter(Boolean).join(', '); };
+export const lacks = (p: Pack, id: Which): string => { const r = of(id), own = Object.entries(needsOf(p, r)).map(([i, n]) => { const o = r.instead?.[i as ItemId]; return `${soFar(p, { [i]: n })}${o ? ` or ${ITEMS[o].name.toLowerCase()}` : ''}`; }).join(', '); return [own, r.any && (cloth(p, r) ? `One ${ITEMS[cloth(p, r)!].name.toLowerCase()}` : `Takes ${r.any.name}`), r.tool && !hasTool(p, r.tool) && `and a ${ITEMS[r.tool].name.toLowerCase()}`].filter(Boolean).join(', '); };
 /** Makes it. What came of it, in words. Nothing is lost when there is no room. */
 export function craft(p: Pack, id: Which): { made: number; say: string } {
   const r = of(id); if (!canCraft(p, id)) return { made: 0, say: `${r.label}: ${lacks(p, id)}` };
   let made = 0;
   do {
-    const one = cloth(p, r); pay(p, r.needs); if (one) p.take(one);
+    const one = cloth(p, r), needs = needsOf(p, r); pay(p, needs); if (one) p.take(one);
     const over = p.add(r.gives);
-    if (over) { p.spend(r.gives.id, r.gives.n - over); for (const [i, n] of Object.entries(r.needs) as [ItemId, number][]) p.add({ id: i, n }); if (one) p.add({ id: one, n: 1 }); break; }
+    if (over) { p.spend(r.gives.id, r.gives.n - over); for (const [i, n] of Object.entries(needs) as [ItemId, number][]) p.add({ id: i, n }); if (one) p.add({ id: one, n: 1 }); break; }
     made += r.gives.n;
   } while (r.all && canCraft(p, id));
   return { made, say: made ? `Made: ${told({ id: r.gives.id, n: made })}` : 'Your pack is full' };

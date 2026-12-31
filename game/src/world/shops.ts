@@ -1,6 +1,8 @@
 /** What the shops of Main Street look like inside: each with its own counter, shelves and back rooms, the way such a shop was in 2019. Everything is made up. Pure rules, no drawing. */
+import { RIGS } from './cars/rigs';
 import type { Hole } from './inside';
 import { Lay, T, light, way, type Plan, type Stock, type To } from './lay';
+import { AJAR, ENGINE, LOCKER } from './station';
 import type { ThingName } from './things';
 
 /** The street wall of a shop: a wide way in and windows on both sides, as on the shops that are shut. */
@@ -17,7 +19,7 @@ function stock(l: Lay, d0: number, d1: number, seed: number, o: { left?: boolean
   const x0 = o.x0 ?? T, x1 = o.x1 ?? l.R; let k = seed;
   for (const [on, to, at] of [[o.left !== false, 'x+', x0], [o.right !== false, 'x-', x1]] as [boolean, To, number][]) if (on) for (let d = d0 + 0.9; d + 0.6 < d1 - 1.2; d += 1.35) {
     const t = k++ % 5; if (t === 4) { l.against('box', to, at, d - 0.2); l.against('box', to, at, d + 0.24, { y0: 0 }); continue; }
-    const b = l.against(t === 2 ? 'shelves_bins' : 'shelves_steel', to, at, t === 2 ? d + 0.45 : d, t === 1 ? { spot: 'shelf' } : {}); if (t === 2) d += 1.1; else for (const [u, y] of [[0.3, 0.72], [0.7, 1.32]]) if ((k * 7 + Math.round(u * 10)) % 3) l.loose(k % 2 ? 'box' : 'crate_fold', b.x0 + (b.x1 - b.x0) * 0.5, b.d0 + (b.d1 - b.d0) * u, y, k, { size: 0.72 });
+    const b = l.against(t === 2 ? 'shelves_bins' : 'shelves_steel', to, at, t === 2 ? d + 0.45 : d, t === 1 ? { spot: 'shelf' } : {}); if (t === 2) d += 1.1; else for (const [u, y] of [[0.3, 0.64], [0.7, 1.147]]) if ((k * 7 + Math.round(u * 10)) % 3) l.loose(k % 2 ? 'box' : 'crate_fold', b.x0 + (b.x1 - b.x0) * 0.5, b.d0 + (b.d1 - b.d0) * u, y, k, { size: 0.72 });
   }
 }
 const chairs = (l: Lay, name: ThingName, to: To, at: number, from: number, n: number, step: number) => { for (let i = 0; i < n; i++) l.against(name, to, at, from + i * step); };
@@ -45,7 +47,7 @@ function sports(W: number, D: number, at: number, tall = 4.35): Plan {
   l.room('sports', T, a, 'shades').room('workshop', r, b, 'bulbs').room('stock', q, B, 'bulbs');
   l.fit('guns', T, T + 0.32, 3, 9.6, 2.3, 'x+'); const till = l.fit('case', T + 1.62, T + 2.22, 3, 9.6, 1.02, 'x+', { stock: 'ammo', spot: 'till' }); l.on(till, 'register', 0.2, 0.4);
   for (const [x, d] of [[4.85, 3], [6.95, 3], [4.85, 6.5], [6.95, 6.5]]) l.fit('clothes', x, x + 0.6, d, d + 2.2, 1.5);
-  l.fit('gondola', 4.75, 5.6, 10.4, a - 2, 1.5, undefined, { stock: 'shoes', spot: 'shelf' }); l.fit('rack', T, T + 0.42, 11.2, a - 0.8, 2.1, 'x+', { stock: 'odds' }); l.fit('rack', R - 0.42, R, 3, a - 3, 2.1, 'x-', { stock: 'shoes' });
+  l.fit('gondola', 4.75, 5.6, 10.4, a - 2, 1.5, undefined, { stock: 'shoes', spot: 'shelf' }); l.fit('rack', T, T + 0.42, 11.2, a - 0.8, 2.1, 'x+', { stock: 'tackle' }); l.fit('rack', R - 0.42, R, 3, a - 3, 2.1, 'x-', { stock: 'shoes' }); l.fit('carton', T + 0.1, T + 0.5, 10, 10.34, 0.24, 'x+');
   l.put('bench', 2.4, 2.9, 12.2, 14, 0.46); l.hook('mirror', 'd-', a, 3, 1.5).pin('derby', 'd-', a, 4.6, 1.6, 0.6, 0.03).pin('trail_map', 'd-', a, 6, 1.65, 1.15).pin('poster_ridge', 'x-', R, a - 1.7, 1.7, 0.7).pin('picture_lake', 'x+', T, 10.4, 1.7, 0.5);
   const bench = l.put('bench', R - 0.8, R, r + 2, b - 0.8, 0.95, 'x-', { spot: 'tools' }); l.on(bench, 'vice', 0.1, 0.7).on(bench, 'desk_lamp', 0.5, 0.25, 0, { size: 0.8 }).on(bench, 'toolbox', 0.75, 0.4, 0.3); l.fit('pegs', T, T + 0.5, r + 3.4, b - 0.6, 0.92, 'x+'); l.against('stool_metal', 'x+', R - 1.4, r + 4);
   stock(l, q, B, 3); return l.done({ ...street(W, at, tall), back: way(W / 2 - 0.4), lights: [0.3, 0.6, 0.85].map((k) => light(D * k, 0.6, 1.9, 2.8)), high: [up(2), up(R - 1.6)], ceiling: under(tall) });
@@ -145,6 +147,7 @@ function grocery(W: number, D: number, at: number, tall = 4.35): Plan {
   for (const [i, x] of [10.2, 12.5].entries()) { const lane = l.fit('checkout', x, x + 0.85, 2.4, 4.7, 0.92, 'x-', { spot: i ? undefined : 'till' }); l.on(lane, 'register', 0.15, 0.35); }
   const kinds: Stock[] = ['food', 'tins', 'drinks', 'house', 'pets']; [2.5, 4.75, 7, 9.25, 11.5].forEach((x, i) => l.fit('gondola', x, x + 0.9, 6.5, s - 2.6, 1.55, undefined, { stock: kinds[i], spot: i === 1 ? 'shelf' : undefined }));
   l.fit('cooler', T, T + 0.75, 5.4, s - 2.6, 2.15, 'x+', { stock: 'drinks', spot: 'fridge' }); l.fit('cooler', 3, 8, s - 0.75, s, 2.15, 'd-', { stock: 'drinks' }); l.fit('produce', R - 1, R, 5.4, 9.4, 0.95, 'x-'); l.fit('rack', R - 0.42, R, 10.2, s - 1.2, 2, 'x-', { stock: 'bread', spot: 'cupboard' }); l.fit('case', 8.6, R - 3, s - 0.8, s, 1.2, 'd-');
+  l.fit('carton', 2.72, 3.16, 5.9, 6.24, 0.26, 'd-'); l.fit('carton', 5.05, 5.4, 6.02, 6.32, 0.22, 'd-'); l.fit('carton', 3.68, 4.1, 9.3, 9.62, 0.24, 'x+'); l.fit('cart', 6.6, 7.55, 4.2, 5.2, 0.56, 'd-'); l.fit('spinner', 8.9, 9.5, 3.2, 3.8, 1.7, undefined, { stock: 'tackle' });
   l.fit('freezer', T + 0.02, T + 0.82, 2.2, 3.9, 0.9, 'x+'); l.loose('basket', 8.6, 2, 0, 0.4).loose('basket', 8.65, 2.05, 0.09, 0.6).pin('ice', 'x+', T, 3, 1.7, 0.6).pin('sign_save', 'd-', s, 10.4, 2.9, 1.5).pin('help', 'x-', R, 3.2, 1.6, 0.4, 0.03).pin('floor_sale', 'x-', R, 4.4, 1.7, 0.6, -0.04).hook('wall_clock', 'd-', s, 5.5, 2.75);
   l.fit('pallet', 5.6, 6.8, r + 1.7, r + 2.8, 0.9, 'd-'); l.fit('pallet', 8.6, 9.8, r + 1.7, r + 2.8, 0.55, 'd-'); l.stand('hand_truck', 8, B - 0.6, 'd-'); stock(l, r + 0.4, B + 0.6, 0);
   return l.done({ ...street(W, at, tall), back: way(W / 2 + 2.4), lights: [0.3, 0.55].map((q) => light(D * q, 0.6, 1.9, 2.8)), high: [up(3), up(6)], ceiling: under(tall, 3.7) });
@@ -189,4 +192,20 @@ function florist(W: number, D: number, at: number, tall = 4.35): Plan {
   return l.done({ ...street(W, at, tall), back: way(W / 2 - 1.6), lights: [], high: [up(R - 1.5)], ceiling: under(tall, 3.6) });
 }
 
-export const SHOP_PLANS = { hardware, sports, bakery, barber, theatre, drugs, tavern, shoes, thrift, bank, books, grocery, auto, feed, laundry, florist } as const satisfies Record<string, (W: number, D: number, at: number, tall?: number) => Plan>;
+/** The volunteer fire station: a room to meet in, a small kitchen behind it, and the hall with their old engine in it. It was the only one that never got out. The axe hangs on the back wall and the generator stands beside it (`station.ts`). */
+function fire(W: number, D: number, at: number, tall = 4.35): Plan {
+  const l = new Lay(W, D), { R, B } = l, k = 8.6, s = 7.4, roll: Hole = { from: 9.9, to: 13.9, y0: -0.02, y1: 3.2 }, roll2: Hole = { from: 15.3, to: 19.3, y0: -0.02, y1: 3.2 }, bay = l.into(k, T, B, [way(4.4), way(10.6)]), r = l.across(s, [way(5.8)], T, k);
+  l.room('office', T, s, 'tubes', T, k).room('cook', r, B, 'tubes', T, k).room('garage', T, B, 'tubes', bay, R);
+  // where they met on the first Tuesday
+  l.stand('table_long', 2.5, 4.4, 'x+'); for (const d of [3.7, 5]) { l.stand('chair_school', 1.6, d, 'x+'); l.stand('chair_school', 3.4, d, 'x-'); }
+  l.against('desk_office', 'x-', k, 2.6, { spot: 'desk' }); l.pin('valley', 'd-', s, 2.4, 1.75, 1.4, 0.01, 0.98).pin('calendar', 'd-', s, 4.4, 1.6, 0.42, 0.03).pin('supper', 'x+', T, 2.1, 1.6, 0.46, -0.04).pin('trail_map', 'x+', T, 5.1, 1.7, 1.2, 0.01).hook('wall_clock', 'x-', k, 6.7, 2.4, { size: 1.2 }).pin('sign_smoke', 'x-', k, 1.1, 1.8, 0.4);
+  // the kitchen: coffee and a sandwich after a long night
+  l.put('counter', 0.9, 3.4, B - 0.62, B, 0.92, 'd-', { spot: 'cupboard' }); l.put('stove', 3.45, 4.15, B - 0.66, B, 0.92, 'd-'); l.put('fridge', T + 0.02, T + 0.72, r + 0.5, r + 1.2, 1.75, 'x+', { spot: 'fridge' }); dine(l, 2.9, r + 2.6); l.against('medical_box', 'x-', k, r + 1, {}); l.pin('sign_staff', 'x+', T, r + 2.6, 1.7, 0.42);
+  // the hall: room for two. The old engine is still in the first door, the place beside it is empty
+  l.fit('hoses', R - 0.62, R, 1.5, 4.3, 1.5, 'x-'); l.fit('clothes', R - 0.6, R, 5, 7.6, 1.75, 'x-'); l.against('tool_chest', 'x-', R, 9.1, { spot: 'tools' }); l.fit('compressor', bay + 0.02, bay + 0.58, 7.2, 8.6, 1.05, 'x+');
+  l.fit('boxwall', bay, bay + 0.5, 1, 3.6, 2, 'x+', { spot: 'dresser' }); l.against('shelves_steel', 'd-', B, bay + 5.1 - 1.4, { spot: 'shelf' }); l.stand('drum_blue', R - 0.5, 12.6); l.stand('tires', R - 0.55, 11.4); l.stand('box', bay + 0.5, 9.4, 'x+'); l.loose('broom', bay + 0.12, 6.5, 0, 0.2, { lean: -0.12 }).pin('sign_exit', 'd-', B, 11.35, 2.5, 0.6).pin('derby', 'x+', bay, 9.9, 1.6, 0.4, 0.05);
+  const { x, d } = ENGINE; for (const [a, b, high] of RIGS.engine.parts) l.things.push({ what: 'rig', x0: x - RIGS.engine.wide / 2, x1: x + RIGS.engine.wide / 2, d0: d - b, d1: d - a, y0: 0, y1: high });
+  l.things.push({ what: 'rig', x0: LOCKER.x - 0.45, x1: LOCKER.x, d0: LOCKER.d - LOCKER.half, d1: LOCKER.d + LOCKER.half, y0: 0.6, y1: 1.15, to: 'x+', spot: 'locker' });
+  return l.done({ ...street(W, at, tall, roll), back: way(10.7), roll2, ajar: AJAR, lights: [], high: [up(1.7), up(15), up(20)], ceiling: 3.75 });
+}
+export const SHOP_PLANS = { hardware, sports, bakery, barber, theatre, drugs, tavern, shoes, thrift, bank, books, grocery, auto, feed, laundry, florist, fire } as const satisfies Record<string, (W: number, D: number, at: number, tall?: number) => Plan>;

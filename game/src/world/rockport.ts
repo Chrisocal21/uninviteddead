@@ -1,6 +1,7 @@
 /** The second place: the real land around Rockport, Washington, up the highway from Concrete. x runs east, z runs south, (0, 0) is its own middle. */
 import data from './rockport.json';
 import traced from './rockport-traced.json';
+import { town } from './age';
 import { clutterOf } from './clutter';
 import type { PlanName } from './plans';
 import { paving, plotOf } from './plots';
@@ -35,7 +36,7 @@ const lots = [...TOWN_LOTS.rockport, ...(clutter.parking ?? [])];
 
 export const AREA: Area = {
   kit: [],
-  plots, bridges, open, clutter, trades,
+  plots, bridges, open, clutter, trades, years: plots.map(() => ({ age: town.age, fate: 'quiet' })),
   layout: {
     ...REAL, real: { base: '/assets/map/rockport/', version: 1, river: data.river as [number, number, number][] }, seed: 40177,
     roads, walks, lots, bridgeEnds: bridges.flatMap(bridgeEnds), pads: plots.map((q) => ({ points: q.p, floor: q.floor })), clear: [...outlines, ...bridges.map(under), ...lots], viewpoints: VIEWS,

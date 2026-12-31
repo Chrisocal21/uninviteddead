@@ -60,14 +60,14 @@ describe('handling', () => {
     expect(strayOf(p, { ...how, speed: 4.4 })).toBeGreaterThan(still); expect(strayOf(p, { ...how, grounded: false })).toBeGreaterThan(3 * still);
   });
   it('hits out once, drops a reload, and cannot fire meanwhile', () => {
-    const a = new Arms({ pistol: 50, shotgun: 5, pump: 5, rifle: 0 }), out: string[] = [];
+    const a = new Arms({ pistol: 50, shotgun: 5, pump: 5, rifle: 0 }, undefined, undefined, () => ['pistol', 'shotgun']), out: string[] = [];
     a.update(1 / 60, { fire: true }); for (let t = 0; t < 0.3; t += 1 / 60) a.update(1 / 60, {});
     a.update(1 / 60, { reload: true }); expect(a.reloading).not.toBeNull();
     out.push(...a.update(1 / 60, { bash: true })); expect(a.reloading).toBeNull();
     for (let t = 0; t < BASH.seconds - 0.05; t += 1 / 60) out.push(...a.update(1 / 60, { fire: true, bash: true }));
     expect(out).toEqual(['swing', 'bash']); for (let i = 0; i < 6; i++) a.update(1 / 60, {}); expect(a.bashing).toBeNull(); expect(a.update(1 / 60, { fire: true })).toEqual(['shot']);
   });
-  it('picks a gun by name', () => { const a = new Arms({ pistol: 5, shotgun: 5, pump: 5, rifle: 0 }); expect(a.update(0.1, { pick: 'pistol' })).toEqual([]); expect(a.update(0.1, { pick: 'shotgun' })).toEqual(['swap']); expect(a.id).toBe('shotgun'); });
+  it('picks a gun by name', () => { const a = new Arms({ pistol: 5, shotgun: 5, pump: 5, rifle: 0 }, undefined, undefined, () => ['pistol', 'shotgun']); expect(a.update(0.1, { pick: 'pistol' })).toEqual([]); expect(a.update(0.1, { pick: 'shotgun' })).toEqual(['swap']); expect(a.id).toBe('shotgun'); });
 });
 
 describe('a log across your way', () => {

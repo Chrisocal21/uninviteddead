@@ -5,9 +5,9 @@ import { WILD_IDS, type Growing, type Wild } from './wild';
 
 /** Drawn this near (m), and looked over again after you have gone this far. */
 export const SEEN = 34; const STEP = 3, MANY = 60, PI = Math.PI;
-type Bit = [BufferGeometry, string];
+export type Bit = [BufferGeometry, string];
 /** All of it in one, with its colors in the corners. */
-function whole(bits: Bit[]): BufferGeometry {
+export function whole(bits: Bit[]): BufferGeometry {
   const pos: number[] = [], nor: number[] = [], col: number[] = [], c = new Color();
   for (const [g, color] of bits) { const f = g.index ? g.toNonIndexed() : g, p = f.getAttribute('position'), n = f.getAttribute('normal'); c.set(color); for (let i = 0; i < p.count; i++) { pos.push(p.getX(i), p.getY(i), p.getZ(i)); nor.push(n.getX(i), n.getY(i), n.getZ(i)); col.push(c.r, c.g, c.b); } }
   const out = new BufferGeometry(); for (const [name, all] of [['position', pos], ['normal', nor], ['color', col]] as const) out.setAttribute(name, new BufferAttribute(new Float32Array(all), 3)); return out;

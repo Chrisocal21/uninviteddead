@@ -36,7 +36,7 @@ describe('a heap of tires', () => {
 });
 describe.each([['Concrete', CONCRETE], ['Rockport', ROCKPORT]] as const)('the old tires in %s', (_, { plots, clutter, trades, layout }) => {
   const mine = clutter.items.filter((i) => i.kind === 'tires' || i.kind === 'tire'), heaps = mine.filter((i) => i.kind === 'tires'), roads = layout.roads!, far = (a: { x: number; z: number }, c: { x: number; z: number }) => Math.hypot(a.x - c.x, a.z - c.z);
-  it('come after everything else, so nothing that was there has moved', () => { expect(mine.length).toBeGreaterThan(1); expect(clutter.items.slice(-mine.length)).toEqual(mine); });
+  it('come after everything else, so nothing that was there has moved', () => { expect(mine.length).toBeGreaterThan(1); expect(clutter.items.filter((i) => i.kind !== 'ambulance').slice(-mine.length)).toEqual(mine); /* and the ambulance after those */ });
   it('lie by a wall: not in it, not in a doorway, not on a road or a sidewalk', () => {
     for (const i of mine) {
       const near = plots.filter((q) => Math.abs(q.p[0].x - i.x) < 90 && Math.abs(q.p[0].z - i.z) < 90); expect(Math.min(...near.map((q) => sdPolygon(i, q.p)))).toBeLessThan(HEAP[1] / 2 + 0.2);

@@ -8,6 +8,10 @@
 
 **Chris:** pause the moss, the ground and all of that, "because we're gonna end up having to do it all over again if there's certain buildings that change." First what is missing in town, then the eighteen years run over all of it.
 
+**2:32 PM: the state of today is live** (`main` = `628049c`: empty shelves, sleeping, fire hall, crafting, deer). **First thing now: merge `main` into `day/dec-31`,** and from there into the lanes, so that nobody builds on the old one. `day/dec-31` itself does not go live without a new yes from Chris.
+
+**All 47 places as a list to tick off: [THE_LIST.md](THE_LIST.md).**
+
 **For the Claude on the laptop, in this order:**
 
 1. **Stop cleanly.** Each lane finishes only the step it is in (at most 15 minutes), so that nothing is half done. Type check, tests, commit, push, merge into `day/dec-31`. What is built stays in, nothing gets thrown away or undone. Tick what is done in the list of quick wins, and write one line for each open one: where it stops.
@@ -60,7 +64,9 @@
 
 **The small things** you walk past, from the pot with the tree to the wind chime, and **what we may show of a real town and what not:** [SMALL_THINGS.md](SMALL_THINGS.md). In `game/public/assets/props/` there are an RV, a camper, a van, a tent and a fish trap already.
 
-Not in the game: the cemetery (no graves), and nothing of the tribe whose land this is.
+**New from Chris at 2:31 PM:** the substation in the hills, the kayak launch, the overlook, the little library box on Dallas Road, the school district's office, the playground, the grocery store, and where the weather station stands. All in [THE_LIST.md](THE_LIST.md).
+
+Not in the game: the cemetery (real people lie there; Chris decides whether the game gets one of its own), and nothing of the tribe whose land this is.
 
 ### Pictures for Chris, all the way through (2:00 PM: "make sure it's giving me visuals")
 

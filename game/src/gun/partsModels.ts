@@ -191,7 +191,7 @@ function backWeight(g: THREE.Object3D, head: Body) {
 /** What the rules of the wraps need to know: the weapon as it was made, and its places. */
 export type On_ = { id: HeldId; on: On; weapon: THREE.Object3D; place: (name: string) => THREE.Object3D; lens: THREE.Material };
 /** Handles: how far up and down the palm a wrap goes, and where the end of it is (m). */
-const HANDLE: Record<MeleeId, { from: number; to: number; end: number; hang: number }> = { hunting: { from: 0.031, to: -0.041, end: -0.052, hang: 0.1 }, stone: { from: 0.024, to: -0.041, end: -0.044, hang: 0.1 }, hatchet: { from: 0.092, to: -0.052, end: -0.058, hang: 0.105 } };
+const HANDLE: Record<MeleeId, { from: number; to: number; end: number; hang: number }> = { hunting: { from: 0.031, to: -0.041, end: -0.052, hang: 0.1 }, stone: { from: 0.024, to: -0.041, end: -0.044, hang: 0.1 }, hatchet: { from: 0.092, to: -0.052, end: -0.058, hang: 0.105 }, fireaxe: { from: 0.09, to: -0.3, end: -0.38, hang: 0.105 } };
 const handleOf = (w: On_) => bodyOf([[w.weapon, w.place('handle')]], [-0.085, -0.06, -0.05, -0.035, -0.02, 0, 0.02, 0.032, 0.05, 0.075, 0.1, 0.12, 0.15], [-0.03, 0.03, -0.05, 0.07]);
 /** What lies along the barrel: +y ahead, +z up. */
 const lying = (g: THREE.Object3D) => { const o = new THREE.Group(); o.rotation.x = -Math.PI / 2; g.add(o); return o; };

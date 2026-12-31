@@ -1,5 +1,5 @@
 /** Tidying a pack or a box with one click, and naming it by what is in it. Pure rules, no page. */
-import { ITEMS, Pack, hand, item, pounds, type Kind, type Stack } from './loot';
+import { ITEMS, Pack, hand, item, pounds, told, type Kind, type Stack } from './loot';
 
 export const SORTS = { kind: 'Kind', name: 'Name', amount: 'Amount', weight: 'Weight' } as const;
 export type Sort = keyof typeof SORTS;
@@ -11,8 +11,8 @@ const byName = (a: Stack, b: Stack) => item(a.id).name.localeCompare(item(b.id).
 
 /** Puts what belongs together in as few places as it takes, and then in order. Most and heaviest come first. */
 export function sort(p: Pack, how: Sort): void {
-  const whole = new Map<Stack['id'], number>(); for (const s of p.stacks) whole.set(s.id, (whole.get(s.id) ?? 0) + s.n);
-  p.stacks.length = 0; for (const [id, n] of whole) p.add({ id, n });
+  const whole = new Map<Stack['id'], number>(), was = p.stacks.splice(0); for (const s of was) whole.set(s.id, (whole.get(s.id) ?? 0) + s.n);
+  for (const s of was) { const n = p.add(s); if (n) p.stacks.push({ ...s, n }); } // one by one, so each keeps the hour it goes bad
   const all = (s: Stack) => whole.get(s.id)!, first: Record<Sort, (a: Stack, b: Stack) => number> = {
     kind: (a, b) => groupOf(a) - groupOf(b), name: () => 0, amount: (a, b) => all(b) - all(a),
     weight: (a, b) => pounds([{ id: b.id, n: all(b) }]) - pounds([{ id: a.id, n: all(a) }]),
@@ -28,6 +28,12 @@ export function matching(from: Pack, to: Pack): number {
 }
 /** Hands over everything, as far as it fits. How many went. */
 export function everything(from: Pack, to: Pack): number { let went = 0; for (let i = from.stacks.length - 1; i >= 0; i--) went += hand(from, to, i); return went; }
+
+/** Everything out of a glovebox, or off a roof rack, into the pack. What came of it, in words. */
+export function clearOut(all: Stack[], pack: Pack): string {
+  const got: string[] = []; for (const s of [...all]) { const n = s.n - pack.add({ ...s }); if (!n) continue; got.push(told({ id: s.id, n })); s.n -= n; if (!s.n) all.splice(all.indexOf(s), 1); }
+  return `${got.length ? `Took: ${got.join(', ')}` : ''}${got.length && all.length ? '. ' : ''}${all.length ? 'Your pack is full' : ''}`;
+}
 
 /** What to write on a box with this in it: whatever takes up the most places. '' when it is empty. */
 export function nameFor(stacks: Stack[]): string {

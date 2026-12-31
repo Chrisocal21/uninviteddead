@@ -38,7 +38,7 @@ export async function createBuilder(root: HTMLElement, book: HTMLElement, houses
   const good = createDraft(o.land.heightAt, '#f3ead6', 0.2), bad = createDraft(o.land.heightAt, '#d8553f', 0.22), waits = createDraft(o.land.heightAt, '#8fc0e6', 0.13), grid = createGrid(o.land.heightAt), ghost = new Group(); ghost.add(good.object, bad.object, waits.object, grid.object);
   /** What you last chose for walls, roofs, floors and posts, each on its own, and the piece on each number key. */
   const last: Record<ReturnType<typeof groupOf>, { mat: number; paint: number; lining: number }> = { wall: { mat: 1, paint: 0, lining: 0 }, roof: { mat: 2, paint: 0, lining: 0 }, floor: { mat: 0, paint: 0, lining: 0 }, beam: { mat: 0, paint: 0, lining: 0 } }, held: Kind[] = SLOTS.map((s) => s[0]);
-  const stand = standsOf(all, o.land.heightAt, (p) => of.get(p) ?? -1); let siege: Siege | null = null, on = false, free = false, now: Try | null = null, target: Piece | null = null, blow = 0, shown = '', from = '', drag: { first: Piece; list: Try[]; from?: ReturnType<typeof sight> } | null = null, icons: ((id: ItemId) => string | null) | null = null;
+  const stand = standsOf(all, o.land.heightAt, (p) => of.get(p) ?? -1); let siege: Siege | null = null, on = false, /** The build menu is still the one that came up with it: nothing picked yet. */ first = false, free = false, now: Try | null = null, target: Piece | null = null, blow = 0, shown = '', from = '', drag: { first: Piece; list: Try[]; from?: ReturnType<typeof sight> } | null = null, icons: ((id: ItemId) => string | null) | null = null;
   const replan = (list: Piece[]) => { plans = supported(list, all); both = [...all, ...plans]; stamp++; waits.show(plans, both, stamp); };
   const past: Step[] = [], ahead: Step[] = [];
   /** Remembers what you did, so you can take it back. */
@@ -176,8 +176,10 @@ export async function createBuilder(root: HTMLElement, book: HTMLElement, houses
     /** What has happened to the town's own doors and windows. */
     town: () => worn(all, was),
     mine: () => all.filter((p) => !p.town),
-    open(yaw: number) { on = true; plan.yaw = Math.round(yaw / (Math.PI / 12)) * (Math.PI / 12); shown = ''; root.hidden = false; document.body.classList.add('building'); choose(plan.kind); catalogue.open(); },
+    open(yaw: number) { on = first = true; plan.yaw = Math.round(yaw / (Math.PI / 12)) * (Math.PI / 12); shown = ''; root.hidden = false; document.body.classList.add('building'); choose(plan.kind); catalogue.open(); },
     close() { on = false; home.choose(null); home.rest(); now = target = null; drag = null; blow = 0; past.length = ahead.length = 0; catalogue.close(); good.show([], all, 0); bad.show([], all, 0); grid.show(null); root.hidden = true; document.body.classList.remove('building'); },
+    /** Esc. Lets go of a row, shuts the build menu you opened over a piece, or else stops building. */
+    back() { if (drag) { drag = null; return; } if (catalogue.on && !first) { this.menu(); return; } this.close(); },
     /** A number key: the piece on it, and with the same key again the next one that shares it. */
     slot(i: number) { const s = SLOTS[i]; if (!s) return; const at_ = s.indexOf(plan.kind); if (try_(at_ < 0 || catalogue.on ? held[i] : s[(at_ + 1) % s.length])) { catalogue.close(); o.tick(); } },
     down, hammer, change, undo: () => travel(past, ahead, 'back'), again: () => travel(ahead, past, 'again'),
@@ -185,7 +187,7 @@ export async function createBuilder(root: HTMLElement, book: HTMLElement, houses
     /** Only the menu, while the game loads (`hud/glimpse.ts`). */
     peek(on_: boolean) { if (on_) catalogue.open(); else catalogue.close(); },
     /** The build menu, open or shut; the pointer in it; its pages. */
-    menu() { drag = null; if (catalogue.on) catalogue.close(); else catalogue.open(); o.tick(); }, point: catalogue.move,
+    menu() { drag = null; first = false; if (catalogue.on) catalogue.close(); else catalogue.open(); o.tick(); }, point: catalogue.move,
     /** The wheel. */
     turn(way = 1) { if (catalogue.on) return catalogue.scroll(way); if (drag) return; if (home.id || home.idle) { if (home.id) { home.turn(way); o.tick(); } return; } plan.turn = (plan.turn + way + 72) % 72; o.tick(); },
     snap() { plan.loose = !plan.loose; plan.turn = 0; o.tick(); o.say(plan.loose ? 'Snapping is off: a foundation goes right where you look' : 'Snapping is on: foundations line up with the grid'); },
@@ -232,6 +234,8 @@ export async function createBuilder(root: HTMLElement, book: HTMLElement, houses
       if (down.length) { const gone = new Set(down); all.splice(0, all.length, ...all.filter((q) => !gone.has(q))); settle(down); } else if (gave) settle([p]); else { siege?.struck(); if (stageOf(p) !== was) view.show(all, [p]); }
       return { gave, down };
     },
+    /** A table somebody made at the crafting page. */
+    putThere(p: Placed) { turns_++; home.stand(p); },
     get turns() { return turns_; },
     /** What came, went or changed in the other player's game, by name (`keyOf`, or its name among the town's own). Null: it is gone, or as it was in the beginning. What each of them was, for the sounds. */
     heard(news: readonly { key: string; to: Piece | null }[], town: readonly { key: string; to: readonly number[] | null }[]): Heard_[] {
