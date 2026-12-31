@@ -6,6 +6,8 @@
 
 **Status: a plan. Not for today, and not for the first days of a playthrough.** Lines marked *(Chris)* are his. Everything else is a suggestion by Claude, for him to change.
 
+**Newer, from Dec 31, 2026 *(Chris)*:** the generator runs on propane and not on gas, and it is in the fire station. Where this file says gas, that is what the game does today. See [NIGHT_IDEAS.md](NIGHT_IDEAS.md). Nothing is changed in the game until he says so.
+
 ## In one line
 
 Sources go into the breaker box, the breaker box feeds your house, and one evening you notice that you have not touched the gas can for a week.

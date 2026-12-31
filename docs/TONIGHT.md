@@ -36,6 +36,10 @@ He said yes to this at 11:43 PM. It is on the page too, under "The next two days
 
 **For the Hunting DLC, months away:** a hunting truck. Two deer on the hood, two on the roof and a couple in the back. A butcher table on the bed, and boxes along the sides like on a work truck: one for cooling, one for drying, and a few more. A rack to hang a deer on is parked too.
 
+**After midnight he came up with a lot more.** It is in [NIGHT_IDEAS.md](NIGHT_IDEAS.md). Do not build any of it yet.
+
+**Nothing of the chat's new work goes live before he has talked it through** (12:00 AM). What is built is on `wip/deer-pile`: cooking, the tables, the lock on the build menu, the gun and the hands, the deer pile and rabbits on your pack.
+
 ## His names for the big pieces
 
 Cooking DLC, Hunting DLC, Fishing DLC, and so on. Only names for a big piece of work. Nothing is sold, everything is part of the free game. The first part of the Cooking DLC is meant to get it from about 5% to about 25%.
