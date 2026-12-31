@@ -17,6 +17,12 @@
 
 **For the Claude on the laptop. This changes how you work from here on, not what gets done.** Finish the step you are in. Then split what is left into lanes, one agent for each, **three at most**.
 
+**New for the fire station (Chris, 9:59 AM, he saw the axe on the wall):** the fire axe is not just hung up. It hangs in a **glass case, as a memorial for a firefighter who died**. It was his axe, and they put it up like something over a mantel. "You have to basically break that glass in order to get it."
+- A shallow wooden case on the wall with a glass front, the axe on two hooks, a small brass plate under it, perhaps a helmet on a shelf
+- You break it with a hit, and it is loud, like any glass: whoever is near hears it. Afterwards the case stays open and empty, with splinters on the floor.
+- No name on the plate until Chris gives one, and never one of a real person. Until then only "In memory" and a year before 2019.
+- Taking it feels like something. No joke from your companion right there.
+
 | Lane | What | Mostly in |
 |---|---|---|
 | 1 | The fire station, the fire axe, the generator on propane. Then the sawed-off that has to be found | `world/`, `life/power*`, `loot/` |
