@@ -56,7 +56,7 @@ One of the dead who has been out in the woods for all 18 years. Tall and thin, g
 |---|---|
 | Towns and roads | The dead we have, more of them and more awake |
 | Woods and hills around Concrete | The one that stands still |
-| Woods and river around Rockport | Dead wolves |
+| Woods and river around Rockport (on hold, Chris, Dec 30, 2026) | Dead wolves |
 | Farms and fields | Open. *(Chris)* wants different kinds of the dead |
 
 Never two kinds in one place, so each part of the map has its own fear. The bear stays a living bear.

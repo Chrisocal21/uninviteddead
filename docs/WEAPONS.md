@@ -68,7 +68,7 @@ The places below are suggestions by Claude, for Chris to change and add to. They
 | Target pistol, small-bore rifle | Houses, the feed store |
 | Submachine gun, patrol carbine | The roadblocks where the roads out of town are closed |
 | Lever rifle | The thrift store |
-| Self-loading shotgun, ranch rifle | Rockport |
+| Self-loading shotgun, ranch rifle | Rockport. On hold with the rest of Rockport (Chris, Dec 30, 2026) |
 | Marksman rifle | Further out than Rockport, when there is a place |
 
 ## Ammo

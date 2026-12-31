@@ -20,6 +20,10 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 The chat keeps the plan and leaves `game/src/net/` and `relay/` alone. Step 11 (your companion hands you things), seeds in the stores, and solar and water wait until two players can walk around together.
 
+### Concrete first, Rockport is on hold (Chris, Dec 30, 2026, 8:50 PM)
+
+**Nobody starts anything inside Rockport until Chris says so.** Everything goes into getting Concrete right: its houses, shops, streets, woods, river, loot, animals and the dead. Rockport stays as it is. You can still drive there, and it must not break. What is marked "on hold" further down waits with it. New things to find go in and around Concrete.
+
 ### Handoff notes, Dec 30, 2026
 
 1. **New today:** 26 weapon parts and a Weapons tab, a new sawed-off, pistol and pump shotgun, **the hunting rifle**, old roads and sidewalks in both towns, cooking with 12 recipes, rounder menus, more light in the woods by day. From the chat: a crowbar, sitting down, trees that stay felled and grow again, talks that come from what just happened, and since 4:30 PM wild food that goes bad, recipe books and the phone's own map ([WILD_FOOD.md](WILD_FOOD.md)). The needles on the truck's dash move.
@@ -176,7 +180,7 @@ Put the weapon parts live, then go straight on to the roads. **A helper does eve
 
 1. **What Chris says after playing.** That comes before everything else. Keep one game tab open, more of them slow each other down. F9 measures the speed, and **Copy result** copies it for the chat.
 2. **What is still half done.** The table says what is missing.
-3. **Then the next big ones:** cooking you can watch (H.21, H.30), the first trader (5.8), and more houses to go into: 12 to 15 in Concrete and 6 to 8 in Rockport (M.3, stage 2).
+3. **Then the next big ones:** cooking you can watch (H.21, H.30), the first trader (5.8), and 12 to 15 more houses to go into in Concrete (M.3, stage 2). The ones in Rockport are on hold.
 
 **Half done, each on its own branch on GitHub**
 
@@ -694,7 +698,7 @@ The real land around Concrete, Washington. The game is in `game/`. Start it with
     - Real things stand in them: tables, chairs, sofas, beds, barber chairs, tills and lamps from the free pack
     - Every room has its own daylight, right up to both sides of a thin wall (`daylight.ts`)
     - Rules in `lay.ts`, `plans.ts` and `shops.ts`, how a room is done up in `finishes.ts`, fittings in `fittings.ts` and `stands.ts`, goods in `goods.ts` (painted by `tools/assets/goods.py`)
-  - [ ] Stage 2, next: 12 to 15 more houses to go into in Concrete, and 6 to 8 in Rockport
+  - [ ] Stage 2, next: 12 to 15 more houses to go into in Concrete. 6 to 8 in Rockport are on hold (Chris, Dec 30, 2026)
   - [ ] **Everything that stands outside (Chris, Dec 29, 2026: "everything in these photos needs major enhancements")** `[claude]`, a team, started Dec 29, 2026, each in its own copy: buildings that sit in the hills instead of on blocks of concrete, better walls, roads, cars, props (tires first) and trees, with one helper watching the speed of all of it
     - Tires (Chris: "tires look terrible"): built Dec 29, 2026, in `main`, waiting for Chris. A real stack, single tires, a wheel and a rim, at their true size, by the garages, behind shops and by a few houses in both towns (`world/tires.ts`). A lighter one for far away comes next
     - Speed, first part: built Dec 30, 2026, in `main`. What is the same for everything (wind, fog, light) goes to the graphics chip once a pass and no longer with every single thing: about 2,400 small sends a frame are now 700 (`land/render/refresh.ts`). A street takes about 270 drawings a frame since the same day, where it took 450 (`land/world/shade.ts`). The second part is in `main` since the same day: what did not change skips its work, and the stops in the first seconds of a game are less than half as long, 395 to 156 ms on a first visit (GRAPHICS.md, The first seconds of a game)
@@ -1064,7 +1068,7 @@ Still in the yard. Do not start until Phase 0 passes.
 - [ ] 5.8 (his body is ready, `people/trader.glb`; not in the game yet. Given to Claude Duet, Dec 29, 2026: the clinic in Concrete, see [DUET_TASKS.md](DUET_TASKS.md)) A hidden trader: a sealed-up shop that is still open, in through the back and a security gate (Chris, Dec 28, 2026). Notes in [WHATS_NEXT.md](WHATS_NEXT.md). **Probably one in each town** (Chris, Dec 29, 2026).
   - [ ] First version (not started): the clinic in Concrete, 12 kinds of thing really on the shelves, point at one and see two fair swaps, a scale for your own offers, open 7:00 to 19:00, a delivery the morning after a horde, "Not with company" when the dead are after you, cannot be hurt. A test that no round of swaps leaves you with more.
   - [ ] Then (not started): chalkboard of what he is short of, the hatch and four steps of trust, a drop box for the night, jobs on a corkboard.
-- [ ] 5.9 The river trader in Rockport (not started): has rounds, hides, smoked fish and truck parts, is short of medicine, tins and tools. Crates to carry between the towns in the truck bed. Needs 5.8 and a truck in Rockport.
+- [ ] 5.9 The river trader in Rockport (**on hold** with the rest of Rockport, Chris, Dec 30, 2026; not started): has rounds, hides, smoked fish and truck parts, is short of medicine, tins and tools. Crates to carry between the towns in the truck bed. Needs 5.8 and a truck in Rockport.
 
 **Stop and look:** is it worth leaving home?
 
