@@ -104,6 +104,7 @@ export function createCarModel(): CarModel {
     });
   }
   box(BLACK, [1.46, 0.09, 4.56 + LONGER], [0, -0.27, -SHIFT]); box(CARPET, [1.64, 0.05, 1.48], [0, -0.02, -0.02]);
+  for (const s of [-1, 1]) { box(BLACK, [0.105, 0.05, 1.57], [s * 0.865, -0.032, 0.015]); box(BLACK, [0.165, 0.64, 0.03], [s * 0.833, 0.1, 0.86]); box(BLACK, [0.015, 0.64, 0.19], [s * 0.9, 0.1, 0.78]); } // the sill by the door and the walls by your feet, or the road shows through
 
   // ---------- the hood, the nose under it, and the engine bay ----------
   const hoodY = (x: number, z: number) => top(z) + 0.009 + 0.024 * (1 - (Math.abs(x) / 0.79) ** 1.5) + 0.018 * ((2.4 - z) / 1.55);
