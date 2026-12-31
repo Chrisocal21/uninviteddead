@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 00:15",
+  "updated": "2026-12-31 00:04",
   "plan": [
     { "day": "2026-12-30", "name": "Tonight", "about": "Finish what is half built.", "items": [
       { "name": "This page", "state": "done" },
@@ -16,8 +16,8 @@
       { "name": "The first trader", "state": "next" }
     ] },
     { "day": "2027-01-01", "name": "Friday", "about": "Two people, one world.", "items": [
-      { "name": "What is on the fire and on the table is the same for both", "state": "next" },
-      { "name": "Nobody stands next to the car they sit in", "state": "next" },
+      { "name": "What is on the fire and on the table is the same for both", "state": "now" },
+      { "name": "Nobody stands next to the car they sit in", "state": "done" },
       { "name": "A real evening of playing it together", "state": "next" }
     ] }
   ],
@@ -67,12 +67,13 @@
       { "name": "The first trader", "state": "next" },
       { "name": "More traders, and a few people who live here", "state": "later" }
     ] },
-    { "id": "together", "name": "Playing together", "part": "vanilla", "about": "Two people in one world, each on their own computer. Later up to four.", "percent": 70, "worked": "2026-12-30", "state": "next", "items": [
+    { "id": "together", "name": "Playing together", "part": "vanilla", "about": "Two people in one world, each on their own computer. Later up to four.", "percent": 72, "worked": "2026-12-31", "state": "now", "items": [
       { "name": "You see each other, over the internet, with a room code", "state": "done", "when": "2026-12-30" },
       { "name": "The same dead, animals, doors, drawers, trees and fires for both", "state": "done", "when": "2026-12-30" },
       { "name": "Help each other up", "state": "done", "when": "2026-12-30" },
-      { "name": "Whoever sits in a car is drawn standing next to it", "state": "next" },
-      { "name": "What is on the fire and on the table is the same for both", "state": "next" },
+      { "name": "You see each other sit in a parked car, in all eleven kinds", "state": "done", "when": "2026-12-31" },
+      { "name": "What is on the fire and on the table is the same for both", "state": "now", "when": "2026-12-31" },
+      { "name": "How long you lie there until somebody has to be with you", "state": "next" },
       { "name": "Stand in the bed of the truck while the other one drives", "state": "later" },
       { "name": "Up to four players", "state": "later" }
     ] },

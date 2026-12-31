@@ -56,9 +56,9 @@ Cooking DLC, Hunting DLC, Fishing DLC, and so on. Only names for a big piece of 
 
 **For the laptop, in this order:**
 
-1. **Whoever sits in a parked car is drawn standing next to it** on the other player's screen. Chris saw it at 10:29 PM.
+1. **Whoever sits in a parked car is drawn standing next to it** on the other player's screen. Chris saw it at 10:29 PM. **Done, live since 11:08 PM:** looked at and measured in all eleven kinds of cars, nobody sticks out of a roof, a door or the floor ([picture](pictures/2026-12-31/0004-in-a-parked-car.jpg)).
 2. **Playing together with the new cooking,** once it is on `main`: what lies on a fire, what is in a pot and what is on a table has to be the same for both.
-3. **The numbers for helping each other up** (45 seconds on the ground, 4 to lift, 1.8 m) came from Zombie Siege. Chris dropped that game in the middle: "I don't even know if those numbers are true or not." So they are only a start. Play with them and ask him how it feels.
+3. **The numbers for helping each other up** (45 seconds on the ground, 4 to lift, 1.8 m) came from Zombie Siege. Chris dropped that game in the middle: "I don't even know if those numbers are true or not." So they are only a start. Play with them and ask him how it feels. **Played with the pretend player, Dec 31, 2026:** from 60 m away you are back up after 12.5 seconds, from 180 m after 32.5, and from 260 m the help gets there in the very last second. So 45 seconds is enough for a friend within about 250 m. **Waits for Chris.**
 4. After that ask Chris. He has a lot of notes.
 
 ## The page at /roadmap
