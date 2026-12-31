@@ -20,6 +20,7 @@ So **yes to the snow, the road and the earthquake,** and this is how they work:
 6. **It stays.** What came down is down, also after loading, and for both players the same.
 7. **It is loud,** so the dead have an opinion on it.
 8. As rare as it is in real life, only a little more often. Two quakes in a year you can feel are plenty. **Your own house never comes down without days of signs,** or people lose what they built and do not know why.
+9. **But it can come down, if you ignore the signs for days** (Chris, 1:39 PM: yes). What was inside can be dug out of the pile.
 
 ## What the tests and guides say, and what we make of it
 

@@ -223,6 +223,8 @@ How it could work, suggested by Claude:
 
 ### Eighteen years on it (Chris, 11:28 AM: the one thing that needs to change)
 
+**Since 1:39 PM every trace has its own year:** [CALENDAR_OF_18_YEARS.md](CALENDAR_OF_18_YEARS.md). Where the two say something different, the calendar counts. Above all the alders: 40 to 70 feet, not saplings.
+
 **Chris:** "This map right now literally looks like it's a perfectly drawn map of a town." It would look good in other games too. "The only thing I'm seeing that needs to be changed is it needs to feel abandoned. It needs to feel that there's been 18 years of left stuff, wear and tear on things, rust on cars, big stuff like that. That's going to make the map feel lived in." He had felt it for a while and did not have the words until today.
 
 **What it is, looked at in our own pictures (11:31 AM, Claude): the dirt is painted on, but nothing is bent, broken, fallen or overgrown.** The walls have streaks and moss, the road has cracks. But every roof is straight, every wire hangs tight, every sign is level, the lawns look mowed, the sidewalks are clean, and only about 6 windows in 100 are broken. So the eye says: somebody still looks after this town.
@@ -231,7 +233,7 @@ How it could work, suggested by Claude:
 
 | What | After 18 years |
 |---|---|
-| **Green** | Lawns are knee high. Grass and bushes in the cracks. Blackberries swallow fences and climb up a wall, that is what happens in this valley. Young alders stand in yards, through a porch, through a car |
+| **Green** | Lawns are knee high. Grass and bushes in the cracks. Blackberries swallow fences and climb up a wall, that is what happens in this valley. Alders stand in yards, through a porch, through a car: tall and thin, higher than the house |
 | **Roofs** | **Caved in.** It starts in the middle: the ridge sinks, then the roof hangs into the attic, then you stand in the bedroom and see the sky, with beams, shingles and wet insulation on the bed. Shingles are missing before that. A porch came down on one side. Gutters hang by one end |
 | **Windows** | About every third one broken, with splinters under it, curtains that blew out, leaves on the floor behind it |
 | **Wires, poles, signs** | A few poles lean, some wires lie on the road. Signs hang by one corner, letters are missing |

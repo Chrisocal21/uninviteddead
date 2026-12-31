@@ -47,6 +47,7 @@ When a file says "Part 6", this table tells you where that is.
 | | [WORLD_EVENTS.md](docs/WORLD_EVENTS.md) | Things that happen on the map from time to time: the supply drop, the kinds of crates, and sending your companion |
 | | [NIGHT_CREATURES.md](docs/NIGHT_CREATURES.md) | What comes in the wild at night, later: the one that stands still, dead wolves, and who lives in which part of the map |
 | | [REAL_VALLEY.md](docs/REAL_VALLEY.md) | What was really measured in the valley and becomes part of the game: the river, the weather, the tree tops, the animals |
+| | [CALENDAR_OF_18_YEARS.md](docs/CALENDAR_OF_18_YEARS.md) | What happened when, from the first hours to today, looked up, and what is still to be seen of it. Every trace in the world gets its year from here |
 | | [WHAT_BREAKS.md](docs/WHAT_BREAKS.md) | How houses, roofs, roads and bridges really fail when nobody looks after them, and how that becomes part of the world. Also: official notices and door marks |
 | | [FREE_THINGS.md](docs/FREE_THINGS.md) | What we may use for free, also in a game that is sold: scans, moves, sounds, old records, and which files may lie in this repo |
 | | [PLAYTEST.md](docs/PLAYTEST.md) | What people trip over when they play it for the first time, and what we do about it |

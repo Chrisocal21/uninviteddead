@@ -46,7 +46,7 @@ Each one is small, seen from the street, and finished before the next one starts
 | Branch | What |
 |---|---|
 | `wip/world-1` | **The street looks like asphalt,** rough and stony, not smooth (Chris, 1:02 PM). The photo is there, it is too quiet: [NIGHT_IDEAS.md](NIGHT_IDEAS.md), "The street has to look like asphalt". At most two frames |
-| `wip/world-1` | **Young alders** where nobody mowed for 18 years: in yards, through a porch, through a car. Chris sees both versions before they go in for good |
+| `wip/world-1` | **Alders** where the ground was bare: lots, driveways, garden beds, through a porch, through a car. **Not saplings: 40 to 70 feet, thin and straight, higher than the houses** ([CALENDAR_OF_18_YEARS.md](CALENDAR_OF_18_YEARS.md)). None in thick grass or under blackberries. Chris sees both versions before they go in for good |
 | `wip/world-2` | **Caved in, not bent** (Chris, 1:00 PM, on the first one: "like somebody had sat on it"): a roof breaks, it has no smooth dent. A jagged hole along the beams, snapped rafters, what is missing up there lies in the room, and the rest stays straight ([NIGHT_IDEAS.md](NIGHT_IDEAS.md), "A roof does not bend, it breaks"); shingles gone; a porch that came down. Then **one building in every street that is gone:** burned to its chimney, or caved in. Then **the house that was never finished:** the bare frame, a mixer with hard concrete in it, lunch boxes on a beam, and **piles you can take from** (Chris, 12:54 PM): lumber, nails, scrap. The pile gets smaller as you take. How: [NIGHT_IDEAS.md](NIGHT_IDEAS.md), "Building sites are where the material is" |
 | `wip/world-3` | **The school over the road, and the football field with its track and stands.** Real pictures first (Wikimedia Commons, license on the file's own page). Then the evacuation zone on it: tents, a fence, tables with lists, a **school bus** with its door open, and **the helicopter that never left** |
 | Whoever is free | **The auto shop on Main Street, abandoned and picked over** (Chris, 11:32 AM: nobody lives there, the truck is yours to get). Shelves swept clean, drawers pulled out, a car somebody gave up on halfway, things that still have to be fixed. The lift itself waits on `wip/truck-find`, leave its spot in the room free |
@@ -177,6 +177,10 @@ Then the shortcut for your own checks: a few named starts, so a test run opens r
 | Stuck in a wall | A button in the pause menu that puts you on the nearest free ground |
 
 **8. The first trader.** Last on purpose. If the day runs out, this is what waits. **Chris, 9:27 AM: she is a grumpy old woman with a barge on the Skagit,** at the landing every few days and not in between ([BEST_SURVIVOR_GAME.md](BEST_SURVIVOR_GAME.md), "Our trader"). Build what she does first (the days, the swaps, what she remembers), with a stand-in for her and the barge.
+
+## For the laptop, now: every trace has its year (Chris, 1:39 PM)
+
+Read [CALENDAR_OF_18_YEARS.md](CALENDAR_OF_18_YEARS.md), the last part first ("What this changes"). Finish what is open in a lane, then: alders the right height, blackberries taller than a person, the same minute on every clock that was plugged in, and what came later lies on top of what came earlier. Nothing that is built already is thrown away.
 
 ## For the laptop, only when its three lanes are finished
 
