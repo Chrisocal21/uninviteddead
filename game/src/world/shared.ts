@@ -7,13 +7,15 @@ export const CROSSED = 1;
 export class Same<T> {
   /** As the other one knows them. */ private known: Map<string, T>; /** Those that were ever not as in the beginning. */ private touched = new Set<string>(); private sent = new Map<string, number>();
   /** `put`: makes it so here. False if there is no such thing. */
-  constructor(private now: () => Iterable<readonly [string, T]>, private get: (key: string) => T | undefined, private put: (key: string, v: T) => boolean | void, private same: (a: T, b: T) => boolean = Object.is) { this.known = new Map(now()); }
+  constructor(private now: () => Iterable<readonly [string, T]>, private get: (key: string) => T | undefined, private put: (key: string, v: T) => boolean | void, private same: (a: T, b: T) => boolean = Object.is, /** What is told of a thing that is not there any more. Without it, nothing is. */ private gone?: T) { this.known = new Map(now()); }
   /** What changed here since the other one was last told. */
   changes(at = 0): [string, T][] {
-    const out: [string, T][] = []; for (const [k, v] of this.now()) { const was = this.known.get(k); if (was !== undefined && this.same(v, was)) continue; this.known.set(k, v); this.touched.add(k); this.sent.set(k, at); out.push([k, v]); } return out;
+    const out: [string, T][] = [], here = this.gone === undefined ? null : new Set<string>(); for (const [k, v] of this.now()) { here?.add(k); const was = this.known.get(k); if (was !== undefined && this.same(v, was)) continue; this.known.set(k, v); this.touched.add(k); this.sent.set(k, at); out.push([k, v]); }
+    if (here) for (const [k, was] of this.known) if (!here.has(k) && was !== this.gone) { this.known.set(k, this.gone!); this.touched.add(k); this.sent.set(k, at); out.push([k, this.gone!]); }
+    return out;
   }
   /** Everything that ever changed, for somebody who has just come. */
-  all(at = 0): (readonly [string, T])[] { this.changes(at); return [...this.now()].filter(([k]) => this.touched.has(k) && this.sent.set(k, at)); }
+  all(at = 0): (readonly [string, T])[] { this.changes(at); return [...this.now(), ...(this.gone === undefined ? [] : [...this.known].filter(([, v]) => v === this.gone))].filter(([k]) => this.touched.has(k) && this.sent.set(k, at)); }
   /** What the other one says: which of them changed, and how they were. `lead`: it is your game. Then you say it once more if it may have crossed with yours, so both end up with the same. */
   hear(news: readonly (readonly [string, T])[], at = 0, lead = false): { key: string; was: T | undefined; now: T }[] {
     return news.flatMap(([key, now]) => {
@@ -25,6 +27,9 @@ export class Same<T> {
 
 /** The same inside, for lists of numbers and stacks. */
 export const equal = <T>(a: T, b: T) => a === b || JSON.stringify(a) === JSON.stringify(b);
+
+/** How something that stands about is, in short. Null: it is gone. */
+export type Row = readonly unknown[] | null;
 
 /** How a door or a window is. `open`: null for a window. */
 export type WayNow = { key: string; boards: number; hurt: number; glass: boolean; open: boolean | null; broken: boolean };

@@ -11,7 +11,7 @@ import { FURN_IDS, furn, onPage, type Around, type FurnId, type Placed } from '.
 import { furnMesh } from './furnishView';
 import { createPlacer, type PlacerTold, type Step } from './placer';
 import { FROM_PAINT, WAITING, known, lockOf, nextUp, row, sight, stands, stretch, supported, toLearn, total } from './plans';
-import { BUILT, NAMES, REACH, at, costOf, falls, fresh, wear, worn, groundUnder, into, isDeck, isLow, isRoof, isWall, lined, onEdge, over, painted, place, pointed, skinsOf, type Kind, type Land, type Piece, type Plan, type Try } from './pieces';
+import { BUILT, NAMES, REACH, at, costOf, falls, fresh, keyOf, wear, worn, groundUnder, into, isDeck, isLow, isRoof, isWall, spotOf, lined, onEdge, over, painted, place, pointed, skinsOf, type Kind, type Land, type Piece, type Plan, type Try } from './pieces';
 import { BEAMS, COVERS, FLOORS, LININGS, PAINTS, wallLook } from './skins';
 import { flight, mend, mends, refund, siegeOf, sound, strike, type Siege } from './siege';
 import { standsOf } from './stand';
@@ -19,6 +19,7 @@ import type { Studio } from './studio';
 import { enough, lacking, lines, told, type Cost, type Stuff } from './stuff';
 import type { ItemId } from '../loot/loot';
 
+type Heard_ = { p: Piece; did: 'up' | 'down' | 'hit' | 'broke' | 'swung' | 'changed' };
 export type Keys = { put: string; down: string; turn: string; menu: string; look: string; paint: string; snap: string; copy: string; change: string; hammer: string; undo: string; redo: string; out: string };
 type Told = { land: Land; pack: Pack; /** Something went up or came down. */ changed(near: Piece[]): void; say(text: string): void; /** The hammer lands. */ knock(up: boolean): void; /** A pencil on wood, and a page turning. */ mark(): void; tick(): void; /** What there is to build with, here and in your boxes near by, and taking some of it. */ stock(): Record<Stuff, number>; pay(c: Cost): boolean; /** Is the button still held: to drag a row, and to go on hammering? */ holds(what: 'put' | 'hammer'): boolean; /** The goals you have reached: they teach you to build. */ done: ReadonlySet<GoalId>; /** Has either of you a hammer? */ tool(): boolean; /** Who builds along with you, or null. */ helper(): string | null; /** What you look at that was never yours, but comes apart: its name, what is in it, or why not. */ prop(): { name: string; about: string; can: boolean } | null; keys(): Keys; /** Somebody is in the way of it. */ manned(p: Piece): boolean;
   /** Furniture: what stands about, its shapes, and the world round it. */ things: Placed[]; shapes: Shapes; around: Around; me(): Vec; /** Some of it came, went or moved. */ furnished(near: { x: number; z: number }[]): void; /** These came down with the wall they hung on. */ fell(list: Placed[]): void; flames(): Object3D; hours(): number; power: PlacerTold['power']; lamps: PlacerTold['lamps']; exposure: PlacerTold['exposure']; /** Kinds of comfort where you stand, and how long a night there leaves you rested. */ cosy(): { n: number; rested: number } };
@@ -44,7 +45,9 @@ export async function createBuilder(root: HTMLElement, book: HTMLElement, houses
   const step = (s: Step) => { past.push(s); if (past.length > STEPS) past.shift(); ahead.length = 0; };
   const home = createPlacer(o.things, material, o.shapes, { around: o.around, me: o.me, pay: o.pay, keep: (c) => keep(c), free: () => free, handless: (c) => (c.nails && !o.tool() ? HAMMERLESS : null), say: o.say, knock: o.knock, set: o.mark, step, changed: o.furnished, flames: o.flames, hours: o.hours, power: o.power, lamps: o.lamps, exposure: o.exposure }); view.object.add(home.object); ghost.add(home.ghost);
   view.show(all); replan(plans);
-  const settle = (changed: Piece[]) => { stand.again(changed); siege = null; view.show(all, changed); o.changed(changed); replan(plans); const { falls: fell } = home.settle(changed); if (fell.length) o.fell(fell); };
+  /** Goes up whenever a piece came, went or changed. */ let turns_ = 0;
+  /** `told`: it is so because the other player's game says so. Then they have the parts of whatever fell off it. */
+  const settle = (changed: Piece[], told = false) => { turns_++; stand.again(changed); siege = null; view.show(all, changed); o.changed(changed); replan(plans); const { falls: fell } = home.settle(changed); if (fell.length && !told) o.fell(fell); };
   /** A doorway with its door gone: there is nothing in it to look at. */
   const near = (eye: Vec, d: Vec) => all.find((p) => p.kind === 'door' && p.gone && Math.abs(eye.y - p.y - 1.2) < 1.6 && [0.5, 1, 1.5, 2].some((t) => { const q = into(p, eye.x + d.x * t, eye.z + d.z * t); return Math.abs(q.u) < 0.7 && Math.abs(q.v) < 0.4; })) ?? null;
   const lock = (k: Kind, mat: number) => (free ? null : lockOf(k, mat, o.done)), paintLock = () => !free && !o.done.has(FROM_PAINT);
@@ -222,12 +225,26 @@ export async function createBuilder(root: HTMLElement, book: HTMLElement, houses
       }
       return best;
     },
-    swing(p: Piece) { p.open = !p.open; stand.again([p]); siege = null; o.changed([p]); },
+    swing(p: Piece) { p.open = !p.open; turns_++; stand.again([p]); siege = null; o.changed([p]); },
     /** One of the dead hits it. What gave way, and what is gone. */
     hit(p: Piece, by: number) {
-      const was = stageOf(p), { gave, down } = strike(p, all, by); view.jolt(p);
+      const was = stageOf(p), { gave, down } = strike(p, all, by); view.jolt(p); turns_++;
       if (down.length) { const gone = new Set(down); all.splice(0, all.length, ...all.filter((q) => !gone.has(q))); settle(down); } else if (gave) settle([p]); else { siege?.struck(); if (stageOf(p) !== was) view.show(all, [p]); }
       return { gave, down };
+    },
+    get turns() { return turns_; },
+    /** What came, went or changed in the other player's game, by name (`keyOf`, or its name among the town's own). Null: it is gone, or as it was in the beginning. What each of them was, for the sounds. */
+    heard(news: readonly { key: string; to: Piece | null }[], town: readonly { key: string; to: readonly number[] | null }[]): Heard_[] {
+      const own = new Map(all.filter((p) => !p.town).map((p) => [keyOf(p), p])), out: Heard_[] = [], gone = new Set<Piece>(), again: Piece[] = [], come: Piece[] = [];
+      const make_ = (p: Piece, to: Piece) => {
+        const broke = !!to.gone && !p.gone, hit = (to.hurt ?? 0) > (p.hurt ?? 0), swung = to.open !== p.open, stage = stageOf(p), only = to.kind === p.kind && to.mat === p.mat && to.paint === p.paint && (to.lining ?? 0) === (p.lining ?? 0) && !!to.gone === !!p.gone && !swung;
+        if (only && (to.hurt ?? 0) === (p.hurt ?? 0)) return; Object.assign(p, to); for (const k of ['lining', 'hurt', 'gone'] as const) if (!to[k]) delete p[k];
+        out.push({ p, did: broke ? 'broke' : hit ? 'hit' : swung ? 'swung' : 'changed' }); if (hit) view.jolt(p); if (only && hit) { turns_++; siege?.struck(); if (stageOf(p) !== stage) view.show(all, [p]); } else again.push(p);
+      };
+      for (const { key, to } of news) { const p = own.get(key); if (!to) { if (p) { gone.add(p); out.push({ p, did: 'down' }); } } else if (p) make_(p, to); else { come.push(to); own.set(key, to); out.push({ p: to, did: 'up' }); } }
+      for (const { key, to } of town) { const p = all.find((q) => q.town && spotOf(q) === key); if (!p) continue; const [open, hurt, broken] = to ?? (was.get(key) ?? '0,0,0').split(',').map(Number); make_(p, { ...p, open: open === 1, hurt, gone: broken === 1 }); }
+      if (gone.size) all.splice(0, all.length, ...all.filter((q) => !gone.has(q))); if (come.length) { all.push(...come); const keys = new Set(come.map(keyOf)); plans = plans.filter((q) => !keys.has(keyOf(q))); }
+      const list = [...gone, ...come, ...again]; if (list.length) settle(list, true); return out;
     },
     /** What you are looking at from near enough that needs mending. */
     worn(eye: Vec, d: Vec): Piece | null {
