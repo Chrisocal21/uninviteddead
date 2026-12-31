@@ -27,7 +27,8 @@ export function createGunSounds(stage?: Stage, device: () => BaseAudioContext | 
     }
   };
   const wake = (): void => { open(); if (context?.state === 'suspended') void (context as AudioContext).resume(); };
-  const at = (spot: Spot, play: () => void, fine = false): void => { if (!context) return; if (!stage) return play(); there = stage.voice(spot, master, { fine }); last = context.currentTime; try { play(); } finally { there.until(last); there = null; } };
+  // before the first press the device stands still: what is played then would all come at once later
+  const at = (spot: Spot, play: () => void, fine = false): void => { if (!context || (context.state === 'suspended' && context === speakers())) return; if (!stage) return play(); there = stage.voice(spot, master, { fine }); last = context.currentTime; try { play(); } finally { there.until(last); there = null; } };
 
   function output(gain: number): AudioNode {
     const out = context!.createGain();
