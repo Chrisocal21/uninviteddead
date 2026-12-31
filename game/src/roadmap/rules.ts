@@ -1,5 +1,6 @@
 /** The list behind /roadmap: what it may say, and what the page works out from it. Pure rules, no page. The list itself is `roadmap.json`; the page is `page.ts`. */
-export type State = 'done' | 'now' | 'next' | 'later' | 'parked';
+/** `built`: finished and tested, and not in the live game yet. */
+export type State = 'done' | 'built' | 'now' | 'next' | 'later' | 'parked';
 export type Item = { name: string; state: State; /** The day it was last worked on. */ when?: string };
 /** The vanilla game comes first. What Chris calls a DLC comes after it. */
 export type Part = 'vanilla' | 'dlc' | 'hold';
@@ -13,7 +14,7 @@ export type Year = { year: number; /** A file in `public/assets/roadmap`. */ pic
 export type Picture = { file: string; title: string; text: string; day: string };
 export type Stretch = { id: string; name: string; part: Part; about: string; /** An estimate of what is built. */ percent: number; worked: string | null; state: Exclude<State, 'done'> | 'done'; items: Item[] };
 export type Roadmap = { /** When somebody last changed this list, Pacific time. */ updated: string; plan: Day[]; years: Year[]; pictures: Picture[]; stretches: Stretch[] };
-export const SAYS: Record<State, string> = { done: 'Done', now: 'Being worked on', next: 'Next', later: 'Later', parked: 'On hold' };
+export const SAYS: Record<State, string> = { done: 'Done', built: 'Built, goes live next', now: 'Being worked on', next: 'Next', later: 'Later', parked: 'On hold' };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 /** "Dec 30, 2026". */
@@ -22,6 +23,8 @@ export const dayText = (d: string): string => { const m = DAY.exec(d.slice(0, 10
 export const clockText = (d: string): string => { const m = /(\d{2}):(\d{2})$/.exec(d); if (!m) return ''; const h = Number(m[1]); return `${h % 12 || 12}:${m[2]} ${h < 12 ? 'AM' : 'PM'}`; };
 /** How much of the vanilla game is built. The DLCs and what is on hold do not count. */
 export const wholeWay = (r: Roadmap): number => { const all = r.stretches.filter((s) => s.part === 'vanilla'); return Math.round(all.reduce((n, s) => n + s.percent, 0) / Math.max(1, all.length)); };
+/** How many boxes are ticked, and of how many: finished or built. */
+export const ticked = (items: { state: State }[]): [number, number] => [items.filter((i) => i.state === 'done' || i.state === 'built').length, items.length];
 /** The days of the short plan that are not over yet, two at most. When all of them are over, the last one. */
 export const coming = (plan: Day[], today: string): Day[] => { const ahead = plan.filter((p) => p.day >= today); return (ahead.length ? ahead : plan.slice(-1)).slice(0, 2); };
 /** What is wrong with it, in words, or nothing. A test reads this, so a slip in the list never reaches the page. */
@@ -35,7 +38,7 @@ export function faults(r: Roadmap): string[] {
   for (const s of r.stretches) {
     if (ids.has(s.id)) out.push(`${s.id} is there twice`); ids.add(s.id); if (!Number.isInteger(s.percent) || s.percent < 0 || s.percent > 100) out.push(`${s.name}: ${s.percent} is not a percentage`); if (!SAYS[s.state]) out.push(`${s.name}: no such state`);
     if (!day(s.worked)) out.push(`${s.name}: "${s.worked}" is not a day`); if (!s.items.length) out.push(`${s.name} has nothing in it`); if (s.state === 'now' && !s.items.some((i) => i.state === 'now')) out.push(`${s.name} is being worked on, but nothing in it is`);
-    for (const i of s.items) { if (!SAYS[i.state]) out.push(`${i.name}: no such state`); if (!day(i.when)) out.push(`${i.name}: "${i.when}" is not a day`); if ((i.state === 'done' || i.state === 'now') && !i.when) out.push(`${i.name}: say when it was last worked on`); if (s.worked && i.when && i.when > s.worked) out.push(`${s.name}: "${i.name}" is newer than the stretch it belongs to`); }
+    for (const i of s.items) { if (!SAYS[i.state]) out.push(`${i.name}: no such state`); if (!day(i.when)) out.push(`${i.name}: "${i.when}" is not a day`); if ((i.state === 'done' || i.state === 'built' || i.state === 'now') && !i.when) out.push(`${i.name}: say when it was last worked on`); if (s.worked && i.when && i.when > s.worked) out.push(`${s.name}: "${i.name}" is newer than the stretch it belongs to`); }
   }
   return out;
 }

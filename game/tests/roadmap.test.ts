@@ -2,12 +2,13 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import data from '../src/roadmap/roadmap.json';
-import { clockText, coming, dayText, faults, wholeWay, type Roadmap } from '../src/roadmap/rules';
+import { clockText, coming, dayText, faults, ticked, wholeWay, type Roadmap } from '../src/roadmap/rules';
 
 const road = data as Roadmap;
 describe('the road ahead', () => {
   it('has nothing wrong with it', () => { expect(faults(road)).toEqual([]); });
   it('says plainly what is being worked on, with its day', () => { const all = road.stretches.filter((x) => x.state === 'now'); expect(all.length).toBeGreaterThan(0); for (const x of all) expect(x.worked, x.name).toBeTruthy(); });
+  it('counts what is ticked: done, and built but not live yet', () => { const i = (state: 'done' | 'built' | 'now' | 'later') => ({ state }); expect(ticked([i('done'), i('built'), i('now'), i('later')])).toEqual([2, 4]); expect(ticked([])).toEqual([0, 0]); });
   it('has every picture, in both sizes', () => { expect(road.pictures.length).toBeGreaterThan(9); for (const f of ['road-into-town', ...road.years.map((y) => y.picture), ...road.pictures.map((p) => p.file)]) for (const e of ['', '-small']) expect(existsSync(`public/assets/roadmap/${f}${e}.webp`), f + e).toBe(true); });
   it('shows the days that are not over, and never none', () => { const d = (day: string) => ({ day, name: day, about: '', items: [] }), plan = ['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02'].map(d), at = (t: string) => coming(plan, t).map((p) => p.day); expect(at('2026-12-31')).toEqual(['2026-12-31', '2027-01-01']); expect(at('2027-01-02')).toEqual(['2027-01-02']); expect(at('2027-03-01')).toEqual(['2027-01-02']); });
   it('counts only the vanilla game', () => { const one = (percent: number, part: 'vanilla' | 'dlc' | 'hold') => ({ id: String(percent), name: 'x', part, about: '', percent, worked: null, state: 'next' as const, items: [] }); expect(wholeWay({ updated: '', plan: [], years: [], pictures: [], stretches: [one(20, 'vanilla'), one(40, 'vanilla'), one(0, 'dlc'), one(100, 'hold')] })).toBe(30); });

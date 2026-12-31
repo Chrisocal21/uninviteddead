@@ -1,15 +1,17 @@
 /** The page at /roadmap, made like the pause menu of the game: the logo and how far it is on the left, tabs along the top, one panel. Few words at first, and the rest when you open something. It reads `roadmap.json` and nothing else, and it does not load the game. */
 import './page.css';
 import data from './roadmap.json';
-import { PARTS, SAYS, coming, dayText, wholeWay, type Item, type Part, type Roadmap, type State } from './rules';
+import { PARTS, SAYS, coming, dayText, ticked, wholeWay, type Item, type Part, type Roadmap, type State } from './rules';
 
 const road = data as Roadmap, make = <K extends keyof HTMLElementTagNameMap>(tag: K, into?: Element | null, text = '', cls = ''): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; into?.append(e); return e; };
 const $ = <T extends HTMLElement = HTMLElement>(q: string) => document.querySelector<T>(q)!;
 /** Small marks, drawn as lines: a tick, a cone, a signpost, a dot, a bar. */
-const MARKS: Record<State, string> = { done: 'M3.5 8.5l3 3 6-7', now: 'M8 2.5l4 10.5H4zM5.6 8.8h4.8M2.5 13.5h11', next: 'M8 14V2.5M8 3.5h4l1.5 1.5L12 6.5H8', later: 'M8 8h.01', parked: 'M5.5 3.5v9M10.5 3.5v9' };
+const MARKS: Record<State, string> = { done: 'M3.5 8.5l3 3 6-7', built: 'M3.5 8.5l3 3 6-7', now: 'M8 2.5l4 10.5H4zM5.6 8.8h4.8M2.5 13.5h11', next: 'M8 14V2.5M8 3.5h4l1.5 1.5L12 6.5H8', later: 'M8 8h.01', parked: 'M5.5 3.5v9M10.5 3.5v9' };
+/** The same as boxes to tick. */
+const BOX = 'M4.5 2.5h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z', BOXES: Record<State, string> = { done: `${BOX}M5.2 8.3l2 2 3.7-4.4`, built: `${BOX}M5.2 8.3l2 2 3.7-4.4`, now: `${BOX}M5.6 8h4.8`, next: BOX, later: BOX, parked: BOX };
 const NS = 'http://www.w3.org/2000/svg', draw = (d: string, cls = 'mark'): SVGSVGElement => { const s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'); s.setAttribute('viewBox', '0 0 16 16'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', cls); p.setAttribute('d', d); s.append(p); return s; };
 const fold = () => draw('M3.5 6l4.5 4.5L12.5 6', 'mark fold');
-const list = (into: Element, items: Pick<Item, 'name' | 'state'>[]) => { const ul = make('ul', into, '', 'list'); for (const i of items) { const li = make('li', ul, '', i.state); li.title = SAYS[i.state]; li.append(draw(MARKS[i.state])); make('span', li, i.name); } };
+const list = (into: Element, items: Pick<Item, 'name' | 'state'>[], marks = MARKS) => { const ul = make('ul', into, '', 'list'); for (const i of items) { const li = make('li', ul, '', i.state); li.title = SAYS[i.state]; li.append(draw(marks[i.state])); make('span', li, i.name); } };
 /** Something you can open. Of those with the same name only one is open at a time, so nothing gets long. */
 const drawer = (into: Element, name: string) => { const d = make('details', into), sum = make('summary', d); d.name = name; return { d, sum, body: make('div', d, '', 'body') }; };
 
@@ -20,13 +22,13 @@ const vital = (name: string, k: number) => { const d = make('div', $('#state dl'
 vital('The game', wholeWay(road)); for (const [id, name] of [['concrete', 'Concrete'], ['together', 'Two players'], ['seasons', 'First winter']]) { const s = road.stretches.find((q) => q.id === id); if (s) vital(name, s.percent); }
 
 for (const y of road.years) {
-  const box = make('div', $('#road'), '', 'card'), img = make('img', box); img.alt = ''; img.width = 720; img.height = 405; img.src = `/assets/roadmap/${y.picture}-small.webp`; make('b', box, String(y.year)); make('h2', box, y.name); make('p', box, y.goal);
-  for (const t of y.steps) { const { sum, body } = drawer(box, `year-${y.year}`); make('h3', sum, t.name); sum.append(fold()); make('p', body, t.why); list(body, t.items); }
+  const box = make('div', $('#road'), '', 'card'), img = make('img', box); img.alt = ''; img.width = 720; img.height = 405; img.src = `/assets/roadmap/${y.picture}-small.webp`; make('b', box, String(y.year)); make('h2', box, y.name); make('p', box, y.goal); { const [n, of] = ticked(y.steps.flatMap((t) => t.items)), d = make('div', box, '', 'far'); d.style.setProperty('--k', `${(100 * n) / of}%`); make('span', d, `${n} of ${of} ticked`); }
+  for (const t of y.steps) { const { sum, body } = drawer(box, `year-${y.year}`); make('h3', sum, t.name); const [n, of] = ticked(t.items); make('small', sum, `${n}/${of}`, n ? 'some' : ''); sum.append(fold()); make('p', body, t.why); list(body, t.items, BOXES); }
 }
 
-for (const p of days) { const box = make('div', $('#today'), '', 'card'); make('h2', box, p.name); make('time', box, dayText(p.day)).dateTime = p.day; make('p', box, p.about); list(box, p.items); }
+for (const p of days) { const box = make('div', $('#today'), '', 'card'); make('h2', box, p.name); make('time', box, dayText(p.day)).dateTime = p.day; make('p', box, p.about); list(box, p.items, BOXES); }
 
-const ORDER: State[] = ['now', 'next', 'later', 'parked', 'done'];
+const ORDER: State[] = ['now', 'built', 'next', 'later', 'parked', 'done'];
 for (const part of Object.keys(PARTS) as Part[]) {
   const all = road.stretches.filter((s) => s.part === part); if (!all.length) continue; const box = make('div', $('#parts'), '', part); make('h2', box, PARTS[part]);
   for (const s of all) {
