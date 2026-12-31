@@ -64,13 +64,13 @@ export function carOf(spec: Spec, lo = false): Car {
   const eaten = (x: number, y: number) => { let k = smooth(0.22, 0, y - low(x)) * 0.9; for (const a of axles) k = max(k, smooth(archR + 0.16, archR, hypot(x - a, y - wheel * 0.9)) * 0.95); return max(k, smooth(0.06, 0, top(x) - y) * 0.42, 0.05 + 0.2 * smooth(0.3, 0.1, y - low(x))); };
 
   // ---------- how things are put down ----------
-  type Way = { stuff: Stuff; /** Only one side; else its mirror image as well. */ one?: boolean; inward?: boolean; rust?: number | ((p: V) => number) };
+  type Way = { stuff: Stuff; /** Only one side; else its mirror image as well. */ one?: boolean; inward?: boolean; rust?: number | ((p: V) => number); /** What it lies round, if that is not the middle of the car. */ core?: (u: number, v: number) => V };
   /** A smooth skin over a grid of points. */
   const skin = (us: number[], vs: number[], f: (u: number, v: number) => V, o: Way) => {
     const e = 1e-3, n = us.length, m = vs.length, pts: V[] = [], nor: V[] = [], [u0, u1, v0, v1] = [min(...us), max(...us), min(...vs), max(...vs)];
     for (const u of us) for (const v of vs) {
       const p = f(u, v), du = (u1 - u0) * e * 4, dv = (v1 - v0) * e * 4, a = sub(f(min(u1, u + du), v), f(max(u0, u - du), v)), b = sub(f(u, min(v1, v + dv)), f(u, max(v0, v - dv)));
-      let k = unit(cross(a, b)); if (hypot(...a) < 1e-9 || hypot(...b) < 1e-9) k = unit(sub(p, mid)); if (dot(k, sub(p, mid)) < 0 !== !!o.inward) k = [-k[0], -k[1], -k[2]]; pts.push(p); nor.push(k);
+      const heart = o.core ? o.core(u, v) : mid; let k = unit(cross(a, b)); if (hypot(...a) < 1e-9 || hypot(...b) < 1e-9) k = unit(sub(p, heart)); if (dot(k, sub(p, heart)) < 0 !== !!o.inward) k = [-k[0], -k[1], -k[2]]; pts.push(p); nor.push(k);
     }
     for (const s of o.one ? [1] : [1, -1]) {
       const base = into.pos.length / 3; pts.forEach((p, i) => { into.pos.push(p[0], p[1], p[2] * s); into.nor.push(nor[i][0], nor[i][1], nor[i][2] * s); into.what.push(o.stuff); into.rust.push(typeof o.rust === 'function' ? o.rust(p) : o.rust ?? 0.2); });
@@ -89,8 +89,8 @@ export function carOf(spec: Spec, lo = false): Car {
     }
   };
   /** A piece of the skin, further out: q0 to q1 round the car and y0 to y1 up it. `deep`: with an upper, a lower and two end faces, as a bumper has. */
-  const strip = (q0: number, q1: number, y0: number | ((x: number) => number), y1: number | ((x: number) => number), out: number, stuff: Stuff, o: { deep?: boolean; n?: number; one?: boolean; rust?: number; bulge?: number } = {}) => {
-    const lo = typeof y0 === 'function' ? y0 : () => y0, hi = typeof y1 === 'function' ? y1 : () => y1, n = few(o.n ?? max(1, Math.ceil(abs(q1 - q0) * 9))), P = (q: number, v: number, k = 1): V => { const [x] = plan(q, 0.65, 0), y = lerp(lo(x), hi(x), v); return skinAt(q, y, out * k + (o.bulge ?? 0) * sin(v * PI)); }, w = { stuff, one: o.one, rust: o.rust ?? 0.2 }, qs = steps(n, q0, q1);
+  const strip = (q0: number, q1: number, y0: number | ((x: number) => number), y1: number | ((x: number) => number), out_: number, stuff: Stuff, o: { deep?: boolean; n?: number; one?: boolean; rust?: number; bulge?: number } = {}) => {
+    const out = out_ + (lo ? 0.035 : 0), bot = typeof y0 === 'function' ? y0 : () => y0, hi = typeof y1 === 'function' ? y1 : () => y1, n = few(o.n ?? max(1, Math.ceil(abs(q1 - q0) * 9))), P = (q: number, v: number, k = 1): V => { const [x] = plan(q, 0.65, 0), y = lerp(bot(x), hi(x), v); return skinAt(q, y, out * k + (o.bulge ?? 0) * sin(v * PI)); }, w = { stuff, one: o.one, rust: o.rust ?? 0.2 }, qs = steps(n, q0, q1);
     skin(qs, o.bulge && !lo ? steps(4) : [0, 1], P, w); if (!o.deep) return;
     for (const v of [0, 1]) { const m: V = [0, v ? -9 : 9, 0]; const was = [...mid]; mid[0] = 0; mid[1] = m[1]; mid[2] = 0; skin(qs, [0, 1], (q, k) => P(q, v, 1 - k), w); mid[0] = was[0]; mid[1] = was[1]; mid[2] = was[2]; }
   };
@@ -127,7 +127,7 @@ export function carOf(spec: Spec, lo = false): Car {
 
   // ---------- the lids: hood, trunk, or a bed ----------
   const lid = (qs: number[], crown: number, o: Way) => skin(qs, lo ? [0, 0.7, 1] : [0, 0.3, 0.6, 0.85, 1], (q, t) => { const [x, y, z] = band(q, 1); return [x, y + crown * (1 - t ** 2.4), z * t]; }, o);
-  const between = (a: number, b: number) => [...new Set([a, ...(lo ? [2, 2.2, 0.8, 1] : [2, 2.08, 2.18, 2.3, 2.5, 2.75, 0.25, 0.5, 0.7, 0.84, 0.93, 1]).filter((q) => q > a + 0.02 && q < b - 0.02), ...(lo ? [] : steps(3, a, b)), b])].sort((x, y) => x - y), standing = (p: V) => 0.22 + 0.25 * smooth(0.25, 0, L - abs(p[0]));
+  const between = (a: number, b: number) => [...new Set([a, ...(lo ? [2, 2.13, 2.4, 0.6, 0.87, 1] : [2, 2.08, 2.18, 2.3, 2.5, 2.75, 0.25, 0.5, 0.7, 0.84, 0.93, 1]).filter((q) => q > a + 0.02 && q < b - 0.02), ...(lo ? [] : steps(3, a, b)), b])].sort((x, y) => x - y), standing = (p: V) => 0.22 + 0.25 * smooth(0.25, 0, L - abs(p[0]));
   on(far.engine, () => lid(between(qCowl, 3), spec.crown, { stuff: 'paint', rust: standing }));
   on(far.body, () => { // under the hood
     const x0 = cowl - 0.05, x1 = L - 0.2, w = W - 0.24, y0 = sill + 0.12, f = (inward: boolean, draw: () => void) => { const was = [...mid]; if (inward) { mid[0] = (x0 + x1) / 2; mid[1] = 0.55; mid[2] = 0; } draw(); mid[0] = was[0]; mid[1] = was[1]; mid[2] = was[2]; };
@@ -220,8 +220,8 @@ export function carOf(spec: Spec, lo = false): Car {
   fine('body', () => {
     const dx = cowl - 0.2, dy = Y0(cowl); box([dx, dy - 0.13, 0], [0.34, 0.24, 2 * W - 0.2], 'dash', { one: true, slim: 0.06 }); box([dx - 0.12, dy + 0.005, -zS], [0.2, 0.08, 0.42], 'dash', { one: true, slim: 0.14 }); box([dx - 0.175, dy - 0.09, -zS], [0.012, 0.09, 0.32], 'black', { one: true }); box([dx - 0.176, dy - 0.13, 0.02], [0.012, 0.1, 0.24], 'black', { one: true });
     // the wheel, on its column
-    const wx = dx - 0.33, wy = dy - 0.06, r = 0.19, tilt = 0.42, n = 18, ring = (a: number, b: number): V => { const rr = r + 0.014 * cos(b), h = 0.014 * sin(b), u = sin(a) * rr; return [wx + u * sin(tilt) * -1 + h * cos(tilt) * -1, wy + u * cos(tilt) - h * sin(tilt), -zS + cos(a) * rr]; }; const m0 = [...mid]; mid[0] = wx; mid[1] = wy; mid[2] = -zS; skin(steps(n, 0, PI * 2), steps(5, 0, PI * 2), ring, { stuff: 'black', one: true }); mid[0] = m0[0]; mid[1] = m0[1]; mid[2] = m0[2];
-    box([wx, wy, -zS], [0.035, 0.07, 0.11], 'black', { one: true, lean: 0.42 }); box([wx + 0.005, wy, -zS], [0.018, 0.035, 0.35], 'black', { one: true, lean: 0.42 }); box([wx + 0.14, wy - 0.06, -zS], [0.3, 0.05, 0.05], 'black', { one: true, lean: -0.42 });
+    const wx = dx - 0.33, wy = dy - 0.06, r = 0.19, tilt = 0.42, n = 18, ring = (a: number, b: number): V => { const rr = r + 0.014 * cos(b), h = 0.014 * sin(b), u = sin(a) * rr; return [wx + u * sin(tilt) * -1 + h * cos(tilt) * -1, wy + u * cos(tilt) - h * sin(tilt), -zS + cos(a) * rr]; }; skin(steps(n, 0, PI * 2), steps(5, 0, PI * 2), ring, { stuff: 'dash', one: true, core: (a) => [wx - sin(a) * r * sin(tilt), wy + sin(a) * r * cos(tilt), -zS + cos(a) * r] });
+    box([wx, wy, -zS], [0.035, 0.07, 0.11], 'dash', { one: true, lean: 0.42 }); box([wx + 0.005, wy, -zS], [0.018, 0.035, 0.35], 'dash', { one: true, lean: 0.42 }); box([wx + 0.14, wy - 0.06, -zS], [0.3, 0.05, 0.05], 'dash', { one: true, lean: -0.42 });
     box([seatX + 0.3, floor + 0.1, 0], [0.7, 0.2, 0.2], 'dash', { one: true, slim: 0.2 }); box([head - 0.12, rail - 0.1, 0], [0.02, 0.06, 0.2], 'black', { one: true });
   });
 

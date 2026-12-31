@@ -8,10 +8,10 @@ import { PIECES, STUFF, carOf, type Car, type Panes, type Piece, type Shape } fr
 import { COLORS, MODELS, type Look, type ModelName } from './models';
 
 type F = Node<'float'>; type V3 = Node<'vec3'>;
-/** The body's material. `color`: paint, and how rough. `_car`: how metal, how likely it rusts, whether it is car paint, how high over the road (2.55 m is 1). `uv`: metres along the car and round it, moved by its luck. */
+/** The body's material. `color`: paint, and how rough. `_car`: how metal, how likely it rusts, whether it is car paint (1), something outside (0) or something in the cabin (a half), how high over the road (2.55 m is 1). `uv`: metres along the car and round it, moved by its luck. */
 export function paintMaterial(weather: Texture): MeshStandardNodeMaterial {
   const m = new MeshStandardNodeMaterial(); m.name = 'parked cars';
-  const base = attribute('color', 'vec4') as Node<'vec4'>, car = attribute('_car', 'vec4') as Node<'vec4'>, at = varying(attribute('uv', 'vec2') as Node<'vec2'>), metal = car.x, prone = car.y, painted = car.z, high = car.w.mul(2.55), up = smoothstep(0.35, 0.85, normalWorldGeometry.y) as unknown as F;
+  const base = attribute('color', 'vec4') as Node<'vec4'>, car = attribute('_car', 'vec4') as Node<'vec4'>, at = varying(attribute('uv', 'vec2') as Node<'vec2'>), metal = car.x, prone = car.y, painted = smoothstep(0.7, 0.8, car.z) as unknown as F, outside = float(1).sub(smoothstep(0.3, 0.4, car.z).mul(float(1).sub(painted))) as unknown as F, high = car.w.mul(2.55), up = smoothstep(0.35, 0.85, normalWorldGeometry.y) as unknown as F;
   const wide = texture(weather, at.div(2.9)) as unknown as Node<'vec4'>, close = texture(weather, at.yx.div(0.83)) as unknown as Node<'vec4'>, tiny = texture(weather, at.div(0.31)) as unknown as Node<'vec4'>;
   // the sun takes the gloss, then the color: worst on what faces up
   const worn = clamp(smoothstep(0.38, 0.72, wide.r.mul(0.55).add(close.r.mul(0.3)).add(up.mul(0.22))).mul(up.mul(0.55).add(0.35)), 0, 1).mul(painted) as unknown as F, gray = vec3(luminance(base.rgb));
@@ -20,7 +20,7 @@ export function paintMaterial(weather: Texture): MeshStandardNodeMaterial {
   const eats = prone.mul(0.62).add(close.r.mul(0.42)).add(wide.r.mul(0.36)).add(tiny.r.mul(0.14)) as unknown as F, rust = smoothstep(0.86, 0.95, eats).mul(step01(prone)) as unknown as F, rim = smoothstep(0.8, 0.87, eats).mul(float(1).sub(rust)).mul(step01(prone)) as unknown as F, brown = mix(vec3(0.075, 0.026, 0.012), vec3(0.2, 0.078, 0.028), tiny.r.mul(0.6).add(close.b.mul(0.4)));
   c = mix(c, c.mul(vec3(0.55, 0.36, 0.24)), rim.mul(0.8)) as unknown as V3; c = mix(c, brown, rust) as unknown as V3;
   // streaks run down from it, dirt is thrown up from the road, dust lies on top, and moss sits in the wet corners
-  const runs = smoothstep(0.55, 0.9, (texture(weather, vec2(at.x.div(0.9), at.y.div(5))) as unknown as Node<'vec4'>).g).mul(float(1).sub(up)).mul(painted), splash = smoothstep(0.62, 0.12, high.add(close.r.mul(0.35)).sub(0.12)).mul(float(1).sub(up)), dust = up.mul(wide.r.mul(0.5).add(close.g.mul(0.3)).add(0.08)), green = smoothstep(0.7, 0.86, wide.r.mul(0.5).add(close.r.mul(0.42)).add(up.mul(0.13))).mul(smoothstep(0.25, 0.8, normalWorldGeometry.y));
+  const runs = smoothstep(0.55, 0.9, (texture(weather, vec2(at.x.div(0.9), at.y.div(5))) as unknown as Node<'vec4'>).g).mul(float(1).sub(up)).mul(painted), splash = smoothstep(0.62, 0.12, high.add(close.r.mul(0.35)).sub(0.12)).mul(float(1).sub(up)).mul(outside), dust = up.mul(wide.r.mul(0.5).add(close.g.mul(0.3)).add(0.08)), green = smoothstep(0.7, 0.86, wide.r.mul(0.5).add(close.r.mul(0.42)).add(up.mul(0.13))).mul(smoothstep(0.25, 0.8, normalWorldGeometry.y)).mul(outside);
   c = mix(c, c.mul(vec3(0.6, 0.5, 0.4)), runs.mul(0.5)) as unknown as V3; c = mix(c, vec3(0.085, 0.07, 0.05), splash.mul(0.62)) as unknown as V3; c = mix(c, vec3(0.15, 0.135, 0.105), dust.mul(0.42)) as unknown as V3; c = mix(c, mix(vec3(0.03, 0.045, 0.012), vec3(0.08, 0.1, 0.03), tiny.r), green.mul(0.85)) as unknown as V3;
   const dull = max(max(rust, green), max(splash.mul(0.8), dust.mul(0.75))) as unknown as F;
   m.colorNode = c; m.roughnessNode = clamp(mix(base.a.add(worn.mul(0.35)), 0.95, dull), 0.08, 1); m.metalnessNode = metal.mul(float(1).sub(dull)); return m;
@@ -31,7 +31,7 @@ export function windowMaterial(weather: Texture): MeshStandardNodeMaterial {
   const m = new MeshStandardNodeMaterial({ metalness: 0, transparent: true, depthWrite: false, side: DoubleSide }); m.name = 'car glass';
   const at = varying(attribute('uv', 'vec2') as Node<'vec2'>), p = positionWorld, cloud = texture(weather, vec2(p.x.add(p.z), p.y.mul(0.7)).div(2.1)) as unknown as Node<'vec4'>, edge = min(min(at.x, float(1).sub(at.x)), min(at.y, float(1).sub(at.y))), see = normalize(p.sub(cameraPosition)), slant = abs(see.dot(normalWorldGeometry)), inside = normalWorldGeometry.dot(see).greaterThan(0);
   const film = clamp(smoothstep(0.5, 0.95, cloud.r).mul(0.2).add(smoothstep(0.11, 0, edge).mul(0.3)).add(smoothstep(0.3, 0, at.y).mul(0.14)).add(cloud.g.mul(0.05)).add(0.03), 0, 0.7), sheen = float(0.05).add(float(0.95).mul(float(1).sub(slant).pow(5))).mul(select(inside, 0.15, 1));
-  m.colorNode = mix(vec3(0.012, 0.016, 0.015), vec3(0.1, 0.094, 0.078), smoothstep(0.08, 0.5, film)); m.roughnessNode = mix(float(0.12), float(0.85), smoothstep(0.1, 0.6, film)); m.opacityNode = clamp(film.mul(select(inside, 0.6, 1)).add(0.14).add(sheen), 0, 0.92); return m;
+  m.colorNode = mix(vec3(0.012, 0.016, 0.015), vec3(0.1, 0.094, 0.078), smoothstep(0.08, 0.5, film)); m.roughnessNode = mix(float(0.12), float(0.85), smoothstep(0.1, 0.6, film)); m.opacityNode = clamp(film.mul(select(inside, 0.4, 1)).add(select(inside, 0.03, 0.14)).add(sheen), 0, 0.92); return m;
 }
 
 const made = new Map<string, Car>();
@@ -69,7 +69,7 @@ export function createCars(looks: ReadonlyMap<Item, Look>, groundAt: (x: number,
           if (!painted) { h.uv[a * 2] = (from as Panes).uv[k * 2]; h.uv[a * 2 + 1] = (from as Panes).uv[k * 2 + 1]; continue; }
           const { what, rust } = from as Shape, [r, g, b, rough, metal, eats] = STUFF[what[k]], own = what[k] === 'paint' ? color : null;
           h.col[a * 4] = byte(own ? own[0] : r); h.col[a * 4 + 1] = byte(own ? own[1] : g); h.col[a * 4 + 2] = byte(own ? own[2] : b); h.col[a * 4 + 3] = byte(rough);
-          h.car[a * 4] = byte(metal); h.car[a * 4 + 1] = byte(eats * rust[k] * age); h.car[a * 4 + 2] = own ? 255 : 0; h.car[a * 4 + 3] = byte(y / 2.55); { const over = Math.max(0, it.wide / 2 - Math.abs(z)), flat = ny > 0.6; h.uv[a * 2] = x + (flat ? 0 : Math.sign(x) * over) + luck; h.uv[a * 2 + 1] = y + (flat ? over : 0) + (z < 0 ? 5.3 : 0) + luck * 1.7; } // round the corners in one go, so nothing smears over the nose
+          h.car[a * 4] = byte(metal); h.car[a * 4 + 1] = byte(eats * rust[k] * age); h.car[a * 4 + 2] = own ? 255 : what[k] === 'cloth' || what[k] === 'dash' ? 128 : 0; h.car[a * 4 + 3] = byte(y / 2.55); { const over = Math.max(0, it.wide / 2 - Math.abs(z)), flat = ny > 0.6; h.uv[a * 2] = x + (flat ? 0 : Math.sign(x) * over) + luck; h.uv[a * 2 + 1] = y + (flat ? over : 0) + (z < 0 ? 5.3 : 0) + luck * 1.7; } // round the corners in one go, so nothing smears over the nose
         }
         const start = h.m; for (const k of from.idx) h.idx[h.m++] = base + k; return [start, h.m] as const;
       };
