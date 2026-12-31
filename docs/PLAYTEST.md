@@ -13,7 +13,7 @@
 | 3 | **Boots that were found cannot be put on.** "There's no ability to put clothing on that you pick up." | True for all clothes: shirt, jeans, boots, rain jacket, cap, gloves. They sit in the pack and nobody can wear them | **On today's list**, after the drop |
 | 4 | **The bar at the bottom cannot be touched.** The player: "I just put carrots on my 4, but my 5 slot's open. It doesn't really matter, I can't touch it." **Chris:** "Do 1 through 0 on your hotbar at the bottom of the screen, and have it so you can mix and match what you want, just like Dune." | True: the five slots are fixed. 1 is the pistol, 2 the shotgun or rifle, 3 the knife or axe, 4 whatever there is to eat or drink, 5 medicine. You cannot say what goes where | **On today's list**, right after the drop |
 | 5 | **You want to work with the person in the pack page.** Chris: "The biggest thing is making the tab, basically your pack menu, interactable with the character." | Today the page is a list. You cannot put a thing on the body or in the bar | Together with number 4 |
-| 6 | **"Would you quit moving?"** Said while they stood in front of the companion and one of the dead was near | Not sure yet: he may keep walking while you choose something from his menu. Has to be looked at in the game | To check |
+| 6 | **The companion walks off while you are still in his menu.** Chris: "If you're still in the companion's menu, he should be standing there. If you press go search something and you're still there, he should still be there, because you're technically still talking to him. As soon as you exit that menu, that's when he runs off." | True: an order starts the moment you press it, with the menu still open. And "go get" closes the menu by itself | **Next**, small, together with number 1 |
 | 7 | **"He just morphed inside."** Chris: "You can just climb through the windows. There's no animation to climbing through windows, so that's where he said it was just morphing through the window." | In your own view there is only a small tilt of the camera, no hands and no legs. Seen from outside the body does play a move for getting over something, but it was not made for a window | **On today's list** |
 
 **What worked:** the companion's menu when you walk up to him. Chris: "It used to be a full-blown page, but it was way too much. You gotta keep it simple. I like that better." With me, behind me, protect: "That way he's not running off, and I can just do what I gotta do." It stays this small.
@@ -100,3 +100,14 @@
 - **From outside,** for your friend and the companion: hands on the sill, leg over, down. Never through the wall next to it, and never through glass that is still whole.
 - **The dead do it badly:** they hang over the sill, fall in head first and get up. That second is your chance.
 - No new sound for it until Chris has picked one.
+
+## 6. He listens until you are done
+
+- **While his menu is open he stands still and looks at you.** He walks up to you if he was on his way, then stops.
+- **What you press is an order for later.** It is marked in the menu, you can change your mind as often as you like, and add more to it (stay behind me, protect, go look for food).
+- **When you close the menu, he goes.** Then he says one short line about what he is off to do. "Go get" does not close the menu by itself any more.
+- What takes no walking happens at once: hand something over, patch him up, change his weapon.
+- **Danger comes first:** when one of the dead goes for him or for you, he fights, with the menu open or not, and comes back to the talk. The game goes on behind the menu, as today.
+- The wheel (hold the key) stays the quick way: you let go, he goes.
+- When you walk away from him, the menu closes, and that counts as done.
+- In the code: `talkTo`, `shutMenu` and `mateDo` in `main.ts`, and the walking in `friend/friend.ts`.
