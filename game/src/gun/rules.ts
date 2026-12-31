@@ -85,7 +85,7 @@ export class Arms {
   /** Shots fired so far, by any gun. */
   shots = 0;
   readonly ammo: Record<GunId, number>;
-  private sharp: MeleeId | null = null;
+  private sharp: MeleeId | null = null; private just = false;
   private cool = 0; private left = 0; private swing = 0; private landed = false; private stuck = 0;
   /** How long this reload, or this shell, takes. */ private whole = 1; /** It was empty when you began to load. */ private fresh = false; /** Until the pump is worked, and what is left of working it (s). */ private wait = 0; private work = 0; /** Asked for while your hands were busy: done as soon as they are free. */ private due: 'fire' | 'reload' | null = null; private last: GunId = 'pump';
   /** This hit is with the free hand, or a foot. */ off: Off | null = null;
@@ -105,7 +105,7 @@ export class Arms {
   /** The blade its key and its place on screen stand for: the one in your hand, the one you held last, or the first you have. */
   get blade(): MeleeId | null { return isGun(this.id) ? (this.sharp && this.has(this.sharp) ? this.sharp : this.blades()[0] ?? null) : this.id; }
   /** You just picked this one up: its key brings it. */
-  took(id: MeleeId) { this.sharp = id; }
+  took(id: MeleeId) { this.sharp = id; this.just = true; }
   /** Rounds in the guns you have. A shell is worth `shell` of them. */
   loaded(shell = 1): number { return this.guns().reduce((n, id) => n + this.ammo[id] * (id === 'pistol' ? 1 : shell), 0); }
   /** With all you carry for them. */
@@ -119,7 +119,7 @@ export class Arms {
   private other(w: Wants): HeldId {
     if (w.pick && w.pick !== 'melee' && !this.has(w.pick)) return this.id;
     const mine = this.blades(), next = (all: HeldId[]) => all[(all.indexOf(this.id) + 1) % all.length];
-    if (w.pick === 'melee') return !mine.length ? this.id : isGun(this.id) ? this.blade! : next(mine);
+    if (w.pick === 'melee') return !mine.length ? this.id : isGun(this.id) || (this.just && this.sharp && this.has(this.sharp)) ? (isGun(this.id) ? this.blade! : this.sharp!) : next(mine);
     if (w.pick === 'shotgun') return LONG_GUNS.includes(this.id as GunId) ? next(LONG_GUNS.filter((g) => this.has(g))) : this.shotgun; // one key for all of them: again for the next one
     return w.pick ?? (w.swap ? next([...this.guns(), ...mine]) : this.id);
   }
@@ -153,7 +153,7 @@ export class Arms {
     if (w.bash || (w.fire && !isGun(id) && this.cool <= 0)) { this.drop(); this.off = !w.bash || isGun(id) ? null : w.guard ? 'kick' : 'shove'; this.blow++; this.swing = this.hit.seconds; this.landed = false; this.stuck = 0; return [...out, 'swing']; } // so does this
     const other = this.other(w);
     if (other !== id) { // this drops a reload half done
-      this.id = other; if (LONG_GUNS.includes(other as GunId)) this.last = other as GunId; if (!isGun(other)) this.sharp = other;
+      this.id = other; if (LONG_GUNS.includes(other as GunId)) this.last = other as GunId; if (!isGun(other)) { this.sharp = other; this.just = false; }
       this.drop(); this.cool = this.can.swap(other);
       return [...out, 'swap'];
     }

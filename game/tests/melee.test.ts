@@ -17,6 +17,7 @@ describe('knives and the hatchet', () => {
   it('are the one you held last when you go back to them, or the one you just took', () => {
     const a = armed('hunting', 'hatchet', 'fireaxe'), melee = () => { a.update(0.1, { pick: 'melee' }); return a.id; }, gun = () => a.update(0.1, { pick: 'pistol' });
     expect(a.blade).toBe('hunting'); melee(); melee(); gun(); expect(a.blade).toBe('hatchet'); expect(melee()).toBe('hatchet');
+    gun(); a.took('hunting'); melee(); a.took('fireaxe'); expect(melee()).toBe('fireaxe'); // straight from another one, too
     gun(); a.took('fireaxe'); expect(a.blade).toBe('fireaxe'); expect(melee()).toBe('fireaxe'); expect(melee()).toBe('hunting');
   });
   it('take turns on the same key, and come after the guns on the wheel', () => {

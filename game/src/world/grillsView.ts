@@ -30,10 +30,3 @@ export function createGrills(all: Stood[], tank: Object3D, hooked: (g: Grill) =>
   const show = (eye: { x: number; z: number }) => { was.set(eye.x, 0, eye.z); put(all.filter((g) => Math.hypot(g.x - eye.x, g.z - eye.z) < SEEN)); };
   return { object, show, update(eye: { x: number; z: number }) { if (Math.hypot(eye.x - was.x, eye.z - was.z) > STEP) show(eye); }, warm(p: { x: number; y: number; z: number } | null) { if (p) { put([{ ...p, yaw: 0, plot: -1, tank: true }]); tanks[0].visible = true; } else { put([]); was.x = Infinity; } } };
 }
-/** A red board with two hooks, and the axe lying across them with its head to the left. `axe`: as it is held, its handle up. */
-export function createAxeBoard(at: { x: number; y: number; z: number; yaw: number } | null, axe: Object3D) {
-  const object = new Group(), it = new Group(), o = axe.clone(); object.name = 'fire axe on the wall'; object.visible = !!at; if (at) { object.position.set(at.x, at.y, at.z); object.rotation.y = at.yaw; }
-  const board = new Mesh(whole([[box(1.12, 0.5, 0.018, 0, 0, -0.035), '#8f1f15'], [box(1.04, 0.012, 0.004, 0, 0.215, -0.024), '#d8d0ba'], [box(1.04, 0.012, 0.004, 0, -0.215, -0.024), '#d8d0ba'], ...[-0.2, 0.26].flatMap((x): Bit[] => [[box(0.022, 0.022, 0.09, x, -0.032, 0.01), '#2b2c2d'], [box(0.022, 0.05, 0.014, x, -0.012, 0.055), '#2b2c2d']])]), new MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.7 }));
-  o.visible = true; o.position.set(0, 0, 0); o.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(new Vector3(0, 0, -1), new Vector3(-1, 0, 0), new Vector3(0, 1, 0))).multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), 0.2)); it.position.set(0.05, 0, 0.012); it.add(o); object.add(board, it); object.traverse((m) => { if (m instanceof Mesh) { m.castShadow = m.receiveShadow = true; m.frustumCulled = true; } });
-  return { object, /** Is it still there? */ show(there: boolean) { it.visible = there; } };
-}
