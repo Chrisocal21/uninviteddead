@@ -238,7 +238,7 @@ How it could work, suggested by Claude:
 - **The land decides, not luck.** Each rare thing lives where it lives in real life. Whoever knows the valley finds it, and a field guide or somebody's note teaches you the rest.
 - **You never need it to stay alive.** It makes the best version of something: the best meal, the best bow, meat that keeps all winter.
 - **Every town has something no other town has.** That is the reason to drive there, and to trade. The woman with the barge has a little of it, and it is dear.
-- **The kind of place is always the same, the spot is not.** Bees are in an old orchard, but in another tree in every game. So people tell each other "look in the old orchards above the river", and nobody follows a map from the internet. Not settled, ask Chris.
+- **The same spot for everybody (Chris, 10:22 AM):** "same for everyone, so people know where it's at." Claude had suggested a different tree in each game. So a good spot gets a name, people tell each other about it, and it is worth fighting your way there. The game works like this already: a plant carries the same thing in everybody's game.
 - **You can bring some of it home:** a swarm for a bee box, a piece of root, a jar of seeds. That is work for a year, and then it is yours.
 
 | What | Where | What for |
