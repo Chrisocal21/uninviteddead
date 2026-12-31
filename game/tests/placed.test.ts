@@ -58,6 +58,13 @@ describe('what changes by itself, on both computers', () => {
     const b = bed('potato', 0.7, 5.3), f = found('bed:0', rows([bed('potato', 0.6, 4.2)], null).get('bed:0')!)!; if (f.is !== 'bed') throw new Error(f.is);
     tended(b, f); expect([b.wet, b.grown]).toEqual([0.7, 5.3]);
   });
+  it('knows about fertilizer, dug in by one and used up by picking', () => {
+    const fed = { ...bed('potato', 0.7, 5.3), fed: true }, plain = bed('potato', 0.7, 5.3);
+    for (const [to, was] of [[fed, plain], [plain, fed]]) {
+      const f = found('bed:0', rows([to], null).get('bed:0')!)!, b = { ...was }; if (f.is !== 'bed') throw new Error(f.is);
+      tended(b, f); expect(!!b.fed).toBe(!!to.fed);
+    }
+  });
   it('does the same with the gas in the generator', () => {
     const gen = (left: number, on = true): Generator => ({ x: 1, y: 0, z: 2, yaw: 0, left, on, held: false });
     for (const [mine, theirs] of [[5.8, 5.5], [5.4, 6], [0, 6], [6, 0], [5.9, 5.6]]) {

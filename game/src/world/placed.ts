@@ -15,10 +15,10 @@ export type Standing = { pieces: Piece[]; worn: Worn; things: Placed[]; boxes: B
 const mm = (v: number) => Math.round(v * 1000) / 1000, c2 = (v: number) => Math.round(v * 100) / 100, near = (v: number) => mm(v).toFixed(1), on = (p: { x: number; z: number }) => `${near(p.x)},${near(p.z)}`;
 /** What each of them is called. */
 export const nameOf = { thing: (p: Placed) => `thing:${p.id}:${near(p.x)},${near(p.y)},${near(p.z)}`, box: (b: { x: number; z: number }) => `box:${on(b)}`, roll: (r: { x: number; z: number }) => `roll:${on(r)}`, fire: (f: { x: number; z: number }) => `fire:${on(f)}` };
-type Grows = Pick<Bed, 'crop' | 'wet' | 'grown'>;
-const bedRow = (b: Grows) => [b.crop ? CROP_IDS.indexOf(b.crop) : -1, Math.ceil(b.wet * 4) / 4, Math.floor(b.grown / 2) * 2], genRow = (g: Generator) => [mm(g.x), mm(g.y), mm(g.z), mm(g.yaw), Math.ceil(g.left * 2) / 2, g.on ? 1 : 0, g.held ? 1 : 0];
+type Grows = Pick<Bed, 'crop' | 'wet' | 'grown' | 'fed'>;
+const bedRow = (b: Grows) => [b.crop ? CROP_IDS.indexOf(b.crop) : -1, Math.ceil(b.wet * 4) / 4, Math.floor(b.grown / 2) * 2, b.fed ? 1 : 0], genRow = (g: Generator) => [mm(g.x), mm(g.y), mm(g.z), mm(g.yaw), Math.ceil(g.left * 2) / 2, g.on ? 1 : 0, g.held ? 1 : 0];
 /** A planter as the other one tells it. While both would say the same, your own finer count stays. Whatever differs is theirs, or the two would tell each other forever. */
-export function tended(b: Bed, to: Grows) { if (!equal(bedRow(b), bedRow(to))) { b.crop = to.crop; b.wet = to.wet; b.grown = to.grown; } }
+export function tended(b: Bed, to: Grows) { if (!equal(bedRow(b), bedRow(to))) { b.crop = to.crop; b.wet = to.wet; b.grown = to.grown; b.fed = !!to.fed; } }
 /** The generator, in the same way. */
 export function fuelled(g: Generator | null, to: Generator): Generator { return g ? Object.assign(g, to, { left: Math.ceil(g.left * 2) === Math.ceil(to.left * 2) ? g.left : to.left }) : to; }
 /** Its own pieces and the rest apart, so what does not change has not to be gone through again. */
@@ -37,7 +37,7 @@ export function* restOf(s: Omit<Standing, 'pieces' | 'worn'>): IterableIterator<
 }
 export function* rowsOf(s: Standing): IterableIterator<[string, Row]> { yield* piecesOf(s); yield* restOf(s); }
 
-export type Found = { is: 'piece'; p: Piece } | { is: 'town'; v: number[] } | { is: 'thing'; t: Placed } | { is: 'box'; b: Box } | { is: 'roll'; r: Roll } | { is: 'fire'; f: Fire } | { is: 'bed'; i: number; crop: CropId | null; wet: number; grown: number } | { is: 'gen'; g: Generator };
+export type Found = { is: 'piece'; p: Piece } | { is: 'town'; v: number[] } | { is: 'thing'; t: Placed } | { is: 'box'; b: Box } | { is: 'roll'; r: Roll } | { is: 'fire'; f: Fire } | { is: 'bed'; i: number; crop: CropId | null; wet: number; grown: number; fed: boolean } | { is: 'gen'; g: Generator };
 /** What a row that came in stands for, or null if it makes no sense. */
 export function found(key: string, row: Row): Found | null {
   if (!row) return null; const [kind, id] = key.split(':'), numbers = (n: number) => row.length >= n && row.slice(0, n).every((v) => typeof v === 'number' && Number.isFinite(v)), [x, y, z, yaw] = row as number[], here = () => numbers(4) && Math.abs(x) <= 800 && Math.abs(z) <= 800 && Math.abs(y) <= 2000, stacks = (v: unknown) => (Array.isArray(v) ? thingsOf(v) : []);
@@ -48,7 +48,7 @@ export function found(key: string, row: Row): Found | null {
     case 'box': return here() ? { is: 'box', b: boxesOf([{ x, y, z, yaw, label: typeof row[4] === 'string' ? written(row[4]) : '', stacks: stacks(row[5]) }])[0] } : null;
     case 'roll': return here() ? { is: 'roll', r: { x, y, z, yaw, ...(row[4] === 1 ? { cans: true } : {}) } } : null;
     case 'fire': return here() ? { is: 'fire', f: { x, y, z, until: yaw } } : null;
-    case 'bed': { const i = Number(id), [c, wet, grown] = row as number[], crop = CROP_IDS[c] ?? null; return Number.isInteger(i) && i >= 0 && numbers(3) ? { is: 'bed', i, crop, wet: Math.max(0, Math.min(1, wet)), grown: crop ? Math.max(0, Math.min(CROPS[crop].ripe, grown)) : 0 } : null; }
+    case 'bed': { const i = Number(id), [c, wet, grown] = row as number[], crop = CROP_IDS[c] ?? null; return Number.isInteger(i) && i >= 0 && numbers(3) ? { is: 'bed', i, crop, wet: Math.max(0, Math.min(1, wet)), grown: crop ? Math.max(0, Math.min(CROPS[crop].ripe, grown)) : 0, fed: !!crop && row[3] === 1 } : null; }
     case 'gen': { const g = numbers(7) ? generatorOf({ x, y, z, yaw, left: row[4], on: row[5] === 1, held: row[6] === 1 }) : null; return g && { is: 'gen', g }; }
     default: return null;
   }
