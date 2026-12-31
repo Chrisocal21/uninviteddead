@@ -2,7 +2,7 @@
 import { Color, DynamicDrawUsage, InstancedBufferAttribute, Sprite, SpriteNodeMaterial, type Object3D } from 'three/webgpu';
 import { float, instancedDynamicBufferAttribute, uv, vec4 } from 'three/tsl';
 import { SIZE } from './car';
-import type { Drive } from './drive';
+import type { Driven } from './aboard';
 import { looseness } from './spin';
 
 const N = 260, GRAVEL = new Color('#a79b84'), GRASS = new Color('#8b8163'), SMOKE = new Color('#b9b8b4'), SPRAY = new Color('#c3d2d6'), HUBS = [[SIZE.wheelX, SIZE.frontAxle], [-SIZE.wheelX, SIZE.frontAxle], [SIZE.wheelX, SIZE.rearAxle], [-SIZE.wheelX, SIZE.rearAxle]];
@@ -32,7 +32,7 @@ export function createDust() {
       a.needsUpdate = b.needsUpdate = true; object.visible = busy = any;
     },
     /** From under each wheel of a truck being driven. `light`: how bright it is out, 0 to 1. `wet`: how deep the water is (m). */
-    drive(dt: number, d: Drive, light: number, wet: number) {
+    drive(dt: number, d: Driven, light: number, wet: number) {
       const { at, wheels } = d, s = Math.sin(at.yaw), c = Math.cos(at.yaw), vx = d.speed * s + d.slide * c, vz = d.speed * c - d.slide * s, fast = Math.hypot(vx, vz);
       wheels.forEach((w, i) => {
         const [l, f] = HUBS[i], x = at.x + l * c + f * s, z = at.z - l * s + f * c, y = d.y + f * Math.sin(d.pitch) + l * Math.sin(d.lean) + 0.08, loose = looseness(w), u = d.unders[i], landed = w.down && !was[i]; was[i] = w.down;

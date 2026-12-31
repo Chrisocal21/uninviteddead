@@ -1,4 +1,5 @@
 /** Playing together, as the game sees it: one of these for the page, or none when you play alone. */
+import type { Aboard } from '../car/aboard';
 import type { Who } from '../friend/duo';
 import type { PlayerState } from '../player/state';
 import { linkFor, pair, type Link } from './link';
@@ -23,18 +24,24 @@ export class Together {
   }
   private ran = -Infinity;
   now = () => performance.now() / 1000;
+  private drawn = -Infinity;
+  /** At the start of each frame, with the browser's own time for it (ms). Everything that moves is told and shown by this one: how far into the frame it happens to be asked is no part of it, or a truck beside you shudders. */
+  frame(ms: number) { this.drawn = ms / 1000; }
+  private get time() { const now = this.now(); return now - this.drawn < 0.5 ? this.drawn : now; }
   private say(all: readonly Msg[]) { for (const m of all) this.link.send(write(m)); }
-  private tick(me: PlayerState | null, hours: number | null, ride = false, rest = false) { const { out, news } = this.room.tick(this.now(), me, hours, ride, rest); this.news.push(...news); this.say(out); }
+  private tick(me: PlayerState | null, hours: number | null, ride: Aboard | null = null, rest = false) { const { out, news } = this.room.tick(this.time, me, hours, ride, rest); this.news.push(...news); this.say(out); }
   /** Resolves once you know who is there, and so who you are. */
   async settle(): Promise<Who> { const till = this.now() + LISTENS[this.place.by]; this.tick(null, null); while (this.now() < till && !this.room.peer) await new Promise((go) => setTimeout(go, 60)); await new Promise((go) => setTimeout(go, 60)); this.news = this.news.filter(lasting); return this.room.who; }
   /** Each frame. What happened since the last one. */
-  update(me: PlayerState | null, hours: number | null, ride: boolean, rest = false): Heard[] { this.ran = this.now(); this.hours = hours; this.tick(me, hours, ride, rest); if (this.room.peer) this.say(this.line.due(this.ran)); return this.news.splice(0); }
+  update(me: PlayerState | null, hours: number | null, ride: Aboard | null, rest = false): Heard[] { this.ran = this.now(); this.hours = hours; this.tick(me, hours, ride, rest); if (this.room.peer) this.say(this.line.due(this.ran)); return this.news.splice(0); }
   get why() { return this.room.full ? 'Two are playing here already' : this.link.why(); }
-  theirs() { return this.room.at(this.now()); }
+  theirs() { return this.room.at(this.time); }
+  /** The truck they are in. */
+  truck() { return this.room.truck(this.time); }
   /** Something happened to one of the dead: the other one has to know. */
   tell(m: Omit<Extract<DeadMsg, { t: 'hit' }>, 'id'> | Omit<Extract<DeadMsg, { t: 'lain' }>, 'id'>) { if (!this.room.peer) return; const all = [{ ...m, id: this.room.id } as DeadMsg]; if (m.t === 'hit') this.say(all); else this.line.add(all); }
   /** One of the dead bit the other one just now. */
-  bite(i: number, g: number) { if (this.room.peer) this.say([{ t: 'bite', id: this.room.id, at: this.now(), i, g }]); }
+  bite(i: number, g: number) { if (this.room.peer) this.say([{ t: 'bite', id: this.room.id, at: this.time, i, g }]); }
   /** Doors, windows and boards that changed here. */
   ways(all: readonly WayNow[]) { this.line.add(wayMsgs(this.room.id, all)); }
   /** Places that were looked through here, and what is left in them. */
@@ -49,7 +56,7 @@ export class Together {
   anew() { this.line.clear(); }
   private showed = -Infinity;
   /** Where all of the dead are, some ten times a second, and half as often while none of them is after anybody. `all`: only asked for when it is time. */
-  crowd(all: () => Sight) { const now = this.now(); if (!this.room.peer || !this.room.first || now < this.showed) return; const s = all(), out = crowdMsgs(this.room.id, now, s); this.showed = now + 0.098 * out.length * ([...s.up.values()].some((k) => k.state !== 'wander') ? 1 : 2); this.say(out); }
-  dead() { return this.room.dead(this.now()); }
-  bites() { return this.room.bites(this.now()); }
+  crowd(all: () => Sight) { const now = this.time; if (!this.room.peer || !this.room.first || now < this.showed) return; const s = all(), out = crowdMsgs(this.room.id, now, s); this.showed = now + 0.098 * out.length * ([...s.up.values()].some((k) => k.state !== 'wander') ? 1 : 2); this.say(out); }
+  dead() { return this.room.dead(this.time); }
+  bites() { return this.room.bites(this.time); }
 }

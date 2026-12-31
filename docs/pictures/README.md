@@ -8,6 +8,13 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 30, 2026
 
+### Riding along
+
+![Nora drives, and Wes sits beside her. Left: her view from the wheel. Right: what Wes sees at the same moment with the view from outside: the same truck, on the same spot, with both of them in it.](2026-12-30/2157-ride-along.jpg)
+
+Nora drives, and Wes sits beside her. Left: her view from the wheel. Right: what Wes sees at the same moment with the view from outside: the same truck, on the same spot, with both of them in it.  
+*9:57 PM, step Two players, Show off. File: `docs/pictures/2026-12-30/2157-ride-along.jpg`*
+
 ### The same hut and the same fire, seen by both
 
 ![Wes sees Nora and Nora sees Wes, with a hut between them that one of them built half of and the other one the rest. The burning barrel and the crate are there for both too.](2026-12-30/2116-same-hut.jpg)

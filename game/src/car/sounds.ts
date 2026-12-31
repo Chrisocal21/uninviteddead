@@ -18,12 +18,12 @@ export function createCarSounds() {
   const wake = () => { open(); if (c?.state === 'suspended') void c.resume(); };
   const ease = (p: AudioParam, v: number, k = 0.06) => p.setTargetAtTime(v, c!.currentTime, k);
   const burst = (type: BiquadFilterType, f: number, to: number, long: number, gain: number, wait = 0) => { const t = c!.currentTime + wait, s = c!.createBufferSource(), fl = c!.createBiquadFilter(), g = c!.createGain(); s.buffer = noise; fl.type = type; fl.frequency.setValueAtTime(f, t); fl.frequency.exponentialRampToValueAtTime(to, t + long); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0008, t + long); s.connect(fl).connect(g).connect(master); s.start(t, Math.random()); s.stop(t + long + 0.05); };
-  open(); // now, while the game loads: later it would stop the picture
+  let was = 1; open(); // now, while the game loads: later it would stop the picture
   return {
     wake,
-    /** Every frame while you are in it. Null: silence. */
-    run(s: Running | null) {
-      if (!c) return;
+    /** Every frame while you are in it. Null: silence. `near`: 0 to 1, for one that somebody else drives past. */
+    run(s: Running | null, near = 1) {
+      if (!c) return; if (near !== was) { was = near; ease(master.gain, 0.6 * near, 0.08); }
       const v = Math.abs(s?.speed ?? 0);
       ease(tires.g.gain, s ? Math.min(1, v / 28) * (0.25 + 0.9 * s.slip + 0.6 * s.loose) * 0.22 : 0, 0.08); ease(tires.f.frequency, 500 + v * 22 + (s?.slip ?? 0) * 500, 0.1);
       ease(water.g.gain, s && s.wade > 0.05 && v > 0.5 ? Math.min(0.25, 0.05 + v / 60) : 0, 0.1);

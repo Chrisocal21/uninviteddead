@@ -179,7 +179,7 @@ export function createTogetherPage(root: HTMLElement, kept: string, go: (code: s
   make('h3', root, 'Then pick who you want to be, and you are on your way');
   const row = make('div', root, '', 'heroes'), all = WHO.map((w) => { const b = press(row, '', () => { const code = codeOf(input.value); if (!code) { told.textContent = input.value.trim() ? 'That does not work as a code. 4 to 8 letters or numbers, and not the word TEST.' : 'Type a code first.'; input.focus(); return; } go(code, w); }), pic = make('img', b); pic.src = `${import.meta.env.BASE_URL}assets/players/${w}.webp`; pic.alt = ''; pic.width = 510; pic.height = 660; make('b', b, HEROES[w].name); make('span', b, HEROES[w].look); return b; });
   input.addEventListener('input', () => { told.textContent = ''; }); input.addEventListener('keydown', (e) => { if (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); all[0].focus(); } });
-  make('p', root, 'If you both pick the same one, whoever came first keeps it. You see each other walk, aim and shoot. The dead, loot and trucks are not shared yet, and nothing is saved. Your own game stays as it is.', 'more');
+  make('p', root, 'If you both pick the same one, whoever came first keeps it. It is the same town for both: the dead, the doors, what you take, what you build and the trucks. Nothing is saved. Your own game stays as it is.', 'more');
 }
 
 /** Facts and a few things to do: a box, a house of yours, and later traders or vehicles. */
