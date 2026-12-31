@@ -91,3 +91,7 @@ The ten small things that find you (6.7) are the little brothers of these. They 
 **First to build:** the noise, then the drop with food and first aid only. If going for it is exciting, the other crates are quick.
 
 **Who flies it** is story. Chris has an idea (Dec 30, 2026), and it is in his private notes, not here.
+
+## They take turns (Chris, Dec 30, 2026, 9:00 PM)
+
+One event at a time, and the next one is in another town, round and round. So there is always a reason to travel, and to have a camp in more than one town: a bed, a box and a fire near where things happen. The idea of a cycle is common in open world shooters; places, kinds and texts are our own.

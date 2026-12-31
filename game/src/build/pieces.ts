@@ -235,7 +235,7 @@ export function pointed(all: Piece[], eye: Vec, d: Vec): Piece | null {
 const round = (v: number, k: number) => Math.round(v * k) / k;
 /** What has changed about the town's own pieces: doors open or shut, broken ones, glass gone. */
 export type Worn = Record<string, number[]>;
-const spotOf = (p: Piece) => `${KINDS.indexOf(p.kind)}:${p.x.toFixed(1)},${p.y.toFixed(1)},${p.z.toFixed(1)}`, stateOf = (p: Piece) => [p.open ? 1 : 0, Math.round(p.hurt ?? 0), p.gone ? 1 : 0];
+export const spotOf = (p: Piece) => `${KINDS.indexOf(p.kind)}:${p.x.toFixed(1)},${p.y.toFixed(1)},${p.z.toFixed(1)}`, stateOf = (p: Piece) => [p.open ? 1 : 0, Math.round(p.hurt ?? 0), p.gone ? 1 : 0];
 /** `as`: how the town was made, piece by piece. */
 export function worn(all: Piece[], as: Map<string, string>): Worn { return Object.fromEntries(all.filter((p) => p.town && (p.kind === 'door' || p.kind === 'window') && as.get(spotOf(p)) !== stateOf(p).join()).map((p) => [spotOf(p), stateOf(p)])); }
 export const fresh = (town: Piece[]) => new Map(town.map((p) => [spotOf(p), stateOf(p).join()]));
@@ -243,6 +243,8 @@ export function wear(town: Piece[], v: unknown) {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return;
   for (const p of town) { const s = (v as Worn)[spotOf(p)]; if (!Array.isArray(s) || s.length < 3 || s.some((n) => typeof n !== 'number' || !Number.isFinite(n))) continue; p.open = s[0] === 1; if (s[1] > 0) p.hurt = s[1]; if (s[2] === 1) p.gone = true; }
 }
+/** Its name, by where it stands. A wall that becomes a window keeps it. */
+export const keyOf = (p: Piece) => `kit:${onEdge(p.kind) ? 'e' : isDeck(p.kind) ? 'd' : isRoof(p.kind) ? 'r' : p.kind === 'post' ? 'p' : 's'}:${[p.x, p.y, p.z].map((v) => round(v, 1000).toFixed(1)).join()}`;
 /** As it is saved: a short row of numbers. */
 export const pack = (all: Piece[]): number[][] => all.filter((p) => !p.town).map((p) => [KINDS.indexOf(p.kind), round(p.x, 1000), round(p.y, 1000), round(p.z, 1000), round(p.yaw, 1e6), round(p.w, 1000), round(p.d, 1000), p.mat, p.paint, round(p.up, 1000), p.open ? 1 : 0, Math.round(p.hurt ?? 0), p.gone ? 1 : 0, ...(p.lining ? [p.lining] : [])]);
 export function unpack(v: unknown): Piece[] {

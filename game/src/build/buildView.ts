@@ -1,10 +1,10 @@
 /** Draws anything made of the kit, in the town's own worn textures: a house on the street and your base come out of the same code. */
-import { BufferAttribute, BufferGeometry, DoubleSide, EdgesGeometry, Group, LineBasicNodeMaterial, LineSegments, Mesh, MeshBasicNodeMaterial, MeshStandardNodeMaterial, type Material, type PerspectiveCamera } from 'three/webgpu';
+import { BufferAttribute, BufferGeometry, EdgesGeometry, Group, LineBasicNodeMaterial, LineSegments, Mesh, MeshBasicNodeMaterial, type Material, type PerspectiveCamera } from 'three/webgpu';
 import type { V } from '../world/fronts';
 import { pierced } from '../world/inside';
 import { Kit, type Look } from '../world/kit';
 import { boarded, paneled } from '../world/doorsView';
-import { createLeaves } from '../world/leaves';
+import { clearGlass, createLeaves, dusted } from '../world/leaves';
 import type { Pt } from '../land/valley/types';
 import { CELL, DECK, LOW, POST, RAIL, STOREY, THICK, at, corners, eaveOf, edges, filed, into, isDeck, isLow, isPane, isRoof, isWall, pitch, roofOn, wallOn, type Kind, type Land, type Piece } from './pieces';
 import { BEAMS, COVERS, FLOORS, LININGS, PLASTER, WALLS, beamLook, look, wallLook } from './skins';
@@ -199,7 +199,7 @@ function roof({ shell, trim }: Out, p: Piece, by: Piece[], plain: boolean) {
 
 export function createBuilds(material: Material, heightAt: Land['heightAt']) {
   const object = new Group(); object.name = 'built';
-  const pane = new MeshStandardNodeMaterial({ color: '#9fb0ae', roughness: 0.12, metalness: 0, transparent: true, opacity: 0.2, depthWrite: false, side: DoubleSide });
+  const pane = clearGlass();
   const blocks = new Map<string, { group: Group; fine: Mesh[]; x: number; z: number; r: number }>(), doors = new Map<Piece, { i: number; x: number; z: number; now: number; jolt: number; /** How it hangs, and `GONE` when it does not. */ yaw: number; lean: number; /** What it is made of. */ of: string }>(), madeOf = (p: Piece) => `${p.mat} ${p.paint}`, leaves = createLeaves(material), key = (p: Piece) => { const b = p.town ? STREET : BLOCK; return `${Math.floor(p.x / b)},${Math.floor(p.z / b)},${b}`; };
   object.add(leaves.object);
   const make = (all: Piece[], k: string) => {
@@ -209,7 +209,7 @@ export function createBuilds(material: Material, heightAt: Land['heightAt']) {
     for (const p of mine) draw(kits, p, by(p, REACH), heightAt);
     for (const n of ['shell', 'trim', 'glass'] as const) {
       if (!kits[n].triangles) continue;
-      const m = new Mesh(kits[n].geometry(), n === 'glass' ? pane : material); m.name = `built ${n}`; m.castShadow = n === 'shell'; m.receiveShadow = n !== 'glass'; if (n === 'glass') m.renderOrder = 2; if (n !== 'shell') fine.push(m); group.add(m);
+      const m = new Mesh(n === 'glass' ? dusted(kits[n].geometry()) : kits[n].geometry(), n === 'glass' ? pane : material); m.name = `built ${n}`; m.castShadow = n === 'shell'; m.receiveShadow = n !== 'glass'; if (n === 'glass') m.renderOrder = 2; if (n !== 'shell') fine.push(m); group.add(m);
     }
     const [i, j, b] = k.split(',').map(Number); blocks.set(k, { group, fine, x: (i + 0.5) * b, z: (j + 0.5) * b, r: b * 0.7 }); object.add(group);
   };

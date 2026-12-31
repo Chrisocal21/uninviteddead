@@ -8,6 +8,13 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 30, 2026
 
+### The same hut and the same fire, seen by both
+
+![Wes sees Nora and Nora sees Wes, with a hut between them that one of them built half of and the other one the rest. The burning barrel and the crate are there for both too.](2026-12-30/2116-same-hut.jpg)
+
+Wes sees Nora and Nora sees Wes, with a hut between them that one of them built half of and the other one the rest. The burning barrel and the crate are there for both too.  
+*9:16 PM, step Two players, Show off. File: `docs/pictures/2026-12-30/2116-same-hut.jpg`*
+
 ### The same tree for both
 
 ![Nora felled it, and it lies between the two of them in both games, with the same wood on it. Whoever cuts it up, it is gone for the other one too.](2026-12-30/2059-same-tree.jpg)

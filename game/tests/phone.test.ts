@@ -6,7 +6,7 @@ import { standard } from '../src/player/keys';
 
 const shelf = () => { const all = new Map<string, string>(); return { all, getItem: (k: string) => all.get(k) ?? null, setItem: (k: string, v: string) => { all.set(k, v); } }; };
 describe('the battery', () => {
-  it('goes down only while you look at it, and faster with the camera up', () => { expect(after(50, 3600, 'off', false)).toBe(50); expect(after(50, 60, 'screen', false)).toBeCloseTo(50 - USES.screen); expect(after(50, 60, 'camera', false)).toBeLessThan(after(50, 60, 'screen', false)); });
+  it('goes down slowly in your pocket, about four days from full, faster while you look at it and fastest with the camera up', () => { expect(after(100, 3600, 'off', false)).toBeCloseTo(40); expect(USES.off).toBeLessThan(USES.screen); expect(after(50, 60, 'screen', false)).toBeCloseTo(50 - USES.screen); expect(after(50, 60, 'camera', false)).toBeLessThan(after(50, 60, 'screen', false)); });
   it('charges, also while you use it, and never past full or below empty', () => { expect(after(50, 60, 'camera', true)).toBeCloseTo(50 + CHARGES - USES.camera); expect(after(99, 600, 'off', true)).toBe(100); expect(after(1, 600, 'screen', false)).toBe(0); });
   it('says 0 only when it is dead', () => { expect(percent(0.2)).toBe('1%'); expect(percent(0)).toBe('0%'); expect(percent(100)).toBe('100%'); expect(percent(62)).toBe('62%'); });
   it('comes out of any save', () => { expect(batteryOf(undefined)).toBe(FIRST); expect(batteryOf('x')).toBe(FIRST); expect(batteryOf(NaN)).toBe(FIRST); expect(batteryOf(0)).toBe(0); expect(batteryOf(-5)).toBe(0); expect(batteryOf(300)).toBe(100); });
