@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 11:13",
+  "updated": "2026-12-31 11:21",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -44,7 +44,7 @@
           { "name": "The sawed-off has to be found", "state": "built" },
           { "name": "What goes wrong on the first day, fixed: sleeping with two, the kitchen knife and more", "state": "now" },
           { "name": "No sleep with the dead or a bear around, and they wake you, too", "state": "next" },
-          { "name": "More to make at the crafting table, and less in your bare hands", "state": "now" }
+          { "name": "More to make at the crafting table, and less in your bare hands", "state": "built" }
         ],
         [
           { "name": "Real sounds, picked by ear: outside, footsteps, doors and guns", "state": "next" },
@@ -248,11 +248,11 @@
       { "name": "Fewer empty drawers when you play on Hard", "state": "next" },
       { "name": "Menu keys that behave the way you expect", "state": "next" }
     ] },
-    { "id": "tables", "name": "Tables and crafting", "part": "vanilla", "about": "Some things you make in your hands. The better ones need a table, and a table needs parts you went out for.", "percent": 35, "worked": "2026-12-31", "state": "next", "items": [
+    { "id": "tables", "name": "Tables and crafting", "part": "vanilla", "about": "Some things you make in your hands. The better ones need a table, and a table needs parts you went out for.", "percent": 60, "worked": "2026-12-31", "state": "next", "items": [
       { "name": "A plain wood table to cut up an animal on, or any flat surface", "state": "built", "when": "2026-12-31" },
       { "name": "A crafting table with drawers", "state": "built", "when": "2026-12-31" },
       { "name": "Part of what you make by hand moves to the table", "state": "built", "when": "2026-12-31" },
-      { "name": "More to make at the crafting table, and less in your bare hands", "state": "next" },
+      { "name": "More to make at the crafting table, and less in your bare hands", "state": "built", "when": "2026-12-31" },
       { "name": "A weapons bench in a gun store, where you put a weapon together", "state": "next" }
     ] },
     { "id": "hands", "name": "Hands, guns and the dead", "part": "vanilla", "about": "How it feels to move, to hold something, to shoot, and how they fall.", "percent": 88, "worked": "2026-12-31", "state": "next", "items": [
