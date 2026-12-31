@@ -2,18 +2,7 @@
 
 *Part 4 of the plan. The map of all parts is in [MASTER.md](../MASTER.md). Written by the chat at 7:30 AM from what Chris said on the phone this morning.*
 
-**8:30 AM to 11:30 AM.** Chris is at work and is not playing today. He looks at pictures and says yes or no.
-
-> **New at 10:29 AM: Chris leaves early, and the laptop stops at 11:30 AM** (it was 1:15 PM). After that it is closed, so what is not pushed by then is out of reach.
->
-> - **11:05 AM:** nobody starts anything new. Finish what is nearly there.
-> - **11:15 AM:** merge the lanes that are finished. All tests, the type check and the build, once, for all of it together.
-> - **11:25 AM:** push `day/dec-31` **and every lane**, half done ones too, each with a line in its last commit about what is missing. Then the short list and the pictures.
-> - **What matters most until then:** the fire station with the glass case, the sawed-off, boards that get weak, and the worst of FOUND.md: sleeping with two players (1), the kitchen knife (3), the campfire on steep ground (6).
-> - **Not today any more:** the trader. She is in February now, because Chris wants the base game first (10:40 AM): what is there has to work, then crafting, sounds and taking over a place ([ROADMAP.md](ROADMAP.md)). Keep what lane 2 has on its branch, nothing is lost.
-> - The chat goes on by itself after 11:30, from what was pushed.
-> - **Leave `game/src/roadmap/` alone until then.** The page goes by months now, and the chat ticks the boxes. When it is in the way of a merge, take the version of `day/dec-31`.
-> - **Do not push to `main`.** Vercel is full for now (100 in 24 hours), see [RULES.md](RULES.md).
+**From 11:45 AM on: Chris is home and the laptop runs again.** Everything from this morning is merged, tested (1,670 tests, build) and looked at in the game once: it is on `day/dec-31`, together with the chat's rain (switched off), the deer you carry and the crafting table. **Start with the next section.** What stands under "The rules for today" still counts, except the clock times: those were for this morning.
 
 ## This afternoon: the real Concrete, abandoned and not deserted (Chris, 11:12 and 11:27 AM)
 
@@ -65,19 +54,20 @@ One agent, once the quick wins are merged. Walk down Main Street and four side s
 ### Still coming from the real Concrete, after this
 
 - **The cement silos** by the highway, **Main Street like the real photo** (lamps with a white globe on dark green posts, small round trees, wide crossings, plastered fronts, glass bricks) and **the road signs**: [REAL_PLACES.md](REAL_PLACES.md). Whoever is done first takes one of them, as `wip/real-1` or `wip/real-2`.
-- **The chat has these, leave them alone:** the old bridge as the white arch (`world/bridge.ts`), the fire hall with its engine (`world/station.ts`, `world/cars/`, the style `firehall` in `world/fronts.ts`), crafting (`camp/craft.ts`), sleeping (`life/`), and picking up or taking apart what you placed (`camp/`, `build/`).
+- **The chat has these, leave them alone:** the old bridge as the white arch (`world/bridge.ts`), the fire hall with its engine (`world/station.ts`, `world/cars/`, the style `firehall` in `world/fronts.ts`), crafting (`camp/craft.ts`), sleeping (`life/`), picking up or taking apart what you placed (`camp/`, `build/`), and the fridges with what is left in them (`world/larder*.ts`, the fridge in `loot/loot.ts`).
 
 ### The rules for it
 
 - Everything in code, or out of what is in the repo. No paid art, nothing downloaded into the game without its license.
 - **With respect:** no dead children, no graves to dig up, no real names, no real firms, no real disaster.
+- **Keep the clean version of everything** (Chris, 11:36 AM: he wants to use these things in other games). The 18 years are a layer on top, with one number, `age`, from 0 to 1. Never paint wear into the clean picture, never bend the clean shape, never overwrite a file. How: [MY_GAMES.md](MY_GAMES.md), "Clean and worn, both kept". **Build this number first, in one small file that all three lanes use, before anybody ages anything.**
 - **It must still play well.** Knee-high grass hides neither what you can pick up nor a way in. Every street keeps one or two houses that are good enough to live in, with whole windows. What stood in an old save still stands.
 - **It has to run as fast as before.** Many small things are what makes a game slow: draw the same thing many times in one go, leave it out from far away, count triangles and draw calls, measure on this laptop before and after, and write both numbers down.
 - **Not everywhere.** Thin it out: a street where every yard tells something feels made up. One strong thing for every three or four houses, and quiet in between.
 - Nothing may block the truck, the dead, a door or an old save.
 - Nothing on `main` (Vercel, and his yes), one game open at a time, `game/src/roadmap/` belongs to the chat, a picture and a line in the log for every piece.
 
-## The rules for today
+## The rules for today (written this morning: the clock times are over, the rest still counts)
 
 - **Nothing goes on `main` before he has said yes.** All work goes on one branch, `day/dec-31`. Push it often: a branch does not go live and does not use up his Vercel storage.
 - **No story.** "We're building a story, but there's no story." Today is the survival loop: what makes people do it again and again.
@@ -177,3 +167,18 @@ The boxed battery for quiet light is a yes too, but it is advanced and comes muc
 ## At 11:25 AM
 
 Stop and hand over: push the branch, then a short list for Chris. What works, what does not, and one picture of each piece. No long report.
+
+## This morning's box, done
+
+**8:30 AM to 11:30 AM.** Chris is at work and is not playing today. He looks at pictures and says yes or no.
+
+> **New at 10:29 AM: Chris leaves early, and the laptop stops at 11:30 AM** (it was 1:15 PM). After that it is closed, so what is not pushed by then is out of reach.
+>
+> - **11:05 AM:** nobody starts anything new. Finish what is nearly there.
+> - **11:15 AM:** merge the lanes that are finished. All tests, the type check and the build, once, for all of it together.
+> - **11:25 AM:** push `day/dec-31` **and every lane**, half done ones too, each with a line in its last commit about what is missing. Then the short list and the pictures.
+> - **What matters most until then:** the fire station with the glass case, the sawed-off, boards that get weak, and the worst of FOUND.md: sleeping with two players (1), the kitchen knife (3), the campfire on steep ground (6).
+> - **Not today any more:** the trader. She is in February now, because Chris wants the base game first (10:40 AM): what is there has to work, then crafting, sounds and taking over a place ([ROADMAP.md](ROADMAP.md)). Keep what lane 2 has on its branch, nothing is lost.
+> - The chat goes on by itself after 11:30, from what was pushed.
+> - **Leave `game/src/roadmap/` alone until then.** The page goes by months now, and the chat ticks the boxes. When it is in the way of a merge, take the version of `day/dec-31`.
+> - **Do not push to `main`.** Vercel is full for now (100 in 24 hours), see [RULES.md](RULES.md).

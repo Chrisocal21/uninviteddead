@@ -82,3 +82,16 @@ Back in the Day (walk-in rec room), Castle, Nova Saga, Ourcade (`artcade`), Grid
 
 - **This repo is public.** Free to play is not the same as free to share: some models in the other games were bought or have no known source (Zombie Siege's cars, city and zombies; Project Baja's Nissan, trophy truck and ground textures). Those stay out. Chris's own code and Meshy models are fine.
 - **The El Cajon must keep a made-up name and no badges.** No real brands.
+
+## Clean and worn, both kept (Chris, Dec 31, 2026, 11:36 AM)
+
+**Chris:** "I want to save old, like clean assets versus worn down assets. Because I want to make these assets be usable in different games."
+
+1. **Nothing clean is ever overwritten.** Every thing exists the way it was in 2019. The 18 years are a layer on top of it.
+2. **One number does it: `age`, from 0 (new) to 1 (eighteen years).** Rust, moss, dirt, what is bent and what is missing all follow from it, always the same for the same thing. So one fence is every fence, from new to fallen down.
+3. **A model that is a file** (`.glb`) keeps its clean file. When a worn one is needed as a file of its own, it gets the same name with `-worn` at the end, and never takes the place of the first.
+4. **Later: a small tool that writes both out as `.glb`,** clean and worn, with name, size and license, so another game can load them. Not today. First the world has to look right.
+5. **Only what may go into another game goes on that shelf:** made in our own code, made by Chris, or CC0. The rest stays here. [CREDITS](../game/public/assets/CREDITS.md) says which is which.
+
+**The same number is good for this game, too:** where you live, `age` can go down again. You scrub, mend and paint, and the house slowly turns back into the clean one.
+

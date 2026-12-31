@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 11:35",
+  "updated": "2026-12-31 11:37",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -67,6 +67,7 @@
           { "name": "Traces of the people: painted arrows, notices, suitcases on the road, marks on the doors", "state": "next" },
           { "name": "A line of cars that got nowhere, and a school bus in it", "state": "next" },
           { "name": "Houses that show who left last, and how", "state": "next" },
+          { "name": "Fridges nobody opened for 18 years, and nothing fresh in them", "state": "next" },
           { "name": "A helicopter that never left, and a house that was never finished", "state": "next" },
           { "name": "One old station on the radio, still telling people where to go", "state": "later" },
           { "name": "Real highways, rivers and signs, so you find your way by them", "state": "next" },
