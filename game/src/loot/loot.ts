@@ -1,6 +1,6 @@
 /** What the dead have on them: cloth, one useful thing that fits who they were, and now and then more. Pure rules, no page. */
 import { CROP_IDS, type CropId } from '../farm/garden';
-import { PILE, type Goods } from './shops';
+import { pileOf, type Goods } from './shops';
 import { GUN_IDS, MELEE_IDS, YOURS, type GunId, type MeleeId } from '../gun/rules';
 /** `part`: bolts on to a vehicle, from truck beds, trunks and tool shelves. */
 /** `crop`, `meat` (raw, and everything cooked), `makings` and `gear`: only ever grown, hunted, gathered and made, never found. */
@@ -44,6 +44,7 @@ export const ITEMS = {
   slottedBarrels: { name: 'Slotted barrel', kind: 'mod', lb: 2.6 }, handStop: { name: 'Wooden hand stop', kind: 'mod' }, buttPad: { name: 'Rubber butt pad', kind: 'mod' }, shellLoops: { name: 'Shell loops', kind: 'mod', lb: 0.2 }, shellCard: { name: 'Shell holder', kind: 'mod', lb: 0.2 },
   cordWrap: { name: 'Cord wrap', kind: 'mod', lb: 0.1 }, wristLoop: { name: 'Wrist loop', kind: 'mod', lb: 0.1 }, longHandle: { name: 'Longer handle', kind: 'mod', lb: 1 }, whetstone: { name: 'Whetstone', kind: 'mod', lb: 0.5 }, backWeight: { name: 'Weighted back', kind: 'mod', lb: 0.7 },
   gunBlue: { name: 'Gun blue', kind: 'mod' }, steelWool: { name: 'Steel wool', kind: 'mod', lb: 0.1 }, greenPaint: { name: 'Green paint', kind: 'mod', lb: 0.6 }, whitePaint: { name: 'White paint', kind: 'mod', lb: 0.6 }, burlap: { name: 'Burlap strips', kind: 'mod' }, rustWater: { name: 'Rust water', kind: 'mod', lb: 0.4 },
+  fishline: { name: 'Fishing line', kind: 'makings', lb: 0.1 },
 } as const satisfies Record<string, Item>;
 export type ItemId = keyof typeof ITEMS;
 export const ITEM_IDS = Object.keys(ITEMS) as ItemId[];
@@ -133,7 +134,7 @@ export class Pockets {
   /** One or two of the things the place sold, a handful of each. */
   private sold(goods: Goods, short: number, empty: number): Stack[] {
     const from = (Object.entries(goods.of) as [ItemId, number][]).map(([i, w]): [ItemId, number] => [i, w * (ITEMS[i].kind === 'ammo' ? 1 + 2 * short : eaten(i) ? 1 + 2 * empty : 1) * (this.recent.includes(i) ? 0.35 : 1)]), out: Stack[] = [];
-    do { const id = draw(from, this.rnd); if (out.some((s) => s.id === id)) break; const [a, b] = PILE[id] ?? [1, 1]; out.push({ id, n: a + Math.floor(this.rnd() * (b - a + 1)) }); this.recent.push(id); if (this.recent.length > 8) this.recent.shift(); } while (out.length < 2 && this.rnd() < MORE);
+    do { const id = draw(from, this.rnd); if (out.some((s) => s.id === id)) break; const [a, b] = pileOf(id, goods.few); out.push({ id, n: a + Math.floor(this.rnd() * (b - a + 1)) }); this.recent.push(id); if (this.recent.length > 8) this.recent.shift(); } while (out.length < 2 && goods.few !== 'one' && this.rnd() < MORE);
     return out;
   }
   /** What nearly everybody has on them. Where there is less to find, some of them had nothing. */

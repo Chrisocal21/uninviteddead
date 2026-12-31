@@ -5,7 +5,7 @@
 import { look } from '../build/skins';
 import { frameIn, quad, shaded, type Pair, type V } from './facade';
 import { yawOf } from './fronts';
-import { STOCK, clayPot, fillShelf, lid, tube } from './goods';
+import { STOCK, clayPot, fillShelf, lid, spool, tube } from './goods';
 import type { Block, Inside } from './inside';
 import type { Kit, Look } from './kit';
 import { FACING, WOODEN, type Fit, type Stock, type To } from './lay';
@@ -160,7 +160,7 @@ const MAKE: Record<Exclude<Fit, 'gondola' | 'rack'>, (c: C) => void> = {
   /** A wire stand you could turn. */
   spinner({ S, D, L, H, rnd, stock }) {
     const m = L / 2, r = L * 0.36; solid(S, m - 0.018, m + 0.018, 0, H, m - 0.018, m + 0.018, CHROME); tube(S, m, 0, m, 0.24, 0.2, 0.04, BLACK); lid(S, m, 0.04, m, 0.2, BLACK); const all = STOCK[stock].goods, flat = all.filter((g) => g.as === 'flat'), step = stock === 'mags' ? 0.33 : 0.19;
-    for (let y = 0.35; y < H - step; y += step) for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2, c = Math.cos(a), s = Math.sin(a), p = (u: number, v: number, w: number): V => [m + u * c + w * s, v, m - u * s + w * c], w = L * 0.4; D.beam(p(-w, y, r), p(w, y, r), 0.007, 0.007, CHROME).beam(p(-w, y + step * 0.4, r + 0.03), p(w, y + step * 0.4, r + 0.03), 0.006, 0.006, CHROME); const g = flat[Math.floor(rnd() * flat.length)]; if (!g) continue; for (let u = -w + g.w / 2; u < w - g.w / 2 + 0.01; u += g.w + 0.012) if (rnd() < STOCK[stock].full) { const h = Math.min(g.h, step * 0.95), sz = h / g.h, q = (g.w * sz) / 2; pictured(D, g.pic, [p(u - q, y + 0.01, r + 0.024), p(u + q, y + 0.01, r + 0.024), p(u + q, y + h, r - 0.02), p(u - q, y + h, r - 0.02)], 0.7 + rnd() * 0.25); } }
+    for (let y = 0.35; y < H - step; y += step) for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2, c = Math.cos(a), s = Math.sin(a), p = (u: number, v: number, w: number): V => [m + u * c + w * s, v, m - u * s + w * c], w = L * 0.4; D.beam(p(-w, y, r), p(w, y, r), 0.007, 0.007, CHROME).beam(p(-w, y + step * 0.4, r + 0.03), p(w, y + step * 0.4, r + 0.03), 0.006, 0.006, CHROME); if (stock === 'tackle' && rnd() < 0.75) { for (let u = -w + 0.05; u < w - 0.03; u += 0.098) for (let j = 0; j < 3; j++) if (rnd() < STOCK[stock].full) { const o = p(u, y + 0.012 + j * 0.036, r - 0.02); spool(D, o[0], o[1], o[2], 0.043, 0.034, rnd); } continue; } const g = flat[Math.floor(rnd() * flat.length)]; if (!g) continue; for (let u = -w + g.w / 2; u < w - g.w / 2 + 0.01; u += g.w + 0.012) if (rnd() < STOCK[stock].full) { const h = Math.min(g.h, step * 0.95), sz = h / g.h, q = (g.w * sz) / 2; pictured(D, g.pic, [p(u - q, y + 0.01, r + 0.024), p(u + q, y + 0.01, r + 0.024), p(u + q, y + h, r - 0.02), p(u - q, y + h, r - 0.02)], 0.7 + rnd() * 0.25); } }
   },
   /** Small drawers up to the top, each with its card. */
   drawers({ S, D, L, P, H, rnd }) {
@@ -204,6 +204,22 @@ const MAKE: Record<Exclude<Fit, 'gondola' | 'rack'>, (c: C) => void> = {
   freezer({ S, D, L, P, H }) { solid(S, 0, L, 0.06, H - 0.1, 0, P, ENAMEL); solid(S, 0.03, L - 0.03, 0, 0.06, 0.04, P - 0.04, BLACK); solid(S, -0.012, L + 0.012, H - 0.09, H, -0.005, P + 0.012, shaded(ENAMEL, 0.94)); hang(D, 'ice', L / 2, H * 0.46, P + 0.004, Math.min(0.5, L * 0.36), Math.min(0.5, L * 0.36)); solid(D, L / 2 - 0.1, L / 2 + 0.1, H - 0.07, H - 0.045, P + 0.012, P + 0.04, CHROME); },
   /** Boards on posts, both sides open, full of boxes. */
   racks(c) { const { S, D, L, P, H, rnd, stock } = c, l = look('wood', 1.9, 1.6, 1.2), m = Math.max(1, Math.round(L / 1.6)), n = Math.round((H - 0.1) / 0.55); for (let i = 0; i <= m; i++) { const x = Math.min(L - 0.05, Math.max(0, (L * i) / m - 0.025)); for (const z of [0, P - 0.05]) solid(S, x, x + 0.05, 0, H, z, z + 0.05, l); } for (let j = 0; j < n; j++) { const y = 0.08 + j * 0.55; solid(S, 0, L, y, y + 0.025, 0, P, l); for (let i = 0; i < m; i++) fillShelf(D, stock, (L * i) / m + 0.04, (L * (i + 1)) / m - 0.04, y + 0.025, P * 0.3, P, 0.5, rnd, 0.72); } },
+  /** An empty box somebody dropped, its flaps open. */
+  carton({ S, D, L, P, H, rnd }) {
+    const l = look('plain', 0.4, 0.27, 0.15, 0.92), dark = shaded(l, 0.62), t = 0.008, tape = look('plain', 0.52, 0.42, 0.26, 0.5); solid(S, 0, L, 0, t, 0, P, dark); solid(S, 0, L, 0, H, 0, t, l); solid(S, 0, L, 0, H, P - t, P, l); solid(S, 0, t, 0, H, t, P - t, l); solid(S, L - t, L, 0, H, t, P - t, l); quad(D, L / 2 - 0.025, L / 2 + 0.025, 0, H, P + 0.001, tape);
+    const flap = (a: V, b: V, x: number, z: number, long: number) => { const drop = -0.4 + rnd() * 1.1, o = Math.cos(drop) * long, h = Math.sin(drop) * long, f: V[] = [a, b, [b[0] + x * o, b[1] - h, b[2] + z * o], [a[0] + x * o, a[1] - h, a[2] + z * o]]; S.face(f, l).face([...f].reverse(), shaded(l, 0.8)); };
+    flap([0, H, P], [L, H, P], 0, 1, P * 0.48); flap([L, H, 0], [0, H, 0], 0, -1, P * 0.48); flap([L, H, P], [L, H, 0], 1, 0, P * 0.48); flap([0, H, 0], [0, H, P], -1, 0, P * 0.48);
+  },
+  /** A shopping cart on its side: its wheels at the back, the mouth of its basket at the front. */
+  cart({ S, D, L, P, H }) {
+    const at = (u: number, v: number, w: number): V => [u * L, 0.012 + v * (H - 0.024), w * P], low = 0.5, wire = (a: V, b: V, r = 0.0065) => D.beam(a, b, r, r, CHROME), rail = (a: V, b: V) => S.beam(a, b, 0.024, 0.024, CHROME);
+    /** Round the basket at `k` of its depth: it gets narrower towards the floor of it. */
+    const ring = (k: number): V[] => { const u0 = 0.16 * (1 - k), u1 = 1 - 0.1 * (1 - k), v = 0.09 * (1 - k), w = low + (1 - low) * k; return [at(u0, v, w), at(u1, v + 0.05, w), at(u1, 0.95 - v, w), at(u0, 1 - v, w)]; }, mix = (a: V, b: V, t: number): V => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], lo = ring(0), hi = ring(1);
+    for (const k of [0.2, 0.4, 0.6, 0.8]) { const r = ring(k); r.forEach((p, i) => wire(p, r[(i + 1) % 4])); } for (const r of [lo, hi]) r.forEach((p, i) => S.beam(p, r[(i + 1) % 4], 0.013, 0.013, CHROME));
+    for (let i = 0; i < 4; i++) { const n = i % 2 ? 7 : 13; for (let j = 0; j <= n; j++) wire(mix(lo[i], lo[(i + 1) % 4], j / n), mix(hi[i], hi[(i + 1) % 4], j / n)); } for (let j = 1; j < 9; j++) wire(mix(lo[0], lo[1], j / 9), mix(lo[3], lo[2], j / 9)); for (let j = 1; j < 5; j++) wire(mix(lo[0], lo[3], j / 5), mix(lo[1], lo[2], j / 5));
+    for (const v of [0.12, 0.88]) { rail(at(0.1, v, 0.12), at(0.95, v * 0.8 + 0.1, 0.12)); rail(at(0.1, v, 0.12), at(0.16, v, low)); rail(at(0.16, v, low), at(0.02, v, 0.97)); rail(at(0.95, v * 0.8 + 0.1, 0.12), at(0.6, v, low)); } rail(at(0.1, 0.12, 0.12), at(0.1, 0.88, 0.12));
+    S.beam(at(0, 0.04, 0.985), at(0, 0.96, 0.985), 0.034, 0.034, RED); for (const [u, v] of [[0.12, 0.12], [0.12, 0.88], [0.93, 0.2], [0.93, 0.8]]) { const [x, y, z] = at(u, v, 0.055); D.beam([x, y - 0.014, z], [x, y + 0.014, z], 0.1, 0.1, RUBBER); D.beam([x, y, z], at(u, v, 0.12), 0.03, 0.02, STEEL); }
+  },
   /** A brass post, and a rope to the next. */
   post({ S, D, L, H }) { const m = L / 2; tube(S, m, 0, m, 0.15, 0.13, 0.03, BRASS); lid(S, m, 0.03, m, 0.13, BRASS, 12); tube(S, m, 0.03, m, 0.02, 0.02, H - 0.08, BRASS); tube(D, m, H - 0.05, m, 0.035, 0.03, 0.05, BRASS); lid(D, m, H, m, 0.03, BRASS); const l = look('cloth', 0.32, 0.05, 0.05); for (let i = 0; i < 8; i++) { const p = (t: number): V => [m + t * 1.6, H - 0.12 - Math.sin(t * Math.PI) * 0.3, m]; D.beam(p(i / 8), p((i + 1) / 8), 0.032, 0.032, l); } },
   /** A rack that held long guns. All of them are gone. */

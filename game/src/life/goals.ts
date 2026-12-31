@@ -16,7 +16,7 @@ export const GOALS = {
   berries: { in: 2, title: 'Pick wild berries', more: 'Bushes with berries on them, in the woods' },
   tree: { in: 2, title: 'Cut down a tree', more: 'Swing a hatchet at it. Camps have one' },
   planks: { in: 2, title: 'Cut a log into planks', more: 'On the Crafting tab, with a hatchet' },
-  rod: { in: 2, title: 'Make a fishing rod', more: '2 branches, 4 fiber, 1 nail, at your crafting table' },
+  rod: { in: 2, title: 'Make a fishing rod', more: '2 branches, 4 fiber or fishing line, 1 nail, at your crafting table' },
   fish: { in: 2, title: 'Catch a fish', more: 'Deep water. Pull when the float goes under' },
   hunt: { in: 2, title: 'Hunt an animal', more: 'Deer feed in the clearings, morning and evening' },
   meal: { in: 2, title: 'Cook a meal', more: 'At a fire. Your recipes are on the Crafting tab' },
