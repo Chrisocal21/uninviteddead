@@ -8,6 +8,7 @@ import { outsideOf, raise, type Crew, type Site } from './fronts';
 import { Kit, blank } from './kit';
 import { shade } from '../land/world/shade';
 import { Panes } from './panes';
+import { ruin } from './ruinView';
 import type { Plot } from './plots';
 import type { Piece } from './roadblock';
 import type { Part } from './closures';
@@ -33,7 +34,7 @@ export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { 
     if (skip.has(i)) return;
     const pair = pairAt(q.p[0].x, q.p[0].z); pair.shell.age = pair.trim.age = years[i]?.age ?? town.age; pair.years = years[i]; pair.groundAt = groundAt;
     const s = open.get(i), site: Site = { groundAt, clear: (side) => !q.blind.includes(side), trade: trades.get(i) ?? null };
-    if (s) { outsideOf(pair, s, q, site); furnishOpen(pair, s, q); } else raise(pair, q, site);
+    const gone = years[i]?.gone; if (s) { outsideOf(pair, s, q, site); furnishOpen(pair, s, q); } else if (gone) ruin(pair, q, gone, groundAt); else raise(pair, q, site);
     pair.shell.age = pair.trim.age = town.age;
   });
   for (const p of extra) {
