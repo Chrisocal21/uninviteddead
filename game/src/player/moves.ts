@@ -11,7 +11,7 @@ export type Shown = { move: Move; legs: boolean | number; left: boolean; right: 
 /** What the body does for each way to hit, how far into the move it lands (s), and how far the wrist tips a blade forward (radians). */
 export const BLOWS: Record<Way, { move: Move; lands: number; tip: number; /** It begins here (s). */ from?: number }> = {
   whip: { move: 'hack', lands: 0.52, tip: 0 }, club: { move: 'hack', lands: 0.52, tip: 0 }, butt: { move: 'cross', lands: 0.13, tip: 0 }, chop: { move: 'chop', lands: 0.32, tip: 0.3 }, hack: { move: 'hack', lands: 0.52, tip: 0.3 },
-  /* a knife points down out of the fist */ cut: { move: 'cut', lands: 0.155, tip: -0.35 }, cut_back: { move: 'cut_back', lands: 0.235, tip: -0.35 }, stab: { move: 'chop', lands: 0.32, tip: -0.55 }, shove: { move: 'jab', lands: 0.1, tip: 0.2 }, kick: { move: 'kick', from: 0.45, lands: 0.82, tip: 0.2 },
+  /* a knife runs on ahead of the fist */ thrust: { move: 'cross', lands: 0.13, tip: 0.35 }, cut: { move: 'cut', lands: 0.155, tip: 0.1 }, cut_back: { move: 'cut_back', lands: 0.235, tip: 0.1 }, stab: { move: 'chop', lands: 0.32, tip: 0.1 }, shove: { move: 'jab', lands: 0.1, tip: 0.2 }, kick: { move: 'kick', from: 0.45, lands: 0.82, tip: 0.2 },
 };
 /** Where in a move that is `long` a hit is that is this far through (0 to 1): the two land together, whatever each takes. */
 export function blowAt(k: number, hit: { seconds: number; lands: number }, lands: number, long: number, from = 0): number { const t = k * hit.seconds; return t < hit.lands ? from + ((lands - from) * t) / hit.lands : lands + ((long - lands) * (t - hit.lands)) / (hit.seconds - hit.lands); }
