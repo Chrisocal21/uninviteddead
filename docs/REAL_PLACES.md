@@ -82,6 +82,65 @@ Ideas for the land, for later:
 - **Moss and small maples** in the old forest, and more sun through the leaves.
 - **Street lamps and small trees** along the walk on Main Street.
 
+## Legitimate things: what Concrete really has, and what ours lacks
+
+**Chris (Dec 31, 2026, 11:05 AM):** "We definitely need to look at pictures of like Concrete and all the outside areas and make sure that we have legitimate things." It began with our fire hall, which looks like a shop.
+
+Read up on Dec 31, 2026. **What they look like is not checked yet:** the chat gets only the titles of pictures, not the pictures. Somebody has to look at a real picture of each before it is built (the laptop can, or Chris sends some). The names stay made up in the game.
+
+| What is really there | What we have | What it is good for in the game |
+|---|---|---|
+| **Fire department** at the end of Main Street, [from 1925](https://www.hmdb.org/m.asp?m=116620), and still [the fire hall of today](https://concrete-herald.com/?p=2726), about 100 years old and falling apart | A long shop front two blocks north of Main Street. **Being made over** | The axe, the generator, an engine to search |
+| **Town hall,** the wooden schoolhouse of 1908, [with an office of the sheriff in it](https://concrete-wa.com/our-area/top-sites/) | A hall, no sheriff | The patrol car, the shotgun, a cell, keys |
+| **Two old churches,** [1908 and 1913](https://www.hmdb.org/m.asp?m=303512) | None | The bell that calls the dead away |
+| **Cement silos** by the highway with a faded welcome to the town on them, and the ruins of the plant | None. The outlines are on the map | You see them from everywhere. A climb, a view, a hard place to clear |
+| **The high school,** [built right over a road](https://keyw.com/concrete-high-school-landmark-washington-state/) in 1952 | No look of its own | Nobody forgets driving under it. An evacuation point, with cots and tents |
+| **The old bridge,** one white concrete arch | Plain piers | What the town is known for |
+| **The bank, the lodge and shops of poured concrete** from 1919 to 1923, after the fires of 1915 and 1921. A few houses of wood that lived through them | Many kinds of fronts, not enough concrete | The town got its look from those fires |
+| **The dam** and a visitor house at the river | Not checked whether it is inside our square | For later |
+| **The ball field on Main Street,** [cleared in 1910](https://www.hmdb.org/m.asp?m=303512) next to the school. The town had one of the best teams around | An open patch | Dugouts to hide in, a shed with bats and a catcher's mask, a backstop the dead get stuck on |
+| **The school's football field,** [grass, with a track around it and a big gym](https://www.visitskagitvalley.com/?p=46320) | An open patch | See below |
+| **The airfield,** half a mile from the middle of town, with hangars | Not checked | For later: a supply drop, a hangar to take over |
+
+**In which order:** the fire hall now. Then the silos, the arch of the bridge, a church, the town hall with the sheriff, and the school, one at a time. **Started on Dec 31, 2026, at 11:13 AM** (Chris: "the first thing we should do"), see [TODAY.md](TODAY.md). In the plan it is February. Each gets its two pictures here, ours next to the real one, before it is called done.
+
+## Ball fields and real roads (Dec 31, 11:11 AM)
+
+- **Chris:** "I want to add things into it, so like ballparks, football stadiums, stuff like that." The real town has both. They are small-town ones, a big stadium belongs in a city far down the road.
+- Suggested by Claude, for the football field: it is **the evacuation point where everybody waited for help.** Rows of old tents between the goal posts, cots, a helicopter circle painted on the grass, and the most dead in town. The stands are the one high place. The floodlights still work with a generator, and then the whole valley sees you.
+- After 18 years a field is no lawn any more: grass to the waist, young alders on the 50-yard line, the scoreboard stuck on a last game.
+- What only lies there: bats, helmets, shoulder pads that stop a bite, chalk, a first aid bag nobody thought of. Everywhere in the game a ball and a bat are something to do together, too.
+- Yes: **you find your way by real names.** The highway with its number and mile markers, the rivers, the lakes, the mountains, the bridges. The town, river and mountain names were fine before ([LAND.md](LAND.md)). **Still made up:** streets, shops, people, teams and schools.
+- Signs in the style of real road signs, drawn by us. A faded sign with the miles to the next towns is what everybody remembers.
+
+## What makes each town the town
+
+**The rule (Chris, Dec 31, 2026, 11:08 AM):** "I want there to be actual things representing each of the towns, like actual legitimate real life structures that make sense to have in. Stuff that makes the town the town."
+
+**What it should feel like (Chris, 11:10 AM):** like Grand Theft Auto 5. "You're in LA and you're playing around, you're driving there for years, and then you go actually visit LA and you're seeing everything. I want to feel like that."
+
+- **The bones are real already:** the shape of the land, the rivers, the roads and the outlines of the houses come from survey and map data. Somebody who plays Concrete knows his way round the real one. What is missing is the look.
+- **What you recognize a town by,** in this order: what stands against the sky, what you see as you drive in, the colors of the main street, and what stands on the corners. Small things come last.
+- **The test for every town:** drive in on the real road and stop at five spots. At each one, our picture next to a real one from the same spot. Would somebody who lives there know where he is? Only then is the town done.
+- That game changes the names and keeps the places. So do we.
+
+- **No town goes in without its landmarks.** Two to four real structures, built after pictures of the real ones, on the spot where they stand.
+- **One of them you see from far off,** so you know where you are without a sign.
+- **Each one is good for something in the game.** Never only scenery.
+- The names on them stay made up. No sacred places, no graves, nothing from the tribes of this valley as decoration ([LAND.md](LAND.md)).
+
+| Town | What is really there | What it could be in the game |
+|---|---|---|
+| **Concrete** | The list above: silos, arch bridge, the school over the road, churches, the old fire hall, two ball fields | Started. February 2027 |
+| **Rockport** | [The last ferry of the river](https://parks.wa.gov/sites/default/files/2023-05/Rasar%20Rockport%20brochure.pdf), kept by the water, and an old cabin. Trees [over 600 years old](https://parks.wa.gov/about/news-center/field-guide-blog/rockport-state-park-history) | The barge of the trader **is** that ferry: somebody put it back in the river. The old forest has the yew for the best bow |
+| **Marblemount** | A roadside [chapel for six to nine people](https://www.waymarking.com/waymarks/WM4A4B_Wildwood_Chapel_Marblemount_WA), and two [ranger houses from 1932 and 1933](https://npgallery.nps.gov/AssetDetail/NRIS/88003462) | The smallest safe place on the map. The rangers have maps, radios and boxes against bears |
+| **Newhalem** | A town that [belongs to the power company](https://www.nps.gov/places/newhalem.htm). A [hanging footbridge](https://www.hmdb.org/m.asp?m=129273) to the powerhouse, and [a steam engine with a bell you can ring](https://powerlines.seattle.gov/skagit-tours/local-sights/newhalem) | Get the power of the whole valley going again. One bridge, one way in, and a bell that the dead hear |
+| **Hamilton** | Floods again and again. [A house from 1887 that was moved up out of the water](https://historylink.org/File/23588) | A town that stands in the river. You go by boat, or when it is dry |
+| **Lyman** | [The big house of the mill owner, 1891](https://www.hmdb.org/m.asp?m=290307). [Hops were grown just west of it](https://historylink.org/File/23588) from the 1870s | A house to take over that everybody wants. The wild hops grow right here |
+| **Sedro-Woolley** | [Giant figures carved out of cedar with chainsaws](https://guides.travel.sygic.com/production/en/Sedro-Woolley), all over downtown, and an old steam engine. The empty state hospital with its [farm, cannery, bakery and greenhouse](https://glockenspiel-scarlet-cyrc.squarespace.com/journeys/ug9cag7mq3ugavt4a0zl22mlxu1i0r) | Carved figures in the dark that you take for the dead. The hospital farm feeds a whole camp, and it is the hardest place of all. With respect: nothing about its patients |
+
+Read on Dec 31, 2026. Nobody has looked at pictures of these yet.
+
 ## Where each real picture comes from
 
 Each file's own page on Wikimedia Commons was opened on Dec 30, 2026, and the license read there. Every picture was made smaller and is otherwise unchanged.

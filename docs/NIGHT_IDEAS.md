@@ -217,6 +217,65 @@ How it could work, suggested by Claude:
   - Your friend says something about it. The line is in the game already: "You're washing before you touch any of our food."
 - **Today, checked in the code:** sinks and tubs stand in the houses and their taps turn. A sink gives one last bottle of water, the tub is dry. There is no shower, and no blood or dirt on you.
 
+## Abandoned, not deserted (Dec 31, 11:22 AM)
+
+**Chris:** "I want it to not feel so deserted. I want it to feel like a place that people lived, people fled, and over time, one by one, people just died, and they had to leave. Maybe family members died and they decided that they would head to refuge." "I just want the place to feel abandoned and not deserted." And: evacuation zones, above all at the ball fields, helicopters that were left behind, run-down buildings, places that were under construction.
+
+### Eighteen years on it (Chris, 11:28 AM: the one thing that needs to change)
+
+**Chris:** "This map right now literally looks like it's a perfectly drawn map of a town." It would look good in other games too. "The only thing I'm seeing that needs to be changed is it needs to feel abandoned. It needs to feel that there's been 18 years of left stuff, wear and tear on things, rust on cars, big stuff like that. That's going to make the map feel lived in." He had felt it for a while and did not have the words until today.
+
+**What it is, looked at in our own pictures (11:31 AM, Claude): the dirt is painted on, but nothing is bent, broken, fallen or overgrown.** The walls have streaks and moss, the road has cracks. But every roof is straight, every wire hangs tight, every sign is level, the lawns look mowed, the sidewalks are clean, and only about 6 windows in 100 are broken. So the eye says: somebody still looks after this town.
+
+**The test for everything: grown over, bent, fallen, broken.** Of the four, at least one on every building and two in every picture.
+
+| What | After 18 years |
+|---|---|
+| **Green** | Lawns are knee high. Grass and bushes in the cracks. Blackberries swallow fences and climb up a wall, that is what happens in this valley. Young alders stand in yards, through a porch, through a car |
+| **Roofs** | Some sag. Shingles are missing, here and there a hole with the sky in it. A porch came down on one side. Gutters hang by one end |
+| **Windows** | About every third one broken, with splinters under it, curtains that blew out, leaves on the floor behind it |
+| **Wires, poles, signs** | A few poles lean, some wires lie on the road. Signs hang by one corner, letters are missing |
+| **Cars** | Flat on their rims, sunk in, rust through the doors, moss along the windows, leaves on the hood. A few with open hoods, where somebody took the battery |
+| **Ground** | Mud and gravel washed over the road, branches, leaves in every corner. Sidewalk slabs lifted by roots |
+| **Whole buildings** | One in every street is gone: burned down to its chimney, or fallen in |
+
+- **What looks open is open.** A broken window is one you, the dead and the noise get through, and one you can board up. So this goes by the same rules as the windows of the houses, not only by paint.
+- **Some houses stay good,** so that looking for a home is a search and finding one feels like luck.
+- New trees: Chris sees both versions first, as always.
+
+### Fridges after 18 years without power (Chris, 11:36 AM)
+
+**Chris:** "There's open refrigerators in some houses that potentially have spoiled food and mold and whatnot growing out of it. No power is on, so we need to rethink that situation of what we find in the refrigerators. I don't think fresh food will be found in there. It would just be like drinks, stuff that can withstand 18 years almost."
+
+| It stands there | What you see | What is in it |
+|---|---|---|
+| **Open** | A black and green crust on the walls, a brown stain that ran out onto the floor, something in a box that nobody can name any more | Nothing |
+| **Shut** | Nothing, until you open it. Then it gets you: your companion turns away | Drinks and closed jars, if you are lucky |
+| **Emptied** | Wiped out, the door left open on purpose. Somebody lived here for years | Nothing, and that tells you to look for their stores somewhere else |
+
+- **What can still be good:** water in sealed bottles, soda and beer (flat, but they are drinks), and jars with a lot of vinegar, salt or sugar in them: pickles, mustard, hot sauce, jam. Honey stands in the cupboard and is always good. Close enough to the truth that nobody shakes his head.
+- **Never again:** crackers, jerky, tins or anything fresh out of a fridge. Tins belong in cupboards.
+- **Yours has to be scrubbed first,** with a cloth and water, before you keep food in it. From then on it works like today, with power.
+- Today a fridge gives any food and drinks (`SPOTS.fridge` in `loot/loot.ts`), so both change: what is in it, and how it looks inside (`world/larderView.ts`).
+
+**How to build that, suggested by Claude: every place shows one of four times.** You can tell which, and nobody explains it. When two of them lie on top of each other in one house, it gets good.
+
+| When | What you see |
+|---|---|
+| **1. The last normal day, 2019** | A house that was never finished: a bare wooden frame, a mixer with hard concrete in it, lunch boxes on a beam. A school bus with its door open. Laundry on a line, gone to rags. A sale in a shop window |
+| **2. The weeks everybody fled** | Arrows in spray paint to the school field. Cars in one long line, all pointing the same way, doors open. Suitcases along the road that got too heavy. The football field with its tents, a fence, tables with lists of names, and a **helicopter that never left:** flat tires, moss, a bird's nest where the pilot sat |
+| **3. The years of the ones who stayed** | They went one by one. A table set for four with one clean plate. A height chart on a door frame that stops. Beds pushed together in the one room with a stove. A garden with a small cross in it. The last one packed, swept the floor, locked up, and left a note where they went |
+| **4. Now, 2037** | Young trees in the street, moss, a deer in the bank |
+
+- **The question every house answers: who left last, and how?** Dead there, fled in a hurry, or walked out slowly with a bag. Three kinds of houses, and each is searched differently: the first has everything, the second has what was too heavy, the third has almost nothing and a note.
+- **Never empty because nobody made it.** An empty room shows why it is empty.
+- **Loot follows it:** what is left in a house fits how they left.
+- **With respect:** a grave is never something to dig up or to loot. No dead children, never.
+- **The old station on the radio.** Yes: a wind-up radio or one in a car still gets one voice, an emergency message from 2019 in a loop. It names the real places, tells everybody to go to the field, and has not been true for 18 years. As text with crackle until there are voices.
+- **Where did they all go?** Every evacuation zone sent people on to a bigger one, down the river. So each one tells you the next town. **Yes (Chris, 11:25 AM):** "those probably show a sign of the route that people take to where they go. So that'll kind of be almost a side storyline within the game itself." What it leads to is in the private notes. People with work for you are in [PEOPLE_AND_PLACES.md](PEOPLE_AND_PLACES.md).
+- **Basket: February,** with the real Concrete. It starts with the football field, one unfinished house, the line of cars, and five houses, one of each kind first.
+- We have boards, fences, tents, crates, cars and notes. New are the helicopter, the frame of the unfinished house and the arrows. Everything in code.
+
 ## A town where people held out for years (Dec 31, 9:18 AM)
 
 - **Chris:** "It's not just a deserted town; it's a literal like apocalyptic town that is left." Houses people lived in, and "they fixed it up to be the apocalypse style houses".
@@ -235,7 +294,7 @@ How it could work, suggested by Claude:
 ## Smoke you follow (Dec 31, 10:35 AM)
 
 - **Chris:** "seeing smoke coming from areas, and you go explore those areas and find like people. NPCs."
-- **Basket: 2028, "Other people".** It needs people who live somewhere, and those come then. **A small first piece in February:** the woman with the barge has a stove on board. When you see her smoke over the river, she is at the landing. So everybody learns early that smoke means somebody.
+- **Basket: 2028, "Other people".** It needs people who live somewhere, and those come then. **A small first piece in March:** the woman with the barge has a stove on board. When you see her smoke over the river, she is at the landing. So everybody learns early that smoke means somebody.
 - Suggested by Claude:
   - It is the same rule as for your own fire ([SEASONS.md](SEASONS.md)): smoke by day, a glow at night, and the dead see it, too. What gives them away gives you away.
   - You never know who it is. Somebody who trades, somebody who wants to be left alone, a camp they left an hour ago with the fire still warm, or a house that is burning.
@@ -283,6 +342,34 @@ How it could work, suggested by Claude:
 
 - Yes: you fix it up over time with parts out of other cars. A battery from one, a radiator from another. A roof rack, a winch, better tires, and a camper shell over the bed so you can sleep in it.
 - The rack, the bumper and the swap of parts are in already ([TRUCK_PARTS.md](TRUCK_PARTS.md)). New are the winch that works (for the snow), the tires and the camper shell.
+
+## The fire station has to look like one (Dec 31, 11:04 AM)
+
+- **Chris, after the first picture:** "The fire hall doesn't look like a fire station. Should probably look like one. We should probably put a fire truck in the fire station, potentially an ambulance, so we can use it as like a loot." And: places "have been already looted because it's been 18 years".
+- **He is right:** it is the front of a shop with two dark red walls. How it becomes one, suggested by Claude:
+  - The hall is taller than the office next to it, with two big doors that have rows of small windows and a number over each
+  - A tower for drying hoses, with an old siren on top. You see it from the end of the street, so you find the way by it.
+  - Big letters, a red lamp, a bell on a post, a flag pole, and faded yellow lines in front of the doors
+- **The engine is still in there.** One door stands half open, with the front of it looking out. Flat tires, dust, a cracked window. It never drives.
+- **The ambulance did not make it home.** The second place in the hall is empty. It stands across a road near town with its back doors open. So the empty place asks the question, and you find the answer.
+- **18 years of people came before you.** What everybody grabs is long gone, and you see that: lockers open, drawers on the floor. What is left is what nobody thought of, or what was too hard to get at:
+
+| | Long gone | Still there |
+|---|---|---|
+| Fire engine | Axes, lamps, radios, first aid, fuel | One locker that is bent shut (crowbar). A coat and boots that keep you dry and stop a bite. The ladder on the roof, for the upstairs windows. **And the tank: a lot of old water to boil.** |
+| Ambulance | Bandages, pills, everything with a label | Splints, a blanket, the stretcher. A small locked drawer, and its key is not in the ambulance. |
+
+- The siren is the church bell of the fire station: with power it howls, and all the dead in town go there. Later.
+- **Basket:** the look, the engine and the ambulance now, in January. The ladder comes with the upstairs, the coat with the cold.
+- No real town, no real name, no real maker on any of it.
+
+## Sleeping (Dec 31, 11:01 AM)
+
+- **Chris, about one of two players keeping watch:** "I don't know if when two people are playing, I don't think that's the way." So nobody has to sit awake.
+- **The rule instead:** "If players are trying to sleep, they can't go to sleep if there's zombies around. And if they are sleeping, they wake up if zombies appear around. Or if animals appear as well."
+- Yes (11:03 AM): only the animals that can hurt you count, a bear, a boar and later a cougar. A deer by the house lets you sleep. And you hear what woke you before you see it.
+- **Basket: January,** with the first-day fixes. It is a small piece.
+- **Today, checked in the code:** with the dead close by you cannot lie down ("You cannot rest with the dead so close"), and at night they can wake you, more often the more is open. **Animals do neither.** Since this morning two players go to bed together, and the night passes for both. **Then nothing wakes them at all,** whatever is outside (`pair || !startled()` in `main.ts`). That is the first thing to fix.
 
 ## Two players, two jobs (Dec 31, 9:25 AM)
 

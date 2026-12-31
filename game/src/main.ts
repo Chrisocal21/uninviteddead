@@ -162,11 +162,12 @@ import { loadTires } from './world/tiresView';
 import { weatherMap, wornMaterial } from './world/worn';
 import { along } from './world/plots';
 import { createBuilder, type Builder } from './build/builder';
+import { furnMesh } from './build/furnishView';
 import { createStudio } from './build/studio';
 import { CAR, NEEDS, carKey, inWords, isGone, meets as inSight, nearest as nearestOn, stripKey, stripOf, stripStreet, toolFor, withTool, type Strip } from './build/strip';
 import { enough as enough_, lacking, payFrom, stockOf, told as listed } from './build/stuff';
 import { learnedLine } from './build/plans';
-import { TABLES, TABLE_IDS, type TableId } from './camp/craft';
+import { SAID, STANDS, TABLES, TABLE_IDS, type TableId } from './camp/craft';
 import { cabin, townHouse } from './build/house';
 import { spotAt as onTable, WIRED as POWERED, bedBy as cotBy, comfortAt, furn, keepThings, lightAt, pointedAt, restedFor, round as aroundIt, shines, solidOf as bulkOf, storeBy, thingOf, townComfort, type Around, type Placed } from './build/furnish';
 import { SAT_EYE, seatHigh, seatIn, seatOn, type Seat } from './life/sit';
@@ -1750,12 +1751,12 @@ async function main() {
   };
   /** What the other player does at a table. Yours is drawn first: there is food for one. */
   const theirWork = (): Job | null => { const p = together?.theirs(); return p ? workAt(prepTables(), p.s, p.more.prep ?? null, p.s.use?.k ?? null, p.s.deed ?? null) : null; }, prepTables = () => placed_.filter((p) => p.id === 'prep');
-  /** One of the two tables, in front of you or as near to that as there is room. */
-  const makeTable = (id: TableId): string => {
-    const { label, needs } = TABLES[id]; if (!pack.count('hammer')) return `You need a hammer to make a ${label.toLowerCase()}`; if (!has(pack, needs)) return `A ${label.toLowerCase()} takes ${soFar(pack, needs)}`; const no = ready_(); if (no) return no;
-    const spot = roomFor_(id); if (!spot) return 'There is no room for it here. Try a more open spot'; pay(pack, needs); built!.putThere(thingOf(id, spot)); sounds.nail(); return `A ${label.toLowerCase()} stands in front of you`;
+  /** One of the two tables or a fire barrel, in front of you or as near to that as there is room. */
+  const makeTable = (id: TableId | 'barrel'): string => {
+    const { label, needs } = id === 'barrel' ? STANDS[id] : TABLES[id]; if (!pack.count('hammer')) return `You need a hammer to make a ${label.toLowerCase()}`; if (!has(pack, needs)) return `A ${label.toLowerCase()} takes ${soFar(pack, needs)}`; const no = ready_(); if (no) return no;
+    const spot = roomFor_(id); if (!spot) return 'There is no room for it here. Try a more open spot'; pay(pack, needs); built!.putThere(thingOf(id, spot)); if (id === 'barrel') sounds.clank(0.4); else sounds.nail(); return `A ${label.toLowerCase()} stands ${Math.abs(spot.yaw - player.yaw) > 0.3 ? 'beside you' : 'in front of you'}${id === 'barrel' ? '. It needs a branch' : ''}`;
   };
-  const roomFor_ = (id: TableId): { x: number; y: number; z: number; yaw: number } | null => {
+  const roomFor_ = (id: TableId | 'barrel'): { x: number; y: number; z: number; yaw: number } | null => {
     const { x0, x1, z0, z1 } = furn(id); for (const far of [1.45, 1.8, 2.2]) for (const turn of [0, 0.5, -0.5, 1, -1]) {
       const yaw = player.yaw + turn, x = player.x - Math.sin(yaw) * far, z = player.z - Math.cos(yaw) * far, y = floorAt(x, z, player.y + 0.4), all = [x0, 0, x1].flatMap((u) => [z0, 0, z1].map((v) => onTable({ x, z, yaw }, u, v)));
       if (all.every((p) => !push(p.x, p.z, 0.12, player.y) && inWater(p.x, p.z) < 0.05 && Math.abs(floorAt(p.x, p.z, player.y + 0.4) - y) < 0.22) && cast(eye_(), (({ x: a, y: b, z: c }) => { const l = Math.hypot(a, b, c); return { x: a / l, y: b / l, z: c / l }; })({ x: x - player.x, y: 0.6 - player.eyeY + player.y, z: z - player.z }), far, world) === null) return { x, y, z, yaw };
@@ -2630,12 +2631,11 @@ async function main() {
   menu.fill('gear', createGearPage($('gear'), thumbs, () => ({ stacks: pack.stacks, places: pack.places, hour: land.clock.hours, keys: { eat: keyFor('eat'), medicine: keyFor('medicine') }, note: `Pick food, medicine or a blade to use it. ${hands.pad ? padName('B', hands.sony) : `${keyFor('pack')} or Esc`} to go back.`, use: useOne, sort: (how) => sort(pack, how),
     held: [...arms.guns().map((id): [string, string] => [GUN_NAMES[id], `${arms.ammo[id]} loaded, ${arms.spare[id]} spare`]), ['To hit with', pack.blades().map((b) => MELEE[b].name).join(', ') || 'Only the gun in your hand']] })));
   menu.fill('arms', createArmsPage($('arms'), thumbs, () => ({ rack, pack, mine: [...arms.guns(), ...pack.blades()], held: arms.id, bench: benchHere(), fit: refit })));
-  const stills = await takePictures(renderer, ([['campfire', 'campfire'], ['storage_chest', 'storage_chest'], ['prep', 'table_rustic'], ['craft_table', 'workbench_metal']] as const).map(([n, what]): [string, Object3D] => { const g = new Group(), one = camps.copy(what)!; one.position.set(0, 0, 0); one.rotation.set(0.45, -0.6, 0); g.add(one); return [n, g]; }));
+  const stills = await takePictures(renderer, ([['campfire', 'campfire'], ['storage_chest', 'storage_chest'], ['prep', 'table_rustic'], ['craft_table', 'workbench_metal']] as const).map(([n, what]): [string, Object3D] => { const g = new Group(), one = camps.copy(what)!; one.position.set(0, 0, 0); one.rotation.set(0.45, -0.6, 0); g.add(one); return [n, g]; }).concat([['barrel', ((g, one) => { one.rotation.set(0.3, -0.55, 0); return g.add(one); })(new Group(), new Group().add(furnMesh('barrel', wornNow_, shapes_)))]]));
   const craftPage = (at: 'hand' | 'table') => (root: HTMLElement) => createCraftPage(root, () => {
     const need = (n: Partial<Record<ItemId, number>>) => (Object.entries(n) as [ItemId, number][]).map(([id, k]) => ({ name: ITEMS[id].name, pic: thumbs.css(id), need: k, have: pack.count(id) })), tool = (id: ItemId) => ({ name: ITEMS[id].name, pic: thumbs.css(id), need: 1, have: pack.count(id), tool: true });
     /** Made, and it stands in front of you: back to the game, so you see it. */
     const placed = (make: () => string) => () => { const all = () => fires.length + boxes.length + placed_.length + rolls.filter((r) => r.cans).length + (power.g ? 1 : 0), n = all(), said = make(); if (all() > n) { enter(); say2(said); } return said; };
-    const about: Record<RecipeId, string> = { planks: 'Split your logs into boards. It cuts every log you carry.', bandage: 'Old clothes, torn into strips. They stop a wound from getting worse.', bait: 'Meat with the wrong berries in it. Lay it down where the dead walk: whatever eats from it does not get up again.', rod: 'A straight branch, a cord and a bent nail. Fishing line from a shop does for the cord. Stand at deep water to use it.' }, group: Record<RecipeId, string> = { planks: 'For building', bandage: 'For you', bait: 'Against the dead', rod: 'For food' };
     const all: Craftable[] = [
       { id: 'fire', label: 'Campfire', group: 'For camp', about: 'Cook on it, boil water, and keep warm. It is lit where you stand.', pic: stills.get('campfire') ?? null, needs: need(FIRE_NEEDS), ready: has(pack, FIRE_NEEDS), act: placed(makeFire) },
       { id: 'roll', label: 'Bedroll', group: 'For camp', about: `Sleep and save anywhere. ${keyFor('make')} lays it out.`, pic: thumbs.css('bedroll'), needs: need({ branch: 4, fiber: 8 }), ready: canMake(pack), act: makeRoll },
@@ -2643,9 +2643,10 @@ async function main() {
       { id: 'box', label: 'Storage box', group: 'For your place', about: 'Holds 24 kinds of things, with a label you write yourself. It stands in front of you.', pic: stills.get('storage_chest') ?? null, needs: [...need(BOX_NEEDS), tool('hammer')], ready: has(pack, BOX_NEEDS) && pack.count('hammer') > 0, act: placed(makeBox) },
       ...(pack.count('generator') ? [{ id: 'power', label: 'Generator', does: 'Set it down', group: 'For camp', about: 'A work light and a lot of noise. One propane tank off a grill is about a night of it, and every one of the dead near it comes to look.', pic: thumbs.css('generator'), needs: need({ generator: 1 }), ready: true, act: placed(setPower) }] : []),
       ...RECIPE_IDS.map((id) => { const it: Handmade = RECIPES[id], any = it.any, best = any?.of.find((i) => pack.count(i)) ?? any?.of[0];
-        return { id, label: it.label, group: group[id], about: about[id], pic: thumbs.css(it.gives.id), needs: [...need(needsOf(pack, it)), ...(any ? [{ name: any.name.replace(/^a /, '').replace(/^./, (c) => c.toUpperCase()), pic: thumbs.css(best!), need: 1, have: any.of.reduce((n, i) => n + pack.count(i), 0) }] : []), ...(it.tool ? [tool(it.tool)] : [])], ready: canCraft(pack, id), act: () => { const { made, say } = craft(pack, id); if (made) { sounds.scuff(); if (id === 'planks') did('planks'); } return say; } }; }),
-      ...TABLE_IDS.map((id): Craftable => ({ id, label: TABLES[id].label, group: 'Tables', about: { prep: 'A plain wood table with a board, a hand grinder, a mortar and a bowl. Everything food goes through before the fire.', craft_table: 'A heavy top, a vice and drawers down one side. The better things are made here, and not in your hands.' }[id], pic: stills.get(id) ?? null, needs: [...need(TABLES[id].needs), tool('hammer')], ready: has(pack, TABLES[id].needs) && pack.count('hammer') > 0, act: placed(() => makeTable(id)) })),
-    ], bench = atBench_(), atIt = (c: Craftable) => c.id === 'box' || (c.id in RECIPES && !!(RECIPES[c.id as RecipeId] as Handmade).table);
+        return { id, label: it.label, ...SAID[id], pic: thumbs.css(it.gives.id), needs: [...need(needsOf(pack, it)), ...(any ? [{ name: any.name.replace(/^a /, '').replace(/^./, (c) => c.toUpperCase()), pic: thumbs.css(best!), need: 1, have: any.of.reduce((n, i) => n + pack.count(i), 0) }] : []), ...(it.tool ? [tool(it.tool)] : [])], ready: canCraft(pack, id), act: () => { const { made, say } = craft(pack, id); if (made) { if (it.tool === 'hammer') sounds.clank(0.3); else sounds.scuff(); if (id === 'planks') did('planks'); } return say; } }; }),
+      ...TABLE_IDS.map((id): Craftable => ({ id, label: TABLES[id].label, group: 'Tables', about: { prep: 'A plain wood table with a board, a hand grinder, a mortar and a bowl. Everything food goes through before the fire.', craft_table: 'A heavy top, a vice and drawers down one side. Here you make tools, nails, a fire barrel and more.' }[id], pic: stills.get(id) ?? null, needs: [...need(TABLES[id].needs), tool('hammer')], ready: has(pack, TABLES[id].needs) && pack.count('hammer') > 0, act: placed(() => makeTable(id)) })),
+      { id: 'barrel', label: STANDS.barrel.label, group: 'For your place', about: 'An old drum with a fire in it. Cook on it, and see at night. It burns branches.', pic: stills.get('barrel') ?? null, needs: [...need(STANDS.barrel.needs), tool('hammer')], ready: has(pack, STANDS.barrel.needs) && pack.count('hammer') > 0, act: placed(() => makeTable('barrel')) },
+    ], bench = atBench_(), atIt = (c: Craftable) => c.id === 'box' || c.id === 'barrel' || (c.id in RECIPES && !!(RECIPES[c.id as RecipeId] as Handmade).table);
     return at === 'hand' ? all.filter((c) => !atIt(c)) : all.filter(atIt).map((c) => (bench ? c : { ...c, ready: false, why: 'Stand at a crafting table' }));
   }, at === 'hand' ? 'Made by hand' : 'Made at a crafting table');
   const atBench_ = () => placed_.some((p) => p.id === 'craft_table' && Math.hypot(p.x - player.x, p.z - player.z) < 2.4);

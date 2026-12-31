@@ -39,6 +39,14 @@ export const wholeWay = (r: Roadmap): number => { const all = r.stretches.filter
 export const ticked = (items: { state: State }[]): [number, number] => [items.filter((i) => i.state === 'done' || i.state === 'built').length, items.length];
 /** The days of the short plan that are not over yet, two at most. When all of them are over, the last one. */
 export const coming = (plan: Day[], today: string): Day[] => { const ahead = plan.filter((p) => p.day >= today); return (ahead.length ? ahead : plan.slice(-1)).slice(0, 2); };
+/** The list that came with the page, or a newer one from outside. A newer one counts only when nothing is wrong with it and every picture it asks for is here already: pictures come with the page. */
+export function newest(own: Roadmap, other: unknown): Roadmap {
+  try {
+    const o = other as Roadmap, here = new Set([...own.pictures.map((p) => p.file), ...own.years.map((y) => y.picture), ...own.years.flatMap((y) => (y.months ?? []).map((m) => m.picture))]);
+    if (!(o.updated > own.updated) || faults(o).length || !o.years.every((y) => here.has(y.picture) && (y.months ?? []).every((m) => here.has(m.picture)))) return own;
+    return { ...o, pictures: own.pictures };
+  } catch { return own; }
+}
 /** What is wrong with it, in words, or nothing. A test reads this, so a slip in the list never reaches the page. */
 export function faults(r: Roadmap): string[] {
   const out: string[] = [], ids = new Set<string>(), day = (d: string | null | undefined) => d == null || (DAY.test(d) && !Number.isNaN(Date.parse(d)));
