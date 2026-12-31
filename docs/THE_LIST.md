@@ -8,7 +8,11 @@ The map today has 249 buildings, each on the spot of a real one. More houses com
 
 ## Schools
 
-- [ ] 1. The high school over the road, with the way in from below
+- [ ] 1. The high school over the road, with the way in from below (first look 2:37 PM. Chris: "Oh wow, the school. I think I see the stairs."). **Too short, Chris, 2:51 PM, with Street View next to it:** "It looks a little short. The building could go up a little bit more. Not the underbridge part, that is fine. The actual physical school part." And: "It is pretty short if you actually physically look at it."
+  - **The road and the opening under it stay exactly as they are.** Only the floor above gets taller, in the middle part and in both wings
+  - Measure it in the laser scan and in a real picture: how high is the wall above the opening, compared with the opening itself? Take that proportion
+  - If ours is the same already, go up a little anyway, about two feet, and let the windows grow with it, so that they do not look lost in the wall
+  - Then a picture from the same spot as the first one, both next to each other
 - [ ] 2. The gym
 - [ ] 3. The football field with track, stands and floodlights
 - [ ] 4. The middle school beside it
@@ -19,10 +23,7 @@ The map today has 249 buildings, each on the spot of a real one. More houses com
 
 ## Main Street and the town
 
-- [ ] 9. The cement silos (stand since 2:24 PM, second version 2:50 PM). **Chris, 2:51 PM: "It looks a little short. Give or take, the building could go up a little bit more."** In the code: the cells 29.6 m, the tower 39.2 m, measured by its shadow in the aerial photo. So:
-  1. Measure once more, in the laser scan (the highest points, not the ground), which is being downloaded for the bigger map anyway. A shadow can easily be 10 percent off
-  2. If the scan says higher: take the scan. If ours is right already: **a tenth higher, on purpose.** On a screen a tall thing looks smaller than when you stand in front of it, and this is the landmark of the town
-  3. The next picture from the highway, **standing on the ground, with a car and a door next to it.** Today nothing beside it shows how big it is, and the camera was flying
+- [ ] 9. The cement silos (stand since 2:24 PM, second version 2:50 PM). Their height stays as it was measured. (For half an hour it said here that they are too short. That was a mistake of the chat: Chris meant the school.) The next picture from the highway, standing on the ground, with a car next to them, so that you see how big they are
 - [ ] 10. The office of the cement plant, and the first power house beside it
 - [ ] 11. The park at the silos: skate bowl, playground, basketball
 - [ ] 12. The town hall with the sheriff
