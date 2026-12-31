@@ -12,7 +12,10 @@ import { bramblesOf } from './brambles';
 import { fits, shapeOf } from '../build/house';
 import { clutterOf } from './clutter';
 import { droppedOf, queueOf } from './queue';
+import { yardsOf } from './backyards';
+import { grillsOf } from './grills';
 import { along, paving, plotOf } from './plots';
+import { newYards } from '../farm/garden';
 import { TOWN_LOTS } from './frontage';
 import { tradesOf, type Fixed } from './trades';
 import survey from './survey-heights.json';
@@ -93,4 +96,7 @@ const YEARS = withGone(PLOTS, ROADS, yearsOf(PLOTS, ROADS, new Set(INTO)), new S
 /** The ways out at the back: of the buildings made room by room, and of the houses made of the kit. */
 const BACKS = [...OPEN.map((o) => backOf(PLOTS, o)), ...KIT.flatMap((i) => { const q = PLOTS[i], f = q.sides[q.front], D = q.sides[(q.front + 1) % 4].L, { back, w } = shapeOf(f.L, D, q.floors, q.door); return back === null ? [] : [{ from: along(f, (back + 0.5) * w, -D), to: along(f, (back + 0.5) * w, -D - 3) }]; })];
 CONCRETE.overgrown = overgrownOf(PLOTS, YEARS); if (CONCRETE.overgrown) CONCRETE.planted = [...sprungUp(PLOTS, ROADS, WALKS, CLUTTER.items, YEARS, BACKS), ...bramblesOf(PLOTS, ROADS, WALKS, CLUTTER.items, YEARS, BACKS, new Set([...KIT, ...OPEN.map((o) => o.plot)]))];
+/** What stands in the yards. It comes last: it knows which houses tell of people, which are gone, and where the brambles are. */
+CLUTTER.left!.push(...yardsOf({ plots: PLOTS, years: YEARS, roads: ROADS, taken: CLUTTER.items, ways: [...BACKS, ...WALKS.filter((w) => w.doorstep !== undefined).map(({ points }) => ({ from: points[0], to: points[points.length - 1] })), ...PLOTS.map((q) => { const s = q.sides[q.front]; return { from: along(s, q.door, 0.1), to: along(s, q.door, 3.4) }; })],
+  keep: [...VIEWS.map((v) => ({ x: v.pos.x, z: v.pos.z, r: 4 })), ...newYards().map((y) => ({ x: y.x, z: y.z, r: 5 })), ...(CONCRETE.planted ?? []).filter((v) => v.grows).map((v) => ({ x: v.x, z: v.z, r: 1.3 }))], not: new Set([...KIT, ...YEARS.flatMap((y, i) => (y.gone ? [i] : []))]), grills: new Set(grillsOf(PLOTS, () => true).map((v) => v.plot)) }));
 export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADES_, clutter: CLUTTER, kit: KIT, years: YEARS };
