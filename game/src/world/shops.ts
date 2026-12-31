@@ -19,7 +19,7 @@ function stock(l: Lay, d0: number, d1: number, seed: number, o: { left?: boolean
   const x0 = o.x0 ?? T, x1 = o.x1 ?? l.R; let k = seed;
   for (const [on, to, at] of [[o.left !== false, 'x+', x0], [o.right !== false, 'x-', x1]] as [boolean, To, number][]) if (on) for (let d = d0 + 0.9; d + 0.6 < d1 - 1.2; d += 1.35) {
     const t = k++ % 5; if (t === 4) { l.against('box', to, at, d - 0.2); l.against('box', to, at, d + 0.24, { y0: 0 }); continue; }
-    const b = l.against(t === 2 ? 'shelves_bins' : 'shelves_steel', to, at, t === 2 ? d + 0.45 : d, t === 1 ? { spot: 'shelf' } : {}); if (t === 2) d += 1.1; else for (const [u, y] of [[0.3, 0.72], [0.7, 1.32]]) if ((k * 7 + Math.round(u * 10)) % 3) l.loose(k % 2 ? 'box' : 'crate_fold', b.x0 + (b.x1 - b.x0) * 0.5, b.d0 + (b.d1 - b.d0) * u, y, k, { size: 0.72 });
+    const b = l.against(t === 2 ? 'shelves_bins' : 'shelves_steel', to, at, t === 2 ? d + 0.45 : d, t === 1 ? { spot: 'shelf' } : {}); if (t === 2) d += 1.1; else for (const [u, y] of [[0.3, 0.64], [0.7, 1.147]]) if ((k * 7 + Math.round(u * 10)) % 3) l.loose(k % 2 ? 'box' : 'crate_fold', b.x0 + (b.x1 - b.x0) * 0.5, b.d0 + (b.d1 - b.d0) * u, y, k, { size: 0.72 });
   }
 }
 const chairs = (l: Lay, name: ThingName, to: To, at: number, from: number, n: number, step: number) => { for (let i = 0; i < n; i++) l.against(name, to, at, from + i * step); };

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 12:38",
+  "updated": "2026-12-31 14:00",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -11,14 +11,14 @@
     ] },
     { "day": "2026-12-31", "name": "Thursday", "about": "Find what is in the way, and fix the worst first.", "items": [
       { "name": "Look for problems, by playing the first day like somebody new", "state": "done" },
-      { "name": "Your game is kept when you close it", "state": "built" },
-      { "name": "14 more houses you can walk into", "state": "built" },
-      { "name": "Shops that show what people grabbed first", "state": "built" },
-      { "name": "Deer that lie the way they fall", "state": "built" },
-      { "name": "The fire station, with a generator on propane", "state": "built" },
-      { "name": "The sawed-off has to be found", "state": "built" },
+      { "name": "Your game is kept when you close it", "state": "done" },
+      { "name": "14 more houses you can walk into", "state": "done" },
+      { "name": "Shops that show what people grabbed first", "state": "done" },
+      { "name": "Deer that lie the way they fall", "state": "done" },
+      { "name": "The fire station, with a generator on propane", "state": "done" },
+      { "name": "The sawed-off has to be found", "state": "done" },
       { "name": "What trips up somebody new, fixed", "state": "now" },
-      { "name": "Boards get weak", "state": "built" },
+      { "name": "Boards get weak", "state": "done" },
       { "name": "The real Concrete: the old bridge as a white arch, the silos, and Main Street", "state": "now" }
     ] },
     { "day": "2027-01-01", "name": "Friday", "about": "Two people, one world.", "items": [
@@ -31,28 +31,28 @@
     { "year": 2027, "picture": "home-at-night", "name": "Your first winter", "goal": "A base game that is fun first, and then a whole winter in it.", "months": [
       { "month": "2027-01", "picture": "main-street-company", "name": "The base game", "goal": "Surviving in Concrete is fun from the first minute, and nothing gets in the way.", "blocks": [
         [
-          { "name": "Your game is kept when you close it", "state": "built" },
-          { "name": "14 more houses you can walk into", "state": "built" },
-          { "name": "Shops that show what people grabbed first", "state": "built" },
-          { "name": "Deer that lie the way they fall", "state": "built" },
-          { "name": "The fire station, with a fire axe behind glass and a generator on propane", "state": "built" },
-          { "name": "The fire station looks like one: a tower, big doors, a fire engine and an ambulance to search", "state": "now" },
-          { "name": "Boards that get weak, and that you mend", "state": "built" },
-          { "name": "The first part of cooking, and two people at one fire", "state": "built" },
-          { "name": "A crafting table, and a table to cut up an animal on", "state": "built" },
-          { "name": "Better hands, guns and knives", "state": "built" },
-          { "name": "The sawed-off has to be found", "state": "built" },
+          { "name": "Your game is kept when you close it", "state": "done" },
+          { "name": "14 more houses you can walk into", "state": "done" },
+          { "name": "Shops that show what people grabbed first", "state": "done" },
+          { "name": "Deer that lie the way they fall", "state": "done" },
+          { "name": "The fire station, with a fire axe behind glass and a generator on propane", "state": "done" },
+          { "name": "The fire station looks like one: a tower, big doors, a fire engine and an ambulance to search", "state": "done" },
+          { "name": "Boards that get weak, and that you mend", "state": "done" },
+          { "name": "The first part of cooking, and two people at one fire", "state": "done" },
+          { "name": "A crafting table, and a table to cut up an animal on", "state": "done" },
+          { "name": "Better hands, guns and knives", "state": "done" },
+          { "name": "The sawed-off has to be found", "state": "done" },
           { "name": "What goes wrong on the first day, fixed: sleeping with two, the kitchen knife and more", "state": "now" },
-          { "name": "No sleep with the dead or a bear around, and they wake you, too", "state": "now" },
+          { "name": "No sleep with the dead or a bear around, and they wake you, too", "state": "done" },
           { "name": "Pick up whatever you put down, or take it apart with a hammer", "state": "now" },
-          { "name": "Your companion listens until you are done, and goes when you close his menu", "state": "next" },
-          { "name": "You see what you can take from a shelf, and an empty one looks empty", "state": "next" },
-          { "name": "Drop anything, anywhere, and swap when your pack is full", "state": "next" },
+          { "name": "Your companion listens until you are done, and goes when you close his menu", "state": "now" },
+          { "name": "You see what you can take from a shelf, and an empty one looks empty", "state": "now" },
+          { "name": "Drop anything, anywhere, and swap when your pack is full", "state": "now" },
           { "name": "Ten slots, 1 to 0, and you put on them what you want", "state": "next" },
           { "name": "A pack page where you dress the person and fill the slots", "state": "next" },
           { "name": "Clothes you can wear, and each one does something", "state": "next" },
           { "name": "Backpacks in four sizes: fill one, toss it in the truck, take the next", "state": "next" },
-          { "name": "More to make at the crafting table, and less in your bare hands", "state": "built" }
+          { "name": "More to make at the crafting table, and less in your bare hands", "state": "done" }
         ],
         [
           { "name": "Real sounds, picked by ear: outside, footsteps, doors and guns", "state": "next" },
@@ -63,24 +63,32 @@
           { "name": "You see yourself climb through a window", "state": "next" },
           { "name": "A bear that looks and moves like a real one", "state": "next" },
           { "name": "New things go in switched off, and get flipped on when they are ready", "state": "next" },
-          { "name": "People who have never seen it play the first day", "state": "next" }
+          { "name": "People who have never seen it play the first day", "state": "next" },
+          { "name": "You hear where a sound comes from, and a room sounds like a room", "state": "now" },
+          { "name": "Several games side by side, with save points, and a save file on your computer", "state": "next" }
         ]
       ] },
       { "month": "2027-02", "picture": "main-street", "name": "The real Concrete", "goal": "Somebody who lives there would know where he is.", "blocks": [
         [
           { "name": "Landmarks from the real town: the cement silos, the arch bridge, a church, the sheriff, and the school over the road", "state": "now" },
+          { "name": "A bigger map, out to the high school, the airfield and the dam", "state": "now" },
           { "name": "A ball field on Main Street, and the football field where everybody waited for help", "state": "next" },
           { "name": "18 years on everything: tall grass, blackberries over the fences, leaves in the doorways", "state": "next" },
+          { "name": "Every trace has its own year: the first week, the first winter, the flood, last fall", "state": "next" },
           { "name": "Broken windows, wires on the road, crooked signs, and cars rusted down to their rims", "state": "next" },
-          { "name": "Roofs that sag, and one building in every street that is gone", "state": "next" },
+          { "name": "Streets of rough old asphalt you can almost feel", "state": "next" },
+          { "name": "Caved-in roofs, and one building in every street that is gone", "state": "next" },
           { "name": "Traces of the people: painted arrows, notices, suitcases on the road, marks on the doors", "state": "next" },
           { "name": "A line of cars that got nowhere, and a school bus in it", "state": "next" },
           { "name": "Houses that show who left last, and how", "state": "next" },
           { "name": "Fridges nobody opened for 18 years, and nothing fresh in them", "state": "next" },
           { "name": "A helicopter that never left, and a house that was never finished", "state": "next" },
+          { "name": "Building sites with piles of lumber, nails and wire that you take from", "state": "next" },
           { "name": "One old station on the radio, still telling people where to go", "state": "later" },
           { "name": "Real highways, rivers and signs, so you find your way by them", "state": "next" },
-          { "name": "A town where people held out for years: the first five houses", "state": "later" }
+          { "name": "A town where people held out for years: the first five houses", "state": "later" },
+          { "name": "The forest from a laser scan of the real one, 18 years taller", "state": "next" },
+          { "name": "Low streets by the river where the water went through, and pushed everything in the houses to one side", "state": "next" }
         ]
       ] },
       { "month": "2027-03", "picture": "home-at-night", "name": "Make any place yours", "goal": "You find a place, clear it out, and live there.", "blocks": [
@@ -88,7 +96,9 @@
           { "name": "Camps outside that become yours", "state": "later" },
           { "name": "Warehouses and shops you can take over", "state": "later" },
           { "name": "Special benches around town: the saw shop, the auto shop, the bakery and the clinic", "state": "later" },
-          { "name": "The first trader, with a barge on the river", "state": "later" }
+          { "name": "The first trader, with a barge on the river", "state": "later" },
+          { "name": "A world you play with a friend is saved, and you can hand it over as a file", "state": "later" },
+          { "name": "A box at home with boards, nails and tarps: as long as it is full, the house holds", "state": "later" }
         ]
       ] },
       { "month": "2027-04", "picture": "side-street", "name": "A free demo", "goal": "Concrete, the first five days, free for everybody.", "blocks": [
@@ -123,7 +133,8 @@
           { "name": "A woodpile, racks and bins that you see fill up", "state": "later" },
           { "name": "Wash off blood and mud: a sink, a tub, the river, or a shower you rig up", "state": "later" },
           { "name": "More things in every room", "state": "later" },
-          { "name": "Old rolls of film, and a darkroom at the school where the town comes back in pictures", "state": "later" }
+          { "name": "Old rolls of film, and a darkroom at the school where the town comes back in pictures", "state": "later" },
+          { "name": "Log in anywhere, and your games are there", "state": "later" }
         ]
       ] },
       { "month": "2027-08", "picture": "campfire", "name": "Something is out there", "goal": "You notice them, and they notice you.", "blocks": [
@@ -131,7 +142,10 @@
           { "name": "A stray dog that warns you", "state": "later" },
           { "name": "Smoke and noise that give you away", "state": "later" },
           { "name": "Bears and cougars, and boxes that keep your food from them", "state": "later" },
-          { "name": "A sprained ankle or a cut hand that slows you for days", "state": "later" }
+          { "name": "A sprained ankle or a cut hand that slows you for days", "state": "later" },
+          { "name": "Elk, coyotes and mornings recorded in real national parks", "state": "later" },
+          { "name": "A breather when you need one, and trouble when it has been quiet too long", "state": "later" },
+          { "name": "An earthquake, when nobody expects one", "state": "later" }
         ]
       ] },
       { "month": "2027-09", "picture": "rain", "name": "Rain and a calendar", "goal": "The weather gets switched on, and the year starts to count.", "blocks": [
@@ -139,7 +153,10 @@
           { "name": "Rain, fog and wet roads", "state": "built" },
           { "name": "Every day has a date, and you start on October 25", "state": "later" },
           { "name": "Weather you can read: the sky, the geese, an old barometer", "state": "later" },
-          { "name": "Rain barrels that fill up, and boards that rot faster", "state": "later" }
+          { "name": "Rain barrels that fill up, and boards that rot faster", "state": "later" },
+          { "name": "The weather Concrete really had, day by day", "state": "later" },
+          { "name": "A river that rises and falls like the real Skagit", "state": "later" },
+          { "name": "A road that is gone one morning, after a week of rain", "state": "later" }
         ]
       ] },
       { "month": "2027-10", "picture": "lamplight", "name": "Getting ready", "goal": "What you put away in the fall decides your winter.", "blocks": [
@@ -163,7 +180,8 @@
         [
           { "name": "The thaw: the winter is over, and you made it", "state": "later" },
           { "name": "The whole winter, played through from easy to hard", "state": "later" },
-          { "name": "Rare surprises: a bear asleep in a shed, a wasp nest, thin ice", "state": "later" }
+          { "name": "Rare surprises: a bear asleep in a shed, a wasp nest, thin ice", "state": "later" },
+          { "name": "Roofs that sag under the snow, and some that give in", "state": "later" }
         ]
       ] }
     ] },
@@ -227,6 +245,8 @@
     ] }
   ],
   "pictures": [
+    {"file": "fire-station", "title": "The fire station", "text": "The last L is holding on by one bolt.", "day": "2026-12-31"},
+    {"file": "ambulance", "title": "It broke down", "text": "The hood is up, a wheel is off, and the stretcher never came back.", "day": "2026-12-31"},
     { "file": "main-street-company", "title": "Company on Main Street", "text": "They heard the first shot.", "day": "2026-12-30" },
     { "file": "main-street", "title": "Main Street", "text": "The tavern, the theatre and the shops. Eighteen years later.", "day": "2026-12-30" },
     { "file": "lamplight", "title": "A house of your own", "text": "Furniture you found, and lamps that burn oil.", "day": "2026-12-30" },
@@ -272,18 +292,18 @@
       { "name": "Menu keys that behave the way you expect", "state": "next" }
     ] },
     { "id": "tables", "name": "Tables and crafting", "part": "vanilla", "about": "Some things you make in your hands. The better ones need a table, and a table needs parts you went out for.", "percent": 60, "worked": "2026-12-31", "state": "next", "items": [
-      { "name": "A plain wood table to cut up an animal on, or any flat surface", "state": "built", "when": "2026-12-31" },
-      { "name": "A crafting table with drawers", "state": "built", "when": "2026-12-31" },
-      { "name": "Part of what you make by hand moves to the table", "state": "built", "when": "2026-12-31" },
-      { "name": "More to make at the crafting table, and less in your bare hands", "state": "built", "when": "2026-12-31" },
+      { "name": "A plain wood table to cut up an animal on, or any flat surface", "state": "done", "when": "2026-12-31", "when": "2026-12-31" },
+      { "name": "A crafting table with drawers", "state": "done", "when": "2026-12-31", "when": "2026-12-31" },
+      { "name": "Part of what you make by hand moves to the table", "state": "done", "when": "2026-12-31", "when": "2026-12-31" },
+      { "name": "More to make at the crafting table, and less in your bare hands", "state": "done", "when": "2026-12-31", "when": "2026-12-31" },
       { "name": "A weapons bench in a gun store, where you put a weapon together", "state": "next" }
     ] },
     { "id": "hands", "name": "Hands, guns and the dead", "part": "vanilla", "about": "How it feels to move, to hold something, to shoot, and how they fall.", "percent": 88, "worked": "2026-12-31", "state": "next", "items": [
       { "name": "Pistol, sawed-off, pump shotgun and hunting rifle", "state": "done", "when": "2026-12-30" },
       { "name": "26 weapon parts to find and put on", "state": "done", "when": "2026-12-30" },
       { "name": "The dead hear you, see you and break in", "state": "done", "when": "2026-12-30" },
-      { "name": "The gun points where you look, and your hands are out of the way when you run", "state": "built", "when": "2026-12-31" },
-      { "name": "A better grip on knives and the hatchet, and more moves with a knife", "state": "built", "when": "2026-12-31" },
+      { "name": "The gun points where you look, and your hands are out of the way when you run", "state": "done", "when": "2026-12-31", "when": "2026-12-31" },
+      { "name": "A better grip on knives and the hatchet, and more moves with a knife", "state": "done", "when": "2026-12-31", "when": "2026-12-31" },
       { "name": "The dead fall like people and not like dolls", "state": "next" }
     ] },
     { "id": "truck", "name": "The truck and other cars", "part": "vanilla", "about": "One truck at first, and you have to earn it.", "percent": 72, "worked": "2026-12-30", "state": "next", "items": [
@@ -334,7 +354,7 @@
     ] },
     { "id": "seasons", "name": "Seasons, and your first winter", "part": "after", "about": "The year itself is the challenge. You start in the fall, and the first big goal is to get through the winter.", "percent": 3, "worked": "2026-12-31", "state": "later", "items": [
       { "name": "The plan: when the game starts, how long the days are, and when it snows", "state": "done", "when": "2026-12-31" },
-      { "name": "Rain and wet streets, a first version to try", "state": "built", "when": "2026-12-31" },
+      { "name": "Rain and wet streets, a first version to try", "state": "done", "when": "2026-12-31", "when": "2026-12-31" },
       { "name": "A calendar, and a start on October 25", "state": "next" },
       { "name": "Cold, wet clothes and a drying rack", "state": "later" },
       { "name": "Stores you can see: a woodpile, racks, a root cellar", "state": "later" },
@@ -348,11 +368,11 @@
     ] },
     { "id": "cooking", "name": "Cooking DLC", "part": "dlc", "about": "Our name for it, not something you pay for. The work comes before the fire: cut, grind, crush and mix, and then watch it turn brown. The first part is meant to get it to about a quarter.", "percent": 25, "worked": "2026-12-31", "state": "later", "items": [
       { "name": "Cooking on a campfire, a wood stove or a fire barrel", "state": "done", "when": "2026-12-30" },
-      { "name": "Venison patties, from the deer to the grate", "state": "built", "when": "2026-12-31" },
-      { "name": "Four places round the fire, like a stove", "state": "built", "when": "2026-12-31" },
-      { "name": "Food you can watch: raw, cooking, brown, burnt", "state": "built", "when": "2026-12-31" },
-      { "name": "Soups and stews that look like soup, and a pot that stays at your camp", "state": "built", "when": "2026-12-31" },
-      { "name": "Skewers, flatbread and a burger", "state": "built", "when": "2026-12-31" },
+      { "name": "Venison patties, from the deer to the grate", "state": "done", "when": "2026-12-31", "when": "2026-12-31" },
+      { "name": "Four places round the fire, like a stove", "state": "done", "when": "2026-12-31", "when": "2026-12-31" },
+      { "name": "Food you can watch: raw, cooking, brown, burnt", "state": "done", "when": "2026-12-31", "when": "2026-12-31" },
+      { "name": "Soups and stews that look like soup, and a pot that stays at your camp", "state": "done", "when": "2026-12-31", "when": "2026-12-31" },
+      { "name": "Skewers, flatbread and a burger", "state": "done", "when": "2026-12-31", "when": "2026-12-31" },
       { "name": "Butchering: different cuts from each animal", "state": "next" },
       { "name": "A drying rack and a smoker", "state": "later" },
       { "name": "Kitchens in houses that work again", "state": "later" }
