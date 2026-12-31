@@ -47,6 +47,10 @@ Checked against the ground in the game: with the water at **8.5 m**, 44 of the 2
   1. **Nobody came back:** the pile as the water left it
   2. **A way was cleared:** a path through the mud to the stairs or the back door, a heap of mud outside below the window, a shovel against the wall, the good things gone. Most houses.
   3. **Somebody tried to stay:** one room swept and set up again with what still worked, and the rest shut off
+- **Yes (Chris, 1:34 PM), suggested by Claude on the phone:**
+  - A dried, cracked layer of mud on the floors, and it keeps footprints: yours, your companion's, and those of the dead. So a flooded house tells you whether something has been in there since.
+  - The boards are warped and creak louder, so sneaking is harder down there
+  - Doors are swollen shut. Put your shoulder to them, which is loud, or go in through a window.
 - **None of the 44 can be walked into today** (checked: the 38 buildings that open all stand higher). So this needs a few of them opened: five to begin with, at least one of each kind. They use the house plans that exist, with the furniture moved by rule and not by hand, so that any house can be a flooded one.
 - **In the right spots, a few big things:** a boat in a tree, cars pushed into a heap against something that held, a shed that sits across the road, driftwood on the upstream side of whatever stands.
 - **It is about ten years old in the game.** So there is moss on it, and grass has grown through the sand.
