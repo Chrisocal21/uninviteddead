@@ -8,6 +8,7 @@ import { clockText } from '../life/needs';
 import { HEROES, WHO, type Who } from '../friend/duo';
 import { SORTS, SORT_IDS, type Sort } from '../loot/sort';
 import type { Thumbs } from '../hud/thumbs';
+import { openAt } from './fog';
 import type { MapModel } from './model';
 import { ALL, AREAS, BUILT, glide, kept, over, slid, type View } from './region';
 import { about } from './rules';
@@ -19,14 +20,14 @@ export const again = (root: HTMLElement, fill: () => void) => { const at = [...r
 
 /** `far`: a place name, written without a dot. */
 export type Mark = { x: number; y: number; z: number; what: 'bag' | 'friend' | 'truck' | 'bed' | 'home' | 'place'; name: string };
-export type MapNow = { you: { x: number; y: number; z: number; yaw: number }; marks: Mark[]; /** What zooms on a controller, if that is in your hands. */ pad: string };
+export type MapNow = { you: { x: number; y: number; z: number; yaw: number }; marks: Mark[]; /** What is open and what is still dark (`fog.ts`). */ open: Uint8Array; /** What zooms on a controller, if that is in your hands. */ pad: string };
 const COLORS: Record<Mark['what'], string> = { bag: '#e8c64a', friend: '#f1ede4', truck: '#7fb0cf', bed: '#d3b66a', home: '#e08a5c', place: '#f1ede4' };
 /** The whole territory in 3D, with what is on it written over the top. `model` is made the first time it opens. `ends`: where a road leaves the land you can walk. */
 export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapModel>, ends_: [number, number][], look: () => MapNow, spot: { name: string; x: number; z: number } = { name: 'Concrete', x: 0, z: 0 }) {
   // what the game calls the middle is somewhere else on the big map
-  const ends = ends_.map(([x, z]): [number, number] => [x + spot.x, z + spot.z]), look_ = (): MapNow => { const n = look(); return { you: { ...n.you, x: n.you.x + spot.x, z: n.you.z + spot.z }, pad: n.pad, marks: n.marks.map((m) => ({ ...m, x: m.x + spot.x, z: m.z + spot.z })) }; };
+  const ends = ends_.map(([x, z]): [number, number] => [x + spot.x, z + spot.z]), look_ = (): MapNow => { const n = look(); return { you: { ...n.you, x: n.you.x + spot.x, z: n.you.z + spot.z }, pad: n.pad, open: n.open, marks: n.marks.map((m) => ({ ...m, x: m.x + spot.x, z: m.z + spot.z })) }; };
   const box = make('div', root, '', 'chart'), canvas = make('canvas', box), key = make('aside', root), g = canvas.getContext('2d')!, still = matchMedia('(prefers-reduced-motion: reduce)'), HALF = BUILT / 2;
-  let model: MapModel | null = null, asked = false, now: MapNow | null = null, w = 0, h = 0, dpr = 1, area = -1, at: View = { x: 0, z: 0, far: 2300, yaw: 0, pitch: 0.7 }, to = at, taken: [number, number, number, number][] = [], lying: typeof taken = [], em = 16;
+  let covered: Uint8Array | null = null, model: MapModel | null = null, asked = false, now: MapNow | null = null, w = 0, h = 0, dpr = 1, area = -1, at: View = { x: 0, z: 0, far: 2300, yaw: 0, pitch: 0.7 }, to = at, taken: [number, number, number, number][] = [], lying: typeof taken = [], em = 16;
   const place = (x: number, z: number, up = 0) => { const p = model!.spot(x, z, up); return p && { x: p.x * w, y: p.y * h }; };
   /** Words with a dark edge, unless something more important is written there already. */
   const word = (t: string, x: number, y: number, font: string, side: 'center' | 'left' = 'center') => {
@@ -46,7 +47,7 @@ export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapMod
   };
   const SERIF = '"IM Fell Double Pica", Georgia, serif', SANS = '"Roboto Condensed", "Arial Narrow", Arial, sans-serif';
   const over_ = () => {
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); if (!now || !model) return; g.textBaseline = 'middle'; g.lineJoin = 'round'; lying = panels(); taken = [...lying]; const { you } = now, close = at.far < 9000;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); if (!now || !model) return; g.textBaseline = 'middle'; g.lineJoin = 'round'; lying = panels(); taken = [...lying]; const { you, open } = now, close = at.far < 9000, shut = ends.filter(([x, z]) => openAt(open, x, z) > 0.4);
     // the land you can walk
     for (const o of Object.values(TOWNS)) { const edge: [number, number][] = []; for (const [a, b, c, d] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) for (let i = 0; i < 12; i++) edge.push([o.x + (a + ((c - a) * i) / 12) * HALF, o.z + (b + ((d - b) * i) / 12) * HALF]);
     line(edge.map(([x, z]) => place(x, z))); g.lineWidth = 2.5; g.strokeStyle = close ? '#f1ede480' : '#fff'; g.stroke(); }
@@ -57,12 +58,12 @@ export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapMod
     const p = place(you.x, you.z), q = place(you.x - Math.sin(you.yaw) * at.far * 0.02, you.z - Math.cos(you.yaw) * at.far * 0.02), r = em * (close ? 0.9 : 0.75);
     if (p) taken.push([p.x - r, p.y - r, p.x + r, p.y + r]);
     if (close) {
-      for (const [x, z] of ends) closed(x, z, em * 0.8);
+      for (const [x, z] of shut) closed(x, z, em * 0.8);
       for (const m of now.marks) {
         const p = place(m.x, m.z, m.what === 'place' ? 14 : 1); if (!p) continue; if (m.what === 'place') { word(m.name, p.x, p.y - em, `400 ${em * 1.15}px ${SERIF}`); continue; }
         g.beginPath(); g.arc(p.x, p.y, em * 0.42, 0, 7); g.fillStyle = COLORS[m.what]; g.fill(); g.lineWidth = 2; g.strokeStyle = '#0a0e11'; g.stroke(); word(m.name, p.x + em * (m.what === 'home' ? 1.1 : 0.75), p.y, `500 ${em * 0.95}px ${SANS}`, 'left');
       }
-      for (const [x, z] of ends) { const p = place(x, z); if (p) word('Road closed', p.x, p.y + em * 0.8, `500 ${em * 0.85}px ${SANS}`); }
+      for (const [x, z] of shut) { const p = place(x, z); if (p) word('Road closed', p.x, p.y + em * 0.8, `500 ${em * 0.85}px ${SANS}`); }
     } else {
       if (p) word(spot.name, p.x, p.y - em * 1.5, `600 ${em * 1.1}px ${SANS}`); const home = place(0, 0); if (home && spot.name !== 'Concrete') word('Concrete', home.x, home.y, `400 ${em * 1.2}px ${SERIF}`);
       for (const i of [area, ...AREAS.keys()]) { const a = AREAS[i]; if (!a || !i || a.name === spot.name) continue; const p = place(a.x, a.z); if (p) word(a.name, p.x, p.y, `400 ${em * (a.later ? 1 : 1.2)}px ${SERIF}`); }
@@ -84,7 +85,7 @@ export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapMod
     make('p', key, area < 0 ? 'The territory' : AREAS[area].name, 'where'); make('p', key, area < 0 ? 'Concrete and Rockport are open. The roads to everywhere else are closed for now.' : `${AREAS[area].what} ${AREAS[area].open ?? (area ? 'Road closed.' : '')}`, 'more');
     press(key, 'See all of it', () => { area = -1; go(ALL); side_(); }).className = 'wide'; press(key, 'Find me', me);
     const row = make('div', key, '', 'pair'); press(row, 'In', () => zoom(1.6)); press(row, 'Out', () => zoom(1 / 1.6)); press(row, 'Turn left', () => turn(-0.4, 0)); press(row, 'Turn right', () => turn(0.4, 0));
-    make('p', key, now?.pad ? `Right stick to move, ${now.pad} to zoom` : 'Drag to move, right-drag to turn and tilt, wheel to zoom', 'how');
+    make('p', key, now?.pad ? `Right stick to move, ${now.pad} to zoom` : 'Drag to move, right-drag to turn and tilt, wheel to zoom', 'how'); make('p', key, 'Dark: you have not been there yet.', 'how');
     for (const later of [false, true]) { make('h4', key, later ? 'Further off' : 'Along the valley'); AREAS.forEach((a, i) => { if (!!a.later !== later) return; const b = press(key, a.name, () => pick(i)); b.className = i === area ? 'area on' : 'area'; b.setAttribute('aria-pressed', String(i === area)); }); }
     const list = make('ul', key); make('li', list, 'You', 'you'); make('li', list, 'Road closed', 'shut'); for (const m of now!.marks) if (m.what !== 'place') { const li = make('li', list, m.name); li.style.setProperty('--dot', COLORS[m.what]); }
   });
@@ -94,7 +95,7 @@ export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapMod
     zoom, pan, /** Once the game is up, a little at a time, so it is there when you open it. */ ready: fetch_,
     show() { const fresh = !now; now = look_(); if (fresh) { at = to = kept({ ...to, x: now.you.x, z: now.you.z }); } side_(); void fetch_(); },
     /** Draws it in place of the game while its tab is open. False: it is not open. */
-    draw(dt: number) { if (!model || !now || !w || !h || !canvas.getClientRects().length) return false; at = still.matches ? to : glide(at, to, 1 - Math.exp(-dt * 7)); model.render(at, area > 0 ? AREAS[area] : null, w, h); over_(); return true; },
+    draw(dt: number) { if (!model || !now || !w || !h || !canvas.getClientRects().length) return false; at = still.matches ? to : glide(at, to, 1 - Math.exp(-dt * 7)); if (covered !== now.open) model.cover((covered = now.open)); model.render(at, area > 0 ? AREAS[area] : null, w, h); over_(); return true; },
   };
 }
 
