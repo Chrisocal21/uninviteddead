@@ -4,8 +4,8 @@ import { moonPhase } from '../land/world/clock';
 
 /** Percent in it on the first day. */
 export const FIRST = 62;
-/** Percent a minute (a game hour) with the screen on, and with the camera up; and what one photo costs. In your pocket it costs nothing. */
-export const USES = { off: 0, screen: 4, camera: 8 } as const, SHOT = 0.5;
+/** Percent a minute (a game hour) in your pocket, with the screen on, and with the camera up; and what one photo costs. Chris (Dec 30, 2026): it has to run out, so you need power. Full, it lasts about four days in your pocket. */
+export const USES = { off: 1, screen: 4, camera: 8 } as const, SHOT = 0.5;
 /** Percent a minute on a charger: in a truck with the engine on, or this near a running generator (m). */
 export const CHARGES = 30, NEAR = 3;
 /** From here on it warns you. */
