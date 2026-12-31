@@ -288,7 +288,7 @@ How it could work, suggested by Claude:
 
 - **Chris, about one of two players keeping watch:** "I don't know if when two people are playing, I don't think that's the way." So nobody has to sit awake.
 - **The rule instead:** "If players are trying to sleep, they can't go to sleep if there's zombies around. And if they are sleeping, they wake up if zombies appear around. Or if animals appear as well."
-- Suggested by Claude: only the animals that can hurt you, a bear, a boar and later a cougar. A deer by the house lets you sleep. And you hear what woke you before you see it.
+- Yes (11:03 AM): only the animals that can hurt you count, a bear, a boar and later a cougar. A deer by the house lets you sleep. And you hear what woke you before you see it.
 - **Basket: January,** with the first-day fixes. It is a small piece.
 - **Today, checked in the code:** with the dead close by you cannot lie down ("You cannot rest with the dead so close"), and at night they can wake you, more often the more is open. **Animals do neither.** Since this morning two players go to bed together, and the night passes for both. **Then nothing wakes them at all,** whatever is outside (`pair || !startled()` in `main.ts`). That is the first thing to fix.
 
