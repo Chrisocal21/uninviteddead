@@ -8,7 +8,7 @@
 
 | Basket | What goes in |
 |---|---|
-| **2027: your first winter** | Whatever you meet in Concrete, early in the game, or need to live through the first winter. It is part of the vanilla game. |
+| **2027: the base game, then your first winter** | Whatever you meet in Concrete, early in the game. It is part of the base game. From September on, what the first winter needs. |
 | **2028: up the valley** | What needs another town, other people, or making a thing that you used to find |
 | **2029: the whole valley** | The rest of the map, the DLCs, the late game, and the end |
 | **Private notes** | Story. Never in the repo, never on the page |
@@ -24,24 +24,25 @@
 
 | 2027 | What it is about | At the end of it |
 |---|---|---|
-| January | Ready for other people | Somebody who has never seen it gets through the first day. |
-| February | Weather and dark nights | The sky decides what you do today. |
+| January | The base game | Surviving in Concrete is fun from the first minute, and nothing gets in the way. |
+| February | Make any place yours | You find a place, clear it out, and live there. |
 | March | A free demo | Concrete, the first five days, free for everybody. |
-| April | A home of your own | A cold, dusty house turns into yours. |
-| May | Grow it and catch it | You eat what you planted, caught and picked. |
-| June | Stores for the winter | What you put away in the fall decides your winter. |
-| July | Roads you open | You open up the land around Concrete, one road at a time. |
+| April | Roads you open | You open up the land around Concrete, one road at a time. |
+| May | On wheels | A way to get around when gas is short. |
+| June | Grow it and catch it | You eat what you planted, caught and picked. |
+| July | A home of your own | You can see how long you have lived there. |
 | August | Something is out there | You notice them, and they notice you. |
-| September | The first snow | You come out of a house, and it is snowing. |
-| October | The whole winter | On October 25, the day the game starts on, you can play all of it. |
-| November | Things you meet once | Rare enough that you tell somebody about it. |
-| December | What people asked for | A month for the players, before the next town. |
+| September | Rain and a calendar | The weather gets switched on, and the year starts to count. |
+| October | Getting ready | What you put away in the fall decides your winter. |
+| November | The first snow | You come out of a house, and it is snowing. |
+| December | The whole winter | You live through it, while it is winter outside your window, too. |
 
-**What the order is built on**
+**What the order is built on** (Chris, Dec 31, 10:40 AM: the base game first, see [DECISIONS.md](DECISIONS.md))
 
-- **First a game that somebody new can play.** Then a calendar and weather, because nearly everything else asks for them.
-- **Home, food and stores come before snow,** so nobody is caught by it unprepared.
-- **The first snow is in September,** so there is time to try it before October 25. That is the day the game starts on, and the day the whole winter should be live.
+- **January is only the base game:** what is built already goes live, then crafting, sounds, and taking over a place. Nothing new is started for weather, seasons or world events.
+- **A new part goes in switched off** when it is not part of the base game yet. One switch each, off for everybody, on for whoever tests it. The page "Try things out" in the mod menu is the first of these ([TRY_OUT.md](TRY_OUT.md)), and the rain is in there. A switch that is off costs nothing: it loads nothing, saves nothing and changes nothing for somebody else in the same world.
+- **From spring on, more to do in the base game:** roads, bikes, a garden, a home of your own, animals.
+- **In the fall the year gets switched on:** rain and the calendar in September, stores in October, snow in November, the whole winter in December. Food and stores come before snow, so nobody is caught by it unprepared.
 - **2028:** Rockport first, with everything that works in Concrete by then. Each town has something no other town has.
 - **2029:** the parts that go deep, and the end.
 

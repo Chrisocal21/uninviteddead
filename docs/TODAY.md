@@ -10,7 +10,7 @@
 > - **11:15 AM:** merge the lanes that are finished. All tests, the type check and the build, once, for all of it together.
 > - **11:25 AM:** push `day/dec-31` **and every lane**, half done ones too, each with a line in its last commit about what is missing. Then the short list and the pictures.
 > - **What matters most until then:** the fire station with the glass case, the sawed-off, boards that get weak, and the worst of FOUND.md: sleeping with two players (1), the kitchen knife (3), the campfire on steep ground (6).
-> - **Not today any more:** the trader. She is in the second half of January now.
+> - **Not today any more:** the trader. She is in February now, because Chris wants the base game first (10:40 AM): what is there has to work, then crafting, sounds and taking over a place ([ROADMAP.md](ROADMAP.md)). Keep what lane 2 has on its branch, nothing is lost.
 > - The chat goes on by itself after 11:30, from what was pushed.
 > - **Leave `game/src/roadmap/` alone until then.** The page goes by months now, and the chat ticks the boxes. When it is in the way of a merge, take the version of `day/dec-31`.
 > - **Do not push to `main`.** Vercel is full for now (100 in 24 hours), see [RULES.md](RULES.md).

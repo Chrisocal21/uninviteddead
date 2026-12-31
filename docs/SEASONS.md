@@ -1,5 +1,7 @@
 # Seasons: The First Winter
 
+> **Waits until September 2027** (Chris, Dec 31, 10:40 AM: the base game first). Nothing here is started before that. What is built already, the rain, stays switched off. See [ROADMAP.md](ROADMAP.md).
+
 *Part 10, Inbox, of the plan. The map of all parts is in [MASTER.md](../MASTER.md). It belongs together with [NIGHT_IDEAS.md](NIGHT_IDEAS.md), [WEATHER.md](WEATHER.md) and [POWER_AND_WATER.md](POWER_AND_WATER.md).*
 
 **From the call on Dec 31, 2026, 8:15 to 8:50 AM. None of it is built, and none of it is for today.** "Yes" means Claude suggested it on the phone and Chris said yes. There is no story in this file.

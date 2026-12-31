@@ -19,7 +19,8 @@ const drawer = (into: Element, name: string) => { const d = make('details', into
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date()), days = coming(road.plan, today);
 $('.when').textContent = dayText(road.updated); $('.aim b').textContent = days[0].items.find((i) => i.state === 'now')?.name ?? days[0].items.find((i) => i.state === 'next')?.name ?? days[0].name; $('.aim span').textContent = 'Being worked on right now';
 const vital = (name: string, k: number) => { const d = make('div', $('#state dl')); d.style.setProperty('--k', `${k}%`); make('dt', d, name); make('dd', d, `${k}%`); };
-vital('The game', wholeWay(road)); for (const [id, name] of [['concrete', 'Concrete'], ['together', 'Two players'], ['seasons', 'First winter']]) { const s = road.stretches.find((q) => q.id === id); if (s) vital(name, s.percent); }
+/** The base game, and the three parts of it that need the most (Chris, Dec 31, 2026). */
+vital('The base game', wholeWay(road)); for (const [id, name] of [['takeover', 'Your place'], ['tables', 'Crafting'], ['sound', 'Real sounds']]) { const s = road.stretches.find((q) => q.id === id); if (s) vital(name, s.percent); }
 
 for (const y of road.years) {
   const box = make('div', $('#road'), '', 'card'), img = make('img', box); img.alt = ''; img.width = 720; img.height = 405; img.src = `/assets/roadmap/${y.picture}-small.webp`; make('b', box, String(y.year)); make('h2', box, y.name); make('p', box, y.goal); { const [n, of] = ticked(allOf(y)), d = make('div', box, '', 'far'); d.style.setProperty('--k', `${(100 * n) / of}%`); make('span', d, `${n} of ${of} ticked`); }
