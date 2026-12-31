@@ -176,7 +176,7 @@ They reach the generator and stop it. Then:
 - Broken walls stay broken until you fix them. **What was in a broken chest is on the floor, not gone.**
 - The next Open House is the same size, not bigger. Surviving without clearing also keeps the same tier; only a successful clear advances it.
 
-If you go down, you wake up in your bed and your bag is where you fell. Nothing is lost for good.
+If you go down, you wake up in your bed and your bag is where you fell. With a friend in the game you lie there for 45 seconds first, and they can help you up. Nothing is lost for good.
 
 ## Traps
 

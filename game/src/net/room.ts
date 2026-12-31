@@ -4,6 +4,7 @@
  */
 import { Track, type Aboard, type Going } from '../car/aboard';
 import { other, type Who } from '../friend/duo';
+import type { Aid, Hurt } from '../life/aid';
 import type { Pt } from '../land/valley/types';
 import type { PlayerState } from '../player/state';
 import { BEHIND, EVERY, Playback } from '../player/wire';
@@ -18,7 +19,7 @@ export const IDLE = 0.5, STALE = 0.8;
 /** Clocks further apart than this are put right (game hours). */
 export const APART = 0.03;
 /** `closed`: whoever opened the room left it, and said so. Somebody who only fell silent has `left`: their line may come back. */
-export type Heard = 'came' | 'left' | 'closed' | 'full' | 'swap' | 'older' | { shot: PlayerState['gun'] } | { /** Something happened to one of the dead. */ dead: DeadMsg } | { /** To a door, a window or its boards. */ ways: WayNow[] } | { /** They looked through these, and left so much. */ left: Left[] } | { /** They took these from the land, or took them apart. */ took: Took[] } | { /** What they built or put down, or took away. */ set: Set_[] };
+export type Heard = 'came' | 'left' | 'closed' | 'full' | 'swap' | 'older' | { shot: PlayerState['gun'] } | { /** They did something for you. */ aid: Aid } | { /** Something happened to one of the dead. */ dead: DeadMsg } | { /** To a door, a window or its boards. */ ways: WayNow[] } | { /** They looked through these, and left so much. */ left: Left[] } | { /** They took these from the land, or took them apart. */ took: Took[] } | { /** What they built or put down, or took away. */ set: Set_[] };
 /** Tells how the town is by now, so it still counts when your page has only just loaded. */
 export const lasting = (h: Heard) => typeof h === 'object' && ('ways' in h || 'left' in h || 'took' in h || 'set' in h || ('dead' in h && h.dead.t === 'lain'));
 /** Closer than this to each other (m), both give way. */
@@ -45,6 +46,7 @@ export class Room {
   hear(raw: unknown, now: number, hours: number | null = null, out: Msg[] = []): Heard[] {
     const m = read(raw), news: Heard[] = []; if (!m || m.id === this.id) return news;
     if (m.t === 'bye') { this.known.delete(m.id); if (this.peer?.id === m.id) { news.push(this.first ? 'left' : 'closed'); this.peer = null; } this.count(news, now); return news; }
+    if (m.t === 'aid') { if (this.peer?.id === m.id) news.push({ aid: m.aid }); return news; }
     if (m.t === 'hit' || m.t === 'lain') { if (this.peer?.id === m.id) news.push({ dead: m }); return news; }
     if (m.t === 'way' || m.t === 'loot' || m.t === 'took' || m.t === 'set') { if (this.peer?.id === m.id) news.push(m.t === 'way' ? { ways: m.w } : m.t === 'loot' ? { left: m.l } : m.t === 'took' ? { took: m.k } : { set: m.k }); return news; }
     if (m.t === 'dead' || m.t === 'bite') { const p = this.peer; if (!p || p.id !== m.id || this.first) return news; if (m.t === 'bite') p.bites.push(m); else { p.crowd.push(m); p.told = now; } return news; }
@@ -66,11 +68,11 @@ export class Room {
   }
   private hi(hours: number | null, ask = false): Hi { return { t: 'hi', v: VERSION, id: this.id, born: this.born, who: this.who, hours, ask }; }
   /** Every frame: what is due to be sent. `me`: null until you are in the game. `hours`: null until your clock runs. */
-  tick(now: number, me: PlayerState | null, hours: number | null, ride: Aboard | null = null, rest = false): { out: Msg[]; news: Heard[] } {
+  tick(now: number, me: PlayerState | null, hours: number | null, ride: Aboard | null = null, rest = false, hurt: Hurt | null = null): { out: Msg[]; news: Heard[] } {
     const out: Msg[] = [], news: Heard[] = [];
     if (this.peer && now - this.peer.last > QUIET) this.known.delete(this.peer.id); this.count(news, now); if (this.full) return { out, news };
     if (now - this.said >= BEAT) { out.push(this.hi(hours, this.said === -Infinity)); this.said = now; }
-    if (me && this.peer && now - this.sent >= this.every * 0.98) { const m = told(this.id, now, me, ride, rest) as Extract<Msg, { t: 'me' }>, same = JSON.stringify([m.p, m.more]); if (same !== this.was || now - this.sent >= IDLE) { out.push(m); this.sent = now; this.was = same; } }
+    if (me && this.peer && now - this.sent >= this.every * 0.98) { const m = told(this.id, now, me, ride, rest, hurt) as Extract<Msg, { t: 'me' }>, same = JSON.stringify([m.p, m.more]); if (same !== this.was || now - this.sent >= IDLE) { out.push(m); this.sent = now; this.was = same; } }
     return { out, news };
   }
   /** The dead as the first one tells of them, or null: then this computer thinks for them itself. */

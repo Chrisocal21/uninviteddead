@@ -1,6 +1,7 @@
 /** Playing together, as the game sees it: one of these for the page, or none when you play alone. */
 import type { Aboard } from '../car/aboard';
 import type { Who } from '../friend/duo';
+import type { Aid, Hurt } from '../life/aid';
 import type { PlayerState } from '../player/state';
 import { linkFor, pair, type Link } from './link';
 import type { Room as Place } from './address';
@@ -29,11 +30,11 @@ export class Together {
   frame(ms: number) { this.drawn = ms / 1000; }
   private get time() { const now = this.now(); return now - this.drawn < 0.5 ? this.drawn : now; }
   private say(all: readonly Msg[]) { for (const m of all) this.link.send(write(m)); }
-  private tick(me: PlayerState | null, hours: number | null, ride: Aboard | null = null, rest = false) { const { out, news } = this.room.tick(this.time, me, hours, ride, rest); this.news.push(...news); this.say(out); }
+  private tick(me: PlayerState | null, hours: number | null, ride: Aboard | null = null, rest = false, hurt: Hurt | null = null) { const { out, news } = this.room.tick(this.time, me, hours, ride, rest, hurt); this.news.push(...news); this.say(out); }
   /** Resolves once you know who is there, and so who you are. */
   async settle(): Promise<Who> { const till = this.now() + LISTENS[this.place.by]; this.tick(null, null); while (this.now() < till && !this.room.peer) await new Promise((go) => setTimeout(go, 60)); await new Promise((go) => setTimeout(go, 60)); this.news = this.news.filter(lasting); return this.room.who; }
   /** Each frame. What happened since the last one. */
-  update(me: PlayerState | null, hours: number | null, ride: Aboard | null, rest = false): Heard[] { this.ran = this.now(); this.hours = hours; this.tick(me, hours, ride, rest); if (this.room.peer) this.say(this.line.due(this.ran)); return this.news.splice(0); }
+  update(me: PlayerState | null, hours: number | null, ride: Aboard | null, rest = false, hurt: Hurt | null = null): Heard[] { this.ran = this.now(); this.hours = hours; this.tick(me, hours, ride, rest, hurt); if (this.room.peer) this.say(this.line.due(this.ran)); return this.news.splice(0); }
   get why() { return this.room.full ? 'Two are playing here already' : this.link.why(); }
   theirs() { return this.room.at(this.time); }
   /** The truck they are in. */
@@ -42,6 +43,8 @@ export class Together {
   tell(m: Omit<Extract<DeadMsg, { t: 'hit' }>, 'id'> | Omit<Extract<DeadMsg, { t: 'lain' }>, 'id'>) { if (!this.room.peer) return; const all = [{ ...m, id: this.room.id } as DeadMsg]; if (m.t === 'hit') this.say(all); else this.line.add(all); }
   /** One of the dead bit the other one just now. */
   bite(i: number, g: number) { if (this.room.peer) this.say([{ t: 'bite', id: this.room.id, at: this.time, i, g }]); }
+  /** You did something for them. */
+  aid(aid: Aid) { if (this.room.peer) this.say([{ t: 'aid', id: this.room.id, aid }]); }
   /** Doors, windows and boards that changed here. */
   ways(all: readonly WayNow[]) { this.line.add(wayMsgs(this.room.id, all)); }
   /** Places that were looked through here, and what is left in them. */

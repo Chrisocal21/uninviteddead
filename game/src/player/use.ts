@@ -23,14 +23,19 @@ export class Use {
   get now(): { what: Using; k: number } | null { return this.what && { what: this.what, k: Math.min(1, this.t / this.long) }; }
   /** What the free hand is doing, and 0 to 1 through that. */
   get deed(): { how: Deed; k: number; item?: ItemId } | null {
-    if (this.what === 'search' && this.how) return { how: this.how, k: Math.min(1, this.t / doing(this.how).long), ...(this.item ? { item: this.item } : {}) };
+    if (this.what === 'search' && this.how) return { how: this.how, k: this.reached(this.how), ...(this.item ? { item: this.item } : {}) };
     return this.after && { how: this.after.how, k: Math.min(1, this.after.t / doing(this.after.how).long), ...(this.after.item ? { item: this.after.item } : {}) };
+  }
+  /** How far through the deed the hand is. Something that takes longer than the hand does: it gets hold of it, and holds on. */
+  private reached(how: Deed): number {
+    const { long, does } = doing(how), k = Math.min(1, this.t / long), got = does * 0.65; if (this.long <= long * (does || 1) + 1e-6 || k < got) return k;
+    return got + (does - got) * Math.min(1, (this.t - got * long) / (this.long - got * long));
   }
   /** What was just finished, or null. */
   update(dt: number): Using | null {
     if (this.after && (this.after.t += dt) >= doing(this.after.how).long) this.after = null;
     if (!this.what || (this.t += dt) < this.long) return null;
-    const done = this.what; this.what = null; if (done === 'search' && this.how) this.after = { how: this.how, t: this.t, ...(this.item ? { item: this.item } : {}) };
+    const done = this.what; this.what = null; if (done === 'search' && this.how) this.after = { how: this.how, t: Math.min(this.t, this.long, doing(this.how).long * (doing(this.how).does || 1)), ...(this.item ? { item: this.item } : {}) };
     return done;
   }
 }
