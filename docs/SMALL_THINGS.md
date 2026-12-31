@@ -13,6 +13,18 @@
 - Clean version first, the years on top (`age.ts`)
 - Many of the things are in the repo already: `potted_plant`, `planter_low`, `planter_tall`, `garden_gnome`, `chair_garden`, `trash_can`, `newspapers`, `flag`, `rv`, `camper_trailer`, `fish_trap`, `tent`
 
+## The fort in the dirt hills (Chris, 2:15 PM: "I had a fort in the dirt hills." And: "we can potentially do it up in the hills")
+
+Both at once: **up in the hills north of town, where the quarry left its piles of dirt.** Kids from town dug a fort into one of them.
+
+- **2019:** a hole in the side of the pile, a sheet of plywood as a roof with dirt on top, a tarp for a door, crates to sit on, a jump for bikes in front of it
+- **Today you walk right past it.** Bare dirt is where alders sprout ([CALENDAR_OF_18_YEARS.md](CALENDAR_OF_18_YEARS.md)), so the dirt hills are the thickest young woods anywhere around, all in rows along the old bike tracks. The plywood sags, moss on top. What gives it away: a straight edge where nothing should be straight, and a bicycle bell on a nail.
+- **Inside it is dry.** So everything made of paper is still there ([TIME_LAPSE.md](TIME_LAPSE.md)): a map of town drawn by hand with **their** names for the places, the rules of the club, a tin with what was worth something: marbles, a pocket knife, a flashlight, a key.
+- **What it is good for:** the opening is so low that you have to crawl. The dead do not fit through. **The first safe place you can find instead of build,** for one night, without a fire. And the map marks two shortcuts and a hiding place in town that no other map has.
+- Nobody died here. They grew up or they got away. It is the one place in the game that is only about something good.
+
+Hinted at in town: a drawing of the fort on a fridge, a bicycle with dirt from up there on it.
+
 ## In front of the house
 
 1. **The pot and the tree** (Chris). The little tree on the porch steps went through the bottom of its pot and into the ground. The pot is split and still sits around the trunk like a collar. The tree is higher than the porch, and the porch roof gave way to it.

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 14:25",
+  "updated": "2026-12-31 14:30",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -74,6 +74,7 @@
           { "name": "A bigger map, out to the high school, the airfield and the dam", "state": "now" },
           { "name": "An airfield with hangars, an RV park, a school garden gone wild, and the ruins of a cement plant", "state": "next" },
           { "name": "Small things in every yard: a pot whose little tree is higher than the porch now", "state": "next" },
+          { "name": "A fort some kids once dug into the dirt hills above town", "state": "next" },
           { "name": "A time lapse of the town, one picture for every year from 2019 to 2037", "state": "next" },
           { "name": "A ball field on Main Street, and the football field where everybody waited for help", "state": "next" },
           { "name": "18 years on everything: tall grass, blackberries over the fences, leaves in the doorways", "state": "next" },
