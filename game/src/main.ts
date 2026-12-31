@@ -674,14 +674,14 @@ async function main() {
     if (o.broken || ways.some((w) => w.door === o && w.boards)) return false;
     if (!open && [player, ...(friend.trek ? [] : [friend.walker]), ...(together && twin.object.visible ? [apart] : []), ...horde.all.filter((k) => k.here && k.mind.state !== 'dead').map((k) => k.walker)].some((w) => inDoorway(o, w))) return false;
     o.open = open; redoor(); const p = before(o, player); route.forget(p.x, p.z, 3);
-    if (Math.hypot(player.x - p.x, player.z - p.z) < 25) sounds.at(yours(p.x, o.s.floor + 1.1, p.z), () => sounds.latch(open));
+    if (Math.hypot(player.x - p.x, player.z - p.z) < 25) sounds.at(earward(p.x, o.s.floor + 1.1, p.z), () => sounds.latch(open));
     return true;
   };
   /** A door or window changed: what is solid, what is drawn and which ways are open. */
   const changed = (w: Way) => { redoor(); waysDrawn.show(w); if (w.door) doorsDrawn.wear(w.door, w.door.open ? 0 : w.hurt / DOOR); const p = standAt(w, true); route.forget(p.x, p.z, 3); };
   /** Something in a wall is heard on your side of it: this spot, moved a little your way. */
-  const yours = (x: number, y: number, z: number): Spot => { const c = camera.position, dx = c.x - x, dz = c.z - z, L = Math.hypot(dx, dz) || 1, k = Math.min(0.55, L / 2) / L; return { x: x + dx * k, y, z: z + dz * k }; };
-  const fromWay = (w: Way) => { const a = standAt(w, true), b = standAt(w, false); return yours((a.x + b.x) / 2, w.s.floor + (w.hole.y0 + w.hole.y1) / 2, (a.z + b.z) / 2); }, fromPiece = (q: Built) => yours(q.x, q.y + 1.2, q.z), over_ = (q: Vec, high = 0.8): Spot => ({ x: q.x, y: q.y + high, z: q.z });
+  const earward = (x: number, y: number, z: number): Spot => { const c = camera.position, dx = c.x - x, dz = c.z - z, L = Math.hypot(dx, dz) || 1, k = Math.min(0.55, L / 2) / L; return { x: x + dx * k, y, z: z + dz * k }; };
+  const fromWay = (w: Way) => { const a = standAt(w, true), b = standAt(w, false); return earward((a.x + b.x) / 2, w.s.floor + (w.hole.y0 + w.hole.y1) / 2, (a.z + b.z) / 2); }, fromPiece = (q: Built) => earward(q.x, q.y + 1.2, q.z), over_ = (q: Vec, high = 0.8): Spot => ({ x: q.x, y: q.y + high, z: q.z });
   const near = (w: Way, far = 45) => { const p = standAt(w, true); return Math.max(0, 1 - Math.hypot(p.x - player.x, p.z - player.z) / far) ** 2; };
   /** It gives way under their blows. */
   const gaveWay = (w: Way, gave: 'door' | 'glass' | 'board', loud: number) => { sounds.at(fromWay(w), () => { if (gave === 'glass') sounds.glass(0.8 * loud); else sounds.crack(loud); }, true); changed(w); if (within({ x: player.x, y: player.y + 0.5, z: player.z }) === w.s) { shake(0.5, 0.3, 160); say2(gave === 'glass' ? 'A window broke' : gave === 'door' ? 'They broke a door down' : 'A board came off'); } };
@@ -1304,9 +1304,9 @@ async function main() {
     return !d ? null : 'list' in d ? oneOf({ ...d, also: '. Your pack is full' }) : { hint: d.hint, ...(d.act ? { act: () => { const said = d.act!(); if (said) say2(said); } } : {}) };
   };
   /** The same for what your pack had no room for, in a place you went through or on one of the dead. */
-  const over_ = new WeakSet<object>(), leftHere = (): Chore | null => {
+  const gone_ = new WeakSet<object>(), leftHere = (): Chore | null => {
     if (ride || carry || fly || down || asleep || sat || built!.on) return null; const one = corpse(), s = one ? null : spot();
-    const o = one ? (over_.has(one) && one.holds ? dropping.left('on them', one.holds, (rest) => horde.left(one, rest)) : null) : s && looked.has(called(s)) ? dropping.left(called(s), looked.get(called(s))!, (rest) => { looked.set(called(s), rest); unlid(s); }) : null;
+    const o = one ? (gone_.has(one) && one.holds ? dropping.left('on them', one.holds, (rest) => horde.left(one, rest)) : null) : s && looked.has(called(s)) ? dropping.left(called(s), looked.get(called(s))!, (rest) => { looked.set(called(s), rest); unlid(s); }) : null;
     return o && oneOf({ ...o, also: '. Your pack is full' });
   };
   /** Out of your hand, onto the ground in front of you. */
@@ -1583,7 +1583,7 @@ async function main() {
     if (kind === 'stump') { const own = `tree:${key.slice(6)}`, p = felled([own])[0]; if (!p) return false; land.fell(p.x, p.z, 0, false); noStump(p); felling.stumps(stumps); regrowing.delete(own); picked.set(key, until); return; }
     if (kind === 'strip') { const p = props_.find((q) => q.key === key); if (!p) return false; if (prying?.p === p) { using.stop(); prying = null; } const loud = loudAt(p); if (loud > 0.05) sounds.at({ x: p.x, y: p.y0 + 0.5, z: p.z }, () => sounds.crack(0.5 * loud)); vanish(p); return; }
     const c = carParts.get(key); if (c) { if (prying?.p.it === c.it) { using.stop(); prying = null; } picked.set(key, until); town.gone(c.it, c.part); return; }
-    if (picked.size > 5000) return false; picked.set(key, until); if (key === 'gas:first') power.can = null; else if (key === TAKEN || key === BROKEN) { if (key === BROKEN && axeOn) { const on_ = axeOn; sounds.at(yours(on_.x, on_.y, on_.z), () => sounds.glass(0.8 * Math.max(0, 1 - Math.hypot(on_.x - player.x, on_.z - player.z) / 45) ** 2), true); } memorial.show(caseNow(picked)); } else if (key === PRIED) pried(); else if (kind === 'tank') grillsDrawn.show(player); else if (kind === 'berry') berries.show(player); else if (kind === 'wild') wild.show(player);
+    if (picked.size > 5000) return false; picked.set(key, until); if (key === 'gas:first') power.can = null; else if (key === TAKEN || key === BROKEN) { if (key === BROKEN && axeOn) { const on_ = axeOn; sounds.at(earward(on_.x, on_.y, on_.z), () => sounds.glass(0.8 * Math.max(0, 1 - Math.hypot(on_.x - player.x, on_.z - player.z) / 45) ** 2), true); } memorial.show(caseNow(picked)); } else if (key === PRIED) pried(); else if (kind === 'tank') grillsDrawn.show(player); else if (kind === 'berry') berries.show(player); else if (kind === 'wild') wild.show(player);
   };
   const hours2 = (n: number) => Math.round(n * 100) / 100, takes = together ? new Same<number[]>(() => [...[...picked].map(([k, n]): Took => [k, [hours2(n)]]), ...downed_.map((d): Took => [trunkKey(d), [hours2(Math.atan2(d.dir.x, d.dir.z)), d.logs, d.branches]])], (k) => { const n = picked.get(k); return n === undefined ? undefined : [hours2(n)]; }, goneToo, equal) : null;
   /** What stands about is the same for both: what you build, furniture, storage boxes, bedrolls, fires, planters and the generator. */
@@ -2008,7 +2008,7 @@ async function main() {
     if (!one && !place_) return;
     const kitchen = !one && 'spot' in place_! && (place_.spot === 'cupboard' || place_.spot === 'fridge') && !searched_.has(called(place_)), card = kitchen ? cardIn(recipes_, bare_, Math.random) : null; if (kitchen) { searched_.add(called(place_!)); bare_ = card ? 0 : bare_ + 1; } if (card) recipes_.add(card);
     const fresh = !one && !looked.has(called(place_!)), had = one ? one.holds! : inIt(place_!), got = fresh && !ofWorth(had) && !card && dry_ >= DRY ? pockets.sure(place_!.spot!, pack.short(arms.loaded(4)), noFood(), goodsAt(place_!)) : had, left = got.map((s) => ({ ...s, n: pack.add(s) })).filter((s) => s.n > 0); // what does not fit stays on the body
-    if (one) { horde.left(one, left); if (left.length) over_.add(one); } else { looked.set(called(place_!), left); unlid(place_); }
+    if (one) { horde.left(one, left); if (left.length) gone_.add(one); } else { looked.set(called(place_!), left); unlid(place_); }
     if (fresh) dry_ = ofWorth(got) || card ? 0 : dry_ + 1; if (fresh || one) { nil_ = got.length || card ? 0 : nil_ + 1; if (nil_ >= 3) moment('empty', { n: nil_ }); }
     if (left.length) moment('full', clutter()); else if (got.some((s) => ['gun', 'mod'].includes(ITEMS[s.id].kind) || s.id === 'kit' || s.id === 'generator')) { moment('find'); const best = got.find((s) => ITEMS[s.id].kind === 'gun' || s.id === 'kit' || s.id === 'generator'); if (best) lived('find', { what: ITEMS[best.id].name.toLowerCase() }); }
     sounds.scuff(); if (got.length || card) did('search');
