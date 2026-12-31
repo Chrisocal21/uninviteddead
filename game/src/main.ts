@@ -96,18 +96,18 @@ import { EVERY, Playback, pack as packet } from './player/wire';
 import { Figure, loadFigures } from './player/figure';
 import { clockText } from './life/needs';
 import { HEROES, other, whoOf, type Who } from './friend/duo';
-import { FIRST, MANNER, MANNERS } from './friend/companion';
+import { FIRST, MANNER } from './friend/companion';
 import { createFriend, type Chore as Search } from './friend/friend';
-import { Heart, TALKS, TALK_IDS, reads } from './friend/heart';
+import { Heart, TALKS, reads } from './friend/heart';
 import { Memory, SHOP_WORDS, Way as Along, type Kind as LivedKind, type Lived } from './friend/memory';
 import { SEATS, Watch, spoken, type Facts, type Moment } from './friend/moments';
 import { FEELS } from './friend/mood';
-import { STANCE, STANCES, type Stance as Keeps } from './friend/post';
+import { STANCE, type Stance as Keeps } from './friend/post';
 import { Lookout, spotted } from './friend/lookout';
-import { GATHERS, SLIM, TASKS, enough as plenty, type Task } from './friend/tasks';
+import { SLIM, TASKS, enough as plenty, type Task } from './friend/tasks';
 import { RAGS, SAYS as TENDS, SEES, STAY, care, dressing } from './friend/care';
 import { Nudge, advise, lends, tally, type Deed as Idea, type Helps, type Look } from './friend/advice';
-import { FIT as WELL, KINDS, NEAR, PLACES_A_TRIP, TETHER, WANTS, couldHold, dangers, fits as wanted_, turnedUp, type Want, extra as spareOf, giveOver, goBy, pickPlaces, plan, sum } from './friend/trips';
+import { FIT as WELL, NEAR, PLACES_A_TRIP, TETHER, WANTS, couldHold, dangers, fits as wanted_, turnedUp, type Want, extra as spareOf, giveOver, goBy, pickPlaces, plan, sum } from './friend/trips';
 import { Hold, doing as mateDoing } from './friend/talk';
 import { PUT, oldBarrels } from './world/barrels';
 import { goodsIn, shelfName } from './loot/shops';
@@ -164,7 +164,10 @@ import { HEARD, SMELLS, struck as inLine } from './zombie/mind';
 import { Route } from './zombie/route';
 import { glimpse } from './hud/glimpse';
 import { createHud, hudPage } from './hud/hud';
-import { createOrders, type Icon, type Order } from './hud/orders';
+import { columnsOf, type Does, type Mate } from './friend/menu';
+import type { Icon } from './hud/icons';
+import { createMateMenu } from './hud/mateMenu';
+import { createOrders, type Order } from './hud/orders';
 import { createMinimap } from './hud/minimap';
 import { GUN_NAMES, dose, driving, hotbar, snack, task } from './hud/rules';
 import { STRIPS, STRIP_HEALS, Wound } from './life/wound';
@@ -751,7 +754,7 @@ async function main() {
     camera.getWorldDirection(ahead); if (!inLine(camera.position, ahead, w, friend.eye())) return null;
     if (!mind.met) return { key: 'friend new', list: [{ say: `ask ${NAME} to come along`, act: () => { mind.met = true; mind.order = 'follow'; return `${NAME} comes along. ${keyFor('call')} to have them wait or come, hold it for more`; } }] };
     const hurt = mind.health < 60 ? `. ${NAME} is hurt` : '';
-    return { key: 'friend', list: [{ say: `talk to ${NAME}`, act: () => { openMate(); return ''; } }], also: hurt };
+    return { key: 'friend', list: [{ say: `talk to ${NAME}`, act: () => { talkTo(); return ''; } }], also: hurt };
   };
   const pressing = new Hold<Action>(HOLD);
   const canTalk = () => friend.mind.met && friend.mind.down === null && !down && !asleep && !fly && !fitting && !ride?.wiring;
@@ -804,7 +807,36 @@ async function main() {
   const giveMe = (): string => { if (!withMe()) return `Get closer to ${NAME}`; const { mind } = friend, some = spareOf(mind.pack.stacks, mind.weapon).length > 0, got = giveOver(mind.pack, pack, mind.weapon); if (got.length) sounds.scuff(); return got.length ? `${NAME} gives you: ${got.map(told).join(', ')}` : some ? 'Your pack is full' : `${NAME} has nothing to spare`; };
   /** Everything about them, on a page of its own. */
   const openMate = () => { opened = 'mate'; sounds.scuff(); menu.want('mate', '#mate button'); pause(); keyed = true; };
+  /** How things are between you, for the switches in the small menu and on their page. */
+  const mateState = (): Mate => {
+    const { mind } = friend, out = mind.trip !== null, next = out ? undefined : advise(lookOver(false)).find((t) => t.deed)?.deed;
+    return { order: mind.order, stance: mind.stance, manner: mind.manner, task: mind.task, talks: mind.talks, weapon: mind.weapon, blades: mind.pack.blades(), out, busy: out ? '' : busyMate(), here: withMe(), hatchet: mind.pack.count('hatchet') > 0, full: mind.pack.full, patch: mind.health < 100 && !!pack.remedy(100 - mind.health), broken: built!.all.some((p) => !p.town && mends(p)), ...(next ? { next } : {}) };
+  };
+  /** Does what one of those switches is for. What to say about it. */
+  const mateDo = (d: Does): string => {
+    const { mind } = friend;
+    if (d.do === 'keep') return mind.order === 'follow' && mind.stance === d.stance ? `${NAME} ${STANCE[d.stance].told}` : keepTo(d.stance); if (d.do === 'back') return order();
+    if (d.do === 'wait') return mind.order === 'wait' ? `${NAME} already waits` : friend.trek || friend.aboard ? busyMate() : (friend.stop(), order());
+    if (d.do === 'fight') { mind.manner = d.manner; return `${NAME} ${MANNER[d.manner].told}`; } if (d.do === 'talk') { mind.talks = d.talks; return `${NAME} ${TALKS[d.talks].told}`; }
+    if (d.do === 'near') { if (mind.task !== d.task) return setTo(d.task); friend.stop(); return `${NAME} stops`; } if (d.do === 'get') return goOut(d.want);
+    if (d.do === 'blade') return mind.wield(d.blade) ? `${NAME} has the ${MELEE[d.blade].name.toLowerCase()} ready` : `${NAME} is in the middle of a swing`;
+    if (d.do === 'spare') return giveMe(); if (d.do === 'patch') return patchMate(); if (d.do === 'help') return handMe(d.what);
+    matePage.turn(d.do === 'packs' ? 'packs' : 'orders'); openMate(); return '';
+  };
+  /** The small menu over the game. The mouse is free while it is up, and the world goes on, as with your phone. `from_`: how far off they were when it came up. */
+  const mateMenu = createMateMenu($('talkmenu'), () => ({ name: NAME, doing: mateDoing(mateNow_()), health: Math.round(friend.mind.health), cols: columnsOf(mateState()) }), (p) => {
+    const { do: what } = p.does; if (what === 'packs' || what === 'page') { shutMenu(false); mateDo(p.does); return null; }
+    const said = mateDo(p.does); if (friend.mind.trip) { shutMenu(); say2(said); return null; } return said;
+  }, () => (hands.pad ? `${padName('A', hands.sony)} to choose, ${padName('B', hands.sony)} to close` : '')); let from_ = 0, relook = 0;
+  const offMate = () => Math.hypot(friend.walker.x - player.x, friend.walker.z - player.z);
+  const talkTo = () => {
+    if (together || !canTalk() || ride || carry || using.now) return openMate(); built!.close(); release(); sounds.click(); from_ = friend.aboard ? 0 : offMate(); relook = 0;
+    mateMenu.show(); steps.spend(); presses.spend(sticks.down); canvas.style.cursor = ''; if (locked()) document.exitPointerLock();
+  };
+  /** `back`: the mouse goes back to the game. */
+  const shutMenu = (back = true) => { if (!mateMenu.on) return; mateMenu.hide(); presses.spend(sticks.down); steps.spend(); if (back) { release(); canvas.style.cursor = 'none'; grab(); } };
   const talkOver = (dt: number) => {
+    if (mateMenu.on) { if (!canTalk() || ride || fly || calm < 0.4 || offMate() > Math.max(5, from_ + 5)) shutMenu(); else if ((relook -= dt) <= 0) { relook = 0.3; mateMenu.update(); } }
     if (ring.on && (!on('call') || !canTalk())) pickOrder(ring.shut());
     const p = pressing.update(dt, on); if (p) { if (p.held && canTalk()) openRing(); else say2(order()); }
   };
@@ -2058,7 +2090,7 @@ async function main() {
     map: (c, at, picked, across) => { const mine = seen_[HERE]; if (mine && !KNOWN.has(HERE) && darkAt !== uncovered) { darkAt = uncovered; dark_ = darkOver(mine, (x, z) => valley.heightAt(x, z)); } drawMap(c, minimap.picture, at, phonePlaces(), picked, across, dark_); },
     lens: (yes) => { release(); canvas.style.cursor = yes ? 'none' : ''; if (yes) { phone.tips(hands.pad ? `${padName('RT', hands.sony)} to take. ${padName('LB', hands.sony)} and ${padName('RB', hands.sony)} to zoom. ${padName('B', hands.sony)} to go back` : 'Click to take. Wheel to zoom. Right click to go back'); grab(); } else if (phone.out && locked()) document.exitPointerLock(); },
   }, album, notes);
-  inHand = () => phone.out;
+  inHand = () => phone.out || mateMenu.on;
   /** The mouse belongs to the game again. A browser may say no for a moment after Esc, so it asks for a while, and then the menu comes up. */
   const grab = () => {
     if (padIn || locked()) return; const till = performance.now() + 1800; grabbing = till;
@@ -2112,7 +2144,10 @@ async function main() {
   /** `code`: the key it came from, or nothing from a controller. */
   const does = (a: Action, code = '') => {
     if (ring.on && (a === 'fire' || a === 'aim' || a === 'swap' || a === 'bash')) { // a click takes what you point at; in the middle it brings up their page
-      keys.delete(code); if (a === 'fire') { const o = ring.shut(); if (o) pickOrder(o); else openMate(); } else if (a === 'aim') ring.shut(); return;
+      keys.delete(code); if (a === 'fire') { const o = ring.shut(); if (o) pickOrder(o); else talkTo(); } else if (a === 'aim') ring.shut(); return;
+    }
+    if (mateMenu.on) { // it has the numbers and the arrows, and you walk with the others
+      if (a === 'search' || (a === 'fire' && !code)) return mateMenu.take(); if (a === 'call' || a === 'aim') return shutMenu(); if (a !== 'pack' && a !== 'map' && a !== 'craft' && a !== 'phone' && a !== 'build') return; shutMenu(a === 'build');
     }
     if (a === 'phone') return phone.out ? stow() : takeOut();
     if (phone.out) return onPhone(a, code);
@@ -2120,7 +2155,7 @@ async function main() {
     if (builds(a, code)) return;
     tapped.add(a);
     if (fitting) return; // the vehicle menu has the keys
-    if (a === 'fire') { if (calmMate()) return openMate(); shotAt = performance.now(); } // a click on them, not a shot past them, and never in a fight
+    if (a === 'fire') { if (calmMate()) return talkTo(); shotAt = performance.now(); } // a click on them, not a shot past them, and never in a fight
     if (a === 'leanRight' && ride) return getOut();
     if (a === 'swap' && ride?.wiring) return;
     if (a === 'crouch' && ride) return code ? swapView() : nextView();
@@ -2155,6 +2190,10 @@ async function main() {
   window.addEventListener('keydown', (e) => {
     if (writing(e.target) && e.code !== 'Tab') return; // a label
     if (settings.binds.speed.includes(e.code) && e.code) { e.preventDefault(); if (!e.repeat) meter.test(); return; }
+    if (mateMenu.on) {
+      const way = /^Arrow(Up|Down|Left|Right)$/.exec(e.code)?.[1], n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1]; if (e.code === 'Escape') { e.preventDefault(); if (!e.repeat) shutMenu(); return; }
+      if (way || n) { e.preventDefault(); byHand(false); mateMenu.go(n ? Number(n) : (way as 'Up')); return; } if (/^(Space|Enter|NumpadEnter)$/.test(e.code)) { e.preventDefault(); if (!e.repeat) mateMenu.take(); return; }
+    }
     if (phone.out && !phone.lens) { // its page has these keys, and you walk with the others
       if (e.code === 'Escape') { e.preventDefault(); if (!e.repeat && !phone.back()) stow(); return; }
       const way = /^Arrow(Up|Down|Left|Right)$/.exec(e.code)?.[1]; if (way) { e.preventDefault(); phone.button(way as 'Up'); return; }
@@ -2173,9 +2212,10 @@ async function main() {
     if (!e.repeat) press(e.code);
   });
   window.addEventListener('keyup', (e) => keys.delete(e.code));
-  window.addEventListener('blur', () => { release(); if (phone.out || grabbing) { phone.hide(); grabbing = 0; shift(); } if (padIn && !locked()) pause(); });
+  window.addEventListener('blur', () => { release(); if (phone.out || mateMenu.on || grabbing) { phone.hide(); mateMenu.hide(); grabbing = 0; shift(); } if (padIn && !locked()) pause(); });
   document.addEventListener('mousedown', (e) => {
     if (phone.lens) { e.preventDefault(); byHand(false); if (!locked()) grab(); else press(`Mouse${e.button}`); return; }
+    if (mateMenu.on) { byHand(false); e.preventDefault(); if (e.button || !$('talkmenu').contains(e.target as Node)) shutMenu(); return; }
     if (phone.out) { byHand(false); if (!$('phone').contains(e.target as Node)) { e.preventDefault(); stow(); } return; } if (playing() && !locked()) { byHand(false); wake(); void canvas.requestPointerLock()?.catch?.(() => {}); return; } if (playing()) { byHand(false); e.preventDefault(); keys.add(`Mouse${e.button}`); press(`Mouse${e.button}`); } });
   document.addEventListener('mouseup', (e) => { keys.delete(`Mouse${e.button}`); if (playing()) e.preventDefault(); });
   document.addEventListener('contextmenu', (e) => { if (playing()) e.preventDefault(); });
@@ -2228,8 +2268,9 @@ async function main() {
       if (settings.wants()) presses.spend(down);
       return;
     }
-    if (down.has('Menu') && !menuHeld) { menuHeld = true; if (phone.out) { presses.spend(down); return stow(); } return pause(); }
+    if (down.has('Menu') && !menuHeld) { menuHeld = true; if (mateMenu.on) return shutMenu(); if (phone.out) { presses.spend(down); return stow(); } return pause(); }
     menuHeld = down.has('Menu');
+    if (mateMenu.on) { const all = presses.fresh(down).filter((b) => !/^(Up|Down|Left|Right)$/.test(b)), way = steps.update(dt, sticks); if (way) mateMenu.go(way as 'Up'); for (const b of all) { if (b === 'A' || b === 'X') mateMenu.take(); else if (b === 'B' || b === 'Y') shutMenu(); if (!mateMenu.on) { presses.spend(down); steps.spend(); return; } } return; }
     if (phone.out && !phone.lens) { const all = presses.fresh(down).filter((b) => !/^(Up|Down|Left|Right)$/.test(b)), way = steps.update(dt, sticks); if (way) all.push(way); for (const b of all) if (!phone.button(b)) stow(); if (!phone.out || phone.lens) { presses.spend(down); steps.spend(); } return; }
     if (asking_ && (down.has('A') || down.has('B')) && presses.fresh(down).some((b) => b === 'A' || b === 'B')) { presses.spend(down); return answer(down.has('A')); }
     const seat = seatOf(); if (seat !== seat_) { seat_ = seat; presses.spend(down); steps.spend(); dash = false; }
@@ -2327,27 +2368,18 @@ async function main() {
   menu.fill('stash', stash_);
   const matePage = createMatePage($('mate'), () => {
     if (together) return { title: together.room.peer ? NAME : 'Nobody yet', nobody: together.room.peer ? 'Played by somebody else. You see each other, and the same town. Put things in a storage box to share them: handing them over comes later.' : roomLine() };
-    const { mind } = friend, blades = mind.pack.blades(), far = Math.round(Math.hypot(friend.walker.x - player.x, friend.walker.z - player.z)), low = mind.down !== null, out = mind.trip !== null;
+    const { mind } = friend, far = Math.round(offMate()), low = mind.down !== null, out = mind.trip !== null;
     if (!mind.met) return { nobody: `Somebody is waiting ${HERE === 'concrete' ? 'near the old bridge' : 'by the highway where you came in'}. Walk up to them and ask them to come along.` };
-    const wide = (m: string) => m[0].toUpperCase() + m.slice(1), ideas = low || out ? [] : advise(lookOver(true)), broken = built!.all.some((p) => !p.town && mends(p));
     return {
       name: NAME, picture: `${import.meta.env.BASE_URL}assets/players/${other(who)}.webp`, health: Math.round(mind.health),
-      facts: [['Now', mateDoing(mateNow_())], ['Feels', FEELS[mind.mood]], ...(friend.aboard || friend.trek ? [] : [['Where', far < 3 ? 'Right here' : `${far} m away`] as [string, string]]), ['Fights with', MELEE[mind.weapon].name], ['Carries', `${placesIn(mind.pack.stacks)} of ${mind.pack.places} kinds of things`]],
-      thoughts: ideas.map((t) => ({ say: t.say, ...(t.deed ? { label: t.label, act: () => carryOut(t.deed!) } : {}) })),
-      rows: low ? [] : out ? [{ name: 'On the road', about: `Out looking for ${mind.trip!.want ? named(mind.trip!.want) : 'anything useful'}. Called back early, they bring what they have so far.`, acts: [{ label: 'Come back now', act: order }] }] : [
-        { name: 'Where', about: mind.order === 'wait' ? 'Stands where you left them, and comes when you call.' : `${STANCE[mind.stance].about}.`, acts: [...STANCES.map((s) => ({ label: STANCE[s].say, on: mind.order === 'follow' && mind.stance === s, act: () => keepTo(s) })), { label: 'Wait here', on: mind.order === 'wait', act: () => (mind.order === 'wait' ? `${NAME} already waits` : friend.trek || friend.aboard ? busyMate() : (friend.stop(), order())) }] },
-        { name: 'With the dead', about: { passive: 'Keeps out of it, whatever comes.', protective: 'Goes for the ones that are after you two.', aggressive: 'Goes for any they see, even one that has not noticed you.' }[mind.manner], acts: MANNERS.map((m) => ({ label: wide(MANNER[m].say), on: mind.manner === m, act: () => { mind.manner = m; return `${NAME} ${MANNER[m].told}`; } })) },
-        { name: 'Talk', about: 'What just happened, and what is on their mind. Never in a fight.', acts: TALK_IDS.map((t) => ({ label: TALKS[t].say, on: mind.talks === t, act: () => { mind.talks = t; return `${NAME} ${TALKS[t].told}`; } })) },
-        { name: 'Go and get', about: 'Away for some hours. What they find they bring to you.', acts: [...KINDS.map((w) => ({ label: WANTS[w].name, act: () => goOut(w) })), { label: 'Anything useful', act: () => goOut() }] },
-        { name: 'Near here', about: mind.task ? `${TASKS[mind.task].doing}.` : 'As much as they can carry in one go, and then straight to you.', acts: (['search', ...GATHERS, 'strip', ...(broken ? ['mend' as const] : [])] as Task[]).map((t) => ({ label: TASKS[t].say, on: mind.task === t, act: () => { if (mind.task !== t) return setTo(t); friend.stop(); return `${NAME} stops`; } })) },
-        ...(blades.length > 1 ? [{ name: 'Fights with', about: 'Whatever you put in their pack to fight with.', acts: blades.map((b) => ({ label: MELEE[b].name, on: mind.weapon === b, act: () => (mind.wield(b) ? `${NAME} has the ${MELEE[b].name.toLowerCase()} ready` : `${NAME} is in the middle of a swing`) })) }] : []),
-      ],
+      facts: [['Now', `${mateDoing(mateNow_())}${friend.aboard || friend.trek || out || low || far < 8 ? '' : `, ${far} m away`}`], ['Feels', FEELS[mind.mood]], ['Pack', `${placesIn(mind.pack.stacks)} of ${mind.pack.places}`]],
+      says: low || out ? '' : advise(lookOver(true))[0].say, cols: low ? [] : columnsOf(mateState(), true),
       trade: { keys: { eat: keyFor('eat'), medicine: keyFor('medicine') }, shut: low ? `Help ${NAME} up first, then you can hand things over.` : friend.aboard || (!friend.trek && far <= 4) ? '' : `Get closer to ${NAME} to see their pack and hand things over.`, acts: [{ label: 'Give me what you can spare', act: giveMe }], packs: [
         { name: 'Your pack', stacks: pack.stacks, places: pack.places, sort: (how) => sort(pack, how), give: (i, all) => { const s = pack.stacks[i], n = hand(pack, mind.pack, i, all); if (!n) return `${NAME}'s pack is full`; arms.keep(); sounds.scuff(); return `${NAME} takes: ${told({ id: s.id, n })}`; } },
         { name: `${NAME}'s pack`, stacks: mind.pack.stacks, places: mind.pack.places, sort: (how) => sort(mind.pack, how), give: (i, all) => { const s = mind.pack.stacks[i]; if (!mind.parts(s.id)) return `${NAME} keeps one thing to fight with. Give them another blade first`; const n = hand(mind.pack, pack, i, all); if (!n) return 'Your pack is full'; sounds.scuff(); return `You take: ${told({ id: s.id, n })}`; } },
       ] },
     };
-  }, thumbs);
+  }, (p) => mateDo(p.does), thumbs);
   menu.fill('mate', matePage);
   if (TESTING) {
     const land_ = (x: number, z: number, yaw: number, name: string) => { fly = null; sat = null; closeFit(); if (ride) friend.out(ride.t.car); quit(); const spot = push(x, z, BODY) ?? { x, z }; player.place(spot.x, spot.z, yaw, 0); look(); camera.getWorldDirection(ahead); meet(); horde.begin(you); sign(name); enter(); };
@@ -2457,7 +2489,7 @@ async function main() {
     const t0 = performance.now(), dt = Math.min(0.1, Math.max(0, now - last) / 1000);
     last = now;
     meter.frame(now); padding(dt, now);
-    const most = (a: number, b: number) => (Math.abs(b) > Math.abs(a) ? b : a), wheel = ride !== null && !ride.wiring, still_ = !playing() || fitting !== null || ride?.wiring || (phone.out && !phone.lens && hands.pad);
+    const most = (a: number, b: number) => (Math.abs(b) > Math.abs(a) ? b : a), wheel = ride !== null && !ride.wiring, still_ = !playing() || fitting !== null || ride?.wiring || ((mateMenu.on || (phone.out && !phone.lens)) && hands.pad);
     let forward = most(axis('forward', 'back'), still_ ? 0 : wheel ? sticks.right - sticks.left : -sticks.move.y), strafe = most(axis('right', 'left'), still_ ? 0 : wheel ? sticks.move.x * (0.55 + 0.45 * Math.abs(sticks.move.x)) : sticks.move.x);
     if (dash && !ride) { const n = Math.hypot(forward, strafe) || 1; forward /= n; strafe /= n; } // a run is a run, however far the stick is pushed
     const fast = on('run') || dash, { ways } = settings;
@@ -2478,7 +2510,7 @@ async function main() {
       look(); settle(dt);
     } else {
       feel.wish(dt, forward, strafe);
-      wants.aim = !built!.on && !phone.out && (ways.aim === 'press' ? stays.aim : on('aim'));
+      wants.aim = !built!.on && !phone.out && !mateMenu.on && (ways.aim === 'press' ? stays.aim : on('aim'));
       // firing, aiming, or hitting out breaks a run for a moment
       still = wants.fire || early > 0 || wants.aim || arms.bashing !== null || wants.bash ? 0.35 : Math.max(0, still - dt);
       const laden = carry !== null && carry.kind !== 'rabbit', run = fast && forward > 0 && still <= 0 && !down && !needs.winded && !laden && !phone.out;
