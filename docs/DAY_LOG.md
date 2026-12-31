@@ -6,11 +6,11 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 31, 2026, 9:26 AM
+**Last update:** Dec 31, 2026, 9:38 AM
 
 - **Step:** 4
-- **Doing:** Step 4: the shops show the panic
-- **Next:** The volunteer fire station, then the sawed-off
+- **Doing:** Step 4: the volunteer fire station, with the fire axe and a generator on propane
+- **Next:** The sawed-off is not in your hands at the start
 - **The live game:** Nothing goes live today before he says yes
 - **Stuck or broken:** Nothing
 - **Waiting on Chris:** A yes or no at lunch, with pictures
@@ -19,6 +19,10 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 All of them, with captions: [docs/pictures](pictures/README.md).
 
+![The food is gone and a cart lies on its side. Nobody thought of the fishing line and the seeds](pictures/2026-12-31/0938-shops-show-the-panic.jpg)
+
+*9:38 AM, step step 4: The food is gone and a cart lies on its side. Nobody thought of the fishing line and the seeds*
+
 ![Two of them from the street, a kitchen and a living room. Fourteen new ones, all over town](pictures/2026-12-31/0925-14-more-houses.jpg)
 
 *9:25 AM, step step 4: Two of them from the street, a kitchen and a living room. Fourteen new ones, all over town*
@@ -26,10 +30,6 @@ All of them, with captions: [docs/pictures](pictures/README.md).
 ![Closed the page in the middle of the game, came back: same place, same hour, same rounds. The menu says when it last saved.](pictures/2026-12-31/0909-game-saves-itself.jpg)
 
 *9:09 AM, step Step 3: your game is kept: Closed the page in the middle of the game, came back: same place, same hour, same rounds. The menu says when it last saved.*
-
-![Played from the start as a new player. Something is outside, Wes has killed it in the living room.](pictures/2026-12-31/0840-first-night.jpg)
-
-*8:40 AM, step Step 2: look for problems: Played from the start as a new player. Something is outside, Wes has killed it in the living room.*
 
 ## Today's steps
 

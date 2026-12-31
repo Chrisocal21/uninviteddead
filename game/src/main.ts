@@ -23,7 +23,7 @@ import { createPrepView, type Job } from './camp/prepView';
 import { BOOKS, GOODS, RECIPES as DISHES, POT, addTo, bowlOf, cardIn, cook, learned, RECIPE_IDS as MEAL_IDS, goodsOf, goodText, perPlace, portions, putOn, recipesOf, stageAt, takeOff as offIt, type Dish, type RecipeId as MealId } from './camp/recipes';
 import { createPan } from './hud/pan';
 import { createCookPage, createHalves } from './menu/cooking';
-import { RECIPES, RECIPE_IDS, canCraft, craft, type Recipe as Handmade, type RecipeId } from './camp/craft';
+import { RECIPES, RECIPE_IDS, canCraft, craft, needsOf, type Recipe as Handmade, type RecipeId } from './camp/craft';
 import { LYING, REGROWS, SHOWS, STUB, STUMP, FALLS, chops, felled, grownTo, grows, stumpKey, treeKey, trunkKey, trunkOf, under, woodIn } from './camp/felling';
 import { createFelling, type Down } from './camp/fellingView';
 import { HANDFULS, bears, berryKey } from './camp/berries';
@@ -120,7 +120,7 @@ import { Nudge, advise, lends, tally, type Deed as Idea, type Helps, type Look }
 import { FIT as WELL, NEAR, PLACES_A_TRIP, TETHER, WANTS, couldHold, dangers, fits as wanted_, turnedUp, type Want, extra as spareOf, giveOver, goBy, pickPlaces, plan, sum } from './friend/trips';
 import { Hold, doing as mateDoing } from './friend/talk';
 import { PUT, oldBarrels } from './world/barrels';
-import { goodsIn, shelfName } from './loot/shops';
+import { bare as bareText, goodsIn, shelfName } from './loot/shops';
 import { DRY, ofWorth, Pack, Pockets, ITEMS, PLACES, SPOTS, placesIn, eaten, hand, item, seedOf, told, leaves, type ItemId, type Stack } from './loot/loot';
 import { toil, blowsAt, changed as gained, deedFor, doing, muchAt, type Deed } from './player/deeds';
 import { Use } from './player/use';
@@ -1850,7 +1850,7 @@ async function main() {
     sounds.scuff(); if (got.length || card) did('search');
     if (card) return say2(`Found: a recipe for ${DISHES[card].name.toLowerCase()}${got.length && !(left.length === got.length && left.every((s, i) => s.n === got[i].n)) ? `, ${got.map(told).join(', ')}` : ''}. Your recipes are on the Crafting tab`);
     const took = got.map((s) => ({ ...s, n: s.n - (left.find((l) => l.id === s.id)?.n ?? 0) })).filter((s) => s.n > 0);
-    say2(!got.length ? (one ? 'Nothing on this one' : fresh ? 'Nothing in here' : 'Nothing left here') : !took.length ? 'Your pack is full' : `Found: ${took.map(told).join(', ')}${left.length ? `. No room for: ${left.map(told).join(', ')}` : ''}`);
+    say2(!got.length ? (one ? 'Nothing on this one' : fresh ? bareText(place_ as Block) : 'Nothing left here') : !took.length ? 'Your pack is full' : `Found: ${took.map(told).join(', ')}${left.length ? `. No room for: ${left.map(told).join(', ')}` : ''}`);
   };
   const patched = () => { if (remedy === 'cloth') { if (pack.spend('cloth', STRIPS)) { health = Math.min(100, health + STRIP_HEALS); wound.shut(); say2('Tied cloth round it. It will hold'); } remedy = null; return; } if (remedy && pack.take(remedy)) { if (item(remedy).heals) wound.shut(); if (remedy === 'pills' || remedy === 'kit') { needs.sick = 0; heaves_ = null; } if (item(remedy).ills) { needs.sick = Math.max(needs.sick, item(remedy).ills!); heaves_ = land.clock.hours + FIRST_HEAVE; } health = Math.min(100, health + (item(remedy).heals ?? 0)); needs.take(item(remedy)); const good = goodsOf(remedy); for (const g of good) needs.good(g); const rest = leaves(remedy), all = !rest || take([{ id: rest, n: 1 }]); say2(`${!eaten(remedy) ? 'Used' : (item(remedy).wets ?? 0) > (item(remedy).feeds ?? 0) ? 'Drank' : 'Ate'}: ${ITEMS[remedy].name}${good.length ? `. ${goodText({ buff: good[0], also: good[1] })}` : ''}${all ? '' : '. The empty can is at your feet'}`); } remedy = null; };
   /** Picked in your pack: back in the game, and it is in your hands. */
@@ -2571,7 +2571,7 @@ async function main() {
     const need = (n: Partial<Record<ItemId, number>>) => (Object.entries(n) as [ItemId, number][]).map(([id, k]) => ({ name: ITEMS[id].name, pic: thumbs.css(id), need: k, have: pack.count(id) })), tool = (id: ItemId) => ({ name: ITEMS[id].name, pic: thumbs.css(id), need: 1, have: pack.count(id), tool: true });
     /** Made, and it stands in front of you: back to the game, so you see it. */
     const placed = (make: () => string) => () => { const all = () => fires.length + boxes.length + placed_.length + rolls.filter((r) => r.cans).length + (power.g ? 1 : 0), n = all(), said = make(); if (all() > n) { enter(); say2(said); } return said; };
-    const about: Record<RecipeId, string> = { planks: 'Split your logs into boards. It cuts every log you carry.', bandage: 'Old clothes, torn into strips. They stop a wound from getting worse.', bait: 'Meat with the wrong berries in it. Lay it down where the dead walk: whatever eats from it does not get up again.', rod: 'A straight branch, a cord and a bent nail. Stand at deep water to use it.' }, group: Record<RecipeId, string> = { planks: 'For building', bandage: 'For you', bait: 'Against the dead', rod: 'For food' };
+    const about: Record<RecipeId, string> = { planks: 'Split your logs into boards. It cuts every log you carry.', bandage: 'Old clothes, torn into strips. They stop a wound from getting worse.', bait: 'Meat with the wrong berries in it. Lay it down where the dead walk: whatever eats from it does not get up again.', rod: 'A straight branch, a cord and a bent nail. Fishing line from a shop does for the cord. Stand at deep water to use it.' }, group: Record<RecipeId, string> = { planks: 'For building', bandage: 'For you', bait: 'Against the dead', rod: 'For food' };
     const all: Craftable[] = [
       { id: 'fire', label: 'Campfire', group: 'For camp', about: 'Cook on it, boil water, and keep warm. It is lit where you stand.', pic: stills.get('campfire') ?? null, needs: need(FIRE_NEEDS), ready: has(pack, FIRE_NEEDS), act: placed(makeFire) },
       { id: 'roll', label: 'Bedroll', group: 'For camp', about: `Sleep and save anywhere. ${keyFor('make')} lays it out.`, pic: thumbs.css('bedroll'), needs: need({ branch: 4, fiber: 8 }), ready: canMake(pack), act: makeRoll },
@@ -2579,7 +2579,7 @@ async function main() {
       { id: 'box', label: 'Storage box', group: 'For your place', about: 'Holds 24 kinds of things, with a label you write yourself. It stands in front of you.', pic: stills.get('storage_chest') ?? null, needs: [...need(BOX_NEEDS), tool('hammer')], ready: has(pack, BOX_NEEDS) && pack.count('hammer') > 0, act: placed(makeBox) },
       ...(pack.count('generator') ? [{ id: 'power', label: 'Generator', does: 'Set it down', group: 'For camp', about: 'A work light and a lot of noise. One can of gas runs it for 6 hours, and every one of the dead near it comes to look.', pic: thumbs.css('generator'), needs: need({ generator: 1 }), ready: true, act: placed(setPower) }] : []),
       ...RECIPE_IDS.map((id) => { const it: Handmade = RECIPES[id], any = it.any, best = any?.of.find((i) => pack.count(i)) ?? any?.of[0];
-        return { id, label: it.label, group: group[id], about: about[id], pic: thumbs.css(it.gives.id), needs: [...need(it.needs), ...(any ? [{ name: any.name.replace(/^a /, '').replace(/^./, (c) => c.toUpperCase()), pic: thumbs.css(best!), need: 1, have: any.of.reduce((n, i) => n + pack.count(i), 0) }] : []), ...(it.tool ? [tool(it.tool)] : [])], ready: canCraft(pack, id), act: () => { const { made, say } = craft(pack, id); if (made) { sounds.scuff(); if (id === 'planks') did('planks'); } return say; } }; }),
+        return { id, label: it.label, group: group[id], about: about[id], pic: thumbs.css(it.gives.id), needs: [...need(needsOf(pack, it)), ...(any ? [{ name: any.name.replace(/^a /, '').replace(/^./, (c) => c.toUpperCase()), pic: thumbs.css(best!), need: 1, have: any.of.reduce((n, i) => n + pack.count(i), 0) }] : []), ...(it.tool ? [tool(it.tool)] : [])], ready: canCraft(pack, id), act: () => { const { made, say } = craft(pack, id); if (made) { sounds.scuff(); if (id === 'planks') did('planks'); } return say; } }; }),
       ...TABLE_IDS.map((id): Craftable => ({ id, label: TABLES[id].label, group: 'Tables', about: { prep: 'A plain wood table with a board, a hand grinder, a mortar and a bowl. Everything food goes through before the fire.', craft_table: 'A heavy top, a vice and drawers down one side. The better things are made here, and not in your hands.' }[id], pic: stills.get(id) ?? null, needs: [...need(TABLES[id].needs), tool('hammer')], ready: has(pack, TABLES[id].needs) && pack.count('hammer') > 0, act: placed(() => makeTable(id)) })),
     ], bench = atBench_(), atIt = (c: Craftable) => c.id === 'box' || (c.id in RECIPES && !!(RECIPES[c.id as RecipeId] as Handmade).table);
     return at === 'hand' ? all.filter((c) => !atIt(c)) : all.filter(atIt).map((c) => (bench ? c : { ...c, ready: false, why: 'Stand at a crafting table' }));

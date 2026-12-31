@@ -152,3 +152,7 @@ These are notes, not changes. Nothing was changed.
 - The dead who are about every night outside the hordes. How many you kill depends on how you play.
 - Things your companion brings back.
 - Boards you pull off windows and doors you boarded yourself.
+
+## The first two days (Dec 31, 2026)
+
+Since the shelves are as bare as they look, somebody new still finds enough. The test `panic.test.ts` lets 400 of them open three places an hour, the nearest first, and eat only what lies in those: no river, no berries, no deer, nothing from the dead. In the middle game food never drops under 54 of 100, in one of ten it drops to 24, and in 4 of 100 it runs out once. Before today that was 54, 26 and 2 of 100. There are 585 places to search now.
