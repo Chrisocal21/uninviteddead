@@ -2,6 +2,7 @@
 import { mulberry32 } from '../../land/util/rng';
 import type { Kind } from '../clutter';
 import type { Stuff, Tools } from './body';
+import type { RigName } from './rigs';
 
 type Lamps = readonly [number, number, number, number];
 /** Openings round the face of a wheel: how many, from and to where (1 is the edge of the rim), how much of the way round they take; and its nuts and its cap (how big). */
@@ -148,7 +149,7 @@ export const COLORS = {
 } as const satisfies Record<string, readonly [number, number, number]>;
 export type ColorName = keyof typeof COLORS;
 export const COLOR_NAMES = Object.keys(COLORS) as ColorName[];
-export type Look = { model: ModelName; color: ColorName };
+export type Look = { model: ModelName | RigName; color: ColorName };
 
 type Parked = { kind: Kind; x: number; z: number; seed: number };
 /**
@@ -157,7 +158,7 @@ type Parked = { kind: Kind; x: number; z: number; seed: number };
  * `gold`: where the first one you see stands. That is the gold wagon.
  */
 export function looksOf<T extends Parked>(cars: readonly T[], gold?: { x: number; z: number }): Map<T, Look> {
-  const out = new Map<T, Look>(), used = new Map<ModelName, ColorName[]>(), far = (a: Parked, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
+  const out = new Map<T, Look>(), used = new Map<Look['model'], ColorName[]>(), far = (a: Parked, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
   const put = (c: T, look: Look) => { out.set(c, look); (used.get(look.model) ?? used.set(look.model, []).get(look.model)!).push(look.color); };
   const first = gold && cars.filter((c) => c.kind === 'wagon').sort((a, b) => far(a, gold) - far(b, gold))[0]; if (first) put(first, { model: 'brick', color: 'gold' });
   for (const c of cars) {
