@@ -59,7 +59,7 @@ export function furnishOpen({ shell: k }: Pair, s: Inside, q: Plot) {
     k.face([[z.x0, 0, -z.d0], [z.x1, 0, -z.d0], [z.x1, 0, -z.d1], [z.x0, 0, -z.d1]], o.floor).face([[z.x0, h, -z.d1], [z.x1, h, -z.d1], [z.x1, h, -z.d0], [z.x0, h, -z.d0]], o.ceiling);
     for (const w of wallsOf(s, z, all)) { frameOf(s, z, w.to, 0, k); for (const [a, b, y0, y1] of w.pieces) { const m = o.low && o.dado ? Math.min(Math.max(o.dado, y0), y1) : y0; if (o.low && m > y0) quad(k, a, b, y0, m, 0, o.low, [0, 0, 0]); if (y1 > m) quad(k, a, b, m, y1, 0, o.wall, [0, 0, 0]); } }
   }
-  for (const z of zones) if (z.d0 < T + 0.01) for (const h of baysOf(s)) if (h.from > z.x0 && h.to < z.x1) { frameOf(s, z, 'd+', 0, k); const at = z.x1; bayInside(k, k, { ...h, from: at - h.to, to: at - h.from }, C, q.seed); }
+  for (const z of zones) if (z.d0 < T + 0.01) for (const h of baysOf(s)) if (h.from > z.x0 && h.to < z.x1) { frameOf(s, z, 'd+', 0, k); const at = z.x1; bayInside(k, k, { ...h, from: at - h.to, to: at - h.from }, C, q.seed, h === s.roll ? s.ajar : 0); }
   // the thickness of the walls in every opening, with a sill or a step
   for (const g of all) {
     const z = zones.find((r) => (g.along === 'x' ? (Math.abs(g.b - r.d0) < 0.02 || Math.abs(g.a - r.d1) < 0.02) && g.from > r.x0 - 0.02 && g.to < r.x1 + 0.02 : (Math.abs(g.b - r.x0) < 0.02 || Math.abs(g.a - r.x1) < 0.02) && g.from > r.d0 - 0.02 && g.to < r.d1 + 0.02)), l = z ? woodOf(finishOf(z.as, q.seed)) : SILL, first = g.a < 0.01, last = g.along === 'x' ? g.b > D - 0.01 : g.b > W - 0.01;
@@ -123,7 +123,7 @@ function overhead({ shell: S, trim: D }: Pair, s: Inside, z: Zone, o: Done, shap
 const STOOD: Partial<Record<What, [ThingName[], number]>> = { plant: [['plant'], 0.8], chair: [['chair_lounge'], 0.86], boxes: [['box'], 1], drum: [['drum_blue', 'drum_green'], 0.95], tires: [['tires'], 1] };
 /** One thing that stands on the floor. What has a file of its own is drawn by `furnitureView.ts`. */
 function stood(pair: Pair, s: Inside, b: Block, rnd: () => number, shapes: Shapes) {
-  if (isWall(b) || b.what === 'boards') return; const known = STOOD[b.what], name = b.thing ?? known?.[0][Math.floor(rnd() * known[0].length)];
+  if (isWall(b) || b.what === 'boards' || b.what === 'rig') return; const known = STOOD[b.what], name = b.thing ?? known?.[0][Math.floor(rnd() * known[0].length)];
   if (name) {
     const q = shapes(name), size = b.size ?? known?.[1] ?? 1, p = s.at((b.x0 + b.x1) / 2, (b.d0 + b.d1) / 2), k = b.y1 - b.y0 > 0.5 ? pair.shell : pair.trim, round = known && b.what !== 'chair' ? (rnd() - 0.5) * (b.what === 'boxes' ? 0.2 : 6) : 0;
     k.at(p.x, s.floor + b.y0, p.z, yawOf(s.front) + FACING[b.to ?? 'd-'] + round).thing(q, -(q.lo[0] + (q.by[0] * 65535) / 2) * size, -q.lo[1] * size, -(q.lo[2] + (q.by[2] * 65535) / 2) * size, 0, size); return;

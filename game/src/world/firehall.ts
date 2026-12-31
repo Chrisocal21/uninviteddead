@@ -34,11 +34,11 @@ const ROWS = 5, PANES = 6, HINGE = { back: 0.1, thick: 0.045 };
 export function panesOf({ from, to, y0, y1 }: Hole): Hole[] {
   const high = (y1 - y0) / ROWS, w = (to - from - 0.16) / PANES; return [2, 3].flatMap((r) => Array.from({ length: PANES }, (_, i) => ({ from: from + 0.08 + i * w + 0.045, to: from + 0.08 + (i + 1) * w - 0.045, y0: y0 + r * high + 0.075, y1: y0 + (r + 1) * high - 0.075 })));
 }
-/** One side of a door at `z`, facing +z in the frame it is drawn in. */
-function leaf(shell: Kit, trim: Kit, h: Hole, z: number, l: Look, rnd: () => number) {
-  const high = (h.y1 - h.y0) / ROWS, all = panesOf(h), dark = shaded(l, 0.45);
+/** One side of a door at `z`, facing +z in the frame it is drawn in. `up`: so far it stands open. What of it is over the opening then lies under the ceiling. */
+function leaf(shell: Kit, trim: Kit, h: Hole, z: number, l: Look, rnd: () => number, up = 0) {
+  const high = (h.y1 - h.y0) / ROWS, all = panesOf(h).map((p) => ({ ...p, y0: p.y0 + up, y1: p.y1 + up })).filter((p) => p.y1 < h.y1), dark = shaded(l, 0.45);
   for (let r = 0; r < ROWS; r++) {
-    const y0 = h.y0 + r * high, y1 = y0 + high, row = all.filter((p) => p.y0 > y0 && p.y1 < y1);
+    const y0 = h.y0 + r * high + up, y1 = y0 + high; if (y1 > h.y1 + 0.02) break; const row = all.filter((p) => p.y0 > y0 && p.y1 < y1);
     if (row.length) { quad(shell, h.from, h.to, y0, row[0].y0, z, l, [0, 0, 0]); quad(shell, h.from, h.to, row[0].y1, y1, z, l, [0, 0, 0]); let at = h.from; for (const p of row) { quad(shell, at, p.from, p.y0, p.y1, z, l, [0, 0, 0]); at = p.to; } quad(shell, at, h.to, row[0].y0, row[0].y1, z, l, [0, 0, 0]); }
     else { quad(shell, h.from, h.to, y0, y1, z, l, [0, 0, 0]); const w = (h.to - h.from - 0.16) / (PANES / 2); for (let i = 0; i < PANES / 2; i++) { const a = h.from + 0.08 + i * w + 0.06, b = a + w - 0.12; quad(trim, a, b, y0 + 0.09, y0 + 0.102, z + 0.002, dark); quad(trim, a, b, y1 - 0.102, y1 - 0.09, z + 0.002, dark); quad(trim, a, a + 0.012, y0 + 0.09, y1 - 0.09, z + 0.002, dark); quad(trim, b - 0.012, b, y0 + 0.09, y1 - 0.09, z + 0.002, dark); } }
     if (r) quad(trim, h.from, h.to, y0 - 0.008, y0 + 0.008, z + 0.003, dark);
@@ -47,14 +47,27 @@ function leaf(shell: Kit, trim: Kit, h: Hole, z: number, l: Look, rnd: () => num
   for (const p of all) { sides(trim, p, z, z - HINGE.thick / 2, dark); if (rnd() < 0.3) quad(trim, p.from, p.to, p.y0, p.y1, z - 0.015, shaded(GRIME, 0.7 + rnd() * 0.6)); }
 }
 /** A door from the street. */
-export function bayDoor({ shell, trim }: Pair, h: Hole, seed: number) {
-  sides(trim, h, 0, -0.22, DULL, null); leaf(shell, trim, h, -HINGE.back, RED, mulberry32(seed));
-  const m = (h.from + h.to) / 2; trim.slab(m - 0.1, m + 0.1, h.y0 + 0.55, h.y0 + 0.59, -HINGE.back, -HINGE.back + 0.05, IRON).slab(h.from, h.to, h.y0, h.y0 + 0.05, -HINGE.back, -HINGE.back + 0.02, IRON);
+export function bayDoor({ shell, trim }: Pair, h: Hole, seed: number, up = 0) {
+  sides(trim, h, 0, -0.22, DULL, null); leaf(shell, trim, h, -HINGE.back, RED, mulberry32(seed), up); const m = (h.from + h.to) / 2, foot = h.y0 + up, z = -HINGE.back;
+  shell.face([[h.from, 0, 0], [h.to, 0, 0], [h.to, 0, -0.22], [h.from, 0, -0.22]], DULL);
+  trim.slab(m - 0.1, m + 0.1, foot + 0.55, foot + 0.59, z, z + 0.05, IRON).slab(h.from, h.to, foot, foot + 0.05, z, z + 0.02, IRON); if (up) shell.face([[h.from, foot, z - HINGE.thick], [h.to, foot, z - HINGE.thick], [h.to, foot, z], [h.from, foot, z]], shaded(RED, 0.5));
 }
 /** The same door from the hall, in the frame of that wall, whose face is at 0. `high`: up to the ceiling. */
-export function bayInside(shell: Kit, trim: Kit, h: Hole, high: number, seed: number) {
-  leaf(shell, trim, h, -0.22 + HINGE.back + HINGE.thick, shaded(RED, 0.8), mulberry32(seed));
+export function bayInside(shell: Kit, trim: Kit, h: Hole, high: number, seed: number, up = 0) {
+  const back = shaded(RED, 0.8); leaf(shell, trim, h, HINGE.back + HINGE.thick - 0.22, back, mulberry32(seed), up);
+  if (up) { // the upper half of it lies on its rails under the ceiling
+    const y = h.y1 + 0.06, flat = (a: number, b: number, u: number, v: number, at: number, l: Look) => shell.face([[a, at, u], [b, at, u], [b, at, v], [a, at, v]], l); flat(h.from, h.to, 0.12, 0.12 + up, y, back);
+    for (const p of panesOf(h)) if (p.y0 + up > h.y1) flat(p.from, p.to, 0.12 + p.y0 + up - h.y1, 0.12 + p.y1 + up - h.y1, y - 0.004, GRIME);
+    for (const x of [h.from - 0.04, h.to + 0.04]) { shell.beam([x, y, 0.05], [x, y, 0.4 + up], 0.05, 0.07, RUST); shell.beam([x, y, 0.3 + up], [x, high, 0.3 + up], 0.03, 0.03, RUST); }
+  }
   for (const x of [h.from - 0.07, h.to - 0.01]) shell.slab(x, x + 0.08, 0, Math.min(high, h.y1 + 0.3), 0, 0.07, RUST); // the rails it runs in
+}
+
+/** Somebody nailed boards across the first door, left and right of the engine and over its hood. Nothing gets through there, neither in nor out. */
+export function barred(k: Kit, h: Hole, up: number, seed: number) {
+  const rnd = mulberry32(seed ^ 0xb4), wood = look('wood', 0.62, 0.54, 0.43), half = 1.12, x = (h.from + h.to) / 2, put = (a: number, b: number, y: number) => { const t = (rnd() - 0.5) * 0.07, l = shaded(wood, 0.8 + rnd() * 0.35); k.beam([a, y - t, -0.15], [b, y + t, -0.15], 0.03, 0.17 + rnd() * 0.05, l); };
+  for (const [a, b] of [[h.from, x - half], [x + half, h.to]]) { for (let y = 0.16; y < up - 0.4; y += 0.27 + rnd() * 0.06) put(a, b, y); k.beam([(a + b) / 2, 0, -0.18], [(a + b) / 2 + 0.03, up + 0.1, -0.18], 0.09, 0.04, shaded(wood, 0.7)); }
+  put(h.from, h.to, 1.72);
 }
 
 /** The front from the top of the ground floor up, and what hangs on it. In the frame of the front, whose left end is at 0 and whose floor is at 0. */

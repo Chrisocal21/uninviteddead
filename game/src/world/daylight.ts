@@ -17,8 +17,8 @@ export type Lit = { openings: Opening[]; much: Float32Array[]; fromX: Float32Arr
 
 /** The windows and outside doors of a room, one wall after another: along the front, up the right side, along the back, down the left side. */
 export function openingsOf(s: Inside): Opening[] {
-  // the two rows of small panes in the doors for engines: together about half as wide as the door
-  const bays = s.plan === 'fire' ? [s.roll, s.roll2].flatMap((h): Opening[] => (h ? [{ x: (h.from + h.to) / 2, d: 0, nx: 0, nd: -1, half: (h.to - h.from) / 4, y0: h.y1 * 0.42, y1: h.y1 * 0.78, door: false }] : [])) : [];
+  // the two rows of small panes in the doors for engines: together about half as wide as the door. Under the one that stands open there is room for as much, past what stands in it
+  const bays = s.plan === 'fire' ? [s.roll, s.roll2].flatMap((h, i): Opening[] => (h ? [{ x: (h.from + h.to) / 2, d: 0, nx: 0, nd: -1, half: (h.to - h.from) / 4, ...(s.ajar && !i ? { y0: 0.4, y1: s.ajar } : { y0: h.y1 * 0.42, y1: h.y1 * 0.78 }), door: false }] : [])) : [];
   return [...s.outer.flatMap(({ side: { L }, windows, doors }, n) => [...windows.map((h) => ({ h, door: false })), ...doors.map((h) => ({ h, door: true }))].map(({ h, door }) => {
     const t = (h.from + h.to) / 2, base = { half: (h.to - h.from) / 2, y0: h.y0, y1: h.y1, door };
     return n === 0 ? { ...base, x: t, d: 0, nx: 0, nd: -1 } : n === 1 ? { ...base, x: s.W, d: t, nx: 1, nd: 0 } : n === 2 ? { ...base, x: L - t, d: s.D, nx: 0, nd: 1 } : { ...base, x: 0, d: L - t, nx: -1, nd: 0 };
