@@ -74,6 +74,8 @@ export class Kit {
   /** Work in a frame at (x, y, z) turned by `yaw` about y (yaw 0: front faces +z) until the next call. */
   at(x: number, y: number, z: number, yaw = 0, riseX = 0, riseZ = 0): this { this.ox = x; this.oy = y; this.oz = z; this.c = Math.cos(yaw); this.s = Math.sin(yaw); this.riseX = riseX; this.riseZ = riseZ; return this; }
   get triangles() { return this.m / 3; }
+  /** Where a spot in the frame being worked in is in the world. */
+  spot(x: number, y: number, z: number) { return { x: this.ox + x * this.c + z * this.s, y: this.oy + y, z: this.oz - x * this.s + z * this.c }; }
   /** Corners of triangles so far: what is drawn between two of these can be taken out of the finished mesh again (`blank`). */
   get thirds() { return this.m; }
   /** Corners so far. */

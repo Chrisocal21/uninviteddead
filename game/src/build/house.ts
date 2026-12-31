@@ -2,6 +2,8 @@
 import { mulberry32 } from '../land/util/rng';
 import type { Pt } from '../land/valley/types';
 import type { Block, Hole, Inside, Outer } from '../world/inside';
+import type { Fate } from '../world/age';
+import { lost } from '../world/broken';
 import { along, type Plot, type Side } from '../world/plots';
 import { CELL, DECK, SLOPE, STOREY, THICK, type Kind, type Piece } from './pieces';
 import { furnish, roomsOf, wallsIn, type Shape, type Storey, type Up } from './home';
@@ -40,11 +42,11 @@ export function houseOf(front: Side, D: number, floor: number, floors: number, d
   return out;
 }
 /** One of the town's own houses, in the colors it always had, and its rooms, one storey after another. */
-export function townHouse(q: Plot, /** `world/age.ts` */ age?: number): { pieces: Piece[]; rooms: Inside[] } {
+export function townHouse(q: Plot, /** `world/age.ts` */ age?: number, /** What it tells: then its windows are as the years left them (`world/broken.ts`). */ fate?: Fate): { pieces: Piece[]; rooms: Inside[] } {
   const rnd = mulberry32(q.seed ^ 0x2b5); rnd(); // the same luck as `raise`
   const wall = HOUSE_SKINS[Math.floor(rnd() * HOUSE_SKINS.length)], roof = Math.floor(rnd() * TOWN_COVERS), front = q.sides[q.front], W = front.L, D = q.sides[(q.front + 1) % 4].L, shape = shapeOf(W, D, q.floors, q.door), luck = mulberry32(q.seed ^ 0x91a), storeys = roomsOf(shape, luck);
   const pieces = houseOf(front, D, q.floor, q.floors, q.door, { wall, roof, floor: 0 }, rnd, true, storeys);
-  if (age !== undefined) for (const p of pieces) p.age = age;
+  if (age !== undefined) for (const p of pieces) { p.age = age; if (fate && p.kind === 'window' && lost({ age, fate }, p.x, p.z, p.y - q.floor)) p.gone = p.lost = true; }
   return { pieces, rooms: storeys.map((s, f) => roomIn(q, pieces, D, shape, s, f, luck)) };
 }
 /** One storey as a place to be in: what stands in it, with the walls between the rooms, so nobody reaches through them. */

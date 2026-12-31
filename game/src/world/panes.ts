@@ -1,6 +1,6 @@
 /**
  * The windows of the buildings you cannot go into. There is nothing in those buildings: the shader works out where a look through the glass would land in a room
- * behind it, and paints that. On the glass: eighteen years of dust, sometimes curtains or a hole, and the sky over the trees across the street.
+ * behind it, and paints that. On the glass: eighteen years of dust, sometimes curtains, and the sky over the trees across the street. A broken one has a hole with a rim of teeth, and boards behind it if somebody nailed it shut.
  */
 import { BufferAttribute, BufferGeometry, MeshStandardNodeMaterial, type Node, type Texture } from 'three/webgpu';
 import { Fn, abs, atan, attribute, cameraPosition, clamp, float, floor, fract, max, min, mix, normalWorldGeometry, normalize, pmremTexture, positionWorld, property, reflect, select, sin, smoothstep, step, texture, varying, vec2, vec3 } from 'three/tsl';
@@ -9,6 +9,10 @@ import { skyLight } from '../land/world/indoors';
 /** The room behind a window, in the wall's own frame, and what sort it is. `luck`: 0 to 1023, decides the rest; windows with the same luck and room look into the same room. */
 export type Behind = { x0: number; x1: number; y0: number; y1: number; deep: number; kind: 'home' | 'shop' | 'work'; luck: number };
 const KINDS = { home: 0, shop: 1, work: 2 };
+/** What is left of the glass: all of it, a hole with cracks round it, only a rim, or a rim in the lower or the upper half. And what is nailed up behind it. */
+export const REST = { whole: 0, holed: 1, rim: 2, low: 3, high: 4 } as const, NAILED = { no: 0, boards: 1, sheet: 2 } as const;
+/** Both in one number. */
+export const brokenAs = (rest: keyof typeof REST, nailed: keyof typeof NAILED = 'no') => REST[rest] + 5 * NAILED[nailed];
 
 export class Panes {
   private pos: number[] = []; private nor: number[] = []; private room: number[] = []; private win: number[] = []; private who: number[] = []; private idx: number[] = [];
@@ -16,12 +20,12 @@ export class Panes {
   /** As in `Kit`: the wall faces +z. */
   at(x: number, y: number, z: number, yaw = 0): this { this.ox = x; this.oy = y; this.oz = z; this.c = Math.cos(yaw); this.s = Math.sin(yaw); return this; }
   get triangles() { return this.idx.length / 3; }
-  /** One sheet of glass. `bare`: no curtains in it, as in a door or over a shop window. */
-  add(x0: number, x1: number, y0: number, y1: number, z: number, r: Behind, bare = false): this {
+  /** One sheet of glass. `bare`: no curtains in it, as in a door or over a shop window. `how`: how it is broken (`brokenAs`). */
+  add(x0: number, x1: number, y0: number, y1: number, z: number, r: Behind, bare = false, how = 0): this {
     const n = this.pos.length / 3;
     for (const [x, y] of [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]) {
       this.pos.push(this.ox + x * this.c + z * this.s, this.oy + y, this.oz - x * this.s + z * this.c); this.nor.push(this.s, 0, this.c);
-      this.room.push(x - r.x0, y - r.y0, r.x1 - r.x0, r.y1 - r.y0); this.win.push(x - x0, y - y0, x1 - x0, y1 - y0); this.who.push(r.luck, KINDS[r.kind], r.deep, (bare ? 1 : 0) + Math.round((Math.abs(x0 * 13.7 + y0 * 5.3 + this.ox * 3.1 + this.oz * 7.7) % 1) * 255) * 2);
+      this.room.push(x - r.x0, y - r.y0, r.x1 - r.x0, r.y1 - r.y0); this.win.push(x - x0, y - y0, x1 - x0, y1 - y0); this.who.push(r.luck, KINDS[r.kind], r.deep, (bare ? 1 : 0) + Math.round((Math.abs(x0 * 13.7 + y0 * 5.3 + this.ox * 3.1 + this.oz * 7.7) % 1) * 255) * 2 + how * 512);
     }
     this.idx.push(n, n + 1, n + 2, n, n + 2, n + 3); return this;
   }
@@ -52,7 +56,7 @@ export function paneMaterial(env: Texture, weather: Texture, cards: Texture | nu
   const glow = property('vec3', 'paneGlow') as unknown as V3 & { assign(v: unknown): void }, dull = property('float', 'paneDull') as unknown as F & { assign(v: unknown): void };
   m.colorNode = Fn(() => {
     const n = normalWorldGeometry, t = vec3(n.z, 0, n.x.negate()), see = positionWorld.sub(cameraPosition).toVar(), far = see.length().toVar(), v = see.div(far).toVar();
-    const luck = floor(who.x.add(0.5)), h = (k: number) => fract(sin(luck.mul(k).add(k * 1.7)).mul(4375.85)) as unknown as F, own = floor(who.w.mul(0.5).add(0.01)), mine = (k: number) => fract(sin(own.mul(k).add(luck.mul(0.37)).add(k)).mul(4375.85)) as unknown as F, bare = fract(who.w.mul(0.5)).greaterThan(0.2);
+    const luck = floor(who.x.add(0.5)), h = (k: number) => fract(sin(luck.mul(k).add(k * 1.7)).mul(4375.85)) as unknown as F, state = floor(who.w.mul(0.5).add(0.01)), how = floor(state.div(256).add(0.001)), own = state.sub(how.mul(256)), nailed = floor(how.div(5).add(0.01)), rest = how.sub(nailed.mul(5)).toVar(), mine = (k: number) => fract(sin(own.mul(k).add(luck.mul(0.37)).add(k)).mul(4375.85)) as unknown as F, bare = fract(who.w.mul(0.5)).greaterThan(0.2);
     const shop = who.y.greaterThan(0.5).and(who.y.lessThan(1.5)), work = who.y.greaterThan(1.5);
     // the look goes on into the room until it meets a wall, the floor or the ceiling
     const r = vec3(v.dot(t), v.y, max(v.dot(n).negate(), 0.03)).toVar(), o = vec3(room.x, room.y, 0), size = vec3(room.z, room.w, who.z);
@@ -75,17 +79,28 @@ export function paneMaterial(env: Texture, weather: Texture, cards: Texture | nu
     const pull = mine(4.9).mul(0.2).add(0.17).mul(float(1).sub(sin(clamp(q.y.div(win.w), 0, 1).mul(2.6)).mul(0.22))), left = step(f, pull), right = step(float(1).sub(pull), f);
     const drawn = select(kind.lessThan(0.36), max(left, right), select(kind.lessThan(0.48), left, select(kind.lessThan(0.62), step(0.025, abs(f.sub(0.55))), float(0)))) as unknown as F;
     const slats = kind.greaterThan(0.62).and(kind.lessThan(0.8)), length = mine(6.7).mul(0.6).add(0.4).mul(win.w).add(sin(floor(q.x.mul(3)).mul(7)).mul(0.03)), slat = fract(q.y.add(sin(q.x.mul(2.1)).mul(0.012)).div(0.055)), blind = select(slats.and(y.lessThan(length)), smoothstep(0.14, 0.2, slat), 0);
-    const fold = sin(q.x.mul(58).add(sin(q.y.mul(2.3)).mul(0.9)).add(mine(8.3).mul(6))).mul(0.5).add(0.5), home = who.y.lessThan(0.5).and(bare.not()), hung = select(home, max(drawn, blind), 0).toVar();
+    const fold = sin(q.x.mul(58).add(sin(q.y.mul(2.3)).mul(0.9)).add(mine(8.3).mul(6))).mul(0.5).add(0.5), home = who.y.lessThan(0.5).and(bare.not()).and(how.lessThan(0.5)), hung = select(home, max(drawn, blind), 0).toVar();
     const cloth = select(slats, vec3(0.5, 0.48, 0.41).mul(slat.mul(0.5).add(0.45)), oneOf(mine(3.7), CLOTH).mul(fold.mul(0.6).add(0.36)));
-    // a hole somebody made, with cracks running out from it
-    const broken = mine(12.1).lessThan(0.06), hole = win.xy.sub(win.zw.mul(vec2(mine(14.3).mul(0.4).add(0.3), mine(16.1).mul(0.4).add(0.35)))), turn = atan(hole.y, hole.x), teeth = abs(fract(turn.mul(1.27).add(mine(18.3).mul(5))).sub(0.5)).add(abs(fract(turn.mul(2.7)).sub(0.5)).mul(0.6)), reach = hole.length().div(min(win.z, win.w).mul(teeth.mul(0.5).add(0.13)));
-    const gone = select(broken, step(reach, 1), 0), crack = select(broken, smoothstep(0.02, 0, abs(fract(turn.mul(1.27).add(mine(18.3).mul(5))).sub(0.02))).mul(smoothstep(2.4, 1, reach)).mul(step(1, reach)), 0);
+    // a hole somebody made, mostly near a corner, with cracks running out from it
+    const holed = rest.greaterThan(0.5).and(rest.lessThan(1.5)), least = min(win.z, win.w), hole = win.xy.sub(win.zw.mul(vec2(mine(14.3).mul(0.8).add(0.1), mine(16.1).mul(0.8).add(0.1)))), away_ = hole.length(), turn = atan(hole.y, hole.x).mul(3.5 / Math.PI).add(mine(18.3).mul(5)), ray = fract(turn), teeth = abs(ray.sub(0.5)).add(abs(fract(turn.mul(2).add(0.3)).sub(0.5)).mul(0.5)), reach = away_.div(least.mul(teeth.mul(0.62).add(0.12)));
+    const line = abs(fract(turn.add(sin(away_.mul(11)).mul(0.07))).sub(0.5)).mul(away_).mul((2 * Math.PI) / 7), thin = far.mul(0.0008).add(0.004), crack = select(holed, smoothstep(thin, thin.mul(0.2), line).mul(smoothstep(4.2, 1.2, reach.mul(mine(21.7).mul(0.8).add(0.6)))).mul(step(1, reach)), 0);
+    // or only a rim of teeth, all round the pane or round half of it
+    const mid = win.w.mul(0.5), y0 = select(rest.greaterThan(3.5), mid, 0), y1 = select(rest.greaterThan(2.5).and(rest.lessThan(3.5)), mid, win.w), top_ = min(win.z, y1.sub(y0));
+    const saw = (s: F, k: number, wide: number, high: number) => { const i = floor(s.div(wide)), u = fract(s.div(wide)), dice = (m: number) => fract(sin(i.mul(12.9).add(own.mul(0.71)).add(luck.mul(0.13)).add(k * 7.1 + m)).mul(4375.85)), peak = dice(3.3).mul(0.7).add(0.15), t = dice(9.7); return select(u.lessThan(peak), u.div(peak), float(1).sub(u).div(float(1).sub(peak))).mul(t.mul(t).mul(high).mul(top_)); };
+    const tooth = (s: F, k: number) => max(saw(s, k, 0.11, 0.22), saw(s.add(k * 0.17), k + 4, 0.29, 0.5)).add(0.012), rim = max(max(tooth(win.y as unknown as F, 0).sub(win.x), tooth(win.y as unknown as F, 1).sub(win.z.sub(win.x))), max(tooth(win.x as unknown as F, 2).sub(win.y.sub(y0)), tooth(win.x as unknown as F, 3).sub(y1.sub(win.y)))), open = rest.greaterThan(1.5).and(win.y.greaterThan(y0)).and(win.y.lessThan(y1)).and(rim.lessThan(0));
+    const gone = max(select(holed, step(reach, 1), 0), select(open, 1, 0)).toVar(), shines = select(rest.greaterThan(1.5).and(rim.greaterThan(0)), smoothstep(far.mul(0.0006).add(0.007), 0, rim), 0); // the broken edge catches the light
     const cloud = texture(weather, vec2(positionWorld.dot(t), positionWorld.y.mul(0.4)).mul(0.21)), edge = min(min(win.x, win.z.sub(win.x)), min(win.y, win.w.sub(win.y)));
-    const film = clamp(smoothstep(0.35, 0.9, cloud.r).mul(0.34).add(cloud.g.mul(0.14)).add(smoothstep(0.16, 0, edge).mul(0.3)).add(smoothstep(0.4, 0, win.y).mul(0.12)).add(0.05).add(mine(20.9).pow(3).mul(0.25)), 0, 0.85).mul(float(1).sub(gone)).toVar();
+    const film = clamp(smoothstep(0.35, 0.9, cloud.r).mul(0.34).add(cloud.g.mul(0.14)).add(smoothstep(0.16, 0, edge).mul(0.3)).add(smoothstep(0.4, 0, win.y).mul(0.12)).add(0.05).add(mine(20.9).pow(3).mul(0.25)).add(select(rest.greaterThan(1.5), 0.34, select(holed, 0.12, 0))), 0, 0.85).mul(float(1).sub(gone)).toVar();
     const bent = normalize(n.add(t.mul(cloud.r.sub(0.5).mul(0.05))).add(vec3(0, 1, 0).mul(cloud.b.sub(0.5).mul(0.03)))), way = reflect(v, bent) as unknown as V3, shine = mirrored(env, way, 0.12).mul(sheen(r.z as unknown as F)).mul(float(1).sub(film.mul(0.75))).mul(float(1).sub(gone));
-    glow.assign(c.mul(skyLight).mul(1.25).mul(float(1).sub(hung)).mul(float(1).sub(film)).add(shine).add(crack.mul(skyLight).mul(0.09)));
+    // what somebody nailed over it from inside: boards, not quite level, one of them gone here and there, or a sheet of plywood
+    const b = win.xy.add(r.xy.mul(float(0.05).div(r.z))), row_ = b.y.add(b.x.sub(win.z.mul(0.5)).mul(mine(23.9).sub(0.5).mul(0.12))).div(0.2), nth = floor(row_), fresh = fract(sin(nth.mul(17.3).add(own.mul(0.9))).mul(4375.85)), slit = fract(row_), wood = texture(weather, vec2(b.x.mul(0.31).add(nth.mul(0.37)), b.y.mul(3.7))) as unknown as Node<'vec4'>;
+    const plank = step(0.05, slit).mul(step(slit, fresh.mul(0.12).add(0.86))).mul(step(0.09, fresh)), sheet = nailed.greaterThan(1.5), seam = smoothstep(0.004, 0.012, abs(b.x.sub(win.z.mul(0.5)))), up_ = select(nailed.greaterThan(0.5), select(sheet, select(win.z.greaterThan(1.3), seam, 1), plank), 0).toVar();
+    const lumber = select(sheet, vec3(0.46, 0.37, 0.27).mul(wood.r.mul(0.5).add(0.6)), vec3(0.42, 0.34, 0.255).mul(fresh.mul(0.7).add(0.55)).mul(wood.g.mul(0.7).add(0.55)));
+    // a room with no light but what comes in is dark through a hole, and darker still between boards
+    const dim = select(nailed.greaterThan(0.5), 0.1, select(rest.greaterThan(0.5), 0.3, 1));
+    glow.assign(c.mul(skyLight).mul(1.25).mul(dim).mul(float(1).sub(hung)).mul(float(1).sub(up_)).mul(float(1).sub(film)).add(shine).add(crack.mul(0.07).add(shines.mul(0.035)).mul(skyLight)));
     dull.assign(mix(0.09, 0.8, max(film, gone)));
-    return mix(cloth.mul(hung).mul(1.25), vec3(0.24, 0.225, 0.19), film);
+    return mix(cloth.mul(hung).mul(1.25).add(lumber.mul(up_)), vec3(0.24, 0.225, 0.19), film);
   })();
   m.emissiveNode = glow; m.roughnessNode = dull; m.envNode = vec3(0) as unknown as Node; return m;
 }

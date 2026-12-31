@@ -1,14 +1,17 @@
 /** The fine points of the outside of a building: windows set back in the wall, doors, cornices, awnings and signs. `fronts.ts` and `rooms.ts` put houses and shops together from these. All of it in the wall's own frame: x along it, y over the floor, z out. */
 import { look } from '../build/skins';
+import type { Years } from './age';
+import { blown, paneOf } from './broken';
 import type { Hole } from './inside';
 import type { Kit, Look } from './kit';
-import type { Behind, Panes } from './panes';
+import { brokenAs, type Behind, type Panes } from './panes';
 import { hang, pic, type Pic } from './pictures';
+import { dice, rag, splinters } from './shards';
 
 export type V = [number, number, number];
 /** `shell` casts shadows and shows from afar; `trim` is the fine work you only see up close. */
 export type Pair = { shell: Kit; trim: Kit };
-export type Crew = Pair & { /** The glass. */ panes: Panes };
+export type Crew = Pair & { /** The glass. */ panes: Panes; /** How old the building being drawn is, and what it tells. */ years?: Years; groundAt?(x: number, z: number): number };
 export const shaded = (l: Look, k: number): Look => ({ ...l, tint: (l.tint ?? [1, 1, 1]).map((v) => v * k) as V });
 const DARK = look('plain', 0.03, 0.03, 0.03), IRON = look('plain', 0.05, 0.05, 0.052, 0.5), STEEL = look('plain', 0.26, 0.26, 0.25, 0.42), BRASS = look('plain', 0.3, 0.21, 0.09, 0.35), LAMP = look('plain', 0.62, 0.58, 0.46, 0.4), BOARD = look('wood', 1, 0.88, 0.72), PLY = look('plywood', 0.62, 0.58, 0.52);
 
@@ -32,8 +35,8 @@ export function casing(k: Kit, { from: a, to: b, y0, y1 }: Hole, w: number, t: n
 export type Sash = { across: number; up: number; slides: 'up' | 'side' | null };
 export type WindowLook = { /** How far back the glass is. */ deep: number; lining: Look; sill: Look; frame: Look; sash: Sash; /** Boards round it, a stone over it, or nothing. */ round: 'boards' | 'stone' | 'none'; trim: Look };
 /** A window in a hole that is already in the wall. `behind`: the room that is not there, or null where there is a real one: then it has no glass of its own. */
-export function windowIn({ trim, panes }: Crew, h: Hole, o: WindowLook, behind: Behind | null, boarded = 0, rnd: () => number = Math.random) {
-  const { from: a, to: b, y0, y1 } = h, t = o.round === 'boards' ? 0.035 : 0, z = -o.deep + 0.045, w = b - a;
+export function windowIn(c: Crew, h: Hole, o: WindowLook, behind: Behind | null, boarded = 0, rnd: () => number = Math.random) {
+  const { trim, panes } = c, { from: a, to: b, y0, y1 } = h, t = o.round === 'boards' ? 0.035 : 0, z = -o.deep + 0.045, w = b - a;
   sides(trim, h, t, -o.deep, o.lining, o.sill);
   if (o.round === 'boards') { casing(trim, h, 0.1, t, o.trim); trim.slab(a - 0.14, b + 0.14, y1 + 0.115, y1 + 0.15, 0, 0.085, o.trim).slab(a - 0.14, b + 0.14, y0 - 0.06, y0, 0, 0.085, o.sill).slab(a - 0.1, b + 0.1, y0 - 0.15, y0 - 0.06, 0, 0.025, o.trim); }
   else if (o.round === 'stone') trim.slab(a - 0.18, b + 0.18, y1, y1 + 0.22, 0, 0.035, o.trim).slab(a - 0.12, b + 0.12, y0 - 0.12, y0, 0, 0.08, o.sill);
@@ -41,8 +44,16 @@ export function windowIn({ trim, panes }: Crew, h: Hole, o: WindowLook, behind: 
   if (o.sash.slides === 'up') bar(i.from, i.to, mid - 0.025, mid + 0.025, 0.02); else if (o.sash.slides === 'side') bar((a + b) / 2 - 0.028, (a + b) / 2 + 0.028, i.y0, i.y1, 0.02);
   const halves = o.sash.slides === 'up' ? 2 : 1, n = o.sash.across * (o.sash.slides === 'side' ? 2 : 1); for (let k = 1; k < n; k++) if (!(o.sash.slides === 'side' && k === n / 2)) { const x = a + (w * k) / n; bar(x - 0.011, x + 0.011, i.y0, i.y1, 0); }
   for (let s = 0; s < halves; s++) for (let k = 1; k < o.sash.up; k++) { const y = y0 + ((y1 - y0) * (s + k / o.sash.up)) / halves; bar(i.from, i.to, y - 0.011, y + 0.011, 0); }
-  if (behind) panes.add(i.from, i.to, i.y0, i.y1, -o.deep + 0.012, behind);
+  if (behind) panes.add(i.from, i.to, i.y0, i.y1, -o.deep + 0.012, behind, false, boarded ? 0 : smashed(c, i, o));
   if (boarded) boardsOver(trim, h, rnd, boarded > 1);
+}
+/** Draws what lies under a broken window and hangs out of it. How its glass is, for `Panes`. */
+function smashed({ trim, years, groundAt }: Crew, i: Hole, o: WindowLook): number {
+  const x = (i.from + i.to) / 2, p = trim.spot(x, i.y0, 0), how = paneOf(years, p.x, p.z, i.y0); if (how === 'whole') return 0;
+  const rnd = dice(p.x, p.z, `shards ${Math.round(i.y0)}`), top = trim.top, half = how !== 'cracked' && o.sash.slides === 'up' ? rnd() : 1, rest = how === 'cracked' ? 'holed' : half < 0.3 ? 'low' : half < 0.42 ? 'high' : 'rim', mid = (i.y0 + i.y1) / 2; trim.top = null;
+  if (groundAt) splinters(trim, i, (u, v) => { const q = trim.spot(u, 0, v); return groundAt(q.x, q.z) - q.y; }, rnd, how === 'cracked' ? 5 : 16);
+  if (how === 'gapes' && rest !== 'high' && blown(p.x, p.z)) rag(trim, rest === 'low' ? { ...i, y1: mid } : i, -o.deep + 0.02, rnd); trim.top = top;
+  return brokenAs(rest, how === 'shut' ? (rnd() < 0.3 ? 'sheet' : 'boards') : 'no');
 }
 /** Somebody nailed it shut: boards across it, or one sheet of plywood. */
 export function boardsOver(k: Kit, { from: a, to: b, y0, y1 }: Hole, rnd: () => number, sheet = false) {
