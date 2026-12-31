@@ -78,6 +78,13 @@
 - Yes: what the fall gives you. Chanterelles after the rain, hazelnuts, apples in the old orchards, and the salmon run in the Skagit.
   - Checked: the state let people fish for coho in the Skagit until December 31 in [2020](https://wdfw.wa.gov/fishing/regulations/emergency-rules/coho-season-extended-skagit-river-2020-10) and [2024](https://wdfw.wa.gov/fishing/regulations/emergency-rules/skagit-river-coho-season-extended-through-dec-31-temporary-closure-scheduled-between-gilligan-creek-2024-10). So a start on October 25 is in the middle of it.
   - Careful with blackberries, said yes to as well: as far as Claude knows they are over by October. The canes are everywhere, the berries come in August. They belong to the second summer.
+- Yes (Dec 31, 10:08 AM): **you save your own seeds.** The packets out of the stores are 18 years old, so most of them never come up, and the few that do are precious. In the fall you let your best plants go to seed, dry the seeds, and keep them in jars for the spring. When mice or damp get into the jar, next year's garden is gone.
+  - Checked: that is how it is. Even [kept well](https://ucanr.edu/media/309509) onion seed is good for about a year, beans and carrots three, tomatoes and squash four, lettuce six. After 18 years next to nothing in a packet is alive.
+  - Suggested by Claude: **the best seeds are not in a store.** They are in the old gardens, where plants have seeded themselves every year since. So a wild garden is worth more than a shelf of packets, and one more reason to look behind the houses.
+  - Suggested by Claude: **try them out first.** Ten seeds in a wet cloth near the stove, and a few days later you see how many sprout. Something to do in the winter, and then you know what you have before the spring.
+  - Suggested by Claude: a choice at every harvest. Eat the best ones, or keep them for seed. And always more than one jar, in more than one place, so one mouse never ends the garden.
+  - The stray cat that keeps the mice away has a real job here.
+  - It needs the calendar first. **Today, checked in the code:** every packet grows, no matter how old, and a plant that bears once gives you one packet back.
 - Yes: black bears and cougars, and they are bold by now. A bear comes for food you leave out, a cougar follows you at dusk. Hang your food in a tree, or use a bear canister or a bear box ([NIGHT_IDEAS.md](NIGHT_IDEAS.md)). They are at ranger stations and campgrounds, and a rough one can be made.
 
 ## What gives you away

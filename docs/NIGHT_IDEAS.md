@@ -84,7 +84,7 @@ The pattern Chris likes, in his words: "Oh, I have to go do this to get that to 
   - you have a tow truck. One that works stands somewhere on the map, and whoever found it has it among their vehicles.
   - you stay where you are until it is over
 - Idea: you see it coming the evening before, and a truck under a roof stays free. Digging it out with a shovel takes time and warms you up. So being snowed in is something you could have prevented, and never just bad luck.
-- Idea: a tow truck helps two players the most: one drives it, the other sits in the stuck one. Towing a car is in the game already.
+- Idea: a tow truck helps two players the most: one drives it, the other sits in the stuck one. Towing is not in the game yet (checked Dec 31: what the code calls "towing" is the truck your friend drives).
 - **Chris (8:25 AM):** bear canisters and bear lock boxes, as they stand at real campgrounds. Idea: food you leave in a tent or in the truck bed overnight brings a bear, and food in one of these does not. A canister is small and you carry it, a box stays where it is and holds a lot. Some stand at the camps already, with something still in them.
 - **Chris:** tracks in dirt and in mud, and reflections. "All of that needs to happen." Idea: tracks are worth something, too. You see that somebody was here, and the dead can follow yours.
 - Idea: the rain library we are trying can do snow as well ([WEATHER.md](WEATHER.md))
@@ -173,6 +173,50 @@ How it fits together, suggested by Claude:
 
 **Today, checked in the code:** what you have searched stays empty for good, so there is no reason to go back. There is no ladder and no gun cabinet yet. The crowbar is there.
 
+## Roads you clear (Dec 31, 10:02 AM)
+
+- **Chris,** asked about bridges the floods took and that you rebuild: "I don't know about the rebuilding part of it. I like what you're doing there." Instead: "there's fallen trees and roadways and stuff like that to clear the roads to get through."
+- **Chris (10:05 AM):** "a lot more" of that: a fallen tree here, a sinkhole there, "that you would have to like fill in or you have to like cut the tree down to get through". "Being like, natural issues."
+- So: **no rebuilding of bridges.** After 18 years there are trees and wrecks across the roads, and you clear them. The same idea was in the research of Dec 29 ([IDEAS.md](IDEAS.md)).
+- To settle: does a bridge that is gone still stand on the map as something you go around?
+
+How it could work, suggested by Claude:
+
+- **A tree:** saw or chop it up, and take the wood home. Small ones go fast, a big one takes a while and the dead hear it.
+- **A wreck:** hook it to the truck and pull it aside, or take parts off it first.
+- **A sinkhole:** the old pipe under the road rusted through and the road fell in. You fill it with rocks, logs and dirt, brought in the truck bed. Each load shows, and when it is level you drive over it.
+- **Rocks and mud** that came down a slope: a shovel, and the big rocks get pulled away. Small ones only, a few truckloads. No buried houses: a real slide near here killed 43 people, and [LAND.md](LAND.md) says to leave that out.
+- **A beaver dam** that put the road under water: open the dam and it runs off over a few hours. The beavers build it again if you leave them the wood.
+- **Blackberry vines** right over an old side road: cut your way in. A road nobody has seen for years, with something at the end of it.
+- Yes to all three (10:09 AM), **and rare:** thin ice on a pond in winter, a wasp nest in a shed you want to search, a bear asleep in one. You come back later, or you smoke them out. Rare means you go a whole game and meet the bear once, and open every shed door slowly after that.
+- **Each one asks for a different tool,** so a road can stay closed until you have found the right one. That is one more reason to go back.
+- **What you clear stays clear.** It is your road from then on, and it is on your map. After a storm there can be a new tree, so a storm means something the morning after.
+- **On foot you always get past.** Only the truck is stopped, so nobody is ever locked in, and the way home on the first day is open.
+- A roadblock is a reason to stop the truck in a bad spot. Two players: one saws, the other watches.
+- Start with one tree on one road out of Concrete, and see if it is fun.
+
+**Today, checked in the code:** chopping down a tree and cutting it up works, and so does taking a car apart. New are trees that lie across a road from the start, pulling a wreck, and keeping in your save what you cleared. **The ground itself cannot change while you play:** the land is shaped once, when the game loads. So a sinkhole has to be made with the land, and filling it is a piece that goes in on top. Trees come first, holes after that.
+
+## The wind carries your smell (Dec 31, 10:03 AM)
+
+- Yes: animals and the dead both notice you by smell, and the wind decides how far. With the wind at your back a deer is gone before you see it, and the dead turn towards you. Come from the other side.
+- Yes: blood on you after butchering carries. So you wash.
+- **You read the wind off the grass.** It already leans and moves with one wind for the whole valley. On the phone: drop a bit of grass and see where it goes.
+- **Later, not now (Chris, 10:07 AM):** "we should do what you think", and "we shouldn't add that right now. That should be a later to do". So all of it moved to 2028 on the roadmap, as one piece of work.
+- **Cooking stays safe,** as he said the night before: its smell draws nobody ([TONIGHT.md](TONIGHT.md)). What Claude would do once smell is in: a stove indoors stays safe for good, and only raw meat or meat over an open fire can bring an animal, a bear for example. Never the dead. Cooking is the quiet part of the day, and it should not turn into a fight. Ask him again when it is its turn.
+- **Today, checked in the code:** deer go by seeing and hearing only. The dead smell one thing, a dead animal within 34 m, and the wind does not matter.
+
+## Washing up (Dec 31, 10:03 AM)
+
+- **Chris:** "I also want to add the ability to like wash faces and wash yourself in like a sink", and in a shower.
+- Suggested by Claude:
+  - **You see that you need it.** Blood and mud on your hands and sleeves, no bar and no number. Only a fight, butchering and mud do it, so it is never a daily chore.
+  - **It is worth something.** Clean hands before you cook or bandage something: less chance of getting sick or of a bad wound. Once smell is in the game (2028), you are smelled from less far, too.
+  - **Where:** the river, for free, and cold. A sink or a tub, with water you bring. A shower you rig up: a barrel up high with a hose, and the sun warms it.
+  - **Warm water feels like a reward.** In winter, cold water costs you warmth, so you heat a pot first.
+  - Your friend says something about it. The line is in the game already: "You're washing before you touch any of our food."
+- **Today, checked in the code:** sinks and tubs stand in the houses and their taps turn. A sink gives one last bottle of water, the tub is dry. There is no shower, and no blood or dirt on you.
+
 ## A town where people held out for years (Dec 31, 9:18 AM)
 
 - **Chris:** "It's not just a deserted town; it's a literal like apocalyptic town that is left." Houses people lived in, and "they fixed it up to be the apocalypse style houses".
@@ -180,6 +224,48 @@ How it fits together, suggested by Claude:
 - Yes: what was left behind in every house. A child's drawing, a shopping list, a letter on the fridge: "Gone to the school, come find us." Some lead you to a new place, some only break your heart. Real letters go through the private notes first.
 - Suggested by Claude: **do it early.** It changes how Concrete looks from the first minute, and it is what people see in a demo. The parts are there: boards, fences, barrels, planters. Four or five houses are enough to begin with, each with one idea of its own: the one with the roof garden, the one that was broken into, the one somebody left in order.
 - It is more than the ready-made places in [PEOPLE_AND_PLACES.md](PEOPLE_AND_PLACES.md): those you take over, these tell you something. One house can be both.
+
+## Smoke you follow (Dec 31, 10:35 AM)
+
+- **Chris:** "seeing smoke coming from areas, and you go explore those areas and find like people. NPCs."
+- **Basket: 2028, "Other people".** It needs people who live somewhere, and those come then. **A small first piece in January:** the woman with the barge has a stove on board. When you see her smoke over the river, she is at the landing. So everybody learns early that smoke means somebody.
+- Suggested by Claude:
+  - It is the same rule as for your own fire ([SEASONS.md](SEASONS.md)): smoke by day, a glow at night, and the dead see it, too. What gives them away gives you away.
+  - You never know who it is. Somebody who trades, somebody who wants to be left alone, a camp they left an hour ago with the fire still warm, or a house that is burning.
+  - It is not there every day, and in rain or fog you do not see it. So seeing it is news.
+  - No marker on the map. You look, you take a bearing, and you go.
+
+## Some things only live in certain places (Dec 31, 10:09 AM)
+
+- **Chris:** "to find a rare item in a certain area, like say bees in a certain area that basically would make honey that would mix into the recipes." "Like you have to go to a certain place to get hops. You have to go to a certain place to get aloe. Like we need to make it almost like that." And he thinks of many people playing it.
+
+- **Chris (10:10 AM):** "that would be like a game changer for people to like actually force themselves to go exploring and expand". "So that's definitely noted for later."
+- **How the game grows (Chris, 10:10 AM):** "right now we're just working on Concrete. And then after that, we could take the little things that we've created and basically push them all over the place. Where we need to." So everything is made and tried in Concrete first, and the other places are filled with what works there.
+- **Rare things do not get spread out like that:** "rare resources is not going to get pushed out all over the place". Maybe a second place for honey or wasps, no more.
+
+How it could work, suggested by Claude:
+
+- **The land decides, not luck.** Each rare thing lives where it lives in real life. Whoever knows the valley finds it, and a field guide or somebody's note teaches you the rest.
+- **You never need it to stay alive.** It makes the best version of something: the best meal, the best bow, meat that keeps all winter.
+- **Every town has something no other town has.** That is the reason to drive there, and to trade. The woman with the barge has a little of it, and it is dear.
+- **The same spot for everybody (Chris, 10:22 AM):** "same for everyone, so people know where it's at." Claude had suggested a different tree in each game. So a good spot gets a name, people tell each other about it, and it is worth fighting your way there. The game works like this already: a plant carries the same thing in everybody's game.
+  - Why: "that's like a natural environmental thing. So those things need to be exactly where they are in every game, so you kind of know."
+  - **Later, maybe (Chris):** "the ability to randomize the location of everything." Suggested by Claude: a choice when you start a new game, off unless you turn it on, for people who know the valley by heart. The land, the towns and the river stay. The rare things, the keys and what is in the houses move, and each thing still lands where it could really be: bees in an orchard, never in the river. Two players in one world always see the same.
+- **You can bring some of it home:** a swarm for a bee box, a piece of root, a jar of seeds. That is work for a year, and then it is yours.
+
+| What | Where | What for |
+|---|---|---|
+| Honey | One or two bee trees near old orchards. Watch a bee, see which way it flies home, and smoke the tree | Sweet recipes, on a wound, and it keeps for years. A bee box at home helps the garden |
+| Yew wood | The old forest at Rockport that was never logged | The best bow |
+| Blue huckleberries | High meadows, as on [Sauk Mountain](https://nwwildflowers.com/places/Sauk_Mountain_Sauk_Lake) over Rockport (4,100 to 5,500 feet), late in summer | Dried for the winter, and in cakes. The red ones grow low down and are in the game |
+| Hops | Farms down the river, gone wild on their poles. Really [grown in the Skagit](https://www.laconnerweeklynews.com/story/2019/09/11/news/skagit-valley-hops-harvesting-is-news/4928.html?m=false) | Beer, a tea that lets you sleep, yeast for bread |
+| Seeds | The flats, where [seed was grown for sale since 1885](https://www.historylink.org/file/21283). What was in the fields seeds itself | The best seeds there are ([SEASONS.md](SEASONS.md)) |
+| Salt | The sea, all the way down the river | Meat that keeps |
+
+- Aloe does not grow outdoors up here. What does the same job in the valley (yarrow, plantain) goes with medicine from plants.
+- To check before it is built: wild bees in this valley, and where yew stands.
+- When it is time, **start with the honey,** because Concrete can have it: one bee tree, one jar, two recipes. Until then it is in 2028 on the roadmap, with the towns.
+- **Today, checked in the code:** five wild foods, and they grow all over: red huckleberries, oyster mushrooms, nettles, cattails, and the berry that makes you sick. No bees, no honey. A plant always carries the same thing, in everybody's game.
 
 ## Hurt for a few days (Dec 31, 9:22 AM)
 
@@ -200,9 +286,12 @@ How it fits together, suggested by Claude:
 
 - Yes: your heroes say a short line at certain places in Concrete, once and never again. The lines are story, so they are in the private notes and not in here.
 
-## Your home gets better (Dec 31, 9:23 AM, not settled: he went on to the next one)
+## Your home gets better (Dec 31, 10:00 AM)
 
-- Idea: cold and dusty on day one. You patch the roof, stop the drafts, light the stove, hang pictures. It gets warmer and drier, and you sleep better and heal faster there.
+- Yes ("Yes, absolutely"): cold and dusty on day one. You patch the roof, stop the drafts, light the stove, hang pictures. It gets warmer and drier, and you sleep better and heal faster there.
+- Suggested by Claude: **you see and hear it, no number.** Your breath stops showing indoors, the wind stops whistling through the gap, the drip into the bucket stops. Each thing you fix is one of those.
+- It needs the cold first ([SEASONS.md](SEASONS.md)), and it is what makes the first winter possible: a house you have worked on is warm in January.
+- It works in any house you take over, so moving has a price.
 
 ## Photography
 
@@ -224,6 +313,15 @@ How it fits together, suggested by Claude:
 - Yes: the truck fills up with small things from your trips
 - Yes: a few very short moments instead of movies. You stay in control and the camera only lingers for a second.
 - Idea: when you go to sleep, a few seconds of your camp, quiet, as the end of the day
+
+## Good gear with a story next to it (Dec 31, 10:00 AM)
+
+- **Chris:** the fire axe behind glass, for a firefighter who died (what the laptop builds is in [TODAY.md](TODAY.md)). Then: "So thinking about other things like that, what can we do?"
+- Said on the phone, to look at again with him:
+  - a hunting rifle on the rack in a cabin, with a photo in the frame of a dad and his kid
+  - a shotgun still locked in a patrol car, and the keys on the deputy
+  - a church bell you can ring, and it pulls the dead over there while you are somewhere else
+- **Today, checked in the code:** Concrete has no church, no patrol car and no sheriff in the game yet. The rifle lies in the chest of a camp.
 
 ## A hard town
 

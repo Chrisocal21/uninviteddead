@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 10:33",
+  "updated": "2026-12-31 10:37",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -15,10 +15,9 @@
       { "name": "14 more houses you can walk into", "state": "built" },
       { "name": "Shops that show what people grabbed first", "state": "built" },
       { "name": "Deer that lie the way they fall", "state": "built" },
-      { "name": "The fire station, with a generator on propane", "state": "now" },
-      { "name": "The sawed-off has to be found", "state": "next" },
-      { "name": "Boards get weak", "state": "built" },
-      { "name": "The first trader, if the day is long enough", "state": "next" }
+      { "name": "The fire station, with a generator on propane", "state": "built" },
+      { "name": "The sawed-off has to be found", "state": "now" },
+      { "name": "Boards get weak", "state": "built" }
     ] },
     { "day": "2027-01-01", "name": "Friday", "about": "Two people, one world.", "items": [
       { "name": "What is on the fire and on the table is the same for both", "state": "now" },
@@ -27,52 +26,121 @@
     ] }
   ],
   "years": [
-    { "year": 2027, "picture": "home-at-night", "name": "Your first winter", "goal": "Live through a whole winter in Concrete.", "steps": [
-      { "name": "Ready for other people", "why": "What somebody new stumbles over shows what to fix first.", "items": [
-        { "name": "Your game is kept when you close it", "state": "built" },
-        { "name": "14 more houses you can walk into", "state": "built" },
-        { "name": "Shops that show what people grabbed first", "state": "built" },
-        { "name": "The fire station, with a fire axe and a generator on propane", "state": "now" },
-        { "name": "Deer that lie the way they fall", "state": "built" },
-        { "name": "The sawed-off has to be found", "state": "next" },
-        { "name": "Boards that get weak, and that you mend", "state": "built" },
-        { "name": "A town where people held out for years, and what they left behind", "state": "next" },
-        { "name": "The first trader, with a barge on the river", "state": "next" },
-        { "name": "Sounds, rain and light, picked inside the game", "state": "now" },
-        { "name": "People who have never seen it play the first day", "state": "next" },
-        { "name": "A free demo: Concrete, the first five days", "state": "next" }
+    { "year": 2027, "picture": "home-at-night", "name": "Your first winter", "goal": "Live through a whole winter in Concrete.", "months": [
+      { "month": "2027-01", "picture": "main-street-company", "name": "Ready for other people", "goal": "Somebody who has never seen it gets through the first day.", "blocks": [
+        [
+          { "name": "Your game is kept when you close it", "state": "built" },
+          { "name": "14 more houses you can walk into", "state": "built" },
+          { "name": "Shops that show what people grabbed first", "state": "built" },
+          { "name": "Deer that lie the way they fall", "state": "built" },
+          { "name": "The fire station, with a fire axe behind glass and a generator on propane", "state": "built" },
+          { "name": "The first part of cooking, and two people at one fire", "state": "now" },
+          { "name": "A crafting table, and a table to cut up an animal on", "state": "now" },
+          { "name": "Better hands, guns and knives, and the dead fall like people", "state": "now" },
+          { "name": "Rain, fog and wet roads", "state": "now" },
+          { "name": "The sawed-off has to be found", "state": "now" },
+          { "name": "Boards that get weak, and that you mend", "state": "built" },
+          { "name": "What goes wrong on the first day, fixed: sleeping with two, the kitchen knife and more", "state": "now" }
+        ],
+        [
+          { "name": "Every day has a date, and you start on October 25", "state": "next" },
+          { "name": "A town where people held out for years: the first five houses", "state": "next" },
+          { "name": "The first trader, with a barge on the river", "state": "next" },
+          { "name": "Get the truck off the lift: power first", "state": "next" },
+          { "name": "People who have never seen it play the first day", "state": "next" }
+        ]
       ] },
-      { "name": "Rain and a calendar", "why": "Nearly everything after this asks what day it is and whether it rains.", "items": [
-        { "name": "Rain, fog and wet roads", "state": "now" },
-        { "name": "Every day has a date, and you start on October 25", "state": "next" },
-        { "name": "Short days in winter, and nights that are really dark", "state": "later" },
-        { "name": "Weather you can read: the sky, the geese, an old barometer", "state": "later" },
-        { "name": "Rain barrels that fill up, and boards that rot faster", "state": "later" },
-        { "name": "Wet clothes, a drying rack, and a cold that can turn bad", "state": "later" }
+      { "month": "2027-02", "picture": "rain", "name": "Weather and dark nights", "goal": "The sky decides what you do today.", "blocks": [
+        [
+          { "name": "Weather you can read: the sky, the geese, an old barometer", "state": "later" },
+          { "name": "Short days in winter, and nights that are really dark", "state": "later" },
+          { "name": "Rain barrels that fill up, and boards that rot faster", "state": "later" },
+          { "name": "Wet clothes, a drying rack, and a cold that can turn bad", "state": "later" },
+          { "name": "The sound of outside: wind, birds, the river, rain on a roof", "state": "later" }
+        ]
       ] },
-      { "name": "Getting ready", "why": "Snow is only fair when you could have prepared for it.", "items": [
-        { "name": "A woodpile, racks and bins that you see fill up", "state": "later" },
-        { "name": "A root cellar, food in jars, and mice that want it", "state": "later" },
-        { "name": "Fall food: pumpkins, chanterelles, hazelnuts, apples and the salmon run", "state": "later" },
-        { "name": "A garden that follows the year", "state": "later" },
-        { "name": "Snares, a fish trap and a chicken coop", "state": "later" },
-        { "name": "Food that is good for you or not, and a field guide that tells you", "state": "later" },
-        { "name": "Marks on doors, and locked rooms with the key somewhere in the building", "state": "later" },
-        { "name": "Reasons to go back: a key that fits a door you remember", "state": "later" },
-        { "name": "A sprained ankle or a cut hand that slows you for days", "state": "later" },
-        { "name": "A box that fills you up before a trip", "state": "later" },
-        { "name": "A stray dog that warns you", "state": "later" }
+      { "month": "2027-03", "picture": "side-street", "name": "A free demo", "goal": "Concrete, the first five days, free for everybody.", "blocks": [
+        [
+          { "name": "The free demo", "state": "later" },
+          { "name": "A button to tell us what went wrong", "state": "later" },
+          { "name": "Marks on doors, and locked rooms with the key somewhere in the building", "state": "later" },
+          { "name": "Good gear with a story next to it", "state": "later" },
+          { "name": "Fewer empty drawers when you play on Hard", "state": "later" }
+        ]
       ] },
-      { "name": "Snow", "why": "From the first flakes to the spring.", "items": [
-        { "name": "Snow that slows you down and buries the truck", "state": "later" },
-        { "name": "A shovel, chains and snowshoes, and one tow truck somewhere out there", "state": "later" },
-        { "name": "The dead go stiff in the cold", "state": "later" },
-        { "name": "Tracks in snow, mud and dirt", "state": "later" },
-        { "name": "Smoke and noise that give you away", "state": "later" },
-        { "name": "Bears and cougars, and boxes that keep your food from them", "state": "later" }
+      { "month": "2027-04", "picture": "home-at-night", "name": "A home of your own", "goal": "A cold, dusty house turns into yours.", "blocks": [
+        [
+          { "name": "A home that gets warmer the more you fix it up", "state": "later" },
+          { "name": "A woodpile, racks and bins that you see fill up", "state": "later" },
+          { "name": "Wash off blood and mud: a sink, a tub, the river, or a shower you rig up", "state": "later" },
+          { "name": "A box that fills you up before a trip", "state": "later" }
+        ]
+      ] },
+      { "month": "2027-05", "picture": "trout", "name": "Grow it and catch it", "goal": "You eat what you planted, caught and picked.", "blocks": [
+        [
+          { "name": "A garden that follows the year, with seeds you save yourself", "state": "later" },
+          { "name": "Snares, a fish trap and a chicken coop", "state": "later" },
+          { "name": "Food that is good for you or not, and a field guide that tells you", "state": "later" }
+        ]
+      ] },
+      { "month": "2027-06", "picture": "kitchen", "name": "Stores for the winter", "goal": "What you put away in the fall decides your winter.", "blocks": [
+        [
+          { "name": "A root cellar, food in jars, and mice that want it", "state": "later" },
+          { "name": "Fall food: pumpkins, chanterelles, hazelnuts, apples and the salmon run", "state": "later" }
+        ]
+      ] },
+      { "month": "2027-07", "picture": "gravel-road", "name": "Roads you open", "goal": "You open up the land around Concrete, one road at a time.", "blocks": [
+        [
+          { "name": "Fallen trees, wrecks and sinkholes on the roads, and you clear the way", "state": "later" },
+          { "name": "Reasons to go back: a key that fits a door you remember", "state": "later" },
+          { "name": "A sprained ankle or a cut hand that slows you for days", "state": "later" },
+          { "name": "An old square two-seat pickup", "state": "later" }
+        ]
+      ] },
+      { "month": "2027-08", "picture": "campfire", "name": "Something is out there", "goal": "You notice them, and they notice you.", "blocks": [
+        [
+          { "name": "A stray dog that warns you", "state": "later" },
+          { "name": "Smoke and noise that give you away", "state": "later" },
+          { "name": "Bears and cougars, and boxes that keep your food from them", "state": "later" }
+        ]
+      ] },
+      { "month": "2027-09", "picture": "highway", "name": "The first snow", "goal": "You come out of a house, and it is snowing.", "blocks": [
+        [
+          { "name": "Snow that slows you down and buries the truck", "state": "later" },
+          { "name": "A shovel, chains and snowshoes, and one tow truck somewhere out there", "state": "later" },
+          { "name": "The dead go stiff in the cold", "state": "later" }
+        ]
+      ] },
+      { "month": "2027-10", "picture": "night-five", "name": "The whole winter", "goal": "On October 25, the day the game starts on, you can play all of it.", "blocks": [
+        [
+          { "name": "Tracks in snow, mud and dirt", "state": "later" },
+          { "name": "The thaw: the winter is over, and you made it", "state": "later" },
+          { "name": "The whole winter, played through from easy to hard", "state": "later" }
+        ]
+      ] },
+      { "month": "2027-11", "picture": "old-bridge", "name": "Things you meet once", "goal": "Rare enough that you tell somebody about it.", "blocks": [
+        [
+          { "name": "Rare surprises: a bear asleep in a shed, a wasp nest, thin ice", "state": "later" },
+          { "name": "More things in every room", "state": "later" }
+        ]
+      ] },
+      { "month": "2027-12", "picture": "lamplight", "name": "What people asked for", "goal": "A month for the players, before the next town.", "blocks": [
+        [
+          { "name": "What people stumbled over, fixed", "state": "later" },
+          { "name": "It runs well on an older laptop", "state": "later" }
+        ]
       ] }
     ] },
     { "year": 2028, "picture": "rockport-bridge", "name": "Up the valley", "goal": "More towns, more people, and you make what you cannot find.", "steps": [
+      { "name": "The next towns", "why": "What works in Concrete goes out to the other places.", "items": [
+        { "name": "Rockport, finished, with everything that works in Concrete", "state": "later" },
+        { "name": "Every town has something you get hardly anywhere else: honey, hops, yew wood for the best bow", "state": "later" },
+        { "name": "A hard town that you take over", "state": "later" },
+        { "name": "The wind carries your smell, to deer and to the dead", "state": "later" },
+        { "name": "Camps that somebody already made safe", "state": "later" },
+        { "name": "A truck that grows: a winch, better tires, a camper shell", "state": "later" },
+        { "name": "One or two more cars you can drive", "state": "later" }
+      ] },
       { "name": "Make it yourself", "why": "What is lying around runs out, so the garden and the workshop take over.", "items": [
         { "name": "Fuel for the truck, out of apples and corn", "state": "later" },
         { "name": "Ammo again, out of the brass you picked up", "state": "later" },
@@ -85,16 +153,9 @@
         { "name": "A breaker box where you say what stays on", "state": "later" },
         { "name": "Old hand pumps, springs and running water", "state": "later" }
       ] },
-      { "name": "The next towns", "why": "First Rockport, then one you have to fight for.", "items": [
-        { "name": "Rockport, finished", "state": "later" },
-        { "name": "A hard town that you take over", "state": "later" },
-        { "name": "Camps that somebody already made safe", "state": "later" },
-        { "name": "A truck that grows: a winch, better tires, a camper shell", "state": "later" },
-        { "name": "One or two more cars you can drive", "state": "later" }
-      ] },
       { "name": "Other people", "why": "A town is worth the drive when something happens there.", "items": [
         { "name": "Traders in the towns, and no money: you trade what you make", "state": "later" },
-        { "name": "A few people who live there", "state": "later" },
+        { "name": "Smoke in the distance, and the people you find under it", "state": "later" },
         { "name": "World events, whether you go there or not", "state": "later" },
         { "name": "Voices on the radio, and some of them lead somewhere", "state": "later" },
         { "name": "Split up, and talk over walkie-talkies", "state": "later" },
@@ -115,6 +176,7 @@
       { "name": "A home for years", "why": "The late game, for people who stay.", "items": [
         { "name": "Build your own base, piece by piece", "state": "later" },
         { "name": "A second and a third year in it", "state": "later" },
+        { "name": "A new game with everything moved around, if you want that", "state": "later" },
         { "name": "A film camera, a darkroom, and a wall of clues", "state": "later" }
       ] },
       { "name": "Finished", "why": "The last stretch.", "items": [
@@ -157,13 +219,12 @@
     { "file": "title", "title": "They know where you live", "text": "The way in.", "day": "2026-12-30" }
   ],
   "stretches": [
-    { "id": "living", "name": "Living from day to day", "part": "vanilla", "about": "Hunt and gather, find water and boil it, eat, sleep, and do it again tomorrow.", "percent": 75, "worked": "2026-12-31", "state": "next", "items": [
+    { "id": "living", "name": "Living from day to day", "part": "vanilla", "about": "Hunt and gather, find water and boil it, eat, sleep, and do it again tomorrow.", "percent": 75, "worked": "2026-12-30", "state": "next", "items": [
       { "name": "Hunger, thirst, wounds and getting sick", "state": "done", "when": "2026-12-30" },
       { "name": "Fill bottles at the river and boil the water", "state": "done", "when": "2026-12-30" },
       { "name": "Wild food: berries, mushrooms, nettles and cattails", "state": "done", "when": "2026-12-30" },
       { "name": "A garden, and fertilizer to make it grow faster", "state": "done", "when": "2026-12-30" },
       { "name": "Sleep, save, and wake up where your bed is", "state": "done", "when": "2026-12-30" },
-      { "name": "The game saves itself every few minutes, and when you close it", "state": "done", "when": "2026-12-31" },
       { "name": "Deer, boar, rabbits and bears to live off", "state": "done", "when": "2026-12-30" },
       { "name": "Pick up a whole deer or boar, carry it and lay it in the truck", "state": "done", "when": "2026-12-30" },
       { "name": "A deer over your shoulder, and rabbits and birds hanging off the side of your pack, next to your weapons", "state": "next" },
@@ -194,21 +255,21 @@
       { "name": "The dead fall like people and not like dolls", "state": "now", "when": "2026-12-30" }
     ] },
     { "id": "truck", "name": "The truck and other cars", "part": "vanilla", "about": "One truck at first, and you have to earn it.", "percent": 72, "worked": "2026-12-30", "state": "next", "items": [
-      { "name": "Drive, haul, tow, refuel and break down", "state": "done", "when": "2026-12-30" },
+      { "name": "Drive, haul, refuel and break down", "state": "done", "when": "2026-12-30" },
       { "name": "Deer have their own spot in the bed, up to four in a pile, and your other things go next to it", "state": "next" },
       { "name": "Get the truck off the lift: power first", "state": "next" },
       { "name": "An old square two-seat pickup", "state": "next" },
       { "name": "Curbs and hills that do not stop you", "state": "next" },
       { "name": "One or two more cars you can drive", "state": "later" }
     ] },
-    { "id": "concrete", "name": "Concrete, the town", "part": "vanilla", "about": "Houses, shops, streets, woods and the river. Everything goes into this town first.", "percent": 84, "worked": "2026-12-31", "state": "next", "items": [
+    { "id": "concrete", "name": "Concrete, the town", "part": "vanilla", "about": "Houses, shops, streets, woods and the river. Everything goes into this town first.", "percent": 84, "worked": "2026-12-30", "state": "next", "items": [
       { "name": "Streets, shops and houses you can go into", "state": "done", "when": "2026-12-30" },
       { "name": "What you find depends on the place", "state": "done", "when": "2026-12-30" },
       { "name": "Clear glass in doors and windows", "state": "done", "when": "2026-12-30" },
       { "name": "Eleven kinds of parked cars", "state": "done", "when": "2026-12-30" },
       { "name": "More things in every room", "state": "next" },
-      { "name": "14 more houses you can walk into", "state": "done", "when": "2026-12-31" },
-      { "name": "Shops have what they sold, and you see what people grabbed first", "state": "done", "when": "2026-12-31" },
+      { "name": "12 to 15 more houses you can walk into", "state": "next" },
+      { "name": "Seeds and materials in the shops", "state": "next" },
       { "name": "The first trader", "state": "next" },
       { "name": "More traders, and a few people who live here", "state": "later" }
     ] },

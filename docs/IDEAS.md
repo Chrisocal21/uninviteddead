@@ -18,6 +18,6 @@
 - **Hides for the home (research, Dec 29, 2026):** a hide becomes a rug or a seat, a big catch goes on a board with its weight. Not started.
 - **Noise as a tool (research, Dec 29, 2026):** a bell, a radio or an old television to call the dead where you want them. Not started.
 - **Curtains that hide your light (research, Dec 29, 2026):** needs the dead to notice light first, which they do not today. Not started.
-- **Roads you open (research, Dec 29, 2026):** tow a wreck away or saw through a tree, and that street stays open. Not started.
+- **Roads you open (research, Dec 29, 2026):** tow a wreck away or saw through a tree, and that street stays open. **Yes from Chris, Dec 31, 2026** ([NIGHT_IDEAS.md](NIGHT_IDEAS.md)). Not started.
 - **Your own shop (research, Dec 29, 2026):** grows out of the roadside stand (5.7): a sign you write, shelves, a register, swaps overnight. Not started.
 - **Paths that wear in (research, Dec 29, 2026):** the grass at home gets thin where you walk. One small picture, home only. Not started.
