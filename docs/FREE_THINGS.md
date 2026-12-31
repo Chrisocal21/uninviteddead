@@ -40,9 +40,21 @@ Looked up on Dec 31, 2026. What counts is the license on the day of the download
 - **A free black bear with real fur was not found.** The ones that look right cost 20 to 550 dollars. Ours comes from WildMesh 3D (CC BY 4.0), and there is a newer version of it, with a free demo: read its license first.
 - Mixamo: free to use in a game, but its files are not ours to put into a public repo. We do not need it with 3 and 4.
 
+## Megascans in a browser game: not settled
+
+The license wants a game to keep its players from pulling the files out. A browser game hands every picture to the browser, and anybody who knows where to look can save it. In 2025 somebody asked Epic about exactly that for a web app and was sent to read the license ([the thread](https://forums.unrealengine.com/t/can-i-use-3d-assets-from-fab-s-standard-license-in-a-revenue-generating-web-app/2453541)). So: the open ones (2) come first, and Megascans only after Epic says yes in writing. For a later version on Steam it is an easy yes.
+
+Chris has an Epic account (Dec 31, 2026). Not on the laptop, and that does not matter: Fab is a website, no launcher needed.
+
+## From the map people, what we have and what is still there
+
+Already in the game: the shape of the land and the real roof heights (laser scans from an airplane, 2016), the aerial photo everything was traced from, rivers and lakes.
+
+Still there, public domain: **the tops of the trees in the same laser scan.** Then the forest stands where it really stands, and as tall as it really is. The scan is from 2016, so eighteen years after 2019 every tree gets more on top.
+
 ## Next steps
 
-1. Chris signs in to Fab with a free Epic account and claims what we choose, so the license is his.
-2. One private place for the closed box (Cloudflare R2, as planned for the sounds). Not before Chris says yes to it.
-3. First try, side by side in the game: ivy, a leak below a window, asphalt, dead leaves. Megascans against Poly Haven and ambientCG. If the open ones are good enough, we take those.
+1. First try in the game, with the open ones only: ivy, a leak below a window, asphalt, dead leaves.
+2. If they are not good enough: ask Epic about the browser, then Chris claims what we choose on fab.com, so the license is his.
+3. One private place for the closed box (Cloudflare R2, as planned for the sounds). Not before Chris says yes to it.
 4. Moves for climbing through a window: look through both libraries before anybody makes one by hand.
