@@ -11,7 +11,7 @@ The first day played from the start as a new player: once alone (until the secon
 ## Found while fixing
 
 - Your friend sees you **sit** on the bed while you wait for the night, not lie in it.
-- Right next to a tree the line says "G to gather branches", even while you look at your fire. One step away from the tree, and the fire answers.
+- Right next to a tree the line says "G to gather branches", even while you look at your fire.
 
 ## What works well
 
@@ -32,14 +32,16 @@ The first day played from the start as a new player: once alone (until the secon
 - **12.** You start with your face to the town, and the task says how far the first house is and which way.
 - **1.** Two players go to bed together: the first one lies down and waits, and when both lie, the night passes for both.
 - **10.** What grows where the fire goes, goes.
-- **18.** While you cook or make something, your friend sees you bent over it, with your hand at work.
+- **18.** While you cook at a fire, your friend sees you crouched over it. At a table it should be the same, that was not looked at.
+- **5.** The words have a soft dark edge, and the flashlight is turned down for a wall in your face, so the paint keeps its color.
+- **6.** The campfire finds the nearest level ground around you by itself, and only says no when there is none.
+- **11.** "The dead got you. You wake up …": it says what it was.
+- The tripod stands around the fire, and the pot hangs on its hook. A short red mark shows where a hit came from.
 
 ## Fixed in the code, not looked at in the game yet
 
-- **5.** The words have a soft dark edge, and the flashlight is turned down for a wall in your face, so the paint keeps its color.
-- **6.** The campfire finds the nearest level ground around you by itself, and only says no when there is none.
 - **7.** Only boxes that look empty are left on those shelves.
-- **11.** "The dead got you. You wake up …": it says what it was.
 - **13.** The curtains hang a little further into the room, behind the boards, and the hammer is held further from your eye.
 - **14.** The line for the fire is only there while you look at it and do not aim.
 - **15.** It is called "Broken target pistol" now, and finding one is no longer celebrated as a new gun.
+- From the small table: how wide you see, "I am stuck" in the pause menu, sorting your own pack, the glovebox only from the seat, and taking everything out of it.
