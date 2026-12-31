@@ -265,7 +265,7 @@ export const showsAll = (s: Inside, b: Block): boolean => isOpen(fitOf(s, b)) ||
 export function onBoards({ trim: D }: Pair, s: Inside, b: Block, shapes: Shapes) {
   const ys = b.thing && BOARDS[b.thing]; if (!ys) return; const rnd = mess(b, 1), [L, P] = frameOf(s, b, b.to ?? 'd-', b.y0, D), q = shapes('box'), w = q.by[0] * 65535, size = Math.min(0.72, (P - 0.04) / (q.by[2] * 65535), 0.4 / (q.by[1] * 65535));
   if (b.spot) D.ware('goods', () => { for (const y of ys.slice(0, 2)) for (let x = 0.08 + (w * size) / 2; x < L - 0.06 - (w * size) / 2; x += w * size + 0.03 + rnd() * 0.12) if (rnd() < 0.8) D.thing(q, x, y - q.lo[1] * size, P / 2, (rnd() - 0.5) * 0.25, size); });
-  D.ware('rest', () => { for (const y of ys) litter(D, 0.05, L - 0.05, y + 0.004, 0.05, P - 0.05, 0.4, rnd, STEEL); });
+  D.ware('rest', () => { for (const y of ys) litter(D, 0.05, L - 0.05, y, 0.05, P - 0.05, 0.4, rnd, null); });
 }
 const USUAL: Partial<Record<Inside['plan'], Stock[]>> = { store: ['food', 'tins', 'house', 'drinks', 'pets', 'food'], diner: ['spirits', 'tins'], clinic: ['drug'], workshop: ['hardware', 'auto'] };
 /** Draws it. False when this is not a thing made here. */
