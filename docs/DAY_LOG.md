@@ -6,30 +6,30 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 31, 2026, 1:47 PM
+**Last update:** Dec 31, 2026, 3:10 PM
 
-- **Step:** the eighteen years, 5 of 10 quick wins, and the first big piece
-- **Doing:** Leaves and mud, bolder windows, things left in the yards, the school field
-- **Next:** Merge the painted arrows, the yards and the leaves, and measure again
-- **The live game:** Nothing goes live before Chris says yes
+- **Step:** the real places
+- **Doing:** High school pass 1, church on the hill, the bigger land
+- **Next:** Church through all five passes, then the silos
+- **The live game:** 628049c since 2:32 PM. What is new here waits for a yes from Chris
 - **Stuck or broken:** nothing
-- **Waiting on Chris:** A yes or no for what was finished this morning
+- **Waiting on Chris:** nothing
 
 ## Newest pictures
 
 All of them, with captions: [docs/pictures](pictures/README.md).
 
-![Four houses, before and after. One burned down to its chimney, one fell in, one was never finished, and one lost its porch. The green stands higher around all of them](pictures/2026-12-31/1346-houses-gone-before-after.jpg)
+![What went live at 2:32 PM and the eighteen years are one game now: the fire hall between bent poles, leaves in the gutter and cracked asphalt](pictures/2026-12-31/1506-fire-hall-in-the-old-town.jpg)
 
-*1:46 PM, step Win 5 and the big pieces: Four houses, before and after. One burned down to its chimney, one fell in, one was never finished, and one lost its porch. The green stands higher around all of them*
+*3:06 PM, step The real places: What went live at 2:32 PM and the eighteen years are one game now: the fire hall between bent poles, leaves in the gutter and cracked asphalt*
 
-![The highway out of town, before and after. Seventeen cars bumper to bumper, all pointing the same way. Your truck still gets past on the left](pictures/2026-12-31/1309-line-of-cars-before-after.jpg)
+![First look, not finished: the high school with the road running under it, and the five cement silos by the highway. Both are built after photos of the real ones and the survey](pictures/2026-12-31/1443-school-and-silos-first-look.jpg)
 
-*1:09 PM, step Win 9: The highway out of town, before and after. Seventeen cars bumper to bumper, all pointing the same way. Your truck still gets past on the left*
+*2:43 PM, step The real places: First look, not finished: the high school with the road running under it, and the five cement silos by the highway. Both are built after photos of the real ones and the survey*
 
-![The same street, before and after. Lawns are knee high, grass and moss sit in the cracks of the road and the sidewalk, bushes come up in the yards](pictures/2026-12-31/1309-green-before-after.jpg)
+![Four houses, before and after: a washing line with rags on it, a bicycle, a wheelbarrow, broken windows and a mark on the door](pictures/2026-12-31/1408-yards-before-after.jpg)
 
-*1:09 PM, step Win 1: The same street, before and after. Lawns are knee high, grass and moss sit in the cracks of the road and the sidewalk, bushes come up in the yards*
+*2:08 PM, step Wins 4, 7 and 10: Four houses, before and after: a washing line with rags on it, a bicycle, a wheelbarrow, broken windows and a mark on the door*
 
 ## Today's steps
 
@@ -50,6 +50,15 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 
 **Dec 31, 2026**
 
+- **3:10 PM** What eighteen years cost: 70 instead of 74 frames. No layer is expensive by itself, it is many small ones
+- **3:10 PM** The real fire hall is found: the small light roof at the very end of Main Street, on the corner by the old bridge. The house we made into one is a plain family house in the building register. Ours stays for today
+- **3:10 PM** Taken from the box at the top of TODAY.md: five passes for every building with a picture after each, the high school (floor above the road goes up), the church on the hill, the silos, ducts and roof boxes in pass 4. For the bell only a bell and a rope for now
+- **3:10 PM** Everything that is live since 2:32 PM is in today's branch, together with the first step of the bigger map. 1,889 tests, types and build are green, looked at in the game, no errors
+- **2:43 PM** Frame rate, measured in turns: the clean town 74 on average, the town after eighteen years 70. On two streets it costs 8. Now each layer is measured on its own, to make the expensive one lighter
+- **2:43 PM** The bigger map, first part: every place now says itself how big it is. Proof: old and new code make exactly the same land, trees, houses and streets, for all 625 squares of both towns
+- **2:43 PM** The high school with the road running under it and the five cement silos stand in the game for the first time, built after real photos, the aerial photo and the laser survey. Not finished: the rock walls beside the road are still missing at the school. Both go to their real spots with the bigger map
+- **2:09 PM** Chris: stop the green and the wear, put in the real places first. All three lanes stopped cleanly and switched: a bigger map, the cement silos and the town hall, the high school with the road under it
+- **2:09 PM** Nine of the ten quick wins are in. New since the last entry: windows that look broken from across the street, painted arrows you can read from 30 meters, washing lines and bicycles in the yards, leaves in the gutters, earth washed over the road, faded road lines. 1,834 tests. One of them, a time limit, failed because the computer was busy: alone the work takes 45 of the 400 milliseconds allowed, and the test now takes the best of three tries
 - **1:47 PM** Merged the second round: roofs that sag, crooked poles and hanging wires, about every third window broken, and nine houses that are gone. All 1,771 tests pass. Where somebody lives in an old save, nothing breaks. Frame rate on the three streets measured in the first start: 67 to 79, no slower than before. A second start was slower everywhere, also where nothing changed, so that part is measured again
 - **1:09 PM** The first four of ten quick wins are in and tested (1,731 tests): **the green** (knee-high lawns, grass in every crack), **blackberries** up the walls, **notices** on poles and doors, and **the line of cars** out of town with suitcases along the road. Frame rate: Main Street 63 before and 70 now, the first houses 56 and 53, the west street 59 and 68, Deep Woods 61 and 61. The painted arrows are in too, but too small and too pale to count: they are being made bold
 - **12:06 PM** One number for the eighteen years is built (`game/src/world/age.ts`). It says how old every building is, keeps one or two houses in every street good enough to live in, and shares out what each one tells, so that not everything happens to the same house. The clean town is still there: `?age=0` in the copy we work on. 1,687 tests and the build are green. Frame rate before: Main Street 63, the first houses 56, the west street 59, Deep Woods 61

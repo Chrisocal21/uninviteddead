@@ -58,6 +58,13 @@ const placed = (indoors: boolean, age: number) => { const young = (1 - age) * YO
 /** Takes a stretch out of a finished mesh: its triangles shrink to nothing, and nothing else is drawn again. */
 export function blank(g: BufferGeometry, from: number, to: number) { const i = g.index!; if (to <= from) return; i.array.fill(i.array[from], from, to); i.needsUpdate = true; }
 
+/** The same, for a stretch that may come back: gives what was there. */
+export function hide(g: BufferGeometry, from: number, to: number): Uint16Array | Uint32Array { const was = (g.index!.array as Uint16Array | Uint32Array).slice(from, to); blank(g, from, to); return was; }
+/** And puts it back. */
+export function unhide(g: BufferGeometry, from: number, was: Uint16Array | Uint32Array) { const i = g.index!; (i.array as Uint16Array | Uint32Array).set(was, from); i.needsUpdate = true; }
+/** What is for sale on a shelf, and what lies there once that is gone. Only one of the two shows. */
+export type Ware = 'goods' | 'rest';
+
 export class Kit {
   /** Corners and thirds of triangles so far, and the packed numbers: they grow by themselves. */
   private n = 0; private m = 0;
@@ -98,6 +105,11 @@ export class Kit {
   each(from: number, to: number, see: (t: Float32Array, corner: number) => void): void { const t = new Float32Array(9); for (let i = from; i < to; i += 3) { for (let k = 0; k < 3; k++) { const a = this.idx[i + k] * 3; t[k * 3] = this.pos[a]; t[k * 3 + 1] = this.pos[a + 1]; t[k * 3 + 2] = this.pos[a + 2]; } see(t, this.idx[i]); } }
   /** Which picture a corner has, and what that is colored with (0 to 1). */
   paintAt(corner: number): { layer: (typeof LAYERS)[number]; tint: V } { const b = corner * 4; return { layer: LAYERS[this.lay[b] / 256], tint: [this.col[b] / 255, this.col[b + 1] / 255, this.col[b + 2] / 255] }; }
+
+  /** Where the goods are, and the rest, as thirds from and to. Whoever draws it takes them out after each thing (`roomsView.ts`). */
+  wares: { as: Ware; from: number; to: number }[] = [];
+  /** Whatever `draw` draws in this kit is goods, or the rest. */
+  ware(as: Ware, draw: () => void): this { const from = this.m; draw(); const last = this.wares.at(-1); if (this.m > from) { if (last && last.as === as && last.to === from) last.to = this.m; else this.wares.push({ as, from, to: this.m }); } return this; }
 
   /** One corner: where it is, which way its face looks, where on the picture it lies. */
   private corner(p: V, n: V, u: number, v: number, index: number, tint: V, rough: number) {

@@ -352,6 +352,7 @@ How it could work, suggested by Claude:
 - **Loot follows it:** what is left in a house fits how they left.
 - **With respect:** a grave is never something to dig up or to loot. No dead children, never.
 - **The old station on the radio.** Yes: a wind-up radio or one in a car still gets one voice, an emergency message from 2019 in a loop. It names the real places, tells everybody to go to the field, and has not been true for 18 years. As text with crackle until there are voices.
+- **The rules for it: [THE_TRAIL.md](THE_TRAIL.md)** (posters, memorials, keys).
 - **Where did they all go?** Every evacuation zone sent people on to a bigger one, down the river. So each one tells you the next town. **Yes (Chris, 11:25 AM):** "those probably show a sign of the route that people take to where they go. So that'll kind of be almost a side storyline within the game itself." What it leads to is in the private notes. People with work for you are in [PEOPLE_AND_PLACES.md](PEOPLE_AND_PLACES.md).
 - **Basket: February,** with the real Concrete. It starts with the football field, one unfinished house, the line of cars, and five houses, one of each kind first.
 - We have boards, fences, tents, crates, cars and notes. New are the helicopter, the frame of the unfinished house and the arrows. Everything in code.

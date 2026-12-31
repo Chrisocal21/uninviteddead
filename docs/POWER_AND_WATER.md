@@ -108,6 +108,24 @@ Whoever understands the power understands this. The same tool, with a hose in pl
 
 **This needs one thing first:** planters you can build and plant at your own home. Today only the three old back yards grow anything.
 
+### From the first barrel to a garden without soil (Chris, Dec 31, 2:22 PM)
+
+"I like the idea of having the rain barrels hooked with hoses into it. I want it to always be all different types of ways, from the basics into the advanced. That'll help feed into a future hydroponic system." Every step works by itself, nobody has to go on to the next one, and nothing you built becomes useless.
+
+| Step | What | Power |
+|---|---|---|
+| 1 | Carry it from the river | None |
+| 2 | One barrel under a downspout | None |
+| 3 | **Several barrels, joined low down with a hose.** Water finds its own level: fill one and all of them fill. That is how it really is, and you can see it happen | None |
+| 4 | **The barrels up on blocks or on a porch roof.** Now it runs by itself, to a tap or to the garden | None |
+| 5 | A hand pump, up from the ground or from the river | Your arm |
+| 6 | Generator, pump, hose to the river, tank | 2 |
+| 7 | **The laundromat runs** (below) | One washer |
+| 8 | **Greens in a jar.** Roots in water with plant food, on a window sill. It works [without any pump or power](https://extension.psu.edu/simple-hydroponics), best with [lettuce, spinach and herbs](https://www.ag.ndsu.edu/news/columns/dakota-gardener/dakota-gardener-water-you-growing) | None |
+| 9 | **A room full of it:** pipes with holes, a small pump, lamps. In January the sun is [not enough even for lettuce](https://extension.unh.edu/resource/hydroponics-home) that far north, so in winter the lamps decide. **Fresh food in the snow** | A lot, and always |
+
+**The laundromat, step by step** (Chris, 2:21 and 2:22 PM: yes): generator, pump, hose, one washer. The water comes from the river or from barrels at its own downspouts, whichever you like. Barrels alone are not enough, and there is a real reason: a coin washer wants [at least 15 PSI](https://argo.webstaurantstore.com/crossover-3-5-cu-ft-washer-and-7-cu-ft-gascoin/865GASCOINCOMBO.html), and for that a barrel would have to stand about 35 feet up. So the barrels feed the pump, and the pump feeds the washer. One machine at a time. The others stay dead and are good for parts: hoses, belts, motors, a drum that makes a fire pit.
+
 ## What the dead make of it
 
 - **Noise as today:** the generator calls them. Panels and batteries do not. That is the real prize of all this work: **a quiet house.**
