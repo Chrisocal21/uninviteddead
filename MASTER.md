@@ -47,6 +47,7 @@ When a file says "Part 6", this table tells you where that is.
 | | [WORLD_EVENTS.md](docs/WORLD_EVENTS.md) | Things that happen on the map from time to time: the supply drop, the kinds of crates, and sending your companion |
 | | [NIGHT_CREATURES.md](docs/NIGHT_CREATURES.md) | What comes in the wild at night, later: the one that stands still, dead wolves, and who lives in which part of the map |
 | | [COOKING.md](docs/COOKING.md) | The Cooking DLC: what is built, what Chris decided, what comes next, and how two other games do it |
+| | [CRAFTING.md](docs/CRAFTING.md) | Crafting: a table at home, and special benches that stay where they are. The first one is planned for January |
 | | [PEOPLE_AND_PLACES.md](docs/PEOPLE_AND_PLACES.md) | Burn barrels and other traces, places somebody already made safe, and the few people who still live here |
 | | [SOUNDS.md](docs/SOUNDS.md) | Real sounds: where they come from, and which ones may never be in this repo |
 | | [WILD_FOOD.md](docs/WILD_FOOD.md) | What grows in the woods and at the water, what goes bad, being sick, poisoned bait, how fit you are, and the recipe books |
