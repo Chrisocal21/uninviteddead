@@ -2,6 +2,12 @@
 
 Newest first. Reload the page to see more. Nothing here is live yet.
 
+## Dropped out of your hand with L: the pump shotgun lies on the pavement as itself, and G picks it up again
+
+Dec 31, 2026, 3:06 PM, dropping
+
+![Dropped out of your hand with L: the pump shotgun lies on the pavement as itself, and G picks it up again](2026-12-31-23-06-48-dropped-out-of-your-hand-with-l-the-pump.jpg)
+
 ## The five cement silos by the highway, second version: rust runs, boarded holes, the faded welcome
 
 Dec 31, 2026, 2:50 PM, Real place, finished except climbing (that comes with the bigger map)
