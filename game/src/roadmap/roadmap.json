@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 09:48",
+  "updated": "2026-12-31 09:53",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -12,7 +12,8 @@
     { "day": "2026-12-31", "name": "Thursday", "about": "Find what is in the way, and fix the worst first.", "items": [
       { "name": "Look for problems, by playing the first day like somebody new", "state": "done" },
       { "name": "Your game is kept when you close it", "state": "now" },
-      { "name": "Fourteen more houses, and shops that show the panic", "state": "now" },
+      { "name": "14 more houses you can walk into", "state": "now" },
+      { "name": "Shops that show what people grabbed first", "state": "now" },
       { "name": "Deer that lie the way they fall", "state": "now" },
       { "name": "The sawed-off has to be found", "state": "next" },
       { "name": "Boards get weak", "state": "next" },
@@ -28,7 +29,12 @@
     { "year": 2027, "picture": "home-at-night", "name": "Your first winter", "goal": "Live through a whole winter in Concrete.", "steps": [
       { "name": "Ready for other people", "why": "What somebody new stumbles over shows what to fix first.", "items": [
         { "name": "Your game is kept when you close it", "state": "now" },
-        { "name": "A fuller Concrete: more houses, shops that show the panic, a fire station", "state": "next" },
+        { "name": "14 more houses you can walk into", "state": "now" },
+        { "name": "Shops that show what people grabbed first", "state": "now" },
+        { "name": "The fire station, with a fire axe and a generator on propane", "state": "now" },
+        { "name": "Deer that lie the way they fall", "state": "now" },
+        { "name": "The sawed-off has to be found", "state": "next" },
+        { "name": "Boards that get weak, and that you mend", "state": "next" },
         { "name": "The first trader", "state": "next" },
         { "name": "Sounds, rain and light, picked inside the game", "state": "now" },
         { "name": "People who have never seen it play the first day", "state": "next" },
