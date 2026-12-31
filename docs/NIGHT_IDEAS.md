@@ -262,6 +262,26 @@ How it could work, suggested by Claude:
    - Off the wall only where nothing holds them any more: hanging from the edge of a roof, a gutter, a wire.
    - From the side of the wall you see almost no thickness. That is the test.
 
+### The street has to look like asphalt (Chris, 1:02 PM)
+
+**Chris:** "Real ground textures to the streets, to where it's actually like asphalt, and not looking like a smooth asphalt." One or two frames less are fine with him.
+
+**What is there today (looked up at 1:05 PM):** the street is a real photo of old asphalt already (`grain`, 2 m across), with real cracks, patches and holes on top (`land/world/road.ts`, `tools/assets/streets.py`). It still looks smooth, and these are the likely reasons:
+
+- The photo is a fine, even asphalt. After 18 years the fine stuff is washed out and the stones stick up.
+- The relief only shows when light comes from one side. Our sky is mostly gray, so there are no small shadows and the bumps disappear.
+- The color between the stones is hardly darker than the stones.
+
+**So make it rough without anything new to load, in this order, and look after each step:**
+
+1. Dark between the stones, from the height that is in the picture already (`q.a`): that shows under a gray sky, too.
+2. More relief close by, up to about 12 m, fading out by 30 m.
+3. Rough stretches and smoother ones: where wheels ran it is worn, between the tracks and along the edge the stones stand out and lie loose.
+4. Loose grit in the wheel tracks and at the curb, sunken spots where water stands.
+5. Only if that is not enough: a coarser photo in place of the fine one (CC0, same size, so no more memory).
+
+**The test:** stand in the middle of Main Street, look down in front of your feet, then 10 m ahead. Both times it says asphalt, not painted concrete. Before and after from the same spot, dry, under a gray sky, and in the flashlight. **Not more than two frames** at the first houses (56 today).
+
 ### Building sites are where the material is (Chris, 12:54 PM)
 
 **Chris:** "We should be able to take parts from the houses, as there would be piles there. Where you can walk into an under construction house and there's piles of things that you can take. There'll be nails, there'll be wood, there'll be wire, stuff like that." He knows it from Deadside; only the idea, nothing copied.

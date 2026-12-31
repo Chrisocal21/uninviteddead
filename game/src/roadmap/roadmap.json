@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 13:00",
+  "updated": "2026-12-31 13:04",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -72,6 +72,7 @@
           { "name": "A ball field on Main Street, and the football field where everybody waited for help", "state": "next" },
           { "name": "18 years on everything: tall grass, blackberries over the fences, leaves in the doorways", "state": "next" },
           { "name": "Broken windows, wires on the road, crooked signs, and cars rusted down to their rims", "state": "next" },
+          { "name": "Streets of rough old asphalt you can almost feel", "state": "next" },
           { "name": "Caved-in roofs, and one building in every street that is gone", "state": "next" },
           { "name": "Traces of the people: painted arrows, notices, suitcases on the road, marks on the doors", "state": "next" },
           { "name": "A line of cars that got nowhere, and a school bus in it", "state": "next" },
