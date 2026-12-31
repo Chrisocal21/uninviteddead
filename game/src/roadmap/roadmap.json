@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 09:56",
+  "updated": "2026-12-31 10:00",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -51,6 +51,7 @@
         { "name": "Wet clothes, a drying rack, and a cold that can turn bad", "state": "later" }
       ] },
       { "name": "Getting ready", "why": "Snow is only fair when you could have prepared for it.", "items": [
+        { "name": "A home that gets warmer the more you fix it up", "state": "later" },
         { "name": "A woodpile, racks and bins that you see fill up", "state": "later" },
         { "name": "A root cellar, food in jars, and mice that want it", "state": "later" },
         { "name": "Fall food: pumpkins, chanterelles, hazelnuts, apples and the salmon run", "state": "later" },

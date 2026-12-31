@@ -200,9 +200,12 @@ How it fits together, suggested by Claude:
 
 - Yes: your heroes say a short line at certain places in Concrete, once and never again. The lines are story, so they are in the private notes and not in here.
 
-## Your home gets better (Dec 31, 9:23 AM, not settled: he went on to the next one)
+## Your home gets better (Dec 31, 10:00 AM)
 
-- Idea: cold and dusty on day one. You patch the roof, stop the drafts, light the stove, hang pictures. It gets warmer and drier, and you sleep better and heal faster there.
+- Yes ("Yes, absolutely"): cold and dusty on day one. You patch the roof, stop the drafts, light the stove, hang pictures. It gets warmer and drier, and you sleep better and heal faster there.
+- Suggested by Claude: **you see and hear it, no number.** Your breath stops showing indoors, the wind stops whistling through the gap, the drip into the bucket stops. Each thing you fix is one of those.
+- It needs the cold first ([SEASONS.md](SEASONS.md)), and it is what makes the first winter possible: a house you have worked on is warm in January.
+- It works in any house you take over, so moving has a price.
 
 ## Photography
 
