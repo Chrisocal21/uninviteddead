@@ -2,6 +2,12 @@
 
 Newest first. Reload the page to see more. Nothing here is live yet.
 
+## The fire station from the street. The last L hangs by one bolt, and the wall behind it stayed pale
+
+Dec 31, 2026, 12:34 PM, fire station
+
+![The fire station from the street. The last L hangs by one bolt, and the wall behind it stayed pale](2026-12-31-20-34-01-the-fire-station-from-the-street-the-las.jpg)
+
 ## Two players woke up in a house with its front door open, and the dead are at the door
 
 Dec 31, 2026, 12:29 PM, sleeping
