@@ -36,7 +36,7 @@ const TICK = 1 / 90, GRAVITY = 9.8, ROUNDS = 10, /** Which bars could touch is l
 type Tie = { a: number; b: number; min: number; max: number; soft: number };
 /** Where nothing goes in: moves a ball out, or leaves it. Returns whether it touches. */
 export type Solid = (p: Float64Array, i: number, r: number) => boolean;
-export type Put = { kind: Carcass; size: number; horns: boolean; /** The middle of its trunk. */ x: number; y: number; z: number; /** Which way its nose points, from above; and how it is rolled: 0 on its feet, a quarter turn on its side. */ yaw: number; roll: number };
+export type Put = { kind: Carcass; size: number; horns: boolean; /** The middle of its trunk. */ x: number; y: number; z: number; /** Which way its nose points, from above; and how it is rolled: 0 on its feet, a quarter turn on its side. */ yaw: number; roll: number; /** How far its back gives where it hangs over something: 0, as it lies on the ground, to 1. */ gives?: number };
 
 export class Heap {
   p = new Float64Array(0); private old = new Float64Array(0); private r: number[] = []; private ties: Tie[] = []; private horns: boolean[] = [];
@@ -58,15 +58,15 @@ export class Heap {
       old[q] = p[q] - (ahead * sy + aside * high * cy) * TICK; old[q + 1] = p[q + 1] + down * TICK; old[q + 2] = p[q + 2] - (ahead * cy - aside * high * sy) * TICK;
       this.r.push(s.thick[j] * w.size);
     });
-    this.p = p; this.old = old; this.horns.push(w.horns); this.join(from); this.wake();
+    this.p = p; this.old = old; this.horns.push(w.horns); this.join(from, w.gives ?? 0); this.wake();
   }
   private far(a: number, b: number) { const p = this.p; return Math.hypot(p[a * 3] - p[b * 3], p[a * 3 + 1] - p[b * 3 + 1], p[a * 3 + 2] - p[b * 3 + 2]); }
-  private join(from: number) {
+  private join(from: number, gives: number) {
     const id = (j: Joint) => from + I[j], d = (a: Joint, b: Joint) => this.far(id(a), id(b)), tie = (a: Joint, b: Joint, lo: number, hi: number, soft = 1) => { const l = d(a, b); this.ties.push({ a: id(a), b: id(b), min: l * lo, max: l * hi, soft }); }, bone = (a: Joint, b: Joint) => tie(a, b, 1, 1), reach = (a: Joint, m: Joint, b: Joint, lo: number, hi: number, soft = 1) => { const l = d(a, m) + d(m, b); this.ties.push({ a: id(a), b: id(b), min: l * lo, max: l * hi, soft }); };
     // the ribs are nearly one piece, the loin gives
     for (const i of [0, 1, 2, 3]) bone(`top${i}` as Joint, `low${i}` as Joint);
-    for (const i of [0, 1, 2]) { const [a, b, c, e] = [`top${i}`, `low${i}`, `top${i + 1}`, `low${i + 1}`] as Joint[], g = i === 0 ? 0.01 : 0.05; tie(a, c, 1 - g, 1 + g); tie(b, e, 1 - g * 1.6, 1 + g * 1.6); tie(a, e, 1 - g, 1 + g); tie(b, c, 1 - g, 1 + g); }
-    for (const s of ['top', 'low']) { tie(`${s}0` as Joint, `${s}2` as Joint, 0.965, 1.02); tie(`${s}1` as Joint, `${s}3` as Joint, 0.93, 1.03); tie(`${s}0` as Joint, `${s}3` as Joint, 0.93, 1.03); }
+    for (const i of [0, 1, 2]) { const [a, b, c, e] = [`top${i}`, `low${i}`, `top${i + 1}`, `low${i + 1}`] as Joint[], g = i === 0 ? 0.01 : 0.05; tie(a, c, 1 - g, 1 + g); tie(b, e, 1 - g * 1.6 - gives * 0.14, 1 + g * 1.6); tie(a, e, 1 - g - gives * 0.07, 1 + g); tie(b, c, 1 - g - gives * 0.07, 1 + g); }
+    for (const s of ['top', 'low'] as const) { tie(`${s}0`, `${s}2`, 0.965 - gives * 0.16, 1.02); tie(`${s}1`, `${s}3`, 0.93 - gives * 0.13, 1.03); tie(`${s}0`, `${s}3`, 0.93 - gives * 0.3, 1.03); }
     // the neck hangs, and the head on it
     for (const [t, lo, hi] of [['top0', 0.72, 1.3], ['low0', 0.8, 1.12], ['top1', 0.86, 1.1], ['low1', 0.86, 1.08]] as [Joint, number, number][]) tie(t, 'neck', lo, hi);
     bone('neck', 'nape'); bone('nape', 'head'); reach('neck', 'nape', 'head', 0.8, 1); tie('nape', 'top0', 0.62, 1.35); tie('nape', 'low0', 0.62, 1.18); tie('head', 'top0', 0.5, 1.3); tie('head', 'low0', 0.5, 1.2);

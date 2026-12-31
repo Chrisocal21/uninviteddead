@@ -1,5 +1,6 @@
 /** Puts the El Cajon in the world: how it sits on the ground, its doors, hood and tailgate swinging, and what is in its bed. */
 import { Group, Mesh, type Object3D, type PerspectiveCamera } from 'three/webgpu';
+import type { AnimalView } from '../animals/animalView';
 import type { BedView } from './bedView';
 import { PANELS, SIZE, type Opened, type Panel, type Pose, type Sits } from './car';
 import { createCarModel } from './carModel';
@@ -13,8 +14,8 @@ const SWING: Record<Panel, number> = { hood: 0.7, left: 0.5, right: 0.5, tailgat
 const ease = (k: number) => k * k * (3 - 2 * k);
 export type CarView = { object: Group; /** The middle of the steering wheel, for the driver's hands. */ steering: Object3D; triangles: number; place(p: Pose, at: Sits): void; /** The parts on it and what they carry. `as`: other parts, while you try them on. */ rig(r: Rig, as?: Fitted): void; /** As it drives: the body on its springs, the wheels, the steering wheel and the dials. `on`: the engine runs. */ drive(d: Driven, on: boolean): void; glow(head: number, tail: number): void; /** True while anything is still moving. */ update(dt: number, open: Opened, camera: PerspectiveCamera): boolean };
 /** Where things lie on the roof rack, and the animal on the hood (m). */
-const ROOF = { y: 1.83, across: 0.4, along: 0.44, z: 0.1 }, HOOD = { /** Along the passenger's side, so the driver can see past it. */ x: -0.3, y: 1.225, z: 1.8, /** So it rests on its side and not on its antlers. */ sink: { deer: 0.1, boar: 0.04, rabbit: 0, bear: 0 } };
-export function createCarView(bed: BedView, make: { bundle(i: number): Object3D; carcass(g: NonNullable<Rig['hood']>): Object3D }): CarView {
+const ROOF = { y: 1.83, across: 0.4, along: 0.44, z: 0.1 }, HOOD = { /** Along the passenger's side, so the driver can see past it. A deer or a boar lies there as it falls: `racked` in animals/carried.ts. */ x: -0.3, y: 1.225, z: 1.8 };
+export function createCarView(bed: BedView, make: { bundle(i: number): Object3D; carcass(g: NonNullable<Rig['hood']>): Object3D; racked: AnimalView['racked'] }): CarView {
   const car = createCarModel(), object = new Group(), now: Record<Panel, number> = { hood: 0, left: 0, right: 0, tailgate: 0 };
   object.name = 'the El Cajon'; object.rotation.order = 'YXZ'; object.add(car.object); car.object.add(bed.object);
   const fixed = new Group(), onLid = new Group(); let rigged = '', shaded = true, since = 0; const dials = new Dials();
@@ -28,7 +29,7 @@ export function createCarView(bed: BedView, make: { bundle(i: number): Object3D;
       rigged = now; fixed.clear(); onLid.clear();
       for (const s of SLOTS) if (as[s]) (s === 'hood' ? onLid : fixed).add(partMesh(as[s], car.metal));
       if (as.roof) r.roof.forEach((_, i) => { const o = make.bundle(i); o.position.set(((i % 3) - 1) * ROOF.across, ROOF.y, ROOF.z + (i < 3 ? 0.5 : -0.5) * ROOF.along); fixed.add(o); });
-      if (as.hood && r.hood) { const o = make.carcass(r.hood); o.position.set(HOOD.x, HOOD.y - HOOD.sink[r.hood.kind], HOOD.z); onLid.add(o); }
+      if (as.hood && r.hood) { const g = r.hood, { kind } = g; if (kind === 'deer' || kind === 'boar') onLid.add(make.racked({ ...g, kind })); else { const o = make.carcass(g); o.position.set(HOOD.x, HOOD.y, HOOD.z); onLid.add(o); } }
     },
     drive(d, on) {
       place(d.at, d.sits);

@@ -488,14 +488,16 @@ async function main() {
   let toldAt = 0; const telling = (what: 'all' | 'changes') => { const t = together!, at = t.now(); t.ways(shares!.ways[what](at)); t.left(shares!.looked[what](at).map(([key, has]) => ({ key, has }))); t.took(takes![what](at)); t.set(stands![what](at)); };
   /** The other player on a chair, a bed or in a parked car, and the animal in their arms. `floor`: where they stood. */
   /** What you do at a prep table right now, for the other one to see. */ let atWork_: Work | null = null;
-  const stool = new Group(), onStool = new Vector3(); let inCar: { x: number; z: number; car: boolean } | null = null, theirs_game: { of: string; o: Object3D } | null = null;
+  const stool = new Group(), onStool = new Vector3(); let inCar: { x: number; z: number; car: boolean } | null = null, theirs_game: { of: string; o: Object3D; legs: Vector3 | null } | null = null;
   const satDown = (s: Seat, floor: number, dt: number) => {
     if (inCar?.x !== s.x || inCar.z !== s.z) inCar = { x: s.x, z: s.z, car: CLUTTER.items.some((it) => isCar(it.kind) && Math.hypot(it.x - s.x, it.z - s.z) < 1.6) };
     const y = Math.min(floor, s.y - 0.3); stool.position.set(s.x, y, s.z); stool.rotation.y = s.yaw + Math.PI; onStool.set(0, s.y - y + 0.12, -0.08); twin.sit(stool, onStool, dt, null, inCar.car ? undefined : { floor: -onStool.y, reach: 0.42 });
   };
+  /** An animal as somebody carries it: a deer or a boar hangs over a shoulder. */
+  const hung = (g: Game): { o: Object3D; legs: Vector3 | null; rump: Vector3 | null } => { const { kind } = g; if (kind !== 'deer' && kind !== 'boar') return { o: animals.carcass(g), legs: null, rump: null }; const { object, ...at } = animals.slung({ ...g, kind }); return { o: object, ...at }; };
   const theirGame = (g: Game | null) => {
-    const of = g ? `${g.kind}${g.size}${g.buck}` : ''; if ((theirs_game?.of ?? '') !== of) { if (theirs_game) scene.remove(theirs_game.o); theirs_game = g && { of, o: animals.carcass(g) }; if (theirs_game) scene.add(theirs_game.o); }
-    if (theirs_game) twin.bears(theirs_game.o, g?.kind !== 'rabbit');
+    const of = g ? `${g.kind}${g.size}${g.buck}` : ''; if ((theirs_game?.of ?? '') !== of) { if (theirs_game) scene.remove(theirs_game.o); theirs_game = g && { of, ...hung(g) }; if (theirs_game) scene.add(theirs_game.o); }
+    if (theirs_game?.legs) twin.shoulders(theirs_game.o, theirs_game.legs); else if (theirs_game) twin.bears(theirs_game.o, g?.kind !== 'rabbit');
   };
   /** How the town is, as the other one tells it. It waits until you are in the game and your clock is right: on the title it stands at evening, and everything that burns or grows would run on. */
   const waiting: Heard[] = []; let hush = Infinity; const settledIn = () => together!.now() > hush;
@@ -558,13 +560,14 @@ async function main() {
   const needs = new Needs(), day = () => land.clock.day + 1, herds = new Herds({ ...valley, wallPush: (x, z, r) => push(x, z, r) }, land.clock.hour, 1, HERE === 'rockport' ? ROCKPORT_HERDS : HERDS), animals = await createAnimals(herds.animals, valley.heightAt, tier);
   scene.add(animals.object);
   if (saved) { needs.food = saved.food; needs.water = saved.water; needs.energy = saved.energy; needs.sick = saved.sick; needs.rested = saved.rested; needs.fit = saved.fit; Object.assign(needs, saved.goods); saved.beds.forEach((b, i) => { if (beds[i]) Object.assign(beds[i], b); }); }
-  const wornNow = await worn, bundle = createBundles(), truckViews = trucks.map((t) => { const bed = createBedView({ worn: wornNow, pile: garden.pile, bedroll: () => camps.copy('bedroll'), carcass: animals.carcass, limp: animals.limp }), view = createCarView(bed, { bundle, carcass: animals.carcass }); view.place(t.car, t.seat); view.rig(t.car); bed.show(t.car.bed); scene.add(view.object); return { bed, view }; }), lying_ = new Map<Laid, Object3D>();
+  const wornNow = await worn, bundle = createBundles(), truckViews = trucks.map((t) => { const bed = createBedView({ worn: wornNow, pile: garden.pile, bedroll: () => camps.copy('bedroll'), carcass: animals.carcass, limp: animals.limp }), view = createCarView(bed, { bundle, carcass: animals.carcass, racked: animals.racked }); view.place(t.car, t.seat); view.rig(t.car); bed.show(t.car.bed); scene.add(view.object); return { bed, view }; }), lying_ = new Map<Laid, Object3D>();
   /** The animal over your shoulder, and what you see of it. */
   const ACROSS = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI / 2 - 0.12);
-  const OVER = new Quaternion().setFromEuler(new Euler(0.75, Math.PI + 0.1, 0.1, 'YXZ'));
+  /** One over your shoulder: its rump and hind legs are at the right edge of the view, low enough to see where you go. Where the rump is before your eyes (m), and how far it is turned. */
+  const OVER = { deer: { at: [0.75, -0.56, -0.92], turn: 0.8 }, boar: { at: [0.6, -0.42, -0.76], turn: 0.3 } } as const, own = { turn: new Quaternion(), at: new Vector3() };
   let carry: Game | null = null, carried: Object3D | null = null;
   /** A deer or a boar over your shoulder, or nothing. A rabbit hangs on your pack instead, as long as there is room, and your hands stay free. */
-  const shoulder = (g: Game | null) => { if (g?.kind === 'rabbit' && pack.room('hare')) { take([{ id: 'hare', n: 1 }]); sounds.scuff(); g = null; } if (carried) scene.remove(carried); carry = g; carried = g && animals.carcass(g); if (carried) { carried.traverse((o) => { o.frustumCulled = false; o.castShadow = false; }); scene.add(carried); sounds.scuff(); } };
+  const shoulder = (g: Game | null) => { if (g?.kind === 'rabbit' && pack.room('hare')) { take([{ id: 'hare', n: 1 }]); sounds.scuff(); g = null; } if (carried) scene.remove(carried); carry = g; own.turn.copy(ACROSS); own.at.set(0.2, -0.5, -0.6); carried = null; if (g) { const { o, rump } = hung(g); carried = o; if (rump && (g.kind === 'deer' || g.kind === 'boar')) { const { at, turn } = OVER[g.kind]; own.turn.setFromAxisAngle(new Vector3(0, 1, 0), Math.PI + turn); own.at.fromArray(at).sub(rump.applyQuaternion(own.turn)); } } if (carried) { carried.traverse((o) => { o.frustumCulled = false; o.castShadow = false; }); scene.add(carried); sounds.scuff(); } };
   const showLaid = () => {
     for (const [l, o] of lying_) if (!laid.includes(l)) { scene.remove(o); lying_.delete(l); }
     for (const l of laid) if (!lying_.has(l)) { const { kind } = l, o = kind === 'deer' || kind === 'boar' ? animals.drop({ ...l, kind }, l, (x, z) => Math.max(floorAt(x, z, l.y + 0.4), tops.topAt(x, z, l.y + 0.1))) : animals.carcass(l); if (kind === 'rabbit' || kind === 'bear') { o.position.set(l.x, l.y, l.z); o.rotation.y = l.yaw; } scene.add(o); lying_.set(l, o); }
@@ -2237,8 +2240,8 @@ async function main() {
     if (carry && (down || wants.fire || wants.bash || wants.pick)) setDown(); // you need your hands
     if (carry && carried) {
       nothing();
-      const big = carry.kind !== 'rabbit'; carried.visible = !fly && !filming(); // over your right shoulder: its back end is behind you, and its legs hang down in front
-      const step = player.speed > 0.4 ? Math.sin(performance.now() / 270) * 0.014 : 0; carried.quaternion.copy(camera.quaternion).multiply(big ? OVER : ACROSS); carried.position.set(big ? 0.6 : 0.2, (big ? -0.66 : -0.5) + step, big ? -0.32 : -0.6).applyQuaternion(camera.quaternion).add(camera.position);
+      carried.visible = !fly && !filming(); // over your right shoulder: its front half is behind you, and its hind legs hang down in front
+      const step = player.speed > 0.4 ? Math.sin(performance.now() / 270) * 0.014 : 0; carried.quaternion.copy(camera.quaternion).multiply(own.turn); carried.position.copy(own.at); carried.position.y += step; carried.position.applyQuaternion(camera.quaternion).add(camera.position);
     }
     if (built!.on && (ride || fitting || fly || down || asleep || carry || using.now?.what === 'board')) built!.close();
     if ((line || rodView.held) && (wants.fire || wants.aim || wants.swap || wants.pick || wants.bash || wants.reload || player.speed > 1.2 || player.climbing !== null || ride || fitting || built!.on || down || asleep)) takeIn();
