@@ -4,7 +4,7 @@ export type PlaceId = 'concrete' | 'rockport';
  * Metres east and south of the middle of Concrete, on the big map. `size`: how far across the land is that you can walk (m), an odd number of 64 m tiles.
  * This is the one spot that says how big a place is: everything else asks here, or asks its land.
  */
-export const TOWNS: Record<PlaceId, { name: string; x: number; z: number; size: number }> = { concrete: { name: 'Concrete', x: 0, z: 0, size: 1600 }, rockport: { name: 'Rockport', x: 11100, z: 5900, size: 1600 } };
+export const TOWNS: Record<PlaceId, { name: string; x: number; z: number; size: number }> = { concrete: { name: 'Concrete', x: 0, z: 0, size: 2752 }, rockport: { name: 'Rockport', x: 11100, z: 5900, size: 1600 } };
 /** From the middle of a place to its edge (m). */
 export const halfOf = (p: PlaceId) => TOWNS[p].size / 2;
 /** As far out as anything can be in any of them (m): for what comes in from a save or from the other player where nobody says which place it is about. */

@@ -1,11 +1,12 @@
 /** The first square mile: the real land around Concrete, Washington. x runs east, z runs south, (0, 0) is the middle. */
 import type { Layout } from '../land/valley/types';
 import data from './places.json';
+import ring from './ring.json';
 import traced from './traced.json';
 import { trace, type Building, type TracedFile } from './traced';
 import { rowed, type Row } from './rows';
 import { OPEN_AT } from './open';
-import { TOWNS } from './places';
+import { BEGAN, TOWNS } from './places';
 import { yearsOf } from './age';
 import { withGone } from './ruin';
 import { overgrownOf, sprungUp } from './overgrown';
@@ -73,7 +74,7 @@ export const CLUTTER = clutterOf(PLOTS, ROADS, BRIDGES.map(under), [{ x: -114, z
 const LOTS = [...TOWN_LOTS.concrete, ...(CLUTTER.parking ?? [])];
 
 export const CONCRETE: Layout = {
-  real: { base: '/assets/map/', version: 6, river: data.river as [number, number, number][] },
+  real: { base: '/assets/map/', version: 7, river: [...data.river, ...ring.river] as [number, number, number][], inner: 2 * BEGAN },
   seed: 98237, size: TOWNS.concrete.size, floor: 0, rim: 0, base: 'meadow', unmown: true,
   ridges: [], areas: [], lake: { outline: [], depth: 0, level: 0 }, river: { points: [], width0: 0, width1: 0, depth: 0 },
   roads: ROADS, walks: WALKS, lots: LOTS, bridgeEnds: BRIDGES.flatMap(bridgeEnds), pads: PLOTS.map((q) => ({ points: q.p, floor: q.floor })),

@@ -48,7 +48,7 @@ export type Area = { kind: AreaKind; points: Pt[]; soft: number /*edge blend, m*
 export type Viewpoint = { name: string; pos: Pt & { h: number }; look: Pt & { h: number } }; // h = metres above ground (or water)
 export type Layout = {
   /** Real land: the folder its files are in, which version of them, and the middle of its rivers (x, z, metres along). */
-  real?: { base: string; version: number; river: [number, number, number][] };
+  real?: { base: string; version: number; river: [number, number, number][]; /** How wide the land was that it began with (m), if it has grown since. */ inner?: number };
   seed: number; size: number; floor: number; rim: number; ridges: Ridge[]; lake: Lake; river: River; areas: Area[]; viewpoints: Viewpoint[];
   /** What grows where no area says otherwise (default forest). */
   base?: 'forest' | 'meadow';

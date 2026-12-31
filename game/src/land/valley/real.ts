@@ -32,16 +32,49 @@ export function unpackRows(buffer: ArrayBuffer, grid: number, rows: number, scal
   return out;
 }
 
+/** Undo ring.py's `steps`: each number is what a sample is more than its three neighbours before it let expect. */
+export function unsteps(d: Int16Array, w: number, rows: number): Int32Array {
+  const out = new Int32Array(w * rows);
+  for (let j = 0, k = 0; j < rows; j++) for (let i = 0; i < w; i++, k++) out[k] = d[k] + (i ? out[k - 1] : 0) + (j ? out[k - w] : 0) - (i && j ? out[k - w - 1] : 0);
+  return out;
+}
+
+type Files = { grid: number; h: Float32Array; /** How high the water stands. */ stand: Float32Array; kind: Uint8Array; /** Which way it runs (x, z). */ way: Int8Array; /** Woods, then how evergreen they are. */ woods: Uint8Array };
+/** The land that came later, round the first square: that one goes into the middle of it as it is, sample for sample (ring.py says what is in the file). */
+export function around(old: Files, file: ArrayBuffer, grid: number): Files {
+  const n = old.grid, o = (grid - n) / 2, m = (grid - 1) / 2 + 1, om = (n - 1) / 2 + 1, a = o / 2, head = new Int32Array(file, 0, 9), boxes = [0, 1].map((k) => [...head.subarray(1 + k * 4, 5 + k * 4)]);
+  let at = head.byteLength; const take = (count: number) => { const d = new Int16Array(file, at, count); at += count * 2; return d; }, bytes = (count: number) => { const d = new Uint8Array(file, at, count); at += count; return d; };
+  const c = Float32Array.from(unsteps(take(m * m), m, m), (v) => v * 0.05 - 100);
+  for (let k = 0; k < om; k++) for (const [i, j] of [[k, 0], [k, om - 1], [0, k], [om - 1, k]]) c[(j + a) * m + i + a] = old.h[j * 2 * n + i * 2]; // what lies between the two lands is led onto the old edge
+  const h = new Float32Array(grid * grid);
+  for (let j = 0; j < grid; j++) for (let i = 0, j0 = j >> 1, j1 = j0 + (j & 1); i < grid; i++) { const i0 = i >> 1, i1 = i0 + (i & 1); h[j * grid + i] = (c[j0 * m + i0] + c[j0 * m + i1] + c[j1 * m + i0] + c[j1 * m + i1]) / 4; }
+  for (const [x, z, w, d] of boxes) { const f = unsteps(take(w * d), w, d); for (let j = 0; j < d; j++) for (let i = 0; i < w; i++) h[(z + j) * grid + x + i] = f[j * w + i] * 0.02 - 100; }
+  for (let j = 0; j < n; j++) h.set(old.h.subarray(j * n, (j + 1) * n), (j + o) * grid + o);
+  const stand = Float32Array.from(unsteps(take(m * m), m, m), (v) => v * 0.02 - 100), kind = bytes(m * m).slice(), way = Int8Array.from(new Int8Array(bytes(m * m * 2).slice().buffer), (v) => Math.max(-127, Math.min(127, v * 8)));
+  // the woods come every other cell, both kinds in one byte
+  const s = (m - 1) / 2 + 1, both = bytes(s * s), woods = new Uint8Array(m * m * 2);
+  for (let j = 0; j < m; j++) for (let i = 0, j0 = (j >> 1) * s, j1 = ((j + 1) >> 1) * s; i < m; i++) {
+    const p = both[j0 + (i >> 1)], q = both[j0 + ((i + 1) >> 1)], r = both[j1 + (i >> 1)], t = both[j1 + ((i + 1) >> 1)];
+    woods[j * m + i] = ((p >> 4) + (q >> 4) + (r >> 4) + (t >> 4)) * 4.25; woods[m * m + j * m + i] = ((p & 15) + (q & 15) + (r & 15) + (t & 15)) * 4.25;
+  }
+  for (let j = 0; j < om; j++) {
+    const from = j * om, to = (j + a) * m + a;
+    stand.set(old.stand.subarray(from, from + om), to); kind.set(old.kind.subarray(from, from + om), to); way.set(old.way.subarray(from * 2, (from + om) * 2), to * 2);
+    for (const l of [0, 1]) woods.set(old.woods.subarray(l * om * om + from, l * om * om + from + om), l * m * m + to);
+  }
+  return { grid, h, stand, kind, way, woods };
+}
+
 export async function loadFar(base: string): Promise<FarHills> {
   return { grid: FAR_GRID, h: unpack(await unzip(`${base}far.dat`), FAR_GRID, 0.1, 0) };
 }
 
-/** Everything the generator needs to know about the real square, so many metres across. */
-export async function loadReal(base: string, course: [number, number, number][], size: number): Promise<RealLand> {
-  const grid = gridOf(size), wide = (grid - 1) * SAMPLE, m = (grid - 1) / 2 + 1, cells = m * m;
-  const [land, level, wet, wood] = await Promise.all(['land', 'level', 'water', 'woods'].map((f) => unzip(`${base}${f}.dat`)));
-  const h = unpack(land, grid, 0.02, -100), stand = unpack(level, m, 0.02, -100);
-  const kind = new Uint8Array(wet, 0, cells).slice(), way = new Int8Array(wet, cells, cells * 2), flow = new Float32Array(cells * 2);
+/** Everything the generator needs to know about the real square, so many metres across. `inner`: how wide the land was that it began with, if it has grown since. */
+export async function loadReal(base: string, course: [number, number, number][], size: number, inner = size): Promise<RealLand> {
+  const grid = gridOf(size), wide = (grid - 1) * SAMPLE, m = (grid - 1) / 2 + 1, cells = m * m, first = gridOf(inner), fm = (first - 1) / 2 + 1;
+  const [land, level, wet, wood, ring] = await Promise.all(['land', 'level', 'water', 'woods', ...(inner < size ? ['ring'] : [])].map((f) => unzip(`${base}${f}.dat`)));
+  const old: Files = { grid: first, h: unpack(land, first, 0.02, -100), stand: unpack(level, fm, 0.02, -100), kind: new Uint8Array(wet, 0, fm * fm).slice(), way: new Int8Array(wet, fm * fm, fm * fm * 2), woods: new Uint8Array(wood) };
+  const { h, stand, kind, way, woods: w } = ring ? around(old, ring, grid) : old, flow = new Float32Array(cells * 2);
   const cell = wide / (m - 1), half = wide / 2;
   for (let c = 0; c < cells; c++) {
     if (kind[c] !== 2) continue;
@@ -57,6 +90,5 @@ export async function loadReal(base: string, course: [number, number, number][],
     return { x, z, s, surface: stand[c], width: 40, slope: n ? Math.max(0, stand[c] - stand[at(n[0], n[1])]) / L : 0, tx: way[2 * c] / 127, tz: way[2 * c + 1] / 127 };
   });
   const level2 = stand.map((v, c) => (kind[c] ? v : NaN));
-  const w = new Uint8Array(wood);
   return { g: { grid, size: wide, cell: wide / (grid - 1), h }, water: { mapGrid: m, level: level2, flow, kind }, river, woods: w.slice(0, cells), firs: w.slice(cells, cells * 2) };
 }
