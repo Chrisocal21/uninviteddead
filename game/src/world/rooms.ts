@@ -144,7 +144,7 @@ function homely({ trim: k }: Pair, s: Inside, rnd: () => number) {
   if (table) rug(table.x0 - 0.45, table.x1 + 0.75, table.d0 - 0.5, table.d1 + 0.5); if (bed) rug(bed.x0 - 0.75, bed.x0 + 0.35, bed.d0 + 0.3, bed.d1 - 0.35);
   for (const b of partition(s)) { const wide = b.x1 - b.x0; if (wide < 0.75) continue; const w = Math.min(0.8, wide - 0.3); framed(k, pick(VIEWS), (b.x0 + b.x1) / 2 + (rnd() - 0.5) * 0.12, 1.62, -b.d0, w, w, (rnd() - 0.5) * 0.07); }
   for (const o of s.outer) {
-    k.at(o.side.a.x, s.floor, o.side.a.z, yawOf(o.side)); const l = pick(CLOTHS), z = -T - 0.075;
+    k.at(o.side.a.x, s.floor, o.side.a.z, yawOf(o.side)); const l = pick(CLOTHS), z = -T - 0.11; // clear of the boards you nail up behind them
     for (const h of o.windows) {
       const y0 = h.y0 - 0.16, y1 = h.y1 + 0.13; lathe(k, y1, z, [[h.from - 0.33, 0.024], [h.from - 0.29, 0.011], [h.to + 0.29, 0.011], [h.to + 0.33, 0.024]], FRAME, 6);
       for (const g of [-1, 1]) { if (rnd() < 0.14) continue; /* somebody took this one */ const e = g < 0 ? h.from - 0.27 : h.to + 0.27, w = 0.32 + rnd() * 0.14, n = 7; for (let i = 0; i < n; i++) { const a = e - g * ((i * w) / n), c = e - g * (((i + 1) * w) / n), out = i % 2 ? 0.045 : 0, to = i % 2 ? 0 : 0.045, sag = rnd() * 0.02, t = shaded(l, i % 2 ? 1 : 0.74), f: V[] = [[a, y0 + sag, z + out], [c, y0 + sag, z + to], [c, y1, z + to], [a, y1, z + out]]; k.face(f, t).face([...f].reverse(), shaded(t, 0.86)); } }

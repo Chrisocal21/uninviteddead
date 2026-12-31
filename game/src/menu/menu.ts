@@ -11,7 +11,7 @@ export type Filler = { show(): void; stick?(x: number, y: number): void; zoom?(b
 /** How things stand, asked for each time the menu opens. */
 export type Now = { hours: number; title: string; more: string; vitals: [string, number][]; /** Closing the game now loses nothing. */ safe: boolean; horde: boolean; /** About the graphics, or ''. */ note: string };
 
-export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void; quit(): void; /** Hands on the way into this room. What came of it, for the button. */ invite?(): Promise<string>; /** Out of the room. */ alone?(): void }, testing = false, room: { far: boolean } | null = null) {
+export function createMenu(cover: HTMLElement, on: { play(): void; /** You are stuck in something. */ loose(): void; fresh(): void; quit(): void; /** Hands on the way into this room. What came of it, for the button. */ invite?(): Promise<string>; /** Out of the room. */ alone?(): void }, testing = false, room: { far: boolean } | null = null) {
   const $ = <T extends HTMLElement = HTMLElement>(q: string) => cover.querySelector<T>(q)!;
   const go = $('#go'), page = $('#page'), title = $('#page h2'), back = $<HTMLButtonElement>('#back'), saved = $('#saved'), help = $('#help'), state = $('#state'), name = $('h1 span'), strip = $('#tabs');
   const fill = new Map<Page, Filler>(), heads = new Map<Page, HTMLButtonElement>(); let last: Page = 'map', first = '';
@@ -31,7 +31,7 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
     if (e.sure && sure !== e.id) { sure = e.id; label(); return; }
     sure = null; label();
     if (isPage(e.id)) show(e.id, true);
-    else if (e.id === 'play') on.play(); else if (e.id === 'fresh') on.fresh(); else if (e.id === 'alone') on.alone?.(); else if (e.id === 'invite') { const b = buttons.get('invite')!; void on.invite?.().then((said) => { b.textContent = said; setTimeout(label, 5000); }); } else on.quit();
+    else if (e.id === 'play') on.play(); else if (e.id === 'loose') on.loose(); else if (e.id === 'fresh') on.fresh(); else if (e.id === 'alone') on.alone?.(); else if (e.id === 'invite') { const b = buttons.get('invite')!; void on.invite?.().then((said) => { b.textContent = said; setTimeout(label, 5000); }); } else on.quit();
   };
   const button = (id: Item) => {
     let b = buttons.get(id);

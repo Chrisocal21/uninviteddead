@@ -65,7 +65,7 @@
 
 #cover.paused #page:not([data-open="map"]) { --section-space: clamp(16px, 2.2vw, 40px); min-width: 0; padding: var(--section-space); border-radius: calc(var(--round) * 1.5); background: radial-gradient(ellipse at top left, #29312666, transparent 65%), #111614f2; color: var(--pause-ink); scrollbar-gutter: stable; }
 #cover.paused #page > header { display: none; } /* the tab already says it */
-body:has(#cover.paused:not(.gone)) > :is(#place, #hint) { visibility: hidden; }
+body:has(#cover.paused:not(.gone)) > :is(#place, #words) { visibility: hidden; }
 #cover.paused #page:not([data-open="map"]) h3 { color: var(--pause-ink); font-weight: 650; }
 #cover.paused #page:not([data-open="map"]) .more { color: var(--pause-muted); }
 #cover.paused #page:not([data-open="map"]) .note:empty { display: none; }

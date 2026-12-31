@@ -114,12 +114,14 @@ function cells(into: HTMLElement, thumbs: Thumbs, stacks: Stack[], places: numbe
   if (parts.length) { make('h3', into, 'Weapon parts, they take no places'); const row = make('div', into, '', 'bag'); for (const p of parts) cell(row, p); }
 }
 
-export type GearNow = { stacks: Stack[]; places: number; /** The hour of the game, for what goes bad. */ hour: number; /** What is in your hands and the guns. */ held: [string, string][]; note: string; /** What the keys are called now. */ keys: { eat: string; medicine: string }; /** You picked one: it is used, or held. Why not, or ''. */ use(s: Stack): string };
+export type GearNow = { stacks: Stack[]; places: number; /** The hour of the game, for what goes bad. */ hour: number; /** What is in your hands and the guns. */ held: [string, string][]; note: string; /** What the keys are called now. */ keys: { eat: string; medicine: string }; /** You picked one: it is used, or held. Why not, or ''. */ use(s: Stack): string; /** Puts your pack in order. */ sort(how: Sort): void };
+/** The row of ways to put a pack in order. */
+const sorts = (into: HTMLElement, name: string, sort: (how: Sort) => void, show: (said: string) => void) => { const s = make('div', into, '', 'sorts'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', `Sort: ${name}`); make('span', s, 'Sort by'); for (const how of SORT_IDS) press(s, SORTS[how], () => { sort(how); show(`Sorted by ${SORTS[how].toLowerCase()}`); }); };
 export function createGearPage(root: HTMLElement, thumbs: Thumbs, look: () => GearNow) {
   const show = (said = '') => again(root, () => {
-    const { stacks, places, hour, held, note, keys, use } = look();
+    const { stacks, places, hour, held, note, keys, use, sort } = look();
     const bar = make('dl', root, '', 'facts'); for (const [k, v] of held) { const d = make('div', bar); make('dt', d, k); make('dd', d, v); }
-    make('h3', root, `Pack, ${placesIn(stacks)} of ${places} places used`);
+    make('h3', root, `Pack, ${placesIn(stacks)} of ${places} places used`); if (stacks.length > 1) sorts(root, 'Pack', sort, show);
     const bags = make('div', root), more = make('p', root, '', 'more'), tell = (s: Stack | null) => { more.textContent = s ? `${about(s, keys)}${s.by === undefined ? '' : ` Good for another ${lasts(Math.max(1, s.by - hour))}.`}${ITEMS[s.id].kind === 'melee' || 'heals' in ITEMS[s.id] || 'feeds' in ITEMS[s.id] || 'wets' in ITEMS[s.id] ? ' Pick it to use this one now.' : ''}` : said || note; };
     cells(bags, thumbs, stacks, places, tell, (i) => { const no = use(stacks[i]); if (no) more.textContent = no; }); tell(null);
     more.setAttribute('role', 'status');
@@ -196,7 +198,7 @@ export function drawTrade(into: HTMLElement, t: Trade, thumbs: Thumbs, { all, se
   const two = make('div', into, '', 'two'), more = make('p', into, '', 'more'), tell = (s: Stack | null) => { more.textContent = s ? about(s, t.keys) : t.pick ?? PICK; };
   t.packs.forEach((p, k) => {
     const half = make('div', two); make('h3', half, `${p.name}, ${placesIn(p.stacks)} of ${p.places}`);
-    if (p.sort) { const s = make('div', half, '', 'sorts'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', `Sort: ${p.name}`); make('span', s, 'Sort by'); for (const how of SORT_IDS) press(s, SORTS[how], () => { p.sort!(how); show(`Sorted by ${SORTS[how].toLowerCase()}`); }); }
+    if (p.sort) sorts(half, p.name, p.sort, show);
     // the same place stays picked, or the last one, so pressing again never hands over something from the other pack
     const mine = () => [...root.querySelectorAll('.two > div')[k].querySelectorAll<HTMLButtonElement>('.bag button')];
     cells(half, thumbs, p.stacks, p.places, tell, (i) => { const at = Math.max(0, mine().indexOf(document.activeElement as HTMLButtonElement)); show(p.give(i, all)); const left = mine(); (left[Math.min(at, left.length - 1)] ?? root.querySelector('button'))?.focus({ preventScroll: true }); });
