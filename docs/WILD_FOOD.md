@@ -66,7 +66,7 @@ The recipe cards in kitchens are still there and work as before.
 ## Not done yet
 
 - Seeds and materials in the food stores for what you grow yourself
-- More books, in Rockport as well
+- More books in Concrete. The ones for Rockport are on hold
 - Smoking or drying meat, so it keeps without power
 
 ## Read for this (Dec 30, 2026)

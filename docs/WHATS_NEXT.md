@@ -92,7 +92,7 @@ The hard part is the abandoned cars and tight corners. Only the roads at first, 
 | Area | What it would bring |
 |---|---|
 | Baker Lake, north | Dam, lake, campgrounds, fishing |
-| Rockport, east | **Built Dec 29, 2026.** Small town, big timber, big river. Fishing, hunting and a trader come next (Chris). |
+| Rockport, east | **Built Dec 29, 2026.** Small town, big timber, big river. On hold as it is since Dec 30, 2026: Concrete gets dialed in first (Chris). |
 | Marblemount, further east | Small mountain town, big timber, river |
 | The dams and Ross Lake, further east | Power stations, tunnels, high mountains. A good place for power (Phase 4). |
 | Darrington, south | Logging town in the mountains |
