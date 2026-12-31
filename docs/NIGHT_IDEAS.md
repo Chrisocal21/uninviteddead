@@ -243,6 +243,13 @@ How it could work, suggested by Claude:
 - **Some houses stay good,** so that looking for a home is a search and finding one feels like luck.
 - New trees: Chris sees both versions first, as always.
 
+**Chris on the first picture, clean next to eighteen years (12:13 PM):** "It's really hard to tell what I'm looking at because they kind of look the same. I do see a little more wear and tear on the 18, but I think we need to have vines growing up walls and moss, like growing in the streets. Given that it rains, snows, and just sits. A lot of this stuff is actually sitting for so long."
+
+- **The bar from now on: you see the difference in one second,** from across the street, in a small picture. If you have to look for it, it is not enough.
+- **Dirt does not change an outline, growth does.** Vines that leave the wall and hang off the roof edge, moss as thick cushions on roofs, steps and curbs, green strips down the middle of a street where no car drives any more, bushes in front of windows.
+- **It is water that did it: eighteen winters of rain and snow on things nobody moves.** Moss is thickest where it stays wet: the north side, under a broken gutter, under trees, along the curb. Paint peels in sheets, wood goes black and soft at the foot of a wall, a gutter that broke leaves a green streak down the whole wall, low spots in the road hold water with a green skin. Whatever stood still sank in.
+- And the other way round: a dry spot under a deep porch still looks almost like 2019. That contrast makes the rest look old.
+
 ### Fridges after 18 years without power (Chris, 11:36 AM)
 
 **Chris:** "There's open refrigerators in some houses that potentially have spoiled food and mold and whatnot growing out of it. No power is on, so we need to rethink that situation of what we find in the refrigerators. I don't think fresh food will be found in there. It would just be like drinks, stuff that can withstand 18 years almost."

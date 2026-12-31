@@ -24,6 +24,8 @@ And why: "I want it to feel like a place that people lived, people fled, and ove
 
 Each one is small, seen from the street, and finished before the next one starts. **Before and after from the same spot** for each, a tick here, and merge after every two or three. About 20 minutes each; what takes longer goes down to the big pieces. The first six are the 18 years, the other four are the people.
 
+**The bar (Chris, 12:13 PM, on the first picture): clean and eighteen years "kind of look the same". You have to see the difference in one second, from across the street.** So the green comes first, and more of it: vines up the walls and over the roof edge, thick moss on roofs, steps and curbs, and green growing in the streets. It rained and snowed on all of it for eighteen winters, and nobody moved a thing. The rest of what he said is in [NIGHT_IDEAS.md](NIGHT_IDEAS.md), "Eighteen years on it".
+
 | Done | Quick win | Branch |
 |---|---|---|
 | [ ] | **1. Green takes over:** lawns knee high, grass and small bushes in the cracks of the road, on the sidewalks and along every wall | `wip/world-1` |
