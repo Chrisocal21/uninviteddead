@@ -69,7 +69,7 @@ type Mind = Animal & { want: number; timer: number; look: number; steer: number;
   mark: Pt; stuck: number;
   /** How badly hurt it is. Bears and boar: seconds left reeling from it, seconds it lets you be, until it is next heard, and whether this swing has landed. */
   hurt: number; reel: number; calm: number; huff: number; struck: boolean;
-  /** What you did to it counts for this long, whatever the other computer says (s). */ sure: number };
+  /** What you did to it counts for this long, whatever the other computer says (s). */ sure: number; /** Where it came to in the night. Its leash counts from there as well, until it is back home. */ came: Pt | null };
 
 export const angry = (s: Animal['state']) => s === 'warn' || s === 'charge' || s === 'swat';
 /** Game hours until another one comes in to take the place of one that was shot. */
@@ -99,7 +99,7 @@ export class Herds {
     this.rand = mulberry32(seed);
     this.minds = herds.flatMap((h, herd) => Array.from({ length: h.count }, (_, i): Mind => ({
       kind: h.kind ?? 'deer', gone: 0, taken: false, herd, x: 0, y: 0, z: 0, yaw: 0, speed: 0, buck: i === 0, size: i === 0 && !h.kind ? 1.06 : i === h.count - 1 ? 0.8 : 0.92 + this.rand() * 0.08, state: 'stand', graze: false, down: 0, bed: false, alert: 0, got: null, sure: 0,
-      want: 0, timer: 0, look: this.rand() * 0.3, steer: 0, startle: 0, goal: h.feed, from: h.feed, mark: { x: 0, z: 0 }, stuck: 0, hurt: 0, reel: 0, calm: 0, huff: this.rand() * 8, struck: false, seen: 0, side: 1, spot: feeding(hour) ? h.feed : h.cover,
+      want: 0, timer: 0, look: this.rand() * 0.3, steer: 0, startle: 0, came: null, goal: h.feed, from: h.feed, mark: { x: 0, z: 0 }, stuck: 0, hurt: 0, reel: 0, calm: 0, huff: this.rand() * 8, struck: false, seen: 0, side: 1, spot: feeding(hour) ? h.feed : h.cover,
     })));
     this.animals = this.minds;
     for (const d of this.minds) this.settle(d);
@@ -124,7 +124,7 @@ export class Herds {
   /** Put a deer in its spot, already at ease. */
   private settle(d: Mind) {
     const p = this.pointIn(d.spot);
-    Object.assign(d, { x: p.x, z: p.z, y: this.place.heightAt(p.x, p.z), yaw: this.rand() * Math.PI * 2, speed: 0, alert: 0, startle: 0, hurt: 0, reel: 0, calm: 0 });
+    Object.assign(d, { x: p.x, z: p.z, y: this.place.heightAt(p.x, p.z), yaw: this.rand() * Math.PI * 2, speed: 0, alert: 0, startle: 0, hurt: 0, reel: 0, calm: 0, came: null });
     d.want = d.yaw;
     this.rest(d);
     d.down = d.bed ? 1 : 0;
@@ -204,6 +204,17 @@ export class Herds {
       if (TEMPER[d.kind]) { if (far < 12 && !angry(d.state)) this.warn(d); continue; }
       d.from = { x: at.x, z: at.z }; if (d.state === 'flee') d.seen = 2; else if (d.startle <= 0) d.startle = 0.05 + this.rand() * 0.4;
     }
+  }
+  /** How far this is from where it eats and sleeps, whichever is nearer (m). */
+  fromHome(a: Animal, p: Pt): number { const { feed, cover } = this.herds[a.herd]; return Math.min(Math.hypot(p.x - feed.x, p.z - feed.z), Math.hypot(p.x - cover.x, p.z - cover.z)); }
+  /** One that does not run from you turns up here in the night, about as far off as it goes for you from: stay, and it may; back away, and it does not. `clear`: where it may stand, besides what is ground for any of them. `lets`: for this long it only noses about out there and lets you be (s), for one that comes to a house. False if there is no room for it. */
+  visit(a: Animal, at: Pt, clear: (x: number, z: number) => boolean = () => true, lets = 0): boolean {
+    const d = a as Mind, temper = TEMPER[d.kind]; if (this.led || !temper || d.state === 'dead') return false;
+    for (let i = 0; i < 80; i++) {
+      const w = this.rand() * Math.PI * 2, r = temper.near * 0.85 + this.rand() * 8 + i * 0.05, x = at.x + Math.sin(w) * r, z = at.z + Math.cos(w) * r; if (!this.open(x, z) || !clear(x, z)) continue;
+      const yaw = Math.atan2(at.x - x, at.z - z); Object.assign(d, { x, z, y: this.place.heightAt(x, z), yaw, want: yaw, speed: 0, state: 'walk', graze: false, bed: false, down: 0, alert: 0, startle: 0, hurt: 0, reel: 0, calm: lets, timer: 12, goal: lets ? this.pointIn({ x, z, r: 8 }) : { x: at.x, z: at.z }, mark: { x, z }, stuck: 0, came: { x: at.x, z: at.z } }); return true;
+    }
+    return false;
   }
   /** Is this point inside it? */
   private within(d: Animal, x: number, y: number, z: number): boolean {
@@ -286,7 +297,7 @@ export class Herds {
     if (d.state === 'charge') {
       d.want = Math.atan2(dx, dz); d.timer -= dt;
       if (dist < BEAR.reach) Object.assign(d, { state: 'swat', timer: 0, struck: false });
-      else if (d.timer <= 0 || Math.min(...[this.herds[d.herd].feed, this.herds[d.herd].cover].map((p) => Math.hypot(d.x - p.x, d.z - p.z))) > BEAR.leash) { this.letBe(d, BEAR.sulks); this.tell('huff', d); return false; }
+      else if (d.timer <= 0 || Math.min(this.fromHome(d, d), d.came ? Math.hypot(d.x - d.came.x, d.z - d.came.z) : Infinity) > BEAR.leash) { this.letBe(d, BEAR.sulks); this.tell('huff', d); return false; }
       return true;
     }
     d.hurt = Math.max(0, d.hurt - dt * BEAR.heals);
