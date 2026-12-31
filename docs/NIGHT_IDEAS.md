@@ -83,6 +83,7 @@ The pattern Chris likes, in his words: "Oh, I have to go do this to get that to 
   - you stay where you are until it is over
 - Idea: you see it coming the evening before, and a truck under a roof stays free. Digging it out with a shovel takes time and warms you up. So being snowed in is something you could have prevented, and never just bad luck.
 - Idea: a tow truck helps two players the most: one drives it, the other sits in the stuck one. Towing a car is in the game already.
+- **Chris (8:25 AM):** bear canisters and bear lock boxes, as they stand at real campgrounds. Idea: food you leave in a tent or in the truck bed overnight brings a bear, and food in one of these does not. A canister is small and you carry it, a box stays where it is and holds a lot. Some stand at the camps already, with something still in them.
 - **Chris:** tracks in dirt and in mud, and reflections. "All of that needs to happen." Idea: tracks are worth something, too. You see that somebody was here, and the dead can follow yours.
 - Idea: the rain library we are trying can do snow as well ([WEATHER.md](WEATHER.md))
 
