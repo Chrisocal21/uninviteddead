@@ -67,8 +67,20 @@ The map today has 249 buildings, each on the spot of a real one. More houses com
 
 **47 places. One is finished, one is half done.**
 
+## One that is only ours (Chris, 2:36 PM: yes)
+
+- [ ] 48. **The burial ground on the hill.** The last people of this town made it themselves, for each other.
+  - A small meadow above the houses, a dozen graves, a low fence of branches. Not near the real cemetery and not like it
+  - Everything is wood and stone from here: boards, crosses, a ring of river stones, a fence post, an oar. Every one different, because every one was made by somebody else. Not everybody believed the same, and you see that
+  - **No names.** Rain took what was written on them. The oldest are gray and lean, the newest one is still brown
+  - Wild flowers on top, lupine from the meadow (in the game already). One of them has fresh ones
+  - **A quiet place, that is the rule:** the dead do not come here, nothing to take, nothing to dig, no task, no message, no point on the map. Only wind. You can stand there for a moment. No small graves
+  - Your companion takes off the cap, says nothing, and waits until you go
+  - **One stands apart, under a tree of its own:** two rough boards tied with twine, set so far over that it is an X. **That is on purpose. Do not straighten it.** Nothing explains it. If you look at it for long, one of the two says: "Somebody put that one in crooked." And after a while the other one: "No. I don't think they did."
+
+
 ## Not in the game, and why
 
-- **Forest Park Cemetery** (Chris asked, 2:31 PM). Real people of this town lie there, and their families play games too. So on our map there are trees in its place. Claude's suggestion if the game needs a graveyard: one that the last people here made themselves, on a hill, with boards and no names. It belongs to nobody real, and it tells more. **Chris decides.**
+- **Forest Park Cemetery.** Real people of this town lie there. On our map there are trees in its place: no stones, no names, not its shape, not its style. **Chris, 2:36 PM:** "I would 100% not want to use the actual real cemetery. I want to pay respect and do what's right." The game gets one of its own (48)
 - Nothing of the tribe whose land this is
 - The house of anybody who lives there. Their houses stand on the map, they just are not theirs

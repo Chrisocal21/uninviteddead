@@ -66,7 +66,9 @@
 
 **New from Chris at 2:31 PM:** the substation in the hills, the kayak launch, the overlook, the little library box on Dallas Road, the school district's office, the playground, the grocery store, and where the weather station stands. All in [THE_LIST.md](THE_LIST.md).
 
-Not in the game: the cemetery (real people lie there; Chris decides whether the game gets one of its own), and nothing of the tribe whose land this is.
+Not in the game: the real cemetery (real people lie there; the game gets a small one of its own, 48 in the list), and nothing of the tribe whose land this is.
+
+**"Legitimize the look of everything" (Chris, shortly after 2:30 PM).** Roads and outlines are the real ones already. What is not real yet is how the ordinary buildings look. So after the 47 places, and **still before the eighteen years go on**, Main Street house by house against real pictures: how many floors, the shape of the roof, wood or poured concrete, the color, where doors and windows sit. Then the streets behind it, by groups: which kinds of houses stand there, which porches, which roofs. Not every house one by one.
 
 ### Pictures for Chris, all the way through (2:00 PM: "make sure it's giving me visuals")
 
