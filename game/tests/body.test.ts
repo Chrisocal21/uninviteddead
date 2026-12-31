@@ -45,6 +45,27 @@ describe('a falling body', () => {
   it('is thrown a long way by a vehicle', () => { const d = new Ragdoll(standing(), { x: 0, y: 0, z: 0 }, flat, { fade: 0.4, rnd }); d.throw({ x: 0, y: 3, z: 10 }); for (let t = 0; t < 7; t += 1 / 60) d.update(1 / 60); expect(d.at('waist').z).toBeGreaterThan(3); expect(d.at('waist').y).toBeLessThan(0.5); });
 });
 
+describe('it falls like a person, not like a doll', () => {
+  const D = 180 / Math.PI, dot = (a: Vec, b: Vec) => a.x * b.x + a.y * b.y + a.z * b.z, cross = (a: Vec, b: Vec): Vec => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
+  /** How far the back is arched and the chest turned on the hips, in degrees, and how far the head hangs back. */
+  const bends = (d: Ragdoll) => { const h = d.facing(false), r = d.facing(true), a = cross(h.up, h.fore), b = cross(r.up, r.fore), m = { x: h.up.x + r.up.x, y: h.up.y + r.up.y, z: h.up.z + r.up.z }, L = Math.hypot(m.x, m.y, m.z) || 1, ax = { x: m.x / L, y: m.y / L, z: m.z / L }, n = { x: d.at('head').x - d.at('neck').x, y: d.at('head').y - d.at('neck').y, z: d.at('head').z - d.at('neck').z }; return { arch: -Math.atan2(dot(r.up, h.fore), dot(r.up, h.up)) * D, turn: Math.abs(Math.atan2(dot(cross(a, b), ax), dot(a, b) - dot(a, ax) * dot(b, ax))) * D, back: -Math.atan2(dot(n, r.fore), dot(n, r.up)) * D }; };
+  const hits: [string, Vec, Vec | null, Vec, number][] = [['chest', { x: 0.05, y: 1.3, z: 0 }, { x: 0, y: 0, z: -1.8 }, { x: 0, y: 0, z: 0.6 }, 0.45], ['head', { x: 0, y: 1.62, z: 0 }, { x: 0, y: 0, z: -1.8 }, { x: 0, y: 0, z: 0.6 }, 0.1], ['leg', { x: 0.11, y: 0.55, z: 0 }, { x: 0, y: 0, z: -1.8 }, { x: 0, y: 0, z: 0.6 }, 0.45], ['from behind', { x: 0, y: 1.3, z: 0 }, { x: 0, y: 0, z: 3.2 }, { x: 0, y: 0, z: 0.6 }, 0.45], ['from the side', { x: 0, y: 1.3, z: 0 }, { x: 3, y: 0, z: 0 }, { x: 0, y: 0, z: 0.6 }, 0.45], ['nothing', { x: 0, y: 0, z: 0 }, null, { x: 0, y: 0, z: 0.2 }, 0.4]];
+  const drop = (at: Vec, hit: Vec | null, v: Vec, fade: number) => { const d = new Ragdoll(standing(), v, flat, { fade, rnd }); if (hit) d.hit(at, hit); return d; };
+  it.each(hits)('the back, the chest and the head stop where a person’s do, all the way down: %s', (_, at, hit, v, fade) => {
+    for (let i = 0; i < 25; i++) { const d = drop(at, hit, v, fade); for (let t = 0; t < 4 && !d.still; t += 1 / 60) { d.update(1 / 60); const b = bends(d); expect(b.arch).toBeLessThan(24); expect(b.turn).toBeLessThan(48); expect(b.back).toBeLessThan(40); } }
+  });
+  it.each(hits)('takes its time to go down, never comes up again, and ends with nothing up in the air: %s', (_, at, hit, v, fade) => {
+    const down: number[] = []; let odd = 0;
+    for (let i = 0; i < 40; i++) {
+      const d = drop(at, hit, v, fade); let low = 9, up = 0, when = 9; for (let t = 0; t < 7.2 && !d.still; t += 1 / 60) { d.update(1 / 60); const y = d.at('waist').y; low = Math.min(low, y); up = Math.max(up, y - low); if (when > 8 && y < 0.35) when = t; }
+      expect(up).toBeLessThan(0.3); expect(d.still).toBe(true); expect(d.at('neck').y).toBeLessThan(0.45); down.push(when); if (PARTS.some((k) => d.at(k).y > 0.46)) odd++; // on its side a shoulder is 0.43 up
+    }
+    down.sort((a, b) => a - b); expect(down[0]).toBeGreaterThan(0.36); expect(down[20]).toBeGreaterThan(0.44); expect(down[39]).toBeLessThan(1.9); expect(odd).toBeLessThanOrEqual(1);
+  });
+  it('a crowd does not drop in the same way', () => { const ways = new Set<string>(), lie = { back: 0, front: 0 }; for (let i = 0; i < 60; i++) { const d = drop({ x: 0, y: 1.3, z: 0 }, { x: 0, y: 0, z: -1.8 }, { x: 0, y: 0, z: 0.6 }, 0.45); ways.add(d.way.name); for (let t = 0; t < 5 && !d.still; t += 1 / 60) d.update(1 / 60); lie[d.facing(true).fore.y > 0 ? 'back' : 'front']++; } expect(ways.size).toBeGreaterThan(2); expect(lie.back).toBeGreaterThan(20); expect(lie.front).toBeGreaterThan(2); });
+  it('a leg that is hit goes first', () => { for (const side of [1, -1]) { let first = 0; for (let i = 0; i < 20; i++) { const d = drop({ x: 0.11 * side, y: 0.55, z: 0 }, { x: 0, y: 0, z: -1.8 }, { x: 0, y: 0, z: 0 }, 0.45); for (let t = 0; t < 0.25; t += 1 / 60) d.update(1 / 60); const leg = (s: 'L' | 'R') => far(d.at(`hip${s}`), d.at(`ank${s}`)); if (side > 0 ? leg('L') < leg('R') : leg('R') < leg('L')) first++; } expect(first).toBeGreaterThan(17); } });
+});
+
 describe('the shamble', () => {
   it('leaves a foot where it is planted, and always has one down', () => {
     for (let n = 0; n < 5; n++) {
