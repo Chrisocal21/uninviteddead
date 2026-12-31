@@ -79,7 +79,7 @@ First these, in this order, then something new. The chat works on them, two at a
 | 4 | The old bridge as the white arch | `wip/arch-bridge` | Half written |
 | 5 | Fridges after 18 years | | Not started |
 | 6 | The truck on the lift: generator, noise, the dead come, out through the big door | `wip/truck-find` | The lift is half built, and older than everything else |
-| 7 | The dead fall like people | `wip/human-falls` | Half written. Chris stopped it on Dec 30, so it needs his word first |
+| 7 | The dead fall like people | `wip/human-falls` | Half written. Chris, Dec 31, 11:53 AM: finish it ("Yes, 100%") |
 
 **On hold on purpose:** the rules for the trader with the barge (`wip/lane-2`, March 2027), and the rules for solar panels and water (`wip/power`, 2028).
 
