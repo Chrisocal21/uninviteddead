@@ -61,15 +61,17 @@ Sources: [pindrop.gg](https://pindrop.gg/icarus/guides/best-food), [eip.gg](http
 
 ## Decided
 
-- **On the fire it works the way it does in Sea of Thieves (Chris, Dec 30, 2026, 10:46 PM).** You put it in the pan and you can see and hear how far it is. Too early makes you sick, too late and it is black. How it works, not how theirs looks:
-  - The color of the food changes in steps: raw, not quite, just right, burnt.
-  - The smoke says the same thing from further away: white, then gray, then dark.
-  - Every kind of food has its own time, and a big piece takes longer than a small one.
-  - Just right gives you more than being full. Burnt gives hardly anything.
-  - **Nothing ever catches fire.** Food left far too long only smokes, dark and thick (Chris).
-- **On an open fire it burns if you walk away. On a stove it stays warm** (Chris, Dec 30, 2026, 10:46 PM).
+- **You watch the food itself, and it looks real (Chris, Dec 30, 2026, 10:46 to 10:48 PM).** From Sea of Thieves he takes one thing only: you can see what is in the pan as it goes from raw to cooking to cooked to burnt. "I don't want it to be cartoonish. I want it to be realistic." So no colors that jump from one step to the next, and no smoke that works like a traffic light.
+  - **Raw:** wet and red, or whatever it is by nature.
+  - **Cooking:** it pales from the edges in, shrinks a little, fat starts to bubble, a bit of steam.
+  - **Cooked:** brown with darker marks from the grate, glossy with fat.
+  - **Burnt:** black from the edges in, dry, cracked. Then it smokes, thick and dark.
+  - All of it slowly, one into the next. Each food has its own time, and a big piece takes longer.
+  - **Nothing ever catches fire.**
+- **On an open fire or a barbecue it burns if you leave it.**
+- **A pot on a stove just goes on.** It simmers, and nothing happens to it, however long you are away (Chris).
 
-What that changes in the game of today: the bar that says "Done. Take it off" is no longer needed. Claude's suggestion: off as it comes, and a switch in Settings for whoever wants it.
+What that changes in the game of today: the bar that says "Done. Take it off" is no longer needed. Claude's suggestion: off as it comes, and a switch in Settings for whoever wants it. Too early and too late (sick, or hardly any food left in it) stay as they are.
 
 ## The first thing to build (a suggestion, waits for Chris's yes)
 
