@@ -19,6 +19,15 @@
 
 **The second choice:** the [rain example of Three.js itself](https://threejs.org/examples/#webgpu_compute_particles_rain), MIT. It looks good and also stops at roofs, but it draws the whole world once more from above to know where they are, and it was made for the new way of drawing.
 
+## What belongs to it (Chris, Dec 31, 8:23 AM)
+
+"Dirt tracks, mud tracks, reflections, all of that needs to happen." In this order, each one worth something alone:
+
+1. Rain you see and hear, dry under roofs
+2. The ground gets wet: darker, shinier, puddles in the low spots, and they mirror the sky and the lights
+3. Tracks: tires and boots in mud and wet dirt. They fade, and rain washes them out.
+4. Snow, and what it does to a truck ([NIGHT_IDEAS.md](NIGHT_IDEAS.md))
+
 ## Careful
 
 - The library is young: its first version is from Dec 17, 2026. So we take a fixed copy of the few files we need (about 125 KB before the build makes them smaller), not whatever is newest. Its license goes into `licenses/` and a line into `CREDITS.md`.

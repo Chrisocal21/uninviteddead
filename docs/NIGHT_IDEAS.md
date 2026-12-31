@@ -75,8 +75,15 @@ The pattern Chris likes, in his words: "Oh, I have to go do this to get that to 
 - Yes: the dead are slow in winter, but you are cold and food is scarce. In summer they are fast, and there is food everywhere.
 - **Chris:** the land changes too: leaves on the roads, a flood in spring that cuts off a road, snow that covers what lies around
 - **Chris (Dec 31, 8:18 AM):** night is pitch black, and most of the time you do not go out in it. "It's pitch black out, you don't really go." You do what there is to do at home.
-- **Chris:** when it snows, your truck can get snowed in, and for a while you cannot get it out. It makes you change your plan: stay, or go on foot. People around there are used to it.
-- Idea: you see it coming the evening before, and a truck under a roof or in a barn stays free. Digging it out with a shovel takes time and warms you up. So a snowed-in truck is something you could have prevented, and never just bad luck.
+- **Chris:** "This is not just a survivor. This is like to the point of a simulation survivor." Real things, for real reasons. It is Washington: people there have snow, and what goes with it.
+- **Chris: the snowstorm.** You come out of a place after a job, and it is snowing, for real. The truck is stuck. You look up and see that it will not stop any time soon. Now you decide:
+  - you walk, and make snowshoes for it
+  - you put chains on the truck
+  - you have a tow truck. One that works stands somewhere on the map, and whoever found it has it among their vehicles.
+  - you stay where you are until it is over
+- Idea: you see it coming the evening before, and a truck under a roof stays free. Digging it out with a shovel takes time and warms you up. So being snowed in is something you could have prevented, and never just bad luck.
+- Idea: a tow truck helps two players the most: one drives it, the other sits in the stuck one. Towing a car is in the game already.
+- **Chris:** tracks in dirt and in mud, and reflections. "All of that needs to happen." Idea: tracks are worth something, too. You see that somebody was here, and the dead can follow yours.
 - Idea: the rain library we are trying can do snow as well ([WEATHER.md](WEATHER.md))
 
 ## Your body
