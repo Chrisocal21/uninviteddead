@@ -420,7 +420,7 @@ async function main() {
     if (s) { twin.object.visible = true; twin.update(s, dt); }
   };
   /** The two of you: what goes out, what comes in, and them where they are now. */
-  let bot: Bot | null = null, greeted = false;
+  let bot: Bot | null = null, greeted = false, /** What was last said about the line. */ line_ = '';
   const roomLine = () => { const t = together!, me_ = HEROES[who].name; return t.why || (t.room.peer ? `You are ${me_}. ${NAME} is here already.` : t.place.by === 'bot' ? `You are ${me_}. A pretend ${NAME} walks about with you.` : t.place.by === 'windows' ? `You are ${me_}. Open this same address in a second window: that one is ${NAME}.` : `You are ${me_}. Give somebody the code ${t.place.code}.`); };
   /** Their shot, as it looks from here: the streak, a puff, and the mark it leaves. It hurts nothing in your game. */
   const theirShot = () => {
@@ -435,6 +435,7 @@ async function main() {
       if (h === 'left' && on_ && greeted) sign(`${NAME} has left`); if (h === 'left') greeted = false; if (h === 'older') say2('One of you has an older version of the game. Reload both pages'); if (h === 'full' && on_) sign('Two are playing here already');
       if (!on_ && typeof h !== 'object') say.textContent = roomLine();
     }
+    if (t.why !== line_) { if (!on_) say.textContent = roomLine(); else say2(t.why || 'Connected again'); line_ = t.why; }
     const p = t.theirs(); if (p) { Object.assign(apart, { x: p.s.x, y: p.s.y, z: p.s.z }); if (!p.more.ride) twin.update(p.s, dt); } twin.object.visible = !!p && !p.more.ride && on_;
     if (on_ && p && !greeted) { greeted = true; sounds.click(); sign(`${NAME} is here`); say2('You see each other. All the rest is still your own, and nothing is saved'); }
     const to = hours === null ? null : t.room.clock(hours); if (to !== null) { land.clock.hours = to; land.setHour(land.clock.hour); if (Math.abs(to - hours!) > 0.5) caughtUp(); }

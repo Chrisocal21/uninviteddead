@@ -1,8 +1,10 @@
 {
-  // The relay for playing together. Not deployed yet. Chris said yes on Dec 30, 2026. See README.md.
+  // The relay for playing together. See README.md.
   "name": "uninvited-dead-relay",
   "main": "src/index.ts",
   "compatibility_date": "2026-10-01",
+  // its one plain address, and none for previews
+  "workers_dev": true, "preview_urls": false,
   "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "RoomForTwo" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RoomForTwo"] }],
   "ratelimits": [{ "name": "KNOCKS", "namespace_id": "7301", "simple": { "limit": 30, "period": 60 } }],

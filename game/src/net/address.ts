@@ -1,6 +1,6 @@
 /** Which room this page is in, by the end of its address. Without `?room=` nothing of playing together runs. Pure rules. */
-/** Where the relay stands (`relay/`), as in "wss://…". Empty: it is not set up yet, so only two windows on one computer and the pretend player work. */
-export const RELAY = '';
+/** Where the relay stands (`relay/`), as in "wss://…". Empty: only two windows on one computer and the pretend player work. */
+export const RELAY = 'wss://uninvited-dead-relay.recipeer-cbv.workers.dev';
 export type Room = { /** `windows`: two windows of one browser. `bot`: a pretend player. `relay`: over the internet. */ by: 'windows' | 'bot' | 'relay'; code: string };
 /** A room code over the internet, made up by whoever opens the room. It never stands in this repo. */
 const CODE = /^[A-Z0-9]{4,8}$/;

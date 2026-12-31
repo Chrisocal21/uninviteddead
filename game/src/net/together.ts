@@ -11,11 +11,11 @@ const LISTENS = { windows: 1.2, relay: 3, bot: 0 } as const;
 export class Together {
   readonly room: Room; /** Theirs, for the pretend player. */ readonly far: Link | null = null; private link: Link; private news: Heard[] = []; private hours: number | null = null;
   constructor(readonly place: Place, id = crypto.randomUUID(), born = Date.now()) {
-    if (place.by === 'bot') [this.link, this.far] = pair(); else this.link = linkFor(place);
+    if (place.by === 'bot') [this.link, this.far] = pair(); else this.link = linkFor(place, id);
     this.room = new Room(id, born, 'her', place.by === 'relay' ? 0.12 : 0, place.by === 'relay' ? 0.1 : undefined);
     this.link.hear((raw) => { const out: Msg[] = []; this.news.push(...this.room.hear(raw, this.now(), this.hours, out)); this.say(out); });
     // you are still here while the page draws nothing: while it loads, and in a window behind another one
-    setInterval(() => { if (this.now() - this.ran > 0.5) this.tick(null, this.hours); }, 500); addEventListener('pagehide', () => { this.say([this.room.bye()]); this.link.leave(); });
+    setInterval(() => { if (this.now() - this.ran > 0.5) this.tick(null, this.hours); }, 500); addEventListener('pagehide', () => { this.say([this.room.bye()]); this.link.leave(); }); addEventListener('pageshow', (e) => { if ((e as PageTransitionEvent).persisted) location.reload(); }); // back with the browser's Back button: it left for good
   }
   private ran = -Infinity;
   now = () => performance.now() / 1000;
