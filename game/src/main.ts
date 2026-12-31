@@ -160,6 +160,7 @@ import { loadThings as loadShapes } from './world/things';
 import { createTown } from './world/town';
 import { loadTires } from './world/tiresView';
 import { weatherMap, wornMaterial } from './world/worn';
+import { town as years_ } from './world/age';
 import { along } from './world/plots';
 import { createBuilder, type Builder } from './build/builder';
 import { furnMesh } from './build/furnishView';
@@ -227,8 +228,10 @@ import './menu/pause.css';
 const CAME = SAVED?.at;
 const fromRoad = roadFrom(location.hash, HERE, CAME !== undefined && !CAME.stay);
 const arrivalRoad = fromRoad ? scenicRoad(fromRoad, HERE, true) : null;
+/** `?age=0` shows the town as it was before the eighteen years, only in the copy we work on. */
+if (import.meta.env.DEV && new URLSearchParams(location.search).has('age')) years_.age = Math.min(1, Math.max(0, Number(new URLSearchParams(location.search).get('age')) || 0));
 /** The place you are in. Only its own file is fetched. */
-const { AREA: { layout: LAND, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADED, clutter: LITTER, kit: KIT } } = await (HERE === 'rockport' ? import('./world/rockport') : import('./world/concrete')).catch((error: unknown) => {
+const { AREA: { layout: LAND, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADED, clutter: LITTER, kit: KIT, years: YEARS } } = await (HERE === 'rockport' ? import('./world/rockport') : import('./world/concrete')).catch((error: unknown) => {
   arrivalRoad?.stop();
   const message = document.getElementById('say')!;
   message.textContent = 'The town could not load. Reload the page to try again.';
@@ -295,7 +298,7 @@ async function main() {
   const beacons = GATES[HERE].map((gate) => roadBeacon(gate, valley.heightAt)); for (const b of beacons) scene.add(b.object);
   bar.at('town');
   const first = LAND.viewpoints[0], pieces = HERE === 'concrete' ? roadblock(first.pos, first.look, valley.heightAt) : [], closed = closures(LAND.roads ?? [], LAND.size, [...PLOTS.map((p) => p.p), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => i.points)], valley.heightAt, GATES[HERE]), litter = new Map(CLUTTER.items.map((i) => [i, solidOf(i, valley.heightAt)] as const)), junk = [...[...litter.values()].flat(), ...CAMPS.flatMap((c) => campSolids(c, valley.heightAt)), ...beds.map((b) => bedSolid(b, valley.heightAt))];
-  const spans = BRIDGES.map((bridge) => ({ bridge, deck: deckOf(bridge) })), insides = OPEN.map((o) => insideOf(PLOTS[o.plot], o.plan, valley.heightAt)), open = new Map(OPEN.map((o, i) => [o.plot, insides[i]])), kitHomes = KIT.map((i) => ({ ...townHouse(PLOTS[i]), seed: PLOTS[i].seed })), /** The storeys of the houses made of the kit. Their walls are the kit's. */ storeys = kitHomes.flatMap((h) => h.rooms), rooms = [...insides, ...storeys], storeyOf = new Map<Inside, number>(kitHomes.flatMap((h) => h.rooms.map((s, i) => [s, i] as const))), heartOf = (s: Inside, b: Block) => s.at((b.x0 + b.x1) / 2, (b.d0 + b.d1) / 2);
+  const spans = BRIDGES.map((bridge) => ({ bridge, deck: deckOf(bridge) })), insides = OPEN.map((o) => insideOf(PLOTS[o.plot], o.plan, valley.heightAt)), open = new Map(OPEN.map((o, i) => [o.plot, insides[i]])), kitHomes = KIT.map((i) => ({ ...townHouse(PLOTS[i], YEARS[i].age), seed: PLOTS[i].seed })), /** The storeys of the houses made of the kit. Their walls are the kit's. */ storeys = kitHomes.flatMap((h) => h.rooms), rooms = [...insides, ...storeys], storeyOf = new Map<Inside, number>(kitHomes.flatMap((h) => h.rooms.map((s, i) => [s, i] as const))), heartOf = (s: Inside, b: Block) => s.at((b.x0 + b.x1) / 2, (b.d0 + b.d1) / 2);
   for (const s of rooms) for (const b of s.blocks) if (!isWall(b) && isGone(SAVED?.picked, b.what, heartOf(s, b), storeyOf.get(s))) b.gone = true;
   const blocks = rooms.flatMap((s) => s.blocks.filter((b) => !b.gone && (b.what !== 'boards' || s.plan === 'store') && !(isWall(b) && storeys.includes(s))).map((b) => ({ s, b, points: s.outline(b) }))),
     kit_ = new Set(KIT), houses = walls([...PLOTS.filter((_, i) => !open.has(i) && !kit_.has(i)).map((q) => q.p), ...blocks.filter(({ b }) => b.y0 < 1.6 && (isWall(b) || b.what === 'boards')).map(({ points }) => points)]), posts = walls(spans.flatMap((s) => piers(s.deck, valley.heightAt).map((p) => p.points)));
@@ -328,7 +331,7 @@ async function main() {
   const putBack = (p: Stood) => { player.place(p.x, p.z, p.yaw, 0); if (p.y === undefined) return; const f = floorAt(p.x, p.z, p.y + 0.4); player.y = Math.max(f, Math.min(p.y, f + 3)); };
   const floorAt = (x: number, z: number, feet = Infinity) => Math.max(valley.heightAt(x, z), deckAt(x, z, feet), insideAt(x, z)?.floorAt(x, z) ?? -Infinity, built?.stand.floorAt(x, z, feet) ?? -Infinity);
   lookOfGlass(scene.environment!, await weather);
-  const town = createTown(PLOTS, open, spans, valley.heightAt, await worn, paneMaterial(scene.environment!, await weather, null), TRADED, pieces, CLUTTER, closed, kit_, await weather); scene.add(closedSigns(closed));
+  const town = createTown(PLOTS, open, spans, valley.heightAt, await worn, paneMaterial(scene.environment!, await weather, null), TRADED, pieces, CLUTTER, closed, kit_, await weather, YEARS); scene.add(closedSigns(closed));
   const [camps, shapes_] = await Promise.all([createCamps(valley.heightAt, await worn), loadShapes()]), roomsDrawn = createRooms([...insides.map((s, i) => ({ s, seed: PLOTS[OPEN[i].plot].seed })), ...kitHomes.flatMap((h) => h.rooms.map((s, i) => ({ s, seed: h.seed + i * 77 })))], await worn, shapes_), furniture = await createFurniture(rooms), garden = await createGarden(yards, valley.heightAt, land.plantLight);
   const store = STORE, saved = SAVED;
   if (saved) { land.clock.hours = saved.hours; land.setHour(land.clock.hour); } else land.setHour(Number(ask.get('hour') ?? 8));
