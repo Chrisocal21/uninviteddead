@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 11:01",
+  "updated": "2026-12-31 11:05",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -35,6 +35,7 @@
           { "name": "Shops that show what people grabbed first", "state": "built" },
           { "name": "Deer that lie the way they fall", "state": "built" },
           { "name": "The fire station, with a fire axe behind glass and a generator on propane", "state": "built" },
+          { "name": "The fire station looks like one: a tower, big doors, a fire engine and an ambulance to search", "state": "now" },
           { "name": "Boards that get weak, and that you mend", "state": "built" },
           { "name": "The first part of cooking, and two people at one fire", "state": "built" },
           { "name": "A crafting table, and a table to cut up an animal on", "state": "built" },
