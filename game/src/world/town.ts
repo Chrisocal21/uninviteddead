@@ -18,23 +18,25 @@ import { isCar, type Clutter, type Item } from './clutter';
 import { createCars } from './cars/carsView';
 import { drop, during, wire, type Span } from './junk';
 import type { Inside } from './inside';
+import { putLeft } from './leftView';
 import { furnishOpen } from './rooms';
 import type { TradeName } from './trades';
 import { town, type Years } from './age';
 import { ARM, UPRIGHT, leansOf, strandOf } from './askew';
+import { canvasOf, shaftOf, type Canvases } from './canvas';
 
 /** The town is drawn in squares this wide (m), and the fine work on a front only within `NEAR` of you. */
 const SQUARE = 160, NEAR = 190;
 export type Town = { object: Group; update(camera: PerspectiveCamera): void; /** Something in the streets was taken apart, or that part of a car. */ gone(it: Item, part?: CarPart): void };
 /** `open`: the buildings you can go into, by plot, in place of the usual ones. */
-export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { bridge: Bridge; deck: Deck }[], groundAt: (x: number, z: number) => number, worn: Material, glass: Material, /** What each shop is, by plot. */ trades: Map<number, TradeName | null>, extra: Piece[] = [], clutter: Clutter = { items: [], wires: [] }, closed: Part[] = [], /** Drawn by somebody else. */ skip: Set<number> = new Set(), /** Blotches and streaks, for the parked cars. None: there are none. */ weather: Texture | null = null, /** How old each building is. */ years: Years[] = []): Town {
+export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { bridge: Bridge; deck: Deck }[], groundAt: (x: number, z: number) => number, worn: Material, glass: Material, /** What each shop is, by plot. */ trades: Map<number, TradeName | null>, extra: Piece[] = [], clutter: Clutter = { items: [], wires: [] }, closed: Part[] = [], /** Drawn by somebody else. */ skip: Set<number> = new Set(), /** Blotches and streaks, for the parked cars. None: there are none. */ weather: Texture | null = null, /** How old each building is. */ years: Years[] = [], /** Gets where the walls of each building are bare, for what people wrote on them. */ canvases: Canvases | null = null): Town {
   const object = new Group(), squares = new Map<string, Crew>(), fine: Mesh[] = [], /** There is little of it: one mesh has all the glass. */ panes = new Panes();
   const pairAt = (x: number, z: number) => { const key = `${Math.floor(x / SQUARE)},${Math.floor(z / SQUARE)}`; return squares.get(key) ?? squares.set(key, { shell: new Kit(), trim: new Kit(), panes }).get(key)!; };
   plots.forEach((q, i) => {
     if (skip.has(i)) return;
     const pair = pairAt(q.p[0].x, q.p[0].z); pair.shell.age = pair.trim.age = years[i]?.age ?? town.age; pair.years = years[i]; pair.groundAt = groundAt;
     const s = open.get(i), site: Site = { groundAt, clear: (side) => !q.blind.includes(side), trade: trades.get(i) ?? null };
-    const gone = years[i]?.gone; if (s) { outsideOf(pair, s, q, site); furnishOpen(pair, s, q); } else if (gone) ruin(pair, q, gone, groundAt); else raise(pair, q, site);
+    const gone = years[i]?.gone, since = panes.sheets, drawn = during(pair, () => { if (s) { outsideOf(pair, s, q, site); furnishOpen(pair, s, q); } else if (gone) ruin(pair, q, gone, groundAt); else raise(pair, q, site); }); if (!gone) canvases?.walls.set(i, canvasOf(pair, drawn, q, s ?? null, since));
     pair.shell.age = pair.trim.age = town.age;
   });
   for (const p of extra) {
@@ -48,7 +50,9 @@ export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { 
   /** Where each thing in the streets is in the meshes, so it can be taken out of them. */
   const lies = new Map<Item, { pair: Crew; all: Span }>(), meshes = new Map<Kit, Mesh>(), leans = leansOf(clutter.items, plots, town.age), leanOf = (it: Item) => leans.get(it) ?? UPRIGHT;
   for (const it of clutter.items) if (!isCar(it.kind)) { const pair = pairAt(it.x, it.z); lies.set(it, { pair, all: during(pair, () => drop(pair, it, groundAt, leanOf(it))) }); }
+  if (canvases) for (const [it, l] of lies) if (it.kind === 'pole') { const s = shaftOf(l.pair.shell, l.all); if (s) canvases.poles.push(s); }
   const cars = weather && createCars(new Map(clutter.items.flatMap((it) => (it.look ? [[it, it.look] as const] : []))), groundAt, weather); if (cars) object.add(cars.object);
+  for (const d of clutter.left ?? []) putLeft(pairAt(d.x, d.z), d, groundAt);
   for (const [a, b] of clutter.wires) wire(pairAt(a.x, a.z), a, b, groundAt, [leanOf(a), leanOf(b)], ARM.map((_, k) => strandOf(a, b, k, plots, town.age)));
   object.name = 'town';
   if (panes.triangles) { const m = new Mesh(panes.geometry(), glass); m.name = 'panes'; m.castShadow = m.receiveShadow = true; object.add(m); }

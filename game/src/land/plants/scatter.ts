@@ -57,7 +57,7 @@ export function scatterTile(valley: Valley, tx: number, tz: number, seed: number
   const onStreet = (x: number, z: number, m: number) => streets.some((s) => atLeast(s.box, x, z) < s.half + m && toSegment(x, z, s.a, s.b).d < s.half + m);
   const site: SiteInfo = { b: undefined as never, slope: 0, moisture: 0, waterDepth: 0, wet: false, edge: 0, patch: 0, northness: 0, height: 0 };
   // what people planted goes in first, and the wild plants keep clear of it
-  const planted = (layout.planted ?? []).filter((p) => p.x >= x0 && p.x < x0 + TILE_SIZE && p.z >= z0 && p.z < z0 + TILE_SIZE && !valley.isWater(p.x, p.z));
+  const planted = (layout.planted ?? []).filter((p) => !p.grows && p.x >= x0 && p.x < x0 + TILE_SIZE && p.z >= z0 && p.z < z0 + TILE_SIZE && !valley.isWater(p.x, p.z));
   const yards = (layout.clear ?? []).filter((c) => c.some((p) => p.x > x0 - 200 && p.x < x0 + 264 && p.z > z0 - 200 && p.z < z0 + 264)).map((c) => ({ c, box: boxOf(c) })) // near this tile
     .filter(({ box: b }) => b.x1 > x0 - 12 && b.x0 < x0 + TILE_SIZE + 12 && b.z1 > z0 - 12 && b.z0 < z0 + TILE_SIZE + 12);
   const inYard = (x: number, z: number, m: number) => yards.some(({ c, box }) => atLeast(box, x, z) < m && sdPolygon({ x, z }, c) < m);
@@ -113,16 +113,24 @@ export function scatterTile(valley: Valley, tx: number, tz: number, seed: number
   }
 
   // Store in `PLANT_KINDS` order; each kept plant was pushed as INSTANCE_STRIDE floats plus its variant.
-  const rows = INSTANCE_STRIDE + 1, total = PLANT_KINDS.reduce((s, k) => s + data.get(k)!.length / rows, 0);
+  // and last what came up by itself in the yards and along the walls, with dice of its own: nothing that was there before moves for it
+  const late = (layout.planted ?? []).filter((p) => p.grows && p.x >= x0 && p.x < x0 + TILE_SIZE && p.z >= z0 && p.z < z0 + TILE_SIZE && !valley.isWater(p.x, p.z) && (p.grows === 'bramble' || !bearing.near(p.x - x0, p.z - z0, CLEARANCE)));
+  const rows = INSTANCE_STRIDE + 1, total = PLANT_KINDS.reduce((s, k) => s + (data.get(k)?.length ?? 0) / rows, 0) + late.length;
   const kindOut = new Uint8Array(total), variantOut = new Uint8Array(total), dataOut = new Float32Array(total * INSTANCE_STRIDE);
   let i = 0;
   PLANT_KINDS.forEach((kind, ki) => {
-    const src = data.get(kind)!;
+    const src = data.get(kind) ?? []; // blackberries grow nowhere by themselves
     for (let s = 0; s < src.length; s += rows, i++) {
       kindOut[i] = ki; variantOut[i] = src[s + INSTANCE_STRIDE];
       for (let f = 0; f < INSTANCE_STRIDE; f++) dataOut[i * INSTANCE_STRIDE + f] = src[s + f];
     }
   });
+  for (const p of late) {
+    if (p.grows === 'bramble') { kindOut[i] = PLANT_KINDS.indexOf('bramble'); variantOut[i] = p.shape === 'wall' ? 1 : 3; dataOut.set([p.x, valley.heightAt(p.x, p.z) - 0.06, p.z, p.turn ?? 0, p.size ?? 1, 0, 0, 0.28 * Math.sin(p.x * 3.7 + p.z * 5.3), 1, KEEP], i++ * INSTANCE_STRIDE); continue; }
+    const dice = mulberry32(parseInt(hash([seed, p.x, p.z]), 16)), bush = p.grows === 'bush';
+    kindOut[i] = PLANT_KINDS.indexOf(bush ? 'bramble' : 'fern'); variantOut[i] = bush ? 5 : 3; // one model of each, since every other one is another drawing; and bushes of leaves alone, which cost a third of the wild ones
+    dataOut.set([p.x, valley.heightAt(p.x, p.z) - 0.05, p.z, dice() * Math.PI * 2, (p.size ?? 1) * (bush ? 1.15 : 1) * (0.85 + 0.3 * dice()), 0.12 * (dice() - 0.5), 0.12 * (dice() - 0.5), 1.4 * dice() - 0.8, 1, KEEP], i++ * INSTANCE_STRIDE);
+  }
   return { tx, tz, plants: { kind: kindOut, variant: variantOut, data: dataOut }, trunks: new Float32Array(0) };
 }
 

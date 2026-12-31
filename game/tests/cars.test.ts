@@ -14,7 +14,7 @@ describe('parked cars', () => {
     expect(new Set(cars.map((c) => c.look!.model)).size).toBe(MODEL_NAMES.length); expect(new Set(cars.map((c) => c.look!.color)).size).toBeGreaterThan(COLOR_NAMES.length - 3);
     let twins = 0; for (const c of cars) { const next = cars.filter((o) => o !== c).sort((a, b) => far(a, c) - far(b, c))[0]; if (far(next, c) < 30 && next.look!.model === c.look!.model) twins++; } expect(twins).toBeLessThan(cars.length * 0.08);
   });
-  it('is the same every time, for everybody', () => { const again = looksOf(cars, start); for (const c of cars) expect(again.get(c)).toEqual(c.look); });
+  it('is the same every time, for everybody', () => { const own = cars.filter((c) => !c.line), again = looksOf(own, start); for (const c of own) expect(again.get(c)).toEqual(c.look); });
   it('is drawn whole, inside its own size, and plain from afar', () => {
     for (const m of MODEL_NAMES) for (const lo of [false, true]) {
       const c = carOf(MODELS[m], lo), s = MODELS[m]; let n = 0;

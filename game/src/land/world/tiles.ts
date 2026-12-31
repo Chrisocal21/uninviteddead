@@ -15,7 +15,7 @@ import { INSTANCE_STRIDE, TILE_SIZE, WORLD_SIZE, type TileData, type ValleyData 
 import type { WorldQuality } from './quality';
 
 export type Band = 'near' | 'mid' | 'far' | 'none';
-export type PlantClass = 'tree' | 'shrub' | 'prop';
+export type PlantClass = 'tree' | 'shrub' | 'prop' | 'thicket';
 const BANDS: readonly Band[] = ['near', 'mid', 'far', 'none'];
 /** A tile's centre is at most this far from any of its points (half its diagonal, rounded up), in metres. */
 export const TILE_RADIUS = 45;
@@ -47,7 +47,9 @@ export const NEAR_LAYER = 1, MID_LAYER = 2;
 /** Mid *trees* are also on this layer, so the nearest shadow cascade can draw them (and not the mid shrubs, logs and stumps). */
 export const MID_TREE_LAYER = 3;
 /** Kinds whose mid meshes cast no shadow: shrubs and small dead wood, too small to see from the mid band. */
-const MID_NO_SHADOW = new Set<PlantKind>(['bush', 'juniper', 'blueberry', 'fern', 'log', 'stump']);
+const MID_NO_SHADOW = new Set<PlantKind>(['bush', 'juniper', 'blueberry', 'fern', 'log', 'stump', 'bramble']);
+/** And those that cast none at all: dark inside already, or lying flat. */
+const NO_SHADOW = new Set<PlantKind>(['bramble']);
 /**
  * The mid band draws three models per kind (one young, two mature), each plant rescaled to its own height: half the draws.
  * The far trees' impostors are baked from the same three.
@@ -65,7 +67,9 @@ export function lodsToRefill(was: Band, now: Band): [boolean, boolean] {
 }
 
 const SHRUBS: PlantKind[] = ['bush', 'juniper', 'blueberry', 'fern'];
-export const classOf = (kind: PlantKind): PlantClass => (TREE_KINDS.includes(kind) ? 'tree' : SHRUBS.includes(kind) ? 'shrub' : 'prop');
+export const classOf = (kind: PlantKind): PlantClass => (TREE_KINDS.includes(kind) ? 'tree' : SHRUBS.includes(kind) ? 'shrub' : kind === 'bramble' ? 'thicket' : 'prop');
+/** Thickets on walls and fences are near within this many metres, and drawn this far: they are part of the house. */
+const THICKET = [24, 190] as const;
 
 /** The outer edges of the near, mid and far bands for `kind`'s class (props have no far band). */
 function edges(kind: PlantKind, q: WorldQuality): [number, number, number] {
@@ -73,6 +77,7 @@ function edges(kind: PlantKind, q: WorldQuality): [number, number, number] {
     case 'tree': return [q.nearTree, q.midTree, q.viewDistance];
     case 'shrub': return [q.nearShrub, q.midShrub, q.shrubCull];
     case 'prop': return [PROP_NEAR, q.propCull, q.propCull];
+    case 'thicket': return [THICKET[0], THICKET[1], THICKET[1]];
   }
 }
 
@@ -212,7 +217,7 @@ function checked(materials: PlantMaterials, kind: PlantKind, group: 'bark' | 'le
   return m;
 }
 
-const CLASSES: PlantClass[] = ['tree', 'shrub', 'prop'];
+const CLASSES: PlantClass[] = ['tree', 'shrub', 'prop', 'thicket'];
 /** How far (degrees) an eye facing `dir` has turned from `last` (as far as can be when there is no `last` yet). */
 const turn = (dir: Vector3, last: Vector3) => (last.lengthSq() ? (Math.acos(Math.min(1, dir.dot(last))) * 180) / Math.PI : Infinity);
 const LODS: Band[] = ['near', 'mid'];
@@ -269,8 +274,8 @@ export class VegetationTiles {
     this.tiles = data.tiles;
     this.seenBy = new Uint8Array(this.tiles.length);
     this.heights = models.map((m) => m.height);
-    this.density = PLANT_KINDS.map((k) => ({ tree: q.treeDensity, shrub: q.shrubDensity, prop: 1 })[classOf(k)]);
-    this.kindsOf = { tree: [], shrub: [], prop: [] };
+    this.density = PLANT_KINDS.map((k) => ({ tree: q.treeDensity, shrub: q.shrubDensity, prop: 1, thicket: 1 })[classOf(k)]);
+    this.kindsOf = { tree: [], shrub: [], prop: [], thicket: [] };
     PLANT_KINDS.forEach((k, i) => this.kindsOf[classOf(k)].push(i));
     for (const t of this.tiles) {
       const d = t.plants.data;
@@ -289,7 +294,7 @@ export class VegetationTiles {
         const mesh = new Mesh(geos[gi], checked(materials, kind, grp.material));
         mesh.name = `${kind}-${model.variant}-${LODS[lod]}-${grp.material}`;
         mesh.receiveShadow = true;
-        mesh.castShadow = lod === 0 || !MID_NO_SHADOW.has(kind);
+        mesh.castShadow = !NO_SHADOW.has(kind) && (lod === 0 || !MID_NO_SHADOW.has(kind));
         mesh.layers.set(lod === 0 ? NEAR_LAYER : MID_LAYER);
         if (lod === 1 && TREE_KINDS.includes(kind)) mesh.layers.enable(MID_TREE_LAYER);
         mesh.visible = false;
@@ -334,7 +339,7 @@ export class VegetationTiles {
     camera.updateMatrixWorld();
     this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     const dirty = CLASSES.map(() => [false, false]);
-    const rep: Record<PlantClass, PlantKind> = { tree: 'pine', shrub: 'blueberry', prop: 'boulder' };
+    const rep: Record<PlantClass, PlantKind> = { tree: 'pine', shrub: 'blueberry', prop: 'boulder', thicket: 'bramble' };
     for (let t = 0; t < this.tiles.length; t++) {
       const b = this.boxes[t], { tx, tz } = this.tiles[t];
       const grown = b.isEmpty() ? null : this.box.copy(b).expandByScalar(FRUSTUM_MARGIN);
