@@ -55,6 +55,22 @@ Hinted at in town: a drawing of the fort on a fridge, a bicycle with dirt from u
 
 **The same goes for signs** (Chris: "aging to like signs"): paint goes first on the south side, red fades before black, screws leave rust tears, moss sits on the upper edge and in carved letters. Behind a sign that fell off, the wall is as bright as in 2019.
 
+## Things your friend should not touch (after Chris, 3:03 PM)
+
+The bell in the church on the hill ([THE_LIST.md](THE_LIST.md), 17) is the first one. The same joke works a few more times, never twice in one street: something you can press, pull or switch on, with a hint that says only what your hand does. It works after 18 years, and it is very loud. Suggested by Claude:
+
+- The button of the siren on the fire hall, once the generator runs
+- The horn of a big truck: it gets stuck
+- The loudspeaker in the school: "Good morning, students," through the whole building
+- The jukebox in the tavern, which was on at full volume when the power went
+- A doll in a shop window that laughs when you pick it up, and does not stop
+
+**Yes from Chris (3:03 PM):** "It's kind of funny, especially when you're playing multiplayer. You always have that curious friend that's pushing buttons in the corner." So, word for word:
+
+- **The button in the corner.** A plain button on a wall, no label, in about six places in the valley. The hint says "Press". Each one does something else: a garage door opens behind you, all the lights in the building go on, a freight elevator starts with something in it, a bell rings two floors up. **And one of them does nothing at all.** Nobody will ever believe it.
+
+**The rule:** nobody dies from being curious. It gets loud, you have to run, and you laugh about it afterwards. And you are always the one who did it, the game never does it to you.
+
 ## In front of the house
 
 1. **The pot and the tree** (Chris). The little tree on the porch steps went through the bottom of its pot and into the ground. The pot is split and still sits around the trunk like a collar. The tree is higher than the porch, and the porch roof gave way to it.
