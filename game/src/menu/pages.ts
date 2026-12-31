@@ -1,6 +1,6 @@
 /** What is on the pause menu's own tabs: the map, your pack, your companion, and the test tools. Each is drawn afresh when its tab opens. */
 import { lasts } from '../loot/spoil';
-import { CHAPTERS, GOALS, GOAL_IDS, MORE, MOST, type GoalId } from '../life/goals';
+import { CHAPTERS, GOALS, MORE, MOST, TO_DO, type GoalId } from '../life/goals';
 import { TOWNS } from '../world/places';
 import { LEVELS, LEVEL_IDS, type LevelId } from '../life/level';
 import { codeOf } from '../net/address';
@@ -127,15 +127,15 @@ export function createGearPage(root: HTMLElement, thumbs: Thumbs, look: () => Ge
 }
 
 /** Something you can make by hand. `pic`: the CSS of its picture. */
-export type Craftable = { id: string; label: string; group: string; about: string; pic: string | null; needs: { name: string; pic: string | null; need: number; have: number; /** You keep it. */ tool?: boolean }[]; ready: boolean; /** On the button, when it is not making. */ does?: string; act(): string };
+export type Craftable = { id: string; label: string; group: string; about: string; pic: string | null; needs: { name: string; pic: string | null; need: number; have: number; /** You keep it. */ tool?: boolean }[]; ready: boolean; /** On the button, when something else than the makings is missing. */ why?: string; /** On the button, when it is not making. */ does?: string; act(): string };
 /** The crafting page: everything you know how to make on the left, and on the right what goes into the one you look at. */
-export function createCraftPage(root: HTMLElement, look: () => Craftable[]) {
+export function createCraftPage(root: HTMLElement, look: () => Craftable[], title = 'Made by hand') {
   let at = '', said = '';
   const picture = (into: HTMLElement, css: string | null, cls: string) => { const i = make('i', into, '', cls); if (css) i.style.background = css; };
   const show = () => again(root, () => {
     const all = look(), now = all.find((c) => c.id === at) ?? all.find((c) => c.ready) ?? all[0]; at = now.id;
     const page = make('div', root, '', 'handbook'), left = make('div', page, '', 'known'), right = make('div', page, '', 'one');
-    const head = make('header', left); make('h2', head, 'Made by hand'); make('p', head, `${all.filter((c) => c.ready).length} of ${all.length} you can make right now`);
+    const head = make('header', left); make('h2', head, title); make('p', head, `${all.filter((c) => c.ready).length} of ${all.length} you can make right now`);
     for (const g of new Set(all.map((c) => c.group))) {
       const part = make('section', left), row = (make('h3', part, g), make('div', part, '', 'row'));
       for (const c of all) if (c.group === g) { const b = press(row, '', () => { at = c.id; said = ''; show(); }); b.className = `tile${c.ready ? ' ready' : ''}${c === now ? ' on' : ''}`; b.setAttribute('aria-pressed', String(c === now)); picture(b, c.pic, ''); make('span', b, c.label); if (c.ready) make('em', b, 'Ready'); }
@@ -143,7 +143,7 @@ export function createCraftPage(root: HTMLElement, look: () => Craftable[]) {
     picture(right, now.pic, 'big'); make('h2', right, now.label); make('p', right, now.about);
     make('h3', right, 'It takes'); const list = make('ul', right);
     for (const n of now.needs) { const ok = n.have >= n.need, li = make('li', list, '', ok ? 'ok' : 'short'); picture(li, n.pic, ''); make('span', li, n.name); make('b', li, n.tool ? (ok ? 'You have it' : 'You need one') : `${n.have} of ${n.need}`); }
-    const go = press(right, now.ready ? now.does ?? `Make ${now.label.toLowerCase()}` : 'Something is missing', () => { said = now.act(); show(); }); go.className = 'go'; go.disabled = !now.ready;
+    const go = press(right, now.ready ? now.does ?? `Make ${now.label.toLowerCase()}` : now.why ?? 'Something is missing', () => { said = now.act(); show(); }); go.className = 'go'; go.disabled = !now.ready;
     make('p', right, said, 'said').setAttribute('role', 'status');
   });
   return { show: () => { said = ''; show(); } };
@@ -153,10 +153,10 @@ export function createCraftPage(root: HTMLElement, look: () => Craftable[]) {
 export function createGoalsPage(root: HTMLElement, look: () => { done: ReadonlySet<GoalId>; now: GoalId | null; hordes: number; day: number; extra: number }) {
   return { show: () => again(root, () => {
     const { done, now, hordes, day, extra } = look(), bar = make('dl', root, '', 'facts');
-    for (const [k, v] of [['Day', String(day)], ['Goals reached', `${done.size} of ${GOAL_IDS.length}`], ['Hordes survived', String(hordes)], ['Extra places in your pack', String(extra)]]) { const d = make('div', bar); make('dt', d, k); make('dd', d, v); }
+    for (const [k, v] of [['Day', String(day)], ['Goals reached', `${TO_DO.filter((g) => done.has(g)).length} of ${TO_DO.length}`], ['Hordes survived', String(hordes)], ['Extra places in your pack', String(extra)]]) { const d = make('div', bar); make('dt', d, k); make('dd', d, v); }
     make('p', root, `Every horde you get through alive teaches you to carry more: ${MORE} more places in your pack, up to ${MOST}.`, 'more');
     const cols = make('div', root, '', 'chapters');
-    CHAPTERS.forEach((name, i) => { const col = make('div', cols); make('h3', col, name); const list = make('ul', col); for (const id of GOAL_IDS) { const g = GOALS[id]; if (g.in !== i) continue; const li = make('li', list, '', done.has(id) ? 'done' : id === now ? 'now' : ''); make('b', li, g.title); if (done.has(id)) make('span', li, 'Done'); else make('span', li, g.more); } });
+    CHAPTERS.forEach((name, i) => { const col = make('div', cols); make('h3', col, name); const list = make('ul', col); for (const id of TO_DO) { const g = GOALS[id]; if (g.in !== i) continue; const li = make('li', list, '', done.has(id) ? 'done' : id === now ? 'now' : ''); make('b', li, g.title); if (done.has(id)) make('span', li, 'Done'); else make('span', li, g.more); } });
   }) };
 }
 
@@ -224,7 +224,7 @@ export function createCardPage(root: HTMLElement, look: () => Card, thumbs: Thum
 export type Tools = {
   /** The boxes to check. `set` says what that did, or why it could not. */ boxes: { label: string; about: string; on(): boolean; set(yes: boolean): string }[];
   hour(): number; setHour(h: number): void; dead(): number | null; setDead(n: number | null): void;
-  /** How many did not fit. */ give(s: Stack): number; kit(): void; /** One of every weapon part. */ parts(): number; heal(): void; places(): { name: string; go(): void }[]; truck(): void; speed(): void; horde(): void; shutUp(): string; cabin(): string; /** Ways to try playing together. Each loads the page again. */ together: { label: string; go(): void }[];
+  /** How many did not fit. */ give(s: Stack): number; kit(): void; /** One of every weapon part. */ parts(): number; heal(): void; places(): { name: string; go(): void }[]; truck(): void; speed(): void; horde(): void; shutUp(): string; cabin(): string; /** A prep table and a lit fire barrel, and all it takes for eight patties. */ kitchen(): string; /** The build menu, which is locked in the game. */ building(): string; /** Ways to try playing together. Each loads the page again. */ together: { label: string; go(): void }[];
 };
 export function createTestPage(root: HTMLElement, o: Tools) {
   let gave: ItemId = 'rounds', many = 1, place = 0, said = '';
@@ -246,7 +246,7 @@ export function createTestPage(root: HTMLElement, o: Tools) {
     const all = o.places(), p = row('Go to'); pick('Place', all.map((q, i) => [String(i), q.name]), String(place), (v) => { place = Number(v); }, p); press(p, 'Go', () => all[place].go());
     make('h3', root, 'Playing together, a first try'); make('p', root, 'A game of its own: your playthrough stays as it is, and nothing from in there is kept.', 'more'); const two = make('div', root, '', 'acts'); for (const t of o.together) press(two, t.label, t.go);
     const a = make('div', root, '', 'acts');
-    press(a, 'Start a big night', () => { o.horde(); say('They are coming'); }); press(a, 'Board up the house I am in', () => say(o.shutUp())); press(a, 'Put up a cabin in front of me', () => say(o.cabin()));
+    press(a, 'Start a big night', () => { o.horde(); say('They are coming'); }); press(a, 'Board up the house I am in', () => say(o.shutUp())); press(a, 'Put up a cabin in front of me', () => say(o.cabin())); press(a, 'A place to cook in front of me', () => say(o.kitchen())); press(a, 'Open the build menu again', () => say(o.building()));
     press(a, 'Into a truck, engine running', () => o.truck()); press(a, 'A full kit', () => { o.kit(); say('Rounds, food, water, medicine, a knife and a hatchet'); }); press(a, 'Every weapon part', () => { const n = o.parts(); say(n ? `${n} parts are in your pack. Put them on with the Weapons tab` : 'You have one of each already'); }); press(a, 'Heal, feed and rest me', () => { o.heal(); say('As good as new'); }); press(a, 'Speed test, 60 seconds', () => o.speed());
   });
   return { show };

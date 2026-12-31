@@ -17,14 +17,15 @@ export type Furn = {
   /** The model of it. Without one it is made in code (`furnishView.ts`). */ of?: ThingName; /** Against the model's own size: a lamp from a shop hangs too low in a house. */ scale?: number; /** Its model has its front on another side (radians). */ turn?: number;
   /** Its box (m): across, up from where it stands, and front to back. Things on a wall count up from their middle and have their back at 0, and a lamp hangs down from 0. */ x0: number; x1: number; y0: number; y1: number; z0: number; z1: number;
   /** How many places it has for what you store. */ holds?: number;
-  /** What you can do at it. */ does?: 'bed' | 'stove' | 'clock' | 'seat';
+  /** What you can do at it. */ does?: 'bed' | 'stove' | 'clock' | 'seat' | 'prep' | 'craft';
+  /** Made from the crafting page, not from the build menu. Its body is a model of its own (`camp/prepView.ts`), and only what stands on it is drawn with the furniture. */ made?: true;
   cosy?: Comfort;
   /** It gives light: where from (m: across, up and forward), how far it reaches, how bright it is, how big what shines is (m), and whether it needs your generator. */ lamp?: { at: readonly [number, number, number]; far: number; bright: number; size: number; tint: 'flame' | 'bulb'; wired?: true };
   /** Flat places small things can stand on, from the lowest (m). */ tops?: readonly number[];
   /** You walk over it. */ flat?: boolean;
   /** It is wood, for whatever hits it. */ wood?: boolean;
 };
-type More = Partial<Pick<Furn, 'of' | 'scale' | 'turn' | 'holds' | 'does' | 'cosy' | 'lamp' | 'tops' | 'flat' | 'wood'>> & { /** Across, high and deep, when it is made in code. */ size?: [number, number, number] };
+type More = Partial<Pick<Furn, 'of' | 'scale' | 'turn' | 'holds' | 'does' | 'cosy' | 'lamp' | 'tops' | 'flat' | 'wood' | 'made'>> & { /** Across, high and deep, when it is made in code. */ size?: [number, number, number] };
 const box = (fit: Fit, more: More) => {
   if (more.of) { const s = Object.fromEntries(Object.entries(spanOf(more.of)).map(([k, v]) => [k, v * (more.scale ?? 1)])) as ReturnType<typeof spanOf>; return fit === 'wall' ? { ...s, z0: 0, z1: s.z1 - s.z0 } : s; }
   const [w, h, d] = more.size!; return { x0: -w / 2, x1: w / 2, y0: fit === 'wall' ? -h / 2 : fit === 'ceiling' ? -h : 0, y1: fit === 'wall' ? h / 2 : fit === 'ceiling' ? 0 : h, z0: fit === 'wall' ? 0 : -d / 2, z1: fit === 'wall' ? d : d / 2 };
@@ -130,11 +131,13 @@ export const FURNISH = {
   trash: f('Trash can', 'Outside', 'floor', { scrap: 2 }, 'Ten places. Nobody looks in there.', { of: 'trash_can', holds: 10 }),
   mailbox: f('Mailbox', 'Outside', 'floor', w(1, 2, { scrap: 1 }), 'The flag is down. No mail today.', { size: [0.24, 1.24, 0.5], wood: true }),
   sacks: f('Feed sacks', 'Outside', 'floor', { cloth: 2, stones: 1 }, 'A soft step up.', { of: 'sacks', tops: [0.16] }),
+  prep: f('Prep table', 'Tables', 'floor', w(4, 6, { scrap: 3, stones: 1 }), 'A board, a hand grinder, a mortar and a bowl: everything food goes through before the fire.', { size: [1.74, 0.9, 1.06], does: 'prep', wood: true, made: true }),
+  craft_table: f('Crafting table', 'Tables', 'floor', w(6, 10, { scrap: 5, parts: 2 }), 'A heavy top, a vice, and drawers down one side.', { size: [1.86, 0.9, 0.82], does: 'craft', wood: true, made: true }),
 } as const satisfies Record<string, Furn>;
 export type FurnId = keyof typeof FURNISH;
 export const FURN_IDS = Object.keys(FURNISH) as FurnId[];
 export const furn = (id: FurnId): Furn => FURNISH[id];
-export const onPage = (p: Page) => FURN_IDS.filter((id) => furn(id).page === p);
+export const onPage = (p: Page) => FURN_IDS.filter((id) => furn(id).page === p && !furn(id).made);
 
 /** One that stands somewhere. Its front looks along `yaw` (sin, cos). What holds things has a pack, and a label like any storage box. */
 export type Placed = { id: FurnId; x: number; y: number; z: number; yaw: number; pack?: Pack; label?: string; name?: string; /** A stove: the hour its fire goes out. */ until?: number; /** A lamp somebody put out. */ off?: true };

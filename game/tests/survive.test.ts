@@ -6,7 +6,7 @@ import { BufferGeometry, Mesh } from 'three/webgpu';
 import { FALLS, LYING, REGROWS, SHOWS, chops, felled, grownTo, grows, logsIn, over, stumpKey, treeKey, trunksOf, under, woodIn } from '../src/camp/felling';
 import { createFelling, type Down } from '../src/camp/fellingView';
 import { DEEP, FAR, Line, NEAR, PULL, WAIT, castAt, tired } from '../src/life/fishing';
-import { CHAPTERS, GOALS, GOAL_IDS, doneOf, extraPlaces, forHordes, nextGoal, type GoalId } from '../src/life/goals';
+import { CHAPTERS, GOALS, TO_DO, doneOf, extraPlaces, forHordes, nextGoal, type GoalId } from '../src/life/goals';
 import { ILL, Needs } from '../src/life/needs';
 import { PLACES, Pack, leaves, type Stack } from '../src/loot/loot';
 import { restore } from '../src/save/save';
@@ -69,7 +69,7 @@ describe('bad water', () => {
   it('makes you thirst faster and heal slower, for a few hours', () => { const a = new Needs(), b = new Needs(); b.sick = ILL; expect(b.mends).toBeLessThan(a.mends); a.pass(2); b.pass(2); expect(80 - b.water).toBeCloseTo(2 * (80 - a.water)); expect(b.food).toBe(a.food); b.pass(9); expect(b.sick).toBe(0); expect(leaves('water')).toBe('bottle'); });
 });
 describe('the goals', () => {
-  it('come one after another, chapter by chapter, and there is always a next one until the last', () => { const done = new Set<GoalId>(); let chapter = 0; for (let i = 0; i < GOAL_IDS.length; i++) { const g = nextGoal(done)!; expect(GOALS[g].in).toBeGreaterThanOrEqual(chapter); chapter = GOALS[g].in; done.add(g); } expect(chapter).toBe(CHAPTERS.length - 1); expect(nextGoal(done)).toBeNull(); });
+  it('come one after another, chapter by chapter, and there is always a next one until the last', () => { const done = new Set<GoalId>(); let chapter = 0; for (let i = 0; i < TO_DO.length; i++) { const g = nextGoal(done)!; expect(GOALS[g].in).toBeGreaterThanOrEqual(chapter); chapter = GOALS[g].in; done.add(g); } expect(chapter).toBe(CHAPTERS.length - 1); expect(nextGoal(done)).toBeNull(); });
   it('count hordes, and each one lets you carry more, up to a point', () => { expect(forHordes(0)).toEqual([]); expect(forHordes(4)).toEqual(['horde1', 'horde2', 'horde3']); expect([0, 1, 4, 99].map(extraPlaces)).toEqual([0, 2, 8, 8]); });
   it('are kept, and old saves have the hordes they got through', () => { expect(doneOf(['fish', 'gold', 4])).toEqual(['fish']); expect(doneOf(null)).toEqual([]); const old = restore({ hours: 300, home: { x: 1, z: 2 }, stood: 10 })!; expect([old.hordes, old.done, old.sick]).toEqual([2, [], 0]); });
 });

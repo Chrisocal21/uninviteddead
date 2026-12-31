@@ -232,6 +232,8 @@ export async function createBuilder(root: HTMLElement, book: HTMLElement, houses
       if (down.length) { const gone = new Set(down); all.splice(0, all.length, ...all.filter((q) => !gone.has(q))); settle(down); } else if (gave) settle([p]); else { siege?.struck(); if (stageOf(p) !== was) view.show(all, [p]); }
       return { gave, down };
     },
+    /** A table somebody made at the crafting page. */
+    putThere(p: Placed) { turns_++; home.stand(p); },
     get turns() { return turns_; },
     /** What came, went or changed in the other player's game, by name (`keyOf`, or its name among the town's own). Null: it is gone, or as it was in the beginning. What each of them was, for the sounds. */
     heard(news: readonly { key: string; to: Piece | null }[], town: readonly { key: string; to: readonly number[] | null }[]): Heard_[] {
