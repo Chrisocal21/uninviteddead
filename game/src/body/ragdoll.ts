@@ -41,7 +41,7 @@ export class Ragdoll {
   /** What it has left to fall with: speed and height together. It only ever gets less, so nothing dead jumps up again. */ private force = Infinity;
   /** Shot in the head: straight down. */ private sudden: boolean;
   private left = 0; private quiet = 0; time = 0; still = false;
-  /** How it goes down: settled when it is let go of, or by the blow that did it. */ way: Way; private first: 'L' | 'R'; private rnd: () => number; private slow = 1; private legs: { a: number; b: number; from: number; to: number; time: number; long: number }[] = [];
+  /** How it goes down: settled when it is let go of, or by the blow that did it. */ way: Way; private first: 'L' | 'R'; private rnd: () => number; private slow = 1; private legs: { a: number; b: number; from: number; to: number; time: number; long: number; /** The shortest it has been: it does not push it up again. */ least: number }[] = [];
   /** Left, up and fore of the hips, and of the ribs; and left, down and fore of the hips, for the legs. */ private hips = new Float64Array(9); private ribs = new Float64Array(9); private below = new Float64Array(9);
 
   /** `at`: where each part is now. `v`: how the whole body was moving (m/s). */
@@ -85,7 +85,7 @@ export class Ragdoll {
     const { way, slow } = this, h = this.hips; this.frame(h, false);
     for (const s of ['L', 'R'] as const) {
       const k = s === this.first ? 0 : 1, a = I[`hip${s}`], m = I[`kne${s}`], b = I[`ank${s}`], long = this.apart(a, m) + this.apart(m, b);
-      this.legs.push({ a, b, from: this.apart(a, b), to: long * way.to[k], time: way.legs[k] * slow * (0.92 + 0.16 * this.rnd()), long });
+      this.legs.push({ a, b, from: this.apart(a, b), to: long * way.to[k], time: way.legs[k] * slow * (0.92 + 0.16 * this.rnd()), long, least: 9 });
     }
     const side = (this.first === 'L' ? 1 : -1) * way.lean[1], [ahead] = way.lean, over = way.name === 'knees'; // on its knees it slumps forward, also when it was hit from the front
     for (const [q, k] of [['hipL', 1], ['hipR', 1], ['waist', 0.8], ['shoL', 0.35], ['shoR', 0.35], ['neck', 0.3], ['head', 0.2]] as [Part, number][]) { const i = I[q], j = i * 3, back = over ? Math.max(0, -((this.p[j] - this.old[j]) * h[6] + (this.p[j + 2] - this.old[j + 2]) * h[8]) / TICK) + 1.1 * (1 - k) : 0; this.shove(i, h[6] * (ahead * k + back) + h[0] * side * k, 0, h[8] * (ahead * k + back) + h[2] * side * k); }
@@ -146,12 +146,12 @@ export class Ragdoll {
 
   private tick() {
     const { p, old, light } = this, n = PARTS.length;
-    const slack = Math.min(1, this.time / 0.6), drag = 0.997 - 0.004 * slack, tone = this.slow > 0 ? Math.max(0, 1 - this.time / (0.9 * this.slow)) : 0;
+    const slack = Math.min(1, this.time / 0.6), drag = 0.997 - 0.004 * slack, flesh = this.slow > 0 ? Math.max(0.12, Math.min(1, (this.time - 0.9) * 2)) : 1, tone = this.slow > 0 ? Math.max(0, 1 - this.time / (0.9 * this.slow)) : 0;
     for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { const q = i * 3 + k, v = (p[q] - old[q]) * drag; old[q] = p[q]; p[q] += v - (k === 1 ? GRAVITY * TICK * TICK : 0); }
     for (let r = 0; r < ROUNDS; r++) {
       for (const t of this.ties) {
         const a = t.a * 3, b = t.b * 3, x = p[b] - p[a], y = p[b + 1] - p[a + 1], z = p[b + 2] - p[a + 2], d = Math.hypot(x, y, z) || 1e-6;
-        let want = Math.min(t.max, Math.max(t.min, d)), soft = t.soft === undefined ? 1 : this.nudged ? t.soft * 0.1 : t.soft; /* it may not hold itself up on that */
+        let want = Math.min(t.max, Math.max(t.min, d)), soft = t.soft === undefined ? 1 : t.soft * (this.nudged ? 0.1 : flesh); /* it may not hold itself up on that */
         if (t.hold !== undefined && t.fade && this.time < t.fade) { const m = 1 - this.time / t.fade; if (want < t.hold) { want += (Math.min(t.max, t.hold) - want) * m; soft = Math.abs(want - d) < 1e-9 ? 1 : 0.35 + 0.65 * m; } }
         if (want === d) continue;
         const k = (((d - want) / d) * soft) / (light[t.a] + light[t.b]);
@@ -161,18 +161,21 @@ export class Ragdoll {
       // the legs, folding: they hold it up less and less, and do not stay straight under it either
       if (this.legs.length && (p[I.waist * 3 + 1] < this.ground[I.waist] + 0.16 || p[I.neck * 3 + 1] - p[I.waist * 3 + 1] < 0.21)) for (const l of this.legs) l.time = Math.min(l.time, this.time / 1.25); // it is down, or its back has gone over: they are slack from here on
       for (const l of this.legs) if (this.time < l.time * 1.25) {
-        const k = Math.min(1, this.time / l.time), e = k * k * (3 - 2 * k), long = l.from + (Math.min(l.from, l.to) - l.from) * e, out = 1 - Math.max(0, this.time / l.time - 1) * 4, a = l.a * 3, b = l.b * 3, x = p[b] - p[a], y = p[b + 1] - p[a + 1], z = p[b + 2] - p[a + 2], d = Math.hypot(x, y, z) || 1e-6, want = Math.min(long + 0.05 * l.long, Math.max(long, d)); if (want === d) continue;
+        const k = Math.min(1, this.time / l.time), e = k * k * (3 - 2 * k), long = Math.min(l.least, l.from + (Math.min(l.from, l.to) - l.from) * e), out = 1 - Math.max(0, this.time / l.time - 1) * 4, a = l.a * 3, b = l.b * 3, x = p[b] - p[a], y = p[b + 1] - p[a + 1], z = p[b + 2] - p[a + 2], d = Math.hypot(x, y, z) || 1e-6, want = Math.min(long + 0.05 * l.long, Math.max(long, d)); if (want === d) continue;
         const g = (((d - want) / d) * 0.5 * out) / (light[l.a] + light[l.b]); p[a] += x * g * light[l.a]; p[a + 1] += y * g * light[l.a]; p[a + 2] += z * g * light[l.a]; p[b] -= x * g * light[l.b]; p[b + 1] -= y * g * light[l.b]; p[b + 2] -= z * g * light[l.b];
       }
       if (r % 2) this.limits();
       for (let i = 0; i < n; i++) if (p[i * 3 + 1] < this.ground[i]) p[i * 3 + 1] = this.ground[i];
     }
+    for (const l of this.legs) l.least = Math.min(l.least, this.apart(l.a, l.b));
     // what lies on the ground grips it, and does not bounce
     for (let i = 0; i < n; i++) if (p[i * 3 + 1] <= this.ground[i] + 0.004) {
       const x = p[i * 3] - old[i * 3], z = p[i * 3 + 2] - old[i * 3 + 2], v = Math.hypot(x, z), keep = v < 0.0009 ? 0 : Math.max(0, 1 - 0.0011 / v) * 0.92;
       old[i * 3] = p[i * 3] - x * keep; old[i * 3 + 2] = p[i * 3 + 2] - z * keep;
       if (p[i * 3 + 1] > old[i * 3 + 1]) old[i * 3 + 1] = p[i * 3 + 1];
     }
+    // going down is all it does: whatever would swing the trunk up again is lost in flesh and joints
+    if (this.slow > 0 && !this.nudged) for (const i of HEAVY) { const j = i * 3 + 1, up = p[j] - old[j] - 0.1 * TICK; if (up > 0) old[j] += up; }
     { let moving = 0, height = 0; for (let i = 0; i < n; i++) { const j = i * 3, x = p[j] - old[j], y = p[j + 1] - old[j + 1], z = p[j + 2] - old[j + 2]; moving += (x * x + y * y + z * z) / light[i]; height += p[j + 1] / light[i]; } moving /= 2 * TICK * TICK; height *= GRAVITY;
       const now = moving + height; if (now > this.force + 0.05 && moving > 0) { const k = Math.sqrt(Math.max(0, this.force - height) / moving); for (let i = 0; i < n * 3; i++) old[i] = p[i] - (p[i] - old[i]) * k; } this.force = Math.min(this.force, now); }
     // feet and clothes grip: it goes down turning a little, and does not spin on the spot
@@ -260,6 +263,8 @@ export class Ragdoll {
 const LOOSE = ([['kneL', 'hipL'], ['kneR', 'hipR'], ['ankL', 'kneL'], ['ankR', 'kneR'], ['elbL', 'shoL'], ['elbR', 'shoR'], ['hanL', 'elbL'], ['hanR', 'elbR']] as [Part, Part][]).map(([a, b]) => [I[a], I[b], /** For an arm, which side it is on. */ /^(elb|han)/.test(a) ? (a.endsWith('L') ? 1 : -1) : 0] as const);
 /** What moves with the back, the hips and the head, and how much of the way. */
 const TRUNK = [[I.neck, 1], [I.shoL, 0.95], [I.shoR, 0.95], [I.head, 1.1]] as const, SEAT = [[I.waist, 0], [I.hipL, 0.4], [I.hipR, 0.4]] as const, SKULL = [[I.head, 1]] as const, CHEST = [[I.neck, 0], [I.shoL, 0], [I.shoR, 0]] as const, KNEE_L = [[I.kneL, 1]] as const, KNEE_R = [[I.kneR, 1]] as const, HIPS = [[I.hipL, 0], [I.hipR, 0], [I.waist, 0]] as const;
+/** The trunk and what sits on it. */
+const HEAVY = (['waist', 'neck', 'head', 'hipL', 'hipR'] as Part[]).map((k) => I[k]);
 const leg2 = (d: (a: Part, b: Part) => number) => d('hipL', 'kneL') + d('kneL', 'ankL') * 0.8;
 const LIMBS = ([['hipL', 'kneL'], ['kneL', 'ankL'], ['hipR', 'kneR'], ['kneR', 'ankR'], ['shoL', 'elbL'], ['elbL', 'hanL'], ['shoR', 'elbR'], ['elbR', 'hanR'], ['neck', 'head'], ['ankL', 'toeL'], ['ankR', 'toeR'], ['waist', 'neck']] as [Part, Part][]).map(([a, b]) => [I[a], I[b], /** How much it drags: a leg is heavy. */ /^(hip|kne)/.test(a) ? 0.055 : 0.035, /** And the fastest it swings against it (m/s): nothing flings it. */ a.startsWith('hip') ? 1.7 : a.startsWith('kne') ? 2.4 : a.startsWith('sho') ? 2.2 : 3] as const);
 const unit = (v: Vec): Vec => { const L = Math.hypot(v.x, v.y, v.z) || 1; return { x: v.x / L, y: v.y / L, z: v.z / L }; };
