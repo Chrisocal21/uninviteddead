@@ -8,5 +8,5 @@
   "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "RoomForTwo" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RoomForTwo"] }],
   "ratelimits": [{ "name": "KNOCKS", "namespace_id": "7301", "simple": { "limit": 30, "period": 60 } }],
-  "vars": { "ORIGINS": "https://uninviteddead.vercel.app,http://localhost:3000" }
+  "vars": { "ORIGINS": "https://uninviteddead.vercel.app,http://localhost:3000,http://localhost:3114" }
 }

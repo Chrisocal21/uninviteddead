@@ -91,7 +91,7 @@ That is all rooms together. Enough for Chris and his friends, not for a crowd. T
 3. **On `main`,** so it can be opened on the live site: pause menu, Mods, "Playing together, a first try".
 4. **The relay is up** (Dec 30, 2026), on Chris's own Cloudflare login, with the fixed name `uninvited-dead-relay` and its plain address. [relay/README.md](../relay/README.md) says what was checked and how to change it. Found on the way and fixed: after a short break in the Wi-Fi you would have been told that two are playing already, for good.
 5. **Two devices.** The other one can be the tablet, but only with a controller or a mouse and keyboard: the game has no touch controls yet. Chris types the room code himself. It never goes into this repo, a test, a commit or a picture.
-6. **If the host leaves:** the friend is told so and gets back to the title. Today the other one only counts as gone.
+6. **If the host leaves. Built:** the friend is told within a second and is back on the title after about five. A line that only drops does not count as leaving: they are told "has left", can go on walking, and meet again when it is back. Also built: nobody can stand inside the other one, and two who come in at the same moment start side by side.
 7. Only when that feels good: the same dead for both. Then doors, loot and the truck, one at a time.
 
 

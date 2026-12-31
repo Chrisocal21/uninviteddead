@@ -50,6 +50,7 @@ import { ROOF, erase, keep, newCars, type Laid, type Save, type Spot } from './s
 import { cross } from './save/cross';
 import { ROOM, toRoom } from './net/address';
 import { Bot } from './net/bot';
+import { giveWay } from './net/room';
 import { Together } from './net/together';
 import { HERE, SAVED, STORE } from './world/here';
 import { DRIVE as DRIVES, GATES, LEAVES, TOLD, TOWNS, WALK as WALKS, gateBy, type Gate, type PlaceId } from './world/places';
@@ -432,12 +433,14 @@ async function main() {
     if (t.far && on_) { bot ??= new Bot(t.far, (w) => groundFor(w), { path: (a, b) => route.path(a, b, 6000), places: [...LAND.viewpoints.map((v) => v.pos), ...insides.map((s) => { const { hole } = s.doors[0]; return s.at((hole.from + hole.to) / 2, -1.6); })], you: () => player, dark: () => isNight(land.clock.hour) }, { x: player.x + Math.cos(player.yaw) * 1.8, z: player.z - Math.sin(player.yaw) * 1.8, yaw: player.yaw }, Date.now()); bot.update(dt, t.now()); }
     for (const h of t.update(on_ ? now : null, hours, ride !== null)) {
       if (h === 'swap') become(t.room.who); if (typeof h === 'object') { const far = Math.hypot(apart.x - player.x, apart.z - player.z); if (far < 260) sounds.far(isGun(h.shot) ? h.shot : 'pistol', 0.9 * (1 - far / 260) ** 2); if (far < 120 && twin.object.visible) theirShot(); }
-      if (h === 'left' && on_ && greeted) sign(`${NAME} has left`); if (h === 'left') greeted = false; if (h === 'older') say2('One of you has an older version of the game. Reload both pages'); if (h === 'full' && on_) sign('Two are playing here already');
+      if (h === 'left' && on_ && greeted) sign(`${NAME} has left`); if (h === 'left' || h === 'closed') greeted = false; if (h === 'closed' && on_) { sign(`${NAME} has left`); say2('It was their game. You are on your way back to the title'); setTimeout(() => location.reload(), 5000); } if (h === 'older') say2('One of you has an older version of the game. Reload both pages'); if (h === 'full' && on_) sign('Two are playing here already');
       if (!on_ && typeof h !== 'object') say.textContent = roomLine();
     }
     if (t.why !== line_) { if (!on_) say.textContent = roomLine(); else say2(t.why || 'Connected again'); line_ = t.why; }
     const p = t.theirs(); if (p) { Object.assign(apart, { x: p.s.x, y: p.s.y, z: p.s.z }); if (!p.more.ride) twin.update(p.s, dt); } twin.object.visible = !!p && !p.more.ride && on_;
-    if (on_ && p && !greeted) { greeted = true; sounds.click(); sign(`${NAME} is here`); say2('You see each other. All the rest is still your own, and nothing is saved'); }
+    if (on_ && p && !greeted && !t.room.first && Math.hypot(p.s.x - player.x, p.s.z - player.z) < 1.2) beside(p.s); // both came in at the same moment
+    const at = twin.object.visible && !ride && !fly && !down && !p!.s.down && Math.abs(p!.s.y - player.y) < 1.4 ? giveWay(player, p!.s, player.yaw + (t.room.first ? 1.57 : -1.57), dt) : null, free = at && (push(at.x, at.z, BODY, player.y) ?? at); if (free) { player.x = free.x; player.z = free.z; }
+    if (on_ && p && !greeted) { greeted = true; sounds.click(); sign(`${NAME} is here`); setTimeout(() => { if (greeted) say2('You see each other. All the rest is still your own, and nothing is saved'); }, 3600); }
     const to = hours === null ? null : t.room.clock(hours); if (to !== null) { land.clock.hours = to; land.setHour(land.clock.hour); if (Math.abs(to - hours!) > 0.5) caughtUp(); }
   };
   const double = () => { if (together) return; if (seen) { seen = null; twin.object.visible = false; return; } seen = { x: player.x - Math.sin(player.yaw) * 1.6, z: player.z - Math.cos(player.yaw) * 1.6, back: new Playback(), sent: -1, now: 0 }; };
@@ -1724,9 +1727,9 @@ async function main() {
     who = w; NAME = HEROES[other(w)].name; scene.remove(mine.object, twin.object, friend.object); mine = body(); twin = second(); mine.object.visible = twin.object.visible = false;
     friend.wear(heroes[other(w)](groundFor(() => friend.walker), gun.guns)); scene.add(mine.object, twin.object, friend.object);
   };
+  const beside = (s: PlayerState) => { const x = s.x + Math.cos(s.yaw) * 1.7, z = s.z - Math.sin(s.yaw) * 1.7, at = push(x, z, BODY) ?? { x, z }; player.place(at.x, at.z, s.yaw, 0); look(); meet(); };
   joinIn = () => { // beside whoever is here already
-    raid.big = hard().horde; pockets.plenty = hard().finds; const p = together!.theirs(), by = p && { x: p.s.x + Math.cos(p.s.yaw) * 1.7, z: p.s.z - Math.sin(p.s.yaw) * 1.7 };
-    if (by) { const at = push(by.x, by.z, BODY) ?? by; player.place(at.x, at.z, p.s.yaw, 0); look(); meet(); horde.begin(you); } enter();
+    raid.big = hard().horde; pockets.plenty = hard().finds; const p = together!.theirs(); if (p) { beside(p.s); horde.begin(you); } enter();
   };
   /** You picked who to be, and the game begins. */
   const playAs = (w: Who, how: LevelId) => {

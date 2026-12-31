@@ -3,6 +3,7 @@
  * The same rules whichever way the messages travel (`link.ts`). Pure: the time is handed in (s).
  */
 import { other, type Who } from '../friend/duo';
+import type { Pt } from '../land/valley/types';
 import type { PlayerState } from '../player/state';
 import { BEHIND, EVERY, Playback } from '../player/wire';
 import { VERSION, read, shown, told, type Hi, type More, type Msg } from './msg';
@@ -13,7 +14,15 @@ export const BEAT = 1, QUIET = 12;
 export const IDLE = 0.5, STALE = 0.8;
 /** Clocks further apart than this are put right (game hours). */
 export const APART = 0.03;
-export type Heard = 'came' | 'left' | 'full' | 'swap' | 'older' | { shot: PlayerState['gun'] };
+/** `closed`: whoever opened the room left it, and said so. Somebody who only fell silent has `left`: their line may come back. */
+export type Heard = 'came' | 'left' | 'closed' | 'full' | 'swap' | 'older' | { shot: PlayerState['gun'] };
+/** Closer than this to each other (m), both give way. */
+export const ROOMY = 0.8;
+/** Where you go this frame so that you do not stand in the other one, or null if there is room. `out`: which way, if you stand in the very same spot. */
+export function giveWay(you: Pt, them: Pt, out: number, dt: number): Pt | null {
+  const x = you.x - them.x, z = you.z - them.z, gap = Math.hypot(x, z); if (gap >= ROOMY) return null;
+  const step = Math.min(ROOMY - gap, dt * 3), a = gap > 0.05 ? Math.atan2(x, z) : out; return { x: you.x + Math.sin(a) * step, z: you.z + Math.cos(a) * step };
+}
 type Known = { id: string; born: number; who: Who; last: number; hours: number | null };
 type Peer = Known & { back: Playback; /** How far their clock is behind ours, at the quickest a message came. */ off: number | null; got: number; more: More; shots: number | null };
 
@@ -30,7 +39,7 @@ export class Room {
   /** What came in. What to send back goes into `out`. */
   hear(raw: unknown, now: number, hours: number | null = null, out: Msg[] = []): Heard[] {
     const m = read(raw), news: Heard[] = []; if (!m || m.id === this.id) return news;
-    if (m.t === 'bye') { this.known.delete(m.id); if (this.peer?.id === m.id) { this.peer = null; news.push('left'); } this.count(news, now); return news; }
+    if (m.t === 'bye') { this.known.delete(m.id); if (this.peer?.id === m.id) { news.push(this.first ? 'left' : 'closed'); this.peer = null; } this.count(news, now); return news; }
     if (m.t === 'me') {
       const p = this.peer; if (!p || p.id !== m.id) return news; p.last = now; const late = now - m.at; p.off = p.off === null || late < p.off ? late : p.off + (late - p.off) * 0.004;
       if (m.at <= p.got) return news; p.got = m.at; p.back.push(m.p, m.at); p.more = m.more; const shots = m.p[14] ?? 0; if (p.shots !== null && shots > p.shots) { const s = p.back.at(Infinity); if (s) news.push({ shot: s.gun }); } p.shots = shots; return news;
