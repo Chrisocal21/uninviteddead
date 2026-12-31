@@ -102,6 +102,12 @@ Whoever understands the power understands this. The same tool, with a hose in pl
 - On the night of a horde they break what stands in their way. A panel in the yard is in their way, one on the roof is not. The same for a cable across the door.
 - The shock floor, the turrets and the sprinkler from the old trap plan hang on the same lines, when the time comes. Nothing has to be built twice.
 
+## The utility truck, later (Chris, Dec 30, 2026, 9:08 PM)
+
+In one of the towns further on stands a utility truck, the kind a power company sends out, with a lift basket and a big generator on its back. Whoever finds it can drive it to a dead transformer or a building and turn the power back on there: lights in a street, the pumps of a gas station, a walk-in cooler. It is the step between the small generator and power of your own, and a reason to go that far. The dead see the lights come on.
+
+Your phone is the first reason to look for power: it runs down in your pocket too, and only a running generator or a truck with its engine on charges it.
+
 ## Later, the big one
 
 Concrete has a dam at the edge of town. In real life it makes electricity. **Getting one turbine to turn again** would be a job for late in the game, with parts from all over the map, and then the street lamps of Main Street come on. Suggested by Claude.

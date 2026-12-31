@@ -10,6 +10,7 @@ import { LEVELS } from '../src/life/level';
 import { FED, WATERED } from '../src/life/needs';
 import { EVERY, sizeOf } from '../src/life/raid';
 import { ITEMS, LIVES, Pockets, type Life, type Spot, type Stack } from '../src/loot/loot';
+import { goodsIn, type Goods } from '../src/loot/shops';
 import { chestPlaces } from '../src/world/camps';
 import { carPlaces, isCar } from '../src/world/clutter';
 import { CLUTTER, CONCRETE, KIT, OPEN, PLOTS } from '../src/world/concrete';
@@ -23,9 +24,10 @@ const insides = OPEN.map((o) => insideOf(PLOTS[o.plot], o.plan, () => 0)), store
 // The first hammer and 12 nails are always in the cupboard of the house nearest where you start (main.ts).
 const start = CONCRETE.viewpoints.at(-1)!.pos, near = insides.filter((s) => s.plan === 'house').sort((a, b) => Math.hypot(a.front.a.x - start.x, a.front.a.z - start.z) - Math.hypot(b.front.a.x - start.x, b.front.a.z - start.z))[0];
 const toolbox = near.blocks.find((b) => b.spot === 'cupboard');
-type Place = { spot: Spot; sure?: Stack[] };
+type Place = { spot: Spot; sure?: Stack[]; goods?: Goods };
+const planOf = new Map(rooms.flatMap((s) => s.blocks.map((b) => [b, s.plan] as const)));
 const places: Place[] = [
-  ...roomPlaces(rooms).map(({ place }) => (place === toolbox ? { spot: place.spot!, sure: [{ id: 'hammer', n: 1 }, { id: 'nails', n: 12 }] as Stack[] } : { spot: place.spot! })),
+  ...roomPlaces(rooms).map(({ place }) => (place === toolbox ? { spot: place.spot!, sure: [{ id: 'hammer', n: 1 }, { id: 'nails', n: 12 }] as Stack[] } : { spot: place.spot!, goods: goodsIn(planOf.get(place)!, place) })),
   ...carPlaces(CLUTTER.items).map(({ place }) => ({ spot: place.spot })),
   ...chestPlaces().map(({ place }) => ({ spot: place.spot, sure: place.sure })),
 ];
@@ -50,7 +52,7 @@ function town(finds: number, short = 0, runs = 300): { mean: Sum; low: Sum } {
   const all: Sum[] = [];
   for (let r = 0; r < runs; r++) {
     const p = Object.assign(new Pockets(luck(1000 + r * 7919)), { plenty: finds }), t = zero();
-    for (const q of places) addIn(t, q.sure ?? p.in(q.spot, short));
+    for (const q of places) addIn(t, q.sure ?? p.in(q.spot, short, 0, q.goods));
     all.push(t);
   }
   const mean = zero(), low = zero();

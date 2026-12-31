@@ -6,10 +6,10 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 30, 2026, 8:51 PM
+**Last update:** Dec 30, 2026, 9:00 PM
 
 - **Step:** Two players: the same dead for both
-- **Doing:** What you take from the land and what you build, the same for both
+- **Doing:** What you build and put down, the same for both
 - **Next:** The truck for two, then patching each other up
 - **The live game:** Bad wounds, the same dead, doors, boards and drawers for two
 - **Stuck or broken:** Nothing. Still separate for two players: the zombies, boards, doors, loot and trucks.
@@ -19,6 +19,10 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 All of them, with captions: [docs/pictures](pictures/README.md).
 
+![Nora felled it, and it lies between the two of them in both games, with the same wood on it. Whoever cuts it up, it is gone for the other one too.](pictures/2026-12-30/2059-same-tree.jpg)
+
+*8:59 PM, step Two players: Nora felled it, and it lies between the two of them in both games, with the same wood on it. Whoever cuts it up, it is gone for the other one too.*
+
 ![Both look through the same boarded window at the same three of the dead inside. They hunt either of you, and what one of you shoots is down for both.](pictures/2026-12-30/2046-same-dead.jpg)
 
 *8:46 PM, step Two players: Both look through the same boarded window at the same three of the dead inside. They hunt either of you, and what one of you shoots is down for both.*
@@ -26,10 +30,6 @@ All of them, with captions: [docs/pictures](pictures/README.md).
 ![Two copies of the game side by side. Nora stands outside a window with two boards on it, Wes inside. Whoever nails or breaks a board, the other one sees and hears it.](pictures/2026-12-30/2046-same-boards.jpg)
 
 *8:46 PM, step Two players: Two copies of the game side by side. Nora stands outside a window with two boards on it, Wes inside. Whoever nails or breaks a board, the other one sees and hears it.*
-
-![Hurt to under half your health, it stays that way until somebody patches you up. With no medicine, two pieces of cloth will do.](pictures/2026-12-30/2008-wound-cloth.jpg)
-
-*8:08 PM, step Wounds: Hurt to under half your health, it stays that way until somebody patches you up. With no medicine, two pieces of cloth will do.*
 
 ## Today's steps
 
@@ -50,6 +50,7 @@ What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
 
 **Dec 30, 2026**
 
+- **9:00 PM** What one of you takes is gone for both now: branches, berries, plants, furniture, wrecks and car parts. A felled tree lies the same way in both games. Taking the same wardrobe apart at the same moment can no longer go wrong. All 1,205 tests pass.
 - **8:51 PM** Two players share one town now: the same dead, the same doors, windows and boards, and the same drawers and pockets. One nails a board, the other sees and hears it. One shoots, both see it fall. A friend who comes in later finds the town as it is by then. Found and fixed on the way: a friend whose page was still loading would have missed doors and bodies. All 1,200 tests pass, and playing alone is as before (109 fps on Low).
 - **6:40 PM** Chris played with a second person over the live site, the first real game for two. Seeing each other works. Zombies and boards were still separate.
 - **7:41 PM** Every one of the dead has cloth and something that fits who they were. Your companion patches you up, or goes off to find something. The exhaust sound is gone. In a room both of you have the same trees and bushes.

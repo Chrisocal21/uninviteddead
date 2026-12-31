@@ -1,6 +1,7 @@
 /** Looking for supplies: near you, or away for some game hours. Pure rules, no drawing. Every item comes out of a real place on the map, and that place is empty afterwards. */
 import type { MeleeId } from '../gun/rules';
 import type { Pt } from '../land/valley/types';
+import type { Goods } from '../loot/shops';
 import { ITEMS, SPOTS, eaten, item, type Spot, type ItemId, type Pack, type Stack } from '../loot/loot';
 
 /** `went`, `back`: game hours when they left and when they turn for home. `places`: how many they mean to look through. */
@@ -18,7 +19,7 @@ export const KINDS = ['build', 'meals', 'medicine', 'ammo'] as const satisfies r
 export const wantOf = (v: unknown): Want | undefined => WANT_IDS.find((w) => w === v);
 export const fits = (w: Want, id: ItemId) => (WANTS[w].ids as readonly ItemId[]).includes(id);
 /** Could there be any in a place like this? `left`: what is known to be there, once somebody has looked. */
-export const couldHold = (w: Want, spot: Spot, left?: readonly Stack[]) => (left ? left.some((s) => fits(w, s.id)) : WANTS[w].ids.some((id) => ((SPOTS[spot].only as Record<string, number>)[ITEMS[id].kind] ?? 0) > 0));
+export const couldHold = (w: Want, spot: Spot, left?: readonly Stack[], /** What the place sold. */ goods?: Goods) => (left ? left.some((s) => fits(w, s.id)) : goods && WANTS[w].ids.some((id) => id in goods.of) ? true : goods?.own === 1 ? false : WANTS[w].ids.some((id) => ((SPOTS[spot].only as Record<string, number>)[ITEMS[id].kind] ?? 0) > 0));
 /** How likely each place has what they were sent for, when they look for nothing else. */
 const LUCK = 0.24;
 /** What of it they turn up in a place nobody has looked through, or null. `owed`: they came back without any last time, so this time there is some. */

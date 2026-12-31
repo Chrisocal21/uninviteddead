@@ -1,5 +1,6 @@
 /** What the dead have on them: cloth, one useful thing that fits who they were, and now and then more. Pure rules, no page. */
 import { CROP_IDS, type CropId } from '../farm/garden';
+import { PILE, type Goods } from './shops';
 import { GUN_IDS, MELEE_IDS, YOURS, type GunId, type MeleeId } from '../gun/rules';
 /** `part`: bolts on to a vehicle, from truck beds, trunks and tool shelves. */
 /** `crop`, `meat` (raw, and everything cooked), `makings` and `gear`: only ever grown, hunted, gathered and made, never found. */
@@ -19,6 +20,7 @@ export const ITEMS = {
   nettleSoup: { name: 'Nettle soup', kind: 'meat', feeds: 42, wets: 30, lb: 2, keeps: 72 }, mushrooms: { name: 'Mushrooms and onions', kind: 'meat', feeds: 40, lb: 1, keeps: 72 }, cattailCakes: { name: 'Cattail cakes', kind: 'meat', feeds: 48, lb: 1, keeps: 72 }, venison: { name: 'Huckleberry venison', kind: 'meat', feeds: 82, wets: 6, lb: 2, keeps: 72 }, plankFish: { name: 'Cedar plank trout', kind: 'meat', feeds: 62, lb: 2, keeps: 72 }, fish: { name: 'Rainbow trout', kind: 'meat', lb: 2, keeps: 48 }, grilled: { name: 'Grilled trout', kind: 'meat', feeds: 35, lb: 2, keeps: 72 }, stew: { name: 'Stew', kind: 'meat', feeds: 70, wets: 25, lb: 2, keeps: 72 },
   potatoes: { name: 'Pan potatoes', kind: 'meat', feeds: 36, lb: 1, keeps: 72 }, roastCorn: { name: 'Roasted corn', kind: 'meat', feeds: 38, lb: 1, keeps: 72 }, berryTea: { name: 'Hot berry tea', kind: 'meat', feeds: 12, wets: 55, lb: 1 }, hash: { name: 'Meat and potato hash', kind: 'meat', feeds: 75, lb: 2, keeps: 72 }, chowder: { name: 'River chowder', kind: 'meat', feeds: 78, wets: 28, lb: 2, keeps: 72 },
   chili: { name: 'Bean chili', kind: 'meat', feeds: 95, wets: 10, lb: 2, keeps: 72 }, beanSoup: { name: 'Bean soup', kind: 'meat', feeds: 58, wets: 30, lb: 2, keeps: 72 }, fishCakes: { name: 'Fish cakes', kind: 'meat', feeds: 66, lb: 1.5, keeps: 72 }, cobbler: { name: 'Berry cobbler', kind: 'meat', feeds: 48, wets: 8, lb: 1.5, keeps: 72 }, scorched: { name: 'Scorched food', kind: 'meat', feeds: 25, lb: 1 }, burnt: { name: 'Burnt food', kind: 'meat', feeds: 6, lb: 1 },
+  fertilizer: { name: 'Bag of fertilizer', kind: 'gear', lb: 5 },
   generator: { name: 'Generator', kind: 'gear', lb: 50 }, gas: { name: 'Can of gas', kind: 'gear', lb: 18 }, gascan: { name: 'Empty gas can', kind: 'gear', lb: 3 },
   rod: { name: 'Fishing rod', kind: 'gear', lb: 1.5 }, log: { name: 'Logs', kind: 'makings', lb: 15 }, bottle: { name: 'Empty bottles', kind: 'makings', lb: 0.1 }, river: { name: 'River water', kind: 'makings', lb: 1 },
   branch: { name: 'Branches', kind: 'makings' }, fiber: { name: 'Plant fiber', kind: 'makings', lb: 0.4 }, can: { name: 'Empty cans', kind: 'makings', lb: 0.1 }, bedroll: { name: 'Bedroll', kind: 'gear' },
@@ -86,7 +88,7 @@ export const DRY = 2;
 /** How often a hunter left a gun behind in the back of a truck or a trunk, with a few shells beside it. The first one is always in the sporting goods store (`main.ts`). */
 export const GUNS_IN: Partial<Record<Spot, number>> = { bed: 0.03, trunk: 0.02 };
 /** The chance of a second thing, for one that has a first. */
-const SECOND = 0.12;
+const SECOND = 0.12, /** and in a shop. */ MORE = 0.3;
 /** How likely one is against the others of its kind, if not the same. */
 const RARE: Partial<Record<ItemId, number>> = { riflerounds: 0.3, kit: 0.2, scrap: 0.6, cloth: 0.5, parts: 0.4 };
 
@@ -105,11 +107,17 @@ export class Pockets {
     return all;
   }
   /** What is left in a cupboard, a fridge and so on. `empty`: 0 to 1, how badly you need to eat. Kitchens and shelves are kinder then, so a bad run is not the end. */
-  in(spot: Spot, short = 0, empty = 0): Stack[] { const { luck, only } = SPOTS[spot] as { luck: number; only: Partial<Record<Kind, number>> }; return [...this.find(luck * (only.food ? 1 + 0.6 * empty : 1), Pockets.feeding(only, empty), short), ...this.rare(spot), ...this.left(spot)]; }
+  in(spot: Spot, short = 0, empty = 0, /** What the place sold (`shops.ts`). */ goods?: Goods): Stack[] { if (goods && this.rnd() < goods.own) return [...(this.rnd() < Math.min(0.95, goods.luck * this.plenty) ? this.sold(goods, short, empty) : []), ...this.rare(spot)]; const { luck, only } = SPOTS[spot] as { luck: number; only: Partial<Record<Kind, number>> }; return [...this.find(luck * (only.food ? 1 + 0.6 * empty : 1), Pockets.feeding(only, empty), short), ...this.rare(spot), ...this.left(spot)]; }
   private static feeding(only: Partial<Record<Kind, number>>, empty: number) { return (k: Kind) => (only[k] ?? 0) * (k === 'food' ? 1 + 2 * empty : 1); }
   private left(at: Spot): Stack[] { const often = GUNS_IN[at]; return often && this.rnd() < often * this.plenty ? [{ id: 'pump', n: 1 }, { id: 'shells', n: 2 + Math.floor(this.rnd() * 3) }] : []; }
   /** The same for a place that is sure to have something. */
-  sure(spot: Spot, short = 0, empty = 0): Stack[] { const { only } = SPOTS[spot] as { only: Partial<Record<Kind, number>> }; for (let i = 0; i < 60; i++) { const got = this.find(1 / this.plenty, Pockets.feeding(only, empty), short); if (got.length) return got; } return []; }
+  sure(spot: Spot, short = 0, empty = 0, goods?: Goods): Stack[] { if (goods) return this.sold(goods, short, empty); const { only } = SPOTS[spot] as { only: Partial<Record<Kind, number>> }; for (let i = 0; i < 60; i++) { const got = this.find(1 / this.plenty, Pockets.feeding(only, empty), short); if (got.length) return got; } return []; }
+  /** One or two of the things the place sold, a handful of each. */
+  private sold(goods: Goods, short: number, empty: number): Stack[] {
+    const from = (Object.entries(goods.of) as [ItemId, number][]).map(([i, w]): [ItemId, number] => [i, w * (ITEMS[i].kind === 'ammo' ? 1 + 2 * short : eaten(i) ? 1 + 2 * empty : 1) * (this.recent.includes(i) ? 0.35 : 1)]), out: Stack[] = [];
+    do { const id = draw(from, this.rnd); if (out.some((s) => s.id === id)) break; const [a, b] = PILE[id] ?? [1, 1]; out.push({ id, n: a + Math.floor(this.rnd() * (b - a + 1)) }); this.recent.push(id); if (this.recent.length > 8) this.recent.shift(); } while (out.length < 2 && this.rnd() < MORE);
+    return out;
+  }
   /** What nearly everybody has on them. Where there is less to find, some of them had nothing. */
   private pocket(life: Life): Stack[] {
     if (this.rnd() >= this.plenty) return [];

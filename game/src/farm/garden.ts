@@ -16,9 +16,9 @@ export const CROPS = {
 export type CropId = keyof typeof CROPS;
 export const CROP_IDS = Object.keys(CROPS) as CropId[];
 /** Game hours a soaked box stays damp, and how dry it is before it can be watered again. A game hour is a real minute. */
-export const DAMP = 8, THIRSTY = 0.6;
+export const DAMP = 8, THIRSTY = 0.6, /** How much faster it grows with fertilizer. */ FED = 1.6;
 
-export type Bed = { x: number; z: number; yaw: number; seed: number; /** 0 dry to 1 soaked. */ wet: number; crop: CropId | null; /** Damp hours it has had. */ grown: number };
+export type Bed = { x: number; z: number; yaw: number; seed: number; /** 0 dry to 1 soaked. */ wet: number; crop: CropId | null; /** Damp hours it has had. */ grown: number; /** Fertilizer was dug in: it grows faster until it is picked. */ fed?: boolean };
 export type Yard = { x: number; z: number; yaw: number; beds: Bed[] };
 /** A box's side, the way from one box's middle to the next, and how high its soil and its rim are (m). */
 export const BOX = 1, APART = 2.05, SOIL = 0.25, RIM = 0.38;
@@ -43,23 +43,25 @@ export const ripeOf = (b: Bed) => { if (!b.crop) return 0; const { full, ripe } 
 /** Lets `hours` pass. One long step and many short ones come to the same thing. */
 export function pass(b: Bed, hours: number): void {
   if (!(hours > 0)) return;
-  if (b.crop) b.grown = Math.min(rule(b.crop).ripe, b.grown + Math.min(hours, b.wet * DAMP));
+  if (b.crop) b.grown = Math.min(rule(b.crop).ripe, b.grown + Math.min(hours, b.wet * DAMP) * (b.fed ? FED : 1));
   b.wet = Math.max(0, b.wet - hours / DAMP);
 }
 /** The one thing there is to do at a box. */
-export type Job = 'pick' | 'water' | 'plant' | 'wait';
-export const jobAt = (b: Bed): Job => (!b.crop ? 'plant' : ripeOf(b) >= 1 ? 'pick' : b.wet < THIRSTY ? 'water' : 'wait');
-export function plant(b: Bed, crop: CropId): boolean { if (b.crop) return false; b.crop = crop; b.grown = 0; return true; }
+export type Job = 'pick' | 'water' | 'plant' | 'feed' | 'wait';
+/** `sack`: you have a bag of fertilizer. */
+export const jobAt = (b: Bed, sack = false): Job => (!b.crop ? 'plant' : ripeOf(b) >= 1 ? 'pick' : b.wet < THIRSTY ? 'water' : sack && !b.fed ? 'feed' : 'wait');
+export function plant(b: Bed, crop: CropId): boolean { if (b.crop) return false; b.crop = crop; b.grown = 0; b.fed = false; return true; }
+export function feed(b: Bed): boolean { if (!b.crop || b.fed) return false; b.fed = true; return true; }
 export function water(b: Bed): boolean { if (b.wet >= THIRSTY) return false; b.wet = 1; return true; }
 /** Takes what is ripe: how many. What bears once gives a packet of its own seed back, and its box is free. */
 export function pick(b: Bed): { crop: CropId; n: number; seed: boolean } | null {
   if (!b.crop || ripeOf(b) < 1) return null;
   const crop = b.crop, { food, again, ripe } = rule(crop);
-  if (again === undefined) { b.crop = null; b.grown = 0; } else b.grown = ripe - again;
+  b.fed = false; if (again === undefined) { b.crop = null; b.grown = 0; } else b.grown = ripe - again;
   return { crop, n: food, seed: again === undefined };
 }
 /** Whole game hours of damp soil still to go. */
-export const left = (b: Bed) => (b.crop ? Math.ceil(CROPS[b.crop].ripe - b.grown) : 0);
+export const left = (b: Bed) => (b.crop ? Math.ceil((CROPS[b.crop].ripe - b.grown) / (b.fed ? FED : 1)) : 0);
 
 export const corners = (b: Bed, r = BOX / 2): Pt[] => ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([i, j]) => inYard(b, i * r, j * r));
 /** Trodden earth under and round each box. */
