@@ -17,12 +17,14 @@
 Chris likes these: things that are true outside the game too, so nobody needs a tutorial. "Little things like that that we can utilize within our playthroughs."
 
 - Yes: **look at a can before you eat it.** Most cans are still good after 18 years. One that bulges or is rusted through makes you sick, as river water does today. It has the same name, but you see it in its picture and in your hand. Cooking does not save it. Idea: it is still good for scrap, or to throw so the dead look the other way.
+- **Chris (8:45 AM):** you cannot just eat anything. Every food has a small health bar that shows whether it is good for you or not. Idea: it goes down as the food gets old, which is in the game already as hours, and raw or dirty food starts low. Cooking and boiling bring it up. A bad can is the one thing cooking does not save. The bar shows once you have looked at the thing, so looking still matters.
 - **Chris:** a boxed battery from an auto shop gives quiet light. Advanced, not early game. It is in [POWER_AND_WATER.md](POWER_AND_WATER.md).
 - Idea: flashlight batteries. The flashlight never runs out today, and it may be better that way.
 
 ## Power
 
 - **Chris:** the generator is in the volunteer fire station in Concrete, and not in the auto shop or the workshop. The fire axe is there too. People go there for the axe, see the generator, and remember it when they need power. No marker.
+- **Chris (Dec 31, 9:59 AM):** the axe hangs in a glass case, as a memorial for a fallen firefighter. It was his. You have to break the glass to get it.
 - **Chris:** it runs on propane, not on gas
 - **Chris:** nothing comes through gas pipes any more. Houses out in the country have a big white propane tank in the yard, and some still have something in them.
 - Yes: small tanks come off backyard grills. One tank is about one night of power.
@@ -30,17 +32,34 @@ Chris likes these: things that are true outside the game too, so nobody needs a 
 
 **Today, checked in the code:** there is no fire station and no fire axe, only the hatchet, and two axe models nobody uses (`public/assets/tools/`). The generator stands in the workshop with a full can of gas beside it, and a can runs it for 6 game hours. A gas can fills up from dead cars. The dead hear the generator from 45 m. An empty propane tank stands about as decoration.
 
-### Fuel for the truck: you grow it (Dec 31, 7:57 AM)
+### Fuel for the truck: you make it (Dec 31, 7:57 AM)
 
-- **Chris:** the truck runs on ethanol that you make yourself, out of corn. "It's gonna force someone to go down that route. And I like that."
+- **Chris:** the truck runs on ethanol that you make yourself. "So you have to like farm garden to be able to make gas." "It's gonna force someone to go down that route. And I like that."
 - **Chris:** you can find some fuel too, but only a little. "You can find a little bit, you can't find a lot of it. So obviously you're gonna have to make it."
-- So the garden is worth more than food: corn is dinner or miles, and you choose.
+- Yes: corn, fruit or berries go into a barrel to ferment, and then through a **fuel still**. Corn gives the most. So the garden is worth more than food: dinner or miles, and you choose.
 - Idea: what you find is what somebody else made, in jars and drums at farms and camps. Gas from before is 18 years old and gone bad, so it does not come out of dead cars any more.
-- Idea: making it is one thing to build, a still beside your fire. Corn and water in, wait a few days, then a few hours of fire. It uses up wood, so it has a price.
+- Idea: making it is one thing to build, the still beside your fire. A few days in the barrel, then a few hours of fire. It uses up wood, so it has a price.
 - Idea: Concrete has enough lying about for the first days, so nobody is stuck before the first harvest. Growing takes a while, so the first corn has to go in early.
 - Old saves: a can of gas becomes a can of fuel and does the same.
 
 The generator stays on propane. This settles what was open about the truck.
+
+## You find a little, never enough, so you learn to make it (Dec 31, 8:00 AM)
+
+The pattern Chris likes, in his words: "Oh, I have to go do this to get that to be that." "I want it to feel real." Fuel is the first of them. Yes to these too, none of them built:
+
+**Ammo**
+
+- Yes: you pick up your brass after a fight. At a reloading bench it becomes rounds again, with powder and primers from gun shops and hunting cabins. Primers are what runs short.
+- Yes: a casing lasts five to ten times, then it splits
+- **Chris** wanted to make casings as well. Settled: those you only collect, that takes a factory. The bullets you cast yourself, out of scrap lead such as old tire weights.
+- Yes: a bow or a crossbow for the early days. Arrows can be made, and picked up again.
+
+**Medicine**
+
+- Yes: you make your own. Willow bark for pain, honey on a wound, boiled water and clean cloth for bandages.
+- **Careful, this one was wrong on the phone:** "old pills only half work" is not how it is in real life. In a test of pills that were 28 to 40 years past their date, 12 of 14 substances were as strong as on the first day. Aspirin was one of the two that were not ([NPR](https://www.npr.org/sections/health-shots/2017/07/18/537257884/that-drug-expiration-date-may-be-more-myth-than-fact), [UCSF](https://www.ucsf.edu/news/2012/10/95941/are-we-throwing-away-expired-medications-too-soon)). So the idea for the game: what you find works, it is only rare, because the pharmacy was one of the first places to be emptied. Old aspirin is weak, so willow bark has its place. **Waits for Chris.**
+- Yes: a field guide teaches it. Each page you use, you know from then on. Where it comes from is in his private notes.
 
 ## Everything you rely on has a clock
 
@@ -57,6 +76,40 @@ The generator stays on propane. This settles what was open about the truck.
 - Yes: rain soaks you, and wet clothes chill you at night. Fog hides the dead until they are close. A clear day is the day for a long trip.
 - Yes: the dead are slow in winter, but you are cold and food is scarce. In summer they are fast, and there is food everywhere.
 - **Chris:** the land changes too: leaves on the roads, a flood in spring that cuts off a road, snow that covers what lies around
+- **Chris (Dec 31, 8:18 AM):** night is pitch black, and most of the time you do not go out in it. "It's pitch black out, you don't really go." You do what there is to do at home.
+- **Chris:** "This is not just a survivor. This is like to the point of a simulation survivor." Real things, for real reasons. It is Washington: people there have snow, and what goes with it.
+- **Chris: the snowstorm.** You come out of a place after a job, and it is snowing, for real. The truck is stuck. You look up and see that it will not stop any time soon. Now you decide:
+  - you walk, and make snowshoes for it
+  - you put chains on the truck
+  - you have a tow truck. One that works stands somewhere on the map, and whoever found it has it among their vehicles.
+  - you stay where you are until it is over
+- Idea: you see it coming the evening before, and a truck under a roof stays free. Digging it out with a shovel takes time and warms you up. So being snowed in is something you could have prevented, and never just bad luck.
+- Idea: a tow truck helps two players the most: one drives it, the other sits in the stuck one. Towing a car is in the game already.
+- **Chris (8:25 AM):** bear canisters and bear lock boxes, as they stand at real campgrounds. Idea: food you leave in a tent or in the truck bed overnight brings a bear, and food in one of these does not. A canister is small and you carry it, a box stays where it is and holds a lot. Some stand at the camps already, with something still in them.
+- **Chris:** tracks in dirt and in mud, and reflections. "All of that needs to happen." Idea: tracks are worth something, too. You see that somebody was here, and the dead can follow yours.
+- Idea: the rain library we are trying can do snow as well ([WEATHER.md](WEATHER.md))
+
+## The first winter is the goal (Dec 31, 8:37 AM)
+
+- **Chris:** getting ready for the first winter is what the first stretch of the game is about
+- **Settled (8:47 AM):** the year goes at its real pace, and the game starts in fall. All of it, with the dates, is in [SEASONS.md](SEASONS.md).
+
+**Stores you can see (Chris, 8:38 to 8:40 AM).** "We should also add stacking wood", and scrap wood and metal, each in a place made for it "instead of just being out in the shells". What there is today: a firewood rack, but it holds anything and always looks half full. Ideas for the rest, all by one rule: **it takes only its own thing, holds far more than a chest, and you see how much is in it.**
+
+| Place | For | What it is good for besides |
+|---|---|---|
+| Woodpile along a wall | Firewood | Dry under a roof, wet and smoky without one. It keeps the wind off the wall. |
+| Lumber rack | Planks, long branches | Building takes from it by itself while you are near |
+| Scrap bins | Metal, screws, parts | One bin for each, so you see what runs short |
+| Stone heap | Stones | Also just a low wall |
+| Tool wall | Tools and weapons | Each has its hook, and an empty hook says who took it |
+| Root cellar | Potatoes, carrots, jars | Keeps food through the winter without any power |
+| Smokehouse | Meat, fish | Lasts for weeks, and it smells: bears |
+
+- **Chris (8:44 AM): the resupply box.** A box you set to be one, for each of you. Idea: you say once what you want to have on you, for example 24 rounds, 2 bandages, 2 bottles of water and a full flask. One press at the box and you are filled up to that, and what is too much goes back in. Everybody has a list of their own, and your companion uses the box too before a trip.
+- Idea: whoever builds near a materials box takes from it directly, so nobody carries planks back and forth
+- Idea: one look at the yard in October tells you whether you will make it. No list and no bar needed.
+- **Chris (8:42 AM):** automatic traps that you make yourself. For animals: snares, and a fish trap in the river ([SEASONS.md](SEASONS.md)). They feed you in the snow, when nothing grows.
 
 ## Your body
 
@@ -69,15 +122,93 @@ The generator stays on propane. This settles what was open about the truck.
 ## The radio
 
 - Yes: a ham radio that needs the generator. Late at night you hear broken voices.
+- Yes (Dec 31, 9:21 AM): a CB or a ham radio that works catches scraps: a farmer who trades eggs, a warning that repeats, somebody asking for help. Some lead to real places, some go silent for good.
 
 ## The map
 
 - Yes: you put your own marks on it, like a propane tank, a big horde or the fire axe, drawn by hand
 
+## Marks that other people left (Dec 31, 8:51 AM)
+
+- Yes: other survivors leave signs on doors. An X means it has been searched, a circle means food inside, a skull means stay away.
+- Yes: some are honest, and some are there to lure you in. You learn to read them, and you leave your own.
+- Yes (8:52 AM): **chalk or paint tells you how old a mark is.** Rain washes chalk off an open wall. So chalk that is still sharp on a door in the rain means somebody was here in the last day or two. Paint can be from any year. Under a porch chalk stays longer.
+- Yes (8:52 AM): **a trap can always be spotted.** Something about it does not fit: a circle for food, but no tracks to the door, or a window nailed shut from the outside. If you get caught, you see afterwards what you missed.
+- What it needs: rain (it is there as a try-out), and a piece of chalk in schools, garages and shops. Your own marks also go on your map. The paint marks in [BEST_SURVIVOR_GAME.md](BEST_SURVIVOR_GAME.md) are the same thing, so build them once.
+
+## Locked, and the key is somewhere in here (Dec 31, 8:53 AM)
+
+- Yes: some doors are locked, and the key is close by. In a desk drawer, on a hook by the back door, in the manager's pocket.
+- Yes: or you force it. That is loud, and the dead come.
+- **Chris:** "So it's like a little mini game." He means the stash houses other games have: you get in, clear the place, find the key or the code, and open what is locked.
+- How Claude reads that: **the building is the mini game.** You look around, you put it together, you open it. No lock picking screen where you turn a pin.
+
+- **Yes (8:55 AM): the first one is a gun cabinet in one house in Concrete.** If that is fun, it goes into other buildings.
+
+Suggested by Claude. He heard it on the phone and had nothing against it:
+
+- **Not every door.** Most houses stay open, otherwise it gets to be a chore. Locked means there is something good behind it: a gun cabinet, the medicine room, the cage in the hardware store, the office at the back.
+- **Every new game puts the key and the code somewhere else.** Otherwise the answer is on the internet after a week, and nobody looks around any more. The key is always in the same building, so you never search the whole town.
+- **The code tells you something about the people.** Not a note with six numbers: a birthday ringed on the calendar, the year on a wedding photo. You open the safe because you looked at how they lived.
+- **Safes have a dial.** After 18 years every keypad is dead.
+- **As two:** one looks for the key, the other one holds the door.
+
+There is no lock in the game yet. Row 8.1c of the phase tracker is the same idea ("locks and lock picks", Chris, Dec 28, with a "maybe").
+
+## Reasons to go back to a place (Dec 31, 8:55 AM)
+
+**Chris:** "We need to add more stuff similar to that as well. Like the reasons for them to go loot the same place over again." And: "Forcing them to explore."
+
+- Yes: **a key or a code you find later belongs to a building you have searched already.** You go back, and that room opens now.
+- Yes: orchards get ripe with the season
+- Yes: a flood or snow closes a place, or opens one
+- Yes: other survivors bring things to a place, or empty it, between your visits
+- Said on the phone, not settled: an upstairs you only reach with a ladder, a tree that falls through a roof in a storm, and the dead who drift back into a town you cleared
+
+How it fits together, suggested by Claude:
+
+- **Two kinds of keys.** The small ones are in the same building, that is the mini game above. A few rare ones carry a tag that names another place, for example "Boat house". You cannot do anything with it here, and you remember the door.
+- **Nothing fills up by magic.** When there is something new, you can see why: a mark on the door, tracks, ripe apples, a hole in the roof. So it stays real, and nobody walks the same round every three days to empty the same drawers.
+- **You do not have to remember everything.** A locked door goes on your map, drawn by hand, like your other marks.
+
+**Today, checked in the code:** what you have searched stays empty for good, so there is no reason to go back. There is no ladder and no gun cabinet yet. The crowbar is there.
+
+## A town where people held out for years (Dec 31, 9:18 AM)
+
+- **Chris:** "It's not just a deserted town; it's a literal like apocalyptic town that is left." Houses people lived in, and "they fixed it up to be the apocalypse style houses".
+- Yes: they were made strong years ago. Boards on the windows, rain barrels, a fence out of what was there. And their notes about what happened to them.
+- Yes: what was left behind in every house. A child's drawing, a shopping list, a letter on the fridge: "Gone to the school, come find us." Some lead you to a new place, some only break your heart. Real letters go through the private notes first.
+- Suggested by Claude: **do it early.** It changes how Concrete looks from the first minute, and it is what people see in a demo. The parts are there: boards, fences, barrels, planters. Four or five houses are enough to begin with, each with one idea of its own: the one with the roof garden, the one that was broken into, the one somebody left in order.
+- It is more than the ready-made places in [PEOPLE_AND_PLACES.md](PEOPLE_AND_PLACES.md): those you take over, these tell you something. One house can be both.
+
+## Hurt for a few days (Dec 31, 9:22 AM)
+
+- Yes: a sprained ankle from jumping off a porch, and you limp for a few days. A cut hand, and chopping is slow until it heals. A splint or a bandage helps. So you think before you jump.
+- Suggested by Claude: you see it in how you walk and hear it in your breath, and it always gets better by itself. Without that it is only annoying.
+
+## The truck grows with you (Dec 31, 9:25 AM)
+
+- Yes: you fix it up over time with parts out of other cars. A battery from one, a radiator from another. A roof rack, a winch, better tires, and a camper shell over the bed so you can sleep in it.
+- The rack, the bumper and the swap of parts are in already ([TRUCK_PARTS.md](TRUCK_PARTS.md)). New are the winch that works (for the snow), the tires and the camper shell.
+
+## Two players, two jobs (Dec 31, 9:25 AM)
+
+- Yes: one stays home, cooks, chops and keeps watch, the other one goes out. You talk over walkie-talkies. They run on batteries and only reach so far.
+- To settle: real voices in the game are a piece of work of their own. Short messages you pick, with a crackle, would do most of it.
+
+## Places that remember (Dec 31, 9:24 AM)
+
+- Yes: your heroes say a short line at certain places in Concrete, once and never again. The lines are story, so they are in the private notes and not in here.
+
+## Your home gets better (Dec 31, 9:23 AM, not settled: he went on to the next one)
+
+- Idea: cold and dusty on day one. You patch the roof, stop the drafts, light the stove, hang pictures. It gets warmer and drier, and you sleep better and heal faster there.
+
 ## Photography
 
 - **Chris:** photos with your phone, and later a film camera you may find, with film spread around the world. The photos can hang in the home you are staying in.
 - Yes: film is rare, you develop it in a darkroom, and a photo can go on the map
+- Yes (Dec 31, 9:26 AM): only so many shots on a roll. A picture of a deer trail, a locked door or a trader's face goes on a wall at home, and that wall is your clue board. The prints are faded and grainy.
 - Already there: the phone takes photos and keeps them. A frame for the wall is in [IDEAS.md](IDEAS.md).
 
 ## A dog

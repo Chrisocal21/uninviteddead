@@ -13,6 +13,32 @@
 - Take a picture of every piece in the game, and keep [DAY_LOG.md](DAY_LOG.md) current **on the branch**.
 - From [NIGHT_IDEAS.md](NIGHT_IDEAS.md) only what is named here is approved. The rest still waits.
 
+## Faster (Chris, 9:18 AM: "speed line everything", with several agents at once)
+
+**For the Claude on the laptop. This changes how you work from here on, not what gets done.** Finish the step you are in. Then split what is left into lanes, one agent for each, **three at most**.
+
+**New for the fire station (Chris, 9:59 AM, he saw the axe on the wall):** the fire axe is not just hung up. It hangs in a **glass case, as a memorial for a firefighter who died**. It was his axe, and they put it up like something over a mantel. "You have to basically break that glass in order to get it."
+- A shallow wooden case on the wall with a glass front, the axe on two hooks, a small brass plate under it, perhaps a helmet on a shelf
+- You break it with a hit, and it is loud, like any glass: whoever is near hears it. Afterwards the case stays open and empty, with splinters on the floor.
+- No name on the plate until Chris gives one, and never one of a real person. Until then only "In memory" and a year before 2019.
+- Taking it feels like something. No joke from your companion right there.
+
+| Lane | What | Mostly in |
+|---|---|---|
+| 1 | The fire station, the fire axe, the generator on propane. Then the sawed-off that has to be found | `world/`, `life/power*`, `loot/` |
+| 2 | Boards get weak. Then the first trader | `life/`, `save/`, new files |
+| 3 | [FOUND.md](FOUND.md), worst first, and the polish table below: the words on the screen, the knife, the campfire, the start | `hud/`, `menu/`, `camp/` |
+| The chat | Rain without long streaks, the deer your friend sees floating (number 2 in FOUND.md), the deer on the hood and over your shoulder, the page at `/roadmap`. Leave these alone | `weather/`, `animals/`, `car/`, `roadmap/` |
+
+- Each lane has its own copy (`git worktree`) and its own branch, `wip/lane-1` to `wip/lane-3`, from `day/dec-31`. Nobody works in somebody else's copy.
+- **You are the one who merges**, one lane at a time, whenever a piece is finished. All tests, the type check and the build after every merge. When one fails, that piece goes back to its lane, and the day branch stays good.
+- `main.ts` is where they will run into each other. Small hooks there, everything else in files of its own.
+- **One game open at a time on this laptop**, for all lanes together. Whoever needs it waits. That is what slows down and what makes the frame rates wrong.
+- Everything else stays: nothing on `main`, old saves load, a picture of every piece, stop at 1:15 PM with the short list. A piece that is half done at 1:00 PM stays on its lane.
+- Fewer lanes if the usage limit or the memory gets short. One finished piece is worth more than three half ones.
+
+**Already in the day branch, from the chat:** the deer and boar are dead weight now. They fall, bend and lie against each other, in the truck, on the ground and when you shoot one. Tested together with everything up to 9:38 AM (1,511 tests). The picture for lunch is `docs/pictures/2026-12-31/0950-deer-in-the-bed.jpg`, and it takes the place of the old deer pile.
+
 ## In this order
 
 **1. Put last night's work together, and test it.** Start `day/dec-31` from `wip/deer-pile`: the cooking, the two tables, the lock on the build menu, the gun and the hands, the deer pile, the deer over your shoulder and rabbits on your pack. Merge `main` and `wip/evening` into it (Escape as back, Tab, M, full screen that comes back, fewer empty drawers on Hard).
@@ -62,7 +88,7 @@ Then the shortcut for your own checks: a few named starts, so a test run opens r
 | Where you get hit from | Nothing shows it today. A short red mark on that side. |
 | Stuck in a wall | A button in the pause menu that puts you on the nearest free ground |
 
-**8. The first trader.** Last on purpose. If the day runs out, this is what waits.
+**8. The first trader.** Last on purpose. If the day runs out, this is what waits. **Chris, 9:27 AM: she is a grumpy old woman with a barge on the Skagit,** at the landing every few days and not in between ([BEST_SURVIVOR_GAME.md](BEST_SURVIVOR_GAME.md), "Our trader"). Build what she does first (the days, the swaps, what she remembers), with a stand-in for her and the barge.
 
 ## Next, not today
 

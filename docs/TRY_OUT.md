@@ -4,7 +4,7 @@
 
 **What Chris wants (Dec 31, 2026, 7:49 AM):** a place in the mod menu where he hears and sees the choices himself, in the game. "So that way it's not like a guessing game. You're not throwing one thing in the game and then I'm saying no." And: "You're just unloading all of one thing and I'm picking and choosing within the game." Sounds first, with an area of their own. Later rain, reflections and everything else that makes it feel real.
 
-**Status: a plan. Nothing is built.** What is not marked as his is a suggestion by Claude.
+**Status: the first part is built, on the branch `wip/try-out`, not live.** The page, the outside sounds, rain, rain sounds and wet streets. What is not marked as his is a suggestion by Claude.
 
 ## How it works
 

@@ -36,6 +36,7 @@ export function createCarView(bed: BedView, make: { bundle(i: number): Object3D;
       car.steering.rotation.z = -d.steer * 5; dials.tell(d.speed, d.rpm, on);
     },
     update(dt, open, { position: c }) {
+      bed.update(dt);
       const far = Math.hypot(c.x - object.position.x, c.z - object.position.z); object.visible = far < FAR; dials.update(dt).forEach((k, i) => { car.needles[i].visible = far < CLOSE; car.needles[i].rotation.z = pointsAt(k); });
       if ((since += dt) > 0.4 || far < SHADED !== shaded) { since = 0; shaded = far < SHADED; object.traverse((o) => { if (!(o instanceof Mesh)) return; o.userData.casts ??= o.castShadow; o.castShadow = shaded && o.userData.casts; }); } // now and then: things are put in and taken off
       let moving = false;
