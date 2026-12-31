@@ -29,7 +29,7 @@ import { canvasOf, shaftOf, type Canvases } from './canvas';
 const SQUARE = 160, NEAR = 190;
 export type Town = { object: Group; update(camera: PerspectiveCamera): void; /** Something in the streets was taken apart, or that part of a car. */ gone(it: Item, part?: CarPart): void };
 /** `open`: the buildings you can go into, by plot, in place of the usual ones. */
-export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { bridge: Bridge; deck: Deck }[], groundAt: (x: number, z: number) => number, worn: Material, glass: Material, /** What each shop is, by plot. */ trades: Map<number, TradeName | null>, extra: Piece[] = [], clutter: Clutter = { items: [], wires: [] }, closed: Part[] = [], /** Drawn by somebody else. */ skip: Set<number> = new Set(), /** Blotches and streaks, for the parked cars. None: there are none. */ weather: Texture | null = null, /** How old each building is. */ years: Years[] = [], /** Gets where the walls of each building are bare, for what people wrote on them. */ canvases: Canvases | null = null): Town {
+export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { bridge: Bridge; deck: Deck }[], groundAt: (x: number, z: number) => number, worn: Material, glass: Material, /** What each shop is, by plot. */ trades: Map<number, TradeName | null>, extra: Piece[] = [], clutter: Clutter = { items: [], wires: [] }, closed: Part[] = [], /** Drawn by somebody else. */ skip: Set<number> = new Set(), /** Blotches and streaks, for the parked cars. None: there are none. */ weather: Texture | null = null, /** How old each building is. */ years: Years[] = [], /** Gets where the walls of each building are bare, for what people wrote on them. */ canvases: Canvases | null = null, /** Big things built round their own middle, that stand at no plot. */ raised: readonly ((pairAt: (x: number, z: number) => Crew) => void)[] = []): Town {
   const object = new Group(), squares = new Map<string, Crew>(), fine: Mesh[] = [], /** There is little of it: one mesh has all the glass. */ panes = new Panes();
   const pairAt = (x: number, z: number) => { const key = `${Math.floor(x / SQUARE)},${Math.floor(z / SQUARE)}`; return squares.get(key) ?? squares.set(key, { shell: new Kit(), trim: new Kit(), panes }).get(key)!; };
   plots.forEach((q, i) => {
@@ -46,6 +46,7 @@ export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { 
     else shell.box(0, 0, 0, p.long, 0.32, p.wide + 0.22, { layer: p.layer, tint: [0.72, 0.71, 0.67] }); // a wider foot
   }
   for (const p of closed) putClosure(pairAt(p.x, p.z).shell, p);
+  for (const put of raised) put(pairAt);
   for (const { bridge: b, deck } of bridges) bridge(pairAt((b.a.x + b.b.x) / 2, (b.a.z + b.b.z) / 2).shell, b, deck, groundAt);
   /** Where each thing in the streets is in the meshes, so it can be taken out of them. */
   const lies = new Map<Item, { pair: Crew; all: Span }>(), meshes = new Map<Kit, Mesh>(), leans = leansOf(clutter.items, plots, town.age), leanOf = (it: Item) => leans.get(it) ?? UPRIGHT;
