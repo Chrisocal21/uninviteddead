@@ -262,6 +262,30 @@ How it could work, suggested by Claude:
    - Off the wall only where nothing holds them any more: hanging from the edge of a roof, a gutter, a wire.
    - From the side of the wall you see almost no thickness. That is the test.
 
+### Building sites are where the material is (Chris, 12:54 PM)
+
+**Chris:** "We should be able to take parts from the houses, as there would be piles there. Where you can walk into an under construction house and there's piles of things that you can take. There'll be nails, there'll be wood, there'll be wire, stuff like that." He knows it from Deadside; only the idea, nothing copied.
+
+- **The pile is what you see and what you get.** You take from it, and it gets smaller, down to the bare pallet. Hold the key to take as much as fits. No search, no roll of the dice.
+- **Every site has its own mix,** by how far they got: a bare frame has lumber and nails, one with a roof has shingles and gutters, one with walls has wire, pipes and insulation.
+
+| Pile | What it is good for | When |
+|---|---|---|
+| Lumber on a pallet, under a tarp | Planks. Gray on top, good ones underneath | Now |
+| Nails in a bucket or a coffee can | Nails, some rusted together | Now |
+| Scrap: gutters, brackets, rebar | Scrap metal | Now |
+| **Wire on a spool** (new) | Alarm lines, a fence, later the cable from the generator into the house | January |
+| **Plywood sheets** (new) | Boards up a whole window in one go, stronger than three planks | January |
+| **Window panes in a crate** (new) | A broken window at home becomes a window again | July, with a home of your own |
+| Tarp, insulation | Dry and warm | In the fall |
+| Cement in bags | Hard as a rock for 18 years. A thing to climb on, nothing else | Now |
+
+- **Heavy on purpose:** a whole bundle goes over your shoulder or on the truck bed, one at a time. So a building site is a trip with the truck, and somebody watches the road.
+- **There is a price:** open walls all round, a cellar without a door, a scaffold you can climb, and the dead who worked there.
+- **Not on top of what there is.** Concrete already gives about 2,480 planks and 2,750 nails, and the goals and one small house need 56 and 93 ([BALANCE.md](BALANCE.md)). So fences and furniture give less, and the piles take their place. Then a pile of lumber is a find and not one more.
+- The hardware store's yard and the saw shop get piles by the same rule.
+- **Basket:** the unfinished house with its first three piles is this afternoon, lane 2. New materials in January.
+
 ### Fridges after 18 years without power (Chris, 11:36 AM)
 
 **Chris:** "There's open refrigerators in some houses that potentially have spoiled food and mold and whatnot growing out of it. No power is on, so we need to rethink that situation of what we find in the refrigerators. I don't think fresh food will be found in there. It would just be like drinks, stuff that can withstand 18 years almost."
