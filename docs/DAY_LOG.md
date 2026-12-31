@@ -6,18 +6,22 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 30, 2026, 11:08 PM
+**Last update:** Dec 31, 2026, 12:05 AM
 
 - **Step:** Two players: the same world for both
-- **Doing:** Two players: the same world for both
-- **Next:** Chris's own notes, he has a lot of them
+- **Doing:** Getting ready for the new cooking: up to four pieces on one fire, the camp pot and the prep table, the same for both
+- **Next:** Put that on main once the new cooking is there
 - **The live game:** Two players share the whole world: the dead, animals, doors, boards, drawers, trees, what you build, fires and the trucks, and can help each other up
 - **Stuck or broken:** Nothing known to be broken. Left out for now: standing in the truck's bed while the other one drives, shooting out of it, and a crash that hurts both
-- **Waiting on Chris:** Nothing right now.
+- **Waiting on Chris:** How helping each other up feels: 45 seconds on the ground, 4 to lift, from two meters away
 
 ## Newest pictures
 
 All of them, with captions: [docs/pictures](pictures/README.md).
+
+![Left: what Nora sees, Wes behind the wheel of a parked pickup. Right: what Wes sees. Before tonight he was drawn standing next to it.](pictures/2026-12-31/0004-in-a-parked-car.jpg)
+
+*12:04 AM, step Two players: Left: what Nora sees, Wes behind the wheel of a parked pickup. Right: what Wes sees. Before tonight he was drawn standing next to it.*
 
 ![Left: what Nora sees, Wes with a deer in his arms. Right: what Wes sees at the same moment. The animals are the same for both now, and so is who shot one and who carries it.](pictures/2026-12-30/2251-carried-deer.jpg)
 
@@ -26,10 +30,6 @@ All of them, with captions: [docs/pictures](pictures/README.md).
 ![Two copies of the game side by side. The deer in front of Wes is the one Nora sees behind him.](pictures/2026-12-30/2240-same-deer.jpg)
 
 *10:40 PM, step Two players: Two copies of the game side by side. The deer in front of Wes is the one Nora sees behind him.*
-
-![Wes was down and Nora helped him up: four seconds beside him, and he gets up off the road.](pictures/2026-12-30/2218-helped-up.jpg)
-
-*10:18 PM, step Two players: Wes was down and Nora helped him up: four seconds beside him, and he gets up off the road.*
 
 ## Today's steps
 
@@ -47,6 +47,10 @@ All of them, with captions: [docs/pictures](pictures/README.md).
 What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
 
 ## What happened, newest first
+
+**Dec 31, 2026**
+
+- **12:05 AM** Two players: whoever sits in a parked car is really drawn in it. Looked at and measured in all eleven kinds of cars, and nobody sticks out of a roof or a door. Also played helping each other up at three distances: 45 seconds are enough for a friend within about 250 meters.
 
 **Dec 30, 2026**
 

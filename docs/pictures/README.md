@@ -6,6 +6,15 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 **If Chris asks for pictures:** show the ones he means with their captions. If he asks for the best ones to show off, take those marked "Show off".
 
+## Dec 31, 2026
+
+### In a parked car
+
+![Left: what Nora sees, Wes behind the wheel of a parked pickup. Right: what Wes sees. Before tonight he was drawn standing next to it.](2026-12-31/0004-in-a-parked-car.jpg)
+
+Left: what Nora sees, Wes behind the wheel of a parked pickup. Right: what Wes sees. Before tonight he was drawn standing next to it.  
+*12:04 AM, step Two players, Show off. File: `docs/pictures/2026-12-31/0004-in-a-parked-car.jpg`*
+
 ## Dec 30, 2026
 
 ### Dinner for two
