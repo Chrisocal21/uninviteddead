@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 10:58",
+  "updated": "2026-12-31 11:00",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -45,7 +45,7 @@
         ],
         [
           { "name": "Real sounds, picked by ear: outside, footsteps, doors and guns", "state": "next" },
-          { "name": "A weapons bench in the gun store: the best guns are only made there", "state": "next" },
+          { "name": "A weapons bench in the gun store, and a scope for the hunting rifle that is only made there", "state": "next" },
           { "name": "Any house, shop or camp can become yours", "state": "next" },
           { "name": "The dead fall like people", "state": "next" },
           { "name": "New things go in switched off, and get flipped on when they are ready", "state": "next" },

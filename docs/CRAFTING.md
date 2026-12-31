@@ -38,6 +38,20 @@ These shops stand in town already. The models are in the game's files unless it 
 
 **Other towns have their own,** and not the same ones again: that is one more reason to drive there ([NIGHT_IDEAS.md](NIGHT_IDEAS.md), "Some things only live in certain places"). The best bow out of yew wood would be made at Rockport, where the wood is.
 
+## The first special gun: a hunting rifle with a scope
+
+**Chris (Dec 31, 11:00 AM), asked for the first one:** "Yeah, I think so. I think we can work on that." It fits the hunting, and it is a reason to come back.
+
+How it could work, suggested by Claude:
+
+- **You bring** the hunting rifle, the glass out of a pair of binoculars, and metal parts. You make the mount and put it on at the bench. It cannot be done anywhere else.
+- **Through the scope** the picture is close, and it moves with your breath. You can hold your breath for a few seconds. A deer never knows you were there.
+- **The price:** slow to bring up, and next to useless when one of the dead stands in front of you. It is still as loud as the rifle.
+- **Lost it?** You need a rifle and glass again, so there have to be a few more of both in the world: a rifle over a mantel, one in a truck. That way it hurts, and it is never the end.
+- **Where:** the sporting goods store has a workshop room at the back already. The bench goes in there.
+
+**Today, checked in the code:** the rifle takes a pad for its stock and a finish, nothing else. There is no scope and no zoom. The other parts are made in code, so the scope can be, too.
+
 ## Today, checked in the code
 
 - The crafting table makes a fishing rod and poisoned bait. Your bare hands make planks and bandages. That is all, so the table hardly feels worth it.
@@ -47,8 +61,8 @@ These shops stand in town already. The models are in the game's files unless it 
 ## In which order
 
 1. **More for the table at home,** so it is worth building: what you make in your hands today and what you only find, sorted into hands, table and special bench.
-2. **The weapons bench** in the sporting goods store. One bench, five things, the way there, the noise, and making it again after you lost it. See if it is fun.
+2. **The weapons bench** in the sporting goods store, with the scope for the hunting rifle first. One bench, a few things, the way there, the noise, and making it again after you lost it. See if it is fun.
 3. **The four others in Concrete,** built the same way.
 4. **Other towns,** each with its own.
 
-**To settle with Chris:** which weapons and shells are special, and whether a bench needs power. A generator would make it louder, and it is work to bring one.
+**To settle with Chris:** which weapons and shells come after the rifle, and whether a bench needs power. A generator would make it louder, and it is work to bring one.
