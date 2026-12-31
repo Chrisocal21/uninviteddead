@@ -58,7 +58,7 @@ Then the shortcut for your own checks: a few named starts, so a test run opens r
 | Sort button on your own pack page | Sorting is there in chests and with your companion, by kind, name, amount and weight |
 | Take everything | Is there for chests. Look at bodies, bags and cars. |
 | How wide you see | Cannot be changed today. A slider in Settings. Mouse speed is there already. |
-| Your own keys | Cannot be changed today |
+| Your own keys | They can be changed already, under Settings, keyboard and controller. Only check that it is easy to find and that every key is in the list |
 | Where you get hit from | Nothing shows it today. A short red mark on that side. |
 | Stuck in a wall | A button in the pause menu that puts you on the nearest free ground |
 
