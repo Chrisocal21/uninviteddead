@@ -52,6 +52,8 @@ Already in the game: the shape of the land and the real roof heights (laser scan
 
 Still there, public domain: **the tops of the trees in the same laser scan.** Then the forest stands where it really stands, and as tall as it really is. The scan is from 2016, so eighteen years after 2019 every tree gets more on top.
 
+The river, the weather and the animals of the real valley are in [REAL_VALLEY.md](REAL_VALLEY.md). **Chris said yes to all of it** (Dec 31, 1:11 PM).
+
 ## Next steps
 
 1. First try in the game, with the open ones only: ivy, a leak below a window, asphalt, dead leaves.

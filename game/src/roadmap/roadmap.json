@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 13:04",
+  "updated": "2026-12-31 13:16",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -63,7 +63,8 @@
           { "name": "You see yourself climb through a window", "state": "next" },
           { "name": "A bear that looks and moves like a real one", "state": "next" },
           { "name": "New things go in switched off, and get flipped on when they are ready", "state": "next" },
-          { "name": "People who have never seen it play the first day", "state": "next" }
+          { "name": "People who have never seen it play the first day", "state": "next" },
+          { "name": "You hear where a sound comes from, and a room sounds like a room", "state": "now" }
         ]
       ] },
       { "month": "2027-02", "picture": "main-street", "name": "The real Concrete", "goal": "Somebody who lives there would know where he is.", "blocks": [
@@ -82,7 +83,8 @@
           { "name": "Building sites with piles of lumber, nails and wire that you take from", "state": "next" },
           { "name": "One old station on the radio, still telling people where to go", "state": "later" },
           { "name": "Real highways, rivers and signs, so you find your way by them", "state": "next" },
-          { "name": "A town where people held out for years: the first five houses", "state": "later" }
+          { "name": "A town where people held out for years: the first five houses", "state": "later" },
+          { "name": "The forest from a laser scan of the real one, 18 years taller", "state": "next" }
         ]
       ] },
       { "month": "2027-03", "picture": "home-at-night", "name": "Make any place yours", "goal": "You find a place, clear it out, and live there.", "blocks": [
@@ -133,7 +135,9 @@
           { "name": "A stray dog that warns you", "state": "later" },
           { "name": "Smoke and noise that give you away", "state": "later" },
           { "name": "Bears and cougars, and boxes that keep your food from them", "state": "later" },
-          { "name": "A sprained ankle or a cut hand that slows you for days", "state": "later" }
+          { "name": "A sprained ankle or a cut hand that slows you for days", "state": "later" },
+          { "name": "Elk, coyotes and mornings recorded in real national parks", "state": "later" },
+          { "name": "A breather when you need one, and trouble when it has been quiet too long", "state": "later" }
         ]
       ] },
       { "month": "2027-09", "picture": "rain", "name": "Rain and a calendar", "goal": "The weather gets switched on, and the year starts to count.", "blocks": [
@@ -141,7 +145,9 @@
           { "name": "Rain, fog and wet roads", "state": "built" },
           { "name": "Every day has a date, and you start on October 25", "state": "later" },
           { "name": "Weather you can read: the sky, the geese, an old barometer", "state": "later" },
-          { "name": "Rain barrels that fill up, and boards that rot faster", "state": "later" }
+          { "name": "Rain barrels that fill up, and boards that rot faster", "state": "later" },
+          { "name": "The weather Concrete really had, day by day", "state": "later" },
+          { "name": "A river that rises and falls like the real Skagit", "state": "later" }
         ]
       ] },
       { "month": "2027-10", "picture": "lamplight", "name": "Getting ready", "goal": "What you put away in the fall decides your winter.", "blocks": [
