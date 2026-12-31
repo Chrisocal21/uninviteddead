@@ -15,6 +15,7 @@
 | 5 | **You want to work with the person in the pack page.** Chris: "The biggest thing is making the tab, basically your pack menu, interactable with the character." | Today the page is a list. You cannot put a thing on the body or in the bar | Together with number 4 |
 | 6 | **The companion walks off while you are still in his menu.** Chris: "If you're still in the companion's menu, he should be standing there. If you press go search something and you're still there, he should still be there, because you're technically still talking to him. As soon as you exit that menu, that's when he runs off." | True: an order starts the moment you press it, with the menu still open. And "go get" closes the menu by itself | **Next**, small, together with number 1 |
 | 7 | **"He just morphed inside."** Chris: "You can just climb through the windows. There's no animation to climbing through windows, so that's where he said it was just morphing through the window." | In your own view there is only a small tilt of the camera, no hands and no legs. Seen from outside the body does play a move for getting over something, but it was not made for a window | **On today's list** |
+| 8 | **Backpacks lie on the ground, and you want to take one whole.** Chris: "Different backpack sizes, and then basically be able to take a backpack in whole with everything in it, and just toss it in the back of your truck. And grab another one and just keep going around like that." | Was not in the plan. Only "a bigger pack" from a sewing machine was. What lies on the ground today is your own bag from when you died, and you can only take the things out of it. The truck bed does draw bags | January, after the pack page: it builds on that one |
 
 **What worked:** the companion's menu when you walk up to him. Chris: "It used to be a full-blown page, but it was way too much. You gotta keep it simple. I like that better." With me, behind me, protect: "That way he's not running off, and I can just do what I gotta do." It stays this small.
 
@@ -111,3 +112,25 @@
 - The wheel (hold the key) stays the quick way: you let go, he goes.
 - When you walk away from him, the menu closes, and that counts as done.
 - In the code: `talkTo`, `shutMenu` and `mateDo` in `main.ts`, and the walking in `friend/friend.ts`.
+
+## 8. A backpack is a thing of its own
+
+**The run it is for:** fill one in the first house, throw it in the truck, take the next one, go on. At home you carry them in and unpack.
+
+- **Sizes, by what they are.** First guesses, for Chris to change. Today everybody has 16 places.
+
+| | Places | Where you find it |
+|---|---|---|
+| School bag | 10 | Kids' rooms, the school |
+| Day pack | 16, the one you start with | Houses, cars |
+| Hiking pack | 24 | Sporting goods store, on hikers |
+| Army pack | 32, and heavy when it is empty | Military places, rare |
+
+- **It keeps what is in it.** Put it down, and all of it lies there as one thing. Take it, and all of it comes along.
+- **One on your back, one in your hands.** With a second one in your hands you cannot shoot and not run far. So it is a choice, and it is why you park close.
+- **Toss it in the truck bed** with one key, whole. It takes one of the six places at the side, and its weight counts. Take it out the same way. Your friend and your companion can load, too.
+- **Swap in one go:** put on the one that lies there, and yours lies there instead, both with everything in them.
+- **Drop it in a fight:** without it you run faster and longer. Then you have to come back for it.
+- The bag you leave when you die is this same thing now, so you can pick it up whole.
+- Your body shows which one you wear, for your friend.
+- Needs first: dropping things (number 2) and the pack page (number 5).

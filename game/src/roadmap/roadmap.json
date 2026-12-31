@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 12:37",
+  "updated": "2026-12-31 12:38",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -51,6 +51,7 @@
           { "name": "Ten slots, 1 to 0, and you put on them what you want", "state": "next" },
           { "name": "A pack page where you dress the person and fill the slots", "state": "next" },
           { "name": "Clothes you can wear, and each one does something", "state": "next" },
+          { "name": "Backpacks in four sizes: fill one, toss it in the truck, take the next", "state": "next" },
           { "name": "More to make at the crafting table, and less in your bare hands", "state": "built" }
         ],
         [
