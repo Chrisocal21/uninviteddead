@@ -229,6 +229,10 @@ How it could work, suggested by Claude:
 
 - **Chris:** "to find a rare item in a certain area, like say bees in a certain area that basically would make honey that would mix into the recipes." "Like you have to go to a certain place to get hops. You have to go to a certain place to get aloe. Like we need to make it almost like that." And he thinks of many people playing it.
 
+- **Chris (10:10 AM):** "that would be like a game changer for people to like actually force themselves to go exploring and expand". "So that's definitely noted for later."
+- **How the game grows (Chris, 10:10 AM):** "right now we're just working on Concrete. And then after that, we could take the little things that we've created and basically push them all over the place. Where we need to." So everything is made and tried in Concrete first, and the other places are filled with what works there.
+- **Rare things do not get spread out like that:** "rare resources is not going to get pushed out all over the place". Maybe a second place for honey or wasps, no more.
+
 How it could work, suggested by Claude:
 
 - **The land decides, not luck.** Each rare thing lives where it lives in real life. Whoever knows the valley finds it, and a field guide or somebody's note teaches you the rest.
@@ -248,7 +252,7 @@ How it could work, suggested by Claude:
 
 - Aloe does not grow outdoors up here. What does the same job in the valley (yarrow, plantain) goes with medicine from plants.
 - To check before it is built: wild bees in this valley, and where yew stands.
-- **Start with the honey,** because Concrete can have it: one bee tree, one jar, two recipes.
+- When it is time, **start with the honey,** because Concrete can have it: one bee tree, one jar, two recipes. Until then it is in 2028 on the roadmap, with the towns.
 - **Today, checked in the code:** five wild foods, and they grow all over: red huckleberries, oyster mushrooms, nettles, cattails, and the berry that makes you sick. No bees, no honey. A plant always carries the same thing, in everybody's game.
 
 ## Hurt for a few days (Dec 31, 9:22 AM)

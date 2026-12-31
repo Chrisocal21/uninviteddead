@@ -56,7 +56,6 @@
         { "name": "A root cellar, food in jars, and mice that want it", "state": "later" },
         { "name": "Fall food: pumpkins, chanterelles, hazelnuts, apples and the salmon run", "state": "later" },
         { "name": "A garden that follows the year, with seeds you save yourself", "state": "later" },
-        { "name": "Honey, from a bee tree that is hard to find", "state": "later" },
         { "name": "Snares, a fish trap and a chicken coop", "state": "later" },
         { "name": "Food that is good for you or not, and a field guide that tells you", "state": "later" },
         { "name": "Marks on doors, and locked rooms with the key somewhere in the building", "state": "later" },
@@ -92,7 +91,7 @@
       ] },
       { "name": "The next towns", "why": "First Rockport, then one you have to fight for.", "items": [
         { "name": "Rockport, finished", "state": "later" },
-        { "name": "Every town has something you get nowhere else, like yew wood for the best bow", "state": "later" },
+        { "name": "Every town has something you get hardly anywhere else: honey, hops, yew wood for the best bow", "state": "later" },
         { "name": "A hard town that you take over", "state": "later" },
         { "name": "The wind carries your smell, to deer and to the dead", "state": "later" },
         { "name": "Camps that somebody already made safe", "state": "later" },
