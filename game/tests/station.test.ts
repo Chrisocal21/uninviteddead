@@ -12,7 +12,7 @@ import { AREA, CONCRETE, OPEN, PLOTS } from '../src/world/concrete';
 import { grillKey, grillsOf, hooked } from '../src/world/grills';
 import { insideOf, roomPlaces } from '../src/world/inside';
 import { OPEN_AT } from '../src/world/open';
-import { axeAt, powerAt } from '../src/world/station';
+import { BROKEN, PANE, PLATE, TAKEN, axeAt, caseNow, glassAt, powerAt } from '../src/world/station';
 import { TRADES } from '../src/world/trades';
 import { restore } from '../src/save/save';
 
@@ -38,11 +38,28 @@ describe('the volunteer fire station', () => {
   });
 });
 describe('the fire axe', () => {
-  it('is a new thing at the end of the lists, with its own model and a place in the hand', () => { expect(MELEE_IDS.at(-1)).toBe('fireaxe'); expect(ITEM_IDS.slice(-2)).toEqual(['fireaxe', 'propaneTank']); expect(ITEMS.fireaxe).toMatchObject({ name: 'Fire axe', kind: 'melee' }); expect(ANCHORS.fireaxe).toBeTruthy(); expect(existsSync(new URL('../public/assets/weapons/fire_axe.glb', import.meta.url))).toBe(true); });
+  it('is a new thing at the end of the lists, with its own model and a place in the hand', () => { expect(MELEE_IDS.at(-1)).toBe('fireaxe'); expect(ITEM_IDS.slice(-3, -1)).toEqual(['fireaxe', 'propaneTank']); expect(ITEMS.fireaxe).toMatchObject({ name: 'Fire axe', kind: 'melee' }); expect(ANCHORS.fireaxe).toBeTruthy(); expect(existsSync(new URL('../public/assets/weapons/fire_axe.glb', import.meta.url))).toBe(true); });
   it('hits harder and further than the hatchet, but slower, and never drops one of the dead in one blow', () => { const a = MELEE.fireaxe, h = MELEE.hatchet; expect(a.damage).toBeGreaterThan(h.damage); expect(a.damage * 1.15).toBeLessThan(100); expect(a.reach).toBeGreaterThan(h.reach); expect(a.push).toBeGreaterThan(h.push); expect(a.seconds).toBeGreaterThan(h.seconds); expect(a.shove).toBe(true); });
   it('swings like an axe, not like a knife', () => { expect([1, 2, 3].map((n) => wayOf('fireaxe', n))).toEqual(['chop', 'hack', 'chop']); expect(turnOf(MELEE.fireaxe, 'fireaxe', 4)).toBe(MELEE.fireaxe); expect(isAxe('fireaxe') && isAxe('hatchet')).toBe(true); expect(isAxe('stone') || isAxe('pistol')).toBe(false); });
   it('takes a tree down in fewer blows', () => { for (const r of [0.15, 0.33, 0.6]) { expect(chops(r, 'fireaxe')).toBeLessThan(chops(r, 'hatchet')); expect(chops(r, 'hatchet')).toBe(chops(r)); expect(chops(r, 'fireaxe')).toBeGreaterThan(1); } });
   it('is found nowhere else', () => { let n = 1; const p = new Pockets(() => (n = (n * 16807) % 2147483647) / 2147483647); for (let i = 0; i < 3000; i++) for (const s of p.in((['tools', 'desk', 'trunk', 'chest'] as const)[i % 4], 0, 0)) { expect(s.id).not.toBe('fireaxe'); expect(s.id).not.toBe('propaneTank'); } });
+});
+describe('the glass case the axe hangs in', () => {
+  const a = axeAt(insides)!, out = { x: Math.sin(a.yaw), z: Math.cos(a.yaw) }, side = { x: Math.cos(a.yaw), z: -Math.sin(a.yaw) };
+  const from = (far: number, along = 0, up = 0) => ({ x: a.x + out.x * far + side.x * along, y: a.y + up, z: a.z + out.z * far + side.z * along }), at_ = { x: -out.x, y: 0, z: -out.z };
+  it('is shut until you break the glass, then open, and empty once you took the axe', () => {
+    expect(caseNow(new Map())).toBe('shut'); expect(caseNow(new Map([[BROKEN, 1e9]]))).toBe('open'); expect(caseNow(new Map([[BROKEN, 1e9], [TAKEN, 1e9]]))).toBe('empty'); expect(caseNow(new Map([[TAKEN, 1e9]]))).toBe('empty');
+  });
+  it('is met by a blow and by a shot, from the hall and only where there is glass', () => {
+    expect(glassAt(a, from(1.5), at_)).toBeCloseTo(1.5 - PANE.out, 3); expect(glassAt(a, from(1.5, PANE.half - 0.03, PANE.high - 0.03), at_)).toBeLessThan(2); expect(glassAt(a, from(1.5, PANE.half + 0.05), at_)).toBe(Infinity); expect(glassAt(a, from(1.5, 0, PANE.high + 0.05), at_)).toBe(Infinity);
+    expect(glassAt(a, from(1.5), { x: out.x, y: 0, z: out.z })).toBe(Infinity); expect(glassAt(a, from(-1), { x: out.x, y: 0, z: out.z })).toBe(Infinity); expect(glassAt(null, from(1), at_)).toBe(Infinity);
+    const eye = from(1, 0, 1.68 + hall.floor - a.y), d = { x: a.x - eye.x, y: a.y - eye.y, z: a.z - eye.z }, l = Math.hypot(d.x, d.y, d.z); expect(glassAt(a, eye, { x: d.x / l, y: d.y / l, z: d.z / l })).toBeLessThan(MELEE.hunting.reach); // standing in front of it
+  });
+  it('hangs between the two windows, clear of them and of what stands below', () => {
+    const p = hall.into(a.x, a.z); for (const h of [15, 20]) expect(Math.abs(p.x - h)).toBeGreaterThan(PANE.half + 0.5);
+    const g = hall.into(powerAt(insides)!.x, powerAt(insides)!.z); expect(Math.abs(g.x - p.x)).toBeGreaterThan(PANE.half + 0.4);
+  });
+  it('says in memory of someone, with a year long before it all began, and no name', () => { expect(PLATE[0]).toBe('In memory'); expect(Number(PLATE[1])).toBeLessThan(2010); expect(PLATE).toHaveLength(2); });
 });
 const fresh = (): Generator => ({ x: 1, y: 2, z: 3, yaw: 0, left: 0, on: false, held: false, propane: true }), old = (): Generator => ({ x: 1, y: 2, z: 3, yaw: 0, left: 0, on: false, held: false });
 describe('the generator on propane', () => {

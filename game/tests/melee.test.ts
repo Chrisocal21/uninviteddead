@@ -5,7 +5,7 @@ import { BLOWS, blowAt } from '../src/player/moves';
 import { KNOCKED, Mind, REEL } from '../src/zombie/mind';
 import { Pack } from '../src/loot/loot';
 
-const armed = (...blades: MeleeId[]) => new Arms({ pistol: 20, shotgun: 5, pump: 0, rifle: 0 }, () => blades);
+const armed = (...blades: MeleeId[]) => new Arms({ pistol: 20, shotgun: 5, pump: 0, rifle: 0 }, () => blades, undefined, () => ['pistol', 'shotgun']);
 const run = (a: Arms, seconds: number, w = {}) => { const out: string[] = []; for (let t = 0; t < seconds; t += 1 / 60) out.push(...a.update(1 / 60, w)); return out; };
 describe('knives and the hatchet', () => {
   it('have to be found before they can be held', () => {
@@ -17,6 +17,7 @@ describe('knives and the hatchet', () => {
   it('are the one you held last when you go back to them, or the one you just took', () => {
     const a = armed('hunting', 'hatchet', 'fireaxe'), melee = () => { a.update(0.1, { pick: 'melee' }); return a.id; }, gun = () => a.update(0.1, { pick: 'pistol' });
     expect(a.blade).toBe('hunting'); melee(); melee(); gun(); expect(a.blade).toBe('hatchet'); expect(melee()).toBe('hatchet');
+    gun(); a.took('hunting'); melee(); a.took('fireaxe'); expect(melee()).toBe('fireaxe'); // straight from another one, too
     gun(); a.took('fireaxe'); expect(a.blade).toBe('fireaxe'); expect(melee()).toBe('fireaxe'); expect(melee()).toBe('hunting');
   });
   it('take turns on the same key, and come after the guns on the wheel', () => {

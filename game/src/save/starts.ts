@@ -15,7 +15,7 @@ const common = { home: BED, at: { ...ROOM, car: null, stay: 'still' }, friend: w
 
 const STARTS = {
   /** The first day, two hours before dark, with what it takes to shut the house. */
-  evening: () => ({ ...common, hours: at(1, 18.4), food: 55, water: 60, done: ['search', 'fire', 'boil', 'hammer'], pack: some({ rounds: 24, shells: 4, hunting: 1, hammer: 1, plank: 8, nails: 24, branch: 6, water: 1, jerky: 1 }) }),
+  evening: () => ({ ...common, saw: true, hours: at(1, 18.4), food: 55, water: 60, done: ['search', 'fire', 'boil', 'hammer'], pack: some({ rounds: 24, hunting: 1, hammer: 1, plank: 8, nails: 24, branch: 6, water: 1, jerky: 1 }) }),
   /** The fifth night, half a minute before they come. */
   horde: () => ({ ...common, hours: at(5, 20), food: 80, water: 80, done: ['search', 'fire', 'boil', 'hammer', 'bedroll', 'boards', 'house'], ways: boarded(2), homes: { [HOUSE]: some({ beans: 2, water: 2 }) }, pack: some({ rounds: 72, shells: 16, bat: 1, hunting: 1, hammer: 1, plank: 6, nails: 20, bandage: 3 }) }),
   /** The third week: a house of your own, with stock in it and boards from the first days. */
