@@ -1,6 +1,7 @@
 /** The buildings you can go into: their walls with real openings, and what stands in them (`plans.ts` lays out the rooms). Pure rules, no drawing. */
 import type { Spot } from '../loot/loot';
 import type { Pt } from '../land/valley/types';
+import { browsed } from '../loot/shops';
 import type { Decor, Fit, Row, Stock, Zone } from './lay';
 import { PLANS, type PlanName } from './plans';
 import { along, type Plot, type Side } from './plots';
@@ -64,7 +65,7 @@ export function insideOf(plot: Plot, plan: PlanName, groundAt: (x: number, z: nu
     if (r.along === 'x') row('inner', r.at, r.at + INNER, pierced(r.to, r.holes, ceiling, r.from));
     else for (const [d0, d1, y0, y1] of pierced(r.to, r.holes, ceiling, r.from)) blocks.push({ what: 'inner', x0: r.at, x1: r.at + INNER, d0, d1, y0, y1 });
   }
-  blocks.push(...things);
+  blocks.push(...things.map((b) => (browsed(b) ? { ...b, spot: 'shelf' as const } : b)));
   const doors: Inside['doors'] = [{ d: 0, out: -1, hole: door }, { d: D, out: 1, hole: back }];
   // the same walls again from outside, each from its own left end
   const turned = (h: Hole, L: number): Hole => ({ ...h, from: L - h.to, to: L - h.from }), wall = (a: Pt, c: Pt, L: number, windows: Hole[], ways: Hole[]): Outer => ({ side: { a, c, L, ux: (c.x - a.x) / L, uz: (c.z - a.z) / L }, pieces: pierced(L, [...windows, ...ways], top), windows, doors: ways });

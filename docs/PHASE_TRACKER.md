@@ -24,6 +24,16 @@ The chat keeps the plan and leaves `game/src/net/` and `relay/` alone. Step 11 (
 
 **Nobody starts anything inside Rockport until Chris says so.** Everything goes into getting Concrete right: its houses, shops, streets, woods, river, loot, animals and the dead. Rockport stays as it is. You can still drive there, and it must not break. What is marked "on hold" further down waits with it. New things to find go in and around Concrete.
 
+**What Chris wants there (Dec 30, 2026, 8:54 to 9:05 PM).** The buildings look great, but they feel almost empty. In this order. The chat does these `[claude]`, one after the other; the laptop goes on with the same world for two players.
+
+- [x] **What you find depends on the place.** The feed store has seeds and fertilizer, the drugstore medicine, the hardware store nails and tools, the auto shop car parts, and so on. Racks with something for sale on them can be looked through, and say what they are ("the seed packets"). Your companion goes to the right shop too. Fertilizer is new: dig it in, and what grows there needs about a third less time. Rules in `loot/shops.ts` `[claude]`
+- [x] **No more haze in doors and windows.** Every pane you can go through or shoot out had a gray film over all of it. Now you see through, the sky shows in it at an angle, and the dust sits at the edges `[claude]`
+- [ ] **The truck is a find.** It stands up on the lift in the auto shop on Main Street, under a tarp. To get it down you need power: carry the generator there from the workshop, start it, lower the lift, and roll up the big door. So you walk at first, and the generator is the key. In a new game there is this one truck. Old saves keep the trucks they have.
+- [ ] **The truck looks its age.** It is too clean now: faded paint, rust, dust, dull glass.
+- [ ] **Many different cars, not one again and again.** Better shapes, each kind with its own front and back. One of them is a boxy gold station wagon from the eighties close to where you start (no maker's name on it). You can get in and out of every car that is whole enough; most do not start.
+- [ ] **More in the rooms.** Every shop and house gets more of what would stand and lie there: goods on the floor, boxes, papers, dishes, clothes, things people left in a hurry.
+- [ ] **The companion's page is a wall of text.** Look at your companion and press a key: a small menu with columns, where you switch on what you want.
+
 ### Handoff notes, Dec 30, 2026
 
 1. **New today:** 26 weapon parts and a Weapons tab, a new sawed-off, pistol and pump shotgun, **the hunting rifle**, old roads and sidewalks in both towns, cooking with 12 recipes, rounder menus, more light in the woods by day. From the chat: a crowbar, sitting down, trees that stay felled and grow again, talks that come from what just happened, and since 4:30 PM wild food that goes bad, recipe books and the phone's own map ([WILD_FOOD.md](WILD_FOOD.md)). The needles on the truck's dash move.
@@ -1081,7 +1091,7 @@ Still in the yard. Do not start until Phase 0 passes.
 - [ ] 6.5 Host one early; full-clear bonus only, restart the five-night clock
 - [ ] 6.6 The first ten Open Houses, balanced by playing them
 - [ ] 6.7 Things that find you, and a dream to pick (not started): ten small events, one every 6 to 10 minutes at most, and six big projects for when the 23 goals are done.
-- [ ] 6.8 World events (Chris, Dec 30, 2026; a plan, not started): a helicopter drops supplies over a town, and the dead hear it too. Five kinds of crates, and a companion you can send for one. See [WORLD_EVENTS.md](WORLD_EVENTS.md).
+- [ ] 6.8 World events (Chris, Dec 30, 2026; a plan, not started; they take turns between the towns, [WORLD_EVENTS.md](WORLD_EVENTS.md)): a helicopter drops supplies over a town, and the dead hear it too. Five kinds of crates, and a companion you can send for one. See [WORLD_EVENTS.md](WORLD_EVENTS.md).
 - [ ] 6.9 Night creatures (Chris, Dec 30, 2026; a note for later, not started): out in the wild at night, never in town and not every night, something watches you. One of the dead that stands still like a tree while you look, around Concrete, and dead wolves around Rockport. See [NIGHT_CREATURES.md](NIGHT_CREATURES.md)
 
 ## Phase 7: More ways to be a bad host

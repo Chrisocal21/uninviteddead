@@ -1,9 +1,9 @@
 /** Draws the glass and the boards in the doors and windows, and your hands with the hammer. */
-import { Group, Mesh, PlaneGeometry, type Material, type Object3D, type PerspectiveCamera } from 'three/webgpu';
+import { Group, Mesh, type Material, type Object3D, type PerspectiveCamera } from 'three/webgpu';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { sleeved } from '../car/wiresModel';
 import { HAND_FIST, HAND_FLAT, mirrored } from '../gun/hand';
-import { clearGlass } from './leaves';
+import { clearGlass, paneShape } from './leaves';
 import { look, yawOf } from './fronts';
 import { THICK } from './inside';
 import { Kit } from './kit';
@@ -20,7 +20,7 @@ export async function createWays(all: Way[], material: Material) {
   const hung = all.map((w) => {
     const g = new Group(), p = along(w.side, (w.hole.from + w.hole.to) / 2); g.position.set(w.side.a.x, w.s.floor, w.side.a.z); g.rotation.y = yawOf(w.side); object.add(g);
     let glass: Mesh | null = null;
-    if (!w.door) { const { from, to, y0, y1 } = w.hole; glass = new Mesh(new PlaneGeometry(to - from, y1 - y0), pane); glass.position.set((from + to) / 2, (y0 + y1) / 2, -0.09); glass.renderOrder = 2; g.add(glass); }
+    if (!w.door) { const { from, to, y0, y1 } = w.hole; glass = new Mesh(paneShape([{ x0: from, x1: to, y0, y1, luck: Math.abs(p.x * 0.37 + p.z * 0.61) % 7 }]), pane); glass.position.z = -0.09; glass.renderOrder = 2; g.add(glass); }
     return { w, g, glass, at: p, boards: null as Mesh | null, n: -1, jolt: 0 };
   });
   /** Again after one changed. */
