@@ -224,7 +224,7 @@ export function createCardPage(root: HTMLElement, look: () => Card, thumbs: Thum
 export type Tools = {
   /** The boxes to check. `set` says what that did, or why it could not. */ boxes: { label: string; about: string; on(): boolean; set(yes: boolean): string }[];
   hour(): number; setHour(h: number): void; dead(): number | null; setDead(n: number | null): void;
-  /** How many did not fit. */ give(s: Stack): number; kit(): void; /** One of every weapon part. */ parts(): number; heal(): void; places(): { name: string; go(): void }[]; truck(): void; speed(): void; horde(): void; shutUp(): string; cabin(): string; /** Ways to try playing together. Each loads the page again. */ together: { label: string; go(): void }[];
+  /** How many did not fit. */ give(s: Stack): number; kit(): void; /** One of every weapon part. */ parts(): number; heal(): void; places(): { name: string; go(): void }[]; truck(): void; speed(): void; horde(): void; shutUp(): string; cabin(): string; /** A prep table and a lit fire barrel, and all it takes for eight patties. */ kitchen(): string; /** Ways to try playing together. Each loads the page again. */ together: { label: string; go(): void }[];
 };
 export function createTestPage(root: HTMLElement, o: Tools) {
   let gave: ItemId = 'rounds', many = 1, place = 0, said = '';
@@ -246,7 +246,7 @@ export function createTestPage(root: HTMLElement, o: Tools) {
     const all = o.places(), p = row('Go to'); pick('Place', all.map((q, i) => [String(i), q.name]), String(place), (v) => { place = Number(v); }, p); press(p, 'Go', () => all[place].go());
     make('h3', root, 'Playing together, a first try'); make('p', root, 'A game of its own: your playthrough stays as it is, and nothing from in there is kept.', 'more'); const two = make('div', root, '', 'acts'); for (const t of o.together) press(two, t.label, t.go);
     const a = make('div', root, '', 'acts');
-    press(a, 'Start a big night', () => { o.horde(); say('They are coming'); }); press(a, 'Board up the house I am in', () => say(o.shutUp())); press(a, 'Put up a cabin in front of me', () => say(o.cabin()));
+    press(a, 'Start a big night', () => { o.horde(); say('They are coming'); }); press(a, 'Board up the house I am in', () => say(o.shutUp())); press(a, 'Put up a cabin in front of me', () => say(o.cabin())); press(a, 'A place to cook in front of me', () => say(o.kitchen()));
     press(a, 'Into a truck, engine running', () => o.truck()); press(a, 'A full kit', () => { o.kit(); say('Rounds, food, water, medicine, a knife and a hatchet'); }); press(a, 'Every weapon part', () => { const n = o.parts(); say(n ? `${n} parts are in your pack. Put them on with the Weapons tab` : 'You have one of each already'); }); press(a, 'Heal, feed and rest me', () => { o.heal(); say('As good as new'); }); press(a, 'Speed test, 60 seconds', () => o.speed());
   });
   return { show };

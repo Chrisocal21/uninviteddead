@@ -5,6 +5,7 @@ import { fronts, lathe, metal, solid } from '../world/fittings';
 import { lid, tube } from '../world/goods';
 import { Kit, type Look } from '../world/kit';
 import type { Shapes } from '../world/things';
+import { TABLE } from '../camp/prep';
 import { furn, spotAt, type FurnId, type Placed, type Spot } from './furnish';
 import { look } from './skins';
 
@@ -74,6 +75,21 @@ const MADE: Partial<Record<FurnId, Maker>> = {
   workbench(k, W, H, D) {
     legs(k, W, D, H - 0.05, 0.09, PINE, 0.05); planked(k, W, H - 0.05, 0.05, 0, D, 4, PINE); solid(k, 0.05, W - 0.05, H - 0.17, H - 0.05, D - 0.1, D - 0.06, shaded(PINE, 0.85)); solid(k, 0.05, W - 0.05, H - 0.17, H - 0.05, 0.06, 0.1, shaded(PINE, 0.85)); solid(k, 0, W, H, H + 0.11, 0, 0.025, shaded(PINE, 0.9));
     for (const x of [0.06, W - 0.12]) solid(k, x, x + 0.06, 0.16, 0.24, 0.12, D - 0.12, shaded(PINE, 0.85)); for (let i = 0; i < 4; i++) solid(k, 0.04, W - 0.04, 0.24, 0.262, 0.09 + i * 0.14, 0.09 + i * 0.14 + 0.132, shaded(PINE, [0.95, 0.85, 1, 0.9][i])); k.beam([0.12, 0.3, 0.045], [W - 0.12, H - 0.12, 0.045], 0.022, 0.08, shaded(PINE, 0.8));
+  },
+  prep(k, W, H, D) {
+    const iron = metal(0.2, 0.2, 0.2, 0.45), dull = metal(0.13, 0.13, 0.128, 0.6), stone = look('stone', 0.62, 0.6, 0.57), oak = look('wood', 0.86, 0.66, 0.44), { grinder: g, mortar: m, bowl: b, board: c, tray: t } = TABLE;
+    legs(k, W, D, H - 0.045, 0.07, LEGS, 0.045); planked(k, W, H - 0.045, 0.045, 0, D, 4, PINE); solid(k, 0.05, W - 0.05, H - 0.14, H - 0.045, D - 0.085, D - 0.055, shaded(PINE, 0.8)); solid(k, 0.05, W - 0.05, H - 0.14, H - 0.045, 0.055, 0.085, shaded(PINE, 0.8)); for (const x of [0.055, W - 0.085]) solid(k, x, x + 0.03, H - 0.14, H - 0.045, 0.08, D - 0.08, shaded(PINE, 0.8));
+    for (let i = 0; i < 4; i++) solid(k, 0.05, W - 0.05, 0.2, 0.22, 0.07 + i * 0.135, 0.07 + i * 0.135 + 0.125, shaded(PINE, [0.88, 0.8, 0.92, 0.84][i]));
+    // the board, with a groove round it
+    solid(k, c.x - c.long / 2, c.x + c.long / 2, H, H + c.up, c.z - c.deep / 2, c.z + c.deep / 2, oak); for (const [x0, x1, z0, z1] of [[-c.long / 2 + 0.02, c.long / 2 - 0.02, -c.deep / 2 + 0.02, -c.deep / 2 + 0.026], [-c.long / 2 + 0.02, c.long / 2 - 0.02, c.deep / 2 - 0.026, c.deep / 2 - 0.02], [-c.long / 2 + 0.02, -c.long / 2 + 0.026, -c.deep / 2 + 0.02, c.deep / 2 - 0.02], [c.long / 2 - 0.026, c.long / 2 - 0.02, -c.deep / 2 + 0.02, c.deep / 2 - 0.02]]) k.face([[c.x + x0, H + c.up + 0.0008, c.z + z1], [c.x + x1, H + c.up + 0.0008, c.z + z1], [c.x + x1, H + c.up + 0.0008, c.z + z0], [c.x + x0, H + c.up + 0.0008, c.z + z0]], shaded(oak, 0.5));
+    // the grinder: screwed to the table, a barrel that lies along it, a hopper on top and a ring with holes at its left end
+    const y = H + g.up; solid(k, g.x - 0.035, g.x + 0.035, H, H + 0.014, g.z - 0.045, g.z + 0.045, dull); tube(k, g.x, H + 0.012, g.z, 0.026, 0.019, g.up - 0.05, iron); lathe(k, y, g.z, [[g.x - 0.085, 0.001], [g.x - 0.085, 0.041], [g.x - 0.066, 0.043], [g.x - 0.064, 0.036], [g.x + 0.045, 0.031], [g.x + 0.055, 0.02], [g.x + 0.075, 0.018], [g.x + 0.075, 0.001]], iron, 18);
+    for (let i = 0; i < 12; i++) { const a = i * 2.4, r = 0.031 * Math.sqrt((i + 0.5) / 12), n = 6; k.face(Array.from({ length: n }, (_, j): V => { const q = (-j * 2 * Math.PI) / n; return [g.x - 0.0858, y + r * Math.sin(a) + 0.0044 * Math.sin(q), g.z + r * Math.cos(a) + 0.0044 * Math.cos(q)]; }).reverse(), look('plain', 0.02, 0.018, 0.017)); }
+    tube(k, g.x + 0.005, y + 0.02, g.z, 0.024, 0.026, 0.04, iron); tube(k, g.x + 0.005, y + 0.058, g.z, 0.026, 0.062, 0.03, iron); tube(k, g.x + 0.005, y + 0.088, g.z, 0.062, 0.064, 0.016, iron); lid(k, g.x + 0.005, y + 0.09, g.z, 0.058, dull, 16); lid(k, g.x + 0.005, y + 0.092, g.z, 0.024, look('plain', 0.02, 0.018, 0.017), 12);
+    // a tin tray under it, a stone mortar and a wooden bowl
+    tube(k, t.x, H, t.z, 0.062, 0.078, 0.014, metal(0.42, 0.42, 0.41, 0.4)); lid(k, t.x, H + 0.0095, t.z, 0.072, metal(0.36, 0.36, 0.35, 0.45), 16);
+    tube(k, m.x, H, m.z, 0.044, 0.046, 0.016, stone); tube(k, m.x, H + 0.016, m.z, 0.046, 0.066, m.up - 0.016, stone); tube(k, m.x, H + m.up, m.z, 0.066, 0.053, 0.002, shaded(stone, 1.15)); lid(k, m.x, H + m.up - 0.022, m.z, 0.0535, shaded(stone, 0.55), 16);
+    tube(k, b.x, H, b.z, 0.06, 0.066, 0.012, shaded(oak, 0.72)); tube(k, b.x, H + 0.012, b.z, 0.066, 0.13, b.up - 0.012, shaded(oak, 0.75)); tube(k, b.x, H + b.up, b.z, 0.13, 0.119, 0.002, shaded(oak, 0.95)); lid(k, b.x, H + b.up - 0.03, b.z, 0.119, shaded(oak, 0.5), 18);
   },
   sawhorse(k, W, H, D) { solid(k, 0, W, H - 0.09, H, D / 2 - 0.05, D / 2 + 0.05, PINE); for (const x of [0.14, W - 0.14]) { for (const [a, b] of [[0.03, D / 2 - 0.03], [D - 0.03, D / 2 + 0.03]]) k.beam([x, 0, a], [x, H - 0.02, b], 0.08, 0.04, shaded(PINE, 0.9)); k.beam([x, 0.26, 0.12], [x, 0.26, D - 0.12], 0.025, 0.09, shaded(PINE, 0.8)); } },
   firewood(k, W, H, D, turn) {

@@ -17,7 +17,7 @@ export type Furn = {
   /** The model of it. Without one it is made in code (`furnishView.ts`). */ of?: ThingName; /** Against the model's own size: a lamp from a shop hangs too low in a house. */ scale?: number; /** Its model has its front on another side (radians). */ turn?: number;
   /** Its box (m): across, up from where it stands, and front to back. Things on a wall count up from their middle and have their back at 0, and a lamp hangs down from 0. */ x0: number; x1: number; y0: number; y1: number; z0: number; z1: number;
   /** How many places it has for what you store. */ holds?: number;
-  /** What you can do at it. */ does?: 'bed' | 'stove' | 'clock' | 'seat';
+  /** What you can do at it. */ does?: 'bed' | 'stove' | 'clock' | 'seat' | 'prep';
   cosy?: Comfort;
   /** It gives light: where from (m: across, up and forward), how far it reaches, how bright it is, how big what shines is (m), and whether it needs your generator. */ lamp?: { at: readonly [number, number, number]; far: number; bright: number; size: number; tint: 'flame' | 'bulb'; wired?: true };
   /** Flat places small things can stand on, from the lowest (m). */ tops?: readonly number[];
@@ -55,6 +55,7 @@ export const FURNISH = {
   nightstand: f('Nightstand', 'Tables', 'floor', w(2, 3), 'Two drawers by the bed.', { size: [0.48, 0.56, 0.4], holds: 4, tops: [0.56], wood: true }),
   desk: f('Office desk', 'Tables', 'floor', w(4, 6, { scrap: 1 }), 'Wide enough for a map of the whole valley.', { of: 'desk_office', cosy: 'table', holds: 8, tops: [0.787], wood: true }),
   desk_school: f('School desk', 'Tables', 'floor', w(1, 2, { scrap: 1 }), 'There are initials cut into it.', { of: 'desk_school', holds: 2, tops: [0.883], wood: true }),
+  prep: f('Prep table', 'Tables', 'floor', w(4, 6, { scrap: 3, stones: 1 }), 'A board, a hand grinder, a mortar and a bowl: everything food goes through before the fire.', { size: [1.4, 0.9, 0.66], does: 'prep', wood: true }),
   counter: f('Kitchen counter', 'Tables', 'floor', w(4, 6), 'Put a few side by side: they line up by themselves.', { size: [1.2, 0.92, 0.62], holds: 10, tops: [0.92], wood: true }),
 
   wardrobe: f('Wardrobe', 'Storage', 'floor', w(6, 8), 'Two doors, and room for a coat for every weather.', { size: [1.16, 1.98, 0.6], holds: 20, tops: [1.98], wood: true }),

@@ -8,6 +8,7 @@ import { createFlames } from './flame';
 import { Kit } from './kit';
 import { ROOM, layOut, lidAt, longOf, shown } from './chest';
 import type { ItemId, Stack } from '../loot/loot';
+import { liner } from '../camp/broth';
 
 const FILES: Prop[] = ['campfire', 'campfire_grate', 'cooking_tripod', 'cooking_pot', 'frying_pan', 'bedroll', 'storage_chest', 'table_rustic'], IRON: Prop[] = ['campfire_grate', 'cooking_tripod', 'cooking_pot', 'frying_pan'];
 /** The bedroll came at half its real length. */
@@ -55,7 +56,7 @@ export async function createCamps(groundAt: (x: number, z: number) => number, wo
     scene.scale.setScalar(SCALE[n] ?? 1); scene.updateMatrixWorld(true);
     scene.position.y = -new Box3().setFromObject(scene).min.y; // stands on its lowest point
     scene.traverse((o) => { if (!(o instanceof Mesh)) return; o.castShadow = o.receiveShadow = true; if (o.material instanceof MeshStandardMaterial) { o.material.metalness = 0; o.material.roughness = IRON.includes(n) ? 0.6 : 0.95; } });
-    g.add(scene);
+    g.add(scene); if (n === 'cooking_pot') g.add(liner());
     return [n, g];
   })));
   const fires = createFlames(), flames = () => fires.one();
