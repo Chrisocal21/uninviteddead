@@ -8,6 +8,20 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 31, 2026
 
+### A campfire on steep ground
+
+![It finds the nearest level spot by itself. This morning it said the ground is too steep, three times in a row](2026-12-31/1110-fire-on-a-slope.jpg)
+
+It finds the nearest level spot by itself. This morning it said the ground is too steep, three times in a row  
+*11:10 AM, step 7. File: `docs/pictures/2026-12-31/1110-fire-on-a-slope.jpg`*
+
+### Two players sleep
+
+![Nora lies down and waits, Wes reads that she is in bed already, and both wake up on day 2](2026-12-31/1104-two-players-sleep.jpg)
+
+Nora lies down and waits, Wes reads that she is in bed already, and both wake up on day 2  
+*11:04 AM, step 7, Show off. File: `docs/pictures/2026-12-31/1104-two-players-sleep.jpg`*
+
 ### The fire axe behind glass
 
 ![In memory, 1978. On the left the case as you find it, on the right after you broke the glass. The dead hear it](2026-12-31/1057-fire-axe-in-memory.jpg)

@@ -10,6 +10,8 @@ The first day played from the start as a new player: once alone (until the secon
 
 ## Found while fixing
 
+- The first time the glass of the fire axe breaks, the game stands still for almost a second. The splinters are drawn there for the first time; they belong with what is drawn once while loading (`world/memorialView.ts`, like `grillsDrawn.warm` in `main.ts`).
+- While you hit with the gun, G does nothing. Press it after the hit. It was like that before.
 - Your friend sees you **sit** on the bed while you wait for the night, not lie in it.
 - Right next to a tree the line says "G to gather branches", even while you look at your fire.
 
