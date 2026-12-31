@@ -5,12 +5,13 @@
 import { nearestTo, type Button } from '../player/pad';
 import type { Album, Photo } from './album';
 import { ICONS, MOON, SUN } from './icons';
+import { middleOf, moved, type Mark, type Middle } from './map';
 import { APPS, BODY, LETTERS, LOW, NOTES, PHOTOS, ZOOMS, almanac, begin, boxOn, heading, percent, stamp, zoomed, type AppId, type Box, type Note, type When } from './rules';
 
 /** What it asks the game. */
 export type Asks = {
   time(): string; day(): number; hours(): number; now(): Omit<When, 'id'>; left(): number; plugged(): boolean;
-  /** Draws the land round you, this many metres across. */ map(into: HTMLCanvasElement, across: number): void;
+  /** What goes on its map: the places you have found, the newest last. */ places(): readonly Mark[]; /** Draws the land there, this many metres across. */ map(into: HTMLCanvasElement, at: Middle, picked: string | null, across: number): void;
   /** Its camera comes up, or goes down again. */ lens(up: boolean): void; /** A note was written. */ wrote(notes: readonly Note[]): void; tick(): void;
 };
 type Page = { fill(): void; inside?(): string | null; out?(): void };
@@ -61,8 +62,17 @@ export function createPhone(root: HTMLElement, lens: HTMLElement, asks: Asks, al
     };
   };
   const land = (into: HTMLElement): Page => {
-    let across = 320; const c = make('canvas', into), row = make('div', into, 'row'), by = (k: number) => { across = Math.min(1280, Math.max(160, across * k)); fill(); }, near = button(row, '', 'Closer', () => by(0.5)), far = button(row, '', 'Wider', () => by(2)); make('p', into, 'small', 'Saved before the network went. It still knows where you are.');
-    return { fill() { near.disabled = across <= 160; far.disabled = across >= 1280; asks.map(c, across); } };
+    let across = 320, at: Middle | null = null, picked: string | null = null, held: { x: number; y: number } | null = null; const c = make('canvas', into), row = make('div', into, 'row'), by = (k: number) => { across = Math.min(1280, Math.max(80, across * k)); fill(); }, near = button(row, '', 'Closer', () => by(0.5)), far = button(row, '', 'Wider', () => by(2));
+    const next = button(row, '', 'Next', () => { const all = asks.places(); if (!all.length) return; const m = all[(all.findIndex((q) => q.id === picked) + 1) % all.length]; picked = m.id; at = middleOf(m); fill(); }), say = make('p', into, 'small'); next.setAttribute('aria-label', 'Next place');
+    c.style.touchAction = 'none'; c.style.cursor = 'grab';
+    c.onpointerdown = (e) => { held = { x: e.clientX, y: e.clientY }; c.setPointerCapture(e.pointerId); }; c.onpointerup = c.onpointercancel = () => { held = null; };
+    c.onpointermove = (e) => { if (!held || !at) return; const m = across / c.clientWidth; at = moved(at, (held.x - e.clientX) * m, (held.y - e.clientY) * m); held = { x: e.clientX, y: e.clientY }; fill(); };
+    return {
+      fill() {
+        const all = asks.places(); if (!at) { const last = all.at(-1); at = last ? middleOf(last) : { u: 0, v: 0 }; picked = last?.id ?? null; }
+        near.disabled = across <= 80; far.disabled = across >= 1280; next.disabled = all.length < 2; set(say, all.some((m) => m.what === 'place') ? 'No service, so it cannot tell where you are. It keeps the places you have found.' : 'No service, so it cannot tell where you are. Places go on it once you have found them.'); asks.map(c, at, picked, across);
+      }, out() { at = null; held = null; },
+    };
   };
   const sky = (into: HTMLElement): Page => {
     make('p', into, 'big none', 'No service'); make('p', into, 'small', 'The weather cannot be updated. The sun and the moon it works out by itself.');

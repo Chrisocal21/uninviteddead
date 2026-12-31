@@ -7,6 +7,7 @@ export const RECIPES = {
   planks: { label: 'Planks', needs: { log: 1 }, tool: 'hatchet', gives: { id: 'plank', n: 2 }, all: true },
   bandage: { label: 'Bandages', needs: {}, any: { of: ['shirt', 'jeans', 'jacket'], name: 'a shirt, jeans or jacket' }, gives: { id: 'bandage', n: 2 } },
   rod: { label: 'Fishing rod', needs: { branch: 2, fiber: 4, nails: 1 }, gives: { id: 'rod', n: 1 } },
+  bait: { label: 'Poisoned bait', needs: { raw: 1, baneberry: 2 }, gives: { id: 'bait', n: 1 } },
 } as const satisfies Record<string, Recipe>;
 export type RecipeId = keyof typeof RECIPES;
 export const RECIPE_IDS = Object.keys(RECIPES) as RecipeId[];

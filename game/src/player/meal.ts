@@ -11,9 +11,9 @@ export const MEALS: Partial<Record<ItemId, Meal>> = {
   water: { way: 'tip', long: 0.23 }, soda: { way: 'tip', long: 0.122, fizz: true }, beer: { way: 'tip', long: 0.122, fizz: true }, beans: { way: 'tip', long: 0.11 },
   jerky: { way: 'bite', long: 0.15 }, candy: { way: 'bite', long: 0.13 }, crackers: { way: 'bite', long: 0.15, crisp: true }, cooked: { way: 'bite', long: 0.14 },
   corn: { way: 'bite', long: 0.18, crisp: true }, carrot: { way: 'bite', long: 0.18, crisp: true, flip: true }, potato: { way: 'bite', long: 0.1, crisp: true }, tomato: { way: 'bite', long: 0.075 },
-  berries: { way: 'bite', long: 0.05 }, grilled: { way: 'bite', long: 0.24, crisp: true }, stew: { way: 'tip', long: 0.14 },
-  chowder: { way: 'tip', long: 0.15 }, chili: { way: 'tip', long: 0.15 }, beanSoup: { way: 'tip', long: 0.15 }, cobbler: { way: 'tip', long: 0.15 }, berryTea: { way: 'tip', long: 0.09 },
-  hash: { way: 'bite', long: 0.18 }, fishCakes: { way: 'bite', long: 0.18, crisp: true }, potatoes: { way: 'bite', long: 0.18, crisp: true }, roastCorn: { way: 'bite', long: 0.18, crisp: true }, scorched: { way: 'bite', long: 0.18, crisp: true }, burnt: { way: 'bite', long: 0.18, crisp: true },
+  berries: { way: 'bite', long: 0.05 }, huckle: { way: 'bite', long: 0.05 }, baneberry: { way: 'bite', long: 0.05 }, grilled: { way: 'bite', long: 0.24, crisp: true }, stew: { way: 'tip', long: 0.14 },
+  chowder: { way: 'tip', long: 0.15 }, nettleSoup: { way: 'tip', long: 0.15 }, chili: { way: 'tip', long: 0.15 }, beanSoup: { way: 'tip', long: 0.15 }, cobbler: { way: 'tip', long: 0.15 }, berryTea: { way: 'tip', long: 0.09 },
+  hash: { way: 'bite', long: 0.18 }, mushrooms: { way: 'bite', long: 0.18 }, cattailCakes: { way: 'bite', long: 0.18 }, venison: { way: 'bite', long: 0.18 }, plankFish: { way: 'bite', long: 0.18 }, fishCakes: { way: 'bite', long: 0.18, crisp: true }, potatoes: { way: 'bite', long: 0.18, crisp: true }, roastCorn: { way: 'bite', long: 0.18, crisp: true }, scorched: { way: 'bite', long: 0.18, crisp: true }, burnt: { way: 'bite', long: 0.18, crisp: true },
   onion: { way: 'bite', long: 0.085, crisp: true }, lettuce: { way: 'bite', long: 0.11, crisp: true }, strawberry: { way: 'bite', long: 0.05 },
 };
 /** What your hands do with this. */

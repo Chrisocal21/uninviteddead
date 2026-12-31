@@ -1,5 +1,6 @@
 /** The day and what it asks of you: food, water, sleep, and how many of the dead are about. Pure rules. An hour here is a game hour: one real minute. */
 import type { Buff } from '../camp/recipes';
+import { FIT, fitter, restsFit, runsFit } from './fit';
 
 /** Hours from full to empty. */
 export const FED = 30, WATERED = 20;
@@ -20,6 +21,8 @@ export class Needs {
   winded = false;
   /** Hours of being sick still to go, from bad water: you thirst twice as fast, tire easily and hardly heal. */
   sick = 0;
+  /** How fit you are, 0 to 100 (`fit.ts`), and how long you ran since it was last looked at (s). */
+  fit: number = FIT; private ran = 0;
   /** Hours you are still rested, after a night somewhere good or a good meal: running takes less out of you and you heal faster. */
   rested = 0;
   /** Hours of what else a good meal does (`GOODS` in `camp/recipes.ts`): you do not get hungry, you heal sooner and faster, your blows land harder. */
@@ -27,15 +30,21 @@ export class Needs {
   /** A meal like that. A second one does not add up: the longer one counts. */
   good({ what, hours }: Buff) { this[what] = Math.max(this[what], hours); }
   /** `dt` seconds go by, running or not. Hungry or thirsty, you get your breath back at half the rate. */
-  breathe(dt: number, running: boolean) { this.spend(running ? ((dt * 100) / RUNS) * (this.rested ? RESTED.runs : 1) : (-dt * 100) / RESTS / (Math.min(this.food, this.water) < 20 || this.sick ? 2 : 1)); }
+  breathe(dt: number, running: boolean) { if (running) this.ran += dt; this.spend(running ? ((dt * 100) / RUNS) * (this.rested ? RESTED.runs : 1) * runsFit(this.fit) : ((-dt * 100) / RESTS / (Math.min(this.food, this.water) < 20 || this.sick ? 2 : 1)) * restsFit(this.fit)); }
   spend(n: number) { this.energy = Math.min(100, Math.max(0, this.energy - n)); if (this.energy <= 0) this.winded = true; else if (this.energy >= BREATH) this.winded = false; }
-  pass(hours: number, asleep = false) { const k = Math.max(0, hours) * 100 * (asleep ? ASLEEP : 1); this.food = Math.max(0, this.food - (k * Math.max(0, 1 - this.full / Math.max(1e-9, hours))) / FED); this.water = Math.max(0, this.water - (k + Math.min(this.sick, Math.max(0, hours)) * 100 * (asleep ? ASLEEP : 1)) / WATERED); this.sick = Math.max(0, this.sick - Math.max(0, hours)); for (const w of ['rested', 'full', 'warm', 'strong'] as const) this[w] = Math.max(0, this[w] - Math.max(0, hours)); }
+  pass(hours: number, asleep = false) { this.fit = fitter(this.fit, { hours: Math.max(0, hours), food: this.food, water: this.water, sick: this.sick > 0, ran: this.ran, asleep }); this.ran = 0; const k = Math.max(0, hours) * 100 * (asleep ? ASLEEP : 1); this.food = Math.max(0, this.food - (k * Math.max(0, 1 - this.full / Math.max(1e-9, hours))) / FED); this.water = Math.max(0, this.water - (k + Math.min(this.sick, Math.max(0, hours)) * 100 * (asleep ? ASLEEP : 1)) / WATERED); this.sick = Math.max(0, this.sick - Math.max(0, hours)); for (const w of ['rested', 'full', 'warm', 'strong'] as const) this[w] = Math.max(0, this[w] - Math.max(0, hours)); }
   take(what: { feeds?: number; wets?: number }) { this.food = Math.min(100, this.food + (what.feeds ?? 0)); this.water = Math.min(100, this.water + (what.wets ?? 0)); }
+  /** You throw up: what was in you is gone, and it takes it out of you. */
+  heave() { this.food = Math.max(0, this.food - HEAVES.food); this.water = Math.max(0, this.water - HEAVES.water); this.spend(Math.min(HEAVES.energy, this.energy - BREATH)); this.fit = Math.max(0, this.fit - HEAVES.fit); this.full = 0; }
   /** Health a second when nothing has hurt you for a while: slow when you are low on either, and below nothing when you have run out. */
   get mends() { const least = Math.min(this.food, this.water); return least <= 0 ? -0.5 : (least < 20 || this.sick ? 3 : 12) * (this.rested ? RESTED.mends : 1) * (this.warm ? WARM.mends : 1); }
   /** How long nothing may have hurt you before you begin to heal (s). */
   get waits() { return this.warm ? WARM.waits : 5; }
 }
+/** What throwing up costs you, out of 100. */
+export const HEAVES = { food: 16, water: 14, energy: 35, fit: 1.5 } as const;
+/** When you are sick you throw up now and then: the first time soon, then after so many game hours. `rnd`: 0 to 1. */
+export const FIRST_HEAVE = 0.35, heavesIn = (rnd: number) => 1 + 1.6 * rnd;
 /** Straight from the river: how likely it makes you sick, and for how long (game hours). Boiled, it never does. */
 export const FOUL = 0.3, ILL = 5;
 export const isNight = (hour: number) => hour >= NIGHTFALL || hour < DAWN;

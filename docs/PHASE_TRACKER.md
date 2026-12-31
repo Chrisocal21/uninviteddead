@@ -10,13 +10,13 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 *Where the work stopped on Dec 30, 2026. Whoever goes on, Chris or an AI tool, begins with this part.*
 
-**Where it stands:** everything that is finished is on `main` and live. Types, all 1,075 tests and the build pass, and the live site was played through once more at 4:05 PM in a clean browser: title, new game, pause, pack, phone, cooking, handing things to Wes, pump, rifle, truck, Compatibility mode and Low. No errors.
+**Where it stands:** everything that is finished is on `main` and live. Types, all 1,081 tests and the build pass, and the live site was played through once more at 4:05 PM in a clean browser: title, new game, pause, pack, phone, cooking, handing things to Wes, pump, rifle, truck, Compatibility mode and Low. No errors.
 
 ### Handoff notes, Dec 30, 2026
 
 1. **New today:** 26 weapon parts and a Weapons tab, a new sawed-off, pistol and pump shotgun, **the hunting rifle**, old roads and sidewalks in both towns, cooking with 12 recipes, rounder menus, more light in the woods by day. From the chat: a crowbar, sitting down, trees that stay felled and grow again, talks that come from what just happened.
 2. **Faster? Yes.** Low on the small graphics chip: 61 fps on average, 54 this morning, and the slowest moments went from 24 to 30. The stops right after you pick a hero are less than half as long. The rifle and the light in the woods cost nothing.
-3. **Tip:** on the strong AMD chip the game picks High by itself, and Medium runs much better there: 88 fps on Main Street and 62 in the Deep Woods, against 62 and 33. Settings, Graphics. On the small chip stay on Low.
+3. **Play on Medium on the strong AMD chip:** 88 fps on Main Street and 62 in the Deep Woods, against 62 and 33 on High. A gaming laptop starts on Medium by itself now. If Settings still says High or Auto (High), pick Medium there. On the small chip stay on Low.
 4. **Left out:** your companion handing you things with a real hand (step 11), because the chat was working in `game/src/friend/` until the end of the day. High on the small chip was not measured: Medium is already too slow there.
 5. **Try first tonight:** the hunting rifle, in the chest of the camp south-east of town, and a deer to go with it. Then cook that meat at the fire. Then take the truck to Main Street, with Medium on.
 6. **Nobody has listened to the sounds** of the pump, the rifle and the cooking yet. Say what sounds wrong.
@@ -69,7 +69,8 @@ Each goes on `main` by itself when it is finished and tested. **Start step 8 at 
 
 **Also from Chris this afternoon, being made in the chat `[claude]`. Leave `game/src/camp/felling.ts` and `game/src/friend/` alone today:**
 - [x] A felled tree stays until you cut it up, also when you leave and come back. After that a new one grows from the stump, full size after four days in the game. Cut it early and there is less wood in it (2:27 PM). `[claude]` Live. The first day there is only the stump. Nothing comes up through a floor, a fire or the truck, and where you dig the stump out nothing grows again. Trees from an older save start growing when it is loaded. Up to 12 trees can lie about at once. Rules in `game/src/camp/felling.ts`, tests in `tests/survive.test.ts`
-- [ ] **Wild food, and recipes you find** (2:50 PM). Real things that grow around Concrete, found in the woods, that do not keep for ever. Seeds and materials from the stores for what you grow yourself. Recipe books in the restaurants that teach you new dishes. Files: `game/src/loot/`, `game/src/life/`, `game/src/camp/berries*`. Leave them alone today
+- [x] **Wild food, and recipes you find** (2:50 PM). `[claude]` Five wild plants, five new dishes, four recipe books that stay on their counters, fresh food goes bad, a berry that makes you sick, poisoned bait for the dead, and how fit you are. All of it in [WILD_FOOD.md](WILD_FOOD.md). Seeds and materials in the food stores are not in it yet
+- [x] **The phone's map shows only the places you have found** (3:56 PM). `[claude]` There is no service, so no live dot for you or anybody else. Shops, campsites, viewpoints and the road out go on it when you get there. The companion's mark is off the big map: you see each other on the round one. Rules in `game/src/phone/found.ts`. **Open for Chris:** the big map (M) still shows your own arrow, the truck and every viewpoint, found or not. Should that go as well?
 - [x] The two talk about what just happened. No canned jokes: all 24 of the old ones come out. Nora is the older sister and has the brains, Wes the younger brother who knows the woods. He teases, she puts him in his place (2:02 to 2:22 PM)
 - [x] A memory for each of them: how long a trip took, how a fight went, what they already said. Short quiet talks by the fire that hit the spot, never the same twice, even after 100 days. The game stays quiet most of the time (2:12 PM). `[claude]` Rules in `game/src/friend/memory.ts` and `talks.ts`, about 60 talks. At most one in an evening, by a fire after dark or when you sit down, and every second evening at most. How much they talk is on their page
 

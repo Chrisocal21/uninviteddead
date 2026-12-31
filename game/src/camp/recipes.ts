@@ -3,13 +3,14 @@ import { ITEMS, leaves, type ItemId, type Pack, type Stack } from '../loot/loot'
 
 /** Any one of these will do for one part of a dish. The least worth having comes first. */
 export const PARTS = {
-  meat: ['raw'], fish: ['fish'], flesh: ['fish', 'raw', 'grilled', 'cooked'], root: ['carrot', 'potato', 'onion'], green: ['onion', 'lettuce', 'carrot', 'tomato', 'potato', 'corn'], fruit: ['berries', 'strawberry'], beans: ['beans'], corn: ['corn'], potato: ['potato'], onion: ['onion'], tomato: ['tomato'], crackers: ['crackers'], water: ['river', 'water'],
+  meat: ['raw'], fish: ['fish'], flesh: ['fish', 'raw', 'grilled', 'cooked'], root: ['carrot', 'potato', 'onion'], green: ['nettle', 'cattail', 'oyster', 'onion', 'lettuce', 'carrot', 'tomato', 'potato', 'corn'], fruit: ['berries', 'huckle', 'strawberry'], huckle: ['huckle'], nettle: ['nettle'], oyster: ['oyster'], cattail: ['cattail'], board: ['plank'], beans: ['beans'], corn: ['corn'], potato: ['potato'], onion: ['onion'], tomato: ['tomato'], crackers: ['crackers'], water: ['river', 'water'],
 } as const satisfies Record<string, readonly ItemId[]>;
 export type Part = keyof typeof PARTS;
 /** What the page calls each part, and where you get it. */
 export const PART_NAMES: Record<Part, { name: string; from: string }> = {
   meat: { name: 'Raw meat', from: 'Hunt deer, boar or rabbits' }, fish: { name: 'Trout', from: 'Make a rod and fish in deep water' }, flesh: { name: 'Meat or fish', from: 'Hunt, or fish in deep water' },
-  root: { name: 'Carrot, potato or onion', from: 'Grow them, or look in old gardens' }, green: { name: 'Any vegetable', from: 'Grow them, or look in old gardens' }, fruit: { name: 'Berries', from: 'Pick them in the woods, or grow strawberries' },
+  root: { name: 'Carrot, potato or onion', from: 'Grow them, or look in old gardens' }, green: { name: 'Any vegetable or wild green', from: 'Grow them, or look in the woods' }, fruit: { name: 'Berries', from: 'Pick them in the woods, or grow strawberries' },
+  huckle: { name: 'Red huckleberries', from: 'They grow out of old stumps and logs' }, nettle: { name: 'Stinging nettles', from: 'Under alders, where it is damp' }, oyster: { name: 'Oyster mushrooms', from: 'On dead trees that still stand' }, cattail: { name: 'Cattail roots', from: 'In still, shallow water' }, board: { name: 'A plank', from: 'Take wooden things apart, or cut up logs' },
   beans: { name: 'Can of beans', from: 'Search kitchens and shops' }, corn: { name: 'Corn', from: 'Grow it, or look in old gardens' }, potato: { name: 'Potatoes', from: 'Grow them, or look in old gardens' }, onion: { name: 'Onion', from: 'Grow them, or look in old gardens' },
   tomato: { name: 'Tomato', from: 'Grow them, or look in old gardens' }, crackers: { name: 'Crackers', from: 'Search kitchens and shops' }, water: { name: 'Water, any kind', from: 'Fill a bottle at the river' },
 };
@@ -35,6 +36,11 @@ export const RECIPES = {
   beanSoup: { name: 'Bean soup', about: 'A can of beans goes twice as far.', needs: { beans: 1, root: 1, water: 1 }, where: 'pot', secs: 14, makes: 'beanSoup', buff: { what: 'full', hours: 4 }, known: false },
   fishCakes: { name: 'Fish cakes', about: 'Crushed crackers hold them together.', needs: { fish: 1, crackers: 1, onion: 1 }, where: 'fire', secs: 12, makes: 'fishCakes', buff: { what: 'rested', hours: 4 }, known: false },
   cobbler: { name: 'Berry cobbler', about: 'Dessert. You had nearly forgotten.', needs: { fruit: 3, crackers: 1 }, where: 'pot', secs: 16, makes: 'cobbler', buff: { what: 'warm', hours: 6 }, known: false },
+  nettleSoup: { name: 'Nettle soup', about: 'The sting is gone as soon as they are hot. The first green thing of the year here, always was.', needs: { nettle: 2, potato: 1, water: 1 }, where: 'pot', secs: 14, makes: 'nettleSoup', buff: { what: 'warm', hours: 8 }, known: false },
+  skillet: { name: 'Mushrooms and onions', about: 'Off a dead tree and into the pan.', needs: { oyster: 2, onion: 1 }, where: 'fire', secs: 11, makes: 'mushrooms', buff: { what: 'rested', hours: 6 }, known: false },
+  cattailCakes: { name: 'Cattail cakes', about: 'The roots are mostly flour, once you have washed the mud off.', needs: { cattail: 2, onion: 1 }, where: 'fire', secs: 12, makes: 'cattailCakes', buff: { what: 'full', hours: 5 }, known: false },
+  venison: { name: 'Huckleberry venison', about: 'Sour red berries over a good piece of deer.', needs: { meat: 1, huckle: 2 }, where: 'fire', secs: 14, makes: 'venison', buff: { what: 'strong', hours: 10 }, known: false },
+  plankFish: { name: 'Cedar plank trout', about: 'Set beside the flames on a board, the way it has been done on this river for longer than anybody can say.', needs: { fish: 1, board: 1 }, where: 'fire', secs: 15, makes: 'plankFish', buff: { what: 'rested', hours: 10 }, known: false },
 } as const satisfies Record<string, Recipe>;
 export type RecipeId = keyof typeof RECIPES;
 export const RECIPE_IDS = Object.keys(RECIPES) as RecipeId[];
@@ -100,3 +106,18 @@ export const cardIn = (known: ReadonlySet<RecipeId>, looked: number, rnd: () => 
 export const knownAtFirst = (): RecipeId[] => RECIPE_IDS.filter((r) => RECIPES[r].known);
 /** The ones you know, from a save. The first ones are always among them. */
 export const recipesOf = (kept: unknown): RecipeId[] => { const all = Array.isArray(kept) ? kept : []; return RECIPE_IDS.filter((r) => RECIPES[r].known || all.includes(r)); };
+
+/** Books and binders that lie on the counter in some places. Each teaches you all that is in it, at once. */
+export type BookId = 'diner' | 'tavern' | 'bakery' | 'books';
+export const BOOKS: Record<BookId, { title: string; /** Its cover. */ color: string; teaches: readonly RecipeId[] }> = {
+  diner: { title: 'The diner’s recipe binder', color: '#a63a2c', teaches: ['hash', 'chili', 'venison'] },
+  tavern: { title: 'The tavern’s kitchen notebook', color: '#3d5a44', teaches: ['chowder', 'fishCakes', 'plankFish'] },
+  bakery: { title: 'The bakery’s recipe book', color: '#d9b45c', teaches: ['cobbler', 'beanSoup'] },
+  books: { title: 'Wild Food of the Upper Skagit', color: '#4c6b7d', teaches: ['nettleSoup', 'skillet', 'cattailCakes'] },
+};
+export const BOOK_IDS = Object.keys(BOOKS) as BookId[];
+/** What it says when you read one. The book stays on its counter and what you learn is yours alone, so nobody can bring you a recipe: you have to go there. */
+export const learned = (id: BookId, known: ReadonlySet<RecipeId>): { fresh: RecipeId[]; say: string } => {
+  const fresh = BOOKS[id].teaches.filter((r) => !known.has(r)), names = fresh.map((r) => RECIPES[r].name.toLowerCase());
+  return { fresh, say: fresh.length ? `${BOOKS[id].title}. You learn: ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]}` : `${BOOKS[id].title}. You know all of these already` };
+};

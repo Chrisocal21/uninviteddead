@@ -1,16 +1,24 @@
-/** The map on your phone: the round map's own picture, seen from further up, with you in the middle and your places on it. */
+/** The map on your phone: the round map's own picture, seen from further up, with the places you have found on it. It does not know where you are, or anybody else (`found.ts`). */
 import { onMap } from '../hud/rules';
 import type { Picture } from '../hud/minimap';
+import { roomFor } from './found';
 
-export type Mark = { x: number; y: number; z: number; what: 'home' | 'truck' | 'friend' };
-const COLORS: Record<Mark['what'], string> = { home: '#e2a04a', truck: '#7fb2d4', friend: '#f1ede4' };
-export function drawMap(c: HTMLCanvasElement, { pieces, side }: Pick<Picture, 'pieces' | 'side'>, you: { x: number; y: number; z: number; yaw: number }, marks: Mark[], across: number): void {
+export type Mark = { id: string; name: string; x: number; y: number; z: number; what: 'home' | 'place' };
+/** What it looks at, on the picture (m). */
+export type Middle = { u: number; v: number };
+export const middleOf = (m: Mark): Middle => onMap(m.x, m.y, m.z);
+/** Moved, but never off the land. */
+export const moved = (m: Middle, du: number, dv: number, edge = 800): Middle => ({ u: Math.min(edge, Math.max(-edge, m.u + du)), v: Math.min(edge, Math.max(-edge, m.v + dv)) });
+const COLORS: Record<Mark['what'], string> = { home: '#e2a04a', place: '#f1ede4' };
+export function drawMap(c: HTMLCanvasElement, { pieces, side }: Pick<Picture, 'pieces' | 'side'>, { u, v }: Middle, marks: readonly Mark[], picked: string | null, across: number): void {
   const w = Math.round(c.clientWidth * Math.min(2, devicePixelRatio)), h = Math.round(c.clientHeight * Math.min(2, devicePixelRatio)); if (!w || !h) return;
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-  const g = c.getContext('2d', { alpha: false })!, k = w / across, { u, v } = onMap(you.x, you.y, you.z), r = w / 34; g.imageSmoothingQuality = 'high';
+  const g = c.getContext('2d', { alpha: false })!, k = w / across, r = w / 46, size = w / 21; g.imageSmoothingQuality = 'high';
   g.fillStyle = '#141b1c'; g.fillRect(0, 0, w, h);
   for (const p of pieces) { const x = (p.u - u) * k + w / 2, y = (p.v - v) * k + h / 2, s = side * k; if (x < w && y < h && x + s > 0 && y + s > 0) g.drawImage(p.image, x, y, s + 0.5, s + 0.5); }
-  g.lineWidth = r / 3; g.strokeStyle = '#0b1012';
-  for (const m of marks) { const at = onMap(m.x, m.y, m.z), x = Math.min(w - r * 1.5, Math.max(r * 1.5, (at.u - u) * k + w / 2)), y = Math.min(h - r * 1.5, Math.max(r * 1.5, (at.v - v) * k + h / 2)); g.fillStyle = COLORS[m.what]; g.beginPath(); g.arc(x, y, r * 0.8, 0, 7); g.fill(); g.stroke(); }
-  g.save(); g.translate(w / 2, h / 2); g.rotate(-you.yaw); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(0, -r * 1.6); g.lineTo(r * 1.1, r * 1.2); g.lineTo(0, r * 0.6); g.lineTo(-r * 1.1, r * 1.2); g.closePath(); g.fill(); g.stroke(); g.restore();
+  g.font = `600 ${size}px "Roboto Condensed", Arial, sans-serif`; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  const seen = marks.map((m) => { const at = middleOf(m); return { m, x: (at.u - u) * k + w / 2, y: (at.v - v) * k + h / 2 }; }).filter((q) => q.x > -r && q.y > -r && q.x < w + r && q.y < h + r).sort((a, b) => +(b.m.id === picked) - +(a.m.id === picked) || +(b.m.what === 'home') - +(a.m.what === 'home'));
+  const tags = seen.map((q) => { const wide = g.measureText(q.m.name).width, right = q.x + r * 1.7 + wide < w - r; return { x: right ? q.x + r * 1.7 : q.x - r * 1.7 - wide, y: q.y - size * 0.6, w: wide, h: size * 1.2 }; }), room = roomFor(tags);
+  for (const q of [...seen].reverse()) { const on = q.m.id === picked; g.fillStyle = COLORS[q.m.what]; g.strokeStyle = '#0b1012'; g.lineWidth = r / 2; g.beginPath(); g.arc(q.x, q.y, on ? r * 1.3 : r, 0, 7); g.stroke(); g.fill(); }
+  seen.forEach((q, i) => { if (!room[i]) return; const t = tags[i]; g.strokeStyle = '#0b1012'; g.lineWidth = size / 5; g.strokeText(q.m.name, t.x, q.y); g.fillStyle = q.m.id === picked ? '#fff' : '#e8e2d6'; g.fillText(q.m.name, t.x, q.y); });
 }

@@ -19,10 +19,11 @@ const SEEN = 45, PUFFS = 5, BLACK = new Color('#0d0a08');
 
 /** What lies in the pan, and how big (m). `then`: what it looks like when it has turned. */
 const PANS: Partial<Record<RecipeId, { what: ItemId; then?: ItemId; long: number; each: number; most: number }>> = {
-  steak: { what: 'raw', then: 'cooked', long: 0.13, each: 1, most: 3 }, trout: { what: 'fish', long: 0.24, each: 1, most: 2 }, potatoes: { what: 'potato', long: 0.07, each: 2, most: 6 }, corn: { what: 'corn', long: 0.17, each: 2, most: 4 },
+  steak: { what: 'raw', then: 'cooked', long: 0.13, each: 1, most: 3 }, venison: { what: 'raw', then: 'cooked', long: 0.13, each: 1, most: 3 }, plankFish: { what: 'fish', long: 0.23, each: 1, most: 2 }, trout: { what: 'fish', long: 0.24, each: 1, most: 2 }, potatoes: { what: 'potato', long: 0.07, each: 2, most: 6 }, corn: { what: 'corn', long: 0.17, each: 2, most: 4 },
 };
 /** From raw to done, and what a dish of lumps looks like either way. */
 const MIXED: Partial<Record<RecipeId, { raw: Parameters<typeof lumps>[2]; done: string }>> = {
+  skillet: { raw: [[8, '#d8ccb4', 0.022, 0.5], [6, '#c9bca4', 0.018, 0.5], [6, '#ece4cc', 0.01]], done: '#a8783e' }, cattailCakes: { raw: [[3, '#e2d6b4', 0.036, 0.42]], done: '#b98a48' },
   hash: { raw: [[9, '#d9c98f', 0.017, 0.8], [8, '#a4473c', 0.017, 0.8], [6, '#e6dfcc', 0.01]], done: '#b98448' }, fishCakes: { raw: [[3, '#d9c3a0', 0.036, 0.42]], done: '#b8763a' },
 };
 
@@ -54,7 +55,7 @@ export function createCooking(o: { copy(what: Prop): Object3D; things: ReadonlyM
     } else if (bits) {
       const n = Math.min(bits.most, bits.each * d.n), all = (id: ItemId) => { const it = new Group(); for (let i = 0; i < n; i++) { const { object: one, size } = lying(o.things.get(id)!, id), a = (i / n) * Math.PI * 2 + 0.5, r = n < 2 ? 0 : bits.long > 0.12 ? 0.045 : 0.062; one.scale.setScalar(bits.long / Math.max(size.x, size.y, size.z)); one.position.set(r * Math.cos(a), FLOOR + (bits.long > 0.12 && i ? 0.006 * i : 0), r * Math.sin(a) * 0.9); one.rotation.y = bits.long > 0.12 ? 0.35 * i : a; it.add(one); } food.add(it); return it; };
       raw = own(all(bits.what), skins, bits.then ? undefined : '#8a5a2c'); if (bits.then) { turned = own(all(bits.then), skins); turned.visible = false; }
-    } else if (mixed) for (const m of lumps(0.08, FLOOR + 0.008, mixed.raw.map(([n, c, s, f]) => [n * (d.id === 'fishCakes' ? Math.min(2, d.n) : 1), c, s, f] as [number, string, number, number?]), 5)) { own(m, skins, mixed.done); food.add(m); }
+    } else if (mixed) for (const m of lumps(0.08, FLOOR + 0.008, mixed.raw.map(([n, c, s, f]) => [n * (d.id === 'fishCakes' || d.id === 'cattailCakes' ? Math.min(2, d.n) : 1), c, s, f] as [number, string, number, number?]), 5)) { own(m, skins, mixed.done); food.add(m); }
     const steam = Array.from({ length: PUFFS }, (_, i) => { const m = new SpriteNodeMaterial({ map: cloud(), transparent: true, depthWrite: false, opacity: 0 }), s = new Sprite(m); g.add(s); return { s, m, at: i / PUFFS }; });
     const { side = 0 } = hob, s = Math.sin(hob.yaw), c = Math.cos(hob.yaw); g.position.set(d.x + s * hob.out + c * side, d.y, d.z + c * hob.out - s * side); g.rotation.y = hob.yaw; return { g, food, raw, turned, skins, steam, high: high + (pot ? 0.18 : 0.05), hop };
   };
