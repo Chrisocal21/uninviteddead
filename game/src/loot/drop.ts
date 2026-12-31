@@ -88,6 +88,8 @@ function worth(s: Stack, pack: Pack, held: string): number | null {
     case 'melee': return pack.blades().length > 1 ? 7.5 : null; case 'crop': return 8; case 'meat': return 9; case 'food': return 10; case 'water': return 11; default: return null; // medicine, rounds and guns
   }
 }
+/** The same things, what you would want most first: a can of beans before an empty bottle. */
+export const prized = (stacks: readonly Stack[], pack: Pack): Stack[] => { const w = (s: Stack) => worth(s, pack, '') ?? 12; return [...stacks].sort((a, b) => w(b) - w(a)); };
 /** Your pack is full and you want one of these: what you could leave here for it, the first being what you would miss least. */
 export function swaps(pack: Pack, want: ItemId, held: string, few = 3): Stack[] {
   if (pocketed(want) || hung(want) || pack.room(want) > 0 || placesIn(pack.stacks) > pack.places) return [];

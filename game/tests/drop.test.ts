@@ -83,6 +83,10 @@ describe('in the game', () => {
     const back = d.here(); expect(back && 'list' in back && back.list[0].say).toBe('leave 5 planks for the boots');
   });
   it('a full pack and nothing to spare: it says so', () => { const p = full(), { bags, d } = kit(p); put(bags, { id: 'cap', n: 1 }, flat()); expect(d.here()).toEqual({ hint: 'Your pack is full. No room for the ball cap' }); });
+  it('of all that lies there it is the best you leave something for, not the first', () => {
+    const p = full([{ id: 'boots', n: 1 }]), { d } = kit(p); let rest: Stack[] = []; const o = d.left('shelf', [{ id: 'bottle', n: 1 }, { id: 'cap', n: 1 }, { id: 'beans', n: 2 }], (r) => { rest = r; })!; expect(o.list[0].say).toBe('leave the boots for 2 cans of beans'); expect(o.list[0].act()).toBe('Took: Can of beans x2. You left: Boots'); expect(rest.map((s) => s.id).sort()).toEqual(['bottle', 'cap']);
+    const q = full([{ id: 'boots', n: 1 }]), k = kit(q); spill(k.bags, [{ id: 'bottle', n: 1 }, { id: 'cap', n: 1 }, { id: 'shotgun', n: 1 }], { x: 0, y: 0, z: -0.8 }); const h = k.d.here() as { list: { say: string; act: () => string }[] }; expect(h.list[0].say).toBe('leave the boots for the sawed-off shotgun'); h.list[0].act(); expect(q.count('shotgun')).toBe(1); expect(q.count('bottle')).toBe(0);
+  });
   it('the same for what is left in a place you went through', () => {
     const p = full([{ id: 'boots', n: 1 }]), { d } = kit(p); let rest: Stack[] | null = null; const o = d.left('fridge', [{ id: 'beans', n: 2 }, { id: 'cap', n: 1 }], (r) => { rest = r; })!; expect(o.list[0].say).toBe('leave the boots for 2 cans of beans'); expect(o.list[0].act()).toBe('Took: Can of beans x2. You left: Boots'); expect(rest).toEqual([{ id: 'cap', n: 1 }]);
     expect(d.left('x', [], () => {})).toBeNull(); expect(kit(new Pack()).d.left('x', [{ id: 'cap', n: 1 }], () => {})).toBeNull();

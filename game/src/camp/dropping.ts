@@ -2,7 +2,7 @@
 import type { Vec } from '../gun/cast';
 import type { Bag } from '../life/level';
 import { told, type ItemId, type Pack, type Stack } from '../loot/loot';
-import { ahead, inWords, lookedAt, loose, out, pull, put, settle, swaps, take } from '../loot/drop';
+import { ahead, inWords, lookedAt, loose, out, prized, pull, put, settle, swaps, take } from '../loot/drop';
 
 export type DroppingTold = {
   bags: Bag[]; pack: Pack; me(): { x: number; y: number; z: number; yaw: number }; eye(): Vec; ahead(): Vec;
@@ -30,12 +30,12 @@ export function createDropping(o: DroppingTold) {
       const at = lookedAt(o.bags.filter((b) => b.spare), o.eye(), o.ahead()); if (!at || !o.clear(at.t - 0.12)) return null;
       const { b } = at, alone = loose(b), name = o.theirs(b), what = alone ? inWords(b.stacks[0]) : name ? `what ${name} left here` : 'what you left here', first = b.stacks.find((s) => o.pack.room(s.id) > 0);
       if (first) return { hint: `${o.key('search')} to pick up ${what}`, act: () => pick(b) };
-      return offer(`lies ${b.x.toFixed(2)},${b.z.toFixed(2)}`, b.stacks[0], () => pick(b)) ?? { hint: `Your pack is full. No room for ${what}` };
+      return offer(`lies ${b.x.toFixed(2)},${b.z.toFixed(2)}`, prized(b.stacks, o.pack)[0], () => { b.stacks = prized(b.stacks, o.pack); return pick(b); }) ?? { hint: `Your pack is full. No room for ${what}` };
     },
     /** The same for what is still in a place you went through, or on somebody. */
     left: (key: string, stacks: readonly Stack[], keep: (rest: Stack[]) => void): Offered | null => {
       if (!stacks.length || stacks.some((s) => o.pack.room(s.id) > 0)) return null;
-      return offer(key, stacks[0], () => { const got: Stack[] = [], rest = stacks.flatMap((s) => { const n = o.pack.add({ ...s }); if (n < s.n) got.push({ ...s, n: s.n - n }); return n ? [{ ...s, n }] : []; }); keep(rest); o.changed(); return got.length ? `Took: ${got.map(told).join(', ')}` : 'Your pack is full'; });
+      const all = prized(stacks, o.pack); return offer(key, all[0], () => { const got: Stack[] = [], rest = all.flatMap((s) => { const n = o.pack.add({ ...s }); if (n < s.n) got.push({ ...s, n: s.n - n }); return n ? [{ ...s, n }] : []; }); keep(rest); o.changed(); return got.length ? `Took: ${got.map(told).join(', ')}` : 'Your pack is full'; });
     },
   };
 }
