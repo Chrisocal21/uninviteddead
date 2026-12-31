@@ -5,6 +5,7 @@ import traced from './traced.json';
 import { trace, type Building, type TracedFile } from './traced';
 import { rowed, type Row } from './rows';
 import { OPEN_AT } from './open';
+import { TOWNS } from './places';
 import { yearsOf } from './age';
 import { withGone } from './ruin';
 import { overgrownOf, sprungUp } from './overgrown';
@@ -73,7 +74,7 @@ const LOTS = [...TOWN_LOTS.concrete, ...(CLUTTER.parking ?? [])];
 
 export const CONCRETE: Layout = {
   real: { base: '/assets/map/', version: 6, river: data.river as [number, number, number][] },
-  seed: 98237, size: 1600, floor: 0, rim: 0, base: 'meadow', unmown: true,
+  seed: 98237, size: TOWNS.concrete.size, floor: 0, rim: 0, base: 'meadow', unmown: true,
   ridges: [], areas: [], lake: { outline: [], depth: 0, level: 0 }, river: { points: [], width0: 0, width1: 0, depth: 0 },
   roads: ROADS, walks: WALKS, lots: LOTS, bridgeEnds: BRIDGES.flatMap(bridgeEnds), pads: PLOTS.map((q) => ({ points: q.p, floor: q.floor })),
   clear: [...OUTLINES, ...BRIDGES.map(under), ...LOTS],

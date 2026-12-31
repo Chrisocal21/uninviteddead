@@ -1,6 +1,7 @@
 /** What belongs to a truck, in rows for two players: where it was parked, its doors, its parts, and what is in it and on it. Whoever changes any of it, it is so for both. Pure rules. */
 import { things, thingsOf } from '../net/msg';
 import { ROOF, type Car } from '../save/save';
+import { FURTHEST } from '../world/places';
 import type { Row } from '../world/shared';
 import { FLEET } from './aboard';
 import { CELLS, restow, type Stowed } from './bed';
@@ -25,7 +26,7 @@ export const aboutCar = (key: string) => nameOf(key) !== null;
 /** What a row that came in stands for, or null if it makes no sense. */
 export function carFound(key: string, row: NonNullable<Row>): CarNews | null {
   const n = nameOf(key); if (!n) return null; const list = (v: unknown) => thingsOf(Array.isArray(v) ? v : []);
-  if (n.kind === 'car') { const [x, z, yaw, bits, wired] = row as number[]; return row.length === 5 && row.every((v) => typeof v === 'number' && Number.isFinite(v)) && Math.abs(x) <= 800 && Math.abs(z) <= 800 ? { is: 'car', rest: { x, z, yaw }, opened: Object.fromEntries(PANELS.map((p, k) => [p, !!(bits & (1 << k))])) as Opened, wired: wired === 1 } : null; }
+  if (n.kind === 'car') { const [x, z, yaw, bits, wired] = row as number[]; return row.length === 5 && row.every((v) => typeof v === 'number' && Number.isFinite(v)) && Math.abs(x) <= FURTHEST && Math.abs(z) <= FURTHEST ? { is: 'car', rest: { x, z, yaw }, opened: Object.fromEntries(PANELS.map((p, k) => [p, !!(bits & (1 << k))])) as Opened, wired: wired === 1 } : null; }
   if (n.kind === 'rig') { const parts = partsOf(Object.fromEntries(SLOTS.map((s, k) => [s, row[k]]))), roof: Car['roof'] = [], g = row[3]; if (parts.roof) for (const k of list(row[4])) tuck(roof, k, ROOF); return { is: 'rig', rig: { parts, roof, hood: parts.hood && Array.isArray(g) ? animal(g) : null } }; }
   if (n.kind === 'glove') { const box: Car['box'] = []; for (const k of list(row[0])) tuck(box, k); return { is: 'glove', box }; }
   const [what, a, b, c] = row, [load] = restow([{ ...(what === 'game' ? { game: { kind: a, size: b, buck: c === 1 } } : what === 'roll' ? { roll: true } : { box: what, stacks: a }), at: n.at }], list); return load ? { is: 'load', load: { ...load, at: n.at! } } : null;

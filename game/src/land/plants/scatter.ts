@@ -5,7 +5,7 @@ import { createNoise2D } from '../valley/generate/noise';
 import { toSegment } from '../valley/generate/places';
 import { mulberry32 } from '../util/rng';
 import type { Valley } from '../valley/valley';
-import { INSTANCE_STRIDE, TILE_SIZE, TILES, WORLD_SIZE, type Layout, type TileData } from '../valley/types';
+import { INSTANCE_STRIDE, TILE_SIZE, tileDice, tileStart, tilesOf, type Layout, type TileData } from '../valley/types';
 import { PLANT_KINDS, SPECIES, TREE_KINDS, type PlantKind, type SiteInfo } from './species';
 
 /** Tile area in hectares (0.4096). */
@@ -48,8 +48,8 @@ class Points {
 
 /** One tile's plants. Every random number comes from the tile's own generator, so a tile never depends on its neighbours. */
 export function scatterTile(valley: Valley, tx: number, tz: number, seed: number, layout: Pick<Layout, 'clear' | 'planted' | 'evergreen' | 'roads' | 'walks'> = {}): TileData {
-  const rng = mulberry32(parseInt(hash([seed, tx, tz]), 16));
-  const x0 = -WORLD_SIZE / 2 + tx * TILE_SIZE, z0 = -WORLD_SIZE / 2 + tz * TILE_SIZE;
+  const { size } = valley, rng = mulberry32(parseInt(hash([seed, tileDice(size, tx), tileDice(size, tz)]), 16));
+  const x0 = tileStart(size, tx), z0 = tileStart(size, tz);
   const bearing = new Points(), data = new Map<PlantKind, number[]>(), noise = createNoise2D(seed ^ 0x3f17);
   const near = (p: { x: number; z: number }, m: number) => p.x > x0 - m && p.x < x0 + TILE_SIZE + m && p.z > z0 - m && p.z < z0 + TILE_SIZE + m;
   const streets = [...(layout.roads ?? []), ...(layout.walks ?? []).filter((w) => !w.solid)].flatMap((r) => r.points.slice(1).map((b, i) => ({ a: r.points[i], b, half: r.half })))
@@ -138,9 +138,9 @@ export function scatterTile(valley: Valley, tx: number, tz: number, seed: number
   return { tx, tz, plants: { kind: kindOut, variant: variantOut, data: dataOut }, trunks: new Float32Array(0) };
 }
 
-/** Every tile (`TILES` x `TILES`, row-major `tz * TILES + tx`). */
+/** Every tile of the land, row by row from the north-west corner. */
 export function scatterAll(valley: Valley, layout: Pick<Layout, 'seed' | 'clear' | 'planted' | 'evergreen' | 'roads' | 'walks'>): TileData[] {
-  const out: TileData[] = [];
-  for (let tz = 0; tz < TILES; tz++) for (let tx = 0; tx < TILES; tx++) out.push(scatterTile(valley, tx, tz, layout.seed, layout));
+  const out: TileData[] = [], n = tilesOf(valley.size);
+  for (let tz = 0; tz < n; tz++) for (let tx = 0; tx < n; tx++) out.push(scatterTile(valley, tx, tz, layout.seed, layout));
   return out;
 }

@@ -2,7 +2,7 @@ import type { Vec3 } from '../util/vec';
 import { buildPolylineIndex, nearestOnPolyline } from './geom';
 import type { RiverSample } from './generate/carve';
 import { sampleHeight, type HeightGrid } from './generate/shape';
-import { TRUNK_STRIDE, WORLD_SIZE, type Biomes, type Pt, type ValleyData } from './types';
+import { TRUNK_STRIDE, type Biomes, type Pt, type ValleyData } from './types';
 
 /** What every system asks about the ground, the water and the biomes. All positions are world metres (x east, z south). */
 export interface Valley {
@@ -35,12 +35,12 @@ export interface Valley {
   inside(x: number, z: number, margin?: number): boolean;
 }
 
-/** Trunks are filed by squares this wide (m), and so many of them across. */
-const SQUARE = 5, SQUARES = Math.ceil(WORLD_SIZE / SQUARE);
+/** Trunks are filed by squares this wide (m). */
+const SQUARE = 5;
 
 /** Build the query object over generated `ValleyData`. */
 export function createValley(d: ValleyData): Valley {
-  const { size } = d, half = size / 2, grid: HeightGrid = { grid: d.grid, size, cell: size / (d.grid - 1), h: d.height };
+  const { size } = d, half = size / 2, SQUARES = Math.ceil(size / SQUARE), grid: HeightGrid = { grid: d.grid, size, cell: size / (d.grid - 1), h: d.height };
   const m = d.water.mapGrid, mapCell = size / (m - 1), { kind, level, flow } = d.water;
   const index = buildPolylineIndex(d.river.map((r) => ({ p: { x: r.x, z: r.z }, s: r.s, t: { x: r.tx, z: r.tz } })));
   // Trunks by the squares their circles touch: which tile's list, and where in it. The lists stay the tiles' own: what falls is changed there.

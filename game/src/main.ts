@@ -66,7 +66,7 @@ import type { Took } from './net/msg';
 import { found as rowFor, fuelled, nameOf as namesOf, piecesOf, restOf, simmered, tended as bedAs, type Found } from './world/placed';
 import { Same, Shared, equal, type Row, type WayNow } from './world/shared';
 import { HERE, SAVED, STORE } from './world/here';
-import { DRIVE as DRIVES, GATES, LEAVES, TOLD, TOWNS, WALK as WALKS, gateBy, type Gate, type PlaceId } from './world/places';
+import { DRIVE as DRIVES, GATES, LEAVES, TOLD, TOWNS, WALK as WALKS, gateBy, placeOf, type Gate, type PlaceId } from './world/places';
 import { FLASH, Flash } from './gun/flash';
 import { BEAM, GLARE, Torch, wideFor } from './player/torch';
 import { FreeFly } from './land/camera/freefly';
@@ -97,7 +97,6 @@ import { shapeOf, shapeText } from './life/fit';
 import { FIRST_HEAVE, heavesIn } from './life/needs';
 import { calmWater } from './land/world/textures';
 import { PLANT_KINDS } from './land/plants/species';
-import { WORLD_SIZE } from './land/valley/types';
 import { createFull } from './player/full';
 import { back, strays } from './menu/back';
 import { createSettings } from './player/settings';
@@ -602,8 +601,8 @@ async function main() {
     open: LAND.viewpoints.map((v) => ({ x: v.pos.x, z: v.pos.z, name: v.name })), roads: GATES[HERE].map((g) => ({ x: g.x, z: g.z, name: TOWNS[g.to].name })),
   }), found_ = new Set(saved ? saved.found ?? older(pois, Object.keys(saved.looked)) : []), news = new News(); let finds_ = 0;
   /** What you have uncovered of a town you do not know, for the big map and your phone. `uncovered`: goes up with every bit more. */
-  const seen_ = Object.fromEntries(Object.entries(saved?.seen ?? {}).map(([k, v]) => [k, unpacked(v)])) as Partial<Record<PlaceId, Uncovered>>; let uncovered = 1;
-  if (!KNOWN.has(HERE)) { seen_[HERE] ??= saved ? fromBefore(Object.keys(saved.looked), [saved.home, ...pois.filter((p) => found_.has(p.id))]) : newSeen(); }
+  const seen_ = Object.fromEntries(Object.entries(saved?.seen ?? {}).map(([k, v]) => [k, unpacked(v, placeOf(k))])) as Partial<Record<PlaceId, Uncovered>>; let uncovered = 1;
+  if (!KNOWN.has(HERE)) { seen_[HERE] ??= saved ? fromBefore(HERE, Object.keys(saved.looked), [saved.home, ...pois.filter((p) => found_.has(p.id))]) : newSeen(HERE); }
   const travelled = HERE !== 'concrete' || Object.keys(saved?.away ?? {}).length > 0;
   /** Named by where it is, so a save still fits when more places are added. */
   /** What the shop it stands in sold, and what it is called. */
@@ -1313,7 +1312,7 @@ async function main() {
   let chore_: Chore | null = null, home: Stood | null = saved && !saved.unslept ? saved.home : null, asleep = 0, /** Only an hour in a chair, not the night. */ hour_ = false;
   const lit = new Map<Camp, number>();
   /** Your own bedrolls, and the trees and bushes that have nothing more for now. */
-  const rolls: Roll[] = [...(saved?.rolls ?? [])], rollsDrawn = createBedrolls(() => camps.copy('bedroll'), floorAt), picked = new Map<string, number>(Object.entries(saved?.picked ?? {})), soft = undergrowth(land.tiles, worldOf(tier, ROOM !== null).shrubDensity, (kind, variant) => land.data.plantModels[kind * VARIANTS + variant].height);
+  const rolls: Roll[] = [...(saved?.rolls ?? [])], rollsDrawn = createBedrolls(() => camps.copy('bedroll'), floorAt), picked = new Map<string, number>(Object.entries(saved?.picked ?? {})), soft = undergrowth(land.data, worldOf(tier, ROOM !== null).shrubDensity, (kind, variant) => land.data.plantModels[kind * VARIANTS + variant].height);
   picked.set(PUT, 1e9);
   if (!picked.has('tool:crowbar')) { picked.set('tool:crowbar', 1e9); if (prys && saved && looked.get(called(prys))?.length === 0) looked.set(called(prys), [{ id: 'crowbar', n: 1 }]); } // a save from before there was one
   for (const it of CLUTTER.items) if (isCar(it.kind)) for (const part of CAR) if (picked.has(carKey(it, part))) town.gone(it, part);
@@ -1401,7 +1400,7 @@ async function main() {
   /** What this wood and fiber is for: the campfire first, then a bedroll, then nothing in particular. */
   const forWhat = () => (!done_.has('fire') ? (has(pack, FIRE_NEEDS) ? `. Enough for a campfire: ${keyFor('craft')}` : `. Campfire: ${soFar(pack, FIRE_NEEDS)}`) : done_.has('bedroll') || homes.size ? '' : canMake(pack) ? `. ${keyFor('make')} to make a bedroll` : `. Bedroll: ${makings(pack)}`);
   /** Rocks as they lie in the woods, and what you gather stones from: a rock you look down at, or the gravel by the water. */
-  const rocks = undergrowth(land.tiles, 1, undefined, ROCKS), gravel = (p: Pt) => `gravel:${Math.round(p.x / 3)},${Math.round(p.z / 3)}`;
+  const rocks = undergrowth(land.data, 1, undefined, ROCKS), gravel = (p: Pt) => `gravel:${Math.round(p.x / 3)},${Math.round(p.z / 3)}`;
   const stony = (): Chore | null => {
     if (player.pitch > -0.3 || !pack.room('stones')) return null; const now = land.clock.hours, key = keyFor('search'), n = pack.count('hammer') ? CHIPPED : CHIPS;
     const rock = valley.trunksNear(player.x, player.z, 1.4).find((t) => t.top < Infinity && !bareNow(t) && facing(player, t, 5) !== null && rocks.all(t.x, t.z, 0.05).length); if (rock) return { hint: `${key} to gather stones`, act: () => rubble(n, plant_(rock), 2 * GROWS) };
@@ -1413,7 +1412,7 @@ async function main() {
   /** Handfuls of berries off a bush. The bush has its fiber still. */
   const berries = createBerries((x, z, r) => soft.all(x, z, r), (key) => (picked.get(key) ?? 0) > land.clock.hours); scene.add(berries.object);
   /** Wild food: on stumps, logs and dead trees, under alders and spruces, and at the edge of still water. */
-  const hosts_ = undergrowth(land.tiles, 1, (kind, variant) => land.data.plantModels[kind * VARIANTS + variant].height, new Set(HOSTS.map((k) => PLANT_KINDS.indexOf(k)))), still_ = (x: number, z: number) => { const { mapGrid: m, kind, flow } = land.data.water, c = Math.round((x / WORLD_SIZE + 0.5) * (m - 1)) + m * Math.round((z / WORLD_SIZE + 0.5) * (m - 1)); return kind[c] === undefined ? 0 : calmWater(kind[c], Math.hypot(flow[2 * c], flow[2 * c + 1])) / 255; };
+  const hosts_ = undergrowth(land.data, 1, (kind, variant) => land.data.plantModels[kind * VARIANTS + variant].height, new Set(HOSTS.map((k) => PLANT_KINDS.indexOf(k)))), still_ = (x: number, z: number) => { const { mapGrid: m, kind, flow } = land.data.water, c = Math.round((x / land.data.size + 0.5) * (m - 1)) + m * Math.round((z / land.data.size + 0.5) * (m - 1)); return kind[c] === undefined ? 0 : calmWater(kind[c], Math.hypot(flow[2 * c], flow[2 * c + 1])) / 255; };
   const wildNear = (x: number, z: number): Growing[] => {
     const at = { x, z }, ground = (a: number, b: number) => valley.heightAt(a, b), out = cattails(at, WILD_SEEN, (a, b) => valley.waterDepthAt(a, b), still_, ground);
     for (const h of hosts_.all(x, z, WILD_SEEN)) { if (picked.has(treeKey(h))) continue; const trunk = h.kind === 'stump' || h.kind === 'log' ? 0.2 : valley.trunksNear(h.x, h.z, 0.3)[0]?.r ?? 0.2, g = growsBy({ ...h, r: trunk }, ground); if (g && valley.waterDepthAt(g.x, g.z) <= 0 && !insideAt(g.x, g.z)) out.push(g); }
@@ -2043,7 +2042,7 @@ async function main() {
     ways: (from, to) => { const s = [from, to].find((r) => waysIn.has(r as Inside)) as Inside | undefined; if (s && (s === from || !from)) return waysIn.get(s)!.map((way) => ({ way, out: s !== from, more: 0 })); return built!.siege.ways(from as Room | null, waysIn.has(to as Inside) ? null : to as Room | null); },
     props: (r) => (waysIn.has(r as Inside) ? [] : built!.siege.props(r as Room)), stairs: (a, b) => built!.stairs(a, b), raid: () => raid.on, came: (n) => raid.came(n), lost: (n) => raid.lost(n), seen: (x, y, z) => view_.intersectsSphere(body_.set(body_.center.set(x, y, z), 2.5)), dark: () => isNight(land.clock.hour), runners: () => Math.min(0.9, runners(land.clock.hour, day()) * hard().run), plenty: () => hard().finds * (raid.on ? 2 : 1), // those that come in a horde have more on them
    
-    fits: (x, z) => (isNight(land.clock.hour) || PLOTS.some((q) => Math.hypot(q.p[0].x - x, q.p[0].z - z) < 38)) && !built!.stand.covers(x, z) && route.open(Math.floor((x + 800) * 2), Math.floor((z + 800) * 2)),
+    fits: (x, z) => (isNight(land.clock.hour) || PLOTS.some((q) => Math.hypot(q.p[0].x - x, q.p[0].z - z) < 38)) && !built!.stand.covers(x, z) && route.free(x, z),
     short: () => pack.short(arms.loaded(4)),
     bitten: (from, mate) => { if (mate && together) { const i = horde.all.findIndex((k) => k.walker === from); return together.bite(i, horde.all[i].g); } if (mate) { if (friend.mind.hurt(biteFor(hard()))) say2(`${NAME} is down. Help them up`); return; } bitten(from); },
     groan: (at) => { const d = Math.hypot(at.x - player.x, at.z - player.z); if (d < 45) sounds.groan(0.55 * (1 - d / 45) ** 2); },
@@ -2379,7 +2378,7 @@ async function main() {
   const phone = createPhone($('phone'), $('lens'), {
     time: () => clockText(land.clock.hour), day, hours: () => land.clock.hours, now: () => ({ day: day(), hour: land.clock.hour, town: TOWNS[HERE].name }), left: () => charge, plugged: charger, wrote: (all) => { keepNotes(store, all); }, tick: () => sounds.click(),
     places: phonePlaces,
-    map: (c, at, picked, across) => { const mine = seen_[HERE]; if (mine && !KNOWN.has(HERE) && darkAt !== uncovered) { darkAt = uncovered; dark_ = darkOver(mine, (x, z) => valley.heightAt(x, z)); } drawMap(c, minimap.picture, at, phonePlaces(), picked, across, dark_); },
+    map: (c, at, picked, across) => { const mine = seen_[HERE]; if (mine && !KNOWN.has(HERE) && darkAt !== uncovered) { darkAt = uncovered; dark_ = darkOver(mine, (x, z) => valley.heightAt(x, z)); } drawMap(c, minimap.picture, at, phonePlaces(), picked, across, dark_); }, edge: LAND.size / 2,
     lens: (yes) => { release(); canvas.style.cursor = yes ? 'none' : ''; if (yes) { phone.tips(hands.pad ? `${padName('RT', hands.sony)} to take. ${padName('LB', hands.sony)} and ${padName('RB', hands.sony)} to zoom. ${padName('B', hands.sony)} to go back` : 'Click to take. Wheel to zoom. Right click to go back'); grab(); } else if (phone.out) freeMouse(); },
   }, album, notes);
   inHand = () => phone.out || mateMenu.on;

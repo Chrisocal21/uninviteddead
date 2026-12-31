@@ -1,11 +1,13 @@
+import { TOWNS } from '../world/places';
+
 /** The whole territory on the map: what is built, where the game could grow, and how the map is looked at. Pure rules, no page. The land files are made by `tools/map/region.py`. */
 export const REGION = { base: '/assets/map/', /** Metres from the middle of the first square; z is south. */ west: -135000, east: 115000, north: -48000, south: 78000, /** Heights across and down. */ grid: [751, 379] as const, /** Out to here the land is drawn much finer (m from the middle), and how far its picture reaches. */ near: 12000, nearPicture: 13000 };
-/** Metres across what you can walk today, and how far the land around town could go. */
-export const BUILT = 1600, NEXT = 8000;
+/** Metres across what you can walk around Concrete today, and how far that land could go. */
+export const BUILT = TOWNS.concrete.size, NEXT = 8000;
 /** `r`: how far out it reaches (m). `gate`: where the road into it is closed. `later`: further off, only an idea. */
 export type Area = { name: string; what: string; x: number; z: number; r: number; gate?: [x: number, z: number]; /** You can go there, and how. */ open?: string; later?: true };
 export const AREAS: readonly Area[] = [
-  { name: 'Around Concrete', what: 'The first to grow: the same land, 8 km across instead of 1.6.', x: 0, z: 0, r: NEXT / 2 },
+  { name: 'Around Concrete', what: `The first to grow: the same land, 8 km across instead of ${(BUILT / 1000).toFixed(1)}.`, x: 0, z: 0, r: NEXT / 2 },
   { name: 'Baker Lake', what: 'A dam, a long lake, campgrounds and fishing.', x: 6800, z: -19600, r: 9000, gate: [4000, -11000] },
   { name: 'Rockport', what: 'Old forest where the rivers meet, and eagles in winter.', x: 11000, z: 5600, r: 4500, open: 'Open. Take the highway east out of Concrete.' },
   { name: 'Marblemount', what: 'The last small town before the mountains.', x: 22600, z: 1100, r: 5000, gate: [18242, 3616] },

@@ -6,7 +6,15 @@ export type { PlantModelSet };
 
 /** Bump whenever any generator output changes; part of the cache key. */
 export const GENERATOR_VERSION = 21;
-export const WORLD_SIZE = 1600, DEFAULT_GRID = 2049, TILE_SIZE = 64, TILES = 25, LAKE_LEVEL = 0;
+export const TILE_SIZE = 64, LAKE_LEVEL = 0;
+/** Metres between two height samples. The maps of water and growth have one for every two of them. */
+export const SAMPLE = 0.78125;
+/** Height samples along each side of land this wide (m): as many as cover it, with one of the heights and one of the maps in the very middle, so that every sample stays where it is when land grows. */
+export const gridOf = (size: number) => 4 * Math.ceil(size / SAMPLE / 4) + 1;
+/** Tiles along each side of land this wide, and where one begins (m). They are counted from the north-west corner. */
+export const tilesOf = (size: number) => Math.round(size / TILE_SIZE), tileStart = (size: number, t: number) => (t - tilesOf(size) / 2) * TILE_SIZE;
+/** The number a tile's dice go by. It is counted from where the land began before it ever grew (25 tiles to a side): a tile that was there then has the same number for good, and with it every plant on it. Tiles further west and north are below 0. */
+export const tileDice = (size: number, t: number) => t - (tilesOf(size) - 25) / 2;
 export const HIGHWAY_LANE = 3.5;
 /** Floats per plant instance: x, y, z, yaw, scale, leanX, leanZ, tint, age, health. */
 export const INSTANCE_STRIDE = 10;
