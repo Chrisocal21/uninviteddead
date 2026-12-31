@@ -62,6 +62,8 @@ Then the shortcut for your own checks: a few named starts, so a test run opens r
 | Where you get hit from | Nothing shows it today. A short red mark on that side. |
 | Stuck in a wall | A button in the pause menu that puts you on the nearest free ground |
 
+**Before lunch: merge `wip/deer-bed` into the day branch** (Chris, 9:15 AM: "it needs to be a little more realistic"). The deer and boar are dead weight now: they fall, bend and lie against each other, in the truck, on the ground and when you shoot one. Built and tested by the chat, together with the day branch as it was at 9:38 (1,511 tests). It touches `animals/`, `car/bed*.ts`, `car/heap.ts` and three lines in `main.ts`. The picture for lunch is `docs/pictures/2026-12-31/0950-deer-in-the-bed.jpg` on that branch, and it takes the place of the old deer pile. Not done yet: the one on the hood rack and the one over your shoulder are still stiff, and "a deer floats through you" from FOUND.md is still open.
+
 **8. The first trader.** Last on purpose. If the day runs out, this is what waits.
 
 ## Next, not today

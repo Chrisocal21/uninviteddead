@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 09:07",
+  "updated": "2026-12-31 09:48",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -12,7 +12,8 @@
     { "day": "2026-12-31", "name": "Thursday", "about": "Find what is in the way, and fix the worst first.", "items": [
       { "name": "Look for problems, by playing the first day like somebody new", "state": "done" },
       { "name": "Your game is kept when you close it", "state": "now" },
-      { "name": "12 to 15 more houses, and shops that show the panic", "state": "next" },
+      { "name": "Fourteen more houses, and shops that show the panic", "state": "now" },
+      { "name": "Deer that lie the way they fall", "state": "now" },
       { "name": "The sawed-off has to be found", "state": "next" },
       { "name": "Boards get weak", "state": "next" },
       { "name": "The first trader, if the day is long enough", "state": "next" }
@@ -112,20 +113,35 @@
   ],
   "pictures": [
     { "file": "main-street-company", "title": "Company on Main Street", "text": "They heard the first shot.", "day": "2026-12-30" },
+    { "file": "main-street", "title": "Main Street", "text": "The tavern, the theatre and the shops. Eighteen years later.", "day": "2026-12-30" },
     { "file": "lamplight", "title": "A house of your own", "text": "Furniture you found, and lamps that burn oil.", "day": "2026-12-30" },
+    { "file": "old-bridge", "title": "The old bridge", "text": "This is where you wake up.", "day": "2026-12-30" },
     { "file": "nora", "title": "Nora", "text": "She watches your back, and she says what she thinks.", "day": "2026-12-30" },
-    { "file": "deer-pile", "title": "A good day of hunting", "text": "Three deer and a boar. A fifth does not fit.", "day": "2026-12-31" },
+    { "file": "campfire", "title": "A fire of your own", "text": "Six branches and two bits of fiber.", "day": "2026-12-30" },
+    { "file": "deer-pile", "title": "A good day of hunting", "text": "Three deer and a boar, the way they fall. New today, and not in the game yet.", "day": "2026-12-31" },
+    { "file": "kitchen", "title": "Good morning, Wes", "text": "The first house that is yours.", "day": "2026-12-30" },
     { "file": "home-at-night", "title": "Home, after dark", "text": "The door stands open. That is not a good idea.", "day": "2026-12-30" },
+    { "file": "highway", "title": "The highway", "text": "The woods are closing in.", "day": "2026-12-30" },
     { "file": "night-five", "title": "Night five", "text": "They pull the boards off one by one.", "day": "2026-12-30" },
+    { "file": "sawed-off", "title": "The sawed-off", "text": "Two shells, and everybody heard it.", "day": "2026-12-30" },
     { "file": "rain", "title": "Rain on Main Street", "text": "A first try. It is not in the game yet.", "day": "2026-12-31" },
+    { "file": "passenger", "title": "Wes rides along", "text": "He keeps his eyes on the side of the road.", "day": "2026-12-30" },
     { "file": "hunting-rifle", "title": "The hunting rifle", "text": "Four rounds, and it hits as far as you can see.", "day": "2026-12-30" },
+    { "file": "pan-potatoes", "title": "Pan potatoes", "text": "Take them off in time, or they burn.", "day": "2026-12-30" },
     { "file": "two-players", "title": "Two people, one world", "text": "What Nora sees on the left, what Wes sees on the right.", "day": "2026-12-30" },
+    { "file": "side-street", "title": "Between the houses", "text": "Nobody has parked here for a while.", "day": "2026-12-30" },
     { "file": "berry-tea", "title": "Berry tea", "text": "Berries from the woods, water from the river.", "day": "2026-12-30" },
+    { "file": "trout", "title": "Trout on a barrel", "text": "Any fire will do.", "day": "2026-12-30" },
     { "file": "doorway", "title": "Somebody left a door open", "text": "They always find the open way in.", "day": "2026-12-30" },
+    { "file": "gravel-road", "title": "A gravel road in Rockport", "text": "The next town up the valley.", "day": "2026-12-30" },
     { "file": "wes", "title": "Wes takes a break", "text": "Light a fire, and he sits down beside it.", "day": "2026-12-30" },
+    { "file": "boarded-up", "title": "Four in the morning", "text": "Two windows and a door, nailed shut.", "day": "2026-12-30" },
     { "file": "night-drive", "title": "Driving at night", "text": "Ten in the evening, with only the headlights.", "day": "2026-12-30" },
+    { "file": "valley", "title": "The valley from above", "text": "Two roads, one river, and a lot of trees.", "day": "2026-12-30" },
     { "file": "phone", "title": "The phone", "text": "Map, notes, camera and weather work. There is no service.", "day": "2026-12-30" },
-    { "file": "bakery", "title": "The bakery", "text": "Go in and see what is left.", "day": "2026-12-30" }
+    { "file": "pump-shotgun", "title": "The pump shotgun", "text": "The first one lies under a counter in town.", "day": "2026-12-30" },
+    { "file": "bakery", "title": "The bakery", "text": "Go in and see what is left.", "day": "2026-12-30" },
+    { "file": "title", "title": "They know where you live", "text": "The way in.", "day": "2026-12-30" }
   ],
   "stretches": [
     { "id": "living", "name": "Living from day to day", "part": "vanilla", "about": "Hunt and gather, find water and boil it, eat, sleep, and do it again tomorrow.", "percent": 75, "worked": "2026-12-30", "state": "next", "items": [
