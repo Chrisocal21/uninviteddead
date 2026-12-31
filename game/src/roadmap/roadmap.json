@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 13:16",
+  "updated": "2026-12-31 13:28",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -84,7 +84,8 @@
           { "name": "One old station on the radio, still telling people where to go", "state": "later" },
           { "name": "Real highways, rivers and signs, so you find your way by them", "state": "next" },
           { "name": "A town where people held out for years: the first five houses", "state": "later" },
-          { "name": "The forest from a laser scan of the real one, 18 years taller", "state": "next" }
+          { "name": "The forest from a laser scan of the real one, 18 years taller", "state": "next" },
+          { "name": "Low streets by the river that still show how high the water once was", "state": "next" }
         ]
       ] },
       { "month": "2027-03", "picture": "home-at-night", "name": "Make any place yours", "goal": "You find a place, clear it out, and live there.", "blocks": [

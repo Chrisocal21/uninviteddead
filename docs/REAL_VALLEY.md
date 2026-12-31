@@ -30,9 +30,26 @@ And three things that need no data:
 
 - **Eighteen years on top.** The data says how it was. The game says what became of it.
 - **The dam in Concrete stands** (Chris, Dec 31, 1:24 PM: what was planned for it stays). One day a turbine turns there again, and the lamps on Main Street come on ([POWER_AND_WATER.md](POWER_AND_WATER.md)). It is full to the top, because nobody has opened a gate since 2019.
-- **There was one big flood in those eighteen years** (suggested by Claude, waits for Chris's yes, so nobody builds it yet). An invented one. The low streets by the river show it: a brown line on the walls, all at the same height, a boat in a tree, cars pushed into a heap, sand on the floors. Main Street up the hill stayed dry.
+- **There was one big flood in those eighteen years.** Yes from Chris (Dec 31, 1:26 PM). An invented one. What it left behind is in the next part.
 - **Every number is there to be felt, not read.** No charts and no dates of real floods on the screen. Nobody is reminded of a real disaster.
 - **One year is picked** and mixed so that the first five days are fun: the first evening is dry, the first rain comes when you have a roof.
+
+## The line on the walls: what the flood left behind
+
+Checked against the ground in the game: with the water at **8.5 m**, 44 of the 249 buildings stood in it, most of them up to a grown-up's chest (1.5 m). Main Street is at 23 m and stayed dry. So the numbers fit without moving anything.
+
+- **One brown line, the same height everywhere.** Not the same height above the floor: a house further down has it higher up the wall. That is what makes people believe it. One number for the whole town, as with the eighteen years (`age.ts`), used by walls, fences, trees, poles and cars.
+- **Below the line:** stained and peeling, windows gone, weeds in the dried mud, sand on the floors, furniture floated into one corner. Above it, only old.
+- **In the right spots, a few big things:** a boat in a tree, cars pushed into a heap against something that held, a shed that sits across the road, driftwood on the upstream side of whatever stands.
+- **It is about ten years old in the game.** So there is moss on it, and grass has grown through the sand.
+- **Loot tells the same story:** nothing worth taking below the line, upstairs and in attics more than elsewhere. People carried it up.
+- **Nobody explains it.** No marker, no note that says what it was.
+- Clean versions stay, as for everything ([MY_GAMES.md](MY_GAMES.md)).
+- When: February, with the eighteen years, after the laptop's three lanes.
+
+## What the forest has already
+
+The woods in the game are not made up. Where there is forest, and how much of it is evergreen, was read from the aerial photo (`woods.dat`). New from the laser scan would be each single tree at its place, and its real height.
 
 ## In this order
 

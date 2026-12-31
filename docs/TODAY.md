@@ -182,6 +182,8 @@ Then the shortcut for your own checks: a few named starts, so a test run opens r
 
 Fetch the real river, the real weather and the tree tops once, as small lists ([REAL_VALLEY.md](REAL_VALLEY.md), "For whoever fetches it"). The chat's computer cannot reach those sites. Do not stop a lane for it.
 
+And **the line on the walls** in the low streets, from the one big flood ([REAL_VALLEY.md](REAL_VALLEY.md)). It belongs to the eighteen years and works like `age.ts`: one number for the whole town.
+
 ## Next, not today
 
 Chris said yes to these on the way to work. Today is full, so they come right after it, in this order. "Whatever makes sense and whatever is the most efficient."
