@@ -86,6 +86,9 @@ Rust, moss and holes come after that, through `age.ts`, together with all the ot
 
 ## River, dam and hills
 
+**The river changes the map (yes from Chris, 3:04 PM).** Late summer: the water is low and you can wade across at one place. After a week of rain that crossing is gone, and the bridges suddenly matter. It is written down as its own part at the end of this section.
+
+
 - [ ] 33. The old bridge as the white arch. **You start here**
 - [ ] 34. The ruins of the first cement plant, deep in the trees
 - [ ] 35. The cable way with its buckets
@@ -98,6 +101,24 @@ Rust, moss and holes come after that, through `age.ts`, together with all the ot
 - [ ] 42. **The substation in the hills** (Chris, 2:31 PM). The missing piece between the dam and the streetlights: the turbine alone lights nothing, the switches have to be thrown here. Once it hums, everything behind the fence is deadly, for you and for them
 - [ ] 43. The lake with its boat ramp
 - [ ] 44. The quarry, the dirt hills and the fort in them (Chris)
+
+### The river opens and closes ways (Chris, 3:04 PM: "Sure")
+
+Three states of the water, one number for the whole valley, slow enough that you see it coming over days:
+
+| Water | When | What it does to the map |
+|---|---|---|
+| **Low** | Late summer, dry weeks | A gravel bar comes out in the **Baker River**. You wade across, up to the hips, slowly, no running, no shooting. Things that lay on the bottom for years lie dry |
+| **Normal** | Most of the year | No wading. Bridges, the kayak, or the long way round |
+| **High** | After about a week of rain, mostly in the late fall | Brown, fast, loud. The low bank is gone and so is what you left there. No kayak. **Only the bridges are left,** and everybody else who has to cross is on them too, the dead as well |
+
+- **The place to wade is on the Baker River, not on the Skagit.** The Skagit is too big for it: 15,040 cubic feet a second on average, [measured over 77 years](https://wa.water.usgs.gov/data/realtime/adr/2001/data/12194000.2001.sw.pdf). On the Skagit, low water only opens a side arm to a gravel island, with something on it
+- **You start on October 25, and the rains are just beginning.** So the crossing is there in the first days, and one morning it is not. Nobody tells you. If your house is on one side and your truck on the other, that is your problem
+- **How you can tell:** a post with numbers on it at the old bridge, wet stones above the water line when it falls, a different sound at night when it rises
+- **Fair:** the water never takes your house, your chest or your truck, only what lies loose on the low bank. It rises over a day, not in a minute. If you are standing on the wrong side, a bridge is always open, only longer
+- **The dead** do not wade at high water. They get carried off, and hang in the branches downstream. That is a way to use it
+- Real numbers for the days come from the river list in [REAL_VALLEY.md](REAL_VALLEY.md). Until that is fetched, it follows our own rain
+- Comes after the bigger ground (`wip/map`) and the rain, because it needs both
 
 ## Around town
 

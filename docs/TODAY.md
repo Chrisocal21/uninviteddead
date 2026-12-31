@@ -4,6 +4,19 @@
 
 **From 11:45 AM on: Chris is home and the laptop runs again.** Everything from this morning is merged, tested (1,670 tests, build) and looked at in the game once: it is on `day/dec-31`, together with the chat's rain (switched off), the deer you carry and the crafting table. **Start with the next section.** What stands under "The rules for today" still counts, except the clock times: those were for this morning.
 
+## START HERE, laptop: what came in since your last look
+
+**Chris only ever pastes one sentence: "Fetch notes and read the top of docs/TODAY.md."** Everything new stands here, newest first. Read it, take what is not ticked yet, write in your day log which lines you have. Reading it twice does no harm.
+
+- [ ] **3:05 PM. The river opens and closes ways:** [THE_LIST.md](THE_LIST.md), end of "River, dam and hills". Not now. Only keep the banks of the Baker River free when the ground gets bigger
+- [ ] **3:03 PM. The bell** in the church on the hill, and the things your friend should not touch: number 17, and [SMALL_THINGS.md](SMALL_THINGS.md). For now only hang a bell and a rope in the tower
+- [ ] **3:02 PM. The church on the hill,** what it still needs: number 17
+- [ ] **3:00 PM. Five passes for every building,** a picture after each one: "Five passes" in [THE_LIST.md](THE_LIST.md)
+- [ ] **3:00 PM. The silos,** what they still need: number 9
+- [ ] **2:52 PM. The high school:** the part above the road goes up a little, the road and the opening under it stay: number 1
+- [ ] **2:50 PM. The trail:** what belongs in Concrete already, posters, papers on the poles, locked doors: [THE_TRAIL.md](THE_TRAIL.md), part 5. After the buildings stand
+- [ ] **2:32 PM. The state of today is live.** Merge `main` (`628049c`) into `day/dec-31` and into the lanes
+
 ## NOW (Chris, 1:49 PM): stop the green and the wear, put in the real places first
 
 **Chris:** pause the moss, the ground and all of that, "because we're gonna end up having to do it all over again if there's certain buildings that change." First what is missing in town, then the eighteen years run over all of it.
