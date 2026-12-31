@@ -6,11 +6,11 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 30, 2026, 4:33 PM
+**Last update:** Dec 30, 2026, 4:37 PM
 
 - **Step:** Done for today
-- **Doing:** Nothing new is started any more. A last look that everything is pushed
-- **Next:** The companion handing you things (step 11), in the next run
+- **Doing:** Finished. Nothing is running
+- **Next:** The companion handing you things (step 11), in the next run. Start with the handoff notes in [PHASE_TRACKER.md](PHASE_TRACKER.md)
 - **The live game:** Everything from today, also the wild food and the phone's map from the chat
 - **Stuck or broken:** Nothing
 - **Waiting on Chris:** Nothing right now
@@ -50,6 +50,7 @@ What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
 
 **Dec 30, 2026**
 
+- **4:37 PM** **That was the day.** Everything that works is on the main version and live. What is half done is on its own branch, with a line in the tracker on what is missing. One last speed run with everything in it: 86 fps on Main Street and 61 in the Deep Woods, on Medium on the strong chip, the same as before the wild food came in.
 - **4:33 PM** **Two small faults in the truck are fixed:** the needles on the dash move (speed, revs and how warm the engine is), and the road no longer shows through by your feet. The chat's wild food, recipe books and phone map came onto the main version at the same time. All 1,113 tests pass with everything together, and the live site was played once more: start, phone map, cooking and the truck, no errors. The start runs at 72 fps on Medium.
 - **4:19 PM** **A gaming laptop starts on Medium now, not on High.** The game took its chip for a desktop card. At the old bridge, the first thing a new player sees, that is 62 fps instead of 42, with nearly the same picture. A faster laptop still goes up to High by itself, and what a player picked in Settings stays.
 - **4:16 PM** **The handoff notes are written**, at the top of [PHASE_TRACKER.md](PHASE_TRACKER.md): what is new, what was left out, whether it got faster, and what to try first tonight. Before that, a last look at the live site in a clean browser: new game, pause, pack, phone, cooking, handing things to Wes, the pump, the rifle, the truck, Compatibility mode and Low all work, with no error. The new light in the woods costs nothing: 61 fps with and without it.
