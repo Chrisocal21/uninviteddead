@@ -81,10 +81,11 @@ First these, in this order, then something new. The chat works on them, two at a
 | 4 | **Drop anything, anywhere** ([PLAYTEST.md](PLAYTEST.md), number 2), and pick up what you put down, or take it apart | `wip/movable` | Half written |
 | 5 | **Ten slots you fill yourself, and a pack page with the person in it. Then clothes you can wear** ([PLAYTEST.md](PLAYTEST.md), numbers 3, 4 and 5) | | Not started. The three belong together |
 | 6 | The dead fall like people | `wip/human-falls` | Half written. Chris, Dec 31, 11:53 AM: finish it ("Yes, 100%") |
-| 7 | The old bridge as the white arch | `wip/arch-bridge` | Half written |
-| 8 | Fridges after 18 years | | Not started |
-| 9 | The truck on the lift: generator, noise, the dead come, out through the big door | `wip/truck-find` | The lift is half built, and older than everything else |
-| 10 | **The bear, more real** (Chris, 12:12 PM: "looks okay, it needs to have more realistic vibes") | | Not started. Ideas: fur that stands off the body instead of a smooth skin, the dark coat of the black bears that live there, eyes that shine back in the flashlight, breath in the cold, and weight in every step |
+| 7 | **You see yourself climb through a window** ([PLAYTEST.md](PLAYTEST.md), number 7) | | Not started |
+| 8 | The old bridge as the white arch | `wip/arch-bridge` | Half written |
+| 9 | Fridges after 18 years | | Not started |
+| 10 | The truck on the lift: generator, noise, the dead come, out through the big door | `wip/truck-find` | The lift is half built, and older than everything else |
+| 11 | **The bear, more real** (Chris, 12:12 PM: "looks okay, it needs to have more realistic vibes") | | Not started. Ideas: fur that stands off the body instead of a smooth skin, the dark coat of the black bears that live there, eyes that shine back in the flashlight, breath in the cold, and weight in every step |
 
 **On hold on purpose:** the rules for the trader with the barge (`wip/lane-2`, March 2027), and the rules for solar panels and water (`wip/power`, 2028).
 

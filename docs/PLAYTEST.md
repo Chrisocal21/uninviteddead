@@ -14,7 +14,7 @@
 | 4 | **The bar at the bottom cannot be touched.** The player: "I just put carrots on my 4, but my 5 slot's open. It doesn't really matter, I can't touch it." **Chris:** "Do 1 through 0 on your hotbar at the bottom of the screen, and have it so you can mix and match what you want, just like Dune." | True: the five slots are fixed. 1 is the pistol, 2 the shotgun or rifle, 3 the knife or axe, 4 whatever there is to eat or drink, 5 medicine. You cannot say what goes where | **On today's list**, right after the drop |
 | 5 | **You want to work with the person in the pack page.** Chris: "The biggest thing is making the tab, basically your pack menu, interactable with the character." | Today the page is a list. You cannot put a thing on the body or in the bar | Together with number 4 |
 | 6 | **"Would you quit moving?"** Said while they stood in front of the companion and one of the dead was near | Not sure yet: he may keep walking while you choose something from his menu. Has to be looked at in the game | To check |
-| 7 | **"He just morphed inside."** Somebody went through something solid | Not sure who: one of the dead or the companion, through a wall or a door. The stiff fall of the dead right after it is known and on today's list | To check |
+| 7 | **"He just morphed inside."** Chris: "You can just climb through the windows. There's no animation to climbing through windows, so that's where he said it was just morphing through the window." | In your own view there is only a small tilt of the camera, no hands and no legs. Seen from outside the body does play a move for getting over something, but it was not made for a window | **On today's list** |
 
 **What worked:** the companion's menu when you walk up to him. Chris: "It used to be a full-blown page, but it was way too much. You gotta keep it simple. I like that better." With me, behind me, protect: "That way he's not running off, and I can just do what I gotta do." It stays this small.
 
@@ -91,3 +91,12 @@
 - **Keys:** 6 to 0 have to be free. The wheel goes through the slots that have something in the hand.
 - The slots say what is in your hand. What the game does by itself today (the best knife for skinning, the right tool for a job) stays, so nobody has to switch for that.
 - With two players each has their own, and nothing has to be sent for it.
+
+## 7. Climbing through a window
+
+- **In your own view:** both hands reach for the sill, you pull yourself up, the view dips under the frame, one knee comes over, and you drop down inside. About one second, a little longer when your pack is heavy.
+- What was in your hands is put away and comes back. You cannot shoot while you climb, and a hit throws you back out.
+- Glass that is still in the frame: you knock it out with the elbow first, or you cut your hands. Gloves help once they can be worn.
+- **From outside,** for your friend and the companion: hands on the sill, leg over, down. Never through the wall next to it, and never through glass that is still whole.
+- **The dead do it badly:** they hang over the sill, fall in head first and get up. That second is your chance.
+- No new sound for it until Chris has picked one.
