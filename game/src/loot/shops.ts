@@ -20,8 +20,9 @@ export const SOLD: Partial<Record<PlanName, Goods>> = {
   feed: { luck: 0.85, own: 0.95, of: { ...SEEDS, fertilizer: 9, gloves: 1.5, boots: 0.8, burlap: 1.2, nails: 1 } },
   florist: { luck: 0.7, own: 0.85, of: { tomatoSeed: 2, lettuceSeed: 2.5, strawberrySeed: 3, fertilizer: 3, gloves: 2, fiber: 2 } },
   hardware: { luck: 0.75, own: 0.9, of: { nails: 7, plank: 2.5, scrap: 2.5, parts: 2, hammer: 1.2, screwdriver: 1.2, wrench: 0.8, crowbar: 0.5, gloves: 1.4, steelWool: 1.4, whetstone: 0.8 } },
-  workshop: { luck: 0.7, own: 0.85, of: { nails: 4, scrap: 4, parts: 4, wrench: 1.2, screwdriver: 1.2, gascan: 1, gloves: 1.2, steelWool: 1 } },
-  auto: { luck: 0.75, own: 0.9, of: { parts: 6, scrap: 4, gascan: 2, gas: 0.7, wrench: 1.4, screwdriver: 1.4, bullbar: 0.8, hoodrack: 0.9, roofrack: 0.7, rambar: 0.4, rubberSleeve: 0.8, gloves: 1 } },
+  workshop: { luck: 0.7, own: 0.85, of: { nails: 4, scrap: 4, parts: 4, wrench: 1.2, screwdriver: 1.2, gloves: 1.2, steelWool: 1 } },
+  fire: { luck: 0.75, own: 0.95, of: { bandage: 5, kit: 1.6, boots: 2.5, jacket: 2.5, gloves: 3, water: 3, crowbar: 0.6, wrench: 0.8, cloth: 1.5, soda: 1.5, crackers: 1.5 } },
+  auto: { luck: 0.75, own: 0.9, of: { parts: 6, scrap: 4, wrench: 1.4, screwdriver: 1.4, bullbar: 0.8, hoodrack: 0.9, roofrack: 0.7, rambar: 0.4, rubberSleeve: 0.8, gloves: 1 } },
   sports: { luck: 0.7, own: 0.9, of: { rounds: 4, shells: 4, riflerounds: 1.6, rod: 1.6, hunting: 1.6, jerky: 2.5, jacket: 1.5, boots: 1.4, cap: 1.4, bat: 1, bedroll: 0.8, shellCard: 0.7, buttPad: 0.7, whetstone: 0.8, fishline: 2.5 } },
   drugs: { luck: 0.75, own: 0.85, of: { bandage: 6, pills: 6, kit: 1.4, candy: 2, soda: 2, water: 1.5 } }, clinic: { luck: 0.75, own: 0.95, of: { bandage: 6, pills: 5, kit: 2, cloth: 1.2 } },
   grocery: { luck: 0.7, own: 0.9, of: { beans: 6, crackers: 4, jerky: 3, candy: 3, water: 4, soda: 3, onion: 0.8, potato: 1, fishline: 1.5 } }, store: { luck: 0.65, own: 0.75, of: { beans: 4, crackers: 4, candy: 3, jerky: 2, water: 3.5, soda: 3, beer: 1.5 } },
@@ -34,7 +35,7 @@ export const SOLD: Partial<Record<PlanName, Goods>> = {
 /** By what stood on the shelf: that wins over the shop, so a rack of seed packets has seeds and the paint is paint. */
 const STOCKED: Partial<Record<Stock, Of>> = {
   seed: SEEDS, pots: { ...SEEDS, fertilizer: 4, gloves: 2 }, hardware: { nails: 8, parts: 2, scrap: 2, screwdriver: 1, hammer: 0.8, steelWool: 1.4, whetstone: 0.7 }, paint: { greenPaint: 3, whitePaint: 3, steelWool: 2, scrap: 1.5, cloth: 1.5 },
-  auto: { parts: 5, scrap: 2, gascan: 1.4, gas: 0.3, rubberSleeve: 0.8, wrench: 0.7, gloves: 1 }, house: { cloth: 4, steelWool: 3, water: 1, bandage: 0.6 }, food: { crackers: 5, beans: 3, candy: 2, jerky: 2 }, tins: { beans: 1 }, drinks: { water: 4, soda: 5, beer: 1.5 },
+  auto: { parts: 5, scrap: 2, rubberSleeve: 0.8, wrench: 0.7, gloves: 1 }, house: { cloth: 4, steelWool: 3, water: 1, bandage: 0.6 }, food: { crackers: 5, beans: 3, candy: 2, jerky: 2 }, tins: { beans: 1 }, drinks: { water: 4, soda: 5, beer: 1.5 },
   pets: { burlap: 3, jerky: 1.5, cloth: 1 }, drug: { bandage: 6, pills: 6, kit: 1 }, shoes: { boots: 5, cloth: 1.5 }, ammo: { rounds: 4, shells: 4, riflerounds: 2 }, spirits: { beer: 5, bottle: 1.5 }, bread: { crackers: 1 }, mags: { candy: 2, gunLight: 0.3 }, tackle: { fishline: 6, rod: 0.8, gloves: 0.4, cap: 0.4 },
 };
 /** What you can look through when it had something for sale on it, and how often there is anything left on the clothes racks. */
@@ -59,4 +60,4 @@ export function pileOf(id: ItemId, few?: Goods['few']): readonly [number, number
 export const bare = (b: { what?: string; fit?: Fit; stock?: Stock }): string => (b.what === 'shelf' || (b.fit && b.stock) ? 'Only empty boxes left' : 'Nothing in here');
 /** What it is called on the screen: "Search the seed packets". */
 const CALLED: Partial<Record<Stock, string>> = { seed: 'the seed packets', pots: 'the garden shelves', hardware: 'the hardware', paint: 'the paint', auto: 'the car parts', house: 'the soap and paper', food: 'the food shelves', tins: 'the cans', drinks: 'the drinks', pets: 'the pet food', drug: 'the medicine', shoes: 'the shoes', ammo: 'the ammo case', spirits: 'the bottles', bread: 'the bread racks', mags: 'the magazines', tackle: 'the fishing gear' };
-export const shelfName = (b: Pick<Block, 'fit' | 'stock' | 'spot'>): string | undefined => (b.fit === 'clothes' ? 'the clothes racks' : b.spot === 'shelf' && b.stock ? CALLED[b.stock] : undefined);
+export const shelfName = (b: Pick<Block, 'fit' | 'stock' | 'spot'>): string | undefined => (b.fit === 'clothes' ? 'the clothes racks' : b.fit === 'boxwall' && b.spot === 'dresser' ? 'the lockers' : b.spot === 'shelf' && b.stock ? CALLED[b.stock] : undefined);

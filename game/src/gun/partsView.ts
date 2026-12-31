@@ -8,7 +8,7 @@ import { HELD_IDS, isGun, type HeldId, type MeleeId } from './rules';
 export { loosePart };
 
 /** Where a blade's own model hangs: the palm on it (as in `blades.ts`). */
-const PALM: Record<MeleeId, [number, number]> = { hunting: [0.055, 0.025], stone: [0.06, 0.053], hatchet: [0.13, 0.073] };
+const PALM: Record<MeleeId, [number, number]> = { hunting: [0.055, 0.025], stone: [0.06, 0.053], hatchet: [0.13, 0.073], fireaxe: [0.44, 0.15] };
 function modelOf(o: THREE.Object3D, id: MeleeId): THREE.Object3D | undefined { let found: THREE.Object3D | undefined; o.traverse((m) => { if (!found && Math.abs(m.position.z + PALM[id][1]) < 1e-5 && m.position.y >= PALM[id][0] - 1e-5) found = m; }); return found; }
 
 /** Which finish is which coat, and what it goes over. */

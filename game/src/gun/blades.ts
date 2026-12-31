@@ -12,6 +12,7 @@ const FIT: Record<MeleeId, { file: string; at: [number, number]; slope: number; 
   hunting: { file: 'hunting_knife', at: [0.055, 0.025], slope: 0, tip: -0.45, half: [0.011, 0.018], edge: [0.125, 0.02] },
   stone: { file: 'stone_knife', at: [0.06, 0.053], slope: 0.17, tip: -0.45, half: [0.017, 0.019], edge: [0.13, 0.053] },
   hatchet: { file: 'hatchet', at: [0.13, 0.073], slope: -0.216, tip: -0.2, half: [0.016, 0.026], edge: [0.28, 0.073] },
+  fireaxe: { file: 'fire_axe', at: [0.44, 0.15], slope: 0, tip: -0.2, half: [0.0145, 0.02], edge: [0.42, 0.13] },
 };
 /** `careful`: the same blade held square across the fingers, for slow work such as cutting up an animal. */
 export type Blade = { object: THREE.Group; hold: Hold; careful?: { object: THREE.Group; hold: Hold }; /** Where the left hand goes, for what is swung with both. */ left?: Hold; /** Both hands on a fishing rod that lies where the handle is: from underneath, thumbs along it. */ rod?: { right: Hold; left: Hold } };
@@ -31,6 +32,7 @@ export async function loadBlades(): Promise<Record<MeleeId, Blade>> {
     const socketOn = (o: THREE.Object3D, name: string) => ({ grip: KNIFE_GRIP, socket: handSocket(o, name, 'right', [f.half[0], 0, 0.004], [0.3, 0, -1], [0, 1, 0], ...f.half) }), careful = { object, hold: socketOn(held, `${id} handle`) }, ahead = { object, hold: { grip: KNIFE_GRIP, socket: handSocket(held, `${id} handle, slantwise`, 'right', [f.half[0], 0, 0.004], [0.3, SLANT, -1], [0, 1, 0], ...f.half) } };
     const under = (hand: 'right' | 'left', y: number, turn: number) => { const a = turn * (hand === 'right' ? 1 : -1), k = hand === 'right' ? 1 : -1; return { grip: KNIFE_GRIP, socket: handSocket(object, `rod, ${hand}`, hand, [k * Math.cos(a) * 0.014, y, -k * Math.sin(a) * 0.014], [-Math.sin(a), 0, -Math.cos(a)], [0, 1, 0], 0.014) }; };
     if (id === 'hatchet') return [id, { ...ahead, rod: { right: under('right', 0, 1.9), left: under('left', -0.13, 1.9) }, left: { grip: KNIFE_GRIP, socket: handSocket(held, 'hatchet handle, left', 'left', [-f.half[0], -0.092, 0.012], [-0.3, 0, -1], [0, 1, 0], ...f.half) } }] as const;
+    if (id === 'fireaxe') return [id, { ...ahead, left: { grip: KNIFE_GRIP, socket: handSocket(held, 'fire axe handle, left', 'left', [-f.half[0], -0.24, 0.008], [-0.3, 0, -1], [0, 1, 0], ...f.half) } }] as const;
     // to fight, the handle lies slantwise across the palm, so the blade runs on ahead of the forearm and the wrist stays straight
     return [id, { ...ahead, careful }] as const;
   }))) as Record<MeleeId, Blade>;

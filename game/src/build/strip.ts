@@ -11,7 +11,7 @@ import { wordFor, type Stuff } from './stuff';
 
 export type Tool = 'hammer' | 'wrench' | 'screwdriver' | 'blade' | 'hands';
 /** What in the pack does for each, the best first. */
-export const DOES: Record<Tool, readonly ItemId[]> = { hammer: ['crowbar', 'hammer', 'hatchet'], wrench: ['wrench'], screwdriver: ['screwdriver', 'wrench'], blade: ['knife', 'hunting', 'stone', 'hatchet'], hands: [] };
+export const DOES: Record<Tool, readonly ItemId[]> = { hammer: ['crowbar', 'hammer', 'hatchet', 'fireaxe'], wrench: ['wrench'], screwdriver: ['screwdriver', 'wrench'], blade: ['knife', 'hunting', 'stone', 'hatchet', 'fireaxe'], hands: [] };
 export const NEEDS: Record<Tool, string> = { hammer: 'a hammer or a crowbar', wrench: 'a wrench', screwdriver: 'a screwdriver', blade: 'a knife', hands: 'nothing' };
 /** Which one you would use for it, null when you have none, and nothing when it takes none. */
 export const toolFor = (t: Tool, count: (id: ItemId) => number): ItemId | null | undefined => (t === 'hands' ? undefined : DOES[t].find((id) => count(id) > 0) ?? null);

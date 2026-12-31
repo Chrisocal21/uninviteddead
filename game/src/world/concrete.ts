@@ -41,6 +41,10 @@ const SHOP_SIDE = PLOTS[SHOP_AT].sides.reduce((best, s, i, all) => (s.a.z + s.c.
 
 PLOTS[SHOP_AT].front = SHOP_SIDE; PLOTS[SHOP_AT].door = PLOTS[SHOP_AT].sides[SHOP_SIDE].L / 2;
 
+/** The volunteer fire station: higher than the house it was taken for, flat on top, and its door beside the two for the engines. */
+const FIRE = plotAt(PLOTS, -11, 71);
+{ const q = PLOTS[FIRE]; Object.assign(q, { storey: 4.35, floors: 1, top: q.floor + 4.35, roof: 'flat', door: 4.3 }); }
+
 /** Every building you can go into: its plot, and how it is laid out. */
 export const OPEN: Open[] = OPEN_AT.map(({ x, z, plan }) => ({ plot: plotAt(PLOTS, x, z), plan }));
 
@@ -77,5 +81,5 @@ PLOTS.forEach((q, i) => {
 const SHOPS: Fixed = [{ x: -69, z: 122, trade: 'market' }, { x: 88, z: 121, trade: 'clinic' }, { x: 74, z: 210, trade: 'cafe' }, { x: -36, z: -138, trade: 'saws' },
   { x: -37, z: 170, trade: 'hardware' }, { x: -25, z: 170, trade: 'sports' }, { x: -16, z: 166, trade: 'bakery' }, { x: -8, z: 170, trade: 'barber' }, { x: 1, z: 170, trade: 'theatre' }, { x: 9, z: 170, trade: 'drugs' }, { x: 17, z: 170, trade: 'tavern' },
   { x: 24, z: 170, trade: 'shoes' }, { x: 32, z: 170, trade: 'thrift' }, { x: 40, z: 164, trade: 'bank' }, { x: 48, z: 164, trade: 'books' }, { x: 59, z: 168, trade: 'grocery' }, { x: 74, z: 168, trade: 'auto' },
-  { x: -45, z: 131, trade: 'photo' }, { x: -35, z: 120, trade: 'feed' }, { x: -23.5, z: 125, trade: 'laundry' }, { x: -16, z: 125, trade: 'florist' }, { x: -8, z: 125, trade: 'antiques' }, { x: 50, z: 120, trade: 'hall' }];
+  { x: -45, z: 131, trade: 'photo' }, { x: -35, z: 120, trade: 'feed' }, { x: -23.5, z: 125, trade: 'laundry' }, { x: -16, z: 125, trade: 'florist' }, { x: -8, z: 125, trade: 'antiques' }, { x: 50, z: 120, trade: 'hall' }, { x: -11, z: 71, trade: 'fire' }];
 export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: tradesOf(PLOTS, SHOPS, 1909), clutter: CLUTTER, kit: KIT };

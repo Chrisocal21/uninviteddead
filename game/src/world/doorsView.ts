@@ -14,7 +14,7 @@ const WIDE = 1.62, TIME = 0.32;
 const FRONT: Record<PlanName, [Look, boolean]> = {
   house: [look('door', 0.95), false], store: [look('boards', 0.24, 0.36, 0.28), true], diner: [look('steel', 0.62, 0.6, 0.56, 0.5), true], clinic: [look('steel', 0.7, 0.72, 0.7, 0.5), true], workshop: [look('planks', 0.7, 0.62, 0.52), false],
   hardware: [look('boards', 0.42, 0.15, 0.11), true], sports: [look('panel', 1.1), true], bakery: [look('boards', 0.66, 0.6, 0.46), true], barber: [look('boards', 0.16, 0.24, 0.34), true], theatre: [look('panel', 0.75), true], drugs: [look('boards', 0.26, 0.4, 0.36), true], tavern: [look('panel', 0.7), false], shoes: [look('boards', 0.5, 0.45, 0.36), true],
-  thrift: [look('boards', 0.36, 0.42, 0.4), true], bank: [look('panel', 0.9), true], books: [look('boards', 0.2, 0.3, 0.24), true], grocery: [look('steel', 0.6, 0.6, 0.57, 0.45), true], auto: [look('steel', 0.5, 0.52, 0.52, 0.5), true], feed: [look('planks', 1.1, 0.95, 0.8), false], laundry: [look('steel', 0.62, 0.62, 0.58, 0.45), true], florist: [look('boards', 0.62, 0.68, 0.56), true],
+  thrift: [look('boards', 0.36, 0.42, 0.4), true], bank: [look('panel', 0.9), true], books: [look('boards', 0.2, 0.3, 0.24), true], grocery: [look('steel', 0.6, 0.6, 0.57, 0.45), true], auto: [look('steel', 0.5, 0.52, 0.52, 0.5), true], feed: [look('planks', 1.1, 0.95, 0.8), false], laundry: [look('steel', 0.62, 0.62, 0.58, 0.45), true], florist: [look('boards', 0.62, 0.68, 0.56), true], fire: [look('paint', 0.5, 0.09, 0.06), true],
 };
 /** And the one at the back. */
 const REAR = look('steel', 0.42, 0.43, 0.4, 0.6);

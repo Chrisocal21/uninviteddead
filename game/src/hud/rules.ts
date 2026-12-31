@@ -1,5 +1,5 @@
 /** What the HUD shows, worked out from what is really so. Pure rules, no page. */
-import { MELEE_IDS, isGun, type GunId, type HeldId } from '../gun/rules';
+import { MELEE_IDS, isGun, type GunId, type HeldId, type MeleeId } from '../gun/rules';
 import { sleepy } from '../life/needs';
 import { STRIPS } from '../life/wound';
 import { ITEMS, eaten, item, type ItemId, type Pack } from '../loot/loot';
@@ -26,8 +26,8 @@ export type Slot = { what: HeldId | ItemId | null; name: string; /** How many, w
 /** What you call a gun: in its place on screen, on the Weapons tab and in the list of keys. */
 export const GUN_NAMES: Record<GunId, string> = { pistol: 'Pistol', shotgun: 'Sawed-off', pump: 'Pump shotgun', rifle: 'Hunting rifle' };
 /** The five places at the bottom: pistol, long gun (the one its key brings up), blade, something to eat or drink, something for a wound. */
-export function hotbar(pack: Pack, s: { held: HeldId; /** Which of your long guns. */ shotgun?: GunId; food: number; water: number; health: number; /** A bad one (`life/wound.ts`). */ wound?: boolean; using: ItemId | null }): Slot[] {
-  const blades = MELEE_IDS.filter((id) => pack.count(id) > 0), blade = isGun(s.held) ? blades[0] ?? null : s.held;
+export function hotbar(pack: Pack, s: { held: HeldId; /** Which of your long guns. */ shotgun?: GunId; /** Which of your blades. */ blade?: MeleeId | null; food: number; water: number; health: number; /** A bad one (`life/wound.ts`). */ wound?: boolean; using: ItemId | null }): Slot[] {
+  const blades = MELEE_IDS.filter((id) => pack.count(id) > 0), blade = isGun(s.held) ? s.blade ?? blades[0] ?? null : s.held;
   const carried = (id: ItemId | null, on: boolean): Slot => ({ what: id, name: id ? ITEMS[id].name : '', n: id ? pack.count(id) : null, on });
   const busy = s.using, food = busy && eaten(busy) ? busy : snack(pack, s), medic = busy && !eaten(busy) ? busy : dose(pack, s.health, s.wound);
   return [

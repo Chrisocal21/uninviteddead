@@ -62,7 +62,7 @@ const WORDS: Record<string, readonly [string, string]> = {
   'The Campground': ['the campground', 'at the campground'], 'Old Forest': ['the old forest', 'in the old forest'], 'The Bridge': ['the bridge', 'by the bridge'], 'The Highway': ['the highway', 'on the highway'], home: ['our place', 'at our place'],
 };
 /** What people call each kind of building. */
-export const SHOP_WORDS: Record<PlanName, string> = { store: 'store', house: 'house', diner: 'diner', clinic: 'clinic', workshop: 'workshop', hardware: 'hardware store', sports: 'sports store', bakery: 'bakery', barber: 'barber shop', theatre: 'theater', drugs: 'drugstore', tavern: 'tavern', shoes: 'shoe store', thrift: 'thrift store', bank: 'bank', books: 'bookstore', grocery: 'grocery store', auto: 'auto shop', feed: 'feed store', laundry: 'laundromat', florist: 'flower shop' };
+export const SHOP_WORDS: Record<PlanName, string> = { store: 'store', house: 'house', diner: 'diner', clinic: 'clinic', workshop: 'workshop', hardware: 'hardware store', sports: 'sports store', bakery: 'bakery', barber: 'barber shop', theatre: 'theater', drugs: 'drugstore', tavern: 'tavern', shoes: 'shoe store', thrift: 'thrift store', bank: 'bank', books: 'bookstore', grocery: 'grocery store', auto: 'auto shop', feed: 'feed store', laundry: 'laundromat', florist: 'flower shop', fire: 'fire station' };
 export const isNamed = (at: string) => at in WORDS;
 export const placed = (at: string) => WORDS[at]?.[0] ?? at, where = (at: string) => WORDS[at]?.[1] ?? `in ${at}`;
 /** How long it took, the way you would say it. */

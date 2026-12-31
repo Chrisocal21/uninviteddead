@@ -2,7 +2,7 @@
 import type { Pt } from '../land/valley/types';
 
 /** How many times you hit one this thick (m) before it goes, how much wood is in it, and how often you hit its stump to be rid of that. */
-export const chops = (r: number) => Math.round(Math.min(20, Math.max(5, 4 + r * 20)));
+export const chops = (r: number, axe: 'hatchet' | 'fireaxe' = 'hatchet') => Math.round(Math.min(20, Math.max(5, 4 + r * 20)) * (axe === 'fireaxe' ? 0.65 : 1));
 export const logsIn = (r: number, high: number) => Math.round(Math.min(10, Math.max(1, high * r * 0.6)));
 export const STUMP = 3, /** How high it is (m). */ STUB = 0.45;
 /** How long it takes to come down (s). */

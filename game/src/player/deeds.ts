@@ -100,7 +100,7 @@ export function blowsAt(k: number, times = 3): { n: number; k: number } { const 
 
 /** What the hand does for what it says you can do. The first that fits counts. */
 const WORDS: [RegExp, Deed, ItemId?][] = [
-  [/^fill .*bottles? (at the tap|from the tank)/, 'fill', 'bottle'], [/^fill (a bottle|your bottle|\d+ bottles)/, 'dip', 'bottle'], [/^fill your can/, 'fill', 'gascan'], [/^drink\b/, 'sip'], [/^pour/, 'pour', 'gas'], [/^pull the cord/, 'cord'], [/^put a branch on/, 'put', 'branch'],
+  [/^fill .*bottles? (at the tap|from the tank)/, 'fill', 'bottle'], [/^fill (a bottle|your bottle|\d+ bottles)/, 'dip', 'bottle'], [/^fill your can/, 'fill', 'gascan'], [/^drink\b/, 'sip'], [/^pour/, 'pour', 'gas'], [/^hook a tank/, 'put', 'propaneTank'], [/^unhook/, 'take', 'propaneTank'], [/^pull the cord/, 'cord'], [/^put a branch on/, 'put', 'branch'],
   [/^gather branches/, 'yank'], [/^pull plant fiber/, 'yank'], [/^pick berries/, 'pluck'], [/^cut it up/, 'chop'], [/^help/, 'help'], [/^water\b/, 'pour', 'water'], [/^plant\b/, 'sow'], [/^pick the/, 'yank'],
   [/^open the door/, 'push'], [/^shut the door/, 'pull'], [/^(turn|unlock|lock|fit|loosen|tighten)\b/, 'turn'], [/^flush|^switch|^talk|^ask|^sleep|^save|^get in|^cast|^change|^tell/, 'press'], [/^(lift the lid|look in the tank|open the hood|raise)/, 'lift'], [/^(put the lid|shut the hood|push|shut)/, 'push'],
   [/^(open|pull|swing|drop)/, 'pull'], [/^(put|lay|set|give|hang)/, 'put'], [/^(take|pick|lift|grab|roll)/, 'take'],

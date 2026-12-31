@@ -195,6 +195,13 @@ def board(i, ground, lines, ink, shade=None, round_=8, chips=.5, rim=True):
     return worn(write(a, lines, ink, seed), wood, seam, seed, chips)
 
 
+def wide(i, k, ground, lines, ink, shade):
+    """A board `k` times as wide as it is high, painted at that shape and then squeezed into its square. The game draws it wide again."""
+    W, seed = int(CELL * k), 900 + i * 13; wood, seam = wooden(W, CELL, seed, 2); a = over(np.ones((CELL, W, 3), np.float32) * hexed(ground), frame(W, CELL, 14, 6, 6, seed), ink)
+    m = letters(W, CELL, [(t, f, s * CELL, W / 2, y * CELL, w * W, gap) for t, f, s, y, w, gap in lines], seed); a = over(a, np.maximum.reduce([np.roll(np.roll(m, j, 0), -j, 1) for j in range(1, 6)]), shade); a = over(a, m, ink)
+    out = worn(a, wood, seam, seed, .35); return np.asarray(Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).resize((CELL, CELL), Image.LANCZOS)).astype(np.float32) / 255
+
+
 def scene(seed, sky, far, near_, water):
     """A picture somebody hung on a wall: hills, trees and a lake, in a few flat brush strokes."""
     r = np.random.default_rng(seed); yy, xx = np.mgrid[0:CELL, 0:CELL] / CELL; a = (hexed(sky) * (1 - yy[..., None] * .5) + hexed('#f0dcb0') * yy[..., None] * .5)
@@ -215,7 +222,7 @@ BOARDS = [
     ('rx_blade', lambda: board(3, '#e8e1ce', [('Rx', 'AbrilFatface-Regular', .5, .47, .8, 0), ('DRUGS', 'Graduate-Regular', .12, .82, .7, .08)], '#1f4a45', '#b4ac8c')),
     ('tools_blade', lambda: board(4, '#d9a033', [('TOOLS', 'AlfaSlabOne-Regular', .24, .4, .86, .01), ('KEYS CUT', 'BebasNeue-Regular', .16, .68, .7, .06)], '#2a1d12', '#f0cd7e')),
     ('books_blade', lambda: board(5, '#33413a', [('BOOKS', 'AbrilFatface-Regular', .24, .5, .84, .02)], '#e6d8b0', '#141b17')),
-    ('hotel_blade', lambda: board(6, '#ece4d0', [('ROOMS', 'VastShadow-Regular', .17, .42, .86, .01), ('BY THE WEEK', 'BebasNeue-Regular', .13, .66, .78, .08)], '#5b2b22')),
+    ('fire_hall', lambda: wide(6, 2.42, '#8f1f15', [('VOLUNTEER', 'Graduate-Regular', .25, .27, .62, .07), ('FIRE HALL', 'AlfaSlabOne-Regular', .43, .66, .88, .02)], '#ece2c6', '#3f0b06')),
     ('ice', lambda: board(7, '#dfe8e8', [('ICE', 'Chango-Regular', .44, .5, .84, .02)], '#2a5d86', '#a9c1cc')),
     ('closed', lambda: board(8, '#a8362a', [('SORRY', 'OleoScript-Bold', .2, .28, .7, 0), ('CLOSED', 'BowlbyOneSC-Regular', .22, .6, .84, .01)], '#f1e8d2', None, 26, .3)),
     ('open', lambda: board(9, '#efe6cf', [('COME IN', 'OleoScript-Bold', .2, .3, .74, 0), ('OPEN', 'BowlbyOneSC-Regular', .3, .62, .84, .01)], '#2c5b3b', None, 26, .3)),

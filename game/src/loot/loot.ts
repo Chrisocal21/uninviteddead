@@ -45,6 +45,7 @@ export const ITEMS = {
   cordWrap: { name: 'Cord wrap', kind: 'mod', lb: 0.1 }, wristLoop: { name: 'Wrist loop', kind: 'mod', lb: 0.1 }, longHandle: { name: 'Longer handle', kind: 'mod', lb: 1 }, whetstone: { name: 'Whetstone', kind: 'mod', lb: 0.5 }, backWeight: { name: 'Weighted back', kind: 'mod', lb: 0.7 },
   gunBlue: { name: 'Gun blue', kind: 'mod' }, steelWool: { name: 'Steel wool', kind: 'mod', lb: 0.1 }, greenPaint: { name: 'Green paint', kind: 'mod', lb: 0.6 }, whitePaint: { name: 'White paint', kind: 'mod', lb: 0.6 }, burlap: { name: 'Burlap strips', kind: 'mod' }, rustWater: { name: 'Rust water', kind: 'mod', lb: 0.4 },
   fishline: { name: 'Fishing line', kind: 'makings', lb: 0.1 },
+  fireaxe: { name: 'Fire axe', kind: 'melee', lb: 6 }, propaneTank: { name: 'Propane tank', kind: 'gear', lb: 28 },
 } as const satisfies Record<string, Item>;
 export type ItemId = keyof typeof ITEMS;
 export const ITEM_IDS = Object.keys(ITEMS) as ItemId[];
@@ -108,7 +109,7 @@ export const GUNS_IN: Partial<Record<Spot, number>> = { bed: 0.03, trunk: 0.02 }
 /** The chance of a second thing, for one that has a first. */
 const SECOND = 0.12, /** and in a shop. */ MORE = 0.3;
 /** How likely one is against the others of its kind, if not the same. */
-const RARE: Partial<Record<ItemId, number>> = { riflerounds: 0.3, kit: 0.2, scrap: 0.6, cloth: 0.5, parts: 0.4 };
+const RARE: Partial<Record<ItemId, number>> = { riflerounds: 0.3, kit: 0.2, scrap: 0.6, cloth: 0.5, parts: 0.4, /** Only on the wall of the fire station. */ fireaxe: 0 };
 
 const draw = <T>(from: [T, number][], rnd: () => number): T => { let r = rnd() * from.reduce((s, [, w]) => s + w, 0); for (const [v, w] of from) if ((r -= w) < 0) return v; return from[from.length - 1][0]; };
 /** Decides what each one carries, and remembers the last few finds so the same thing does not keep turning up. */

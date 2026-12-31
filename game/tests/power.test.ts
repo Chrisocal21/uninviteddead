@@ -9,10 +9,10 @@ import { restore } from '../src/save/save';
 const dry = (): Generator => ({ x: 1, y: 2, z: 3, yaw: 0, left: 0, on: false, held: false });
 describe('the generator', () => {
   it('needs gas, and starts by the third pull at the latest', () => {
-    const g = dry(); expect(pull(g, 1, () => 0)).toBe('dry'); expect(pour(g)).toBe(true); expect(pull(g, 1, () => 0.99)).toBe('cough'); expect(pull(g, 2, () => 0.99)).toBe('cough'); expect(g.on).toBe(false); expect(pull(g, 3, () => 0.99)).toBe('runs'); expect(g.on).toBe(true);
+    const g = dry(); expect(pull(g, 1, () => 0)).toBe('dry'); expect(pour(g, 'gas')).toBe(true); expect(pull(g, 1, () => 0.99)).toBe('cough'); expect(pull(g, 2, () => 0.99)).toBe('cough'); expect(g.on).toBe(false); expect(pull(g, 3, () => 0.99)).toBe('runs'); expect(g.on).toBe(true);
   });
   it('holds two cans and burns them', () => {
-    const g = dry(); pour(g); pour(g); expect(g.left).toBe(TANK); expect(canPour(g)).toBe(false); expect(pour(g)).toBe(false); expect(burn(g, 3)).toBe(false); expect(g.left).toBe(TANK); // off
+    const g = dry(); pour(g, 'gas'); pour(g, 'gas'); expect(g.left).toBe(TANK); expect(canPour(g, 'gas')).toBe(false); expect(pour(g, 'gas')).toBe(false); expect(burn(g, 3)).toBe(false); expect(g.left).toBe(TANK); // off
     g.on = true; expect(burn(g, CAN)).toBe(false); expect(burn(g, CAN)).toBe(true); expect(g.on).toBe(false); expect(burn(g, 1)).toBe(false);
   });
   it('is kept in a save, and a save without one or with a broken one still loads', () => {

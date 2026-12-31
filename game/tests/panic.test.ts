@@ -36,7 +36,7 @@ describe('fishing line', () => {
   it('hangs in the sporting goods store and the grocery store, and nowhere else', () => {
     expect(p('sports')).toBeGreaterThan(0.6); expect(p('grocery')).toBeGreaterThan(0.35); expect(Object.entries(SOLD).filter(([, g]) => 'fishline' in g.of).map(([k]) => k).sort()).toEqual(['grocery', 'sports']);
   });
-  it('is a new thing at the end of the list, with a place in the hand', () => { expect(ITEM_IDS.at(-1)).toBe('fishline'); expect(ITEMS.fishline.name).toBe('Fishing line'); expect(ANCHORS.fishline).toBeTruthy(); });
+  it('is a new thing at the end of the list, with a place in the hand', () => { expect(ITEM_IDS.indexOf('fishline')).toBe(ITEM_IDS.indexOf('rustWater') + 1); expect(ITEMS.fishline.name).toBe('Fishing line'); expect(ANCHORS.fishline).toBeTruthy(); });
   const pack = (...all: Stack[]) => { const q = new Pack(); for (const s of all) q.add(s); return q; };
   const wood: Stack[] = [{ id: 'branch', n: 2 }, { id: 'nails', n: 1 }];
   it('does for a rod what four plant fiber do', () => {
