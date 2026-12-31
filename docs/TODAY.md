@@ -13,6 +13,26 @@
 - Take a picture of every piece in the game, and keep [DAY_LOG.md](DAY_LOG.md) current **on the branch**.
 - From [NIGHT_IDEAS.md](NIGHT_IDEAS.md) only what is named here is approved. The rest still waits.
 
+## Faster (Chris, 9:18 AM: "speed line everything", with several agents at once)
+
+**For the Claude on the laptop. This changes how you work from here on, not what gets done.** Finish the step you are in. Then split what is left into lanes, one agent for each, **three at most**.
+
+| Lane | What | Mostly in |
+|---|---|---|
+| 1 | The fire station, the fire axe, the generator on propane. Then the sawed-off that has to be found | `world/`, `life/power*`, `loot/` |
+| 2 | Boards get weak. Then the first trader | `life/`, `save/`, new files |
+| 3 | [FOUND.md](FOUND.md), worst first, and the polish table below: the words on the screen, the knife, the campfire, the start | `hud/`, `menu/`, `camp/` |
+| The chat | Rain without long streaks, the deer your friend sees floating (number 2 in FOUND.md), the deer on the hood and over your shoulder, the page at `/roadmap`. Leave these alone | `weather/`, `animals/`, `car/`, `roadmap/` |
+
+- Each lane has its own copy (`git worktree`) and its own branch, `wip/lane-1` to `wip/lane-3`, from `day/dec-31`. Nobody works in somebody else's copy.
+- **You are the one who merges**, one lane at a time, whenever a piece is finished. All tests, the type check and the build after every merge. When one fails, that piece goes back to its lane, and the day branch stays good.
+- `main.ts` is where they will run into each other. Small hooks there, everything else in files of its own.
+- **One game open at a time on this laptop**, for all lanes together. Whoever needs it waits. That is what slows down and what makes the frame rates wrong.
+- Everything else stays: nothing on `main`, old saves load, a picture of every piece, stop at 1:15 PM with the short list. A piece that is half done at 1:00 PM stays on its lane.
+- Fewer lanes if the usage limit or the memory gets short. One finished piece is worth more than three half ones.
+
+**Already in the day branch, from the chat:** the deer and boar are dead weight now. They fall, bend and lie against each other, in the truck, on the ground and when you shoot one. Tested together with everything up to 9:38 AM (1,511 tests). The picture for lunch is `docs/pictures/2026-12-31/0950-deer-in-the-bed.jpg`, and it takes the place of the old deer pile.
+
 ## In this order
 
 **1. Put last night's work together, and test it.** Start `day/dec-31` from `wip/deer-pile`: the cooking, the two tables, the lock on the build menu, the gun and the hands, the deer pile, the deer over your shoulder and rabbits on your pack. Merge `main` and `wip/evening` into it (Escape as back, Tab, M, full screen that comes back, fewer empty drawers on Hard).
@@ -38,7 +58,7 @@ Then the shortcut for your own checks: a few named starts, so a test run opens r
   - Fishing line is a new thing to find, at the sporting goods store and the grocery store. It does for a rod what the 4 plant fibers do now.
   - No sewing kit yet. Clothes do not wear out, so there is nothing to sew.
   - Kitchens in homes stay as they are, and so does the help when you are starving. Check with a test that a new player still finds enough to eat on the first two days.
-- The volunteer fire station, with a fire axe and the generator in it. The generator runs on propane, and tanks come from backyards. It is not in the workshop any more. Old saves keep the one they have, and it keeps running. The truck stays on gas until Chris decides.
+- The volunteer fire station, with a fire axe and the generator in it. The generator runs on propane, and tanks come from backyards. It is not in the workshop any more. Old saves keep the one they have, and it keeps running. The truck keeps its gas today. It will run on ethanol made from corn, later ([NIGHT_IDEAS.md](NIGHT_IDEAS.md)).
 
 **5. The sawed-off is not in your hands at the start.** You find shells first, then the gun: under the bar in the tavern. The four shells at the start go too. Whoever has it in an old save keeps it.
 
@@ -58,7 +78,7 @@ Then the shortcut for your own checks: a few named starts, so a test run opens r
 | Sort button on your own pack page | Sorting is there in chests and with your companion, by kind, name, amount and weight |
 | Take everything | Is there for chests. Look at bodies, bags and cars. |
 | How wide you see | Cannot be changed today. A slider in Settings. Mouse speed is there already. |
-| Your own keys | Cannot be changed today |
+| Your own keys | They can be changed already, under Settings, keyboard and controller. Only check that it is easy to find and that every key is in the list |
 | Where you get hit from | Nothing shows it today. A short red mark on that side. |
 | Stuck in a wall | A button in the pause menu that puts you on the nearest free ground |
 
@@ -68,7 +88,7 @@ Then the shortcut for your own checks: a few named starts, so a test run opens r
 
 Chris said yes to these on the way to work. Today is full, so they come right after it, in this order. "Whatever makes sense and whatever is the most efficient."
 
-1. **Try things out:** the part of the mod menu where Chris listens, looks and picks ([TRY_OUT.md](TRY_OUT.md)). It comes before the rain, so he picks the rain in it.
+1. **Try things out** (the chat builds this now, on the branch `wip/try-out`, with the first rain in it): the part of the mod menu where Chris listens, looks and picks ([TRY_OUT.md](TRY_OUT.md)). It comes before the rain, so he picks the rain in it.
 2. **Rain**, with free parts that exist already ([WEATHER.md](WEATHER.md)). It does not rain in the game yet, and three things wait for it: boards that weaken faster, the barrel, and wet clothes. So it is built once, as one thing the others ask: is it raining, how hard, and am I under a roof. The same for two players.
 3. **The blue rain barrel** under a downspout ([POWER_AND_WATER.md](POWER_AND_WATER.md)). It needs no power, so it does not wait for the rest of that file.
 4. **Look at a can before you eat it** ([NIGHT_IDEAS.md](NIGHT_IDEAS.md)). Small, and it waits for nothing, so it can go in anywhere there is a gap.

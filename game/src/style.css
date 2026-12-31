@@ -9,7 +9,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night)
 @keyframes place { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
 #hurt { position: fixed; inset: 0; opacity: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 35%, #5a0d0acc 100%); transition: opacity 0.25s; }
 #dot { position: fixed; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: var(--cream); box-shadow: 0 0 3px #000; opacity: 0.8; pointer-events: none; }
-#dot.gone { opacity: 0; }
+#dot.gone { opacity: 0; } #dot i { transition: opacity 0.15s; } #dot.alone i { opacity: 0; }
 /* how far you are with something that takes a moment */
 #work { position: fixed; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: conic-gradient(var(--cream) calc(var(--k, 0) * 1turn), rgb(14 13 11 / 0.5) 0); mask: radial-gradient(closest-side, transparent 80%, #000 83%); pointer-events: none; }
 #work[hidden] { display: none; }

@@ -22,11 +22,11 @@ export type Decor = {
   /** A picture, a notice or a sign on a wall, this wide and high, a little crooked. */ pic?: Pic; w?: number; h?: number; tilt?: number;
 };
 /** What a shelf was filled with. */
-export type Stock = 'food' | 'tins' | 'drinks' | 'house' | 'pets' | 'drug' | 'hardware' | 'paint' | 'auto' | 'seed' | 'shoes' | 'books' | 'video' | 'ammo' | 'spirits' | 'mags' | 'bread' | 'boxes' | 'odds' | 'pots';
+export type Stock = 'food' | 'tins' | 'drinks' | 'house' | 'pets' | 'drug' | 'hardware' | 'paint' | 'auto' | 'seed' | 'shoes' | 'books' | 'video' | 'ammo' | 'spirits' | 'mags' | 'bread' | 'boxes' | 'odds' | 'pots' | 'tackle';
 /** What stood on wooden shelves; everything else was on steel ones. */
 export const WOODEN: readonly Stock[] = ['books', 'spirits', 'bread', 'pots', 'mags', 'shoes', 'odds', 'boxes'];
 /** Made in code (`fittings.ts`). */
-export type Fit = 'gondola' | 'rack' | 'case' | 'panelled' | 'bar' | 'backbar' | 'cooler' | 'clothes' | 'seats' | 'pool' | 'washers' | 'dryers' | 'grilles' | 'boxwall' | 'vaultdoor' | 'pegs' | 'tirerack' | 'lift' | 'basins' | 'pallet' | 'spinner' | 'drawers' | 'checkout' | 'popcorn' | 'ticket' | 'oven' | 'stage' | 'produce' | 'tiers' | 'lumber' | 'hay' | 'kegs' | 'jukebox' | 'steelbench' | 'sink' | 'compressor' | 'freezer' | 'racks' | 'post' | 'guns' | 'boiler';
+export type Fit = 'gondola' | 'rack' | 'case' | 'panelled' | 'bar' | 'backbar' | 'cooler' | 'clothes' | 'seats' | 'pool' | 'washers' | 'dryers' | 'grilles' | 'boxwall' | 'vaultdoor' | 'pegs' | 'tirerack' | 'lift' | 'basins' | 'pallet' | 'spinner' | 'drawers' | 'checkout' | 'popcorn' | 'ticket' | 'oven' | 'stage' | 'produce' | 'tiers' | 'lumber' | 'hay' | 'kegs' | 'jukebox' | 'steelbench' | 'sink' | 'compressor' | 'freezer' | 'racks' | 'post' | 'guns' | 'boiler' | 'carton' | 'cart';
 
 /** An inside wall: along the front at depth `at`, or into the building at `x` = `at`. */
 export type Row = { along: 'x' | 'd'; at: number; from: number; to: number; holes: Hole[] };

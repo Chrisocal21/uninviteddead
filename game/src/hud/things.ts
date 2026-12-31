@@ -1,8 +1,10 @@
 /** What you can carry, as things to look at: the game's own models, and plain shapes built here for what has no model. For the small pictures, and for your hands. */
-import { Box3, BoxGeometry, BufferAttribute, BufferGeometry as Geometry, CapsuleGeometry, Color, CylinderGeometry, Group, LatheGeometry, Mesh, MeshStandardNodeMaterial, SphereGeometry, TorusGeometry, Vector2, Vector3, type BufferGeometry, type MeshStandardMaterial, type Object3D } from 'three/webgpu';
+import { Box3, BoxGeometry, BufferAttribute, BufferGeometry as Geometry, CapsuleGeometry, Color, CylinderGeometry, Group, LatheGeometry, Mesh, MeshStandardNodeMaterial, SkinnedMesh, SphereGeometry, TorusGeometry, Vector2, Vector3, type BufferGeometry, type MeshStandardMaterial, type Object3D } from 'three/webgpu';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { PartId } from '../car/parts';
+import { cut } from '../camp/broth';
+import { flatbread, onStick, patty } from '../camp/patty';
 import { partMesh } from '../car/partsView';
 import { loosePart } from '../gun/partsView';
 import { MOD_IDS, type ModId } from '../gun/parts';
@@ -41,11 +43,20 @@ const ear = (burnt: number) => {
 export const BROTH = {
   stew: { wet: '#7a4a26', bits: [[5, '#6b3f26', 0.13], [4, '#c4702e', 0.09], [4, '#c9a866', 0.1], [4, '#7f8f45', 0.07]] }, chowder: { wet: '#d8c7a0', bits: [[5, '#dcc9a4', 0.1, 0.55], [5, '#c9a866', 0.09, 0.6], [10, '#d9a93a', 0.045], [5, '#8d9a56', 0.035]] },
   chili: { wet: '#7a2a18', bits: [[12, '#4f2318', 0.075], [6, '#5f3622', 0.1], [4, '#a5382a', 0.09]] }, beanSoup: { wet: '#a06a3c', bits: [[13, '#7a4526', 0.07], [4, '#c4702e', 0.09]] },
+  hunterStew: { wet: '#5e3319', bits: [[7, '#5a2f1e', 0.13, 0.9], [4, '#c9682a', 0.1], [4, '#cdb377', 0.11], [5, '#5d7434', 0.045]] }, mushroomSoup: { wet: '#a07a48', bits: [[8, '#d9c6a0', 0.1, 0.5], [4, '#d8c083', 0.09], [6, '#6f7f45', 0.035]] }, tomatoSoup: { wet: '#a8321c', bits: [[6, '#c24a2c', 0.08, 0.6], [6, '#e8d9b4', 0.045, 0.5], [5, '#5d7434', 0.04, 0.4]] },
   nettleSoup: { wet: '#5a7038', bits: [[5, '#d8c78a', 0.09, 0.8], [9, '#33552a', 0.06, 0.5], [4, '#7f9a4c', 0.05]] },
   berryTea: { wet: '#5c1f30', bits: [[4, '#4a3f78', 0.06], [3, '#a8322d', 0.055]] }, cobbler: { wet: '#4a1f3c', bits: [[9, '#c99a58', 0.15, 0.45], [6, '#4a3f78', 0.06]] },
 } as const satisfies Record<string, { wet: string; bits: readonly Lump[] }>;
 /** A wooden bowl with this in it. */
 const bowl = (id: keyof typeof BROTH) => () => { const { wet, bits } = BROTH[id]; return group(piece(new LatheGeometry([[0, -0.34], [0.26, -0.34], [0.28, -0.3], [0.44, -0.14], [0.53, 0.08], [0.5, 0.09], [0.42, -0.1], [0.24, -0.26], [0, -0.27]].map(([x, y]) => new Vector2(x, y)), 34), '#8a6238', 0, 0, 0, 0.7), piece(tube(0.47, 0.44, 0.03), wet, 0, 0.015, 0, 0.35), ...lumps(0.4, 0.03, bits)); };
+/** Ground meat: a heap of soft strands, red with white fat in them. */
+const mince = () => { const strand = (i: number, r: number, y: number) => { const a = i * 2.39996, g = new TorusGeometry(0.09 + 0.06 * ((i * 7) % 5) / 5, 0.021, 5, 9, 2 + ((i * 3) % 4) * 0.45); return g.rotateX(PI / 2 + 0.5 * Math.sin(i * 1.3)).rotateY(a * 1.9).translate(r * Math.cos(a), y, r * Math.sin(a)); }, heap = (from: number) => mergeGeometries(Array.from({ length: 84 }, (_, i) => i).filter((i) => i % 3 === from).map((i) => { const t = i / 84, y = -0.22 + 0.44 * t; return strand(i, 0.42 * Math.sqrt(1 - t) * (0.55 + 0.45 * ((i * 5) % 7) / 7), y); }))!; return group(piece(ball(0.36).scale(1.1, 0.72, 1.1), '#8a2c2c', 0, -0.13, 0, 0.6), piece(heap(0), '#9c3231', 0, 0, 0, 0.42), piece(heap(1), '#b34a43', 0, 0, 0, 0.42), piece(heap(2), '#cf8d7d', 0, 0, 0, 0.42)); };
+/** Cut small on a board: `n` of them, their color and that of the fat or the skin on some, and how big. */
+const diced = (n: number, color: string, other: string, size: number, flat = 0.85) => { const some = (from: number) => mergeGeometries(Array.from({ length: n }, (_, i) => i).filter((i) => (i % 4 === 3 ? 1 : 0) === from).map((i) => { const a = i * 2.39996, r = 0.42 * Math.sqrt((i + 0.5) / n); return cut(size * (0.85 + 0.3 * ((i * 7) % 5) / 5), i * 1.7, flat).rotateY(i * 1.9).rotateX(0.25 * Math.sin(i * 2.2)).translate(r * Math.cos(a), size * flat * (i % 3 === 1 ? 1.25 : 0) - 0.12, r * Math.sin(a)); }))!; return group(piece(some(0), color, 0, 0, 0, 0.42), piece(some(1), other, 0, 0, 0, 0.42)); };
+/** Two skewers side by side. */
+const sticks = (done: number) => { const o = group(...[-1, 1].map((s) => { const { mesh } = onStick(done, 0, s + 1); mesh.position.z = s * 0.017; mesh.rotation.y = s * 0.06; return mesh; })); o.scale.setScalar(5.4); return group(o); };
+/** Patties, as many as this, on top of each other. */
+const stack = (n: number, done: number, char = 0) => { const o = group(...Array.from({ length: n }, (_, i) => { const { mesh } = patty(done, char, i); mesh.position.set(0.004 * Math.sin(i * 4), i * 0.022, 0.005 * Math.cos(i * 3)); mesh.rotation.y = i * 0.9; return mesh; })); o.scale.setScalar(9); return group(o); };
 /** A tin plate with this on it. */
 const plate = (...food: Object3D[]) => group(piece(new LatheGeometry([[0, -0.1], [0.36, -0.1], [0.44, -0.06], [0.58, -0.02], [0.58, -0.005], [0.43, -0.045], [0.35, -0.08], [0, -0.08]].map(([x, y]) => new Vector2(x, y)), 36), '#9da1a3', 0, 0, 0, 0.4, 0.3), ...food);
 /** Fish and crackers, pressed flat and fried brown. */
@@ -85,11 +96,18 @@ const BUILT = {
   nettle: () => group(...[-0.22, 0.02, 0.24].flatMap((x, k) => [turned(piece(tube(0.022, 0.032, 1.5), '#6a7f45', x, 0, k * 0.08), 0, 0, -x * 0.5), ...Array.from({ length: 8 }, (_, i) => { const s = i % 2 ? 1 : -1, y = -0.45 + Math.floor(i / 2) * 0.33, long = 0.34 - i * 0.022, m = piece(new CapsuleGeometry(0.075, long, 3, 8).scale(1, 1, 0.16).translate(0, long / 2, 0), i > 5 ? '#6f9a4e' : '#3f6b35', x + x * 0.45 * y, y, k * 0.08, 0.85); m.rotation.set(Math.floor(i / 2) % 2 ? 0.5 * s : 0, Math.floor(i / 2) % 2 ? PI / 2 : 0, -s * 1.15); return m; })])),
   cattail: () => group(...[[-0.2, 0.1], [0.05, -0.06], [0.24, 0.12]].flatMap(([x, z], i) => [turned(piece(new CapsuleGeometry(0.1, 0.85, 6, 14), '#ddd0a8', x, -0.15, z, 0.8), 0, 0, 0.12 * (i - 1)), piece(new CapsuleGeometry(0.075, 0.2, 5, 12), '#8fa05a', x - 0.05 * (i - 1), 0.46, z, 0.8), ...[0, 1, 2].map((k) => turned(piece(tube(0.012, 0.006, 0.26), '#a08a5c', x + 0.02 * k, -0.6, z + 0.03 * (k - 1), 0.9), 0.3 * (k - 1), 0, 0.3 * (k - 1)))])),
   fertilizer: () => group(piece(slab(0.86, 1.2, 0.3), '#cfc6a6', 0, -0.05, 0, 0.8), piece(slab(0.8, 0.12, 0.2), '#b8ae8c', 0, 0.6, 0, 0.85), piece(slab(0.87, 0.34, 0.31), '#4f7a3a', 0, 0.1, 0, 0.75), piece(slab(0.5, 0.06, 0.315), '#e6dfc4', 0, 0.12, 0, 0.75), ...leaves(5, 0.2, '#3f6b30', -0.42).map((m) => { m.position.z = 0.17; return m; })),
+  fishline: () => group(turned(group(piece(tube(0.5, 0.5, 0.06), '#1d1e20', 0, -0.2, 0, 0.45), piece(tube(0.4, 0.4, 0.36), '#7fae6a', 0, 0, 0, 0.3), ...[-0.12, -0.06, 0, 0.06, 0.12].map((y) => piece(new TorusGeometry(0.401, 0.008, 5, 30).rotateX(PI / 2), '#a9cf94', 0, y, 0, 0.3)), piece(tube(0.5, 0.5, 0.06), '#1d1e20', 0, 0.2, 0, 0.45), piece(tube(0.3, 0.3, 0.064), '#d9cfae', 0, 0.2, 0, 0.8), piece(tube(0.09, 0.09, 0.07), '#0c0c0d', 0, 0.2, 0, 0.6), turned(piece(tube(0.008, 0.008, 0.34), '#a9cf94', 0.44, -0.02, 0.16, 0.3), 0.5, 0, 0.35)), 0.75, 0, 0.22)),
   bait: () => group(piece(new SphereGeometry(0.55, 18, 12).scale(1.25, 0.42, 0.9), '#7a2f26', 0, -0.1, 0, 0.5), piece(new SphereGeometry(0.4, 16, 10).scale(1.2, 0.35, 0.8), '#94433a', 0.1, 0.05, 0.05, 0.45), piece(slab(0.5, 0.12, 0.2), '#d8c3a5', -0.45, -0.05, 0.1, 0.6), ...lumps(0.42, 0.12, [[9, '#c81f1a', 0.07]], 3)),
   mushrooms: () => plate(...lumps(0.34, -0.05, [[8, '#c9a878', 0.12, 0.5], [6, '#9a7348', 0.11, 0.5], [7, '#e6d6ac', 0.055, 0.6], [4, '#7d8c4a', 0.03]])),
   cattailCakes: () => plate(cake(-0.2, 0.08), cake(0.21, 0.02), cake(0.02, -0.17, 0.04), ...lumps(0.1, 0.12, [[4, '#7d8c4a', 0.03]], 2)),
   venison: () => plate(...[-0.22, 0, 0.22].map((x, i) => turned(piece(new SphereGeometry(0.22, 18, 10).scale(0.8, 0.28, 1.15), i % 2 ? '#6b3524' : '#5b2b1e', x, 0.02 + i * 0.02, 0.02, 0.6), 0.1, 0.3, 0.18)), ...[-0.2, 0.02, 0.2].map((x, i) => piece(new SphereGeometry(0.15, 16, 8).scale(0.8, 0.12, 1.1), '#8e1f22', x, 0.09 + i * 0.02, 0.04, 0.2)), ...lumps(0.3, 0.12, [[7, '#c43a24', 0.045]], 5)),
   plankFish: () => group(piece(slab(1.35, 0.09, 0.62), '#8a5a32', 0, -0.12, 0, 0.85), ...[-0.2, 0, 0.2].map((z) => piece(slab(1.36, 0.004, 0.012), '#5a371d', 0, -0.073, z, 0.9)), piece(new SphereGeometry(0.42, 22, 12).scale(1.25, 0.26, 0.5), '#d9764a', 0, -0.02, 0, 0.45), ...[-0.3, -0.12, 0.06, 0.24].map((x) => turned(piece(slab(0.012, 0.02, 0.34), '#b4532e', x, 0.085 - Math.abs(x) * 0.06, 0, 0.5), 0, 0.35, 0)), ...lumps(0.26, 0.09, [[6, '#4f6b35', 0.022]], 4)),
+  flour: () => group(piece(new LatheGeometry([[0, -0.3], [0.3, -0.3], [0.45, -0.1], [0.5, 0.1], [0.47, 0.11], [0.4, -0.06], [0, -0.2]].map(([x, y]) => new Vector2(x, y)), 30), '#8a6238', 0, 0, 0, 0.75), piece(ball(0.44).scale(1, 0.42, 1), '#e8dfc8', 0, 0.02, 0, 1), piece(ball(0.2).scale(1, 0.5, 1), '#efe8d6', 0.08, 0.15, 0.04, 1)),
+  dough: () => { const o = flatbread(0, 0, 0).mesh; o.scale.multiplyScalar(7); return group(o); }, bread: () => { const a = flatbread(1, 0, 0).mesh, b = flatbread(1, 0, 1).mesh; a.scale.multiplyScalar(7); b.scale.multiplyScalar(7); b.position.set(0.05, 0.12, -0.03); b.rotation.y = 1.1; return group(a, b); },
+  skewer: () => sticks(0), skewers: () => sticks(1), redSkewers: () => sticks(0.5),
+  burger: () => { const low = flatbread(1, 0, 0).mesh, meat = patty(1, 0, 1).mesh, high = flatbread(1, 0, 1).mesh; for (const m of [low, meat, high]) m.scale.multiplyScalar(6.2); low.scale.multiplyScalar(0.86); high.scale.multiplyScalar(0.86); meat.position.y = 0.1; high.position.y = 0.31; high.rotation.set(0.05, 1.2, -0.06); return group(low, meat, high, ...lumps(0.34, 0.27, [[16, '#ece2cb', 0.05, 0.5], [9, '#5d7434', 0.055, 0.3]], 4)); },
+  hunterStew: bowl('hunterStew'), mushroomSoup: bowl('mushroomSoup'), tomatoSoup: bowl('tomatoSoup'),
+  cubes: () => diced(9, '#9c3231', '#d9a698', 0.17), chopped: () => diced(15, '#ece2cb', '#d9c7a0', 0.12, 0.45), ground: mince, patty: () => stack(2, 0), patties: () => stack(2, 1), pink: () => stack(1, 0.5), rub: () => group(piece(new LatheGeometry([[0, -0.3], [0.22, -0.3], [0.42, -0.12], [0.5, 0.08], [0.47, 0.09], [0.39, -0.08], [0, -0.2]].map(([x, y]) => new Vector2(x, y)), 30), '#77736b', 0, 0, 0, 0.9), piece(ball(0.4).scale(1, 0.3, 1), '#4c6230', 0, -0.03, 0, 0.95), ...lumps(0.36, 0.06, [[22, '#3a5427', 0.05, 0.4], [16, '#6f8447', 0.042, 0.4], [14, '#d9cfa8', 0.038, 0.5]], 3)),
   hash: () => plate(...lumps(0.33, -0.05, [[9, '#c99b45', 0.1, 0.8], [8, '#5f3622', 0.1, 0.8], [6, '#d8c08a', 0.055]]), ...lumps(0.16, 0.05, [[4, '#d3a64e', 0.09, 0.8], [3, '#6b3f26', 0.09, 0.8]], 4)), fishCakes: () => plate(cake(-0.2, 0.06), cake(0.2, 0.1), cake(0, -0.16, 0.05)),
   potatoes: () => plate(...[0, 1, 2, 3, 4].map((i) => { const a = i * 1.26 + 0.3, m = group(piece(new SphereGeometry(0.17, 16, 8, 0, PI * 2, 0, PI / 2).scale(1.3, 0.75, 0.95).rotateX(PI), '#8a5f30', 0, 0, 0, 0.85), piece(tube(0.165, 0.165, 0.012).scale(1.3, 1, 0.95), '#d8a245', 0, 0.004, 0, 0.7), piece(tube(0.12, 0.12, 0.012).scale(1.2, 1, 0.8), '#a8692a', 0.02, 0.008, 0.01, 0.8)); m.position.set(i ? 0.25 * Math.cos(a) : 0, i ? 0.03 : 0.09, i ? 0.25 * Math.sin(a) : 0); m.rotation.set(0.2 * Math.sin(a), -a, 0.15); return m; })),
   roastCorn: () => ear(2),
@@ -115,12 +133,22 @@ const BUILT = {
 } satisfies Partial<Record<ItemId, () => Object3D>>;
 export const FILES = { raw: 'food/meat', branch: 'items/sticks', log: 'items/logs', fiber: 'items/fiber', bedroll: 'props/bedroll', jerky: 'food/jerky', carrot: 'food/carrot', potato: 'food/potato', cooked: 'food/steak', fish: 'food/trout', generator: 'props/generator', gas: 'items/fuel_can', gascan: 'items/fuel_can', grilled: 'food/pike', water: 'items/water_bottle', bandage: 'items/bandage_cloth', kit: 'items/medkit', plank: 'props/planks', nails: 'props/nuts_and_bolts', hammer: 'props/hammer' } satisfies Partial<Record<ItemId, string>>;
 /** Anything you can carry that has no picture stops the build here. */
-const NONE: Record<Exclude<ItemId, HeldId | ModId | keyof typeof BUILT | keyof typeof FILES>, never> = {}; void NONE;
+const NONE: Record<Exclude<ItemId, 'hare' | HeldId | ModId | keyof typeof BUILT | keyof typeof FILES>, never> = {}; void NONE;
 
 export type Things = Map<ItemId, Object3D>;
+/** An animal from the woods that does not move any more: its skin set where its bones are, hanging by its hind feet. */
+function hanging(scene: Object3D): Object3D {
+  const out = new Group(), v = new Vector3(); scene.updateMatrixWorld(true);
+  scene.traverse((o) => {
+    if (!(o instanceof SkinnedMesh)) return; o.skeleton.update(); const g = o.geometry.clone(), at = g.getAttribute('position'), pos = new Float32Array(at.count * 3);
+    for (let i = 0; i < at.count; i++) { o.getVertexPosition(i, v); v.applyMatrix4(o.matrixWorld).toArray(pos, i * 3); }
+    for (const n of ['skinIndex', 'skinWeight']) g.deleteAttribute(n); g.setAttribute('position', new BufferAttribute(pos, 3)); g.computeVertexNormals(); const m = new Mesh(g, o.material); m.castShadow = m.receiveShadow = true; out.add(m);
+  });
+  const turned = group(out); out.rotation.x = Math.PI / 2; return turned;
+}
 export async function loadThings(): Promise<Things> {
-  const loader = new GLTFLoader();
-  return new Map<ItemId, Object3D>([...Object.entries(BUILT).map(([id, make]) => [id as ItemId, make()] as [ItemId, Object3D]), ...MOD_IDS.map((id) => [id, loosePart(id)] as [ItemId, Object3D]), ...await Promise.all(Object.entries(FILES).map(async ([id, f]) => [id as ItemId, (await loader.loadAsync(`${import.meta.env.BASE_URL}assets/${f}.glb`)).scene] as [ItemId, Object3D]))]);
+  const loader = new GLTFLoader(), hare = hanging((await loader.loadAsync(`${import.meta.env.BASE_URL}assets/animals/rabbit.glb`)).scene);
+  return new Map<ItemId, Object3D>([['hare', hare] as [ItemId, Object3D], ...Object.entries(BUILT).map(([id, make]) => [id as ItemId, make()] as [ItemId, Object3D]), ...MOD_IDS.map((id) => [id, loosePart(id)] as [ItemId, Object3D]), ...await Promise.all(Object.entries(FILES).map(async ([id, f]) => [id as ItemId, (await loader.loadAsync(`${import.meta.env.BASE_URL}assets/${f}.glb`)).scene] as [ItemId, Object3D]))]);
 }
 
 /** Lying down, one across the other, true to size (m). */

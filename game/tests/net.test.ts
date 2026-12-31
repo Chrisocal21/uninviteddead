@@ -55,6 +55,10 @@ describe('a room for two', () => {
     expect(giveWay({ x: 0, z: 0 }, { x: 1, z: 0 }, 0, 0.02)).toBeNull();
     for (const from of [{ x: 0, z: 0 }, { x: 0.3, z: 0.2 }]) { let a: { x: number; z: number } = { ...from }, b = { x: 0, z: 0 }, most = 0; for (let i = 0; i < 60; i++) { const p = giveWay(a, b, 1.57, 1 / 60) ?? a, q = giveWay(b, a, -1.57, 1 / 60) ?? b; most = Math.max(most, Math.hypot(p.x - a.x, p.z - a.z)); a = p; b = q; } expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(ROOMY - 0.01); expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeLessThan(ROOMY + 0.12); expect(most).toBeLessThan(0.06); }
   });
+  it('tells what somebody does at a prep table, and how much of it', () => {
+    const say = (more: object) => (read(JSON.stringify({ ...JSON.parse(write(told('aaaa', 1, me(), null))), more })) as Extract<Msg, { t: 'me' }>).more, sent = JSON.parse(write(told('aaaa', 1, me(), null, false, null, { prep: { id: 'grind', n: 3 } }))).more;
+    expect(say(sent)).toEqual({ prep: { id: 'grind', n: 3 } }); for (const prep of [[99, 1], [0], ['cut', 1], [0, 0], [0, 1.5], [0, 5000], 'x', null]) expect(say({ prep }), JSON.stringify(prep)).toEqual({});
+  });
   it('does not play with an older version of the game', () => { const a = new Room('aaaa', 1); expect(a.hear(JSON.stringify({ t: 'hi', v: 99, id: 'bbbb', born: 2, who: 'him', hours: null, ask: true }), 0)).toEqual(['older']); expect(a.peer).toBeNull(); });
 });
 describe('the pretend player', () => {

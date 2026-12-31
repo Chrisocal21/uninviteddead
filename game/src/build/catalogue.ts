@@ -46,7 +46,7 @@ export function createCatalogue(root: HTMLElement, o: { now(): CatalogueNow; pic
     const first = lines(c).find(([s, n]) => now.have[s] < n); if (first) make('p', side, `${wordFor(first[0], 2).replace(/^./, (q) => q.toUpperCase())}: ${WHERE[first[0]].replace(/^./, (q) => q.toLowerCase())}.`, 'where');
   };
   /** What it does, in a few words. */
-  const does = (id: FurnId) => { const { holds, does: d, cosy, tops } = furn(id); return [holds ? `Holds ${holds} things` : '', d && d !== 'seat' ? { bed: 'Sleep here and save', stove: 'Cook here, and keep warm', clock: 'Tells you the time' }[d] : '', tops ? 'Small things stand on it' : '', cosy ? `Comfort: ${COMFORTS[cosy]}` : ''].filter(Boolean); };
+  const does = (id: FurnId) => { const { holds, does: d, cosy, tops } = furn(id); return [holds ? `Holds ${holds} things` : '', d && d !== 'seat' ? { bed: 'Sleep here and save', stove: 'Cook here, and keep warm', clock: 'Tells you the time', prep: 'Grind, crush and mix food here', craft: 'Make things here' }[d] : '', tops ? 'Small things stand on it' : '', cosy ? `Comfort: ${COMFORTS[cosy]}` : ''].filter(Boolean); };
   const tellThing = (id: FurnId, now: CatalogueNow) => {
     const side = root.querySelector<HTMLElement>('aside'); if (!side) return; side.replaceChildren(); looked = id; const { name, about, cost } = furn(id); photo(side, id, true).className = 'big';
     make('h3', side, name); make('p', side, about); const l = make('ul', side, '', 'does'); for (const t of does(id)) make('li', l, t); costs(side, cost, now); button(side, 'go', { go: 1 }).textContent = 'Put it down';

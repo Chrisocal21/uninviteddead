@@ -5,32 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Uninvited Dead: the road ahead</title>
 <meta name="description" content="What is done, what is being worked on and what comes next in Uninvited Dead, a free zombie survival game in your browser.">
-<meta name="theme-color" content="#dbe5cf">
+<meta name="theme-color" content="#07090b">
 <link rel="icon" type="image/png" href="/assets/icon.png">
 </head>
 <body>
 <header>
-  <svg class="map" viewBox="0 0 1400 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <path class="hill" d="M820 0c40 70 120 60 170 110s130 20 190 60 130 10 220 40V0z"/><path class="hill" d="M0 420c60-60 190-30 260-70s170 20 250 0 150 30 210 70z"/>
-    <path class="line" d="M890 0c40 50 110 50 160 92s120 14 180 44 110 6 170 24M970 0c30 36 80 34 130 66s120 4 170 26 80 2 130 12M1070 0c20 20 60 20 100 40s110-4 150 12 50 2 80 6M60 420c60-40 150-20 210-48s140 20 210 8 110 20 150 40M150 420c50-20 90-8 130-22s110 14 160 10 60 6 80 12"/>
-    <path class="water" d="M-20 250c120-50 210 40 330 14s170-90 300-66 170 100 300 78 200-60 290-34 130 44 230 18"/><path class="creek" d="M1010 262c-10-50 40-80 26-130S1070 40 1060-10"/>
-    <path class="lane" d="M-20 206c120-46 220 36 330 12s180-88 306-62 160 96 296 72 200-58 290-34 130 42 230 20M700 172c10-60-20-110 10-180"/>
-    <text x="1150" y="268">Skagit River</text><text x="1076" y="96">Baker River</text><circle cx="1000" cy="215" r="7" fill="#20302a"/><text class="town" x="902" y="196">Concrete</text>
-  </svg>
-  <div class="wrap"><div class="sheet">
-    <h1>Uninvited Dead: the road ahead</h1>
-    <p>What is done, what is being worked on, and what comes next.</p>
-    <p id="whole"></p>
-    <a class="play" href="/">Play the game</a>
-    <p id="updated"></p>
-  </div></div>
+  <h1><img src="/assets/logo.webp" width="1200" height="607" alt="Uninvited Dead"><span>The road ahead</span></h1>
+  <div id="state"><p class="when"></p><p class="aim"><b></b><span></span></p><dl></dl></div>
+  <a id="play" href="/">Play the game</a>
 </header>
-<main class="wrap">
-  <section class="today" aria-labelledby="h-now"><h2 id="h-now">Being worked on right now</h2><ul id="now"></ul></section>
-  <section class="soon" aria-labelledby="h-days"><h2 id="h-days">The next two days</h2><ol id="days"></ol></section>
-  <section class="plan" aria-labelledby="h-road"><h2 id="h-road">The whole road</h2><div id="filters" role="group" aria-label="Show only"></div><p id="count" aria-live="polite"></p><ol id="road"></ol></section>
+<div id="tabs" role="tablist" aria-label="The road ahead">
+  <button type="button" role="tab" id="tab-road" aria-controls="road">Road</button><button type="button" role="tab" id="tab-today" aria-controls="today">Today</button><button type="button" role="tab" id="tab-pictures" aria-controls="pictures">Pictures</button><button type="button" role="tab" id="tab-parts" aria-controls="parts">All parts</button>
+</div>
+<main>
+  <section role="tabpanel" id="road" aria-labelledby="tab-road"></section>
+  <section role="tabpanel" id="today" aria-labelledby="tab-today" hidden></section>
+  <section role="tabpanel" id="pictures" aria-labelledby="tab-pictures" hidden></section>
+  <section role="tabpanel" id="parts" aria-labelledby="tab-parts" hidden></section>
 </main>
-<footer class="wrap"><p>The percentages are estimates of what is built, not of what is good enough. The DLCs and what is on hold do not count toward the vanilla game.</p><p>The vanilla game is the basic game, and it comes first. A DLC here is only our name for a big piece of work. The game is free, and so are they.</p></footer>
+<footer><span>Probably Fine Studios</span><span id="help"><kbd>Q</kbd><kbd>E</kbd> Tabs <kbd>Enter</kbd> Open</span></footer>
+<dialog id="big" aria-label="Picture"><figure><img alt=""><figcaption><strong></strong><span></span></figcaption></figure><button type="button" class="back" aria-label="The picture before"></button><button type="button" class="on" aria-label="The next picture"></button><button type="button" class="shut" aria-label="Close"></button></dialog>
 <script type="module" src="/src/roadmap/page.ts"></script>
 </body>
 </html>

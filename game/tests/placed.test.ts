@@ -9,7 +9,8 @@ import { thingOf, type Placed } from '../src/build/furnish';
 import { keyOf, type Piece } from '../src/build/pieces';
 import { LONGEST, read, setMsgs, write, type Msg } from '../src/net/msg';
 import { Same, equal } from '../src/world/shared';
-import { found, rowsOf, simmered, type Row, type Standing, fuelled, tended } from '../src/world/placed';
+import { bowlOf, stageAt } from '../src/camp/recipes';
+import { found, nameOf, rowsOf, simmered, type Row, type Standing, fuelled, tended } from '../src/world/placed';
 
 const wall = (x: number, more: Partial<Piece> = {}): Piece => ({ kind: 'wall', x, y: 12.345, z: -7.5, yaw: 1.570796, w: 3, d: 0.22, mat: 1, paint: 2, up: 0, open: false, ...more });
 const town = (): Standing => ({ pieces: [], worn: {}, things: [] as Placed[], boxes: [] as Box[], rolls: [] as Roll[], fires: [] as Fire[], beds: [{ x: 1, z: 2, yaw: 0, seed: 3, wet: 0, crop: null, grown: 0 }] as Bed[], gen: null as Generator | null });
@@ -37,6 +38,15 @@ describe('everything that stands about', () => {
     const rows = [...rowsOf({ ...town(), dishes, camps, plans })].filter(([k]) => !k.startsWith('bed')), got = over(rows).map(([k, r]) => found(k, r)!); expect(rows).toHaveLength(4); expect(got.flatMap((g) => (g.is === 'dish' ? [g.d] : []))).toEqual(dishes); expect(got.flatMap((g) => (g.is === 'camp' ? [[g.i, g.until]] : []))).toEqual([[3, 77.25]]); expect(got.flatMap((g) => (g.is === 'plan' ? [g.p] : []))).toEqual(plans);
     expect(rows.filter(([k]) => k.startsWith('plan:')).map(([k]) => k.slice(5))).toEqual(plans.map(keyOf)); // built, it has the same name without the word in front
     for (const [k, r] of [['dish:5,5', [5, 1, 5, 99, 1, 0, []]], ['dish:5,5', [5, 1, 5]], ['camp:-1', [5]], ['camp:x', [5]], ['camp:2', ['x']], ['plan:kit:1', [1, 2]]] as const) expect(found(k, r as unknown as Row), JSON.stringify([k, r])).toBeNull();
+  });
+  it('four pieces lie over one fire, each in its own place, and one of them comes off alone', () => {
+    const four = [0, 1, 2, 3].map((slot) => ({ x: 5, y: 1, z: 5, id: 'patties' as const, n: 1, secs: 8, used: [{ id: 'patty' as const, n: 1 }], slot })), dishes = (l: typeof four) => over([...rowsOf({ ...town(), dishes: l })].filter(([k]) => k.startsWith('dish')));
+    const rows = dishes(four); expect(new Set(rows.map(([k]) => k)).size).toBe(4); expect(rows.flatMap(([k, r]) => { const f = found(k, r); return f?.is === 'dish' ? [f.d] : []; })).toEqual(four);
+    const names = (l: typeof four) => dishes(l).map(([k]) => k), left = names([four[0], four[1], four[3]]); expect(names(four).filter((k) => !left.includes(k))).toEqual([nameOf.dish(four[2])]);
+  });
+  it('a pot that is done stays done when the other one takes a bowl out of it', () => {
+    const mine = { x: 5, y: 1, z: 5, id: 'chili' as const, n: 8, secs: 18.18, used: [{ id: 'beans' as const, n: 8 }], slot: 4 }, theirs = structuredClone(mine); expect(stageAt('chili', mine.secs)).toBe('done'); expect(bowlOf(theirs)).toBeTruthy();
+    const [k, r] = over([...rowsOf({ ...town(), dishes: [theirs] })]).find(([k]) => k.startsWith('dish'))!, f = found(k, r)!; if (f.is === 'dish') simmered(mine, f.d); expect(mine.n).toBe(7); expect(mine.used).toEqual([]); expect(stageAt('chili', mine.secs)).toBe('done');
   });
   it('a dish that cooks says nothing new for a while, and then so much that both go on together', () => {
     const at = (secs: number) => [...rowsOf({ ...town(), dishes: [{ x: 5, y: 1, z: 5, id: 'stew', n: 1, secs, used: [] }] })].find(([k]) => k.startsWith('dish'))!; expect(at(12.9)).toEqual(at(12)); expect(at(16)).not.toEqual(at(12));

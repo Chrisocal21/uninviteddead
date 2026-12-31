@@ -10,6 +10,7 @@ export type Doing = {
   /** It is on the ground: you go down to it. */ low?: boolean;
   /** How far the thing in your right hand gets out of the way. */ aside: number;
   /** When what you take or use is in the hand. */ shows?: [number, number];
+  /** It goes on for as long as the job takes, over and over between 0.3 and 0.7, and one time takes this long (s). `round`: always on the same way, like a crank. If not, it goes back and forth. */ beat?: number; round?: true;
   keys: Key[];
 };
 /** Down out of sight; and down to the pack at your side. */
@@ -60,6 +61,14 @@ export const DEEDS = {
   wrench: { long: 1.6, does: 0, aside: 0.9, shows: [0.02, 0.98], keys: [[0.3, -0.05, -0.13, -0.54, -0.2, -0.1, 0.5, 'fist', 0.55], [0.5, -0.05, -0.17, -0.52, -0.25, -0.1, 0.5, 'fist', 1], [0.7, -0.06, -0.22, -0.48, -0.3, -0.1, 0.5, 'fist', 1.5]] },
   /** A knife through cloth, drawn back and pushed on in the same way. */
   saw: { long: 1.6, does: 0, aside: 0.9, shows: [0.02, 0.98], keys: [[0.3, 0, -0.18, -0.6, -0.3, -0.1, 0.4, 'fist', 1.35], [0.5, -0.02, -0.18, -0.53, -0.3, -0.1, 0.4, 'fist', 1.5], [0.7, -0.04, -0.19, -0.45, -0.3, -0.1, 0.4, 'fist', 1.65]] },
+  /** A knife on a board, down and on, down and on. */
+  slice: { long: 1.6, does: 0.7, aside: 0.9, shows: [0.02, 0.98], beat: 0.46, keys: [[0.3, 0, -0.15, -0.54, -0.35, -0.1, 0.35, 'fist', 1.3], [0.5, -0.01, -0.19, -0.52, -0.5, -0.1, 0.35, 'fist', 1.5], [0.7, -0.02, -0.21, -0.49, -0.55, -0.1, 0.35, 'fist', 1.6]] },
+  /** The crank of a grinder, round and round. */
+  crank: { long: 1.6, does: 0.7, aside: 0.9, beat: 0.85, round: true, keys: [[0.3, 0.03, -0.27, -0.5, -0.15, -0.1, 0.5, 'fist'], [0.4, 0.03, -0.2, -0.57, -0.15, -0.1, 0.5, 'fist'], [0.5, 0.03, -0.13, -0.5, -0.15, -0.1, 0.5, 'fist'], [0.6, 0.03, -0.2, -0.43, -0.15, -0.1, 0.5, 'fist'], [0.7, 0.03, -0.27, -0.5, -0.15, -0.1, 0.5, 'fist']] },
+  /** A pestle, down into the mortar and round. */
+  pound: { long: 1.6, does: 0.7, aside: 0.9, beat: 0.62, keys: [[0.3, -0.03, -0.13, -0.5, 0.25, -0.1, 0.2, 'fist'], [0.5, -0.02, -0.18, -0.52, 0.2, -0.1, 0.15, 'fist'], [0.7, -0.03, -0.25, -0.53, 0.15, -0.1, 0.2, 'fist']] },
+  /** Both hands in a bowl. */
+  knead: { long: 1.6, does: 0.7, aside: 0.9, beat: 0.95, keys: [[0.3, -0.08, -0.22, -0.48, -0.55, 0.1, 0.35, 'loose'], [0.4, -0.02, -0.26, -0.54, -0.7, -0.15, 0.1, 'loose'], [0.5, 0.03, -0.25, -0.53, -0.65, -0.35, -0.1, 'fist'], [0.6, -0.01, -0.21, -0.47, -0.5, -0.1, 0.2, 'fist'], [0.7, -0.06, -0.24, -0.5, -0.6, 0.1, 0.35, 'loose']] },
 } as const satisfies Record<string, Doing>;
 export type Deed = keyof typeof DEEDS;
 export const DEED_IDS = Object.keys(DEEDS) as Deed[];
@@ -81,6 +90,11 @@ export function reachAt(how: Deed, k: number): Reach {
 export const muchAt = (k: number) => { const e = (v: number) => { const x = Math.min(1, Math.max(0, v)); return x * x * (3 - 2 * x); }; return e(k * 6) * e((1 - k) * 5); };
 /** Back and forth between those two, slowly one way and quicker back. `t`: how many times so far. */
 export function toil(t: number): number { const x = ((t % 1) + 1) % 1, e = (v: number) => v * v * (3 - 2 * v); return 0.3 + 0.4 * (x < 0.62 ? e(x / 0.62) : 1 - e((x - 0.62) / 0.38)); }
+/** How far through the deed the hand is at `t` of a job that takes `all` (s), for one that goes over and over. It ends where the thing is done. */
+export function overAndOver(how: Deed, t: number, all: number): number {
+  const { long, beat = 1, round } = doing(how), into = Math.min(0.3 * long, all * 0.4); if (t < into) return (0.3 * t) / into;
+  const last = round ? 1 : 0.62, times = Math.max(0, Math.round((all - into) / beat - last)) + last, at = ((t - into) / Math.max(1e-6, all - into)) * times; if (t >= all) return 0.7; return round ? 0.3 + 0.4 * (at % 1) : toil(at);
+}
 /** Three blows on a trunk: which one this is, how far through it, and null between them. */
 export function blowsAt(k: number, times = 3): { n: number; k: number } { const t = Math.min(0.9999, Math.max(0, k)) * times; return { n: Math.floor(t), k: t % 1 }; }
 

@@ -3,8 +3,25 @@ import type { Block } from './inside';
 import { I, Lay, T, WAY, light, way, type Plan, type Row } from './lay';
 import { SHOP_PLANS } from './shops';
 
+/** From this deep a home has a second row of rooms (m). */
+const DEEP = 11.5;
+/** A deep one: the living room, then the kitchen beside a small bedroom, then a back room beside the big bedroom. */
+function deepHouse(W: number, D: number, at: number): Plan {
+  const l = new Lay(W, D), { R, B } = l, k = W * 0.5, s1 = D * 0.36, s2 = D * 0.68, on = k - 1.6;
+  const r1 = l.across(s1, [way(on), way(k + 0.35)]), r2 = l.across(s2, [way(on)]); l.into(k, r1, s2); l.into(k, r2, B, [way(r2 + 0.3)]);
+  l.room('living', T, s1, 'shades').room('kitchen', r1, s2, 'globes', T, k).room('bedroom', r1, s2, 'globes', k + I, R).room('stock', r2, B, 'bulbs', T, k).room('bedroom', r2, B, 'globes', k + I, R);
+  l.put('sofa', T, T + 0.9, 1.5, 3.4, 0.8, 'x+'); l.put('table', T + 1.35, T + 1.85, 1.95, 2.95, 0.42); l.put('screen', R - 0.45, R, 1.5, 2.7, 1.05, 'x-'); l.put('books', R - 0.34, R, 3.05, 4.05, 1.9, 'x-', { spot: 'desk' }); l.put('boxes', R - 0.44, R - 0.02, T + 0.02, T + 0.58, 0.34);
+  l.put('counter', T, T + 0.62, r1 + 0.15, s2 - 1.45, 0.92, 'x+', { spot: 'cupboard' }); l.put('stove', T, T + 0.64, s2 - 1.4, s2 - 0.78, 0.94, 'x+'); l.put('fridge', T, T + 0.7, s2 - 0.74, s2 - 0.02, 1.75, 'x+', { spot: 'fridge' });
+  l.put('bed', R - 1.45, R, s2 - 2, s2, 0.55, 'd-');
+  l.put('shelf', T, T + 0.5, r2 + 0.3, r2 + 1.9, 1.8, 'x+', { spot: 'tools', stock: 'odds' });
+  l.put('bed', R - 1.45, R, B - 2, B, 0.55, 'd-'); l.put('dresser', R - 0.5, R, r2 + 0.15, r2 + 1.15, 0.95, 'x-', { spot: 'dresser' });
+  if (W > 8) { l.put('nightstand', R - 1.95, R - 1.5, B - 0.45, B, 0.6, 'd-'); l.put('plant', T, T + 0.48, s1 - 0.52, s1 - 0.02, 0.8); }
+  const shown = [[0.6, at - 1.05], [at + 1.05, W - 0.6]].filter(([a, c]) => c - a > 0.7).map(([a, c]) => light((a + c) / 2, Math.min(0.8, (c - a) / 2), 0.85, 2.1));
+  return l.done({ door: way(at - WAY / 2), back: way(on), shown, lights: [light(s1 * 0.5, 0.6, 0.9, 2.1), light((r1 + s2) / 2, 0.5, 1.05, 2.1), light((r2 + B) / 2, 0.5, 1.05, 2.1)], ceiling: 2.6 });
+}
 /** A room at the front and two or three behind it. */
 function house(W: number, D: number, at: number): Plan {
+  if (D > DEEP) return deepHouse(W, D, at);
   const s = D * 0.53, bath = W > 9, k = W * (bath ? 0.4 : 0.45), b = k + I + (bath ? 2.1 : 0), R = W - T, B = D - T, r = s + I, things: Block[] = [];
   const put = (what: Block['what'], x0: number, x1: number, d0: number, d1: number, y1: number, to?: Block['to'], spot?: Block['spot'], y0 = 0) => things.push({ what, x0, x1, d0, d1, y0, y1, to, spot });
   put('sofa', T, T + 0.9, 1.5, 3.4, 0.8, 'x+'); put('table', T + 1.35, T + 1.85, 1.95, 2.95, 0.42);

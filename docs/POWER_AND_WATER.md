@@ -159,7 +159,7 @@ Each step is worth playing alone. Stop after any of them, and nothing is half do
 
 **Is it real?** Nearly. Makers promise about five years for a dry battery, but people have filled ones that were over 20 years old and used them. So it works, it wants a long charge first, and it is a lucky find.
 
-**What it brings up:** if every old battery is dead, the truck should not start either. That belongs to the open question about propane in [NIGHT_IDEAS.md](NIGHT_IDEAS.md).
+**What it brings up:** if every old battery is dead, the truck should not start either. What it burns is settled (corn, [NIGHT_IDEAS.md](NIGHT_IDEAS.md)). What starts it is still open.
 
 **When you may have it:** nothing of this in the first days: there it is the oil lamp, the fire and the loud generator. The battery and the breaker box from about the second week. Panels you make yourself last.
 

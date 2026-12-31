@@ -8,6 +8,48 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 31, 2026
 
+### The shops show the panic
+
+![The food is gone and a cart lies on its side. Nobody thought of the fishing line and the seeds](2026-12-31/0938-shops-show-the-panic.jpg)
+
+The food is gone and a cart lies on its side. Nobody thought of the fishing line and the seeds  
+*9:38 AM, step step 4, Show off. File: `docs/pictures/2026-12-31/0938-shops-show-the-panic.jpg`*
+
+### 14 more houses you can walk into
+
+![Two of them from the street, a kitchen and a living room. Fourteen new ones, all over town](2026-12-31/0925-14-more-houses.jpg)
+
+Two of them from the street, a kitchen and a living room. Fourteen new ones, all over town  
+*9:25 AM, step step 4, Show off. File: `docs/pictures/2026-12-31/0925-14-more-houses.jpg`*
+
+### The game saves itself
+
+![Closed the page in the middle of the game, came back: same place, same hour, same rounds. The menu says when it last saved.](2026-12-31/0909-game-saves-itself.jpg)
+
+Closed the page in the middle of the game, came back: same place, same hour, same rounds. The menu says when it last saved.  
+*9:09 AM, step Step 3: your game is kept, Show off. File: `docs/pictures/2026-12-31/0909-game-saves-itself.jpg`*
+
+### The first night
+
+![Played from the start as a new player. Something is outside, Wes has killed it in the living room.](2026-12-31/0840-first-night.jpg)
+
+Played from the start as a new player. Something is outside, Wes has killed it in the living room.  
+*8:40 AM, step Step 2: look for problems. File: `docs/pictures/2026-12-31/0840-first-night.jpg`*
+
+### Cooking, and then somebody comes
+
+![One hand on the gun while you cook. As soon as one of the dead is in sight, the second hand comes to it, and the shot goes where the dot is.](2026-12-31/0814-gun-and-cooking.jpg)
+
+One hand on the gun while you cook. As soon as one of the dead is in sight, the second hand comes to it, and the shot goes where the dot is.  
+*8:14 AM, step 1: Last night put together. File: `docs/pictures/2026-12-31/0814-gun-and-cooking.jpg`*
+
+### The deer pile
+
+![Three deer and a boar in the truck, two layers. A fifth does not fit. You open the tailgate with a deer on your shoulder and lay it on top.](2026-12-31/0814-deer-pile.jpg)
+
+Three deer and a boar in the truck, two layers. A fifth does not fit. You open the tailgate with a deer on your shoulder and lay it on top.  
+*8:14 AM, step 1: Last night put together, Show off. File: `docs/pictures/2026-12-31/0814-deer-pile.jpg`*
+
 ### In a parked car
 
 ![Left: what Nora sees, Wes behind the wheel of a parked pickup. Right: what Wes sees. Before tonight he was drawn standing next to it.](2026-12-31/0004-in-a-parked-car.jpg)

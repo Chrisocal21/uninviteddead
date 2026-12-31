@@ -6,50 +6,53 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 31, 2026, 12:05 AM
+**Last update:** Dec 31, 2026, 9:38 AM
 
-- **Step:** Two players: the same world for both
-- **Doing:** Getting ready for the new cooking: up to four pieces on one fire, the camp pot and the prep table, the same for both
-- **Next:** Put that on main once the new cooking is there
-- **The live game:** Two players share the whole world: the dead, animals, doors, boards, drawers, trees, what you build, fires and the trucks, and can help each other up
-- **Stuck or broken:** Nothing known to be broken. Left out for now: standing in the truck's bed while the other one drives, shooting out of it, and a crash that hurts both
-- **Waiting on Chris:** How helping each other up feels: 45 seconds on the ground, 4 to lift, from two meters away
+- **Step:** 4
+- **Doing:** Step 4: the volunteer fire station, with the fire axe and a generator on propane
+- **Next:** The sawed-off is not in your hands at the start
+- **The live game:** Nothing goes live today before he says yes
+- **Stuck or broken:** Nothing
+- **Waiting on Chris:** A yes or no at lunch, with pictures
 
 ## Newest pictures
 
 All of them, with captions: [docs/pictures](pictures/README.md).
 
-![Left: what Nora sees, Wes behind the wheel of a parked pickup. Right: what Wes sees. Before tonight he was drawn standing next to it.](pictures/2026-12-31/0004-in-a-parked-car.jpg)
+![The food is gone and a cart lies on its side. Nobody thought of the fishing line and the seeds](pictures/2026-12-31/0938-shops-show-the-panic.jpg)
 
-*12:04 AM, step Two players: Left: what Nora sees, Wes behind the wheel of a parked pickup. Right: what Wes sees. Before tonight he was drawn standing next to it.*
+*9:38 AM, step step 4: The food is gone and a cart lies on its side. Nobody thought of the fishing line and the seeds*
 
-![Left: what Nora sees, Wes with a deer in his arms. Right: what Wes sees at the same moment. The animals are the same for both now, and so is who shot one and who carries it.](pictures/2026-12-30/2251-carried-deer.jpg)
+![Two of them from the street, a kitchen and a living room. Fourteen new ones, all over town](pictures/2026-12-31/0925-14-more-houses.jpg)
 
-*10:51 PM, step Two players: Left: what Nora sees, Wes with a deer in his arms. Right: what Wes sees at the same moment. The animals are the same for both now, and so is who shot one and who carries it.*
+*9:25 AM, step step 4: Two of them from the street, a kitchen and a living room. Fourteen new ones, all over town*
 
-![Two copies of the game side by side. The deer in front of Wes is the one Nora sees behind him.](pictures/2026-12-30/2240-same-deer.jpg)
+![Closed the page in the middle of the game, came back: same place, same hour, same rounds. The menu says when it last saved.](pictures/2026-12-31/0909-game-saves-itself.jpg)
 
-*10:40 PM, step Two players: Two copies of the game side by side. The deer in front of Wes is the one Nora sees behind him.*
+*9:09 AM, step Step 3: your game is kept: Closed the page in the middle of the game, came back: same place, same hour, same rounds. The menu says when it last saved.*
 
 ## Today's steps
 
 | Step | What | State |
 |---|---|---|
-| 1 | Make it safe, and measure | done |
-| 2 | Speed | done |
-| 3 | Weapon parts | done |
-| 4 | Roads | done |
-| 5 | Cooking with real recipes | done |
-| 6 | The menus: rounder and more modern | done |
-| 7 | Play the loop, and fix what is wrong | done `[claude]`: every line of the list played, the faults that got in the way are fixed |
-| 8 | Hand it over | done |
+| 1 | Put last night together, and test it | done, on the branch |
+| 2 | Look for problems, and named starts | done, on the branch |
+| 3 | Your game is kept when you close it | done, on the branch |
+| 4 | Concrete stops feeling empty | now |
+| 5 | The sawed-off is found, not given | waiting |
+| 6 | Boards get weak | waiting |
+| 7 | Polish, worst first | waiting |
+| 8 | The first trader | waiting |
 
-What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
+What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day/dec-31`, nothing on `main` yet.
 
 ## What happened, newest first
 
 **Dec 31, 2026**
 
+- **9:17 AM** The game now saves itself: every two minutes, when you close the page, and when you quit. You come back where you stood, on the same floor, in the truck if you sat in it. Not in the middle of a horde: then you go on from sunset. Dying still takes you to your bed. One save takes 2 thousandths of a second. An old save from last night loads. In a room for two nothing is saved, as before, and your own game stays as you left it
+- **8:58 AM** Played the first day from the start, alone and with two windows. 18 things written down in FOUND.md, worst first, with pictures. The worst: with two players you cannot sleep, and a deer you carry floats through you. Three named starts for testing (first evening, just before the horde, a base in week three), only in the copy we work on
+- **8:17 AM** **Step 1: everything from last night runs together** on the branch `day/dec-31`: cooking, the two tables, the lock on the build menu, the gun and the hands, the deer pile, the menu keys, and the cooking for two. Types, build and all 1,381 tests pass. Played: cooking with the gun in hand and shooting in between, skinning a rabbit at a table and at a fire, four animals in the truck, and a save made in the live version, which opens with everything in its place.
 - **12:05 AM** Two players: whoever sits in a parked car is really drawn in it. Looked at and measured in all eleven kinds of cars, and nobody sticks out of a roof or a door. Also played helping each other up at three distances: 45 seconds are enough for a friend within about 250 meters.
 
 **Dec 30, 2026**

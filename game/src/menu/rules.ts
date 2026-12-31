@@ -1,5 +1,5 @@
 /** What the menus offer and say. Pure rules, no page. The page is `menu.ts`. */
-import { goodOf, goodText } from '../camp/recipes';
+import { goodsOf, goodText } from '../camp/recipes';
 import { clockText } from '../life/needs';
 import { dayText } from '../hud/rules';
 import { PARTS, isMod } from '../gun/parts';
@@ -17,17 +17,20 @@ export const tabs = (testing: boolean): Page[] => TABS.filter((t) => t !== 'tool
 export const isPage = (id: string): id is Page => Object.hasOwn(PAGES, id);
 
 /** The list. `started`: you have been in the world since the page opened, so this is the pause menu. */
-export function entries(s: { started: boolean; saved: boolean; /** You have just come in by the road. */ came?: boolean; /** You are in a room with somebody else, or will be. `far`: over the internet, so there is a link to hand on. */ room?: { far: boolean } | null }): Entry[] {
+export function entries(s: { started: boolean; saved: boolean; /** You have just come in by the road. */ came?: boolean; /** Closing it now loses nothing. */ safe?: boolean; /** You are in a room with somebody else, or will be. `far`: over the internet, so there is a link to hand on. */ room?: { far: boolean } | null }): Entry[] {
   const pages = HOME.map((id): Entry => ({ id: id as Item, label: PAGES[id] }));
   const invite: Entry[] = s.room?.far ? [{ id: 'invite', label: 'Copy the link for your friend' }] : [];
   if (s.room) return s.started ? [{ id: 'play', label: 'Resume' }, ...invite, { id: 'alone', label: 'Leave the room', sure: 'Leave? Nothing in here is saved' }] : [{ id: 'play', label: 'Play' }, ...invite, { id: 'alone', label: 'Back to my own game' }, ...pages];
-  if (s.started) return [{ id: 'play', label: 'Resume' }, { id: 'quit', label: 'Quit to main menu', sure: s.saved ? 'Quit and go back to your last save?' : 'Quit? Nothing is saved yet' }];
+  if (s.started) return [{ id: 'play', label: 'Resume' }, s.safe ? { id: 'quit', label: 'Save and quit' } : { id: 'quit', label: 'Quit to main menu', sure: s.saved ? 'Quit and go back to your last save?' : 'Quit? Nothing is saved yet' }];
   return [{ id: 'play', label: s.came ? 'Go on' : s.saved ? 'Continue' : 'New game' }, ...(s.saved ? [{ id: 'fresh', label: 'New game', sure: 'Erase your save and start over?' } as Entry] : []), { id: 'together', label: PAGES.together }, ...pages];
 }
 /** `hours` since the game began. */
 export const when = (hours: number) => `${dayText(Math.floor(hours / 24) + 1)}, ${clockText(hours % 24)}`;
 /** The line about your save, or nothing where there is nothing to say. */
-export function saveLine(s: { started: boolean; hours: number | null; /** Hours in the game now. */ now: number }): string {
+export function saveLine(s: { started: boolean; hours: number | null; /** Hours in the game now. */ now: number; /** It keeps itself. */ safe?: boolean; /** It will again, once this is over. */ horde?: boolean }): string {
+  const itself = 'The game saves itself every few minutes, and when you close it.';
+  if (s.started && s.safe) return s.hours === null ? itself : `Last saved ${when(s.hours)}. ${itself}`;
+  if (s.started && s.horde && s.hours !== null) return `Last saved ${when(s.hours)}. It saves again when the horde is over.`;
   if (s.hours === null) return s.started ? 'Not saved yet. Save at any bedroll or bed.' : '';
   if (!s.started) return `Your save: ${when(s.hours)}`;
   const ago = Math.floor(s.now - s.hours);
@@ -36,12 +39,12 @@ export function saveLine(s: { started: boolean; hours: number | null; /** Hours 
 /** The next button up or down, going round at the ends. */
 export const step = (at: number, by: number, of: number) => (at < 0 ? (by > 0 ? 0 : of - 1) : (at + by + of) % of);
 
-const OWN: Partial<Record<Stack['id'], string>> = { fertilizer: 'Dig it in where something grows, and it grows faster.', river: 'Boil it at a campfire before you drink it.', bottle: 'Fill it at the river.', log: 'Cut it into planks with a hatchet.', rod: 'Stand at deep water to fish.', shirt: 'Tear it up for bandages.', jeans: 'Tear them up for bandages.', jacket: 'Tear it up for bandages.' };
+const OWN: Partial<Record<Stack['id'], string>> = { fertilizer: 'Dig it in where something grows, and it grows faster.', river: 'Boil it at a campfire before you drink it.', bottle: 'Fill it at the river.', log: 'Cut it into planks with a hatchet.', rod: 'Stand at deep water to fish.', fishline: 'Does for a fishing rod what four plant fiber do.', shirt: 'Tear it up for bandages.', jeans: 'Tear them up for bandages.', jacket: 'Tear it up for bandages.' };
 /** What a thing in your pack is good for, in one line. */
 export function about({ id, n }: Stack, key: { eat: string; medicine: string }): string {
   const { heals, feeds, wets, kind } = item(id), good = [heals && `${heals} health`, feeds && `${feeds} food`, wets && `${wets} water`].filter(Boolean).join(', '), name = `${ITEMS[id].name}${n > 1 ? `, ${n} of them` : ''}`;
   if (isMod(id)) return `${name}. ${PARTS[id].about} It goes on with the Weapons tab.`;
-  const meal = goodText({ buff: goodOf(id) });
+  const [buff = null, also] = goodsOf(id), meal = goodText({ buff, also });
   if (good) return `${name}. Gives back ${good}.${meal ? ` ${meal}.` : ''} ${heals ? key.medicine : key.eat} uses the best one for you.`;
   const why: Partial<Record<typeof kind, string>> = { ammo: 'Reloading takes these.', seeds: 'Plant them in a garden.', makings: 'For making things at camp.', gear: 'Lay it out to sleep and save.', part: 'Bolts on to a truck.', melee: 'To hit with.', tool: 'Starts a truck without its key, quicker.' };
   return `${name}.${id === 'raw' || id === 'fish' ? ' Cook it at a campfire.' : OWN[id] ? ` ${OWN[id]}` : why[kind] ? ` ${why[kind]}` : ''}`;

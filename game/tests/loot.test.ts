@@ -1,8 +1,9 @@
+import { LEVELS } from '../src/life/level';
 import { describe, expect, it } from 'vitest';
 import { Arms } from '../src/gun/rules';
 import { USES, Use } from '../src/player/use';
 import { WHO } from '../src/zombie/horde';
-import { ITEMS, LIVES, ON_THEM, PLACES, Pack, Pockets, SPOTS, type Kind, type Life, type Spot, type Stack } from '../src/loot/loot';
+import { DRY, ofWorth, ITEMS, LIVES, ON_THEM, PLACES, Pack, Pockets, SPOTS, type Kind, type Life, type Spot, type Stack } from '../src/loot/loot';
 
 const luck = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 describe('what the dead have on them', () => {
@@ -48,7 +49,13 @@ describe('things done with your hands', () => {
   });
 });
 describe('what is left in the buildings', () => {
-  it('is nothing about half the time, and always something that belongs there', () => {
-    for (const spot of Object.keys(SPOTS) as Spot[]) { const p = new Pockets(luck(11)); let some = 0; for (let i = 0; i < 4000; i++) { const all = p.in(spot, 1), gun = all.findIndex((s) => s.id === 'pump'), got = all.slice(0, gun < 0 ? undefined : gun).filter((s) => ITEMS[s.id].kind !== 'mod') /* a gun and its shells come last, on top: `pump.test.ts` */; if (got.length) some++; for (const g of got) expect(Object.keys(SPOTS[spot].only)).toContain(ITEMS[g.id].kind); } expect(some / 4000).toBeGreaterThan(0.25); expect(some / 4000).toBeLessThan(spot === 'chest' ? 0.8 : 0.55); /* only six chests, and a walk to each */ }
+  it('is something of worth about half the time or less, and always something that belongs there', () => {
+    for (const spot of Object.keys(SPOTS) as Spot[]) { const p = new Pockets(luck(11)); let some = 0; for (let i = 0; i < 4000; i++) { const all = p.in(spot, 1), gun = all.findIndex((s) => s.id === 'pump'), got = all.slice(0, gun < 0 ? undefined : gun).filter((s) => ITEMS[s.id].kind !== 'mod') /* a gun and its shells come last, on top: `pump.test.ts` */; if (got.length === 1 && !ofWorth(got)) continue; if (got.length) some++; for (const g of got) expect(Object.keys(SPOTS[spot].only)).toContain(ITEMS[g.id].kind); } expect(some / 4000, spot).toBeGreaterThan(0.2); expect(some / 4000).toBeLessThan(spot === 'chest' ? 0.8 : 0.55); /* only six chests, and a walk to each */ }
+  });
+  it('is hardly ever drawer after drawer of nothing, not even on Hard, and still less there of what you need', () => {
+    const house: Spot[] = ['fridge', 'cupboard', 'cupboard', 'dresser', 'dresser', 'medicine', 'desk', 'shelf', 'trunk', 'glovebox'];
+    const search = (finds: number) => { const p = Object.assign(new Pockets(luck(77)), { plenty: finds }); let empty = 0, all = 0, worst = 0, need = 0; for (let g = 0; g < 2000; g++) { let dry = 0, none = 0; for (const s of house) { let got = p.in(s); if (!ofWorth(got) && dry >= DRY) got = p.sure(s); all++; none = got.length ? 0 : none + 1; worst = Math.max(worst, none); if (!got.length) empty++; dry = ofWorth(got) ? 0 : dry + 1; for (const q of got) if (['food', 'water', 'medic', 'ammo'].includes(ITEMS[q.id].kind)) need += q.n; } } return { empty: empty / all, worst, need: need / 2000 }; };
+    const normal = search(LEVELS.normal.finds), hard = search(LEVELS.hard.finds);
+    expect(hard.empty).toBeLessThan(0.36); expect(normal.empty).toBeLessThan(0.31); expect(hard.worst).toBeLessThanOrEqual(DRY); expect(hard.need).toBeLessThan(0.93 * normal.need);
   });
 });

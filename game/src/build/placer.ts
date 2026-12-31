@@ -45,6 +45,8 @@ export function createPlacer(all: Placed[], material: Material, shapes: Shapes, 
   const cancel = () => { const m = moving; if (!m) return false; moving = null; id = null; now = null; idle = true; all.push(m.p, ...m.riders.map((r) => r.p)); put_([m.p]); return true; };
   return {
     object: view.object, ghost: view.ghost, all, get id() { return id; }, get now() { return now; }, get target() { return target; }, get moving() { return moving?.p ?? null; }, /** Nothing in your hands: you look round at what stands there. */ get idle() { return idle; }, cancel,
+    /** This one stands there from now on, made somewhere else than in the build menu. */
+    stand(p: Placed) { add([p]); },
     choose(to: FurnId | null) { cancel(); if (id !== to) turn = 0; id = to; now = null; idle = false; if (!to) view.hold(null, null); },
     turn(way: number) { turn = (turn + way + 240) % 24; },
     /** Puts down what is in your hands, or picks up what you look at. */

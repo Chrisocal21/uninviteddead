@@ -9,6 +9,8 @@ import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { Tier } from '../land';
 import { AWAKE, type Animal } from './herds';
 import { KINDS, NATURE, type Kind } from './kinds';
+import { Heap, STANDS, ground, type Carcass } from './limp';
+import { limp, wasOf, type Was } from './limpView';
 
 type Look = {
   /** Nose to tail of a grown one (m). */
@@ -34,7 +36,7 @@ const FLAG: Record<string, number> = { tail3: 1.7, tail4: 0.35 };
 const DROP = 0.55;
 
 type Bent = { bone: Object3D; name: string; axis: Vector3; base: Quaternion };
-type Body = { look3: Look; root: Group; tilt: Group; mesh: SkinnedMesh; mixer: AnimationMixer; walk: AnimationAction; run: AnimationAction; bent: Bent[]; cycle: number; /** 0 on its feet, 1 on its side. */ fall: number; eat: number; flag: number; look: number; pitch: number; shown: boolean; moves: Moves | null };
+type Body = { look3: Look; root: Group; tilt: Group; mesh: SkinnedMesh; mixer: AnimationMixer; walk: AnimationAction; run: AnimationAction; bent: Bent[]; cycle: number; /** 0 on its feet, 1 on its side. */ fall: number; eat: number; flag: number; look: number; pitch: number; shown: boolean; /** How fast it went when last seen alive (m/s). */ ran: number; moves: Moves | null };
 
 const LOOKS: Record<Kind, Look> = {
   deer: { long: 1.7, walkFits: 1.7, runFits: 7.6, seen: AWAKE, eat: EAT, lie: LIE, flag: FLAG, neck: 'neck1' },
@@ -53,6 +55,10 @@ export type AnimalView = {
   update(dt: number, camera: Camera): void;
   /** A dead one lying on its side with its legs drawn up, its middle at (0, 0, 0) and its nose along +z: to carry, or to lay in a truck. */
   carcass(g: { kind: Kind; size: number; buck: boolean }): Group;
+  /** A dead one that lies as its weight falls, for a deer or a boar: `bend` it after body `i` of a heap, in the heap's own metres. */
+  limp(g: { kind: Carcass; size: number; buck: boolean }): { object: Group; bend(heap: Heap, i: number): void };
+  /** A dead deer or boar put down here: it flops, and lies as it falls. `floor`: how high the ground is round about. */
+  drop(g: { kind: Carcass; size: number; buck: boolean }, at: { x: number; y: number; z: number; yaw: number }, floor: (x: number, z: number) => number): Group;
   /** Show one whatever the camera sees, so its shaders are ready before the first real one appears. */
   ready(on: boolean): void;
 };
@@ -87,6 +93,8 @@ export function doe(buck: BufferGeometry): BufferGeometry {
   return g;
 }
 
+/** Seconds it takes to melt out of a run into dead weight. */
+const MELT = 0.22;
 const X = new Vector3(1, 0, 0), q = new Quaternion(), toward = (v: number, to: number, k: number) => v + (to - v) * Math.min(1, k);
 
 export async function createAnimals(animals: readonly Animal[], heightAt: (x: number, z: number) => number, tier: Tier): Promise<AnimalView> {
@@ -134,7 +142,7 @@ export async function createAnimals(animals: readonly Animal[], heightAt: (x: nu
     if (missing.length) throw new Error(`${d.kind}.glb has no bones ${missing.join(', ')}`);
     const acts = { walk: play(walk), run: play(run) }, more = (n: Move) => { const c = gltf.animations.find((a) => a.name === n); if (!c) throw new Error(`${d.kind}.glb has no ${n}`); return play(c); };
     const moves: Moves | null = d.kind === 'bear' ? { acts: { ...acts, ...(Object.fromEntries(BEAR_MOVES.map((n) => [n, more(n)])) as Record<(typeof BEAR_MOVES)[number], AnimationAction>) }, was: null, clock: 0 } : null;
-    return { look3, root, tilt, mesh: m, mixer, moves, ...acts, bent, cycle: (i * 0.37) % 1, fall: 0, eat: 0, flag: 0, look: i * 7.3, pitch: 0, shown: false };
+    return { look3, root, tilt, mesh: m, mixer, moves, ...acts, bent, cycle: (i * 0.37) % 1, fall: 0, eat: 0, flag: 0, look: i * 7.3, pitch: 0, shown: false, ran: 0 };
   });
 
   /** The bear plays what its mood calls for, one movement melting into the next. */
@@ -183,8 +191,22 @@ export async function createAnimals(animals: readonly Animal[], heightAt: (x: nu
     b.tilt.rotation.z = b.fall * b.fall * 1.5; b.tilt.position.y += b.fall * wide * d.size * 0.45;
   };
 
+  const limpOne = ({ kind, size: big, buck }: { kind: Carcass; size: number; buck: boolean }) => {
+    const { gltf, material, scale } = files[kind], model = clone(gltf.scene), object = new Group(), meshes: SkinnedMesh[] = []; model.scale.setScalar(scale * big); const bend = limp(model, kind, big); object.add(model);
+    model.traverse((o) => { const m = o as SkinnedMesh; if (!m.isSkinnedMesh) return; material.map ??= (m.material as MeshStandardMaterial).map; m.material = material; if (kind === 'deer' && !buck) m.geometry = bare ??= doe(m.geometry); m.castShadow = m.receiveShadow = true; m.boundingSphere = new Sphere(new Vector3(), 1.6 / (scale * big)); meshes.push(m); });
+    return { object, meshes, bend(heap: Heap, i: number, was?: Was, k?: number) { bend(heap, i, was, k); for (const m of meshes) m.boundingSphere!.center.set(...heap.at(i, 'top1')).divideScalar(scale * big); } };
+  };
+  /** Those that are still coming down, and how each shot one lies. */
+  type Falling = ReturnType<typeof limpOne> & { heap: Heap; age: number; was?: Was };
+  const falling = new Set<Falling>(), shot = new Map<number, Falling>();
+  const fall = (dt: number) => { for (const f of falling) { f.heap.update(dt); f.age += dt; f.bend(f.heap, 0, f.was, Math.min(1, f.age / MELT)); if (f.heap.still && f.age > MELT) falling.delete(f); } };
+  const startFall = (g: { kind: Carcass; size: number; buck: boolean }, at: { x: number; y: number; z: number }, floor: (x: number, z: number) => number, lay: (h: Heap) => void, was?: Was): Falling => {
+    const heap = new Heap(ground((x, z) => floor(at.x + x, at.z + z) - at.y)), f: Falling = { ...limpOne(g), heap, age: 0, was }; lay(heap); f.object.position.set(at.x, at.y, at.z); f.bend(heap, 0, was, was ? 0 : 1); falling.add(f); return f;
+  };
   return {
     object,
+    limp: limpOne,
+    drop: (g, at, floor) => startFall(g, at, floor, (h) => h.add({ kind: g.kind, size: g.size, horns: g.kind === 'deer' && g.buck, x: 0, y: 0.75, z: 0, yaw: at.yaw, roll: Math.PI / 2 - 0.25 }, 0.6)).object,
     carcass({ kind, size: big, buck }) {
       const { gltf, material, scale, size, wide } = files[kind], model = clone(gltf.scene), tilt = new Group(), root = new Group(), { lie } = LOOKS[kind];
       model.scale.setScalar(scale * big); model.position.y = -((size.min.y + size.max.y) / 2) * scale * big;
@@ -200,10 +222,20 @@ export async function createAnimals(animals: readonly Animal[], heightAt: (x: nu
       return root;
     },
     update(dt, camera) {
+      fall(dt);
       animals.forEach((d, i) => {
-        const b = bodies[i], away = Math.hypot(d.x - camera.position.x, d.z - camera.position.z);
+        const b = bodies[i], down = shot.get(i), away = Math.hypot(d.x - camera.position.x, d.z - camera.position.z);
         b.root.visible = away < b.look3.seen && !d.taken;
+        if (down && (d.state !== 'dead' || !b.root.visible)) { object.remove(down.object); falling.delete(down); shot.delete(i); } // cut up, taken along, or out of sight
         if (!b.root.visible) { b.shown = false; return; }
+        if (d.state === 'dead' && !b.moves && (d.kind === 'deer' || d.kind === 'boar')) { // dead weight from here on
+          if (!shot.has(i)) {
+            const { kind } = d, side = i % 2 ? 1 : -1, was = b.shown ? wasOf(b.root, new Vector3(d.x, d.y, d.z)) : undefined;
+            const f = startFall({ kind, size: d.size, buck: d.buck }, d, heightAt, (h) => h.add({ kind, size: d.size, horns: kind === 'deer' && d.buck, x: 0, y: STANDS[kind] * d.size, z: 0, yaw: d.yaw, roll: -side * 0.22 }, 0.2, b.ran * 0.5, side * 0.9), was); shot.set(i, f); object.add(f.object);
+          }
+          b.root.visible = false; b.shown = true; for (const m of shot.get(i)!.meshes) m.castShadow = away < shadows; return;
+        }
+        b.ran = d.speed;
         b.root.position.set(d.x, d.y, d.z);
         b.root.rotation.y = d.yaw;
         b.mesh.castShadow = away < shadows;

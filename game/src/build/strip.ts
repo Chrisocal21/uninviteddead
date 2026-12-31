@@ -42,7 +42,7 @@ const FITS: Partial<Record<Fit, Made>> = {
   pallet: ['pallet', 'hammer', 2.2, { plank: 3, nails: 4 }], spinner: ['rack', 'wrench', 1.6, { scrap: 1 }], drawers: ['drawers', 'hammer', 2.2, { plank: 1.5, nails: 2 }, 4], checkout: ['checkout', 'screwdriver', 3.2, { plank: 1, scrap: 2, parts: 1 }], popcorn: ['popcorn machine', 'screwdriver', 3, { scrap: 2, parts: 2 }],
   ticket: ['ticket booth', 'hammer', 4, { plank: 5, nails: 6 }], oven: ['oven', 'wrench', 5, { scrap: 6, parts: 2 }], produce: ['produce stand', 'hammer', 1.8, { plank: 1, nails: 1.5 }, 4], tiers: ['flower stand', 'hammer', 1.8, { plank: 1, nails: 1.5 }, 5], lumber: ['lumber', 'hands', 2.4, { plank: 1.2 }, 10],
   hay: ['hay', 'hands', 2.4, { fiber: 6 }], kegs: ['kegs', 'wrench', 3.4, { scrap: 4 }], jukebox: ['jukebox', 'screwdriver', 3.6, { parts: 3, scrap: 2 }], steelbench: ['steel table', 'wrench', 2.8, { scrap: 3 }], sink: ['sink', 'wrench', 2.8, { scrap: 2, parts: 1 }], compressor: ['air compressor', 'wrench', 3.6, { scrap: 2, parts: 3 }],
-  post: ['post', 'wrench', 1.4, { scrap: 1 }], guns: ['gun rack', 'hammer', 1.8, { plank: 1, nails: 1.5 }, 6], boiler: ['boiler', 'wrench', 5.4, { scrap: 8, parts: 2 }],
+  post: ['post', 'wrench', 1.4, { scrap: 1 }], guns: ['gun rack', 'hammer', 1.8, { plank: 1, nails: 1.5 }, 6], boiler: ['boiler', 'wrench', 5.4, { scrap: 8, parts: 2 }], carton: ['empty box', 'hands', 1, { cloth: 1 }], cart: ['shopping cart', 'wrench', 2.4, { scrap: 3 }],
 };
 /** Part of the building, or far too much for one pair of hands. */
 export const FIXED: readonly Fit[] = ['vaultdoor', 'lift', 'stage'];

@@ -7,6 +7,7 @@ import { sdPolygon } from '../src/land/valley/geom';
 import { unpack } from '../src/land/valley/real';
 import { Walker, type Ground } from '../src/player/walker';
 import { CONCRETE, OPEN, PLOTS } from '../src/world/concrete';
+import { OPEN_AT } from '../src/world/open';
 import { ears } from '../src/world/fronts';
 import { along, grown } from '../src/world/plots';
 import { insideOf, isWall, spotBy } from '../src/world/inside';
@@ -37,6 +38,16 @@ describe('the town', () => {
 });
 
 const insides = OPEN.map((o) => insideOf(PLOTS[o.plot], o.plan, land));
+describe('more houses you can walk into', () => {
+  const homes = OPEN.filter((o) => o.plan === 'house').map((o) => PLOTS[o.plot]), mid = (q: (typeof PLOTS)[number]) => ({ x: q.p.reduce((n, p) => n + p.x, 0) / q.p.length, z: q.p.reduce((n, p) => n + p.z, 0) / q.p.length });
+  it('there are at least fifteen, no plot twice, and one of the new ones is near where you start', () => {
+    expect(homes.length).toBeGreaterThanOrEqual(15); expect(new Set(OPEN.map((o) => o.plot)).size).toBe(OPEN.length); expect(homes.filter((q) => Math.hypot(mid(q).x - 98, mid(q).z + 18) < 100).length).toBeGreaterThanOrEqual(3);
+  });
+  it('they lie all over town: west, south and across the river', () => { const all = homes.map(mid); for (const there of [(p: { x: number; z: number }) => p.x < -250, (p: { x: number; z: number }) => p.z > 380, (p: { x: number; z: number }) => p.x > 150]) expect(all.some(there)).toBe(true); });
+  it('the ones there were keep their place in the list, so an old save finds the same things in the same drawers', () => { expect(OPEN_AT.slice(0, 4).map((o) => o.plan)).toEqual(['store', 'house', 'house', 'house']); expect(OPEN_AT.findIndex((o) => o.plan === 'florist')).toBe(22); });
+  it('a deep one has more rooms, not one big empty one', () => { for (const s of insides.filter((k) => k.plan === 'house')) for (const z of s.zones!) expect((z.x1 - z.x0) * (z.d1 - z.d0), `${s.W.toFixed(1)} x ${s.D.toFixed(1)}`).toBeLessThan(62); });
+});
+
 describe.each(insides.map((s, i) => ({ s, name: `${s.plan} ${i}` })))('going into the $name', ({ s }) => {
   const blocks = s.blocks.filter((b) => b.y0 < 1.6), push = walls(blocks.map(s.outline)), N = 0.5;
   const ground: Ground = { heightAt: (x, z) => Math.max(land(x, z), s.floorAt(x, z)), waterDepthAt: () => 0, trunksNear: () => [], inside: () => true, wallPush: push, roofAt: s.roofAt };

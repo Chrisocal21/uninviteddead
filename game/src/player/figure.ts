@@ -23,6 +23,8 @@ const TALL = 1.8, UP = new THREE.Vector3(0, 1, 0), /** How far a lid turns to sh
 type V3 = [number, number, number];
 const BLADE: { right: [V3, V3]; left: [V3, V3] } = { right: [[0.02, 0.045, 0.075], [-0.05, -0.35, -0.94]], left: [[-0.4, 0, 0], [0, 0, -1]] };
 /** In the gun's own frame (it points down -z): each wrist, and which way the hand lies from it. */
+/** How far forward a knife leans in the fist (radians). */
+const LEANS = 0.6;
 const HOLD: Record<HeldId, { right: [V3, V3]; left: [V3, V3] }> = {
   pistol: { right: [[0.012, -0.045, 0.14], [-0.05, 0.05, -1]], left: [[-0.05, -0.065, 0.115], [0.4, 0.05, -0.9]] },
   shotgun: { right: [[0.02, -0.045, 0.19], [-0.05, 0.2, -0.97]], left: [[-0.05, -0.035, -0.07], [0.5, 0.42, -0.76]] },
@@ -140,7 +142,7 @@ export class Figure {
     else if (blow) { /* on it already */ }
     else if (move && (move !== mover.now || (ONCE.has(move) && had !== move))) mover.start(move, move === 'block' ? 0.1 : move === 'vault' || move === 'hit' ? 0.12 : 0.4);
     else if (move && share.back === 0) mover.start(move); // it had faded away: from the beginning
-    mover.play(dt, mover.now === 'look' ? GLANCE.rate : mover.now === 'carry' ? Math.min(1.4, speed) : mover.now === 'pick' ? 1.4 : 1, mover.now === 'vault' && this.over ? this.over.t : blow ? blowAt(s.bash!, timesOf(s.gun, s.off), blow.lands, mover.long(blow.move), blow.from) : null, !!mover.now && ONCE.has(mover.now), want?.quiet && !isGun(s.gun) ? want.quiet : null);
+    mover.play(dt, mover.now === 'look' ? GLANCE.rate : mover.now === 'carry' ? Math.min(1.4, speed) : mover.now === 'pick' ? 1.4 : 1, mover.now === 'vault' && this.over ? this.over.t : blow ? blowAt(s.bash!, timesOf(s.gun, s.off, this.nth), blow.lands, mover.long(blow.move), blow.from) : null, !!mover.now && ONCE.has(mover.now), want?.quiet && !isGun(s.gun) ? want.quiet : null);
     const low = (s.gun === 'hunting' || s.gun === 'stone') && !!want?.right && !want.away && !want.blow && move !== 'vault' && move !== 'hit';
     const fast = blow || move === 'block' ? 30 : move === 'vault' || move === 'hit' ? 22 : 8, hands = s.bash !== null || s.aiming || s.reload !== null ? 26 : fast;
     share.back = near(share.back, want ? 1 : 0, want ? fast : 9); share.legs = near(share.legs, Number(want?.legs ?? 0), speed > 1 ? Math.max(12, fast) : fast); share.left = near(share.left, want?.left ? 1 : 0, hands); share.right = near(share.right, want?.right && !low ? 1 : 0, hands); this.low = near(this.low, low ? 1 : 0, 8); share.fist = near(share.fist, want?.blow && want.right ? 1 : 0, want?.blow ? 30 : 12);
@@ -261,7 +263,7 @@ export class Figure {
     const where = lightIn(s), hold = this.hold, g = s.gun, gunned = isGun(g), [hx, hy, hz, hPitch, hYaw, hRoll] = swingAt(s.builds ? 'hatchet' : g, s.bash, this.nth, s.off), load = (this.loading = g === 'pump' || g === 'rifle' ? near(this.loading, s.reload === null ? 0 : 0.65 + 0.35 * Math.sin(Math.PI * Math.min(1, s.reload)), 12) : s.reload === null ? 0 : Math.sin(Math.PI * Math.min(1, s.reload))) /* shell after shell: the gun stays turned over */, run = this.sprint * (1 - p);
     const at = [0, 1, 2].map((i) => READY[g][i] + (AIMED[g][i] - READY[g][i]) * Math.max(this.aim, p * 0.6)).map((a, i) => a + (RUNNING[i] - a) * run).map((a, i) => a + (LOW[i] - a) * this.low).map((a, i) => a + (DOWN[i] - a) * this.set);
     hold.visible = (s.climbing === null || !!this.over) && !(this.shown?.away && share.right > 0.5);
-    for (const id in this.guns) this.guns[id as HeldId].visible = id === g; if (!gunned && g !== 'hatchet') this.guns[g].rotation.z = s.use?.what === 'cut' ? 0 : Math.PI; // a knife is fought with blade down
+    for (const id in this.guns) this.guns[id as HeldId].visible = id === g; if (!gunned && g !== 'hatchet') this.guns[g].rotation.x = s.use?.what === 'cut' ? 0 : -LEANS; // a knife lies slantwise in the fist, with its blade running on ahead
     object.updateMatrixWorld(true);
     const facing = new THREE.Quaternion().setFromEuler(new THREE.Euler(s.pitch, s.yaw, -0.15 * lean, 'YXZ')), aimed = facing.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.55 * run + 0.35 * load + 0.16 * this.recoil + hPitch - 0.85 * this.set, 0.75 * run + 0.2 * load + hYaw, 0.3 * run - 0.4 * load + hRoll, 'YXZ')));
     const bob = run * 0.035 * Math.sin(this.round * Math.PI * 2), neck = rig.at('Neck', new THREE.Vector3());
