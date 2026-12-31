@@ -17,7 +17,8 @@ export const LONGEST = 700;
 /** What the small packet has no place for yet: a move of the whole body and how far into it (s), and a fishing rod in both hands. */
 export type More = { whole?: PlayerState['whole']; rod?: true; /** At the wheel. Trucks are not shared yet, so nobody else sees it. */ ride?: true; /** Their menu is up: the dead leave them alone. */ rest?: true };
 export type Hi = { t: 'hi'; v: number; id: string; /** When they opened the game (ms). */ born: number; who: Who; /** The hour of their game, once they are in it. */ hours: number | null; /** Say something back at once. */ ask: boolean };
-export type Msg = Hi | { t: 'me'; id: string; /** On their own clock (s). */ at: number; p: Packet; more: More } | { t: 'bye'; id: string } | ({ t: 'dead'; id: string } & Part) | { t: 'bite'; id: string; /** When it lands, on their clock (s). */ at: number; i: number; g: number } | Hit | Lain | { t: 'way'; id: string; /** Doors, windows and boards, as they are now. */ w: WayNow[] } | { t: 'loot'; id: string; /** Places that were looked through, and what is left in each. */ l: Left[] };
+export type Msg = Hi | { t: 'me'; id: string; /** On their own clock (s). */ at: number; p: Packet; more: More } | { t: 'bye'; id: string } | ({ t: 'dead'; id: string } & Part) | { t: 'bite'; id: string; /** When it lands, on their clock (s). */ at: number; i: number; g: number } | Hit | Lain | { t: 'way'; id: string; /** Doors, windows and boards, as they are now. */ w: WayNow[] } | { t: 'loot'; id: string; /** Places that were looked through, and what is left in each. */ l: Left[] } | { t: 'took'; id: string; /** What was taken from the land or taken apart, by name, and until which hour. A tree that lies there: which way, and the wood on it. */ k: Took[] };
+export type Took = readonly [string, number[]];
 export type Left = { key: string; has: Stack[] };
 /** One of the dead was hit. From the second player it is what they did; from the first, what is so. `n`: how hard. `by`: from where. `b`: where a blow landed, which way, and how hard it pushes. `s`: a shove. `h`: in the head. `v`: run down, thrown this way (m/s), and spun. */
 export type Hit = { t: 'hit'; id: string; i: number; g: number; n: number; by: [number, number]; b: number[] | null; s: boolean; h: boolean; v: number[] | null };
@@ -61,6 +62,7 @@ const thingsOf = (all: unknown[]): Stack[] => all.slice(0, 30).flatMap((s): Stac
 const things = (all: readonly Stack[]) => all.map((s) => [ITEM_IDS.indexOf(s.id), s.n, ...(s.by !== undefined ? [c2(s.by)] : [])]);
 /** A door or a window, by where it is, and a place to look through. */
 const AT = /^-?\d{1,4}\.\d,-?\d{1,4}\.\d$/, PLACE = /^[\w:.,# -]{1,60}$/;
+const tookOf = (v: unknown): Took[] => { if (!Array.isArray(v) || typeof v[0] !== 'string' || !PLACE.test(v[0]) || v.length < 2 || v.length > 5) return []; const all = v.slice(1).map((n) => num(n, -1e3, 1e9)); return all.includes(null) ? [] : [[v[0], all as number[]]]; };
 const wayOf = (v: unknown): WayNow[] => {
   if (!Array.isArray(v) || typeof v[0] !== 'string' || !AT.test(v[0])) return []; const boards = num(v[1], 0, FULL), hurt = num(v[2], 0, DOOR), bits = num(v[3], 0, 255); if (boards === null || hurt === null || bits === null) return []; const b = Math.floor(bits);
   return [{ key: v[0], boards: Math.floor(boards), hurt, glass: (b & 1) > 0, open: b & 2 ? (b & 4) > 0 : null, broken: (b & 8) > 0 }];
@@ -74,17 +76,20 @@ export function read(raw: unknown): Msg | null {
   if (m.t === 'dead' || m.t === 'bite' || m.t === 'hit' || m.t === 'lain') return aboutDead(m, id);
   if (m.t === 'way') return Array.isArray(m.w) ? { t: 'way', id, w: m.w.flatMap(wayOf) } : null;
   if (m.t === 'loot') return Array.isArray(m.l) ? { t: 'loot', id, l: m.l.flatMap((v: unknown): Left[] => (Array.isArray(v) && typeof v[0] === 'string' && PLACE.test(v[0]) && Array.isArray(v[1]) ? [{ key: v[0], has: thingsOf(v[1]) }] : [])) } : null;
+  if (m.t === 'took') return Array.isArray(m.k) ? { t: 'took', id, k: m.k.flatMap(tookOf) } : null;
   if (m.t !== 'hi') return null; const v = num(m.v, 0, 1e6), born = num(m.born, 0, 1e14); if (v === null || born === null) return null;
   return { t: 'hi', id, v, born, who: m.who === 'him' ? 'him' : 'her', hours: num(m.hours, 0, 1e6), ask: m.ask === true };
 }
 const c2 = (v: number) => Math.round(v * 100) / 100, c3 = (v: number) => Math.round(v * 1000) / 1000;
-export const write = (m: Msg): string => JSON.stringify(m.t === 'dead' ? { ...m, raid: Number(m.raid), up: m.up.map(packStand), lie: m.lie.flat() } : m.t === 'hit' ? { ...m, by: m.by.map(c2), b: m.b && m.b.map(c3), v: m.v && m.v.map(c2) } : m.t === 'lain' ? { ...m, x: c2(m.x), y: c2(m.y), z: c2(m.z), yaw: c2(m.yaw), has: things(m.has) } : m.t === 'loot' ? { ...m, l: m.l.map(leftOf) } : m.t === 'way' ? { ...m, w: m.w.map(rowOf) } : m);
+export const write = (m: Msg): string => JSON.stringify(m.t === 'dead' ? { ...m, raid: Number(m.raid), up: m.up.map(packStand), lie: m.lie.flat() } : m.t === 'hit' ? { ...m, by: m.by.map(c2), b: m.b && m.b.map(c3), v: m.v && m.v.map(c2) } : m.t === 'lain' ? { ...m, x: c2(m.x), y: c2(m.y), z: c2(m.z), yaw: c2(m.yaw), has: things(m.has) } : m.t === 'loot' ? { ...m, l: m.l.map(leftOf) } : m.t === 'took' ? { ...m, k: m.k.map(tookRow) } : m.t === 'way' ? { ...m, w: m.w.map(rowOf) } : m);
 const rowOf = (w: WayNow) => [w.key, w.boards, w.hurt, Number(w.glass) | (Number(w.open !== null) << 1) | (Number(!!w.open) << 2) | (Number(w.broken) << 3)];
+const tookRow = ([key, all]: Took) => [key, ...all.map(c2)];
 const leftOf = (p: Left) => [p.key, things(p.has)];
 /** In as many messages as it takes for each to fit. */
 const split = <T>(all: readonly T[], row: (v: T) => unknown, most = LONGEST - 80): T[][] => { const out: T[][] = []; let long = Infinity; for (const v of all) { const n = JSON.stringify(row(v)).length + 1; if (long + n > most) { out.push([]); long = 0; } out.at(-1)!.push(v); long += n; } return out; };
 /** Doors and windows, and places that were looked through. */
 export const wayMsgs = (id: string, all: readonly WayNow[]): Msg[] => split(all, rowOf).map((w) => ({ t: 'way', id, w }));
+export const tookMsgs = (id: string, all: readonly Took[]): Msg[] => split(all, tookRow).map((k) => ({ t: 'took', id, k }));
 export const lootMsgs = (id: string, all: readonly Left[]): Msg[] => split(all, leftOf).map((l) => ({ t: 'loot', id, l }));
 /** All of the dead at one moment, in as many messages as it takes for each to fit. */
 export function crowdMsgs(id: string, at: number, s: Sight): Msg[] {

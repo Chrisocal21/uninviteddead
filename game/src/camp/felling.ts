@@ -33,7 +33,10 @@ export const grows = (left: number, size: number) => { const days = Math.max(1, 
 export const woodIn = (r: number, high: number, size = 1) => (size >= 1 ? { logs: logsIn(r, high), branches: 4 } : { logs: size < 0.45 ? 0 : logsIn(r, high), branches: Math.max(1, Math.round(4 * size)) });
 const at = (p: Pt) => `${p.x.toFixed(1)},${p.z.toFixed(1)}`;
 /** What it is called in a save, among the places that have been picked. */
-export const treeKey = (p: Pt) => `tree:${at(p)}`, stumpKey = (p: Pt) => `stump:${at(p)}`;
+export const treeKey = (p: Pt) => `tree:${at(p)}`, stumpKey = (p: Pt) => `stump:${at(p)}`, /** One that lies there still. */ trunkKey = (p: Pt) => `trunk:${at(p)}`;
+/** Where the one with this name lies, or null if it is the name of something else. */
+export const trunkOf = (key: string): Pt | null => (key.startsWith('trunk:') ? spot(key.slice(6)) : null);
+const spot = (s: string): Pt | null => { const [x, z] = s.split(',').map(Number); return Number.isFinite(x) && Number.isFinite(z) ? { x, z } : null; };
 /** Every tree in a save that is down, and whether its stump is gone too. */
 export const felled = (picked: Iterable<string>): { x: number; z: number; clear: boolean }[] => {
   const all = [...picked], gone = new Set(all.filter((k) => k.startsWith('stump:')).map((k) => k.slice(6)));

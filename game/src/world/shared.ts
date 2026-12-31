@@ -23,6 +23,9 @@ export class Same<T> {
   }
 }
 
+/** The same inside, for lists of numbers and stacks. */
+export const equal = <T>(a: T, b: T) => a === b || JSON.stringify(a) === JSON.stringify(b);
+
 /** How a door or a window is. `open`: null for a window. */
 export type WayNow = { key: string; boards: number; hurt: number; glass: boolean; open: boolean | null; broken: boolean };
 export const nowOf = (w: Way): WayNow => ({ key: w.key, boards: w.boards, hurt: Math.round(w.hurt * 100) / 100, glass: w.glass, open: w.door ? w.door.open : null, broken: !!w.door?.broken });

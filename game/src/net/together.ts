@@ -4,7 +4,7 @@ import type { PlayerState } from '../player/state';
 import { linkFor, pair, type Link } from './link';
 import type { Room as Place } from './address';
 import type { WayNow } from '../world/shared';
-import { crowdMsgs, lootMsgs, wayMsgs, write, type DeadMsg, type Left, type Msg } from './msg';
+import { crowdMsgs, lootMsgs, tookMsgs, wayMsgs, write, type DeadMsg, type Left, type Msg, type Took } from './msg';
 import { Paced } from './paced';
 import type { Sight } from '../zombie/share';
 import { Room, lasting, type Heard } from './room';
@@ -39,6 +39,8 @@ export class Together {
   ways(all: readonly WayNow[]) { this.line.add(wayMsgs(this.room.id, all)); }
   /** Places that were looked through here, and what is left in them. */
   left(all: readonly Left[]) { this.line.add(lootMsgs(this.room.id, all)); }
+  /** What was taken from the land here, or taken apart. */
+  took(all: readonly Took[]) { this.line.add(tookMsgs(this.room.id, all)); }
   /** What has to arrive, one after the other. */
   private line = new Paced<Msg>(0.2);
   /** Somebody has just come: what waited is told them anew. */
