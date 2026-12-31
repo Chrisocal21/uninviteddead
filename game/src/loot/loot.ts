@@ -24,7 +24,7 @@ export const ITEMS = {
   flour: { name: 'Cattail flour', kind: 'makings', lb: 0.3 }, dough: { name: 'Flatbread dough', kind: 'crop', lb: 0.4, keeps: 24 }, bread: { name: 'Flatbread', kind: 'meat', feeds: 24, lb: 0.3, keeps: 96 },
   skewer: { name: 'Raw skewers', kind: 'meat', lb: 0.8, keeps: 24 }, skewers: { name: 'Meat skewers', kind: 'meat', feeds: 44, lb: 0.7, keeps: 48 }, redSkewers: { name: 'Undercooked skewers', kind: 'meat', feeds: 16, lb: 0.8, keeps: 24, ills: 5 }, burger: { name: 'Venison burger', kind: 'meat', feeds: 76, lb: 1.2, keeps: 24 },
   hunterStew: { name: 'Hunter’s stew', kind: 'meat', feeds: 110, wets: 15, lb: 2, keeps: 72 }, mushroomSoup: { name: 'Mushroom soup', kind: 'meat', feeds: 56, wets: 30, lb: 2, keeps: 72 }, tomatoSoup: { name: 'Tomato soup', kind: 'meat', feeds: 48, wets: 34, lb: 2, keeps: 72 },
-  patties: { name: 'Venison patties', kind: 'meat', feeds: 34, lb: 0.8, keeps: 72 }, pink: { name: 'Undercooked patties', kind: 'meat', feeds: 14, lb: 1, keeps: 24, ills: 5 },
+  patties: { name: 'Venison patties', kind: 'meat', feeds: 34, lb: 0.8, keeps: 72 }, pink: { name: 'Undercooked patties', kind: 'meat', feeds: 14, lb: 1, keeps: 24, ills: 5 }, hare: { name: 'Rabbit', kind: 'gear', lb: 4, keeps: 48 },
   fertilizer: { name: 'Bag of fertilizer', kind: 'gear', lb: 5 },
   generator: { name: 'Generator', kind: 'gear', lb: 50 }, gas: { name: 'Can of gas', kind: 'gear', lb: 18 }, gascan: { name: 'Empty gas can', kind: 'gear', lb: 3 },
   rod: { name: 'Fishing rod', kind: 'gear', lb: 1.5 }, log: { name: 'Logs', kind: 'makings', lb: 15 }, bottle: { name: 'Empty bottles', kind: 'makings', lb: 0.1 }, river: { name: 'River water', kind: 'makings', lb: 1 },
@@ -151,12 +151,14 @@ const STACK: Record<Kind, number> = { build: 12, makings: 12, gear: 1, crop: 8, 
 /** What one of each weighs (lb). */
 const POUNDS: Record<Kind, number> = { build: 4, makings: 2, gear: 6, crop: 0.5, meat: 6, seeds: 0.1, ammo: 0.05, food: 0.8, water: 1, medic: 0.6, clothes: 1.8, melee: 2.5, handgun: 2.5, gun: 7, tool: 0.4, part: 60, mod: 0.3 };
 export const pounds = (s: Stack[]) => s.reduce((t, k) => t + k.n * (item(k.id).lb ?? POUNDS[ITEMS[k.id].kind]), 0);
-const OWN: Partial<Record<ItemId, number>> = { nails: 60, plank: 20, scrap: 20, cloth: 20, parts: 20, stones: 20, log: 6, river: 3 };
+const OWN: Partial<Record<ItemId, number>> = { hare: 4, nails: 60, plank: 20, scrap: 20, cloth: 20, parts: 20, stones: 20, log: 6, river: 3 };
 export const PLACES = 16, most = (id: ItemId) => OWN[id] ?? STACK[ITEMS[id].kind];
 /** It goes in the side pockets and takes up no place. */
 export const pocketed = (id: ItemId) => ITEMS[id].kind === 'mod';
+/** Small game hangs off the side of the pack by its feet, two on the left and two on the right. It takes up no place either, but there is no more room for it than that. */
+export const hung = (id: ItemId) => id === 'hare';
 /** Places taken up by these. */
-export const placesIn = (stacks: Stack[]) => stacks.reduce((n, s) => n + (pocketed(s.id) ? 0 : 1), 0);
+export const placesIn = (stacks: Stack[]) => stacks.reduce((n, s) => n + (pocketed(s.id) || hung(s.id) ? 0 : 1), 0);
 export class Pack {
   readonly stacks: Stack[] = [];
   constructor(public places: number = PLACES) {}
@@ -166,11 +168,11 @@ export class Pack {
   add({ id, n, by }: Stack): number {
     const full = most(id);
     for (const s of this.stacks) if (s.id === id) { const k = Math.min(n, full - s.n); if (k > 0 && by !== undefined) s.by = s.by === undefined ? by : (s.by * s.n + by * k) / (s.n + k); s.n += k; n -= k; }
-    while (n > 0 && (pocketed(id) || !this.full)) { const k = Math.min(n, full); this.stacks.push({ id, n: k, ...(by !== undefined ? { by } : {}) }); n -= k; }
+    while (n > 0 && (pocketed(id) || (hung(id) ? !this.count(id) : !this.full))) { const k = Math.min(n, full); this.stacks.push({ id, n: k, ...(by !== undefined ? { by } : {}) }); n -= k; }
     return n;
   }
   /** How many more of this would fit. */
-  room(id: ItemId): number { const full = most(id); return (pocketed(id) ? 99 : this.places - placesIn(this.stacks)) * full + this.stacks.reduce((n, s) => n + (s.id === id ? full - s.n : 0), 0); }
+  room(id: ItemId): number { const full = most(id); return (pocketed(id) ? 99 : hung(id) ? Number(!this.count(id)) : this.places - placesIn(this.stacks)) * full + this.stacks.reduce((n, s) => n + (s.id === id ? full - s.n : 0), 0); }
   /** What there is to plant. */
   seeds(): CropId[] { return CROP_IDS.filter((c) => this.count(seedOf(c)) > 0); }
   take(id: ItemId): boolean { const i = this.stacks.findIndex((s) => s.id === id); if (i < 0) return false; if (--this.stacks[i].n <= 0) this.stacks.splice(i, 1); return true; }

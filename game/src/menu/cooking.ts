@@ -20,7 +20,7 @@ export function createCookPage(root: HTMLElement, thumbs: Thumbs, look: () => Co
       const part = make('section', left), row = (make('h3', part, title), make('div', part, '', 'row'));
       for (const q of RECIPE_IDS) if (RECIPES[q].where === where) {
         const n = can.get(q)!, b = press(row, '', () => { at = q; many = 1; said = ''; show(); }); b.className = `tile${n ? ' ready' : ''}${known.has(q) ? '' : ' unknown'}${q === id ? ' on' : ''}`; b.setAttribute('aria-pressed', String(q === id));
-        picture(b, RECIPES[q].makes); make('span', b, known.has(q) ? RECIPES[q].name : 'Not found yet'); if (n) make('em', b, n > 1 ? `Enough for ${n}` : 'You can cook it');
+        picture(b, RECIPES[q].makes); make('span', b, known.has(q) ? RECIPES[q].name : 'Not found yet'); if (n) make('em', b, `Enough for ${n}`);
       }
     }
     picture(right, r.makes, `big${knows ? '' : ' unknown'}`); make('h2', right, knows ? r.name : 'A recipe you do not know');

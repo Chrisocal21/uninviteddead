@@ -532,8 +532,10 @@ async function main() {
   const wornNow = await worn, bundle = createBundles(), truckViews = trucks.map((t) => { const bed = createBedView({ worn: wornNow, pile: garden.pile, bedroll: () => camps.copy('bedroll'), carcass: animals.carcass }), view = createCarView(bed, { bundle, carcass: animals.carcass }); view.place(t.car, t.seat); view.rig(t.car); bed.show(t.car.bed); scene.add(view.object); return { bed, view }; }), lying_ = new Map<Laid, Object3D>();
   /** The animal over your shoulder, and what you see of it. */
   const ACROSS = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI / 2 - 0.12);
+  const OVER = new Quaternion().setFromEuler(new Euler(0.75, Math.PI + 0.1, 0.1, 'YXZ'));
   let carry: Game | null = null, carried: Object3D | null = null;
-  const shoulder = (g: Game | null) => { if (carried) scene.remove(carried); carry = g; carried = g && animals.carcass(g); if (carried) { carried.traverse((o) => { o.frustumCulled = false; o.castShadow = false; }); scene.add(carried); sounds.scuff(); } };
+  /** A deer or a boar over your shoulder, or nothing. A rabbit hangs on your pack instead, as long as there is room, and your hands stay free. */
+  const shoulder = (g: Game | null) => { if (g?.kind === 'rabbit' && pack.room('hare')) { take([{ id: 'hare', n: 1 }]); sounds.scuff(); g = null; } if (carried) scene.remove(carried); carry = g; carried = g && animals.carcass(g); if (carried) { carried.traverse((o) => { o.frustumCulled = false; o.castShadow = false; }); scene.add(carried); sounds.scuff(); } };
   const showLaid = () => {
     for (const [l, o] of lying_) if (!laid.includes(l)) { scene.remove(o); lying_.delete(l); }
     for (const l of laid) if (!lying_.has(l)) { const o = animals.carcass(l); o.position.set(l.x, l.y, l.z); o.rotation.y = l.yaw; scene.add(o); lying_.set(l, o); }
@@ -1243,7 +1245,7 @@ async function main() {
     if (theyCut(there) && using.now?.what !== 'cut') return { key: `downed ${kind}`, none: `${NAME} is at the ${name}`, list: [] };
     return { key: `downed ${kind}`, none: `You need a knife to butcher the ${name}`, list: [
       ...(pack.blades().length ? [{ say: `butcher the ${name}`, now: true, act: () => { if (pack.room('raw') < NATURE[g.kind].meat) return 'Your pack is full'; return carveUp(() => { if (late()) return say2(`${NAME} was quicker`); const got = butcher(g, pack); if (!got) return say2('Your pack is full'); did('hunt'); lived('game', { what: name }); away(); sounds.cut(); say2(got); }); } }] : []),
-      ...(heavy(kind) ? [] : [{ say: `pick up the ${name}`, act: () => { away(); shoulder({ kind, size, buck }); return ''; } }]),
+      ...(heavy(kind) ? [] : [{ say: kind === 'rabbit' ? 'hang the rabbit on your pack' : `pick up the ${name}`, act: () => { if (kind === 'rabbit' && !pack.room('hare')) return 'Four is all that hangs on your pack'; if (kind === 'rabbit' && late()) return `${NAME} was quicker`; away(); shoulder({ kind, size, buck }); return kind === 'rabbit' ? 'It hangs off the side of your pack. Skin it at a fire or a table' : ''; } }]),
     ] };
   };
   /** What else there is to do where you stand. Without `act` it only tells you why not. */
@@ -1730,6 +1732,7 @@ async function main() {
       if (pot) list.push({ say: `take a bowl of ${DISHES[pot.id].name.toLowerCase()} with you. ${pot.n} left`, how: 'take', act: () => { const all = bowlOf(pot); if (!all) return ''; if (pot.n < 1) dishes.splice(dishes.indexOf(pot), 1); dished(); return `Ready: ${told(all[0])}${take(all) ? '' : FULL_}`; } });
       if (can && !raws.length) list.push(open);
       if (early_) list.push(lift_(early_));
+      if (pack.count('hare') && pack.blades().length) list.push({ say: sayPrep('skin', pack), how: 'slice', long: secsFor('skin', batch('skin', pack)), act: () => { sounds.cut(); return prepare('skin', pack).say; } });
       if (pack.count('river') && (on || camp)) list.push({ say: 'boil your river water', act: () => { const n = boil(pack); if (!n) return 'Your pack is full'; alight(); did('boil'); return `Ready: ${told({ id: 'water', n })}`; } });
       if (here.length && camp && !on && !mineFire) list.push({ say: 'light the fire under it', act: () => { alight(); return ''; } });
       if (pack.count('branch') && hungry(fire, now)) list.push({ say: 'put a branch on', act: () => { if (!pack.take('branch')) return ''; feed(fire, land.clock.hours); if (!mineFire) { lit.set(camp!, fire.until); camps.burn(camp!, true); } sounds.scuff(); return ''; } });
@@ -1918,7 +1921,7 @@ async function main() {
     told_ = Math.max(0, told_ - dt);
     if (talks_ > 0 && (talks_ -= dt) <= 0) talk.classList.remove('on');
     const now = fly || down || using.now || asleep ? null : handy(), cell = now?.act ? atHand()?.cell : undefined;
-    { const by = cell === undefined || filming() ? null : nearest().by; truckViews.forEach((v, i) => v.bed.point(trucks[i] === by ? cell! : null)); }
+    { const by = cell === undefined || filming() ? null : nearest().by; truckViews.forEach((v, i) => v.bed.point(trucks[i] !== by ? null : carry ? 0 : cell || null)); }
     if (!told_ || line?.bite != null) { let todo: Chore | null = null; const key = keyFor('search'), body = now ? null : corpse(), here = now || body ? null : spot(), box = now || body || here ? null : bed(), idle = fly ? `${keyFor('jump')} up, ${keyFor('crouch')} down, ${keyFor('run')} fast. Touch the ground to walk` : down || phone.out || built!.book ? '' : using.now ? (prying ? `The ${prying.strip.name}: ${inWords(prying.strip.gives)}` : '') : now ? (now.act ? orApart(now.hint) : now.hint) : body ? `${key} to search the ${body.life}` : here ? `${key} to search ${nameOf_(here)}` : box ? tend(box, key) : asleep ? '' : orApart((todo = chore())?.hint ?? '') || (player.pitch < -0.35 && horde.bare(player, 1.3) ? 'Nothing left on this one' : ''), text = line ? (line.bite !== null ? `Now! ${key} to pull it in` : `Watch the float. ${key} to take the line in`) : idle; if (hint.textContent !== text) hint.textContent = text; canUse = !!(now ? now.act : body || here || box || (todo as Chore | null)?.act); }
   };
   // the stragglers
@@ -2176,8 +2179,8 @@ async function main() {
     if (carry && (down || wants.fire || wants.bash || wants.pick)) setDown(); // you need your hands
     if (carry && carried) {
       nothing();
-      const big = carry.kind !== 'rabbit'; carried.visible = !fly && !filming(); // across your arms, along the bottom of what you see
-      carried.quaternion.copy(camera.quaternion).multiply(ACROSS); carried.position.set(big ? 0.12 : 0.2, big ? -0.98 : -0.5, big ? -0.85 : -0.6).applyQuaternion(camera.quaternion).add(camera.position);
+      const big = carry.kind !== 'rabbit'; carried.visible = !fly && !filming(); // over your right shoulder: its back end is behind you, and its legs hang down in front
+      const step = player.speed > 0.4 ? Math.sin(performance.now() / 270) * 0.014 : 0; carried.quaternion.copy(camera.quaternion).multiply(big ? OVER : ACROSS); carried.position.set(big ? 0.6 : 0.2, (big ? -0.66 : -0.5) + step, big ? -0.32 : -0.6).applyQuaternion(camera.quaternion).add(camera.position);
     }
     if (built!.on && (ride || fitting || fly || down || asleep || carry || using.now?.what === 'board')) built!.close();
     if ((line || rodView.held) && (wants.fire || wants.aim || wants.swap || wants.pick || wants.bash || wants.reload || player.speed > 1.2 || player.climbing !== null || ride || fitting || built!.on || down || asleep)) takeIn();

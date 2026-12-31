@@ -7,6 +7,7 @@ export type Prep = { /** Where on the table. */ at: 'board' | 'grinder' | 'morta
 export const TABLE = { long: 1.74, high: 0.9, deep: 1.06, grinder: { x: 1.42, z: 0.72, up: 0.2 }, tray: { x: 1.255, z: 0.72 }, mortar: { x: 0.24, z: 0.86, up: 0.088 }, bowl: { x: 0.38, z: 0.58, up: 0.085 }, board: { x: 0.8, z: 0.8, long: 0.44, deep: 0.32, up: 0.024 } } as const;
 /** In the order you do them. */
 export const PREPS = {
+  skin: { at: 'board', needs: { hare: 1 }, gives: { id: 'raw', n: 1 }, how: 'slice', first: 2.6, each: 1 },
   cut: { at: 'board', needs: { raw: 1 }, gives: { id: 'cubes', n: 1 }, how: 'slice', first: 2.2, each: 0.4 },
   grind: { at: 'grinder', needs: { cubes: 1 }, gives: { id: 'ground', n: 1 }, how: 'crank', first: 2.6, each: 0.45 },
   crush: { at: 'mortar', needs: { nettle: 1, chopped: 1 }, gives: { id: 'rub', n: 2 }, how: 'pound', first: 2.2, each: 0.4 },
@@ -40,6 +41,7 @@ const count = (n: number, one: string, more: string) => (n > 1 ? `${n} ${more}` 
 /** "cut up 4 pieces of meat and 2 onions". */
 export function sayPrep(id: PrepId, p: Pick<Pack, 'count'>): string {
   const n = batch(id, p), meat = p.count('raw'), o = onions(p); if (id === 'cut') return `cut up ${[meat && count(meat, 'the meat', 'pieces of meat'), o && count(o, 'an onion', 'onions')].filter(Boolean).join(' and ')}`;
+  if (id === 'skin') return `skin ${count(n, 'the rabbit', 'rabbits')}`;
   if (id === 'grind') return `grind ${count(n, 'the meat', 'pieces of meat')}`;
   if (id === 'crush') return `crush ${count(n, 'a nettle', 'nettles')} and ${count(n, 'an onion', 'onions')}`;
   return { mix: `mix it and shape ${n * PREPS.mix.gives.n} patties`, thread: `thread ${n * PREPS.thread.gives.n} skewers`, mill: `crush ${count(n, 'the cattail root', 'cattail roots')} to flour`, dough: `knead dough for ${count(n, 'a flatbread', 'flatbreads')}`, burger: `put ${count(n, 'a burger', 'burgers')} together`, chop: `chop ${count(n, 'an onion', 'onions')}` }[id];

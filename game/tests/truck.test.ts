@@ -37,7 +37,7 @@ describe('the El Cajon', () => {
 describe('the bed', () => {
   it('has a spot for the deer that nothing else takes, and a side for everything else', () => {
     const b: Stowed[] = [], kinds = ['deer', 'boar', 'deer', 'deer'] as const; for (const kind of kinds) expect(stow(b, { game: { ...deer, kind } }, 7)).toBe(true); expect(b.map((s) => s.at)).toEqual(PILE); expect(piled(b)).toBe(4);
-    expect(spotFor(b, { game: deer })).toBe(-1); expect(noRoom(b, { game: deer })).toMatch(/4 is all/); expect(new Set(PILE.map((at) => heightOf(b, at))).size).toBe(4);
+    expect(spotFor(b, { game: deer })).toBe(-1); expect(noRoom(b, { game: deer })).toMatch(/Four is all/); expect(new Set(PILE.map((at) => heightOf(b, at))).size).toBe(4);
     while (stow(b, { box: 'case', stacks: [{ id: 'beer', n: 1 }] }, 0)); expect(b.slice(4).map((s) => s.at).sort((x, y) => x - y)).toEqual(SIDE); expect(noRoom(b, { roll: true })).toMatch(/no room on that side/);
   });
   it('gives you the deer on top first, and what stands on a box comes down when the box goes', () => {

@@ -4,7 +4,7 @@ import { CHAPTERS, GOALS, MORE, MOST, TO_DO, type GoalId } from '../life/goals';
 import { TOWNS } from '../world/places';
 import { LEVELS, LEVEL_IDS, type LevelId } from '../life/level';
 import { codeOf } from '../net/address';
-import { ITEMS, ITEM_IDS, placesIn, pocketed, type ItemId, type Stack } from '../loot/loot';
+import { ITEMS, ITEM_IDS, hung, placesIn, pocketed, type ItemId, type Stack } from '../loot/loot';
 import { clockText } from '../life/needs';
 import { HEROES, WHO, type Who } from '../friend/duo';
 import { SORTS, SORT_IDS, type Sort } from '../loot/sort';
@@ -102,7 +102,7 @@ export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapMod
 
 /** What is in a pack: a place each, and under that the weapon parts, which take none. `press`: what clicking one does. */
 function cells(into: HTMLElement, thumbs: Thumbs, stacks: Stack[], places: number, tell: (s: Stack | null) => void, press: (i: number) => void) {
-  const all = stacks.map((s, i) => ({ s, i })), things = all.filter(({ s }) => !pocketed(s.id)), parts = all.filter(({ s }) => pocketed(s.id)), grid = make('div', into, '', 'bag');
+  const all = stacks.map((s, i) => ({ s, i })), things = all.filter(({ s }) => !pocketed(s.id) && !hung(s.id)), game = all.filter(({ s }) => hung(s.id)), parts = all.filter(({ s }) => pocketed(s.id)), grid = make('div', into, '', 'bag');
   const cell = (grid: HTMLElement, { s, i }: { s: Stack; i: number }) => {
     const b = make('button', grid, '', 'cell'), pic = make('i', b), css = thumbs.css(s.id); b.type = 'button'; if (css) pic.style.background = css; else pic.className = 'none';
     make('span', b, ITEMS[s.id].name); if (s.n > 1) make('b', b, String(s.n));
@@ -110,6 +110,7 @@ function cells(into: HTMLElement, thumbs: Thumbs, stacks: Stack[], places: numbe
     b.addEventListener('click', () => press(i));
   };
   for (let k = 0; k < Math.max(places, things.length); k++) if (things[k]) cell(grid, things[k]); else make('div', grid, '', 'cell empty');
+  if (game.length) { make('h3', into, 'Hanging off the side of your pack'); const row = make('div', into, '', 'bag'); for (const p of game) cell(row, p); }
   if (parts.length) { make('h3', into, 'Weapon parts, they take no places'); const row = make('div', into, '', 'bag'); for (const p of parts) cell(row, p); }
 }
 

@@ -52,8 +52,8 @@ export function createBundles(): (i: number) => Object3D {
   const soft = new MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 }), made = CLOTH.map((c) => { const all = backpack(c), g = mergeGeometries(all)!; all.forEach((x) => x.dispose()); return g.scale(1, 1, 0.78); });
   return (i) => { const m = new Mesh(made[i % made.length], soft), o = new Group(); m.castShadow = m.receiveShadow = true; m.rotation.y = Math.sin(i * 7.3) * 0.12; o.add(m); return o; };
 }
-/** How each of the four on the pile lies: a little aside and along (m), turned, and tipped (rad). No two the same way, as somebody throws them. */
-const LIES = [[0, 0, 0, 0], [0.05, -0.08, 0.16, 0.05], [-0.04, 0.07, -0.13, -0.06], [0.03, -0.03, 0.24, 0.08]] as const;
+/** How each of the four on the pile lies: aside and along (m), turned and tipped (rad), and which end its head is. Nobody lays them down neatly. */
+const LIES = [[0, 0.3, 0.06, 0, 1], [0.03, -0.32, -0.1, 0.13, -1], [-0.02, 0.24, 0.22, -0.06, 1], [0.04, -0.26, -0.2, 0.12, -1]] as const;
 export type BedView = { object: Group; show(all: Stowed[]): void; /** Lights up one place, or none. */ point(cell: number | null): void };
 export function createBedView(from: { worn: Material; pile(stacks: { id: CropId; n: number }[], half: number, long: number): Group; bedroll(): Object3D; carcass(g: Game): Object3D }): BedView {
   const object = new Group(), things = new Group(), soft = new MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 }), spots = Array.from({ length: CELLS }, (_, i) => placeOf(i)), made: BufferGeometry[] = [], heaps: InstancedMesh[] = [];
@@ -63,7 +63,7 @@ export function createBedView(from: { worn: Material; pile(stacks: { id: CropId;
   let shown = '', was: Stowed[] = [], old = false;
   return {
     object,
-    point(cell) { mark.visible = cell !== null; if (cell !== null) { const deer = cell === 0 && !old; mark.position.set(spots[cell].x, BED.floor + 0.012 + heightOf(was, cell), spots[cell].z); mark.scale.set(deer ? 2.1 : 1, 1, deer ? 3.1 : 1); } },
+    point(cell) { mark.visible = cell !== null; if (cell !== null) { const deer = cell === 0 && !old; mark.position.set(spots[cell].x, BED.floor + 0.012 + heightOf(was, cell), spots[cell].z); mark.scale.set(deer ? 2.1 : 1, 1, deer ? 3.1 : 1); (mark.material as MeshStandardNodeMaterial).opacity = deer ? 0.09 : 0.22; } },
     show(all) {
       const now = JSON.stringify(all);
       if (now === shown) return;
@@ -82,7 +82,7 @@ export function createBedView(from: { worn: Material; pile(stacks: { id: CropId;
         if ('box' in s) boxes[s.box](s, x, y, z, turn);
         else if ('roll' in s) { const o = from.bedroll(); o.scale.set(0.28, 1, 0.62); o.position.set(x, y, z); things.add(o); }
         else if (!big(s)) { const o = from.carcass(s.game); o.rotation.y = 0.4; o.position.set(x, y, z); things.add(o); }
-        else { const o = from.carcass(s.game), i = Math.max(0, PILE.indexOf(s.at)), [dx, dz, yaw, roll] = LIES[i]; o.rotation.set(0, Math.PI + yaw, roll); o.position.set(x + dx, y, z + dz); things.add(o); }
+        else { const o = from.carcass(s.game), [dx, dz, yaw, tip, end] = LIES[Math.max(0, PILE.indexOf(s.at))]; o.rotation.set(tip, Math.PI + yaw, 0); o.scale.z = end; o.position.set(x + dx, y, z + dz); things.add(o); }
       }
       if (kit.triangles) mesh(kit.geometry(), from.worn);
       if (bits.length) { mesh(mergeGeometries(bits)!, soft); for (const g of bits) g.dispose(); }

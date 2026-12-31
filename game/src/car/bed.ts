@@ -68,7 +68,7 @@ export function inCell(all: readonly Stowed[], cell: number): Stowed | null {
 }
 /** Why it does not go in, or null if it does. */
 export function noRoom(all: readonly Stowed[], what: Load): string | null {
-  if (spotFor(all, what) < 0) return !big(what) ? 'There is no room on that side of the bed' : crowded(all) ? 'Something stands where the deer go. Take it out first' : `${PILE.length} is all the pile holds`;
+  if (spotFor(all, what) < 0) return !big(what) ? 'There is no room on that side of the bed' : crowded(all) ? 'Something stands where the deer go. Take it out first' : 'Four is all the pile holds';
   return loadOf([...all]) + weighs(what) > LIMIT ? TOO_MUCH : null;
 }
 
@@ -129,11 +129,11 @@ export function butcher(g: Game, pack: Pack): string | null {
   pack.add({ id: 'raw', n }); return `Took: ${told({ id: 'raw', n })}. Cook it at a camp`;
 }
 
-/** How tall each thing is, for what stands on top of it, and how much higher each deer on the pile lies (m). */
-const TALL: Record<Box, number> = { crate: 0.285, case: 0.14, bag: 0.24 }, LAYER = 0.2;
+/** How tall each thing is, for what stands on top of it, and how high each of the four on the pile lies: two on the floor, one behind the other, and two on those (m). */
+const TALL: Record<Box, number> = { crate: 0.285, case: 0.14, bag: 0.24 }, HIGH = [0, 0.09, 0.37, 0.46];
 /** How high over the floor of the bed it lies (m). */
 export function heightOf(all: readonly Stowed[], at: number): number {
-  if (at >= PILE[1]) return PILE.indexOf(at) * LAYER;
+  if (at >= PILE[1]) return HIGH[PILE.indexOf(at)];
   const under = at >= SIDE[ON_TOP] ? at_(all, at - ON_TOP) : null; return under && 'box' in under ? TALL[under.box] : 0;
 }
 /** The place in the bed you are looking at, in the car's own metres: 0 is anywhere on the spot for the deer. What stands there is taller than an empty place. */
@@ -141,7 +141,7 @@ export function cellAt(eye: { x: number; y: number; z: number }, ahead: { x: num
   let best: { cell: number; far: number } | null = null;
   const look = (cell: number, x0: number, x1: number, low: number, high: number, z0: number, z1: number) => { const far = boxAhead(eye, ahead, reach, { x: x0, y: BED.floor + low, z: z0 }, { x: x1, y: BED.floor + high, z: z1 }); if (far !== null && (!best || far < best.far)) best = { cell, far }; };
   const deer = placeOf(0), long = (ROWS * SPOTS.along) / 2, old = crowded(all), n = piled(all);
-  if (!old) look(0, deer.x - SPOTS.across - 0.12, deer.x + SPOTS.across, -0.1, n ? 0.16 + n * LAYER : 0.02, deer.z - long, deer.z + long);
+  if (!old) look(0, deer.x - SPOTS.across - 0.12, deer.x + SPOTS.across, -0.1, n ? 0.4 + HIGH[n - 1] : 0.02, deer.z - long, deer.z + long);
   for (const cell of [...(old ? [0, 1, 2, 3, 4, 5] : []), ...SIDE]) {
     const up = cell >= SIDE[ON_TOP], here = at_(all, cell); if (up && !here) continue; // you look at a box, and what you put there goes on top of it
     const { x, z } = old && cell < OLD ? oldPlace(cell) : placeOf(cell), wide = SPOTS.across / 2, foot = heightOf(all, cell);

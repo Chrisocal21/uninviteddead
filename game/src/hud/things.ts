@@ -1,5 +1,5 @@
 /** What you can carry, as things to look at: the game's own models, and plain shapes built here for what has no model. For the small pictures, and for your hands. */
-import { Box3, BoxGeometry, BufferAttribute, BufferGeometry as Geometry, CapsuleGeometry, Color, CylinderGeometry, Group, LatheGeometry, Mesh, MeshStandardNodeMaterial, SphereGeometry, TorusGeometry, Vector2, Vector3, type BufferGeometry, type MeshStandardMaterial, type Object3D } from 'three/webgpu';
+import { Box3, BoxGeometry, BufferAttribute, BufferGeometry as Geometry, CapsuleGeometry, Color, CylinderGeometry, Group, LatheGeometry, Mesh, MeshStandardNodeMaterial, SkinnedMesh, SphereGeometry, TorusGeometry, Vector2, Vector3, type BufferGeometry, type MeshStandardMaterial, type Object3D } from 'three/webgpu';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { PartId } from '../car/parts';
@@ -132,12 +132,22 @@ const BUILT = {
 } satisfies Partial<Record<ItemId, () => Object3D>>;
 export const FILES = { raw: 'food/meat', branch: 'items/sticks', log: 'items/logs', fiber: 'items/fiber', bedroll: 'props/bedroll', jerky: 'food/jerky', carrot: 'food/carrot', potato: 'food/potato', cooked: 'food/steak', fish: 'food/trout', generator: 'props/generator', gas: 'items/fuel_can', gascan: 'items/fuel_can', grilled: 'food/pike', water: 'items/water_bottle', bandage: 'items/bandage_cloth', kit: 'items/medkit', plank: 'props/planks', nails: 'props/nuts_and_bolts', hammer: 'props/hammer' } satisfies Partial<Record<ItemId, string>>;
 /** Anything you can carry that has no picture stops the build here. */
-const NONE: Record<Exclude<ItemId, HeldId | ModId | keyof typeof BUILT | keyof typeof FILES>, never> = {}; void NONE;
+const NONE: Record<Exclude<ItemId, 'hare' | HeldId | ModId | keyof typeof BUILT | keyof typeof FILES>, never> = {}; void NONE;
 
 export type Things = Map<ItemId, Object3D>;
+/** An animal from the woods that does not move any more: its skin set where its bones are, hanging by its hind feet. */
+function hanging(scene: Object3D): Object3D {
+  const out = new Group(), v = new Vector3(); scene.updateMatrixWorld(true);
+  scene.traverse((o) => {
+    if (!(o instanceof SkinnedMesh)) return; o.skeleton.update(); const g = o.geometry.clone(), at = g.getAttribute('position'), pos = new Float32Array(at.count * 3);
+    for (let i = 0; i < at.count; i++) { o.getVertexPosition(i, v); v.applyMatrix4(o.matrixWorld).toArray(pos, i * 3); }
+    for (const n of ['skinIndex', 'skinWeight']) g.deleteAttribute(n); g.setAttribute('position', new BufferAttribute(pos, 3)); g.computeVertexNormals(); const m = new Mesh(g, o.material); m.castShadow = m.receiveShadow = true; out.add(m);
+  });
+  const turned = group(out); out.rotation.x = Math.PI / 2; return turned;
+}
 export async function loadThings(): Promise<Things> {
-  const loader = new GLTFLoader();
-  return new Map<ItemId, Object3D>([...Object.entries(BUILT).map(([id, make]) => [id as ItemId, make()] as [ItemId, Object3D]), ...MOD_IDS.map((id) => [id, loosePart(id)] as [ItemId, Object3D]), ...await Promise.all(Object.entries(FILES).map(async ([id, f]) => [id as ItemId, (await loader.loadAsync(`${import.meta.env.BASE_URL}assets/${f}.glb`)).scene] as [ItemId, Object3D]))]);
+  const loader = new GLTFLoader(), hare = hanging((await loader.loadAsync(`${import.meta.env.BASE_URL}assets/animals/rabbit.glb`)).scene);
+  return new Map<ItemId, Object3D>([['hare', hare] as [ItemId, Object3D], ...Object.entries(BUILT).map(([id, make]) => [id as ItemId, make()] as [ItemId, Object3D]), ...MOD_IDS.map((id) => [id, loosePart(id)] as [ItemId, Object3D]), ...await Promise.all(Object.entries(FILES).map(async ([id, f]) => [id as ItemId, (await loader.loadAsync(`${import.meta.env.BASE_URL}assets/${f}.glb`)).scene] as [ItemId, Object3D]))]);
 }
 
 /** Lying down, one across the other, true to size (m). */
