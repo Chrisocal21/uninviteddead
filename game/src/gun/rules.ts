@@ -12,7 +12,7 @@ export const GUNS: Record<GunId, GunStats> = {
   /** One long round at a time, a bolt to work by hand after each, and it goes where you point it as far as you can see. */ rifle: { name: 'Hunting rifle', damage: 150, pellets: 1, spread: 0.0011, between: 1.3, magazine: 4, reload: 3.4, each: 0.7, range: 260, kick: 0.04, push: 6.5, hip: 1.9 },
 };
 /** Yours from the start. Any other gun is a thing in your pack, like the hatchet: found, carried, left in a truck, lost with your bag. */
-export const YOURS: readonly GunId[] = ['pistol', 'shotgun'];
+export const YOURS: readonly GunId[] = ['pistol'];
 /** They share their shells. */
 export const SHOTGUNS: readonly GunId[] = ['shotgun', 'pump'];
 /** They share a key and a place on screen. */
@@ -101,15 +101,15 @@ export class Arms {
   /** What was in your hand has left your pack: back to the pistol. */
   keep() { if (this.has(this.id)) return; this.id = 'pistol'; this.drop(); }
   /** The long gun its key and its place on screen stand for: the one in your hand, or the one you held last. */
-  get shotgun(): GunId { return LONG_GUNS.includes(this.id as GunId) ? (this.id as GunId) : this.has(this.last) ? this.last : 'shotgun'; }
+  get shotgun(): GunId | null { return LONG_GUNS.includes(this.id as GunId) ? (this.id as GunId) : this.has(this.last) ? this.last : LONG_GUNS.find((g) => this.has(g)) ?? null; }
   /** The blade its key and its place on screen stand for: the one in your hand, the one you held last, or the first you have. */
   get blade(): MeleeId | null { return isGun(this.id) ? (this.sharp && this.has(this.sharp) ? this.sharp : this.blades()[0] ?? null) : this.id; }
   /** You just picked this one up: its key brings it. */
   took(id: MeleeId) { this.sharp = id; this.just = true; }
   /** Rounds in the guns you have. A shell is worth `shell` of them. */
   loaded(shell = 1): number { return this.guns().reduce((n, id) => n + this.ammo[id] * (id === 'pistol' ? 1 : shell), 0); }
-  /** With all you carry for them. */
-  get rounds(): number { return this.loaded() + this.spare.pistol + this.spare.shotgun + this.spare.rifle; }
+  /** With all you carry for them. Not what you have no gun for yet. */
+  get rounds(): number { return this.loaded() + (this.has('pistol') ? this.spare.pistol : 0) + (SHOTGUNS.some((g) => this.has(g)) ? this.spare.shotgun : 0) + (this.has('rifle') ? this.spare.rifle : 0); }
   /** Hands off whatever they were doing with it. */
   private drop() { this.left = this.wait = this.work = 0; this.due = null; }
   private begin(id: GunId, out: Happened[]) { const gun = this.can.gun(id); this.fresh = !this.ammo[id]; this.whole = this.left = gun.each ? gun.each + workOf(id).first : gun.reload; this.due = null; out.push('reload'); }
@@ -117,10 +117,10 @@ export class Arms {
   private shut(out: Happened[]) { const work = workOf(this.id); this.left = 0; if (this.fresh && this.ammo[this.id as GunId] && this.id !== 'rifle') { this.work = work.takes; out.push('rack'); } this.fresh = false; this.cool = Math.max(this.cool, this.work || work.home); }
 
   private other(w: Wants): HeldId {
-    if (w.pick && w.pick !== 'melee' && !this.has(w.pick)) return this.id;
+    if (w.pick && w.pick !== 'melee' && w.pick !== 'shotgun' && !this.has(w.pick)) return this.id;
     const mine = this.blades(), next = (all: HeldId[]) => all[(all.indexOf(this.id) + 1) % all.length];
     if (w.pick === 'melee') return !mine.length ? this.id : isGun(this.id) || (this.just && this.sharp && this.has(this.sharp)) ? (isGun(this.id) ? this.blade! : this.sharp!) : next(mine);
-    if (w.pick === 'shotgun') return LONG_GUNS.includes(this.id as GunId) ? next(LONG_GUNS.filter((g) => this.has(g))) : this.shotgun; // one key for all of them: again for the next one
+    if (w.pick === 'shotgun') return LONG_GUNS.includes(this.id as GunId) ? next(LONG_GUNS.filter((g) => this.has(g))) : this.shotgun ?? this.id; // one key for all of them: again for the next one
     return w.pick ?? (w.swap ? next([...this.guns(), ...mine]) : this.id);
   }
 

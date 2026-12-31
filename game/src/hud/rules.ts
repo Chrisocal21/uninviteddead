@@ -26,12 +26,12 @@ export type Slot = { what: HeldId | ItemId | null; name: string; /** How many, w
 /** What you call a gun: in its place on screen, on the Weapons tab and in the list of keys. */
 export const GUN_NAMES: Record<GunId, string> = { pistol: 'Pistol', shotgun: 'Sawed-off', pump: 'Pump shotgun', rifle: 'Hunting rifle' };
 /** The five places at the bottom: pistol, long gun (the one its key brings up), blade, something to eat or drink, something for a wound. */
-export function hotbar(pack: Pack, s: { held: HeldId; /** Which of your long guns. */ shotgun?: GunId; /** Which of your blades. */ blade?: MeleeId | null; food: number; water: number; health: number; /** A bad one (`life/wound.ts`). */ wound?: boolean; using: ItemId | null }): Slot[] {
+export function hotbar(pack: Pack, s: { held: HeldId; /** Which of your long guns, or null while you have none. */ shotgun?: GunId | null; /** Which of your blades. */ blade?: MeleeId | null; food: number; water: number; health: number; /** A bad one (`life/wound.ts`). */ wound?: boolean; using: ItemId | null }): Slot[] {
   const blades = MELEE_IDS.filter((id) => pack.count(id) > 0), blade = isGun(s.held) ? s.blade ?? blades[0] ?? null : s.held;
   const carried = (id: ItemId | null, on: boolean): Slot => ({ what: id, name: id ? ITEMS[id].name : '', n: id ? pack.count(id) : null, on });
   const busy = s.using, food = busy && eaten(busy) ? busy : snack(pack, s), medic = busy && !eaten(busy) ? busy : dose(pack, s.health, s.wound);
   return [
-    ...(['pistol', s.shotgun ?? 'shotgun'] as const).map((id): Slot => ({ what: id, name: GUN_NAMES[id], n: null, on: !busy && s.held === id })),
+    ...(['pistol', s.shotgun === undefined ? 'shotgun' : s.shotgun] as const).map((id): Slot => ({ what: id, name: id ? GUN_NAMES[id] : '', n: null, on: !busy && id !== null && s.held === id })),
     { what: blade, name: blade ? ITEMS[blade].name : '', n: null, on: !busy && blade !== null && s.held === blade },
     carried(food, busy !== null && food === busy), carried(medic, busy !== null && medic === busy),
   ];

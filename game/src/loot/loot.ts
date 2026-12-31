@@ -45,7 +45,7 @@ export const ITEMS = {
   cordWrap: { name: 'Cord wrap', kind: 'mod', lb: 0.1 }, wristLoop: { name: 'Wrist loop', kind: 'mod', lb: 0.1 }, longHandle: { name: 'Longer handle', kind: 'mod', lb: 1 }, whetstone: { name: 'Whetstone', kind: 'mod', lb: 0.5 }, backWeight: { name: 'Weighted back', kind: 'mod', lb: 0.7 },
   gunBlue: { name: 'Gun blue', kind: 'mod' }, steelWool: { name: 'Steel wool', kind: 'mod', lb: 0.1 }, greenPaint: { name: 'Green paint', kind: 'mod', lb: 0.6 }, whitePaint: { name: 'White paint', kind: 'mod', lb: 0.6 }, burlap: { name: 'Burlap strips', kind: 'mod' }, rustWater: { name: 'Rust water', kind: 'mod', lb: 0.4 },
   fishline: { name: 'Fishing line', kind: 'makings', lb: 0.1 },
-  fireaxe: { name: 'Fire axe', kind: 'melee', lb: 6 }, propaneTank: { name: 'Propane tank', kind: 'gear', lb: 28 },
+  fireaxe: { name: 'Fire axe', kind: 'melee', lb: 6 }, propaneTank: { name: 'Propane tank', kind: 'gear', lb: 28 }, shotgun: { name: 'Sawed-off shotgun', kind: 'gun', lb: 4.5 },
 } as const satisfies Record<string, Item>;
 export type ItemId = keyof typeof ITEMS;
 export const ITEM_IDS = Object.keys(ITEMS) as ItemId[];
@@ -186,6 +186,8 @@ export class Pack {
     while (n > 0 && (pocketed(id) || (hung(id) ? !this.count(id) : !this.full))) { const k = Math.min(n, full); this.stacks.push({ id, n: k, ...(by !== undefined ? { by } : {}) }); n -= k; }
     return n;
   }
+  /** All that a save says you had, even when that is more than fits now. */
+  load(all: readonly Stack[]) { for (const s of all) { const n = this.add(s); if (n) this.stacks.push({ ...s, n }); } }
   /** How many more of this would fit. */
   room(id: ItemId): number { const full = most(id); return (pocketed(id) ? 99 : hung(id) ? Number(!this.count(id)) : this.places - placesIn(this.stacks)) * full + this.stacks.reduce((n, s) => n + (s.id === id ? full - s.n : 0), 0); }
   /** What there is to plant. */

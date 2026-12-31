@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { Arms, GUNS, PUMP, SHOTGUNS, YOURS, pumped, twoHands, type GunId } from '../src/gun/rules';
+import { Arms, GUNS, PUMP, SHOTGUNS, pumped, twoHands, type GunId } from '../src/gun/rules';
 import { GUN_NAMES, hotbar } from '../src/hud/rules';
 import { GUNS_IN, ITEMS, Pack, Pockets } from '../src/loot/loot';
 import { weaponName } from '../src/menu/weapons';
 import { restore } from '../src/save/save';
 
 const luck = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const BOTH: readonly GunId[] = ['pistol', 'shotgun'];
 /** The pump in your hands, with this many in it and this many in your pack. */
-const armed = (loaded: number, shells: number, guns: readonly GunId[] = [...YOURS, 'pump']) => { const a = new Arms({ pistol: 24, shotgun: shells, pump: shells, rifle: 0 }, () => ['hunting'], undefined, () => guns); a.id = 'pump'; a.ammo.pump = loaded; return a; };
+const armed = (loaded: number, shells: number, guns: readonly GunId[] = [...BOTH, 'pump']) => { const a = new Arms({ pistol: 24, shotgun: shells, pump: shells, rifle: 0 }, () => ['hunting'], undefined, () => guns); a.id = 'pump'; a.ammo.pump = loaded; return a; };
 const run = (a: Arms, seconds: number) => { const out: string[] = []; for (let t = 0; t < seconds; t += 1 / 60) out.push(...a.update(1 / 60, {})); return out; };
 const each = GUNS.pump.each!;
 
@@ -39,14 +40,14 @@ describe('the pump shotgun', () => {
     const a = armed(5, 9); a.id = 'pistol'; expect(a.shotgun).toBe('pump'); const press = () => { a.update(0.016, { pick: 'shotgun' }); run(a, 1); return a.id; }; expect([press(), press(), press()]).toEqual(['pump', 'shotgun', 'pump']); a.update(0.016, { pick: 'shotgun' }); a.update(0.016, { pick: 'pistol' }); expect(a.shotgun).toBe('shotgun'); expect(press()).toBe('shotgun'); // the one you held last
   });
   it('is not there when you do not have it', () => {
-    const a = armed(5, 9, YOURS); a.keep(); expect(a.id).toBe('pistol'); expect(a.shotgun).toBe('shotgun'); a.update(0.016, { pick: 'shotgun' }); run(a, 1); expect(a.id).toBe('shotgun'); a.update(0.016, { pick: 'shotgun' }); expect(a.id).toBe('shotgun'); a.update(0.016, { pick: 'pump' }); expect(a.id).toBe('shotgun');
+    const a = armed(5, 9, BOTH); a.keep(); expect(a.id).toBe('pistol'); expect(a.shotgun).toBe('shotgun'); a.update(0.016, { pick: 'shotgun' }); run(a, 1); expect(a.id).toBe('shotgun'); a.update(0.016, { pick: 'shotgun' }); expect(a.id).toBe('shotgun'); a.update(0.016, { pick: 'pump' }); expect(a.id).toBe('shotgun');
     const seen = new Set<string>(); for (let i = 0; i < 8; i++) { a.update(0.016, { swap: true }); run(a, 1); seen.add(a.id); } expect([...seen].sort()).toEqual(['hunting', 'pistol', 'shotgun']); expect(a.loaded()).toBe(a.ammo.pistol + a.ammo.shotgun);
   });
   it('is held with two hands, like the sawed-off', () => { expect(SHOTGUNS.every(twoHands)).toBe(true); expect(twoHands('pistol')).toBe(false); });
 });
 describe('having one', () => {
   it('is a thing in your pack: one place, and it takes the shells of the sawed-off', () => {
-    const p = new Pack(); p.add({ id: 'shells', n: 7 }); expect(p.guns()).toEqual(['pistol', 'shotgun']); expect(p.add({ id: 'pump', n: 1 })).toBe(0); expect(p.guns()).toEqual(['pistol', 'shotgun', 'pump']); expect(p.stacks.length).toBe(2); const s = p.spare(); expect([s.shotgun, s.pump]).toEqual([7, 7]); s.pump -= 2; expect(p.count('shells')).toBe(5);
+    const p = new Pack(); p.add({ id: 'shells', n: 7 }); p.add({ id: 'shotgun', n: 1 }); expect(p.guns()).toEqual(['pistol', 'shotgun']); expect(p.add({ id: 'pump', n: 1 })).toBe(0); expect(p.guns()).toEqual(['pistol', 'shotgun', 'pump']); expect(p.stacks.length).toBe(3); const s = p.spare(); expect([s.shotgun, s.pump]).toEqual([7, 7]); s.pump -= 2; expect(p.count('shells')).toBe(5);
   });
   it('is called the same everywhere', () => { expect(GUN_NAMES).toEqual({ pistol: 'Pistol', shotgun: 'Sawed-off', pump: 'Pump shotgun', rifle: 'Hunting rifle' }); for (const id of ['pistol', 'shotgun', 'pump', 'rifle'] as const) expect(weaponName(id)).toBe(GUN_NAMES[id]); expect(ITEMS.pump.name).toBe(GUN_NAMES.pump); expect(ITEMS.rifle.name).toBe(GUN_NAMES.rifle); });
   it('shares the second place on the screen with the sawed-off', () => { const p = new Pack(), at = (shotgun?: GunId, held: GunId = 'pistol') => hotbar(p, { held, shotgun, food: 90, water: 90, health: 90, using: null })[1]; expect(at().name).toBe('Sawed-off'); expect([at('pump').name, at('pump').on]).toEqual(['Pump shotgun', false]); expect(at('pump', 'pump').on).toBe(true); });
@@ -55,7 +56,7 @@ describe('having one', () => {
     const p = new Pockets(luck(12)); for (let i = 0; i < 5000; i++) for (const s of p.of('hunter')) expect(s.id).not.toBe('pump');
   });
   it('is kept in a save, with what is in it, and an old save still loads', () => {
-    const base = { hours: 30, home: { x: 1, z: 2 }, held: 'pump', ammo: { pistol: 7, shotgun: 1, pump: 4, rifle: 0 }, pack: [{ id: 'pump', n: 1 }, { id: 'shells', n: 3 }], fitted: { pump: { stock: 'buttPad', shells: 'shellCard' } }, pump: true }, s = restore(JSON.parse(JSON.stringify(base)))!;
+    const base = { hours: 30, home: { x: 1, z: 2 }, held: 'pump', ammo: { pistol: 7, shotgun: 1, pump: 4, rifle: 0 }, pack: [{ id: 'pump', n: 1 }, { id: 'shells', n: 3 }], fitted: { pump: { stock: 'buttPad', shells: 'shellCard' } }, pump: true, saw: true }, s = restore(JSON.parse(JSON.stringify(base)))!;
     expect(s.held).toBe('pump'); expect(s.ammo).toEqual({ pistol: 7, shotgun: 1, pump: 4, rifle: 0 }); expect(s.fitted).toEqual(base.fitted); expect(s.pump).toBe(true); expect(s.pack).toEqual(base.pack);
     const old = restore({ hours: 30, home: { x: 1, z: 2 }, held: 'shotgun', ammo: { pistol: 7, shotgun: 1 } })!; expect(old.held).toBe('shotgun'); expect(old.ammo).toEqual({ pistol: 7, shotgun: 1, pump: 0, rifle: 0 }); expect('pump' in old).toBe(false);
   });
