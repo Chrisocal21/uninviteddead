@@ -141,16 +141,35 @@ The pattern Chris likes, in his words: "Oh, I have to go do this to get that to 
 - **Chris:** "So it's like a little mini game." He means the stash houses other games have: you get in, clear the place, find the key or the code, and open what is locked.
 - How Claude reads that: **the building is the mini game.** You look around, you put it together, you open it. No lock picking screen where you turn a pin.
 
-Suggested by Claude, not confirmed:
+- **Yes (8:55 AM): the first one is a gun cabinet in one house in Concrete.** If that is fun, it goes into other buildings.
+
+Suggested by Claude. He heard it on the phone and had nothing against it:
 
 - **Not every door.** Most houses stay open, otherwise it gets to be a chore. Locked means there is something good behind it: a gun cabinet, the medicine room, the cage in the hardware store, the office at the back.
 - **Every new game puts the key and the code somewhere else.** Otherwise the answer is on the internet after a week, and nobody looks around any more. The key is always in the same building, so you never search the whole town.
 - **The code tells you something about the people.** Not a note with six numbers: a birthday ringed on the calendar, the year on a wedding photo. You open the safe because you looked at how they lived.
 - **Safes have a dial.** After 18 years every keypad is dead.
 - **As two:** one looks for the key, the other one holds the door.
-- **Try it in one place first:** one house in Concrete with a gun cabinet. If that is fun, it goes into other buildings.
 
 There is no lock in the game yet. Row 8.1c of the phase tracker is the same idea ("locks and lock picks", Chris, Dec 28, with a "maybe").
+
+## Reasons to go back to a place (Dec 31, 8:55 AM)
+
+**Chris:** "We need to add more stuff similar to that as well. Like the reasons for them to go loot the same place over again." And: "Forcing them to explore."
+
+- Yes: **a key or a code you find later belongs to a building you have searched already.** You go back, and that room opens now.
+- Yes: orchards get ripe with the season
+- Yes: a flood or snow closes a place, or opens one
+- Yes: other survivors bring things to a place, or empty it, between your visits
+- Said on the phone, not settled: an upstairs you only reach with a ladder, a tree that falls through a roof in a storm, and the dead who drift back into a town you cleared
+
+How it fits together, suggested by Claude:
+
+- **Two kinds of keys.** The small ones are in the same building, that is the mini game above. A few rare ones carry a tag that names another place, for example "Boat house". You cannot do anything with it here, and you remember the door.
+- **Nothing fills up by magic.** When there is something new, you can see why: a mark on the door, tracks, ripe apples, a hole in the roof. So it stays real, and nobody walks the same round every three days to empty the same drawers.
+- **You do not have to remember everything.** A locked door goes on your map, drawn by hand, like your other marks.
+
+**Today, checked in the code:** what you have searched stays empty for good, so there is no reason to go back. There is no ladder and no gun cabinet yet. The crowbar is there.
 
 ## Photography
 

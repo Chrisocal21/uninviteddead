@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 08:58",
+  "updated": "2026-12-31 09:00",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -9,9 +9,9 @@
       { "name": "A pile of deer in the truck, and small game on your pack", "state": "now" },
       { "name": "The dead fall like people", "state": "next" }
     ] },
-    { "day": "2026-12-31", "name": "Thursday", "about": "Play the first day like somebody new, and fix what is in the way.", "items": [
-      { "name": "Look for problems", "state": "now" },
-      { "name": "Your game is kept when you close it", "state": "next" },
+    { "day": "2026-12-31", "name": "Thursday", "about": "Find what is in the way, and fix the worst first.", "items": [
+      { "name": "Look for problems, by playing the first day like somebody new", "state": "done" },
+      { "name": "Your game is kept when you close it", "state": "now" },
       { "name": "12 to 15 more houses, and shops that show the panic", "state": "next" },
       { "name": "The sawed-off has to be found", "state": "next" },
       { "name": "Boards get weak", "state": "next" },
@@ -48,6 +48,7 @@
         { "name": "Snares, a fish trap and a chicken coop", "state": "later" },
         { "name": "Food that is good for you or not, and a field guide that tells you", "state": "later" },
         { "name": "Marks on doors, and locked rooms with the key somewhere in the building", "state": "later" },
+        { "name": "Reasons to go back: a key that fits a door you remember", "state": "later" },
         { "name": "A box that fills you up before a trip", "state": "later" },
         { "name": "A stray dog that warns you", "state": "later" }
       ] },
