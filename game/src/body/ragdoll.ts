@@ -33,7 +33,7 @@ export const WAYS: readonly Way[] = [
 ];
 /** How far a body bends, in radians. */
 const deg = Math.PI / 180;
-export const BENDS = { /** The back, forward, backward and sideways, and the chest turned on the hips. */ fold: 62 * deg, arch: 16 * deg, side: 26 * deg, turn: 34 * deg, /** The head on the neck. */ nod: 48 * deg, up: 28 * deg, tilt: 30 * deg };
+export const BENDS = { /** The back, forward, backward and sideways, and the chest turned on the hips. */ fold: 62 * deg, arch: 16 * deg, side: 26 * deg, turn: 34 * deg, /** A thigh on the hips: forward, back and to the side. */ lift: 112 * deg, trail: 20 * deg, out: 36 * deg, /** The head on the neck. */ nod: 48 * deg, up: 28 * deg, tilt: 30 * deg };
 
 export class Ragdoll {
   readonly p: Float64Array; private old: Float64Array; private ground = new Float64Array(PARTS.length); private ties: Tie[] = [];
@@ -42,7 +42,7 @@ export class Ragdoll {
   /** Shot in the head: straight down. */ private sudden: boolean;
   private left = 0; private quiet = 0; time = 0; still = false;
   /** How it goes down: settled when it is let go of, or by the blow that did it. */ way: Way; private first: 'L' | 'R'; private rnd: () => number; private slow = 1; private legs: { a: number; b: number; from: number; to: number; time: number; long: number }[] = [];
-  /** Left, up and fore of the hips, and of the ribs. */ private hips = new Float64Array(9); private ribs = new Float64Array(9);
+  /** Left, up and fore of the hips, and of the ribs; and left, down and fore of the hips, for the legs. */ private hips = new Float64Array(9); private ribs = new Float64Array(9); private below = new Float64Array(9);
 
   /** `at`: where each part is now. `v`: how the whole body was moving (m/s). */
   constructor(at: Record<Part, Vec>, v: Vec, private floor: Floor, how: Fall) {
@@ -70,14 +70,14 @@ export class Ragdoll {
       tie(`han${s}`, 'waist', 0.19, 9); tie(`han${s}`, `hip${s}`, 0.13, 9); tie(`han${s}`, `hip${o}`, 0.15, 9); tie(`han${s}`, 'head', 0.17, 9); tie(`elb${s}`, 'waist', 0.18, 9); tie(`elb${s}`, `hip${s}`, 0.13, 9); tie(`elb${s}`, `sho${o}`, 0.26, 9); tie(`elb${s}`, 'head', 0.17, 9);
     }
     tie('head', 'waist', d('neck', 'waist') + d('neck', 'head') * 0.35, d('neck', 'waist') + d('neck', 'head'), back * 1.2);
-    tie('kneL', 'kneR', 0.14, leg2(d) * 1.15); tie('ankL', 'ankR', 0.12, leg2(d) * 1.7); tie('hanL', 'hanR', 0.09, 9);
+    tie('kneL', 'kneR', 0.14, leg2(d) * 0.8); tie('ankL', 'ankR', 0.12, leg2(d) * 1.2); tie('hanL', 'hanR', 0.09, 9);
   }
 
   /** Which way it goes down. `d`: the blow, seen from its own hips: [to its left, ahead]. */
   private pick(d: [number, number] | null, v: Vec): Way {
     this.frame(this.hips, false); const h = this.hips, ahead = d ? d[1] : v.x * h[6] + v.z * h[8], n = this.rnd(), of = (name: Way['name']) => WAYS.find((w) => w.name === name)!;
-    if (this.sudden) return of(n < 0.5 ? 'heap' : n < 0.78 ? 'knees' : 'side');
-    if (ahead < -0.7) return of(n < 0.38 ? 'sit' : n < 0.66 ? 'side' : n < 0.8 ? 'heap' : 'knees'); if (ahead > 0.9) return of(n < 0.6 ? 'knees' : 'side');
+    if (this.sudden) return of(n < 0.55 ? 'heap' : n < (ahead < -0.7 ? 0.66 : 0.8) ? 'knees' : 'side');
+    if (ahead < -0.7) return of(n < 0.4 ? 'sit' : n < 0.7 ? 'side' : n < 0.86 ? 'heap' : 'knees'); if (ahead > 0.9) return of(n < 0.6 ? 'knees' : 'side');
     return of(n < 0.36 ? 'knees' : n < 0.7 ? 'side' : n < 0.88 ? 'heap' : 'sit');
   }
   /** The legs begin to fold. */
@@ -233,13 +233,16 @@ export class Ragdoll {
     if (over) this.give();
     // the head on the ribs
     this.frame(q, true); this.within(q, I.neck, I.head, BENDS.nod, BENDS.up, BENDS.tilt, SKULL, CHEST, 0.6);
+    // the thighs on the hips: the hips are a small piece between two big ones, and without this they end up the wrong way round
+    this.frame(h, false); const b = this.below; b.set(h); b[3] = -h[3]; b[4] = -h[4]; b[5] = -h[5];
+    this.within(b, I.hipL, I.kneL, BENDS.lift, BENDS.trail, BENDS.out, KNEE_L, HIPS, 0.5); this.within(b, I.hipR, I.kneR, BENDS.lift, BENDS.trail, BENDS.out, KNEE_R, HIPS, 0.5); this.frame(h, false);
     for (const ribs of [false, true]) {
       const f = ribs ? q : h, sign = ribs ? -1 : 1, soft = ribs ? 0.3 : 0.8;
       for (const s of [1, -1]) {
         const a = (ribs ? (s > 0 ? I.shoL : I.shoR) : s > 0 ? I.hipL : I.hipR) * 3, m = (ribs ? (s > 0 ? I.elbL : I.elbR) : s > 0 ? I.kneL : I.kneR) * 3, e = (ribs ? (s > 0 ? I.hanL : I.hanR) : s > 0 ? I.ankL : I.ankR) * 3;
-        // the thigh, or the upper arm: not far behind, not far across (an arm only in front of the chest, never over the back), and a leg not far out
-        { const x = p[m] - p[a], y = p[m + 1] - p[a + 1], z = p[m + 2] - p[a + 2], L = Math.hypot(x, y, z) || 1, o = (x * f[6] + y * f[7] + z * f[8]) / L, l = ((x * f[0] + y * f[1] + z * f[2]) * s) / L, wo = Math.max(ribs ? -0.62 : -0.3, o) - o, wl = Math.max(ribs ? -0.05 - 0.5 * Math.max(0, Math.min(1, o * 3 + 0.5)) : -0.3, Math.min(ribs ? 1 : 0.62, l)) - l;
-          if (wo || wl) { const k = L * 0.3, dx = (f[6] * wo + f[0] * wl * s) * k, dy = (f[7] * wo + f[1] * wl * s) * k, dz = (f[8] * wo + f[2] * wl * s) * k; this.put(m / 3, dx, dy, dz); this.put(a / 3, 0, 0, 0); this.put(I.waist, 0, 0, 0); this.put(ribs ? I.neck : s > 0 ? I.hipR : I.hipL, 0, 0, 0); this.give(); } }
+        // the upper arm: not far behind, and across only in front of the chest, never over the back
+        if (ribs) { const x = p[m] - p[a], y = p[m + 1] - p[a + 1], z = p[m + 2] - p[a + 2], L = Math.hypot(x, y, z) || 1, o = (x * f[6] + y * f[7] + z * f[8]) / L, l = ((x * f[0] + y * f[1] + z * f[2]) * s) / L, wo = Math.max(-0.62, o) - o, wl = Math.max(-0.05 - 0.5 * Math.max(0, Math.min(1, o * 3 + 0.5)), l) - l;
+          if (wo || wl) { const k = L * 0.3, dx = (f[6] * wo + f[0] * wl * s) * k, dy = (f[7] * wo + f[1] * wl * s) * k, dz = (f[8] * wo + f[2] * wl * s) * k; this.put(m / 3, dx, dy, dz); this.put(a / 3, 0, 0, 0); this.put(I.waist, 0, 0, 0); this.put(I.neck, 0, 0, 0); this.give(); } }
         // knees bend back and elbows forward, never the other way, and a knee not out to the side: a shoulder turns freely enough for that
         let x = p[e] - p[a], y = p[e + 1] - p[a + 1], z = p[e + 2] - p[a + 2]; const L = Math.hypot(x, y, z) || 1; x /= L; y /= L; z /= L; const down = -(x * f[3] + y * f[4] + z * f[5]); if (down <= -0.8) continue;
         const k = (x * f[6] + y * f[7] + z * f[8]) / (1 + down), fx = (f[6] - (x - f[3]) * k) * sign, fy = (f[7] - (y - f[4]) * k) * sign, fz = (f[8] - (z - f[5]) * k) * sign; // the front of the limb, carried round with it as it swings
@@ -256,7 +259,7 @@ export class Ragdoll {
 /** The ends that can stand up in the air, and what each hangs from. */
 const LOOSE = ([['kneL', 'hipL'], ['kneR', 'hipR'], ['ankL', 'kneL'], ['ankR', 'kneR'], ['elbL', 'shoL'], ['elbR', 'shoR'], ['hanL', 'elbL'], ['hanR', 'elbR']] as [Part, Part][]).map(([a, b]) => [I[a], I[b], /** For an arm, which side it is on. */ /^(elb|han)/.test(a) ? (a.endsWith('L') ? 1 : -1) : 0] as const);
 /** What moves with the back, the hips and the head, and how much of the way. */
-const TRUNK = [[I.neck, 1], [I.shoL, 0.95], [I.shoR, 0.95], [I.head, 1.1]] as const, SEAT = [[I.waist, 0], [I.hipL, 0.4], [I.hipR, 0.4]] as const, SKULL = [[I.head, 1]] as const, CHEST = [[I.neck, 0], [I.shoL, 0], [I.shoR, 0]] as const;
+const TRUNK = [[I.neck, 1], [I.shoL, 0.95], [I.shoR, 0.95], [I.head, 1.1]] as const, SEAT = [[I.waist, 0], [I.hipL, 0.4], [I.hipR, 0.4]] as const, SKULL = [[I.head, 1]] as const, CHEST = [[I.neck, 0], [I.shoL, 0], [I.shoR, 0]] as const, KNEE_L = [[I.kneL, 1]] as const, KNEE_R = [[I.kneR, 1]] as const, HIPS = [[I.hipL, 0], [I.hipR, 0], [I.waist, 0]] as const;
 const leg2 = (d: (a: Part, b: Part) => number) => d('hipL', 'kneL') + d('kneL', 'ankL') * 0.8;
 const LIMBS = ([['hipL', 'kneL'], ['kneL', 'ankL'], ['hipR', 'kneR'], ['kneR', 'ankR'], ['shoL', 'elbL'], ['elbL', 'hanL'], ['shoR', 'elbR'], ['elbR', 'hanR'], ['neck', 'head'], ['ankL', 'toeL'], ['ankR', 'toeR'], ['waist', 'neck']] as [Part, Part][]).map(([a, b]) => [I[a], I[b], /** How much it drags: a leg is heavy. */ /^(hip|kne)/.test(a) ? 0.055 : 0.035, /** And the fastest it swings against it (m/s): nothing flings it. */ a.startsWith('hip') ? 1.7 : a.startsWith('kne') ? 2.4 : a.startsWith('sho') ? 2.2 : 3] as const);
 const unit = (v: Vec): Vec => { const L = Math.hypot(v.x, v.y, v.z) || 1; return { x: v.x / L, y: v.y / L, z: v.z / L }; };
