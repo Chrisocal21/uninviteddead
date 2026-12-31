@@ -59,11 +59,24 @@
 
 **The decision (Chris and the player, 12:29 PM):** first they thought of fixed places (pistol, big gun, food and drink), then settled on the open way: **ten slots, 1 to 0, and anything goes on any of them.** How Dune does it is the example for how it feels, nothing is copied.
 
+- **Which number for what (Chris and the player, 12:30 PM):** "One through three can be weapons." After that everybody does it their own way: "I always put bandages in easy reach so I can attack and then heal and attack, and food and water I put at 9 and 10. That way I know it's there and I know how much I have, but you don't have to hit it all the time."
+
+| Slot | What it comes with | What may go there |
+|---|---|---|
+| 1 | Pistol, or a rifle | Weapons |
+| 2 | Shotgun, or another big gun | Weapons |
+| 3 | Knife, axe, hatchet | Weapons, and tools you can hit with |
+| 4 | **Bandages,** in easy reach | Anything |
+| 5 | First aid kit or painkillers | Anything |
+| 6, 7, 8 | Free: hammer, fishing rod, whatever you carry | Anything |
+| 9 | Food | Anything |
+| 0 | Water | Anything |
+
 - **Ten slots at the bottom,** 1 to 9 and 0. What you do not use steps back, so ten do not cover the view.
 - **Anything on any slot:** a gun, a knife, the hammer, carrots, water, bandages, seeds, the fishing rod, a storage box to put down. Its number shows how many you have.
 - **One press uses it the way it is meant:** a weapon or tool goes in the hand, food is eaten, a bandage goes on, a thing to place shows where it would stand.
 - **A slot remembers.** When the carrots are gone, the slot stays theirs, only faded, and the next carrots go there by themselves.
-- **It starts filled,** so nobody has to sort anything: pistol on 1, big gun on 2, knife on 3, food on 4, bandages on 5, the way it is now. What you find first goes on the next free one. Old saves start the same way.
+- **It starts filled** as in the table, so nobody has to sort anything. What you find first goes on the next free one. Old saves get the same start. Whoever is used to food on 4 sees it once: "Food is on 9 now, bandages on 4".
 - **The pack page has the person in the middle** and the things around them:
   - Drag a thing on the body to wear it, back into the pack to take it off, out of the window to drop it.
   - Drag it on a slot in the bar below. Or point at it and press the number: that is the quick way.
