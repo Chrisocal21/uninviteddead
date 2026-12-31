@@ -96,7 +96,7 @@ That is all rooms together. Enough for Chris and his friends, not for a crowd. T
    - [ ] The dead. Built, and tried with two copies over the relay
    - [ ] Doors, windows and boards of the town. Built, and tried with two copies
    - [ ] What is in drawers, shelves, cars, chests and on bodies. Built, and tried with two copies
-   - [ ] What you take from the land or take apart: branches, plants, trees, furniture, wrecks
+   - [ ] What you take from the land or take apart: branches, plants, trees, furniture, wrecks. Built, and tried with two copies
    - [ ] What you put down: walls, storage boxes, fires, beds, planters
    - [ ] The truck: seeing each other in it, riding along
    - [ ] Patching each other up and helping each other up. Bad wounds stay until somebody does, so this matters now
@@ -111,8 +111,8 @@ Chris: "be on the same map together, wander around together", and test it with a
 | Two computers | **Multiplayer on the start menu:** type a code, pick Nora or Wes. Or `?room=` and a code | Works. Chris played with a friend |
 
 - **Shared:** where you are, how you move, what is in your hands, aiming, crouching, eating, shots, who plays whom, and the clock (whoever was there first; after that nobody goes back in time). The other one's dot is on the round map.
-- **Shared since the evening of Dec 30, 2026:** the dead, the doors, windows and boards of the town, and what is left in places and pockets one of you searched. Somebody who comes in later gets all of it as it is by then.
-- **Not shared yet:** what you take from the land or take apart, what you build or put down, trucks. Somebody at the wheel is not seen until they get out. The game says so when you meet.
+- **Shared since the evening of Dec 30, 2026:** the dead, the doors, windows and boards of the town, what is left in places and pockets one of you searched, and what one of you takes from the land or takes apart. A tree falls the same way for both, with the same wood on it. Somebody who comes in later gets all of it as it is by then.
+- **Not shared yet:** what you build or put down, trucks, animals and fish. Somebody at the wheel is not seen until they get out. The game says so when you meet.
 - **How the dead work.** The computer of whoever was there first thinks for them. The other one shows them about a third of a second later, tells which of them it hit, and is told when one bites. If no word comes for four seconds, the second computer goes on by itself, so nobody stands among frozen dead. More than 150 m apart, each of you has a crowd of your own around you. Whoever has the menu open, or sits at the wheel, is left alone, and for the other one everything goes on.
 - **How doors and drawers work.** Whatever changes one, a hand, a hammer or the dead, its new state goes to the other computer within a quarter of a second. If both of you change the same one in the same moment, the one who was there first says once more how it is, and both have the same again (`world/shared.ts`).
 - **Never too much at once.** The relay throws away what comes faster than 25 messages a second. What has to arrive waits its turn (`net/paced.ts`), five a second at most.
