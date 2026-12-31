@@ -80,6 +80,7 @@ First these, in this order, then something new. The chat works on them, two at a
 | 5 | The old bridge as the white arch | `wip/arch-bridge` | Half written |
 | 6 | Fridges after 18 years | | Not started |
 | 7 | The truck on the lift: generator, noise, the dead come, out through the big door | `wip/truck-find` | The lift is half built, and older than everything else |
+| 8 | **The bear, more real** (Chris, 12:12 PM: "looks okay, it needs to have more realistic vibes") | | Not started. Ideas: fur that stands off the body instead of a smooth skin, the dark coat of the black bears that live there, eyes that shine back in the flashlight, breath in the cold, and weight in every step |
 
 **On hold on purpose:** the rules for the trader with the barge (`wip/lane-2`, March 2027), and the rules for solar panels and water (`wip/power`, 2028).
 
