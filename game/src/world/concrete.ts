@@ -9,6 +9,7 @@ import { yearsOf } from './age';
 import { withGone } from './ruin';
 import { overgrownOf, sprungUp } from './overgrown';
 import { bramblesOf } from './brambles';
+import { branchesOf } from './fallen';
 import { fits, shapeOf } from '../build/house';
 import { clutterOf } from './clutter';
 import { droppedOf, queueOf } from './queue';
@@ -95,7 +96,9 @@ const TRADES_ = tradesOf(PLOTS, SHOPS, 1909), INTO = [...KIT, ...OPEN.map((o) =>
 const YEARS = withGone(PLOTS, ROADS, yearsOf(PLOTS, ROADS, new Set(INTO)), new Set([...INTO, ...TRADES_.keys()]), CLUTTER.items);
 /** The ways out at the back: of the buildings made room by room, and of the houses made of the kit. */
 const BACKS = [...OPEN.map((o) => backOf(PLOTS, o)), ...KIT.flatMap((i) => { const q = PLOTS[i], f = q.sides[q.front], D = q.sides[(q.front + 1) % 4].L, { back, w } = shapeOf(f.L, D, q.floors, q.door); return back === null ? [] : [{ from: along(f, (back + 0.5) * w, -D), to: along(f, (back + 0.5) * w, -D - 3) }]; })];
-CONCRETE.overgrown = overgrownOf(PLOTS, YEARS); if (CONCRETE.overgrown) CONCRETE.planted = [...sprungUp(PLOTS, ROADS, WALKS, CLUTTER.items, YEARS, BACKS), ...bramblesOf(PLOTS, ROADS, WALKS, CLUTTER.items, YEARS, BACKS, new Set([...KIT, ...OPEN.map((o) => o.plot)]))];
+CONCRETE.overgrown = overgrownOf(PLOTS, YEARS); if (CONCRETE.overgrown) CONCRETE.planted = [...sprungUp(PLOTS, ROADS, WALKS, CLUTTER.items, YEARS, BACKS), ...bramblesOf(PLOTS, ROADS, WALKS, CLUTTER.items, YEARS, BACKS, new Set([...KIT, ...OPEN.map((o) => o.plot)])), ...branchesOf(PLOTS, ROADS, WALKS, CLUTTER.items, YEARS, BACKS)];
+/** Where a bank stands steep over a street, the rain has carried earth and gravel down and right across it. The steepest places there are, by the survey's heights. */
+if (CONCRETE.overgrown) CONCRETE.washed = [{ a: { x: -494.4, z: 33.9 }, b: { x: -491.2, z: 44.3 }, from: 1.4, to: 3.6 }, { a: { x: -59.5, z: 90.8 }, b: { x: -56, z: 100.1 }, from: 1.3, to: 3.2 }, { a: { x: -38.6, z: 489 }, b: { x: -37.2, z: 480 }, from: 1.2, to: 3.1 }];
 /** What stands in the yards. It comes last: it knows which houses tell of people, which are gone, and where the brambles are. */
 CLUTTER.left!.push(...yardsOf({ plots: PLOTS, years: YEARS, roads: ROADS, taken: CLUTTER.items, ways: [...BACKS, ...WALKS.filter((w) => w.doorstep !== undefined).map(({ points }) => ({ from: points[0], to: points[points.length - 1] })), ...PLOTS.map((q) => { const s = q.sides[q.front]; return { from: along(s, q.door, 0.1), to: along(s, q.door, 3.4) }; })],
   keep: [...VIEWS.map((v) => ({ x: v.pos.x, z: v.pos.z, r: 4 })), ...newYards().map((y) => ({ x: y.x, z: y.z, r: 5 })), ...(CONCRETE.planted ?? []).filter((v) => v.grows).map((v) => ({ x: v.x, z: v.z, r: 1.3 }))], not: new Set([...KIT, ...YEARS.flatMap((y, i) => (y.gone ? [i] : []))]), grills: new Set(grillsOf(PLOTS, () => true).map((v) => v.plot)) }));

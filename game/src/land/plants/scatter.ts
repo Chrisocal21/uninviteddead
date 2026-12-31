@@ -114,7 +114,7 @@ export function scatterTile(valley: Valley, tx: number, tz: number, seed: number
 
   // Store in `PLANT_KINDS` order; each kept plant was pushed as INSTANCE_STRIDE floats plus its variant.
   // and last what came up by itself in the yards and along the walls, with dice of its own: nothing that was there before moves for it
-  const late = (layout.planted ?? []).filter((p) => p.grows && p.x >= x0 && p.x < x0 + TILE_SIZE && p.z >= z0 && p.z < z0 + TILE_SIZE && !valley.isWater(p.x, p.z) && (p.grows === 'bramble' || !bearing.near(p.x - x0, p.z - z0, CLEARANCE)));
+  const late = (layout.planted ?? []).filter((p) => p.grows && p.x >= x0 && p.x < x0 + TILE_SIZE && p.z >= z0 && p.z < z0 + TILE_SIZE && !valley.isWater(p.x, p.z) && (p.grows === 'bramble' || p.grows === 'branch' || !bearing.near(p.x - x0, p.z - z0, CLEARANCE)));
   const rows = INSTANCE_STRIDE + 1, total = PLANT_KINDS.reduce((s, k) => s + (data.get(k)?.length ?? 0) / rows, 0) + late.length;
   const kindOut = new Uint8Array(total), variantOut = new Uint8Array(total), dataOut = new Float32Array(total * INSTANCE_STRIDE);
   let i = 0;
@@ -127,6 +127,10 @@ export function scatterTile(valley: Valley, tx: number, tz: number, seed: number
   });
   for (const p of late) {
     if (p.grows === 'bramble') { kindOut[i] = PLANT_KINDS.indexOf('bramble'); variantOut[i] = p.shape === 'wall' ? 1 : 3; dataOut.set([p.x, valley.heightAt(p.x, p.z) - 0.06, p.z, p.turn ?? 0, p.size ?? 1, 0, 0, 0.28 * Math.sin(p.x * 3.7 + p.z * 5.3), 1, KEEP], i++ * INSTANCE_STRIDE); continue; }
+    if (p.grows === 'branch') { // on a slope it came to rest across the hill
+      const n = valley.normalAt(p.x, p.z), hill = n.y < 0.985; kindOut[i] = PLANT_KINDS.indexOf('branch'); variantOut[i] = 3;
+      dataOut.set([p.x, valley.heightAt(p.x, p.z), p.z, hill ? Math.atan2(-n.x, -n.z) : (p.turn ?? 0), p.size ?? 1, 0, 0, Math.sin(p.x * 3.7 + p.z * 5.3), 1, KEEP], i++ * INSTANCE_STRIDE); continue;
+    }
     const dice = mulberry32(parseInt(hash([seed, p.x, p.z]), 16)), bush = p.grows === 'bush';
     kindOut[i] = PLANT_KINDS.indexOf(bush ? 'bramble' : 'fern'); variantOut[i] = bush ? 5 : 3; // one model of each, since every other one is another drawing; and bushes of leaves alone, which cost a third of the wild ones
     dataOut.set([p.x, valley.heightAt(p.x, p.z) - 0.05, p.z, dice() * Math.PI * 2, (p.size ?? 1) * (bush ? 1.15 : 1) * (0.85 + 0.3 * dice()), 0.12 * (dice() - 0.5), 0.12 * (dice() - 0.5), 1.4 * dice() - 0.8, 1, KEEP], i++ * INSTANCE_STRIDE);
