@@ -2,6 +2,12 @@
 
 Newest first. Reload the page to see more. Nothing here is live yet.
 
+## The cement silos stand, seen from the side of the highway. NOT FINISHED: the dark runs and the words still get finer, the office building comes next
+
+Dec 31, 2026, 2:24 PM, The five round cells, the gallery, the tower and the faded welcome in our own words. They stand where they really stand, just past the west edge of today's map; you can walk up to them once the map is bigger
+
+![The cement silos stand, seen from the side of the highway. NOT FINISHED: the dark runs and the words still get finer, the office building comes next](2026-12-31-22-24-04-the-cement-silos-stand-seen-from-the-sid.jpg)
+
 ## Four yards and houses, before and after: a washing line, a bicycle, broken windows, a mark on the door
 
 Dec 31, 2026, 2:08 PM, The eighteen years
