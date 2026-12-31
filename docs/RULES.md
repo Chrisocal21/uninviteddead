@@ -91,6 +91,16 @@ Do not upgrade, add or swap a library without asking Chris.
 10. **Clearing a siege and surviving a siege are different outcomes.** Only a successful clear advances the horde tier.
 11. **No free restoration of siege damage through construction.** Apply the same material/refund rules to all ways of moving, dismantling or rebuilding pieces.
 
+## Nothing stays half done (Chris, Dec 31, 2026, 11:51 AM)
+
+"Nothing should be left undone. If something fails, the AI needs to go back through, even send an agent back through to figure out why it failed. We just need to make sure that the physical things get done, nothing gets left half done or unfinished or failed, before moving on to anything else."
+
+- **Finish, then start.** Nobody begins the next piece while the last one is half done, failed, or only seen by a test.
+- **When something fails, find out why first,** then fix it, then run it again. A second agent may look at it with fresh eyes. Trying again without knowing why does not count.
+- **What was cut off is picked up again,** not started over: commit it as unfinished with a line about what is missing, and put it on the list of open ends in [TODAY.md](TODAY.md).
+- **It is finished when it was seen in the game,** not when the tests pass.
+- Only Chris puts something on hold. Then it says so on the list, with the month it comes back.
+
 ## A task is done when
 
 - [ ] Type check, tests and build pass

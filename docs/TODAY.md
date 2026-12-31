@@ -67,6 +67,22 @@ One agent, once the quick wins are merged. Walk down Main Street and four side s
 - Nothing may block the truck, the dead, a door or an old save.
 - Nothing on `main` (Vercel, and his yes), one game open at a time, `game/src/roadmap/` belongs to the chat, a picture and a line in the log for every piece.
 
+## Open ends (checked at 11:53 AM: every branch that is not in the day branch yet)
+
+First these, in this order, then something new. The chat works on them, two at a time.
+
+| | What | Branch | Where it stands |
+|---|---|---|---|
+| 1 | What keeps you from sleeping, and what wakes you | `wip/sleep` | Being finished now. Worked in the test, alone and with two |
+| 2 | The fire station, its engine and the ambulance | `wip/fire-hall` | Being finished now. The hall stands, not seen in the game yet |
+| 3 | Pick up what you put down, or take it apart | `wip/movable` | Half written |
+| 4 | The old bridge as the white arch | `wip/arch-bridge` | Half written |
+| 5 | Fridges after 18 years | | Not started |
+| 6 | The truck on the lift: generator, noise, the dead come, out through the big door | `wip/truck-find` | The lift is half built, and older than everything else |
+| 7 | The dead fall like people | `wip/human-falls` | Half written. Chris stopped it on Dec 30, so it needs his word first |
+
+**On hold on purpose:** the rules for the trader with the barge (`wip/lane-2`, March 2027), and the rules for solar panels and water (`wip/power`, 2028).
+
 ## The rules for today (written this morning: the clock times are over, the rest still counts)
 
 - **Nothing goes on `main` before he has said yes.** All work goes on one branch, `day/dec-31`. Push it often: a branch does not go live and does not use up his Vercel storage.
