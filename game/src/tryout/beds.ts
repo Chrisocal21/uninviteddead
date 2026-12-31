@@ -9,12 +9,13 @@ const TRIM: Partial<Record<RowId, number>> = { wind: 0.16, woods: 0.16, river: 0
 const MADE = 2.05 * 0.7;
 type Bed = { way: string; gain: GainNode; tone: BiquadFilterNode; source?: AudioBufferSourceNode; made?: WeatherSound; what?: 'rain' | 'wind'; dead: boolean; said: string };
 
-export function createBeds(ctx: AudioContext, out: AudioNode, base = `${import.meta.env.BASE_URL}assets/audio/`) {
+/** `river`: where the river's sound goes in, so that it comes from the river. */
+export function createBeds(ctx: AudioContext, out: AudioNode, base = `${import.meta.env.BASE_URL}assets/audio/`, river: AudioNode = out) {
   const beds = new Map<RowId, Bed>(), files = new Map<string, Promise<AudioBuffer>>();
   const load = (f: string) => { let p = files.get(f); if (!p) { p = fetch(`${base}${f}.ogg`).then((r) => { if (!r.ok) throw new Error(`${f}.ogg: ${r.status}`); return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b)); p.catch(() => files.delete(f)); files.set(f, p); } return p; };
   const end = (id: RowId) => { const b = beds.get(id); if (!b) return; beds.delete(id); b.dead = true; b.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.08); setTimeout(() => { try { b.source?.stop(); } catch { /* it never started */ } b.made?.dispose(); b.gain.disconnect(); b.tone.disconnect(); }, 600); };
   const begin = async (id: RowId, way: string, c: Choice, failed: (why: string) => void) => {
-    const gain = ctx.createGain(), tone = ctx.createBiquadFilter(), b: Bed = { way, gain, tone, dead: false, said: '' }; gain.gain.value = 0; tone.type = 'lowpass'; tone.frequency.value = 18000; tone.connect(gain).connect(out); beds.set(id, b);
+    const gain = ctx.createGain(), tone = ctx.createBiquadFilter(), b: Bed = { way, gain, tone, dead: false, said: '' }; gain.gain.value = 0; tone.type = 'lowpass'; tone.frequency.value = 18000; tone.connect(gain).connect(id === 'river' ? river : out); beds.set(id, b);
     try {
       if (c.file) { const data = await load(c.file); if (b.dead) return; const s = ctx.createBufferSource(); s.buffer = data; s.loop = true; s.connect(tone); s.start(0, Math.random() * data.duration); b.source = s; }
       else if (c.made) { const up = ctx.createGain(); up.gain.value = MADE; up.connect(tone); b.what = c.made; b.made = createWeatherSound(ctx, { seed: 1231, volume: 1, destination: up }); await b.made.play({ season: 'summer', ...(c.made === 'rain' ? { rain: 0.7 } : { wind: 0.5 }) }); if (b.dead) b.made.dispose(); }

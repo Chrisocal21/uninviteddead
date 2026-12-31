@@ -23,3 +23,17 @@
 4. One group at a time, on Chris's ears, in the game itself ([TRY_OUT.md](TRY_OUT.md)): steps, doors and drawers, wood and metal, weather, the guns, the dead.
 
 **Not a lawyer's answer.** The license text above was read on Dec 30, 2026. The one that counts is the one on the day of the download, so save a copy of it next to the files.
+
+## Where a sound comes from (Dec 31, 2026)
+
+**Chris, 1:11 PM:** yes to sound with a direction, as long as it takes nothing from what is already being built.
+
+What happens somewhere in the world is heard from there: the dead, animals, doors, windows, boards, trees that fall, fires, cans on a string, the generator, the other player's shots and truck, and the river from "Try things out". Your own hands, steps, gun and menus stay in the middle.
+
+- **No louder than before.** How loud something is by how far off it is did not change. Straight ahead it is as loud as it was, or up to 2 dB under it.
+- **The six nearest** of the ones that matter (the dead, beasts, things breaking, shots) get the exact kind of direction, made for headphones. The rest get a left and a right.
+- **Behind you** a sound is a little duller, so plain speakers tell it apart too.
+- **A wall** takes the high notes and a bit of the loudness. An open door or a broken window lets more of it in, glass takes a little.
+- **Rooms answer:** a wooden room for a third of a second, a shop for longer, the fire hall longest. Out in the open nothing answers. There is one for a cellar too, for when the game has cellars.
+
+The rules are in `game/src/sound/rules.ts` (tests: `tests/sound.test.ts`), the sound itself in `game/src/sound/stage.ts`. Something new that makes a noise in the world: `sounds.at(where, () => sounds.crack(0.5))`, with `true` at the end if a player has to be able to place it.

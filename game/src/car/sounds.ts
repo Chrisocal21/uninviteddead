@@ -2,13 +2,14 @@
 export type Running = { speed: number; /** 0 to 1. */ slip: number; loose: number; wade: number };
 import { speakers } from '../land/audio/device';
 
-export function createCarSounds() {
+/** `through`: where it comes from, for one that somebody else drives. */
+export function createCarSounds(through?: AudioNode) {
   let c: AudioContext | null = null, master: GainNode, noise: AudioBuffer, tires: { f: BiquadFilterNode; g: GainNode }, water: { f: BiquadFilterNode; g: GainNode }, crank: { g: GainNode; turn: OscillatorNode; pulse: OscillatorNode };
   const hum = (type: BiquadFilterType, f: number, q: number) => { const s = c!.createBufferSource(), fl = c!.createBiquadFilter(), g = c!.createGain(); s.buffer = noise; s.loop = true; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = 0; s.connect(fl).connect(g).connect(master); s.start(); return { f: fl, g }; };
   const osc = (type: OscillatorType, f: number) => { const o = c!.createOscillator(); o.type = type; o.frequency.value = f; o.start(); return o; };
   const open = () => {
     if (!c) {
-      c = speakers(); if (!c) return; master = c.createGain(); master.gain.value = 0.6; master.connect(c.destination);
+      c = speakers(); if (!c) return; master = c.createGain(); master.gain.value = 0.6; master.connect(through ?? c.destination);
       noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       tires = hum('bandpass', 700, 0.7); water = hum('highpass', 1800, 0.4);
       const g = c.createGain(), turn = osc('sawtooth', 95), pulse = osc('sine', 5.5), deep = c.createGain(), mid = c.createGain(), f = c.createBiquadFilter(); // the starter, laboring round

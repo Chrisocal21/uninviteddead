@@ -7,21 +7,24 @@ import type { Soundscape } from '../land/audio/soundscape';
 import type { Piece } from '../build/pieces';
 import { Cover } from '../weather/cover';
 import { createRain, type Quality } from '../weather/rainView';
+import { spread, type Spot } from '../sound/rules';
+import type { Stage } from '../sound/stage';
 import { createBeds } from './beds';
 import { flip, fresh, loudOf, restore, wayOf, type State } from './picks';
 import { createTryPage } from './page';
 import { choiceOf, nameOf, rowOf, ROWS, type RowId } from './rows';
 
-const KEY = 'uninvited-dead:try';
+/** This near the middle of the river it is on every side of you (m). */
+const WIDE = 45, KEY = 'uninvited-dead:try';
 export type World = {
-  scene: Object3D; camera: Camera; tier: Quality; sound: Soundscape; /** What the listener's surroundings are, as the game's own sound has them. */ here: () => Listener | null; inside: () => boolean; playing: () => boolean;
+  scene: Object3D; camera: Camera; tier: Quality; sound: Soundscape; stage: Stage; /** The middle of the river where it is nearest. */ riverBy: (at: Spot) => Spot; /** What the listener's surroundings are, as the game's own sound has them. */ here: () => Listener | null; inside: () => boolean; playing: () => boolean;
   groundAt: (x: number, z: number) => number; /** The shapes of the town, all in one. */ town: Mesh; pieces: () => readonly Piece[]; /** Your truck's cab, while you are in it. */ cab: () => Cover['cab']; wind: () => { dirX: number; dirZ: number; strength: number }; /** Where the land looks up how hard it rains and how wet it is. */ weather: { falls: number; wet: number; pools: number };
 };
 export function createTryOut(root: HTMLElement, w: World) {
   const kept = (): unknown => { try { return JSON.parse(localStorage.getItem(KEY) ?? 'null'); } catch { return null; } };
   let s: State = restore(kept()), solo: RowId | null = null, said = '', checked = 0; const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* this browser keeps nothing: then it is for now only */ } };
   const g = w.town.geometry, cover = new Cover({ at: g.getAttribute('position').array, of: g.getIndex()!.array }), sky = (() => { let l: HemisphereLight | null = null; w.scene.traverse((o) => { if ((o as HemisphereLight).isHemisphereLight && !l) l = o as HemisphereLight; }); return l as HemisphereLight | null; })();
-  const rain = createRain({ scene: w.scene, tier: w.tier, groundAt: w.groundAt, cover, sky: () => sky, wind: w.wind }), ctx = speakers(), beds = ctx && w.sound.output ? createBeds(ctx, w.sound.output) : null;
+  const rain = createRain({ scene: w.scene, tier: w.tier, groundAt: w.groundAt, cover, sky: () => sky, wind: w.wind }), ctx = speakers(), flow = ctx && w.sound.output ? w.stage.voice({ x: 0, y: 0, z: 0 }, w.sound.output, { round: 1, bare: true }) : null, beds = ctx && w.sound.output ? createBeds(ctx, w.sound.output, undefined, flow?.in) : null;
   const label = document.createElement('div'); label.id = 'trying'; label.hidden = true; label.setAttribute('role', 'status'); document.body.append(label); let shown = 0;
   /** Makes the game do what is switched on. */
   const apply = (id: RowId) => {
@@ -51,7 +54,7 @@ export function createTryOut(root: HTMLElement, w: World) {
       const playing = w.playing(); if (playing) solo = null; if ((checked -= real) <= 0) { checked = 0.7; if (rain.rain.falls || s.on.rainLook) cover.built(w.pieces()); }
       cover.cab = w.cab(); rain.update(w.camera, dt, real);
       const g = choiceOf(rowOf('rainGround'), wayOf(s, 'rainGround'))?.ground, k = s.on.rainLook || rain.rain.falls ? Math.min(1, rain.rain.wet * 1.3) : 1; w.weather.falls = rain.rain.falls; w.weather.wet = g ? g.wet * k : 0; w.weather.pools = g ? g.pools * k : 0;
-      const l = w.here(); if (l) beds?.update({ ...l, inside: w.inside() }, (id) => loudOf(s, id), playing ? null : solo, s.on.rainLook ? rain.rain.falls : null); w.sound.level('all', !playing && solo && solo !== 'birds' && solo !== 'owl' ? 0.12 : 1);
+      const l = w.here(); if (l && s.on.river) flow?.move(w.riverBy(l.pos), !playing && solo === 'river' ? 1 : spread(l.riverDistance, WIDE)); if (l) beds?.update({ ...l, inside: w.inside() }, (id) => loudOf(s, id), playing ? null : solo, s.on.rainLook ? rain.rain.falls : null); w.sound.level('all', !playing && solo && solo !== 'birds' && solo !== 'owl' ? 0.12 : 1);
       if (shown > 0 && (shown -= real) <= 0 && !s.pin) label.hidden = true; label.classList.toggle('rest', shown <= 0);
     },
   };
