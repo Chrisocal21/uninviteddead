@@ -19,7 +19,10 @@ The map today has 249 buildings, each on the spot of a real one. More houses com
 
 ## Main Street and the town
 
-- [ ] 9. The cement silos (stand since 2:24 PM, not finished)
+- [ ] 9. The cement silos (stand since 2:24 PM, second version 2:50 PM). **Chris, 2:51 PM: "It looks a little short. Give or take, the building could go up a little bit more."** In the code: the cells 29.6 m, the tower 39.2 m, measured by its shadow in the aerial photo. So:
+  1. Measure once more, in the laser scan (the highest points, not the ground), which is being downloaded for the bigger map anyway. A shadow can easily be 10 percent off
+  2. If the scan says higher: take the scan. If ours is right already: **a tenth higher, on purpose.** On a screen a tall thing looks smaller than when you stand in front of it, and this is the landmark of the town
+  3. The next picture from the highway, **standing on the ground, with a car and a door next to it.** Today nothing beside it shows how big it is, and the camera was flying
 - [ ] 10. The office of the cement plant, and the first power house beside it
 - [ ] 11. The park at the silos: skate bowl, playground, basketball
 - [ ] 12. The town hall with the sheriff
