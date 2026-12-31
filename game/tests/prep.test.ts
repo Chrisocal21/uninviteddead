@@ -1,8 +1,9 @@
 /** From the deer to the grate: grind, crush, mix, and four of them side by side over the fire. */
 import { describe, expect, it } from 'vitest';
 import { HOBS, HOOK, dishesAt, freeOn, lookedAt, placeAt, placeOn, placesFor, type HobKind } from '../src/camp/hobs';
-import { LONGEST, PREPS, PREP_IDS, TABLE, batch, prepare, sayPrep, secsFor, wanting } from '../src/camp/prep';
-import { RECIPES, STILL_RAW, cook, perPlace, portions, putOn, stageAt, takeOff, type Dish } from '../src/camp/recipes';
+import { RECIPES as HAND, TABLES, TABLE_IDS } from '../src/camp/craft';
+import { FLAT, LONGEST, PREPS, PREP_IDS, TABLE, batch, prepare, sayPrep, secsFor, wanting } from '../src/camp/prep';
+import { POT, RECIPES, STILL_RAW, addTo, bowlOf, cook, goodsOf, perPlace, portions, putOn, stageAt, takeOff, type Dish } from '../src/camp/recipes';
 import { furn } from '../src/build/furnish';
 import { Pack, item, type ItemId } from '../src/loot/loot';
 import { doing, overAndOver, reachAt } from '../src/player/deeds';
@@ -10,19 +11,21 @@ import { Use } from '../src/player/use';
 import { CAMPS, ROUND } from '../src/world/camps';
 
 const pack = (...s: [ItemId, number][]) => { const p = new Pack(); for (const [id, n] of s) p.add({ id, n }); return p; }, FIRE = { x: 10, y: 2, z: -5, yaw: 0.7 };
-const run = (p: Pack) => PREP_IDS.map((id) => prepare(id, p).made);
+const run = (p: Pack) => (['cut', 'grind', 'crush', 'mix'] as const).map((id) => prepare(id, p).made);
 
 describe('the prep table', () => {
-  it('takes one deer through in three goes, however much it is', () => {
-    const p = pack(['raw', 4], ['nettle', 2], ['onion', 2]); expect(run(p)).toEqual([4, 4, 8]); expect(p.count('patty')).toBe(8); for (const id of ['raw', 'nettle', 'onion', 'ground', 'rub'] as const) expect(p.count(id), id).toBe(0);
+  it('takes one deer through in four goes, however much it is', () => {
+    const p = pack(['raw', 4], ['nettle', 2], ['onion', 2]); expect(run(p)).toEqual([6, 4, 4, 8]); expect(p.count('patty')).toBe(8); for (const id of ['raw', 'cubes', 'nettle', 'onion', 'chopped', 'ground', 'rub'] as const) expect(p.count(id), id).toBe(0);
   });
   it('never takes long, and more of it takes a little longer', () => { for (const id of PREP_IDS) { expect(secsFor(id, 1)).toBeLessThan(3); expect(secsFor(id, 4)).toBeGreaterThan(secsFor(id, 1)); expect(secsFor(id, 99)).toBe(LONGEST); } });
-  it('crushes only as many greens as the meat needs, so there are onions left for a stew', () => {
-    expect(batch('crush', pack(['raw', 2], ['nettle', 8], ['onion', 8]))).toBe(1); expect(batch('crush', pack(['raw', 4], ['nettle', 8], ['onion', 8]))).toBe(2); expect(batch('crush', pack(['nettle', 8], ['onion', 8]))).toBe(1); expect(batch('crush', pack(['raw', 2], ['rub', 2], ['nettle', 8], ['onion', 8]))).toBe(0);
+  it('cuts and crushes only as many greens as the meat needs, so there are onions left for a stew', () => {
+    const p = pack(['raw', 2], ['nettle', 8], ['onion', 8]); expect(batch('cut', p)).toBe(3); prepare('cut', p); expect([p.count('cubes'), p.count('chopped'), p.count('onion')]).toEqual([2, 1, 7]); expect(batch('crush', p)).toBe(1); prepare('crush', p); expect([batch('cut', p), batch('crush', p), p.count('nettle')]).toEqual([0, 0, 7]);
+    expect(batch('cut', pack(['onion', 8]))).toBe(1); expect(batch('cut', pack(['raw', 3]))).toBe(3); expect(batch('grind', pack(['raw', 3]))).toBe(0);
   });
   it('says what it will do, and what is missing', () => {
-    expect(sayPrep('grind', 1)).toBe('grind the meat'); expect(sayPrep('grind', 4)).toBe('grind 4 pieces of meat'); expect(sayPrep('crush', 1)).toBe('crush a nettle and an onion'); expect(sayPrep('mix', 2)).toBe('mix it and shape 4 patties');
+    expect(sayPrep('cut', pack(['raw', 1]))).toBe('cut up the meat'); expect(sayPrep('cut', pack(['raw', 4], ['onion', 2]))).toBe('cut up 4 pieces of meat and 2 onions'); expect(sayPrep('grind', pack(['cubes', 4]))).toBe('grind 4 pieces of meat'); expect(sayPrep('crush', pack(['nettle', 1], ['chopped', 1]))).toBe('crush a nettle and an onion'); expect(sayPrep('mix', pack(['ground', 2], ['rub', 2]))).toBe('mix it and shape 4 patties');
     expect(wanting(pack())).toContain('raw meat'); expect(wanting(pack(['ground', 1]))).toContain('nettles and onions'); expect(wanting(pack(['ground', 1], ['onion', 1]))).not.toContain('onion'); expect(prepare('grind', pack())).toEqual({ made: 0, say: 'Something is missing' });
+    expect(prepare('cut', pack(['raw', 2], ['onion', 1])).say).toBe('Ready: Cut meat x2, Chopped onion');
   });
   it('loses nothing when the pack is full', () => {
     const p = new Pack(2); p.add({ id: 'ground', n: 6 }); p.add({ id: 'rub', n: 12 }); const { made, say } = prepare('mix', p); expect(made).toBe(0); expect(say).toBe('Your pack is full'); expect([p.count('ground'), p.count('rub'), p.count('patty')]).toEqual([6, 12, 0]);
@@ -63,7 +66,20 @@ describe('a patty on the fire', () => {
 });
 
 describe('a pot', () => {
-  const stew = () => putOn(FIRE, 'stew', 1, pack(['raw', 1], ['carrot', 2], ['river', 1]), 0)!;
-  it('only simmers on a stove, however long you are away', () => { const d = stew(); for (let i = 0; i < 5; i++) cook(d, 3600, true); expect(stageAt(d.id, d.secs)).toBe('done'); expect(takeOff(d)![0].id).toBe('stew'); });
-  it('burns over an open fire, and so does a pan on a stove', () => { const d = stew(); cook(d, 3600, false); expect(stageAt(d.id, d.secs)).toBe('burnt'); const p = putOn(FIRE, 'patties', 2, pack(['patty', 2]), 0)!; cook(p, 3600, true); expect(stageAt(p.id, p.secs)).toBe('burnt'); });
+  const makings = (): [ItemId, number][] => [['raw', 1], ['carrot', 2], ['river', 1]], stew = () => putOn(FIRE, 'stew', 1, pack(...makings()), HOOK)!;
+  it('never burns, however long you are away, and what lies on iron does', () => { const d = stew(); for (let i = 0; i < 5; i++) cook(d, 3600); expect(stageAt(d.id, d.secs)).toBe('done'); expect(takeOff(d)![0].id).toBe('stew'); const p = putOn(FIRE, 'patties', 2, pack(['patty', 2]), 0)!; cook(p, 3600); expect(stageAt(p.id, p.secs)).toBe('burnt'); });
+  it('gives a bowl at a time until it is empty, and the bottles back with the first', () => { const d = stew(); expect(bowlOf(d)).toBeNull(); d.n = 3; cook(d, 999); expect(bowlOf(d)).toEqual([{ id: 'stew', n: 1 }, { id: 'bottle', n: 1 }]); expect(bowlOf(d)).toEqual([{ id: 'stew', n: 1 }]); expect(bowlOf(d)).toHaveLength(1); expect(d.n).toBe(0); expect(bowlOf(d)).toBeNull(); });
+  it('takes more of the same, up to the brim, and has to cook again for that', () => { const d = stew(); cook(d, 999); const p = pack(['raw', 9], ['carrot', 8], ['potato', 8], ['river', 3], ['water', 3]); for (let i = 0; i < 4; i++) p.add({ id: 'river', n: 3 }); expect(addTo(d, 3, p)).toBe(3); expect(d.n).toBe(4); expect(stageAt(d.id, d.secs)).not.toBe('done'); cook(d, 999); expect(stageAt(d.id, d.secs)).toBe('done'); expect(addTo({ ...d, n: POT }, 1, p)).toBe(0); expect(addTo(putOn(FIRE, 'patties', 1, pack(['patty', 2]), 0)!, 1, pack(['patty', 2]))).toBe(0); });
+  it('heals an old save where it had burned', () => { const d = { ...stew(), secs: 9999 }; cook(d, 1); expect(stageAt(d.id, d.secs)).toBe('done'); });
+});
+
+describe('the rest of the table', () => {
+  it('makes skewers, flour, dough and a burger, and gives the bottle back', () => {
+    const p = pack(['cubes', 2], ['chopped', 3], ['branch', 2], ['cattail', 2], ['river', 1], ['patties', 1]); expect(prepare('thread', p).made).toBe(4); expect(prepare('mill', p).made).toBe(2); expect(batch('dough', p)).toBe(2); expect(prepare('dough', p).made).toBe(2); expect([p.count('river'), p.count('bottle')]).toEqual([0, 1]);
+    p.add({ id: 'bread', n: 1 }); expect(prepare('burger', p)).toEqual({ made: 1, say: 'Ready: Venison burger' }); expect(goodsOf('burger')).toHaveLength(2); expect(batch('dough', pack(['flour', 3]))).toBe(0);
+  });
+  it('says every job in plain words', () => { const p = pack(['raw', 2], ['cubes', 2], ['ground', 2], ['rub', 1], ['nettle', 2], ['chopped', 2], ['onion', 2], ['branch', 2], ['cattail', 2], ['flour', 2], ['water', 1], ['patties', 2], ['bread', 2]); for (const id of PREP_IDS) { const s = sayPrep(id, p); expect(s, id).toMatch(/^[a-z]/); expect(s, id).not.toMatch(/undefined|NaN/); } });
+  it('needs nothing but a knife for some of it', () => { expect(FLAT).toContain('cut'); expect(FLAT).not.toContain('grind'); expect(FLAT).not.toContain('crush'); });
+  it('stands on what you have to go out for', () => { for (const id of TABLE_IDS) { expect(furn(id).made).toBe(true); expect(Object.keys(TABLES[id].needs).length).toBeGreaterThan(3); expect(furn(id).cost).toEqual(TABLES[id].needs); } });
+  it('has the better things to make at the crafting table, and what keeps you alive in your hands', () => { expect(HAND.bandage).not.toHaveProperty('table'); expect(HAND.planks).not.toHaveProperty('table'); expect(HAND.rod.table).toBe(true); expect(HAND.bait.table).toBe(true); });
 });

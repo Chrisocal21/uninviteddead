@@ -7,14 +7,15 @@ import { patty } from './patty';
 import { TABLE, type PrepId } from './prep';
 
 type At = { x: number; y: number; z: number; yaw: number };
+export type Tables = { prep: readonly At[]; craft: readonly At[] };
 /** What is being done at one of them: how far (0 to 1), how much of it, and where the hand is in its round (0 to 1). */
 export type Job = { at: At; id: PrepId; k: number; n: number; beat: number };
-const SEEN = 26, MOST = 8;
+const FAR = 90, MOST = 6;
 const part = (g: BufferGeometry, color: string, x: number, y: number, z: number, rough: number, metal = 0) => { const m = new Mesh(g, new MeshStandardNodeMaterial({ color: new Color(color).multiplyScalar(0.42), roughness: rough, metalness: metal })); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; return m; };
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
-export function createPrepView(things: ReadonlyMap<ItemId, Object3D>) {
-  const object = new Group(), drawn = new Map<At, { g: Group; crank: Group; pestle: Group; knife: Object3D; turn: number }>(); object.name = 'prep';
+export function createPrepView(things: ReadonlyMap<ItemId, Object3D>, copy_: (what: 'table_rustic' | 'workbench_metal') => Object3D) {
+  const benches = new Map<At, Object3D>(), object = new Group(), drawn = new Map<At, { g: Group; crank: Group; pestle: Group; knife: Object3D; turn: number }>(); object.name = 'prep';
   const { grinder: g, mortar: m, bowl: b, board: c, tray: t, long, deep, high } = TABLE, u = (x: number) => x - long / 2, v = (z: number) => z - deep / 2;
   const iron = '#5d6061', wood = '#7a4f2c';
   const makeTable = (p: At) => {
@@ -22,18 +23,26 @@ export function createPrepView(things: ReadonlyMap<ItemId, Object3D>) {
     crank.add(part(new CylinderGeometry(0.011, 0.011, 0.026, 12).rotateZ(Math.PI / 2), iron, 0.012, 0, 0, 0.45, 0.4), part(new BoxGeometry(0.008, 0.118, 0.017), iron, 0.024, -0.052, 0, 0.45, 0.4), part(new CylinderGeometry(0.0105, 0.0135, 0.082, 14).rotateZ(Math.PI / 2), wood, 0.07, -0.103, 0, 0.6));
     pestle.add(part(new LatheGeometry([[0, 0], [0.012, 0.001], [0.0185, 0.009], [0.0185, 0.022], [0.0125, 0.045], [0.0105, 0.1], [0.0135, 0.128], [0.0115, 0.14], [0, 0.144]].map(([x, y]) => new Vector2(x, y)), 18), '#7d7a72', 0, 0, 0, 0.9)); pestle.position.set(u(m.x), high + m.up - 0.02, v(m.z)); pestle.rotation.set(0.12, 0, -0.42);
     const { object: knife } = lying(things.get('knife')!, 'knife'); knife.position.set(u(c.x), high + c.up, v(c.z) - c.deep / 2 + 0.045); o.add(knife);
-    o.add(crank, pestle); o.position.set(p.x, p.y, p.z); o.rotation.y = p.yaw; object.add(o); return { g: o, crank, pestle, knife, turn: 0 };
+    o.add(copy_('table_rustic')); o.add(crank, pestle); o.position.set(p.x, p.y, p.z); o.rotation.y = p.yaw; object.add(o); return { g: o, crank, pestle, knife, turn: 0 };
   };
   // the food, once, for the table you stand at
   const food = new Group(), copy = (id: ItemId, size: number) => { const { object: o, size: s } = lying(things.get(id)!, id), h = new Group(); o.scale.multiplyScalar(size / Math.max(s.x, s.y, s.z)); h.add(o); food.add(h); return h; }; food.visible = false; object.add(food);
   const chunks = [0, 1].map(() => copy('cubes', 0.095)), heap = copy('ground', 0.125), nettle = copy('nettle', 0.2), onion = copy('chopped', 0.08), bowlful = copy('ground', 0.19);
   const slabs = [0, 1].map(() => copy('raw', 0.15)), whole = [0, 1].map(() => copy('onion', 0.072)), dice = Array.from({ length: 22 }, (_, i) => { const meat = i < 14, m = part(cut(meat ? 0.0125 : 0.0075, i * 1.7, meat ? 0.85 : 0.5), meat ? (i % 4 === 3 ? '#d9a698' : '#9c3231') : i % 3 ? '#ece2cb' : '#d9c7a0', 0, 0, 0, 0.42); m.rotation.y = i * 1.9; food.add(m); return m; });
-  const strands = Array.from({ length: 9 }, (_, i) => { const a = i * 2.4, r = 0.028 * Math.sqrt((i + 0.5) / 9), s = part(new CylinderGeometry(0.0038, 0.0034, 1, 6).translate(0, -0.5, 0), i % 3 ? '#a63d39' : '#c98a7c', u(g.x) - 0.088, high + g.up + r * Math.sin(a), v(g.z) + r * Math.cos(a), 0.4); s.rotation.z = -0.35 - 0.12 * (i % 4); food.add(s); return s; });
+  const strands = Array.from({ length: 13 }, (_, i) => { const a = i * 2.4, r = 0.031 * Math.sqrt((i + 0.5) / 13), s = part(new CylinderGeometry(0.003, 0.0027, 1, 6).translate(0, -0.5, 0), i % 3 ? '#a63d39' : '#c98a7c', u(g.x) - 0.088, high + g.up + r * Math.sin(a), v(g.z) + r * Math.cos(a), 0.4); s.rotation.z = -0.35 - 0.12 * (i % 4); food.add(s); return s; });
   const green = part(new SphereGeometry(0.05, 22, 10).scale(1, 0.24, 1), '#4c6230', u(m.x), high + m.up - 0.021, v(m.z), 0.95), flecks = Array.from({ length: 16 }, (_, i) => { const a = i * 2.4, r = 0.1 * Math.sqrt((i + 0.5) / 16), f = part(new BoxGeometry(0.009, 0.002, 0.006), i % 3 ? '#49662f' : '#d9cfa8', u(b.x) + r * Math.cos(a), high + b.up - 0.004, v(b.z) + r * Math.sin(a), 0.9); f.rotation.y = a; food.add(f); return f; }); food.add(green);
-  const patties = Array.from({ length: MOST }, (_, i) => { const one = patty(0, 0, i); one.mesh.position.set(u(c.x) - 0.155 + (i % 4) * 0.104 + 0.004 * Math.sin(i * 5), high + c.up, v(c.z) - 0.015 + Math.floor(i / 4) * 0.112); one.mesh.rotation.y = i * 0.8; one.mesh.castShadow = true; food.add(one.mesh); return one.mesh; });
+  const patties = Array.from({ length: MOST }, (_, i) => { const one = patty(0, 0, i); one.mesh.position.set(u(c.x) - 0.138 + (i % 3) * 0.138 + 0.004 * Math.sin(i * 5), high + c.up, v(c.z) - 0.035 + Math.floor(i / 3) * 0.13); one.mesh.rotation.y = i * 0.8; one.mesh.castShadow = true; food.add(one.mesh); return one.mesh; });
+  /** The shorter jobs: what goes in lies there first, and then what comes out of it. */
+  const SWAPS: Partial<Record<PrepId, { from: [ItemId, number][]; to: [ItemId, number]; at: 'board' | 'mortar' | 'bowl' }>> = { thread: { from: [['cubes', 0.13], ['chopped', 0.09], ['branch', 0.3]], to: ['skewer', 0.24], at: 'board' }, mill: { from: [['cattail', 0.2]], to: ['flour', 0.1], at: 'mortar' }, dough: { from: [['flour', 0.15]], to: ['dough', 0.15], at: 'bowl' }, burger: { from: [['bread', 0.15], ['patties', 0.13], ['chopped', 0.08]], to: ['burger', 0.15], at: 'board' }, chop: { from: [['onion', 0.072]], to: ['chopped', 0.1], at: 'board' } };
+  const swaps = new Map((Object.entries(SWAPS) as [PrepId, NonNullable<(typeof SWAPS)[PrepId]>][]).map(([id, s]) => [id, { at: s.at, from: s.from.map(([i, size]) => copy(i, size)), to: Array.from({ length: 4 }, () => copy(s.to[0], s.to[1])) }]));
   let lies = 0, last: Job | null = null;
   const lay = (j: Job) => {
     const { id, k, n } = j, slice = id === 'cut', grind = id === 'grind', crush = id === 'crush', mix = id === 'mix';
+    for (const [q, s] of swaps) {
+      const on = q === id, out = Math.min(4, Math.ceil(n / (q === 'burger' ? 1 : 2)));
+      s.from.forEach((o, i) => { const left = 1 - clamp((k - 0.25 - i * 0.12) / 0.4); o.visible = on && left > 0.04; if (!o.visible) return; if (s.at === 'mortar') o.position.set(u(c.x) - 0.08, high + c.up, v(c.z)); else o.position.set(u(c.x) - 0.13 + i * 0.13, high + c.up, v(c.z) - 0.05 + 0.04 * (i % 2)); o.scale.setScalar(0.5 + 0.5 * left); });
+      s.to.forEach((o, i) => { o.visible = on && s.at !== 'mortar' && i < out && k > 0.45 + (0.5 * i) / out; o.position.set(u(c.x) - 0.12 + (i % 2) * 0.23, high + c.up, v(c.z) - 0.075 + Math.floor(i / 2) * 0.13 + (q === 'thread' ? i * 0.012 : 0)); });
+    }
     // under the knife: whole at first, and piece by piece it gets small
     slabs.forEach((o, i) => { const from = i * 0.3, left = 1 - clamp((k - from) / 0.32); o.visible = slice && left > 0.05 && n > i; o.position.set(u(c.x) - 0.1 + i * 0.125 - 0.03 * (1 - left), high + c.up, v(c.z) + 0.035); o.rotation.y = 0.5 + i * 0.7; o.scale.set(left * 0.8 + 0.2, 1, 1); });
     whole.forEach((o, i) => { o.visible = slice && n > 1 && k < 0.72 + i * 0.12 && (i < 1 || n > 4); o.position.set(u(c.x) + 0.17, high + c.up, v(c.z) - 0.03 + i * 0.085); });
@@ -42,19 +51,23 @@ export function createPrepView(things: ReadonlyMap<ItemId, Object3D>) {
     heap.visible = grind && k > 0.12; const much = Math.min(1, 0.62 + 0.11 * n); heap.position.set(u(t.x), high + 0.01, v(t.z)); heap.scale.setScalar(much * (0.35 + 0.65 * clamp((k - 0.12) / 0.85)) ** 0.8);
     strands.forEach((s, i) => { s.visible = grind && k > 0.05 && k < 0.97; s.scale.set(1, 0.03 + 0.1 * clamp(k * 6 - 0.3 + 0.1 * Math.sin(i * 3 + j.beat * 6.28)), 1); });
     nettle.visible = onion.visible = crush && k < 0.62; nettle.position.set(u(c.x) - 0.05, high + c.up, v(c.z) + 0.05); nettle.rotation.y = 0.4; onion.position.set(u(c.x) - 0.17, high + c.up, v(c.z) - 0.02); nettle.scale.setScalar(k < 0.3 ? 1 : 0.8);
-    green.visible = crush; green.scale.set(0.8 + 0.2 * k, 0.35 + 0.75 * k, 0.8 + 0.2 * k); (green.material as MeshStandardNodeMaterial).color.set(k < 0.5 ? '#5b7838' : '#4c6230').multiplyScalar(0.42);
+    green.visible = crush || id === 'mill'; green.scale.set(0.8 + 0.2 * k, 0.35 + 0.75 * k, 0.8 + 0.2 * k); (green.material as MeshStandardNodeMaterial).color.set(id === 'mill' ? (k < 0.5 ? '#cfc09a' : '#e4dac0') : k < 0.5 ? '#5b7838' : '#4c6230').multiplyScalar(0.42);
     const made = mix ? Math.min(MOST, Math.floor(clamp((k - 0.42) / 0.55) * n * 2 + 1e-6)) : 0; patties.forEach((o, i) => { o.visible = mix && i < made; }); const left = mix ? 1 - clamp((k - 0.42) / 0.55) : 0;
     bowlful.visible = mix && left > 0.04; bowlful.position.set(u(b.x), high + b.up - 0.052 + 0.02 * left, v(b.z)); bowlful.scale.setScalar(0.45 + 0.55 * left); bowlful.rotation.set(0.08 * Math.sin(j.beat * 6.28), k * 5, 0.08 * Math.cos(j.beat * 6.28)); flecks.forEach((f, i) => { f.visible = mix && left > 0.3; f.position.y = high + b.up + 0.012 + 0.007 * Math.sin(i * 3) - 0.012 * clamp(k * 3) - (1 - left) * 0.02; });
   };
   return {
     object,
     /** The tables there are. */
-    show(all: readonly At[]) { for (const [p, d] of drawn) if (!all.includes(p)) { object.remove(d.g); drawn.delete(p); } for (const p of all) { const d = drawn.get(p) ?? makeTable(p); drawn.set(p, d); d.g.position.set(p.x, p.y, p.z); d.g.rotation.y = p.yaw; } },
+    show({ prep: all, craft }: Tables) {
+      for (const [p, d] of benches) if (!craft.includes(p)) { object.remove(d); benches.delete(p); } for (const p of craft) { let d = benches.get(p); if (!d) { d = copy_('workbench_metal'); object.add(d); benches.set(p, d); } d.position.set(p.x, p.y, p.z); d.rotation.set(0, p.yaw, 0); }
+      for (const [p, d] of drawn) if (!all.includes(p)) { object.remove(d.g); drawn.delete(p); } for (const p of all) { const d = drawn.get(p) ?? makeTable(p); drawn.set(p, d); d.g.position.set(p.x, p.y, p.z); d.g.rotation.y = p.yaw; }
+    },
     update(dt: number, eye: { x: number; z: number }, job: Job | null) {
+      for (const [p, d] of benches) d.visible = Math.hypot(p.x - eye.x, p.z - eye.z) < FAR;
       for (const [p, d] of drawn) {
-        d.g.visible = Math.hypot(p.x - eye.x, p.z - eye.z) < SEEN; if (!d.g.visible) continue; const on = job?.at === p ? job : null;
-        d.knife.visible = on?.id !== 'cut'; if (on?.id === 'grind') d.crank.rotation.x = -on.beat * Math.PI * 2;
-        const beat = on?.id === 'crush' ? on.beat : null, into = beat === null ? 0 : Math.sin(Math.PI * beat); d.turn += beat === null ? 0 : dt * 2.2; // up and down, and round the bowl of it
+        d.g.visible = Math.hypot(p.x - eye.x, p.z - eye.z) < FAR; if (!d.g.visible) continue; const on = job?.at === p ? job : null;
+        d.knife.visible = on?.id !== 'cut' && on?.id !== 'chop'; if (on?.id === 'grind') d.crank.rotation.x = -on.beat * Math.PI * 2;
+        const beat = on?.id === 'crush' || on?.id === 'mill' ? on.beat : null, into = beat === null ? 0 : Math.sin(Math.PI * beat); d.turn += beat === null ? 0 : dt * 2.2; // up and down, and round the bowl of it
         d.pestle.position.set(u(m.x) + (beat === null ? 0 : 0.016 * Math.cos(d.turn)), high + m.up - 0.02 + (beat === null ? 0 : 0.045 * (1 - into)), v(m.z) + (beat === null ? 0 : 0.016 * Math.sin(d.turn))); if (beat === null) d.pestle.rotation.set(0.12, 0, -0.42); else d.pestle.rotation.set(0.16 * Math.sin(d.turn), 0, 0.16 * Math.cos(d.turn));
       }
       if (job) { last = job; lies = 1.1; } else if ((lies -= dt) <= 0) last = null; // it lies there for a moment before it is in your pack

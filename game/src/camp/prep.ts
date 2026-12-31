@@ -1,16 +1,21 @@
-/** What you do with food before it goes on the fire: cut, grind, crush, mix. You stand at a prep table, and everything you carry goes through at once. Pure rules, no drawing. The table is in `build/furnish.ts`, and what moves on it is in `prepView.ts`. */
+/** What you do with food before it goes on the fire: cut, grind, crush, mix, and put together. You stand at a prep table, and everything you carry goes through at once. Pure rules, no drawing. The table is in `build/furnish.ts`, and what moves on it is in `prepView.ts`. */
 import { told, type ItemId, type Pack } from '../loot/loot';
 import type { Deed } from '../player/deeds';
 
-export type Prep = { /** Where on the table. */ at: 'board' | 'grinder' | 'mortar' | 'bowl'; needs: Partial<Record<ItemId, number>>; gives: { id: ItemId; n: number }; /** What the hand does. */ how: Deed; /** How long the first takes, and every other one (s). */ first: number; each: number };
-/** The table, and where everything on it is: from its left end and its back (m). */
-export const TABLE = { long: 1.4, high: 0.9, deep: 0.66, grinder: { x: 1.13, z: 0.3, up: 0.2 }, tray: { x: 0.965, z: 0.3 }, mortar: { x: 0.15, z: 0.47, up: 0.088 }, bowl: { x: 0.27, z: 0.2, up: 0.085 }, board: { x: 0.62, z: 0.36, long: 0.44, deep: 0.32, up: 0.024 } } as const;
+export type Prep = { /** Where on the table. */ at: 'board' | 'grinder' | 'mortar' | 'bowl'; needs: Partial<Record<ItemId, number>>; gives: { id: ItemId; n: number }; /** It takes a bottle of water, for all of it together, and you keep the bottle. */ wet?: true; /** What the hand does. */ how: Deed; /** How long the first takes, and every other one (s). */ first: number; each: number };
+/** The table, and where everything on it is: from its left end and its back (m). The plain wood table of the camps, with the tools on its near side. */
+export const TABLE = { long: 1.74, high: 0.9, deep: 1.06, grinder: { x: 1.42, z: 0.72, up: 0.2 }, tray: { x: 1.255, z: 0.72 }, mortar: { x: 0.24, z: 0.86, up: 0.088 }, bowl: { x: 0.38, z: 0.58, up: 0.085 }, board: { x: 0.8, z: 0.8, long: 0.44, deep: 0.32, up: 0.024 } } as const;
 /** In the order you do them. */
 export const PREPS = {
   cut: { at: 'board', needs: { raw: 1 }, gives: { id: 'cubes', n: 1 }, how: 'slice', first: 2.2, each: 0.4 },
   grind: { at: 'grinder', needs: { cubes: 1 }, gives: { id: 'ground', n: 1 }, how: 'crank', first: 2.6, each: 0.45 },
   crush: { at: 'mortar', needs: { nettle: 1, chopped: 1 }, gives: { id: 'rub', n: 2 }, how: 'pound', first: 2.2, each: 0.4 },
   mix: { at: 'bowl', needs: { ground: 1, rub: 1 }, gives: { id: 'patty', n: 2 }, how: 'knead', first: 2.6, each: 0.45 },
+  thread: { at: 'board', needs: { cubes: 1, chopped: 1, branch: 1 }, gives: { id: 'skewer', n: 2 }, how: 'knead', first: 2.4, each: 0.45 },
+  mill: { at: 'mortar', needs: { cattail: 1 }, gives: { id: 'flour', n: 1 }, how: 'pound', first: 2.4, each: 0.4 },
+  dough: { at: 'bowl', needs: { flour: 1 }, gives: { id: 'dough', n: 1 }, wet: true, how: 'knead', first: 2.4, each: 0.4 },
+  burger: { at: 'board', needs: { patties: 1, bread: 1, chopped: 1 }, gives: { id: 'burger', n: 1 }, how: 'knead', first: 1.8, each: 0.4 },
+  chop: { at: 'board', needs: { onion: 1 }, gives: { id: 'chopped', n: 1 }, how: 'slice', first: 1.8, each: 0.4 },
 } as const satisfies Record<string, Prep>;
 export type PrepId = keyof typeof PREPS;
 export const PREP_IDS = Object.keys(PREPS) as PrepId[];
@@ -27,15 +32,20 @@ const onions = (p: Pick<Pack, 'count'>) => Math.min(p.count('onion'), Math.max(0
 /** How often it can be done with what you carry. */
 export function batch(id: PrepId, p: Pick<Pack, 'count'>): number {
   if (id === 'cut') return p.count('raw') + onions(p);
-  const n = Math.min(...(Object.entries(prep(id).needs) as [ItemId, number][]).map(([i, k]) => Math.floor(p.count(i) / k))); return id === 'crush' ? Math.min(n, crushes(p)) : n;
+  const n = Math.min(...(Object.entries(prep(id).needs) as [ItemId, number][]).map(([i, k]) => Math.floor(p.count(i) / k)));
+  if (id === 'chop') return p.count('chopped') || onions(p) ? 0 : Math.min(n, 2); if (prep(id).wet && !p.count('river') && !p.count('water')) return 0;
+  return id === 'crush' ? Math.min(n, crushes(p)) : n;
 }
 const count = (n: number, one: string, more: string) => (n > 1 ? `${n} ${more}` : one);
 /** "cut up 4 pieces of meat and 2 onions". */
 export function sayPrep(id: PrepId, p: Pick<Pack, 'count'>): string {
   const n = batch(id, p), meat = p.count('raw'), o = onions(p); if (id === 'cut') return `cut up ${[meat && count(meat, 'the meat', 'pieces of meat'), o && count(o, 'an onion', 'onions')].filter(Boolean).join(' and ')}`;
   if (id === 'grind') return `grind ${count(n, 'the meat', 'pieces of meat')}`;
-  return id === 'crush' ? `crush ${count(n, 'a nettle', 'nettles')} and ${count(n, 'an onion', 'onions')}` : `mix it and shape ${n * PREPS.mix.gives.n} patties`;
+  if (id === 'crush') return `crush ${count(n, 'a nettle', 'nettles')} and ${count(n, 'an onion', 'onions')}`;
+  return { mix: `mix it and shape ${n * PREPS.mix.gives.n} patties`, thread: `thread ${n * PREPS.thread.gives.n} skewers`, mill: `crush ${count(n, 'the cattail root', 'cattail roots')} to flour`, dough: `knead dough for ${count(n, 'a flatbread', 'flatbreads')}`, burger: `put ${count(n, 'a burger', 'burgers')} together`, chop: `chop ${count(n, 'an onion', 'onions')}` }[id];
 }
+/** Only a knife and something flat to cut on: a table in a camp, a counter, a desk. The rest needs the tools on a table of your own. */
+export const FLAT = PREP_IDS.filter((id) => PREPS[id].at === 'board');
 /** What is still missing for the next step, in words. */
 export function wanting(p: Pick<Pack, 'count'>): string {
   const green = [!p.count('nettle') && 'nettles', !p.count('onion') && !p.count('chopped') && 'onions'].filter(Boolean).join(' and ');
@@ -52,7 +62,7 @@ function turn(p: Pack, needs: Partial<Record<ItemId, number>>, gives: { id: Item
 }
 /** All of it at once. What came of it, in words. Nothing is lost when there is no room. */
 export function prepare(id: PrepId, p: Pack): { made: number; say: string } {
-  const n = batch(id, p), { needs, gives } = prep(id), o = id === 'cut' ? onions(p) : 0; if (n < 1) return { made: 0, say: 'Something is missing' };
-  const made = turn(p, needs, gives, n - o) * gives.n, also = o ? turn(p, { onion: 1 }, { id: 'chopped', n: 1 }, o) : 0;
+  const n = batch(id, p), { needs, gives, wet } = prep(id), o = id === 'cut' ? onions(p) : 0; if (n < 1) return { made: 0, say: 'Something is missing' };
+  const made = turn(p, needs, gives, n - o) * gives.n; if (made && wet && p.take(p.count('river') ? 'river' : 'water')) p.add({ id: 'bottle', n: 1 }); const also = o ? turn(p, { onion: 1 }, { id: 'chopped', n: 1 }, o) : 0;
   return { made: made + also, say: made + also ? `Ready: ${[made && told({ id: gives.id, n: made }), also && told({ id: 'chopped', n: also })].filter(Boolean).join(', ')}` : 'Your pack is full' };
 }

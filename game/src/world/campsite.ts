@@ -10,7 +10,7 @@ import { ROOM, layOut, lidAt, longOf, shown } from './chest';
 import type { ItemId, Stack } from '../loot/loot';
 import { liner } from '../camp/broth';
 
-const FILES: Prop[] = ['campfire', 'campfire_grate', 'cooking_tripod', 'cooking_pot', 'frying_pan', 'bedroll', 'storage_chest', 'table_rustic'], IRON: Prop[] = ['campfire_grate', 'cooking_tripod', 'cooking_pot', 'frying_pan'];
+const FILES: Prop[] = ['campfire', 'campfire_grate', 'cooking_tripod', 'cooking_pot', 'frying_pan', 'bedroll', 'storage_chest', 'table_rustic', 'workbench_metal'], IRON: Prop[] = ['campfire_grate', 'cooking_tripod', 'cooking_pot', 'frying_pan'];
 /** The bedroll came at half its real length. */
 const SCALE: Partial<Record<Prop, number>> = { bedroll: 2 };
 /** Camps further off than this are not drawn (m). */
@@ -55,7 +55,7 @@ export async function createCamps(groundAt: (x: number, z: number) => number, wo
     const { scene } = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}assets/props/${n}.glb`), g = new Group();
     scene.scale.setScalar(SCALE[n] ?? 1); scene.updateMatrixWorld(true);
     scene.position.y = -new Box3().setFromObject(scene).min.y; // stands on its lowest point
-    scene.traverse((o) => { if (!(o instanceof Mesh)) return; o.castShadow = o.receiveShadow = true; if (o.material instanceof MeshStandardMaterial) { o.material.metalness = 0; o.material.roughness = IRON.includes(n) ? 0.6 : 0.95; } });
+    scene.traverse((o) => { if (!(o instanceof Mesh)) return; o.castShadow = o.receiveShadow = true; if (o.material instanceof MeshStandardMaterial) { o.material.metalness = 0; o.material.roughness = IRON.includes(n) ? 0.6 : 0.95; if (n === 'campfire_grate' || n === 'cooking_tripod') o.material.color.multiplyScalar(0.3); /* black iron, not copper, when the flames are on it */ } });
     g.add(scene); if (n === 'cooking_pot') g.add(liner());
     return [n, g];
   })));
