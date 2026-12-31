@@ -6,6 +6,7 @@ import { toSegment } from '../valley/generate/places';
 import { mulberry32 } from '../util/rng';
 import type { Valley } from '../valley/valley';
 import { INSTANCE_STRIDE, TILE_SIZE, TILES, WORLD_SIZE, type Layout, type TileData } from '../valley/types';
+import { buildPlant } from './generator';
 import { PLANT_KINDS, SPECIES, TREE_KINDS, type PlantKind, type SiteInfo } from './species';
 
 /** Tile area in hectares (0.4096). */
@@ -21,6 +22,8 @@ const TREE_ROAD = 1.6, TREE_WALL = 3, SMALL_ROAD = 0.5, SMALL_WALL = 0.9;
 /** `health` of a tree somebody planted: a hair over 1, so the lower quality settings never thin it out of its row. */
 export const KEEP = 1.001;
 const RAD2DEG = 180 / Math.PI;
+/** How high a model is (m), made once to measure it. */
+const HEIGHTS = new Map<string, number>(), heightOf = (kind: PlantKind, variant: number, seed: number) => { const k = `${kind} ${variant} ${seed}`; let h = HEIGHTS.get(k); if (h === undefined) HEIGHTS.set(k, (h = buildPlant(kind, variant, seed).height)); return h; };
 
 /** Points kept so far in one tile, found quickly through a grid of `BUCKET` m cells. */
 class Points {
@@ -114,7 +117,7 @@ export function scatterTile(valley: Valley, tx: number, tz: number, seed: number
 
   // Store in `PLANT_KINDS` order; each kept plant was pushed as INSTANCE_STRIDE floats plus its variant.
   // and last what came up by itself in the yards and along the walls, with dice of its own: nothing that was there before moves for it
-  const late = (layout.planted ?? []).filter((p) => p.grows && p.x >= x0 && p.x < x0 + TILE_SIZE && p.z >= z0 && p.z < z0 + TILE_SIZE && !valley.isWater(p.x, p.z) && (p.grows === 'bramble' || p.grows === 'branch' || !bearing.near(p.x - x0, p.z - z0, CLEARANCE)));
+  const late = (layout.planted ?? []).filter((p) => p.grows && p.x >= x0 && p.x < x0 + TILE_SIZE && p.z >= z0 && p.z < z0 + TILE_SIZE && !valley.isWater(p.x, p.z) && (p.grows === 'bramble' || p.grows === 'branch' || p.grows === 'alder' || !bearing.near(p.x - x0, p.z - z0, CLEARANCE)));
   const rows = INSTANCE_STRIDE + 1, total = PLANT_KINDS.reduce((s, k) => s + (data.get(k)?.length ?? 0) / rows, 0) + late.length;
   const kindOut = new Uint8Array(total), variantOut = new Uint8Array(total), dataOut = new Float32Array(total * INSTANCE_STRIDE);
   let i = 0;
@@ -130,6 +133,10 @@ export function scatterTile(valley: Valley, tx: number, tz: number, seed: number
     if (p.grows === 'branch') { // on a slope it came to rest across the hill
       const n = valley.normalAt(p.x, p.z), hill = n.y < 0.985; kindOut[i] = PLANT_KINDS.indexOf('branch'); variantOut[i] = 3;
       dataOut.set([p.x, valley.heightAt(p.x, p.z), p.z, hill ? Math.atan2(-n.x, -n.z) : (p.turn ?? 0), p.size ?? 1, 0, 0, Math.sin(p.x * 3.7 + p.z * 5.3), 1, KEEP], i++ * INSTANCE_STRIDE); continue;
+    }
+    if (p.grows === 'alder') { // the two young models, as high as it is told to be
+      const dice = mulberry32(parseInt(hash([seed, p.x, p.z]), 16)), variant = dice() < 0.5 ? 0 : 1, tall = heightOf('alder', variant, seed); kindOut[i] = PLANT_KINDS.indexOf('alder'); variantOut[i] = variant;
+      dataOut.set([p.x, valley.heightAt(p.x, p.z) - 0.06, p.z, dice() * Math.PI * 2, (p.tall ?? 5) / tall, 0.09 * (dice() - 0.5), 0.09 * (dice() - 0.5), 1.1 * dice() - 0.5, 0.3, KEEP], i++ * INSTANCE_STRIDE); continue;
     }
     const dice = mulberry32(parseInt(hash([seed, p.x, p.z]), 16)), bush = p.grows === 'bush';
     kindOut[i] = PLANT_KINDS.indexOf(bush ? 'bramble' : 'fern'); variantOut[i] = bush ? 5 : 3; // one model of each, since every other one is another drawing; and bushes of leaves alone, which cost a third of the wild ones

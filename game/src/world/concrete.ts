@@ -5,9 +5,10 @@ import traced from './traced.json';
 import { trace, type Building, type TracedFile } from './traced';
 import { rowed, type Row } from './rows';
 import { OPEN_AT } from './open';
-import { yearsOf } from './age';
+import { town, yearsOf } from './age';
 import { withGone } from './ruin';
 import { overgrownOf, sprungUp } from './overgrown';
+import { aldersOf } from './alders';
 import { bramblesOf } from './brambles';
 import { branchesOf } from './fallen';
 import { fits, shapeOf } from '../build/house';
@@ -96,7 +97,7 @@ const TRADES_ = tradesOf(PLOTS, SHOPS, 1909), INTO = [...KIT, ...OPEN.map((o) =>
 const YEARS = withGone(PLOTS, ROADS, yearsOf(PLOTS, ROADS, new Set(INTO)), new Set([...INTO, ...TRADES_.keys()]), CLUTTER.items);
 /** The ways out at the back: of the buildings made room by room, and of the houses made of the kit. */
 const BACKS = [...OPEN.map((o) => backOf(PLOTS, o)), ...KIT.flatMap((i) => { const q = PLOTS[i], f = q.sides[q.front], D = q.sides[(q.front + 1) % 4].L, { back, w } = shapeOf(f.L, D, q.floors, q.door); return back === null ? [] : [{ from: along(f, (back + 0.5) * w, -D), to: along(f, (back + 0.5) * w, -D - 3) }]; })];
-CONCRETE.overgrown = overgrownOf(PLOTS, YEARS); if (CONCRETE.overgrown) CONCRETE.planted = [...sprungUp(PLOTS, ROADS, WALKS, CLUTTER.items, YEARS, BACKS), ...bramblesOf(PLOTS, ROADS, WALKS, CLUTTER.items, YEARS, BACKS, new Set([...KIT, ...OPEN.map((o) => o.plot)])), ...branchesOf(PLOTS, ROADS, WALKS, CLUTTER.items, YEARS, BACKS)];
+CONCRETE.overgrown = overgrownOf(PLOTS, YEARS); if (CONCRETE.overgrown) CONCRETE.planted = [...sprungUp(PLOTS, ROADS, WALKS, CLUTTER.items, YEARS, BACKS), ...bramblesOf(PLOTS, ROADS, WALKS, CLUTTER.items, YEARS, BACKS, new Set([...KIT, ...OPEN.map((o) => o.plot)])), ...branchesOf(PLOTS, ROADS, WALKS, CLUTTER.items, YEARS, BACKS), ...(town.alders ? aldersOf(PLOTS, ROADS, WALKS, CLUTTER.items, YEARS, BACKS, new Set([...KIT, ...OPEN.map((o) => o.plot)])) : [])];
 /** Where a bank stands steep over a street, the rain has carried earth and gravel down and right across it. The steepest places there are, by the survey's heights. */
 if (CONCRETE.overgrown) CONCRETE.washed = [{ a: { x: -494.4, z: 33.9 }, b: { x: -491.2, z: 44.3 }, from: 1.4, to: 3.6 }, { a: { x: -59.5, z: 90.8 }, b: { x: -56, z: 100.1 }, from: 1.3, to: 3.2 }, { a: { x: -38.6, z: 489 }, b: { x: -37.2, z: 480 }, from: 1.2, to: 3.1 }];
 /** What stands in the yards. It comes last: it knows which houses tell of people, which are gone, and where the brambles are. */

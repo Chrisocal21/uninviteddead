@@ -60,7 +60,7 @@ export type Layout = {
   /** Yards and building sites: the grass is short, and no trees, shrubs or rocks grow inside these. */
   clear?: Pt[][];
   /** Trees people planted, and brush left along fences, by place. `size` scales them (default 1). */
-  planted?: { x: number; z: number; size?: number; fruit?: boolean; brush?: boolean; fir?: boolean; /** Nobody planted it: it came up by itself when everything else stood already, and moves nothing of that. */ grows?: 'bush' | 'fern' | 'bramble' | 'branch'; /** Which way it lies, or the wall or fence that blackberries are on; and their shape. */ turn?: number; shape?: 'wall' | 'mound' }[];
+  planted?: { x: number; z: number; size?: number; fruit?: boolean; brush?: boolean; fir?: boolean; /** Nobody planted it: it came up by itself when everything else stood already, and moves nothing of that. */ grows?: 'bush' | 'fern' | 'bramble' | 'branch' | 'alder'; /** How high a young alder is (m). */ tall?: number; /** Which way it lies, or the wall or fence that blackberries are on; and their shape. */ turn?: number; shape?: 'wall' | 'mound' }[];
   /** Nobody mows any more: for how long (0 not at all, 1 eighteen years), and the houses where somebody still did till late. */
   overgrown?: { age: number; kept: Pt[][] };
   /** Earth and gravel that came down a bank and across the street: from here to there, so wide (m to each side) at its foot and at its end. */

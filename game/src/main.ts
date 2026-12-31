@@ -236,6 +236,8 @@ const fromRoad = roadFrom(location.hash, HERE, CAME !== undefined && !CAME.stay)
 const arrivalRoad = fromRoad ? scenicRoad(fromRoad, HERE, true) : null;
 /** `?age=0` shows the town as it was before the eighteen years, only in the copy we work on. */
 if (import.meta.env.DEV && new URLSearchParams(location.search).has('age')) years_.age = Math.min(1, Math.max(0, Number(new URLSearchParams(location.search).get('age')) || 0));
+/** `?alders=1` puts young alders in the yards nobody mowed: a try-out, only in the copy we work on. */
+if (import.meta.env.DEV && new URLSearchParams(location.search).get('alders') === '1') years_.alders = true;
 /** The place you are in. Only its own file is fetched. */
 const { AREA: { layout: LAND, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADED, clutter: LITTER, kit: KIT, years: YEARS } } = await (HERE === 'rockport' ? import('./world/rockport') : import('./world/concrete')).catch((error: unknown) => {
   arrivalRoad?.stop();

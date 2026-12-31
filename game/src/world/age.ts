@@ -12,7 +12,7 @@ export const NEW = 0, NOW = 1;
 /** A house somebody looked after for long: whole windows, a roof that holds. */
 export const KEPT = 0.35;
 /** The whole town's: what stands at no house has this one. `?age=0` shows the clean town (only in the copy we work on). Set before anything is built. */
-export const town = { age: NOW };
+export const town = { age: NOW, /** Young alders in the yards (`alders.ts`). Not decided yet, so only with `?alders=1` in the copy we work on. */ alders: false };
 
 /** A number from 0 to 1 for one thing and one question about it, always the same. */
 export function luck(x: number, z: number, about: string): number {
