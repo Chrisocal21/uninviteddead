@@ -32,15 +32,16 @@ export const equal = <T>(a: T, b: T) => a === b || JSON.stringify(a) === JSON.st
 export type Row = readonly unknown[] | null;
 
 /** How a door or a window is. `open`: null for a window. */
-export type WayNow = { key: string; boards: number; hurt: number; glass: boolean; open: boolean | null; broken: boolean };
-export const nowOf = (w: Way): WayNow => ({ key: w.key, boards: w.boards, hurt: Math.round(w.hurt * 100) / 100, glass: w.glass, open: w.door ? w.door.open : null, broken: !!w.door?.broken });
-const alike = (a: WayNow, b: WayNow) => a.boards === b.boards && a.hurt === b.hurt && a.glass === b.glass && a.open === b.open && a.broken === b.broken;
+export type WayNow = { key: string; boards: number; hurt: number; glass: boolean; open: boolean | null; broken: boolean; /** How old its boards are (days), if they are. */ old?: number };
+export const nowOf = (w: Way): WayNow => ({ key: w.key, boards: w.boards, hurt: Math.round(w.hurt * 100) / 100, glass: w.glass, open: w.door ? w.door.open : null, broken: !!w.door?.broken, ...(w.boards && w.old ? { old: Math.round(w.old * 100) / 100 } : {}) });
+/** The days go by for both, so what the boards age by themselves is not told: only when it is a day off, after a patch or a night only one of you slept through. */
+const alike = (a: WayNow, b: WayNow) => Math.abs((a.old ?? 0) - (b.old ?? 0)) < 1 && a.boards === b.boards && a.hurt === b.hurt && a.glass === b.glass && a.open === b.open && a.broken === b.broken;
 export class Shared {
   private by: Map<string, Way>; private all_: Same<WayNow>;
   constructor(ways: Way[]) {
     this.by = new Map(ways.map((w) => [w.key, w]));
     this.all_ = new Same<WayNow>(() => ways.map((w) => [w.key, nowOf(w)] as const), (k) => { const w = this.by.get(k); return w && nowOf(w); }, (k, n) => {
-      const w = this.by.get(k); if (!w) return false; w.boards = n.boards; w.hurt = n.hurt; w.glass = n.glass; if (w.door) { w.door.open = !!n.open; if (n.broken || w.door.broken !== undefined) w.door.broken = n.broken; } return true;
+      const w = this.by.get(k); if (!w) return false; w.boards = n.boards; w.hurt = n.hurt; w.glass = n.glass; w.old = n.old ?? 0; if (w.door) { w.door.open = !!n.open; if (n.broken || w.door.broken !== undefined) w.door.broken = n.broken; } return true;
     }, alike);
   }
   changes(at = 0): WayNow[] { return this.all_.changes(at).map(([, n]) => n); }
