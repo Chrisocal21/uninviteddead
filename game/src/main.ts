@@ -82,7 +82,7 @@ import { Wary, withLines, type Sight } from './gun/ready';
 import { Arms, GUARD, GUNS, HELD_IDS, stops, MELEE, isAxe, isGun, strayOf, type GunId, type HeldId, type MeleeId } from './gun/rules';
 import { MOD_IDS, PARTS, Rack, benchFor, goesOn, gunWith, onName, swaying, type ModId, type Slot } from './gun/parts';
 import { createGunSounds } from './gun/sounds';
-import { dullness, gapBetween, roomOf, spread, type Spot } from './sound/rules';
+import { SOFT, dullness, gapBetween, roomOf, spread, type Spot } from './sound/rules';
 import { createStage } from './sound/stage';
 import { speakers } from './land/audio/device';
 import { Swings, catchOf, swingAt, timesOf, wayOf, type Way as Blow } from './gun/swing';
@@ -2068,8 +2068,8 @@ async function main() {
     },
     room() {
       if (ride && !out()) return 'open'; const s = shelter(camera.position); if (!s) return 'open'; if (!('plan' in s)) return roomOf({ floor: s.cells.length * 9, high: 2.6, under: 0, hard: false });
-      const { x, d } = s.into(camera.position.x, camera.position.z), here = s.zones?.find((q) => x >= q.x0 && x <= q.x1 && d >= q.d0 && d <= q.d1) ?? { x0: 0, x1: s.W, d0: 0, d1: s.D };
-      return roomOf({ floor: (here.x1 - here.x0) * (here.d1 - here.d0), high: s.ceiling, under: 0, hard: s.plan !== 'house' });
+      const { x, d } = s.into(camera.position.x, camera.position.z), here = s.zones?.find((q) => x >= q.x0 && x <= q.x1 && d >= q.d0 && d <= q.d1) ?? { x0: 0, x1: s.W, d0: 0, d1: s.D, as: s.plan };
+      return roomOf({ floor: (here.x1 - here.x0) * (here.d1 - here.d0), high: s.ceiling, under: 0, hard: s.plan !== 'house' && !SOFT.has(here.as) });
     },
   });
   const you: You = { x: 0, y: 0, z: 0, eye: camera.position, facing: ahead, loud: 0, down: false };

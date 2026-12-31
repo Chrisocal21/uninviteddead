@@ -56,11 +56,15 @@ export function exact(running: readonly number[], far: number, most = EXACT): nu
 
 export type Room = 'open' | 'wood' | 'shop' | 'hall' | 'cellar';
 export type Walls = { /** m² */ floor: number; high: number; /** How far the floor lies under the ground outside (m). */ under: number; hard: boolean };
+/** Rooms with carpets, sofas and shelves full of paper (`world/lay.ts` says what a room is): they swallow most of it. */
+export const SOFT: ReadonlySet<string> = new Set(['living', 'bedroom', 'kitchen', 'office', 'books', 'tavern', 'thrift']);
+/** From this much air on a room is a hall (m³): the fire engines' bay, the grocery, the theater. */
+const ROOMY = 500;
 /** What kind of room you are in. */
 export function roomOf(w: Walls | null): Room {
   if (!w) return 'open';
   if (w.under > 1.2) return 'cellar';
-  if (w.hard && w.floor * w.high > 700) return 'hall';
+  if (w.hard && w.floor * w.high > ROOMY) return 'hall';
   return w.hard ? 'shop' : 'wood';
 }
 /** How it answers: how long (s), how bright (Hz), how loud next to the sound itself (0.3 is 10 dB under it), and how soon the first wall answers (s). */

@@ -46,6 +46,7 @@ describe('the room you are in', () => {
   it('knows a kitchen from a shop, a hall and a cellar', () => {
     expect(roomOf(null)).toBe('open'); expect(roomOf({ floor: 20, high: 2.6, under: 0, hard: false })).toBe('wood'); expect(roomOf({ floor: 90, high: 3.4, under: 0, hard: true })).toBe('shop');
     expect(roomOf({ floor: 200, high: 4.4, under: 0, hard: true })).toBe('hall'); expect(roomOf({ floor: 30, high: 2.2, under: 2, hard: true })).toBe('cellar');
+    expect(roomOf({ floor: 154, high: 3.8, under: 0, hard: true })).toBe('hall'); expect(roomOf({ floor: 154, high: 3.8, under: 0, hard: false })).toBe('wood');
   });
   it('answers longer the bigger it is, and dies away', () => {
     expect(ANSWERS.wood.long).toBeLessThan(ANSWERS.shop.long); expect(ANSWERS.shop.long).toBeLessThan(ANSWERS.hall.long); expect(ANSWERS.cellar.bright).toBeLessThan(ANSWERS.wood.bright);
