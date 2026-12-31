@@ -48,7 +48,7 @@ import { createWiresModel } from './car/wiresModel';
 import { createWiresView } from './car/wiresView';
 import { ROOF, erase, keep, newCars, type Laid, type Save, type Spot } from './save/save';
 import { cross } from './save/cross';
-import { ROOM, toRoom } from './net/address';
+import { ROOM, WISH, toRoom } from './net/address';
 import { Bot } from './net/bot';
 import { giveWay } from './net/room';
 import { Together } from './net/together';
@@ -174,7 +174,7 @@ import { createPhone } from './phone/view';
 import { MEALS, mouthful, useFor } from './player/meal';
 import { KNOWN, clearing as uncover, fromBefore, newSeen, packed as packSeen, see as seeAt, unpacked, type Seen as Uncovered } from './menu/fog';
 import { roadEnds } from './menu/region';
-import { createCardPage, createCraftPage, createGearPage, createGoalsPage, createMapPage, createTestPage, createWhoPage } from './menu/pages';
+import { createCardPage, createCraftPage, createGearPage, createGoalsPage, createMapPage, createTestPage, createTogetherPage, createWhoPage } from './menu/pages';
 import { createArmsPage, weaponName } from './menu/weapons';
 import { createMatePage } from './menu/matePage';
 import { roadBeacon } from './travel/beacon';
@@ -229,7 +229,10 @@ const TESTING = true, TEST_KEYS = import.meta.env.DEV || ask.has('test');
 let enter = () => {}, /** What is still being got ready behind the title, or null. */ leftovers: Promise<unknown> | null = null;
 /** In a room you come in as whoever is free. */
 let joinIn = () => {};
-const again = () => location.assign(location.pathname + (ask.has('test') ? '?test' : '')), menu = createMenu(cover, { play: () => (menu.started || menu.kept ? enter() : ROOM ? joinIn() : menu.choose()), fresh: () => { if (ROOM) return location.reload(); try { erase(localStorage); } catch { /* nothing was kept */ } again(); }, quit: again }, TESTING);
+const again = () => location.assign(location.pathname + (ask.has('test') ? '?test' : '')), menu = createMenu(cover, { play: () => (menu.started || menu.kept ? enter() : ROOM ? joinIn() : menu.choose()), fresh: () => { if (ROOM) return location.reload(); try { erase(localStorage); } catch { /* nothing was kept */ } again(); }, quit: again, alone: () => location.assign(location.pathname + toRoom(location.search, null)),
+  invite: async () => { const to = `${location.origin}${location.pathname}?room=${ROOM!.code}`; try { await navigator.clipboard.writeText(to); return 'Copied. Send it to your friend'; } catch { return to; } } }, TESTING, ROOM && { far: ROOM.by === 'relay' });
+/** The way into a room, on the home menu. The code you typed last stays in this browser. */
+const CODE_KEPT = 'uninvited-dead-room'; createTogetherPage($('together'), (() => { try { return localStorage.getItem(CODE_KEPT) ?? ''; } catch { return ''; } })(), (code, w) => { try { localStorage.setItem(CODE_KEPT, code); } catch { /* then you type it again next time */ } location.assign(location.pathname + toRoom(location.search, code, w)); });
 
 /** No grass coming up through the floor. */
 const noGrass = (p: Pt[], out = 0.8) => { const xs = p.map((q) => q.x), zs = p.map((q) => q.z); return { x0: Math.min(...xs) - 1, x1: Math.max(...xs) + 1, z0: Math.min(...zs) - 1, z1: Math.max(...zs) + 1, inside: (x: number, z: number) => sdPolygon({ x, z }, p) < out, gravel: false as const }; };
@@ -237,7 +240,7 @@ const noGrass = (p: Pt[], out = 0.8) => { const xs = p.map((q) => q.x), zs = p.m
 async function main() {
   if (tuner.no) throw new Error(tuner.no); // before anything big is downloaded
   /** The other player, or null when you play alone. Who is there already decides who you are, so it asks while the rest loads. */
-  const together = ROOM && new Together(ROOM), settled = together?.settle();
+  const together = ROOM && new Together(ROOM, WISH), settled = together?.settle();
   const bar = createLoadingBar($('bar'), say, tier);
   bar.at('start');
   if (CAME && !CAME.stay) cover.querySelector('.tag')!.textContent = `On the road to ${TOWNS[HERE].name}`;
@@ -422,7 +425,7 @@ async function main() {
   };
   /** The two of you: what goes out, what comes in, and them where they are now. */
   let bot: Bot | null = null, greeted = false, /** What was last said about the line. */ line_ = '';
-  const roomLine = () => { const t = together!, me_ = HEROES[who].name; return t.why || (t.room.peer ? `You are ${me_}. ${NAME} is here already.` : t.place.by === 'bot' ? `You are ${me_}. A pretend ${NAME} walks about with you.` : t.place.by === 'windows' ? `You are ${me_}. Open this same address in a second window: that one is ${NAME}.` : `You are ${me_}. Give somebody the code ${t.place.code}.`); };
+  const roomLine = () => { const t = together!, me_ = `${t.wish && t.wish !== who ? `${HEROES[t.wish].name} is taken, so you` : 'You'} are ${HEROES[who].name}`; return t.why || (t.room.peer ? `${me_}. ${NAME} is here already.` : t.place.by === 'bot' ? `${me_}. A pretend ${NAME} walks about with you.` : t.place.by === 'windows' ? `${me_}. Open this same address in a second window: that one is ${NAME}.` : `${me_}. The room code is ${t.place.code}. Your friend types the same one, or opens your link.`); };
   /** Their shot, as it looks from here: the streak, a puff, and the mark it leaves. It hurts nothing in your game. */
   const theirShot = () => {
     const s = together!.theirs()?.s; if (!s) return; const c = Math.cos(s.pitch), d = { x: -Math.sin(s.yaw) * c, y: Math.sin(s.pitch), z: -Math.cos(s.yaw) * c }, at = { x: s.x + d.x * 0.6, y: s.y + 1.45 - 0.45 * s.crouched - 0.4 * s.prone, z: s.z + d.z * 0.6 }, hit = cast(at, d, 60, world), L = hit?.distance ?? 60;

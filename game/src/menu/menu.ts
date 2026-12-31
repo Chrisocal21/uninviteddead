@@ -11,7 +11,7 @@ export type Filler = { show(): void; stick?(x: number, y: number): void; zoom?(b
 /** How things stand, asked for each time the menu opens. */
 export type Now = { hours: number; title: string; more: string; vitals: [string, number][]; /** About the graphics, or ''. */ note: string };
 
-export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void; quit(): void }, testing = false) {
+export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void; quit(): void; /** Hands on the way into this room. What came of it, for the button. */ invite?(): Promise<string>; /** Out of the room. */ alone?(): void }, testing = false, room: { far: boolean } | null = null) {
   const $ = <T extends HTMLElement = HTMLElement>(q: string) => cover.querySelector<T>(q)!;
   const go = $('#go'), page = $('#page'), title = $('#page h2'), back = $<HTMLButtonElement>('#back'), saved = $('#saved'), help = $('#help'), state = $('#state'), name = $('h1 span'), strip = $('#tabs');
   const fill = new Map<Page, Filler>(), heads = new Map<Page, HTMLButtonElement>(); let last: Page = 'map', first = '';
@@ -31,7 +31,7 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
     if (e.sure && sure !== e.id) { sure = e.id; label(); return; }
     sure = null; label();
     if (isPage(e.id)) show(e.id, true);
-    else if (e.id === 'play') on.play(); else if (e.id === 'fresh') on.fresh(); else on.quit();
+    else if (e.id === 'play') on.play(); else if (e.id === 'fresh') on.fresh(); else if (e.id === 'alone') on.alone?.(); else if (e.id === 'invite') { const b = buttons.get('invite')!; void on.invite?.().then((said) => { b.textContent = said; setTimeout(label, 5000); }); } else on.quit();
   };
   const button = (id: Item) => {
     let b = buttons.get(id);
@@ -41,7 +41,7 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
   };
   const line = (tag: string, text: string, into: HTMLElement) => { const e = document.createElement(tag); e.textContent = text; into.append(e); return e; };
   const draw = () => {
-    list = entries({ started, saved: save !== null, came }); sure = null;
+    list = entries({ started, saved: save !== null, came, room }); sure = null;
     go.replaceChildren(...list.map((e) => { const b = button(e.id); b.onclick = () => press(e); b.onblur = () => { if (sure === e.id) { sure = null; label(); } }; if (isPage(e.id)) b.setAttribute('aria-controls', 'page'); return b; }));
     label();
     cover.classList.toggle('paused', started); strip.hidden = !started;
@@ -60,7 +60,7 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
     }
     if (now.note) line('p', now.note, state).className = 'tune';
   };
-  const helps = () => { help.replaceChildren(...(started ? (pad ? PADDED : PAUSED) : !pad && open === 'who' ? WHO : (pad ? PADS : HELP)[open ? 'page' : 'list']).flatMap(([k, what]) => { const b = document.createElement('kbd'); b.textContent = pad && /^(.|[LR]B)$/.test(k) ? pad(k as Button) : k; return [b, what]; })); };
+  const helps = () => { help.replaceChildren(...(started ? (pad ? PADDED : PAUSED) : !pad && (open === 'who' || open === 'together') ? WHO : (pad ? PADS : HELP)[open ? 'page' : 'list']).flatMap(([k, what]) => { const b = document.createElement('kbd'); b.textContent = pad && /^(.|[LR]B)$/.test(k) ? pad(k as Button) : k; return [b, what]; })); };
   const show = (to: Page | null, focus = false) => {
     const was = open; open = to; if (to && started) last = to; helps();
     page.hidden = !to; cover.classList.toggle('reading', to !== null);
@@ -78,7 +78,7 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
     if (started) {
       if (strip.scrollWidth > strip.clientWidth) tab?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       fill.get(to)?.show();
-    } else if (focus) back.focus({ preventScroll: true });
+    } else if (focus) (page.querySelector<HTMLElement>(`#${to} [data-first]`) ?? back).focus({ preventScroll: true });
   };
   back.addEventListener('click', () => show(null, true));
   // the settings take the keys first while they are asking for one
@@ -109,8 +109,8 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
       e.preventDefault(); if ((way === 'Left' || way === 'Right') && change(to, way === 'Right' ? 1 : -1)) return;
       go2(way); return;
     }
-    if (open === 'who' && /^Arrow(Left|Right)$/.test(e.code)) { e.preventDefault(); const all = [...page.querySelectorAll<HTMLElement>('#who button')]; all[step(all.indexOf(document.activeElement as HTMLElement), e.code === 'ArrowRight' ? 1 : -1, all.length)].focus({ preventScroll: true }); return; }
-    if (open === 'who' && /^Arrow(Up|Down)$/.test(e.code)) { e.preventDefault(); go2(e.code.slice(5) as Button); return; } // from how hard to who you play, and back
+    if ((open === 'who' || open === 'together') && /^Arrow(Left|Right)$/.test(e.code)) { e.preventDefault(); const all = [...page.querySelectorAll<HTMLElement>(`#${open} button`)]; all[step(all.indexOf(document.activeElement as HTMLElement), e.code === 'ArrowRight' ? 1 : -1, all.length)].focus({ preventScroll: true }); return; }
+    if ((open === 'who' || open === 'together') && /^Arrow(Up|Down)$/.test(e.code)) { e.preventDefault(); go2(e.code.slice(5) as Button); return; } // from how hard to who you play, and back
     const by = e.code === 'ArrowDown' ? 1 : e.code === 'ArrowUp' ? -1 : 0, at = document.activeElement;
     if (!by || (at !== document.body && !go.contains(at))) return; // a slider or a list keeps its arrows
     e.preventDefault(); move(by);

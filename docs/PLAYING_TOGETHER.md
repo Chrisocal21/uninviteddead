@@ -101,10 +101,12 @@ Chris: "be on the same map together, wander around together", and test it with a
 |---|---|---|
 | Alone, with a pretend player | `?room=bot`, or the Mods tab | Works. It walks about town by itself, stops, aims, shoots, crouches, eats, and comes to see you every minute or so |
 | Two windows of one browser on one computer | `?room=test`, twice | Works. The first is Nora, the second is Wes. Only the window you clicked last has the mouse; the other one stands where you left it |
-| Two computers | `?room=` and a code | Two copies on one computer play over it. Two real devices: next |
+| Two computers | **Multiplayer on the start menu:** type a code, pick Nora or Wes. Or `?room=` and a code | Two copies on one computer play over it. Two real devices: next |
 
 - **Shared:** where you are, how you move, what is in your hands, aiming, crouching, eating, shots, who plays whom, and the clock (whoever was there first; after that nobody goes back in time). The other one's dot is on the round map.
 - **Not shared yet:** the dead, loot, doors, trucks, building. Somebody at the wheel is not seen until they get out. The game says so when you meet.
+- **Who you are (Chris, 6:11 PM: "no one's picking Nora every time"):** you pick Nora or Wes on the Multiplayer page (`&as=her` or `&as=him`). If both pick the same one, whoever came first keeps it, and the other is told so. Whoever opens a plain link gets whoever is free.
+- **For friends who need it simple:** in a room, the menu has "Copy the link for your friend". Whoever opens that link has nothing to type.
 - **Nothing is saved in a room,** and your own playthrough is not touched. No sleeping, and no driving to the other town.
 - All three go through the same messages (`game/src/net/`), so what works with the pretend player works over the relay. Everything that comes in is checked first (`msg.ts`).
 

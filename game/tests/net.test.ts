@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { RELAY, roomOf, toRoom } from '../src/net/address';
+import { RELAY, codeOf, roomOf, toRoom, wishOf } from '../src/net/address';
 import { Bot } from '../src/net/bot';
 import { pair, relay } from '../src/net/link';
 import { LONGEST, packetOf, read, told, write, type Msg } from '../src/net/msg';
@@ -20,6 +20,8 @@ const two = () => { const a = new Room('aaaa', 100), b = new Room('bbbb', 200), 
 
 describe('the address', () => {
   it('has no room unless it says so, and knows the three kinds', () => { expect(roomOf('')).toBeNull(); expect(roomOf('?test')).toBeNull(); expect(roomOf('?room=')).toBeNull(); expect(roomOf('?room=test&gl')).toEqual({ by: 'windows', code: 'test' }); expect(roomOf('?room=bot')).toEqual({ by: 'bot', code: 'bot' }); expect(roomOf('?room=k7qx')).toEqual({ by: 'relay', code: 'K7QX' }); for (const bad of ['a', 'O-O0', '../x', 'K7QX%20K7QX1', '<b>']) expect(roomOf(`?room=${bad}`)).toBeNull(); });
+  it('takes a code the way people type it', () => { expect(codeOf(' k7 qx ')).toBe('K7QX'); expect(codeOf('ab-cd1')).toBe('ABCD1'); for (const bad of ['', 'abc', 'ninelongg', 'test', 'Bot', '<b>x']) expect(codeOf(bad), bad).toBeNull(); expect(roomOf(`?room=${codeOf('k7qx')}`)).toEqual({ by: 'relay', code: 'K7QX' }); });
+  it('knows who you would like to be', () => { expect(wishOf(toRoom('?gl', 'K7QX', 'him'))).toBe('him'); expect(wishOf('?room=K7QX')).toBeNull(); expect(wishOf('?room=K7QX&as=me')).toBeNull(); expect(toRoom('?room=K7QX&as=him', null)).toBe(''); expect(toRoom('?room=K7QX&as=him', 'bot')).toBe('?room=bot'); });
   it('keeps the rest of the address', () => { expect(toRoom('?gl&tier=low', 'bot')).toBe('?gl=&tier=low&room=bot'); expect(toRoom('?room=bot', null)).toBe(''); });
 });
 describe('what comes in', () => {
@@ -32,6 +34,9 @@ describe('what comes in', () => {
 });
 describe('a room for two', () => {
   it('gives the first one Nora and the second one Wes', () => { const { a, b, w } = two(); w.run(0.2); expect([a.who, b.who]).toEqual(['her', 'him']); expect(a.first && !b.first).toBe(true); expect(w.heard.get(a)).toEqual(['came']); expect(w.heard.get(b)).toEqual(['came', 'swap']); expect(a.peer!.who).toBe('him'); });
+  it('lets you be either one, and whoever came first keeps theirs', () => {
+    for (const [first, second, gets] of [['him', 'her', 'her'], ['her', 'him', 'him'], ['him', 'him', 'her'], ['her', 'her', 'him']] as const) { const a = new Room('aaaa', 100, first), b = new Room('bbbb', 200, second), w = wire(a, b); w.run(1.2); expect([a.who, b.who], `${first} ${second}`).toEqual([first, gets]); }
+  });
   it('sorts it out when both open at the very same moment', () => { const a = new Room('zzzz', 100), b = new Room('bbbb', 100), w = wire(a, b); w.run(1); expect(new Set([a.who, b.who]).size).toBe(2); expect(b.who).toBe('her'); });
   it('lets no third one in, and lets them in once a place is free', () => { const { a, b, w } = two(), c = new Room('cccc', 300); w.run(0.5); w.join(c); w.run(1.5); expect(c.full).toBe(true); expect(w.heard.get(c)).toContain('full'); expect(a.peer!.id).toBe('bbbb'); expect(b.peer!.id).toBe('aaaa'); w.leave(a); w.run(1.5); expect(c.full).toBe(false); expect(c.peer!.id).toBe('bbbb'); expect([b.who, c.who]).toEqual(['him', 'her']); });
   it('notices when somebody goes, with a word or without one', () => { for (const says of [true, false]) { const { a, b, w } = two(); w.run(0.5); w.leave(b, says); w.run(says ? 0.1 : QUIET + BEAT + 0.5); expect(a.peer).toBeNull(); expect(w.heard.get(a)!.at(-1)).toBe('left'); } });

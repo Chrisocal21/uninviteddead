@@ -3,10 +3,15 @@ import { PAGES, about, entries, saveLine, step, tabs } from '../src/menu/rules';
 
 const labels = (s: { started: boolean; saved: boolean }) => entries(s).map((e) => e.label);
 describe('the home menu', () => {
-  it('starts a new game when there is no save, with nothing to erase', () => { expect(labels({ started: false, saved: false })).toEqual(['New game', 'Settings', 'Controls', 'Credits']); });
+  it('has the way to a friend on it, and in a room the way back to your own game', () => {
+    for (const saved of [true, false]) expect(entries({ started: false, saved }).map((e) => e.id)).toContain('together');
+    const far = (started: boolean) => entries({ started, saved: false, room: { far: true } }); expect(far(false).map((e) => e.id)).toEqual(['play', 'invite', 'alone', 'settings', 'keys', 'credits']); expect(far(true).map((e) => e.id)).toEqual(['play', 'invite', 'alone']); expect(far(true).at(-1)!.sure).toBeTruthy();
+    expect(entries({ started: false, saved: false, room: { far: false } }).map((e) => e.id)).not.toContain('invite'); expect(entries({ started: true, saved: true }).map((e) => e.id)).toEqual(['play', 'quit']);
+  });
+  it('starts a new game when there is no save, with nothing to erase', () => { expect(labels({ started: false, saved: false })).toEqual(['New game', 'Multiplayer', 'Settings', 'Controls', 'Credits']); });
   it('continues a save, and asks before it erases one', () => {
     const list = entries({ started: false, saved: true });
-    expect(list.map((e) => e.id)).toEqual(['play', 'fresh', 'settings', 'keys', 'credits']);
+    expect(list.map((e) => e.id)).toEqual(['play', 'fresh', 'together', 'settings', 'keys', 'credits']);
     expect(list.filter((e) => e.sure).map((e) => e.id)).toEqual(['fresh']);
   });
   it('says when your save is from', () => { expect(saveLine({ started: false, hours: 24 + 18.7, now: 0 })).toBe('Your save: Day 02, 18:42'); expect(saveLine({ started: false, hours: null, now: 0 })).toBe(''); });
