@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 11:30",
+  "updated": "2026-12-31 11:35",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -50,6 +50,7 @@
         [
           { "name": "Real sounds, picked by ear: outside, footsteps, doors and guns", "state": "next" },
           { "name": "A weapons bench in the gun store, and a scope for the hunting rifle that is only made there", "state": "next" },
+          { "name": "The truck on the lift: start the generator, hold the shop against the dead, and drive out", "state": "next" },
           { "name": "Any house, shop or camp can become yours", "state": "next" },
           { "name": "The dead fall like people", "state": "next" },
           { "name": "New things go in switched off, and get flipped on when they are ready", "state": "next" },
@@ -77,7 +78,6 @@
           { "name": "Camps outside that become yours", "state": "later" },
           { "name": "Warehouses and shops you can take over", "state": "later" },
           { "name": "Special benches around town: the saw shop, the auto shop, the bakery and the clinic", "state": "later" },
-          { "name": "Get the truck off the lift: power first", "state": "later" },
           { "name": "The first trader, with a barge on the river", "state": "later" }
         ]
       ] },

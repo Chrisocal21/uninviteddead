@@ -23,6 +23,12 @@
 
 And why: "I want it to feel like a place that people lived, people fled, and over time, one by one, people just died." Read ["Abandoned, not deserted"](NIGHT_IDEAS.md) first: every place shows one of four times, and every house answers who left last, and how.
 
+**The order for today (Chris, 11:32 AM):**
+
+1. **The solid ones first,** the things that have to be right off the bat: what is built is finished, looked at and holds together. The chat has most of these (table below).
+2. **The world: how it looks and feels.** This page, from here down.
+3. **Who still lives in Concrete.** Two people at the most, and what they tell. Chris and the chat talk that through, it is story, so nothing about it is built today and nothing is written in this repo.
+
 **For the Claude on the laptop:** pull `day/dec-31`. Three agents at once, each in its own copy and on its own branch, and you merge.
 
 ### First: ten quick wins, one after the other
@@ -49,6 +55,7 @@ Each one is small, seen from the street, and finished before the next one starts
 | `wip/world-1` | **Young alders** where nobody mowed for 18 years: in yards, through a porch, through a car. Chris sees both versions before they go in for good |
 | `wip/world-2` | **Roofs that sag,** shingles gone, a hole here and there, a porch that came down. Then **one building in every street that is gone:** burned to its chimney, or fallen in. Then **the house that was never finished:** the bare frame, a mixer with hard concrete in it, lunch boxes on a beam |
 | `wip/world-3` | **The school over the road, and the football field with its track and stands.** Real pictures first (Wikimedia Commons, license on the file's own page). Then the evacuation zone on it: tents, a fence, tables with lists, a **school bus** with its door open, and **the helicopter that never left** |
+| Whoever is free | **The auto shop on Main Street, abandoned and picked over** (Chris, 11:32 AM: nobody lives there, the truck is yours to get). Shelves swept clean, drawers pulled out, a car somebody gave up on halfway, things that still have to be fixed. The lift itself waits on `wip/truck-find`, leave its spot in the room free |
 | Whoever is free | **Five houses, each with its own ending:** two where they died there, two where they ran, one where the last one swept the floor, locked up and left a note. A table for four with one clean plate, beds pushed together by the stove, mail behind the door. What you find fits how they left |
 
 ### And polish: the walk through town
