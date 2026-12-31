@@ -248,6 +248,11 @@ export async function createBuilder(root: HTMLElement, book: HTMLElement, houses
       if (gone.size) all.splice(0, all.length, ...all.filter((q) => !gone.has(q))); if (come.length) { all.push(...come); const keys = new Set(come.map(keyOf)); plans = plans.filter((q) => !keys.has(keyOf(q))); }
       const list = [...gone, ...come, ...again]; if (list.length) settle(list, true); return out;
     },
+    /** What the other player marked out, or took off the plan again, by name (`keyOf`). */
+    drawn(news: readonly { key: string; to: Piece | null }[]) {
+      const up = new Set(all.map(keyOf)), by = new Map(plans.map((p) => [keyOf(p), p])); for (const { key, to } of news) { const p = by.get(key); if (!to) by.delete(key); else if (p) { Object.assign(p, to); if (!to.lining) delete p.lining; } else if (!up.has(key) && by.size < 2 * WAITING) by.set(key, to); }
+      if (target && plans.includes(target) && !by.has(keyOf(target))) target = null; replan([...by.values()]);
+    },
     /** What you are looking at from near enough that needs mending. */
     worn(eye: Vec, d: Vec): Piece | null {
       const p = pointed(all, eye, d); if (!p) return near(eye, d);

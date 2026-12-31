@@ -1,8 +1,12 @@
 /** What two computers say to each other. Everything that comes in is checked and kept within bounds: it could come from anybody. Pure rules. */
+import { BEASTS_MOST, beastOf, packBeast, type Beast } from '../animals/share';
 import { aboardOf, aboardRow, type Aboard } from '../car/aboard';
 import type { Who } from '../friend/duo';
 import { HELD_IDS } from '../gun/rules';
+import { KINDS } from '../animals/kinds';
+import { gameOf, type Game } from '../car/bed';
 import { aidOf, type Aid, type Hurt } from '../life/aid';
+import type { Seat } from '../life/sit';
 import { ITEM_IDS, LIVES, type Life, type Stack } from '../loot/loot';
 import { DEED_IDS } from '../player/deeds';
 import type { PlayerState } from '../player/state';
@@ -13,13 +17,15 @@ import { DOOR, FULL } from '../world/ways';
 import type { Row, WayNow } from '../world/shared';
 
 /** Goes up when an older game could not make sense of this one. */
-export const VERSION = 5;
+export const VERSION = 6;
 /** Longer than this is not from us (letters). */
 export const LONGEST = 700;
 /** What the small packet has no place for yet: a move of the whole body and how far into it (s), and a fishing rod in both hands. */
-export type More = { whole?: PlayerState['whole']; rod?: true; /** The truck they are in, and where in it. */ ride?: Aboard; /** Their menu is up: the dead leave them alone. */ rest?: true; /** Their health, if it is not all there, and a bad wound. */ hp?: number; bad?: true };
+export type More = { whole?: PlayerState['whole']; rod?: true; /** The truck they are in, and where in it. */ ride?: Aboard; /** Their menu is up: the dead leave them alone. */ rest?: true; /** Their health, if it is not all there, and a bad wound. */ hp?: number; bad?: true } & Also;
+/** What else they are about: where they sit, and the animal in their arms. */
+export type Also = { sit?: Seat; game?: Game };
 export type Hi = { t: 'hi'; v: number; id: string; /** When they opened the game (ms). */ born: number; who: Who; /** The hour of their game, once they are in it. */ hours: number | null; /** Say something back at once. */ ask: boolean };
-export type Msg = Hi | { t: 'me'; id: string; /** On their own clock (s). */ at: number; p: Packet; more: More } | { t: 'bye'; id: string } | { t: 'aid'; id: string; /** What one did for the other. */ aid: Aid } | ({ t: 'dead'; id: string } & Part) | { t: 'bite'; id: string; /** When it lands, on their clock (s). */ at: number; i: number; g: number } | Hit | Lain | { t: 'way'; id: string; /** Doors, windows and boards, as they are now. */ w: WayNow[] } | { t: 'loot'; id: string; /** Places that were looked through, and what is left in each. */ l: Left[] } | { t: 'took'; id: string; /** What was taken from the land or taken apart, by name, and until which hour. A tree that lies there: which way, and the wood on it. */ k: Took[] } | { t: 'set'; id: string; /** What stands about, by name (`world/placed.ts`). */ k: Set_[] };
+export type Msg = Hi | { t: 'me'; id: string; /** On their own clock (s). */ at: number; p: Packet; more: More } | { t: 'bye'; id: string } | { t: 'aid'; id: string; /** What one did for the other. */ aid: Aid } | ({ t: 'dead'; id: string; /** The animals that have to be spoken of. */ wild?: Beast[] } & Part) | Struck | { t: 'bite'; id: string; /** When it lands, on their clock (s). */ at: number; i: number; g: number } | Hit | Lain | { t: 'way'; id: string; /** Doors, windows and boards, as they are now. */ w: WayNow[] } | { t: 'loot'; id: string; /** Places that were looked through, and what is left in each. */ l: Left[] } | { t: 'took'; id: string; /** What was taken from the land or taken apart, by name, and until which hour. A tree that lies there: which way, and the wood on it. */ k: Took[] } | { t: 'set'; id: string; /** What stands about, by name (`world/placed.ts`). */ k: Set_[] };
 export type Took = readonly [string, number[]];
 export type Set_ = readonly [string, Row];
 export type Left = { key: string; has: Stack[] };
@@ -28,6 +34,8 @@ export type Hit = { t: 'hit'; id: string; i: number; g: number; n: number; by: [
 /** One that lies there, who it was, and what it still has on it. */
 export type Lain = { t: 'lain'; id: string; i: number; g: number; x: number; y: number; z: number; yaw: number; life: Life; has: Stack[] };
 export type DeadMsg = Hit | Lain;
+/** Somebody hit one of the animals: how hard (`n`), and from where. Or took what lay there. */
+export type Struck = { t: 'beast'; id: string; i: number; n: number; by: [number, number]; took: boolean };
 
 const MOVES = ['rise', 'warm', 'get_up'] as const;
 const num = (v: unknown, lo: number, hi: number): number | null => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null);
@@ -45,15 +53,15 @@ export function packetOf(v: unknown): Packet | null {
   return out;
 }
 const moreOf = (v: unknown): More => {
-  const { whole, rod, ride, rest, hp, bad } = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>, w = (whole && typeof whole === 'object' ? whole : {}) as Record<string, unknown>, car = ride === undefined ? null : aboardOf(ride), move = MOVES.find((m) => m === w.move), at = num(w.at, 0, 600), health = num(hp, 0, 100);
-  return { ...(move && at !== null ? { whole: { move, at } } : {}), ...(rod === true ? { rod: true as const } : {}), ...(car ? { ride: car } : {}), ...(rest === true ? { rest: true as const } : {}), ...(health !== null ? { hp: health } : {}), ...(bad === true ? { bad: true as const } : {}) };
+  const { whole, rod, ride, rest, hp, bad, sit, game } = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>, w = (whole && typeof whole === 'object' ? whole : {}) as Record<string, unknown>, car = ride === undefined ? null : aboardOf(ride), move = MOVES.find((m) => m === w.move), at = num(w.at, 0, 600), health = num(hp, 0, 100), on = row(sit, 4, -3000, 3000), beast = Array.isArray(game) ? gameOf({ kind: KINDS[game[0]], size: game[1], buck: game[2] === 1 }) : null;
+  return { ...(move && at !== null ? { whole: { move, at } } : {}), ...(rod === true ? { rod: true as const } : {}), ...(car ? { ride: car } : {}), ...(rest === true ? { rest: true as const } : {}), ...(health !== null ? { hp: health } : {}), ...(bad === true ? { bad: true as const } : {}), ...(on ? { sit: { x: on[0], y: on[1], z: on[2], yaw: on[3] } } : {}), ...(beast ? { game: beast } : {}) };
 };
 const row = (v: unknown, n: number, lo: number, hi: number): number[] | null => { if (!Array.isArray(v) || v.length !== n) return null; const out = v.map((k) => num(k, lo, hi)); return out.every((k) => k !== null) ? (out as number[]) : null; };
 const whichOf = (m: Record<string, unknown>) => { const { i, g } = m; return typeof i === 'number' && Number.isInteger(i) && i >= 0 && i < BODIES_MOST && typeof g === 'number' && Number.isInteger(g) && g >= 0 && g < OWNERS ? { i, g } : null; };
 function aboutDead(m: Record<string, unknown>, id: string): Msg | null {
   if (m.t === 'dead') {
     const at = num(m.at, 0, 1e9), p = row(m.p, 2, 0, 16), up = Array.isArray(m.up) ? m.up.map(standOf) : null, lie = Array.isArray(m.lie) && m.lie.length % 2 === 0 ? row(m.lie, m.lie.length, 0, OWNERS - 1) : null; if (at === null || !p || p[1] < 1 || p[0] >= p[1] || !up || !lie) return null;
-    return { t: 'dead', id, at, p: [Math.floor(p[0]), Math.floor(p[1])], raid: m.raid === 1, up: up.filter((s): s is Stand => s !== null), lie: Array.from({ length: lie.length / 2 }, (_, k): [number, number] => [Math.floor(lie[k * 2]), Math.floor(lie[k * 2 + 1])]) };
+    return { t: 'dead', id, at, p: [Math.floor(p[0]), Math.floor(p[1])], raid: m.raid === 1, up: up.filter((s): s is Stand => s !== null), lie: Array.from({ length: lie.length / 2 }, (_, k): [number, number] => [Math.floor(lie[k * 2]), Math.floor(lie[k * 2 + 1])]), ...(Array.isArray(m.wild) ? { wild: m.wild.map(beastOf).filter((b): b is Beast => b !== null) } : {}) };
   }
   const w = whichOf(m); if (!w) return null;
   if (m.t === 'bite') { const at = num(m.at, 0, 1e9); return at === null ? null : { t: 'bite', id, at, ...w }; }
@@ -77,6 +85,7 @@ export function read(raw: unknown): Msg | null {
   if (m.t === 'bye') return { t: 'bye', id };
   if (m.t === 'aid') { const aid = aidOf(m.aid); return aid && { t: 'aid', id, aid }; }
   if (m.t === 'me') { const at = num(m.at, 0, 1e9), p = packetOf(m.p); return at === null || !p ? null : { t: 'me', id, at, p, more: moreOf(m.more) }; }
+  if (m.t === 'beast') { const n = num(m.n, 0, 1e6), by = row(m.by, 2, -800, 800), { i } = m; return n === null || !by || typeof i !== 'number' || !Number.isInteger(i) || i < 0 || i >= BEASTS_MOST ? null : { t: 'beast', id, i, n, by: [by[0], by[1]], took: m.took === true }; }
   if (m.t === 'dead' || m.t === 'bite' || m.t === 'hit' || m.t === 'lain') return aboutDead(m, id);
   if (m.t === 'way') return Array.isArray(m.w) ? { t: 'way', id, w: m.w.flatMap(wayOf) } : null;
   if (m.t === 'loot') return Array.isArray(m.l) ? { t: 'loot', id, l: m.l.flatMap((v: unknown): Left[] => (Array.isArray(v) && typeof v[0] === 'string' && PLACE.test(v[0]) && Array.isArray(v[1]) ? [{ key: v[0], has: thingsOf(v[1]) }] : [])) } : null;
@@ -86,7 +95,7 @@ export function read(raw: unknown): Msg | null {
   return { t: 'hi', id, v, born, who: m.who === 'him' ? 'him' : 'her', hours: num(m.hours, 0, 1e6), ask: m.ask === true };
 }
 const c2 = (v: number) => Math.round(v * 100) / 100, c3 = (v: number) => Math.round(v * 1000) / 1000;
-export const write = (m: Msg): string => JSON.stringify(m.t === 'me' ? { ...m, more: { ...m.more, ...(m.more.ride ? { ride: aboardRow(m.more.ride) } : {}) } } : m.t === 'dead' ? { ...m, raid: Number(m.raid), up: m.up.map(packStand), lie: m.lie.flat() } : m.t === 'hit' ? { ...m, by: m.by.map(c2), b: m.b && m.b.map(c3), v: m.v && m.v.map(c2) } : m.t === 'lain' ? { ...m, x: c2(m.x), y: c2(m.y), z: c2(m.z), yaw: c2(m.yaw), has: things(m.has) } : m.t === 'loot' ? { ...m, l: m.l.map(leftOf) } : m.t === 'took' ? { ...m, k: m.k.map(tookRow) } : m.t === 'way' ? { ...m, w: m.w.map(rowOf) } : m);
+export const write = (m: Msg): string => JSON.stringify(m.t === 'me' ? { ...m, more: { ...m.more, ...(m.more.ride ? { ride: aboardRow(m.more.ride) } : {}), ...(m.more.sit ? { sit: [m.more.sit.x, m.more.sit.y, m.more.sit.z, m.more.sit.yaw].map(c2) } : {}), ...(m.more.game ? { game: [KINDS.indexOf(m.more.game.kind), c2(m.more.game.size), Number(m.more.game.buck)] } : {}) } } : m.t === 'dead' ? { ...m, raid: Number(m.raid), up: m.up.map(packStand), lie: m.lie.flat(), ...(m.wild ? { wild: m.wild.map(packBeast) } : {}) } : m.t === 'beast' ? { ...m, by: m.by.map(c2) } : m.t === 'hit' ? { ...m, by: m.by.map(c2), b: m.b && m.b.map(c3), v: m.v && m.v.map(c2) } : m.t === 'lain' ? { ...m, x: c2(m.x), y: c2(m.y), z: c2(m.z), yaw: c2(m.yaw), has: things(m.has) } : m.t === 'loot' ? { ...m, l: m.l.map(leftOf) } : m.t === 'took' ? { ...m, k: m.k.map(tookRow) } : m.t === 'way' ? { ...m, w: m.w.map(rowOf) } : m);
 const rowOf = (w: WayNow) => [w.key, w.boards, w.hurt, Number(w.glass) | (Number(w.open !== null) << 1) | (Number(!!w.open) << 2) | (Number(w.broken) << 3)];
 const tookRow = ([key, all]: Took) => [key, ...all.map(c2)];
 const leftOf = (p: Left) => [p.key, things(p.has)];
@@ -97,13 +106,14 @@ export const wayMsgs = (id: string, all: readonly WayNow[]): Msg[] => split(all,
 export const tookMsgs = (id: string, all: readonly Took[]): Msg[] => split(all, tookRow).map((k) => ({ t: 'took', id, k }));
 export const setMsgs = (id: string, all: readonly Set_[]): Msg[] => split(all, (v) => v).map((k) => ({ t: 'set', id, k }));
 export const lootMsgs = (id: string, all: readonly Left[]): Msg[] => split(all, leftOf).map((l) => ({ t: 'loot', id, l }));
-/** All of the dead at one moment, in as many messages as it takes for each to fit. */
-export function crowdMsgs(id: string, at: number, s: Sight): Msg[] {
+/** All of the dead at one moment, and the animals there is something to say of, in as many messages as it takes for each to fit. */
+export function crowdMsgs(id: string, at: number, s: Sight, wild: readonly Beast[] = []): Msg[] {
   const now = c3(at), bare = (): Extract<Msg, { t: 'dead' }> => ({ t: 'dead', id, at: now, p: [10, 10], raid: s.raid, up: [], lie: [] }), out = [{ ...bare(), lie: [...s.lie] }]; let long = write(out[0]).length;
   for (const k of s.up.values()) { const n = JSON.stringify(packStand(k)).length + 1; if (long + n > LONGEST) { out.push(bare()); long = write(out.at(-1)!).length; } out.at(-1)!.up.push(k); long += n; }
+  for (const b of wild) { const n = JSON.stringify(packBeast(b)).length + 1, first = out.at(-1)!.wild ? 0 : 10; if (long + n + first > LONGEST) { out.push(bare()); long = write(out.at(-1)!).length + 10; } else long += first; (out.at(-1)!.wild ??= []).push(b); long += n; }
   return out.map((m, i) => ({ ...m, p: [i, out.length] }));
 }
 /** Everything about a player that others see. */
-export const told = (id: string, at: number, s: PlayerState, ride: Aboard | null, rest = false, hurt: Hurt | null = null): Msg => ({ t: 'me', id, at: Math.round(at * 1000) / 1000, p: pack(s), more: { ...(s.whole ? { whole: { move: s.whole.move, at: Math.round(s.whole.at * 100) / 100 } } : {}), ...(s.rod ? { rod: true as const } : {}), ...(ride ? { ride } : {}), ...(rest ? { rest: true as const } : {}), ...(hurt && hurt.health < 100 ? { hp: Math.max(0, Math.ceil(hurt.health)) } : {}), ...(hurt?.bad ? { bad: true as const } : {}) } });
+export const told = (id: string, at: number, s: PlayerState, ride: Aboard | null, rest = false, hurt: Hurt | null = null, also: Also = {}): Msg => ({ t: 'me', id, at: Math.round(at * 1000) / 1000, p: pack(s), more: { ...(s.whole ? { whole: { move: s.whole.move, at: Math.round(s.whole.at * 100) / 100 } } : {}), ...(s.rod ? { rod: true as const } : {}), ...(ride ? { ride } : {}), ...(rest ? { rest: true as const } : {}), ...(hurt && hurt.health < 100 ? { hp: Math.max(0, Math.ceil(hurt.health)) } : {}), ...(hurt?.bad ? { bad: true as const } : {}), ...also } });
 export const shown = (s: PlayerState, more: More): PlayerState => ({ ...s, ...(more.whole ? { whole: more.whole } : {}), ...(more.rod ? { rod: true, bash: null, reload: null, use: null } : {}) });
 export { unpack };

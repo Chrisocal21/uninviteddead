@@ -8,6 +8,20 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 30, 2026
 
+### Dinner for two
+
+![Left: what Nora sees, Wes with a deer in his arms. Right: what Wes sees at the same moment. The animals are the same for both now, and so is who shot one and who carries it.](2026-12-30/2251-carried-deer.jpg)
+
+Left: what Nora sees, Wes with a deer in his arms. Right: what Wes sees at the same moment. The animals are the same for both now, and so is who shot one and who carries it.  
+*10:51 PM, step Two players, Show off. File: `docs/pictures/2026-12-30/2251-carried-deer.jpg`*
+
+### The same deer on two screens
+
+![Two copies of the game side by side. The deer in front of Wes is the one Nora sees behind him.](2026-12-30/2240-same-deer.jpg)
+
+Two copies of the game side by side. The deer in front of Wes is the one Nora sees behind him.  
+*10:40 PM, step Two players. File: `docs/pictures/2026-12-30/2240-same-deer.jpg`*
+
 ### Back on his feet
 
 ![Wes was down and Nora helped him up: four seconds beside him, and he gets up off the road.](2026-12-30/2218-helped-up.jpg)

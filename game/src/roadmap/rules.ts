@@ -1,0 +1,29 @@
+/** The list behind /roadmap: what it may say, and what the page works out from it. Pure rules, no page. The list itself is `roadmap.json`; the page is `page.ts`. */
+export type State = 'done' | 'now' | 'next' | 'later' | 'parked';
+export type Item = { name: string; state: State; /** The day it was last worked on. */ when?: string };
+export type Stretch = { id: string; name: string; about: string; /** An estimate of what is built. */ percent: number; worked: string | null; state: Exclude<State, 'done'> | 'done'; items: Item[] };
+export type Roadmap = { /** When somebody last changed this list, Pacific time. */ updated: string; stretches: Stretch[] };
+export const SAYS: Record<State, string> = { done: 'Done', now: 'Being worked on', next: 'Next', later: 'Later', parked: 'On hold' };
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+/** "Dec 30, 2026". */
+export const dayText = (d: string): string => { const m = DAY.exec(d.slice(0, 10)); return m ? `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]}` : ''; };
+/** "11:45 PM". */
+export const clockText = (d: string): string => { const m = /(\d{2}):(\d{2})$/.exec(d); if (!m) return ''; const h = Number(m[1]); return `${h % 12 || 12}:${m[2]} ${h < 12 ? 'AM' : 'PM'}`; };
+/** How much of the whole road is built. What is on hold does not count. */
+export const wholeWay = (r: Roadmap): number => { const all = r.stretches.filter((s) => s.state !== 'parked'); return Math.round(all.reduce((n, s) => n + s.percent, 0) / Math.max(1, all.length)); };
+/** Everything somebody works on right now, with the stretch it belongs to. */
+export const atWork = (r: Roadmap): { stretch: Stretch; items: Item[] }[] => r.stretches.filter((s) => s.state === 'now').map((stretch) => ({ stretch, items: stretch.items.filter((i) => i.state === 'now') })).filter((s) => s.items.length > 0);
+/** The stretches with something in this state, and only that of each. null: all of it. */
+export const only = (r: Roadmap, state: State | null): Stretch[] => (state === null ? r.stretches : r.stretches.map((s) => ({ ...s, items: s.items.filter((i) => i.state === state) })).filter((s) => s.items.length > 0));
+/** What is wrong with it, in words, or nothing. A test reads this, so a slip in the list never reaches the page. */
+export function faults(r: Roadmap): string[] {
+  const out: string[] = [], ids = new Set<string>(), day = (d: string | null | undefined) => d == null || (DAY.test(d) && !Number.isNaN(Date.parse(d)));
+  if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(r.updated)) out.push('"updated" is not a day and a time');
+  for (const s of r.stretches) {
+    if (ids.has(s.id)) out.push(`${s.id} is there twice`); ids.add(s.id); if (!Number.isInteger(s.percent) || s.percent < 0 || s.percent > 100) out.push(`${s.name}: ${s.percent} is not a percentage`); if (!SAYS[s.state]) out.push(`${s.name}: no such state`);
+    if (!day(s.worked)) out.push(`${s.name}: "${s.worked}" is not a day`); if (!s.items.length) out.push(`${s.name} has nothing in it`); if (s.state === 'now' && !s.items.some((i) => i.state === 'now')) out.push(`${s.name} is being worked on, but nothing in it is`);
+    for (const i of s.items) { if (!SAYS[i.state]) out.push(`${i.name}: no such state`); if (!day(i.when)) out.push(`${i.name}: "${i.when}" is not a day`); if ((i.state === 'done' || i.state === 'now') && !i.when) out.push(`${i.name}: say when it was last worked on`); if (s.worked && i.when && i.when > s.worked) out.push(`${s.name}: "${i.name}" is newer than the stretch it belongs to`); }
+  }
+  return out;
+}
