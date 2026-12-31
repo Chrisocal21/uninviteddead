@@ -2,6 +2,12 @@
 
 Newest first. Reload the page to see more. Nothing here is live yet.
 
+## The ambulance broke down: hood up, a wheel off, the jack still under it, and the stretcher rolled out to the road
+
+Dec 31, 2026, 12:38 PM, fire station
+
+![The ambulance broke down: hood up, a wheel off, the jack still under it, and the stretcher rolled out to the road](2026-12-31-20-38-16-the-ambulance-broke-down-hood-up-a-wheel.jpg)
+
 ## The fire station from the street. The last L hangs by one bolt, and the wall behind it stayed pale
 
 Dec 31, 2026, 12:34 PM, fire station
