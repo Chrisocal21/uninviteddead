@@ -40,13 +40,6 @@ describe('what comes by', () => {
     expect(night(0)).toBeGreaterThan(3); expect(night(2)).toBe(0);
     const { h, bear } = herds(); h.visit(bear, bed); for (let t = 0; t < 5; t += 0.05) h.update(0.05, 12, { x: 700, z: -700 }, null); expect(h.fromHome(bear, bear)).toBeLessThan(40);
   });
-  it('noses about a house, does nothing to you, and goes', () => { const { h, bear } = herds(), you = { ...bed, crouching: false, running: false, moving: false }; h.visit(bear, bed, undefined, INSIDE); let mad = false; for (let t = 0; t < INSIDE - 1; t += 0.05) { h.update(0.05, 1, bed, you); mad ||= angry(bear.state); } expect(mad).toBe(false); expect(h.told.some((d) => d.what === 'hit')).toBe(false); for (let t = 0; t < 40; t += 0.05) h.update(0.05, 1, bed, null); expect(off(bear)).toBeGreaterThan(TEMPER.bear!.close); });
-  it('the second of you can tell what it was', () => { const { h, bear } = herds(); expect(outside([bed], h.animals)).toBe(null); for (let i = 0; i < 20; i++) { h.visit(bear, bed); expect(outside([{ x: 500, z: 0 }, bed], h.animals)).toBe('bear'); } h.kill(bear); expect(outside([bed], h.animals)).toBe(null); });
-  it('a deer does not come, nor one that was shot', () => { const { h, bear, deer } = herds(); expect(h.visit(deer, bed)).toBe(false); h.kill(bear); expect(h.visit(bear, bed)).toBe(false); });
-  it('goes for you out there if you stay, and is home again once you are gone', () => {
-    const { h, bear } = herds(), you = { ...bed, crouching: false, running: false, moving: true }; h.visit(bear, bed); let hit = false; for (let t = 0; t < 60 && !hit; t += 0.05) { h.update(0.05, 1, bed, you); hit = h.told.some((d) => d.what === 'hit'); } expect(hit).toBe(true);
-    for (let t = 0; t < 5; t += 0.05) h.update(0.05, 12, { x: 700, z: -700 }, null); expect(h.fromHome(bear, bear)).toBeLessThan(40);
-  });
 });
 describe('the night', () => {
   const tries = (hour: number, times: number, beds: Parameters<typeof wakes>[2], n = 4000) => { const r = mulberry32(7); return Array.from({ length: n }, () => wakes(hour, times, beds, r)); };

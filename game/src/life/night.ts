@@ -46,5 +46,5 @@ export function wakes(hour: number, times: number, beds: readonly Bed[], rand: (
  */
 export const JUMP = 0.15;
 export const heard = (from: number, now: number): 'waits' | 'woken' | 'morning' => (now - from < JUMP ? 'waits' : nightOf(now) === nightOf(from) ? 'woken' : 'morning');
-/** No word for this long (s): something keeps the other one up. Then nobody sleeps yet. */
-export const PATIENCE = 6;
+/** No word for this long (s): something keeps the other one up. Then nobody sleeps yet, and you lie awake for `LULL` before you try again. */
+export const PATIENCE = 6, LULL = 5;

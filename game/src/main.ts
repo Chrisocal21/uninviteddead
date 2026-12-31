@@ -8,7 +8,7 @@ import { HERDS, Herds, ROCKPORT_HERDS, angry, type Animal } from './animals/herd
 import { Word, lively } from './animals/share';
 import { createAnimals } from './animals/animalView';
 import { NATURE, type Kind } from './animals/kinds';
-import { INSIDE, PATIENCE, cannotRest, heard as heardOf, outside as prowls, restless, visits, wakes, type Place as BedAt } from './life/night';
+import { INSIDE, LULL, PATIENCE, cannotRest, heard as heardOf, outside as prowls, restless, visits, wakes, type Place as BedAt } from './life/night';
 import { FOUL, ILL, KICKED, LEAP, MORNING, MOST, Needs, STRONG, SWUNG, crowdOn, isNight, runners, sleepy } from './life/needs';
 import { BY_HAND, BY_HATCHET, CHIPPED, CHIPS, FIBER, GROWS, PEBBLES, ROCKS, canMake, facing, lay, make, makings, rollBy, undergrowth, type Roll } from './camp/bedroll';
 import { CANS_NEED, FIRE_NEEDS, Trips, feed, fireBy, has, hungry, kindle, left as hoursOf, lit as burns, pay, soFar, strung, type Fire } from './camp/camping';
@@ -1254,7 +1254,7 @@ async function main() {
   /** Down on a chair, a couch or the edge of a bed, and up again. */
   const sitDown = (at: Seat | null) => { if (!at || sat) return; const theirs = together?.theirs()?.more.sit; if (theirs && Math.hypot(theirs.x - at.x, theirs.z - at.z) < 0.45) return say2(`${NAME} sits there`); sat = at; easing = EASE; stance.mode = 'stand'; player.yaw = at.yaw; player.pitch = -0.08; sounds.scuff(); };
   /** The second of you lies there until the clock says what the night did (`life/night.ts`). The hours in between are hours slept. `from`: the hours when your eyes closed. `wait`: for how long yet (s). `cut`: something woke you both. */
-  let dozing: { from: number; wait: number; cut: boolean } | null = null;
+  let dozing: { from: number; wait: number; cut: boolean } | null = null; /** No word came: this long both lie awake before they try again (s). */ let awake_ = 0;
   /** You lie in a bed and wait for the other player. `two`: there is one. */
   let abed_ = false; const two = () => !!together?.room.peer, theyLie = () => two() && !!together!.theirs()?.more.bed;
   const lieDown = (on: Seat | null) => { if (!on || sat) return; sat = on; abed_ = true; easing = EASE; stance.mode = 'stand'; player.yaw = on.yaw; player.pitch = 0.2; sounds.scuff(); };
@@ -1861,13 +1861,13 @@ async function main() {
   };
   const dozes = (dt: number): 'yes' | 'no' => {
     const d = (dozing ??= { from: land.clock.hours, wait: PATIENCE, cut: false }), says = heardOf(d.from, land.clock.hours);
-    if (says === 'waits') { if ((d.wait -= dt) > 0) return 'yes'; asleep = 0; dozing = null; return 'no'; } // the other one is still up
+    if (says === 'waits') { if ((d.wait -= dt) > 0) return 'yes'; asleep = 0; dozing = null; awake_ = LULL; return 'no'; } // the other one is still up
     if (says === 'woken' && !d.cut) { d.cut = true; asleep = 1.4; } return 'no'; // a moment more, until you know who is out there
   };
   /** Dark, then morning: the hours go by for you, the gardens and everything else. */
   const sleeping = (dt: number) => {
-    if (abed_ && !asleep && !raid.on && both({ me: true, them: theyLie() }) && !tooNear()) { asleep = 1.8; dozing = null; $('sleep').classList.add('on'); } // both of you lie down: the night goes by for both
-    if (!asleep) return; const pair = two(), second = pair && !hour_ && second_();
+    awake_ = Math.max(0, awake_ - dt); if (abed_ && !asleep && !awake_ && !raid.on && both({ me: true, them: theyLie() }) && !tooNear()) { asleep = 1.8; dozing = null; $('sleep').classList.add('on'); } // both of you lie down: the night goes by for both
+    if (!asleep) return; const pair = two(), second = pair && !hour_ && second_(); if (!second) dozing = null;
     const was = asleep; asleep = Math.max(0, asleep - dt); if (second && was > 0.9) { if (dozes(dt) === 'yes') { asleep = Math.max(asleep, 0.91); return; } if (!asleep) { $('sleep').classList.remove('on'); return; } }
     if (hour_) { // the food on the fire, the garden and the day go on without you
       if (was > 0.9 && asleep <= 0.9) { hour_ = false; $('sleep').classList.remove('on'); for (const d of dishes) if (hot(d)) cook(d, 3600); land.setHour((land.clock.hour + 1) % 24); needs.energy = 100; needs.winded = false; if (wound.mends(needs.mends) > 0) health = Math.min(100, health + 10); growing(); say2(`An hour goes by. It is ${clockText(land.clock.hour)}`); asleep = 0; }
