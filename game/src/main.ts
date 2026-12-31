@@ -436,8 +436,8 @@ async function main() {
       if (!on_ && typeof h !== 'object') say.textContent = roomLine();
     }
     const p = t.theirs(); if (p) { Object.assign(apart, { x: p.s.x, y: p.s.y, z: p.s.z }); if (!p.more.ride) twin.update(p.s, dt); } twin.object.visible = !!p && !p.more.ride && on_;
-    if (on_ && p && !greeted) { greeted = true; sounds.click(); sign(`${NAME} is here`); say2('You see each other. The dead, loot, doors and trucks are still your own, and nothing is saved in here'); }
-    const to = hours === null ? null : t.room.clock(hours); if (to !== null) { land.clock.hours = to; land.setHour(land.clock.hour); if (Math.abs(to - hours!) > 0.5) growing(); }
+    if (on_ && p && !greeted) { greeted = true; sounds.click(); sign(`${NAME} is here`); say2('You see each other. All the rest is still your own, and nothing is saved'); }
+    const to = hours === null ? null : t.room.clock(hours); if (to !== null) { land.clock.hours = to; land.setHour(land.clock.hour); if (Math.abs(to - hours!) > 0.5) caughtUp(); }
   };
   const double = () => { if (together) return; if (seen) { seen = null; twin.object.visible = false; return; } seen = { x: player.x - Math.sin(player.yaw) * 1.6, z: player.z - Math.cos(player.yaw) * 1.6, back: new Playback(), sent: -1, now: 0 }; };
   const hint = $('hint'), say2 = (text: string) => { hint.textContent = text; told_ = Math.max(2.6, text.length * 0.05); };
@@ -1577,6 +1577,8 @@ async function main() {
   };
   let grew_ = -1;
   const growing = (slept = false) => { const now = land.clock.hours; for (const b of beds) pass(b, now - hours); needs.pass((now - hours) * hard().needs, slept); hours = now; if (Math.floor(now) !== grew_) { grew_ = Math.floor(now); regrow(); spoiling(); } for (const [c, until] of lit) if (now > until) { lit.delete(c); camps.burn(c, false); } };
+  /** Your clock was set to somebody else's: the hours in between never happened to you, so they cost no food, water or sleep. */
+  const caughtUp = () => { hours = aged_ = land.clock.hours; growing(); };
   /** Nights until the horde, and none tonight once you got through it. */
   const eve = () => { const n = nightOf(land.clock.hours); return until(n) || (n <= raid.stood ? 5 : 0); };
   const boarded = () => Math.max(0, ...[...waysIn.values()].map((all) => all.reduce((n, w) => n + w.boards, 0)));
@@ -1928,7 +1930,7 @@ async function main() {
   // your phone. The world goes on while you look at it
   const charger = () => (ride !== null && ride.engine) || (!!power.g && power.g.on && !power.g.held && Math.hypot(power.g.x - player.x, power.g.z - player.z) < BESIDE && Math.abs(power.g.y - player.y) < 2), DEAD = 'Your phone is dead. A truck with its engine on charges it, or a running generator';
   let snapping = false, toldCharge = false;
-  const album = await new Album().open(), notes = loadNotes(store);
+  const album = together ? new Album() : await new Album().open(), notes = loadNotes(store);
   const finding = (dt: number) => {
     if (fly || down || asleep) return; if ((finds_ -= dt) <= 0) { finds_ = 0.5; const fresh = come(pois, found_, player); for (const p of fresh) found_.add(p.id); news.add(fresh.map((p) => p.name)); const mine = seen_[HERE]; if (mine && seeAt(mine, player.x, player.z)) uncovered++; }
     const say = news.update(dt, !hint.textContent && !using.now); if (say) say2(say);
@@ -2137,7 +2139,7 @@ async function main() {
     const by = turning.update(dt, sticks.look, { speed: ways.stick, aimSpeed: ways.aimStick, aim: foot ? gun.aim() : 0, help, flip: ways.flip === 'on' });
     if (by.x || by.y) { turnBy(by.x * dt, by.y * dt); looked_ = 0; } else if (ride && !ride.wiring && hands.pad && !out() && (looked_ += dt) > 1 && Math.abs(ride!.drive.speed) > 2) { const { turned } = ride!, k = Math.exp(-dt * 4); turned.yaw *= k; turned.pitch *= k; } // eyes back on the road
   };
-  const goIn = () => { if (viaPad) { padIn = true; shift(); if (quietYet()) say2('Click, or press any key, to turn the sound on'); return; } void canvas.requestPointerLock()?.catch?.(() => { say.textContent = 'Not yet. Try again in a second.'; setTimeout(() => { say.textContent = ''; }, 1500); }); }; // refused for a moment after Esc
+  const goIn = () => { if (viaPad) { padIn = true; shift(); if (quietYet()) say2('Click, or press any key, to turn the sound on'); return; } void canvas.requestPointerLock()?.catch?.(() => { say.textContent = 'Not yet. Try again in a second.'; setTimeout(() => { say.textContent = together && !menu.started ? roomLine() : ''; }, 1500); }); }; // refused for a moment after Esc
   // the last of the loading goes on behind the title. If you are quicker than that, you wait for it a moment, or it would stop your first steps. The mouse is asked for at once: a few seconds after your click the browser says no.
   enter = () => {
     wake();

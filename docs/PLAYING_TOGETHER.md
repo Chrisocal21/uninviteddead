@@ -86,21 +86,21 @@ That is all rooms together. Enough for Chris and his friends, not for a crowd. T
 
 **Taken over by the laptop `[claude]` from 5:20 PM. The chat leaves `game/src/net/`, `relay/` and this branch alone.** In this order:
 
-1. **See it work.** Nobody has looked at it in a browser yet, only the tests have. First the pretend player, then two windows side by side (a covered window stands still, so both have to be in view). Fix what is wrong.
-2. **Playing alone must be exactly as before.** Without `?room=` nothing of this runs, and no save is touched. All tests and the build.
-3. **Then `main`,** so it can be opened on the live site.
+1. **See it work. Done, 5:35 PM.** The pretend player and two windows side by side ([picture](pictures/2026-12-30/1727-two-players.jpg)). Measured between the two: walking is seen at the right speed about 0.1 s late, every shot arrives, and so do guns, crouching, the flashlight, reloading, falling down and waking up. Leaving, reloading and joining again work. Fixed: joining somebody on day 5 cost you five days of food and water, a photo taken in a room went into your own album, and the line that says who you are was lost after a click the browser refused.
+2. **Playing alone is exactly as before. Checked:** without `?room=` nothing of this runs. A save and a photo from before a visit to a room were the same after it, and Continue goes on from there. 1,146 tests and the build pass.
+3. **On `main`,** so it can be opened on the live site: pause menu, Mods, "Playing together, a first try".
 4. **The relay.** `relay/README.md` has the steps, on Chris's own Cloudflare login. Keep the fixed name `uninvited-dead-relay`, use the plain address and not a preview one. Then `RELAY` in `game/src/net/address.ts`, and push.
 5. **Two devices.** The other one can be the tablet. Chris types the room code himself. It never goes into this repo, a test, a commit or a picture.
 6. **If the host leaves:** the friend is told so and gets back to the title. Today the other one only counts as gone.
 7. Only when that feels good: the same dead for both. Then doors, loot and the truck, one at a time.
 
 
-Chris: "be on the same map together, wander around together", and test it with a player that is not real. On the branch `wip/two-players`, not on `main`.
+Chris: "be on the same map together, wander around together", and test it with a player that is not real. On `main` since Dec 30, 2026, evening.
 
 | How | Address | State |
 |---|---|---|
-| Alone, with a pretend player | `?room=bot`, or the Mods tab | Built. It walks about town by itself, stops, aims, shoots, crouches, eats, and comes to see you every minute or so |
-| Two windows of one browser on one computer | `?room=test`, twice | Built. The first is Nora, the second is Wes |
+| Alone, with a pretend player | `?room=bot`, or the Mods tab | Works. It walks about town by itself, stops, aims, shoots, crouches, eats, and comes to see you every minute or so |
+| Two windows of one browser on one computer | `?room=test`, twice | Works. The first is Nora, the second is Wes. Only the window you clicked last has the mouse; the other one stands where you left it |
 | Two computers | `?room=` and a code | Written, but the relay in [relay/](../relay/README.md) is not up yet. Chris said yes to it (5:19 PM) |
 
 - **Shared:** where you are, how you move, what is in your hands, aiming, crouching, eating, shots, who plays whom, and the clock (whoever was there first; after that nobody goes back in time). The other one's dot is on the round map.

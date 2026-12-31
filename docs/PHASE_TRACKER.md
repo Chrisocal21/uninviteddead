@@ -14,7 +14,7 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 ### Tonight comes first: two players (Chris, Dec 30, 2026, 5:19 PM)
 
-**The laptop does this, on the branch `wip/two-players`.** A first version is written there and its own tests pass, but nobody has seen it in a browser. The list, in order, is in [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md) on that branch, under "Step 1, a first try". In short: see the pretend player and the two windows work, make sure playing alone is untouched, put it on `main`, put up the relay on Chris's own Cloudflare login (he said yes), then two devices. The room code is his to type and never goes into this repo.
+**The laptop does this `[claude]`.** Points 1 to 3 are done: two players see each other on one computer, playing alone is untouched, and it is on `main` ([picture](pictures/2026-12-30/1727-two-players.jpg)). Next is the relay, then two devices. The list, in order, is in [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), under "Step 1, a first try". In short: see the pretend player and the two windows work, make sure playing alone is untouched, put it on `main`, put up the relay on Chris's own Cloudflare login (he said yes), then two devices. The room code is his to type and never goes into this repo.
 
 The chat keeps the plan and leaves `game/src/net/` and `relay/` alone. Step 11 (your companion hands you things), seeds in the stores, and solar and water wait until two players can walk around together.
 
