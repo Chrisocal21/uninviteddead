@@ -102,7 +102,7 @@ Read up on Dec 31, 2026. **What they look like is not checked yet:** the chat ge
 | **The school's football field,** [grass, with a track around it and a big gym](https://www.visitskagitvalley.com/?p=46320) | An open patch | See below |
 | **The airfield,** half a mile from the middle of town, with hangars | Not checked | For later: a supply drop, a hangar to take over |
 
-**In which order:** the fire hall now. Then the silos, the arch of the bridge, a church, the town hall with the sheriff, and the school, one at a time, in March, before the demo. Each gets its two pictures here, ours next to the real one, before it is called done.
+**In which order:** the fire hall now. Then the silos, the arch of the bridge, a church, the town hall with the sheriff, and the school, one at a time. **Started on Dec 31, 2026, at 11:13 AM** (Chris: "the first thing we should do"), see [TODAY.md](TODAY.md). In the plan it is February. Each gets its two pictures here, ours next to the real one, before it is called done.
 
 ## Ball fields and real roads (Dec 31, 11:11 AM)
 
@@ -131,7 +131,7 @@ Read up on Dec 31, 2026. **What they look like is not checked yet:** the chat ge
 
 | Town | What is really there | What it could be in the game |
 |---|---|---|
-| **Concrete** | The list above: silos, arch bridge, the school over the road, churches, the old fire hall, two ball fields | March 2027 |
+| **Concrete** | The list above: silos, arch bridge, the school over the road, churches, the old fire hall, two ball fields | Started. February 2027 |
 | **Rockport** | [The last ferry of the river](https://parks.wa.gov/sites/default/files/2023-05/Rasar%20Rockport%20brochure.pdf), kept by the water, and an old cabin. Trees [over 600 years old](https://parks.wa.gov/about/news-center/field-guide-blog/rockport-state-park-history) | The barge of the trader **is** that ferry: somebody put it back in the river. The old forest has the yew for the best bow |
 | **Marblemount** | A roadside [chapel for six to nine people](https://www.waymarking.com/waymarks/WM4A4B_Wildwood_Chapel_Marblemount_WA), and two [ranger houses from 1932 and 1933](https://npgallery.nps.gov/AssetDetail/NRIS/88003462) | The smallest safe place on the map. The rangers have maps, radios and boxes against bears |
 | **Newhalem** | A town that [belongs to the power company](https://www.nps.gov/places/newhalem.htm). A [hanging footbridge](https://www.hmdb.org/m.asp?m=129273) to the powerhouse, and [a steam engine with a bell you can ring](https://powerlines.seattle.gov/skagit-tours/local-sights/newhalem) | Get the power of the whole valley going again. One bridge, one way in, and a bell that the dead hear |

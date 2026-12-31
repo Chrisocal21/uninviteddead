@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 11:12",
+  "updated": "2026-12-31 11:13",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -18,7 +18,8 @@
       { "name": "The fire station, with a generator on propane", "state": "built" },
       { "name": "The sawed-off has to be found", "state": "built" },
       { "name": "What trips up somebody new, fixed", "state": "now" },
-      { "name": "Boards get weak", "state": "built" }
+      { "name": "Boards get weak", "state": "built" },
+      { "name": "The real Concrete: the old bridge as a white arch, the silos, and Main Street", "state": "now" }
     ] },
     { "day": "2027-01-01", "name": "Friday", "about": "Two people, one world.", "items": [
       { "name": "What is on the fire and on the table is the same for both", "state": "now" },
@@ -54,21 +55,21 @@
           { "name": "People who have never seen it play the first day", "state": "next" }
         ]
       ] },
-      { "month": "2027-02", "picture": "home-at-night", "name": "Make any place yours", "goal": "You find a place, clear it out, and live there.", "blocks": [
+      { "month": "2027-02", "picture": "main-street", "name": "The real Concrete", "goal": "Somebody who lives there would know where he is.", "blocks": [
+        [
+          { "name": "Landmarks from the real town: the cement silos, the arch bridge, a church, the sheriff, and the school over the road", "state": "now" },
+          { "name": "A ball field on Main Street, and the football field at the school", "state": "next" },
+          { "name": "Real highways, rivers and signs, so you find your way by them", "state": "next" },
+          { "name": "A town where people held out for years: the first five houses", "state": "later" }
+        ]
+      ] },
+      { "month": "2027-03", "picture": "home-at-night", "name": "Make any place yours", "goal": "You find a place, clear it out, and live there.", "blocks": [
         [
           { "name": "Camps outside that become yours", "state": "later" },
           { "name": "Warehouses and shops you can take over", "state": "later" },
           { "name": "Special benches around town: the saw shop, the auto shop, the bakery and the clinic", "state": "later" },
           { "name": "Get the truck off the lift: power first", "state": "later" },
           { "name": "The first trader, with a barge on the river", "state": "later" }
-        ]
-      ] },
-      { "month": "2027-03", "picture": "main-street", "name": "The real Concrete", "goal": "Somebody who lives there would know where he is.", "blocks": [
-        [
-          { "name": "Landmarks from the real town: the cement silos, the arch bridge, a church, the sheriff, and the school over the road", "state": "later" },
-          { "name": "A ball field on Main Street, and the football field at the school", "state": "later" },
-          { "name": "Real highways, rivers and signs, so you find your way by them", "state": "later" },
-          { "name": "A town where people held out for years: the first five houses", "state": "later" }
         ]
       ] },
       { "month": "2027-04", "picture": "side-street", "name": "A free demo", "goal": "Concrete, the first five days, free for everybody.", "blocks": [

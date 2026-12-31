@@ -235,7 +235,7 @@ How it could work, suggested by Claude:
 ## Smoke you follow (Dec 31, 10:35 AM)
 
 - **Chris:** "seeing smoke coming from areas, and you go explore those areas and find like people. NPCs."
-- **Basket: 2028, "Other people".** It needs people who live somewhere, and those come then. **A small first piece in February:** the woman with the barge has a stove on board. When you see her smoke over the river, she is at the landing. So everybody learns early that smoke means somebody.
+- **Basket: 2028, "Other people".** It needs people who live somewhere, and those come then. **A small first piece in March:** the woman with the barge has a stove on board. When you see her smoke over the river, she is at the landing. So everybody learns early that smoke means somebody.
 - Suggested by Claude:
   - It is the same rule as for your own fire ([SEASONS.md](SEASONS.md)): smoke by day, a glow at night, and the dead see it, too. What gives them away gives you away.
   - You never know who it is. Somebody who trades, somebody who wants to be left alone, a camp they left an hour ago with the fire still warm, or a house that is burning.
