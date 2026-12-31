@@ -12,7 +12,7 @@ export type Stuff = 'paint' | 'second' | 'chrome' | 'steel' | 'black' | 'rubber'
 /** Red, green and blue (linear), how rough, how metal, and how likely it rusts. */
 export const STUFF: Record<Stuff, readonly [number, number, number, number, number, number]> = {
   paint: [1, 1, 1, 0.4, 0, 1], second: [1, 1, 1, 0.45, 0, 1], chrome: [0.5, 0.51, 0.52, 0.3, 0.85, 0.5], steel: [0.2, 0.2, 0.2, 0.5, 0.6, 0.8], black: [0.022, 0.022, 0.024, 0.6, 0, 0], rubber: [0.028, 0.028, 0.03, 0.75, 0, 0],
-  cloth: [0.11, 0.09, 0.07, 0.95, 0, 0], dash: [0.045, 0.04, 0.036, 0.8, 0, 0], lamp: [0.3, 0.31, 0.29, 0.2, 0.1, 0], red: [0.13, 0.012, 0.01, 0.3, 0, 0], amber: [0.27, 0.085, 0.012, 0.32, 0, 0], under: [0.016, 0.015, 0.014, 0.95, 0, 0.35],
+  cloth: [0.2, 0.165, 0.125, 0.95, 0, 0], dash: [0.12, 0.108, 0.095, 0.75, 0, 0], lamp: [0.3, 0.31, 0.29, 0.2, 0.1, 0], red: [0.13, 0.012, 0.01, 0.3, 0, 0], amber: [0.27, 0.085, 0.012, 0.32, 0, 0], under: [0.016, 0.015, 0.014, 0.95, 0, 0.35],
   plate: [0.3, 0.3, 0.285, 0.6, 0, 0.35], tire: [0.02, 0.02, 0.021, 0.92, 0, 0], rim: [0.3, 0.3, 0.3, 0.45, 0.6, 0.9], wood: [0.16, 0.075, 0.032, 0.6, 0, 0.15], glassy: [0.02, 0.024, 0.024, 0.18, 0, 0],
 };
 /** `body` is always there. The others can be taken off, one after the other. */
