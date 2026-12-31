@@ -8,6 +8,13 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 30, 2026
 
+### The same tree for both
+
+![Nora felled it, and it lies between the two of them in both games, with the same wood on it. Whoever cuts it up, it is gone for the other one too.](2026-12-30/2059-same-tree.jpg)
+
+Nora felled it, and it lies between the two of them in both games, with the same wood on it. Whoever cuts it up, it is gone for the other one too.  
+*8:59 PM, step Two players. File: `docs/pictures/2026-12-30/2059-same-tree.jpg`*
+
 ### The same dead for both
 
 ![Both look through the same boarded window at the same three of the dead inside. They hunt either of you, and what one of you shoots is down for both.](2026-12-30/2046-same-dead.jpg)
