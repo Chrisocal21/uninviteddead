@@ -1,13 +1,16 @@
 /** The map you open, in 3D: the town in small with every tree and roof, 24 km of fine land round it, and the whole territory beyond. Drawn by the game's own renderer while the menu is up. */
-import { BufferAttribute, BufferGeometry, Color, ConeGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshLambertNodeMaterial, PerspectiveCamera, SRGBColorSpace, Sphere, Texture, Vector3, type DirectionalLight, type Scene, type WebGPURenderer } from 'three/webgpu';
-import { length, luminance, mix, positionGeometry, smoothstep, texture, uniform, uv, vec2, vec3 } from 'three/tsl';
+import { BufferAttribute, BufferGeometry, Color, ConeGeometry, DataTexture, Group, InstancedMesh, LinearFilter, Matrix4, Mesh, MeshLambertNodeMaterial, PerspectiveCamera, RedFormat, SRGBColorSpace, Sphere, Texture, UnsignedByteType, Vector3, type DirectionalLight, type Scene, type WebGPURenderer } from 'three/webgpu';
+import { color, fog, length, luminance, mix, mx_noise_float, positionGeometry, positionWorld, smoothstep, texture, uniform, uv, vec2, vec3 } from 'three/tsl';
 import { breather } from '../land/util/breather';
 import { FAR_REACH, loadFar, unzip, unpackRows } from '../land/valley/real';
+import { FOG } from './fog';
 import { BUILT, REGION, tall, type Area, type View } from './region';
 
 const HALF = BUILT / 2, NEAR = REGION.near;
 /** Further away than this the town in small is not drawn (m). */
 const TOWN_SEEN = 24000;
+/** How little shows through where you have not been, 0 to 1. */
+const DARK = 0.88;
 /** From `a` to `b` in even steps of about `step`, without the last. */
 const run = (a: number, b: number, step: number) => { const n = Math.max(1, Math.round((b - a) / step)); return Array.from({ length: n }, (_, i) => a + ((b - a) * i) / n); };
 const smooth = (a: number, b: number, v: number) => { const k = Math.min(1, Math.max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
@@ -32,7 +35,7 @@ async function land(xs: number[], zs: number[], h: (x: number, z: number) => num
 
 /** Around all of it, so nobody has to work it out from every corner. */
 const AROUND = new Sphere(new Vector3(), 2e5);
-export type MapModel = { /** Get its shaders ready, a little at a time, before it is first drawn. */ warm(v: View): Promise<void>; /** The height of the land there, as drawn (m). */ heightAt(x: number, z: number): number; /** Draws it. */ render(v: View, picked: Area | null, w: number, h: number): void; /** Where a spot on the land is in the window, 0 to 1 across and down, or null behind you. */ spot(x: number, z: number, up?: number): { x: number; y: number } | null };
+export type MapModel = { /** Get its shaders ready, a little at a time, before it is first drawn. */ warm(v: View): Promise<void>; /** The height of the land there, as drawn (m). */ heightAt(x: number, z: number): number; /** What is open and what is still dark (`fog.ts`). */ cover(open: Uint8Array): void; /** Draws it. */ render(v: View, picked: Area | null, w: number, h: number): void; /** Where a spot on the land is in the window, 0 to 1 across and down, or null behind you. */ spot(x: number, z: number, up?: number): { x: number; y: number } | null };
 /** `town`: the small scene the round map was photographed from, with its lights. `ground`: how high its land is. `mid`: where its middle is. */
 export async function createMapModel(renderer: WebGPURenderer, town: Scene, ground: (x: number, z: number) => number, mid = { x: 0, z: 0 }): Promise<MapModel> {
   const rest = breather(), picture = async (f: string) => { const t = new Texture(await createImageBitmap(await (await fetch(REGION.base + f)).blob(), { colorSpaceConversion: 'none' })); t.needsUpdate = true; t.colorSpace = SRGBColorSpace; t.flipY = false; t.anisotropy = 8; return t; }, [nx, nz] = REGION.grid;
@@ -59,6 +62,10 @@ export async function createMapModel(renderer: WebGPURenderer, town: Scene, grou
   const woods = new InstancedMesh(new ConeGeometry(0.19, 1, 6, 1, true).translate(0, 0.5, 0), new MeshLambertNodeMaterial({ flatShading: true }), trees.length / 3), m = new Matrix4(), dark = new Color('#33452f'), pale = new Color('#4b5b3e'), c = new Color();
   for (let i = 0; i < woods.count; i++) { if (i % 1000 === 0) await rest(); const s = 24 + rnd() * 18; woods.setMatrixAt(i, m.makeScale(s, s, s).setPosition(trees[i * 3], trees[i * 3 + 1] - 1, trees[i * 3 + 2])); woods.setColorAt(i, c.copy(dark).lerp(pale, rnd())); }
   woods.frustumCulled = false; detail.add(woods); group.add(detail, ring, core, all); town.add(group); town.background = new Color('#0d1416');
+  // where you have not been: dark smoke over the land. You can just make out that there are mountains
+  const open_ = new DataTexture(new Uint8Array(FOG.across * FOG.down), FOG.across, FOG.down, RedFormat, UnsignedByteType); open_.minFilter = open_.magFilter = LinearFilter; open_.needsUpdate = true;
+  { const p = positionWorld.xz, at = p.sub(vec2(FOG.x, FOG.z)).div(vec2(FOG.across * FOG.step, FOG.down * FOG.step)), k = texture(open_, at).r, puffs = mx_noise_float(p.div(170)), banks = mx_noise_float(p.div(1500));
+    town.fog = null; town.fogNode = fog(mix(color('#1b1b19'), color('#4a4943'), puffs.mul(0.3).add(banks.mul(0.55)).add(0.4).clamp(0, 1)), smoothstep(0.75, 0.2, k.add(puffs.mul(k).mul(k.oneMinus()).mul(1.4))).mul(DARK)); }
   for (const o of town.children) { const s = (o as unknown as { shadow?: { autoUpdate: boolean; needsUpdate: boolean } }).shadow; if (s) { s.autoUpdate = false; s.needsUpdate = true; } }
 
   const camera = new PerspectiveCamera(35, 1, 1, 1e6), look = new Vector3(), v3 = new Vector3(); let up = 1;
@@ -72,7 +79,7 @@ export async function createMapModel(renderer: WebGPURenderer, town: Scene, grou
     camera.near = v.far * 0.03; camera.far = v.far * 3 + 300000; camera.aspect = w / h; camera.updateProjectionMatrix(); camera.lookAt(look); camera.updateMatrixWorld();
   };
   return {
-    heightAt,
+    heightAt, cover(open) { (open_.image.data as Uint8Array).set(open); open_.needsUpdate = true; },
     async warm(v) { aim(v, null, 16, 9); detail.visible = core.visible = true; await renderer.compileAsync(town, camera); },
     render(v, picked, w, h) {
       aim(v, picked, w, h);

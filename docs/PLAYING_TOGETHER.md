@@ -106,8 +106,12 @@ Chris: "be on the same map together, wander around together", and test it with a
 - **What a friend finds stays in the world they found it in (Chris, Dec 30, 2026).** They cannot take it home into their own game. So the host's save keeps each friend's pack, weapons and health, and gives them back when that friend joins again. That needs a way to know a friend the second time: an id kept in their browser is enough to start with.
 
 - **What you learn is yours alone (Chris, Dec 30, 2026).** A recipe book stays on the counter it lies on. One player reading it teaches nobody else, and it cannot be picked up or handed over. Everybody has to go there. The same goes for everything the world will teach or unlock at a place, now and later. So `recipes` belongs to the player in the save, never to the world, and the book itself is never "taken".
-- **You see each other on the round map only (Chris, Dec 30, 2026).** Not on the phone and not on the big map. Far away, the other one shows at its edge, so you know the direction. The places on your phone are the ones you have been to yourself, so `found` belongs to the player in the save.
+- **You see each other on the round map only (Chris, Dec 30, 2026).** Not on the phone and not on the big map. Far away, the other one shows at its edge, so you know the direction. The places on your phone are the ones you have been to yourself, so `found` belongs to the player in the save, and so does `seen`, what is still dark on the big map.
 - **Far apart is fine.** Each computer draws only what is around its own player. The host also has to think for the dead and the animals around the other one, so that costs the host a little.
+- **Your things are yours, the companion's are the companion's (Chris, Dec 30, 2026, 5:07 PM).** A friend takes over the body, never the pack. The first time in a world they start from scratch. After that they go on where they left off there, with everything they had, however long the host has played with the companion in between. So the save keeps two kits for that hero: the companion's, and the friend's. Nobody ever comes back to eaten food and spent ammo.
+- **A friend comes in where the companion is (Chris, 5:08 PM).** If the dead are too close there, or a fight is on, they wait outside with a line that says so, such as "Too many of the dead around. Waiting for a moment to put you in."
+- **What the companion was carrying goes home (Chris, 5:08 PM).** When a friend takes over in the middle of a loot trip, what was found on it goes into a box at your base, or into the truck if there is no base.
+- **A room code (Chris, 5:09 PM).** The host picks it, and friends type it in. It is never written in this repo, which is public.
 - **Two first, and both are people (Chris, Dec 30, 2026).** The first test is Nora and Wes, each played by a person, so there is no companion in that game. The other two heroes stay out for now. Many questions about them are open, also whether they are in the first version at all. Step 5 above waits for that.
 
 ## For Chris to decide
@@ -119,3 +123,4 @@ Chris: "be on the same map together, wander around together", and test it with a
 | T4 | The host leaves: does it end for everybody? | Yes, saved first |
 | T5 | Strangers too, or only friends with the code? | Only friends |
 | T6 | Do they talk in the game? | No, they use Discord or the phone |
+| T7 | Two boxes at a base, an idea from Chris (5:08 PM): one that keeps the base from falling apart, and one that keeps what belongs to people who are not here now, the companion's finds among it. Should a base wear down at all? | The second box yes, with the first shared base. Wearing down only later, and gently: nobody should lose a house because they had a busy week |
