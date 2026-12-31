@@ -23,9 +23,35 @@
 
 **Every new building:** clean version first (`age` 0), wear only through `age.ts`, so the moss and the cracks come by themselves. Real picture next to ours before it counts as done (Wikimedia Commons has a category "Concrete, Washington" with the school, the silos, the town hall and more; license on each file's own page). No real names on signs. Good for something in the game, not only scenery. Pictures on the page while it is being built (`tools/show.mjs`).
 
+### What Chris found on the map himself (1:55 to 2:02 PM)
+
+- **The high school AND the elementary school.** Both go in (yes). The middle school stands right beside the high school. Lane 3: high school first, the elementary one after it, simpler.
+- **The school has several ways in.** In the little passage under it you get up to the classrooms. At the top, on the side of the street to the airfield, there are entrances as well. So one way in, another way out.
+- **The airfield is right there,** at the end of the same street. "We're gonna have to add that."
+- **An RV park** (Chris saw it on the map). Look for it in the aerial photo inside the bigger square. If it lies outside, it goes to the nearest flat place by the river.
+- **The old bridge is where you start,** and it stays that way.
+
+### What else is really there and is worth it (Claude, looked up at 2:04 PM, for Chris to pick from)
+
+| What is real | What it is good for |
+|---|---|
+| **The airfield had a museum of old airplanes** in [six hangars, with 35 of them](https://www.inkl.com/news/where-a-golden-age-of-wings-lives-on), wood, cloth and steel tubes. Each summer a fly-in, [people camped in tents along the runway](https://www.parentmap.com/calendar/51515) | Hangars are the biggest dry rooms in the valley: a home for the truck, a workshop, a place to hold. Airplane cloth, wire, tools, a windsock. A few planes left, and one that somebody tried to get ready. **None of them flies** |
+| **RV park** | Every RV is a tiny house: a bed, a kitchen, a water tank and **a propane tank, which is what our generator runs on.** The tidiest loot in the game, and the tightest rooms to fight in |
+| **The power plant below the dam,** and the visitor house with a [fish trap in the river](https://www.aaa.com/travelinfo/wa/concrete/attractions/puget-sound-energy-plant-and-visitors-center-501493.html) | The turbine Chris wants to turn again. The fish trap still works and fills up by itself when the salmon run |
+| **A cable way for limestone** from the quarry over the valley to the plant. [You could see the cables from the old bridge](https://revisitwa.org/waypoint/concrete/) | Rusted buckets hanging over the river. A landmark at the very first step into the game |
+| **The house of the newspaper on Main Street was a garage for Model Ts,** [with a gas pump in front](https://www.Wikipedia.org/wiki/Concrete,_Washington) | The last front page, still in the press. The old pump out front |
+| **A bear carved out of a huge old log,** [on Main Street](https://www.hmdb.org/m.asp?m=116620), and a carved welcome sign | You know at once which town it is. Our own bear, not a copy of that one |
+| **Library** | Books that teach, the quietest room in town |
+
+Not in the game: the cemetery (no graves), and nothing of the tribe whose land this is.
+
+### Pictures for Chris, all the way through (2:00 PM: "make sure it's giving me visuals")
+
+Not only at the end. **Every lane posts a picture at least every 30 minutes** with `tools/show.mjs`, also when it is only half done and gray: the first block of the school, the bigger map from above, a church without its door. For each landmark the picture from the spot of a real photo, and say in one line what to look at.
+
 **The school, as Chris sees it in Street View (1:53 PM):**
 
-- **The stairs** next to the road, up into the building. They are the first thing that struck him.
+- **The stairs** next to the road, up into the building. They are the first thing that struck him. They lie in the passage under the school.
 - **The building is made of several materials,** not of one. Each part keeps its own: look at the pictures for which is where. One gray box would be wrong.
 - **The rocks outside,** where the kids used to sit. Around them the ground was worn down to dirt, because somebody sat there every day. Nobody has for eighteen years, so the grass has taken the dirt back and grows over the rocks, and there is moss on them. You can still tell that it was a place to sit: worn smooth on top, all of them facing each other. Suggested by Claude: scratched initials under the moss, and one lunch box.
 - That is a rule for everywhere: **where people used to walk and sit, the ground was bare, and that is where it is greenest now.** A path across the lawn, the spot under a swing, home plate.
@@ -43,7 +69,17 @@
 | Airfield, runway from | -1271 | 1173 | **No** |
 | Airfield, runway to | -471 | 1160 | **No** |
 | Lower Baker Dam | 370 | -829 | **No, by about 30 m** |
-| Silos, town hall, churches, ball field | | | Look them up the same way |
+| Town hall, with the sheriff in it, and the post office right beside | -405 | 177 | **Yes, building 230** in `places.json` (1 m off) |
+| Library | -222 | 170 | **Yes, building 11** |
+| Church one, of cement blocks, 1950s | -377 | 68 | **Yes, building 170** |
+| Church two, of wood | -286 | 173 | **Yes, building 84** |
+| Church three | -389 | 121 | **Yes, building 201** |
+| Ambulance service | -12 | 71 | **Yes, building 133: exactly where our fire hall stands.** So the ambulance in front of it is right |
+| Small park by the bridge | 57 | -53 | Yes, no building |
+| Sewage plant | 150 | 288 | Yes, next to the river |
+| Silos, ball field | | | Look for them in the aerial photo |
+
+(The numbers in the list of names fall within one to seven metres of an outline of ours. So the map is right, and these buildings only need their looks.)
 
 ## This afternoon: the real Concrete, abandoned and not deserted (Chris, 11:12 and 11:27 AM)
 
