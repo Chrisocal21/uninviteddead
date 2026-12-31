@@ -4,6 +4,7 @@ import { CHAPTERS, GOALS, MORE, MOST, TO_DO, type GoalId } from '../life/goals';
 import { TOWNS } from '../world/places';
 import { LEVELS, LEVEL_IDS, type LevelId } from '../life/level';
 import { codeOf } from '../net/address';
+import { counted } from '../loot/drop';
 import { ITEMS, ITEM_IDS, hung, placesIn, pocketed, type ItemId, type Stack } from '../loot/loot';
 import { clockText } from '../life/needs';
 import { HEROES, WHO, type Who } from '../friend/duo';
@@ -101,32 +102,43 @@ export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapMod
 }
 
 /** What is in a pack: a place each, and under that the weapon parts, which take none. `press`: what clicking one does. */
-function cells(into: HTMLElement, thumbs: Thumbs, stacks: Stack[], places: number, tell: (s: Stack | null) => void, press: (i: number) => void) {
+function cells(into: HTMLElement, thumbs: Thumbs, stacks: Stack[], places: number, tell: (s: Stack | null) => void, press: (i: number) => void, /** The other mouse button. */ other?: (i: number) => void) {
   const all = stacks.map((s, i) => ({ s, i })), things = all.filter(({ s }) => !pocketed(s.id) && !hung(s.id)), game = all.filter(({ s }) => hung(s.id)), parts = all.filter(({ s }) => pocketed(s.id)), grid = make('div', into, '', 'bag');
   const cell = (grid: HTMLElement, { s, i }: { s: Stack; i: number }) => {
     const b = make('button', grid, '', 'cell'), pic = make('i', b), css = thumbs.css(s.id); b.type = 'button'; if (css) pic.style.background = css; else pic.className = 'none';
     make('span', b, ITEMS[s.id].name); if (s.n > 1) make('b', b, String(s.n));
     b.addEventListener('focus', () => tell(s)); b.addEventListener('pointerenter', () => tell(s)); b.addEventListener('pointerleave', () => tell(null)); b.addEventListener('blur', () => tell(null));
-    b.addEventListener('click', () => press(i));
+    b.addEventListener('click', () => press(i)); if (other) b.addEventListener('contextmenu', (e) => { e.preventDefault(); other(i); });
   };
   for (let k = 0; k < Math.max(places, things.length); k++) if (things[k]) cell(grid, things[k]); else make('div', grid, '', 'cell empty');
   if (game.length) { make('h3', into, 'Hanging off the side of your pack'); const row = make('div', into, '', 'bag'); for (const p of game) cell(row, p); }
   if (parts.length) { make('h3', into, 'Weapon parts, they take no places'); const row = make('div', into, '', 'bag'); for (const p of parts) cell(row, p); }
 }
 
-export type GearNow = { stacks: Stack[]; places: number; /** The hour of the game, for what goes bad. */ hour: number; /** What is in your hands and the guns. */ held: [string, string][]; note: string; /** What the keys are called now. */ keys: { eat: string; medicine: string }; /** You picked one: it is used, or held. Why not, or ''. */ use(s: Stack): string; /** Puts your pack in order. */ sort(how: Sort): void };
+export type GearNow = { stacks: Stack[]; places: number; /** The hour of the game, for what goes bad. */ hour: number; /** What is in your hands and the guns. */ held: [string, string][]; note: string; /** What the keys are called now. */ keys: { eat: string; medicine: string }; /** You picked one: it is used, or held. Why not, or ''. */ use(s: Stack): string; /** Puts your pack in order. */ sort(how: Sort): void; /** So many of these lie on the ground now. What came of it. */ drop(s: Stack, n: number): string; /** Why nothing can be dropped here, or null. */ noDrop(): string | null };
 /** The row of ways to put a pack in order. */
 const sorts = (into: HTMLElement, name: string, sort: (how: Sort) => void, show: (said: string) => void) => { const s = make('div', into, '', 'sorts'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', `Sort: ${name}`); make('span', s, 'Sort by'); for (const how of SORT_IDS) press(s, SORTS[how], () => { sort(how); show(`Sorted by ${SORTS[how].toLowerCase()}`); }); };
 export function createGearPage(root: HTMLElement, thumbs: Thumbs, look: () => GearNow) {
+  /** What you point at, the line of text, what was just said there, and since when you hold the key to drop it. */
+  let at: Stack | null = null, says: HTMLElement | null = null, until = 0, letting: { s: Stack; from: number } | null = null, tick = 0;
   const show = (said = '') => again(root, () => {
-    const { stacks, places, hour, held, note, keys, use, sort } = look();
+    const { stacks, places, hour, held, note, keys, use, sort, drop, noDrop } = look(); until = said ? performance.now() + 1600 : 0;
     const bar = make('dl', root, '', 'facts'); for (const [k, v] of held) { const d = make('div', bar); make('dt', d, k); make('dd', d, v); }
     make('h3', root, `Pack, ${placesIn(stacks)} of ${places} places used`); if (stacks.length > 1) sorts(root, 'Pack', sort, show);
-    const bags = make('div', root), more = make('p', root, '', 'more'), tell = (s: Stack | null) => { more.textContent = s ? `${about(s, keys)}${s.by === undefined ? '' : ` Good for another ${lasts(Math.max(1, s.by - hour))}.`}${ITEMS[s.id].kind === 'melee' || 'heals' in ITEMS[s.id] || 'feeds' in ITEMS[s.id] || 'wets' in ITEMS[s.id] ? ' Pick it to use this one now.' : ''}` : said || note; };
-    cells(bags, thumbs, stacks, places, tell, (i) => { const no = use(stacks[i]); if (no) more.textContent = no; }); tell(null);
+    const bags = make('div', root), more = make('p', root, '', 'more'), tell = (s: Stack | null) => { if (letting) return; at = s; more.textContent = s && performance.now() > until ? `${about(s, keys)}${s.by === undefined ? '' : ` Good for another ${lasts(Math.max(1, s.by - hour))}.`}${ITEMS[s.id].kind === 'melee' || 'heals' in ITEMS[s.id] || 'feeds' in ITEMS[s.id] || 'wets' in ITEMS[s.id] ? ' Pick it to use this one now.' : ''}` : said || note; };
+    cells(bags, thumbs, stacks, places, tell, (i) => { const no = use(stacks[i]); if (no) more.textContent = no; }, (i) => show(noDrop() ?? drop(stacks[i], 1))); says = more; tell(null);
     more.setAttribute('role', 'status');
   });
-  return { show: () => show() };
+  const many = () => (letting ? counted((performance.now() - letting.from) / 1000, letting.s.n) : 0);
+  const line = () => { if (!letting || !says) return; const { s } = letting, n = many(), name = ITEMS[s.id].name.toLowerCase(); says.textContent = s.n > 1 ? `Drop ${n} of ${s.n}: ${name}${n < s.n ? '. Hold for more' : ''}` : `Drop: ${name}`; tick = requestAnimationFrame(line); };
+  return {
+    show: () => { letting = null; at = null; cancelAnimationFrame(tick); show(); },
+    /** The key to drop something goes down, and comes up again: then so many of what you point at lie on the ground. */
+    letGo(down: boolean) {
+      if (down) { if (letting || !at || !says) return; const { stacks, noDrop } = look(), no = noDrop(); if (!stacks.includes(at)) return; if (no) { says.textContent = no; return; } letting = { s: at, from: performance.now() }; line(); return; }
+      if (!letting) return; const { s } = letting, n = many(); letting = null; cancelAnimationFrame(tick); show(look().drop(s, n));
+    },
+  };
 }
 
 /** Something you can make by hand. `pic`: the CSS of its picture. */
