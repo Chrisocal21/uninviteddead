@@ -46,6 +46,7 @@ When a file says "Part 6", this table tells you where that is.
 | | [relay/README.md](relay/README.md) | The small program on Cloudflare that two computers need to find each other. Not put up yet |
 | | [WORLD_EVENTS.md](docs/WORLD_EVENTS.md) | Things that happen on the map from time to time: the supply drop, the kinds of crates, and sending your companion |
 | | [NIGHT_CREATURES.md](docs/NIGHT_CREATURES.md) | What comes in the wild at night, later: the one that stands still, dead wolves, and who lives in which part of the map |
+| | [FREE_THINGS.md](docs/FREE_THINGS.md) | What we may use for free, also in a game that is sold: scans, moves, sounds, old records, and which files may lie in this repo |
 | | [PLAYTEST.md](docs/PLAYTEST.md) | What people trip over when they play it for the first time, and what we do about it |
 | | [CRAFTING.md](docs/CRAFTING.md) | Crafting: a table at home, and special benches that stay where they are. The first one is planned for January |
 | | [COOKING.md](docs/COOKING.md) | Cooking in depth: what Chris wants, what is there, and how two other games do it. An idea, not started |
