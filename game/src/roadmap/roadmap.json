@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 11:37",
+  "updated": "2026-12-31 11:47",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -113,7 +113,8 @@
         [
           { "name": "A woodpile, racks and bins that you see fill up", "state": "later" },
           { "name": "Wash off blood and mud: a sink, a tub, the river, or a shower you rig up", "state": "later" },
-          { "name": "More things in every room", "state": "later" }
+          { "name": "More things in every room", "state": "later" },
+          { "name": "Old rolls of film, and a darkroom at the school where the town comes back in pictures", "state": "later" }
         ]
       ] },
       { "month": "2027-08", "picture": "campfire", "name": "Something is out there", "goal": "You notice them, and they notice you.", "blocks": [
@@ -207,7 +208,7 @@
         { "name": "Build your own base, piece by piece", "state": "later" },
         { "name": "A second and a third year in it", "state": "later" },
         { "name": "A new game with everything moved around, if you want that", "state": "later" },
-        { "name": "A film camera, a darkroom, and a wall of clues", "state": "later" }
+        { "name": "Take your own pictures on film, and a wall of clues", "state": "later" }
       ] },
       { "name": "Finished", "why": "The last stretch.", "items": [
         { "name": "The story, from beginning to end", "state": "later" },
