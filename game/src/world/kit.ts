@@ -78,6 +78,8 @@ export class Kit {
   get thirds() { return this.m; }
   /** Corners so far. */
   get points() { return this.n; }
+  /** Every triangle drawn between two counts of `thirds`, as x, y, z of its three corners in the world. The nine numbers are the same array every time. */
+  each(from: number, to: number, see: (t: Float32Array) => void): void { const t = new Float32Array(9); for (let i = from; i < to; i += 3) { for (let k = 0; k < 3; k++) { const a = this.idx[i + k] * 3; t[k * 3] = this.pos[a]; t[k * 3 + 1] = this.pos[a + 1]; t[k * 3 + 2] = this.pos[a + 2]; } see(t); } }
 
   /** One corner: where it is, which way its face looks, where on the picture it lies. */
   private corner(p: V, n: V, u: number, v: number, index: number, tint: V, rough: number) {
