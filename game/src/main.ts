@@ -51,9 +51,11 @@ import { cross } from './save/cross';
 import { ROOM, WISH, toRoom } from './net/address';
 import { Bot } from './net/bot';
 import { giveWay } from './net/room';
+import { lasting, type Heard } from './net/room';
 import { Together } from './net/together';
 import type { Took } from './net/msg';
-import { Same, Shared, equal, type WayNow } from './world/shared';
+import { found as rowFor, fuelled, nameOf as namesOf, piecesOf, restOf, tended as bedAs, type Found } from './world/placed';
+import { Same, Shared, equal, type Row, type WayNow } from './world/shared';
 import { HERE, SAVED, STORE } from './world/here';
 import { DRIVE as DRIVES, GATES, LEAVES, TOLD, TOWNS, WALK as WALKS, gateBy, type Gate, type PlaceId } from './world/places';
 import { FLASH, Flash } from './gun/flash';
@@ -445,25 +447,35 @@ async function main() {
     effects.shot(new Vector3(at.x, at.y, at.z), [{ hit, end: { x: at.x + d.x * L, y: at.y + d.y * L, z: at.z + d.z * L } }], null, new Vector3(Math.cos(s.yaw), 0, -Math.sin(s.yaw)));
   };
   /** Doors, boards and searched places are the same for both. */
-  let toldAt = 0; const telling = (what: 'all' | 'changes') => { const t = together!, at = t.now(); t.ways(shares!.ways[what](at)); t.left(shares!.looked[what](at).map(([key, has]) => ({ key, has }))); t.took(takes![what](at)); };
+  let toldAt = 0; const telling = (what: 'all' | 'changes') => { const t = together!, at = t.now(); t.ways(shares!.ways[what](at)); t.left(shares!.looked[what](at).map(([key, has]) => ({ key, has }))); t.took(takes![what](at)); t.set(stands![what](at)); };
+  /** How the town is, as the other one tells it. It waits until you are in the game and your clock is right: on the title it stands at evening, and everything that burns or grows would run on. */
+  const waiting: Heard[] = []; let hush = Infinity; const settledIn = () => together!.now() > hush;
+  const townNews = () => {
+    const t = together!;
+    for (const h of waiting.splice(0)) {
+      if (typeof h !== 'object') continue; const at = t.now(), lead = t.room.first; if ('dead' in h) horde.hear(h.dead);
+      else if ('ways' in h) for (const k of shares!.ways.hear(h.ways, at, lead)) handled(k); else if ('left' in h) for (const { key } of shares!.looked.hear(h.left.map((k) => [k.key, k.has] as const), at, lead)) unlid(byName.get(key)!);
+      else if ('took' in h) takes!.hear(h.took, at, lead); else if ('set' in h) { stands!.hear(h.set, at, lead); standsToo(); }
+    }
+  };
   const meeting = (dt: number, now: PlayerState) => {
     const t = together!, on_ = menu.started, hours = on_ && real === null ? land.clock.hours : null;
     if (t.far && on_) { bot ??= new Bot(t.far, (w) => groundFor(w), { path: (a, b) => route.path(a, b, 6000), places: [...LAND.viewpoints.map((v) => v.pos), ...insides.map((s) => { const { hole } = s.doors[0]; return s.at((hole.from + hole.to) / 2, -1.6); })], you: () => player, dark: () => isNight(land.clock.hour) }, { x: player.x + Math.cos(player.yaw) * 1.8, z: player.z - Math.sin(player.yaw) * 1.8, yaw: player.yaw }, Date.now()); bot.update(dt, t.now()); }
     for (const h of t.update(on_ ? now : null, hours, ride !== null, (!playing() && !live.on) || tools.unseen)) {
-      if (typeof h === 'object' && 'dead' in h) { horde.hear(h.dead); if (h.dead.t === 'hit' && h.dead.b && h.dead.n) effects.body({ x: h.dead.b[0], y: h.dead.b[1], z: h.dead.b[2] }); continue; }
-      if (typeof h === 'object' && 'ways' in h) { for (const k of shares!.ways.hear(h.ways, t.now(), t.room.first)) handled(k); continue; } if (typeof h === 'object' && 'left' in h) { shares!.looked.hear(h.left.map((k) => [k.key, k.has] as const), t.now(), t.room.first).forEach(({ key }) => unlid(byName.get(key)!)); continue; } if (typeof h === 'object' && 'took' in h) { takes!.hear(h.took, t.now(), t.room.first); continue; }
+      if (lasting(h)) { waiting.push(h); continue; } if (typeof h === 'object' && 'dead' in h) { horde.hear(h.dead); if (h.dead.t === 'hit' && h.dead.b && h.dead.n) effects.body({ x: h.dead.b[0], y: h.dead.b[1], z: h.dead.b[2] }); continue; }
       if (h === 'came' && t.room.first) { t.anew(); for (const k of horde.lying()) t.tell(k); telling('all'); }
-      if (h === 'swap') become(t.room.who); if (typeof h === 'object') { theirNoise = isGun(h.shot) ? gunWith(h.shot).heard : 0; const far = Math.hypot(apart.x - player.x, apart.z - player.z); if (far < 260) sounds.far(isGun(h.shot) ? h.shot : 'pistol', 0.9 * (1 - far / 260) ** 2); if (far < 120 && twin.object.visible) theirShot(); }
+      if (h === 'swap') become(t.room.who); if (typeof h === 'object' && 'shot' in h) { theirNoise = isGun(h.shot) ? gunWith(h.shot).heard : 0; const far = Math.hypot(apart.x - player.x, apart.z - player.z); if (far < 260) sounds.far(isGun(h.shot) ? h.shot : 'pistol', 0.9 * (1 - far / 260) ** 2); if (far < 120 && twin.object.visible) theirShot(); }
       if (h === 'left' && on_ && greeted) sign(`${NAME} has left`); if (h === 'left' || h === 'closed') greeted = false; if (h === 'closed' && on_) { sign(`${NAME} has left`); say2('It was their game. You are on your way back to the title'); setTimeout(() => location.reload(), 5000); } if (h === 'older') say2('One of you has an older version of the game. Reload both pages'); if (h === 'full' && on_) sign('Two are playing here already');
       if (!on_ && typeof h !== 'object') say.textContent = roomLine();
     }
-    if (on_ && t.room.peer && t.now() > toldAt) { toldAt = t.now() + 0.2; telling('changes'); }
     if (t.why !== line_) { if (!on_) say.textContent = roomLine(); else say2(t.why || 'Connected again'); line_ = t.why; }
     const p = t.theirs(); if (p) { Object.assign(apart, { x: p.s.x, y: p.s.y, z: p.s.z }); if (!p.more.ride) twin.update(p.s, dt); } twin.object.visible = !!p && !p.more.ride && on_;
     if (on_ && p && !greeted && !t.room.first && Math.hypot(p.s.x - player.x, p.s.z - player.z) < 1.2) beside(p.s); // both came in at the same moment
     const at = twin.object.visible && !ride && !fly && !down && !p!.s.down && Math.abs(p!.s.y - player.y) < 1.4 ? giveWay(player, p!.s, player.yaw + (t.room.first ? 1.57 : -1.57), dt) : null, free = at && (push(at.x, at.z, BODY, player.y) ?? at); if (free) { player.x = free.x; player.z = free.z; }
-    if (on_ && p && !greeted) { greeted = true; sounds.click(); sign(`${NAME} is here`); setTimeout(() => { if (greeted) say2('The town, the woods and the dead are the same for both of you. What you build is still your own, and nothing is saved'); }, 3600); }
+    if (on_ && p && !greeted) { greeted = true; sounds.click(); sign(`${NAME} is here`); setTimeout(() => { if (greeted) say2('The town, the woods, the dead and what you build are the same for both of you. Trucks are still your own, and nothing is saved'); }, 3600); }
     const to = hours === null ? null : t.room.clock(hours); if (to !== null) { land.clock.hours = to; land.setHour(land.clock.hour); if (Math.abs(to - hours!) > 0.5) caughtUp(); }
+    if (on_ && hush === Infinity) hush = t.now() + 3; if (on_ && waiting.length) townNews(); // what was there before you came makes no sound
+    if (on_ && t.room.peer && t.now() > toldAt) { toldAt = t.now() + 0.2; telling('changes'); }
   };
   const double = () => { if (together) return; if (seen) { seen = null; twin.object.visible = false; return; } seen = { x: player.x - Math.sin(player.yaw) * 1.6, z: player.z - Math.cos(player.yaw) * 1.6, back: new Playback(), sent: -1, now: 0 }; };
   const hint = $('hint'), say2 = (text: string) => { hint.textContent = text; told_ = Math.max(2.6, text.length * 0.05); };
@@ -567,7 +579,7 @@ async function main() {
   const gaveWay = (w: Way, gave: 'door' | 'glass' | 'board', loud: number) => { if (gave === 'glass') sounds.glass(0.8 * loud); else sounds.crack(loud); changed(w); if (within({ x: player.x, y: player.y + 0.5, z: player.z }) === w.s) { shake(0.5, 0.3, 160); say2(gave === 'glass' ? 'A window broke' : gave === 'door' ? 'They broke a door down' : 'A board came off'); } };
   /** Something was done to it in the other one's game: by them, or by one of the dead. */
   const handled = ({ way: w, was }: { way: Way; was: WayNow }) => {
-    if (!menu.started) return changed(w); const loud = near(w), broke = !!w.door?.broken && !was.broken; // before you are in: only how it is now
+    if (!settledIn()) return changed(w); const loud = near(w), broke = !!w.door?.broken && !was.broken; // before you are in: only how it is now
     if (broke || (was.glass && !w.glass) || (w.boards < was.boards && was.hurt > 0)) { if (was.glass && !w.glass) theirNoise = HAMMER; return gaveWay(w, broke ? 'door' : was.glass && !w.glass ? 'glass' : 'board', loud); }
     if (w.boards === was.boards && w.hurt > was.hurt) { wear(w, true); if (!w.door || w.door.open) waysDrawn.jolt(w); return sounds.pound(0.9 * loud); }
     if (w.boards !== was.boards || (was.broken && !w.door?.broken) || w.hurt < was.hurt) { theirNoise = HAMMER; if (loud > 0.05) { if (w.boards < was.boards) sounds.crack(0.5 * loud); else sounds.nail(loud); } }
@@ -1292,9 +1304,9 @@ async function main() {
   /** The other one took it, or it came down in their game: then it is so here too. False if there is no such thing. */
   const afar = new WeakSet<Down>(), carParts = new Map(CLUTTER.items.filter((it) => isCar(it.kind)).flatMap((it) => CAR.map((part) => [carKey(it, part), { it, part }] as const)));
   const goneToo = (key: string, v: readonly number[]): boolean | void => {
-    const until = v[0], kind = key.split(':')[0], loudAt = (p: Pt) => (menu.started ? Math.max(0, 1 - Math.hypot(p.x - player.x, p.z - player.z) / 60) ** 2 : 0), lies = (p: Pt) => downed_.find((d) => Math.hypot(d.x - p.x, d.z - p.z) < 0.15), t = trunkOf(key);
+    const until = v[0], kind = key.split(':')[0], loudAt = (p: Pt) => (settledIn() ? Math.max(0, 1 - Math.hypot(p.x - player.x, p.z - player.z) / 60) ** 2 : 0), lies = (p: Pt) => downed_.find((d) => Math.hypot(d.x - p.x, d.z - p.z) < 0.15), t = trunkOf(key);
     if (t) {
-      let d = lies(t) ?? null; if (!d) { const k = valley.trunksNear(t.x, t.z, 0.3)[0]; d = k ? topple(k, { x: k.x - Math.sin(until), z: k.z - Math.cos(until) }, loudAt(t)) : null; if (!d) return false; theirs_.add(d); afar.add(d); if (!menu.started) { d.t = FALLS + 1; d.landed = true; } }
+      let d = lies(t) ?? null; if (!d) { const k = valley.trunksNear(t.x, t.z, 0.3)[0]; d = k ? topple(k, { x: k.x - Math.sin(until), z: k.z - Math.cos(until) }, loudAt(t)) : null; if (!d) return false; theirs_.add(d); afar.add(d); if (!settledIn()) { d.t = FALLS + 1; d.landed = true; } }
       d.logs = v[1] ?? 0; d.branches = v[2] ?? 0; return;
     }
     if (kind === 'tree') {
@@ -1308,6 +1320,24 @@ async function main() {
     if (picked.size > 5000) return false; picked.set(key, until); if (key === 'gas:first') power.can = null; else if (kind === 'berry') berries.show(player); else if (kind === 'wild') wild.show(player);
   };
   const hours2 = (n: number) => Math.round(n * 100) / 100, takes = together ? new Same<number[]>(() => [...[...picked].map(([k, n]): Took => [k, [hours2(n)]]), ...downed_.map((d): Took => [trunkKey(d), [hours2(Math.atan2(d.dir.x, d.dir.z)), d.logs, d.branches]])], (k) => { const n = picked.get(k); return n === undefined ? undefined : [hours2(n)]; }, goneToo, equal) : null;
+  /** What stands about is the same for both: what you build, furniture, storage boxes, bedrolls, fires, planters and the generator. */
+  let raised_: [string, Row][] = [], kitAt = -1; const coming: { key: string; f: Found | null }[] = [], stands = together ? new Same<Row>(() => { if (built!.turns !== kitAt) { kitAt = built!.turns; raised_ = [...piecesOf({ pieces: built!.mine(), worn: built!.town() })]; } return [...raised_, ...restOf({ things: placed_, boxes, rolls, fires, beds, gen: power.g })]; }, () => undefined, (key, row) => { const f = row && rowFor(key, row); if (row && !f) return false; coming.push({ key, f }); }, equal, null) : null;
+  const standsToo = () => {
+    const all = coming.splice(0), of = (kind: string) => all.filter((k) => k.key.startsWith(`${kind}:`)), loudAt = (p: Pt) => (settledIn() ? Math.max(0, 1 - Math.hypot(p.x - player.x, p.z - player.z) / 45) ** 2 : 0), once = new Set<string>();
+    const kit = of('kit').map(({ key, f }) => ({ key, to: f?.is === 'piece' ? f.p : null })), town_ = of('town').map(({ key, f }) => ({ key: key.slice(5), to: f?.is === 'town' ? f.v : null }));
+    if (kit.length || town_.length) for (const { p, did } of built!.heard(kit, town_)) {
+      if (did === 'up') theirNoise = HAMMER; const loud = loudAt(p); if (loud < 0.02 || once.has(did)) continue; once.add(did); // one sound for a whole row of them
+      if (did === 'up' || did === 'changed') sounds.nail(loud); else if (did === 'hit') sounds.pound(0.9 * loud); else if (did === 'down') sounds.crack(0.6 * loud); else if (did === 'broke') { if (p.kind === 'window' || p.kind === 'wide') sounds.glass(0.8 * loud); else sounds.crack(loud); } else if (loud > 0.2) sounds.latch(p.open);
+    }
+    const things_ = of('thing').map(({ key, f }) => ({ key, to: f?.is === 'thing' ? f.t : null })); if (things_.length) { const { gone, come } = built!.home.heard(things_, namesOf.thing); if (gone.some((p) => p === opened)) opened = 'house'; if (come.some((p) => loudAt(p) > 0.2)) sounds.scuff(); }
+    /** Out of a list, into it, or what is there already is as they say. */
+    const list = <T,>(kind: string, now: T[], name: (v: T) => string, of_: (f: Found) => T | null, most: number, same: (v: T, to: T) => void, left?: (v: T) => void, fresh?: (v: T) => void) => { const news = of(kind); for (const { key, f } of news) { const i = now.findIndex((v) => name(v) === key), to = f && of_(f); if (!to) { if (i >= 0) left?.(now.splice(i, 1)[0]); } else if (i >= 0) same(now[i], to); else if (now.length < most) { now.push(to); fresh?.(to); } } return news.length > 0; };
+    if (list('box', boxes, namesOf.box, (f) => (f.is === 'box' ? f.b : null), 64, (b, to) => { b.pack.stacks.splice(0, Infinity, ...to.pack.stacks); b.label = to.label; }, (b) => { if (opened === b) opened = 'house'; route.forget(b.x, b.z, 1.5); }, (b) => route.forget(b.x, b.z, 1.5))) reboxed();
+    const camp_ = [list('roll', rolls, namesOf.roll, (f) => (f.is === 'roll' ? f.r : null), 64, (r, to) => { if (to.cans) r.cans = true; else delete r.cans; }, (r) => { if (home && rollBy([r], { ...home, y: r.y })) home = null; }), list('fire', fires, namesOf.fire, (f) => (f.is === 'fire' ? f.f : null), 24, (f, to) => { f.until = to.until; }, undefined, scorch)]; if (camp_.some(Boolean)) { rollsDrawn.show(rolls); camping.show(fires, rolls); }
+    for (const { f } of of('bed')) if (f?.is === 'bed' && beds[f.i]) bedAs(beds[f.i], f);
+    const g = all.find((k) => k.key === 'gen')?.f; if (g?.is === 'gen') { power.g = fuelled(power.g, g.g); reboxed(); }
+    if (opened && !playing()) stash_.show();
+  };
   /** Your line in the water, and where you have had fish lately. */
   let line: Line | null = null, cast_ = 0, /** How long nothing has bitten. */ dull_ = 0; const rodView = createFishing(things.get('fish')!.clone()), caught: Caught[] = []; scene.add(rodView.object);
   const inWater = (x: number, z: number) => (deckAt(x, z, player.y + 2) === -Infinity ? valley.waterDepthAt(x, z) : 0);
@@ -1668,7 +1698,7 @@ async function main() {
   let grew_ = -1;
   const growing = (slept = false) => { const now = land.clock.hours; for (const b of beds) pass(b, now - hours); needs.pass((now - hours) * hard().needs, slept); hours = now; if (Math.floor(now) !== grew_) { grew_ = Math.floor(now); regrow(); spoiling(); } for (const [c, until] of lit) if (now > until) { lit.delete(c); camps.burn(c, false); } };
   /** Your clock was set to somebody else's: the hours in between never happened to you, so they cost no food, water or sleep. */
-  const caughtUp = () => { hours = aged_ = land.clock.hours; growing(); };
+  const caughtUp = () => { hours = aged_ = power.hours = land.clock.hours; growing(); };
   /** Nights until the horde, and none tonight once you got through it. */
   const eve = () => { const n = nightOf(land.clock.hours); return until(n) || (n <= raid.stood ? 5 : 0); };
   const boarded = () => Math.max(0, ...[...waysIn.values()].map((all) => all.reduce((n, w) => n + w.boards, 0)));
@@ -2300,7 +2330,7 @@ async function main() {
   /** Takes what fits. The rest lies at your feet, not lost. True if all of it fitted. */
   const take = (stacks: Stack[]): boolean => { const rest = stacks.map((s) => ({ ...s, n: pack.add(s) })).filter((s) => s.n > 0); if (!rest.length) return true; spill(bags, rest, { x: player.x, y: player.y, z: player.z }); bagsDrawn.show(bags); return false; }, FULL_ = '. Your pack is full, so the rest is at your feet';
   const letGo = () => { arms.keep(); sounds.scuff(); };
-  menu.fill('stash', createCardPage($('stash'), () => {
+  const stash_ = createCardPage($('stash'), () => {
     const s = mine_(), near = nearestHome(homes, insides, player), box = opened === 'house' ? null : opened === 'mate' ? boxHere() : opened ?? boxHere(), kept = box?.pack ?? (s && homes.get(homeKey(s))!);
     if (!kept) return { title: near ? homeName(near) : 'Nothing to open here', text: `${near ? `Your things are safe there, ${whereTo(player, heart(near))}. Go inside to get at them. ` : 'Shut the doors of a house and sleep there until morning. Then it is yours, and its cupboards keep your things. '}You can also make storage boxes on the Crafting tab, and put them wherever you like.`, facts: [], groups: [] };
     const moved = (n: number, did: string, none: string) => { if (!n) return none; letGo(); return `${did} ${n} ${n === 1 ? 'thing' : 'things'}`; };
@@ -2318,9 +2348,10 @@ async function main() {
         { name: 'Your pack', stacks: pack.stacks, places: pack.places, sort: (how) => sort(pack, how), give: (i, all) => { const { id } = pack.stacks[i], n = hand(pack, kept, i, all); if (!n) return 'No room left here'; letGo(); return `Put away: ${told({ id, n })}`; } },
         { name: box && 'id' in box ? `In the ${furn((box as Placed).id).name.toLowerCase()}` : box ? 'In the box' : 'Kept here', stacks: kept.stacks, places: kept.places, sort: (how) => sort(kept, how), give: (i, all) => { const { id } = kept.stacks[i], n = hand(kept, pack, i, all); if (!n) return 'Your pack is full'; sounds.scuff(); return `You take: ${told({ id, n })}`; } },
       ] } };
-  }, thumbs));
+  }, thumbs);
+  menu.fill('stash', stash_);
   const matePage = createMatePage($('mate'), () => {
-    if (together) return { title: together.room.peer ? NAME : 'Nobody yet', nobody: together.room.peer ? 'Played by somebody else. You see each other, the same dead and the same doors. Handing things over comes later.' : roomLine() };
+    if (together) return { title: together.room.peer ? NAME : 'Nobody yet', nobody: together.room.peer ? 'Played by somebody else. You see each other, and the same town. Put things in a storage box to share them: handing them over comes later.' : roomLine() };
     const { mind } = friend, blades = mind.pack.blades(), far = Math.round(Math.hypot(friend.walker.x - player.x, friend.walker.z - player.z)), low = mind.down !== null, out = mind.trip !== null;
     if (!mind.met) return { nobody: `Somebody is waiting ${HERE === 'concrete' ? 'near the old bridge' : 'by the highway where you came in'}. Walk up to them and ask them to come along.` };
     const wide = (m: string) => m[0].toUpperCase() + m.slice(1), ideas = low || out ? [] : advise(lookOver(true)), broken = built!.all.some((p) => !p.town && mends(p));

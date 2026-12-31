@@ -75,6 +75,12 @@ export function createPlacer(all: Placed[], material: Material, shapes: Shapes, 
       const moved = by.filter((p) => { if (falls.includes(p)) return false; const { fit } = furn(p.id); if (fit !== 'floor') return false; const y = o.around.floor(p.x, p.z, p.y + 0.5); if (Math.abs(y - p.y) < 0.004) return false; const on = ridersOf(p); p.y = y; ride(p, on); return true; });
       const other = by.filter((p) => !falls.includes(p) && covered.get(p) !== undefined && covered.get(p) !== under(p)), again = [...falls, ...moved, ...other]; if (again.length) view.show(all, again); return { falls };
     },
+    /** What came, went or changed in the other player's game. Null: it is gone. Nobody pays or gets anything for it here. */
+    heard(news: readonly { key: string; to: Placed | null }[], name: (p: Placed) => string) {
+      const by = new Map(all.map((p) => [name(p), p])), gone: Placed[] = [], come: Placed[] = [], again: Placed[] = [];
+      for (const { key, to } of news) { const p = by.get(key); if (!to) { if (p) gone.push(p); } else if (p) { if (p.pack && to.pack) p.pack.stacks.splice(0, Infinity, ...to.pack.stacks); const lit = p.off !== to.off || p.until !== to.until || p.label !== to.label; Object.assign(p, { y: to.y }, to.label !== undefined ? { label: to.label } : {}, to.until !== undefined ? { until: to.until } : {}); if (to.off) p.off = true; else delete p.off; if (lit) again.push(p); } else if (all.length + come.length < MOST) come.push(to); }
+      if (target && gone.includes(target)) target = null; if (gone.length) all.splice(0, all.length, ...all.filter((q) => !gone.includes(q))); all.push(...come); const list = [...gone, ...come, ...again]; if (list.length) put_(list); return { gone, come };
+    },
     /** All of it, once the world round it is there. */ redraw: () => view.show(all), warm(yes: boolean, at: { x: number; y: number; z: number }) { view.hold(yes ? 'crate' : null, yes ? { ...at, yaw: 0, no: 'x' } : null); bulbs.show(yes ? [{ ...at, size: 0.05, tint: 'bulb', power: 1 }] : [], at, 1); },
   };
 }

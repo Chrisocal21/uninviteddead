@@ -8,7 +8,7 @@ import type { PlayerState } from '../player/state';
 import { BEHIND, EVERY, Playback } from '../player/wire';
 import { Crowd, LATE, SILENT, type Sight } from '../zombie/share';
 import type { WayNow } from '../world/shared';
-import { VERSION, read, shown, told, type DeadMsg, type Hi, type Left, type More, type Took, type Msg } from './msg';
+import { VERSION, read, shown, told, type DeadMsg, type Hi, type Left, type More, type Set_, type Took, type Msg } from './msg';
 
 /** How often you say that you are here, and how long somebody can be silent before they count as gone (s). */
 export const BEAT = 1, QUIET = 12;
@@ -17,9 +17,9 @@ export const IDLE = 0.5, STALE = 0.8;
 /** Clocks further apart than this are put right (game hours). */
 export const APART = 0.03;
 /** `closed`: whoever opened the room left it, and said so. Somebody who only fell silent has `left`: their line may come back. */
-export type Heard = 'came' | 'left' | 'closed' | 'full' | 'swap' | 'older' | { shot: PlayerState['gun'] } | { /** Something happened to one of the dead. */ dead: DeadMsg } | { /** To a door, a window or its boards. */ ways: WayNow[] } | { /** They looked through these, and left so much. */ left: Left[] } | { /** They took these from the land, or took them apart. */ took: Took[] };
+export type Heard = 'came' | 'left' | 'closed' | 'full' | 'swap' | 'older' | { shot: PlayerState['gun'] } | { /** Something happened to one of the dead. */ dead: DeadMsg } | { /** To a door, a window or its boards. */ ways: WayNow[] } | { /** They looked through these, and left so much. */ left: Left[] } | { /** They took these from the land, or took them apart. */ took: Took[] } | { /** What they built or put down, or took away. */ set: Set_[] };
 /** Tells how the town is by now, so it still counts when your page has only just loaded. */
-export const lasting = (h: Heard) => typeof h === 'object' && ('ways' in h || 'left' in h || 'took' in h || ('dead' in h && h.dead.t === 'lain'));
+export const lasting = (h: Heard) => typeof h === 'object' && ('ways' in h || 'left' in h || 'took' in h || 'set' in h || ('dead' in h && h.dead.t === 'lain'));
 /** Closer than this to each other (m), both give way. */
 export const ROOMY = 0.8;
 /** Where you go this frame so that you do not stand in the other one, or null if there is room. `out`: which way, if you stand in the very same spot. */
@@ -45,7 +45,7 @@ export class Room {
     const m = read(raw), news: Heard[] = []; if (!m || m.id === this.id) return news;
     if (m.t === 'bye') { this.known.delete(m.id); if (this.peer?.id === m.id) { news.push(this.first ? 'left' : 'closed'); this.peer = null; } this.count(news, now); return news; }
     if (m.t === 'hit' || m.t === 'lain') { if (this.peer?.id === m.id) news.push({ dead: m }); return news; }
-    if (m.t === 'way' || m.t === 'loot' || m.t === 'took') { if (this.peer?.id === m.id) news.push(m.t === 'way' ? { ways: m.w } : m.t === 'loot' ? { left: m.l } : { took: m.k }); return news; }
+    if (m.t === 'way' || m.t === 'loot' || m.t === 'took' || m.t === 'set') { if (this.peer?.id === m.id) news.push(m.t === 'way' ? { ways: m.w } : m.t === 'loot' ? { left: m.l } : m.t === 'took' ? { took: m.k } : { set: m.k }); return news; }
     if (m.t === 'dead' || m.t === 'bite') { const p = this.peer; if (!p || p.id !== m.id || this.first) return news; if (m.t === 'bite') p.bites.push(m); else { p.crowd.push(m); p.told = now; } return news; }
     if (m.t === 'me') {
       const p = this.peer; if (!p || p.id !== m.id) return news; p.last = now; const late = now - m.at; p.off = p.off === null || late < p.off ? late : p.off + (late - p.off) * 0.004;

@@ -1,0 +1,55 @@
+/** What stands about, for two players: what you built, furniture, storage boxes, bedrolls, fires, planters and the generator. Each has a name, by where it is, and a row that says how it is. Pure rules. */
+import { boxesOf, written, type Box } from '../camp/boxes';
+import type { Roll } from '../camp/bedroll';
+import type { Fire } from '../camp/camping';
+import { FURNISH, furn, thingOf, type FurnId, type Placed } from '../build/furnish';
+import { keyOf, pack, unpack, type Piece, type Worn } from '../build/pieces';
+import { CROPS, CROP_IDS, type Bed, type CropId } from '../farm/garden';
+import { generatorOf, type Generator } from '../life/power';
+import { things, thingsOf } from '../net/msg';
+import { equal, type Row } from './shared';
+export type { Row };
+
+/** `pieces`: your own. `worn`: doors and windows of the town's houses made of the kit that are not as they were. */
+export type Standing = { pieces: Piece[]; worn: Worn; things: Placed[]; boxes: Box[]; rolls: Roll[]; fires: Fire[]; beds: Bed[]; gen: Generator | null };
+const mm = (v: number) => Math.round(v * 1000) / 1000, c2 = (v: number) => Math.round(v * 100) / 100, near = (v: number) => mm(v).toFixed(1), on = (p: { x: number; z: number }) => `${near(p.x)},${near(p.z)}`;
+/** What each of them is called. */
+export const nameOf = { thing: (p: Placed) => `thing:${p.id}:${near(p.x)},${near(p.y)},${near(p.z)}`, box: (b: { x: number; z: number }) => `box:${on(b)}`, roll: (r: { x: number; z: number }) => `roll:${on(r)}`, fire: (f: { x: number; z: number }) => `fire:${on(f)}` };
+type Grows = Pick<Bed, 'crop' | 'wet' | 'grown' | 'fed'>;
+const bedRow = (b: Grows) => [b.crop ? CROP_IDS.indexOf(b.crop) : -1, Math.ceil(b.wet * 4) / 4, Math.floor(b.grown / 2) * 2, b.fed ? 1 : 0], genRow = (g: Generator) => [mm(g.x), mm(g.y), mm(g.z), mm(g.yaw), Math.ceil(g.left * 2) / 2, g.on ? 1 : 0, g.held ? 1 : 0];
+/** A planter as the other one tells it. While both would say the same, your own finer count stays. Whatever differs is theirs, or the two would tell each other forever. */
+export function tended(b: Bed, to: Grows) { if (!equal(bedRow(b), bedRow(to))) { b.crop = to.crop; b.wet = to.wet; b.grown = to.grown; b.fed = !!to.fed; } }
+/** The generator, in the same way. */
+export function fuelled(g: Generator | null, to: Generator): Generator { return g ? Object.assign(g, to, { left: Math.ceil(g.left * 2) === Math.ceil(to.left * 2) ? g.left : to.left }) : to; }
+/** Its own pieces and the rest apart, so what does not change has not to be gone through again. */
+export function* piecesOf({ pieces, worn }: Pick<Standing, 'pieces' | 'worn'>): IterableIterator<[string, Row]> {
+  for (const p of pieces) yield [keyOf(p), pack([p])[0]];
+  for (const [k, v] of Object.entries(worn)) yield [`town:${k}`, v];
+}
+export function* restOf(s: Omit<Standing, 'pieces' | 'worn'>): IterableIterator<[string, Row]> {
+  for (const p of s.things) yield [nameOf.thing(p), [mm(p.x), mm(p.y), mm(p.z), mm(p.yaw), p.label ?? '', c2(p.until ?? 0), p.off ? 1 : 0, things(p.pack?.stacks ?? [])]];
+  for (const b of s.boxes) yield [nameOf.box(b), [mm(b.x), mm(b.y), mm(b.z), mm(b.yaw), b.label, things(b.pack.stacks)]];
+  for (const r of s.rolls) yield [nameOf.roll(r), [mm(r.x), mm(r.y), mm(r.z), mm(r.yaw), r.cans ? 1 : 0]];
+  for (const f of s.fires) yield [nameOf.fire(f), [mm(f.x), mm(f.y), mm(f.z), c2(f.until)]];
+  // these change by themselves all the time, on both computers alike: only in steps
+  for (const [i, b] of s.beds.entries()) yield [`bed:${i}`, bedRow(b)];
+  if (s.gen) yield ['gen', genRow(s.gen)];
+}
+export function* rowsOf(s: Standing): IterableIterator<[string, Row]> { yield* piecesOf(s); yield* restOf(s); }
+
+export type Found = { is: 'piece'; p: Piece } | { is: 'town'; v: number[] } | { is: 'thing'; t: Placed } | { is: 'box'; b: Box } | { is: 'roll'; r: Roll } | { is: 'fire'; f: Fire } | { is: 'bed'; i: number; crop: CropId | null; wet: number; grown: number; fed: boolean } | { is: 'gen'; g: Generator };
+/** What a row that came in stands for, or null if it makes no sense. */
+export function found(key: string, row: Row): Found | null {
+  if (!row) return null; const [kind, id] = key.split(':'), numbers = (n: number) => row.length >= n && row.slice(0, n).every((v) => typeof v === 'number' && Number.isFinite(v)), [x, y, z, yaw] = row as number[], here = () => numbers(4) && Math.abs(x) <= 800 && Math.abs(z) <= 800 && Math.abs(y) <= 2000, stacks = (v: unknown) => (Array.isArray(v) ? thingsOf(v) : []);
+  switch (kind) {
+    case 'kit': { const p = unpack([row])[0]; return p && keyOf(p) === key ? { is: 'piece', p } : null; }
+    case 'town': return row.length === 3 && numbers(3) ? { is: 'town', v: row as number[] } : null;
+    case 'thing': return Object.hasOwn(FURNISH, id) && here() ? { is: 'thing', t: thingOf(id as FurnId, { x, y, z, yaw }, furn(id as FurnId).holds && typeof row[4] === 'string' ? written(row[4]) : '', stacks(row[7]), typeof row[5] === 'number' ? Math.max(0, Math.min(1e6, row[5])) : 0, row[6] === 1) } : null;
+    case 'box': return here() ? { is: 'box', b: boxesOf([{ x, y, z, yaw, label: typeof row[4] === 'string' ? written(row[4]) : '', stacks: stacks(row[5]) }])[0] } : null;
+    case 'roll': return here() ? { is: 'roll', r: { x, y, z, yaw, ...(row[4] === 1 ? { cans: true } : {}) } } : null;
+    case 'fire': return here() ? { is: 'fire', f: { x, y, z, until: yaw } } : null;
+    case 'bed': { const i = Number(id), [c, wet, grown] = row as number[], crop = CROP_IDS[c] ?? null; return Number.isInteger(i) && i >= 0 && numbers(3) ? { is: 'bed', i, crop, wet: Math.max(0, Math.min(1, wet)), grown: crop ? Math.max(0, Math.min(CROPS[crop].ripe, grown)) : 0, fed: !!crop && row[3] === 1 } : null; }
+    case 'gen': { const g = numbers(7) ? generatorOf({ x, y, z, yaw, left: row[4], on: row[5] === 1, held: row[6] === 1 }) : null; return g && { is: 'gen', g }; }
+    default: return null;
+  }
+}
