@@ -1,5 +1,7 @@
 # Tonight: Everything Chris Said, and Who Does What
 
+**There is a newer plan: [TODAY.md](TODAY.md), for Dec 31.** Where the two differ, that one counts.
+
 *Belongs to Part 4 of the plan. The map of all parts is in [MASTER.md](../MASTER.md).*
 
 **Written:** Dec 31, 2026, 12:15 AM, by the chat, from what Chris said out loud on Dec 30 between 10 PM and 11:45 PM. It is for whoever goes on with the work. Where an older file says something else, this one is newer.
