@@ -4,6 +4,16 @@
 
 **From 11:45 AM on: Chris is home and the laptop runs again.** Everything from this morning is merged, tested (1,670 tests, build) and looked at in the game once: it is on `day/dec-31`, together with the chat's rain (switched off), the deer you carry and the crafting table. **Start with the next section.** What stands under "The rules for today" still counts, except the clock times: those were for this morning.
 
+## STOP CLEANLY (Chris, 3:13 PM)
+
+"Get everything to complete what it's on right now, that way it doesn't break anything, and we can push everything." So: each lane finishes only the step it is in, type check and tests, commit, push. Half a step that would break something goes on its own branch with "unfinished" in the first line. Write into the day log where each lane stops and what comes next. Then stop, and start no new building until Chris says go. **Pushed means saved on GitHub, on the branches. Nothing goes on `main`, nothing goes live.**
+
+Where the chat stopped at 3:15 PM:
+
+- `wip/together` (`6ac4de6`): the live state, dropping things and the new sound in one. 1,793 tests, types and build are good. Played once: a new game starts, you walk, no errors. **Still to look at in there:** dropping and picking up, a full pack, falling car parts, doors, an old save. Each of the two was looked at alone before
+- `wip/sound` (`996bb94`): waits for Chris's ears ([LISTEN.md](LISTEN.md))
+- Everything else of the chat is pushed. Its unfinished branches: `wip/truck-find`, `wip/arch-bridge`, `wip/human-falls`
+
 ## START HERE, laptop: what came in since your last look
 
 **Chris only ever pastes one sentence: "Fetch notes and read the top of docs/TODAY.md."** Everything new stands here, newest first. Read it, take what is not ticked yet, write in your day log which lines you have. Reading it twice does no harm.
