@@ -8,6 +8,13 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 31, 2026
 
+### The fire hall in the overgrown town
+
+![What went live at 2:32 PM and the eighteen years are one game now: the fire hall between bent poles, leaves in the gutter and cracked asphalt](2026-12-31/1506-fire-hall-in-the-old-town.jpg)
+
+What went live at 2:32 PM and the eighteen years are one game now: the fire hall between bent poles, leaves in the gutter and cracked asphalt  
+*3:06 PM, step The real places. File: `docs/pictures/2026-12-31/1506-fire-hall-in-the-old-town.jpg`*
+
 ### The school over the road and the cement silos, first look
 
 ![First look, not finished: the high school with the road running under it, and the five cement silos by the highway. Both are built after photos of the real ones and the survey](2026-12-31/1443-school-and-silos-first-look.jpg)

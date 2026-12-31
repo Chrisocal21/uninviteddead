@@ -8,16 +8,16 @@
 
 **Chris only ever pastes one sentence: "Fetch notes and read the top of docs/TODAY.md."** Everything new stands here, newest first. Read it, take what is not ticked yet, write in your day log which lines you have. Reading it twice does no harm.
 
-- [ ] **After every building: fetch `notes` again by yourself and look here.** Then Chris does not have to paste anything
+- [x] **After every building: fetch `notes` again by yourself and look here.** Then Chris does not have to paste anything *(the laptop now looks every 20 seconds by itself while it runs, since 3:10 PM)*
 - [ ] **3:07 PM. Ducts, vents and the boxes on the roof,** part of pass 4 in every bigger building: "Five passes" in [THE_LIST.md](THE_LIST.md)
 - [ ] **3:05 PM. The river opens and closes ways:** [THE_LIST.md](THE_LIST.md), end of "River, dam and hills". Not now. Only keep the banks of the Baker River free when the ground gets bigger
 - [ ] **3:03 PM. The bell** in the church on the hill, and the things your friend should not touch: number 17, and [SMALL_THINGS.md](SMALL_THINGS.md). For now only hang a bell and a rope in the tower
-- [ ] **3:02 PM. The church on the hill,** what it still needs: number 17
-- [ ] **3:00 PM. Five passes for every building,** a picture after each one: "Five passes" in [THE_LIST.md](THE_LIST.md)
-- [ ] **3:00 PM. The silos,** what they still need: number 9
-- [ ] **2:52 PM. The high school:** the part above the road goes up a little, the road and the opening under it stay: number 1
+- [ ] **3:02 PM. The church on the hill,** what it still needs: number 17 *(taken 3:06 PM, lane 2, first of all)*
+- [ ] **3:00 PM. Five passes for every building,** a picture after each one: "Five passes" in [THE_LIST.md](THE_LIST.md) *(taken 3:06 PM, lanes 2 and 3)*
+- [ ] **3:00 PM. The silos,** what they still need: number 9 *(taken 3:06 PM, lane 2, after the church)*
+- [ ] **2:52 PM. The high school:** the part above the road goes up a little, the road and the opening under it stay: number 1 *(taken 2:56 PM, lane 3)*
 - [ ] **2:50 PM. The trail:** what belongs in Concrete already, posters, papers on the poles, locked doors: [THE_TRAIL.md](THE_TRAIL.md), part 5. After the buildings stand
-- [ ] **2:32 PM. The state of today is live.** Merge `main` (`628049c`) into `day/dec-31` and into the lanes
+- [x] **2:32 PM. The state of today is live.** Merge `main` (`628049c`) into `day/dec-31` and into the lanes *(in `day/dec-31` since 3:00 PM, 1,889 tests, looked at in the game; each lane takes it at its next stop)*
 
 ## NOW (Chris, 1:49 PM): stop the green and the wear, put in the real places first
 

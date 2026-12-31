@@ -6,18 +6,22 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 31, 2026, 2:43 PM
+**Last update:** Dec 31, 2026, 3:10 PM
 
 - **Step:** the real places
-- **Doing:** The town hall, the rock beside the school road, the bigger land, and what costs frames
-- **Next:** Merge the first part of the bigger map, then the new land around the town
-- **The live game:** Nothing goes live before Chris says yes
+- **Doing:** High school pass 1, church on the hill, the bigger land
+- **Next:** Church through all five passes, then the silos
+- **The live game:** 628049c since 2:32 PM. What is new here waits for a yes from Chris
 - **Stuck or broken:** nothing
-- **Waiting on Chris:** A yes or no for what was finished this morning
+- **Waiting on Chris:** nothing
 
 ## Newest pictures
 
 All of them, with captions: [docs/pictures](pictures/README.md).
+
+![What went live at 2:32 PM and the eighteen years are one game now: the fire hall between bent poles, leaves in the gutter and cracked asphalt](pictures/2026-12-31/1506-fire-hall-in-the-old-town.jpg)
+
+*3:06 PM, step The real places: What went live at 2:32 PM and the eighteen years are one game now: the fire hall between bent poles, leaves in the gutter and cracked asphalt*
 
 ![First look, not finished: the high school with the road running under it, and the five cement silos by the highway. Both are built after photos of the real ones and the survey](pictures/2026-12-31/1443-school-and-silos-first-look.jpg)
 
@@ -26,10 +30,6 @@ All of them, with captions: [docs/pictures](pictures/README.md).
 ![Four houses, before and after: a washing line with rags on it, a bicycle, a wheelbarrow, broken windows and a mark on the door](pictures/2026-12-31/1408-yards-before-after.jpg)
 
 *2:08 PM, step Wins 4, 7 and 10: Four houses, before and after: a washing line with rags on it, a bicycle, a wheelbarrow, broken windows and a mark on the door*
-
-![Main Street, before and after. Leaves in the gutters, faded road lines, a wire across the street, blackberries at the wall, a sign that hangs by one corner and the painted arrow](pictures/2026-12-31/1408-main-street-before-after.jpg)
-
-*2:08 PM, step Wins 1 to 8 together: Main Street, before and after. Leaves in the gutters, faded road lines, a wire across the street, blackberries at the wall, a sign that hangs by one corner and the painted arrow*
 
 ## Today's steps
 
@@ -50,6 +50,10 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 
 **Dec 31, 2026**
 
+- **3:10 PM** What eighteen years cost: 70 instead of 74 frames. No layer is expensive by itself, it is many small ones
+- **3:10 PM** The real fire hall is found: the small light roof at the very end of Main Street, on the corner by the old bridge. The house we made into one is a plain family house in the building register. Ours stays for today
+- **3:10 PM** Taken from the box at the top of TODAY.md: five passes for every building with a picture after each, the high school (floor above the road goes up), the church on the hill, the silos, ducts and roof boxes in pass 4. For the bell only a bell and a rope for now
+- **3:10 PM** Everything that is live since 2:32 PM is in today's branch, together with the first step of the bigger map. 1,889 tests, types and build are green, looked at in the game, no errors
 - **2:43 PM** Frame rate, measured in turns: the clean town 74 on average, the town after eighteen years 70. On two streets it costs 8. Now each layer is measured on its own, to make the expensive one lighter
 - **2:43 PM** The bigger map, first part: every place now says itself how big it is. Proof: old and new code make exactly the same land, trees, houses and streets, for all 625 squares of both towns
 - **2:43 PM** The high school with the road running under it and the five cement silos stand in the game for the first time, built after real photos, the aerial photo and the laser survey. Not finished: the rock walls beside the road are still missing at the school. Both go to their real spots with the bigger map
