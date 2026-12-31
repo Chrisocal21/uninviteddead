@@ -391,6 +391,11 @@ How it could work, suggested by Claude:
 
 - **Chris:** photos with your phone, and later a film camera you may find, with film spread around the world. The photos can hang in the home you are staying in.
 - Yes: film is rare, you develop it in a darkroom, and a photo can go on the map
+- **Yes (Dec 31, 11:47 AM): the school in Concrete has an old darkroom.** You find rolls of film around town, get a little power going, and develop them. Each roll shows Concrete before it all happened, or while people were leaving, and now and then a clue to where somebody went. So the school is a place you come back to. **Basket: July 2027,** with "A home of your own", because the prints hang on your wall. It was in 2029 before; the wall of clues stays there.
+  - Suggested by Claude, for Chris to change: a roll says nothing about what is on it. You only see it in the red light, when the picture slowly comes up in the tray. That is the moment it is all for.
+  - Suggested by Claude, and true in real life: developer can be mixed from instant coffee, washing soda and vitamin C. Then it takes a while, and salt water in place of the fixer does it too, only slowly. So nobody needs luck with bottles of chemicals that went bad 18 years ago.
+  - Old film comes out grainy and foggy, some rolls are ruined, and that is fine.
+  - Every place that got a clue on a photo has to exist in the game. So first the town has to look right, then the pictures are taken in it: the clean version of every thing shows it before 2019 ([MY_GAMES.md](MY_GAMES.md), "Clean and worn, both kept").
 - Yes (Dec 31, 9:26 AM): only so many shots on a roll. A picture of a deer trail, a locked door or a trader's face goes on a wall at home, and that wall is your clue board. The prints are faded and grainy.
 - Already there: the phone takes photos and keeps them. A frame for the wall is in [IDEAS.md](IDEAS.md).
 
