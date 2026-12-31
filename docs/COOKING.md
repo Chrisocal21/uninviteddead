@@ -66,6 +66,7 @@ Sources: [pindrop.gg](https://pindrop.gg/icarus/guides/best-food), [eip.gg](http
   - The smoke says the same thing from further away: white, then gray, then dark.
   - Every kind of food has its own time, and a big piece takes longer than a small one.
   - Just right gives you more than being full. Burnt gives hardly anything.
+  - **Nothing ever catches fire.** Food left far too long only smokes, dark and thick (Chris).
 - **On an open fire it burns if you walk away. On a stove it stays warm** (Chris, Dec 30, 2026, 10:46 PM).
 
 What that changes in the game of today: the bar that says "Done. Take it off" is no longer needed. Claude's suggestion: off as it comes, and a switch in Settings for whoever wants it.
