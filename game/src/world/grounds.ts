@@ -8,7 +8,7 @@ import type { Solid } from '../gun/cast';
 import { town } from './age';
 import type { Crew } from './facade';
 import { OFF, PAINTS, shapeOf, type Mark } from './marks';
-import { SCHOOL, SCHOOL_ROUND, fieldFits, fieldGround, fieldSolids, schoolFits, schoolFloor, schoolGround, schoolSolids } from './school';
+import { PAINT_, SCHOOL, SCHOOL_ROUND, fieldFits, fieldGround, fieldSolids, schoolFits, schoolFloor, schoolGround, schoolSolids } from './school';
 import { raiseField, raiseSchool } from './schoolView';
 import { WAY_IN, busFloor, spotOf, zoneGround, zoneOf, zoneSolids, type Part } from './zone';
 import { raiseZone } from './zoneView';
@@ -29,6 +29,11 @@ export const into = (p: Place, x: number, z: number): Pt => { const dx = x - p.x
 function under(at: Land): Mark[] {
   if (town.age <= 0) return []; const x = SCHOOL.b - OFF, z = SCHOOL.z0 + 1.35, w = 3, h = w / shapeOf('wall2'), ww = 2.3, wh = ww / shapeOf('w_field'), y = Math.max(at(x - 1, z - 1.5), at(x - 1, z + 1.5)) + 0.75, on = { on: 'wall' as const, paint: [...PAINTS.orange] as Mark['paint'], x, z, ux: 0, uz: 1, age: town.age };
   return [{ ...on, pic: 'wall2', y: y + wh + h / 2, w, h, turn: 0.03 }, { ...on, pic: 'w_field', y: y + wh / 2, z: z + 0.15, w: ww, h: wh, turn: -0.03 }];
+}
+/** The crosswalk and the line down the middle of the road that runs under it. No other line may be painted there (`Road.paint` 0). */
+function lines(at: Land): Mark[] {
+  const { cross, line } = PAINT_, flat = (x: number, z: number, w: number, h: number, paint: Mark['paint']): Mark => ({ pic: 'bar', on: 'street', x, y: at(x, z), z, ux: 0, uz: 1, w, h, turn: 0, age: town.age, paint });
+  return [...cross.at.map((x) => flat(x, cross.z, cross.wide, cross.long, [0.8, 0.79, 0.74])), ...Array.from({ length: Math.floor((line.to - line.from) / line.every) }, (_, i) => flat(line.x, line.from + (i + 0.5) * line.every, line.wide, line.long, [0.75, 0.46, 0.07]))];
 }
 /** Papers on the two boards behind the gate, and on the fence beside it, where people stood in line. */
 function pinned(parts: readonly Part[], at: Land): Mark[] {
@@ -52,7 +57,7 @@ export function placed(piece: 'school' | 'field', p: Place, busy: readonly Pt[][
     bare: (school ? schoolGround() : [...(fits ? fieldGround() : []), ...zoneGround(parts)]).map(wide),
     solids: (at) => { const land = own(at); if (school) { const s = schoolSolids(land); return { solids: turn(s.solids), mesh: turn(s.mesh), hard: [] }; } const z = zoneSolids(parts, land); return { solids: turn([...(fits ? fieldSolids(land) : []), ...z.solids]), mesh: turn(z.mesh), hard: turn(z.hard) }; },
     floor: (at) => { const f = school ? schoolFloor(own(at)) : busFloor(parts, own(at)); return (x, z, feet) => { const q = into(p, x, z); return f(q.x, q.z, feet); }; },
-    marks: (at) => (school ? under(own(at)) : pinned(parts, own(at))).map((m) => { const w = outOf(p, m.x, m.z), c = Math.cos(p.yaw), s = Math.sin(p.yaw); return { ...m, x: w.x, z: w.z, ux: m.ux * c + m.uz * s, uz: m.uz * c - m.ux * s }; }),
+    marks: (at) => (school ? [...lines(own(at)), ...under(own(at))] : pinned(parts, own(at))).map((m) => { const w = outOf(p, m.x, m.z), c = Math.cos(p.yaw), s = Math.sin(p.yaw); return { ...m, x: w.x, z: w.z, ux: m.ux * c + m.uz * s, uz: m.uz * c - m.ux * s }; }),
   };
 }
 /** A big piece of its own, and where it stands. */

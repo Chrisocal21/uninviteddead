@@ -213,4 +213,6 @@ y = 1348
 for i, (name, make) in enumerate(NOTES): put_paper(name, i % 8 * 256, y + i // 8 * 338, *make())
 
 img = Image.fromarray((np.clip(sheet, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA'); out = GAME / 'public/assets/buildings/marks.webp'
+# a plain bar of paint, for lines on a road: a piece out of the thick shaft of an arrow, where nothing but white is
+where['bar'] = [0.33105, 0.75977, 0.34277, 0.77148]
 img.save(out, quality=82, alpha_quality=88, method=6, exact=True); json.dump(where, open(GAME / 'src/world/marks.json', 'w', newline='\n'), separators=(',', ':')); print(len(where), 'marks,', out.stat().st_size // 1024, 'KB')

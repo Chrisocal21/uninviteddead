@@ -7,11 +7,12 @@ import type { Bare } from '../land/index';
 import { sdPolygon } from '../land/valley/geom';
 import type { Pt } from '../land/valley/types';
 import type { Solid } from '../gun/cast';
+import { blocksOf, ledgeSolids, type Block, type Ledge } from './ledge';
 
 /** Where it really stands, in the meters of the map (x east, z south). */
 export const SCHOOL_AT = { x: -937, z: 892, yaw: 0 };
 /** The long house: from `west` to `east`, its back (`z0`) to the north, its front (`z1`) to the south. East of `notch` it is only half as deep (to `half`): the gym stands there. */
-export const SCHOOL = { west: -72, east: 47, z0: -10.6, z1: 10, notch: 27.5, half: 1, /** Over its floor: the eaves, and the ridge of the roof. */ eaves: 3.5, ridge: 7.1, /** The part over the road: from here to here, standing out by `out` at the back and higher there. */ a: -10, b: 8, out: 0.5, top: 4.25, /** The middle of the posts on both sides of the road. */ posts: [-6.4, 4.4], /** Under its floor: the ceiling over the road, the lowest beam at the back, and at the front. */ ceil: 0.35, back: 0.45, front: 1.3 } as const;
+export const SCHOOL = { west: -72, east: 47, z0: -9.6, z1: 10, notch: 27.5, half: 1, /** Over its floor: the eaves, and the ridge of the roof. */ eaves: 4.15, ridge: 8.05, /** The part over the road: from here to here, standing out by `out` at the back and higher there. */ a: -10, b: 8, out: 1.5, top: 4.63, /** The middle of the posts on both sides of the road. */ posts: [-6.4, 4.4], /** Under its floor: the ceiling over the road, the lowest beam at the back, and at the front. */ ceil: 0.67, back: 0.77, front: 1.62 } as const;
 /** Something this high gets through under it (m): a loot truck with a man on its bed is under 3.4. */
 export const CLEAR = 4.2;
 /** Where the posts stand along the road, and how thick those of a row are. */
@@ -22,18 +23,32 @@ type Land = (x: number, z: number) => number;
 /** How high the floor is: a step over the terrace, and never too low over the road. */
 export function floorOf(groundAt: Land): number {
   let road = -Infinity; for (let v = z0 - 1; v <= z1 + 1; v += 0.5) for (let u = posts[0]; u <= posts[1]; u += 0.6) road = Math.max(road, groundAt(u, v));
-  const on = [[-55, 14], [-35, 14], [-20, 14], [18, 13], [-40, -12.5], [22, -12.5]].map(([x, z]) => groundAt(x, z)).sort((p, q) => p - q); return Math.max((on[2] + on[3]) / 2 + 0.7, road + CLEAR + front);
+  const on = [[-55, 14], [-35, 14], [-20, 14], [18, 13], [-40, -12.5], [22, -12.5]].map(([x, z]) => groundAt(x, z)).sort((p, q) => p - q); return Math.max((on[2] + on[3]) / 2 + 1.02, road + CLEAR + front);
 }
 /** The two wings on the terrace, and the part over the road. */
 export const WINGS: readonly Pt[][] = [box(west, a, z0, z1), box(b, notch, z0, z1), box(notch, east, z0, half)], OVER = box(a, b, z0 - out, z1);
 /** The porch with its gable, in the middle of the west wing's front. */
-export const PORCH = { x: -25, half: 2.9, out: 3.1, pier: 0.95 };
+export const PORCH = { x: -27.5, half: 2.96, out: 3.1, pier: 0.83, /** Its floor, under the floor of the school, and the steps in front of it. */ y: -0.08, rise: 0.17, run: 0.34, steps: 5 };
 /** All of it, for whoever must keep off. */
 export const SCHOOL_ROUND = box(west, east, z0 - out, z1 + PORCH.out);
+/** How high the porch and its steps are at a spot, over the floor, or null beside them. */
+export function porchAt(x: number, z: number): number | null { const d = z - z1 - PORCH.out; if (z < z1 || Math.abs(x - PORCH.x) > (d > 0 ? PORCH.half - 0.2 : PORCH.half) || d > PORCH.steps * PORCH.run) return null; return PORCH.y - (d > 0 ? Math.ceil(d / PORCH.run) * PORCH.rise : 0); }
 /** The stairs under it, up along both walls to a door: from `z0` at the foot to `z1` at the landing, which runs on to `end`. Beyond that the walls are thick, and round toward the road. `y`: the landing, under the floor. */
-export const STAIRS = { z0: 8.3, z1: 2, end: -1.2, wide: 1.55, y: -2.75, steps: 22, tower: -7.6, deep: 2.7 };
-/** Walls of big blocks along the sidewalk, east of the road, against the terrace: where they stand, from the house to `z`, and how high over the floor at most. */
-export const HOLD = { x: 6.35, thick: 0.45, runs: [{ from: z0 - out, to: -31 }, { from: z1, to: 55 }] } as const;
+export const STAIRS = { z0: 8.3, z1: 2.1, end: 0.9, wide: 1.55, y: -3, steps: 22, tower: -2.75, deep: 2.7 };
+/** The lawn round it, which somebody mows (`Layout.clear`: short grass, and no tree comes up by itself). */
+export const SCHOOL_LAWN: readonly Pt[][] = [box(west - 3, -4, z1, 60), box(west - 3, east + 4, z0 - 8, z0), box(7, east + 4, half, 57)];
+/** Walls of big blocks along the sidewalk, east of the road, against the terrace: where they stand, from the house to `z`. Since about 2012 there is one north of the house as well (`{ from: z0 - out, to: -31 }`), where the rock was: we show the rock, which is what everybody knows the place by. */
+export const HOLD = { x: 6.35, thick: 0.45, runs: [{ from: z1, to: 55 }] } as const;
+/** The rock on both sides of the road north of the house, measured in a photo of 2008: it comes right up to the walls. */
+export const LEDGES: readonly Ledge[] = [
+  [[13.5, -41.5, -10, 1], [9, -40, -8.8, 0.9], [6.3, -37.6, -7.2, 0.75], [5.8, -34.4, -6.2, 0.62], [5.7, -31.5, -5.7, 0.6], [5.6, -28, -4.6, 0.62], [5.6, -24, -3.9, 0.68], [5.6, -20, -3.2, 0.75], [5.7, -15.5, -2.1, 0.85], [6, -12.8, -1.5, 0.95], [6.5, -11, -1.1, 1]],
+  [[-7.2, -11.2, -1.6, 1], [-6.8, -12.7, -1.7, 0.95], [-6.4, -15, -1.9, 0.85], [-6.3, -18, -2.2, 0.8], [-6.3, -21.5, -2.6, 0.8], [-6.7, -24.5, -3.3, 0.8], [-8.2, -27.3, -4.4, 0.8], [-10.4, -29.4, -5.6, 0.8], [-13, -31, -7, 0.9], [-17, -32.6, -8.3, 1]],
+].map((l) => l.map(([x, z, top_, lean]) => ({ x, z, top: top_, lean })));
+export const rocksOf = (groundAt: Land, floor: number): Block[] => LEDGES.flatMap((l) => blocksOf(l, groundAt, floor));
+/** What is painted on the road there: one crosswalk at the foot of the rock, its bars in pairs beside the tracks of the wheels, and a broken yellow line down the middle. `long`: along the road. */
+export const PAINT_ = { cross: { z: -32.15, long: 2.05, wide: 0.27, at: [2.32, 1.3, 0.79, -0.27, -0.8, -1.86, -2.39, -3.36] }, line: { x: -0.05, wide: 0.115, long: 3.05, every: 7.4, from: -100, to: 92 } } as const;
+/** The big firs and cedars that stand on it, by the photos (`Layout.planted`). */
+export const SCHOOL_TREES: readonly { x: number; z: number; size: number }[] = [[13.4, -24, 1.15], [14.8, -28.5, 1.25], [12.8, -33, 1.1], [18, -31, 1.2], [19.5, -24.5, 1.1], [16, -38, 1.15], [-19, -27, 1.1], [-17.5, -34, 1.2], [-22, -31, 1.15], [-15.5, -41, 1.1], [-24, -23, 1]].map(([x, z, size]) => ({ x, z, size }));
 const lowest = (groundAt: Land) => (points: readonly Pt[]) => Math.min(...points.map((p) => groundAt(p.x, p.z))) - 1;
 /** The top of such a wall at `z`: as high as the land behind it, evened out, and a hand over it. */
 export const holdTop = (groundAt: Land, floor: number, z: number) => { let s = 0; for (let k = -3; k <= 3; k++) s += Math.max(groundAt(HOLD.x + 4.4, z + k), groundAt(HOLD.x + 2.6, z + k)); return Math.min(floor - 0.55, s / 7 + 0.25); };
@@ -63,13 +78,14 @@ export function schoolSolids(groundAt: Land): { solids: Solid[]; mesh: Solid[] }
     { const [p, q] = span(inner, inner - s * 0.12), n = 5, d = (STAIRS.z0 - 0.6 - STAIRS.end) / n; for (let i = 0; i < n; i++) { const from = STAIRS.end + i * d, points = box(p, q, from, from + d); put(points, floor + (stairAt(foot, s, wall - s * 0.5, from) ?? 0) + 0.95); } }
   }
   for (const h of holds(groundAt, floor)) { solids.push({ points: box(HOLD.x, HOLD.x + HOLD.thick, h.z0, h.z1), y0: h.y0, y1: Math.max(h.a, h.b) }); mesh.push({ points: box(HOLD.x + 0.1, HOLD.x + 0.22, h.z0, h.z1), y0: Math.min(h.a, h.b), y1: Math.max(h.a, h.b) + 1.5 }); }
+  solids.push(...ledgeSolids(rocksOf(groundAt, floor)));
   for (const s of [-1, 1]) { const x = PORCH.x + s * (PORCH.half - PORCH.pier / 2), z = z1 + PORCH.out - PORCH.pier / 2; put(box(x - PORCH.pier / 2, x + PORCH.pier / 2, z - PORCH.pier / 2, z + PORCH.pier / 2), floor + eaves); }
   return { solids, mesh };
 }
 /** How high its own floors are, for feet this high: the stairs and their landings, and the step in front of the door. */
 export function schoolFloor(groundAt: Land): (x: number, z: number, feet: number) => number {
   const floor = floorOf(groundAt), foot = ([-1, 1] as const).map((s) => footOf(groundAt, floor, s)); return (x, z, feet) => {
-    if (Math.abs(x - PORCH.x) < PORCH.half && z > z1 && z < z1 + PORCH.out + 0.9) { const y = floor - 0.08 - (z > z1 + PORCH.out + 0.45 ? 0.36 : z > z1 + PORCH.out ? 0.18 : 0); return feet > y - 0.45 ? y : -Infinity; }
+    { const h = porchAt(x, z); if (h !== null) return feet > floor + h - 0.45 ? floor + h : -Infinity; }
     for (const [i, s] of ([-1, 1] as const).entries()) { const h = stairAt(foot[i], s, x, z); if (h !== null) return feet > floor + h - 0.6 ? floor + h : -Infinity; }
     return -Infinity;
   };
@@ -117,7 +133,7 @@ export const schoolGround = (): Bare[] => [
   under(OVER), under(box(PORCH.x - PORCH.half, PORCH.x + PORCH.half, z1, z1 + PORCH.out + 1)),
   { ...round(SCHOOL_ROUND, 6), inside: (x, z) => sdPolygon({ x, z }, SCHOOL_ROUND) < 5, grass: true },
   // the banks of the cut are rock, and the walls of blocks hold the rest
-  { x0: -21, x1: 9, z0: -34, z1: 58, inside: (x, z) => x < 9 && x > -21 + Math.max(0, z - 30) * 0.3, grass: true },
+  { x0: -21, x1: 11.5, z0: -39, z1: 58, inside: (x, z) => x < (z < 0 ? 11.5 : 9) && x > (z < 0 ? -14 : -21 + Math.max(0, z - 30) * 0.3), grass: true },
 ];
 /** Nothing that somebody built or left in an old save may end up inside: then it is not there for them. */
 export const schoolFits = (stood: readonly Pt[]) => stood.every((p) => sdPolygon(p, SCHOOL_ROUND) > 1.5), fieldFits = (stood: readonly Pt[]) => stood.every((p) => sdPolygon(p, UNDER_STAND) > 1);

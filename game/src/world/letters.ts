@@ -12,16 +12,16 @@ const SHAPES: Record<string, [wide: number, strokes: Stroke[]]> = {
 };
 const GAP = 0.3, SPACE = 0.62;
 /** How long a line of them is, 1 high. */
-export const longOf = (text: string) => [...text].reduce((s, l) => s + (l === ' ' ? SPACE : (SHAPES[l]?.[0] ?? 0) + GAP), -GAP);
-/** A line of letters on a wall that faces +z, its middle at `x`, its foot at `y`, `high` tall. `bold`: how thick a stroke is, as a part of that. `lost`: which of them fell off. */
-export function letters(k: Kit, text: string, x: number, y: number, high: number, z: number, l: Look, bold = 0.14, lost?: (nth: number) => boolean) {
-  let at = x - (longOf(text) * high) / 2; const t = (bold * high) / 2;
+export const longOf = (text: string, gap = GAP) => [...text].reduce((s, l) => s + (l === ' ' ? SPACE + gap - GAP : (SHAPES[l]?.[0] ?? 0) + gap), -gap);
+/** A line of letters on a wall that faces +z, its middle at `x`, its foot at `y`, `high` tall. `bold`: how thick a stroke is, as a part of that. `lost`: which of them fell off. `gap`: between two of them, for one that is 1 high. */
+export function letters(k: Kit, text: string, x: number, y: number, high: number, z: number, l: Look, bold = 0.14, lost?: (nth: number) => boolean, gap = GAP) {
+  let at = x - (longOf(text, gap) * high) / 2; const t = (bold * high) / 2;
   for (const [nth, c] of [...text].entries()) {
-    if (c === ' ') { at += SPACE * high; continue; } const s = SHAPES[c]; if (!s) continue;
+    if (c === ' ') { at += (SPACE + gap - GAP) * high; continue; } const s = SHAPES[c]; if (!s) continue;
     if (!lost?.(nth)) for (const line of s[1]) for (let i = 1; i < line.length; i++) {
       const [ax, ay] = line[i - 1], [bx, by] = line[i], d = Math.hypot(bx - ax, by - ay) || 1, ux = ((bx - ax) / d) * t, uy = ((by - ay) / d) * t, e = 0.55, p = at + ax * high - ux * e, q = y + ay * high - uy * e, r = at + bx * high + ux * e, v = y + by * high + uy * e;
       k.face([[p + uy, q - ux, z], [r + uy, v - ux, z], [r - uy, v + ux, z], [p - uy, q + ux, z]], l);
     }
-    at += (s[0] + GAP) * high;
+    at += (s[0] + gap) * high;
   }
 }
