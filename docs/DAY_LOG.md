@@ -6,14 +6,14 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 30, 2026, 5:27 PM
+**Last update:** Dec 30, 2026, 6:01 PM
 
 - **Step:** Two players, tonight
-- **Doing:** Two copies of the game see each other on one computer. Checking walking, shots, leaving and coming back.
-- **Next:** Playing alone exactly as before, all tests, then the live site. After that the relay, so it works between two devices.
-- **The live game:** Steps 8 to 12 of the day are live. Two players is not live yet, it is on its own branch.
-- **Stuck or broken:** Nothing
-- **Waiting on Chris:** Maybe a Cloudflare login for the relay. I say so when it is time.
+- **Doing:** The relay is up. Two copies of the finished game played over it. Waiting for a second device.
+- **Next:** Two real devices with a room code of Chris's own.
+- **The live game:** The pretend player and two windows on one computer (pause menu, Mods). The relay part waits for the live site.
+- **Stuck or broken:** The live site takes no new version for now: the free plan allows about 100 a day and today used them up.
+- **Waiting on Chris:** A yes or no from Chris on where the game may stand meanwhile.
 
 ## Newest pictures
 
@@ -50,6 +50,7 @@ What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
 
 **Dec 30, 2026**
 
+- **6:01 PM** The relay for two players is up. Tried over it: walking, shots, a dropped line, a third person, the host leaving. Fixed on the way: a short break in the Wi-Fi would have locked you out, and two who came in at the same moment stood inside each other.
 - **5:27 PM** Two players see each other for the first time: two copies side by side, Nora on one screen and Wes on the other, on Main Street. The pretend player works too.
 - **4:37 PM** **That was the day.** Everything that works is on the main version and live. What is half done is on its own branch, with a line in the tracker on what is missing. One last speed run with everything in it: 86 fps on Main Street and 61 in the Deep Woods, on Medium on the strong chip, the same as before the wild food came in.
 - **4:33 PM** **Two small faults in the truck are fixed:** the needles on the dash move (speed, revs and how warm the engine is), and the road no longer shows through by your feet. The chat's wild food, recipe books and phone map came onto the main version at the same time. All 1,113 tests pass with everything together, and the live site was played once more: start, phone map, cooking and the truck, no errors. The start runs at 72 fps on Medium.
