@@ -5,9 +5,9 @@ import { pierced, type Hole } from '../world/inside';
 import { town } from '../world/age';
 import { Kit, type Look } from '../world/kit';
 import { boarded, paneled } from '../world/doorsView';
-import { clearGlass, createLeaves, dusted } from '../world/leaves';
+import { DARKNESS, clearGlass, createLeaves, dusted } from '../world/leaves';
 import { blown } from '../world/broken';
-import { blownIn, dice, rag, splinters, teeth } from '../world/shards';
+import { blownIn, dice, rag, snapped, splinters, teeth } from '../world/shards';
 import type { Pt } from '../land/valley/types';
 import { CELL, DECK, LOW, POST, RAIL, STOREY, THICK, at, corners, eaveOf, edges, filed, into, isDeck, isLow, isPane, isRoof, isWall, pitch, roofOn, wallOn, type Kind, type Land, type Piece } from './pieces';
 import { BEAMS, COVERS, FLOORS, LININGS, PLASTER, WALLS, beamLook, look, wallLook } from './skins';
@@ -136,13 +136,14 @@ function upright({ shell, trim, glass }: Out, p: Piece, by: Piece[], heightAt: L
   if (isPane(p.kind)) {
     trim.slab(a - 0.1, a, h.y0 - 0.1, h.y1 + 0.1, 0, 0.06, t).slab(b, b + 0.1, h.y0 - 0.1, h.y1 + 0.1, 0, 0.06, t).slab(a - 0.1, b + 0.1, h.y1, h.y1 + (lintel === t ? 0.1 : 0.16), 0, lintel === t ? 0.062 : 0.045, lintel).slab(a - 0.14, b + 0.14, h.y0 - 0.1, h.y0, 0, 0.12, lintel);
     const bars = p.kind === 'wide' ? [-(b - a) / 6, (b - a) / 6] : [0], mid = p.kind === 'wide' ? h.y1 - 0.42 : (h.y0 + h.y1) / 2;
-    for (const x of bars) trim.box(x, h.y0, -0.09, 0.05, h.y1 - h.y0, 0.05, t); trim.box(0, mid - 0.025, -0.09, b - a, 0.05, 0.045, t);
+    if (p.gone && p.lost) { const rnd = dice(p.x, p.z, 'bars'); for (const x of bars) for (const [y0, y1] of [[h.y0, mid], [mid, h.y1]]) snapped(trim, { x0: x - 0.025, x1: x + 0.025, y0, y1, z0: -0.115, z1: -0.065 }, t, rnd); snapped(trim, { x0: a, x1: b, y0: mid - 0.025, y1: mid + 0.025, z0: -0.1125, z1: -0.0675 }, t, rnd); } // the years took its glass, and its bars went with it
+    else { for (const x of bars) trim.box(x, h.y0, -0.09, 0.05, h.y1 - h.y0, 0.05, t); trim.box(0, mid - 0.025, -0.09, b - a, 0.05, 0.045, t); }
     if (!plain && !p.town) for (const [x0, x1, y0, y1] of [[a, a + 0.045, h.y0, h.y1], [b - 0.045, b, h.y0, h.y1], [a, b, h.y1 - 0.045, h.y1], [a, b, h.y0, h.y0 + 0.055]]) slabs(trim, x0, x1, y0, y1, -0.115, -0.065, t); // the sash
     for (const [x0, x1, y0, y1] of [[a - 0.08, a, h.y0, h.y1 + 0.08], [b, b + 0.08, h.y0, h.y1 + 0.08], [a, b, h.y1, h.y1 + 0.08], [a - 0.08, b + 0.08, h.y0 - 0.06, h.y0]]) slabs(trim, x0, x1, y0, y1, -THICK - 0.02, -THICK + 0.01, t); // round it in the room
     if (!p.gone) glass.face([[a, h.y0, -0.09], [b, h.y0, -0.09], [b, h.y1, -0.09], [a, h.y1, -0.09]], TRIM);
     else if (!plain) { // what is left of it, and what the wind did
-      const o: Hole = { from: a, to: b, y0: h.y0, y1: h.y1 }, rnd = dice(p.x, p.z, `shards ${Math.round(p.y)}`); for (const t of teeth(o, rnd)) glass.face(t.map(([x, y]): V => [x, y, -0.09]), TRIM, undefined, [0, 0, 1]);
-      within(false); splinters(trim, o, (x, z) => { const q = trim.spot(x, 0, z); return heightAt(q.x, q.z) - q.y; }, rnd, 14); if (p.lost && blown(p.x, p.z)) rag(trim, o, -0.09, rnd); within(true); splinters(trim, o, () => 0, rnd, 8, -1); if (p.lost) blownIn(trim, o, rnd); within(indoors);
+      const o: Hole = { from: a, to: b, y0: h.y0, y1: h.y1 }, rnd = dice(p.x, p.z, `shards ${Math.round(p.y)}`); glass.face([[a, h.y0, -0.15], [b, h.y0, -0.15], [b, h.y1, -0.15], [a, h.y1, -0.15]], DARKNESS); for (const t of teeth(o, rnd)) glass.face(t.map(([x, y]): V => [x, y, -0.09]), TRIM, undefined, [0, 0, 1]);
+      within(false); splinters(trim, o, (x, z) => { const q = trim.spot(x, 0, z); return heightAt(q.x, q.z) - q.y; }, rnd, 14); if (p.lost && blown(p.x, p.z)) rag(trim, o, -0.09, rnd, 0.12); within(true); splinters(trim, o, () => 0, rnd, 8, -1); if (p.lost) blownIn(trim, o, rnd); within(indoors);
     }
   } else {
     for (const [v0, v1] of [[0, 0.07], [-THICK - 0.03, -THICK]]) for (const [x0, x1, y0, y1] of [[a - 0.12, a, 0, h.y1 + 0.12], [b, b + 0.12, 0, h.y1 + 0.12], [a, b, h.y1, h.y1 + 0.12]]) slabs(trim, x0, x1, y0, y1, v0, v1, t);

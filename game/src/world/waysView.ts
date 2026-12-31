@@ -3,7 +3,7 @@ import { BufferAttribute, Group, Mesh, type Material, type Object3D, type Perspe
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { sleeved } from '../car/wiresModel';
 import { HAND_FIST, HAND_FLAT, mirrored } from '../gun/hand';
-import { clearGlass, dusted } from './leaves';
+import { DARKNESS, clearGlass, dusted } from './leaves';
 import { stepOf } from '../life/boards';
 import { nailUp } from './boardsView';
 import { blown } from './broken';
@@ -15,7 +15,7 @@ import { blownIn, dice, rag, splinters, teeth } from './shards';
 import type { Way } from './ways';
 
 /** How far off they are drawn (m). */
-const DRAWN = 90, /** Blows of the hammer to a job. */ BLOWS = 4, /** Where the glass is, from the face of the wall. */ GLASS = -0.09;
+const DRAWN = 90, /** Blows of the hammer to a job. */ BLOWS = 4, /** Where the glass is, from the face of the wall, and the dark behind an empty one. */ GLASS = -0.09, DARK = -0.15;
 /** A mesh made once, with stretches of it that come and go. */
 function stretches(kit: Kit, dusty: boolean, material: Material) {
   const g = dusty ? dusted(kit.geometry()) : kit.geometry(), live = g.index as BufferAttribute, all = live.array.slice(), m = new Mesh(g, material); m.receiveShadow = !dusty; if (dusty) m.renderOrder = 2;
@@ -31,13 +31,14 @@ export async function createWays(all: Way[], material: Material, groundAt: (x: n
     const g = new Group(), p = along(w.side, (w.hole.from + w.hole.to) / 2); g.position.set(w.side.a.x, w.s.floor, w.side.a.z); g.rotation.y = yawOf(w.side); object.add(g);
     if (w.door) return { w, g, glass: null, at: p, boards: null as Mesh | null, n: -1, jolt: 0 };
     const { from, to, y0, y1 } = w.hole, rnd = dice(p.x, p.z, 'shards'); for (const k of [panes, bits]) k.at(w.side.a.x, w.s.floor, w.side.a.z, yawOf(w.side));
-    const whole = part(panes, () => panes.face([[from, y0, GLASS], [to, y0, GLASS], [to, y1, GLASS], [from, y1, GLASS]], CLEAR)), rim = part(panes, () => { for (const t of teeth(w.hole, rnd)) panes.face(t.map(([x, y]): V => [x, y, GLASS]), CLEAR, undefined, [0, 0, 1]); });
+    const whole = part(panes, () => panes.face([[from, y0, GLASS], [to, y0, GLASS], [to, y1, GLASS], [from, y1, GLASS]], CLEAR)), rim = part(panes, () => { panes.face([[from, y0, DARK], [to, y0, DARK], [to, y1, DARK], [from, y1, DARK]], DARKNESS); for (const t of teeth(w.hole, rnd)) panes.face(t.map(([x, y]): V => [x, y, GLASS]), CLEAR, undefined, [0, 0, 1]); });
+    const bars = part(bits, () => w.hole.bars?.(bits, null)), stumps = part(bits, () => w.hole.bars?.(bits, dice(p.x, p.z, 'bars')));
     const lying = part(bits, () => { splinters(bits, w.hole, (x, z) => { const q = bits.spot(x, 0, z); return groundAt(q.x, q.z) - q.y; }, rnd, 16); bits.indoors = true; splinters(bits, w.hole, () => 0, rnd, 9, -1); if (old(w)) blownIn(bits, w.hole, rnd); bits.indoors = false; if (old(w) && blown(p.x, p.z)) rag(bits, w.hole, GLASS, rnd); });
-    return { w, g, glass: { whole, rim, lying, on: null as boolean | null }, at: p, boards: null as Mesh | null, n: -1, jolt: 0 };
+    return { w, g, glass: { whole, rim, lying, bars, stumps, on: null as boolean | null }, at: p, boards: null as Mesh | null, n: -1, jolt: 0 };
   });
   // one drawing for all the glass in town, and one for all that lies about
   const clear = stretches(panes, true, clearGlass()), broke = stretches(bits, false, material); clear.m.name = 'ways glass'; broke.m.name = 'ways bits'; object.add(clear.m, broke.m);
-  const glaze = (h: (typeof hung)[number]) => { if (!h.glass || h.glass.on === h.w.glass) return; const on = (h.glass.on = h.w.glass); clear.show(h.glass.whole, on); clear.show(h.glass.rim, !on); broke.show(h.glass.lying, !on); };
+  const glaze = (h: (typeof hung)[number]) => { if (!h.glass || h.glass.on === h.w.glass) return; const on = (h.glass.on = h.w.glass); clear.show(h.glass.whole, on); clear.show(h.glass.rim, !on); broke.show(h.glass.lying, !on); broke.show(h.glass.stumps, !on); broke.show(h.glass.bars, on); };
   hung.forEach(glaze);
   /** Again after one changed, or got older. */
   const show = (w?: Way) => {
