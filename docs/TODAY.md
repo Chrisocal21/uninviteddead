@@ -30,7 +30,7 @@ Each one is small, seen from the street, and finished before the next one starts
 | [x] | **2. Blackberries** over fences and up one wall of every fourth house | `wip/world-1` |
 | [ ] | **3. Leaves, branches and mud** in doorways, gutters and corners, and washed across the road in two or three places | `wip/world-1` |
 | [ ] | **4. Broken windows:** about every third, today it is 6 in 100. Splinters under them. What looks open is open, for you, for the dead and for noise, and can be boarded up | `wip/world-2` |
-| [ ] | **5. Nothing hangs straight any more:** a few poles lean, wires lie across a street, signs hang by one corner, gutters by one end | `wip/world-2` |
+| [x] | **5. Nothing hangs straight any more:** a few poles lean, wires lie across a street, signs hang by one corner, gutters by one end | `wip/world-2` |
 | [ ] | **6. The cars:** flat on their rims, rust through the doors, moss and leaves on top, a few hoods open. **Last in this lane:** the chat is still in `world/cars/` with the fire engine, so take it once `wip/fire-hall` is merged | `wip/world-2` |
 | [ ] | **7. Painted arrows** on walls and road, faded, all pointing to the school field, and **marks on the doors** of the houses that were searched back then | `wip/world-3` |
 | [x] | **8. Notices** on poles and doors, gone gray and half torn off: where to go, what to bring. And handmade ones: "Have you seen him?", with a face too faded to make out. Painted the way the shop signs are (`tools/assets/signs.py`, `world/pictures.ts`) | `wip/world-3` |
@@ -42,7 +42,7 @@ Each one is small, seen from the street, and finished before the next one starts
 | Branch | What |
 |---|---|
 | `wip/world-1` | **Young alders** where nobody mowed for 18 years: in yards, through a porch, through a car. Chris sees both versions before they go in for good |
-| `wip/world-2` | **Roofs that sag,** shingles gone, a hole here and there, a porch that came down. Then **one building in every street that is gone:** burned to its chimney, or fallen in. Then **the house that was never finished:** the bare frame, a mixer with hard concrete in it, lunch boxes on a beam |
+| `wip/world-2` | *(All of this is in since 1:46 PM: nine houses are gone, four burned, four fallen in, one never finished.)* **Roofs that sag,** shingles gone, a hole here and there, a porch that came down. Then **one building in every street that is gone:** burned to its chimney, or fallen in. Then **the house that was never finished:** the bare frame, a mixer with hard concrete in it, lunch boxes on a beam |
 | `wip/world-3` | **The school over the road, and the football field with its track and stands.** Real pictures first (Wikimedia Commons, license on the file's own page). Then the evacuation zone on it: tents, a fence, tables with lists, a **school bus** with its door open, and **the helicopter that never left** |
 | Whoever is free | **The auto shop on Main Street, abandoned and picked over** (Chris, 11:32 AM: nobody lives there, the truck is yours to get). Shelves swept clean, drawers pulled out, a car somebody gave up on halfway, things that still have to be fixed. The lift itself waits on `wip/truck-find`, leave its spot in the room free |
 | Whoever is free | **Five houses, each with its own ending:** two where they died there, two where they ran, one where the last one swept the floor, locked up and left a note. A table for four with one clean plate, beds pushed together by the stove, mail behind the door. What you find fits how they left |

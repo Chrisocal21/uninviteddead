@@ -8,6 +8,13 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 31, 2026
 
+### Four houses, before and after
+
+![Four houses, before and after. One burned down to its chimney, one fell in, one was never finished, and one lost its porch. The green stands higher around all of them](2026-12-31/1346-houses-gone-before-after.jpg)
+
+Four houses, before and after. One burned down to its chimney, one fell in, one was never finished, and one lost its porch. The green stands higher around all of them  
+*1:46 PM, step Win 5 and the big pieces, Show off. File: `docs/pictures/2026-12-31/1346-houses-gone-before-after.jpg`*
+
 ### The line of cars out of town
 
 ![The highway out of town, before and after. Seventeen cars bumper to bumper, all pointing the same way. Your truck still gets past on the left](2026-12-31/1309-line-of-cars-before-after.jpg)
