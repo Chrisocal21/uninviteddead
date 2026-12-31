@@ -221,6 +221,28 @@ How it could work, suggested by Claude:
 
 **Chris:** "I want it to not feel so deserted. I want it to feel like a place that people lived, people fled, and over time, one by one, people just died, and they had to leave. Maybe family members died and they decided that they would head to refuge." "I just want the place to feel abandoned and not deserted." And: evacuation zones, above all at the ball fields, helicopters that were left behind, run-down buildings, places that were under construction.
 
+### Eighteen years on it (Chris, 11:28 AM: the one thing that needs to change)
+
+**Chris:** "This map right now literally looks like it's a perfectly drawn map of a town." It would look good in other games too. "The only thing I'm seeing that needs to be changed is it needs to feel abandoned. It needs to feel that there's been 18 years of left stuff, wear and tear on things, rust on cars, big stuff like that. That's going to make the map feel lived in." He had felt it for a while and did not have the words until today.
+
+**What it is, looked at in our own pictures (11:31 AM, Claude): the dirt is painted on, but nothing is bent, broken, fallen or overgrown.** The walls have streaks and moss, the road has cracks. But every roof is straight, every wire hangs tight, every sign is level, the lawns look mowed, the sidewalks are clean, and only about 6 windows in 100 are broken. So the eye says: somebody still looks after this town.
+
+**The test for everything: grown over, bent, fallen, broken.** Of the four, at least one on every building and two in every picture.
+
+| What | After 18 years |
+|---|---|
+| **Green** | Lawns are knee high. Grass and bushes in the cracks. Blackberries swallow fences and climb up a wall, that is what happens in this valley. Young alders stand in yards, through a porch, through a car |
+| **Roofs** | Some sag. Shingles are missing, here and there a hole with the sky in it. A porch came down on one side. Gutters hang by one end |
+| **Windows** | About every third one broken, with splinters under it, curtains that blew out, leaves on the floor behind it |
+| **Wires, poles, signs** | A few poles lean, some wires lie on the road. Signs hang by one corner, letters are missing |
+| **Cars** | Flat on their rims, sunk in, rust through the doors, moss along the windows, leaves on the hood. A few with open hoods, where somebody took the battery |
+| **Ground** | Mud and gravel washed over the road, branches, leaves in every corner. Sidewalk slabs lifted by roots |
+| **Whole buildings** | One in every street is gone: burned down to its chimney, or fallen in |
+
+- **What looks open is open.** A broken window is one you, the dead and the noise get through, and one you can board up. So this goes by the same rules as the windows of the houses, not only by paint.
+- **Some houses stay good,** so that looking for a home is a search and finding one feels like luck.
+- New trees: Chris sees both versions first, as always.
+
 **How to build that, suggested by Claude: every place shows one of four times.** You can tell which, and nobody explains it. When two of them lie on top of each other in one house, it gets good.
 
 | When | What you see |
@@ -235,7 +257,7 @@ How it could work, suggested by Claude:
 - **Loot follows it:** what is left in a house fits how they left.
 - **With respect:** a grave is never something to dig up or to loot. No dead children, never.
 - **The old station on the radio.** Yes: a wind-up radio or one in a car still gets one voice, an emergency message from 2019 in a loop. It names the real places, tells everybody to go to the field, and has not been true for 18 years. As text with crackle until there are voices.
-- **Where did they all go?** Every evacuation zone sent people on to a bigger one, down the river. So each one tells you the next town. Not settled, ask Chris. If yes, it goes into the private notes, because it touches the story.
+- **Where did they all go?** Every evacuation zone sent people on to a bigger one, down the river. So each one tells you the next town. **Yes (Chris, 11:25 AM):** "those probably show a sign of the route that people take to where they go. So that'll kind of be almost a side storyline within the game itself." What it leads to is in the private notes. People with work for you are in [PEOPLE_AND_PLACES.md](PEOPLE_AND_PLACES.md).
 - **Basket: February,** with the real Concrete. It starts with the football field, one unfinished house, the line of cars, and five houses, one of each kind first.
 - We have boards, fences, tents, crates, cars and notes. New are the helicopter, the frame of the unfinished house and the arrows. Everything in code.
 

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 11:23",
+  "updated": "2026-12-31 11:30",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -60,7 +60,13 @@
         [
           { "name": "Landmarks from the real town: the cement silos, the arch bridge, a church, the sheriff, and the school over the road", "state": "now" },
           { "name": "A ball field on Main Street, and the football field where everybody waited for help", "state": "next" },
-          { "name": "A helicopter that never left, a house that was never finished, and a line of cars that got nowhere", "state": "later" },
+          { "name": "18 years on everything: tall grass, blackberries over the fences, leaves in the doorways", "state": "next" },
+          { "name": "Broken windows, wires on the road, crooked signs, and cars rusted down to their rims", "state": "next" },
+          { "name": "Roofs that sag, and one building in every street that is gone", "state": "next" },
+          { "name": "Traces of the people: painted arrows, notices, suitcases on the road, marks on the doors", "state": "next" },
+          { "name": "A line of cars that got nowhere, and a school bus in it", "state": "next" },
+          { "name": "Houses that show who left last, and how", "state": "next" },
+          { "name": "A helicopter that never left, and a house that was never finished", "state": "next" },
           { "name": "One old station on the radio, still telling people where to go", "state": "later" },
           { "name": "Real highways, rivers and signs, so you find your way by them", "state": "next" },
           { "name": "A town where people held out for years: the first five houses", "state": "later" }
@@ -91,7 +97,8 @@
           { "name": "Reasons to go back: a key that fits a door you remember", "state": "later" },
           { "name": "Bikes: quiet, no gas, and they fit on the truck", "state": "later" },
           { "name": "A junkyard where you pull the part your truck needs", "state": "later" },
-          { "name": "An old square two-seat pickup", "state": "later" }
+          { "name": "An old square two-seat pickup", "state": "later" },
+          { "name": "A trader who loves old cars, and you bring them to the river for him", "state": "later" }
         ]
       ] },
       { "month": "2027-06", "picture": "trout", "name": "Grow it and catch it", "goal": "You eat what you planted, caught and picked.", "blocks": [
@@ -176,6 +183,8 @@
       { "name": "Other people", "why": "A town is worth the drive when something happens there.", "items": [
         { "name": "Traders in the towns, and no money: you trade what you make", "state": "later" },
         { "name": "Smoke in the distance, and the people you find under it", "state": "later" },
+        { "name": "Every trader has supply runs for you, and a story that ends", "state": "later" },
+        { "name": "The trail of the people who fled, from town to town", "state": "later" },
         { "name": "World events, whether you go there or not", "state": "later" },
         { "name": "Voices on the radio, and some of them lead somewhere", "state": "later" },
         { "name": "Split up, and talk over walkie-talkies", "state": "later" },
