@@ -113,3 +113,7 @@ Unless a row says otherwise: Chris's laptop, on the small graphics chip built in
 | Dec 30, 2026 | step 8 of Dec 30 | Strong chip, Medium graphics | WebGPU | Concrete, Deep Woods | 61.8 | 45.8 | 70% | 368 | good, no errors |
 | Dec 30, 2026 | step 8 of Dec 30 | Strong chip, Medium graphics | WebGL | Concrete, Main Street | 75.9 | 42.8 | 100% | 363 | good, no errors |
 | Dec 30, 2026 | step 8 of Dec 30 | Strong chip, Medium graphics | WebGL | Concrete, Deep Woods | 61.7 | 46.5 | 92% | 368 | good, no errors |
+| Dec 30, 2026 | step 8 of Dec 30 | Small chip, Medium graphics | WebGPU | Concrete, Main Street | 37.3 | 26.6 | 70% | 363 | good, no errors |
+| Dec 30, 2026 | step 8 of Dec 30 | Small chip, Medium graphics | WebGPU | Concrete, Deep Woods | 18.9 | 12.2 | 70% | 368 | good, no errors |
+| Dec 30, 2026 | step 8 of Dec 30 | Small chip, Medium graphics | WebGL | Concrete, Main Street | 46.5 | 31.3 | 70% | 359 | good, no errors |
+| Dec 30, 2026 | step 8 of Dec 30 | Small chip, Medium graphics | WebGL | Concrete, Deep Woods | 24.3 | 18.2 | 70% | 368 | good, no errors |

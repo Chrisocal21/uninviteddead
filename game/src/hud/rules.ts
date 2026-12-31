@@ -23,9 +23,9 @@ export const dose = (pack: Pack, health: number): ItemId | null => pack.remedy(M
 
 export type Slot = { what: HeldId | ItemId | null; name: string; /** How many, where it matters. */ n: number | null; on: boolean };
 /** What you call a gun: in its place on screen, on the Weapons tab and in the list of keys. */
-export const GUN_NAMES: Record<GunId, string> = { pistol: 'Pistol', shotgun: 'Sawed-off', pump: 'Pump shotgun' };
-/** The five places at the bottom: pistol, shotgun (the one its key brings up), blade, something to eat or drink, something for a wound. */
-export function hotbar(pack: Pack, s: { held: HeldId; /** Which of your shotguns. */ shotgun?: GunId; food: number; water: number; health: number; using: ItemId | null }): Slot[] {
+export const GUN_NAMES: Record<GunId, string> = { pistol: 'Pistol', shotgun: 'Sawed-off', pump: 'Pump shotgun', rifle: 'Hunting rifle' };
+/** The five places at the bottom: pistol, long gun (the one its key brings up), blade, something to eat or drink, something for a wound. */
+export function hotbar(pack: Pack, s: { held: HeldId; /** Which of your long guns. */ shotgun?: GunId; food: number; water: number; health: number; using: ItemId | null }): Slot[] {
   const blades = MELEE_IDS.filter((id) => pack.count(id) > 0), blade = isGun(s.held) ? blades[0] ?? null : s.held;
   const carried = (id: ItemId | null, on: boolean): Slot => ({ what: id, name: id ? ITEMS[id].name : '', n: id ? pack.count(id) : null, on });
   const busy = s.using, food = busy && eaten(busy) ? busy : snack(pack, s), medic = busy && !eaten(busy) ? busy : dose(pack, s.health);
@@ -53,7 +53,7 @@ export function task(pack: Pack, s: { health: number; food: number; water: numbe
   if (fort?.eve === 0 && s.hour >= 12) return { title: 'The horde comes tonight', more: fort.up < 4 ? 'Board up a house, or keep moving' : 'Get inside and shut the doors' };
   if (sleepy(s.hour) && s.house !== undefined && s.house !== null) return s.house ? { title: 'Get home', more: s.house } : { title: 'Get some sleep', more: 'Shut the doors, then find your bed' };
   if (sleepy(s.hour)) return pack.count('bedroll') ? { title: 'Find shelter', more: `Press ${key.make} to lay out your bedroll` } : { title: 'Find shelter', more: s.camp ? 'Get back to your bedroll' : 'Find a bed to sleep in' };
-  if (s.loaded + pack.count('rounds') + pack.count('shells') === 0) return { title: 'Find ammunition', more: 'Search the dead and the cars' };
+  if (s.loaded + pack.count('rounds') + pack.count('shells') + pack.count('riflerounds') === 0) return { title: 'Find ammunition', more: 'Search the dead and the cars' };
   return s.goal ?? null;
 }
 

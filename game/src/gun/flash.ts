@@ -3,7 +3,7 @@ import { softer } from '../player/torch';
 import type { GunId } from './rules';
 
 /** How bright, how long (s), half how wide (radians), how soft the edge, and how far it reaches (m). */
-export const FLASH = { pistol: 95, shotgun: 170, pump: 150, lasts: 0.08, wide: 1.15, soft: 1, far: 40, color: '#ffb869' };
+export const FLASH = { pistol: 95, shotgun: 170, pump: 150, rifle: 165, lasts: 0.08, wide: 1.15, soft: 1, far: 40, color: '#ffb869' };
 /** How much of it you see by day. */
 const BY_DAY = 0.08;
 export class Flash {

@@ -15,7 +15,7 @@ function modelOf(o: THREE.Object3D, id: MeleeId): THREE.Object3D | undefined { l
 const COAT: Partial<Record<ModId, [CoatId, Role[]]>> = { gunBlue: ['blue', ['steel']], steelWool: ['steel', ['steel']], rustWater: ['rust', ['steel']], greenPaint: ['green', ['steel', 'frame', 'wood']], whitePaint: ['white', ['steel', 'frame', 'wood']] };
 type Role = 'steel' | 'frame' | 'wood';
 /** What a piece of a gun is, by the name its material has in `tools/assets/guns.py`. Triggers, pins, the magazine and the shells stay as they are. */
-const PIECES: Record<string, Role> = { 'pistol slide': 'steel', 'pistol frame': 'frame', 'shotgun steel': 'steel', 'shotgun barrels': 'steel', 'shotgun wood': 'wood', 'pump steel': 'steel', 'pump barrel': 'steel', 'pump wood': 'wood' };
+const PIECES: Record<string, Role> = { 'pistol slide': 'steel', 'pistol frame': 'frame', 'shotgun steel': 'steel', 'shotgun barrels': 'steel', 'shotgun wood': 'wood', 'pump steel': 'steel', 'pump barrel': 'steel', 'pump wood': 'wood', 'rifle steel': 'steel', 'rifle barrel': 'steel', 'rifle wood': 'wood' };
 const role = (m: THREE.Material): Role | null => PIECES[m.name] ?? null;
 const laid = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 const coated = (g: THREE.BufferGeometry, m: THREE.Material) => { let e = laid.get(g); if (!e) laid.set(g, (e = even(g, m.userData.lay))); return e; };

@@ -1,6 +1,6 @@
-"""Makes the guns in your hands from nothing but numbers: game/public/assets/weapons/pistol.glb, shotgun.glb and pump.glb. All are our own designs.
+"""Makes the guns in your hands from nothing but numbers: game/public/assets/weapons/pistol.glb, shotgun.glb, pump.glb and rifle.glb. All are our own designs.
 
-    python tools/assets/guns.py [pistol|shotgun|pump] [--draft] [--blender <path>]
+    python tools/assets/guns.py [pistol|shotgun|pump|rifle] [--draft] [--blender <path>]
 
 Everything is in mm: x to the right, y up, -z towards the muzzle. The origin is the game's own for each gun, so sights, mounts and hands stay where
 they are. Every piece that moves is its own node, hung from the point it turns round. `solid.py` holds the tools.
@@ -387,6 +387,79 @@ def pump():
     ]
 
 
+# ======================================================================= the hunting rifle: a bolt, a slim barrel and one long piece of walnut
+# Its stock is the pump's behind the action, and as thick as the pump's fore-end where the left hand lies, so the hands hold it the same way.
+BORE_AT, END = 44, -618
+RIFLE_PIPE = [(-112, 15.0), (-140, 14.6), (-170, 12.6), (-215, 11.0), (-300, 10.0), (-420, 9.2), (-540, 8.6), (END, 8.4)]
+def rifle_barrel(p): x, y, z = xyz(p); r = np.hypot(x, y - BORE_AT); d = both(r - curve(-z, [(-a, b) for a, b in RIFLE_PIPE]), np.maximum(END - z, z + 90), 0.6); return cut(d, np.maximum(r - 4.2, z + 560), 0.3)
+def rifle_barrel_mesh(): return turned([(-560, 0.05), (-560, 4.1), (END + 0.4, 4.1), (END - 0.1, 4.7), (END, 7.2), (END + 0.9, 8.3)] + [(a, float(curve(np.array([-a], F), [(-c, b) for c, b in RIFLE_PIPE])[0])) for a in (-590, -540, -480, -420, -360, -300, -255, -215, -192, -170, -155, -140, -126, -112)] + [(-91, 15.0), (-90, 14.6), (-90, 0.05)], 36, BORE_AT)
+def rifle_barrel_carve(p):
+    x, y, z = xyz(p); return np.maximum(pits(p, 231, -0.10), 0.16 * ease(-x, 7, 8) * ease(y, 44, 45) * ease(0.24 - engraved('NORTHLINE', 2.8)(z + 206, y - 45.4), 0, 0.14))
+def rifle_barrel_look(p, n, wear, cav):
+    x, y, z = xyz(p); c, r, m = blued(p, 232, np.where(z > -118, 0, wear) + 0.35 * ease(-z, 616, 617.6), cav); hole = ease(4.4 - np.hypot(x, y - BORE_AT), 0, 0.4); return mix(c, line('#0a0908'), hole[:, None]), mix(r, 0.6, hole), mix(m, 0.4, hole)
+def rifle_sights(p):  # a bead on a ramp at the end, and a leaf with a notch in front of the action
+    x, y, z = xyz(p); d = thick(outline(z, y, [(-612.5, 50), (-612, 61.4, 1), (-604, 62.0, 2), (-572, 55.6, 9), (-556, 51.4)]), x, 2.7 + 0.8 * ease(-y, -60, -54), 0.6); d = join(d, ball(x, y, z, (0, 64.4, -608), 1.9), 0.2); d = both(d, 8.0 - np.hypot(x, y - BORE_AT), 0.1)
+    b = thick(outline(z, y, [(-204, 53.0), (-203, 58.6, 1.2), (-176, 59.4, 2), (-166, 55.6, 3), (-166, 53.0)]), x, 5.4, 0.8); b = join(b, block(x, y, z, (0, 61.6, -190), (6.6, 4.6, 1.3), 0.4), 0.4); return np.minimum(d, cut(b, np.minimum(np.hypot(x, y - 64.6) - 1.7, block(x, y, z, (0, 67.0, -190), (1.7, 2.4, 4))), 0.1))
+def rifle_sights_carve(p): x, y, z = xyz(p); return 0.26 * ease(0.5 - ribs(z, 2.0), 0, 0.4) * ease(z, -603, -602) * ease(-z, 574, 576)
+def rifle_sights_look(p, n, wear, cav): x, y, z = xyz(p); c, r, m = blued(p, 233, wear * 0.7, cav, 0.55); b = ease(y, 63.0, 63.3) * ease(-z, 560, 561); return mix(c, line('#d8d2bf'), b[:, None]), mix(r, 0.4, b), mix(m, 0.1, b)
+
+def rifle_action(p):
+    x, y, z = xyz(p); ax = np.abs(x); r = np.hypot(x, y - BORE_AT); d = rod(x, y - BORE_AT, z, 15.4, -114, 38, 1.0); d = both(d, y - 58.2, 1.6)
+    d = join(d, block(x, y, z, (0, 31, -36), (12.4, 7, 72), 1.5), 1.0)  # its flat underside, down in the wood
+    d = join(d, np.maximum(np.maximum(rod(x, y - BORE_AT, z, 13.6, 30, 104, 1.0), y - 36.6), 27.0 - y), 0.6)  # the tail the bolt slides back over
+    d = cut(d, np.maximum(r - 9.3, -z - 80), 0.3); d = cut(d, block(x, y, z, (6, 53, -38), (13, 12.5, 36), 2.4), 0.4)  # bored for the bolt, and open on top and to the right
+    d = cut(d, block(x, y, z, (0, 30, -38), (7.4, 14, 35), 1.2), 0.3); d = join(d, block(x, y, z, (0, 28, -38), (7.2, 1.4, 34.6), 0.3))  # the well the rounds lie in, and the plate that pushes them up
+    f = thick(outline(z, y, [(-82, 3.4), (-82, -3.0, 1), (6, -1.0, 1), (6, 5.0)]), x, 11.0, 1.0)  # the plate under the magazine, and the guard round the trigger
+    ring = np.maximum(outline(z, y, [(4, 8), (7, -9, 7), (15, -25, 9), (29, -31.4, 9), (56, -31.4, 10), (71, -24, 9), (80, -9, 6), (90, 1.5, 3), (92, 8)]), -outline(z, y, [(13, 2), (12.4, -9, 5), (19, -21.5, 7), (31, -27.6, 7), (55, -27.6, 9), (66.4, -21, 8), (71.4, -8, 6), (70.6, 2)])); return np.minimum(d, join(f, thick(ring, x, 5.6 + 1.2 * ease(y, -6, 4), 1.8), 1.6))
+def rifle_action_carve(p):
+    x, y, z = xyz(p); ax = np.abs(x); deep = np.zeros(len(p), F)
+    for a in (-104, -88, 12, 28): deep = np.maximum(deep, 0.34 * ease(y, 56.6, 57.4) * ease(0.30 - np.abs(np.hypot(z - a, x) - 1.8), 0, 0.22))  # four small screws where a scope would sit
+    return np.maximum(np.maximum(deep, 0.15 * ease(-x, 10, 11) * ease(0.24 - engraved('NL 11942', 2.6)(z + 66, y - 45), 0, 0.14)), pits(p, 241, -0.10))
+def rifle_action_look(p, n, wear, cav):
+    x, y, z = xyz(p); c, r, m = blued(p, 242, wear + 0.10 * ease(noise(p, 19, 243, 2), 0.5, 0.8), cav); inner = ease(9.6 - np.hypot(x, y - BORE_AT), 0, 0.5) * ease(z, -81, -79) + ease(7.6 - np.abs(x), 0, 0.4) * ease(38 - y, 0, 1) * ease(y, 14, 15) * ease(34 - np.abs(z + 38), 0, 1); inner = near(inner, 0, 1)
+    slid = ease(z, 36, 40) * ease(y, 30, 33); c2, r2, m2 = worn('#77756f', '#c9c5bb', p, 244, wear, cav, 0.34, 0.9, 0.8, dirt='#1f1a15'); c, r, m = mix(c, c2, (slid * 0.8)[:, None]), mix(r, r2, slid), mix(m, m2, slid); return mix(c, line('#15140f'), (inner * 0.55)[:, None]), mix(r, 0.6, inner), mix(m, 0.4, inner)
+KNOB = (38.5, 33.0, 53.0)
+def rifle_bolt(p):
+    x, y, z = xyz(p); d = rod(x, y - BORE_AT, z, 8.7, -78, 50, 0.6); d = join(d, rod(x, y - BORE_AT, z, 10.6 - 2.6 * ease(z, 56, 68), 46, 68, 2.0), 0.6)  # the bolt, and the cap on its back end
+    d = join(d, np.maximum(pill(x, y, z, (5, 44.6, 43), (31, 36.2, 49.4), 4.7, 3.5), -20 - x), 2.0); d = join(d, ball(x, y, z, KNOB, 8.4), 2.2)
+    return cut(cut(d, block(x, y, z, (8.4, 46, -66), (1.8, 2.6, 13), 0.4), 0.2), np.maximum(np.hypot(x, y - BORE_AT) - 5.2, z + 76.6), 0.3)
+def rifle_bolt_carve(p):
+    x, y, z = xyz(p); k = np.sqrt((x - KNOB[0]) ** 2 + (y - KNOB[1]) ** 2 + (z - KNOB[2]) ** 2); a = np.arctan2(y - KNOB[1], z - KNOB[2]) * 8.4; return 0.30 * ease(9.4 - k, 0, 0.4) * ease(x, KNOB[0] - 2, KNOB[0] - 1) * ease(KNOB[0] + 5.6 - x, 0, 0.8) * ease(0.6 - np.minimum(ribs(a + x, 1.9), ribs(a - x, 1.9)), 0, 0.5)
+def rifle_bolt_look(p, n, wear, cav): x, y, z = xyz(p); c, r, m = worn('#77756f', '#c9c5bb', p, 245, wear, cav, 0.32, 0.9, 0.8, dirt='#1f1a15'); c2, r2, m2 = blued(p, 246, wear, cav); k = np.maximum(ease(z, 45, 46.5), ease(x, 9, 12)); return mix(c, c2, k[:, None]), mix(r, r2, k), mix(m, m2, k)
+bend_in = lambda table, more: [q for q in more] + [q for q in table if q[0] > more[-1][0]]
+RIFLE_TOP = bend_in(STOCK_TOP, [(-412, 33), (-404, 36), (-392, 38.4), (-372, 39.6), (-340, 41.5), (-208, 41.5), (-112, 45), (0, 47.0), (60, 50.0)])
+RIFLE_LOW = bend_in(STOCK_LOW, [(-412, 24), (-404, 19.8), (-392, 16.6), (-376, 13.0), (-352, 3.0), (-325, -2.5), (-287, -1.9), (-248, -2.5), (-208, -1.6), (-112, 0.6), (0, 3.2), (60, 4.4)])
+RIFLE_WIDE = bend_in(STOCK_WIDE, [(-412, 9.5), (-404, 12.6), (-392, 14.6), (-376, 16.2), (-352, 20.6), (-325, 24.2), (-287, 23.8), (-248, 24.2), (-208, 22.8), (-112, 21.0), (0, 19.6), (60, 18.6)])
+RIFLE_EDGE = [(-420, 39.0), (-208, 40.6), (-112, 42.6), (0, 43.4), (44, 44.0), (70, 47.4), (92, 60), (110, 90)]  # where the wood stops beside the steel
+def rifle_stock(p):
+    x, y, z = xyz(p); a, b, w = curve(z, RIFLE_TOP), curve(z, RIFLE_LOW), curve(z, RIFLE_WIDE); mid, high = (a + b) / 2, (a - b) / 2; up = near((y - mid) / high, -1, 1)
+    w = w * (1 - 0.30 * ease(z, 165, 200) * near(up, 0, 1) ** 1.4 - 0.10 * ease(z, 210, 300) * near(-up, 0, 1) ** 2); d = both(oval(x, y - mid, w, high, 2.5 - 0.15 * ease(z, -200, 60)), np.abs(z + 5) - 403, 0.7); d = both(d, y - curve(z, RIFLE_EDGE), 1.4)
+    r = np.hypot(x, y - BORE_AT); pipe = np.maximum(r - curve(-z, [(-c, q) for c, q in RIFLE_PIPE]) - 0.7, z + 100); d = cut(d, pipe, 0.5); d = cut(d, np.maximum(r - 15.8, np.maximum(-z - 114.6, z - 38.6)), 0.4)  # let into the wood: the barrel, the action, its flat underside, the bolt's way back
+    d = cut(d, block(x, y, z, (0, 40, -36), (12.8, 17, 72.6), 1.5), 0.4); d = cut(d, np.maximum(np.maximum(r - 11.2, z - 140), 36 - z), 0.6); d = cut(d, block(x, y, z, (0, 2, -38), (11.3, 5.2, 44.4), 0.8), 0.3); d = cut(d, block(x, y, z, (0, 6, 43), (3.6, 40, 14), 1.0), 0.2)
+    return cut(d, pill(x, y, z, (5, 44.6, 43), (31, 36.2, 49.4), 5.9, 4.8), 0.6)  # a notch for the bolt's handle
+def rifle_front_panel(p): x, y, z = xyz(p); return np.minimum(np.minimum(z + 345, -222 - z), np.minimum(31 - y, 60))
+def rifle_stock_carve(p):
+    x, y, z = xyz(p); gone = 0.35 + 0.65 * ease(noise(p, 18, 221, 1), 0.36, 0.62); dent = 0.5 * ease(noise(p * np.array([1, 0.6, 0.4], F), 6.5, 222), 0.82, 0.96); plate = 0.7 * ease(0.5 - np.abs(z - 391), 0, 0.3); back = 0.35 * ease(z, 397.3, 397.7) * ease(0.6 - ribs(y, 3.0), 0, 0.5) * ease(14 - np.abs(x), 0, 1); tip = 0.6 * ease(0.5 - np.abs(z + 372), 0, 0.3)
+    round_ = np.arctan2(y - 19.5, np.abs(x)) * 23; return np.maximum.reduce([criss(z * 0.52 + y * 1.0, z * 0.52 - y * 1.0, 2.0, pump_panel(p), gone), criss(z * 0.52 + round_, z * 0.52 - round_, 2.2, rifle_front_panel(p), gone), dent * ease(391 - z, 0, 1), plate, back, tip])
+def rifle_stock_look(p, n, wear, cav):
+    x, y, z = xyz(p); c, r, m = oiled(p + np.array([15, 0, 900], F), 213, wear, cav, 0.05); c = c * np.array([0.66, 0.57, 0.52], F); sweat = ease(z, 112, 130) * ease(180 - z, 0, 20) * (1 - 0.6 * near(wear, 0, 1)); c = c * (1 - 0.26 * sweat)[:, None]
+    dark = ease(-z, 371.8, 372.2); c = mix(c, line('#1c1410') * (0.8 + 0.4 * noise(p * np.array([1, 1, 0.1], F), 2, 215, 1))[:, None], dark[:, None]); plate = ease(z, 390.8, 391.2); c2, r2, m2 = moulded('#1f1e1d', p, 292, wear, cav, 0.62); return mix(c, c2, plate[:, None]), mix(r, r2, plate), m
+def rifle_round(p):  # a long one, foot at z = 0, nose forward
+    x, y, z = xyz(p); r = np.hypot(x, y); d = both(r - curve(z, [(-72, 0.6), (-69, 1.7), (-62, 3.2), (-54, 3.9), (-51.6, 3.95), (-51, 4.35), (-43, 4.4), (-39, 5.8), (-1.6, 5.95), (0, 5.95)]), np.abs(z + 36) - 36, 0.3); return cut(d, np.maximum(np.abs(z + 2.4) - 0.5, 5.2 - r), 0.1)
+def rifle_round_look(p, n, wear, cav): x, y, z = xyz(p); tip = ease(-z, 51.0, 51.5); g = noise(p, 3, 251, 2); return mix(line('#b08a45')[None], line('#a4643f')[None], tip[:, None]) * (0.75 + 0.5 * g)[:, None], 0.30 + 0.2 * g, np.ones(len(p), F)
+def rifle():
+    steel, blue, wood = 'rifle steel', 'rifle barrel', 'rifle wood'
+    return [
+        Part('action', rifle_action, rifle_action_look, ((-18, -34, -117), (18, 61, 106)), 4300, steel, carve=rifle_action_carve, step=0.7, dense=1.25),
+        Part('barrel', rifle_barrel, rifle_barrel_look, ((-17, 27, -621), (17, 61, -88)), 0, blue, carve=rifle_barrel_carve, step=0.8, dense=0.9, mesh=rifle_barrel_mesh, fixed=True),
+        Part('sights', rifle_sights, rifle_sights_look, ((-9, 48, -615), (9, 69, -160)), 900, blue, carve=rifle_sights_carve, step=0.45, dense=1.3),
+        Part('stock', rifle_stock, rifle_stock_look, ((-27, -122, -412), (27, 54, 402)), 5200, wood, carve=rifle_stock_carve, step=1.0, dense=0.80),
+        Part('bolt', rifle_bolt, rifle_bolt_look, ((-13, 22, -81), (50, 58, 71)), 1500, steel, turn=(0, BORE_AT, -78), carve=rifle_bolt_carve, step=0.5, dense=1.1),
+        Part('trigger', shotgun_trigger(48, 0), small_steel(252, '#55524c', 0.34), ((-4, -22, 40), (4, 7, 55)), 260, steel, turn=(0, 3, 50), step=0.5),
+        Part('round', rifle_round, rifle_round_look, ((-7, -7, -74), (7, 7, 1.5)), 320, steel, step=0.4, dense=1.2, alone=True),
+    ]
+
+
 # ======================================================================= from parts to a file
 def paint(parts, laid, size, over, quality):
     """The three pictures all of a gun's parts share: colour, bumps, and how rough (green) and how much metal (blue)."""
@@ -423,7 +496,8 @@ def make(name, parts, size, args, small=0):
         base = np.cumsum([0] + [len(p) for p, _, _ in laid]); a, n, w, t = split(*fewer(np.concatenate([p for p, _, _ in laid]), np.concatenate([f + b for (_, f, _), b in zip(laid, base)]), np.concatenate([uv for _, _, uv in laid]), small, args.blender)); nodes.append(('small', name, (0, 0, 0), a * mm, n, w, t, parts[0].material)); print('small', len(t), 'triangles')
     write(args.to / f'{name}.glb', nodes, [look(m) for m in dict.fromkeys(q.material for q in parts)], pics)
 if __name__ == '__main__':
-    a = argparse.ArgumentParser(); a.add_argument('which', nargs='*', default=['pistol', 'shotgun', 'pump']); a.add_argument('--draft', action='store_true'); a.add_argument('--blender', default='C:/Program Files/Blender Foundation/Blender 5.2/blender.exe'); a.add_argument('--to', type=pathlib.Path, default=OUT); args = a.parse_args()
+    a = argparse.ArgumentParser(); a.add_argument('which', nargs='*', default=['pistol', 'shotgun', 'pump', 'rifle']); a.add_argument('--draft', action='store_true'); a.add_argument('--blender', default='C:/Program Files/Blender Foundation/Blender 5.2/blender.exe'); a.add_argument('--to', type=pathlib.Path, default=OUT); args = a.parse_args()
     if 'pistol' in args.which: make('pistol', pistol(), 1536, args)
     if 'shotgun' in args.which: make('shotgun', shotgun(), 1280, args)
     if 'pump' in args.which: make('pump', pump(), 1536, args, small=2400)
+    if 'rifle' in args.which: make('rifle', rifle(), 1536, args, small=2400)

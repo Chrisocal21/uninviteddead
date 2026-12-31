@@ -12,8 +12,8 @@ export const isMod = (id: unknown): id is ModId => MOD_IDS.includes(id as ModId)
 export const SLOT_NAMES = { sight: 'Sight', muzzle: 'Muzzle', under: 'Under the barrel', magazine: 'Magazine', grip: 'Grip', barrels: 'Barrel', forend: 'Forend', stock: 'Stock', shells: 'Shells', handle: 'Handle', edge: 'Edge', finish: 'Finish' } as const;
 export type Slot = keyof typeof SLOT_NAMES;
 const BLADE: readonly Slot[] = ['handle', 'edge', 'finish'];
-/** The sawed-off is a throwaway gun: cloth round the grip and a finish, and that is all it ever takes. The pump is the shotgun that takes parts. */
-export const SLOTS: Record<HeldId, readonly Slot[]> = { pistol: ['sight', 'muzzle', 'under', 'magazine', 'grip', 'finish'], shotgun: ['grip', 'finish'], pump: ['sight', 'barrels', 'forend', 'stock', 'shells', 'finish'], hunting: BLADE, stone: BLADE, hatchet: BLADE };
+/** The sawed-off is a throwaway gun: cloth round the grip and a finish, and that is all it ever takes. The pump is the shotgun that takes parts. The rifle takes a pad on its stock and a finish, until it gets parts of its own. */
+export const SLOTS: Record<HeldId, readonly Slot[]> = { pistol: ['sight', 'muzzle', 'under', 'magazine', 'grip', 'finish'], shotgun: ['grip', 'finish'], pump: ['sight', 'barrels', 'forend', 'stock', 'shells', 'finish'], rifle: ['stock', 'finish'], hunting: BLADE, stone: BLADE, hatchet: BLADE };
 /** What is on one weapon. */
 export type On = Partial<Record<Slot, ModId>>;
 export type Fitted = Partial<Record<HeldId, On>>;
@@ -28,7 +28,7 @@ export type Part = {
   /** What it is called on the weapon, where that is something else than in your pack. */ on?: string; /** It is a tin or a tool: it stays in your pack and does every weapon. */ stays?: true;
   /** It lights the way, so the flashlight is not in your left hand. */ lamp?: true; /** Goes on and comes off at a workbench or a table. */ bench?: true;
 };
-const GUNS_AND_STEEL: readonly HeldId[] = ['pistol', 'shotgun', 'pump', 'hunting', 'hatchet'];
+const GUNS_AND_STEEL: readonly HeldId[] = ['pistol', 'shotgun', 'pump', 'rifle', 'hunting', 'hatchet'];
 /** Numbers are chosen so that no part is simply best, and so that no mix of them breaks a weapon (`gunparts.test.ts` tries every mix). */
 export const PARTS: Record<ModId, Part> = {
   dotSight: { slots: ['sight'], does: { aim: 0.82, sway: 0.8, swap: 1.15 }, about: 'A red dot in a little window. Put it on them and shoot.' },
@@ -83,7 +83,7 @@ const all = (on: On, f: Factor) => (Object.values(on) as ModId[]).reduce((k, p) 
 /** A gun's numbers with these parts on it. */
 export function gunWith(id: GunId, on: On = {}): GunNow {
   const g = GUNS[id], k = (f: Factor) => all(on, f);
-  return { ...g, kick: g.kick * k('kick'), magazine: Math.round(g.magazine * k('rounds')), reload: g.reload * k('reload'), ...(g.each ? { each: g.each * k('reload') } : {}), spread: g.spread * k('spread'), range: g.range * k('range'), hip: k('hip'), climb: k('climb'), sway: k('sway'), aim: k('aim'), heard: HEARD.shot * k('heard'), flash: k('flash'), swap: SWAP * k('swap') };
+  return { ...g, kick: g.kick * k('kick'), magazine: Math.round(g.magazine * k('rounds')), reload: g.reload * k('reload'), ...(g.each ? { each: g.each * k('reload') } : {}), spread: g.spread * k('spread'), range: g.range * k('range'), hip: (g.hip ?? 1) * k('hip'), climb: k('climb'), sway: k('sway'), aim: k('aim'), heard: HEARD.shot * k('heard'), flash: k('flash'), swap: SWAP * k('swap') };
 }
 /** The same for something to hit with. */
 export function bladeWith(id: MeleeId, on: On = {}): BladeNow {
@@ -140,7 +140,7 @@ export function looseOf(v: unknown): Stack[] {
   for (const id of HELD_IDS) { const o = (s[id] && typeof s[id] === 'object' ? s[id] : {}) as Record<string, unknown>; for (const slot of Object.keys(SLOT_NAMES) as Slot[]) { const p = o[slot]; if (isMod(p) && PARTS[p].slots.includes(slot) && !PARTS[p].stays && on[id]?.[slot] !== p) out.push({ id: p, n: 1 }); } }
   return out;
 }
-const ROUNDS: Record<GunId, ItemId> = { pistol: 'rounds', shotgun: 'shells', pump: 'shells' };
+const ROUNDS: Record<GunId, ItemId> = { pistol: 'rounds', shotgun: 'shells', pump: 'shells', rifle: 'riflerounds' };
 /** Your weapons and what is on each. What is on one kind of knife is on the one you use. */
 export class Rack implements Numbers {
   readonly on: Record<HeldId, On>;
