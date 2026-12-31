@@ -12,6 +12,8 @@
 > - **What matters most until then:** the fire station with the glass case, the sawed-off, boards that get weak, and the worst of FOUND.md: sleeping with two players (1), the kitchen knife (3), the campfire on steep ground (6).
 > - **Not today any more:** the trader. She is in the second half of January now.
 > - The chat goes on by itself after 11:30, from what was pushed.
+> - **Leave `game/src/roadmap/` alone until then.** The page goes by months now, and the chat ticks the boxes. When it is in the way of a merge, take the version of `day/dec-31`.
+> - **Do not push to `main`.** Vercel is full for now (100 in 24 hours), see [RULES.md](RULES.md).
 
 ## The rules for today
 
