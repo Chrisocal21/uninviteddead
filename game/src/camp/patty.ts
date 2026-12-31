@@ -1,5 +1,5 @@
 /** What lies straight on the grate: a patty of ground meat, a skewer, a flatbread. And how it looks on its way from raw to burnt: red and wet, then pale from the rim in, then brown and shiny with the marks of the grate, and at last black, dry and cracked. Everything goes slowly from one into the next. How far it is comes from `recipes.ts`. */
-import { BufferGeometry, Color, CylinderGeometry, Float32BufferAttribute, Group, Mesh, MeshStandardNodeMaterial, type Node, type Object3D } from 'three/webgpu';
+import { BufferGeometry, Color, CylinderGeometry, Float32BufferAttribute, Group, Mesh, MeshStandardNodeMaterial, Vector3, type Node, type Object3D } from 'three/webgpu';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { cut } from './broth';
 import { cameraViewMatrix, clamp, cos, float, length, max, mix, modelWorldMatrix, mx_noise_float, normalLocal, normalize, positionLocal, smoothstep, uniform, vec3, vec4 } from 'three/tsl';
@@ -34,7 +34,9 @@ const STUFF = {
 /** `done`: 0 raw, 1 as it should be. `char`: from then on, 0 to 1 black. `seed`: no two are the same. `disc`: how wide it is if it is round and flat, so the heat comes in from its rim. */
 export function pattySkin(done = 0, char = 0, seed = 0, marked = true, of: keyof typeof STUFF = 'meat', disc: number | null = WIDE, thick = THICK) {
   const { raw: R, pale: P, brown: B, green: bitty, coarse } = STUFF[of] as Stuff;
-  const k = uniform(done), burnt = uniform(char), p = positionLocal, at = p.add(vec3(seed * 0.7, seed * 1.3, seed * 0.4)), m = new MeshStandardNodeMaterial();
+  const k = uniform(done), burnt = uniform(char), p = positionLocal, m = new MeshStandardNodeMaterial();
+  // both as values and not as fixed numbers: or each one gets a program of its own, and the game stops for seconds while that is made
+  const at = p.add(uniform(new Vector3(seed * 0.7, seed * 1.3, seed * 0.4))), marks = uniform(marked ? 1 : 0);
   const from = (disc ? length(p.xz).div(disc) : float(0.5)) as Node<'float'>, soft = mx_noise_float(at.mul(62)), grain = mx_noise_float(at.mul(330 * coarse)), fine = mx_noise_float(at.mul(720).add(5));
   // the heat comes in from the rim and from below
   const inward = float(1).sub(from).mul(0.55).add(disc ? p.y.div(thick).mul(0.12) : float(0)), cooked = smoothstep(0, 1, k.mul(1.68).sub(inward).add(soft.mul(0.16))) as Node<'float'>, brown = smoothstep(0.5, 1.12, k.mul(1.3).sub(inward.mul(0.45)).add(soft.mul(0.2)).add(grain.mul(0.1))) as Node<'float'>, black = smoothstep(0, 1, burnt.mul(1.9).sub(inward.mul(1.25)).add(soft.mul(0.28))) as Node<'float'>;
@@ -42,7 +44,7 @@ export function pattySkin(done = 0, char = 0, seed = 0, marked = true, of: keyof
   const raw = mix(mix(c(R[0]), c(R[1]), soft.mul(0.5).add(0.5).add(fine.mul(0.25))), c(R[2]), fat.mul(0.55)), pale = mix(c(P[0]), c(P[1]), grain.mul(0.5).add(0.5)), crust = mix(mix(c(B[0]), c(B[1]), soft.mul(0.6).add(0.5)), c(B[2]), fat.mul(0.55)), coal = mix(c('#0c0908'), c('#1f1a18'), grain.mul(0.5).add(0.5));
   const green = mix(c('#3d5a26'), c('#2a2f17'), cooked); // the nettle in it
   // the grate, on both sides: you turned it over while nobody looked
-  const stripe = smoothstep(0.62, 0.93, cos(p.z.add(soft.mul(0.0016)).mul((Math.PI * 2) / BARS))).mul(smoothstep(0.62, 1.02, k)).mul(smoothstep(1.02, 0.86, from)).mul(marked ? 1 : 0) as Node<'float'>;
+  const stripe = smoothstep(0.62, 0.93, cos(p.z.add(soft.mul(0.0016)).mul((Math.PI * 2) / BARS))).mul(smoothstep(0.62, 1.02, k)).mul(smoothstep(1.02, 0.86, from)).mul(marks) as Node<'float'>;
   let color = mix(raw, pale, cooked); color = mix(color, crust, brown); if (bitty) color = mix(color, green, bits.mul(0.62)); color = mix(color, c('#1b0d06'), stripe.mul(0.82));
   // dry cracks, with a gray edge
   const line = mx_noise_float(at.mul(118).add(9)).abs().add(mx_noise_float(at.mul(260)).mul(0.05)), crack = smoothstep(0.055, 0.0, line).mul(black) as Node<'float'>, ash = smoothstep(0.13, 0.05, line).mul(black).mul(0.35) as Node<'float'>;

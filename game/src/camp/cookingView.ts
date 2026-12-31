@@ -124,7 +124,7 @@ export function createCooking(o: { copy(what: Prop): Object3D; things: ReadonlyM
     },
     /** It is not lit by the flames, so it says how far your eyes have opened for the dark. */
     see(exposure: number) { seen = Math.max(0.4, exposure); most.value = 1.5 / seen; },
-    /** One of each kind here while the shaders are made; null puts them away. */
-    warm(at: { x: number; y: number; z: number } | null) { for (const r of warmed) away(r); warmed = []; if (at) (['skewers', 'stew', 'hash', 'patties'] as const).forEach((id, slot) => { const r = make({ ...at, id, n: 1, secs: 1, used: [], slot }, { kind: 'ring', ...at, yaw: 0 }); if (r.turned) r.turned.visible = true; for (const s of r.steam) s.m.opacity = 0.1; warmed.push(r); object.add(r.g); }); },
+    /** One of each kind here while the shaders are made; null puts them out of sight. They are kept: what nobody uses any more is thrown away, and would have to be made again in play. Two soups: the very first one is written down in another order than all that follow, so it is not enough. */
+    warm(at: { x: number; y: number; z: number } | null) { if (!at) for (const r of warmed) object.remove(r.g); else (['skewers', 'stew', 'berryTea', 'hash', 'patties', 'bread', 'steak'] as const).forEach((id, i) => { const slot = i % 4; const r = make({ ...at, id, n: 1, secs: 1, used: [], slot }, { kind: 'ring', ...at, yaw: 0 }); if (r.turned) r.turned.visible = true; for (const s of r.steam) s.m.opacity = 0.1; warmed.push(r); object.add(r.g); }); },
   };
 }
