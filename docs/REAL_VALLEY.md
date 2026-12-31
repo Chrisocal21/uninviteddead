@@ -8,7 +8,7 @@ So: **yes to everything here.** Two limits, also from him: it takes nothing away
 
 ## Why this one valley can do what others cannot
 
-Other games make up their weather and their river. Here somebody has measured both for about a hundred years, next to the very town we built. And our year already runs at its real pace from October 25 on ([SEASONS.md](SEASONS.md)). So every day in the game can be a day that really happened there.
+Other games make up their weather and their river. Here the river has been measured since 1924, and there is a weather station in the very town we built (how far back its days go: look it up when fetching). And our year already runs at its real pace from October 25 on ([SEASONS.md](SEASONS.md)). So every day in the game can be a day that really happened there.
 
 ## What there is
 
