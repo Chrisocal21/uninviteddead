@@ -4,6 +4,8 @@
 
 **From 11:45 AM on: Chris is home and the laptop runs again.** Everything from this morning is merged, tested (1,670 tests, build) and looked at in the game once: it is on `day/dec-31`, together with the chat's rain (switched off), the deer you carry and the crafting table. **Start with the next section.** What stands under "The rules for today" still counts, except the clock times: those were for this morning.
 
+**When Chris says go again: first "Make the usage last" in [RULES.md](RULES.md).** Two lanes: one on the bigger ground and the school, one on the buildings (church, then silos).
+
 ## STOP CLEANLY (Chris, 3:13 PM)
 
 "Get everything to complete what it's on right now, that way it doesn't break anything, and we can push everything." So: each lane finishes only the step it is in, type check and tests, commit, push. Half a step that would break something goes on its own branch with "unfinished" in the first line. Write into the day log where each lane stops and what comes next. Then stop, and start no new building until Chris says go. **Pushed means saved on GitHub, on the branches. Nothing goes on `main`, nothing goes live.**
@@ -24,7 +26,7 @@ Where the chat stopped at 3:15 PM:
 - [ ] **3:05 PM. The river opens and closes ways:** [THE_LIST.md](THE_LIST.md), end of "River, dam and hills". Not now. Only keep the banks of the Baker River free when the ground gets bigger
 - [ ] **3:03 PM. The bell** in the church on the hill, and the things your friend should not touch: number 17, and [SMALL_THINGS.md](SMALL_THINGS.md). For now only hang a bell and a rope in the tower
 - [ ] **3:02 PM. The church on the hill,** what it still needs: number 17
-- [ ] **3:00 PM. Five passes for every building,** a picture after each one: "Five passes" in [THE_LIST.md](THE_LIST.md)
+- [ ] **3:00 PM. Five passes for every building,** one picture at the end: "Five passes" in [THE_LIST.md](THE_LIST.md)
 - [ ] **3:00 PM. The silos,** what they still need: number 9
 - [ ] **2:52 PM. The high school:** the part above the road goes up a little, the road and the opening under it stay: number 1
 - [ ] **2:50 PM. The trail:** what belongs in Concrete already, posters, papers on the poles, locked doors: [THE_TRAIL.md](THE_TRAIL.md), part 5. After the buildings stand
@@ -97,6 +99,8 @@ Not in the game: the real cemetery (real people lie there; the game gets a small
 **"Legitimize the look of everything" (Chris, shortly after 2:30 PM).** Roads and outlines are the real ones already. What is not real yet is how the ordinary buildings look. So after the 47 places, and **still before the eighteen years go on**, Main Street house by house against real pictures: how many floors, the shape of the roof, wood or poured concrete, the color, where doors and windows sit. Then the streets behind it, by groups: which kinds of houses stand there, which porches, which roofs. Not every house one by one.
 
 ### Pictures for Chris, all the way through (2:00 PM: "make sure it's giving me visuals")
+
+**Changed at 3:18 PM: one picture for each finished building, no more every half hour.** What stands below is older.
 
 Not only at the end. **Every lane posts a picture at least every 30 minutes** with `tools/show.mjs`, also when it is only half done and gray: the first block of the school, the bigger map from above, a church without its door. For each landmark the picture from the spot of a real photo, and say in one line what to look at.
 
