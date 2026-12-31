@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 11:08",
+  "updated": "2026-12-31 11:12",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -59,13 +59,19 @@
           { "name": "Camps outside that become yours", "state": "later" },
           { "name": "Warehouses and shops you can take over", "state": "later" },
           { "name": "Special benches around town: the saw shop, the auto shop, the bakery and the clinic", "state": "later" },
-          { "name": "Landmarks from the real town: the cement silos, the arch bridge, a church, the sheriff, and the school over the road", "state": "later" },
-          { "name": "A town where people held out for years: the first five houses", "state": "later" },
           { "name": "Get the truck off the lift: power first", "state": "later" },
           { "name": "The first trader, with a barge on the river", "state": "later" }
         ]
       ] },
-      { "month": "2027-03", "picture": "side-street", "name": "A free demo", "goal": "Concrete, the first five days, free for everybody.", "blocks": [
+      { "month": "2027-03", "picture": "main-street", "name": "The real Concrete", "goal": "Somebody who lives there would know where he is.", "blocks": [
+        [
+          { "name": "Landmarks from the real town: the cement silos, the arch bridge, a church, the sheriff, and the school over the road", "state": "later" },
+          { "name": "A ball field on Main Street, and the football field at the school", "state": "later" },
+          { "name": "Real highways, rivers and signs, so you find your way by them", "state": "later" },
+          { "name": "A town where people held out for years: the first five houses", "state": "later" }
+        ]
+      ] },
+      { "month": "2027-04", "picture": "side-street", "name": "A free demo", "goal": "Concrete, the first five days, free for everybody.", "blocks": [
         [
           { "name": "The free demo", "state": "later" },
           { "name": "A button to tell us what went wrong", "state": "later" },
@@ -74,16 +80,11 @@
           { "name": "Fewer empty drawers when you play on Hard", "state": "later" }
         ]
       ] },
-      { "month": "2027-04", "picture": "gravel-road", "name": "Roads you open", "goal": "You open up the land around Concrete, one road at a time.", "blocks": [
+      { "month": "2027-05", "picture": "gravel-road", "name": "Roads and wheels", "goal": "You open up the land around Concrete, one road at a time.", "blocks": [
         [
           { "name": "Fallen trees, wrecks and sinkholes on the roads, and you clear the way", "state": "later" },
           { "name": "A radio tower on the hill: climb it, and see where to go next", "state": "later" },
           { "name": "Reasons to go back: a key that fits a door you remember", "state": "later" },
-          { "name": "A sprained ankle or a cut hand that slows you for days", "state": "later" }
-        ]
-      ] },
-      { "month": "2027-05", "picture": "highway", "name": "On wheels", "goal": "A way to get around when gas is short.", "blocks": [
-        [
           { "name": "Bikes: quiet, no gas, and they fit on the truck", "state": "later" },
           { "name": "A junkyard where you pull the part your truck needs", "state": "later" },
           { "name": "An old square two-seat pickup", "state": "later" }
@@ -108,7 +109,8 @@
         [
           { "name": "A stray dog that warns you", "state": "later" },
           { "name": "Smoke and noise that give you away", "state": "later" },
-          { "name": "Bears and cougars, and boxes that keep your food from them", "state": "later" }
+          { "name": "Bears and cougars, and boxes that keep your food from them", "state": "later" },
+          { "name": "A sprained ankle or a cut hand that slows you for days", "state": "later" }
         ]
       ] },
       { "month": "2027-09", "picture": "rain", "name": "Rain and a calendar", "goal": "The weather gets switched on, and the year starts to count.", "blocks": [

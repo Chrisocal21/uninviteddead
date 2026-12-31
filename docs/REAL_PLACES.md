@@ -98,9 +98,20 @@ Read up on Dec 31, 2026. **What they look like is not checked yet:** the chat ge
 | **The old bridge,** one white concrete arch | Plain piers | What the town is known for |
 | **The bank, the lodge and shops of poured concrete** from 1919 to 1923, after the fires of 1915 and 1921. A few houses of wood that lived through them | Many kinds of fronts, not enough concrete | The town got its look from those fires |
 | **The dam** and a visitor house at the river | Not checked whether it is inside our square | For later |
+| **The ball field on Main Street,** [cleared in 1910](https://www.hmdb.org/m.asp?m=303512) next to the school. The town had one of the best teams around | An open patch | Dugouts to hide in, a shed with bats and a catcher's mask, a backstop the dead get stuck on |
+| **The school's football field,** [grass, with a track around it and a big gym](https://www.visitskagitvalley.com/?p=46320) | An open patch | See below |
 | **The airfield,** half a mile from the middle of town, with hangars | Not checked | For later: a supply drop, a hangar to take over |
 
-**In which order:** the fire hall now. Then the silos, the arch of the bridge, a church, the town hall with the sheriff, and the school, one at a time, in February. Each gets its two pictures here, ours next to the real one, before it is called done.
+**In which order:** the fire hall now. Then the silos, the arch of the bridge, a church, the town hall with the sheriff, and the school, one at a time, in March, before the demo. Each gets its two pictures here, ours next to the real one, before it is called done.
+
+## Ball fields and real roads (Dec 31, 11:11 AM)
+
+- **Chris:** "I want to add things into it, so like ballparks, football stadiums, stuff like that." The real town has both. They are small-town ones, a big stadium belongs in a city far down the road.
+- Suggested by Claude, for the football field: it is **the evacuation point where everybody waited for help.** Rows of old tents between the goal posts, cots, a helicopter circle painted on the grass, and the most dead in town. The stands are the one high place. The floodlights still work with a generator, and then the whole valley sees you.
+- After 18 years a field is no lawn any more: grass to the waist, young alders on the 50-yard line, the scoreboard stuck on a last game.
+- What only lies there: bats, helmets, shoulder pads that stop a bite, chalk, a first aid bag nobody thought of. Everywhere in the game a ball and a bat are something to do together, too.
+- Yes: **you find your way by real names.** The highway with its number and mile markers, the rivers, the lakes, the mountains, the bridges. The town, river and mountain names were fine before ([LAND.md](LAND.md)). **Still made up:** streets, shops, people, teams and schools.
+- Signs in the style of real road signs, drawn by us. A faded sign with the miles to the next towns is what everybody remembers.
 
 ## What makes each town the town
 
@@ -120,7 +131,7 @@ Read up on Dec 31, 2026. **What they look like is not checked yet:** the chat ge
 
 | Town | What is really there | What it could be in the game |
 |---|---|---|
-| **Concrete** | The list above: silos, arch bridge, the school over the road, churches, the old fire hall | February 2027 |
+| **Concrete** | The list above: silos, arch bridge, the school over the road, churches, the old fire hall, two ball fields | March 2027 |
 | **Rockport** | [The last ferry of the river](https://parks.wa.gov/sites/default/files/2023-05/Rasar%20Rockport%20brochure.pdf), kept by the water, and an old cabin. Trees [over 600 years old](https://parks.wa.gov/about/news-center/field-guide-blog/rockport-state-park-history) | The barge of the trader **is** that ferry: somebody put it back in the river. The old forest has the yew for the best bow |
 | **Marblemount** | A roadside [chapel for six to nine people](https://www.waymarking.com/waymarks/WM4A4B_Wildwood_Chapel_Marblemount_WA), and two [ranger houses from 1932 and 1933](https://npgallery.nps.gov/AssetDetail/NRIS/88003462) | The smallest safe place on the map. The rangers have maps, radios and boxes against bears |
 | **Newhalem** | A town that [belongs to the power company](https://www.nps.gov/places/newhalem.htm). A [hanging footbridge](https://www.hmdb.org/m.asp?m=129273) to the powerhouse, and [a steam engine with a bell you can ring](https://powerlines.seattle.gov/skagit-tours/local-sights/newhalem) | Get the power of the whole valley going again. One bridge, one way in, and a bell that the dead hear |

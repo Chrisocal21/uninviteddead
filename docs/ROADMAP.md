@@ -26,9 +26,9 @@
 |---|---|---|
 | January | The base game | Surviving in Concrete is fun from the first minute, and nothing gets in the way. |
 | February | Make any place yours | You find a place, clear it out, and live there. |
-| March | A free demo | Concrete, the first five days, free for everybody. |
-| April | Roads you open | You open up the land around Concrete, one road at a time. |
-| May | On wheels | A way to get around when gas is short. |
+| March | The real Concrete | Somebody who lives there would know where he is. |
+| April | A free demo | Concrete, the first five days, free for everybody. |
+| May | Roads and wheels | You open up the land around Concrete, one road at a time. |
 | June | Grow it and catch it | You eat what you planted, caught and picked. |
 | July | A home of your own | You can see how long you have lived there. |
 | August | Something is out there | You notice them, and they notice you. |
