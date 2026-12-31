@@ -7,6 +7,8 @@ export const styleOf = (rnd: () => number): Style => {
   const bad = rnd() < 0.5 ? 1 : -1, high = 0.65 + 0.35 * rnd(), low = 0.05 + 0.5 * rnd();
   return { bad, hunch: 0.42 + 0.3 * rnd(), loll: (0.18 + 0.3 * rnd()) * (rnd() < 0.5 ? 1 : -1), drag: 0.45 + 0.55 * rnd(), step: 0.9 + 0.2 * rnd(), arms: rnd() < 0.5 ? [high, low] : [low, high], speed: 0.82 + 0.3 * rnd() };
 };
+/** The same number always gives the same walk, on whichever computer. */
+export function styleFrom(g: number): Style { let a = Math.imul(g + 1, 0x9e3779b1); return styleOf(() => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }); }
 /** How far it goes in one round of both feet (m), at this speed (m/s). */
 export const roundOf = (s: Style, speed: number) => (0.62 + 0.42 * Math.min(1.9, speed)) * s.step;
 /** The part of a round each foot is down for, and when the bad one comes down. */

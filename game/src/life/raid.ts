@@ -40,6 +40,11 @@ export class Raid {
     if (!isBig(n) || n <= this.stood || !dark(hour)) return null;
     this.on = true; this.night = n; this.coming = Math.max(0, Math.round(sizeOf(this.tier) * this.big) - standing); return 'starts'; // whoever is about already is part of it
   }
+  /** The same for the second player: it begins and ends when it does for the one whose game it is. */
+  follow(on: boolean, hours: number, standing: number): 'starts' | 'cleared' | 'dawn' | null {
+    if (on === this.on) return null; if (on) { this.on = true; this.night = nightOf(hours); return 'starts'; }
+    const over = nightOf(hours) > this.night; this.end(); if (over || standing > 0) return 'dawn'; this.tier++; return 'cleared';
+  }
   private night = 0;
   private end() { this.on = false; this.coming = 0; this.stood = this.night; }
 }

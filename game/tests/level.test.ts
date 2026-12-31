@@ -35,7 +35,7 @@ describe('a bite', () => {
     expect([LEVELS.easy, LEVELS.normal, LEVELS.hard].map(bitesToDown)).toEqual([12, 8, 5]);
   });
   it('is what the game takes off both of you when one of them gets you', () => {
-    const bitten = readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8').split('\n').find((l) => l.includes('bitten: (')) ?? '';
+    const bitten = readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8').split('\n').filter((l) => /bitten(:| =) \(/.test(l)).join('\n');
     expect(bitten.match(/biteFor\(hard\(\)\)/g)?.length).toBe(2); expect(bitten).not.toMatch(/\bBITE\b/);
   });
 });

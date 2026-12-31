@@ -8,11 +8,12 @@ const R = FIELD / CELL, W = R * 2 + 1, EACH = 1500;
 const AROUND = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 
 export class Route {
-  private known = new Uint8Array(N * N); // 0 not looked at yet, 1 open, 2 blocked
+  private known: Uint8Array; // 0 not looked at yet, 1 open, 2 blocked
   private far = new Uint16Array(W * W); private next = new Uint16Array(W * W); private queue = new Int32Array(W * W);
   /** How many spots were looked at for the first time. */ private fresh = 0;
   private at = { i: 0, j: 0 }; private to = { i: 0, j: 0 }; private head = 0; private tail = 0; private ready = false;
-  constructor(private blocked: (x: number, z: number) => boolean) {}
+  /** `same`: another one that walks the same ground, towards somebody else. They look at each spot only once between them. */
+  constructor(private blocked: (x: number, z: number) => boolean, same?: Route) { this.known = same?.known ?? new Uint8Array(N * N); }
 
   private cell = (v: number) => Math.floor((v + HALF) / CELL);
   open(i: number, j: number): boolean {

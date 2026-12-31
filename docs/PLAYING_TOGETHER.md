@@ -90,9 +90,16 @@ That is all rooms together. Enough for Chris and his friends, not for a crowd. T
 2. **Playing alone is exactly as before. Checked:** without `?room=` nothing of this runs. A save and a photo from before a visit to a room were the same after it, and Continue goes on from there. 1,146 tests and the build pass.
 3. **On `main`,** so it can be opened on the live site: pause menu, Mods, "Playing together, a first try".
 4. **The relay is up** (Dec 30, 2026), on Chris's own Cloudflare login, with the fixed name `uninvited-dead-relay` and its plain address. [relay/README.md](../relay/README.md) says what was checked and how to change it. Found on the way and fixed: after a short break in the Wi-Fi you would have been told that two are playing already, for good.
-5. **Two devices.** The other one can be the tablet, but only with a controller or a mouse and keyboard: the game has no touch controls yet. Chris types the room code himself. It never goes into this repo, a test, a commit or a picture.
+5. **Two devices. Done:** Chris played with a friend over the live site, Dec 30, 2026, evening. A tablet works too, but only with a controller or a mouse and keyboard: the game has no touch controls yet. Chris types the room code himself. It never goes into this repo, a test, a commit or a picture.
 6. **If the host leaves. Built:** the friend is told within a second and is back on the title after about five. A line that only drops does not count as leaving: they are told "has left", can go on walking, and meet again when it is back. Also built: nobody can stand inside the other one, and two who come in at the same moment start side by side.
-7. Only when that feels good: the same dead for both. Then doors, loot and the truck, one at a time.
+7. **The same for both, one at a time** (Chris, Dec 30, 2026, evening: "start on the same zombies next"):
+   - [ ] The dead. Built, and tried with two copies over the relay
+   - [ ] Doors, windows and boards of the town. Built, and tried with two copies
+   - [ ] What is in drawers, shelves, cars, chests and on bodies. Built, and tried with two copies
+   - [ ] What you take from the land or take apart: branches, plants, trees, furniture, wrecks
+   - [ ] What you put down: walls, storage boxes, fires, beds, planters
+   - [ ] The truck: seeing each other in it, riding along
+   - [ ] Patching each other up and helping each other up. Bad wounds stay until somebody does, so this matters now
 
 
 Chris: "be on the same map together, wander around together", and test it with a player that is not real. On `main` since Dec 30, 2026, evening.
@@ -101,10 +108,15 @@ Chris: "be on the same map together, wander around together", and test it with a
 |---|---|---|
 | Alone, with a pretend player | `?room=bot`, or the Mods tab | Works. It walks about town by itself, stops, aims, shoots, crouches, eats, and comes to see you every minute or so |
 | Two windows of one browser on one computer | `?room=test`, twice | Works. The first is Nora, the second is Wes. Only the window you clicked last has the mouse; the other one stands where you left it |
-| Two computers | **Multiplayer on the start menu:** type a code, pick Nora or Wes. Or `?room=` and a code | Two copies on one computer play over it. Two real devices: next |
+| Two computers | **Multiplayer on the start menu:** type a code, pick Nora or Wes. Or `?room=` and a code | Works. Chris played with a friend |
 
 - **Shared:** where you are, how you move, what is in your hands, aiming, crouching, eating, shots, who plays whom, and the clock (whoever was there first; after that nobody goes back in time). The other one's dot is on the round map.
-- **Not shared yet:** the dead, loot, doors, trucks, building. Somebody at the wheel is not seen until they get out. The game says so when you meet.
+- **Shared since the evening of Dec 30, 2026:** the dead, the doors, windows and boards of the town, and what is left in places and pockets one of you searched. Somebody who comes in later gets all of it as it is by then.
+- **Not shared yet:** what you take from the land or take apart, what you build or put down, trucks. Somebody at the wheel is not seen until they get out. The game says so when you meet.
+- **How the dead work.** The computer of whoever was there first thinks for them. The other one shows them about a third of a second later, tells which of them it hit, and is told when one bites. If no word comes for four seconds, the second computer goes on by itself, so nobody stands among frozen dead. More than 150 m apart, each of you has a crowd of your own around you. Whoever has the menu open, or sits at the wheel, is left alone, and for the other one everything goes on.
+- **How doors and drawers work.** Whatever changes one, a hand, a hammer or the dead, its new state goes to the other computer within a quarter of a second. If both of you change the same one in the same moment, the one who was there first says once more how it is, and both have the same again (`world/shared.ts`).
+- **Never too much at once.** The relay throws away what comes faster than 25 messages a second. What has to arrive waits its turn (`net/paced.ts`), five a second at most.
+- **Both of you need the same version of the game.** If one page is older, the game says so: reload both.
 - **Who you are (Chris, 6:11 PM: "no one's picking Nora every time"):** you pick Nora or Wes on the Multiplayer page (`&as=her` or `&as=him`). If both pick the same one, whoever came first keeps it, and the other is told so. Whoever opens a plain link gets whoever is free.
 - **For friends who need it simple:** in a room, the menu has "Copy the link for your friend". Whoever opens that link has nothing to type.
 - **The first real game (Chris and a friend, Dec 30, 2026, evening):** two people played over the live site. In Chris's words it was "almost two games in one": each had their own zombies, boards on windows showed only for whoever put them up, and some things were missing for one of them.

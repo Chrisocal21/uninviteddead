@@ -3,8 +3,11 @@ import type { Who } from '../friend/duo';
 import type { PlayerState } from '../player/state';
 import { linkFor, pair, type Link } from './link';
 import type { Room as Place } from './address';
-import { write, type Msg } from './msg';
-import { Room, type Heard } from './room';
+import type { WayNow } from '../world/shared';
+import { crowdMsgs, lootMsgs, wayMsgs, write, type DeadMsg, type Left, type Msg } from './msg';
+import { Paced } from './paced';
+import type { Sight } from '../zombie/share';
+import { Room, lasting, type Heard } from './room';
 
 /** How long you wait for word from whoever is there already, before you pick a hero (s). */
 const LISTENS = { windows: 1.2, relay: 3, bot: 0 } as const;
@@ -21,11 +24,28 @@ export class Together {
   private ran = -Infinity;
   now = () => performance.now() / 1000;
   private say(all: readonly Msg[]) { for (const m of all) this.link.send(write(m)); }
-  private tick(me: PlayerState | null, hours: number | null, ride = false) { const { out, news } = this.room.tick(this.now(), me, hours, ride); this.news.push(...news); this.say(out); }
+  private tick(me: PlayerState | null, hours: number | null, ride = false, rest = false) { const { out, news } = this.room.tick(this.now(), me, hours, ride, rest); this.news.push(...news); this.say(out); }
   /** Resolves once you know who is there, and so who you are. */
-  async settle(): Promise<Who> { const till = this.now() + LISTENS[this.place.by]; this.tick(null, null); while (this.now() < till && !this.room.peer) await new Promise((go) => setTimeout(go, 60)); await new Promise((go) => setTimeout(go, 60)); this.news.length = 0; return this.room.who; }
+  async settle(): Promise<Who> { const till = this.now() + LISTENS[this.place.by]; this.tick(null, null); while (this.now() < till && !this.room.peer) await new Promise((go) => setTimeout(go, 60)); await new Promise((go) => setTimeout(go, 60)); this.news = this.news.filter(lasting); return this.room.who; }
   /** Each frame. What happened since the last one. */
-  update(me: PlayerState | null, hours: number | null, ride: boolean): Heard[] { this.ran = this.now(); this.hours = hours; this.tick(me, hours, ride); return this.news.splice(0); }
+  update(me: PlayerState | null, hours: number | null, ride: boolean, rest = false): Heard[] { this.ran = this.now(); this.hours = hours; this.tick(me, hours, ride, rest); if (this.room.peer) this.say(this.line.due(this.ran)); return this.news.splice(0); }
   get why() { return this.room.full ? 'Two are playing here already' : this.link.why(); }
   theirs() { return this.room.at(this.now()); }
+  /** Something happened to one of the dead: the other one has to know. */
+  tell(m: Omit<Extract<DeadMsg, { t: 'hit' }>, 'id'> | Omit<Extract<DeadMsg, { t: 'lain' }>, 'id'>) { if (!this.room.peer) return; const all = [{ ...m, id: this.room.id } as DeadMsg]; if (m.t === 'hit') this.say(all); else this.line.add(all); }
+  /** One of the dead bit the other one just now. */
+  bite(i: number, g: number) { if (this.room.peer) this.say([{ t: 'bite', id: this.room.id, at: this.now(), i, g }]); }
+  /** Doors, windows and boards that changed here. */
+  ways(all: readonly WayNow[]) { this.line.add(wayMsgs(this.room.id, all)); }
+  /** Places that were looked through here, and what is left in them. */
+  left(all: readonly Left[]) { this.line.add(lootMsgs(this.room.id, all)); }
+  /** What has to arrive, one after the other. */
+  private line = new Paced<Msg>(0.2);
+  /** Somebody has just come: what waited is told them anew. */
+  anew() { this.line.clear(); }
+  private showed = -Infinity;
+  /** Where all of the dead are, some ten times a second, and half as often while none of them is after anybody. `all`: only asked for when it is time. */
+  crowd(all: () => Sight) { const now = this.now(); if (!this.room.peer || !this.room.first || now < this.showed) return; const s = all(), out = crowdMsgs(this.room.id, now, s); this.showed = now + 0.098 * out.length * ([...s.up.values()].some((k) => k.state !== 'wander') ? 1 : 2); this.say(out); }
+  dead() { return this.room.dead(this.now()); }
+  bites() { return this.room.bites(this.now()); }
 }

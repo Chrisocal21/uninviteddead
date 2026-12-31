@@ -71,6 +71,9 @@ export class Mind {
     return false;
   }
 
+  /** Only watched: somebody else's computer thinks for it. */
+  pass(dt: number) { this.time += dt; this.steady -= dt; }
+
   /** Being hit always tells it where you are. A shove always staggers it. True if this was the end of it. */
   hurt(damage: number, from: Pt, shove = false): boolean {
     if (this.state === 'dead') return false;
