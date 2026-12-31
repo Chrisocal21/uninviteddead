@@ -1353,7 +1353,7 @@ async function main() {
   /** Recipe books on the counters of the diner, the tavern, the bakery and the bookstore. */
   const books_ = booksIn(insides).map((b) => ({ ...b, color: BOOKS[b.id].color, own: BOOKS[b.id].title.replace(/^The /, 'the ') })), booksDrawn = createLying((l) => book(l.color)); scene.add(booksDrawn.object); booksDrawn.show(books_);
   const bookBy = () => { const e = eye_(), d = ahead_(); return books_.find((b) => { const x = b.x - e.x, y = b.y - e.y, z = b.z - e.z, far = Math.hypot(x, y, z); return far < 2.1 && (x * d.x + y * d.y + z * d.z) / far > (learned(b.id, recipes_).fresh.length ? 0.86 : 0.97); }) ?? null; };
-  const readBook = (b: (typeof books_)[number]) => { const { fresh, say } = learned(b.id, recipes_); for (const q of fresh) recipes_.add(q); sounds.scuff(); if (fresh.length) moment('find'); say2(fresh.length ? `${say}. They are on your Crafting tab now` : say); }; // it stays where it is: everybody who plays here has to come and read it (Chris, Dec 30, 2026)
+  const readBook = (b: (typeof books_)[number]) => { const { fresh, say } = learned(b.id, recipes_); for (const q of fresh) recipes_.add(q); sounds.scuff(); if (fresh.length) moment('find'); say2(say); }; // it stays where it is: everybody who plays here has to come and read it (Chris, Dec 30, 2026)
   /** The book before you. One you have not read goes before the drawers behind it. */ const toRead = (fresh: boolean): Chore | null => { const b = bookBy(); return b && (!fresh || learned(b.id, recipes_).fresh.length) ? { hint: `${keyFor('search')} to read ${b.own}`, now: true, act: () => readBook(b) } : null; };
   const chore = (): Chore | null => {
     const key = keyFor('search'), prey = downed();
