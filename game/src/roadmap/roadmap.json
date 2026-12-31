@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 00:04",
+  "updated": "2026-12-31 09:17",
   "plan": [
     { "day": "2026-12-30", "name": "Tonight", "about": "Finish what is half built.", "items": [
       { "name": "This page", "state": "done" },
@@ -28,6 +28,7 @@
       { "name": "Wild food: berries, mushrooms, nettles and cattails", "state": "done", "when": "2026-12-30" },
       { "name": "A garden, and fertilizer to make it grow faster", "state": "done", "when": "2026-12-30" },
       { "name": "Sleep, save, and wake up where your bed is", "state": "done", "when": "2026-12-30" },
+      { "name": "The game saves itself every few minutes, and when you close it", "state": "done", "when": "2026-12-31" },
       { "name": "Deer, boar, rabbits and bears to live off", "state": "done", "when": "2026-12-30" },
       { "name": "Pick up a whole deer or boar, carry it and lay it in the truck", "state": "done", "when": "2026-12-30" },
       { "name": "A deer over your shoulder, and rabbits and birds hanging off the side of your pack, next to your weapons", "state": "next" },

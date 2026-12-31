@@ -8,6 +8,13 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 31, 2026
 
+### The game saves itself
+
+![Closed the page in the middle of the game, came back: same place, same hour, same rounds. The menu says when it last saved.](2026-12-31/0909-game-saves-itself.jpg)
+
+Closed the page in the middle of the game, came back: same place, same hour, same rounds. The menu says when it last saved.  
+*9:09 AM, step Step 3: your game is kept, Show off. File: `docs/pictures/2026-12-31/0909-game-saves-itself.jpg`*
+
 ### The first night
 
 ![Played from the start as a new player. Something is outside, Wes has killed it in the living room.](2026-12-31/0840-first-night.jpg)

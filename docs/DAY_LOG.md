@@ -6,11 +6,11 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 31, 2026, 8:58 AM
+**Last update:** Dec 31, 2026, 9:17 AM
 
-- **Step:** 3: Your game is kept when you close it
-- **Doing:** Saving every few minutes and when the page closes, and starting again right where you were
-- **Next:** More houses you can walk into, and shops that show the panic
+- **Step:** 4: Concrete stops feeling empty
+- **Doing:** More houses you can walk into
+- **Next:** Shops that show the panic, fishing line, and the fire station
 - **The live game:** As it was last night. Nothing of today is on it: it waits for Chris's yes
 - **Stuck or broken:** Nothing
 - **Waiting on Chris:** A yes or no at lunch, with pictures
@@ -18,6 +18,10 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 ## Newest pictures
 
 All of them, with captions: [docs/pictures](pictures/README.md).
+
+![Closed the page in the middle of the game, came back: same place, same hour, same rounds. The menu says when it last saved.](pictures/2026-12-31/0909-game-saves-itself.jpg)
+
+*9:09 AM, step Step 3: your game is kept: Closed the page in the middle of the game, came back: same place, same hour, same rounds. The menu says when it last saved.*
 
 ![Played from the start as a new player. Something is outside, Wes has killed it in the living room.](pictures/2026-12-31/0840-first-night.jpg)
 
@@ -27,18 +31,14 @@ All of them, with captions: [docs/pictures](pictures/README.md).
 
 *8:14 AM, step 1: Last night put together: One hand on the gun while you cook. As soon as one of the dead is in sight, the second hand comes to it, and the shot goes where the dot is.*
 
-![Three deer and a boar in the truck, two layers. A fifth does not fit. You open the tailgate with a deer on your shoulder and lay it on top.](pictures/2026-12-31/0814-deer-pile.jpg)
-
-*8:14 AM, step 1: Last night put together: Three deer and a boar in the truck, two layers. A fifth does not fit. You open the tailgate with a deer on your shoulder and lay it on top.*
-
 ## Today's steps
 
 | Step | What | State |
 |---|---|---|
 | 1 | Put last night together, and test it | done, on the branch |
 | 2 | Look for problems, and named starts | done, on the branch |
-| 3 | Your game is kept when you close it | now |
-| 4 | Concrete stops feeling empty | waiting |
+| 3 | Your game is kept when you close it | done, on the branch |
+| 4 | Concrete stops feeling empty | now |
 | 5 | The sawed-off is found, not given | waiting |
 | 6 | Boards get weak | waiting |
 | 7 | Polish, worst first | waiting |
@@ -50,6 +50,7 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 
 **Dec 31, 2026**
 
+- **9:17 AM** The game now saves itself: every two minutes, when you close the page, and when you quit. You come back where you stood, on the same floor, in the truck if you sat in it. Not in the middle of a horde: then you go on from sunset. Dying still takes you to your bed. One save takes 2 thousandths of a second. An old save from last night loads. In a room for two nothing is saved, as before, and your own game stays as you left it
 - **8:58 AM** Played the first day from the start, alone and with two windows. 18 things written down in FOUND.md, worst first, with pictures. The worst: with two players you cannot sleep, and a deer you carry floats through you. Three named starts for testing (first evening, just before the horde, a base in week three), only in the copy we work on
 - **8:17 AM** **Step 1: everything from last night runs together** on the branch `day/dec-31`: cooking, the two tables, the lock on the build menu, the gun and the hands, the deer pile, the menu keys, and the cooking for two. Types, build and all 1,381 tests pass. Played: cooking with the gun in hand and shooting in between, skinning a rabbit at a table and at a fire, four animals in the truck, and a save made in the live version, which opens with everything in its place.
 - **12:05 AM** Two players: whoever sits in a parked car is really drawn in it. Looked at and measured in all eleven kinds of cars, and nobody sticks out of a roof or a door. Also played helping each other up at three distances: 45 seconds are enough for a friend within about 250 meters.

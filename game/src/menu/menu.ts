@@ -9,7 +9,7 @@ export const writing = (e: EventTarget | null) => (e instanceof HTMLInputElement
 /** What fills a tab, each time it opens. `stick`: the right stick over it (px), `zoom`: the triggers. */
 export type Filler = { show(): void; stick?(x: number, y: number): void; zoom?(by: number): void };
 /** How things stand, asked for each time the menu opens. */
-export type Now = { hours: number; title: string; more: string; vitals: [string, number][]; /** About the graphics, or ''. */ note: string };
+export type Now = { hours: number; title: string; more: string; vitals: [string, number][]; /** Closing the game now loses nothing. */ safe: boolean; horde: boolean; /** About the graphics, or ''. */ note: string };
 
 export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void; quit(): void; /** Hands on the way into this room. What came of it, for the button. */ invite?(): Promise<string>; /** Out of the room. */ alone?(): void }, testing = false, room: { far: boolean } | null = null) {
   const $ = <T extends HTMLElement = HTMLElement>(q: string) => cover.querySelector<T>(q)!;
@@ -41,12 +41,12 @@ export function createMenu(cover: HTMLElement, on: { play(): void; fresh(): void
   };
   const line = (tag: string, text: string, into: HTMLElement) => { const e = document.createElement(tag); e.textContent = text; into.append(e); return e; };
   const draw = () => {
-    list = entries({ started, saved: save !== null, came, room }); sure = null;
+    list = entries({ started, saved: save !== null, came, room, safe: now?.safe }); sure = null;
     go.replaceChildren(...list.map((e) => { const b = button(e.id); b.onclick = () => press(e); b.onblur = () => { if (sure === e.id) { sure = null; label(); } }; if (isPage(e.id)) b.setAttribute('aria-controls', 'page'); return b; }));
     label();
     cover.classList.toggle('paused', started); strip.hidden = !started;
     name.textContent = started ? 'Paused' : ''; // the name itself is a picture
-    saved.textContent = ready ? saveLine({ started, hours: save, now: now?.hours ?? 0 }) : '';
+    saved.textContent = ready ? saveLine({ started, hours: save, now: now?.hours ?? 0, safe: now?.safe, horde: now?.horde }) : '';
     state.hidden = !started || !now;
     state.replaceChildren();
     if (!started || !now) return;
