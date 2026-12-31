@@ -1,0 +1,59 @@
+/**
+ * Puts the school over the road, its field, and what was set up there in 2019 where they belong. Each is a piece built round its own middle (`school.ts`, `zone.ts`), and `placed` turns it and sets it down:
+ * what the town draws, what stops you, what has to be off the ground, how high its floors are, and what is written on it. Nothing in the game calls this yet: the real school stands past the edge of today's map.
+ */
+import type { Bare } from '../land/index';
+import type { Pt } from '../land/valley/types';
+import type { Solid } from '../gun/cast';
+import { town } from './age';
+import type { Crew } from './facade';
+import { OFF, PAINTS, shapeOf, type Mark } from './marks';
+import { SCHOOL, SCHOOL_ROUND, fieldFits, fieldGround, fieldSolids, schoolFits, schoolGround, schoolSolids } from './school';
+import { raiseField, raiseSchool } from './schoolView';
+import { WAY_IN, busFloor, spotOf, zoneGround, zoneOf, zoneSolids, type Part } from './zone';
+import { raiseZone } from './zoneView';
+
+type Land = (x: number, z: number) => number;
+/** Where the middle of a piece is, and how it is turned about it (0: as it was built). */
+export type Place = { x: number; z: number; yaw: number };
+export type Placed = {
+  /** For the town's own meshes. */ draw: (pairAt: (x: number, z: number) => Crew, at: Land) => void; /** For the land: no trees, no grass, cinders on the track. */ bare: Bare[];
+  /** What stops you and bullets, only you, only bullets; and how high a floor is that you walk on, for feet this high. */ solids: (at: Land) => { solids: Solid[]; mesh: Solid[]; hard: Solid[] }; floor: (at: Land) => (x: number, z: number, feet: number) => number;
+  /** What people wrote there, or pinned up. */ marks: (at: Land) => Mark[];
+};
+/** From a piece's own ground to the world's, and back. */
+export const outOf = (p: Place, u: number, v: number): Pt => ({ x: p.x + u * Math.cos(p.yaw) + v * Math.sin(p.yaw), z: p.z - u * Math.sin(p.yaw) + v * Math.cos(p.yaw) });
+export const into = (p: Place, x: number, z: number): Pt => { const dx = x - p.x, dz = z - p.z, c = Math.cos(p.yaw), s = Math.sin(p.yaw); return { x: dx * c - dz * s, z: dx * s + dz * c }; };
+
+/** The last arrow of all, in under the school: straight on, to the field, which lies on the side of -z. */
+function under(at: Land): Mark[] {
+  if (town.age <= 0) return []; const x = SCHOOL.x - SCHOOL.gate + OFF, z = SCHOOL.z1 - 5, w = 3.6, h = w / shapeOf('wall2'), ww = 2.7, wh = ww / shapeOf('w_field'), y = Math.max(at(x, z - 2), at(x, z + 2)) + 0.75, on = { on: 'wall' as const, paint: [...PAINTS.orange] as Mark['paint'], x, z, ux: 0, uz: -1, age: town.age };
+  return [{ ...on, pic: 'wall2', y: y + wh + h / 2, w, h, turn: 0.03 }, { ...on, pic: 'w_field', y: y + wh / 2, z: z + 0.15, w: ww, h: wh, turn: -0.03 }];
+}
+/** Papers on the two boards behind the gate, and on the fence beside it, where people stood in line. */
+function pinned(parts: readonly Part[], at: Land): Mark[] {
+  const on = (p: Part, pic: Mark['pic'], u: number, y: number, off: number, w: number): Mark => { const s = spotOf(p, u, off); return { pic, paper: true, on: 'wall', x: s.x, y: at(p.x, p.z) + y, z: s.z, ux: Math.cos(p.yaw), uz: -Math.sin(p.yaw), w, h: w / shapeOf(pic), turn: Math.sin(u * 40 + p.x) * 0.07, age: town.age }; };
+  const boards = parts.filter((p) => p.kind === 'board'), row = [['n_where', 'n_bring', 'n_noon'], ['n_curfew', 'n_bus', 'n_water']] as const, fence = parts.filter((p) => p.kind === 'panel' && p.state === 0 && Math.hypot(p.x - WAY_IN.x, p.z - WAY_IN.z) < 11).slice(0, 3), left = ['n_him', 'n_sister', 'n_hand', 'n_her', 'n_dog', 'n_where2', 'n_rag', 'n_scrap', 'n_him'] as const;
+  return [...boards.flatMap((p, i) => row[i % 2].map((pic, k) => on(p, pic, -0.8 + k * 0.78, 1.5 - (k % 2) * 0.12, 0.07, 0.42))), ...fence.flatMap((p, i) => [0, 1, 2].map((k) => on(p, left[i * 3 + k], -0.7 + k * 0.5 + i * 0.1, 1.42 - ((k + i) % 3) * 0.13, 0.075, 0.27)))];
+}
+
+const NONE: Placed = { draw: () => undefined, bare: [], solids: () => ({ solids: [], mesh: [], hard: [] }), floor: () => () => -Infinity, marks: () => [] };
+/** Everything about one of the two pieces, set down at `p`. `busy`: the outlines of what stands there already (cars, poles). `stood`: what somebody built or left in an old save: it stays, and what would stand in it is not there for them. */
+export function placed(piece: 'school' | 'field', p: Place, busy: readonly Pt[][] = [], stood: readonly Pt[] = []): Placed {
+  const mine = stood.map((s) => into(p, s.x, s.z)), school = piece === 'school', fits = school ? schoolFits(mine) : fieldFits(mine), parts = school ? [] : zoneOf(busy.map((q) => q.map((s) => into(p, s.x, s.z))), mine); if (school && !fits) return NONE;
+  const own = (at: Land): Land => (u, v) => { const w = outOf(p, u, v); return at(w.x, w.z); }, turn = (l: Solid[]) => l.map((s) => ({ ...s, points: s.points.map((q) => outOf(p, q.x, q.z)) }));
+  const wide = (b: Bare): Bare => { const c = [[b.x0, b.z0], [b.x1, b.z0], [b.x1, b.z1], [b.x0, b.z1]].map(([u, v]) => outOf(p, u, v)), { inside, gravel } = b; return { ...b, x0: Math.min(...c.map((q) => q.x)), x1: Math.max(...c.map((q) => q.x)), z0: Math.min(...c.map((q) => q.z)), z1: Math.max(...c.map((q) => q.z)), inside: (x, z) => { const q = into(p, x, z); return inside ? inside(q.x, q.z) : q.x > b.x0 && q.x < b.x1 && q.z > b.z0 && q.z < b.z1; }, ...(gravel ? { gravel: gravel.map((q) => outOf(p, q.x, q.z)) } : {}) }; };
+  return {
+    draw(pairAt, at) {
+      const used = new Set<Crew>(), here = (u: number, v: number) => { const w = outOf(p, u, v), c = pairAt(w.x, w.z); used.add(c); for (const k of [c.shell, c.trim, c.panes]) k.base = p; return c; }, land = own(at);
+      if (school) raiseSchool(here, land); else { if (fits) raiseField(here, land); raiseZone(parts, here, land); }
+      for (const c of used) { for (const k of [c.shell, c.trim, c.panes]) k.base = null; c.shell.top = c.trim.top = null; }
+    },
+    bare: (school ? schoolGround() : [...(fits ? fieldGround() : []), ...zoneGround(parts)]).map(wide),
+    solids: (at) => { const land = own(at), z = zoneSolids(parts, land); return { solids: turn([...(school ? schoolSolids(land) : fits ? fieldSolids(land) : []), ...z.solids]), mesh: turn(z.mesh), hard: turn(z.hard) }; },
+    floor: (at) => { const f = busFloor(parts, own(at)); return (x, z, feet) => { const q = into(p, x, z); return f(q.x, q.z, feet); }; },
+    marks: (at) => (school ? under(own(at)) : pinned(parts, own(at))).map((m) => { const w = outOf(p, m.x, m.z), c = Math.cos(p.yaw), s = Math.sin(p.yaw); return { ...m, x: w.x, z: w.z, ux: m.ux * c + m.uz * s, uz: m.uz * c - m.ux * s }; }),
+  };
+}
+/** The ground the school takes, for whoever looks for its place (`CLEAR` in `school.ts`: how high it leaves the street free). */
+export const schoolAt = (p: Place): Pt[] => SCHOOL_ROUND.map((q) => outOf(p, q.x, q.z));
