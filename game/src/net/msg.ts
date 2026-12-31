@@ -15,6 +15,7 @@ import type { PlayerState } from '../player/state';
 import { USE_IDS } from '../player/use';
 import { pack, unpack, type Packet } from '../player/wire';
 import { BODIES_MOST, OWNERS, packStand, standOf, type Part, type Sight, type Stand } from '../zombie/share';
+import { OLDEST } from '../life/boards';
 import { DOOR, FULL } from '../world/ways';
 import type { Row, WayNow } from '../world/shared';
 
@@ -78,8 +79,8 @@ export const things = (all: readonly Stack[]) => all.map((s) => [ITEM_IDS.indexO
 const AT = /^-?\d{1,4}\.\d,-?\d{1,4}\.\d$/, PLACE = /^[\w:.,# -]{1,60}$/;
 const tookOf = (v: unknown): Took[] => { if (!Array.isArray(v) || typeof v[0] !== 'string' || !PLACE.test(v[0]) || v.length < 2 || v.length > 5) return []; const all = v.slice(1).map((n) => num(n, -1e3, 1e9)); return all.includes(null) ? [] : [[v[0], all as number[]]]; };
 const wayOf = (v: unknown): WayNow[] => {
-  if (!Array.isArray(v) || typeof v[0] !== 'string' || !AT.test(v[0])) return []; const boards = num(v[1], 0, FULL), hurt = num(v[2], 0, DOOR), bits = num(v[3], 0, 255); if (boards === null || hurt === null || bits === null) return []; const b = Math.floor(bits);
-  return [{ key: v[0], boards: Math.floor(boards), hurt, glass: (b & 1) > 0, open: b & 2 ? (b & 4) > 0 : null, broken: (b & 8) > 0 }];
+  if (!Array.isArray(v) || typeof v[0] !== 'string' || !AT.test(v[0])) return []; const boards = num(v[1], 0, FULL), hurt = num(v[2], 0, DOOR), bits = num(v[3], 0, 255), old = num(v[4], 0, OLDEST); if (boards === null || hurt === null || bits === null) return []; const b = Math.floor(bits);
+  return [{ key: v[0], boards: Math.floor(boards), hurt, glass: (b & 1) > 0, open: b & 2 ? (b & 4) > 0 : null, broken: (b & 8) > 0, ...(old ? { old } : {}) }];
 };
 /** What came in, or null if it is nothing we know. */
 export function read(raw: unknown): Msg | null {
@@ -99,7 +100,7 @@ export function read(raw: unknown): Msg | null {
 }
 const c2 = (v: number) => Math.round(v * 100) / 100, c3 = (v: number) => Math.round(v * 1000) / 1000;
 export const write = (m: Msg): string => JSON.stringify(m.t === 'me' ? { ...m, more: { ...m.more, ...(m.more.ride ? { ride: aboardRow(m.more.ride) } : {}), ...(m.more.sit ? { sit: [m.more.sit.x, m.more.sit.y, m.more.sit.z, m.more.sit.yaw].map(c2) } : {}), ...(m.more.game ? { game: [KINDS.indexOf(m.more.game.kind), c2(m.more.game.size), Number(m.more.game.buck)] } : {}), ...(m.more.prep ? { prep: [PREP_IDS.indexOf(m.more.prep.id), m.more.prep.n] } : {}) } } : m.t === 'dead' ? { ...m, raid: Number(m.raid), up: m.up.map(packStand), lie: m.lie.flat(), ...(m.wild ? { wild: m.wild.map(packBeast) } : {}) } : m.t === 'beast' ? { ...m, by: m.by.map(c2) } : m.t === 'hit' ? { ...m, by: m.by.map(c2), b: m.b && m.b.map(c3), v: m.v && m.v.map(c2) } : m.t === 'lain' ? { ...m, x: c2(m.x), y: c2(m.y), z: c2(m.z), yaw: c2(m.yaw), has: things(m.has) } : m.t === 'loot' ? { ...m, l: m.l.map(leftOf) } : m.t === 'took' ? { ...m, k: m.k.map(tookRow) } : m.t === 'way' ? { ...m, w: m.w.map(rowOf) } : m);
-const rowOf = (w: WayNow) => [w.key, w.boards, w.hurt, Number(w.glass) | (Number(w.open !== null) << 1) | (Number(!!w.open) << 2) | (Number(w.broken) << 3)];
+const rowOf = (w: WayNow) => [w.key, w.boards, w.hurt, Number(w.glass) | (Number(w.open !== null) << 1) | (Number(!!w.open) << 2) | (Number(w.broken) << 3), ...(w.old ? [w.old] : [])];
 const tookRow = ([key, all]: Took) => [key, ...all.map(c2)];
 const leftOf = (p: Left) => [p.key, things(p.has)];
 /** In as many messages as it takes for each to fit. */

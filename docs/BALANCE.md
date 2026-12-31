@@ -108,7 +108,7 @@ Since Dec 30, 2026 (Chris) every one of them has cloth and one useful thing that
 | Build something (one wall, the cheapest) | 2 | 3 |
 | **All** | **10** | **20** |
 
-"Make a house yours" costs nothing if its doors still shut. A new door is 2 planks and 4 nails.
+"Make a house yours" costs nothing if its doors still shut. A new door is 2 planks and 4 nails. Boards get weak outside: from day 7 on, 1 plank and 3 nails make all the boards of one door or window good again. A whole house after two weeks is about 8 planks and 24 nails, a third of what it took.
 
 **One small house:** the 2 by 2 cabin in `build/house.ts`, one storey. 4 foundations, 4 floors over it, 1 wall, 5 windows, 2 doors and 4 roof pieces: **46 planks and 73 nails.**
 

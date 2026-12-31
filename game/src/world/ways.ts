@@ -1,6 +1,7 @@
 /** The ways into the buildings you can go into: their doors and windows, what keeps them shut, and what the dead do about it. Pure rules, no drawing. */
 import type { Solid } from '../gun/cast';
 import type { Pt } from '../land/valley/types';
+import { comesOff, might, weak } from '../life/boards';
 import type { Door } from './doors';
 import { THICK, type Hole, type Inside } from './inside';
 import { along, type Side } from './plots';
@@ -8,23 +9,24 @@ import { along, type Side } from './plots';
 export type Way = {
   /** Named by where it is, so a save still fits when more buildings open. */ key: string; s: Inside; /** Its wall, seen from outside. */ side: Side; hole: Hole;
   /** The door in it, or null for a window. */ door: Door | null; /** A window that still has its glass. */ glass: boolean;
-  boards: number; /** What has been knocked off the outermost thing in the way. */ hurt: number;
+  boards: number; /** What has been knocked off the outermost thing in the way. */ hurt: number; /** How long the boards have been out there (days): `life/boards.ts`. */ old: number;
 };
 /** A way in as the dead see it: into one of the town's buildings, or into something built of the kit. */
-export type Breach = Pick<Way, 'key' | 'side' | 'hole' | 'glass' | 'boards' | 'hurt'> & {
+export type Breach = Pick<Way, 'key' | 'side' | 'hole' | 'glass' | 'boards' | 'hurt'> & { old?: number;
   s: { floor: number }; door: { open: boolean; broken?: boolean } | null;
   /** The piece it is, null for a gap; not there at all in the town's own. */ piece?: object | null; /** What it takes in all. */ most?: number;
   /** They climb it when it is open, rather than walk. */ climb?: boolean; /** It lets nobody through while it stands. */ shut?: boolean;
 };
 /** What is kept in a save. */
-export type KeptWay = { boards: number; hurt: number; glass: boolean; broken: boolean };
+export type KeptWay = { boards: number; hurt: number; glass: boolean; broken: boolean; /** Not there in saves from before boards got old: they count as new. */ old?: number };
 /** How many boards fit, how much a door and a board can take, how hard and how often one of the dead hits (s). One of them needs 20 s for a door and 12 for a board. */
 export const FULL = 3, DOOR = 100, BOARD = 60, BLOW = 5.75, BEAT = 1.15;
 /** A window with its sill higher than this is no way in (m). How long climbing through a lower one takes them (s). */
 const HIGH = 1.4;
 export const CLIMB = 2.6;
-/** What it takes: a board, a new door, and mending what is there. */
-export const COST = { board: { plank: 1, nails: 2 }, door: { plank: 2, nails: 4 }, mend: { plank: 0, nails: 1 } } as const;
+/** What it takes: a board, a new door, mending what is there, and making all the old boards of one door or window good again. */
+export const COST = { board: { plank: 1, nails: 2 }, door: { plank: 2, nails: 4 }, mend: { plank: 0, nails: 1 }, patch: { plank: 1, nails: 3 } } as const;
+export type Job = keyof typeof COST;
 /** How far off you can work on one, and how far off banging and hammering are heard (m). */
 const REACH = 2; export const BANG = 40, HAMMER = 30;
 /** The most of them at one shut way in. At an open one they wait their turn. */
@@ -36,36 +38,44 @@ export function waysOf(insides: Inside[], doors: Door[], kept: Record<string, Ke
   return insides.flatMap((s) => {
     const own = doors.filter((o) => o.s === s), out: Way[] = [];
     s.outer.forEach(({ side, windows, doors: holes }, n) => {
-      const add = (hole: Hole, door: Door | null) => { const p = along(side, (hole.from + hole.to) / 2); out.push({ key: `${p.x.toFixed(1)},${p.z.toFixed(1)}`, s, side, hole, door, glass: !door, boards: 0, hurt: 0 }); };
+      const add = (hole: Hole, door: Door | null) => { const p = along(side, (hole.from + hole.to) / 2); out.push({ key: `${p.x.toFixed(1)},${p.z.toFixed(1)}`, s, side, hole, door, glass: !door, boards: 0, hurt: 0, old: 0 }); };
       for (const h of holes) add(h, own[n === 0 ? 0 : 1]);
       windows.forEach((h, i) => { if (h.y0 <= HIGH && !(s.plan === 'store' && n === 0 && i === 0)) add(h, null); }); // the shop's first window was boarded up for good
     });
     const panes = out.filter((w) => !w.door), first = Math.abs(Math.round(s.front.a.x * 7 + s.front.a.z * 13));
     for (let k = 0; k < Math.min(2, panes.length); k++) panes[(first + k * 2) % panes.length].glass = false;
-    for (const w of out) { const was = kept[w.key]; if (!was) continue; w.boards = was.boards; w.hurt = was.hurt; if (w.door) { if (was.broken) w.door.broken = w.door.open = true; } else w.glass = was.glass; }
+    for (const w of out) { const was = kept[w.key]; if (!was) continue; w.boards = was.boards; w.hurt = was.hurt; w.old = (was.boards && was.old) || 0; if (w.door) { if (was.broken) w.door.broken = w.door.open = true; } else w.glass = was.glass; }
     return out;
   });
 }
-export const keepWays = (all: Way[]): Record<string, KeptWay> => Object.fromEntries(all.map((w) => [w.key, { boards: w.boards, hurt: w.hurt, glass: w.glass, broken: !!w.door?.broken }]));
+export const keepWays = (all: Way[]): Record<string, KeptWay> => Object.fromEntries(all.map((w) => [w.key, { boards: w.boards, hurt: w.hurt, glass: w.glass, broken: !!w.door?.broken, ...(w.boards && w.old ? { old: Math.round(w.old * 100) / 100 } : {}) }]));
 
 /** Nothing in it at all. */
 export const gapes = (w: Breach) => !w.shut && !w.boards && (w.door ? w.door.open : !w.glass);
+/** How much one of its boards can take: less when they are old. */
+export const tough = (w: { old?: number }) => BOARD * might(w.old ?? 0);
 /** How much it can still take. */
-export const holds = (w: Breach) => (w.piece !== undefined ? (w.glass ? 1 : 0) + (w.glass && !w.shut ? 0 : (w.most ?? 0) - w.hurt) : w.boards * BOARD + (w.door ? (w.door.open ? 0 : DOOR) : w.glass ? 1 : 0) - w.hurt);
+export const holds = (w: Breach) => (w.piece !== undefined ? (w.glass ? 1 : 0) + (w.glass && !w.shut ? 0 : (w.most ?? 0) - w.hurt) : w.door && !w.door.open ? DOOR - w.hurt + w.boards * tough(w) : (w.glass ? 1 : 0) + (w.boards ? Math.max(1, tough(w) - w.hurt) + (w.boards - 1) * tough(w) : 0));
 /** One blow from outside: the door or the glass goes first, then the boards. What gave way, if anything did. */
 export function bang(w: Way, by = BLOW): 'door' | 'glass' | 'board' | null {
   if (gapes(w)) return null;
   if (w.glass) { w.glass = false; return 'glass'; }
   w.hurt += by;
   if (w.door && !w.door.open) { if (w.hurt < DOOR) return null; w.hurt = 0; w.door.open = w.door.broken = true; return 'door'; }
-  if (w.hurt < BOARD) return null;
-  w.hurt = 0; w.boards--; return 'board';
+  if (w.hurt < tough(w)) return null;
+  off(w); return 'board';
 }
-/** What there is to do to it with a hammer. An open door has to be shut first. */
-export const jobOf = (w: Way): keyof typeof COST | null => (w.hurt > 0 ? 'mend' : w.door?.broken && !w.boards ? 'door' : w.boards < FULL && !(w.door && w.door.open && !w.door.broken) ? 'board' : null);
-export function work(w: Way, job: keyof typeof COST) { if (job === 'mend') w.hurt = 0; else if (job === 'door') { w.door!.broken = false; w.door!.open = false; } else w.boards = Math.min(FULL, w.boards + 1); }
+const off = (w: Way) => { w.hurt = 0; w.boards--; if (!w.boards) w.old = 0; };
+/** What there is to do to it with a hammer, the first thing first. An open door has to be shut before anything else. */
+export const jobsOf = (w: Way): Job[] => [...(weak(w) ? ['patch' as const] : []), ...(w.hurt > 0 ? ['mend' as const] : w.door?.broken && !w.boards ? ['door' as const] : w.boards < FULL && !(w.door && w.door.open && !w.door.broken) ? ['board' as const] : [])];
+export const jobOf = (w: Way): Job | null => jobsOf(w)[0] ?? null;
+export function work(w: Way, job: Job) { if (job === 'mend') w.hurt = 0; else if (job === 'patch') w.old = w.hurt = 0; else if (job === 'door') { w.door!.broken = false; w.door!.open = false; } else if (w.boards < FULL) { w.old = (w.old * w.boards) / (w.boards + 1); w.boards++; } }
+/** What was knocked off a door that is shut stays knocked off when a board behind it goes. */
+const doors = (w: Way) => (w.door && !w.door.open ? w.hurt : 0);
+/** What you get for the last board: ask before you take it off. */
+export const refund = (w: Way) => comesOff(w.old, (w.hurt - doors(w)) / BOARD);
 /** Takes the last board off again. */
-export const pry = (w: Way) => { if (!w.boards) return false; w.boards--; w.hurt = 0; return true; };
+export const pry = (w: Way) => { if (!w.boards) return false; const hurt = doors(w); off(w); w.hurt = hurt; return true; };
 
 /** Which third of the opening each board covers: low, high, then the gap at your eyes. */
 const THIRDS = [0, 2, 1];

@@ -4,15 +4,15 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { sleeved } from '../car/wiresModel';
 import { HAND_FIST, HAND_FLAT, mirrored } from '../gun/hand';
 import { clearGlass, paneShape } from './leaves';
-import { look, yawOf } from './fronts';
-import { THICK } from './inside';
+import { stepOf } from '../life/boards';
+import { nailUp } from './boardsView';
+import { yawOf } from './fronts';
 import { Kit } from './kit';
 import { along } from './plots';
-import { boardsOf, type Way } from './ways';
+import type { Way } from './ways';
 
 /** How far off they are drawn (m). */
 const DRAWN = 90, /** Blows of the hammer to a job. */ BLOWS = 4, GLASS_DRAWN = 45;
-const WOOD = [look('wood', 1, 0.88, 0.72), look('wood', 0.86, 0.74, 0.6), look('wood', 0.95, 0.8, 0.62)], NAIL = look('plain', 0.2, 0.2, 0.2, 0.5);
 
 export async function createWays(all: Way[], material: Material) {
   const object = new Group(), pane = clearGlass();
@@ -23,22 +23,14 @@ export async function createWays(all: Way[], material: Material) {
     if (!w.door) { const { from, to, y0, y1 } = w.hole; glass = new Mesh(paneShape([{ x0: from, x1: to, y0, y1, luck: Math.abs(p.x * 0.37 + p.z * 0.61) % 7 }]), pane); glass.position.z = -0.09; glass.renderOrder = 2; g.add(glass); }
     return { w, g, glass, at: p, boards: null as Mesh | null, n: -1, jolt: 0 };
   });
-  /** Again after one changed. */
+  /** Again after one changed, or got older. */
   const show = (w?: Way) => {
     for (const h of hung) {
       if (w && h.w !== w) continue;
-      if (h.n === h.w.boards) continue;
-      h.n = h.w.boards; if (h.boards) { h.g.remove(h.boards); h.boards.geometry.dispose(); h.boards = null; }
+      const n = h.w.boards * 4 + (h.w.boards ? stepOf(h.w.old) : 0); if (h.n === n) continue;
+      h.n = n; if (h.boards) { h.g.remove(h.boards); h.boards.geometry.dispose(); h.boards = null; }
       if (!h.n) continue;
-      const k = new Kit(), { from, to } = h.w.hole, z = -THICK - 0.025;
-      boardsOf(h.w).forEach(([y0, y1], i) => {
-        const n = Math.max(1, Math.round((y1 - y0) / 0.24)), t = (y1 - y0) / n;
-        for (let j = 0; j < n; j++) {
-          const y = y0 + (j + 0.5) * t, off = ((i * 3 + j * 5) % 7) / 7 - 0.5, tip = off * 0.05;
-          k.beam([from - 0.13 + off * 0.06, y - tip, z - 0.004 * ((i + j) % 2)], [to + 0.13 + off * 0.08, y + tip, z - 0.004 * ((i + j) % 2)], 0.035, t * 0.985, WOOD[(i + j * 2) % 3]);
-          for (const x of [from - 0.06, to + 0.06]) k.box(x, y - 0.01, z - 0.024, 0.02, 0.02, 0.012, NAIL);
-        }
-      });
+      const k = new Kit(); nailUp(k, h.w);
       h.boards = new Mesh(k.geometry(), material); h.boards.castShadow = h.boards.receiveShadow = true; h.g.add(h.boards);
     }
   };

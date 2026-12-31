@@ -2,13 +2,22 @@
 
 *Part 4 of the plan. The map of all parts is in [MASTER.md](../MASTER.md). Written by the chat at 7:30 AM from what Chris said on the phone this morning.*
 
-**8:30 AM to about 1:30 PM.** Chris is at work and is not playing today. At lunch he looks at pictures and says yes or no.
+**8:30 AM to 11:30 AM.** Chris is at work and is not playing today. He looks at pictures and says yes or no.
+
+> **New at 10:29 AM: Chris leaves early, and the laptop stops at 11:30 AM** (it was 1:15 PM). After that it is closed, so what is not pushed by then is out of reach.
+>
+> - **11:05 AM:** nobody starts anything new. Finish what is nearly there.
+> - **11:15 AM:** merge the lanes that are finished. All tests, the type check and the build, once, for all of it together.
+> - **11:25 AM:** push `day/dec-31` **and every lane**, half done ones too, each with a line in its last commit about what is missing. Then the short list and the pictures.
+> - **What matters most until then:** the fire station with the glass case, the sawed-off, boards that get weak, and the worst of FOUND.md: sleeping with two players (1), the kitchen knife (3), the campfire on steep ground (6).
+> - **Not today any more:** the trader. She is in the second half of January now.
+> - The chat goes on by itself after 11:30, from what was pushed.
 
 ## The rules for today
 
 - **Nothing goes on `main` before he has said yes.** All work goes on one branch, `day/dec-31`. Push it often: a branch does not go live and does not use up his Vercel storage.
 - **No story.** "We're building a story, but there's no story." Today is the survival loop: what makes people do it again and again.
-- Finish one thing before you start the next. What is not done by 1:15 PM stays on the branch, with a line about what is missing.
+- Finish one thing before you start the next. What is not done by 11:15 AM stays on its branch, with a line about what is missing.
 - Old saves always load. Playing alone stays as it is.
 - Take a picture of every piece in the game, and keep [DAY_LOG.md](DAY_LOG.md) current **on the branch**.
 - From [NIGHT_IDEAS.md](NIGHT_IDEAS.md) only what is named here is approved. The rest still waits.
@@ -34,7 +43,7 @@
 - **You are the one who merges**, one lane at a time, whenever a piece is finished. All tests, the type check and the build after every merge. When one fails, that piece goes back to its lane, and the day branch stays good.
 - `main.ts` is where they will run into each other. Small hooks there, everything else in files of its own.
 - **One game open at a time on this laptop**, for all lanes together. Whoever needs it waits. That is what slows down and what makes the frame rates wrong.
-- Everything else stays: nothing on `main`, old saves load, a picture of every piece, stop at 1:15 PM with the short list. A piece that is half done at 1:00 PM stays on its lane.
+- Everything else stays: nothing on `main`, old saves load, a picture of every piece, stop at 11:30 AM with the short list. A piece that is half done at 11:15 AM stays on its lane, pushed.
 - Fewer lanes if the usage limit or the memory gets short. One finished piece is worth more than three half ones.
 
 **Already in the day branch, from the chat:** the deer and boar are dead weight now. They fall, bend and lie against each other, in the truck, on the ground and when you shoot one. Tested together with everything up to 9:38 AM (1,511 tests). The picture for lunch is `docs/pictures/2026-12-31/0950-deer-in-the-bed.jpg`, and it takes the place of the old deer pile.
@@ -101,6 +110,6 @@ Chris said yes to these on the way to work. Today is full, so they come right af
 
 The boxed battery for quiet light is a yes too, but it is advanced and comes much later ([POWER_AND_WATER.md](POWER_AND_WATER.md)).
 
-## At 1:15 PM
+## At 11:25 AM
 
 Stop and hand over: push the branch, then a short list for Chris. What works, what does not, and one picture of each piece. No long report.

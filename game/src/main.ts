@@ -144,11 +144,12 @@ import { createDoors } from './world/doorsView';
 import { createMapModel } from './menu/model';
 import { createRoomLight, letsIn } from './world/roomLight';
 import { paneMaterial } from './world/panes';
-import { BLOW, DOOR, FULL, HAMMER, COST, bang, housed, jobOf, keepWays, meets, pry, risk, round as goRound, tooClose, solidsOf, stand as standAt, wayBy, waysOf, work, type Way } from './world/ways';
+import { BLOW, DOOR, FULL, HAMMER, COST, bang, housed, jobsOf, keepWays, meets, pry, risk, round as goRound, refund, tooClose, solidsOf, stand as standAt, wayBy, waysOf, work, type Job as WayJob, type Way } from './world/ways';
 import { createWays } from './world/waysView';
 import { heart, homeKey, homeName, homesOf, keepHomes, nearestHome, settle as moveIn, shut as allShut } from './life/homes';
 import { LEVELS, biteFor, dropBag, lastBag, levelOf, spill, whereTo, type Bag, type LevelId } from './life/level';
 import { createBags } from './camp/bagView';
+import { ageing, sayBoards } from './life/boards';
 import { Raid, hoursTo, nightOf, until, warning } from './life/raid';
 import { bedNear, insideOf, isWall, roomPlaces, spotBy, type Block, type Inside } from './world/inside';
 import { deckOf, onDeck, piers, railPush, walls } from './world/solid';
@@ -646,7 +647,7 @@ async function main() {
     if (!settledIn()) return changed(w); const loud = near(w), broke = !!w.door?.broken && !was.broken; // before you are in: only how it is now
     if (broke || (was.glass && !w.glass) || (w.boards < was.boards && was.hurt > 0)) { if (was.glass && !w.glass) theirNoise = HAMMER; return gaveWay(w, broke ? 'door' : was.glass && !w.glass ? 'glass' : 'board', loud); }
     if (w.boards === was.boards && w.hurt > was.hurt) { wear(w, true); if (!w.door || w.door.open) waysDrawn.jolt(w); return sounds.pound(0.9 * loud); }
-    if (w.boards !== was.boards || (was.broken && !w.door?.broken) || w.hurt < was.hurt) { theirNoise = HAMMER; if (loud > 0.05) { if (w.boards < was.boards) sounds.crack(0.5 * loud); else sounds.nail(loud); } }
+    if (w.boards !== was.boards || (was.broken && !w.door?.broken) || w.hurt < was.hurt || (was.old ?? 0) > w.old + 1) { theirNoise = HAMMER; if (loud > 0.05) { if (w.boards < was.boards) sounds.crack(0.5 * loud); else sounds.nail(loud); } }
     else if (w.door && was.open !== w.door.open && loud > 0.2) sounds.latch(w.door.open);
     changed(w);
   };
@@ -690,16 +691,17 @@ async function main() {
     if (!w) return null;
     const thing = w.door ? 'door' : 'window', inside = within({ x: player.x, y: player.y + 0.5, z: player.z }) === w.s, list: Choice[] = [], hammer = pack.count('hammer') > 0;
     if (o && !w.boards) list.push({ say: `${o.open ? 'shut' : 'open'} the door`, act: () => { if (!swingDoor(o, !o.open)) return 'Something is in the doorway'; if (o.open) ajar_ = o; return ''; } });
-    const job = jobOf(w), need = job && COST[job], enough = need && pack.count('plank') >= need.plank && pack.count('nails') >= need.nails, takes = need ? [need.plank ? `${need.plank} plank${need.plank > 1 ? 's' : ''}` : '', `${need.nails} nail${need.nails > 1 ? 's' : ''}`].filter(Boolean).join(' and ') : '';
-    const does = job === 'mend' ? 'mend it' : job === 'door' ? 'hang a new door' : `nail a board over the ${thing} (${w.boards + 1} of ${FULL})`;
-    if (job && enough && hammer && inside && !carry) list.push({ say: does, act: () => { hammering(() => { if (jobOf(w) !== job || !pack.spend('nails', need.nails) || !pack.spend('plank', need.plank)) return; work(w, job); changed(w); say2(job === 'mend' ? 'Mended' : job === 'door' ? 'The door is back up' : w.boards === FULL ? `The ${thing} is shut up tight` : `${w.boards} of ${FULL} boards up`); }); return ''; } });
+    const can = (j: WayJob) => pack.count('plank') >= COST[j].plank && pack.count('nails') >= COST[j].nails, jobs = jobsOf(w), job = jobs.find(can) ?? jobs[0] ?? null, need = job && COST[job], enough = job && can(job), aged = sayBoards(w.boards ? w.old : 0), takes = need ? [need.plank ? `${need.plank} plank${need.plank > 1 ? 's' : ''}` : '', `${need.nails} nail${need.nails > 1 ? 's' : ''}`].filter(Boolean).join(' and ') : '';
+    const does = job === 'patch' ? `patch the boards with a plank and ${COST.patch.nails} nails` : job === 'mend' ? 'mend it' : job === 'door' ? 'hang a new door' : `nail a board over the ${thing} (${w.boards + 1} of ${FULL})`;
+    if (job && enough && hammer && inside && !carry) list.push({ say: does, act: () => { hammering(() => { if (!jobsOf(w).includes(job) || !pack.spend('nails', need.nails) || !pack.spend('plank', need.plank)) return; work(w, job); changed(w); say2(job === 'patch' ? 'The boards are good again' : job === 'mend' ? 'Mended' : job === 'door' ? 'The door is back up' : w.boards === FULL ? `The ${thing} is shut up tight` : `${w.boards} of ${FULL} boards up`); }); return ''; } });
     if (!w.door && !w.boards && !carry) list.push({ say: `climb ${inside ? 'out' : 'in'} through the window`, act: () => {
       const to = standAt(w, inside), at = push(to.x, to.z, BODY, w.s.floor + 0.05) ?? to; if (Math.hypot(at.x - to.x, at.z - to.z) > 0.9) return 'Something is in the way';
       if (w.glass) smash(w); player.place(at.x, at.z, player.yaw, player.pitch); easing = EASE; needs.spend(LEAP); sounds.scuff(); return '';
     } });
-    if (w.boards && (hammer || pack.count('crowbar')) && inside && !carry) list.push({ say: 'pull a board off', act: () => { levering(() => { if (!pry(w)) return; const all = take([{ id: 'plank', n: 1 }, { id: 'nails', n: 1 }]); changed(w); say2(all ? 'You keep the plank and a nail' : `The board is off${FULL_}`); }); return ''; } });
+    if (w.boards && (hammer || pack.count('crowbar')) && inside && !carry) list.push({ say: 'pull a board off', act: () => { levering(() => { const got = refund(w); if (!pry(w)) return; const all = take([...(got.plank ? [{ id: 'plank' as const, n: got.plank }] : []), ...(got.nails ? [{ id: 'nails' as const, n: got.nails }] : [])]); changed(w); say2(!all ? `The board is off${FULL_}` : got.plank ? 'You keep the plank and a nail' : got.nails ? 'The board splits. You keep a nail' : 'The board falls apart'); }); return ''; } });
     const lacks = job && inside && !carry && !(enough && hammer) && (hammer || !w.door || w.door.broken) ? (hammer ? `. It takes ${takes} to ${job === 'board' ? 'board it up' : does}` : '. You need a hammer to board it up') : '';
-    return { key: `way ${w.key} ${w.boards}`, list, also: lacks, none: lacks.slice(2) || (w.boards ? 'Boarded up' : '') };
+    const patch = job === 'patch', also = aged ? `. ${aged}${patch && inside && !carry && !(enough && hammer) ? `. A plank and ${COST.patch.nails} nails make them good again${hammer ? '' : '. You need a hammer'}` : ''}${patch ? '' : lacks}` : lacks;
+    return { key: `way ${w.key} ${w.boards}`, list, also, none: also.slice(2) || (w.boards ? 'Boarded up' : '') };
   };
   /** Everything in town that comes apart (`build/strip.ts`): what stands in the rooms, and what was left in the streets. */
   type Prop = { x: number; z: number; y0: number; y1: number; /** How far it reaches from its middle. */ r: number; points: Pt[]; key: string; s?: Inside; b?: Block; it?: Litter };
@@ -1927,7 +1929,7 @@ async function main() {
     const is = shapeOf(needs.fit); if (is !== shape_) { say2(shapeText(shape_, is)); shape_ = is; }
   };
   let grew_ = -1;
-  const growing = (slept = false) => { const now = land.clock.hours; for (const b of beds) pass(b, now - hours); needs.pass((now - hours) * hard().needs, slept); hours = now; if (Math.floor(now) !== grew_) { grew_ = Math.floor(now); regrow(); spoiling(); } for (const [c, until] of lit) if (now > until) { lit.delete(c); camps.burn(c, false); } };
+  const growing = (slept = false) => { const now = land.clock.hours; for (const b of beds) pass(b, now - hours); for (const w of ageing(ways, (now - hours) / 24)) waysDrawn.show(w); needs.pass((now - hours) * hard().needs, slept); hours = now; if (Math.floor(now) !== grew_) { grew_ = Math.floor(now); regrow(); spoiling(); } for (const [c, until] of lit) if (now > until) { lit.delete(c); camps.burn(c, false); } };
   /** Your clock was set to somebody else's: the hours in between never happened to you, so they cost no food, water or sleep. */
   const caughtUp = () => { hours = aged_ = power.hours = land.clock.hours; growing(); };
   /** Nights until the horde, and none tonight once you got through it. */
@@ -2691,7 +2693,7 @@ async function main() {
       parts: () => MOD_IDS.filter((id) => goesOn(id).length > 0 && !pack.count(id) && !HELD_IDS.some((w) => Object.values(rack.on[w]).includes(id)) && !pack.add({ id, n: 1 })).length,
       horde: () => { const n = Math.ceil(Math.max(1, nightOf(land.clock.hours)) / 5) * 5; land.clock.hours = (n - 1) * 24 + 20.4; land.setHour(20.45); raid.stood = Math.min(raid.stood, n - 1); raid.on = false; const { food, water } = needs; growing(); Object.assign(needs, { food, water }); }, // the days in between do not starve you
       together: [{ label: 'With a pretend player', go: () => part(location.pathname + toRoom(location.search, 'bot')) }, { label: 'Two windows on this computer', go: () => part(location.pathname + toRoom(location.search, 'test')) }, ...(ROOM ? [{ label: 'Back to playing alone', go: () => part(location.pathname + toRoom(location.search, null)) }] : [])],
-      shutUp: () => { const s = within({ x: player.x, y: player.y + 0.5, z: player.z }); if (!s) return 'Go into a house first'; for (const w of waysIn.get(s)!) { if (w.door) { w.door.broken = false; w.door.open = false; } w.boards = FULL; w.hurt = 0; changed(w); } return 'Every way in is boarded up'; },
+      shutUp: () => { const s = within({ x: player.x, y: player.y + 0.5, z: player.z }); if (!s) return 'Go into a house first'; for (const w of waysIn.get(s)!) { if (w.door) { w.door.broken = false; w.door.open = false; } w.boards = FULL; w.hurt = w.old = 0; changed(w); } return 'Every way in is boarded up'; },
       cabin: () => {
         const c = { x: player.x - Math.sin(player.yaw) * 8, z: player.z - Math.cos(player.yaw) * 8 }, list = cabin(c, player.yaw, 0, 2, 2, { wall: [1, 0], roof: 5, floor: 1 }), y = built!.level(list) + CLEAR; for (const p of list) p.y += y;
         const no = list.filter((p) => p.kind === 'foundation').map((p) => against(p, built!.all, { heightAt: valley.heightAt, taken })).find(Boolean); if (no) return `${no}. Try another spot`;
