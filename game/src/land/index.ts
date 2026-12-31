@@ -32,7 +32,7 @@ import { loadSkyline } from './world/skyline';
 import { ValleyClock, elevationDeg, moonDirection, moonPhase, sunDirection } from './world/clock';
 import { loadGroundSets } from './world/ground';
 import { createLake } from './world/lake';
-import { gloom, lightingAt, type LightState } from './world/lighting';
+import { gloom, lightingAt, shaded, type LightState } from './world/lighting';
 import { WORLD_QUALITY } from './world/quality';
 import { createRiver } from './world/river';
 import { createWaterSheet } from './world/water-sheet';
@@ -265,7 +265,7 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
     if (layout.real) { // under the trees the damp air closes in
       const { x, y, z } = camera.position, over = y - valley.heightAt(x, z), deep = valley.biomeAt(x, z).forest * Math.min(1, Math.max(0, 1 - (over - 12) / 25));
       mist += (deep - mist) * (1 - Math.exp(-dt / 2.5));
-      state.fogDensity += WOODS_MIST * mist;
+      state.fogDensity += WOODS_MIST * mist; shaded(state, sun, mist);
     }
     sky.update(state, sun, moon, camera, clock.hours, dt);
     setGrade(post.grade, sky.grade); // the grade eases with the exposure (in the sky), into the post's uniforms
