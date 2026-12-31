@@ -19,7 +19,7 @@ const wire = (...rooms: Room[]) => {
 const two = () => { const a = new Room('aaaa', 100), b = new Room('bbbb', 200), w = wire(a, b); return { a, b, w }; };
 
 describe('the address', () => {
-  it('has no room unless it says so, and knows the three kinds', () => { expect(roomOf('')).toBeNull(); expect(roomOf('?test')).toBeNull(); expect(roomOf('?room=')).toBeNull(); expect(roomOf('?room=test&gl')).toEqual({ by: 'windows', code: 'test' }); expect(roomOf('?room=bot')).toEqual({ by: 'bot', code: 'bot' }); expect(roomOf('?room=k7qx')).toEqual({ by: 'relay', code: 'K7QX' }); for (const bad of ['a', 'O0O0', '../x', 'K7QX%20K7QX1', '<b>']) expect(roomOf(`?room=${bad}`)).toBeNull(); });
+  it('has no room unless it says so, and knows the three kinds', () => { expect(roomOf('')).toBeNull(); expect(roomOf('?test')).toBeNull(); expect(roomOf('?room=')).toBeNull(); expect(roomOf('?room=test&gl')).toEqual({ by: 'windows', code: 'test' }); expect(roomOf('?room=bot')).toEqual({ by: 'bot', code: 'bot' }); expect(roomOf('?room=k7qx')).toEqual({ by: 'relay', code: 'K7QX' }); for (const bad of ['a', 'O-O0', '../x', 'K7QX%20K7QX1', '<b>']) expect(roomOf(`?room=${bad}`)).toBeNull(); });
   it('keeps the rest of the address', () => { expect(toRoom('?gl&tier=low', 'bot')).toBe('?gl=&tier=low&room=bot'); expect(toRoom('?room=bot', null)).toBe(''); });
 });
 describe('what comes in', () => {

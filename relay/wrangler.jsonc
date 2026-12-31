@@ -1,5 +1,5 @@
 {
-  // The relay for playing together. NOT deployed yet: that waits for Chris's yes. See README.md.
+  // The relay for playing together. Not deployed yet. Chris said yes on Dec 30, 2026. See README.md.
   "name": "uninvited-dead-relay",
   "main": "src/index.ts",
   "compatibility_date": "2026-10-01",

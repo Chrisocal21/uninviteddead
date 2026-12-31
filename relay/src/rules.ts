@@ -1,6 +1,6 @@
 /** Who may come in, and how much they may say. Pure rules, tested in `game/tests/relay.test.ts`. */
 /** The same codes as in the game (`game/src/net/address.ts`). */
-export const CODE = /^[A-HJ-NP-Z2-9]{4,8}$/;
+export const CODE = /^[A-Z0-9]{4,8}$/;
 export const SEATS = 2, /** Longer than this is not from the game (letters). */ LONGEST = 700;
 /** Messages a second that are passed on, and how many at once. A player sends about 11 a second. What is too much is dropped, and after so many dropped in a row they are shown out. */
 export const RATE = 25, BURST = 60, PATIENCE = 400;

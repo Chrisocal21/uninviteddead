@@ -2,8 +2,8 @@
 /** Where the relay stands (`relay/`), as in "wss://…". Empty: it is not set up yet, so only two windows on one computer and the pretend player work. */
 export const RELAY = '';
 export type Room = { /** `windows`: two windows of one browser. `bot`: a pretend player. `relay`: over the internet. */ by: 'windows' | 'bot' | 'relay'; code: string };
-/** A room code over the internet: no letters and numbers that look the same. */
-const CODE = /^[A-HJ-NP-Z2-9]{4,8}$/;
+/** A room code over the internet, made up by whoever opens the room. It never stands in this repo. */
+const CODE = /^[A-Z0-9]{4,8}$/;
 export function roomOf(search: string): Room | null {
   const v = new URLSearchParams(search).get('room')?.trim(); if (!v) return null; const low = v.toLowerCase();
   if (low === 'bot') return { by: 'bot', code: 'bot' }; if (low === 'test') return { by: 'windows', code: 'test' };
