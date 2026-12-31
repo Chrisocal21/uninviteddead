@@ -80,6 +80,16 @@ export class Kit {
   get thirds() { return this.m; }
   /** Corners so far. */
   get points() { return this.n; }
+  /** Turns all that was drawn since `since` (`points`) by `angle` round a line through `p`, `about` being the way it runs: what came loose at one end, and hangs. Both in the frame being worked in. */
+  tip(since: number, p: V, about: V, angle: number): this {
+    const { pos, nor, lay } = this, o = this.spot(...p), [ax, ay, az] = unit([about[0] * this.c + about[2] * this.s, about[1], about[2] * this.c - about[0] * this.s]), c = Math.cos(angle), s = Math.sin(angle);
+    const turned = (x: number, y: number, z: number): V => { const d = (ax * x + ay * y + az * z) * (1 - c); return [x * c + (ay * z - az * y) * s + ax * d, y * c + (az * x - ax * z) * s + ay * d, z * c + (ax * y - ay * x) * s + az * d]; };
+    for (let i = since; i < this.n; i++) {
+      const a = i * 3, b = i * 4, [x, y, z] = turned(pos[a] - o.x, pos[a + 1] - o.y, pos[a + 2] - o.z), n = turned(nor[b], nor[b + 1], nor[b + 2]);
+      pos[a] = o.x + x; pos[a + 1] = o.y + y; pos[a + 2] = o.z + z; for (let k = 0; k < 3; k++) nor[b + k] = Math.round(Math.min(127, Math.max(-127, n[k]))); const high = pos[a + 1] - this.oy; lay[b + 1] = part((high - PACK.low) / PACK.tall); if (this.top !== null) lay[b + 2] = part((this.top - high) / OPEN);
+    }
+    return this;
+  }
 
   /** One corner: where it is, which way its face looks, where on the picture it lies. */
   private corner(p: V, n: V, u: number, v: number, index: number, tint: V, rough: number) {

@@ -20,6 +20,7 @@ import type { Inside } from './inside';
 import { furnishOpen } from './rooms';
 import type { TradeName } from './trades';
 import { town, type Years } from './age';
+import { ARM, UPRIGHT, leansOf, strandOf } from './askew';
 
 /** The town is drawn in squares this wide (m), and the fine work on a front only within `NEAR` of you. */
 const SQUARE = 160, NEAR = 190;
@@ -44,10 +45,10 @@ export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { 
   for (const p of closed) putClosure(pairAt(p.x, p.z).shell, p);
   for (const { bridge: b, deck } of bridges) bridge(pairAt((b.a.x + b.b.x) / 2, (b.a.z + b.b.z) / 2).shell, b, deck, groundAt);
   /** Where each thing in the streets is in the meshes, so it can be taken out of them. */
-  const lies = new Map<Item, { pair: Crew; all: Span }>(), meshes = new Map<Kit, Mesh>();
-  for (const it of clutter.items) if (!isCar(it.kind)) { const pair = pairAt(it.x, it.z); lies.set(it, { pair, all: during(pair, () => drop(pair, it, groundAt)) }); }
+  const lies = new Map<Item, { pair: Crew; all: Span }>(), meshes = new Map<Kit, Mesh>(), leans = leansOf(clutter.items, plots, town.age), leanOf = (it: Item) => leans.get(it) ?? UPRIGHT;
+  for (const it of clutter.items) if (!isCar(it.kind)) { const pair = pairAt(it.x, it.z); lies.set(it, { pair, all: during(pair, () => drop(pair, it, groundAt, leanOf(it))) }); }
   const cars = weather && createCars(new Map(clutter.items.flatMap((it) => (it.look ? [[it, it.look] as const] : []))), groundAt, weather); if (cars) object.add(cars.object);
-  for (const [a, b] of clutter.wires) wire(pairAt(a.x, a.z), a, b, groundAt);
+  for (const [a, b] of clutter.wires) wire(pairAt(a.x, a.z), a, b, groundAt, [leanOf(a), leanOf(b)], ARM.map((_, k) => strandOf(a, b, k, plots, town.age)));
   object.name = 'town';
   if (panes.triangles) { const m = new Mesh(panes.geometry(), glass); m.name = 'panes'; m.castShadow = m.receiveShadow = true; object.add(m); }
   // the walls are drawn square by square, but they throw one shadow together: that is one drawing for each layer of shadow, and not one for every square
