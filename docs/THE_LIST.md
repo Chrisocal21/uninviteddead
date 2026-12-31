@@ -1,0 +1,104 @@
+# The real places of Concrete, all of them
+
+*Belongs to Part 4 of the plan. The map of all parts is in [MASTER.md](../MASTER.md). Where each one lies and what it is good for: [TODAY.md](TODAY.md) and [REAL_PLACES.md](REAL_PLACES.md).*
+
+**Chris, Dec 31, 2026, 2:31 PM:** "How many things is it adding, building-wise?" This is the count. Whoever builds one ticks it off here and adds the picture. The names are the real ones, so that we find them on the map. **In the game every business, school and group gets a made-up name.**
+
+The map today has 249 buildings, each on the spot of a real one. More houses come with the bigger map by themselves. Counted here is only what gets its own look and its own reason to go there.
+
+## Schools
+
+- [ ] 1. The high school over the road, with the way in from below (first look 2:37 PM. Chris: "Oh wow, the school. I think I see the stairs."). **Too short, Chris, 2:51 PM, with Street View next to it:** "It looks a little short. The building could go up a little bit more. Not the underbridge part, that is fine. The actual physical school part." And: "It is pretty short if you actually physically look at it."
+  - **The road and the opening under it stay exactly as they are.** Only the floor above gets taller, in the middle part and in both wings
+  - Measure it in the laser scan and in a real picture: how high is the wall above the opening, compared with the opening itself? Take that proportion
+  - If ours is the same already, go up a little anyway, about two feet, and let the windows grow with it, so that they do not look lost in the wall
+  - Then a picture from the same spot as the first one, both next to each other
+- [ ] 2. The gym
+- [ ] 3. The football field with track, stands and floodlights
+- [ ] 4. The middle school beside it
+- [ ] 5. The elementary school, **with its playground** (Chris, 2:31 PM)
+- [ ] 6. The office of the school district (Chris, 2:31 PM): a small building with a big board of keys. Every locked door of all three schools hangs there
+- [ ] 7. The school garden with its greenhouse, "Farm to School" (Chris)
+- [ ] 8. The school's forest
+
+## Main Street and the town
+
+- [ ] 9. The cement silos (stand since 2:24 PM, second version 2:50 PM). Their height stays as it was measured. (For half an hour it said here that they are too short. That was a mistake of the chat: Chris meant the school.) The next picture from the highway, standing on the ground, with a car next to them, so that you see how big they are
+- [ ] 10. The office of the cement plant, and the first power house beside it
+- [ ] 11. The park at the silos: skate bowl, playground, basketball
+- [ ] 12. The town hall with the sheriff
+- [ ] 13. The ball field, with the playground behind it
+- [ ] 14. The theater front
+- [x] 15. The fire hall (live since 2:32 PM), later with the two-cell jail and the lookout on the roof
+- [ ] 16. The first church, built of logs, with the banquet room
+- [ ] 17. The church on the hill, with the bell
+- [ ] 18. The church in the old lodge hall
+- [ ] 19. The old hospital on the other side of the river, a church today
+- [ ] 20. The old hotel
+- [ ] 21. The tavern with the hidden cellar
+- [ ] 22. The newspaper in the old Model T garage
+- [ ] 23. The bank of poured concrete
+- [ ] 24. The library
+- [ ] 25. The post office
+- [ ] 26. The museum with the blacksmith's shop
+- [ ] 27. The club house with the two monkey puzzle trees
+- [ ] 28. The garden with the painted bird houses
+- [ ] 29. The laundromat that runs again (the shop is open already)
+- [ ] 30. The grocery store (Chris, 2:31 PM). Ours stands on Main Street already and is empty since today. The real one gets its real building, under our name
+- [ ] 31. The carved bear, our own
+- [ ] 32. **The free library on Dallas Road** (Chris, 2:31 PM): a little box of books on a post in front of a house. Take one, leave one. In our game that is true: put a recipe book in, and whoever plays with you can take it out. Two books that nobody has seen lie in it from the start
+
+## River, dam and hills
+
+- [ ] 33. The old bridge as the white arch. **You start here**
+- [ ] 34. The ruins of the first cement plant, deep in the trees
+- [ ] 35. The cable way with its buckets
+- [ ] 36. The dam
+- [ ] 37. The power plant below it
+- [ ] 38. The fish trap with the platform to look down from (Chris found it)
+- [ ] 39. **The weather station** (Chris asked where it is). The real one belongs to [that same fish station](https://climate-charts.com/usa-stations/wa/usc00451679.html), so it stands right there by the river, at (296, 51) on our map, a short walk from the old bridge. In the game: a white wooden box with slats on legs, a rain gauge, and a book with a line for every day until somebody stopped writing. Mend it, and it tells you a day ahead when snow comes
+- [ ] 40. **The kayak launch on the Baker River** (Chris, 2:31 PM). A [ramp of concrete](https://www.howsyourriver.com/access_sites/baker-river), at about (580, 687), inside the map we have. **A kayak makes no noise.** The one way to cross the valley that none of the dead hears. Two seats. The current takes you down, the way back is on foot
+- [ ] 41. **The overlook** above the dam (Chris, 2:31 PM): the lake on one side, the whole town on the other. Field glasses on a post that still work when you put a coin in
+- [ ] 42. **The substation in the hills** (Chris, 2:31 PM). The missing piece between the dam and the streetlights: the turbine alone lights nothing, the switches have to be thrown here. Once it hums, everything behind the fence is deadly, for you and for them
+- [ ] 43. The lake with its boat ramp
+- [ ] 44. The quarry, the dirt hills and the fort in them (Chris)
+
+## Around town
+
+- [ ] 45. The airfield with its six hangars
+- [ ] 46. The RV park (Chris)
+- [ ] 47. The trail where the railroad was
+
+**47 places. One is finished, one is half done.**
+
+## One that is only ours (Chris, 2:36 PM: yes)
+
+- [ ] 48. **The burial ground on the hill.** The last people of this town made it themselves, for each other.
+  - A small meadow above the houses, a dozen graves, a low fence of branches. Not near the real cemetery and not like it
+  - Everything is wood and stone from here: boards, crosses, a ring of river stones, a fence post, an oar. Every one different, because every one was made by somebody else. Not everybody believed the same, and you see that
+  - **No names.** Rain took what was written on them. The oldest are gray and lean, the newest one is still brown
+  - **Somebody brings flowers** (Chris, 2:41 PM: "Yes, yes"). Always wild ones, picked on the way up, tied with a blade of grass. Fresh for about three days, then they hang their heads, and some days there is nothing. You walk past, and it is empty. You come back, and there are new ones. Never while you look
+  - **Now and then somebody from out of town comes, too** (Chris). You do not meet them. You see that they were there: flowers on another grave, flowers that do not grow around here, a foot print, the grass pressed down where somebody sat
+  - Which flowers follows the year, so whoever knows them can read the month:
+
+    | When | What lies there |
+    |---|---|
+    | **October, when the game starts** | [Pearly everlasting](https://www.rainyside.com/plant_gallery/natives/Anaphalis_margaritacea.html): small white ones that grow [by the roads here](https://webspace.pugetsound.edu/facultypages/kirkpatrick/fieldbotany/family_pages/Asteraceae/anaphalis_margaritacea.htm) and stay the way they are when they dry. There could not be a better name |
+    | Winter | A bundle of the dried ones, with a branch of cedar or white snowberries |
+    | March, April | [Trillium](https://blog.ncascades.org/?p=25406), the first white flower in the woods |
+    | From May | Lupine, daisies |
+    | Summer | **Poppies** (Chris), fireweed, harebells |
+
+  - Lupine, daisies, fireweed and harebells are in the game (`land/plants/cards.ts`). New: pearly everlasting, trillium and poppies
+  - Suggested by Claude: you can put down a flower as well. Nobody asks you to, and nothing happens. It lies there until it wilts
+  - How: a pure rule from the day and the season, the same for two players, nothing in the save except your own flower
+  - **A quiet place, that is the rule:** the dead do not come here, nothing to take, nothing to dig, no task, no message, no point on the map. Only wind. You can stand there for a moment. No small graves
+  - Your companion takes off the cap, says nothing, and waits until you go
+  - **One stands apart, under a tree of its own:** two rough boards tied with twine, set so far over that it is an X. **That is on purpose. Do not straighten it.** Nothing explains it. If you look at it for long, one of the two says: "Somebody put that one in crooked." And after a while the other one: "No. I don't think they did."
+
+
+## Not in the game, and why
+
+- **Forest Park Cemetery.** Real people of this town lie there. On our map there are trees in its place: no stones, no names, not its shape, not its style. **Chris, 2:36 PM:** "I would 100% not want to use the actual real cemetery. I want to pay respect and do what's right." The game gets one of its own (48)
+- Nothing of the tribe whose land this is
+- The house of anybody who lives there. Their houses stand on the map, they just are not theirs

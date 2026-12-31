@@ -8,6 +8,10 @@
 
 **Chris:** pause the moss, the ground and all of that, "because we're gonna end up having to do it all over again if there's certain buildings that change." First what is missing in town, then the eighteen years run over all of it.
 
+**2:32 PM: the state of today is live** (`main` = `628049c`: empty shelves, sleeping, fire hall, crafting, deer). **First thing now: merge `main` into `day/dec-31`,** and from there into the lanes, so that nobody builds on the old one. `day/dec-31` itself does not go live without a new yes from Chris.
+
+**All 47 places as a list to tick off: [THE_LIST.md](THE_LIST.md).**
+
 **For the Claude on the laptop, in this order:**
 
 1. **Stop cleanly.** Each lane finishes only the step it is in (at most 15 minutes), so that nothing is half done. Type check, tests, commit, push, merge into `day/dec-31`. What is built stays in, nothing gets thrown away or undone. Tick what is done in the list of quick wins, and write one line for each open one: where it stops.
@@ -17,11 +21,65 @@
 |---|---|---|
 | 1 | `wip/map` | **The map gets bigger.** The high school, the football field, the airfield and the dam are not on our map today, they lie just past its edge (table below). Same middle, so every place, house and old save stays exactly where it is, only the edge moves out: from 1,600 m to **2,700 m** across. Same way as before (`tools/map/fetch.py`, `bake.py`). While it is downloading anyway, fetch the rest once: tree tops, what grows where, river, weather ([REAL_VALLEY.md](REAL_VALLEY.md), "For whoever fetches it"). Move the road out to Rockport and the edge of the world with it. **Measure first:** memory, download size and frames before and after. More than 3 frames or 5 MB: use a coarser grid for the new outer ring, and tell Chris |
 | 2 | `wip/real-1` | **What belongs on the map we have,** one at a time, each with real pictures first: the **cement silos** and the old office building of the plant, *(found at 2:08 PM: both stand 50 to 100 m past the west edge, so they are built as a thing of their own and go in with the bigger map)* the **town hall** (the wooden schoolhouse of 1908, with the sheriff's office), the **two churches**, the **ball field on Main Street** (backstop, dugouts, shed, small stand), the front of the **theater** |
-| 3 | `wip/real-2` | **The school,** built as a thing of its own, so that it does not have to wait for lane 1: the high school **with the road running under it**, the gym, the **football field with track, stands, scoreboard and floodlights**. Then the **airfield** with its hangars. They go in their real places as soon as `wip/map` is merged |
+| 3 | `wip/real-2` | **The school,** built as a thing of its own, so that it does not have to wait for lane 1: the high school **with the road running under it**, the gym, the **football field with track, stands, scoreboard and floodlights**. Then the **airfield** with its hangars. They go in their real places as soon as `wip/map` is merged. **A way in from below (Chris, 1:53 PM, looking at the real one):** "You could potentially walk up into them and maybe even get into the school that way." As Claude understands it, the way up from the road underneath: you stand in the dark under the building, and stairs lead up into it. Look at the real pictures for where they are. "That way you can just park under there, go in, loot the school, and leave." So **the truck has to fit under it and stand there** with room to walk around it and load, and the stairs are a few steps away. A few cars may stand there already, never so that they block it. What it costs: an engine is loud in there, so the dead hear you come, and there are two open ends. Leave the truck pointing out |
+
+   **And whoever has to wait for a download builds the time lapse** ([TIME_LAPSE.md](TIME_LAPSE.md), Chris, 2:13 PM): one camera that never moves, one picture for each year from 2019 to 2037. It is only a tool and changes nothing in the game. The same file says what every material looks like after eighteen years (torn cotton on the washing line is wrong), and has a walk past 15 real things in town. **"In my game, the little things are everything."**
 
 3. **Then the eighteen years go on,** where they stopped, and over the new places as well: alders, the flood, layers ([CALENDAR_OF_18_YEARS.md](CALENDAR_OF_18_YEARS.md)).
 
 **Every new building:** clean version first (`age` 0), wear only through `age.ts`, so the moss and the cracks come by themselves. Real picture next to ours before it counts as done (Wikimedia Commons has a category "Concrete, Washington" with the school, the silos, the town hall and more; license on each file's own page). No real names on signs. Good for something in the game, not only scenery. Pictures on the page while it is being built (`tools/show.mjs`).
+
+### What Chris found on the map himself (1:55 to 2:02 PM)
+
+- **The high school AND the elementary school.** Both go in (yes). The middle school stands right beside the high school. Lane 3: high school first, the elementary one after it, simpler.
+- **The school has several ways in.** In the little passage under it you get up to the classrooms. At the top, on the side of the street to the airfield, there are entrances as well. So one way in, another way out.
+- **The airfield is right there,** at the end of the same street. "We're gonna have to add that."
+- **An RV park** (Chris saw it on the map). Look for it in the aerial photo inside the bigger square. If it lies outside, it goes to the nearest flat place by the river.
+- **The old bridge is where you start,** and it stays that way.
+
+### What else is really there. **Chris, 2:11 PM: "Literally, I want everything. I want so much more."** So: all of it
+
+| What is real | What it is good for |
+|---|---|
+| **The airfield had a museum of old airplanes** in [six hangars, with 35 of them](https://www.inkl.com/news/where-a-golden-age-of-wings-lives-on), wood, cloth and steel tubes. Each summer a fly-in, [people camped in tents along the runway](https://www.parentmap.com/calendar/51515) | Hangars are the biggest dry rooms in the valley: a home for the truck, a workshop, a place to hold. Airplane cloth, wire, tools, a windsock. A few planes left, and one that somebody tried to get ready. **None of them flies** |
+| **RV park** | Every RV is a tiny house: a bed, a kitchen, a water tank and **a propane tank, which is what our generator runs on.** The tidiest loot in the game, and the tightest rooms to fight in |
+| **The power plant below the dam,** and the visitor house with a [fish trap in the river](https://www.aaa.com/travelinfo/wa/concrete/attractions/puget-sound-energy-plant-and-visitors-center-501493.html) | The turbine Chris wants to turn again. The fish trap still works and fills up by itself when the salmon run |
+| **A cable way for limestone** from the quarry over the valley to the plant. [You could see the cables from the old bridge](https://revisitwa.org/waypoint/concrete/) | Rusted buckets hanging over the river. A landmark at the very first step into the game |
+| **The house of the newspaper on Main Street was a garage for Model Ts,** [with a gas pump in front](https://www.Wikipedia.org/wiki/Concrete,_Washington) | The last front page, still in the press. The old pump out front |
+| **A bear carved out of a huge old log,** [on Main Street](https://www.hmdb.org/m.asp?m=116620), and a carved welcome sign | You know at once which town it is. Our own bear, not a copy of that one |
+| **Library** | Books that teach, the quietest room in town |
+| **The school garden** (Chris found it on the map, "100%"). The real one has [gardens and a greenhouse](https://carrot-bronze-bld8.squarespace.com/blog/5-friday-apr-25-concrete-farm-to-school), and students sold what they grew at the market on Saturdays | Everything went wild for eighteen years and planted itself: potatoes, beans, berries, apple trees. A greenhouse with half its panes, seeds in tins, tools in a shed. **The best place in the valley to start growing food** |
+| **The ruins of the first cement plant** on the east side of the river, [closed in 1919](https://www.historylink.org/file/22802), full of graffiti. It was a ruin a hundred years before anything happened | The biggest dark place in town. Halls without a roof, trees in them, tunnels for the belts, a tower with a view. Here the strongest of the dead, and the best thing to find. **Chris found it on the map (2:26 PM): it is so deep in the trees that you barely see it from the road, and he likes exactly that.** So no path and no sign: you push through the trees and suddenly stand in front of it. From far away only the top of the tower |
+| **The old hospital** on the east side, [two floors, from about 1909](https://www.historylink.org/file/22802), the doctor lived upstairs. **It still stands: [since a rebuild in 1929 it looks like a mansion, and today it is a church](https://www.concreteheritagemuseum.org/uploads/2/2/3/4/22348866/tour__walking__brochure_text_2022_edition_12-2-22.pdf)** | Medicine for whoever dares. Invented inside, and with respect |
+| **Eleven saloons,** and in 1916 alcohol was forbidden here, [so they became pool halls and cigar rooms](https://www.historylink.org/file/22802) | **A hidden cellar below the tavern,** with a door behind a shelf. Moonshine, and a tunnel to the next house (invented) |
+| **An old hotel and the hall of a lodge** on Main Street | A corridor with twelve doors. Behind one of them somebody lived for years |
+| **The railroad ran down Main Street.** The rails are gone, and it is a [trail of 22 miles down the valley](https://issuu.com/guycorp/docs/sg_final23web/s/29302322) today | The quiet way out of town: no cars, few of the dead, not wide enough for the truck. The way the people went on foot, so their traces are there |
+| **The churches** (Chris, 2:21 PM: "obviously the churches"). The tour names six of them in this small town: built of logs, on a hill, in an old lodge hall, in the old hospital | Each one good for something else. The bell on the hill calls every one of the dead in town, wherever you want them to be. The one with a banquet room downstairs: long tables, a big kitchen, and people lived there for years |
+| **The laundromat** (Chris: "bring their generator to and use it, would that be possible?") | **Yes.** The shop is open in the game already. Real [washers with a coin slot run on a normal 120 volt plug, and so do the dryers that burn gas](https://argo.webstaurantstore.com/crossover-3-5-cu-ft-washer-and-7-cu-ft-gascoin/865GASCOINCOMBO.html), some can be changed over to propane. So one generator and one bottle of propane run both. **What is missing is water:** the pipes are dry. Generator, pump, hose to the river or to rain barrels, then one machine runs ([POWER_AND_WATER.md](POWER_AND_WATER.md), yes from Chris). What for: dry clothes in winter in minutes instead of a night, clean ones so that animals smell you later. And the generator is loud, with a glass front to the street |
+| **The museum of the loggers** (39, 207), with [a bunkhouse, a cook shack, a blacksmith's shop and old logging tools](https://www.concreteheritagemuseum.org/exhibits.html) | Tools that need no power: two-man saw, axes, an anvil with bellows. The only place where you learn to forge |
+| **Lake Shannon above the dam,** with a boat ramp and a lookout. Once somebody [rented out about fifty boats there](https://www.historylink.org/file/22802) | With the bigger map: a boat, fishing, and the view down on the whole town |
+| **The park at the silos:** [skate park, playground, basketball court, water playground](https://concrete-wa.com/our-area/top-sites/), bus stop | The dead walk down into the skate bowl and do not get out again |
+| **The market on Saturdays,** the only grocery store for miles, the post office | Stalls folded up in a shed. Mail nobody delivered: every letter leads to a house in town |
+| **The forest that belongs to the school** | Signs with the names of plants, for the first lesson in wild food |
+
+**The small things** you walk past, from the pot with the tree to the wind chime, and **what we may show of a real town and what not:** [SMALL_THINGS.md](SMALL_THINGS.md). In `game/public/assets/props/` there are an RV, a camper, a van, a tent and a fish trap already.
+
+**New from Chris at 2:31 PM:** the substation in the hills, the kayak launch, the overlook, the little library box on Dallas Road, the school district's office, the playground, the grocery store, and where the weather station stands. All in [THE_LIST.md](THE_LIST.md).
+
+Not in the game: the real cemetery (real people lie there; the game gets a small one of its own, 48 in the list), and nothing of the tribe whose land this is.
+
+**"Legitimize the look of everything" (Chris, shortly after 2:30 PM).** Roads and outlines are the real ones already. What is not real yet is how the ordinary buildings look. So after the 47 places, and **still before the eighteen years go on**, Main Street house by house against real pictures: how many floors, the shape of the roof, wood or poured concrete, the color, where doors and windows sit. Then the streets behind it, by groups: which kinds of houses stand there, which porches, which roofs. Not every house one by one.
+
+### Pictures for Chris, all the way through (2:00 PM: "make sure it's giving me visuals")
+
+Not only at the end. **Every lane posts a picture at least every 30 minutes** with `tools/show.mjs`, also when it is only half done and gray: the first block of the school, the bigger map from above, a church without its door. For each landmark the picture from the spot of a real photo, and say in one line what to look at.
+
+**The school, as Chris sees it in Street View (1:53 PM):**
+
+- **The stairs** next to the road, up into the building. They are the first thing that struck him. They lie in the passage under the school.
+- **The building is made of several materials,** not of one. Each part keeps its own: look at the pictures for which is where. One gray box would be wrong.
+- **The rocks outside,** where the kids used to sit. Around them the ground was worn down to dirt, because somebody sat there every day. Nobody has for eighteen years, so the grass has taken the dirt back and grows over the rocks, and there is moss on them. You can still tell that it was a place to sit: worn smooth on top, all of them facing each other. Suggested by Claude: scratched initials under the moss, and one lunch box.
+- That is a rule for everywhere: **where people used to walk and sit, the ground was bare, and that is where it is greenest now.** A path across the lawn, the spot under a swing, home plate.
 
 **Where they really are,** worked out from the public list of place names of the USGS (GNIS) and the FAA, in the metres of our map. The points are good to about 30 m, the aerial photo decides:
 
@@ -36,7 +94,17 @@
 | Airfield, runway from | -1271 | 1173 | **No** |
 | Airfield, runway to | -471 | 1160 | **No** |
 | Lower Baker Dam | 370 | -829 | **No, by about 30 m** |
-| Silos, town hall, churches, ball field | | | Look them up the same way |
+| Town hall, with the sheriff in it, and the post office right beside | -405 | 177 | **Yes, building 230** in `places.json` (1 m off) |
+| Library | -222 | 170 | **Yes, building 11** |
+| Church one, of cement blocks, 1950s | -377 | 68 | **Yes, building 170** |
+| Church two, of wood | -286 | 173 | **Yes, building 84** |
+| Church three | -389 | 121 | **Yes, building 201** |
+| Ambulance service | -12 | 71 | **Yes, building 133: exactly where our fire hall stands.** So the ambulance in front of it is right |
+| Small park by the bridge | 57 | -53 | Yes, no building |
+| Sewage plant | 150 | 288 | Yes, next to the river |
+| Silos, ball field | | | Look for them in the aerial photo |
+
+(The numbers in the list of names fall within one to seven metres of an outline of ours. So the map is right, and these buildings only need their looks.)
 
 ## This afternoon: the real Concrete, abandoned and not deserted (Chris, 11:12 and 11:27 AM)
 

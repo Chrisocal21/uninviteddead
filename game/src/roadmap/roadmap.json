@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-31 14:00",
+  "updated": "2026-12-31 15:15",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
-      { "name": "The first part of cooking, on the fire and at the table", "state": "now" },
-      { "name": "The two tables, and the build menu locked", "state": "now" },
-      { "name": "The gun, the hands and the knives", "state": "now" },
-      { "name": "A pile of deer in the truck, and small game on your pack", "state": "now" },
+      { "name": "The first part of cooking, on the fire and at the table", "state": "done" },
+      { "name": "The two tables, and the build menu locked", "state": "done" },
+      { "name": "The gun, the hands and the knives", "state": "done" },
+      { "name": "A pile of deer in the truck, and small game on your pack", "state": "done" },
       { "name": "The dead fall like people", "state": "next" }
     ] },
     { "day": "2026-12-31", "name": "Thursday", "about": "Find what is in the way, and fix the worst first.", "items": [
@@ -72,6 +72,13 @@
         [
           { "name": "Landmarks from the real town: the cement silos, the arch bridge, a church, the sheriff, and the school over the road", "state": "now" },
           { "name": "A bigger map, out to the high school, the airfield and the dam", "state": "now" },
+          { "name": "An airfield with hangars, an RV park, a school garden gone wild, and the ruins of a cement plant", "state": "next" },
+          { "name": "47 real places of the town, one after the other, each with something to do", "state": "now" },
+          { "name": "Small things in every yard: a pot whose little tree is higher than the porch now", "state": "next" },
+          { "name": "Power poles with hundreds of old staples, and now and then a fresh sheet of paper", "state": "next" },
+          { "name": "Missing posters in the shop windows, and doors in town whose keys are far away", "state": "next" },
+          { "name": "A fort some kids once dug into the dirt hills above town", "state": "next" },
+          { "name": "A time lapse of the town, one picture for every year from 2019 to 2037", "state": "next" },
           { "name": "A ball field on Main Street, and the football field where everybody waited for help", "state": "next" },
           { "name": "18 years on everything: tall grass, blackberries over the fences, leaves in the doorways", "state": "next" },
           { "name": "Every trace has its own year: the first week, the first winter, the flood, last fall", "state": "next" },
@@ -104,6 +111,8 @@
       { "month": "2027-04", "picture": "side-street", "name": "A free demo", "goal": "Concrete, the first five days, free for everybody.", "blocks": [
         [
           { "name": "The free demo", "state": "later" },
+          { "name": "After that, something small and new every week", "state": "later" },
+          { "name": "The laundromat runs again when you bring a generator and water", "state": "later" },
           { "name": "A button to tell us what went wrong", "state": "later" },
           { "name": "Marks on doors, and locked rooms with the key somewhere in the building", "state": "later" },
           { "name": "Good gear with a story next to it", "state": "later" },
@@ -154,6 +163,7 @@
           { "name": "Every day has a date, and you start on October 25", "state": "later" },
           { "name": "Weather you can read: the sky, the geese, an old barometer", "state": "later" },
           { "name": "Rain barrels that fill up, and boards that rot faster", "state": "later" },
+          { "name": "Barrels joined with hoses, up to a washer that runs again in the laundromat", "state": "later" },
           { "name": "The weather Concrete really had, day by day", "state": "later" },
           { "name": "A river that rises and falls like the real Skagit", "state": "later" },
           { "name": "A road that is gone one morning, after a week of rain", "state": "later" }
@@ -204,6 +214,7 @@
         { "name": "A bow for the quiet days", "state": "later" }
       ] },
       { "name": "Power and water at home", "why": "Light without the noise, and a fridge that runs.", "items": [
+        { "name": "Fresh greens in winter: a garden in water, without soil", "state": "later" },
         { "name": "A battery and solar panels next to the generator", "state": "later" },
         { "name": "A breaker box where you say what stays on", "state": "later" },
         { "name": "Old hand pumps, springs and running water", "state": "later" }
@@ -214,6 +225,7 @@
         { "name": "Every trader has supply runs for you, and a story that ends", "state": "later" },
         { "name": "One of them loves old cars, and you find them for him and bring them down to the river", "state": "later" },
         { "name": "The trail of the people who fled, from town to town", "state": "later" },
+        { "name": "A board full of house keys, and it is up to you which one fits which door back home", "state": "later" },
         { "name": "World events, whether you go there or not", "state": "later" },
         { "name": "Voices on the radio, and some of them lead somewhere", "state": "later" },
         { "name": "Split up, and talk over walkie-talkies", "state": "later" },
@@ -364,6 +376,11 @@
     { "id": "events", "name": "World events", "part": "after", "about": "Things that happen on the map whether you go there or not.", "percent": 5, "worked": "2026-12-30", "state": "later", "items": [
       { "name": "The plan, and how they take turns", "state": "done", "when": "2026-12-30" },
       { "name": "A supply drop", "state": "later" },
+      { "name": "Leaflets from a helicopter that send you somewhere", "state": "later" },
+      { "name": "Small things that happen on the way, and come back to you days later", "state": "later" },
+      { "name": "Ravens that show you from far away where something lies", "state": "later" },
+      { "name": "Things that do not belong here, and the place far away where you find out why", "state": "later" },
+      { "name": "A relief camp that stays a week in one town and then moves on to the next", "state": "later" },
       { "name": "Something big on the road", "state": "later" }
     ] },
     { "id": "cooking", "name": "Cooking DLC", "part": "dlc", "about": "Our name for it, not something you pay for. The work comes before the fire: cut, grind, crush and mix, and then watch it turn brown. The first part is meant to get it to about a quarter.", "percent": 25, "worked": "2026-12-31", "state": "later", "items": [
