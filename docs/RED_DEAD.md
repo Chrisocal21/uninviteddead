@@ -46,7 +46,6 @@ Theirs are mostly people who need help. We have almost no people. So ours are **
 | Somebody chops wood across the valley. It stops when you come nearer | A stack of split wood at your door after the first cold night |
 | A dog that sits at the edge of the firelight | It comes a little closer each night. Throw it something, or not |
 | A door you closed is open | Once. Nothing is missing. Something is there that was not there before |
-| One of the dead that does nothing. It stands in front of a house and looks at it | It is always the same house. Leave it alone, and it never touches you |
 
 ## Red Dead Online: what went wrong, for our "year after year"
 
