@@ -1,25 +1,153 @@
 {
-  "updated": "2026-12-31 09:45",
+  "updated": "2026-12-31 09:53",
   "plan": [
-    { "day": "2026-12-30", "name": "Tonight", "about": "Finish what is half built.", "items": [
+    { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
       { "name": "The first part of cooking, on the fire and at the table", "state": "now" },
       { "name": "The two tables, and the build menu locked", "state": "now" },
       { "name": "The gun, the hands and the knives", "state": "now" },
-      { "name": "The dead fall like people", "state": "now" },
-      { "name": "A pile of deer in the truck, and small game on your pack", "state": "next" }
+      { "name": "A pile of deer in the truck, and small game on your pack", "state": "now" },
+      { "name": "The dead fall like people", "state": "next" }
     ] },
-    { "day": "2026-12-31", "name": "Thursday", "about": "Concrete stops feeling empty.", "items": [
-      { "name": "More things in every room", "state": "next" },
-      { "name": "14 more houses you can walk into", "state": "done", "when": "2026-12-31" },
-      { "name": "Shops have what they sold, and you see what people grabbed first", "state": "done", "when": "2026-12-31" },
-      { "name": "The first trader", "state": "next" }
+    { "day": "2026-12-31", "name": "Thursday", "about": "Find what is in the way, and fix the worst first.", "items": [
+      { "name": "Look for problems, by playing the first day like somebody new", "state": "done" },
+      { "name": "Your game is kept when you close it", "state": "done" },
+      { "name": "14 more houses you can walk into", "state": "done" },
+      { "name": "Shops that show what people grabbed first", "state": "done" },
+      { "name": "Deer that lie the way they fall", "state": "done" },
+      { "name": "The sawed-off has to be found", "state": "next" },
+      { "name": "Boards get weak", "state": "next" },
+      { "name": "The first trader, if the day is long enough", "state": "next" }
     ] },
     { "day": "2027-01-01", "name": "Friday", "about": "Two people, one world.", "items": [
       { "name": "What is on the fire and on the table is the same for both", "state": "now" },
       { "name": "Nobody stands next to the car they sit in", "state": "done" },
       { "name": "A real evening of playing it together", "state": "next" }
     ] }
+  ],
+  "years": [
+    { "year": 2027, "picture": "home-at-night", "name": "Your first winter", "goal": "Live through a whole winter in Concrete.", "steps": [
+      { "name": "Ready for other people", "why": "What somebody new stumbles over shows what to fix first.", "items": [
+        { "name": "Your game is kept when you close it", "state": "done" },
+        { "name": "14 more houses you can walk into", "state": "done" },
+        { "name": "Shops that show what people grabbed first", "state": "done" },
+        { "name": "The fire station, with a fire axe and a generator on propane", "state": "now" },
+        { "name": "Deer that lie the way they fall", "state": "done" },
+        { "name": "The sawed-off has to be found", "state": "next" },
+        { "name": "Boards that get weak, and that you mend", "state": "next" },
+        { "name": "The first trader", "state": "next" },
+        { "name": "Sounds, rain and light, picked inside the game", "state": "now" },
+        { "name": "People who have never seen it play the first day", "state": "next" },
+        { "name": "A free demo: Concrete, the first five days", "state": "next" }
+      ] },
+      { "name": "Rain and a calendar", "why": "Nearly everything after this asks what day it is and whether it rains.", "items": [
+        { "name": "Rain, fog and wet roads", "state": "now" },
+        { "name": "Every day has a date, and you start on October 25", "state": "next" },
+        { "name": "Short days in winter, and nights that are really dark", "state": "later" },
+        { "name": "Weather you can read: the sky, the geese, an old barometer", "state": "later" },
+        { "name": "Rain barrels that fill up, and boards that rot faster", "state": "later" },
+        { "name": "Wet clothes, a drying rack, and a cold that can turn bad", "state": "later" }
+      ] },
+      { "name": "Getting ready", "why": "Snow is only fair when you could have prepared for it.", "items": [
+        { "name": "A woodpile, racks and bins that you see fill up", "state": "later" },
+        { "name": "A root cellar, food in jars, and mice that want it", "state": "later" },
+        { "name": "A garden that follows the year", "state": "later" },
+        { "name": "Snares, a fish trap and a chicken coop", "state": "later" },
+        { "name": "Food that is good for you or not, and a field guide that tells you", "state": "later" },
+        { "name": "Marks on doors, and locked rooms with the key somewhere in the building", "state": "later" },
+        { "name": "Reasons to go back: a key that fits a door you remember", "state": "later" },
+        { "name": "A box that fills you up before a trip", "state": "later" },
+        { "name": "A stray dog that warns you", "state": "later" }
+      ] },
+      { "name": "Snow", "why": "From the first flakes to the spring.", "items": [
+        { "name": "Snow that slows you down and buries the truck", "state": "later" },
+        { "name": "A shovel, chains and snowshoes, and one tow truck somewhere out there", "state": "later" },
+        { "name": "Tracks in snow, mud and dirt", "state": "later" },
+        { "name": "Smoke and noise that give you away", "state": "later" },
+        { "name": "Bears and cougars, and boxes that keep your food from them", "state": "later" }
+      ] }
+    ] },
+    { "year": 2028, "picture": "rockport-bridge", "name": "Up the valley", "goal": "More towns, more people, and you make what you cannot find.", "steps": [
+      { "name": "Make it yourself", "why": "What is lying around runs out, so the garden and the workshop take over.", "items": [
+        { "name": "Fuel for the truck, out of apples and corn", "state": "later" },
+        { "name": "Ammo again, out of the brass you picked up", "state": "later" },
+        { "name": "Medicine from plants", "state": "later" },
+        { "name": "Leather from hides, and tools that need care", "state": "later" },
+        { "name": "A bow for the quiet days", "state": "later" }
+      ] },
+      { "name": "Power and water at home", "why": "Light without the noise, and a fridge that runs.", "items": [
+        { "name": "A battery and solar panels next to the generator", "state": "later" },
+        { "name": "A breaker box where you say what stays on", "state": "later" },
+        { "name": "Old hand pumps, springs and running water", "state": "later" }
+      ] },
+      { "name": "The next towns", "why": "First Rockport, then one you have to fight for.", "items": [
+        { "name": "Rockport, finished", "state": "later" },
+        { "name": "A hard town that you take over", "state": "later" },
+        { "name": "Camps and houses that somebody already made safe", "state": "later" },
+        { "name": "One or two more cars you can drive", "state": "later" }
+      ] },
+      { "name": "Other people", "why": "A town is worth the drive when something happens there.", "items": [
+        { "name": "Traders in the towns, and no money: you trade what you make", "state": "later" },
+        { "name": "A few people who live there", "state": "later" },
+        { "name": "World events, whether you go there or not", "state": "later" },
+        { "name": "Voices on a ham radio at night", "state": "later" },
+        { "name": "Up to four players", "state": "later" }
+      ] }
+    ] },
+    { "year": 2029, "picture": "big-river", "name": "The whole valley", "goal": "The finished game, from the mountains down the river.", "steps": [
+      { "name": "The rest of the map", "why": "The same river, both ways.", "items": [
+        { "name": "Marblemount and the dams in the mountains", "state": "later" },
+        { "name": "Down the river: Hamilton, Lyman and Sedro-Woolley", "state": "later" },
+        { "name": "Floods and snow that close a road", "state": "later" }
+      ] },
+      { "name": "The DLCs", "why": "They go deep, so they wait until the basic game is right.", "items": [
+        { "name": "Cooking: every cut, a smoker, kitchens that work again", "state": "later" },
+        { "name": "Hunting: wind, tracks and a hunting truck", "state": "later" },
+        { "name": "Fishing: bait, places and different fish", "state": "later" }
+      ] },
+      { "name": "A home for years", "why": "The late game, for people who stay.", "items": [
+        { "name": "Build your own base, piece by piece", "state": "later" },
+        { "name": "A second and a third year in it", "state": "later" },
+        { "name": "A film camera, a darkroom, and photos on the wall", "state": "later" }
+      ] },
+      { "name": "Finished", "why": "The last stretch.", "items": [
+        { "name": "The story, from beginning to end", "state": "later" },
+        { "name": "It runs well on an ordinary laptop", "state": "later" },
+        { "name": "The full game is out", "state": "later" }
+      ] }
+    ] }
+  ],
+  "pictures": [
+    { "file": "main-street-company", "title": "Company on Main Street", "text": "They heard the first shot.", "day": "2026-12-30" },
+    { "file": "main-street", "title": "Main Street", "text": "The tavern, the theatre and the shops. Eighteen years later.", "day": "2026-12-30" },
+    { "file": "lamplight", "title": "A house of your own", "text": "Furniture you found, and lamps that burn oil.", "day": "2026-12-30" },
+    { "file": "old-bridge", "title": "The old bridge", "text": "This is where you wake up.", "day": "2026-12-30" },
+    { "file": "nora", "title": "Nora", "text": "She watches your back, and she says what she thinks.", "day": "2026-12-30" },
+    { "file": "campfire", "title": "A fire of your own", "text": "Six branches and two bits of fiber.", "day": "2026-12-30" },
+    { "file": "deer-pile", "title": "A good day of hunting", "text": "Three deer and a boar, the way they fall. New today, and not in the game yet.", "day": "2026-12-31" },
+    { "file": "kitchen", "title": "Good morning, Wes", "text": "The first house that is yours.", "day": "2026-12-30" },
+    { "file": "home-at-night", "title": "Home, after dark", "text": "The door stands open. That is not a good idea.", "day": "2026-12-30" },
+    { "file": "highway", "title": "The highway", "text": "The woods are closing in.", "day": "2026-12-30" },
+    { "file": "night-five", "title": "Night five", "text": "They pull the boards off one by one.", "day": "2026-12-30" },
+    { "file": "sawed-off", "title": "The sawed-off", "text": "Two shells, and everybody heard it.", "day": "2026-12-30" },
+    { "file": "rain", "title": "Rain on Main Street", "text": "A first try. It is not in the game yet.", "day": "2026-12-31" },
+    { "file": "passenger", "title": "Wes rides along", "text": "He keeps his eyes on the side of the road.", "day": "2026-12-30" },
+    { "file": "hunting-rifle", "title": "The hunting rifle", "text": "Four rounds, and it hits as far as you can see.", "day": "2026-12-30" },
+    { "file": "pan-potatoes", "title": "Pan potatoes", "text": "Take them off in time, or they burn.", "day": "2026-12-30" },
+    { "file": "two-players", "title": "Two people, one world", "text": "What Nora sees on the left, what Wes sees on the right.", "day": "2026-12-30" },
+    { "file": "side-street", "title": "Between the houses", "text": "Nobody has parked here for a while.", "day": "2026-12-30" },
+    { "file": "berry-tea", "title": "Berry tea", "text": "Berries from the woods, water from the river.", "day": "2026-12-30" },
+    { "file": "trout", "title": "Trout on a barrel", "text": "Any fire will do.", "day": "2026-12-30" },
+    { "file": "doorway", "title": "Somebody left a door open", "text": "They always find the open way in.", "day": "2026-12-30" },
+    { "file": "gravel-road", "title": "A gravel road in Rockport", "text": "The next town up the valley.", "day": "2026-12-30" },
+    { "file": "wes", "title": "Wes takes a break", "text": "Light a fire, and he sits down beside it.", "day": "2026-12-30" },
+    { "file": "boarded-up", "title": "Four in the morning", "text": "Two windows and a door, nailed shut.", "day": "2026-12-30" },
+    { "file": "night-drive", "title": "Driving at night", "text": "Ten in the evening, with only the headlights.", "day": "2026-12-30" },
+    { "file": "valley", "title": "The valley from above", "text": "Two roads, one river, and a lot of trees.", "day": "2026-12-30" },
+    { "file": "phone", "title": "The phone", "text": "Map, notes, camera and weather work. There is no service.", "day": "2026-12-30" },
+    { "file": "pump-shotgun", "title": "The pump shotgun", "text": "The first one lies under a counter in town.", "day": "2026-12-30" },
+    { "file": "bakery", "title": "The bakery", "text": "Go in and see what is left.", "day": "2026-12-30" },
+    { "file": "title", "title": "They know where you live", "text": "The way in.", "day": "2026-12-30" }
   ],
   "stretches": [
     { "id": "living", "name": "Living from day to day", "part": "vanilla", "about": "Hunt and gather, find water and boil it, eat, sleep, and do it again tomorrow.", "percent": 75, "worked": "2026-12-31", "state": "next", "items": [
@@ -34,6 +162,15 @@
       { "name": "A deer over your shoulder, and rabbits and birds hanging off the side of your pack, next to your weapons", "state": "next" },
       { "name": "Fewer empty drawers when you play on Hard", "state": "next" },
       { "name": "Menu keys that behave the way you expect", "state": "next" }
+    ] },
+    { "id": "seasons", "name": "Seasons, and your first winter", "part": "vanilla", "about": "The year itself is the challenge. You start in the fall, and the first big goal is to get through the winter.", "percent": 3, "worked": "2026-12-31", "state": "now", "items": [
+      { "name": "The plan: when the game starts, how long the days are, and when it snows", "state": "done", "when": "2026-12-31" },
+      { "name": "Rain and wet streets, a first version to try", "state": "now", "when": "2026-12-31" },
+      { "name": "A calendar, and a start on October 25", "state": "next" },
+      { "name": "Cold, wet clothes and a drying rack", "state": "later" },
+      { "name": "Stores you can see: a woodpile, racks, a root cellar", "state": "later" },
+      { "name": "Snow, tracks, and a truck that gets stuck", "state": "later" },
+      { "name": "Signs that tell you the weather before it comes", "state": "later" }
     ] },
     { "id": "tables", "name": "Tables and crafting", "part": "vanilla", "about": "Some things you make in your hands. The better ones need a table, and a table needs parts you went out for.", "percent": 10, "worked": "2026-12-30", "state": "now", "items": [
       { "name": "A plain wood table to cut up an animal on, or any flat surface", "state": "now", "when": "2026-12-30" },
