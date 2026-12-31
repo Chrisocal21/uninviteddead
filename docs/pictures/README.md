@@ -8,6 +8,13 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 31, 2026
 
+### The school over the road and the cement silos, first look
+
+![First look, not finished: the high school with the road running under it, and the five cement silos by the highway. Both are built after photos of the real ones and the survey](2026-12-31/1443-school-and-silos-first-look.jpg)
+
+First look, not finished: the high school with the road running under it, and the five cement silos by the highway. Both are built after photos of the real ones and the survey  
+*2:43 PM, step The real places, Show off. File: `docs/pictures/2026-12-31/1443-school-and-silos-first-look.jpg`*
+
 ### Four houses and yards, before and after
 
 ![Four houses, before and after: a washing line with rags on it, a bicycle, a wheelbarrow, broken windows and a mark on the door](2026-12-31/1408-yards-before-after.jpg)
