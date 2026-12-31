@@ -2,6 +2,12 @@
 
 Newest first. Reload the page to see more. Nothing here is live yet.
 
+## The fire station from the street
+
+Dec 31, 2026, 12:13 PM, fire station
+
+![The fire station from the street](2026-12-31-20-13-21-the-fire-station-from-the-street.jpg)
+
 ## The old engine inside the hall
 
 Dec 31, 2026, 12:13 PM, fire station
