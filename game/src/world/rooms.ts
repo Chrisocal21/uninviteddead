@@ -8,6 +8,7 @@ import { dress, partition, restsOn } from './dressing';
 import { casing, frameIn, quad, shaded, sides, type Pair, type V } from './facade';
 import { finishOf, type Done } from './finishes';
 import { fitOut, frameOf, lathe, solid } from './fittings';
+import { bayInside } from './firehall';
 import { yawOf } from './fronts';
 import { modelFor } from './furniture';
 import { lid, tube } from './goods';
@@ -29,6 +30,10 @@ function gapsOf(s: Inside): Gap[] {
   const { W, D } = s, back = (h: Hole, L: number): Hole => ({ ...h, from: L - h.to, to: L - h.from }), gap = (h: Hole, along: Gap['along'], a: number, b: number, kind: Gap['kind']): Gap => ({ ...h, along, a, b, kind });
   return [...s.outer.flatMap(({ windows, doors }, i) => [...windows.map((h) => [h, 'window'] as const), ...doors.map((h) => [h, 'door'] as const)].map(([h, kind]) => (i === 0 ? gap(h, 'x', 0, T, kind) : i === 1 ? gap(h, 'd', W - T, W, kind) : i === 2 ? gap(back(h, W), 'x', D - T, D, kind) : gap(back(h, D), 'd', 0, T, kind)))), ...(s.inner ?? []).flatMap((r) => r.holes.map((h) => gap(h, r.along, r.at, r.at + INNER, 'way')))];
 }
+/** The doors for engines: you can see through their panes, so there is no wall behind them. */
+const baysOf = (s: Inside): Hole[] => (s.plan === 'fire' ? [s.roll, s.roll2].flatMap((h) => (h ? [h] : [])) : []);
+/** A piece of a wall (from, to, bottom, top) with a hole in it from the floor up to `y`. */
+const without = ([a, b, y0, y1]: number[], from: number, to: number, y: number): number[][] => (from >= b || to <= a || y0 >= y ? [[a, b, y0, y1]] : [[a, from, y0, y1], [to, b, y0, y1], [Math.max(a, from), Math.min(b, to), y, y1]].filter(([p, q, u, v]) => q - p > 1e-3 && v - u > 1e-3));
 /** One side of a room: the wall that looks `to`, `L` long, its pieces and its openings, all counted from its left end as you stand before it. */
 type Wall = { to: To; L: number; pieces: number[][]; gaps: Gap[]; /** From the building's own frame to a place along it. */ u(v: number): number };
 function wallsOf(s: Inside, z: Zone, all: Gap[]): Wall[] {
@@ -37,6 +42,7 @@ function wallsOf(s: Inside, z: Zone, all: Gap[]): Wall[] {
     const across = to[0] === 'd', flip = to === 'd+' || to === 'x-', L = across ? z.x1 - z.x0 : z.d1 - z.d0, start = across ? (flip ? z.x1 : z.x0) : flip ? z.d1 : z.d0, u = (v: number) => (flip ? start - v : v - start), span = (lo: number, hi: number) => (flip ? [u(hi), u(lo)] : [u(lo), u(hi)]);
     const on = (a: number, b: number) => Math.abs(to === 'd+' ? b - z.d0 : to === 'd-' ? a - z.d1 : to === 'x+' ? b - z.x0 : a - z.x1) < 0.02;
     const pieces = s.blocks.flatMap((b) => { if (!isWall(b) || !(across ? on(b.d0, b.d1) : on(b.x0, b.x1))) return []; const [p, q] = across ? span(b.x0, b.x1) : span(b.d0, b.d1), from = Math.max(0, p), end = Math.min(L, q), y1 = Math.min(high, b.y1); return end - from > 0.002 && y1 - b.y0 > 0.002 ? [[from, end, b.y0, y1]] : []; });
+    if (to === 'd+' && z.d0 < T + 0.01) for (const h of baysOf(s)) { const [from, end] = span(h.from, h.to); if (from > -0.02 && end < L + 0.02) pieces.splice(0, pieces.length, ...pieces.flatMap((p) => without(p, from, end, h.y1))); }
     const gaps = all.flatMap((g) => { if ((g.along === 'x') !== across || !on(g.a, g.b)) return []; const [from, end] = span(g.from, g.to); return from > -0.02 && end < L + 0.02 ? [{ ...g, from, to: end }] : []; });
     return { to, L, pieces, gaps, u };
   });
@@ -53,6 +59,7 @@ export function furnishOpen({ shell: k }: Pair, s: Inside, q: Plot) {
     k.face([[z.x0, 0, -z.d0], [z.x1, 0, -z.d0], [z.x1, 0, -z.d1], [z.x0, 0, -z.d1]], o.floor).face([[z.x0, h, -z.d1], [z.x1, h, -z.d1], [z.x1, h, -z.d0], [z.x0, h, -z.d0]], o.ceiling);
     for (const w of wallsOf(s, z, all)) { frameOf(s, z, w.to, 0, k); for (const [a, b, y0, y1] of w.pieces) { const m = o.low && o.dado ? Math.min(Math.max(o.dado, y0), y1) : y0; if (o.low && m > y0) quad(k, a, b, y0, m, 0, o.low, [0, 0, 0]); if (y1 > m) quad(k, a, b, m, y1, 0, o.wall, [0, 0, 0]); } }
   }
+  for (const z of zones) if (z.d0 < T + 0.01) for (const h of baysOf(s)) if (h.from > z.x0 && h.to < z.x1) { frameOf(s, z, 'd+', 0, k); const at = z.x1; bayInside(k, k, { ...h, from: at - h.to, to: at - h.from }, C, q.seed); }
   // the thickness of the walls in every opening, with a sill or a step
   for (const g of all) {
     const z = zones.find((r) => (g.along === 'x' ? (Math.abs(g.b - r.d0) < 0.02 || Math.abs(g.a - r.d1) < 0.02) && g.from > r.x0 - 0.02 && g.to < r.x1 + 0.02 : (Math.abs(g.b - r.x0) < 0.02 || Math.abs(g.a - r.x1) < 0.02) && g.from > r.d0 - 0.02 && g.to < r.d1 + 0.02)), l = z ? woodOf(finishOf(z.as, q.seed)) : SILL, first = g.a < 0.01, last = g.along === 'x' ? g.b > D - 0.01 : g.b > W - 0.01;
@@ -157,7 +164,7 @@ export function* nearRoom(pair: Pair, s: Inside, seed: number, shapes: Shapes): 
   const { shell: S, trim: D } = pair, all = gapsOf(s), house = s.plan === 'house'; S.indoors = D.indoors = true;
   for (const [i, z] of (s.zones ?? []).entries()) {
     const o = finishOf(z.as, seed), rnd = mulberry32(seed + i * 977 + 5), high = z.high ?? s.ceiling;
-    for (const w of wallsOf(s, z, all)) { frameOf(s, z, w.to, 0, S, D); woodwork(pair, w, o, high, rnd, house); if (w.to === 'd+' && z.d0 < T + 0.01) for (const roll of [s.roll, s.roll2]) if (roll) { const { from, to, y1 } = roll, a = w.u(to), b = w.u(from), l = look('shutter', 0.62, 0.6, 0.55, 0.6); quad(S, a, b, 0, y1, 0.03, l); for (const x of [a - 0.07, b - 0.01]) S.slab(x, x + 0.08, 0, y1 + 0.3, 0, 0.09, METAL); lathe(S, y1 + 0.2, 0.22, [[a - 0.05, 0.19], [b + 0.05, 0.19]], l, 12); } }
+    for (const w of wallsOf(s, z, all)) { frameOf(s, z, w.to, 0, S, D); woodwork(pair, w, o, high, rnd, house); if (w.to === 'd+' && z.d0 < T + 0.01) for (const roll of s.plan === 'fire' ? [] : [s.roll, s.roll2]) if (roll) { const { from, to, y1 } = roll, a = w.u(to), b = w.u(from), l = look('shutter', 0.62, 0.6, 0.55, 0.6); quad(S, a, b, 0, y1, 0.03, l); for (const x of [a - 0.07, b - 0.01]) S.slab(x, x + 0.08, 0, y1 + 0.3, 0, 0.09, METAL); lathe(S, y1 + 0.2, 0.22, [[a - 0.05, 0.19], [b + 0.05, 0.19]], l, 12); } }
     yield null; overhead(pair, s, z, o, shapes, rnd); yield null;
   }
   for (const [i, b] of s.blocks.entries()) { if (isWall(b) || b.gone) continue; stood(pair, s, b, mulberry32(seed + i * 131), shapes); yield b; }

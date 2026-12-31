@@ -9,6 +9,7 @@ import { fits } from '../build/house';
 import { clutterOf } from './clutter';
 import { paving, plotOf } from './plots';
 import { TOWN_LOTS } from './frontage';
+import { clearRamp } from './station';
 import { tradesOf, type Fixed } from './trades';
 import survey from './survey-heights.json';
 import { fitSurveyRoof, type Survey } from './survey';
@@ -59,6 +60,7 @@ const VIEWS = [
 /** What people left in the streets. Main Street's roadblock and the places you start from stay clear. */
 const WALKS = paving(PLOTS, ROADS);
 export const CLUTTER = clutterOf(PLOTS, ROADS, BRIDGES.map(under), [{ x: -114, z: 147, r: 11 }, ...VIEWS.map((v) => ({ x: v.pos.x, z: v.pos.z, r: 4 }))], OPEN.map((o) => backOf(PLOTS, o)), WALKS, /* the car parts shop and the saw shop */ new Set([plotAt(PLOTS, 74, 168), plotAt(PLOTS, -36, -138)]), VIEWS[VIEWS.length - 1].pos);
+{ const hall = OPEN.find((o) => o.plan === 'fire'); if (hall) clearRamp(PLOTS[hall.plot].sides[PLOTS[hall.plot].front], CLUTTER.items); }
 const LOTS = [...TOWN_LOTS.concrete, ...(CLUTTER.parking ?? [])];
 
 export const CONCRETE: Layout = {

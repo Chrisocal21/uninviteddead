@@ -12,7 +12,10 @@ import { AREA, CONCRETE, OPEN, PLOTS } from '../src/world/concrete';
 import { grillKey, grillsOf, hooked } from '../src/world/grills';
 import { insideOf, roomPlaces } from '../src/world/inside';
 import { OPEN_AT } from '../src/world/open';
-import { BROKEN, PANE, PLATE, TAKEN, axeAt, caseNow, glassAt, powerAt } from '../src/world/station';
+import { toSegment } from '../src/land/valley/generate/places';
+import { openingsOf } from '../src/world/daylight';
+import { panesOf } from '../src/world/firehall';
+import { BROKEN, PANE, PLATE, RAMP, TAKEN, axeAt, caseNow, glassAt, powerAt, rampOf, rampOn, yardOf } from '../src/world/station';
 import { TRADES } from '../src/world/trades';
 import { restore } from '../src/save/save';
 
@@ -84,4 +87,26 @@ describe('grills in the backyards', () => {
   it('there is one with a tank not far from where you start and one near the station', () => { const s = hall.at(hall.W / 2, 0), far = (p: { x: number; z: number }) => Math.min(...all.filter((g) => g.tank).map((g) => Math.hypot(g.x - p.x, g.z - p.z))); expect(far(start)).toBeLessThan(150); expect(far(s)).toBeLessThan(110); });
   it('a tank you took is gone for good', () => { const g = all.find((k) => k.tank)!; expect(hooked(g, new Map())).toBe(true); expect(hooked(g, new Map([[grillKey(g), 1e9]]))).toBe(false); });
   it('one goes away when its place is taken', () => { const one = all[0]; expect(grillsOf(PLOTS, (x, z) => Math.hypot(x - one.x, z - one.z) > 0.5).some((g) => Math.hypot(g.x - one.x, g.z - one.z) < 0.5)).toBe(false); });
+});
+describe('the fire station from the street', () => {
+  const s = hall, ground = (x: number, z: number) => { const p = s.into(x, z); return s.floor - 0.8 + Math.max(0, p.x) * 0.01; }, ramp = rampOf(insides, ground)!, on = (x: number, out: number) => { const p = s.at(x, -out); return ramp.at(p.x, p.z) - s.floor; };
+  it('has a ramp from the floor of the hall to the street, as wide as its two doors, that you can walk and drive up', () => {
+    expect(RAMP.from).toBeLessThan(s.roll!.from); expect(RAMP.to).toBeGreaterThan(s.roll2!.to);
+    for (const x of [10, 14.6, 19]) { expect(on(x, 0.01)).toBeGreaterThan(-0.06); let was = on(x, 0.01); for (let out = 0.25; out < RAMP.out; out += 0.25) { const y = on(x, out); expect(Math.abs(y - was)).toBeLessThan(0.05); was = y; } const p = s.at(x, -RAMP.out + 0.01); expect(ramp.at(p.x, p.z) - ground(p.x, p.z)).toBeLessThan(0.05); }
+  });
+  it('slopes off at its sides, so nobody meets a step there, and is nowhere under the ground', () => {
+    for (const out of [0.5, 3, 6]) for (let x = RAMP.from - RAMP.side + 0.01; x < RAMP.to + RAMP.side; x += 0.2) { const p = s.at(x, -out); expect(ramp.at(p.x, p.z)).toBeGreaterThanOrEqual(ground(p.x, p.z) - 1e-9); }
+    for (const x of [RAMP.from - RAMP.side + 0.01, RAMP.to + RAMP.side - 0.01]) { const p = s.at(x, -1); expect(ramp.at(p.x, p.z) - ground(p.x, p.z)).toBeLessThan(0.02); }
+    expect(on(5, 2)).toBe(-Infinity); expect(on(14, -1)).toBe(-Infinity); expect(on(14, 9)).toBe(-Infinity); expect(rampOf(insides.filter((i) => i !== s), ground)).toBeNull();
+  });
+  it('has no pole, car or bin in front of the engines, and the bell and the flag pole stand beside the way to the door', () => {
+    const front = s.front, area = rampOn(front); for (const it of AREA.clutter.items) if (it.kind !== 'paper') for (const p of [it, ...it.points]) expect(sdPolygon(p, area), it.kind).toBeGreaterThan(0);
+    const yard = yardOf(insides, ground), door = s.doors[0].hole; expect(yard).toHaveLength(2);
+    for (const { points } of yard) for (const p of points) { const q = s.into(p.x, p.z); expect(q.d).toBeLessThan(-1); expect(q.x < door.from - 1.1 || q.x > door.to + 1).toBe(true); expect(sdPolygon(p, area)).toBeGreaterThan(0.3); for (const r of CONCRETE.roads!) for (let i = 1; i < r.points.length; i++) expect(toSegment(p.x, p.z, r.points[i - 1], r.points[i]).d).toBeGreaterThan(r.half + 1); }
+  });
+  it('has panes in both doors that you can see through, and light comes in by them', () => {
+    for (const h of [s.roll!, s.roll2!]) { const all = panesOf(h); expect(all).toHaveLength(12); for (const p of all) { expect(p.from).toBeGreaterThan(h.from); expect(p.to).toBeLessThan(h.to); expect(p.y0).toBeGreaterThan(1); expect(p.y1).toBeLessThan(h.y1); } }
+    expect(openingsOf(s)).toHaveLength(openingsOf({ ...s, roll: undefined, roll2: undefined }).length + 2);
+    expect(s.doors).toHaveLength(2); // nobody gets in there
+  });
 });
