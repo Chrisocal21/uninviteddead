@@ -13,6 +13,26 @@
 - Take a picture of every piece in the game, and keep [DAY_LOG.md](DAY_LOG.md) current **on the branch**.
 - From [NIGHT_IDEAS.md](NIGHT_IDEAS.md) only what is named here is approved. The rest still waits.
 
+## Faster (Chris, 9:18 AM: "speed line everything", with several agents at once)
+
+**For the Claude on the laptop. This changes how you work from here on, not what gets done.** Finish the step you are in. Then split what is left into lanes, one agent for each, **three at most**.
+
+| Lane | What | Mostly in |
+|---|---|---|
+| 1 | The fire station, the fire axe, the generator on propane. Then the sawed-off that has to be found | `world/`, `life/power*`, `loot/` |
+| 2 | Boards get weak. Then the first trader | `life/`, `save/`, new files |
+| 3 | [FOUND.md](FOUND.md), worst first, and the polish table below: the words on the screen, the knife, the campfire, the start | `hud/`, `menu/`, `camp/` |
+| The chat | Rain without long streaks, the deer your friend sees floating (number 2 in FOUND.md), the deer on the hood and over your shoulder, the page at `/roadmap`. Leave these alone | `weather/`, `animals/`, `car/`, `roadmap/` |
+
+- Each lane has its own copy (`git worktree`) and its own branch, `wip/lane-1` to `wip/lane-3`, from `day/dec-31`. Nobody works in somebody else's copy.
+- **You are the one who merges**, one lane at a time, whenever a piece is finished. All tests, the type check and the build after every merge. When one fails, that piece goes back to its lane, and the day branch stays good.
+- `main.ts` is where they will run into each other. Small hooks there, everything else in files of its own.
+- **One game open at a time on this laptop**, for all lanes together. Whoever needs it waits. That is what slows down and what makes the frame rates wrong.
+- Everything else stays: nothing on `main`, old saves load, a picture of every piece, stop at 1:15 PM with the short list. A piece that is half done at 1:00 PM stays on its lane.
+- Fewer lanes if the usage limit or the memory gets short. One finished piece is worth more than three half ones.
+
+**Already in the day branch, from the chat:** the deer and boar are dead weight now. They fall, bend and lie against each other, in the truck, on the ground and when you shoot one. Tested together with everything up to 9:38 AM (1,511 tests). The picture for lunch is `docs/pictures/2026-12-31/0950-deer-in-the-bed.jpg`, and it takes the place of the old deer pile.
+
 ## In this order
 
 **1. Put last night's work together, and test it.** Start `day/dec-31` from `wip/deer-pile`: the cooking, the two tables, the lock on the build menu, the gun and the hands, the deer pile, the deer over your shoulder and rabbits on your pack. Merge `main` and `wip/evening` into it (Escape as back, Tab, M, full screen that comes back, fewer empty drawers on Hard).
@@ -61,8 +81,6 @@ Then the shortcut for your own checks: a few named starts, so a test run opens r
 | Your own keys | They can be changed already, under Settings, keyboard and controller. Only check that it is easy to find and that every key is in the list |
 | Where you get hit from | Nothing shows it today. A short red mark on that side. |
 | Stuck in a wall | A button in the pause menu that puts you on the nearest free ground |
-
-**Before lunch: merge `wip/deer-bed` into the day branch** (Chris, 9:15 AM: "it needs to be a little more realistic"). The deer and boar are dead weight now: they fall, bend and lie against each other, in the truck, on the ground and when you shoot one. Built and tested by the chat, together with the day branch as it was at 9:38 (1,511 tests). It touches `animals/`, `car/bed*.ts`, `car/heap.ts` and three lines in `main.ts`. The picture for lunch is `docs/pictures/2026-12-31/0950-deer-in-the-bed.jpg` on that branch, and it takes the place of the old deer pile. Not done yet: the one on the hood rack and the one over your shoulder are still stiff, and "a deer floats through you" from FOUND.md is still open.
 
 **8. The first trader.** Last on purpose. If the day runs out, this is what waits.
 
