@@ -2,7 +2,7 @@
 import { mulberry32 } from '../land/util/rng';
 import type { Pt } from '../land/valley/types';
 import { COVERS, HOUSE_SKINS, TOWN_COVERS, look, wallLook } from '../build/skins';
-import { awning, blade, boardsOver, canopy, casing, cooler, crown, doorIn, downpipe, louver, meter, pent, quad, rollDoor, shaded, shutter, sign, wallFace, wallLamp, windowIn, type Crew, type Crown, type DoorKind, type Pair, type Sash, type V, type WindowLook } from './facade';
+import { awning, barsIn, blade, boardsOver, canopy, casing, cooler, crown, doorIn, downpipe, louver, meter, pent, quad, rollDoor, shaded, shutter, sign, wallFace, wallLamp, windowIn, type Crew, type Crown, type DoorKind, type Pair, type Sash, type V, type WindowLook } from './facade';
 import { luck } from './age';
 import { loose } from './askew';
 import type { Hole, Inside } from './inside';
@@ -342,6 +342,8 @@ function works(c: Crew, q: Plot, { groundAt, clear }: Site) {
   });
   shell.top = trim.top = null; const high = roof(c, q, wall, cover, { trim: edge }); onRoof(c, q, high, rnd, false);
 }
+/** A window you can go through. Its bars come and go with its glass, so `waysView.ts` draws them. */
+function through(c: Crew, h: Hole, l: WindowLook) { const own = { from: h.from + 0.012, to: h.to - 0.012, y0: h.y0 + 0.004, y1: h.y1 - 0.012 }; windowIn(c, own, l, null); h.bars = (k, rnd) => barsIn(k, own, l, rnd ? 'rim' : 'whole', rnd ?? undefined); }
 /** The outside of a building you can go into: the same fronts, round holes you can look and climb through. */
 export function outsideOf(c: Crew, s: Inside, q: Plot, { groundAt, clear, trade }: Site) {
   const { shell, trim } = c, rnd = mulberry32(q.seed ^ 0x2b5), T = s.top, own: Plot = { ...q, floor: s.floor, top: s.floor + T }, n = q.sides.length, at = (k: Side) => { for (const j of [shell, trim, c.panes]) j.at(k.a.x, s.floor, k.a.z, yawOf(k)); shell.top = trim.top = T; };
@@ -351,7 +353,7 @@ export function outsideOf(c: Crew, s: Inside, q: Plot, { groundAt, clear, trade 
     const { wall, cover, edge, hard, base, shutters, win, gable } = homeOf(q, rnd);
     s.outer.forEach((w, i) => {
       const L = w.side.L; at(w.side); foot(shell, own, w.side, groundAt, base, hard ? 0.02 : -0.015); wallFace(shell, L, -0.12, first, [...w.windows, ...w.doors], wall); upstairs(L, win, wall); if (first < T && !hard) trim.slab(0, L, first - 0.09, first + 0.09, 0, 0.04, edge);
-      for (const h of w.windows) { const big = h.to - h.from > 1.35; windowIn(c, { from: h.from + 0.012, to: h.to - 0.012, y0: h.y0 + 0.004, y1: h.y1 - 0.012 }, { ...win, deep: 0.1, sash: big ? { across: 1, up: 1, slides: 'side' } : win.sash }, null); if (shutters && !big) for (const [a, b] of [[h.from - 0.46, h.from - 0.12], [h.to + 0.12, h.to + 0.46]]) if (a > 0.12 && b < L - 0.12 && !w.doors.some((d) => b > d.from - 0.15 && a < d.to + 0.15)) shutter(c, a, b, h, shutters, 0); }
+      for (const h of w.windows) { const big = h.to - h.from > 1.35; through(c, h, { ...win, deep: 0.1, sash: big ? { across: 1, up: 1, slides: 'side' } : win.sash }); if (shutters && !big) for (const [a, b] of [[h.from - 0.46, h.from - 0.12], [h.to + 0.12, h.to + 0.46]]) if (a > 0.12 && b < L - 0.12 && !w.doors.some((d) => b > d.from - 0.15 && a < d.to + 0.15)) shutter(c, a, b, h, shutters, 0); }
       for (const h of w.doors) { door(w.side, h, h.to - h.from + 0.5, hard ? BASE : edge); wallLamp(c, h.to + 0.3 < L - 0.2 ? h.to + 0.3 : h.from - 0.3, 1.8); }
       if (!hard) { for (const a of [0, L - 0.12]) shell.slab(a, a + 0.12, -0.12, T, 0, 0.035, edge); trim.slab(0, L, T - 0.2, T, 0, 0.03, edge); } if (i === 1 && clear((q.front + 1) % n)) meter(c, Math.min(L - 0.5, 0.8), 1.15, T); if (q.roof !== 'flat' && (i + q.front + (q.sides[0].L >= q.sides[1].L ? 0 : 1)) % 2 === 0) downpipe(c, L - 0.24, groundAt(along(w.side, L, 0.2).x, along(w.side, L, 0.2).z) - s.floor, T, METAL);
       if (i === 0 && w.doors[0]) { const h = w.doors[0], x = (h.from + h.to) / 2, p = along(w.side, x, 1.5); porch(c, x, L, Math.max(0, s.floor - groundAt(p.x, p.z)), cover, edge, rnd, first, null); }
@@ -366,7 +368,7 @@ export function outsideOf(c: Crew, s: Inside, q: Plot, { groundAt, clear, trade 
       trim.slab(h.from - 0.1, h.from, 0, h.y1, 0, 0.05, d.frame).slab(h.to, h.to + 0.1, 0, h.y1, 0, 0.05, d.frame).slab(h.from - 0.1, h.to + 0.1, h.y1, h.y1 + 0.12, 0, 0.06, d.frame); const p = along(w.side, (h.from + h.to) / 2, 1.2), drop = s.floor - groundAt(p.x, p.z); if (drop > 0.04) steps(c, (h.from + h.to) / 2, 2, drop, -0.55, false);
       if (s.plan === 'store') boardsOver(trim, w.windows[0], rnd); return;
     }
-    wallFace(shell, L, -0.12, first, [...w.windows, ...w.doors], skin); upstairs(L, win, skin); for (const h of w.windows) windowIn(c, { from: h.from + 0.012, to: h.to - 0.012, y0: h.y0 + 0.004, y1: h.y1 - 0.012 }, win, null);
+    wallFace(shell, L, -0.12, first, [...w.windows, ...w.doors], skin); upstairs(L, win, skin); for (const h of w.windows) through(c, h, win);
     for (const h of w.doors) { door(w.side, h, h.to - h.from + 0.5, METAL); if (h.to - h.from < 2) wallLamp(c, h.to + 0.35, 2.2); else trim.box((h.from + h.to) / 2, h.y1 - 0.02, 0.16, h.to - h.from + 0.1, 0.3, 0.3, look('shutter', 0.7, 0.68, 0.62)); }
     if (metal) { for (const a of [0, L - 0.12]) shell.slab(a, a + 0.12, -0.12, T, 0, 0.05, edge); trim.slab(0, L, T - 0.2, T, 0, 0.05, edge); if (i === 0 && trade) sign(c, TRADES[trade].sign, L / 2, Math.min(T - 0.5, 3.35), Math.min(5, L - 1), Math.min(5, L - 1) / 8, 0.06); }
     else if (i === 2 && L > 5) cooler(c, Math.max(1, L - 1.6), 2.6, 0.8);

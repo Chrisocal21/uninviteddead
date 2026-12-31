@@ -1,4 +1,5 @@
 /** The buildings you can go into: their walls with real openings, and what stands in them (`plans.ts` lays out the rooms). Pure rules, no drawing. */
+import type { Kit } from './kit';
 import type { Spot } from '../loot/loot';
 import type { Pt } from '../land/valley/types';
 import { browsed } from '../loot/shops';
@@ -18,7 +19,7 @@ export type Block = {
   thing?: ThingName; /** Against its own size. */ size?: number; /** How it is made, if not the usual way. */ fit?: Fit; /** What was on its shelves. */ stock?: Stock;
   /** Taken apart: it is not there any more. It keeps its place in the list, so the others keep their luck. */ gone?: boolean;
 };
-export type Hole = { from: number; to: number; y0: number; y1: number };
+export type Hole = { from: number; to: number; y0: number; y1: number; /** Draws the bars between its panes, for a window you can go through (`fronts.ts` knows how they look): whole, or snapped by `rnd`. */ bars?(k: Kit, rnd: (() => number) | null): void };
 /** One outside wall, looked at from outside: its pieces as [from, to, bottom, top], and its openings. */
 export type Outer = { side: Side; pieces: number[][]; windows: Hole[]; doors: Hole[] };
 export type Inside = {
