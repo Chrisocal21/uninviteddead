@@ -10,9 +10,9 @@ import type { Solid } from '../gun/cast';
 import { blocksOf, ledgeSolids, type Block, type Ledge } from './ledge';
 
 /** Where it really stands, in the meters of the map (x east, z south). */
-export const SCHOOL_AT = { x: -937, z: 892, yaw: 0 };
+export const SCHOOL_AT = { x: -936, z: 892, yaw: 0 };
 /** The long house: from `west` to `east`, its back (`z0`) to the north, its front (`z1`) to the south. East of `notch` it is only half as deep (to `half`): the gym stands there. */
-export const SCHOOL = { west: -72, east: 47, z0: -9.6, z1: 10, notch: 27.5, half: 1, /** Over its floor: the eaves, and the ridge of the roof. */ eaves: 4.15, ridge: 8.05, /** The part over the road: from here to here, standing out by `out` at the back and higher there. */ a: -10, b: 8, out: 1.5, top: 4.63, /** The middle of the posts on both sides of the road. */ posts: [-6.4, 4.4], /** Under its floor: the ceiling over the road, the lowest beam at the back, and at the front. */ ceil: 0.67, back: 0.77, front: 1.62 } as const;
+export const SCHOOL = { west: -73, east: 47.9, z0: -9.6, z1: 10, notch: 30, half: 1.9, /** Over its floor: the eaves, and the ridge of the roof. Both are half a meter over what the laser scan of 2016 says: at its true height it looks too low from the road. */ eaves: 4.15, ridge: 7.9, /** The part over the road: from here to here, standing out by `out` at the back and higher there. */ a: -10, b: 8, out: 1.5, top: 4.55, /** The middle of the posts on both sides of the road. */ posts: [-6.4, 4.4], /** Under its floor: the ceiling over the road, the lowest beam at the back, and at the front. */ ceil: 0.67, back: 0.77, front: 1.62 } as const;
 /** Something this high gets through under it (m): a loot truck with a man on its bed is under 3.4. */
 export const CLEAR = 4.2;
 /** Where the posts stand along the road, and how thick those of a row are. */
@@ -28,7 +28,7 @@ export function floorOf(groundAt: Land): number {
 /** The two wings on the terrace, and the part over the road. */
 export const WINGS: readonly Pt[][] = [box(west, a, z0, z1), box(b, notch, z0, z1), box(notch, east, z0, half)], OVER = box(a, b, z0 - out, z1);
 /** The porch with its gable, in the middle of the west wing's front. */
-export const PORCH = { x: -27.5, half: 2.96, out: 3.1, pier: 0.83, /** Its floor, under the floor of the school, and the steps in front of it. */ y: -0.08, rise: 0.17, run: 0.34, steps: 5 };
+export const PORCH = { x: -26.6, half: 2.96, out: 3, pier: 0.83, /** Its floor, under the floor of the school, and the steps in front of it. */ y: -0.08, rise: 0.17, run: 0.34, steps: 5 };
 /** All of it, for whoever must keep off. */
 export const SCHOOL_ROUND = box(west, east, z0 - out, z1 + PORCH.out);
 /** How high the porch and its steps are at a spot, over the floor, or null beside them. */

@@ -1,8 +1,8 @@
 /** Draws what was set up on the school's field in 2019, eighteen years later (`zone.ts` says where), in the town's own meshes and worn material. The bus and the helicopter have files of their own. */
 import { mulberry32 } from '../land/util/rng';
+import { look } from './fronts';
 import { bus } from './busView';
 import { shaded, type Crew, type V } from './facade';
-import { look } from './fronts';
 import { helicopter } from './heliView';
 import type { Kit, Look } from './kit';
 import { FENCE_HIGH, TENT, bedsOf, spotOf, type Part } from './zone';

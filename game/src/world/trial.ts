@@ -9,8 +9,8 @@ export const LAND_THERE = { url: '/tests/land/school.dat', x: -1037, z: 785, ste
 /** From the real place to the one on trial, and how high the terrace is there. */
 const BY = { x: 421, z: -190 }, TERRACE = 23.5;
 export const overThere = (lift: number, soft: number, by = BY): Over => ({ ...LAND_THERE, x: LAND_THERE.x + by.x, z: LAND_THERE.z + by.z, lift, soft });
-/** The road that climbs up under it, as the aerial photo shows it. */
-const ROAD = [[-937.2, 792], [-937.1, 850], [-936.9, 882], [-936.7, 930], [-936.6, 986]] as const;
+/** The road that climbs up under it, as the aerial photo and the laser scan show it. */
+const ROAD = [[-936.2, 792], [-936.1, 850], [-935.9, 882], [-935.7, 930], [-935.6, 986]] as const;
 const HERE_: Site = { piece: 'school', x: SCHOOL_AT.x + BY.x, z: SCHOOL_AT.z + BY.z, yaw: SCHOOL_AT.yaw };
 /** `?school=land`: only the land and the road, to measure what the building costs. */
 export const SITES: Site[] = TRIAL && new URLSearchParams(location.search).get('school') === 'land' ? [] : [HERE_];
