@@ -1,18 +1,25 @@
 # What breaks when nobody looks after it
 
-*Belongs to Part 4 of the plan. The map of all parts is in [MASTER.md](../MASTER.md). Goes with [REAL_VALLEY.md](REAL_VALLEY.md) and [WORLD_EVENTS.md](WORLD_EVENTS.md).*
+*Belongs to Part 4 of the plan. The map of all parts is in [MASTER.md](../MASTER.md). Goes with [REAL_VALLEY.md](REAL_VALLEY.md).*
 
 **Chris, Dec 31, 2026, 1:35 PM:** "Let's use everything we can use. Is there anything that could be a guide to what happens when things are not being maintained? Things they've tested, that we can pull and use in this game to make it more eventful."
 
 Yes. Engineers write down how things fail, so that others notice in time. We turn that around: **the player learns to read the signs, and whoever reads them gets out, or uses it.**
 
-## The rule for all of it
+## They are not events, they are the world
 
-1. **First a sign, then time, then it happens.** Never out of nowhere.
-2. **You can do something about it,** with things you have anyway: a shovel, a post, a saw.
-3. **It changes the map.** One way closes, another opens.
-4. **It is loud,** so the dead have an opinion on it.
-5. Rare. One of these in a week of the game, never two at once, and never in the first five days.
+**Chris, 1:38 PM:** "Not necessarily events. They make the world, they make it realistic. Rain, snow, earthquakes, they happen when you're least expecting it. That's a natural disaster, quote unquote."
+
+So **yes to the snow, the road and the earthquake,** and this is how they work:
+
+1. **The game never announces them.** No message, no marker, no name, no countdown, no reward, nothing in the goals. A [world event](WORLD_EVENTS.md) like the supply drop is something somebody does. This is just weather and ground.
+2. **They have causes, not a timer.** The roof gives in because it is rotten, and it snowed for three days. The road goes because it rained for a week and the pipe was clogged. Only the earthquake has no cause you could see. It simply comes.
+3. **It happens whether you are there or not.** Often you only find what is left: you come home and the road is gone, or a house you know has no roof any more.
+4. **The signs are there for whoever looks,** and nobody points at them: a ceiling that hangs lower, a pond on the wrong side of the road. For an earthquake there are a few seconds at most, when the birds go up.
+5. **You can do something about it,** with things you have anyway: a shovel, a post, a saw.
+6. **It stays.** What came down is down, also after loading, and for both players the same.
+7. **It is loud,** so the dead have an opinion on it.
+8. As rare as it is in real life, only a little more often. Two quakes in a year you can feel are plenty. **Your own house never comes down without days of signs,** or people lose what they built and do not know why.
 
 ## What the tests and guides say, and what we make of it
 
@@ -25,7 +32,7 @@ Yes. Engineers write down how things fail, so that others notice in time. We tur
 | 5 | **There is an active fault** between Darrington and Mount Vernon. USGS has worked out how hard a quake of about 7 on it would shake each place | **The ground shakes.** The birds go up first, then it goes quiet, then ten seconds. Shelves empty themselves, weak roofs come down, one shut place stands open. Every one of the dead starts walking. An invented quake, no real one | [USGS scenarios](https://earthquake.usgs.gov/scenarios/catalog/wa22/) | August, "Something is out there" |
 | 6 | **Dams:** plants block the overflow, gates stop working, the water goes over the top | The one flood, and the full lake above Concrete ([REAL_VALLEY.md](REAL_VALLEY.md)) | [FEMA](https://fema.gov/sites/default/files/2020-08/fact-sheet_dam-awareness.pdf) | February |
 
-**Status: suggestions by Claude for Chris to say yes or no to.** 1 is the exception: it only says how the caved-in houses are picked, and they are in the plan already.
+**Status:** 2, 3 and 5 are a yes from Chris (1:38 PM), as part of the world and not as events. 1 says how the caved-in houses are picked, and they are in the plan already. 4 is a suggestion by Claude. How each one plays is a suggestion, too.
 
 ## Papers and marks that look right
 

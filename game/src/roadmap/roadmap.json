@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 13:33",
+  "updated": "2026-12-31 13:40",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -138,7 +138,8 @@
           { "name": "Bears and cougars, and boxes that keep your food from them", "state": "later" },
           { "name": "A sprained ankle or a cut hand that slows you for days", "state": "later" },
           { "name": "Elk, coyotes and mornings recorded in real national parks", "state": "later" },
-          { "name": "A breather when you need one, and trouble when it has been quiet too long", "state": "later" }
+          { "name": "A breather when you need one, and trouble when it has been quiet too long", "state": "later" },
+          { "name": "An earthquake, when nobody expects one", "state": "later" }
         ]
       ] },
       { "month": "2027-09", "picture": "rain", "name": "Rain and a calendar", "goal": "The weather gets switched on, and the year starts to count.", "blocks": [
@@ -148,7 +149,8 @@
           { "name": "Weather you can read: the sky, the geese, an old barometer", "state": "later" },
           { "name": "Rain barrels that fill up, and boards that rot faster", "state": "later" },
           { "name": "The weather Concrete really had, day by day", "state": "later" },
-          { "name": "A river that rises and falls like the real Skagit", "state": "later" }
+          { "name": "A river that rises and falls like the real Skagit", "state": "later" },
+          { "name": "A road that is gone one morning, after a week of rain", "state": "later" }
         ]
       ] },
       { "month": "2027-10", "picture": "lamplight", "name": "Getting ready", "goal": "What you put away in the fall decides your winter.", "blocks": [
@@ -172,7 +174,8 @@
         [
           { "name": "The thaw: the winter is over, and you made it", "state": "later" },
           { "name": "The whole winter, played through from easy to hard", "state": "later" },
-          { "name": "Rare surprises: a bear asleep in a shed, a wasp nest, thin ice", "state": "later" }
+          { "name": "Rare surprises: a bear asleep in a shed, a wasp nest, thin ice", "state": "later" },
+          { "name": "Roofs that sag under the snow, and some that give in", "state": "later" }
         ]
       ] }
     ] },
