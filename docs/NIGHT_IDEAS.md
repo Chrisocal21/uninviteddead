@@ -243,6 +243,21 @@ How it could work, suggested by Claude:
 - **Some houses stay good,** so that looking for a home is a search and finding one feels like luck.
 - New trees: Chris sees both versions first, as always.
 
+### Fridges after 18 years without power (Chris, 11:36 AM)
+
+**Chris:** "There's open refrigerators in some houses that potentially have spoiled food and mold and whatnot growing out of it. No power is on, so we need to rethink that situation of what we find in the refrigerators. I don't think fresh food will be found in there. It would just be like drinks, stuff that can withstand 18 years almost."
+
+| It stands there | What you see | What is in it |
+|---|---|---|
+| **Open** | A black and green crust on the walls, a brown stain that ran out onto the floor, something in a box that nobody can name any more | Nothing |
+| **Shut** | Nothing, until you open it. Then it gets you: your companion turns away | Drinks and closed jars, if you are lucky |
+| **Emptied** | Wiped out, the door left open on purpose. Somebody lived here for years | Nothing, and that tells you to look for their stores somewhere else |
+
+- **What can still be good:** water in sealed bottles, soda and beer (flat, but they are drinks), and jars with a lot of vinegar, salt or sugar in them: pickles, mustard, hot sauce, jam. Honey stands in the cupboard and is always good. Close enough to the truth that nobody shakes his head.
+- **Never again:** crackers, jerky, tins or anything fresh out of a fridge. Tins belong in cupboards.
+- **Yours has to be scrubbed first,** with a cloth and water, before you keep food in it. From then on it works like today, with power.
+- Today a fridge gives any food and drinks (`SPOTS.fridge` in `loot/loot.ts`), so both change: what is in it, and how it looks inside (`world/larderView.ts`).
+
 **How to build that, suggested by Claude: every place shows one of four times.** You can tell which, and nobody explains it. When two of them lie on top of each other in one house, it gets good.
 
 | When | What you see |
