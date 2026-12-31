@@ -28,11 +28,15 @@ The chat keeps the plan and leaves `game/src/net/` and `relay/` alone. Step 11 (
 
 - [x] **What you find depends on the place.** The feed store has seeds and fertilizer, the drugstore medicine, the hardware store nails and tools, the auto shop car parts, and so on. Racks with something for sale on them can be looked through, and say what they are ("the seed packets"). Your companion goes to the right shop too. Fertilizer is new: dig it in, and what grows there needs about a third less time. Rules in `loot/shops.ts` `[claude]`
 - [x] **No more haze in doors and windows.** Every pane you can go through or shoot out had a gray film over all of it. Now you see through, the sky shows in it at an angle, and the dust sits at the edges `[claude]`
+- [x] **Burn barrels that were there before you.** Eight, behind buildings in Concrete. Throw a branch in, cook on it, or take it apart in Build ([PEOPLE_AND_PLACES.md](PEOPLE_AND_PLACES.md)) `[claude]`
+- [x] **The phone runs down in your pocket too,** about four days from full, so you need power: a running generator, or a truck with its engine on `[claude]`
 - [ ] **The truck is a find.** It stands up on the lift in the auto shop on Main Street, under a tarp. To get it down you need power: carry the generator there from the workshop, start it, lower the lift, and roll up the big door. So you walk at first, and the generator is the key. In a new game there is this one truck. Old saves keep the trucks they have.
 - [ ] **The truck looks its age.** It is too clean now: faded paint, rust, dust, dull glass.
 - [ ] **Many different cars, not one again and again.** Better shapes, each kind with its own front and back. One of them is a boxy gold station wagon from the eighties close to where you start (no maker's name on it). You can get in and out of every car that is whole enough; most do not start.
 - [ ] **More in the rooms.** Every shop and house gets more of what would stand and lie there: goods on the floor, boxes, papers, dishes, clothes, things people left in a hurry.
 - [ ] **The companion's page is a wall of text.** Look at your companion and press a key: a small menu with columns, where you switch on what you want.
+
+**Written down for later, not started:** a place somebody already made safe, a couple of people who live in a town ([PEOPLE_AND_PLACES.md](PEOPLE_AND_PLACES.md)), and the utility truck that turns the power back on ([POWER_AND_WATER.md](POWER_AND_WATER.md)).
 
 ### Handoff notes, Dec 30, 2026
 
