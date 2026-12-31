@@ -2,6 +2,12 @@
 
 Newest first. Reload the page to see more. Nothing here is live yet.
 
+## Four yards and houses, before and after: a washing line, a bicycle, broken windows, a mark on the door
+
+Dec 31, 2026, 2:08 PM, The eighteen years
+
+![Four yards and houses, before and after: a washing line, a bicycle, broken windows, a mark on the door](2026-12-31-22-08-57-four-yards-and-houses-before-and-after-a.jpg)
+
 ## Main Street, before and after: leaves in the gutters, faded lines, a wire across the road, blackberries and the painted arrow
 
 Dec 31, 2026, 2:08 PM, The eighteen years
