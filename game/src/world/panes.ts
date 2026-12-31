@@ -20,7 +20,9 @@ export class Panes {
   private pos: number[] = []; private nor: number[] = []; private room: number[] = []; private win: number[] = []; private who: number[] = []; private idx: number[] = [];
   private ox = 0; private oy = 0; private oz = 0; private c = 1; private s = 0;
   /** As in `Kit`: the wall faces +z. */
-  at(x: number, y: number, z: number, yaw = 0): this { this.ox = x; this.oy = y; this.oz = z; this.c = Math.cos(yaw); this.s = Math.sin(yaw); return this; }
+  /** See `Kit.base`. */
+  base: { x: number; z: number; yaw: number } | null = null;
+  at(x: number, y: number, z: number, yaw = 0): this { const b = this.base; if (b) { const c = Math.cos(b.yaw), s = Math.sin(b.yaw), u = x; x = b.x + u * c + z * s; z = b.z - u * s + z * c; yaw += b.yaw; } this.ox = x; this.oy = y; this.oz = z; this.c = Math.cos(yaw); this.s = Math.sin(yaw); return this; }
   get triangles() { return this.idx.length / 3; }
   /** One sheet of glass. `bare`: no curtains in it, as in a door or over a shop window. `how`: how it is broken (`brokenAs`). */
   add(x0: number, x1: number, y0: number, y1: number, z: number, r: Behind, bare = false, how = 0): this {

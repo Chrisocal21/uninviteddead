@@ -64,6 +64,8 @@ export class Kit {
   private pos = new Float32Array(192); private nor = new Int8Array(256); private uv = new Float32Array(128); private col = new Uint8Array(256); private lay = new Uint16Array(256); private idx = new Uint32Array(384);
   private ox = 0; private oy = 0; private oz = 0; private c = 1; private s = 0;
   private riseX = 0; private riseZ = 0;
+  /** Everything is drawn from here, turned like this, as long as it is set: for a big thing of many frames that is built round its own middle (`grounds.ts`). */
+  base: { x: number; z: number; yaw: number } | null = null;
   /** The top of the wall being drawn, over the frame's own zero: rain runs down from there, and the eaves shade it. Null when there is none. */
   top: number | null = null;
   /** What is drawn now is in a room: it gets stains and dust there, and no moss. */
@@ -72,7 +74,7 @@ export class Kit {
   age = town.age;
 
   /** Work in a frame at (x, y, z) turned by `yaw` about y (yaw 0: front faces +z) until the next call. */
-  at(x: number, y: number, z: number, yaw = 0, riseX = 0, riseZ = 0): this { this.ox = x; this.oy = y; this.oz = z; this.c = Math.cos(yaw); this.s = Math.sin(yaw); this.riseX = riseX; this.riseZ = riseZ; return this; }
+  at(x: number, y: number, z: number, yaw = 0, riseX = 0, riseZ = 0): this { const b = this.base; if (b) { const c = Math.cos(b.yaw), s = Math.sin(b.yaw), u = x; x = b.x + u * c + z * s; z = b.z - u * s + z * c; yaw += b.yaw; } this.ox = x; this.oy = y; this.oz = z; this.c = Math.cos(yaw); this.s = Math.sin(yaw); this.riseX = riseX; this.riseZ = riseZ; return this; }
   /** Moves the frame being worked in, along its own ways. */
   shift(x: number, y: number, z: number): this { const p = this.spot(x, y, z); this.ox = p.x; this.oy = p.y; this.oz = p.z; return this; }
   get triangles() { return this.m / 3; }

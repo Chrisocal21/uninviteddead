@@ -1,0 +1,45 @@
+/** The helicopter that never left: flat tires, moss on its back, a blade on the ground, and a bird's nest where the pilot sat. It has no marks of anybody. The frame it is drawn in has its nose to +x. */
+import { luck } from './age';
+import { shaded, type Crew, type V } from './facade';
+import { look } from './fronts';
+import type { Kit, Look } from './kit';
+import { flatTire } from './zoneView';
+
+const SKIN = look('plain', 0.135, 0.15, 0.095, 0.85), BELLY = look('plain', 0.105, 0.115, 0.08, 0.9), GLASS = look('plain', 0.035, 0.045, 0.04, 0.18), INNER = look('plain', 0.05, 0.052, 0.048, 0.95), DARK = look('plain', 0.028, 0.028, 0.03, 0.8), STEEL = look('plain', 0.27, 0.27, 0.25, 0.6), MOSS = look('plain', 0.12, 0.2, 0.035, 1), TWIG = look('wood', 0.34, 0.26, 0.17), SEAT = look('leather', 0.16, 0.17, 0.13), RUST = look('plain', 0.17, 0.08, 0.04, 0.95);
+/** Cuts through the body from the nose to the tail: where along it, how high its middle is, half its height and half its width. */
+const CUTS: [number, number, number, number][] = [[4.62, 1, 0.1, 0.12], [4.45, 1, 0.36, 0.44], [4.05, 1.08, 0.6, 0.76], [3.45, 1.24, 0.84, 0.98], [2.75, 1.44, 1.04, 1.1], [1.75, 1.52, 1.12, 1.14], [0.6, 1.52, 1.12, 1.14], [-0.7, 1.52, 1.12, 1.14], [-1.7, 1.58, 1.04, 1.06], [-2.5, 1.74, 0.76, 0.68], [-3.3, 1.84, 0.5, 0.4], [-5.2, 1.92, 0.33, 0.27], [-7.2, 2, 0.22, 0.17], [-7.9, 2.04, 0.12, 0.09]];
+const N = 18, bend = (v: number) => Math.sign(v) * Math.abs(v) ** 0.72;
+/** A spot on its skin: `i` counts the cuts, `j` runs round from the right side (+z) over the top. `out`: how far off the skin. */
+const at = (i: number, j: number, out = 0): V => { const a = Math.min(CUTS.length - 2, Math.max(0, Math.floor(i))), t = i - a, c = CUTS[a].map((v, k) => v + (CUTS[a + 1][k] - v) * t), q = (j / N) * 2 * Math.PI; return [c[0], c[1] + bend(Math.sin(q)) * (c[2] + out), bend(Math.cos(q)) * (c[3] + out)]; };
+const way = (i: number, j: number): V => { const e = 0.08, a = at(Math.min(i + e, CUTS.length - 1.001), j), b = at(Math.max(0, i - e), j), c = at(i, j + e), d = at(i, j - e), u = [a[0] - b[0], a[1] - b[1], a[2] - b[2]], v = [c[0] - d[0], c[1] - d[1], c[2] - d[2]], n: V = [v[1] * u[2] - v[2] * u[1], v[2] * u[0] - v[0] * u[2], v[0] * u[1] - v[1] * u[0]], l = Math.hypot(...n) || 1, m = at(i, j), mid = (at(i, N / 4)[1] + at(i, (N * 3) / 4)[1]) / 2, s = (n[1] * (m[1] - mid) + n[2] * m[2]) / l < 0 ? -1 : 1; return [(n[0] / l) * s, (n[1] / l) * s, (n[2] / l) * s]; };
+
+export function helicopter({ shell, trim }: Crew, rnd: () => number) {
+  /** What a piece of the skin is: glass at the front and in the doors, nothing where the pilot's door was and in front of him, else skin. */
+  const isGlass = (i: number, j: number) => (i === 2 || i === 3) && j >= 1 && j <= 7, gone = (i: number, j: number) => (i === 3 && j >= 1 && j <= 3) || (i === 4 && (j <= 2 || j >= 16));
+  const cell = (k: Kit, i0: number, i1: number, j0: number, j1: number, l: Look, out = 0, inner = false) => { const c = [[i0, j0], [i0, j1], [i1, j1], [i1, j0]] as const, q = c.map(([i, j]) => at(i, j, out)), n = c.map(([i, j]) => way(i, j)); if (inner) k.face([...q].reverse(), l, q[0], n.reverse().map((v) => v.map((w) => -w) as V)); else k.face(q, l, q[0], n); };
+  for (let i = 0; i + 1 < CUTS.length; i++) for (let j = 0; j < N; j++) { if (!gone(i, j)) cell(shell, i, i + 1, j, j + 1, isGlass(i, j) ? GLASS : shaded(j >= 10 && j < 17 ? BELLY : SKIN, 0.9 + luck(i, j, 'skin') * 0.2)); if (i >= 1 && i < 5 && !gone(i, j)) cell(shell, i, i + 1, j, j + 1, INNER, -0.04, true); }
+  shell.face(Array.from({ length: N }, (_, j) => at(0, N - j)).reverse().map((p): V => p), SKIN); // the tip of the nose
+  // the bars between the panes, the doors, and their windows
+  for (const j of [1, 3, 4.5, 6, 8]) for (const i of [2, 3]) trim.beam(at(i, j, 0.012), at(i + 1, j, 0.012), 0.05, 0.03, shaded(SKIN, 0.8)); for (const i of [2, 3, 4]) for (let j = 1; j < 8; j++) trim.beam(at(i, j, 0.012), at(i, j + 1, 0.012), 0.05, 0.03, shaded(SKIN, 0.8));
+  for (const s of [1, -1]) {
+    const J = (j: number) => (s > 0 ? j : N / 2 - j), pane = (i0: number, i1: number, j0: number, j1: number, l: Look, out: number) => cell(trim, i0, i1, s > 0 ? J(j0) : J(j1), s > 0 ? J(j1) : J(j0), l, out); if (s < 0) pane(4.12, 4.86, 0.35, 2, GLASS, 0.012); pane(5.1, 5.55, 0.55, 1.9, GLASS, 0.03); pane(5.75, 6.4, 0.55, 1.9, GLASS, 0.03); pane(6.6, 7.05, 0.55, 1.9, s > 0 ? DARK : GLASS, 0.03);
+    for (const [i0, j0, i1, j1] of [[4.05, -1.6, 4.05, 2.4], [4.95, -1.6, 4.95, 2.4], [6.5, -1.6, 6.5, 2.4], [4.95, 2.4, 6.5, 2.4], [4.95, -1.6, 7.4, -1.6]]) for (let t = 0; t < 4; t++) trim.beam(at(i0 + ((i1 - i0) * t) / 4, J(j0 + ((j1 - j0) * t) / 4), 0.004), at(i0 + ((i1 - i0) * (t + 1)) / 4, J(j0 + ((j1 - j0) * (t + 1)) / 4), 0.004), 0.025, 0.018, shaded(BELLY, 0.45));
+    // it stands on what is left of its tires
+    shell.beam([2.35, 0.85, s * 0.95], [2.35, 0.3, s * 1.42], 0.12, 0.12, STEEL).beam([1.7, 0.8, s * 0.95], [2.3, 0.32, s * 1.42], 0.08, 0.08, STEEL); flatTire(shell, 2.35, -0.05, s * 1.52, 0.36, 0.22, s as 1 | -1);
+    // the engine's mouth and its pipe
+    shell.beam([1.55, 2.72, s * 0.42], [-1.9, 2.72, s * 0.42], 0.62, 0.58, shaded(SKIN, 0.92)).beam([1.62, 2.74, s * 0.42], [1.55, 2.74, s * 0.42], 0.42, 0.4, DARK).beam([-1.85, 2.76, s * 0.46], [-2.5, 2.86, s * 0.74], 0.32, 0.32, RUST).beam([-2.45, 2.86, s * 0.72], [-2.53, 2.87, s * 0.76], 0.24, 0.24, DARK);
+  }
+  shell.beam([1.1, 2.9, 0], [-1.6, 2.85, 0], 0.6, 0.6, SKIN).beam([-1.6, 2.72, 0], [-3, 2.3, 0], 0.5, 0.4, SKIN); flatTire(shell, -6.7, -0.05, 0, 0.24, 0.16, 1); shell.beam([-6.7, 0.25, 0], [-6.2, 1.9, 0], 0.09, 0.09, STEEL);
+  // the tail: a fin that leans back, two small wings, and a small rotor with one blade gone
+  { const f = (z: number): V[] => [[-7, 2.1, z], [-7.95, 2.1, z], [-8.85, 3.7, z], [-8.25, 3.7, z]], a = f(0.07), b = f(-0.07); shell.face([a[1], a[0], a[3], a[2]], SKIN).face([b[0], b[1], b[2], b[3]], SKIN); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; shell.face([a[i], a[j], b[j], b[i]], shaded(SKIN, 0.8)).face([b[i], b[j], a[j], a[i]], shaded(SKIN, 0.8)); } shell.beam([-6.65, 2.08, -1.35], [-6.65, 2.08, 1.35], 0.62, 0.06, SKIN); shell.beam([-8.45, 3.35, 0.05], [-8.45, 3.35, 0.32], 0.14, 0.14, STEEL); for (const q of [0.5, 0.5 + Math.PI / 2, 0.5 + Math.PI]) shell.beam([-8.45, 3.35, 0.3], [-8.45 + Math.cos(q) * 1.02, 3.35 + Math.sin(q) * 1.02, 0.3], 0.03, 0.17, DARK, [Math.sin(q), -Math.cos(q), 0]); }
+  // the big one: three blades hang down under their own weight, the fourth broke off and lies beside it
+  shell.beam([-0.15, 3.1, 0], [-0.15, 3.62, 0], 0.2, 0.2, STEEL).box(-0.15, 3.5, 0, 0.56, 0.14, 0.56, STEEL); const blade = (a: number, long: number) => { const p = (r: number): V => [-0.15 + Math.cos(a) * r, 3.57 - 0.021 * r * r, Math.sin(a) * r], n = Math.ceil(long / 1.1); shell.beam(p(0.2), p(0.9), 0.14, 0.09, STEEL); for (let i = 0; i < n; i++) shell.beam(p(0.8 + ((long - 0.8) * i) / n), p(0.8 + ((long - 0.8) * (i + 1)) / n), 0.4, 0.045, i === n - 1 && long > 5 ? look('plain', 0.3, 0.22, 0.05, 0.9) : DARK, [0, 1, 0]); };
+  blade(0.55, 6.3); blade(0.55 + Math.PI / 2, 2.1); blade(0.55 + Math.PI, 6.3); blade(0.55 + Math.PI * 1.5, 6.3); shell.beam([-0.6, 0.08, 2.5], [1.9, 0.12, 5.3], 0.4, 0.045, DARK).beam([1.9, 0.12, 5.3], [2.3, 0.05, 5.9], 0.4, 0.045, look('plain', 0.3, 0.22, 0.05, 0.9));
+  // his door lies where it fell
+  shell.beam([1.7, 0.06, 2.35], [2.75, 0.1, 2.6], 1.35, 0.05, shaded(SKIN, 1.1)); trim.beam([1.9, 0.095, 2.2], [2.6, 0.12, 2.36], 0.5, 0.03, GLASS);
+  // where the pilot sat: the seat, what is left of the panel, the stick, and the nest
+  for (const s of [-1, 1]) shell.box(2.55, 0.78, s * 0.5, 0.5, 0.3, 0.5, SEAT).beam([2.3, 1.05, s * 0.5], [2.14, 1.85, s * 0.5], 0.48, 0.12, SEAT, [0, 0, 1]); shell.box(2.7, 0.5, 0, 2, 0.28, 1.7, INNER).beam([3.72, 1.05, 0], [3.5, 1.32, 0], 1.3, 0.3, INNER, [0, 0, 1]).face(Array.from({ length: N }, (_, j) => at(4.95, N - j, -0.05)), INNER); trim.beam([3.05, 0.78, 0.5], [2.98, 1.22, 0.5], 0.03, 0.03, DARK);
+  for (let i = 0; i < 74; i++) { const a = rnd() * 6.283, r = 0.17 + rnd() * 0.1, up = 1.1 + rnd() * 0.17, t = a + 1.57 + (rnd() - 0.5) * 0.9, l = 0.1 + rnd() * 0.15, x = 2.56 + Math.cos(a) * r, z = 0.5 + Math.sin(a) * r, rise = (rnd() - 0.4) * 0.06; trim.beam([x - Math.cos(t) * l, up, z - Math.sin(t) * l], [x + Math.cos(t) * l, up + rise, z + Math.sin(t) * l], 0.012, 0.012, shaded(TWIG, 0.6 + rnd() * 0.8)); } trim.box(2.56, 1.08, 0.5, 0.26, 0.05, 0.26, look('plain', 0.24, 0.2, 0.11, 1));
+  // moss in pads, thick on its back and thinning down the sides
+  for (let n = 0; n < 78; n++) { const i = 3.9 + rnd() * 7.6, off = (rnd() + rnd() - 1) * 3.6, j = 4.5 + off, r = (0.12 + rnd() * 0.3) * (1 - Math.abs(off) / 7), wide = i > 9 ? 2.2 : 1, m = 8, q: V[] = [], l = shaded(MOSS, 0.65 + rnd() * 0.75); for (let k = 0; k < m; k++) { const a = (k / m) * 2 * Math.PI, e = r * (0.7 + rnd() * 0.6); q.push(at(Math.min(12, i + Math.cos(a) * e * (i > 9 ? 0.45 : 0.9)), j + Math.sin(a) * e * 2.4 * wide, 0.016)); } trim.face(q.reverse(), l, q[0], way(i, j)); }
+}
