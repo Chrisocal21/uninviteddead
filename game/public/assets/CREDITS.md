@@ -176,3 +176,15 @@ synthesised instead (`src/audio/soundscape.ts`).
 | `lake.ogg` | water lapping at the lake | Pontoon, marina, #1444 (28–63 s; also low-passed at 7 kHz) | https://bigsoundbank.com/pontoon-marina-s1444.html | Joseph Sardin | CC0 | 2026-10-09 |
 | `river.ogg` | the river | Small Stream #4, #1354 (55–103 s) | https://bigsoundbank.com/small-stream-4-s1354.html | Joseph Sardin | CC0 | 2026-10-09 |
 | `forest.ogg` | leaves rustling in the forest | Wind in the Trees, #0904 (62–110 s) | https://bigsoundbank.com/forest-wind-in-the-trees-s0904.html | Joseph Sardin | CC0 | 2026-10-09 |
+
+### To try out (`audio/try/`)
+
+Not in the game yet: Chris picks from them in the mod menu (`docs/TRY_OUT.md`). Taken from the sound collection of Blanket (https://github.com/rafaelmardojai/blanket, edited there by Porrumentzio
+where marked *), then cut to a seamless loop, high-passed at 40 Hz and levelled to -20 dBFS RMS by `tools/assets/try_sounds.py`. Each license was read on the sound's own page on 2026-12-31.
+
+| File | Source sound | URL | Author | Licence |
+| --- | --- | --- | --- | --- |
+| `rain_rec.ogg` | rain ambience * | https://freesound.org/people/alex36917/sounds/524605/ | alex36917 | CC BY 4.0 (changed: cut, levelled) |
+| `wind_field.ogg` | Wind blowing in a field in Texas, USA * | https://freesound.org/people/felix.blume/sounds/217506/ | felix.blume | CC0 |
+| `stream.ogg` | stream2.wav | https://freesound.org/people/gluckose/sounds/333987/ | gluckose | CC0 |
+| `crickets.ogg` | Crickets Chirping At Night | https://soundbible.com/2083-Crickets-Chirping-At-Night.html | Lisa Redfern | Public domain |

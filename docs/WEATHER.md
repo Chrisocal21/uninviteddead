@@ -17,6 +17,8 @@
 | Am I under a roof | Ours | The game knows its houses and what you built |
 | Gray light, fog | Ours | We have a sky already. The library's sky stays out: it does not run on the older way of drawing |
 
+**No long streaks (Chris, Dec 31, 2026: "so it's not like a long streak").** The library draws each drop as a long line, and we only use its splashes and rings now. The drops are ours (`weather/shower.ts`): up to 12,000 short, soft ones that the graphics chip moves by itself, never longer than a twentieth of the picture however close they are, and dry under every roof. Checked in the game on Main Street and under an awning, with `?gl&tier=low`. Not checked: WebGPU, Medium and High, and the frame rate on Chris's laptop.
+
 **The second choice:** the [rain example of Three.js itself](https://threejs.org/examples/#webgpu_compute_particles_rain), MIT. It looks good and also stops at roofs, but it draws the whole world once more from above to know where they are, and it was made for the new way of drawing.
 
 ## What belongs to it (Chris, Dec 31, 8:23 AM)

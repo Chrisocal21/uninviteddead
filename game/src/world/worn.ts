@@ -3,10 +3,11 @@
  * The photos are CC0, from Poly Haven and ambientCG (`tools/assets/walls.py`). Eighteen years of weather are put on them here: dirt splashed up from the ground, streaks run down from the top of a wall, moss on roofs and north sides, stains and dust indoors.
  */
 import { DataArrayTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, NormalRGPacking, RGBAFormat, RepeatWrapping, SRGBColorSpace, Texture, UnsignedByteType, type Node } from 'three/webgpu';
-import { Fn, abs, attribute, float, int, max, mix, normalMap, normalWorldGeometry, positionWorld, select, smoothstep, texture, uv, varying, vec2, vec3 } from 'three/tsl';
+import { Fn, abs, attribute, float, int, max, min, mix, normalMap, normalWorldGeometry, positionWorld, select, smoothstep, texture, uv, varying, vec2, vec3 } from 'three/tsl';
 import type { Tier } from '../land';
 import { GroundMaterial } from '../land/world/ground';
 import { LAYERS, PACK, PHOTOS } from './kit';
+import { rained } from '../land/world/wet';
 
 const BASE = `${import.meta.env.BASE_URL}assets/buildings/photos/`;
 /** Pixels to a side: the colors, and the relief with the roughness. */
@@ -57,10 +58,12 @@ export async function wornMaterial(tier: Tier, weather: Promise<Texture> = weath
   const dust = smoothstep(0.35, 0.85, wide.r.mul(0.6).add(close.r.mul(0.4))).mul(up).mul(inside).mul(dull);
   c = mix(c, vec3(0.17, 0.15, 0.125), dust.mul(0.42));
   const m = new GroundMaterial({ metalness: 0 }); m.name = 'worn building';
-  m.groundColorNode = c.mul(eaves);
+  // rain: what lies open to the sky soaks, a wall only a little, and less under the eaves
+  const soak = rained.mul(outside).mul(up.add(upright.mul(0.4).mul(smoothstep(0.3, 2.2, under)))).clamp(0, 1);
+  m.groundColorNode = c.mul(eaves).mul(mix(1, 0.66, soak));
   m.receivedShadowNode = Fn((([shadow]: [Node<'float'>]) => shadow.mul(float(1).sub(inside.mul(smoothstep(0.34, 0.2, under)).mul(upright)))) as never) as unknown as () => Node; // no sun gets in over the top of a wall
   const rough = mix(paint.a, fine.b.mul(paint.a.div(0.92)), dull);
-  m.roughnessNode = max(mix(rough, float(0.95), max(max(splash.mul(0.5), moss), dust.mul(0.8)).mul(dull)), 0.05);
+  const dry = max(mix(rough, float(0.95), max(max(splash.mul(0.5), moss), dust.mul(0.8)).mul(dull)), 0.05); m.roughnessNode = mix(dry, min(dry, 0.34), soak);
   const bump = normalMap(fine.rgb as unknown as Node<'vec3'>, vec2(1.15, 1.15).mul(dull)); bump.unpackNormalMode = NormalRGPacking; m.normalNode = bump;
   return m;
 }
