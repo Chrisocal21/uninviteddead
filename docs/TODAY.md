@@ -66,7 +66,10 @@ Then the shortcut for your own checks: a few named starts, so a test run opens r
 
 ## Next, not today
 
-Look at a can before you eat it ([NIGHT_IDEAS.md](NIGHT_IDEAS.md)). Chris said yes on the way to work. Today is full, so it comes right after it.
+Chris said yes to both on the way to work. Today is full, so they come right after it.
+
+1. Look at a can before you eat it ([NIGHT_IDEAS.md](NIGHT_IDEAS.md))
+2. The blue rain barrel under a downspout ([POWER_AND_WATER.md](POWER_AND_WATER.md)). It needs no power, so it does not wait for the rest of that file.
 
 The boxed battery for quiet light is a yes too, but it is advanced and comes much later ([POWER_AND_WATER.md](POWER_AND_WATER.md)).
 

@@ -88,12 +88,23 @@ Whoever understands the power understands this. The same tool, with a hose in pl
 
 | Part | What it does |
 |---|---|
-| Rain barrel | Fills slowly by itself, faster under heavy cloud. No power. The first step, and good from day one |
+| Rain barrel *(Chris, Dec 31)* | Fills by itself under a downspout. No power. The first step, as soon as you have a base. See below |
 | Hand pump | Water at your home for a bit of work. No power |
 | River pump | Uses 2 power. Fills a tank from the river |
 | Tank | Keeps it. The same as a battery |
 | Tap | Fill bottles, wash, cook. River water still has to be boiled, unless there is a filter in the hose |
 | Sprinkler *(Chris: planters)* | Waters all planters within 4 m, when the clock or your hand says so. Damp soil grows, exactly as in the garden today |
+
+### The rain barrel (Chris, Dec 31, 7:42 AM)
+
+"Do like the blue, like roadside barrel type deal. That would be ideal and legit." He means the blue plastic barrel you see standing by the road and beside houses.
+
+- **Why:** at first you carry water from the river. With a barrel at your base you do not have to go out for it any more. You notice that on the first morning.
+- **How:** it stands under a downspout or the edge of a roof, on the town's houses and on what you built. Anywhere else it says why not. More barrels, more water.
+- **It is not clean.** It fills your bottles with water that has to be boiled, exactly as from the river. Your plants take it as it is.
+- **Numbers to start with (Claude):** it holds 20 bottles and gets about 5 in a day. It does not rain in the game yet, so for now it is the wet night air of the valley. Once there is rain, one good rain fills it.
+- **The look:** faded blue plastic, chalky from the sun, a bit of moss, the top cut open with a screen over it, a small tap low down, two blocks under it. You see how full it is from above. The blue drum in the game is another thing: a dark steel oil drum, for storage. So the barrel is new and made in code. The gutters and downspouts are drawn already.
+- **Where it comes from:** one stands by a house in Concrete and shows how it is done, others lie beside the road and behind the feed store. It is heavy when it is full, so empty it before you take it along.
 
 **This needs one thing first:** planters you can build and plant at your own home. Today only the three old back yards grow anything.
 
