@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 10:05",
+  "updated": "2026-12-31 10:07",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -71,7 +71,7 @@
         { "name": "A shovel, chains and snowshoes, and one tow truck somewhere out there", "state": "later" },
         { "name": "The dead go stiff in the cold", "state": "later" },
         { "name": "Tracks in snow, mud and dirt", "state": "later" },
-        { "name": "Smoke, noise and smell that give you away, and the wind carries it", "state": "later" },
+        { "name": "Smoke and noise that give you away", "state": "later" },
         { "name": "Bears and cougars, and boxes that keep your food from them", "state": "later" }
       ] }
     ] },
@@ -91,6 +91,7 @@
       { "name": "The next towns", "why": "First Rockport, then one you have to fight for.", "items": [
         { "name": "Rockport, finished", "state": "later" },
         { "name": "A hard town that you take over", "state": "later" },
+        { "name": "The wind carries your smell, to deer and to the dead", "state": "later" },
         { "name": "Camps that somebody already made safe", "state": "later" },
         { "name": "A truck that grows: a winch, better tires, a camper shell", "state": "later" },
         { "name": "One or two more cars you can drive", "state": "later" }

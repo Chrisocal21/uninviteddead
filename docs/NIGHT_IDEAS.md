@@ -188,6 +188,7 @@ How it could work, suggested by Claude:
 - **Rocks and mud** that came down a slope: a shovel, and the big rocks get pulled away. Small ones only, a few truckloads. No buried houses: a real slide near here killed 43 people, and [LAND.md](LAND.md) says to leave that out.
 - **A beaver dam** that put the road under water: open the dam and it runs off over a few hours. The beavers build it again if you leave them the wood.
 - **Blackberry vines** right over an old side road: cut your way in. A road nobody has seen for years, with something at the end of it.
+- Said on the phone, he has not answered yet: thin ice on a pond in winter, a wasp nest or a bear asleep in a shed you want to search, so you come back later or smoke them out
 - **Each one asks for a different tool,** so a road can stay closed until you have found the right one. That is one more reason to go back.
 - **What you clear stays clear.** It is your road from then on, and it is on your map. After a storm there can be a new tree, so a storm means something the morning after.
 - **On foot you always get past.** Only the truck is stopped, so nobody is ever locked in, and the way home on the first day is open.
@@ -201,7 +202,8 @@ How it could work, suggested by Claude:
 - Yes: animals and the dead both notice you by smell, and the wind decides how far. With the wind at your back a deer is gone before you see it, and the dead turn towards you. Come from the other side.
 - Yes: blood on you after butchering carries. So you wash.
 - **You read the wind off the grass.** It already leans and moves with one wind for the whole valley. On the phone: drop a bit of grass and see where it goes.
-- **Goes against last night:** "the smell of cooking draws nobody: no animals and none of the dead" ([TONIGHT.md](TONIGHT.md)). On the phone, fire and meat on the fire were in the list too. Ask Chris which one it is. Until then cooking stays safe.
+- **Later, not now (Chris, 10:07 AM):** "we should do what you think", and "we shouldn't add that right now. That should be a later to do". So all of it moved to 2028 on the roadmap, as one piece of work.
+- **Cooking stays safe,** as he said the night before: its smell draws nobody ([TONIGHT.md](TONIGHT.md)). What Claude would do once smell is in: a stove indoors stays safe for good, and only raw meat or meat over an open fire can bring an animal, a bear for example. Never the dead. Cooking is the quiet part of the day, and it should not turn into a fight. Ask him again when it is its turn.
 - **Today, checked in the code:** deer go by seeing and hearing only. The dead smell one thing, a dead animal within 34 m, and the wind does not matter.
 
 ## Washing up (Dec 31, 10:03 AM)
@@ -209,7 +211,7 @@ How it could work, suggested by Claude:
 - **Chris:** "I also want to add the ability to like wash faces and wash yourself in like a sink", and in a shower.
 - Suggested by Claude:
   - **You see that you need it.** Blood and mud on your hands and sleeves, no bar and no number. Only a fight, butchering and mud do it, so it is never a daily chore.
-  - **It is worth something.** Clean, you are smelled from less far. Clean hands before you cook or bandage something: less chance of getting sick or of a bad wound.
+  - **It is worth something.** Clean hands before you cook or bandage something: less chance of getting sick or of a bad wound. Once smell is in the game (2028), you are smelled from less far, too.
   - **Where:** the river, for free, and cold. A sink or a tub, with water you bring. A shower you rig up: a barrel up high with a hose, and the sun warms it.
   - **Warm water feels like a reward.** In winter, cold water costs you warmth, so you heat a pot first.
   - Your friend says something about it. The line is in the game already: "You're washing before you touch any of our food."
