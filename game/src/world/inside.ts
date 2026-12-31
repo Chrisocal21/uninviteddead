@@ -24,7 +24,7 @@ export type Outer = { side: Side; pieces: number[][]; windows: Hole[]; doors: Ho
 export type Inside = {
   plan: PlanName; front: Side; W: number; D: number; floor: number; ceiling: number; /** Top of the walls over the floor. */ top: number; blocks: Block[]; outer: Outer[];
   doors: { d: number; out: -1 | 1; hole: Hole }[];
-  /** Its rooms and how they are done up, the walls between them, and what hangs and lies about. */ zones?: Zone[]; inner?: Row[]; decor?: Decor[]; /** A door on the street that rolls up, shut for good. */ roll?: Hole;
+  /** Its rooms and how they are done up, the walls between them, and what hangs and lies about. */ zones?: Zone[]; inner?: Row[]; decor?: Decor[]; /** A door on the street that rolls up (`lift.ts`). */ roll?: Hole;
   at(x: number, d: number): Pt; into(x: number, z: number): { x: number; d: number }; outline(b: Block): Pt[];
   /** The floor or the doorstep here, or -Infinity. */
   floorAt(x: number, z: number): number;
@@ -33,6 +33,8 @@ export type Inside = {
 export const PARAPET = 4.35, THICK = 0.22, INNER = 0.14;
 /** How far a doorstep slopes out from a door (m). */
 const STEP = 1.3;
+/** How far the concrete before a door that rolls up runs down to the ground (m). */
+export const APRON = 1.8;
 /** A wall, not something standing in the room. */
 export const isWall = (b: { what: What }) => b.what === 'wall' || b.what === 'inner';
 
@@ -58,7 +60,7 @@ export function insideOf(plot: Plot, plan: PlanName, groundAt: (x: number, z: nu
   const blocks: Block[] = [], row = (what: 'wall' | 'inner', d0: number, d1: number, pieces: number[][]) => { for (const [x0, x1, y0, y1] of pieces) blocks.push({ what, x0, x1, d0, d1, y0, y1 }); };
   // no windows where another building stands
   const right = plot.blind.includes((side + 1) % n) ? [] : lights, left = plot.blind.includes((side + n - 1) % n) ? [] : lights;
-  row('wall', 0, T, pierced(W, [door, ...shown], top));
+  row('wall', 0, T, pierced(W, [door, ...shown, ...(roll ? [roll] : [])], top));
   row('wall', D - T, D, pierced(W, [back, ...panes], top));
   for (const x of [0, W - T]) for (const [d0, d1, y0, y1] of pierced(D, x ? right : left, top)) blocks.push({ what: 'wall', x0: x, x1: x + T, d0, d1, y0, y1 });
   for (const r of rows) {
@@ -78,6 +80,7 @@ export function insideOf(plot: Plot, plan: PlanName, groundAt: (x: number, z: nu
     floorAt(x, z) {
       const p = into(x, z);
       if (inside(p)) return floor;
+      if (roll && p.d < 0 && p.d > -APRON && p.x > roll.from - 0.15 && p.x < roll.to + 0.15) return floor + (groundAt(x, z) - floor) * (-p.d / APRON);
       if (p.d < -STEP || p.d > D + STEP) return -Infinity;
       for (const { d, out, hole } of doors) {
         const off = (p.d - d) * out;

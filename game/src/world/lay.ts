@@ -30,7 +30,7 @@ export type Fit = 'gondola' | 'rack' | 'case' | 'panelled' | 'bar' | 'backbar' |
 
 /** An inside wall: along the front at depth `at`, or into the building at `x` = `at`. */
 export type Row = { along: 'x' | 'd'; at: number; from: number; to: number; holes: Hole[] };
-/** `shown`: windows in the front. `lights`: windows in both side walls, by depth. `high`: windows in the back wall. `roll`: a door on the street that rolls up, and is shut for good. */
+/** `shown`: windows in the front. `lights`: windows in both side walls, by depth. `high`: windows in the back wall. `roll`: a door on the street that rolls up. */
 export type Plan = { door: Hole; back: Hole; shown: Hole[]; lights: Hole[]; high?: Hole[]; roll?: Hole; ceiling: number; rows: Row[]; things: Block[]; zones: Zone[]; decor: Decor[] };
 
 /** Where on the top of something: `u` along it, left to right as you stand before it, `v` from its back (0) to its front (1). */

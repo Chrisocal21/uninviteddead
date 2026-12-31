@@ -108,6 +108,8 @@ import { Nudge, advise, lends, tally, type Deed as Idea, type Helps, type Look }
 import { FIT as WELL, KINDS, NEAR, PLACES_A_TRIP, TETHER, WANTS, couldHold, dangers, fits as wanted_, turnedUp, type Want, extra as spareOf, giveOver, goBy, pickPlaces, plan, sum } from './friend/trips';
 import { Hold, doing as mateDoing } from './friend/talk';
 import { PUT, oldBarrels } from './world/barrels';
+import { ROLLED, UP, facedAt, feeds, garageOf, inWay as inBigDoor, lowered, rolled, shutter, under as underTruck } from './world/lift';
+import { createLiftView } from './world/liftView';
 import { goodsIn, shelfName } from './loot/shops';
 import { DRY, Pack, Pockets, ITEMS, PLACES, SPOTS, placesIn, eaten, hand, item, seedOf, told, leaves, type ItemId, type Stack } from './loot/loot';
 import { toil, blowsAt, changed as gained, deedFor, doing, muchAt, type Deed } from './player/deeds';
@@ -296,7 +298,9 @@ async function main() {
   if (saved) { land.clock.hours = saved.hours; land.setHour(land.clock.hour); } else land.setHour(Number(ask.get('hour') ?? 8));
   const doors = doorsOf(insides, saved?.doors), doorsDrawn = createDoors(doors, await worn);
   const ways = waysOf(insides, doors, saved?.ways), waysDrawn = await createWays(ways, await worn), raid = new Raid(saved?.stood, LEVELS[levelOf(saved?.level)].horde, saved?.tier), within = (p: Vec) => housed(insides, p), waysIn = new Map(insides.map((s) => [s, ways.filter((w) => w.s === s)]));
-  const roomLight = createRoomLight(land.indoors, rooms, letsIn(rooms, ways, doors, () => built?.all ?? kitHomes.flatMap((h) => h.pieces))), /** Where the sun is, and how strong. */ sunAt = () => { const s = sunDirection(land.clock.hour); return { ...s, power: Math.max(0, Math.min(1, s.y * 6)) }; };
+  /** The garage with the lift, and its big door: how far up it is, 0 to 1, and whether it is meant to be. */
+  const garage = garageOf(insides); let big_ = saved?.picked?.[ROLLED] ? 1 : 0, bigOpen_ = big_ === 1;
+  const roomLight = createRoomLight(land.indoors, rooms, letsIn(rooms, ways, doors, () => built?.all ?? kitHomes.flatMap((h) => h.pieces), () => big_)), /** Where the sun is, and how strong. */ sunAt = () => { const s = sunDirection(land.clock.hour); return { ...s, power: Math.max(0, Math.min(1, s.y * 6)) }; };
   scene.add(town.object, roomsDrawn.object, furniture.object, camps.object, garden.object, doorsDrawn.object, waysDrawn.object, waysDrawn.hands); land.soon(town.object, roomsDrawn.object, furniture.object, camps.object, garden.object, doorsDrawn.object);
   camera.fov = FOV;
   window.addEventListener('resize', land.resize);
@@ -381,17 +385,17 @@ async function main() {
   if (HERE === 'concrete' && !saved?.picked?.[PUT]) for (const b of oldBarrels(insides, (x, z) => !push(x, z, 0.55) && !insideAt(x, z) && valley.waterDepthAt(x, z) <= 0)) placed_.push(thingOf('barrel', { ...b, y: floorAt(b.x, b.z) }));
   rebuilt(); reboxed(); built.home.redraw(); mown(); for (const b of bags) b.y = Math.max(floorAt(b.x, b.z, b.y + 0.5), tops.topAt(b.x, b.z, b.y + 0.1)); bagsDrawn.show([]); bagsDrawn.show(bags); /* the ground may lie a little differently than when you saved */ bareUnder(built.all); town.object.add(built.object); scene.add(built.ghost);
   /** Every El Cajon on the map, and the one nearest to you. */
-  const trucks = (saved?.cars ?? newCars(HERE)).map((car) => ({ car, opened: shut(), seat: sits(car, floorAt) })), laid: Laid[] = [...(saved?.laid ?? [])];
+  const trucks = (saved?.cars ?? newCars(HERE)).map((car) => ({ car, opened: shut(), seat: sits(car, floorAt), /** How high it stands on the lift (m). */ up: car.up ? UP : 0 })), laid: Laid[] = [...(saved?.laid ?? [])];
   /** Stands in for the nearest truck where there is none: too far off to do anything with. */
-  const nowhere: (typeof trucks)[number] = (() => { const car = { ...newCars()[0], x: 1e5, z: 1e5 }; return { car, opened: shut(), seat: { ahead: 0, across: 0, y: 0 } as unknown as ReturnType<typeof sits> }; })();
+  const nowhere: (typeof trucks)[number] = (() => { const car = { ...newCars()[0], x: 1e5, z: 1e5 }; return { car, opened: shut(), seat: { ahead: 0, across: 0, y: 0 } as unknown as ReturnType<typeof sits>, up: 0 }; })();
   let own_ = new Set<Solid>();
   const nearest = () => { let by = trucks[0] ?? nowhere, far = Infinity; for (const t of trucks) { const d = Math.hypot(player.x - t.car.x, player.z - t.car.z); if (d < far) [by, far] = [t, d]; } return { by, far }; };
   /** Again after a door opens or shuts. */
   let slabs_ = new Set<Solid>();
-  const redoor = () => { roomLight.changed(); const now: Solid[] = [...doors.filter((o) => !o.open).map(slabOf), ...ways.flatMap(solidsOf)]; shutDoors = walls(now.map((s) => s.points)); world.solids = [...world.solids.filter((s) => !slabs_.has(s)), ...now]; slabs_ = new Set(now); };
+  const redoor = () => { roomLight.changed(); const now: Solid[] = [...doors.filter((o) => !o.open).map(slabOf), ...ways.flatMap(solidsOf), ...(garage ? [shutter(garage, big_)].filter((b) => b !== null) : [])]; shutDoors = walls(now.map((s) => s.points)); world.solids = [...world.solids.filter((s) => !slabs_.has(s)), ...now]; slabs_ = new Set(now); };
   redoor();
   /** Again after one moves, or its tailgate does. */
-  const restand = () => { const now = trucks.filter((t) => t !== ride?.t).flatMap((t) => { t.seat = sits(t.car, floorAt); return carSolids(t.car, t.seat, t.opened).map((s) => ({ ...s, clean: true })); }); truckTops = climbs(now); world.solids = [...world.solids.filter((s) => !own_.has(s)), ...now]; own_ = new Set(now); };
+  const restand = () => { const now = trucks.filter((t) => t !== ride?.t).flatMap((t) => { t.seat = sits(t.car, floorAt); t.seat.y += t.up; return carSolids(t.car, t.seat, t.opened, t.up > 1).map((s) => ({ ...s, clean: true })); }); truckTops = climbs(now); world.solids = [...world.solids.filter((s) => !own_.has(s)), ...now]; own_ = new Set(now); };
   /** The truck you are sitting in. `wiring`: until it runs. `turned`: where you look from the seat. */
   type Truck = (typeof trucks)[number];
   type Ride = { t: Truck; drive: Drive; engine: boolean; wiring: Wiring | null; turned: { yaw: number; pitch: number }; /** How far your head is down at the wires, 0 to 1. */ bent: number; /** Until the door shuts, and how long the keys are still shown for (s). */ door: number; shown: number; /** How far off it is heard now (m). */ loud: number; fright: number };
@@ -708,7 +712,7 @@ async function main() {
   const atTruck = (): Offer | null => {
     const { by, far } = nearest();
     if (ride) return atSeat();
-    if (fitting || far > 6 || fly || down || asleep) return null;
+    if (fitting || far > 6 || by.up || fly || down || asleep) return null;
     const { car: truck, opened, seat } = by;
     const flat = Math.cos(player.pitch), look = fromCar(truck, seat, { x: player.x, y: player.eyeY, z: player.z }, { x: -Math.sin(player.yaw) * flat, y: Math.sin(player.pitch), z: -Math.cos(player.yaw) * flat });
     if (opened.right && !carry) { const lid = lidAhead(look.eye, look.ahead, 2.2); if (lid !== null) return lidOffer(by); }
@@ -874,6 +878,7 @@ async function main() {
     const [n, back] = task === 'wood' ? [theirs.count('hatchet') ? BY_HATCHET : BY_HAND, GROWS] : task === 'fiber' ? [FIBER, GROWS] : [theirs.count('hammer') ? CHIPPED : CHIPS, 2 * GROWS]; if (more(TASKS[task].gives!, n)) picked.set(what as string, land.clock.hours + back); if (Math.hypot(player.x - friend.walker.x, player.z - friend.walker.z) < 14) noise('pick');
   };
   /** They look out for you, bring you what you need badly, and say what is on their mind now and then. */
+  let told_lift = false;
   const lookouts = new Lookout<Seen>(), nudge = new Nudge(), kept_ = { ...(saved?.friend ?? FIRST), said: saved?.friend.said ?? {} }, memory = new Memory(kept_.lived), inside_ = new Heart(Math.random, kept_.said, memory), watch_ = new Watch(), way_ = new Along(); let at_now = '', looks_ = 0, care_ = 0, lent_ = 0, /** Seconds since they last went off to find something for you, and which line is next. */ ran_ = 1e3, line2_ = 0, /** The door you opened last. */ ajar_: Door | null = null;
   /** Something just happened, or stands right in front of you, that they may have a remark about. */
   const moment = (m: Moment, facts?: Facts) => { if (friend.mind.met && !friend.trek && (friend.aboard || Math.hypot(friend.walker.x - player.x, friend.walker.z - player.z) < 25)) inside_.saw(m, facts); };
@@ -892,6 +897,7 @@ async function main() {
       wall: () => Math.abs(player.pitch) < 0.5 && cast(camera.position, camera.getWorldDirection(ahead), 1.9, world) !== null, them: () => gap < 4 && !friend.aboard && !!inLine(camera.position, camera.getWorldDirection(ahead), w, friend.eye()),
       drives: ride ? Math.abs(ride.drive.speed) : null, off: !!ride && (ride.drive.under === UNDER.grass || ride.drive.under === UNDER.wet), plan: ride ? null : within(at)?.plan ?? null, day: day(),
     })) moment(m, facts);
+    if (garage && !told_lift && lofted() && Math.hypot(player.x - garage.mid.x, player.z - garage.mid.z) < 7 && within({ x: player.x, y: player.y + 0.5, z: player.z }) === garage.s) { told_lift = true; moment('lift'); }
     if ((looks_ -= dt) <= 0) { looks_ = 3; const trip = way_.update(namedBy(75), land.clock.hours, ride !== null); if (trip) lived('trip', trip); at_now = spotNow(); }
     if (ajar_) { const p = before(ajar_, player); if (!ajar_.open) ajar_ = null; else if (Math.hypot(p.x - player.x, p.z - player.z) > 16) { ajar_ = null; moment('doors'); } }
     const s = inside_.update(dt, {
@@ -968,11 +974,11 @@ async function main() {
   };
   const roadAt = roadsUnder(LAND.roads ?? []);
   const getIn = (t: Truck) => {
-    if (ride || !free() || using.now || asleep) return;
+    if (ride || t.up || !free() || using.now || asleep) return;
     outside.reset();
     const drive: Drive = new Drive(t.car, {
       ...valley, heightAt: floorAt, wallPush: (x, z, r, feet) => push(x, z, r, feet, false), waterDepthAt: (x, z) => (deckAt(x, z, drive?.y ?? Infinity) > valley.heightAt(x, z) ? 0 : valley.waterDepthAt(x, z)),
-    }, (x, z) => (deckAt(x, z, drive.y) > -Infinity ? UNDER.road : roadAt(x, z) ?? (valley.waterDepthAt(x, z) > 0.03 ? UNDER.wet : UNDER.grass)), () => (loadOf(t.car.bed) + extra(t.car)) * 0.4536);
+    }, (x, z) => (deckAt(x, z, drive.y) > -Infinity || (insideAt(x, z)?.floorAt(x, z) ?? -Infinity) > -Infinity ? UNDER.road : roadAt(x, z) ?? (valley.waterDepthAt(x, z) > 0.03 ? UNDER.wet : UNDER.grass)), () => (loadOf(t.car.bed) + extra(t.car)) * 0.4536);
     truckViews[trucks.indexOf(t)].view.object.add(wiresModel.object);
     lights.reset(); ride = { t, drive, engine: false, wiring: new Wiring(t.car.wired), turned: { yaw: 0, pitch: 0 }, bent: 0, door: EASE * 0.8, shown: 9, loud: 0, fright: 0 };
     t.opened.left = true; t.opened.hood = false; stance.mode = 'stand'; stays.aim = false; stays.lean = 0; easing = EASE; sounds.latch(true); restand(); route.forget(t.car.x, t.car.z, 5);
@@ -1072,7 +1078,7 @@ async function main() {
     return b ? { hint: `${keyFor('search')} to pick up ${b.spare ? 'what you left here' : 'your bag'}`, act: () => { b.stacks = b.stacks.map((s) => ({ ...s, n: pack.add(s) })).filter((s) => s.n > 0); sounds.scuff(); if (b.stacks.length) return say2('Your pack is full. The rest is still in the bag'); bags.splice(bags.indexOf(b), 1); bagsDrawn.show(bags); say2('You have your things back'); } } : null;
   };
   /** The truck, or the animal over your shoulder. These are done at once, and come before anything else there. */
-  const handy = (): Chore | null => { if (fitting) return { hint: '' }; if (sat) return resting(); if (stayed && (!ride || ride.drive.still) && gateBy(HERE, player.x, player.z, LEAVES + 12)) { const g = stayed; return { hint: `${keyFor('search')} to go on to ${TOWNS[g.to].name}`, now: true, act: () => askEdge(g) }; } const mine = bagBy() ?? doorBuilt() ?? toRead(true); if (mine) return mine; const t = atHand(); if (t && (t.list.length || t.none)) return oneOf(t); if (ride) { const k = keyFor; if (!ride.wiring && ride.drive.strain > STUCK) return { hint: `Stuck. ${k('search')} to rock it free`, act: () => { if (ride!.drive.free()) { easing = EASE; carSounds.thud(3); } else say2('It will not move'); } }; return { hint: '' }; } return carry ? { hint: `${keyFor('search')} to set the ${NATURE[carry.kind].name} down`, act: setDown } : down || asleep || fly || corpse() || spot() ? null : gassing() ?? plumbing(); };
+  const handy = (): Chore | null => { if (fitting) return { hint: '' }; if (sat) return resting(); if (stayed && (!ride || ride.drive.still) && gateBy(HERE, player.x, player.z, LEAVES + 12)) { const g = stayed; return { hint: `${keyFor('search')} to go on to ${TOWNS[g.to].name}`, now: true, act: () => askEdge(g) }; } const mine = bagBy() ?? doorBuilt() ?? toRead(true); if (mine) return mine; const lift_ = corpse() || spot() || gassing() ? null : garaging(); if (lift_) return lift_; const t = atHand(); if (t && (t.list.length || t.none)) return oneOf(t); if (ride) { const k = keyFor; if (garage && big_ < 1 && ride.engine && within({ x: ride.t.car.x, y: ride.drive.y + 0.5, z: ride.t.car.z }) === garage.s) return { hint: 'The big door is shut' }; if (!ride.wiring && ride.drive.strain > STUCK) return { hint: `Stuck. ${k('search')} to rock it free`, act: () => { if (ride!.drive.free()) { easing = EASE; carSounds.thud(3); } else say2('It will not move'); } }; return { hint: '' }; } return carry ? { hint: `${keyFor('search')} to set the ${NATURE[carry.kind].name} down`, act: setDown } : down || asleep || fly || corpse() || spot() ? null : gassing() ?? plumbing(); };
   /** Down on a chair, a couch or the edge of a bed, and up again. */
   const sitDown = (at: Seat | null) => { if (!at || sat) return; sat = at; easing = EASE; stance.mode = 'stand'; player.yaw = at.yaw; player.pitch = -0.08; sounds.scuff(); };
   const getUp = () => { if (!sat) return; sat = null; easing = EASE; sounds.scuff(); };
@@ -1362,6 +1368,27 @@ async function main() {
     const car = CLUTTER.items.find((i) => (i.kind === 'sedan' || i.kind === 'wagon' || i.kind === 'pickup') && Math.hypot(i.x - player.x, i.z - player.z) < 4 && sdPolygon(player, i.points) < 1 && facing(player, i, 4) !== null && !picked.has(`gas:${plant_(i)}`));
     return car ? { hint: `${key} to fill your can from its tank`, act: () => { if (!pack.take('gascan')) return; picked.set(`gas:${plant_(car)}`, 1e9); take([{ id: 'gas', n: 1 }]); noise('water'); say2('A can of gas'); } } : null;
   };
+  /** The lift with the truck on it, and the big door: both run on power, and stop where they are without it. `down_`: the truck that is coming down. */
+  let lowering_: Truck | null = null, hum_ = 0; const hoist_ = garage && createLiftView(garage, wornNow); if (hoist_) scene.add(hoist_.object);
+  const lofted = () => trucks.find((t) => t.up > 0) ?? null, fed_ = () => !!garage && feeds(power.g, garage.mid), inDoorNow = () => !!garage && ([player, ...(friend.trek ? [] : [friend.walker]), ...horde.all.filter((k) => k.here && k.mind.state !== 'dead').map((k) => k.walker)].some((p) => inBigDoor(garage, p)) || trucks.some((t) => [-2.6, -1.3, 0, 1.3, 2.6].some((a) => inBigDoor(garage, onCar(t.car, 0, a), 0.9))));
+  const garaging = (): Chore | null => {
+    if (!garage || ride || carry || fitting || fly || down || asleep) return null; const at = facedAt(garage, player), t = lofted(), key = keyFor('search'); if (!at) return null;
+    if (at === 'lift') return !t ? null : lowering_ ? { hint: fed_() ? '' : 'No power. The truck hangs where it is' } : fed_() ? { hint: `${key} to lower the truck`, now: true, how: 'press', act: () => { lowering_ = t; sounds.click(); } } : { hint: 'A truck, up on the lift. No power: it needs a running generator near by' };
+    if (big_ !== Number(bigOpen_)) return { hint: fed_() ? '' : 'No power. The big door is stuck' };
+    return fed_() ? { hint: `${key} to ${bigOpen_ ? 'shut' : 'open'} the big door`, now: true, how: 'press', act: () => { if (bigOpen_ && inDoorNow()) return say2('Something is in the doorway'); bigOpen_ = !bigOpen_; if (bigOpen_) picked.set(ROLLED, 1e9); else picked.delete(ROLLED); sounds.click(); } } : bigOpen_ ? null : { hint: 'The big door has a motor. No power: it needs a running generator near by' };
+  };
+  /** Every frame: what is on its way up or down. Nobody gets squashed: it waits until there is nobody under it. */
+  const hoisting = (dt: number) => {
+    if (!garage || !hoist_) return; const on = fed_(); let runs = 0;
+    if (lowering_ && on && ![player, ...(friend.trek ? [] : [friend.walker])].some((p) => underTruck(garage, p) && Math.abs(p.y - garage.s.floor) < 1)) {
+      const t = lowering_, was = t.up, { view } = truckViews[trucks.indexOf(t)]; t.up = lowered(t.up, dt); t.seat.y += t.up - was; runs = 46;
+      if (!t.up) { lowering_ = null; delete t.car.up; restand(); carSounds.thud(4); shake(0.2, 0.2, 140); route.forget(t.car.x, t.car.z, 5); say2('The truck is down'); } else if (Math.floor(was * 4) !== Math.floor(t.up * 4)) restand();
+      view.place(t.car, t.seat);
+    }
+    if (big_ !== Number(bigOpen_) && on) { const was = big_; if (bigOpen_ || !inDoorNow()) { big_ = rolled(big_, bigOpen_, dt); runs = 64; } if (Math.floor(was * 8) !== Math.floor(big_ * 8) || big_ === Number(bigOpen_)) { redoor(); route.forget(garage.way.x, garage.way.z, 4); } if (big_ === Number(bigOpen_)) sounds.thump(); }
+    const far = Math.hypot(player.x - garage.mid.x, player.z - garage.mid.z), loud = runs ? Math.max(0, 1 - far / 40) ** 2 : 0; if (loud !== hum_) { hum_ = loud; carSounds.motor(loud, runs || 58); }
+    hoist_.show(lofted()?.up ?? null, big_); hoist_.update(player.x, player.z);
+  };
   /** Set down in front of you, out of your pack. */
   const setPower = () => {
     const no = ready_(); if (no) return no; if (!pack.count('generator')) return 'You carry no generator';
@@ -1373,6 +1400,7 @@ async function main() {
     const { g } = power, live_ = playing() || live.on, now = land.clock.hours, far = g ? Math.hypot(g.x - player.x, g.z - player.z) : Infinity;
     if (g && burn(g, now - power.hours) && far < 60) say2('The generator has run dry'); power.hours = now;
     if (g?.on && live_ && (power.call -= dt) <= 0) { power.call = CALLS; for (const k of horde.all) if (k.here && k.mind.state === 'wander' && Math.hypot(k.walker.x - g.x, k.walker.z - g.z) < HUM) k.mind.hold(g); }
+    hoisting(live_ ? dt : 0);
     powerDrawn.update(dt, g, power.can, live_ ? Math.max(0, 1 - far / 55) ** 2 : 0, Math.min(far, power.can ? Math.hypot(power.can.x - player.x, power.can.z - player.z) : Infinity));
   };
   /** Where its light hangs, while it runs. */
@@ -1648,12 +1676,13 @@ async function main() {
   let fresh = !!saved;
   /** The next thing there is to do. What you can see for yourself is done counts, however it came about. */
   const aim = () => {
-    const seen: [GoalId, () => boolean][] = [['fire', () => fires.length > 0], ['bedroll', () => rolls.length > 0 || pack.count('bedroll') > 0], ['hammer', () => pack.count('hammer') > 0], ['boards', () => boarded() >= 4], ['house', () => homes.size > 0], ['box', () => holding().length > 0], ['rod', () => pack.count('rod') > 0], ['build', () => built!.all.some((p) => !p.town)]];
+    const seen: [GoalId, () => boolean][] = [['fire', () => fires.length > 0], ['bedroll', () => rolls.length > 0 || pack.count('bedroll') > 0], ['hammer', () => pack.count('hammer') > 0], ['boards', () => boarded() >= 4], ['house', () => homes.size > 0], ['box', () => holding().length > 0], ['rod', () => pack.count('rod') > 0], ['truck', () => trucks.some((t) => t.car.wired)], ['build', () => built!.all.some((p) => !p.town)]];
     for (const [g, so] of seen) if (!done_.has(g) && so()) { if (fresh) done_.add(g); else did(g); } fresh = false; // what the save shows was done already is not news
     for (const g of forHordes(hordes)) did(g);
     const g = nextGoal(done_, homes.size ? ['bedroll'] : []); if (!g) return { title: 'Hold out', more: `Night ${nightOf(land.clock.hours)}. Hordes survived: ${hordes}` };
     const { title, more } = GOALS[g], n = eve(), axe = axes.find((c) => (looked.get(called(c.place)) ?? c.place.sure!).some((s) => s.id === 'hatchet')); if (g === 'hammer' && HERE !== 'concrete') return { title, more: 'Back in Concrete, by the old bridge' };
     const near = (all: readonly { x: number; z: number }[]) => [...all].sort((a, b) => Math.hypot(a.x - player.x, a.z - player.z) - Math.hypot(b.x - player.x, b.z - player.z))[0];
+    if (g === 'truck') { const t = lofted(), by = near(trucks.map((q) => q.car)); return { title, more: HERE !== 'concrete' ? 'There is one in Concrete, in the auto shop' : t && garage ? (fed_() ? 'The lift has power now. Take the truck down' : `${pack.count('generator') ? 'Set the generator down by the lift in the auto shop' : more}, ${whereTo(player, garage.mid)}`) : by ? `Start it without its key, ${whereTo(player, by)}` : more }; }
     if (g === 'hammer' && near_) return { title, more: `${more}, ${whereTo(player, heart(near_))}` };
     if (g === 'grow') { const ripe = near(beds.filter((b) => jobAt(b) === 'pick')); if (ripe) return { title, more: `Something is ripe ${whereTo(player, ripe)}` }; }
     return { title, more: g.startsWith('horde') ? (n ? `The next one comes in ${n} ${n === 1 ? 'night' : 'nights'}` : 'It comes tonight') : g === 'tree' && !pack.count('hatchet') ? axe ? `A chest at a camp has a hatchet, ${whereTo(player, axe.at)}` : 'A chest at a camp may have a hatchet' : g === 'tree' ? 'Take out your hatchet and swing it at one' : g === 'boil' && pack.count('river') ? 'Boil your river water at a fire' : more };
@@ -2340,7 +2369,7 @@ async function main() {
       },
       places: () => [...KIT.slice(0, 1).map((i) => { const q = PLOTS[i], s = q.sides[q.front], p = along(s, q.door, 9), d = along(s, q.door); return { name: 'The house made of building pieces', go: () => land_(p.x, p.z, Math.atan2(p.x - d.x, p.z - d.z), 'Made of the pieces you build with') }; }), ...STOPS.map((v, i) => ({ name: v.name, go: () => { goTo(i); enter(); } })), ...insides.map((s) => { const d = s.doors[0], p = s.at((d.hole.from + d.hole.to) / 2, -1.6), q = s.at((d.hole.from + d.hole.to) / 2, 1); return { name: `The ${s.plan}${s.plan === 'house' ? ` ${insides.filter((k) => k.plan === 'house').indexOf(s) + 1}` : ''}`, go: () => land_(p.x, p.z, Math.atan2(p.x - q.x, p.z - q.z), 'At the door') }; }),
         ...trucks.map((t, i) => ({ name: `Truck ${i + 1}`, go: () => { const p = onCar(t.car, 2.1, 0); land_(p.x, p.z, Math.atan2(p.x - t.car.x, p.z - t.car.z), 'At the truck'); } })), { name: NAME, go: () => land_(friend.walker.x + 1.6, friend.walker.z, Math.PI / 2, `With ${NAME}`) }],
-      truck: () => { if (!ride) { const { by: t } = nearest(), p = onCar(t.car, 1.6, 0); fly = null; closeFit(); down = 0; using.stop(); player.place(p.x, p.z, 0, 0); carry = null; getIn(t); } if (ride) { ride.wiring = null; ride.engine = ride.t.car.wired = true; } enter(); },
+      truck: () => { if (!ride) { const { by: t } = nearest(); if (t.up) { t.up = 0; lowering_ = null; delete t.car.up; bigOpen_ = true; big_ = 1; picked.set(ROLLED, 1e9); redoor(); restand(); truckViews[trucks.indexOf(t)].view.place(t.car, t.seat); } const p = onCar(t.car, 1.6, 0); fly = null; closeFit(); down = 0; using.stop(); player.place(p.x, p.z, 0, 0); carry = null; getIn(t); } if (ride) { ride.wiring = null; ride.engine = ride.t.car.wired = true; } enter(); },
       speed: () => { meter.test(); enter(); },
     }));
   }

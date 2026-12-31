@@ -10,6 +10,7 @@ export const GOALS = {
   boards: { in: 1, title: 'Shut up a house', more: 'Nail 4 boards over its doors and windows' },
   house: { in: 1, title: 'Make a house yours', more: 'Shut its doors and sleep there' },
   box: { in: 1, title: 'Make a storage box', more: '4 planks, 8 nails, on the Crafting tab' },
+  truck: { in: 1, title: 'Get a truck running', more: 'On the lift in the auto shop. The lift needs power' },
   berries: { in: 2, title: 'Pick wild berries', more: 'Bushes with berries on them, in the woods' },
   tree: { in: 2, title: 'Cut down a tree', more: 'Swing a hatchet at it. Camps have one' },
   planks: { in: 2, title: 'Cut a log into planks', more: 'On the Crafting tab, with a hatchet' },

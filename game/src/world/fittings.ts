@@ -145,8 +145,8 @@ const MAKE: Record<Exclude<Fit, 'gondola' | 'rack'>, (c: C) => void> = {
     const R = 0.335, rows = Math.max(1, Math.floor(H / 0.9)), step = H / rows, l = metal(0.16, 0.24, 0.36, 0.5); for (let x = 0; x <= L + 0.01; x += L / Math.max(1, Math.round(L / 1.6))) { const a = Math.min(L - 0.05, x); for (const z of [0.05, P - 0.1]) solid(S, a, a + 0.05, 0, H, z, z + 0.05, l); }
     for (let j = 0; j < rows; j++) { const y = 0.12 + j * step; for (const z of [0.12, P - 0.17]) solid(S, 0, L, y, y + 0.045, z, z + 0.045, l); for (let x = 0.16; x < L - 0.14;) { const w = 0.2 + rnd() * 0.04; if (rnd() < 0.3) { x += w; continue; } tire(S, x + w / 2, y + R - 0.02, P / 2, R * (0.94 + rnd() * 0.08), w); x += w + 0.006; } }
   },
-  /** One post of a car lift, its arms on the floor. */
-  lift({ S, D, L, P, H }) { const l = metal(0.16, 0.26, 0.42, 0.45), m = L / 2; solid(S, 0, L, 0, 0.02, -0.1, P + 0.1, STEEL); solid(S, m - 0.15, m + 0.15, 0, H, 0.02, 0.2, l); for (const x of [m - 0.15, m + 0.11]) solid(S, x, x + 0.04, 0, H, 0.2, 0.3, l); solid(S, m - 0.13, m + 0.13, 0.08, 0.75, 0.18, 0.36, metal(0.5, 0.4, 0.08, 0.5)); for (const g of [-1, 1]) { S.beam([m + g * 0.08, 0.16, 0.32], [m + g * 0.75, 0.16, P + 0.72], 0.1, 0.09, l); lid(D, m + g * 0.75, 0.24, P + 0.72, 0.075, RUBBER, 10); tube(D, m + g * 0.75, 0.16, P + 0.72, 0.075, 0.075, 0.08, RUBBER); } solid(D, m - 0.1, m + 0.1, 1.2, 1.55, 0.3, 0.38, STEEL); },
+  /** One post of a car lift. What moves on it is drawn apart (`liftArms`). */
+  lift({ S, L, P, H }) { const l = LIFT, m = L / 2; solid(S, 0, L, 0, 0.02, -0.1, P + 0.1, STEEL); solid(S, m - 0.15, m + 0.15, 0, H, 0.02, 0.2, l); for (const x of [m - 0.15, m + 0.11]) solid(S, x, x + 0.04, 0, H, 0.2, 0.3, l); },
   /** Mirrors, and a shelf with what a barber needs under each. */
   basins({ S, D, L, P, H, rnd }) {
     const n = Math.max(1, Math.round(L / 2.1)), w = L / n; S.slab(0, L, 0, 0.1, 0, P - 0.08, BLACK).slab(0, L, 0.1, H - 0.04, 0, P - 0.03, OAK).slab(-0.01, L + 0.01, H - 0.04, H, 0, P + 0.02, MARBLE); fronts(D, 0.02, L - 0.02, 0.12, H - 0.06, n * 3, 2, P - 0.03, OAK, rnd, BRASS, 0.1);
@@ -214,6 +214,12 @@ const MAKE: Record<Exclude<Fit, 'gondola' | 'rack'>, (c: C) => void> = {
     solid(S, 0, L, H - 0.36, H - 0.27, 0.03, 0.055, felt); solid(S, 0, L, 0.74, 0.765, 0.03, P * 0.58, felt); for (let x = 0.1; x < L - 0.05; x += 0.125) { solid(D, x - 0.026, x + 0.026, H - 0.35, H - 0.28, 0.05, 0.125, WOOD); solid(D, x - 0.02, x + 0.02, 0.76, 0.8, 0.05, P * 0.56, WOOD); } D.beam([0.05, H - 0.42, 0.1], [L * 0.45, H - 0.45, 0.11], 0.014, 0.014, STEEL).beam([L * 0.45, H - 0.45, 0.11], [L * 0.47, 0.8, 0.16], 0.014, 0.014, STEEL); },
   boiler({ S, D, L, P, H, ceiling }) { const m = L / 2, z = P / 2, r = 0.36, l = metal(0.5, 0.47, 0.38, 0.5); tube(S, m, 0.12, z, r, r, H - 0.6, l); tube(S, m, H - 0.48, z, r, r * 0.4, 0.14, l); tube(S, m, 0, z, r * 0.9, r * 0.9, 0.12, BLACK); solid(S, m - 0.055, m + 0.055, H - 0.36, ceiling, z - 0.055, z + 0.055, STEEL); solid(D, m - 0.13, m + 0.13, 0.2, 0.44, z + r * 0.86, z + r + 0.03, STEEL); for (const x of [m - 0.24, m + 0.24]) D.beam([x, H - 0.6, z], [x, ceiling, z], 0.03, 0.03, BRASS); quad(D, m - 0.1, m + 0.1, 0.9, 1.15, z + r + 0.004, CARD); },
 };
+const LIFT = metal(0.16, 0.26, 0.42, 0.45);
+/** The carriage of one post of a lift, with its two arms and the pads that hold a car up: as it lies on the floor. */
+export function liftArms(k: Kit, s: Inside, b: Block) {
+  const [L, P] = frameOf(s, b, b.to ?? 'x+', 0, k), m = L / 2; solid(k, m - 0.13, m + 0.13, 0.08, 0.75, 0.18, 0.36, metal(0.5, 0.4, 0.08, 0.5)); solid(k, m - 0.1, m + 0.1, 1.05, 1.2, 0.3, 0.36, STEEL);
+  for (const g of [-1, 1]) { k.beam([m + g * 0.08, 0.16, 0.32], [m + g * 0.75, 0.16, P + 0.72], 0.1, 0.09, LIFT); lid(k, m + g * 0.75, 0.345, P + 0.72, 0.075, RUBBER, 10); tube(k, m + g * 0.75, 0.16, P + 0.72, 0.075, 0.075, 0.185, RUBBER); }
+}
 /** A board all round a picture. */
 function casingRound(k: Kit, x0: number, x1: number, y0: number, y1: number, w: number, l: Look) { k.slab(x0, x1, y1, y1 + w, 0, 0.035, l).slab(x0, x1, y0 - w, y0, 0, 0.035, l).slab(x0 - w, x0, y0 - w, y1 + w, 0, 0.035, l).slab(x1, x1 + w, y0 - w, y1 + w, 0, 0.035, l); }
 /** A picture on any flat piece. */

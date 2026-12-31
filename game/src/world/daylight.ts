@@ -11,16 +11,17 @@ const AREA = NX * ND;
 const FINE = 2;
 export const GX = NX * FINE, GD = ND * FINE;
 /** One way for light to get in. `nx`, `nd`: straight out of it, in the building's own frame. */
-export type Opening = { x: number; d: number; half: number; y0: number; y1: number; nx: number; nd: number; door: boolean };
+export type Opening = { x: number; d: number; half: number; y0: number; y1: number; nx: number; nd: number; door: boolean; /** The big door of a garage: open or shut by itself. */ rolls?: true };
 /** For each opening how much of its light gets to each square (`much`, three heights one after the other) and where it comes from; `shade`: how hidden each square is by walls and furniture. `takes`: which four squares each fine one is mixed from, and how much of each. */
 export type Lit = { openings: Opening[]; much: Float32Array[]; fromX: Float32Array[]; fromD: Float32Array[]; shade: Float32Array; takes: { from: Uint16Array; part: Float32Array } };
 
-/** The windows and outside doors of a room, one wall after another: along the front, up the right side, along the back, down the left side. */
+/** The windows and outside doors of a room, one wall after another: along the front, up the right side, along the back, down the left side, and last the big door of a garage. */
 export function openingsOf(s: Inside): Opening[] {
-  return s.outer.flatMap(({ side: { L }, windows, doors }, n) => [...windows.map((h) => ({ h, door: false })), ...doors.map((h) => ({ h, door: true }))].map(({ h, door }) => {
+  const big: Opening[] = s.roll ? [{ x: (s.roll.from + s.roll.to) / 2, d: 0, half: (s.roll.to - s.roll.from) / 2, y0: 0, y1: s.roll.y1, nx: 0, nd: -1, door: true, rolls: true }] : [];
+  return [...s.outer.flatMap(({ side: { L }, windows, doors }, n): Opening[] => [...windows.map((h) => ({ h, door: false })), ...doors.map((h) => ({ h, door: true }))].map(({ h, door }) => {
     const t = (h.from + h.to) / 2, base = { half: (h.to - h.from) / 2, y0: h.y0, y1: h.y1, door };
     return n === 0 ? { ...base, x: t, d: 0, nx: 0, nd: -1 } : n === 1 ? { ...base, x: s.W, d: t, nx: 1, nd: 0 } : n === 2 ? { ...base, x: L - t, d: s.D, nx: 0, nd: 1 } : { ...base, x: 0, d: L - t, nx: -1, nd: 0 };
-  }));
+  })), ...big];
 }
 /** The middle of a square, in the building's own frame. */
 export const middle = (s: { W: number; D: number }, i: number, j: number) => ({ x: THICK + ((i + 0.5) / NX) * (s.W - 2 * THICK), d: THICK + ((j + 0.5) / ND) * (s.D - 2 * THICK) });

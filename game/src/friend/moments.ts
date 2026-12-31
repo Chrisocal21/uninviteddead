@@ -17,7 +17,7 @@ export const MOMENTS = {
   /** One of the dead fell right in front of them, or in front of you. */ blood: { gap: 15 * M, luck: 0.6, fresh: 80 }, bloodYou: { gap: 20 * M, luck: 0.35, fresh: 80 }, /** A real fight is over. */ over: { gap: 2 * M, luck: 1, fresh: 80 }, /** One or two of them, and far too many shots. */ wasted: { ...usual, gap: 8 * M }, /** Shots, and nobody fell. */ missed: usual, /** By hand, with a loaded gun on you. */ handy: usual, /** Your shot went right past them. */ nearMiss: { ...usual, luck: 1 },
   burnt: { ...usual, gap: 5 * M, luck: 1 }, dish: { ...usual, gap: 20 * M, luck: 0.6 }, landing: { ...usual, luck: 0.8 }, hops: { ...usual, luck: 0.8 }, sneak: usual, river: { ...usual, luck: 0.8 }, crash: usual, /** One of the dead over the hood. */ hood: usual, offroad: { ...usual, luck: 0.5 },
   /** Empty places in a row. */ empty: { ...usual, luck: 0.8 }, find: { ...usual, luck: 0.8 }, full: usual, apart: { ...usual, luck: 0.45 }, /** Something you could have sat on. */ seat: { ...usual, luck: 0.7 }, tree: { ...usual, gap: 20 * M, luck: 0.6 }, nobite: { ...usual, luck: 0.9, fresh: 60 }, fish: { ...usual, luck: 0.6 }, gotaway: { ...usual, luck: 0.8 },
-  wall: { ...usual, gap: 20 * M, luck: 1 }, stare: { ...usual, gap: 20 * M, luck: 1 }, photo: { ...usual, gap: 20 * M }, helped: { gap: 60, luck: 1, fresh: 60, kind: true }, /** A round number of days. */ days: { gap: 0, luck: 1, fresh: 180 }, doors: { ...usual, gap: 20 * M, luck: 0.6 }, /** The first step into a kind of shop. */ shop: { gap: 3 * M, luck: 1, fresh: 30 },
+  wall: { ...usual, gap: 20 * M, luck: 1 }, stare: { ...usual, gap: 20 * M, luck: 1 }, photo: { ...usual, gap: 20 * M }, helped: { gap: 60, luck: 1, fresh: 60, kind: true }, /** A round number of days. */ days: { gap: 0, luck: 1, fresh: 180 }, doors: { ...usual, gap: 20 * M, luck: 0.6 }, /** The truck, up on the lift. It says what it takes, so it is no joke. */ lift: { gap: 600 * M, luck: 1, fresh: 60, kind: true }, /** The first step into a kind of shop. */ shop: { gap: 3 * M, luck: 1, fresh: 30 },
 } as const satisfies Record<string, About>;
 export type Moment = keyof typeof MOMENTS;
 export const MOMENT_IDS = Object.keys(MOMENTS) as Moment[];
@@ -57,6 +57,7 @@ export const SAYS: Record<Who, Record<Told, readonly Line[]>> = {
     wall: [['Is it a good wall?'], ['You’ve been looking at that wall for a while.', 'I looked too. I don’t get it.']],
     stare: [['What?', 'What? I didn’t touch your stuff.'], ['I’ll just stand here, then.', 'This is me. Standing.']],
     photo: [['Was I in it?', 'Take it again. I had my eyes closed.'], ['Get one where it looks like I know what I’m doing.']],
+    lift: [['There’s a truck up there. A whole one.', 'The lift needs power, though. The workshop on the north side had a generator.'], ['I bet that one still runs.', 'We’d have to get it down first. With a generator, maybe.']],
     helped: [['Thanks. I mean it.', 'I’d have done the same. Slower, probably.'], ['You came back for me.', 'Okay. Don’t make me talk about it.']],
     days: [['Day {n}, big sister.', 'I thought we’d have matching jackets by now.'], ['{N} days, and I’ve been wrong maybe twice.', 'Don’t say the real number.']],
     doors: [['You left the door open back there.', 'I’m not saying go back. I’ll just think about it all day.'], ['Did you shut that door?', 'I know you didn’t. I was being nice.']],
@@ -89,6 +90,7 @@ export const SAYS: Record<Who, Record<Told, readonly Line[]>> = {
     wall: [['Should I leave you two alone?'], ['I can wait.', 'So can the wall, I think.']],
     stare: [['Yes?'], ['If you’re waiting for me to blink, I won’t.']],
     photo: [['I hope you got my good side.', 'It’s the one facing away.'], ['A picture of that.', 'No, I’m sure you have your reasons.']],
+    lift: [['That truck still has all four wheels.', 'No power for the lift. There was a generator in the workshop, on the north side.'], ['We could drive that one.', 'First we need power, to get it down.']],
     helped: [['We’re not going to talk about that.', 'But thank you.'], ['I was about to get up.', 'I wasn’t. Thank you.']],
     days: [['Day {n}.', 'I keep count, because I know you don’t.'], ['{N} days, and you still walk into every room like it’s yours.']],
     doors: [['The door. Behind you.', 'Never mind. They can let themselves in.'], ['You left it open.', 'I’m sure they’ll wipe their feet.']],

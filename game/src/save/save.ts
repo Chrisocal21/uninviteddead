@@ -3,7 +3,7 @@ import { CROPS, type CropId } from '../farm/garden';
 import { GUN_IDS, HELD_IDS, type GunId, type HeldId } from '../gun/rules';
 import { fittedOf, gunWith, looseOf, type Fitted } from '../gun/parts';
 import { firstLoads, gameOf, restow, type Game, type Stowed } from '../car/bed';
-import { PARKED, type Pose } from '../car/car';
+import { ON_LIFT, PARKED, type Pose } from '../car/car';
 import { firstBoxes, tuck, type Place } from '../car/glovebox';
 import { RACK, firstParts, partsOf, type Rig } from '../car/parts';
 import type { Roll } from '../camp/bedroll';
@@ -44,7 +44,7 @@ export type Save = {
 /** What stays behind when you go to another place. `hours`: when you left. `home`: where you would wake up there, if anywhere. */
 export type Left = Pick<Save, 'hours' | 'bags' | 'beds' | 'rolls' | 'fires' | 'dishes' | 'trunks' | 'baits' | 'looked' | 'picked' | 'cars' | 'laid' | 'doors' | 'ways' | 'homes' | 'built' | 'plans' | 'houses' | 'boxes' | 'things'> & { home: Spot | null };
 /** `box`: what is in the glovebox. `wired`: you have started it without its key once, so it is quick from now on. */
-export type Car = Pose & Rig & { bed: Stowed[]; box: Stack[]; wired: boolean };
+export type Car = Pose & Rig & { bed: Stowed[]; box: Stack[]; wired: boolean; /** It still stands up on the lift in the auto shop. */ up?: true };
 /** What lies on a roof rack. */
 export const ROOF: Place = { name: 'the roof rack', on: 'on', holds: RACK, fits: () => true };
 export type Laid = Game & { x: number; y: number; z: number; yaw: number };
@@ -57,8 +57,10 @@ const has = <T extends object>(o: T, k: unknown): k is keyof T => typeof k === '
 const spot = (v: unknown): Spot | null => { const { x, z, yaw } = bag(v); return [x, z].every((n) => typeof n === 'number' && Math.abs(n) < HALF) ? { x: x as number, z: z as number, yaw: num(yaw, 0, -1e6, 1e6) } : null; };
 const stacks = (v: unknown): Stack[] => list(v).flatMap((s) => { const { id, n, by } = bag(s), k = Math.floor(num(n, 0, 0, 999)); return has(ITEMS, id) && k > 0 ? [{ id: id as ItemId, n: k, ...(typeof by === 'number' && Number.isFinite(by) ? { by } : {}) }] : []; });
 
-/** The El Cajons as a new game has them. */
-export const newCars = (place: PlaceId = 'concrete'): Car[] => { if (place !== 'concrete') return []; const loads = firstLoads(), boxes = firstBoxes(), parts = firstParts(); return PARKED.map((p, i) => ({ ...p, bed: loads[i], box: boxes[i], wired: false, parts: parts[i], roof: [], hood: null })); };
+/** The El Cajon as a new game has it: one, up on the lift in the auto shop, with what somebody meant to take along in its bed. */
+export const newCars = (place: PlaceId = 'concrete'): Car[] => (place === 'concrete' ? [{ ...ON_LIFT, bed: firstLoads()[0], box: firstBoxes()[0], wired: false, parts: {}, roof: [], hood: null, up: true }] : []);
+/** The three there were before that, for saves from back then. */
+export const oldCars = (place: PlaceId = 'concrete'): Car[] => { if (place !== 'concrete') return []; const loads = firstLoads(), boxes = firstBoxes(), parts = firstParts(); return PARKED.map((p, i) => ({ ...p, bed: loads[i], box: boxes[i], wired: false, parts: parts[i], roof: [], hood: null })); };
 /** The parts on a saved one, and what is on them. Saves from before there were any have what a new game has. */
 function rigOf(c: Loose, i: number): Rig {
   const parts = c.parts === undefined ? firstParts()[i] ?? {} : partsOf(c.parts), roof: Stack[] = [];
@@ -67,8 +69,8 @@ function rigOf(c: Loose, i: number): Rig {
 }
 /** Saves from when there was only one, parked where you started, have `car`: what was in it is now in the nearest one. */
 function carsOf(s: Loose, place: PlaceId): Car[] {
-  if (Array.isArray(s.cars)) return s.cars.slice(0, 20).flatMap((c, i) => { const p = spot(c), { box, wired } = bag(c), kept: Stack[] = []; for (const k of Array.isArray(box) ? stacks(box) : firstBoxes()[i] ?? []) tuck(kept, k); return p ? [{ ...p, bed: restow(bag(c).bed, stacks), box: kept, wired: wired === true, ...rigOf(bag(c), i) }] : []; });
-  const cars = newCars(place); if (cars.length && s.car !== undefined) cars[0].bed = restow(bag(s.car).bed, stacks);
+  if (Array.isArray(s.cars)) return s.cars.slice(0, 20).flatMap((c, i) => { const p = spot(c), { box, wired } = bag(c), kept: Stack[] = []; for (const k of Array.isArray(box) ? stacks(box) : firstBoxes()[i] ?? []) tuck(kept, k); return p ? [{ ...p, bed: restow(bag(c).bed, stacks), box: kept, wired: wired === true, ...rigOf(bag(c), i), ...(bag(c).up === true ? { up: true as const } : {}) }] : []; });
+  const cars = oldCars(place); if (cars.length && s.car !== undefined) cars[0].bed = restow(bag(s.car).bed, stacks);
   return cars;
 }
 

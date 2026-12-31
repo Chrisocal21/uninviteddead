@@ -9,7 +9,9 @@ export type Pose = { x: number; z: number; yaw: number };
 export const SIZE = { front: 2.76, back: -2.78, half: 0.98, tall: 1.75, frontAxle: 1.8, rearAxle: -1.3, wheelX: 0.82, wheel: 0.38 };
 /** The bed: its floor and sides over the ground, where it ends behind the cab, and how far out the tailgate lies when it is down. */
 export const BED = { floor: 0.61, rim: 1.09, cab: -0.66, gate: -2.6, down: -3.26, gateTop: 0.42 };
-/** Where they are when a new game starts, each pulled over at the side of a road: on the way south out of town, west of the river, and by the farms in the far west. None is near where you wake up. */
+/** Where the one truck of a new game stands: up on the lift in the auto shop on Main Street (`world/lift.ts`), its nose to the street. */
+export const ON_LIFT: Pose = { x: 69.394, z: 161.436, yaw: -3.13295 };
+/** Where they were before that (until Dec 30, 2026), each pulled over at the side of a road: on the way south out of town, west of the river, and by the farms in the far west. A save without any trucks in it still gets these. */
 export const PARKED: Pose[] = [{ x: 75.7, z: 269.6, yaw: -0.36 }, { x: -208.1, z: 48.9, yaw: 0.71 }, { x: -531.1, z: 122.5, yaw: 1.64 }];
 
 /** How high up the roof rack starts and ends, for looking at it (m). */
@@ -31,10 +33,10 @@ export function sits(p: Pose, heightAt: (x: number, z: number) => number): Sits 
 }
 
 /** What you bump into, climb on and shoot at. The bed is really empty: you can stand in it. */
-export function carSolids(p: Pose, at: Sits, open: Opened): (Climb & { wood: boolean })[] {
+export function carSolids(p: Pose, at: Sits, open: Opened, /** It is up on a lift: only the body counts, so somebody can walk under it. */ up = false): (Climb & { wood: boolean })[] {
   const part = (x0: number, x1: number, z0: number, z1: number, top: number, low = -0.2) => {
     const y = at.y + ((z0 + z1) / 2) * at.ahead + ((x0 + x1) / 2) * at.across;
-    return { points: [onCar(p, x0, z0), onCar(p, x1, z0), onCar(p, x1, z1), onCar(p, x0, z1)], y0: y + low, y1: y + top, wood: false };
+    return { points: [onCar(p, x0, z0), onCar(p, x1, z0), onCar(p, x1, z1), onCar(p, x0, z1)], y0: y + (up ? Math.max(low, 0.32) : low), y1: y + top, wood: false };
   }, { half: w, front, back } = SIZE;
   return [
     part(-w, w, 0.98, front, 1.14), part(-w * 0.93, w * 0.93, BED.cab, 0.98, 1.72), part(-w, w, back, BED.cab, BED.floor), part(-w, -0.77, back, BED.cab, BED.rim), part(0.77, w, back, BED.cab, BED.rim),

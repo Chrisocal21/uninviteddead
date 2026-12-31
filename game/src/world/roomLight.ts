@@ -16,7 +16,7 @@ const FAR = 62, SPARE = 2.2, KEEP = 40;
 type Sun = { x: number; y: number; z: number; /** 0 to 1. */ power: number };
 
 /** What each way in is made of, by where it is. */
-export function letsIn(rooms: Inside[], ways: Way[], doors: Door[], pieces: () => Piece[]): (n: number) => number[] {
+export function letsIn(rooms: Inside[], ways: Way[], doors: Door[], pieces: () => Piece[], /** How far up the big door of a garage is, 0 to 1. */ rolled: () => number = () => 0): (n: number) => number[] {
   const near = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z) < 0.35;
   const made = rooms.map((s) => {
     const own = ways.filter((w) => w.s === s), hung = doors.filter((d) => d.s === s);
@@ -27,7 +27,7 @@ export function letsIn(rooms: Inside[], ways: Way[], doors: Door[], pieces: () =
     const s = rooms[n], cloth = s.plan === 'house' ? CURTAIN : 1;
     if (!ways.some((w) => w.s === s) && !kit.has(n)) { const all = pieces().filter((q) => (q.kind === 'window' || q.kind === 'door') && Math.abs(q.y - s.floor) < 0.3); kit.set(n, made[n].map(({ p }) => all.find((q) => near(p, q)))); }
     return made[n].map(({ o, way, door }, i) => {
-      const piece = kit.get(n)?.[i];
+      if (o.rolls) return SHUT + (GAP - SHUT) * rolled(); const piece = kit.get(n)?.[i];
       if (piece) return piece.kind === 'door' ? (piece.open || piece.gone ? GAP : SHUT) : (piece.gone ? GAP : PANE) * cloth;
       if (o.door) { const open = door ? door.open || !!door.broken : false, boards = way?.boards ?? 0; return (open ? GAP : SHUT) * (1 - (boards / 3) * 0.94); }
       if (!way) return s.plan === 'store' && o.d === 0 && o.y0 < 1.4 ? 0.12 : PANE * cloth; // the shop's first window was boarded up for good
