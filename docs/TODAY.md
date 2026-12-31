@@ -77,12 +77,13 @@ First these, in this order, then something new. The chat works on them, two at a
 |---|---|---|---|
 | 1 | What keeps you from sleeping, and what wakes you | `wip/sleep` | Being finished now. Worked in the test, alone and with two |
 | 2 | The fire station, its engine and the ambulance | `wip/fire-hall` | Being finished now. The hall stands, not seen in the game yet |
-| 3 | The dead fall like people | `wip/human-falls` | Half written. Chris, Dec 31, 11:53 AM: finish it ("Yes, 100%") |
-| 4 | Pick up what you put down, or take it apart | `wip/movable` | Half written |
-| 5 | The old bridge as the white arch | `wip/arch-bridge` | Half written |
-| 6 | Fridges after 18 years | | Not started |
-| 7 | The truck on the lift: generator, noise, the dead come, out through the big door | `wip/truck-find` | The lift is half built, and older than everything else |
-| 8 | **The bear, more real** (Chris, 12:12 PM: "looks okay, it needs to have more realistic vibes") | | Not started. Ideas: fur that stands off the body instead of a smooth skin, the dark coat of the black bears that live there, eyes that shine back in the flashlight, breath in the cold, and weight in every step |
+| 3 | **Shelves show what you can take** (Chris, 12:24 PM, while somebody plays it for the first time) | | Next. It comes first because it stops a new player: [PLAYTEST.md](PLAYTEST.md) |
+| 4 | The dead fall like people | `wip/human-falls` | Half written. Chris, Dec 31, 11:53 AM: finish it ("Yes, 100%") |
+| 5 | Pick up what you put down, or take it apart | `wip/movable` | Half written |
+| 6 | The old bridge as the white arch | `wip/arch-bridge` | Half written |
+| 7 | Fridges after 18 years | | Not started |
+| 8 | The truck on the lift: generator, noise, the dead come, out through the big door | `wip/truck-find` | The lift is half built, and older than everything else |
+| 9 | **The bear, more real** (Chris, 12:12 PM: "looks okay, it needs to have more realistic vibes") | | Not started. Ideas: fur that stands off the body instead of a smooth skin, the dark coat of the black bears that live there, eyes that shine back in the flashlight, breath in the cold, and weight in every step |
 
 **On hold on purpose:** the rules for the trader with the barge (`wip/lane-2`, March 2027), and the rules for solar panels and water (`wip/power`, 2028).
 
