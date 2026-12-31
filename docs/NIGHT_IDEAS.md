@@ -188,7 +188,7 @@ How it could work, suggested by Claude:
 - **Rocks and mud** that came down a slope: a shovel, and the big rocks get pulled away. Small ones only, a few truckloads. No buried houses: a real slide near here killed 43 people, and [LAND.md](LAND.md) says to leave that out.
 - **A beaver dam** that put the road under water: open the dam and it runs off over a few hours. The beavers build it again if you leave them the wood.
 - **Blackberry vines** right over an old side road: cut your way in. A road nobody has seen for years, with something at the end of it.
-- Said on the phone, he has not answered yet: thin ice on a pond in winter, a wasp nest or a bear asleep in a shed you want to search, so you come back later or smoke them out
+- Yes to all three (10:09 AM), **and rare:** thin ice on a pond in winter, a wasp nest in a shed you want to search, a bear asleep in one. You come back later, or you smoke them out. Rare means you go a whole game and meet the bear once, and open every shed door slowly after that.
 - **Each one asks for a different tool,** so a road can stay closed until you have found the right one. That is one more reason to go back.
 - **What you clear stays clear.** It is your road from then on, and it is on your map. After a storm there can be a new tree, so a storm means something the morning after.
 - **On foot you always get past.** Only the truck is stopped, so nobody is ever locked in, and the way home on the first day is open.
@@ -224,6 +224,32 @@ How it could work, suggested by Claude:
 - Yes: what was left behind in every house. A child's drawing, a shopping list, a letter on the fridge: "Gone to the school, come find us." Some lead you to a new place, some only break your heart. Real letters go through the private notes first.
 - Suggested by Claude: **do it early.** It changes how Concrete looks from the first minute, and it is what people see in a demo. The parts are there: boards, fences, barrels, planters. Four or five houses are enough to begin with, each with one idea of its own: the one with the roof garden, the one that was broken into, the one somebody left in order.
 - It is more than the ready-made places in [PEOPLE_AND_PLACES.md](PEOPLE_AND_PLACES.md): those you take over, these tell you something. One house can be both.
+
+## Some things only live in certain places (Dec 31, 10:09 AM)
+
+- **Chris:** "to find a rare item in a certain area, like say bees in a certain area that basically would make honey that would mix into the recipes." "Like you have to go to a certain place to get hops. You have to go to a certain place to get aloe. Like we need to make it almost like that." And he thinks of many people playing it.
+
+How it could work, suggested by Claude:
+
+- **The land decides, not luck.** Each rare thing lives where it lives in real life. Whoever knows the valley finds it, and a field guide or somebody's note teaches you the rest.
+- **You never need it to stay alive.** It makes the best version of something: the best meal, the best bow, meat that keeps all winter.
+- **Every town has something no other town has.** That is the reason to drive there, and to trade. The woman with the barge has a little of it, and it is dear.
+- **The kind of place is always the same, the spot is not.** Bees are in an old orchard, but in another tree in every game. So people tell each other "look in the old orchards above the river", and nobody follows a map from the internet. Not settled, ask Chris.
+- **You can bring some of it home:** a swarm for a bee box, a piece of root, a jar of seeds. That is work for a year, and then it is yours.
+
+| What | Where | What for |
+|---|---|---|
+| Honey | One or two bee trees near old orchards. Watch a bee, see which way it flies home, and smoke the tree | Sweet recipes, on a wound, and it keeps for years. A bee box at home helps the garden |
+| Yew wood | The old forest at Rockport that was never logged | The best bow |
+| Blue huckleberries | High meadows, as on [Sauk Mountain](https://nwwildflowers.com/places/Sauk_Mountain_Sauk_Lake) over Rockport (4,100 to 5,500 feet), late in summer | Dried for the winter, and in cakes. The red ones grow low down and are in the game |
+| Hops | Farms down the river, gone wild on their poles. Really [grown in the Skagit](https://www.laconnerweeklynews.com/story/2019/09/11/news/skagit-valley-hops-harvesting-is-news/4928.html?m=false) | Beer, a tea that lets you sleep, yeast for bread |
+| Seeds | The flats, where [seed was grown for sale since 1885](https://www.historylink.org/file/21283). What was in the fields seeds itself | The best seeds there are ([SEASONS.md](SEASONS.md)) |
+| Salt | The sea, all the way down the river | Meat that keeps |
+
+- Aloe does not grow outdoors up here. What does the same job in the valley (yarrow, plantain) goes with medicine from plants.
+- To check before it is built: wild bees in this valley, and where yew stands.
+- **Start with the honey,** because Concrete can have it: one bee tree, one jar, two recipes.
+- **Today, checked in the code:** five wild foods, and they grow all over: red huckleberries, oyster mushrooms, nettles, cattails, and the berry that makes you sick. No bees, no honey. A plant always carries the same thing, in everybody's game.
 
 ## Hurt for a few days (Dec 31, 9:22 AM)
 
