@@ -50,6 +50,7 @@ When a file says "Part 6", this table tells you where that is.
 | | [PEOPLE_AND_PLACES.md](docs/PEOPLE_AND_PLACES.md) | Burn barrels and other traces, places somebody already made safe, and the few people who still live here |
 | | [SOUNDS.md](docs/SOUNDS.md) | Real sounds: where they come from, and which ones may never be in this repo |
 | | [WILD_FOOD.md](docs/WILD_FOOD.md) | What grows in the woods and at the water, what goes bad, being sick, poisoned bait, how fit you are, and the recipe books |
+| | [DEMO.md](docs/DEMO.md) | The free demo, the first test with other people, and what has to be done before |
 | | [TRY_OUT.md](docs/TRY_OUT.md) | A part of the mod menu where Chris hears and sees the choices and picks: sounds, rain, light |
 | | [WEATHER.md](docs/WEATHER.md) | Rain: what we take from free sources and what we make |
 | | [POWER_AND_WATER.md](docs/POWER_AND_WATER.md) | Solar panels, batteries, the breaker box, and running water for the house and the planters, later in the game |

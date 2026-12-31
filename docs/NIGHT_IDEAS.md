@@ -30,17 +30,34 @@ Chris likes these: things that are true outside the game too, so nobody needs a 
 
 **Today, checked in the code:** there is no fire station and no fire axe, only the hatchet, and two axe models nobody uses (`public/assets/tools/`). The generator stands in the workshop with a full can of gas beside it, and a can runs it for 6 game hours. A gas can fills up from dead cars. The dead hear the generator from 45 m. An empty propane tank stands about as decoration.
 
-### Fuel for the truck: you grow it (Dec 31, 7:57 AM)
+### Fuel for the truck: you make it (Dec 31, 7:57 AM)
 
-- **Chris:** the truck runs on ethanol that you make yourself, out of corn. "It's gonna force someone to go down that route. And I like that."
+- **Chris:** the truck runs on ethanol that you make yourself. "So you have to like farm garden to be able to make gas." "It's gonna force someone to go down that route. And I like that."
 - **Chris:** you can find some fuel too, but only a little. "You can find a little bit, you can't find a lot of it. So obviously you're gonna have to make it."
-- So the garden is worth more than food: corn is dinner or miles, and you choose.
+- Yes: corn, fruit or berries go into a barrel to ferment, and then through a **fuel still**. Corn gives the most. So the garden is worth more than food: dinner or miles, and you choose.
 - Idea: what you find is what somebody else made, in jars and drums at farms and camps. Gas from before is 18 years old and gone bad, so it does not come out of dead cars any more.
-- Idea: making it is one thing to build, a still beside your fire. Corn and water in, wait a few days, then a few hours of fire. It uses up wood, so it has a price.
+- Idea: making it is one thing to build, the still beside your fire. A few days in the barrel, then a few hours of fire. It uses up wood, so it has a price.
 - Idea: Concrete has enough lying about for the first days, so nobody is stuck before the first harvest. Growing takes a while, so the first corn has to go in early.
 - Old saves: a can of gas becomes a can of fuel and does the same.
 
 The generator stays on propane. This settles what was open about the truck.
+
+## You find a little, never enough, so you learn to make it (Dec 31, 8:00 AM)
+
+The pattern Chris likes, in his words: "Oh, I have to go do this to get that to be that." "I want it to feel real." Fuel is the first of them. Yes to these too, none of them built:
+
+**Ammo**
+
+- Yes: you pick up your brass after a fight. At a reloading bench it becomes rounds again, with powder and primers from gun shops and hunting cabins. Primers are what runs short.
+- Yes: a casing lasts five to ten times, then it splits
+- **Chris** wanted to make casings as well. Settled: those you only collect, that takes a factory. The bullets you cast yourself, out of scrap lead such as old tire weights.
+- Yes: a bow or a crossbow for the early days. Arrows can be made, and picked up again.
+
+**Medicine**
+
+- Yes: you make your own. Willow bark for pain, honey on a wound, boiled water and clean cloth for bandages.
+- **Careful, this one was wrong on the phone:** "old pills only half work" is not how it is in real life. In a test of pills that were 28 to 40 years past their date, 12 of 14 substances were as strong as on the first day. Aspirin was one of the two that were not ([NPR](https://www.npr.org/sections/health-shots/2017/07/18/537257884/that-drug-expiration-date-may-be-more-myth-than-fact), [UCSF](https://www.ucsf.edu/news/2012/10/95941/are-we-throwing-away-expired-medications-too-soon)). So the idea for the game: what you find works, it is only rare, because the pharmacy was one of the first places to be emptied. Old aspirin is weak, so willow bark has its place. **Waits for Chris.**
+- Yes: a field guide teaches it. Each page you use, you know from then on. Where it comes from is in his private notes.
 
 ## Everything you rely on has a clock
 
