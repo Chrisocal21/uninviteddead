@@ -2,6 +2,12 @@
 
 Newest first. Reload the page to see more. Nothing here is live yet.
 
+## Main Street, before and after: leaves in the gutters, faded lines, a wire across the road, blackberries and the painted arrow
+
+Dec 31, 2026, 2:08 PM, The eighteen years
+
+![Main Street, before and after: leaves in the gutters, faded lines, a wire across the road, blackberries and the painted arrow](2026-12-31-22-08-51-main-street-before-and-after-leaves-in-t.jpg)
+
 ## You carried your crafting table into a house. The white outline shows where it will stand
 
 Dec 31, 2026, 12:53 PM, dropping
