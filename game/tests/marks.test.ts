@@ -5,7 +5,7 @@ import { sampleHeight, type HeightGrid } from '../src/land/valley/generate/shape
 import { sdPolygon } from '../src/land/valley/geom';
 import { unpack } from '../src/land/valley/real';
 import { town } from '../src/world/age';
-import { arrowsOf, follow, nearestSpot, netOf } from '../src/world/arrows';
+import { arrowsOf, crowdOf, follow, nearestSpot, netOf } from '../src/world/arrows';
 import { canvasOf, shaftOf, type Canvas, type Shaft } from '../src/world/canvas';
 import { AREA, BRIDGES, CLUTTER, CONCRETE, KIT, OPEN, PLOTS } from '../src/world/concrete';
 import { FIELD, FIELD_GATE, outOfField } from '../src/world/field';
@@ -14,7 +14,7 @@ import { insideOf } from '../src/world/inside';
 import { drop, during } from '../src/world/junk';
 import { Kit } from '../src/world/kit';
 import where from '../src/world/marks.json';
-import { lyingOf, marksOf, searched, type Mark } from '../src/world/marks';
+import { lyingOf, marksOf, searched, standsOut, type Mark } from '../src/world/marks';
 import { Panes } from '../src/world/panes';
 import { street } from '../src/world/plots';
 
@@ -41,7 +41,7 @@ describe('the field', () => {
 });
 describe('the arrows of 2019', () => {
   it('whoever follows one of them ends at the field', () => {
-    expect(arrows.length).toBeGreaterThanOrEqual(15); expect(arrows.length).toBeLessThanOrEqual(40);
+    expect(arrows.length).toBeGreaterThanOrEqual(15); expect(arrows.length).toBeLessThanOrEqual(70);
     for (const a of arrows) { const way = follow(net, arrows, a); expect(net.next[way[way.length - 1]], `${a.x.toFixed()}, ${a.z.toFixed()}`).toBeLessThan(0); }
   });
   it('from nearly every door there is one on the way', () => {
@@ -52,7 +52,18 @@ describe('the arrows of 2019', () => {
     const lying = [...of('way'), ...of('road')]; expect(lying.length).toBeGreaterThan(15);
     for (const m of lying) { for (const p of lyingOf(m)) { expect(street(p, ROADS).d).toBeLessThan(0.06); expect(taken.every((t) => sdPolygon(p, t) > 0.2)).toBe(true); } for (const d of BRIDGES) expect(Math.hypot((d.a.x + d.b.x) / 2 - m.x, (d.a.z + d.b.z) / 2 - m.z)).toBeGreaterThan(Math.hypot(d.a.x - d.b.x, d.a.z - d.b.z) / 2); }
   });
-  it('some are on walls that face the street', () => { expect(of('wall').length).toBeGreaterThanOrEqual(4); });
+  it('are big enough to read from far off: long and fat on the asphalt, wide on a wall', () => {
+    const lying = of('way'); expect(lying.filter((m) => m.h > 8 && m.w > 2).length / lying.length).toBeGreaterThan(0.7); for (const m of lying) expect(m.h).toBeGreaterThan(4.5); for (const m of of('wall')) expect(Math.abs(m.w)).toBeGreaterThanOrEqual(1.8);
+  });
+  it('whoever walks along a main way sees one at least every 90 m, and one from where the pictures are taken', () => {
+    const { flow } = crowdOf(net, PLOTS), shown = [...of('way'), ...of('wall')]; let bad = 0, spots = 0;
+    net.spots.forEach((s, i) => { if (flow[i] < 25 || !s.paved || s.deck || net.far[i] < 60) return; spots++; if (!shown.some((m) => Math.hypot(m.x - s.x, m.z - s.z) < 60)) bad++; }); expect(bad / spots).toBeLessThan(0.08);
+    for (const [x, z, way] of [[-130, 148, 1], [20, 147, -1]]) expect(of('way').some((m) => (m.x - x) * way > 4 && (m.x - x) * way < 35 && Math.abs(m.z - z) < 5), `${x}`).toBe(true);
+  });
+  it('some are on walls that face the street', () => { expect(of('wall').length).toBeGreaterThanOrEqual(8); });
+  it('whatever is painted on a wall or a door stands out from it', () => {
+    const seen = marks.filter((m) => m.tone); expect(seen.length).toBeGreaterThan(30); for (const m of seen) expect(standsOut(m.paint!, m.tone!), `${m.pic} ${m.paint} on ${m.tone}`).toBeGreaterThan(2.7);
+  });
 });
 describe('the signs on the doors', () => {
   it('are on some houses, never on one that is kept, and at the height of a hand', () => {
