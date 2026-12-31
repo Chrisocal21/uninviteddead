@@ -8,6 +8,13 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 31, 2026
 
+### 14 more houses you can walk into
+
+![Two of them from the street, a kitchen and a living room. Fourteen new ones, all over town](2026-12-31/0925-14-more-houses.jpg)
+
+Two of them from the street, a kitchen and a living room. Fourteen new ones, all over town  
+*9:25 AM, step step 4, Show off. File: `docs/pictures/2026-12-31/0925-14-more-houses.jpg`*
+
 ### The game saves itself
 
 ![Closed the page in the middle of the game, came back: same place, same hour, same rounds. The menu says when it last saved.](2026-12-31/0909-game-saves-itself.jpg)

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 09:17",
+  "updated": "2026-12-31 09:40",
   "plan": [
     { "day": "2026-12-30", "name": "Tonight", "about": "Finish what is half built.", "items": [
       { "name": "This page", "state": "done" },
@@ -11,7 +11,7 @@
     ] },
     { "day": "2026-12-31", "name": "Thursday", "about": "Concrete stops feeling empty.", "items": [
       { "name": "More things in every room", "state": "next" },
-      { "name": "12 to 15 more houses you can walk into", "state": "next" },
+      { "name": "14 more houses you can walk into", "state": "done", "when": "2026-12-31" },
       { "name": "Seeds and materials in the shops", "state": "next" },
       { "name": "The first trader", "state": "next" }
     ] },
@@ -22,7 +22,7 @@
     ] }
   ],
   "stretches": [
-    { "id": "living", "name": "Living from day to day", "part": "vanilla", "about": "Hunt and gather, find water and boil it, eat, sleep, and do it again tomorrow.", "percent": 75, "worked": "2026-12-30", "state": "next", "items": [
+    { "id": "living", "name": "Living from day to day", "part": "vanilla", "about": "Hunt and gather, find water and boil it, eat, sleep, and do it again tomorrow.", "percent": 75, "worked": "2026-12-31", "state": "next", "items": [
       { "name": "Hunger, thirst, wounds and getting sick", "state": "done", "when": "2026-12-30" },
       { "name": "Fill bottles at the river and boil the water", "state": "done", "when": "2026-12-30" },
       { "name": "Wild food: berries, mushrooms, nettles and cattails", "state": "done", "when": "2026-12-30" },
@@ -57,13 +57,13 @@
       { "name": "Curbs and hills that do not stop you", "state": "next" },
       { "name": "One or two more cars you can drive", "state": "later" }
     ] },
-    { "id": "concrete", "name": "Concrete, the town", "part": "vanilla", "about": "Houses, shops, streets, woods and the river. Everything goes into this town first.", "percent": 84, "worked": "2026-12-30", "state": "next", "items": [
+    { "id": "concrete", "name": "Concrete, the town", "part": "vanilla", "about": "Houses, shops, streets, woods and the river. Everything goes into this town first.", "percent": 84, "worked": "2026-12-31", "state": "next", "items": [
       { "name": "Streets, shops and houses you can go into", "state": "done", "when": "2026-12-30" },
       { "name": "What you find depends on the place", "state": "done", "when": "2026-12-30" },
       { "name": "Clear glass in doors and windows", "state": "done", "when": "2026-12-30" },
       { "name": "Eleven kinds of parked cars", "state": "done", "when": "2026-12-30" },
       { "name": "More things in every room", "state": "next" },
-      { "name": "12 to 15 more houses you can walk into", "state": "next" },
+      { "name": "14 more houses you can walk into", "state": "done", "when": "2026-12-31" },
       { "name": "Seeds and materials in the shops", "state": "next" },
       { "name": "The first trader", "state": "next" },
       { "name": "More traders, and a few people who live here", "state": "later" }

@@ -6,18 +6,22 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 31, 2026, 9:17 AM
+**Last update:** Dec 31, 2026, 9:26 AM
 
-- **Step:** 4: Concrete stops feeling empty
-- **Doing:** More houses you can walk into
-- **Next:** Shops that show the panic, fishing line, and the fire station
-- **The live game:** As it was last night. Nothing of today is on it: it waits for Chris's yes
+- **Step:** 4
+- **Doing:** Step 4: the shops show the panic
+- **Next:** The volunteer fire station, then the sawed-off
+- **The live game:** Nothing goes live today before he says yes
 - **Stuck or broken:** Nothing
 - **Waiting on Chris:** A yes or no at lunch, with pictures
 
 ## Newest pictures
 
 All of them, with captions: [docs/pictures](pictures/README.md).
+
+![Two of them from the street, a kitchen and a living room. Fourteen new ones, all over town](pictures/2026-12-31/0925-14-more-houses.jpg)
+
+*9:25 AM, step step 4: Two of them from the street, a kitchen and a living room. Fourteen new ones, all over town*
 
 ![Closed the page in the middle of the game, came back: same place, same hour, same rounds. The menu says when it last saved.](pictures/2026-12-31/0909-game-saves-itself.jpg)
 
@@ -26,10 +30,6 @@ All of them, with captions: [docs/pictures](pictures/README.md).
 ![Played from the start as a new player. Something is outside, Wes has killed it in the living room.](pictures/2026-12-31/0840-first-night.jpg)
 
 *8:40 AM, step Step 2: look for problems: Played from the start as a new player. Something is outside, Wes has killed it in the living room.*
-
-![One hand on the gun while you cook. As soon as one of the dead is in sight, the second hand comes to it, and the shot goes where the dot is.](pictures/2026-12-31/0814-gun-and-cooking.jpg)
-
-*8:14 AM, step 1: Last night put together: One hand on the gun while you cook. As soon as one of the dead is in sight, the second hand comes to it, and the shot goes where the dot is.*
 
 ## Today's steps
 
