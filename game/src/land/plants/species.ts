@@ -1,7 +1,7 @@
 /** Plant recipes: what each species looks like (for the generator) and where it grows (for scatter). */
 import type { Biomes } from '../valley/types';
 
-export const PLANT_KINDS = ['pine', 'spruce', 'birch', 'alder', 'willow', 'bush', 'juniper', 'blueberry', 'fern', 'boulder', 'log', 'stump', 'snag', 'bramble'] as const;
+export const PLANT_KINDS = ['pine', 'spruce', 'birch', 'alder', 'willow', 'bush', 'juniper', 'blueberry', 'fern', 'boulder', 'log', 'stump', 'snag', 'bramble', 'branch'] as const;
 export type PlantKind = (typeof PLANT_KINDS)[number];
 /** Models per kind: 0–1 young (age < 0.45), 2–5 mature. */
 export const VARIANTS = 6;
@@ -31,7 +31,9 @@ export type LogSpec = { form: 'log'; length: [number, number]; radius: [number, 
 export type StumpSpec = { form: 'stump'; height: [number, number]; radius: [number, number]; bark: 'pine' | 'spruce' };
 /** Blackberries: variant 1 has gone up a wall, 3 is a mound, 5 a small bush. Only those three are drawn, so the ones between are the same again. */
 export type BrambleSpec = { form: 'bramble'; leaf: LeafSpec };
-export type PlantSpec = TreeSpec | ShrubSpec | FernSpec | BrambleSpec | RockSpec | LogSpec | StumpSpec;
+/** A branch that came down: `length` (m), and how thick it is at its broken end. */
+export type BranchSpec = { form: 'branch'; length: [number, number]; radius: number };
+export type PlantSpec = TreeSpec | ShrubSpec | FernSpec | BrambleSpec | BranchSpec | RockSpec | LogSpec | StumpSpec;
 export type ScatterRule = { perHa: number; spacing: number; suit: (c: SiteInfo) => number; trunk: number /*trunk radius at scale 1, age 1; 0 = no obstacle*/ };
 export type SiteInfo = { b: Biomes; slope: number; moisture: number; waterDepth: number; wet: boolean; edge: number; northness: number; height: number; /** Thickets, about 15 m across: -1 to 1. */ patch: number; /** 0 hardwoods … 1 evergreen country, whatever the height. */ fir?: number };
 
@@ -119,6 +121,11 @@ export const SPECIES: Record<PlantKind, { spec: PlantSpec; scatter: ScatterRule 
   // blackberries over walls and fences: only where world/brambles.ts put them
   bramble: {
     spec: { form: 'bramble', leaf: { type: 'broad', card: 'bramble', size: 0.42, perTwig: 1, flutter: 0.45 } },
+    scatter: { perHa: 0, spacing: 1, trunk: 0, suit: () => 0 },
+  },
+  // what a storm brought down: only where world/fallen.ts put it
+  branch: {
+    spec: { form: 'branch', length: [2.6, 4.2], radius: 0.055 },
     scatter: { perHa: 0, spacing: 1, trunk: 0, suit: () => 0 },
   },
 };

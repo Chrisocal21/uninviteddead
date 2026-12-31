@@ -8,6 +8,7 @@ import { OPEN_AT } from './open';
 import { yearsOf } from './age';
 import { overgrownOf, sprungUp } from './overgrown';
 import { bramblesOf } from './brambles';
+import { branchesOf } from './fallen';
 import { fits, shapeOf } from '../build/house';
 import { clutterOf } from './clutter';
 import { along, paving, plotOf } from './plots';
@@ -88,5 +89,7 @@ const SHOPS: Fixed = [{ x: -69, z: 122, trade: 'market' }, { x: 88, z: 121, trad
 const YEARS = yearsOf(PLOTS, ROADS, new Set([...KIT, ...OPEN.map((o) => o.plot)]));
 /** The ways out at the back: of the buildings made room by room, and of the houses made of the kit. */
 const BACKS = [...OPEN.map((o) => backOf(PLOTS, o)), ...KIT.flatMap((i) => { const q = PLOTS[i], f = q.sides[q.front], D = q.sides[(q.front + 1) % 4].L, { back, w } = shapeOf(f.L, D, q.floors, q.door); return back === null ? [] : [{ from: along(f, (back + 0.5) * w, -D), to: along(f, (back + 0.5) * w, -D - 3) }]; })];
-CONCRETE.overgrown = overgrownOf(PLOTS, YEARS); if (CONCRETE.overgrown) CONCRETE.planted = [...sprungUp(PLOTS, ROADS, WALKS, CLUTTER.items, YEARS, BACKS), ...bramblesOf(PLOTS, ROADS, WALKS, CLUTTER.items, YEARS, BACKS, new Set([...KIT, ...OPEN.map((o) => o.plot)]))];
+CONCRETE.overgrown = overgrownOf(PLOTS, YEARS); if (CONCRETE.overgrown) CONCRETE.planted = [...sprungUp(PLOTS, ROADS, WALKS, CLUTTER.items, YEARS, BACKS), ...bramblesOf(PLOTS, ROADS, WALKS, CLUTTER.items, YEARS, BACKS, new Set([...KIT, ...OPEN.map((o) => o.plot)])), ...branchesOf(PLOTS, ROADS, WALKS, CLUTTER.items, YEARS, BACKS)];
+/** Where a bank stands steep over a street, the rain has carried earth and gravel down and right across it. The steepest places there are, by the survey's heights. */
+if (CONCRETE.overgrown) CONCRETE.washed = [{ a: { x: -494.4, z: 33.9 }, b: { x: -491.2, z: 44.3 }, from: 1.4, to: 3.6 }, { a: { x: -59.5, z: 90.8 }, b: { x: -56, z: 100.1 }, from: 1.3, to: 3.2 }, { a: { x: -38.6, z: 489 }, b: { x: -37.2, z: 480 }, from: 1.2, to: 3.1 }];
 export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: tradesOf(PLOTS, SHOPS, 1909), clutter: CLUTTER, kit: KIT, years: YEARS };

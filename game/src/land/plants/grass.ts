@@ -25,6 +25,7 @@ import type { WorldQuality } from '../world/quality';
 import { LAKE_CALM, REED_CALM, WAY, WEAR, type ValleyTextures } from '../world/textures';
 import { ACROSS, SLABS } from '../world/road';
 import { CELLS } from '../world/cracks';
+import { heaped } from '../world/loose';
 import { PRAIRIE_TINT, SNOW, gradedAverage, macroTintNode, prairieNode, soilNode, type GroundSets } from '../world/ground';
 import { mulberry32, between } from '../util/rng';
 import { FLOWER_CARDS, cardTextures } from './cards';
@@ -40,7 +41,7 @@ export const GROUND_COVER_LAYER = 5;
  * Each layer's ring spacings (m), finest first. They must double ring to ring (`spacingsDouble`): then the camera snapped to
  * the coarsest spacing plus any ring's offset lies on the finest lattice, which the shader hashes and reads levels from.
  */
-export const COVER_SPACINGS = { grass: [0.35, 0.7, 1.4], flowers: [0.9, 1.8], reeds: [0.6], lilies: [1.5] } as const;
+export const COVER_SPACINGS = { grass: [0.35, 0.7, 1.4], flowers: [0.9, 1.8], reeds: [0.6], lilies: [1.5], leaves: [0.28, 0.56] } as const;
 
 /** Whether each spacing is exactly twice the one before. */
 export const spacingsDouble = (s: readonly number[]): boolean => s.every((v, k) => k === 0 || v === s[k - 1] * 2);
@@ -76,6 +77,17 @@ function ringsOf(spacings: readonly number[], radii: readonly number[]): number[
     }
     return pts.sort((a, b) => a[2] - b[2]).flatMap(([x, z]) => [x, z]);
   });
+}
+
+/** Two dead leaves, each with a fold down its middle and its tip curled up. `ll`: where in its place it lies (x, z), how light this corner is, and which of the two. */
+function leafGeometry(): BufferGeometry {
+  const a: Arrays = { position: { data: [], size: 3 }, ll: { data: [], size: 4 } }, idx: number[] = [];
+  for (const [which, dx, dz] of [[0, -0.07, 0.05], [1, 0.08, -0.06]]) {
+    const o = a.position.data.length / 3;
+    for (const [x, y, z, l] of [[-0.95, 0.05, 0, 0.8], [-0.35, 0.16, 0.62, 1.05], [-0.35, 0.16, -0.62, 1.1], [0.1, 0.02, 0, 0.75], [0.45, 0.2, 0.42, 1.1], [0.45, 0.2, -0.42, 1], [1.05, 0.28, 0, 1]]) { a.position.data.push(x, y, z); a.ll.data.push(dx, dz, l, which); }
+    for (const [i, j, k] of [[0, 1, 3], [0, 3, 2], [3, 1, 4], [3, 5, 2], [3, 4, 6], [3, 6, 5]]) idx.push(o + i, o + j, o + k);
+  }
+  return geometry(a, idx);
 }
 
 /** The camera's position snapped to the nearest multiple of `cell` (a lattice point every layer's rings line up on). */
@@ -452,6 +464,30 @@ export function createGroundCover(tex: ValleyTextures, wind: WindUniforms, q: Wo
     mat.roughnessNode = float(0.85);
     mat.emissiveNode = vCol.mul(look.light.key).mul(shine.mul(vT).mul(0.3));
     addLayer('grass', rings, grassGeometry(), mat, centre);
+  }
+
+  // ---------- dead leaves on the paving, thick where the painted ones are (world/loose.ts) and one here and there between ----------
+  if (old) {
+    const rings = { spacings: [...COVER_SPACINGS.leaves], radii: [7, 17].map((r) => Math.min(r, R)) };
+    const centre = uniform(new Vector2()) as Layer['centre'], vCol = varyingProperty('vec3', 'vLeafColour'), vN = varyingProperty('vec3', 'vLeafNormal');
+    const ll = attribute('ll', 'vec4') as Node<'vec4'>, mat = material('leaves');
+    mat.positionNode = Fn(() => {
+      const it = instance(rings, centre, 0x1eaf), out = it.base.toVar(); vCol.assign(vec3(0)); vN.assign(vec3(0, 1, 0));
+      If(it.fade.greaterThan(0.01).and(inView(it.base, float(0.4))), () => {
+        const p = paved(it.xz), { a, b } = biomes(it.xz), hard = smoothstep(0.1, -0.1, min(p.tar, p.walk)).toVar(), thick = heaped(it.xz, p.tar, p.walk, p.wall).toVar();
+        const want = max(thick.mul(0.85), hard.mul(a.r.mul(0.3).add(0.05))).mul(max(hard, smoothstep(0.9, 0.3, p.wall))).mul(step(-0.02, p.wall)).mul(float(1).sub(soilNode(b.a))).mul(old).toVar();
+        const S = step(it.r(0).add(ll.w.mul(0.37)).fract(), want).mul(it.fade).mul(mix(0.055, 0.125, it.r(3).add(ll.w.mul(0.6)).fract())).toVar();
+        If(S.greaterThan(0.004), () => {
+          const yaw = it.r(4).add(ll.w.mul(0.43)).mul(Math.PI * 2), cy = cos(yaw), sy = sin(yaw), tilt = it.r(5).sub(0.5).mul(0.7), local = turnY(vec3(positionGeometry.x.mul(S), positionGeometry.y.mul(S).add(max(positionGeometry.x.mul(tilt), positionGeometry.x.mul(tilt).mul(-0.3)).mul(S)), positionGeometry.z.mul(S)), cy, sy);
+          const at = it.xz.add(vec2(ll.x, ll.y)).toVar(); out.assign(vec3(at.x, tex.heightAtNode(at).add(0.014).add(thick.mul(it.r(6)).mul(0.03)), at.y).add(local));
+          const age_ = it.r(7).add(ll.w.mul(0.31)).fract(); vCol.assign(mix(mix(vec3(0.085, 0.048, 0.024), vec3(0.2, 0.115, 0.045), age_), vec3(0.27, 0.19, 0.055), step(0.9, age_)).mul(ll.z));
+          vN.assign(turnY(vec3(tilt.negate().mul(0.6), 1, 0), cy, sy).normalize());
+        });
+      });
+      return out;
+    })();
+    mat.colorNode = vec4(vCol, 1); mat.normalNode = viewNormal(vN.normalize()); mat.roughnessNode = float(0.85);
+    addLayer('leaves', rings, leafGeometry(), mat, centre);
   }
 
   // ---------- wildflowers ----------

@@ -14,6 +14,8 @@ import { WAY, WEAR, type ValleyTextures } from './textures';
 const LAYERS = { grain: 2, crackle: 2.4, pebbles: 2 };
 type LayerName = keyof typeof LAYERS;
 const NAMES = Object.keys(LAYERS) as LayerName[], SIZE = 1024;
+/** The picture of stones: how many metres across, and its layer. */
+export const PEBBLES = [LAYERS.pebbles, NAMES.indexOf('pebbles')] as const;
 /** The worn street: `WEAR` metres along, this many across. Alpha is what lies loose in it: dirt in a crack (half), gravel in a hole (1). */
 export const ACROSS = 12.8; const WORN: [number, number] = [2048, 1024];
 /** After those layers comes the noise, `noise` times along each side. */

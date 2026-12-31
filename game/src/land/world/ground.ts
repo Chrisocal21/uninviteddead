@@ -11,7 +11,8 @@ import type { Tier } from '../render/quality';
 import { noiseNode, type NoiseIn } from './noise';
 import { loadPhotoSets, type PhotoSets } from './photos';
 import { WORLD_QUALITY } from './quality';
-import { COVERED, layStreets, loadStreets, noiseIn, type StreetPictures } from './road';
+import { layLoose } from './loose';
+import { COVERED, PEBBLES, layStreets, loadStreets, noiseIn, type StreetPictures } from './road';
 import type { ValleyTextures } from './textures';
 import type { Layout } from '../valley/types';
 import { mirror, pooled, rained } from './wet';
@@ -129,7 +130,7 @@ export function createGroundMaterial(tex: ValleyTextures, sets: GroundSets, tier
     const footprint = max(gx.length(), gy.length()).toVar(), dist = p.sub(cameraPosition).length().toVar();
     const nt = texture(tex.normalTex, tex.worldToUv(xz)).toVar(), a = tex.biomeNode('a', xz).toVar(), b = tex.biomeNode('b', xz).toVar();
     const N = normalize(nt.rgb.mul(2).sub(1)).toVar(), from = noiseIn(sets.streets), near = noiseNode(xz, 64, 0, from).toVar(), wide = wideNoise(xz, from).toVar();
-    const roadUv = xz.div(tex.size).add(0.5), road = tex.roads ? (texture(tex.roads, roadUv).depth(int(0)) as Node<'vec4'>).toVar() : null, walk = tex.walkTex ? texture(tex.walkTex, roadUv).r.sub(0.5).mul(8).toVar() : null;
+    const roadUv = xz.div(tex.size).add(0.5), road = tex.roads ? (texture(tex.roads, roadUv).depth(int(0)) as Node<'vec4'>).toVar() : null, concrete = tex.walkTex ? texture(tex.walkTex, roadUv).rg.sub(0.5).mul(8).toVar() : null, walk = concrete ? concrete.x.toVar() : null;
 
     // ---- how much of each set lies here ----
     // Ragged patches, `period` metres across (`bias` above 0 makes them fewer), faded to their average where a dot covers
@@ -195,6 +196,11 @@ export function createGroundMaterial(tex: ValleyTextures, sets: GroundSets, tier
     // from afar the woods are the green of their crowns and undergrowth, not the brown of the leaf litter
     colour.assign(mix(colour, vec3(0.034, 0.05, 0.018), a.r.mul(smoothstep(70, 260, dist)).mul(0.8)));
     if (road) layStreets({ xz, dist, footprint, gx, gy, near, wide, road, walk, woods: a.r, colour, rough: roughness, normal }, tex, sets.streets, layout!);
+    if (road && concrete && layout?.overgrown) {
+      const lu = xz.div(1.7), pu = xz.div(PEBBLES[0]);
+      layLoose({ xz, dist, near, tar: road.r.sub(0.5).mul(16), walk: concrete.x, wall: concrete.y, colour, rough: roughness, normal }, layout.overgrown.age, layout.washed,
+        () => sample(sets.albedo, 'forest', lu, [gx.div(1.7), gy.div(1.7)]), () => texture(sets.streets.layers, pu).depth(int(PEBBLES[1])).grad(gx.div(PEBBLES[0]), gy.div(PEBBLES[0])) as Node<'vec4'>);
+    }
     colour.mulAssign(clamp(float(1).sub(nt.a.sub(0.5).mul(1.6)), 0.75, 1)); // 128 is flat; hollows hold more, so darker
     // Moisture is e^(−d/40), d metres from the water. A broad damp margin (full within about 4 m, dry by 11 m), and the
     // soaked strip the water laps (full within 1.5 m, gone by 3 m), so the waterline reads darker next to the real water.
