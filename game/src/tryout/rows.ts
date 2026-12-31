@@ -26,9 +26,9 @@ export const GROUPS: readonly Group[] = [
   ] },
   { id: 'rain', name: 'Rain', about: 'Under a roof you hear it on the roof, and you stay dry.', rows: [
     { id: 'rainLook', name: 'How it looks', about: 'It gives way by itself when the computer gets slow.', now: 'It never rains', none: true, choices: [
-      { id: 'drizzle', name: 'Drizzle', about: 'Fine and light, a gray Washington morning', look: { rain: 0.9, many: 2.2, long: 0.03, fine: [0.0014, 0.0026], wind: 2, bright: 2.6 }, by: AW },
-      { id: 'steady', name: 'Steady rain', about: 'You would put a hood on', look: { rain: 0.8, many: 1.4, long: 0.026, wind: 4, bright: 1.5 }, by: AW },
-      { id: 'pour', name: 'Downpour', about: 'Thick, and driven by the wind', look: { rain: 1, many: 2, long: 0.034, wind: 9, bright: 1.6 }, by: AW },
+      { id: 'drizzle', name: 'Drizzle', about: 'Fine and light, a gray Washington morning', look: { rain: 0.9, many: 2.4, long: 0.02, fine: [0.0006, 0.0013], wind: 1.6, bright: 1.8, strong: 0.8 }, by: AW },
+      { id: 'steady', name: 'Steady rain', about: 'You would put a hood on', look: { rain: 0.8, many: 1.9, long: 0.018, fine: [0.0012, 0.0036], wind: 2.6, bright: 1.7, strong: 0.85 }, by: AW },
+      { id: 'pour', name: 'Downpour', about: 'Thick, and driven by the wind', look: { rain: 1, many: 2.8, long: 0.02, fine: [0.0018, 0.005], wind: 5, bright: 1.7, strong: 0.9 }, by: AW },
     ] },
     { id: 'rainGround', name: 'Wet ground', about: 'Streets, roofs and grass. It comes with the rain and dries afterwards. Without rain you see it right away.', now: 'Always dry', none: true, choices: [
       { id: 'damp', name: 'Damp', about: 'Darker, and a bit of shine', ground: { wet: 0.6, pools: 0 }, by: OURS },

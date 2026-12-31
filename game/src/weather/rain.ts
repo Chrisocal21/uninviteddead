@@ -1,9 +1,9 @@
 /** Rain: how hard it falls, how wet it all gets, and what it may cost. Pure rules, no drawing (`rainView.ts`). */
 
-/** How a rain looks. `rain`: 0 to 1. `many`: how many drops against the usual. `long`: how long a drop is drawn (s of its fall). `fine`: drops this thick (m), from and to, where the usual ones are heavier. `wind`: how hard it drives (m/s in a full breeze). `bright`: how light a drop is against the light of the sky. */
-export type Look = { rain: number; many: number; long: number; fine?: [number, number]; wind: number; bright: number };
-/** The library has far fewer drops for a weak computer. They cost next to nothing (0.6 ms for the hardest rain on High), so Low gets more of them back and it looks the same. */
-export const MORE = { low: 3, medium: 1.6, high: 1 } as const;
+/** How a rain looks. `rain`: 0 to 1. `many`: how many drops against the usual. `long`: how long a drop is drawn (s of its fall). `fine`: how thick the drops are (m), from and to. `wind`: how hard it drives (m/s in a full breeze). `bright`: how light a drop is against the light of the sky, and `strong` how much of what is behind it you still see (1: nothing). */
+export type Look = { rain: number; many: number; long: number; fine: [number, number]; wind: number; bright: number; strong: number };
+/** The library works out every drop on the processor, so it only has the ones close by and those that splash: about this many times what it would have by itself. The rest is `shower.ts`, on the graphics chip. */
+export const MORE = { low: 1.6, medium: 0.7, high: 0.4 } as const;
 
 const ease = (v: number, to: number, dt: number, secs: number) => v + (to - v) * (1 - Math.exp(-dt / secs));
 /** Seconds until it rains as hard as it is going to, until the ground is soaked by the hardest rain, and until it is dry again. */

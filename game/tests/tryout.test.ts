@@ -6,6 +6,7 @@ import { asText, flip, fresh, restore, wayOf } from '../src/tryout/picks';
 import { GROUPS, ROWS, rowOf, waysOf } from '../src/tryout/rows';
 import { Cover } from '../src/weather/cover';
 import { Keeper, LEAST, LOW, Rain } from '../src/weather/rain';
+import { CELL, CELLS, OPEN, Roofs, ROWS as AT_ONCE, WIDE } from '../src/weather/roofs';
 
 describe('what there is to try', () => {
   it('gives every row what is there now, a way to have nothing, and at most four choices', () => {
@@ -86,4 +87,21 @@ describe('rain that never slows the game down', () => {
     const r = new Rain(); for (let i = 0; i < 900; i++) r.update(0.1, 0.8); expect(r.falls).toBe(0.8); expect(r.wet).toBeCloseTo(0.8, 2);
     for (let i = 0; i < 300; i++) r.update(0.1, 0); expect(r.falls).toBe(0); expect(r.wet).toBeGreaterThan(0.4); for (let i = 0; i < 2000; i++) r.update(0.1, 0); expect(r.wet).toBe(0);
   });
+});
+
+describe('the map of the roofs for the drops', () => {
+  const porch = (x: number, z: number) => (x > 2 && x < 5 && z > -1 && z < 3 ? 12.6 : null), at = (r: Roofs, x: number, z: number) => r.map[Math.floor((z - r.z) / CELL) * CELLS + Math.floor((x - r.x) / CELL)];
+  it('knows how high the roof is, and where the sky is open', () => {
+    const r = new Roofs(porch); expect(r.update(0.1, 10, 0.1, CELLS)).toBe(true); expect(r.made).toBe(1); expect(at(r, 3.5, 1)).toBeCloseTo(2.6, 4); expect(at(r, 0, 0)).toBe(OPEN); expect(at(r, 3.5, 3.6)).toBe(OPEN); expect(r.x).toBeCloseTo(-WIDE / 2, 5);
+  });
+  it('is made a few rows at a time, and the old one stays until the new one is done', () => {
+    const r = new Roofs(porch); r.update(0, 10, 0, CELLS); const before = r.x; let n = 1; while (!r.update(6, 10, 0)) { n++; expect(r.x).toBe(before); expect(at(r, 3.5, 1)).toBeCloseTo(2.6, 4); }
+    expect(n).toBe(CELLS / AT_ONCE); expect(r.x).toBeCloseTo(before + 6, 5); expect(at(r, 3.5, 1)).toBeCloseTo(2.6, 4);
+  });
+});
+
+describe('the looks of the rain', () => {
+  const looks = rowOf('rainLook').choices.map((c) => c.look!);
+  it('has short drops: none falls further than a hand and a half while it is drawn', () => { for (const l of looks) expect(9.65 * l.long * 1.35).toBeLessThan(0.3); });
+  it('has a drizzle that is finer than a downpour', () => { const [drizzle, steady, pour] = looks; expect(drizzle.fine[1]).toBeLessThan(steady.fine[1]); expect(steady.fine[1]).toBeLessThan(pour.fine[1]); expect(drizzle.fine[1]).toBeLessThan(pour.fine[0]); });
 });
