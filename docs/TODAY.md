@@ -31,7 +31,13 @@ Then the shortcut for your own checks: a few named starts, so a test run opens r
 
 **4. Concrete stops feeling empty**
 - 12 to 15 more houses you can walk into
-- Shops hold what they would sell: seeds, tools, materials
+- **The shops show the panic** (Chris, 7:35 AM). People grabbed water, cans, medicine and ammo first. Nobody thought of the seeds, the paint or the fishing line. Whoever learns what everybody forgot does well.
+  - Each shop has what it sold since Dec 30, so that part is done. The shelves are drawn half empty too: cans 24 % full, ammo 10 %, seeds 62 % (`full` in `world/goods.ts`). But every shelf is equally likely to have something (`SHELF = 0.6` in `loot/shops.ts`). Let that follow `full`, so what you see is what you get.
+  - Grabbed first: mostly bare, now and then a single can that rolled to the back. Forgotten: often something, and a good handful of it.
+  - You see it from the door: an empty box or two on the floor by the food, a cart on its side, and the seed rack hardly touched
+  - Fishing line is a new thing to find, at the sporting goods store and the grocery store. It does for a rod what the 4 plant fibers do now.
+  - No sewing kit yet. Clothes do not wear out, so there is nothing to sew.
+  - Kitchens in homes stay as they are, and so does the help when you are starving. Check with a test that a new player still finds enough to eat on the first two days.
 - The volunteer fire station, with a fire axe and the generator in it. The generator runs on propane, and tanks come from backyards. It is not in the workshop any more. Old saves keep the one they have, and it keeps running. The truck stays on gas until Chris decides.
 
 **5. The sawed-off is not in your hands at the start.** You find shells first, then the gun: under the bar in the tavern. The four shells at the start go too. Whoever has it in an old save keeps it.
