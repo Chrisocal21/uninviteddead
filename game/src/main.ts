@@ -35,7 +35,7 @@ import { BUILDING, GOALS, extraPlaces, forHordes, nextGoal, type GoalId } from '
 import { BOX_NEEDS, LETTERS, SIZE as BOX, boxBy, boxesOf, called as boxName, keepBoxes, outline as boxRound, stand as standBox, written, type Box } from './camp/boxes';
 import { createBoxes } from './camp/boxesView';
 import { everything, matching, nameFor, sort } from './loot/sort';
-import { LIMIT, butcher, cellAt, choices, heavy, loadOf, loadText, weighs, type Choice, type Game } from './car/bed';
+import { butcher, cellAt, choices, heavy, loadOf, loadText, noRoom, type Choice, type Game } from './car/bed';
 import { createBedView, createBundles } from './car/bedView';
 import { PANELS, carSolids, fromCar, onCar, panelAt, shut, sits, type Panel } from './car/car';
 import { createCarView } from './car/carView';
@@ -769,7 +769,7 @@ async function main() {
     const part = panelAt(look.eye, look.ahead, 1.7, opened, !!truck.parts.roof), cell = opened.tailgate ? cellAt(look.eye, look.ahead, 3.2, truck.bed) : null;
     if (cell && (!part || cell.far <= part.far)) {
       const list = choices(truck.bed, cell.cell, pack, carry, pack.blades().length > 0, shoulder).map((c): Choice => ({ ...c, act: () => { const said = c.act(); truckViews[trucks.indexOf(by)].bed.show(truck.bed); arms.keep(); sounds.scuff(); return said; } }));
-      return { key: `bed ${cell.cell}`, list, cell: cell.cell, also: `. Bed: ${loadText(truck.bed)}`, none: carry ? (loadOf(truck.bed) + weighs({ game: carry }) > LIMIT ? `The ${NATURE[carry.kind].name} is too much for it. Bed: ${loadText(truck.bed)}` : `There is no room for the ${NATURE[carry.kind].name} in the bed`) : `Nothing in your pack to load. Bed: ${loadText(truck.bed)}` };
+      return { key: `bed ${cell.cell}`, list, cell: cell.cell, also: `. Bed: ${loadText(truck.bed)}`, none: `${carry ? noRoom(truck.bed, { game: carry }) ?? '' : pack.stacks.some((k) => item(k.id).kind !== 'part') ? 'There is no room on that side of the bed' : 'Nothing in your pack to load'}. Bed: ${loadText(truck.bed)}` };
     }
     if (!part) return null;
     const tune: Choice[] = carry ? [] : [{ say: 'change its parts', act: () => { openFit(by); return ''; } }], first = pack.stacks.some((s) => isPart(s.id));
@@ -1726,7 +1726,7 @@ async function main() {
       if (aimed && !early_) list.push(DISHES[aimed.id].where === 'pot' ? eat_(aimed) : lift_(aimed));
       for (const q of raws) list.push({ say: iron ? `put ${ONE_OF[q]![2]} in a pan` : `put ${ONE_OF[q]![0]} on the grate`, how: 'put', act: () => { const d = putOn(at_, q, portions(q, pack, perPlace(q, iron)), pack, place !== null && free_.includes(place) ? place : free_[0]); if (!d) return ''; dishes.push(d); dished(); if (!mineFire) alight(); sounds.scuff(); return ''; } });
       if (ready && !aimed) list.push(DISHES[ready.id].where === 'pot' ? eat_(ready) : lift_(ready));
-      if (single_.length > 1 && (ready || aimed)) list.push({ say: `take all ${single_.length} off the fire`, how: 'take', act: () => offAll(single_) });
+      if (single_.length > 1 && (ready || (aimed && !early_))) list.push({ say: `take all ${single_.length} off the fire`, how: 'take', act: () => offAll(single_) });
       if (pot) list.push({ say: `take a bowl of ${DISHES[pot.id].name.toLowerCase()} with you. ${pot.n} left`, how: 'take', act: () => { const all = bowlOf(pot); if (!all) return ''; if (pot.n < 1) dishes.splice(dishes.indexOf(pot), 1); dished(); return `Ready: ${told(all[0])}${take(all) ? '' : FULL_}`; } });
       if (can && !raws.length) list.push(open);
       if (early_) list.push(lift_(early_));

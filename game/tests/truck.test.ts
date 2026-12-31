@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BAG, CELLS, CRATE, butcher, cellAt, choices, fill, firstLoad, inCell, restow, spotFor, stow, takes, type Box, type Game, type Stowed } from '../src/car/bed';
+import { BAG, CRATE, PILE, SIDE, butcher, cellAt, choices, fill, firstLoad, heightOf, inCell, noRoom, piled, restow, spotFor, stow, unstow, type Box, type Game, type Stowed } from '../src/car/bed';
 import { BED, PARKED, carSolids, fromCar, onCar, panelAt, shut, sits, type Pose } from '../src/car/car';
 import { ITEMS, Pack, type Stack } from '../src/loot/loot';
 import { newCars, restore } from '../src/save/save';
@@ -35,27 +35,40 @@ describe('the El Cajon', () => {
 });
 
 describe('the bed', () => {
-  it('has places that never overlap', () => {
-    const b: Stowed[] = []; expect(stow(b, { game: deer }, 4)).toBe(true); expect(spotFor(b, { game: deer })).toBe(-1); expect(stow(b, { game: { ...deer, kind: 'boar' } })).toBe(false);
-    while (stow(b, { game: rabbit })); const cells = b.flatMap((s) => takes(s, s.at)!); expect(new Set(cells).size).toBe(cells.length); expect(cells.length).toBe(CELLS);
+  it('has a spot for the deer that nothing else takes, and a side for everything else', () => {
+    const b: Stowed[] = [], kinds = ['deer', 'boar', 'deer', 'deer'] as const; for (const kind of kinds) expect(stow(b, { game: { ...deer, kind } }, 7)).toBe(true); expect(b.map((s) => s.at)).toEqual(PILE); expect(piled(b)).toBe(4);
+    expect(spotFor(b, { game: deer })).toBe(-1); expect(noRoom(b, { game: deer })).toMatch(/4 is all/); expect(new Set(PILE.map((at) => heightOf(b, at))).size).toBe(4);
+    while (stow(b, { box: 'case', stacks: [{ id: 'beer', n: 1 }] }, 0)); expect(b.slice(4).map((s) => s.at).sort((x, y) => x - y)).toEqual(SIDE); expect(noRoom(b, { roll: true })).toMatch(/no room on that side/);
+  });
+  it('gives you the deer on top first, and what stands on a box comes down when the box goes', () => {
+    const b: Stowed[] = [], small_: Game = { ...deer, size: 0.8 }; stow(b, { game: deer }); stow(b, { game: small_ }); expect(inCell(b, 0)).toMatchObject({ game: small_ }); let up: Game | null = null; const p = new Pack();
+    choices(b, 0, p, null, false, (g) => { up = g; })[0].act(); expect(up).toEqual(small_); expect(inCell(b, 0)).toMatchObject({ game: deer }); expect(choices(b, 0, p, up, false, none)[0].say).toBe('lay the deer on the pile');
+    const c: Stowed[] = []; stow(c, { box: 'crate', stacks: [{ id: 'corn', n: 1 }] }, 7); stow(c, { box: 'bag', stacks: [{ id: 'beans', n: 1 }] }, 7); expect(c.map((s) => s.at)).toEqual([7, 10]); expect(heightOf(c, 10)).toBeGreaterThan(0.2); unstow(c, c[0]); expect(c).toMatchObject([{ box: 'bag', at: 7 }]);
+    const d: Stowed[] = []; stow(d, { roll: true }, 6); expect(spotFor(d, { box: 'case', stacks: [] }, 6)).toBe(7); // nothing stands on a bedroll
+  });
+  it('makes room for the deer in an older save, and loses nothing', () => {
+    const stacks = (v: unknown) => (Array.isArray(v) ? v : []) as Stack[], box = (at: number, n: number) => ({ box: 'case', stacks: [{ id: 'beer', n }], at }), cans = (l: Stowed[]) => l.reduce((n, s) => n + ('box' in s ? s.stacks[0].n : 0), 0);
+    const two = restow([box(1, 3), box(4, 5), { game: { ...deer }, at: 3 }], stacks); expect(two.map((s) => s.at)).toEqual([6, 7, 0]);
+    const full = restow([0, 1, 2, 3, 4, 5, 6, 7, 8].map((at) => box(at, at + 1)), stacks); expect(full).toHaveLength(9); expect(new Set(full.map((s) => s.at)).size).toBe(9); expect(cans(full)).toBe(45);
+    expect(noRoom(full, { game: deer })).toMatch(/Take it out first/); for (const s of full.filter((s) => s.at < 6)) unstow(full, s); expect(noRoom(full, { game: deer })).toBeNull();
   });
   it('puts each thing in the right box, at the place you point at, and nothing is lost', () => {
     const p = new Pack(), b: Stowed[] = []; for (const s of [{ id: 'corn', n: 20 }, { id: 'potato', n: 9 }, { id: 'beer', n: 5 }, { id: 'beans', n: 3 }, { id: 'bedroll', n: 1 }] as Stack[]) p.add(s);
     const before = all(b, p), go = (cell: number, words: RegExp) => { const c = choices(b, cell, p, null, true, none).find((x) => words.test(x.say)); expect(c, String(words)).toBeDefined(); return c!.act(); };
-    go(2, /farm goods in a crate/); expect((inCell(b, 2) as { box: Box }).box).toBe('crate'); expect(p.count('corn') + p.count('potato')).toBe(29 - CRATE); expect(all(b, p)).toEqual(before);
-    go(5, /beer in a case/); go(8, /beans in a bag/); go(0, /bedroll/); expect(b.length).toBe(4); expect(p.count('bedroll')).toBe(0); expect(all(b, p)).toEqual(before);
-    go(2, /take corn/); go(5, /take/); go(8, /take/); go(0, /take the bedroll/); expect(b.length).toBe(1); expect(all(b, p)).toEqual(before);
+    go(7, /farm goods in a crate/); expect((inCell(b, 7) as { box: Box }).box).toBe('crate'); expect(p.count('corn') + p.count('potato')).toBe(29 - CRATE); expect(all(b, p)).toEqual(before);
+    go(6, /beer in a case/); go(8, /beans in a bag/); go(9, /bedroll/); expect(b.length).toBe(4); expect(p.count('bedroll')).toBe(0); expect(all(b, p)).toEqual(before);
+    go(7, /take corn/); go(9, /take the bedroll/); go(6, /take/); go(8, /take/); expect(b.length).toBe(1); expect(all(b, p)).toEqual(before);
   });
   it('fills a bag up and then no more', () => { const bag = { box: 'bag' as const, stacks: [] as Stack[] }, ids = ['beans', 'jerky', 'candy', 'crackers', 'shirt', 'jeans', 'boots'] as const; ids.forEach((id, i) => expect(fill(bag, { id, n: 1 })).toBe(i < BAG ? 0 : 1)); expect(fill(bag, { id: 'corn', n: 2 })).toBe(2); });
   it('takes an animal in whole, gives it back, or cuts it up only when there is room for the meat', () => {
     const b: Stowed[] = [], p = new Pack(); let up: Game | null = deer; const lift = (g: Game | null) => { up = g; };
-    choices(b, 0, p, up, false, lift)[0].act(); expect(up).toBeNull(); expect(inCell(b, 5)).not.toBeNull(); expect(choices(b, 0, p, rabbit, false, lift).length).toBe(1); expect(choices(b, 0, p, deer, false, lift)).toEqual([]);
-    expect(choices(b, 1, p, null, false, lift).length).toBe(1); choices(b, 1, p, null, false, lift)[0].act(); expect(up).toEqual(deer); expect(b).toEqual([]);
+    choices(b, 0, p, up, false, lift)[0].act(); expect(up).toBeNull(); expect(inCell(b, 0)).not.toBeNull(); expect(choices(b, 0, p, rabbit, false, lift).length).toBe(1);
+    expect(choices(b, 0, p, null, false, lift).length).toBe(1); choices(b, 0, p, null, false, lift)[0].act(); expect(up).toEqual(deer); expect(b).toEqual([]);
     const full = new Pack(); for (let i = 0; i < full.places; i++) full.add({ id: 'bat', n: 1 }); expect(butcher(deer, full)).toBeNull(); expect(full.count('raw')).toBe(0);
     stow(b, { game: deer }); expect(choices(b, 0, p, null, true, lift)[0].act()).toMatch(/Raw meat x4/); expect(b).toEqual([]);
   });
   it('is pointed at from behind, and what stands there is found before the floor behind it', () => {
-    const b = firstLoad(), look = (z: number, x = 0, y = BED.floor) => cellAt(...from([0, 1.67, -3.75], [x, y, z]), 3.2, b)?.cell; expect(look(-1.02)).toBe(3); expect(look(-2.22)).toBe(5); expect(look(-1.62)).toBe(4); expect(look(-2.22, 0.45, 0.8)).toBe(8); expect(spotFor(b, { game: deer })).toBe(0); expect(cellAt(...from([0, 1.67, -9], [0, 0.6, -2]), 3.2, b)).toBeNull();
+    const b = firstLoad(), look = (z: number, x = 0, y = BED.floor) => cellAt(...from([0, 1.67, -3.75], [x, y, z]), 3.2, b)?.cell; expect(look(-1.02, -0.2)).toBe(0); expect(look(-2.22, -0.2)).toBe(0); expect(look(-2.22, 0.45, 0.66)).toBe(8); stow(b, { roll: true }, 8); expect(look(-2.22, 0.45, 0.95)).toBe(11); expect(spotFor(b, { game: deer })).toBe(0); expect(cellAt(...from([0, 1.67, -9], [0, 0.6, -2]), 3.2, b)).toBeNull();
   });
   it('comes back from a save, and an old save gets the trucks, its own load in the first', () => {
     const stacks = (v: unknown) => (Array.isArray(v) ? v : []) as Stack[], b = firstLoad(); stow(b, { roll: true }); stow(b, { game: rabbit }); expect(restow(JSON.parse(JSON.stringify(b)), stacks)).toEqual(b);
