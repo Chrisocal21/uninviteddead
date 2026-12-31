@@ -10,6 +10,7 @@ import type { Kit, Look } from './kit';
 import type { Behind } from './panes';
 import { hang, type Pic } from './pictures';
 import { along, grown, type Plot, type Side } from './plots';
+import { PORCH, SOUND, attic, fallenShingles, patchesOf, porchDown, slope, tiredOf, type PorchDown, type Tired } from './tired';
 import { TRADES, type Style, type Trade, type TradeName } from './trades';
 
 export type { Crew, Pair, V };
@@ -53,18 +54,19 @@ export function ridgeOf(q: Plot): number {
   const T = q.top - q.floor; if (q.roof === 'gable') { const p = q.sides[0].L >= q.sides[1].L ? q.sides[1].L : q.sides[0].L; return T + (q.roofPeak === undefined ? Math.min(3.4, p * 0.36) : Math.max(0.3, q.roofPeak - q.top - 0.14)); }
   return T;
 }
-/** The gutter along one edge of a roof. After the years its last stretch may hang: by its inner end, or by the outer one, never before the door. `y`: how high it is over the floor. */
+/** The gutter along one edge of a roof. After the years its last stretch may hang, on one side of the house: by its inner end, or by the outer one, never before the door. `y`: how high it is over the floor. */
 function eaves({ trim, years }: Pair, q: Plot, side: number, a: Pt, b: Pt, y: number, l: Look) {
   const s = q.sides[side], L = Math.hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / L, uz = (b.z - a.z) / L, at = (t: number): V => [a.x + ux * t - s.uz * 0.07, y, a.z + uz * t + s.ux * 0.07], run = (t0: number, t1: number) => trim.beam(at(t0), at(t1), 0.12, 0.11, l);
   const door = side === q.front ? q.door + 0.45 : null, far = door === null ? luck(a.x, a.z, 'gutter end') < 0.5 : door < L / 2, free = door === null ? L * 0.7 : (far ? L - door : door) - 1.1, part = Math.min(free, 3.2 + 2.6 * luck(a.x, a.z, 'gutter long'));
-  if (L < 3 || part < 1.8 || !loose(years, (a.x + b.x) / 2, (a.z + b.z) / 2, 'gutter')) { run(0, L); return; }
+  const pick = Math.floor(luck(q.p[0].x, q.p[0].z, 'gutter side') * 4), here = side === pick || (q.roof === 'gable' && side === (pick + 1) % 4);
+  if (!here || L < 3 || part < 1.8 || !loose(years, q.p[0].x, q.p[0].z, 'gutter')) { run(0, L); return; }
   // the stretch from `joint` to the corner came loose; what still holds it is the joint, or the bracket at the corner
   const joint = far ? L - part : part, end = far ? L : 0, hold = luck(b.x, b.z, 'gutter end') < 0.7 ? joint : end, way = Math.sign(joint + end - 2 * hold), by = Math.min(Math.asin(Math.min(0.95, Math.max(0.1, y - 0.25) / part)), 0.32 + 0.5 * luck(b.x, b.z, 'gutter far')), since = trim.points;
   run(Math.min(joint, end), Math.max(joint, end)); trim.tip(since, at(hold), [-uz, 0, ux], -way * by).tip(since, at(hold), [ux, 0, uz], 0.05); if (far) run(0, joint); else run(joint, L);
 }
 /** `plain`: a side with something standing up in front of the roof: nothing hangs over there, and no gable is drawn. `gable`: what the gables are made of, if not the walls' stuff. */
-export function roof({ shell, trim, years }: Pair, q: Plot, wall: Look, cover: Look, o: { plain?: number; trim?: Look; gutter?: Look | null; gable?: Look; vent?: boolean } = {}) {
-  const y = (h: number) => h - q.floor, T = y(q.top), edge = o.trim ?? TRIM, under_ = shaded(edge, 0.5), gutter = o.gutter === undefined ? METAL : o.gutter;
+export function roof({ shell, trim, years }: Pair, q: Plot, wall: Look, cover: Look, o: { plain?: number; trim?: Look; gutter?: Look | null; gable?: Look; vent?: boolean; /** What the winters did to it (`tired.ts`). */ tired?: Tired; groundAt?(x: number, z: number): number } = {}) {
+  const y = (h: number) => h - q.floor, T = y(q.top), edge = o.trim ?? TRIM, under_ = shaded(edge, 0.5), gutter = o.gutter === undefined ? METAL : o.gutter, tired = o.tired ?? SOUND, worn = tired !== SOUND, sunk = (s: number) => tired.sag * Math.sin(Math.PI * s) ** 1.3;
   shell.at(0, q.floor, 0); trim.at(0, q.floor, 0);
   if (q.roof === 'gable') {
     // along the longer way
@@ -73,13 +75,19 @@ export function roof({ shell, trim, years }: Pair, q: Plot, wall: Look, cover: L
     const rise = q.roofPeak === undefined ? Math.min(3.4, wide * 0.36) : Math.max(0.3, q.roofPeak - q.top - 0.14);
     const eave = T - 0.16, high = T + rise, r0 = mid(out[3], out[0]), r1 = mid(out[1], out[2]), g0 = mid(p[3], p[0]), g1 = mid(p[1], p[2]);
     const at = (v: Pt, h: number): V => [v.x, h, v.z], t = 0.14;
-    for (const [a, b, c, d] of [[out[0], out[1], r1, r0], [out[2], out[3], r0, r1]]) {
+    if (worn) [[out[0], out[1], r1, r0], [out[2], out[3], r0, r1]].forEach(([a, b, c, d], n) => {
+      const L = Math.hypot(b.x - a.x, b.z - a.z), patches = patchesOf(q, tired, n, 2, L, Math.hypot(high - eave, Math.hypot(c.x - b.x, c.z - b.z))), s = q.sides[eaveSide(n * 2)];
+      slope(shell, [at(a, eave), at(b, eave), at(c, high), at(d, high)], cover, under_, t, (k) => sunk(n ? 1 - k : k), patches, q.seed % 9973 + n);
+      if (patches.length && o.groundAt && eaveSide(n * 2) !== o.plain) fallenShingles(trim, a, b, { x: -s.uz, z: s.ux }, cover, (x, z) => o.groundAt!(x, z) - q.floor, patches.length * 3 + 2);
+    });
+    if (tired.hole) attic(shell, [p.map((v) => at(v, T - 0.04))], [[at(p[3], T - 0.1), at(p[0], T - 0.1), at(g0, high - 0.02)], [at(p[1], T - 0.1), at(p[2], T - 0.1), at(g1, high - 0.02)]]);
+    if (!worn) for (const [a, b, c, d] of [[out[0], out[1], r1, r0], [out[2], out[3], r0, r1]]) {
       const face = [at(a, eave), at(b, eave), at(c, high), at(d, high)];
       up(shell, face.map(([x, h, z]) => [x, h + t, z] as V), cover);
       const under = [...face], yy = (under[1][2] - under[0][2]) * (under[3][0] - under[0][0]) - (under[1][0] - under[0][0]) * (under[3][2] - under[0][2]);
       shell.face(yy > 0 ? under.reverse() : under, under_);
     }
-    shell.beam([r0.x, high + t, r0.z], [r1.x, high + t, r1.z], 0.26, 0.05, shaded(cover, 0.85)); // the cap along the ridge
+    for (let k = 0, n = tired.sag > 0.01 ? 8 : 1; k < n; k++) { const e = (s: number): V => [r0.x + (r1.x - r0.x) * s, high + t - sunk(s), r0.z + (r1.z - r0.z) * s]; shell.beam(e(k / n), e((k + 1) / n), 0.26, 0.05, shaded(cover, 0.85)); } // the cap along the ridge
     // boards along the eaves and up the gables
     for (const [a, b, ha, hb, side] of [[out[0], out[1], eave, eave, 0], [out[2], out[3], eave, eave, 2], [out[1], r1, eave, high, 1], [r1, out[2], high, eave, 1], [out[3], r0, eave, high, 3], [r0, out[0], high, eave, 3]] as [Pt, Pt, number, number, number][]) {
       if (eaveSide(side) === o.plain) continue; shell.beam([a.x, ha + 0.05, a.z], [b.x, hb + 0.05, b.z], 0.05, 0.22, edge);
@@ -99,14 +107,16 @@ export function roof({ shell, trim, years }: Pair, q: Plot, wall: Look, cover: L
       const rise = q.roofPeak === undefined ? Math.min(2.8, inset * 0.55) : Math.max(0.3, q.roofPeak - q.top);
       const eave = T - 0.12, high = T + rise, n = q.p.length;
       for (let i = 0; i < n; i++) {
-        const a = out[i], b = out[(i + 1) % n], c = inner[(i + 1) % n], d = inner[i];
-        up(shell, [[a.x, eave, a.z], [b.x, eave, b.z], [c.x, high, c.z], [d.x, high, d.z]], cover);
+        const a = out[i], b = out[(i + 1) % n], c = inner[(i + 1) % n], d = inner[i], w = q.sides[i];
+        const face: [V, V, V, V] = [[a.x, eave, a.z], [b.x, eave, b.z], [c.x, high, c.z], [d.x, high, d.z]], patches = worn ? patchesOf(q, tired, i, n, Math.hypot(b.x - a.x, b.z - a.z), Math.hypot(high - eave, Math.hypot(d.x + c.x - a.x - b.x, d.z + c.z - a.z - b.z) / 2)) : [];
+        if (patches.length) { slope(shell, face, cover, under_, 0.03, () => 0, patches, q.seed % 9973 + i); if (o.groundAt) fallenShingles(trim, a, b, { x: -w.uz, z: w.ux }, cover, (x, z) => o.groundAt!(x, z) - q.floor, patches.length * 3 + 2); } else up(shell, face, cover);
         shell.beam([a.x, eave - 0.02, a.z], [b.x, eave - 0.02, b.z], 0.05, 0.2, edge); if (gutter) eaves({ shell, trim, years }, q, i, a, b, eave + 0.02, gutter);
         shell.beam([a.x, eave + 0.03, a.z], [d.x, high + 0.03, d.z], 0.2, 0.05, shaded(cover, 0.85)); // caps down the hips
         const e = q.p[i], f = q.p[(i + 1) % n]; // the boards under the eaves
         const s: V[] = [[a.x, eave - 0.03, a.z], [b.x, eave - 0.03, b.z], [f.x, eave - 0.03, f.z], [e.x, eave - 0.03, e.z]];
         up(shell, s, edge); shell.face([...s].reverse(), under_);
       }
+      if (tired.hole) attic(shell, ears(q.p).map((t) => t.map((i): V => [q.p[i].x, T - 0.05, q.p[i].z])), []);
       for (const t of ears(inner)) up(shell, t.map((i) => [inner![i].x, high, inner![i].z] as V), cover);
       return high;
     }
@@ -122,13 +132,13 @@ export function roof({ shell, trim, years }: Pair, q: Plot, wall: Look, cover: L
   return T;
 }
 /** What sticks out of a roof: pipes, vents, a chimney, an old aerial. `at`: spots on it with how high it is there. */
-function onRoof(c: Pair, q: Plot, high: number, rnd: () => number, chimney: boolean) {
+function onRoof(c: Pair, q: Plot, high: number, rnd: () => number, chimney: boolean, /** How far the ridge has sunk. */ sag = 0) {
   const { shell, trim, years } = c, s = q.sides[q.front], cx = q.p.reduce((v, p) => v + p.x, 0) / q.p.length, cz = q.p.reduce((v, p) => v + p.z, 0) / q.p.length, T = q.top - q.floor, flat = q.roof === 'flat', top = flat ? T - 0.45 : high; for (const k of [shell, trim]) k.at(cx, q.floor, cz, yawOf(s));
   const long = Math.max(1, s.L / 2 - 2.2), pipe = (x: number, z: number, h: number, y: number) => trim.beam([x, y - 0.8, z], [x, y + h, z], 0.09, 0.09, METAL).box(x, y + h, z, 0.15, 0.04, 0.15, METAL);
   if (flat) { shell.box(-long * 0.4, top, -1.2, 1.3, 0.95, 1.1, TIN).box(-long * 0.4, top + 0.95, -1.2, 1.36, 0.05, 1.16, METAL); pipe(long * 0.5, -0.6, 0.6, top); pipe(long * 0.2, 1.1, 0.45, top); return; }
   const slope = 0.62; for (let i = 0; i < 2; i++) { const z = -(0.9 + rnd() * 1.1), x = (rnd() - 0.5) * long; pipe(x, z, 0.3 + rnd() * 0.2, top + z * slope * 0.95 + 0.14); }
   if (chimney) { const x = (rnd() < 0.5 ? -1 : 1) * Math.min(long, 1.6 + rnd() * 1.4), h = high + 0.7 + rnd() * 0.4; shell.box(x, T, -0.35, 0.6, h - T, 0.6, BRICK); trim.box(x, h - 0.16, -0.35, 0.7, 0.08, 0.7, BRICK).box(x, h, -0.35, 0.78, 0.09, 0.78, BASE).box(x, h + 0.09, -0.35, 0.24, 0.26, 0.24, look('brick', 1.2, 1, 0.85)); }
-  else if (rnd() < 0.4) { const x = (rnd() - 0.5) * long, since = trim.points; trim.beam([x, high - 0.1, 0], [x + 0.05, high + 1.6, 0.03], 0.035, 0.035, METAL); for (let k = 0; k < 5; k++) trim.beam([x - 0.45 + k * 0.06, high + 1.5, -0.6 + k * 0.28], [x + 0.55 - k * 0.06, high + 1.5, -0.6 + k * 0.28], 0.014, 0.014, METAL); trim.beam([x + 0.05, high + 1.5, -0.65], [x + 0.05, high + 1.5, 0.6], 0.02, 0.02, METAL);
+  else if (rnd() < 0.4) { const x = (rnd() - 0.5) * long, since = trim.points; if (sag) trim.shift(0, -sag * 0.85, 0); trim.beam([x, high - 0.1, 0], [x + 0.05, high + 1.6, 0.03], 0.035, 0.035, METAL); for (let k = 0; k < 5; k++) trim.beam([x - 0.45 + k * 0.06, high + 1.5, -0.6 + k * 0.28], [x + 0.55 - k * 0.06, high + 1.5, -0.6 + k * 0.28], 0.014, 0.014, METAL); trim.beam([x + 0.05, high + 1.5, -0.65], [x + 0.05, high + 1.5, 0.6], 0.02, 0.02, METAL);
     if (loose(years, cx, cz, 'antenna')) { const along_ = (q.front % 2 === 0) === (q.sides[0].L >= q.sides[1].L), half = Math.min(q.sides[0].L, q.sides[1].L) / 2, down = Math.PI / 2 - Math.atan((high - T) / half) - 0.4; trim.tip(since, [x, high + 0.1, 0], along_ ? [1, 0, 0] : [0, 0, 1], (luck(cx, cz, 'antenna way') < 0.5 ? 1 : -1) * down); } }
 }
 
@@ -141,7 +151,7 @@ const room = (x0: number, x1: number, y0: number, high: number, deep: number, ki
 export type Site = { groundAt(x: number, z: number): number; /** Nothing stands against this wall. */ clear(side: number): boolean; trade: TradeName | null };
 
 /** What a house is made of, by its luck. */
-function homeOf(q: Plot, rnd: () => number, other = q.kind === 'other') {
+export function homeOf(q: Plot, rnd: () => number, other = q.kind === 'other') {
   const pick = <T>(a: readonly T[]) => a[Math.floor(rnd() * a.length)];
   const fade = 0.84 + 0.16 * rnd(), wall = shaded(other ? pick([look('planks', 0.75, 0.68, 0.6), look('tin', 0.95), WALLS[0], look('cedar', 0.8), look('boards', 0.3, 0.12, 0.09)]) : pick(WALLS), fade), cover = pick(ROOFS), edge = shaded(pick(TRIMS), 0.9 + 0.1 * rnd()), paint = pick(PAINTS), hard = wall.layer === 'block' || wall.layer === 'stucco';
   const low = !other && !hard && rnd() < 0.18 ? pick([BRICK, look('stone', 0.9), look('shakes', 1)]) : null, across = rnd() < 0.4 ? 2 : 1, base = pick([BASE, look('block', 0.42, 0.42, 0.4), BASE]), shutters = !other && rnd() < 0.24 ? pick(PAINTS) : null, sash: Sash = { across, up: across > 1 && rnd() < 0.5 ? 2 : 1, slides: 'up' };
@@ -185,18 +195,25 @@ function house(c: Crew, q: Plot, { groundAt, clear }: Site) {
     if (!front && !back && open && i === (q.front + 1) % q.sides.length && L > 3) meter(c, Math.min(L - 0.5, 0.7 + rnd()), 1.15, T); if (q.roof !== 'flat' && L > 3 && open && (i + (q.sides[0].L >= q.sides[1].L ? 0 : 1)) % 2 === 0) downpipe(c, rnd() < 0.5 ? 0.24 : L - 0.24, groundAt(along(s, 0.2, 0.2).x, along(s, 0.2, 0.2).z) - q.floor, T, METAL);
     if (!front) return;
     const x = q.door, step = along(s, x, 0.6), drop = q.floor - groundAt(step.x, step.z); if (drop > 0.1) steps(c, x, other ? barn : 1.5, drop, 0, !other);
-    if (!other && L > 4) porch(c, x, L, Math.max(0, drop), cover, edge, rnd, T, garage);
+    if (!other && L > 4) porch(c, x, L, Math.max(0, drop), cover, edge, rnd, T, garage, porchDown(q, c.years, true));
   });
-  shell.top = trim.top = null; const high = roof(c, q, wall, cover, { trim: edge, gable });
-  onRoof(c, q, high, rnd, !other && rnd() < 0.6);
+  shell.top = trim.top = null; const tired = tiredOf(q, c.years, true), high = roof(c, q, wall, cover, { trim: edge, gable, tired, groundAt });
+  onRoof(c, q, high, rnd, !other && rnd() < 0.6, tired.sag);
 }
-/** A small roof over the front door: on brackets, on two posts, or all along the front. */
-function porch({ shell, trim }: Pair, x: number, L: number, drop: number, cover: Look, edge: Look, rnd: () => number, T: number, garage: { from: number; to: number } | null) {
-  const t = rnd(); if (t > 0.92) return; const least = garage && garage.from < 2 ? garage.to + 0.3 : 0.15, most = garage && garage.from > 2 ? garage.from - 0.3 : L - 0.15, wide = t < 0.3 ? 1.9 : t < 0.68 ? Math.min(3.2, most - least) : most - least, o = t < 0.3 ? 0.95 : 1.55, a = Math.max(least, Math.min(most - wide, x - wide / 2)), b = a + wide, y = 2.36, top = Math.min(T - 0.12, y + o * 0.36 + 0.1), under = shaded(edge, 0.6);
+/** A small roof over the front door: on brackets, on two posts, or all along the front. `down`: it has come down on one side. */
+function porch({ shell, trim }: Pair, x: number, L: number, drop: number, cover: Look, edge: Look, rnd: () => number, T: number, garage: { from: number; to: number } | null, down: PorchDown | null = null) {
+  const lot = rnd(), t = down ? 0.5 : lot; if (t > 0.92) return; const since = [shell.points, trim.points], least = garage && garage.from < 2 ? garage.to + 0.3 : 0.15, most = garage && garage.from > 2 ? garage.from - 0.3 : L - 0.15, wide = down ? down.b - down.a : t < 0.3 ? 1.9 : t < 0.68 ? Math.min(3.2, most - least) : most - least, o = t < 0.3 ? 0.95 : 1.55, a = down ? down.a : Math.max(least, Math.min(most - wide, x - wide / 2)), b = a + wide, y = PORCH, top = Math.min(T - 0.12, y + o * 0.36 + 0.1), under = shaded(edge, 0.6);
+  if (down) for (const k of [shell, trim]) k.shift(0, 0, 0.13);
   shell.face([[a - 0.12, y, o + 0.14], [b + 0.12, y, o + 0.14], [b + 0.12, top, 0], [a - 0.12, top, 0]], cover).face([[a - 0.12, y - 0.08, 0], [b + 0.12, y - 0.08, 0], [b + 0.12, y - 0.08, o + 0.14], [a - 0.12, y - 0.08, o + 0.14]], under);
   shell.face([[a - 0.12, y - 0.08, 0], [a - 0.12, y - 0.08, o + 0.14], [a - 0.12, y, o + 0.14], [a - 0.12, top, 0]], edge).face([[b + 0.12, y - 0.08, o + 0.14], [b + 0.12, y - 0.08, 0], [b + 0.12, top, 0], [b + 0.12, y, o + 0.14]], edge); trim.slab(a - 0.14, b + 0.14, y - 0.14, y + 0.02, o + 0.12, o + 0.16, edge).beam([a - 0.14, y + 0.02, o + 0.21], [b + 0.14, y + 0.02, o + 0.21], 0.1, 0.09, METAL);
   if (o < 1) { for (const u of [a + 0.12, b - 0.12]) trim.beam([u, y - 0.72, 0.05], [u, y - 0.1, o - 0.1], 0.08, 0.08, edge).beam([u, y - 0.8, 0.045], [u, y - 0.08, 0.045], 0.08, 0.08, edge).beam([u, y - 0.12, 0], [u, y - 0.12, o], 0.08, 0.08, edge); return; }
-  shell.box((a + b) / 2, y - 0.3, o + 0.02, wide, 0.18, 0.12, edge); const n = Math.max(1, Math.round(wide / 2.8)), foot_ = -drop - 0.3;
+  shell.box((a + b) / 2, y - 0.3, o + 0.02, wide, 0.18, 0.12, edge);
+  if (down) { // one post still holds its end; the other one broke, and lies there
+    const { held, by } = down, from = held < 0 ? a : b, end = held < 0 ? b : a; [shell, trim].forEach((k, i) => k.tip(since[i], [from, y, 0], [0, 0, 1], held * by)); const post = from - held * 0.1, stub = end + held * 0.2;
+    shell.beam([post, -drop - 0.3, o + 0.02], [post - held * 0.12, y - 0.34, o - 0.06], 0.12, 0.12, edge); shell.beam([stub, -drop - 0.3, o + 0.1], [stub + held * 0.06, -drop + 0.42, o + 0.12], 0.12, 0.12, edge); shell.beam([stub + held * 0.3, -drop + 0.07, o + 0.55], [stub + held * 1.9, -drop + 0.09, o + 0.95], 0.12, 0.12, edge);
+    for (const k of [shell, trim]) k.shift(0, 0, -0.13); trim.slab(a, b, y - 0.1, y + 0.05, 0, 0.02, look('planks', 0.45, 0.37, 0.3)).slab(a + 0.1, b - 0.1, top - 0.22, top, 0, 0.014, look('planks', 0.5, 0.42, 0.34)); return;
+  }
+  const n = Math.max(1, Math.round(wide / 2.8)), foot_ = -drop - 0.3;
   for (let i = 0; i <= n; i++) { const u = a + 0.08 + ((wide - 0.16) * i) / n; if (Math.abs(u - x) < 0.7) continue; shell.box(u, foot_, o + 0.02, 0.12, y - 0.3 - foot_, 0.12, edge); trim.box(u, foot_, o + 0.02, 0.2, 0.42 + drop * 0.2, 0.2, edge).box(u, y - 0.4, o + 0.02, 0.18, 0.1, 0.18, edge); }
 }
 
@@ -339,7 +356,7 @@ export function outsideOf(c: Crew, s: Inside, q: Plot, { groundAt, clear, trade 
       if (!hard) { for (const a of [0, L - 0.12]) shell.slab(a, a + 0.12, -0.12, T, 0, 0.035, edge); trim.slab(0, L, T - 0.2, T, 0, 0.03, edge); } if (i === 1 && clear((q.front + 1) % n)) meter(c, Math.min(L - 0.5, 0.8), 1.15, T); if (q.roof !== 'flat' && (i + q.front + (q.sides[0].L >= q.sides[1].L ? 0 : 1)) % 2 === 0) downpipe(c, L - 0.24, groundAt(along(w.side, L, 0.2).x, along(w.side, L, 0.2).z) - s.floor, T, METAL);
       if (i === 0 && w.doors[0]) { const h = w.doors[0], x = (h.from + h.to) / 2, p = along(w.side, x, 1.5); porch(c, x, L, Math.max(0, s.floor - groundAt(p.x, p.z)), cover, edge, rnd, first, null); }
     });
-    shell.top = trim.top = null; onRoof(c, own, roof(c, own, wall, cover, { trim: edge, gable }), rnd, rnd() < 0.7); return;
+    shell.top = trim.top = null; const tired = tiredOf(q, c.years, false); onRoof(c, own, roof(c, own, wall, cover, { trim: edge, gable, tired, groundAt }), rnd, rnd() < 0.7, tired.sag); return;
   }
   const { dress: d, style } = dressOf(trade, q.seed), side = sideOf(d.wall), metal = s.plan === 'workshop', hidden = q.roof === 'flat' || q.sides[q.front].L < 14, wide = hidden && !metal, edge = metal ? look('seam', 0.32, 0.14, 0.1) : d.stone, skin = metal ? look('tin', 1) : side, win: WindowLook = { deep: 0.1, lining: shaded(skin, 0.85), sill: BASE, frame: METAL, sash: { across: 2, up: 1, slides: null }, round: metal ? 'none' : 'stone', trim: BASE };
   s.outer.forEach((w, i) => {
