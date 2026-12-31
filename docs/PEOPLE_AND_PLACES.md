@@ -88,4 +88,17 @@
 - What keeps it from becoming work: a job never fills a house up again, and nobody ever needs one to get on ([BEST_SURVIVOR_GAME.md](BEST_SURVIVOR_GAME.md), part 3).
 - **What is missing today:** only the truck can be driven (checked Dec 31). The other cars stand there. So first one more car has to drive, or the truck has to tow.
 - **Basket: March 2027** for the first supply runs, with the trader on the barge. **May 2027** for the car guy and his three jobs, with the roads and the junkyard. **2028:** the traders of the other towns.
-- Not settled: whether the car guy lives in the auto shop in Concrete or is the man in the garage in Rockport.
+- **The car guy does not live in Concrete (Chris, 11:32 AM).** "That gets rid of the whole get the car yourself type deal. You have to pull it off the rack, you have to find the parts." With him there, it would be "like you're stealing that car from that dude". So he is the man in the garage in Rockport.
+- **Concrete has two living people at the most (Chris, 11:32 AM).** It is where you start, and it has to feel abandoned. Who they are is story and not in this repo.
+
+### The auto shop in Concrete stays empty
+
+**Chris:** "This car place needs to feel abandoned. Picked over, but also things that potentially need to be fixed. They go in, set up the generator to pull down the car. In that process they're fighting off zombies, because it's loud and it's causing zombies to hear it and to come over."
+
+1. You find the truck up on the lift, and you cannot get it down.
+2. You need the generator, propane for it, and the parts the truck is missing. All of that is somewhere else in town.
+3. You start the generator. **Now it is loud, and they come.** The lift goes down slowly, and you hold the shop until it is down. The big doors and windows can be boarded up before: whoever gets ready has it easier.
+4. The big door rolls up, and you drive out through whoever is still standing there.
+
+- That is the first big moment of the game, and you decide when it happens.
+- Half built on `wip/truck-find`: the truck on the lift, power, lowering it, the big door. Missing: that the noise brings them, and that you hold the shop.
