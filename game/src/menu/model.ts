@@ -10,7 +10,7 @@ const HALF = BUILT / 2, NEAR = REGION.near;
 /** Further away than this the town in small is not drawn (m). */
 const TOWN_SEEN = 24000;
 /** How little shows through where you have not been, 0 to 1. */
-const DARK = 0.93;
+const DARK = 0.88;
 /** From `a` to `b` in even steps of about `step`, without the last. */
 const run = (a: number, b: number, step: number) => { const n = Math.max(1, Math.round((b - a) / step)); return Array.from({ length: n }, (_, i) => a + ((b - a) * i) / n); };
 const smooth = (a: number, b: number, v: number) => { const k = Math.min(1, Math.max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
@@ -65,7 +65,7 @@ export async function createMapModel(renderer: WebGPURenderer, town: Scene, grou
   // where you have not been: dark smoke over the land. You can just make out that there are mountains
   const open_ = new DataTexture(new Uint8Array(FOG.across * FOG.down), FOG.across, FOG.down, RedFormat, UnsignedByteType); open_.minFilter = open_.magFilter = LinearFilter; open_.needsUpdate = true;
   { const p = positionWorld.xz, at = p.sub(vec2(FOG.x, FOG.z)).div(vec2(FOG.across * FOG.step, FOG.down * FOG.step)), k = texture(open_, at).r, puffs = mx_noise_float(p.div(170)), banks = mx_noise_float(p.div(1500));
-    town.fog = null; town.fogNode = fog(mix(color('#0f171b'), color('#25323a'), puffs.mul(0.22).add(banks.mul(0.4)).add(0.42).clamp(0, 1)), smoothstep(0.75, 0.2, k.add(puffs.mul(k).mul(k.oneMinus()).mul(1.4))).mul(DARK)); }
+    town.fog = null; town.fogNode = fog(mix(color('#1b1b19'), color('#4a4943'), puffs.mul(0.3).add(banks.mul(0.55)).add(0.4).clamp(0, 1)), smoothstep(0.75, 0.2, k.add(puffs.mul(k).mul(k.oneMinus()).mul(1.4))).mul(DARK)); }
   for (const o of town.children) { const s = (o as unknown as { shadow?: { autoUpdate: boolean; needsUpdate: boolean } }).shadow; if (s) { s.autoUpdate = false; s.needsUpdate = true; } }
 
   const camera = new PerspectiveCamera(35, 1, 1, 1e6), look = new Vector3(), v3 = new Vector3(); let up = 1;
