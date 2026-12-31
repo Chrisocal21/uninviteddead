@@ -6,50 +6,51 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 31, 2026, 12:05 AM
+**Last update:** Dec 31, 2026, 8:17 AM
 
-- **Step:** Two players: the same world for both
-- **Doing:** Getting ready for the new cooking: up to four pieces on one fire, the camp pot and the prep table, the same for both
-- **Next:** Put that on main once the new cooking is there
-- **The live game:** Two players share the whole world: the dead, animals, doors, boards, drawers, trees, what you build, fires and the trucks, and can help each other up
-- **Stuck or broken:** Nothing known to be broken. Left out for now: standing in the truck's bed while the other one drives, shooting out of it, and a crash that hurts both
-- **Waiting on Chris:** How helping each other up feels: 45 seconds on the ground, 4 to lift, from two meters away
+- **Step:** 2: Look for problems
+- **Doing:** Playing the first day from the start like a new player, without shortcuts, and writing down what is broken or unclear
+- **Next:** The same with two windows, then saving when you close the game
+- **The live game:** As it was last night. Nothing of today is on it: it waits for Chris's yes
+- **Stuck or broken:** Nothing
+- **Waiting on Chris:** A yes or no at lunch, with pictures
 
 ## Newest pictures
 
 All of them, with captions: [docs/pictures](pictures/README.md).
 
+![One hand on the gun while you cook. As soon as one of the dead is in sight, the second hand comes to it, and the shot goes where the dot is.](pictures/2026-12-31/0814-gun-and-cooking.jpg)
+
+*8:14 AM, step 1: Last night put together: One hand on the gun while you cook. As soon as one of the dead is in sight, the second hand comes to it, and the shot goes where the dot is.*
+
+![Three deer and a boar in the truck, two layers. A fifth does not fit. You open the tailgate with a deer on your shoulder and lay it on top.](pictures/2026-12-31/0814-deer-pile.jpg)
+
+*8:14 AM, step 1: Last night put together: Three deer and a boar in the truck, two layers. A fifth does not fit. You open the tailgate with a deer on your shoulder and lay it on top.*
+
 ![Left: what Nora sees, Wes behind the wheel of a parked pickup. Right: what Wes sees. Before tonight he was drawn standing next to it.](pictures/2026-12-31/0004-in-a-parked-car.jpg)
 
 *12:04 AM, step Two players: Left: what Nora sees, Wes behind the wheel of a parked pickup. Right: what Wes sees. Before tonight he was drawn standing next to it.*
-
-![Left: what Nora sees, Wes with a deer in his arms. Right: what Wes sees at the same moment. The animals are the same for both now, and so is who shot one and who carries it.](pictures/2026-12-30/2251-carried-deer.jpg)
-
-*10:51 PM, step Two players: Left: what Nora sees, Wes with a deer in his arms. Right: what Wes sees at the same moment. The animals are the same for both now, and so is who shot one and who carries it.*
-
-![Two copies of the game side by side. The deer in front of Wes is the one Nora sees behind him.](pictures/2026-12-30/2240-same-deer.jpg)
-
-*10:40 PM, step Two players: Two copies of the game side by side. The deer in front of Wes is the one Nora sees behind him.*
 
 ## Today's steps
 
 | Step | What | State |
 |---|---|---|
-| 1 | Make it safe, and measure | done |
-| 2 | Speed | done |
-| 3 | Weapon parts | done |
-| 4 | Roads | done |
-| 5 | Cooking with real recipes | done |
-| 6 | The menus: rounder and more modern | done |
-| 7 | Play the loop, and fix what is wrong | done `[claude]`: every line of the list played, the faults that got in the way are fixed |
-| 8 | Hand it over | done |
+| 1 | Put last night together, and test it | done, on the branch |
+| 2 | Look for problems, and named starts | now |
+| 3 | Your game is kept when you close it | waiting |
+| 4 | Concrete stops feeling empty | waiting |
+| 5 | The sawed-off is found, not given | waiting |
+| 6 | Boards get weak | waiting |
+| 7 | Polish, worst first | waiting |
+| 8 | The first trader | waiting |
 
-What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
+What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day/dec-31`, nothing on `main` yet.
 
 ## What happened, newest first
 
 **Dec 31, 2026**
 
+- **8:17 AM** **Step 1: everything from last night runs together** on the branch `day/dec-31`: cooking, the two tables, the lock on the build menu, the gun and the hands, the deer pile, the menu keys, and the cooking for two. Types, build and all 1,381 tests pass. Played: cooking with the gun in hand and shooting in between, skinning a rabbit at a table and at a fire, four animals in the truck, and a save made in the live version, which opens with everything in its place.
 - **12:05 AM** Two players: whoever sits in a parked car is really drawn in it. Looked at and measured in all eleven kinds of cars, and nobody sticks out of a roof or a door. Also played helping each other up at three distances: 45 seconds are enough for a friend within about 250 meters.
 
 **Dec 30, 2026**

@@ -8,6 +8,20 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 31, 2026
 
+### Cooking, and then somebody comes
+
+![One hand on the gun while you cook. As soon as one of the dead is in sight, the second hand comes to it, and the shot goes where the dot is.](2026-12-31/0814-gun-and-cooking.jpg)
+
+One hand on the gun while you cook. As soon as one of the dead is in sight, the second hand comes to it, and the shot goes where the dot is.  
+*8:14 AM, step 1: Last night put together. File: `docs/pictures/2026-12-31/0814-gun-and-cooking.jpg`*
+
+### The deer pile
+
+![Three deer and a boar in the truck, two layers. A fifth does not fit. You open the tailgate with a deer on your shoulder and lay it on top.](2026-12-31/0814-deer-pile.jpg)
+
+Three deer and a boar in the truck, two layers. A fifth does not fit. You open the tailgate with a deer on your shoulder and lay it on top.  
+*8:14 AM, step 1: Last night put together, Show off. File: `docs/pictures/2026-12-31/0814-deer-pile.jpg`*
+
 ### In a parked car
 
 ![Left: what Nora sees, Wes behind the wheel of a parked pickup. Right: what Wes sees. Before tonight he was drawn standing next to it.](2026-12-31/0004-in-a-parked-car.jpg)
