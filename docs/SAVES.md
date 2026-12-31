@@ -30,6 +30,7 @@ And: the game does not stay in the browser forever. It becomes an app, and later
 
 ## Rules
 
+- **Time stands still when nobody is playing** (Chris, 1:47 PM). You come back to the same minute, the same place and the same weather, after an hour or after a year.
 - A save from the past always loads. One from a newer version says: "Update the game first."
 - A file from somebody else is read as data and checked, number by number. A broken one says so and changes nothing.
 - No names from the computer, no room code and no address in the file.

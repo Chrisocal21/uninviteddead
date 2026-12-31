@@ -36,7 +36,11 @@ For comparison, real towns: in Pripyat the lawns between the houses [turned into
 3. **The flooded streets are an alder wood.** Fresh mud is the best bed there is. They all sprouted in the same spring, eight years ago, so **they are all the same height, about 40 feet.** Whoever knows trees can read the year of the flood from them.
 4. **Blackberries are taller than you,** up to 15 feet where they have something to climb, and in October they still have leaves.
 5. **A hole in the roof decides what the room below looks like** ([WHAT_BREAKS.md](WHAT_BREAKS.md), 1). An old hole: plants on the floor, no furniture left. A new one: wet, dark, everything still there.
-6. **Same minute on every plugged-in clock.** One number for the whole town. Cheap, and people will talk about it. Which minute it is: Chris.
+6. **Every plugged-in clock stopped at 4:20** (Chris, 1:46 PM). One number for the whole town. The power went before dawn, while everybody slept.
+   - **Only clocks with hands and a cord:** kitchen, classroom, barber, old alarm clocks. The hands stay where they were.
+   - Anything digital is simply dark: stove, microwave, clock radio (Chris noticed that).
+   - Clocks with a battery ran on until theirs was empty, so each shows another time.
+   - Nobody says a word about it.
 7. Trees: Chris sees both versions before they go live, as always.
 
 **Order:** 4, 6 and the layers go in with what is being built anyway. 1 to 3 come right after the three lanes, with the tree tops from the laser scan, or the same trees get planted twice.

@@ -34,12 +34,11 @@ So **yes to the snow, the road and the earthquake,** and this is how they work:
 - Nobody has to be near it for that: it is worked out when you come back, from the hours that have passed.
 - Somebody who stays at home, for example your companion, keeps it up without the box (suggested by Claude).
 
-**Open: which days?** Chris said real ones: 100 days in the box, 100 days on the calendar, whether you play or not. Claude's advice: **the clock only runs while somebody is playing in that world.** A day in the game is 24 minutes, so 100 days are 40 hours of playing.
+**Which days (decided, Chris, 1:47 PM):** "I don't want it set up like a server. The time keeps going when you're playing the game. But when you're offline, the time stops. You log on straight where you were, same time as last time."
 
-- A save is one moment. When you load it, the fire still burns and the food is as fresh as it was. If only the house got older meanwhile, that would not fit.
-- Somebody who has no time for half a year comes back to a ruin and does not come back a second time. On Conan's own servers a base [falls apart after one to two weeks](https://www.pcgamer.com/games/mmo/dune-awakening-base-decay), because many strangers share one map there. We do not have that problem.
-- A save file that lay in somebody's mail for a month would lose a month.
-- Whoever wants it anyway can turn it on: "The world goes on without you".
+- So the box counts days in the game. A day is 24 minutes, so 100 days are about 40 hours of playing. The box shows the days.
+- It holds for everything: house, garden, food, fire, weather, wounds. Nothing gets older while nobody plays in that world. There is no switch for the other way.
+- A world two people share runs while at least one of them is in it.
 
 ## What the tests and guides say, and what we make of it
 
