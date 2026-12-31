@@ -1,4 +1,4 @@
-/** The gun in your hands: the pistol and the two shotguns, the hands and sleeves, and how they move. From Zombie Siege (`src/render/viewmodel.ts`). */
+/** The gun in your hands: the pistol, the two shotguns and the rifle, the hands and sleeves, and how they move. From Zombie Siege (`src/render/viewmodel.ts`). */
 import * as THREE from 'three/webgpu';
 import { HAND_FIST, HAND_FLAT, HAND_LOOSE, HAND_PINCH, LEFT_HAND_MODEL, RIGHT_HAND_MODEL, fitted, loadHand, mirrored, type HandPose } from './hand';
 import { PISTOL, PISTOL_INDEX, PUMP_HOLDS, PUMP_INDEX, SHOTGUN, SHOTGUN_INDEX } from './holds';
@@ -15,7 +15,7 @@ import { bladeProp, lightProp, phoneProp, propOf, type Prop } from './props';
 import { FORE, UPPER, createArm } from './arm';
 import { gloveTexture, sleeveTexture } from './paint';
 import type { Blade } from './blades';
-import { isGun, pumped, twoHands, type GunId, type HeldId, type MeleeId } from './rules';
+import { bolted, isGun, pumped, twoHands, type GunId, type HeldId, type MeleeId } from './rules';
 import { GUARDED, GUARDED_KNIFE, Swings, kickAt, shoveAt, swingAt } from './swing';
 import { RUN_STEP } from '../player/feel';
 import type { PlayerState } from '../player/state';
@@ -23,6 +23,7 @@ import type { GunModels } from './guns';
 import { SLIDE_TRAVEL, createPistol } from './pistol';
 import { piece } from './guns';
 import { createPump } from './pump';
+import { BOLT_GRIP, createRifle } from './rifle';
 import { createShotgun } from './shotgun';
 
 // Everything here is in metres. The gun points down -z, +x is right, +y is up.
@@ -38,17 +39,17 @@ const REST_PITCH = 0.01;
  * Aimed, the sights sit dead on the middle of the view, worked out from one number for each gun: how high its sight line runs over its
  * own origin (m, true size). `line` in the viewmodel holds them, so a part that brings its own sights changes that and nothing else.
  */
-export const SIGHT_LINE: Record<GunId, number> = { pistol: 0.0654, shotgun: 0.0622, pump: 0.0676 };
+export const SIGHT_LINE: Record<GunId, number> = { pistol: 0.0654, shotgun: 0.0622, pump: 0.0676, rifle: 0.0658 };
 /** How far out the front sight is, and how far the muzzle tips up under the line, so you look along the top of it (m, radians). A part's own sight looks straight along the barrel. */
-const FRONT: Record<GunId, number> = { pistol: 0.12, shotgun: 0.296, pump: 0.5405 }, TIP: Record<GunId, number> = { pistol: 0, shotgun: 0.07, pump: 0.045 };
+const FRONT: Record<GunId, number> = { pistol: 0.12, shotgun: 0.296, pump: 0.5405, rifle: 0.608 }, TIP: Record<GunId, number> = { pistol: 0, shotgun: 0.07, pump: 0.045, rifle: 0 };
 /** How far in front of your eye each gun's origin is when aimed (m). */
-const AIM_OUT: Record<GunId, number> = { pistol: 0.285, shotgun: 0.4, pump: 0.33 };
+const AIM_OUT: Record<GunId, number> = { pistol: 0.285, shotgun: 0.4, pump: 0.33, rifle: 0.31 };
 /** Where each gun is carried. */
-const REST_AT: Record<GunId, THREE.Vector3> = { pistol: REST_POSITION, shotgun: new THREE.Vector3(0.155, -0.165, -0.37), pump: new THREE.Vector3(0.16, -0.185, -0.39) };
+const REST_AT: Record<GunId, THREE.Vector3> = { pistol: REST_POSITION, shotgun: new THREE.Vector3(0.155, -0.165, -0.37), pump: new THREE.Vector3(0.16, -0.185, -0.39), rifle: new THREE.Vector3(0.155, -0.178, -0.4) };
 /** Further out in front of you while you load it, bandage an arm or look it over: right, up, back and how far it turns in. */
-const OUT = { pistol: [-0.03, 0.01, -0.04, 0.06], shotgun: [-0.05, 0.015, -0.07, 0.18], pump: [-0.07, 0.03, -0.16, 0.14] };
-/** How each gun is turned while you load it: pitch, yaw and roll. The broken shotgun shows its open end to the hand with the shells; the pump is turned over to show the opening under it. */
-const LOADING = { pistol: [0.3, 0, -0.5], shotgun: [0.22, -0.3, 0.22], pump: [0.3, -0.12, -0.85] };
+const OUT = { pistol: [-0.03, 0.01, -0.04, 0.06], shotgun: [-0.05, 0.015, -0.07, 0.18], pump: [-0.07, 0.03, -0.16, 0.14], rifle: [-0.05, 0.005, -0.12, 0.16] };
+/** How each gun is turned while you load it: pitch, yaw and roll. The broken shotgun shows its open end to the hand with the shells; the pump is turned over to show the opening under it; the rifle is filled from above. */
+const LOADING = { pistol: [0.3, 0, -0.5], shotgun: [0.22, -0.3, 0.22], pump: [0.3, -0.12, -0.85], rifle: [0.1, 0.02, 0.22] };
 /** The hatchet leans in over the crosshair: pitch, yaw and roll; and how far from there it swings (m). */
 const HATCHET_TURN = [-0.35, 0.4, 0.15], HATCHET_OUT = [0.08, -0.03];
 /** Where the knives and the hatchet are carried. */
@@ -185,9 +186,10 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
   const shotgun = createShotgun(models.shotgun);
   root.add(shotgun.root);
   const pumpGun = createPump(models.pump, piece(models.shotgun, 'shell')); root.add(pumpGun.root);
-  const guns = { pistol: fuse(pistol), shotgun: fuse(shotgun.root), pump: fuse(pumpGun.root), hunting: blades.hunting.careful!.object.clone(), stone: blades.stone.careful!.object.clone(), hatchet: blades.hatchet.object.clone() };
+  const rifle = createRifle(models.rifle); root.add(rifle.root);
+  const guns = { pistol: fuse(pistol), shotgun: fuse(shotgun.root), pump: fuse(pumpGun.root), rifle: fuse(rifle.root), hunting: blades.hunting.careful!.object.clone(), stone: blades.stone.careful!.object.clone(), hatchet: blades.hatchet.object.clone() };
   for (const { object, careful } of Object.values(blades)) for (const o of [object, careful?.object]) if (o) { o.visible = false; root.add(o); }
-  const both_ = (b: Blade) => (b.careful ? [b.object, b.careful.object] : [b.object]), dresser = createDresser({ pistol: [pistol], shotgun: [shotgun.root], pump: [pumpGun.root], hunting: both_(blades.hunting), stone: both_(blades.stone), hatchet: both_(blades.hatchet) }); viewScene.add(dresser.warm); // parts
+  const both_ = (b: Blade) => (b.careful ? [b.object, b.careful.object] : [b.object]), dresser = createDresser({ pistol: [pistol], shotgun: [shotgun.root], pump: [pumpGun.root], rifle: [rifle.root], hunting: both_(blades.hunting), stone: both_(blades.stone), hatchet: both_(blades.hatchet) }); viewScene.add(dresser.warm); // parts
   const p9 = nine.sockets, twin = shotgun.sockets, holds = {
     pistol: fitted(PISTOL.right, p9.gun), pistolAlong: fitted(PISTOL.right, p9.gun, PISTOL_INDEX.along), pistolPulled: fitted(PISTOL.right, p9.gun, PISTOL_INDEX.pulled),
     support: fitted(PISTOL.left, p9.gun), carry: fitted(PISTOL.carry, p9.magazine), push: fitted(PISTOL.push, p9.magazine), rack: fitted(PISTOL.rack, p9.slide),
@@ -196,6 +198,9 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
     forend: fitted(SHOTGUN.left, twin.barrels), shells: twin.shells.map((s) => fitted(SHOTGUN.shell, s)),
     pump: fitted(PUMP_HOLDS.right, pumpGun.sockets.gun), pumpAlong: fitted(PUMP_HOLDS.right, pumpGun.sockets.gun, PUMP_INDEX.along), pumpPulled: fitted(PUMP_HOLDS.right, pumpGun.sockets.gun, PUMP_INDEX.pulled),
     slides: fitted(PUMP_HOLDS.left, pumpGun.sockets.forend), pumpShell: fitted(PUMP_HOLDS.shell, pumpGun.sockets.shell),
+    // the rifle's stock is as thick as the pump's wood where the hands go
+    rifle: fitted(PUMP_HOLDS.right, rifle.sockets.gun), rifleAlong: fitted(PUMP_HOLDS.right, rifle.sockets.gun, PUMP_INDEX.along), riflePulled: fitted(PUMP_HOLDS.right, rifle.sockets.gun, PUMP_INDEX.pulled),
+    under: fitted(PUMP_HOLDS.left, rifle.sockets.gun), round: fitted(SHOTGUN.shell, rifle.sockets.round), bolt: { grip: BOLT_GRIP, socket: rifle.sockets.bolt },
   };
   const rootInverse = new THREE.Matrix4();
 
@@ -297,21 +302,21 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
     ready: Promise.all([rightHand.ready, supportHand.ready]).then(() => {}),
     update(held, wall, camera, frameSeconds) {
       viewScene.position.copy(camera.position); viewScene.quaternion.copy(camera.quaternion);
-      const shotgunHeld = held.gun === 'shotgun', pumpHeld = held.gun === 'pump', long = twoHands(held.gun), mine_: GunId = isGun(held.gun) ? held.gun : 'pistol', blade = isGun(held.gun) ? null : held.gun, cutting = held.use?.what === 'cut', knife = blade !== null && blade !== 'hatchet' && !cutting;
+      const shotgunHeld = held.gun === 'shotgun', pumpHeld = held.gun === 'pump', rifleHeld = held.gun === 'rifle', /** Loaded one at a time, and carried across you at a run. */ onebyone = pumpHeld || rifleHeld, long = twoHands(held.gun), mine_: GunId = isGun(held.gun) ? held.gun : 'pistol', blade = isGun(held.gun) ? null : held.gun, cutting = held.use?.what === 'cut', knife = blade !== null && blade !== 'hatchet' && !cutting;
       if (held.gun !== heldGun) {
         heldGun = held.gun; swapDip = 1;
-        (shotgunHeld ? shotgun : pumpHeld ? pumpGun : nine).muzzle.add(muzzle);
+        (shotgunHeld ? shotgun : pumpHeld ? pumpGun : rifleHeld ? rifle : nine).muzzle.add(muzzle);
       }
       const worn = dresser.wear(held.gun, held.parts); muzzle.position.z = -worn.out; if (isGun(held.gun)) line[held.gun] = worn.line ?? SIGHT_LINE[held.gun]; // parts: a muffler is longer, and the flash and the smoke start there; a dot sight brings its own sight line
       swapDip *= Math.exp(-frameSeconds * 8);
       time += frameSeconds;
       if (held.shots !== seenShots) {
         seenShots = held.shots;
-        recoilVelocity += shotgunHeld ? 6 : pumpHeld ? 5.2 : 2.2;
+        recoilVelocity += shotgunHeld ? 6 : pumpHeld ? 5.2 : rifleHeld ? 5.6 : 2.2;
         slideKick = triggerPull = 1; sinceShot = 0;
         flashLeft = FLASH_SECONDS;
         flashMaterial.rotation = Math.random() * Math.PI * 2;
-        flash.scale.setScalar(FLASH_SIZE * (shotgunHeld ? 1.6 : pumpHeld ? 1.35 : 1) * (0.8 + Math.random() * 0.5));
+        flash.scale.setScalar(FLASH_SIZE * (shotgunHeld ? 1.6 : pumpHeld ? 1.35 : rifleHeld ? 1.2 : 1) * (0.8 + Math.random() * 0.5));
         flash.scale.multiplyScalar(Math.sqrt(worn.flash)); // parts
       }
       // Integrate a damped spring in short steps so 30 Hz and 144 Hz settle alike.
@@ -369,7 +374,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
 
       // Reload: the empty magazine falls away, the left hand brings up a fresh one and seats it
       // with a push, then lets go, and the slide is released if the gun was empty.
-      const reloading = held.reload !== null, progress = held.reload ?? 0; feeding = toward(feeding, pumpHeld && reloading ? 1 : 0, reloading ? 9 : 11); const tilt = pumpHeld ? feeding : Math.sin(progress * Math.PI), racked = pumpHeld && held.rack !== undefined ? pumped(held.rack) : 0; // a pump stays turned over from the first shell to the last
+      const reloading = held.reload !== null, progress = held.reload ?? 0; feeding = toward(feeding, onebyone && reloading ? 1 : 0, reloading ? (rifleHeld ? 6 : 9) : rifleHeld ? 8 : 11); const tilt = onebyone ? feeding : Math.sin(progress * Math.PI), racked = held.rack === undefined ? 0 : pumpHeld ? pumped(held.rack) : rifleHeld ? bolted(held.rack).back : 0, atBolt = rifleHeld && held.rack !== undefined ? bolted(held.rack).hand : 0; // a pump stays turned over from the first shell to the last
       const stage = (from: number, to: number) => smooth(clamp((progress - from) / (to - from), 0, 1));
 
       if (reloading && !wasReloading && long) reloadWasEmpty = false;
@@ -390,7 +395,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
       }
 
       // The gun jolts up a little as the magazine is pushed home.
-      const seat = pumpHeld ? (reloading ? stage(0.82, 0.92) * (1 - stage(0.92, 1)) * 0.6 : 0) : stage(0.64, 0.68) * (1 - stage(0.68, 0.74));
+      const seat = onebyone ? (reloading ? stage(0.82, 0.92) * (1 - stage(0.92, 1)) * 0.6 : 0) : stage(0.64, 0.68) * (1 - stage(0.68, 0.74));
 
       // An empty gun keeps the slide locked back until the reload is nearly done.
       const slideLocked = !blade && held.ammo === 0 && !(reloading && progress > 0.82);
@@ -403,7 +408,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
       const loose = 1 - aim * 0.8;
       basePosition.copy(blade ? BLADE_POSITION[blade] : REST_AT[mine_]).lerp(aimAt_(mine_), aim);
       // a narrower view brings everything closer: hold the gun further out by as much
-      const loading = pumpHeld ? feeding : reloading ? smooth(clamp(progress * 6, 0, 1)) * smooth(clamp((1 - progress) * 6, 0, 1)) : 0, out_ = blade ? 0 : Math.max(loading, mending, look) * (1 - aim), place = OUT[mine_], load = LOADING[mine_];
+      const loading = onebyone ? feeding : reloading ? smooth(clamp(progress * 6, 0, 1)) * smooth(clamp((1 - progress) * 6, 0, 1)) : 0, out_ = blade ? 0 : Math.max(loading, mending, look) * (1 - aim), place = OUT[mine_], load = LOADING[mine_];
       if (out_) basePosition.x += place[0] * out_, basePosition.y += place[1] * out_, basePosition.z += place[2] * out_;
       if (blade === 'hatchet') basePosition.x += HATCHET_OUT[0] * (1 - swinging), basePosition.y += HATCHET_OUT[1] * (1 - swinging);
       const leans = blade === 'hatchet' ? (1 - swinging) * (1 - 0.6 * sprint) : 0, cant = (0.07 * held.crouched - 0.05 * strafe) * loose * (1 - sprint);
@@ -411,17 +416,17 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
 
       // at a run the arms swing from the hip, one up as the other goes back, so you see one hand at a time; a long gun swings less
       const saw = carving * Math.sin(k * 34), turned_ = knife ? 1 - 0.65 * sprint : 0;
-      const pump = Math.sin(stepped), dash = pumpHeld ? 0 : sprint, across = pumpHeld ? sprint : 0 /* the pump goes across your chest, in both hands */, fore = ((1 - pump) / 2) ** 1.6, back = 1 - fore, other = ((1 + pump) / 2) ** 1.6, heft = long ? 0.6 : 1, low = rest * (1 - look), wound = Math.max(mending, pill * 0.6);
+      const pump = Math.sin(stepped), dash = onebyone ? 0 : sprint, across = onebyone ? sprint : 0 /* a pump or a rifle goes across your chest, in both hands */, fore = ((1 - pump) / 2) ** 1.6, back = 1 - fore, other = ((1 + pump) / 2) ** 1.6, heft = long ? 0.6 : 1, low = rest * (1 - look), wound = Math.max(mending, pill * 0.6);
       root.position.set(
         basePosition.x + bobX * loose - strafe * 0.008 * loose - tilt * 0.03 - across * (0.06 - 0.022 * pump) + tucked * 0.02 + hx + dash * (0.05 + back * 0.1) + searching * 0.1 - mending * 0.1 + pill * 0.05 - look * (knife ? 0.04 : 0.07) + swapDip * 0.08 - carving * 0.01 + saw * 0.03,
         basePosition.y + mending * 0.16 + searching * 0.03 + (bobY + breathing) * loose - landing + tilt * 0.03 + seat * 0.012 - tucked * 0.05 - hung * 0.45 - crawl * 0.03 - swapDip * 0.3 - rise + hy
-          - dash * ((knife ? -0.06 : blade ? 0.1 : 0.05) + back * (knife ? 0.3 : 0.36) * heft) - searching * 0.12 - mending * 0.045 - pill * 0.12 - low * (knife ? 0.025 : 0.05) + look * (knife ? 0.09 : 0.03) + jumped * 0.02 - carving * 0.035,
+          - dash * ((knife ? -0.06 : blade ? 0.1 : 0.05) + back * (knife ? 0.3 : 0.36) * heft) - searching * 0.12 - mending * 0.045 - pill * 0.12 - low * (knife ? 0.025 : 0.05) + look * (knife ? 0.09 : 0.03) + jumped * 0.02 - carving * 0.035 - atBolt * 0.035 * aim /* down out of your eye while you work the bolt */,
         basePosition.z + racked * 0.014 + across * 0.05 + recoil * 0.25 * (1 - aim * 0.5) + tucked * 0.2 + hz + dash * (0.05 + back * 0.24 * heft) + mending * 0.02 + look * 0.03 - carving * 0.07 - saw * 0.012,
       );
       root.rotation.set(
         REST_PITCH + (tipOf(mine_) - REST_PITCH) * aim + racked * 0.035 * loose + across * (0.16 + 0.03 * Math.cos(stepped * 2)) + swayPitch * loose + recoil * 0.75 * (1 - aim * 0.6) + tilt * load[0] + tucked * 0.55 - hung * 0.6 + hPitch + dash * ((blade ? -0.1 : 0.42) - back * 0.95 * heft) - searching * 0.5 - wound * 0.1 - low * (knife ? 0.12 : 0.38) + look * (knife ? 0.4 : 0.32) + jumped * 0.1 - swapDip * 0.9 + KNIFE_TURN[0] * turned_ + HATCHET_TURN[0] * leans - carving * 0.15,
         ((long ? SHOTGUN_YAW : REST_YAW) + (blade ? 0.06 : place[3] * out_)) * (1 - aim) + tilt * load[1] + across * (0.72 + 0.05 * pump) + swayYaw * loose + tucked * 0.25 + hYaw + dash * (0.1 + fore * 0.3) + mending * 0.95 + low * 0.22 + look * (knife ? -0.2 : 0.95) - searching * 0.25 + KNIFE_TURN[1] * turned_ + HATCHET_TURN[1] * leans - carving * 0.12,
-        tilt * load[2] - across * (0.3 - 0.05 * pump) + Math.sin(bobPhase) * walking * 0.012 * loose + tucked * 0.12 + hRoll + crawl * 0.12 + dash * (0.16 * fore - 0.1) + mending * 0.5 + low * 0.06 - look * (knife ? 0.35 : 0.4) - racked * 0.07 * loose + swapDip * 0.4 + KNIFE_TURN[2] * turned_ + HATCHET_TURN[2] * leans - cant + carving * 1.8 + saw * 0.06,
+        tilt * load[2] - across * (0.3 - 0.05 * pump) + Math.sin(bobPhase) * walking * 0.012 * loose + tucked * 0.12 + hRoll + crawl * 0.12 + dash * (0.16 * fore - 0.1) + mending * 0.5 + low * 0.06 - look * (knife ? 0.35 : 0.4) + (rifleHeld ? atBolt * 0.1 : -racked * 0.07) * loose + swapDip * 0.4 + KNIFE_TURN[2] * turned_ + HATCHET_TURN[2] * leans - cant + carving * 1.8 + saw * 0.06,
       );
 
       if (held.rod) { root.position.set(ROD.at[0] + bobX * 0.4, ROD.at[1] + breathing - 0.3 * swapDip, ROD.at[2]); root.rotation.set(ROD.turn[0], ROD.turn[1], ROD.turn[2], 'YXZ'); } else root.rotation.order = 'XYZ';
@@ -452,16 +457,17 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
       const catching = 1 - Math.exp(-frameSeconds * (held.off || reach_ ? 45 : 20)); freeAt.lerp(wantAt, catching); freeTurn.lerp(wantTurn, catching);
       if (off < 0.02) { freeAt.copy(wantAt); freeTurn.copy(wantTurn); }
       const stowed = held.climbing !== null && hung > 0.8;
-      pistol.visible = !long && !blade && !stowed; shotgun.root.visible = shotgunHeld && !stowed; pumpGun.root.visible = pumpHeld && !stowed;
+      pistol.visible = !long && !blade && !stowed; shotgun.root.visible = shotgunHeld && !stowed; pumpGun.root.visible = pumpHeld && !stowed; rifle.root.visible = rifleHeld && !stowed;
       for (const id of Object.keys(blades) as MeleeId[]) { const { object, careful } = blades[id], mine = id === blade && !stowed; object.visible = mine && !held.rod && !(cutting && careful); if (careful && careful.object !== object) careful.object.visible = mine && cutting; }
       roll.visible = mending > 0.2 && off > 0.4; wrap.visible = mending > 0.2 && k > 0.12; wrap.scale.y = 0.02 + 0.09 * k; wrap.position.z = 0.115;
 
       rightGroup.position.set(0, 0, 0); rightGroup.quaternion.identity(); rightGroup.scale.set(1, 1, 1);
-      const inHand = blade ? (cutting && blades[blade].careful) || blades[blade] : { object: shotgunHeld ? shotgun.root : pumpHeld ? pumpGun.root : pistol, hold: shotgunHeld ? holds.shotgun : pumpHeld ? holds.pump : holds.pistol };
+      const inHand = blade ? (cutting && blades[blade].careful) || blades[blade] : { object: shotgunHeld ? shotgun.root : pumpHeld ? pumpGun.root : rifleHeld ? rifle.root : pistol, hold: shotgunHeld ? holds.shotgun : pumpHeld ? holds.pump : rifleHeld ? holds.rifle : holds.pistol };
       // the trigger finger lies along the gun until you aim or fire; the second barrel has a trigger of its own
       const meant = held.aiming || sinceShot < 0.9; ready = toward(ready, meant && !reloading && held.bash === null ? 1 : 0, meant ? 20 : 8); rear = toward(rear, held.ammo < 2 && triggerPull < 0.3 ? 1 : 0, 16);
+      const onBolt = rifleHeld ? rifle.update(held.rack ?? null, held.reload, feeding, triggerPull) : 0;
       rightHand.holdWeapon(inHand.object, held.rod ? blades.hatchet.rod!.right : inHand.hold);
-      rightHand.regrip(blade ? [] : pumpHeld ? [[holds.pumpAlong, 1 - ready], [holds.pumpPulled, triggerPull]] : shotgunHeld ? [[holds.second, rear], [holds.shotgunAlong, 1 - ready], [held.ammo ? holds.shotgunPulled : holds.secondPulled, triggerPull]] : [[holds.pistolAlong, 1 - ready], [holds.pistolPulled, triggerPull]]);
+      rightHand.regrip(blade ? [] : pumpHeld ? [[holds.pumpAlong, 1 - ready], [holds.pumpPulled, triggerPull]] : rifleHeld ? [[holds.rifleAlong, 1 - ready], [holds.riflePulled, triggerPull]] : shotgunHeld ? [[holds.second, rear], [holds.shotgunAlong, 1 - ready], [held.ammo ? holds.shotgunPulled : holds.secondPulled, triggerPull]] : [[holds.pistolAlong, 1 - ready], [holds.pistolPulled, triggerPull]], rifleHeld ? [holds.bolt, onBolt] : undefined);
       root.updateMatrix(); viewScene.updateWorldMatrix(true, true);
       rootInverse.copy(root.matrixWorld).invert();
       if (stowed) { reach.copy(freeAt).setX(-freeAt.x); pole.set(freeTurn.x, -freeTurn.y, -freeTurn.z); carry(rightGroup, reach, pole, level); rightHand.mix(RIGHT_FLAT, []); }
@@ -509,6 +515,10 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
         pumpGun.update(held.rack ?? null, held.reload, triggerPull);
         // shell after shell from your belt; then back to the wood, and back and forward with it
         if (feeding > 0.02 && off < 0.02) supportHand.mix(holds.slides, [[holds.pumpShell, smooth(clamp(feeding * 1.25, 0, 1))]]); else letGo(holds.slides);
+      } else if (rifleHeld) {
+        magazine.visible = false;
+        // round after round from your belt, down into the open action; then back under the wood
+        if (feeding > 0.02 && off < 0.02) supportHand.mix(holds.under, [[holds.round, smooth(clamp(feeding * 1.25, 0, 1))]]); else letGo(holds.under);
       } else if (reloading) {
         // the hand lets go, brings a fresh magazine up from the belt by its foot, pushes it home with the palm, and works the slide if it was empty
         magazine.visible = progress > 0.2 || worn.pair; const racking = reloadWasEmpty ? 1 : 0, home = reloadWasEmpty ? 0.86 : 0.7;
@@ -528,17 +538,17 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
       viewScene.updateMatrixWorld(true);
       dresser.see(held.gun, camera, lit === 'gun'); // parts
     },
-    aim: () => aim, guns, lying: { pump: models.pump.getObjectByName('small') }, line, phoneAt,
+    aim: () => aim, guns, lying: { pump: models.pump.getObjectByName('small'), rifle: models.rifle.getObjectByName('small') }, line, phoneAt,
     dresser, // parts
     stock(things, light) {
       for (const [id] of things) { const a = ANCHORS[id]; if (a) props.set(id, propOf(single(id, things)!, a)); const o = OPEN[id], open = o && opened(id, things); if (open) props.set(`open ${id}`, propOf(open, o)); }
       for (const id of Object.keys(blades) as MeleeId[]) props.set(id, bladeProp(blades[id]));
       props.set('light', lightProp(light)); props.set('phone', phoneProp(phoneModel()));
-      gunLights = ([[shotgun.barrels, [-0.0385, 0.03, -0.21]], [pumpGun.root, [-0.0265, 0.034, -0.44]]] as [THREE.Object3D, [number, number, number]][]).map(([on, at]) => { const g = light.clone(); g.position.set(...at); g.scale.setScalar(0.7); g.visible = false; on.add(g); return g; });
+      gunLights = ([[shotgun.barrels, [-0.0385, 0.03, -0.21]], [pumpGun.root, [-0.0265, 0.034, -0.44]], [rifle.root, [-0.027, 0.03, -0.44]]] as [THREE.Object3D, [number, number, number]][]).map(([on, at]) => { const g = light.clone(); g.position.set(...at); g.scale.setScalar(0.7); g.visible = false; on.add(g); return g; });
       for (const p of props.values()) { p.object.visible = false; root.add(p.object); }
       for (const o of [...gunLights, ...[...props.values()].map((p) => p.object)]) o.traverse((m) => { m.frustumCulled = false; if (m instanceof THREE.Mesh) { m.castShadow = false; m.receiveShadow = true; } });
     },
     muzzle: (out) => muzzle.getWorldPosition(out),
-    ejection: (out) => (pumpGun.root.visible ? pumpGun : nine).ejection.getWorldPosition(out),
+    ejection: (out) => (pumpGun.root.visible ? pumpGun : rifle.root.visible ? rifle : nine).ejection.getWorldPosition(out),
   };
 }

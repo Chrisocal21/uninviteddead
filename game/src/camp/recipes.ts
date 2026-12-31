@@ -39,7 +39,7 @@ export const RECIPES = {
   nettleSoup: { name: 'Nettle soup', about: 'The sting is gone as soon as they are hot. The first green thing of the year here, always was.', needs: { nettle: 2, potato: 1, water: 1 }, where: 'pot', secs: 14, makes: 'nettleSoup', buff: { what: 'warm', hours: 8 }, known: false },
   skillet: { name: 'Mushrooms and onions', about: 'Off a dead tree and into the pan.', needs: { oyster: 2, onion: 1 }, where: 'fire', secs: 11, makes: 'mushrooms', buff: { what: 'rested', hours: 6 }, known: false },
   cattailCakes: { name: 'Cattail cakes', about: 'The roots are mostly flour, once you have washed the mud off.', needs: { cattail: 2, onion: 1 }, where: 'fire', secs: 12, makes: 'cattailCakes', buff: { what: 'full', hours: 5 }, known: false },
-  venison: { name: 'Venison with huckleberries', about: 'Sour red berries over a good piece of deer.', needs: { meat: 1, huckle: 2 }, where: 'fire', secs: 14, makes: 'venison', buff: { what: 'strong', hours: 10 }, known: false },
+  venison: { name: 'Huckleberry venison', about: 'Sour red berries over a good piece of deer.', needs: { meat: 1, huckle: 2 }, where: 'fire', secs: 14, makes: 'venison', buff: { what: 'strong', hours: 10 }, known: false },
   plankFish: { name: 'Cedar plank trout', about: 'Set beside the flames on a board, the way it has been done on this river for longer than anybody can say.', needs: { fish: 1, board: 1 }, where: 'fire', secs: 15, makes: 'plankFish', buff: { what: 'rested', hours: 10 }, known: false },
 } as const satisfies Record<string, Recipe>;
 export type RecipeId = keyof typeof RECIPES;

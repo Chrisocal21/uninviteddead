@@ -1,4 +1,5 @@
 /** What is on the pause menu's own tabs: the map, your pack, your companion, and the test tools. Each is drawn afresh when its tab opens. */
+import { lasts } from '../loot/spoil';
 import { CHAPTERS, GOALS, GOAL_IDS, MORE, MOST, type GoalId } from '../life/goals';
 import { TOWNS } from '../world/places';
 import { LEVELS, LEVEL_IDS, type LevelId } from '../life/level';
@@ -110,13 +111,13 @@ function cells(into: HTMLElement, thumbs: Thumbs, stacks: Stack[], places: numbe
   if (parts.length) { make('h3', into, 'Weapon parts, they take no places'); const row = make('div', into, '', 'bag'); for (const p of parts) cell(row, p); }
 }
 
-export type GearNow = { stacks: Stack[]; places: number; /** What is in your hands and the guns. */ held: [string, string][]; note: string; /** What the keys are called now. */ keys: { eat: string; medicine: string }; /** You picked one: it is used, or held. Why not, or ''. */ use(s: Stack): string };
+export type GearNow = { stacks: Stack[]; places: number; /** The hour of the game, for what goes bad. */ hour: number; /** What is in your hands and the guns. */ held: [string, string][]; note: string; /** What the keys are called now. */ keys: { eat: string; medicine: string }; /** You picked one: it is used, or held. Why not, or ''. */ use(s: Stack): string };
 export function createGearPage(root: HTMLElement, thumbs: Thumbs, look: () => GearNow) {
   const show = (said = '') => again(root, () => {
-    const { stacks, places, held, note, keys, use } = look();
+    const { stacks, places, hour, held, note, keys, use } = look();
     const bar = make('dl', root, '', 'facts'); for (const [k, v] of held) { const d = make('div', bar); make('dt', d, k); make('dd', d, v); }
     make('h3', root, `Pack, ${placesIn(stacks)} of ${places} places used`);
-    const bags = make('div', root), more = make('p', root, '', 'more'), tell = (s: Stack | null) => { more.textContent = s ? `${about(s, keys)}${ITEMS[s.id].kind === 'melee' || 'heals' in ITEMS[s.id] || 'feeds' in ITEMS[s.id] || 'wets' in ITEMS[s.id] ? ' Pick it to use this one now.' : ''}` : said || note; };
+    const bags = make('div', root), more = make('p', root, '', 'more'), tell = (s: Stack | null) => { more.textContent = s ? `${about(s, keys)}${s.by === undefined ? '' : ` Good for another ${lasts(Math.max(1, s.by - hour))}.`}${ITEMS[s.id].kind === 'melee' || 'heals' in ITEMS[s.id] || 'feeds' in ITEMS[s.id] || 'wets' in ITEMS[s.id] ? ' Pick it to use this one now.' : ''}` : said || note; };
     cells(bags, thumbs, stacks, places, tell, (i) => { const no = use(stacks[i]); if (no) more.textContent = no; }); tell(null);
     more.setAttribute('role', 'status');
   });

@@ -90,6 +90,9 @@ That is all rooms together. Enough for Chris and his friends, not for a crowd. T
 
 - **What a friend finds stays in the world they found it in (Chris, Dec 30, 2026).** They cannot take it home into their own game. So the host's save keeps each friend's pack, weapons and health, and gives them back when that friend joins again. That needs a way to know a friend the second time: an id kept in their browser is enough to start with.
 
+- **What you learn is yours alone (Chris, Dec 30, 2026).** A recipe book stays on the counter it lies on. One player reading it teaches nobody else, and it cannot be picked up or handed over. Everybody has to go there. The same goes for everything the world will teach or unlock at a place, now and later. So `recipes` belongs to the player in the save, never to the world, and the book itself is never "taken".
+- **Two first, and both are people (Chris, Dec 30, 2026).** The first test is Nora and Wes, each played by a person, so there is no companion in that game. The other two heroes stay out for now. Many questions about them are open, also whether they are in the first version at all. Step 5 above waits for that.
+
 ## For Chris to decide
 
 | # | Question | Lean |

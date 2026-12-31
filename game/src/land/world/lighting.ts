@@ -69,6 +69,10 @@ export type Air = { key: number; hemi: number; exposure: number; saturation: num
 /** Chris: "make this place less bright because a zombie outbreak happened". Two skies, and the days drift between them (`gloom`): broken cloud with a little sun, and low cloud with the smoke of fires nobody puts out. */
 export const BROKEN: Air = { key: 0.78, hemi: 1.9, exposure: 0.95, saturation: 0.84, vibrance: 0.3, contrast: 1.05, cool: 0.66, haze: 2, clouds: 0.62, solid: 0.6, milk: 7, blue: 1.2, smoke: 0.62, dim: 0.5, veil: 0.2 };
 export const CLOSED: Air = { key: 0.5, hemi: 2.8, exposure: 1, saturation: 0.78, vibrance: 0.3, contrast: 1.07, cool: 0.64, haze: 4, clouds: 0.86, solid: 0.8, milk: 6, blue: 1.6, smoke: 0.82, dim: 0.28, veil: 0.8 };
+/** In the woods by day your eyes get used to the shade: how much more of the sky's light reaches the ground there, and how much further they open. */
+export const SHADE = { sky: 1.3, eyes: 0.26 };
+/** `deep`: 0 out in the open to 1 deep in the woods. Early, late and at night nothing changes: the dark stays dark. */
+export function shaded(state: LightState, sun: Vec3, deep: number): LightState { const k = deep * smooth(8, 24, elevationDeg(sun)); state.hemiIntensity *= 1 + SHADE.sky * k; state.exposure *= 1 + SHADE.eyes * k; return state; }
 const AIRS = Object.keys(BROKEN) as (keyof Air)[], scratchAir: Air = { ...CLOSED };
 /** Hours from one turn of the weather to the next. */
 const TURN = 10;

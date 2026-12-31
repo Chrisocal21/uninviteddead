@@ -122,8 +122,8 @@ export interface Hand {
   blendPose(from: HandPose, to: HandPose, amount: number): void;
   /** From one pose through others in turn, each as far as its weight. */
   mix(first: HandPose, then: [HandPose, number][]): void;
-  /** Back round the weapon it was given, with the fingers as far towards other grips on it as they weigh, one after the other. */
-  regrip(then: [Hold, number][]): void;
+  /** Back round the weapon it was given, with the fingers as far towards other grips on it as they weigh, one after the other. `off`: the hand itself goes to another place on it, this far, and the weapon stays where it is. */
+  regrip(then: [Hold, number][], off?: [Hold, number]): void;
   // Wrist in the local space of the parent passed to loadHand.
   getWrist(out: THREE.Vector3): boolean;
   /** The knuckle of the middle finger, in the same space: from there to the wrist is the way the arm wants to go on. */
@@ -419,18 +419,26 @@ export function loadHand(parent: THREE.Object3D, url: string): Hand {
       rig.updateFolds();
     };
     const home = { position: new THREE.Vector3(), quaternion: new THREE.Quaternion(), hold: null as Hold | null };
-    hand.regrip = (then) => {
+    let equipped: THREE.Object3D | undefined, moved = false;
+    const kept = new THREE.Matrix4(), weaponWorld = new THREE.Matrix4(), palmWorld = new THREE.Matrix4();
+    hand.regrip = (then, off) => {
       if (!home.hold) return;
+      if (moved && equipped) { kept.decompose(equipped.position, equipped.quaternion, equipped.scale); moved = false; }
       const a = solveHold(home.hold.grip, home.hold.socket);
       gltf.scene.position.copy(home.position); gltf.scene.quaternion.copy(home.quaternion);
       boneList.forEach((bone, i) => { bone.position.copy(a.joints[i].position); bone.quaternion.copy(a.joints[i].quaternion); });
       for (const [other, t] of then) if (t > 0.001) towards(solveHold(other.grip, other.socket), Math.min(1, t));
+      if (off && off[1] > 0.001 && equipped) {
+        equipped.updateMatrix(); kept.copy(equipped.matrix); moved = true; currentWorld(equipped, weaponWorld);
+        const t = Math.min(1, off[1]), b = place(off[0], toPosition, toQuaternion); gltf.scene.position.lerp(toPosition, t); gltf.scene.quaternion.slerp(toQuaternion, t); towards(b, t);
+        currentWorld(weaponSocket, palmWorld).invert().multiply(weaponWorld).decompose(equipped.position, equipped.quaternion, equipped.scale);
+      }
       rig.updateFolds();
     };
-    let equipped: THREE.Object3D | undefined;
     const unequippedTransforms = new Map<THREE.Object3D, THREE.Matrix4>();
     hand.holdWeapon = (weapon, hold) => {
       if (equipped === weapon) return true;
+      moved = false;
       if (!unequippedTransforms.has(weapon)) {
         const local = currentWorld(parent, new THREE.Matrix4()).invert().multiply(currentWorld(weapon, new THREE.Matrix4()));
         unequippedTransforms.set(weapon, local);

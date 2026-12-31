@@ -9,13 +9,14 @@ import { GUN_IDS, MELEE_IDS, YOURS, type GunId, type MeleeId } from '../gun/rule
 export type Kind = 'build' | 'makings' | 'gear' | 'crop' | 'meat' | 'seeds' | 'ammo' | 'food' | 'water' | 'medic' | 'clothes' | 'melee' | 'handgun' | 'gun' | 'tool' | 'part' | 'mod';
 type Item = { name: string; kind: Kind; /** Goes bad after this many game hours (`spoil.ts`). Without it, it never does. */ keeps?: number; /** Eating it makes you sick for this many game hours. */ ills?: number; /** What one weighs (lb), if not what its kind does. */ lb?: number; /** How many turn up at once. */ few?: [number, number]; /** How much health it gives back. */ heals?: number; /** How much food and water it gives back, out of 100. */ feeds?: number; wets?: number };
 export const ITEMS = {
+  riflerounds: { name: 'Rifle rounds', kind: 'ammo', few: [2, 5] }, rifle: { name: 'Hunting rifle', kind: 'gun', lb: 7.5 },
   rounds: { name: 'Pistol rounds', kind: 'ammo', few: [3, 8] }, shells: { name: 'Shotgun shells', kind: 'ammo', few: [2, 4] },
   beans: { name: 'Can of beans', kind: 'food', feeds: 35 }, jerky: { name: 'Jerky', kind: 'food', feeds: 20 }, candy: { name: 'Candy bar', kind: 'food', feeds: 10 }, crackers: { name: 'Crackers', kind: 'food', feeds: 15 },
   corn: { name: 'Corn', kind: 'crop', feeds: 16, keeps: 120 }, carrot: { name: 'Carrot', kind: 'crop', feeds: 9 }, potato: { name: 'Potato', kind: 'crop', feeds: 14 }, tomato: { name: 'Tomato', kind: 'crop', feeds: 9, wets: 6, keeps: 96 }, onion: { name: 'Onion', kind: 'crop', feeds: 6 }, lettuce: { name: 'Lettuce', kind: 'crop', feeds: 6, wets: 5, keeps: 72 }, strawberry: { name: 'Strawberries', kind: 'crop', feeds: 9, wets: 7, keeps: 48 },
   raw: { name: 'Raw meat', kind: 'meat', keeps: 48 }, cooked: { name: 'Cooked meat', kind: 'meat', feeds: 45, keeps: 72 },
   berries: { name: 'Wild berries', kind: 'crop', feeds: 5, wets: 4, lb: 0.2, keeps: 48 },
   huckle: { name: 'Red huckleberries', kind: 'crop', feeds: 5, wets: 4, lb: 0.2, keeps: 48 }, baneberry: { name: 'Baneberries', kind: 'crop', feeds: 1, lb: 0.2, keeps: 96, ills: 8 }, bait: { name: 'Poisoned bait', kind: 'gear', lb: 6, keeps: 72 }, oyster: { name: 'Oyster mushrooms', kind: 'crop', lb: 0.3, keeps: 48 }, nettle: { name: 'Stinging nettles', kind: 'crop', lb: 0.2, keeps: 48 }, cattail: { name: 'Cattail roots', kind: 'crop', lb: 0.5, keeps: 120 },
-  nettleSoup: { name: 'Nettle soup', kind: 'meat', feeds: 42, wets: 30, lb: 2, keeps: 72 }, mushrooms: { name: 'Mushrooms and onions', kind: 'meat', feeds: 40, lb: 1, keeps: 72 }, cattailCakes: { name: 'Cattail cakes', kind: 'meat', feeds: 48, lb: 1, keeps: 72 }, venison: { name: 'Venison with huckleberries', kind: 'meat', feeds: 82, wets: 6, lb: 2, keeps: 72 }, plankFish: { name: 'Cedar plank trout', kind: 'meat', feeds: 62, lb: 2, keeps: 72 }, fish: { name: 'Rainbow trout', kind: 'meat', lb: 2, keeps: 48 }, grilled: { name: 'Grilled trout', kind: 'meat', feeds: 35, lb: 2, keeps: 72 }, stew: { name: 'Stew', kind: 'meat', feeds: 70, wets: 25, lb: 2, keeps: 72 },
+  nettleSoup: { name: 'Nettle soup', kind: 'meat', feeds: 42, wets: 30, lb: 2, keeps: 72 }, mushrooms: { name: 'Mushrooms and onions', kind: 'meat', feeds: 40, lb: 1, keeps: 72 }, cattailCakes: { name: 'Cattail cakes', kind: 'meat', feeds: 48, lb: 1, keeps: 72 }, venison: { name: 'Huckleberry venison', kind: 'meat', feeds: 82, wets: 6, lb: 2, keeps: 72 }, plankFish: { name: 'Cedar plank trout', kind: 'meat', feeds: 62, lb: 2, keeps: 72 }, fish: { name: 'Rainbow trout', kind: 'meat', lb: 2, keeps: 48 }, grilled: { name: 'Grilled trout', kind: 'meat', feeds: 35, lb: 2, keeps: 72 }, stew: { name: 'Stew', kind: 'meat', feeds: 70, wets: 25, lb: 2, keeps: 72 },
   potatoes: { name: 'Pan potatoes', kind: 'meat', feeds: 36, lb: 1, keeps: 72 }, roastCorn: { name: 'Roasted corn', kind: 'meat', feeds: 38, lb: 1, keeps: 72 }, berryTea: { name: 'Hot berry tea', kind: 'meat', feeds: 12, wets: 55, lb: 1 }, hash: { name: 'Meat and potato hash', kind: 'meat', feeds: 75, lb: 2, keeps: 72 }, chowder: { name: 'River chowder', kind: 'meat', feeds: 78, wets: 28, lb: 2, keeps: 72 },
   chili: { name: 'Bean chili', kind: 'meat', feeds: 95, wets: 10, lb: 2, keeps: 72 }, beanSoup: { name: 'Bean soup', kind: 'meat', feeds: 58, wets: 30, lb: 2, keeps: 72 }, fishCakes: { name: 'Fish cakes', kind: 'meat', feeds: 66, lb: 1.5, keeps: 72 }, cobbler: { name: 'Berry cobbler', kind: 'meat', feeds: 48, wets: 8, lb: 1.5, keeps: 72 }, scorched: { name: 'Scorched food', kind: 'meat', feeds: 25, lb: 1 }, burnt: { name: 'Burnt food', kind: 'meat', feeds: 6, lb: 1 },
   generator: { name: 'Generator', kind: 'gear', lb: 50 }, gas: { name: 'Can of gas', kind: 'gear', lb: 18 }, gascan: { name: 'Empty gas can', kind: 'gear', lb: 3 },
@@ -81,7 +82,7 @@ export const GUNS_IN: Partial<Record<Spot, number>> = { bed: 0.03, trunk: 0.02 }
 /** The chance of a second thing, for one that has a first. */
 const SECOND = 0.12;
 /** How likely one is against the others of its kind, if not the same. */
-const RARE: Partial<Record<ItemId, number>> = { kit: 0.2, scrap: 0.6, cloth: 0.5, parts: 0.4 };
+const RARE: Partial<Record<ItemId, number>> = { riflerounds: 0.3, kit: 0.2, scrap: 0.6, cloth: 0.5, parts: 0.4 };
 
 const draw = <T>(from: [T, number][], rnd: () => number): T => { let r = rnd() * from.reduce((s, [, w]) => s + w, 0); for (const [v, w] of from) if ((r -= w) < 0) return v; return from[from.length - 1][0]; };
 /** Decides what each one carries, and remembers the last few finds so the same thing does not keep turning up. */
@@ -159,7 +160,7 @@ export class Pack {
       if (out < 0) this.add({ id, n: -out });
       for (const s of this.stacks.filter((s) => s.id === id).sort((a, b) => a.n - b.n)) { const k = Math.min(s.n, Math.max(0, out)); s.n -= k; out -= k; if (!s.n) this.stacks.splice(this.stacks.indexOf(s), 1); }
     };
-    return { get pistol() { return count('rounds'); }, set pistol(n) { set('rounds', n); }, get shotgun() { return count('shells'); }, set shotgun(n) { set('shells', n); }, get pump() { return count('shells'); }, set pump(n) { set('shells', n); } };
+    return { get pistol() { return count('rounds'); }, set pistol(n) { set('rounds', n); }, get shotgun() { return count('shells'); }, set shotgun(n) { set('shells', n); }, get pump() { return count('shells'); }, set pump(n) { set('shells', n); }, get rifle() { return count('riflerounds'); }, set rifle(n) { set('riflerounds', n); } };
   }
   /** 0 with plenty of rounds, 1 with none. */
   short(loaded = 0): number { return Math.min(1, Math.max(0, 1 - (loaded + this.count('rounds') + this.count('shells') * 4) / 40)); }
