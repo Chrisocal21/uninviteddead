@@ -59,6 +59,17 @@ Sources: [pindrop.gg](https://pindrop.gg/icarus/guides/best-food), [eip.gg](http
 
 **What is better cooked is better for you:** cut, seasoned and off the fire in time gives the full effect, and any shortcut a little less. Nobody has to: meat on a stick still fills you.
 
-## To decide
+## Decided
 
-- [ ] Does food still burn when you walk away? Claude's suggestion: on an open fire yes, on a stove no, there it keeps warm.
+- **On the fire it works the way it does in Sea of Thieves (Chris, Dec 30, 2026, 10:46 PM).** You put it in the pan and you can see and hear how far it is. Too early makes you sick, too late and it is black. How it works, not how theirs looks:
+  - The color of the food changes in steps: raw, not quite, just right, burnt.
+  - The smoke says the same thing from further away: white, then gray, then dark.
+  - Every kind of food has its own time, and a big piece takes longer than a small one.
+  - Just right gives you more than being full. Burnt gives hardly anything.
+- **On an open fire it burns if you walk away. On a stove it stays warm** (Chris, Dec 30, 2026, 10:46 PM).
+
+What that changes in the game of today: the bar that says "Done. Take it off" is no longer needed. Claude's suggestion: off as it comes, and a switch in Settings for whoever wants it.
+
+## The first thing to build (a suggestion, waits for Chris's yes)
+
+One dish, all the way, before any other: **venison patties.** Cut the deer on the board, grind the lesser cuts, crush dried nettle and onion in the mortar, mix it in the bowl, and into the pan. If that one is fun, the rest is more of the same. If it is a chore, we find out after one dish and not after thirty.
