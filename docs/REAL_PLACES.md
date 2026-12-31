@@ -106,6 +106,13 @@ Read up on Dec 31, 2026. **What they look like is not checked yet:** the chat ge
 
 **The rule (Chris, Dec 31, 2026, 11:08 AM):** "I want there to be actual things representing each of the towns, like actual legitimate real life structures that make sense to have in. Stuff that makes the town the town."
 
+**What it should feel like (Chris, 11:10 AM):** like Grand Theft Auto 5. "You're in LA and you're playing around, you're driving there for years, and then you go actually visit LA and you're seeing everything. I want to feel like that."
+
+- **The bones are real already:** the shape of the land, the rivers, the roads and the outlines of the houses come from survey and map data. Somebody who plays Concrete knows his way round the real one. What is missing is the look.
+- **What you recognize a town by,** in this order: what stands against the sky, what you see as you drive in, the colors of the main street, and what stands on the corners. Small things come last.
+- **The test for every town:** drive in on the real road and stop at five spots. At each one, our picture next to a real one from the same spot. Would somebody who lives there know where he is? Only then is the town done.
+- That game changes the names and keeps the places. So do we.
+
 - **No town goes in without its landmarks.** Two to four real structures, built after pictures of the real ones, on the spot where they stand.
 - **One of them you see from far off,** so you know where you are without a sign.
 - **Each one is good for something in the game.** Never only scenery.
