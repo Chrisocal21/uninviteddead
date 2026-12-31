@@ -1712,7 +1712,7 @@ async function main() {
     const left = take(([['raw', 6], ['nettle', 3], ['onion', 8], ['branch', 4], ['cattail', 4], ['river', 3], ['potato', 6], ['oyster', 4], ['tomato', 3], ['beans', 1]] as [ItemId, number][]).map(([id, n]) => ({ id, n }))); return `There it is, with something for every recipe${left ? '' : FULL_}. Look at the table first`;
   };
   /** The crafting page, with your table ready for it. */
-  const openTable = () => { halves!.want('table'); menu.want('craft', '#craft > div:not([hidden]) .tile.on'); sounds.scuff(); pause(); keyed = true; };
+  const openTable = () => { halves!.want('table'); menu.want('craft', '#craft > div:not([hidden]) .tile.on'); sounds.scuff(); pause(); };
   const chore = (): Chore | null => {
     const key = keyFor('search'), prey = downed();
     if (prey) return oneOf(prey);
@@ -2258,7 +2258,7 @@ async function main() {
   /** The controller: what it is doing, what its buttons mean, and whether it is what you came in with. */
   let inHand = () => false, grabbing = 0, /** The mouse is ours already, and the last of the loading is not done. */ waits = false, charge = batteryOf(saved?.phone);
   let sticks: Hands = STILL, padIn = false, viaPad = false, dash = false, menuHeld = false, seat_ = 'foot', looked_ = 0, now_ = 0, shook = 0;
-  let ours = false, /** When the browser took it away on Esc: some send the key along as well. */ freed = -1e9;
+  let ours = false, /** When the browser took it away on Esc: some send the key along as well. */ mouseOut = -1e9;
   const presses = new Presses(), steps = new Steps(), turning = new Turning(), locked = () => document.pointerLockElement === canvas, /** The mouse is let go of by the game, not by the browser on Esc. */ freeMouse = () => { if (locked()) { ours = true; document.exitPointerLock(); } }, playing = () => !waits && (padIn || locked() || inHand() || grabbing > 0);
   const feel = new Feel();
   let fly: FreeFly | null = null;
@@ -2424,12 +2424,12 @@ async function main() {
       if (/^(Tab|Space|Enter|NumpadEnter)$/.test(e.code)) return;
     } else if (phone.lens && e.code === 'Escape') { e.preventDefault(); phone.back(); return; }
     if (!playing()) { // the key that opened your pack or the map shuts it, on any other tab it goes there, and Esc is always the way back to the game
-      const a = actionOf(settings.binds, e.code), to = a === 'pack' ? 'gear' : a === 'map' || a === 'craft' ? a : a === 'call' ? 'mate' : null, own = (to !== null && menu.at === to) || ((a === 'pack' || a === 'search') && atOpened()), esc = e.code === 'Escape' && performance.now() - freed > 350;
+      const a = actionOf(settings.binds, e.code), to = a === 'pack' ? 'gear' : a === 'map' || a === 'craft' ? a : a === 'call' ? 'mate' : null, own = (to !== null && menu.at === to) || ((a === 'pack' || a === 'search') && atOpened()), esc = e.code === 'Escape' && performance.now() - mouseOut > 350;
       if (!menu.started || e.repeat || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return;
       if (own || esc) { e.preventDefault(); enter(); } else if (to) { e.preventDefault(); menu.turn(to); }
       return;
     }
-    if (e.code === 'Escape') { e.preventDefault(); if (!e.repeat && performance.now() - freed > 350 && !escOut()) toMenu(); return; } // in a window the browser takes it, and the mouse with it: `pointerlockchange`
+    if (e.code === 'Escape') { e.preventDefault(); if (!e.repeat && performance.now() - mouseOut > 350 && !escOut()) toMenu(); return; } // in a window the browser takes it, and the mouse with it: `pointerlockchange`
     if (padIn && !locked() && !hands.pad && e.isTrusted) regain();
     byHand(false); if (asking_ && /^(Key[YN]|Enter|NumpadEnter)$/.test(e.code) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); if (!e.repeat) answer(e.code !== 'KeyN'); return; }
     if ((!e.ctrlKey && !e.metaKey) || strays(e)) e.preventDefault(); // Tab, Alt, F1 and the like belong to the game while it has the mouse
@@ -2463,7 +2463,7 @@ async function main() {
   const shift = () => { if (playing() === was) return; was = !was; if (was) { opened = null; boxesDrawn.open(null); } presses.spend(sticks.down); steps.spend(); menuHeld = sticks.down.has('Menu'); release(); dash = false; say.textContent = ''; canvas.style.cursor = was ? 'none' : ''; if (playing()) begin(); turnOver(!playing()); menu.playing(playing(), () => { const t = goal(); return { note: tuner.note(), hours: land.clock.hours, title: t?.title ?? '', more: t?.more ?? '', vitals: [['Health', health], ['Energy', needs.energy], ['Food', needs.food], ['Water', needs.water]] }; }); };
   document.addEventListener('pointerlockchange', () => {
     if (locked()) { grabbing = 0; entering = false; return shift(); }
-    const esc = !ours && document.hasFocus() && !inHand() && !grabbing; ours = false; padIn = false; if (esc) freed = performance.now();
+    const esc = !ours && document.hasFocus() && !inHand() && !grabbing; ours = false; padIn = false; if (esc) mouseOut = performance.now();
     if (phone.lens && !grabbing) phone.back(); else if (esc && escOut()) { padIn = true; say2(REGAIN); } else if (esc) menu.want(TAB_ONE);
     shift();
   });
