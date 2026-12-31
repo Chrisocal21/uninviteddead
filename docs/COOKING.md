@@ -71,7 +71,7 @@ Sources: [pindrop.gg](https://pindrop.gg/icarus/guides/best-food), [eip.gg](http
 - **On an open fire or a barbecue it burns if you leave it.**
 - **A pot on a stove just goes on.** It simmers, and nothing happens to it, however long you are away (Chris).
 
-What that changes in the game of today: the bar that says "Done. Take it off" is no longer needed. Claude's suggestion: off as it comes, and a switch in Settings for whoever wants it. Too early and too late (sick, or hardly any food left in it) stay as they are.
+What that changes in the game of today: the bar that says "Done. Take it off" is no longer needed. Claude's suggestion: off as it comes, and a switch in Settings for whoever wants it. Today you cannot take food off before it is done. Then you could, and undercooked meat would make you sick.
 
 ## The first thing to build (a suggestion, waits for Chris's yes)
 
