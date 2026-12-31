@@ -74,6 +74,10 @@ The pattern Chris likes, in his words: "Oh, I have to go do this to get that to 
 - Yes: rain soaks you, and wet clothes chill you at night. Fog hides the dead until they are close. A clear day is the day for a long trip.
 - Yes: the dead are slow in winter, but you are cold and food is scarce. In summer they are fast, and there is food everywhere.
 - **Chris:** the land changes too: leaves on the roads, a flood in spring that cuts off a road, snow that covers what lies around
+- **Chris (Dec 31, 8:18 AM):** night is pitch black, and most of the time you do not go out in it. "It's pitch black out, you don't really go." You do what there is to do at home.
+- **Chris:** when it snows, your truck can get snowed in, and for a while you cannot get it out. It makes you change your plan: stay, or go on foot. People around there are used to it.
+- Idea: you see it coming the evening before, and a truck under a roof or in a barn stays free. Digging it out with a shovel takes time and warms you up. So a snowed-in truck is something you could have prevented, and never just bad luck.
+- Idea: the rain library we are trying can do snow as well ([WEATHER.md](WEATHER.md))
 
 ## Your body
 
