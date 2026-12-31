@@ -2,6 +2,12 @@
 
 Newest first. Reload the page to see more. Nothing here is live yet.
 
+## Two players woke up in a house with its front door open, and the dead are at the door
+
+Dec 31, 2026, 12:29 PM, sleeping
+
+![Two players woke up in a house with its front door open, and the dead are at the door](2026-12-31-20-29-56-two-players-woke-up-in-a-house-with-its.jpg)
+
 ## The fire station from the street
 
 Dec 31, 2026, 12:13 PM, fire station
