@@ -83,7 +83,19 @@ export const MODS_IN: Partial<Record<Spot | Life, { luck: number; of: Partial<Re
   dresser: { luck: 0.035, of: { longMag: 2, rubberSleeve: 1.5, gunLight: 1.4, gunBlue: 1, brake: 0.8, dotSight: 0.5 } }, desk: { luck: 0.035, of: { gunBlue: 1.5, longMag: 1.4, brake: 1, gunLight: 1, dotSight: 0.6 } }, shelf: { luck: 0.08, of: { steelWool: 2.5, whitePaint: 2, greenPaint: 2, gunLight: 0.8, rubberSleeve: 0.6 } }, cupboard: { luck: 0.03, of: { steelWool: 2, whetstone: 2 } },
   hunter: { luck: 0.045, of: { shellCard: 3, buttPad: 1.5, whetstone: 2, dotSight: 0.6, gunBlue: 1 } }, worker: { luck: 0.015, of: { steelWool: 1.5, gunLight: 1.5, greenPaint: 1, whetstone: 1 } }, hiker: { luck: 0.008, of: { whetstone: 2, gunLight: 1.5 } }, neighbor: { luck: 0.006, of: { longMag: 1.5, gunLight: 1.5, rubberSleeve: 1 } },
 };
-/** So many empty places in a row, and the next one has something. */
+/** What is still lying about where there is nothing of worth: small, and always good for something. The same on every level, so a hard game has less in it without being drawer after drawer of nothing (Chris, Dec 30, 2026). */
+const LEFTOVERS: Record<Spot, Partial<Record<ItemId, number>>> = {
+  fridge: { bottle: 2, can: 1 }, cupboard: { can: 2, bottle: 1, cloth: 1 }, dresser: { cloth: 1 }, medicine: { cloth: 2, bottle: 1 }, shelf: { bottle: 1, can: 1, nails: 1 }, desk: { nails: 2, cloth: 1 }, tools: { nails: 3, scrap: 1, cloth: 1 },
+  till: { nails: 1, can: 1, bottle: 1 }, trunk: { cloth: 2, bottle: 1, can: 1, nails: 1 }, bed: { nails: 2, scrap: 1, can: 1 }, chest: { cloth: 1, nails: 1 }, glovebox: { cloth: 2, bottle: 1, nails: 1 },
+};
+/** Between a shop's own goods: what people left there. */
+const IN_SHOPS: Partial<Record<ItemId, number>> = { bottle: 1, can: 1, cloth: 1 };
+/** How often, where there would be nothing. */
+export const LITTER = 0.45;
+const SMALL: ReadonlySet<ItemId> = new Set<ItemId>(['bottle', 'can', 'cloth', 'nails', 'scrap']);
+/** More than leftovers: a place that had only those still counts towards `DRY`. */
+export const ofWorth = (all: Stack[]) => all.some((s) => !SMALL.has(s.id));
+/** So many places in a row with nothing of worth, and the next one has something. */
 export const DRY = 2;
 /** How often a hunter left a gun behind in the back of a truck or a trunk, with a few shells beside it. The first one is always in the sporting goods store (`main.ts`). */
 export const GUNS_IN: Partial<Record<Spot, number>> = { bed: 0.03, trunk: 0.02 };
@@ -107,7 +119,8 @@ export class Pockets {
     return all;
   }
   /** What is left in a cupboard, a fridge and so on. `empty`: 0 to 1, how badly you need to eat. Kitchens and shelves are kinder then, so a bad run is not the end. */
-  in(spot: Spot, short = 0, empty = 0, /** What the place sold (`shops.ts`). */ goods?: Goods): Stack[] { if (goods && this.rnd() < goods.own) return [...(this.rnd() < Math.min(0.95, goods.luck * this.plenty) ? this.sold(goods, short, empty) : []), ...this.rare(spot)]; const { luck, only } = SPOTS[spot] as { luck: number; only: Partial<Record<Kind, number>> }; return [...this.find(luck * (only.food ? 1 + 0.6 * empty : 1), Pockets.feeding(only, empty), short), ...this.rare(spot), ...this.left(spot)]; }
+  in(spot: Spot, short = 0, empty = 0, /** What the place sold (`shops.ts`). */ goods?: Goods): Stack[] { if (goods && this.rnd() < goods.own) { const had = [...(this.rnd() < Math.min(0.95, goods.luck * this.plenty) ? this.sold(goods, short, empty) : []), ...this.rare(spot)]; return had.length ? had : this.leftovers(IN_SHOPS); } const { luck, only } = SPOTS[spot] as { luck: number; only: Partial<Record<Kind, number>> }; const got = [...this.find(luck * (only.food ? 1 + 0.6 * empty : 1), Pockets.feeding(only, empty), short), ...this.rare(spot), ...this.left(spot)]; return got.length ? got : this.leftovers(LEFTOVERS[spot]); }
+  private leftovers(of: Partial<Record<ItemId, number>>): Stack[] { if (this.rnd() >= LITTER) return []; const id = draw(Object.entries(of) as [ItemId, number][], this.rnd); return [{ id, n: id === 'nails' ? 2 + Math.floor(this.rnd() * 3) : 1 }]; }
   private static feeding(only: Partial<Record<Kind, number>>, empty: number) { return (k: Kind) => (only[k] ?? 0) * (k === 'food' ? 1 + 2 * empty : 1); }
   private left(at: Spot): Stack[] { const often = GUNS_IN[at]; return often && this.rnd() < often * this.plenty ? [{ id: 'pump', n: 1 }, { id: 'shells', n: 2 + Math.floor(this.rnd() * 3) }] : []; }
   /** The same for a place that is sure to have something. */
