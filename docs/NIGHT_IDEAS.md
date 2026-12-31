@@ -284,6 +284,14 @@ How it could work, suggested by Claude:
 - Yes: you fix it up over time with parts out of other cars. A battery from one, a radiator from another. A roof rack, a winch, better tires, and a camper shell over the bed so you can sleep in it.
 - The rack, the bumper and the swap of parts are in already ([TRUCK_PARTS.md](TRUCK_PARTS.md)). New are the winch that works (for the snow), the tires and the camper shell.
 
+## Sleeping (Dec 31, 11:01 AM)
+
+- **Chris, about one of two players keeping watch:** "I don't know if when two people are playing, I don't think that's the way." So nobody has to sit awake.
+- **The rule instead:** "If players are trying to sleep, they can't go to sleep if there's zombies around. And if they are sleeping, they wake up if zombies appear around. Or if animals appear as well."
+- Suggested by Claude: only the animals that can hurt you, a bear, a boar and later a cougar. A deer by the house lets you sleep. And you hear what woke you before you see it.
+- **Basket: January,** with the first-day fixes. It is a small piece.
+- **Today, checked in the code:** with the dead close by you cannot lie down ("You cannot rest with the dead so close"), and at night they can wake you, more often the more is open. **Animals do neither.** Since this morning two players go to bed together, and the night passes for both. **Then nothing wakes them at all,** whatever is outside (`pair || !startled()` in `main.ts`). That is the first thing to fix.
+
 ## Two players, two jobs (Dec 31, 9:25 AM)
 
 - Yes: one stays home, cooks, chops and keeps watch, the other one goes out. You talk over walkie-talkies. They run on batteries and only reach so far.
