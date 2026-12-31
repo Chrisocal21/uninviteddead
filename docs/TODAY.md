@@ -31,7 +31,7 @@
 - **An RV park** (Chris saw it on the map). Look for it in the aerial photo inside the bigger square. If it lies outside, it goes to the nearest flat place by the river.
 - **The old bridge is where you start,** and it stays that way.
 
-### What else is really there and is worth it (Claude, looked up at 2:04 PM, for Chris to pick from)
+### What else is really there. **Chris, 2:11 PM: "Literally, I want everything. I want so much more."** So: all of it
 
 | What is real | What it is good for |
 |---|---|
@@ -42,6 +42,19 @@
 | **The house of the newspaper on Main Street was a garage for Model Ts,** [with a gas pump in front](https://www.Wikipedia.org/wiki/Concrete,_Washington) | The last front page, still in the press. The old pump out front |
 | **A bear carved out of a huge old log,** [on Main Street](https://www.hmdb.org/m.asp?m=116620), and a carved welcome sign | You know at once which town it is. Our own bear, not a copy of that one |
 | **Library** | Books that teach, the quietest room in town |
+| **The school garden** (Chris found it on the map, "100%"). The real one has [gardens and a greenhouse](https://carrot-bronze-bld8.squarespace.com/blog/5-friday-apr-25-concrete-farm-to-school), and students sold what they grew at the market on Saturdays | Everything went wild for eighteen years and planted itself: potatoes, beans, berries, apple trees. A greenhouse with half its panes, seeds in tins, tools in a shed. **The best place in the valley to start growing food** |
+| **The ruins of the first cement plant** on the east side of the river, [closed in 1919](https://www.historylink.org/file/22802), full of graffiti. It was a ruin a hundred years before anything happened | The biggest dark place in town. Halls without a roof, trees in them, tunnels for the belts, a tower with a view. Here the strongest of the dead, and the best thing to find |
+| **The old hospital** on the east side, [two floors, from about 1909](https://www.historylink.org/file/22802), the doctor lived upstairs. Not known whether it still stands | Medicine for whoever dares. Invented inside, and with respect |
+| **Eleven saloons,** and in 1916 alcohol was forbidden here, [so they became pool halls and cigar rooms](https://www.historylink.org/file/22802) | **A hidden cellar below the tavern,** with a door behind a shelf. Moonshine, and a tunnel to the next house (invented) |
+| **An old hotel and the hall of a lodge** on Main Street | A corridor with twelve doors. Behind one of them somebody lived for years |
+| **The railroad ran down Main Street.** The rails are gone, and it is a [trail of 22 miles down the valley](https://issuu.com/guycorp/docs/sg_final23web/s/29302322) today | The quiet way out of town: no cars, few of the dead, not wide enough for the truck. The way the people went on foot, so their traces are there |
+| **The museum of the loggers** (39, 207), with [a bunkhouse, a cook shack, a blacksmith's shop and old logging tools](https://www.concreteheritagemuseum.org/exhibits.html) | Tools that need no power: two-man saw, axes, an anvil with bellows. The only place where you learn to forge |
+| **Lake Shannon above the dam,** with a boat ramp and a lookout. Once somebody [rented out about fifty boats there](https://www.historylink.org/file/22802) | With the bigger map: a boat, fishing, and the view down on the whole town |
+| **The park at the silos:** [skate park, playground, basketball court, water playground](https://concrete-wa.com/our-area/top-sites/), bus stop | The dead walk down into the skate bowl and do not get out again |
+| **The market on Saturdays,** the only grocery store for miles, the post office | Stalls folded up in a shed. Mail nobody delivered: every letter leads to a house in town |
+| **The forest that belongs to the school** | Signs with the names of plants, for the first lesson in wild food |
+
+**The small things** you walk past, from the pot with the tree to the wind chime, and **what we may show of a real town and what not:** [SMALL_THINGS.md](SMALL_THINGS.md). In `game/public/assets/props/` there are an RV, a camper, a van, a tent and a fish trap already.
 
 Not in the game: the cemetery (no graves), and nothing of the tribe whose land this is.
 
