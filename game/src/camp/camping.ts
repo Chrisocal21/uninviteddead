@@ -17,7 +17,7 @@ export type Fire = { x: number; y: number; z: number; until: number };
 /** How long it burns to begin with, how much one branch adds, and the most it holds (game hours). A night is nine and a half. */
 export const BURNS = 6, BRANCH = 1.5, MOST = 12;
 /** How many fires of yours there can be. The oldest one goes. */
-const FIRES = 12;
+export const FIRES = 12;
 export const lit = (f: Fire, now: number) => f.until > now;
 export const left = (f: Fire, now: number) => Math.max(0, f.until - now);
 /** Where it would go in front of somebody, or why it cannot. */

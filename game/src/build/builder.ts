@@ -236,6 +236,8 @@ export async function createBuilder(root: HTMLElement, book: HTMLElement, houses
     },
     /** A table somebody made at the crafting page. */
     putThere(p: Placed) { turns_++; home.stand(p); },
+    /** Something of yours that somebody carried off, or took apart with their hands (`camp/moving.ts`). */
+    takeAway(p: Placed) { turns_++; home.away(p); },
     get turns() { return turns_; },
     /** What came, went or changed in the other player's game, by name (`keyOf`, or its name among the town's own). Null: it is gone, or as it was in the beginning. What each of them was, for the sounds. */
     heard(news: readonly { key: string; to: Piece | null }[], town: readonly { key: string; to: readonly number[] | null }[]): Heard_[] {

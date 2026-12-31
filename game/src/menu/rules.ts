@@ -4,6 +4,7 @@ import { clockText } from '../life/needs';
 import { dayText } from '../hud/rules';
 import { PARTS, isMod } from '../gun/parts';
 import { item, ITEMS, type Stack } from '../loot/loot';
+import { isWhole } from '../loot/whole';
 
 export type Item = 'play' | 'loose' | 'fresh' | 'together' | 'invite' | 'alone' | 'settings' | 'keys' | 'credits' | 'quit';
 /** `sure`: what the button says once you have pressed it, because pressing it again loses something. */
@@ -47,5 +48,5 @@ export function about({ id, n }: Stack, key: { eat: string; medicine: string }):
   const [buff = null, also] = goodsOf(id), meal = goodText({ buff, also });
   if (good) return `${name}. Gives back ${good}.${meal ? ` ${meal}.` : ''} ${heals ? key.medicine : key.eat} uses the best one for you.`;
   const why: Partial<Record<typeof kind, string>> = { ammo: 'Reloading takes these.', seeds: 'Plant them in a garden.', makings: 'For making things at camp.', gear: 'Lay it out to sleep and save.', part: 'Bolts on to a truck.', melee: 'To hit with.', tool: 'Starts a truck without its key, quicker.' };
-  return `${name}.${id === 'raw' || id === 'fish' ? ' Cook it at a campfire.' : OWN[id] ? ` ${OWN[id]}` : why[kind] ? ` ${why[kind]}` : ''}`;
+  return `${name}.${id === 'raw' || id === 'fish' ? ' Cook it at a campfire.' : OWN[id] ? ` ${OWN[id]}` : isWhole(id) ? ' Pick it to put it down.' : why[kind] ? ` ${why[kind]}` : ''}`;
 }
