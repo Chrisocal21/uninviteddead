@@ -97,8 +97,7 @@
           { "name": "Reasons to go back: a key that fits a door you remember", "state": "later" },
           { "name": "Bikes: quiet, no gas, and they fit on the truck", "state": "later" },
           { "name": "A junkyard where you pull the part your truck needs", "state": "later" },
-          { "name": "An old square two-seat pickup", "state": "later" },
-          { "name": "A trader who loves old cars, and you bring them to the river for him", "state": "later" }
+          { "name": "An old square two-seat pickup", "state": "later" }
         ]
       ] },
       { "month": "2027-06", "picture": "trout", "name": "Grow it and catch it", "goal": "You eat what you planted, caught and picked.", "blocks": [
@@ -184,6 +183,7 @@
         { "name": "Traders in the towns, and no money: you trade what you make", "state": "later" },
         { "name": "Smoke in the distance, and the people you find under it", "state": "later" },
         { "name": "Every trader has supply runs for you, and a story that ends", "state": "later" },
+        { "name": "One of them loves old cars, and you find them for him and bring them down to the river", "state": "later" },
         { "name": "The trail of the people who fled, from town to town", "state": "later" },
         { "name": "World events, whether you go there or not", "state": "later" },
         { "name": "Voices on the radio, and some of them lead somewhere", "state": "later" },
