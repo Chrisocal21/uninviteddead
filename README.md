@@ -2,6 +2,12 @@
 
 Newest first. Reload the page to see more. Nothing here is live yet.
 
+## You carried your crafting table into a house. The white outline shows where it will stand
+
+Dec 31, 2026, 12:53 PM, dropping
+
+![You carried your crafting table into a house. The white outline shows where it will stand](2026-12-31-20-53-27-you-carried-your-crafting-table-into-a-h.jpg)
+
 ## The ambulance broke down: hood up, a wheel off, the jack still under it, and the stretcher rolled out to the road
 
 Dec 31, 2026, 12:38 PM, fire station
