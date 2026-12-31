@@ -12,6 +12,14 @@
 
 **The one rule behind all of it.** Chris: "Everything is a branch. All the branches lead off of each other." A few simple things, and each is good for a lot. Boiled water cleans a wound, cooks a stew and waters a plant. "You can get hundreds of meals out of few ingredients. The same way here. That's how I want it to be."
 
+## Little rules from real life (Dec 31, 7:40 AM)
+
+Chris likes these: things that are true outside the game too, so nobody needs a tutorial. "Little things like that that we can utilize within our playthroughs."
+
+- Yes: **look at a can before you eat it.** Most cans are still good after 18 years. One that bulges or is rusted through makes you sick, as river water does today. It has the same name, but you see it in its picture and in your hand. Cooking does not save it. Idea: it is still good for scrap, or to throw so the dead look the other way.
+- **Chris:** a boxed battery from the auto shop gives quiet light. It is in [POWER_AND_WATER.md](POWER_AND_WATER.md).
+- Idea: flashlight batteries. The flashlight never runs out today, and it may be better that way.
+
 ## Power
 
 - **Chris:** the generator is in the volunteer fire station in Concrete, and not in the auto shop or the workshop. The fire axe is there too. People go there for the axe, see the generator, and remember it when they need power. No marker.
