@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 15:05",
+  "updated": "2026-12-31 15:15",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -76,6 +76,7 @@
           { "name": "47 real places of the town, one after the other, each with something to do", "state": "now" },
           { "name": "Small things in every yard: a pot whose little tree is higher than the porch now", "state": "next" },
           { "name": "Power poles with hundreds of old staples, and now and then a fresh sheet of paper", "state": "next" },
+          { "name": "Missing posters in the shop windows, and doors in town whose keys are far away", "state": "next" },
           { "name": "A fort some kids once dug into the dirt hills above town", "state": "next" },
           { "name": "A time lapse of the town, one picture for every year from 2019 to 2037", "state": "next" },
           { "name": "A ball field on Main Street, and the football field where everybody waited for help", "state": "next" },
@@ -224,6 +225,7 @@
         { "name": "Every trader has supply runs for you, and a story that ends", "state": "later" },
         { "name": "One of them loves old cars, and you find them for him and bring them down to the river", "state": "later" },
         { "name": "The trail of the people who fled, from town to town", "state": "later" },
+        { "name": "A board full of house keys, and it is up to you which one fits which door back home", "state": "later" },
         { "name": "World events, whether you go there or not", "state": "later" },
         { "name": "Voices on the radio, and some of them lead somewhere", "state": "later" },
         { "name": "Split up, and talk over walkie-talkies", "state": "later" },
