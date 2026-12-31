@@ -4,13 +4,23 @@
 
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
-**Updated:** Dec 30, 2026, in the morning
+**Updated:** Dec 30, 2026, 4:20 PM
 
 ## Start here
 
 *Where the work stopped on Dec 30, 2026. Whoever goes on, Chris or an AI tool, begins with this part.*
 
-**Where it stands:** everything that is finished is on `main` and live. Types, all 915 tests and the build pass. All eight points of Chris's list of Dec 30 (below) are in the game, some with a little left to do, and wait for him to play them.
+**Where it stands:** everything that is finished is on `main` and live. Types, all 1,075 tests and the build pass, and the live site was played through once more at 4:05 PM in a clean browser: title, new game, pause, pack, phone, cooking, handing things to Wes, pump, rifle, truck, Compatibility mode and Low. No errors.
+
+### Handoff notes, Dec 30, 2026
+
+1. **New today:** 26 weapon parts and a Weapons tab, a new sawed-off, pistol and pump shotgun, **the hunting rifle**, old roads and sidewalks in both towns, cooking with 12 recipes, rounder menus, more light in the woods by day. From the chat: a crowbar, sitting down, trees that stay felled and grow again, talks that come from what just happened.
+2. **Faster? Yes.** Low on the small graphics chip: 61 fps on average, 54 this morning, and the slowest moments went from 24 to 30. The stops right after you pick a hero are less than half as long. The rifle and the light in the woods cost nothing.
+3. **Tip:** on the strong AMD chip the game picks High by itself, and Medium runs much better there: 88 fps on Main Street and 62 in the Deep Woods, against 62 and 33. Settings, Graphics. On the small chip stay on Low.
+4. **Left out:** your companion handing you things with a real hand (step 11), because the chat was working in `game/src/friend/` until the end of the day. High on the small chip was not measured: Medium is already too slow there.
+5. **Try first tonight:** the hunting rifle, in the chest of the camp south-east of town, and a deer to go with it. Then cook that meat at the fire. Then take the truck to Main Street, with Medium on.
+6. **Nobody has listened to the sounds** of the pump, the rifle and the cooking yet. Say what sounds wrong.
+7. **Go on with:** step 11, then "If there is time left" below, from the top.
 
 ### Today: seven hours, and a game to play tonight (Chris, Dec 30, 2026)
 
@@ -36,11 +46,11 @@ He asked for this list so the work can go on without him. It counts as his go: d
 | 5 | Cooking, with real recipes | 3:30 | done `[claude]`: 12 recipes over a campfire, a wood stove or a fire barrel |
 | 6 | The menus: rounder and more modern | 4:30 | done `[claude]`: one round corner everywhere, fewer frames, one look for what is chosen |
 | 7 | Play the loop as Chris will, and fix what is wrong | 5:30 | done `[claude]`, 2:15 PM: every line below was played through, and what got in the way is fixed. The boxes stay open until Chris has seen it |
-| 8 | Hand it over | 6:30 | working on it `[claude]` since 2:55 PM: the speed run is done, the notes come at 4:30 PM |
+| 8 | Hand it over | 6:30 | done `[claude]`, 4:20 PM: speed run, a last look at the live site, and the handoff notes above |
 | 9 | **The hunting rifle** (Chris, 2:45 PM). The model is in the game already, its bolt has to be cut loose. Something to hunt with tonight. Where it is found: [WEAPONS.md](WEAPONS.md) | after the speed run | done `[claude]`, live since 3:57 PM: made new in code, with a bolt your right hand works after each shot. It lies in the chest of the camp south-east of town, with nine rounds |
 | 10 | **More light in the woods at noon.** A little, so you can see the ground and what stands there. Nights stay as they are. Before and after pictures of the same three places | after 9 | done `[claude]`, live since 4:03 PM: about three quarters more light on the ground deep in the woods by day. Open land, dawn, dusk and night are as they were |
 | 11 | **Your companion hands you things.** A hand held out with the thing in it, and yours takes it. Both ways. Pull `main` first: the chat is in `game/src/friend/` until about 5:00 PM | after 10 | left out today `[claude]`: that folder belongs to the other chat until the hard stop. First thing for the next run |
-| 12 | Hand it over again: a short speed run of only what 9 to 11 touched, and the handoff notes brought up to date | last | working on it `[claude]`, since 4:04 PM |
+| 12 | Hand it over again: a short speed run of only what 9 to 11 touched, and the handoff notes brought up to date | last | done `[claude]`, 4:20 PM: the woods run as fast as before, 61 fps on Medium on the strong chip |
 
 - **HARD STOP AT 5:00 PM (Chris, 3:35 PM). He takes the laptop home then, and goes on from there tonight.** By 4:45 PM everything that works is on `main` and everything else is pushed on its `wip/` branch, with one line here on what is missing. After 4:45 start nothing new: write the handoff notes and the last line in the day log.
 - **Steps 9 to 12 are new (Chris on the phone, about 2:45 PM): "I feel like we could do a lot more."** He wants the time until he is home used, so the run does not end at 3:34. Finish the speed run you are in, then go on with 9. The chat makes the wild food (below) at the same time.
@@ -164,16 +174,22 @@ Put the weapon parts live, then go straight on to the roads. **A helper does eve
 | Buildings that sit in the land and not on blocks of concrete | M.3 | 8 tests fail. **Do not merge** | `wip/buildings-in-land` |
 | New trees with real bark and branches | M.2 | Seen on its own test page only. Thin crowns, white specks, too green | `wip/trees` |
 | Parked cars, made anew | M.3 | Only the first part of the tool that will draw them | `wip/cars` |
+| A small graphics chip draws the older way (WebGL), 13 to 20% faster there | G.1 | Works. Missing: a look at the picture on such a chip, the loading time and the first seconds measured, and laptops with two chips of one maker. `?gpu` switches it off | `wip/small-chips` |
 
-These began about 40 commits ago. For each: bring the newest `main` into it, finish it, check it, look at it in the game, and only then put it on `main`.
+The first three began about 40 commits before today's work. For each: bring the newest `main` into it, finish it, check it, look at it in the game, and only then put it on `main`.
 
 **Before anything goes to `main`:** in `game/` run `pnpm test` and `pnpm build`. Then look at it in the game three times: as usual, with `?gl` in the address (browsers without WebGPU), and with `?tier=low`. Then the short run in [SPEED_LOG.md](SPEED_LOG.md). A push to `main` is live about a minute later.
 
 **Small faults we know of**
 
-- The woods and some rooms are quite dark at noon. That waits for Chris's word on the new look.
+- Some rooms are quite dark at noon. That waits for Chris's word on the new look. The woods are lighter since Dec 30.
 - In some town houses the stairs cut across a window.
 - The light of a lamp you put up goes through inner walls.
+- In the truck: no hands on the wheel, the needles never move, the mirrors are plain gray, and the road shows through a gap between the door and the dash.
+- For about 4 seconds after the title, short presses on a controller do nothing.
+- Watering the garden uses no water and shows no stream.
+- "The Big River" in the Mods list puts you inside a bush.
+- A dark patch where the road ends under the east end of the old bridge.
 
 **Nobody has tried yet:** a controller with the build menu, the companion's ring and taking things apart; a real Firefox on Linux, an older Mac and a gaming PC; driving and a horde in a browser without WebGPU.
 
