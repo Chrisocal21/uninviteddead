@@ -134,6 +134,24 @@ The pattern Chris likes, in his words: "Oh, I have to go do this to get that to 
 - Yes (8:52 AM): **a trap can always be spotted.** Something about it does not fit: a circle for food, but no tracks to the door, or a window nailed shut from the outside. If you get caught, you see afterwards what you missed.
 - What it needs: rain (it is there as a try-out), and a piece of chalk in schools, garages and shops. Your own marks also go on your map. The paint marks in [BEST_SURVIVOR_GAME.md](BEST_SURVIVOR_GAME.md) are the same thing, so build them once.
 
+## Locked, and the key is somewhere in here (Dec 31, 8:53 AM)
+
+- Yes: some doors are locked, and the key is close by. In a desk drawer, on a hook by the back door, in the manager's pocket.
+- Yes: or you force it. That is loud, and the dead come.
+- **Chris:** "So it's like a little mini game." He means the stash houses in a big crime game: you get in, clear the place, find the code on a note, and open the safe.
+- How Claude reads that: **the building is the mini game.** You look around, you put it together, you open it. No lock picking screen where you turn a pin.
+
+Suggested by Claude, not confirmed:
+
+- **Not every door.** Most houses stay open, otherwise it gets to be a chore. Locked means there is something good behind it: a gun cabinet, the medicine room, the cage in the hardware store, the office at the back.
+- **Every new game puts the key and the code somewhere else.** Otherwise the answer is on the internet after a week, and nobody looks around any more. The key is always in the same building, so you never search the whole town.
+- **The code tells you something about the people.** Not a note with six numbers: a birthday ringed on the calendar, the year on a wedding photo. You open the safe because you looked at how they lived.
+- **Safes have a dial.** After 18 years every keypad is dead.
+- **As two:** one looks for the key, the other one holds the door.
+- **Try it in one place first:** one house in Concrete with a gun cabinet. If that is fun, it goes into other buildings.
+
+There is no lock in the game yet. Row 8.1c of the phase tracker is the same idea ("locks and lock picks", Chris, Dec 28, with a "maybe").
+
 ## Photography
 
 - **Chris:** photos with your phone, and later a film camera you may find, with film spread around the world. The photos can hang in the home you are staying in.
