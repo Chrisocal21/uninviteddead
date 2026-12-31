@@ -250,6 +250,18 @@ How it could work, suggested by Claude:
 - **It is water that did it: eighteen winters of rain and snow on things nobody moves.** Moss is thickest where it stays wet: the north side, under a broken gutter, under trees, along the curb. Paint peels in sheets, wood goes black and soft at the foot of a wall, a gutter that broke leaves a green streak down the whole wall, low spots in the road hold water with a green skin. Whatever stood still sank in.
 - And the other way round: a dry spot under a deep porch still looks almost like 2019. That contrast makes the rest look old.
 
+**Chris on the green, first look on the laptop (12:52 PM):** it is "starting to look pretty good", most of all what grows through the street. Two things to change:
+
+1. **It grows where the crack is.** "It needs to be more realistic, like in the physical cracks of the street. Not just taking over the center of a concrete part, unless it has a crack in it."
+   - The street already knows where its cracks are: the picture of the worn street (`wear`, in `land/world/road.ts`) has dirt in a crack as half and gravel in a hole as full in its fourth channel, laid along the road (`WEAR` metres long, `ACROSS` wide). Read the same picture when the plants are set, at the same place along and across, and set one only where that says crack or hole. So picture and plant can never disagree.
+   - Besides that only: the joints between the slabs of a sidewalk (`SLABS`), the line between road and curb, the broken edge of the road, along the foot of a wall. A whole slab of concrete stays bare.
+   - It follows the crack: a thin row of grass and moss along it, thicker where two cracks meet or a hole is, one bigger weed now and then. No round tufts out of nowhere.
+2. **Vines lie flat on the wall,** "like vines actually do", "not like building itself off the wall".
+   - Leaves one over the other like shingles, tips down, two to five centimetres off the wall, turned with it. Thin brown stems underneath that you see where the leaves are thin.
+   - They start at the ground at one spot, climb and spread like a fan, go around windows and over boards, and thin out at the edge into single shoots.
+   - Off the wall only where nothing holds them any more: hanging from the edge of a roof, a gutter, a wire.
+   - From the side of the wall you see almost no thickness. That is the test.
+
 ### Fridges after 18 years without power (Chris, 11:36 AM)
 
 **Chris:** "There's open refrigerators in some houses that potentially have spoiled food and mold and whatnot growing out of it. No power is on, so we need to rethink that situation of what we find in the refrigerators. I don't think fresh food will be found in there. It would just be like drinks, stuff that can withstand 18 years almost."

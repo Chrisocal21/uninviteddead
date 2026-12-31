@@ -26,6 +26,8 @@ Each one is small, seen from the street, and finished before the next one starts
 
 **The bar (Chris, 12:13 PM, on the first picture): clean and eighteen years "kind of look the same". You have to see the difference in one second, from across the street.** So the green comes first, and more of it: vines up the walls and over the roof edge, thick moss on roofs, steps and curbs, and green growing in the streets. It rained and snowed on all of it for eighteen winters, and nobody moved a thing. The rest of what he said is in [NIGHT_IDEAS.md](NIGHT_IDEAS.md), "Eighteen years on it".
 
+**For lane 1 (Chris, 12:52 PM):** the green looks good. Now it has to grow **out of the cracks that are really there** (read the crack map of the street, never the middle of a whole slab), and **vines lie flat on the wall**, not built up off it. How: [NIGHT_IDEAS.md](NIGHT_IDEAS.md), "Chris on the green".
+
 | Done | Quick win | Branch |
 |---|---|---|
 | [ ] | **1. Green takes over:** lawns knee high, grass and small bushes in the cracks of the road, on the sidewalks and along every wall | `wip/world-1` |
