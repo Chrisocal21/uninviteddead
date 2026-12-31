@@ -17,6 +17,14 @@ describe('the hand while you do something', () => {
       for (let i = 1; i <= steps; i++) { const now = reachAt(how, i / steps); expect(Math.hypot(...now.at.map((v, j) => v - was.at[j])), `${how} at ${i / steps}`).toBeLessThan(0.085); expect(Math.max(...now.turn.map((v, j) => Math.abs(v - was.turn[j]))), `${how} at ${i / steps}`).toBeLessThan(0.45); was = now; }
     }
   });
+  it('shows you the hand, not only the end of a sleeve', () => { // the fingertips stand higher in your view than the wrist, or the cuff hides them
+    const high = (y: number, z: number) => Math.atan2(y, -z), HAND = 0.17;
+    for (const how of ['take', 'put', 'rummage', 'drawer', 'pluck', 'sow'] as const) for (let k = 0.2; k <= 0.8; k += 0.02) { const { at: [, y, z], turn: [pitch, yaw] } = reachAt(how, k); expect(high(y + HAND * Math.sin(pitch), z - HAND * Math.cos(pitch) * Math.cos(yaw)) - high(y, z), `${how} at ${k.toFixed(2)}`).toBeGreaterThan(0.04); }
+  });
+  it('reaches with an open hand, turned the way it will hold the thing, and only then closes round it', () => {
+    const { shows, long } = doing('take'), from = shows![0]; expect(from * long, 'it is not gone for long before you hold it').toBeLessThan(0.2);
+    const before = reachAt('take', from - 0.03), held = reachAt('take', 0.6); expect(before.grip).toBe('loose'); expect(held.grip).toBe('fist'); expect(Math.abs(before.turn[2] - held.turn[2]), 'no twist on the way').toBeLessThan(0.15); expect(held.at[2], 'to you').toBeGreaterThan(before.at[2] + 0.1);
+  });
   it('stays within reach of an arm', () => { for (const how of HANDS) for (let k = 0; k <= 1; k += 0.02) expect(Math.hypot(...reachAt(how, k).at), how).toBeLessThan(0.72); });
   it('does the thing while the hand is there', () => { for (const how of HANDS) { const { does } = doing(how); expect(does).toBeLessThan(0.95); if (does) expect(muchAt(does), how).toBeGreaterThan(0.95); } });
   it('brings the body in and lets it go again', () => { expect(muchAt(0)).toBe(0); expect(muchAt(1)).toBe(0); expect(muchAt(0.5)).toBe(1); });
