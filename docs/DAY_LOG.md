@@ -6,30 +6,30 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 30, 2026, 6:01 PM
+**Last update:** Dec 30, 2026, 8:09 PM
 
-- **Step:** Two players, tonight
-- **Doing:** The relay is up. Two copies of the finished game played over it. Waiting for a second device.
-- **Next:** Two real devices with a room code of Chris's own.
-- **The live game:** The pretend player and two windows on one computer (pause menu, Mods). The relay part waits for the live site.
-- **Stuck or broken:** The live site takes no new version for now: the free plan allows about 100 a day and today used them up.
-- **Waiting on Chris:** A yes or no from Chris on where the game may stand meanwhile.
+- **Step:** Two players: the same dead for both
+- **Doing:** The same zombies for both players. Whoever opened the room thinks for them, and the other one sees the same ones.
+- **Next:** Doors and boards, then loot and the truck, one at a time.
+- **The live game:** Two people played together tonight over the live site. New: the dead carry something useful, your companion patches you up, bad wounds stay, the same trees for both, no exhaust sound.
+- **Stuck or broken:** Nothing. Still separate for two players: the zombies, boards, doors, loot and trucks.
+- **Waiting on Chris:** Nothing right now.
 
 ## Newest pictures
 
 All of them, with captions: [docs/pictures](pictures/README.md).
 
+![Hurt to under half your health, it stays that way until somebody patches you up. With no medicine, two pieces of cloth will do.](pictures/2026-12-30/2008-wound-cloth.jpg)
+
+*8:08 PM, step Wounds: Hurt to under half your health, it stays that way until somebody patches you up. With no medicine, two pieces of cloth will do.*
+
+![The live site, two copies in one room, talking over the relay. Left: Nora sees Wes at the old bridge. Right: Wes sees Nora.](pictures/2026-12-30/1803-two-players-live.jpg)
+
+*6:03 PM, step Two players: The live site, two copies in one room, talking over the relay. Left: Nora sees Wes at the old bridge. Right: Wes sees Nora.*
+
 ![Main Street, two copies of the game side by side on one computer. Left: Nora's screen, looking at Wes. Right: Wes's screen at the same moment, looking at Nora.](pictures/2026-12-30/1727-two-players.jpg)
 
 *5:27 PM, step Two players: Main Street, two copies of the game side by side on one computer. Left: Nora's screen, looking at Wes. Right: Wes's screen at the same moment, looking at Nora.*
-
-![The needles on the dash move now: speed on the left, engine warmth on the right. On the live site, Medium graphics.](pictures/2026-12-30/1631-truck-dash.jpg)
-
-*4:31 PM, step Small faults: The needles on the dash move now: speed on the left, engine warmth on the right. On the live site, Medium graphics.*
-
-![The same spot in the woods at noon, left before and right now. The ground, the ferns and the camp can be made out; nights stay as dark as they were.](pictures/2026-12-30/1602-woods-light.jpg)
-
-*4:02 PM, step Step 10: The same spot in the woods at noon, left before and right now. The ground, the ferns and the camp can be made out; nights stay as dark as they were.*
 
 ## Today's steps
 
@@ -50,6 +50,9 @@ What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
 
 **Dec 30, 2026**
 
+- **6:40 PM** Chris played with a second person over the live site, the first real game for two. Seeing each other works. Zombies and boards were still separate.
+- **7:41 PM** Every one of the dead has cloth and something that fits who they were. Your companion patches you up, or goes off to find something. The exhaust sound is gone. In a room both of you have the same trees and bushes.
+- **8:09 PM** Bad wounds stay: hurt to under half, your health no longer comes back by itself until somebody patches you up. Medicine, or two pieces of cloth. 1,170 tests pass.
 - **6:01 PM** The relay for two players is up. Tried over it: walking, shots, a dropped line, a third person, the host leaving. Fixed on the way: a short break in the Wi-Fi would have locked you out, and two who came in at the same moment stood inside each other.
 - **5:27 PM** Two players see each other for the first time: two copies side by side, Nora on one screen and Wes on the other, on Main Street. The pretend player works too.
 - **4:37 PM** **That was the day.** Everything that works is on the main version and live. What is half done is on its own branch, with a line in the tracker on what is missing. One last speed run with everything in it: 86 fps on Main Street and 61 in the Deep Woods, on Medium on the strong chip, the same as before the wild food came in.

@@ -8,6 +8,20 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 30, 2026
 
+### A bad wound stays
+
+![Hurt to under half your health, it stays that way until somebody patches you up. With no medicine, two pieces of cloth will do.](2026-12-30/2008-wound-cloth.jpg)
+
+Hurt to under half your health, it stays that way until somebody patches you up. With no medicine, two pieces of cloth will do.  
+*8:08 PM, step Wounds. File: `docs/pictures/2026-12-30/2008-wound-cloth.jpg`*
+
+### The first game over the internet
+
+![The live site, two copies in one room, talking over the relay. Left: Nora sees Wes at the old bridge. Right: Wes sees Nora.](2026-12-30/1803-two-players-live.jpg)
+
+The live site, two copies in one room, talking over the relay. Left: Nora sees Wes at the old bridge. Right: Wes sees Nora.  
+*6:03 PM, step Two players. File: `docs/pictures/2026-12-30/1803-two-players-live.jpg`*
+
 ### Two players see each other
 
 ![Main Street, two copies of the game side by side on one computer. Left: Nora's screen, looking at Wes. Right: Wes's screen at the same moment, looking at Nora.](2026-12-30/1727-two-players.jpg)
