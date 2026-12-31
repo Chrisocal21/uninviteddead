@@ -50,6 +50,7 @@ When a file says "Part 6", this table tells you where that is.
 | | [PEOPLE_AND_PLACES.md](docs/PEOPLE_AND_PLACES.md) | Burn barrels and other traces, places somebody already made safe, and the few people who still live here |
 | | [SOUNDS.md](docs/SOUNDS.md) | Real sounds: where they come from, and which ones may never be in this repo |
 | | [WILD_FOOD.md](docs/WILD_FOOD.md) | What grows in the woods and at the water, what goes bad, being sick, poisoned bait, how fit you are, and the recipe books |
+| | [WEATHER.md](docs/WEATHER.md) | Rain: what we take from free sources and what we make |
 | | [POWER_AND_WATER.md](docs/POWER_AND_WATER.md) | Solar panels, batteries, the breaker box, and running water for the house and the planters, later in the game |
 | | [WEAPONS.md](docs/WEAPONS.md) | Every gun, made or planned: ammo, parts they share, pieces of their own, and what to make first |
 | | [MESHY_LIST.md](docs/MESHY_LIST.md) | Models to make next, and the rules for them |
