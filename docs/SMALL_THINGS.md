@@ -35,7 +35,7 @@ Hinted at in town: a drawing of the fort on a fridge, a bicycle with dirt from u
 - **Which poles:** the one in the middle of Main Street, the one at the bridge, one at the school, one at the store. All others have staples and nothing on them: the habit died out there.
 - **What hangs there:** somebody is looking for somebody. A trade: "salt for boots". A warning about a street. A drawing of a dog. The numbers people crossed out. Nobody puts a name.
 - How to build it: one picture of staples and rust with depth in it, around the pole like a sleeve. No single staples, so it costs next to nothing. Papers come through `age.ts` like everything else, only that they are months old and not years.
-- Later it tells you what is new in the game: [LIVABLE.md](LIVABLE.md)
+- Later one of the leaflets from the helicopter hangs there too: [WORLD_EVENTS.md](WORLD_EVENTS.md)
 
 **The same goes for signs** (Chris: "aging to like signs"): paint goes first on the south side, red fades before black, screws leave rust tears, moss sits on the upper edge and in carved letters. Behind a sign that fell off, the wall is as bright as in 2019.
 

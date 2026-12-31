@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 14:40",
+  "updated": "2026-12-31 14:45",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -109,7 +109,7 @@
       { "month": "2027-04", "picture": "side-street", "name": "A free demo", "goal": "Concrete, the first five days, free for everybody.", "blocks": [
         [
           { "name": "The free demo", "state": "later" },
-          { "name": "After that, something small and new every week, announced on a power pole on Main Street", "state": "later" },
+          { "name": "After that, something small and new every week", "state": "later" },
           { "name": "The laundromat runs again when you bring a generator and water", "state": "later" },
           { "name": "A button to tell us what went wrong", "state": "later" },
           { "name": "Marks on doors, and locked rooms with the key somewhere in the building", "state": "later" },
@@ -161,6 +161,7 @@
           { "name": "Every day has a date, and you start on October 25", "state": "later" },
           { "name": "Weather you can read: the sky, the geese, an old barometer", "state": "later" },
           { "name": "Rain barrels that fill up, and boards that rot faster", "state": "later" },
+          { "name": "Barrels joined with hoses, up to a washer that runs again in the laundromat", "state": "later" },
           { "name": "The weather Concrete really had, day by day", "state": "later" },
           { "name": "A river that rises and falls like the real Skagit", "state": "later" },
           { "name": "A road that is gone one morning, after a week of rain", "state": "later" }
@@ -211,6 +212,7 @@
         { "name": "A bow for the quiet days", "state": "later" }
       ] },
       { "name": "Power and water at home", "why": "Light without the noise, and a fridge that runs.", "items": [
+        { "name": "Fresh greens in winter: a garden in water, without soil", "state": "later" },
         { "name": "A battery and solar panels next to the generator", "state": "later" },
         { "name": "A breaker box where you say what stays on", "state": "later" },
         { "name": "Old hand pumps, springs and running water", "state": "later" }
@@ -369,6 +371,8 @@
     { "id": "events", "name": "World events", "part": "after", "about": "Things that happen on the map whether you go there or not.", "percent": 5, "worked": "2026-12-30", "state": "later", "items": [
       { "name": "The plan, and how they take turns", "state": "done", "when": "2026-12-30" },
       { "name": "A supply drop", "state": "later" },
+      { "name": "Leaflets from a helicopter that send you somewhere", "state": "later" },
+      { "name": "A relief camp that stays a week in one town and then moves on to the next", "state": "later" },
       { "name": "Something big on the road", "state": "later" }
     ] },
     { "id": "cooking", "name": "Cooking DLC", "part": "dlc", "about": "Our name for it, not something you pay for. The work comes before the fire: cut, grind, crush and mix, and then watch it turn brown. The first part is meant to get it to about a quarter.", "percent": 25, "worked": "2026-12-31", "state": "later", "items": [

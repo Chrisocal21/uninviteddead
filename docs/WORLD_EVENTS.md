@@ -24,6 +24,37 @@ Chris: some of what Deadside does may fit, a lot of it he does not want to steal
 
 **Now and then it goes wrong:** the parachute hangs in a tree, it lands on a roof, or it goes into the river and drifts.
 
+## The leaflets, and the camp they send you to (Chris, Dec 31, 2026, 2:25 to 2:29 PM)
+
+"What if we had like a propaganda drop? They drop pieces of paper all over from above into the city. When they land and you go and grab one, it tells you to go to Rockport, because there's almost like a quote Red Cross event happening there. It's a mobile event that'll happen throughout the map: every day during the week in that city, then the next week in another city. You can't pick it up on your map until you physically get there."
+
+**This really was done:** planes have dropped leaflets that [told people where food was coming down and when](https://en.wikipedia.org/wiki/Airborne_leaflet_propaganda).
+
+### The leaflets
+
+1. The same helicopter you know from the crates. You hear it, you look up, and this time the sky over town turns white.
+2. A few hundred sheets come down slowly, turning, with the wind. They rustle. They end up in gutters, on roofs, in the blackberries, on the hood of a car, and one goes through a broken window.
+3. You pick one up. **It names a town, a place in it and how long,** and nothing else. No arrow, no mark on the map. The mark comes when you have been there.
+4. The dead heard it too, exactly as with the crate.
+5. After that they lie there like all paper outside does: white for some days, then gray, then mush after the next good rain ([TIME_LAPSE.md](TIME_LAPSE.md)). **Somebody staples one onto the power pole on Main Street** ([SMALL_THINGS.md](SMALL_THINGS.md)). So if you were not home when they fell, you find out there.
+
+How to build it: one drawing for all of them, falling in the graphics chip, like the rain. The few you can pick up are real things, the rest is only a picture.
+
+### The camp
+
+- **One week in one town, then the next town.** A week is a week in the game: seven days, about two hours and fifty minutes of playing. Time stands still when you are not there, so nobody ever misses it because of work.
+- **Every day of that week has something else,** always small, always free: a hot meal, somebody who looks at your leg, clean water, a blanket, a haircut, a table to swap things, a list of names on a board.
+- **On the last day the leaflet for the next town hangs there.**
+- **It is not a place to loot** and not a place to stay the night. It never beats going out yourself (the rule below).
+- It stands where people used to gather: the school field, the ball field, the airfield. Two tents, a fence, a generator, a truck. Few people and not much talk. Hardly anybody is alive in this world, and that has to stay true, so three or four and no more.
+- What they leave behind when they move on: flat grass, tent pegs, a cold fire, one thing forgotten.
+
+**Name and sign:** ours. The words "Red Cross" and the cross itself are protected by law in the USA, so neither goes on a tent, a box or a leaflet. A made-up relief group with its own sign.
+
+**Where it starts:** Rockport is on hold until Concrete is right. So the first camp stands on the airfield above Concrete, and the wandering begins when the second town opens. That is then the best reason to go there for the first time.
+
+Who these people are is not written down here.
+
 ## The kinds of crates
 
 *(Chris)* food and water, first aid, weapons, ammo, and other things. **We use `props/supply_case.glb`,** the orange case with two latches, which is in the game already. One model in five colors, with the word on the lid, so nobody has to go by the color.

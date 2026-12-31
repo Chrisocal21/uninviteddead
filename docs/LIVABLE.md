@@ -35,11 +35,11 @@ Nothing may appear out of thin air. The world has to bring it:
 
 ### 3. How do you find out?
 
-**On Chris's power pole.** Hundreds of rusty staples on it, eighteen years of them, and on top of all that one sheet of fresh paper. Whatever is new in the game this week hangs there, written by somebody in this world: "Crossed at the old bridge. Left the pack I couldn't carry behind the church." No window, no red dot, no "what's new" page you click away. **You walk past the pole on Main Street because you want to know what is on it.** (Suggested by Claude, made of Chris's two ideas from the same minute.)
+Claude suggested that a fresh paper on the power pole says what is new in the game. **Chris, 2:26 PM, has something better: leaflets from the sky, and they are not about updates.** "Not really updates as in commit and push. It's pointing you in the direction of" a place where something happens. So:
 
-- After some weeks the rain takes the paper, and one more staple stays
-- It is the same pole in every game, so players can talk about it
-- It never says who puts the papers up. You never meet them. Once, the staple is still shiny
+- **In the world:** leaflets and the camp that moves from town to town ([WORLD_EVENTS.md](WORLD_EVENTS.md)). They belong to this world and never talk about a version of the game
+- **What is new in the game** stands on the page at `/roadmap`, as it does today
+- The pole keeps its staples, and somebody staples a leaflet onto it
 
 ## What keeps it alive between the updates
 
