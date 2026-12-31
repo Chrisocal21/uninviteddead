@@ -73,7 +73,21 @@ The map today has 249 buildings, each on the spot of a real one. More houses com
   - A small meadow above the houses, a dozen graves, a low fence of branches. Not near the real cemetery and not like it
   - Everything is wood and stone from here: boards, crosses, a ring of river stones, a fence post, an oar. Every one different, because every one was made by somebody else. Not everybody believed the same, and you see that
   - **No names.** Rain took what was written on them. The oldest are gray and lean, the newest one is still brown
-  - Wild flowers on top, lupine from the meadow (in the game already). One of them has fresh ones
+  - **Somebody brings flowers** (Chris, 2:41 PM: "Yes, yes"). Always wild ones, picked on the way up, tied with a blade of grass. Fresh for about three days, then they hang their heads, and some days there is nothing. You walk past, and it is empty. You come back, and there are new ones. Never while you look
+  - **Now and then somebody from out of town comes, too** (Chris). You do not meet them. You see that they were there: flowers on another grave, flowers that do not grow around here, a foot print, the grass pressed down where somebody sat
+  - Which flowers follows the year, so whoever knows them can read the month:
+
+    | When | What lies there |
+    |---|---|
+    | **October, when the game starts** | [Pearly everlasting](https://www.rainyside.com/plant_gallery/natives/Anaphalis_margaritacea.html): small white ones that grow [by the roads here](https://webspace.pugetsound.edu/facultypages/kirkpatrick/fieldbotany/family_pages/Asteraceae/anaphalis_margaritacea.htm) and stay the way they are when they dry. There could not be a better name |
+    | Winter | A bundle of the dried ones, with a branch of cedar or white snowberries |
+    | March, April | [Trillium](https://blog.ncascades.org/?p=25406), the first white flower in the woods |
+    | From May | Lupine, daisies |
+    | Summer | **Poppies** (Chris), fireweed, harebells |
+
+  - Lupine, daisies, fireweed and harebells are in the game (`land/plants/cards.ts`). New: pearly everlasting, trillium and poppies
+  - Suggested by Claude: you can put down a flower as well. Nobody asks you to, and nothing happens. It lies there until it wilts
+  - How: a pure rule from the day and the season, the same for two players, nothing in the save except your own flower
   - **A quiet place, that is the rule:** the dead do not come here, nothing to take, nothing to dig, no task, no message, no point on the map. Only wind. You can stand there for a moment. No small graves
   - Your companion takes off the cap, says nothing, and waits until you go
   - **One stands apart, under a tree of its own:** two rough boards tied with twine, set so far over that it is an X. **That is on purpose. Do not straighten it.** Nothing explains it. If you look at it for long, one of the two says: "Somebody put that one in crooked." And after a while the other one: "No. I don't think they did."
