@@ -140,6 +140,7 @@ import { climbs } from './world/climbs';
 import { closures } from './world/closures';
 import { closedSigns } from './world/closuresView';
 import { roadblock } from './world/roadblock';
+import { clearOf } from './world/queue';
 import { between, before, doorBy, doorsOf, inDoorway, outOf, slabOf, throughBy, type Door } from './world/doors';
 import { lookOfGlass } from './world/leaves';
 import { createDoors } from './world/doorsView';
@@ -158,6 +159,9 @@ import { deckOf, onDeck, piers, railPush, walls } from './world/solid';
 import { createRooms } from './world/roomsView';
 import { loadThings as loadShapes } from './world/things';
 import { createTown } from './world/town';
+import type { Canvases } from './world/canvas';
+import { marksOf } from './world/marks';
+import { createMarks, marksPicture } from './world/marksView';
 import { loadTires } from './world/tiresView';
 import { weatherMap, wornMaterial } from './world/worn';
 import { town as years_ } from './world/age';
@@ -238,7 +242,7 @@ const { AREA: { layout: LAND, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades
   throw error;
 });
 /** What is still in the streets: some of it was taken apart. */
-const CLUTTER = { ...LITTER, items: LITTER.items.filter((i) => !isGone(SAVED?.picked, i.kind, i)) };
+const KEPT_STANDING = SAVED ? [...SAVED.cars, ...SAVED.boxes, ...SAVED.things, ...SAVED.fires, ...SAVED.rolls, ...unpack(SAVED.built)] : [], CLUTTER = { ...LITTER, items: LITTER.items.filter((i) => !isGone(SAVED?.picked, i.kind, i) && clearOf(i, KEPT_STANDING)) };
 /** Where the travel key goes: the views, then the nearest camp and garden. Kept out of the map's own list, so the land is not made again. */
 const STOPS = [...LAND.viewpoints, ...CAMPS.slice(0, 1).map((c) => ({ name: 'The Campsite', pos: { x: c.x + 5 * Math.sin(c.yaw + 0.5), z: c.z + 5 * Math.cos(c.yaw + 0.5), h: 1.7 }, look: { x: c.x, z: c.z, h: 0.7 } })), ...(HERE === 'concrete' ? [{ name: 'The Back Yard', pos: { x: 71, z: 78.6, h: 1.7 }, look: { x: 74.6, z: 81.5, h: 0.4 } }] : [])];
 const LOOK = 0.0022, FOV = 68, START = 5;
@@ -331,12 +335,13 @@ async function main() {
   const putBack = (p: Stood) => { player.place(p.x, p.z, p.yaw, 0); if (p.y === undefined) return; const f = floorAt(p.x, p.z, p.y + 0.4); player.y = Math.max(f, Math.min(p.y, f + 3)); };
   const floorAt = (x: number, z: number, feet = Infinity) => Math.max(valley.heightAt(x, z), deckAt(x, z, feet), insideAt(x, z)?.floorAt(x, z) ?? -Infinity, built?.stand.floorAt(x, z, feet) ?? -Infinity);
   lookOfGlass(scene.environment!, await weather);
-  const town = createTown(PLOTS, open, spans, valley.heightAt, await worn, paneMaterial(scene.environment!, await weather, null), TRADED, pieces, CLUTTER, closed, kit_, await weather, YEARS); scene.add(closedSigns(closed));
+  const canvases: Canvases = { walls: new Map(), poles: [] }, town = createTown(PLOTS, open, spans, valley.heightAt, await worn, paneMaterial(scene.environment!, await weather, null), TRADED, pieces, { ...CLUTTER, left: CLUTTER.left?.filter((d) => !('plot' in d) || (valley.waterDepthAt(d.x, d.z) <= 0 && !valley.trunksNear(d.x, d.z, d.long / 2).length)) }, closed, kit_, await weather, YEARS, canvases); scene.add(closedSigns(closed));
+  const scrawls = createMarks(marksOf({ plots: PLOTS, roads: LAND.roads ?? [], bridges: BRIDGES, years: YEARS, canvases, trades: TRADED, taken: [...CLUTTER.items.filter((i) => i.kind !== 'paper'), ...pieces, ...closed].map((i) => i.points), groundAt: valley.heightAt, field: HERE === 'concrete' }), valley.heightAt, await marksPicture(tier), await weather); scene.add(scrawls.object);
   const [camps, shapes_] = await Promise.all([createCamps(valley.heightAt, await worn), loadShapes()]), roomsDrawn = createRooms([...insides.map((s, i) => ({ s, seed: PLOTS[OPEN[i].plot].seed })), ...kitHomes.flatMap((h) => h.rooms.map((s, i) => ({ s, seed: h.seed + i * 77 })))], await worn, shapes_), furniture = await createFurniture(rooms), garden = await createGarden(yards, valley.heightAt, land.plantLight);
   const store = STORE, saved = SAVED;
   if (saved) { land.clock.hours = saved.hours; land.setHour(land.clock.hour); } else land.setHour(Number(ask.get('hour') ?? 8));
   const doors = doorsOf(insides, saved?.doors), doorsDrawn = createDoors(doors, await worn);
-  const ways = waysOf(insides, doors, saved?.ways), waysDrawn = await createWays(ways, await worn), raid = new Raid(saved?.stood, LEVELS[levelOf(saved?.level)].horde, saved?.tier), within = (p: Vec) => housed(insides, p), waysIn = new Map(insides.map((s) => [s, ways.filter((w) => w.s === s)]));
+  const ways = waysOf(insides, doors, saved?.ways), wayAt = new Map(ways.map((w) => [w.key, w])), waysDrawn = await createWays(ways, await worn), raid = new Raid(saved?.stood, LEVELS[levelOf(saved?.level)].horde, saved?.tier), within = (p: Vec) => housed(insides, p), waysIn = new Map(insides.map((s) => [s, ways.filter((w) => w.s === s)]));
   const roomLight = createRoomLight(land.indoors, rooms, letsIn(rooms, ways, doors, () => built?.all ?? kitHomes.flatMap((h) => h.pieces))), /** Where the sun is, and how strong. */ sunAt = () => { const s = sunDirection(land.clock.hour); return { ...s, power: Math.max(0, Math.min(1, s.y * 6)) }; };
   scene.add(town.object, roomsDrawn.object, furniture.object, camps.object, garden.object, doorsDrawn.object, waysDrawn.object, waysDrawn.hands); land.soon(town.object, roomsDrawn.object, furniture.object, camps.object, garden.object, doorsDrawn.object);
   camera.fov = FOV;
@@ -614,6 +619,7 @@ async function main() {
   const wrenches = insides.find((s) => s.plan === 'workshop')?.blocks.find((b) => b.spot === 'tools' && !b.gone);
   /** A crowbar lies with the tools in another place. */
   const prys = insides.filter((s) => !wrenches || !s.blocks.includes(wrenches)).flatMap((s) => s.blocks).find((b) => b.spot === 'tools' && !b.gone);
+  for (const { place: p } of carPlaces(CLUTTER.items)) if (p.vehicle.line?.bare && !looked.has(called(p))) looked.set(called(p), []); // most of the line was searched long ago
   if (wrenches && saved && looked.get(called(wrenches))?.length === 0 && !pack.count('wrench') && !Object.keys(saved.picked).some((k) => k.startsWith('strip:'))) looked.set(called(wrenches), [{ id: 'wrench', n: 1 }, { id: 'screwdriver', n: 1 }]); // a save from before they were there
   if (toolbox && saved && !Object.keys(saved.ways).length && !pack.count('hammer')) looked.delete(called(toolbox)); // a save from before there was any use for one
   /** The pump shotgun is in the sporting goods store, in the case under the counter, with a few shells. */
@@ -1594,7 +1600,7 @@ async function main() {
       return oneOf({ key: `power ${g.on}`, list, also: `. ${gauge(g)}` });
     }
     if (!pack.count('gascan')) return null;
-    const car = CLUTTER.items.find((i) => (i.kind === 'sedan' || i.kind === 'wagon' || i.kind === 'pickup') && Math.hypot(i.x - player.x, i.z - player.z) < 4 && sdPolygon(player, i.points) < 1 && facing(player, i, 4) !== null && !picked.has(`gas:${plant_(i)}`));
+    const car = CLUTTER.items.find((i) => !i.line && (i.kind === 'sedan' || i.kind === 'wagon' || i.kind === 'pickup') && Math.hypot(i.x - player.x, i.z - player.z) < 4 && sdPolygon(player, i.points) < 1 && facing(player, i, 4) !== null && !picked.has(`gas:${plant_(i)}`));
     return car ? { hint: `${key} to fill your can from its tank`, act: () => { if (!pack.take('gascan')) return; picked.set(`gas:${plant_(car)}`, 1e9); take([{ id: 'gas', n: 1 }]); noise('water'); say2('A can of gas'); } } : null;
   };
   /** Set down in front of you, out of your pack. */
@@ -2857,7 +2863,7 @@ async function main() {
     if (playing() || live.on) roadOut();
     if (leaving) return;
     if (playing() || live.on) toppling(dt); fishing(dt); berries.update(player); wild.update(player); grillsDrawn.update(player); if (playing() || live.on) { baiting(dt); ailing(dt); } looting(dt); campingOut(dt); shine(dt); if (playing() || live.on) dust.update(dt);
-    town.update(camera); doorsDrawn.update(dt); waysDrawn.update(camera, playing() || live.on ? dt : 0);
+    town.update(camera); doorsDrawn.update(dt); waysDrawn.update(camera, playing() || live.on ? dt : 0); scrawls.keep((k) => { const w = wayAt.get(k); return !w || (w.glass && !w.boards); });
     boxesDrawn.update(dt); camps.update(camera, playing() || live.on ? dt : 0); roomsDrawn.update(camera.position); furniture.update(camera, playing() || live.on ? dt : 0); larder.update(camera.position, dt);
     truckViews.forEach((v, i) => v.view.update(playing() || live.on ? dt : 0, trucks[i].opened, camera));
     land.clock.paused = tools.still || (!playing() && !live.on); // the menu is up: the day waits too

@@ -11,6 +11,7 @@ import { bramblesOf } from './brambles';
 import { branchesOf } from './fallen';
 import { fits, shapeOf } from '../build/house';
 import { clutterOf } from './clutter';
+import { droppedOf, queueOf } from './queue';
 import { along, paving, plotOf } from './plots';
 import { TOWN_LOTS } from './frontage';
 import { tradesOf, type Fixed } from './trades';
@@ -63,6 +64,7 @@ const VIEWS = [
 /** What people left in the streets. Main Street's roadblock and the places you start from stay clear. */
 const WALKS = paving(PLOTS, ROADS);
 export const CLUTTER = clutterOf(PLOTS, ROADS, BRIDGES.map(under), [{ x: -114, z: 147, r: 11 }, ...VIEWS.map((v) => ({ x: v.pos.x, z: v.pos.z, r: 4 }))], OPEN.map((o) => backOf(PLOTS, o)), WALKS, /* the car parts shop and the saw shop */ new Set([plotAt(PLOTS, 74, 168), plotAt(PLOTS, -36, -138)]), VIEWS[VIEWS.length - 1].pos);
+{ const line = queueOf(ROADS, CLUTTER.items); CLUTTER.left = droppedOf(ROADS, line, CLUTTER.items); CLUTTER.items.push(...line); }
 const LOTS = [...TOWN_LOTS.concrete, ...(CLUTTER.parking ?? [])];
 
 export const CONCRETE: Layout = {
