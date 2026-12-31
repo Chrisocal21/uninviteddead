@@ -29,7 +29,8 @@ And three things that need no data:
 ## How we make it our own
 
 - **Eighteen years on top.** The data says how it was. The game says what became of it.
-- **The dams.** The real river is held back by dams, and nobody has opened a gate since 2019. What that does to the river is ours to invent, and it can become a story of its own.
+- **The dam in Concrete stands** (Chris, Dec 31, 1:24 PM: what was planned for it stays). One day a turbine turns there again, and the lamps on Main Street come on ([POWER_AND_WATER.md](POWER_AND_WATER.md)). It is full to the top, because nobody has opened a gate since 2019.
+- **There was one big flood in those eighteen years** (suggested by Claude, waits for Chris's yes, so nobody builds it yet). An invented one. The low streets by the river show it: a brown line on the walls, all at the same height, a boat in a tree, cars pushed into a heap, sand on the floors. Main Street up the hill stayed dry.
 - **Every number is there to be felt, not read.** No charts and no dates of real floods on the screen. Nobody is reminded of a real disaster.
 - **One year is picked** and mixed so that the first five days are fun: the first evening is dry, the first rain comes when you have a roof.
 
