@@ -115,7 +115,7 @@ import { Use } from './player/use';
 import { BODY, DEEP, EYE, Walker } from './player/walker';
 import { CAMPS, campAt, campSolids, chestBy, chestPlaces, clearing, inCamp, type Camp, type CampChest } from './world/camps';
 import { createCamps } from './world/campsite';
-import { carPlaces, carSpots, isCar, solidOf, type CarSpot, type Item as Litter } from './world/clutter';
+import { behindWheel, carPlaces, carSpots, isCar, solidOf, type CarSpot, type Item as Litter } from './world/clutter';
 import { climbs } from './world/climbs';
 import { closures } from './world/closures';
 import { closedSigns } from './world/closuresView';
@@ -290,7 +290,7 @@ async function main() {
   };
   const floorAt = (x: number, z: number, feet = Infinity) => Math.max(valley.heightAt(x, z), deckAt(x, z, feet), insideAt(x, z)?.floorAt(x, z) ?? -Infinity, built?.stand.floorAt(x, z, feet) ?? -Infinity);
   lookOfGlass(scene.environment!, await weather);
-  const town = createTown(PLOTS, open, spans, valley.heightAt, await worn, paneMaterial(scene.environment!, await weather, null), TRADED, pieces, CLUTTER, closed, kit_); scene.add(closedSigns(closed));
+  const town = createTown(PLOTS, open, spans, valley.heightAt, await worn, paneMaterial(scene.environment!, await weather, null), TRADED, pieces, CLUTTER, closed, kit_, await weather); scene.add(closedSigns(closed));
   const [camps, shapes_] = await Promise.all([createCamps(valley.heightAt, await worn), loadShapes()]), roomsDrawn = createRooms([...insides.map((s, i) => ({ s, seed: PLOTS[OPEN[i].plot].seed })), ...kitHomes.flatMap((h) => h.rooms.map((s, i) => ({ s, seed: h.seed + i * 77 })))], await worn, shapes_), furniture = await createFurniture(rooms), garden = await createGarden(yards, valley.heightAt, land.plantLight);
   const store = STORE, saved = SAVED;
   if (saved) { land.clock.hours = saved.hours; land.setHour(land.clock.hour); } else land.setHour(Number(ask.get('hour') ?? 8));
@@ -1076,9 +1076,12 @@ async function main() {
   /** Down on a chair, a couch or the edge of a bed, and up again. */
   const sitDown = (at: Seat | null) => { if (!at || sat) return; sat = at; easing = EASE; stance.mode = 'stand'; player.yaw = at.yaw; player.pitch = -0.08; sounds.scuff(); };
   const getUp = () => { if (!sat) return; sat = null; easing = EASE; sounds.scuff(); };
+  /** The parked cars whose key you have turned. */
+  const tried_ = new Set<Litter>();
   const seatHere = (): { say: string; act: () => string } | null => {
     if (built!.on || carry || line) return null; const mine = pointedAt(placed_.filter((p) => furn(p.id).does === 'seat'), eye_(), ahead_(), 2.4), clear_ = mine && (cast(eye_(), ahead_(), mine.t, world)?.distance ?? Infinity) > mine.t - 0.14 ? mine.p : null;
     if (clear_) return { say: 'sit down', act: () => { sitDown(seatOn(clear_, player)); return ''; } };
+    const parked = carBy(player); if (parked?.spot === 'glovebox' && !picked.has(carKey(parked.vehicle, 'doors'))) return { say: 'get in', act: () => { sitDown(behindWheel(parked.vehicle, valley.heightAt, SAT_EYE)); return tried_.has(parked.vehicle) ? '' : (tried_.add(parked.vehicle), 'Dead. This one will never run again'); } };
     const room = spotBy(rooms, player, 1.1, (b) => b.what !== 'bed' && seatHigh(b) !== null); return room && { say: 'sit down', act: () => { sitDown(seatIn(room.inside, room.block, player)); return ''; } };
   };
   /** On the edge of the bed you stand at. */
