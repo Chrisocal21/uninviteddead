@@ -6,6 +6,8 @@
 
 The map today has 249 buildings, each on the spot of a real one. More houses come with the bigger map by themselves. Counted here is only what gets its own look and its own reason to go there.
 
+**For the Claude on the laptop: fetch `notes` again by yourself after every building you finish,** and look at the top of [TODAY.md](TODAY.md). Then Chris does not have to paste anything.
+
 ## Five passes, for every building (Dec 31, 2026, 3:00 PM)
 
 **Chris:** "They're decent. They still need a lot of work. The church is still basic shapes. The cement thing is in the game, but it needs a little bit more detail work."
@@ -17,6 +19,19 @@ A building is not finished after the first look. It goes through all five, in th
 3. **Surface:** what it is made of, so that you see it from ten steps away: boards, seams, joints, nails, the marks of the mold in concrete
 4. **What people used:** a ladder, a lamp, a letter box, a handrail, a meter, a sign, a hook. **That is what shows how big it is**
 5. **The foot:** how it stands on the ground. Earth pushed up against it, a path that leads to the door, weeds in the corner, a shadow where it touches
+
+**Part of pass 4 in every building that is not a small house: how it was heated and cooled (Chris, 3:07 PM: "Air conditioning ducts. Or heater ducts, whatever you want to call it.")**
+
+| Where | What you see |
+|---|---|
+| **On the flat roof** (shops, school, gym, grocery store) | Gray metal boxes with a grille and a fan, on two beams. A fat square duct that goes from there into the roof. Vent pipes with little hats |
+| **Inside, under the ceiling** (school hallway, gym, fire hall, workshop) | Shiny round or square ducts on straps, with seams every few feet, and grilles that blow down. In the gym the biggest one, along the whole length |
+| **On the wall and in the floor** (houses, church) | A slotted grille beside the door, one in the floor under the window, a thermostat. In old buildings none of that: a radiator under the window, or a stove with a pipe through the wall |
+| **Outside at a house** | A box with a fan on a slab beside the wall, or one that hangs in the window on two brackets |
+
+- **After eighteen years** (through `age.ts`, later): straps rust through and one piece hangs down, a nest in the grille, a dark stain below the seam, the box on the roof tilted because the beam under it is gone
+- **Good for something (suggested by Claude):** a duct carries sound. You put your ear to a grille and hear what moves in the next room, before you open the door. And they hear you the same way. Nobody crawls through it: real ones are too thin and too loud for that. Sheet metal and a fan motor are worth taking apart
+- Old buildings had it put in later. So it does not fit: it cuts through a nice old ceiling, and that is what makes it look real
 
 Rust, moss and holes come after that, through `age.ts`, together with all the others. **The test:** hold the picture next to a real one and name three things that are missing in ours. When you cannot find three any more, it is done.
 
@@ -86,6 +101,9 @@ Rust, moss and holes come after that, through `age.ts`, together with all the ot
 
 ## River, dam and hills
 
+**The river changes the map (yes from Chris, 3:04 PM).** Late summer: the water is low and you can wade across at one place. After a week of rain that crossing is gone, and the bridges suddenly matter. It is written down as its own part at the end of this section.
+
+
 - [ ] 33. The old bridge as the white arch. **You start here**
 - [ ] 34. The ruins of the first cement plant, deep in the trees
 - [ ] 35. The cable way with its buckets
@@ -98,6 +116,24 @@ Rust, moss and holes come after that, through `age.ts`, together with all the ot
 - [ ] 42. **The substation in the hills** (Chris, 2:31 PM). The missing piece between the dam and the streetlights: the turbine alone lights nothing, the switches have to be thrown here. Once it hums, everything behind the fence is deadly, for you and for them
 - [ ] 43. The lake with its boat ramp
 - [ ] 44. The quarry, the dirt hills and the fort in them (Chris)
+
+### The river opens and closes ways (Chris, 3:04 PM: "Sure")
+
+Three states of the water, one number for the whole valley, slow enough that you see it coming over days:
+
+| Water | When | What it does to the map |
+|---|---|---|
+| **Low** | Late summer, dry weeks | A gravel bar comes out in the **Baker River**. You wade across, up to the hips, slowly, no running, no shooting. Things that lay on the bottom for years lie dry |
+| **Normal** | Most of the year | No wading. Bridges, the kayak, or the long way round |
+| **High** | After about a week of rain, mostly in the late fall | Brown, fast, loud. The low bank is gone and so is what you left there. No kayak. **Only the bridges are left,** and everybody else who has to cross is on them too, the dead as well |
+
+- **The place to wade is on the Baker River, not on the Skagit.** The Skagit is too big for it: 15,040 cubic feet a second on average, [measured over 77 years](https://wa.water.usgs.gov/data/realtime/adr/2001/data/12194000.2001.sw.pdf). On the Skagit, low water only opens a side arm to a gravel island, with something on it
+- **You start on October 25, and the rains are just beginning.** So the crossing is there in the first days, and one morning it is not. Nobody tells you. If your house is on one side and your truck on the other, that is your problem
+- **How you can tell:** a post with numbers on it at the old bridge, wet stones above the water line when it falls, a different sound at night when it rises
+- **Fair:** the water never takes your house, your chest or your truck, only what lies loose on the low bank. It rises over a day, not in a minute. If you are standing on the wrong side, a bridge is always open, only longer
+- **The dead** do not wade at high water. They get carried off, and hang in the branches downstream. That is a way to use it
+- Real numbers for the days come from the river list in [REAL_VALLEY.md](REAL_VALLEY.md). Until that is fetched, it follows our own rain
+- Comes after the bigger ground (`wip/map`) and the rain, because it needs both
 
 ## Around town
 
