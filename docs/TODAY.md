@@ -19,34 +19,37 @@
 
 **What Chris wants when he is home:** "The next thing that we work on is making the world seem abandoned, adding all those little pieces to the world itself. An enhancement of the world, and polishing everything within that world. And also throw in a few little quick wins that we can check off that are solid for that."
 
+**The one sentence that matters most (11:28 AM):** "The only thing I'm seeing that needs to be changed is it needs to feel abandoned. It needs to feel that there's been 18 years of left stuff, wear and tear on things, rust on cars, big stuff like that." Today it looks like "a perfectly drawn map of a town". **The dirt is painted on, but nothing is bent, broken, fallen or overgrown.** The list is in [NIGHT_IDEAS.md](NIGHT_IDEAS.md), "Eighteen years on it". Read it first.
+
 And why: "I want it to feel like a place that people lived, people fled, and over time, one by one, people just died." Read ["Abandoned, not deserted"](NIGHT_IDEAS.md) first: every place shows one of four times, and every house answers who left last, and how.
 
 **For the Claude on the laptop:** pull `day/dec-31`. Three agents at once, each in its own copy and on its own branch, and you merge.
 
 ### First: ten quick wins, one after the other
 
-Each one is small, seen from the street, and finished before the next one starts. A picture for each, a tick here, and merge after every two or three. **None of these is in the game today** (searched the code for them at 11:29 AM). About 20 minutes each; what takes longer goes down to the big pieces. The notices and signs are painted the way the shop signs are (`tools/assets/signs.py`, `world/pictures.ts`).
+Each one is small, seen from the street, and finished before the next one starts. **Before and after from the same spot** for each, a tick here, and merge after every two or three. About 20 minutes each; what takes longer goes down to the big pieces. The first six are the 18 years, the other four are the people.
 
 | Done | Quick win | Branch |
 |---|---|---|
-| [ ] | **1. Painted arrows** on walls and on the road, faded, all pointing to the school field. A few say "FIELD", one says "NO ROOM" | `wip/world-1` |
-| [ ] | **2. Notices** on poles and doors: where to go, what to bring, which day. Gone gray, half torn off. And handmade ones: "Have you seen him?", with a face too faded to make out | `wip/world-1` |
-| [ ] | **3. The line of cars** out of town: the models we have, bumper to bumper, all pointing the same way, some doors open. The truck still gets past | `wip/world-1` |
-| [ ] | **4. Suitcases and boxes** along that road, first the big ones, further on the small ones. A few burst open, with clothes in the grass. Some hold something | `wip/world-1` |
-| [ ] | **5. Marks on doors:** a painted sign for each house that was searched back then. The same few signs everywhere, so you learn to read them | `wip/world-1` |
-| [ ] | **6. Weeds and young trees** in the cracks of the road, in gutters and on steps, vines up one side of a house, leaves blown into doorways | `wip/world-2` |
-| [ ] | **7. In the yards:** a washing line with rags on it, a bicycle in the grass, a garden chair on its side (`chair_garden` is in the repo). The grills are there already | `wip/world-2` |
-| [ ] | **8. The table for four with one clean plate,** and the beds pushed together in the one room with a stove | `wip/world-2` |
-| [ ] | **9. Mail in front of a door,** a stack of old papers, and a "for sale" sign that has fallen over (no real names, no real firms) | `wip/world-2` |
-| [ ] | **10. Birds that fly up** from a wreck or a roof when you come close. No new sound for it: Chris picks the sounds himself | `wip/world-3` |
+| [ ] | **1. Green takes over:** lawns knee high, grass and small bushes in the cracks of the road, on the sidewalks and along every wall | `wip/world-1` |
+| [ ] | **2. Blackberries** over fences and up one wall of every fourth house | `wip/world-1` |
+| [ ] | **3. Leaves, branches and mud** in doorways, gutters and corners, and washed across the road in two or three places | `wip/world-1` |
+| [ ] | **4. Broken windows:** about every third, today it is 6 in 100. Splinters under them. What looks open is open, for you, for the dead and for noise, and can be boarded up | `wip/world-2` |
+| [ ] | **5. Nothing hangs straight any more:** a few poles lean, wires lie across a street, signs hang by one corner, gutters by one end | `wip/world-2` |
+| [ ] | **6. The cars:** flat on their rims, rust through the doors, moss and leaves on top, a few hoods open. **Last in this lane:** the chat is still in `world/cars/` with the fire engine, so take it once `wip/fire-hall` is merged | `wip/world-2` |
+| [ ] | **7. Painted arrows** on walls and road, faded, all pointing to the school field, and **marks on the doors** of the houses that were searched back then | `wip/world-3` |
+| [ ] | **8. Notices** on poles and doors, gone gray and half torn off: where to go, what to bring. And handmade ones: "Have you seen him?", with a face too faded to make out. Painted the way the shop signs are (`tools/assets/signs.py`, `world/pictures.ts`) | `wip/world-3` |
+| [ ] | **9. The line of cars** out of town, bumper to bumper, some doors open, and **suitcases** along that road, first the big ones, further on the small ones. The truck still gets past | `wip/world-3` |
+| [ ] | **10. In the yards:** a washing line with rags on it, a bicycle in the grass, a garden chair on its side (`chair_garden` is in the repo). The grills are there already | `wip/world-3` |
 
 ### Then the big pieces
 
 | Branch | What |
 |---|---|
-| `wip/world-1` | **The school bus** with its door open, in the line of cars. **A house that was never finished:** the bare wooden frame, a mixer with hard concrete in it, lunch boxes on a beam |
-| `wip/world-2` | **Five houses, each with its own ending:** two where they died there, two where they ran, one where the last one swept the floor, locked up and left a note. What you find fits how they left. Make them different, and look at every room |
-| `wip/world-3` | **The school over the road, and the football field with its track and stands.** Look at real pictures of it first (Wikimedia Commons, license on the file's own page). Then the evacuation zone on the field: tents, a fence, tables with lists, and **the helicopter that never left:** flat tires, moss, a nest in the pilot's seat |
+| `wip/world-1` | **Young alders** where nobody mowed for 18 years: in yards, through a porch, through a car. Chris sees both versions before they go in for good |
+| `wip/world-2` | **Roofs that sag,** shingles gone, a hole here and there, a porch that came down. Then **one building in every street that is gone:** burned to its chimney, or fallen in. Then **the house that was never finished:** the bare frame, a mixer with hard concrete in it, lunch boxes on a beam |
+| `wip/world-3` | **The school over the road, and the football field with its track and stands.** Real pictures first (Wikimedia Commons, license on the file's own page). Then the evacuation zone on it: tents, a fence, tables with lists, a **school bus** with its door open, and **the helicopter that never left** |
+| Whoever is free | **Five houses, each with its own ending:** two where they died there, two where they ran, one where the last one swept the floor, locked up and left a note. A table for four with one clean plate, beds pushed together by the stove, mail behind the door. What you find fits how they left |
 
 ### And polish: the walk through town
 
@@ -61,6 +64,7 @@ One agent, once the quick wins are merged. Walk down Main Street and four side s
 
 - Everything in code, or out of what is in the repo. No paid art, nothing downloaded into the game without its license.
 - **With respect:** no dead children, no graves to dig up, no real names, no real firms, no real disaster.
+- **It must still play well.** Knee-high grass hides neither what you can pick up nor a way in. Every street keeps one or two houses that are good enough to live in, with whole windows. What stood in an old save still stands.
 - **It has to run as fast as before.** Many small things are what makes a game slow: draw the same thing many times in one go, leave it out from far away, count triangles and draw calls, measure on this laptop before and after, and write both numbers down.
 - **Not everywhere.** Thin it out: a street where every yard tells something feels made up. One strong thing for every three or four houses, and quiet in between.
 - Nothing may block the truck, the dead, a door or an old save.
