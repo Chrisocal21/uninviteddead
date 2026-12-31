@@ -286,6 +286,21 @@ How it could work, suggested by Claude:
 - The hardware store's yard and the saw shop get piles by the same rule.
 - **Basket:** the unfinished house with its first three piles is this afternoon, lane 2. New materials in January.
 
+### A roof does not bend, it breaks (Chris, 1:00 PM)
+
+**Chris, on the first sagging roof:** "It definitely looks like there's a roof that literally looks like somebody had sat on it. I think it took that a little bit literal, to bent." The word is **caved in**.
+
+- **No smooth dents.** A roof is straight boards on straight beams. It never bulges like a cushion.
+- **What is still up is nearly straight:** the ridge hangs a hand's width in the middle at the most, and the shingles lie in crooked rows.
+- **What gave way is broken, with an edge to it:**
+  - A hole, never round: along the beams, with torn boards around it.
+  - Two or three beams snapped in the middle. One end still hangs from the ridge, the other lies in the room.
+  - The rest of the roof stays where it was, straight, up to that edge.
+  - Shingles that slid down hang over the edge and lie in a heap in front of the wall.
+- **Everything that is missing up there lies down there:** beams, boards, shingles, wet insulation, the lamp, leaves, a small bush that grew in it. When you stand in the room and look up, you see the sky, and rain comes in once it is on.
+- A porch folds the same way: one post is gone, that corner lies on the ground, the roof of it leans there in one piece.
+- One or two in a street, no more. The others only have missing shingles.
+
 ### Fridges after 18 years without power (Chris, 11:36 AM)
 
 **Chris:** "There's open refrigerators in some houses that potentially have spoiled food and mold and whatnot growing out of it. No power is on, so we need to rethink that situation of what we find in the refrigerators. I don't think fresh food will be found in there. It would just be like drinks, stuff that can withstand 18 years almost."
