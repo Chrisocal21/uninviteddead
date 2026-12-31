@@ -15,7 +15,7 @@ Sources go into the breaker box, the breaker box feeds your house, and one eveni
 ## How it plays
 
 1. **The generator, as today.** Gas, a pull on the cord, and every lamp within 40 m shines. No wires, nothing to learn. Every one of the dead within 45 m hears it. *This never changes. Whoever does not want wires can stay here for ever.*
-2. **A battery beside it** *(Chris, Dec 31, 7:40 AM)*. Not out of a dead car: after 18 years those are gone for good. It is one that was never sold, dry and sealed in its box on the shelf of the auto shop, with the bottle of acid beside it. You fill it, it charges while the generator runs, then you switch the noise off. One battery is light for one evening.
+2. **A battery beside it** *(Chris, Dec 31, 7:40 AM)*. Not out of a dead car: after 18 years those are gone for good. It is one that was never sold, dry and sealed in its box on the shelf of an auto shop, with the bottle of acid beside it. **This is advanced, not early game** *(Chris, 7:41 AM)*. You fill it, it charges while the generator runs, then you switch the noise off. One battery is light for one evening.
 3. **The first solar panel** *(Chris)*. One panel fills one battery on a good day. Enough for light, not for the fridge.
 4. **More of them, brought together** *(Chris)*. Three panels and two batteries keep a fridge cold day and night, so your food keeps.
 5. **Water.** A pump at the river, a tank by the house, a tap in the kitchen, and planters that water themselves.
@@ -33,7 +33,7 @@ Power is counted in small whole numbers. **One bulb is 1.** Nobody should need a
 |---|---|---|
 | Generator | 6 at any hour, for gas. Loud | Found, in the game today |
 | Solar panel *(Chris)* | Up to 2 at noon with a broken sky, about a quarter of that under heavy cloud, nothing at night. Silent | Off the arrow boards at road works and the roofs of campers, which really do carry them. Later one you put together at the workbench: scrap, wire, a pane of glass, a circuit board |
-| Battery | Keeps 6, gives up to 2. Fills when there is more than you use, empties when there is less | New ones, dry in the box: one is sure to be in the auto shop in Concrete, more in the towns after it. Never out of old cars. A row of four on a shelf is one big one |
+| Battery | Keeps 6, gives up to 2. Fills when there is more than you use, empties when there is less | New ones, dry in the box, in the auto shops of the towns after Concrete. In Concrete the shelf is there, and the box on it is empty. Never out of old cars. A row of four on a shelf is one big one |
 
 ### What it goes through
 
@@ -144,13 +144,13 @@ Each step is worth playing alone. Stop after any of them, and nothing is half do
 - [ ] **5. Planters at home, and sprinklers with a clock**
 - [ ] **6. Big things to use it for:** heater, saw, floodlight. Then the bigger generators from the old plan, and the dam
 
-**The first small version, next after [TODAY.md](TODAY.md).** No cables and no breaker box yet: set the battery down next to the generator and it fills. With the generator off, the same lamps stay on until it is empty, and the dead hear nothing. The rules are in `grid.ts` on `wip/power` already.
+**The first small version, when the advanced power gets built.** Not before. No cables and no breaker box yet: set the battery down next to the generator and it fills. With the generator off, the same lamps stay on until it is empty, and the dead hear nothing. The rules are in `grid.ts` on `wip/power` already.
 
 **Is it real?** Nearly. Makers promise about five years for a dry battery, but people have filled ones that were over 20 years old and used them. So it works, it wants a long charge first, and it is a lucky find.
 
 **What it brings up:** if every old battery is dead, the truck should not start either. That belongs to the open question about propane in [NIGHT_IDEAS.md](NIGHT_IDEAS.md).
 
-**When you may have it:** the battery at any time, if you find one. The breaker box from about the second week. Panels you make yourself last.
+**When you may have it:** nothing of this in the first days: there it is the oil lamp, the fire and the loud generator. The battery and the breaker box from about the second week. Panels you make yourself last.
 
 ## Where the ideas come from
 

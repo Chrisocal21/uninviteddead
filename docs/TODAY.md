@@ -66,10 +66,9 @@ Then the shortcut for your own checks: a few named starts, so a test run opens r
 
 ## Next, not today
 
-Chris said yes to both on the way to work. Today is full, so they come right after it.
+Look at a can before you eat it ([NIGHT_IDEAS.md](NIGHT_IDEAS.md)). Chris said yes on the way to work. Today is full, so it comes right after it.
 
-1. The boxed battery from the auto shop: charge it on the generator, then have light without the noise ([POWER_AND_WATER.md](POWER_AND_WATER.md))
-2. Look at a can before you eat it ([NIGHT_IDEAS.md](NIGHT_IDEAS.md))
+The boxed battery for quiet light is a yes too, but it is advanced and comes much later ([POWER_AND_WATER.md](POWER_AND_WATER.md)).
 
 ## At 1:15 PM
 

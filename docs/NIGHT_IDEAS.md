@@ -17,7 +17,7 @@
 Chris likes these: things that are true outside the game too, so nobody needs a tutorial. "Little things like that that we can utilize within our playthroughs."
 
 - Yes: **look at a can before you eat it.** Most cans are still good after 18 years. One that bulges or is rusted through makes you sick, as river water does today. It has the same name, but you see it in its picture and in your hand. Cooking does not save it. Idea: it is still good for scrap, or to throw so the dead look the other way.
-- **Chris:** a boxed battery from the auto shop gives quiet light. It is in [POWER_AND_WATER.md](POWER_AND_WATER.md).
+- **Chris:** a boxed battery from an auto shop gives quiet light. Advanced, not early game. It is in [POWER_AND_WATER.md](POWER_AND_WATER.md).
 - Idea: flashlight batteries. The flashlight never runs out today, and it may be better that way.
 
 ## Power
