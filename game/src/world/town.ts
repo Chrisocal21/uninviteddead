@@ -54,6 +54,7 @@ export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { 
   const cars = weather && createCars(new Map(clutter.items.flatMap((it) => (it.look ? [[it, it.look] as const] : []))), groundAt, weather); if (cars) object.add(cars.object);
   for (const d of clutter.left ?? []) putLeft(pairAt(d.x, d.z), d, groundAt);
   for (const [a, b] of clutter.wires) wire(pairAt(a.x, a.z), a, b, groundAt, [leanOf(a), leanOf(b)], ARM.map((_, k) => strandOf(a, b, k, plots, town.age)));
+  clutter.more?.(pairAt, groundAt);
   object.name = 'town';
   if (panes.triangles) { const m = new Mesh(panes.geometry(), glass); m.name = 'panes'; m.castShadow = m.receiveShadow = true; object.add(m); }
   // the walls are drawn square by square, but they throw one shadow together: that is one drawing for each layer of shadow, and not one for every square

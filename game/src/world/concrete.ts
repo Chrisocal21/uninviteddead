@@ -17,6 +17,7 @@ import { grillsOf } from './grills';
 import { along, paving, plotOf } from './plots';
 import { newYards } from '../farm/garden';
 import { TOWN_LOTS } from './frontage';
+import { SITES, TRIAL, onTrial } from './trial';
 import { tradesOf, type Fixed } from './trades';
 import survey from './survey-heights.json';
 import { fitSurveyRoof, type Survey } from './survey';
@@ -99,4 +100,4 @@ CONCRETE.overgrown = overgrownOf(PLOTS, YEARS); if (CONCRETE.overgrown) CONCRETE
 /** What stands in the yards. It comes last: it knows which houses tell of people, which are gone, and where the brambles are. */
 CLUTTER.left!.push(...yardsOf({ plots: PLOTS, years: YEARS, roads: ROADS, taken: CLUTTER.items, ways: [...BACKS, ...WALKS.filter((w) => w.doorstep !== undefined).map(({ points }) => ({ from: points[0], to: points[points.length - 1] })), ...PLOTS.map((q) => { const s = q.sides[q.front]; return { from: along(s, q.door, 0.1), to: along(s, q.door, 3.4) }; })],
   keep: [...VIEWS.map((v) => ({ x: v.pos.x, z: v.pos.z, r: 4 })), ...newYards().map((y) => ({ x: y.x, z: y.z, r: 5 })), ...(CONCRETE.planted ?? []).filter((v) => v.grows).map((v) => ({ x: v.x, z: v.z, r: 1.3 }))], not: new Set([...KIT, ...YEARS.flatMap((y, i) => (y.gone ? [i] : []))]), grills: new Set(grillsOf(PLOTS, () => true).map((v) => v.plot)) }));
-export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADES_, clutter: CLUTTER, kit: KIT, years: YEARS };
+export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADES_, clutter: CLUTTER, kit: KIT, years: YEARS, ...(TRIAL ? { layout: onTrial(CONCRETE), sites: SITES } : {}) };

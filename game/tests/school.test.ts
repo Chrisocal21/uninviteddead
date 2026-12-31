@@ -1,35 +1,46 @@
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { afterEach, describe, expect, it } from 'vitest';
-import { sampleHeight, type HeightGrid } from '../src/land/valley/generate/shape';
 import { sdPolygon } from '../src/land/valley/geom';
-import { unpack } from '../src/land/valley/real';
+import { overAt } from '../src/land/valley/over';
+import { unpackRows } from '../src/land/valley/real';
 import type { Pt } from '../src/land/valley/types';
 import { town } from '../src/world/age';
 import { climbs } from '../src/world/climbs';
 import { into, outOf, placed, type Place } from '../src/world/grounds';
 import { Kit } from '../src/world/kit';
 import { Panes } from '../src/world/panes';
-import { BOARD, CLEAR, GOALS_, SCHOOL, SCHOOL_ROUND, STAND, TRACK, WINGS, fieldFits, fieldGround, floorOf, outOfTrack, schoolFits, schoolSolids } from '../src/world/school';
+import { BOARD, CLEAR, GOALS_, PORCH, ROWS, SCHOOL, SCHOOL_AT, SCHOOL_ROUND, STAIRS, STAND, TRACK, WINGS, fieldFits, fieldGround, floorOf, holds, outOfTrack, schoolFits, schoolFloor, schoolSolids } from '../src/world/school';
 import { raiseField, raiseSchool } from '../src/world/schoolView';
+import { LAND_THERE, overThere } from '../src/world/trial';
 
-const b = gunzipSync(readFileSync('public/assets/map/land.dat'));
-const g: HeightGrid = { grid: 2049, size: 1600, cell: 1600 / 2048, h: unpack(b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer, 2049, 0.02, -100) };
-/** Real ground to try it on: a street that falls a little, and the town's ball field. The pieces themselves know nothing of it. */
-const real = (x: number, z: number) => sampleHeight(g, x, z), STREET: Place = { x: -261, z: 194.5, yaw: 0 }, BALL: Place = { x: -235, z: 109, yaw: 0 }, TURNED: Place = { x: -235, z: 109, yaw: 0.7 };
-const land = (x: number, z: number) => real(x + STREET.x, z + STREET.z), grass = (x: number, z: number) => real(x + BALL.x, z + BALL.z), solids = schoolSolids(land), FLOOR = floorOf(land), under: Pt[] = [];
-for (let z = SCHOOL.z0 - 1; z <= SCHOOL.z1 + 1; z += 0.5) for (let x = -5; x <= 5; x += 0.5) under.push({ x: SCHOOL.x + x, z });
+const b = gunzipSync(readFileSync('tests/land/school.dat')), h = unpackRows(b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer, LAND_THERE.across, LAND_THERE.down, 0.02, 0), there = overThere(79, 0, { x: 0, z: 0 });
+/** The real ground round the school, from the survey, and the piece's own middle on it. */
+const real = (x: number, z: number) => overAt(there, h, x, z) ?? 79, BALL: Place = { x: -1000, z: 960, yaw: 0 }, TURNED: Place = { x: -235, z: 109, yaw: 0.7 };
+const land = (x: number, z: number) => real(x + SCHOOL_AT.x, z + SCHOOL_AT.z), grass = (x: number, z: number) => real(x + BALL.x, z + BALL.z), { solids } = schoolSolids(land), FLOOR = floorOf(land), lanes: Pt[] = [];
+for (let z = SCHOOL.z0 - 6; z <= SCHOOL.z1 + 6; z += 0.5) for (let x = -3.4; x <= 3.5; x += 0.5) lanes.push({ x, z });
 const middle = (p: readonly Pt[]) => ({ x: p.reduce((s, v) => s + v.x, 0) / p.length, z: p.reduce((s, v) => s + v.z, 0) / p.length });
 afterEach(() => { town.age = 1; });
 
-describe('the school over the road', () => {
-  it('a loot truck with a man on its bed gets through under it, over the whole width', () => { for (const p of under) expect(FLOOR - SCHOOL.beam - land(p.x, p.z)).toBeGreaterThan(CLEAR); });
-  it('nothing solid stands in the street, nor on a walk beside it', () => {
-    for (const p of under.filter((q) => Math.abs(q.x) <= 4.9)) for (const s of solids) if (s.y0 < land(p.x, p.z) + CLEAR - 0.1) expect(sdPolygon(p, s.points)).toBeGreaterThan(0);
-    for (let z = -8; z <= 8; z += 0.5) for (const x of [-7.1, 7.1]) for (const s of solids) if (s.y0 < land(x, z) + 2) expect(sdPolygon({ x, z }, s.points)).toBeGreaterThan(0.9);
+describe('the school over the road, on its real ground', () => {
+  it('a loot truck with a man on its bed gets through under it, on both lanes, and there is a great deal more room from the side of the town', () => { for (const p of lanes) { const low = Math.min(...solids.filter((s) => s.y0 > land(p.x, p.z) + 1 && sdPolygon(p, s.points) < 0).map((s) => s.y0)); expect(low - land(p.x, p.z)).toBeGreaterThan(CLEAR); } expect(FLOOR - SCHOOL.back - land(0, SCHOOL.z0)).toBeGreaterThan(7); });
+  it('nothing solid stands on the road, nor on the sidewalk but the posts', () => {
+    for (const p of lanes) for (const s of solids) if (s.y0 < land(p.x, p.z) + CLEAR - 0.1) expect(sdPolygon(p, s.points)).toBeGreaterThan(0.2);
+    for (let z = SCHOOL.z0 - 6; z <= SCHOOL.z1 + 6; z += 0.4) { const free = [3.9, 4.4, 5, 5.5, 5.85].filter((x) => solids.every((s) => s.y0 > land(x, z) + 2 || sdPolygon({ x, z }, s.points) > 0.28)); expect(free.length).toBeGreaterThan(0); }
   });
-  it('one walks through under the floor, and does not step up onto it', () => { const tops = climbs(solids); for (let z = SCHOOL.z0 - 4; z < SCHOOL.z1 + 4; z += 0.5) { const y = land(0, z), up = tops.topAt(0, z, y + 0.4); expect(up).toBeLessThan(y + 0.5); } });
-  it('its upper floor lies over the ground everywhere', () => { for (const w of WINGS) for (const p of w) expect(land(p.x, p.z)).toBeLessThan(FLOOR - 1.5); });
+  it('the ground under it is the road, from wall to wall: no bank comes up through the stairs', () => { for (let z = SCHOOL.z0; z <= SCHOOL.z1; z += 1) for (let x = SCHOOL.a + 0.2; x < SCHOOL.b; x += 1) expect(Math.abs(land(x, z) - land(0, z))).toBeLessThan(0.25); });
+  it('its floor is a step over the terrace, and the banks stay under it', () => { expect(FLOOR - 79).toBeGreaterThan(0.4); expect(FLOOR - 79).toBeLessThan(1.1); for (const w of WINGS) for (const p of w) expect(land(p.x, p.z)).toBeLessThan(FLOOR + 0.02); });
+  it('one walks through under it without stepping up on anything', () => { const tops = climbs(solids); for (const p of lanes) { const y = land(p.x, p.z); expect(tops.topAt(p.x, p.z, y + 0.4)).toBeLessThan(y + 0.3); } });
+  it('one walks up both stairs to the door, step by step, and not in under them from the road', () => {
+    const at = schoolFloor(land); for (const s of [-1, 1]) {
+      const wall = s < 0 ? SCHOOL.a : SCHOOL.b, x = wall - s * 0.75; let y = land(x, STAIRS.z0 + 0.4); for (let z = STAIRS.z0 + 0.4; z > STAIRS.end + 0.5; z -= 0.06) { const up = Math.max(land(x, z), at(x, z, y)); expect(Math.abs(up - y)).toBeLessThan(0.3); y = up; for (const q of solids) if (q.y1 > y + 0.3 && q.y0 < y + 1.8) expect(sdPolygon({ x, z }, q.points)).toBeGreaterThan(0.25); }
+      expect(y).toBeCloseTo(FLOOR + STAIRS.y, 5); expect(y - land(0, 1)).toBeGreaterThan(3);
+      const side = wall - s * (STAIRS.wide + 0.06); for (let z = STAIRS.end + 0.2; z < STAIRS.z0 - 0.7; z += 0.4) { const g = land(side, z); expect(solids.some((q) => q.y0 < g + 0.2 && q.y1 > g + 0.8 && sdPolygon({ x: side, z }, q.points) < 0)).toBe(true); }
+      expect(at(wall - s * 0.7, 1, land(0, 1))).toBe(-Infinity); // somebody down on the road is not lifted up
+    }
+  });
+  it('the walls of blocks hold what is behind them, and are walls: higher than a step', () => { const all = holds(land, FLOOR); expect(all.length).toBeGreaterThan(20); for (const w of all) for (const [z, y] of [[w.z0, w.a], [w.z1, w.b]]) { expect(y - land(5.6, z)).toBeGreaterThan(0.3); expect(y).toBeLessThan(FLOOR); } });
+  it('one steps up to the entrance between the piers', () => { const at = schoolFloor(land); let y = land(PORCH.x, SCHOOL.z1 + 6); for (let z = SCHOOL.z1 + 6; z > SCHOOL.z1 + 0.4; z -= 0.05) { const up = Math.max(land(PORCH.x, z), at(PORCH.x, z, y)); expect(up - y).toBeLessThan(0.42); y = up; for (const s of solids) expect(sdPolygon({ x: PORCH.x, z }, s.points)).toBeGreaterThan(0.3); } expect(y).toBeCloseTo(FLOOR - 0.08, 5); });
   it('is not there for somebody who built on that spot', () => { expect(schoolFits([])).toBe(true); expect(schoolFits([middle(WINGS[0])])).toBe(false); expect(schoolFits([{ x: 0, z: 0 }])).toBe(false); expect(schoolFits([{ x: 40, z: 80 }])).toBe(true); expect(fieldFits([{ x: STAND.x, z: STAND.z - 2 }])).toBe(false); expect(fieldFits([{ x: 0, z: 0 }])).toBe(true); });
 });
 describe('its field', () => {
@@ -43,19 +54,18 @@ describe('one call sets a piece down', () => {
   const crew = () => ({ shell: new Kit(), trim: new Kit(), panes: new Panes() }), corners = (k: Kit) => { const p = k.geometry().getAttribute('position'); return Array.from({ length: p.count }, (_, i) => [p.getX(i), p.getY(i), p.getZ(i)]); };
   it('there and back again', () => { const p = outOf(TURNED, 12, -7), q = into(TURNED, p.x, p.z); expect(q.x).toBeCloseTo(12, 9); expect(q.z).toBeCloseTo(-7, 9); });
   it('turned, all of the school is where its own outline is', () => { const c = crew(); placed('school', TURNED).draw(() => c, () => 20); const all = corners(c.shell); expect(all.length).toBeGreaterThan(2000); for (const [x, , z] of all) { const q = into(TURNED, x, z); expect(sdPolygon(q, SCHOOL_ROUND)).toBeLessThan(1.7); } const f = crew(); placed('field', TURNED).draw(() => f, () => 20); for (const k of [f.shell, f.trim]) for (const [x, , z] of corners(k)) { const q = into(TURNED, x, z); expect(outOfTrack(q.x, q.z)).toBeLessThan(8); } expect(c.shell.base).toBeNull(); expect(c.panes.base).toBeNull(); });
-  it('turned, what stops you is where it is drawn', () => { const a = placed('school', TURNED).solids(() => 20).solids, own = schoolSolids(() => 20); expect(a.length).toBe(own.length); a.forEach((s, i) => s.points.forEach((q, k) => { const w = into(TURNED, q.x, q.z); expect(w.x).toBeCloseTo(own[i].points[k].x, 6); expect(w.z).toBeCloseTo(own[i].points[k].z, 6); expect(s.y1).toBeCloseTo(own[i].y1, 6); })); });
+  it('turned, what stops you is where it is drawn', () => { const a = placed('school', TURNED).solids(() => 20).solids, own = schoolSolids(() => 20).solids; expect(a.length).toBe(own.length); a.forEach((s, i) => s.points.forEach((q, k) => { const w = into(TURNED, q.x, q.z); expect(w.x).toBeCloseTo(own[i].points[k].x, 6); expect(w.z).toBeCloseTo(own[i].points[k].z, 6); expect(s.y1).toBeCloseTo(own[i].y1, 6); })); });
   it('turned, the ground is bare where it stands and nowhere else', () => { const all = placed('field', TURNED).bare; expect(all.length).toBeGreaterThan(5); for (const b_ of all) for (let k = 0; k < 40; k++) { const x = b_.x0 + ((b_.x1 - b_.x0) * ((k * 7) % 40)) / 40, z = b_.z0 + ((b_.z1 - b_.z0) * k) / 40, q = into(TURNED, x, z); if (b_.inside!(x, z)) expect(outOfTrack(q.x, q.z)).toBeLessThan(6); } });
   it('is not there at all where somebody built', () => { const at = outOf(TURNED, -20, 1); expect(placed('school', TURNED, [], [at]).solids(() => 20).solids).toEqual([]); expect(placed('school', TURNED, [], [outOf(TURNED, 0, 60)]).solids(() => 20).solids.length).toBeGreaterThan(5); });
-  it('the last arrow is in under the school, on its wall, and points along the street to the side of -z', () => { const m = placed('school', TURNED).marks(() => 20).find((q) => q.pic === 'wall2')!, q = into(TURNED, m.x, m.z), to = into(TURNED, m.x + m.ux, m.z + m.uz); expect(q.x).toBeCloseTo(SCHOOL.x - SCHOOL.gate, 1); expect(to.z - q.z).toBeCloseTo(-1, 6); expect(m.y - m.h / 2).toBeGreaterThan(20.9); expect(m.y + m.h / 2).toBeLessThan(floorOf(() => 20) - SCHOOL.beam); });
+  it('the last arrow is in under the school, on its wall, and points up the road to the side of +z', () => { const m = placed('school', TURNED).marks(() => 20).find((q) => q.pic === 'wall2')!, q = into(TURNED, m.x, m.z), to = into(TURNED, m.x + m.ux, m.z + m.uz); expect(q.x).toBeCloseTo(SCHOOL.b, 1); expect(to.z - q.z).toBeCloseTo(1, 6); expect(m.y - m.h / 2).toBeGreaterThan(20.9); expect(m.y + m.h / 2).toBeLessThan(floorOf(() => 20) - SCHOOL.front); });
   it('papers hang on the boards and on the fence at the gate, at the height of eyes', () => { const paper = placed('field', BALL).marks(real).filter((m) => m.paper); expect(paper.length).toBeGreaterThan(8); for (const m of paper) expect(Math.abs(m.y - real(m.x, m.z) - 1.4)).toBeLessThan(0.35); });
   it('nothing people wrote was there before', () => { town.age = 0; expect(placed('school', BALL).marks(real)).toEqual([]); expect(placed('field', BALL).marks(real)).toEqual([]); });
 });
 describe('its shape', () => {
   const build = (age: number, both = false) => { town.age = age; const pair = { shell: new Kit(), trim: new Kit(), panes: new Panes() }; for (const k of [pair.shell, pair.trim]) k.age = age; raiseSchool(() => pair, land); if (both) raiseField(() => pair, grass); return pair; };
   it('is made of whole numbers of whole things', () => { for (const age of [0, 1]) { const { shell, trim } = build(age, true); for (const k of [shell, trim]) { const p = k.geometry().getAttribute('position'); for (let i = 0; i < p.count; i++) expect(Number.isFinite(p.getX(i) + p.getY(i) + p.getZ(i))).toBe(true); } expect(shell.triangles + trim.triangles).toBeLessThan(26000); } });
-  it('hangs nothing lower over the street than a truck needs', () => {
-    const { shell, trim } = build(1);
-    for (const k of [shell, trim]) { const p = k.geometry().getAttribute('position'); for (let i = 0; i < p.count; i++) if (Math.abs(p.getX(i) - SCHOOL.x) < 4.9 && true) expect(p.getY(i) - land(p.getX(i), p.getZ(i))).toBeGreaterThan(p.getY(i) > FLOOR ? 0 : CLEAR - 0.02); }
-  });
-  it('stands inside what it says it takes', () => { const { shell } = build(1), p = shell.geometry().getAttribute('position'); for (let i = 0; i < p.count; i++) expect(sdPolygon({ x: p.getX(i), z: p.getZ(i) }, SCHOOL_ROUND)).toBeLessThan(1.7); });
+  it('hangs nothing lower over the road than a truck needs, and puts nothing on it', () => { for (const age of [0, 1]) { const { shell, trim } = build(age); for (const k of [shell, trim]) { const p = k.geometry().getAttribute('position'); for (let i = 0; i < p.count; i++) if (Math.abs(p.getX(i)) < 3.5 && p.getZ(i) > SCHOOL.z0 - 8 && p.getZ(i) < SCHOOL.z1 + 40) { const up = p.getY(i) - land(p.getX(i), p.getZ(i)); if (up > 0.02) expect(up).toBeGreaterThan(CLEAR); } } } });
+  it('stands inside what it says it takes, but for the walls and the rocks of the cut', () => { const { shell } = build(1), p = shell.geometry().getAttribute('position'); for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); if (Math.abs(x) > 20 || (z > SCHOOL.z0 && z < SCHOOL.z1)) expect(sdPolygon({ x, z }, SCHOOL_ROUND)).toBeLessThan(6); else { expect(z).toBeGreaterThan(-36); expect(z).toBeLessThan(60); } } });
+  it('has the same posts where one sees them and where one runs into them', () => { for (const r of ROWS) for (const x of SCHOOL.posts) expect(solids.filter((s) => s.y0 < land(x, r.z) && sdPolygon({ x, z: r.z }, s.points) < 0).length).toBe(1); });
+  it('is whole and has all its letters at age 0', () => { const { trim } = build(0), old = build(1); expect(trim.triangles).toBeGreaterThan(old.trim.triangles - 400); });
 });

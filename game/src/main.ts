@@ -136,6 +136,7 @@ import { BODY, DEEP, EYE, Walker } from './player/walker';
 import { CAMPS, campAt, campSolids, chestBy, chestPlaces, clearing, inCamp, type Camp, type CampChest } from './world/camps';
 import { createCamps } from './world/campsite';
 import { behindWheel, carPlaces, carSpots, isCar, solidOf, type CarSpot, type Item as Litter } from './world/clutter';
+import { groundsOf } from './world/grounds';
 import { climbs } from './world/climbs';
 import { closures } from './world/closures';
 import { closedSigns } from './world/closuresView';
@@ -237,7 +238,7 @@ const arrivalRoad = fromRoad ? scenicRoad(fromRoad, HERE, true) : null;
 /** `?age=0` shows the town as it was before the eighteen years, only in the copy we work on. */
 if (import.meta.env.DEV && new URLSearchParams(location.search).has('age')) years_.age = Math.min(1, Math.max(0, Number(new URLSearchParams(location.search).get('age')) || 0));
 /** The place you are in. Only its own file is fetched. */
-const { AREA: { layout: LAND, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADED, clutter: LITTER, kit: KIT, years: YEARS } } = await (HERE === 'rockport' ? import('./world/rockport') : import('./world/concrete')).catch((error: unknown) => {
+const { AREA: { layout: LAND, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADED, clutter: LITTER, kit: KIT, years: YEARS, sites: SITES } } = await (HERE === 'rockport' ? import('./world/rockport') : import('./world/concrete')).catch((error: unknown) => {
   arrivalRoad?.stop();
   const message = document.getElementById('say')!;
   message.textContent = 'The town could not load. Reload the page to try again.';
@@ -245,6 +246,8 @@ const { AREA: { layout: LAND, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades
 });
 /** What is still in the streets: some of it was taken apart. */
 const KEPT_STANDING = SAVED ? [...SAVED.cars, ...SAVED.boxes, ...SAVED.things, ...SAVED.fires, ...SAVED.rolls, ...unpack(SAVED.built)] : [], CLUTTER = { ...LITTER, items: LITTER.items.filter((i) => !isGone(SAVED?.picked, i.kind, i) && clearOf(i, KEPT_STANDING)) };
+/** Big pieces of their own, like the school over the road: they go into the town's meshes, and stop you like the houses do. */
+const GROUNDS = groundsOf(SITES ?? [], CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => i.points), KEPT_STANDING); CLUTTER.more = GROUNDS.draw;
 /** Where the travel key goes: the views, then the nearest camp and garden. Kept out of the map's own list, so the land is not made again. */
 const STOPS = [...LAND.viewpoints, ...CAMPS.slice(0, 1).map((c) => ({ name: 'The Campsite', pos: { x: c.x + 5 * Math.sin(c.yaw + 0.5), z: c.z + 5 * Math.cos(c.yaw + 0.5), h: 1.7 }, look: { x: c.x, z: c.z, h: 0.7 } })), ...(HERE === 'concrete' ? [{ name: 'The Back Yard', pos: { x: 71, z: 78.6, h: 1.7 }, look: { x: 74.6, z: 81.5, h: 0.4 } }] : [])];
 const LOOK = 0.0022, FOV = 68, START = 5;
@@ -299,17 +302,17 @@ async function main() {
   const weather = weatherMap(), worn = wornMaterial(tier, weather), tires = loadTires();
   for (const w of [weather, worn, tires]) w.catch(() => {}); // reported where it is awaited
   const yards = newYards(HERE), beds = yards.flatMap((y) => y.beds);
-  const land = await createLandscape({ canvas, tier, same: ROOM !== null, older: tuner.way === 'webgl2', layout: LAND, bare: [...CAMPS.map(clearing), ...beds.map(earth), ...(LAND.overgrown ? [] : [...OPEN.map((o) => o.plot), ...KIT].map((i) => noGrass(PLOTS[i].p))), ...YEARS.flatMap((y, i) => (y.gone ? [noGrass(PLOTS[i].p, 0)] : [])), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => (isCar(i.kind) || i.kind === 'dumpster' ? noGrass(i.points, 0.2) : { ...noGrass(i.points, 0.3), gravel: undefined, grass: true as const }))], onProgress: (stage, frac) => { if (stage !== 'shaders') bar.at(stage, frac); } });
+  const land = await createLandscape({ canvas, tier, same: ROOM !== null, older: tuner.way === 'webgl2', layout: LAND, bare: [...CAMPS.map(clearing), ...beds.map(earth), ...(LAND.overgrown ? [] : [...OPEN.map((o) => o.plot), ...KIT].map((i) => noGrass(PLOTS[i].p))), ...YEARS.flatMap((y, i) => (y.gone ? [noGrass(PLOTS[i].p, 0)] : [])), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => (isCar(i.kind) || i.kind === 'dumpster' ? noGrass(i.points, 0.2) : { ...noGrass(i.points, 0.3), gravel: undefined, grass: true as const })), ...GROUNDS.bare], onProgress: (stage, frac) => { if (stage !== 'shaders') bar.at(stage, frac); } });
   const { camera, renderer, valley, scene } = land;
   const beacons = GATES[HERE].map((gate) => roadBeacon(gate, valley.heightAt)); for (const b of beacons) scene.add(b.object);
   bar.at('town');
-  const first = LAND.viewpoints[0], pieces = HERE === 'concrete' ? roadblock(first.pos, first.look, valley.heightAt) : [], closed = closures(LAND.roads ?? [], LAND.size, [...PLOTS.map((p) => p.p), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => i.points)], valley.heightAt, GATES[HERE]), litter = new Map(CLUTTER.items.map((i) => [i, solidOf(i, valley.heightAt)] as const)), junk = [...[...litter.values()].flat(), ...CAMPS.flatMap((c) => campSolids(c, valley.heightAt)), ...beds.map((b) => bedSolid(b, valley.heightAt))];
+  const first = LAND.viewpoints[0], pieces = HERE === 'concrete' ? roadblock(first.pos, first.look, valley.heightAt) : [], closed = closures(LAND.roads ?? [], LAND.size, [...PLOTS.map((p) => p.p), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => i.points)], valley.heightAt, GATES[HERE]), litter = new Map(CLUTTER.items.map((i) => [i, solidOf(i, valley.heightAt)] as const)), grounds = GROUNDS.solids(valley.heightAt), junk = [...[...litter.values()].flat(), ...CAMPS.flatMap((c) => campSolids(c, valley.heightAt)), ...beds.map((b) => bedSolid(b, valley.heightAt)), ...grounds.solids];
   const spans = BRIDGES.map((bridge) => ({ bridge, deck: deckOf(bridge) })), insides = OPEN.map((o) => insideOf(PLOTS[o.plot], o.plan, valley.heightAt)), open = new Map(OPEN.map((o, i) => [o.plot, insides[i]])), kitHomes = KIT.map((i, n) => ({ ...townHouse(PLOTS[i], YEARS[i].age, /* the first home is always a good one */ n ? YEARS[i].fate : 'kept'), seed: PLOTS[i].seed })), /** The storeys of the houses made of the kit. Their walls are the kit's. */ storeys = kitHomes.flatMap((h) => h.rooms), rooms = [...insides, ...storeys], storeyOf = new Map<Inside, number>(kitHomes.flatMap((h) => h.rooms.map((s, i) => [s, i] as const))), heartOf = (s: Inside, b: Block) => s.at((b.x0 + b.x1) / 2, (b.d0 + b.d1) / 2);
   for (const s of rooms) for (const b of s.blocks) if (!isWall(b) && isGone(SAVED?.picked, b.what, heartOf(s, b), storeyOf.get(s))) b.gone = true;
   const blocks = rooms.flatMap((s) => s.blocks.filter((b) => !b.gone && (b.what !== 'boards' || s.plan === 'store') && !(isWall(b) && storeys.includes(s))).map((b) => ({ s, b, points: s.outline(b) }))),
     kit_ = new Set(KIT), /** The buildings nobody can go into, and what is left of the ones that are gone. */ remains = standingOn(PLOTS, YEARS, (i) => open.has(i) || kit_.has(i), valley.heightAt), houses = walls([...remains.walls, ...blocks.filter(({ b }) => b.y0 < 1.6 && (isWall(b) || b.what === 'boards')).map(({ points }) => points)]), posts = walls(spans.flatMap((s) => piers(s.deck, valley.heightAt).map((p) => p.points)));
   /** What stands in the rooms can be climbed; the walls cannot. */
-  const tops = climbs([...blocks.filter(({ b }) => !isWall(b) && b.what !== 'boards').map(({ s, b, points }) => ({ points, y0: s.floor + b.y0, y1: s.floor + b.y1 })), ...pieces, ...closed, ...junk, ...remains.tops]);
+  const tops = climbs([...blocks.filter(({ b }) => !isWall(b) && b.what !== 'boards').map(({ s, b, points }) => ({ points, y0: s.floor + b.y0, y1: s.floor + b.y1 })), ...pieces, ...closed, ...junk, ...grounds.mesh, ...remains.tops]);
   /** Everything made of the building kit: your own, and the town's. */
   let built: Builder | null = null;
   /** The trucks are solid too, and move their parts. */
@@ -335,10 +338,10 @@ async function main() {
   };
   /** Puts you where you once stood, on the same floor of it. */
   const putBack = (p: Stood) => { player.place(p.x, p.z, p.yaw, 0); if (p.y === undefined) return; const f = floorAt(p.x, p.z, p.y + 0.4); player.y = Math.max(f, Math.min(p.y, f + 3)); };
-  const floorAt = (x: number, z: number, feet = Infinity) => Math.max(valley.heightAt(x, z), deckAt(x, z, feet), insideAt(x, z)?.floorAt(x, z) ?? -Infinity, built?.stand.floorAt(x, z, feet) ?? -Infinity);
+  const standsOn = GROUNDS.floor(valley.heightAt), floorAt = (x: number, z: number, feet = Infinity) => Math.max(valley.heightAt(x, z), deckAt(x, z, feet), standsOn(x, z, feet), insideAt(x, z)?.floorAt(x, z) ?? -Infinity, built?.stand.floorAt(x, z, feet) ?? -Infinity);
   lookOfGlass(scene.environment!, await weather);
   const canvases: Canvases = { walls: new Map(), poles: [] }, town = createTown(PLOTS, open, spans, valley.heightAt, await worn, paneMaterial(scene.environment!, await weather, null), TRADED, pieces, { ...CLUTTER, left: CLUTTER.left?.filter((d) => !('plot' in d) || (valley.waterDepthAt(d.x, d.z) <= 0 && !valley.trunksNear(d.x, d.z, d.long / 2).length)) }, closed, kit_, await weather, YEARS, canvases); scene.add(closedSigns(closed));
-  const scrawls = createMarks(marksOf({ plots: PLOTS, roads: LAND.roads ?? [], bridges: BRIDGES, years: YEARS, canvases, trades: TRADED, taken: [...CLUTTER.items.filter((i) => i.kind !== 'paper'), ...pieces, ...closed].map((i) => i.points), groundAt: valley.heightAt, field: HERE === 'concrete' }), valley.heightAt, await marksPicture(tier), await weather); scene.add(scrawls.object); canvases.walls.clear(); // what is bare where is a lot of numbers, and nobody asks again
+  const scrawls = createMarks([...marksOf({ plots: PLOTS, roads: LAND.roads ?? [], bridges: BRIDGES, years: YEARS, canvases, trades: TRADED, taken: [...CLUTTER.items.filter((i) => i.kind !== 'paper'), ...pieces, ...closed, ...grounds.solids].map((i) => i.points), groundAt: valley.heightAt, field: HERE === 'concrete' }), ...GROUNDS.marks(valley.heightAt)], valley.heightAt, await marksPicture(tier), await weather); scene.add(scrawls.object); canvases.walls.clear(); // what is bare where is a lot of numbers, and nobody asks again
   const [camps, shapes_] = await Promise.all([createCamps(valley.heightAt, await worn), loadShapes()]), roomsDrawn = createRooms([...insides.map((s, i) => ({ s, seed: PLOTS[OPEN[i].plot].seed })), ...kitHomes.flatMap((h) => h.rooms.map((s, i) => ({ s, seed: h.seed + i * 77 })))], await worn, shapes_), furniture = await createFurniture(rooms), garden = await createGarden(yards, valley.heightAt, land.plantLight);
   const store = STORE, saved = SAVED;
   if (saved) { land.clock.hours = saved.hours; land.setHour(land.clock.hour); } else land.setHour(Number(ask.get('hour') ?? 8));
@@ -372,7 +375,7 @@ async function main() {
   if (!saved) arms.ammo.shotgun = 0; else { Object.assign(arms.ammo, saved.ammo); if (arms.has(saved.held)) arms.id = saved.held; }
   /** How hard this playthrough is, and the bags you dropped in it. */
   let level = levelOf(saved?.level); const hard = () => LEVELS[level], bags: Bag[] = [...(saved?.bags ?? [])], bagsDrawn = createBags(), /** Those the other player dropped. */ theirBags = new WeakSet<Bag>(); bagsDrawn.show(bags); scene.add(bagsDrawn.object);
-  const solids: Solid[] = [...remains.solids, ...blocks.map(({ s, b, points }) => ({ points, y0: s.floor + b.y0, y1: s.floor + b.y1, wood: !isWall(b) })), ...pieces.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.layer !== 'concrete' })), ...closed.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.kind !== 'barrier' })), ...junk];
+  const solids: Solid[] = [...remains.solids, ...blocks.map(({ s, b, points }) => ({ points, y0: s.floor + b.y0, y1: s.floor + b.y1, wood: !isWall(b) })), ...pieces.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.layer !== 'concrete' })), ...closed.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.kind !== 'barrier' })), ...junk, ...grounds.hard];
   const world: World = { solids, heightAt: floorAt, trunksNear: valley.trunksNear };
   let built_ = new Set<Solid>();
   const rebuilt = () => { const now = built!.solids; world.solids = [...world.solids.filter((s) => !built_.has(s)), ...now]; built_ = new Set(now); };

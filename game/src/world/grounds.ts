@@ -8,7 +8,7 @@ import type { Solid } from '../gun/cast';
 import { town } from './age';
 import type { Crew } from './facade';
 import { OFF, PAINTS, shapeOf, type Mark } from './marks';
-import { SCHOOL, SCHOOL_ROUND, fieldFits, fieldGround, fieldSolids, schoolFits, schoolGround, schoolSolids } from './school';
+import { SCHOOL, SCHOOL_ROUND, fieldFits, fieldGround, fieldSolids, schoolFits, schoolFloor, schoolGround, schoolSolids } from './school';
 import { raiseField, raiseSchool } from './schoolView';
 import { WAY_IN, busFloor, spotOf, zoneGround, zoneOf, zoneSolids, type Part } from './zone';
 import { raiseZone } from './zoneView';
@@ -25,9 +25,9 @@ export type Placed = {
 export const outOf = (p: Place, u: number, v: number): Pt => ({ x: p.x + u * Math.cos(p.yaw) + v * Math.sin(p.yaw), z: p.z - u * Math.sin(p.yaw) + v * Math.cos(p.yaw) });
 export const into = (p: Place, x: number, z: number): Pt => { const dx = x - p.x, dz = z - p.z, c = Math.cos(p.yaw), s = Math.sin(p.yaw); return { x: dx * c - dz * s, z: dx * s + dz * c }; };
 
-/** The last arrow of all, in under the school: straight on, to the field, which lies on the side of -z. */
+/** The last arrow of all, on the wall one passes first when one comes up from the town: on under the school, to the field behind it. */
 function under(at: Land): Mark[] {
-  if (town.age <= 0) return []; const x = SCHOOL.x - SCHOOL.gate + OFF, z = SCHOOL.z1 - 5, w = 3.6, h = w / shapeOf('wall2'), ww = 2.7, wh = ww / shapeOf('w_field'), y = Math.max(at(x, z - 2), at(x, z + 2)) + 0.75, on = { on: 'wall' as const, paint: [...PAINTS.orange] as Mark['paint'], x, z, ux: 0, uz: -1, age: town.age };
+  if (town.age <= 0) return []; const x = SCHOOL.b - OFF, z = SCHOOL.z0 + 1.35, w = 3, h = w / shapeOf('wall2'), ww = 2.3, wh = ww / shapeOf('w_field'), y = Math.max(at(x - 1, z - 1.5), at(x - 1, z + 1.5)) + 0.75, on = { on: 'wall' as const, paint: [...PAINTS.orange] as Mark['paint'], x, z, ux: 0, uz: 1, age: town.age };
   return [{ ...on, pic: 'wall2', y: y + wh + h / 2, w, h, turn: 0.03 }, { ...on, pic: 'w_field', y: y + wh / 2, z: z + 0.15, w: ww, h: wh, turn: -0.03 }];
 }
 /** Papers on the two boards behind the gate, and on the fence beside it, where people stood in line. */
@@ -50,9 +50,19 @@ export function placed(piece: 'school' | 'field', p: Place, busy: readonly Pt[][
       for (const c of used) { for (const k of [c.shell, c.trim, c.panes]) k.base = null; c.shell.top = c.trim.top = null; }
     },
     bare: (school ? schoolGround() : [...(fits ? fieldGround() : []), ...zoneGround(parts)]).map(wide),
-    solids: (at) => { const land = own(at), z = zoneSolids(parts, land); return { solids: turn([...(school ? schoolSolids(land) : fits ? fieldSolids(land) : []), ...z.solids]), mesh: turn(z.mesh), hard: turn(z.hard) }; },
-    floor: (at) => { const f = busFloor(parts, own(at)); return (x, z, feet) => { const q = into(p, x, z); return f(q.x, q.z, feet); }; },
+    solids: (at) => { const land = own(at); if (school) { const s = schoolSolids(land); return { solids: turn(s.solids), mesh: turn(s.mesh), hard: [] }; } const z = zoneSolids(parts, land); return { solids: turn([...(fits ? fieldSolids(land) : []), ...z.solids]), mesh: turn(z.mesh), hard: turn(z.hard) }; },
+    floor: (at) => { const f = school ? schoolFloor(own(at)) : busFloor(parts, own(at)); return (x, z, feet) => { const q = into(p, x, z); return f(q.x, q.z, feet); }; },
     marks: (at) => (school ? under(own(at)) : pinned(parts, own(at))).map((m) => { const w = outOf(p, m.x, m.z), c = Math.cos(p.yaw), s = Math.sin(p.yaw); return { ...m, x: w.x, z: w.z, ux: m.ux * c + m.uz * s, uz: m.uz * c - m.ux * s }; }),
+  };
+}
+/** A big piece of its own, and where it stands. */
+export type Site = Place & { piece: 'school' | 'field' };
+/** All of them together, for the game. `stood`: what somebody built or left in an old save. */
+export function groundsOf(sites: readonly Site[], busy: readonly Pt[][], stood: readonly Pt[]): Placed {
+  const all = sites.map((s) => placed(s.piece, s, busy, stood)); return {
+    draw: (pairAt, at) => { for (const p of all) p.draw(pairAt, at); }, bare: all.flatMap((p) => p.bare), marks: (at) => all.flatMap((p) => p.marks(at)),
+    solids: (at) => { const l = all.map((p) => p.solids(at)); return { solids: l.flatMap((s) => s.solids), mesh: l.flatMap((s) => s.mesh), hard: l.flatMap((s) => s.hard) }; },
+    floor: (at) => { const f = all.map((p) => p.floor(at)); return (x, z, feet) => { let y = -Infinity; for (const g of f) y = Math.max(y, g(x, z, feet)); return y; }; },
   };
 }
 /** The ground the school takes, for whoever looks for its place (`CLEAR` in `school.ts`: how high it leaves the street free). */

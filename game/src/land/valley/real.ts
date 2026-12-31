@@ -2,7 +2,8 @@
 import type { RiverSample } from './generate/carve';
 import type { HeightGrid } from './generate/shape';
 import type { WaterMaps } from './generate/carve';
-import { WORLD_SIZE } from './types';
+import { layOver } from './over';
+import { WORLD_SIZE, type Over } from './types';
 
 /** Samples across the far hills, and how far out they reach (m). */
 const FAR_GRID = 813;
@@ -37,10 +38,11 @@ export async function loadFar(base: string): Promise<FarHills> {
 }
 
 /** Everything the generator needs to know about the real square. */
-export async function loadReal(base: string, course: [number, number, number][]): Promise<RealLand> {
+export async function loadReal(base: string, course: [number, number, number][], over?: Over): Promise<RealLand> {
   const grid = 2049, m = 1025, cells = m * m;
   const [land, level, wet, wood] = await Promise.all(['land', 'level', 'water', 'woods'].map((f) => unzip(`${base}${f}.dat`)));
-  const h = unpack(land, grid, 0.02, -100), stand = unpack(level, m, 0.02, -100);
+  const h = unpack(land, grid, 0.02, -100); if (over) layOver(h, grid, WORLD_SIZE, over, unpackRows(await unzip(over.url), over.across, over.down, 0.02, 0));
+  const stand = unpack(level, m, 0.02, -100);
   const kind = new Uint8Array(wet, 0, cells).slice(), way = new Int8Array(wet, cells, cells * 2), flow = new Float32Array(cells * 2);
   const cell = WORLD_SIZE / (m - 1), half = WORLD_SIZE / 2;
   for (let c = 0; c < cells; c++) {

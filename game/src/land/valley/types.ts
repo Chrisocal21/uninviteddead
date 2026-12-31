@@ -38,9 +38,11 @@ export type Marsh = { points: Pt[]; soft: number; level: number; pools: { outlin
 export type AreaKind = 'meadow' | 'rock' | 'beach' | 'forest' | 'soil' | 'prairie'; // the layout's `base` is the default everywhere else
 export type Area = { kind: AreaKind; points: Pt[]; soft: number /*edge blend, m*/ };
 export type Viewpoint = { name: string; pos: Pt & { h: number }; look: Pt & { h: number } }; // h = metres above ground (or water)
+/** A piece of real land from somewhere else: where its first sample goes, how far they are apart (m), how many there are, how high its zero lies, and over how many metres it eases into the land round it. */
+export type Over = { url: string; x: number; z: number; step: number; across: number; down: number; lift: number; soft: number };
 export type Layout = {
   /** Real land: the folder its files are in, which version of them, and the middle of its rivers (x, z, metres along). */
-  real?: { base: string; version: number; river: [number, number, number][] };
+  real?: { base: string; version: number; river: [number, number, number][]; /** Another piece of real land laid over it. */ over?: Over };
   seed: number; size: number; floor: number; rim: number; ridges: Ridge[]; lake: Lake; river: River; areas: Area[]; viewpoints: Viewpoint[];
   /** What grows where no area says otherwise (default forest). */
   base?: 'forest' | 'meadow';
