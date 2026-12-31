@@ -90,6 +90,19 @@ export function fillShelf(k: Kit, stock: Stock, x0: number, x1: number, y: numbe
     x += 0.012;
   }
 }
+const DUST = look('plain', 0.3, 0.27, 0.225, 1), CARTON = look('plain', 0.4, 0.27, 0.15, 0.95), INNER = look('plain', 0.27, 0.18, 0.1, 1), RUSTY = look('plain', 0.3, 0.2, 0.13, 0.7);
+/** What is left on a board of a shelf that has nothing for you, `board`: dust, with clean spots where the boxes stood, and here and there an empty box with its flaps torn or a can somebody stepped on. Nobody would want any of it. */
+export function litter(k: Kit, x0: number, x1: number, y: number, z0: number, z1: number, high: number, rnd: () => number, board: Look) {
+  const long = x1 - x0, deep = z1 - z0; if (long < 0.2 || deep < 0.08) return; const flat = (a: number, b: number, c: number, d: number, up: number, l: Look) => k.face([[a, y + up, d], [b, y + up, d], [b, y + up, c], [a, y + up, c]], l);
+  flat(x0, x1, z0, z1, 0.0015, DUST); for (let x = x0 + rnd() * 0.3; x < x1 - 0.12;) { const w = Math.min(x1 - x - 0.01, 0.07 + rnd() * 0.13), d = Math.min(deep * 0.8, 0.05 + rnd() * 0.12), z = z1 - 0.02 - rnd() * (deep - d - 0.02); flat(x, x + w, z - d, z, 0.003, board); x += w + 0.02 + rnd() * 0.45; }
+  const what = rnd(), x = x0 + 0.16 + rnd() * Math.max(0, long - 0.34), yaw = (rnd() - 0.5) * 0.9, c = Math.cos(yaw), s = Math.sin(yaw), mid = (z0 + z1) / 2, p = (a: number, v: number, b: number): V => [x + a * c + b * s, y + v, mid - a * s + b * c], both = (f: V[], l: Look, back = INNER) => k.face(f, l).face([...f].reverse(), back);
+  if (what < 0.2 && high > 0.16 && deep > 0.14) { // an open box, one side of it torn down
+    const w = 0.1 + rnd() * 0.04, d = Math.min(deep * 0.36, 0.09), h = Math.min(high * 0.55, 0.11 + rnd() * 0.06), t = h * (0.25 + rnd() * 0.3); k.face([p(-w, 0.005, d), p(w, 0.005, d), p(w, 0.005, -d), p(-w, 0.005, -d)], INNER);
+    both([p(-w, 0, d), p(w, 0, d), p(w, h, d), p(w * 0.35, t * 1.5, d), p(-w * 0.1, t, d), p(-w * 0.6, t * 1.3, d), p(-w, h * 0.8, d)], CARTON); both([p(w, 0, -d), p(-w, 0, -d), p(-w, h, -d), p(w, h, -d)], CARTON); both([p(-w, 0, -d), p(-w, 0, d), p(-w, h * 0.8, d), p(-w, h, -d)], CARTON); both([p(w, 0, d), p(w, 0, -d), p(w, h, -d), p(w, h, d)], CARTON);
+    both([p(w, h, d), p(w, h, -d), p(w + 0.055, h - 0.03, -d + 0.01), p(w + 0.05, h - 0.035, d - 0.02)], CARTON); if (h + 0.05 < high) both([p(-w, h, -d), p(w, h, -d), p(w * 0.9, h + 0.045, -d - 0.02), p(-w * 0.85, h + 0.04, -d - 0.025)], INNER, CARTON);
+  } else if (what < 0.32) { const z = z1 - 0.045 - rnd() * Math.max(0, deep - 0.09), l = rnd() < 0.6 ? RUSTY : TIN; tube(k, x, y, z, 0.037, 0.034, 0.016, l); lid(k, x, y + 0.016, z, 0.034, l); }
+  else if (what < 0.42) both([p(-0.12, 0.004, 0.06), p(0.03, 0.02, 0.075), p(0.13, 0.005, 0.05), p(0.11, 0.004, -0.06), p(-0.02, 0.006, -0.045), p(-0.1, 0.012, -0.07)], CARTON);
+}
 /** A clay pot and what is left of the flower in it. */
 export function clayPot(k: Kit, x: number, y: number, z: number, size: number, rnd: () => number, dead = 0.75) {
   const r = 0.085 * size, h = 0.15 * size, clay = look('plain', 0.36 + rnd() * 0.08, 0.15, 0.08), stem = look('wood', 0.75, 0.6, 0.36); tube(k, x, y, z, r * 0.7, r * 0.95, h * 0.8, clay); tube(k, x, y + h * 0.78, z, r * 1.1, r * 1.12, h * 0.22, clay); lid(k, x, y + h * 0.93, z, r, look('plain', 0.06, 0.045, 0.03)); if (rnd() > dead) return;
