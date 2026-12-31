@@ -2,7 +2,7 @@
 
 *Belongs to Part 4 of the plan. The map of all parts is in [MASTER.md](../MASTER.md).*
 
-**Written:** Dec 30, 2026, 11:45 PM, by the chat, from what Chris said out loud between 10 PM and 11:30 PM. It is for whoever goes on with the work. Where an older file says something else, this one is newer.
+**Written:** Dec 31, 2026, 12:15 AM, by the chat, from what Chris said out loud on Dec 30 between 10 PM and 11:45 PM. It is for whoever goes on with the work. Where an older file says something else, this one is newer.
 
 ## What the game is about now
 
@@ -12,6 +12,29 @@
 - **Then comes the crafting table.** Not from the start: you get there once you have gone out and collected the parts it takes.
 - **The build menu gets locked for now.** "I don't even really want that in the gameplay loop." Nothing of it is deleted, old saves keep what was built, and it comes back later.
 - **No depth in hunting or fishing yet.** Deer, boar, rabbits and bears are there to live off, and that is enough for now.
+
+## The vanilla game comes first
+
+Chris, 11:41 PM: "we're focusing on just the basic stuff. So the basic game, so the vanilla game. Let's just call it the vanilla game, not the DLCs." Everything the basic game needs gets finished before anybody starts on a DLC in depth. The page at `/roadmap` shows the two apart, and its percentage counts the vanilla game only.
+
+## The next two days
+
+He said yes to this at 11:43 PM. It is on the page too, under "The next two days".
+
+| When | What |
+|---|---|
+| Tonight, Dec 30 | Finish what is half built: cooking and the two tables, the lock on the build menu, the gun and the hands, the falls. Then a pile of deer in the truck, and small game on your pack |
+| Thursday, Dec 31 | Concrete stops feeling empty: more things in every room, 12 to 15 more houses you can walk into, seeds and materials in the shops, the first trader |
+| Friday, Jan 1 | Playing together: the new cooking and the tables the same for both, nobody drawn next to the car they sit in, then a real evening of two people playing. The dead, animals, doors, drawers and fires are the same for both already |
+
+## Carrying what you shot
+
+- **A deer goes over your shoulder,** "like Red Dead". You can pick one up, carry it and lay it in the truck today, but it hangs in front of you across your arms. It belongs over the shoulder.
+- **Small game hangs off the side of your backpack,** left or right: rabbits now, and turkeys, chickens and roosters once there are any. Not on the belt. Weapons hang there too. Your hands stay free.
+- **The truck bed is not Lego.** "I don't want it to be like a Lego placing of blocks." Deer have a spot of their own in the bed, and nothing else ever goes there. They pile up on top of each other, about four. Next to them there is room for a certain amount of other things.
+- **Fair, not endless.** "I don't want somebody to be with an El Camino or a truck and just load it up with like hundreds."
+
+**For the Hunting DLC, months away:** a hunting truck. Two deer on the hood, two on the roof and a couple in the back. A butcher table on the bed, and boxes along the sides like on a work truck: one for cooling, one for drying, and a few more. A rack to hang a deer on is parked too.
 
 ## His names for the big pieces
 
@@ -28,6 +51,7 @@ Cooking DLC, Hunting DLC, Fishing DLC, and so on. Only names for a big piece of 
 | The two tables, making things at them, and the lock on the build menu | chat, after cooking | `wip/patties` | `camp/craft.ts`, `menu/pages.ts`, parts of `main.ts` |
 | The gun points where you look, grips and moves for knives and the hatchet | chat | `wip/hip-aim` | `game/src/gun/`, parts of `main.ts` and `style.css` |
 | The dead fall like people | chat | `wip/human-falls` | `game/src/body/ragdoll.ts` |
+| Deer in the truck, small game on your pack | chat, after cooking | `wip/deer-pile` | `game/src/car/bed.ts`, `car/bedView.ts`, `player/figure.ts`, parts of `main.ts` |
 | Everything in `game/src/net/` and `relay/` | laptop | `main` | |
 
 **For the laptop, in this order:**
@@ -43,6 +67,8 @@ Open to everybody, no password. It shows every phase with its percentage, what i
 
 - The list is one file: [roadmap.json](../game/src/roadmap/roadmap.json). A test checks it.
 - **Whoever finishes or starts a piece changes that file in the same push:** the state (`done`, `now`, `next`, `later`, `parked`), the day, the percentage, and `updated` at the top.
+- The short plan at the top is in the same file, under `plan`. Take a day out once it is over.
+- It has to be good to read on a phone and on a tablet, both ways round.
 - No story in it. The page and this repo are public.
 
 ## Cooking: what he decided tonight

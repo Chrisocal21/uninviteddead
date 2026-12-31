@@ -1,7 +1,7 @@
 /** The page at /roadmap: the plan as a road. What is built is paved, the rest is still a dotted line on the map. It reads `roadmap.json` and nothing else, and it does not load the game. */
 import './page.css';
 import data from './roadmap.json';
-import { SAYS, atWork, clockText, dayText, only, wholeWay, type Item, type Roadmap, type State, type Stretch } from './rules';
+import { PARTS, SAYS, atWork, clockText, dayText, only, wholeWay, type Item, type Roadmap, type State, type Stretch } from './rules';
 
 const road = data as Roadmap, make = <K extends keyof HTMLElementTagNameMap>(tag: K, into?: Element | null, text = '', cls = ''): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; into?.append(e); return e; };
 const $ = (id: string) => document.getElementById(id)!;
@@ -13,7 +13,10 @@ const mark = (state: State): SVGSVGElement => { const s = document.createElement
 const fold = () => { const s = mark('done'); s.classList.add('fold'); s.firstElementChild!.setAttribute('d', 'M3.5 6l4.5 4.5L12.5 6'); return s; };
 
 $('updated').textContent = `Last changed ${dayText(road.updated)}, ${clockText(road.updated)}`;
-$('whole').textContent = `About ${wholeWay(road)}% of the road is built.`; $('whole').style.setProperty('--k', String(wholeWay(road)));
+$('whole').textContent = `About ${wholeWay(road)}% of the vanilla game is built.`; $('whole').style.setProperty('--k', String(wholeWay(road)));
+
+/** The short plan. It says its real day too, so nobody has to guess which Thursday. */
+for (const p of road.plan) { const li = make('li', $('days')), h = make('h3', li, p.name); make('time', h, dayText(p.day)).dateTime = p.day; make('p', li, p.about); const ul = make('ul', li); for (const i of p.items) { const row = make('li', ul, '', i.state); row.append(mark(i.state)); make('span', row, i.name).title = SAYS[i.state]; } }
 
 const now = $('now'); for (const { stretch, items } of atWork(road)) {
   const li = make('li', now), a = make('a', li, stretch.name); a.href = `#${stretch.id}`; a.addEventListener('click', () => { pick(null); const d = document.getElementById(stretch.id)?.querySelector('details'); if (d) d.open = true; });
@@ -28,6 +31,6 @@ const stop = (s: Stretch, open: boolean) => {
   const open_ = make('span', meta, '', 'open'); open_.append(fold()); const body = make('div', d, '', 'body'); for (const st of ['now', 'next', 'later', 'parked', 'done'] as const) { const all = s.items.filter((i) => i.state === st); if (!all.length) continue; make('h4', body, SAYS[st]); const ul = make('ul', body); for (const i of all) line(ul, i); }
 };
 const FILTERS: [State | null, string][] = [[null, 'Everything'], ['now', 'Being worked on'], ['next', 'Next'], ['later', 'Later'], ['done', 'Done']], buttons = new Map<State | null, HTMLButtonElement>();
-function pick(state: State | null) { $('road').replaceChildren(); const all = only(road, state); for (const s of all) stop(s, state !== null); for (const [k, b] of buttons) b.setAttribute('aria-pressed', String(k === state)); $('count').textContent = state === null ? `${all.length} phases. Open one to see what is in it.` : `${all.reduce((n, s) => n + s.items.length, 0)} things in ${all.length} phases.`; }
+function pick(state: State | null) { $('road').replaceChildren(); const all = only(road, state); let part = ''; for (const s of all) { if (s.part !== part) { part = s.part; make('li', $('road'), PARTS[s.part], 'part'); } stop(s, state !== null); } for (const [k, b] of buttons) b.setAttribute('aria-pressed', String(k === state)); $('count').textContent = state === null ? `${all.length} phases. Open one to see what is in it.` : `${all.reduce((n, s) => n + s.items.length, 0)} things in ${all.length} phases.`; }
 for (const [state, name] of FILTERS) { const b = make('button', $('filters'), name); b.type = 'button'; b.addEventListener('click', () => pick(state)); buttons.set(state, b); }
 pick(null); if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
