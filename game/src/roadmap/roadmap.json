@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 11:05",
+  "updated": "2026-12-31 11:06",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -59,6 +59,7 @@
           { "name": "Camps outside that become yours", "state": "later" },
           { "name": "Warehouses and shops you can take over", "state": "later" },
           { "name": "Special benches around town: the saw shop, the auto shop, the bakery and the clinic", "state": "later" },
+          { "name": "Landmarks from the real town: the cement silos, the arch bridge, a church, the sheriff, and the school over the road", "state": "later" },
           { "name": "A town where people held out for years: the first five houses", "state": "later" },
           { "name": "Get the truck off the lift: power first", "state": "later" },
           { "name": "The first trader, with a barge on the river", "state": "later" }

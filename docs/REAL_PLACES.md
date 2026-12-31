@@ -82,6 +82,26 @@ Ideas for the land, for later:
 - **Moss and small maples** in the old forest, and more sun through the leaves.
 - **Street lamps and small trees** along the walk on Main Street.
 
+## Legitimate things: what Concrete really has, and what ours lacks
+
+**Chris (Dec 31, 2026, 11:05 AM):** "We definitely need to look at pictures of like Concrete and all the outside areas and make sure that we have legitimate things." It began with our fire hall, which looks like a shop.
+
+Read up on Dec 31, 2026. **What they look like is not checked yet:** the chat gets only the titles of pictures, not the pictures. Somebody has to look at a real picture of each before it is built (the laptop can, or Chris sends some). The names stay made up in the game.
+
+| What is really there | What we have | What it is good for in the game |
+|---|---|---|
+| **Fire department** at the end of Main Street, [from 1925](https://www.hmdb.org/m.asp?m=116620), and still [the fire hall of today](https://concrete-herald.com/?p=2726), about 100 years old and falling apart | A long shop front two blocks north of Main Street. **Being made over** | The axe, the generator, an engine to search |
+| **Town hall,** the wooden schoolhouse of 1908, [with an office of the sheriff in it](https://concrete-wa.com/our-area/top-sites/) | A hall, no sheriff | The patrol car, the shotgun, a cell, keys |
+| **Two old churches,** [1908 and 1913](https://www.hmdb.org/m.asp?m=303512) | None | The bell that calls the dead away |
+| **Cement silos** by the highway with a faded welcome to the town on them, and the ruins of the plant | None. The outlines are on the map | You see them from everywhere. A climb, a view, a hard place to clear |
+| **The high school,** [built right over a road](https://keyw.com/concrete-high-school-landmark-washington-state/) in 1952 | No look of its own | Nobody forgets driving under it. An evacuation point, with cots and tents |
+| **The old bridge,** one white concrete arch | Plain piers | What the town is known for |
+| **The bank, the lodge and shops of poured concrete** from 1919 to 1923, after the fires of 1915 and 1921. A few houses of wood that lived through them | Many kinds of fronts, not enough concrete | The town got its look from those fires |
+| **The dam** and a visitor house at the river | Not checked whether it is inside our square | For later |
+| **The airfield,** half a mile from the middle of town, with hangars | Not checked | For later: a supply drop, a hangar to take over |
+
+**In which order:** the fire hall now. Then the silos, the arch of the bridge, a church, the town hall with the sheriff, and the school, one at a time, in February. Each gets its two pictures here, ours next to the real one, before it is called done.
+
 ## Where each real picture comes from
 
 Each file's own page on Wikimedia Commons was opened on Dec 30, 2026, and the license read there. Every picture was made smaller and is otherwise unchanged.
