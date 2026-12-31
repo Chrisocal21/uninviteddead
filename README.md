@@ -2,6 +2,12 @@
 
 Newest first. Reload the page to see more. Nothing here is live yet.
 
+## The five cement silos by the highway, second version: rust runs, boarded holes, the faded welcome
+
+Dec 31, 2026, 2:50 PM, Real place, finished except climbing (that comes with the bigger map)
+
+![The five cement silos by the highway, second version: rust runs, boarded holes, the faded welcome](2026-12-31-22-50-08-the-five-cement-silos-by-the-highway-sec.jpg)
+
 ## First look at the high school, with the road going through under it. Not finished: the walls are too dark and stained, the rock is too black.
 
 Dec 31, 2026, 2:37 PM, The high school over the road, clean version
