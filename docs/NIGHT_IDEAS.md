@@ -138,7 +138,7 @@ The pattern Chris likes, in his words: "Oh, I have to go do this to get that to 
 
 - Yes: some doors are locked, and the key is close by. In a desk drawer, on a hook by the back door, in the manager's pocket.
 - Yes: or you force it. That is loud, and the dead come.
-- **Chris:** "So it's like a little mini game." He means the stash houses in a big crime game: you get in, clear the place, find the code on a note, and open the safe.
+- **Chris:** "So it's like a little mini game." He means the stash houses other games have: you get in, clear the place, find the key or the code, and open what is locked.
 - How Claude reads that: **the building is the mini game.** You look around, you put it together, you open it. No lock picking screen where you turn a pin.
 
 Suggested by Claude, not confirmed:

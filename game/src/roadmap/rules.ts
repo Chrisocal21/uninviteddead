@@ -6,8 +6,11 @@ export type Part = 'vanilla' | 'dlc' | 'hold';
 export const PARTS: Record<Part, string> = { vanilla: 'The vanilla game', dlc: 'The DLCs', hold: 'On hold' };
 /** One day of the short plan at the top. */
 export type Day = { day: string; name: string; about: string; items: { name: string; state: State }[] };
+/** One year of the long plan: what stands at the end of it, and the steps there. Their order counts, each needs the one above it. */
+export type Step = { name: string; why: string; items: { name: string; state: State }[] };
+export type Year = { year: number; name: string; goal: string; steps: Step[] };
 export type Stretch = { id: string; name: string; part: Part; about: string; /** An estimate of what is built. */ percent: number; worked: string | null; state: Exclude<State, 'done'> | 'done'; items: Item[] };
-export type Roadmap = { /** When somebody last changed this list, Pacific time. */ updated: string; plan: Day[]; stretches: Stretch[] };
+export type Roadmap = { /** When somebody last changed this list, Pacific time. */ updated: string; plan: Day[]; years: Year[]; stretches: Stretch[] };
 export const SAYS: Record<State, string> = { done: 'Done', now: 'Being worked on', next: 'Next', later: 'Later', parked: 'On hold' };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -26,6 +29,7 @@ export function faults(r: Roadmap): string[] {
   const out: string[] = [], ids = new Set<string>(), day = (d: string | null | undefined) => d == null || (DAY.test(d) && !Number.isNaN(Date.parse(d)));
   if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(r.updated)) out.push('"updated" is not a day and a time');
   for (const p of r.plan) { if (!DAY.test(p.day)) out.push(`${p.name}: "${p.day}" is not a day`); if (!p.items.length) out.push(`${p.name} has nothing in it`); for (const i of p.items) if (!SAYS[i.state]) out.push(`${i.name}: no such state`); }
+  r.years.forEach((y, i) => { if (i && y.year !== r.years[i - 1].year + 1) out.push(`${y.year} does not follow ${r.years[i - 1].year}`); if (!y.goal) out.push(`${y.year} has no goal`); if (!y.steps.length) out.push(`${y.year} has no steps`); for (const t of y.steps) { if (!t.why) out.push(`${y.year}, ${t.name}: say why it comes here`); if (!t.items.length) out.push(`${y.year}, ${t.name} has nothing in it`); for (const x of t.items) if (!SAYS[x.state]) out.push(`${x.name}: no such state`); } });
   r.stretches.forEach((s, i) => { if (!PARTS[s.part]) out.push(`${s.name}: no such part`); if ((s.part === 'hold') !== (s.state === 'parked')) out.push(`${s.name}: on hold in one place and not in the other`); if (i && Object.keys(PARTS).indexOf(s.part) < Object.keys(PARTS).indexOf(r.stretches[i - 1].part)) out.push(`${s.name} is in the wrong place in the list`); });
   for (const s of r.stretches) {
     if (ids.has(s.id)) out.push(`${s.id} is there twice`); ids.add(s.id); if (!Number.isInteger(s.percent) || s.percent < 0 || s.percent > 100) out.push(`${s.name}: ${s.percent} is not a percentage`); if (!SAYS[s.state]) out.push(`${s.name}: no such state`);

@@ -18,6 +18,9 @@ $('whole').textContent = `About ${wholeWay(road)}% of the vanilla game is built.
 /** The short plan. It says its real day too, so nobody has to guess which Thursday. */
 for (const p of road.plan) { const li = make('li', $('days')), h = make('h3', li, p.name); make('time', h, dayText(p.day)).dateTime = p.day; make('p', li, p.about); const ul = make('ul', li); for (const i of p.items) { const row = make('li', ul, '', i.state); row.append(mark(i.state)); make('span', row, i.name).title = SAYS[i.state]; } }
 
+/** The long plan: a column for each year. */
+for (const y of road.years) { const li = make('li', $('years')); make('h3', li, y.name).prepend(make('b', null, String(y.year))); make('p', li, y.goal, 'goal'); const steps = make('ol', li); for (const t of y.steps) { const step = make('li', steps); make('h4', step, t.name); make('p', step, t.why); const ul = make('ul', step); for (const i of t.items) { const row = make('li', ul, '', i.state); row.append(mark(i.state)); make('span', row, i.name).title = SAYS[i.state]; } } }
+
 const now = $('now'); for (const { stretch, items } of atWork(road)) {
   const li = make('li', now), a = make('a', li, stretch.name); a.href = `#${stretch.id}`; a.addEventListener('click', () => { pick(null); const d = document.getElementById(stretch.id)?.querySelector('details'); if (d) d.open = true; });
   make('span', li, items.map((i) => i.name).join('. ') + '.'); make('time', li, `Last worked on ${dayText(stretch.worked!)}`).dateTime = stretch.worked!;
