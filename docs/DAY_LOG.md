@@ -6,11 +6,11 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 31, 2026, 9:38 AM
+**Last update:** Dec 31, 2026, 10:29 AM
 
-- **Step:** 4
-- **Doing:** Step 4: the volunteer fire station, with the fire axe and a generator on propane
-- **Next:** The sawed-off is not in your hands at the start
+- **Step:** 4 to 8, in three lanes
+- **Doing:** Lane 1: the fire axe behind glass, and looking at the sawed-off in the game. Lane 2: boards that get weak. Lane 3: the words on the screen
+- **Next:** Merging what is finished, piece by piece
 - **The live game:** Nothing goes live today before he says yes
 - **Stuck or broken:** Nothing
 - **Waiting on Chris:** A yes or no at lunch, with pictures
@@ -50,6 +50,7 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 
 **Dec 31, 2026**
 
+- **10:29 AM** **From here on three lanes at once**, each in a copy of its own, one game open at a time. Lane 1: the fire station and the sawed-off. Lane 2: boards get weak, then the trader. Lane 3: the list in FOUND.md and the polish. Whatever is finished is merged here one by one, with every test, the types and the build after each. The fire station stands: a hall, a kitchen, a meeting room, a generator that runs on propane, and tanks on backyard grills
 - **9:17 AM** The game now saves itself: every two minutes, when you close the page, and when you quit. You come back where you stood, on the same floor, in the truck if you sat in it. Not in the middle of a horde: then you go on from sunset. Dying still takes you to your bed. One save takes 2 thousandths of a second. An old save from last night loads. In a room for two nothing is saved, as before, and your own game stays as you left it
 - **8:58 AM** Played the first day from the start, alone and with two windows. 18 things written down in FOUND.md, worst first, with pictures. The worst: with two players you cannot sleep, and a deer you carry floats through you. Three named starts for testing (first evening, just before the horde, a base in week three), only in the copy we work on
 - **8:17 AM** **Step 1: everything from last night runs together** on the branch `day/dec-31`: cooking, the two tables, the lock on the build menu, the gun and the hands, the deer pile, the menu keys, and the cooking for two. Types, build and all 1,381 tests pass. Played: cooking with the gun in hand and shooting in between, skinning a rabbit at a table and at a fire, four animals in the truck, and a save made in the live version, which opens with everything in its place.
