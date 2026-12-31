@@ -5,7 +5,8 @@ import type { CarPart } from '../../build/strip';
 import { shade } from '../../land/world/shade';
 import { parkedPose, type Item } from '../clutter';
 import { PIECES, STUFF, carOf, type Car, type Panes, type Piece, type Shape } from './body';
-import { COLORS, MODELS, type Look, type ModelName } from './models';
+import { COLORS, MODELS, type Look } from './models';
+import { RIGS, rigOf, type RigName } from './rigs';
 
 type F = Node<'float'>; type V3 = Node<'vec3'>;
 /** Nearer than this (m) a car is drawn whole, with all the fine work, and its windows are clear. */
@@ -40,9 +41,9 @@ export function windowMaterial(weather: Texture): MeshStandardNodeMaterial {
   m.colorNode = mix(vec3(0.012, 0.016, 0.015), vec3(0.1, 0.094, 0.078), smoothstep(0.08, 0.5, film)); m.roughnessNode = mix(float(0.12), float(0.85), smoothstep(0.1, 0.6, film)); m.opacityNode = clamp(film.mul(select(inside, 0.4, 1)).add(select(inside, 0.03, 0.14)).add(sheen), 0, 0.92); return m;
 }
 
-const made = new Map<string, Car>();
+const made = new Map<string, Drawn>(); type Drawn = Omit<Car, 'spec' | 'seat'>;
 /** `lo`: as it looks from afar. */
-export const carNamed = (m: ModelName, lo = false): Car => { const k = `${m} ${lo}`; return made.get(k) ?? made.set(k, carOf(MODELS[m], lo)).get(k)!; };
+export const carNamed = (m: Look['model'], lo = false): Drawn => { const k = `${m} ${lo}`; return made.get(k) ?? made.set(k, m in RIGS ? rigOf(m as RigName, lo) : carOf(MODELS[m as keyof typeof MODELS], lo)).get(k)!; };
 /** The whole cars are drawn in small squares, the plain ones in big ones (m). */
 const SQUARE = 48, TILE = 200;
 /** How far it comes down when its wheels are gone. */ export const DOWN = 0.2;
@@ -64,7 +65,7 @@ export function createCars(looks: ReadonlyMap<Item, Look>, groundAt: (x: number,
   const heap = (items: Item[], what: Mesh_): Mesh => {
     const shapes = items.map((it) => { const car = carNamed(looks.get(it)!.model, what === 'low'); return what === 'glass' ? [['doors', car.glass]] as [Piece, Panes][] : PIECES.map((p): [Piece, Shape] => [p, what === 'near' ? car.near[p] : car.far[p]]); }), all = shapes.flat(), h = new Heap(all.reduce((s, [, q]) => s + q.pos.length / 3, 0), all.reduce((s, [, q]) => s + q.idx.length, 0)), told: ((m: Mesh) => void)[] = [];
     items.forEach((it, i) => {
-      const color = COLORS[looks.get(it)!.color], pose = parkedPose(it, groundAt), c = Math.cos(it.yaw), s = Math.sin(it.yaw), luck = (it.seed % 977) * 0.0137, /** Some stood drier than others. */ age = 0.7 + ((it.seed % 101) / 101) * 0.4, first = h.n, runs = { body: [], wheels: [], engine: [], doors: [] } as Record<Piece, [number, number][]>;
+      const paint = COLORS[looks.get(it)!.color], /** Indoors nothing rains on it: it is only dull and dusty, with no moss and no mud. */ dry = it.level !== undefined, gray = paint[0] * 0.3 + paint[1] * 0.6 + paint[2] * 0.1, color = dry ? paint.map((v) => v * 0.68 + gray * 0.22 + 0.012) : /** It stood under the trees with nobody to wash it. */ it.kind === 'ambulance' ? [paint[0] * 0.6, paint[1] * 0.6, paint[2] * 0.5] : paint, pose = parkedPose(it, groundAt), c = Math.cos(it.yaw), s = Math.sin(it.yaw), luck = (it.seed % 977) * 0.0137, /** Some stood drier than others. */ age = 0.7 + ((it.seed % 101) / 101) * 0.4, first = h.n, runs = { body: [], wheels: [], engine: [], doors: [] } as Record<Piece, [number, number][]>;
       for (const [p, from] of shapes[i]) {
         const base = h.n, n = from.pos.length / 3, start = h.m;
         for (let k = 0; k < n; k++) {
@@ -74,7 +75,7 @@ export function createCars(looks: ReadonlyMap<Item, Look>, groundAt: (x: number,
           if (what === 'glass') { h.uv[a * 2] = (from as Panes).uv[k * 2]; h.uv[a * 2 + 1] = (from as Panes).uv[k * 2 + 1]; continue; }
           const made_ = (from as Shape).what[k], [r, g, b, rough, metal, eats] = STUFF[made_], own = made_ === 'paint' ? color : null;
           h.col[a * 4] = byte(own ? own[0] : r); h.col[a * 4 + 1] = byte(own ? own[1] : g); h.col[a * 4 + 2] = byte(own ? own[2] : b); h.col[a * 4 + 3] = byte(rough);
-          h.car[a * 4] = byte(metal); h.car[a * 4 + 1] = byte(eats * (from as Shape).rust[k] * age); h.car[a * 4 + 2] = own ? 255 : made_ === 'cloth' || made_ === 'dash' ? 128 : 0; h.car[a * 4 + 3] = byte(y / 2.55);
+          h.car[a * 4] = byte(metal); h.car[a * 4 + 1] = byte(eats * (from as Shape).rust[k] * age); h.car[a * 4 + 2] = dry ? 128 : own ? 255 : made_ === 'cloth' || made_ === 'dash' ? 128 : 0; h.car[a * 4 + 3] = byte(y / 2.55);
           const over = Math.max(0, it.wide / 2 - Math.abs(z)), flat = ny > 0.6, end = Math.min(1, Math.max(0, (Math.abs(x) / (it.long / 2) - 0.6) / 0.3)); h.uv[a * 2] = x + (flat ? 0 : Math.sign(x) * over * end) + luck; h.uv[a * 2 + 1] = y + (flat ? over : 0) + ((from as Shape).twin[k] ? 5.3 : 0) + luck * 1.7; // round the corners in one go, so nothing smears over the nose
         }
         for (const k of from.idx) h.idx[h.m++] = base + k; if (h.m > start) runs[p].push([start, h.m]);

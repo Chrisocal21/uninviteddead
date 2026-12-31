@@ -2,6 +2,7 @@
 import { BufferAttribute, BufferGeometry, EdgesGeometry, Group, LineBasicNodeMaterial, LineSegments, Mesh, MeshBasicNodeMaterial, type Material, type PerspectiveCamera } from 'three/webgpu';
 import type { V } from '../world/fronts';
 import { pierced } from '../world/inside';
+import { town } from '../world/age';
 import { Kit, type Look } from '../world/kit';
 import { boarded, paneled } from '../world/doorsView';
 import { clearGlass, createLeaves, dusted } from '../world/leaves';
@@ -206,7 +207,7 @@ export function createBuilds(material: Material, heightAt: Land['heightAt']) {
     const old = blocks.get(k); if (old) { object.remove(old.group); old.group.traverse((o) => { if (o instanceof Mesh) o.geometry.dispose(); }); blocks.delete(k); }
     const mine = all.filter((p) => key(p) === k); if (!mine.length) return; const by = filed(all);
     const kits = { shell: new Kit(), trim: new Kit(), glass: new Kit() }, group = new Group(), fine: Mesh[] = [];
-    for (const p of mine) draw(kits, p, by(p, REACH), heightAt);
+    for (const p of mine) { kits.shell.age = kits.trim.age = p.age ?? town.age; draw(kits, p, by(p, REACH), heightAt); }
     for (const n of ['shell', 'trim', 'glass'] as const) {
       if (!kits[n].triangles) continue;
       const m = new Mesh(n === 'glass' ? dusted(kits[n].geometry()) : kits[n].geometry(), n === 'glass' ? pane : material); m.name = `built ${n}`; m.castShadow = n === 'shell'; m.receiveShadow = n !== 'glass'; if (n === 'glass') m.renderOrder = 2; if (n !== 'shell') fine.push(m); group.add(m);

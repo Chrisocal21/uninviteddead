@@ -2,41 +2,94 @@
 
 *Part 4 of the plan. The map of all parts is in [MASTER.md](../MASTER.md). Written by the chat at 7:30 AM from what Chris said on the phone this morning.*
 
-**8:30 AM to 11:30 AM.** Chris is at work and is not playing today. He looks at pictures and says yes or no.
+**From 11:45 AM on: Chris is home and the laptop runs again.** Everything from this morning is merged, tested (1,670 tests, build) and looked at in the game once: it is on `day/dec-31`, together with the chat's rain (switched off), the deer you carry and the crafting table. **Start with the next section.** What stands under "The rules for today" still counts, except the clock times: those were for this morning.
 
-> **New at 10:29 AM: Chris leaves early, and the laptop stops at 11:30 AM** (it was 1:15 PM). After that it is closed, so what is not pushed by then is out of reach.
->
-> - **11:05 AM:** nobody starts anything new. Finish what is nearly there.
-> - **11:15 AM:** merge the lanes that are finished. All tests, the type check and the build, once, for all of it together.
-> - **11:25 AM:** push `day/dec-31` **and every lane**, half done ones too, each with a line in its last commit about what is missing. Then the short list and the pictures.
-> - **What matters most until then:** the fire station with the glass case, the sawed-off, boards that get weak, and the worst of FOUND.md: sleeping with two players (1), the kitchen knife (3), the campfire on steep ground (6).
-> - **Not today any more:** the trader. She is in February now, because Chris wants the base game first (10:40 AM): what is there has to work, then crafting, sounds and taking over a place ([ROADMAP.md](ROADMAP.md)). Keep what lane 2 has on its branch, nothing is lost.
-> - The chat goes on by itself after 11:30, from what was pushed.
-> - **Leave `game/src/roadmap/` alone until then.** The page goes by months now, and the chat ticks the boxes. When it is in the way of a merge, take the version of `day/dec-31`.
-> - **Do not push to `main`.** Vercel is full for now (100 in 24 hours), see [RULES.md](RULES.md).
+## This afternoon: the real Concrete, abandoned and not deserted (Chris, 11:12 and 11:27 AM)
 
-## This afternoon: the real Concrete (Chris, 11:12 AM)
+**What Chris wants when he is home:** "The next thing that we work on is making the world seem abandoned, adding all those little pieces to the world itself. An enhancement of the world, and polishing everything within that world. And also throw in a few little quick wins that we can check off that are solid for that."
 
-**He drives home at 11:30 and turns the laptop on again there.** "The first thing we should do, I know this is cutting into everything else, but I think we need one agent working on that stuff, the landmarks, the making the game feel real life." And: "If we need multiple agents to do that, that's 100% fine."
+**The one sentence that matters most (11:28 AM):** "The only thing I'm seeing that needs to be changed is it needs to feel abandoned. It needs to feel that there's been 18 years of left stuff, wear and tear on things, rust on cars, big stuff like that." Today it looks like "a perfectly drawn map of a town". **The dirt is painted on, but nothing is bent, broken, fallen or overgrown.** The list is in [NIGHT_IDEAS.md](NIGHT_IDEAS.md), "Eighteen years on it". Read it first.
 
-**What it is for:** like Grand Theft Auto 5. You play here for years, then you go there, and you recognize everything. Read [REAL_PLACES.md](REAL_PLACES.md) first: the rule, the list, and the test.
+And why: "I want it to feel like a place that people lived, people fled, and over time, one by one, people just died." Read ["Abandoned, not deserted"](NIGHT_IDEAS.md) first: every place shows one of four times, and every house answers who left last, and how.
 
-**For the Claude on the laptop:** pull `day/dec-31`. Three agents at once, as this morning, each in its own copy and on its own branch, and you merge. **First of all, look:** for each landmark find two or three real pictures with a license we may use (Wikimedia Commons, opened on the file's own page), look at them, and write down shape, size, color and what stands around it. Only then build. The exact spot comes from the outlines on the map.
+**The order for today (Chris, 11:32 AM):**
 
-| Branch | What | Mostly in |
+1. **The solid ones first,** the things that have to be right off the bat: what is built is finished, looked at and holds together. The chat has most of these (table below).
+2. **The world: how it looks and feels.** This page, from here down.
+3. **Who still lives in Concrete.** Two people at the most, and what they tell. Chris and the chat talk that through, it is story, so nothing about it is built today and nothing is written in this repo.
+
+**For the Claude on the laptop:** pull `day/dec-31`. Three agents at once, each in its own copy and on its own branch, and you merge.
+
+### First: ten quick wins, one after the other
+
+Each one is small, seen from the street, and finished before the next one starts. **Before and after from the same spot** for each, a tick here, and merge after every two or three. About 20 minutes each; what takes longer goes down to the big pieces. The first six are the 18 years, the other four are the people.
+
+**The bar (Chris, 12:13 PM, on the first picture): clean and eighteen years "kind of look the same". You have to see the difference in one second, from across the street.** So the green comes first, and more of it: vines up the walls and over the roof edge, thick moss on roofs, steps and curbs, and green growing in the streets. It rained and snowed on all of it for eighteen winters, and nobody moved a thing. The rest of what he said is in [NIGHT_IDEAS.md](NIGHT_IDEAS.md), "Eighteen years on it".
+
+| Done | Quick win | Branch |
 |---|---|---|
-| `wip/real-1` | **The cement silos** by the highway, and the ruins of the plant. You see them from half the town. Faded letters on them, made up: no real words | new files in `world/` |
-| `wip/real-2` | **Main Street like the real one.** The real photo is in the repo (`docs/pictures/places/main-street-real.jpg`): lamps with a white globe on dark green posts, small round trees in the walk, wide crossings, red curbs at the corners, plain plastered fronts next to wooden ones, glass bricks. Then **road signs**: the highway number, miles to the next towns, mile markers. Real names for highways, rivers, lakes and mountains, all else made up | `world/clutter.ts`, `world/fronts.ts` (the style `firehall` belongs to the chat), new files for signs |
-| `wip/real-3` | **The school over the road, and the two ball fields:** the old one on Main Street, and the football field with its track and stands. First the shapes, so you know where you are. The evacuation camp on the football field comes after that | `world/concrete.ts`, new files |
-| The chat | **The old bridge as the white arch** (`wip/arch-bridge`), the fire hall with its engine (`wip/fire-hall`), crafting, sleeping. Leave these alone | `world/bridge.ts`, `world/station.ts`, `world/cars/`, `camp/craft.ts`, `life/` |
+| [ ] | **1. Green takes over:** lawns knee high, grass and small bushes in the cracks of the road, on the sidewalks and along every wall | `wip/world-1` |
+| [ ] | **2. Blackberries** over fences and up one wall of every fourth house | `wip/world-1` |
+| [ ] | **3. Leaves, branches and mud** in doorways, gutters and corners, and washed across the road in two or three places | `wip/world-1` |
+| [ ] | **4. Broken windows:** about every third, today it is 6 in 100. Splinters under them. What looks open is open, for you, for the dead and for noise, and can be boarded up | `wip/world-2` |
+| [ ] | **5. Nothing hangs straight any more:** a few poles lean, wires lie across a street, signs hang by one corner, gutters by one end | `wip/world-2` |
+| [ ] | **6. The cars:** flat on their rims, rust through the doors, moss and leaves on top, a few hoods open. **Last in this lane:** the chat is still in `world/cars/` with the fire engine, so take it once `wip/fire-hall` is merged | `wip/world-2` |
+| [ ] | **7. Painted arrows** on walls and road, faded, all pointing to the school field, and **marks on the doors** of the houses that were searched back then | `wip/world-3` |
+| [ ] | **8. Notices** on poles and doors, gone gray and half torn off: where to go, what to bring. And handmade ones: "Have you seen him?", with a face too faded to make out. Painted the way the shop signs are (`tools/assets/signs.py`, `world/pictures.ts`) | `wip/world-3` |
+| [ ] | **9. The line of cars** out of town, bumper to bumper, some doors open, and **suitcases** along that road, first the big ones, further on the small ones. The truck still gets past | `wip/world-3` |
+| [ ] | **10. In the yards:** a washing line with rags on it, a bicycle in the grass, a garden chair on its side (`chair_garden` is in the repo). The grills are there already | `wip/world-3` |
+
+### Then the big pieces
+
+| Branch | What |
+|---|---|
+| `wip/world-1` | **Young alders** where nobody mowed for 18 years: in yards, through a porch, through a car. Chris sees both versions before they go in for good |
+| `wip/world-2` | **Roofs that sag,** shingles gone, a hole here and there, a porch that came down. Then **one building in every street that is gone:** burned to its chimney, or fallen in. Then **the house that was never finished:** the bare frame, a mixer with hard concrete in it, lunch boxes on a beam |
+| `wip/world-3` | **The school over the road, and the football field with its track and stands.** Real pictures first (Wikimedia Commons, license on the file's own page). Then the evacuation zone on it: tents, a fence, tables with lists, a **school bus** with its door open, and **the helicopter that never left** |
+| Whoever is free | **The auto shop on Main Street, abandoned and picked over** (Chris, 11:32 AM: nobody lives there, the truck is yours to get). Shelves swept clean, drawers pulled out, a car somebody gave up on halfway, things that still have to be fixed. The lift itself waits on `wip/truck-find`, leave its spot in the room free |
+| Whoever is free | **Five houses, each with its own ending:** two where they died there, two where they ran, one where the last one swept the floor, locked up and left a note. A table for four with one clean plate, beds pushed together by the stove, mail behind the door. What you find fits how they left |
+
+### And polish: the walk through town
+
+One agent, once the quick wins are merged. Walk down Main Street and four side streets, and take a picture every 25 m. For each picture two questions: **what happened here?** and **what looks wrong?** (things that hover, stick in a wall, stand all in the same direction, or look the same three times in a row). Write the ten worst into [FOUND.md](FOUND.md), fix those, and take the same pictures again.
+
+### Still coming from the real Concrete, after this
+
+- **The cement silos** by the highway, **Main Street like the real photo** (lamps with a white globe on dark green posts, small round trees, wide crossings, plastered fronts, glass bricks) and **the road signs**: [REAL_PLACES.md](REAL_PLACES.md). Whoever is done first takes one of them, as `wip/real-1` or `wip/real-2`.
+- **The chat has these, leave them alone:** the old bridge as the white arch (`world/bridge.ts`), the fire hall with its engine (`world/station.ts`, `world/cars/`, the style `firehall` in `world/fronts.ts`), crafting (`camp/craft.ts`), sleeping (`life/`), picking up or taking apart what you placed (`camp/`, `build/`), and the fridges with what is left in them (`world/larder*.ts`, the fridge in `loot/loot.ts`).
+
+### The rules for it
 
 - Everything in code, or out of what is in the repo. No paid art, nothing downloaded into the game without its license.
-- It has to run as fast as before: count triangles and draw calls, measure on this laptop before and after, and write both numbers down.
+- **With respect:** no dead children, no graves to dig up, no real names, no real firms, no real disaster.
+- **Keep the clean version of everything** (Chris, 11:36 AM: he wants to use these things in other games). The 18 years are a layer on top, with one number, `age`, from 0 to 1. Never paint wear into the clean picture, never bend the clean shape, never overwrite a file. How: [MY_GAMES.md](MY_GAMES.md), "Clean and worn, both kept". **Build this number first, in one small file that all three lanes use, before anybody ages anything.**
+- **It must still play well.** Knee-high grass hides neither what you can pick up nor a way in. Every street keeps one or two houses that are good enough to live in, with whole windows. What stood in an old save still stands.
+- **It has to run as fast as before.** Many small things are what makes a game slow: draw the same thing many times in one go, leave it out from far away, count triangles and draw calls, measure on this laptop before and after, and write both numbers down.
+- **Not everywhere.** Thin it out: a street where every yard tells something feels made up. One strong thing for every three or four houses, and quiet in between.
 - Nothing may block the truck, the dead, a door or an old save.
-- For each finished one: our picture from the same spot as the real one, side by side in [REAL_PLACES.md](REAL_PLACES.md). Be hard on it: would somebody who lives there know where he is?
-- Still true: nothing on `main` (Vercel, and his yes), one game open at a time, `game/src/roadmap/` belongs to the chat, a picture and a line in the log for every piece.
+- Nothing on `main` (Vercel, and his yes), one game open at a time, `game/src/roadmap/` belongs to the chat, a picture and a line in the log for every piece.
 
-## The rules for today
+## Open ends (checked at 11:53 AM: every branch that is not in the day branch yet)
+
+First these, in this order, then something new. The chat works on them, two at a time.
+
+| | What | Branch | Where it stands |
+|---|---|---|---|
+| 1 | What keeps you from sleeping, and what wakes you | `wip/sleep` | Being finished now. Worked in the test, alone and with two |
+| 2 | The fire station, its engine and the ambulance | `wip/fire-hall` | Being finished now. The hall stands, not seen in the game yet |
+| 3 | **He listens until you close his menu** (small, number 6). **Shelves show what you can take** (number 1; Chris, 12:24 PM, while somebody plays it for the first time) | | Next. It comes first because it stops a new player: [PLAYTEST.md](PLAYTEST.md) |
+| 4 | **Drop anything, anywhere** ([PLAYTEST.md](PLAYTEST.md), number 2), and pick up what you put down, or take it apart | `wip/movable` | Half written |
+| 5 | **Ten slots you fill yourself, and a pack page with the person in it. Then clothes you can wear** ([PLAYTEST.md](PLAYTEST.md), numbers 3, 4 and 5) | | Not started. The three belong together |
+| 6 | The dead fall like people | `wip/human-falls` | Half written. Chris, Dec 31, 11:53 AM: finish it ("Yes, 100%") |
+| 7 | **You see yourself climb through a window** ([PLAYTEST.md](PLAYTEST.md), number 7) | | Not started |
+| 8 | The old bridge as the white arch | `wip/arch-bridge` | Half written |
+| 9 | Fridges after 18 years | | Not started |
+| 10 | The truck on the lift: generator, noise, the dead come, out through the big door | `wip/truck-find` | The lift is half built, and older than everything else |
+| 11 | **The bear, more real** (Chris, 12:12 PM: "looks okay, it needs to have more realistic vibes") | | Not started. Ideas: fur that stands off the body instead of a smooth skin, the dark coat of the black bears that live there, eyes that shine back in the flashlight, breath in the cold, and weight in every step |
+
+**On hold on purpose:** the rules for the trader with the barge (`wip/lane-2`, March 2027), and the rules for solar panels and water (`wip/power`, 2028).
+
+## The rules for today (written this morning: the clock times are over, the rest still counts)
 
 - **Nothing goes on `main` before he has said yes.** All work goes on one branch, `day/dec-31`. Push it often: a branch does not go live and does not use up his Vercel storage.
 - **No story.** "We're building a story, but there's no story." Today is the survival loop: what makes people do it again and again.
@@ -136,3 +189,18 @@ The boxed battery for quiet light is a yes too, but it is advanced and comes muc
 ## At 11:25 AM
 
 Stop and hand over: push the branch, then a short list for Chris. What works, what does not, and one picture of each piece. No long report.
+
+## This morning's box, done
+
+**8:30 AM to 11:30 AM.** Chris is at work and is not playing today. He looks at pictures and says yes or no.
+
+> **New at 10:29 AM: Chris leaves early, and the laptop stops at 11:30 AM** (it was 1:15 PM). After that it is closed, so what is not pushed by then is out of reach.
+>
+> - **11:05 AM:** nobody starts anything new. Finish what is nearly there.
+> - **11:15 AM:** merge the lanes that are finished. All tests, the type check and the build, once, for all of it together.
+> - **11:25 AM:** push `day/dec-31` **and every lane**, half done ones too, each with a line in its last commit about what is missing. Then the short list and the pictures.
+> - **What matters most until then:** the fire station with the glass case, the sawed-off, boards that get weak, and the worst of FOUND.md: sleeping with two players (1), the kitchen knife (3), the campfire on steep ground (6).
+> - **Not today any more:** the trader. She is in February now, because Chris wants the base game first (10:40 AM): what is there has to work, then crafting, sounds and taking over a place ([ROADMAP.md](ROADMAP.md)). Keep what lane 2 has on its branch, nothing is lost.
+> - The chat goes on by itself after 11:30, from what was pushed.
+> - **Leave `game/src/roadmap/` alone until then.** The page goes by months now, and the chat ticks the boxes. When it is in the way of a merge, take the version of `day/dec-31`.
+> - **Do not push to `main`.** Vercel is full for now (100 in 24 hours), see [RULES.md](RULES.md).

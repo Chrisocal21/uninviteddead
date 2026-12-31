@@ -31,7 +31,7 @@ import { foundOf } from '../phone/found';
 import { batteryOf } from '../phone/rules';
 import { FURNISH, MOST, furn, keepThings, thingOf, type FurnId, type KeptThing } from '../build/furnish';
 import { ITEMS, type ItemId, type Stack } from '../loot/loot';
-import { isWhole, type Kept } from '../loot/whole';
+import { isWhole, type Kept as AsItWas } from '../loot/whole';
 
 export type Spot = { x: number; z: number; yaw: number };
 /** Where somebody stood, and how high: there can be more than one floor. No height in saves from before it was kept. */
@@ -62,7 +62,7 @@ const has = <T extends object>(o: T, k: unknown): k is keyof T => typeof k === '
 const spot = (v: unknown): Spot | null => { const { x, z, yaw } = bag(v); return [x, z].every((n) => typeof n === 'number' && Math.abs(n) < HALF) ? { x: x as number, z: z as number, yaw: num(yaw, 0, -1e6, 1e6) } : null; };
 const stood_ = (v: unknown): Stood | null => { const p = spot(v), { y } = bag(v); return p && typeof y === 'number' && Math.abs(y) < 3000 ? { ...p, y } : p; };
 /** What is written on a box you carry whole, and whether the lamp was out. */
-const asItWas = (id: string, v: unknown): { kept?: Kept } => { if (!isWhole(id)) return {}; const { label, off } = bag(v), says = typeof label === 'string' ? written(label) : ''; return says || off === true ? { kept: { ...(says ? { label: says } : {}), ...(off === true ? { off } : {}) } } : {}; };
+const asItWas = (id: string, v: unknown): { kept?: AsItWas } => { if (!isWhole(id)) return {}; const { label, off } = bag(v), says = typeof label === 'string' ? written(label) : ''; return says || off === true ? { kept: { ...(says ? { label: says } : {}), ...(off === true ? { off } : {}) } } : {}; };
 const stacks = (v: unknown): Stack[] => list(v).flatMap((s) => { const { id, n, by, kept } = bag(s), k = Math.floor(num(n, 0, 0, 999)); return has(ITEMS, id) && k > 0 ? [{ id: id as ItemId, n: k, ...(typeof by === 'number' && Number.isFinite(by) ? { by } : {}), ...asItWas(id, kept) }] : []; });
 
 /** The El Cajons as a new game has them. */

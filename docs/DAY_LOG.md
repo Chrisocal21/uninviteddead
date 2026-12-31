@@ -6,18 +6,22 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 31, 2026, 11:11 AM
+**Last update:** Dec 31, 2026, 12:06 PM
 
-- **Step:** done for today, the laptop stops at 11:30 AM
-- **Doing:** The short list for Chris
-- **Next:** A yes or no from Chris. Then it can go live once Vercel has room again
-- **The live game:** Nothing goes live before he says yes
-- **Stuck or broken:** The game stands still for almost a second the first time the glass of the axe breaks
-- **Waiting on Chris:** A yes or no, with pictures. And a name for the brass plate, or it stays "In memory"
+- **Step:** the eighteen years, ten quick wins
+- **Doing:** Three agents at once: what grows, what breaks, what people left behind
+- **Next:** Merge after every two or three wins, with all tests and the frame rate, and show Chris the first three
+- **The live game:** Nothing goes live before Chris says yes
+- **Stuck or broken:** nothing
+- **Waiting on Chris:** A yes or no for what was finished this morning. And a name for the brass plate, or it stays "In memory"
 
 ## Newest pictures
 
 All of them, with captions: [docs/pictures](pictures/README.md).
+
+![The same street clean and after eighteen years. So far only the dirt on the walls follows from the number. Everything that grows, breaks and falls comes on top of it now](pictures/2026-12-31/1206-one-number-for-18-years.jpg)
+
+*12:06 PM, step The eighteen years: The same street clean and after eighteen years. So far only the dirt on the walls follows from the number. Everything that grows, breaks and falls comes on top of it now*
 
 ![It finds the nearest level spot by itself. This morning it said the ground is too steep, three times in a row](pictures/2026-12-31/1110-fire-on-a-slope.jpg)
 
@@ -26,10 +30,6 @@ All of them, with captions: [docs/pictures](pictures/README.md).
 ![Nora lies down and waits, Wes reads that she is in bed already, and both wake up on day 2](pictures/2026-12-31/1104-two-players-sleep.jpg)
 
 *11:04 AM, step 7: Nora lies down and waits, Wes reads that she is in bed already, and both wake up on day 2*
-
-![In memory, 1978. On the left the case as you find it, on the right after you broke the glass. The dead hear it](pictures/2026-12-31/1057-fire-axe-in-memory.jpg)
-
-*10:57 AM, step 4: In memory, 1978. On the left the case as you find it, on the right after you broke the glass. The dead hear it*
 
 ## Today's steps
 
@@ -50,7 +50,8 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 
 **Dec 31, 2026**
 
-- **11:11 AM** **Everything is together on the branch `day/dec-31`.** Two players can go to bed together and the night passes, seen in two windows. A kitchen knife skins and butchers. The campfire finds a level spot on a steep bank by itself. 14 of the 18 things found this morning are fixed and seen in the game. Three more are built and not seen yet, and the deer that floats is the chat's. All 1,609 tests, the types and the build pass, also with the older way of drawing and on Low. The trader has her rules (days, swaps, what she remembers) on `wip/lane-2`, and nothing of her is in the game
+- **12:06 PM** One number for the eighteen years is built (`game/src/world/age.ts`). It says how old every building is, keeps one or two houses in every street good enough to live in, and shares out what each one tells, so that not everything happens to the same house. The clean town is still there: `?age=0` in the copy we work on. 1,687 tests and the build are green. Frame rate before: Main Street 63, the first houses 56, the west street 59, Deep Woods 61
+- **11:11 AM** **Everything is together on the branch `day/dec-31`.** Two players can go to bed together and the night passes, seen in two windows. A kitchen knife skins and butchers. The campfire finds a level spot on a steep bank by itself. 13 of the 18 things found this morning are fixed and seen in the game. Four more are built and not seen yet, and the deer that floats is the chat's. All 1,609 tests, the types and the build pass, also with the older way of drawing and on Low. The trader has her rules (days, swaps, what she remembers) on `wip/lane-2`, and nothing of her is in the game
 - **10:57 AM** **What a new player trips over, first part:** the line at the bottom is two short lines now, the bed says what to do ("board up 2 broken windows"), the top line says "Dark in", a kitchen knife cuts a deer, you start with your face to the town, the campfire finds a level spot by itself. Built and tested, but not all seen in the game yet: two players going to sleep together. **The hand that picks things up** comes open, closes round the thing and brings it to you. The open field runs at 55 fps on the strong chip. All 1,609 tests, the types and the build pass
 - **10:46 AM** **The fire axe hangs behind glass**, in memory of a firefighter: a wooden case with a helmet on top and a brass plate, "In memory, 1978". You break the glass with a hit, the dead hear it, and the case stays open and empty after. **The sawed-off has to be found:** three shells lie in a drawer near the start, the gun lies under the bar in the tavern. Tried with a fresh save (found it) and an old one (kept its gun, and its old generator still runs on gas). All 1,581 tests, the types and the build pass
 - **10:33 AM** **Boards get weak.** The boards on your doors and windows turn gray after three days, are weak after a week and barely hold after two. One plank and three nails make all of them good again, and the hint says when it is time. An old save loads, and its boards count as new. The second player sees the same boards. All 1,564 tests, the types and the build pass

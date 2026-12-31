@@ -8,12 +8,14 @@ import type { Spec } from './models';
 
 export type V = [number, number, number];
 /** What a bit of it is made of. `paint` takes the color of the car, and `second` its other color. */
-export type Stuff = 'paint' | 'second' | 'chrome' | 'steel' | 'black' | 'rubber' | 'cloth' | 'dash' | 'lamp' | 'red' | 'amber' | 'under' | 'plate' | 'tire' | 'rim' | 'wood' | 'glassy';
+export type Stuff = 'paint' | 'second' | 'chrome' | 'steel' | 'black' | 'rubber' | 'cloth' | 'dash' | 'lamp' | 'red' | 'amber' | 'under' | 'plate' | 'tire' | 'rim' | 'wood' | 'glassy' | 'pale' | 'canvas' | 'wool' | 'orange' | 'brass';
 /** Red, green and blue (linear), how rough, how metal, and how likely it rusts. */
 export const STUFF: Record<Stuff, readonly [number, number, number, number, number, number]> = {
   paint: [1, 1, 1, 0.4, 0, 1], second: [1, 1, 1, 0.45, 0, 1], chrome: [0.25, 0.25, 0.25, 0.46, 0.7, 0.85], steel: [0.2, 0.2, 0.2, 0.5, 0.6, 0.8], black: [0.022, 0.022, 0.024, 0.6, 0, 0], rubber: [0.028, 0.028, 0.03, 0.75, 0, 0],
   cloth: [0.2, 0.165, 0.125, 0.95, 0, 0], dash: [0.12, 0.108, 0.095, 0.75, 0, 0], lamp: [0.3, 0.31, 0.29, 0.2, 0.1, 0], red: [0.13, 0.012, 0.01, 0.3, 0, 0], amber: [0.27, 0.085, 0.012, 0.32, 0, 0], under: [0.016, 0.015, 0.014, 0.95, 0, 0.35],
   plate: [0.2, 0.2, 0.185, 0.65, 0, 0.6], tire: [0.02, 0.02, 0.021, 0.92, 0, 0], rim: [0.21, 0.21, 0.205, 0.55, 0.45, 0.8], wood: [0.16, 0.075, 0.032, 0.6, 0, 0.15], glassy: [0.02, 0.024, 0.024, 0.18, 0, 0],
+  // what the fire engine and the ambulance have besides (`rigs.ts`)
+  pale: [0.4, 0.37, 0.3, 0.6, 0, 0.4], canvas: [0.27, 0.225, 0.15, 0.95, 0, 0], wool: [0.09, 0.1, 0.13, 0.98, 0, 0], orange: [0.36, 0.095, 0.02, 0.55, 0, 0.5], brass: [0.24, 0.16, 0.05, 0.42, 0.6, 0.2],
 };
 /** `body` is always there. The others can be taken off, one after the other. */
 export type Piece = 'body' | CarPart;

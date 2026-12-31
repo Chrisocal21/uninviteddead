@@ -9,7 +9,7 @@ import type { ThingName } from './things';
 
 /** Things from the pack that stand on the floor (`dressing.ts`). */
 export type Stood = 'plant' | 'chair' | 'boxes' | 'drum' | 'tires';
-export type What = 'wall' | 'inner' | 'counter' | 'shelf' | 'crate' | 'bench' | 'boards' | 'sofa' | 'table' | 'screen' | 'books' | 'bed' | 'dresser' | 'cabinet' | 'fridge' | 'stove' | 'tub' | 'toilet' | 'stool' | 'desk' | 'tools' | 'armchair' | 'nightstand' | 'seat' | 'rack' | Stood | /** Something from the pack: which one is in `thing`. */ 'thing' | /** Made in code: which one is in `fit`. */ 'fitting';
+export type What = 'wall' | 'inner' | 'counter' | 'shelf' | 'crate' | 'bench' | 'boards' | 'sofa' | 'table' | 'screen' | 'books' | 'bed' | 'dresser' | 'cabinet' | 'fridge' | 'stove' | 'tub' | 'toilet' | 'stool' | 'desk' | 'tools' | 'armchair' | 'nightstand' | 'seat' | 'rack' | /** Part of the fire engine: solid, and drawn with the cars (`cars/rigs.ts`). */ 'rig' | Stood | /** Something from the pack: which one is in `thing`. */ 'thing' | /** Made in code: which one is in `fit`. */ 'fitting';
 /** A solid box in the building's own frame: `x` along the front, `d` into the building, `y` over the floor. */
 export type Block = {
   what: What; x0: number; x1: number; d0: number; d1: number; y0: number; y1: number;
@@ -24,7 +24,7 @@ export type Outer = { side: Side; pieces: number[][]; windows: Hole[]; doors: Ho
 export type Inside = {
   plan: PlanName; front: Side; W: number; D: number; floor: number; ceiling: number; /** Top of the walls over the floor. */ top: number; blocks: Block[]; outer: Outer[];
   doors: { d: number; out: -1 | 1; hole: Hole }[];
-  /** Its rooms and how they are done up, the walls between them, and what hangs and lies about. */ zones?: Zone[]; inner?: Row[]; decor?: Decor[]; /** A door on the street that rolls up, shut for good. */ roll?: Hole; /** One more beside it. */ roll2?: Hole;
+  /** Its rooms and how they are done up, the walls between them, and what hangs and lies about. */ zones?: Zone[]; inner?: Row[]; decor?: Decor[]; /** A door on the street that rolls up, shut for good. */ roll?: Hole; /** One more beside it. */ roll2?: Hole; /** The first of them stands open this far, with something in it that keeps you out (m). */ ajar?: number;
   at(x: number, d: number): Pt; into(x: number, z: number): { x: number; d: number }; outline(b: Block): Pt[];
   /** The floor or the doorstep here, or -Infinity. */
   floorAt(x: number, z: number): number;
@@ -54,7 +54,7 @@ export function insideOf(plot: Plot, plan: PlanName, groundAt: (x: number, z: nu
   const at = (x: number, d: number) => along(front, x, -d), T = THICK;
   let high = -Infinity;
   for (let x = 0; x <= W; x += 0.5) for (let d = 0; d <= D; d += 0.5) { const p = at(x, d); high = Math.max(high, groundAt(p.x, p.z)); }
-  const floor = high + 0.06, tall = plot.measured ? plot.top - floor : plot.storey * plot.floors, top = plot.roof === 'flat' && !plot.measured ? PARAPET : tall, { door, back, shown, lights, high: panes = [], roll, roll2, ceiling, rows, things, zones, decor } = PLANS[plan](W, D, plot.door, tall / plot.floors);
+  const floor = high + 0.06, tall = plot.measured ? plot.top - floor : plot.storey * plot.floors, top = plot.roof === 'flat' && !plot.measured ? PARAPET : tall, { door, back, shown, lights, high: panes = [], roll, roll2, ceiling, rows, things, zones, decor, ajar } = PLANS[plan](W, D, plot.door, tall / plot.floors);
   const blocks: Block[] = [], row = (what: 'wall' | 'inner', d0: number, d1: number, pieces: number[][]) => { for (const [x0, x1, y0, y1] of pieces) blocks.push({ what, x0, x1, d0, d1, y0, y1 }); };
   // no windows where another building stands
   const right = plot.blind.includes((side + 1) % n) ? [] : lights, left = plot.blind.includes((side + n - 1) % n) ? [] : lights;
@@ -73,7 +73,7 @@ export function insideOf(plot: Plot, plan: PlanName, groundAt: (x: number, z: nu
   const into = (x: number, z: number) => { const dx = x - front.a.x, dz = z - front.a.z; return { x: dx * front.ux + dz * front.uz, d: dx * front.uz - dz * front.ux }; };
   const inside = (p: { x: number; d: number }) => p.x >= 0 && p.x <= W && p.d >= 0 && p.d <= D;
   return {
-    plan, front, W, D, floor, ceiling, top, blocks, outer, at, into, doors, zones, inner: rows, decor, roll, roll2,
+    plan, front, W, D, floor, ceiling, top, blocks, outer, at, into, doors, zones, inner: rows, decor, roll, roll2, ajar,
     outline: (b) => [at(b.x0, b.d0), at(b.x1, b.d0), at(b.x1, b.d1), at(b.x0, b.d1)],
     floorAt(x, z) {
       const p = into(x, z);

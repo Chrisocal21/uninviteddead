@@ -6,6 +6,7 @@ import { awning, blade, boardsOver, canopy, casing, cooler, crown, doorIn, downp
 import type { Hole, Inside } from './inside';
 import type { Kit, Look } from './kit';
 import type { Behind } from './panes';
+import { barred, bayDoor, fireFront, fireTop, fireYard } from './firehall';
 import { hang, type Pic } from './pictures';
 import { along, grown, type Plot, type Side } from './plots';
 import { TRADES, type Style, type Trade, type TradeName } from './trades';
@@ -204,12 +205,12 @@ const DRESS: Record<Style, (rnd: () => number) => Dress> = {
   painted: (r) => { const w = [look('paintbrick', 0.85, 0.8, 0.68), look('paintbrick', 0.4, 0.5, 0.48), look('paintbrick', 0.72, 0.62, 0.36), look('paintbrick', 0.62, 0.36, 0.3)][Math.floor(r() * 4)]; return { wall: w, pier: shaded(w, 0.92), kick: shaded(w, 0.6), frame: WHITE, door: r() < 0.5 ? MAROON : FOREST, crown: r() < 0.5 ? 'steps' : 'flat', rise: 1.1, cope: WHITE, cover: 'awning', cloth: [cloth(0.13, 0.2, 0.32), PALE], transom: true, round: 'stone', lining: shaded(w, 0.85), stone: WHITE, up: { across: 1, up: 1, slides: 'up' } }; },
   modern: (r) => { const t = r() < 0.5 ? look('tile', 0.5, 0.62, 0.58, 0.3) : look('tile', 0.66, 0.58, 0.4, 0.3); return { wall: look('stucco', 0.78, 0.74, 0.64), pier: t, kick: t, frame: look('steel', 0.8, 0.8, 0.78, 0.35), door: look('steel', 0.7, 0.7, 0.68, 0.35), crown: 'flat', rise: 0.95, cope: METAL, cover: 'canopy', cloth: [PALE, PALE], transom: false, round: 'none', lining: METAL, stone: METAL, up: { across: 1, up: 1, slides: 'side' } }; },
   long: () => ({ wall: look('stucco', 0.82, 0.7, 0.5), pier: null, kick: look('stucco', 0.55, 0.46, 0.34), frame: look('paint', 0.36, 0.28, 0.2), door: look('paint', 0.36, 0.28, 0.2), crown: 'flat', rise: 0.8, cope: look('seam', 0.3, 0.17, 0.11), cover: null, cloth: [PALE, PALE], transom: false, round: 'none', lining: look('stucco', 0.7, 0.6, 0.44), stone: look('paint', 0.36, 0.28, 0.2), up: { across: 1, up: 1, slides: 'side' } }),
-  firehall: () => ({ wall: look('block', 0.82, 0.79, 0.68), pier: look('brick', 1.05, 0.9, 0.82), kick: look('brick', 0.95, 0.82, 0.75), frame: look('paint', 0.86, 0.84, 0.76), door: look('paint', 0.5, 0.09, 0.06), crown: 'flat', rise: 1.35, cope: look('seam', 0.45, 0.1, 0.07), cover: null, cloth: [PALE, PALE], transom: false, round: 'none', lining: look('block', 0.7), stone: look('concrete', 0.95), up: { across: 1, up: 1, slides: 'side' } }),
+  firehall: () => ({ wall: look('concrete', 0.98, 0.93, 0.83), pier: null, kick: look('concrete', 0.66, 0.62, 0.55), frame: look('paint', 0.72, 0.69, 0.6), door: look('paint', 0.42, 0.095, 0.065), crown: 'flat', rise: 0.42, cope: look('concrete', 0.82, 0.78, 0.7), cover: null, cloth: [PALE, PALE], transom: false, round: 'none', lining: look('concrete', 0.7), stone: look('concrete', 0.84, 0.8, 0.71), up: { across: 1, up: 1, slides: 'side' } }),
   steel: () => ({ wall: look('steel', 0.62, 0.6, 0.5), pier: null, kick: look('block', 0.6, 0.58, 0.52), frame: look('paint', 0.5, 0.5, 0.48), door: look('paint', 0.3, 0.12, 0.08), crown: 'flat', rise: 0.7, cope: look('seam', 0.34, 0.12, 0.08), cover: null, cloth: [PALE, PALE], transom: false, round: 'none', lining: METAL, stone: METAL, up: { across: 1, up: 1, slides: 'side' } }),
 };
 export const dressOf = (trade: TradeName | null, seed: number): { dress: Dress; style: Style } => { const r = mulberry32(seed ^ 0x3f1), list: readonly Style[] = trade ? TRADES[trade].styles : ['painted', 'modern', 'brick', 'falsefront', 'long'], style = list[Math.floor(r() * list.length)]; return { dress: DRESS[style](r), style }; };
 
-export type Front = { L: number; /** Top of the wall over the floor. */ T: number; floors: number; storey: number; door: Hole; /** The windows on the street. */ shown: Hole[]; /** A door that rolls up. */ roll?: Hole; /** One more beside it. */ roll2?: Hole; /** Something pitched behind it, this high. */ ridge?: number };
+export type Front = { L: number; /** Top of the wall over the floor. */ T: number; floors: number; storey: number; door: Hole; /** The windows on the street. */ shown: Hole[]; /** A door that rolls up. */ roll?: Hole; /** One more beside it. */ roll2?: Hole; /** How far the first stands open. */ ajar?: number; /** Something pitched behind it, this high. */ ridge?: number };
 /** A shop's whole front. `closed`: nobody gets in, so there is glass with a made-up shop behind it. */
 export function shopFront(c: Crew, f: Front, d: Dress, trade: TradeName | null, closed: boolean, seed: number) {
   const { shell, trim } = c, { L, T, door, shown, roll, roll2 } = f, rnd = mulberry32(seed ^ 0x77d), tall = f.floors > 1 ? f.storey : T, deals: Trade | null = trade ? TRADES[trade] : null, luck = Math.floor(rnd() * 1023), rise = f.ridge ? Math.max(d.rise, f.ridge - T + 0.35) : T / f.floors > 4.6 ? d.rise * 0.7 : d.rise, inside = closed ? room(0.3, L - 0.3, 0, Math.min(3.3, tall - 0.15), 7 + rnd() * 4, 'shop', luck) : null, x = (door.from + door.to) / 2;
@@ -221,7 +222,7 @@ export function shopFront(c: Crew, f: Front, d: Dress, trade: TradeName | null, 
     wallFace(shell, L, y, k === f.floors - 1 ? T : y + f.storey, holes, d.wall); trim.slab(0, L, y - 0.12, y + 0.05, 0, 0.09, d.stone);
     for (const h of holes) windowIn(c, h, { deep: 0.16, lining: d.lining, sill: d.stone, frame: d.frame, sash: d.up, round: d.round, trim: d.stone }, room(Math.max(0.2, h.from - 1), Math.min(L - 0.2, h.to + 1), y, 3, 4, 'home', Math.floor(rnd() * 1023)), rnd() < 0.08 ? 1 : 0, rnd);
   }
-  crown(c, d.crown, L, T, rise, d.wall, d.cope);
+  if (trade !== 'fire') crown(c, d.crown, L, T, rise, d.wall, d.cope);
   // piers at the ends, and between the windows of a wide one
   const p = 0.34; if (d.pier) { const at = [p / 2, L - p / 2]; if (L > 12) for (const [a, b] of shown.slice(1).map((h, i) => [shown[i].to, h.from])) if (b - a > p && b - a < 0.9) at.push((a + b) / 2); for (const u of at) { shell.slab(u - p / 2, u + p / 2, -0.12, T + rise * 0.6, 0, 0.11, d.pier); const u0 = Math.max(0, u - p / 2 - 0.05), u1 = Math.min(L, u + p / 2 + 0.05); trim.slab(u0, u1, -0.12, 0.32, 0, 0.16, d.pier).slab(u0, u1, T + rise * 0.6 - 0.16, T + rise * 0.6, 0, 0.17, d.stone); } }
   // the windows on the street: a base under each, a frame, and a row of small panes on top
@@ -236,7 +237,8 @@ export function shopFront(c: Crew, f: Front, d: Dress, trade: TradeName | null, 
   }
   // the door
   if (closed) { const pair = door.to - door.from > 1.35; doorIn(c, door, 'glass', d.door, d.frame, inside, 0.42, 0.05, pair, BASE); trim.slab(door.from - 0.1, door.from, 0, door.y1, 0, 0.05, d.frame).slab(door.to, door.to + 0.1, 0, door.y1, 0, 0.05, d.frame).slab(door.from - 0.1, door.to + 0.1, door.y1, door.y1 + 0.12, 0, 0.06, d.frame); if (rnd() < 0.7) hang(trim, rnd() < 0.8 ? 'closed' : 'open', door.from + (pair ? 0.36 : (door.to - door.from) / 2), 1.5, -0.38, 0.32, 0.26, (rnd() - 0.5) * 0.2); }
-  for (const r of [roll, roll2]) if (r) rollDoor(c, r, trade === 'fire' ? look('shutter', 0.62, 0.13, 0.09) : look('shutter', 0.75, 0.7, 0.62), d.frame, 0.16);
+  if (trade === 'fire' && roll && roll2) { [roll, roll2].forEach((r, i) => bayDoor(c, r, seed + i, i ? 0 : f.ajar)); if (f.ajar) barred(trim, roll, f.ajar, seed); fireFront(c, L, T, door, [roll, roll2], seed); shell.top = trim.top = T; sign(c, 'fire_hall', L - 1.7, 1.72, 1.9, 0.78, 0.02, false); trim.top = null; return 0; }
+  for (const r of [roll, roll2]) if (r) rollDoor(c, r, look('shutter', 0.75, 0.7, 0.62), d.frame, 0.16);
   // over the door: the sign, and something against the rain
   const lowest = Math.max(over + 0.25, 2.62), cover = tall - lowest < 0.3 && d.cover !== 'marquee' ? null : d.cover, a = L > 16 && shown.length ? Math.max(0.1, Math.min(...shown.map((h) => h.from), door.from) - 0.5) : 0.12, b = L > 16 && shown.length ? Math.min(L - 0.1, Math.max(...shown.map((h) => h.to), door.to) + 0.5) : L - 0.12;
   let y = Math.max(lowest + 0.1, tall - 0.85);
@@ -248,7 +250,7 @@ export function shopFront(c: Crew, f: Front, d: Dress, trade: TradeName | null, 
     for (let i = 0; i < 9; i++) for (let j = 0; j < 3; j++) trim.box(m0 + ((i + 0.5) * w) / 9, y0 - 0.05, 0.35 + j * 0.62, 0.09, 0.05, 0.09, look('plain', 0.5, 0.45, 0.32, 0.4)); for (const u of [m0 + 0.3, m1 - 0.3]) trim.beam([u, y0 + h, o - 0.3], [u, y0 + h + 1.5, 0.03], 0.035, 0.035, METAL); y = y0 + h + 0.9;
     for (const u of [Math.max(0.75, door.from - 1.1), Math.min(L - 0.75, door.to + 1.1)]) if (Math.abs(u - x) > 1.2 && !shown.some((s_) => u > s_.from - 0.5 && u < s_.to + 0.5)) { trim.slab(u - 0.4, u + 0.4, 0.9, 2.1, 0, 0.07, d.pier ?? METAL); hang(trim, rnd() < 0.5 ? 'dance' : 'picture_dusk', u, 1.5, 0.075, 0.66, 1.02); }
   }
-  if (deals && cover !== 'marquee') { const top = T + (d.crown === 'round' || d.crown === 'steps' || d.crown === 'gable' ? rise * 0.66 : d.crown === 'brackets' ? rise - 0.68 : rise - 0.3), most = f.floors > 1 ? f.storey + 0.6 : top, space = most - y + 0.36, h = Math.max(0.42, Math.min(0.92, (b - a) * 0.105, space)), w = Math.min(h * 8, b - a - 0.3); if (trade === 'fire') { sign(c, deals.sign, L / 2, T + rise - 0.72, 3.1, 1.28); wallLamp(c, door.to + 0.55, 2.35); } else sign(c, deals.sign, L > 16 ? (a + b) / 2 : L / 2, Math.min(most - h / 2 - 0.04, Math.max(y, y - 0.36 + h / 2)), w, w / 8); }
+  if (deals && cover !== 'marquee') { const top = T + (d.crown === 'round' || d.crown === 'steps' || d.crown === 'gable' ? rise * 0.66 : d.crown === 'brackets' ? rise - 0.68 : rise - 0.3), most = f.floors > 1 ? f.storey + 0.6 : top, space = most - y + 0.36, h = Math.max(0.42, Math.min(0.92, (b - a) * 0.105, space)), w = Math.min(h * 8, b - a - 0.3); sign(c, deals.sign, L > 16 ? (a + b) / 2 : L / 2, Math.min(most - h / 2 - 0.04, Math.max(y, y - 0.36 + h / 2)), w, w / 8); }
   if (deals?.blade && L > 5) { const u = x + (rnd() < 0.5 ? -1 : 1) * Math.min(L / 2 - 0.5, 2.6); blade(c, deals.blade, u, cover && cover !== 'pent' ? y + 0.25 : 2.62, 0.74, (rnd() - 0.5) * 0.12); }
   if (!deals && closed) { const w = shown.find((h) => h.to - h.from > 1); if (w) hang(trim, 'forrent', (w.from + w.to) / 2, 1.5, -deep + 0.022, 0.62, 0.52, 0.04); }
   shell.top = trim.top = null; return rise;
@@ -333,7 +335,7 @@ export function outsideOf(c: Crew, s: Inside, q: Plot, { groundAt, clear, trade 
   s.outer.forEach((w, i) => {
     const L = w.side.L; at(w.side); foot(shell, own, w.side, groundAt, BASE);
     if (i === 0 && !metal) {
-      const h = w.doors[0]; shopFront(c, { L, T, floors: storeys, storey: q.storey, door: h, shown: w.windows, roll: s.roll, roll2: s.roll2, ridge: q.roof === 'gable' && hidden ? ridgeOf(own) : undefined }, hidden ? d : { ...d, crown: 'flat', rise: 0.02 }, trade, false, q.seed); shell.top = trim.top = T;
+      const h = w.doors[0]; shopFront(c, { L, T, floors: storeys, storey: q.storey, door: h, shown: w.windows, roll: s.roll, roll2: s.roll2, ajar: s.ajar, ridge: q.roof === 'gable' && hidden ? ridgeOf(own) : undefined }, hidden ? d : { ...d, crown: 'flat', rise: 0.02 }, trade, false, q.seed); shell.top = trim.top = T;
       trim.slab(h.from - 0.1, h.from, 0, h.y1, 0, 0.05, d.frame).slab(h.to, h.to + 0.1, 0, h.y1, 0, 0.05, d.frame).slab(h.from - 0.1, h.to + 0.1, h.y1, h.y1 + 0.12, 0, 0.06, d.frame); const p = along(w.side, (h.from + h.to) / 2, 1.2), drop = s.floor - groundAt(p.x, p.z); if (drop > 0.04) steps(c, (h.from + h.to) / 2, 2, drop, -0.55, false);
       if (s.plan === 'store') boardsOver(trim, w.windows[0], rnd); return;
     }
@@ -342,6 +344,7 @@ export function outsideOf(c: Crew, s: Inside, q: Plot, { groundAt, clear, trade 
     if (metal) { for (const a of [0, L - 0.12]) shell.slab(a, a + 0.12, -0.12, T, 0, 0.05, edge); trim.slab(0, L, T - 0.2, T, 0, 0.05, edge); if (i === 0 && trade) sign(c, TRADES[trade].sign, L / 2, Math.min(T - 0.5, 3.35), Math.min(5, L - 1), Math.min(5, L - 1) / 8, 0.06); }
     else if (i === 2 && L > 5) cooler(c, Math.max(1, L - 1.6), 2.6, 0.8);
   });
-  shell.top = trim.top = null; onRoof(c, own, roof(c, own, skin, metal ? look('seam', 0.42, 0.44, 0.43) : style === 'cedar' || style === 'tavern' ? SHAKE : ROOFS[Math.floor(rnd() * ROOFS.length)], { plain: wide ? 0 + q.front : undefined, trim: metal ? edge : d.stone.layer === 'stone' || d.stone.layer === 'concrete' ? TRIM : d.stone }), rnd, false);
+  shell.top = trim.top = null; const high = roof(c, own, skin, metal ? look('seam', 0.42, 0.44, 0.43) : style === 'cedar' || style === 'tavern' ? SHAKE : ROOFS[Math.floor(rnd() * ROOFS.length)], { plain: wide ? 0 + q.front : undefined, trim: metal ? edge : d.stone.layer === 'stone' || d.stone.layer === 'concrete' ? TRIM : d.stone });
+  if (trade === 'fire') { const yaw = yawOf(q.sides[q.front]); fireTop(c, s, yaw, q.seed); fireYard(c, s, groundAt, q.seed); } else onRoof(c, own, high, rnd, false);
 }
 export function raise(c: Crew, q: Plot, site: Site) { (q.kind === 'shop' ? shop : q.kind === 'public' ? hall : q.kind === 'works' ? works : house)(c, q, site); }

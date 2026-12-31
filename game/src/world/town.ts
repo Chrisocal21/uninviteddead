@@ -13,25 +13,27 @@ import type { Piece } from './roadblock';
 import type { Part } from './closures';
 import { putClosure } from './closuresView';
 import type { CarPart } from '../build/strip';
-import { isCar, type Clutter, type Item } from './clutter';
+import type { Clutter, Item } from './clutter';
 import { createCars } from './cars/carsView';
 import { drop, during, wire, type Span } from './junk';
 import type { Inside } from './inside';
 import { furnishOpen } from './rooms';
 import type { TradeName } from './trades';
+import { town, type Years } from './age';
 
 /** The town is drawn in squares this wide (m), and the fine work on a front only within `NEAR` of you. */
 const SQUARE = 160, NEAR = 190;
 export type Town = { object: Group; update(camera: PerspectiveCamera): void; /** Something in the streets was taken apart, or that part of a car. */ gone(it: Item, part?: CarPart): void };
 /** `open`: the buildings you can go into, by plot, in place of the usual ones. */
-export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { bridge: Bridge; deck: Deck }[], groundAt: (x: number, z: number) => number, worn: Material, glass: Material, /** What each shop is, by plot. */ trades: Map<number, TradeName | null>, extra: Piece[] = [], clutter: Clutter = { items: [], wires: [] }, closed: Part[] = [], /** Drawn by somebody else. */ skip: Set<number> = new Set(), /** Blotches and streaks, for the parked cars. None: there are none. */ weather: Texture | null = null): Town {
+export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { bridge: Bridge; deck: Deck }[], groundAt: (x: number, z: number) => number, worn: Material, glass: Material, /** What each shop is, by plot. */ trades: Map<number, TradeName | null>, extra: Piece[] = [], clutter: Clutter = { items: [], wires: [] }, closed: Part[] = [], /** Drawn by somebody else. */ skip: Set<number> = new Set(), /** Blotches and streaks, for the parked cars. None: there are none. */ weather: Texture | null = null, /** How old each building is. */ years: Years[] = []): Town {
   const object = new Group(), squares = new Map<string, Crew>(), fine: Mesh[] = [], /** There is little of it: one mesh has all the glass. */ panes = new Panes();
   const pairAt = (x: number, z: number) => { const key = `${Math.floor(x / SQUARE)},${Math.floor(z / SQUARE)}`; return squares.get(key) ?? squares.set(key, { shell: new Kit(), trim: new Kit(), panes }).get(key)!; };
   plots.forEach((q, i) => {
     if (skip.has(i)) return;
-    const pair = pairAt(q.p[0].x, q.p[0].z);
+    const pair = pairAt(q.p[0].x, q.p[0].z); pair.shell.age = pair.trim.age = years[i]?.age ?? town.age;
     const s = open.get(i), site: Site = { groundAt, clear: (side) => !q.blind.includes(side), trade: trades.get(i) ?? null };
     if (s) { outsideOf(pair, s, q, site); furnishOpen(pair, s, q); } else raise(pair, q, site);
+    pair.shell.age = pair.trim.age = town.age;
   });
   for (const p of extra) {
     const { shell } = pairAt(p.x, p.z), h = p.y1 - p.y0, wood = p.layer !== 'concrete';
@@ -43,7 +45,7 @@ export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { 
   for (const { bridge: b, deck } of bridges) bridge(pairAt((b.a.x + b.b.x) / 2, (b.a.z + b.b.z) / 2).shell, b, deck, groundAt);
   /** Where each thing in the streets is in the meshes, so it can be taken out of them. */
   const lies = new Map<Item, { pair: Crew; all: Span }>(), meshes = new Map<Kit, Mesh>();
-  for (const it of clutter.items) if (!isCar(it.kind)) { const pair = pairAt(it.x, it.z); lies.set(it, { pair, all: during(pair, () => drop(pair, it, groundAt)) }); }
+  for (const it of clutter.items) if (!it.look || it.kind === 'ambulance') { const pair = pairAt(it.x, it.z); lies.set(it, { pair, all: during(pair, () => drop(pair, it, groundAt)) }); }
   const cars = weather && createCars(new Map(clutter.items.flatMap((it) => (it.look ? [[it, it.look] as const] : []))), groundAt, weather); if (cars) object.add(cars.object);
   for (const [a, b] of clutter.wires) wire(pairAt(a.x, a.z), a, b, groundAt);
   object.name = 'town';
@@ -61,7 +63,7 @@ export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { 
   return {
     object,
     gone(it, part) {
-      if (isCar(it.kind)) return cars?.gone(it, part);
+      if (it.look) return cars?.gone(it, part);
       const l = lies.get(it); if (!l) return; const { pair, all: span } = l, big = meshes.get(pair.shell), small = meshes.get(pair.trim), [, third] = starts.get(pair.shell)!;
       blank(dark.geometry, third + span.shell[0], third + span.shell[1]); if (big) blank(big.geometry, ...span.shell); if (small) blank(small.geometry, ...span.trim);
     },

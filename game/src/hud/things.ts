@@ -10,6 +10,7 @@ import { loosePart } from '../gun/partsView';
 import { MOD_IDS, type ModId } from '../gun/parts';
 import type { HeldId } from '../gun/rules';
 import type { ItemId } from '../loot/loot';
+import type { WholeId } from '../loot/whole';
 
 const { PI } = Math;
 const paints = new Map<string, MeshStandardNodeMaterial>();
@@ -134,7 +135,7 @@ const BUILT = {
 } satisfies Partial<Record<ItemId, () => Object3D>>;
 export const FILES = { raw: 'food/meat', branch: 'items/sticks', log: 'items/logs', fiber: 'items/fiber', bedroll: 'props/bedroll', jerky: 'food/jerky', carrot: 'food/carrot', potato: 'food/potato', cooked: 'food/steak', fish: 'food/trout', generator: 'props/generator', gas: 'items/fuel_can', gascan: 'items/fuel_can', grilled: 'food/pike', water: 'items/water_bottle', bandage: 'items/bandage_cloth', kit: 'items/medkit', plank: 'props/planks', nails: 'props/nuts_and_bolts', hammer: 'props/hammer' } satisfies Partial<Record<ItemId, string>>;
 /** Anything you can carry that has no picture stops the build here. */
-const NONE: Record<Exclude<ItemId, 'hare' | HeldId | ModId | keyof typeof BUILT | keyof typeof FILES>, never> = {}; void NONE;
+const NONE: Record<Exclude<ItemId, 'hare' | WholeId | HeldId | ModId | keyof typeof BUILT | keyof typeof FILES>, never> = {}; void NONE;
 
 export type Things = Map<ItemId, Object3D>;
 /** An animal from the woods that does not move any more: its skin set where its bones are, hanging by its hind feet. */

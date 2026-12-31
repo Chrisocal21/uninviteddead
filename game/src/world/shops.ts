@@ -1,6 +1,8 @@
 /** What the shops of Main Street look like inside: each with its own counter, shelves and back rooms, the way such a shop was in 2019. Everything is made up. Pure rules, no drawing. */
+import { RIGS } from './cars/rigs';
 import type { Hole } from './inside';
 import { Lay, T, light, way, type Plan, type Stock, type To } from './lay';
+import { AJAR, ENGINE, LOCKER } from './station';
 import type { ThingName } from './things';
 
 /** The street wall of a shop: a wide way in and windows on both sides, as on the shops that are shut. */
@@ -190,7 +192,7 @@ function florist(W: number, D: number, at: number, tall = 4.35): Plan {
   return l.done({ ...street(W, at, tall), back: way(W / 2 - 1.6), lights: [], high: [up(R - 1.5)], ceiling: under(tall, 3.6) });
 }
 
-/** The volunteer fire station: a room to meet in, a small kitchen behind it, and the hall where the engine stood. They left with the engine. The axe hangs on the back wall and the generator stands beside it (`station.ts`). */
+/** The volunteer fire station: a room to meet in, a small kitchen behind it, and the hall with their old engine in it. It was the only one that never got out. The axe hangs on the back wall and the generator stands beside it (`station.ts`). */
 function fire(W: number, D: number, at: number, tall = 4.35): Plan {
   const l = new Lay(W, D), { R, B } = l, k = 8.6, s = 7.4, roll: Hole = { from: 9.9, to: 13.9, y0: -0.02, y1: 3.2 }, roll2: Hole = { from: 15.3, to: 19.3, y0: -0.02, y1: 3.2 }, bay = l.into(k, T, B, [way(4.4), way(10.6)]), r = l.across(s, [way(5.8)], T, k);
   l.room('office', T, s, 'tubes', T, k).room('cook', r, B, 'tubes', T, k).room('garage', T, B, 'tubes', bay, R);
@@ -199,9 +201,11 @@ function fire(W: number, D: number, at: number, tall = 4.35): Plan {
   l.against('desk_office', 'x-', k, 2.6, { spot: 'desk' }); l.pin('valley', 'd-', s, 2.4, 1.75, 1.4, 0.01, 0.98).pin('calendar', 'd-', s, 4.4, 1.6, 0.42, 0.03).pin('supper', 'x+', T, 2.1, 1.6, 0.46, -0.04).pin('trail_map', 'x+', T, 5.1, 1.7, 1.2, 0.01).hook('wall_clock', 'x-', k, 6.7, 2.4, { size: 1.2 }).pin('sign_smoke', 'x-', k, 1.1, 1.8, 0.4);
   // the kitchen: coffee and a sandwich after a long night
   l.put('counter', 0.9, 3.4, B - 0.62, B, 0.92, 'd-', { spot: 'cupboard' }); l.put('stove', 3.45, 4.15, B - 0.66, B, 0.92, 'd-'); l.put('fridge', T + 0.02, T + 0.72, r + 0.5, r + 1.2, 1.75, 'x+', { spot: 'fridge' }); dine(l, 2.9, r + 2.6); l.against('medical_box', 'x-', k, r + 1, {}); l.pin('sign_staff', 'x+', T, r + 2.6, 1.7, 0.42);
-  // the hall: room for two engines, and none in it
+  // the hall: room for two. The old engine is still in the first door, the place beside it is empty
   l.fit('hoses', R - 0.62, R, 1.5, 4.3, 1.5, 'x-'); l.fit('clothes', R - 0.6, R, 5, 7.6, 1.75, 'x-'); l.against('tool_chest', 'x-', R, 9.1, { spot: 'tools' }); l.fit('compressor', bay + 0.02, bay + 0.58, 7.2, 8.6, 1.05, 'x+');
   l.fit('boxwall', bay, bay + 0.5, 1, 3.6, 2, 'x+', { spot: 'dresser' }); l.against('shelves_steel', 'd-', B, bay + 5.1 - 1.4, { spot: 'shelf' }); l.stand('drum_blue', R - 0.5, 12.6); l.stand('tires', R - 0.55, 11.4); l.stand('box', bay + 0.5, 9.4, 'x+'); l.loose('broom', bay + 0.12, 6.5, 0, 0.2, { lean: -0.12 }).pin('sign_exit', 'd-', B, 11.35, 2.5, 0.6).pin('derby', 'x+', bay, 9.9, 1.6, 0.4, 0.05);
-  return l.done({ ...street(W, at, tall, roll), back: way(10.7), roll2, lights: [], high: [up(1.7), up(15), up(20)], ceiling: 3.75 });
+  const { x, d } = ENGINE; for (const [a, b, high] of RIGS.engine.parts) l.things.push({ what: 'rig', x0: x - RIGS.engine.wide / 2, x1: x + RIGS.engine.wide / 2, d0: d - b, d1: d - a, y0: 0, y1: high });
+  l.things.push({ what: 'rig', x0: LOCKER.x - 0.45, x1: LOCKER.x, d0: LOCKER.d - LOCKER.half, d1: LOCKER.d + LOCKER.half, y0: 0.6, y1: 1.15, to: 'x+', spot: 'locker' });
+  return l.done({ ...street(W, at, tall, roll), back: way(10.7), roll2, ajar: AJAR, lights: [], high: [up(1.7), up(15), up(20)], ceiling: 3.75 });
 }
 export const SHOP_PLANS = { hardware, sports, bakery, barber, theatre, drugs, tavern, shoes, thrift, bank, books, grocery, auto, feed, laundry, florist, fire } as const satisfies Record<string, (W: number, D: number, at: number, tall?: number) => Plan>;
