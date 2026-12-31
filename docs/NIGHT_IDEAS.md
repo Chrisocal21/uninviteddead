@@ -239,6 +239,8 @@ How it could work, suggested by Claude:
 - **You never need it to stay alive.** It makes the best version of something: the best meal, the best bow, meat that keeps all winter.
 - **Every town has something no other town has.** That is the reason to drive there, and to trade. The woman with the barge has a little of it, and it is dear.
 - **The same spot for everybody (Chris, 10:22 AM):** "same for everyone, so people know where it's at." Claude had suggested a different tree in each game. So a good spot gets a name, people tell each other about it, and it is worth fighting your way there. The game works like this already: a plant carries the same thing in everybody's game.
+  - Why: "that's like a natural environmental thing. So those things need to be exactly where they are in every game, so you kind of know."
+  - **Later, maybe (Chris):** "the ability to randomize the location of everything." Suggested by Claude: a choice when you start a new game, off unless you turn it on, for people who know the valley by heart. The land, the towns and the river stay. The rare things, the keys and what is in the houses move, and each thing still lands where it could really be: bees in an orchard, never in the river. Two players in one world always see the same.
 - **You can bring some of it home:** a swarm for a bee box, a piece of root, a jar of seeds. That is work for a year, and then it is yours.
 
 | What | Where | What for |

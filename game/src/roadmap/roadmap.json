@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 10:10",
+  "updated": "2026-12-31 10:22",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -121,6 +121,7 @@
       { "name": "A home for years", "why": "The late game, for people who stay.", "items": [
         { "name": "Build your own base, piece by piece", "state": "later" },
         { "name": "A second and a third year in it", "state": "later" },
+        { "name": "A new game with everything moved around, if you want that", "state": "later" },
         { "name": "A film camera, a darkroom, and a wall of clues", "state": "later" }
       ] },
       { "name": "Finished", "why": "The last stretch.", "items": [
