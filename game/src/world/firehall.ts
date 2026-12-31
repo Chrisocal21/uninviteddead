@@ -20,11 +20,11 @@ const WHITE = look('paint', 0.86, 0.83, 0.74), GLOBE = look('plain', 0.42, 0.03,
 
 // Everything above is how it was when it was new, and every shape here can be drawn clean. What the eighteen years did is put on top of it, in these few functions.
 /** Paint the sun has bleached: paler, grayer, and a little darker. */
-const faded = (l: Look, k = 1): Look => { const [r, g, b] = l.tint ?? [1, 1, 1], gray = r * 0.3 + g * 0.6 + b * 0.1; return { ...l, tint: [r, g, b].map((v) => v * (1 - 0.42 * k) + gray * 0.24 * k) as V }; };
-const MOSS = look('carpet', 0.075, 0.1, 0.03), EATEN = look('steel', 0.21, 0.095, 0.05, 0.95), RUN = look('concrete', 0.5, 0.33, 0.2);
+const faded = (l: Look, k = 1): Look => { const [r, g, b] = l.tint ?? [1, 1, 1], gray = r * 0.3 + g * 0.6 + b * 0.1; return { ...l, tint: [r, g, b].map((v) => v * (1 - 0.56 * k) + gray * 0.4 * k) as V }; };
+const MOSS = look('carpet', 0.075, 0.1, 0.03), EATEN = look('steel', 0.13, 0.055, 0.03, 0.95), RUN = look('concrete', 0.5, 0.33, 0.2);
 /** Rust that eats its way up from the foot of something painted: a ragged edge along it, facing +z. */
 function eaten(k: Kit, a: number, b: number, foot: number, high: number, z: number, rnd: () => number) {
-  const n = Math.max(3, Math.round((b - a) / 0.24)); let was = high * rnd(); for (let i = 0; i < n; i++) { const now = rnd() < 0.24 ? high * (0.8 + rnd() * 0.9) : high * rnd() * 0.6, u = a + ((b - a) * i) / n, v = a + ((b - a) * (i + 1)) / n; k.face([[u, foot, z], [v, foot, z], [v, foot + now + 0.012, z], [u, foot + was + 0.012, z]], shaded(EATEN, 0.75 + rnd() * 0.5)); was = now; }
+  const n = Math.max(3, Math.round((b - a) / 0.15)); let was = high * rnd(); for (let i = 0; i < n; i++) { const now = rnd() < 0.24 ? high * (0.7 + rnd() * 0.5) : high * rnd() * 0.55, u = a + ((b - a) * i) / n, v = a + ((b - a) * (i + 1)) / n; k.face([[u, foot, z], [v, foot, z], [v, foot + now + 0.012, z], [u, foot + was + 0.012, z]], shaded(EATEN, 0.75 + rnd() * 0.5)); was = now; }
 }
 /** Cushions of moss along the edge of a ledge at `y`, that runs from here to there and sticks out to `z`. */
 function mossy(k: Kit, a: number, b: number, y: number, z: number, rnd: () => number) { for (let x = a + rnd() * 0.5; x < b - 0.2; ) { const l = 0.18 + rnd() * 0.75, to = Math.min(b, x + l); if (rnd() < 0.62) { const h = 0.014 + rnd() * 0.03, back = z - 0.07 - rnd() * 0.08; k.face([[x, y, z + 0.006], [to, y - rnd() * 0.05, z + 0.006], [to - 0.04, y + h, z - 0.02], [x + 0.04, y + h, z - 0.02]], shaded(MOSS, 0.7 + rnd() * 0.5)).face([[x + 0.04, y + h, z - 0.02], [to - 0.04, y + h, z - 0.02], [to - 0.06, y + 0.004, back], [x + 0.06, y + 0.004, back]], shaded(MOSS, 0.8 + rnd() * 0.5)); } x = to + rnd() * 0.3; } }
@@ -37,11 +37,11 @@ const BARS: Record<string, [number, number, number, number][]> = {
   H: [[0, 0.26, 0, 1], [0.74, 1, 0, 1], [0.26, 0.74, 0.41, 0.59]], A: [[0, 0.26, 0, 0.9], [0.74, 1, 0, 0.9], [0.1, 0.9, 0.82, 1], [0.26, 0.74, 0.34, 0.5]], L: [[0, 0.26, 0, 1], [0.26, 1, 0, 0.18]],
   1: [[0.4, 0.66, 0, 1], [0.2, 0.4, 0.72, 0.88], [0.2, 0.86, 0, 0.14]], 2: [[0.05, 0.95, 0.85, 1], [0.7, 0.95, 0.5, 0.85], [0.05, 0.95, 0.42, 0.57], [0.05, 0.3, 0.14, 0.42], [0.05, 0.95, 0, 0.15]],
 };
-/** `n`: which letter came loose, from 0. `turn`: how far it swung round the one bolt that still holds it, at the end of its foot (radians, to the left). `lean`: how far it stands off the wall for each metre it hangs down, as it rests on the band below. */
+/** `n`: which letter came loose, from 0. `turn`: how far it swung round the one bolt that still holds it, at its top (radians, to the left). `lean`: how far it stands off the wall for each metre it hangs down. */
 type Loose = { n: number; turn: number; lean: number };
 function letters(k: Kit, text: string, x: number, y: number, w: number, h: number, gap: number, z: number, t: number, l: Look, loose?: Loose) {
   let at = x - (text.length * (w + gap) - gap) / 2; for (const [n, c] of [...text].entries()) {
-    const bars = (BARS[c] ?? []).map(([a, b, u, v]) => [at + a * w, at + b * w, y + u * h, y + v * h] as const); if (loose?.n === n) hanging(k, bars, [at + 0.9 * w, y + 0.09 * h], z, t, l, loose); else for (const b of bars) k.slab(...b, z, z + t, l); at += w + gap;
+    const bars = (BARS[c] ?? []).map(([a, b, u, v]) => [at + a * w, at + b * w, y + u * h, y + v * h] as const); if (loose?.n === n) hanging(k, bars, [at + 0.13 * w, y + 0.93 * h], z, t, l, loose); else for (const b of bars) k.slab(...b, z, z + t, l); at += w + gap;
   }
 }
 /** A letter that hangs by its last bolt, and the mark it left: clean wall, a dark edge round it, and the holes of the bolts that broke. */
@@ -74,7 +74,7 @@ function leaf(shell: Kit, trim: Kit, h: Hole, z: number, l: Look, rnd: () => num
 /** A door from the street. */
 export function bayDoor({ shell, trim }: Pair, h: Hole, seed: number, up = 0) {
   sides(trim, h, 0, -0.22, DULL, null); leaf(shell, trim, h, -HINGE.back, faded(RED), mulberry32(seed), up); const m = (h.from + h.to) / 2, foot = h.y0 + up, z = -HINGE.back, rnd = mulberry32(seed ^ 0x71);
-  eaten(trim, h.from, h.to, foot + 0.05, 0.3, z + 0.004, rnd); for (const y of [1, 2, 3, 4].map((r) => h.y0 + (r * (h.y1 - h.y0)) / ROWS + up)) if (y < h.y1 - 0.1) { const a = h.from + rnd() * 1.6, b = Math.min(h.to, a + 0.7 + rnd() * 1.6); eaten(trim, a, b, y + 0.009, 0.05, z + 0.004, rnd); }
+  eaten(trim, h.from, h.to, foot + 0.05, 0.2, z + 0.004, rnd); for (const y of [1, 2, 3, 4].map((r) => h.y0 + (r * (h.y1 - h.y0)) / ROWS + up)) if (y < h.y1 - 0.1) { const a = h.from + rnd() * 1.6, b = Math.min(h.to, a + 0.7 + rnd() * 1.6); eaten(trim, a, b, y + 0.009, 0.05, z + 0.004, rnd); }
   shell.face([[h.from, 0, 0], [h.to, 0, 0], [h.to, 0, -0.22], [h.from, 0, -0.22]], DULL);
   trim.slab(m - 0.1, m + 0.1, foot + 0.55, foot + 0.59, z, z + 0.05, IRON).slab(h.from, h.to, foot, foot + 0.05, z, z + 0.02, IRON); if (up) shell.face([[h.from, foot, z - HINGE.thick], [h.to, foot, z - HINGE.thick], [h.to, foot, z], [h.from, foot, z]], shaded(faded(RED), 0.5));
 }
@@ -111,7 +111,7 @@ export function fireFront({ shell, trim }: Crew, L: number, T: number, door: Hol
   shell.slab(TOWER.x1, L + 0.04, T - 0.2, T + 0.06, 0, 0.15, DULL).slab(0, TOWER.x0, T - 0.1, T + 0.06, 0, 0.1, DULL);
   for (const [a, b, y] of [[from, L, 5.62], [0, TOWER.x0, 1.05], [0, TOWER.x0, 2.72], [doors[1].to + 0.72, L - 0.62, 1.05], [doors[1].to + 0.72, L - 0.62, 2.35]]) quad(trim, a, b, y, y + 0.014, 0.004, JOINT);
   // what it says, in painted letters bolted to the wall. The last one hangs by one bolt
-  letters(shell, 'FIRE', (s.from + s.to) / 2 - 2.05, T + 0.36, 0.66, 0.98, 0.22, 0, 0.075, faded(RED, 0.6)); letters(shell, 'HALL', (s.from + s.to) / 2 + 2.05, T + 0.36, 0.66, 0.98, 0.22, 0, 0.075, faded(RED, 0.6), { n: 3, turn: 2.2, lean: 0.36 });
+  letters(shell, 'FIRE', (s.from + s.to) / 2 - 2.05, T + 0.36, 0.66, 0.98, 0.22, 0, 0.075, faded(RED, 0.6)); letters(shell, 'HALL', (s.from + s.to) / 2 + 2.05, T + 0.36, 0.66, 0.98, 0.22, 0, 0.075, faded(RED, 0.6), { n: 3, turn: -0.56, lean: 0.1 });
   doors.forEach((h, i) => { const x = (h.from + h.to) / 2; shell.slab(h.from - 0.12, h.to + 0.12, h.y1, h.y1 + 0.16, 0, 0.07, DULL); disc(trim, x, h.y1 + 0.53, 0.012, 0.36, RED, 18); disc(trim, x, h.y1 + 0.53, 0.016, 0.31, WHITE, 18); letters(trim, String(i + 1), x, h.y1 + 0.34, 0.26, 0.38, 0, 0.016, 0.008, RED); });
   // red lamps: by the office door and between the engines
   for (const [x, y, z] of [[door.to + 0.5, 2.3, 0], [mid, 3.05, 0.13]]) redLamp(trim, x, y, z);
