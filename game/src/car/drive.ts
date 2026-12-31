@@ -182,10 +182,10 @@ export class Drive {
 }
 
 /** Where you stand when you climb out: by your own door, or the other one, or behind it or in front. Null if there is no room anywhere. */
-export function stepOut(p: Pose, g: Ground, y: number): { x: number; z: number } | null {
+export function stepOut(p: Pose, g: Ground, y: number, /** -1: the passenger's door first. */ first: 1 | -1 = 1): { x: number; z: number } | null {
   const side = SIZE.half + BODY + 0.12;
   for (const [left, ahead] of [[side, 0.1], [-side, 0.1], [side, -1.6], [-side, -1.6], [0, SIZE.back - BODY - 0.15], [0, SIZE.front + BODY + 0.15]]) {
-    const { x, z } = onCar(p, left, ahead), floor = g.heightAt(x, z, y + 0.7);
+    const { x, z } = onCar(p, left * first, ahead), floor = g.heightAt(x, z, y + 0.7);
     if (g.inside(x, z, EDGE) && g.waterDepthAt(x, z) <= DEEP && !g.wallPush?.(x, z, BODY, floor) && Math.abs(floor - y) < 1.3 && !g.trunksNear(x, z, BODY).some((t) => (t.top ?? Infinity) > floor + 0.35 && Math.hypot(t.x - x, t.z - z) < t.r + BODY)) return { x, z };
   }
   return null;

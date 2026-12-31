@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { ON_LIFT, SIZE, carSolids, onCar, shut, sits, type Pose } from '../src/car/car';
 import { Drive, UNDER } from '../src/car/drive';
 import { newCars, oldCars, restore } from '../src/save/save';
+import { read, tookMsgs, write } from '../src/net/msg';
 import { climbs } from '../src/world/climbs';
 import { PLOTS, OPEN } from '../src/world/concrete';
 import { openingsOf } from '../src/world/daylight';
 import { insideOf, isWall } from '../src/world/inside';
-import { CLEARS, FEEDS, LOWERS, ROLLS, UP, facedAt, feeds, garageOf, inWay, lowered, rolled, shutter, under } from '../src/world/lift';
+import { CLEARS, FEEDS, LOWERED, LOWERS, ROLLED, ROLLS, UP, facedAt, feeds, garageOf, inWay, lowered, rolled, shutter, under } from '../src/world/lift';
 import { walls } from '../src/world/solid';
 
 const o = OPEN.find((q) => q.plan === 'auto')!, ground = () => 0, s = insideOf(PLOTS[o.plot], 'auto', ground), g = garageOf([s])!, at = { hours: 9, home: { x: 0, z: 0 } };
@@ -53,5 +54,11 @@ describe('the trucks in a save', () => {
     expect(newCars()).toHaveLength(1); expect(newCars()[0].up).toBe(true); expect(newCars('rockport')).toEqual([]); expect(oldCars()).toHaveLength(3); expect(oldCars().some((c) => c.up)).toBe(false);
     const mine = [{ x: 5, z: 6, yaw: 1, wired: true }], kept = restore({ ...at, cars: mine })!.cars; expect(kept).toHaveLength(1); expect(kept[0]).toMatchObject({ x: 5, z: 6, wired: true }); expect(kept[0].up).toBeUndefined();
     expect(restore({ ...at, cars: newCars() })!.cars).toEqual(newCars()); const { up: _, ...down } = newCars()[0]; expect(restore({ ...at, cars: [down] })!.cars).toEqual([down]); expect(restore({ ...at })!.cars).toEqual(oldCars());
+  });
+});
+describe('with two players', () => {
+  it('tells the other one that the truck came down and how the big door is, up or shut again', () => {
+    for (const all of [[[LOWERED, [1e9]], [ROLLED, [1e9]]], [[ROLLED, [0]]]] as [string, number[]][][]) expect(tookMsgs('abcd', all).flatMap((m) => { const got = read(write(m)); return got?.t === 'took' ? got.k : []; })).toEqual(all);
+    expect(restore({ ...at, picked: { [ROLLED]: 1e9, [LOWERED]: 1e9 } })!.picked).toMatchObject({ [ROLLED]: 1e9, [LOWERED]: 1e9 }); expect(restore({ ...at, picked: { [ROLLED]: 0 } })!.picked[ROLLED] || 0).toBe(0);
   });
 });

@@ -10,8 +10,8 @@ export const UP = 1.43, LOWERS = 7, ROLLS = 6;
 export const FEEDS = 12, NEAR = 3.6;
 /** How high the door has to be for somebody or something to fit under it: 0 shut to 1 up. */
 export const CLEARS = 0.92;
-/** The keys in a save: the big door is up, and the truck has been taken down. */
-export const ROLLED = 'roll:auto';
+/** The keys in a save, which two players share: the big door goes up, and the truck comes down. */
+export const ROLLED = 'roll:auto', LOWERED = 'lift:auto';
 
 export type Garage = { s: Inside; roll: Hole; /** The two posts. */ posts: Block[]; /** Between them. */ mid: Pt; /** Where a truck stands on it: nose to the street. */ pose: Pose; /** In the doorway, at the wall. */ way: Pt };
 /** The garage among these buildings, if there is one. */

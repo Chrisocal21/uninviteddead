@@ -2,6 +2,7 @@
  * Two people in one room: who is here, who plays which hero, whose clock it is, and the other one's packets turned back into smooth movement.
  * The same rules whichever way the messages travel (`link.ts`). Pure: the time is handed in (s).
  */
+import { Track, type Aboard, type Going } from '../car/aboard';
 import { other, type Who } from '../friend/duo';
 import type { Pt } from '../land/valley/types';
 import type { PlayerState } from '../player/state';
@@ -28,7 +29,7 @@ export function giveWay(you: Pt, them: Pt, out: number, dt: number): Pt | null {
   const step = Math.min(ROOMY - gap, dt * 3), a = gap > 0.05 ? Math.atan2(x, z) : out; return { x: you.x + Math.sin(a) * step, z: you.z + Math.cos(a) * step };
 }
 type Known = { id: string; born: number; who: Who; last: number; hours: number | null };
-type Peer = Known & { back: Playback; /** How far their clock is behind ours, at the quickest a message came. */ off: number | null; got: number; more: More; shots: number | null; /** The dead, as they tell of them, and when they last did. */ crowd: Crowd; told: number; bites: { at: number; i: number; g: number }[] };
+type Peer = Known & { back: Playback; /** How far their clock is behind ours, at the quickest a message came. */ off: number | null; got: number; more: More; /** The truck they drive. */ track: Track | null; shots: number | null; /** The dead, as they tell of them, and when they last did. */ crowd: Crowd; told: number; bites: { at: number; i: number; g: number }[] };
 
 export class Room {
   /** Who you play. The first one in is Nora, the second takes whoever is left. */
@@ -49,7 +50,7 @@ export class Room {
     if (m.t === 'dead' || m.t === 'bite') { const p = this.peer; if (!p || p.id !== m.id || this.first) return news; if (m.t === 'bite') p.bites.push(m); else { p.crowd.push(m); p.told = now; } return news; }
     if (m.t === 'me') {
       const p = this.peer; if (!p || p.id !== m.id) return news; p.last = now; const late = now - m.at; p.off = p.off === null || late < p.off ? late : p.off + (late - p.off) * 0.004;
-      if (m.at <= p.got) return news; p.got = m.at; p.back.push(m.p, m.at); p.more = m.more; const shots = m.p[14] ?? 0; if (p.shots !== null && shots > p.shots) { const s = p.back.at(Infinity); if (s) news.push({ shot: s.gun }); } p.shots = shots; return news;
+      if (m.at <= p.got) return news; p.got = m.at; p.back.push(m.p, m.at); const r = m.more.ride, was = p.more.ride; p.track = r?.seat !== 'wheel' ? null : was?.seat === 'wheel' && was.car === r.car && p.track ? p.track : new Track(); if (r?.seat === 'wheel') p.track!.push(r.go, m.at); p.more = m.more; const shots = m.p[14] ?? 0; if (p.shots !== null && shots > p.shots) { const s = p.back.at(Infinity); if (s) news.push({ shot: s.gun }); } p.shots = shots; return news;
     }
     if (m.v !== VERSION) { news.push('older'); return news; }
     this.known.set(m.id, { id: m.id, born: m.born, who: m.who, last: now, hours: m.hours }); if (m.ask) out.push(this.hi(hours)); this.count(news, now); return news;
@@ -60,12 +61,12 @@ export class Room {
     const sooner = [...this.known.values()].sort((a, b) => (this.before(a, b) ? -1 : 1)), mine = sooner.filter((k) => this.before(k, this)).length; const full = mine >= 2; if (full && !this.full) news.push('full'); this.full = full;
     const next = full ? null : (this.peer && this.known.get(this.peer.id) && sooner.indexOf(this.known.get(this.peer.id)!) <= 1 ? this.known.get(this.peer.id)! : sooner[0] ?? null);
     if (this.peer && this.peer.id !== next?.id) { this.peer = null; news.push('left'); }
-    if (next && !this.peer) { this.peer = { ...next, back: new Playback(), off: null, got: -Infinity, more: {}, shots: null, crowd: new Crowd(), told: -Infinity, bites: [] }; news.push('came'); }
+    if (next && !this.peer) { this.peer = { ...next, back: new Playback(), off: null, got: -Infinity, more: {}, track: null, shots: null, crowd: new Crowd(), told: -Infinity, bites: [] }; news.push('came'); }
     if (next && this.peer) { Object.assign(this.peer, { who: next.who, hours: next.hours, last: Math.max(next.last, this.peer.last) }); if (next.who === this.who && !this.first) { this.who = other(next.who); this.said = -Infinity; news.push('swap'); } }
   }
   private hi(hours: number | null, ask = false): Hi { return { t: 'hi', v: VERSION, id: this.id, born: this.born, who: this.who, hours, ask }; }
   /** Every frame: what is due to be sent. `me`: null until you are in the game. `hours`: null until your clock runs. */
-  tick(now: number, me: PlayerState | null, hours: number | null, ride = false, rest = false): { out: Msg[]; news: Heard[] } {
+  tick(now: number, me: PlayerState | null, hours: number | null, ride: Aboard | null = null, rest = false): { out: Msg[]; news: Heard[] } {
     const out: Msg[] = [], news: Heard[] = [];
     if (this.peer && now - this.peer.last > QUIET) this.known.delete(this.peer.id); this.count(news, now); if (this.full) return { out, news };
     if (now - this.said >= BEAT) { out.push(this.hi(hours, this.said === -Infinity)); this.said = now; }
@@ -81,6 +82,11 @@ export class Room {
   at(now: number): { s: PlayerState; more: More } | null {
     const p = this.peer; if (!p || p.off === null) return null; const t = now - p.off - this.lag, s = p.back.at(t); if (!s) return null;
     const still = t - BEHIND - p.got > STALE ? { speed: 0, running: false } : {}; return { s: shown({ ...s, ...still }, p.more), more: p.more };
+  }
+  /** The truck the other one is in, and where in it, or null. `go`: how it moves now, if they drive it. `knock`: how hard it hit something just now (m/s). */
+  truck(now: number): { car: number; seat: Aboard['seat']; go: Going | null; at: [number, number, number] | null; knock: number } | null {
+    const p = this.peer, r = p?.more.ride; if (!p || !r || p.off === null) return null; const t = now - p.off - this.lag;
+    return { car: r.car, seat: r.seat, go: p.track?.at(t) ?? null, at: r.seat === 'bed' ? r.at : null, knock: p.track?.knock(t) ?? 0 };
   }
   /** The hour your clock should have instead, or null. When you meet, it is the clock of whoever was here first. After that nobody goes back in time: it is whichever is further on. */
   clock(hours: number): number | null {

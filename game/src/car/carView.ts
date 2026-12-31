@@ -4,7 +4,7 @@ import type { BedView } from './bedView';
 import { PANELS, SIZE, type Opened, type Panel, type Pose, type Sits } from './car';
 import { createCarModel } from './carModel';
 import { Dials, pointsAt } from './dials';
-import type { Drive } from './drive';
+import type { Driven } from './aboard';
 import { SLOTS, type Fitted, type Rig } from './parts';
 import { partMesh } from './partsView';
 import { RATIO } from './wheel';
@@ -14,7 +14,7 @@ const SWING: Record<Panel, number> = { hood: 0.7, left: 0.5, right: 0.5, tailgat
 /** How far round the steering wheel is, for how far the front wheels are turned. */
 const roundOf = (steer: number) => steer * RATIO;
 const ease = (k: number) => k * k * (3 - 2 * k);
-export type CarView = { object: Group; /** The middle of the steering wheel, for the driver's hands. */ steering: Object3D; triangles: number; place(p: Pose, at: Sits): void; /** The parts on it and what they carry. `as`: other parts, while you try them on. */ rig(r: Rig, as?: Fitted): void; /** As it drives: the body on its springs, the wheels, the steering wheel and the dials. `on`: the engine runs. */ drive(d: Drive, on: boolean): void; glow(head: number, tail: number): void; /** True while anything is still moving. */ update(dt: number, open: Opened, camera: PerspectiveCamera): boolean };
+export type CarView = { object: Group; /** The middle of the steering wheel, for the driver's hands. */ steering: Object3D; triangles: number; place(p: Pose, at: Sits): void; /** The parts on it and what they carry. `as`: other parts, while you try them on. */ rig(r: Rig, as?: Fitted): void; /** As it drives: the body on its springs, the wheels, the steering wheel and the dials. `on`: the engine runs. */ drive(d: Driven, on: boolean): void; glow(head: number, tail: number): void; /** True while anything is still moving. */ update(dt: number, open: Opened, camera: PerspectiveCamera): boolean };
 /** Where things lie on the roof rack, and the animal on the hood (m). */
 const ROOF = { y: 1.83, across: 0.4, along: 0.44, z: 0.1 }, HOOD = { /** Along the passenger's side, so the driver can see past it. */ x: -0.3, y: 1.225, z: 1.8, /** So it rests on its side and not on its antlers. */ sink: { deer: 0.1, boar: 0.04, rabbit: 0, bear: 0 } };
 export function createCarView(bed: BedView, make: { bundle(i: number): Object3D; carcass(g: NonNullable<Rig['hood']>): Object3D }): CarView {
