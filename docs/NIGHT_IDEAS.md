@@ -130,8 +130,8 @@ The pattern Chris likes, in his words: "Oh, I have to go do this to get that to 
 
 - Yes: other survivors leave signs on doors. An X means it has been searched, a circle means food inside, a skull means stay away.
 - Yes: some are honest, and some are there to lure you in. You learn to read them, and you leave your own.
-- Suggested by Claude, not confirmed: **chalk or paint tells you how old a mark is.** Rain washes chalk off an open wall. So chalk that is still sharp on a door in the rain means somebody was here in the last day or two. Paint can be from any year. Under a porch chalk stays longer.
-- Suggested by Claude, not confirmed: **a trap can always be spotted.** Something about it does not fit: a circle for food, but no tracks to the door, or a window nailed shut from the outside. If you get caught, you see afterwards what you missed.
+- Yes (8:52 AM): **chalk or paint tells you how old a mark is.** Rain washes chalk off an open wall. So chalk that is still sharp on a door in the rain means somebody was here in the last day or two. Paint can be from any year. Under a porch chalk stays longer.
+- Yes (8:52 AM): **a trap can always be spotted.** Something about it does not fit: a circle for food, but no tracks to the door, or a window nailed shut from the outside. If you get caught, you see afterwards what you missed.
 - What it needs: rain (it is there as a try-out), and a piece of chalk in schools, garages and shops. Your own marks also go on your map. The paint marks in [BEST_SURVIVOR_GAME.md](BEST_SURVIVOR_GAME.md) are the same thing, so build them once.
 
 ## Photography
