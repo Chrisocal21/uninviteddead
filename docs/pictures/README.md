@@ -8,6 +8,13 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 30, 2026
 
+### Two players see each other
+
+![Main Street, two copies of the game side by side on one computer. Left: Nora's screen, looking at Wes. Right: Wes's screen at the same moment, looking at Nora.](2026-12-30/1727-two-players.jpg)
+
+Main Street, two copies of the game side by side on one computer. Left: Nora's screen, looking at Wes. Right: Wes's screen at the same moment, looking at Nora.  
+*5:27 PM, step Two players, Show off. File: `docs/pictures/2026-12-30/1727-two-players.jpg`*
+
 ### Driving into town
 
 ![The needles on the dash move now: speed on the left, engine warmth on the right. On the live site, Medium graphics.](2026-12-30/1631-truck-dash.jpg)

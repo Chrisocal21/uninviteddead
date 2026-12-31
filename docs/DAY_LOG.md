@@ -6,18 +6,22 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 30, 2026, 4:37 PM
+**Last update:** Dec 30, 2026, 5:27 PM
 
-- **Step:** Done for today
-- **Doing:** Finished. Nothing is running
-- **Next:** The companion handing you things (step 11), in the next run. Start with the handoff notes in [PHASE_TRACKER.md](PHASE_TRACKER.md)
-- **The live game:** Everything from today, also the wild food and the phone's map from the chat
+- **Step:** Two players, tonight
+- **Doing:** Two copies of the game see each other on one computer. Checking walking, shots, leaving and coming back.
+- **Next:** Playing alone exactly as before, all tests, then the live site. After that the relay, so it works between two devices.
+- **The live game:** Steps 8 to 12 of the day are live. Two players is not live yet, it is on its own branch.
 - **Stuck or broken:** Nothing
-- **Waiting on Chris:** Nothing right now
+- **Waiting on Chris:** Maybe a Cloudflare login for the relay. I say so when it is time.
 
 ## Newest pictures
 
 All of them, with captions: [docs/pictures](pictures/README.md).
+
+![Main Street, two copies of the game side by side on one computer. Left: Nora's screen, looking at Wes. Right: Wes's screen at the same moment, looking at Nora.](pictures/2026-12-30/1727-two-players.jpg)
+
+*5:27 PM, step Two players: Main Street, two copies of the game side by side on one computer. Left: Nora's screen, looking at Wes. Right: Wes's screen at the same moment, looking at Nora.*
 
 ![The needles on the dash move now: speed on the left, engine warmth on the right. On the live site, Medium graphics.](pictures/2026-12-30/1631-truck-dash.jpg)
 
@@ -26,10 +30,6 @@ All of them, with captions: [docs/pictures](pictures/README.md).
 ![The same spot in the woods at noon, left before and right now. The ground, the ferns and the camp can be made out; nights stay as dark as they were.](pictures/2026-12-30/1602-woods-light.jpg)
 
 *4:02 PM, step Step 10: The same spot in the woods at noon, left before and right now. The ground, the ferns and the camp can be made out; nights stay as dark as they were.*
-
-![New this afternoon, made by our own code: walnut, blued steel, a bolt. It holds four rounds and hits as far as you can see. The first one lies in an abandoned camp.](pictures/2026-12-30/1557-hunting-rifle.jpg)
-
-*3:57 PM, step 9: New this afternoon, made by our own code: walnut, blued steel, a bolt. It holds four rounds and hits as far as you can see. The first one lies in an abandoned camp.*
 
 ## Today's steps
 
@@ -50,6 +50,7 @@ What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
 
 **Dec 30, 2026**
 
+- **5:27 PM** Two players see each other for the first time: two copies side by side, Nora on one screen and Wes on the other, on Main Street. The pretend player works too.
 - **4:37 PM** **That was the day.** Everything that works is on the main version and live. What is half done is on its own branch, with a line in the tracker on what is missing. One last speed run with everything in it: 86 fps on Main Street and 61 in the Deep Woods, on Medium on the strong chip, the same as before the wild food came in.
 - **4:33 PM** **Two small faults in the truck are fixed:** the needles on the dash move (speed, revs and how warm the engine is), and the road no longer shows through by your feet. The chat's wild food, recipe books and phone map came onto the main version at the same time. All 1,113 tests pass with everything together, and the live site was played once more: start, phone map, cooking and the truck, no errors. The start runs at 72 fps on Medium.
 - **4:19 PM** **A gaming laptop starts on Medium now, not on High.** The game took its chip for a desktop card. At the old bridge, the first thing a new player sees, that is 62 fps instead of 42, with nearly the same picture. A faster laptop still goes up to High by itself, and what a player picked in Settings stays.
