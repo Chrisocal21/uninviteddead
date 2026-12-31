@@ -430,7 +430,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
       root.position.set(
         basePosition.x + bobX * loose - strafe * 0.008 * loose - tilt * 0.03 - across * (0.06 - 0.022 * pump) + tucked * 0.02 + hx + dash * (0.05 + back * 0.1) + searching * 0.1 - mending * 0.1 + pill * 0.05 - look * (knife ? 0.04 : 0.07) + swapDip * 0.08 - carving * 0.01 + saw * 0.03,
         basePosition.y + mending * 0.16 + searching * 0.03 + (bobY + breathing) * loose - landing + tilt * 0.03 + seat * 0.012 - tucked * 0.05 - hung * 0.45 - crawl * 0.03 - swapDip * 0.3 - rise + hy
-          - dash * ((knife ? -0.06 : blade ? 0.1 : 0.05) + back * (knife ? 0.3 : 0.36) * heft + under) - across * 0.17 - searching * 0.12 - mending * 0.045 - pill * 0.12 - low * (knife ? 0.025 : 0.05) + look * (knife ? 0.09 : 0.03) + jumped * 0.02 - carving * 0.035 - atBolt * 0.035 * aim /* down out of your eye while you work the bolt */,
+          - dash * ((knife ? -0.06 : blade ? 0.1 : 0.05) + back * (knife ? 0.3 : 0.36) * heft + under) - across * (0.34 - 0.19 * peek.right * fore) - searching * 0.12 - mending * 0.045 - pill * 0.12 - low * (knife ? 0.025 : 0.05) + look * (knife ? 0.09 : 0.03) + jumped * 0.02 - carving * 0.035 - atBolt * 0.035 * aim /* down out of your eye while you work the bolt */,
         basePosition.z + racked * 0.014 + across * 0.05 + recoil * 0.25 * (1 - aim * 0.5) + tucked * 0.2 + hz + dash * (0.05 + back * 0.24 * heft) + mending * 0.02 + look * 0.03 - carving * 0.07 - saw * 0.012,
       );
       root.rotation.set(

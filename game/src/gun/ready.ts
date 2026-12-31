@@ -7,7 +7,7 @@ import type { GunId } from './rules';
 
 type At = readonly [number, number, number];
 /** Where each gun is held: right, up and back from your eye (m). Never in front of the dot. */
-export const RELAXED_AT: Record<GunId, At> = { pistol: [0.128, -0.166, -0.42], shotgun: [0.15, -0.172, -0.37], pump: [0.155, -0.19, -0.39], rifle: [0.15, -0.182, -0.4] };
+export const RELAXED_AT: Record<GunId, At> = { pistol: [0.128, -0.166, -0.42], shotgun: [0.15, -0.195, -0.37], pump: [0.155, -0.213, -0.39], rifle: [0.15, -0.206, -0.4] };
 export const READY_AT: Record<GunId, At> = { pistol: [0.076, -0.122, -0.43], shotgun: [0.112, -0.136, -0.37], pump: [0.116, -0.148, -0.39], rifle: [0.112, -0.142, -0.4] };
 /** `firm`: 0 relaxed, 1 ready. */
 export const heldAt = (gun: GunId, firm: number): [number, number, number] => RELAXED_AT[gun].map((v, i) => v + (READY_AT[gun][i] - v) * firm) as [number, number, number];
