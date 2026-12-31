@@ -1,8 +1,10 @@
 /** The second place: the real land around Rockport, Washington, up the highway from Concrete. x runs east, z runs south, (0, 0) is its own middle. */
 import data from './rockport.json';
 import traced from './rockport-traced.json';
-import { town } from './age';
+import { town, type Years } from './age';
 import { clutterOf } from './clutter';
+import { overgrownOf, sprungUp } from './overgrown';
+import { bramblesOf } from './brambles';
 import type { PlanName } from './plans';
 import { paving, plotOf } from './plots';
 import { REAL, backOf, bridgeEnds, bridgesOf, plotAt, pts, roadsOf, under, type Area } from './square';
@@ -34,11 +36,13 @@ const trades = tradesOf(plots, [], 1892), garages = [...trades].flatMap(([i, t])
 const clutter = clutterOf(plots, roads, bridges.map(under), VIEWS.map((v) => ({ x: v.pos.x, z: v.pos.z, r: 4 })), open.map((o) => backOf(plots, o)), walks, new Set(garages));
 const lots = [...TOWN_LOTS.rockport, ...(clutter.parking ?? [])];
 
+const years: Years[] = plots.map(() => ({ age: town.age, fate: 'quiet' })), backs = open.map((o) => backOf(plots, o));
+
 export const AREA: Area = {
   kit: [],
-  plots, bridges, open, clutter, trades, years: plots.map(() => ({ age: town.age, fate: 'quiet' })),
+  plots, bridges, open, clutter, trades, years,
   layout: {
-    ...REAL, real: { base: '/assets/map/rockport/', version: 1, river: data.river as [number, number, number][] }, seed: 40177,
+    ...REAL, ...(town.age > 0 ? { overgrown: overgrownOf(plots, years), planted: [...sprungUp(plots, roads, walks, clutter.items, years, backs), ...bramblesOf(plots, roads, walks, clutter.items, years, backs, new Set(open.map((o) => o.plot)))] } : {}), real: { base: '/assets/map/rockport/', version: 1, river: data.river as [number, number, number][] }, seed: 40177,
     roads, walks, lots, bridgeEnds: bridges.flatMap(bridgeEnds), pads: plots.map((q) => ({ points: q.p, floor: q.floor })), clear: [...outlines, ...bridges.map(under), ...lots], viewpoints: VIEWS,
   },
 };

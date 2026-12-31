@@ -293,7 +293,7 @@ async function main() {
   const weather = weatherMap(), worn = wornMaterial(tier, weather), tires = loadTires();
   for (const w of [weather, worn, tires]) w.catch(() => {}); // reported where it is awaited
   const yards = newYards(HERE), beds = yards.flatMap((y) => y.beds);
-  const land = await createLandscape({ canvas, tier, same: ROOM !== null, older: tuner.way === 'webgl2', layout: LAND, bare: [...CAMPS.map(clearing), ...beds.map(earth), ...[...OPEN.map((o) => o.plot), ...KIT].map((i) => noGrass(PLOTS[i].p)), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => (isCar(i.kind) || i.kind === 'dumpster' ? noGrass(i.points, 0.2) : { ...noGrass(i.points, 0.3), gravel: undefined, grass: true as const }))], onProgress: (stage, frac) => { if (stage !== 'shaders') bar.at(stage, frac); } });
+  const land = await createLandscape({ canvas, tier, same: ROOM !== null, older: tuner.way === 'webgl2', layout: LAND, bare: [...CAMPS.map(clearing), ...beds.map(earth), ...(LAND.overgrown ? [] : [...OPEN.map((o) => o.plot), ...KIT].map((i) => noGrass(PLOTS[i].p))), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => (isCar(i.kind) || i.kind === 'dumpster' ? noGrass(i.points, 0.2) : { ...noGrass(i.points, 0.3), gravel: undefined, grass: true as const }))], onProgress: (stage, frac) => { if (stage !== 'shaders') bar.at(stage, frac); } });
   const { camera, renderer, valley, scene } = land;
   const beacons = GATES[HERE].map((gate) => roadBeacon(gate, valley.heightAt)); for (const b of beacons) scene.add(b.object);
   bar.at('town');

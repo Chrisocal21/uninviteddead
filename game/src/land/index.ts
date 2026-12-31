@@ -244,7 +244,7 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
   camera.layers.enable(MID_LAYER);
   camera.layers.enable(IMPOSTOR_LAYER);
   // the ground cover: grass, wildflowers, reeds and lily pads, placed on the GPU around the camera (no shadows cast, no mirror)
-  const cover = createGroundCover(tex, windU, quality, { ground: sets, light: plants.light, flowers });
+  const cover = createGroundCover(tex, windU, quality, { ground: sets, light: plants.light, flowers, old: layout.overgrown?.age });
   scene.add(cover.object);
   camera.layers.enable(GROUND_COVER_LAYER);
   // Shadow casters by cascade (about 0–75, 75–154, 154–260 and 260–600 m on High): near plants (within ~60 m) in the first

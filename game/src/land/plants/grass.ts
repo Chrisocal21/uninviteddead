@@ -17,12 +17,14 @@ import {
   type Camera, type Node,
 } from 'three/webgpu';
 import {
-  Fn, If, abs, attribute, bitOr, bitXor, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, clamp, cos, dFdx, dFdy, dot, float,
-  floor, int, ivec2, log2, max, mix, mod, mx_noise_float, positionGeometry, positionWorld, pow, round, select, shiftLeft, shiftRight,
-  sin, smoothstep, texture, uint, uniform, uv, varyingProperty, vec2, vec3, vec4,
+  Fn, If, abs, atan, attribute, bitOr, bitXor, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, clamp, cos, dFdx, dFdy, dot, float,
+  floor, fract, int, ivec2, log2, max, min, mix, mod, mx_noise_float, normalize, positionGeometry, positionWorld, pow, round, select, shiftLeft, shiftRight,
+  sign, sin, smoothstep, step, texture, uint, uniform, uv, varyingProperty, vec2, vec3, vec4,
 } from 'three/tsl';
 import type { WorldQuality } from '../world/quality';
-import { LAKE_CALM, REED_CALM, type ValleyTextures } from '../world/textures';
+import { LAKE_CALM, REED_CALM, WAY, WEAR, type ValleyTextures } from '../world/textures';
+import { ACROSS, SLABS } from '../world/road';
+import { CELLS } from '../world/cracks';
 import { PRAIRIE_TINT, SNOW, gradedAverage, macroTintNode, prairieNode, soilNode, type GroundSets } from '../world/ground';
 import { mulberry32, between } from '../util/rng';
 import { FLOWER_CARDS, cardTextures } from './cards';
@@ -251,7 +253,7 @@ export type GroundCover = {
 };
 
 /** What the ground cover looks like beyond the textures: the ground's colours, the plants' key light and the flower cards. */
-export type GroundCoverLook = { ground: GroundSets; light: PlantLight; flowers: DataArrayTexture };
+export type GroundCoverLook = { ground: GroundSets; light: PlantLight; flowers: DataArrayTexture; /** For how long nobody has mown (0 to 1): from then on grass comes up in the streets as well. */ old?: number };
 
 /**
  * The ground cover for quality `q`: grass (spacing 0.35 m to 15 m, 0.7 m to 35 m, 1.4 m to `grassRadius`), flowers (0.9 m to
@@ -314,6 +316,12 @@ export function createGroundCover(tex: ValleyTextures, wind: WindUniforms, q: Wo
     const clip = cameraProjectionMatrix.mul(cameraViewMatrix.mul(vec4(c, 1))), m = r.mul(2);
     return clip.w.greaterThan(m.negate()).and(abs(clip.x).lessThan(clip.w.add(m))).and(abs(clip.y).lessThan(clip.w.add(m)));
   };
+  /** The land where nobody mows: its cover map goes on under the paving, so whoever grows there asks how far it is to the asphalt, the concrete, the gravel and the walls (m, below 0 is on it). */
+  const old = tex.roads && tex.walkTex ? look.old ?? 0 : 0, mapAt = (xz: Node<'vec2'>) => xz.div(tex.size).add(0.5);
+  const paved = (xz: Node<'vec2'>) => {
+    const road = texture(tex.roads!, mapAt(xz)).depth(int(0)).level(float(0)).toVar(), at = texture(tex.walkTex!, mapAt(xz)).level(float(0)).toVar();
+    return { tar: road.r.sub(0.5).mul(16).toVar(), gravel: road.g.sub(0.5).mul(16).toVar(), mid: road.a.sub(0.5).mul(16 / 1.5).toVar(), walk: at.r.sub(0.5).mul(8).toVar(), wall: at.g.sub(0.5).mul(8).toVar() };
+  };
   const biomes = (xz: Node<'vec2'>) => ({ a: tex.biomeNode('a', xz).level(float(0)), b: tex.biomeNode('b', xz).level(float(0)) });
 
   const addLayer = (name: string, rings: Rings, geo: BufferGeometry, mat: MeshStandardNodeMaterial, centre: Layer['centre'], water?: Layer['water']) => {
@@ -342,6 +350,45 @@ export function createGroundCover(tex: ValleyTextures, wind: WindUniforms, q: Wo
   const viewNormal = (n: Node<'vec3'>) => cameraViewMatrix.mul(vec4(n, 0)).xyz.normalize();
 
   // ---------- grass ----------
+  /**
+   * What nobody mowed, and what has no lawn to grow on. The long grass stops at the paving, raggedly. The points that lie on the paving, which would draw nothing, grow there instead: each is moved to the nearest place
+   * where something can take hold (the foot of a wall, the curb, a joint in the sidewalk, a crack in the asphalt), and comes up there as a small tuft. So it costs no blade more than the lawn does.
+   */
+  const streetGrass = ({ it, soil, patch, size, H, foot, stout, seedy }: { it: ReturnType<typeof instance>; soil: Node<'float'>; patch: Node<'float'>; size: Node<'float'>; H: Node<'float'>; foot: Node<'vec3'>; stout: Node<'float'>; seedy: Node<'float'> }) => {
+    const p = paved(it.xz), rag = it.r(10).mul(0.34).sub(0.2).toVar(), curbed = smoothstep(2.4, 1.2, p.walk).toVar(); // where a sidewalk runs along it, the asphalt ends at a curb
+    const verge = p.tar.sub(mix(patch.sub(0.5).mul(0.9).add(0.25), float(0), curbed)).toVar(), hard = min(min(verge, p.walk), p.gravel.add(0.2)).toVar();
+    const lawn = smoothstep(rag.sub(0.06), rag.add(0.12), hard).mul(smoothstep(0.02, 0.1, p.wall)).toVar();
+    If(lawn.lessThan(0.5).and(p.wall.greaterThan(-0.9)), () => {
+      const at = it.xz.toVar(), tall = float(0).toVar(), want = float(0).toVar(), some = noise01(it.xz.div(5.3).add(51.7)).toVar(), far = smoothstep(10, 30, it.d).toVar();
+      const way = texture(tex.roads!, mapAt(it.xz)).depth(int(WAY)).level(float(0)).mul(2).sub(1).toVar(), T = normalize(way.zw.add(1e-4)).toVar(), D = vec2(T.y.negate(), T.x).toVar(), turns = atan(way.y, way.x).div(Math.PI * 2).add(1).toVar(), known = smoothstep(0.75, 0.9, way.xy.length()).toVar();
+      stout.assign(0.75);
+      If(p.wall.lessThan(0.6), () => { // the foot of a wall, and round the steps
+        const g = (dx: number, dz: number) => texture(tex.walkTex!, mapAt(it.xz.add(vec2(dx, dz)))).level(float(0)).g, out = vec2(g(0.6, 0).sub(g(-0.6, 0)), g(0, 0.6).sub(g(0, -0.6))).toVar();
+        at.addAssign(normalize(out.add(1e-5)).mul(it.r(11).mul(0.16).add(0.05).sub(p.wall)));
+        want.assign(smoothstep(0.28, 0.55, some).mul(0.55).add(0.25)); tall.assign(mix(0.1, 0.42, it.r(3).mul(it.r(3))).mul(some.add(0.5)));
+      }).ElseIf(p.tar.greaterThan(-0.55).and(p.tar.lessThan(0.4)).and(p.walk.lessThan(1.1)), () => { // the gutter
+        at.addAssign(D.mul(sign(p.mid)).mul(float(-0.07).sub(it.r(11).mul(0.12)).sub(p.tar)));
+        want.assign(smoothstep(0.22, 0.5, some).mul(0.65).add(0.25)); tall.assign(mix(0.1, 0.55, it.r(3).mul(it.r(3))).mul(some.add(0.5)));
+      }).ElseIf(p.walk.lessThan(0).and(p.tar.greaterThan(0)), () => { // between two slabs, and in over the back of the sidewalk
+        const s = turns.mul(SLABS), off = round(s).sub(s).mul(WEAR / SLABS).toVar(), back = smoothstep(-0.5, -0.1, p.walk).mul(smoothstep(1.1, 1.5, p.tar)).toVar();
+        at.addAssign(T.mul(off).mul(float(1).sub(back)));
+        want.assign(max(smoothstep(0.7, 0.4, abs(off)).mul(known).mul(smoothstep(0.25, 0.5, some)).mul(0.75), back.mul(smoothstep(0.4, 0.6, some)).mul(0.8))); tall.assign(mix(mix(0.06, 0.26, it.r(3)), mix(0.12, 0.5, it.r(3)), back)); stout.assign(mix(0.5, 0.8, back));
+      }).ElseIf(p.tar.lessThan(0.3), () => { // out in the street: where it cracked, and most of all towards its edges
+        const u = fract(turns).toVar(), v = p.mid.div(ACROSS).add(0.5).toVar(), cell = vec2(floor(u.mul(CELLS[0])), floor(v.mul(CELLS[1]))).toVar(), crack = texture(look.ground.streets.cracks, cell.add(0.5).div(vec2(...CELLS))).level(float(0)).toVar();
+        const edge = smoothstep(-1.6, -0.2, p.tar).toVar(), lane = smoothstep(1.1, 2.6, abs(p.mid)).toVar();
+        at.addAssign(T.mul(cell.x.add(crack.r).div(CELLS[0]).sub(u).mul(WEAR)).add(D.mul(cell.y.add(crack.g).div(CELLS[1]).sub(v).mul(ACROSS))).mul(crack.b).mul(known));
+        want.assign(max(crack.b.mul(known).mul(mix(0.5, 1, lane)).mul(smoothstep(0.2, 0.42, some)), edge.mul(smoothstep(0.35, 0.58, some)).mul(0.65))); tall.assign(mix(0.08, 0.34, it.r(3).mul(it.r(3))).mul(mix(0.7, 1.4, max(edge, lane.mul(0.4))))); stout.assign(mix(0.5, 0.75, edge));
+      }).Else(() => { // gravel: weeds in patches, down the middle of a lane and round the edges of a lot
+        want.assign(max(smoothstep(-1.4, -0.1, p.gravel).mul(0.5), smoothstep(0.5, 0.75, some).mul(0.4)).mul(smoothstep(0.3, 0.5, some))); tall.assign(mix(0.08, 0.4, it.r(3).mul(it.r(3))));
+      });
+      const w = want.mul(mix(1, 2, far)).mul(old).mul(float(1).sub(soil)).mul(q.grassDensity * 0.4 + 0.6);
+      size.assign(clamp(w.sub(it.r(0)).div(0.15), 0, 1).mul(it.fade));
+      H.assign(tall.mul(size)); foot.assign(vec3(at.x, tex.heightAtNode(at).sub(0.01), at.y)); seedy.assign(smoothstep(0.3, 0.42, tall).mul(0.6));
+    }).Else(() => {
+      const near = smoothstep(1.4, 0.2, p.wall).mul(0.35).add(1); // nobody treads it down by the wall
+      size.mulAssign(lawn); H.mulAssign(lawn.mul(near)); seedy.assign(smoothstep(0.34, 0.6, H));
+    });
+  };
   {
     const rings = { spacings: [...COVER_SPACINGS.grass], radii: [15, 35, R].map((r) => Math.min(r, R)) };
     const centre = uniform(new Vector2()) as Layer['centre'];
@@ -352,6 +399,7 @@ export function createGroundCover(tex: ValleyTextures, wind: WindUniforms, q: Wo
     mat.positionNode = Fn(() => {
       const it = instance(rings, centre, 0x9a55), out = it.base.toVar();
       vCol.assign(vec3(0)); vN.assign(vec3(0, 1, 0)); vT.assign(float(0));
+      If(it.fade.greaterThan(0.01).and(inView(it.base, float(1.6))), () => { // most of the ring lies behind you: that is all it costs
       const { a, b } = biomes(it.xz);
       const meadow = a.g, forest = a.r, shore = b.r;
       const prairie = prairieNode(b.a).mul(meadow).toVar();
@@ -360,15 +408,19 @@ export function createGroundCover(tex: ValleyTextures, wind: WindUniforms, q: Wo
         .mul(float(1).sub(smoothstep(-0.12, -0.04, waterLevel(it.xz).sub(it.y)))) // not in or at the water
         .mul(float(1).sub(smoothstep(SNOW[0] - 14, SNOW[0] + 6, it.y))) // nor in the snow
         .mul(density);
-      const r0 = it.r(0), size = clamp(want.sub(r0).div(0.15), 0, 1).mul(it.fade).toVar();
+      const r0 = it.r(0), size = clamp(want.sub(r0).div(0.15), 0, 1).mul(it.fade).toVar(), foot = it.base.toVar();
       const patch = noise01(it.xz.div(9)).toVar(); // taller and shorter swathes
       const lush = meadow.div(meadow.add(forest.mul(0.35)).add(shore.mul(0.4)).add(1e-3));
       const H = mix(mix(0.1, 0.25, it.r(3)), mix(0.25, 0.7, it.r(3)), lush).mul(patch.mul(0.7).add(0.65)).mul(prairie.mul(1.1).add(1))
         .mul(mix(float(0.42), float(1.45), smoothstep(0.42, 0.5, b.a))).mul(size).toVar(); // yards and road edges are mown; pasture is long
-      If(size.greaterThan(0.01).and(inView(it.base, H.add(0.3))), () => {
-        const W = it.widen.mul(size).mul(it.r(4).mul(0.4).add(0.8));
+      const stout = float(1).toVar(), seedy = float(0).toVar();
+      if (old) streetGrass({ it, soil: soilNode(b.a), patch, size, H, foot, stout, seedy });
+      If(size.greaterThan(0.01).and(H.greaterThan(0.02)).and(inView(foot, H.add(0.3))), () => {
+        const W = it.widen.mul(size).mul(it.r(4).mul(0.4).add(0.8)).mul(stout);
         const yaw = it.r(5).mul(Math.PI * 2), cy = cos(yaw), sy = sin(yaw);
-        const local = turnY(vec3(gb.x.mul(W).add(c.x.mul(H)).add(gb.z.mul(W)), c.y.mul(H), gb.y.mul(W).add(c.z.mul(H)).add(gb.w.mul(W))), cy, sy);
+        // one blade in four of the long grass carries a seed head: thin below, and widest just under its tip
+        const head = old ? step(0.76, fract(gb.x.mul(371.7).add(gb.y.mul(913.3)).add(it.r(9)))).mul(seedy).toVar() : float(0), blade_ = old ? W.mul(mix(1, mix(0.55, 3.4, smoothstep(0.4, 0.7, c.y)), head)) : W, up = old ? H.mul(head.mul(0.3).add(1)) : H;
+        const local = turnY(vec3(gb.x.mul(W).add(c.x.mul(up)).add(gb.z.mul(blade_)), c.y.mul(up), gb.y.mul(W).add(c.z.mul(up)).add(gb.w.mul(blade_))), cy, sy);
         // wind: a bend that grows with the gusts, a slow wave rolling downwind, and each blade's own flutter
         const g = gust(it.xz), str = wind.strength;
         const wave = sin(wind.time.mul(2.1).sub(dot(it.xz, wind.dir).mul(0.45)).add(it.r(6))).mul(str).mul(g.add(0.5)).mul(0.18);
@@ -376,7 +428,7 @@ export function createGroundCover(tex: ValleyTextures, wind: WindUniforms, q: Wo
         const t = c.y, flutter = sin(wind.time.mul(it.r(7).mul(3).add(5)).add(gb.x.mul(60)).add(gb.y.mul(40))).mul(0.06).mul(g.add(0.3)).mul(t);
         const side = vec3(wind.dir.y.negate(), 0, wind.dir.x);
         const sway = along.mul(bend.mul(t).mul(t).mul(H).mul(0.6)).add(side.mul(flutter.mul(H)));
-        out.assign(it.base.add(local).add(sway).sub(vec3(0, bend.mul(bend).mul(t).mul(t).mul(H).mul(0.12), 0)));
+        out.assign(foot.add(local).add(sway).sub(vec3(0, bend.mul(bend).mul(t).mul(t).mul(H).mul(0.12), 0)));
         // colour: the meadow's own (graded and tinted as the ground, so it carries on where the grass ends), shady forest
         // grass and lush shore grass; dark at the roots, light and a little straw-coloured at the tips
         const wsum = meadow.add(forest.mul(0.35)).add(shore.mul(0.4)).add(1e-3);
@@ -386,11 +438,12 @@ export function createGroundCover(tex: ValleyTextures, wind: WindUniforms, q: Wo
         // a gust lays the blades over and they silver (their paler, glossier sides turn up): the gusts show as bright swathes
         // rolling downwind across the meadow
         const silver = smoothstep(0.25, 0.85, bend).mul(t).mul(0.45).add(1);
-        vCol.assign(tone.mul(straw).mul(grade).mul(silver));
+        vCol.assign(old ? mix(tone.mul(straw).mul(grade), vec3(0.3, 0.235, 0.12).mul(it.r(8).mul(0.4).add(0.7)), head.mul(smoothstep(0.5, 0.7, t)).mul(0.8)).mul(silver) : tone.mul(straw).mul(grade).mul(silver));
         // normals mostly up (the meadow shades as a soft lawn), tipped out of the clump and with the bend
         const out2 = turnY(vec3(gb.x, 0, gb.y), cy, sy).mul(3.5);
         vN.assign(vec3(0, 1, 0).add(out2.mul(0.35)).add(along.mul(bend.mul(t))).normalize());
         vT.assign(t);
+      });
       });
       return out;
     })();
@@ -413,9 +466,9 @@ export function createGroundCover(tex: ValleyTextures, wind: WindUniforms, q: Wo
       const it = instance(rings, centre, 0xf10e), out = it.base.toVar();
       vSp.assign(float(0)); vN.assign(vec3(0, 1, 0));
       const { a, b } = biomes(it.xz);
-      const drift = smoothstep(0.35, 0.6, noise01(it.xz.div(25)));
+      const drift = smoothstep(0.35, 0.6, noise01(it.xz.div(25))), off = (xz: Node<'vec2'>) => { const p = paved(xz); return smoothstep(0.05, 0.3, min(min(min(p.tar, p.walk), p.gravel), p.wall)); };
       const dry = float(1).sub(smoothstep(-0.12, -0.04, waterLevel(it.xz).sub(it.y)));
-      const want = a.g.mul(drift).mul(dry).mul(density).mul(0.3).mul(float(1).sub(soilNode(b.a))).mul(float(1).sub(smoothstep(SNOW[0] - 24, SNOW[0] - 6, it.y)));
+      const want = a.g.mul(drift).mul(dry).mul(density).mul(0.3).mul(float(1).sub(soilNode(b.a))).mul(float(1).sub(smoothstep(SNOW[0] - 24, SNOW[0] - 6, it.y))).mul(old ? off(it.xz) : float(1));
       const size = clamp(want.sub(it.r(0)).div(0.12), 0, 1).mul(it.fade).toVar();
       // a drift is mostly one or two kinds: a slow noise picks the kind, the instance's own roll mixes the edges
       const kind = floor(clamp(noise01(it.xz.div(45).add(31.7)).sub(0.5).mul(10).add(2).add(it.r(1).sub(0.5).mul(1.4)), 0, 3.999)).toVar();
