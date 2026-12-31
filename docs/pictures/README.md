@@ -8,6 +8,13 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 30, 2026
 
+### More light in the woods
+
+![The same spot in the woods at noon, left before and right now. The ground, the ferns and the camp can be made out; nights stay as dark as they were.](2026-12-30/1602-woods-light.jpg)
+
+The same spot in the woods at noon, left before and right now. The ground, the ferns and the camp can be made out; nights stay as dark as they were.  
+*4:02 PM, step Step 10. File: `docs/pictures/2026-12-30/1602-woods-light.jpg`*
+
 ### The hunting rifle
 
 ![New this afternoon, made by our own code: walnut, blued steel, a bolt. It holds four rounds and hits as far as you can see. The first one lies in an abandoned camp.](2026-12-30/1557-hunting-rifle.jpg)

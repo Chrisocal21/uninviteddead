@@ -6,18 +6,22 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 30, 2026, 3:57 PM
+**Last update:** Dec 30, 2026, 4:03 PM
 
-- **Step:** 10
-- **Doing:** More light in the woods at noon, with before and after pictures
-- **Next:** A last look at the live site and the handoff notes. Everything is pushed by 4:45 PM
-- **The live game:** The hunting rifle
+- **Step:** 8 and 12
+- **Doing:** A last look at the live site in a clean browser: new game, prompts, cooking, truck, guns, companion
+- **Next:** A short speed check of the woods, then the handoff notes. Everything is pushed by 4:45 PM
+- **The live game:** More light in the woods by day
 - **Stuck or broken:** Nothing
 - **Waiting on Chris:** Nothing right now
 
 ## Newest pictures
 
 All of them, with captions: [docs/pictures](pictures/README.md).
+
+![The same spot in the woods at noon, left before and right now. The ground, the ferns and the camp can be made out; nights stay as dark as they were.](pictures/2026-12-30/1602-woods-light.jpg)
+
+*4:02 PM, step Step 10: The same spot in the woods at noon, left before and right now. The ground, the ferns and the camp can be made out; nights stay as dark as they were.*
 
 ![New this afternoon, made by our own code: walnut, blued steel, a bolt. It holds four rounds and hits as far as you can see. The first one lies in an abandoned camp.](pictures/2026-12-30/1557-hunting-rifle.jpg)
 
@@ -26,10 +30,6 @@ All of them, with captions: [docs/pictures](pictures/README.md).
 ![After each shot the right hand lets go of the stock and works the bolt: up, back, forward, down.](pictures/2026-12-30/1557-hunting-rifle-bolt.jpg)
 
 *3:57 PM, step 9: After each shot the right hand lets go of the stock and works the bolt: up, back, forward, down.*
-
-![Two deer on the bridge, 40 and 60 meters off, one round each. Nora is not pleased about the noise.](pictures/2026-12-30/1557-hunting-rifle-aim.jpg)
-
-*3:57 PM, step 9: Two deer on the bridge, 40 and 60 meters off, one round each. Nora is not pleased about the noise.*
 
 ## Today's steps
 
@@ -50,6 +50,7 @@ What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
 
 **Dec 30, 2026**
 
+- **4:03 PM** **More light in the woods by day** is live. Deep under the trees the ground, the ferns and the trunks can be made out at noon, about three quarters brighter on the ground. Open land, dawn, dusk and night are as they were, and it costs no speed. Step 11 (your companion hands you things) is left out today, because another chat is working in that part of the code until 5:00 PM.
 - **3:57 PM** The hunting rifle is live. Four rounds, a bolt your right hand works after each shot, sights that reach far, its own rounds and sounds. The first one lies with nine rounds in the chest of the abandoned camp south-east of town. Tried on deer at 40, 51 and 60 meters: one round each. All 1070 tests pass. Also measured: the small chip on Medium does 37 fps on Main Street and 19 in the deep woods, so Low is right for it. High on the small chip was left out, to have the time for the rifle.
 - **3:30 PM** Medium and High are measured on the strong chip. Medium is the best of both: 88 fps on Main Street and 62 in the deep woods. High: 62 and 33. The game measures this itself while you walk and steps down when High is too slow. The new steps 9 to 12 from Chris are in the plan, and the hunting rifle has begun.
 - **3:15 PM** The closing speed run on the small chip is done, seven stops, both ways of drawing. With everything new in it, the game is as fast or faster than this morning at every stop: 61 fps on average instead of 54, and the slow moments went from 24 to 30 fps. In the deep woods 51 instead of 43. In browsers without WebGPU 67 instead of 64. No errors.
