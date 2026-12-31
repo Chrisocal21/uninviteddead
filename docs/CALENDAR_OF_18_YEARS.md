@@ -43,4 +43,6 @@ For comparison, real towns: in Pripyat the lawns between the houses [turned into
    - Nobody says a word about it.
 7. Trees: Chris sees both versions before they go live, as always.
 
+What each material does over the years, and the time lapse we check it with: [TIME_LAPSE.md](TIME_LAPSE.md).
+
 **Order:** 4, 6 and the layers go in with what is being built anyway. 1 to 3 come right after the three lanes, with the tree tops from the laser scan, or the same trees get planted twice.

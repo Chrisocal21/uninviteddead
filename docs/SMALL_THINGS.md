@@ -16,7 +16,7 @@
 ## In front of the house
 
 1. **The pot and the tree** (Chris). The little tree on the porch steps went through the bottom of its pot and into the ground. The pot is split and still sits around the trunk like a collar. The tree is higher than the porch, and the porch roof gave way to it.
-2. **Rolled newspapers on the steps,** gray lumps, seven of them. So they were away for a week before it all began.
+2. **Rolled newspapers under the porch roof,** still in their plastic sleeves, seven of them. So they were away for a week before it all began. (In the rain, paper is gone within weeks: [TIME_LAPSE.md](TIME_LAPSE.md).)
 3. **The mailbox is stuffed,** and its little flag is still up: a letter nobody ever picked up
 4. **The lawn mower stopped in the middle of the lawn,** with a bush through it. You can still see where he had got to.
 5. **The gnome.** Only his hat looks out of the moss.
@@ -44,7 +44,7 @@
 21. **A shopping cart in a tree,** in the low streets ([the flood](REAL_VALLEY.md))
 22. **The barber pole,** and the chair in the window with the cape still over it
 23. **A shoe that hangs on the wire by its laces.** The wire is down now, and so are the shoes.
-24. **Posters for a ghost tour, "Saturdays in October".** Concrete really has one, every year. In a town full of the dead nobody has to add anything. Ours has a made-up name.
+24. **Posters behind a shop window for a ghost tour, "Saturdays in October".** Concrete really has one, every year. In a town full of the dead nobody has to add anything. Ours has a made-up name.
 
 ## You hear it first
 

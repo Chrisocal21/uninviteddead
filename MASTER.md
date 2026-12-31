@@ -48,6 +48,7 @@ When a file says "Part 6", this table tells you where that is.
 | | [NIGHT_CREATURES.md](docs/NIGHT_CREATURES.md) | What comes in the wild at night, later: the one that stands still, dead wolves, and who lives in which part of the map |
 | | [REAL_VALLEY.md](docs/REAL_VALLEY.md) | What was really measured in the valley and becomes part of the game: the river, the weather, the tree tops, the animals |
 | | [SAVES.md](docs/SAVES.md) | Several games, save points, a save file you can send to a friend, the cloud, and what changes with the .exe |
+| | [TIME_LAPSE.md](docs/TIME_LAPSE.md) | Eighteen years in front of one camera: what they do to every material, one house year by year, and a walk past 15 real things in town |
 | | [SMALL_THINGS.md](docs/SMALL_THINGS.md) | The pot with the tree and thirty more things you walk past, and what we may show of a real town and what not |
 | | [CALENDAR_OF_18_YEARS.md](docs/CALENDAR_OF_18_YEARS.md) | What happened when, from the first hours to today, looked up, and what is still to be seen of it. Every trace in the world gets its year from here |
 | | [WHAT_BREAKS.md](docs/WHAT_BREAKS.md) | How houses, roofs, roads and bridges really fail when nobody looks after them, and how that becomes part of the world. Also: official notices and door marks |
