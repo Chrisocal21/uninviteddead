@@ -21,13 +21,13 @@ export function paintMaterial(weather: Texture, lo = false): MeshStandardNodeMat
   const wide = texture(weather, at.div(2.9)) as unknown as Node<'vec4'>, close = texture(weather, at.yx.div(0.83)) as unknown as Node<'vec4'>, tiny = texture(weather, at.div(0.31)) as unknown as Node<'vec4'>;
   // the sun takes the gloss, then the color: worst on what faces up
   const worn = clamp(smoothstep(0.38, 0.72, wide.r.mul(0.55).add(close.r.mul(0.3)).add(up.mul(0.22))).mul(up.mul(0.55).add(0.35)), 0, 1).mul(painted) as unknown as F, gray = vec3(luminance(base.rgb));
-  let c = mix(base.rgb, mix(base.rgb, gray, 0.3).mul(0.82).add(0.075), worn) as unknown as V3; c = c.mul(wide.b.mul(0.14).add(0.9)) as unknown as V3;
+  let c = mix(base.rgb, mix(base.rgb, gray, 0.22).mul(0.86).add(0.045), worn.mul(0.85)) as unknown as V3; c = c.mul(wide.b.mul(0.14).add(0.9)) as unknown as V3;
   // rust: bubbles first, then whole patches, with a dark rim
   const eats = prone.mul(0.62).add(close.r.mul(0.42)).add(wide.r.mul(0.36)).add(tiny.r.mul(0.14)) as unknown as F, rust = smoothstep(0.86, 0.95, eats).mul(step01(prone)) as unknown as F, rim = smoothstep(0.8, 0.87, eats).mul(float(1).sub(rust)).mul(step01(prone)) as unknown as F, brown = mix(vec3(0.075, 0.026, 0.012), vec3(0.2, 0.078, 0.028), tiny.r.mul(0.6).add(close.b.mul(0.4)));
   c = mix(c, c.mul(vec3(0.55, 0.36, 0.24)), rim.mul(0.8)) as unknown as V3; c = mix(c, brown, rust) as unknown as V3;
   // streaks run down from it, dirt is thrown up from the road, dust lies on top, and moss sits in the wet corners
   const runs = smoothstep(0.55, 0.9, (texture(weather, vec2(at.x.div(0.9), at.y.div(5))) as unknown as Node<'vec4'>).g).mul(float(1).sub(up)).mul(painted), splash = smoothstep(0.62, 0.12, high.add(close.r.mul(0.35)).sub(0.12)).mul(float(1).sub(up)).mul(outside), dust = up.mul(wide.r.mul(0.5).add(close.g.mul(0.3)).add(0.08)), green = smoothstep(0.7, 0.86, wide.r.mul(0.5).add(close.r.mul(0.42)).add(up.mul(0.13))).mul(smoothstep(0.25, 0.8, normalWorldGeometry.y)).mul(outside);
-  c = mix(c, c.mul(vec3(0.6, 0.5, 0.4)), runs.mul(0.5)) as unknown as V3; c = mix(c, vec3(0.085, 0.07, 0.05), splash.mul(0.62)) as unknown as V3; c = mix(c, vec3(0.15, 0.135, 0.105), dust.mul(0.42)) as unknown as V3; c = mix(c, mix(vec3(0.03, 0.045, 0.012), vec3(0.08, 0.1, 0.03), tiny.r), green.mul(0.85)) as unknown as V3;
+  c = mix(c, c.mul(vec3(0.66, 0.56, 0.46)), runs.mul(0.24)) as unknown as V3; c = mix(c, vec3(0.085, 0.07, 0.05), splash.mul(0.62)) as unknown as V3; c = mix(c, vec3(0.15, 0.135, 0.105), dust.mul(0.42)) as unknown as V3; c = mix(c, mix(vec3(0.03, 0.045, 0.012), vec3(0.08, 0.1, 0.03), tiny.r), green.mul(0.85)) as unknown as V3;
   const dull = max(max(rust, green), max(splash.mul(0.8), dust.mul(0.75))) as unknown as F;
   m.colorNode = c; m.roughnessNode = clamp(mix(base.a.add(worn.mul(0.35)), 0.95, dull), 0.08, 1); m.metalnessNode = metal.mul(float(1).sub(dull)); return m;
 }
@@ -75,7 +75,7 @@ export function createCars(looks: ReadonlyMap<Item, Look>, groundAt: (x: number,
           const made_ = (from as Shape).what[k], [r, g, b, rough, metal, eats] = STUFF[made_], own = made_ === 'paint' ? color : null;
           h.col[a * 4] = byte(own ? own[0] : r); h.col[a * 4 + 1] = byte(own ? own[1] : g); h.col[a * 4 + 2] = byte(own ? own[2] : b); h.col[a * 4 + 3] = byte(rough);
           h.car[a * 4] = byte(metal); h.car[a * 4 + 1] = byte(eats * (from as Shape).rust[k] * age); h.car[a * 4 + 2] = own ? 255 : made_ === 'cloth' || made_ === 'dash' ? 128 : 0; h.car[a * 4 + 3] = byte(y / 2.55);
-          const over = Math.max(0, it.wide / 2 - Math.abs(z)), flat = ny > 0.6; h.uv[a * 2] = x + (flat ? 0 : Math.sign(x) * over) + luck; h.uv[a * 2 + 1] = y + (flat ? over : 0) + (z < 0 ? 5.3 : 0) + luck * 1.7; // round the corners in one go, so nothing smears over the nose
+          const over = Math.max(0, it.wide / 2 - Math.abs(z)), flat = ny > 0.6, end = Math.min(1, Math.max(0, (Math.abs(x) / (it.long / 2) - 0.6) / 0.3)); h.uv[a * 2] = x + (flat ? 0 : Math.sign(x) * over * end) + luck; h.uv[a * 2 + 1] = y + (flat ? over : 0) + ((from as Shape).twin[k] ? 5.3 : 0) + luck * 1.7; // round the corners in one go, so nothing smears over the nose
         }
         for (const k of from.idx) h.idx[h.m++] = base + k; if (h.m > start) runs[p].push([start, h.m]);
       }
