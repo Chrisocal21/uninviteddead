@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 09:00",
+  "updated": "2026-12-31 09:07",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -24,9 +24,9 @@
     ] }
   ],
   "years": [
-    { "year": 2027, "name": "Your first winter", "goal": "On October 25, 2027, the day the game starts on, you can live through a whole winter in Concrete.", "steps": [
+    { "year": 2027, "picture": "home-at-night", "name": "Your first winter", "goal": "Live through a whole winter in Concrete.", "steps": [
       { "name": "Ready for other people", "why": "What somebody new stumbles over shows what to fix first.", "items": [
-        { "name": "Your game is kept when you close it", "state": "next" },
+        { "name": "Your game is kept when you close it", "state": "now" },
         { "name": "A fuller Concrete: more houses, shops that show the panic, a fire station", "state": "next" },
         { "name": "The first trader", "state": "next" },
         { "name": "Sounds, rain and light, picked inside the game", "state": "now" },
@@ -60,7 +60,7 @@
         { "name": "Bears and cougars, and boxes that keep your food from them", "state": "later" }
       ] }
     ] },
-    { "year": 2028, "name": "Up the valley", "goal": "By the end of 2028 there are more towns, people to trade with, and you make what you cannot find.", "steps": [
+    { "year": 2028, "picture": "rockport-bridge", "name": "Up the valley", "goal": "More towns, more people, and you make what you cannot find.", "steps": [
       { "name": "Make it yourself", "why": "What is lying around runs out, so the garden and the workshop take over.", "items": [
         { "name": "Fuel for the truck, out of apples and corn", "state": "later" },
         { "name": "Ammo again, out of the brass you picked up", "state": "later" },
@@ -87,7 +87,7 @@
         { "name": "Up to four players", "state": "later" }
       ] }
     ] },
-    { "year": 2029, "name": "The whole valley", "goal": "By the end of 2029 the game is finished, from the mountains down the river.", "steps": [
+    { "year": 2029, "picture": "big-river", "name": "The whole valley", "goal": "The finished game, from the mountains down the river.", "steps": [
       { "name": "The rest of the map", "why": "The same river, both ways.", "items": [
         { "name": "Marblemount and the dams in the mountains", "state": "later" },
         { "name": "Down the river: Hamilton, Lyman and Sedro-Woolley", "state": "later" },
@@ -109,6 +109,23 @@
         { "name": "The full game is out", "state": "later" }
       ] }
     ] }
+  ],
+  "pictures": [
+    { "file": "main-street-company", "title": "Company on Main Street", "text": "They heard the first shot.", "day": "2026-12-30" },
+    { "file": "lamplight", "title": "A house of your own", "text": "Furniture you found, and lamps that burn oil.", "day": "2026-12-30" },
+    { "file": "nora", "title": "Nora", "text": "She watches your back, and she says what she thinks.", "day": "2026-12-30" },
+    { "file": "deer-pile", "title": "A good day of hunting", "text": "Three deer and a boar. A fifth does not fit.", "day": "2026-12-31" },
+    { "file": "home-at-night", "title": "Home, after dark", "text": "The door stands open. That is not a good idea.", "day": "2026-12-30" },
+    { "file": "night-five", "title": "Night five", "text": "They pull the boards off one by one.", "day": "2026-12-30" },
+    { "file": "rain", "title": "Rain on Main Street", "text": "A first try. It is not in the game yet.", "day": "2026-12-31" },
+    { "file": "hunting-rifle", "title": "The hunting rifle", "text": "Four rounds, and it hits as far as you can see.", "day": "2026-12-30" },
+    { "file": "two-players", "title": "Two people, one world", "text": "What Nora sees on the left, what Wes sees on the right.", "day": "2026-12-30" },
+    { "file": "berry-tea", "title": "Berry tea", "text": "Berries from the woods, water from the river.", "day": "2026-12-30" },
+    { "file": "doorway", "title": "Somebody left a door open", "text": "They always find the open way in.", "day": "2026-12-30" },
+    { "file": "wes", "title": "Wes takes a break", "text": "Light a fire, and he sits down beside it.", "day": "2026-12-30" },
+    { "file": "night-drive", "title": "Driving at night", "text": "Ten in the evening, with only the headlights.", "day": "2026-12-30" },
+    { "file": "phone", "title": "The phone", "text": "Map, notes, camera and weather work. There is no service.", "day": "2026-12-30" },
+    { "file": "bakery", "title": "The bakery", "text": "Go in and see what is left.", "day": "2026-12-30" }
   ],
   "stretches": [
     { "id": "living", "name": "Living from day to day", "part": "vanilla", "about": "Hunt and gather, find water and boil it, eat, sleep, and do it again tomorrow.", "percent": 75, "worked": "2026-12-30", "state": "next", "items": [
