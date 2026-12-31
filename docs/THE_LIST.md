@@ -6,6 +6,20 @@
 
 The map today has 249 buildings, each on the spot of a real one. More houses come with the bigger map by themselves. Counted here is only what gets its own look and its own reason to go there.
 
+## Five passes, for every building (Dec 31, 2026, 3:00 PM)
+
+**Chris:** "They're decent. They still need a lot of work. The church is still basic shapes. The cement thing is in the game, but it needs a little bit more detail work."
+
+A building is not finished after the first look. It goes through all five, in this order, with a picture after each one:
+
+1. **Shape:** the right size, the right roof, doors and windows where they really are
+2. **Edges:** frames, sills, gutters, trim, steps, the thickness of a wall. Nothing on a real house ends in a sharp line
+3. **Surface:** what it is made of, so that you see it from ten steps away: boards, seams, joints, nails, the marks of the mold in concrete
+4. **What people used:** a ladder, a lamp, a letter box, a handrail, a meter, a sign, a hook. **That is what shows how big it is**
+5. **The foot:** how it stands on the ground. Earth pushed up against it, a path that leads to the door, weeds in the corner, a shadow where it touches
+
+Rust, moss and holes come after that, through `age.ts`, together with all the others. **The test:** hold the picture next to a real one and name three things that are missing in ours. When you cannot find three any more, it is done.
+
 ## Schools
 
 - [ ] 1. The high school over the road, with the way in from below (first look 2:37 PM. Chris: "Oh wow, the school. I think I see the stairs."). **Too short, Chris, 2:51 PM, with Street View next to it:** "It looks a little short. The building could go up a little bit more. Not the underbridge part, that is fine. The actual physical school part." And: "It is pretty short if you actually physically look at it."
@@ -24,13 +38,21 @@ The map today has 249 buildings, each on the spot of a real one. More houses com
 ## Main Street and the town
 
 - [ ] 9. The cement silos (stand since 2:24 PM, second version 2:50 PM). Their height stays as it was measured. (For half an hour it said here that they are too short. That was a mistake of the chat: Chris meant the school.) The next picture from the highway, standing on the ground, with a car next to them, so that you see how big they are
+  - **Very good already:** the gallery with its railing, the hoist that sticks out on the left, the boarded windows, the words
+  - **What is missing, from the picture of 2:50 PM (seen by the chat):**
+    - The five cells hardly look round. Darker in the grooves between them, lighter in the middle of each
+    - The black runs look like cables hanging down. Many faint ones instead of five hard ones, wider, brown and green, and each begins where water really comes from: a post of the railing, a board, a crack
+    - No marks of how it was made: a fine ring every few feet, where one day's pour ended and the next began, and here and there the grain of the boards
+    - The foot stands on a dark plate that floats above the grass. Put it into the ground: gravel, broken concrete, weeds, and on the side of the town a loading ramp
+    - **Nothing on it is the size of a person.** A ladder in a cage all the way up, a steel door, pipes down the wall, a lamp above the door. Then you suddenly see how huge it is
+    - The words break off along straight lines. Paint comes off in flakes, most of all where the water runs
 - [ ] 10. The office of the cement plant, and the first power house beside it
 - [ ] 11. The park at the silos: skate bowl, playground, basketball
 - [ ] 12. The town hall with the sheriff
 - [ ] 13. The ball field, with the playground behind it
 - [ ] 14. The theater front
 - [x] 15. The fire hall (live since 2:32 PM), later with the two-cell jail and the lookout on the roof
-- [ ] 16. The first church, built of logs, with the banquet room
+- [ ] 16. The first church, built of logs, with the banquet room (**a church is being built since about 3:00 PM,** first pass: shape). What makes a church a church, even in the dark: the tower with the bell and a rope you can pull, steps up to a double door, tall narrow windows, colored glass in one of them, rows of benches, a board with numbers of songs, a small organ, the sign out front with letters somebody has moved. All of it our own
 - [ ] 17. The church on the hill, with the bell
 - [ ] 18. The church in the old lodge hall
 - [ ] 19. The old hospital on the other side of the river, a church today
