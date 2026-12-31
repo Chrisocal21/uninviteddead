@@ -27,7 +27,7 @@ describe('the address', () => {
   it('keeps the rest of the address', () => { expect(toRoom('?gl&tier=low', 'bot')).toBe('?gl=&tier=low&room=bot'); expect(toRoom('?room=bot', null)).toBe(''); });
 });
 describe('what comes in', () => {
-  it('is read back as it was sent', () => { const s = me({ whole: { move: 'warm', at: 2.5 } }), m = read(write(told('aaaa', 12.3456, s, false))) as Extract<Msg, { t: 'me' }>; expect(m).toMatchObject({ t: 'me', id: 'aaaa', at: 12.346, more: { whole: { move: 'warm', at: 2.5 } } }); expect(unpack(m.p)).toEqual({ ...me() }); expect(write(told('a'.repeat(36), 99999.123, s, true)).length).toBeLessThan(LONGEST); });
+  it('is read back as it was sent', () => { const s = me({ whole: { move: 'warm', at: 2.5 } }), m = read(write(told('aaaa', 12.3456, s, null))) as Extract<Msg, { t: 'me' }>; expect(m).toMatchObject({ t: 'me', id: 'aaaa', at: 12.346, more: { whole: { move: 'warm', at: 2.5 } } }); expect(unpack(m.p)).toEqual({ ...me() }); expect(write(told('a'.repeat(36), 99999.123, s, { car: 2, seat: 'beside' })).length).toBeLessThan(LONGEST); });
   it('is nothing if it is nonsense', () => { for (const bad of [undefined, 7, '', 'x', '[]', 'null', '{"t":"me"}', '{"t":"hi","id":"aaaa"}', '{"t":"bye","id":"<script>"}', JSON.stringify({ t: 'me', id: 'aaaa', at: 1, p: 'no' }), 'x'.repeat(5000)]) expect(read(bad), String(bad).slice(0, 30)).toBeNull(); });
   it('is kept within bounds', () => {
     const p = pack(me()); expect(packetOf(p)).toEqual(p); expect(packetOf(p.slice(0, 5))).toBeNull(); expect(packetOf([...p, 0, 0, 0, 0, 0, 0])).toBeNull(); expect(packetOf(p.map((v, i) => (i === 0 ? null : v)))).toBeNull(); expect(packetOf(p.map((v, i) => (i === 0 ? 'x' : v)))).toBeNull();

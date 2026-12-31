@@ -37,7 +37,7 @@ const ease = (v: number) => { const k = Math.min(1, Math.max(0, v)); return k * 
 
 /** These play through and stop. */
 /** In a car: how far they lean back (rad), how far apart their feet are, how far under their hips the floor is, and how far ahead their feet are (m). */
-const SEATED = { back: -0.5, feet: 0.13, floor: -0.175, reach: 0.74 };
+const SEATED = { back: -0.5, /** Hips to shoulders (m). */ spine: 0.45, feet: 0.13, floor: -0.175, reach: 0.74 };
 const ONCE = new Set<Clip>(['point', 'block', 'hit', 'pick', 'vault', 'look']);
 const BACK: Bone[] = ['Spine', 'Spine1', 'Spine2', 'Neck', 'Head'], ARM = { left: ['LeftArm', 'LeftForeArm', 'LeftHand'], right: ['RightArm', 'RightForeArm', 'RightHand'] } as Record<'left' | 'right', Bone[]>;
 
@@ -63,6 +63,13 @@ function grip(body: THREE.Object3D) {
       o.parent!.getWorldQuaternion(whole); o.quaternion.premultiply(whole).premultiply(new THREE.Quaternion().setFromAxisAngle(axis, bend)).premultiply(whole.invert()); o.updateWorldMatrix(false, true);
     }
   }
+}
+
+/** How a hand holds the steering wheel: its palm on the outside of the rim, the fingers round the far side of it, the thumb up along it. `side`: 1 left, -1 right. `turned`: how far round the hands went with it (radians, the way the rim turns). */
+const RIM = { round: 0.153, /** This far below the middle, and as far round as they go with it before they let it slide (radians). */ down: 0.2, most: 0.4, /** From the rim to the middle of the palm, and from there to the wrist (m). */ palm: 0.026, wrist: 0.085 };
+function holds(wheel: THREE.Object3D, side: 1 | -1, turned: number) {
+  const column = wheel.parent!, q = column.getWorldQuaternion(new THREE.Quaternion()), a = (side > 0 ? -RIM.down : Math.PI + RIM.down) + Math.max(-RIM.most, Math.min(RIM.most, turned)), way = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyQuaternion(q), out = way(Math.cos(a), Math.sin(a), 0), thumb = way(-Math.sin(a) * side, Math.cos(a) * side, 0);
+  const fingers = way(0, 0, 1).addScaledVector(out, -0.35).normalize(); return { fingers, thumb, wrist: wheel.getWorldPosition(new THREE.Vector3()).addScaledVector(out, RIM.round + RIM.palm).addScaledVector(fingers, -RIM.wrist) };
 }
 
 /** `file`: any of Chris's people with the Meshy bones. `tall`: how tall they stand (m). */
@@ -347,12 +354,27 @@ export class Figure {
     const left = dir(1, 0, 0), up = dir(0, 1, 0), tip = (k: Parameters<Rig['turn']>[0], axis: THREE.Vector3, angle: number) => { rig.fresh(k); rig.turn(k, q.setFromAxisAngle(axis, angle)); rig.fresh(k); };
     tip('Hips', left, SEATED.back); tip('Spine1', left, 0.09 + 0.015 * Math.sin(this.time * 1.6)); tip('Neck', left, 0.3);
     tip('Head', up, wheel ? 0.5 * wheel.turned : 0.5 * Math.sin(this.time * 0.31) * Math.sin(this.time * 0.13)); object.updateMatrixWorld(true);
+    if (wheel) for (let i = 0; i < 2; i++) { // whoever drives sits up as far as their arms need
+      const short = Math.max(...([['Left', 1], ['Right', -1]] as const).map(([S, k]) => { const s = rig.at(`${S}Arm`, new THREE.Vector3()), e = rig.at(`${S}ForeArm`, new THREE.Vector3()); return holds(wheel.at, k, wheel.at.rotation.z).wrist.distanceTo(s) - 0.95 * (s.distanceTo(e) + e.distanceTo(rig.at(`${S}Hand`, new THREE.Vector3()))); }));
+      if (short > 0) { const more = Math.min(0.3, short / SEATED.spine); tip('Hips', left, more); tip('Neck', left, -more * 0.6); object.updateMatrixWorld(true); }
+    }
     for (const [S, k] of [['Left', 1], ['Right', -1]] as const) {
       rig.reach(`${S}UpLeg`, `${S}Leg`, `${S}Foot`, at(k * SEATED.feet, SEATED.floor + 0.1, SEATED.reach), dir(k * 0.22, 1, 0.35)); rig.point(`${S}Foot`, `${S}ToeBase`, dir(k * 0.15, 0.1, 1));
-      const a = wheel ? Math.max(-0.7, Math.min(0.7, wheel.turned * 2)) : 0, hand = wheel ? wheel.at.getWorldPosition(new THREE.Vector3()).add(dir(k * Math.cos(a), k * -Math.sin(a) + 0.15, -0.12).multiplyScalar(0.165)).addScaledVector(dir(0, -0.2, -1), 0.07) : at(k * 0.13, 0.1, 0.3);
-      rig.reach(`${S}Arm`, `${S}ForeArm`, `${S}Hand`, hand, out.copy(dir(k * 0.8, -0.6, -0.5))); rig.point(`${S}Hand`, `${S}HandMiddle4`, wheel ? dir(-k * 0.35, 0.25, 1) : dir(-k * 0.1, -0.5, 1));
+      const held = wheel && holds(wheel.at, k, wheel.at.rotation.z);
+      rig.reach(`${S}Arm`, `${S}ForeArm`, `${S}Hand`, held ? held.wrist : at(k * 0.13, 0.1, 0.3), out.copy(dir(k * 0.8, -0.6, -0.5))); object.updateMatrixWorld(true);
+      if (held) this.clasp(S, held.fingers, held.thumb); else rig.point(`${S}Hand`, `${S}HandMiddle4`, dir(-k * 0.1, -0.5, 1));
+      for (const f of this.fingers[k > 0 ? 'left' : 'right']) f.o.quaternion.copy(held ? f.shut : f.loose);
     }
     object.updateMatrixWorld(true);
+  }
+
+  /** Turns a hand so its fingers and its thumb lie these ways. Half of the turn is in the forearm, as it is in an arm. */
+  private clasp(S: 'Left' | 'Right', fingers: THREE.Vector3, thumb: THREE.Vector3) {
+    const { rig, object } = this, [mid, first, last] = ['Middle1', 'Index1', 'Pinky1'].map((n) => object.getObjectByName(`mixamorig${S}Hand${n}`)); if (!mid || !first || !last) return rig.point(`${S}Hand`, `${S}HandMiddle4`, fingers);
+    const v = new THREE.Vector3(), w = new THREE.Vector3(), frame = (d: THREE.Vector3, up: THREE.Vector3) => { const z = d.clone().normalize(), y = up.clone().addScaledVector(z, -up.dot(z)).normalize(); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(y.clone().cross(z), y, z)); }, want = frame(fingers, thumb);
+    const off = () => want.clone().multiply(frame(mid.getWorldPosition(v).sub(rig.at(`${S}Hand`, w)).clone(), first.getWorldPosition(v).sub(last.getWorldPosition(w)).clone()).invert());
+    const turn = off(), along = rig.at(`${S}Hand`, new THREE.Vector3()).sub(rig.at(`${S}ForeArm`, w)).normalize(); let twist = 2 * Math.atan2(along.x * turn.x + along.y * turn.y + along.z * turn.z, turn.w); if (twist > Math.PI) twist -= 2 * Math.PI; if (twist < -Math.PI) twist += 2 * Math.PI;
+    rig.turn(`${S}ForeArm`, new THREE.Quaternion().setFromAxisAngle(along, twist * 0.5)); object.updateMatrixWorld(true); rig.turn(`${S}Hand`, off()); object.updateMatrixWorld(true);
   }
 
   /** Where the eyes are, and which way they face, for someone lying there. */
