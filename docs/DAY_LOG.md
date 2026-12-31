@@ -6,12 +6,12 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 30, 2026, 8:09 PM
+**Last update:** Dec 30, 2026, 8:51 PM
 
 - **Step:** Two players: the same dead for both
-- **Doing:** The same zombies for both players. Whoever opened the room thinks for them, and the other one sees the same ones.
-- **Next:** Doors and boards, then loot and the truck, one at a time.
-- **The live game:** Two people played together tonight over the live site. New: the dead carry something useful, your companion patches you up, bad wounds stay, the same trees for both, no exhaust sound.
+- **Doing:** What you take from the land and what you build, the same for both
+- **Next:** The truck for two, then patching each other up
+- **The live game:** Bad wounds, the same dead, doors, boards and drawers for two
 - **Stuck or broken:** Nothing. Still separate for two players: the zombies, boards, doors, loot and trucks.
 - **Waiting on Chris:** Nothing right now.
 
@@ -19,17 +19,17 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 All of them, with captions: [docs/pictures](pictures/README.md).
 
+![Both look through the same boarded window at the same three of the dead inside. They hunt either of you, and what one of you shoots is down for both.](pictures/2026-12-30/2046-same-dead.jpg)
+
+*8:46 PM, step Two players: Both look through the same boarded window at the same three of the dead inside. They hunt either of you, and what one of you shoots is down for both.*
+
+![Two copies of the game side by side. Nora stands outside a window with two boards on it, Wes inside. Whoever nails or breaks a board, the other one sees and hears it.](pictures/2026-12-30/2046-same-boards.jpg)
+
+*8:46 PM, step Two players: Two copies of the game side by side. Nora stands outside a window with two boards on it, Wes inside. Whoever nails or breaks a board, the other one sees and hears it.*
+
 ![Hurt to under half your health, it stays that way until somebody patches you up. With no medicine, two pieces of cloth will do.](pictures/2026-12-30/2008-wound-cloth.jpg)
 
 *8:08 PM, step Wounds: Hurt to under half your health, it stays that way until somebody patches you up. With no medicine, two pieces of cloth will do.*
-
-![The live site, two copies in one room, talking over the relay. Left: Nora sees Wes at the old bridge. Right: Wes sees Nora.](pictures/2026-12-30/1803-two-players-live.jpg)
-
-*6:03 PM, step Two players: The live site, two copies in one room, talking over the relay. Left: Nora sees Wes at the old bridge. Right: Wes sees Nora.*
-
-![Main Street, two copies of the game side by side on one computer. Left: Nora's screen, looking at Wes. Right: Wes's screen at the same moment, looking at Nora.](pictures/2026-12-30/1727-two-players.jpg)
-
-*5:27 PM, step Two players: Main Street, two copies of the game side by side on one computer. Left: Nora's screen, looking at Wes. Right: Wes's screen at the same moment, looking at Nora.*
 
 ## Today's steps
 
@@ -50,6 +50,7 @@ What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
 
 **Dec 30, 2026**
 
+- **8:51 PM** Two players share one town now: the same dead, the same doors, windows and boards, and the same drawers and pockets. One nails a board, the other sees and hears it. One shoots, both see it fall. A friend who comes in later finds the town as it is by then. Found and fixed on the way: a friend whose page was still loading would have missed doors and bodies. All 1,200 tests pass, and playing alone is as before (109 fps on Low).
 - **6:40 PM** Chris played with a second person over the live site, the first real game for two. Seeing each other works. Zombies and boards were still separate.
 - **7:41 PM** Every one of the dead has cloth and something that fits who they were. Your companion patches you up, or goes off to find something. The exhaust sound is gone. In a room both of you have the same trees and bushes.
 - **8:09 PM** Bad wounds stay: hurt to under half, your health no longer comes back by itself until somebody patches you up. Medicine, or two pieces of cloth. 1,170 tests pass.

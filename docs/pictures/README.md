@@ -8,6 +8,20 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 30, 2026
 
+### The same dead for both
+
+![Both look through the same boarded window at the same three of the dead inside. They hunt either of you, and what one of you shoots is down for both.](2026-12-30/2046-same-dead.jpg)
+
+Both look through the same boarded window at the same three of the dead inside. They hunt either of you, and what one of you shoots is down for both.  
+*8:46 PM, step Two players. File: `docs/pictures/2026-12-30/2046-same-dead.jpg`*
+
+### The same boards for both
+
+![Two copies of the game side by side. Nora stands outside a window with two boards on it, Wes inside. Whoever nails or breaks a board, the other one sees and hears it.](2026-12-30/2046-same-boards.jpg)
+
+Two copies of the game side by side. Nora stands outside a window with two boards on it, Wes inside. Whoever nails or breaks a board, the other one sees and hears it.  
+*8:46 PM, step Two players, Show off. File: `docs/pictures/2026-12-30/2046-same-boards.jpg`*
+
 ### A bad wound stays
 
 ![Hurt to under half your health, it stays that way until somebody patches you up. With no medicine, two pieces of cloth will do.](2026-12-30/2008-wound-cloth.jpg)
