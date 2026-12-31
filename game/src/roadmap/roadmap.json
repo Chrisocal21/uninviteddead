@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 10:51",
+  "updated": "2026-12-31 10:58",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -110,7 +110,7 @@
       ] },
       { "month": "2027-09", "picture": "rain", "name": "Rain and a calendar", "goal": "The weather gets switched on, and the year starts to count.", "blocks": [
         [
-          { "name": "Rain, fog and wet roads", "state": "now" },
+          { "name": "Rain, fog and wet roads", "state": "built" },
           { "name": "Every day has a date, and you start on October 25", "state": "later" },
           { "name": "Weather you can read: the sky, the geese, an old barometer", "state": "later" },
           { "name": "Rain barrels that fill up, and boards that rot faster", "state": "later" }
@@ -304,7 +304,7 @@
     ] },
     { "id": "seasons", "name": "Seasons, and your first winter", "part": "after", "about": "The year itself is the challenge. You start in the fall, and the first big goal is to get through the winter.", "percent": 3, "worked": "2026-12-31", "state": "later", "items": [
       { "name": "The plan: when the game starts, how long the days are, and when it snows", "state": "done", "when": "2026-12-31" },
-      { "name": "Rain and wet streets, a first version to try", "state": "now", "when": "2026-12-31" },
+      { "name": "Rain and wet streets, a first version to try", "state": "built", "when": "2026-12-31" },
       { "name": "A calendar, and a start on October 25", "state": "next" },
       { "name": "Cold, wet clothes and a drying rack", "state": "later" },
       { "name": "Stores you can see: a woodpile, racks, a root cellar", "state": "later" },
