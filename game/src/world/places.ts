@@ -1,7 +1,16 @@
-/** The places you can be in: each is a square of real land, 1600 m across, with its own streets. Roads lead from one to the next. Pure rules. */
+/** The places you can be in: each is a square of real land with its own streets. Roads lead from one to the next. Pure rules. */
 export type PlaceId = 'concrete' | 'rockport';
-/** Metres east and south of the middle of Concrete, on the big map. */
-export const TOWNS: Record<PlaceId, { name: string; x: number; z: number }> = { concrete: { name: 'Concrete', x: 0, z: 0 }, rockport: { name: 'Rockport', x: 11100, z: 5900 } };
+/**
+ * Metres east and south of the middle of Concrete, on the big map. `size`: how far across the land is that you can walk (m), an odd number of 64 m tiles.
+ * This is the one spot that says how big a place is: everything else asks here, or asks its land.
+ */
+export const TOWNS: Record<PlaceId, { name: string; x: number; z: number; size: number }> = { concrete: { name: 'Concrete', x: 0, z: 0, size: 1600 }, rockport: { name: 'Rockport', x: 11100, z: 5900, size: 1600 } };
+/** From the middle of a place to its edge (m). */
+export const halfOf = (p: PlaceId) => TOWNS[p].size / 2;
+/** As far out as anything can be in any of them (m): for what comes in from a save or from the other player where nobody says which place it is about. */
+export const FURTHEST = Math.max(...(Object.keys(TOWNS) as PlaceId[]).map(halfOf));
+/** From the middle to the edge of the land every place began with (m). What was laid out then, in one row of dice for all of it, keeps to that edge however far the land goes on: with a wider one every car, bush and branch in town would move. */
+export const BEGAN = 800;
 export const placeOf = (v: unknown): PlaceId => (typeof v === 'string' && Object.hasOwn(TOWNS, v) ? (v as PlaceId) : 'concrete');
 /** `x`, `z`: where the road leaves the land. `arrive`: where a truck coming in by it stands, in its own lane, and which way it faces. `km`: how far it is. */
 export type Gate = { to: PlaceId; x: number; z: number; arrive: { x: number; z: number; yaw: number }; km: number };

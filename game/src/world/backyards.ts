@@ -6,6 +6,7 @@ import { sdPolygon } from '../land/valley/geom';
 import type { Pt, Road } from '../land/valley/types';
 import { luck, town, type Years } from './age';
 import { corners, yawAlong, type Item } from './clutter';
+import { BEGAN } from './places';
 import { along, street, type Plot } from './plots';
 
 export type YardKind = 'line' | 'bike' | 'chair' | 'barrow' | 'hose' | 'grill';
@@ -37,7 +38,7 @@ export function yardsOf(o: Round): InYard[] {
         for (const k of sides) for (let j = 0; j < 14; j++) {
           const s = q.sides[k], u = s.L * ((luck(X, Z, `${kind} ${k}`) + j * 0.618) % 1), far = leans ? 0.42 : t.from + (t.to - t.from) * ((lot(`${kind} far`) + j * 0.29) % 1); if (s.L < 2.4 || (kind === 'line' && s.L < 4)) continue;
           const p = along(s, u, far), turn = leans || kind === 'hose' ? 0 : kind === 'line' ? (lot('line turn') - 0.5) * 0.16 : lot(`${kind} yaw`) * 6.28, yaw = yawAlong(s.ux, s.uz) + turn, long = t.long, wide = leans ? 0.6 : t.wide, all = spots(corners(p.x, p.z, yaw, long, wide));
-          if (all.some((e) => near.some((v) => sdPolygon(e, v.p) < (leans ? 0.08 : v === q && kind === 'hose' ? 0.1 : 0.45)) || street(e, o.roads).d < STREET || o.ways.some((w) => Math.abs(w.from.x - e.x) < 40 && Math.abs(w.from.z - e.z) < 40 && toWay(e, w) < WAY) || Math.max(Math.abs(e.x), Math.abs(e.z)) > 690)) continue;
+          if (all.some((e) => near.some((v) => sdPolygon(e, v.p) < (leans ? 0.08 : v === q && kind === 'hose' ? 0.1 : 0.45)) || street(e, o.roads).d < STREET || o.ways.some((w) => Math.abs(w.from.x - e.x) < 40 && Math.abs(w.from.z - e.z) < 40 && toWay(e, w) < WAY) || Math.max(Math.abs(e.x), Math.abs(e.z)) > BEGAN - 110)) continue;
           if (o.keep.some((v) => Math.hypot(v.x - p.x, v.z - p.z) < v.r + long / 2) || o.taken.some((v) => v.kind !== 'paper' && Math.hypot(v.x - p.x, v.z - p.z) < 8 && (all.some((e) => sdPolygon(e, v.points) < 0.5) || v.points.some((e) => sdPolygon(e, corners(p.x, p.z, yaw, long, wide)) < 0.5))) || out.some((v) => Math.hypot(v.x - p.x, v.z - p.z) < (v.long + long) / 2 + 0.8)) continue;
           return { x: p.x, z: p.z, yaw, long, wide };
         }

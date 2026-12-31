@@ -14,7 +14,6 @@ import { ACROSS, TILT, onMap } from './rules';
 import { dull } from './rows';
 import { snap } from './snap';
 
-const SIZE = 1600, HALF = SIZE / 2, CELLS = 400, PAINT = 2560;
 /** Pixels to a metre in the picture, and how wide each piece of it is (px). */
 const FINE = 1.6, PIECE = 1280;
 const NIGHT = '#141b1c';
@@ -32,7 +31,7 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
 /** The land seen from straight above, painted: ground and water first, then the roads and sidewalks. */
 function paint({ valley, layout }: Landscape): HTMLCanvasElement {
-  const n = 800, small = new OffscreenCanvas(n, n), s = small.getContext('2d')!, img = s.createImageData(n, n);
+  const SIZE = layout.size, HALF = SIZE / 2, PAINT = SIZE * FINE, n = SIZE / 2, small = new OffscreenCanvas(n, n), s = small.getContext('2d')!, img = s.createImageData(n, n);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const x = ((i + 0.5) / n) * SIZE - HALF, z = ((j + 0.5) / n) * SIZE - HALF, b = valley.biomeAt(x, z), wet = valley.waterDepthAt(x, z);
     let c = mix(mix(GRASS, TALL, clamp(valley.coverAt(x, z)) * 0.6), WOODS, clamp(b.forest * 1.1));
@@ -62,7 +61,7 @@ function paint({ valley, layout }: Landscape): HTMLCanvasElement {
 const surface = ({ valley }: Landscape, x: number, z: number) => { const h = valley.heightAt(x, z), level = valley.waterLevelAt(x, z); return level === level ? Math.max(h, level) : h; };
 
 function ground(o: Landscape): { mesh: Mesh; high: number; low: number } {
-  const n = CELLS + 1, pos = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2), idx = new Uint32Array(CELLS * CELLS * 6);
+  const SIZE = o.layout.size, HALF = SIZE / 2, CELLS = SIZE / 4, n = CELLS + 1, pos = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2), idx = new Uint32Array(CELLS * CELLS * 6);
   let k = 0, high = -Infinity, low = Infinity;
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const v = j * n + i, x = (i / CELLS) * SIZE - HALF, z = (j / CELLS) * SIZE - HALF, y = surface(o, x, z);
@@ -119,9 +118,9 @@ function built(town: Object3D): Mesh[] {
 
 export type Picture = { /** The small scene it was taken of, for the map you open, and how high its land is. */ model: Scene; ground(x: number, z: number): number; pieces: { image: ImageBitmap; u: number; v: number }[]; /** Metres to a side of each piece. */ side: number };
 async function photograph(o: Landscape, town: Object3D): Promise<Picture> {
-  const scene = new Scene(), { mesh, high, low } = ground(o), sun = new DirectionalLight('#ffe9cd', 3.5), side = PIECE / FINE;
-  sun.position.set(-800, 1000, 520); sun.castShadow = true;
-  Object.assign(sun.shadow.camera, { left: -1180, right: 1180, top: 1180, bottom: -1180, near: 50, far: 3200 });
+  const SIZE = o.layout.size, HALF = SIZE / 2, wide = SIZE * 0.7375, scene = new Scene(), { mesh, high, low } = ground(o), sun = new DirectionalLight('#ffe9cd', 3.5), side = PIECE / FINE;
+  sun.position.set(SIZE * -0.5, SIZE * 0.625, SIZE * 0.325); sun.castShadow = true;
+  Object.assign(sun.shadow.camera, { left: -wide, right: wide, top: wide, bottom: -wide, near: 50, far: SIZE * 2 });
   sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 1.2;
   sun.shadow.autoUpdate = false; sun.shadow.needsUpdate = true; // one shadow does for every piece
   scene.add(mesh, ...trees(o), ...built(town), sun, new HemisphereLight('#cfdbe6', '#5d5546', 1.7));

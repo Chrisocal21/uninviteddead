@@ -2,7 +2,7 @@
 import { buildAllPlants } from '../../plants/generator';
 import { scatterAll } from '../../plants/scatter';
 import { cacheKey } from '../key';
-import { DEFAULT_GRID, GENERATOR_VERSION, type Layout, type ValleyData } from '../types';
+import { GENERATOR_VERSION, gridOf, type Layout, type ValleyData } from '../types';
 import type { RealLand } from '../real';
 import { createValley } from '../valley';
 import { baseShape } from './shape';
@@ -21,7 +21,7 @@ export function generateValley(
   layout: Layout,
   opts: { grid?: number; real?: RealLand; onProgress?: (stage: GenStage, frac: number) => void } = {},
 ): ValleyData {
-  const grid = opts.grid ?? DEFAULT_GRID, say = opts.onProgress ?? (() => {});
+  const grid = opts.real?.g.grid ?? opts.grid ?? gridOf(layout.size), say = opts.onProgress ?? (() => {});
   const stage = <T>(s: GenStage, f: () => T): T => { say(s, 0); const r = f(); say(s, 1); return r; };
 
   const { real } = opts; // real land comes shaped, worn and watered already

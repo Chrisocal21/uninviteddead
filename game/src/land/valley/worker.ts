@@ -11,7 +11,7 @@ const scope = self as unknown as DedicatedWorkerGlobalScope;
 
 scope.onmessage = async ({ data: req }: MessageEvent<GenerateRequest>) => {
   try {
-    const real = req.layout.real && (await loadReal(req.layout.real.base, req.layout.real.river));
+    const real = req.layout.real && (await loadReal(req.layout.real.base, req.layout.real.river, req.layout.size));
     const data = generateValley(req.layout, {
       grid: req.grid, real,
       onProgress: (stage, frac) => scope.postMessage({ id: req.id, progress: { stage, frac } } satisfies GenerateResponse),

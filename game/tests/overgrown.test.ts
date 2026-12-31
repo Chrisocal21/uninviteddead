@@ -46,7 +46,7 @@ describe('what came up by itself', () => {
     expect(overgrownOf(plots, clean, 0)).toBeUndefined(); expect(sprungUp(plots, roads, walks, clutter.items, clean, [], 0)).toEqual([]);
   });
   it('comes after everything that grew there before, and moves nothing of it', () => {
-    const flat = { isWater: () => false, coverAt: () => 0, normalAt: () => ({ x: 0, y: 1, z: 0 }), biomeAt: () => ({ forest: 0.5, meadow: 0.5, rock: 0, shore: 0, beach: 0 }), moistureAt: () => 0.2, waterDepthAt: () => 0, heightAt: () => 3, firAt: () => 0.5 } as never;
+    const flat = { size: 1600, isWater: () => false, coverAt: () => 0, normalAt: () => ({ x: 0, y: 1, z: 0 }), biomeAt: () => ({ forest: 0.5, meadow: 0.5, rock: 0, shore: 0, beach: 0 }), moistureAt: () => 0.2, waterDepthAt: () => 0, heightAt: () => 3, firAt: () => 0.5 } as never;
     const { x, z } = sprung[0], tx = Math.floor((x + 800) / TILE_SIZE), tz = Math.floor((z + 800) / TILE_SIZE), before = scatterTile(flat, tx, tz, 5, { ...layout, planted: undefined }).plants, after = scatterTile(flat, tx, tz, 5, layout).plants, n = before.kind.length;
     expect(after.kind.length).toBeGreaterThan(n); expect([...after.kind.slice(0, n)]).toEqual([...before.kind]); expect(after.data.slice(0, n * INSTANCE_STRIDE)).toEqual(before.data);
     for (const k of after.kind.slice(n)) expect(['bramble', 'fern']).toContain(PLANT_KINDS[k]);

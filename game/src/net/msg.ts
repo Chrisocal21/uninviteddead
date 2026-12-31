@@ -17,6 +17,7 @@ import { pack, unpack, type Packet } from '../player/wire';
 import { BODIES_MOST, OWNERS, packStand, standOf, type Part, type Sight, type Stand } from '../zombie/share';
 import { OLDEST } from '../life/boards';
 import { DOOR, FULL } from '../world/ways';
+import { FURTHEST } from '../world/places';
 import type { Row, WayNow } from '../world/shared';
 
 /** Goes up when an older game could not make sense of this one. */
@@ -45,7 +46,7 @@ const num = (v: unknown, lo: number, hi: number): number | null => (typeof v ===
 const idOf = (v: unknown) => (typeof v === 'string' && /^[\w-]{4,40}$/.test(v) ? v : null);
 /** The lowest and highest of each number in a packet, in its order (`player/wire.ts`), and whether there may be nothing. */
 const BOUNDS: readonly [lo: number, hi: number, none?: true][] = [
-  [-800, 800], [-300, 3000], [-800, 800], [-1000, 1000], [-1.6, 1.6], [0, 40], [0, 1], [0, 1], [-1, 1], [0, 1, true], [0, 1, true], [0, 1, true],
+  [-FURTHEST, FURTHEST], [-300, 3000], [-FURTHEST, FURTHEST], [-1000, 1000], [-1.6, 1.6], [0, 40], [0, 1], [0, 1], [-1, 1], [0, 1, true], [0, 1, true], [0, 1, true],
   [0, HELD_IDS.length * 32 - 1], [0, 999], [0, 1e7], [0, USE_IDS.length - 0.001, true], [0, ITEM_IDS.length - 1, true], [0, 1023, true], [0, DEED_IDS.length - 0.001, true], [0, ITEM_IDS.length - 1, true],
 ];
 const WHOLE = new Set([12, 13, 14, 16, 17, 19]), LEAST = 17;
@@ -69,7 +70,7 @@ function aboutDead(m: Record<string, unknown>, id: string): Msg | null {
   }
   const w = whichOf(m); if (!w) return null;
   if (m.t === 'bite') { const at = num(m.at, 0, 1e9); return at === null ? null : { t: 'bite', id, at, ...w }; }
-  if (m.t === 'hit') { const n = num(m.n, 0, 1e6), by = row(m.by, 2, -800, 800); return n === null || !by ? null : { t: 'hit', id, ...w, n, by: [by[0], by[1]], b: row(m.b, 7, -3000, 3000), s: m.s === true, h: m.h === true, v: row(m.v, 4, -60, 60) }; }
+  if (m.t === 'hit') { const n = num(m.n, 0, 1e6), by = row(m.by, 2, -FURTHEST, FURTHEST); return n === null || !by ? null : { t: 'hit', id, ...w, n, by: [by[0], by[1]], b: row(m.b, 7, -3000, 3000), s: m.s === true, h: m.h === true, v: row(m.v, 4, -60, 60) }; }
   const at = row([m.x, m.y, m.z, m.yaw], 4, -3000, 3000), life = typeof m.life === 'string' && m.life in LIVES ? (m.life as Life) : null; if (!at || !life || !Array.isArray(m.has)) return null;
   return { t: 'lain', id, ...w, x: at[0], y: at[1], z: at[2], yaw: at[3], life, has: thingsOf(m.has) };
 }
@@ -89,7 +90,7 @@ export function read(raw: unknown): Msg | null {
   if (m.t === 'bye') return { t: 'bye', id };
   if (m.t === 'aid') { const aid = aidOf(m.aid); return aid && { t: 'aid', id, aid }; }
   if (m.t === 'me') { const at = num(m.at, 0, 1e9), p = packetOf(m.p); return at === null || !p ? null : { t: 'me', id, at, p, more: moreOf(m.more) }; }
-  if (m.t === 'beast') { const n = num(m.n, 0, 1e6), by = row(m.by, 2, -800, 800), { i } = m; return n === null || !by || typeof i !== 'number' || !Number.isInteger(i) || i < 0 || i >= BEASTS_MOST ? null : { t: 'beast', id, i, n, by: [by[0], by[1]], took: m.took === true }; }
+  if (m.t === 'beast') { const n = num(m.n, 0, 1e6), by = row(m.by, 2, -FURTHEST, FURTHEST), { i } = m; return n === null || !by || typeof i !== 'number' || !Number.isInteger(i) || i < 0 || i >= BEASTS_MOST ? null : { t: 'beast', id, i, n, by: [by[0], by[1]], took: m.took === true }; }
   if (m.t === 'dead' || m.t === 'bite' || m.t === 'hit' || m.t === 'lain') return aboutDead(m, id);
   if (m.t === 'way') return Array.isArray(m.w) ? { t: 'way', id, w: m.w.flatMap(wayOf) } : null;
   if (m.t === 'loot') return Array.isArray(m.l) ? { t: 'loot', id, l: m.l.flatMap((v: unknown): Left[] => (Array.isArray(v) && typeof v[0] === 'string' && PLACE.test(v[0]) && Array.isArray(v[1]) ? [{ key: v[0], has: thingsOf(v[1]) }] : [])) } : null;

@@ -1,5 +1,6 @@
 /** The portable generator: a propane tank on, a pull on the cord, light and a lot of noise. Pure rules, no drawing (`powerView.ts` draws it). There is one, in the volunteer fire station, and you can take it home. */
 import type { Pt } from '../land/valley/types';
+import { FURTHEST } from '../world/places';
 
 /** `left`: game hours it still runs. `held`: somebody carries it. `propane`: it runs on tanks alone. One from a save before Dec 31, 2026 has no such mark: it burned gas, still does, and takes a tank as well. */
 export type Generator = { x: number; y: number; z: number; yaw: number; left: number; on: boolean; held: boolean; propane?: true };
@@ -32,9 +33,9 @@ export function burn(g: Generator, hours: number): boolean {
 export const gauge = (g: Generator) => (g.left <= 0 ? 'It is empty' : `Enough for about ${Math.max(1, Math.round(g.left))} more hour${Math.round(g.left) > 1 ? 's' : ''}`);
 /** Its corners on the map. */
 export const round = (g: Pt & { yaw: number }, spare = 0): Pt[] => ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([a, b]) => { const u = a * (SIZE.long / 2 + spare), v = b * (SIZE.deep / 2 + spare); return { x: g.x + u * Math.cos(g.yaw) + v * Math.sin(g.yaw), z: g.z - u * Math.sin(g.yaw) + v * Math.cos(g.yaw) }; });
-/** Out of a save, or null if there is none in it. */
-export function generatorOf(v: unknown): Generator | null {
+/** Out of a save, or null if there is none in it. `half`: from the middle of its place to the edge (m). */
+export function generatorOf(v: unknown, half = FURTHEST): Generator | null {
   if (!v || typeof v !== 'object') return null; const g = v as Record<string, unknown>;
-  if (![g.x, g.y, g.z, g.yaw, g.left].every((n) => typeof n === 'number' && Number.isFinite(n)) || Math.abs(g.x as number) > 800 || Math.abs(g.z as number) > 800) return null;
+  if (![g.x, g.y, g.z, g.yaw, g.left].every((n) => typeof n === 'number' && Number.isFinite(n)) || Math.abs(g.x as number) > half || Math.abs(g.z as number) > half) return null;
   const left = Math.min(TANK, Math.max(0, g.left as number)); return { x: g.x as number, y: g.y as number, z: g.z as number, yaw: g.yaw as number, left, on: g.on === true && left > 0 && g.held !== true, held: g.held === true, ...(g.propane === true ? { propane: true as const } : {}) };
 }

@@ -11,7 +11,7 @@ import { SORTS, SORT_IDS, type Sort } from '../loot/sort';
 import type { Thumbs } from '../hud/thumbs';
 import { openAt } from './fog';
 import type { MapModel } from './model';
-import { ALL, AREAS, BUILT, glide, kept, over, slid, type View } from './region';
+import { ALL, AREAS, glide, kept, over, slid, type View } from './region';
 import { about } from './rules';
 
 export const make = <K extends keyof HTMLElementTagNameMap>(tag: K, into: HTMLElement, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; into.append(e); return e; };
@@ -27,7 +27,7 @@ const COLORS: Record<Mark['what'], string> = { bag: '#e8c64a', friend: '#f1ede4'
 export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapModel>, ends_: [number, number][], look: () => MapNow, spot: { name: string; x: number; z: number } = { name: 'Concrete', x: 0, z: 0 }) {
   // what the game calls the middle is somewhere else on the big map
   const ends = ends_.map(([x, z]): [number, number] => [x + spot.x, z + spot.z]), look_ = (): MapNow => { const n = look(); return { you: { ...n.you, x: n.you.x + spot.x, z: n.you.z + spot.z }, pad: n.pad, open: n.open, marks: n.marks.map((m) => ({ ...m, x: m.x + spot.x, z: m.z + spot.z })) }; };
-  const box = make('div', root, '', 'chart'), canvas = make('canvas', box), key = make('aside', root), g = canvas.getContext('2d')!, still = matchMedia('(prefers-reduced-motion: reduce)'), HALF = BUILT / 2;
+  const box = make('div', root, '', 'chart'), canvas = make('canvas', box), key = make('aside', root), g = canvas.getContext('2d')!, still = matchMedia('(prefers-reduced-motion: reduce)');
   let covered: Uint8Array | null = null, model: MapModel | null = null, asked = false, now: MapNow | null = null, w = 0, h = 0, dpr = 1, area = -1, at: View = { x: 0, z: 0, far: 2300, yaw: 0, pitch: 0.7 }, to = at, taken: [number, number, number, number][] = [], lying: typeof taken = [], em = 16;
   const place = (x: number, z: number, up = 0) => { const p = model!.spot(x, z, up); return p && { x: p.x * w, y: p.y * h }; };
   /** Words with a dark edge, unless something more important is written there already. */
@@ -50,7 +50,7 @@ export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapMod
   const over_ = () => {
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); if (!now || !model) return; g.textBaseline = 'middle'; g.lineJoin = 'round'; lying = panels(); taken = [...lying]; const { you, open } = now, close = at.far < 9000, shut = ends.filter(([x, z]) => openAt(open, x, z) > 0.4);
     // the land you can walk
-    for (const o of Object.values(TOWNS)) { const edge: [number, number][] = []; for (const [a, b, c, d] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) for (let i = 0; i < 12; i++) edge.push([o.x + (a + ((c - a) * i) / 12) * HALF, o.z + (b + ((d - b) * i) / 12) * HALF]);
+    for (const o of Object.values(TOWNS)) { const HALF = o.size / 2, edge: [number, number][] = []; for (const [a, b, c, d] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) for (let i = 0; i < 12; i++) edge.push([o.x + (a + ((c - a) * i) / 12) * HALF, o.z + (b + ((d - b) * i) / 12) * HALF]);
     line(edge.map(([x, z]) => place(x, z))); g.lineWidth = 2.5; g.strokeStyle = close ? '#f1ede480' : '#fff'; g.stroke(); }
     if (!close) {
       AREAS.forEach((a, i) => { const on = i === area; line(Array.from({ length: 56 }, (_, k) => place(a.x + Math.cos(k / 56 * Math.PI * 2) * a.r, a.z + Math.sin(k / 56 * Math.PI * 2) * a.r))); g.fillStyle = on ? '#e08a5c14' : '#0d141626'; g.fill(); g.setLineDash(on ? [] : [em * 0.5, em * 0.4]); g.lineWidth = on ? 3 : 1.75; g.strokeStyle = on ? '#f0a071' : a.later ? '#ece0c280' : '#ece0c2d0'; g.stroke(); g.setLineDash([]); });

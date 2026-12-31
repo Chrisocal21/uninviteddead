@@ -25,7 +25,7 @@ import { loadValley } from './valley/cache';
 import { placeShown } from './render/shown';
 import type { GenStage } from './valley/generate';
 import { VALLEY } from './valley/layout';
-import { DEFAULT_GRID, INSTANCE_STRIDE, TILE_SIZE, TRUNK_STRIDE, WORLD_SIZE, type Layout, type TileData, type ValleyData } from './valley/types';
+import { INSTANCE_STRIDE, TILE_SIZE, TRUNK_STRIDE, gridOf, tileStart, tilesOf, type Layout, type TileData, type ValleyData } from './valley/types';
 import { createValley, type Valley } from './valley/valley';
 import { createBackdrop } from './world/backdrop';
 import { loadSkyline } from './world/skyline';
@@ -90,11 +90,11 @@ export type LandscapeOptions = {
   same?: boolean;
   /** Draw with WebGL 2 even if the browser has WebGPU (default no). */
   older?: boolean;
-  /** The valley to make (default `VALLEY`). Its `size` must stay 1600 m. Copy `VALLEY` and change `seed` for different detail on the same shape. */
+  /** The valley to make (default `VALLEY`). Its `size` must be an odd number of 64 m tiles. Copy `VALLEY` and change `seed` for different detail on the same shape. */
   layout?: Layout;
   /** Ground somebody has built on since the land was made: no grass or small plants there. The land itself stays as it was. */
   bare?: Bare[];
-  /** Height samples along each side (default 2049). */
+  /** Height samples along each side (default: one every 0.78 m). */
   grid?: number;
   /** Called with 0 as each step of loading starts, and with 1 as a step of making the land ends. */
   onProgress?: (stage: LoadStage, frac: number) => void;
@@ -181,7 +181,7 @@ function trample(d: ValleyData, places: NonNullable<LandscapeOptions['bare']>): 
     } else if (!p.inside || p.inside(x, z)) if (p.gravel === false || [[IN, 0], [-IN, 0], [0, IN], [0, -IN]].every(([a, b]) => on(x + a, z + b))) cover[at] = 0; // the bare soil stops short of the gravel's edge, so no rim of it shows
   }
   const tiles = d.tiles.map((t) => {
-    const x = t.tx * TILE_SIZE - d.size / 2, z = t.tz * TILE_SIZE - d.size / 2, here = places.filter((p) => p.x0 < x + TILE_SIZE && p.x1 > x && p.z0 < z + TILE_SIZE && p.z1 > z);
+    const x = tileStart(d.size, t.tx), z = tileStart(d.size, t.tz), here = places.filter((p) => p.x0 < x + TILE_SIZE && p.x1 > x && p.z0 < z + TILE_SIZE && p.z1 > z);
     if (!here.length) return t;
     const data = t.plants.data.slice(), built = (x: number, z: number) => here.some((p) => x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1 && (!p.inside || p.inside(x, z)));
     for (let i = 0; i < data.length; i += INSTANCE_STRIDE) if (built(data[i], data[i + 2])) data[i + 1] -= 100;
@@ -194,8 +194,8 @@ function trample(d: ValleyData, places: NonNullable<LandscapeOptions['bare']>): 
 
 /** Build the landscape. Needs the textures from `public/assets` served at the site's base URL. One per page. */
 export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
-  const { canvas, tier = 'high', layout = VALLEY, grid = DEFAULT_GRID } = o, quality = worldOf(tier, o.same);
-  if (layout.size !== WORLD_SIZE) throw new Error(`createLandscape: layout.size must be ${WORLD_SIZE} (it is ${layout.size})`);
+  const { canvas, tier = 'high', layout = VALLEY, grid = gridOf(layout.size) } = o, quality = worldOf(tier, o.same);
+  if (tilesOf(layout.size) * TILE_SIZE !== layout.size || tilesOf(layout.size) % 2 === 0) throw new Error(`createLandscape: layout.size must be an odd number of ${TILE_SIZE} m tiles (it is ${layout.size})`);
   const say = o.onProgress ?? (() => {});
 
   const redRock = layout.real ? Promise.resolve(null) : loadSkyline(), hills = layout.real ? loadFar(layout.real.base) : Promise.resolve(null);
@@ -353,7 +353,7 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
     }
     tex.biomes.needsUpdate = true;
     for (const t of data.tiles) { // the bushes there go under, and come back up
-      const x = t.tx * TILE_SIZE - data.size / 2, z = t.tz * TILE_SIZE - data.size / 2, { data: d } = t.plants; if (p.x1 < x || p.x0 > x + TILE_SIZE || p.z1 < z || p.z0 > z + TILE_SIZE) continue;
+      const x = tileStart(data.size, t.tx), z = tileStart(data.size, t.tz), { data: d } = t.plants; if (p.x1 < x || p.x0 > x + TILE_SIZE || p.z1 < z || p.z0 > z + TILE_SIZE) continue;
       for (let i = 0; i < d.length; i += INSTANCE_STRIDE) if (d[i] > p.x0 && d[i] < p.x1 && d[i + 2] > p.z0 && d[i + 2] < p.z1 && d[i + 1] < -90 !== on && (!(p.bushes ?? p.inside) || (p.bushes ?? p.inside)!(d[i], d[i + 2]))) d[i + 1] += on ? -100 : 100;
     }
   };

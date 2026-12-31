@@ -9,6 +9,7 @@ import { BEAT, QUIET, ROOMY, Room, giveWay, type Heard } from '../src/net/room';
 import type { PlayerState } from '../src/player/state';
 import { pack, unpack } from '../src/player/wire';
 import type { Ground } from '../src/player/walker';
+import { FURTHEST } from '../src/world/places';
 
 const me = (more: Partial<PlayerState> = {}): PlayerState => ({ x: 1, y: 2, z: 3, yaw: 0.5, pitch: -0.2, speed: 4.4, grounded: true, running: false, crouched: 0, prone: 0, lean: 0, climbing: null, gun: 'pistol', ammo: 2, aiming: true, reload: null, bash: null, shots: 0, down: false, use: null, ...more });
 /** Rooms on one wire, and what each of them heard. */
@@ -32,7 +33,7 @@ describe('what comes in', () => {
   it('is nothing if it is nonsense', () => { for (const bad of [undefined, 7, '', 'x', '[]', 'null', '{"t":"me"}', '{"t":"hi","id":"aaaa"}', '{"t":"bye","id":"<script>"}', JSON.stringify({ t: 'me', id: 'aaaa', at: 1, p: 'no' }), 'x'.repeat(5000)]) expect(read(bad), String(bad).slice(0, 30)).toBeNull(); });
   it('is kept within bounds', () => {
     const p = pack(me()); expect(packetOf(p)).toEqual(p); expect(packetOf(p.slice(0, 5))).toBeNull(); expect(packetOf([...p, 0, 0, 0, 0, 0, 0])).toBeNull(); expect(packetOf(p.map((v, i) => (i === 0 ? null : v)))).toBeNull(); expect(packetOf(p.map((v, i) => (i === 0 ? 'x' : v)))).toBeNull();
-    const far = packetOf(p.map((v, i) => (i < 3 || i === 5 ? 1e9 : v)))!; expect(far.slice(0, 3)).toEqual([800, 3000, 800]); expect(far[5]).toBe(40); const odd = unpack(packetOf(p.map((v, i) => (i === 12 ? 1e9 : i === 15 || i === 16 ? 1e9 : v)))!); expect(odd.gun).toBeTruthy(); expect(odd.use?.what).toBeTruthy(); expect(odd.use?.item).toBeTruthy();
+    const far = packetOf(p.map((v, i) => (i < 3 || i === 5 ? 1e9 : v)))!; expect(far.slice(0, 3)).toEqual([FURTHEST, 3000, FURTHEST]); expect(far[5]).toBe(40); const odd = unpack(packetOf(p.map((v, i) => (i === 12 ? 1e9 : i === 15 || i === 16 ? 1e9 : v)))!); expect(odd.gun).toBeTruthy(); expect(odd.use?.what).toBeTruthy(); expect(odd.use?.item).toBeTruthy();
   });
 });
 describe('a room for two', () => {

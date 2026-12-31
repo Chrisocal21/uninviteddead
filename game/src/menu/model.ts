@@ -6,7 +6,7 @@ import { FAR_REACH, loadFar, unzip, unpackRows } from '../land/valley/real';
 import { FOG } from './fog';
 import { BUILT, REGION, tall, type Area, type View } from './region';
 
-const HALF = BUILT / 2, NEAR = REGION.near;
+const NEAR = REGION.near;
 /** Further away than this the town in small is not drawn (m). */
 const TOWN_SEEN = 24000;
 /** How little shows through where you have not been, 0 to 1. */
@@ -36,9 +36,9 @@ async function land(xs: number[], zs: number[], h: (x: number, z: number) => num
 /** Around all of it, so nobody has to work it out from every corner. */
 const AROUND = new Sphere(new Vector3(), 2e5);
 export type MapModel = { /** Get its shaders ready, a little at a time, before it is first drawn. */ warm(v: View): Promise<void>; /** The height of the land there, as drawn (m). */ heightAt(x: number, z: number): number; /** What is open and what is still dark (`fog.ts`). */ cover(open: Uint8Array): void; /** Draws it. */ render(v: View, picked: Area | null, w: number, h: number): void; /** Where a spot on the land is in the window, 0 to 1 across and down, or null behind you. */ spot(x: number, z: number, up?: number): { x: number; y: number } | null };
-/** `town`: the small scene the round map was photographed from, with its lights. `ground`: how high its land is. `mid`: where its middle is. */
-export async function createMapModel(renderer: WebGPURenderer, town: Scene, ground: (x: number, z: number) => number, mid = { x: 0, z: 0 }): Promise<MapModel> {
-  const rest = breather(), picture = async (f: string) => { const t = new Texture(await createImageBitmap(await (await fetch(REGION.base + f)).blob(), { colorSpaceConversion: 'none' })); t.needsUpdate = true; t.colorSpace = SRGBColorSpace; t.flipY = false; t.anisotropy = 8; return t; }, [nx, nz] = REGION.grid;
+/** `town`: the small scene the round map was photographed from, with its lights. `ground`: how high its land is. `mid`: where its middle is, and how far across it is. */
+export async function createMapModel(renderer: WebGPURenderer, town: Scene, ground: (x: number, z: number) => number, mid = { x: 0, z: 0, size: BUILT }): Promise<MapModel> {
+  const HALF = mid.size / 2, rest = breather(), picture = async (f: string) => { const t = new Texture(await createImageBitmap(await (await fetch(REGION.base + f)).blob(), { colorSpaceConversion: 'none' })); t.needsUpdate = true; t.colorSpace = SRGBColorSpace; t.flipY = false; t.anisotropy = 8; return t; }, [nx, nz] = REGION.grid;
   const [wideMap, nearMap, hills, rows] = await Promise.all([picture('region.webp'), picture('near.webp'), loadFar(REGION.base), unzip(`${REGION.base}region.dat`)]);
   const wide = reader(unpackRows(rows, nx, nz, 1, 0), nx, nz, REGION.west, REGION.east, REGION.north, REGION.south), fine = reader(hills.h, hills.grid, hills.grid, -FAR_REACH, FAR_REACH, -FAR_REACH, FAR_REACH);
   const { x: X, z: Z } = mid, from = (x: number, z: number) => Math.max(Math.abs(x - X), Math.abs(z - Z)), here = (x: number, z: number) => ground(inside(x - X), inside(z - Z));

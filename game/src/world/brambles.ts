@@ -6,6 +6,7 @@ import { atLeast, boxOf, sdPolygon, toSegment2, type Box } from '../land/valley/
 import type { Pt, Road, Walk } from '../land/valley/types';
 import { happened, luck, town, type Years } from './age';
 import type { Item } from './clutter';
+import { BEGAN } from './places';
 import type { Path } from './overgrown';
 import { along, street, type Plot, type Side } from './plots';
 
@@ -24,7 +25,7 @@ export function bramblesOf(plots: Plot[], roads: Road[], walks: Walk[], items: I
   const out: Bramble[] = [], boxed = <T>(o: T, p: Pt[]) => ({ o, p, box: boxOf(p) as Box }), houses = plots.map((q) => boxed(q, q.p)), things = items.filter((i) => i.kind !== 'paper' && i.kind !== 'fence' && i.kind !== 'pole').map((i) => boxed(i, i.points)), paths = walks.filter((w) => !w.solid).map((w) => boxed(w, w.points));
   if (!age_) return out;
   const ways: Path[] = [...backs, ...plots.map((q) => { const s = q.sides[q.front]; return { from: along(s, q.door, 0), to: along(s, q.door, 3.2) }; })], off = (p: Pt, a: Pt, b: Pt) => Math.sqrt(toSegment2(p.x, p.z, a, b));
-  const free = (p: Pt, size: number, own?: Plot) => Math.max(Math.abs(p.x), Math.abs(p.z)) < 780 && street(p, roads).d > CLEAR.road * size && ways.every((w) => Math.abs(w.from.x - p.x) > 12 || Math.abs(w.from.z - p.z) > 12 || off(p, w.from, w.to) > CLEAR.way * Math.min(1, 0.45 + 0.55 * size))
+  const free = (p: Pt, size: number, own?: Plot) => Math.max(Math.abs(p.x), Math.abs(p.z)) < BEGAN - 20 && street(p, roads).d > CLEAR.road * size && ways.every((w) => Math.abs(w.from.x - p.x) > 12 || Math.abs(w.from.z - p.z) > 12 || off(p, w.from, w.to) > CLEAR.way * Math.min(1, 0.45 + 0.55 * size))
     && houses.every((h) => h.o === own || atLeast(h.box, p.x, p.z) > size || sdPolygon(p, h.p) > 0.75 * size) && things.every((t) => atLeast(t.box, p.x, p.z) > CLEAR.thing * size || sdPolygon(p, t.p) > CLEAR.thing * size)
     && paths.every(({ o: w, box }) => { const m = w.half + CLEAR.path * size; return atLeast(box, p.x, p.z) > m || w.points.every((b, k) => !k || off(p, w.points[k - 1], b) > m); });
   const put = (p: Pt, turn: number, size: number, shape: Bramble['shape']) => out.push({ x: two(p.x), z: two(p.z), size: two(size), grows: 'bramble', turn: two(turn), shape });
