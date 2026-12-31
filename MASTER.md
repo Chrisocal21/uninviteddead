@@ -52,6 +52,7 @@ When a file says "Part 6", this table tells you where that is.
 | | [LIVABLE.md](docs/LIVABLE.md) | For later: how the game stays alive for years, with something new every week that two of us can keep up |
 | | [THE_LIST.md](docs/THE_LIST.md) | The 47 real places of Concrete, to tick off one by one |
 | | [TIME_LAPSE.md](docs/TIME_LAPSE.md) | Eighteen years in front of one camera: what they do to every material, one house year by year, and a walk past 15 real things in town |
+| | [RED_DEAD.md](docs/RED_DEAD.md) | Why the side stories and little things of Red Dead Redemption work, and what of it fits a world with hardly anybody in it |
 | | [SMALL_THINGS.md](docs/SMALL_THINGS.md) | The pot with the tree and thirty more things you walk past, and what we may show of a real town and what not |
 | | [CALENDAR_OF_18_YEARS.md](docs/CALENDAR_OF_18_YEARS.md) | What happened when, from the first hours to today, looked up, and what is still to be seen of it. Every trace in the world gets its year from here |
 | | [WHAT_BREAKS.md](docs/WHAT_BREAKS.md) | How houses, roofs, roads and bridges really fail when nobody looks after them, and how that becomes part of the world. Also: official notices and door marks |
