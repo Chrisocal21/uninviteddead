@@ -24,7 +24,7 @@ export function createCookPage(root: HTMLElement, thumbs: Thumbs, look: () => Co
       }
     }
     picture(right, r.makes, `big${knows ? '' : ' unknown'}`); make('h2', right, knows ? r.name : 'A recipe you do not know');
-    if (!knows) { make('p', right, 'People here wrote their recipes on cards. Look in kitchens: the cupboards and the fridge.'); return; }
+    if (!knows) { make('p', right, 'People here wrote their recipes on cards: look in kitchens, in the cupboards and the fridge. The diner, the tavern, the bakery and the bookstore each have a book lying on the counter.'); return; }
     make('p', right, r.about);
     make('h3', right, 'It does'); const does = make('ul', right, '', 'good'); make('li', does, `Gives back ${worth(r.makes)}`); if (r.buff) make('li', does, goodText(r));
     const { short } = gather(id, pack, many), list = (make('h3', right, many > 1 ? `It takes, for ${many}` : 'It takes'), make('ul', right));
