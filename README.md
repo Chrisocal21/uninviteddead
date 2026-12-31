@@ -2,6 +2,12 @@
 
 Newest first. Reload the page to see more. Nothing here is live yet.
 
+## High school, pass 1 of 5: shape, NOT finished. Above: 2:37 PM in the game. Below: the same spot now, only the shape, drawn outside the game. The floor over the road is about 2 feet taller, the windows with it, the opening is as it was, and the rock stands on both sides of the road
+
+Dec 31, 2026, 3:18 PM, The high school over the road
+
+![High school, pass 1 of 5: shape, NOT finished. Above: 2:37 PM in the game. Below: the same spot now, only the shape, drawn outside the game. The floor over the road is about 2 feet taller, the windows with it, the opening is as it was, and the rock stands on both sides of the road](2026-12-31-23-18-55-high-school-pass-1-of-5-shape-not-finish.jpg)
+
 ## Church on the hill, passes 1 and 2 of 5: shape and edges. Clean on the left, 18 years later on the right. New: boards and a pointed window on the lower tower, corner boards, gutters, and a bell behind the slats with its rope in the porch. A quick drawing, not the game yet. Unfinished: passes 3 to 5
 
 Dec 31, 2026, 3:17 PM, Real places, saved as unfinished
