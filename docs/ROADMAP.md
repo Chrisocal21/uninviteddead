@@ -1,5 +1,7 @@
 # Roadmap
 
+*For people: the page at [/roadmap](https://uninviteddead.vercel.app/roadmap), made from [roadmap.json](../game/src/roadmap/roadmap.json).*
+
 *The big picture, made from Part 4 of the plan. The tasks and tick boxes are in [PHASE_TRACKER.md](PHASE_TRACKER.md).*
 
 Do the phases in order. Build only the current one.

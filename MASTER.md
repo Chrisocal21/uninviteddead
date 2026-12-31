@@ -29,6 +29,8 @@ When a file says "Part 6", this table tells you where that is.
 | 3 | [RULES.md](docs/RULES.md) | The rules every AI tool follows |
 | 4 | [ROADMAP.md](docs/ROADMAP.md) | The phases at a glance |
 | 4 | [PHASE_TRACKER.md](docs/PHASE_TRACKER.md) | **Start here.** Then every task, tick boxes, handoff notes |
+| 4 | [TONIGHT.md](docs/TONIGHT.md) | **Newest.** What Chris decided on the night of Dec 30, and who does what |
+| 4 | [roadmap.json](game/src/roadmap/roadmap.json) | The list behind the page at `/roadmap`. Change it in the same push as the work |
 | 4 | [DAY_LOG.md](docs/DAY_LOG.md) | What Claude is doing right now, updated all day during a long run |
 | 4 | [pictures](docs/pictures/README.md) | Pictures from the game with captions, a folder for each day, for updates and for showing off |
 | 5 | [STYLE.md](docs/STYLE.md) | The look, and art prompts |

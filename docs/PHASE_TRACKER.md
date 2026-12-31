@@ -4,9 +4,11 @@
 
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
-**Updated:** Dec 30, 2026, 4:35 PM
+**Updated:** Dec 30, 2026, 11:45 PM
 
 ## Start here
+
+**Read [TONIGHT.md](TONIGHT.md) first (Dec 30, 2026, 11:45 PM).** It is newer than everything below: what the game is about now, who works on what, and what the laptop does next.
 
 *Where the work stopped on Dec 30, 2026. Whoever goes on, Chris or an AI tool, begins with this part.*
 

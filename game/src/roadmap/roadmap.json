@@ -1,0 +1,99 @@
+{
+  "updated": "2026-12-30 23:45",
+  "stretches": [
+    { "id": "living", "name": "Living from day to day", "about": "Hunt and gather, find water and boil it, eat, sleep, and do it again tomorrow.", "percent": 75, "worked": "2026-12-30", "state": "next", "items": [
+      { "name": "Hunger, thirst, wounds and getting sick", "state": "done", "when": "2026-12-30" },
+      { "name": "Fill bottles at the river and boil the water", "state": "done", "when": "2026-12-30" },
+      { "name": "Wild food: berries, mushrooms, nettles and cattails", "state": "done", "when": "2026-12-30" },
+      { "name": "A garden, and fertilizer to make it grow faster", "state": "done", "when": "2026-12-30" },
+      { "name": "Sleep, save, and wake up where your bed is", "state": "done", "when": "2026-12-30" },
+      { "name": "Deer, boar, rabbits and bears to live off", "state": "done", "when": "2026-12-30" },
+      { "name": "Fewer empty drawers when you play on Hard", "state": "next" },
+      { "name": "Menu keys that behave the way you expect", "state": "next" }
+    ] },
+    { "id": "cooking", "name": "Cooking DLC", "about": "Our name for it, not something you pay for. The work comes before the fire: cut, grind, crush and mix, and then watch it turn brown. The first part is meant to get it to about a quarter.", "percent": 5, "worked": "2026-12-30", "state": "now", "items": [
+      { "name": "Cooking on a campfire, a wood stove or a fire barrel", "state": "done", "when": "2026-12-30" },
+      { "name": "Venison patties, from the deer to the grate", "state": "now", "when": "2026-12-30" },
+      { "name": "Four places round the fire, like a stove", "state": "now", "when": "2026-12-30" },
+      { "name": "Food you can watch: raw, cooking, brown, burnt", "state": "now", "when": "2026-12-30" },
+      { "name": "Soups and stews that look like soup, and a pot that stays at your camp", "state": "now", "when": "2026-12-30" },
+      { "name": "Skewers, flatbread and a burger", "state": "now", "when": "2026-12-30" },
+      { "name": "Butchering: different cuts from each animal", "state": "next" },
+      { "name": "A drying rack and a smoker", "state": "later" },
+      { "name": "Kitchens in houses that work again", "state": "later" }
+    ] },
+    { "id": "tables", "name": "Tables and crafting", "about": "Some things you make in your hands. The better ones need a table, and a table needs parts you went out for.", "percent": 10, "worked": "2026-12-30", "state": "now", "items": [
+      { "name": "A plain wood table to cut up an animal on, or any flat surface", "state": "now", "when": "2026-12-30" },
+      { "name": "A crafting table with drawers", "state": "now", "when": "2026-12-30" },
+      { "name": "Part of what you make by hand moves to the table", "state": "now", "when": "2026-12-30" },
+      { "name": "A weapons bench in a gun store, where you put a weapon together", "state": "next" }
+    ] },
+    { "id": "hands", "name": "Hands, guns and the dead", "about": "How it feels to move, to hold something, to shoot, and how they fall.", "percent": 88, "worked": "2026-12-30", "state": "now", "items": [
+      { "name": "Pistol, sawed-off, pump shotgun and hunting rifle", "state": "done", "when": "2026-12-30" },
+      { "name": "26 weapon parts to find and put on", "state": "done", "when": "2026-12-30" },
+      { "name": "The dead hear you, see you and break in", "state": "done", "when": "2026-12-30" },
+      { "name": "The gun points where you look, and your hands are out of the way when you run", "state": "now", "when": "2026-12-30" },
+      { "name": "A better grip on knives and the hatchet, and more moves with a knife", "state": "now", "when": "2026-12-30" },
+      { "name": "The dead fall like people and not like dolls", "state": "now", "when": "2026-12-30" }
+    ] },
+    { "id": "concrete", "name": "Concrete, the town", "about": "Houses, shops, streets, woods and the river. Everything goes into this town first.", "percent": 84, "worked": "2026-12-30", "state": "next", "items": [
+      { "name": "Streets, shops and houses you can go into", "state": "done", "when": "2026-12-30" },
+      { "name": "What you find depends on the place", "state": "done", "when": "2026-12-30" },
+      { "name": "Clear glass in doors and windows", "state": "done", "when": "2026-12-30" },
+      { "name": "Eleven kinds of parked cars", "state": "done", "when": "2026-12-30" },
+      { "name": "More things in every room", "state": "next" },
+      { "name": "Traders, and a few people who live here", "state": "later" }
+    ] },
+    { "id": "together", "name": "Playing together", "about": "Two people in one world, each on their own computer. Later up to four.", "percent": 70, "worked": "2026-12-30", "state": "next", "items": [
+      { "name": "You see each other, over the internet, with a room code", "state": "done", "when": "2026-12-30" },
+      { "name": "The same dead, animals, doors, drawers, trees and fires for both", "state": "done", "when": "2026-12-30" },
+      { "name": "Help each other up", "state": "done", "when": "2026-12-30" },
+      { "name": "Whoever sits in a car is drawn standing next to it", "state": "next" },
+      { "name": "Stand in the bed of the truck while the other one drives", "state": "later" },
+      { "name": "Up to four players", "state": "later" }
+    ] },
+    { "id": "truck", "name": "The truck and other cars", "about": "One truck at first, and you have to earn it.", "percent": 72, "worked": "2026-12-30", "state": "next", "items": [
+      { "name": "Drive, haul, tow, refuel and break down", "state": "done", "when": "2026-12-30" },
+      { "name": "Get the truck off the lift: power first", "state": "next" },
+      { "name": "An old square two-seat pickup", "state": "next" },
+      { "name": "Curbs and hills that do not stop you", "state": "next" },
+      { "name": "One or two more cars you can drive", "state": "later" }
+    ] },
+    { "id": "takeover", "name": "Take over any place", "about": "A camp, a house, a warehouse: whatever you find can become yours.", "percent": 35, "worked": "2026-12-30", "state": "next", "items": [
+      { "name": "Board up a house and make it your home", "state": "done", "when": "2026-12-30" },
+      { "name": "Nights when a horde comes to it", "state": "done", "when": "2026-12-29" },
+      { "name": "Camps outside that become yours", "state": "next" },
+      { "name": "Warehouses and shops", "state": "later" },
+      { "name": "Power and running water", "state": "later" }
+    ] },
+    { "id": "companion", "name": "Your companion", "about": "Not a robot. Somebody who watches your back, finds things and says something when there is something to say.", "percent": 90, "worked": "2026-12-30", "state": "next", "items": [
+      { "name": "Keeps watch, warns you, fetches, mends and helps you up", "state": "done", "when": "2026-12-30" },
+      { "name": "A small menu when you look at them", "state": "done", "when": "2026-12-30" },
+      { "name": "Little habits on a quiet drive", "state": "next" },
+      { "name": "Hands you things with a real hand", "state": "later" }
+    ] },
+    { "id": "events", "name": "World events", "about": "Things that happen on the map whether you go there or not.", "percent": 5, "worked": "2026-12-30", "state": "later", "items": [
+      { "name": "The plan, and how they take turns", "state": "done", "when": "2026-12-30" },
+      { "name": "A supply drop", "state": "later" },
+      { "name": "Something big on the road", "state": "later" }
+    ] },
+    { "id": "sound", "name": "Real sounds", "about": "Today the game makes its own sounds. Recorded ones come later.", "percent": 15, "worked": "2026-12-30", "state": "later", "items": [
+      { "name": "The plan, and where the sounds come from", "state": "done", "when": "2026-12-30" },
+      { "name": "Footsteps, doors, guns and the woods, recorded", "state": "later" }
+    ] },
+    { "id": "hunting", "name": "Hunting DLC", "about": "Our name for it again. Animals are there and you can live off them. Doing it in depth comes later.", "percent": 0, "worked": null, "state": "later", "items": [
+      { "name": "Tracks, wind and different ways to hunt", "state": "later" }
+    ] },
+    { "id": "fishing", "name": "Fishing DLC", "about": "A simple rod works today. The deep version comes later.", "percent": 0, "worked": null, "state": "later", "items": [
+      { "name": "Bait, places and different fish", "state": "later" }
+    ] },
+    { "id": "building", "name": "Building your own base", "about": "It works, but it is not part of the game right now. First you live in what you find.", "percent": 60, "worked": "2026-12-30", "state": "parked", "items": [
+      { "name": "14 building pieces, 16 wall materials and 89 things to place", "state": "done", "when": "2026-12-30" },
+      { "name": "Locked away until the day-to-day life is right", "state": "now", "when": "2026-12-30" }
+    ] },
+    { "id": "rockport", "name": "Rockport, the second town", "about": "You can drive there. Nobody works on it until Concrete is right.", "percent": 25, "worked": "2026-12-30", "state": "parked", "items": [
+      { "name": "The road there, the streets and the first houses", "state": "done", "when": "2026-12-30" },
+      { "name": "Everything else", "state": "parked" }
+    ] }
+  ]
+}
