@@ -8,19 +8,47 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 31, 2026
 
+### The fire axe behind glass
+
+![In memory, 1978. On the left the case as you find it, on the right after you broke the glass. The dead hear it](2026-12-31/1057-fire-axe-in-memory.jpg)
+
+In memory, 1978. On the left the case as you find it, on the right after you broke the glass. The dead hear it  
+*10:57 AM, step 4, Show off. File: `docs/pictures/2026-12-31/1057-fire-axe-in-memory.jpg`*
+
+### The hand that picks things up
+
+![It comes open, turned the way it will hold, closes round the thing and brings it to you](2026-12-31/1057-a-real-grab.jpg)
+
+It comes open, turned the way it will hold, closes round the thing and brings it to you  
+*10:57 AM, step 7, Show off. File: `docs/pictures/2026-12-31/1057-a-real-grab.jpg`*
+
+### The fire station
+
+![Volunteer Fire Hall, on the street up from the bridge. A hall, a kitchen, a meeting room, and a generator that runs on propane](2026-12-31/1056-fire-station.jpg)
+
+Volunteer Fire Hall, on the street up from the bridge. A hall, a kitchen, a meeting room, and a generator that runs on propane  
+*10:56 AM, step 4, Show off. File: `docs/pictures/2026-12-31/1056-fire-station.jpg`*
+
+### A knife is a knife
+
+![Butchering a deer with a knife from the kitchen. This morning the game said you had no knife](2026-12-31/1047-kitchen-knife-cuts.jpg)
+
+Butchering a deer with a knife from the kitchen. This morning the game said you had no knife  
+*10:47 AM, step 7. File: `docs/pictures/2026-12-31/1047-kitchen-knife-cuts.jpg`*
+
+### Words that help
+
+![The bed now says what to do: board up two broken windows. And the line at the top says when it gets light](2026-12-31/1047-bed-says-what-to-do.jpg)
+
+The bed now says what to do: board up two broken windows. And the line at the top says when it gets light  
+*10:47 AM, step 7. File: `docs/pictures/2026-12-31/1047-bed-says-what-to-do.jpg`*
+
 ### The sawed-off has to be found
 
 ![Under the bar in the tavern, with two shells. Slot 2 stays empty until you find a gun for it](2026-12-31/1042-sawed-off-under-the-bar.jpg)
 
 Under the bar in the tavern, with two shells. Slot 2 stays empty until you find a gun for it  
 *10:42 AM, step 5, Show off. File: `docs/pictures/2026-12-31/1042-sawed-off-under-the-bar.jpg`*
-
-### The fire station
-
-![The glass is broken, and the axe is yours to take. The dead heard it](2026-12-31/1035-fire-axe-in-memory.jpg)
-
-The glass is broken, and the axe is yours to take. The dead heard it  
-*10:35 AM, step 4, Show off. File: `docs/pictures/2026-12-31/1035-fire-axe-in-memory.jpg`*
 
 ### Boards get weak
 

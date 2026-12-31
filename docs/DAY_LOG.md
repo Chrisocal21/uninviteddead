@@ -6,11 +6,11 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 31, 2026, 10:46 AM
+**Last update:** Dec 31, 2026, 10:57 AM
 
-- **Step:** 4 to 7
-- **Doing:** Lane 3 looks at its fixes from FOUND.md in the game. Lane 1: the hand that picks things up
-- **Next:** 11:15 AM: one last merge and check, then the short list
+- **Step:** 7, the last one for today
+- **Doing:** Two players sleeping, in two windows. And the last look: the older way of drawing, and the low setting
+- **Next:** 11:15 AM: last merge and check, then the short list
 - **The live game:** Nothing goes live today before he says yes
 - **Stuck or broken:** Nothing
 - **Waiting on Chris:** A yes or no, with pictures
@@ -19,17 +19,17 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 All of them, with captions: [docs/pictures](pictures/README.md).
 
-![Under the bar in the tavern, with two shells. Slot 2 stays empty until you find a gun for it](pictures/2026-12-31/1042-sawed-off-under-the-bar.jpg)
+![In memory, 1978. On the left the case as you find it, on the right after you broke the glass. The dead hear it](pictures/2026-12-31/1057-fire-axe-in-memory.jpg)
 
-*10:42 AM, step 5: Under the bar in the tavern, with two shells. Slot 2 stays empty until you find a gun for it*
+*10:57 AM, step 4: In memory, 1978. On the left the case as you find it, on the right after you broke the glass. The dead hear it*
 
-![The glass is broken, and the axe is yours to take. The dead heard it](pictures/2026-12-31/1035-fire-axe-in-memory.jpg)
+![It comes open, turned the way it will hold, closes round the thing and brings it to you](pictures/2026-12-31/1057-a-real-grab.jpg)
 
-*10:35 AM, step 4: The glass is broken, and the axe is yours to take. The dead heard it*
+*10:57 AM, step 7: It comes open, turned the way it will hold, closes round the thing and brings it to you*
 
-![The same window. On the left the boards are two weeks old, on the right a plank and three nails later](pictures/2026-12-31/1033-boards-get-weak.jpg)
+![Volunteer Fire Hall, on the street up from the bridge. A hall, a kitchen, a meeting room, and a generator that runs on propane](pictures/2026-12-31/1056-fire-station.jpg)
 
-*10:33 AM, step 6: The same window. On the left the boards are two weeks old, on the right a plank and three nails later*
+*10:56 AM, step 4: Volunteer Fire Hall, on the street up from the bridge. A hall, a kitchen, a meeting room, and a generator that runs on propane*
 
 ## Today's steps
 
@@ -41,7 +41,7 @@ All of them, with captions: [docs/pictures](pictures/README.md).
 | 4 | Concrete stops feeling empty | done, on the branch |
 | 5 | The sawed-off is found, not given | done, on the branch |
 | 6 | Boards get weak | done, on the branch |
-| 7 | Polish, worst first | waiting |
+| 7 | Polish, worst first | nearly done |
 | 8 | The first trader | not today, February |
 
 What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day/dec-31`, nothing on `main` yet.
@@ -50,6 +50,7 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 
 **Dec 31, 2026**
 
+- **10:57 AM** **What a new player trips over, first part:** the line at the bottom is two short lines now, the bed says what to do ("board up 2 broken windows"), the top line says "Dark in", a kitchen knife cuts a deer, you start with your face to the town, the campfire finds a level spot by itself. Built and tested, but not all seen in the game yet: two players going to sleep together. **The hand that picks things up** comes open, closes round the thing and brings it to you. The open field runs at 55 fps on the strong chip. All 1,609 tests, the types and the build pass
 - **10:46 AM** **The fire axe hangs behind glass**, in memory of a firefighter: a wooden case with a helmet on top and a brass plate, "In memory, 1978". You break the glass with a hit, the dead hear it, and the case stays open and empty after. **The sawed-off has to be found:** three shells lie in a drawer near the start, the gun lies under the bar in the tavern. Tried with a fresh save (found it) and an old one (kept its gun, and its old generator still runs on gas). All 1,581 tests, the types and the build pass
 - **10:33 AM** **Boards get weak.** The boards on your doors and windows turn gray after three days, are weak after a week and barely hold after two. One plank and three nails make all of them good again, and the hint says when it is time. An old save loads, and its boards count as new. The second player sees the same boards. All 1,564 tests, the types and the build pass
 - **10:29 AM** **From here on three lanes at once**, each in a copy of its own, one game open at a time. Lane 1: the fire station and the sawed-off. Lane 2: boards get weak, then the trader. Lane 3: the list in FOUND.md and the polish. Whatever is finished is merged here one by one, with every test, the types and the build after each. The fire station stands: a hall, a kitchen, a meeting room, a generator that runs on propane, and tanks on backyard grills
