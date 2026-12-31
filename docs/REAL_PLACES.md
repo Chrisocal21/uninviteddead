@@ -186,7 +186,7 @@ In the metres of our map, x to the east, z to the south, the middle of Concrete 
 | Ball field | Grass x -284 to -185, z 45 to 138, street on the south side |
 | Fire hall, the real one | The small light roof x 108 to 118, z 111 to 122, on the corner by the old bridge. Ours stands at (-11, 71) |
 | High school | Middle (-937, 892). Long house x -1009 to -890, z 881.4 to 902, the part over the road x -947 to -929. Ground around it at 79.0 m |
-| The road under it | Straight north and south at x -937, 7 m of asphalt, sidewalk on the east side. It climbs from 65.5 m (z 790) over 71.6 (z 881) to 77.6 (z 970). Bottom of the cut x -944.5 to -930.5, that has to stay free |
+| The road under it | Straight north and south at x -936 (corrected by the laser survey at 3:22 PM), 7 m of asphalt, sidewalk on the east side. It climbs from 65.5 m (z 790) over 71.6 (z 881) to 77.6 (z 970). Bottom of the cut x -944.5 to -930.5, that has to stay free |
 | Gym | x -909.6 to -858, z 892.5 to 944.5, round entrance hall north of it at (-878.5, 886) |
 | South wing with classrooms | x -906.7 to -819.5, z 948 to 973 |
 | Football field and track | Middle (-727, 903), long side north and south. Track x -765 to -689, z 815 to 991, grass x -756 to -696, z 822 to 981. Stand with a roof on the west side x -789 to -766, z 900 to 930 |
