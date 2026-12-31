@@ -26,15 +26,15 @@ Each one is small, seen from the street, and finished before the next one starts
 
 | Done | Quick win | Branch |
 |---|---|---|
-| [ ] | **1. Green takes over:** lawns knee high, grass and small bushes in the cracks of the road, on the sidewalks and along every wall | `wip/world-1` |
-| [ ] | **2. Blackberries** over fences and up one wall of every fourth house | `wip/world-1` |
+| [x] | **1. Green takes over:** lawns knee high, grass and small bushes in the cracks of the road, on the sidewalks and along every wall | `wip/world-1` |
+| [x] | **2. Blackberries** over fences and up one wall of every fourth house | `wip/world-1` |
 | [ ] | **3. Leaves, branches and mud** in doorways, gutters and corners, and washed across the road in two or three places | `wip/world-1` |
 | [ ] | **4. Broken windows:** about every third, today it is 6 in 100. Splinters under them. What looks open is open, for you, for the dead and for noise, and can be boarded up | `wip/world-2` |
 | [ ] | **5. Nothing hangs straight any more:** a few poles lean, wires lie across a street, signs hang by one corner, gutters by one end | `wip/world-2` |
 | [ ] | **6. The cars:** flat on their rims, rust through the doors, moss and leaves on top, a few hoods open. **Last in this lane:** the chat is still in `world/cars/` with the fire engine, so take it once `wip/fire-hall` is merged | `wip/world-2` |
 | [ ] | **7. Painted arrows** on walls and road, faded, all pointing to the school field, and **marks on the doors** of the houses that were searched back then | `wip/world-3` |
-| [ ] | **8. Notices** on poles and doors, gone gray and half torn off: where to go, what to bring. And handmade ones: "Have you seen him?", with a face too faded to make out. Painted the way the shop signs are (`tools/assets/signs.py`, `world/pictures.ts`) | `wip/world-3` |
-| [ ] | **9. The line of cars** out of town, bumper to bumper, some doors open, and **suitcases** along that road, first the big ones, further on the small ones. The truck still gets past | `wip/world-3` |
+| [x] | **8. Notices** on poles and doors, gone gray and half torn off: where to go, what to bring. And handmade ones: "Have you seen him?", with a face too faded to make out. Painted the way the shop signs are (`tools/assets/signs.py`, `world/pictures.ts`) | `wip/world-3` |
+| [x] | **9. The line of cars** out of town, bumper to bumper, some doors open, and **suitcases** along that road, first the big ones, further on the small ones. The truck still gets past | `wip/world-3` |
 | [ ] | **10. In the yards:** a washing line with rags on it, a bicycle in the grass, a garden chair on its side (`chair_garden` is in the repo). The grills are there already | `wip/world-3` |
 
 ### Then the big pieces
