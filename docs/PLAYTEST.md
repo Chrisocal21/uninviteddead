@@ -22,6 +22,8 @@
 
 ## 1. Shelves show what you can take
 
+**First of all, and before today's work goes live (Chris, 12:46 PM):** "Are you able to remove stuff from shelves if there isn't anything physically on those shelves?" So a shelf with nothing to take is drawn bare and says nothing. The outline comes after that.
+
 - **What is in a shelf really stands on it,** as the thing itself, the way the fridge does it already (`world/larder*.ts`). Take it, and it is gone from the shelf.
 - **An outline around it** when you are close (about 3 m) and look that way. Thin, warm and quiet, never through a wall. It gets stronger on the one thing you are looking straight at, with its name.
 - **Everything else is clearly nothing:** empty boxes torn open, crushed cans, bottles on their side, dust where something used to stand.
