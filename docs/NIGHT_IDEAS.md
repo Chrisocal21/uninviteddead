@@ -235,7 +235,7 @@ How it could work, suggested by Claude:
 ## Smoke you follow (Dec 31, 10:35 AM)
 
 - **Chris:** "seeing smoke coming from areas, and you go explore those areas and find like people. NPCs."
-- **Basket: 2028, "Other people".** It needs people who live somewhere, and those come then. **A small first piece in February:** the woman with the barge has a stove on board. When you see her smoke over the river, she is at the landing. So everybody learns early that smoke means somebody.
+- **Basket: 2028, "Other people".** It needs people who live somewhere, and those come then. **A small first piece in March:** the woman with the barge has a stove on board. When you see her smoke over the river, she is at the landing. So everybody learns early that smoke means somebody.
 - Suggested by Claude:
   - It is the same rule as for your own fire ([SEASONS.md](SEASONS.md)): smoke by day, a glow at night, and the dead see it, too. What gives them away gives you away.
   - You never know who it is. Somebody who trades, somebody who wants to be left alone, a camp they left an hour ago with the fire still warm, or a house that is burning.
@@ -283,6 +283,34 @@ How it could work, suggested by Claude:
 
 - Yes: you fix it up over time with parts out of other cars. A battery from one, a radiator from another. A roof rack, a winch, better tires, and a camper shell over the bed so you can sleep in it.
 - The rack, the bumper and the swap of parts are in already ([TRUCK_PARTS.md](TRUCK_PARTS.md)). New are the winch that works (for the snow), the tires and the camper shell.
+
+## The fire station has to look like one (Dec 31, 11:04 AM)
+
+- **Chris, after the first picture:** "The fire hall doesn't look like a fire station. Should probably look like one. We should probably put a fire truck in the fire station, potentially an ambulance, so we can use it as like a loot." And: places "have been already looted because it's been 18 years".
+- **He is right:** it is the front of a shop with two dark red walls. How it becomes one, suggested by Claude:
+  - The hall is taller than the office next to it, with two big doors that have rows of small windows and a number over each
+  - A tower for drying hoses, with an old siren on top. You see it from the end of the street, so you find the way by it.
+  - Big letters, a red lamp, a bell on a post, a flag pole, and faded yellow lines in front of the doors
+- **The engine is still in there.** One door stands half open, with the front of it looking out. Flat tires, dust, a cracked window. It never drives.
+- **The ambulance did not make it home.** The second place in the hall is empty. It stands across a road near town with its back doors open. So the empty place asks the question, and you find the answer.
+- **18 years of people came before you.** What everybody grabs is long gone, and you see that: lockers open, drawers on the floor. What is left is what nobody thought of, or what was too hard to get at:
+
+| | Long gone | Still there |
+|---|---|---|
+| Fire engine | Axes, lamps, radios, first aid, fuel | One locker that is bent shut (crowbar). A coat and boots that keep you dry and stop a bite. The ladder on the roof, for the upstairs windows. **And the tank: a lot of old water to boil.** |
+| Ambulance | Bandages, pills, everything with a label | Splints, a blanket, the stretcher. A small locked drawer, and its key is not in the ambulance. |
+
+- The siren is the church bell of the fire station: with power it howls, and all the dead in town go there. Later.
+- **Basket:** the look, the engine and the ambulance now, in January. The ladder comes with the upstairs, the coat with the cold.
+- No real town, no real name, no real maker on any of it.
+
+## Sleeping (Dec 31, 11:01 AM)
+
+- **Chris, about one of two players keeping watch:** "I don't know if when two people are playing, I don't think that's the way." So nobody has to sit awake.
+- **The rule instead:** "If players are trying to sleep, they can't go to sleep if there's zombies around. And if they are sleeping, they wake up if zombies appear around. Or if animals appear as well."
+- Yes (11:03 AM): only the animals that can hurt you count, a bear, a boar and later a cougar. A deer by the house lets you sleep. And you hear what woke you before you see it.
+- **Basket: January,** with the first-day fixes. It is a small piece.
+- **Today, checked in the code:** with the dead close by you cannot lie down ("You cannot rest with the dead so close"), and at night they can wake you, more often the more is open. **Animals do neither.** Since this morning two players go to bed together, and the night passes for both. **Then nothing wakes them at all,** whatever is outside (`pair || !startled()` in `main.ts`). That is the first thing to fix.
 
 ## Two players, two jobs (Dec 31, 9:25 AM)
 

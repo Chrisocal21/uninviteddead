@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 10:42",
+  "updated": "2026-12-31 11:13",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -16,8 +16,10 @@
       { "name": "Shops that show what people grabbed first", "state": "built" },
       { "name": "Deer that lie the way they fall", "state": "built" },
       { "name": "The fire station, with a generator on propane", "state": "built" },
-      { "name": "The sawed-off has to be found", "state": "now" },
-      { "name": "Boards get weak", "state": "built" }
+      { "name": "The sawed-off has to be found", "state": "built" },
+      { "name": "What trips up somebody new, fixed", "state": "now" },
+      { "name": "Boards get weak", "state": "built" },
+      { "name": "The real Concrete: the old bridge as a white arch, the silos, and Main Street", "state": "now" }
     ] },
     { "day": "2027-01-01", "name": "Friday", "about": "Two people, one world.", "items": [
       { "name": "What is on the fire and on the table is the same for both", "state": "now" },
@@ -34,33 +36,43 @@
           { "name": "Shops that show what people grabbed first", "state": "built" },
           { "name": "Deer that lie the way they fall", "state": "built" },
           { "name": "The fire station, with a fire axe behind glass and a generator on propane", "state": "built" },
+          { "name": "The fire station looks like one: a tower, big doors, a fire engine and an ambulance to search", "state": "now" },
           { "name": "Boards that get weak, and that you mend", "state": "built" },
           { "name": "The first part of cooking, and two people at one fire", "state": "built" },
           { "name": "A crafting table, and a table to cut up an animal on", "state": "built" },
           { "name": "Better hands, guns and knives", "state": "built" },
-          { "name": "The sawed-off has to be found", "state": "now" },
+          { "name": "The sawed-off has to be found", "state": "built" },
           { "name": "What goes wrong on the first day, fixed: sleeping with two, the kitchen knife and more", "state": "now" },
-          { "name": "More to make at the crafting table, and less in your bare hands", "state": "next" }
+          { "name": "No sleep with the dead or a bear around, and they wake you, too", "state": "next" },
+          { "name": "More to make at the crafting table, and less in your bare hands", "state": "now" }
         ],
         [
           { "name": "Real sounds, picked by ear: outside, footsteps, doors and guns", "state": "next" },
-          { "name": "A weapons bench in a gun store", "state": "next" },
+          { "name": "A weapons bench in the gun store, and a scope for the hunting rifle that is only made there", "state": "next" },
           { "name": "Any house, shop or camp can become yours", "state": "next" },
           { "name": "The dead fall like people", "state": "next" },
           { "name": "New things go in switched off, and get flipped on when they are ready", "state": "next" },
           { "name": "People who have never seen it play the first day", "state": "next" }
         ]
       ] },
-      { "month": "2027-02", "picture": "home-at-night", "name": "Make any place yours", "goal": "You find a place, clear it out, and live there.", "blocks": [
+      { "month": "2027-02", "picture": "main-street", "name": "The real Concrete", "goal": "Somebody who lives there would know where he is.", "blocks": [
+        [
+          { "name": "Landmarks from the real town: the cement silos, the arch bridge, a church, the sheriff, and the school over the road", "state": "now" },
+          { "name": "A ball field on Main Street, and the football field at the school", "state": "next" },
+          { "name": "Real highways, rivers and signs, so you find your way by them", "state": "next" },
+          { "name": "A town where people held out for years: the first five houses", "state": "later" }
+        ]
+      ] },
+      { "month": "2027-03", "picture": "home-at-night", "name": "Make any place yours", "goal": "You find a place, clear it out, and live there.", "blocks": [
         [
           { "name": "Camps outside that become yours", "state": "later" },
           { "name": "Warehouses and shops you can take over", "state": "later" },
-          { "name": "A town where people held out for years: the first five houses", "state": "later" },
+          { "name": "Special benches around town: the saw shop, the auto shop, the bakery and the clinic", "state": "later" },
           { "name": "Get the truck off the lift: power first", "state": "later" },
           { "name": "The first trader, with a barge on the river", "state": "later" }
         ]
       ] },
-      { "month": "2027-03", "picture": "side-street", "name": "A free demo", "goal": "Concrete, the first five days, free for everybody.", "blocks": [
+      { "month": "2027-04", "picture": "side-street", "name": "A free demo", "goal": "Concrete, the first five days, free for everybody.", "blocks": [
         [
           { "name": "The free demo", "state": "later" },
           { "name": "A button to tell us what went wrong", "state": "later" },
@@ -69,16 +81,11 @@
           { "name": "Fewer empty drawers when you play on Hard", "state": "later" }
         ]
       ] },
-      { "month": "2027-04", "picture": "gravel-road", "name": "Roads you open", "goal": "You open up the land around Concrete, one road at a time.", "blocks": [
+      { "month": "2027-05", "picture": "gravel-road", "name": "Roads and wheels", "goal": "You open up the land around Concrete, one road at a time.", "blocks": [
         [
           { "name": "Fallen trees, wrecks and sinkholes on the roads, and you clear the way", "state": "later" },
           { "name": "A radio tower on the hill: climb it, and see where to go next", "state": "later" },
           { "name": "Reasons to go back: a key that fits a door you remember", "state": "later" },
-          { "name": "A sprained ankle or a cut hand that slows you for days", "state": "later" }
-        ]
-      ] },
-      { "month": "2027-05", "picture": "highway", "name": "On wheels", "goal": "A way to get around when gas is short.", "blocks": [
-        [
           { "name": "Bikes: quiet, no gas, and they fit on the truck", "state": "later" },
           { "name": "A junkyard where you pull the part your truck needs", "state": "later" },
           { "name": "An old square two-seat pickup", "state": "later" }
@@ -103,12 +110,13 @@
         [
           { "name": "A stray dog that warns you", "state": "later" },
           { "name": "Smoke and noise that give you away", "state": "later" },
-          { "name": "Bears and cougars, and boxes that keep your food from them", "state": "later" }
+          { "name": "Bears and cougars, and boxes that keep your food from them", "state": "later" },
+          { "name": "A sprained ankle or a cut hand that slows you for days", "state": "later" }
         ]
       ] },
       { "month": "2027-09", "picture": "rain", "name": "Rain and a calendar", "goal": "The weather gets switched on, and the year starts to count.", "blocks": [
         [
-          { "name": "Rain, fog and wet roads", "state": "now" },
+          { "name": "Rain, fog and wet roads", "state": "built" },
           { "name": "Every day has a date, and you start on October 25", "state": "later" },
           { "name": "Weather you can read: the sky, the geese, an old barometer", "state": "later" },
           { "name": "Rain barrels that fill up, and boards that rot faster", "state": "later" }
@@ -142,6 +150,7 @@
     { "year": 2028, "picture": "rockport-bridge", "name": "Up the valley", "goal": "More towns, more people, and you make what you cannot find.", "steps": [
       { "name": "The next towns", "why": "What works in Concrete goes out to the other places.", "items": [
         { "name": "Rockport, finished, with everything that works in Concrete", "state": "later" },
+        { "name": "Every town has its real landmarks, like the last river ferry at Rockport", "state": "later" },
         { "name": "Every town has something you get hardly anywhere else: honey, hops, yew wood for the best bow", "state": "later" },
         { "name": "A hard town that you take over", "state": "later" },
         { "name": "The wind carries your smell, to deer and to the dead", "state": "later" },
@@ -302,7 +311,7 @@
     ] },
     { "id": "seasons", "name": "Seasons, and your first winter", "part": "after", "about": "The year itself is the challenge. You start in the fall, and the first big goal is to get through the winter.", "percent": 3, "worked": "2026-12-31", "state": "later", "items": [
       { "name": "The plan: when the game starts, how long the days are, and when it snows", "state": "done", "when": "2026-12-31" },
-      { "name": "Rain and wet streets, a first version to try", "state": "now", "when": "2026-12-31" },
+      { "name": "Rain and wet streets, a first version to try", "state": "built", "when": "2026-12-31" },
       { "name": "A calendar, and a start on October 25", "state": "next" },
       { "name": "Cold, wet clothes and a drying rack", "state": "later" },
       { "name": "Stores you can see: a woodpile, racks, a root cellar", "state": "later" },

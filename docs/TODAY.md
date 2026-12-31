@@ -15,6 +15,27 @@
 > - **Leave `game/src/roadmap/` alone until then.** The page goes by months now, and the chat ticks the boxes. When it is in the way of a merge, take the version of `day/dec-31`.
 > - **Do not push to `main`.** Vercel is full for now (100 in 24 hours), see [RULES.md](RULES.md).
 
+## This afternoon: the real Concrete (Chris, 11:12 AM)
+
+**He drives home at 11:30 and turns the laptop on again there.** "The first thing we should do, I know this is cutting into everything else, but I think we need one agent working on that stuff, the landmarks, the making the game feel real life." And: "If we need multiple agents to do that, that's 100% fine."
+
+**What it is for:** like Grand Theft Auto 5. You play here for years, then you go there, and you recognize everything. Read [REAL_PLACES.md](REAL_PLACES.md) first: the rule, the list, and the test.
+
+**For the Claude on the laptop:** pull `day/dec-31`. Three agents at once, as this morning, each in its own copy and on its own branch, and you merge. **First of all, look:** for each landmark find two or three real pictures with a license we may use (Wikimedia Commons, opened on the file's own page), look at them, and write down shape, size, color and what stands around it. Only then build. The exact spot comes from the outlines on the map.
+
+| Branch | What | Mostly in |
+|---|---|---|
+| `wip/real-1` | **The cement silos** by the highway, and the ruins of the plant. You see them from half the town. Faded letters on them, made up: no real words | new files in `world/` |
+| `wip/real-2` | **Main Street like the real one.** The real photo is in the repo (`docs/pictures/places/main-street-real.jpg`): lamps with a white globe on dark green posts, small round trees in the walk, wide crossings, red curbs at the corners, plain plastered fronts next to wooden ones, glass bricks. Then **road signs**: the highway number, miles to the next towns, mile markers. Real names for highways, rivers, lakes and mountains, all else made up | `world/clutter.ts`, `world/fronts.ts` (the style `firehall` belongs to the chat), new files for signs |
+| `wip/real-3` | **The school over the road, and the two ball fields:** the old one on Main Street, and the football field with its track and stands. First the shapes, so you know where you are. The evacuation camp on the football field comes after that | `world/concrete.ts`, new files |
+| The chat | **The old bridge as the white arch** (`wip/arch-bridge`), the fire hall with its engine (`wip/fire-hall`), crafting, sleeping. Leave these alone | `world/bridge.ts`, `world/station.ts`, `world/cars/`, `camp/craft.ts`, `life/` |
+
+- Everything in code, or out of what is in the repo. No paid art, nothing downloaded into the game without its license.
+- It has to run as fast as before: count triangles and draw calls, measure on this laptop before and after, and write both numbers down.
+- Nothing may block the truck, the dead, a door or an old save.
+- For each finished one: our picture from the same spot as the real one, side by side in [REAL_PLACES.md](REAL_PLACES.md). Be hard on it: would somebody who lives there know where he is?
+- Still true: nothing on `main` (Vercel, and his yes), one game open at a time, `game/src/roadmap/` belongs to the chat, a picture and a line in the log for every piece.
+
 ## The rules for today
 
 - **Nothing goes on `main` before he has said yes.** All work goes on one branch, `day/dec-31`. Push it often: a branch does not go live and does not use up his Vercel storage.

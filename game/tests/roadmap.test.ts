@@ -2,7 +2,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import data from '../src/roadmap/roadmap.json';
-import { allOf, clockText, coming, dayText, faults, halfText, monthNow, monthText, ticked, wholeWay, type Roadmap } from '../src/roadmap/rules';
+import { allOf, clockText, coming, dayText, faults, halfText, monthNow, monthText, newest, ticked, wholeWay, type Roadmap } from '../src/roadmap/rules';
 
 const road = data as Roadmap;
 describe('the road ahead', () => {
@@ -18,5 +18,6 @@ describe('the road ahead', () => {
   it('notices a month in the wrong place, and the same thing in two months', () => { const [a] = road.years, [jan, feb, ...rest] = a.months!; expect(faults({ ...road, years: [{ ...a, months: [feb, jan, ...rest] }] }).length).toBe(2); expect(faults({ ...road, years: [{ ...a, months: [jan, { ...feb, blocks: [jan.blocks[0]] }, ...rest] }] }).length).toBe(1); });
   it('opens on the month it is, and names the halves of it', () => { const m = road.years[0].months!; expect(monthNow(m, '2026-12-31')).toBe(0); expect(monthNow(m, '2027-03-09')).toBe(2); expect(monthNow(m, '2028-02-01')).toBe(11); expect([halfText('2027-01', 0, 2), halfText('2027-01', 1, 2), halfText('2027-02', 1, 2), halfText('2027-02', 0, 1)]).toEqual(['January 1 to 15', 'January 16 to 31', 'February 16 to 28', '']); });
   it('writes a day and a time the way people read them', () => { expect(dayText('2026-12-30')).toBe('Dec 30, 2026'); expect(clockText('2026-12-30 23:05')).toBe('11:05 PM'); expect(clockText('2027-01-01 00:07')).toBe('12:07 AM'); });
+  it('takes a newer list from outside only when it is sound', () => { const later = { ...road, updated: '2999-01-01 00:00', pictures: [] }; expect(newest(road, later).updated).toBe('2999-01-01 00:00'); expect(newest(road, later).pictures).toBe(road.pictures); for (const bad of [null, 'no', {}, { ...later, updated: '2020-01-01 00:00' }, { ...later, years: [road.years[0], road.years[2]] }, { ...later, years: [{ ...road.years[0], picture: 'not-here' }, ...road.years.slice(1)] }]) expect(newest(road, bad)).toBe(road); });
   it('notices a slip', () => { const s = road.stretches[0]; expect(faults({ updated: 'today', plan: [], years: [], pictures: [], stretches: [{ ...s, percent: 120, worked: 'yesterday' }, s] }).length).toBeGreaterThan(2); });
 });
