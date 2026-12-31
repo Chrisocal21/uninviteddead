@@ -91,7 +91,7 @@ The pattern Chris likes, in his words: "Oh, I have to go do this to get that to 
 ## The first winter is the goal (Dec 31, 8:37 AM)
 
 - **Chris:** getting ready for the first winter is what the first stretch of the game is about
-- **To settle: when is winter?** The game starts on June 21 and a day takes 24 real minutes. At that pace the first snow in the middle of November is about 60 hours of play away, and hardly anybody would see it. Idea: the year runs faster, with the first snow around day 20, about 8 hours in.
+- **Settled (8:47 AM):** the year goes at its real pace, and the game starts in fall. All of it, with the dates, is in [SEASONS.md](SEASONS.md).
 
 **Stores you can see (Chris, 8:38 to 8:40 AM).** "We should also add stacking wood", and scrap wood and metal, each in a place made for it "instead of just being out in the shells". What there is today: a firewood rack, but it holds anything and always looks half full. Ideas for the rest, all by one rule: **it takes only its own thing, holds far more than a chest, and you see how much is in it.**
 
@@ -108,7 +108,7 @@ The pattern Chris likes, in his words: "Oh, I have to go do this to get that to 
 - **Chris (8:44 AM): the resupply box.** A box you set to be one, for each of you. Idea: you say once what you want to have on you, for example 24 rounds, 2 bandages, 2 bottles of water and a full flask. One press at the box and you are filled up to that, and what is too much goes back in. Everybody has a list of their own, and your companion uses the box too before a trip.
 - Idea: whoever builds near a materials box takes from it directly, so nobody carries planks back and forth
 - Idea: one look at the yard in October tells you whether you will make it. No list and no bar needed.
-- **Chris (8:42 AM):** automatic traps that you make yourself. Not settled whether for animals, for the dead, or both. Idea: snares for rabbits first, you set them in the evening and look in the morning. It feeds you in the snow, when nothing grows.
+- **Chris (8:42 AM):** automatic traps that you make yourself. For animals: snares, and a fish trap in the river ([SEASONS.md](SEASONS.md)). They feed you in the snow, when nothing grows.
 
 ## Your body
 
