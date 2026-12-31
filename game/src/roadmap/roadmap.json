@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 10:07",
+  "updated": "2026-12-31 10:08",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -55,7 +55,7 @@
         { "name": "A woodpile, racks and bins that you see fill up", "state": "later" },
         { "name": "A root cellar, food in jars, and mice that want it", "state": "later" },
         { "name": "Fall food: pumpkins, chanterelles, hazelnuts, apples and the salmon run", "state": "later" },
-        { "name": "A garden that follows the year", "state": "later" },
+        { "name": "A garden that follows the year, with seeds you save yourself", "state": "later" },
         { "name": "Snares, a fish trap and a chicken coop", "state": "later" },
         { "name": "Food that is good for you or not, and a field guide that tells you", "state": "later" },
         { "name": "Marks on doors, and locked rooms with the key somewhere in the building", "state": "later" },
