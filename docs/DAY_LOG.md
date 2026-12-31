@@ -6,12 +6,12 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 30, 2026, 9:59 PM
+**Last update:** Dec 30, 2026, 10:24 PM
 
 - **Step:** Two players: the same world for both
-- **Doing:** Patching each other up and helping each other up
-- **Next:** What is still separate: animals and fish, pans on a fire, dropped bags
-- **The live game:** Two players share the dead, doors, boards, drawers, trees, what you build, and the trucks
+- **Doing:** What is still separate for two players: animals and fish first
+- **Next:** Pans on a fire, camp fires, bait, dropped bags, sitting down
+- **The live game:** Two players share the dead, doors, boards, drawers, trees, what you build and the trucks, and can help each other up and patch each other up
 - **Stuck or broken:** Nothing. Still separate for two players: animals and fish
 - **Waiting on Chris:** Nothing right now.
 
@@ -19,17 +19,17 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 All of them, with captions: [docs/pictures](pictures/README.md).
 
+![Wes was down and Nora helped him up: four seconds beside him, and he gets up off the road.](pictures/2026-12-30/2218-helped-up.jpg)
+
+*10:18 PM, step Two players: Wes was down and Nora helped him up: four seconds beside him, and he gets up off the road.*
+
+![Left what Nora sees, right what Wes sees from the ground while she helps him up.](pictures/2026-12-30/2218-hand-down.jpg)
+
+*10:18 PM, step Two players: Left what Nora sees, right what Wes sees from the ground while she helps him up.*
+
 ![Nora drives, and Wes sits beside her. Left: her view from the wheel. Right: what Wes sees at the same moment with the view from outside: the same truck, on the same spot, with both of them in it.](pictures/2026-12-30/2157-ride-along.jpg)
 
 *9:57 PM, step Two players: Nora drives, and Wes sits beside her. Left: her view from the wheel. Right: what Wes sees at the same moment with the view from outside: the same truck, on the same spot, with both of them in it.*
-
-![Wes sees Nora and Nora sees Wes, with a hut between them that one of them built half of and the other one the rest. The burning barrel and the crate are there for both too.](pictures/2026-12-30/2116-same-hut.jpg)
-
-*9:16 PM, step Two players: Wes sees Nora and Nora sees Wes, with a hut between them that one of them built half of and the other one the rest. The burning barrel and the crate are there for both too.*
-
-![Nora felled it, and it lies between the two of them in both games, with the same wood on it. Whoever cuts it up, it is gone for the other one too.](pictures/2026-12-30/2059-same-tree.jpg)
-
-*8:59 PM, step Two players: Nora felled it, and it lies between the two of them in both games, with the same wood on it. Whoever cuts it up, it is gone for the other one too.*
 
 ## Today's steps
 
@@ -50,6 +50,7 @@ What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
 
 **Dec 30, 2026**
 
+- **10:24 PM** **You can help each other up.** With a friend in the game you do not wake up at home at once: you lie there for 45 seconds, and G beside you gets you back up in four. A bad wound stays bad until one of you sees to it, with a bandage, medicine or a strip of cloth. The pretend player does it too. The new parked cars and the companion's small menu are in the same version. All 1,286 tests pass.
 - **9:59 PM** **You can drive together.** One of you drives, the other gets in on the right side with G and rides along. You see each other in the truck, both hands on the wheel, and its doors, parts, load and parking place are the same for both. All 1,251 tests pass.
 - **9:26 PM** Two players: what you build and put down is the same for both. Walls, doors, furniture with what is in it, storage boxes, bedrolls, campfires, planters and the generator, also for a friend who comes in later. Tried with two copies and over the relay: a door follows in a quarter of a second, 90 pieces at once are there in 2 seconds
 - **9:00 PM** What one of you takes is gone for both now: branches, berries, plants, furniture, wrecks and car parts. A felled tree lies the same way in both games. Taking the same wardrobe apart at the same moment can no longer go wrong. All 1,205 tests pass.

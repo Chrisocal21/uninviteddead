@@ -8,6 +8,20 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 30, 2026
 
+### Back on his feet
+
+![Wes was down and Nora helped him up: four seconds beside him, and he gets up off the road.](2026-12-30/2218-helped-up.jpg)
+
+Wes was down and Nora helped him up: four seconds beside him, and he gets up off the road.  
+*10:18 PM, step Two players, Show off. File: `docs/pictures/2026-12-30/2218-helped-up.jpg`*
+
+### A hand up
+
+![Left what Nora sees, right what Wes sees from the ground while she helps him up.](2026-12-30/2218-hand-down.jpg)
+
+Left what Nora sees, right what Wes sees from the ground while she helps him up.  
+*10:18 PM, step Two players. File: `docs/pictures/2026-12-30/2218-hand-down.jpg`*
+
 ### Riding along
 
 ![Nora drives, and Wes sits beside her. Left: her view from the wheel. Right: what Wes sees at the same moment with the view from outside: the same truck, on the same spot, with both of them in it.](2026-12-30/2157-ride-along.jpg)
