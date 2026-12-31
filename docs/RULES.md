@@ -91,6 +91,25 @@ Do not upgrade, add or swap a library without asking Chris.
 10. **Clearing a siege and surviving a siege are different outcomes.** Only a successful clear advances the horde tier.
 11. **No free restoration of siege damage through construction.** Apply the same material/refund rules to all ways of moving, dismantling or rebuilding pieces.
 
+## Nothing stays half done (Chris, Dec 31, 2026, 11:51 AM)
+
+"Nothing should be left undone. If something fails, the AI needs to go back through, even send an agent back through to figure out why it failed. We just need to make sure that the physical things get done, nothing gets left half done or unfinished or failed, before moving on to anything else."
+
+- **Finish, then start.** Nobody begins the next piece while the last one is half done, failed, or only seen by a test.
+- **When something fails, find out why first,** then fix it, then run it again. A second agent may look at it with fresh eyes. Trying again without knowing why does not count.
+- **What was cut off is picked up again,** not started over: commit it as unfinished with a line about what is missing, and put it on the list of open ends in [TODAY.md](TODAY.md).
+- **It is finished when it was seen in the game,** not when the tests pass.
+- Only Chris puts something on hold. Then it says so on the list, with the month it comes back.
+
+## Chris sees it while it is being built (Dec 31, 2026, 12:11 PM)
+
+"Make sure the AI is pulling pictures so I can see the things as it's happening."
+
+- **One command, for every picture worth seeing:** `node tools/show.mjs <picture> "<what you see>" "<who or what>"`. It lands on one page, newest first: <https://github.com/Chrisocal21/uninviteddead/tree/pictures>. Nothing in your own copy changes, and that branch never goes live.
+- **When:** the first time something stands in the game, even if it is not finished (say so in the words), before and after for every quick win, and whenever something looks different from before. At least one picture every 20 minutes from every agent that builds something you can see.
+- Look at it yourself first. No black pictures, none with a test text in the way.
+- The repo is public: no room code, no real names, nothing of the story, in the picture or in the words.
+
 ## A task is done when
 
 - [ ] Type check, tests and build pass

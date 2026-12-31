@@ -655,7 +655,7 @@ On `main`, about 90%, waiting for Chris to try it. Chris: it "does not call or d
 - Rules in `game/src/build/strip.ts`, tests in `tests/strip.test.ts`. What it all adds up to is in [BALANCE.md](BALANCE.md): a lot. If parts should be harder to come by, that table is the place to change it.
 - Next: pieces that lie about where a thing came apart.
 
-### [ ] H.34 Several saves (suggested Dec 29, 2026, not started)
+### [ ] H.34 Several saves (yes from Chris, Dec 31, 2026, not started). All of it is in [SAVES.md](SAVES.md)
 - Three playthroughs side by side, each with a photo, its day and its level. The save there is now becomes the first one.
 - Photos, saved designs and the recipe book belong to all of them.
 - [ ] Old saves load
