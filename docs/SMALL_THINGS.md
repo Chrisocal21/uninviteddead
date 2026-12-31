@@ -65,6 +65,10 @@ The bell in the church on the hill ([THE_LIST.md](THE_LIST.md), 17) is the first
 - The jukebox in the tavern, which was on at full volume when the power went
 - A doll in a shop window that laughs when you pick it up, and does not stop
 
+**Yes from Chris (3:03 PM):** "It's kind of funny, especially when you're playing multiplayer. You always have that curious friend that's pushing buttons in the corner." So, word for word:
+
+- **The button in the corner.** A plain button on a wall, no label, in about six places in the valley. The hint says "Press". Each one does something else: a garage door opens behind you, all the lights in the building go on, a freight elevator starts with something in it, a bell rings two floors up. **And one of them does nothing at all.** Nobody will ever believe it.
+
 **The rule:** nobody dies from being curious. It gets loud, you have to run, and you laugh about it afterwards. And you are always the one who did it, the game never does it to you.
 
 ## In front of the house
