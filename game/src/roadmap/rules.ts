@@ -3,8 +3,8 @@
 export type State = 'done' | 'built' | 'now' | 'next' | 'later' | 'parked';
 export type Item = { name: string; state: State; /** The day it was last worked on. */ when?: string };
 /** The vanilla game comes first. What Chris calls a DLC comes after it. */
-export type Part = 'vanilla' | 'dlc' | 'hold';
-export const PARTS: Record<Part, string> = { vanilla: 'The vanilla game', dlc: 'The DLCs', hold: 'On hold' };
+export type Part = 'vanilla' | /** Part of the game as well, and only switched on once the base game is right. */ 'after' | 'dlc' | 'hold';
+export const PARTS: Record<Part, string> = { vanilla: 'The base game', after: 'Switched on later', dlc: 'The DLCs', hold: 'On hold' };
 /** One day of the short plan at the top. */
 export type Day = { day: string; name: string; about: string; items: { name: string; state: State }[] };
 /** One year of the long plan: what stands at the end of it, and the steps there. Their order counts, each needs the one above it. */
@@ -33,7 +33,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 export const dayText = (d: string): string => { const m = DAY.exec(d.slice(0, 10)); return m ? `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]}` : ''; };
 /** "11:45 PM". */
 export const clockText = (d: string): string => { const m = /(\d{2}):(\d{2})$/.exec(d); if (!m) return ''; const h = Number(m[1]); return `${h % 12 || 12}:${m[2]} ${h < 12 ? 'AM' : 'PM'}`; };
-/** How much of the vanilla game is built. The DLCs and what is on hold do not count. */
+/** How much of the base game is built. What is switched on later, the DLCs and what is on hold do not count. */
 export const wholeWay = (r: Roadmap): number => { const all = r.stretches.filter((s) => s.part === 'vanilla'); return Math.round(all.reduce((n, s) => n + s.percent, 0) / Math.max(1, all.length)); };
 /** How many boxes are ticked, and of how many: finished or built. */
 export const ticked = (items: { state: State }[]): [number, number] => [items.filter((i) => i.state === 'done' || i.state === 'built').length, items.length];

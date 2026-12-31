@@ -225,10 +225,17 @@ How it could work, suggested by Claude:
 - Suggested by Claude: **do it early.** It changes how Concrete looks from the first minute, and it is what people see in a demo. The parts are there: boards, fences, barrels, planters. Four or five houses are enough to begin with, each with one idea of its own: the one with the roof garden, the one that was broken into, the one somebody left in order.
 - It is more than the ready-made places in [PEOPLE_AND_PLACES.md](PEOPLE_AND_PLACES.md): those you take over, these tell you something. One house can be both.
 
+## Getting around, and finding your way (Dec 31, 10:28 to 10:35 AM, on the phone)
+
+- **A radio tower on the hill above Concrete.** Yes ("Yeah, definitely"). Climbing it is risky. From the top you see smoke from other camps, and roofs you have not been to. Basket: April 2027, with the roads. It needs a tower, a ladder you can climb and a long view, and the last one costs the most speed.
+- **Bikes.** Quiet, no gas, and they fit on the truck. Old tires are rotten, so you patch tubes or find a bike shop. Not on ice. Basket: May 2027.
+- **A junkyard outside town.** You pull exactly the part your truck needs: a headlight, a seat, a better spring. The same model as yours is a gold mine. Basket: May 2027, together with the bikes. The swap of parts is in the game already ([TRUCK_PARTS.md](TRUCK_PARTS.md)).
+- **Cooking by ear and nose, no timers.** Meat sizzles louder as it browns and smokes when it burns, and bread sounds hollow when it is done. "Sure", and then: "we've done a lot of the cooking stuff already", so it goes to the cooking DLC. Basket: 2029.
+
 ## Smoke you follow (Dec 31, 10:35 AM)
 
 - **Chris:** "seeing smoke coming from areas, and you go explore those areas and find like people. NPCs."
-- **Basket: 2028, "Other people".** It needs people who live somewhere, and those come then. **A small first piece in January:** the woman with the barge has a stove on board. When you see her smoke over the river, she is at the landing. So everybody learns early that smoke means somebody.
+- **Basket: 2028, "Other people".** It needs people who live somewhere, and those come then. **A small first piece in February:** the woman with the barge has a stove on board. When you see her smoke over the river, she is at the landing. So everybody learns early that smoke means somebody.
 - Suggested by Claude:
   - It is the same rule as for your own fire ([SEASONS.md](SEASONS.md)): smoke by day, a glow at night, and the dead see it, too. What gives them away gives you away.
   - You never know who it is. Somebody who trades, somebody who wants to be left alone, a camp they left an hour ago with the fire still warm, or a house that is burning.
