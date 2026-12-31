@@ -6,11 +6,17 @@ import type { Vec } from '../gun/cast';
 import type { Bag } from '../life/level';
 import { ITEMS, eaten, hung, item, most, placesIn, pocketed, type ItemId, type Pack, type Stack } from './loot';
 import { isWhole } from './whole';
+import { longOf } from '../world/chest';
 
 /** How near two things have to lie to be at one spot (m), how far apart they lie there, and how many of them make a bag. */
 export const SPOT = 1.4, APART = 0.34, HEAP = 4;
 /** How many things may lie about by themselves in one town, and together with the bags of odds and ends. Beyond that the two nearest to each other go into one bag, so the game stays quick and nothing is lost. */
 export const LOOSE = 40, SPARES = 56;
+/** How long these really are on the ground (m). In a chest they are drawn shorter, so they fit. */
+const LONG: Partial<Record<ItemId, number>> = { plank: 1.25, log: 0.75, branch: 0.95, scrap: 0.32, stones: 0.17, cloth: 0.3, fiber: 0.34, rod: 1.45, pump: 1, rifle: 1.08, shotgun: 0.6, bat: 0.84, fireaxe: 0.88, crowbar: 0.62, hatchet: 0.42, bedroll: 0.55, hare: 0.42, bullbar: 1.4, rambar: 1.6, hoodrack: 1.1, roofrack: 1.3, propaneTank: 0.46, jacket: 0.42, shirt: 0.36, jeans: 0.38 };
+export const groundLong = (id: ItemId): number => LONG[id] ?? longOf(id);
+/** How far this one keeps from others (m): planks need more room than a can. */
+const wide = (s: readonly Stack[]): number => (s.length === 1 ? Math.min(0.5, groundLong(s[0].id) * 0.4) : 0.25);
 /** One thing lying there by itself, not a bag. */
 export const loose = (b: Bag): boolean => !!b.spare && b.stacks.length === 1 && !isWhole(b.stacks[0].id);
 const off = (a: Vec, b: Vec) => (Math.abs(a.y - b.y) > 1.2 ? Infinity : Math.hypot(a.x - b.x, a.z - b.z));
@@ -35,7 +41,7 @@ export function pull(pack: Pack, id: ItemId, n: number): Stack[] {
 /** Where a thing you drop could come to lie, the best first (from where you stand): in front of your feet, and then a little to either side. */
 export function ahead({ x, z, yaw }: { x: number; z: number; yaw: number }): { x: number; z: number }[] {
   const all: { x: number; z: number }[] = [];
-  for (const far of [0.8, 1.1, 0.55]) for (const turn of [0, 0.5, -0.5, 1, -1]) all.push({ x: x - Math.sin(yaw + turn) * far, z: z - Math.cos(yaw + turn) * far });
+  for (const far of [0.8, 1.15, 0.55]) for (const turn of [0, 0.5, -0.5, 1, -1, 1.5, -1.5]) all.push({ x: x - Math.sin(yaw + turn) * far, z: z - Math.cos(yaw + turn) * far });
   return all;
 }
 /** Puts it down at the first of these spots with room for it, `at[0]` being where you would like it. The bag it ended up in. More of the same goes with the first ones, and many things at one spot become one bag. Never the bag you died with. */
@@ -43,7 +49,7 @@ export function put(bags: Bag[], s: Stack, at: readonly Vec[]): Bag {
   const want = at[0], near = bags.filter((b) => b.spare && off(b, want) < SPOT).sort((a, b) => off(a, want) - off(b, want)), alone = near.filter(loose), sack = near.find((b) => !loose(b)), same = s.kept ? undefined : alone.find((b) => b.stacks[0].id === s.id);
   if (same) { together(same.stacks, [s]); return same; }
   if (sack) { together(sack.stacks, [s]); return sack; }
-  const free = at.find((p) => bags.every((b) => off(b, p) >= APART));
+  const free = at.find((p) => bags.every((b) => off(b, p) >= Math.max(APART, wide(b.stacks) + wide([s])))) ?? at.find((p) => bags.every((b) => off(b, p) >= APART));
   if (alone.length < HEAP - 1 && free) { const b: Bag = { x: free.x, y: free.y, z: free.z, stacks: [{ ...s }], spare: true }; bags.push(b); return b; }
   const [first, ...rest] = alone; if (!first) { const b: Bag = { x: want.x, y: want.y, z: want.z, stacks: [{ ...s }], spare: true }; bags.push(b); return b; }
   for (const b of rest) { together(first.stacks, b.stacks); bags.splice(bags.indexOf(b), 1); } together(first.stacks, [s]); return first;
@@ -85,7 +91,7 @@ function worth(s: Stack, pack: Pack, held: string): number | null {
 /** Your pack is full and you want one of these: what you could leave here for it, the first being what you would miss least. */
 export function swaps(pack: Pack, want: ItemId, held: string, few = 3): Stack[] {
   if (pocketed(want) || hung(want) || pack.room(want) > 0 || placesIn(pack.stacks) > pack.places) return [];
-  return pack.stacks.flatMap((s) => { const w = s.id === want ? null : worth(s, pack, held); return w === null ? [] : [{ s, w: w + 0.4 * (s.n / most(s.id)) }]; }).sort((a, b) => a.w - b.w).slice(0, few).map(({ s }) => s);
+  return pack.stacks.flatMap((s) => { const w = s.id === want ? null : worth(s, pack, held); return w === null ? [] : [{ s, w: w + 0.4 * (s.n / most(s.id)) }]; }).sort((a, b) => a.w - b.w).filter(({ s }, i, all) => all.findIndex((k) => k.s.id === s.id) === i).slice(0, few).map(({ s }) => s);
 }
 
 /** What your companion needs themselves: something for a wound, something to eat and drink, something to fight with. */

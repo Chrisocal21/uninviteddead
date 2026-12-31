@@ -1,9 +1,9 @@
 /** Dropping things and taking them up again (docs/PLAYTEST.md, number 2). */
 import { describe, expect, it } from 'vitest';
-import { groundLong, heaped, seen } from '../src/camp/bagView';
+import { heaped, seen } from '../src/camp/bagView';
 import { createDropping, type DroppingTold } from '../src/camp/dropping';
 import { spill, type Bag } from '../src/life/level';
-import { HEAP, KEPT_FREE, LOOSE, SPARES, ahead, carries, counted, inWords, lookedAt, loose, out, pull, put, settle, swaps, take } from '../src/loot/drop';
+import { HEAP, KEPT_FREE, LOOSE, SPARES, ahead, carries, counted, groundLong, inWords, lookedAt, loose, out, pull, put, settle, swaps, take } from '../src/loot/drop';
 import { ITEMS, ITEM_IDS, Pack, item, most, placesIn, type ItemId, type Stack } from '../src/loot/loot';
 import { restore } from '../src/save/save';
 
@@ -59,7 +59,7 @@ describe('taking it up again', () => {
   });
   it('with a full pack it offers what you would miss least, never what you hold, medicine or rounds', () => {
     const p = full([{ id: 'boots', n: 1 }, { id: 'hatchet', n: 1 }, { id: 'revolver', n: 1 }, { id: 'plank', n: 3 }]); expect(swaps(p, 'beans', 'hatchet').map((s) => s.id)).toEqual(['boots', 'revolver', 'plank']); expect(swaps(p, 'beans', 'pistol', 9).map((s) => s.id)).not.toContain('hatchet'); // the only blade
-    expect(swaps(p, 'boots', 'pistol').map((s) => s.id)).not.toContain('boots'); expect(swaps(new Pack(), 'beans', 'pistol')).toEqual([]); expect(swaps(p, 'dotSight', 'pistol')).toEqual([]); expect(swaps(p, 'plank', 'pistol')).toEqual([]); expect(swaps(full(), 'beans', 'pistol')).toEqual([]);
+    expect(swaps(p, 'boots', 'pistol').map((s) => s.id)).not.toContain('boots'); expect(swaps(new Pack(), 'beans', 'pistol')).toEqual([]); expect(swaps(p, 'dotSight', 'pistol')).toEqual([]); expect(swaps(p, 'plank', 'pistol')).toEqual([]); expect(new Set(swaps(full([{ id: 'boots', n: 1 }, { id: 'boots', n: 1 }, { id: 'cap', n: 1 }]), 'beans', 'pistol').map((s) => s.id)).size).toBe(2); expect(swaps(full(), 'beans', 'pistol')).toEqual([]);
   });
 });
 
@@ -91,5 +91,6 @@ describe('in the game', () => {
 
 describe('how it lies there', () => {
   it('true to size, and never more than a small pile', () => { for (const id of ITEM_IDS) { expect(groundLong(id)).toBeGreaterThan(0.02); expect(groundLong(id)).toBeLessThan(2); expect(seen({ id, n: 60 })).toBeLessThanOrEqual(6); expect(seen({ id, n: 1 })).toBe(1); } expect(groundLong('plank')).toBeGreaterThan(1); expect(ITEMS.plank && item('plank').name).toBe('Planks'); });
-  it('five planks: three side by side, and two on top', () => { const s = { x: 1.25, y: 0.03, z: 0.12 }, at = [0, 1, 2, 3, 4].map((i) => heaped(i, 5, s)); expect(at.map((a) => a.y)).toEqual([0, 0, 0, 0.03, 0.03]); expect(new Set(at.map((a) => a.z.toFixed(3))).size).toBe(5); });
+  it('five planks: two pairs side by side and the last one on top', () => { const s = { x: 1.25, y: 0.03, z: 0.25 }, n = seen({ id: 'plank', n: 5 }), at = [0, 1, 2].map((i) => heaped(i, n, s)); expect(n).toBe(3); expect(at.map((a) => a.y)).toEqual([0, 0, 0.03]); expect(at.map((a) => a.z > 0 ? 1 : a.z < 0 ? -1 : 0)).toEqual([-1, 1, 0]); });
+  it('nothing lies on top of the planks', () => { const bags: Bag[] = []; put(bags, { id: 'plank', n: 5 }, flat()); put(bags, { id: 'boots', n: 1 }, flat()); expect(Math.hypot(bags[0].x - bags[1].x, bags[0].z - bags[1].z)).toBeGreaterThan(0.55); });
 });

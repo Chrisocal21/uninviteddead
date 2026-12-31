@@ -2,21 +2,17 @@
 import { BoxGeometry, CapsuleGeometry, Color, Group, Mesh, MeshStandardNodeMaterial, TorusGeometry, Vector3, type BufferGeometry, type Object3D } from 'three/webgpu';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import type { Bag } from '../life/level';
-import { loose } from '../loot/drop';
+import { groundLong, loose } from '../loot/drop';
 import { item, type ItemId, type Stack } from '../loot/loot';
-import { longOf } from '../world/chest';
 import { lying } from '../world/campsite';
 
-/** How long these really are on the ground (m). In a chest they are drawn shorter, so they fit. */
-const LONG: Partial<Record<ItemId, number>> = { plank: 1.25, log: 0.75, branch: 0.95, scrap: 0.32, stones: 0.17, cloth: 0.3, fiber: 0.34, rod: 1.45, pump: 1, rifle: 1.08, shotgun: 0.6, bat: 0.84, fireaxe: 0.88, crowbar: 0.62, hatchet: 0.42, bedroll: 0.55, hare: 0.42, bullbar: 1.4, rambar: 1.6, hoodrack: 1.1, roofrack: 1.3, propaneTank: 0.46, jacket: 0.42, shirt: 0.36, jeans: 0.38 };
-export const groundLong = (id: ItemId): number => LONG[id] ?? longOf(id);
 /** How many of them you see lie there: a small pile, never all sixty nails. */
-const PILES: readonly ItemId[] = ['plank', 'branch', 'log', 'stones', 'scrap', 'can', 'bottle', 'river'];
-export const seen = ({ id, n }: Stack): number => (PILES.includes(id) ? Math.min(6, n) : ['food', 'water', 'medic', 'crop', 'meat'].includes(item(id).kind) ? Math.min(4, n) : 1);
-/** Where the `i`th of `n` lies in that pile. What is long lies side by side, three to a layer, the rest in a loose ring round the first one. */
+const PILES: Partial<Record<ItemId, number>> = { plank: 2, branch: 5, log: 1, stones: 3, scrap: 3, can: 1, bottle: 1, river: 1 }; // the model of planks is two of them already, and so on
+export const seen = ({ id, n }: Stack): number => (PILES[id] ? Math.min(5, Math.ceil(n / PILES[id])) : ['food', 'water', 'medic', 'crop', 'meat'].includes(item(id).kind) ? Math.min(4, n) : 1);
+/** Where the `i`th of `n` lies in that pile. What is long lies side by side, two to a layer, the rest in a loose ring round the first one. */
 export function heaped(i: number, n: number, size: { x: number; y: number; z: number }): { x: number; y: number; z: number; yaw: number } {
   const crook = Math.sin(i * 5.3 + n) * 0.09;
-  if (size.x > 0.6) { const layer = Math.floor(i / 3), in_ = Math.min(3, n - layer * 3); return { x: Math.sin(i * 3.1) * 0.06, y: layer * size.y, z: ((i % 3) - (in_ - 1) / 2) * size.z * 1.12, yaw: crook }; }
+  if (size.x > 0.6) { const layer = Math.floor(i / 2), in_ = Math.min(2, n - layer * 2); return { x: Math.sin(i * 3.1) * 0.06, y: layer * size.y, z: ((i % 2) - (in_ - 1) / 2) * size.z * 1.12, yaw: crook }; }
   const r = Math.max(size.x, size.z) * 1.02 * Math.sqrt(i), a = i * 2.4; return { x: Math.cos(a) * r, y: 0, z: Math.sin(a) * r, yaw: i * 1.9 + crook };
 }
 /** Small things are not drawn from further off than this, and big ones (m). */
