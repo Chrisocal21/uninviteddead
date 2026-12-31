@@ -1,0 +1,69 @@
+/** What stands about for two players: walls, furniture, boxes, bedrolls, fires, planters and the generator. */
+import { describe, expect, it } from 'vitest';
+import { boxesOf, type Box } from '../src/camp/boxes';
+import type { Roll } from '../src/camp/bedroll';
+import type { Fire } from '../src/camp/camping';
+import type { Bed } from '../src/farm/garden';
+import type { Generator } from '../src/life/power';
+import { thingOf, type Placed } from '../src/build/furnish';
+import { keyOf, type Piece } from '../src/build/pieces';
+import { LONGEST, read, setMsgs, write, type Msg } from '../src/net/msg';
+import { Same, equal } from '../src/world/shared';
+import { found, rowsOf, type Row, type Standing, fuelled, tended } from '../src/world/placed';
+
+const wall = (x: number, more: Partial<Piece> = {}): Piece => ({ kind: 'wall', x, y: 12.345, z: -7.5, yaw: 1.570796, w: 3, d: 0.22, mat: 1, paint: 2, up: 0, open: false, ...more });
+const town = (): Standing => ({ pieces: [], worn: {}, things: [] as Placed[], boxes: [] as Box[], rolls: [] as Roll[], fires: [] as Fire[], beds: [{ x: 1, z: 2, yaw: 0, seed: 3, wet: 0, crop: null, grown: 0 }] as Bed[], gen: null as Generator | null });
+const full = (): Standing => ({ ...town(), pieces: [wall(10), wall(13, { kind: 'door', open: true, hurt: 40 }), wall(16, { kind: 'window', gone: true, lining: 1 })], worn: { '3:1.0,2.0,3.0': [1, 0, 0] },
+  things: [thingOf('crate', { x: 4.5, y: 12, z: -3.25, yaw: 0.5 }, 'Food', [{ id: 'beans', n: 3 }]), thingOf('barrel', { x: 6, y: 12, z: -3, yaw: 0 }, '', [], 130.5)], boxes: boxesOf([{ x: 1.1, y: 2.2, z: 3.3, yaw: 0.4, label: 'Nails', stacks: [{ id: 'nails', n: 40 }] }]),
+  rolls: [{ x: 8, y: 1, z: 9, yaw: 2, cans: true }], fires: [{ x: 5, y: 1, z: 5, until: 77.25 }], beds: [{ x: 1, z: 2, yaw: 0, seed: 3, wet: 1, crop: 'potato', grown: 12 } as Bed], gen: { x: 1, y: 2, z: 3, yaw: 0, left: 6, on: true, held: false } });
+const over = (rows: readonly (readonly [string, Row])[]) => setMsgs('a'.repeat(36), rows).flatMap((m) => { const s = write(m); expect(s.length).toBeLessThanOrEqual(LONGEST); return (read(s) as Extract<Msg, { t: 'set' }>).k; });
+
+describe('everything that stands about', () => {
+  it('has a name of its own and gets there whole', () => {
+    const rows = [...rowsOf(full())]; expect(new Set(rows.map(([k]) => k)).size).toBe(rows.length); const there = over(rows); expect(there).toEqual(rows); const got = there.map(([k, r]) => found(k, r)!); expect(got.every(Boolean)).toBe(true);
+    const f = full(), of = <T extends string>(is: T) => got.filter((g) => g.is === is) as Extract<(typeof got)[number], { is: T }>[];
+    expect(of('piece').map((g) => g.p)).toEqual(f.pieces); expect(of('town')[0].v).toEqual([1, 0, 0]); expect(of('thing').map((g) => g.t)).toEqual(f.things); expect(of('box')[0].b).toEqual(f.boxes[0]); expect(of('roll')[0].r).toEqual(f.rolls[0]); expect(of('fire')[0].f).toEqual(f.fires[0]); expect(of('bed')[0]).toMatchObject({ i: 0, crop: 'potato', wet: 1 }); expect(of('gen')[0].g).toEqual(f.gen);
+  });
+  it('a wall that becomes a window is still the same place', () => { expect(keyOf(wall(10))).toBe(keyOf(wall(10, { kind: 'window', hurt: 5 }))); expect(keyOf(wall(10))).not.toBe(keyOf(wall(10, { kind: 'floor' }))); });
+  it('says nothing new while a planter only dries a little and a tank empties a little', () => { const a = full(), b = full(); b.beds[0].wet = 0.97; b.beds[0].grown = 12.4; b.gen!.left = 5.9; expect([...rowsOf(b)]).toEqual([...rowsOf(a)]); });
+  it('a full storage box fits in one message', () => { const box = boxesOf([{ x: -512.25, y: 112.225, z: -503.37, yaw: 1.234567, label: 'Everything we found', stacks: Array.from({ length: 12 }, () => ({ id: 'beans' as const, n: 9, by: 1234.56 })) }]); expect(over([...rowsOf({ ...town(), boxes: box })])).toHaveLength(2); });
+});
+describe('what comes in', () => {
+  it('is only taken if it makes sense', () => {
+    for (const [k, r] of [['kit:e:1.0,2.0,3.0', [1, 2, 3]], ['kit:e:1.0,2.0,3.0', [99, 10, 0, 0, 0, 3, 0.2, 0, 0, 0, 0]], ['thing:nothing:1.0,2.0,3.0', [1, 2, 3, 0, '', 0, 0, []]], ['thing:crate:1.0,2.0,3.0', [1, 'x', 3, 0, '', 0, 0, []]], ['box:1.0,2.0', [1e9, 0, 0, 0, '', []]], ['box:1.0,2.0', []], ['fire:1.0,2.0', [1, 2, 3, null]], ['bed:77x', [0, 0, 0]], ['gen', ['a']], ['roll:1.0,2.0', [1]], ['what:1.0,2.0', [1]], ['town:3:1.0,2.0,3.0', [1]]] as [string, Row][]) expect(found(k, r), k).toBeNull();
+    const m = read(JSON.stringify({ t: 'set', id: 'aaaa', k: [['<b>', [1]], ['box:1.0,2.0', 7], ['box:1.0,2.0', { a: 1 }], ['box:1.0,2.0'], ['box:1.0,2.0', null], 5] })) as Extract<Msg, { t: 'set' }>; expect(m.k).toEqual([['box:1.0,2.0', null]]); expect(read(JSON.stringify({ t: 'set', id: 'aaaa' }))).toBeNull();
+  });
+  it('has its label cleaned like one you typed', () => { const [[k, r]] = [...rowsOf({ ...town(), boxes: boxesOf([{ x: 1, y: 2, z: 3, yaw: 0, label: 'ok', stacks: [] }]) })]; const evil = [...(r as unknown[])]; evil[4] = 'a\n\u0000b'.repeat(40); const b = found(k, evil) as { is: 'box'; b: Box }; expect(b.b.label.length).toBeLessThan(40); expect(b.b.label).not.toMatch(/\n|\u0000/); });
+});
+describe('something that was taken away', () => {
+  it('is told once as gone, also to somebody who comes later', () => {
+    const a = town(), s = new Same<Row>(() => rowsOf(a), () => undefined, () => {}, equal, null); expect(s.changes()).toEqual([]); a.boxes.push(...boxesOf([{ x: 1, y: 2, z: 3, yaw: 0, label: '', stacks: [] }])); expect(s.changes()).toHaveLength(1); a.boxes.length = 0; expect(s.changes()).toEqual([['box:1.0,3.0', null]]); expect(s.changes()).toEqual([]); expect(s.all()).toEqual([['box:1.0,3.0', null]]);
+    a.boxes.push(...boxesOf([{ x: 1, y: 2, z: 3, yaw: 0, label: '', stacks: [] }])); expect(s.changes()).toHaveLength(1); expect(s.all()).toHaveLength(1);
+  });
+  it('and is not said back by the one who was told', () => { const b = town(); b.boxes.push(...boxesOf([{ x: 1, y: 2, z: 3, yaw: 0, label: '', stacks: [] }])); const s = new Same<Row>(() => rowsOf(b), () => undefined, (_, r) => { if (!r) b.boxes.length = 0; }, equal, null); s.hear([['box:1.0,3.0', null]]); expect(b.boxes).toEqual([]); expect(s.changes()).toEqual([]); });
+});
+
+describe('what changes by itself, on both computers', () => {
+  const rows = (beds: Bed[], gen: Generator | null) => new Map(rowsOf({ pieces: [], worn: {}, things: [], boxes: [], rolls: [], fires: [], beds, gen }));
+  const bed = (crop: Bed['crop'], wet: number, grown: number): Bed => ({ x: 0, z: 0, yaw: 0, crop, wet, grown }) as unknown as Bed;
+  it('is afterwards as the other one told it, however it stood: or they would tell each other forever', () => {
+    const told = [bed('potato', 1, 0.02), bed('potato', 0.5, 7), bed(null, 0.9, 0), bed('potato', 0.74, 5.99)];
+    const here = [bed('potato', 1, 12), bed(null, 0, 0), bed('potato', 1, 12), bed('potato', 0.76, 6.01), bed('potato', 0.2, 1)];
+    for (const t of told) for (const h of here) {
+      const row = rows([t], null).get('bed:0')!, f = found('bed:0', row)!, b = { ...h }; if (f.is !== 'bed') throw new Error(f.is);
+      tended(b, f); expect(rows([b], null).get('bed:0')).toEqual(row);
+    }
+  });
+  it('keeps its own finer count while both say the same', () => {
+    const b = bed('potato', 0.7, 5.3), f = found('bed:0', rows([bed('potato', 0.6, 4.2)], null).get('bed:0')!)!; if (f.is !== 'bed') throw new Error(f.is);
+    tended(b, f); expect([b.wet, b.grown]).toEqual([0.7, 5.3]);
+  });
+  it('does the same with the gas in the generator', () => {
+    const gen = (left: number, on = true): Generator => ({ x: 1, y: 0, z: 2, yaw: 0, left, on, held: false });
+    for (const [mine, theirs] of [[5.8, 5.5], [5.4, 6], [0, 6], [6, 0], [5.9, 5.6]]) {
+      const row = rows([], gen(theirs, theirs > 0)).get('gen')!, f = found('gen', row)!; if (f.is !== 'gen') throw new Error(f.is);
+      expect(rows([], fuelled(gen(mine), f.g)).get('gen')).toEqual(row); expect(rows([], fuelled(null, f.g)).get('gen')).toEqual(row);
+    }
+    const f = found('gen', rows([], gen(5.6, false)).get('gen')!)!; if (f.is !== 'gen') throw new Error(f.is); const g = gen(5.9), to = fuelled(g, f.g); expect(to).toBe(g); expect([to.left, to.on]).toEqual([5.9, false]);
+  });
+});

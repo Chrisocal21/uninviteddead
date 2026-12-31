@@ -97,7 +97,7 @@ That is all rooms together. Enough for Chris and his friends, not for a crowd. T
    - [ ] Doors, windows and boards of the town. Built, and tried with two copies
    - [ ] What is in drawers, shelves, cars, chests and on bodies. Built, and tried with two copies
    - [ ] What you take from the land or take apart: branches, plants, trees, furniture, wrecks. Built, and tried with two copies
-   - [ ] What you put down: walls, storage boxes, fires, beds, planters
+   - [ ] What you put down: walls, furniture, storage boxes, fires, bedrolls, planters, the generator. Built, and tried with two copies over the relay
    - [ ] The truck: seeing each other in it, riding along
    - [ ] Patching each other up and helping each other up. Bad wounds stay until somebody does, so this matters now
 
@@ -112,9 +112,12 @@ Chris: "be on the same map together, wander around together", and test it with a
 
 - **Shared:** where you are, how you move, what is in your hands, aiming, crouching, eating, shots, who plays whom, and the clock (whoever was there first; after that nobody goes back in time). The other one's dot is on the round map.
 - **Shared since the evening of Dec 30, 2026:** the dead, the doors, windows and boards of the town, what is left in places and pockets one of you searched, and what one of you takes from the land or takes apart. A tree falls the same way for both, with the same wood on it. Somebody who comes in later gets all of it as it is by then.
-- **Not shared yet:** what you build or put down, trucks, animals and fish. Somebody at the wheel is not seen until they get out. The game says so when you meet.
+- **Shared since the same night:** what you build and put down: walls, floors, doors, stairs, furniture with what is in it, storage boxes with their labels, bedrolls, campfires, planters and the generator. Put up, moved, broken, mended or taken down by one of you, it is so for both. **A storage box is how you hand each other things** until there is a way to do it by hand.
+- **Not shared yet:** trucks, animals and fish, pans on a fire, the fires of the town's own camps, bait, dropped bags, the weapon rack, and what is only marked out and not built yet. Somebody at the wheel is not seen until they get out. The game says so when you meet.
 - **How the dead work.** The computer of whoever was there first thinks for them. The other one shows them about a third of a second later, tells which of them it hit, and is told when one bites. If no word comes for four seconds, the second computer goes on by itself, so nobody stands among frozen dead. More than 150 m apart, each of you has a crowd of your own around you. Whoever has the menu open, or sits at the wheel, is left alone, and for the other one everything goes on.
 - **How doors and drawers work.** Whatever changes one, a hand, a hammer or the dead, its new state goes to the other computer within a quarter of a second. If both of you change the same one in the same moment, the one who was there first says once more how it is, and both have the same again (`world/shared.ts`).
+- **How building works.** Every piece has a name made of its kind and its place, and a short line that says how it is (`world/placed.ts`). Only what changed is sent. Whoever puts it up pays for it, whoever takes it down gets the parts. What changes by itself, the gas in the generator and what grows, runs on both computers and is only told in steps.
+- **Coming in late.** News about the town waits until you are in the game and your clock is right, and what was there before you came makes no sound.
 - **Never too much at once.** The relay throws away what comes faster than 25 messages a second. What has to arrive waits its turn (`net/paced.ts`), five a second at most.
 - **Both of you need the same version of the game.** If one page is older, the game says so: reload both.
 - **Who you are (Chris, 6:11 PM: "no one's picking Nora every time"):** you pick Nora or Wes on the Multiplayer page (`&as=her` or `&as=him`). If both pick the same one, whoever came first keeps it, and the other is told so. Whoever opens a plain link gets whoever is free.
