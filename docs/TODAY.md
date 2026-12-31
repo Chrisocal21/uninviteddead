@@ -23,6 +23,13 @@
 
 **Every new building:** clean version first (`age` 0), wear only through `age.ts`, so the moss and the cracks come by themselves. Real picture next to ours before it counts as done (Wikimedia Commons has a category "Concrete, Washington" with the school, the silos, the town hall and more; license on each file's own page). No real names on signs. Good for something in the game, not only scenery. Pictures on the page while it is being built (`tools/show.mjs`).
 
+**The school, as Chris sees it in Street View (1:53 PM):**
+
+- **The stairs** next to the road, up into the building. They are the first thing that struck him.
+- **The building is made of several materials,** not of one. Each part keeps its own: look at the pictures for which is where. One gray box would be wrong.
+- **The rocks outside,** where the kids used to sit. Around them the ground was worn down to dirt, because somebody sat there every day. Nobody has for eighteen years, so the grass has taken the dirt back and grows over the rocks, and there is moss on them. You can still tell that it was a place to sit: worn smooth on top, all of them facing each other. Suggested by Claude: scratched initials under the moss, and one lunch box.
+- That is a rule for everywhere: **where people used to walk and sit, the ground was bare, and that is where it is greenest now.** A path across the lawn, the spot under a swing, home plate.
+
 **Where they really are,** worked out from the public list of place names of the USGS (GNIS) and the FAA, in the metres of our map. The points are good to about 30 m, the aerial photo decides:
 
 | Place | x | z | On the map today? |
