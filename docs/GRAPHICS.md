@@ -44,6 +44,7 @@ Do them in that order, one at a time. **G.2 is the one people will notice.**
 | What the browser says | Start on |
 |---|---|
 | Gaming card: RTX, GTX, Radeon RX, Arc A or B series | High |
+| The same names in a laptop ("Laptop GPU", Max-Q, or an M or S after the number) | Medium, since Dec 30, 2026. On a Radeon RX 6550M, High ran at 62 fps in town and 33 in the woods, Medium at 88 and 62. A faster one goes up to High by itself |
 | Apple M chip, Pro, Max or Ultra | High |
 | Plain Apple M chip, or Safari's "Apple GPU" | Medium |
 | **Built-in chip: Radeon Graphics, Vega, Iris, UHD, plain Arc Graphics** | **Low. This is Chris's laptop.** |
