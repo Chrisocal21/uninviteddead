@@ -4,13 +4,14 @@
  * Each is one mesh: how rough and how metal every bit is travels with its color. It faces +z and stands on y = 0.
  */
 import {
-  AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CylinderGeometry, DoubleSide, Euler, Float32BufferAttribute, FrontSide, Group, LatheGeometry, Color, Matrix4, Mesh,
-  MeshBasicNodeMaterial, MeshStandardNodeMaterial, Object3D, PlaneGeometry, Quaternion, SphereGeometry, TorusGeometry, Vector2, Vector3, type Material, type Node,
+  AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CylinderGeometry, Euler, Float32BufferAttribute, Group, LatheGeometry, Color, Matrix4, Mesh,
+  MeshBasicNodeMaterial, Object3D, PlaneGeometry, Quaternion, SphereGeometry, TorusGeometry, Vector2, Vector3, type Material,
 } from 'three/webgpu';
-import { attribute, color, uniform } from 'three/tsl';
+import { color, uniform } from 'three/tsl';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { shade } from '../land/world/shade';
+import { agedGlass, agedMetal, dated, type Ages } from './aged';
 import { SIZE } from './car';
 import { HEADS, TAILS } from './lights';
 
@@ -19,6 +20,8 @@ type Finish = [color: number, rough: number, metal: number];
 type Piece = 'body' | 'hood' | 'left' | 'right' | 'tailgate' | 'steering' | 'needle' | 'wheel';
 const PAINT: Finish = [0x243e55, 0.28, 0.5], CHROME: Finish = [0xe1e5e9, 0.17, 0.95], BRUSHED: Finish = [0x9da5ae, 0.36, 0.85], TRIM: Finish = [0x68737e, 0.43, 0.7], STEEL: Finish = [0x4d535a, 0.5, 0.75], BLACK: Finish = [0x11161b, 0.78, 0],
   RUBBER: Finish = [0x202124, 0.9, 0], TAN: Finish = [0xa98454, 0.83, 0], PIPING: Finish = [0x735335, 0.9, 0], CARPET: Finish = [0x3e372b, 1, 0], ENGINE: Finish = [0x2d4656, 0.62, 0.45], RED: Finish = [0xa9080b, 0.24, 0.1], AMBER: Finish = [0xdc7416, 0.25, 0], LAMP: Finish = [0xd3dde2, 0.14, 0.25];
+/** How each of them gets old (`aged.ts`). */
+const agesAs = (f: Finish): Ages => (f === PAINT ? 'paint' : f === CHROME || f === BRUSHED || f === TRIM || f === STEEL ? 'bright' : f === TAN || f === PIPING || f === CARPET ? 'cloth' : f === RED || f === AMBER || f === LAMP ? 'lamp' : 'rubber');
 /** The bed is this much longer than the car it began as, and the middle moves back by half of it. The source's own middle is this high off the ground. */
 const LONGER = 0.4, SHIFT = LONGER / 2, UP = 0.666, REAR = -2.44 - LONGER, AXLES = [-1.5, 1.6], DOOR0 = -0.58, DOOR1 = 0.73, SILL = -0.21;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t, steps = (n: number) => Array.from({ length: n + 1 }, (_, i) => i / n);
@@ -31,8 +34,9 @@ export function createCarModel(): CarModel {
   const during = (p: Piece, draw: () => void) => { const was = piece; piece = p; draw(); piece = was; };
   const put = (g: BufferGeometry, into: typeof solid) => { g.clearGroups(); (into[piece] ??= []).push(g); };
   /** One bit of the car: where it goes and what it is made of. */
-  const add = (g: BufferGeometry, [color, rough, metal]: Finish, place?: Matrix4) => {
+  const add = (g: BufferGeometry, finish_: Finish, place?: Matrix4) => {
     if (place) g.applyMatrix4(place);
+    const [color, rough, metal] = finish_; dated(g, agesAs(finish_), piece === 'wheel' || piece === 'steering' || piece === 'needle' ? 0.8 : 0);
     const n = g.getAttribute('position').count, c = new Color(color), rgb = new Float32Array(n * 3), finish = new Float32Array(n * 2);
     for (let i = 0; i < n; i++) { rgb.set([c.r, c.g, c.b], i * 3); finish.set([rough, metal], i * 2); }
     if (!g.index) g.setIndex(Array.from({ length: n }, (_, i) => i));
@@ -58,7 +62,7 @@ export function createCarModel(): CarModel {
   /** A flat piece with four corners, or three. */
   const quad = ([a, b, c, d]: V[], outward: V) => sheet([0, 1], [0, 1], (u, v) => (u ? (v ? c : b) : v ? d ?? a : a), outward);
   const patch = (m: Finish, points: V[], outward: V) => add(quad(points, outward), m);
-  const pane = (g: BufferGeometry) => put(g, glass);
+  const pane = (g: BufferGeometry) => put(dated(g, 'none'), glass);
   const Y = new Vector3(0, 1, 0);
   const rod = (m: Finish, a: V, b: V, r: number, sides = 5, open = false) => {
     const from = new Vector3(...a), way = new Vector3(...b).sub(from), long = way.length();
@@ -239,10 +243,7 @@ export function createCarModel(): CarModel {
   });
 
   // ---------- join each piece, and hang it on its hinge ----------
-  const finish = attribute('finish', 'vec2') as Node<'vec2'>;
-  const metal = (both: boolean) => { const m = new MeshStandardNodeMaterial({ vertexColors: true, side: both ? DoubleSide : FrontSide }); m.name = both ? 'car, both sides' : 'car'; m.roughnessNode = finish.x; m.metalnessNode = finish.y; return m; };
-  const plain = metal(false), both = metal(true), clear = new MeshStandardNodeMaterial({ color: 0x6f8f96, metalness: 0.05, roughness: 0.07, transparent: true, opacity: 0.09, side: DoubleSide, depthWrite: false });
-  clear.name = 'car glass';
+  const plain = agedMetal(false), both = agedMetal(true), clear = agedGlass();
   let triangles = 0;
   const holder = (p: Piece, hinge: V = [0, 0, 0], own = false) => {
     const g = new Group(), shape = own ? new Vector3() : new Vector3(0, UP, SHIFT).sub(new Vector3(...hinge));

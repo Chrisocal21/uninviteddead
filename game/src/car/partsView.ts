@@ -1,20 +1,24 @@
 /** Draws the bolt-on parts: steel tube, plate and plank, made here to fit the El Cajon, in the car's own metres. The bull bar and the roof basket began as Project Baja's (`build_accessories.py`). Placeholders until there are better ones. */
 import { BoxGeometry, BufferAttribute, Color, CylinderGeometry, Group, Matrix4, Mesh, Quaternion, TorusGeometry, Vector3, type BufferGeometry, type Material } from 'three/webgpu';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { dated } from './aged';
 import type { PartId } from './parts';
 
 type V = [number, number, number];
 type Finish = [color: number, rough: number, metal: number];
 const BLACK: Finish = [0x1d2023, 0.62, 0.55], BARE: Finish = [0x6d6f70, 0.5, 0.75], RUST: Finish = [0x5e3a25, 0.9, 0.2], WOOD: Finish = [0x6f5940, 0.95, 0], STRAP: Finish = [0x7d6c4a, 0.95, 0], ROPE: Finish = [0x8b8577, 0.9, 0.1];
+/** High enough to be past the sills: these rust in spots, not from below. */
+const OVER = 0.6;
 const Y = new Vector3(0, 1, 0), ONE = new Vector3(1, 1, 1);
 
 /** Joins bits of steel and wood into one shape, in the car's own paint: how rough and metal each is travels with its color. */
 class Shop {
   private bits: BufferGeometry[] = [];
-  private add(g: BufferGeometry, [color, rough, metal]: Finish, m: Matrix4) {
+  private add(g: BufferGeometry, f: Finish, m: Matrix4) {
+    const [color, rough, metal] = f;
     const n = g.getAttribute('position').count, c = new Color(color), rgb = new Float32Array(n * 3), finish = new Float32Array(n * 2);
     for (let i = 0; i < n; i++) { rgb.set([c.r, c.g, c.b], i * 3); finish.set([rough, metal], i * 2); }
-    g.deleteAttribute('uv'); g.setAttribute('color', new BufferAttribute(rgb, 3)); g.setAttribute('finish', new BufferAttribute(finish, 2)); g.clearGroups(); this.bits.push(g.applyMatrix4(m));
+    g.deleteAttribute('uv'); g.setAttribute('color', new BufferAttribute(rgb, 3)); g.setAttribute('finish', new BufferAttribute(finish, 2)); g.clearGroups(); this.bits.push(dated(g.applyMatrix4(m), f === BLACK ? 'paint' : f === BARE || f === RUST ? 'bright' : 'cloth', OVER));
   }
   tube(f: Finish, r: number, ...points: V[]) { // each bend and end is capped by its neighbor's end
     for (let i = 1; i < points.length; i++) { const a = new Vector3(...points[i - 1]), way = new Vector3(...points[i]).sub(a), long = way.length(); this.add(new CylinderGeometry(r, r, long + r * 0.7, 8), f, new Matrix4().compose(a.addScaledVector(way, 0.5), new Quaternion().setFromUnitVectors(Y, way.normalize()), ONE)); }

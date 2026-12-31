@@ -36,7 +36,7 @@ export function sits(p: Pose, heightAt: (x: number, z: number) => number): Sits 
 export function carSolids(p: Pose, at: Sits, open: Opened, /** It is up on a lift: only the body counts, so somebody can walk under it. */ up = false): (Climb & { wood: boolean })[] {
   const part = (x0: number, x1: number, z0: number, z1: number, top: number, low = -0.2) => {
     const y = at.y + ((z0 + z1) / 2) * at.ahead + ((x0 + x1) / 2) * at.across;
-    return { points: [onCar(p, x0, z0), onCar(p, x1, z0), onCar(p, x1, z1), onCar(p, x0, z1)], y0: y + (up ? Math.max(low, 0.32) : low), y1: y + top, wood: false };
+    return { points: [onCar(p, x0, z0), onCar(p, x1, z0), onCar(p, x1, z1), onCar(p, x0, z1)], y0: y + (up ? Math.max(low, 0.385) : low), y1: y + top, wood: false };
   }, { half: w, front, back } = SIZE;
   return [
     part(-w, w, 0.98, front, 1.14), part(-w * 0.93, w * 0.93, BED.cab, 0.98, 1.72), part(-w, w, back, BED.cab, BED.floor), part(-w, -0.77, back, BED.cab, BED.rim), part(0.77, w, back, BED.cab, BED.rim),

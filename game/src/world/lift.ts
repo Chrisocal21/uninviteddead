@@ -5,7 +5,7 @@ import type { Pt } from '../land/valley/types';
 import { THICK, type Block, type Hole, type Inside } from './inside';
 
 /** How high the truck stands on it (m): somebody can walk under it, and it fits under the ceiling. How long the lift takes to come down, and the door to go up (s). */
-export const UP = 1.5, LOWERS = 7, ROLLS = 6;
+export const UP = 1.43, LOWERS = 7, ROLLS = 6;
 /** How far off a running generator can stand and still feed them (m), and how near you have to be to use them. */
 export const FEEDS = 12, NEAR = 3.6;
 /** How high the door has to be for somebody or something to fit under it: 0 shut to 1 up. */
