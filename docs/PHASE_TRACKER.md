@@ -4,21 +4,21 @@
 
 The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
-**Updated:** Dec 30, 2026, 4:20 PM
+**Updated:** Dec 30, 2026, 4:35 PM
 
 ## Start here
 
 *Where the work stopped on Dec 30, 2026. Whoever goes on, Chris or an AI tool, begins with this part.*
 
-**Where it stands:** everything that is finished is on `main` and live. Types, all 1,081 tests and the build pass, and the live site was played through once more at 4:05 PM in a clean browser: title, new game, pause, pack, phone, cooking, handing things to Wes, pump, rifle, truck, Compatibility mode and Low. No errors.
+**Where it stands:** everything that is finished is on `main` and live. Types, all 1,113 tests and the build pass. The live site was played through in a clean browser at 4:05 PM (title, new game, pause, pack, phone, cooking, handing things to Wes, pump, rifle, truck, Compatibility mode, Low), and the start, the phone's map, cooking and the truck again at 4:30 PM with everything in it. No errors.
 
 ### Handoff notes, Dec 30, 2026
 
-1. **New today:** 26 weapon parts and a Weapons tab, a new sawed-off, pistol and pump shotgun, **the hunting rifle**, old roads and sidewalks in both towns, cooking with 12 recipes, rounder menus, more light in the woods by day. From the chat: a crowbar, sitting down, trees that stay felled and grow again, talks that come from what just happened.
+1. **New today:** 26 weapon parts and a Weapons tab, a new sawed-off, pistol and pump shotgun, **the hunting rifle**, old roads and sidewalks in both towns, cooking with 12 recipes, rounder menus, more light in the woods by day. From the chat: a crowbar, sitting down, trees that stay felled and grow again, talks that come from what just happened, and since 4:30 PM wild food that goes bad, recipe books and the phone's own map ([WILD_FOOD.md](WILD_FOOD.md)). The needles on the truck's dash move.
 2. **Faster? Yes.** Low on the small graphics chip: 61 fps on average, 54 this morning, and the slowest moments went from 24 to 30. The stops right after you pick a hero are less than half as long. The rifle and the light in the woods cost nothing.
 3. **Play on Medium on the strong AMD chip:** 88 fps on Main Street and 62 in the Deep Woods, against 62 and 33 on High. A gaming laptop starts on Medium by itself now. If Settings still says High or Auto (High), pick Medium there. On the small chip stay on Low.
 4. **Left out:** your companion handing you things with a real hand (step 11), because the chat was working in `game/src/friend/` until the end of the day. High on the small chip was not measured: Medium is already too slow there.
-5. **Try first tonight:** the hunting rifle, in the chest of the camp south-east of town, and a deer to go with it. Then cook that meat at the fire. Then take the truck to Main Street, with Medium on.
+5. **Try first tonight:** the hunting rifle, in the chest of the camp south-east of town, and a deer to go with it. Then cook that meat at the fire: raw, it goes bad after 2 days. Then take the truck to Main Street, with Medium on.
 6. **Nobody has listened to the sounds** of the pump, the rifle and the cooking yet. Say what sounds wrong.
 7. **Go on with:** step 11, then "If there is time left" below, from the top.
 
@@ -186,7 +186,7 @@ The first three began about 40 commits before today's work. For each: bring the 
 - Some rooms are quite dark at noon. That waits for Chris's word on the new look. The woods are lighter since Dec 30.
 - In some town houses the stairs cut across a window.
 - The light of a lamp you put up goes through inner walls.
-- In the truck: no hands on the wheel, the needles never move, the mirrors are plain gray, and the road shows through a gap between the door and the dash.
+- In the truck: no hands on the wheel, and the mirrors are plain gray.
 - For about 4 seconds after the title, short presses on a controller do nothing.
 - Watering the garden uses no water and shows no stream.
 - "The Big River" in the Mods list puts you inside a bush.

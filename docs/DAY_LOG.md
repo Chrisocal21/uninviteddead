@@ -6,18 +6,22 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 30, 2026, 4:19 PM
+**Last update:** Dec 30, 2026, 4:33 PM
 
-- **Step:** If there is time left: small faults
-- **Doing:** A small fault or two that can be finished and checked before 4:45 PM
-- **Next:** The last line here at 4:45 PM
-- **The live game:** A gaming laptop starts on Medium graphics
+- **Step:** Done for today
+- **Doing:** Nothing new is started any more. A last look that everything is pushed
+- **Next:** The companion handing you things (step 11), in the next run
+- **The live game:** Everything from today, also the wild food and the phone's map from the chat
 - **Stuck or broken:** Nothing
 - **Waiting on Chris:** Nothing right now
 
 ## Newest pictures
 
 All of them, with captions: [docs/pictures](pictures/README.md).
+
+![The needles on the dash move now: speed on the left, engine warmth on the right. On the live site, Medium graphics.](pictures/2026-12-30/1631-truck-dash.jpg)
+
+*4:31 PM, step Small faults: The needles on the dash move now: speed on the left, engine warmth on the right. On the live site, Medium graphics.*
 
 ![The same spot in the woods at noon, left before and right now. The ground, the ferns and the camp can be made out; nights stay as dark as they were.](pictures/2026-12-30/1602-woods-light.jpg)
 
@@ -26,10 +30,6 @@ All of them, with captions: [docs/pictures](pictures/README.md).
 ![New this afternoon, made by our own code: walnut, blued steel, a bolt. It holds four rounds and hits as far as you can see. The first one lies in an abandoned camp.](pictures/2026-12-30/1557-hunting-rifle.jpg)
 
 *3:57 PM, step 9: New this afternoon, made by our own code: walnut, blued steel, a bolt. It holds four rounds and hits as far as you can see. The first one lies in an abandoned camp.*
-
-![After each shot the right hand lets go of the stock and works the bolt: up, back, forward, down.](pictures/2026-12-30/1557-hunting-rifle-bolt.jpg)
-
-*3:57 PM, step 9: After each shot the right hand lets go of the stock and works the bolt: up, back, forward, down.*
 
 ## Today's steps
 
@@ -50,6 +50,7 @@ What each step means is in [PHASE_TRACKER.md](PHASE_TRACKER.md), under "Today".
 
 **Dec 30, 2026**
 
+- **4:33 PM** **Two small faults in the truck are fixed:** the needles on the dash move (speed, revs and how warm the engine is), and the road no longer shows through by your feet. The chat's wild food, recipe books and phone map came onto the main version at the same time. All 1,113 tests pass with everything together, and the live site was played once more: start, phone map, cooking and the truck, no errors. The start runs at 72 fps on Medium.
 - **4:19 PM** **A gaming laptop starts on Medium now, not on High.** The game took its chip for a desktop card. At the old bridge, the first thing a new player sees, that is 62 fps instead of 42, with nearly the same picture. A faster laptop still goes up to High by itself, and what a player picked in Settings stays.
 - **4:16 PM** **The handoff notes are written**, at the top of [PHASE_TRACKER.md](PHASE_TRACKER.md): what is new, what was left out, whether it got faster, and what to try first tonight. Before that, a last look at the live site in a clean browser: new game, pause, pack, phone, cooking, handing things to Wes, the pump, the rifle, the truck, Compatibility mode and Low all work, with no error. The new light in the woods costs nothing: 61 fps with and without it.
 - **4:03 PM** **More light in the woods by day** is live. Deep under the trees the ground, the ferns and the trunks can be made out at noon, about three quarters brighter on the ground. Open land, dawn, dusk and night are as they were, and it costs no speed. Step 11 (your companion hands you things) is left out today, because another chat is working in that part of the code until 5:00 PM.

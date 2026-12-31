@@ -8,6 +8,13 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 30, 2026
 
+### Driving into town
+
+![The needles on the dash move now: speed on the left, engine warmth on the right. On the live site, Medium graphics.](2026-12-30/1631-truck-dash.jpg)
+
+The needles on the dash move now: speed on the left, engine warmth on the right. On the live site, Medium graphics.  
+*4:31 PM, step Small faults. File: `docs/pictures/2026-12-30/1631-truck-dash.jpg`*
+
 ### More light in the woods
 
 ![The same spot in the woods at noon, left before and right now. The ground, the ferns and the camp can be made out; nights stay as dark as they were.](2026-12-30/1602-woods-light.jpg)
