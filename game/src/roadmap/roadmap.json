@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 10:47",
+  "updated": "2026-12-31 10:48",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -16,7 +16,8 @@
       { "name": "Shops that show what people grabbed first", "state": "built" },
       { "name": "Deer that lie the way they fall", "state": "built" },
       { "name": "The fire station, with a generator on propane", "state": "built" },
-      { "name": "The sawed-off has to be found", "state": "now" },
+      { "name": "The sawed-off has to be found", "state": "built" },
+      { "name": "What trips up somebody new, fixed", "state": "now" },
       { "name": "Boards get weak", "state": "built" }
     ] },
     { "day": "2027-01-01", "name": "Friday", "about": "Two people, one world.", "items": [
@@ -38,7 +39,7 @@
           { "name": "The first part of cooking, and two people at one fire", "state": "built" },
           { "name": "A crafting table, and a table to cut up an animal on", "state": "built" },
           { "name": "Better hands, guns and knives", "state": "built" },
-          { "name": "The sawed-off has to be found", "state": "now" },
+          { "name": "The sawed-off has to be found", "state": "built" },
           { "name": "What goes wrong on the first day, fixed: sleeping with two, the kitchen knife and more", "state": "now" },
           { "name": "More to make at the crafting table, and less in your bare hands", "state": "next" }
         ],
