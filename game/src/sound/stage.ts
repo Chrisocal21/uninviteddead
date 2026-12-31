@@ -12,7 +12,7 @@ export type Voice = {
   /** It is over at this time (the device's clock), and can go. */ until(t: number): void;
   end(): void;
 };
-type Live = { at: Spot; round: number; tone: BiquadFilterNode; level: GainNode; there: GainNode; both: GainNode; lean: StereoPannerNode; even: BiquadFilterNode; pan: PannerNode; ends: number; exact: boolean; dull: number; dark: number; leans: number; x: number; y: number; z: number };
+type Live = { at: Spot; round: number; tone: BiquadFilterNode; level: GainNode; there: GainNode; both: GainNode; lean: StereoPannerNode; even: BiquadFilterNode; pan: PannerNode; ends: number; exact: boolean; bare: boolean; dull: number; dark: number; leans: number; x: number; y: number; z: number };
 
 /** The exact kind makes the low notes louder by itself, most of all here (Hz): measured in Chrome on Dec 31, 2026, 4 dB at 200 Hz straight ahead. This takes it back out, so nothing is louder than it was. */
 const BOOM = 165, BOOM_OFF = -6;
@@ -31,16 +31,16 @@ export function createStage(ctx: BaseAudioContext | null) {
   const share = (v: Live, now: boolean) => { const s = shares(v.round, v.exact), t = ctx!.currentTime; if (now) { v.there.gain.value = s.there; v.both.gain.value = s.both; } else { v.there.gain.setTargetAtTime(s.there, t, SLIDE); v.both.gain.setTargetAtTime(s.both, t, SLIDE); } };
   /** How dull it is by now, and how far it leans: that changes as you turn your head. */
   const tint = (v: Live, now: boolean) => {
-    const dark = darker(v.dull, behind(ears, v.at), v.exact); if (now) v.tone.gain.value = dark; else if (Math.abs(dark - v.dark) > 0.25) v.tone.gain.setTargetAtTime(dark, ctx!.currentTime, 0.04); if (now || Math.abs(dark - v.dark) > 0.25) v.dark = dark;
+    const dark = darker(v.dull, behind(ears, v.at) * Math.min(1, (1 - v.round) / (1 - ROUND)), v.exact); if (now) v.tone.gain.value = dark; else if (Math.abs(dark - v.dark) > 0.25) v.tone.gain.setTargetAtTime(dark, ctx!.currentTime, 0.04); if (now || Math.abs(dark - v.dark) > 0.25) v.dark = dark;
     const to = v.exact ? LEAN * side(ears, v.at) : 0; if (now) v.lean.pan.value = to; else if (Math.abs(to - v.leans) > 0.01) v.lean.pan.setTargetAtTime(to, ctx!.currentTime, 0.03); else return; v.leans = to;
   };
-  const cover = (v: Live, now: boolean) => { const dull = knows?.dull(v.at) ?? 0; if (!now && dull === v.dull) return; v.dull = dull; if (now) v.level.gain.value = levelOf(dull); else v.level.gain.setTargetAtTime(levelOf(dull), ctx!.currentTime, SLIDE); tint(v, now); };
+  const cover = (v: Live, now: boolean) => { const dull = v.bare ? 0 : knows?.dull(v.at) ?? 0; if (!now && dull === v.dull) return; v.dull = dull; if (now) v.level.gain.value = levelOf(dull); else v.level.gain.setTargetAtTime(levelOf(dull), ctx!.currentTime, SLIDE); tint(v, now); };
   const drop = (v: Live) => { if (!live.delete(v)) return; v.tone.disconnect(); v.level.disconnect(); v.there.disconnect(); v.both.disconnect(); v.lean.disconnect(); v.even.disconnect(); v.pan.disconnect(); };
   const kind = (v: Live, fine: boolean) => { v.exact = fine; v.pan.panningModel = fine ? 'HRTF' : 'equalpower'; v.even.gain.value = fine ? BOOM_OFF : 0; };
 
-  /** `to`: what it joins. `fine`: the slow, exact kind of direction, for what matters. The spot may be something that moves: it is followed. */
-  const voice = (at: Spot, to: AudioNode, { fine = false, round = ROUND }: { fine?: boolean; round?: number } = {}): Voice => {
-    const c = ctx!, v: Live = { at, round, tone: c.createBiquadFilter(), level: c.createGain(), there: c.createGain(), both: c.createGain(), lean: c.createStereoPanner(), even: c.createBiquadFilter(), pan: c.createPanner(), ends: Infinity, exact: false, dull: 0, dark: 0, leans: 0, x: NaN, y: NaN, z: NaN };
+  /** `to`: what it joins. `fine`: the slow, exact kind of direction, for what matters. The spot may be something that moves: it is followed. `bare`: whoever plays it knows about walls already. */
+  const voice = (at: Spot, to: AudioNode, { fine = false, round = ROUND, bare = false }: { fine?: boolean; round?: number; bare?: boolean } = {}): Voice => {
+    const c = ctx!, v: Live = { at, round, bare, tone: c.createBiquadFilter(), level: c.createGain(), there: c.createGain(), both: c.createGain(), lean: c.createStereoPanner(), even: c.createBiquadFilter(), pan: c.createPanner(), ends: Infinity, exact: false, dull: 0, dark: 0, leans: 0, x: NaN, y: NaN, z: NaN };
     v.tone.type = 'highshelf'; v.tone.frequency.value = HIGHS; v.even.type = 'peaking'; v.even.frequency.value = BOOM; v.even.Q.value = 0.6; v.pan.rolloffFactor = 0; // how loud it is by how far off it is, is for whoever plays it to say
     if (fine) { const all = [...live].filter((o) => o.exact), out = exact(all.map((o) => far(o.at)), far(at)); if (out !== null) { if (out >= 0) { kind(all[out], false); share(all[out], false); } } else fine = false; }
     kind(v, fine); place(v); cover(v, true); share(v, true);
