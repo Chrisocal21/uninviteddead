@@ -18,6 +18,8 @@ export const PREPS = {
   burger: { at: 'board', needs: { patties: 1, bread: 1, chopped: 1 }, gives: { id: 'burger', n: 1 }, how: 'knead', first: 1.8, each: 0.4 },
   chop: { at: 'board', needs: { onion: 1 }, gives: { id: 'chopped', n: 1 }, how: 'slice', first: 1.8, each: 0.4 },
 } as const satisfies Record<string, Prep>;
+/** Any knife cuts meat, the one from a kitchen drawer too, although you would not hit anybody with it. */
+export const canCut = (p: Pick<Pack, 'count' | 'blades'>) => p.blades().length > 0 || p.count('knife') > 0;
 export type PrepId = keyof typeof PREPS;
 export const PREP_IDS = Object.keys(PREPS) as PrepId[];
 export const prep = (id: PrepId): Prep => PREPS[id];

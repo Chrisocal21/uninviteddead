@@ -12,7 +12,7 @@ export const HOBS: Record<HobKind, Hob> = {
   barrel: { out: 0.16, size: 0.78, top: 0.925, grate: { at: 0.857, size: 0.85 } }, stove: { out: 0, size: 0.85, top: 0.708, grate: null },
 };
 /** How high a pot hangs from its hook (m). */
-export const HANGS = 0.52;
+export const HANGS = 0.48;
 /** The places a dish can have there. */
 export function placesFor(kind: HobKind, where: Where): number[] { return kind === 'stove' ? [0, 1] : kind === 'tripod' && where === 'pot' ? [HOOK] : kind === 'camp' && where !== 'fire' ? [1, 2, 3] : [0, 1, 2, 3]; }
 /** Where one is: `u` to its right, `v` to its front, `y` up from its foot. `turn`: which way a handle points, always away from the fire. */

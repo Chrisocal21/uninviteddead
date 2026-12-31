@@ -3,7 +3,7 @@ import type { Bare } from '../land';
 import type { Spot, Stack } from '../loot/loot';
 import { mulberry32 } from '../land/util/rng';
 import type { Pt } from '../land/valley/types';
-import { HOBS, placeAt } from '../camp/hobs';
+import { HANGS, HOBS, placeAt } from '../camp/hobs';
 import type { Climb } from './climbs';
 import { HERE } from './here';
 import type { PlaceId } from './places';
@@ -20,10 +20,12 @@ export const CLEARED = 5.5;
 export const ROUND = -0.068;
 /** On the first of the four places round the fire, with its handle outward. */
 const panAt = (wiggle: number): Pick<Part, 'x' | 'z' | 'yaw'> => { const { u, v, turn } = placeAt('camp', 0), yaw = turn + (wiggle - 0.5) * 0.5; return { x: u - ROUND * Math.cos(yaw), z: v + ROUND * Math.sin(yaw), yaw }; };
+/** The hook hangs this far from the middle of the tripod's model (m): that is what goes over the fire, so its feet stand round the stones and the pot is in the hook. */
+export const HOOKED = 0.18;
 /** The shelter's open side looks at the fire. */
 function setOut(seed: number): Part[] {
   const rnd = mulberry32(seed), off = (v: number) => (rnd() - 0.5) * v, hung = rnd() < 0.5, parts: Part[] = [{ what: 'campfire', x: 0, z: 0, yaw: rnd() * 6, solid: [0.7, 0.7, 0.2] }];
-  if (hung) parts.push({ what: 'cooking_tripod', x: 0, z: 0, yaw: rnd() * 6 }, { what: 'cooking_pot', x: 0, z: 0, yaw: rnd() * 6, up: 0.52 });
+  if (hung) { const yaw = rnd() * 6; rnd(); parts.push({ what: 'cooking_tripod', x: HOOKED * Math.cos(yaw), z: -HOOKED * Math.sin(yaw), yaw }, { what: 'cooking_pot', x: 0, z: 0, yaw: yaw + Math.PI / 2, up: HANGS }); } // its hook goes across the handle
   else parts.push({ what: 'campfire_grate', x: 0, z: 0, yaw: rnd() * 6, up: 0.2 }, { what: 'frying_pan', ...panAt(rnd()), up: HOBS.camp.top });
   parts.push({ what: 'tarp', x: 0, z: -2.9, yaw: off(0.1) }, { what: 'bedroll', x: off(0.3), z: -3, yaw: Math.PI / 2 + off(0.15) + (rnd() < 0.5 ? Math.PI : 0) });
   parts.push({ what: 'storage_chest', x: 2.5 + off(0.3), z: -2.2 + off(0.3), yaw: -0.5 + off(0.4), solid: [0.8, 0.49, 0.36] });
