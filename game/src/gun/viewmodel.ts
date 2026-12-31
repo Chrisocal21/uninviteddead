@@ -51,12 +51,12 @@ const REST_AT: Record<GunId, THREE.Vector3> = { pistol: REST_POSITION, shotgun: 
 const OUT = { pistol: [-0.03, 0.01, -0.04, 0.06], shotgun: [-0.05, 0.015, -0.07, 0.18], pump: [-0.07, 0.03, -0.16, 0.14], rifle: [-0.05, 0.005, -0.12, 0.16] };
 /** How each gun is turned while you load it: pitch, yaw and roll. The broken shotgun shows its open end to the hand with the shells; the pump is turned over to show the opening under it; the rifle is filled from above. */
 const LOADING = { pistol: [0.3, 0, -0.5], shotgun: [0.22, -0.3, 0.22], pump: [0.3, -0.12, -0.85], rifle: [0.1, 0.02, 0.22] };
-/** The hatchet leans in over the crosshair: pitch, yaw and roll; and how far from there it swings (m). */
-const HATCHET_TURN = [-0.35, 0.4, 0.15], HATCHET_OUT = [0.08, -0.03];
-/** Where the knives and the hatchet are carried. */
-const BLADE_POSITION: Record<MeleeId, THREE.Vector3> = { hunting: new THREE.Vector3(0.1, -0.165, -0.38), stone: new THREE.Vector3(0.1, -0.165, -0.38), hatchet: new THREE.Vector3(0.17, -0.2, -0.42) };
-/** How a knife is carried: the fist turned over, its back up, so the blade runs out to the right: pitch, yaw and roll. */
-const KNIFE_TURN: [number, number, number] = [0.34, 0.22, 1.78];
+/** The hatchet leans ahead beside the middle of the view, in a straight wrist: pitch, yaw and roll; and how far from there it swings (m). */
+const HATCHET_TURN = [-0.61, 0.1, 0.15], HATCHET_OUT = [0.045, -0.072];
+/** Where the knives and the hatchet are carried, and a knife while it cuts something up. */
+const BLADE_POSITION: Record<MeleeId, THREE.Vector3> = { hunting: new THREE.Vector3(0.15, -0.195, -0.37), stone: new THREE.Vector3(0.15, -0.195, -0.37), hatchet: new THREE.Vector3(0.17, -0.2, -0.42) }, CARVES = new THREE.Vector3(0.1, -0.165, -0.38);
+/** How a knife is carried: its blade ahead, a little up, and in to the middle: pitch, yaw and roll. */
+const KNIFE_TURN: [number, number, number] = [-0.46, 0.25, 0.35];
 /** The lens the positions above were set for (degrees). */
 const LENS = 75;
 /** How long bringing the gun to your eye takes (s), and a full walk's speed (m/s). */
@@ -411,7 +411,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
       aimProgress = clamp(aimProgress + (held.aiming ? aimStep : -aimStep), 0, 1);
       aim = smooth(aimProgress);
       const loose = 1 - aim * 0.8;
-      basePosition.copy(blade ? BLADE_POSITION[blade] : REST_AT[mine_]);
+      basePosition.copy(blade ? (cutting && blade !== 'hatchet' ? CARVES : BLADE_POSITION[blade]) : REST_AT[mine_]);
       // a narrower view brings everything closer: hold the gun further out by as much
       const loading = onebyone ? feeding : reloading ? smooth(clamp(progress * 6, 0, 1)) * smooth(clamp((1 - progress) * 6, 0, 1)) : 0, out_ = blade ? 0 : Math.max(loading, mending, look) * (1 - aim), place = OUT[mine_], load = LOADING[mine_];
       // ready: near the middle, and turned so that the barrel meets the dot. Whatever else your hands do has the gun where that needs it
@@ -458,7 +458,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
         wantAt.set(forearm.x - 0.085 - 0.015 * Math.cos(a), forearm.y + 0.025 + 0.05 * Math.sin(a), forearm.z - 0.03 + 0.035 * Math.cos(a)); wantTurn.set(0.1 - 0.35 * Math.sin(a), -0.75, 0.3 + 0.5 * Math.cos(a));
       } else if (what === 'pills') { const lift = smooth(clamp(k / 0.4, 0, 1)) * (1 - smooth(clamp((k - 0.68) / 0.3, 0, 1))); wantAt.set(-0.16 + 0.13 * lift, -0.34 + 0.23 * lift, -0.32 + 0.1 * lift); wantTurn.set(0.9 + 0.6 * lift, -0.5 - 0.3 * lift, 1.4 * lift); }
       else if (held.off === 'shove' && held.bash !== null) { const o = Math.max(0, out), b = Math.max(0, -out); wantAt.set(-0.2 + 0.13 * o, -0.36 + 0.24 * o + 0.06 * b, -0.3 - 0.3 * o + 0.12 * b); wantTurn.set(0.4 + 0.95 * o, -0.2, 0.5 - 0.4 * o); }
-      else if (striking) wantAt.set(-0.2, -0.2, -0.38), wantTurn.set(0.8, -0.45, 1.1); // up on guard
+      else if (striking) wantAt.set(-0.24, -0.44, -0.26), wantTurn.set(0.5, -0.3, 0.9); // the other hand has nothing to do in it
       else if (planted > 0.3) { const a = stepped * 0.9; wantAt.set(-0.19, -0.24 + 0.07 * Math.max(0, Math.cos(a)), -0.4 - 0.11 * Math.sin(a)); wantTurn.set(0.1, -0.2, 0.1); }
       else if (dash > 0.3) wantAt.set(-0.26 + 0.11 * other, -0.54 + (0.14 + 0.28 * peek.left) * other, -0.14 - 0.28 * other), wantTurn.set(0.2 + 0.85 * other, -0.15 - 0.3 * other, 1.25);
       else if (fitting) { const a = k * (what === 'bench' ? 34 : 26); wantAt.set(-0.12 + 0.012 * Math.sin(a), -0.17 + 0.008 * Math.sin(a * 1.7), -0.42 + 0.02 * Math.cos(a)); wantTurn.set(0.3 + 0.1 * Math.sin(a), -0.75, 0.9 + 0.35 * Math.sin(a)); } // parts
@@ -468,7 +468,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
       if (off < 0.02) { freeAt.copy(wantAt); freeTurn.copy(wantTurn); }
       const stowed = held.climbing !== null && hung > 0.8;
       pistol.visible = !long && !blade && !stowed; shotgun.root.visible = shotgunHeld && !stowed; pumpGun.root.visible = pumpHeld && !stowed; rifle.root.visible = rifleHeld && !stowed;
-      for (const id of Object.keys(blades) as MeleeId[]) { const { object, careful } = blades[id], mine = id === blade && !stowed; object.visible = mine && !held.rod && !(cutting && careful); if (careful && careful.object !== object) careful.object.visible = mine && cutting; }
+      for (const id of Object.keys(blades) as MeleeId[]) { const { object, careful } = blades[id], mine = id === blade && !stowed; object.visible = mine && !held.rod; if (careful && careful.object !== object) careful.object.visible = mine && cutting; }
       roll.visible = mending > 0.2 && off > 0.4; wrap.visible = mending > 0.2 && k > 0.12; wrap.scale.y = 0.02 + 0.09 * k; wrap.position.z = 0.115;
 
       rightGroup.position.set(0, 0, 0); rightGroup.quaternion.identity(); rightGroup.scale.set(1, 1, 1);

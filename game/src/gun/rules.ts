@@ -59,6 +59,10 @@ export const GUARD = { takes: 0.15, beast: 0.5, costs: 7, wide: 1.2 };
 /** Is a blow from there one you can stop, facing this way? */
 export function stops(me: { x: number; z: number; yaw: number }, from: { x: number; z: number }): boolean { const x = from.x - me.x, z = from.z - me.z, d = Math.hypot(x, z); return d < 1e-3 || (-Math.sin(me.yaw) * x - Math.cos(me.yaw) * z) / d > Math.cos(GUARD.wide); }
 export const swingOf = (id: HeldId): Swing => (isGun(id) ? BASH : MELEE[id]);
+/** A knife's blows take turns: a quick thrust, a slash, another one back, and a heavy one from above. How long each takes and what it does, against the numbers in the table: over a round of them it comes to just that, and it never takes more of them than before to bring one of the dead down. */
+export const KNIFE_TURNS = [{ time: 0.88, harm: 0.9 }, { time: 0.96, harm: 0.95 }, { time: 0.96, harm: 0.95 }, { time: 1.2, harm: 1.2 }] as const;
+/** The `n`th blow, counted from 1. */
+export function turnOf(s: Swing, id: HeldId, n: number): Swing { if (isGun(id) || id === 'hatchet' || n < 1) return s; const { time, harm } = KNIFE_TURNS[(n - 1) % KNIFE_TURNS.length]; return { ...s, seconds: s.seconds * time, lands: s.lands * time, damage: s.damage * harm }; }
 /** Where a weapon's numbers come from: as it was made, or with parts on it (`parts.ts`). `swap`: seconds after taking it in hand before you can use it. */
 export type Numbers = { gun(id: GunId): GunStats; swing(id: HeldId): Swing; swap(id: HeldId): number };
 export const PLAIN: Numbers = { gun: (id) => GUNS[id], swing: swingOf, swap: () => SWAP };
@@ -81,6 +85,7 @@ export class Arms {
   private cool = 0; private left = 0; private swing = 0; private landed = false; private stuck = 0;
   /** How long this reload, or this shell, takes. */ private whole = 1; /** It was empty when you began to load. */ private fresh = false; /** Until the pump is worked, and what is left of working it (s). */ private wait = 0; private work = 0; /** Asked for while your hands were busy: done as soon as they are free. */ private due: 'fire' | 'reload' | null = null; private last: GunId = 'pump';
   /** This hit is with the free hand, or a foot. */ off: Off | null = null;
+  /** Hits so far, with anything. */ private blow = 0;
   /** `spare`: rounds carried beyond what is loaded. `blades`: what there is to hit with. `can`: what each of them can do. */
   constructor(readonly spare: Record<GunId, number>, private blades: () => MeleeId[] = () => [], private can: Numbers = PLAIN, /** The guns you have. */ readonly guns: () => readonly GunId[] = () => YOURS) { this.ammo = { pistol: can.gun('pistol').magazine, shotgun: can.gun('shotgun').magazine, pump: 0, rifle: 0 }; }
 
@@ -112,7 +117,7 @@ export class Arms {
   }
 
   /** What this hit does. */
-  get hit(): Swing { return this.off ? OFF[this.off] : this.can.swing(this.id); }
+  get hit(): Swing { return this.off ? OFF[this.off] : turnOf(this.can.swing(this.id), this.id, this.blow); }
   /** 0 to 1 through a hit, or null. */
   get bashing(): number | null { return this.swing > 0 ? 1 - this.swing / this.hit.seconds : null; }
   /** It met something: it stays there this long (s) before it goes on. */
@@ -137,7 +142,7 @@ export class Arms {
       if (!this.landed && this.swing <= hit.seconds - hit.lands) { this.landed = true; out.push('bash'); }
       if (this.swing > 0) return out; // both hands are busy
     }
-    if (w.bash || (w.fire && !isGun(id) && this.cool <= 0)) { this.drop(); this.off = !w.bash || isGun(id) ? null : w.guard ? 'kick' : 'shove'; this.swing = this.hit.seconds; this.landed = false; this.stuck = 0; return [...out, 'swing']; } // so does this
+    if (w.bash || (w.fire && !isGun(id) && this.cool <= 0)) { this.drop(); this.off = !w.bash || isGun(id) ? null : w.guard ? 'kick' : 'shove'; this.blow++; this.swing = this.hit.seconds; this.landed = false; this.stuck = 0; return [...out, 'swing']; } // so does this
     const other = this.other(w);
     if (other !== id) { // this drops a reload half done
       this.id = other; if (LONG_GUNS.includes(other as GunId)) this.last = other as GunId;
