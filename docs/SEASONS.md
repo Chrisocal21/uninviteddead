@@ -2,7 +2,7 @@
 
 *Part 10, Inbox, of the plan. The map of all parts is in [MASTER.md](../MASTER.md). It belongs together with [NIGHT_IDEAS.md](NIGHT_IDEAS.md), [WEATHER.md](WEATHER.md) and [POWER_AND_WATER.md](POWER_AND_WATER.md).*
 
-**From the call on Dec 31, 2026, 8:15 to 8:48 AM. None of it is built, and none of it is for today.** "Yes" means Claude suggested it on the phone and Chris said yes. There is no story in this file.
+**From the call on Dec 31, 2026, 8:15 to 8:50 AM. None of it is built, and none of it is for today.** "Yes" means Claude suggested it on the phone and Chris said yes. There is no story in this file.
 
 **The one idea behind it.** Yes: the year itself is the challenge, and getting through your first winter is the first big goal. Everything below hangs on that.
 
@@ -10,10 +10,11 @@
 
 - **Chris:** the year goes at its real pace. It is not sped up.
 - Yes: so the game starts in fall, and winter is near.
+- **Yes (8:50 AM): the first day is October 25.** Snow can stick from about November 20, around 10 hours of play in.
 
 **Checked in the code:** today the game has no year at all. Every single day is June 21, with night from 20:30 to 4:45, however long you play. So a calendar is the first piece, and nothing else here works without it.
 
-**Which day? Suggested by Claude: October 25.** Real numbers for Concrete, at 24 minutes a day:
+**What that means in daylight.** Real numbers for Concrete, at 24 minutes a day:
 
 | | Light from | to | After |
 |---|---|---|---|
