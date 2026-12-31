@@ -13,6 +13,10 @@
 | 3 | **Boots that were found cannot be put on.** "There's no ability to put clothing on that you pick up." | True for all clothes: shirt, jeans, boots, rain jacket, cap, gloves. They sit in the pack and nobody can wear them | **On today's list**, after the drop |
 | 4 | **The bar at the bottom cannot be touched.** The player: "I just put carrots on my 4, but my 5 slot's open. It doesn't really matter, I can't touch it." **Chris:** "Do 1 through 0 on your hotbar at the bottom of the screen, and have it so you can mix and match what you want, just like Dune." | True: the five slots are fixed. 1 is the pistol, 2 the shotgun or rifle, 3 the knife or axe, 4 whatever there is to eat or drink, 5 medicine. You cannot say what goes where | **On today's list**, right after the drop |
 | 5 | **You want to work with the person in the pack page.** Chris: "The biggest thing is making the tab, basically your pack menu, interactable with the character." | Today the page is a list. You cannot put a thing on the body or in the bar | Together with number 4 |
+| 6 | **"Would you quit moving?"** Said while they stood in front of the companion and one of the dead was near | Not sure yet: he may keep walking while you choose something from his menu. Has to be looked at in the game | To check |
+| 7 | **"He just morphed inside."** Somebody went through something solid | Not sure who: one of the dead or the companion, through a wall or a door. The stiff fall of the dead right after it is known and on today's list | To check |
+
+**What worked:** the companion's menu when you walk up to him. Chris: "It used to be a full-blown page, but it was way too much. You gotta keep it simple. I like that better." With me, behind me, protect: "That way he's not running off, and I can just do what I gotta do." It stays this small.
 
 ## 1. Shelves show what you can take
 
@@ -61,11 +65,13 @@
 
 - **Which number for what (Chris and the player, 12:30 PM):** "One through three can be weapons." After that everybody does it their own way: "I always put bandages in easy reach so I can attack and then heal and attack, and food and water I put at 9 and 10. That way I know it's there and I know how much I have, but you don't have to hit it all the time."
 
+**Chris, 12:33 PM:** "I think everything should be where you want it. So any player." So the table is only how it comes. All ten can be changed, 1 to 3 as well.
+
 | Slot | What it comes with | What may go there |
 |---|---|---|
-| 1 | Pistol, or a rifle | Weapons |
-| 2 | Shotgun, or another big gun | Weapons |
-| 3 | Knife, axe, hatchet | Weapons, and tools you can hit with |
+| 1 | Pistol, or a rifle | Anything |
+| 2 | Shotgun, or another big gun | Anything |
+| 3 | Knife, axe, hatchet | Anything |
 | 4 | **Bandages,** in easy reach | Anything |
 | 5 | First aid kit or painkillers | Anything |
 | 6, 7, 8 | Free: hammer, fishing rod, whatever you carry | Anything |
