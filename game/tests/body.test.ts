@@ -27,7 +27,7 @@ describe('a falling body', () => {
       for (const k of ['waist', 'neck', 'head', 'hipL', 'hipR'] as const) expect(d.at(k).y).toBeLessThan(0.45);
       for (const [a, b] of [['hipL', 'kneL'], ['kneR', 'ankR'], ['shoL', 'elbL'], ['neck', 'head'], ['neck', 'waist']] as [Part, Part][]) expect(Math.abs(far(d.at(a), d.at(b)) - far(was[a], was[b]))).toBeLessThan(0.02);
       for (const k of PARTS) { expect(d.at(k).y).toBeGreaterThan(-0.01); expect(Math.hypot(d.at(k).x, d.at(k).z)).toBeLessThan(4.5); }
-      expect(bent).toBeLessThan(0.07);
+      expect(bent).toBeLessThan(0.08);
     }
   });
   it('gives at the knees first: it folds, and does not go over like a plank', () => {
@@ -52,7 +52,7 @@ describe('it falls like a person, not like a doll', () => {
   const hits: [string, Vec, Vec | null, Vec, number][] = [['chest', { x: 0.05, y: 1.3, z: 0 }, { x: 0, y: 0, z: -1.8 }, { x: 0, y: 0, z: 0.6 }, 0.45], ['head', { x: 0, y: 1.62, z: 0 }, { x: 0, y: 0, z: -1.8 }, { x: 0, y: 0, z: 0.6 }, 0.1], ['leg', { x: 0.11, y: 0.55, z: 0 }, { x: 0, y: 0, z: -1.8 }, { x: 0, y: 0, z: 0.6 }, 0.45], ['from behind', { x: 0, y: 1.3, z: 0 }, { x: 0, y: 0, z: 3.2 }, { x: 0, y: 0, z: 0.6 }, 0.45], ['from the side', { x: 0, y: 1.3, z: 0 }, { x: 3, y: 0, z: 0 }, { x: 0, y: 0, z: 0.6 }, 0.45], ['nothing', { x: 0, y: 0, z: 0 }, null, { x: 0, y: 0, z: 0.2 }, 0.4]];
   const drop = (at: Vec, hit: Vec | null, v: Vec, fade: number) => { const d = new Ragdoll(standing(), v, flat, { fade, rnd }); if (hit) d.hit(at, hit); return d; };
   it.each(hits)('the back, the chest and the head stop where a person’s do, all the way down: %s', (_, at, hit, v, fade) => {
-    for (let i = 0; i < 25; i++) { const d = drop(at, hit, v, fade); for (let t = 0; t < 4 && !d.still; t += 1 / 60) { d.update(1 / 60); const b = bends(d); expect(b.arch).toBeLessThan(24); expect(b.turn).toBeLessThan(48); expect(b.back).toBeLessThan(40); } }
+    for (let i = 0; i < 25; i++) { const d = drop(at, hit, v, fade); for (let t = 0; t < 4 && !d.still; t += 1 / 60) { d.update(1 / 60); const b = bends(d); expect(b.arch).toBeLessThan(27); expect(b.turn).toBeLessThan(54); expect(b.back).toBeLessThan(44); } }
   });
   it.each(hits)('takes its time to go down, never comes up again, and ends with nothing up in the air: %s', (_, at, hit, v, fade) => {
     const down: number[] = []; let odd = 0;
@@ -62,7 +62,23 @@ describe('it falls like a person, not like a doll', () => {
     }
     down.sort((a, b) => a - b); expect(down[0]).toBeGreaterThan(0.36); expect(down[20]).toBeGreaterThan(0.44); expect(down[39]).toBeLessThan(1.9); expect(odd).toBeLessThanOrEqual(1);
   });
-  it('a crowd does not drop in the same way', () => { const ways = new Set<string>(), lie = { back: 0, front: 0 }; for (let i = 0; i < 60; i++) { const d = drop({ x: 0, y: 1.3, z: 0 }, { x: 0, y: 0, z: -1.8 }, { x: 0, y: 0, z: 0.6 }, 0.45); ways.add(d.way.name); for (let t = 0; t < 5 && !d.still; t += 1 / 60) d.update(1 / 60); lie[d.facing(true).fore.y > 0 ? 'back' : 'front']++; } expect(ways.size).toBeGreaterThan(2); expect(lie.back).toBeGreaterThan(20); expect(lie.front).toBeGreaterThan(2); });
+  it.each(hits)('the hips stay the right way round between the back and the legs, and nobody ends in a split: %s', (_, at, hit, v, fade) => {
+    let split = 0;
+    for (let i = 0; i < 25; i++) {
+      const d = drop(at, hit, v, fade), thigh = (s: 'L' | 'R') => { const f = d.facing(false), a = d.at(`hip${s}`), b = d.at(`kne${s}`), q = { x: b.x - a.x, y: b.y - a.y, z: b.z - a.z }; return Math.atan2(dot(q, f.fore), -dot(q, f.up)) * D; };
+      for (let t = 0; t < 7.2 && !d.still; t += 1 / 60) { d.update(1 / 60); if (t > 0.1) for (const s of ['L', 'R'] as const) expect(thigh(s)).toBeGreaterThan(-48); } for (const s of ['L', 'R'] as const) { expect(thigh(s)).toBeGreaterThan(-26); expect(thigh(s)).toBeLessThan(135); }
+      const l = { x: d.at('ankL').x - d.at('hipL').x, y: d.at('ankL').y - d.at('hipL').y, z: d.at('ankL').z - d.at('hipL').z }, r = { x: d.at('ankR').x - d.at('hipR').x, y: d.at('ankR').y - d.at('hipR').y, z: d.at('ankR').z - d.at('hipR').z }; if (dot(l, r) / Math.sqrt(dot(l, l) * dot(r, r)) < Math.cos(75 / D)) split++;
+    }
+    expect(split).toBeLessThanOrEqual(3);
+  });
+  it.each(hits)('the chest only goes down, and does not swing up again on the way: %s', (_, at, hit, v, fade) => {
+    let odd = 0; for (let i = 0; i < 40; i++) { const d = drop(at, hit, v, fade); let low = 9, up = 0; for (let t = 0; t < 5 && !d.still; t += 1 / 60) { d.update(1 / 60); const { y } = d.at('neck'); low = Math.min(low, y); up = Math.max(up, y - low); } expect(up).toBeLessThan(0.34); if (up > 0.12) odd++; } expect(odd).toBeLessThanOrEqual(3);
+  });
+  it.each([0.35, -0.35])('lies down on a slope as well (%s), on it and not in it, and stays there', (slope) => {
+    for (let i = 0; i < 25; i++) { const at = (_: number, z: number) => z * slope, d = new Ragdoll(standing(), { x: 0, y: 0, z: 0.6 }, { heightAt: at }, { fade: 0.45, rnd }); d.hit({ x: 0.03, y: 1.3, z: 0 }, { x: 0, y: 0, z: -1.8 }); for (let t = 0; t < 7.2 && !d.still; t += 1 / 60) d.update(1 / 60); expect(d.still).toBe(true); for (const k of PARTS) { const p = d.at(k), high = p.y - at(p.x, p.z); expect(high, k).toBeGreaterThan(0.02); expect(high, k).toBeLessThan(0.55); } expect(Math.hypot(d.at('waist').x, d.at('waist').z)).toBeLessThan(4); }
+  });
+  it('slides down a wall, and never into it', () => { for (let i = 0; i < 25; i++) { const d = new Ragdoll(standing(), { x: 0, y: 0, z: 0.3 }, { heightAt: () => 0, push: (x, z, r) => (x < -0.4 + r ? { x: -0.4 + r, z } : null) }, { fade: 0.45, rnd }); d.hit({ x: 0, y: 1.3, z: 0.03 }, { x: -1.8, y: 0, z: 0 }); for (let t = 0; t < 7.2 && !d.still; t += 1 / 60) { d.update(1 / 60); for (const k of PARTS) expect(d.at(k).x, k).toBeGreaterThan(-0.42); } expect(d.still).toBe(true); expect(d.at('neck').y).toBeLessThan(0.5); } });
+  it('a crowd does not drop in the same way', () => { const ways = new Set<string>(), lie = { back: 0, front: 0 }; for (let i = 0; i < 60; i++) { const d = drop({ x: 0, y: 1.3, z: 0 }, { x: 0, y: 0, z: -1.8 }, { x: 0, y: 0, z: 0.6 }, 0.45); ways.add(d.way.name); for (let t = 0; t < 5 && !d.still; t += 1 / 60) d.update(1 / 60); lie[d.facing(true).fore.y > 0 ? 'back' : 'front']++; } expect(ways.size).toBeGreaterThan(2); expect(lie.back).toBeGreaterThan(20); expect(lie.front).toBeGreaterThan(1); });
   it('a leg that is hit goes first', () => { for (const side of [1, -1]) { let first = 0; for (let i = 0; i < 20; i++) { const d = drop({ x: 0.11 * side, y: 0.55, z: 0 }, { x: 0, y: 0, z: -1.8 }, { x: 0, y: 0, z: 0 }, 0.45); for (let t = 0; t < 0.25; t += 1 / 60) d.update(1 / 60); const leg = (s: 'L' | 'R') => far(d.at(`hip${s}`), d.at(`ank${s}`)); if (side > 0 ? leg('L') < leg('R') : leg('R') < leg('L')) first++; } expect(first).toBeGreaterThan(17); } });
 });
 

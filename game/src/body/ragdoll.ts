@@ -77,6 +77,7 @@ export class Ragdoll {
   private pick(d: [number, number] | null, v: Vec): Way {
     this.frame(this.hips, false); const h = this.hips, ahead = d ? d[1] : v.x * h[6] + v.z * h[8], n = this.rnd(), of = (name: Way['name']) => WAYS.find((w) => w.name === name)!;
     if (this.sudden) return of(n < 0.55 ? 'heap' : n < (ahead < -0.7 ? 0.66 : 0.8) ? 'knees' : 'side');
+    if (ahead < -2.6) return of(n < 0.55 ? 'sit' : n < 0.85 ? 'side' : 'heap'); // hit that hard it does not come forward
     if (ahead < -0.7) return of(n < 0.4 ? 'sit' : n < 0.7 ? 'side' : n < 0.86 ? 'heap' : 'knees'); if (ahead > 0.9) return of(n < 0.6 ? 'knees' : 'side');
     return of(n < 0.36 ? 'knees' : n < 0.7 ? 'side' : n < 0.88 ? 'heap' : 'sit');
   }
@@ -124,7 +125,7 @@ export class Ragdoll {
     if (this.floor.push) for (let i = 0; i < n; i++) { const o = this.floor.push(p[i * 3], p[i * 3 + 2], this.thick[i], p[i * 3 + 1]); if (o) { p[i * 3] = this.old[i * 3] = o.x; p[i * 3 + 2] = this.old[i * 3 + 2] = o.z; } }
     let most = 0;
     for (let i = 0; i < n * 3; i++) most = Math.max(most, Math.abs(p[i] - this.old[i]) / TICK);
-    this.quiet = most < 0.12 + 0.12 * Math.max(0, this.time - 2) ? this.quiet + dt : 0;
+    this.quiet = most < 0.12 + 0.12 * Math.max(0, this.time - 2) + 0.4 * Math.max(0, this.time - 3.2) ? /* the longer it takes, the less it minds: no hand twitches on */ this.quiet + dt : 0;
     if (this.slow > 0 && this.time > this.look && this.nudged < 8) { this.look = this.time + 0.45; this.flop(0.14); } // it does not hang in the air while the rest of it still settles
     if ((this.quiet > 0.35 && !(this.nudged < 8 && this.flop())) || this.time > 7) this.still = true;
   }
@@ -133,11 +134,11 @@ export class Ragdoll {
   private flop(more = 0): boolean {
     let any = false; const { p, ribs: q } = this, w = I.waist * 3; this.frame(q, true);
     { const j = I.neck * 3; if (p[j + 1] - this.ground[I.neck] > 0.24 + more) { // still sitting up, or propped on something of its own: over it goes, the way it leans and more and more to one side
-      any = true; const x = p[j] - p[w] + q[0] * 0.09 * this.nudged, z = p[j + 2] - p[w + 2] + q[2] * 0.09 * this.nudged, L = Math.hypot(x, z) || 1, v = 1.4 + 0.35 * this.nudged; for (const k of ['neck', 'head', 'shoL', 'shoR'] as const) this.shove(I[k], (x / L) * v, -0.2, (z / L) * v);
+      any = true; const x = p[j] - p[w] + q[0] * 0.09 * this.nudged, z = p[j + 2] - p[w + 2] + q[2] * 0.09 * this.nudged, L = Math.hypot(x, z) || 1, v = 1.8 + 0.5 * this.nudged; for (const k of ['neck', 'head', 'shoL', 'shoR'] as const) this.shove(I[k], (x / L) * v, -0.2, (z / L) * v);
     } }
     if (Math.max(p[I.hipL * 3 + 1] - this.ground[I.hipL], p[I.hipR * 3 + 1] - this.ground[I.hipR]) > 0.24 + more) { any = true; const h = this.hips; this.frame(h, false); const s = p[I.hipL * 3 + 1] > p[I.hipR * 3 + 1] ? -1 : 1, v = 1.3 + 0.3 * this.nudged; for (const k of ['hipL', 'hipR', 'waist'] as const) this.shove(I[k], h[0] * s * v, -0.2, h[2] * s * v); } // or knelt over with its seat in the air
     for (const [i, m, arm] of LOOSE) {
-      const j = i * 3; if (p[j + 1] - this.ground[i] < (arm ? 0.25 : i === I.kneL || i === I.kneR ? 0.22 : 0.13) + more) continue; /* a hand may lie on the chest, and a knee may be a little bent */
+      const j = i * 3; if (p[j + 1] - this.ground[i] < (arm ? 0.25 : i === I.kneL || i === I.kneR ? 0.22 : 0.13) + more || (arm && p[j + 1] < p[m * 3 + 1] + 0.06)) continue; /* a hand may lie on the chest, a knee may be a little bent, and whoever lies on one side has the other arm on top */
       any = true;
       const r = (this.rnd() - 0.5) * 0.3, X = arm ? q[0] * arm + r : (p[j] - p[m * 3]) * 2 + (p[j] - p[w]) * 0.5 + r, Z = arm ? q[2] * arm - r : (p[j + 2] - p[m * 3 + 2]) * 2 + (p[j + 2] - p[w + 2]) * 0.5 - r, L = Math.hypot(X, Z) || 1, v = 1.8 + 0.2 * this.nudged; this.shove(i, (X / L) * v, -0.3, (Z / L) * v); if (arm) this.shove(m, (X / L) * v, 0, (Z / L) * v);
     }
