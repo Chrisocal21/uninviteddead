@@ -2,6 +2,12 @@
 
 Newest first. Reload the page to see more. Nothing here is live yet.
 
+## First look at the high school, with the road going through under it. Not finished: the walls are too dark and stained, the rock is too black.
+
+Dec 31, 2026, 2:37 PM, The high school over the road, clean version
+
+![First look at the high school, with the road going through under it. Not finished: the walls are too dark and stained, the rock is too black.](2026-12-31-22-37-15-first-look-at-the-high-school-with-the-r.jpg)
+
 ## The cement silos stand, seen from the side of the highway. NOT FINISHED: the dark runs and the words still get finer, the office building comes next
 
 Dec 31, 2026, 2:24 PM, The five round cells, the gallery, the tower and the faded welcome in our own words. They stand where they really stand, just past the west edge of today's map; you can walk up to them once the map is bigger
