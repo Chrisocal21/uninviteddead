@@ -102,6 +102,27 @@ Read up on Dec 31, 2026. **What they look like is not checked yet:** the chat ge
 
 **In which order:** the fire hall now. Then the silos, the arch of the bridge, a church, the town hall with the sheriff, and the school, one at a time, in February. Each gets its two pictures here, ours next to the real one, before it is called done.
 
+## What makes each town the town
+
+**The rule (Chris, Dec 31, 2026, 11:08 AM):** "I want there to be actual things representing each of the towns, like actual legitimate real life structures that make sense to have in. Stuff that makes the town the town."
+
+- **No town goes in without its landmarks.** Two to four real structures, built after pictures of the real ones, on the spot where they stand.
+- **One of them you see from far off,** so you know where you are without a sign.
+- **Each one is good for something in the game.** Never only scenery.
+- The names on them stay made up. No sacred places, no graves, nothing from the tribes of this valley as decoration ([LAND.md](LAND.md)).
+
+| Town | What is really there | What it could be in the game |
+|---|---|---|
+| **Concrete** | The list above: silos, arch bridge, the school over the road, churches, the old fire hall | February 2027 |
+| **Rockport** | [The last ferry of the river](https://parks.wa.gov/sites/default/files/2023-05/Rasar%20Rockport%20brochure.pdf), kept by the water, and an old cabin. Trees [over 600 years old](https://parks.wa.gov/about/news-center/field-guide-blog/rockport-state-park-history) | The barge of the trader **is** that ferry: somebody put it back in the river. The old forest has the yew for the best bow |
+| **Marblemount** | A roadside [chapel for six to nine people](https://www.waymarking.com/waymarks/WM4A4B_Wildwood_Chapel_Marblemount_WA), and two [ranger houses from 1932 and 1933](https://npgallery.nps.gov/AssetDetail/NRIS/88003462) | The smallest safe place on the map. The rangers have maps, radios and boxes against bears |
+| **Newhalem** | A town that [belongs to the power company](https://www.nps.gov/places/newhalem.htm). A [hanging footbridge](https://www.hmdb.org/m.asp?m=129273) to the powerhouse, and [a steam engine with a bell you can ring](https://powerlines.seattle.gov/skagit-tours/local-sights/newhalem) | Get the power of the whole valley going again. One bridge, one way in, and a bell that the dead hear |
+| **Hamilton** | Floods again and again. [A house from 1887 that was moved up out of the water](https://historylink.org/File/23588) | A town that stands in the river. You go by boat, or when it is dry |
+| **Lyman** | [The big house of the mill owner, 1891](https://www.hmdb.org/m.asp?m=290307). [Hops were grown just west of it](https://historylink.org/File/23588) from the 1870s | A house to take over that everybody wants. The wild hops grow right here |
+| **Sedro-Woolley** | [Giant figures carved out of cedar with chainsaws](https://guides.travel.sygic.com/production/en/Sedro-Woolley), all over downtown, and an old steam engine. The empty state hospital with its [farm, cannery, bakery and greenhouse](https://glockenspiel-scarlet-cyrc.squarespace.com/journeys/ug9cag7mq3ugavt4a0zl22mlxu1i0r) | Carved figures in the dark that you take for the dead. The hospital farm feeds a whole camp, and it is the hardest place of all. With respect: nothing about its patients |
+
+Read on Dec 31, 2026. Nobody has looked at pictures of these yet.
+
 ## Where each real picture comes from
 
 Each file's own page on Wikimedia Commons was opened on Dec 30, 2026, and the license read there. Every picture was made smaller and is otherwise unchanged.

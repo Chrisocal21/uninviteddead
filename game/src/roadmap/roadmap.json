@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 11:06",
+  "updated": "2026-12-31 11:08",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -147,6 +147,7 @@
     { "year": 2028, "picture": "rockport-bridge", "name": "Up the valley", "goal": "More towns, more people, and you make what you cannot find.", "steps": [
       { "name": "The next towns", "why": "What works in Concrete goes out to the other places.", "items": [
         { "name": "Rockport, finished, with everything that works in Concrete", "state": "later" },
+        { "name": "Every town has its real landmarks, like the last river ferry at Rockport", "state": "later" },
         { "name": "Every town has something you get hardly anywhere else: honey, hops, yew wood for the best bow", "state": "later" },
         { "name": "A hard town that you take over", "state": "later" },
         { "name": "The wind carries your smell, to deer and to the dead", "state": "later" },
