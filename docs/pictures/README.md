@@ -8,6 +8,13 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 31, 2026
 
+### One number for the years
+
+![The same street clean and after eighteen years. So far only the dirt on the walls follows from the number. Everything that grows, breaks and falls comes on top of it now](2026-12-31/1206-one-number-for-18-years.jpg)
+
+The same street clean and after eighteen years. So far only the dirt on the walls follows from the number. Everything that grows, breaks and falls comes on top of it now  
+*12:06 PM, step The eighteen years. File: `docs/pictures/2026-12-31/1206-one-number-for-18-years.jpg`*
+
 ### A campfire on steep ground
 
 ![It finds the nearest level spot by itself. This morning it said the ground is too steep, three times in a row](2026-12-31/1110-fire-on-a-slope.jpg)
