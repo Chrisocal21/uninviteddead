@@ -61,7 +61,13 @@ Rust, moss and holes come after that, through `age.ts`, together with all the ot
     - The lower part of the tower is one big empty white wall. It needs the same boards as the rest, a window or a door, and a corner board
     - No foundation: the walls stop at the grass. A base of concrete, and where the hill falls away you see more of it
     - Then passes 3 to 5 as for every building: surface, what people used (a bell rope, a lamp above the door, a rack with hymn books, a flower pot), and the foot
-  - What it is for: ring the bell, and every one of the dead in town comes up the hill. The stair is the only easy way up. So you can empty the town below, or hold the hill
+  - **The bell (Chris, 3:03 PM):** "It's not like an event, it's just like a little Easter egg of a thing. A friend of yours walks up and it says ring bell, and your friend's one of the curious ones, and he rings the bell, and now you're dealing with an expedited horde almost."
+    - The hint says **"Ring the bell"** and nothing else. No warning, no "are you sure", no word about it in the goals or in a tip
+    - It is loud, beautiful, and you hear it in the whole valley. Then it fades out, and for about 20 seconds nothing happens at all. That silence is the joke
+    - Then they come up the hill from all sides, most of them by the stair. As many as fit that day: a handful in the first days, a real horde later, never more than the map holds
+    - It takes no place of the horde on the fifth night. This one comes on top
+    - The other player is not told who did it. He sees his friend stand there with the rope in his hand
+    - Once a day. If you are alone, your companion never rings it, but has something to say about it if you do
 - [ ] 18. The church in the old lodge hall
 - [ ] 19. The old hospital on the other side of the river, a church today
 - [ ] 20. The old hotel

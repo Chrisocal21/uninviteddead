@@ -55,6 +55,18 @@ Hinted at in town: a drawing of the fort on a fridge, a bicycle with dirt from u
 
 **The same goes for signs** (Chris: "aging to like signs"): paint goes first on the south side, red fades before black, screws leave rust tears, moss sits on the upper edge and in carved letters. Behind a sign that fell off, the wall is as bright as in 2019.
 
+## Things your friend should not touch (after Chris, 3:03 PM)
+
+The bell in the church on the hill ([THE_LIST.md](THE_LIST.md), 17) is the first one. The same joke works a few more times, never twice in one street: something you can press, pull or switch on, with a hint that says only what your hand does. It works after 18 years, and it is very loud. Suggested by Claude:
+
+- The button of the siren on the fire hall, once the generator runs
+- The horn of a big truck: it gets stuck
+- The loudspeaker in the school: "Good morning, students," through the whole building
+- The jukebox in the tavern, which was on at full volume when the power went
+- A doll in a shop window that laughs when you pick it up, and does not stop
+
+**The rule:** nobody dies from being curious. It gets loud, you have to run, and you laugh about it afterwards. And you are always the one who did it, the game never does it to you.
+
 ## In front of the house
 
 1. **The pot and the tree** (Chris). The little tree on the porch steps went through the bottom of its pot and into the ground. The pot is split and still sits around the trunk like a collar. The tree is higher than the porch, and the porch roof gave way to it.
