@@ -5,6 +5,7 @@ import { PLANT_KINDS, SPECIES, VARIANTS, type PlantKind, type PlantSpec } from '
 import { buildTree } from './forms/tree';
 import { buildShrub } from './forms/shrub';
 import { buildFern } from './forms/fern';
+import { buildBramble } from './forms/bramble';
 import { buildRock } from './forms/rock';
 import { buildLog, buildStump } from './forms/log';
 
@@ -20,7 +21,7 @@ export type PlantModelSet = PlantModel[];
 
 /** Triangle budget per form: [LOD0, LOD1]. */
 export const TRI_BUDGET: Record<PlantSpec['form'], [number, number]> =
-  { tree: [12000, 2500], shrub: [3000, 600], fern: [2000, 400], rock: [2000, 300], log: [1500, 300], stump: [800, 200] };
+  { tree: [12000, 2500], shrub: [3000, 600], fern: [2000, 400], bramble: [2000, 500], rock: [2000, 300], log: [1500, 300], stump: [800, 200] };
 
 /** Scales positions about the origin so LOD0's top sits exactly at `h`. */
 function fitHeight(lods: [PlantMesh, PlantMesh], h: number) {
@@ -38,7 +39,7 @@ function top(m: PlantMesh) {
  * small end of their range); variants 2–5 are mature, spread evenly over the size range.
  */
 export function buildPlant(kind: PlantKind, variant: number, seed: number): PlantModel {
-  const rng = mulberry32(parseInt(hash([seed, kind, variant]), 16)), s = SPECIES[kind].spec, young = variant < 2;
+  const s = SPECIES[kind].spec, young = variant < 2, rng = mulberry32(parseInt(hash([seed, kind, s.form === 'bramble' ? variant | 1 : variant]), 16));
   const t = young ? rng() : (variant - 2 + rng()) / (VARIANTS - 2);
   const live = ([lo, hi]: [number, number]) => (lo + (hi - lo) * t) * (young ? between(rng, 0.45, 0.6) : 1);
   const prop = ([lo, hi]: [number, number]) => lo + (hi - lo) * (young ? 0.25 * t : t);
@@ -51,6 +52,7 @@ export function buildPlant(kind: PlantKind, variant: number, seed: number): Plan
       break;
     }
     case 'fern': lods = buildFern(s, rng, live(s.length), young); break;
+    case 'bramble': lods = buildBramble(s, rng, young ? 'wall' : variant < 4 ? 'mound' : 'bush'); break;
     case 'rock': lods = buildRock(s, rng, prop(s.size)); break;
     case 'log': lods = buildLog(s, rng, prop(s.length), prop(s.radius)); break;
     case 'stump': {

@@ -1,5 +1,5 @@
 import {
-  ClampToEdgeWrapping, DataArrayTexture, DataTexture, FloatType, LinearFilter, LinearMipmapLinearFilter, NearestFilter, RGBAFormat, RedFormat, UnsignedByteType,
+  ClampToEdgeWrapping, DataArrayTexture, DataTexture, FloatType, LinearFilter, LinearMipmapLinearFilter, NearestFilter, RGBAFormat, RGFormat, RedFormat, UnsignedByteType,
   type Node, type Texture, type TextureNode,
 } from 'three/webgpu';
 import { clamp, floor, int, ivec2, min, mix, texture, vec2 } from 'three/tsl';
@@ -27,7 +27,7 @@ export type ValleyTextures = {
    * The second (`WAY`): how far along that road (red and green: once round every `WEAR` metres) and which way it runs (blue and alpha: x and z).
    */
   roads: DataArrayTexture | null;
-  /** How far each spot is from the edge of the nearest concrete (red, 0.5 + metres / 8; under 0.5 is on it). */
+  /** How far each spot is from the edge of the nearest concrete (red, 0.5 + metres / 8; under 0.5 is on it), and from the nearest building or the steps at its door (green, the same way). */
   walkTex: DataTexture | null;
   /** R32F water level at `mapGrid`, −1000 where dry. */
   waterTex: DataTexture;
@@ -109,15 +109,17 @@ function roadTexture(layout: Layout): DataArrayTexture | null {
   return layered(both, n);
 }
 
-/** How far every point near a sidewalk or path is from its edge. */
+/** Steps, or a slab, lie before a door this far out and to each side (m). */
+const STEPS = { out: 1.9, half: 1.05 };
+/** How far every point near a sidewalk or path is from its edge, and from the walls. */
 function walkTexture(layout: Layout): DataTexture | null {
   if (!layout.walks?.length) return null;
-  const n = ROAD_GRID, px = new Uint8Array(n * n).fill(255), half = layout.size / 2, cell = layout.size / n, at = (v: number) => Math.min(n - 1, Math.max(0, Math.round((v + half) / cell - 0.5)));
-  const draw = (pts: { x: number; z: number }[], pad: number, d: (x: number, z: number) => number) => {
+  const n = ROAD_GRID, px = new Uint8Array(n * n * 2).fill(255), half = layout.size / 2, cell = layout.size / n, at = (v: number) => Math.min(n - 1, Math.max(0, Math.round((v + half) / cell - 0.5)));
+  const draw = (pts: { x: number; z: number }[], pad: number, d: (x: number, z: number) => number, ch = 0) => {
     const xs = pts.map((p) => p.x), zs = pts.map((p) => p.z), x1 = at(Math.max(...xs) + pad), z1 = at(Math.max(...zs) + pad);
     for (let iz = at(Math.min(...zs) - pad); iz <= z1; iz++) for (let ix = at(Math.min(...xs) - pad); ix <= x1; ix++) {
-      const v = Math.round(255 * Math.min(1, Math.max(0, 0.5 + d(-half + (ix + 0.5) * cell, -half + (iz + 0.5) * cell) / 8)));
-      if (v < px[iz * n + ix]) px[iz * n + ix] = v;
+      const o = (iz * n + ix) * 2 + ch, v = Math.round(255 * Math.min(1, Math.max(0, 0.5 + d(-half + (ix + 0.5) * cell, -half + (iz + 0.5) * cell) / 8)));
+      if (v < px[o]) px[o] = v;
     }
   };
   for (const w of layout.walks) {
@@ -133,7 +135,12 @@ function walkTexture(layout: Layout): DataTexture | null {
       draw(slab, 4, (x, z) => sdPolygon({ x, z }, slab));
     }
   }
-  const t = new DataTexture(px, n, n, RedFormat, UnsignedByteType);
+  for (const pad of layout.pads ?? []) draw(pad.points, 4, (x, z) => sdPolygon({ x, z }, pad.points), 1);
+  for (const w of layout.walks) if (w.doorstep !== undefined) {
+    const [a, b] = w.points, L = Math.hypot(b.x - a.x, b.z - a.z) || 1, ux = (b.x - a.x) / L, uz = (b.z - a.z) / L, at_ = (u: number, v: number) => ({ x: a.x + ux * u - uz * v, z: a.z + uz * u + ux * v }), steps = [at_(-0.4, -STEPS.half), at_(STEPS.out, -STEPS.half), at_(STEPS.out, STEPS.half), at_(-0.4, STEPS.half)];
+    draw(steps, 4, (x, z) => sdPolygon({ x, z }, steps), 1);
+  }
+  const t = new DataTexture(px, n, n, RGFormat, UnsignedByteType);
   t.wrapS = t.wrapT = ClampToEdgeWrapping; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
   return t;
 }

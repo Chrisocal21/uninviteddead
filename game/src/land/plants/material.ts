@@ -25,7 +25,7 @@ import { PLANT_KINDS, SPECIES, TREE_KINDS, type LeafSpec, type PlantKind } from 
 import { windNodes, type WindUniforms } from './wind';
 
 export type LeafCard = LeafSpec['card'];
-export const LEAF_CARDS: readonly LeafCard[] = ['pine', 'spruce', 'birch', 'alder', 'willow', 'juniper', 'blueberry', 'fern'];
+export const LEAF_CARDS: readonly LeafCard[] = ['pine', 'spruce', 'birch', 'alder', 'willow', 'juniper', 'blueberry', 'fern', 'bramble'];
 /** Every leaf card's colour (sRGB, alpha for the cut-out), one layer per card in `LEAF_CARDS` order. */
 export type CardSet = { color: DataArrayTexture; size: number };
 export const BARK_SETS = ['pine', 'spruce', 'birch'] as const;
@@ -173,11 +173,13 @@ const BARK: Record<PlantKind, { set: BarkName; gain: [number, number, number]; g
   log: { set: 'pine', gain: [0.75, 0.72, 0.68], grey: 0.45 },
   stump: { set: 'pine', gain: [0.6, 0.52, 0.45], grey: 0.35 },
   snag: { set: 'pine', gain: [0.95, 0.88, 0.78], grey: 0.6 },
+  bramble: { set: 'spruce', gain: [0.6, 0.5, 0.4], grey: 0.3 },
 };
 /** Leaf colour gain per card (the painted cards are already coloured; this settles them into the valley's light). */
 const LEAF_GAIN: Record<LeafCard, [number, number, number]> = {
   pine: [1.05, 1, 0.5], spruce: [0.8, 0.74, 0.44], birch: [1.05, 1, 0.62], alder: [0.95, 0.92, 0.5], willow: [1.05, 1, 0.62],
   juniper: [0.95, 0.95, 0.58], blueberry: [0.62, 0.66, 0.46], fern: [0.8, 0.72, 0.42],
+  bramble: [0.72, 0.74, 0.46],
 };
 
 /** A colour times `gain`, then pulled towards grey by `grey`. Uniforms where a value differs by kind, so kinds share one shader. */
@@ -340,7 +342,7 @@ export function createPlantMaterials(cards: CardSet, barks: BarkSets, wind: Wind
       const s = SPECIES[kind].spec;
       if (group === 'rock') return rock;
       if (group === 'leaf') return leafOf(kind) ? leaf : null;
-      if (s.form === 'rock' || s.form === 'fern') return null;
+      if (s.form === 'rock' || s.form === 'fern' || s.form === 'bramble') return null;
       return kind === 'birch' ? birch : LIVING_BARK.includes(kind) ? living : dead;
     },
   };

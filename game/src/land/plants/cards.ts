@@ -14,7 +14,7 @@ import type { LeafSpec } from './species';
 export type FlowerCard = 'lupine' | 'daisy' | 'fireweed' | 'harebell';
 export const FLOWER_CARDS: readonly FlowerCard[] = ['lupine', 'daisy', 'fireweed', 'harebell'];
 export type CardKind = LeafSpec['card'] | 'birchBark' | FlowerCard;
-export const CARD_KINDS: readonly CardKind[] = ['pine', 'spruce', 'birch', 'alder', 'willow', 'juniper', 'blueberry', 'fern', 'birchBark', ...FLOWER_CARDS];
+export const CARD_KINDS: readonly CardKind[] = ['pine', 'spruce', 'birch', 'alder', 'willow', 'juniper', 'blueberry', 'fern', 'birchBark', ...FLOWER_CARDS, 'bramble'];
 export type RGB = [number, number, number];
 export type LeafShape = 'ovate' | 'round' | 'lance' | 'oval' | 'pinna';
 
@@ -289,6 +289,22 @@ const RECIPES: Record<Exclude<CardKind, FlowerCard>, Recipe> = {
       }
     }
     out.push({ t: 'line', pts: rachis, w0: 0.013, w1: 0.003, rgb: vary(rng, [98, 116, 56], 0.08), h: 0.7 });
+    return out;
+  },
+  // Blackberry: a cane's side shoot with leaves of three and five, toothed and dark, and berries at the end of some. The knot at its foot is plain: canes and the dark inside of a thicket are colored from it.
+  bramble: (rng) => {
+    const pts = twig(rng, 0.5, 0.95, 0.5 + between(rng, -0.05, 0.05), 0.26, between(rng, -0.05, 0.05), 10, 0.01), out: Stroke[] = [];
+    const leaf = (x: number, y: number, a: number, len: number) => { const rgb = vary(rng, [54, 88, 38], 0.16); out.push({ t: 'leaf', x, y, angle: a, len, wid: len * between(rng, 0.6, 0.7), shape: 'ovate', teeth: 11, rgb, vein: mixRgb(rgb, [142, 168, 98], 0.6), h: 0.6 }); };
+    const spray = (x: number, y: number, a: number, size: number, five: boolean) => {
+      const c = Math.cos(a), s = Math.sin(a), tx = x + c * size * 0.42, ty = y + s * size * 0.42; out.push({ t: 'line', pts: [x, y, tx, ty], w0: 0.008, w1: 0.006, rgb: vary(rng, [92, 84, 48], 0.1), h: 0.5 });
+      if (five) for (const k of [-1, 1]) leaf(tx - c * 0.02, ty - s * 0.02, a + k * between(rng, 112, 128) * DEG, size * 0.5);
+      for (const k of [-1, 1]) leaf(tx, ty, a + k * between(rng, 56, 70) * DEG, size * 0.66); leaf(tx, ty, a + between(rng, -6, 6) * DEG, size * 0.8);
+    };
+    out.push({ t: 'line', pts, w0: 0.016, w1: 0.008, rgb: [98, 74, 50], h: 0.5 });
+    for (let i = 0; i < 4; i++) { const p = along(pts, 0.2 + 0.2 * i), k = i % 2 ? 1 : -1; spray(p.x, p.y, Math.atan2(p.dy, p.dx) + k * between(rng, 58, 78) * DEG, between(rng, 0.3, 0.36), i % 3 === 0); }
+    const tip = along(pts, 1); spray(tip.x, tip.y, Math.atan2(tip.dy, tip.dx), 0.32, true);
+    for (let i = 0; i < 4; i++) { const p = along(pts, 0.55 + 0.1 * i), x = p.x + between(rng, -0.09, 0.09), y = p.y + between(rng, 0, 0.05), r = between(rng, 0.016, 0.022); out.push({ t: 'dot', x, y, rx: r, ry: r * 1.15, rgb: vary(rng, i ? [30, 24, 34] : [122, 34, 40], 0.12), h: 0.9 }); }
+    out.push({ t: 'dot', x: 0.5, y: 0.945, rx: 0.042, ry: 0.042, rgb: [72, 66, 40], h: 0.6 });
     return out;
   },
   // Birch bark (tiling): chalk white, banded faintly, with dark horizontal lenticels and a few black scars.
