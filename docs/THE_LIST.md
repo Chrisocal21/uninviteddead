@@ -6,6 +6,8 @@
 
 The map today has 249 buildings, each on the spot of a real one. More houses come with the bigger map by themselves. Counted here is only what gets its own look and its own reason to go there.
 
+**For the Claude on the laptop: fetch `notes` again by yourself after every building you finish,** and look at the top of [TODAY.md](TODAY.md). Then Chris does not have to paste anything.
+
 ## Five passes, for every building (Dec 31, 2026, 3:00 PM)
 
 **Chris:** "They're decent. They still need a lot of work. The church is still basic shapes. The cement thing is in the game, but it needs a little bit more detail work."
@@ -17,6 +19,19 @@ A building is not finished after the first look. It goes through all five, in th
 3. **Surface:** what it is made of, so that you see it from ten steps away: boards, seams, joints, nails, the marks of the mold in concrete
 4. **What people used:** a ladder, a lamp, a letter box, a handrail, a meter, a sign, a hook. **That is what shows how big it is**
 5. **The foot:** how it stands on the ground. Earth pushed up against it, a path that leads to the door, weeds in the corner, a shadow where it touches
+
+**Part of pass 4 in every building that is not a small house: how it was heated and cooled (Chris, 3:07 PM: "Air conditioning ducts. Or heater ducts, whatever you want to call it.")**
+
+| Where | What you see |
+|---|---|
+| **On the flat roof** (shops, school, gym, grocery store) | Gray metal boxes with a grille and a fan, on two beams. A fat square duct that goes from there into the roof. Vent pipes with little hats |
+| **Inside, under the ceiling** (school hallway, gym, fire hall, workshop) | Shiny round or square ducts on straps, with seams every few feet, and grilles that blow down. In the gym the biggest one, along the whole length |
+| **On the wall and in the floor** (houses, church) | A slotted grille beside the door, one in the floor under the window, a thermostat. In old buildings none of that: a radiator under the window, or a stove with a pipe through the wall |
+| **Outside at a house** | A box with a fan on a slab beside the wall, or one that hangs in the window on two brackets |
+
+- **After eighteen years** (through `age.ts`, later): straps rust through and one piece hangs down, a nest in the grille, a dark stain below the seam, the box on the roof tilted because the beam under it is gone
+- **Good for something (suggested by Claude):** a duct carries sound. You put your ear to a grille and hear what moves in the next room, before you open the door. And they hear you the same way. Nobody crawls through it: real ones are too thin and too loud for that. Sheet metal and a fan motor are worth taking apart
+- Old buildings had it put in later. So it does not fit: it cuts through a nice old ceiling, and that is what makes it look real
 
 Rust, moss and holes come after that, through `age.ts`, together with all the others. **The test:** hold the picture next to a real one and name three things that are missing in ours. When you cannot find three any more, it is done.
 

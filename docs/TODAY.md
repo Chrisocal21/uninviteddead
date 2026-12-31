@@ -8,6 +8,8 @@
 
 **Chris only ever pastes one sentence: "Fetch notes and read the top of docs/TODAY.md."** Everything new stands here, newest first. Read it, take what is not ticked yet, write in your day log which lines you have. Reading it twice does no harm.
 
+- [ ] **After every building: fetch `notes` again by yourself and look here.** Then Chris does not have to paste anything
+- [ ] **3:07 PM. Ducts, vents and the boxes on the roof,** part of pass 4 in every bigger building: "Five passes" in [THE_LIST.md](THE_LIST.md)
 - [ ] **3:05 PM. The river opens and closes ways:** [THE_LIST.md](THE_LIST.md), end of "River, dam and hills". Not now. Only keep the banks of the Baker River free when the ground gets bigger
 - [ ] **3:03 PM. The bell** in the church on the hill, and the things your friend should not touch: number 17, and [SMALL_THINGS.md](SMALL_THINGS.md). For now only hang a bell and a rope in the tower
 - [ ] **3:02 PM. The church on the hill,** what it still needs: number 17
