@@ -176,6 +176,7 @@ How it fits together, suggested by Claude:
 ## Roads you clear (Dec 31, 10:02 AM)
 
 - **Chris,** asked about bridges the floods took and that you rebuild: "I don't know about the rebuilding part of it. I like what you're doing there." Instead: "there's fallen trees and roadways and stuff like that to clear the roads to get through."
+- **Chris (10:05 AM):** "a lot more" of that: a fallen tree here, a sinkhole there, "that you would have to like fill in or you have to like cut the tree down to get through". "Being like, natural issues."
 - So: **no rebuilding of bridges.** After 18 years there are trees and wrecks across the roads, and you clear them. The same idea was in the research of Dec 29 ([IDEAS.md](IDEAS.md)).
 - To settle: does a bridge that is gone still stand on the map as something you go around?
 
@@ -183,13 +184,36 @@ How it could work, suggested by Claude:
 
 - **A tree:** saw or chop it up, and take the wood home. Small ones go fast, a big one takes a while and the dead hear it.
 - **A wreck:** hook it to the truck and pull it aside, or take parts off it first.
-- **Rocks and mud** from a slope: a shovel. Later.
+- **A sinkhole:** the old pipe under the road rusted through and the road fell in. You fill it with rocks, logs and dirt, brought in the truck bed. Each load shows, and when it is level you drive over it.
+- **Rocks and mud** that came down a slope: a shovel, and the big rocks get pulled away. Small ones only, a few truckloads. No buried houses: a real slide near here killed 43 people, and [LAND.md](LAND.md) says to leave that out.
+- **A beaver dam** that put the road under water: open the dam and it runs off over a few hours. The beavers build it again if you leave them the wood.
+- **Blackberry vines** right over an old side road: cut your way in. A road nobody has seen for years, with something at the end of it.
+- **Each one asks for a different tool,** so a road can stay closed until you have found the right one. That is one more reason to go back.
 - **What you clear stays clear.** It is your road from then on, and it is on your map. After a storm there can be a new tree, so a storm means something the morning after.
 - **On foot you always get past.** Only the truck is stopped, so nobody is ever locked in, and the way home on the first day is open.
 - A roadblock is a reason to stop the truck in a bad spot. Two players: one saws, the other watches.
 - Start with one tree on one road out of Concrete, and see if it is fun.
 
-**Today, checked in the code:** chopping down a tree and cutting it up works, and so does taking a car apart. New are trees that lie across a road from the start, pulling a wreck, and keeping in your save what you cleared.
+**Today, checked in the code:** chopping down a tree and cutting it up works, and so does taking a car apart. New are trees that lie across a road from the start, pulling a wreck, and keeping in your save what you cleared. **The ground itself cannot change while you play:** the land is shaped once, when the game loads. So a sinkhole has to be made with the land, and filling it is a piece that goes in on top. Trees come first, holes after that.
+
+## The wind carries your smell (Dec 31, 10:03 AM)
+
+- Yes: animals and the dead both notice you by smell, and the wind decides how far. With the wind at your back a deer is gone before you see it, and the dead turn towards you. Come from the other side.
+- Yes: blood on you after butchering carries. So you wash.
+- **You read the wind off the grass.** It already leans and moves with one wind for the whole valley. On the phone: drop a bit of grass and see where it goes.
+- **Goes against last night:** "the smell of cooking draws nobody: no animals and none of the dead" ([TONIGHT.md](TONIGHT.md)). On the phone, fire and meat on the fire were in the list too. Ask Chris which one it is. Until then cooking stays safe.
+- **Today, checked in the code:** deer go by seeing and hearing only. The dead smell one thing, a dead animal within 34 m, and the wind does not matter.
+
+## Washing up (Dec 31, 10:03 AM)
+
+- **Chris:** "I also want to add the ability to like wash faces and wash yourself in like a sink", and in a shower.
+- Suggested by Claude:
+  - **You see that you need it.** Blood and mud on your hands and sleeves, no bar and no number. Only a fight, butchering and mud do it, so it is never a daily chore.
+  - **It is worth something.** Clean, you are smelled from less far. Clean hands before you cook or bandage something: less chance of getting sick or of a bad wound.
+  - **Where:** the river, for free, and cold. A sink or a tub, with water you bring. A shower you rig up: a barrel up high with a hose, and the sun warms it.
+  - **Warm water feels like a reward.** In winter, cold water costs you warmth, so you heat a pot first.
+  - Your friend says something about it. The line is in the game already: "You're washing before you touch any of our food."
+- **Today, checked in the code:** sinks and tubs stand in the houses and their taps turn. A sink gives one last bottle of water, the tub is dry. There is no shower, and no blood or dirt on you.
 
 ## A town where people held out for years (Dec 31, 9:18 AM)
 
