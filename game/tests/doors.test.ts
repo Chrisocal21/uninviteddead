@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { garageOf, shutter } from '../src/world/lift';
 import { cast } from '../src/gun/cast';
 import { OPEN, PLOTS } from '../src/world/concrete';
 import { before, between, doorBy, doorsOf, inDoorway, leaves, outOf, slabOf, throughBy, type Door } from '../src/world/doors';
@@ -47,10 +48,10 @@ describe('the doors', () => {
   it('keep the dead out when both are shut, and let the companion know which to use', () => {
     for (let i = 0; i < all.length; i += 2) {
       const pair = [all[i], all[i + 1]].map((o) => ({ ...o, open: false })), s = pair[0].s, rooms = walls(s.blocks.filter((b) => b.y0 < 1.6).map(s.outline)), from = spot(pair[0], 2.5), you = spot(pair[0], -1);
-      let shut = walls(pair.map((o) => slabOf(o).points));
+      const big = garageOf([s]), rolls = big ? [shutter(big, 0)!.points] : []; let shut = walls([...pair.map((o) => slabOf(o).points), ...rolls]);
       const ways = () => { const r = new Route((x, z) => rooms(x, z, 0.32) !== null || shut(x, z, 0.32) !== null); for (let n = 0; n < 60; n++) r.update(you); return r; };
       expect(ways().step(from)).toBeNull(); expect(between(pair, from, you, () => true)?.key).toBe(pair[0].key); expect(between(pair, from, from, () => true)).toBeNull();
-      shut = walls([slabOf(pair[1]).points]); expect(ways().step(from)).not.toBeNull();
+      shut = walls([slabOf(pair[1]).points, ...rolls]); expect(ways().step(from)).not.toBeNull();
     }
   });
 });

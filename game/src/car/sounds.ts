@@ -3,7 +3,7 @@ export type Running = { speed: number; /** 0 to 1. */ slip: number; loose: numbe
 import { speakers } from '../land/audio/device';
 
 export function createCarSounds() {
-  let c: AudioContext | null = null, master: GainNode, noise: AudioBuffer, tires: { f: BiquadFilterNode; g: GainNode }, water: { f: BiquadFilterNode; g: GainNode }, crank: { g: GainNode; turn: OscillatorNode; pulse: OscillatorNode }, motor: { g: GainNode; turn: OscillatorNode };
+  let c: AudioContext | null = null, master: GainNode, noise: AudioBuffer, tires: { f: BiquadFilterNode; g: GainNode }, water: { f: BiquadFilterNode; g: GainNode }, crank: { g: GainNode; turn: OscillatorNode; pulse: OscillatorNode };
   const hum = (type: BiquadFilterType, f: number, q: number) => { const s = c!.createBufferSource(), fl = c!.createBiquadFilter(), g = c!.createGain(); s.buffer = noise; s.loop = true; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = 0; s.connect(fl).connect(g).connect(master); s.start(); return { f: fl, g }; };
   const osc = (type: OscillatorType, f: number) => { const o = c!.createOscillator(); o.type = type; o.frequency.value = f; o.start(); return o; };
   const open = () => {
@@ -13,7 +13,6 @@ export function createCarSounds() {
       tires = hum('bandpass', 700, 0.7); water = hum('highpass', 1800, 0.4);
       const g = c.createGain(), turn = osc('sawtooth', 95), pulse = osc('sine', 5.5), deep = c.createGain(), mid = c.createGain(), f = c.createBiquadFilter(); // the starter, laboring round
       f.type = 'bandpass'; f.frequency.value = 520; f.Q.value = 1; g.gain.value = 0; mid.gain.value = 0.5; deep.gain.value = 0.45; turn.connect(f).connect(mid).connect(g).connect(master); pulse.connect(deep).connect(mid.gain); crank = { g, turn, pulse };
-      const mg = c.createGain(), mf = c.createBiquadFilter(), hums = osc('sawtooth', 58), over = osc('triangle', 117); mg.gain.value = 0; mf.type = 'lowpass'; mf.frequency.value = 420; hums.connect(mf); over.connect(mf); mf.connect(mg).connect(master); motor = { g: mg, turn: hums }; // the lift's pump, and the motor of a big door
     }
   };
   const wake = () => { open(); if (c?.state === 'suspended') void c.resume(); };
@@ -31,8 +30,6 @@ export function createCarSounds() {
     },
     /** `k`: 0 to 1, how near it is to running: it turns quicker and quicker. */
     crank(on: boolean, k = 0) { if (!c) return; ease(crank.g.gain, on ? 0.5 : 0, 0.04); ease(crank.turn.frequency, 74 + 60 * k, 0.05); ease(crank.pulse.frequency, 4 + 10 * k, 0.05); },
-    /** The motor in the garage: how loud, 0 to 1, and how high it runs. */
-    motor(loud: number, pitch = 58) { if (!c) return; ease(motor.g.gain, loud * 0.22, 0.08); ease(motor.turn.frequency, pitch, 0.1); },
     spark() { if (!c) return; for (const w of [0, 0.05, 0.13]) burst('highpass', 3500, 1800, 0.05, 0.5, w); },
     /** Into something, this fast (m/s). */
     thud(speed: number) { if (!c) return; const k = Math.min(1, speed / 14); burst('lowpass', 700 + 900 * k, 90, 0.25 + 0.3 * k, 0.35 + 0.65 * k); if (k > 0.35) burst('bandpass', 2600, 700, 0.35, 0.4 * k, 0.02); },

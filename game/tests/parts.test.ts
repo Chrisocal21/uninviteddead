@@ -4,7 +4,7 @@ import { choices, type Stowed } from '../src/car/bed';
 import { rummage } from '../src/car/glovebox';
 import { Fitting, PARTS, PART_IDS, RACK, SLOTS, extra, fit, options, soft, tough, type Rig } from '../src/car/parts';
 import { ITEMS, PLACES, Pack } from '../src/loot/loot';
-import { ROOF, newCars, restore } from '../src/save/save';
+import { ROOF, newCars, oldCars, restore } from '../src/save/save';
 
 const bare = (): Rig => ({ parts: {}, roof: [], hood: null }), carrying = (...ids: (typeof PART_IDS)[number][]) => { const p = new Pack(); for (const id of ids) p.add({ id, n: 1 }); return p; };
 const count = (r: Rig, p: Pack) => PART_IDS.map((id) => p.count(id) + Object.values(r.parts).filter((x) => x === id).length);
@@ -44,7 +44,7 @@ describe('the racks', () => {
 });
 describe('a save', () => {
   it('from before there were parts has what a new game has, and nonsense is dropped', () => {
-    const old = newCars().map(({ x, z, yaw, bed, box, wired }) => ({ x, z, yaw, bed, box, wired })), at = { hours: 9, home: { x: 0, z: 0 } }; expect(restore({ ...at, cars: old })!.cars).toEqual(newCars());
+    const old = oldCars().map(({ x, z, yaw, bed, box, wired }) => ({ x, z, yaw, bed, box, wired })), at = { hours: 9, home: { x: 0, z: 0 } }; expect(restore({ ...at, cars: old })!.cars).toEqual(oldCars());
     const [c] = restore({ ...at, cars: [{ ...newCars()[0], parts: { front: 'roofrack', hood: 'x', roof: null }, roof: [{ id: 'beans', n: 1 }], hood: { kind: 'deer' } }] })!.cars; expect([c.parts, c.roof, c.hood]).toEqual([{}, [], null]);
   });
 });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FIRST } from '../src/friend/companion';
 import { cross } from '../src/save/cross';
-import { newCars, restore, type Save } from '../src/save/save';
+import { oldCars, restore, type Save } from '../src/save/save';
 import { GATES } from '../src/world/places';
 
 const old = { v: 1, hours: 30, home: { x: 12, z: -40, yaw: 1 }, pack: [{ id: 'beans', n: 3 }], looked: { 'fridge:1.0,2.0': [] }, doors: { a: true }, beds: [{ wet: 1, crop: 'carrot', grown: 2 }], homes: { '1.0,2.0': [{ id: 'plank', n: 4 }] }, fires: [{ x: 1, y: 2, z: 3, until: 40 }] };
@@ -22,7 +22,7 @@ describe('going to the next place', () => {
     expect(s.place).toBe('concrete'); expect(s.home).toEqual(home); expect(s.looked).toEqual(start.looked); expect(s.homes).toEqual(start.homes); expect(s.fires).toEqual(start.fires); expect(s.doors).toEqual(start.doors);
     expect(s.beds[0].grown).toBeCloseTo(5); expect(s.beds[0].wet).toBeLessThan(1); expect(s.cars).toHaveLength(3); expect(s.cars[2]).toMatchObject(east.arrive); expect(s.at!.car).toBe(2); expect(Object.keys(s.away)).toEqual(['rockport']); expect(s.away.rockport!.looked).toEqual({ x: [] });
   });
-  it('works on foot, with every truck left behind', () => { const s = kept(cross(start, east, null, null)); expect(s.cars).toEqual([]); expect(s.at!.car).toBeNull(); expect(s.away.concrete!.home).toBeNull(); expect(s.away.concrete!.cars).toEqual(newCars()); expect(s.home).toMatchObject({ x: west.arrive.x }); expect(kept(cross(s, west, s.home, null)).home).toMatchObject({ x: east.arrive.x }); });
+  it('works on foot, with every truck left behind', () => { const s = kept(cross(start, east, null, null)); expect(s.cars).toEqual([]); expect(s.at!.car).toBeNull(); expect(s.away.concrete!.home).toBeNull(); expect(s.away.concrete!.cars).toEqual(oldCars()); expect(s.home).toMatchObject({ x: west.arrive.x }); expect(kept(cross(s, west, s.home, null)).home).toMatchObject({ x: east.arrive.x }); });
   it('leaves nobody behind: whoever you have not asked along yet is by the road', () => { const s = cross(restore(old)!, east, home, null); expect(s.friend.met).toBe(false); expect(s.friend.order).toBe('wait'); expect(Math.hypot(s.friend.x - s.at!.x, s.friend.z - s.at!.z)).toBeLessThan(25); });
   it('mends a save that says you are in a truck that is not there', () => { const s = kept({ ...cross(start, east, home, { car: 0, mate: true }), cars: [] }); expect(s.at).toMatchObject({ car: null, mate: false }); });
 });

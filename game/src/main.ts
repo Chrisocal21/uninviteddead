@@ -1369,24 +1369,23 @@ async function main() {
     return car ? { hint: `${key} to fill your can from its tank`, act: () => { if (!pack.take('gascan')) return; picked.set(`gas:${plant_(car)}`, 1e9); take([{ id: 'gas', n: 1 }]); noise('water'); say2('A can of gas'); } } : null;
   };
   /** The lift with the truck on it, and the big door: both run on power, and stop where they are without it. `down_`: the truck that is coming down. */
-  let lowering_: Truck | null = null, hum_ = 0; const hoist_ = garage && createLiftView(garage, wornNow); if (hoist_) scene.add(hoist_.object);
+  let lowering_: Truck | null = null; const hoist_ = garage && createLiftView(garage, wornNow); if (hoist_) scene.add(hoist_.object);
   const lofted = () => trucks.find((t) => t.up > 0) ?? null, fed_ = () => !!garage && feeds(power.g, garage.mid), inDoorNow = () => !!garage && ([player, ...(friend.trek ? [] : [friend.walker]), ...horde.all.filter((k) => k.here && k.mind.state !== 'dead').map((k) => k.walker)].some((p) => inBigDoor(garage, p)) || trucks.some((t) => [-2.6, -1.3, 0, 1.3, 2.6].some((a) => inBigDoor(garage, onCar(t.car, 0, a), 0.9))));
   const garaging = (): Chore | null => {
     if (!garage || ride || carry || fitting || fly || down || asleep) return null; const at = facedAt(garage, player), t = lofted(), key = keyFor('search'); if (!at) return null;
-    if (at === 'lift') return !t ? null : lowering_ ? { hint: fed_() ? '' : 'No power. The truck hangs where it is' } : fed_() ? { hint: `${key} to lower the truck`, now: true, how: 'press', act: () => { lowering_ = t; sounds.click(); } } : { hint: 'A truck, up on the lift. No power: it needs a running generator near by' };
+    if (at === 'lift') return !t ? null : lowering_ ? { hint: fed_() ? '' : 'No power. The truck hangs where it is' } : fed_() ? { hint: `${key} to lower the truck`, now: true, how: 'press', act: () => { lowering_ = t; } } : { hint: 'A truck, up on the lift. No power: it needs a running generator near by' };
     if (big_ !== Number(bigOpen_)) return { hint: fed_() ? '' : 'No power. The big door is stuck' };
-    return fed_() ? { hint: `${key} to ${bigOpen_ ? 'shut' : 'open'} the big door`, now: true, how: 'press', act: () => { if (bigOpen_ && inDoorNow()) return say2('Something is in the doorway'); bigOpen_ = !bigOpen_; if (bigOpen_) picked.set(ROLLED, 1e9); else picked.delete(ROLLED); sounds.click(); } } : bigOpen_ ? null : { hint: 'The big door has a motor. No power: it needs a running generator near by' };
+    return fed_() ? { hint: `${key} to ${bigOpen_ ? 'shut' : 'open'} the big door`, now: true, how: 'press', act: () => { if (bigOpen_ && inDoorNow()) return say2('Something is in the doorway'); bigOpen_ = !bigOpen_; if (bigOpen_) picked.set(ROLLED, 1e9); else picked.delete(ROLLED); } } : bigOpen_ ? null : { hint: 'The big door has a motor. No power: it needs a running generator near by' };
   };
-  /** Every frame: what is on its way up or down. Nobody gets squashed: it waits until there is nobody under it. */
+  /** Every frame: what is on its way up or down. Nobody gets squashed: it waits until there is nobody under it. No sounds: Chris wants none for the truck, the lift or the door (Dec 30, 2026). */
   const hoisting = (dt: number) => {
-    if (!garage || !hoist_) return; const on = fed_(); let runs = 0;
+    if (!garage || !hoist_) return; const on = fed_();
     if (lowering_ && on && ![player, ...(friend.trek ? [] : [friend.walker])].some((p) => underTruck(garage, p) && Math.abs(p.y - garage.s.floor) < 1)) {
-      const t = lowering_, was = t.up, { view } = truckViews[trucks.indexOf(t)]; t.up = lowered(t.up, dt); t.seat.y += t.up - was; runs = 46;
-      if (!t.up) { lowering_ = null; delete t.car.up; restand(); carSounds.thud(4); shake(0.2, 0.2, 140); route.forget(t.car.x, t.car.z, 5); say2('The truck is down'); } else if (Math.floor(was * 4) !== Math.floor(t.up * 4)) restand();
+      const t = lowering_, was = t.up, { view } = truckViews[trucks.indexOf(t)]; t.up = lowered(t.up, dt); t.seat.y += t.up - was;
+      if (!t.up) { lowering_ = null; delete t.car.up; restand(); route.forget(t.car.x, t.car.z, 5); say2('The truck is down'); } else if (Math.floor(was * 4) !== Math.floor(t.up * 4)) restand();
       view.place(t.car, t.seat);
     }
-    if (big_ !== Number(bigOpen_) && on) { const was = big_; if (bigOpen_ || !inDoorNow()) { big_ = rolled(big_, bigOpen_, dt); runs = 64; } if (Math.floor(was * 8) !== Math.floor(big_ * 8) || big_ === Number(bigOpen_)) { redoor(); route.forget(garage.way.x, garage.way.z, 4); } if (big_ === Number(bigOpen_)) sounds.thump(); }
-    const far = Math.hypot(player.x - garage.mid.x, player.z - garage.mid.z), loud = runs ? Math.max(0, 1 - far / 40) ** 2 : 0; if (loud !== hum_) { hum_ = loud; carSounds.motor(loud, runs || 58); }
+    if (big_ !== Number(bigOpen_) && on) { const was = big_; if (bigOpen_ || !inDoorNow()) { big_ = rolled(big_, bigOpen_, dt); } if (Math.floor(was * 8) !== Math.floor(big_ * 8) || big_ === Number(bigOpen_)) { redoor(); route.forget(garage.way.x, garage.way.z, 4); } }
     hoist_.show(lofted()?.up ?? null, big_); hoist_.update(player.x, player.z);
   };
   /** Set down in front of you, out of your pack. */
