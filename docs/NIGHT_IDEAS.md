@@ -217,6 +217,28 @@ How it could work, suggested by Claude:
   - Your friend says something about it. The line is in the game already: "You're washing before you touch any of our food."
 - **Today, checked in the code:** sinks and tubs stand in the houses and their taps turn. A sink gives one last bottle of water, the tub is dry. There is no shower, and no blood or dirt on you.
 
+## Abandoned, not deserted (Dec 31, 11:22 AM)
+
+**Chris:** "I want it to not feel so deserted. I want it to feel like a place that people lived, people fled, and over time, one by one, people just died, and they had to leave. Maybe family members died and they decided that they would head to refuge." "I just want the place to feel abandoned and not deserted." And: evacuation zones, above all at the ball fields, helicopters that were left behind, run-down buildings, places that were under construction.
+
+**How to build that, suggested by Claude: every place shows one of four times.** You can tell which, and nobody explains it. When two of them lie on top of each other in one house, it gets good.
+
+| When | What you see |
+|---|---|
+| **1. The last normal day, 2019** | A house that was never finished: a bare wooden frame, a mixer with hard concrete in it, lunch boxes on a beam. A school bus with its door open. Laundry on a line, gone to rags. A sale in a shop window |
+| **2. The weeks everybody fled** | Arrows in spray paint to the school field. Cars in one long line, all pointing the same way, doors open. Suitcases along the road that got too heavy. The football field with its tents, a fence, tables with lists of names, and a **helicopter that never left:** flat tires, moss, a bird's nest where the pilot sat |
+| **3. The years of the ones who stayed** | They went one by one. A table set for four with one clean plate. A height chart on a door frame that stops. Beds pushed together in the one room with a stove. A garden with a small cross in it. The last one packed, swept the floor, locked up, and left a note where they went |
+| **4. Now, 2037** | Young trees in the street, moss, a deer in the bank |
+
+- **The question every house answers: who left last, and how?** Dead there, fled in a hurry, or walked out slowly with a bag. Three kinds of houses, and each is searched differently: the first has everything, the second has what was too heavy, the third has almost nothing and a note.
+- **Never empty because nobody made it.** An empty room shows why it is empty.
+- **Loot follows it:** what is left in a house fits how they left.
+- **With respect:** a grave is never something to dig up or to loot. No dead children, never.
+- **The old station on the radio.** Yes: a wind-up radio or one in a car still gets one voice, an emergency message from 2019 in a loop. It names the real places, tells everybody to go to the field, and has not been true for 18 years. As text with crackle until there are voices.
+- **Where did they all go?** Every evacuation zone sent people on to a bigger one, down the river. So each one tells you the next town. Not settled, ask Chris. If yes, it goes into the private notes, because it touches the story.
+- **Basket: February,** with the real Concrete. It starts with the football field, one unfinished house, the line of cars, and five houses, one of each kind first.
+- We have boards, fences, tents, crates, cars and notes. New are the helicopter, the frame of the unfinished house and the arrows. Everything in code.
+
 ## A town where people held out for years (Dec 31, 9:18 AM)
 
 - **Chris:** "It's not just a deserted town; it's a literal like apocalyptic town that is left." Houses people lived in, and "they fixed it up to be the apocalypse style houses".

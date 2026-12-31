@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 11:21",
+  "updated": "2026-12-31 11:22",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -58,7 +58,9 @@
       { "month": "2027-02", "picture": "main-street", "name": "The real Concrete", "goal": "Somebody who lives there would know where he is.", "blocks": [
         [
           { "name": "Landmarks from the real town: the cement silos, the arch bridge, a church, the sheriff, and the school over the road", "state": "now" },
-          { "name": "A ball field on Main Street, and the football field at the school", "state": "next" },
+          { "name": "A ball field on Main Street, and the football field where everybody waited for help", "state": "next" },
+          { "name": "A helicopter that never left, a house that was never finished, and a line of cars that got nowhere", "state": "later" },
+          { "name": "One old station on the radio, still telling people where to go", "state": "later" },
           { "name": "Real highways, rivers and signs, so you find your way by them", "state": "next" },
           { "name": "A town where people held out for years: the first five houses", "state": "later" }
         ]

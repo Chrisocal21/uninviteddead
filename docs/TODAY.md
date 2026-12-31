@@ -27,9 +27,10 @@
 |---|---|---|
 | `wip/real-1` | **The cement silos** by the highway, and the ruins of the plant. You see them from half the town. Faded letters on them, made up: no real words | new files in `world/` |
 | `wip/real-2` | **Main Street like the real one.** The real photo is in the repo (`docs/pictures/places/main-street-real.jpg`): lamps with a white globe on dark green posts, small round trees in the walk, wide crossings, red curbs at the corners, plain plastered fronts next to wooden ones, glass bricks. Then **road signs**: the highway number, miles to the next towns, mile markers. Real names for highways, rivers, lakes and mountains, all else made up | `world/clutter.ts`, `world/fronts.ts` (the style `firehall` belongs to the chat), new files for signs |
-| `wip/real-3` | **The school over the road, and the two ball fields:** the old one on Main Street, and the football field with its track and stands. First the shapes, so you know where you are. The evacuation camp on the football field comes after that | `world/concrete.ts`, new files |
+| `wip/real-3` | **The school over the road, and the two ball fields:** the old one on Main Street, and the football field with its track and stands. First the shapes, so you know where you are. Then the evacuation zone on the football field: tents, a fence, tables with lists, and a helicopter that never left ([NIGHT_IDEAS.md](NIGHT_IDEAS.md), "Abandoned, not deserted") | `world/concrete.ts`, new files |
 | The chat | **The old bridge as the white arch** (`wip/arch-bridge`), the fire hall with its engine (`wip/fire-hall`), crafting, sleeping. Leave these alone | `world/bridge.ts`, `world/station.ts`, `world/cars/`, `camp/craft.ts`, `life/` |
 
+- **Abandoned, not deserted** (Chris, 11:22 AM): "I want it to feel like a place that people lived, people fled." Whatever you build shows what happened there. An empty corner is not finished.
 - Everything in code, or out of what is in the repo. No paid art, nothing downloaded into the game without its license.
 - It has to run as fast as before: count triangles and draw calls, measure on this laptop before and after, and write both numbers down.
 - Nothing may block the truck, the dead, a door or an old save.
