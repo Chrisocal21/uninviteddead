@@ -52,8 +52,16 @@ Rust, moss and holes come after that, through `age.ts`, together with all the ot
 - [ ] 13. The ball field, with the playground behind it
 - [ ] 14. The theater front
 - [x] 15. The fire hall (live since 2:32 PM), later with the two-cell jail and the lookout on the roof
-- [ ] 16. The first church, built of logs, with the banquet room (**a church is being built since about 3:00 PM,** first pass: shape). What makes a church a church, even in the dark: the tower with the bell and a rope you can pull, steps up to a double door, tall narrow windows, colored glass in one of them, rows of benches, a board with numbers of songs, a small organ, the sign out front with letters somebody has moved. All of it our own
-- [ ] 17. The church on the hill, with the bell
+- [ ] 16. The first church, built of logs, with the banquet room. What makes a church a church, even in the dark: steps up to a double door, tall narrow windows, rows of benches, a board with numbers of songs, a small organ
+- [ ] 17. **The church on the hill, with the bell. Being built since about 3:00 PM,** clean and aged side by side (picture from Chris, 3:01 PM). White boards, a tower with a pointed roof, a big arched window with colored panes, a long winding stair of concrete up the hill with a handrail, and a sign of our own: "Hill Church. Sundays. All welcome."
+  - **Very good already:** the shape, the window, the way up in two bends. And the aged one: letters missing on the sign, panes gone, pieces of the handrail gone, rust on the rest. It is the same church, and you see the years
+  - **Missing, seen in the picture by the chat:**
+    - Grass comes up between the steps along the whole middle part: the ground is higher than the stair there. Cut the ground out below it
+    - At the lower bend the handrail runs straight on, out into the air beside the path
+    - The lower part of the tower is one big empty white wall. It needs the same boards as the rest, a window or a door, and a corner board
+    - No foundation: the walls stop at the grass. A base of concrete, and where the hill falls away you see more of it
+    - Then passes 3 to 5 as for every building: surface, what people used (a bell rope, a lamp above the door, a rack with hymn books, a flower pot), and the foot
+  - What it is for: ring the bell, and every one of the dead in town comes up the hill. The stair is the only easy way up. So you can empty the town below, or hold the hill
 - [ ] 18. The church in the old lodge hall
 - [ ] 19. The old hospital on the other side of the river, a church today
 - [ ] 20. The old hotel
