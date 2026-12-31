@@ -68,9 +68,10 @@ Then the shortcut for your own checks: a few named starts, so a test run opens r
 
 Chris said yes to these on the way to work. Today is full, so they come right after it, in this order. "Whatever makes sense and whatever is the most efficient."
 
-1. **Rain**, with free parts that exist already ([WEATHER.md](WEATHER.md)). It does not rain in the game yet, and three things wait for it: boards that weaken faster, the barrel, and wet clothes. So it is built once, as one thing the others ask: is it raining, how hard, and am I under a roof. The same for two players.
-2. **The blue rain barrel** under a downspout ([POWER_AND_WATER.md](POWER_AND_WATER.md)). It needs no power, so it does not wait for the rest of that file.
-3. **Look at a can before you eat it** ([NIGHT_IDEAS.md](NIGHT_IDEAS.md)). Small, and it waits for nothing, so it can go in anywhere there is a gap.
+1. **Try things out:** the part of the mod menu where Chris listens, looks and picks ([TRY_OUT.md](TRY_OUT.md)). It comes before the rain, so he picks the rain in it.
+2. **Rain**, with free parts that exist already ([WEATHER.md](WEATHER.md)). It does not rain in the game yet, and three things wait for it: boards that weaken faster, the barrel, and wet clothes. So it is built once, as one thing the others ask: is it raining, how hard, and am I under a roof. The same for two players.
+3. **The blue rain barrel** under a downspout ([POWER_AND_WATER.md](POWER_AND_WATER.md)). It needs no power, so it does not wait for the rest of that file.
+4. **Look at a can before you eat it** ([NIGHT_IDEAS.md](NIGHT_IDEAS.md)). Small, and it waits for nothing, so it can go in anywhere there is a gap.
 
 The boxed battery for quiet light is a yes too, but it is advanced and comes much later ([POWER_AND_WATER.md](POWER_AND_WATER.md)).
 

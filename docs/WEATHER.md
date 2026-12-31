@@ -23,4 +23,4 @@
 
 - The library is young: its first version is from Dec 17, 2026. So we take a fixed copy of the few files we need (about 125 KB before the build makes them smaller), not whatever is newest. Its license goes into `licenses/` and a line into `CREDITS.md`.
 - Not tried in our game yet. Read on Dec 31, 2026, at commit `fcc75ac`.
-- First a small test scene and a picture for Chris. Then in the game: Low and High, both ways of drawing, inside a house, on the porch, in the truck, at night, and a row in the speed log.
+- Chris picks it in the game, against other choices ([TRY_OUT.md](TRY_OUT.md)). Before that it is checked: Low and High, both ways of drawing, inside a house, on the porch, in the truck, at night, and a row in the speed log.
