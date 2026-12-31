@@ -12,6 +12,12 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 **Where it stands:** everything that is finished is on `main` and live. Types, all 1,113 tests and the build pass. The live site was played through in a clean browser at 4:05 PM (title, new game, pause, pack, phone, cooking, handing things to Wes, pump, rifle, truck, Compatibility mode, Low), and the start, the phone's map, cooking and the truck again at 4:30 PM with everything in it. No errors.
 
+### Tonight comes first: two players (Chris, Dec 30, 2026, 5:19 PM)
+
+**The laptop does this, on the branch `wip/two-players`.** A first version is written there and its own tests pass, but nobody has seen it in a browser. The list, in order, is in [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md) on that branch, under "Step 1, a first try". In short: see the pretend player and the two windows work, make sure playing alone is untouched, put it on `main`, put up the relay on Chris's own Cloudflare login (he said yes), then two devices. The room code is his to type and never goes into this repo.
+
+The chat keeps the plan and leaves `game/src/net/` and `relay/` alone. Step 11 (your companion hands you things), seeds in the stores, and solar and water wait until two players can walk around together.
+
 ### Handoff notes, Dec 30, 2026
 
 1. **New today:** 26 weapon parts and a Weapons tab, a new sawed-off, pistol and pump shotgun, **the hunting rifle**, old roads and sidewalks in both towns, cooking with 12 recipes, rounder menus, more light in the woods by day. From the chat: a crowbar, sitting down, trees that stay felled and grow again, talks that come from what just happened, and since 4:30 PM wild food that goes bad, recipe books and the phone's own map ([WILD_FOOD.md](WILD_FOOD.md)). The needles on the truck's dash move.
