@@ -70,6 +70,7 @@ import { cast, scatter, type Solid, type Vec, type World } from './gun/cast';
 import { createEffects } from './gun/effects';
 import { loadBlades } from './gun/blades';
 import { loadGuns } from './gun/guns';
+import { Wary, withLines, type Sight } from './gun/ready';
 import { Arms, GUARD, GUNS, HELD_IDS, stops, MELEE, isGun, strayOf, type GunId, type HeldId, type MeleeId } from './gun/rules';
 import { MOD_IDS, PARTS, Rack, benchFor, goesOn, gunWith, onName, swaying, type ModId, type Slot } from './gun/parts';
 import { createGunSounds } from './gun/sounds';
@@ -218,7 +219,7 @@ const LOOK = 0.0022, FOV = 68, START = 5;
 /** The menus' camera sees a narrower picture (degrees), and the home menu is always at this hour. */
 const NARROW = 46, EVENING = 18.8, /** Seen from up there, trees keep their full shape this far (m). */ SHAPES = 130;
 /** Seconds to bring the gun up after running, how long an early press of the trigger still counts, and how far you lean (m). */
-const RAISE = 0.22, EARLY = 0.3, LEAN = 0.42;
+const RAISE = 0.17, EARLY = 0.3, LEAN = 0.42;
 /** How much narrower the view is with the gun at your eye (degrees), and how near a wall has to be for you to lower it (m). */
 const ZOOM = 16, CLOSE = 1.05;
 /** The driver's eyes, and with your head down at the wires; how long getting in and out takes (s); a knock harder than this hurts (m/s). */
@@ -1819,13 +1820,15 @@ async function main() {
       rounds: ride ? `${Math.round(Math.abs(ride.drive.speed) * 2.237)} mph` : !isGun(arms.id) ? MELEE[arms.id].name : arms.reloading !== null && !GUNS[arms.id].each ? 'Reloading' : [arms.ammo[arms.id], arms.spare[arms.id]],
     });
   };
+  /** There is something in front of you that you can do. */
+  let canUse = false;
   const looting = (dt: number) => {
     talkOver(dt);
     told_ = Math.max(0, told_ - dt);
     if (talks_ > 0 && (talks_ -= dt) <= 0) talk.classList.remove('on');
     const now = fly || down || using.now || asleep ? null : handy(), cell = now?.act ? atHand()?.cell : undefined;
     { const by = cell === undefined || filming() ? null : nearest().by; truckViews.forEach((v, i) => v.bed.point(trucks[i] === by ? cell! : null)); }
-    if (!told_ || line?.bite != null) { const key = keyFor('search'), body = now ? null : corpse(), here = now || body ? null : spot(), box = now || body || here ? null : bed(), idle = fly ? `${keyFor('jump')} up, ${keyFor('crouch')} down, ${keyFor('run')} fast. Touch the ground to walk` : down || phone.out || built!.book ? '' : using.now ? (prying ? `The ${prying.strip.name}: ${inWords(prying.strip.gives)}` : '') : now ? (now.act ? orApart(now.hint) : now.hint) : body ? `${key} to search the ${body.life}` : here ? `${key} to search ${nameOf_(here)}` : box ? tend(box, key) : asleep ? '' : orApart(chore()?.hint ?? '') || (player.pitch < -0.35 && horde.bare(player, 1.3) ? 'Nothing left on this one' : ''), text = line ? (line.bite !== null ? `Now! ${key} to pull it in` : `Watch the float. ${key} to take the line in`) : idle; if (hint.textContent !== text) hint.textContent = text; }
+    if (!told_ || line?.bite != null) { let todo: Chore | null = null; const key = keyFor('search'), body = now ? null : corpse(), here = now || body ? null : spot(), box = now || body || here ? null : bed(), idle = fly ? `${keyFor('jump')} up, ${keyFor('crouch')} down, ${keyFor('run')} fast. Touch the ground to walk` : down || phone.out || built!.book ? '' : using.now ? (prying ? `The ${prying.strip.name}: ${inWords(prying.strip.gives)}` : '') : now ? (now.act ? orApart(now.hint) : now.hint) : body ? `${key} to search the ${body.life}` : here ? `${key} to search ${nameOf_(here)}` : box ? tend(box, key) : asleep ? '' : orApart((todo = chore())?.hint ?? '') || (player.pitch < -0.35 && horde.bare(player, 1.3) ? 'Nothing left on this one' : ''), text = line ? (line.bite !== null ? `Now! ${key} to pull it in` : `Watch the float. ${key} to take the line in`) : idle; if (hint.textContent !== text) hint.textContent = text; canUse = !!(now ? now.act : body || here || box || (todo as Chore | null)?.act); }
   };
   // the stragglers
   const barred_ = (x: number, z: number) => {
@@ -2058,6 +2061,14 @@ async function main() {
     else if (((g) => { if (g) smashKit(g); return g; })(panes(built!.all, camera.position, ahead, 1.4).find((g) => g.t < (cast(camera.position, ahead, 1.4, world)?.distance ?? 9)))) met();
     else if (cast(camera.position, ahead, 1.3, world)) { sounds.knock(); met(false, 0.8); }
   };
+  /** What makes you ready (`gun/ready.ts`): the dead and animals, never your companion or whoever plays with you. */
+  const wary = new Wary(), toSee = (): Sight[] => [...horde.all.filter((k) => k.here && k.mind.state !== 'dead').map(({ head: h, walker: w }) => ({ x: h.x, y: h.y, z: h.z, mid: { x: w.x, y: w.y + 1, z: w.z } })), ...herds.animals.filter((a) => a.state !== 'dead').map((a) => ({ x: a.x, y: a.y + NATURE[a.kind].high * a.size, z: a.z, small: a.kind === 'rabbit' }))];
+  const eyes = () => {
+    const lights = [...burning_, ...workLight(), ...streetLights()], w = torch.way, at = camera.position;
+    return { eye: at, ahead, half: Math.min(1.1, Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect) * 0.95), night: isNight(land.clock.hour), open: clear,
+      lit: (p: Vec) => lights.some((l) => Math.hypot(l.x - p.x, l.z - p.z) < 7) || (torch.on && ((p.x - at.x) * w.x + (p.y - at.y) * w.y + (p.z - at.z) * w.z) / Math.hypot(p.x - at.x, p.y - at.y, p.z - at.z) > Math.cos(BEAM.wide)) };
+  };
+  let shots_ = 0;
   /** 0 to 1: how far the gun is up after a run or a climb. `early`: a pull of the trigger that is waiting for that. */
   let up = 1, early = 0, still = 0, chopped = -1;
   const shoot = (dt: number) => {
@@ -2126,9 +2137,9 @@ async function main() {
     if (arms.bashing !== null && arms.id === 'hatchet' && !arms.off && atWood()) me = { ...me, wood: true };
     if (line || rodView.held) me = { ...me, gun: 'hatchet', rod: true, bash: null, reload: null, aiming: false, use: null, deed: undefined };
     if (phone.up > 0 && !deed) { me = { ...me, aiming: false, deed: { how: 'phone', k: phone.out ? phone.eased * 0.5 : 1 - phone.eased * 0.5 } }; Object.assign(gun.phoneAt, heldAt(phone.box, innerWidth, innerHeight, camera.fov, SCALE, phone.eased)); }
-    gun.update(me, tucked, camera, dt);
+    gun.update(me, tucked, camera, dt, gun.object.visible && wary.update(dt, arms.shots !== shots_, toSee, eyes)); shots_ = arms.shots;
     effects.update(dt);
-    dot.classList.toggle('gone', gun.aim() > 0.5 || busy);
+    dot.classList.toggle('gone', gun.aim() > 0.5 || busy); dot.classList.toggle('alone', !withLines(isGun(arms.id) && gun.object.visible, gun.points(), wary.on, canUse));
     const gap = `${Math.round((Math.tan(strayNow()) / Math.tan((camera.fov * Math.PI) / 360)) * (canvas.clientHeight / 2)) + 8}px`;
     if (dot.style.getPropertyValue('--gap') !== gap) dot.style.setProperty('--gap', gap);
   };
@@ -2654,7 +2665,7 @@ async function main() {
   cover.classList.add('ready');
   bar.done();
   menu.ready(saved?.hours ?? null, CAME !== undefined && !CAME.stay); if (together) say.textContent = roomLine();
-  if (import.meta.env.DEV) Object.assign(window, { ud: { together, bot: () => bot, theirAt: apart, theirBody: () => twin, joinIn: () => joinIn(), edge: { asking: () => asking_?.to ?? null, answer }, seen: seen_, chart: () => chart, pois, found: found_, wild, books: books_, readBook, baits, layBait, spoiling, topple, takeDown, lying_: downed_, regrowing, cast_: (l: Line | null) => { line = l; cast_ = 9; }, heart: inside_, memory, rack, refit, benchHere, props: props_, undo, pluck, forage, wildNear, apartAt, phone, album, notes, setCharge: (n: number) => { charge = n; }, charge: () => charge, power, larder, fridges_: roomOf_, lookedAt: looked, nameOf_: called, insides_: () => rooms, modelFor, plumbing, gassing, setPower, rodView, did, done: done_, felling, fallen: downed_, stumps, hew, berries, line: () => line, castOut, pullIn, atWater, inWater, dishes, recipes: recipes_, needs_: needs, openCook, hordes: () => hordes, storeys, kitHomes, furniture, boxes, makeBox, boxesDrawn, menu, built, building, builds, does, serve, double, camps, unlid, look4: search, torch, flash, fires, camping, makeFire, makeCans, makeRoll, bedroll, homes, mine_, bags, raidOf: () => raid, level: () => level, playAs, ways, waysIn, waysDrawn, raid, banged, changed, within, danger, tools, atWay, doors, swingDoor, tuner, pace, film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getBeside, towed: () => towed, aboard, getOut, ride: () => ride, outside, swapView, dust, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = heroes[who](groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, fly: () => fly, takeOff, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
+  if (import.meta.env.DEV) Object.assign(window, { ud: { together, bot: () => bot, theirAt: apart, theirBody: () => twin, joinIn: () => joinIn(), edge: { asking: () => asking_?.to ?? null, answer }, seen: seen_, chart: () => chart, pois, found: found_, wild, books: books_, readBook, baits, layBait, spoiling, topple, takeDown, lying_: downed_, regrowing, cast_: (l: Line | null) => { line = l; cast_ = 9; }, heart: inside_, memory, rack, refit, benchHere, props: props_, undo, pluck, forage, wildNear, apartAt, phone, album, notes, setCharge: (n: number) => { charge = n; }, charge: () => charge, power, larder, fridges_: roomOf_, lookedAt: looked, nameOf_: called, insides_: () => rooms, modelFor, plumbing, gassing, setPower, rodView, did, done: done_, felling, fallen: downed_, stumps, hew, berries, line: () => line, castOut, pullIn, atWater, inWater, dishes, recipes: recipes_, needs_: needs, openCook, hordes: () => hordes, storeys, kitHomes, furniture, boxes, makeBox, boxesDrawn, menu, built, building, builds, does, serve, double, camps, unlid, look4: search, torch, flash, fires, camping, makeFire, makeCans, makeRoll, bedroll, homes, mine_, bags, raidOf: () => raid, level: () => level, playAs, ways, waysIn, waysDrawn, raid, banged, changed, within, danger, tools, atWay, doors, swingDoor, tuner, pace, film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getBeside, towed: () => towed, aboard, getOut, ride: () => ride, outside, swapView, dust, wary, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = heroes[who](groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, fly: () => fly, takeOff, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
   const rest = leftovers = land.compileRest().then(() => chart.ready()); await rest; if (leftovers === rest) leftovers = null;
 }
 
