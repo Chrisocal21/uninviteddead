@@ -2,6 +2,8 @@
 import type { Solid } from '../gun/cast';
 import type { Pt } from '../land/valley/types';
 import { comesOff, might, weak } from '../life/boards';
+import type { Years } from './age';
+import { lost } from './broken';
 import type { Door } from './doors';
 import { THICK, type Hole, type Inside } from './inside';
 import { along, type Side } from './plots';
@@ -33,9 +35,14 @@ const REACH = 2; export const BANG = 40, HAMMER = 30;
 export const EACH = 2;
 
 const mid = (w: Breach) => (w.hole.from + w.hole.to) / 2;
-/** Every door, and every window low enough to climb through. Two windows in each building lost their glass long ago. */
-export function waysOf(insides: Inside[], doors: Door[], kept: Record<string, KeptWay> = {}): Way[] {
-  return insides.flatMap((s) => {
+/** Where a window is, and how high its sill: what the years go by (`broken.ts`). */
+export const midOf = (w: Breach): [x: number, z: number, y: number] => { const p = along(w.side, mid(w)); return [p.x, p.z, w.hole.y0]; };
+/**
+ * Every door, and every window low enough to climb through. `years`: how old each of the buildings is, and what it tells: about every third window is broken, and none in one that was looked after (`broken.ts`).
+ * Where nobody says, two windows in each lost their glass long ago. What a save knows of a window (`kept`) comes before all of that.
+ */
+export function waysOf(insides: Inside[], doors: Door[], kept: Record<string, KeptWay> = {}, years: readonly (Years | undefined)[] = []): Way[] {
+  return insides.flatMap((s, nth) => {
     const own = doors.filter((o) => o.s === s), out: Way[] = [];
     s.outer.forEach(({ side, windows, doors: holes }, n) => {
       const add = (hole: Hole, door: Door | null) => { const p = along(side, (hole.from + hole.to) / 2); out.push({ key: `${p.x.toFixed(1)},${p.z.toFixed(1)}`, s, side, hole, door, glass: !door, boards: 0, hurt: 0, old: 0 }); };
@@ -43,7 +50,7 @@ export function waysOf(insides: Inside[], doors: Door[], kept: Record<string, Ke
       windows.forEach((h, i) => { if (h.y0 <= HIGH && !(s.plan === 'store' && n === 0 && i === 0)) add(h, null); }); // the shop's first window was boarded up for good
     });
     const panes = out.filter((w) => !w.door), first = Math.abs(Math.round(s.front.a.x * 7 + s.front.a.z * 13));
-    for (let k = 0; k < Math.min(2, panes.length); k++) panes[(first + k * 2) % panes.length].glass = false;
+    if (years[nth]) for (const w of panes) w.glass = !lost(years[nth], ...midOf(w)); else for (let k = 0; k < Math.min(2, panes.length); k++) panes[(first + k * 2) % panes.length].glass = false;
     for (const w of out) { const was = kept[w.key]; if (!was) continue; w.boards = was.boards; w.hurt = was.hurt; w.old = (was.boards && was.old) || 0; if (w.door) { if (was.broken) w.door.broken = w.door.open = true; } else w.glass = was.glass; }
     return out;
   });

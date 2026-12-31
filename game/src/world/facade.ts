@@ -1,14 +1,18 @@
 /** The fine points of the outside of a building: windows set back in the wall, doors, cornices, awnings and signs. `fronts.ts` and `rooms.ts` put houses and shops together from these. All of it in the wall's own frame: x along it, y over the floor, z out. */
 import { look } from '../build/skins';
+import { luck, type Years } from './age';
+import { loose } from './askew';
+import { blown, paneOf } from './broken';
 import type { Hole } from './inside';
 import type { Kit, Look } from './kit';
-import type { Behind, Panes } from './panes';
+import { brokenAs, type Behind, type Panes } from './panes';
 import { hang, pic, type Pic } from './pictures';
+import { dice, rag, splinters } from './shards';
 
 export type V = [number, number, number];
 /** `shell` casts shadows and shows from afar; `trim` is the fine work you only see up close. */
-export type Pair = { shell: Kit; trim: Kit };
-export type Crew = Pair & { /** The glass. */ panes: Panes };
+export type Pair = { shell: Kit; trim: Kit; /** How old the building being drawn is, and what it tells. */ years?: Years };
+export type Crew = Pair & { /** The glass. */ panes: Panes; groundAt?(x: number, z: number): number };
 export const shaded = (l: Look, k: number): Look => ({ ...l, tint: (l.tint ?? [1, 1, 1]).map((v) => v * k) as V });
 const DARK = look('plain', 0.03, 0.03, 0.03), IRON = look('plain', 0.05, 0.05, 0.052, 0.5), STEEL = look('plain', 0.26, 0.26, 0.25, 0.42), BRASS = look('plain', 0.3, 0.21, 0.09, 0.35), LAMP = look('plain', 0.62, 0.58, 0.46, 0.4), BOARD = look('wood', 1, 0.88, 0.72), PLY = look('plywood', 0.62, 0.58, 0.52);
 
@@ -32,8 +36,8 @@ export function casing(k: Kit, { from: a, to: b, y0, y1 }: Hole, w: number, t: n
 export type Sash = { across: number; up: number; slides: 'up' | 'side' | null };
 export type WindowLook = { /** How far back the glass is. */ deep: number; lining: Look; sill: Look; frame: Look; sash: Sash; /** Boards round it, a stone over it, or nothing. */ round: 'boards' | 'stone' | 'none'; trim: Look };
 /** A window in a hole that is already in the wall. `behind`: the room that is not there, or null where there is a real one: then it has no glass of its own. */
-export function windowIn({ trim, panes }: Crew, h: Hole, o: WindowLook, behind: Behind | null, boarded = 0, rnd: () => number = Math.random) {
-  const { from: a, to: b, y0, y1 } = h, t = o.round === 'boards' ? 0.035 : 0, z = -o.deep + 0.045, w = b - a;
+export function windowIn(c: Crew, h: Hole, o: WindowLook, behind: Behind | null, boarded = 0, rnd: () => number = Math.random) {
+  const { trim, panes } = c, { from: a, to: b, y0, y1 } = h, t = o.round === 'boards' ? 0.035 : 0, z = -o.deep + 0.045, w = b - a;
   sides(trim, h, t, -o.deep, o.lining, o.sill);
   if (o.round === 'boards') { casing(trim, h, 0.1, t, o.trim); trim.slab(a - 0.14, b + 0.14, y1 + 0.115, y1 + 0.15, 0, 0.085, o.trim).slab(a - 0.14, b + 0.14, y0 - 0.06, y0, 0, 0.085, o.sill).slab(a - 0.1, b + 0.1, y0 - 0.15, y0 - 0.06, 0, 0.025, o.trim); }
   else if (o.round === 'stone') trim.slab(a - 0.18, b + 0.18, y1, y1 + 0.22, 0, 0.035, o.trim).slab(a - 0.12, b + 0.12, y0 - 0.12, y0, 0, 0.08, o.sill);
@@ -41,8 +45,16 @@ export function windowIn({ trim, panes }: Crew, h: Hole, o: WindowLook, behind: 
   if (o.sash.slides === 'up') bar(i.from, i.to, mid - 0.025, mid + 0.025, 0.02); else if (o.sash.slides === 'side') bar((a + b) / 2 - 0.028, (a + b) / 2 + 0.028, i.y0, i.y1, 0.02);
   const halves = o.sash.slides === 'up' ? 2 : 1, n = o.sash.across * (o.sash.slides === 'side' ? 2 : 1); for (let k = 1; k < n; k++) if (!(o.sash.slides === 'side' && k === n / 2)) { const x = a + (w * k) / n; bar(x - 0.011, x + 0.011, i.y0, i.y1, 0); }
   for (let s = 0; s < halves; s++) for (let k = 1; k < o.sash.up; k++) { const y = y0 + ((y1 - y0) * (s + k / o.sash.up)) / halves; bar(i.from, i.to, y - 0.011, y + 0.011, 0); }
-  if (behind) panes.add(i.from, i.to, i.y0, i.y1, -o.deep + 0.012, behind);
+  if (behind) panes.add(i.from, i.to, i.y0, i.y1, -o.deep + 0.012, behind, false, boarded ? 0 : smashed(c, i, o));
   if (boarded) boardsOver(trim, h, rnd, boarded > 1);
+}
+/** Draws what lies under a broken window and hangs out of it. How its glass is, for `Panes`. */
+function smashed({ trim, years, groundAt }: Crew, i: Hole, o: WindowLook): number {
+  const x = (i.from + i.to) / 2, p = trim.spot(x, i.y0, 0), how = paneOf(years, p.x, p.z, i.y0); if (how === 'whole') return 0;
+  const rnd = dice(p.x, p.z, `shards ${Math.round(i.y0)}`), top = trim.top, half = how !== 'cracked' && o.sash.slides === 'up' ? rnd() : 1, rest = how === 'cracked' ? 'holed' : half < 0.3 ? 'low' : half < 0.42 ? 'high' : 'rim', mid = (i.y0 + i.y1) / 2; trim.top = null;
+  if (groundAt) splinters(trim, i, (u, v) => { const q = trim.spot(u, 0, v); return groundAt(q.x, q.z) - q.y; }, rnd, how === 'cracked' ? 5 : 16);
+  if (how === 'gapes' && rest !== 'high' && blown(p.x, p.z)) rag(trim, rest === 'low' ? { ...i, y1: mid } : i, -o.deep + 0.02, rnd); trim.top = top;
+  return brokenAs(rest, how === 'shut' ? (rnd() < 0.3 ? 'sheet' : 'boards') : 'no');
 }
 /** Somebody nailed it shut: boards across it, or one sheet of plywood. */
 export function boardsOver(k: Kit, { from: a, to: b, y0, y1 }: Hole, rnd: () => number, sheet = false) {
@@ -126,24 +138,41 @@ export function pent({ shell, trim }: Pair, x0: number, x1: number, y: number, o
   const n = Math.max(1, Math.round((x1 - x0) / 2.4)); for (let i = 0; i <= n; i++) { const x = x0 + 0.1 + ((x1 - x0 - 0.2) * i) / n; trim.beam([x, y - 0.75, 0.05], [x, y - t - 0.03, out - 0.12], 0.09, 0.09, wood).beam([x, y - t - 0.05, 0.02], [x, y - t - 0.05, out - 0.05], 0.09, 0.09, wood).beam([x, y - 0.95, 0.045], [x, y - t, 0.045], 0.09, 0.09, wood); }
 }
 /** A painted board on the front, its picture on it, and lamps over it on bent arms. */
-export function sign({ shell, trim }: Pair, id: Pic, x: number, y: number, w: number, h: number, z = 0.02, lamps = true, back: Look = look('wood', 0.7, 0.6, 0.5)) {
+/** `low`: how far down it may hang over the floor once one end came off. */
+export function sign({ shell, trim, years }: Pair, id: Pic, x: number, y: number, w: number, h: number, z = 0.02, lamps = true, back: Look = look('wood', 0.7, 0.6, 0.5), low = y - h / 2 - 0.5) {
+  const since = shell.points;
   shell.slab(x - w / 2, x + w / 2, y - h / 2, y + h / 2, z - 0.02, z + 0.05, back); hang(shell, id, x, y, z + 0.054, w - 0.02, h - 0.02);
+  const p = shell.spot(x, y, 0); if (loose(years, p.x, p.z, 'sign')) { const way = luck(p.x, p.z, 'sign end') < 0.5 ? 1 : -1, most = Math.asin(Math.min(0.5, Math.max(0, y - h / 2 - low) / w)), by = Math.min(most, 0.16 + 0.3 * luck(p.x, p.z, 'sign far')); shell.tip(since, [x + way * (w / 2 - 0.12), y + h / 2 - 0.08, z], [0, 0, 1], way * by); shell.tip(since, [x, y + h / 2, z], [1, 0, 0], -0.05); }
   if (lamps) { const n = Math.max(1, Math.round(w / 2.2)); for (let i = 0; i < n; i++) { const u = x - w / 2 + ((i + 0.5) * w) / n, t = y + h / 2; trim.beam([u, t + 0.05, z], [u, t + 0.34, z + 0.16], 0.022, 0.022, IRON).beam([u, t + 0.34, z + 0.16], [u, t + 0.3, z + 0.46], 0.022, 0.022, IRON).box(u, t + 0.15, z + 0.48, 0.21, 0.1, 0.21, IRON).box(u, t + 0.23, z + 0.48, 0.1, 0.09, 0.1, IRON).box(u, t + 0.14, z + 0.48, 0.13, 0.012, 0.13, LAMP); } }
 }
 /** A square board that hangs out over the sidewalk, painted on both sides. */
-export function blade({ shell, trim }: Pair, id: Pic, x: number, y: number, size = 0.78, turn = 0) {
+export function blade({ shell, trim, years }: Pair, id: Pic, x: number, y: number, size = 0.78, turn = 0) {
   const { layer, part } = pic(id), z0 = 0.16, z1 = z0 + size, l: Look = { layer, tint: [1, 1, 1], rough: 0.85 }, t = 0.022, dip = Math.sin(turn) * size;
   trim.beam([x, y + size + 0.09, 0], [x, y + size + 0.09, z1 + 0.08], 0.035, 0.035, IRON).beam([x, y + size + 0.5, 0.02], [x, y + size + 0.1, z1 - 0.1], 0.018, 0.018, IRON).slab(x - 0.06, x + 0.06, y + size - 0.05, y + size + 0.22, 0, 0.02, IRON);
-  for (const z of [z0 + 0.12, z1 - 0.12]) trim.beam([x, y + size - 0.01, z], [x, y + size + 0.08, z], 0.012, 0.012, IRON);
+  const from = [shell.points, trim.points]; for (const z of [z0 + 0.12, z1 - 0.12]) trim.beam([x, y + size - 0.01, z], [x, y + size + 0.08, z], 0.012, 0.012, IRON);
   shell.picture([[x + t, y, z1], [x + t, y - dip, z0], [x + t, y + size - dip, z0], [x + t, y + size, z1]], l, part).picture([[x - t, y - dip, z0], [x - t, y, z1], [x - t, y + size, z1], [x - t, y + size - dip, z0]], l, part);
   const rim = look('wood', 0.5, 0.42, 0.34); trim.beam([x, y + size, z0], [x, y + size, z1], t * 2, 0.03, rim).beam([x, y, z1], [x, y - dip, z0], t * 2, 0.03, rim).beam([x, y, z1], [x, y + size, z1], t * 2, 0.03, rim).beam([x, y - dip, z0], [x, y + size - dip, z0], t * 2, 0.03, rim);
+  // one hook gave way: it swings round the other, until its weight is under it
+  const p = trim.spot(x, y, 0); if (loose(years, p.x, p.z, 'blade')) { const outer = luck(p.x, p.z, 'blade end') < 0.6 ? 1 : -1; [shell, trim].forEach((k, i) => k.tip(from[i], [x, y + size + 0.08, outer > 0 ? z1 - 0.12 : z0 + 0.12], [1, 0, 0], outer > 0 ? -0.6 : 0.2)); }
+}
+/** Slats beside a window, from `a` to `b` along the wall. One that lost a hinge hangs by the other. `h`: the window; `nth`: which of the shutters there. */
+export function shutter({ trim, years }: Pair, a: number, b: number, h: Hole, l: Look, nth: number) {
+  const since = trim.points, tall = h.y1 - h.y0; trim.slab(a, b, h.y0 - 0.06, h.y1 + 0.06, 0, 0.03, l); for (let k = 0; k < 9; k++) { const v = h.y0 + 0.02 + (k * (tall - 0.06)) / 9; trim.face([[a + 0.05, v, 0.044], [b - 0.05, v, 0.044], [b - 0.05, v + (tall - 0.06) / 9 - 0.012, 0.031], [a + 0.05, v + (tall - 0.06) / 9 - 0.012, 0.031]], shaded(l, 0.82)); }
+  const p = trim.spot((a + b) / 2, 0, 0); if (!loose(years, p.x, p.z, 'shutter', Math.round(h.y0 / 2.9))) return; const inner = b < h.from ? 1 : -1, far = luck(p.x, p.z, 'shutter far');
+  // by the upper hinge, beside the window: it swings in under it. Or by the lower one: it tips out
+  if (far < 0.65) trim.tip(since, [inner > 0 ? b : a, h.y1 - 0.12, 0.02], [0, 0, 1], inner * (0.13 + far * 0.26)); else trim.tip(since, [inner > 0 ? b : a, h.y0 + 0.12, 0.02], [0, 0, 1], inner * (0.25 + far - 0.65));
+  trim.tip(since, [a, h.y1, 0], [1, 0, 0], -0.035);
 }
 /** A machine that kept a room cool, in a window or on a wall. */
 export function cooler({ trim }: Pair, x: number, y: number, w = 0.62) { trim.slab(x - w / 2, x + w / 2, y, y + 0.4, 0, 0.36, look('paint', 0.9, 0.87, 0.78)); for (let i = 0; i < 7; i++) trim.slab(x - w / 2 + 0.05, x + w / 2 - 0.05, y + 0.06 + i * 0.045, y + 0.075 + i * 0.045, 0.36, 0.366, DARK); }
 /** The electric meter with its pipe up the wall. */
 export function meter({ trim }: Pair, x: number, y: number, top: number) { trim.slab(x - 0.13, x + 0.13, y, y + 0.36, 0, 0.12, STEEL).slab(x - 0.075, x + 0.075, y + 0.16, y + 0.31, 0.12, 0.19, look('plain', 0.12, 0.14, 0.14, 0.15)).beam([x, y + 0.36, 0.05], [x, top, 0.05], 0.045, 0.045, STEEL).beam([x, y, 0.05], [x, y - 0.8, 0.05], 0.05, 0.05, STEEL); }
 /** A pipe down the wall from the gutter. */
-export function downpipe({ trim }: Pair, x: number, y0: number, y1: number, l: Look) { trim.beam([x, y1, 0.36], [x, y1 - 0.24, 0.07], 0.07, 0.07, l).beam([x, y1 - 0.2, 0.06], [x, y0 + 0.16, 0.06], 0.075, 0.06, l).beam([x, y0 + 0.18, 0.05], [x, y0 + 0.08, 0.26], 0.075, 0.06, l); for (const k of [0.25, 0.7]) trim.slab(x - 0.06, x + 0.06, y0 + (y1 - y0) * k, y0 + (y1 - y0) * k + 0.03, 0, 0.1, l); }
+export function downpipe({ trim, years }: Pair, x: number, y0: number, y1: number, l: Look) {
+  const p = trim.spot(x, 0, 0), since = trim.points; trim.beam([x, y1, 0.36], [x, y1 - 0.24, 0.07], 0.07, 0.07, l).beam([x, y1 - 0.2, 0.06], [x, y0 + 0.16, 0.06], 0.075, 0.06, l).beam([x, y0 + 0.18, 0.05], [x, y0 + 0.08, 0.26], 0.075, 0.06, l); for (const k of [0.25, 0.7]) trim.slab(x - 0.06, x + 0.06, y0 + (y1 - y0) * k, y0 + (y1 - y0) * k + 0.03, 0, 0.1, l);
+  // let go at the top: it leans out from the wall and along it
+  if (loose(years, p.x, p.z, 'pipe')) { const far = luck(p.x, p.z, 'pipe far'); trim.tip(since, [x, y0 + 0.1, 0.06], [1, 0, 0], 0.1 + 0.16 * far).tip(since, [x, y0 + 0.1, 0.06], [0, 0, 1], (luck(p.x, p.z, 'pipe way') < 0.5 ? 1 : -1) * (0.06 + 0.12 * (1 - far))); }
+}
 /** A lamp on the wall. */
 export function wallLamp({ trim }: Pair, x: number, y: number) { trim.slab(x - 0.05, x + 0.05, y - 0.02, y + 0.14, 0, 0.02, IRON).beam([x, y + 0.1, 0], [x, y + 0.12, 0.12], 0.02, 0.02, IRON).box(x, y - 0.1, 0.13, 0.11, 0.17, 0.11, LAMP).box(x, y + 0.07, 0.13, 0.15, 0.03, 0.15, IRON).box(x, y - 0.12, 0.13, 0.13, 0.02, 0.13, IRON); }
 /** Slats over a hole for air. */

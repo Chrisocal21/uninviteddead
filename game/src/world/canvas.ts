@@ -51,8 +51,8 @@ export type Canvas = { floor: number; bare: Bare; leaf: boolean; /** Its windows
 /** How far back in the wall `waysView.ts` hangs its glass (m). */
 const BACK = 0.09;
 /** `open`: if you can go into it. `since`: how many sheets of glass there were before it. */
-export function canvasOf({ shell, trim, panes }: Crew, drawn: Span, q: Plot, open: Inside | null, since: number): Canvas {
-  const own = open ? waysOf([open], doorsOf([open])).filter((w) => !w.door && w.glass).map(({ key, side, hole: { from, to, y0, y1 } }): Glass => ({ ...along(side, from, -BACK), y: open.floor + y0, ux: side.ux, uz: side.uz, w: to - from, h: y1 - y0, way: key })) : [];
+export function canvasOf({ shell, trim, panes, years }: Crew, drawn: Span, q: Plot, open: Inside | null, since: number): Canvas {
+  const own = open ? waysOf([open], doorsOf([open]), undefined, [years]).filter((w) => !w.door && w.glass).map(({ key, side, hole: { from, to, y0, y1 } }): Glass => ({ ...along(side, from, -BACK), y: open.floor + y0, ux: side.ux, uz: side.uz, w: to - from, h: y1 - y0, way: key })) : [];
   return { floor: q.floor, bare: bareOf(shell, trim, drawn, q.sides, q.floor), leaf: !open, glass: [...panes.whole(since), ...own] };
 }
 

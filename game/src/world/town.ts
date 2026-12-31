@@ -8,6 +8,7 @@ import { outsideOf, raise, type Crew, type Site } from './fronts';
 import { Kit, blank } from './kit';
 import { shade } from '../land/world/shade';
 import { Panes } from './panes';
+import { ruin } from './ruinView';
 import type { Plot } from './plots';
 import type { Piece } from './roadblock';
 import type { Part } from './closures';
@@ -21,6 +22,7 @@ import { putLeft } from './leftView';
 import { furnishOpen } from './rooms';
 import type { TradeName } from './trades';
 import { town, type Years } from './age';
+import { ARM, UPRIGHT, leansOf, strandOf } from './askew';
 import { canvasOf, shaftOf, type Canvases } from './canvas';
 
 /** The town is drawn in squares this wide (m), and the fine work on a front only within `NEAR` of you. */
@@ -32,9 +34,9 @@ export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { 
   const pairAt = (x: number, z: number) => { const key = `${Math.floor(x / SQUARE)},${Math.floor(z / SQUARE)}`; return squares.get(key) ?? squares.set(key, { shell: new Kit(), trim: new Kit(), panes }).get(key)!; };
   plots.forEach((q, i) => {
     if (skip.has(i)) return;
-    const pair = pairAt(q.p[0].x, q.p[0].z); pair.shell.age = pair.trim.age = years[i]?.age ?? town.age;
+    const pair = pairAt(q.p[0].x, q.p[0].z); pair.shell.age = pair.trim.age = years[i]?.age ?? town.age; pair.years = years[i]; pair.groundAt = groundAt;
     const s = open.get(i), site: Site = { groundAt, clear: (side) => !q.blind.includes(side), trade: trades.get(i) ?? null };
-    const since = panes.sheets, drawn = during(pair, () => { if (s) { outsideOf(pair, s, q, site); furnishOpen(pair, s, q); } else raise(pair, q, site); }); canvases?.walls.set(i, canvasOf(pair, drawn, q, s ?? null, since));
+    const gone = years[i]?.gone, since = panes.sheets, drawn = during(pair, () => { if (s) { outsideOf(pair, s, q, site); furnishOpen(pair, s, q); } else if (gone) ruin(pair, q, gone, groundAt); else raise(pair, q, site); }); if (!gone) canvases?.walls.set(i, canvasOf(pair, drawn, q, s ?? null, since));
     pair.shell.age = pair.trim.age = town.age;
   });
   for (const p of extra) {
@@ -46,12 +48,12 @@ export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { 
   for (const p of closed) putClosure(pairAt(p.x, p.z).shell, p);
   for (const { bridge: b, deck } of bridges) bridge(pairAt((b.a.x + b.b.x) / 2, (b.a.z + b.b.z) / 2).shell, b, deck, groundAt);
   /** Where each thing in the streets is in the meshes, so it can be taken out of them. */
-  const lies = new Map<Item, { pair: Crew; all: Span }>(), meshes = new Map<Kit, Mesh>();
-  for (const it of clutter.items) if (!isCar(it.kind)) { const pair = pairAt(it.x, it.z); lies.set(it, { pair, all: during(pair, () => drop(pair, it, groundAt)) }); }
+  const lies = new Map<Item, { pair: Crew; all: Span }>(), meshes = new Map<Kit, Mesh>(), leans = leansOf(clutter.items, plots, town.age), leanOf = (it: Item) => leans.get(it) ?? UPRIGHT;
+  for (const it of clutter.items) if (!isCar(it.kind)) { const pair = pairAt(it.x, it.z); lies.set(it, { pair, all: during(pair, () => drop(pair, it, groundAt, leanOf(it))) }); }
   if (canvases) for (const [it, l] of lies) if (it.kind === 'pole') { const s = shaftOf(l.pair.shell, l.all); if (s) canvases.poles.push(s); }
   const cars = weather && createCars(new Map(clutter.items.flatMap((it) => (it.look ? [[it, it.look] as const] : []))), groundAt, weather); if (cars) object.add(cars.object);
   for (const d of clutter.left ?? []) putLeft(pairAt(d.x, d.z), d, groundAt);
-  for (const [a, b] of clutter.wires) wire(pairAt(a.x, a.z), a, b, groundAt);
+  for (const [a, b] of clutter.wires) wire(pairAt(a.x, a.z), a, b, groundAt, [leanOf(a), leanOf(b)], ARM.map((_, k) => strandOf(a, b, k, plots, town.age)));
   object.name = 'town';
   if (panes.triangles) { const m = new Mesh(panes.geometry(), glass); m.name = 'panes'; m.castShadow = m.receiveShadow = true; object.add(m); }
   // the walls are drawn square by square, but they throw one shadow together: that is one drawing for each layer of shadow, and not one for every square

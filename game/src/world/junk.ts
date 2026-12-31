@@ -1,5 +1,6 @@
 /** Draws what is left in the streets (`clutter.ts` says where), in the same worn material as the buildings. No real makes. */
 import { mulberry32 } from '../land/util/rng';
+import { ARM, UNDER, UPRIGHT, onPole, type Lean, type Strand } from './askew';
 import type { Item } from './clutter';
 import { look, type Pair, type V } from './fronts';
 import type { Kit, Look } from './kit';
@@ -17,8 +18,8 @@ function facing(k: Kit, p: V[], l: Look, mid: V) {
 /** Where in the two kits something was drawn: from and to, in corners of triangles. */
 export type Span = { shell: [number, number]; trim: [number, number] };
 export const during = ({ shell, trim }: Pair, draw: () => void): Span => { const a = shell.thirds, b = trim.thirds; draw(); return { shell: [a, shell.thirds], trim: [b, trim.thirds] }; };
-/** Draws one thing. Cars are drawn elsewhere (`cars/carsView.ts`). */
-export function drop(pair: Pair, it: Item, groundAt: (x: number, z: number) => number): void {
+/** Draws one thing. Cars are drawn elsewhere (`cars/carsView.ts`). `over`: how far a pole leans. */
+export function drop(pair: Pair, it: Item, groundAt: (x: number, z: number) => number, over: Lean = UPRIGHT): void {
   const { shell, trim } = pair, rnd = mulberry32(it.seed), y = groundAt(it.x, it.z);
   for (const k of [shell, trim]) k.at(it.x, y, it.z, it.yaw);
   const { long: L, wide: W, high: H } = it;
@@ -54,10 +55,11 @@ export function drop(pair: Pair, it: Item, groundAt: (x: number, z: number) => n
       break;
     }
     case 'pole': {
-      const lean = (rnd() - 0.5) * 0.12, n = 7, ring = (h: number, r: number): V[] => Array.from({ length: n }, (_, i) => [lean * (h / H) + Math.cos((i / n) * Math.PI * 2) * r, h, Math.sin((i / n) * Math.PI * 2) * r]), a = ring(-0.8, 0.15), b = ring(H, 0.1);
+      const lean = (rnd() - 0.5) * 0.12, n = 7, from = [shell.points, trim.points], ring = (h: number, r: number): V[] => Array.from({ length: n }, (_, i) => [lean * (h / H) + Math.cos((i / n) * Math.PI * 2) * r, h, Math.sin((i / n) * Math.PI * 2) * r]), a = ring(-0.8, 0.15), b = ring(H, 0.1);
       for (let i = 0; i < n; i++) facing(shell, [a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]], POLE, [0, H / 2, 0]);
       shell.box(lean, H - 0.55, 0, 0.1, 0.12, 2.1, POLE); for (const z of ARM) trim.box(lean, H - 0.43, z, 0.07, 0.14, 0.07, STEEL);
-      if (rnd() < 0.25) shell.box(lean + 0.02, H - 1.9, 0.32, 0.38, 0.8, 0.38, STEEL); break;
+      if (rnd() < 0.25) shell.box(lean + 0.02, H - 1.9, 0.32, 0.38, 0.8, 0.38, STEEL);
+      if (over.by) { const c = Math.cos(it.yaw), s = Math.sin(it.yaw), u = over.x * c - over.z * s, v = over.x * s + over.z * c; [shell, trim].forEach((k, i) => k.tip(from[i], [0, 0, 0], [v, 0, -u], over.by)); } break;
     }
     case 'paper': { const w = L / 2, d = W / 2, c = 0.35 + rnd() * 0.2; trim.face([[-w, 0.035, d], [w, 0.035, d], [w, 0.05, -d], [-w, 0.035, -d]], look('plain', c, c * 0.97, c * 0.86)); break; }
     case 'tires': case 'tire': { // on the ground as it slopes there, a finger deep in it
@@ -67,14 +69,17 @@ export function drop(pair: Pair, it: Item, groundAt: (x: number, z: number) => n
     default: break;
   }
 }
-/** Where the wires sit on a pole's arm. */
-const ARM = [-0.92, 0.92];
-/** Wires from pole to pole, sagging. They run straight, so an arm's left is the next one's left. */
-export function wire({ trim }: Pair, a: Item, b: Item, groundAt: (x: number, z: number) => number) {
-  const ya = groundAt(a.x, a.z) + a.high - 0.28, yb = groundAt(b.x, b.z) + b.high - 0.28, end = (p: Item, z: number) => ({ x: p.x + z * Math.sin(p.yaw), z: p.z + z * Math.cos(p.yaw) }), N = 6;
+/** Wires from pole to pole, sagging. They run straight, so an arm's left is the next one's left. `leans`: how each of the two stands. `strands`: what became of each wire (`askew.ts`). */
+export function wire({ trim }: Pair, a: Item, b: Item, groundAt: (x: number, z: number) => number, leans: [Lean, Lean] = [UPRIGHT, UPRIGHT], strands: Strand[] = []) {
+  const end = (p: Item, lean: Lean, z: number): V => { const o = onPole(p, lean, p.high - UNDER, z); return [p.x + o.x, groundAt(p.x, p.z) + o.y, p.z + o.z]; }, run = (at: V[], thick: number) => { for (let i = 1; i < at.length; i++) trim.beam(at[i - 1], at[i], thick, thick, DARK); };
   trim.at(0, 0, 0);
-  for (const z of ARM) {
-    const p = end(a, z), q = end(b, z), at = (k: number): V => [p.x + (q.x - p.x) * k, ya + (yb - ya) * k - 1.1 * 4 * k * (1 - k), p.z + (q.z - p.z) * k];
-    for (let i = 0; i < N; i++) trim.beam(at(i / N), at((i + 1) / N), 0.028, 0.028, DARK);
-  }
+  ARM.forEach((z, k) => {
+    const s = strands[k] ?? { how: 'up' }, p = end(a, leans[0], z), q = end(b, leans[1], z), N = s.how === 'low' ? 14 : 6, sag = s.how === 'low' ? s.sag : 1.1;
+    if (s.how !== 'torn') { run(Array.from({ length: N + 1 }, (_, i): V => { const t = i / N, x = p[0] + (q[0] - p[0]) * t, w = p[2] + (q[2] - p[2]) * t, y = p[1] + (q[1] - p[1]) * t - sag * 4 * t * (1 - t); return [x, sag > 2 ? Math.max(y, groundAt(x, w) + 0.03) : y, w]; }), 0.028); return; }
+    // it came off one pole, hangs down the other, and lies on over the road
+    const [top, off] = s.from ? [q, p] : [p, q], [f] = s.path, foot = groundAt(f.x, f.z), down = Array.from({ length: 7 }, (_, i): V => { const t = i / 7, w = t ** 2.4; return [top[0] + (f.x - top[0]) * w, foot + 0.03 + (top[1] - foot) * (1 - t) ** 1.12, top[2] + (f.z - top[2]) * w]; });
+    // as the ground runs, with a spot between every two: a road is round, and a curb stands up
+    const flat = s.path.flatMap((o, i) => (i ? [{ x: (o.x + s.path[i - 1].x) / 2, z: (o.z + s.path[i - 1].z) / 2 }, o] : [o])).map((o): V => [o.x, groundAt(o.x, o.z) + 0.035, o.z]); run([...down, ...flat], 0.034);
+    run([off, [off[0] + 0.05, off[1] - s.stub * 0.5, off[2] + 0.04], [off[0] + 0.22, off[1] - s.stub, off[2] + 0.1]], 0.028);
+  });
 }
