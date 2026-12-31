@@ -30,11 +30,12 @@ The chat keeps the plan and leaves `game/src/net/` and `relay/` alone. Step 11 (
 - [x] **No more haze in doors and windows.** Every pane you can go through or shoot out had a gray film over all of it. Now you see through, the sky shows in it at an angle, and the dust sits at the edges `[claude]`
 - [x] **Burn barrels that were there before you.** Eight, behind buildings in Concrete. Throw a branch in, cook on it, or take it apart in Build ([PEOPLE_AND_PLACES.md](PEOPLE_AND_PLACES.md)) `[claude]`
 - [x] **The phone runs down in your pocket too,** about four days from full, so you need power: a running generator, or a truck with its engine on `[claude]`
-- [ ] **The truck is a find.** It stands up on the lift in the auto shop on Main Street, under a tarp. To get it down you need power: carry the generator there from the workshop, start it, lower the lift, and roll up the big door. So you walk at first, and the generator is the key. In a new game there is this one truck. Old saves keep the trucks they have.
-- [ ] **The truck looks its age.** It is too clean now: faded paint, rust, dust, dull glass.
-- [ ] **Many different cars, not one again and again.** Better shapes, each kind with its own front and back. One of them is a boxy gold station wagon from the eighties close to where you start (no maker's name on it). You can get in and out of every car that is whole enough; most do not start.
+- [ ] **The truck is a find.** It stands up on the lift in the auto shop on Main Street. To get it down you need power: carry the generator there from the workshop, start it, lower the lift, and roll up the big door. So you walk at first, and the generator is the key. In a new game there is this one truck. Old saves keep the trucks they have. The steering wheel sits too high and no hands are on it: that is fixed in the same step. On `wip/truck-find` `[claude]`
+- [ ] **The truck becomes an old square pickup** (Chris, 9:45 PM: "it definitely does not fit this world, but I feel we can definitely turn it"). Two seats, square like the ones from the late seventies and eighties, a mix, no maker. Plain steel rims. The racks and bars still fit. It gets the same worn paint as the parked cars, milder, because it stood indoors. Later a camper for the bed, found in somebody's yard. Next, on `wip/truck-square` `[claude]`
+- [ ] **Little habits in the truck.** Your companion brushes her hair back, looks out of the window, and after a fight folds the visor down and wipes her face in its mirror. On a quiet road one hand is enough for the wheel. After that, on `wip/truck-habits` `[claude]`
+- [x] **Many different cars, not one again and again.** Eleven models in place of three boxes, in seventeen colors, with rust, faded paint, dirt and moss: a boxy gold station wagon near where you start, a square and a round sedan, a hatchback, a coupe, a wagon with wood on its sides, a van, a four by four, and three pickups. No two of the same model share a color. You see the seats through the windows, and you can get into every one of them once you have looked through its glovebox. None of them runs, and none makes a sound. From afar each is a plain copy, so it costs hardly more than before. Numbers in `world/cars/models.ts`, shapes in `body.ts` `[claude]`
 - [ ] **More in the rooms.** Every shop and house gets more of what would stand and lie there: goods on the floor, boxes, papers, dishes, clothes, things people left in a hurry.
-- [ ] **The companion's page is a wall of text.** Look at your companion and press a key: a small menu with columns, where you switch on what you want.
+- [x] **The companion's page was a wall of text.** Look at your companion and press G: a small menu with five columns, where you switch on what you want. The game goes on behind it. The big page has the same switches and no explanations any more. Rules in `friend/menu.ts` `[claude]`
 
 **Written down for later, not started:** a place somebody already made safe, a couple of people who live in a town ([PEOPLE_AND_PLACES.md](PEOPLE_AND_PLACES.md)), and the utility truck that turns the power back on ([POWER_AND_WATER.md](POWER_AND_WATER.md)).
 
@@ -202,10 +203,9 @@ Put the weapon parts live, then go straight on to the roads. **A helper does eve
 |---|---|---|---|
 | Buildings that sit in the land and not on blocks of concrete | M.3 | 8 tests fail. **Do not merge** | `wip/buildings-in-land` |
 | New trees with real bark and branches | M.2 | Seen on its own test page only. Thin crowns, white specks, too green | `wip/trees` |
-| Parked cars, made anew | M.3 | Only the first part of the tool that will draw them | `wip/cars` |
 | A small graphics chip draws the older way (WebGL), 13 to 20% faster there | G.1 | Works. Missing: a look at the picture on such a chip, the loading time and the first seconds measured, and laptops with two chips of one maker. `?gpu` switches it off | `wip/small-chips` |
 
-The first three began about 40 commits before today's work. For each: bring the newest `main` into it, finish it, check it, look at it in the game, and only then put it on `main`.
+Three of them began about 40 commits before today's work. For each: bring the newest `main` into it, finish it, check it, look at it in the game, and only then put it on `main`.
 
 **Before anything goes to `main`:** in `game/` run `pnpm test` and `pnpm build`. Then look at it in the game three times: as usual, with `?gl` in the address (browsers without WebGPU), and with `?tier=low`. Then the short run in [SPEED_LOG.md](SPEED_LOG.md). A push to `main` is live about a minute later.
 
