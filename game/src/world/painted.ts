@@ -21,6 +21,8 @@ function ring(gap: [number, number] | null = null, flat = false, from = 0): Slab
   return out;
 }
 const post = (l: number, y0 = 0, y1 = 1) => slab(y0, y1, l, l + S), bar = (y0: number, r = WIDE, l = 0) => slab(y0, y0 + S, l, r);
+/** The same letter, squeezed between two heights. */
+const between = (all: Slab[], a: number, b: number): Slab[] => all.map((s) => ({ ...s, y0: a + s.y0 * (b - a), y1: a + s.y1 * (b - a) }));
 const LETTERS: Record<string, () => Slab[]> = {
   A: () => [slab(0, 1, 0, S * 1.05, WIDE / 2 - S * 0.52, WIDE / 2), slab(0, 1, WIDE - S * 1.05, WIDE, WIDE / 2, WIDE / 2 + S * 0.52), slab(0.2, 0.38, 0.14, WIDE - 0.14)],
   C: () => ring([0.36, 0.64]), D: () => ring(null, true),
@@ -29,6 +31,11 @@ const LETTERS: Record<string, () => Slab[]> = {
   N: () => [post(0), post(WIDE - S), slab(0, 1, WIDE - S * 1.2, WIDE, 0, S * 1.2)], O: () => ring(),
   R: () => [post(0, 0, 0.45), ...ring(null, true, 0.4), slab(0, 0.42, WIDE - S * 1.1, WIDE + 0.03, WIDE * 0.36, WIDE * 0.36 + S * 1.1)],
   T: () => [post((WIDE - S) / 2), bar(1 - S)], U: () => ring().filter((s) => s.y1 <= 0.361).concat(slab(0.36, 1, 0, S), slab(0.36, 1, WIDE - S, WIDE)),
+  B: () => [...between(ring(null, true), 0, 0.55), ...between(ring(null, true), 0.45, 1)], H: () => [post(0), post(WIDE - S), bar(0.4)], P: () => [post(0, 0, 0.45), ...ring(null, true, 0.4)],
+  M: () => [post(0, 0, 1), post(WIDE - S, 0, 1), slab(0.3, 1, WIDE / 2 - S * 0.5, WIDE / 2 + S * 0.35, 0, S * 1.1), slab(0.3, 1, WIDE / 2 - S * 0.35, WIDE / 2 + S * 0.5, WIDE - S * 1.1, WIDE)],
+  // a ring that is open on the right above and on the left below
+  S: () => [...ring().filter((s) => (s.y1 <= S + 1e-6 || s.y0 >= 1 - S - 1e-6 ? true : s.y1 <= 0.5 ? s.l0 + s.r0 > WIDE : s.y0 >= 0.5 && s.l0 + s.r0 < WIDE)), slab(0.36, 0.42, WIDE - S, WIDE, WIDE - S, WIDE), slab(0.58, 0.64, 0, S), slab(0.4, 0.5, 0.12, WIDE, 0.03, WIDE - 0.03), slab(0.5, 0.6, 0.03, WIDE - 0.03, 0, WIDE - 0.12), slab(S, 0.3, 0, S), slab(0.7, 1 - S, WIDE - S, WIDE)],
+  W: () => [slab(0, 1, 0.1, 0.1 + S * 0.85, 0, S * 0.85), slab(0, 1, WIDE - 0.1 - S * 0.85, WIDE - 0.1, WIDE - S * 0.85, WIDE), slab(0, 0.75, 0.12, 0.12 + S * 0.8, WIDE / 2 - S * 0.4, WIDE / 2 + S * 0.4), slab(0, 0.75, WIDE - 0.12 - S * 0.8, WIDE - 0.12, WIDE / 2 - S * 0.4, WIDE / 2 + S * 0.4)],
   Y: () => [post((WIDE - S) / 2, 0, 0.47), slab(0.44, 1, (WIDE - S) / 2, (WIDE + S) / 2, 0, S * 1.1), slab(0.44, 1, (WIDE - S) / 2, (WIDE + S) / 2, WIDE - S * 1.1, WIDE)],
 };
 /** One line of them, `high` tall, its middle at (x, y), and `step` from one letter to the next. `n`: which letter it is of. */

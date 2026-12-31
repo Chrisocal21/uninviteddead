@@ -2,7 +2,7 @@
 import type { Pt } from '../land/valley/types';
 
 export type Vec = { x: number; y: number; z: number };
-export type Solid = { points: Pt[]; y0: number; y1: number; wood?: boolean; /** A shot leaves no mark on it: it drives off, and it has windows this box has not. */ clean?: boolean };
+export type Solid = { points: Pt[]; y0: number; y1: number; wood?: boolean; /** A shot leaves no mark on it: it drives off, and it has windows this box has not. */ clean?: boolean; /** Chain link: you bump into it, but a shot and a look go through. */ wire?: boolean };
 export type Hit = { distance: number; at: Vec; /** Which way the surface faces. */ normal: Vec; what: 'wall' | 'wood' | 'ground'; clean?: boolean };
 export type World = {
   solids: Solid[];

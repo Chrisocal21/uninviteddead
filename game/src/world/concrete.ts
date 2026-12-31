@@ -15,6 +15,7 @@ import { clutterOf } from './clutter';
 import { droppedOf, queueOf } from './queue';
 import { yardsOf } from './backyards';
 import { grillsOf } from './grills';
+import { keptFree, markOwn } from './own';
 import { along, paving, plotOf } from './plots';
 import { newYards } from '../farm/garden';
 import { TOWN_LOTS } from './frontage';
@@ -53,6 +54,8 @@ PLOTS[SHOP_AT].front = SHOP_SIDE; PLOTS[SHOP_AT].door = PLOTS[SHOP_AT].sides[SHO
 /** The volunteer fire station: higher than the house it was taken for, flat on top, and its door beside the two for the engines. */
 const FIRE = plotAt(PLOTS, -11, 71);
 { const q = PLOTS[FIRE]; Object.assign(q, { storey: 4.35, floors: 1, top: q.floor + 4.35, roof: 'flat', door: 4.3 }); }
+
+markOwn(PLOTS, (x, z) => plotAt(PLOTS, x, z));
 
 /** Every building you can go into: its plot, and how it is laid out. */
 export const OPEN: Open[] = OPEN_AT.map(({ x, z, plan }) => ({ plot: plotAt(PLOTS, x, z), plan }));
@@ -102,4 +105,6 @@ if (CONCRETE.overgrown) CONCRETE.washed = [{ a: { x: -494.4, z: 33.9 }, b: { x: 
 /** What stands in the yards. It comes last: it knows which houses tell of people, which are gone, and where the brambles are. */
 CLUTTER.left!.push(...yardsOf({ plots: PLOTS, years: YEARS, roads: ROADS, taken: CLUTTER.items, ways: [...BACKS, ...WALKS.filter((w) => w.doorstep !== undefined).map(({ points }) => ({ from: points[0], to: points[points.length - 1] })), ...PLOTS.map((q) => { const s = q.sides[q.front]; return { from: along(s, q.door, 0.1), to: along(s, q.door, 3.4) }; })],
   keep: [...VIEWS.map((v) => ({ x: v.pos.x, z: v.pos.z, r: 4 })), ...newYards().map((y) => ({ x: y.x, z: y.z, r: 5 })), ...(CONCRETE.planted ?? []).filter((v) => v.grows).map((v) => ({ x: v.x, z: v.z, r: 1.3 }))], not: new Set([...KIT, ...YEARS.flatMap((y, i) => (y.gone ? [i] : []))]), grills: new Set(grillsOf(PLOTS, () => true).map((v) => v.plot)) }));
+/** Last of all, when everything that keeps away from them has its place: what grew into a way in to one of the real buildings is not there. */
+if (CONCRETE.planted) CONCRETE.planted = CONCRETE.planted.filter((v) => !v.grows || !keptFree(v));
 export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADES_, clutter: CLUTTER, kit: KIT, years: YEARS };
