@@ -15,3 +15,8 @@ export function oldBarrels(rooms: Inside[], free: (x: number, z: number) => bool
     const m = (back.hole.from + back.hole.to) / 2, at = TRIES.map(([x, d]) => s.at(m + x, s.D + d)).find((p) => free(p.x, p.z)); return at ? [{ ...at, yaw: i * 1.7 }] : [];
   });
 }
+/** Is this one of them? Every place one could have got, because which one it was depends on what stood in the way that day. */
+export function isOld(rooms: Inside[]): (p: Pt & { id: string }) => boolean {
+  const all = BEHIND.flatMap((plan) => { const s = rooms.find((r) => r.plan === plan), back = s?.doors.find((d) => d.out > 0); return s && back ? TRIES.map(([x, d]) => s.at((back.hole.from + back.hole.to) / 2 + x, s.D + d)) : []; });
+  return (p) => p.id === 'barrel' && all.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 0.02);
+}

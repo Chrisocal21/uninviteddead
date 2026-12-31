@@ -2,6 +2,7 @@
 import { CROP_IDS, type CropId } from '../farm/garden';
 import { pileOf, type Goods } from './shops';
 import { GUN_IDS, MELEE_IDS, YOURS, type GunId, type MeleeId } from '../gun/rules';
+import { WHOLE, type Kept } from './whole';
 /** `part`: bolts on to a vehicle, from truck beds, trunks and tool shelves. */
 /** `crop`, `meat` (raw, and everything cooked), `makings` and `gear`: only ever grown, hunted, gathered and made, never found. */
 /** `build`: what a house is shut up with. */
@@ -46,6 +47,7 @@ export const ITEMS = {
   gunBlue: { name: 'Gun blue', kind: 'mod' }, steelWool: { name: 'Steel wool', kind: 'mod', lb: 0.1 }, greenPaint: { name: 'Green paint', kind: 'mod', lb: 0.6 }, whitePaint: { name: 'White paint', kind: 'mod', lb: 0.6 }, burlap: { name: 'Burlap strips', kind: 'mod' }, rustWater: { name: 'Rust water', kind: 'mod', lb: 0.4 },
   fishline: { name: 'Fishing line', kind: 'makings', lb: 0.1 },
   fireaxe: { name: 'Fire axe', kind: 'melee', lb: 6 }, propaneTank: { name: 'Propane tank', kind: 'gear', lb: 28 }, shotgun: { name: 'Sawed-off shotgun', kind: 'gun', lb: 4.5 },
+  /** What you put down and picked up again whole. Always the last ones. */ ...WHOLE,
 } as const satisfies Record<string, Item>;
 export type ItemId = keyof typeof ITEMS;
 export const ITEM_IDS = Object.keys(ITEMS) as ItemId[];
@@ -55,7 +57,7 @@ export const seedOf = (c: CropId) => `${c}Seed` as const;
 export const eaten = (id: ItemId) => !!(item(id).feeds || item(id).wets);
 /** What is left in your hand when it is finished. */
 export const leaves = (id: ItemId): ItemId | null => (id === 'beans' || id === 'soda' || id === 'beer' ? 'can' : id === 'water' ? 'bottle' : null);
-export type Stack = { id: ItemId; n: number; /** The game hour this goes bad (`spoil.ts`). */ by?: number };
+export type Stack = { id: ItemId; n: number; /** The game hour this goes bad (`spoil.ts`). */ by?: number; /** What something you picked up whole was like. */ kept?: Kept };
 
 /** How likely each kind is against the others, once there is anything at all. */
 const USUAL: Record<Kind, number> = { build: 1.1, makings: 0, gear: 0, crop: 0, meat: 0, seeds: 6, ammo: 24, food: 23, water: 15, medic: 11, clothes: 21, melee: 4, handgun: 2, gun: 0, tool: 1.5, part: 0, mod: 0 };
@@ -184,10 +186,10 @@ export class Pack {
   /** No place is left. */
   get full(): boolean { return placesIn(this.stacks) >= this.places; }
   /** Puts in what fits. How many did not. */
-  add({ id, n, by }: Stack): number {
+  add({ id, n, by, kept }: Stack): number {
     const full = most(id);
     for (const s of this.stacks) if (s.id === id) { const k = Math.min(n, full - s.n); if (k > 0 && by !== undefined) s.by = s.by === undefined ? by : (s.by * s.n + by * k) / (s.n + k); s.n += k; n -= k; }
-    while (n > 0 && (pocketed(id) || (hung(id) ? !this.count(id) : !this.full))) { const k = Math.min(n, full); this.stacks.push({ id, n: k, ...(by !== undefined ? { by } : {}) }); n -= k; }
+    while (n > 0 && (pocketed(id) || (hung(id) ? !this.count(id) : !this.full))) { const k = Math.min(n, full); this.stacks.push({ id, n: k, ...(by !== undefined ? { by } : {}), ...(kept ? { kept } : {}) }); n -= k; }
     return n;
   }
   /** All that a save says you had, even when that is more than fits now. */
@@ -232,7 +234,7 @@ export class Pack {
 /** Hands over what is in one place, all of it or just one, as far as it fits. How many went. */
 export function hand(from: Pack, to: Pack, at: number, all = true): number {
   const s = from.stacks[at]; if (!s) return 0;
-  const n = all ? s.n : 1, went = n - to.add({ id: s.id, n, by: s.by }); s.n -= went; if (!s.n) from.stacks.splice(at, 1);
+  const n = all ? s.n : 1, went = n - to.add({ id: s.id, n, by: s.by, kept: s.kept }); s.n -= went; if (!s.n) from.stacks.splice(at, 1);
   return went;
 }
 export const told = (s: Stack) => (s.n > 1 ? `${ITEMS[s.id].name} x${s.n}` : ITEMS[s.id].name);
