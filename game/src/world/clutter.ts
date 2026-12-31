@@ -3,13 +3,14 @@ import { mulberry32 } from '../land/util/rng';
 import { sdPolygon } from '../land/valley/geom';
 import { HIGHWAY_LANE, type Pt, type Road, type Walk } from '../land/valley/types';
 import type { Spot } from '../loot/loot';
+import { MODELS, looksOf, type Look } from './cars/models';
 import type { Climb } from './climbs';
 import { along, sidesOf, street, type Plot } from './plots';
 import { HEAP, HEAPS, LONE, laidOf, solidTires } from './tires';
 
 export type Kind = 'sedan' | 'wagon' | 'pickup' | 'bin' | 'bags' | 'dumpster' | 'pallets' | 'bench' | 'mailbox' | 'fence' | 'pole' | 'paper' | 'tires' | 'tire';
 /** `long` runs along its own x, which `yaw` turns. */
-export type Item = { kind: Kind; x: number; z: number; yaw: number; long: number; wide: number; high: number; seed: number; points: Pt[]; /** Original parking spot for loot in old saves. */ saveAt?: Pt; /** Knocked over. */ down?: boolean };
+export type Item = { kind: Kind; x: number; z: number; yaw: number; long: number; wide: number; high: number; seed: number; points: Pt[]; /** Original parking spot for loot in old saves. */ saveAt?: Pt; /** Knocked over. */ down?: boolean; /** A car: which one, and its color. */ look?: Look };
 export type Clutter = { items: Item[]; /** Pairs of poles with wires between them. */ wires: [Item, Item][]; parking?: Pt[][] };
 export const CARS: Kind[] = ['sedan', 'wagon', 'pickup'];
 const SIZE: Record<Kind, readonly [number, number, number]> = { sedan: [4.5, 1.8, 1.42], wagon: [4.7, 1.82, 1.5], pickup: [5.2, 1.9, 1.75], bin: [0.6, 0.65, 1.05], bags: [0.9, 0.6, 0.5], dumpster: [1.9, 1.2, 1.25], pallets: [1.2, 1.05, 0.75], bench: [1.6, 0.5, 0.85], mailbox: [0.25, 0.5, 1.2], fence: [2, 0.1, 1.15], pole: [0.3, 0.3, 8.4], paper: [0.3, 0.22, 0], tires: HEAP, tire: LONE };
@@ -29,8 +30,10 @@ const yawAlong = (ux: number, uz: number) => Math.atan2(-uz, ux);
 /** How likely somebody is to have old tires about, and how far apart they lie (m). */
 const TIRED = { works: 1, shop: 0.16, home: 0.07 }, SPREAD = 45;
 
-/** `decks`: bridges. `keep`: spots to leave empty. `backs`: ways out at the back of buildings you can go into. `garages`: plots that always have old tires about, as every works does. */
-export function clutterOf(plots: Plot[], roads: Road[], decks: Pt[][], keep: { x: number; z: number; r: number }[], backs: { from: Pt; to: Pt }[], walks: Walk[], garages: ReadonlySet<number> = new Set()): Clutter {
+/** The car's own numbers. Its spot was measured for the kind, and no model is longer or wider than that. */
+const specOf = (it: Item) => MODELS[it.look!.model];
+/** `gold`: where you start: the wagon nearest to it is the gold one. `decks`: bridges. `keep`: spots to leave empty. `backs`: ways out at the back of buildings you can go into. `garages`: plots that always have old tires about, as every works does. */
+export function clutterOf(plots: Plot[], roads: Road[], decks: Pt[][], keep: { x: number; z: number; r: number }[], backs: { from: Pt; to: Pt }[], walks: Walk[], garages: ReadonlySet<number> = new Set(), gold?: { x: number; z: number }): Clutter {
   const rnd = mulberry32(60217), items: Item[] = [], wires: Clutter['wires'] = [], parking: Pt[][] = [];
   const ways = [
     ...backs,
@@ -140,6 +143,7 @@ export function clutterOf(plots: Plot[], roads: Road[], decks: Pt[][], keep: { x
       }
     }
   });
+  for (const [it, look] of looksOf(items.filter((i) => isCar(i.kind)), gold)) { const { long, wide, high } = MODELS[look.model]; Object.assign(it, { look, long, wide, high, points: corners(it.x, it.z, it.yaw, long, wide) }); }
   return { items, wires, parking };
 }
 
@@ -149,25 +153,31 @@ export function solidOf(it: Item, groundAt: (x: number, z: number) => number): (
   const y = Math.min(...it.points.map((p) => groundAt(p.x, p.z))) - 0.1, base = groundAt(it.x, it.z), c = Math.cos(it.yaw), s = Math.sin(it.yaw), wood = it.kind === 'fence' || it.kind === 'pallets' || it.kind === 'pole' || it.kind === 'bench';
   if (it.kind === 'tires') return solidTires(laidOf('tires', it.seed), (u, v) => ({ x: it.x + u * c + v * s, z: it.z - u * s + v * c }), y, base).map((b) => ({ ...b, wood }));
   if (!isCar(it.kind)) return [{ points: it.points, y0: y, y1: base + (it.kind === 'bench' ? 0.45 : it.high), wood }];
-  const [from, to] = CAB[it.kind as keyof typeof CAB], mid = (from + to) / 2;
+  const { belt, back, cowl } = specOf(it), from = back + 0.1, to = cowl - 0.25, mid = (from + to) / 2;
   const pose = parkedPose(it, groundAt);
-  return [{ points: it.points, y0: y, y1: pose.y + BELT, wood }, { points: corners(it.x + mid * c, it.z - mid * s, it.yaw, to - from, it.wide * 0.8), y0: pose.y + BELT - 0.05, y1: pose.y + mid * pose.pitch + it.high, wood }];
+  return [{ points: it.points, y0: y, y1: pose.y + belt, wood }, { points: corners(it.x + mid * c, it.z - mid * s, it.yaw, to - from, it.wide * 0.8), y0: pose.y + belt - 0.05, y1: pose.y + mid * pose.pitch + it.high, wood }];
 }
-/** Where a car's roof is along it (the front is at +x), and how high its hood is (m). */
-export const CAB = { sedan: [-1.25, 0.55], wagon: [-2.1, 0.55], pickup: [-0.35, 1] } as const, BELT = 0.92;
+/** Where its front doors are along it (the front is at +x). */
+export const frontDoor = (it: Item): readonly [number, number] => { const { seams, doors } = specOf(it); return [seams[seams.length - 2] ?? doors[0], doors[1]]; };
 
 /** Fit a plane through the four tyre contact heights. X is forward and Z is across the car. */
 export function parkedPose(it: Item, groundAt: (x: number, z: number) => number) {
-  const c = Math.cos(it.yaw), s = Math.sin(it.yaw), a = it.long / 2 - 0.85, b = -it.long / 2 + 0.9, w = it.wide / 2 - 0.08;
+  const c = Math.cos(it.yaw), s = Math.sin(it.yaw), [b, a] = specOf(it).axles, w = it.wide / 2 - 0.08;
   const at = (x: number, z: number) => groundAt(it.x + x * c + z * s, it.z - x * s + z * c);
   const fl = at(a, -w), fr = at(a, w), rl = at(b, -w), rr = at(b, w);
   const pitch = (fl + fr - rl - rr) / (2 * (a - b)), roll = (fr + rr - fl - rl) / (4 * w);
   return { y: (fl + fr + rl + rr) / 4 - pitch * (a + b) / 2, pitch, roll };
 }
 
+/** Behind the wheel of one: the top of the seat, and the way you look, over the hood. Low cars are low: your head stays under the roof. */
+export function behindWheel(it: Item, groundAt: (x: number, z: number) => number, eye: number): { x: number; y: number; z: number; yaw: number } {
+  const { seat, sitting, sill, high, wide } = specOf(it), pose = parkedPose(it, groundAt), c = Math.cos(it.yaw), s = Math.sin(it.yaw), u = seat - 0.12, v = -wide * 0.22, y = Math.min(sill + 0.1 + sitting, high - 0.2 - eye);
+  return { x: it.x + u * c + v * s, y: pose.y + y + u * pose.pitch + v * pose.roll, z: it.z - u * s + v * c, yaw: Math.atan2(-c, s) };
+}
+
 /** Every place to search in the cars: where it is, and where to stand for it. */
 export const carPlaces = (items: Item[]): { place: CarSpot; at: Pt; stands: Pt[] }[] => items.filter((i) => isCar(i.kind)).flatMap((car) => {
-  const c = Math.cos(car.yaw), s = Math.sin(car.yaw), on = (u: number, v: number): Pt => ({ x: car.x + u * c + v * s, z: car.z - u * s + v * c }), L = car.long / 2, W = car.wide / 2, [from, to] = CAB[car.kind as keyof typeof CAB], door = (from + to) / 2 + 0.2;
+  const c = Math.cos(car.yaw), s = Math.sin(car.yaw), on = (u: number, v: number): Pt => ({ x: car.x + u * c + v * s, z: car.z - u * s + v * c }), L = car.long / 2, W = car.wide / 2, [from, to] = frontDoor(car), door = (from + to) / 2;
   return [{ place: parkedSpot(car, car.kind === 'pickup' ? 'bed' : 'trunk'), at: on(-L, 0), stands: [on(-L - 0.5, 0)] }, { place: parkedSpot(car, 'glovebox'), at: on(door, 0), stands: [on(door, W + 0.5), on(door, -W - 0.5)] }];
 });
 
@@ -182,11 +192,11 @@ export function carSpots(items: Item[]) {
     for (const { car, back, front } of cars) {
       const dx = at.x - car.x, dz = at.z - car.z;
       if (Math.abs(dx) > 5 || Math.abs(dz) > 5) continue;
-      const c = Math.cos(car.yaw), s = Math.sin(car.yaw), u = dx * c - dz * s, v = dx * s + dz * c, L = car.long / 2, W = car.wide / 2, [from, to] = CAB[car.kind as keyof typeof CAB];
+      const c = Math.cos(car.yaw), s = Math.sin(car.yaw), u = dx * c - dz * s, v = dx * s + dz * c, L = car.long / 2, W = car.wide / 2, [from, to] = frontDoor(car);
       const nu = Math.min(L, Math.max(-L, u)) - u, nv = Math.min(W, Math.max(-W, v)) - v, far = Math.hypot(nu, nv);
       if (far < 1e-6 || far >= least) continue; // up on it
       const fx = -Math.sin(at.yaw), fz = -Math.cos(at.yaw), facing = ((fx * c - fz * s) * nu + (fx * s + fz * c) * nv) / far;
-      const here = facing < 0.5 ? null : u < -L && Math.abs(v) < W + 0.3 ? back : Math.abs(v) > W && u > Math.max(from, (from + to) / 2 - 0.35) && u < to + 0.7 ? front : null;
+      const here = facing < 0.5 ? null : u < -L && Math.abs(v) < W + 0.3 ? back : Math.abs(v) > W && u > from - 0.1 && u < to + 0.45 ? front : null;
       if (here) { best = here; least = far; }
     }
     return best;

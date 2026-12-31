@@ -14,3 +14,5 @@ assets-originals/
 tools/trace/photo/
 # story notes that would spoil the game: this repo is public, so they stay on this computer
 docs/private/
+# the funny history of how this was made: for Chris only
+THE_FUNNY_HISTORY.md

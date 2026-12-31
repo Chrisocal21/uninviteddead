@@ -101,13 +101,11 @@ What really takes the time is not distance. It is tidying roads and outlines by 
 ### La Conner and the Swinomish Channel
 - Small waterfront town on the channel that makes Fidalgo an island. An orange arch bridge crosses there (check). The Swinomish Reservation is across the water.
 
-### Fidalgo Island and Anacortes: the survivor camp
-Chris's pick for a survivor camp, Dec 28, 2026.
-
-- **Why it works:** it is an island you can drive to. By road it is reached only by the SR 20 bridges, the arch bridge at La Conner and Deception Pass (check there are no others). Hold the bridges and you hold the island.
+### Fidalgo Island and Anacortes
+- **An island you can drive to.** By road it is reached only by the SR 20 bridges, the arch bridge at La Conner and Deception Pass (check there are no others).
 - **Water, wood and food:** at least [eight major lakes, and about 2,800 acres of town forest](https://en.wikipedia.org/wiki/Fidalgo_Island), plus the sea on every side.
 - **Harbor:** a marina under the [Cap Sante](https://www.Wikipedia.org/wiki/Anacortes) headland, a lookout over the whole town, and a ferry dock for the San Juan Islands.
-- **Fuel:** [two oil refineries on March Point](https://www.historylink.org/file/9717), built in the 1950s, the landmark you see from everywhere. The reason a camp is there, or the reason for a fight. The ground is [disputed by the Swinomish Tribe](https://www.wikipedia.com/wiki/Puget_Sound_Refinery), so invent the place and its owners.
+- **Fuel:** [two oil refineries on March Point](https://www.historylink.org/file/9717), built in the 1950s, the landmark you see from everywhere. The ground is [disputed by the Swinomish Tribe](https://www.wikipedia.com/wiki/Puget_Sound_Refinery), so invent the place and its owners.
 - **People before:** [17,637 in 2020](https://en.wikipedia.org/wiki/Fidalgo_Island), so a great many of the dead.
 - **Slice to build:** the marina, Cap Sante and a few streets behind them, about 1.6 km. The bridge gate could be its own small place.
 - Mount Erie is the high point and sees everything (check: about 1,270 feet).

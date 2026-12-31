@@ -45,6 +45,7 @@ When a file says "Part 6", this table tells you where that is.
 | | [WORLD_EVENTS.md](docs/WORLD_EVENTS.md) | Things that happen on the map from time to time: the supply drop, the kinds of crates, and sending your companion |
 | | [NIGHT_CREATURES.md](docs/NIGHT_CREATURES.md) | What comes in the wild at night, later: the one that stands still, dead wolves, and who lives in which part of the map |
 | | [PEOPLE_AND_PLACES.md](docs/PEOPLE_AND_PLACES.md) | Burn barrels and other traces, places somebody already made safe, and the few people who still live here |
+| | [SOUNDS.md](docs/SOUNDS.md) | Real sounds: where they come from, and which ones may never be in this repo |
 | | [WILD_FOOD.md](docs/WILD_FOOD.md) | What grows in the woods and at the water, what goes bad, being sick, poisoned bait, how fit you are, and the recipe books |
 | | [POWER_AND_WATER.md](docs/POWER_AND_WATER.md) | Solar panels, batteries, the breaker box, and running water for the house and the planters, later in the game |
 | | [WEAPONS.md](docs/WEAPONS.md) | Every gun, made or planned: ammo, parts they share, pieces of their own, and what to make first |
@@ -55,7 +56,6 @@ When a file says "Part 6", this table tells you where that is.
 | | [EARLY_GAME_ASSET_AUDIT.md](docs/EARLY_GAME_ASSET_AUDIT.md) | Every early-game model: what it is like, what is missing, and what really needs Meshy |
 | | [REAL_PLACES.md](docs/REAL_PLACES.md) | Main places side by side: a picture from the game and one from real life |
 | | [LAND.md](docs/LAND.md) | Research on the real land: every place, distances, building counts, landmarks, how far the game can grow |
-| | [STORY_BRIEF.md](docs/STORY_BRIEF.md) | What to paste into ChatGPT to work on the story |
 | | [COMPANION_AND_FOOD.md](docs/COMPANION_AND_FOOD.md) | The companion's menu, pack and jobs (built, with little left to do), and meat by the part and recipes (still a plan) |
 | | [GRAPHICS.md](docs/GRAPHICS.md) | The game tuning itself to each computer, light at night, and which effects to add |
 | | [TRUCK_PARTS.md](docs/TRUCK_PARTS.md) | Bolt-on parts for the vehicles, and the prompts for making them |
