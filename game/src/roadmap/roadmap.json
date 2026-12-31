@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 15:00",
+  "updated": "2026-12-31 15:05",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -377,6 +377,7 @@
       { "name": "Leaflets from a helicopter that send you somewhere", "state": "later" },
       { "name": "Small things that happen on the way, and come back to you days later", "state": "later" },
       { "name": "Ravens that show you from far away where something lies", "state": "later" },
+      { "name": "Things that do not belong here, and the place far away where you find out why", "state": "later" },
       { "name": "A relief camp that stays a week in one town and then moves on to the next", "state": "later" },
       { "name": "Something big on the road", "state": "later" }
     ] },

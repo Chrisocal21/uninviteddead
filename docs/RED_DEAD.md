@@ -18,6 +18,8 @@
 | **6. Never explained** | The best remembered side story of the first game is a man in a suit who knows too much. [Who he is, nobody ever says](https://comicbook.com/gaming/feature/red-dead-redemption-the-stranger-rockstar) | **One mystery in our game never gets an answer.** Not from us either, not in an interview |
 | **7. Rare is good** | Players still find new scenes [after hundreds of hours](https://gamingbible.com/news/red-dead-redemption-2-secret-encounter-found-after-hundreds-of-hours-572055-20231016), years later, and tell everybody | A few things happen to one player in fifty. It feels like a waste while you build it. It is what people talk about |
 
+**And one that is Chris's own, on top of the seven:** a thing that does not belong here, and the answer to it forty miles away. The rule for it is in [SMALL_THINGS.md](SMALL_THINGS.md).
+
 ## The little things, and whether we have them
 
 | Theirs ([list](https://www.redbull.com/us-en/red-dead-redemption-2-cool-details)) | Ours |

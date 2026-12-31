@@ -13,6 +13,21 @@
 - Clean version first, the years on top (`age.ts`)
 - Many of the things are in the repo already: `potted_plant`, `planter_low`, `planter_tall`, `garden_gnome`, `chair_garden`, `trash_can`, `newspapers`, `flag`, `rv`, `camper_trailer`, `fish_trap`, `tent`
 
+## Things that do not belong here (Chris, Dec 31, 2:43 PM: "I want to add those all around")
+
+"I see them and I'm like, wait, I haven't seen those flowers around here. Where are those from? And by the time they get there, they see them, and they put it together. Those are the things I love."
+
+**A thing from far away lies where it does not belong. Hours later you come to the place where it is at home, and you understand.** Nobody ever says it.
+
+- **Three times:** first it is strange. Then you see it again somewhere else, and you know it is no accident. Then you stand where it comes from.
+- **In any order.** Whoever was far away first and then comes home sees something he had walked past twenty times. So your own town gets new without anybody changing it.
+- **It has to be true.** A plant, a stone, a wood, a shell, a kind of knot: something that really is only found there. Whoever lives in this valley can solve it before the game does.
+- **The thing is used for nothing else.** No random clutter from this list, ever. If it lies somewhere, it means something. That goes into a test: things with a home are only allowed at their own spots.
+- **At most one hint:** your companion looks at it and says "I haven't seen those around here." Once. No list, no counter, no reward. If you have a camera, you can take a picture and compare.
+- Good distance: the second one at least one town away from the first.
+
+What they are and who carries them is not written here, so that nobody reads it before finding it.
+
 ## The fort in the dirt hills (Chris, 2:15 PM: "I had a fort in the dirt hills." And: "we can potentially do it up in the hills")
 
 Both at once: **up in the hills north of town, where the quarry left its piles of dirt.** Kids from town dug a fort into one of them.
