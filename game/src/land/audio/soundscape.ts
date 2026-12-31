@@ -44,6 +44,14 @@ export type Soundscape = {
   mute(on: boolean): void;
   /** Lower the layers by 6 dB for a voice-over (`true`), or let them back up. */
   duck(on: boolean): void;
+  /** Louder or quieter than usual, or out (0): one layer, the owl, or all of it. Only for trying things out (`src/tryout`). */
+  level(what: Layer | 'owl' | 'all', k: number): void;
+  /** The owl calls all night instead of only before sunrise. */
+  owls(allNight: boolean): void;
+  /** One call of the owl, now. */
+  hoot(): void;
+  /** Who was listening last, and what was round them. */
+  readonly heard: Listener | null;
   /** Where other sounds join the mix under the master volume (silent when muted), or null when there is no sound at all. */
   readonly output: AudioNode | null;
 };
@@ -119,20 +127,25 @@ export function createSoundscape(ctx: BaseAudioContext, opts: { base?: string; s
     })(),
   ]).then(() => {}, (e) => console.warn('sound: a layer failed to start', e)); // never rejects
 
-  let nextOwl = between(rng, 5, OWL_GAP[1]);
+  let nextOwl = between(rng, 5, OWL_GAP[1]), heard: Listener | null = null, allNight = false;
+  const levels: Record<Layer | 'owl' | 'all', number> = { birds: 1, night: 1, owl: 1, all: 1 };
   return {
     ready,
     update(l, dt) {
-      const target = mixAt(l), now = ctx.currentTime;
+      heard = l; const target = mixAt(l), now = ctx.currentTime;
       for (const k of LAYERS) {
-        gain[k] = ease(gain[k], target[k], dt);
+        gain[k] = ease(gain[k], target[k] * levels[k] * levels.all, dt);
         out[k].gain.setTargetAtTime(gain[k] * TRIM[k], now, 0.05);
       }
       if (now >= nextOwl) {
-        if (l.hour >= OWLS[0] && l.hour < OWLS[1] && source.owl === 'file') owl(now + 0.05, OWL);
+        if (((l.hour >= OWLS[0] && l.hour < OWLS[1]) || (allNight && l.sunElevation < -4)) && source.owl === 'file' && levels.owl) owl(now + 0.05, OWL * levels.owl);
         nextOwl = now + between(rng, OWL_GAP[0], OWL_GAP[1]);
       }
     },
+    level(what, k) { levels[what] = k; },
+    owls(on) { allNight = on; },
+    hoot() { if (source.owl === 'file') owl(ctx.currentTime + 0.05, OWL * 2); },
+    get heard() { return heard; },
     gains: () => ({ ...gain }),
     sources: () => ({ ...source }),
     get volume() {
@@ -162,7 +175,7 @@ export function silentSoundscape(): Soundscape {
   let volume = toVolume(stored<unknown>(VOLUME_KEY, 0.8)), muted = toMuted(stored<unknown>(MUTED_KEY, false));
   return {
     ready: Promise.resolve(),
-    update() {},
+    update() {}, level() {}, owls() {}, hoot() {}, heard: null,
     gains: zero,
     sources: () => Object.fromEntries([...LAYERS, 'owl'].map((k) => [k, 'off'])) as Record<Layer | 'owl', Source>,
     get volume() {

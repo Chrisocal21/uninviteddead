@@ -34,7 +34,7 @@ import { createBoxes } from './camp/boxesView';
 import { everything, matching, nameFor, sort } from './loot/sort';
 import { LIMIT, butcher, cellAt, choices, heavy, loadOf, loadText, weighs, type Choice, type Game } from './car/bed';
 import { createBedView, createBundles } from './car/bedView';
-import { PANELS, carSolids, fromCar, onCar, panelAt, shut, sits, type Panel } from './car/car';
+import { PANELS, SIZE as TRUCK_SIZE, carSolids, fromCar, onCar, panelAt, shut, sits, type Panel } from './car/car';
 import { createCarView } from './car/carView';
 import { HEAD, Lights, NOSE, headAt, tailAt } from './car/lights';
 import { Followed, aside, yields, type Aboard, type Driven } from './car/aboard';
@@ -176,6 +176,7 @@ import { GUN_NAMES, dose, driving, hotbar, snack, task } from './hud/rules';
 import { STRIPS, STRIP_HEALS, Wound } from './life/wound';
 import { GIVES_UP, LIES, LIFTS, aided, canDo, lies, type Aid, type Mate as MateIs } from './life/aid';
 import { createTuner } from './tune/tune';
+import type { TryOut } from './tryout';
 import { TITLE } from './tune/rules';
 import { loadThings, single } from './hud/things';
 import { createThumbs, takePictures } from './hud/thumbs';
@@ -2514,9 +2515,11 @@ async function main() {
     };
   }, (p) => mateDo(p.does), thumbs);
   menu.fill('mate', matePage);
+  /** "Try things out" (docs/TRY_OUT.md): only for whoever tests, so nobody else loads any of it. */
+  let tryOut: TryOut | null = null;
   if (TESTING) {
-    const land_ = (x: number, z: number, yaw: number, name: string) => { fly = null; sat = null; closeFit(); if (ride) friend.out(ride.t.car); quit(); const spot = push(x, z, BODY) ?? { x, z }; player.place(spot.x, spot.z, yaw, 0); look(); camera.getWorldDirection(ahead); meet(); horde.begin(you); sign(name); enter(); };
-    menu.fill('tools', createTestPage($('tools'), {
+    const cheats_ = TEST_KEYS ? $('tools').appendChild(document.createElement('div')) : $('tools'), land_ = (x: number, z: number, yaw: number, name: string) => { fly = null; sat = null; closeFit(); if (ride) friend.out(ride.t.car); quit(); const spot = push(x, z, BODY) ?? { x, z }; player.place(spot.x, spot.z, yaw, 0); look(); camera.getWorldDirection(ahead); meet(); horde.begin(you); sign(name); enter(); };
+    const cheats = createTestPage(cheats_, {
       boxes: [
         { label: 'God mode', about: 'Nothing can hurt you, and you never get hungry, thirsty or tired', on: () => tools.safe, set: (yes) => { tools.safe = yes; return yes ? 'Safe, fed and rested' : 'You can be hurt again'; } },
         { label: 'Fly mode', about: `${keyFor('jump')} up, ${keyFor('crouch')} down, hold ${keyFor('run')} to go fast. Touch the ground to walk again`, on: () => fly !== null, set: (yes) => { if (yes) return takeOff() || 'Go back in the game, and you are in the air'; if (fly) touchDown(valley.heightAt(fly.pos.x, fly.pos.z)); return 'Back on your feet'; } },
@@ -2541,7 +2544,13 @@ async function main() {
         ...trucks.map((t, i) => ({ name: `Truck ${i + 1}`, go: () => { const p = onCar(t.car, 2.1, 0); land_(p.x, p.z, Math.atan2(p.x - t.car.x, p.z - t.car.z), 'At the truck'); } })), { name: NAME, go: () => land_(friend.walker.x + 1.6, friend.walker.z, Math.PI / 2, `With ${NAME}`) }],
       truck: () => { if (!ride) { const { by: t } = nearest(), p = onCar(t.car, 1.6, 0); fly = null; closeFit(); down = 0; using.stop(); player.place(p.x, p.z, 0, 0); carry = null; getIn(t); } if (ride) { ride.wiring = null; ride.engine = ride.t.car.wired = true; } enter(); },
       speed: () => { meter.test(); enter(); },
-    }));
+    });
+    if (!TEST_KEYS) menu.fill('tools', cheats);
+    else void import('./tryout').then(({ createTryOut, halves }) => {
+      const mine_ = $('tools').appendChild(document.createElement('div')); tryOut = createTryOut(mine_, { scene, camera, tier, sound: ambience.sound, here: () => ambience.sound.heard, inside: () => ride !== null || !!shelter(player), playing: () => playing(), groundAt: valley.heightAt, town: town.object.children.find((o) => o.name === 'buildings shade') as import('three').Mesh, pieces: () => built!.all, wind: () => land.wind,
+        cab: () => (ride && !out() ? { x: camera.position.x, z: camera.position.z, yaw: ride.t.car.yaw, wide: TRUCK_SIZE.half * 2, long: 2.4, top: camera.position.y + 0.45 } : null) });
+      menu.fill('tools', halves($('tools'), cheats_, mine_, cheats.show, tryOut.show));
+    });
   }
 
   const axis = (plus: Action, minus: Action) => Number(on(plus)) - Number(on(minus));
@@ -2678,7 +2687,7 @@ async function main() {
     animals.update(playing() || live.on ? dt : 0, camera);
     garden.update(camera); roomLight.update(dt, camera.position, sunAt());
     land.update(dt);
-    ambience.update(dt);
+    ambience.update(dt); tryOut?.update(dt, dt);
     if (canvas.width === 0) return;
     if (!filming() || !chart.draw(dt)) land.render();
     if (snapping) develop();
@@ -2689,7 +2698,7 @@ async function main() {
   cover.classList.add('ready');
   bar.done();
   menu.ready(saved?.hours ?? null, CAME !== undefined && !CAME.stay); if (together) say.textContent = roomLine();
-  if (import.meta.env.DEV) Object.assign(window, { ud: { together, bot: () => bot, theirAt: apart, theirBody: () => twin, joinIn: () => joinIn(), edge: { asking: () => asking_?.to ?? null, answer }, seen: seen_, chart: () => chart, pois, found: found_, wild, books: books_, readBook, baits, layBait, spoiling, topple, takeDown, lying_: downed_, regrowing, cast_: (l: Line | null) => { line = l; cast_ = 9; }, heart: inside_, memory, rack, refit, benchHere, props: props_, undo, pluck, forage, wildNear, apartAt, phone, album, notes, setCharge: (n: number) => { charge = n; }, charge: () => charge, power, larder, fridges_: roomOf_, lookedAt: looked, nameOf_: called, insides_: () => rooms, modelFor, plumbing, gassing, setPower, rodView, did, done: done_, felling, fallen: downed_, stumps, hew, berries, line: () => line, castOut, pullIn, atWater, inWater, dishes, recipes: recipes_, needs_: needs, openCook, hordes: () => hordes, storeys, kitHomes, furniture, boxes, makeBox, boxesDrawn, menu, built, building, builds, does, serve, double, camps, unlid, look4: search, torch, flash, fires, camping, makeFire, makeCans, makeRoll, bedroll, homes, mine_, bags, raidOf: () => raid, level: () => level, playAs, ways, waysIn, waysDrawn, raid, banged, changed, within, danger, tools, atWay, doors, swingDoor, tuner, pace, film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getBeside, towed: () => towed, aboard, getOut, ride: () => ride, outside, swapView, dust, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = heroes[who](groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, fly: () => fly, takeOff, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
+  if (import.meta.env.DEV) Object.assign(window, { ud: { tryOut: () => tryOut, together, bot: () => bot, theirAt: apart, theirBody: () => twin, joinIn: () => joinIn(), edge: { asking: () => asking_?.to ?? null, answer }, seen: seen_, chart: () => chart, pois, found: found_, wild, books: books_, readBook, baits, layBait, spoiling, topple, takeDown, lying_: downed_, regrowing, cast_: (l: Line | null) => { line = l; cast_ = 9; }, heart: inside_, memory, rack, refit, benchHere, props: props_, undo, pluck, forage, wildNear, apartAt, phone, album, notes, setCharge: (n: number) => { charge = n; }, charge: () => charge, power, larder, fridges_: roomOf_, lookedAt: looked, nameOf_: called, insides_: () => rooms, modelFor, plumbing, gassing, setPower, rodView, did, done: done_, felling, fallen: downed_, stumps, hew, berries, line: () => line, castOut, pullIn, atWater, inWater, dishes, recipes: recipes_, needs_: needs, openCook, hordes: () => hordes, storeys, kitHomes, furniture, boxes, makeBox, boxesDrawn, menu, built, building, builds, does, serve, double, camps, unlid, look4: search, torch, flash, fires, camping, makeFire, makeCans, makeRoll, bedroll, homes, mine_, bags, raidOf: () => raid, level: () => level, playAs, ways, waysIn, waysDrawn, raid, banged, changed, within, danger, tools, atWay, doors, swingDoor, tuner, pace, film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getBeside, towed: () => towed, aboard, getOut, ride: () => ride, outside, swapView, dust, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = heroes[who](groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, fly: () => fly, takeOff, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
   const rest = leftovers = land.compileRest().then(() => chart.ready()); await rest; if (leftovers === rest) leftovers = null;
 }
 
