@@ -221,6 +221,8 @@ Three of them began about 40 commits before today's work. For each: bring the ne
 - Watering the garden uses no water and shows no stream.
 - "The Big River" in the Mods list puts you inside a bush.
 - A dark patch where the road ends under the east end of the old bridge.
+- A campfire you make can stand in a fern, and the fern goes right through it (seen at the first camp, Dec 31, 2026).
+- One parked car in Concrete (near x 380, z 110) stands on a slope and leans far over to its side.
 
 **Nobody has tried yet:** a controller with the build menu, the companion's ring and taking things apart; a real Firefox on Linux, an older Mac and a gaming PC; driving and a horde in a browser without WebGPU.
 
