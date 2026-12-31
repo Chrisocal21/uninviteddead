@@ -2,7 +2,7 @@
 
 *Part 10, Inbox, of the plan. The map of all parts is in [MASTER.md](../MASTER.md). It belongs together with [NIGHT_IDEAS.md](NIGHT_IDEAS.md), [WEATHER.md](WEATHER.md) and [POWER_AND_WATER.md](POWER_AND_WATER.md).*
 
-**From the call on Dec 31, 2026, 8:15 to 8:47 AM. None of it is built, and none of it is for today.** "Yes" means Claude suggested it on the phone and Chris said yes. There is no story in this file.
+**From the call on Dec 31, 2026, 8:15 to 8:48 AM. None of it is built, and none of it is for today.** "Yes" means Claude suggested it on the phone and Chris said yes. There is no story in this file.
 
 **The one idea behind it.** Yes: the year itself is the challenge, and getting through your first winter is the first big goal. Everything below hangs on that.
 
@@ -57,6 +57,12 @@
 - Yes: fresh snow shows who walked through. You hunt by tracks, you see what went round your house at night, and yours lead them to you.
 - The tow truck and the moment itself are in [NIGHT_IDEAS.md](NIGHT_IDEAS.md). Chris: "You just finished looting, and you come out and you're like, yes, we did it. And you get to your car and you're like: this isn't gonna work."
 
+## Weather you can read
+
+- Yes (8:48 AM): there is no weather report. You learn the signs and plan your trips by them: a red sky at dawn, geese flying low, the dog pacing, an aching knee.
+- Yes: a barometer from a farmhouse wall is a lucky find. The old kind with a needle needs no power. When the needle drops, bad weather is coming.
+- How it has to be built (Claude): the game decides the weather about a day ahead, and the signs come from that. Then a sign is never a lie, and somebody who watches the sky does not get caught in the snow with the truck. Each sign alone can be missed, two together are sure.
+
 ## Food and water
 
 - Yes: food can make you sick for a day or two. Raw meat, a bad can, the wrong berry, a mushroom that looks like a good one. A field guide tells them apart.
@@ -79,7 +85,12 @@
 
 - Yes: how you live changes you. Eat well and work, and you carry more and chop faster. A hard winter makes you weak and slow, and it takes time to come back. No points. It shows in breath and strength, never in body weight, as agreed before.
 - Yes: your companion gets hungry, tired and cold as well, and is slower and quieter then. Look after each other, and both of you are better.
-- **Chris (8:47 AM):** the dog can tell. It paces around, it has its own way of showing things. How Claude reads that: before snow, a bear or the dead, the dog acts differently, and you learn what each of its habits means. No sign on the screen.
+- **Chris (8:47 AM):** the dog can tell. It paces around, it has its own way of showing things. Yes ("Definitely. It sounds perfect."): you learn to read it, and it is your early warning. No sign on the screen.
+  - It paces before a storm
+  - It growls low at the dead before you see them
+  - It goes quiet and stays close when something is wrong
+  - It sniffs out the mice in your stores
+  - It curls up by the fire when all is calm
 - Yes: tools go dull and rust, fast in this damp. A whetstone and oil, and a dry place to hang them. Without that every chop takes twice as long.
 - Yes: **the dead age.** Most are dried out by now, slow and brittle, and bad only in numbers. Now and then there is a fresh one, fast and strong, and it tells you that somebody was alive here not long ago.
 
@@ -94,5 +105,5 @@ This is about 30 yeses in half an hour. Each is small, all of them at once are a
 1. **The calendar.** A start in fall, days that get shorter, real nights
 2. **Cold:** wet clothes, fire, the drying rack. It uses the rain that is there already
 3. **Stores:** the woodpile first, then the root cellar
-4. **Snow,** and the truck in it
+4. **Snow,** the truck in it, and the signs that warn you before it comes
 5. Everything else, one at a time, when it is missed
