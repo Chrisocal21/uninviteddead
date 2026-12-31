@@ -227,17 +227,17 @@ How it could work, suggested by Claude:
 
 **What it is, looked at in our own pictures (11:31 AM, Claude): the dirt is painted on, but nothing is bent, broken, fallen or overgrown.** The walls have streaks and moss, the road has cracks. But every roof is straight, every wire hangs tight, every sign is level, the lawns look mowed, the sidewalks are clean, and only about 6 windows in 100 are broken. So the eye says: somebody still looks after this town.
 
-**The test for everything: grown over, bent, fallen, broken.** Of the four, at least one on every building and two in every picture.
+**The test for everything: grown over, bent, broken, caved in.** ("Caved in" is Chris's word, 12:59 PM.) Of the four, at least one on every building and two in every picture.
 
 | What | After 18 years |
 |---|---|
 | **Green** | Lawns are knee high. Grass and bushes in the cracks. Blackberries swallow fences and climb up a wall, that is what happens in this valley. Young alders stand in yards, through a porch, through a car |
-| **Roofs** | Some sag. Shingles are missing, here and there a hole with the sky in it. A porch came down on one side. Gutters hang by one end |
+| **Roofs** | **Caved in.** It starts in the middle: the ridge sinks, then the roof hangs into the attic, then you stand in the bedroom and see the sky, with beams, shingles and wet insulation on the bed. Shingles are missing before that. A porch came down on one side. Gutters hang by one end |
 | **Windows** | About every third one broken, with splinters under it, curtains that blew out, leaves on the floor behind it |
 | **Wires, poles, signs** | A few poles lean, some wires lie on the road. Signs hang by one corner, letters are missing |
 | **Cars** | Flat on their rims, sunk in, rust through the doors, moss along the windows, leaves on the hood. A few with open hoods, where somebody took the battery |
 | **Ground** | Mud and gravel washed over the road, branches, leaves in every corner. Sidewalk slabs lifted by roots |
-| **Whole buildings** | One in every street is gone: burned down to its chimney, or fallen in |
+| **Whole buildings** | One in every street is gone: burned down to its chimney, or caved in so that the roof lies on the ground floor |
 
 - **What looks open is open.** A broken window is one you, the dead and the noise get through, and one you can board up. So this goes by the same rules as the windows of the houses, not only by paint.
 - **Some houses stay good,** so that looking for a home is a search and finding one feels like luck.
