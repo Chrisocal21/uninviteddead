@@ -1,5 +1,7 @@
 # Tonight: Everything Chris Said, and Who Does What
 
+**There is a newer plan: [TODAY.md](TODAY.md), for Dec 31.** Where the two differ, that one counts.
+
 *Belongs to Part 4 of the plan. The map of all parts is in [MASTER.md](../MASTER.md).*
 
 **Written:** Dec 31, 2026, 12:15 AM, by the chat, from what Chris said out loud on Dec 30 between 10 PM and 11:45 PM. It is for whoever goes on with the work. Where an older file says something else, this one is newer.
@@ -35,6 +37,10 @@ He said yes to this at 11:43 PM. It is on the page too, under "The next two days
 - **Fair, not endless.** "I don't want somebody to be with an El Camino or a truck and just load it up with like hundreds."
 
 **For the Hunting DLC, months away:** a hunting truck. Two deer on the hood, two on the roof and a couple in the back. A butcher table on the bed, and boxes along the sides like on a work truck: one for cooling, one for drying, and a few more. A rack to hang a deer on is parked too.
+
+**After midnight he came up with a lot more.** It is in [NIGHT_IDEAS.md](NIGHT_IDEAS.md). Do not build any of it yet.
+
+**Nothing of the chat's new work goes live before he has talked it through** (12:00 AM). What is built is on `wip/deer-pile`: cooking, the tables, the lock on the build menu, the gun and the hands, the deer pile and rabbits on your pack.
 
 ## His names for the big pieces
 

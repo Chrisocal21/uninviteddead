@@ -50,6 +50,8 @@ When a file says "Part 6", this table tells you where that is.
 | | [PEOPLE_AND_PLACES.md](docs/PEOPLE_AND_PLACES.md) | Burn barrels and other traces, places somebody already made safe, and the few people who still live here |
 | | [SOUNDS.md](docs/SOUNDS.md) | Real sounds: where they come from, and which ones may never be in this repo |
 | | [WILD_FOOD.md](docs/WILD_FOOD.md) | What grows in the woods and at the water, what goes bad, being sick, poisoned bait, how fit you are, and the recipe books |
+| | [TRY_OUT.md](docs/TRY_OUT.md) | A part of the mod menu where Chris hears and sees the choices and picks: sounds, rain, light |
+| | [WEATHER.md](docs/WEATHER.md) | Rain: what we take from free sources and what we make |
 | | [POWER_AND_WATER.md](docs/POWER_AND_WATER.md) | Solar panels, batteries, the breaker box, and running water for the house and the planters, later in the game |
 | | [WEAPONS.md](docs/WEAPONS.md) | Every gun, made or planned: ammo, parts they share, pieces of their own, and what to make first |
 | | [MESHY_LIST.md](docs/MESHY_LIST.md) | Models to make next, and the rules for them |
@@ -66,6 +68,8 @@ When a file says "Part 6", this table tells you where that is.
 | 9 | [CREDITS.md](CREDITS.md) | Credits |
 | 10 | [HISTORY.md](docs/HISTORY.md) | What happened when |
 | 10, Inbox | [IDEAS.md](docs/IDEAS.md) | Parked ideas, not approved |
+| 4, now | [TODAY.md](docs/TODAY.md) | Dec 31: what gets built today, in which order, and what does not go live |
+| 10, Inbox | [NIGHT_IDEAS.md](docs/NIGHT_IDEAS.md) | What Chris came up with in the night of Dec 31: propane, clocks, weather, a dog and more. Not approved yet |
 | | [UNINVITED_DEAD_WEAPON_ASSET_RESEARCH_HANDOFF.md](docs/handoffs/UNINVITED_DEAD_WEAPON_ASSET_RESEARCH_HANDOFF.md) | Where gun art comes from, its look, its license rules, and the first test pistol |
 | | [UNINVITED_DEAD_WORLD_HUD_ART_HANDOFF.md](docs/handoffs/UNINVITED_DEAD_WORLD_HUD_ART_HANDOFF.md) | The approved look of the world in 2037, the HUD and the minimap |
 | | [REVIEW_GUIDE.md](docs/REVIEW_GUIDE.md) | How ChatGPT reviews the plan |

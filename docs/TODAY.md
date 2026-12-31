@@ -1,0 +1,80 @@
+# Today: Dec 31, 2026
+
+*Part 4 of the plan. The map of all parts is in [MASTER.md](../MASTER.md). Written by the chat at 7:30 AM from what Chris said on the phone this morning.*
+
+**8:30 AM to about 1:30 PM.** Chris is at work and is not playing today. At lunch he looks at pictures and says yes or no.
+
+## The rules for today
+
+- **Nothing goes on `main` before he has said yes.** All work goes on one branch, `day/dec-31`. Push it often: a branch does not go live and does not use up his Vercel storage.
+- **No story.** "We're building a story, but there's no story." Today is the survival loop: what makes people do it again and again.
+- Finish one thing before you start the next. What is not done by 1:15 PM stays on the branch, with a line about what is missing.
+- Old saves always load. Playing alone stays as it is.
+- Take a picture of every piece in the game, and keep [DAY_LOG.md](DAY_LOG.md) current **on the branch**.
+- From [NIGHT_IDEAS.md](NIGHT_IDEAS.md) only what is named here is approved. The rest still waits.
+
+## In this order
+
+**1. Put last night's work together, and test it.** Start `day/dec-31` from `wip/deer-pile`: the cooking, the two tables, the lock on the build menu, the gun and the hands, the deer pile, the deer over your shoulder and rabbits on your pack. Merge `main` and `wip/evening` into it (Escape as back, Tab, M, full screen that comes back, fewer empty drawers on Hard).
+- Run every test, the type check and the build. That has not been done for all of it together.
+- Play it: the gun and the cooking in one go, an old save, and skinning a rabbit at a fire and at a table, which nobody has tried yet
+- The deer pile: four deer and a boar, from behind the truck. Its shape was changed after the last good try.
+- What is on a fire and on a table has to be the same for two players
+
+**2. Look for problems before you fix any.** Play the first day from the start, the way a new player would: alone, then again with two windows on this computer. No shortcuts here. A game day is 24 minutes, so this is not long. Write down everything that is broken, unclear or awkward, each with a picture, worst first, in `docs/FOUND.md` on the branch. Do not fix it yet, unless it stops you from playing on.
+
+Then the shortcut for your own checks: a few named starts, so a test run opens right at the moment it needs. For example the first evening, just before the horde on night 5, and a base with stock and old boards. The jump to a horde night, the kit and the hour are in the mod menu already, so build on that.
+- **Only while working on the game** (`import.meta.env.DEV`), never in what players get, and not with `?test` either
+- Only for automatic runs and pictures. Chris always plays from the real start, and so does this look around: a shortcut hides whether the days before it are any good.
+
+**3. Your game is kept when you close it.** Today it only saves at a bed. Close the tab, or let the browser crash, and everything since the last sleep is gone. Keep it every few minutes and when the page is closed, and start again right where you were. Dying still takes you back to your bed. Not in the middle of a horde. With two players, only your own.
+
+**4. Concrete stops feeling empty**
+- 12 to 15 more houses you can walk into
+- **The shops show the panic** (Chris, 7:35 AM). People grabbed water, cans, medicine and ammo first. Nobody thought of the seeds, the paint or the fishing line. Whoever learns what everybody forgot does well.
+  - Each shop has what it sold since Dec 30, so that part is done. The shelves are drawn half empty too: cans 24 % full, ammo 10 %, seeds 62 % (`full` in `world/goods.ts`). But every shelf is equally likely to have something (`SHELF = 0.6` in `loot/shops.ts`). Let that follow `full`, so what you see is what you get.
+  - Grabbed first: mostly bare, now and then a single can that rolled to the back. Forgotten: often something, and a good handful of it.
+  - You see it from the door: an empty box or two on the floor by the food, a cart on its side, and the seed rack hardly touched
+  - Fishing line is a new thing to find, at the sporting goods store and the grocery store. It does for a rod what the 4 plant fibers do now.
+  - No sewing kit yet. Clothes do not wear out, so there is nothing to sew.
+  - Kitchens in homes stay as they are, and so does the help when you are starving. Check with a test that a new player still finds enough to eat on the first two days.
+- The volunteer fire station, with a fire axe and the generator in it. The generator runs on propane, and tanks come from backyards. It is not in the workshop any more. Old saves keep the one they have, and it keeps running. The truck keeps its gas today. It will run on ethanol made from corn, later ([NIGHT_IDEAS.md](NIGHT_IDEAS.md)).
+
+**5. The sawed-off is not in your hands at the start.** You find shells first, then the gun: under the bar in the tavern. The four shells at the start go too. Whoever has it in an old save keeps it.
+
+**6. Boards get weak.** Over about two weeks outside, by the days alone for now. Leave one number in the rule for how wet it is, so rain can speed it up later without building it again. You see it, and a plank and nails make it good again. That is the loop: go out, come back, patch it up.
+
+**7. Polish, worst first.** What you found in step 2 and this list together. Whatever annoys a new player the most goes first.
+
+| What | Known so far |
+|---|---|
+| "Done: ..." lies on top of the hint at the bottom | Seen in four of his pictures |
+| A plank that floats in the air | In his picture of the build menu |
+| The tripod over the fire | One leg goes through the fire and the pot, the hook does not hold the pot, and the fire is not in the middle |
+| The hand when you pick something up | "Awful", "a weird gesture". It has to look like a real grab. |
+| What you do is what your friend sees | He sat down and stood on the other screen. Sitting and parked cars went live at 11:06 PM, so check whether he tested before that. Then look at every other one: lying in a bed, crouching, chopping, cooking, working at a table, carrying. |
+| The glove box | Only from inside the car |
+| 17 fps in the open field | Measure it on this laptop and write it into [SPEED_LOG.md](SPEED_LOG.md) |
+| Sort button on your own pack page | Sorting is there in chests and with your companion, by kind, name, amount and weight |
+| Take everything | Is there for chests. Look at bodies, bags and cars. |
+| How wide you see | Cannot be changed today. A slider in Settings. Mouse speed is there already. |
+| Your own keys | They can be changed already, under Settings, keyboard and controller. Only check that it is easy to find and that every key is in the list |
+| Where you get hit from | Nothing shows it today. A short red mark on that side. |
+| Stuck in a wall | A button in the pause menu that puts you on the nearest free ground |
+
+**8. The first trader.** Last on purpose. If the day runs out, this is what waits.
+
+## Next, not today
+
+Chris said yes to these on the way to work. Today is full, so they come right after it, in this order. "Whatever makes sense and whatever is the most efficient."
+
+1. **Try things out** (the chat builds this now, on the branch `wip/try-out`, with the first rain in it): the part of the mod menu where Chris listens, looks and picks ([TRY_OUT.md](TRY_OUT.md)). It comes before the rain, so he picks the rain in it.
+2. **Rain**, with free parts that exist already ([WEATHER.md](WEATHER.md)). It does not rain in the game yet, and three things wait for it: boards that weaken faster, the barrel, and wet clothes. So it is built once, as one thing the others ask: is it raining, how hard, and am I under a roof. The same for two players.
+3. **The blue rain barrel** under a downspout ([POWER_AND_WATER.md](POWER_AND_WATER.md)). It needs no power, so it does not wait for the rest of that file.
+4. **Look at a can before you eat it** ([NIGHT_IDEAS.md](NIGHT_IDEAS.md)). Small, and it waits for nothing, so it can go in anywhere there is a gap.
+
+The boxed battery for quiet light is a yes too, but it is advanced and comes much later ([POWER_AND_WATER.md](POWER_AND_WATER.md)).
+
+## At 1:15 PM
+
+Stop and hand over: push the branch, then a short list for Chris. What works, what does not, and one picture of each piece. No long report.

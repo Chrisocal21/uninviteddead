@@ -6,6 +6,8 @@
 
 **Status: a plan. Not for today, and not for the first days of a playthrough.** Lines marked *(Chris)* are his. Everything else is a suggestion by Claude, for him to change.
 
+**Newer, from Dec 31, 2026 *(Chris)*:** the generator runs on propane and not on gas, and it is in the fire station. Where this file says gas, that is what the game does today. See [NIGHT_IDEAS.md](NIGHT_IDEAS.md). Nothing is changed in the game until he says so.
+
 ## In one line
 
 Sources go into the breaker box, the breaker box feeds your house, and one evening you notice that you have not touched the gas can for a week.
@@ -13,13 +15,13 @@ Sources go into the breaker box, the breaker box feeds your house, and one eveni
 ## How it plays
 
 1. **The generator, as today.** Gas, a pull on the cord, and every lamp within 40 m shines. No wires, nothing to learn. Every one of the dead within 45 m hears it. *This never changes. Whoever does not want wires can stay here for ever.*
-2. **A battery beside it.** Out of a dead car. It fills while the generator runs. Then you switch the noise off, and the light stays on for the evening.
+2. **A battery beside it** *(Chris, Dec 31, 7:40 AM)*. Not out of a dead car: after 18 years those are gone for good. It is one that was never sold, dry and sealed in its box on the shelf of an auto shop, with the bottle of acid beside it. **This is advanced, not early game** *(Chris, 7:41 AM)*. You fill it, it charges while the generator runs, then you switch the noise off. One battery is light for one evening.
 3. **The first solar panel** *(Chris)*. One panel fills one battery on a good day. Enough for light, not for the fridge.
 4. **More of them, brought together** *(Chris)*. Three panels and two batteries keep a fridge cold day and night, so your food keeps.
 5. **Water.** A pump at the river, a tank by the house, a tap in the kitchen, and planters that water themselves.
 6. **The house that runs itself.** You come home from three days on the road. The porch light is on, the beans are ripe and the milk is cold.
 
-**It is a second reason to loot.** Every part is something you saw on the first day and could not use yet: car batteries, the wire in a television, the panel on a road sign.
+**It is a second reason to loot.** Every part is something you saw on the first day and could not use yet: the boxed battery in the auto shop, the wire in a television, the panel on a road sign.
 
 ## The parts
 
@@ -31,7 +33,7 @@ Power is counted in small whole numbers. **One bulb is 1.** Nobody should need a
 |---|---|---|
 | Generator | 6 at any hour, for gas. Loud | Found, in the game today |
 | Solar panel *(Chris)* | Up to 2 at noon with a broken sky, about a quarter of that under heavy cloud, nothing at night. Silent | Off the arrow boards at road works and the roofs of campers, which really do carry them. Later one you put together at the workbench: scrap, wire, a pane of glass, a circuit board |
-| Battery | Keeps 6, gives up to 2. Fills when there is more than you use, empties when there is less | Dead cars. A row of four on a shelf is one big one |
+| Battery | Keeps 6, gives up to 2. Fills when there is more than you use, empties when there is less | New ones, dry in the box, in the auto shops of the towns after Concrete. In Concrete the shelf is there, and the box on it is empty. Never out of old cars. A row of four on a shelf is one big one |
 
 ### What it goes through
 
@@ -86,12 +88,23 @@ Whoever understands the power understands this. The same tool, with a hose in pl
 
 | Part | What it does |
 |---|---|
-| Rain barrel | Fills slowly by itself, faster under heavy cloud. No power. The first step, and good from day one |
+| Rain barrel *(Chris, Dec 31)* | Fills by itself under a downspout. No power. The first step, as soon as you have a base. See below |
 | Hand pump | Water at your home for a bit of work. No power |
 | River pump | Uses 2 power. Fills a tank from the river |
 | Tank | Keeps it. The same as a battery |
 | Tap | Fill bottles, wash, cook. River water still has to be boiled, unless there is a filter in the hose |
 | Sprinkler *(Chris: planters)* | Waters all planters within 4 m, when the clock or your hand says so. Damp soil grows, exactly as in the garden today |
+
+### The rain barrel (Chris, Dec 31, 7:42 AM)
+
+"Do like the blue, like roadside barrel type deal. That would be ideal and legit." He means the blue plastic barrel you see standing by the road and beside houses.
+
+- **Why:** at first you carry water from the river. With a barrel at your base you do not have to go out for it any more. You notice that on the first morning.
+- **How:** it stands under a downspout or the edge of a roof, on the town's houses and on what you built. Anywhere else it says why not. More barrels, more water.
+- **It is not clean.** It fills your bottles with water that has to be boiled, exactly as from the river. Your plants take it as it is.
+- **Numbers to start with (Claude):** it holds 20 bottles and gets about 5 in a day. It does not rain in the game yet, so for now it is the wet night air of the valley. Once there is rain, one good rain fills it.
+- **The look:** faded blue plastic, chalky from the sun, a bit of moss, the top cut open with a screen over it, a small tap low down, two blocks under it. You see how full it is from above. The blue drum in the game is another thing: a dark steel oil drum, for storage. So the barrel is new and made in code. The gutters and downspouts are drawn already.
+- **Where it comes from:** one stands by a house in Concrete and shows how it is done, others lie beside the road and behind the feed store. It is heavy when it is full, so empty it before you take it along.
 
 **This needs one thing first:** planters you can build and plant at your own home. Today only the three old back yards grow anything.
 
@@ -142,7 +155,13 @@ Each step is worth playing alone. Stop after any of them, and nothing is half do
 - [ ] **5. Planters at home, and sprinklers with a clock**
 - [ ] **6. Big things to use it for:** heater, saw, floodlight. Then the bigger generators from the old plan, and the dam
 
-**When you may have it:** the battery at any time, if you find one. The breaker box from about the second week. Panels you make yourself last.
+**The first small version, when the advanced power gets built.** Not before. No cables and no breaker box yet: set the battery down next to the generator and it fills. With the generator off, the same lamps stay on until it is empty, and the dead hear nothing. The rules are in `grid.ts` on `wip/power` already.
+
+**Is it real?** Nearly. Makers promise about five years for a dry battery, but people have filled ones that were over 20 years old and used them. So it works, it wants a long charge first, and it is a lucky find.
+
+**What it brings up:** if every old battery is dead, the truck should not start either. What it burns is settled (corn, [NIGHT_IDEAS.md](NIGHT_IDEAS.md)). What starts it is still open.
+
+**When you may have it:** nothing of this in the first days: there it is the oil lamp, the fire and the loud generator. The battery and the breaker box from about the second week. Panels you make yourself last.
 
 ## Where the ideas come from
 
