@@ -19,7 +19,8 @@
 
 **A thing from far away lies where it does not belong. Hours later you come to the place where it is at home, and you understand.** Nobody ever says it.
 
-- **Three times:** first it is strange. Then you see it again somewhere else, and you know it is no accident. Then you stand where it comes from.
+- **The simple kind, and most of them are like this** (Chris, 2:45 PM: "you find that bumper somewhere, and then you find that car in the next city, something like that, but not physically the bumper"): **one half here, the other half in the next town.** Two things that obviously belong together, by color, by shape or by a number on them. That is two ordinary things in two places: no new code, nothing that moves, nobody who has to do anything. Two or three such pairs for each town.
+- **The big kind, only a few in the whole game,** comes three times: first it is strange. Then you see it again somewhere else, and you know it is no accident. Then you stand where it comes from.
 - **In any order.** Whoever was far away first and then comes home sees something he had walked past twenty times. So your own town gets new without anybody changing it.
 - **It has to be true.** A plant, a stone, a wood, a shell, a kind of knot: something that really is only found there. Whoever lives in this valley can solve it before the game does.
 - **The thing is used for nothing else.** No random clutter from this list, ever. If it lies somewhere, it means something. That goes into a test: things with a home are only allowed at their own spots.
