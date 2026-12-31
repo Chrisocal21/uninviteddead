@@ -1721,12 +1721,14 @@ async function main() {
       const can = [...recipes_].some((q) => freeOn(dishes, at_, at_.kind, DISHES[q].where).length && portions(q, pack)), open: Choice = { say: 'cook something', now: true, act: () => { openCook(); return ''; } };
       const eat_ = (d: Dish) => ({ say: `eat a bowl of ${DISHES[d.id].name.toLowerCase()}`, now: true, act: () => { const all = bowlOf(d); if (!all) return ''; if (d.n < 1) dishes.splice(dishes.indexOf(d), 1); dished(); take(all); serve(all[0].id); return ''; } });
       const lift_ = (d: Dish) => ({ say: `take the ${oneOfIt(d)} off the fire`, how: 'take' as const, act: () => offFire(d) });
-      if (aimed) list.push(DISHES[aimed.id].where === 'pot' ? eat_(aimed) : lift_(aimed));
+      const early_ = aimed && DISHES[aimed.id].where !== 'pot' && ['raw', 'nearly'].includes(stageAt(aimed.id, aimed.secs)) ? aimed : null; // still raw: the next one goes on first, so you lay four down one after the other
+      if (aimed && !early_) list.push(DISHES[aimed.id].where === 'pot' ? eat_(aimed) : lift_(aimed));
       for (const q of raws) list.push({ say: iron ? `put ${ONE_OF[q]![2]} in a pan` : `put ${ONE_OF[q]![0]} on the grate`, how: 'put', act: () => { const d = putOn(at_, q, portions(q, pack, perPlace(q, iron)), pack, place !== null && free_.includes(place) ? place : free_[0]); if (!d) return ''; dishes.push(d); dished(); if (!mineFire) alight(); sounds.scuff(); return ''; } });
       if (ready && !aimed) list.push(DISHES[ready.id].where === 'pot' ? eat_(ready) : lift_(ready));
       if (single_.length > 1 && (ready || aimed)) list.push({ say: `take all ${single_.length} off the fire`, how: 'take', act: () => offAll(single_) });
       if (pot) list.push({ say: `take a bowl of ${DISHES[pot.id].name.toLowerCase()} with you. ${pot.n} left`, how: 'take', act: () => { const all = bowlOf(pot); if (!all) return ''; if (pot.n < 1) dishes.splice(dishes.indexOf(pot), 1); dished(); return `Ready: ${told(all[0])}${take(all) ? '' : FULL_}`; } });
       if (can && !raws.length) list.push(open);
+      if (early_) list.push(lift_(early_));
       if (pack.count('river') && (on || camp)) list.push({ say: 'boil your river water', act: () => { const n = boil(pack); if (!n) return 'Your pack is full'; alight(); did('boil'); return `Ready: ${told({ id: 'water', n })}`; } });
       if (here.length && camp && !on && !mineFire) list.push({ say: 'light the fire under it', act: () => { alight(); return ''; } });
       if (pack.count('branch') && hungry(fire, now)) list.push({ say: 'put a branch on', act: () => { if (!pack.take('branch')) return ''; feed(fire, land.clock.hours); if (!mineFire) { lit.set(camp!, fire.until); camps.burn(camp!, true); } sounds.scuff(); return ''; } });
