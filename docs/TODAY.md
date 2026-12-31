@@ -21,20 +21,24 @@
 - The deer pile: four deer and a boar, from behind the truck. Its shape was changed after the last good try.
 - What is on a fire and on a table has to be the same for two players
 
-**2. Your game is kept when you close it.** Today it only saves at a bed. Close the tab, or let the browser crash, and everything since the last sleep is gone. Keep it every few minutes and when the page is closed, and start again right where you were. Dying still takes you back to your bed. Not in the middle of a horde. With two players, only your own.
+**2. Look for problems before you fix any.** Play the first day from the start, the way a new player would: alone, then again with two windows on this computer. No shortcuts here. A game day is 24 minutes, so this is not long. Write down everything that is broken, unclear or awkward, each with a picture, worst first, in `docs/FOUND.md` on the branch. Do not fix it yet, unless it stops you from playing on.
 
-**3. Concrete stops feeling empty**
+Then the shortcut for your own checks: a few named starts, so a test run opens right at the moment it needs. For example the first evening, just before the horde on night 5, and a base with stock and old boards. The jump to a horde night, the kit and the hour are in the mod menu already, so build on that.
+- **Only while working on the game** (`import.meta.env.DEV`), never in what players get, and not with `?test` either
+- Only for automatic runs and pictures. Chris always plays from the real start, and so does this look around: a shortcut hides whether the days before it are any good.
+
+**3. Your game is kept when you close it.** Today it only saves at a bed. Close the tab, or let the browser crash, and everything since the last sleep is gone. Keep it every few minutes and when the page is closed, and start again right where you were. Dying still takes you back to your bed. Not in the middle of a horde. With two players, only your own.
+
+**4. Concrete stops feeling empty**
 - 12 to 15 more houses you can walk into
 - Shops hold what they would sell: seeds, tools, materials
 - The volunteer fire station, with a fire axe and the generator in it. The generator runs on propane, and tanks come from backyards. It is not in the workshop any more. Old saves keep the one they have, and it keeps running. The truck stays on gas until Chris decides.
-
-**4. The first trader**
 
 **5. The sawed-off is not in your hands at the start.** You find shells first, then the gun: under the bar in the tavern. The four shells at the start go too. Whoever has it in an old save keeps it.
 
 **6. Boards get weak.** Over about two weeks outside, faster in the rain if there is rain. You see it, and a plank and nails make it good again. That is the loop: go out, come back, patch it up.
 
-**7. Polish, small things first**
+**7. Polish, worst first.** What you found in step 2 and this list together. Whatever annoys a new player the most goes first.
 
 | What | Known so far |
 |---|---|
@@ -51,6 +55,8 @@
 | Your own keys | Cannot be changed today |
 | Where you get hit from | Nothing shows it today. A short red mark on that side. |
 | Stuck in a wall | A button in the pause menu that puts you on the nearest free ground |
+
+**8. The first trader.** Last on purpose. If the day runs out, this is what waits.
 
 ## At 1:15 PM
 
