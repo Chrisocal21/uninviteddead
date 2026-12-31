@@ -16,7 +16,7 @@
 | Lane | Branch | What |
 |---|---|---|
 | 1 | `wip/map` | **The map gets bigger.** The high school, the football field, the airfield and the dam are not on our map today, they lie just past its edge (table below). Same middle, so every place, house and old save stays exactly where it is, only the edge moves out: from 1,600 m to **2,700 m** across. Same way as before (`tools/map/fetch.py`, `bake.py`). While it is downloading anyway, fetch the rest once: tree tops, what grows where, river, weather ([REAL_VALLEY.md](REAL_VALLEY.md), "For whoever fetches it"). Move the road out to Rockport and the edge of the world with it. **Measure first:** memory, download size and frames before and after. More than 3 frames or 5 MB: use a coarser grid for the new outer ring, and tell Chris |
-| 2 | `wip/real-1` | **What belongs on the map we have,** one at a time, each with real pictures first: the **cement silos** and the old office building of the plant, the **town hall** (the wooden schoolhouse of 1908, with the sheriff's office), the **two churches**, the **ball field on Main Street** (backstop, dugouts, shed, small stand), the front of the **theater** |
+| 2 | `wip/real-1` | **What belongs on the map we have,** one at a time, each with real pictures first: the **cement silos** and the old office building of the plant, *(found at 2:08 PM: both stand 50 to 100 m past the west edge, so they are built as a thing of their own and go in with the bigger map)* the **town hall** (the wooden schoolhouse of 1908, with the sheriff's office), the **two churches**, the **ball field on Main Street** (backstop, dugouts, shed, small stand), the front of the **theater** |
 | 3 | `wip/real-2` | **The school,** built as a thing of its own, so that it does not have to wait for lane 1: the high school **with the road running under it**, the gym, the **football field with track, stands, scoreboard and floodlights**. Then the **airfield** with its hangars. They go in their real places as soon as `wip/map` is merged |
 
 3. **Then the eighteen years go on,** where they stopped, and over the new places as well: alders, the flood, layers ([CALENDAR_OF_18_YEARS.md](CALENDAR_OF_18_YEARS.md)).
@@ -66,14 +66,25 @@ Each one is small, seen from the street, and finished before the next one starts
 |---|---|---|
 | [x] | **1. Green takes over:** lawns knee high, grass and small bushes in the cracks of the road, on the sidewalks and along every wall | `wip/world-1` |
 | [x] | **2. Blackberries** over fences and up one wall of every fourth house | `wip/world-1` |
-| [ ] | **3. Leaves, branches and mud** in doorways, gutters and corners, and washed across the road in two or three places | `wip/world-1` |
-| [ ] | **4. Broken windows:** about every third, today it is 6 in 100. Splinters under them. What looks open is open, for you, for the dead and for noise, and can be boarded up | `wip/world-2` |
+| [x] | **3. Leaves, branches and mud** in doorways, gutters and corners, and washed across the road in two or three places | `wip/world-1` |
+| [x] | **4. Broken windows:** about every third, today it is 6 in 100. Splinters under them. What looks open is open, for you, for the dead and for noise, and can be boarded up | `wip/world-2` |
 | [x] | **5. Nothing hangs straight any more:** a few poles lean, wires lie across a street, signs hang by one corner, gutters by one end | `wip/world-2` |
 | [ ] | **6. The cars:** flat on their rims, rust through the doors, moss and leaves on top, a few hoods open. **Last in this lane:** the chat is still in `world/cars/` with the fire engine, so take it once `wip/fire-hall` is merged | `wip/world-2` |
-| [ ] | **7. Painted arrows** on walls and road, faded, all pointing to the school field, and **marks on the doors** of the houses that were searched back then | `wip/world-3` |
+| [x] | **7. Painted arrows** on walls and road, faded, all pointing to the school field, and **marks on the doors** of the houses that were searched back then | `wip/world-3` |
 | [x] | **8. Notices** on poles and doors, gone gray and half torn off: where to go, what to bring. And handmade ones: "Have you seen him?", with a face too faded to make out. Painted the way the shop signs are (`tools/assets/signs.py`, `world/pictures.ts`) | `wip/world-3` |
 | [x] | **9. The line of cars** out of town, bumper to bumper, some doors open, and **suitcases** along that road, first the big ones, further on the small ones. The truck still gets past | `wip/world-3` |
-| [ ] | **10. In the yards:** a washing line with rags on it, a bicycle in the grass, a garden chair on its side (`chair_garden` is in the repo). The grills are there already | `wip/world-3` |
+| [x] | **10. In the yards:** a washing line with rags on it, a bicycle in the grass, a garden chair on its side (`chair_garden` is in the repo). The grills are there already | `wip/world-3` |
+
+**Where it stopped (Dec 31, 2:10 PM, when the real places went first).** Nine of the ten quick wins are in `day/dec-31`, tested and seen in the game. Nothing was thrown away. Still open, for when the eighteen years go on:
+
+- **1, 2 (green, blackberries):** vines that lie flat on the wall are not made yet. Grass still comes up in patches along the road's edge, in gravel and behind the sidewalks, not only out of real cracks.
+- **3 (leaves, mud):** not looked at with the older way of drawing, on Low, or in Rockport.
+- **4, 5 (windows, crooked things):** not looked at with the older way of drawing, on Low, or in Rockport.
+- **6 (the cars):** not started. It waits for `wip/fire-hall`.
+- **7 (arrows):** they point to the ball field on Main Street. They have to be turned to the real football field once it stands.
+- **Roofs:** the smooth dents have to become jagged breaks. One fallen-in house has another color than the house that stood there.
+- **Alders:** half built, on `wip/alders`. Too heavy still, and by the calendar they have to be 40 to 70 feet high.
+- **The evacuation zone** (tents, fence, tables with lists, school bus, helicopter) is built as one piece and switched off. It goes on the real football field.
 
 ### Then the big pieces
 
