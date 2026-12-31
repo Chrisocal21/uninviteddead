@@ -8,6 +8,13 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 31, 2026
 
+### The first night
+
+![Played from the start as a new player. Something is outside, Wes has killed it in the living room.](2026-12-31/0840-first-night.jpg)
+
+Played from the start as a new player. Something is outside, Wes has killed it in the living room.  
+*8:40 AM, step Step 2: look for problems. File: `docs/pictures/2026-12-31/0840-first-night.jpg`*
+
 ### Cooking, and then somebody comes
 
 ![One hand on the gun while you cook. As soon as one of the dead is in sight, the second hand comes to it, and the shot goes where the dot is.](2026-12-31/0814-gun-and-cooking.jpg)
