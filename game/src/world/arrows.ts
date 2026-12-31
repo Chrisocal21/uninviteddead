@@ -54,7 +54,9 @@ function straightOn(net: Net, path: readonly number[]): number[] | null {
 /** `at`: the spot on the net it stands at, `ux, uz` where it points: at what lies `reach` metres on. `sx, sz`: which way the street goes there. `half`: how wide the street is to each side there. */
 export type Arrow = Pt & { at: number; ux: number; uz: number; sx: number; sz: number; reach: number; half: number; paved: boolean; /** Somebody who went straight on would miss the way here. */ turn: boolean; /** How many buildings it is for. */ homes: number };
 /** How far before a turn an arrow stands, how far apart two are at least, and after how much of nothing there is one more (m). People from at least so many buildings must come by. */
-const BEFORE = 9, APART = 60, NOTHING = 140, HOMES = 12;
+const BEFORE = 9, APART = 44, NOTHING = 62, HOMES = 12;
+/** Two more where everybody comes by: before the roadblock on Main Street, and in the middle of the shops. */
+const ALWAYS: readonly Pt[] = [{ x: -121.5, z: 147 }, { x: -4, z: 147 }];
 /** The way everybody takes from their door, and how many come by each spot. */
 export function crowdOf(net: Net, plots: readonly Plot[]) {
   const flow = new Int32Array(net.spots.length), ways = plots.map((q) => wayFrom(net, nearestSpot(net, along(q.sides[q.front], q.door, 1)))).filter((w) => w.length > 1);
@@ -63,7 +65,7 @@ export function crowdOf(net: Net, plots: readonly Plot[]) {
 /** Every arrow. `plots`: the buildings the ways start at. */
 export function arrowsOf(net: Net, plots: readonly Plot[]): Arrow[] {
   const { ways, flow } = crowdOf(net, plots);
-  const out: Arrow[] = [], near = (i: number, m: number) => out.some((a) => gap(a, net.spots[i]) < m && Math.abs(net.far[a.at] - net.far[i]) < m * 1.5);
+  const out: Arrow[] = [], near = (i: number, m: number) => Math.min(...out.filter((a) => Math.abs(net.far[a.at] - net.far[i]) < m * 1.5).map((a) => gap(a, net.spots[i])), Infinity);
   const put = (i: number, turn: boolean) => {
     const reach = turn ? BEFORE + 9 : 10, way = wayFrom(net, i), s = net.spots[i]; let run = 0, j = 0; while (j < way.length - 1 && run < reach) { run += gap(net.spots[way[j]], net.spots[way[j + 1]]); j++; }
     const b = net.next[way[j]] < 0 ? FIELD_GATE : net.spots[way[j]], L = gap(s, b) || 1, n = net.spots[way[Math.min(1, way.length - 1)]], m = gap(s, n) || 1; out.push({ x: s.x, z: s.z, at: i, ux: (b.x - s.x) / L, uz: (b.z - s.z) / L, sx: (n.x - s.x) / m, sz: (n.z - s.z) / m, reach, half: s.half, paved: s.paved, turn, homes: flow[i] });
@@ -74,7 +76,8 @@ export function arrowsOf(net: Net, plots: readonly Plot[]): Arrow[] {
   /** The ways most people came by, the longest first: the others run into them. */
   const long = [...ways].sort((a, b) => net.far[b[0]] - net.far[a[0]]);
   for (const w of long) for (let k = 2; k < w.length - 1; k++) { const i = before(w, k); if (flow[i] >= HOMES && misses(w, k) && !out.some((a) => gap(a, net.spots[i]) < 24)) put(i, true); }
-  for (const w of long) { let since = NOTHING * 0.6; for (let k = 1; k < w.length; k++) { since += gap(net.spots[w[k]], net.spots[w[k - 1]]); if (near(w[k], APART)) { since = 0; continue; } if (since > NOTHING && flow[w[k]] >= HOMES && net.spots[w[k]].paved && net.far[w[k]] > 25 && !w.slice(Math.max(0, k - 2), k + 3).some((i) => net.spots[i].deck)) { put(w[k], false); since = 0; } } }
+  for (const p of ALWAYS) { const i = nearestSpot(net, p); if (gap(net.spots[i], p) < 8 && flow[i] >= HOMES && !out.some((a) => gap(a, net.spots[i]) < 14)) put(i, false); }
+  for (const w of long) { let since = NOTHING * 0.6; for (let k = 1; k < w.length; k++) { since += gap(net.spots[w[k]], net.spots[w[k - 1]]); const last = near(w[k], APART); if (last < APART) { since = last; continue; } if (since > NOTHING && flow[w[k]] >= HOMES && net.spots[w[k]].paved && net.far[w[k]] > 25 && !w.slice(Math.max(0, k - 2), k + 3).some((i) => net.spots[i].deck)) { put(w[k], false); since = 0; } } }
   // and one more wherever somebody who trusts them would still go wrong
   for (let again = true, n = 0; again && n < 20; n++) { again = false; for (const a of [...out]) { const p = follow(net, out, a), k = p.findIndex((i, j) => j > 0 && net.far[i] > net.far[p[j - 1]] + 1); if (k < 1 || net.next[p[p.length - 1]] < 0) continue; const i = before(p, k - 1); if (out.some((b) => b.at === i)) continue; put(i, true); again = true; break; } }
   return out;

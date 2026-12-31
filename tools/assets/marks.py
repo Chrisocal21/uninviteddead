@@ -1,5 +1,6 @@
 """Paints what people wrote on the town in 2019: spray paint on streets, walls and doors, and the notices they put up. One picture with see-through edges: game/public/assets/buildings/marks.webp, and where each one is on it: game/src/world/marks.json.
 Everything is made up here. The printed letters are Roboto Condensed (Apache 2.0, already in the game), all the others are drawn stroke by stroke.
+The paint is white here: which color it is follows from what it is on (marks.ts).
 What is painted here is how it looked in 2019, a little hurried. What eighteen years did to it follows from its age in the game (marksView.ts).
 Run: python tools/assets/marks.py"""
 import json, math
@@ -11,7 +12,7 @@ GAME = Path(__file__).resolve().parents[2] / 'game'
 S, X = 2048, 2                         # the picture, and how much bigger it is painted
 FONT = GAME / 'public/assets/fonts/roboto-condensed.woff2'
 sheet, where = np.zeros((S, S, 4), np.float32), {}
-ORANGE, WHITE, RED, BLACK = (.96, .37, .07), (.93, .92, .87), (.78, .10, .06), (.05, .05, .055)
+PAINT = (.97, .97, .97)
 
 
 def noise(w, h, cell, seed, octaves=4):
@@ -84,41 +85,40 @@ def put(name, x, y, w, h, alpha, color, seed):
 def spot(name, x, y, w, h): e = .75; where[name] = [round((x + e) / S, 5), round(1 - (y + h - e) / S, 5), round((x + w - e) / S, 5), round(1 - (y + e) / S, 5)]
 
 
-def pointer(w, h, seed, up=True, head=.3, bend=0.0, twice=False):
-    """An arrow along the longer side, by hand. `up`: it points to the top, else to the right."""
-    r = np.random.default_rng(seed); j = lambda s=.03: r.normal(0, s)
-    long, wide = (h, w) if up else (w, h); at = lambda u, v: (v * wide, (1 - u) * long) if up else (u * long, v * wide)
-    tip = (.93 + j(.01), .5 + j() + bend * .5); shaft = [at(.07, .5 + j() - bend), at(.4, .5 + j() - bend * .4), at(.7, .5 + j() + bend * .2), at(*tip)]
-    b = [(tip[0] - head * (1 + j(.1)), .13 + j()), (tip[0] - head * (1 + j(.1)), .87 + j())]; out = [shaft, [at(*b[0]), at(*tip)], [at(tip[0] + .012, tip[1] + j(.02)), at(*b[1])]]
-    if twice: out.append([at(.1, .5 + j(.05) - bend), at(.62, .53 + j(.04))])
-    return out
-
-
 def paint(name, x, y, w, h, runs, thick, color, seed, drips=0, thin=.3): put(name, x, y, w, h, spray(w * X, h * X, [[(a * X, b * X) for a, b in run] for run in runs], thick * X, seed, drips, thin), color, seed)
 
 
-# ---- on the asphalt: long, because one sees them flat ----
+def fat(name, x, y, w, h, seed, up=True, head=.36, bend=0.0, thick=.24, drips=0, thin=.3):
+    """A fat arrow, put down in a hurry: the shaft in one go, and a head that is filled in with strokes from side to side. Along the longer side; `thick`: the shaft, as a share of the shorter one."""
+    r = np.random.default_rng(seed); j = lambda s=.012: r.normal(0, s); long, across = (h, w) if up else (w, h); at = lambda u, v: (v * across * X, (1 - u) * long * X) if up else (u * long * X, v * across * X)
+    pen, t = thick * .4, thick * across / long; tip, foot, half = .955 - pen * across / long * .5, .955 - head, .455 - pen / 2; shaft = [[at(.03 + t / 2, .5 + j() - bend), at(.35, .5 + j() - bend * .5), at(foot + .06, .5 + j())]]
+    a, b, c = at(tip, .5 + j()), at(foot + j(.01), .5 - half + j()), at(foot + j(.01), .5 + half + j()); lines = [[b, a], [a, c], [c, b]]
+    for k in np.arange(.13, .86, .125): lines.append([at(foot + (tip - foot) * k + j(.008), .5 - half * (1 - k) + j()), at(foot + (tip - foot) * k + j(.008), .5 + half * (1 - k) + j())])
+    put(name, x, y, w, h, np.maximum(spray(w * X, h * X, shaft, thick * across * X, seed, drips, thin), spray(w * X, h * X, lines, pen * across * X, seed + 300, drips * .25, thin * .8)), PAINT, seed)
+
+
+# ---- on the asphalt: long and fat, because one sees them flat and from far off ----
 y = 0
-for i, (bend, twice, thin, color) in enumerate([(0, True, .25, ORANGE), (.05, False, .5, ORANGE), (-.06, False, .35, WHITE), (.0, False, .75, ORANGE), (.03, True, .45, ORANGE)]):
-    paint(f'way{i + 1}', i * 270, y, 262, 620, pointer(262, 620, 40 + i, True, .27 + .02 * (i % 3), bend, twice), [34, 30, 36, 28, 32][i], color, 40 + i, 0, thin)
-for i, (word, color) in enumerate([('SCHOOL', ORANGE), ('FIELD', WHITE), ('SCHOOL', WHITE), ('KEEP GOING', ORANGE)]):
+for i, (bend, thick, head, thin) in enumerate([(0, .27, .36, .2), (.05, .24, .33, .35), (-.05, .29, .38, .25), (.02, .22, .34, .45), (-.03, .26, .4, .3)]):
+    fat(f'way{i + 1}', i * 270, y, 262, 620, 40 + i, True, head, bend, thick, 0, thin)
+for i, word in enumerate(['SCHOOL', 'FIELD', 'SCHOOL', 'KEEP GOING']):
     w, h = 340, 300; runs = []
-    if ' ' in word: [runs.extend(lined(t, 24, 22 + k * 142, w - 48, 112, 60 + i * 5 + k, .035, .34)[0]) for k, t in enumerate(word.split())]
-    else: runs = lined(word, 24, 40, w - 48, 215, 60 + i, .03, .4)[0]
-    paint(f'road_{["school", "field", "school2", "on"][i]}', 1354 + (i % 2) * 346, y + (i // 2) * 308, w, h, runs, 15, color, 60 + i, 0, .45)
+    if ' ' in word: [runs.extend(lined(t, 20, 26 + k * 142, w - 40, 104, 60 + i * 5 + k, .03, .42)[0]) for k, t in enumerate(word.split())]
+    else: runs = lined(word, 20, 30, w - 40, 238, 60 + i, .022, .62)[0]
+    paint(f'road_{["school", "field", "school2", "on"][i]}', 1354 + (i % 2) * 346, y + (i // 2) * 308, w, h, runs, 19 if ' ' in word else 18, PAINT, 60 + i, 0, .3)
 # ---- on walls: they run ----
 y = 628
-for i, (bend, color, twice) in enumerate([(.05, ORANGE, False), (-.07, WHITE, True), (.03, WHITE, False), (0, ORANGE, True)]):
-    paint(f'wall{i + 1}', i * 512, y, 500, 236, pointer(500, 200, 80 + i, False, .24, bend, twice), [26, 22, 25, 20][i], color, 80 + i, 1.0, [.35, .55, .4, .6][i])
+for i, (bend, thick, head) in enumerate([(.04, .23, .36), (-.05, .2, .33), (.03, .25, .38), (0, .21, .35)]):
+    fat(f'wall{i + 1}', i * 512, y, 500, 236, 80 + i, False, head, bend, thick * .9, 1.0, [.3, .4, .3, .45][i])
 y = 872
-for i, (id_, word, color, wide) in enumerate([('school', 'SCHOOL', ORANGE, 430), ('field', 'FIELD', ORANGE, 360), ('help', 'HELP', RED, 330), ('water', 'WATER', WHITE, 390), ('go', 'GO NOW', WHITE, 420)]):
-    x = sum([438, 368, 338, 398, 428][:i]); paint(f'w_{id_}', x, y, wide, 190, lined(word, 24, 24, wide - 48, 112, 100 + i, .05)[0], 16, color, 100 + i, 1.1, .4)
+for i, (id_, word, wide) in enumerate([('school', 'SCHOOL', 430), ('field', 'FIELD', 360), ('help', 'HELP', 330), ('water', 'WATER', 390), ('go', 'GO NOW', 420)]):
+    x = sum([438, 368, 338, 398, 428][:i]); paint(f'w_{id_}', x, y, wide, 190, lined(word, 22, 22, wide - 44, 122, 100 + i, .045, .36)[0], 25, PAINT, 100 + i, 1.0, .3)
 # ---- on doors: our own sign. One slash: somebody went in and looked. Beside it the day, under it how many came along ----
 y = 1070
-for i, (day, came, color) in enumerate([('10/4', '3 OUT', ORANGE), ('10/5', '0', WHITE), ('10/4', '2 OUT', WHITE), ('10/6', 'EMPTY', ORANGE), ('10/5', '5 OUT', ORANGE), ('10/7', '1 OUT', WHITE), ('10/6', '0', ORANGE), ('10/4', 'DOG OUT', WHITE)]):
+for i, (day, came) in enumerate([('10/4', '3 OUT'), ('10/5', '0'), ('10/4', '2 OUT'), ('10/6', 'EMPTY'), ('10/5', '5 OUT'), ('10/7', '1 OUT'), ('10/6', '0'), ('10/4', 'DOG OUT')]):
     w, h = 248, 270; r = np.random.default_rng(120 + i); a, b = 24 + r.normal(0, 6), 215 + r.normal(0, 7)
-    runs = [[(a, 200 + r.normal(0, 8)), ((a + b) / 2 + r.normal(0, 6), 112), (b - 10, 22 + r.normal(0, 6))]] + lined(day, 18, 24 + r.normal(0, 5), 96, 52, 130 + i, .06)[0] + lined(came, 104 if len(came) < 6 else 78, 176 + r.normal(0, 5), 124 if len(came) < 6 else 154, 50, 140 + i, .06)[0]
-    paint(f'door{i + 1}', i * 256, y, w, h, runs, 11, color, 120 + i, .5, .45)
+    slash = [[(a, 200 + r.normal(0, 8)), ((a + b) / 2 + r.normal(0, 6), 112), (b - 10, 22 + r.normal(0, 6))]]; words = lined(day, 14, 20 + r.normal(0, 4), 108, 60, 130 + i, .05)[0] + lined(came, 96 if len(came) < 6 else 70, 180 + r.normal(0, 4), 136 if len(came) < 6 else 166, 60, 140 + i, .05)[0]
+    put(f'door{i + 1}', i * 256, y, w, h, np.maximum(spray(w * X, h * X, [[(p * X, q * X) for p, q in run] for run in slash], 22 * X, 120 + i, .5, .3), spray(w * X, h * X, [[(p * X, q * X) for p, q in run] for run in words], 13 * X, 150 + i, .3, .25)), PAINT, 120 + i)
 
 
 # ---- notices. The paper has its torn edge in the alpha; how gray and washed out it is comes later, with its age ----

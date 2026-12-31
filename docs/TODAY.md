@@ -4,6 +4,40 @@
 
 **From 11:45 AM on: Chris is home and the laptop runs again.** Everything from this morning is merged, tested (1,670 tests, build) and looked at in the game once: it is on `day/dec-31`, together with the chat's rain (switched off), the deer you carry and the crafting table. **Start with the next section.** What stands under "The rules for today" still counts, except the clock times: those were for this morning.
 
+## NOW (Chris, 1:49 PM): stop the green and the wear, put in the real places first
+
+**Chris:** pause the moss, the ground and all of that, "because we're gonna end up having to do it all over again if there's certain buildings that change." First what is missing in town, then the eighteen years run over all of it.
+
+**For the Claude on the laptop, in this order:**
+
+1. **Stop cleanly.** Each lane finishes only the step it is in (at most 15 minutes), so that nothing is half done. Type check, tests, commit, push, merge into `day/dec-31`. What is built stays in, nothing gets thrown away or undone. Tick what is done in the list of quick wins, and write one line for each open one: where it stops.
+2. **Then all three lanes on the real places,** each on a new branch from `day/dec-31`:
+
+| Lane | Branch | What |
+|---|---|---|
+| 1 | `wip/map` | **The map gets bigger.** The high school, the football field, the airfield and the dam are not on our map today, they lie just past its edge (table below). Same middle, so every place, house and old save stays exactly where it is, only the edge moves out: from 1,600 m to **2,700 m** across. Same way as before (`tools/map/fetch.py`, `bake.py`). While it is downloading anyway, fetch the rest once: tree tops, what grows where, river, weather ([REAL_VALLEY.md](REAL_VALLEY.md), "For whoever fetches it"). Move the road out to Rockport and the edge of the world with it. **Measure first:** memory, download size and frames before and after. More than 3 frames or 5 MB: use a coarser grid for the new outer ring, and tell Chris |
+| 2 | `wip/real-1` | **What belongs on the map we have,** one at a time, each with real pictures first: the **cement silos** and the old office building of the plant, the **town hall** (the wooden schoolhouse of 1908, with the sheriff's office), the **two churches**, the **ball field on Main Street** (backstop, dugouts, shed, small stand), the front of the **theater** |
+| 3 | `wip/real-2` | **The school,** built as a thing of its own, so that it does not have to wait for lane 1: the high school **with the road running under it**, the gym, the **football field with track, stands, scoreboard and floodlights**. Then the **airfield** with its hangars. They go in their real places as soon as `wip/map` is merged |
+
+3. **Then the eighteen years go on,** where they stopped, and over the new places as well: alders, the flood, layers ([CALENDAR_OF_18_YEARS.md](CALENDAR_OF_18_YEARS.md)).
+
+**Every new building:** clean version first (`age` 0), wear only through `age.ts`, so the moss and the cracks come by themselves. Real picture next to ours before it counts as done (Wikimedia Commons has a category "Concrete, Washington" with the school, the silos, the town hall and more; license on each file's own page). No real names on signs. Good for something in the game, not only scenery. Pictures on the page while it is being built (`tools/show.mjs`).
+
+**Where they really are,** worked out from the public list of place names of the USGS (GNIS) and the FAA, in the metres of our map. The points are good to about 30 m, the aerial photo decides:
+
+| Place | x | z | On the map today? |
+|---|---|---|---|
+| Old bridge (as a check: ours is there) | 140 | -47 | Yes |
+| Fire department | 120 | 131 | Yes, but **ours stands at -11, 71.** Leave it for today, it goes live as it is. Look at the photo for which building it really is, and tell Chris |
+| Museum | 39 | 207 | Yes |
+| High school | -982 | 894 | **No, past the edge** |
+| Middle school | -863 | 959 | **No** |
+| Elementary school | -1247 | 906 | **No** |
+| Airfield, runway from | -1271 | 1173 | **No** |
+| Airfield, runway to | -471 | 1160 | **No** |
+| Lower Baker Dam | 370 | -829 | **No, by about 30 m** |
+| Silos, town hall, churches, ball field | | | Look them up the same way |
+
 ## This afternoon: the real Concrete, abandoned and not deserted (Chris, 11:12 and 11:27 AM)
 
 **What Chris wants when he is home:** "The next thing that we work on is making the world seem abandoned, adding all those little pieces to the world itself. An enhancement of the world, and polishing everything within that world. And also throw in a few little quick wins that we can check off that are solid for that."
@@ -24,25 +58,30 @@ And why: "I want it to feel like a place that people lived, people fled, and ove
 
 Each one is small, seen from the street, and finished before the next one starts. **Before and after from the same spot** for each, a tick here, and merge after every two or three. About 20 minutes each; what takes longer goes down to the big pieces. The first six are the 18 years, the other four are the people.
 
+**The bar (Chris, 12:13 PM, on the first picture): clean and eighteen years "kind of look the same". You have to see the difference in one second, from across the street.** So the green comes first, and more of it: vines up the walls and over the roof edge, thick moss on roofs, steps and curbs, and green growing in the streets. It rained and snowed on all of it for eighteen winters, and nobody moved a thing. The rest of what he said is in [NIGHT_IDEAS.md](NIGHT_IDEAS.md), "Eighteen years on it".
+
+**For lane 1 (Chris, 12:52 PM):** the green looks good. Now it has to grow **out of the cracks that are really there** (read the crack map of the street, never the middle of a whole slab), and **vines lie flat on the wall**, not built up off it. How: [NIGHT_IDEAS.md](NIGHT_IDEAS.md), "Chris on the green".
+
 | Done | Quick win | Branch |
 |---|---|---|
-| [ ] | **1. Green takes over:** lawns knee high, grass and small bushes in the cracks of the road, on the sidewalks and along every wall | `wip/world-1` |
-| [ ] | **2. Blackberries** over fences and up one wall of every fourth house | `wip/world-1` |
+| [x] | **1. Green takes over:** lawns knee high, grass and small bushes in the cracks of the road, on the sidewalks and along every wall | `wip/world-1` |
+| [x] | **2. Blackberries** over fences and up one wall of every fourth house | `wip/world-1` |
 | [ ] | **3. Leaves, branches and mud** in doorways, gutters and corners, and washed across the road in two or three places | `wip/world-1` |
 | [ ] | **4. Broken windows:** about every third, today it is 6 in 100. Splinters under them. What looks open is open, for you, for the dead and for noise, and can be boarded up | `wip/world-2` |
-| [ ] | **5. Nothing hangs straight any more:** a few poles lean, wires lie across a street, signs hang by one corner, gutters by one end | `wip/world-2` |
+| [x] | **5. Nothing hangs straight any more:** a few poles lean, wires lie across a street, signs hang by one corner, gutters by one end | `wip/world-2` |
 | [ ] | **6. The cars:** flat on their rims, rust through the doors, moss and leaves on top, a few hoods open. **Last in this lane:** the chat is still in `world/cars/` with the fire engine, so take it once `wip/fire-hall` is merged | `wip/world-2` |
 | [ ] | **7. Painted arrows** on walls and road, faded, all pointing to the school field, and **marks on the doors** of the houses that were searched back then | `wip/world-3` |
-| [ ] | **8. Notices** on poles and doors, gone gray and half torn off: where to go, what to bring. And handmade ones: "Have you seen him?", with a face too faded to make out. Painted the way the shop signs are (`tools/assets/signs.py`, `world/pictures.ts`) | `wip/world-3` |
-| [ ] | **9. The line of cars** out of town, bumper to bumper, some doors open, and **suitcases** along that road, first the big ones, further on the small ones. The truck still gets past | `wip/world-3` |
+| [x] | **8. Notices** on poles and doors, gone gray and half torn off: where to go, what to bring. And handmade ones: "Have you seen him?", with a face too faded to make out. Painted the way the shop signs are (`tools/assets/signs.py`, `world/pictures.ts`) | `wip/world-3` |
+| [x] | **9. The line of cars** out of town, bumper to bumper, some doors open, and **suitcases** along that road, first the big ones, further on the small ones. The truck still gets past | `wip/world-3` |
 | [ ] | **10. In the yards:** a washing line with rags on it, a bicycle in the grass, a garden chair on its side (`chair_garden` is in the repo). The grills are there already | `wip/world-3` |
 
 ### Then the big pieces
 
 | Branch | What |
 |---|---|
-| `wip/world-1` | **Young alders** where nobody mowed for 18 years: in yards, through a porch, through a car. Chris sees both versions before they go in for good |
-| `wip/world-2` | **Roofs that sag,** shingles gone, a hole here and there, a porch that came down. Then **one building in every street that is gone:** burned to its chimney, or fallen in. Then **the house that was never finished:** the bare frame, a mixer with hard concrete in it, lunch boxes on a beam |
+| `wip/world-1` | **The street looks like asphalt,** rough and stony, not smooth (Chris, 1:02 PM). The photo is there, it is too quiet: [NIGHT_IDEAS.md](NIGHT_IDEAS.md), "The street has to look like asphalt". At most two frames |
+| `wip/world-1` | **Alders** where the ground was bare: lots, driveways, garden beds, through a porch, through a car. **Not saplings: 40 to 70 feet, thin and straight, higher than the houses** ([CALENDAR_OF_18_YEARS.md](CALENDAR_OF_18_YEARS.md)). None in thick grass or under blackberries. Chris sees both versions before they go in for good |
+| `wip/world-2` | *(In since 1:46 PM: roofs with holes, fallen porches, and nine houses that are gone: four burned, four fallen in, one never finished. Open: the smooth dents have to become jagged breaks, and the piles to take from.)* **Caved in, not bent** (Chris, 1:00 PM, on the first one: "like somebody had sat on it"): a roof breaks, it has no smooth dent. A jagged hole along the beams, snapped rafters, what is missing up there lies in the room, and the rest stays straight ([NIGHT_IDEAS.md](NIGHT_IDEAS.md), "A roof does not bend, it breaks"); shingles gone; a porch that came down. Then **one building in every street that is gone:** burned to its chimney, or caved in. Then **the house that was never finished:** the bare frame, a mixer with hard concrete in it, lunch boxes on a beam, and **piles you can take from** (Chris, 12:54 PM): lumber, nails, scrap. The pile gets smaller as you take. How: [NIGHT_IDEAS.md](NIGHT_IDEAS.md), "Building sites are where the material is" |
 | `wip/world-3` | **The school over the road, and the football field with its track and stands.** Real pictures first (Wikimedia Commons, license on the file's own page). Then the evacuation zone on it: tents, a fence, tables with lists, a **school bus** with its door open, and **the helicopter that never left** |
 | Whoever is free | **The auto shop on Main Street, abandoned and picked over** (Chris, 11:32 AM: nobody lives there, the truck is yours to get). Shelves swept clean, drawers pulled out, a car somebody gave up on halfway, things that still have to be fixed. The lift itself waits on `wip/truck-find`, leave its spot in the room free |
 | Whoever is free | **Five houses, each with its own ending:** two where they died there, two where they ran, one where the last one swept the floor, locked up and left a note. A table for four with one clean plate, beds pushed together by the stove, mail behind the door. What you find fits how they left |
@@ -66,6 +105,26 @@ One agent, once the quick wins are merged. Walk down Main Street and four side s
 - **Not everywhere.** Thin it out: a street where every yard tells something feels made up. One strong thing for every three or four houses, and quiet in between.
 - Nothing may block the truck, the dead, a door or an old save.
 - Nothing on `main` (Vercel, and his yes), one game open at a time, `game/src/roadmap/` belongs to the chat, a picture and a line in the log for every piece.
+
+## Open ends (checked at 11:53 AM: every branch that is not in the day branch yet)
+
+First these, in this order, then something new. The chat works on them, two at a time.
+
+| | What | Branch | Where it stands |
+|---|---|---|---|
+| 1 | What keeps you from sleeping, and what wakes you | `wip/sleep` | **Built.** Seen in the game alone and with two, 1,691 tests. In `wip/together` |
+| 2 | The fire station, its engine and the ambulance | `wip/fire-hall` | **Built.** Seen in the game from all sides, the axe, the lockers and the ambulance can be searched. In `wip/together` |
+| 3 | **He listens until you close his menu,** you hear that something still drives, and **shelves show what you can take** ([PLAYTEST.md](PLAYTEST.md), numbers 6, 9 and 1) | `wip/shelves` | Being built since 12:45 PM |
+| 4 | **Drop anything, anywhere** ([PLAYTEST.md](PLAYTEST.md), number 2), and pick up what you put down, or take it apart | `wip/movable` | Being built since 12:45 PM |
+| 5 | **Ten slots you fill yourself, and a pack page with the person in it. Then clothes you can wear** ([PLAYTEST.md](PLAYTEST.md), numbers 3, 4 and 5) | | Not started. The three belong together |
+| 6 | The dead fall like people | `wip/human-falls` | Half written. Chris, Dec 31, 11:53 AM: finish it ("Yes, 100%") |
+| 7 | **You see yourself climb through a window** ([PLAYTEST.md](PLAYTEST.md), number 7) | | Not started |
+| 8 | The old bridge as the white arch | `wip/arch-bridge` | Half written |
+| 9 | Fridges after 18 years | | Not started |
+| 10 | The truck on the lift: generator, noise, the dead come, out through the big door | `wip/truck-find` | The lift is half built, and older than everything else |
+| 11 | **The bear, more real** (Chris, 12:12 PM: "looks okay, it needs to have more realistic vibes") | | Not started. Ideas: fur that stands off the body instead of a smooth skin, the dark coat of the black bears that live there, eyes that shine back in the flashlight, breath in the cold, and weight in every step |
+
+**On hold on purpose:** the rules for the trader with the barge (`wip/lane-2`, March 2027), and the rules for solar panels and water (`wip/power`, 2028).
 
 ## The rules for today (written this morning: the clock times are over, the rest still counts)
 
@@ -152,6 +211,16 @@ Then the shortcut for your own checks: a few named starts, so a test run opens r
 | Stuck in a wall | A button in the pause menu that puts you on the nearest free ground |
 
 **8. The first trader.** Last on purpose. If the day runs out, this is what waits. **Chris, 9:27 AM: she is a grumpy old woman with a barge on the Skagit,** at the landing every few days and not in between ([BEST_SURVIVOR_GAME.md](BEST_SURVIVOR_GAME.md), "Our trader"). Build what she does first (the days, the swaps, what she remembers), with a stand-in for her and the barge.
+
+## For the laptop, now: every trace has its year (Chris, 1:39 PM)
+
+Read [CALENDAR_OF_18_YEARS.md](CALENDAR_OF_18_YEARS.md), the last part first ("What this changes"). Finish what is open in a lane, then: alders the right height, blackberries taller than a person, the same minute on every clock that was plugged in, and what came later lies on top of what came earlier. Nothing that is built already is thrown away.
+
+## For the laptop, only when its three lanes are finished
+
+Fetch the real river, the real weather and the tree tops once, as small lists ([REAL_VALLEY.md](REAL_VALLEY.md), "For whoever fetches it"). The chat's computer cannot reach those sites. Do not stop a lane for it.
+
+And **the line on the walls** in the low streets, from the one big flood ([REAL_VALLEY.md](REAL_VALLEY.md)). It belongs to the eighteen years and works like `age.ts`: one number for the whole town.
 
 ## Next, not today
 

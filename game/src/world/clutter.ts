@@ -11,7 +11,7 @@ import { HEAP, HEAPS, LONE, laidOf, solidTires } from './tires';
 
 export type Kind = 'sedan' | 'wagon' | 'pickup' | 'bin' | 'bags' | 'dumpster' | 'pallets' | 'bench' | 'mailbox' | 'fence' | 'pole' | 'paper' | 'tires' | 'tire';
 /** `long` runs along its own x, which `yaw` turns. */
-export type Item = { kind: Kind; x: number; z: number; yaw: number; long: number; wide: number; high: number; seed: number; points: Pt[]; /** Original parking spot for loot in old saves. */ saveAt?: Pt; /** Knocked over. */ down?: boolean; /** A car: which one, and its color. */ look?: Look; /** In the line of cars that never got out (`queue.ts`): its tank ran dry. `bare`: searched long ago. */ line?: { bare: boolean } };
+export type Item = { kind: Kind; x: number; z: number; yaw: number; long: number; wide: number; high: number; seed: number; points: Pt[]; /** Original parking spot for loot in old saves. */ saveAt?: Pt; /** Knocked over. */ down?: boolean; /** A car: which one, and its color. */ look?: Look; /** In the line of cars that never got out (`queue.ts`): its tank ran dry. `bare`: searched long ago. */ line?: { bare: boolean }; /** A pole: from its foot to the middle of the road it stands at. */ road?: Pt };
 export type Clutter = { items: Item[]; /** Pairs of poles with wires between them. */ wires: [Item, Item][]; parking?: Pt[][]; /** What people let go of when they fled: nothing one could use or bump into. */ left?: Left[] };
 export const CARS: Kind[] = ['sedan', 'wagon', 'pickup'];
 const SIZE: Record<Kind, readonly [number, number, number]> = { sedan: [4.5, 1.8, 1.42], wagon: [4.7, 1.82, 1.5], pickup: [5.2, 1.9, 1.75], bin: [0.6, 0.65, 1.05], bags: [0.9, 0.6, 0.5], dumpster: [1.9, 1.2, 1.25], pallets: [1.2, 1.05, 0.75], bench: [1.6, 0.5, 0.85], mailbox: [0.25, 0.5, 1.2], fence: [2, 0.1, 1.15], pole: [0.3, 0.3, 8.4], paper: [0.3, 0.22, 0], tires: HEAP, tire: LONE };
@@ -68,7 +68,7 @@ export function clutterOf(plots: Plot[], roads: Road[], decks: Pt[][], keep: { x
       if (!near(p, 45)) { last = null; return; }
       if (items.some((o) => o !== last && Math.hypot(o.x - p.x, o.z - p.z) < 18)) return; // another street's pole is near enough
       const it = add(make('pole', { x: p.x - uz * off, z: p.z + ux * off }, yawAlong(ux, uz), seed()), 0.6, 0.5);
-      if (!it) return;
+      if (!it) return; it.road = { x: uz * off, z: -ux * off };
       const from = last; last = it;
       if (!from || Math.hypot(from.x - it.x, from.z - it.z) > 75) return;
       const over = Array.from({ length: 30 }, (_, n) => ({ x: from.x + ((it.x - from.x) * n) / 30, z: from.z + ((it.z - from.z) * n) / 30 }));

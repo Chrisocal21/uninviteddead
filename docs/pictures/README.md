@@ -8,6 +8,41 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 31, 2026
 
+### Four houses, before and after
+
+![Four houses, before and after. One burned down to its chimney, one fell in, one was never finished, and one lost its porch. The green stands higher around all of them](2026-12-31/1346-houses-gone-before-after.jpg)
+
+Four houses, before and after. One burned down to its chimney, one fell in, one was never finished, and one lost its porch. The green stands higher around all of them  
+*1:46 PM, step Win 5 and the big pieces, Show off. File: `docs/pictures/2026-12-31/1346-houses-gone-before-after.jpg`*
+
+### The line of cars out of town
+
+![The highway out of town, before and after. Seventeen cars bumper to bumper, all pointing the same way. Your truck still gets past on the left](2026-12-31/1309-line-of-cars-before-after.jpg)
+
+The highway out of town, before and after. Seventeen cars bumper to bumper, all pointing the same way. Your truck still gets past on the left  
+*1:09 PM, step Win 9. File: `docs/pictures/2026-12-31/1309-line-of-cars-before-after.jpg`*
+
+### Green takes over
+
+![The same street, before and after. Lawns are knee high, grass and moss sit in the cracks of the road and the sidewalk, bushes come up in the yards](2026-12-31/1309-green-before-after.jpg)
+
+The same street, before and after. Lawns are knee high, grass and moss sit in the cracks of the road and the sidewalk, bushes come up in the yards  
+*1:09 PM, step Win 1, Show off. File: `docs/pictures/2026-12-31/1309-green-before-after.jpg`*
+
+### Blackberries
+
+![Main Street, before and after. A thicket climbs the gray wall, grass stands along the curb, and gray notices hang in the windows of the pharmacy](2026-12-31/1309-blackberries-before-after.jpg)
+
+Main Street, before and after. A thicket climbs the gray wall, grass stands along the curb, and gray notices hang in the windows of the pharmacy  
+*1:09 PM, step Win 2. File: `docs/pictures/2026-12-31/1309-blackberries-before-after.jpg`*
+
+### Notices
+
+![Three notices on a pole: buses, a lost dog, and what to do](2026-12-31/1238-notices-on-a-pole.jpg)
+
+Three notices on a pole: buses, a lost dog, and what to do  
+*12:38 PM, step Win 8. File: `docs/pictures/2026-12-31/1238-notices-on-a-pole.jpg`*
+
 ### One number for the years
 
 ![The same street clean and after eighteen years. So far only the dirt on the walls follows from the number. Everything that grows, breaks and falls comes on top of it now](2026-12-31/1206-one-number-for-18-years.jpg)

@@ -6,30 +6,30 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 31, 2026, 12:06 PM
+**Last update:** Dec 31, 2026, 1:47 PM
 
-- **Step:** the eighteen years, ten quick wins
-- **Doing:** Three agents at once: what grows, what breaks, what people left behind
-- **Next:** Merge after every two or three wins, with all tests and the frame rate, and show Chris the first three
+- **Step:** the eighteen years, 5 of 10 quick wins, and the first big piece
+- **Doing:** Leaves and mud, bolder windows, things left in the yards, the school field
+- **Next:** Merge the painted arrows, the yards and the leaves, and measure again
 - **The live game:** Nothing goes live before Chris says yes
 - **Stuck or broken:** nothing
-- **Waiting on Chris:** A yes or no for what was finished this morning. And a name for the brass plate, or it stays "In memory"
+- **Waiting on Chris:** A yes or no for what was finished this morning
 
 ## Newest pictures
 
 All of them, with captions: [docs/pictures](pictures/README.md).
 
-![The same street clean and after eighteen years. So far only the dirt on the walls follows from the number. Everything that grows, breaks and falls comes on top of it now](pictures/2026-12-31/1206-one-number-for-18-years.jpg)
+![Four houses, before and after. One burned down to its chimney, one fell in, one was never finished, and one lost its porch. The green stands higher around all of them](pictures/2026-12-31/1346-houses-gone-before-after.jpg)
 
-*12:06 PM, step The eighteen years: The same street clean and after eighteen years. So far only the dirt on the walls follows from the number. Everything that grows, breaks and falls comes on top of it now*
+*1:46 PM, step Win 5 and the big pieces: Four houses, before and after. One burned down to its chimney, one fell in, one was never finished, and one lost its porch. The green stands higher around all of them*
 
-![It finds the nearest level spot by itself. This morning it said the ground is too steep, three times in a row](pictures/2026-12-31/1110-fire-on-a-slope.jpg)
+![The highway out of town, before and after. Seventeen cars bumper to bumper, all pointing the same way. Your truck still gets past on the left](pictures/2026-12-31/1309-line-of-cars-before-after.jpg)
 
-*11:10 AM, step 7: It finds the nearest level spot by itself. This morning it said the ground is too steep, three times in a row*
+*1:09 PM, step Win 9: The highway out of town, before and after. Seventeen cars bumper to bumper, all pointing the same way. Your truck still gets past on the left*
 
-![Nora lies down and waits, Wes reads that she is in bed already, and both wake up on day 2](pictures/2026-12-31/1104-two-players-sleep.jpg)
+![The same street, before and after. Lawns are knee high, grass and moss sit in the cracks of the road and the sidewalk, bushes come up in the yards](pictures/2026-12-31/1309-green-before-after.jpg)
 
-*11:04 AM, step 7: Nora lies down and waits, Wes reads that she is in bed already, and both wake up on day 2*
+*1:09 PM, step Win 1: The same street, before and after. Lawns are knee high, grass and moss sit in the cracks of the road and the sidewalk, bushes come up in the yards*
 
 ## Today's steps
 
@@ -50,6 +50,8 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 
 **Dec 31, 2026**
 
+- **1:47 PM** Merged the second round: roofs that sag, crooked poles and hanging wires, about every third window broken, and nine houses that are gone. All 1,771 tests pass. Where somebody lives in an old save, nothing breaks. Frame rate on the three streets measured in the first start: 67 to 79, no slower than before. A second start was slower everywhere, also where nothing changed, so that part is measured again
+- **1:09 PM** The first four of ten quick wins are in and tested (1,731 tests): **the green** (knee-high lawns, grass in every crack), **blackberries** up the walls, **notices** on poles and doors, and **the line of cars** out of town with suitcases along the road. Frame rate: Main Street 63 before and 70 now, the first houses 56 and 53, the west street 59 and 68, Deep Woods 61 and 61. The painted arrows are in too, but too small and too pale to count: they are being made bold
 - **12:06 PM** One number for the eighteen years is built (`game/src/world/age.ts`). It says how old every building is, keeps one or two houses in every street good enough to live in, and shares out what each one tells, so that not everything happens to the same house. The clean town is still there: `?age=0` in the copy we work on. 1,687 tests and the build are green. Frame rate before: Main Street 63, the first houses 56, the west street 59, Deep Woods 61
 - **11:11 AM** **Everything is together on the branch `day/dec-31`.** Two players can go to bed together and the night passes, seen in two windows. A kitchen knife skins and butchers. The campfire finds a level spot on a steep bank by itself. 13 of the 18 things found this morning are fixed and seen in the game. Four more are built and not seen yet, and the deer that floats is the chat's. All 1,609 tests, the types and the build pass, also with the older way of drawing and on Low. The trader has her rules (days, swaps, what she remembers) on `wip/lane-2`, and nothing of her is in the game
 - **10:57 AM** **What a new player trips over, first part:** the line at the bottom is two short lines now, the bed says what to do ("board up 2 broken windows"), the top line says "Dark in", a kitchen knife cuts a deer, you start with your face to the town, the campfire finds a level spot by itself. Built and tested, but not all seen in the game yet: two players going to sleep together. **The hand that picks things up** comes open, closes round the thing and brings it to you. The open field runs at 55 fps on the strong chip. All 1,609 tests, the types and the build pass

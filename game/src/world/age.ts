@@ -31,7 +31,7 @@ export const since = (age: number, from = 0, to = NOW) => Math.min(1, Math.max(0
  */
 export const FATES = ['kept', 'quiet', 'green', 'fallen', 'people'] as const;
 export type Fate = (typeof FATES)[number];
-export type Years = { age: number; fate: Fate };
+export type Years = { age: number; fate: Fate; /** The building is not there any more, or never was (`ruin.ts`). */ gone?: 'burned' | 'crushed' | 'unbuilt' };
 /** Down a street, one house after the other. */
 const ROUND: Fate[] = ['green', 'quiet', 'fallen', 'quiet', 'green', 'people', 'quiet', 'quiet'];
 /** So many houses in a street for each good one, and no more than this many. */
