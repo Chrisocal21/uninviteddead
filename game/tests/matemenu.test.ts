@@ -15,10 +15,10 @@ describe('the small menu for your companion', () => {
     const ids = all(mate({ broken: true })).map((p) => p.id); for (const id of [...STANCES.map((s) => `stay ${s}`), 'wait', ...MANNERS.map((s) => `fight ${s}`), ...TASK_IDS.map((t) => `near ${t}`), ...KINDS.map((k) => `get ${k}`), 'get any', 'packs', 'spare', 'page']) expect(ids, id).toContain(id);
     expect(new Set(ids).size).toBe(ids.length);
   });
-  it('takes a word or two each, with a drawing', () => { for (const page of [false, true]) for (const p of [...all(mate({ broken: true, patch: true, blades: ['hatchet', 'bat'] }), page), ...all(mate({ out: true }), page)]) { expect(p.label.length, p.label).toBeLessThanOrEqual(15); expect(p.label.split(' ').length, p.label).toBeLessThanOrEqual(3); expect(ICONS[p.icon], p.icon).toBeTruthy(); } });
+  it('takes a word or two each, with a drawing', () => { for (const page of [false, true]) for (const p of [...all(mate({ broken: true, patch: true, blades: ['hatchet', 'hunting'] }), page), ...all(mate({ out: true }), page)]) { expect(p.label.length, p.label).toBeLessThanOrEqual(15); expect(p.label.split(' ').length, p.label).toBeLessThanOrEqual(3); expect(ICONS[p.icon], p.icon).toBeTruthy(); } });
   it('shows which switch is on: one in each column', () => {
     const on = (m: Mate) => all(m, true).filter((p) => p.on).map((p) => p.id);
-    expect(on(mate())).toEqual(['stay easy', 'fight protective', 'talk some']); expect(on(mate({ order: 'wait', task: 'wood', manner: 'passive' }))).toEqual(['wait', 'fight passive', 'near wood', 'talk some']); expect(on(mate({ stance: 'back', blades: ['hatchet', 'bat'], weapon: 'bat' }))).toEqual(['stay back', 'fight protective', 'talk some', 'blade bat']);
+    expect(on(mate())).toEqual(['stay easy', 'fight protective', 'talk some']); expect(on(mate({ order: 'wait', task: 'wood', manner: 'passive' }))).toEqual(['wait', 'fight passive', 'near wood', 'talk some']); expect(on(mate({ stance: 'back', blades: ['hatchet', 'hunting'], weapon: 'hunting' }))).toEqual(['stay back', 'fight protective', 'talk some', 'blade hunting']);
     expect(get(mate(), 'get any')!.on).toBeUndefined();
   });
   it('says why not, in a few words, and lets you stop what they do', () => {
@@ -31,7 +31,7 @@ describe('the small menu for your companion', () => {
     expect(tips(mate({ next: { do: 'give', what: 'drinks' } }))).toEqual(['help drinks']); expect(tips(mate({ patch: true, next: { do: 'heal' } }))).toEqual(['patch']); expect(tips(mate({ next: { do: 'packs' } }))).toEqual(['packs']);
   });
   it('only calls them back while they are away', () => { const cols = columnsOf(mate({ out: true })); expect(cols.map((c) => c.id)).toEqual(['stay', 'fight']); expect(cols[0].picks.map((p) => p.id)).toEqual(['back', 'page']); });
-  it('has what you seldom change only on the page, and no way from the page to itself', () => { expect(columnsOf(mate({ blades: ['hatchet', 'bat'] }), true).map((c) => c.id)).toEqual(['stay', 'fight', 'near', 'get', 'talk', 'blade', 'hand']); expect(get(mate(), 'page', true)).toBeUndefined(); expect(get(mate(), 'talk some')).toBeUndefined(); });
+  it('has what you seldom change only on the page, and no way from the page to itself', () => { expect(columnsOf(mate({ blades: ['hatchet', 'hunting'] }), true).map((c) => c.id)).toEqual(['stay', 'fight', 'near', 'get', 'talk', 'blade', 'hand']); expect(get(mate(), 'page', true)).toBeUndefined(); expect(get(mate(), 'talk some')).toBeUndefined(); });
   it('goes round with the arrows, and to a column with its number', () => {
     const cols = columnsOf(mate({ order: 'wait', manner: 'aggressive' })); let p = first(cols); expect(at(cols, p)!.id).toBe('wait');
     expect(at(cols, step(cols, p, 'Down'))!.id).toBe('stay easy'); expect(at(cols, step(cols, { col: 0, row: 0 }, 'Up'))!.id).toBe('wait'); p = step(cols, p, 'Right'); expect(at(cols, p)!.id).toBe('fight aggressive'); expect(step(cols, { col: 0, row: 0 }, 'Left').col).toBe(4);
