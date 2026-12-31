@@ -28,7 +28,7 @@
 | Place | x | z | On the map today? |
 |---|---|---|---|
 | Old bridge (as a check: ours is there) | 140 | -47 | Yes |
-| Fire department | 120 | 131 | Yes, but **ours stands at -11, 71.** Leave it for today, it goes live as it is. Look at the photo for which building it really is, and tell Chris |
+| Fire department | 120 | 131 | Yes, but **ours stands at -11, 71.** Leave it for today, it goes live as it is. Look at the photo for which building it really is, and tell Chris. **Found (2:52 PM):** the small light roof at the very end of Main Street, on the corner by the old bridge, roof about x 108 to 118, z 111 to 122, with a dark roof right behind it to the south. The public building register calls it a government building, 68 square meters, and the one we made into the fire hall a plain family house |
 | Museum | 39 | 207 | Yes |
 | High school | -982 | 894 | **No, past the edge** |
 | Middle school | -863 | 959 | **No** |
