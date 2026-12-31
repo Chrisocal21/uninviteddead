@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 09:56",
+  "updated": "2026-12-31 10:30",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -15,8 +15,8 @@
       { "name": "14 more houses you can walk into", "state": "built" },
       { "name": "Shops that show what people grabbed first", "state": "built" },
       { "name": "Deer that lie the way they fall", "state": "built" },
-      { "name": "The fire station, with a generator on propane", "state": "now" },
-      { "name": "The sawed-off has to be found", "state": "next" },
+      { "name": "The fire station, with a generator on propane", "state": "built" },
+      { "name": "The sawed-off has to be found", "state": "built" },
       { "name": "Boards get weak", "state": "next" },
       { "name": "The first trader, if the day is long enough", "state": "next" }
     ] },
@@ -32,9 +32,9 @@
         { "name": "Your game is kept when you close it", "state": "built" },
         { "name": "14 more houses you can walk into", "state": "built" },
         { "name": "Shops that show what people grabbed first", "state": "built" },
-        { "name": "The fire station, with a fire axe and a generator on propane", "state": "now" },
+        { "name": "The fire station, with a fire axe and a generator on propane", "state": "built" },
         { "name": "Deer that lie the way they fall", "state": "built" },
-        { "name": "The sawed-off has to be found", "state": "next" },
+        { "name": "The sawed-off has to be found", "state": "built" },
         { "name": "Boards that get weak, and that you mend", "state": "next" },
         { "name": "A town where people held out for years, and what they left behind", "state": "next" },
         { "name": "The first trader, with a barge on the river", "state": "next" },
@@ -209,6 +209,7 @@
       { "name": "More things in every room", "state": "next" },
       { "name": "14 more houses you can walk into", "state": "done", "when": "2026-12-31" },
       { "name": "Shops have what they sold, and you see what people grabbed first", "state": "done", "when": "2026-12-31" },
+      { "name": "The fire station: an axe behind glass, and a generator on propane", "state": "built", "when": "2026-12-31" },
       { "name": "The first trader", "state": "next" },
       { "name": "More traders, and a few people who live here", "state": "later" }
     ] },
