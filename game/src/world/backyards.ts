@@ -26,7 +26,7 @@ const spots = (c: Pt[]): Pt[] => [...c, ...c.map((p, i) => ({ x: (p.x + c[(i + 1
 export function yardsOf(o: Round): InYard[] {
   const out: InYard[] = []; if (town.age <= 0) return out;
   o.plots.forEach((q, i) => {
-    const { fate } = o.years[i], X = q.p[0].x, Z = q.p[0].z, lot = (about: string) => luck(X, Z, about); if (fate === 'kept' || o.not.has(i) || (q.kind !== 'house' && q.kind !== 'other') || lot('yard') > (fate === 'people' ? PEOPLE : OTHERS)) return;
+    const { fate } = o.years[i], X = q.p[0].x, Z = q.p[0].z, lot = (about: string) => luck(X, Z, about); if (fate === 'kept' || o.years[i].gone || o.not.has(i) || (q.kind !== 'house' && q.kind !== 'other') || lot('yard') > (fate === 'people' ? PEOPLE : OTHERS)) return;
     const near = o.plots.filter((v) => Math.abs(v.p[0].x - X) < 70 && Math.abs(v.p[0].z - Z) < 70), n = q.sides.length, many = fate === 'people' ? 2 + Number(lot('yard more') < 0.5) : 1, here = out.filter((v) => Math.hypot(v.x - X, v.z - Z) < 55).map((v) => v.kind);
     const order = KINDS.filter((k) => k !== 'grill' || !o.grills.has(i)).map((k) => [lot(`yard ${k}`) + here.filter((v) => v === k).length * 0.6 - (k === 'line' ? 0.12 : k === 'bike' ? 0.1 : 0), k] as const).sort((a, b) => a[0] - b[0]).map(([, k]) => k); let got = 0;
     for (const kind of order) {

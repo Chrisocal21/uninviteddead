@@ -9,6 +9,7 @@ import { walls } from '../src/world/solid';
 
 const ROADS = AREA.layout.roads!, INTO = [...KIT, ...OPEN.map((o) => o.plot)], YEARS = AREA.years, GONE = YEARS.flatMap((y, i) => (y.gone ? [{ i, q: PLOTS[i], how: y.gone }] : [])), into = (i: number) => INTO.includes(i), flat = () => 0;
 describe('what is gone', () => {
+  it('have nothing left standing in their yards', () => { for (const d of AREA.clutter.left ?? []) if ('plot' in d) expect(AREA.years[d.plot].gone).toBeUndefined(); });
   it('is nothing in the clean town', () => { expect(goneOf(PLOTS, ROADS, yearsOf(PLOTS, ROADS, new Set(INTO), 0), new Set(INTO), CLUTTER.items).size).toBe(0); });
   it('is some houses: burned, crushed, and one that was never finished', () => { expect(GONE.length).toBeGreaterThan(3); expect(GONE.length).toBeLessThan(14); for (const how of ['burned', 'crushed'] as const) expect(GONE.filter((g) => g.how === how).length).toBeGreaterThan(0); expect(GONE.filter((g) => g.how === 'unbuilt').length).toBe(1); });
   it('is never one you can go into, a shop, or a good house, and at most one in a street', () => {
