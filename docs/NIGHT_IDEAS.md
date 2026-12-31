@@ -121,6 +121,7 @@ The pattern Chris likes, in his words: "Oh, I have to go do this to get that to 
 ## The radio
 
 - Yes: a ham radio that needs the generator. Late at night you hear broken voices.
+- Yes (Dec 31, 9:21 AM): a CB or a ham radio that works catches scraps: a farmer who trades eggs, a warning that repeats, somebody asking for help. Some lead to real places, some go silent for good.
 
 ## The map
 
@@ -171,10 +172,42 @@ How it fits together, suggested by Claude:
 
 **Today, checked in the code:** what you have searched stays empty for good, so there is no reason to go back. There is no ladder and no gun cabinet yet. The crowbar is there.
 
+## A town where people held out for years (Dec 31, 9:18 AM)
+
+- **Chris:** "It's not just a deserted town; it's a literal like apocalyptic town that is left." Houses people lived in, and "they fixed it up to be the apocalypse style houses".
+- Yes: they were made strong years ago. Boards on the windows, rain barrels, a fence out of what was there. And their notes about what happened to them.
+- Yes: what was left behind in every house. A child's drawing, a shopping list, a letter on the fridge: "Gone to the school, come find us." Some lead you to a new place, some only break your heart. Real letters go through the private notes first.
+- Suggested by Claude: **do it early.** It changes how Concrete looks from the first minute, and it is what people see in a demo. The parts are there: boards, fences, barrels, planters. Four or five houses are enough to begin with, each with one idea of its own: the one with the roof garden, the one that was broken into, the one somebody left in order.
+- It is more than the ready-made places in [PEOPLE_AND_PLACES.md](PEOPLE_AND_PLACES.md): those you take over, these tell you something. One house can be both.
+
+## Hurt for a few days (Dec 31, 9:22 AM)
+
+- Yes: a sprained ankle from jumping off a porch, and you limp for a few days. A cut hand, and chopping is slow until it heals. A splint or a bandage helps. So you think before you jump.
+- Suggested by Claude: you see it in how you walk and hear it in your breath, and it always gets better by itself. Without that it is only annoying.
+
+## The truck grows with you (Dec 31, 9:25 AM)
+
+- Yes: you fix it up over time with parts out of other cars. A battery from one, a radiator from another. A roof rack, a winch, better tires, and a camper shell over the bed so you can sleep in it.
+- The rack, the bumper and the swap of parts are in already ([TRUCK_PARTS.md](TRUCK_PARTS.md)). New are the winch that works (for the snow), the tires and the camper shell.
+
+## Two players, two jobs (Dec 31, 9:25 AM)
+
+- Yes: one stays home, cooks, chops and keeps watch, the other one goes out. You talk over walkie-talkies. They run on batteries and only reach so far.
+- To settle: real voices in the game are a piece of work of their own. Short messages you pick, with a crackle, would do most of it.
+
+## Places that remember (Dec 31, 9:24 AM)
+
+- Yes: your heroes say a short line at certain places in Concrete, once and never again. The lines are story, so they are in the private notes and not in here.
+
+## Your home gets better (Dec 31, 9:23 AM, not settled: he went on to the next one)
+
+- Idea: cold and dusty on day one. You patch the roof, stop the drafts, light the stove, hang pictures. It gets warmer and drier, and you sleep better and heal faster there.
+
 ## Photography
 
 - **Chris:** photos with your phone, and later a film camera you may find, with film spread around the world. The photos can hang in the home you are staying in.
 - Yes: film is rare, you develop it in a darkroom, and a photo can go on the map
+- Yes (Dec 31, 9:26 AM): only so many shots on a roll. A picture of a deer trail, a locked door or a trader's face goes on a wall at home, and that wall is your clue board. The prints are faded and grainy.
 - Already there: the phone takes photos and keeps them. A frame for the wall is in [IDEAS.md](IDEAS.md).
 
 ## A dog

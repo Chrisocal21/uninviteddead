@@ -82,7 +82,7 @@ Then the shortcut for your own checks: a few named starts, so a test run opens r
 | Where you get hit from | Nothing shows it today. A short red mark on that side. |
 | Stuck in a wall | A button in the pause menu that puts you on the nearest free ground |
 
-**8. The first trader.** Last on purpose. If the day runs out, this is what waits.
+**8. The first trader.** Last on purpose. If the day runs out, this is what waits. **Chris, 9:27 AM: she is a grumpy old woman with a barge on the Skagit,** at the landing every few days and not in between ([BEST_SURVIVOR_GAME.md](BEST_SURVIVOR_GAME.md), "Our trader"). Build what she does first (the days, the swaps, what she remembers), with a stand-in for her and the barge.
 
 ## Next, not today
 

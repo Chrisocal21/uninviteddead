@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 09:53",
+  "updated": "2026-12-31 09:56",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -11,10 +11,11 @@
     ] },
     { "day": "2026-12-31", "name": "Thursday", "about": "Find what is in the way, and fix the worst first.", "items": [
       { "name": "Look for problems, by playing the first day like somebody new", "state": "done" },
-      { "name": "Your game is kept when you close it", "state": "now" },
-      { "name": "14 more houses you can walk into", "state": "now" },
-      { "name": "Shops that show what people grabbed first", "state": "now" },
-      { "name": "Deer that lie the way they fall", "state": "now" },
+      { "name": "Your game is kept when you close it", "state": "built" },
+      { "name": "14 more houses you can walk into", "state": "built" },
+      { "name": "Shops that show what people grabbed first", "state": "built" },
+      { "name": "Deer that lie the way they fall", "state": "built" },
+      { "name": "The fire station, with a generator on propane", "state": "now" },
       { "name": "The sawed-off has to be found", "state": "next" },
       { "name": "Boards get weak", "state": "next" },
       { "name": "The first trader, if the day is long enough", "state": "next" }
@@ -28,14 +29,15 @@
   "years": [
     { "year": 2027, "picture": "home-at-night", "name": "Your first winter", "goal": "Live through a whole winter in Concrete.", "steps": [
       { "name": "Ready for other people", "why": "What somebody new stumbles over shows what to fix first.", "items": [
-        { "name": "Your game is kept when you close it", "state": "now" },
-        { "name": "14 more houses you can walk into", "state": "now" },
-        { "name": "Shops that show what people grabbed first", "state": "now" },
+        { "name": "Your game is kept when you close it", "state": "built" },
+        { "name": "14 more houses you can walk into", "state": "built" },
+        { "name": "Shops that show what people grabbed first", "state": "built" },
         { "name": "The fire station, with a fire axe and a generator on propane", "state": "now" },
-        { "name": "Deer that lie the way they fall", "state": "now" },
+        { "name": "Deer that lie the way they fall", "state": "built" },
         { "name": "The sawed-off has to be found", "state": "next" },
         { "name": "Boards that get weak, and that you mend", "state": "next" },
-        { "name": "The first trader", "state": "next" },
+        { "name": "A town where people held out for years, and what they left behind", "state": "next" },
+        { "name": "The first trader, with a barge on the river", "state": "next" },
         { "name": "Sounds, rain and light, picked inside the game", "state": "now" },
         { "name": "People who have never seen it play the first day", "state": "next" },
         { "name": "A free demo: Concrete, the first five days", "state": "next" }
@@ -51,17 +53,20 @@
       { "name": "Getting ready", "why": "Snow is only fair when you could have prepared for it.", "items": [
         { "name": "A woodpile, racks and bins that you see fill up", "state": "later" },
         { "name": "A root cellar, food in jars, and mice that want it", "state": "later" },
+        { "name": "Fall food: pumpkins, chanterelles, hazelnuts, apples and the salmon run", "state": "later" },
         { "name": "A garden that follows the year", "state": "later" },
         { "name": "Snares, a fish trap and a chicken coop", "state": "later" },
         { "name": "Food that is good for you or not, and a field guide that tells you", "state": "later" },
         { "name": "Marks on doors, and locked rooms with the key somewhere in the building", "state": "later" },
         { "name": "Reasons to go back: a key that fits a door you remember", "state": "later" },
+        { "name": "A sprained ankle or a cut hand that slows you for days", "state": "later" },
         { "name": "A box that fills you up before a trip", "state": "later" },
         { "name": "A stray dog that warns you", "state": "later" }
       ] },
       { "name": "Snow", "why": "From the first flakes to the spring.", "items": [
         { "name": "Snow that slows you down and buries the truck", "state": "later" },
         { "name": "A shovel, chains and snowshoes, and one tow truck somewhere out there", "state": "later" },
+        { "name": "The dead go stiff in the cold", "state": "later" },
         { "name": "Tracks in snow, mud and dirt", "state": "later" },
         { "name": "Smoke and noise that give you away", "state": "later" },
         { "name": "Bears and cougars, and boxes that keep your food from them", "state": "later" }
@@ -83,14 +88,16 @@
       { "name": "The next towns", "why": "First Rockport, then one you have to fight for.", "items": [
         { "name": "Rockport, finished", "state": "later" },
         { "name": "A hard town that you take over", "state": "later" },
-        { "name": "Camps and houses that somebody already made safe", "state": "later" },
+        { "name": "Camps that somebody already made safe", "state": "later" },
+        { "name": "A truck that grows: a winch, better tires, a camper shell", "state": "later" },
         { "name": "One or two more cars you can drive", "state": "later" }
       ] },
       { "name": "Other people", "why": "A town is worth the drive when something happens there.", "items": [
         { "name": "Traders in the towns, and no money: you trade what you make", "state": "later" },
         { "name": "A few people who live there", "state": "later" },
         { "name": "World events, whether you go there or not", "state": "later" },
-        { "name": "Voices on a ham radio at night", "state": "later" },
+        { "name": "Voices on the radio, and some of them lead somewhere", "state": "later" },
+        { "name": "Split up, and talk over walkie-talkies", "state": "later" },
         { "name": "Up to four players", "state": "later" }
       ] }
     ] },
@@ -108,7 +115,7 @@
       { "name": "A home for years", "why": "The late game, for people who stay.", "items": [
         { "name": "Build your own base, piece by piece", "state": "later" },
         { "name": "A second and a third year in it", "state": "later" },
-        { "name": "A film camera, a darkroom, and photos on the wall", "state": "later" }
+        { "name": "A film camera, a darkroom, and a wall of clues", "state": "later" }
       ] },
       { "name": "Finished", "why": "The last stretch.", "items": [
         { "name": "The story, from beginning to end", "state": "later" },

@@ -74,6 +74,10 @@
 - Yes: fishing gear wears. Old line is brittle, hooks get lost. You mend nets and carve hooks out of bone.
 - Yes: a few chickens went wild and made it. Catch some, build a coop, and there are eggs. Foxes, coyotes and raccoons come at night.
 - Yes: a hide from every deer. Scraped, dried and tanned it becomes gloves, boot repairs, slings and straps.
+- **Chris (Dec 31, 9:28 AM): pumpkins,** because it is that time of year. They grow wild where the gardens were. No decorations and no holidays: "it's been 18 years after anyone's been there."
+- Yes: what the fall gives you. Chanterelles after the rain, hazelnuts, apples in the old orchards, and the salmon run in the Skagit.
+  - Checked: the state let people fish for coho in the Skagit until December 31 in [2020](https://wdfw.wa.gov/fishing/regulations/emergency-rules/coho-season-extended-skagit-river-2020-10) and [2024](https://wdfw.wa.gov/fishing/regulations/emergency-rules/skagit-river-coho-season-extended-through-dec-31-temporary-closure-scheduled-between-gilligan-creek-2024-10). So a start on October 25 is in the middle of it.
+  - Careful with blackberries, said yes to as well: as far as Claude knows they are over by October. The canes are everywhere, the berries come in August. They belong to the second summer.
 - Yes: black bears and cougars, and they are bold by now. A bear comes for food you leave out, a cougar follows you at dusk. Hang your food in a tree, or use a bear canister or a bear box ([NIGHT_IDEAS.md](NIGHT_IDEAS.md)). They are at ranger stations and campgrounds, and a rough one can be made.
 
 ## What gives you away
@@ -93,6 +97,7 @@
   - It sniffs out the mice in your stores
   - It curls up by the fire when all is calm
 - Yes: tools go dull and rust, fast in this damp. A whetstone and oil, and a dry place to hang them. Without that every chop takes twice as long.
+- Yes (Dec 31, 9:23 AM, "that's actually perfect"): **the cold gets into the dead as well.** In deep frost they are stiff and slow, nearly frozen in place. In the heat they are quicker, and the smell carries. So winter is the best time to go into a town, and the worst time to be out there.
 - Yes: **the dead age.** Most are dried out by now, slow and brittle, and bad only in numbers. Now and then there is a fresh one, fast and strong, and it tells you that somebody was alive here not long ago.
 
 ## Parked
