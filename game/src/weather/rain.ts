@@ -2,7 +2,7 @@
 
 /** How a rain looks. `rain`: 0 to 1. `many`: how many drops against the usual. `long`: how long a drop is drawn (s of its fall). `fine`: how thick the drops are (m), from and to. `wind`: how hard it drives (m/s in a full breeze). `bright`: how light a drop is against the light of the sky, and `strong` how much of what is behind it you still see (1: nothing). */
 export type Look = { rain: number; many: number; long: number; fine: [number, number]; wind: number; bright: number; strong: number };
-/** The library works out every drop on the processor, so it only has the ones close by and those that splash: about this many times what it would have by itself. The rest is `shower.ts`, on the graphics chip. */
+/** The library works out every drop on the processor, so it only has those that splash close to you: about this many times what it would have by itself. The rain you see is `shower.ts`, on the graphics chip. */
 export const MORE = { low: 1.6, medium: 0.7, high: 0.4 } as const;
 
 const ease = (v: number, to: number, dt: number, secs: number) => v + (to - v) * (1 - Math.exp(-dt / secs));

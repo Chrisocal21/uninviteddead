@@ -7,6 +7,7 @@ import { GROUPS, ROWS, rowOf, waysOf } from '../src/tryout/rows';
 import { Cover } from '../src/weather/cover';
 import { Keeper, LEAST, LOW, Rain } from '../src/weather/rain';
 import { CELL, CELLS, OPEN, Roofs, ROWS as AT_ONCE, WIDE } from '../src/weather/roofs';
+import { SHORT } from '../src/weather/shower';
 
 describe('what there is to try', () => {
   it('gives every row what is there now, a way to have nothing, and at most four choices', () => {
@@ -103,5 +104,6 @@ describe('the map of the roofs for the drops', () => {
 describe('the looks of the rain', () => {
   const looks = rowOf('rainLook').choices.map((c) => c.look!);
   it('has short drops: none falls further than a hand and a half while it is drawn', () => { for (const l of looks) expect(9.65 * l.long * 1.35).toBeLessThan(0.3); });
+  it('never draws a drop as a long streak, however close: at most a fourteenth of the picture', () => { expect(Math.atan(SHORT) / ((70 * Math.PI) / 180)).toBeLessThan(1 / 14); });
   it('has a drizzle that is finer than a downpour', () => { const [drizzle, steady, pour] = looks; expect(drizzle.fine[1]).toBeLessThan(steady.fine[1]); expect(steady.fine[1]).toBeLessThan(pour.fine[1]); expect(drizzle.fine[1]).toBeLessThan(pour.fine[0]); });
 });
