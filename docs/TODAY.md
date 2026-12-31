@@ -4,7 +4,7 @@
 
 **From 11:45 AM on: Chris is home and the laptop runs again.** Everything from this morning is merged, tested (1,670 tests, build) and looked at in the game once: it is on `day/dec-31`, together with the chat's rain (switched off), the deer you carry and the crafting table. **Start with the next section.** What stands under "The rules for today" still counts, except the clock times: those were for this morning.
 
-**When Chris says go again: first "Make the usage last" in [RULES.md](RULES.md).** Two lanes: one on the bigger ground and the school, one on the buildings (church, then silos).
+**When Chris says go again: first "Make the usage last" in [RULES.md](RULES.md).** Setting: **High**, ask him if he changed it before you start. Two lanes: one on the bigger ground and the school, one on the buildings (church, then silos).
 
 ## STOP CLEANLY (Chris, 3:13 PM)
 
