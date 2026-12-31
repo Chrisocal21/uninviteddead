@@ -6,10 +6,10 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 31, 2026, 10:29 AM
+**Last update:** Dec 31, 2026, 10:33 AM
 
 - **Step:** 4 to 8, in three lanes
-- **Doing:** Lane 1: the fire axe behind glass, and looking at the sawed-off in the game. Lane 2: boards that get weak. Lane 3: the words on the screen
+- **Doing:** Lane 1: looking at the fire axe behind glass and the sawed-off in the game. Lane 2: the first trader. Lane 3: the list in FOUND.md
 - **Next:** Merging what is finished, piece by piece
 - **The live game:** Nothing goes live today before he says yes
 - **Stuck or broken:** Nothing
@@ -19,6 +19,10 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 All of them, with captions: [docs/pictures](pictures/README.md).
 
+![The same window. On the left the boards are two weeks old, on the right a plank and three nails later](pictures/2026-12-31/1033-boards-get-weak.jpg)
+
+*10:33 AM, step 6: The same window. On the left the boards are two weeks old, on the right a plank and three nails later*
+
 ![The food is gone and a cart lies on its side. Nobody thought of the fishing line and the seeds](pictures/2026-12-31/0938-shops-show-the-panic.jpg)
 
 *9:38 AM, step step 4: The food is gone and a cart lies on its side. Nobody thought of the fishing line and the seeds*
@@ -26,10 +30,6 @@ All of them, with captions: [docs/pictures](pictures/README.md).
 ![Two of them from the street, a kitchen and a living room. Fourteen new ones, all over town](pictures/2026-12-31/0925-14-more-houses.jpg)
 
 *9:25 AM, step step 4: Two of them from the street, a kitchen and a living room. Fourteen new ones, all over town*
-
-![Closed the page in the middle of the game, came back: same place, same hour, same rounds. The menu says when it last saved.](pictures/2026-12-31/0909-game-saves-itself.jpg)
-
-*9:09 AM, step Step 3: your game is kept: Closed the page in the middle of the game, came back: same place, same hour, same rounds. The menu says when it last saved.*
 
 ## Today's steps
 
@@ -40,7 +40,7 @@ All of them, with captions: [docs/pictures](pictures/README.md).
 | 3 | Your game is kept when you close it | done, on the branch |
 | 4 | Concrete stops feeling empty | now |
 | 5 | The sawed-off is found, not given | waiting |
-| 6 | Boards get weak | waiting |
+| 6 | Boards get weak | done, on the branch |
 | 7 | Polish, worst first | waiting |
 | 8 | The first trader | waiting |
 
@@ -50,6 +50,7 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 
 **Dec 31, 2026**
 
+- **10:33 AM** **Boards get weak.** The boards on your doors and windows turn gray after three days, are weak after a week and barely hold after two. One plank and three nails make all of them good again, and the hint says when it is time. An old save loads, and its boards count as new. The second player sees the same boards. All 1,564 tests, the types and the build pass
 - **10:29 AM** **From here on three lanes at once**, each in a copy of its own, one game open at a time. Lane 1: the fire station and the sawed-off. Lane 2: boards get weak, then the trader. Lane 3: the list in FOUND.md and the polish. Whatever is finished is merged here one by one, with every test, the types and the build after each. The fire station stands: a hall, a kitchen, a meeting room, a generator that runs on propane, and tanks on backyard grills
 - **9:17 AM** The game now saves itself: every two minutes, when you close the page, and when you quit. You come back where you stood, on the same floor, in the truck if you sat in it. Not in the middle of a horde: then you go on from sunset. Dying still takes you to your bed. One save takes 2 thousandths of a second. An old save from last night loads. In a room for two nothing is saved, as before, and your own game stays as you left it
 - **8:58 AM** Played the first day from the start, alone and with two windows. 18 things written down in FOUND.md, worst first, with pictures. The worst: with two players you cannot sleep, and a deer you carry floats through you. Three named starts for testing (first evening, just before the horde, a base in week three), only in the copy we work on
