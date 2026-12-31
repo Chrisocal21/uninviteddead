@@ -220,7 +220,7 @@ const RAISE = 0.22, EARLY = 0.3, LEAN = 0.42;
 /** How much narrower the view is with the gun at your eye (degrees), and how near a wall has to be for you to lower it (m). */
 const ZOOM = 16, CLOSE = 1.05;
 /** The driver's eyes, and with your head down at the wires; how long getting in and out takes (s); a knock harder than this hurts (m/s). */
-const SEAT = new Vector3(0.415, 1.47, 0.08), BENT = new Vector3(0.415, 1.03, 0.17), WIRED = new Vector3(0.415, 0.915, 0.6), HIPS = new Vector3(0.42, 0.845, -0.03), EASE = 0.75, HARD = 8;
+const SEAT = new Vector3(0.415, 1.47, 0.08), BENT = new Vector3(0.415, 0.965, 0.17), WIRED = new Vector3(0.415, 0.85, 0.6), HIPS = new Vector3(0.42, 0.845, -0.03), /** At the wheel you look a touch down the road, so your hands are in the picture (radians). */ DOWN = 0.075, EASE = 0.75, HARD = 8;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $<HTMLCanvasElement>('view'), cover = $('cover'), say = $('say'), place = $('place'), dot = $('dot'), work_ = $('work'), hurt = $('hurt'), walk = $<HTMLButtonElement>('walk'), graphics = $<HTMLSelectElement>('graphics');
 const ask = new URLSearchParams(location.search), tuner = await createTuner(ask.get('tier'), ask.has('gl')), { tier } = tuner;
@@ -1061,7 +1061,7 @@ async function main() {
       camera.position.set(eye.x, eye.y, eye.z); camera.lookAt(aim.x, aim.y, aim.z); turned.yaw = outside.yaw; return;
     }
     camera.position.copy(SEAT).lerp(BENT, bent).applyMatrix4(object.matrixWorld);
-    camera.quaternion.copy(object.quaternion).multiply(faced.setFromEuler(aimed.set(turned.pitch * (1 - bent) - 0.2 * bent + feel.pitch, Math.PI + (on('behind') ? Math.PI : turned.yaw * (1 - bent)) + feel.yaw, feel.roll)));
+    camera.quaternion.copy(object.quaternion).multiply(faced.setFromEuler(aimed.set((turned.pitch - DOWN) * (1 - bent) - 0.2 * bent + feel.pitch, Math.PI + (on('behind') ? Math.PI : turned.yaw * (1 - bent)) + feel.yaw, feel.roll)));
   };
   /** The time since the last look, and how much of the way between two spots is clear of walls. Trunks are too thin to matter. */
   let swayed = 0, back_ = false; const bare = { get solids() { return world.solids; }, heightAt: () => -Infinity, trunksNear: () => [] };

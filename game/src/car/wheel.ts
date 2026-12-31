@@ -1,7 +1,7 @@
 /** The steering wheel and the hands on it. Chris (Dec 30, 2026): it sat far too high, and nobody held it. Pure rules, no drawing (`driverHands.ts` and `player/figure.ts` draw it). */
 
-/** Where its middle is in the car's own metres (left, up, ahead), how far it leans back (radians), and its rim: how big round, and how thick (m). It was 10 cm higher, right in the way of the road. */
-export const WHEEL = { x: 0.415, y: 1.158, z: 0.425, lean: 0.42, r: 0.172, thick: 0.0125 };
+/** Where its middle is in the car's own metres (left, up, ahead), how far it leans back (radians), and its rim: how big round, and how thick (m). It was 8 cm higher, right in the way of the road. */
+export const WHEEL = { x: 0.415, y: 1.183, z: 0.425, lean: 0.42, r: 0.172, thick: 0.0125 };
 /** Its spokes: one down and two out to the sides, so nothing stands before the dials. The one that stood up in the middle of the view is the one that points down now. */
 export const SPOKES = [-0.12, Math.PI + 0.12, -Math.PI / 2];
 /** How far it goes round for how far the front wheels turn: all the way over it is a good quarter turn, so both hands can stay on. */
