@@ -16,14 +16,14 @@ import { HEADS, TAILS } from './lights';
 
 type V = [number, number, number];
 type Finish = [color: number, rough: number, metal: number];
-type Piece = 'body' | 'hood' | 'left' | 'right' | 'tailgate' | 'steering' | 'wheel';
+type Piece = 'body' | 'hood' | 'left' | 'right' | 'tailgate' | 'steering' | 'needle' | 'wheel';
 const PAINT: Finish = [0x243e55, 0.28, 0.5], CHROME: Finish = [0xe1e5e9, 0.17, 0.95], BRUSHED: Finish = [0x9da5ae, 0.36, 0.85], TRIM: Finish = [0x68737e, 0.43, 0.7], STEEL: Finish = [0x4d535a, 0.5, 0.75], BLACK: Finish = [0x11161b, 0.78, 0],
   RUBBER: Finish = [0x202124, 0.9, 0], TAN: Finish = [0xa98454, 0.83, 0], PIPING: Finish = [0x735335, 0.9, 0], CARPET: Finish = [0x3e372b, 1, 0], ENGINE: Finish = [0x2d4656, 0.62, 0.45], RED: Finish = [0xa9080b, 0.24, 0.1], AMBER: Finish = [0xdc7416, 0.25, 0], LAMP: Finish = [0xd3dde2, 0.14, 0.25];
 /** The bed is this much longer than the car it began as, and the middle moves back by half of it. The source's own middle is this high off the ground. */
 const LONGER = 0.4, SHIFT = LONGER / 2, UP = 0.666, REAR = -2.44 - LONGER, AXLES = [-1.5, 1.6], DOOR0 = -0.58, DOOR1 = 0.73, SILL = -0.21;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t, steps = (n: number) => Array.from({ length: n + 1 }, (_, i) => i / n);
 
-export type CarModel = { object: Group; /** Front left, front right, back left, back right. */ wheels: Object3D[]; /** Turn it about its own z. */ steering: Object3D; /** 0 shut, 1 open. */ hood(k: number): void; door(side: 1 | -1, k: number): void; tailgate(k: number): void; /** How bright the lamps look, front and back. 0 is out. */ glow(head: number, tail: number): void; /** The painted metal, for what is bolted on, and the hood itself, for what goes up with it. */ metal: Material; lid: Object3D; triangles: number };
+export type CarModel = { object: Group; /** Front left, front right, back left, back right. */ wheels: Object3D[]; /** Turn it about its own z. */ steering: Object3D; /** On the dials, from the driver's left. Turn them about their own z. */ needles: Object3D[]; /** 0 shut, 1 open. */ hood(k: number): void; door(side: 1 | -1, k: number): void; tailgate(k: number): void; /** How bright the lamps look, front and back. 0 is out. */ glow(head: number, tail: number): void; /** The painted metal, for what is bolted on, and the hood itself, for what goes up with it. */ metal: Material; lid: Object3D; triangles: number };
 
 export function createCarModel(): CarModel {
   const solid = {} as Record<Piece, BufferGeometry[]>, glass = {} as Record<Piece, BufferGeometry[]>;
@@ -182,8 +182,8 @@ export function createCarModel(): CarModel {
   for (const x of [0.2, 0.4, 0.6]) {
     disc(BLACK, 0.052, 0.006, [x, 0.423, 0.498], false, 16); torus(CHROME, 0.054, 0.004, [x, 0.423, 0.49], false, 3, 16);
     for (let i = 0; i < 9; i++) { const a = -0.65 + i * 0.48; const c = Math.cos(a), n = Math.sin(a), p = (r: number, w: number): V => [x + c * r - n * w, 0.423 + n * r + c * w, 0.493]; patch(CHROME, [p(0.037, -0.0015), p(0.045, -0.0015), p(0.045, 0.0015), p(0.037, 0.0015)], [0, 0, -1]); }
-    box(AMBER, [0.036, 0.003, 0.002], [x - 0.0125, 0.436, 0.4925], 0, -0.805);
   }
+  during('needle', () => box(AMBER, [0.042, 0.003, 0.002], [0.015, 0, 0]));
   box(BLACK, [0.2, 0.065, 0.012], [-0.12, 0.405, 0.515]); for (const x of [-0.255, 0.015]) disc(CHROME, 0.014, 0.012, [x, 0.403, 0.504], false, 8);
   box(PIPING, [0.42, 0.095, 0.012], [-0.52, 0.412, 0.515]); box(CHROME, [0.07, 0.008, 0.01], [-0.52, 0.445, 0.505]);
   rod(BLACK, [0.415, 0.28, 0.53], [0.415, 0.594, 0.259], 0.025, 8); rod(CHROME, [0.455, 0.495, 0.37], [0.565, 0.46, 0.34], 0.006);
@@ -249,14 +249,15 @@ export function createCarModel(): CarModel {
     for (const [list, m] of [[solid[p], p === 'hood' || p === 'left' || p === 'right' ? both : plain], [glass[p], clear]] as [BufferGeometry[] | undefined, Material][]) {
       if (!list) continue;
       const joined = mergeGeometries(list).translate(shape.x, shape.y, shape.z), mesh = new Mesh(joined, m);
-      list.forEach((x) => x.dispose()); mesh.castShadow = (m === plain || m === both) && p !== 'wheel' && p !== 'steering'; mesh.receiveShadow = m !== clear;
-      triangles += (joined.index!.count / 3) * (p === 'wheel' ? 4 : 1); g.add(mesh);
+      list.forEach((x) => x.dispose()); mesh.castShadow = (m === plain || m === both) && p !== 'wheel' && p !== 'steering' && p !== 'needle'; mesh.receiveShadow = m !== clear;
+      triangles += (joined.index!.count / 3) * (p === 'wheel' ? 4 : p === 'needle' ? 3 : 1); g.add(mesh);
     }
     return g;
   };
   const object = new Group(), lid = holder('hood', [0, 0.43 + UP, 0.85 + SHIFT]), left = holder('left', [0.93, 0, DOOR1 + SHIFT]), right = holder('right', [-0.93, 0, DOOR1 + SHIFT]), gate = holder('tailgate', [0, -0.2525 + UP, REAR - 0.011 + SHIFT]);
   const steering = holder('steering', [0, 0, 0], true), column = new Group();
   column.position.set(0.415, 0.594 + UP, 0.259 + SHIFT); column.rotation.x = 0.45; column.add(steering);
+  const pointer = holder('needle', [0, 0, 0], true), needles = [0.6, 0.4, 0.2].map((x) => { const n = pointer.clone(); n.position.set(x, 0.423 + UP, 0.4925 + SHIFT); object.add(n); return n; });
   const tire = holder('wheel', [0, 0, 0], true), wheels = [[1, SIZE.frontAxle], [-1, SIZE.frontAxle], [1, SIZE.rearAxle], [-1, SIZE.rearAxle]].map(([s, z]) => {
     const hub = new Group(), turn = new Group(); // the hub steers, and what is in it rolls
     for (const c of tire.children) { const m = (c as Mesh).clone(); if (s < 0) m.rotation.y = Math.PI; turn.add(m); }
@@ -280,7 +281,7 @@ export function createCarModel(): CarModel {
   const tails = shine('#ff0300', 'tail lights', TAILS.x.map((x) => new BoxGeometry(0.114, 0.231, 0.02).translate(x, TAILS.y, TAILS.z)));
   object.name = 'El Cajon'; object.add(holder('body'), lid, left, right, gate, column);
   return {
-    object, wheels, steering, triangles, metal: plain, lid,
+    object, wheels, steering, needles, triangles, metal: plain, lid,
     hood(k) { lid.rotation.x = -1.15 * k; }, door(s, k) { (s > 0 ? left : right).rotation.y = -s * 1.15 * k; }, tailgate(k) { gate.rotation.x = (-Math.PI / 2) * k; },
     glow(head, tail) { heads.value = head; tails.value = tail; },
   };

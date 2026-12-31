@@ -926,7 +926,7 @@ async function main() {
     }
     if (fast > 4) for (const a of herds.animals) if (a.state !== 'dead' && Math.hypot(a.x - car.x, a.z - car.z) < 4 && inWay(car, a.x, a.z, 0.3)) { herds.strike(a, 999, car); drive.slow(a.kind === 'bear' ? 0.5 : a.kind === 'rabbit' ? 0 : 0.18); carSounds.thud(a.kind === 'rabbit' ? 2 : 7); }
     if (r.engine && (r.fright -= dt) <= 0) { r.fright = 1; herds.scare(car, 45); }
-    truckViews[trucks.indexOf(t)].view.drive(drive);
+    truckViews[trucks.indexOf(t)].view.drive(drive, r.engine);
     { const { hour } = land.clock, day = Math.min(1, Math.max(0, Math.min(hour - 5, 21 - hour) / 2)); dust.drive(dt, drive, 0.1 + 0.9 * day, deckAt(car.x, car.z, drive.y) === -Infinity ? valley.waterDepthAt(car.x, car.z) : 0); }
     carSounds.run({ rpm: r.engine ? drive.rpm : 0, gas: Math.abs(go), speed: drive.speed, slip: drive.slip, loose: drive.under.loose, wade: valley.waterDepthAt(car.x, car.z) * Number(deckAt(car.x, car.z, drive.y) === -Infinity) });
     // you go where it goes
