@@ -6,7 +6,7 @@ import { BufferGeometry, Mesh } from 'three/webgpu';
 import { FALLS, LYING, REGROWS, SHOWS, chops, felled, grownTo, grows, logsIn, over, stumpKey, treeKey, trunksOf, under, woodIn } from '../src/camp/felling';
 import { createFelling, type Down } from '../src/camp/fellingView';
 import { DEEP, FAR, Line, NEAR, PULL, WAIT, castAt, tired } from '../src/life/fishing';
-import { CHAPTERS, GOALS, GOAL_IDS, TO_DO, doneOf, extraPlaces, forHordes, nextGoal, type GoalId } from '../src/life/goals';
+import { CHAPTERS, GOALS, TO_DO, doneOf, extraPlaces, forHordes, nextGoal, type GoalId } from '../src/life/goals';
 import { ILL, Needs } from '../src/life/needs';
 import { PLACES, Pack, leaves, type Stack } from '../src/loot/loot';
 import { restore } from '../src/save/save';
