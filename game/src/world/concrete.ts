@@ -5,6 +5,7 @@ import traced from './traced.json';
 import { trace, type Building, type TracedFile } from './traced';
 import { rowed, type Row } from './rows';
 import { OPEN_AT } from './open';
+import { yearsOf } from './age';
 import { fits } from '../build/house';
 import { clutterOf } from './clutter';
 import { paving, plotOf } from './plots';
@@ -84,4 +85,4 @@ const SHOPS: Fixed = [{ x: -69, z: 122, trade: 'market' }, { x: 88, z: 121, trad
   { x: -37, z: 170, trade: 'hardware' }, { x: -25, z: 170, trade: 'sports' }, { x: -16, z: 166, trade: 'bakery' }, { x: -8, z: 170, trade: 'barber' }, { x: 1, z: 170, trade: 'theatre' }, { x: 9, z: 170, trade: 'drugs' }, { x: 17, z: 170, trade: 'tavern' },
   { x: 24, z: 170, trade: 'shoes' }, { x: 32, z: 170, trade: 'thrift' }, { x: 40, z: 164, trade: 'bank' }, { x: 48, z: 164, trade: 'books' }, { x: 59, z: 168, trade: 'grocery' }, { x: 74, z: 168, trade: 'auto' },
   { x: -45, z: 131, trade: 'photo' }, { x: -35, z: 120, trade: 'feed' }, { x: -23.5, z: 125, trade: 'laundry' }, { x: -16, z: 125, trade: 'florist' }, { x: -8, z: 125, trade: 'antiques' }, { x: 50, z: 120, trade: 'hall' }, { x: -11, z: 71, trade: 'fire' }];
-export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: tradesOf(PLOTS, SHOPS, 1909), clutter: CLUTTER, kit: KIT };
+export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: tradesOf(PLOTS, SHOPS, 1909), clutter: CLUTTER, kit: KIT, years: yearsOf(PLOTS, ROADS, new Set([...KIT, ...OPEN.map((o) => o.plot)])) };

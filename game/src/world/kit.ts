@@ -3,6 +3,7 @@
  * From Open Most Days (`game/src/world/kit.ts`), with only the layers this game uses, and for each corner how high it is, how far under the top of its wall, and whether it is indoors.
  */
 import { BufferAttribute, BufferGeometry } from 'three/webgpu';
+import { town } from './age';
 import props from './props.json';
 
 /** The order the pictures are stacked in. The photos (`tools/assets/walls.py`) come first, then the pictures we painted (`tools/assets/signs.py`, `goods.py`). */
@@ -43,12 +44,16 @@ const part = (v: number) => Math.round(Math.min(1, Math.max(0, v)) * 65535);
 /** Room for as much again. */
 const twice = <T extends Float32Array | Int8Array | Uint8Array | Uint16Array | Uint32Array>(a: T): T => { const b = new (a.constructor as new (n: number) => T)(a.length * 2); b.set(a as never); return b; };
 /**
- * What `_layer` holds, each as a part of one in 16 bits: which picture, how high over its floor the corner is, how far under the top of its wall, and whether it is indoors.
+ * What `_layer` holds, each as a part of one in 16 bits: which picture, how high over its floor the corner is, how far under the top of its wall, and whether it is indoors with how old it is (`whereOf`).
  * Not half floats: three r186 stores those twice as wide as it then reads them, and every second number comes out as 0.
  */
 export const PACK = { pictures: 65535 / 256, low: -16, tall: 80, under: OPEN } as const;
 /** The picture a corner has, from the first number of `_layer`. */
 export const pictureAt = (part: number) => Math.round(part * PACK.pictures);
+/** Indoors and how old go into one number: 0 is outdoors and 1 indoors with all their years, and the newer it is, the nearer to the middle. */
+const YOUNG = 0.49;
+export const whereOf = (part: number) => ({ indoors: part > 0.5, age: 1 - Math.min(part, 1 - part) / YOUNG });
+const placed = (indoors: boolean, age: number) => { const young = (1 - age) * YOUNG; return Math.round((indoors ? 1 - young : young) * 65535); };
 
 /** Takes a stretch out of a finished mesh: its triangles shrink to nothing, and nothing else is drawn again. */
 export function blank(g: BufferGeometry, from: number, to: number) { const i = g.index!; if (to <= from) return; i.array.fill(i.array[from], from, to); i.needsUpdate = true; }
@@ -63,6 +68,8 @@ export class Kit {
   top: number | null = null;
   /** What is drawn now is in a room: it gets stains and dust there, and no moss. */
   indoors = false;
+  /** How old what is drawn now is (`age.ts`): 0 clean, 1 eighteen years. Dirt, streaks and moss follow from it. */
+  age = town.age;
 
   /** Work in a frame at (x, y, z) turned by `yaw` about y (yaw 0: front faces +z) until the next call. */
   at(x: number, y: number, z: number, yaw = 0, riseX = 0, riseZ = 0): this { this.ox = x; this.oy = y; this.oz = z; this.c = Math.cos(yaw); this.s = Math.sin(yaw); this.riseX = riseX; this.riseZ = riseZ; return this; }
@@ -80,7 +87,7 @@ export class Kit {
     nor[b] = Math.round((n[0] * c + n[2] * s) * 127); nor[b + 1] = Math.round(n[1] * 127); nor[b + 2] = Math.round((n[2] * c - n[0] * s) * 127);
     this.uv[i * 2] = u; this.uv[i * 2 + 1] = v;
     for (let k = 0; k < 3; k++) col[b + k] = Math.round(Math.min(1, tint[k]) * 255); col[b + 3] = Math.round(rough * 255);
-    lay[b] = index * 256; lay[b + 1] = part((y - PACK.low) / PACK.tall); lay[b + 2] = this.top === null ? 65535 : part((this.top - y) / OPEN); lay[b + 3] = this.indoors ? 65535 : 0;
+    lay[b] = index * 256; lay[b + 1] = part((y - PACK.low) / PACK.tall); lay[b + 2] = this.top === null ? 65535 : part((this.top - y) / OPEN); lay[b + 3] = placed(this.indoors, this.age);
   }
   private three(a: number, b: number, c: number) { if (this.m + 3 > this.idx.length) this.idx = twice(this.idx); this.idx[this.m++] = a; this.idx[this.m++] = b; this.idx[this.m++] = c; }
   private turned(n: V): V { return this.riseX || this.riseZ ? unit([n[0] - n[1] * this.riseX, n[1], n[2] - n[1] * this.riseZ]) : n; }
