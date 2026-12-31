@@ -89,6 +89,10 @@ The ten small things that find you (6.7) are the little brothers of these. They 
 **First to build:** the noise, then the drop with food and first aid only. If going for it is exciting, the other crates are quick.
 
 
+## A crash on the road (Chris, Dec 30, 2026, late evening; a plan, not started)
+
+The biggest event of all, and the rarest. Something heavy has gone off the road, with things in it that are worth a race: medicine, for example. You hear it, you see the smoke, and the dead heard it too. Get there, get what you can carry, get out. Chris loves this one. **Whose it was, what happened, and the big prize are in his private notes.**
+
 ## They take turns (Chris, Dec 30, 2026, 9:00 PM)
 
 One event at a time, and the next one is in another town, round and round. So there is always a reason to travel, and to have a camp in more than one town: a bed, a box and a fire near where things happen. The idea of a cycle is common in open world shooters; places, kinds and texts are our own.
