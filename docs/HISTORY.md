@@ -50,8 +50,8 @@
 | Dec 28, 2026 | The pause menu with tabs and the test tools were merged. On the branch `doors`: front and back doors that open and shut, for you and the companion. Chris asked for a companion who does real work, a menu you hold a button for, meat by the part and recipes: planned in COMPANION_AND_FOOD.md. |
 | Dec 28, 2026 | Doors were merged. On the branch `companion-menu`: hold a button on the companion, or from anywhere, for a menu of orders on the left. |
 | Dec 28, 2026 | The companion's hold menu was merged. On the branch `big-map`: the map fills the window, with a view of the whole Skagit valley and where the game could grow. |
-| Dec 28, 2026 | Research on the whole valley written up in LAND.md, and a story brief for ChatGPT in STORY_BRIEF.md. Chris wants a survivor camp on Fidalgo Island and a tool to trace the town (M.7). |
-| Dec 28, 2026 | The big map, the land research and the story brief were merged. On the branch `tracing`: a page to put every building outline right by hand over the aerial photo. |
+| Dec 28, 2026 | Research on the whole valley written up in LAND.md. Chris wants a tool to trace the town (M.7). |
+| Dec 28, 2026 | The big map, and the land research were merged. On the branch `tracing`: a page to put every building outline right by hand over the aerial photo. |
 | Dec 28, 2026 | The tracing page was merged. On the branch `companion-pack`: the companion has a pack of their own, seen side by side with yours, and fights with the blade you give them. |
 | Dec 28, 2026 | The companion's pack was merged. On the branch `companion-trips`: they search what is near, or go out alone for some game hours and bring back what they found. |
 | Dec 28, 2026 | The game has two heroes now: you pick one, and the other is your companion, who never dies. Chris sent both bodies, and they are in the game on the branch `heroes`. He also asked for a test menu that drops things into the world (H.22). |

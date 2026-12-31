@@ -16,6 +16,15 @@ export type Spec = {
 const DISH = [[0.72, 1], [0.6, 0.94], [0.52, 0.72], [0.74, 0.5], [0.8, 0.22], [0.8, 0]] as const, COVER = [[0.78, 1], [0.86, 0.95], [0.84, 0.6], [0.94, 0.42], [0.98, 0.18], [0.98, 0]] as const, ALLOY = [[0.8, 1], [0.7, 0.9], [0.78, 0.6], [0.86, 0.3], [0.84, 0]] as const, TRUCK = [[0.7, 1], [0.5, 0.93], [0.42, 0.7], [0.62, 0.5], [0.95, 0.36], [1, 0.2], [1, 0]] as const;
 const rails = (from: number, to: number) => (t: Tools) => t.on('body', true, () => { for (const x of [from, (from + to) / 2, to]) t.box([x, t.H + 0.012, t.zt - 0.07], [0.07, 0.05, 0.03], 'black'); t.box([(from + to) / 2, t.H + 0.045, t.zt - 0.07], [to - from + 0.1, 0.022, 0.028], 'chrome'); });
 
+/** Two bars across the rails and a basket on them. Chris (Dec 30, 2026): his old wagon needs its roof rack. */
+const basket = (from: number, to: number) => (t: Tools) => t.on('body', true, () => {
+  const y = t.H + 0.075, w = t.zt - 0.12, x0 = from + 0.14, x1 = to - 0.14, m = (x0 + x1) / 2;
+  for (const x of [from + 0.3, to - 0.3]) t.box([x, y - 0.012, 0], [0.05, 0.026, 2 * t.zt - 0.08], 'black', { one: true });
+  for (const h of [0.02, 0.17]) { t.box([m, y + h, w], [x1 - x0, 0.022, 0.022], 'black'); for (const x of [x0, x1]) t.box([x, y + h, 0], [0.022, 0.022, 2 * w], 'black', { one: true }); }
+  for (const k of [0, 1 / 3, 2 / 3, 1]) t.box([x0 + (x1 - x0) * k, y + 0.095, w], [0.018, 0.15, 0.018], 'black'); for (const x of [x0, x1]) t.box([x, y + 0.095, w * 0.36], [0.018, 0.15, 0.018], 'black');
+  for (let i = 1; i < 7; i++) t.box([x0 + ((x1 - x0) * i) / 7, y + 0.02, 0], [0.03, 0.01, 2 * w], 'black', { one: true });
+});
+
 export const MODELS = {
   /** The long square wagon with the upright tail that you still see everywhere up here. Chris had a gold one. */
   brick: {
@@ -25,7 +34,7 @@ export const MODELS = {
     bumper: { y: 0.5, tall: 0.15, out: 0.085, stuff: 'rubber', wrap: 0.97 }, trim: 'black', rub: [0.56, 0.05, 'rubber'],
     face: { lamps: [0.66, 0.36, 0.61, 0.765], grille: [0.31, 0.61, 0.775], bars: 0, ribs: 13, trim: 'chrome', blink: [0.82, 0.685, 0.61, 0.765] }, rump: { lamps: [0.6, 0.86, 0.6, 0.86], amber: [0.6, 0.68], plate: 0.7 },
     seat: -0.04, sitting: 0.13, rows: 2, hub: DISH, holes: 8,
-    more: (t) => { rails(-1.9, -0.1)(t); t.on('body', true, () => { t.strip(2.87, 2.9, 0.6, 0.79, 0.018, 'chrome', { deep: true, n: 1 }); t.skin([0, 1], [0, 1], (u, v) => [-2.3 + v * 0.05, 1.0 + v * 0.02, u * 0.35], { stuff: 'black' }); }); },
+    more: (t) => { rails(-1.9, -0.1)(t); basket(-1.8, -0.25)(t); t.on('body', true, () => { t.strip(2.87, 2.9, 0.6, 0.79, 0.018, 'chrome', { deep: true, n: 1 }); t.skin([0, 1], [0, 1], (u, v) => [-2.3 + v * 0.05, 1.0 + v * 0.02, u * 0.35], { stuff: 'black' }); }); },
   },
   /** A square family sedan. */
   boxy: {

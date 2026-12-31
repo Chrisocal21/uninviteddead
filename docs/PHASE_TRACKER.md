@@ -37,7 +37,7 @@ The chat keeps the plan and leaves `game/src/net/` and `relay/` alone. Step 11 (
 - [ ] **More in the rooms.** Every shop and house gets more of what would stand and lie there: goods on the floor, boxes, papers, dishes, clothes, things people left in a hurry.
 - [x] **The companion's page was a wall of text.** Look at your companion and press G: a small menu with five columns, where you switch on what you want. The game goes on behind it. The big page has the same switches and no explanations any more. Rules in `friend/menu.ts` `[claude]`
 
-**Written down for later, not started:** a place somebody already made safe, a couple of people who live in a town ([PEOPLE_AND_PLACES.md](PEOPLE_AND_PLACES.md)), and the utility truck that turns the power back on ([POWER_AND_WATER.md](POWER_AND_WATER.md)).
+**Written down for later, not started:** real sounds ([SOUNDS.md](SOUNDS.md)), a place somebody already made safe, a couple of people who live in a town ([PEOPLE_AND_PLACES.md](PEOPLE_AND_PLACES.md)), and the utility truck that turns the power back on ([POWER_AND_WATER.md](POWER_AND_WATER.md)).
 
 ### Handoff notes, Dec 30, 2026
 
