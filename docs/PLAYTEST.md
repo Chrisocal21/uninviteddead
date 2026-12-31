@@ -11,6 +11,8 @@
 | 1 | In the market there is a lot on the shelves, and you cannot tell what you can take. **Chris:** "Not everything shows what you can and cannot pick up. So maybe like a product outline, a highlight to the item on the shelf that is able to be picked up. That way you're not running around just getting nothing." | Today what stands on a shelf is only scenery. You search the whole shelf once, and about half of them have nothing. So what you see and what you get have nothing to do with each other | **Next**, see below |
 | 2 | **You cannot drop anything.** **Chris:** "The only way to drop something is to put it in a box. Or give it to your companion, but that will potentially just fill him up, so he won't be able to do anything." | True: there is no way to put a thing on the ground. With a full pack you stand in front of something good and cannot take it | **On today's list**, together with picking up what you placed |
 | 3 | **Boots that were found cannot be put on.** "There's no ability to put clothing on that you pick up." | True for all clothes: shirt, jeans, boots, rain jacket, cap, gloves. They sit in the pack and nobody can wear them | **On today's list**, after the drop |
+| 4 | **The bar at the bottom cannot be touched.** The player: "I just put carrots on my 4, but my 5 slot's open. It doesn't really matter, I can't touch it." **Chris:** "Do 1 through 0 on your hotbar at the bottom of the screen, and have it so you can mix and match what you want, just like Dune." | True: the five slots are fixed. 1 is the pistol, 2 the shotgun or rifle, 3 the knife or axe, 4 whatever there is to eat or drink, 5 medicine. You cannot say what goes where | **On today's list**, right after the drop |
+| 5 | **You want to work with the person in the pack page.** Chris: "The biggest thing is making the tab, basically your pack menu, interactable with the character." | Today the page is a list. You cannot put a thing on the body or in the bar | Together with number 4 |
 
 ## 1. Shelves show what you can take
 
@@ -52,3 +54,21 @@
 - **First step:** wear them, feel what they do, gloves and sleeves on your own hands. **Second step:** the whole body looks like it, for your friend, your companion and the menu. That needs work on the bodies.
 - Warm and cold come with the seasons in the fall ([SEASONS.md](SEASONS.md)), and by then the clothes are there.
 - Until this is in: fewer clothes in the loot, so nobody collects what is good for nothing.
+
+## 4. and 5. Ten slots you fill yourself, and a pack page you work in
+
+**The decision (Chris and the player, 12:29 PM):** first they thought of fixed places (pistol, big gun, food and drink), then settled on the open way: **ten slots, 1 to 0, and anything goes on any of them.** How Dune does it is the example for how it feels, nothing is copied.
+
+- **Ten slots at the bottom,** 1 to 9 and 0. What you do not use steps back, so ten do not cover the view.
+- **Anything on any slot:** a gun, a knife, the hammer, carrots, water, bandages, seeds, the fishing rod, a storage box to put down. Its number shows how many you have.
+- **One press uses it the way it is meant:** a weapon or tool goes in the hand, food is eaten, a bandage goes on, a thing to place shows where it would stand.
+- **A slot remembers.** When the carrots are gone, the slot stays theirs, only faded, and the next carrots go there by themselves.
+- **It starts filled,** so nobody has to sort anything: pistol on 1, big gun on 2, knife on 3, food on 4, bandages on 5, the way it is now. What you find first goes on the next free one. Old saves start the same way.
+- **The pack page has the person in the middle** and the things around them:
+  - Drag a thing on the body to wear it, back into the pack to take it off, out of the window to drop it.
+  - Drag it on a slot in the bar below. Or point at it and press the number: that is the quick way.
+  - Without dragging too, for the controller and the tablet: choose the thing, then choose the place.
+  - The person wears what you wear.
+- **Keys:** 6 to 0 have to be free. The wheel goes through the slots that have something in the hand.
+- The slots say what is in your hand. What the game does by itself today (the best knife for skinning, the right tool for a job) stays, so nobody has to switch for that.
+- With two players each has their own, and nothing has to be sent for it.

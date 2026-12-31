@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 12:25",
+  "updated": "2026-12-31 12:30",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -47,6 +47,8 @@
           { "name": "Pick up whatever you put down, or take it apart with a hammer", "state": "now" },
           { "name": "You see what you can take from a shelf, and an empty one looks empty", "state": "next" },
           { "name": "Drop anything, anywhere, and swap when your pack is full", "state": "next" },
+          { "name": "Ten slots, 1 to 0, and you put on them what you want", "state": "next" },
+          { "name": "A pack page where you dress the person and fill the slots", "state": "next" },
           { "name": "Clothes you can wear, and each one does something", "state": "next" },
           { "name": "More to make at the crafting table, and less in your bare hands", "state": "built" }
         ],

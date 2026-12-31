@@ -79,7 +79,7 @@ First these, in this order, then something new. The chat works on them, two at a
 | 2 | The fire station, its engine and the ambulance | `wip/fire-hall` | Being finished now. The hall stands, not seen in the game yet |
 | 3 | **Shelves show what you can take** (Chris, 12:24 PM, while somebody plays it for the first time) | | Next. It comes first because it stops a new player: [PLAYTEST.md](PLAYTEST.md) |
 | 4 | **Drop anything, anywhere** ([PLAYTEST.md](PLAYTEST.md), number 2), and pick up what you put down, or take it apart | `wip/movable` | Half written |
-| 5 | **Clothes you can wear** ([PLAYTEST.md](PLAYTEST.md), number 3): the first step | | Not started |
+| 5 | **Ten slots you fill yourself, and a pack page with the person in it. Then clothes you can wear** ([PLAYTEST.md](PLAYTEST.md), numbers 3, 4 and 5) | | Not started. The three belong together |
 | 6 | The dead fall like people | `wip/human-falls` | Half written. Chris, Dec 31, 11:53 AM: finish it ("Yes, 100%") |
 | 7 | The old bridge as the white arch | `wip/arch-bridge` | Half written |
 | 8 | Fridges after 18 years | | Not started |
