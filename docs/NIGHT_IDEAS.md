@@ -84,7 +84,7 @@ The pattern Chris likes, in his words: "Oh, I have to go do this to get that to 
   - you have a tow truck. One that works stands somewhere on the map, and whoever found it has it among their vehicles.
   - you stay where you are until it is over
 - Idea: you see it coming the evening before, and a truck under a roof stays free. Digging it out with a shovel takes time and warms you up. So being snowed in is something you could have prevented, and never just bad luck.
-- Idea: a tow truck helps two players the most: one drives it, the other sits in the stuck one. Towing a car is in the game already.
+- Idea: a tow truck helps two players the most: one drives it, the other sits in the stuck one. Towing is not in the game yet (checked Dec 31: what the code calls "towing" is the truck your friend drives).
 - **Chris (8:25 AM):** bear canisters and bear lock boxes, as they stand at real campgrounds. Idea: food you leave in a tent or in the truck bed overnight brings a bear, and food in one of these does not. A canister is small and you carry it, a box stays where it is and holds a lot. Some stand at the camps already, with something still in them.
 - **Chris:** tracks in dirt and in mud, and reflections. "All of that needs to happen." Idea: tracks are worth something, too. You see that somebody was here, and the dead can follow yours.
 - Idea: the rain library we are trying can do snow as well ([WEATHER.md](WEATHER.md))
@@ -173,6 +173,24 @@ How it fits together, suggested by Claude:
 
 **Today, checked in the code:** what you have searched stays empty for good, so there is no reason to go back. There is no ladder and no gun cabinet yet. The crowbar is there.
 
+## Roads you clear (Dec 31, 10:02 AM)
+
+- **Chris,** asked about bridges the floods took and that you rebuild: "I don't know about the rebuilding part of it. I like what you're doing there." Instead: "there's fallen trees and roadways and stuff like that to clear the roads to get through."
+- So: **no rebuilding of bridges.** After 18 years there are trees and wrecks across the roads, and you clear them. The same idea was in the research of Dec 29 ([IDEAS.md](IDEAS.md)).
+- To settle: does a bridge that is gone still stand on the map as something you go around?
+
+How it could work, suggested by Claude:
+
+- **A tree:** saw or chop it up, and take the wood home. Small ones go fast, a big one takes a while and the dead hear it.
+- **A wreck:** hook it to the truck and pull it aside, or take parts off it first.
+- **Rocks and mud** from a slope: a shovel. Later.
+- **What you clear stays clear.** It is your road from then on, and it is on your map. After a storm there can be a new tree, so a storm means something the morning after.
+- **On foot you always get past.** Only the truck is stopped, so nobody is ever locked in, and the way home on the first day is open.
+- A roadblock is a reason to stop the truck in a bad spot. Two players: one saws, the other watches.
+- Start with one tree on one road out of Concrete, and see if it is fun.
+
+**Today, checked in the code:** chopping down a tree and cutting it up works, and so does taking a car apart. New are trees that lie across a road from the start, pulling a wreck, and keeping in your save what you cleared.
+
 ## A town where people held out for years (Dec 31, 9:18 AM)
 
 - **Chris:** "It's not just a deserted town; it's a literal like apocalyptic town that is left." Houses people lived in, and "they fixed it up to be the apocalypse style houses".
@@ -227,6 +245,15 @@ How it fits together, suggested by Claude:
 - Yes: the truck fills up with small things from your trips
 - Yes: a few very short moments instead of movies. You stay in control and the camera only lingers for a second.
 - Idea: when you go to sleep, a few seconds of your camp, quiet, as the end of the day
+
+## Good gear with a story next to it (Dec 31, 10:00 AM)
+
+- **Chris:** the fire axe behind glass, for a firefighter who died (what the laptop builds is in [TODAY.md](TODAY.md)). Then: "So thinking about other things like that, what can we do?"
+- Said on the phone, to look at again with him:
+  - a hunting rifle on the rack in a cabin, with a photo in the frame of a dad and his kid
+  - a shotgun still locked in a patrol car, and the keys on the deputy
+  - a church bell you can ring, and it pulls the dead over there while you are somewhere else
+- **Today, checked in the code:** Concrete has no church, no patrol car and no sheriff in the game yet. The rifle lies in the chest of a camp.
 
 ## A hard town
 

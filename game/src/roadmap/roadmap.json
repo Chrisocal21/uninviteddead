@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 10:00",
+  "updated": "2026-12-31 10:03",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -59,6 +59,7 @@
         { "name": "Snares, a fish trap and a chicken coop", "state": "later" },
         { "name": "Food that is good for you or not, and a field guide that tells you", "state": "later" },
         { "name": "Marks on doors, and locked rooms with the key somewhere in the building", "state": "later" },
+        { "name": "Fallen trees and wrecks across the roads, and you clear the way", "state": "later" },
         { "name": "Reasons to go back: a key that fits a door you remember", "state": "later" },
         { "name": "A sprained ankle or a cut hand that slows you for days", "state": "later" },
         { "name": "A box that fills you up before a trip", "state": "later" },
@@ -194,7 +195,7 @@
       { "name": "The dead fall like people and not like dolls", "state": "now", "when": "2026-12-30" }
     ] },
     { "id": "truck", "name": "The truck and other cars", "part": "vanilla", "about": "One truck at first, and you have to earn it.", "percent": 72, "worked": "2026-12-30", "state": "next", "items": [
-      { "name": "Drive, haul, tow, refuel and break down", "state": "done", "when": "2026-12-30" },
+      { "name": "Drive, haul, refuel and break down", "state": "done", "when": "2026-12-30" },
       { "name": "Deer have their own spot in the bed, up to four in a pile, and your other things go next to it", "state": "next" },
       { "name": "Get the truck off the lift: power first", "state": "next" },
       { "name": "An old square two-seat pickup", "state": "next" },
