@@ -75,10 +75,10 @@ First these, in this order, then something new. The chat works on them, two at a
 
 | | What | Branch | Where it stands |
 |---|---|---|---|
-| 1 | What keeps you from sleeping, and what wakes you | `wip/sleep` | Being finished now. Worked in the test, alone and with two |
-| 2 | The fire station, its engine and the ambulance | `wip/fire-hall` | Being finished now. The hall stands, not seen in the game yet |
-| 3 | **He listens until you close his menu** (small, number 6). **Shelves show what you can take** (number 1; Chris, 12:24 PM, while somebody plays it for the first time) | | Next. It comes first because it stops a new player: [PLAYTEST.md](PLAYTEST.md) |
-| 4 | **Drop anything, anywhere** ([PLAYTEST.md](PLAYTEST.md), number 2), and pick up what you put down, or take it apart | `wip/movable` | Half written |
+| 1 | What keeps you from sleeping, and what wakes you | `wip/sleep` | **Built.** Seen in the game alone and with two, 1,691 tests. In `wip/together` |
+| 2 | The fire station, its engine and the ambulance | `wip/fire-hall` | **Built.** Seen in the game from all sides, the axe, the lockers and the ambulance can be searched. In `wip/together` |
+| 3 | `wip/shelves` | Being built since 12:45 PM |
+| 4 | **Drop anything, anywhere** ([PLAYTEST.md](PLAYTEST.md), number 2), and pick up what you put down, or take it apart | `wip/movable` | Being built since 12:45 PM |
 | 5 | **Ten slots you fill yourself, and a pack page with the person in it. Then clothes you can wear** ([PLAYTEST.md](PLAYTEST.md), numbers 3, 4 and 5) | | Not started. The three belong together |
 | 6 | The dead fall like people | `wip/human-falls` | Half written. Chris, Dec 31, 11:53 AM: finish it ("Yes, 100%") |
 | 7 | **You see yourself climb through a window** ([PLAYTEST.md](PLAYTEST.md), number 7) | | Not started |
