@@ -22,6 +22,25 @@ So **yes to the snow, the road and the earthquake,** and this is how they work:
 8. As rare as it is in real life, only a little more often. Two quakes in a year you can feel are plenty. **Your own house never comes down without days of signs,** or people lose what they built and do not know why.
 9. **But it can come down, if you ignore the signs for days** (Chris, 1:39 PM: yes). What was inside can be dug out of the pile.
 
+## Your homes, and the box that keeps them standing
+
+**Chris, Dec 31, 1:44 PM: "a definite must."** If nobody lives in your house, it goes down over time, like everything else in the world, and all of them equally: the first house, a camp, a place in another town.
+
+- **The box.** You put in what the house needs, and it holds its state as long as the box is not empty. "100%" does not mean it looks new. It means it stays as good as you made it.
+- **The box says for how many days it lasts.** Fill it well and go away for a long time without worrying. That is the point of it.
+- Every home has its own. It is not the resupply box for your pack ([NIGHT_IDEAS.md](NIGHT_IDEAS.md)).
+- What goes in (suggested by Claude): boards, nails, tarps, a bucket of tar. A big house needs more, a leaking roof needs more, a wet fall needs more.
+- When it is empty (suggested by Claude): nothing for some days, then gutters and boards, then a leak, and only weeks later a ceiling. The same rules as for every house in town, so you know the signs.
+- Nobody has to be near it for that: it is worked out when you come back, from the hours that have passed.
+- Somebody who stays at home, for example your companion, keeps it up without the box (suggested by Claude).
+
+**Open: which days?** Chris said real ones: 100 days in the box, 100 days on the calendar, whether you play or not. Claude's advice: **the clock only runs while somebody is playing in that world.** A day in the game is 24 minutes, so 100 days are 40 hours of playing.
+
+- A save is one moment. When you load it, the fire still burns and the food is as fresh as it was. If only the house got older meanwhile, that would not fit.
+- Somebody who has no time for half a year comes back to a ruin and does not come back a second time. On Conan's own servers a base [falls apart after one to two weeks](https://www.pcgamer.com/games/mmo/dune-awakening-base-decay), because many strangers share one map there. We do not have that problem.
+- A save file that lay in somebody's mail for a month would lose a month.
+- Whoever wants it anyway can turn it on: "The world goes on without you".
+
 ## What the tests and guides say, and what we make of it
 
 | | What really happens | What it is in the game | Source | Basket |

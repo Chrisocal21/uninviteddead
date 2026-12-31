@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 13:45",
+  "updated": "2026-12-31 13:50",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -64,7 +64,8 @@
           { "name": "A bear that looks and moves like a real one", "state": "next" },
           { "name": "New things go in switched off, and get flipped on when they are ready", "state": "next" },
           { "name": "People who have never seen it play the first day", "state": "next" },
-          { "name": "You hear where a sound comes from, and a room sounds like a room", "state": "now" }
+          { "name": "You hear where a sound comes from, and a room sounds like a room", "state": "now" },
+          { "name": "Several games side by side, with save points, and a save file on your computer", "state": "next" }
         ]
       ] },
       { "month": "2027-02", "picture": "main-street", "name": "The real Concrete", "goal": "Somebody who lives there would know where he is.", "blocks": [
@@ -94,7 +95,9 @@
           { "name": "Camps outside that become yours", "state": "later" },
           { "name": "Warehouses and shops you can take over", "state": "later" },
           { "name": "Special benches around town: the saw shop, the auto shop, the bakery and the clinic", "state": "later" },
-          { "name": "The first trader, with a barge on the river", "state": "later" }
+          { "name": "The first trader, with a barge on the river", "state": "later" },
+          { "name": "A world you play with a friend is saved, and you can hand it over as a file", "state": "later" },
+          { "name": "A box at home with boards, nails and tarps: as long as it is full, the house holds", "state": "later" }
         ]
       ] },
       { "month": "2027-04", "picture": "side-street", "name": "A free demo", "goal": "Concrete, the first five days, free for everybody.", "blocks": [
@@ -129,7 +132,8 @@
           { "name": "A woodpile, racks and bins that you see fill up", "state": "later" },
           { "name": "Wash off blood and mud: a sink, a tub, the river, or a shower you rig up", "state": "later" },
           { "name": "More things in every room", "state": "later" },
-          { "name": "Old rolls of film, and a darkroom at the school where the town comes back in pictures", "state": "later" }
+          { "name": "Old rolls of film, and a darkroom at the school where the town comes back in pictures", "state": "later" },
+          { "name": "Log in anywhere, and your games are there", "state": "later" }
         ]
       ] },
       { "month": "2027-08", "picture": "campfire", "name": "Something is out there", "goal": "You notice them, and they notice you.", "blocks": [
