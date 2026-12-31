@@ -77,7 +77,7 @@ First these, in this order, then something new. The chat works on them, two at a
 |---|---|---|---|
 | 1 | What keeps you from sleeping, and what wakes you | `wip/sleep` | **Built.** Seen in the game alone and with two, 1,691 tests. In `wip/together` |
 | 2 | The fire station, its engine and the ambulance | `wip/fire-hall` | **Built.** Seen in the game from all sides, the axe, the lockers and the ambulance can be searched. In `wip/together` |
-| 3 | `wip/shelves` | Being built since 12:45 PM |
+| 3 | **He listens until you close his menu,** you hear that something still drives, and **shelves show what you can take** ([PLAYTEST.md](PLAYTEST.md), numbers 6, 9 and 1) | `wip/shelves` | Being built since 12:45 PM |
 | 4 | **Drop anything, anywhere** ([PLAYTEST.md](PLAYTEST.md), number 2), and pick up what you put down, or take it apart | `wip/movable` | Being built since 12:45 PM |
 | 5 | **Ten slots you fill yourself, and a pack page with the person in it. Then clothes you can wear** ([PLAYTEST.md](PLAYTEST.md), numbers 3, 4 and 5) | | Not started. The three belong together |
 | 6 | The dead fall like people | `wip/human-falls` | Half written. Chris, Dec 31, 11:53 AM: finish it ("Yes, 100%") |
