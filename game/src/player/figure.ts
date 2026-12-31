@@ -1,4 +1,5 @@
 /** The body of a player as others see it, worked out from their `PlayerState` alone: legs from the ground they cover, arms from the gun they hold, and recorded moves (`moves.ts`) laid over that where one fits. */
+import { holdAt, onRim } from '../car/wheel';
 import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -349,8 +350,9 @@ export class Figure {
     tip('Head', up, wheel ? 0.5 * wheel.turned : 0.5 * Math.sin(this.time * 0.31) * Math.sin(this.time * 0.13)); object.updateMatrixWorld(true);
     for (const [S, k] of [['Left', 1], ['Right', -1]] as const) {
       rig.reach(`${S}UpLeg`, `${S}Leg`, `${S}Foot`, at(k * SEATED.feet, SEATED.floor + 0.1, SEATED.reach), dir(k * 0.22, 1, 0.35)); rig.point(`${S}Foot`, `${S}ToeBase`, dir(k * 0.15, 0.1, 1));
-      const a = wheel ? Math.max(-0.7, Math.min(0.7, wheel.turned * 2)) : 0, hand = wheel ? wheel.at.getWorldPosition(new THREE.Vector3()).add(dir(k * Math.cos(a), k * -Math.sin(a) + 0.15, -0.12).multiplyScalar(0.165)).addScaledVector(dir(0, -0.2, -1), 0.07) : at(k * 0.13, 0.1, 0.3);
-      rig.reach(`${S}Arm`, `${S}ForeArm`, `${S}Hand`, hand, out.copy(dir(k * 0.8, -0.6, -0.5))); rig.point(`${S}Hand`, `${S}HandMiddle4`, wheel ? dir(-k * 0.35, 0.25, 1) : dir(-k * 0.1, -0.5, 1));
+      // both hands hold the rim, and go round with it. Along the column is ahead, and its x is to the left
+      const a = wheel ? holdAt(k > 0 ? 'left' : 'right', wheel.turned) : 0, rim = onRim(a, 0.03), column = wheel?.at.parent, hand = column ? column.localToWorld(new THREE.Vector3(-rim.x, rim.y, -0.075)) : at(k * 0.13, 0.1, 0.3);
+      rig.reach(`${S}Arm`, `${S}ForeArm`, `${S}Hand`, hand, out.copy(dir(k * 0.8, -0.6, -0.5))); rig.point(`${S}Hand`, `${S}HandMiddle4`, column ? new THREE.Vector3(Math.cos(a) * 0.35, -Math.sin(a) * 0.35, 1).normalize().transformDirection(column.matrixWorld) : dir(-k * 0.1, -0.5, 1));
     }
     object.updateMatrixWorld(true);
   }

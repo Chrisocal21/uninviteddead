@@ -57,7 +57,7 @@ export function sleeved(side: 1 | -1) {
   }
   const g = new Group(), hand = loadHand(g, side > 0 ? RIGHT_HAND_MODEL : LEFT_HAND_MODEL), arm = createArm(side > 0 ? 'Right sleeve' : 'Left sleeve', side, worn.sleeve, worn.button), wrist = new Vector3(), elbow = new Vector3(), shoulder = new Vector3(), thumbward = new Vector3(), back = new Vector3(side * 0.2, -0.04, 1).normalize();
   arm.object.scale.setScalar(0.8); g.add(arm.object);
-  return { g, hand, /** Poses the hand and lays the arm to it. */ pose(from: HandPose, to: HandPose, amount: number) {
+  return { g, hand, arm, /** Poses the hand and lays the arm to it. */ pose(from: HandPose, to: HandPose, amount: number) {
     hand.blendPose(from, to, amount); if (!hand.getWrist(wrist)) return; hand.getSide(thumbward); wrist.divideScalar(0.8);
     arm.pose(wrist, elbow.copy(wrist).addScaledVector(back, FORE), shoulder.copy(elbow).addScaledVector(back, UPPER), thumbward); hand.bendWrist(back);
   } };

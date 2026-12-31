@@ -14,6 +14,7 @@ import { shade } from '../land/world/shade';
 import { agedGlass, agedMetal, dated, type Ages } from './aged';
 import { SIZE } from './car';
 import { HEADS, TAILS } from './lights';
+import { SPOKES, WHEEL } from './wheel';
 
 type V = [number, number, number];
 type Finish = [color: number, rough: number, metal: number];
@@ -191,10 +192,11 @@ export function createCarModel(): CarModel {
   during('needle', () => box(AMBER, [0.042, 0.003, 0.002], [0.015, 0, 0]));
   box(BLACK, [0.2, 0.065, 0.012], [-0.12, 0.405, 0.515]); for (const x of [-0.255, 0.015]) disc(CHROME, 0.014, 0.012, [x, 0.403, 0.504], false, 8);
   box(PIPING, [0.42, 0.095, 0.012], [-0.52, 0.412, 0.515]); box(CHROME, [0.07, 0.008, 0.01], [-0.52, 0.445, 0.505]);
-  rod(BLACK, [0.415, 0.28, 0.53], [0.415, 0.594, 0.259], 0.025, 8); rod(CHROME, [0.455, 0.495, 0.37], [0.565, 0.46, 0.34], 0.006);
+  // the column runs straight back from the dash to the middle of the wheel, and what you turn on it stands square to it (`wheel.ts`)
+  const WY = WHEEL.y - UP, WZ = WHEEL.z - SHIFT, on = (far: number): V => [WHEEL.x, WY - Math.sin(WHEEL.lean) * far, WZ + Math.cos(WHEEL.lean) * far]; rod(BLACK, on(0.34), on(0.02), 0.025, 8); rod(BLACK, on(0.12), on(0.03), 0.032, 10); { const [x, y, z] = on(0.085); rod(CHROME, [x + 0.03, y, z], [x + 0.15, y - 0.012, z - 0.03], 0.006); }
   during('steering', () => { // round its own middle
-    torus(BLACK, 0.153, 0.011, [0, 0, 0], false, 6, 28); disc(CHROME, 0.036, 0.019, [0, 0, 0], false, 12);
-    for (let i = 0; i < 3; i++) { const a = (i * Math.PI * 2) / 3 + Math.PI / 2; rod(CHROME, [0, 0, 0], [Math.cos(a) * 0.142, Math.sin(a) * 0.142, 0], 0.009); }
+    torus(BLACK, WHEEL.r, WHEEL.thick, [0, 0, 0], false, 8, 36); disc(CHROME, 0.036, 0.019, [0, 0, 0], false, 12);
+    for (const a of SPOKES) rod(CHROME, [0, 0, 0], [Math.cos(a) * (WHEEL.r - 0.008), Math.sin(a) * (WHEEL.r - 0.008), 0], 0.009);
   });
 
   // ---------- the bed, really empty, and the tailgate ----------
@@ -258,7 +260,7 @@ export function createCarModel(): CarModel {
   };
   const object = new Group(), lid = holder('hood', [0, 0.43 + UP, 0.85 + SHIFT]), left = holder('left', [0.93, 0, DOOR1 + SHIFT]), right = holder('right', [-0.93, 0, DOOR1 + SHIFT]), gate = holder('tailgate', [0, -0.2525 + UP, REAR - 0.011 + SHIFT]);
   const steering = holder('steering', [0, 0, 0], true), column = new Group();
-  column.position.set(0.415, 0.594 + UP, 0.259 + SHIFT); column.rotation.x = 0.45; column.add(steering);
+  column.position.set(WHEEL.x, WHEEL.y, WHEEL.z); column.rotation.x = WHEEL.lean; column.add(steering);
   const pointer = holder('needle', [0, 0, 0], true), needles = [0.6, 0.4, 0.2].map((x) => { const n = pointer.clone(); n.position.set(x, 0.423 + UP, 0.4925 + SHIFT); object.add(n); return n; });
   const tire = holder('wheel', [0, 0, 0], true), wheels = [[1, SIZE.frontAxle], [-1, SIZE.frontAxle], [1, SIZE.rearAxle], [-1, SIZE.rearAxle]].map(([s, z]) => {
     const hub = new Group(), turn = new Group(); // the hub steers, and what is in it rolls

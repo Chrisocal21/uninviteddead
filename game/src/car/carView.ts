@@ -7,9 +7,12 @@ import { Dials, pointsAt } from './dials';
 import type { Drive } from './drive';
 import { SLOTS, type Fitted, type Rig } from './parts';
 import { partMesh } from './partsView';
+import { RATIO } from './wheel';
 
 /** Seconds each takes to open, and how far off the car is still drawn (m). */
 const SWING: Record<Panel, number> = { hood: 0.7, left: 0.5, right: 0.5, tailgate: 0.45 }, FAR = 260, /** Nobody sees its shadow from further than this. */ SHADED = 85, /** The needles on the dash are drawn from this close. */ CLOSE = 5;
+/** How far round the steering wheel is, for how far the front wheels are turned. */
+const roundOf = (steer: number) => steer * RATIO;
 const ease = (k: number) => k * k * (3 - 2 * k);
 export type CarView = { object: Group; /** The middle of the steering wheel, for the driver's hands. */ steering: Object3D; triangles: number; place(p: Pose, at: Sits): void; /** The parts on it and what they carry. `as`: other parts, while you try them on. */ rig(r: Rig, as?: Fitted): void; /** As it drives: the body on its springs, the wheels, the steering wheel and the dials. `on`: the engine runs. */ drive(d: Drive, on: boolean): void; glow(head: number, tail: number): void; /** True while anything is still moving. */ update(dt: number, open: Opened, camera: PerspectiveCamera): boolean };
 /** Where things lie on the roof rack, and the animal on the hood (m). */
@@ -33,7 +36,7 @@ export function createCarView(bed: BedView, make: { bundle(i: number): Object3D;
     drive(d, on) {
       place(d.at, d.sits);
       for (const [i, w] of car.wheels.entries()) { w.position.y = SIZE.wheel + d.springs[i]; if (i < 2) w.rotation.y = d.steer; w.children[0].rotation.x = d.rolled[i] / SIZE.wheel; }
-      car.steering.rotation.z = -d.steer * 5; dials.tell(d.speed, d.rpm, on);
+      car.steering.rotation.z = -roundOf(d.steer); dials.tell(d.speed, d.rpm, on);
     },
     update(dt, open, { position: c }) {
       const far = Math.hypot(c.x - object.position.x, c.z - object.position.z); object.visible = far < FAR; dials.update(dt).forEach((k, i) => { car.needles[i].visible = far < CLOSE; car.needles[i].rotation.z = pointsAt(k); });

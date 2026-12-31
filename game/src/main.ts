@@ -44,6 +44,7 @@ import { createFitView } from './car/fitView';
 import { Outside, wideAt } from './car/outside';
 import { createCarSounds } from './car/sounds';
 import { LOUD, Wiring } from './car/wires';
+import { createDriverHands } from './car/driverHands';
 import { createWiresModel } from './car/wiresModel';
 import { createWiresView } from './car/wiresView';
 import { ROOF, erase, keep, newCars, type Laid, type Save, type Spot } from './save/save';
@@ -992,14 +993,14 @@ async function main() {
     const drive: Drive = new Drive(t.car, {
       ...valley, heightAt: floorAt, wallPush: (x, z, r, feet) => push(x, z, r, feet, false), waterDepthAt: (x, z) => (deckAt(x, z, drive?.y ?? Infinity) > valley.heightAt(x, z) ? 0 : valley.waterDepthAt(x, z)),
     }, (x, z) => (deckAt(x, z, drive.y) > -Infinity || (insideAt(x, z)?.floorAt(x, z) ?? -Infinity) > -Infinity ? UNDER.road : roadAt(x, z) ?? (valley.waterDepthAt(x, z) > 0.03 ? UNDER.wet : UNDER.grass)), () => (loadOf(t.car.bed) + extra(t.car)) * 0.4536);
-    truckViews[trucks.indexOf(t)].view.object.add(wiresModel.object);
+    truckViews[trucks.indexOf(t)].view.object.add(wiresModel.object); truckViews[trucks.indexOf(t)].view.steering.parent!.add(driverHands.object);
     lights.reset(); ride = { t, drive, engine: false, wiring: new Wiring(t.car.wired), turned: { yaw: 0, pitch: 0 }, bent: 0, door: EASE * 0.8, shown: 9, loud: 0, fright: 0 };
     t.opened.left = true; t.opened.hood = false; stance.mode = 'stand'; stays.aim = false; stays.lean = 0; easing = EASE; sounds.latch(true); restand(); route.forget(t.car.x, t.car.z, 5);
   };
   /** Out of the seat, wherever that leaves you. */
   const quit = () => {
     if (!ride) return;
-    const { t } = ride; ride = null; rideTops = null; wiresView.show(null); wiresModel.update(0, null); carSounds.crank(false); carSounds.run(null);
+    const { t } = ride; ride = null; rideTops = null; wiresView.show(null); wiresModel.update(0, null); driverHands.update(0, false); carSounds.crank(false); carSounds.run(null);
     restand(); truckViews[trucks.indexOf(t)].view.place(t.car, t.seat); route.forget(t.car.x, t.car.z, 5);
   };
   const getOut = (anyhow = false) => {
@@ -1010,6 +1011,7 @@ async function main() {
     const at = spot ?? t.car; t.opened.left = true; setTimeout(() => { if (ride?.t !== t && t.opened.left) { t.opened.left = false; sounds.latch(false); restand(); } }, 700);
     friend.out(t.car); quit(); player.place(at.x, at.z, t.car.yaw + Math.PI + turned.yaw, 0); if (!anyhow) easing = EASE; sounds.latch(true);
   };
+  const driverHands = createDriverHands();
   const wiresModel = createWiresModel(); wiresModel.object.position.copy(WIRED); wiresModel.object.rotation.set(0.2, Math.PI, 0); wiresModel.update(0, null);
   const crashed = (v: number) => { if (v > 3) moment('crash'); carSounds.thud(v); shake(Math.min(1, v / 9), 0.4, 180); outside.knock(v); feel.kick(-0.012 * Math.min(6, v), (Math.random() - 0.5) * 0.05); const hard = HARD + tough(ride!.t.car.parts); if (v > hard) struck((v - hard) * 4, 'You crashed'); };
   /** A moment at the wheel, or under it. */
@@ -1041,7 +1043,7 @@ async function main() {
     }
     if (fast > 4) for (const a of herds.animals) if (a.state !== 'dead' && Math.hypot(a.x - car.x, a.z - car.z) < 4 && inWay(car, a.x, a.z, 0.3)) { herds.strike(a, 999, car); drive.slow(a.kind === 'bear' ? 0.5 : a.kind === 'rabbit' ? 0 : 0.18); carSounds.thud(a.kind === 'rabbit' ? 2 : 7); }
     if (r.engine && (r.fright -= dt) <= 0) { r.fright = 1; herds.scare(car, 45); }
-    truckViews[trucks.indexOf(t)].view.drive(drive, r.engine);
+    truckViews[trucks.indexOf(t)].view.drive(drive, r.engine); driverHands.update(drive.steer, !out() && !r.wiring && r.bent < 0.08 && r.door <= 0 && !fitting && !down);
     { const { hour } = land.clock, day = Math.min(1, Math.max(0, Math.min(hour - 5, 21 - hour) / 2)); dust.drive(dt, drive, 0.1 + 0.9 * day, deckAt(car.x, car.z, drive.y) === -Infinity ? valley.waterDepthAt(car.x, car.z) : 0); }
     carSounds.run({ speed: drive.speed, slip: drive.slip, loose: drive.under.loose, wade: valley.waterDepthAt(car.x, car.z) * Number(deckAt(car.x, car.z, drive.y) === -Infinity) });
     // you go where it goes
@@ -2456,14 +2458,14 @@ async function main() {
   }
   look();
   camera.updateProjectionMatrix();
-  await Promise.all([gun.ready, wiresModel.ready]);
+  await Promise.all([gun.ready, wiresModel.ready, driverHands.ready]);
   shoot(0);
   // everything the guns can show is drawn once now, so the first shot does not stall
   const hidden: Object3D[] = [];
   gun.object.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
   effects.show(true, camera.getWorldDirection(ahead).multiplyScalar(3).add(camera.position));
   twin.object.visible = true; twin.object.position.set(camera.position.x + ahead.x, camera.position.y - 1.5, camera.position.z + ahead.z);
-  wiresModel.warm(true); truckViews[0]?.view.object.add(wiresModel.object); dust.ready(true); dust.object.position.set(0, 0, 0);
+  wiresModel.warm(true); truckViews[0]?.view.object.add(wiresModel.object); driverHands.warm(true); truckViews[0]?.view.steering.parent?.add(driverHands.object); dust.ready(true); dust.object.position.set(0, 0, 0);
   horde.show(true, { x: camera.position.x + ahead.x, y: camera.position.y - 1.5, z: camera.position.z + ahead.z });
   friend.object.visible = true; friend.object.position.copy(twin.object.position);
   animals.ready(true); built.warm(true);  waysDrawn.warm(true, camera); const see = camera.getWorldDirection(new Vector3()), off = (m: number, low: number) => ({ x: camera.position.x + see.x * m, y: camera.position.y + see.y * m - low, z: camera.position.z + see.z * m }); camping.warm(off(3.5, 0.6)); cooking.warm(off(2.6, 0.5)); boxesDrawn.warm(off(3, 0.3)); bagsDrawn.warm(off(2.5, 0.4)); roomsDrawn.fill(camera.position); furniture.warm(off(4.5, 0.6)); camps.warm(off(3, 0.5)); felling.warm(off(3.2, 0.4)); berries.warm(off(3.4, 0.4)); wild.warm(off(3.4, 0.5)); rodView.warm(camera); powerDrawn.warm(off(4, 0.6)); garden.warm(off(5, 1));
@@ -2474,7 +2476,7 @@ async function main() {
   if (truck_) truck_.position.copy(stood!);
   animals.ready(false); built.warm(false); boxesDrawn.warm(null); waysDrawn.warm(false, camera); bagsDrawn.warm(null); camping.warm(null); cooking.warm(null); furniture.warm(null); camps.warm(null); felling.warm(null); felling.stumps(stumps); berries.warm(null); wild.warm(null); rodView.warm(null); powerDrawn.warm(null); garden.warm(null);
   for (const o of hidden) o.visible = false;
-  effects.show(false, camera.position); dust.ready(false); wiresModel.warm(false);
+  effects.show(false, camera.position); dust.ready(false); wiresModel.warm(false); driverHands.warm(false);
   twin.object.visible = false;
   horde.show(false, camera.position);
   let last = performance.now(), leaping = false;
