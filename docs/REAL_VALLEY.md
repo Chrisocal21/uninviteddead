@@ -39,10 +39,18 @@ And three things that need no data:
 Checked against the ground in the game: with the water at **8.5 m**, 44 of the 249 buildings stood in it, most of them up to a grown-up's chest (1.5 m). Main Street is at 23 m and stayed dry. So the numbers fit without moving anything.
 
 - **One brown line, the same height everywhere.** Not the same height above the floor: a house further down has it higher up the wall. That is what makes people believe it. One number for the whole town, as with the eighteen years (`age.ts`), used by walls, fences, trees, poles and cars.
-- **Below the line:** stained and peeling, windows gone, weeds in the dried mud, sand on the floors, furniture floated into one corner. Above it, only old.
+- **Below the line:** stained and peeling, windows gone, weeds in the dried mud, sand on the floors. Above it, only old.
+- **Inside, everything is pushed to one side (Chris, 1:31 PM).** "The water came through and obviously didn't take the house with it, but it definitely did some damage and moved everything to one side. You just see piles of stuff instead of nicely placed things." None of the furniture is where it should be.
+  - It is always the side away from where the water came from, so in the whole street the pile lies against the same wall. The door or window it came in by is broken, and the room behind it is swept nearly bare.
+  - A real pile, not a mess of things lying about: the heavy things at the bottom (couch, fridge on its back), chairs hooked into each other, small things and mud on top. Light things floated: a chair on the kitchen counter, a lamp that hangs in the curtain.
+- **Somebody cleaned up a little afterwards (Chris, 1:31 PM):** "it's not like 100% a mess, but you can still tell." So there are three kinds of houses (split by Claude):
+  1. **Nobody came back:** the pile as the water left it
+  2. **A way was cleared:** a path through the mud to the stairs or the back door, a heap of mud outside below the window, a shovel against the wall, the good things gone. Most houses.
+  3. **Somebody tried to stay:** one room swept and set up again with what still worked, and the rest shut off
+- **None of the 44 can be walked into today** (checked: the 38 buildings that open all stand higher). So this needs a few of them opened: five to begin with, at least one of each kind. They use the house plans that exist, with the furniture moved by rule and not by hand, so that any house can be a flooded one.
 - **In the right spots, a few big things:** a boat in a tree, cars pushed into a heap against something that held, a shed that sits across the road, driftwood on the upstream side of whatever stands.
 - **It is about ten years old in the game.** So there is moss on it, and grass has grown through the sand.
-- **Loot tells the same story:** nothing worth taking below the line, upstairs and in attics more than elsewhere. People carried it up.
+- **Loot tells the same story:** nothing good in the open below the line, but a pile is something to dig through. It takes time and makes noise. The upper floor has what people carried up.
 - **Nobody explains it.** No marker, no note that says what it was.
 - Clean versions stay, as for everything ([MY_GAMES.md](MY_GAMES.md)).
 - When: February, with the eighteen years, after the laptop's three lanes.
