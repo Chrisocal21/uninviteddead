@@ -2,6 +2,12 @@
 
 Newest first. Reload the page to see more. Nothing here is live yet.
 
+## The old engine inside the hall
+
+Dec 31, 2026, 12:13 PM, fire station
+
+![The old engine inside the hall](2026-12-31-20-13-19-the-old-engine-inside-the-hall.jpg)
+
 ## The ambulance at the edge of the road, looted long ago
 
 Dec 31, 2026, 12:13 PM, fire station
