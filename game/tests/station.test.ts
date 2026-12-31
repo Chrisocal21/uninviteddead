@@ -18,9 +18,12 @@ import { panesOf } from '../src/world/firehall';
 import { MODELS } from '../src/world/cars/models';
 import { PIECES, carOf } from '../src/world/cars/body';
 import { NOSE, RIGS, rigOf } from '../src/world/cars/rigs';
+import { LEFT, STRETCHER, leftAt, type LeftThere } from '../src/world/breakdown';
+import { leftovers } from '../src/world/breakdownView';
+import { Kit } from '../src/world/kit';
 import { carPlaces, carSpots, isCar, laneWidth, solidOf } from '../src/world/clutter';
 import { stripOf, stripStreet } from '../src/build/strip';
-import { BROKEN, ENGINE, LOCKER, PANE, PLATE, PRIED, RAMP, TAKEN, TANKFUL, VALVE, axeAt, caseNow, engineOf, glassAt, onEngine, powerAt, rampOf, rampOn, tapped, waterLeft, yardOf } from '../src/world/station';
+import { BROKEN, ENGINE, LOCKER, PANE, PLATE, PRIED, RAMP, TAKEN, TANKFUL, VALVE, axeAt, caseNow, engineOf, glassAt, onEngine, powerAt, rampOf, rampOn, fromTank, waterLeft, yardOf } from '../src/world/station';
 import { TRADES } from '../src/world/trades';
 import { restore } from '../src/save/save';
 
@@ -147,7 +150,7 @@ describe('what is left on the engine', () => {
     all[0].n = 99; expect(new Pockets().in('locker')[0].n).not.toBe(99);
   });
   it('gives old water from its tank, a few bottles a day, and not for ever', () => {
-    const gone = new Map<string, number>(), fill = (now: number) => { const t = tapped(gone, now); if (t) for (const [k, until] of t) gone.set(k, until); return !!t; }; let all = 0;
+    const gone = new Map<string, number>(), fill = (now: number) => { const t = fromTank(gone, now); if (t) for (const [k, until] of t) gone.set(k, until); return !!t; }; let all = 0;
     expect(waterLeft(gone, 5)).toEqual({ all: TANKFUL.all, now: TANKFUL.day }); for (let i = 0; i < 9; i++) if (fill(5)) all++; expect(all).toBe(TANKFUL.day); expect(waterLeft(gone, 5).now).toBe(0); expect(waterLeft(gone, 5 + TANKFUL.back)).toEqual({ all: TANKFUL.all - TANKFUL.day, now: TANKFUL.day });
     let days = 1; for (let day = 1; day < 60; day++) { for (const [k, until] of gone) if (until <= 5 + day * 24) gone.delete(k); /* as the game does */ let n = 0; while (fill(5 + day * 24)) n++; expect(n).toBeLessThanOrEqual(TANKFUL.day); if (n) days++; all += n; } expect(all).toBe(TANKFUL.all); expect(days).toBeGreaterThan(5); expect(waterLeft(gone, 1e6).all).toBe(0);
     const grills = new Set(grillsOf(PLOTS, () => true).map(grillKey)); for (const k of gone.keys()) expect(grills.has(k)).toBe(false); // names of its own
@@ -169,6 +172,12 @@ describe('the ambulance that did not make it home', () => {
   it('is searched from behind, where its doors stand open, and nowhere else', () => {
     const find = carSpots(AREA.clutter.items); for (const [u, v] of [[-4.4, 0], [-3.8, 0.8], [-3.8, -0.8]]) { expect(find(looking(u, v))?.spot).toBe('ambulance'); expect(find(looking(u, v, [u * 2, v * 2]))).toBeNull(); } for (const [u, v] of [[0, 1.7], [4, 0], [-6, 0]]) expect(find(looking(u, v))).toBeNull();
     const [place] = carPlaces([a]); expect(place.place.spot).toBe('ambulance'); for (const s of place.stands) for (const b of solidOf(a, () => 0)) expect(sdPolygon(s, b.points)).toBeGreaterThan(0.25);
+  });
+  it('broke down: they rolled the stretcher over the sidewalk to the edge of the road, and nothing of it lies in a lane', () => {
+    const road = (p: { x: number; z: number }) => Math.min(...CONCRETE.roads!.flatMap((r) => r.points.slice(1).map((b, i) => toSegment(p.x, p.z, r.points[i], b).d - r.half)));
+    const bed = solidOf(a, () => 0).at(-1)!; expect(bed.y1).toBeCloseTo(STRETCHER[2]); for (const p of bed.points) { expect(road(p)).toBeGreaterThan(-0.05); expect(sdPolygon(p, a.points)).toBeGreaterThan(1.2); } expect(road(leftAt(a, 'stretcher'))).toBeLessThan(1.4); expect(road(leftAt(a, 'stretcher'))).toBeLessThan(road(on(-3.2, 0)) - 1);
+    for (const what of Object.keys(LEFT) as LeftThere[]) expect(road(leftAt(a, what)), what).toBeGreaterThan(0.1); const [t, f] = [leftAt(a, 'triangle'), leftAt(a, 'fallen')]; for (const p of [t, f]) expect(road(p)).toBeLessThan(0.75); expect(Math.hypot(t.x - a.x, t.z - a.z)).toBeGreaterThan(10);
+    const pair = { shell: new Kit(), trim: new Kit() }; leftovers(pair, a, () => 0); expect(pair.shell.triangles + pair.trim.triangles).toBeLessThan(1400); expect(pair.shell.triangles).toBeGreaterThan(100);
   });
   it('has one thing worth coming for, and else only what nobody wanted', () => { const all = new Pockets().in('ambulance'); expect(all.filter((k) => ['medic', 'ammo', 'melee', 'gun', 'tool'].includes(ITEMS[k.id].kind))).toEqual([{ id: 'kit', n: 1 }]); });
   it('is no car to take apart or to draw gas from', () => { expect(isCar(a.kind)).toBe(false); expect(stripStreet(a.kind)).toBeNull(); });

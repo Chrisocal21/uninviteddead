@@ -1,5 +1,6 @@
 /** Draws what is left in the streets (`clutter.ts` says where), in the same worn material as the buildings. No real makes. */
 import { mulberry32 } from '../land/util/rng';
+import { leftovers } from './breakdownView';
 import type { Item } from './clutter';
 import { look, type Pair, type V } from './fronts';
 import type { Kit, Look } from './kit';
@@ -64,6 +65,7 @@ export function drop(pair: Pair, it: Item, groundAt: (x: number, z: number) => n
       const [a, b, c, d] = it.points.map((p) => groundAt(p.x, p.z)); for (const k of [shell, trim]) k.at(it.x, (a + b + c + d) / 4 - 0.012, it.z, it.yaw, (b + c - a - d) / 2 / L, (c + d - a - b) / 2 / W);
       layTires(pair, laidOf(it.kind, it.seed), 0.86 + rnd() * 0.22); break;
     }
+    case 'ambulance': leftovers(pair, it, groundAt); break; // itself is drawn with the cars
     default: break;
   }
 }

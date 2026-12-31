@@ -43,7 +43,7 @@ export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { 
   for (const { bridge: b, deck } of bridges) bridge(pairAt((b.a.x + b.b.x) / 2, (b.a.z + b.b.z) / 2).shell, b, deck, groundAt);
   /** Where each thing in the streets is in the meshes, so it can be taken out of them. */
   const lies = new Map<Item, { pair: Crew; all: Span }>(), meshes = new Map<Kit, Mesh>();
-  for (const it of clutter.items) if (!it.look) { const pair = pairAt(it.x, it.z); lies.set(it, { pair, all: during(pair, () => drop(pair, it, groundAt)) }); }
+  for (const it of clutter.items) if (!it.look || it.kind === 'ambulance') { const pair = pairAt(it.x, it.z); lies.set(it, { pair, all: during(pair, () => drop(pair, it, groundAt)) }); }
   const cars = weather && createCars(new Map(clutter.items.flatMap((it) => (it.look ? [[it, it.look] as const] : []))), groundAt, weather); if (cars) object.add(cars.object);
   for (const [a, b] of clutter.wires) wire(pairAt(a.x, a.z), a, b, groundAt);
   object.name = 'town';

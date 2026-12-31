@@ -53,7 +53,7 @@ export function waterLeft(gone: Gone, now: number): { all: number; now: number }
   let all = 0, out = 0; for (let i = 0; i < TANKFUL.all; i++) if (!gone.has(`pumper:${i}`)) all++; for (let i = 0; i < TANKFUL.day; i++) if ((gone.get(`pumperday:${i}`) ?? 0) <= now) out++; return { all, now: Math.min(all, out) };
 }
 /** One bottle out of it: what to note down, or null when nothing comes. */
-export function tapped(gone: Gone, now: number): [key: string, until: number][] | null {
+export function fromTank(gone: Gone, now: number): [key: string, until: number][] | null {
   if (!waterLeft(gone, now).now) return null; const of = (n: number, name: string, free: (k: string) => boolean) => { for (let i = 0; i < n; i++) if (free(name + i)) return name + i; return name; };
   return [[of(TANKFUL.all, 'pumper:', (k) => !gone.has(k)), 1e9], [of(TANKFUL.day, 'pumperday:', (k) => (gone.get(k) ?? 0) <= now), now + TANKFUL.back]];
 }

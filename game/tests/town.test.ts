@@ -82,9 +82,9 @@ describe.each(insides.map((s, i) => ({ s, name: `${s.plan} ${i}` })))('going int
     if (wall) for (const { x, z, p } of indoors) for (let a = 0; a < 6.2; a += 0.8) { const hit = spotBy([s], { x, z, y: s.floor, yaw: a }); if (hit && wall.d1 - wall.d0 < 0.2 && p.x > wall.x0 && p.x < wall.x1) expect(p.d < wall.d0).toBe((hit.block.d0 + hit.block.d1) / 2 < wall.d0); }
   });
   it('has its things inside its walls, clear of each other, and no wall you can walk through', () => {
-    const things = s.blocks.filter((b) => !isWall(b) && b.what !== 'boards');
+    const things = s.blocks.filter((b) => !isWall(b) && b.what !== 'boards' && b.what !== 'rig'), solid = s.blocks.filter((b) => b.what !== 'rig'); // the engine's nose stands out of its door: `station.test.ts`
     for (const b of things) { expect(b.x1 - b.x0, b.what).toBeGreaterThan(0.2); expect(b.d1 - b.d0, b.what).toBeGreaterThan(0.2); expect(b.x0).toBeGreaterThan(0.2); expect(b.x1).toBeLessThan(s.W - 0.2); expect(b.d0).toBeGreaterThan(0.2); expect(b.d1).toBeLessThan(s.D - 0.2); }
-    for (const [i, a] of s.blocks.entries()) for (const b of s.blocks.slice(i + 1)) if (!isWall(a) || !isWall(b)) expect(Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 0.01 && Math.min(a.d1, b.d1) - Math.max(a.d0, b.d0) > 0.01 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 0.01, `${a.what} in ${b.what}`).toBe(false);
+    for (const [i, a] of solid.entries()) for (const b of solid.slice(i + 1)) if (!isWall(a) || !isWall(b)) expect(Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 0.01 && Math.min(a.d1, b.d1) - Math.max(a.d0, b.d0) > 0.01 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 0.01, `${a.what} in ${b.what}`).toBe(false);
     for (let x = 0.1; x < s.W; x += 0.4) for (let d = 0.1; d < s.D; d += 0.4) { const p = s.at(x, d); expect(s.floor).toBeGreaterThan(land(p.x, p.z)); }
     expect(indoors.some(({ p }) => p.x < 0.2 || p.x > s.W - 0.2)).toBe(false);
   });

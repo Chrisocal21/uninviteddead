@@ -126,7 +126,7 @@ import { PUT, oldBarrels } from './world/barrels';
 import { GRILL, grillKey, grillRound, grillsOf, hooked } from './world/grills';
 import { createGrills } from './world/grillsView';
 import { createMemorial } from './world/memorialView';
-import { BROKEN, LOCKER, PLATE, PRIED, TAKEN, VALVE, axeAt, caseNow, engineOf, glassAt, onEngine, powerAt, rampOf, rampOn, tapped, waterLeft, yardOf } from './world/station';
+import { BROKEN, LOCKER, PLATE, PRIED, TAKEN, VALVE, axeAt, caseNow, engineOf, glassAt, onEngine, powerAt, rampOf, rampOn, fromTank, waterLeft, yardOf } from './world/station';
 import { bare as bareText, goodsIn, shelfName } from './loot/shops';
 import { BAR, DRAWER, HAD, barOf, drawerOf } from './loot/sawedoff';
 import { DRY, ofWorth, Pack, Pockets, ITEMS, PLACES, SPOTS, placesIn, eaten, hand, item, seedOf, told, leaves, type ItemId, type Stack } from './loot/loot';
@@ -1587,7 +1587,7 @@ async function main() {
     if (jammed && !picked.has(PRIED) && by(jammed, 1.5)) return !pack.count('crowbar') ? { hint: 'This locker is bent shut. A crowbar would open it' } : { hint: `${key} to pry the bent locker open`, now: true, act: () => levering(() => { if (picked.has(PRIED)) return; picked.set(PRIED, 1e9); pried(); sounds.clank(0.7); hammered = performance.now() + 400; say2('The door comes off. Nobody ever got into this one'); }) };
     if (valve && by(valve, 1.4)) {
       const { all, now } = waterLeft(picked, land.clock.hours), n = Math.min(now, pack.count('bottle')); if (!all) return { hint: 'The tank of the engine is dry' }; if (!now) return { hint: 'Only a drip comes out. By tomorrow the pipe has run full again' }; if (!n) return { hint: 'There is old water in the tank. It takes an empty bottle' };
-      return { hint: `${key} to fill ${n > 1 ? `${n} bottles` : 'a bottle'} from the tank`, act: () => { let k = 0; for (; k < n && pack.count('bottle') && pack.room('river'); k++) { const took = tapped(picked, land.clock.hours); if (!took) break; pack.take('bottle'); pack.add({ id: 'river', n: 1 }); for (const [name, until] of took) picked.set(name, until); } if (!k) return say2('Your pack is full'); noise('water'); say2(`Filled ${k > 1 ? `${k} bottles` : 'a bottle'}. It is older than you think: boil it at a fire`); } };
+      return { hint: `${key} to fill ${n > 1 ? `${n} bottles` : 'a bottle'} from the tank`, act: () => { let k = 0; for (; k < n && pack.count('bottle') && pack.room('river'); k++) { const took = fromTank(picked, land.clock.hours); if (!took) break; pack.take('bottle'); pack.add({ id: 'river', n: 1 }); for (const [name, until] of took) picked.set(name, until); } if (!k) return say2('Your pack is full'); noise('water'); say2(`Filled ${k > 1 ? `${k} bottles` : 'a bottle'}. It is older than you think: boil it at a fire`); } };
     }
     const yard = grills.find((k) => Math.hypot(k.x - player.x, k.z - player.z) < 1.7 && by(k, 1.7)); if (yard && hooked(yard, picked)) return { hint: `${key} to unhook the propane tank`, act: () => { if (pack.add({ id: 'propaneTank', n: 1 })) return say2('Your pack is full'); picked.set(grillKey(yard), 1e9); grillsDrawn.show(player); sounds.clank(0.4); say2('A propane tank. It runs a generator for about a night'); } };
     if (g && !g.held && by(g, 1.5)) {

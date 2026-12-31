@@ -17,7 +17,8 @@ export const NOSE = 1;
 
 const { PI, sin, cos, hypot, max, min, sign } = Math, lerp = (a: number, b: number, t: number) => a + (b - a) * t, grid = (n: number, a = 0, b = 1) => Array.from({ length: n + 1 }, (_, i) => lerp(a, b, i / n));
 const cross = (a: V, b: V): V => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], sub = (a: V, b: V): V => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], unit = (a: V): V => { const l = hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
-type Way = { rust?: number; /** Also its mirror image on the other side. */ both?: boolean };
+type Way = { rust?: number; /** Also its mirror image on the other side. */ both?: boolean; /** Only on the right (1), or only the mirror image (-1). */ side?: 1 | -1 };
+const sidesOf = ({ both, side }: Way): (1 | -1)[] => (side ? [side] : both ? [1, -1] : [1]);
 /** A few tools to put faces down with. */
 class Smith {
   readonly far = fresh(); readonly near = fresh(); readonly glass = new Panes(); readonly hull = { pos: [] as number[], idx: [] as number[] }; private into: Shape = this.far.body;
@@ -28,8 +29,8 @@ class Smith {
   loose(piece: Piece, draw: () => void) { const was = this.into; this.into = this.far[piece]; draw(); this.into = was; }
   private point(p: V, n: V, what: Stuff, rust: number, twin: number) { const s = this.into; s.pos.push(...p); s.nor.push(...n); s.what.push(what); s.rust.push(rust); s.twin.push(twin); }
   /** A flat face, corners anticlockwise from outside. */
-  face(pts: V[], what: Stuff, { rust = 0.2, both = false }: Way = {}) {
-    for (const s of both ? [1, -1] : [1]) { const p = s > 0 ? pts : pts.map(([x, y, z]): V => [x, y, -z]).reverse(), n = unit(cross(sub(p[1], p[0]), sub(p[p.length - 1], p[0]))), b = this.into.pos.length / 3; for (const q of p) this.point(q, n, what, rust, s < 0 ? 1 : 0); for (let i = 2; i < p.length; i++) this.into.idx.push(b, b + i - 1, b + i); }
+  face(pts: V[], what: Stuff, o: Way = {}) {
+    const { rust = 0.2 } = o; for (const s of sidesOf(o)) { const p = s > 0 ? pts : pts.map(([x, y, z]): V => [x, y, -z]).reverse(), n = unit(cross(sub(p[1], p[0]), sub(p[p.length - 1], p[0]))), b = this.into.pos.length / 3; for (const q of p) this.point(q, n, what, rust, s < 0 ? 1 : 0); for (let i = 2; i < p.length; i++) this.into.idx.push(b, b + i - 1, b + i); }
     return this;
   }
   /** The two sides of something thin. */
@@ -40,9 +41,9 @@ class Smith {
     f('r', [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]]); f('l', [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]]); f('f', [[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]]); f('b', [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]]); f('u', [[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]]); f('d', [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]]); return this;
   }
   /** A smooth skin over a grid of points, seen from the side its corners go round anticlockwise (u, then v). */
-  skin(us: number[], vs: number[], f: (u: number, v: number) => V, what: Stuff, { rust = 0.2, both = false }: Way = {}) {
-    const m = vs.length, e = 1e-3, u1 = us[us.length - 1], v1 = vs[m - 1], du = (u1 - us[0]) * e, dv = (v1 - vs[0]) * e, lo = (v: number, a: number, b: number) => min(max(v, min(a, b)), max(a, b));
-    for (const s of both ? [1, -1] : [1]) {
+  skin(us: number[], vs: number[], f: (u: number, v: number) => V, what: Stuff, way: Way = {}) {
+    const { rust = 0.2 } = way, m = vs.length, e = 1e-3, u1 = us[us.length - 1], v1 = vs[m - 1], du = (u1 - us[0]) * e, dv = (v1 - vs[0]) * e, lo = (v: number, a: number, b: number) => min(max(v, min(a, b)), max(a, b));
+    for (const s of sidesOf(way)) {
       const b = this.into.pos.length / 3; for (const u of us) for (const v of vs) { const p = f(u, v), a = sub(f(lo(u + du, us[0], u1), v), f(lo(u - du, us[0], u1), v)), c = sub(f(u, lo(v + dv, vs[0], v1)), f(u, lo(v - dv, vs[0], v1))), n = unit(cross(a, c)); this.point([p[0], p[1], p[2] * s], [n[0], n[1], n[2] * s], what, rust, s < 0 ? 1 : 0); }
       for (let i = 0; i < us.length - 1; i++) for (let j = 0; j < m - 1; j++) { const a = b + i * m + j, c = a + m; this.into.idx.push(...(s > 0 ? [a, c, c + 1, a, c + 1, a + 1] : [a, c + 1, c, a, a + 1, c + 1])); }
     }
@@ -70,10 +71,10 @@ class Smith {
   /** A box of its shadow. */
   shade(x0: number, x1: number, y0: number, y1: number, w: number) { const { pos, idx } = this.hull, b = pos.length / 3; for (const y of [y0, y1]) for (const [x, z] of [[x0, -w], [x1, -w], [x1, w], [x0, w]]) pos.push(x, y, z); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; idx.push(b + i, b + 4 + i, b + j, b + j, b + 4 + i, b + 4 + j); } idx.push(b + 4, b + 6, b + 5, b + 4, b + 7, b + 6); return this; }
   /** A wheel at `x`, its outer side at `z`. The tire has long gone flat. */
-  wheel(x: number, z: number, R: number, w: number, hub: Stuff, deep = 0.05) {
-    const y = R - 0.07, T: Way = { rust: 0, both: true };
+  wheel(x: number, z: number, R: number, w: number, hub: Stuff, deep = 0.05, /** Only this one of the two. */ side?: 1 | -1) {
+    const y = R - 0.07, T: Way = { rust: 0, both: true, side };
     this.round('z', [x, y, z - w / 2], this.lo ? [[-w / 2, R * 0.6], [-w / 2, R], [w / 2, R], [w / 2, R * 0.6]] : [[-w / 2, R * 0.58], [-w / 2, R * 0.9], [-w * 0.36, R], [w * 0.36, R], [w / 2, R * 0.9], [w / 2, R * 0.6]], 'tire', 20, { ...T, flat: true });
-    this.round('z', [x, y, z], this.lo ? [[-deep, R * 0.6], [-deep, 0.001]] : [[0.004, R * 0.6], [0.004, R * 0.53], [-deep, R * 0.46], [-deep, R * 0.2], [0.02, R * 0.17], [0.02, 0.001]], hub, 16, { both: true, rust: 0.7 }); return this;
+    this.round('z', [x, y, z], this.lo ? [[-deep, R * 0.6], [-deep, 0.001]] : [[0.004, R * 0.6], [0.004, R * 0.53], [-deep, R * 0.46], [-deep, R * 0.2], [0.02, R * 0.17], [0.02, 0.001]], hub, 16, { ...T, rust: 0.7 }); return this;
   }
   /** Straight strokes on an upright face: `at` gives the place for (along, up). */
   strokes(text: string, x: number, y: number, w: number, h: number, gap: number, t: number, what: Stuff, at: (u: number, v: number) => V) {
@@ -171,7 +172,7 @@ function ambulance(k: Smith) {
   // the box: walls with a round edge along the top, open at the back
   const arcs = grid(some(12, 5), 0, PI), arch = (at: number, r: number) => (a: number): [number, number] => [at - cos(a) * r, max(0.44, wy + sin(a) * r)], hub = arch(bx, 0.5), e = 0.09;
   for (const [a, b] of [[x0, bx - 0.5], [bx + 0.5, x1]]) k.face([[a, 0.44, W], [b, 0.44, W], [b, 1, W], [a, 1, W]], 'paint', { both: true, rust: 0.8 }); k.skin(arcs, [0, 1], (a, v) => [hub(a)[0], v ? 1 : hub(a)[1], W], 'paint', { both: true, rust: 0.85 }).skin(arcs, [0, 1], (a, v) => [...hub(a), lerp(0.5, W, v)] as V, 'under', { both: true });
-  k.face([[x0, 1, W], [x1, 1, W], [x1, y1 - e, W], [x0, y1 - e, W]], 'paint', { both: true, rust: 0.25 }).skin([x0, x1], some(grid(3, 0, PI / 2), [0, PI / 2]), (x, a) => [x, y1 - e + sin(a) * e, W - e + cos(a) * e], 'paint', { both: true }).face([[x0, y1, W - e], [x1, y1, W - e], [x1, y1, e - W], [x0, y1, e - W]], 'paint', { rust: 0.2 });
+  k.face([[x0, 1, W], [x1, 1, W], [x1, y1 - e, W], [x0, y1 - e, W]], 'paint', { both: true, rust: 0.5 }).skin([x0, x1], some(grid(3, 0, PI / 2), [0, PI / 2]), (x, a) => [x, y1 - e + sin(a) * e, W - e + cos(a) * e], 'paint', { both: true }).face([[x0, y1, W - e], [x1, y1, W - e], [x1, y1, e - W], [x0, y1, e - W]], 'paint', { rust: 0.2 });
   const front: V[] = [[x1, y0, W], [x1, y0, -W], [x1, y1 - e, -W], [x1, y1, e - W], [x1, y1, W - e], [x1, y1 - e, W]]; k.face(front, 'paint', { rust: 0.3 });
   // the frame of the back doors, and the doors swung wide
   const dz = 0.72, d0 = 0.66, d1 = 2.36; k.face([[x0, 0.44, dz], [x0, 0.44, W], [x0, y1 - e, W], [x0, y1 - e, dz]], 'paint', { both: true, rust: 0.5 }).face([[x0, d1, -dz], [x0, d1, dz], [x0, y1 - e, dz], [x0, y1 - e, -dz]], 'paint').face([[x0, y1 - e, -W], [x0, y1 - e, W], [x0, y1, W - e], [x0, y1, e - W]], 'paint').face([[x0, 0.44, -dz], [x0, 0.44, dz], [x0, d0, dz], [x0, d0, -dz]], 'paint', { rust: 0.7 });
@@ -179,23 +180,23 @@ function ambulance(k: Smith) {
     const flip = (u0: number, u1: number, a: number, b: number, o: number): V[] => [p(u1, a, o), p(u0, a, o), p(u0, b, o), p(u1, b, o)], inner = (u0: number, u1: number, a: number, b: number, o: number): V[] => [p(u0, a, o), p(u1, a, o), p(u1, b, o), p(u0, b, o)];
     for (const [a, b] of [[d0, 1.6], [2.1, d1]]) { put(flip(0, 1, a, b, 0.03), 'paint'); put(inner(0, 1, a, b, 0), 'plate'); } for (const [u, v] of [[0, 0.16], [0.84, 1]]) { put(flip(u, v, 1.6, 2.1, 0.03), 'paint'); put(inner(u, v, 1.6, 2.1, 0), 'plate'); } put([p(1, d0, 0), p(1, d0, 0.03), p(1, d1, 0.03), p(1, d1, 0)], 'black');
     if (s > 0) k.pane([p(0.84, 1.6, 0.015), p(0.16, 1.6, 0.015), p(0.16, 2.1, 0.015), p(0.84, 2.1, 0.015)]); } // the other one is broken out
-  // the room in it: bare shelves with their doors open, a bench, and the stretcher half out
+  // the room in it: bare shelves with their doors open, and a bench. The stretcher is outside (`breakdown.ts`)
   const iw = W - 0.04, f = 0.68, wall: Stuff = 'plate'; k.face([[x0, f, iw], [x1 - 0.05, f, iw], [x1 - 0.05, f, -iw], [x0, f, -iw]], 'dash', { rust: 0.3 }).face([[x1 - 0.05, f, -iw], [x1 - 0.05, f, iw], [x1 - 0.05, y1 - 0.05, iw], [x1 - 0.05, y1 - 0.05, -iw]], wall).face([[x1, f, iw], [x0, f, iw], [x0, y1 - 0.05, iw], [x1, y1 - 0.05, iw]], wall, { both: true }).face([[x0, y1 - 0.05, -iw], [x1, y1 - 0.05, -iw], [x1, y1 - 0.05, iw], [x0, y1 - 0.05, iw]], wall);
   k.box(-2.7, 0.4, f, 1.12, 0.52, iw, 'cloth', { not: 'dr' }); if (!lo) {
     k.box(-2.6, 0.7, f, 1.05, -iw, -0.62, wall, { not: 'dl' }).box(-2.6, 0.7, 1.55, 1.6, -iw, -0.66, wall).box(-2.6, 0.7, 2.05, 2.1, -iw, -0.66, wall); for (const x of [-2.6, -1.78, -0.96, -0.14, 0.68]) k.box(x, x + 0.03, 1.05, 2.6, -iw, -0.66, wall, { not: 'd' });
-    k.fine(() => { for (const [x, y, a] of [[-2.58, 1.08, 1.9], [-1.76, 1.62, 1.3], [-0.94, 1.08, 2.3], [-0.12, 1.62, 0.9]]) k.sheet([[x, y, -0.65], [x + cos(a) * 0.78, y, -0.65 + sin(a) * 0.78], [x + cos(a) * 0.78, y + 0.42, -0.65 + sin(a) * 0.78], [x, y + 0.42, -0.65]], 'glassy', 'steel'); k.box(-1.5, -1.3, 1.05, 1.15, -0.95, -0.8, 'pale').box(-2.35, -2.2, 1.05, 1.1, -0.9, -0.72, 'pale'); });
-    // the stretcher: it rolled half out and stopped
-    const sx = -4.35, sl = 1.95, sy = 0.86, z = -0.12; k.box(sx, sx + sl, sy, sy + 0.08, z - 0.27, z + 0.27, 'cloth', { rust: 0 }).skin([sx + 0.75, sx + 1.75], grid(5, 0, 1), (x, v) => [x, sy + 0.085 + 0.05 * sin(v * PI) + 0.012 * sin(x * 21), z + lerp(-0.29, 0.29, 1 - v)], 'wool', { rust: 0 }).face([[sx + 0.75, 0.62, z + 0.3], [sx + 1.4, 0.7, z + 0.3], [sx + 1.75, sy + 0.09, z + 0.29], [sx + 0.75, sy + 0.09, z + 0.29]], 'wool', { rust: 0 }).face([[sx + 1.75, sy + 0.09, z + 0.3], [sx + 1.4, 0.7, z + 0.302], [sx + 0.75, 0.62, z + 0.302], [sx + 0.75, sy + 0.09, z + 0.302]].map((p) => [p[0], p[1], p[2] - 0.004] as V), 'wool');
-    k.fine(() => { k.pipe([[sx - 0.03, sy, z + 0.29], [sx + sl, sy, z + 0.29]], 0.016, 'chrome', 6).pipe([[sx - 0.03, sy, z - 0.29], [sx + sl, sy, z - 0.29]], 0.016, 'chrome', 6).pipe([[sx - 0.03, sy, z - 0.29], [sx - 0.03, sy, z + 0.29]], 0.016, 'chrome', 6); for (const g of [-0.25, 0.25]) { k.pipe([[sx + 0.25, sy, z + g], [sx + 0.75, 0.1, z + g]], 0.014, 'chrome', 5).pipe([[sx + 0.8, sy, z + g], [sx + 0.3, 0.1, z + g]], 0.014, 'chrome', 5); for (const x of [0.3, 0.75]) k.round('z', [sx + x, 0.07, z + g], [[-0.015, 0.001], [-0.015, 0.07], [0.015, 0.07], [0.015, 0.001]], 'rubber', 8); } k.box(sx + 0.1, sx + 0.5, sy + 0.08, sy + 0.17, z - 0.2, z + 0.2, 'pale'); });
+    k.fine(() => { for (const [x, y, a] of [[-2.58, 1.08, 1.9], [-1.76, 1.62, 1.3], [-0.94, 1.08, 2.3], [-0.12, 1.62, 0.9]]) k.sheet([[x, y, -0.65], [x + cos(a) * 0.78, y, -0.65 + sin(a) * 0.78], [x + cos(a) * 0.78, y + 0.42, -0.65 + sin(a) * 0.78], [x, y + 0.42, -0.65]], 'plate', 'pale'); k.box(-1.5, -1.3, 1.05, 1.15, -0.95, -0.8, 'pale').box(-2.35, -2.2, 1.05, 1.1, -0.9, -0.72, 'pale'); });
   }
   // the van in front of it
   const wind = (y: number) => lerp(2.42, 1.72, (y - 1.18) / 0.72), nose = 3.12, cab = arch(fx, 0.47);
   k.skin(arcs, [0, 1], (a, v) => [cab(a)[0], v ? 0.92 : cab(a)[1], C], 'paint', { both: true, rust: 0.95 }).skin(arcs, [0, 1], (a, v) => [...cab(a), lerp(0.45, C, v)] as V, 'under', { both: true }); for (const [a, b] of [[x1, fx - 0.47], [fx + 0.47, nose]]) k.face([[a, 0.44, C], [b, 0.44, C], [b, 0.92, C], [a, 0.92, C]], 'paint', { both: true, rust: 0.9 });
-  k.face([[x1, 0.92, C], [nose, 0.92, C], [nose - 0.03, 0.98, C], [2.5, 1.14, C - 0.02], [x1, 1.2, C - 0.01]], 'paint', { both: true, rust: 0.4 }).face([[nose - 0.03, 0.98, C], [nose - 0.03, 0.98, -C], [2.42, 1.17, 0.02 - C], [2.42, 1.17, C - 0.02]].map((p) => p as V), 'paint', { rust: 0.45 }).face([[nose, 0.42, C], [nose, 0.42, -C], [nose, 0.92, -C], [nose - 0.03, 0.98, -C], [nose - 0.03, 0.98, C], [nose, 0.92, C]], 'paint', { rust: 0.6 });
+  k.face([[x1, 0.92, C], [nose, 0.92, C], [nose - 0.03, 0.98, C], [2.5, 1.14, C - 0.02], [x1, 1.2, C - 0.01]], 'paint', { both: true, rust: 0.4 }).face([[nose, 0.42, C], [nose, 0.42, -C], [nose, 0.92, -C], [nose - 0.03, 0.98, -C], [nose - 0.03, 0.98, C], [nose, 0.92, C]], 'paint', { rust: 0.6 });
+  // somebody opened the hood and did not get it going again: it still stands on its rod
+  const hx = 2.42 + 0.72 * cos(1.08), hy = 1.17 + 0.72 * sin(1.08); k.sheet([[2.42, 1.17, 0.03 - C], [2.42, 1.17, C - 0.03], [hx, hy, C - 0.05], [hx, hy, 0.05 - C]].map((p) => p as V).reverse(), 'paint', 'under', { rust: 0.5 }).face([[2.42, 0.74, C - 0.03], [nose - 0.03, 0.74, C - 0.03], [nose - 0.03, 0.74, 0.03 - C], [2.42, 0.74, 0.03 - C]], 'under').face([[2.42, 0.74, C - 0.03], [2.42, 0.74, 0.03 - C], [2.42, 1.17, 0.03 - C], [2.42, 1.17, C - 0.03]], 'under').face([[nose - 0.035, 0.74, 0.03 - C], [nose - 0.035, 0.74, C - 0.03], [nose - 0.035, 0.97, C - 0.03], [nose - 0.035, 0.97, 0.03 - C]], 'under').face([[nose - 0.03, 0.74, C - 0.02], [2.42, 0.74, C - 0.02], [2.42, 1.15, C - 0.02], [nose - 0.03, 0.97, C - 0.02]], 'under', { both: true });
+  k.box(2.5, 2.98, 0.74, 0.96, -0.3, 0.3, 'steel', { rust: 0.85, not: 'd' }); k.fine(() => { k.round('y', [2.72, 0.96, 0], [[0, 0.17], [0.09, 0.17], [0.09, 0.001]], 'black', 12).pipe([[3.0, 0.92, 0.12], [2.94, 1.04, 0.42], [2.62, 1.0, 0.66]], 0.028, 'black', 6).pipe([[2.96, 0.97, -0.82], [hx - 0.1, hy - 0.2, -0.82]], 0.009, 'chrome', 4).box(2.5, 2.72, 0.74, 0.79, -0.84, -0.6, 'steel', { rust: 0.9, not: 'd' }); });
   const roof = 1.96, hz = C - 0.09; k.face([[x1, roof, hz - 0.04], [1.66, roof, hz - 0.04], [1.66, roof, 0.04 - hz], [x1, roof, 0.04 - hz]], 'paint').face([[x1, 1.88, hz], [1.74, 1.88, hz], [1.66, roof, hz - 0.04], [x1, roof, hz - 0.04]], 'paint', { both: true }).face([[1.74, 1.88, hz], [1.74, 1.88, -hz], [1.66, roof, 0.04 - hz], [1.66, roof, hz - 0.04]], 'paint');
   const at = (y: number, z: number): V => [wind(y), y, z], zAt = (y: number) => lerp(C - 0.02, hz, (y - 1.18) / 0.7); k.pane([at(1.18, zAt(1.18) - 0.07), at(1.18, 0.07 - zAt(1.18)), at(1.88, 0.07 - hz), at(1.88, hz - 0.07)]).sheet([at(1.18, zAt(1.18)), at(1.18, zAt(1.18) - 0.07), at(1.88, hz - 0.07), at(1.88, hz)], 'paint', 'dash', { both: true }).pane([[1.12, 1.2, zAt(1.2) - 0.01], [wind(1.2) - 0.14, 1.2, zAt(1.2) - 0.01], [wind(1.84) - 0.12, 1.84, hz - 0.01], [1.12, 1.84, hz - 0.01]], true);
   k.sheet([[x1, 1.2, zAt(1.2)], [1.12, 1.2, zAt(1.2)], [1.12, 1.88, hz], [x1, 1.88, hz]], 'paint', 'dash', { both: true }).sheet([[wind(1.2) - 0.14, 1.2, zAt(1.2)], [wind(1.2), 1.2, zAt(1.2)], [wind(1.88), 1.88, hz], [wind(1.88) - 0.12, 1.88, hz]], 'paint', 'dash', { both: true });
-  if (!lo) k.box(1.05, 1.5, 0.75, 1.0, 0.2, 0.82, 'cloth', { both: true, not: 'd' }).box(1.02, 1.16, 1.0, 1.62, 0.22, 0.8, 'cloth', { both: true, not: 'd' }).box(1.95, 2.4, 0.95, 1.18, -0.9, 0.9, 'dash', { not: 'f' }).face([[x1, 0.6, 0.94], [2.4, 0.6, 0.94], [2.4, 0.6, -0.94], [x1, 0.6, -0.94]], 'under').face([[2.4, 0.6, C - 0.03], [x1, 0.6, C - 0.03], [x1, 1.19, C - 0.03], [2.4, 1.19, C - 0.03]], 'dash', { both: true });
+  if (!lo) k.box(1.05, 1.5, 0.75, 1.0, 0.2, 0.82, 'cloth', { both: true, not: 'd' }).box(1.02, 1.15, 1.0, 1.46, 0.27, 0.75, 'cloth', { both: true, not: 'd' }).box(1.04, 1.12, 1.48, 1.64, 0.4, 0.62, 'cloth', { both: true }).box(1.95, 2.4, 0.95, 1.18, -0.9, 0.9, 'dash', { not: 'f' }).face([[x1, 0.6, 0.94], [2.4, 0.6, 0.94], [2.4, 0.6, -0.94], [x1, 0.6, -0.94]], 'under').face([[2.4, 0.6, C - 0.03], [x1, 0.6, C - 0.03], [x1, 1.19, C - 0.03], [2.4, 1.19, C - 0.03]], 'dash', { both: true });
   // its face: a grille, square lamps and a bumper
   k.face([[nose + 0.006, 0.6, 0.56], [nose + 0.006, 0.6, -0.56], [nose + 0.006, 0.88, -0.56], [nose + 0.006, 0.88, 0.56]], 'black').face([[nose + 0.01, 0.64, 0.9], [nose + 0.01, 0.64, 0.6], [nose + 0.01, 0.86, 0.6], [nose + 0.01, 0.86, 0.9]], 'lamp', { both: true, rust: 0 }).box(nose, nose + 0.13, 0.36, 0.54, -C, C, 'chrome', { rust: 0.85 });
   k.fine(() => { for (let i = 0; i < 5; i++) k.box(nose + 0.006, nose + 0.02, 0.625 + i * 0.053, 0.642 + i * 0.053, -0.56, 0.56, 'chrome', { not: 'blr' }); k.box(nose + 0.008, nose + 0.02, 0.6, 0.63, 0.6, 0.9, 'amber', { both: true, not: 'b' }).pipe([[2.2, 1.24, C - 0.02], [2.24, 1.4, C + 0.16]], 0.012, 'black', 4, { both: true }).box(2.22, 2.26, 1.3, 1.6, C + 0.08, C + 0.24, 'black', { both: true }).box(1.2, 1.36, 1.08, 1.11, C - 0.02, C + 0.03, 'black', { both: true, not: 'l' }); for (const x of [x1 + 0.08, 2.02]) k.face([[x, 0.92, C + 0.003], [x + 0.012, 0.92, C + 0.003], [x + 0.012, 1.17, C], [x, 1.17, C]], 'black', { both: true }); });
@@ -208,7 +209,12 @@ function ambulance(k: Smith) {
     // lockers in its sides: lines and handles
     for (const [a, b, u, v] of [[-3.0, -2.35, 0.62, 1.26], [-0.95, -0.25, 0.62, 1.26], [0.0, 0.8, 0.62, 2.2]]) { for (const x of [a, b]) k.face([[x, u, W + 0.003], [x + 0.012, u, W + 0.003], [x + 0.012, v, W + 0.003], [x, v, W + 0.003]], 'black', { both: true }); for (const y of [u, v]) k.face([[a, y, W + 0.003], [b, y, W + 0.003], [b, y + 0.012, W + 0.003], [a, y + 0.012, W + 0.003]], 'black', { both: true }); k.box(b - 0.16, b - 0.08, (u + v) / 2, (u + v) / 2 + 0.05, W, W + 0.02, 'chrome', { both: true, not: 'l' }); }
   });
-  k.box(x0 - 0.22, x0 - 0.02, 0.4, 0.5, -1, 1, 'steel', { rust: 0.85 }).wheel(fx, C - 0.02, R, 0.22, 'steel', 0.06).wheel(bx, W - 0.06, R, 0.42, 'steel', 0.12);
+  k.box(x0 - 0.22, x0 - 0.02, 0.4, 0.5, -1, 1, 'steel', { rust: 0.85 }).wheel(fx, C - 0.02, R, 0.22, 'steel', 0.06, -1).wheel(bx, W - 0.06, R, 0.42, 'steel', 0.12);
+  // the front wheel on the side of the road is off. It lies beside it, and the jack still holds
+  k.round('z', [fx, R - 0.04, C - 0.2], some([[-0.05, 0.001], [-0.05, 0.16], [0.05, 0.16], [0.05, 0.07], [0.09, 0.06], [0.09, 0.001]], [[-0.05, 0.16], [0.05, 0.16], [0.05, 0.001]]), 'steel', 14, { rust: 1 });
+  k.round('y', [2.75, 0.13, C + 0.86], some([[-0.12, R * 0.62], [-0.12, R * 0.92], [-0.05, R], [0.05, R], [0.11, R * 0.92], [0.11, R * 0.62], [0.02, R * 0.6]], [[-0.12, R], [0.11, R], [0.11, R * 0.6]]), 'tire', 18, { rust: 0 }).round('y', [2.75, 0.13, C + 0.86], [[0.03, R * 0.62], [0.05, R * 0.3], [0.09, R * 0.28], [0.09, 0.001]], 'steel', 14, { rust: 0.8 });
+  k.box(1.25, 1.5, -0.03, 0.03, C - 0.36, C - 0.14, 'steel', { rust: 1 }).round('y', [1.375, 0.03, C - 0.25], [[0, 0.05], [0.26, 0.045], [0.26, 0.03], [0.4, 0.03]], 'red', 8, { rust: 0.9 }).box(1.31, 1.44, 0.41, 0.44, C - 0.31, C - 0.19, 'steel', { rust: 1 });
+  k.fine(() => k.pipe([[1.42, 0.09, C - 0.25], [1.62, 0.05, C + 0.3]], 0.012, 'steel', 5, { rust: 1 }).pipe([[2.1, 0.03, C + 0.62], [1.72, 0.03, C + 0.84]], 0.012, 'steel', 5, { rust: 1 }).pipe([[1.82, 0.03, C + 0.55], [2.0, 0.03, C + 0.9]], 0.012, 'steel', 5, { rust: 1 }));
   k.shade(x0, x1, 0.45, y1, W).shade(x1, 1.75, 0.45, roof, 0.9).shade(1.75, nose, 0.4, 1.05, C);
 }
 /** `lo`: as it looks from afar: a few boxes. */

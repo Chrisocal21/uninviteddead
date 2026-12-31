@@ -3,6 +3,7 @@ import { mulberry32 } from '../land/util/rng';
 import { sdPolygon } from '../land/valley/geom';
 import { HIGHWAY_LANE, type Pt, type Road, type Walk } from '../land/valley/types';
 import type { Spot } from '../loot/loot';
+import { STRETCHER, leftAt } from './breakdown';
 import { MODELS, looksOf, type Look, type ModelName } from './cars/models';
 import { RIGS, type RigName } from './cars/rigs';
 import type { Climb } from './climbs';
@@ -153,14 +154,14 @@ export function solidOf(it: Item, groundAt: (x: number, z: number) => number): (
   if (it.kind === 'paper' || it.kind === 'tire') return [];
   const y = Math.min(...it.points.map((p) => groundAt(p.x, p.z))) - 0.1, base = groundAt(it.x, it.z), c = Math.cos(it.yaw), s = Math.sin(it.yaw), wood = it.kind === 'fence' || it.kind === 'pallets' || it.kind === 'pole' || it.kind === 'bench';
   if (it.kind === 'tires') return solidTires(laidOf('tires', it.seed), (u, v) => ({ x: it.x + u * c + v * s, z: it.z - u * s + v * c }), y, base).map((b) => ({ ...b, wood }));
-  if (it.kind === 'ambulance') { const pose = parkedPose(it, groundAt); return [...RIGS.ambulance.parts, [-STRETCHER, -it.long / 2, 0.95] as const].map(([a, b, top], n) => ({ points: corners(it.x + ((a + b) / 2) * c, it.z - ((a + b) / 2) * s, it.yaw, b - a, n === 3 ? 0.6 : it.wide), y0: y, y1: pose.y + ((a + b) / 2) * pose.pitch + top, wood })); }
+  if (it.kind === 'ambulance') { const pose = parkedPose(it, groundAt), bed = leftAt(it, 'stretcher'), low = groundAt(bed.x, bed.z), [l, w, high] = STRETCHER; return [...RIGS.ambulance.parts.map(([a, b, top]) => ({ points: corners(it.x + ((a + b) / 2) * c, it.z - ((a + b) / 2) * s, it.yaw, b - a, it.wide), y0: y, y1: pose.y + ((a + b) / 2) * pose.pitch + top, wood })), { points: corners(bed.x, bed.z, bed.yaw, l, w), y0: low - 0.1, y1: low + high, wood }]; }
   if (!isCar(it.kind)) return [{ points: it.points, y0: y, y1: base + (it.kind === 'bench' ? 0.45 : it.high), wood }];
   const { belt, back, cowl } = specOf(it), from = back + 0.1, to = cowl - 0.25, mid = (from + to) / 2;
   const pose = parkedPose(it, groundAt);
   return [{ points: it.points, y0: y, y1: pose.y + belt, wood }, { points: corners(it.x + mid * c, it.z - mid * s, it.yaw, to - from, it.wide * 0.8), y0: pose.y + belt - 0.05, y1: pose.y + mid * pose.pitch + it.high, wood }];
 }
-/** So far behind the middle of the ambulance the stretcher sticks out of it (m). */
-const STRETCHER = 3.85;
+/** Where you can still reach into the ambulance: so far behind the middle of it (m). */
+const BEHIND = 4.8;
 /** Where its front doors are along it (the front is at +x). */
 export const frontDoor = (it: Item): readonly [number, number] => { const { seams, doors } = specOf(it); return [seams[seams.length - 2] ?? doors[0], doors[1]]; };
 
@@ -183,7 +184,7 @@ export function behindWheel(it: Item, groundAt: (x: number, z: number) => number
 /** Every place to search in the cars: where it is, and where to stand for it. */
 export const carPlaces = (items: Item[]): { place: CarSpot; at: Pt; stands: Pt[] }[] => items.filter((i) => isCar(i.kind) || i.kind === 'ambulance').flatMap((car) => {
   const c = Math.cos(car.yaw), s = Math.sin(car.yaw), on = (u: number, v: number): Pt => ({ x: car.x + u * c + v * s, z: car.z - u * s + v * c }), L = car.long / 2, W = car.wide / 2;
-  if (car.kind === 'ambulance') return [{ place: parkedSpot(car, 'ambulance'), at: on(-L, 0), stands: [on(-STRETCHER - 0.4, 0), on(-L - 0.5, 0.8), on(-L - 0.5, -0.8)] }]; const [from, to] = frontDoor(car), door = (from + to) / 2;
+  if (car.kind === 'ambulance') return [{ place: parkedSpot(car, 'ambulance'), at: on(-L, 0), stands: [on(-L - 0.95, 0), on(-L - 0.5, 0.8), on(-L - 0.5, -0.8)] }]; const [from, to] = frontDoor(car), door = (from + to) / 2;
   return [{ place: parkedSpot(car, car.kind === 'pickup' ? 'bed' : 'trunk'), at: on(-L, 0), stands: [on(-L - 0.5, 0)] }, { place: parkedSpot(car, 'glovebox'), at: on(door, 0), stands: [on(door, W + 0.5), on(door, -W - 0.5)] }];
 });
 
@@ -196,9 +197,9 @@ export function carSpots(items: Item[]) {
   /** The one somebody at (x, z) is standing at and facing. */
   return (at: { x: number; z: number; yaw: number }, reach = 0.95): CarSpot | null => {
     let best: CarSpot | null = null, least = reach;
-    if (box && Math.hypot(at.x - box.x, at.z - box.z) < 6) { // from behind it, on either side of the stretcher or at the end of it
+    if (box && Math.hypot(at.x - box.x, at.z - box.z) < 6) { // from behind it, where its doors stand open
       const dx = at.x - box.x, dz = at.z - box.z, c = Math.cos(box.yaw), s = Math.sin(box.yaw), u = dx * c - dz * s, v = dx * s + dz * c, ahead = -Math.sin(at.yaw) * c + Math.cos(at.yaw) * s;
-      if (u < -box.long / 2 && u > -STRETCHER - 1.1 && Math.abs(v) < box.wide / 2 + 0.2 && ahead > 0.4) return inBox!;
+      if (u < -box.long / 2 && u > -BEHIND && Math.abs(v) < box.wide / 2 + 0.2 && ahead > 0.4) return inBox!;
     }
     for (const { car, back, front } of cars) {
       const dx = at.x - car.x, dz = at.z - car.z;
