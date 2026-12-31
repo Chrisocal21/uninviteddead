@@ -4,10 +4,11 @@ import { sdPolygon } from './land/valley/geom';
 import type { Pt } from './land/valley/types';
 import { CROPS, bedBy, bedSolid, feed as enrich, jobAt, left as hoursLeft, newYards, pass, patch as earth, pick, plant, water, type Bed } from './farm/garden';
 import { createGarden } from './farm/gardenView';
-import { HERDS, Herds, ROCKPORT_HERDS, type Animal } from './animals/herds';
+import { HERDS, Herds, ROCKPORT_HERDS, angry, type Animal } from './animals/herds';
 import { Word, lively } from './animals/share';
 import { createAnimals } from './animals/animalView';
-import { NATURE } from './animals/kinds';
+import { NATURE, type Kind } from './animals/kinds';
+import { INSIDE, PATIENCE, cannotRest, heard as heardOf, outside as prowls, restless, visits, wakes, type Place as BedAt } from './life/night';
 import { FOUL, ILL, KICKED, LEAP, MORNING, MOST, Needs, STRONG, SWUNG, crowdOn, isNight, runners, sleepy } from './life/needs';
 import { BY_HAND, BY_HATCHET, CHIPPED, CHIPS, FIBER, GROWS, PEBBLES, ROCKS, canMake, facing, lay, make, makings, rollBy, undergrowth, type Roll } from './camp/bedroll';
 import { CANS_NEED, FIRE_NEEDS, Trips, feed, fireBy, has, hungry, kindle, left as hoursOf, lit as burns, pay, soFar, strung, type Fire } from './camp/camping';
@@ -146,7 +147,7 @@ import { createDoors } from './world/doorsView';
 import { createMapModel } from './menu/model';
 import { createRoomLight, letsIn } from './world/roomLight';
 import { paneMaterial } from './world/panes';
-import { BLOW, DOOR, FULL, HAMMER, COST, bang, housed, jobsOf, keepWays, meets, pry, risk, round as goRound, refund, tooClose, solidsOf, stand as standAt, wayBy, waysOf, work, type Job as WayJob, type Way } from './world/ways';
+import { BLOW, DOOR, FULL, HAMMER, COST, bang, housed, jobsOf, keepWays, meets, pry, risk, round as goRound, refund, solidsOf, stand as standAt, wayBy, waysOf, work, type Job as WayJob, type Way } from './world/ways';
 import { createWays } from './world/waysView';
 import { heart, homeKey, homeName, homesOf, keepHomes, nearestHome, settle as moveIn, shut as allShut } from './life/homes';
 import { LEVELS, biteFor, dropBag, lastBag, levelOf, spill, whereTo, type Bag, type LevelId } from './life/level';
@@ -541,7 +542,7 @@ async function main() {
     if (on_ && p && !greeted && !t.room.first && !ride && !inside && Math.hypot(p.s.x - player.x, p.s.z - player.z) < 1.2) beside(p.s); // both came in at the same moment
     const at = twin.object.visible && !inside && !ride && !fly && !down && !p!.s.down && Math.abs(p!.s.y - player.y) < 1.4 ? giveWay(player, p!.s, player.yaw + (t.room.first ? 1.57 : -1.57), dt) : null, free = at && (push(at.x, at.z, BODY, player.y) ?? at); if (free) { player.x = free.x; player.z = free.z; }
     if (on_ && p && !greeted) { greeted = true; sounds.click(); sign(`${NAME} is here`); setTimeout(() => { if (greeted) say2('This world is the same for both of you. Nothing is saved'); }, 3600); }
-    if (on_) watchMate(dt); const to = hours === null ? null : t.room.clock(hours); if (to !== null) { land.clock.hours = to; land.setHour(land.clock.hour); if (Math.abs(to - hours!) > 0.5) caughtUp(); }
+    if (on_) watchMate(dt); const to = hours === null ? null : t.room.clock(hours); if (to !== null) { land.clock.hours = to; land.setHour(land.clock.hour); if (Math.abs(to - hours!) > 0.5 && !dozing) caughtUp(); }
     if (on_ && hush === Infinity) hush = t.now() + 3; if (on_ && waiting.length) townNews(); // what was there before you came makes no sound
     if (on_ && t.room.peer && t.now() > toldAt) { toldAt = t.now() + 0.2; telling('changes'); }
   };
@@ -1251,6 +1252,8 @@ async function main() {
   const handy = (): Chore | null => { if (fitting) return { hint: '' }; if (sat) return resting(); if (stayed && (!ride || ride.drive.still) && gateBy(HERE, player.x, player.z, LEAVES + 12)) { const g = stayed; return { hint: `${keyFor('search')} to go on to ${TOWNS[g.to].name}`, now: true, act: () => askEdge(g) }; } const mine = bagBy() ?? doorBuilt() ?? toRead(true); if (mine) return mine; const t = atHand(); if (t && (t.list.length || t.none)) return oneOf(t); if (ride) { const k = keyFor; if (!ride.wiring && ride.own && ride.own.strain > STUCK) return { hint: `Stuck. ${k('search')} to rock it free`, act: () => { if (ride!.own!.free()) { easing = EASE; carSounds.thud(3); } else say2('It will not move'); } }; return { hint: '' }; } return carry ? { hint: `${keyFor('search')} to set the ${NATURE[carry.kind].name} down`, act: setDown } : down || asleep || fly || corpse() || spot() ? null : gassing() ?? plumbing(); };
   /** Down on a chair, a couch or the edge of a bed, and up again. */
   const sitDown = (at: Seat | null) => { if (!at || sat) return; const theirs = together?.theirs()?.more.sit; if (theirs && Math.hypot(theirs.x - at.x, theirs.z - at.z) < 0.45) return say2(`${NAME} sits there`); sat = at; easing = EASE; stance.mode = 'stand'; player.yaw = at.yaw; player.pitch = -0.08; sounds.scuff(); };
+  /** The second of you lies there until the clock says what the night did (`life/night.ts`). The hours in between are hours slept. `from`: the hours when your eyes closed. `wait`: for how long yet (s). `cut`: something woke you both. */
+  let dozing: { from: number; wait: number; cut: boolean } | null = null;
   /** You lie in a bed and wait for the other player. `two`: there is one. */
   let abed_ = false; const two = () => !!together?.room.peer, theyLie = () => two() && !!together!.theirs()?.more.bed;
   const lieDown = (on: Seat | null) => { if (!on || sat) return; sat = on; abed_ = true; easing = EASE; stance.mode = 'stand'; player.yaw = on.yaw; player.pitch = 0.2; sounds.scuff(); };
@@ -1270,9 +1273,9 @@ async function main() {
   const bedside = (): (() => void) | null => { const at = bedSeat(); return at && (() => sitDown(bedSeat())); };
   /** What there is to do while you sit: nothing, for an hour. */
   const resting = (): Chore => {
-    if (abed_) return { hint: asleep ? '' : raid.on ? 'Walk to get up' : bedSays({ me: true, them: theyLie(), name: NAME, key: '', safe: '' }) }; if (two()) return { hint: 'Walk to get up' }; // an hour in a chair would be an hour for the other one too
+    if (abed_) return { hint: asleep ? '' : raid.on ? 'Walk to get up' : tooNear() ? `${cannotRest(tooNear()!)}. Walk to get up` : bedSays({ me: true, them: theyLie(), name: NAME, key: '', safe: '' }) }; if (two()) return { hint: 'Walk to get up' }; // an hour in a chair would be an hour for the other one too
     const up = 'Walk to get up'; if (asleep) return { hint: '' }; if (raid.on) return { hint: up };
-    if (horde.all.some((k) => k.here && k.mind.state !== 'dead' && tooClose(Math.hypot(k.walker.x - player.x, k.walker.z - player.z), k.mind.state !== 'wander', false))) return { hint: `The dead are too close to rest. ${up}` };
+    const no_ = tooBy([{ at: player, shut: false }]); if (no_) return { hint: `${no_ === 'dead' ? 'The dead are' : `A ${no_} is`} too close to rest. ${up}` };
     return { hint: `${keyFor('search')} to rest for an hour. ${up}`, now: true, act: () => { asleep = 1.8; hour_ = true; $('sleep').classList.add('on'); } };
   };
   /** The other one's computer thinks for the dead and the animals. */
@@ -1803,7 +1806,7 @@ async function main() {
       if (mineFire && !own) return { hint: on ? state : `${state}. It needs a branch` };
     }
     if (own || campAt('bedroll', player, 1.3) || bedNear(rooms, player) || cotBy(placed_, player)) {
-      const open_ = danger(), at_ = { x: player.x, y: player.y + 0.5, z: player.z }, shut_ = open_ < 1 && (!!within(at_) || !!built!.siege.roomAt(at_)); if (horde.all.some((k) => k.here && k.mind.state !== 'dead' && tooClose(Math.hypot(k.walker.x - player.x, k.walker.z - player.z), k.mind.state !== 'wander', shut_))) return { hint: 'You cannot rest with the dead so close' };
+      const no_ = tooNear(); if (no_) return { hint: cannotRest(no_) };
       if (raid.on) return { hint: 'You cannot sleep through this' };
       const big = raid.waits(land.clock.hours);
       if (two() && !big && sleepy(land.clock.hour)) { const roll = own ?? ((c) => c && { ...inCamp(c, c.parts.find((q) => q.what === 'bedroll')!.x, c.parts.find((q) => q.what === 'bedroll')!.z), yaw: c.yaw })(campAt('bedroll', player, 1.3)); return { hint: bedSays({ me: false, them: theyLie(), name: NAME, key, safe: tonight() }), now: true, act: () => lieDown(roll ? { x: roll.x, z: roll.z, y: floorAt(roll.x, roll.z, player.y + 0.4) - 0.1, yaw: roll.yaw } : bedSeat()) }; }
@@ -1831,26 +1834,46 @@ async function main() {
   };
   /** What is still to do before you sleep here, and what sleeping here would make of this house. */
   const tonight = () => { const s = within({ x: player.x, y: player.y + 0.5, z: player.z }); return bedLine(danger(), s && waysIn.get(s)!, !!s && !homes.has(homeKey(s)) && allShut(waysIn.get(s)!)); };
-  /** How likely something is to wake you here. Twice a night at most. */
-  const danger = () => { const s = within({ x: player.x, y: player.y + 0.5, z: player.z }); const room = s ? null : built!.siege.roomAt({ x: player.x, y: player.y + 0.5, z: player.z }), r = risk(s && waysIn.get(s)!, nightOf(land.clock.hours), !!rollBy(rolls, player)?.cans, room ? built!.siege.keeps(room) : null); return r >= 1 ? 1 : Math.min(0.95, r * hard().wake); };
+  /** How likely the dead are to wake somebody who sleeps here. */
+  const dangerAt = (p: Vec) => { const at = { x: p.x, y: p.y + 0.5, z: p.z }, s = within(at), room = s ? null : built!.siege.roomAt(at), r = risk(s && waysIn.get(s)!, nightOf(land.clock.hours), !!rollBy(rolls, p)?.cans, room ? built!.siege.keeps(room) : null); return r >= 1 ? 1 : Math.min(0.95, r * hard().wake); }, danger = () => dangerAt(player);
+  /** Behind shut doors? */
+  const shutAt = (p: Vec) => { const at = { x: p.x, y: p.y + 0.5, z: p.z }; return dangerAt(p) < 1 && (!!within(at) || !!built!.siege.roomAt(at)); };
+  /** Your bed, and the one of whoever plays with you once they lie in it. */
+  const beds_ = (): Vec[] => [player, ...(theyLie() ? [together!.theirs()!.s] : [])];
+  /** What is too close to sleep, if anything is. */
+  const tooBy = (at: BedAt[]) => restless(at, horde.all.flatMap((k) => (k.here && k.mind.state !== 'dead' ? [{ at: k.walker, mad: k.mind.state !== 'wander' }] : [])), herds.animals.flatMap((d) => (d.state === 'dead' ? [] : [{ kind: d.kind, at: d, mad: angry(d.state) }]))), tooNear = () => tooBy(beds_().map((p) => ({ at: p, shut: shutAt(p) })));
   let woken = { night: 0, times: 0 };
-  /** Something wakes you before morning: it is dark, and they are outside. */
+  /** Something got you up in the middle of the night: so many hours slept, and what you see and hear of it. */
+  const upAt = (slept: number, what: Kind | 'cans' | null) => { const in_ = shutAt(player);
+    woken.times++; if (!wound.open) health = Math.min(100, health + slept * 9); needs.energy = Math.min(100, needs.energy + slept * 11); needs.winded = false; growing(true);
+    if (what === 'cans') { sounds.rattle(0.8); sign('The cans woke you'); say2('Something is coming, but it is still a way off'); } else if (what) { sounds.groan(1); sounds.crack(0.5); sign(`A ${what} woke you`); say2(in_ ? 'It is nosing about outside. Stay in until it has gone' : 'It is right there. Back away from it, slowly'); } else { sounds.pound(0.8); sign('Something is outside'); }
+  };
+  /** The bear or boar that would come by this bed tonight, and how likely it does. */
+  const prowler = (p: Vec) => herds.animals.flatMap((d) => (d.state === 'dead' ? [] : [{ d, k: visits(d.kind, herds.fromHome(d, p), shutAt(p)) * hard().wake }])).reduce<{ d: Animal; k: number } | null>((a, b) => (b.k > (a?.k ?? 0) ? b : a), null);
+  /** Something wakes you before morning: it is dark, and they are outside. With two of you, both of you. */
   const startled = (): boolean => {
-    const night = nightOf(land.clock.hours), { hour } = land.clock, left = (4 - hour + 24) % 24; if (woken.night !== night) woken = { night, times: 0 };
-    if (tools.dead === 0 || left < 1 || left > 12 || woken.times > 1 || Math.random() >= danger()) return false;
-    woken.times++; const slept = left * (0.2 + 0.6 * Math.random()); land.setHour((hour + slept) % 24); if (!wound.open) health = Math.min(100, health + slept * 9); needs.energy = Math.min(100, needs.energy + slept * 11); needs.winded = false; growing(true);
-    meet(); horde.begin(you); const heard = rollBy(rolls, player)?.cans; horde.come(you, Math.min(5, 2 + Math.floor(night / 2)), heard ? 24 : 9); if (heard) { camping.rattle(rollBy(rolls, player)!); sounds.rattle(0.8); sign('The cans woke you'); say2('Something is coming, but it is still a way off'); } else { sounds.pound(0.8); sign('Something is outside'); } return true;
+    const night = nightOf(land.clock.hours), { hour } = land.clock; if (woken.night !== night) woken = { night, times: 0 };
+    const beds = beds_().map((p) => ({ p, by: prowler(p) })), up = wakes(hour, woken.times, beds.map(({ p, by }) => ({ risk: tools.dead === 0 ? 0 : dangerAt(p), beast: by?.k ?? 0 })), Math.random); if (!up) return false;
+    const { p, by } = beds[up.bed], beast = up.by === 'beast' ? by!.d : null; if (beast && !herds.visit(beast, p, (x, z) => !within({ x, y: p.y + 0.5, z }) && !built!.siege.roomAt({ x, y: p.y + 0.5, z }), shutAt(p) ? INSIDE : 0)) return false;
+    land.setHour((hour + up.slept) % 24); meet(); horde.begin(you); if (beast) { upAt(up.slept, beast.kind); return true; }
+    const roll = rollBy(rolls, p), cans = !!roll?.cans; horde.come(p === player ? you : mateNow() ?? you, Math.min(5, 2 + Math.floor(night / 2)), cans ? 24 : 9); if (cans) camping.rattle(roll!); upAt(up.slept, cans ? 'cans' : null); return true;
+  };
+  const dozes = (dt: number): 'yes' | 'no' => {
+    const d = (dozing ??= { from: land.clock.hours, wait: PATIENCE, cut: false }), says = heardOf(d.from, land.clock.hours);
+    if (says === 'waits') { if ((d.wait -= dt) > 0) return 'yes'; asleep = 0; dozing = null; return 'no'; } // the other one is still up
+    if (says === 'woken' && !d.cut) { d.cut = true; asleep = 1.4; } return 'no'; // a moment more, until you know who is out there
   };
   /** Dark, then morning: the hours go by for you, the gardens and everything else. */
   const sleeping = (dt: number) => {
-    if (abed_ && !asleep && !raid.on && both({ me: true, them: theyLie() })) { asleep = 1.8; $('sleep').classList.add('on'); } // both of you lie down: the night goes by for both
-    if (!asleep) return; const pair = two();
-    const was = asleep; asleep = Math.max(0, asleep - dt);
+    if (abed_ && !asleep && !raid.on && both({ me: true, them: theyLie() }) && !tooNear()) { asleep = 1.8; dozing = null; $('sleep').classList.add('on'); } // both of you lie down: the night goes by for both
+    if (!asleep) return; const pair = two(), second = pair && !hour_ && second_();
+    const was = asleep; asleep = Math.max(0, asleep - dt); if (second && was > 0.9) { if (dozes(dt) === 'yes') { asleep = Math.max(asleep, 0.91); return; } if (!asleep) { $('sleep').classList.remove('on'); return; } }
     if (hour_) { // the food on the fire, the garden and the day go on without you
       if (was > 0.9 && asleep <= 0.9) { hour_ = false; $('sleep').classList.remove('on'); for (const d of dishes) if (hot(d)) cook(d, 3600); land.setHour((land.clock.hour + 1) % 24); needs.energy = 100; needs.winded = false; if (wound.mends(needs.mends) > 0) health = Math.min(100, health + 10); growing(); say2(`An hour goes by. It is ${clockText(land.clock.hour)}`); asleep = 0; }
       return;
     }
-    if (was > 0.9 && asleep <= 0.9 && (pair || !startled())) { for (const d of dishes) if (hot(d)) cook(d, 3600); lived('night'); way_.reset(); if (!pair || sleepy(land.clock.hour)) land.setHour(MORNING); /* the other one's morning may be here already */ if (!wound.open) health = 100; needs.energy = 100; needs.winded = false; growing(true); const cosy = cosyHere().size, rested = restedFor(cosy); needs.rested = rested; const s = within({ x: player.x, y: player.y + 0.5, z: player.z }), won = s !== null && moveIn(homes, s, waysIn.get(s)!), kept = save(); meet(); horde.begin(you); sign(won ? `${homeName(s)} now` : `Day ${day()}${kept ? '. Saved' : ''}`); const next = warning(nightOf(land.clock.hours)); if (won) say2(`Its cupboards keep your things now, even if you die${next ? `. ${next}` : ''}`); else if (next) say2(next); else if (wound.open) say2('That wound is no better. Somebody has to see to it'); else if (cosy > 2) say2(`You slept well. Rested for ${rested} hours: you run longer and heal faster`); }
+    if (was > 0.9 && asleep <= 0.9 && second && dozing?.cut) { const night = nightOf(land.clock.hours); if (woken.night !== night) woken = { night, times: 0 }; upAt(land.clock.hours - dozing.from, prowls(beds_(), herds.animals) ?? (rollBy(rolls, player)?.cans ? 'cans' : null)); dozing = null; }
+    else if (was > 0.9 && asleep <= 0.9 && (second || !startled())) { dozing = null; for (const d of dishes) if (hot(d)) cook(d, 3600); lived('night'); way_.reset(); if (!pair || sleepy(land.clock.hour)) land.setHour(MORNING); /* the other one's morning may be here already */ if (!wound.open) health = 100; needs.energy = 100; needs.winded = false; growing(true); const cosy = cosyHere().size, rested = restedFor(cosy); needs.rested = rested; const s = within({ x: player.x, y: player.y + 0.5, z: player.z }), won = s !== null && moveIn(homes, s, waysIn.get(s)!), kept = save(); meet(); horde.begin(you); sign(won ? `${homeName(s)} now` : `Day ${day()}${kept ? '. Saved' : ''}`); const next = warning(nightOf(land.clock.hours)); if (won) say2(`Its cupboards keep your things now, even if you die${next ? `. ${next}` : ''}`); else if (next) say2(next); else if (wound.open) say2('That wound is no better. Somebody has to see to it'); else if (cosy > 2) say2(`You slept well. Rested for ${rested} hours: you run longer and heal faster`); }
     if (asleep <= 0.9) $('sleep').classList.remove('on'); if (abed_ && !asleep) getUp();
   };
   /** What the hand does for this. A felled trunk takes the hatchet, if you have it. */
@@ -2857,7 +2880,7 @@ async function main() {
     boxesDrawn.update(dt); camps.update(camera, playing() || live.on ? dt : 0); roomsDrawn.update(camera.position); furniture.update(camera, playing() || live.on ? dt : 0); larder.update(camera.position, dt);
     truckViews.forEach((v, i) => v.view.update(playing() || live.on ? dt : 0, trucks[i].opened, camera));
     land.clock.paused = tools.still || (!playing() && !live.on); // the menu is up: the day waits too
-    if (real === null) growing();
+    if (real === null) growing(dozing !== null);
     readings(dt);
     animals.update(playing() || live.on ? dt : 0, camera);
     garden.update(camera); roomLight.update(dt, camera.position, sunAt());
@@ -2873,7 +2896,7 @@ async function main() {
   cover.classList.add('ready');
   bar.done();
   menu.ready(saved?.hours ?? null, CAME !== undefined && !CAME.stay); if (together) say.textContent = roomLine();
-  if (import.meta.env.DEV) Object.assign(window, { ud: { tryOut: () => tryOut, kitchen: kitchen_, marks: marks_, makeTable, prepDrawn, together, bot: () => bot, theirAt: apart, theirBody: () => twin, joinIn: () => joinIn(), edge: { asking: () => asking_?.to ?? null, answer }, seen: seen_, chart: () => chart, pois, found: found_, wild, books: books_, readBook, baits, layBait, spoiling, topple, takeDown, lying_: downed_, regrowing, cast_: (l: Line | null) => { line = l; cast_ = 9; }, heart: inside_, memory, rack, refit, benchHere, props: props_, undo, pluck, forage, wildNear, apartAt, phone, album, notes, setCharge: (n: number) => { charge = n; }, charge: () => charge, power, larder, fridges_: roomOf_, lookedAt: looked, nameOf_: called, insides_: () => rooms, modelFor, plumbing, gassing, setPower, rodView, did, done: done_, felling, fallen: downed_, stumps, hew, berries, line: () => line, castOut, pullIn, atWater, inWater, dishes, recipes: recipes_, needs_: needs, openCook, hordes: () => hordes, storeys, kitHomes, furniture, boxes, makeBox, boxesDrawn, menu, built, building, builds, does, serve, double, camps, unlid, look4: search, torch, flash, fires, camping, makeFire, makeCans, makeRoll, bedroll, homes, mine_, bags, raidOf: () => raid, level: () => level, playAs, ways, waysIn, waysDrawn, raid, banged, changed, within, danger, tools, atWay, doors, swingDoor, tuner, pace, film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getBeside, towed: () => towed, aboard, getOut, ride: () => ride, outside, swapView, dust, wary, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = heroes[who](groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, fly: () => fly, takeOff, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
+  if (import.meta.env.DEV) Object.assign(window, { ud: { tooNear, startled, lieDown, getUp, abed: () => [abed_, asleep, dozing], tryOut: () => tryOut, kitchen: kitchen_, marks: marks_, makeTable, prepDrawn, together, bot: () => bot, theirAt: apart, theirBody: () => twin, joinIn: () => joinIn(), edge: { asking: () => asking_?.to ?? null, answer }, seen: seen_, chart: () => chart, pois, found: found_, wild, books: books_, readBook, baits, layBait, spoiling, topple, takeDown, lying_: downed_, regrowing, cast_: (l: Line | null) => { line = l; cast_ = 9; }, heart: inside_, memory, rack, refit, benchHere, props: props_, undo, pluck, forage, wildNear, apartAt, phone, album, notes, setCharge: (n: number) => { charge = n; }, charge: () => charge, power, larder, fridges_: roomOf_, lookedAt: looked, nameOf_: called, insides_: () => rooms, modelFor, plumbing, gassing, setPower, rodView, did, done: done_, felling, fallen: downed_, stumps, hew, berries, line: () => line, castOut, pullIn, atWater, inWater, dishes, recipes: recipes_, needs_: needs, openCook, hordes: () => hordes, storeys, kitHomes, furniture, boxes, makeBox, boxesDrawn, menu, built, building, builds, does, serve, double, camps, unlid, look4: search, torch, flash, fires, camping, makeFire, makeCans, makeRoll, bedroll, homes, mine_, bags, raidOf: () => raid, level: () => level, playAs, ways, waysIn, waysDrawn, raid, banged, changed, within, danger, tools, atWay, doors, swingDoor, tuner, pace, film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getBeside, towed: () => towed, aboard, getOut, ride: () => ride, outside, swapView, dust, wary, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = heroes[who](groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, fly: () => fly, takeOff, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
   const rest = leftovers = land.compileRest().then(() => chart.ready()); await rest; if (leftovers === rest) leftovers = null;
 }
 
