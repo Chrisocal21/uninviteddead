@@ -97,7 +97,7 @@ describe.each([['Concrete', CONCRETE], ['Rockport', ROCKPORT]] as const)('%s str
 
   it('keeps parked cars outside the passing lanes and settles their tyres on a grade', () => {
     const roads = layout.roads!;
-    const cars = clutter.items.filter((i) => isCar(i.kind));
+    const cars = clutter.items.filter((i) => isCar(i.kind) && !i.line); // the line out of town stands in one lane: queue.test.ts
     expect(cars.length).toBeGreaterThan(5);
     for (const car of cars) {
       for (const p of car.points) {

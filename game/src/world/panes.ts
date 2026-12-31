@@ -10,6 +10,7 @@ import { skyLight } from '../land/world/indoors';
 export type Behind = { x0: number; x1: number; y0: number; y1: number; deep: number; kind: 'home' | 'shop' | 'work'; luck: number };
 const KINDS = { home: 0, shop: 1, work: 2 };
 
+export type Glass = { x: number; y: number; z: number; ux: number; uz: number; w: number; h: number; /** The window it is in (`ways.ts`), where it can still be broken. */ way?: string };
 export class Panes {
   private pos: number[] = []; private nor: number[] = []; private room: number[] = []; private win: number[] = []; private who: number[] = []; private idx: number[] = [];
   private ox = 0; private oy = 0; private oz = 0; private c = 1; private s = 0;
@@ -24,6 +25,11 @@ export class Panes {
       this.room.push(x - r.x0, y - r.y0, r.x1 - r.x0, r.y1 - r.y0); this.win.push(x - x0, y - y0, x1 - x0, y1 - y0); this.who.push(r.luck, KINDS[r.kind], r.deep, (bare ? 1 : 0) + Math.round((Math.abs(x0 * 13.7 + y0 * 5.3 + this.ox * 3.1 + this.oz * 7.7) % 1) * 255) * 2);
     }
     this.idx.push(n, n + 1, n + 2, n, n + 2, n + 3); return this;
+  }
+  /** How many sheets there are, and what the ones from the `from`th on look like: the lower left corner, the way to the right, how wide and high. Only whole ones. */
+  get sheets() { return this.idx.length / 6; }
+  whole(from: number): Glass[] {
+    const out: Glass[] = []; for (let k = from; k < this.sheets; k++) { const i = k * 12, p = this.pos, w = Math.hypot(p[i + 3] - p[i], p[i + 5] - p[i + 2]); if (this.who[k * 16 + 3] < 512 && w > 0) out.push({ x: p[i], y: p[i + 1], z: p[i + 2], ux: (p[i + 3] - p[i]) / w, uz: (p[i + 5] - p[i + 2]) / w, w, h: p[i + 7] - p[i + 1] }); } return out;
   }
   geometry(): BufferGeometry {
     const g = new BufferGeometry(), put = (name: string, a: number[], k: number) => g.setAttribute(name, new BufferAttribute(new Float32Array(a), k));

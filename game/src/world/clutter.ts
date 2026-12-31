@@ -5,13 +5,14 @@ import { HIGHWAY_LANE, type Pt, type Road, type Walk } from '../land/valley/type
 import type { Spot } from '../loot/loot';
 import { MODELS, looksOf, type Look } from './cars/models';
 import type { Climb } from './climbs';
+import type { Left } from './leftView';
 import { along, sidesOf, street, type Plot } from './plots';
 import { HEAP, HEAPS, LONE, laidOf, solidTires } from './tires';
 
 export type Kind = 'sedan' | 'wagon' | 'pickup' | 'bin' | 'bags' | 'dumpster' | 'pallets' | 'bench' | 'mailbox' | 'fence' | 'pole' | 'paper' | 'tires' | 'tire';
 /** `long` runs along its own x, which `yaw` turns. */
-export type Item = { kind: Kind; x: number; z: number; yaw: number; long: number; wide: number; high: number; seed: number; points: Pt[]; /** Original parking spot for loot in old saves. */ saveAt?: Pt; /** Knocked over. */ down?: boolean; /** A car: which one, and its color. */ look?: Look };
-export type Clutter = { items: Item[]; /** Pairs of poles with wires between them. */ wires: [Item, Item][]; parking?: Pt[][] };
+export type Item = { kind: Kind; x: number; z: number; yaw: number; long: number; wide: number; high: number; seed: number; points: Pt[]; /** Original parking spot for loot in old saves. */ saveAt?: Pt; /** Knocked over. */ down?: boolean; /** A car: which one, and its color. */ look?: Look; /** In the line of cars that never got out (`queue.ts`): its tank ran dry. `bare`: searched long ago. */ line?: { bare: boolean } };
+export type Clutter = { items: Item[]; /** Pairs of poles with wires between them. */ wires: [Item, Item][]; parking?: Pt[][]; /** What people let go of when they fled: nothing one could use or bump into. */ left?: Left[] };
 export const CARS: Kind[] = ['sedan', 'wagon', 'pickup'];
 const SIZE: Record<Kind, readonly [number, number, number]> = { sedan: [4.5, 1.8, 1.42], wagon: [4.7, 1.82, 1.5], pickup: [5.2, 1.9, 1.75], bin: [0.6, 0.65, 1.05], bags: [0.9, 0.6, 0.5], dumpster: [1.9, 1.2, 1.25], pallets: [1.2, 1.05, 0.75], bench: [1.6, 0.5, 0.85], mailbox: [0.25, 0.5, 1.2], fence: [2, 0.1, 1.15], pole: [0.3, 0.3, 8.4], paper: [0.3, 0.22, 0], tires: HEAP, tire: LONE };
 export const isCar = (k: Kind) => CARS.includes(k);
@@ -20,12 +21,12 @@ export const laneWidth = (r: Road) => r.paint === 2 ? HIGHWAY_LANE : TOWN_LANE;
 
 /** How far everything keeps from the way to a door, and solid things from each other, so nobody gets pinched (m). */
 const DOORWAY = 1.1, GAP = 0.95;
-const corners = (x: number, z: number, yaw: number, long: number, wide: number): Pt[] => { const c = Math.cos(yaw), s = Math.sin(yaw); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => ({ x: x + (i * long * c + j * wide * s) / 2, z: z + (-i * long * s + j * wide * c) / 2 })); };
-const make = (kind: Kind, p: Pt, yaw: number, seed: number, down = false): Item => { const [long, wide, high] = SIZE[kind], lying = down && kind === 'bin'; return { kind, x: p.x, z: p.z, yaw, long: lying ? high : long, wide, high: lying ? 0.62 : high, seed, down, points: corners(p.x, p.z, yaw, lying ? high : long, wide) }; };
+export const corners = (x: number, z: number, yaw: number, long: number, wide: number): Pt[] => { const c = Math.cos(yaw), s = Math.sin(yaw); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => ({ x: x + (i * long * c + j * wide * s) / 2, z: z + (-i * long * s + j * wide * c) / 2 })); };
+export const make = (kind: Kind, p: Pt, yaw: number, seed: number, down = false): Item => { const [long, wide, high] = SIZE[kind], lying = down && kind === 'bin'; return { kind, x: p.x, z: p.z, yaw, long: lying ? high : long, wide, high: lying ? 0.62 : high, seed, down, points: corners(p.x, p.z, yaw, lying ? high : long, wide) }; };
 /** Spots all along an outline, no further apart than half a metre or so. */
 const edge = (p: Pt[]) => sidesOf(p).flatMap((s) => Array.from({ length: Math.max(1, Math.ceil(s.L / 0.6)) }, (_, k, n = Math.max(1, Math.ceil(s.L / 0.6))) => along(s, (s.L * k) / n)));
 const apart = (a: Item, b: Item) => Math.min(...edge(a.points).map((p) => sdPolygon(p, b.points)), ...edge(b.points).map((p) => sdPolygon(p, a.points)));
-const yawAlong = (ux: number, uz: number) => Math.atan2(-uz, ux);
+export const yawAlong = (ux: number, uz: number) => Math.atan2(-uz, ux);
 
 /** How likely somebody is to have old tires about, and how far apart they lie (m). */
 const TIRED = { works: 1, shop: 0.16, home: 0.07 }, SPREAD = 45;
