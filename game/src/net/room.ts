@@ -1,0 +1,70 @@
+/**
+ * Two people in one room: who is here, who plays which hero, whose clock it is, and the other one's packets turned back into smooth movement.
+ * The same rules whichever way the messages travel (`link.ts`). Pure: the time is handed in (s).
+ */
+import { other, type Who } from '../friend/duo';
+import type { PlayerState } from '../player/state';
+import { BEHIND, EVERY, Playback } from '../player/wire';
+import { VERSION, read, shown, told, type Hi, type More, type Msg } from './msg';
+
+/** How often you say that you are here, and how long somebody can be silent before they count as gone (s). */
+export const BEAT = 1, QUIET = 12;
+/** Standing still, a packet goes out only this often (s). After this long without one, they stand still where they were. */
+export const IDLE = 0.5, STALE = 0.8;
+/** Clocks further apart than this are put right (game hours). */
+export const APART = 0.03;
+export type Heard = 'came' | 'left' | 'full' | 'swap' | 'older' | { shot: PlayerState['gun'] };
+type Known = { id: string; born: number; who: Who; last: number; hours: number | null };
+type Peer = Known & { back: Playback; /** How far their clock is behind ours, at the quickest a message came. */ off: number | null; got: number; more: More; shots: number | null };
+
+export class Room {
+  /** Who you play. The first one in is Nora, the second takes whoever is left. */
+  who: Who; peer: Peer | null = null; /** Two others are here already. */ full = false;
+  private known = new Map<string, Known>(); private said = -Infinity; private sent = -Infinity; private was = ''; private met = false;
+  /** `lag`: how much later than usual the other one is shown, for a slow way there (s). `every`: how often you are sent. */
+  constructor(readonly id: string, readonly born: number, who: Who = 'her', readonly lag = 0, readonly every = EVERY) { this.who = who; }
+
+  private before(a: { id: string; born: number }, b: { id: string; born: number }) { return a.born !== b.born ? a.born < b.born : a.id < b.id; }
+  /** You were here first. */
+  get first() { return !this.peer || this.before(this, this.peer); }
+  /** What came in. What to send back goes into `out`. */
+  hear(raw: unknown, now: number, hours: number | null = null, out: Msg[] = []): Heard[] {
+    const m = read(raw), news: Heard[] = []; if (!m || m.id === this.id) return news;
+    if (m.t === 'bye') { this.known.delete(m.id); if (this.peer?.id === m.id) { this.peer = null; news.push('left'); } this.count(news, now); return news; }
+    if (m.t === 'me') {
+      const p = this.peer; if (!p || p.id !== m.id) return news; p.last = now; const late = now - m.at; p.off = p.off === null || late < p.off ? late : p.off + (late - p.off) * 0.004;
+      if (m.at <= p.got) return news; p.got = m.at; p.back.push(m.p, m.at); p.more = m.more; const shots = m.p[14] ?? 0; if (p.shots !== null && shots > p.shots) { const s = p.back.at(Infinity); if (s) news.push({ shot: s.gun }); } p.shots = shots; return news;
+    }
+    if (m.v !== VERSION) { news.push('older'); return news; }
+    this.known.set(m.id, { id: m.id, born: m.born, who: m.who, last: now, hours: m.hours }); if (m.ask) out.push(this.hi(hours)); this.count(news, now); return news;
+  }
+  /** Who of all these is with you: the two who came first. */
+  private count(news: Heard[], now: number) {
+    for (const [id, k] of this.known) if (now - k.last > QUIET) this.known.delete(id);
+    const sooner = [...this.known.values()].sort((a, b) => (this.before(a, b) ? -1 : 1)), mine = sooner.filter((k) => this.before(k, this)).length; const full = mine >= 2; if (full && !this.full) news.push('full'); this.full = full;
+    const next = full ? null : (this.peer && this.known.get(this.peer.id) && sooner.indexOf(this.known.get(this.peer.id)!) <= 1 ? this.known.get(this.peer.id)! : sooner[0] ?? null);
+    if (this.peer && this.peer.id !== next?.id) { this.peer = null; news.push('left'); }
+    if (next && !this.peer) { this.peer = { ...next, back: new Playback(), off: null, got: -Infinity, more: {}, shots: null }; news.push('came'); }
+    if (next && this.peer) { Object.assign(this.peer, { who: next.who, hours: next.hours, last: Math.max(next.last, this.peer.last) }); if (next.who === this.who && !this.first) { this.who = other(next.who); this.said = -Infinity; news.push('swap'); } }
+  }
+  private hi(hours: number | null, ask = false): Hi { return { t: 'hi', v: VERSION, id: this.id, born: this.born, who: this.who, hours, ask }; }
+  /** Every frame: what is due to be sent. `me`: null until you are in the game. `hours`: null until your clock runs. */
+  tick(now: number, me: PlayerState | null, hours: number | null, ride = false): { out: Msg[]; news: Heard[] } {
+    const out: Msg[] = [], news: Heard[] = [];
+    if (this.peer && now - this.peer.last > QUIET) this.known.delete(this.peer.id); this.count(news, now); if (this.full) return { out, news };
+    if (now - this.said >= BEAT) { out.push(this.hi(hours, this.said === -Infinity)); this.said = now; }
+    if (me && this.peer && now - this.sent >= this.every * 0.98) { const m = told(this.id, now, me, ride) as Extract<Msg, { t: 'me' }>, same = JSON.stringify([m.p, m.more]); if (same !== this.was || now - this.sent >= IDLE) { out.push(m); this.sent = now; this.was = same; } }
+    return { out, news };
+  }
+  bye(): Msg { return { t: 'bye', id: this.id }; }
+  /** The other one, as they are to be shown now, or null. */
+  at(now: number): { s: PlayerState; more: More } | null {
+    const p = this.peer; if (!p || p.off === null) return null; const t = now - p.off - this.lag, s = p.back.at(t); if (!s) return null;
+    const still = t - BEHIND - p.got > STALE ? { speed: 0, running: false } : {}; return { s: shown({ ...s, ...still }, p.more), more: p.more };
+  }
+  /** The hour your clock should have instead, or null. When you meet, it is the clock of whoever was here first. After that nobody goes back in time: it is whichever is further on. */
+  clock(hours: number): number | null {
+    const theirs = this.peer?.hours ?? null; if (theirs === null) return null; const fresh = !this.met; this.met = true;
+    if (fresh && !this.first && Math.abs(theirs - hours) > APART) return theirs; return theirs > hours + APART ? theirs : null;
+  }
+}

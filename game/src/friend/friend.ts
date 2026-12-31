@@ -57,7 +57,7 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
   const mind = new Companion<F>(kept), ground = o.ground(() => walker), walker: Walker = new Walker(ground), first = o.figure(ground);
   let figure = first;
   /** In the truck, or walking somewhere you cannot see. */
-  let aboard = false, trek = false, stuck = 0, wasUp = true, strafed = 0, swinging = false, behind: Way | null = null;
+  let gone = false, aboard = false, trek = false, stuck = 0, wasUp = true, strafed = 0, swinging = false, behind: Way | null = null;
   /** How long a wall has stood between you with no open way round it (s), and how long they have been on their way in, if every door is boarded up. */
   let parted = 0, shutOut: number | null = null;
   let chore: (Chore & { t: number; on: number; /** Something they killed: nobody told them to. */ own?: boolean; /** Something to build. */ build?: boolean; /** Only this one, then no more. */ only?: boolean }) | null = null, got: Stack[] | null = null, away = mind.trip !== null, leaving = 0, heading: Pt | null = null;
@@ -122,7 +122,7 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
 
   return {
     mind, walker, get object() { return figure.object; }, /** Another body for them. */ wear(body: Figure) { body.object.visible = false; figure = body; },
-    get aboard() { return aboard; }, get trek() { return trek || away; }, /** Out on a trip, and out of sight. */ get away() { return away; },
+    get aboard() { return aboard; }, get trek() { return trek || away || gone; }, /** Out on a trip, and out of sight. */ get away() { return away || gone; }, /** Somebody plays them: there is no companion in this game. */ leave() { gone = true; mind.met = false; figure.object.visible = false; },
     /** Off to look for supplies. */
     send(trip: Trip) { mind.trip = trip; mind.order = 'follow'; mind.task = null; chore = null; brings = false; leaving = 0; heading = null; },
     /** Turn round now. */
@@ -151,6 +151,7 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
     out(car: Pose) { if (!aboard) return; const p = onCar(car, DOOR.left, DOOR.ahead); out(ground.wallPush?.(p.x, p.z, 0.3, walker.y) || Math.abs(ground.heightAt(p.x, p.z, walker.y + 0.7) - walker.y) > 1.3 ? null : p, car.yaw + Math.PI / 2); o.door(); },
     /** How far off their steps are heard is up to who listens; this is how they move. */
     update(dt: number, you: You, foes: F[], truck: Truck | null) {
+      if (gone) { figure.object.visible = false; return; }
       noticed(dt, foes);
       { const f = mind.after ?? (sign.for > 0 ? sign.at : null); figure.regard = f ? { x: f.x, y: ground.heightAt(f.x, f.z) + 1.5, z: f.z } : eyes ? { x: eyes.x, y: walker.eyeY - 0.1, z: eyes.z } : gap(you) < REGARD ? you.eye : null; }
       if (aboard || away || trek || mind.down !== null) { rest.stop(); rising = null; sign.for = 0; }

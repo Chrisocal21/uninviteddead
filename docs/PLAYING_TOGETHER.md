@@ -82,6 +82,21 @@ That is all rooms together. Enough for Chris and his friends, not for a crowd. T
 4. **Living together.** Riding in the truck, driving to the other town, sleeping, hordes that grow with the number of players.
 5. **Four.** The two new heroes, a friend taking over a companion and giving them back, and the two stories crossing.
 
+### Step 1, a first try (Dec 30, 2026, 5 PM)
+
+Chris: "be on the same map together, wander around together", and test it with a player that is not real. On the branch `wip/two-players`, not on `main`.
+
+| How | Address | State |
+|---|---|---|
+| Alone, with a pretend player | `?room=bot`, or the Mods tab | Built. It walks about town by itself, stops, aims, shoots, crouches, eats, and comes to see you every minute or so |
+| Two windows of one browser on one computer | `?room=test`, twice | Built. The first is Nora, the second is Wes |
+| Two computers | `?room=` and a code | Written, but the relay in [relay/](../relay/README.md) is not up. That needs Chris's yes |
+
+- **Shared:** where you are, how you move, what is in your hands, aiming, crouching, eating, shots, who plays whom, and the clock (whoever was there first; after that nobody goes back in time). The other one's dot is on the round map.
+- **Not shared yet:** the dead, loot, doors, trucks, building. Somebody at the wheel is not seen until they get out. The game says so when you meet.
+- **Nothing is saved in a room,** and your own playthrough is not touched. No sleeping, and no driving to the other town.
+- All three go through the same messages (`game/src/net/`), so what works with the pretend player works over the relay. Everything that comes in is checked first (`msg.ts`).
+
 **Before step 1:** the daily life of one player is good, and Chris has said so. Then `main.ts` gets split, with nothing changing for somebody who plays alone.
 
 **From now on, at no extra cost:** new rules stay pure functions with the player handed in. Chance is rolled in one place, not in the drawing. New things in the save say whether they belong to the world or to a player.

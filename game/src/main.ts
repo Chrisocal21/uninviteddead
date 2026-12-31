@@ -48,6 +48,9 @@ import { createWiresModel } from './car/wiresModel';
 import { createWiresView } from './car/wiresView';
 import { ROOF, erase, keep, newCars, type Laid, type Save, type Spot } from './save/save';
 import { cross } from './save/cross';
+import { ROOM, toRoom } from './net/address';
+import { Bot } from './net/bot';
+import { Together } from './net/together';
 import { HERE, SAVED, STORE } from './world/here';
 import { DRIVE as DRIVES, GATES, TOLD, TOWNS, WALK as WALKS, gateBy, type Gate } from './world/places';
 import { FLASH, Flash } from './gun/flash';
@@ -221,13 +224,17 @@ const hands = { pad: false, sony: false };
 const TESTING = true, TEST_KEYS = import.meta.env.DEV || ask.has('test');
 /** Into the world. Set once there is one. */
 let enter = () => {}, /** What is still being got ready behind the title, or null. */ leftovers: Promise<unknown> | null = null;
-const again = () => location.assign(location.pathname + (ask.has('test') ? '?test' : '')), menu = createMenu(cover, { play: () => (menu.started || menu.kept ? enter() : menu.choose()), fresh: () => { try { erase(localStorage); } catch { /* nothing was kept */ } again(); }, quit: again }, TESTING);
+/** In a room you come in as whoever is free. */
+let joinIn = () => {};
+const again = () => location.assign(location.pathname + (ask.has('test') ? '?test' : '')), menu = createMenu(cover, { play: () => (menu.started || menu.kept ? enter() : ROOM ? joinIn() : menu.choose()), fresh: () => { if (ROOM) return location.reload(); try { erase(localStorage); } catch { /* nothing was kept */ } again(); }, quit: again }, TESTING);
 
 /** No grass coming up through the floor. */
 const noGrass = (p: Pt[], out = 0.8) => { const xs = p.map((q) => q.x), zs = p.map((q) => q.z); return { x0: Math.min(...xs) - 1, x1: Math.max(...xs) + 1, z0: Math.min(...zs) - 1, z1: Math.max(...zs) + 1, inside: (x: number, z: number) => sdPolygon({ x, z }, p) < out, gravel: false as const }; };
 
 async function main() {
   if (tuner.no) throw new Error(tuner.no); // before anything big is downloaded
+  /** The other player, or null when you play alone. Who is there already decides who you are, so it asks while the rest loads. */
+  const together = ROOM && new Together(ROOM), settled = together?.settle();
   const bar = createLoadingBar($('bar'), say, tier);
   bar.at('start');
   if (CAME && !CAME.stay) cover.querySelector('.tag')!.textContent = `On the road to ${TOWNS[HERE].name}`;
@@ -384,9 +391,11 @@ async function main() {
   bar.at('people');
   const [her, him] = await Promise.all((['her', 'him'] as const).map((w) => loadFigures(`players/${w}`, HEROES[w].tall))), heroes = { her, him }, lying = { at: new Vector3(), facing: new Quaternion() };
   /** Which of the two you play, and what the other one is called. */
-  let who: Who = whoOf(saved?.who), NAME = HEROES[other(who)].name;
-  const body = () => heroes[who](groundFor(() => player), gun.guns);
-  let mine = body(), twin = body();
+  let who: Who = settled ? await settled : whoOf(saved?.who), NAME = HEROES[other(who)].name;
+  /** Where the other player stands, as far as the ground under them goes. */
+  const apart: Walker = new Walker(groundFor(() => apart));
+  const body = () => heroes[who](groundFor(() => player), gun.guns), second = () => (together ? heroes[other(who)](groundFor(() => apart), gun.guns) : body());
+  let mine = body(), twin = second();
   mine.object.visible = twin.object.visible = false;
   scene.add(mine.object, twin.object);
   let me: PlayerState | null = null, seen: { x: number; z: number; back: Playback; sent: number; now: number } | null = null, told_ = 0;
@@ -397,6 +406,7 @@ async function main() {
     const seated = out() && !down && !fly;
     if (seated && !filming()) { const { view } = truckViews[trucks.indexOf(ride!.t)]; mine.sit(view.object, HIPS, dt, { at: view.steering, turned: ride!.drive.steer }); }
     mine.object.visible = seated;
+    if (together) return meeting(dt, me);
     if (!seen) return;
     seen.now += dt;
     if (seen.now - seen.sent >= EVERY) { // they stand across from you, and do everything the other way round
@@ -407,7 +417,27 @@ async function main() {
     const s = seen.back.at(seen.now);
     if (s) { twin.object.visible = true; twin.update(s, dt); }
   };
-  const double = () => { if (seen) { seen = null; twin.object.visible = false; return; } seen = { x: player.x - Math.sin(player.yaw) * 1.6, z: player.z - Math.cos(player.yaw) * 1.6, back: new Playback(), sent: -1, now: 0 }; };
+  /** The two of you: what goes out, what comes in, and them where they are now. */
+  let bot: Bot | null = null, greeted = false;
+  const roomLine = () => { const t = together!, me_ = HEROES[who].name; return t.why || (t.room.peer ? `You are ${me_}. ${NAME} is here already.` : t.place.by === 'bot' ? `You are ${me_}. A pretend ${NAME} walks about with you.` : t.place.by === 'windows' ? `You are ${me_}. Open this same address in a second window: that one is ${NAME}.` : `You are ${me_}. Give somebody the code ${t.place.code}.`); };
+  /** Their shot, as it looks from here: the streak, a puff, and the mark it leaves. It hurts nothing in your game. */
+  const theirShot = () => {
+    const s = together!.theirs()?.s; if (!s) return; const c = Math.cos(s.pitch), d = { x: -Math.sin(s.yaw) * c, y: Math.sin(s.pitch), z: -Math.cos(s.yaw) * c }, at = { x: s.x + d.x * 0.6, y: s.y + 1.45 - 0.45 * s.crouched - 0.4 * s.prone, z: s.z + d.z * 0.6 }, hit = cast(at, d, 60, world), L = hit?.distance ?? 60;
+    effects.shot(new Vector3(at.x, at.y, at.z), [{ hit, end: { x: at.x + d.x * L, y: at.y + d.y * L, z: at.z + d.z * L } }], null, new Vector3(Math.cos(s.yaw), 0, -Math.sin(s.yaw)));
+  };
+  const meeting = (dt: number, now: PlayerState) => {
+    const t = together!, on_ = menu.started, hours = on_ && real === null ? land.clock.hours : null;
+    if (t.far && on_) { bot ??= new Bot(t.far, (w) => groundFor(w), { path: (a, b) => route.path(a, b, 6000), places: [...LAND.viewpoints.map((v) => v.pos), ...insides.map((s) => { const { hole } = s.doors[0]; return s.at((hole.from + hole.to) / 2, -1.6); })], you: () => player, dark: () => isNight(land.clock.hour) }, { x: player.x + Math.cos(player.yaw) * 1.8, z: player.z - Math.sin(player.yaw) * 1.8, yaw: player.yaw }, Date.now()); bot.update(dt, t.now()); }
+    for (const h of t.update(on_ ? now : null, hours, ride !== null)) {
+      if (h === 'swap') become(t.room.who); if (typeof h === 'object') { const far = Math.hypot(apart.x - player.x, apart.z - player.z); if (far < 260) sounds.far(isGun(h.shot) ? h.shot : 'pistol', 0.9 * (1 - far / 260) ** 2); if (far < 120 && twin.object.visible) theirShot(); }
+      if (h === 'left' && on_ && greeted) sign(`${NAME} has left`); if (h === 'left') greeted = false; if (h === 'older') say2('One of you has an older version of the game. Reload both pages'); if (h === 'full' && on_) sign('Two are playing here already');
+      if (!on_ && typeof h !== 'object') say.textContent = roomLine();
+    }
+    const p = t.theirs(); if (p) { Object.assign(apart, { x: p.s.x, y: p.s.y, z: p.s.z }); if (!p.more.ride) twin.update(p.s, dt); } twin.object.visible = !!p && !p.more.ride && on_;
+    if (on_ && p && !greeted) { greeted = true; sounds.click(); sign(`${NAME} is here`); say2('You see each other. The dead, loot, doors and trucks are still your own, and nothing is saved in here'); }
+    const to = hours === null ? null : t.room.clock(hours); if (to !== null) { land.clock.hours = to; land.setHour(land.clock.hour); if (Math.abs(to - hours!) > 0.5) growing(); }
+  };
+  const double = () => { if (together) return; if (seen) { seen = null; twin.object.visible = false; return; } seen = { x: player.x - Math.sin(player.yaw) * 1.6, z: player.z - Math.cos(player.yaw) * 1.6, back: new Playback(), sent: -1, now: 0 }; };
   const hint = $('hint'), say2 = (text: string) => { hint.textContent = text; told_ = Math.max(2.6, text.length * 0.05); };
   /** What your companion says has its own line, so it never covers what G does. */
   const talk = $('talk'); let talks_ = 0;
@@ -838,6 +868,7 @@ async function main() {
   };
   /** Come with me, or wait here. */
   const order = (): string => {
+    if (together) return together.room.peer ? `${NAME} is played by somebody else` : 'Nobody else is here yet';
     const { mind } = friend;
     if (!mind.met) return 'Nobody to call yet';
     if (mind.down !== null) return `${NAME} is down. Go and help them up`;
@@ -1291,7 +1322,7 @@ async function main() {
     return list.length ? oneOf({ key: `water ${list.map((c) => c.say[0]).join('')}`, list }) : null;
   };
   /** What to say about the last save, on the menu. */
-  const lastSave = (hours: number) => { menu.saved(hours); };
+  const lastSave = (hours: number) => { if (!together) menu.saved(hours); };
   /** Keeps everything, from here. Where you save is where you wake up. */
   const save = (): boolean => {
     if (raid.on) { say2('You cannot save while the horde is here'); return false; }
@@ -1317,7 +1348,7 @@ async function main() {
   /** Off down the road to the next place. It is another page: everything is kept, and the page loads again there. */
   let leaving = false, barred = false, told2 = CAME !== undefined;
   const goOn = (g: Gate) => {
-    if (leaving) return; leaving = true;
+    if (leaving) return; if (together) return say2('The other town is not open yet when two play together'); leaving = true;
     const by = ride && ride.engine ? { car: trucks.indexOf(ride.t), mate: friend.aboard } : null;
     if (friend.mind.met && !friend.trek) memory.add({ k: 'trip', d: day(), h: Math.round(land.clock.hour * 10) / 10, at: TOWNS[HERE].name, to: TOWNS[g.to].name, t: by ? DRIVES : WALKS, ...(by ? { truck: true as const } : {}) });
     if (carry) setDown(); land.clock.hours += by ? DRIVES : WALKS; land.setHour(land.clock.hour); growing();
@@ -1433,6 +1464,7 @@ async function main() {
   /** Dark, then morning: the hours go by for you, the gardens and everything else. */
   const sleeping = (dt: number) => {
     if (!asleep) return;
+    if (together && asleep) { asleep = 0; hour_ = false; $('sleep').classList.remove('on'); return say2('No sleeping yet while two play together: time goes on for both of you'); }
     const was = asleep; asleep = Math.max(0, asleep - dt);
     if (hour_) { // the food on the fire, the garden and the day go on without you
       if (was > 0.9 && asleep <= 0.9) { hour_ = false; $('sleep').classList.remove('on'); for (const d of dishes) if (hot(d)) d.secs += 3600; land.setHour((land.clock.hour + 1) % 24); needs.energy = 100; needs.winded = false; if (needs.mends > 0) health = Math.min(100, health + 10); growing(); say2(`An hour goes by. It is ${clockText(land.clock.hour)}`); asleep = 0; }
@@ -1552,7 +1584,7 @@ async function main() {
       yaw: player.yaw, x: player.x, y: player.y, z: player.z, health, energy, winded, food, water, good: (['full', 'warm', 'strong', 'rested'] as const).filter((g) => needs[g] > 0).map((g) => `${GOODS[g].name} ${Math.ceil(needs[g])}h`).join('  '), day: day(), hour, eve: eve(), bag: lastBag(bags), house: mine_() ? null : ((s) => s && { ...heart(s), y: s.floor })(nearestHome(homes, insides, player)),
       slots: () => hotbar(pack, { held: arms.id, shotgun: arms.shotgun, health, food, water, using: using.now && using.now.what !== 'search' && using.now.what !== 'cut' ? remedy : null }), keys: hands.pad ? ([ride ? 'melee' : 'swap', ride ? 'melee' : 'swap', 'melee', 'eat', 'medicine'] as const).map((a) => padName((ride ? settings.pad.truck : settings.pad.foot)[a]?.find(Boolean) ?? '', hands.sony, true)) : (['pistol', 'shotgun', 'melee', 'eat', 'medicine'] as const).map(keyFor),
       tips: ride && !ride.wiring && !fitting && !down && (ride.shown > 0 || ride.drive.still) ? { list: driving({ gas: hands.pad ? padName('RT', hands.sony) : keyFor('forward'), brake: hands.pad ? padName('LT', hands.sony) : keyFor('back'), steer: hands.pad ? 'Left stick' : `${keyFor('left')} ${keyFor('right')}`, hand: keyFor('jump'), view: keyFor('crouch'), light: keyFor('light').replace('D-pad down', '\u2193'), out: keyFor('leanRight') }) } : null,
-      task: goal, friend: friend.mind.met && !friend.away ? { x: friend.walker.x, y: friend.walker.y, z: friend.walker.z, hurt: friend.mind.down !== null || friend.mind.health < 35 } : null,
+      task: goal, friend: together ? (twin.object.visible || together.room.peer) && together.theirs() ? { x: apart.x, y: apart.y, z: apart.z, hurt: false } : null : friend.mind.met && !friend.away ? { x: friend.walker.x, y: friend.walker.y, z: friend.walker.z, hurt: friend.mind.down !== null || friend.mind.health < 35 } : null,
       rounds: ride ? `${Math.round(Math.abs(ride.drive.speed) * 2.237)} mph` : !isGun(arms.id) ? MELEE[arms.id].name : arms.reloading !== null && !GUNS[arms.id].each ? 'Reloading' : [arms.ammo[arms.id], arms.spare[arms.id]],
     });
   };
@@ -1665,13 +1697,22 @@ async function main() {
     doorTo: (from, to) => { const o = between(doors.filter((o) => !ways.some((w) => w.door === o && w.boards)), from, to, (at) => route.clear(from, at)); if (!o) { const b = doorBetween(built!.all, from, to, (at) => route.clear(from, at)); return b && { at: b.at, side: b.side, swing: (open) => { if (b.piece.gone || b.piece.open === open) return !b.piece.gone; if (!open && inDoor(b.piece)) return false; built!.swing(b.piece); if (Math.hypot(player.x - b.at.x, player.z - b.at.z) < 25) sounds.latch(open); return true; } }; } const from_ = Math.sign(outOf(o, from)) || 1; return { at: before(o, from), side: (p) => outOf(o, p) * from_, swing: (open) => swingDoor(o, open) }; },
     up: () => say2(`${NAME} is back on their feet`), beside: () => ride && stepOut(ride.t.car, { ...valley, heightAt: floorAt, wallPush: (x, z, r, feet) => push(x, z, r, feet, false) }, ride.drive.y),
   });
+  if (together) friend.leave();
   friend.mind.can = mates; friend.mind.lived = () => memory.kept; scene.add(friend.object);
+  /** Your body, your companion's, and the one of whoever plays with you. */
+  const become = (w: Who) => {
+    who = w; NAME = HEROES[other(w)].name; scene.remove(mine.object, twin.object, friend.object); mine = body(); twin = second(); mine.object.visible = twin.object.visible = false;
+    friend.wear(heroes[other(w)](groundFor(() => friend.walker), gun.guns)); scene.add(mine.object, twin.object, friend.object);
+  };
+  joinIn = () => { // beside whoever is here already
+    raid.big = hard().horde; pockets.plenty = hard().finds; const p = together!.theirs(), by = p && { x: p.s.x + Math.cos(p.s.yaw) * 1.7, z: p.s.z - Math.sin(p.s.yaw) * 1.7 };
+    if (by) { const at = push(by.x, by.z, BODY) ?? by; player.place(at.x, at.z, p.s.yaw, 0); look(); meet(); horde.begin(you); } enter();
+  };
   /** You picked who to be, and the game begins. */
   const playAs = (w: Who, how: LevelId) => {
     level = how; raid.big = hard().horde; pockets.plenty = hard().finds;
     if (w !== who) {
-      who = w; NAME = HEROES[other(w)].name; scene.remove(mine.object, twin.object, friend.object); mine = body(); twin = body(); mine.object.visible = twin.object.visible = false;
-      friend.wear(heroes[other(w)](groundFor(() => friend.walker), gun.guns)); scene.add(mine.object, twin.object, friend.object);
+      become(w);
       friend.object.visible = true; const first = land.soon(friend.object); friend.object.visible = false; leftovers = Promise.all([leftovers, first]); // the other body, before it is first seen
     }
     // the two of you start out together, side by side
@@ -2151,6 +2192,7 @@ async function main() {
       ] } };
   }, thumbs));
   const matePage = createMatePage($('mate'), () => {
+    if (together) return { title: together.room.peer ? NAME : 'Nobody yet', nobody: together.room.peer ? 'Played by somebody else. You see each other, and each other’s dot on the round map. Handing things over comes later.' : roomLine() };
     const { mind } = friend, blades = mind.pack.blades(), far = Math.round(Math.hypot(friend.walker.x - player.x, friend.walker.z - player.z)), low = mind.down !== null, out = mind.trip !== null;
     if (!mind.met) return { nobody: `Somebody is waiting ${HERE === 'concrete' ? 'near the old bridge' : 'by the highway where you came in'}. Walk up to them and ask them to come along.` };
     const wide = (m: string) => m[0].toUpperCase() + m.slice(1), ideas = low || out ? [] : advise(lookOver(true)), broken = built!.all.some((p) => !p.town && mends(p));
@@ -2189,6 +2231,7 @@ async function main() {
       kit: () => { for (const [id, n] of [['rounds', 60], ['shells', 24], ['beans', 3], ['water', 3], ['kit', 2], ['hunting', 1], ['hatchet', 1], ['pump', 1], ['rifle', 1], ['riflerounds', 24], ['hammer', 1], ['plank', 24], ['nails', 60], ['stones', 20], ['scrap', 20], ['cloth', 10], ['parts', 6]] as const) if (pack.count(id) < n) pack.add({ id, n: n - pack.count(id) }); },
       parts: () => MOD_IDS.filter((id) => goesOn(id).length > 0 && !pack.count(id) && !HELD_IDS.some((w) => Object.values(rack.on[w]).includes(id)) && !pack.add({ id, n: 1 })).length,
       horde: () => { const n = Math.ceil(Math.max(1, nightOf(land.clock.hours)) / 5) * 5; land.clock.hours = (n - 1) * 24 + 20.4; land.setHour(20.45); raid.stood = Math.min(raid.stood, n - 1); raid.on = false; const { food, water } = needs; growing(); Object.assign(needs, { food, water }); }, // the days in between do not starve you
+      together: [{ label: 'With a pretend player', go: () => location.assign(location.pathname + toRoom(location.search, 'bot')) }, { label: 'Two windows on this computer', go: () => location.assign(location.pathname + toRoom(location.search, 'test')) }, ...(ROOM ? [{ label: 'Back to playing alone', go: () => location.assign(location.pathname + toRoom(location.search, null)) }] : [])],
       shutUp: () => { const s = within({ x: player.x, y: player.y + 0.5, z: player.z }); if (!s) return 'Go into a house first'; for (const w of waysIn.get(s)!) { if (w.door) { w.door.broken = false; w.door.open = false; } w.boards = FULL; w.hurt = 0; changed(w); } return 'Every way in is boarded up'; },
       cabin: () => {
         const c = { x: player.x - Math.sin(player.yaw) * 8, z: player.z - Math.cos(player.yaw) * 8 }, list = cabin(c, player.yaw, 0, 2, 2, { wall: [1, 0], roof: 5, floor: 1 }), y = built!.level(list) + CLEAR; for (const p of list) p.y += y;
@@ -2345,8 +2388,8 @@ async function main() {
   if (arrivalRoad) { await arrivalRoad.finish(); history.replaceState(history.state, '', location.pathname + location.search); }
   cover.classList.add('ready');
   bar.done();
-  menu.ready(saved?.hours ?? null, CAME !== undefined && !CAME.stay);
-  if (import.meta.env.DEV) Object.assign(window, { ud: { pois, found: found_, wild, books: books_, readBook, baits, layBait, spoiling, topple, takeDown, lying_: downed_, regrowing, cast_: (l: Line | null) => { line = l; cast_ = 9; }, heart: inside_, memory, rack, refit, benchHere, props: props_, apartAt, phone, album, notes, setCharge: (n: number) => { charge = n; }, charge: () => charge, power, larder, fridges_: roomOf_, lookedAt: looked, nameOf_: called, insides_: () => rooms, modelFor, plumbing, gassing, setPower, rodView, did, done: done_, felling, fallen: downed_, stumps, hew, berries, line: () => line, castOut, pullIn, atWater, inWater, dishes, recipes: recipes_, needs_: needs, openCook, hordes: () => hordes, storeys, kitHomes, furniture, boxes, makeBox, boxesDrawn, menu, built, building, builds, does, serve, double, camps, unlid, look4: search, torch, flash, fires, camping, makeFire, makeCans, makeRoll, bedroll, homes, mine_, bags, raidOf: () => raid, level: () => level, playAs, ways, waysIn, waysDrawn, raid, banged, changed, within, danger, tools, atWay, doors, swingDoor, tuner, pace, film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getOut, ride: () => ride, outside, swapView, dust, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = heroes[who](groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, fly: () => fly, takeOff, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
+  menu.ready(saved?.hours ?? null, CAME !== undefined && !CAME.stay); if (together) say.textContent = roomLine();
+  if (import.meta.env.DEV) Object.assign(window, { ud: { together, bot: () => bot, theirAt: apart, theirBody: () => twin, joinIn: () => joinIn(), pois, found: found_, wild, books: books_, readBook, baits, layBait, spoiling, topple, takeDown, lying_: downed_, regrowing, cast_: (l: Line | null) => { line = l; cast_ = 9; }, heart: inside_, memory, rack, refit, benchHere, props: props_, apartAt, phone, album, notes, setCharge: (n: number) => { charge = n; }, charge: () => charge, power, larder, fridges_: roomOf_, lookedAt: looked, nameOf_: called, insides_: () => rooms, modelFor, plumbing, gassing, setPower, rodView, did, done: done_, felling, fallen: downed_, stumps, hew, berries, line: () => line, castOut, pullIn, atWater, inWater, dishes, recipes: recipes_, needs_: needs, openCook, hordes: () => hordes, storeys, kitHomes, furniture, boxes, makeBox, boxesDrawn, menu, built, building, builds, does, serve, double, camps, unlid, look4: search, torch, flash, fires, camping, makeFire, makeCans, makeRoll, bedroll, homes, mine_, bags, raidOf: () => raid, level: () => level, playAs, ways, waysIn, waysDrawn, raid, banged, changed, within, danger, tools, atWay, doors, swingDoor, tuner, pace, film: AT_HOME, openFit, closeFit, fitting: () => fitting, getIn, getOut, ride: () => ride, outside, swapView, dust, friend, route, trucks, truckViews, nearest, swing, restand, handy, shoulder, setDown, laid, showLaid, camera, rolls, picked, looked, save, soft, CLUTTER, CAMPS, yards, herds, needs, chore, hurt: (n: number) => struck(n, 'Test'), land, live, horde, twin, newTwin: () => { const f = heroes[who](groundFor(() => player), gun.guns); scene.add(f.object); return f; }, mine, pack, search, using, gun, vitals: () => ({ health, down }), arms, wants, stance, feel, tops, settings, press, insides, town, player, goTo, keys, fly: () => fly, takeOff, view: (x: number, y: number, z: number, yaw: number, pitch: number) => { fly = new FreeFly({ x, y, z }, yaw, pitch); }, stand: () => { fly = null; } } }); // for looking around from the browser console
   const rest = leftovers = land.compileRest().then(() => chart.ready()); await rest; if (leftovers === rest) leftovers = null;
 }
 

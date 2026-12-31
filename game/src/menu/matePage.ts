@@ -7,13 +7,13 @@ export type MateNow = {
   /** What they think, the most pressing first, and what a press on its button does about it. */ thoughts: { say: string; label?: string; act?(): string }[];
   /** One question each: what to choose from, and in one line what that means. */ rows: { name: string; about: string; acts: { label: string; on?: boolean; act(): string }[] }[];
   trade: Trade;
-} | { nobody: string };
+} | { nobody: string; /** Instead of "Nobody yet". */ title?: string };
 const LEAVES = { orders: 'Orders', packs: 'Packs' } as const;
 
 export function createMatePage(root: HTMLElement, look: () => MateNow, thumbs: Thumbs) {
   let leaf: keyof typeof LEAVES = 'orders', all = true;
   const show = (said = '') => again(root, () => {
-    const n = look(); if ('nobody' in n) { make('h3', root, 'Nobody yet', 'big'); make('p', root, n.nobody); return; }
+    const n = look(); if ('nobody' in n) { make('h3', root, n.title ?? 'Nobody yet', 'big'); make('p', root, n.nobody); return; }
     const page = make('div', root, '', 'mate'), who = make('div', page, '', 'who'), main = make('div', page, '', 'asks');
     const pic = make('img', who); pic.src = n.picture; pic.alt = ''; pic.width = 510; pic.height = 660;
     make('h3', who, n.name, 'big'); const bar = make('div', who, '', `life${n.health < 40 ? ' low' : ''}`); bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', `Health ${n.health}%`); make('b', bar).style.width = `${n.health}%`;
