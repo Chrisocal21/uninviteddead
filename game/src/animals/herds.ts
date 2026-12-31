@@ -8,6 +8,7 @@ import type { Pt } from '../land/valley/types';
 import type { Valley } from '../land/valley/valley';
 import { NATURE, TEMPER, type Kind, type Temper } from './kinds';
 import { SIGHT, TOUCH, inView, sightRange, stepNoise, type You } from './senses';
+import type { Beast } from './share';
 
 export type Spot = { x: number; z: number; r: number };
 /** Each herd has somewhere to eat and somewhere to hide. */
@@ -41,7 +42,10 @@ export const ROCKPORT_HERDS: Herd[] = [
 export type Place = Pick<Valley, 'heightAt' | 'waterDepthAt' | 'trunksNear' | 'inside' | 'biomeAt'> & { wallPush(x: number, z: number, r: number): Pt | null };
 
 /** What a bear or a boar just did, for whoever makes the noise and knocks you down. */
-export type BearDid = { what: 'huff' | 'growl' | 'roar' | 'hit'; at: Animal; /** What it did to you. */ bite: number };
+export type BearDid = { what: 'huff' | 'growl' | 'roar' | 'hit'; at: Animal; /** What it did to you. */ bite: number; /** Whom it hit: you, or whoever plays with you. */ who: 'you' | 'mate' };
+/** Whoever plays with you: where they are, and null for `you` while nothing takes notice of them. */
+export type Mate = { at: Pt; you: You | null };
+type Person = { you: You; who: BearDid['who'] };
 export type Animal = {
   kind: Kind; herd: number; x: number; y: number; z: number; yaw: number; speed: number;
   /** Against a grown one. */
@@ -57,18 +61,23 @@ export type Animal = {
   down: number; bed: boolean;
   /** Seconds left staring at whatever it heard. */
   alert: number;
+  /** Whom the swing it is in has hit. */
+  got: BearDid['who'] | null;
 };
 type Mind = Animal & { want: number; timer: number; look: number; steer: number; startle: number; goal: Pt; from: Pt; seen: number; side: number; spot: Spot;
   /** Where it last made headway, and how long ago (s). A deer that gets nowhere tries going round. */
   mark: Pt; stuck: number;
   /** How badly hurt it is. Bears and boar: seconds left reeling from it, seconds it lets you be, until it is next heard, and whether this swing has landed. */
-  hurt: number; reel: number; calm: number; huff: number; struck: boolean };
+  hurt: number; reel: number; calm: number; huff: number; struck: boolean;
+  /** What you did to it counts for this long, whatever the other computer says (s). */ sure: number };
 
 export const angry = (s: Animal['state']) => s === 'warn' || s === 'charge' || s === 'swat';
 /** Game hours until another one comes in to take the place of one that was shot. */
 export const BACK = 8;
 /** Deer farther from the camera than this hold still (m): nobody can see them. */
 export const AWAKE = 260;
+/** What you do to one counts for this long while the other computer has not said the same (s). A swing of the bear's that hit you there lands here as well, if it is no further off than this (m): you see it a moment later than it was. */
+const SURE = 1.5, SLIPS = 4;
 const BODY = 0.55, WADE = 0.3, STEEP = 0.95, EDGE = 22, SAFE = 75, HERD_HEARS = 50, /** How far you must be from where the new one turns up (m). */ UNSEEN = 60;
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const toward = (v: number, to: number, step: number) => (v < to ? Math.min(to, v + step) : Math.max(to, v - step));
@@ -81,13 +90,15 @@ export class Herds {
   readonly animals: Animal[];
   private minds: Mind[];
   private rand: () => number;
+  /** The other computer thinks for them. */
+  private led = false;
   /** What the bears did in the last update. */
   readonly told: BearDid[] = [];
 
   constructor(private place: Place, hour: number, seed = 1, private herds: readonly Herd[] = HERDS) {
     this.rand = mulberry32(seed);
     this.minds = herds.flatMap((h, herd) => Array.from({ length: h.count }, (_, i): Mind => ({
-      kind: h.kind ?? 'deer', gone: 0, taken: false, herd, x: 0, y: 0, z: 0, yaw: 0, speed: 0, buck: i === 0, size: i === 0 && !h.kind ? 1.06 : i === h.count - 1 ? 0.8 : 0.92 + this.rand() * 0.08, state: 'stand', graze: false, down: 0, bed: false, alert: 0,
+      kind: h.kind ?? 'deer', gone: 0, taken: false, herd, x: 0, y: 0, z: 0, yaw: 0, speed: 0, buck: i === 0, size: i === 0 && !h.kind ? 1.06 : i === h.count - 1 ? 0.8 : 0.92 + this.rand() * 0.08, state: 'stand', graze: false, down: 0, bed: false, alert: 0, got: null, sure: 0,
       want: 0, timer: 0, look: this.rand() * 0.3, steer: 0, startle: 0, goal: h.feed, from: h.feed, mark: { x: 0, z: 0 }, stuck: 0, hurt: 0, reel: 0, calm: 0, huff: this.rand() * 8, struck: false, seen: 0, side: 1, spot: feeding(hour) ? h.feed : h.cover,
     })));
     this.animals = this.minds;
@@ -127,12 +138,13 @@ export class Herds {
   }
 
   /** `eye` is the camera. `you` is null while flying: then nothing scares them. */
-  update(dt: number, hour: number, eye: Pt, you: You | null) {
-    this.told.length = 0;
-    const eats = feeding(hour), night = isNight(hour), far = (p: Pt) => Math.hypot(p.x - eye.x, p.z - eye.z) > AWAKE;
+  update(dt: number, hour: number, eye: Pt, you: You | null, mate: Mate | null = null) {
+    this.told.length = 0; if (this.led) this.alone();
+    const eats = feeding(hour), night = isNight(hour), eyes = mate ? [eye, mate.at] : [eye], far = (p: Pt) => eyes.every((e) => Math.hypot(p.x - e.x, p.z - e.z) > AWAKE);
+    const all: Person[] = [...(you ? [{ you, who: 'you' as const }] : []), ...(mate?.you ? [{ you: mate.you, who: 'mate' as const }] : [])];
     for (const d of this.minds) {
       const h = this.herds[d.herd];
-      if (d.state === 'dead') { this.lie(d, dt, h.cover, eye); continue; }
+      if (d.state === 'dead') { this.lie(d, dt, h.cover, eyes); continue; }
       const spot = eats ? h.feed : h.cover, moved = spot !== d.spot;
       d.spot = spot;
       if (far(d)) {
@@ -142,14 +154,35 @@ export class Herds {
         continue;
       }
       const temper = TEMPER[d.kind];
-      if (temper && this.stand(d, temper, dt, you, night, eye)) { this.move(d, dt); continue; }
+      if (temper && this.stand(d, temper, dt, all, night, eye)) { this.move(d, dt); continue; }
       if (moved && d.state !== 'flee') d.timer = Math.min(d.timer, this.rand() * 12);
-      if (you && !temper && (d.look -= dt) <= 0) { d.look = 0.22 + this.rand() * 0.15; this.sense(d, you, night); }
+      if (all.length && !temper && (d.look -= dt) <= 0) { d.look = 0.22 + this.rand() * 0.15; for (const p of all) this.sense(d, p.you, night); }
       if (d.startle > 0 && (d.startle -= dt) <= 0) this.bolt(d, d.from);
       this.think(d, dt);
       this.move(d, dt);
     }
   }
+
+  /** The other computer thinks for them: they are where it says (`share.ts`). What you just did to one counts at once, until it can have heard of it. `eye`, `you`: as above. */
+  follow(dt: number, seen: ReadonlyMap<number, Beast>, eye: Pt, you: You | null) {
+    this.told.length = 0; this.led = true;
+    for (const [i, b] of seen) {
+      const d = this.minds[i], was = d?.state, temper = d && TEMPER[d.kind]; if (!d) continue; if (d.sure > 0) { d.sure -= dt; if (d.state === 'dead' && (b.state !== 'dead' || (d.taken && !b.taken))) continue; }
+      Object.assign(d, { x: b.x, z: b.z, y: this.place.heightAt(b.x, b.z), yaw: b.yaw, speed: b.speed, state: b.state, graze: b.graze, bed: b.bed, alert: Number(b.alert), taken: b.taken });
+      d.down = toward(d.down, d.bed ? 1 : 0, dt * (d.state === 'flee' || d.state === 'charge' ? 2.6 : 0.7)); if (was === 'dead' && d.state !== 'dead') { d.hurt = 0; d.down = d.bed ? 1 : 0; }
+      const hit = b.got && d.got !== 'you'; d.got = b.got ? 'you' : null; if (!temper) continue;
+      if (!angry(d.state) && d.state !== 'dead') { d.hurt = Math.max(0, d.hurt - dt * temper.heals); if ((d.huff -= dt) <= 0) { d.huff = 5 + this.rand() * 6; if (Math.hypot(d.x - eye.x, d.z - eye.z) < temper.heard) this.tell('huff', d); } }
+      if (was !== d.state) { if (d.state === 'warn') this.tell('growl', d); else if (d.state === 'charge') this.tell('roar', d); else if (was === 'charge' && d.state !== 'dead' && !angry(d.state)) this.tell('huff', d); }
+      if (hit && you && Math.hypot(you.x - d.x, you.z - d.z) < temper.lands + SLIPS) this.tell('hit', d);
+    }
+  }
+  /** Nobody thinks for them any more but this computer: they go on from where they are. */
+  private alone() {
+    this.led = false;
+    for (const d of this.minds) { d.sure = 0; if (d.state === 'dead') continue; const ran = d.state === 'flee', mad = angry(d.state); Object.assign(d, { want: d.yaw, mark: { x: d.x, z: d.z }, stuck: 0, steer: 0, startle: 0, alert: 0, from: { x: d.x - Math.sin(d.yaw) * 20, z: d.z - Math.cos(d.yaw) * 20 } }); if (ran) { d.seen = 1; d.timer = 6; } else if (mad) this.letBe(d, TEMPER[d.kind]?.sulks ?? 0); else this.rest(d); }
+  }
+  /** Somebody takes it apart, or takes it along. */
+  take(a: Animal) { a.taken = true; if (this.led) (a as Mind).sure = SURE; }
 
   /** Down it goes, and lies there until somebody butchers it. */
   kill(a: Animal) { Object.assign(a as Mind, { state: 'dead', gone: 0, taken: false, speed: 0, bed: false, graze: false, alert: 0, startle: 0 }); }
@@ -157,12 +190,14 @@ export class Herds {
   strike(a: Animal, damage: number, from: Pt): boolean {
     const d = a as Mind, temper = TEMPER[d.kind];
     if (d.state === 'dead') return false;
+    if (this.led) { if ((d.hurt += damage) < NATURE[d.kind].health) return false; this.kill(a); d.sure = SURE; return true; } // the rest is for the other computer to say
     if ((d.hurt += damage) >= NATURE[d.kind].health) { this.kill(a); this.scare(a, 40); return true; }
     if (temper) { d.reel = temper.reels; if (d.state !== 'swat') this.charge(d); } else this.notice(d, from);
     return false;
   }
   /** A shot, a shout: everything near runs from it. Those that do not run only turn to look when it is close. */
   scare(at: Pt, r: number) {
+    if (this.led) return;
     for (const d of this.minds) {
       const far = Math.hypot(d.x - at.x, d.z - at.z);
       if (d.state === 'dead' || far >= r) continue;
@@ -189,9 +224,9 @@ export class Herds {
   /** The nearest dead one here that nobody has butchered. */
   fallen(at: Pt, reach: number): Animal | null { let best: Animal | null = null, near = reach; for (const d of this.minds) if (d.state === 'dead' && !d.taken) { const far = Math.hypot(d.x - at.x, d.z - at.z); if (far < near) { near = far; best = d; } } return best; }
   /** Time passes for a dead one. Later another comes out of the woods in its place, where you will not see it appear. */
-  private lie(d: Mind, dt: number, cover: Spot, eye: Pt) {
+  private lie(d: Mind, dt: number, cover: Spot, eyes: readonly Pt[]) {
     d.gone += dt / 60;
-    if (d.gone < (NATURE[d.kind].back ?? BACK) * (d.taken ? 1 : 2) || Math.hypot(cover.x - eye.x, cover.z - eye.z) < UNSEEN) return;
+    if (d.gone < (NATURE[d.kind].back ?? BACK) * (d.taken ? 1 : 2) || eyes.some((e) => Math.hypot(cover.x - e.x, cover.z - e.z) < UNSEEN)) return;
     d.spot = cover; d.taken = false;
     this.settle(d);
   }
@@ -220,18 +255,21 @@ export class Herds {
   }
 
   // ---------- bears and boar ----------
-  private tell(what: BearDid['what'], at: Mind) { this.told.push({ what, at, bite: TEMPER[at.kind]!.bite }); }
+  private tell(what: BearDid['what'], at: Mind, who: BearDid['who'] = 'you') { this.told.push({ what, at, bite: TEMPER[at.kind]!.bite, who }); }
   private warn(d: Mind) { Object.assign(d, { state: 'warn', timer: 0, seen: 0, graze: false, alert: 0 }); this.tell('growl', d); }
   private charge(d: Mind) { if (d.state === 'charge') return; Object.assign(d, { state: 'charge', timer: TEMPER[d.kind]!.gives, graze: false, alert: 0 }); this.tell('roar', d); }
   /** Had enough of you, for now. */
   private letBe(d: Mind, seconds: number) { this.rest(d); d.calm = seconds; }
   /** One's temper. True while it is angry; when it is not, it wanders and eats like the others. */
-  private stand(d: Mind, BEAR: Temper, dt: number, you: You | null, night: boolean, eye: Pt): boolean {
+  private stand(d: Mind, BEAR: Temper, dt: number, all: readonly Person[], night: boolean, eye: Pt): boolean {
+    // whoever is nearer
+    const far = (p: Person) => Math.hypot(p.you.x - d.x, p.you.z - d.z), one = all.length > 1 && far(all[1]) < far(all[0]) ? all[1] : all[0], you = one?.you ?? null;
+    if (d.state !== 'swat') d.got = null;
     d.calm = Math.max(0, d.calm - dt); d.reel = Math.max(0, d.reel - dt);
     if (d.state === 'swat') { // it finishes the swing whatever you do
       d.timer += dt;
       const near = you && Math.hypot(you.x - d.x, you.z - d.z) < BEAR.lands;
-      if (!d.struck && d.timer >= BEAR.swing) { d.struck = true; if (near) { this.tell('hit', d); d.calm = BEAR.done; } }
+      if (!d.struck && d.timer >= BEAR.swing) { d.struck = true; if (near) { d.got = one.who; this.tell('hit', d, one.who); d.calm = BEAR.done; } }
       if (d.timer < BEAR.swat) return true;
       if (d.calm > 0 || !you) { this.letBe(d, Math.max(d.calm, BEAR.done)); return false; }
       this.charge(d);

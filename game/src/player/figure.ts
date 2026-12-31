@@ -344,7 +344,7 @@ export class Figure {
 
   /** Sitting in a truck, where it is drawn: the hips at `seat` in its own metres, hands on the knees, looking about a little. `wheel`: driving, with both hands on it, turned this far. */
   /** `seat`: where their hips go, just above the cushion. They lean back a little, with their feet on the floor. */
-  sit(truck: THREE.Object3D, seat: THREE.Vector3, dt: number, wheel: { at: THREE.Object3D; turned: number } | null = null) {
+  sit(truck: THREE.Object3D, seat: THREE.Vector3, dt: number, wheel: { at: THREE.Object3D; turned: number } | null = null, /** On a chair the floor is further down than in a truck, and the feet are nearer. */ { floor, reach }: { floor: number; reach: number } = SEATED) {
     const { rig, object } = this, out = new THREE.Vector3(), q = new THREE.Quaternion(), dir = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).normalize().applyQuaternion(truck.quaternion), at = (x: number, y: number, z: number) => truck.localToWorld(new THREE.Vector3(seat.x + x, seat.y + y, seat.z + z));
     this.over = null; Object.assign(this.share, { back: 0, legs: 0, left: 0, right: 0, fist: 0 }); this.mover.bare();
     this.doll = null; this.was = null; this.vx = this.vz = this.going = this.sprint = 0; this.time += dt; this.hold.visible = false;
@@ -359,13 +359,20 @@ export class Figure {
       if (short > 0) { const more = Math.min(0.3, short / SEATED.spine); tip('Hips', left, more); tip('Neck', left, -more * 0.6); object.updateMatrixWorld(true); }
     }
     for (const [S, k] of [['Left', 1], ['Right', -1]] as const) {
-      rig.reach(`${S}UpLeg`, `${S}Leg`, `${S}Foot`, at(k * SEATED.feet, SEATED.floor + 0.1, SEATED.reach), dir(k * 0.22, 1, 0.35)); rig.point(`${S}Foot`, `${S}ToeBase`, dir(k * 0.15, 0.1, 1));
+      rig.reach(`${S}UpLeg`, `${S}Leg`, `${S}Foot`, at(k * SEATED.feet, floor + 0.1, reach), dir(k * 0.22, 1, 0.35)); rig.point(`${S}Foot`, `${S}ToeBase`, dir(k * 0.15, 0.1, 1));
       const held = wheel && holds(wheel.at, k, wheel.at.rotation.z);
       rig.reach(`${S}Arm`, `${S}ForeArm`, `${S}Hand`, held ? held.wrist : at(k * 0.13, 0.1, 0.3), out.copy(dir(k * 0.8, -0.6, -0.5))); object.updateMatrixWorld(true);
       if (held) this.clasp(S, held.fingers, held.thumb); else rig.point(`${S}Hand`, `${S}HandMiddle4`, dir(-k * 0.1, -0.5, 1));
       for (const f of this.fingers[k > 0 ? 'left' : 'right']) f.o.quaternion.copy(held ? f.shut : f.loose);
     }
     object.updateMatrixWorld(true);
+  }
+
+  /** Lays an animal in their arms: a big one across both, held against the body, and a small one along the right forearm. */
+  bears(o: THREE.Object3D, big: boolean) {
+    const { rig, object } = this, v = new THREE.Vector3(), on = big ? (['LeftHand', 'RightHand', 'LeftForeArm', 'RightForeArm'] as const) : (['RightHand', 'RightForeArm'] as const), at = o.position.set(0, 0, 0); for (const k of on) at.addScaledVector(rig.at(k, v), 1 / on.length);
+    if (big) { o.quaternion.copy(object.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(UP, Math.PI / 2)); at.addScaledVector(v.set(0, 0, -1).applyQuaternion(object.quaternion), 0.16).y -= 0.34; }
+    else { const way = rig.at('RightHand', new THREE.Vector3()).sub(rig.at('RightForeArm', v)); o.rotation.set(0, Math.atan2(way.x, way.z), 0); at.y += 0.03; }
   }
 
   /** Turns a hand so its fingers and its thumb lie these ways. Half of the turn is in the forearm, as it is in an arm. */

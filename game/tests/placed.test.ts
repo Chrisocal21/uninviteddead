@@ -9,7 +9,7 @@ import { thingOf, type Placed } from '../src/build/furnish';
 import { keyOf, type Piece } from '../src/build/pieces';
 import { LONGEST, read, setMsgs, write, type Msg } from '../src/net/msg';
 import { Same, equal } from '../src/world/shared';
-import { found, rowsOf, type Row, type Standing, fuelled, tended } from '../src/world/placed';
+import { found, rowsOf, simmered, type Row, type Standing, fuelled, tended } from '../src/world/placed';
 
 const wall = (x: number, more: Partial<Piece> = {}): Piece => ({ kind: 'wall', x, y: 12.345, z: -7.5, yaw: 1.570796, w: 3, d: 0.22, mat: 1, paint: 2, up: 0, open: false, ...more });
 const town = (): Standing => ({ pieces: [], worn: {}, things: [] as Placed[], boxes: [] as Box[], rolls: [] as Roll[], fires: [] as Fire[], beds: [{ x: 1, z: 2, yaw: 0, seed: 3, wet: 0, crop: null, grown: 0 }] as Bed[], gen: null as Generator | null });
@@ -26,6 +26,22 @@ describe('everything that stands about', () => {
   });
   it('a wall that becomes a window is still the same place', () => { expect(keyOf(wall(10))).toBe(keyOf(wall(10, { kind: 'window', hurt: 5 }))); expect(keyOf(wall(10))).not.toBe(keyOf(wall(10, { kind: 'floor' }))); });
   it('says nothing new while a planter only dries a little and a tank empties a little', () => { const a = full(), b = full(); b.beds[0].wet = 0.97; b.beds[0].grown = 12.4; b.gen!.left = 5.9; expect([...rowsOf(b)]).toEqual([...rowsOf(a)]); });
+  it('so do an animal you laid down, a bag that was dropped, and bait', () => {
+    const laid = [{ kind: 'deer' as const, size: 1.06, buck: true, x: 4.5, y: 12.25, z: -3.5, yaw: 1.57 }, { kind: 'rabbit' as const, size: 0.8, buck: false, x: 9, y: 1, z: 2, yaw: 0 }], bags = [{ x: 1.5, y: 2, z: 3, stacks: [{ id: 'beans' as const, n: 2 }, { id: 'raw' as const, n: 1, by: 40.5 }] }, { x: 7, y: 2, z: 3, stacks: [{ id: 'cloth' as const, n: 1 }], spare: true as const }], baits = [{ x: 5, y: 1, z: 6, left: 2 }];
+    const rows = [...rowsOf({ ...town(), laid, bags, baits })].filter(([k]) => !k.startsWith('bed')), got = over(rows).map(([k, r]) => found(k, r)!); expect(rows).toHaveLength(5); expect(got.flatMap((g) => (g.is === 'game' ? [g.l] : []))).toEqual(laid); expect(got.flatMap((g) => (g.is === 'bag' ? [g.b] : []))).toEqual(bags); expect(got.flatMap((g) => (g.is === 'bait' ? [g.b] : []))).toEqual(baits);
+    for (const [k, r] of [['game:1,2', [1, 2, 3, 0, 99, 1, 0]], ['game:1,2', [1, 2]], ['game:1,2', [1, 2, 3, 0, 3, 1, 0]], ['bag:1,2', [1, 2, 'x', 0, []]], ['bait:1,2', [1, 2, 3, 0]], ['bait:1,2', [9e9, 2, 3, 1]]] as const) expect(found(k, r as unknown as Row), JSON.stringify(r)).toBeNull(); // 3: nobody carries a bear
+  });
+  it('two bags in the very same spot are told one after the other, not in turns forever', () => { const s = { ...town(), bags: [{ x: 1, y: 2, z: 3, stacks: [{ id: 'beans' as const, n: 2 }] }, { x: 1, y: 2, z: 3, stacks: [{ id: 'cloth' as const, n: 5 }] }] }, all = new Same<Row>(() => rowsOf(s), () => undefined, () => {}, equal, null); expect(all.changes()).toEqual([]); s.bags[0].stacks[0].n = 1; expect(all.changes()).toHaveLength(1); expect(all.changes()).toEqual([]); s.bags.shift(); const next = all.changes(); expect(next).toHaveLength(1); expect(next[0][1]).not.toBeNull(); expect(all.changes()).toEqual([]); });
+  it('so do what is over a fire, a fire in one of the town\'s camps, and what is marked out but not built', () => {
+    const dishes = [{ x: 5, y: 1, z: 5, id: 'stew' as const, n: 2, secs: 12, used: [{ id: 'potato' as const, n: 2 }, { id: 'river' as const, n: 1 }] }], camps = [[3, 77.25]] as const, plans = [wall(40), wall(43, { kind: 'window', mat: 2 })];
+    const rows = [...rowsOf({ ...town(), dishes, camps, plans })].filter(([k]) => !k.startsWith('bed')), got = over(rows).map(([k, r]) => found(k, r)!); expect(rows).toHaveLength(4); expect(got.flatMap((g) => (g.is === 'dish' ? [g.d] : []))).toEqual(dishes); expect(got.flatMap((g) => (g.is === 'camp' ? [[g.i, g.until]] : []))).toEqual([[3, 77.25]]); expect(got.flatMap((g) => (g.is === 'plan' ? [g.p] : []))).toEqual(plans);
+    expect(rows.filter(([k]) => k.startsWith('plan:')).map(([k]) => k.slice(5))).toEqual(plans.map(keyOf)); // built, it has the same name without the word in front
+    for (const [k, r] of [['dish:5,5', [5, 1, 5, 99, 1, 0, []]], ['dish:5,5', [5, 1, 5]], ['camp:-1', [5]], ['camp:x', [5]], ['camp:2', ['x']], ['plan:kit:1', [1, 2]]] as const) expect(found(k, r as unknown as Row), JSON.stringify([k, r])).toBeNull();
+  });
+  it('a dish that cooks says nothing new for a while, and then so much that both go on together', () => {
+    const at = (secs: number) => [...rowsOf({ ...town(), dishes: [{ x: 5, y: 1, z: 5, id: 'stew', n: 1, secs, used: [] }] })].find(([k]) => k.startsWith('dish'))!; expect(at(12.9)).toEqual(at(12)); expect(at(16)).not.toEqual(at(12));
+    const mine = { x: 5, y: 1, z: 5, id: 'stew' as const, n: 1, secs: 12.9, used: [] }; simmered(mine, { ...mine, secs: 12 }); expect(mine.secs).toBe(12.9); simmered(mine, { ...mine, secs: 40 }); expect(mine.secs).toBe(40);
+  });
   it('a full storage box fits in one message', () => { const box = boxesOf([{ x: -512.25, y: 112.225, z: -503.37, yaw: 1.234567, label: 'Everything we found', stacks: Array.from({ length: 12 }, () => ({ id: 'beans' as const, n: 9, by: 1234.56 })) }]); expect(over([...rowsOf({ ...town(), boxes: box })])).toHaveLength(2); });
 });
 describe('what comes in', () => {

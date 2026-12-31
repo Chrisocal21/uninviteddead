@@ -1,4 +1,5 @@
 /** Playing together, as the game sees it: one of these for the page, or none when you play alone. */
+import type { Beast } from '../animals/share';
 import type { Aboard } from '../car/aboard';
 import type { Who } from '../friend/duo';
 import type { Aid, Hurt } from '../life/aid';
@@ -6,7 +7,7 @@ import type { PlayerState } from '../player/state';
 import { linkFor, pair, type Link } from './link';
 import type { Room as Place } from './address';
 import type { WayNow } from '../world/shared';
-import { crowdMsgs, lootMsgs, setMsgs, tookMsgs, wayMsgs, write, type DeadMsg, type Left, type Msg, type Set_, type Took } from './msg';
+import { crowdMsgs, lootMsgs, setMsgs, tookMsgs, wayMsgs, write, type Also, type DeadMsg, type Left, type Msg, type Set_, type Took } from './msg';
 import { Paced } from './paced';
 import type { Sight } from '../zombie/share';
 import { Room, lasting, type Heard } from './room';
@@ -30,11 +31,11 @@ export class Together {
   frame(ms: number) { this.drawn = ms / 1000; }
   private get time() { const now = this.now(); return now - this.drawn < 0.5 ? this.drawn : now; }
   private say(all: readonly Msg[]) { for (const m of all) this.link.send(write(m)); }
-  private tick(me: PlayerState | null, hours: number | null, ride: Aboard | null = null, rest = false, hurt: Hurt | null = null) { const { out, news } = this.room.tick(this.time, me, hours, ride, rest, hurt); this.news.push(...news); this.say(out); }
+  private tick(me: PlayerState | null, hours: number | null, ride: Aboard | null = null, rest = false, hurt: Hurt | null = null, also: Also = {}) { const { out, news } = this.room.tick(this.time, me, hours, ride, rest, hurt, also); this.news.push(...news); this.say(out); }
   /** Resolves once you know who is there, and so who you are. */
   async settle(): Promise<Who> { const till = this.now() + LISTENS[this.place.by]; this.tick(null, null); while (this.now() < till && !this.room.peer) await new Promise((go) => setTimeout(go, 60)); await new Promise((go) => setTimeout(go, 60)); this.news = this.news.filter(lasting); return this.room.who; }
   /** Each frame. What happened since the last one. */
-  update(me: PlayerState | null, hours: number | null, ride: Aboard | null, rest = false, hurt: Hurt | null = null): Heard[] { this.ran = this.now(); this.hours = hours; this.tick(me, hours, ride, rest, hurt); if (this.room.peer) this.say(this.line.due(this.ran)); return this.news.splice(0); }
+  update(me: PlayerState | null, hours: number | null, ride: Aboard | null, rest = false, hurt: Hurt | null = null, also: Also = {}): Heard[] { this.ran = this.now(); this.hours = hours; this.tick(me, hours, ride, rest, hurt, also); if (this.room.peer) this.say(this.line.due(this.ran)); return this.news.splice(0); }
   get why() { return this.room.full ? 'Two are playing here already' : this.link.why(); }
   theirs() { return this.room.at(this.time); }
   /** The truck they are in. */
@@ -43,6 +44,8 @@ export class Together {
   tell(m: Omit<Extract<DeadMsg, { t: 'hit' }>, 'id'> | Omit<Extract<DeadMsg, { t: 'lain' }>, 'id'>) { if (!this.room.peer) return; const all = [{ ...m, id: this.room.id } as DeadMsg]; if (m.t === 'hit') this.say(all); else this.line.add(all); }
   /** One of the dead bit the other one just now. */
   bite(i: number, g: number) { if (this.room.peer) this.say([{ t: 'bite', id: this.room.id, at: this.time, i, g }]); }
+  /** You hit one of the animals: how hard, and from where. Or you took what lay there. */
+  beast(i: number, n: number, by: { x: number; z: number }, took = false) { if (this.room.peer) this.say([{ t: 'beast', id: this.room.id, i, n, by: [by.x, by.z], took }]); }
   /** You did something for them. */
   aid(aid: Aid) { if (this.room.peer) this.say([{ t: 'aid', id: this.room.id, aid }]); }
   /** Doors, windows and boards that changed here. */
@@ -58,8 +61,10 @@ export class Together {
   /** Somebody has just come: what waited is told them anew. */
   anew() { this.line.clear(); }
   private showed = -Infinity;
-  /** Where all of the dead are, some ten times a second, and half as often while none of them is after anybody. `all`: only asked for when it is time. */
-  crowd(all: () => Sight) { const now = this.time; if (!this.room.peer || !this.room.first || now < this.showed) return; const s = all(), out = crowdMsgs(this.room.id, now, s); this.showed = now + 0.098 * out.length * ([...s.up.values()].some((k) => k.state !== 'wander') ? 1 : 2); this.say(out); }
+  /** Where all of the dead are, some ten times a second, and half as often while none of them is after anybody. `all`, `wild`: only asked for when it is time. `lively`: an animal runs or is angry near the other one. */
+  crowd(all: () => Sight, lively = false, wild: () => Beast[] = () => []) { const now = this.time; if (!this.room.peer || !this.room.first || now < this.showed) return; const s = all(), out = crowdMsgs(this.room.id, now, s, wild()); this.showed = now + 0.098 * out.length * (lively || [...s.up.values()].some((k) => k.state !== 'wander') ? 1 : 2); this.say(out); }
   dead() { return this.room.dead(this.time); }
+  /** Where the animals are, as the first one tells it. */
+  wild() { return this.room.wild(this.time); }
   bites() { return this.room.bites(this.time); }
 }
