@@ -9,8 +9,10 @@ export type Machine = { /** The graphics chip's name, or '' if the browser will 
 /** Built in chips whose names look like a card's come first. */
 const SMALL = /swiftshader|llvmpipe|software|basic render|vega (3|5|6|7|8|9|10|11)\b/i;
 const BIG = /\brtx\b|\bgtx\b|quadro|radeon(\(tm\))? (rx|pro)\b|\barc(\(tm\))? (a|b|pro )\w*\d|apple m\d+ (pro|max|ultra)/i, MIDDLE = /apple m\d+|apple gpu/i;
-/** The chip alone. Anything built in, old, or that will not say its name starts on Low. */
-export const chipTier = (gpu: string): Tier => (SMALL.test(gpu) ? 'low' : BIG.test(gpu) ? 'high' : MIDDLE.test(gpu) ? 'medium' : 'low');
+/** A gaming laptop's card: the same name as the big one, and about half of it. */
+const THIN = /laptop|mobile|max-q|\b(rx|gtx|rtx) ?\d{3,4} ?(m|s)\b|\barc(\(tm\))? a\d+m\b/i;
+/** The chip alone. Anything built in, old, or that will not say its name starts on Low, a gaming laptop on Medium: it goes up by itself if there is room. */
+export const chipTier = (gpu: string): Tier => (SMALL.test(gpu) ? 'low' : BIG.test(gpu) ? (THIN.test(gpu) ? 'medium' : 'high') : MIDDLE.test(gpu) ? 'medium' : 'low');
 /** The first guess. A small processor or little memory takes it down one. */
 export const guess = (m: Machine): Tier => nudge(chipTier(m.gpu), (m.cores && m.cores <= 4) || (m.memory && m.memory <= 4) ? -1 : 0);
 /** The name, unless the game will draw on another chip than the one that gave it. `vendor`: who made the one it draws on, if known. */
