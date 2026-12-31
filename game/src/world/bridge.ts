@@ -4,6 +4,7 @@
 import { mulberry32 } from '../land/util/rng';
 import { DECK_TOP, HIGHWAY_LANE } from '../land/valley/types';
 import type { Kit, Look, V } from './kit';
+import { archOver } from './archView';
 import { RAIL, RAIL_THICK, piers, type Deck } from './solid';
 import type { Bridge } from './square';
 
@@ -46,6 +47,7 @@ export function bridge(k: Kit, b: Bridge, deck: Deck, groundAt: (x: number, z: n
   const line = (z: number, w: number, c: V) => { for (let x = 0.05; x < L - 0.05;) { const to = Math.min(L - 0.05, x + some(0.7, 4.2)), t = some(0.72, 1); flat(x, to, z - w / 2, z + w / 2, 0.012, { layer: 'concrete', tint: [c[0] * t, c[1] * t, c[2] * t], rough: 0.85 }, [0, 0, 0]); x = to + (rnd() < 0.55 ? some(0.02, 0.09) : some(0.15, 0.5)); } };
   if (b.paint) for (const z of [-0.14, 0.14]) line(z, 0.11, YELLOW);
   if (b.paint === 2) for (const s of [-1, 1]) line(s * Math.min(H - 1, HIGHWAY_LANE), 0.12, WHITE);
+  if (b.arch) return archOver(k, b, b.arch, deck, groundAt, rnd); // the old one at the end of town: all but its road is its own
 
   // the rails: a curb, posts, bars and a cap
   const bays = Math.max(1, Math.round(L / BAY)), wide = L / bays;

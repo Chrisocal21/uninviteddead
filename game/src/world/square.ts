@@ -1,5 +1,6 @@
 /** What every place is made from: the file bake.py wrote for it, as streets, buildings and bridges. */
 import type { BridgeEnd, Pt, Road } from '../land/valley/types';
+import type { Arch } from './arch';
 import type { TradeName } from './trades';
 import type { Clutter } from './clutter';
 import type { Layout } from '../land/valley/types';
@@ -7,7 +8,7 @@ import { sdPolygon } from '../land/valley/geom';
 import { PLANS, type PlanName } from './plans';
 import { along, type Plot } from './plots';
 
-export type Bridge = { half: number; paint: number; a: { x: number; z: number; y: number }; b: { x: number; z: number; y: number } };
+export type Bridge = { half: number; paint: number; a: { x: number; z: number; y: number }; b: { x: number; z: number; y: number }; /** It is one great arch, and this is where; the others stand on piers. */ arch?: Arch };
 export type Open = { plot: number; plan: PlanName };
 /** One place, ready to be built. */
 export type Area = { layout: Layout; plots: Plot[]; bridges: Bridge[]; open: Open[]; /** What each shop is, by plot. */ trades: Map<number, TradeName | null>; clutter: Clutter; /** The buildings made of the building kit, by plot. */ kit: number[] };

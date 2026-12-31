@@ -28,7 +28,8 @@ const ROWS: Row[] = [
 ];
 export const BUILDINGS: Building[] = rowed(trace(data.buildings.map((b) => ({ ...b, points: pts(b.points) })), traced as TracedFile), ROWS, traced as TracedFile);
 const surveyData: Survey = survey.concrete;
-export const BRIDGES = bridgesOf(data, surveyData.decks);
+/** The highway's, and the old one with its white arch. The arch stands over the river: its towers are on the two banks, out of the water. */
+export const BRIDGES = bridgesOf(data, surveyData.decks).map((b, i) => (i === 1 ? { ...b, arch: { mid: 61, half: 25 } } : b));
 
 const ROADS = roadsOf(data);
 const OUTLINES = BUILDINGS.map((b) => b.points);

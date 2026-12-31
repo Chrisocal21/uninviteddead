@@ -154,7 +154,8 @@ import { createBags } from './camp/bagView';
 import { ageing, sayBoards } from './life/boards';
 import { Raid, hoursTo, nightOf, until, warning } from './life/raid';
 import { bedNear, insideOf, isWall, roomPlaces, spotBy, type Block, type Inside } from './world/inside';
-import { deckOf, onDeck, piers, railPush, walls } from './world/solid';
+import { deckOf, onDeck, railPush, walls } from './world/solid';
+import { legsOf, shotStops } from './world/arch';
 import { createRooms } from './world/roomsView';
 import { loadThings as loadShapes } from './world/things';
 import { createTown } from './world/town';
@@ -297,7 +298,7 @@ async function main() {
   const spans = BRIDGES.map((bridge) => ({ bridge, deck: deckOf(bridge) })), insides = OPEN.map((o) => insideOf(PLOTS[o.plot], o.plan, valley.heightAt)), open = new Map(OPEN.map((o, i) => [o.plot, insides[i]])), kitHomes = KIT.map((i) => ({ ...townHouse(PLOTS[i]), seed: PLOTS[i].seed })), /** The storeys of the houses made of the kit. Their walls are the kit's. */ storeys = kitHomes.flatMap((h) => h.rooms), rooms = [...insides, ...storeys], storeyOf = new Map<Inside, number>(kitHomes.flatMap((h) => h.rooms.map((s, i) => [s, i] as const))), heartOf = (s: Inside, b: Block) => s.at((b.x0 + b.x1) / 2, (b.d0 + b.d1) / 2);
   for (const s of rooms) for (const b of s.blocks) if (!isWall(b) && isGone(SAVED?.picked, b.what, heartOf(s, b), storeyOf.get(s))) b.gone = true;
   const blocks = rooms.flatMap((s) => s.blocks.filter((b) => !b.gone && (b.what !== 'boards' || s.plan === 'store') && !(isWall(b) && storeys.includes(s))).map((b) => ({ s, b, points: s.outline(b) }))),
-    kit_ = new Set(KIT), houses = walls([...PLOTS.filter((_, i) => !open.has(i) && !kit_.has(i)).map((q) => q.p), ...blocks.filter(({ b }) => b.y0 < 1.6 && (isWall(b) || b.what === 'boards')).map(({ points }) => points)]), posts = walls(spans.flatMap((s) => piers(s.deck, valley.heightAt).map((p) => p.points)));
+    kit_ = new Set(KIT), houses = walls([...PLOTS.filter((_, i) => !open.has(i) && !kit_.has(i)).map((q) => q.p), ...blocks.filter(({ b }) => b.y0 < 1.6 && (isWall(b) || b.what === 'boards')).map(({ points }) => points)]), posts = walls(spans.flatMap((s) => legsOf(s.bridge, s.deck, valley.heightAt)));
   /** What stands in the rooms can be climbed; the walls cannot. */
   const tops = climbs([...blocks.filter(({ b }) => !isWall(b) && b.what !== 'boards').map(({ s, b, points }) => ({ points, y0: s.floor + b.y0, y1: s.floor + b.y1 })), ...pieces, ...closed, ...junk]);
   /** Everything made of the building kit: your own, and the town's. */
@@ -359,7 +360,7 @@ async function main() {
   if (!saved) arms.ammo.shotgun = 0; else { Object.assign(arms.ammo, saved.ammo); if (arms.has(saved.held)) arms.id = saved.held; }
   /** How hard this playthrough is, and the bags you dropped in it. */
   let level = levelOf(saved?.level); const hard = () => LEVELS[level], bags: Bag[] = [...(saved?.bags ?? [])], bagsDrawn = createBags(), /** Those the other player dropped. */ theirBags = new WeakSet<Bag>(); bagsDrawn.show(bags); scene.add(bagsDrawn.object);
-  const solids: Solid[] = [...PLOTS.filter((_, i) => !open.has(i) && !kit_.has(i)).map((q) => ({ points: q.p, y0: q.low, y1: q.top + (q.roof === 'flat' ? 0 : 1.2) })), ...blocks.map(({ s, b, points }) => ({ points, y0: s.floor + b.y0, y1: s.floor + b.y1, wood: !isWall(b) })), ...pieces.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.layer !== 'concrete' })), ...closed.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.kind !== 'barrier' })), ...junk];
+  const solids: Solid[] = [...PLOTS.filter((_, i) => !open.has(i) && !kit_.has(i)).map((q) => ({ points: q.p, y0: q.low, y1: q.top + (q.roof === 'flat' ? 0 : 1.2) })), ...blocks.map(({ s, b, points }) => ({ points, y0: s.floor + b.y0, y1: s.floor + b.y1, wood: !isWall(b) })), ...pieces.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.layer !== 'concrete' })), ...closed.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.kind !== 'barrier' })), ...junk, ...spans.flatMap((s) => (s.bridge.arch ? shotStops(s.bridge.arch, s.deck, valley.heightAt) : []))];
   const world: World = { solids, heightAt: floorAt, trunksNear: valley.trunksNear };
   let built_ = new Set<Solid>();
   const rebuilt = () => { const now = built!.solids; world.solids = [...world.solids.filter((s) => !built_.has(s)), ...now]; built_ = new Set(now); };
@@ -368,7 +369,7 @@ async function main() {
     const low = Math.min(y, valley.heightAt(x, z) + 0.1), hit = (t: { push(x: number, z: number, r: number, feet?: number): Pt | null }) => t.push(x, z, 0.05, low) !== null || t.push(x, z, 0.05, y) !== null;
     if (valley.waterDepthAt(x, z) > 0.3) return 'Not in the water';
     const stem = valley.trunksNear(x, z, r).find((t) => t.top > y - 0.05 && Math.hypot(t.x - x, t.z - z) < r + t.r); if (stem) return stem.top === Infinity ? 'A tree is in the way' : 'A rock or a log is in the way';
-    return deckAt(x, z, y + 1) > -Infinity || houses(x, z, 0.05) || shutDoors(x, z, 0.05) || hit(tops) || hit(boxTops) || hit(truckTops) ? 'Something is in the way' : null;
+    return deckAt(x, z, y + 1) > -Infinity || houses(x, z, 0.05) || posts(x, z, 0.05) || shutDoors(x, z, 0.05) || hit(tops) || hit(boxTops) || hit(truckTops) ? 'Something is in the way' : null;
   };
   /** Your storage boxes: solid, and standing on whatever is under them now. */
   const boxes: Box[] = boxesOf(saved?.boxes), boxesDrawn = createBoxes(() => camps.copy('storage_chest'), camps.fill); let boxed_ = new Set<Solid>(); scene.add(boxesDrawn.object);
