@@ -6,18 +6,14 @@ The first day played from the start as a new player: once alone (until the secon
 
 | # | What | Picture |
 |---|---|---|
-| 1 | **With two players you cannot sleep.** At night the task says "Find a bed to sleep in" and the bed says "G to sleep until morning". You press it, and then it says "No sleeping yet while two play together". So you sit in the dark for almost seven minutes. | [no-sleep-for-two](pictures/2026-12-31/found/no-sleep-for-two.jpg) |
 | 2 | **A deer you carry floats through you.** Your friend sees it lying sideways in the air, through your chest, and no hand holds it. | [deer-floats](pictures/2026-12-31/found/deer-floats.jpg) |
-| 5 | **White on white.** Shine your flashlight on a wall and you cannot read the line at the bottom. Up close the light has no color left at all, just white. | [white-on-white](pictures/2026-12-31/found/white-on-white.jpg) |
-| 6 | **The campfire says "Ready", then "The ground is too steep here".** You have to close the page, walk, open it again and try. Three times in a row at the river, on the very first task. | [too-steep](pictures/2026-12-31/found/too-steep.jpg) |
-| 7 | **Full shelves with nothing in them.** In the clinic there are boxes on the shelves. You search them: "Nothing in here". | [full-shelf-empty](pictures/2026-12-31/found/full-shelf-empty.jpg) |
-| 10 | **A fern grows out of the campfire** if you make it where one stands. | [done-on-the-hint](pictures/2026-12-31/found/done-on-the-hint.jpg) |
-| 11 | **You died, and it does not say of what.** In the morning it just says "You wake up". | |
-| 12 | **You start with your back to the town.** The first task is "Search a house, a car or a body". You look at a bridge and woods, and the first house is 80 m behind you. | [start](pictures/2026-12-31/found/start.jpg) |
-| 13 | **Nailing a board:** the board goes through the curtain, and the hammer is so close to your eye that you see little more than its handle. | [board-in-curtain](pictures/2026-12-31/found/board-in-curtain.jpg), [hammer-too-close](pictures/2026-12-31/found/hammer-too-close.jpg) |
-| 14 | **The line for the grate stays** ("G to put a patty on the grate") while you look away from the fire and aim at one of the dead. | |
-| 15 | **The first drawer in the first house gives you a target pistol** that is only good for parts. A new player thinks it is a new gun. | |
-| 18 | **At a fire your friend sees you just standing there** with the axe in your hand while you cook. | |
+
+## Found while fixing
+
+- The first time the glass of the fire axe breaks, the game stands still for almost a second. The splinters are drawn there for the first time; they belong with what is drawn once while loading (`world/memorialView.ts`, like `grillsDrawn.warm` in `main.ts`).
+- While you hit with the gun, G does nothing. Press it after the hit. It was like that before.
+- Your friend sees you **sit** on the bed while you wait for the night, not lie in it.
+- Right next to a tree the line says "G to gather branches", even while you look at your fire.
 
 ## What works well
 
@@ -35,3 +31,19 @@ The first day played from the start as a new player: once alone (until the secon
 - **9.** The bed says what to do: shut the door, or how many windows to board up.
 - **16.** In a narrow window the slots go to the left corner, the bars above them, and the ammo stays free.
 - **17.** It says "DARK IN".
+- **12.** You start with your face to the town, and the task says how far the first house is and which way.
+- **1.** Two players go to bed together: the first one lies down and waits, and when both lie, the night passes for both.
+- **10.** What grows where the fire goes, goes.
+- **18.** While you cook at a fire, your friend sees you crouched over it. At a table it should be the same, that was not looked at.
+- **5.** The words have a soft dark edge, and the flashlight is turned down for a wall in your face, so the paint keeps its color.
+- **6.** The campfire finds the nearest level ground around you by itself, and only says no when there is none.
+- **11.** "The dead got you. You wake up …": it says what it was.
+- The tripod stands around the fire, and the pot hangs on its hook. A short red mark shows where a hit came from.
+
+## Fixed in the code, not looked at in the game yet
+
+- **7.** Only boxes that look empty are left on those shelves.
+- **13.** The curtains hang a little further into the room, behind the boards, and the hammer is held further from your eye.
+- **14.** The line for the fire is only there while you look at it and do not aim.
+- **15.** It is called "Broken target pistol" now, and finding one is no longer celebrated as a new gun.
+- From the small table: how wide you see, "I am stuck" in the pause menu, sorting your own pack, the glovebox only from the seat, and taking everything out of it.
