@@ -18,6 +18,7 @@ import { dishesOf, recipesOf, type Dish, type RecipeId } from '../camp/recipes';
 import { whoOf, type Who } from '../friend/duo';
 import { FIRST, keptOf, type Kept } from '../friend/companion';
 import { doneOf, type GoalId } from '../life/goals';
+import { OLDEST } from '../life/boards';
 import type { KeptHomes } from '../life/homes';
 import { tierOf } from '../life/raid';
 import { levelOf, type Bag, type LevelId } from '../life/level';
@@ -86,7 +87,7 @@ const localOf = (s: Loose, place: PlaceId) => ({
   looked: Object.fromEntries(Object.entries(bag(s.looked)).map(([k, v]) => [k, stacks(v)])),
   picked: Object.fromEntries(Object.entries(bag(s.picked)).filter((e): e is [string, number] => typeof e[1] === 'number' && Number.isFinite(e[1]))),
   doors: Object.fromEntries(Object.entries(bag(s.doors)).filter((e): e is [string, boolean] => typeof e[1] === 'boolean')),
-  ways: Object.fromEntries(Object.entries(bag(s.ways)).map(([k, v]) => { const { boards, hurt, glass, broken } = bag(v); return [k, { boards: Math.floor(num(boards, 0, 0, FULL)), hurt: num(hurt, 0, 0, Math.max(DOOR, BOARD) - 1), glass: glass === true, broken: broken === true }]; })),
+  ways: Object.fromEntries(Object.entries(bag(s.ways)).map(([k, v]) => { const { boards, hurt, glass, broken, old } = bag(v), age = boards ? num(old, 0, 0, OLDEST) : 0; return [k, { ...(age ? { old: age } : {}), boards: Math.floor(num(boards, 0, 0, FULL)), hurt: num(hurt, 0, 0, Math.max(DOOR, BOARD) - 1), glass: glass === true, broken: broken === true }]; })),
   homes: Object.fromEntries(Object.entries(bag(s.homes)).slice(0, 200).map(([k, v]) => [k, stacks(v)])),
   built: packed(unpack(s.built)), plans: packed(unpack(s.plans)).slice(0, WAITING), houses: Object.fromEntries(Object.entries(bag(s.houses)).filter((e): e is [string, number[]] => Array.isArray(e[1]) && e[1].length === 3 && e[1].every((n) => typeof n === 'number' && Number.isFinite(n)))),
   boxes: list(s.boxes).slice(0, BOXES).flatMap((b): KeptBox[] => { const p = spot(b), { y, label } = bag(b); return p && typeof y === 'number' && Number.isFinite(y) ? [{ ...p, y, label: typeof label === 'string' ? written(label) : '', stacks: stacks(bag(b).stacks) }] : []; }),

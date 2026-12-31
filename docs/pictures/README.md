@@ -8,6 +8,13 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 31, 2026
 
+### Boards get weak
+
+![The same window. On the left the boards are two weeks old, on the right a plank and three nails later](2026-12-31/1033-boards-get-weak.jpg)
+
+The same window. On the left the boards are two weeks old, on the right a plank and three nails later  
+*10:33 AM, step 6, Show off. File: `docs/pictures/2026-12-31/1033-boards-get-weak.jpg`*
+
 ### The shops show the panic
 
 ![The food is gone and a cart lies on its side. Nobody thought of the fishing line and the seeds](2026-12-31/0938-shops-show-the-panic.jpg)

@@ -8,7 +8,7 @@ import { bang, pry, work, type Way } from '../src/world/ways';
 import { CROSSED, Same, Shared, equal } from '../src/world/shared';
 import { felled, treeKey, trunkKey, trunkOf } from '../src/camp/felling';
 
-const house = (): Way[] => [0, 1, 2, 3].map((i) => ({ key: `${i}.0,-12.5`, s: {} as never, side: {} as never, hole: {} as never, door: i === 0 ? ({ open: true } as never) : null, glass: i > 1, boards: 0, hurt: 0 }));
+const house = (): Way[] => [0, 1, 2, 3].map((i) => ({ key: `${i}.0,-12.5`, s: {} as never, side: {} as never, hole: {} as never, door: i === 0 ? ({ open: true } as never) : null, glass: i > 1, boards: 0, hurt: 0, old: 0 }));
 const over = (from: Shared, to: Shared, all = from.changes()) => wayMsgs('aaaa', all).flatMap((m) => to.hear((read(write(m)) as Extract<Msg, { t: 'way' }>).w));
 describe('what one of you does to a door or a window', () => {
   it('is so for the other one too: boards, glass, blows, and doors', () => {
