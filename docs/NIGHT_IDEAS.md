@@ -104,6 +104,8 @@ The pattern Chris likes, in his words: "Oh, I have to go do this to get that to 
 | Root cellar | Potatoes, carrots, jars | Keeps food through the winter without any power |
 | Smokehouse | Meat, fish | Lasts for weeks, and it smells: bears |
 
+- **Chris (8:44 AM): the resupply box.** A box you set to be one, for each of you. Idea: you say once what you want to have on you, for example 24 rounds, 2 bandages, 2 bottles of water and a full flask. One press at the box and you are filled up to that, and what is too much goes back in. Everybody has a list of their own, and your companion uses the box too before a trip.
+- Idea: whoever builds near a materials box takes from it directly, so nobody carries planks back and forth
 - Idea: one look at the yard in October tells you whether you will make it. No list and no bar needed.
 - **Chris (8:42 AM):** automatic traps that you make yourself. Not settled whether for animals, for the dead, or both. Idea: snares for rabbits first, you set them in the evening and look in the morning. It feeds you in the snow, when nothing grows.
 
