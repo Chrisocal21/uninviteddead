@@ -2,6 +2,12 @@
 
 Newest first. Reload the page to see more. Nothing here is live yet.
 
+## The ambulance at the edge of the road, looted long ago
+
+Dec 31, 2026, 12:13 PM, fire station
+
+![The ambulance at the edge of the road, looted long ago](2026-12-31-20-13-16-the-ambulance-at-the-edge-of-the-road-lo.jpg)
+
 ## You wake up in the woods, and this is why
 
 Dec 31, 2026, 12:13 PM, sleeping
