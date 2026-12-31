@@ -223,21 +223,23 @@ How it could work, suggested by Claude:
 
 ### Eighteen years on it (Chris, 11:28 AM: the one thing that needs to change)
 
+**Since 1:39 PM every trace has its own year:** [CALENDAR_OF_18_YEARS.md](CALENDAR_OF_18_YEARS.md). Where the two say something different, the calendar counts. Above all the alders: 40 to 70 feet, not saplings.
+
 **Chris:** "This map right now literally looks like it's a perfectly drawn map of a town." It would look good in other games too. "The only thing I'm seeing that needs to be changed is it needs to feel abandoned. It needs to feel that there's been 18 years of left stuff, wear and tear on things, rust on cars, big stuff like that. That's going to make the map feel lived in." He had felt it for a while and did not have the words until today.
 
 **What it is, looked at in our own pictures (11:31 AM, Claude): the dirt is painted on, but nothing is bent, broken, fallen or overgrown.** The walls have streaks and moss, the road has cracks. But every roof is straight, every wire hangs tight, every sign is level, the lawns look mowed, the sidewalks are clean, and only about 6 windows in 100 are broken. So the eye says: somebody still looks after this town.
 
-**The test for everything: grown over, bent, fallen, broken.** Of the four, at least one on every building and two in every picture.
+**The test for everything: grown over, bent, broken, caved in.** ("Caved in" is Chris's word, 12:59 PM.) Of the four, at least one on every building and two in every picture.
 
 | What | After 18 years |
 |---|---|
-| **Green** | Lawns are knee high. Grass and bushes in the cracks. Blackberries swallow fences and climb up a wall, that is what happens in this valley. Young alders stand in yards, through a porch, through a car |
-| **Roofs** | Some sag. Shingles are missing, here and there a hole with the sky in it. A porch came down on one side. Gutters hang by one end |
+| **Green** | Lawns are knee high. Grass and bushes in the cracks. Blackberries swallow fences and climb up a wall, that is what happens in this valley. Alders stand in yards, through a porch, through a car: tall and thin, higher than the house |
+| **Roofs** | **Caved in.** It starts in the middle: the ridge sinks, then the roof hangs into the attic, then you stand in the bedroom and see the sky, with beams, shingles and wet insulation on the bed. Shingles are missing before that. A porch came down on one side. Gutters hang by one end |
 | **Windows** | About every third one broken, with splinters under it, curtains that blew out, leaves on the floor behind it |
 | **Wires, poles, signs** | A few poles lean, some wires lie on the road. Signs hang by one corner, letters are missing |
 | **Cars** | Flat on their rims, sunk in, rust through the doors, moss along the windows, leaves on the hood. A few with open hoods, where somebody took the battery |
 | **Ground** | Mud and gravel washed over the road, branches, leaves in every corner. Sidewalk slabs lifted by roots |
-| **Whole buildings** | One in every street is gone: burned down to its chimney, or fallen in |
+| **Whole buildings** | One in every street is gone: burned down to its chimney, or caved in so that the roof lies on the ground floor |
 
 - **What looks open is open.** A broken window is one you, the dead and the noise get through, and one you can board up. So this goes by the same rules as the windows of the houses, not only by paint.
 - **Some houses stay good,** so that looking for a home is a search and finding one feels like luck.
@@ -249,6 +251,77 @@ How it could work, suggested by Claude:
 - **Dirt does not change an outline, growth does.** Vines that leave the wall and hang off the roof edge, moss as thick cushions on roofs, steps and curbs, green strips down the middle of a street where no car drives any more, bushes in front of windows.
 - **It is water that did it: eighteen winters of rain and snow on things nobody moves.** Moss is thickest where it stays wet: the north side, under a broken gutter, under trees, along the curb. Paint peels in sheets, wood goes black and soft at the foot of a wall, a gutter that broke leaves a green streak down the whole wall, low spots in the road hold water with a green skin. Whatever stood still sank in.
 - And the other way round: a dry spot under a deep porch still looks almost like 2019. That contrast makes the rest look old.
+
+**Chris on the green, first look on the laptop (12:52 PM):** it is "starting to look pretty good", most of all what grows through the street. Two things to change:
+
+1. **It grows where the crack is.** "It needs to be more realistic, like in the physical cracks of the street. Not just taking over the center of a concrete part, unless it has a crack in it."
+   - The street already knows where its cracks are: the picture of the worn street (`wear`, in `land/world/road.ts`) has dirt in a crack as half and gravel in a hole as full in its fourth channel, laid along the road (`WEAR` metres long, `ACROSS` wide). Read the same picture when the plants are set, at the same place along and across, and set one only where that says crack or hole. So picture and plant can never disagree.
+   - Besides that only: the joints between the slabs of a sidewalk (`SLABS`), the line between road and curb, the broken edge of the road, along the foot of a wall. A whole slab of concrete stays bare.
+   - It follows the crack: a thin row of grass and moss along it, thicker where two cracks meet or a hole is, one bigger weed now and then. No round tufts out of nowhere.
+2. **Vines lie flat on the wall,** "like vines actually do", "not like building itself off the wall".
+   - Leaves one over the other like shingles, tips down, two to five centimetres off the wall, turned with it. Thin brown stems underneath that you see where the leaves are thin.
+   - They start at the ground at one spot, climb and spread like a fan, go around windows and over boards, and thin out at the edge into single shoots.
+   - Off the wall only where nothing holds them any more: hanging from the edge of a roof, a gutter, a wire.
+   - From the side of the wall you see almost no thickness. That is the test.
+
+### The street has to look like asphalt (Chris, 1:02 PM)
+
+**Chris:** "Real ground textures to the streets, to where it's actually like asphalt, and not looking like a smooth asphalt." One or two frames less are fine with him.
+
+**What is there today (looked up at 1:05 PM):** the street is a real photo of old asphalt already (`grain`, 2 m across), with real cracks, patches and holes on top (`land/world/road.ts`, `tools/assets/streets.py`). It still looks smooth, and these are the likely reasons:
+
+- The photo is a fine, even asphalt. After 18 years the fine stuff is washed out and the stones stick up.
+- The relief only shows when light comes from one side. Our sky is mostly gray, so there are no small shadows and the bumps disappear.
+- The color between the stones is hardly darker than the stones.
+
+**So make it rough without anything new to load, in this order, and look after each step:**
+
+1. Dark between the stones, from the height that is in the picture already (`q.a`): that shows under a gray sky, too.
+2. More relief close by, up to about 12 m, fading out by 30 m.
+3. Rough stretches and smoother ones: where wheels ran it is worn, between the tracks and along the edge the stones stand out and lie loose.
+4. Loose grit in the wheel tracks and at the curb, sunken spots where water stands.
+5. Only if that is not enough: a coarser photo in place of the fine one (CC0, same size, so no more memory).
+
+**The test:** stand in the middle of Main Street, look down in front of your feet, then 10 m ahead. Both times it says asphalt, not painted concrete. Before and after from the same spot, dry, under a gray sky, and in the flashlight. **Not more than two frames** at the first houses (56 today).
+
+### Building sites are where the material is (Chris, 12:54 PM)
+
+**Chris:** "We should be able to take parts from the houses, as there would be piles there. Where you can walk into an under construction house and there's piles of things that you can take. There'll be nails, there'll be wood, there'll be wire, stuff like that." He knows it from Deadside; only the idea, nothing copied.
+
+- **The pile is what you see and what you get.** You take from it, and it gets smaller, down to the bare pallet. Hold the key to take as much as fits. No search, no roll of the dice.
+- **Every site has its own mix,** by how far they got: a bare frame has lumber and nails, one with a roof has shingles and gutters, one with walls has wire, pipes and insulation.
+
+| Pile | What it is good for | When |
+|---|---|---|
+| Lumber on a pallet, under a tarp | Planks. Gray on top, good ones underneath | Now |
+| Nails in a bucket or a coffee can | Nails, some rusted together | Now |
+| Scrap: gutters, brackets, rebar | Scrap metal | Now |
+| **Wire on a spool** (new) | Alarm lines, a fence, later the cable from the generator into the house | January |
+| **Plywood sheets** (new) | Boards up a whole window in one go, stronger than three planks | January |
+| **Window panes in a crate** (new) | A broken window at home becomes a window again | July, with a home of your own |
+| Tarp, insulation | Dry and warm | In the fall |
+| Cement in bags | Hard as a rock for 18 years. A thing to climb on, nothing else | Now |
+
+- **Heavy on purpose:** a whole bundle goes over your shoulder or on the truck bed, one at a time. So a building site is a trip with the truck, and somebody watches the road.
+- **There is a price:** open walls all round, a cellar without a door, a scaffold you can climb, and the dead who worked there.
+- **Not on top of what there is.** Concrete already gives about 2,480 planks and 2,750 nails, and the goals and one small house need 56 and 93 ([BALANCE.md](BALANCE.md)). So fences and furniture give less, and the piles take their place. Then a pile of lumber is a find and not one more.
+- The hardware store's yard and the saw shop get piles by the same rule.
+- **Basket:** the unfinished house with its first three piles is this afternoon, lane 2. New materials in January.
+
+### A roof does not bend, it breaks (Chris, 1:00 PM)
+
+**Chris, on the first sagging roof:** "It definitely looks like there's a roof that literally looks like somebody had sat on it. I think it took that a little bit literal, to bent." The word is **caved in**.
+
+- **No smooth dents.** A roof is straight boards on straight beams. It never bulges like a cushion.
+- **What is still up is nearly straight:** the ridge hangs a hand's width in the middle at the most, and the shingles lie in crooked rows.
+- **What gave way is broken, with an edge to it:**
+  - A hole, never round: along the beams, with torn boards around it.
+  - Two or three beams snapped in the middle. One end still hangs from the ridge, the other lies in the room.
+  - The rest of the roof stays where it was, straight, up to that edge.
+  - Shingles that slid down hang over the edge and lie in a heap in front of the wall.
+- **Everything that is missing up there lies down there:** beams, boards, shingles, wet insulation, the lamp, leaves, a small bush that grew in it. When you stand in the room and look up, you see the sky, and rain comes in once it is on.
+- A porch folds the same way: one post is gone, that corner lies on the ground, the roof of it leans there in one piece.
+- One or two in a street, no more. The others only have missing shingles.
 
 ### Fridges after 18 years without power (Chris, 11:36 AM)
 

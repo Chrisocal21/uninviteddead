@@ -123,7 +123,7 @@ Your phone is the first reason to look for power: it runs down in your pocket to
 
 ## Later, the big one
 
-Concrete has a dam at the edge of town. In real life it makes electricity. **Getting one turbine to turn again** would be a job for late in the game, with parts from all over the map, and then the street lamps of Main Street come on. Suggested by Claude.
+Concrete has a dam at the edge of town. In real life it makes electricity. **Getting one turbine to turn again** would be a job for late in the game, with parts from all over the map, and then the street lamps of Main Street come on. Suggested by Claude. **Chris, Dec 31, 1:26 PM:** this stays, the dam in Concrete is still standing. It is full to the top, so a gate has to be opened before a turbine can turn ([REAL_VALLEY.md](REAL_VALLEY.md)).
 
 ## What is not worth it here
 

@@ -97,12 +97,14 @@ Read up on Dec 31, 2026. **What they look like is not checked yet:** the chat ge
 | **The high school,** [built right over a road](https://keyw.com/concrete-high-school-landmark-washington-state/) in 1952 | No look of its own | Nobody forgets driving under it. An evacuation point, with cots and tents |
 | **The old bridge,** one white concrete arch | Plain piers | What the town is known for |
 | **The bank, the lodge and shops of poured concrete** from 1919 to 1923, after the fires of 1915 and 1921. A few houses of wood that lived through them | Many kinds of fronts, not enough concrete | The town got its look from those fires |
-| **The dam** and a visitor house at the river | Not checked whether it is inside our square | For later |
+| **The dam** and a visitor house at the river | Just past the northern edge | With the bigger map |
 | **The ball field on Main Street,** [cleared in 1910](https://www.hmdb.org/m.asp?m=303512) next to the school. The town had one of the best teams around | An open patch | Dugouts to hide in, a shed with bats and a catcher's mask, a backstop the dead get stuck on |
 | **The school's football field,** [grass, with a track around it and a big gym](https://www.visitskagitvalley.com/?p=46320) | An open patch | See below |
-| **The airfield,** half a mile from the middle of town, with hangars | Not checked | For later: a supply drop, a hangar to take over |
+| **The airfield,** south of town, with hangars | Past the southern edge | For later: a supply drop, a hangar to take over |
 
-**In which order:** the fire hall now. Then the silos, the arch of the bridge, a church, the town hall with the sheriff, and the school, one at a time. **Started on Dec 31, 2026, at 11:13 AM** (Chris: "the first thing we should do"), see [TODAY.md](TODAY.md). In the plan it is February. Each gets its two pictures here, ours next to the real one, before it is called done.
+**Since 1:49 PM this goes first, before the eighteen years** (Chris). The order, the lanes and where each place really lies: [TODAY.md](TODAY.md), at the top. The school, its field, the airfield and the dam are past the edge of our map, so the map gets bigger.
+
+**In which order until then:** the fire hall now. Then the silos, the arch of the bridge, a church, the town hall with the sheriff, and the school, one at a time. **Started on Dec 31, 2026, at 11:13 AM** (Chris: "the first thing we should do"), see [TODAY.md](TODAY.md). In the plan it is February. Each gets its two pictures here, ours next to the real one, before it is called done.
 
 ## Ball fields and real roads (Dec 31, 11:11 AM)
 
