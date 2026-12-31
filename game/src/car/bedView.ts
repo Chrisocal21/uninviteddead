@@ -6,8 +6,11 @@ import type { CropId } from '../farm/garden';
 import type { Stack } from '../loot/loot';
 import { look } from '../world/fronts';
 import { Kit } from '../world/kit';
-import { CELLS, PILE, big, heightOf, placeOf, type Box, type Game, type Stowed } from './bed';
+import type { Carcass } from '../animals/limp';
+import type { AnimalView } from '../animals/animalView';
+import { CELLS, big, heightOf, placeOf, type Box, type Game, type Stowed } from './bed';
 import { BED } from './car';
+import { Bedload } from './heap';
 
 const SLAT = [look('wood', 1, 0.84, 0.62), look('wood', 0.86, 0.7, 0.5)], POST = look('wood', 0.6, 0.48, 0.36), CARD = look('plain', 0.33, 0.22, 0.12, 0.95), INSIDE = look('plain', 0.2, 0.135, 0.075, 0.95), BAND = look('plain', 0.5, 0.32, 0.08, 0.8), CLOTH = ['#4a4a34', '#5b4632', '#36424a'];
 /** Half a crate across and along, and how high its sides are (m). */
@@ -52,22 +55,22 @@ export function createBundles(): (i: number) => Object3D {
   const soft = new MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 }), made = CLOTH.map((c) => { const all = backpack(c), g = mergeGeometries(all)!; all.forEach((x) => x.dispose()); return g.scale(1, 1, 0.78); });
   return (i) => { const m = new Mesh(made[i % made.length], soft), o = new Group(); m.castShadow = m.receiveShadow = true; m.rotation.y = Math.sin(i * 7.3) * 0.12; o.add(m); return o; };
 }
-/** How each of the four on the pile lies: aside and along (m), turned and tipped (rad), and which end its head is. Nobody lays them down neatly. */
-const LIES = [[0, 0.3, 0.06, 0, 1], [0.03, -0.32, -0.1, 0.13, -1], [-0.02, 0.24, 0.22, -0.06, 1], [0.04, -0.26, -0.2, 0.12, -1]] as const;
-export type BedView = { object: Group; show(all: Stowed[]): void; /** Lights up one place, or none. */ point(cell: number | null): void };
-export function createBedView(from: { worn: Material; pile(stacks: { id: CropId; n: number }[], half: number, long: number): Group; bedroll(): Object3D; carcass(g: Game): Object3D }): BedView {
+export type BedView = { object: Group; /** What is in it now. A deer you have just laid in comes down while you watch. */ show(all: Stowed[]): void; update(dt: number): void; /** The deer in it, as round things to look at. */ lying(): (readonly [number, number, number, number])[]; /** Lights up one place, or none. */ point(cell: number | null): void };
+export function createBedView(from: { worn: Material; pile(stacks: { id: CropId; n: number }[], half: number, long: number): Group; bedroll(): Object3D; carcass(g: Game): Object3D; limp: AnimalView['limp'] }): BedView {
   const object = new Group(), things = new Group(), soft = new MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 }), spots = Array.from({ length: CELLS }, (_, i) => placeOf(i)), made: BufferGeometry[] = [], heaps: InstancedMesh[] = [];
   const mark = new Mesh(new RoundedBoxGeometry(0.34, 0.006, 0.56, 1, 0.003), new MeshStandardNodeMaterial({ color: '#e8dfc8', emissive: '#e8dfc8', emissiveIntensity: 0.25, transparent: true, opacity: 0.22, depthWrite: false }));
   object.name = 'truck bed'; mark.visible = false; object.add(things, mark);
   const mesh = (g: BufferGeometry, m: Material) => { const o = new Mesh(g, m); o.castShadow = o.receiveShadow = true; made.push(g); things.add(o); };
-  let shown = '', was: Stowed[] = [], old = false;
+  let shown = '', was: Stowed[] = [], old = false, bodies: ReturnType<AnimalView['limp']>[] = []; const load = new Bedload(), bend = () => bodies.forEach((b, i) => b.bend(load.heap, i));
   return {
     object,
     point(cell) { mark.visible = cell !== null; if (cell !== null) { const deer = cell === 0 && !old; mark.position.set(spots[cell].x, BED.floor + 0.012 + heightOf(was, cell), spots[cell].z); mark.scale.set(deer ? 2.1 : 1, 1, deer ? 3.1 : 1); (mark.material as MeshStandardNodeMaterial).opacity = deer ? 0.09 : 0.22; } },
+    update(dt) { if (load.heap.still) return; load.heap.update(dt); bend(); },
+    lying: () => [...load.balls()],
     show(all) {
       const now = JSON.stringify(all);
       if (now === shown) return;
-      shown = now; was = all; old = all.some((s) => s.at < 6 && !big(s)); things.clear(); for (const g of made.splice(0)) g.dispose(); for (const h of heaps.splice(0)) h.dispose();
+      load.set(all, shown !== ''); shown = now; was = all; old = all.some((s) => s.at < 6 && !big(s)); things.clear(); for (const g of made.splice(0)) g.dispose(); for (const h of heaps.splice(0)) h.dispose();
       const kit = new Kit(), bits: BufferGeometry[] = [], boxes: Record<Box, (s: { at: number; stacks: Stack[] }, x: number, y: number, z: number, turn: number) => void> = {
         crate: (s, x, y, z, turn) => {
           kit.at(x, y, z, turn); crate(kit);
@@ -82,8 +85,8 @@ export function createBedView(from: { worn: Material; pile(stacks: { id: CropId;
         if ('box' in s) boxes[s.box](s, x, y, z, turn);
         else if ('roll' in s) { const o = from.bedroll(); o.scale.set(0.28, 1, 0.62); o.position.set(x, y, z); things.add(o); }
         else if (!big(s)) { const o = from.carcass(s.game); o.rotation.y = 0.4; o.position.set(x, y, z); things.add(o); }
-        else { const o = from.carcass(s.game), [dx, dz, yaw, tip, end] = LIES[Math.max(0, PILE.indexOf(s.at))]; o.rotation.set(tip, Math.PI + yaw, 0); o.scale.z = end; o.position.set(x + dx, y, z + dz); things.add(o); }
       }
+      bodies = all.filter(big).sort((a, b) => a.at - b.at).map((s) => { const b = from.limp((s as { game: Game }).game as Game & { kind: Carcass }); things.add(b.object); return b; }); bend();
       if (kit.triangles) mesh(kit.geometry(), from.worn);
       if (bits.length) { mesh(mergeGeometries(bits)!, soft); for (const g of bits) g.dispose(); }
     },

@@ -131,17 +131,19 @@ export function butcher(g: Game, pack: Pack): string | null {
 
 /** How tall each thing is, for what stands on top of it, and how high each of the four on the pile lies: two on the floor, one behind the other, and two on those (m). */
 const TALL: Record<Box, number> = { crate: 0.285, case: 0.14, bag: 0.24 }, HIGH = [0, 0.09, 0.37, 0.46];
+export const tallOf = (l: Load): number => ('box' in l ? TALL[l.box] : 0.2);
 /** How high over the floor of the bed it lies (m). */
 export function heightOf(all: readonly Stowed[], at: number): number {
   if (at >= PILE[1]) return HIGH[PILE.indexOf(at)];
   const under = at >= SIDE[ON_TOP] ? at_(all, at - ON_TOP) : null; return under && 'box' in under ? TALL[under.box] : 0;
 }
-/** The place in the bed you are looking at, in the car's own metres: 0 is anywhere on the spot for the deer. What stands there is taller than an empty place. */
-export function cellAt(eye: { x: number; y: number; z: number }, ahead: { x: number; y: number; z: number }, reach: number, all: readonly Stowed[]): { cell: number; far: number } | null {
+/** The place in the bed you are looking at, in the car's own metres: 0 is anywhere on the spot for the deer, or on one of them. What stands there is taller than an empty place. `lying`: the deer themselves, as round things. */
+export function cellAt(eye: { x: number; y: number; z: number }, ahead: { x: number; y: number; z: number }, reach: number, all: readonly Stowed[], lying: readonly (readonly [number, number, number, number])[] = []): { cell: number; far: number } | null {
   let best: { cell: number; far: number } | null = null;
   const look = (cell: number, x0: number, x1: number, low: number, high: number, z0: number, z1: number) => { const far = boxAhead(eye, ahead, reach, { x: x0, y: BED.floor + low, z: z0 }, { x: x1, y: BED.floor + high, z: z1 }); if (far !== null && (!best || far < best.far)) best = { cell, far }; };
   const deer = placeOf(0), long = (ROWS * SPOTS.along) / 2, old = crowded(all), n = piled(all);
-  if (!old) look(0, deer.x - SPOTS.across - 0.12, deer.x + SPOTS.across, -0.1, n ? 0.4 + HIGH[n - 1] : 0.02, deer.z - long, deer.z + long);
+  for (const [x, y, z, r] of lying) { const t = (x - eye.x) * ahead.x + (y - eye.y) * ahead.y + (z - eye.z) * ahead.z, off = (x - eye.x) ** 2 + (y - eye.y) ** 2 + (z - eye.z) ** 2 - t * t, far = t - Math.sqrt(Math.max(0, r * r - off)); if (t > 0 && off < r * r && far < reach && (!best || far < (best as { far: number }).far)) best = { cell: 0, far }; }
+  if (!old) look(0, deer.x - SPOTS.across - 0.12, deer.x + SPOTS.across, -0.1, n && !lying.length ? 0.4 + HIGH[n - 1] : 0.02, deer.z - long, deer.z + long);
   for (const cell of [...(old ? [0, 1, 2, 3, 4, 5] : []), ...SIDE]) {
     const up = cell >= SIDE[ON_TOP], here = at_(all, cell); if (up && !here) continue; // you look at a box, and what you put there goes on top of it
     const { x, z } = old && cell < OLD ? oldPlace(cell) : placeOf(cell), wide = SPOTS.across / 2, foot = heightOf(all, cell);

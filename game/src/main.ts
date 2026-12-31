@@ -534,7 +534,7 @@ async function main() {
   const needs = new Needs(), day = () => land.clock.day + 1, herds = new Herds({ ...valley, wallPush: (x, z, r) => push(x, z, r) }, land.clock.hour, 1, HERE === 'rockport' ? ROCKPORT_HERDS : HERDS), animals = await createAnimals(herds.animals, valley.heightAt, tier);
   scene.add(animals.object);
   if (saved) { needs.food = saved.food; needs.water = saved.water; needs.energy = saved.energy; needs.sick = saved.sick; needs.rested = saved.rested; needs.fit = saved.fit; Object.assign(needs, saved.goods); saved.beds.forEach((b, i) => { if (beds[i]) Object.assign(beds[i], b); }); }
-  const wornNow = await worn, bundle = createBundles(), truckViews = trucks.map((t) => { const bed = createBedView({ worn: wornNow, pile: garden.pile, bedroll: () => camps.copy('bedroll'), carcass: animals.carcass }), view = createCarView(bed, { bundle, carcass: animals.carcass }); view.place(t.car, t.seat); view.rig(t.car); bed.show(t.car.bed); scene.add(view.object); return { bed, view }; }), lying_ = new Map<Laid, Object3D>();
+  const wornNow = await worn, bundle = createBundles(), truckViews = trucks.map((t) => { const bed = createBedView({ worn: wornNow, pile: garden.pile, bedroll: () => camps.copy('bedroll'), carcass: animals.carcass, limp: animals.limp }), view = createCarView(bed, { bundle, carcass: animals.carcass }); view.place(t.car, t.seat); view.rig(t.car); bed.show(t.car.bed); scene.add(view.object); return { bed, view }; }), lying_ = new Map<Laid, Object3D>();
   /** The animal over your shoulder, and what you see of it. */
   const ACROSS = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI / 2 - 0.12);
   const OVER = new Quaternion().setFromEuler(new Euler(0.75, Math.PI + 0.1, 0.1, 'YXZ'));
@@ -543,7 +543,7 @@ async function main() {
   const shoulder = (g: Game | null) => { if (g?.kind === 'rabbit' && pack.room('hare')) { take([{ id: 'hare', n: 1 }]); sounds.scuff(); g = null; } if (carried) scene.remove(carried); carry = g; carried = g && animals.carcass(g); if (carried) { carried.traverse((o) => { o.frustumCulled = false; o.castShadow = false; }); scene.add(carried); sounds.scuff(); } };
   const showLaid = () => {
     for (const [l, o] of lying_) if (!laid.includes(l)) { scene.remove(o); lying_.delete(l); }
-    for (const l of laid) if (!lying_.has(l)) { const o = animals.carcass(l); o.position.set(l.x, l.y, l.z); o.rotation.y = l.yaw; scene.add(o); lying_.set(l, o); }
+    for (const l of laid) if (!lying_.has(l)) { const { kind } = l, o = kind === 'deer' || kind === 'boar' ? animals.drop({ ...l, kind }, l, (x, z) => Math.max(floorAt(x, z, l.y + 0.4), tops.topAt(x, z, l.y + 0.1))) : animals.carcass(l); if (kind === 'rabbit' || kind === 'bear') { o.position.set(l.x, l.y, l.z); o.rotation.y = l.yaw; } scene.add(o); lying_.set(l, o); }
   };
   const setDown = () => {
     if (!carry) return;
@@ -773,7 +773,7 @@ async function main() {
     const { car: truck, opened, seat } = by;
     const flat = Math.cos(player.pitch), look = fromCar(truck, seat, { x: player.x, y: player.eyeY, z: player.z }, { x: -Math.sin(player.yaw) * flat, y: Math.sin(player.pitch), z: -Math.cos(player.yaw) * flat });
     if (opened.right && !carry) { const lid = lidAhead(look.eye, look.ahead, 2.2); if (lid !== null) return lidOffer(by); }
-    const part = panelAt(look.eye, look.ahead, 1.7, opened, !!truck.parts.roof), cell = opened.tailgate ? cellAt(look.eye, look.ahead, 3.2, truck.bed) : null;
+    const part = panelAt(look.eye, look.ahead, 1.7, opened, !!truck.parts.roof), cell = opened.tailgate ? cellAt(look.eye, look.ahead, 3.2, truck.bed, truckViews[trucks.indexOf(by)].bed.lying()) : null;
     if (cell && (!part || cell.far <= part.far)) {
       const list = choices(truck.bed, cell.cell, pack, carry, pack.blades().length > 0, shoulder).map((c): Choice => ({ ...c, act: () => { const said = c.act(); truckViews[trucks.indexOf(by)].bed.show(truck.bed); arms.keep(); sounds.scuff(); return said; } }));
       return { key: `bed ${cell.cell}`, list, cell: cell.cell, also: `. Bed: ${loadText(truck.bed)}`, none: `${carry ? noRoom(truck.bed, { game: carry }) ?? '' : pack.stacks.some((k) => item(k.id).kind !== 'part') ? 'There is no room on that side of the bed' : 'Nothing in your pack to load'}. Bed: ${loadText(truck.bed)}` };
