@@ -75,11 +75,11 @@ First these, in this order, then something new. The chat works on them, two at a
 |---|---|---|---|
 | 1 | What keeps you from sleeping, and what wakes you | `wip/sleep` | Being finished now. Worked in the test, alone and with two |
 | 2 | The fire station, its engine and the ambulance | `wip/fire-hall` | Being finished now. The hall stands, not seen in the game yet |
-| 3 | Pick up what you put down, or take it apart | `wip/movable` | Half written |
-| 4 | The old bridge as the white arch | `wip/arch-bridge` | Half written |
-| 5 | Fridges after 18 years | | Not started |
-| 6 | The truck on the lift: generator, noise, the dead come, out through the big door | `wip/truck-find` | The lift is half built, and older than everything else |
-| 7 | The dead fall like people | `wip/human-falls` | Half written. Chris, Dec 31, 11:53 AM: finish it ("Yes, 100%") |
+| 3 | The dead fall like people | `wip/human-falls` | Half written. Chris, Dec 31, 11:53 AM: finish it ("Yes, 100%") |
+| 4 | Pick up what you put down, or take it apart | `wip/movable` | Half written |
+| 5 | The old bridge as the white arch | `wip/arch-bridge` | Half written |
+| 6 | Fridges after 18 years | | Not started |
+| 7 | The truck on the lift: generator, noise, the dead come, out through the big door | `wip/truck-find` | The lift is half built, and older than everything else |
 
 **On hold on purpose:** the rules for the trader with the barge (`wip/lane-2`, March 2027), and the rules for solar panels and water (`wip/power`, 2028).
 
