@@ -5,6 +5,7 @@
 import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RGBAFormat, RepeatWrapping, UnsignedByteType, type DataArrayTexture, type Node } from 'three/webgpu';
 import { If, abs, atan, clamp, dot, exp, float, floor, fract, int, max, min, mix, normalize, sin, smoothstep, texture, vec2, vec3, vec4 } from 'three/tsl';
 import { HIGHWAY_LANE, type Layout } from '../valley/types';
+import { crackMap } from './cracks';
 import { fillNoise, type NoiseIn } from './noise';
 import { arrayTexture, download, pixels } from './photos';
 import { WAY, WEAR, type ValleyTextures } from './textures';
@@ -14,9 +15,9 @@ const LAYERS = { grain: 2, crackle: 2.4, pebbles: 2 };
 type LayerName = keyof typeof LAYERS;
 const NAMES = Object.keys(LAYERS) as LayerName[], SIZE = 1024;
 /** The worn street: `WEAR` metres along, this many across. Alpha is what lies loose in it: dirt in a crack (half), gravel in a hole (1). */
-const ACROSS = 12.8, WORN: [number, number] = [2048, 1024];
+export const ACROSS = 12.8; const WORN: [number, number] = [2048, 1024];
 /** After those layers comes the noise, `noise` times along each side. */
-export type StreetPictures = { layers: DataArrayTexture; wear: DataTexture; noise: number };
+export type StreetPictures = { layers: DataArrayTexture; wear: DataTexture; noise: number; /** Where the cracks in the wear are (`cracks.ts`). */ cracks: DataTexture };
 export const noiseIn = (p: StreetPictures): NoiseIn => ({ map: p.layers, layer: NAMES.length, times: p.noise });
 
 /** Load the street pictures. One that fails comes out plain, and says so. */
@@ -38,11 +39,12 @@ export async function loadStreets(base = `${import.meta.env.BASE_URL}assets/text
     }
   }
   c.width = c.height = 0;
+  const cracks = crackMap(wear, ...WORN);
   const t = new DataTexture(wear, ...WORN, RGBAFormat, UnsignedByteType);
   t.wrapS = RepeatWrapping; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true;
   t.onUpdate = () => ((t.image as { data: Uint8Array | null }).data = null);
   const noise = fillNoise(all.subarray(px * NAMES.length), SIZE);
-  return { layers: arrayTexture(all, SIZE, NAMES.length + 1, false), wear: t, noise };
+  return { layers: arrayTexture(all, SIZE, NAMES.length + 1, false), wear: t, noise, cracks };
 }
 
 /** What the ground shader has worked out for a dot, and the three things a road changes. */
@@ -56,7 +58,7 @@ export type Spot = {
 /** From here inwards (m from the edge) asphalt hides whatever ground is under it. */
 export const COVERED = -1.2;
 /** Sidewalks are poured in slabs: this many to one round of `WEAR` metres (a metre and a half each). */
-const SLABS = 17;
+export const SLABS = 17;
 /** Metres: the pictures of stones end here, and the picture of the wear here. */
 const FINE = 90, FAR = 260;
 const TURN = Math.PI * 2;
@@ -72,6 +74,9 @@ export function layStreets(o: Spot, tex: ValleyTextures, pictures: StreetPicture
   const kerb = (o.walk ? smoothstep(3.2, 1.2, o.walk) : float(0)).toVar(); // beside a sidewalk the asphalt runs up to the curb: no shoulder
   const fine = float(1).sub(smoothstep(FINE * 0.5, FINE, dist)).toVar(), pixel = clamp(footprint, 0.004, 1.5).toVar();
   const widest = Math.max(0, ...layout.roads!.map((q) => (q.paint === 2 ? q.half : 0)));
+  // nobody swept for years: earth and moss come in from the edges, and past where the tufts of grass.ts end the green is painted
+  const old = layout.overgrown?.age ?? 0, far = smoothstep(26, 44, dist).toVar();
+  const EARTH = vec3(0.085, 0.07, 0.048), MOSS = vec3(0.05, 0.062, 0.019), GREEN = vec3(0.066, 0.079, 0.024);
 
   If(min(r, g).lessThan(3.4), () => {
     const way = texture(tex.roads!, at).depth(int(WAY)).level(float(0)).mul(2).sub(1).toVar(), T = normalize(way.zw.add(1e-4)).toVar(), D = vec2(T.y.negate(), T.x).toVar();
@@ -134,6 +139,14 @@ export function layStreets(o: Spot, tex: ValleyTextures, pictures: StreetPicture
       const moss = smoothstep(0.05, 0.6, near.g.mul(0.6).add(near.r.mul(0.3)).add(edge.mul(0.5)));
       const filled = max(smoothstep(0.12, 0.5, loose), smoothstep(0.32, 0.05, crack.a).mul(cracked)).mul(float(1).sub(hole));
       c.assign(mix(c, mix(vec3(0.075, 0.06, 0.042), vec3(0.052, 0.062, 0.022), moss).mul(light(q)), filled.mul(0.85)));
+      if (old) {
+        const rag = near.r.mul(0.5).add(near.g.mul(0.45)).add(near.a.mul(0.25)).toVar(), curb = kerb.mul(smoothstep(-0.95, -0.05, r.add(rag.mul(0.55)))), rim = smoothstep(-1.5, 0.15, e.add(rag.mul(0.8)));
+        const lies = clamp(max(curb, rim.mul(0.85)).mul(rag.mul(0.6).add(0.95)), 0, 1).mul(old).toVar(), green_ = smoothstep(-0.25, 0.5, rag.add(near.b.mul(0.3)));
+        c.assign(mix(c, mix(EARTH, mix(MOSS, GREEN, far), green_).mul(mix(1, light(q), 0.8)), smoothstep(0.3, 0.72, lies.add(grit.sub(0.5).mul(0.75)).add(near.a.mul(0.12))).mul(0.92)));
+        // every crack is a green line, and moss spreads out from them where the road is shaded or lies low
+        const line_ = smoothstep(0.06, 0.34, loose).mul(float(1).sub(hole)), mat = smoothstep(0.38, 0.78, near.g.mul(0.55).add(wide.g.mul(0.5)).add(near.a.mul(0.3)).add(grit.mul(0.35))).mul(0.62);
+        c.assign(mix(c, mix(MOSS, GREEN, far.mul(0.8)).mul(mix(1, light(q), 0.7)), max(line_.mul(0.85), smoothstep(0.2, 0.5, mat.add(grit.sub(0.5).mul(0.4))).mul(0.7)).mul(old)));
+      }
       const over = tar.mul(float(1).sub(hole));
       o.colour.assign(mix(o.colour.mul(float(1).sub(tar.mul(float(1).sub(tar)).mul(1.6))), c, over)); // a dark line where a broken piece ends
       o.rough.assign(mix(o.rough, float(0.93).sub(seal.mul(0.3)), over));
@@ -158,6 +171,12 @@ export function layStreets(o: Spot, tex: ValleyTextures, pictures: StreetPicture
       const c = vec3(0.262, 0.254, 0.235).mul(mix(0.88, 1.08, mix(0.5, dice.x, known))).mul(mix(1, light(q), 0.4)).mul(wide.r.mul(0.08).add(near.r.mul(0.1)).add(near.a.mul(0.05)).add(1)).toVar();
       c.assign(mix(c, vec3(0.12, 0.1, 0.072).mul(light(q)), grime));
       c.assign(mix(c, mix(vec3(0.06, 0.05, 0.036), vec3(0.058, 0.074, 0.022), moss), gap.mul(0.9)));
+      if (old) {
+        // the lawn has crept over the back edge, and every joint is a green seam as wide as two fingers
+        const rag = near.r.mul(0.4).add(near.g.mul(0.35)).add(near.a.mul(0.22)).toVar(), crept = smoothstep(-0.5, -0.02, inner.add(rag.mul(0.7))).mul(smoothstep(1.2, 0, rag.negate().add(0.2)));
+        const wide_ = smoothstep(float(0.05).add(rag.mul(0.05)).add(pixel), float(0.012), to).mul(known).mul(clamp(float(0.05).div(pixel), 0, 1)), spots = smoothstep(0.35, 0.75, near.g.mul(0.6).add(near.b.mul(0.35)).add(near.a.mul(0.35))).mul(0.55);
+        c.assign(mix(c, mix(EARTH, mix(MOSS, GREEN, far.mul(0.8)), moss.mul(0.6).add(0.4)).mul(mix(1, light(q), 0.7)), max(wide_.mul(0.85), smoothstep(0.36, 0.72, max(crept, spots).add(float(0.5).sub(q.a).mul(0.85)).add(near.a.mul(0.16))).mul(0.92)).mul(old).mul(0.9)));
+      }
       o.colour.assign(mix(o.colour, c, cover));
       o.rough.assign(mix(o.rough, 0.92, cover));
       const n = relief(q).mul(0.3).add(relief(split).mul(broken)).mul(fine);

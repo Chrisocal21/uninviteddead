@@ -138,21 +138,28 @@ export function computeCover(water: WaterMaps, layout: Layout, size: number): Ui
   };
   const segments = (layout.roads ?? []).flatMap((r) => r.points.slice(1).map((b, i) => ({ r, a: r.points[i], b })));
   // the ditch along a road is left long, then the strip beside it is mown, then the road itself is bare
-  const LONG = 11, MOWN = 2.4, YARD = 12;
+  const LONG = 11, MOWN = 2.4, YARD = 12, old = layout.overgrown;
+  // unless nobody has mown for years: then it is knee high and never even, to the waist here and there, and up to the wall and the curb. The shaders cut it off where the paving begins, so the cover goes on under that
+  const mown = (x: number, z: number) => (old ? 106 + old.age * (13 + 16 * fbm(n, x / 7 + 3.3, z / 7, 2) + 52 * smoothstep(0.13, 0.36, fbm(n, x / 12 + 40.1, z / 12, 2))) : 106), kept = (p: Pt[]) => old?.kept.some((k) => k[0].x === p[0].x && k[0].z === p[0].z);
   for (const { r, a, b } of segments) if (r.kind !== 'track') visit([a, b], r.half + LONG, (c, x, z) => {
     const d = toSegment(x, z, a, b).d - r.half;
     if (out[c] >= 120 && d < LONG) out[c] = Math.max(out[c], Math.round(128 + 78 * smoothstep(LONG, LONG - 4, d)));
   });
-  for (const yard of layout.clear ?? []) visit(yard, YARD, (c, x, z) => {
-    if (out[c] > 106) out[c] = Math.round(out[c] + (106 - out[c]) * smoothstep(YARD, 3, sdPolygon({ x, z }, yard)));
+  for (const yard of layout.clear ?? []) if (!kept(yard)) visit(yard, YARD, (c, x, z) => {
+    if (out[c] > 106) out[c] = Math.round(out[c] + (mown(x, z) - out[c]) * smoothstep(YARD, 3, sdPolygon({ x, z }, yard)));
   });
   for (const { r, a, b } of segments) visit([a, b], r.half + MOWN, (c, x, z) => {
     const d = toSegment(x, z, a, b).d - r.half;
-    if (d < MOWN && out[c] > 106) out[c] = 106;
-    if (r.kind !== 'track' && d < 0.2) out[c] = 0;
+    if (d < MOWN && out[c] > 106) out[c] = old ? Math.min(out[c], Math.round(mown(x, z))) : 106;
+    if (r.kind !== 'track' && d < 0.2 && !old) out[c] = 0;
     // a farm lane is two worn ruts with grass down the middle
     if (r.kind === 'track' && d < 0.2) out[c] = Math.min(out[c], 74);
   });
+  if (old) { // short where somebody kept at it, and trodden down on the way to every door
+    for (const yard of old.kept) visit(yard, 9, (c, x, z) => { if (out[c] > 106) out[c] = Math.round(out[c] + (106 - out[c]) * smoothstep(9, 6.5, sdPolygon({ x, z }, yard))); });
+    for (const w of layout.walks ?? []) if (w.doorstep !== undefined) visit(w.points, w.half + 1.1, (c, x, z) => { if (out[c] > 104 && toSegment(x, z, w.points[0], w.points[1]).d < w.half + 0.8) out[c] = 104; });
+    return out;
+  }
   for (const w of layout.walks ?? []) {
     if (w.solid) visit(w.points, w.half, (c, x, z) => { if (sdPolygon({ x, z }, w.points) < w.half - 0.3) out[c] = 0; });
     else for (let i = 1; i < w.points.length; i++) visit([w.points[i - 1], w.points[i]], w.half + 0.5, (c, x, z) => { if (toSegment(x, z, w.points[i - 1], w.points[i]).d < w.half - 0.3) out[c] = 0; });

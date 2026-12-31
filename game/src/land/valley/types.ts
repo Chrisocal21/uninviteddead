@@ -5,7 +5,7 @@ import type { PlantModelSet } from '../plants/generator';
 export type { PlantModelSet };
 
 /** Bump whenever any generator output changes; part of the cache key. */
-export const GENERATOR_VERSION = 16;
+export const GENERATOR_VERSION = 19;
 export const WORLD_SIZE = 1600, DEFAULT_GRID = 2049, TILE_SIZE = 64, TILES = 25, LAKE_LEVEL = 0;
 export const HIGHWAY_LANE = 3.5;
 /** Floats per plant instance: x, y, z, yaw, scale, leanX, leanZ, tint, age, health. */
@@ -60,7 +60,9 @@ export type Layout = {
   /** Yards and building sites: the grass is short, and no trees, shrubs or rocks grow inside these. */
   clear?: Pt[][];
   /** Trees people planted, and brush left along fences, by place. `size` scales them (default 1). */
-  planted?: { x: number; z: number; size?: number; fruit?: boolean; brush?: boolean; fir?: boolean }[];
+  planted?: { x: number; z: number; size?: number; fruit?: boolean; brush?: boolean; fir?: boolean; /** Nobody planted it: it came up by itself when everything else stood already, and moves nothing of that. */ grows?: 'bush' | 'fern' | 'bramble'; /** Blackberries: which way the wall or the fence runs, and which shape. */ turn?: number; shape?: 'wall' | 'mound' }[];
+  /** Nobody mows any more: for how long (0 not at all, 1 eighteen years), and the houses where somebody still did till late. */
+  overgrown?: { age: number; kept: Pt[][] };
   /** Where the woods are fir and spruce with ferns under them, however low the ground. Elsewhere that takes height. */
   evergreen?: Pt[][];
   /** Tall dry grass comes up in patches through the pasture. */

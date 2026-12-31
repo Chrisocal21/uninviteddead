@@ -21,7 +21,7 @@ export const shapeOf = (n: MarkName) => { const [a, b, c, d] = where[n]; return 
 export type Mark = { pic: MarkName; /** The color of the paint, and of what it is on (linear). */ paint?: Tone; tone?: Tone; on: 'street' | 'wall' | 'pole'; x: number; y: number; z: number; ux: number; uz: number; w: number; h: number; turn: number; age: number; paper?: true; /** One corner has come off and curls: how far (0 to 1). */ curl?: number; /** The window it is on: gone when that breaks. */ way?: string; r?: number; lx?: number; lz?: number };
 
 /** The cans and buckets they had (linear). */
-export const PAINTS = { yellow: [0.9, 0.78, 0.38], orange: [0.98, 0.3, 0.03], white: [0.88, 0.87, 0.81], red: [0.5, 0.028, 0.02], black: [0.018, 0.018, 0.02], blue: [0.02, 0.07, 0.3] } as const satisfies Record<string, Tone>;
+export const PAINTS = { yellow: [0.9, 0.78, 0.38], orange: [0.98, 0.3, 0.03], /** The same orange on a road, after eighteen years of tires and rain. */ rusty: [0.6, 0.275, 0.11], white: [0.88, 0.87, 0.81], red: [0.5, 0.028, 0.02], black: [0.018, 0.018, 0.02], blue: [0.02, 0.07, 0.3] } as const satisfies Record<string, Tone>;
 const bright = (t: Tone) => 0.2126 * t[0] + 0.7152 * t[1] + 0.0722 * t[2];
 /** How well one color stands out from another: 1 not at all, 21 black on white. */
 export const standsOut = (a: Tone, b: Tone) => { const x = bright(a) + 0.05, y = bright(b) + 0.05; return Math.max(x, y) / Math.min(x, y); };
@@ -43,7 +43,7 @@ export function onStreets(arrows: readonly Arrow[], roads: Road[], taken: readon
   for (const a of arrows) {
     if (!a.paved || a.half < 2.2) continue; let mine: Mark | null = null;
     let pic = pick(WAYS, luck(a.x, a.z, 'which arrow')); if (pic === last) pic = WAYS[(WAYS.indexOf(pic) + 1) % WAYS.length];
-    const long = Math.min(11.5, 6 + a.half * 1.05) * (0.92 + 0.16 * luck(a.x, a.z, 'how long')), paint: Tone = [...PAINTS[luck(a.x, a.z, 'which paint') < 0.5 ? 'yellow' : 'orange']];
+    const long = Math.min(11.5, 6 + a.half * 1.05) * (0.92 + 0.16 * luck(a.x, a.z, 'how long')), paint: Tone = [...PAINTS[luck(a.x, a.z, 'which paint') < 0.5 ? 'yellow' : 'rusty']];
     search: for (const big of [1, 0.85, 0.7, 0.58]) for (const back of [0, -2, 2, -4, 4]) for (const side of [0.42, 0.25, 0.1, -0.1]) {
       const x = a.x + a.sx * back - a.sz * a.half * side, z = a.z + a.sz * back + a.sx * a.half * side, h = long * big, t = (luck(a.x, a.z, 'crooked') - 0.5) * 0.14, c = Math.cos(t), s = Math.sin(t), m: Mark = { pic, paint, on: 'street', x, y: groundAt(x, z), z, ux: a.ux * c - a.uz * s, uz: a.ux * s + a.uz * c, w: Math.min(h * 0.4, 3, a.half * 0.78), h, turn: 0, age };
       if (free(m)) { mine = m; break search; }

@@ -50,7 +50,7 @@ export function rollBy(rolls: Roll[], at: { x: number; y: number; z: number }, r
   return best;
 }
 
-const kinds = (...k: (typeof PLANT_KINDS)[number][]) => new Set(k.map((q) => PLANT_KINDS.indexOf(q))), SOFT = kinds('bush', 'juniper', 'blueberry', 'fern'), TILES = Math.round(WORLD_SIZE / TILE_SIZE);
+const kinds = (...k: (typeof PLANT_KINDS)[number][]) => new Set(k.map((q) => PLANT_KINDS.indexOf(q))), SOFT = kinds('bush', 'juniper', 'blueberry', 'fern', 'bramble'), TILES = Math.round(WORLD_SIZE / TILE_SIZE);
 export const ROCKS = kinds('boulder');
 /** A bush or a fern as it stands: `high` is how tall it is (m). */
 export type Bush = Pt & { y: number; kind: string; high: number };

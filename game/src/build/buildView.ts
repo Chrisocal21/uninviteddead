@@ -1,11 +1,13 @@
 /** Draws anything made of the kit, in the town's own worn textures: a house on the street and your base come out of the same code. */
 import { BufferAttribute, BufferGeometry, EdgesGeometry, Group, LineBasicNodeMaterial, LineSegments, Mesh, MeshBasicNodeMaterial, type Material, type PerspectiveCamera } from 'three/webgpu';
 import type { V } from '../world/fronts';
-import { pierced } from '../world/inside';
+import { pierced, type Hole } from '../world/inside';
 import { town } from '../world/age';
 import { Kit, type Look } from '../world/kit';
 import { boarded, paneled } from '../world/doorsView';
 import { clearGlass, createLeaves, dusted } from '../world/leaves';
+import { blown } from '../world/broken';
+import { blownIn, dice, rag, splinters, teeth } from '../world/shards';
 import type { Pt } from '../land/valley/types';
 import { CELL, DECK, LOW, POST, RAIL, STOREY, THICK, at, corners, eaveOf, edges, filed, into, isDeck, isLow, isPane, isRoof, isWall, pitch, roofOn, wallOn, type Kind, type Land, type Piece } from './pieces';
 import { BEAMS, COVERS, FLOORS, LININGS, PLASTER, WALLS, beamLook, look, wallLook } from './skins';
@@ -138,6 +140,10 @@ function upright({ shell, trim, glass }: Out, p: Piece, by: Piece[], heightAt: L
     if (!plain && !p.town) for (const [x0, x1, y0, y1] of [[a, a + 0.045, h.y0, h.y1], [b - 0.045, b, h.y0, h.y1], [a, b, h.y1 - 0.045, h.y1], [a, b, h.y0, h.y0 + 0.055]]) slabs(trim, x0, x1, y0, y1, -0.115, -0.065, t); // the sash
     for (const [x0, x1, y0, y1] of [[a - 0.08, a, h.y0, h.y1 + 0.08], [b, b + 0.08, h.y0, h.y1 + 0.08], [a, b, h.y1, h.y1 + 0.08], [a - 0.08, b + 0.08, h.y0 - 0.06, h.y0]]) slabs(trim, x0, x1, y0, y1, -THICK - 0.02, -THICK + 0.01, t); // round it in the room
     if (!p.gone) glass.face([[a, h.y0, -0.09], [b, h.y0, -0.09], [b, h.y1, -0.09], [a, h.y1, -0.09]], TRIM);
+    else if (!plain) { // what is left of it, and what the wind did
+      const o: Hole = { from: a, to: b, y0: h.y0, y1: h.y1 }, rnd = dice(p.x, p.z, `shards ${Math.round(p.y)}`); for (const t of teeth(o, rnd)) glass.face(t.map(([x, y]): V => [x, y, -0.09]), TRIM, undefined, [0, 0, 1]);
+      within(false); splinters(trim, o, (x, z) => { const q = trim.spot(x, 0, z); return heightAt(q.x, q.z) - q.y; }, rnd, 14); if (p.lost && blown(p.x, p.z)) rag(trim, o, -0.09, rnd); within(true); splinters(trim, o, () => 0, rnd, 8, -1); if (p.lost) blownIn(trim, o, rnd); within(indoors);
+    }
   } else {
     for (const [v0, v1] of [[0, 0.07], [-THICK - 0.03, -THICK]]) for (const [x0, x1, y0, y1] of [[a - 0.12, a, 0, h.y1 + 0.12], [b, b + 0.12, 0, h.y1 + 0.12], [a, b, h.y1, h.y1 + 0.12]]) slabs(trim, x0, x1, y0, y1, v0, v1, t);
     const st = stepsOf(p, by, heightAt);

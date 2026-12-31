@@ -43,7 +43,8 @@ export function generateValley(
     firs: real?.firs,
     version: GENERATOR_VERSION, key: cacheKey(layout, grid), size: g.size, grid, height: g.h, normals, water, biomes, cover: computeCover(water, layout, g.size), river, tiles: [], plantModels: [],
   };
-  const valley = createValley(data);
+  // what grows wild looks for its place as if the lawns were mown: it stands where it always stood
+  const valley = createValley(layout.overgrown ? { ...data, cover: computeCover(water, { ...layout, overgrown: undefined }, g.size) } : data);
   data.tiles = stage('scatter', () => scatterAll(valley, layout));
   data.plantModels = stage('plants', () => buildAllPlants(layout.seed));
   return data;

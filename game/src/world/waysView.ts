@@ -1,28 +1,44 @@
-/** Draws the glass and the boards in the doors and windows, and your hands with the hammer. */
-import { Group, Mesh, type Material, type Object3D, type PerspectiveCamera } from 'three/webgpu';
+/** Draws the glass and the boards in the doors and windows, what is left of the broken ones, and your hands with the hammer. */
+import { BufferAttribute, Group, Mesh, type Material, type Object3D, type PerspectiveCamera } from 'three/webgpu';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { sleeved } from '../car/wiresModel';
 import { HAND_FIST, HAND_FLAT, mirrored } from '../gun/hand';
-import { clearGlass, paneShape } from './leaves';
+import { clearGlass, dusted } from './leaves';
 import { stepOf } from '../life/boards';
 import { nailUp } from './boardsView';
+import { blown } from './broken';
 import { yawOf } from './fronts';
-import { Kit } from './kit';
+import { look } from '../build/skins';
+import { Kit, type V } from './kit';
 import { along } from './plots';
+import { blownIn, dice, rag, splinters, teeth } from './shards';
 import type { Way } from './ways';
 
 /** How far off they are drawn (m). */
-const DRAWN = 90, /** Blows of the hammer to a job. */ BLOWS = 4, GLASS_DRAWN = 45;
+const DRAWN = 90, /** Blows of the hammer to a job. */ BLOWS = 4, /** Where the glass is, from the face of the wall. */ GLASS = -0.09;
+/** A mesh made once, with stretches of it that come and go. */
+function stretches(kit: Kit, dusty: boolean, material: Material) {
+  const g = dusty ? dusted(kit.geometry()) : kit.geometry(), live = g.index as BufferAttribute, all = live.array.slice(), m = new Mesh(g, material); m.receiveShadow = !dusty; if (dusty) m.renderOrder = 2;
+  return { m, show([from, to]: readonly [number, number], on: boolean) { if (from === to) return; if (on) live.array.set(all.subarray(from, to), from); else live.array.fill(all[from], from, to); live.needsUpdate = true; } };
+}
 
-export async function createWays(all: Way[], material: Material) {
-  const object = new Group(), pane = clearGlass();
+export async function createWays(all: Way[], material: Material, groundAt: (x: number, z: number) => number, /** The years broke this one, so there may be a curtain and leaves. */ old: (w: Way) => boolean = () => false) {
+  const object = new Group(), panes = new Kit(), bits = new Kit(), CLEAR = look('plain', 1);
   object.name = 'ways';
+  /** Draws something, and says where in the mesh it is. */
+  const part = (k: Kit, draw: () => void): readonly [number, number] => { const from = k.thirds; draw(); return [from, k.thirds]; };
   const hung = all.map((w) => {
     const g = new Group(), p = along(w.side, (w.hole.from + w.hole.to) / 2); g.position.set(w.side.a.x, w.s.floor, w.side.a.z); g.rotation.y = yawOf(w.side); object.add(g);
-    let glass: Mesh | null = null;
-    if (!w.door) { const { from, to, y0, y1 } = w.hole; glass = new Mesh(paneShape([{ x0: from, x1: to, y0, y1, luck: Math.abs(p.x * 0.37 + p.z * 0.61) % 7 }]), pane); glass.position.z = -0.09; glass.renderOrder = 2; g.add(glass); }
-    return { w, g, glass, at: p, boards: null as Mesh | null, n: -1, jolt: 0 };
+    if (w.door) return { w, g, glass: null, at: p, boards: null as Mesh | null, n: -1, jolt: 0 };
+    const { from, to, y0, y1 } = w.hole, rnd = dice(p.x, p.z, 'shards'); for (const k of [panes, bits]) k.at(w.side.a.x, w.s.floor, w.side.a.z, yawOf(w.side));
+    const whole = part(panes, () => panes.face([[from, y0, GLASS], [to, y0, GLASS], [to, y1, GLASS], [from, y1, GLASS]], CLEAR)), rim = part(panes, () => { for (const t of teeth(w.hole, rnd)) panes.face(t.map(([x, y]): V => [x, y, GLASS]), CLEAR, undefined, [0, 0, 1]); });
+    const lying = part(bits, () => { splinters(bits, w.hole, (x, z) => { const q = bits.spot(x, 0, z); return groundAt(q.x, q.z) - q.y; }, rnd, 16); bits.indoors = true; splinters(bits, w.hole, () => 0, rnd, 9, -1); if (old(w)) blownIn(bits, w.hole, rnd); bits.indoors = false; if (old(w) && blown(p.x, p.z)) rag(bits, w.hole, GLASS, rnd); });
+    return { w, g, glass: { whole, rim, lying, on: null as boolean | null }, at: p, boards: null as Mesh | null, n: -1, jolt: 0 };
   });
+  // one drawing for all the glass in town, and one for all that lies about
+  const clear = stretches(panes, true, clearGlass()), broke = stretches(bits, false, material); clear.m.name = 'ways glass'; broke.m.name = 'ways bits'; object.add(clear.m, broke.m);
+  const glaze = (h: (typeof hung)[number]) => { if (!h.glass || h.glass.on === h.w.glass) return; const on = (h.glass.on = h.w.glass); clear.show(h.glass.whole, on); clear.show(h.glass.rim, !on); broke.show(h.glass.lying, !on); };
+  hung.forEach(glaze);
   /** Again after one changed, or got older. */
   const show = (w?: Way) => {
     for (const h of hung) {
@@ -54,7 +70,7 @@ export async function createWays(all: Way[], material: Material) {
       return landed && was <= blows;
     }; })(),
     /** While the shaders are made. */
-    warm(on: boolean, camera: PerspectiveCamera) { hands.visible = on; if (on) { hands.position.copy(camera.position); hands.quaternion.copy(camera.quaternion); } for (const h of hung) { if (on) h.g.visible = true; if (h.glass) { h.glass.visible = on || h.w.glass; h.glass.frustumCulled = !on; } } },
-    update({ position: c }: PerspectiveCamera, dt = 0) { for (const h of hung) { if (h.jolt > 0 && h.boards) { h.jolt = Math.max(0, h.jolt - dt / 0.35); const s = h.jolt * h.jolt * Math.cos((1 - h.jolt) * 16); h.boards.position.set(0, 0.006 * s, -0.022 * Math.abs(s)); } const d = Math.hypot(h.at.x - c.x, h.at.z - c.z); h.g.visible = d < DRAWN; if (h.glass) h.glass.visible = h.w.glass && d < GLASS_DRAWN; } },
+    warm(on: boolean, camera: PerspectiveCamera) { hands.visible = on; if (on) { hands.position.copy(camera.position); hands.quaternion.copy(camera.quaternion); } for (const h of hung) if (on) h.g.visible = true; for (const { m } of [clear, broke]) m.frustumCulled = !on; },
+    update({ position: c }: PerspectiveCamera, dt = 0) { for (const h of hung) { if (h.jolt > 0 && h.boards) { h.jolt = Math.max(0, h.jolt - dt / 0.35); const s = h.jolt * h.jolt * Math.cos((1 - h.jolt) * 16); h.boards.position.set(0, 0.006 * s, -0.022 * Math.abs(s)); } const d = Math.hypot(h.at.x - c.x, h.at.z - c.z); h.g.visible = d < DRAWN; glaze(h); } },
   };
 }

@@ -28,10 +28,10 @@ export function paneShape(all: { x0: number; x1: number; y0: number; y1: number;
   put('position', 3, ({ x0, x1, y0, y1, z = 0 }) => [x0, y0, z, x1, y0, z, x1, y1, z, x0, y1, z]); put('uv', 2, () => [0, 0, 1, 0, 1, 1, 0, 1]); put('_dirt', 2, ({ x0, x1, y0, y1, luck }) => { const a = luck * 3.7, b = luck * 7.3, w = x1 - x0, h = y1 - y0; return [a, b, a + w, b, a + w, b + h, a, b + h]; });
   const nor = new Int8Array(all.length * 16); for (let i = 2; i < nor.length; i += 4) nor[i] = 127; g.setAttribute('normal', new BufferAttribute(nor, 4, true)); g.setIndex(all.flatMap((_, i) => [0, 1, 2, 0, 2, 3].map((v) => v + i * 4))); return g;
 }
-/** The same for a drawing of nothing but panes, four corners each from the lower left. */
+/** The same for a drawing of nothing but panes, four corners each from the lower left. One whose last two corners are the same is a tooth of a broken one (`shards.ts`): it has the dust of the rim all over. */
 export function dusted(g: BufferGeometry): BufferGeometry {
   const p = g.getAttribute('position'), n = p.count, uv = new Float32Array(n * 2), dirt = new Float32Array(n * 2), far = (a: number, b: number) => Math.hypot(p.getX(a) - p.getX(b), p.getY(a) - p.getY(b), p.getZ(a) - p.getZ(b));
-  for (let i = 0; i + 3 < n; i += 4) { const w = far(i, i + 1), h = far(i + 1, i + 2), luck = Math.abs(p.getX(i) * 0.37 + p.getZ(i) * 0.61) % 7, a = luck * 3.7, b = luck * 7.3; uv.set([0, 0, 1, 0, 1, 1, 0, 1], i * 2); dirt.set([a, b, a + w, b, a + w, b + h, a, b + h], i * 2); }
+  for (let i = 0; i + 3 < n; i += 4) { const w = far(i, i + 1), h = far(i + 1, i + 2), luck = Math.abs(p.getX(i) * 0.37 + p.getZ(i) * 0.61) % 7, a = luck * 3.7, b = luck * 7.3; if (far(i + 2, i + 3) > 1e-4) uv.set([0, 0, 1, 0, 1, 1, 0, 1], i * 2); dirt.set([a, b, a + w, b, a + w, b + h, a, b + h], i * 2); }
   g.setAttribute('uv', new BufferAttribute(uv, 2)); g.setAttribute('_dirt', new BufferAttribute(dirt, 2)); return g;
 }
 /** Its glass, if it has any: left, right, bottom and top (m). */
