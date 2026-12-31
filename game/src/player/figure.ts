@@ -96,7 +96,7 @@ export class Figure {
   private eyes_: { eyes: Eyes; balls: { o: THREE.Object3D; rest: THREE.Quaternion }[]; lids: { o: THREE.Object3D; rest: THREE.Quaternion }[] } | null = null; private turned = { yaw: 0, pitch: 0 };
   doll: Ragdoll | null = null;
   private rig: Rig; private hold = new THREE.Group(); private guns: Record<HeldId, THREE.Object3D>; private swings = new Swings();
-  private sole: { ankle: number; fall: number }; private hips: number;
+  private sole: { ankle: number; fall: number }; private hips: number; /** Undoes how the chest bone lies when they stand straight. */ private chest: THREE.Quaternion;
   private was: { x: number; z: number } | null = null; private vx = 0; private vz = 0; private twist = 0; private round = 0; private going = 0; private air = 0; private aim = 0; private sprint = 0; private kneel = 0; private shots = -1; private recoil = 0; private time = Math.random() * 9;
 
   private nth = 0; private began = false; private tip = 0;
@@ -110,7 +110,7 @@ export class Figure {
     this.object.add(body, this.hold); this.object.rotation.order = 'YXZ'; this.object.name = 'player body';
     this.guns = Object.fromEntries(Object.entries(guns).map(([id, g]) => [id, g.clone()])) as Record<HeldId, THREE.Object3D>;
     for (const g of Object.values(this.guns)) { g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.traverse((o) => { o.frustumCulled = false; if (o instanceof THREE.Mesh) o.castShadow = true; }); this.hold.add(g); }
-    this.rig = new Rig(body); body.updateMatrixWorld(true);
+    this.rig = new Rig(body); body.updateMatrixWorld(true); this.chest = this.rig.bones.Spine2.getWorldQuaternion(new THREE.Quaternion()).invert();
     { const of = (k: string) => ['Left', 'Right'].flatMap((S) => { const o = body.getObjectByName(`mixamorig${S}${k}`); return o ? [{ o, rest: o.quaternion.clone() }] : []; }), balls = of('Eye'); if (balls.length) this.eyes_ = { eyes: new Eyes(), balls, lids: of('Lid') }; }
     const f = this.rig.at('LeftFoot', new THREE.Vector3()), t = this.rig.at('LeftToeBase', new THREE.Vector3());
     this.sole = { ankle: f.y, fall: (f.y - t.y) / Math.hypot(f.x - t.x, f.z - t.z) }; this.toe = t.y; this.hips = this.rig.at('Hips', t).y;
@@ -375,6 +375,19 @@ export class Figure {
     const { rig, object } = this, v = new THREE.Vector3(), on = big ? (['LeftHand', 'RightHand', 'LeftForeArm', 'RightForeArm'] as const) : (['RightHand', 'RightForeArm'] as const), at = o.position.set(0, 0, 0); for (const k of on) at.addScaledVector(rig.at(k, v), 1 / on.length);
     if (big) { o.quaternion.copy(object.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(UP, Math.PI / 2)); at.addScaledVector(v.set(0, 0, -1).applyQuaternion(object.quaternion), 0.16).y -= 0.34; }
     else { const way = rig.at('RightHand', new THREE.Vector3()).sub(rig.at('RightForeArm', v)); o.rotation.set(0, Math.atan2(way.x, way.z), 0); at.y += 0.03; }
+  }
+  /** Hangs a deer or a boar over their right shoulder: it goes where the chest goes, the right fist holds it by the hind legs and the left arm swings. After `update`. `legs`: where those are, in the animal's own terms (`BODY` in animals/carried.ts). */
+  shoulders(o: THREE.Object3D, legs: THREE.Vector3) {
+    const { rig, object } = this, v = new THREE.Vector3(), chest = rig.bones.Spine2.getWorldQuaternion(new THREE.Quaternion()).multiply(this.chest); this.hold.visible = false;
+    o.position.copy(rig.at('LeftArm', new THREE.Vector3())).add(rig.at('RightArm', v)).multiplyScalar(0.5); o.quaternion.copy(chest).multiply(new THREE.Quaternion().setFromAxisAngle(UP, Math.PI)); o.updateMatrixWorld(true);
+    if (this.wasClimbing) return; // they need both hands
+    const way = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).normalize().applyQuaternion(o.quaternion), fingers = way(1, 0.1, 0.1), wrist = o.localToWorld(legs.clone()).addScaledVector(way(0, 0, 1), RIM.palm + 0.02).addScaledVector(fingers, -RIM.wrist);
+    rig.reach('RightArm', 'RightForeArm', 'RightHand', wrist, way(-0.7, -0.7, 0.1)); object.updateMatrixWorld(true); this.clasp('Right', fingers, way(0, 1, 0)); for (const f of this.fingers.right) f.o.quaternion.copy(f.shut);
+    if (!this.light?.visible) {
+      const side = new THREE.Vector3(-1, 0, 0).applyQuaternion(object.quaternion), ahead = new THREE.Vector3(0, 0, -1).applyQuaternion(object.quaternion), t = rig.at('Hips', new THREE.Vector3()).addScaledVector(side, 0.28).addScaledVector(ahead, 0.05 - 0.17 * Math.sin(this.round * Math.PI * 2) * this.going); t.y -= 0.06;
+      rig.reach('LeftArm', 'LeftForeArm', 'LeftHand', t, side.clone().multiplyScalar(0.55).addScaledVector(UP, -0.6).addScaledVector(ahead, -0.4)); rig.point('LeftHand', 'LeftHandMiddle4', v.copy(ahead).multiplyScalar(0.3).addScaledVector(UP, -1).normalize()); for (const f of this.fingers.left) f.o.quaternion.copy(f.loose);
+    }
+    object.updateMatrixWorld(true);
   }
 
   /** Turns a hand so its fingers and its thumb lie these ways. Half of the turn is in the forearm, as it is in an arm. */

@@ -11,6 +11,7 @@ import { AWAKE, type Animal } from './herds';
 import { KINDS, NATURE, type Kind } from './kinds';
 import { Heap, STANDS, ground, type Carcass } from './limp';
 import { limp, wasOf, type Was } from './limpView';
+import { heldAt, racked, slung } from './carried';
 
 type Look = {
   /** Nose to tail of a grown one (m). */
@@ -57,6 +58,10 @@ export type AnimalView = {
   carcass(g: { kind: Kind; size: number; buck: boolean }): Group;
   /** A dead one that lies as its weight falls, for a deer or a boar: `bend` it after body `i` of a heap, in the heap's own metres. */
   limp(g: { kind: Carcass; size: number; buck: boolean }): { object: Group; bend(heap: Heap, i: number): void };
+  /** A dead deer or boar over a right shoulder, in the terms of `BODY` in carried.ts: its middle is between the shoulder joints of whoever carries it, who faces +z. `legs`: where the fist holds it. `rump`: what they see of it themselves. */
+  slung(g: { kind: Carcass; size: number; buck: boolean }): { object: Group; legs: Vector3; rump: Vector3 };
+  /** A dead deer or boar on the rack on the hood, in the car's own metres. */
+  racked(g: { kind: Carcass; size: number; buck: boolean }): Group;
   /** A dead deer or boar put down here: it flops, and lies as it falls. `floor`: how high the ground is round about. */
   drop(g: { kind: Carcass; size: number; buck: boolean }, at: { x: number; y: number; z: number; yaw: number }, floor: (x: number, z: number) => number): Group;
   /** Show one whatever the camera sees, so its shaders are ready before the first real one appears. */
@@ -196,6 +201,7 @@ export async function createAnimals(animals: readonly Animal[], heightAt: (x: nu
     model.traverse((o) => { const m = o as SkinnedMesh; if (!m.isSkinnedMesh) return; material.map ??= (m.material as MeshStandardMaterial).map; m.material = material; if (kind === 'deer' && !buck) m.geometry = bare ??= doe(m.geometry); m.castShadow = m.receiveShadow = true; m.boundingSphere = new Sphere(new Vector3(), 1.6 / (scale * big)); meshes.push(m); });
     return { object, meshes, bend(heap: Heap, i: number, was?: Was, k?: number) { bend(heap, i, was, k); for (const m of meshes) m.boundingSphere!.center.set(...heap.at(i, 'top1')).divideScalar(scale * big); } };
   };
+  const told = ({ kind, size, buck }: { kind: Carcass; size: number; buck: boolean }) => ({ kind, size, horns: kind === 'deer' && buck });
   /** Those that are still coming down, and how each shot one lies. */
   type Falling = ReturnType<typeof limpOne> & { heap: Heap; age: number; was?: Was };
   const falling = new Set<Falling>(), shot = new Map<number, Falling>();
@@ -206,6 +212,8 @@ export async function createAnimals(animals: readonly Animal[], heightAt: (x: nu
   return {
     object,
     limp: limpOne,
+    slung(g) { const h = slung(told(g)), { object, bend } = limpOne(g); bend(h, 0); return { object, legs: new Vector3(...heldAt(h)), rump: new Vector3(...h.at(0, 'top3')) }; },
+    racked(g) { const { object, bend } = limpOne(g); bend(racked(told(g)), 0); return object; },
     drop: (g, at, floor) => startFall(g, at, floor, (h) => h.add({ kind: g.kind, size: g.size, horns: g.kind === 'deer' && g.buck, x: 0, y: 0.75, z: 0, yaw: at.yaw, roll: Math.PI / 2 - 0.25 }, 0.6)).object,
     carcass({ kind, size: big, buck }) {
       const { gltf, material, scale, size, wide } = files[kind], model = clone(gltf.scene), tilt = new Group(), root = new Group(), { lie } = LOOKS[kind];
