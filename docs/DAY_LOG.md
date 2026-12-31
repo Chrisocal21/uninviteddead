@@ -6,30 +6,30 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 31, 2026, 10:33 AM
+**Last update:** Dec 31, 2026, 10:46 AM
 
-- **Step:** 4 to 8, in three lanes
-- **Doing:** Lane 1: looking at the fire axe behind glass and the sawed-off in the game. Lane 2: the first trader. Lane 3: the list in FOUND.md
-- **Next:** Merging what is finished, piece by piece
+- **Step:** 4 to 7
+- **Doing:** Lane 3 looks at its fixes from FOUND.md in the game. Lane 1: the hand that picks things up
+- **Next:** 11:15 AM: one last merge and check, then the short list
 - **The live game:** Nothing goes live today before he says yes
 - **Stuck or broken:** Nothing
-- **Waiting on Chris:** A yes or no at lunch, with pictures
+- **Waiting on Chris:** A yes or no, with pictures
 
 ## Newest pictures
 
 All of them, with captions: [docs/pictures](pictures/README.md).
 
+![Under the bar in the tavern, with two shells. Slot 2 stays empty until you find a gun for it](pictures/2026-12-31/1042-sawed-off-under-the-bar.jpg)
+
+*10:42 AM, step 5: Under the bar in the tavern, with two shells. Slot 2 stays empty until you find a gun for it*
+
+![The glass is broken, and the axe is yours to take. The dead heard it](pictures/2026-12-31/1035-fire-axe-in-memory.jpg)
+
+*10:35 AM, step 4: The glass is broken, and the axe is yours to take. The dead heard it*
+
 ![The same window. On the left the boards are two weeks old, on the right a plank and three nails later](pictures/2026-12-31/1033-boards-get-weak.jpg)
 
 *10:33 AM, step 6: The same window. On the left the boards are two weeks old, on the right a plank and three nails later*
-
-![The food is gone and a cart lies on its side. Nobody thought of the fishing line and the seeds](pictures/2026-12-31/0938-shops-show-the-panic.jpg)
-
-*9:38 AM, step step 4: The food is gone and a cart lies on its side. Nobody thought of the fishing line and the seeds*
-
-![Two of them from the street, a kitchen and a living room. Fourteen new ones, all over town](pictures/2026-12-31/0925-14-more-houses.jpg)
-
-*9:25 AM, step step 4: Two of them from the street, a kitchen and a living room. Fourteen new ones, all over town*
 
 ## Today's steps
 
@@ -38,11 +38,11 @@ All of them, with captions: [docs/pictures](pictures/README.md).
 | 1 | Put last night together, and test it | done, on the branch |
 | 2 | Look for problems, and named starts | done, on the branch |
 | 3 | Your game is kept when you close it | done, on the branch |
-| 4 | Concrete stops feeling empty | now |
-| 5 | The sawed-off is found, not given | waiting |
+| 4 | Concrete stops feeling empty | done, on the branch |
+| 5 | The sawed-off is found, not given | done, on the branch |
 | 6 | Boards get weak | done, on the branch |
 | 7 | Polish, worst first | waiting |
-| 8 | The first trader | waiting |
+| 8 | The first trader | not today, February |
 
 What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day/dec-31`, nothing on `main` yet.
 
@@ -50,6 +50,7 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 
 **Dec 31, 2026**
 
+- **10:46 AM** **The fire axe hangs behind glass**, in memory of a firefighter: a wooden case with a helmet on top and a brass plate, "In memory, 1978". You break the glass with a hit, the dead hear it, and the case stays open and empty after. **The sawed-off has to be found:** three shells lie in a drawer near the start, the gun lies under the bar in the tavern. Tried with a fresh save (found it) and an old one (kept its gun, and its old generator still runs on gas). All 1,581 tests, the types and the build pass
 - **10:33 AM** **Boards get weak.** The boards on your doors and windows turn gray after three days, are weak after a week and barely hold after two. One plank and three nails make all of them good again, and the hint says when it is time. An old save loads, and its boards count as new. The second player sees the same boards. All 1,564 tests, the types and the build pass
 - **10:29 AM** **From here on three lanes at once**, each in a copy of its own, one game open at a time. Lane 1: the fire station and the sawed-off. Lane 2: boards get weak, then the trader. Lane 3: the list in FOUND.md and the polish. Whatever is finished is merged here one by one, with every test, the types and the build after each. The fire station stands: a hall, a kitchen, a meeting room, a generator that runs on propane, and tanks on backyard grills
 - **9:17 AM** The game now saves itself: every two minutes, when you close the page, and when you quit. You come back where you stood, on the same floor, in the truck if you sat in it. Not in the middle of a horde: then you go on from sunset. Dying still takes you to your bed. One save takes 2 thousandths of a second. An old save from last night loads. In a room for two nothing is saved, as before, and your own game stays as you left it

@@ -8,6 +8,20 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 31, 2026
 
+### The sawed-off has to be found
+
+![Under the bar in the tavern, with two shells. Slot 2 stays empty until you find a gun for it](2026-12-31/1042-sawed-off-under-the-bar.jpg)
+
+Under the bar in the tavern, with two shells. Slot 2 stays empty until you find a gun for it  
+*10:42 AM, step 5, Show off. File: `docs/pictures/2026-12-31/1042-sawed-off-under-the-bar.jpg`*
+
+### The fire station
+
+![The glass is broken, and the axe is yours to take. The dead heard it](2026-12-31/1035-fire-axe-in-memory.jpg)
+
+The glass is broken, and the axe is yours to take. The dead heard it  
+*10:35 AM, step 4, Show off. File: `docs/pictures/2026-12-31/1035-fire-axe-in-memory.jpg`*
+
 ### Boards get weak
 
 ![The same window. On the left the boards are two weeks old, on the right a plank and three nails later](2026-12-31/1033-boards-get-weak.jpg)
