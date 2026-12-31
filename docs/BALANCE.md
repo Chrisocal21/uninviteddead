@@ -87,12 +87,14 @@ Per 100 of the dead, on average. They keep coming, so this has no end.
 
 | | Easy | Normal | Hard |
 |---|---|---|---|
-| Food points | 244 | 175 | 120 |
-| Water points | 250 | 186 | 123 |
-| Medicine (things) | 6 | 4.6 | 3.1 |
-| Pistol rounds | 22 (50 when out) | 17 (37 when out) | 13 (26 when out) |
-| Shotgun shells | 12 (27 when out) | 9 (21 when out) | 7 (14 when out) |
-| Nails | 1 | 1 | 1 |
+| Food points | 909 | 850 | 592 |
+| Water points | 1,265 | 1,183 | 824 |
+| Medicine (things) | 19 | 18 | 13 |
+| Pistol rounds | 18 (38 when out) | 13 (28 when out) | 9 (19 when out) |
+| Shotgun shells | 10 (20 when out) | 7 (15 when out) | 5 (10 when out) |
+| Nails | 84 | 82 | 57 |
+
+Since Dec 30, 2026 (Chris) every one of them has cloth and one useful thing that fits who they were (`ON_THEM` in `loot.ts`), with the old gamble on top. On Hard about 3 in 10 have only the cloth. On Normal, eight or nine of them feed you and give you enough to drink for a day.
 
 ## What it takes
 

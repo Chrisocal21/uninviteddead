@@ -5,6 +5,7 @@ import type { Vec } from '../gun/cast';
 import type { ItemId, Stack } from '../loot/loot';
 import type { Pt } from '../land/valley/types';
 import { toil } from '../player/deeds';
+import { DRESSING, KEEPS_STILL } from './care';
 import type { Figure } from '../player/figure';
 import type { PlayerState } from '../player/state';
 import { WALK, Walker, type Ground } from '../player/walker';
@@ -66,6 +67,8 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
   /** Seconds left of talking, of being talked to, of having just been hurt, and of the dead being close. */
   /** What they come to tell you: that this is done. And for how long they have been on their way with it (s). */
   let tells: { say(): void; t: number } | null = null;
+  /** They see to a wound of yours: how long already (s), and what comes of it. */
+  let tending: { t: number; then(): void } | null = null;
   const show = { says: 0, hears: 0, hurt: 0, foes: 0 }, told = () => [mind.order, mind.manner, mind.weapon, mind.task, mind.stance, mind.told !== null, mind.trip !== null].join(); let was = { health: kept.health, told: '', met: kept.met };
   const noticed = (dt: number, foes: F[]) => {
     for (const k of Object.keys(show) as (keyof typeof show)[]) show[k] = Math.max(0, show[k] - dt);
@@ -113,7 +116,7 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
   const gesture = () => { const h = hands(); if (!h || !chore) return null; if (h === 'wrench') return { how: h, k: toil(chore.on / BEAT.wrench!), ...(chore.with ? { item: chore.with } : {}) }; const how = h === 'yank' || h === 'rummage' ? h : h === 'search' && Math.hypot(chore.at.x - chore.stand.x, chore.at.z - chore.stand.z) <= 0.1 ? 'rummage' as const : null; return how && { how, k: Math.min(1, chore.on / (chore.long ?? LONG[h])) }; };
   const state = (): PlayerState => ({
     x: walker.x, y: walker.y, z: walker.z, yaw: walker.yaw, pitch: 0, speed: walker.speed, grounded: walker.grounded, running: walker.running, crouched: walker.crouched, prone: walker.prone, lean: 0, climbing: null,
-    gun: hands() === 'chop' ? 'hatchet' : mind.weapon, ammo: 0, aiming: false, reload: null, bash: mind.swing ?? (hands() !== 'wrench' && BEAT[hands() ?? 'search'] ? (chore!.on % BEAT[hands()!]!) / BEAT[hands()!]! : null), shots: 0, down: mind.down !== null, use: hands() === 'search' ? { what: 'search', k: Math.min(1, chore!.on / SEARCH), standing: Math.hypot(chore!.at.x - chore!.stand.x, chore!.at.z - chore!.stand.z) > 0.1 } : null,
+    gun: hands() === 'chop' ? 'hatchet' : mind.weapon, ammo: 0, aiming: false, reload: null, bash: mind.swing ?? (hands() !== 'wrench' && BEAT[hands() ?? 'search'] ? (chore!.on % BEAT[hands()!]!) / BEAT[hands()!]! : null), shots: 0, down: mind.down !== null, use: hands() === 'search' ? { what: 'search', k: Math.min(1, chore!.on / SEARCH), standing: Math.hypot(chore!.at.x - chore!.stand.x, chore!.at.z - chore!.stand.z) > 0.1 } : tending ? { what: 'search', k: Math.min(1, tending.t / DRESSING), standing: true } : null,
     ...(gesture() ? { deed: gesture()! } : {}), ...(hands() === 'chop' ? { wood: true } : {}),
     ...(rising !== null ? { whole: { move: 'get_up' as const, at: rising } } : rest.shows ? { whole: rest.shows } : {}), ...(sign.for > 0 ? { points: true } : {}),
     ...(mind.swing === null && chore && does(chore) === 'hammer' ? { builds: true } : {}), ...(show.hurt > 0 ? { hurt: true } : {}), ...(show.foes > 0 ? { foes: true } : {}), ...(show.says > 0 ? { talk: 'says' as const } : show.hears > 0 ? { talk: 'hears' as const } : {}),
@@ -140,6 +143,8 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
     /** Sitting or standing by a fire that burns. */ get warm() { return rest.on || o.fires().some((f) => gap(f) < BYFIRE.near); },
     /** Walk up to you with something. */
     bring() { brings = true; }, get brings() { return brings; },
+    /** They stand before you and see to your wound. It comes to nothing if you walk off, or if the dead get near. */
+    tend(then: () => void) { tending = { t: 0, then }; }, get tending() { return tending !== null; },
     /** They brought this one down: they go through it when it is quiet. */
     killed(what: unknown) { if (!spoils.includes(what)) spoils.push(what); if (spoils.length > 8) spoils.shift(); },
     /** Going through one of those. */
@@ -191,6 +196,10 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
       if (show.says + show.hears > 0 && !act.to && !act.work && !mind.after && !you.down && d < REGARD) { act.eyes = null; act.face = you; } // while you two talk they look at you
       if (act.pace !== undefined && act.pace < 0.5 && stuck > 0.9) mind.enough();
       eyes = act.eyes ?? null;
+      if (tending) {
+        if (truck || mind.trip || mind.down !== null || mind.after || you.down || d > KEEPS_STILL || foes.some((f) => f.hunts && gap(f) < 5)) tending = null;
+        else { act.to = null; act.face = you; act.eyes = null; if ((tending.t += dt) >= DRESSING) { const { then } = tending; tending = null; then(); } }
+      }
       if (act.work && !chore) { if (comes) { show.says = SAYS; if (tells) { const { say } = tells; tells = null; say(); } if (brings) { brings = false; o.hands(); } } else if (stay?.by) stay.by = undefined; else if (stay) stay.goes = false; }
       if (mind.down === null && !wasUp) { show.says = SAYS; o.up(); if (figure.object.visible) { rising = 0; walker.yaw = figure.lies; } }
       wasUp = mind.down === null;

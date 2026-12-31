@@ -8,7 +8,7 @@ import type { Ragdoll } from '../body/ragdoll';
 import { Rig, type Joint } from '../body/rig';
 import type { Vec } from '../gun/cast';
 import type { Pt } from '../land/valley/types';
-import { Pockets, type Stack } from '../loot/loot';
+import { Pockets, type Life, type Stack } from '../loot/loot';
 import { BODY, WALK, Walker, type Ground } from '../player/walker';
 import { SHADOW, gait, lurch, posing, roundOf, styleOf, type Foot, type Style } from './gait';
 import { CLOSE, LANDS, OVER, TOPPLES, beating, climbing, depth, free, gapAt, hasGap, nextBlow, place as spotAt, type Blow as Hitting } from './breakin';
@@ -21,6 +21,10 @@ import { remembered } from './under';
 
 /** The bodies, and how tall each is (m), give or take a twentieth. All have the same bones, so every move fits every one: see `tools/zombie/fit.py`. */
 export const BODIES = { walker: 1.78, walker2: 1.78, walker3: 1.8, walker4: 1.66 };
+/** Who somebody who looks like that could have been: the plaid shirt, the older man in the work shirt, the painted skull, and the woman in blue. It decides what they have on them. */
+export const WHO: Record<keyof typeof BODIES, Partial<Record<Life, number>>> = {
+  walker: { hunter: 4, hiker: 3, neighbor: 3 }, walker2: { worker: 6, neighbor: 2.5, hunter: 1.5 }, walker3: { partygoer: 1 }, walker4: { nurse: 4, neighbor: 4, hiker: 2 },
+};
 /** How near and far from you they turn up (m). */
 const FROM = 45, TO = 105;
 /** Further than this from you, one is taken away and turns up somewhere else (m). The dead lie this long (s), and one that nobody has searched stays until its place is needed, or this long. */
@@ -43,7 +47,7 @@ export type Blow = { at: Vec; d: Vec; push: number };
 
 type One = {
   mind: Mind; walker: Walker; object: THREE.Object3D; mixer: THREE.AnimationMixer; moves: Record<Move, THREE.AnimationAction>; /** How much of each move shows. */ mix: Record<Move, number>; rig: Rig; /** A foot when flat: how high the ankle is (m), and how the foot falls from it to the toes. */ sole: { ankle: number; fall: number }; mesh: THREE.Mesh;
-  head: THREE.Vector3; sees: boolean; look: number; here: boolean; reach: number; pace: number; /** Rounds of its feet so far. */ round: number; style: Style; doll: Ragdoll | null; /** What it has on it, once dead and until searched. */ holds: Stack[] | null; stuck: number; groan: number; /** Seconds of being pushed back still to go, and by whom. */ shoved: number; by: Pt; /** Whom it is after: your companion, or you. */ mate: boolean;
+  head: THREE.Vector3; sees: boolean; look: number; here: boolean; reach: number; pace: number; /** Rounds of its feet so far. */ round: number; style: Style; doll: Ragdoll | null; /** What it has on it, once dead and until searched. */ holds: Stack[] | null; /** Who it could have been, and who it was, once dead. */ like: Partial<Record<Life, number>>; life: Life; stuck: number; groan: number; /** Seconds of being pushed back still to go, and by whom. */ shoved: number; by: Pt; /** Whom it is after: your companion, or you. */ mate: boolean;
   /** The door or window it is at, from outside or in, and for how long (s). `beat`: since its last blow, or -1 while it is not hitting. `shun`: one it could not get to. */
   job: { way: Breach; out: boolean; time: number; from: object | null; to: object | null } | null; beat: number; shun: string; /** The way it knows round to that, and for how long still (s). */ road: { to: Pt; ps: Pt[]; age: number } | null;
   /** Climbing through a window: from where to where, and how far on (s). `back`: pushed, and falling out again. */ climb: { way: Breach; a: Pt; b: Pt; y0: number; y1: number; sill: number; t: number; back: boolean } | null;
@@ -101,7 +105,7 @@ export async function createHorde(o: HordeOptions) {
     const rig = new Rig(body), f = new THREE.Vector3(), b = new THREE.Vector3();
     body.updateMatrixWorld(true); rig.at('LeftFoot', f); rig.at('LeftToeBase', b); // as it was made: standing flat
     const sole = { ankle: f.y, fall: (f.y - b.y) / Math.hypot(f.x - b.x, f.z - b.z) };
-    const one: One = { mind: new Mind('walker', rnd), walker: null as never, object: holder, mixer, moves: play, mix, rig, sole, mesh, head: new THREE.Vector3(), sees: false, look: rnd() * 0.3, here: false, reach: 0, pace: 0, round: rnd(), style: styleOf(rnd), doll: null, holds: null, stuck: 0, groan: 3 + rnd() * 15, shoved: 0, by: { x: 0, z: 0 }, mate: false, job: null, beat: -1, shun: '', road: null, climb: null, blow: { how: 'left', far: 0.5, high: 1.3, on: 0 }, veer: 0, veers: 1, lag: 0, shown: false, winded: false, breath: 0 };
+    const one: One = { mind: new Mind('walker', rnd), walker: null as never, object: holder, mixer, moves: play, mix, rig, sole, mesh, head: new THREE.Vector3(), sees: false, look: rnd() * 0.3, here: false, reach: 0, pace: 0, round: rnd(), style: styleOf(rnd), doll: null, holds: null, like: Object.values(WHO)[kind], life: 'neighbor', stuck: 0, groan: 3 + rnd() * 15, shoved: 0, by: { x: 0, z: 0 }, mate: false, job: null, beat: -1, shun: '', road: null, climb: null, blow: { how: 'left', far: 0.5, high: 1.3, on: 0 }, veer: 0, veers: 1, lag: 0, shown: false, winded: false, breath: 0 };
     one.walker = new Walker(o.ground(() => one.walker));
     all.push(one);
   };
@@ -305,7 +309,7 @@ export async function createHorde(o: HordeOptions) {
     one.doll = letGo(rig, w, { x: -Math.sin(w.yaw) * one.pace, y: 0, z: -Math.cos(w.yaw) * one.pace }, o.under, head ? 0.1 : 0.3 + 0.35 * Math.random());
     if (blow) one.doll.hit(blow.at, { x: blow.d.x * blow.push, y: blow.d.y * blow.push * 0.5, z: blow.d.z * blow.push });
     rig.limp(one.doll); rig.drape();
-    pockets.plenty = o.plenty(); one.holds = pockets.of(pockets.life(), o.short());
+    pockets.plenty = o.plenty(); one.life = pockets.life(one.like); one.holds = pockets.of(one.life, o.short());
   };
 
   return {

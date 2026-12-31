@@ -33,7 +33,7 @@ import { ValleyClock, elevationDeg, moonDirection, moonPhase, sunDirection } fro
 import { loadGroundSets } from './world/ground';
 import { createLake } from './world/lake';
 import { gloom, lightingAt, shaded, type LightState } from './world/lighting';
-import { WORLD_QUALITY } from './world/quality';
+import { worldOf } from './world/quality';
 import { createRiver } from './world/river';
 import { createWaterSheet } from './world/water-sheet';
 import { loadFar } from './valley/real';
@@ -59,7 +59,7 @@ export { generateValley, type GenStage } from './valley/generate';
 export type { Biomes, Layout, Viewpoint, ValleyData } from './valley/types';
 export type { Valley } from './valley/valley';
 export { DEFAULT_SPEED, PRESETS, ValleyClock, elevationDeg, moonDirection, sunDirection } from './world/clock';
-export { WORLD_QUALITY } from './world/quality';
+export { WORLD_QUALITY, worldOf } from './world/quality';
 export type { Soundscape } from './audio/soundscape';
 
 /** The camera's field of view (degrees). */
@@ -85,6 +85,8 @@ export type LandscapeOptions = {
   canvas: HTMLCanvasElement;
   /** The quality tier (default High). */
   tier?: Tier;
+  /** The woods everybody in a room has, whatever their tier (default no). */
+  same?: boolean;
   /** Draw with WebGL 2 even if the browser has WebGPU (default no). */
   older?: boolean;
   /** The valley to make (default `VALLEY`). Its `size` must stay 1600 m. Copy `VALLEY` and change `seed` for different detail on the same shape. */
@@ -191,14 +193,14 @@ function trample(d: ValleyData, places: NonNullable<LandscapeOptions['bare']>): 
 
 /** Build the landscape. Needs the textures from `public/assets` served at the site's base URL. One per page. */
 export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
-  const { canvas, tier = 'high', layout = VALLEY, grid = DEFAULT_GRID } = o;
+  const { canvas, tier = 'high', layout = VALLEY, grid = DEFAULT_GRID } = o, quality = worldOf(tier, o.same);
   if (layout.size !== WORLD_SIZE) throw new Error(`createLandscape: layout.size must be ${WORLD_SIZE} (it is ${layout.size})`);
   const say = o.onProgress ?? (() => {});
 
   const redRock = layout.real ? Promise.resolve(null) : loadSkyline(), hills = layout.real ? loadFar(layout.real.base) : Promise.resolve(null);
   const ground = loadGroundSets(tier); // photo textures download and decode while the land is made
   const plantTex = Promise.all([ground.then(() => loadBarkSets()), loadCards(tier === 'high' ? 512 : 256), loadFlowerCards(tier === 'high' ? 256 : 128)]); // bark after the ground: one decode at a time
-  const [{ renderer, backend }, { data: made, cached }] = await Promise.all([createRenderer(canvas, tier, o.older), loadValley(layout, grid, say)]), data = trample({ ...made, tiles: solidTiles(made.tiles, made.plantModels, WORLD_QUALITY[tier].treeDensity) }, o.bare ?? []);
+  const [{ renderer, backend }, { data: made, cached }] = await Promise.all([createRenderer(canvas, tier, o.older), loadValley(layout, grid, say)]), data = trample({ ...made, tiles: solidTiles(made.tiles, made.plantModels, quality.treeDensity) }, o.bare ?? []);
   say('textures', 0);
   const sets = await ground;
   const [barks, cards, flowers] = await plantTex;
@@ -231,17 +233,17 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
   // the vegetation, swaying in one shared wind
   const wind = createWind(), windU = windUniforms();
   const plants = createPlantMaterials(cards, barks, windU, tier, sets);
-  const veg = new VegetationTiles(data, data.plantModels, plants, WORLD_QUALITY[tier]);
+  const veg = new VegetationTiles(data, data.plantModels, plants, quality);
   scene.add(veg.object);
   say('trees', 0);
   // the far forest: every tree's impostor, baked from the mid trees now that their materials exist (`warm` waits for the pictures)
-  const bake = bakeImpostors(renderer, data.plantModels, plants, WORLD_QUALITY[tier].impostorSize);
-  const far = createImpostorLayer(data, bake, WORLD_QUALITY[tier], plants, tier === 'high'); scene.add(far.object);
+  const bake = bakeImpostors(renderer, data.plantModels, plants, quality.impostorSize);
+  const far = createImpostorLayer(data, bake, quality, plants, tier === 'high'); scene.add(far.object);
   camera.layers.enable(NEAR_LAYER);
   camera.layers.enable(MID_LAYER);
   camera.layers.enable(IMPOSTOR_LAYER);
   // the ground cover: grass, wildflowers, reeds and lily pads, placed on the GPU around the camera (no shadows cast, no mirror)
-  const cover = createGroundCover(tex, windU, WORLD_QUALITY[tier], { ground: sets, light: plants.light, flowers });
+  const cover = createGroundCover(tex, windU, quality, { ground: sets, light: plants.light, flowers });
   scene.add(cover.object);
   camera.layers.enable(GROUND_COVER_LAYER);
   // Shadow casters by cascade (about 0–75, 75–154, 154–260 and 260–600 m on High): near plants (within ~60 m) in the first

@@ -1,4 +1,4 @@
-/** What the dead have on them. Usually nothing. Pure rules, no page. */
+/** What the dead have on them: cloth, one useful thing that fits who they were, and now and then more. Pure rules, no page. */
 import { CROP_IDS, type CropId } from '../farm/garden';
 import { GUN_IDS, MELEE_IDS, YOURS, type GunId, type MeleeId } from '../gun/rules';
 /** `part`: bolts on to a vehicle, from truck beds, trunks and tool shelves. */
@@ -54,8 +54,14 @@ const USUAL: Record<Kind, number> = { build: 1.1, makings: 0, gear: 0, crop: 0, 
 export const LIVES = {
   neighbor: { share: 40, luck: 0.26, more: { food: 1.4, clothes: 1.3, seeds: 1.6 } }, hiker: { share: 20, luck: 0.36, more: { water: 2.5, food: 1.5, medic: 1.5, ammo: 0.4 } }, hunter: { share: 14, luck: 0.38, more: { ammo: 3, melee: 2, handgun: 1.5, medic: 0.5 } },
   worker: { share: 18, luck: 0.3, more: { melee: 3, clothes: 1.6, water: 1.3, ammo: 0.5 } }, nurse: { share: 8, luck: 0.42, more: { medic: 6, ammo: 0.3, melee: 0.3, handgun: 0.3 } },
+  partygoer: { share: 10, luck: 0.26, more: { water: 2.5, food: 1.5, ammo: 0.4, melee: 0.3 } },
 } as const satisfies Record<string, { share: number; luck: number; more: Partial<Record<Kind, number>> }>;
 export type Life = keyof typeof LIVES;
+/** The one useful thing each of them had in a pocket, and how likely each is against the others. Chris (Dec 30, 2026): all of them have cloth, and something useful that depends on who they are. */
+export const ON_THEM: Record<Life, Partial<Record<ItemId, number>>> = {
+  neighbor: { candy: 3, crackers: 2, soda: 1.5, water: 1, pills: 1, nails: 1, tomatoSeed: 0.5, carrotSeed: 0.5 }, hiker: { water: 3, jerky: 3, candy: 2, bandage: 1.5, crackers: 1 }, hunter: { jerky: 4, beer: 1.5, water: 1, bandage: 1, riflerounds: 1 },
+  worker: { nails: 3, crackers: 2, soda: 1.5, parts: 1.5, water: 1, scrap: 1, screwdriver: 0.5 }, nurse: { bandage: 4, pills: 3, candy: 1.5, water: 1 }, partygoer: { candy: 4, beer: 2.5, soda: 2, crackers: 2 },
+};
 /** Places in a building to look through, once each. `only`: nothing else turns up there. */
 export const SPOTS = {
   fridge: { name: 'the fridge', luck: 0.5, only: { food: 1, water: 1.4 } }, cupboard: { name: 'the cupboards', luck: 0.45, only: { food: 5, water: 1, melee: 0.8, seeds: 0.9 } },
@@ -90,11 +96,13 @@ export class Pockets {
   private recent: ItemId[] = [];
   /** How often there is anything, against usual. */ plenty = 1;
   constructor(private rnd: () => number = Math.random) {}
-  life(): Life { return draw((Object.keys(LIVES) as Life[]).map((l) => [l, LIVES[l].share]), this.rnd); }
+  /** `like`: who somebody who looks like that could have been. */
+  life(like?: Partial<Record<Life, number>>): Life { return draw(like ? (Object.entries(like) as [Life, number][]) : (Object.keys(LIVES) as Life[]).map((l) => [l, LIVES[l].share]), this.rnd); }
   /** `short`: 0 to 1, how badly you need rounds. The dead have them more often then, so a bad run is not the end. */
   of(life: Life, short = 0): Stack[] {
     const { luck, more } = LIVES[life] as { luck: number; more: Partial<Record<Kind, number>> };
-    return [...this.find(luck, (k) => USUAL[k] * (more[k] ?? 1), short), ...this.rare(life)];
+    const all: Stack[] = []; for (const s of [...this.pocket(life), { id: 'cloth' as const, n: 1 }, ...this.find(luck, (k) => USUAL[k] * (more[k] ?? 1), short), ...this.rare(life)]) { const had = all.find((q) => q.id === s.id); if (had) had.n += s.n; else all.push(s); }
+    return all;
   }
   /** What is left in a cupboard, a fridge and so on. `empty`: 0 to 1, how badly you need to eat. Kitchens and shelves are kinder then, so a bad run is not the end. */
   in(spot: Spot, short = 0, empty = 0): Stack[] { const { luck, only } = SPOTS[spot] as { luck: number; only: Partial<Record<Kind, number>> }; return [...this.find(luck * (only.food ? 1 + 0.6 * empty : 1), Pockets.feeding(only, empty), short), ...this.rare(spot), ...this.left(spot)]; }
@@ -102,6 +110,13 @@ export class Pockets {
   private left(at: Spot): Stack[] { const often = GUNS_IN[at]; return often && this.rnd() < often * this.plenty ? [{ id: 'pump', n: 1 }, { id: 'shells', n: 2 + Math.floor(this.rnd() * 3) }] : []; }
   /** The same for a place that is sure to have something. */
   sure(spot: Spot, short = 0, empty = 0): Stack[] { const { only } = SPOTS[spot] as { only: Partial<Record<Kind, number>> }; for (let i = 0; i < 60; i++) { const got = this.find(1 / this.plenty, Pockets.feeding(only, empty), short); if (got.length) return got; } return []; }
+  /** What nearly everybody has on them. Where there is less to find, some of them had nothing. */
+  private pocket(life: Life): Stack[] {
+    if (this.rnd() >= this.plenty) return [];
+    const id = draw((Object.entries(ON_THEM[life]) as [ItemId, number][]).map(([i, w]) => [i, w * (i === this.last ? 0.25 : 1)]), this.rnd), [a, b] = item(id).few ?? [1, 1]; this.last = id;
+    return [{ id, n: a + Math.floor(this.rnd() * (b - a + 1)) }];
+  }
+  /** What the one before had in a pocket. */ private last: ItemId | null = null;
   /** Drawn apart from the rest, so nothing else gets rarer for it. */
   private rare(at: Spot | Life): Stack[] { const r = MODS_IN[at]; if (!r || this.rnd() >= Math.min(0.9, r.luck * this.plenty)) return []; return [{ id: draw(Object.entries(r.of) as [ItemId, number][], this.rnd), n: 1 }]; }
   private find(luck: number, share: (k: Kind) => number, short: number): Stack[] {

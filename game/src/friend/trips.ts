@@ -4,7 +4,7 @@ import type { Pt } from '../land/valley/types';
 import { ITEMS, SPOTS, eaten, item, type Spot, type ItemId, type Pack, type Stack } from '../loot/loot';
 
 /** `went`, `back`: game hours when they left and when they turn for home. `places`: how many they mean to look through. */
-export type Trip = { went: number; back: number; places: number; /** You asked for this, and nothing else. */ want?: Want };
+export type Trip = { went: number; back: number; places: number; /** You asked for this, and nothing else. */ want?: Want; /** You are hurt: they are quick about it, and do not come back without. */ rush?: true };
 /** What you can ask them to find. `one`: one of it is plenty. */
 export const WANTS = {
   rounds: { name: 'Pistol rounds', ids: ['rounds'] }, shells: { name: 'Shotgun shells', ids: ['shells'] }, medicine: { name: 'Medicine', ids: ['bandage', 'pills', 'kit'] }, food: { name: 'Food', ids: ['beans', 'jerky', 'crackers', 'candy'] }, drinks: { name: 'Drinks', ids: ['water', 'soda', 'beer'] },
@@ -36,7 +36,7 @@ const TROUBLE = 0.12, HARM = 15;
 export const NEAR = 18, TETHER = 30, /** They leave their own kills alone when you are further off than this (m). */ SPOILS = 16, SEARCH = 2.2;
 
 /** `farthest`: how far off the last place is (m). An hour of the game is a minute of yours. */
-export const plan = (now: number, places: number, farthest: number, want?: Want): Trip => ({ went: now, back: now + Math.min(5, 1.5 + farthest / 120), places, ...(want ? { want } : {}) });
+export const plan = (now: number, places: number, farthest: number, want?: Want, rush = false): Trip => ({ went: now, back: now + (rush ? Math.min(2, 0.6 + farthest / 240) : Math.min(5, 1.5 + farthest / 120)), places, ...(want ? { want } : {}), ...(rush ? { rush } : {}) });
 /** Called back early: only the places they had time for. */
 export const cutShort = (t: Trip, now: number): Trip => (now >= t.back ? t : { ...t, back: Math.max(t.went, now), places: Math.floor(t.places * Math.max(0, (now - t.went) / (t.back - t.went || 1))) });
 /** What a trip did to them, place by place: their health after, and how many places they got to. */
@@ -46,9 +46,9 @@ export function dangers(health: number, places: number, rnd: () => number): { he
   return { health, seen };
 }
 export function tripOf(v: unknown): Trip | null {
-  const { went, back, places, want } = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
+  const { went, back, places, want, rush } = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
   if (![went, back, places].every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0)) return null;
-  return { went: went as number, back: Math.min(back as number, (went as number) + 5), places: Math.min(PLACES_A_TRIP, Math.floor(places as number)), ...(wantOf(want) ? { want: wantOf(want) } : {}) };
+  return { went: went as number, back: Math.min(back as number, (went as number) + 5), places: Math.min(PLACES_A_TRIP, Math.floor(places as number)), ...(wantOf(want) ? { want: wantOf(want) } : {}), ...(rush === true ? { rush } : {}) };
 }
 
 /** What they do not need for themself. They keep the blade they fight with, two things for a wound and two to eat or drink. */

@@ -1,6 +1,7 @@
 /** What the HUD shows, worked out from what is really so. Pure rules, no page. */
 import { MELEE_IDS, isGun, type GunId, type HeldId } from '../gun/rules';
 import { sleepy } from '../life/needs';
+import { STRIPS } from '../life/wound';
 import { ITEMS, eaten, item, type ItemId, type Pack } from '../loot/loot';
 
 /** Which way you face, in degrees: 0 north, 90 east. North is -z, and a yaw of 0 looks at it. */
@@ -18,17 +19,17 @@ export const dayText = (day: number) => `Day ${String(day).padStart(2, '0')}`;
 
 /** What the eat and drink key would use now, or if you need nothing, what it has. */
 export const snack = (pack: Pack, at: { food: number; water: number }): ItemId | null => pack.useful({ ...at, health: 100 }) ?? pack.stacks.find((s) => eaten(s.id))?.id ?? null;
-/** What the medicine key would use now. */
-export const dose = (pack: Pack, health: number): ItemId | null => pack.remedy(Math.max(1, 100 - health));
+/** What the medicine key would use now. `wound`: it is a bad one, and with no medicine cloth has to do. */
+export const dose = (pack: Pack, health: number, wound = false): ItemId | null => pack.remedy(Math.max(1, 100 - health)) ?? (wound && pack.count('cloth') >= STRIPS ? 'cloth' : null);
 
 export type Slot = { what: HeldId | ItemId | null; name: string; /** How many, where it matters. */ n: number | null; on: boolean };
 /** What you call a gun: in its place on screen, on the Weapons tab and in the list of keys. */
 export const GUN_NAMES: Record<GunId, string> = { pistol: 'Pistol', shotgun: 'Sawed-off', pump: 'Pump shotgun', rifle: 'Hunting rifle' };
 /** The five places at the bottom: pistol, long gun (the one its key brings up), blade, something to eat or drink, something for a wound. */
-export function hotbar(pack: Pack, s: { held: HeldId; /** Which of your long guns. */ shotgun?: GunId; food: number; water: number; health: number; using: ItemId | null }): Slot[] {
+export function hotbar(pack: Pack, s: { held: HeldId; /** Which of your long guns. */ shotgun?: GunId; food: number; water: number; health: number; /** A bad one (`life/wound.ts`). */ wound?: boolean; using: ItemId | null }): Slot[] {
   const blades = MELEE_IDS.filter((id) => pack.count(id) > 0), blade = isGun(s.held) ? blades[0] ?? null : s.held;
   const carried = (id: ItemId | null, on: boolean): Slot => ({ what: id, name: id ? ITEMS[id].name : '', n: id ? pack.count(id) : null, on });
-  const busy = s.using, food = busy && eaten(busy) ? busy : snack(pack, s), medic = busy && !eaten(busy) ? busy : dose(pack, s.health);
+  const busy = s.using, food = busy && eaten(busy) ? busy : snack(pack, s), medic = busy && !eaten(busy) ? busy : dose(pack, s.health, s.wound);
   return [
     ...(['pistol', s.shotgun ?? 'shotgun'] as const).map((id): Slot => ({ what: id, name: GUN_NAMES[id], n: null, on: !busy && s.held === id })),
     { what: blade, name: blade ? ITEMS[blade].name : '', n: null, on: !busy && blade !== null && s.held === blade },
@@ -39,10 +40,10 @@ export function hotbar(pack: Pack, s: { held: HeldId; /** Which of your long gun
 export type Task = { title: string; more: string };
 const DRY_TAP = { title: 'Find water', more: 'A tap with a bottle, or the river if you boil it' }, UNBOILED = { title: 'Make water safe', more: 'Boil your river water at a fire' };
 /** The one thing you most need to do, or null when nothing presses. `key`: what a key is called now. */
-export function task(pack: Pack, s: { health: number; food: number; water: number; hour: number; loaded: number; /** There is a bedroll of yours laid out. */ camp: boolean; /** Shutting up a house: is there a hammer, enough boards and nails for a start, and how many boards are up? `eve`: a big night is this near (nights). */ /** Where your bag lies, if you dropped one. */ bag?: string | null; /** The nearest house of yours: how far and which way, or '' when you are in it. Null with none yet. */ house?: string | null; fort?: { up: number; eve: number; /** They are at the walls now. */ on?: boolean }; /** Bad water made you sick. */ sick?: boolean; /** The next thing to do, once nothing presses. */ goal?: Task | null }, key: { eat: string; medicine: string; make: string }): Task | null {
+export function task(pack: Pack, s: { health: number; /** A bad one, that stays until it is seen to. */ wound?: boolean; food: number; water: number; hour: number; loaded: number; /** There is a bedroll of yours laid out. */ camp: boolean; /** Shutting up a house: is there a hammer, enough boards and nails for a start, and how many boards are up? `eve`: a big night is this near (nights). */ /** Where your bag lies, if you dropped one. */ bag?: string | null; /** The nearest house of yours: how far and which way, or '' when you are in it. Null with none yet. */ house?: string | null; fort?: { up: number; eve: number; /** They are at the walls now. */ on?: boolean }; /** Bad water made you sick. */ sick?: boolean; /** The next thing to do, once nothing presses. */ goal?: Task | null }, key: { eat: string; medicine: string; make: string }): Task | null {
   const has = (what: 'feeds' | 'wets') => pack.stacks.some((k) => item(k.id)[what]);
   const wetless = pack.count('river') ? UNBOILED : DRY_TAP;
-  if (s.health < 40) return pack.remedy(1) ? { title: 'Treat your wounds', more: `Press ${key.medicine} to use medicine` } : { title: 'Find medicine', more: 'Check the clinic and bathrooms' };
+  if (s.health < 40 || s.wound) return pack.remedy(1) ? { title: 'Treat your wounds', more: `Press ${key.medicine} to use medicine` } : dose(pack, s.health, s.wound) ? { title: 'Treat your wounds', more: `Press ${key.medicine} to tie cloth round it` } : { title: 'Find medicine', more: s.wound ? `The clinic and bathrooms, or ${STRIPS} cloth from the dead` : 'Check the clinic and bathrooms' };
   if (s.sick && pack.count('pills')) return { title: 'You are sick', more: `Press ${key.medicine} to take painkillers` };
   if (s.water < 30 && s.water <= s.food) return has('wets') ? { title: 'Drink something', more: `Press ${key.eat} to drink` } : wetless;
   if (s.food < 30) return has('feeds') ? { title: 'Eat something', more: `Press ${key.eat} to eat` } : { title: 'Find food', more: 'Kitchens, gardens, berries, fish, or hunt' };

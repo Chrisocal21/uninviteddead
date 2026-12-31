@@ -5,8 +5,10 @@ import { TASKS, TASK_IDS, enough } from '../src/friend/tasks';
 import { Nudge, URGENT, advise, lends, tally, type Look } from '../src/friend/advice';
 import { Pointer, place, pointed } from '../src/friend/wheel';
 import { Companion, FIRST, keptOf, type Foe, type Kept, type Sense } from '../src/friend/companion';
-import { KINDS, WANTS, couldHold, turnedUp } from '../src/friend/trips';
-import { ITEMS, SPOTS, type Spot } from '../src/loot/loot';
+import { care, dressing } from '../src/friend/care';
+import { STRIPS, STRIP_HEALS } from '../src/life/wound';
+import { KINDS, WANTS, couldHold, plan, tripOf, turnedUp } from '../src/friend/trips';
+import { Pack, ITEMS, SPOTS, type Spot } from '../src/loot/loot';
 import { hoursTo } from '../src/life/raid';
 
 const DT = 1 / 60, far = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -106,4 +108,21 @@ describe('what now', () => {
 describe('pointing in the ring', () => {
   it('starts at the top and goes round to the right', () => { expect([pointed(0, -50, 8), pointed(50, -50, 8), pointed(50, 0, 8), pointed(0, 50, 8), pointed(-50, 0, 8), pointed(-50, -50, 8), pointed(-2, -50, 8), pointed(5, 5, 8)]).toEqual([0, 1, 2, 4, 6, 7, 0, null]); for (let i = 0; i < 8; i++) { const { x, y } = place(i, 8); expect(pointed(x * 80, y * 80, 8)).toBe(i); } });
   it('turns back quickly, and a stick you let go of stays where it was', () => { const p = new Pointer(8); expect(p.at).toBeNull(); p.move(900, 0); expect(p.at).toBe(2); p.move(-130, 0); expect(p.at).toBe(6); p.clear(); expect(p.at).toBeNull(); p.stick(0, -1); expect(p.at).toBe(0); p.stick(0.1, 0); expect(p.at).toBe(0); });
+});
+
+describe('when you are hurt', () => {
+  const w = { health: 60, yours: 0, theirs: false, danger: 1e3, calm: 9, horde: false, since: 1e3 };
+  it('they see to you with what they have, and go off to look when there is nothing', () => {
+    expect(care({ ...w, theirs: true })).toBe('dress'); expect(care({ ...w, health: 90, theirs: true })).toBeNull(); expect(care(w)).toBeNull(); expect(care({ ...w, health: 40 })).toBe('go'); expect(care({ ...w, health: 40, theirs: true })).toBe('dress');
+  });
+  it('not in the middle of a fight, not when you have something yourself, not in a big night, and not over and over', () => {
+    const bad = { ...w, health: 30 }; for (const no of [{ danger: 8 }, { calm: 1 }, { health: 0 }]) for (const theirs of [true, false]) expect(care({ ...bad, theirs, ...no })).toBeNull();
+    for (const no of [{ yours: 1 }, { horde: true }, { since: 60 }, { danger: 20 }]) expect(care({ ...bad, ...no })).toBeNull(); expect(care({ ...bad, theirs: true, danger: 20, horde: true })).toBe('dress');
+  });
+  it('with medicine first, then cloth, and never with what they do not have', () => {
+    const p = new Pack(); expect(dressing(p, 50)).toBeNull(); p.add({ id: 'cloth', n: 1 }); expect(dressing(p, 50)).toBeNull(); p.add({ id: 'cloth', n: 2 }); expect(dressing(p, 50)).toEqual({ id: 'cloth', n: STRIPS, heals: STRIP_HEALS }); p.add({ id: 'bandage', n: 1 }); expect(dressing(p, 30)).toEqual({ id: 'bandage', n: 1, heals: 35 });
+  });
+  it('they are quick about it, and it is still a hurry after a save', () => {
+    const slow = plan(10, 4, 100, 'medicine'), quick = plan(10, 4, 100, 'medicine', true); expect(quick.back - 10).toBeLessThan((slow.back - 10) / 2); expect(tripOf(JSON.parse(JSON.stringify(quick)))).toEqual(quick); expect(tripOf(slow)).not.toHaveProperty('rush');
+  });
 });

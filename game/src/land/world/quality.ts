@@ -14,3 +14,11 @@ export const WORLD_QUALITY: Record<Tier, WorldQuality> = {
   medium: { viewDistance: 1600, treeDensity: 0.7, shrubDensity: 0.5, grassRadius: 40, grassDensity: 0.6, cascades: 3, shadowMap: 1024, shadowFar: 400, reflections: 'sky',    impostorSize: 256, textureSize: 1024, nearTree: 45, midTree: 160, nearShrub: 30, midShrub: 80,  shrubCull: 120, propCull: 200, minScale: 0.7 },
   low:    { viewDistance: 1000, treeDensity: 0.5, shrubDensity: 0.65, grassRadius: 25, grassDensity: 0.35,cascades: 2, shadowMap: 1024, shadowFar: 110, reflections: 'sky',    impostorSize: 256, textureSize: 1024, nearTree: 12, midTree: 42,  nearShrub: 12, midShrub: 40, shrubCull: 75,  propCull: 120, minScale: 0.85 },
 };
+
+/**
+ * The woods in a room with somebody else. Trees stop you and stop bullets, and bushes have berries, so they have to be the
+ * same ones whatever graphics each of you plays with. Between Low and High, so a small computer keeps up.
+ */
+export const SAME_WOODS = { treeDensity: 0.7, shrubDensity: 0.65 } as const;
+/** What `tier` draws. `same`: with the woods everybody in a room has. */
+export const worldOf = (tier: Tier, same = false): WorldQuality => (same ? { ...WORLD_QUALITY[tier], ...SAME_WOODS } : WORLD_QUALITY[tier]);

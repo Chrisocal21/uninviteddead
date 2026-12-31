@@ -23,6 +23,10 @@
 
 - **Ammo (Dec 28, 2026).** The guns run on what you find. They can run out.
 - **Drops (Dec 28, 2026).** Zombies carry ammo, clothes, medic supplies, low handguns, melee weapons, food and water. It is a gamble, it varies, and it must never load players down. A 1% dungeon key comes later.
+- **What the dead have on them (Dec 30, 2026).** Every one of them has cloth, and something useful that depends on who they were: a candy bar, water, nails, a bandage. This replaces "usually nothing" above. Ammo and weapons stay a gamble.
+- **Your companion sees to your wounds (Dec 30, 2026).** With whatever they have, cloth if there is nothing better. If neither of you has anything and you are badly hurt, they tell you to stay put and go to find something.
+- **Bad wounds stay (Dec 30, 2026).** Hurt to under half your health, it no longer comes back by itself, not even overnight. It stays until somebody patches you up: you or your companion, with medicine or with 2 cloth. A lighter wound still heals by itself. The same on every level.
+- **No engine or exhaust sound (Dec 30, 2026).** Chris took it out. Tires, water, the starter and crashes stay.
 - **Gun art (Dec 28, 2026).** Chris makes the first pistol with ChatGPT and Meshy, not from the Quaternius pack: its guns look too blocky for our style. One made-up pistol first; no other guns until Chris approves it. No paid art without his yes. Full rules: [UNINVITED_DEAD_WEAPON_ASSET_RESEARCH_HANDOFF.md](handoffs/UNINVITED_DEAD_WEAPON_ASSET_RESEARCH_HANDOFF.md).
 - **The dates and the HUD (Dec 28, 2026).** The outbreak began in 2019 and the game is set in 2037. Chris approved HUD V1 and a minimap that looks like a small model of the land. Full rules: [UNINVITED_DEAD_WORLD_HUD_ART_HANDOFF.md](handoffs/UNINVITED_DEAD_WORLD_HUD_ART_HANDOFF.md). That file still says Midwest valley; the place is Concrete, Washington.
 - **Multiplayer (Dec 28, 2026).** You will see other players, so bodies and moves must look smooth from outside too. This replaces "solo first" below.

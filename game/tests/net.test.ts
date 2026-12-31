@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
+import { TIERS } from '../src/land/render/quality';
+import { WORLD_QUALITY, worldOf } from '../src/land/world/quality';
 import { RELAY, codeOf, roomOf, toRoom, wishOf } from '../src/net/address';
 import { Bot } from '../src/net/bot';
 import { pair, relay } from '../src/net/link';
@@ -71,5 +73,13 @@ describe('over the internet', () => {
     made[0].readyState = 1; made[0].onopen!(); l.send('hello'); made[0].onmessage!({ data: 'yes' }); expect(made[0].sent).toEqual(['hello']); expect(got).toEqual(['yes']); made[0].onclose!({ code: 1006 }); expect(l.up()).toBe(false); vi.advanceTimersByTime(1100); expect(made).toHaveLength(2); made[1].onclose!({ code: 4001 }); expect(l.why()).toBe('Two are playing there already'); vi.advanceTimersByTime(8100); expect(made).toHaveLength(3);
     const c = made[2]; c.readyState = 1; c.onopen!(); expect(l.why()).toBe(''); vi.advanceTimersByTime(3100); expect(c.sent).toEqual(['ping']); c.onmessage!({ data: 'pong' }); expect(got).toEqual(['yes']); for (let i = 0; i < 10; i++) { vi.advanceTimersByTime(3000); c.onmessage!({ data: 'pong' }); } expect(made).toHaveLength(3);
     vi.advanceTimersByTime(15000); expect(made.length).toBeGreaterThan(3); expect(l.why()).toBe('No connection. Trying again'); const n = made.length; c.onclose!({ code: 1006 }); vi.advanceTimersByTime(100); expect(made).toHaveLength(n); l.leave(); vi.advanceTimersByTime(60000); expect(made).toHaveLength(n); vi.useRealTimers();
+  });
+});
+
+describe('the woods in a room', () => {
+  it('are the same whatever graphics each of you plays with, and your own when you play alone', () => {
+    const woods = (same: boolean) => TIERS.map((t) => { const { treeDensity, shrubDensity } = worldOf(t, same); return `${treeDensity} ${shrubDensity}`; });
+    expect(new Set(woods(true)).size).toBe(1); expect(new Set(woods(false)).size).toBe(3);
+    for (const t of TIERS) { expect(worldOf(t)).toBe(WORLD_QUALITY[t]); expect(worldOf(t, true).viewDistance).toBe(WORLD_QUALITY[t].viewDistance); }
   });
 });

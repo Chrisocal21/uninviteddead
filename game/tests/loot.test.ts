@@ -1,18 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { Arms } from '../src/gun/rules';
 import { USES, Use } from '../src/player/use';
-import { ITEMS, LIVES, PLACES, Pack, Pockets, SPOTS, type Kind, type Life, type Spot, type Stack } from '../src/loot/loot';
+import { WHO } from '../src/zombie/horde';
+import { ITEMS, LIVES, ON_THEM, PLACES, Pack, Pockets, SPOTS, type Kind, type Life, type Spot, type Stack } from '../src/loot/loot';
 
 const luck = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 describe('what the dead have on them', () => {
-  const p = new Pockets(luck(7)), N = 20000, usual = (all: Stack[]) => all.filter((s) => ITEMS[s.id].kind !== 'mod') /* weapon parts come on top: `gunparts.test.ts` */, found: string[] = [], kinds: Partial<Record<Kind, number>> = {}; let empty = 0, two = 0;
-  for (let i = 0; i < N; i++) { const got = usual(p.of(p.life())); if (!got.length) empty++; if (got.length > 1) two++; for (const s of got) { found.push(s.id); kinds[ITEMS[s.id].kind] = (kinds[ITEMS[s.id].kind] ?? 0) + 1; } }
-  it('is usually nothing, and hardly ever two things', () => { expect(empty / N).toBeGreaterThan(0.62); expect(empty / N).toBeLessThan(0.76); expect(two / N).toBeLessThan(0.05); });
+  const p = new Pockets(luck(7)), N = 20000, usual = (all: Stack[]) => all.filter((s) => ITEMS[s.id].kind !== 'mod') /* weapon parts come on top: `gunparts.test.ts` */, found: string[] = [], kinds: Partial<Record<Kind, number>> = {}; let bare = 0, own = 0, most = 0, many = 0;
+  for (let i = 0; i < N; i++) { const life = p.life(), got = usual(p.of(life)); if (!got.some((s) => s.id === 'cloth')) bare++; if (got.some((s) => s.id in ON_THEM[life])) own++; most = Math.max(most, got.length); if (got.length > 2) many++; for (const s of got) { found.push(s.id); kinds[ITEMS[s.id].kind] = (kinds[ITEMS[s.id].kind] ?? 0) + 1; } }
+  it('is cloth on every one of them, one useful thing that fits who they were, and now and then more', () => { expect(bare).toBe(0); expect(own).toBe(N); expect(most).toBeLessThanOrEqual(4); expect(many / N).toBeGreaterThan(0.2); expect(many / N).toBeLessThan(0.36); });
+  it('is less where there is less to find, but there is always cloth', () => { const q = Object.assign(new Pockets(luck(5)), { plenty: 0.7 }); let own_ = 0; for (let i = 0; i < 5000; i++) { const life = q.life(), got = q.of(life); expect(got.some((s) => s.id === 'cloth')).toBe(true); if (got.some((s) => s.id in ON_THEM[life])) own_++; } expect(own_ / 5000).toBeGreaterThan(0.66); expect(own_ / 5000).toBeLessThan(0.82); });
+  it('goes by how they look: the painted face came from a party, and only she could be the nurse', () => { const q = new Pockets(luck(8)); for (let i = 0; i < 300; i++) { expect(q.life(WHO.walker3)).toBe('partygoer'); expect(['nurse', 'partygoer']).not.toContain(q.life(WHO.walker)); expect(['nurse', 'partygoer']).not.toContain(q.life(WHO.walker2)); expect(Object.keys(WHO.walker4)).toContain(q.life(WHO.walker4)); } });
   it('is a weapon only rarely', () => { expect(kinds.handgun! / N).toBeLessThan(0.012); expect(kinds.melee! / N).toBeLessThan(0.035); expect(kinds.handgun).toBeGreaterThan(0); });
-  it('hardly repeats itself', () => { let same = 0; for (let i = 1; i < found.length; i++) if (found[i] === found[i - 1]) same++; expect(same / found.length).toBeLessThan(0.06); expect(new Set(found).size).toBe(Object.values(ITEMS).filter((i) => !['crop', 'meat', 'makings', 'gear', 'part', 'mod', 'gun'].includes(i.kind)).length); });
+  it('hardly repeats itself', () => { let same = 0; const all = found.filter((i) => i !== 'cloth'); for (let i = 1; i < all.length; i++) if (all[i] === all[i - 1]) same++; expect(same / all.length).toBeLessThan(0.06); expect(new Set(found).size).toBe(Object.values(ITEMS).filter((i) => !['crop', 'meat', 'makings', 'gear', 'part', 'mod', 'gun'].includes(i.kind)).length); });
   it('depends on who they were', () => {
     const share = (l: Life, k: Kind) => { const q = new Pockets(luck(3)); let n = 0; for (let i = 0; i < 6000; i++) n += q.of(l).filter((s) => ITEMS[s.id].kind === k).length; return n; };
-    expect(share('nurse', 'medic')).toBeGreaterThan(3 * share('neighbor', 'medic')); expect(share('hunter', 'ammo')).toBeGreaterThan(2 * share('worker', 'ammo')); expect(Object.keys(LIVES)).toHaveLength(5);
+    expect(share('nurse', 'medic')).toBeGreaterThan(3 * share('neighbor', 'medic')); expect(share('hunter', 'ammo')).toBeGreaterThan(2 * share('worker', 'ammo')); expect(Object.keys(LIVES)).toHaveLength(6);
   });
 });
 describe('the pack', () => {

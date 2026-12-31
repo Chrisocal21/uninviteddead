@@ -107,6 +107,8 @@ Chris: "be on the same map together, wander around together", and test it with a
 - **Not shared yet:** the dead, loot, doors, trucks, building. Somebody at the wheel is not seen until they get out. The game says so when you meet.
 - **Who you are (Chris, 6:11 PM: "no one's picking Nora every time"):** you pick Nora or Wes on the Multiplayer page (`&as=her` or `&as=him`). If both pick the same one, whoever came first keeps it, and the other is told so. Whoever opens a plain link gets whoever is free.
 - **For friends who need it simple:** in a room, the menu has "Copy the link for your friend". Whoever opens that link has nothing to type.
+- **The first real game (Chris and a friend, Dec 30, 2026, evening):** two people played over the live site. In Chris's words it was "almost two games in one": each had their own zombies, boards on windows showed only for whoever put them up, and some things were missing for one of them.
+- **The same woods for everybody in a room.** Low draws half the trees and Medium 70%, so one of you could walk through a tree the other one saw. In a room everybody has the same ones now, whatever their graphics (`SAME_WOODS` in `land/world/quality.ts`). Buildings, rooms, furniture and cars were the same already. Grass and flowers still go by your graphics. What one of you takes, opens or takes apart is still only gone for them.
 - **Nothing is saved in a room,** and your own playthrough is not touched. No sleeping, and no driving to the other town.
 - All three go through the same messages (`game/src/net/`), so what works with the pretend player works over the relay. Everything that comes in is checked first (`msg.ts`).
 
