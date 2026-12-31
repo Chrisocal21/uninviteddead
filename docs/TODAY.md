@@ -24,6 +24,8 @@ And why: "I want it to feel like a place that people lived, people fled, and ove
 
 Each one is small, seen from the street, and finished before the next one starts. **Before and after from the same spot** for each, a tick here, and merge after every two or three. About 20 minutes each; what takes longer goes down to the big pieces. The first six are the 18 years, the other four are the people.
 
+**The bar (Chris, 12:13 PM, on the first picture): clean and eighteen years "kind of look the same". You have to see the difference in one second, from across the street.** So the green comes first, and more of it: vines up the walls and over the roof edge, thick moss on roofs, steps and curbs, and green growing in the streets. It rained and snowed on all of it for eighteen winters, and nobody moved a thing. The rest of what he said is in [NIGHT_IDEAS.md](NIGHT_IDEAS.md), "Eighteen years on it".
+
 | Done | Quick win | Branch |
 |---|---|---|
 | [ ] | **1. Green takes over:** lawns knee high, grass and small bushes in the cracks of the road, on the sidewalks and along every wall | `wip/world-1` |
@@ -75,11 +77,15 @@ First these, in this order, then something new. The chat works on them, two at a
 |---|---|---|---|
 | 1 | What keeps you from sleeping, and what wakes you | `wip/sleep` | Being finished now. Worked in the test, alone and with two |
 | 2 | The fire station, its engine and the ambulance | `wip/fire-hall` | Being finished now. The hall stands, not seen in the game yet |
-| 3 | Pick up what you put down, or take it apart | `wip/movable` | Half written |
-| 4 | The old bridge as the white arch | `wip/arch-bridge` | Half written |
-| 5 | Fridges after 18 years | | Not started |
-| 6 | The truck on the lift: generator, noise, the dead come, out through the big door | `wip/truck-find` | The lift is half built, and older than everything else |
-| 7 | The dead fall like people | `wip/human-falls` | Half written. Chris stopped it on Dec 30, so it needs his word first |
+| 3 | **He listens until you close his menu** (small, number 6). **Shelves show what you can take** (number 1; Chris, 12:24 PM, while somebody plays it for the first time) | | Next. It comes first because it stops a new player: [PLAYTEST.md](PLAYTEST.md) |
+| 4 | **Drop anything, anywhere** ([PLAYTEST.md](PLAYTEST.md), number 2), and pick up what you put down, or take it apart | `wip/movable` | Half written |
+| 5 | **Ten slots you fill yourself, and a pack page with the person in it. Then clothes you can wear** ([PLAYTEST.md](PLAYTEST.md), numbers 3, 4 and 5) | | Not started. The three belong together |
+| 6 | The dead fall like people | `wip/human-falls` | Half written. Chris, Dec 31, 11:53 AM: finish it ("Yes, 100%") |
+| 7 | **You see yourself climb through a window** ([PLAYTEST.md](PLAYTEST.md), number 7) | | Not started |
+| 8 | The old bridge as the white arch | `wip/arch-bridge` | Half written |
+| 9 | Fridges after 18 years | | Not started |
+| 10 | The truck on the lift: generator, noise, the dead come, out through the big door | `wip/truck-find` | The lift is half built, and older than everything else |
+| 11 | **The bear, more real** (Chris, 12:12 PM: "looks okay, it needs to have more realistic vibes") | | Not started. Ideas: fur that stands off the body instead of a smooth skin, the dark coat of the black bears that live there, eyes that shine back in the flashlight, breath in the cold, and weight in every step |
 
 **On hold on purpose:** the rules for the trader with the barge (`wip/lane-2`, March 2027), and the rules for solar panels and water (`wip/power`, 2028).
 

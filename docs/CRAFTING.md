@@ -33,7 +33,7 @@ These shops stand in town already. The models are in the game's files unless it 
 | Auto shop | Welding table | Heavy parts for the truck, a steel edge for tools | February |
 | Bakery | The big oven (needs a model) | Bread that keeps, pies: food that carries you through a long day | February |
 | Clinic | Medicine cabinet and counter | A real first aid kit out of what you found | February |
-| Thrift store or laundry | Sewing machine (needs a model) | A bigger pack, and later a warm coat | With the cold, in the fall |
+| Thrift store or laundry | Sewing machine (needs a model) | More pockets on the pack you have ([PLAYTEST.md](PLAYTEST.md), number 8), and later a warm coat | With the cold, in the fall |
 | The school (still has to be built, see [TODAY.md](TODAY.md)) | Darkroom | Prints from a film you found | July |
 
 **Other towns have their own,** and not the same ones again: that is one more reason to drive there ([NIGHT_IDEAS.md](NIGHT_IDEAS.md), "Some things only live in certain places"). The best bow out of yew wood would be made at Rockport, where the wood is.
