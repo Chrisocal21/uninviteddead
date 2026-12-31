@@ -2593,7 +2593,7 @@ async function main() {
     if (!playing()) { // the key that opened your pack or the map shuts it, on any other tab it goes there, and Esc is always the way back to the game
       const a = actionOf(settings.binds, e.code), to = a === 'pack' ? 'gear' : a === 'map' || a === 'craft' ? a : a === 'call' ? 'mate' : null, own = (to !== null && menu.at === to) || ((a === 'pack' || a === 'search') && atOpened()), esc = e.code === 'Escape' && performance.now() - mouseOut > 350;
       if (!menu.started || e.repeat || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return;
-      if (own || esc) { e.preventDefault(); enter(); } else if (to) { e.preventDefault(); menu.turn(to); } else if (a === 'drop' && menu.at === 'gear') { e.preventDefault(); gearPage.letGo(true); }
+      if (own || esc) { e.preventDefault(); enter(); } else if (to) { e.preventDefault(); menu.turn(to); } else if (a === 'drop' && menu.at === 'gear') { e.preventDefault(); gearPage.letGo(true, e.timeStamp); }
       return;
     }
     if (e.code === 'Escape') { e.preventDefault(); if (!e.repeat && performance.now() - mouseOut > 350 && !escOut()) toMenu(); return; } // in a window the browser takes it, and the mouse with it: `pointerlockchange`
@@ -2603,7 +2603,7 @@ async function main() {
     keys.add(e.code);
     if (!e.repeat) press(e.code);
   });
-  window.addEventListener('keyup', (e) => { keys.delete(e.code); if (settings.binds.drop.includes(e.code)) gearPage.letGo(false); });
+  window.addEventListener('keyup', (e) => { keys.delete(e.code); if (settings.binds.drop.includes(e.code)) gearPage.letGo(false, e.timeStamp); });
   window.addEventListener('blur', () => { release(); if (phone.out || mateMenu.on || grabbing) { phone.hide(); mateMenu.hide(); grabbing = 0; shift(); } if (padIn && !locked()) pause(); });
   document.addEventListener('mousedown', (e) => {
     if (phone.lens) { e.preventDefault(); byHand(false); if (!locked()) grab(); else press(`Mouse${e.button}`); return; }

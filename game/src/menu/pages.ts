@@ -131,14 +131,14 @@ export function createGearPage(root: HTMLElement, thumbs: Thumbs, look: () => Ge
     cells(bags, thumbs, stacks, places, tell, (i) => { const no = use(stacks[i]); if (no) more.textContent = no; }, (i) => show(noDrop() ?? drop(stacks[i], 1))); says = more; tell(null);
     more.setAttribute('role', 'status');
   });
-  const many = () => (letting ? counted((performance.now() - letting.from) / 1000, letting.s.n) : 0);
+  const many = (now = performance.now()) => (letting ? counted((now - letting.from) / 1000, letting.s.n) : 0);
   const line = () => { if (!letting || !says) return; const { s } = letting, n = many(), name = ITEMS[s.id].name.toLowerCase(); says.textContent = s.n > 1 ? `Drop ${n} of ${s.n}: ${name}${n < s.n ? '. Hold for more' : ''}` : `Drop: ${name}`; const count = counts.get(s); if (count) count.textContent = `${n} of ${s.n}`; tick = requestAnimationFrame(line); };
   return {
     show: () => { letting = null; at = null; cancelAnimationFrame(tick); show(); },
-    /** The key to drop something goes down, and comes up again: then so many of what you point at lie on the ground. */
-    letGo(down: boolean) {
-      if (down) { if (letting || !at || !says) return; const { stacks, noDrop } = look(), no = noDrop(); if (!stacks.includes(at)) return; if (no) { says.textContent = no; return; } letting = { s: at, from: performance.now() }; line(); return; }
-      if (!letting) return; const { s } = letting, n = many(); letting = null; cancelAnimationFrame(tick); show(look().drop(s, n));
+    /** The key to drop something goes down, and comes up again: then so many of what you point at lie on the ground. `when`: the time the key itself says, so a picture that takes long never turns a tap into a long hold. */
+    letGo(down: boolean, when = performance.now()) {
+      if (down) { if (letting || !at || !says) return; const { stacks, noDrop } = look(), no = noDrop(); if (!stacks.includes(at)) return; if (no) { says.textContent = no; return; } letting = { s: at, from: when }; line(); return; }
+      if (!letting) return; const { s } = letting, n = many(when); letting = null; cancelAnimationFrame(tick); show(look().drop(s, n));
     },
   };
 }
