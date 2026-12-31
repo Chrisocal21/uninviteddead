@@ -3,7 +3,7 @@ import type { RiverSample } from './generate/carve';
 import type { HeightGrid } from './generate/shape';
 import type { WaterMaps } from './generate/carve';
 import { layOver } from './over';
-import { WORLD_SIZE, type Over } from './types';
+import { SAMPLE, gridOf, type Over } from './types';
 
 /** Samples across the far hills, and how far out they reach (m). */
 const FAR_GRID = 813;
@@ -37,14 +37,14 @@ export async function loadFar(base: string): Promise<FarHills> {
   return { grid: FAR_GRID, h: unpack(await unzip(`${base}far.dat`), FAR_GRID, 0.1, 0) };
 }
 
-/** Everything the generator needs to know about the real square. */
-export async function loadReal(base: string, course: [number, number, number][], over?: Over): Promise<RealLand> {
-  const grid = 2049, m = 1025, cells = m * m;
+/** Everything the generator needs to know about the real square, so many metres across. */
+export async function loadReal(base: string, course: [number, number, number][], size: number, over?: Over): Promise<RealLand> {
+  const grid = gridOf(size), wide = (grid - 1) * SAMPLE, m = (grid - 1) / 2 + 1, cells = m * m;
   const [land, level, wet, wood] = await Promise.all(['land', 'level', 'water', 'woods'].map((f) => unzip(`${base}${f}.dat`)));
-  const h = unpack(land, grid, 0.02, -100); if (over) layOver(h, grid, WORLD_SIZE, over, unpackRows(await unzip(over.url), over.across, over.down, 0.02, 0));
+  const h = unpack(land, grid, 0.02, -100); if (over) layOver(h, grid, wide, over, unpackRows(await unzip(over.url), over.across, over.down, 0.02, 0));
   const stand = unpack(level, m, 0.02, -100);
   const kind = new Uint8Array(wet, 0, cells).slice(), way = new Int8Array(wet, cells, cells * 2), flow = new Float32Array(cells * 2);
-  const cell = WORLD_SIZE / (m - 1), half = WORLD_SIZE / 2;
+  const cell = wide / (m - 1), half = wide / 2;
   for (let c = 0; c < cells; c++) {
     if (kind[c] !== 2) continue;
     // how fast: from how far the water drops over 20 m downstream
@@ -60,5 +60,5 @@ export async function loadReal(base: string, course: [number, number, number][],
   });
   const level2 = stand.map((v, c) => (kind[c] ? v : NaN));
   const w = new Uint8Array(wood);
-  return { g: { grid, size: WORLD_SIZE, cell: WORLD_SIZE / (grid - 1), h }, water: { mapGrid: m, level: level2, flow, kind }, river, woods: w.slice(0, cells), firs: w.slice(cells, cells * 2) };
+  return { g: { grid, size: wide, cell: wide / (grid - 1), h }, water: { mapGrid: m, level: level2, flow, kind }, river, woods: w.slice(0, cells), firs: w.slice(cells, cells * 2) };
 }

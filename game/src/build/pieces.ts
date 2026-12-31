@@ -1,5 +1,6 @@
 /** The building kit: what the pieces are, where they fit, and what holds them up. The same pieces make your base and the town's houses. Pure rules, no drawing. The 3 m grid and snapping to edges come from Chris's Least Concern (`building/placement.ts`). */
 import type { Pt } from '../land/valley/types';
+import { FURTHEST } from '../world/places';
 import { BEAMS, COVERS, FLOORS, LININGS, PAINTS, WALLS, type Sort } from './skins';
 import type { Cost } from './stuff';
 
@@ -247,11 +248,12 @@ export function wear(town: Piece[], v: unknown) {
 export const keyOf = (p: Piece) => `kit:${onEdge(p.kind) ? 'e' : isDeck(p.kind) ? 'd' : isRoof(p.kind) ? 'r' : p.kind === 'post' ? 'p' : 's'}:${[p.x, p.y, p.z].map((v) => round(v, 1000).toFixed(1)).join()}`;
 /** As it is saved: a short row of numbers. */
 export const pack = (all: Piece[]): number[][] => all.filter((p) => !p.town).map((p) => [KINDS.indexOf(p.kind), round(p.x, 1000), round(p.y, 1000), round(p.z, 1000), round(p.yaw, 1e6), round(p.w, 1000), round(p.d, 1000), p.mat, p.paint, round(p.up, 1000), p.open ? 1 : 0, Math.round(p.hurt ?? 0), p.gone ? 1 : 0, ...(p.lining ? [p.lining] : [])]);
-export function unpack(v: unknown): Piece[] {
+/** `half`: from the middle of its place to the edge (m). */
+export function unpack(v: unknown, half = FURTHEST): Piece[] {
   return (Array.isArray(v) ? v : []).flatMap((r) => {
     if (!Array.isArray(r) || r.length < 11 || r.some((n) => typeof n !== 'number' || !Number.isFinite(n))) return [];
     const [k, x, y, z, yaw, w, d, mat, paint, up, open, hurt = 0, gone = 0, lining = 0] = r as number[], kind = KINDS[k];
-    if (!kind || Math.abs(x) > 800 || Math.abs(z) > 800 || w < 0.5 || w > 6 || d < 0.1 || d > 6) return [];
+    if (!kind || Math.abs(x) > half || Math.abs(z) > half || w < 0.5 || w > 6 || d < 0.1 || d > 6) return [];
     return [{ kind, x, y, z, yaw, w, d, mat: skinsOf(kind)[mat] ? mat : 0, paint: PAINTS[paint] ? paint : 0, up, open: open === 1, ...(hurt > 0 ? { hurt } : {}), ...(gone === 1 ? { gone: true } : {}), ...(lining && LININGS[lining] ? { lining } : {}) }];
   });
 }

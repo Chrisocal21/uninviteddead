@@ -1,5 +1,6 @@
 /** Cutting down a tree with the hatchet. Pure rules, no drawing (`fellingView.ts` draws it). */
 import type { Pt } from '../land/valley/types';
+import { FURTHEST } from '../world/places';
 
 /** How many times you hit one this thick (m) before it goes, how much wood is in it, and how often you hit its stump to be rid of that. */
 export const chops = (r: number, axe: 'hatchet' | 'fireaxe' = 'hatchet') => Math.round(Math.min(20, Math.max(5, 4 + r * 20)) * (axe === 'fireaxe' ? 0.65 : 1));
@@ -18,8 +19,9 @@ export const under = (at: Pt, dir: Pt, high: number, p: Pt, wide = 1.1, from = 0
 export type Trunk = Pt & { way: number; logs: number; branches: number; /** Cut before it was full grown: how big it was, against that. */ size?: number };
 /** How many lie about at once. More, and the oldest is gone. */
 export const LYING = 12;
-export function trunksOf(v: unknown): Trunk[] {
-  return (Array.isArray(v) ? v : []).flatMap((t) => { const k = (t && typeof t === 'object' ? t : {}) as Record<string, unknown>, n = (a: string, lo: number, hi: number) => (typeof k[a] === 'number' && Number.isFinite(k[a]) ? Math.min(hi, Math.max(lo, k[a] as number)) : null), x = n('x', -800, 800), z = n('z', -800, 800), way = n('way', -7, 7), logs = n('logs', 0, 10), branches = n('branches', 0, 4), size = n('size', YOUNG, 1); return x === null || z === null || way === null || !(logs || branches) ? [] : [{ x, z, way, logs: Math.floor(logs ?? 0), branches: Math.floor(branches ?? 0), ...(size !== null && size < 1 ? { size } : {}) }]; }).slice(-LYING);
+/** Out of a save. `half`: from the middle of its place to the edge (m). */
+export function trunksOf(v: unknown, half = FURTHEST): Trunk[] {
+  return (Array.isArray(v) ? v : []).flatMap((t) => { const k = (t && typeof t === 'object' ? t : {}) as Record<string, unknown>, n = (a: string, lo: number, hi: number) => (typeof k[a] === 'number' && Number.isFinite(k[a]) ? Math.min(hi, Math.max(lo, k[a] as number)) : null), x = n('x', -half, half), z = n('z', -half, half), way = n('way', -7, 7), logs = n('logs', 0, 10), branches = n('branches', 0, 4), size = n('size', YOUNG, 1); return x === null || z === null || way === null || !(logs || branches) ? [] : [{ x, z, way, logs: Math.floor(logs ?? 0), branches: Math.floor(branches ?? 0), ...(size !== null && size < 1 ? { size } : {}) }]; }).slice(-LYING);
 }
 /** A tree grows back from its stump, once what lay there is cut up: hours until it is as big as it was, and how many of them nothing shows yet. Dig the stump out, and nothing grows there again. */
 export const REGROWS = 96, SHOWS = 24;

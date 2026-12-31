@@ -13,6 +13,7 @@ import type { Bag } from '../life/level';
 import { generatorOf, type Generator } from '../life/power';
 import { things, thingsOf } from '../net/msg';
 import type { Laid } from '../save/save';
+import { FURTHEST } from './places';
 import { equal, type Row } from './shared';
 export type { Row };
 
@@ -57,7 +58,7 @@ export function* rowsOf(s: Standing): IterableIterator<[string, Row]> { yield* p
 export type Found = { is: 'piece'; p: Piece } | { is: 'town'; v: number[] } | { is: 'thing'; t: Placed } | { is: 'box'; b: Box } | { is: 'roll'; r: Roll } | { is: 'fire'; f: Fire } | { is: 'bed'; i: number; crop: CropId | null; wet: number; grown: number; fed: boolean } | { is: 'gen'; g: Generator } | { is: 'game'; l: Laid } | { is: 'bag'; b: Bag } | { is: 'bait'; b: Bait } | { is: 'dish'; d: Dish } | { is: 'camp'; i: number; until: number } | { is: 'plan'; p: Piece };
 /** What a row that came in stands for, or null if it makes no sense. */
 export function found(key: string, row: Row): Found | null {
-  if (!row) return null; const [kind, id] = key.split(':'), numbers = (n: number) => row.length >= n && row.slice(0, n).every((v) => typeof v === 'number' && Number.isFinite(v)), [x, y, z, yaw] = row as number[], here = () => numbers(4) && Math.abs(x) <= 800 && Math.abs(z) <= 800 && Math.abs(y) <= 2000, stacks = (v: unknown) => (Array.isArray(v) ? thingsOf(v) : []);
+  if (!row) return null; const [kind, id] = key.split(':'), numbers = (n: number) => row.length >= n && row.slice(0, n).every((v) => typeof v === 'number' && Number.isFinite(v)), [x, y, z, yaw] = row as number[], here = () => numbers(4) && Math.abs(x) <= FURTHEST && Math.abs(z) <= FURTHEST && Math.abs(y) <= 2000, stacks = (v: unknown) => (Array.isArray(v) ? thingsOf(v) : []);
   switch (kind) {
     case 'kit': { const p = unpack([row])[0]; return p && keyOf(p) === key ? { is: 'piece', p } : null; }
     case 'town': return row.length === 3 && numbers(3) ? { is: 'town', v: row as number[] } : null;

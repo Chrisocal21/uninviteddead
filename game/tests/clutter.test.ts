@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { sdPolygon } from '../src/land/valley/geom';
 import type { Road } from '../src/land/valley/types';
-import { MODELS } from '../src/world/cars/models';
+import { MODELS, type ModelName } from '../src/world/cars/models';
 import { CARS, carSpots, isCar, solidOf } from '../src/world/clutter';
 import { climbs } from '../src/world/climbs';
 import { cast, type Solid } from '../src/gun/cast';
@@ -35,7 +35,7 @@ describe('what is left in the streets', () => {
   it('never puts two things on one spot', () => { expect(new Set(items.map((i) => `${i.x},${i.z}`)).size).toBe(items.length); });
   it('can be climbed: the hood first, then the roof', () => {
     const car = items.find((i) => i.kind === 'sedan')!, parts = solidOf(car, () => 0), up = climbs(parts), x = Math.cos(car.yaw), z = -Math.sin(car.yaw);
-    expect(up.topAt(car.x + x * 1.8, car.z + z * 1.8, 2)).toBeCloseTo(MODELS[car.look!.model].belt); expect(up.topAt(car.x - x * 0.4, car.z - z * 0.4, 2)).toBeCloseTo(car.high); expect(up.push(car.x, car.z, 0.3, 0)).not.toBeNull(); expect(up.push(car.x, car.z, 0.3, car.high)).toBeNull();
+    expect(up.topAt(car.x + x * 1.8, car.z + z * 1.8, 2)).toBeCloseTo(MODELS[car.look!.model as ModelName].belt); expect(up.topAt(car.x - x * 0.4, car.z - z * 0.4, 2)).toBeCloseTo(car.high); expect(up.push(car.x, car.z, 0.3, 0)).not.toBeNull(); expect(up.push(car.x, car.z, 0.3, car.high)).toBeNull();
   });
   it('stops a bullet, near or far, and lets one by that misses', () => {
     const solids: Solid[] = items.flatMap((i) => solidOf(i, () => 0)), car = items.find((i) => i.kind === 'sedan')!, w = { solids: solids.filter((s) => Math.hypot(s.points[0].x - car.x, s.points[0].z - car.z) < 4), heightAt: () => -50, trunksNear: () => [] };

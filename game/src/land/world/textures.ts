@@ -3,7 +3,7 @@ import {
   type Node, type Texture, type TextureNode,
 } from 'three/webgpu';
 import { clamp, floor, int, ivec2, min, mix, texture, vec2 } from 'three/tsl';
-import type { Layout, Road, ValleyData } from '../valley/types';
+import { SAMPLE, type Layout, type Road, type ValleyData } from '../valley/types';
 import { sdPolygon, toSegment2 } from '../valley/geom';
 import { RIVER_FAST, RIVER_SLOW } from '../valley/generate/carve';
 import { walkOutline, walkSections } from '../valley/walkway';
@@ -75,7 +75,8 @@ function layered(data: Uint8Array, n: number): DataArrayTexture {
   return t;
 }
 
-const ROAD_GRID = 2048;
+/** So many texels to a side for the pictures of streets and paths: one every 0.78 m. */
+const roadGrid = (size: number) => Math.round(size / SAMPLE);
 /** The layer of `roads` that holds which way they run. */
 export const WAY = 1;
 /** Metres along a road after which the picture of its wear starts again. */
@@ -83,7 +84,7 @@ export const WEAR = 25.6;
 /** How far every point near a road is from its edge: smooth between texels, so a road's edge stays crisp up close. And which way the road runs there. */
 function roadTexture(layout: Layout): DataArrayTexture | null {
   if (!layout.roads?.length) return null;
-  const n = ROAD_GRID, both = new Uint8Array(n * n * 8).fill(255), px = both.subarray(0, n * n * 4), half = layout.size / 2, cell = layout.size / n;
+  const n = roadGrid(layout.size), both = new Uint8Array(n * n * 8).fill(255), px = both.subarray(0, n * n * 4), half = layout.size / 2, cell = layout.size / n;
   const draw = (pts: { x: number; z: number }[], pad: number, ch: number, d: (x: number, z: number) => number) => {
     const at = (v: number) => Math.min(n - 1, Math.max(0, Math.round((v + half) / cell - 0.5)));
     const xs = pts.map((p) => p.x), zs = pts.map((p) => p.z), x1 = at(Math.max(...xs) + pad), z1 = at(Math.max(...zs) + pad);
@@ -114,7 +115,7 @@ const STEPS = { out: 1.9, half: 1.05 };
 /** How far every point near a sidewalk or path is from its edge, and from the walls. */
 function walkTexture(layout: Layout): DataTexture | null {
   if (!layout.walks?.length) return null;
-  const n = ROAD_GRID, px = new Uint8Array(n * n * 2).fill(255), half = layout.size / 2, cell = layout.size / n, at = (v: number) => Math.min(n - 1, Math.max(0, Math.round((v + half) / cell - 0.5)));
+  const n = roadGrid(layout.size), px = new Uint8Array(n * n * 2).fill(255), half = layout.size / 2, cell = layout.size / n, at = (v: number) => Math.min(n - 1, Math.max(0, Math.round((v + half) / cell - 0.5)));
   const draw = (pts: { x: number; z: number }[], pad: number, d: (x: number, z: number) => number, ch = 0) => {
     const xs = pts.map((p) => p.x), zs = pts.map((p) => p.z), x1 = at(Math.max(...xs) + pad), z1 = at(Math.max(...zs) + pad);
     for (let iz = at(Math.min(...zs) - pad); iz <= z1; iz++) for (let ix = at(Math.min(...xs) - pad); ix <= x1; ix++) {
@@ -160,7 +161,7 @@ function paint(layout: Layout, px: Uint8Array) {
 
 /** Every spot within `reach` of the road: which, how far, on which side, how far along, and the way the road runs there. */
 function spotsAlong(layout: Layout, r: Pick<Road, 'points'>, reach: number, f: (c: number, d: number, side: number, along: number, ux: number, uz: number) => void) {
-  const n = ROAD_GRID, half = layout.size / 2, cell = layout.size / n, at = (v: number) => Math.min(n - 1, Math.max(0, Math.round((v + half) / cell - 0.5)));
+  const n = roadGrid(layout.size), half = layout.size / 2, cell = layout.size / n, at = (v: number) => Math.min(n - 1, Math.max(0, Math.round((v + half) / cell - 0.5)));
   for (let i = 1, from = 0; i < r.points.length; i++) {
     const a = r.points[i - 1], b = r.points[i], L = Math.hypot(b.x - a.x, b.z - a.z), x1 = at(Math.max(a.x, b.x) + reach), z1 = at(Math.max(a.z, b.z) + reach);
     if (L < 1e-3) continue;
@@ -176,7 +177,7 @@ function spotsAlong(layout: Layout, r: Pick<Road, 'points'>, reach: number, f: (
 /** Which road a spot belongs to (where two meet, the greater one's paving goes through), how far along it, and its direction. Its middle goes into the alpha of `px`. */
 function ways(layout: Layout, px: Uint8Array, out: Uint8Array) {
   out.fill(128);
-  const best = new Float32Array(ROAD_GRID * ROAD_GRID).fill(Infinity), byte = (v: number) => Math.round(127.5 + 127.5 * Math.min(1, Math.max(-1, v)));
+  const best = new Float32Array(roadGrid(layout.size) ** 2).fill(Infinity), byte = (v: number) => Math.round(127.5 + 127.5 * Math.min(1, Math.max(-1, v)));
   layout.roads!.forEach((r, k) => {
     const rank = r.paint === 2 ? 3 : r.paint ? 1.5 : r.kind === 'paved' ? 0.5 : 0;
     spotsAlong(layout, r, r.half + 2.5, (c, d, side, along, ux, uz) => {

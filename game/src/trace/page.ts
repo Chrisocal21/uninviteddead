@@ -1,12 +1,12 @@
 /** The tracing page: the survey's outlines over the aerial photo, to put right by hand. Only served while working on the game (`vite.config.ts`). The rules are in `world/traced.ts`. */
 import { pointInPolygon } from '../land/valley/geom';
 import { unpack, unzip } from '../land/valley/real';
-import type { Pt, Road } from '../land/valley/types';
+import { SAMPLE, gridOf, type Pt, type Road } from '../land/valley/types';
 import { OPEN_AT as CONCRETE_OPEN } from '../world/open';
 import concrete from '../world/places.json';
 import rockport from '../world/rockport.json';
 import { OPEN_AT as ROCKPORT_OPEN } from '../world/rockport';
-import { placeOf } from '../world/places';
+import { TOWNS, placeOf } from '../world/places';
 import { TOWN_LOTS } from '../world/frontage';
 import { plotOf, sidesOf, wound } from '../world/plots';
 import { KINDS, NEW, readTraced, squared, wrong, type Kind, type Roof, type Traced, type TracedFile } from '../world/traced';
@@ -23,8 +23,8 @@ const LOCKED = new Set(OPEN_AT.map((o) => FIRST.findIndex((b) => pointInPolygon(
 const outlines = FIRST.map((b) => b.p), GUESS = FIRST.map((b, i) => plotOf({ ...b, points: b.p }, i, ROADS, outlines.filter((_, k) => k !== i)).front);
 const fresh = (id: number): One => ({ id, p: FIRST[id]?.p.map((q) => ({ ...q })) ?? [], kind: FIRST[id]?.kind ?? 'house', front: null, doors: [], inside: false, landmark: '', ok: false, gone: false });
 
-let heights: Float32Array | null = null;
-const ground = (q: Pt) => { const i = (v: number) => Math.min(2048, Math.max(0, Math.round((v + 800) / (1600 / 2048)))); return heights![i(q.z) * 2049 + i(q.x)]; };
+let heights: Float32Array | null = null; const GRID = gridOf(TOWNS[town].size);
+const ground = (q: Pt) => { const i = (v: number) => Math.min(GRID - 1, Math.max(0, Math.round(v / SAMPLE + (GRID - 1) / 2))); return heights![i(q.z) * GRID + i(q.x)]; };
 const mid = (p: Pt[], i: number): [number, number] => { const a = p[i], b = p[(i + 1) % p.length]; return [r1((a.x + b.x) / 2), r1((a.z + b.z) / 2)]; };
 const wallAt = (p: Pt[], [x, z]: [number, number]) => p.reduce((best, _, i) => { const [a, b] = mid(p, i), [c, d] = mid(p, best); return Math.hypot(a - x, b - z) < Math.hypot(c - x, d - z) ? i : best; }, 0);
 
@@ -176,7 +176,7 @@ const start = async () => {
   };
   unpackAll({ v: 1, buildings: [] }); panel();
   const [f, land] = await Promise.all([fetch(FILE).then((r) => r.json()), unzip(north ? '/assets/map/rockport/land.dat' : '/assets/map/land.dat')]);
-  heights = unpack(land, 2049, 0.02, -100); const file = readTraced(f); if (!file) return say('traced.json does not make sense. Nothing was changed.', 'bad');
+  heights = unpack(land, GRID, 0.02, -100); const file = readTraced(f); if (!file) return say('traced.json does not make sense. Nothing was changed.', 'bad');
   unpackAll(file); saved = text(); let draft: TracedFile | null = null; try { draft = readTraced(JSON.parse(localStorage.getItem(DRAFT) ?? 'null')); } catch { /* no draft */ }
   if (draft) { unpackAll(draft); if (text() !== saved) say('Your unsaved changes from last time are here.'); }
   panel(); Object.assign(window, { trace: { all: () => all, pick: () => pick, at: () => at, X, Y, text, goTo: (i: number) => goTo(all.get(i)!) } });

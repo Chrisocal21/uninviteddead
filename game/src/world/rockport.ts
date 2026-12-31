@@ -5,6 +5,8 @@ import { town, type Years } from './age';
 import { clutterOf } from './clutter';
 import { overgrownOf, sprungUp } from './overgrown';
 import { bramblesOf } from './brambles';
+import { branchesOf } from './fallen';
+import { TOWNS } from './places';
 import type { PlanName } from './plans';
 import { paving, plotOf } from './plots';
 import { REAL, backOf, bridgeEnds, bridgesOf, plotAt, pts, roadsOf, under, type Area } from './square';
@@ -42,7 +44,7 @@ export const AREA: Area = {
   kit: [],
   plots, bridges, open, clutter, trades, years,
   layout: {
-    ...REAL, ...(town.age > 0 ? { overgrown: overgrownOf(plots, years), planted: [...sprungUp(plots, roads, walks, clutter.items, years, backs), ...bramblesOf(plots, roads, walks, clutter.items, years, backs, new Set(open.map((o) => o.plot)))] } : {}), real: { base: '/assets/map/rockport/', version: 1, river: data.river as [number, number, number][] }, seed: 40177,
+    ...REAL, size: TOWNS.rockport.size, ...(town.age > 0 ? { overgrown: overgrownOf(plots, years), planted: [...sprungUp(plots, roads, walks, clutter.items, years, backs), ...bramblesOf(plots, roads, walks, clutter.items, years, backs, new Set(open.map((o) => o.plot))), ...branchesOf(plots, roads, walks, clutter.items, years, backs)], washed: [{ a: { x: 117.9, z: 66.8 }, b: { x: 123.4, z: 76.4 }, from: 1.3, to: 3.4 }] } : {}), real: { base: '/assets/map/rockport/', version: 1, river: data.river as [number, number, number][] }, seed: 40177,
     roads, walks, lots, bridgeEnds: bridges.flatMap(bridgeEnds), pads: plots.map((q) => ({ points: q.p, floor: q.floor })), clear: [...outlines, ...bridges.map(under), ...lots], viewpoints: VIEWS,
   },
 };

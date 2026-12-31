@@ -6,6 +6,7 @@ import { buildTree } from './forms/tree';
 import { buildShrub } from './forms/shrub';
 import { buildFern } from './forms/fern';
 import { buildBramble } from './forms/bramble';
+import { buildBranch } from './forms/branch';
 import { buildRock } from './forms/rock';
 import { buildLog, buildStump } from './forms/log';
 
@@ -21,7 +22,7 @@ export type PlantModelSet = PlantModel[];
 
 /** Triangle budget per form: [LOD0, LOD1]. */
 export const TRI_BUDGET: Record<PlantSpec['form'], [number, number]> =
-  { tree: [12000, 2500], shrub: [3000, 600], fern: [2000, 400], bramble: [2000, 500], rock: [2000, 300], log: [1500, 300], stump: [800, 200] };
+  { tree: [12000, 2500], shrub: [3000, 600], fern: [2000, 400], bramble: [2000, 500], branch: [900, 300], rock: [2000, 300], log: [1500, 300], stump: [800, 200] };
 
 /** Scales positions about the origin so LOD0's top sits exactly at `h`. */
 function fitHeight(lods: [PlantMesh, PlantMesh], h: number) {
@@ -53,6 +54,7 @@ export function buildPlant(kind: PlantKind, variant: number, seed: number): Plan
     }
     case 'fern': lods = buildFern(s, rng, live(s.length), young); break;
     case 'bramble': lods = buildBramble(s, rng, young ? 'wall' : variant < 4 ? 'mound' : 'bush'); break;
+    case 'branch': lods = buildBranch(s, rng, prop(s.length)); break;
     case 'rock': lods = buildRock(s, rng, prop(s.size)); break;
     case 'log': lods = buildLog(s, rng, prop(s.length), prop(s.radius)); break;
     case 'stump': {

@@ -174,6 +174,7 @@ const BARK: Record<PlantKind, { set: BarkName; gain: [number, number, number]; g
   stump: { set: 'pine', gain: [0.6, 0.52, 0.45], grey: 0.35 },
   snag: { set: 'pine', gain: [0.95, 0.88, 0.78], grey: 0.6 },
   bramble: { set: 'spruce', gain: [0.6, 0.5, 0.4], grey: 0.3 },
+  branch: { set: 'spruce', gain: [1.25, 1.16, 1.02], grey: 0.6 },
 };
 /** Leaf colour gain per card (the painted cards are already coloured; this settles them into the valley's light). */
 const LEAF_GAIN: Record<LeafCard, [number, number, number]> = {

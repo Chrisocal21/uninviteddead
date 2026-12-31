@@ -5,8 +5,16 @@ import type { PlantModelSet } from '../plants/generator';
 export type { PlantModelSet };
 
 /** Bump whenever any generator output changes; part of the cache key. */
-export const GENERATOR_VERSION = 19;
-export const WORLD_SIZE = 1600, DEFAULT_GRID = 2049, TILE_SIZE = 64, TILES = 25, LAKE_LEVEL = 0;
+export const GENERATOR_VERSION = 21;
+export const TILE_SIZE = 64, LAKE_LEVEL = 0;
+/** Metres between two height samples. The maps of water and growth have one for every two of them. */
+export const SAMPLE = 0.78125;
+/** Height samples along each side of land this wide (m): as many as cover it, with one of the heights and one of the maps in the very middle, so that every sample stays where it is when land grows. */
+export const gridOf = (size: number) => 4 * Math.ceil(size / SAMPLE / 4) + 1;
+/** Tiles along each side of land this wide, and where one begins (m). They are counted from the north-west corner. */
+export const tilesOf = (size: number) => Math.round(size / TILE_SIZE), tileStart = (size: number, t: number) => (t - tilesOf(size) / 2) * TILE_SIZE;
+/** The number a tile's dice go by. It is counted from where the land began before it ever grew (25 tiles to a side): a tile that was there then has the same number for good, and with it every plant on it. Tiles further west and north are below 0. */
+export const tileDice = (size: number, t: number) => t - (tilesOf(size) - 25) / 2;
 export const HIGHWAY_LANE = 3.5;
 /** Floats per plant instance: x, y, z, yaw, scale, leanX, leanZ, tint, age, health. */
 export const INSTANCE_STRIDE = 10;
@@ -62,9 +70,11 @@ export type Layout = {
   /** Yards and building sites: the grass is short, and no trees, shrubs or rocks grow inside these. */
   clear?: Pt[][];
   /** Trees people planted, and brush left along fences, by place. `size` scales them (default 1). */
-  planted?: { x: number; z: number; size?: number; fruit?: boolean; brush?: boolean; fir?: boolean; /** Nobody planted it: it came up by itself when everything else stood already, and moves nothing of that. */ grows?: 'bush' | 'fern' | 'bramble'; /** Blackberries: which way the wall or the fence runs, and which shape. */ turn?: number; shape?: 'wall' | 'mound' }[];
+  planted?: { x: number; z: number; size?: number; fruit?: boolean; brush?: boolean; fir?: boolean; /** Nobody planted it: it came up by itself when everything else stood already, and moves nothing of that. */ grows?: 'bush' | 'fern' | 'bramble' | 'branch'; /** Which way it lies, or the wall or fence that blackberries are on; and their shape. */ turn?: number; shape?: 'wall' | 'mound' }[];
   /** Nobody mows any more: for how long (0 not at all, 1 eighteen years), and the houses where somebody still did till late. */
   overgrown?: { age: number; kept: Pt[][] };
+  /** Earth and gravel that came down a bank and across the street: from here to there, so wide (m to each side) at its foot and at its end. */
+  washed?: { a: Pt; b: Pt; from: number; to: number }[];
   /** Where the woods are fir and spruce with ferns under them, however low the ground. Elsewhere that takes height. */
   evergreen?: Pt[][];
   /** Tall dry grass comes up in patches through the pasture. */

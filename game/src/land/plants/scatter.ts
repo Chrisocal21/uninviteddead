@@ -5,7 +5,7 @@ import { createNoise2D } from '../valley/generate/noise';
 import { toSegment } from '../valley/generate/places';
 import { mulberry32 } from '../util/rng';
 import type { Valley } from '../valley/valley';
-import { INSTANCE_STRIDE, TILE_SIZE, TILES, WORLD_SIZE, type Layout, type TileData } from '../valley/types';
+import { INSTANCE_STRIDE, TILE_SIZE, tileDice, tileStart, tilesOf, type Layout, type TileData } from '../valley/types';
 import { PLANT_KINDS, SPECIES, TREE_KINDS, type PlantKind, type SiteInfo } from './species';
 
 /** Tile area in hectares (0.4096). */
@@ -48,8 +48,8 @@ class Points {
 
 /** One tile's plants. Every random number comes from the tile's own generator, so a tile never depends on its neighbours. */
 export function scatterTile(valley: Valley, tx: number, tz: number, seed: number, layout: Pick<Layout, 'clear' | 'planted' | 'evergreen' | 'roads' | 'walks'> = {}): TileData {
-  const rng = mulberry32(parseInt(hash([seed, tx, tz]), 16));
-  const x0 = -WORLD_SIZE / 2 + tx * TILE_SIZE, z0 = -WORLD_SIZE / 2 + tz * TILE_SIZE;
+  const { size } = valley, rng = mulberry32(parseInt(hash([seed, tileDice(size, tx), tileDice(size, tz)]), 16));
+  const x0 = tileStart(size, tx), z0 = tileStart(size, tz);
   const bearing = new Points(), data = new Map<PlantKind, number[]>(), noise = createNoise2D(seed ^ 0x3f17);
   const near = (p: { x: number; z: number }, m: number) => p.x > x0 - m && p.x < x0 + TILE_SIZE + m && p.z > z0 - m && p.z < z0 + TILE_SIZE + m;
   const streets = [...(layout.roads ?? []), ...(layout.walks ?? []).filter((w) => !w.solid)].flatMap((r) => r.points.slice(1).map((b, i) => ({ a: r.points[i], b, half: r.half })))
@@ -114,7 +114,7 @@ export function scatterTile(valley: Valley, tx: number, tz: number, seed: number
 
   // Store in `PLANT_KINDS` order; each kept plant was pushed as INSTANCE_STRIDE floats plus its variant.
   // and last what came up by itself in the yards and along the walls, with dice of its own: nothing that was there before moves for it
-  const late = (layout.planted ?? []).filter((p) => p.grows && p.x >= x0 && p.x < x0 + TILE_SIZE && p.z >= z0 && p.z < z0 + TILE_SIZE && !valley.isWater(p.x, p.z) && (p.grows === 'bramble' || !bearing.near(p.x - x0, p.z - z0, CLEARANCE)));
+  const late = (layout.planted ?? []).filter((p) => p.grows && p.x >= x0 && p.x < x0 + TILE_SIZE && p.z >= z0 && p.z < z0 + TILE_SIZE && !valley.isWater(p.x, p.z) && (p.grows === 'bramble' || p.grows === 'branch' || !bearing.near(p.x - x0, p.z - z0, CLEARANCE)));
   const rows = INSTANCE_STRIDE + 1, total = PLANT_KINDS.reduce((s, k) => s + (data.get(k)?.length ?? 0) / rows, 0) + late.length;
   const kindOut = new Uint8Array(total), variantOut = new Uint8Array(total), dataOut = new Float32Array(total * INSTANCE_STRIDE);
   let i = 0;
@@ -127,6 +127,10 @@ export function scatterTile(valley: Valley, tx: number, tz: number, seed: number
   });
   for (const p of late) {
     if (p.grows === 'bramble') { kindOut[i] = PLANT_KINDS.indexOf('bramble'); variantOut[i] = p.shape === 'wall' ? 1 : 3; dataOut.set([p.x, valley.heightAt(p.x, p.z) - 0.06, p.z, p.turn ?? 0, p.size ?? 1, 0, 0, 0.28 * Math.sin(p.x * 3.7 + p.z * 5.3), 1, KEEP], i++ * INSTANCE_STRIDE); continue; }
+    if (p.grows === 'branch') { // on a slope it came to rest across the hill
+      const n = valley.normalAt(p.x, p.z), hill = n.y < 0.985; kindOut[i] = PLANT_KINDS.indexOf('branch'); variantOut[i] = 3;
+      dataOut.set([p.x, valley.heightAt(p.x, p.z), p.z, hill ? Math.atan2(-n.x, -n.z) : (p.turn ?? 0), p.size ?? 1, 0, 0, Math.sin(p.x * 3.7 + p.z * 5.3), 1, KEEP], i++ * INSTANCE_STRIDE); continue;
+    }
     const dice = mulberry32(parseInt(hash([seed, p.x, p.z]), 16)), bush = p.grows === 'bush';
     kindOut[i] = PLANT_KINDS.indexOf(bush ? 'bramble' : 'fern'); variantOut[i] = bush ? 5 : 3; // one model of each, since every other one is another drawing; and bushes of leaves alone, which cost a third of the wild ones
     dataOut.set([p.x, valley.heightAt(p.x, p.z) - 0.05, p.z, dice() * Math.PI * 2, (p.size ?? 1) * (bush ? 1.15 : 1) * (0.85 + 0.3 * dice()), 0.12 * (dice() - 0.5), 0.12 * (dice() - 0.5), 1.4 * dice() - 0.8, 1, KEEP], i++ * INSTANCE_STRIDE);
@@ -134,9 +138,9 @@ export function scatterTile(valley: Valley, tx: number, tz: number, seed: number
   return { tx, tz, plants: { kind: kindOut, variant: variantOut, data: dataOut }, trunks: new Float32Array(0) };
 }
 
-/** Every tile (`TILES` x `TILES`, row-major `tz * TILES + tx`). */
+/** Every tile of the land, row by row from the north-west corner. */
 export function scatterAll(valley: Valley, layout: Pick<Layout, 'seed' | 'clear' | 'planted' | 'evergreen' | 'roads' | 'walks'>): TileData[] {
-  const out: TileData[] = [];
-  for (let tz = 0; tz < TILES; tz++) for (let tx = 0; tx < TILES; tx++) out.push(scatterTile(valley, tx, tz, layout.seed, layout));
+  const out: TileData[] = [], n = tilesOf(valley.size);
+  for (let tz = 0; tz < n; tz++) for (let tx = 0; tx < n; tx++) out.push(scatterTile(valley, tx, tz, layout.seed, layout));
   return out;
 }

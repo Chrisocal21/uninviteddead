@@ -11,7 +11,7 @@ import { APPS, BODY, LETTERS, LOW, NOTES, PHOTOS, ZOOMS, almanac, begin, boxOn, 
 /** What it asks the game. */
 export type Asks = {
   time(): string; day(): number; hours(): number; now(): Omit<When, 'id'>; left(): number; plugged(): boolean;
-  /** What goes on its map: the places you have found, the newest last. */ places(): readonly Mark[]; /** Draws the land there, this many metres across. */ map(into: HTMLCanvasElement, at: Middle, picked: string | null, across: number): void;
+  /** What goes on its map: the places you have found, the newest last. */ places(): readonly Mark[]; /** Draws the land there, this many metres across. */ map(into: HTMLCanvasElement, at: Middle, picked: string | null, across: number): void; /** How far the land goes from its middle (m). */ edge: number;
   /** Its camera comes up, or goes down again. */ lens(up: boolean): void; /** A note was written. */ wrote(notes: readonly Note[]): void; tick(): void;
 };
 type Page = { fill(): void; inside?(): string | null; out?(): void };
@@ -66,7 +66,7 @@ export function createPhone(root: HTMLElement, lens: HTMLElement, asks: Asks, al
     const next = button(row, '', 'Next', () => { const all = asks.places(); if (!all.length) return; const m = all[(all.findIndex((q) => q.id === picked) + 1) % all.length]; picked = m.id; at = middleOf(m); fill(); }), say = make('p', into, 'small'); next.setAttribute('aria-label', 'Next place');
     c.style.touchAction = 'none'; c.style.cursor = 'grab';
     c.onpointerdown = (e) => { held = { x: e.clientX, y: e.clientY }; c.setPointerCapture(e.pointerId); }; c.onpointerup = c.onpointercancel = () => { held = null; };
-    c.onpointermove = (e) => { if (!held || !at) return; const m = across / c.clientWidth; at = moved(at, (held.x - e.clientX) * m, (held.y - e.clientY) * m); held = { x: e.clientX, y: e.clientY }; fill(); };
+    c.onpointermove = (e) => { if (!held || !at) return; const m = across / c.clientWidth; at = moved(at, (held.x - e.clientX) * m, (held.y - e.clientY) * m, asks.edge); held = { x: e.clientX, y: e.clientY }; fill(); };
     return {
       fill() {
         const all = asks.places(); if (!at) { const last = all.at(-1); at = last ? middleOf(last) : { u: 0, v: 0 }; picked = last?.id ?? null; }

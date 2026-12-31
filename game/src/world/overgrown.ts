@@ -6,6 +6,7 @@ import { atLeast, boxOf, sdPolygon, toSegment2, type Box } from '../land/valley/
 import type { Layout, Pt, Road, Walk } from '../land/valley/types';
 import { happened, luck, town, type Years } from './age';
 import type { Item } from './clutter';
+import { BEGAN } from './places';
 import { along, street, type Plot, type Side } from './plots';
 
 /** A way that stays free: to a door, or out at the back. */
@@ -27,7 +28,7 @@ export function sprungUp(plots: Plot[], roads: Road[], walks: Walk[], items: Ite
   const out: Sprung[] = [], boxed = <T>(o: T, p: Pt[]) => ({ o, p, box: boxOf(p) as Box }), houses = plots.map((q) => boxed(q, q.p)), things = items.filter((i) => i.kind !== 'paper').map((i) => boxed(i, i.points)), paths = walks.filter((w) => !w.solid).map((w) => boxed(w, w.points));
   const ways: Path[] = [...backs, ...plots.map((q) => { const s = q.sides[q.front]; return { from: along(s, q.door, 0), to: along(s, q.door, 3.2) }; })];
   /** `path`: how far from the middle of a sidewalk it may come, less its half. */
-  const free = (p: Pt, path = CLEAR.path) => Math.max(Math.abs(p.x), Math.abs(p.z)) < 780 && street(p, roads).d > CLEAR.road && ways.every((w) => Math.abs(w.from.x - p.x) > 12 || Math.abs(w.from.z - p.z) > 12 || far2(p, w.from, w.to) > CLEAR.way)
+  const free = (p: Pt, path = CLEAR.path) => Math.max(Math.abs(p.x), Math.abs(p.z)) < BEGAN - 20 && street(p, roads).d > CLEAR.road && ways.every((w) => Math.abs(w.from.x - p.x) > 12 || Math.abs(w.from.z - p.z) > 12 || far2(p, w.from, w.to) > CLEAR.way)
     && houses.every((h) => atLeast(h.box, p.x, p.z) > CLEAR.wall || sdPolygon(p, h.p) > CLEAR.wall - 0.02) && things.every((t) => atLeast(t.box, p.x, p.z) > CLEAR.thing || sdPolygon(p, t.p) > CLEAR.thing)
     && paths.every(({ o: w, box }) => atLeast(box, p.x, p.z) > w.half + path || w.points.every((b, k) => !k || far2(p, w.points[k - 1], b) > w.half + path)) && out.every((o) => Math.abs(o.x - p.x) > 0.8 || Math.abs(o.z - p.z) > 0.8);
   const put = (p: Pt, grows: Sprung['grows'], size: number, path?: number) => { if (free(p, path)) out.push({ x: Math.round(p.x * 100) / 100, z: Math.round(p.z * 100) / 100, size, grows }); };
