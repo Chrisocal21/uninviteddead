@@ -19,7 +19,7 @@ describe('parked cars', () => {
     for (const m of MODEL_NAMES) for (const lo of [false, true]) {
       const c = carOf(MODELS[m], lo), s = MODELS[m]; let n = 0;
       for (const p of PIECES) for (const q of [c.far[p], c.near[p]]) { n += q.triangles; expect(q.idx.every((i) => i * 3 < q.pos.length), m).toBe(true); expect(q.pos.every(Number.isFinite), m).toBe(true); expect(q.nor.every(Number.isFinite), m).toBe(true); for (let i = 0; i < q.pos.length; i += 3) { expect(Math.abs(q.pos[i]), `${m} long`).toBeLessThan(s.long / 2 + 0.36); expect(q.pos[i + 1], `${m} low`).toBeGreaterThanOrEqual(-0.001); expect(q.pos[i + 1], `${m} high`).toBeLessThan(s.high + 0.28); expect(Math.abs(q.pos[i + 2]), `${m} wide`).toBeLessThan(s.wide / 2 + 0.24); } }
-      if (lo) expect(n, m).toBeLessThan(900); else { expect(n, m).toBeLessThan(5600); for (const p of PIECES) expect(c.far[p].triangles, `${m} ${p}`).toBeGreaterThan(20); }
+      if (lo) expect(n, m).toBeLessThan(900); else { expect(n, m).toBeLessThan(8600); for (const p of PIECES) expect(c.far[p].triangles, `${m} ${p}`).toBeGreaterThan(20); }
     }
   });
   it('can be sat in, by the front door, with your head under the roof', () => {
