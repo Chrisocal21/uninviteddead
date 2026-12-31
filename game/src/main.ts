@@ -82,7 +82,7 @@ import { Swings, catchOf, swingAt, timesOf, wayOf, type Way as Blow } from './gu
 import { SCALE, createViewmodel } from './gun/viewmodel';
 import { Feel } from './player/feel';
 import { MODS, actionOf, nameOf, type Action } from './player/keys';
-import { about } from './menu/rules';
+import { about, tabs } from './menu/rules';
 import { HOSTS, WILD, cattails, reach as wildBy, growsBy, wildKey, type Growing } from './camp/wild';
 import { SEEN as WILD_SEEN, book, createLying, createWild, type Lying as Lies } from './camp/wildView';
 import { booksIn } from './camp/counters';
@@ -94,6 +94,7 @@ import { calmWater } from './land/world/textures';
 import { PLANT_KINDS } from './land/plants/species';
 import { WORLD_SIZE } from './land/valley/types';
 import { createFull } from './player/full';
+import { back, strays } from './menu/back';
 import { createSettings } from './player/settings';
 import { createMenu, writing } from './menu/menu';
 import { HOME, ROCKPORT, aim as aimAt, above, reel, stand, type Shot } from './menu/film';
@@ -118,7 +119,7 @@ import { FIT as WELL, NEAR, PLACES_A_TRIP, TETHER, WANTS, couldHold, dangers, fi
 import { Hold, doing as mateDoing } from './friend/talk';
 import { PUT, oldBarrels } from './world/barrels';
 import { goodsIn, shelfName } from './loot/shops';
-import { DRY, Pack, Pockets, ITEMS, PLACES, SPOTS, placesIn, eaten, hand, item, seedOf, told, leaves, type ItemId, type Stack } from './loot/loot';
+import { DRY, ofWorth, Pack, Pockets, ITEMS, PLACES, SPOTS, placesIn, eaten, hand, item, seedOf, told, leaves, type ItemId, type Stack } from './loot/loot';
 import { toil, blowsAt, changed as gained, deedFor, doing, muchAt, type Deed } from './player/deeds';
 import { Use } from './player/use';
 import { BODY, DEEP, EYE, Walker } from './player/walker';
@@ -250,10 +251,12 @@ const TESTING = true, TEST_KEYS = import.meta.env.DEV || ask.has('test');
 let enter = () => {}, /** What is still being got ready behind the title, or null. */ leftovers: Promise<unknown> | null = null;
 /** In a room you come in as whoever is free. */
 let joinIn = () => {};
-const again = () => location.assign(location.pathname + (ask.has('test') ? '?test' : '')), menu = createMenu(cover, { play: () => (menu.started || menu.kept ? enter() : ROOM ? joinIn() : menu.choose()), fresh: () => { if (ROOM) return location.reload(); try { erase(localStorage); } catch { /* nothing was kept */ } again(); }, quit: again, alone: () => location.assign(location.pathname + toRoom(location.search, null)),
+/** The game itself leaves the page: nobody is asked then. */
+let parting = false; const part = (to?: string) => { parting = true; if (to === undefined) location.reload(); else location.assign(to); };
+const again = () => part(location.pathname + (ask.has('test') ? '?test' : '')), menu = createMenu(cover, { play: () => (menu.started || menu.kept ? enter() : ROOM ? joinIn() : menu.choose()), fresh: () => { if (ROOM) return part(); try { erase(localStorage); } catch { /* nothing was kept */ } again(); }, quit: again, alone: () => part(location.pathname + toRoom(location.search, null)),
   invite: async () => { const to = `${location.origin}${location.pathname}?room=${ROOM!.code}`; try { await navigator.clipboard.writeText(to); return 'Copied. Send it to your friend'; } catch { return to; } } }, TESTING, ROOM && { far: ROOM.by === 'relay' });
 /** The way into a room, on the home menu. The code you typed last stays in this browser. */
-const CODE_KEPT = 'uninvited-dead:room'; createTogetherPage($('together'), (() => { try { return localStorage.getItem(CODE_KEPT) ?? ''; } catch { return ''; } })(), (code, w) => { try { localStorage.setItem(CODE_KEPT, code); } catch { /* then you type it again next time */ } location.assign(location.pathname + toRoom(location.search, code, w)); });
+const CODE_KEPT = 'uninvited-dead:room'; createTogetherPage($('together'), (() => { try { return localStorage.getItem(CODE_KEPT) ?? ''; } catch { return ''; } })(), (code, w) => { try { localStorage.setItem(CODE_KEPT, code); } catch { /* then you type it again next time */ } part(location.pathname + toRoom(location.search, code, w)); });
 
 /** No grass coming up through the floor. */
 const noGrass = (p: Pt[], out = 0.8) => { const xs = p.map((q) => q.x), zs = p.map((q) => q.z); return { x0: Math.min(...xs) - 1, x1: Math.max(...xs) + 1, z0: Math.min(...zs) - 1, z1: Math.max(...zs) + 1, inside: (x: number, z: number) => sdPolygon({ x, z }, p) < out, gravel: false as const }; };
@@ -501,7 +504,7 @@ async function main() {
       if (typeof h === 'object' && 'aid' in h) { aidedBy(h.aid); continue; }
       if (h === 'came' && t.room.first) { t.anew(); word_.anew(); for (const k of horde.lying()) t.tell(k); telling('all'); }
       if (h === 'swap') become(t.room.who); if (typeof h === 'object' && 'shot' in h) { theirNoise = theirBang = isGun(h.shot) ? gunWith(h.shot).heard : 0; const far = Math.hypot(apart.x - player.x, apart.z - player.z); if (far < 260) sounds.far(isGun(h.shot) ? h.shot : 'pistol', 0.9 * (1 - far / 260) ** 2); if (far < 120 && twin.object.visible) theirShot(); }
-      if (h === 'left' && on_ && greeted) sign(`${NAME} has left`); if (h === 'left' || h === 'closed') greeted = false; if (h === 'closed' && on_) { sign(`${NAME} has left`); say2('It was their game. You are on your way back to the title'); setTimeout(() => location.reload(), 5000); } if (h === 'older') say2('One of you has an older version of the game. Reload both pages'); if (h === 'full' && on_) sign('Two are playing here already');
+      if (h === 'left' && on_ && greeted) sign(`${NAME} has left`); if (h === 'left' || h === 'closed') greeted = false; if (h === 'closed' && on_) { sign(`${NAME} has left`); say2('It was their game. You are on your way back to the title'); setTimeout(() => part(), 5000); } if (h === 'older') say2('One of you has an older version of the game. Reload both pages'); if (h === 'full' && on_) sign('Two are playing here already');
       if (!on_ && typeof h !== 'object') say.textContent = roomLine();
     }
     if (t.why !== line_) { if (!on_) say.textContent = roomLine(); else say2(t.why || 'Connected again'); line_ = t.why; }
@@ -859,7 +862,7 @@ async function main() {
   };
   const giveMe = (): string => { if (!withMe()) return `Get closer to ${NAME}`; const { mind } = friend, some = spareOf(mind.pack.stacks, mind.weapon).length > 0, got = giveOver(mind.pack, pack, mind.weapon); if (got.length) sounds.scuff(); return got.length ? `${NAME} gives you: ${got.map(told).join(', ')}` : some ? 'Your pack is full' : `${NAME} has nothing to spare`; };
   /** Everything about them, on a page of its own. */
-  const openMate = () => { opened = 'mate'; sounds.scuff(); menu.want('mate', '#mate button'); pause(); keyed = true; };
+  const openMate = () => { opened = 'mate'; sounds.scuff(); menu.want('mate', '#mate button'); pause(); };
   /** How things are between you, for the switches in the small menu and on their page. */
   const mateState = (): Mate => {
     const { mind } = friend, out = mind.trip !== null, next = out ? undefined : advise(lookOver(false)).find((t) => t.deed)?.deed;
@@ -884,7 +887,7 @@ async function main() {
   const offMate = () => Math.hypot(friend.walker.x - player.x, friend.walker.z - player.z);
   const talkTo = () => {
     if (together || !canTalk() || ride || carry || using.now) return openMate(); built!.close(); release(); sounds.click(); from_ = friend.aboard ? 0 : offMate(); relook = 0;
-    mateMenu.show(); steps.spend(); presses.spend(sticks.down); canvas.style.cursor = ''; if (locked()) document.exitPointerLock();
+    mateMenu.show(); steps.spend(); presses.spend(sticks.down); canvas.style.cursor = ''; freeMouse();
   };
   /** `back`: the mouse goes back to the game. */
   const shutMenu = (back = true) => { if (!mateMenu.on) return; mateMenu.hide(); presses.spend(sticks.down); steps.spend(); if (back) { release(); canvas.style.cursor = 'none'; grab(); } };
@@ -1334,7 +1337,7 @@ async function main() {
   };
   /** What you are looking through in the menu: a box, or the cupboards of a house of yours. */
   let opened: Box | 'house' | 'mate' | null = null;
-  const openUp = (what: Box | 'house') => { opened = what; if (what === 'house') sounds.scuff(); else if ('id' in what) sounds.latch(true); else { sounds.lid(); boxesDrawn.open(what); } menu.want('stash', '#stash .cell:not(.empty)'); pause(); keyed = true; };
+  const openUp = (what: Box | 'house') => { opened = what; if (what === 'house') sounds.scuff(); else if ('id' in what) sounds.latch(true); else { sounds.lid(); boxesDrawn.open(what); } menu.want('stash', '#stash .cell:not(.empty)'); pause(); };
   const makeRoll = () => { if (!canMake(pack)) return `A bedroll takes ${makings(pack)}`; if (!make(pack)) return 'Your pack is full'; sounds.scuff(); return `Made a bedroll. ${keyFor('make')} lays it out`; };
   const plant_ = (p: Pt) => `${p.x.toFixed(1)},${p.z.toFixed(1)}`, bareNow = (p: Pt) => (picked.get(plant_(p)) ?? 0) > land.clock.hours;
   /** What this wood and fiber is for: the campfire first, then a bedroll, then nothing in particular. */
@@ -1575,7 +1578,9 @@ async function main() {
     return list.length ? oneOf({ key: `water ${list.map((c) => c.say[0]).join('')}`, list }) : null;
   };
   /** What to say about the last save, on the menu. */
-  const lastSave = (hours: number) => { if (!together) menu.saved(hours); };
+  const lastSave = (hours: number) => { lastKept = hours; if (!together) menu.saved(hours); };
+  /** The tab shuts by accident, or a side button goes back a page: if you have played more than a minute since your save, the browser asks first. Not while we work on it, where the page loads itself again all the time. */
+  let lastKept = land.clock.hours; if (import.meta.env.PROD) window.addEventListener('beforeunload', (e) => { if (menu.started && !parting && land.clock.hours - lastKept > 1) e.preventDefault(); });
   /** Keeps everything, from here. Where you save is where you wake up. */
   const save = (): boolean => {
     if (raid.on) { say2('You cannot save while the horde is here'); return false; }
@@ -1608,7 +1613,7 @@ async function main() {
     if (!store || !keep(store, cross(all_({ x: player.x, z: player.z, yaw: player.yaw }), g, home, by))) { leaving = false; return say2('This browser will not keep anything for this page, so you cannot leave'); }
     scenicRoad(HERE, g.to, false);
     // Changing only the hash would keep this town's document. Reload after setting the trip direction.
-    setTimeout(() => { history.replaceState(history.state, '', tripHash(HERE)); location.reload(); }, 380);
+    setTimeout(() => { history.replaceState(history.state, '', tripHash(HERE)); part(); }, 380);
   };
   /** The road you are at the end of, while it asks whether you want to go on; and the one you said no to. */
   let asking_: Gate | null = null, stayed: Gate | null = null; const edge = $('edge');
@@ -1661,7 +1666,7 @@ async function main() {
   const oneOfIt = (d: Dish) => { const w = ONE_OF[d.id]; return w ? (d.n > 1 ? w[1] : w[0].replace(/^an? /, '')) : DISHES[d.id].name.toLowerCase(); };
   /** The recipe book, with the fire you stand at ready for it. */
   let halves: ReturnType<typeof createHalves> | null = null;
-  const openCook = () => { halves!.want('cook'); menu.want('craft', '#craft > div:not([hidden]) .tile.on'); sounds.scuff(); pause(); keyed = true; };
+  const openCook = () => { halves!.want('cook'); menu.want('craft', '#craft > div:not([hidden]) .tile.on'); sounds.scuff(); pause(); };
   /** Recipe books on the counters of the diner, the tavern, the bakery and the bookstore. */
   const books_ = booksIn(insides).map((b) => ({ ...b, color: BOOKS[b.id].color, own: BOOKS[b.id].title.replace(/^The /, 'the ') })), booksDrawn = createLying((l) => book(l.color)); scene.add(booksDrawn.object); booksDrawn.show(books_);
   const bookBy = () => { const e = eye_(), d = ahead_(); return books_.find((b) => { const x = b.x - e.x, y = b.y - e.y, z = b.z - e.z, far = Math.hypot(x, y, z); return far < 2.1 && (x * d.x + y * d.y + z * d.z) / far > (learned(b.id, recipes_).fresh.length ? 0.86 : 0.97); }) ?? null; };
@@ -1820,16 +1825,16 @@ async function main() {
   };
   /** Kitchens looked through for a card. */
   const searched_ = new Set(looked.keys());
-  let dry_ = 0, nil_ = 0; // empty places in a row, and with the ones you searched for nothing
+  let dry_ = 0, nil_ = 0; // places with nothing of worth in a row, and with the ones you searched for nothing
   const found = () => {
     if (bed_) return tended();
     if (chore_) { const { act } = chore_; chore_ = null; act?.(); return; } // it may start the next one
     const one = place_ ? null : horde.fallen(player, 1.9);
     if (!one && !place_) return;
     const kitchen = !one && 'spot' in place_! && (place_.spot === 'cupboard' || place_.spot === 'fridge') && !searched_.has(called(place_)), card = kitchen ? cardIn(recipes_, bare_, Math.random) : null; if (kitchen) { searched_.add(called(place_!)); bare_ = card ? 0 : bare_ + 1; } if (card) recipes_.add(card);
-    const fresh = !one && !looked.has(called(place_!)), had = one ? one.holds! : inIt(place_!), got = fresh && !had.length && !card && dry_ >= DRY ? pockets.sure(place_!.spot!, pack.short(arms.loaded(4)), noFood(), goodsAt(place_!)) : had, left = got.map((s) => ({ ...s, n: pack.add(s) })).filter((s) => s.n > 0); // what does not fit stays on the body
+    const fresh = !one && !looked.has(called(place_!)), had = one ? one.holds! : inIt(place_!), got = fresh && !ofWorth(had) && !card && dry_ >= DRY ? pockets.sure(place_!.spot!, pack.short(arms.loaded(4)), noFood(), goodsAt(place_!)) : had, left = got.map((s) => ({ ...s, n: pack.add(s) })).filter((s) => s.n > 0); // what does not fit stays on the body
     if (one) horde.left(one, left); else { looked.set(called(place_!), left); unlid(place_); }
-    if (fresh) dry_ = got.length || card ? 0 : dry_ + 1; if (fresh || one) { nil_ = got.length || card ? 0 : nil_ + 1; if (nil_ >= 3) moment('empty', { n: nil_ }); }
+    if (fresh) dry_ = ofWorth(got) || card ? 0 : dry_ + 1; if (fresh || one) { nil_ = got.length || card ? 0 : nil_ + 1; if (nil_ >= 3) moment('empty', { n: nil_ }); }
     if (left.length) moment('full', clutter()); else if (got.some((s) => ['handgun', 'gun', 'mod'].includes(ITEMS[s.id].kind) || s.id === 'kit' || s.id === 'generator')) { moment('find'); const best = got.find((s) => ['handgun', 'gun'].includes(ITEMS[s.id].kind) || s.id === 'kit' || s.id === 'generator'); if (best) lived('find', { what: ITEMS[best.id].name.toLowerCase() }); }
     sounds.scuff(); if (got.length || card) did('search');
     if (card) return say2(`Found: a recipe for ${DISHES[card].name.toLowerCase()}${got.length && !(left.length === got.length && left.every((s, i) => s.n === got[i].n)) ? `, ${got.map(told).join(', ')}` : ''}. Your recipes are on the Crafting tab`);
@@ -2249,7 +2254,8 @@ async function main() {
   /** The controller: what it is doing, what its buttons mean, and whether it is what you came in with. */
   let inHand = () => false, grabbing = 0, /** The mouse is ours already, and the last of the loading is not done. */ waits = false, charge = batteryOf(saved?.phone);
   let sticks: Hands = STILL, padIn = false, viaPad = false, dash = false, menuHeld = false, seat_ = 'foot', looked_ = 0, now_ = 0, shook = 0;
-  const presses = new Presses(), steps = new Steps(), turning = new Turning(), locked = () => document.pointerLockElement === canvas, playing = () => !waits && (padIn || locked() || inHand() || grabbing > 0);
+  let ours = false, /** When the browser took it away on Esc: some send the key along as well. */ freed = -1e9;
+  const presses = new Presses(), steps = new Steps(), turning = new Turning(), locked = () => document.pointerLockElement === canvas, /** The mouse is let go of by the game, not by the browser on Esc. */ freeMouse = () => { if (locked()) { ours = true; document.exitPointerLock(); } }, playing = () => !waits && (padIn || locked() || inHand() || grabbing > 0);
   const feel = new Feel();
   let fly: FreeFly | null = null;
   const sign = (text: string) => { place.textContent = text; place.classList.remove('show'); void place.offsetWidth; place.classList.add('show'); };
@@ -2300,7 +2306,7 @@ async function main() {
     time: () => clockText(land.clock.hour), day, hours: () => land.clock.hours, now: () => ({ day: day(), hour: land.clock.hour, town: TOWNS[HERE].name }), left: () => charge, plugged: charger, wrote: (all) => { keepNotes(store, all); }, tick: () => sounds.click(),
     places: phonePlaces,
     map: (c, at, picked, across) => { const mine = seen_[HERE]; if (mine && !KNOWN.has(HERE) && darkAt !== uncovered) { darkAt = uncovered; dark_ = darkOver(mine, (x, z) => valley.heightAt(x, z)); } drawMap(c, minimap.picture, at, phonePlaces(), picked, across, dark_); },
-    lens: (yes) => { release(); canvas.style.cursor = yes ? 'none' : ''; if (yes) { phone.tips(hands.pad ? `${padName('RT', hands.sony)} to take. ${padName('LB', hands.sony)} and ${padName('RB', hands.sony)} to zoom. ${padName('B', hands.sony)} to go back` : 'Click to take. Wheel to zoom. Right click to go back'); grab(); } else if (phone.out && locked()) document.exitPointerLock(); },
+    lens: (yes) => { release(); canvas.style.cursor = yes ? 'none' : ''; if (yes) { phone.tips(hands.pad ? `${padName('RT', hands.sony)} to take. ${padName('LB', hands.sony)} and ${padName('RB', hands.sony)} to zoom. ${padName('B', hands.sony)} to go back` : 'Click to take. Wheel to zoom. Right click to go back'); grab(); } else if (phone.out) freeMouse(); },
   }, album, notes);
   inHand = () => phone.out || mateMenu.on;
   /** The mouse belongs to the game again. A browser may say no for a moment after Esc, so it asks for a while, and then the menu comes up. */
@@ -2315,7 +2321,7 @@ async function main() {
     if (ride) return say2(charge > 0 ? `Your phone is at ${percent(charge)}${ride.engine ? ' and charging' : ''}. Get out to use it` : DEAD);
     if (carry) return say2(`Set the ${NATURE[carry.kind].name} down first`); if (charge < 0.5) return say2(DEAD);
     built!.close(); takeIn(); release(); if (torch.on && !isGun(arms.id)) torch.flick(); // it needs that hand
-    phone.show(); steps.spend(); presses.spend(sticks.down); canvas.style.cursor = ''; if (locked()) document.exitPointerLock();
+    phone.show(); steps.spend(); presses.spend(sticks.down); canvas.style.cursor = ''; freeMouse();
   };
   const onPhone = (a: Action, code: string) => {
     if (a === 'crouch' && code) tapped.add(a); if (!phone.lens) return;
@@ -2396,7 +2402,7 @@ async function main() {
     if (a === 'double') double();
     if ((a === 'map' || a === 'pack' || a === 'craft') && !down && !asleep) {
       if (a === 'craft') halves?.want(atBench_() ? 'table' : fireBy([...fires, ...stoves()], player) || campAt('campfire', player) ? 'cook' : 'hand');
-      menu.want(a === 'map' ? 'map' : a === 'craft' ? 'craft' : 'gear', a === 'map' ? '' : a === 'craft' ? '#craft .tile.on' : '#gear .cell:not(.empty)'); pause(); keyed = true; }
+      menu.want(a === 'map' ? 'map' : a === 'craft' ? 'craft' : 'gear', a === 'map' ? '' : a === 'craft' ? '#craft .tile.on' : '#gear .cell:not(.empty)'); pause(); }
     if (MODS.includes(a) && !TEST_KEYS) return;
     if (a === 'travel') goTo((placed = (placed + 1) % STOPS.length));
     if (a === 'later') land.setHour((land.clock.hour + 3) % 24);
@@ -2413,15 +2419,16 @@ async function main() {
       const way = /^Arrow(Up|Down|Left|Right)$/.exec(e.code)?.[1]; if (way) { e.preventDefault(); phone.button(way as 'Up'); return; }
       if (/^(Tab|Space|Enter|NumpadEnter)$/.test(e.code)) return;
     } else if (phone.lens && e.code === 'Escape') { e.preventDefault(); phone.back(); return; }
-    if (!playing()) { // the key that opened your pack or the map shuts it, and so does Esc
-      const a = actionOf(settings.binds, e.code), own = (a === 'pack' && menu.at === 'gear') || (a === 'craft' && menu.at === 'craft') || ((a === 'pack' || a === 'search' || (a === 'call' && opened === 'mate')) && atOpened()) || (a === 'map' && menu.at === 'map');
-      if (menu.started && !e.repeat && !e.defaultPrevented && !e.ctrlKey && !e.altKey && !e.metaKey && (own || ((keyed || document.fullscreenElement) && e.code === 'Escape'))) { e.preventDefault(); enter(); }
-      else if (menu.started && !e.repeat && !e.defaultPrevented && (a === 'pack' || a === 'map' || a === 'craft') && ['map', 'gear', 'craft', 'stash', 'mate'].includes(menu.at ?? '')) { e.preventDefault(); menu.turn(a === 'pack' ? 'gear' : a); }
+    if (!playing()) { // the key that opened your pack or the map shuts it, on any other tab it goes there, and Esc is always the way back to the game
+      const a = actionOf(settings.binds, e.code), to = a === 'pack' ? 'gear' : a === 'map' || a === 'craft' ? a : a === 'call' ? 'mate' : null, own = (to !== null && menu.at === to) || ((a === 'pack' || a === 'search') && atOpened()), esc = e.code === 'Escape' && performance.now() - freed > 350;
+      if (!menu.started || e.repeat || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return;
+      if (own || esc) { e.preventDefault(); enter(); } else if (to) { e.preventDefault(); menu.turn(to); }
       return;
     }
-    if (e.code === 'Escape') { e.preventDefault(); return pause(); } // only without the mouse: with it, the browser lets go by itself
+    if (e.code === 'Escape') { e.preventDefault(); if (!e.repeat && performance.now() - freed > 350 && !escOut()) toMenu(); return; } // in a window the browser takes it, and the mouse with it: `pointerlockchange`
+    if (padIn && !locked() && !hands.pad && e.isTrusted) regain();
     byHand(false); if (asking_ && /^(Key[YN]|Enter|NumpadEnter)$/.test(e.code) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); if (!e.repeat) answer(e.code !== 'KeyN'); return; }
-    if (!e.ctrlKey && !e.metaKey) e.preventDefault(); // Tab, Alt, F1 and the like belong to the game while it has the mouse
+    if ((!e.ctrlKey && !e.metaKey) || strays(e)) e.preventDefault(); // Tab, Alt, F1 and the like belong to the game while it has the mouse
     keys.add(e.code);
     if (!e.repeat) press(e.code);
   });
@@ -2431,7 +2438,7 @@ async function main() {
     if (phone.lens) { e.preventDefault(); byHand(false); if (!locked()) grab(); else press(`Mouse${e.button}`); return; }
     if (mateMenu.on) { byHand(false); e.preventDefault(); if (e.button || !$('talkmenu').contains(e.target as Node)) shutMenu(); return; }
     if (phone.out) { byHand(false); if (!$('phone').contains(e.target as Node)) { e.preventDefault(); stow(); } return; } if (playing() && !locked()) { byHand(false); wake(); void canvas.requestPointerLock()?.catch?.(() => {}); return; } if (playing()) { byHand(false); e.preventDefault(); keys.add(`Mouse${e.button}`); press(`Mouse${e.button}`); } });
-  document.addEventListener('mouseup', (e) => { keys.delete(`Mouse${e.button}`); if (playing()) e.preventDefault(); });
+  document.addEventListener('mouseup', (e) => { keys.delete(`Mouse${e.button}`); if (playing() || e.button > 2) e.preventDefault(); }); // the side buttons would go back to the page before
   document.addEventListener('contextmenu', (e) => { if (playing()) e.preventDefault(); });
   let wheeled = 0;
   document.addEventListener('wheel', (e) => { if (playing() && e.deltaY && e.timeStamp - wheeled > (built!.on ? 70 : 250)) { wheeled = e.timeStamp; press(e.deltaY > 0 ? 'WheelDown' : 'WheelUp'); } }, { passive: true });
@@ -2449,13 +2456,29 @@ async function main() {
   };
   /** Playing does not need the mouse with a controller in hand. */
   let was = false;
-  const shift = () => { if (playing() === was) return; was = !was; keyed = false; if (was) { opened = null; boxesDrawn.open(null); } presses.spend(sticks.down); steps.spend(); menuHeld = sticks.down.has('Menu'); release(); dash = false; say.textContent = ''; canvas.style.cursor = was ? 'none' : ''; if (playing()) begin(); turnOver(!playing()); menu.playing(playing(), () => { const t = goal(); return { note: tuner.note(), hours: land.clock.hours, title: t?.title ?? '', more: t?.more ?? '', vitals: [['Health', health], ['Energy', needs.energy], ['Food', needs.food], ['Water', needs.water]] }; }); };
-  document.addEventListener('pointerlockchange', () => { if (locked()) grabbing = 0; else { padIn = false; if (phone.lens && !grabbing) phone.back(); } shift(); });
-  /** The menu came up by the key for your pack or the map. */
-  let keyed = false;
+  const shift = () => { if (playing() === was) return; was = !was; if (was) { opened = null; boxesDrawn.open(null); } presses.spend(sticks.down); steps.spend(); menuHeld = sticks.down.has('Menu'); release(); dash = false; say.textContent = ''; canvas.style.cursor = was ? 'none' : ''; if (playing()) begin(); turnOver(!playing()); menu.playing(playing(), () => { const t = goal(); return { note: tuner.note(), hours: land.clock.hours, title: t?.title ?? '', more: t?.more ?? '', vitals: [['Health', health], ['Energy', needs.energy], ['Food', needs.food], ['Water', needs.water]] }; }); };
+  document.addEventListener('pointerlockchange', () => {
+    if (locked()) { grabbing = 0; entering = false; return shift(); }
+    const esc = !ours && document.hasFocus() && !inHand() && !grabbing; ours = false; padIn = false; if (esc) freed = performance.now();
+    if (phone.lens && !grabbing) phone.back(); else if (esc && escOut()) { padIn = true; say2(REGAIN); } else if (esc) menu.want(TAB_ONE);
+    shift();
+  });
   /** The page is up that you opened by going to something. */
   const atOpened = () => opened !== null && menu.at === (opened === 'mate' ? 'mate' : 'stash');
-  const pause = () => { padIn = false; if (locked()) document.exitPointerLock(); shift(); };
+  const pause = () => { padIn = false; freeMouse(); shift(); };
+  /** The menu by Esc, or by the button for it: always on its first tab. */
+  const TAB_ONE = tabs(TESTING)[0], toMenu = () => { menu.want(TAB_ONE); pause(); };
+  /** Esc in the game: one step back out of whatever is open. False: nothing was, so it is the menu. */
+  const escOut = (): boolean => {
+    const at = back({ wheel: ring.on, question: asking_ !== null, talk: mateMenu.on, phone: phone.out, building: built!.on, fitting: fitting !== null });
+    if (at === 'wheel') release(); else if (at === 'question') answer(false); else if (at === 'talk') shutMenu(); else if (at === 'phone') { if (!phone.back()) stow(); } else if (at === 'building') { built!.back(); sounds.click(); } else if (at === 'fitting') closeFit(); else return false;
+    return true;
+  };
+  /** You are in the game and the mouse is not: a browser says no to that for a moment after Esc. The next key or click gets it back. */
+  const REGAIN = 'Click to look around'; let entering = false, asked = 0;
+  const regain = () => { const now = performance.now(); if (now - asked < 250) return; asked = now; void canvas.requestPointerLock()?.catch?.(() => {}); };
+  const loosely = () => { if (!entering) return; entering = false; if (locked()) return; padIn = true; shift(); if (!hands.pad) say2(REGAIN); };
+  document.addEventListener('pointerlockerror', loosely);
   const wake = () => { void ambience.resume(); sounds.wake(); carSounds.wake(); };
   const byHand = (pad: boolean, sony = hands.sony) => { if (pad === hands.pad && sony === hands.sony) return; Object.assign(hands, { pad, sony }); settings.maker(sony); menu.hands(pad ? (b) => padName(b, sony) : null); };
   /** Browsers keep the sound off until the page has been clicked or a key pressed, and a controller does not count everywhere. */
@@ -2482,7 +2505,7 @@ async function main() {
       if (settings.wants()) presses.spend(down);
       return;
     }
-    if (down.has('Menu') && !menuHeld) { menuHeld = true; if (mateMenu.on) return shutMenu(); if (phone.out) { presses.spend(down); return stow(); } return pause(); }
+    if (down.has('Menu') && !menuHeld) { menuHeld = true; if (mateMenu.on) return shutMenu(); if (phone.out) { presses.spend(down); return stow(); } return toMenu(); }
     menuHeld = down.has('Menu');
     if (mateMenu.on) { const all = presses.fresh(down).filter((b) => !/^(Up|Down|Left|Right)$/.test(b)), way = steps.update(dt, sticks); if (way) mateMenu.go(way as 'Up'); for (const b of all) { if (b === 'A' || b === 'X') mateMenu.take(); else if (b === 'B' || b === 'Y') shutMenu(); if (!mateMenu.on) { presses.spend(down); steps.spend(); return; } } return; }
     if (phone.out && !phone.lens) { const all = presses.fresh(down).filter((b) => !/^(Up|Down|Left|Right)$/.test(b)), way = steps.update(dt, sticks); if (way) all.push(way); for (const b of all) if (!phone.button(b)) stow(); if (!phone.out || phone.lens) { presses.spend(down); steps.spend(); } return; }
@@ -2506,10 +2529,10 @@ async function main() {
     const by = turning.update(dt, sticks.look, { speed: ways.stick, aimSpeed: ways.aimStick, aim: foot ? gun.aim() : 0, help, flip: ways.flip === 'on' });
     if (by.x || by.y) { turnBy(by.x * dt, by.y * dt); looked_ = 0; } else if (ride && !ride.wiring && hands.pad && !out() && (looked_ += dt) > 1 && Math.abs(ride!.drive.speed) > 2) { const { turned } = ride!, k = Math.exp(-dt * 4); turned.yaw *= k; turned.pitch *= k; } // eyes back on the road
   };
-  const goIn = () => { if (viaPad) { padIn = true; shift(); if (quietYet()) say2('Click, or press any key, to turn the sound on'); return; } void canvas.requestPointerLock()?.catch?.(() => { say.textContent = 'Not yet. Try again in a second.'; setTimeout(() => { say.textContent = together && !menu.started ? roomLine() : ''; }, 1500); }); }; // refused for a moment after Esc
+  const goIn = () => { if (viaPad) { padIn = true; shift(); if (quietYet()) say2('Click, or press any key, to turn the sound on'); return; } entering = true; void canvas.requestPointerLock()?.catch?.(loosely); };
   // the last of the loading goes on behind the title. If you are quicker than that, you wait for it a moment, or it would stop your first steps. The mouse is asked for at once: a few seconds after your click the browser says no.
   enter = () => {
-    wake();
+    wake(); full.again();
     if (leftovers && !waits) { waits = true; say.textContent = 'Almost ready...'; void Promise.race([leftovers, new Promise((go) => setTimeout(go, 3000))]).then(() => { waits = false; leftovers = null; say.textContent = ''; shift(); }); }
     goIn();
   };
@@ -2616,7 +2639,7 @@ async function main() {
       kit: () => { for (const [id, n] of [['rounds', 60], ['shells', 24], ['beans', 3], ['water', 3], ['kit', 2], ['hunting', 1], ['hatchet', 1], ['pump', 1], ['rifle', 1], ['riflerounds', 24], ['hammer', 1], ['plank', 24], ['nails', 60], ['stones', 20], ['scrap', 20], ['cloth', 10], ['parts', 6]] as const) if (pack.count(id) < n) pack.add({ id, n: n - pack.count(id) }); },
       parts: () => MOD_IDS.filter((id) => goesOn(id).length > 0 && !pack.count(id) && !HELD_IDS.some((w) => Object.values(rack.on[w]).includes(id)) && !pack.add({ id, n: 1 })).length,
       horde: () => { const n = Math.ceil(Math.max(1, nightOf(land.clock.hours)) / 5) * 5; land.clock.hours = (n - 1) * 24 + 20.4; land.setHour(20.45); raid.stood = Math.min(raid.stood, n - 1); raid.on = false; const { food, water } = needs; growing(); Object.assign(needs, { food, water }); }, // the days in between do not starve you
-      together: [{ label: 'With a pretend player', go: () => location.assign(location.pathname + toRoom(location.search, 'bot')) }, { label: 'Two windows on this computer', go: () => location.assign(location.pathname + toRoom(location.search, 'test')) }, ...(ROOM ? [{ label: 'Back to playing alone', go: () => location.assign(location.pathname + toRoom(location.search, null)) }] : [])],
+      together: [{ label: 'With a pretend player', go: () => part(location.pathname + toRoom(location.search, 'bot')) }, { label: 'Two windows on this computer', go: () => part(location.pathname + toRoom(location.search, 'test')) }, ...(ROOM ? [{ label: 'Back to playing alone', go: () => part(location.pathname + toRoom(location.search, null)) }] : [])],
       shutUp: () => { const s = within({ x: player.x, y: player.y + 0.5, z: player.z }); if (!s) return 'Go into a house first'; for (const w of waysIn.get(s)!) { if (w.door) { w.door.broken = false; w.door.open = false; } w.boards = FULL; w.hurt = 0; changed(w); } return 'Every way in is boarded up'; },
       cabin: () => {
         const c = { x: player.x - Math.sin(player.yaw) * 8, z: player.z - Math.cos(player.yaw) * 8 }, list = cabin(c, player.yaw, 0, 2, 2, { wall: [1, 0], roof: 5, floor: 1 }), y = built!.level(list) + CLEAR; for (const p of list) p.y += y;

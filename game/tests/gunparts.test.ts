@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { craft } from '../src/camp/craft';
 import { GUNS, GUN_IDS, HELD_IDS, MELEE, MELEE_IDS, SWAP, Arms, strayOf, type HeldId } from '../src/gun/rules';
 import { MADE, MOD_IDS, PARTS, Rack, SLOTS, SLOT_NAMES, benchFor, bladeWith, changes, fits, fittedOf, goesOn, gunWith, isMod, lamp, looksOnly, looseOf, missing, onName, options, standing, swaying, type ModId, type On } from '../src/gun/parts';
-import { ITEMS, LIVES, Pack, Pockets, MODS_IN, SPOTS, item, pocketed, type ItemId, type Life, type Spot } from '../src/loot/loot';
+import { ofWorth, ITEMS, LIVES, Pack, Pockets, MODS_IN, SPOTS, item, pocketed, type ItemId, type Life, type Spot } from '../src/loot/loot';
 import { Feel } from '../src/player/feel';
 import { USES } from '../src/player/use';
 import { Companion, FIRST } from '../src/friend/companion';
@@ -110,7 +110,7 @@ describe('finding and making them', () => {
     const now = (at: Spot | Life) => { const r = MODS_IN[at]; if (!r) return 0; const all = Object.entries(r.of) as [ItemId, number][], sum = (of: typeof all) => of.reduce((n, [, w]) => n + w, 0); return (r.luck * sum(all)) / sum(all); };
     for (const at of [...Object.keys(SPOTS), ...Object.keys(LIVES)] as (Spot | Life)[]) expect(per(at), at).toBeCloseTo(now(at), 1); for (const none of ['fridge', 'medicine', 'nurse'] as const) expect(per(none)).toBe(0); expect(per('hunter')).toBeGreaterThan(3 * per('hiker'));
     expect(per('tools')).toBeGreaterThan(5 * per('trunk'));
-    const usual = (spot: Spot) => { const p = new Pockets(luck(21)); let n = 0; for (let i = 0; i < 20000; i++) if (p.in(spot).some((s) => ITEMS[s.id].kind !== 'mod')) n++; return n / 20000; }; expect(usual('tools')).toBeCloseTo(SPOTS.tools.luck, 1);
+    const usual = (spot: Spot) => { const p = new Pockets(luck(21)); let n = 0; for (let i = 0; i < 20000; i++) if (ofWorth(p.in(spot).filter((s) => ITEMS[s.id].kind !== 'mod'))) n++; return n / 20000; }; expect(usual('till')).toBeCloseTo(SPOTS.till.luck, 1);
   });
   it('everything about them has a name and a weight', () => { for (const m of MOD_IDS) { expect(item(m).name.length).toBeLessThan(19); expect(item(m).lb ?? 0.3).toBeGreaterThan(0); } });
 });
