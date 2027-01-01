@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mulberry32 } from '../land/util/rng';
 import { CAMPS, TARP, inCamp, type Camp, type Prop } from './camps';
 import { look, type V } from './fronts';
-import { createFlames } from './flame';
+import { createFlames, fireSmoke } from './flame';
 import { Kit } from './kit';
 import { ROOM, layOut, lidAt, longOf, shown } from './chest';
 import type { ItemId, Stack } from '../loot/loot';
@@ -70,10 +70,10 @@ export async function createCamps(groundAt: (x: number, z: number) => number, wo
       if (p.what === 'storage_chest') { chest.lid = m.getObjectByName('lid') ?? null; m.add(inside); }
       g.add(m);
     }
-    const fire = flames();
-    fire.position.set(c.x, groundAt(c.x, c.z), c.z); fire.visible = false; g.add(fire);
+    const fire = flames(), smoke = fireSmoke();
+    fire.position.set(c.x, groundAt(c.x, c.z), c.z); smoke.position.copy(fire.position); fire.visible = smoke.visible = false; g.add(fire, smoke);
     g.name = 'camp'; object.add(g);
-    return { c, g, fire, chest };
+    return { c, g, fire, smoke, chest };
   });
   object.name = 'camps';
   const things: Campsites['things'] = new Map(), samples = new Group(); samples.visible = false; object.add(samples);
@@ -88,7 +88,7 @@ export async function createCamps(groundAt: (x: number, z: number) => number, wo
       fill(chest.inside, stacks, c.seed);
     }, fill,
     warm(at) { if (!at) { samples.visible = false; samples.clear(); return; } for (const [id, o] of things) samples.add(lying(o, id).object); samples.position.set(at.x, at.y, at.z); samples.visible = true; },
-    copy: (what) => models.get(what)!.clone(), flames, low: fires.low, see: fires.see, burn(c, on) { for (const a of all) if (a.c === c) a.fire.visible = on; }, update({ position: p }, dt) {
+    copy: (what) => models.get(what)!.clone(), flames, low: fires.low, see: fires.see, burn(c, on) { for (const a of all) if (a.c === c) a.smoke.visible = a.fire.visible = on; }, update({ position: p }, dt) {
       for (const { c, g, chest } of all) { g.visible = Math.hypot(p.x - c.x, p.z - c.z) < FAR; if (chest.t === null || !chest.lid) continue; if (chest.t < 3) chest.t += dt; chest.lid.rotation.x = -lidAt(chest.t); chest.inside.visible = chest.t > 0; }
     },
   };
