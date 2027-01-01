@@ -37,7 +37,7 @@ Rust, moss and holes come after that, through `age.ts`, together with all the ot
 
 ## Schools
 
-- [ ] 1. The high school over the road, with the way in from below (first look 2:37 PM. Chris: "Oh wow, the school. I think I see the stairs."). **Too short, Chris, 2:51 PM, with Street View next to it:** "It looks a little short. The building could go up a little bit more. Not the underbridge part, that is fine. The actual physical school part." And: "It is pretty short if you actually physically look at it."
+- [x] 1. The high school over the road, **finished from outside on Jan 1, 2027, 8:40 AM**, on the real land of the bigger map, its floor above the road half a meter taller than measured. The inside and the way in from below are still to come: the doors are shut (first look 2:37 PM. Chris: "Oh wow, the school. I think I see the stairs."). **Too short, Chris, 2:51 PM, with Street View next to it:** "It looks a little short. The building could go up a little bit more. Not the underbridge part, that is fine. The actual physical school part." And: "It is pretty short if you actually physically look at it."
   - **The road and the opening under it stay exactly as they are.** Only the floor above gets taller, in the middle part and in both wings
   - Measure it in the laser scan and in a real picture: how high is the wall above the opening, compared with the opening itself? Take that proportion
   - If ours is the same already, go up a little anyway, about two feet, and let the windows grow with it, so that they do not look lost in the wall

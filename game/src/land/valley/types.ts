@@ -61,9 +61,11 @@ export type Layout = {
   bridgeEnds?: BridgeEnd[];
   /** Sidewalks, paths and the paving round shops. */
   walks?: Walk[];
-  /** The ground each building stands on: its outline, and how high its floor is. The land there is right already, and nothing may come up through it. */
   /** A house stands over a street here, and no survey sees the ground under it: from wall to wall it is as high as the street, whose middle is at `x`. */
   under?: { x0: number; x1: number; z0: number; z1: number; x: number }[];
+  /** Here a street has lines of its own (`world/marks.ts`), and the two yellow ones of `Road.paint` stop. */
+  unpainted?: { x0: number; x1: number; z0: number; z1: number }[];
+  /** The ground each building stands on: its outline, and how high its floor is. The land there is right already, and nothing may come up through it. */
   pads?: { points: Pt[]; floor: number }[];
   /** Land that has grown: how many of each there were before, and how far from the middle anybody could get then (m). What came later is laid on the ground of before, and moves none of it inside of that: an old save may have something standing there. */
   before?: { roads: number; walks: number; pads: number; lots: number; reach: number };

@@ -50,7 +50,13 @@ export const LEDGES: readonly Ledge[] = [
 ].map((l) => l.map(([x, z, top_, lean]) => ({ x, z, top: top_, lean })));
 export const rocksOf = (groundAt: Land, floor: number): Block[] => LEDGES.flatMap((l) => blocksOf(l, groundAt, floor));
 /** What is painted on the road there: one crosswalk at the foot of the rock, its bars in pairs beside the tracks of the wheels, and a broken yellow line down the middle. `long`: along the road. */
-export const PAINT_ = { cross: { z: -32.15, long: 2.05, wide: 0.27, at: [2.32, 1.3, 0.79, -0.27, -0.8, -1.86, -2.39, -3.36] }, line: { x: -0.05, wide: 0.115, long: 3.05, every: 7.4, from: -100, to: 92 } } as const;
+export const PAINT_ = { cross: { z: -32.15, long: 2.05, wide: 0.27, at: [2.32, 1.3, 0.79, -0.27, -0.8, -1.86, -2.39, -3.36] }, line: { wide: 0.115, long: 3.05, every: 7.4, from: -100, to: 92 } } as const;
+/** The middle of that road: it comes up from the town a step further west, and is straight from the house on. */
+export const roadMiddle = (z: number) => (z > -10 ? 0 : z > -44 ? ((z + 10) / 34) * 0.5 : Math.max(-1, -0.5 + ((z + 44) / 72) * 0.5));
+/** Where that line takes the place of the two yellow ones (`Layout.unpainted`, in the metres of the map). */
+export const SCHOOL_LINED = { x0: SCHOOL_AT.x - 9, x1: SCHOOL_AT.x + 9, z0: SCHOOL_AT.z + PAINT_.line.from, z1: SCHOOL_AT.z + PAINT_.line.to };
+/** The pole at the foot of the rock, and the one across the road that its wire goes up to. */
+export const SCHOOL_POLES: readonly Pt[] = [{ x: -7.3, z: -29 }, { x: 7.4, z: -68 }];
 /** The big firs and cedars that stand on it, by the photos (`Layout.planted`). */
 export const SCHOOL_TREES: readonly { x: number; z: number; size: number }[] = [[13.4, -24, 1.15], [14.8, -28.5, 1.25], [12.8, -33, 1.1], [18, -31, 1.2], [19.5, -24.5, 1.1], [16, -38, 1.15], [-19, -27, 1.1], [-17.5, -34, 1.2], [-22, -31, 1.15], [-15.5, -41, 1.1], [-24, -23, 1]].map(([x, z, size]) => ({ x, z, size }));
 const lowest = (groundAt: Land) => (points: readonly Pt[]) => Math.min(...points.map((p) => groundAt(p.x, p.z))) - 1;

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { SCHOOL_AT, SCHOOL_POLES } from '../src/world/school';
 import { sdPolygon } from '../src/land/valley/geom';
 import { toSegment } from '../src/land/valley/generate/places';
 import { solidOf, type Item } from '../src/world/clutter';
@@ -34,9 +35,10 @@ describe('a heap of tires', () => {
   });
   it('is drawn into the meshes that are there', () => { const shell = new Kit(), trim = new Kit(); layTires({ shell, trim }, laidOf('tires', 1), 1, pack); expect(shell.triangles + trim.triangles).toBeLessThan(8000); expect(shell.triangles).toBeGreaterThan(20); });
 });
+const atSchool = (i: { kind: string; x: number; z: number }) => i.kind === 'pole' && SCHOOL_POLES.some((p) => Math.hypot(i.x - p.x - SCHOOL_AT.x, i.z - p.z - SCHOOL_AT.z) < 0.01);
 describe.each([['Concrete', CONCRETE], ['Rockport', ROCKPORT]] as const)('the old tires in %s', (_, { plots, clutter, trades, layout, first }) => {
   const mine = clutter.items.filter((i) => i.kind === 'tires' || i.kind === 'tire'), heaps = mine.filter((i) => i.kind === 'tires'), roads = layout.roads!, far = (a: { x: number; z: number }, c: { x: number; z: number }) => Math.hypot(a.x - c.x, a.z - c.z);
-  it('come after everything else, so nothing that was there has moved', () => { expect(mine.length).toBeGreaterThan(1); for (const part of first ? [clutter.items.slice(0, first.items), clutter.items.slice(first.items)] : [clutter.items]) { const own = part.filter((i) => mine.includes(i)); expect(part.filter((i) => !i.line && i.kind !== 'ambulance').slice(-own.length)).toEqual(own); } /* and the ambulance after those */ }); // only the line of cars came later, with its own spots: queue.test.ts
+  it('come after everything else, so nothing that was there has moved', () => { expect(mine.length).toBeGreaterThan(1); for (const part of first ? [clutter.items.slice(0, first.items), clutter.items.slice(first.items)] : [clutter.items]) { const own = part.filter((i) => mine.includes(i)); expect(part.filter((i) => !i.line && i.kind !== 'ambulance' && !atSchool(i)).slice(-own.length)).toEqual(own); } /* and the ambulance after those, and the two poles at the school */ }); // only the line of cars came later, with its own spots: queue.test.ts
   it('lie by a wall: not in it, not in a doorway, not on a road or a sidewalk', () => {
     for (const i of mine) {
       const near = plots.filter((q) => Math.abs(q.p[0].x - i.x) < 90 && Math.abs(q.p[0].z - i.z) < 90); expect(Math.min(...near.map((q) => sdPolygon(i, q.p)))).toBeLessThan(HEAP[1] / 2 + 0.2);

@@ -12,7 +12,7 @@ import { into, outOf, placed, type Place } from '../src/world/grounds';
 import { Kit } from '../src/world/kit';
 import { along, longOf } from '../src/world/ledge';
 import { Panes } from '../src/world/panes';
-import { BOARD, CLEAR, GOALS_, LEDGES, PAINT_, PORCH, ROWS, SCHOOL, SCHOOL_AT, SCHOOL_ROUND, STAIRS, STAND, TRACK, WINGS, fieldFits, fieldGround, floorOf, holds, outOfTrack, rocksOf, schoolFits, schoolFloor, schoolSolids } from '../src/world/school';
+import { BOARD, CLEAR, GOALS_, LEDGES, PAINT_, PORCH, ROWS, SCHOOL, SCHOOL_AT, SCHOOL_POLES, SCHOOL_ROUND, STAIRS, STAND, TRACK, WINGS, fieldFits, fieldGround, floorOf, holds, outOfTrack, rocksOf, schoolFits, schoolFloor, schoolSolids } from '../src/world/school';
 import { raiseField, raiseSchool } from '../src/world/schoolView';
 
 globalThis.fetch = (async (u: string) => new Response(readFileSync(`public${u}`))) as unknown as typeof fetch;
@@ -50,6 +50,11 @@ describe('the school over the road, on its real ground', () => {
     const tops = climbs(solids); for (let z = -40; z < -11; z += 0.5) for (const x of [-3, 0, 3, 4.3]) expect(tops.topAt(x, z, land(x, z) + 0.4)).toBeLessThan(land(x, z) + 0.2);
   });
   it('is painted on the road: a crosswalk from edge to edge, and one broken line', () => { town.age = 0; const m = placed('school', { ...SCHOOL_AT }).marks(real), at = m.map((q) => ({ x: q.x - SCHOOL_AT.x, z: q.z - SCHOOL_AT.z })); expect(m.every((q) => q.pic === 'bar' && q.on === 'street')).toBe(true); expect(at.filter((q) => Math.abs(q.z - PAINT_.cross.z) < 1e-6).length).toBe(8); expect(m.length).toBeGreaterThan(25); for (const q of at) expect(Math.abs(q.x)).toBeLessThan(3.5); });
+  it('has the yellow line of the real road there, and not the two of a street as well', () => { const all = AREA.layout.unpainted!, m = placed('school', { ...SCHOOL_AT }).marks(real).filter((q) => q.ux === 0 && q.uz === 1 && Math.abs(q.w - PAINT_.line.wide) < 1e-6); expect(m.length).toBeGreaterThan(20); for (const q of m) expect(all.some((b) => q.x > b.x0 && q.x < b.x1 && q.z > b.z0 && q.z < b.z1)).toBe(true); });
+  it('has a pole at the foot of the rock, clear of the road and of the rock, and its wire goes across to another', () => {
+    const last = AREA.clutter.items.slice(-2), spots = SCHOOL_POLES.map((p) => ({ x: p.x + SCHOOL_AT.x, z: p.z + SCHOOL_AT.z })); expect(last.map(({ x, z }) => ({ x, z }))).toEqual(spots); expect(AREA.clutter.wires.some(([a, b]) => a === last[0] && b === last[1])).toBe(true); expect(AREA.clutter.wires.filter((w) => w.includes(last[0])).length).toBe(2);
+    for (const p of SCHOOL_POLES) { expect(Math.abs(p.x)).toBeGreaterThan(4.5); for (const b of rocksOf(land, FLOOR)) expect(sdPolygon(p, b.points)).toBeGreaterThan(0.15); for (const i of AREA.clutter.items) if (!last.includes(i)) expect(sdPolygon({ x: p.x + SCHOOL_AT.x, z: p.z + SCHOOL_AT.z }, i.points)).toBeGreaterThan(0.3); }
+  });
   it('is not there for somebody who built on that spot', () => { expect(schoolFits([])).toBe(true); expect(schoolFits([middle(WINGS[0])])).toBe(false); expect(schoolFits([{ x: 0, z: 0 }])).toBe(false); expect(schoolFits([{ x: 40, z: 80 }])).toBe(true); expect(fieldFits([{ x: STAND.x, z: STAND.z - 2 }])).toBe(false); expect(fieldFits([{ x: 0, z: 0 }])).toBe(true); });
 });
 describe('its field', () => {

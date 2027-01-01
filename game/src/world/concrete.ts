@@ -13,12 +13,12 @@ import { overgrownOf, sprungUp } from './overgrown';
 import { bramblesOf } from './brambles';
 import { branchesOf } from './fallen';
 import { fits, shapeOf } from '../build/house';
-import { clutterOf } from './clutter';
+import { clutterOf, make } from './clutter';
 import { droppedOf, queueOf } from './queue';
 import { yardsOf } from './backyards';
 import { grillsOf } from './grills';
 import { churchGround, churchHedge, keptFree, markOwn } from './own';
-import { SCHOOL_AT, SCHOOL_LAWN, SCHOOL_ROUND, SCHOOL_TREES, SCHOOL_UNDER, SCHOOL_WALK, offSchool } from './school';
+import { SCHOOL_AT, SCHOOL_LAWN, SCHOOL_LINED, SCHOOL_POLES, SCHOOL_ROUND, SCHOOL_TREES, SCHOOL_UNDER, SCHOOL_WALK, offSchool } from './school';
 import { silosWeeds } from './silos';
 import { along, paving, plotOf } from './plots';
 import { newYards } from '../farm/garden';
@@ -130,8 +130,10 @@ const BEFORE = { plots: PLOTS.length, roads: ROADS.length, walks: CONCRETE.walks
   CONCRETE.pads!.push(...plots.map((q) => ({ points: q.p, floor: q.floor }))); CONCRETE.clear!.push(...homes.map((b) => b.points), ...parking, HALL.yard);
   CONCRETE.before = { roads: BEFORE.roads, walks: BEFORE.walks, pads: BEFORE.plots, lots: LOTS_BEFORE, reach: REACHED };
 }
-/** The high school stands over the road that comes up from Main Street: its lawn, the big trees on the rock beside it, and the sidewalk that runs through under it. */
-{ const at = (p: Pt): Pt => ({ x: p.x + SCHOOL_AT.x, z: p.z + SCHOOL_AT.z }); CONCRETE.under = [SCHOOL_UNDER]; CONCRETE.clear!.push(SCHOOL_ROUND.map(at), ...SCHOOL_LAWN.map((p) => p.map(at))); CONCRETE.walks!.push({ half: 0.8, points: SCHOOL_WALK.map(at), sidewalk: true, curbSide: 1 }); CONCRETE.planted = [...(CONCRETE.planted ?? []), ...SCHOOL_TREES.map((t) => ({ ...at(t), size: t.size, fir: true }))]; }
+/** The high school stands over the road that comes up from Main Street: its lawn, the big trees on the rock beside it, the sidewalk that runs through under it, and the last pole of the street, at the foot of the rock, with a wire across to the other side. */
+{ const at = (p: Pt): Pt => ({ x: p.x + SCHOOL_AT.x, z: p.z + SCHOOL_AT.z }); CONCRETE.under = [SCHOOL_UNDER]; CONCRETE.unpainted = [SCHOOL_LINED]; CONCRETE.clear!.push(SCHOOL_ROUND.map(at), ...SCHOOL_LAWN.map((p) => p.map(at))); CONCRETE.walks!.push({ half: 0.8, points: SCHOOL_WALK.map(at), sidewalk: true, curbSide: 1 }); CONCRETE.planted = [...(CONCRETE.planted ?? []), ...SCHOOL_TREES.map((t) => ({ ...at(t), size: t.size, fir: true }))];
+  const poles = SCHOOL_POLES.map((p, i) => ({ ...make('pole', at(p), -Math.PI / 2, 7100 + i), road: { x: -p.x, z: 0 } })), [foot, over] = poles, last = CLUTTER.items.filter((i) => i.kind === 'pole' && Math.abs(i.x - foot.x) < 4 && i.z < foot.z).reduce((p, q) => (q.z > p.z ? q : p));
+  CLUTTER.items.push(...poles); CLUTTER.wires.push([last, foot], [foot, over]); }
 /** Last of all, when everything that keeps away from them has its place: what grew into a way in to one of the real buildings is not there. */
 if (CONCRETE.planted) CONCRETE.planted = CONCRETE.planted.filter((v) => !v.grows || !keptFree(v));
 /* the last of all, so that nothing else moves */ CONCRETE.planted = [...(CONCRETE.planted ?? []), ...silosWeeds(), ...churchHedge()];

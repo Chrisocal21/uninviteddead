@@ -8,6 +8,13 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Jan 1, 2027
 
+### The high school, before and after
+
+![The high school over the road, before on the left and after on the right: from the side of the town with its name, the rock, the crosswalk and the pole, and from the other side with the entrance, the slabs of rock and the long wall of blocks](2027-01-01/0840-high-school-before-after.jpg)
+
+The high school over the road, before on the left and after on the right: from the side of the town with its name, the rock, the crosswalk and the pole, and from the other side with the entrance, the slabs of rock and the long wall of blocks  
+*8:40 AM, step The real places, Show off. File: `docs/pictures/2027-01-01/0840-high-school-before-after.jpg`*
+
 ### Cars, before and after
 
 ![Cars, before on the left and after on the right: dirty glass instead of a view straight through, a real camper shell, and no white van in a trench on the steep bank](2027-01-01/0210-cars-before-after.jpg)

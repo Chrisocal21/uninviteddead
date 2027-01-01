@@ -155,7 +155,8 @@ function paint(layout: Layout, px: Uint8Array) {
     const spots = new Map<number, { d: number; out: number }>();
     spotsAlong(layout, r, r.half + 2, (c, d) => { if (d < (spots.get(c)?.d ?? Infinity)) spots.set(c, { d, out: d - r.half - 0.5 }); });
     for (const o of paved) if (o !== r) spotsAlong(layout, o, o.half + JUNCTION + 2, (c, d) => { const s = spots.get(c); if (s) s.out = Math.max(s.out, o.half + JUNCTION - d); });
-    for (const [c, s] of spots) if (s.out < 0) px[c * 4 + 2] = r.paint === 2 ? 24 : 90;
+    const n = roadGrid(layout.size), where = (i: number) => ((i + 0.5) / n - 0.5) * layout.size, own = (c: number) => layout.unpainted?.some((b) => { const x = where(c % n), z = where(Math.floor(c / n)); return x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1; });
+    for (const [c, s] of spots) if (s.out < 0 && !own(c)) px[c * 4 + 2] = r.paint === 2 ? 24 : 90;
   }
 }
 
