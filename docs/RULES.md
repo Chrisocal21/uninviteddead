@@ -2,6 +2,26 @@
 
 *Part 3 of the plan. The map of all parts is in [MASTER.md](../MASTER.md).*
 
+
+## Make the usage last (Chris, Dec 31, 2026, 3:18 PM)
+
+**He wants it to last the whole five hours, not half of it. Testing stays first. What nobody sees or needs goes.** This counts over every older line that asks for more.
+
+1. **Two lanes on the laptop, not three.** The chat plans, writes and merges. It builds one thing at a time, and only when Chris asks for it. No helpers for something you can do yourself.
+2. **Tests, in two sizes.** While you work: type check and only the tests of what you touched. When a building or a step is finished: all tests, the build and one look in the game. Before anything goes live: everything, always.
+3. **One before and after, when it is finished, and only of the main things: what Chris and Claude talked about** (3:19 PM). The same spot, the same angle, both on one sheet: how it was and how it is now. For a new building: the empty spot, then the building. On the pictures page. Small fixes and things he never asked about get no picture, only a line. None after each pass, none every half hour. For yourself: small screenshots, and only when you need to see something. Looking at a picture costs too.
+4. **Measure speed once, when a step is finished.** Not in between.
+5. **Read only what the step needs:** the top of TODAY.md and the one entry in the list. Never a whole plan file or the whole day log.
+6. **Print little:** the last lines of a test run, not all of it. One line in the day log for each finished step.
+7. **Start a fresh chat after each finished building.** A long chat costs more with every message. All that matters stands in the day log and on GitHub.
+8. **When Chris says it gets tight (about 80%):** start nothing new, finish the step, push, stop.
+9. **The setting: Claude picks it, says it in one line, and waits** (Chris, 3:21 PM: "You should be telling me what we should be using and making it very clear. And not moving forward until you get the yes, I changed it out of me"). One setting for a whole batch, no switching back and forth:
+   - **High** is the normal one: buildings, props, menus, fixes, tests, merging
+   - **Extra High** only for a batch that is hard all the way through: two players, old saves, speed, how the dead find their way. Or when something failed twice on High
+   - **Medium** for a batch of only notes and lists
+   - **Next batch: High**
+10. **The same with everything he has to paste or switch:** one line, nothing after it but "Is it in?". Do not go on, and do not talk about something else, until he says yes.
+
 ## Read before you start
 
 1. **Part 4:** read "Start here" at the top, then find your task. Do only that one.

@@ -6,14 +6,14 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 31, 2026, 3:10 PM
+**Last update:** Dec 31, 2026, 6:35 PM
 
-- **Step:** the real places
-- **Doing:** High school pass 1, church on the hill, the bigger land
-- **Next:** Church through all five passes, then the silos
-- **The live game:** 628049c since 2:32 PM. What is new here waits for a yes from Chris
+- **Step:** The real places, two lanes
+- **Doing:** Lane 1: the bigger map, its two red tests first. Lane 2: the church on the hill
+- **Next:** Lane 1: the high school. Lane 2: the silos
+- **The live game:** 628049c since 2:32 PM, nothing new
 - **Stuck or broken:** nothing
-- **Waiting on Chris:** nothing
+- **Waiting on Chris:** His words on the sound
 
 ## Newest pictures
 
@@ -50,6 +50,8 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 
 **Dec 31, 2026**
 
+- **6:35 PM** Speed measured on a quiet computer, one version after the other, sharpness held at 100%: what is live 55.0 frames on average, today's branch 52.9. Today's branch without the first step of the bigger map 51.4, with it 53.3: **the step costs nothing.** The 10 frames this afternoon were a warm laptop and other programs beside it. The 2 frames to the live game are most likely the eighteen years. Slowest spot in both: the street of the first houses, about 35
+- **3:21 PM** Stopped cleanly on Chris's word. All branches are committed and pushed, what is half done says Unfinished. Where each one stands: top of TODAY.md. The new sound runs on Chris's computer for him to listen to
 - **3:10 PM** What eighteen years cost: 70 instead of 74 frames. No layer is expensive by itself, it is many small ones
 - **3:10 PM** The real fire hall is found: the small light roof at the very end of Main Street, on the corner by the old bridge. The house we made into one is a plain family house in the building register. Ours stays for today
 - **3:10 PM** Taken from the box at the top of TODAY.md: five passes for every building with a picture after each, the high school (floor above the road goes up), the church on the hill, the silos, ducts and roof boxes in pass 4. For the bell only a bell and a rope for now

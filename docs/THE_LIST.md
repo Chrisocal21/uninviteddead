@@ -12,7 +12,7 @@ The map today has 249 buildings, each on the spot of a real one. More houses com
 
 **Chris:** "They're decent. They still need a lot of work. The church is still basic shapes. The cement thing is in the game, but it needs a little bit more detail work."
 
-A building is not finished after the first look. It goes through all five, in this order, with a picture after each one:
+A building is not finished after the first look. It goes through all five, in this order, with **one** picture at the end, before and after on one sheet (Chris, 3:19 PM):
 
 1. **Shape:** the right size, the right roof, doors and windows where they really are
 2. **Edges:** frames, sills, gutters, trim, steps, the thickness of a wall. Nothing on a real house ends in a sharp line
