@@ -18,8 +18,8 @@ const FAR = 170;
 const SHEETS = [look('plain', 0.1, 0.16, 0.1, 0.75), look('plain', 0.07, 0.12, 0.22, 0.7), look('plain', 0.3, 0.24, 0.15, 0.8)], BARK = look('wood', 0.42, 0.34, 0.27), POLE = look('wood', 0.55, 0.46, 0.36), CUT = look('wood', 0.95, 0.8, 0.6), ROPE = look('plain', 0.4, 0.36, 0.28);
 
 /** One thing as it lies in a chest: true to size, along the chest, on its flattest side. What stands by itself and fits stays standing. */
-export function lying(thing: Object3D, id: ItemId): { object: Group; size: Vector3 } {
-  const o = thing.clone(), object = new Group(), turn = new Group(), box = new Box3(), size = new Vector3(), long = longOf(id);
+export function lying(thing: Object3D, id: ItemId, /** How long it is (m). */ long = longOf(id)): { object: Group; size: Vector3 } {
+  const o = thing.clone(), object = new Group(), turn = new Group(), box = new Box3(), size = new Vector3();
   o.visible = true; o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); turn.add(o); object.add(turn);
   object.updateMatrixWorld(true); box.setFromObject(object).getSize(size);
   const k = long / Math.max(size.x, size.y, size.z), stands = size.y >= size.x && size.y >= size.z && size.y * k < 0.13;

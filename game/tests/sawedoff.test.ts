@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isWhole } from '../src/loot/whole';
 import { Arms, YOURS, type GunId } from '../src/gun/rules';
 import { hotbar } from '../src/hud/rules';
 import { ITEMS, ITEM_IDS, PLACES, Pack, Pockets, type Spot } from '../src/loot/loot';
@@ -10,7 +11,7 @@ import { BAR, DRAWER, HAD, barOf, drawerOf } from '../src/loot/sawedoff';
 const mine = (guns: () => readonly GunId[], shells = 6) => new Arms({ pistol: 24, shotgun: shells, pump: shells, rifle: 9 }, () => ['hunting'], undefined, guns);
 const old = { hours: 30, home: { x: 1, z: 2 } };
 describe('the sawed-off is not in your hands at the start', () => {
-  it('you begin with the pistol alone', () => { expect(YOURS).toEqual(['pistol']); const p = new Pack(); expect(p.guns()).toEqual(['pistol']); p.add({ id: 'shotgun', n: 1 }); expect(p.guns()).toEqual(['pistol', 'shotgun']); expect(ITEMS.shotgun).toMatchObject({ name: 'Sawed-off shotgun', kind: 'gun' }); expect(ITEM_IDS.at(-1)).toBe('shotgun'); });
+  it('you begin with the pistol alone', () => { expect(YOURS).toEqual(['pistol']); const p = new Pack(); expect(p.guns()).toEqual(['pistol']); p.add({ id: 'shotgun', n: 1 }); expect(p.guns()).toEqual(['pistol', 'shotgun']); expect(ITEMS.shotgun).toMatchObject({ name: 'Sawed-off shotgun', kind: 'gun' }); expect(ITEM_IDS.filter((i) => !isWhole(i)).at(-1)).toBe('shotgun'); });
   it('its key does nothing until you have a long gun, and then brings the one you have', () => {
     let guns: GunId[] = ['pistol']; const a = mine(() => guns); expect(a.shotgun).toBeNull(); expect(a.update(0.1, { pick: 'shotgun' })).toEqual([]); expect(a.id).toBe('pistol');
     guns = ['pistol', 'pump']; expect(a.shotgun).toBe('pump'); a.update(0.1, { pick: 'shotgun' }); expect(a.id).toBe('pump');
