@@ -3,11 +3,11 @@ import { look } from '../build/skins';
 import type { Pt } from '../land/valley/types';
 import type { V } from './kit';
 import type { Crew } from './facade';
-import { BLOCK_DOOR, OVER, OVER_LONG, WALK, footOf, legsOf, overAt, overHigh, shown, signsOf, walkOf, type Block, type Lay } from './groundwork';
+import { BLOCK_DOOR, OVER, OVER_LONG, PLUS, WALK, footOf, legsOf, overAt, overHigh, shown, signsOf, walkOf, type Block, type Lay } from './groundwork';
 import { letters, longOf } from './letters';
 
 type Land = (x: number, z: number) => number;
-const WALL = look('plain', 0.46, 0.46, 0.45), ROOF = look('plain', 0.33, 0.33, 0.34), HOLE = look('plain', 0.12, 0.12, 0.13), PLATE = look('plain', 0.85, 0.84, 0.78), INK = look('plain', 0.02, 0.02, 0.02), POLE = look('wood', 0.6, 0.55, 0.48), TIP = look('plain', 0.85, 0.3, 0.05), STEEL = look('plain', 0.24, 0.17, 0.13), POURED = look('concrete', 0.8);
+const WALL = look('plain', 0.46, 0.46, 0.45), ROOF = look('plain', 0.33, 0.33, 0.34), HOLE = look('plain', 0.12, 0.12, 0.13), PLATE = look('plain', 0.85, 0.84, 0.78), INK = look('plain', 0.02, 0.02, 0.02), POLE = look('wood', 0.6, 0.55, 0.48), TIP = look('plain', 0.85, 0.3, 0.05), STEEL = look('plain', 0.24, 0.17, 0.13), POURED = look('concrete', 0.8), GREEN = look('plain', 0.03, 0.36, 0.1);
 
 function block(k: Crew['shell'], b: Block, at: Land) {
   const { y, low } = footOf(b, at), d = low - y, h = b.high, w = b.long / 2, e = b.wide / 2; k.at(b.x, y, b.z, b.yaw);
@@ -45,9 +45,15 @@ function crest(pairAt: (x: number, z: number) => Crew) {
   for (const p of all) body(p, high); for (const p of [...walkOf(-half, wall - half), ...walkOf(half - wall)]) body(p, high + rail);
 }
 
+/** The board of the green plus: no name on it, the same from both sides. */
+function plus(k: Crew['shell'], at: Land) {
+  const { x, z, yaw, half: h, low } = PLUS, y = at(x, z); k.at(x, y, z, yaw).post(0, -0.3, 0, 0.12, low + 0.35, STEEL).box(0, low, 0, h * 2, h * 2, 0.1, PLATE);
+  for (const t of [0, Math.PI]) k.at(x, y, z, yaw + t).box(0, low + h * 0.38, 0.055, h * 0.44, h * 1.24, 0.03, GREEN).box(0, low + h * 0.78, 0.055, h * 1.24, h * 0.44, 0.034, GREEN);
+}
+
 export function raiseGroundwork(blocks: readonly Block[], lays: readonly Lay[], pairAt: (x: number, z: number) => Crew, at: Land) {
   for (const b of blocks) block(pairAt(b.x, b.z).shell, b, at);
   for (const l of lays) if (l.marked) stakes(pairAt, l, at);
-  bridge(pairAt, at); crest(pairAt);
+  bridge(pairAt, at); crest(pairAt); plus(pairAt(PLUS.x, PLUS.z).shell, at);
   if (shown.numbers) for (const s of signsOf()) sign(pairAt(s.x, s.z).shell, s.text, s.x, s.z, s.yaw, at);
 }

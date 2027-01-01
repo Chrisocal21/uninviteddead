@@ -7,6 +7,7 @@ import type { Bare } from '../land/index';
 import { sdPolygon } from '../land/valley/geom';
 import type { Pt } from '../land/valley/types';
 import type { Solid } from '../gun/cast';
+import { ballDirt } from './ballfield';
 
 /** 0 not placed, 1 groundwork, 2 real shape, 3 detail, 4 aged, 5 inside. */
 export type Stage = 0 | 1 | 2 | 3 | 4 | 5;
@@ -24,9 +25,9 @@ const GUESS = { guess: true } as const, MOVED = { guess: true, moved: true } as 
 export const PLACES: readonly Row[] = [
   // the school and the south
   row(1, 'High School', 'stands', -936, 892, 46, 84, 12, 0, 4, { post: [-944, 845] }),
-  row(2, 'School Gym', 'new', -882, 917.75, 45.5, 50, 9, 270, 1, { roof: 'flat' }),
+  row(2, 'School Gym', 'new', -880.9, 917.75, 43.5, 47.8, 9, 270, 1, { roof: 'flat' }),
   row(3, 'School Field', 'ground', -727, 903, 176, 76, 0, null, 4, { post: [-727, 808] }),
-  row(4, 'Middle School', 'new', -860, 955, 88, 27, 6, 180, 1, { roof: 'gable' }),
+  row(4, 'Middle School', 'new', -860, 955.75, 88, 27, 6, 180, 1, { roof: 'gable' }),
   row(5, 'Elementary School', 'stands', -1247, 925, 37, 173, 3.6, 135, 3),
   row(6, 'School District Office', 'new', -1010.5, 933.5, 47, 25, 4.5, 180, 1, { roof: 'gable', ...GUESS }),
   row(7, 'School Garden', 'stands', -1170, 870, 21, 11, 3.6, 188, 3),
@@ -93,6 +94,7 @@ export const PLACES: readonly Row[] = [
 export const ALSO: readonly { letter: string; name: string; x: number; z: number; guess?: true }[] = [
   { letter: 'A', name: 'Trail Trestle', x: 250, z: 368.5, guess: true }, { letter: 'B', name: 'Railcar Bridge', x: 388, z: 349.5, guess: true }, { letter: 'C', name: 'Spot for the Boxcar', x: -893, z: 430, guess: true },
   { letter: 'D', name: 'Way Out: School Field', x: -684, z: 862 }, { letter: 'E', name: 'Way Out: Airfield', x: -938, z: 1116 }, { letter: 'F', name: 'Way Out: Boat Landing', x: 903, z: 574, guess: true }, { letter: 'G', name: 'Way Out: Roadblock West', x: -1322, z: 398.5 }, { letter: 'H', name: 'Way Out: The Trail', x: -1366, z: 356 }, { letter: 'I', name: 'Way Out: The Hill', x: -715, z: 774, guess: true },
+  { letter: 'J', name: 'Hangars', x: -798, z: 1121 }, { letter: 'K', name: 'School Ball Fields', x: -1194, z: 1104 }, { letter: 'L', name: 'Concrete Yard', x: 158, z: 285 }, { letter: 'M', name: 'Green Plus', x: 74, z: 364.5 }, { letter: 'N', name: 'Hunting Trail', x: -1062, z: 136.5 }, { letter: 'P', name: 'Way to the Backcountry', x: -902, z: -86, guess: true },
 ];
 
 /** One plain block: `yaw` turns its front (own +z). `y`: what its floor is level with is the ground at its door. */
@@ -110,6 +112,8 @@ export const BLOCKS: readonly Block[] = [
   part(39, 276, 82, 0.3, 0.3, 8, 'round'), part(49, -250, 192.6, 1, 0.6, 1.4), part(45, -931, 1108, 3, 3, 5, 'round'),
   // both ends of the roadblock: the highway between them stays free
   part(0, -1331.4, 413.2, 3, 0.6, 0.9, 'flat', 1.2), part(0, -1328.5, 397.4, 3, 0.6, 0.9, 'flat', 1.2),
+  // the contractor's yard: what is left of a heap in the middle, to drive around, and the bins for sand and stones along the far edge
+  part(0, 160, 288, 9, 9, 1.6, 'round'), ...[139, 145, 151, 157].map((x) => part(0, x, 312.5, 0.6, 5, 1.8)), part(0, 148, 315.3, 18.6, 0.6, 1.8),
 ];
 const turned = (x: number, z: number, yaw: number, u: number, v: number): Pt => ({ x: x + u * Math.cos(yaw) + v * Math.sin(yaw), z: z - u * Math.sin(yaw) + v * Math.cos(yaw) });
 /** All of the ground a block takes, its own four corners. */
@@ -134,9 +138,36 @@ export const downstream = (by: number): Pt[] => beside(CREST, by);
 export const WALK = { mid: [{ x: 329.5, z: -856.2 }, ...downstream(2.1).slice(1, -1)] as readonly Pt[], high: 80.2, half: 2.5, wall: 0.3, rail: 1, deep: 10 } as const;
 /** It in pieces, each from corner to corner: between these two lines along it. */
 export const walkOf = (from: number = -WALK.half, to: number = WALK.half): Pt[][] => { const a = beside(WALK.mid, from), b = beside(WALK.mid, to); return a.slice(1).map((p, i) => [b[i], b[i + 1], p, a[i]]); };
+/**
+ * Streets, alleys and trails that the register did not have. They lie on the land and are on the maps, but they are no roads of the town: a new road would roll other cars and boxes, and those of an old save have their place.
+ * `half`: half as wide (m).
+ */
+export const STREETS: readonly { n: number; as: 'tar' | 'gravel' | 'dirt'; half: number; p: readonly (readonly [number, number])[] }[] = [
+  // the south of the town: a street of pines, two alleys behind the houses, a street that goes on, and one that ends in a round place to turn
+  { n: 0, as: 'tar', half: 2.8, p: [[-1225, 543], [-1120, 541.3]] }, { n: 0, as: 'gravel', half: 1.9, p: [[-1120, 541.3], [-1100, 541]] },
+  { n: 0, as: 'gravel', half: 1.6, p: [[-1078, 680], [-1000, 680], [-985, 675], [-941, 674]] }, { n: 0, as: 'gravel', half: 1.35, p: [[-1201, 252.3], [-1067, 252.3]] },
+  { n: 0, as: 'tar', half: 2.8, p: [[-1080, 734], [-1080, 837]] },
+  // north of Main Street: the alley runs through to the next street, and one more street goes up
+  { n: 0, as: 'gravel', half: 2, p: [[-1116, 162.2], [-1100, 164], [-1066, 165]] }, { n: 0, as: 'tar', half: 2.7, p: [[-816, 43], [-816, -24]] },
+  // two ways up the mountain, along the gentlest slopes there are: the hunters' trail, and from the end of a street into the backcountry
+  { n: 0, as: 'dirt', half: 0.75, p: [[-1065, 141], [-1066, 131], [-1075, 118], [-1072, 106], [-1075, 92], [-1078, 78], [-1080, 62], [-1080, 45], [-1083, 32], [-1084, 22], [-1081, 12], [-1079, 4], [-1072, -7], [-1084, -12], [-1082, -26], [-1089, -32], [-1102, -36], [-1113, -43], [-1124, -46], [-1132, -34], [-1148, -22], [-1160, -26], [-1176, -25], [-1190, -31], [-1195, -43], [-1185, -90], [-1187, -107], [-1185, -151], [-1195, -176], [-1203, -203], [-1205, -221], [-1215, -233], [-1239, -254], [-1251, -259], [-1257, -268], [-1257, -291], [-1250, -319], [-1260, -337], [-1263, -356], [-1271, -388], [-1264, -408], [-1251, -419]] },
+  { n: 0, as: 'gravel', half: 1.5, p: [[-899, -81], [-895, -93], [-895, -103]] }, { n: 0, as: 'dirt', half: 0.9, p: [[-895, -103], [-906, -132], [-912, -157], [-918, -174], [-936, -202], [-949, -239], [-954, -263], [-961, -286], [-967, -310], [-966, -318], [-942, -391], [-944, -398], [-958, -414], [-959, -419]] },
+  // the contractor's yard: up to the highway, and down to the road by the water
+  { n: 0, as: 'gravel', half: 3, p: [[132, 310], [138, 326], [137, 333], [126, 337], [118, 340]] }, { n: 0, as: 'gravel', half: 2.6, p: [[188, 311], [200, 321], [208, 333]] },
+];
+/** For the maps: the same as roads, each by its middle line. */
+export const mapped = (): { kind: 'paved' | 'gravel' | 'track'; half: number; points: Pt[] }[] => STREETS.map((s) => ({ kind: s.as === 'tar' ? 'paved' : s.as === 'gravel' ? 'gravel' : 'track', half: s.half, points: line(...s.p.map(([x, z]): [number, number] => [x, z])) }));
+/** Where a pool of water stood by the river: filled up to here, it is a concrete contractor's yard (`loadReal` does it, before anything else looks at the land). */
+export const FILLED = { high: 11.35, round: line([117, 268], [121.5, 254], [147, 246], [149, 260], [191, 261.5], [194, 268], [196, 285], [194, 306], [186, 315], [150, 319], [124, 313], [111, 298], [110, 280]) } as const;
+/** The shop with the green plus: its board stands by the sidewalk. */
+export const PLUS = { x: 76.6, z: 367.6, yaw: 0, half: 0.6, low: 1.9 } as const;
 export const LAYS: readonly Lay[] = [
+  ...STREETS.flatMap((s) => way(s.n, s.as, s.half, ...s.p.map(([x, z]): [number, number] => [x, z]))), lot(0, 'tar', disc(-1037.5, 577, 12.5), false),
+  lot(0, 'gravel', line([120, 268], [122.5, 252], [146, 247.5], [149, 260], [190.5, 261.5], [193, 268], [194.5, 285], [193, 306], [185, 313.5], [150, 318], [126, 311], [114, 297], [113, 282]), false),
+  // the ball fields by the school: the one with grass inside its bases, and two small ones all of earth
+  ...ballDirt().map((round) => lot(5, 'dirt', round, false)), lot(5, 'dirt', disc(-1102, 1021, 14.5), false), lot(5, 'dirt', disc(-1238, 1076, 13), false),
   // the school
-  ...way(2, 'slab', 1.2, [-907, 917.75], [-939, 917.75]), lot(4, 'tar', box(-904, -816, 976, 998)), ...way(4, 'tar', 3, [-866, 998], [-866, 1003]), ...way(4, 'slab', 1.2, [-860, 968.5], [-860, 976]),
+  ...way(2, 'slab', 1.2, [-904.8, 917.75], [-939, 917.75]), lot(4, 'tar', box(-904, -816, 976, 998)), ...way(4, 'tar', 3, [-866, 998], [-866, 1003]), ...way(4, 'slab', 1.2, [-860, 969.25], [-860, 976]),
   ...way(6, 'slab', 1, [-1010.5, 946], [-1010.5, 951]), ...way(6, 'gravel', 1.8, [-1030, 951.5], [-1030, 942]),
   lot(5, 'slab', box(-1311, -1298, 904, 945)), lot(5, 'slab', box(-1350, -1336, 937, 958)), lot(5, 'slab', box(-1330, -1312, 965, 985)), lot(7, 'dirt', box(-1186, -1160, 843, 857)),
   // the airfield: square ends, a place to park the planes, one to land, and the tank
@@ -184,7 +215,8 @@ export function groundSolids(blocks: readonly Block[], at: Land): { solids: Soli
   const deck: Solid[] = []; for (let u = 0; u < OVER_LONG - 0.1; u += 10) { const e = Math.min(u + 10, OVER_LONG), h = Math.min(y(u), y(e)); deck.push({ points: strip(u, e, -OVER.half, OVER.half), y0: h - OVER.thick, y1: h - 0.05 }); }
   const legs = legsOf().map(({ u, wood }): Solid => { const t = wood ? 0.2 : 0.6, points = strip(u - t, u + t, -OVER.half, OVER.half); return { points, y0: Math.min(...points.map((p) => at(p.x, p.z))) - 1, y1: y(u) - OVER.thick, wood }; });
   const walk = walkOf().map((points): Solid => ({ points, y0: WALK.high - WALK.deep, y1: WALK.high - 0.05 })), rails = [walkOf(-WALK.half, WALK.wall - WALK.half), walkOf(WALK.half - WALK.wall)].flat().map((points): Solid => ({ points, y0: WALK.high - WALK.deep, y1: WALK.high + WALK.rail }));
-  return { solids: [...blocks.map((b): Solid => { const f = footOf(b, at); return { points: roundOf(b), y0: f.low, y1: f.y + b.high }; }), ...legs, ...rails], hard: [...deck, ...walk] };
+  const g = at(PLUS.x, PLUS.z), post: Solid = { points: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => ({ x: PLUS.x + a * 0.08, z: PLUS.z + b * 0.08 })), y0: g - 0.3, y1: g + PLUS.low };
+  return { solids: [post, ...blocks.map((b): Solid => { const f = footOf(b, at); return { points: roundOf(b), y0: f.low, y1: f.y + b.high }; }), ...legs, ...rails], hard: [...deck, ...walk] };
 }
 /** The deck of the bridge and the walk on the dam are floors, for feet that are not far under them. */
 export function groundFloor(at: Land) { const y = overHigh(at), walk = walkOf(), ux = (OVER.b.x - OVER.a.x) / OVER_LONG, uz = (OVER.b.z - OVER.a.z) / OVER_LONG; return (x: number, z: number, feet: number) => { if (feet > WALK.high - 0.6 && walk.some((p) => sdPolygon({ x, z }, p) <= 0)) return WALK.high; const dx = x - OVER.a.x, dz = z - OVER.a.z, u = dx * ux + dz * uz; if (u < 0 || u > OVER_LONG || Math.abs(dz * ux - dx * uz) > OVER.half) return -Infinity; const h = y(u); return feet > h - 0.6 ? h : -Infinity; }; }

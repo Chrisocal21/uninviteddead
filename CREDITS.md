@@ -99,6 +99,8 @@ The research handoff does not import or license any third-party assets. Existing
 
 No raw pack or derived editable model was introduced into runtime. The gallery is art history, not production weapon assets; hosted review images are compressed copies of private original reviews.
 
+The streets, alleys, hangars and ball fields added on Jan 1, 2027 (`game/src/world/groundwork.ts`) were placed by hand after the USGS aerial photo, with street names and lines from US Census TIGER. Both public domain.
+
 The valley map (`game/public/assets/map/region.webp`, `region.dat`, `near.webp`), made Dec 28, 2026 by `tools/map/region.py`: land from the USGS 3D Elevation Program, the river from USGS 3DHP, highways from US Census TIGER. All public domain.
 
 The six towns compared when the place was picked (`docs/map/pnw_candidates.jpg`), made Dec 28, 2026: land from the USGS 3D Elevation Program, roads from US Census TIGER. Both public domain.

@@ -14,13 +14,27 @@ export type Part = { x: number; z: number; w: number; d: number; y0: number; y1:
 export const HOME = { x: -237, z: 67, yaw: 0.262 } as const;
 /** From base to base, and from home to the pitcher (m). */
 export const BASE_LINE = 27.4, MOUND = 18.4;
-const on = (x: number, z: number, yaw = 0) => { const c = Math.cos(HOME.yaw), s = Math.sin(HOME.yaw); return { x: HOME.x + x * c + z * s, z: HOME.z - x * s + z * c, yaw: HOME.yaw + yaw }; };
+/** The field south of the elementary school: it opens to the northeast. */
+export const SCHOOL_HOME = { x: -1203, z: 1094.5, yaw: (Math.PI * 3) / 4 } as const;
+type Plate = { x: number; z: number; yaw: number };
+const on = (x: number, z: number, yaw = 0, home: Plate = HOME) => { const c = Math.cos(home.yaw), s = Math.sin(home.yaw); return { x: home.x + x * c + z * s, z: home.z - x * s + z * c, yaw: home.yaw + yaw }; };
 /** Beside a foul line: so far along it and so far out, looking at the field. `side` 1 is third base. */
-const beside = (side: 1 | -1, along: number, out: number) => { const h = Math.SQRT1_2; return on(side * (along + out) * h, (along - out) * h, (-side * Math.PI) / 4); };
+const beside = (side: 1 | -1, along: number, out: number, home: Plate = HOME) => { const h = Math.SQRT1_2; return on(side * (along + out) * h, (along - out) * h, (-side * Math.PI) / 4, home); };
 export const FIELD: readonly { what: FieldKind; x: number; z: number; yaw: number }[] = [
   { what: 'backstop', ...on(0, -7.5) }, { what: 'dugout', ...beside(-1, 12.5, 7.5) }, { what: 'dugout', ...beside(1, 12.5, 7.5) }, { what: 'stand', ...beside(-1, 25, 8.6) }, { what: 'gear', ...beside(1, 22, 8) }, { what: 'bases', ...on(0, 0) },
   { what: 'swings', x: -277, z: 56.5, yaw: Math.PI / 2 }, { what: 'slide', x: -264.5, z: 54, yaw: -0.35 }, { what: 'spinner', x: -271, z: 49.6, yaw: 0.5 },
 ];
+/** What stands on the one by the school. */
+export const SCHOOL_FIELD: readonly { what: FieldKind; x: number; z: number; yaw: number }[] = [
+  { what: 'backstop', ...on(0, -6, 0, SCHOOL_HOME) }, { what: 'dugout', ...beside(-1, 13, 7, SCHOOL_HOME) }, { what: 'dugout', ...beside(1, 13, 7, SCHOOL_HOME) }, { what: 'bases', ...on(0, 0, 0, SCHOOL_HOME) },
+];
+/** The dugout on the side of first base is the home team's. */
+export const isHome = (f: { x: number; z: number }) => { const h = Math.hypot(f.x - HOME.x, f.z - HOME.z) < 100 ? HOME : SCHOOL_HOME; return (f.x - h.x) * Math.cos(h.yaw) - (f.z - h.z) * Math.sin(h.yaw) < 0; };
+/** Its bare earth, in pieces without a dent: a strip along each of the four base lines, wider behind the two far ones, round home plate and under the pitcher. */
+export function ballDirt(): Pt[][] {
+  const h = Math.SQRT1_2, at = (u: number, v: number) => { const p = on((u - v) * h, (u + v) * h, 0, SCHOOL_HOME); return { x: p.x, z: p.z }; }, box = (u0: number, u1: number, v0: number, v1: number) => [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)], B = BASE_LINE, disc = (d: number, r: number) => { const m = on(0, d, 0, SCHOOL_HOME); return Array.from({ length: 12 }, (_, i) => ({ x: m.x + Math.cos((i / 6) * Math.PI) * r, z: m.z + Math.sin((i / 6) * Math.PI) * r })); };
+  return [box(2, B - 2, -1.4, 1.4), box(-1.4, 1.4, 2, B - 2), box(B - 3, B + 8, -1.4, B + 3), box(-1.4, B - 3, B - 3, B + 8), disc(0, 3.6), disc(MOUND, 2.7)];
+}
 export const BACKSTOP = { half: 3.2, wing: 5.66, high: 4.6, low: 3, boards: 0.95 } as const;
 export const DUGOUT = { wide: 8, deep: 2.4, high: 2.25, /** The low fence before it leaves this much free at each end. */ way: 1.75 } as const;
 export const STAND = { wide: 8, rows: 4, run: 0.62, first: 0.42, rise: 0.38 } as const;

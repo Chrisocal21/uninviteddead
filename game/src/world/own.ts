@@ -4,13 +4,14 @@
  */
 import { sdPolygon } from '../land/valley/geom';
 import type { Pt, Walk } from '../land/valley/types';
-import { FIELD, FIELD_KINDS, FIELD_OPEN, fieldParts, type FieldKind, type Part } from './ballfield';
+import { FIELD, FIELD_KINDS, FIELD_OPEN, SCHOOL_FIELD, fieldParts, type FieldKind, type Part } from './ballfield';
 import type { Solid } from '../gun/cast';
 import type { Climb } from './climbs';
 import type { Plot } from './plots';
 
 export const OWNS = ['hall', 'green', 'white'] as const;
-export type Own = (typeof OWNS)[number];
+/** And one drawing for the six of one kind, the hangars by the runway. */
+export type Own = (typeof OWNS)[number] | 'hangar';
 /** Where a building's own middle is, and how it is turned. Its x runs along the street, its z to the south. */
 export type Base = { x: number; z: number; yaw: number };
 export const spotOf = (b: Base, x: number, z: number): Pt => { const c = Math.cos(b.yaw), s = Math.sin(b.yaw); return { x: b.x + x * c + z * s, z: b.z - x * s + z * c }; };
@@ -74,7 +75,7 @@ export const FIXTURES: readonly Fixture[] = [
   { what: 'board', x: -401.3, z: 158.6, yaw: Math.PI }, { what: 'flag', x: -403.5, z: 160.3, yaw: Math.PI }, { what: 'shelter', x: -409.5, z: 158.2, yaw: Math.PI },
   // the white church: the wooden stairs to its door, the long curved flight up the hill, and the board at its foot
   { what: 'steps', ...spotOf(WHITE.base, WHITE.block.x0, WHITE.stairs.z0), yaw: WHITE.base.yaw }, { what: 'walk', x: -495.6, z: 16.4, yaw: 0 }, { what: 'notice', x: -494.4, z: 31.6, yaw: 0 },
-  ...(FIELD_OPEN ? FIELD : []),
+  ...(FIELD_OPEN ? [...FIELD, ...SCHOOL_FIELD] : []),
 ];
 /** The curved flight, from the foot of the stairs down to the street. */
 export const WALK = { wide: 1.5, line: [[-495.6, 16.4], [-497.4, 17.8], [-498.4, 20.2], [-497.9, 23.2], [-495.6, 25.7], [-492, 27.6], [-489, 30], [-487.5, 33.2], [-487.3, 37.4]].map(([x, z]) => ({ x, z })) } as const;
