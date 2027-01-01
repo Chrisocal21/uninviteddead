@@ -10,7 +10,7 @@ import type { Kit, Look } from './kit';
 import type { Behind } from './panes';
 import { ROOF_RED, barred, bayDoor, fireFront, fireTop, fireYard } from './firehall';
 import { hang, type Pic } from './pictures';
-import { along, grown, type Plot, type Side } from './plots';
+import { along, doorless, grown, type Plot, type Side } from './plots';
 import { LAND, TREAD, countFor, dropFor } from './stoops';
 import { PORCH, SOUND, attic, fallenShingles, patchesOf, porchDown, slope, tiredOf, type PorchDown, type Tired } from './tired';
 import { TRADES, type Style, type Trade, type TradeName } from './trades';
@@ -161,9 +161,9 @@ export function homeOf(q: Plot, rnd: () => number, other = q.kind === 'other') {
   return { wall, cover, edge, paint, hard, low, base, shutters, sash, win, gable };
 }
 function house(c: Crew, q: Plot, { groundAt, clear }: Site) {
-  const { shell, trim } = c, rnd = mulberry32(q.seed ^ 0x2b5), other = q.kind === 'other', T = q.top - q.floor, { wall, cover, edge, paint, hard, low, base, shutters, sash, win, gable } = homeOf(q, rnd), dead = rnd() < 0.12;
+  const { shell, trim } = c, rnd = mulberry32(q.seed ^ 0x2b5), other = q.kind === 'other', T = q.top - q.floor, { wall, cover, edge, paint, hard, low, base, shutters, sash, win, gable } = homeOf(q, rnd), dead = rnd() < 0.12, shut = doorless(q, groundAt);
   q.sides.forEach((s, i) => {
-    const front = i === q.front, L = s.L, open = clear(i), back = !front && i === (q.front + 2) % q.sides.length; for (const k of [shell, trim, c.panes]) k.at(s.a.x, q.floor, s.a.z, yawOf(s));
+    const front = i === q.front && !shut, L = s.L, open = clear(i), back = i !== q.front && i === (q.front + 2) % q.sides.length; for (const k of [shell, trim, c.panes]) k.at(s.a.x, q.floor, s.a.z, yawOf(s));
     shell.top = trim.top = T; foot(shell, q, s, groundAt, base, hard ? 0.02 : -0.015);
     const doorW = other ? 0 : 0.95, garage = front && !other && q.floors === 1 && L > 11.5 && rnd() < 0.55 ? (q.door < L / 2 ? { from: L - 3.4, to: L - 0.9 } : { from: 0.9, to: 3.4 }) : null, barn = other && front ? Math.min(2.6, L * 0.55) : 0;
     for (let f = 0; f < q.floors; f++) {
