@@ -2,6 +2,12 @@
 
 Newest first. Reload the page to see more. Nothing here is live yet.
 
+## The church on the hill, before and after
+
+Dec 31, 2026, 11:07 PM
+
+![The church on the hill, before and after](2027-01-01-07-07-22-the-church-on-the-hill-before-and-after.jpg)
+
 ## High school, pass 1 of 5: shape, NOT finished. Above: 2:37 PM in the game. Below: the same spot now, only the shape, drawn outside the game. The floor over the road is about 2 feet taller, the windows with it, the opening is as it was, and the rock stands on both sides of the road
 
 Dec 31, 2026, 3:18 PM, The high school over the road
