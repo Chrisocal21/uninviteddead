@@ -46,22 +46,33 @@ class Points {
   }
 }
 
+type Rules = Pick<Layout, 'clear' | 'planted' | 'evergreen' | 'roads' | 'walks'>;
+/** What people made, with its boxes, and the noise: worked out once for the whole land, not again for each of its 1,849 tiles (Jan 1, 2027: that was most of the planting). */
+const survey = (layout: Rules, seed: number) => {
+  const boxed = (c: { x: number; z: number }[]) => ({ c, box: boxOf(c) });
+  return {
+    noise: createNoise2D(seed ^ 0x3f17), yards: (layout.clear ?? []).map(boxed), firs: (layout.evergreen ?? []).map(boxed),
+    streets: [...(layout.roads ?? []), ...(layout.walks ?? []).filter((w) => !w.solid)].flatMap((r) => r.points.slice(1).map((b, i) => {
+      const a = r.points[i]; return { a, b, half: r.half, x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, reach: 12 + Math.hypot(b.x - a.x, b.z - a.z) / 2, box: boxOf([a, b]) };
+    })),
+  };
+};
+
 /** One tile's plants. Every random number comes from the tile's own generator, so a tile never depends on its neighbours. */
-export function scatterTile(valley: Valley, tx: number, tz: number, seed: number, layout: Pick<Layout, 'clear' | 'planted' | 'evergreen' | 'roads' | 'walks'> = {}): TileData {
+export function scatterTile(valley: Valley, tx: number, tz: number, seed: number, layout: Rules = {}, made = survey(layout, seed)): TileData {
   const { size } = valley, rng = mulberry32(parseInt(hash([seed, tileDice(size, tx), tileDice(size, tz)]), 16));
   const x0 = tileStart(size, tx), z0 = tileStart(size, tz);
-  const bearing = new Points(), data = new Map<PlantKind, number[]>(), noise = createNoise2D(seed ^ 0x3f17);
+  const bearing = new Points(), data = new Map<PlantKind, number[]>(), { noise } = made;
   const near = (p: { x: number; z: number }, m: number) => p.x > x0 - m && p.x < x0 + TILE_SIZE + m && p.z > z0 - m && p.z < z0 + TILE_SIZE + m;
-  const streets = [...(layout.roads ?? []), ...(layout.walks ?? []).filter((w) => !w.solid)].flatMap((r) => r.points.slice(1).map((b, i) => ({ a: r.points[i], b, half: r.half })))
-    .filter(({ a, b }) => near({ x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }, 12 + Math.hypot(b.x - a.x, b.z - a.z) / 2)).map((s) => ({ ...s, box: boxOf([s.a, s.b]) }));
+  const streets = made.streets.filter((s) => near(s, s.reach));
   const onStreet = (x: number, z: number, m: number) => streets.some((s) => atLeast(s.box, x, z) < s.half + m && toSegment(x, z, s.a, s.b).d < s.half + m);
   const site: SiteInfo = { b: undefined as never, slope: 0, moisture: 0, waterDepth: 0, wet: false, edge: 0, patch: 0, northness: 0, height: 0 };
   // what people planted goes in first, and the wild plants keep clear of it
   const planted = (layout.planted ?? []).filter((p) => !p.grows && p.x >= x0 && p.x < x0 + TILE_SIZE && p.z >= z0 && p.z < z0 + TILE_SIZE && !valley.isWater(p.x, p.z));
-  const yards = (layout.clear ?? []).filter((c) => c.some((p) => p.x > x0 - 200 && p.x < x0 + 264 && p.z > z0 - 200 && p.z < z0 + 264)).map((c) => ({ c, box: boxOf(c) })) // near this tile
-    .filter(({ box: b }) => b.x1 > x0 - 12 && b.x0 < x0 + TILE_SIZE + 12 && b.z1 > z0 - 12 && b.z0 < z0 + TILE_SIZE + 12);
+  const beside = (b: { x0: number; x1: number; z0: number; z1: number }, m: number) => b.x1 > x0 - m && b.x0 < x0 + TILE_SIZE + m && b.z1 > z0 - m && b.z0 < z0 + TILE_SIZE + m;
+  const yards = made.yards.filter(({ c, box }) => beside(box, 12) && c.some((p) => p.x > x0 - 200 && p.x < x0 + 264 && p.z > z0 - 200 && p.z < z0 + 264));
   const inYard = (x: number, z: number, m: number) => yards.some(({ c, box }) => atLeast(box, x, z) < m && sdPolygon({ x, z }, c) < m);
-  const firs = (layout.evergreen ?? []).map((c) => ({ c, box: boxOf(c) }));
+  const firs = made.firs.filter(({ box }) => beside(box, 0));
 
   for (const kind of ORDER) {
     const rule = SPECIES[kind].scatter, isTree = TREE_KINDS.includes(kind), big = BEARING.has(kind), evergreen = kind === 'pine' || kind === 'spruce', // firs never turn yellow
@@ -139,8 +150,8 @@ export function scatterTile(valley: Valley, tx: number, tz: number, seed: number
 }
 
 /** Every tile of the land, row by row from the north-west corner. `first`: the square in its middle that it began with, if it has grown since. The tiles that were there then are rolled on that. */
-export function scatterAll(valley: Valley, layout: Pick<Layout, 'seed' | 'clear' | 'planted' | 'evergreen' | 'roads' | 'walks'>, first: Valley | null = null, /** Only these, for tests. */ only: (tx: number, tz: number) => boolean = () => true): TileData[] {
-  const out: TileData[] = [], n = tilesOf(valley.size), was = first ? tilesOf(first.size) : 0, off = (n - was) / 2, old = (t: number) => t >= off && t < off + was;
-  for (let tz = 0; tz < n; tz++) for (let tx = 0; tx < n; tx++) if (only(tx, tz)) out.push(first && old(tx) && old(tz) ? { ...scatterTile(first, tx - off, tz - off, layout.seed, layout), tx, tz } : scatterTile(valley, tx, tz, layout.seed, layout));
+export function scatterAll(valley: Valley | null, layout: Pick<Layout, 'seed' | 'size' | 'clear' | 'planted' | 'evergreen' | 'roads' | 'walks'>, first: Valley | null = null, /** Only these. Without `valley`, they are all in the first square. */ only: (tx: number, tz: number) => boolean = () => true): TileData[] {
+  const made = survey(layout, layout.seed), out: TileData[] = [], n = tilesOf(valley?.size ?? layout.size), was = first ? tilesOf(first.size) : 0, off = (n - was) / 2, old = (t: number) => t >= off && t < off + was;
+  for (let tz = 0; tz < n; tz++) for (let tx = 0; tx < n; tx++) if (only(tx, tz)) out.push(first && old(tx) && old(tz) ? { ...scatterTile(first, tx - off, tz - off, layout.seed, layout, made), tx, tz } : scatterTile(valley!, tx, tz, layout.seed, layout, made));
   return out;
 }

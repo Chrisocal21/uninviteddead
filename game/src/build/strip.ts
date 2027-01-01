@@ -16,10 +16,10 @@ export const NEEDS: Record<Tool, string> = { hammer: 'a hammer or a crowbar', wr
 /** Which one you would use for it, null when you have none, and nothing when it takes none. */
 export const toolFor = (t: Tool, count: (id: ItemId) => number): ItemId | null | undefined => (t === 'hands' ? undefined : DOES[t].find((id) => count(id) > 0) ?? null);
 
-/** With a crowbar wood comes apart in about half the time, and a board that would have split comes off whole. The dead do not hear it either. */
-export const withTool = (s: Strip, tool: ItemId | null | undefined): Strip => (tool === 'crowbar' && s.tool === 'hammer' ? { ...s, long: s.long * 0.55, gives: s.gives.map((g) => (g.id === 'plank' && g.n >= 2 ? { ...g, n: g.n + 1 } : { ...g })) } : s);
+/** With a crowbar wood comes apart in about half the time, and a board that would have split comes off whole. The dead do not hear it either. What you made yourself never gives more than went into it. */
+export const withTool = (s: Strip, tool: ItemId | null | undefined): Strip => (tool === 'crowbar' && s.tool === 'hammer' ? { ...s, long: s.long * 0.55, gives: s.gives.map((g) => (g.id === 'plank' && g.n >= 2 && !s.yours ? { ...g, n: g.n + 1 } : { ...g })) } : s);
 /** `name`: as in "the ...". `say`: what you do, as in "Hold F to ...". `long`: how long it takes (s). */
-export type Strip = { name: string; say: string; tool: Tool; long: number; gives: Stack[] };
+export type Strip = { name: string; say: string; tool: Tool; long: number; gives: Stack[]; /** You put it down yourself (`camp/whole.ts`). */ yours?: true; /** It rings: it is metal, and a hammer does it all the same. */ rings?: true };
 type Parts = Partial<Record<ItemId, number>>;
 /** The name, the tool, how long (s), and what is in it. With a length at the end (m), that is for each metre of it, and for no more than so many. */
 type Made = readonly [string, Tool, number, Parts, number?];
@@ -90,7 +90,8 @@ export function stripStreet(kind: Kind, done: readonly CarPart[] = []): Strip | 
   const m = STREET[kind]; return m ? stripped(m, 1) : null;
 }
 
-const word = (id: ItemId, n: number) => (id === 'fiber' ? 'plant fiber' : wordFor(id as Stuff, n));
+const GROWN: Partial<Record<ItemId, [string, string]>> = { fiber: ['plant fiber', 'plant fiber'], branch: ['branch', 'branches'], can: ['empty can', 'empty cans'] };
+const word = (id: ItemId, n: number) => GROWN[id]?.[n === 1 ? 0 : 1] ?? wordFor(id as Stuff, n);
 /** "3 planks, 4 nails and 1 cloth". */
 export function inWords(gives: readonly Stack[]): string { const all = gives.map((s) => `${s.n} ${word(s.id, s.n)}`); return all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : (all[0] ?? 'nothing'); }
 /** All of it together, one pile of each. */

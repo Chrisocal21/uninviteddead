@@ -1,4 +1,5 @@
 /** How hard a playthrough is. Picked at the start of each one, and kept in its save. Pure rules. */
+import { together } from '../loot/drop';
 import type { Stack } from '../loot/loot';
 import { BITE } from '../zombie/mind';
 export type LevelId = 'easy' | 'normal' | 'hard';
@@ -33,7 +34,7 @@ export function spill(bags: Bag[], stacks: Stack[], at: { x: number; y: number; 
   if (!stacks.length) return;
   let b = bags.find((k) => Math.hypot(k.x - at.x, k.z - at.z) < 1.4 && Math.abs(k.y - at.y) < 1.2);
   if (!b) bags.push((b = { x: at.x, y: at.y, z: at.z, stacks: [], spare: true }));
-  for (const { id, n } of stacks) { const s = b.stacks.find((k) => k.id === id); if (s) s.n += n; else b.stacks.push({ id, n }); }
+  together(b.stacks, stacks);
 }
 /** You died: your pack stays where you fell, until you go and get it. Older bags stay too: nothing is lost for good (rule 4). */
 export function dropBag(bags: Bag[], stacks: Stack[], at: { x: number; y: number; z: number }) {

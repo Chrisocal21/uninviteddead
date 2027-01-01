@@ -3,14 +3,26 @@
 *Part 3 of the plan. The map of all parts is in [MASTER.md](../MASTER.md).*
 
 
+## How work goes (Chris, Jan 1, 2027)
+
+**These replace every older rule about testing and about Codex in this file.**
+
+- **While you work:** type check, and only the tests for what you touched. All tests and the build run once, right before a push to `main`.
+- **One quick look in the game per step.** No second and third rounds.
+- **Speed is only measured at night,** when Chris is off the laptop. Never ask him to leave it during the day.
+- **Do not stop to ask him to check something.** Put it in [CHRIS_TESTS.md](CHRIS_TESTS.md) and keep going. The rain is the one thing you ask about.
+- **If a push breaks the game:** go back to the tag first, then fix it. Before a big push `main` gets a tag.
+- **Codex is only for polish,** because Chris has limited credits there. Everything else is Claude's, models too.
+- **Updates to Chris:** three lines at most. What is done, what is next, and if it is live.
+
 ## Make the usage last (Chris, Dec 31, 2026, 3:18 PM)
 
 **He wants it to last the whole five hours, not half of it. Testing stays first. What nobody sees or needs goes.** This counts over every older line that asks for more.
 
 1. **Two lanes on the laptop, not three.** The chat plans, writes and merges. It builds one thing at a time, and only when Chris asks for it. No helpers for something you can do yourself.
-2. **Tests, in two sizes.** While you work: type check and only the tests of what you touched. When a building or a step is finished: all tests, the build and one look in the game. Before anything goes live: everything, always.
+2. **Tests:** see "How work goes" above.
 3. **One before and after, when it is finished, and only of the main things: what Chris and Claude talked about** (3:19 PM). The same spot, the same angle, both on one sheet: how it was and how it is now. For a new building: the empty spot, then the building. On the pictures page. Small fixes and things he never asked about get no picture, only a line. None after each pass, none every half hour. For yourself: small screenshots, and only when you need to see something. Looking at a picture costs too.
-4. **Measure speed once, when a step is finished.** Not in between.
+4. **Speed:** only at night, see above.
 5. **Read only what the step needs:** the top of TODAY.md and the one entry in the list. Never a whole plan file or the whole day log.
 6. **Print little:** the last lines of a test run, not all of it. One line in the day log for each finished step.
 7. **Start a fresh chat after each finished building.** A long chat costs more with every message. All that matters stands in the day log and on GitHub.
@@ -50,14 +62,14 @@ Chris said it: **do not steal, reinvent from what we have.**
 | Tool | Does | Does not |
 |---|---|---|
 | Claude Code | Builds features and structure | Start the next task without a yes |
-| Codex | Reviews, tests, fixes bugs it can show, and small jobs with a brief (below) | Add features or restyle code without a brief |
+| Codex | Polish only, with a brief (below) | Anything else, models too |
 | Copilot | Explains code, small edits Chris asks for | Change how the game works |
 | ChatGPT | Reviews the plan, makes art | Touch code |
 
 - Claim a task in Part 4 before you start: `[claude]`, `[codex]` or `[copilot]`
 - Never edit a file another tool is working on
-- **Codex only gets small, boxed-in jobs** (Chris, Dec 31, 2026): in files nobody else is working on, always with a written brief, and always on its own branch, never `main`. The brief names the files it may touch and the ones it must not.
-- **Nobody else has the game open while speed is measured** (Chris, Dec 31, 2026). Codex closes its game first, and its test browser runs without sound (`--mute-audio`). Numbers from a run that was disturbed do not count.
+- **Codex is only for polish** (Chris, Jan 1, 2027): he has limited credits there. Everything else is Claude's, models too. When it does get a job: a written brief that names the files it may touch, and its own branch, never `main`.
+- **Nobody else has the game open while speed is measured**, and that happens only at night. Numbers from a run that was disturbed do not count.
 - **One tool in a folder at a time.** If `git status` shows changes you did not make, another tool is in the middle of something: leave its files alone and work in your own copy (`git worktree add ../ud-codex main --detach`). Before you stop, write in the handoff notes of Part 4 what is finished and what is not.
 - Start commit messages with your tag, for example `[claude] Add the doormat line`
 
@@ -72,7 +84,7 @@ Chris said it: **do not steal, reinvent from what we have.**
 - **Nothing goes in or gets pushed if something in it is known to be broken** (Chris, Dec 29, 2026). Tests are not enough: look at it in the game first. Fix it or leave it out.
 - What a hand holds looks real: one of a thing, true to size, held where a person would. Every new item gets an anchor in `game/src/player/anchors.ts`, or `null` if it does not belong in a hand.
 - Say so before you remove or change anything that already works
-- End every task with: what changed, what to look at, what is next. Under 10 lines.
+- **Updates are three lines at most** (Chris, Jan 1, 2027): what is done, what is next, and if it is live.
 - **Keep the page at `/roadmap` true** (Chris, Dec 30, 2026): whoever starts or finishes a piece changes `game/src/roadmap/roadmap.json` in the same push. No story in it. It looks like the pause menu of the game and stays short. **Tick the boxes** (Chris, Dec 31, 9:29 AM): what is built and tested is `built`, what people can play is `done`, under 2027 and in the part it belongs to. A few words you see at once, the rest behind a click (Dec 31, 2026). A new picture for its Pictures tab: `python3 tools/assets/road_pictures.py <picture> <name>`, then a line under `pictures`. Only what looks good, never a room code. **When something is made over, its new picture takes the place of the old one there** (Chris, Dec 31, 9:58 AM): same name, so nothing else has to change.
 - **Claude sorts new ideas, Chris does not have to** (Chris, Dec 31, 10:27 AM: "when I give you these ideas, you automatically place these ideas within that basket"). Every new idea goes into 2027, 2028 or 2029 right away, and in 2027 into a month. How to choose, and what to tell him: [ROADMAP.md](ROADMAP.md). **Story never goes on the page or into the repo.**
 - **The base game first, and the rest behind a switch** (Chris, Dec 31, 10:40 AM). What is not part of the base game yet goes in switched off, with one switch of its own. Off means nobody notices it: nothing loads, nothing is saved, old saves and the second player stay as they are, and a test proves that. How and in which order: [ROADMAP.md](ROADMAP.md).

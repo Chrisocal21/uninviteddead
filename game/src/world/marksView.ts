@@ -49,7 +49,7 @@ export function marksShape(marks: readonly Mark[], groundAt: (x: number, z: numb
 
 type F = Node<'float'>; type V3 = Node<'vec3'>;
 export function marksMaterial(picture: Texture, weather: Texture): MeshStandardNodeMaterial {
-  const m = new MeshStandardNodeMaterial({ metalness: 0, transparent: true, depthWrite: false, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }); m.name = 'marks';
+  const m = new MeshStandardNodeMaterial({ metalness: 0, transparent: true, depthWrite: false, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }); m.name = 'marks'; m.forceSinglePass = true; // flat: three would draw all of them twice, backs first
   const at = varying(attribute('_worn', 'vec3') as Node<'vec3'>), age = at.x as unknown as F, lot = at.y as unknown as F, paper = at.z.max(0) as unknown as F, track = at.z.negate().max(0) as unknown as F, t = texture(picture, uv()) as unknown as Node<'vec4'>, p = positionWorld, flat = smoothstep(0.5, 0.7, normalWorldGeometry.y) as unknown as F;
   const spot = mix(vec2(p.x.add(p.z), p.y), p.xz, flat).add(lot.mul(7)) as unknown as Node<'vec2'>, wide = texture(weather, spot.div(2.7)) as unknown as Node<'vec4'>, close = texture(weather, spot.yx.div(0.62)) as unknown as Node<'vec4'>, fine = texture(weather, spot.div(0.19)) as unknown as Node<'vec4'>;
   // paint: the sun bleaches it, and it comes off in patches: most where wheels went, least on a wall under the eaves

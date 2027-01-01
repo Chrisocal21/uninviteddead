@@ -6,14 +6,14 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Jan 1, 2027, 8:40 AM
+**Last update:** Jan 1, 2027, 10:51 AM
 
-- **Step:** The high school is finished from outside, on `wip/real-2`
-- **Doing:** Everything but the sound goes live, in steps (Chris's yes of Jan 1, 2027)
-- **Next:** Get it back: 4 frames, 23 seconds on a first visit, 0.7 GB on the graphics chip ([SPEED_LOG.md](SPEED_LOG.md))
-- **The live game:** 628049c since 2:32 PM, nothing new
+- **Step:** 5, bags
+- **Doing:** Five steps for today: 1. everything of Dec 31 but the sound, 2. the fire, dropping things and the dead falling like people, 3. the loading time, the memory and the lost frames of the bigger map, 4. the high school from outside. All four are live with this push. 5. bags. In the background: Chris's nine Meshy models
+- **Next:** The early game: shelves, water, snares, the cooler
+- **The live game:** to go back to the game of Dec 31 there is the tag `before-2027-01-01`
 - **Stuck or broken:** nothing
-- **Waiting on Chris:** Listening to the new sound (birds, crickets, pistol, is the hum gone), and pointing at one of the dead by ear. The old sound copy is closed, the new one runs. Where he saw the power line in the fire hall, if he still sees it
+- **Waiting on Chris:** nothing. What he can try is in [CHRIS_TESTS.md](CHRIS_TESTS.md)
 
 ## Newest pictures
 
@@ -61,7 +61,11 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 ## What happened, newest first
 
 **Jan 1, 2027**
-
+- **10:51 AM** **Live: the high school over the road, from outside,** and the bigger map draws a fifth to a quarter less. Its rooms, the gym and the field come later
+- **10:48 AM** The lost frames: the bigger map drew 5.4 to 6 million triangles a frame, now 4.1 to 4.7 (it was 3.4 to 4.1 before the map). Shadows, water, far houses, far cars and far trees are drawn by piece of land, so what you cannot see is left out. How many frames that gives back is measured one night.
+- **10:23 AM** The bigger map loads faster and takes less memory. First visit: everything ready in about 74 s (it was 106 or more), and New game can be pressed after about 48. Later visits: 52 s instead of 58, New game after about 30. The page uses about 500 MB less. Rough numbers, the laptop was in use; the proper test comes one night.
+- **9:20 AM** **Live: a fire that flickers and smokes, dropping and picking up things, and the dead fall like people.** L drops what is in your hand or what you point at in your pack, and it lies there as what it is. The fire is Codex's work. Looked at once in the game: a fire on Main Street, a plank dropped beside it, one of the dead lying flat on the road
+- **8:50 AM** **Live: the whole day's work of Dec 31,** without the sound. Chris saw the numbers and said yes. To go back there is the tag `before-2027-01-01`. One slip: the first push went out while the check of the roadmap page was red, two dates were missing there. Put right five minutes later, and from now on nothing is pushed unless every test is green
 - **8:40 AM** **The high school stands over the real road, finished from outside** (on `wip/real-2`)**.** Gray-green walls with a band of red brick, the name over the road, the yellow SLOW signs, the stepped rock on both sides, stairs under it, the entrance with its steps and ramp, and a pole with a wire across the road. You drive and walk through under it. All 1,978 tests pass, looked at by day, at night, in the old way of drawing and on low graphics. Its speed is not measured properly yet. Not there yet: the inside, the gym and the field
 - **8:10 AM** **The whole day's work is measured** against what is live, nobody at the computer: 69 frames on average, 73 before. The street of the first houses is faster, 63 instead of 56. A first visit takes 89 seconds to load instead of 66, a later one 49 instead of 37, and the graphics chip needs 3.6 GB instead of 2.9. Most likely the bigger map: it is three times as much land. A first round was thrown out, because it had measured the live game twice. **The old house with its door 10 m up** has no door there any more, and its wall is closed. All 1,968 tests pass, looked at in the game
 - **2:39 AM** **The day's work is one game** (on `day/dec-31`): the grown map, the fire hall, both churches, the silos, the fast street and his bugs. All 1,967 tests pass, the build works, and the fire hall and two streets were looked at without an error. Coming together would have left the third engine door dark inside, the tests caught it

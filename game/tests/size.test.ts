@@ -5,7 +5,7 @@ import { trunksOf } from '../src/camp/felling';
 import { scatterAll, scatterTile } from '../src/land/plants/scatter';
 import { hash, hashNumbers } from '../src/land/util/hash';
 import { computeBiomes, computeCover } from '../src/land/valley/generate/biomes';
-import { firstOf } from '../src/land/valley/generate';
+import { firstOf, generateTogether, generateValley, plantShare, type Share } from '../src/land/valley/generate';
 import { loadReal } from '../src/land/valley/real';
 import { SAMPLE, TILE_SIZE, gridOf, tileDice, tileStart, tilesOf, type Layout, type ValleyData } from '../src/land/valley/types';
 import { createValley, type Valley } from '../src/land/valley/valley';
@@ -29,6 +29,17 @@ describe('how big a place is', () => {
     const land = (size: number) => ({ size, isWater: () => false, coverAt: () => 0, normalAt: (x: number, z: number) => ({ x: Math.sin(x / 40) * 0.1, y: 0.99, z: Math.sin(z / 30) * 0.1 }), biomeAt: (x: number) => ({ forest: 0.5 + 0.5 * Math.sin(x / 70), meadow: 0.3, rock: 0, shore: 0, beach: 0 }), moistureAt: () => 0.2, waterDepthAt: () => 0, heightAt: (x: number, z: number) => 9 + Math.sin(x / 50) + Math.cos(z / 60), firAt: () => 0.5 }) as unknown as Valley;
     let many = 0; for (const [tx, tz] of [[0, 0], [24, 24], [7, 13], [12, 0]]) { const was = scatterTile(land(1600), tx, tz, 98237).plants, now = scatterTile(land(BIG), tx + 9, tz + 9, 98237).plants; many += was.kind.length; expect(now).toEqual(was); }
     expect(many).toBeGreaterThan(200); expect(scatterTile(land(BIG), 8, 9, 98237).plants).not.toEqual(scatterTile(land(BIG), 9, 9, 98237).plants);
+  });
+});
+
+describe('planting by three at once', () => {
+  it('gives the very same land as one alone, and everybody has something to do', async () => {
+    const size = 13 * TILE_SIZE, inner = 5 * TILE_SIZE, grid = gridOf(size), m = (grid - 1) / 2 + 1, cell = ((grid - 1) * SAMPLE) / (grid - 1); expect((grid - gridOf(inner)) % 4).toBe(0);
+    const layout: Layout = { seed: 7, size, floor: 0, rim: 0, base: 'meadow', ridges: [], areas: [], viewpoints: [], lake: { outline: [], depth: 0, level: 0 }, river: { points: [], width0: 0, width1: 0, depth: 0 }, real: { base: '', version: 1, river: [], inner }, roads: [{ kind: 'paved', half: 3, points: [{ x: -400, z: 20 }, { x: 380, z: -30 }] }] as Layout['roads'], clear: [[{ x: 10, z: 30 }, { x: 40, z: 30 }, { x: 40, z: 60 }, { x: 10, z: 60 }]], overgrown: { age: 1, kept: [] } };
+    const real = () => ({ g: { grid, cell, size: (grid - 1) * cell, h: Float32Array.from({ length: grid * grid }, (_, i) => 20 + 6 * Math.sin((i % grid) / 40) + 5 * Math.cos(i / grid / 55)) }, water: { mapGrid: m, level: new Float32Array(m * m).fill(NaN), flow: new Float32Array(m * m * 2), kind: new Uint8Array(m * m) }, river: [], woods: Uint8Array.from({ length: m * m }, (_, i) => ((i % m) * 3) % 256), firs: new Uint8Array(m * m).fill(90) });
+    const shares: Share[] = [], alone = generateValley(layout, { real: real() }), together = await generateTogether(layout, { real: real() }, async (s) => { shares.push(s); return plantShare(structuredClone(s)); });
+    expect(shares).toHaveLength(2); for (const s of shares) expect(plantShare(s).length).toBeGreaterThan(20); expect(together.tiles).toHaveLength(169); expect(alone.tiles.reduce((n, t) => n + t.plants.kind.length, 0)).toBeGreaterThan(500);
+    expect(together).toEqual(alone);
   });
 });
 

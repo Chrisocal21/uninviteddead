@@ -185,13 +185,15 @@ export class Kit {
   /** A post, square, from the ground up. */
   post(x: number, y: number, z: number, t: number, h: number, look: Look): this { return this.beam([x, y, z], [x, y + h, z], t, t, look, [0, 0, 1]); }
 
-  /** Only the shapes of all of them, for one shadow (`shade.ts`). `starts` gets where each begins in it: corners, and thirds of triangles. */
+  /** All of them in one shape, with Uint32 places. `starts` gets where each begins in it: corners, and thirds of triangles. */
   static shapes(all: Kit[], starts: Map<Kit, [points: number, thirds: number]>): BufferGeometry {
     let n = 0, m = 0; for (const k of all) { starts.set(k, [n, m]); n += k.n; m += k.m; }
-    const g = new BufferGeometry(), pos = new Float32Array(n * 3), idx = new Uint32Array(m);
-    for (const k of all) { const [a, b] = starts.get(k)!; pos.set(k.pos.subarray(0, k.n * 3), a * 3); for (let i = 0; i < k.m; i++) idx[b + i] = k.idx[i] + a; }
-    g.setAttribute('position', new BufferAttribute(pos, 3)); g.setIndex(new BufferAttribute(idx, 1)); g.computeBoundingSphere(); return g;
+    const g = new BufferGeometry(), pos = new Float32Array(n * 3), idx = new Uint32Array(m), nor = new Int8Array(n * 4), uv = new Float32Array(n * 2), col = new Uint8Array(n * 4), lay = new Uint16Array(n * 4);
+    for (const k of all) { const [a, b] = starts.get(k)!; pos.set(k.pos.subarray(0, k.n * 3), a * 3); nor.set(k.nor.subarray(0, k.n * 4), a * 4); uv.set(k.uv.subarray(0, k.n * 2), a * 2); col.set(k.col.subarray(0, k.n * 4), a * 4); lay.set(k.lay.subarray(0, k.n * 4), a * 4); for (let i = 0; i < k.m; i++) idx[b + i] = k.idx[i] + a; }
+    g.setAttribute('position', new BufferAttribute(pos, 3)); g.setAttribute('normal', new BufferAttribute(nor, 4, true)); g.setAttribute('uv', new BufferAttribute(uv, 2)); g.setAttribute('color', new BufferAttribute(col, 4, true)); g.setAttribute('_layer', new BufferAttribute(lay, 4, true)); g.setIndex(new BufferAttribute(idx, 1)); g.computeBoundingSphere(); return g;
   }
+  /** Nothing is looked up in it or drawn with it any more: its numbers are in the meshes now, and here they would lie a second time. */
+  done(): void { this.pos = new Float32Array(0); this.nor = new Int8Array(0); this.uv = new Float32Array(0); this.col = new Uint8Array(0); this.lay = new Uint16Array(0); this.idx = new Uint32Array(0); }
   geometry(): BufferGeometry {
     const g = new BufferGeometry(), { n } = this;
     g.setAttribute('position', new BufferAttribute(this.pos.slice(0, n * 3), 3));

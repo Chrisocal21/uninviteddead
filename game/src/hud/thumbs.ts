@@ -1,4 +1,4 @@
-/** The small pictures in the hotbar and the pack, all taken in one shot while the game loads. */
+/** The small pictures in the hotbar and the pack, all taken in one shot while the game loads. Nothing waits for it but the end of the loading. */
 import { Box3, DirectionalLight, Group, HemisphereLight, OrthographicCamera, Scene, Vector3, type Mesh, type Object3D, type WebGPURenderer } from 'three/webgpu';
 import { HELD_IDS, type HeldId } from '../gun/rules';
 import type { ItemId } from '../loot/loot';
@@ -9,8 +9,9 @@ const WIDE = 6, CELL = 160;
 /** The CSS that shows each of these. */
 export type Sheet<K> = Map<K, string>;
 
-export type Thumbs = { /** The CSS to show this one, or null if there is no picture. */ css(id: HeldId | ItemId): string | null };
-export async function createThumbs(renderer: WebGPURenderer, held: Record<HeldId, Object3D>, things: Things): Promise<Thumbs> {
+export type Thumbs = { /** All of the first ones are there. */ ready: Promise<void>; /** The CSS to show this one, or null if there is no picture. */ css(id: HeldId | ItemId): string | null };
+/** `late`: how something looks that has no picture yet. Its picture is taken the first time somebody asks for it, and is there a moment later. */
+export function createThumbs(renderer: WebGPURenderer, held: Record<HeldId, Object3D>, things: Things, late: (id: HeldId | ItemId) => Object3D | null = () => null): Thumbs {
   const scene = new Scene(), all: [HeldId | ItemId, Object3D][] = [];
   for (const id of HELD_IDS) { // they point down -z: turned to point right, tip up
     const o = held[id].clone(), side = group(o); o.visible = true; o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); side.rotation.y = -Math.PI / 2 + 0.25;
@@ -21,8 +22,9 @@ export async function createThumbs(renderer: WebGPURenderer, held: Record<HeldId
     if (!file) lean.rotation.set(0.42, -0.4, id === 'corn' || id === 'candy' ? 0.5 : 0); else if (file.startsWith('food')) lean.rotation.set(0.7, 0.5, 0.2); else lean.rotation.set(0.35, -0.45, 0);
     all.push([id, lean]);
   }
-  const where = await sheet_(renderer, scene, all);
-  return { css: (id) => where.get(id) ?? null };
+  const where: Sheet<HeldId | ItemId> = new Map(), asked = new Set(all.map(([id]) => id)), ready = sheet_(renderer, scene, all).then((got) => { for (const [id, css] of got) where.set(id, css); });
+  const ask = (id: HeldId | ItemId) => { if (asked.has(id)) return; asked.add(id); const o = late(id); if (o) void takePictures(renderer, [[id, o]]).then((got) => { where.set(id, got.get(id)!); }, (e: unknown) => console.error(e)); };
+  return { ready, css: (id) => { const have = where.get(id); if (have === undefined) ask(id); return have ?? null; } };
 }
 /** Many small things, each to fill its square, in one picture. */
 export const takePictures = <K>(renderer: WebGPURenderer, all: [K, Object3D][]): Promise<Sheet<K>> => sheet_(renderer, new Scene(), all);

@@ -7,6 +7,8 @@ import {
   Quaternion, SRGBColorSpace, Scene, Vector3, type Object3D,
 } from 'three/webgpu';
 import type { Landscape } from '../land';
+import { letGo } from '../land/render/handed';
+import { inPieces } from '../land/render/parts';
 import { PLANT_KINDS, TREE_KINDS } from '../land/plants/species';
 import { INSTANCE_STRIDE, type Pt } from '../land/valley/types';
 import { LAYERS, pictureAt } from '../world/kit';
@@ -72,7 +74,7 @@ function ground(o: Landscape): { mesh: Mesh; high: number; low: number } {
   const g = new BufferGeometry();
   g.setAttribute('position', new BufferAttribute(pos, 3)); g.setAttribute('uv', new BufferAttribute(uv, 2)); g.setIndex(new BufferAttribute(idx, 1));
   g.computeVertexNormals();
-  const map = new CanvasTexture(paint(o)); map.flipY = false; map.colorSpace = SRGBColorSpace; map.anisotropy = 4;
+  const seen = paint(o), map = new CanvasTexture(seen); map.onUpdate = () => { map.onUpdate = null; seen.width = seen.height = 1; }; /* the graphics chip has it now: 77 MB less on the page */ map.flipY = false; map.colorSpace = SRGBColorSpace; map.anisotropy = 4;
   const mesh = new Mesh(g, new MeshLambertNodeMaterial({ map })); mesh.receiveShadow = true;
   return { mesh, high, low };
 }
@@ -99,25 +101,26 @@ function trees({ data, valley }: Landscape): InstancedMesh[] {
   });
 }
 
-/** The town itself, in flat paint. The shapes are shared with the real one. */
+/** The town itself, in flat paint. Cars as they look from far off: all three kinds of each would stand in the same spot. */
 function built(town: Object3D): Mesh[] {
   const colors = LAYERS.map((l) => new Color(FLAT[l])), material = new MeshLambertNodeMaterial({ vertexColors: true, side: 2 });
-  const all: Object3D[] = []; town.traverse((o) => { if (o instanceof Mesh && !/trim|glass|door|furnished|flames|shade$/.test(o.name)) all.push(o); });
+  const all: Object3D[] = []; town.traverse((o) => { if (o instanceof Mesh && !/trim|glass|door|furnished|flames|shade$|^cars (near|far)$/.test(o.name)) all.push(o); });
+  const had = new Set<unknown>(); // many meshes draw a stretch of one and the same shape: that is taken once
   return all.flatMap((o) => {
-    const { geometry: from } = o as Mesh, layer = from.getAttribute('_layer'), tint = from.getAttribute('color'), g = new BufferGeometry();
+    const { geometry: from } = o as Mesh, layer = from.getAttribute('_layer'), tint = from.getAttribute('color'), g = new BufferGeometry(); if (had.has(from.getAttribute('position'))) return []; had.add(from.getAttribute('position'));
     g.setAttribute('position', from.getAttribute('position').clone()); g.setAttribute('normal', from.getAttribute('normal').clone());
     if (from.index) g.setIndex(from.index.clone());
     const n = from.getAttribute('position').count, col = new Float32Array(n * 3);
     if (!tint) for (let i = 0; i < n * 3; i++) col[i] = 0.1; // window glass
     else for (let i = 0; i < n; i++) { const c = layer ? colors[pictureAt(layer.getX(i))] : { r: 1, g: 1, b: 1 }; col[i * 3] = c.r * tint.getX(i); col[i * 3 + 1] = c.g * tint.getY(i); col[i * 3 + 2] = c.b * tint.getZ(i); }
     g.setAttribute('color', new BufferAttribute(col, 3));
-    const m = new Mesh(g, material); m.castShadow = m.receiveShadow = true;
+    const m = new Mesh(g, material); m.castShadow = m.receiveShadow = true; if (g.index) { inPieces(m, 500); g.computeBoundingSphere(); } letGo(g, { all: true });
     return [m];
   });
 }
 
 export type Picture = { /** The small scene it was taken of, for the map you open, and how high its land is. */ model: Scene; ground(x: number, z: number): number; pieces: { image: ImageBitmap; u: number; v: number }[]; /** Metres to a side of each piece. */ side: number };
-async function photograph(o: Landscape, town: Object3D): Promise<Picture> {
+function photograph(o: Landscape, town: Object3D): { picture: Picture; ready: Promise<void> } {
   const SIZE = o.layout.size, HALF = SIZE / 2, wide = SIZE * 0.7375, scene = new Scene(), { mesh, high, low } = ground(o), sun = new DirectionalLight('#ffe9cd', 3.5), side = PIECE / FINE;
   sun.position.set(SIZE * -0.5, SIZE * 0.625, SIZE * 0.325); sun.castShadow = true;
   Object.assign(sun.shadow.camera, { left: -wide, right: wide, top: wide, bottom: -wide, near: 50, far: SIZE * 2 });
@@ -131,18 +134,22 @@ async function photograph(o: Landscape, town: Object3D): Promise<Picture> {
     c.position.set(u + side / 2, rise * Math.cos(TILT) + 2500 * Math.sin(TILT), -rise * Math.sin(TILT) + 2500 * Math.cos(TILT));
     c.updateMatrixWorld(); shots.push(c); at.push({ u, v });
   }
-  const pictures = await snap(o.renderer, scene, shots, PIECE, PIECE); for (const p of pictures) dull(p.data, 0.62, 0.86);
-  const images = await Promise.all(pictures.map((p) => createImageBitmap(p)));
-  return { pieces: images.map((image, i) => ({ image, ...at[i] })), side, model: scene, ground: (x, z) => surface(o, x, z) };
+  const picture: Picture = { pieces: [], side, model: scene, ground: (x, z) => surface(o, x, z) };
+  const take = async () => {
+    const pictures = await snap(o.renderer, scene, shots, PIECE, PIECE); for (const p of pictures) dull(p.data, 0.62, 0.86);
+    const images = await Promise.all(pictures.map((p) => createImageBitmap(p)));
+    picture.pieces = images.map((image, i) => ({ image, ...at[i] }));
+  };
+  return { picture, ready: take() };
 }
 
-export type Minimap = { /** Where the player's feet are. Draws only when that has changed enough to see. */ at(x: number, y: number, z: number): void; /** The model, for the pause menu. */ picture: Picture };
-export async function createMinimap(canvas: HTMLCanvasElement, o: Landscape, town: Object3D): Promise<Minimap> {
-  const picture = await photograph(o, town), { pieces, side } = picture, g = canvas.getContext('2d', { alpha: false })!;
-  let u0 = NaN, v0 = NaN, size = 0;
+export type Minimap = { /** Its picture is there. */ ready: Promise<void>; /** Where the player's feet are. Draws only when that has changed enough to see. */ at(x: number, y: number, z: number): void; /** The model, for the pause menu. */ picture: Picture };
+export function createMinimap(canvas: HTMLCanvasElement, o: Landscape, town: Object3D): Minimap {
+  const { picture, ready } = photograph(o, town), { side } = picture, g = canvas.getContext('2d', { alpha: false })!;
+  let u0 = NaN, v0 = NaN, size = 0; void ready.then(() => { u0 = NaN; }, () => {});
   new ResizeObserver(() => { u0 = NaN; }).observe(canvas);
   return {
-    picture,
+    picture, ready,
     at(x, y, z) {
       const { u, v } = onMap(x, y, z);
       if (Number.isNaN(u0)) { size = Math.round(canvas.clientWidth * Math.min(2, devicePixelRatio)); if (!size) return; canvas.width = canvas.height = size; g.imageSmoothingQuality = 'high'; }
@@ -150,7 +157,7 @@ export async function createMinimap(canvas: HTMLCanvasElement, o: Landscape, tow
       if (Math.abs(u - u0) * k < 0.5 && Math.abs(v - v0) * k < 0.5) return;
       u0 = u; v0 = v;
       g.fillStyle = NIGHT; g.fillRect(0, 0, size, size);
-      for (const p of pieces) { const px = (p.u - u) * k + size / 2, py = (p.v - v) * k + size / 2, s = side * k; if (px < size && py < size && px + s > 0 && py + s > 0) g.drawImage(p.image, px, py, s + 0.5, s + 0.5); }
+      for (const p of picture.pieces) { const px = (p.u - u) * k + size / 2, py = (p.v - v) * k + size / 2, s = side * k; if (px < size && py < size && px + s > 0 && py + s > 0) g.drawImage(p.image, px, py, s + 0.5, s + 0.5); }
     },
   };
 }
