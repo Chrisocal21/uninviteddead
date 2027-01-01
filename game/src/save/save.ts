@@ -1,4 +1,6 @@
 /** What is kept between visits: one save in this browser, made at a bedroll or a bed. Old saves always load: whatever is missing or makes no sense falls back to how a new game has it. */
+import { isWood } from '../camp/circle';
+import { WOOD } from '../camp/numbers';
 import { CROPS, type CropId } from '../farm/garden';
 import { GUN_IDS, HELD_IDS, type GunId, type HeldId } from '../gun/rules';
 import { HAD } from '../loot/sawedoff';
@@ -90,7 +92,7 @@ const localOf = (s: Loose, place: PlaceId, half = halfOf(place), spot = spotIn(p
   bags: list(s.bags).slice(0, 200).flatMap((b) => { const p = spot(b), y = bag(b).y, all = stacks(bag(b).stacks); return p && all.length && typeof y === 'number' && Number.isFinite(y) ? [{ x: p.x, y, z: p.z, stacks: all, ...(bag(b).spare === true ? { spare: true as const } : {}) }] : []; }),
   beds: list(s.beds).map((b) => { const { wet, crop, grown, fed } = bag(b), c = has(CROPS, crop) ? crop : null; return { wet: num(wet, 0, 0, 1), crop: c, grown: c ? num(grown, 0, 0, CROPS[c].ripe) : 0, ...(c && fed === true ? { fed: true as const } : {}) }; }),
   rolls: list(s.rolls).flatMap((r): Roll[] => { const p = spot(r), y = bag(r).y; return p && typeof y === 'number' && Number.isFinite(y) ? [{ ...p, y, ...(bag(r).cans === true ? { cans: true } : {}) }] : []; }),
-  fires: list(s.fires).slice(0, 20).flatMap((f) => { const p = spot(f), { y, until } = bag(f); return p && [y, until].every((n) => typeof n === 'number' && Number.isFinite(n)) ? [{ x: p.x, y: y as number, z: p.z, until: until as number }] : []; }),
+  fires: list(s.fires).slice(0, 20).flatMap((f) => { const p = spot(f), { y, until, wood, cold } = bag(f); return p && [y, until].every((n) => typeof n === 'number' && Number.isFinite(n)) ? [{ x: p.x, y: y as number, z: p.z, until: until as number, ...(Array.isArray(wood) && wood.length ? { wood: wood.filter(isWood).slice(-WOOD.slots) } : {}), ...(cold === true ? { cold: true as const } : {}) }] : []; }),
   ...((all) => (all.length ? { dishes: all } : {}))(dishesOf(s.dishes)), ...((all) => (all.length ? { trunks: all } : {}))(trunksOf(s.trunks, half)), ...((all) => (all.length ? { baits: all } : {}))(baitsOf(s.baits, half)),
   looked: Object.fromEntries(Object.entries(bag(s.looked)).map(([k, v]) => [k, stacks(v)])),
   picked: Object.fromEntries(Object.entries(bag(s.picked)).filter((e): e is [string, number] => typeof e[1] === 'number' && Number.isFinite(e[1]))),

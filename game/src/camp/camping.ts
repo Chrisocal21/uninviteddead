@@ -2,6 +2,8 @@
 import type { Pt } from '../land/valley/types';
 import { ITEMS, type ItemId, type Pack } from '../loot/loot';
 import type { Ground, Roll } from './bedroll';
+import type { Burns } from './circle';
+import { WOOD } from './numbers';
 
 export type Need = Partial<Record<ItemId, number>>;
 export const FIRE_NEEDS = { branch: 6, fiber: 2 } as const, CANS_NEED = { can: 2, fiber: 2 } as const;
@@ -13,9 +15,9 @@ export const soFar = (p: Pack, n: Need) => all(n).map(([id, k]) => `${Math.min(p
 export function pay(p: Pack, n: Need): boolean { if (!has(p, n)) return false; for (const [id, k] of all(n)) p.spend(id, k); return true; }
 
 /** `until`: the hour since the game began at which it is out. */
-export type Fire = { x: number; y: number; z: number; until: number };
-/** How long it burns to begin with, how much one branch adds, and the most it holds (game hours). A night is nine and a half. */
-export const BURNS = 6, BRANCH = 1.5, MOST = 12;
+export type Fire = { x: number; y: number; z: number } & Burns;
+/** How long it burns to begin with: as many branches as fit on it. */
+export const BURNS = WOOD.slots * WOOD.burns.branch;
 /** How many fires of yours there can be. The oldest one goes. */
 export const FIRES = 12;
 export const lit = (f: Fire, now: number) => f.until > now;
@@ -30,10 +32,7 @@ export function pit(at: { x: number; z: number; yaw: number }, fires: Fire[], ro
   if (fires.some((f) => Math.hypot(f.x - p.x, f.z - p.z) < 1.5)) return 'There is a fire here already';
   return { ...p, y };
 }
-export function kindle(fires: Fire[], at: Pt & { y: number }, now: number): Fire { const f = { x: at.x, y: at.y, z: at.z, until: now + BURNS }; fires.push(f); while (fires.length > FIRES) fires.shift(); return f; }
-/** Would one more branch be of any use? */
-export const hungry = (f: { until: number }, now: number) => Math.max(now, f.until) + BRANCH <= now + MOST;
-export const feed = (f: { until: number }, now: number) => { f.until = Math.max(now, f.until) + BRANCH; };
+export function kindle(fires: Fire[], at: Pt & { y: number }, now: number): Fire { const f: Fire = { x: at.x, y: at.y, z: at.z, until: now + BURNS, wood: Array.from({ length: WOOD.slots }, () => 'branch') }; fires.push(f); while (fires.length > FIRES) fires.shift(); return f; }
 export const fireBy = (fires: Fire[], at: { x: number; y: number; z: number }, reach = 1.7): Fire | null => fires.reduce<{ f: Fire | null; d: number }>((b, f) => { const d = Math.hypot(f.x - at.x, f.z - at.z); return d < b.d && Math.abs(f.y - at.y) < 1.2 ? { f, d } : b; }, { f: null, d: reach }).f;
 
 /** How far out from the middle of the bedroll the string goes (m), and how many sticks hold it up. */

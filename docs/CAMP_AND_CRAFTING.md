@@ -6,6 +6,8 @@
 
 **Rules:** short tests while working, one look per step, everything on the test version, nothing live until Chris says yes. Questions for him go in [CHRIS_TESTS.md](CHRIS_TESTS.md), and the work goes on.
 
+**Where it stands (Jan 1, 3:45 PM):** the first two pieces are on `wip/pack`, tested in code, not looked at in the game yet. The fire's circle: 8 metres while it burns, 4.5 for 12 hours on the coals, room for 4 pieces of wood, logs burn too, and three pieces or more draw the dead at night. And everything under "Your body". So far nothing uses the circle: that comes with the storage and the job box.
+
 ## The camp circle
 
 - [ ] A burning campfire makes a small circle. That is your first camp, and nothing decays. It has fuel slots, and the circle is there only while it burns. Circles that overlap are one camp

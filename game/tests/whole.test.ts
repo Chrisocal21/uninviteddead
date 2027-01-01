@@ -4,7 +4,8 @@ import { FURN_IDS, FURNISH, furn, thingOf } from '../src/build/furnish';
 import { inWords, toolFor, withTool } from '../src/build/strip';
 import { NEEDS as ROLL } from '../src/camp/bedroll';
 import { BOX_NEEDS, boxesOf } from '../src/camp/boxes';
-import { BRANCH, BURNS, CANS_NEED, FIRE_NEEDS, RING, type Fire } from '../src/camp/camping';
+import { WOOD } from '../src/camp/numbers';
+import { CANS_NEED, FIRE_NEEDS, RING, type Fire } from '../src/camp/camping';
 import { STANDS, TABLES } from '../src/camp/craft';
 import { apart, boxAt, burns, canPutDown, fitsIn, furnOf, itemOf, keptOf, liftedOf, nameOf, partsOf, shapeOf, stays, stringBy, thingAt, type Mine } from '../src/camp/whole';
 import { ITEMS, ITEM_IDS, Pack, Pockets, hand, item, pounds, type ItemId, type Stack } from '../src/loot/loot';
@@ -50,7 +51,7 @@ describe('taking it apart', () => {
     for (let i = 0; i < 20; i++) for (const id of ['prep', 'craft_table', 'barrel'] as const) { const m: Mine = { is: 'thing', p: thingOf(id, at) }; for (const [k, n] of Object.entries(furn(id).cost)) expect(p.spend(k as ItemId, n!)).toBe(true); for (const s of withTool(apart(m), 'crowbar').gives) expect(p.add(s)).toBe(0); }
     for (const [id, n] of Object.entries(start)) expect(p.count(id as ItemId), id).toBe(n);
   });
-  it('gives no fire for nothing: what burned is gone', () => { const got = partsOf(fire()); expect(got).toEqual([{ id: 'branch', n: 2 }]); expect(FIRE_NEEDS.branch - got[0].n).toBe(BURNS / BRANCH); });
+  it('gives no fire for nothing: what burned is gone', () => { const got = partsOf(fire()); expect(got).toEqual([{ id: 'branch', n: 2 }]); expect(FIRE_NEEDS.branch - got[0].n).toBe(WOOD.slots); });
   it('takes a hammer for whatever was hammered together, and only hands for the rest', () => {
     const tool = (m: Mine) => apart(m).tool, count = (...has: ItemId[]) => (id: ItemId) => Number(has.includes(id));
     for (const m of every) expect(tool(m), nameOf(m)).toBe(['plank', 'nails', 'scrap', 'parts'].some((k) => k in need(m)) ? 'hammer' : 'hands');

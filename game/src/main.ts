@@ -10,13 +10,14 @@ import { createAnimals } from './animals/animalView';
 import { NATURE, type Kind } from './animals/kinds';
 import { INSIDE, LULL, PATIENCE, cannotRest, heard as heardOf, outside as prowls, restless, visits, wakes, type Place as BedAt } from './life/night';
 import { FOUL, ILL, KICKED, LEAP, MORNING, MOST, Needs, STRONG, SWUNG, crowdOn, firstDay, isNight, runners, sleepy } from './life/needs';
-import { BODY as CAMP_BODY } from './camp/numbers';
+import { BODY as CAMP_BODY, DRAWS, WOOD } from './camp/numbers';
+import { WOODS, big as bigFire, glows, putWood, roomOn, stateOf, takeWood, woodOn, type Wood } from './camp/circle';
 import { BY_HAND, BY_HATCHET, CHIPPED, CHIPS, FIBER, GROWS, PEBBLES, ROCKS, canMake, facing, lay, make, makings, rollBy, undergrowth, type Roll } from './camp/bedroll';
 import { createDropping } from './camp/dropping';
 import { createMoving } from './camp/moving';
 import { apart as apartOf, burns as fireIn, canPutDown, furnOf, nameOf as mineName, shapeOf as mineShape, type Mine, type Whole } from './camp/whole';
 import { isWhole } from './loot/whole';
-import { CANS_NEED, FIRE_NEEDS, Trips, feed, fireBy, has, hungry, kindle, left as hoursOf, lit as burns, pay, soFar, strung, type Fire } from './camp/camping';
+import { CANS_NEED, FIRE_NEEDS, Trips, fireBy, has, kindle, left as hoursOf, lit as burns, pay, soFar, strung, type Fire } from './camp/camping';
 import { inView, spotFor } from './camp/hearth';
 import { createCamping } from './camp/campingView';
 import { createBedrolls } from './camp/bedrollView';
@@ -1481,17 +1482,22 @@ async function main() {
     if (b.intensity) { const { at, way } = torch; b.position.set(at.x, at.y, at.z); b.target.position.set(at.x + way.x * 10, at.y + way.y * 10, at.z + way.z * 10); }
     if (torch.on) toldLight = true; else if (!toldLight && free && isNight(land.clock.hour) && !hint.textContent) { toldLight = true; say2(`${keyFor('light')} for your flashlight`); }
   };
+  /** A big fire at night is seen from far: now and then one of the dead that wander out there comes to look. */
+  let look_ = DRAWS.every as number; const drawn = (dt: number, now: number) => {
+    if ((!playing() && !live.on) || !isNight(land.clock.hour) || (look_ -= dt) > 0) return; look_ = DRAWS.every;
+    for (const f of fires) if (bigFire(f, now)) for (const k of horde.all) if (k.here && k.mind.state === 'wander' && Math.hypot(k.walker.x - f.x, k.walker.z - f.z) < DRAWS.far && Math.random() < DRAWS.each) k.mind.hold(f);
+  };
   /** Fires burn, light what is near, and are heard; and somebody walks into a string. */
   const campingOut = (dt: number) => {
-    const now = land.clock.hours, burning = [...fires.filter((f) => burns(f, now)), ...stoves().filter((f) => burns(f, now)).map((f) => (f.id === 'barrel' ? { x: f.x, y: f.y + 0.4, z: f.z } : { x: f.x + Math.sin(f.yaw) * 0.6, y: f.y + 0.4, z: f.z + Math.cos(f.yaw) * 0.6, out: 0.65 })), ...[...lit.keys()].map((c) => ({ x: c.x, y: valley.heightAt(c.x, c.z), z: c.z }))];
-    burning_ = burning; cooking.see(renderer.toneMappingExposure); camping.update(dt, now, [...burning, ...workLight(), ...streetLights()], player); running(dt); camps.see(renderer.toneMappingExposure); for (const b of beacons) b.see(renderer.toneMappingExposure); if (!playing() && !live.on) return; dishing(dt); prepDrawn.show({ prep: placed_.filter((p) => p.id === 'prep'), craft: placed_.filter((p) => p.id === 'craft_table') }); { const j = atTable(); atWork_ = j && { id: j.id, n: j.n }; prepDrawn.update(dt, player, j ?? theirWork()); } { const d = dishes.length ? dishes.reduce((a, b) => (Math.hypot(a.x - player.x, a.z - player.z) <= Math.hypot(b.x - player.x, b.z - player.z) ? a : b)) : null; const far = d ? Math.hypot(d.x - player.x, d.z - player.z) : 99, wants = d && !using.now && (far < 3.5 || (far < 14 && hot(d) && !['raw', 'nearly'].includes(stageAt(d.id, d.secs)))); pan.show(settings.ways.bar === 'on' && wants && !down && !asleep && !live.on ? d : null, !!d && hot(d)); }
+    const now = land.clock.hours, coals_ = fires.filter((f) => stateOf(f, now) === 'coals').map((f) => ({ x: f.x, y: f.y - 0.5, z: f.z, out: 0.12 })), burning = [...fires.filter((f) => burns(f, now)), ...stoves().filter((f) => burns(f, now)).map((f) => (f.id === 'barrel' ? { x: f.x, y: f.y + 0.4, z: f.z } : { x: f.x + Math.sin(f.yaw) * 0.6, y: f.y + 0.4, z: f.z + Math.cos(f.yaw) * 0.6, out: 0.65 })), ...[...lit.keys()].map((c) => ({ x: c.x, y: valley.heightAt(c.x, c.z), z: c.z }))];
+    burning_ = burning; cooking.see(renderer.toneMappingExposure); camping.update(dt, now, [...burning, ...coals_, ...workLight(), ...streetLights()], player); running(dt); drawn(dt, now); camps.see(renderer.toneMappingExposure); for (const b of beacons) b.see(renderer.toneMappingExposure); if (!playing() && !live.on) return; dishing(dt); prepDrawn.show({ prep: placed_.filter((p) => p.id === 'prep'), craft: placed_.filter((p) => p.id === 'craft_table') }); { const j = atTable(); atWork_ = j && { id: j.id, n: j.n }; prepDrawn.update(dt, player, j ?? theirWork()); } { const d = dishes.length ? dishes.reduce((a, b) => (Math.hypot(a.x - player.x, a.z - player.z) <= Math.hypot(b.x - player.x, b.z - player.z) ? a : b)) : null; const far = d ? Math.hypot(d.x - player.x, d.z - player.z) : 99, wants = d && !using.now && (far < 3.5 || (far < 14 && hot(d) && !['raw', 'nearly'].includes(stageAt(d.id, d.secs)))); pan.show(settings.ways.bar === 'on' && wants && !down && !asleep && !live.on ? d : null, !!d && hot(d)); }
     if ((snap_ -= dt) <= 0) { snap_ = 0.06 + Math.random() * 0.35; const d = Math.min(...burning.map((f) => Math.hypot(f.x - player.x, f.z - player.z))); if (d < 14) sounds.crackle(0.35 * (1 - d / 14) ** 2); }
     if (rolls.some((r) => r.cans)) for (const k of horde.all) { if (!k.here || k.mind.state === 'dead') continue; const r = trips.step(k, k.walker, rolls), d = Math.hypot(k.walker.x - player.x, k.walker.z - player.z); if (r) { camping.rattle(r); if (d < 60) { sounds.rattle(0.9 * (1 - d / 60)); if (!down && !asleep) say2('The cans rattle'); } } }
   };
   /** Making something for camp, from the pack page. What came of it, in words. */
   const ready_ = () => (ride || down || fly || fitting || carry ? 'Not now. Stand on open ground first' : null);
   const fireSpot = () => { const g = ground_(); return spotFor(player, fires, rolls, { ...g, blocked: (x, z, r) => g.blocked(x, z, r) || !!insideAt(x, z) }); };
-  const makeFire = () => { if (!has(pack, FIRE_NEEDS)) return `A campfire takes ${soFar(pack, FIRE_NEEDS)}`; const no = ready_() ?? (insideAt(player.x, player.z) ? 'Not in or against a house' : null); if (no) return no; const at = fireSpot(); if (typeof at === 'string') return at; pay(pack, FIRE_NEEDS); scorch(kindle(fires, at, land.clock.hours)); camping.show(fires, rolls); sounds.scuff(); return `A campfire burns ${facing({ ...at, yaw: 0 }, player, 9) === null ? 'beside' : 'in front of'} you. Feed it branches to keep it going`; };
+  const makeFire = () => { if (!has(pack, FIRE_NEEDS)) return `A campfire takes ${soFar(pack, FIRE_NEEDS)}`; const no = ready_() ?? (insideAt(player.x, player.z) ? 'Not in or against a house' : null); if (no) return no; const at = fireSpot(); if (typeof at === 'string') return at; pay(pack, FIRE_NEEDS); scorch(kindle(fires, at, land.clock.hours)); camping.show(fires, rolls); sounds.scuff(); return `A campfire burns ${facing({ ...at, yaw: 0 }, player, 9) === null ? 'beside' : 'in front of'} you. As far as the ring on the ground goes, this is your camp. Feed it branches or logs`; };
   const makeCans = () => { if (!has(pack, CANS_NEED)) return `Cans on a string take ${soFar(pack, CANS_NEED)}`; const no = ready_(); if (no) return no; const r = rollBy(rolls, player, 3); if (!r) return 'Stand at a bedroll you have laid out'; const why = strung(r, ground_()); if (why) return why; pay(pack, CANS_NEED); r.cans = true; camping.show(fires, rolls); sounds.rattle(0.35); return 'Cans hang all round your bedroll now'; };
   /** A storage box, set down in front of you. */
   const makeBox = () => {
@@ -1892,6 +1898,10 @@ async function main() {
   /** The crafting page, with your table ready for it. */
   const openTable = () => { busy_ = 'table'; halves!.want('table'); menu.want('craft', '#craft > div:not([hidden]) .tile.on'); sounds.scuff(); pause(); };
   /** What you can do with something of yours: what it is for, and then to carry it off whole. Hold the key and you take it apart, as with everything in town. A fire has to be out first. */
+  /** A piece of wood for the fire: one line for each kind you carry, while there is room on it. */
+  const stokes = (f: { until: number; wood?: Wood[] }, fed: () => void): Choice[] => (!roomOn(f, land.clock.hours) ? [] : WOODS.filter((id) => pack.count(id)).map((id) => ({ say: id === 'log' ? 'put a log on' : 'put a branch on', act: () => { if (!pack.take(id)) return ''; putWood(f, land.clock.hours, id); fed(); sounds.scuff(); return `Wood on the fire: ${woodOn(f, land.clock.hours).length} of ${WOOD.slots}`; } })));
+  /** The wood comes out, and the coals keep your camp. */
+  const unload = (f: Fire): Choice => ({ say: 'take the wood out', how: 'take', act: () => { const back = takeWood(f, land.clock.hours), all = take(back); sounds.scuff(); return `Only coals now. They hold a smaller camp for ${Math.round(glows(f, land.clock.hours))} hours${back.length ? `. You have ${back.map(told).join(', ')} back${all ? '' : FULL_}` : ''}`; } });
   const putOut = (f: { until: number }): Choice => ({ say: 'put the fire out', how: 'put', act: () => { f.until = land.clock.hours; sounds.scuff(); return 'The fire is out'; } });
   const yours = (m: Mine, uses: Choice[], also = ''): Chore => {
     const on = fireIn(m, land.clock.hours), no = mover.stops(m), can = !no && toolFor(apartOf(m).tool, (id) => pack.count(id)) !== null, list = [...uses]; if (on) list.push(putOut(m.p as Fire));
@@ -1929,18 +1939,18 @@ async function main() {
       if (pack.count('hare') && canCut(pack)) list.push({ say: sayPrep('skin', pack), how: 'slice', long: secsFor('skin', batch('skin', pack)), act: () => { sounds.cut(); return prepare('skin', pack).say; } });
       if (pack.count('river') && (on || camp)) list.push({ say: 'boil your river water', act: () => { const n = boil(pack); if (!n) return 'Your pack is full'; alight(); did('boil'); return `Ready: ${told({ id: 'water', n })}`; } });
       if (here.length && camp && !on && !mineFire) list.push({ say: 'light the fire under it', act: () => { alight(); return ''; } });
-      if (pack.count('branch') && hungry(fire, now)) list.push({ say: 'put a branch on', act: () => { if (!pack.take('branch')) return ''; feed(fire, land.clock.hours); if (!mineFire) { lit.set(camp!, fire.until); camps.burn(camp!, true); } sounds.scuff(); return ''; } });
+      list.push(...stokes(fire, () => { if (!mineFire) { lit.set(camp!, fire.until); camps.burn(camp!, true); } }));
       if (!list.includes(open) && (can || !here.length)) list.push(open);
-      const first_ = list.length; if (mineFire && on) list.push(putOut(mineFire));
+      const first_ = list.length; if (mineFire && on) list.push(fires.includes(mineFire) ? unload(mineFire) : putOut(mineFire));
       const { until } = fire, more = Math.max(1, Math.round(until - now)), also = on ? `. The fire burns about ${more} more hour${more > 1 ? 's' : ''}` : mineFire ? '. The fire is out' : '';
       if (list.length) return oneOf({ key: `fire ${list.map((c) => c.say).join()}`, list, also: first_ > 1 ? '' : also });
       if (here.length) return { hint: on ? '' : 'The fire is out. It needs a branch' };
     }
     if (fire && beside) {
-      const on = fire.until > now, burns_ = Math.max(1, Math.round(hoursOf(fire as Fire, now))), state = on ? `Burns about ${burns_} more hour${burns_ > 1 ? 's' : ''}` : 'The fire is out';
-      const wood = pack.count('branch') > 0 && hungry(fire, now), stoke = () => { if (!pack.take('branch')) return ''; feed(fire, land.clock.hours); if (!mineFire) { lit.set(camp!, fire.until); camps.burn(camp!, true); } sounds.scuff(); return ''; };
-      if (mineFire && (wood || !own)) { const m: Mine = 'id' in mineFire ? { is: 'thing', p: mineFire as Placed } : { is: 'fire', p: mineFire }; return yours(m, wood ? [{ say: 'put a branch on', act: stoke }] : [], `. ${state}${on || wood || !mover.movable(m) ? '' : '. It needs a branch'}`); }
-      if (wood) return { hint: `${state}. ${key} to put a branch on`, act: stoke };
+      const on = fire.until > now, burns_ = Math.max(1, Math.round(hoursOf(fire as Fire, now))), state = on ? `Burns about ${burns_} more hour${burns_ > 1 ? 's' : ''}` : mineFire && fires.includes(mineFire) && stateOf(mineFire, now) === 'coals' ? `Only coals. They hold your camp for ${Math.max(1, Math.round(glows(mineFire, now)))} more hours` : 'The fire is out';
+      const wood = stokes(fire, () => { if (!mineFire) { lit.set(camp!, fire.until); camps.burn(camp!, true); } }), coals = mineFire && fires.includes(mineFire) && stateOf(mineFire, now) === 'coals' ? mineFire : null;
+      if (mineFire && (wood.length || coals || !own)) { const m: Mine = 'id' in mineFire ? { is: 'thing', p: mineFire as Placed } : { is: 'fire', p: mineFire }; return yours(m, [...wood, ...(coals ? [{ say: 'put the coals out', how: 'put' as const, act: () => { coals.cold = true; sounds.scuff(); return 'The coals are out. This is no camp any more'; } }] : [])], `. ${state}${on || wood.length || !mover.movable(m) ? '' : '. It needs wood'}`); }
+      if (wood.length) return { hint: `${state}. ${key} to ${wood[0].say}`, act: wood[0].act };
     }
     if (own || campAt('bedroll', player, 1.3) || bedNear(rooms, player) || cotBy(placed_, player)) {
       const no_ = tooNear(); if (no_) return { hint: cannotRest(no_) };

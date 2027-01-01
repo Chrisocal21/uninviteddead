@@ -10,7 +10,8 @@ import { ITEMS, Pack, type ItemId, type Stack } from '../loot/loot';
 import { isWhole, type Kept, type WholeId } from '../loot/whole';
 import { LONG, NEEDS as ROLL_NEEDS, WIDE, onRoll, type Roll } from './bedroll';
 import { BOX_NEEDS, BOX_PLACES, SIZE, outline, type Box } from './boxes';
-import { BRANCH, BURNS, CANS_NEED, FIRE_NEEDS, RING, lit, sticks, type Fire } from './camping';
+import { WOOD } from './numbers';
+import { CANS_NEED, FIRE_NEEDS, RING, lit, sticks, type Fire } from './camping';
 
 export type Mine = { is: 'thing'; p: Placed } | { is: 'box'; p: Box } | { is: 'fire'; p: Fire } | { is: 'roll'; p: Roll } | { is: 'cans'; p: Roll };
 /** All that can be in your pack whole. A bedroll always could. */
@@ -23,7 +24,7 @@ export const furnOf = (id: Whole): FurnId | null => (id === 'bedroll' || id === 
 export const nameOf = (m: Mine): string => (m.is === 'thing' ? furn(m.p.id).name : ITEMS[itemOf(m)].name).toLowerCase();
 
 /** Branches that did not burn. The rest of what a campfire took went up in it, so nobody gets a fire for nothing. */
-const UNBURNT = FIRE_NEEDS.branch - Math.round(BURNS / BRANCH);
+const UNBURNT = FIRE_NEEDS.branch - WOOD.slots;
 const listed = (need: Partial<Record<ItemId, number>>): Stack[] => (Object.entries(need) as [ItemId, number][]).map(([id, n]) => ({ id, n }));
 /** What you get out of it: what went in, and never more. */
 export function partsOf(m: Mine): Stack[] {

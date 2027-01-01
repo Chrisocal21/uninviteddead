@@ -21,6 +21,13 @@ Things only Chris can judge. Nobody waits for them: work goes on. Newest on top.
 
 - [ ] **New game while it loads:** press New game as soon as it lights up, and pick a hero while the rest loads. Does it run smoothly until you are in, or does it stall?
 
+## The camp (on the test version, once it has been looked at)
+
+- [ ] **The ring:** make a campfire. Is the ring on the ground easy to see but not in the way?
+- [ ] **The coals:** take the wood out. Small glow, smaller ring, no cooking?
+- [ ] **Tired:** play a whole day. Does the red end of the energy bar grow too fast, too slow, or right?
+- [ ] **Soda:** drink one and wait a minute and a half. Do you feel the crash?
+
 ## The map with the ten fixes (on the test version)
 
 - [ ] **The hangars:** "Go to", letter J. Do they look like the real row from the runway?

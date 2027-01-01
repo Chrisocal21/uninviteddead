@@ -15,3 +15,9 @@ export const BODY = {
 export const FIRST_DAY = { slower: 0.5, until: 24, over: 6 } as const;
 /** A soda: about half the thirst of a bottle of water, a little energy at once, and after so many hours a crash that costs more than it gave. */
 export const SODA = { wets: 25, feeds: 6, lifts: 12, crash: { after: 1.5, costs: 22 } } as const;
+/** A campfire: how many pieces of wood fit on it, and for how many hours each burns. */
+export const WOOD = { slots: 4, burns: { branch: 1.5, log: 4 }, /** A piece that is at least this much of itself yet comes back into your pack when you take the wood out. */ whole: 0.6 } as const;
+/** The circle round it that is your camp (m): while it burns, and while only the coals are left. And how many hours the coals last after the flames. */
+export const CIRCLE = { burns: 8, coals: 4.5, lasts: 12 } as const;
+/** A big fire at night: with so many pieces of wood on it, it draws whoever wanders within so many metres, one look every so many seconds, and each of them only now and then. */
+export const DRAWS = { wood: 3, far: 55, every: 20, each: 0.25 } as const;
