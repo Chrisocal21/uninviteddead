@@ -8,7 +8,11 @@ import type { Road } from '../src/land/valley/types';
 import { isCar } from '../src/world/clutter';
 import { AREA, BUILDINGS } from '../src/world/concrete';
 import { BEGAN, GATES, REACHED } from '../src/world/places';
+import { insideOf } from '../src/world/inside';
 import { along, street } from '../src/world/plots';
+import { walls } from '../src/world/solid';
+import { RAMP, rampOf, stepsOf, yardOf } from '../src/world/station';
+import { Walker } from '../src/player/walker';
 
 /** The land that came later, round the square Concrete began with: its streets, its houses and what lies about there. */
 const { plots, years, layout, clutter, first } = AREA, was = first!, roads = layout.roads! as Road[], far = (p: { x: number; z: number }) => Math.max(Math.abs(p.x), Math.abs(p.z));
@@ -39,6 +43,18 @@ describe('the land round the first square', () => {
     const M = land.water.mapGrid, cell = layout.size / (M - 1), wet = (p: { x: number; z: number }) => land.water.kind[Math.round((p.z + layout.size / 2) / cell) * M + Math.round((p.x + layout.size / 2) / cell)] > 0;
     return { now, old, wet };
   })();
+  it('has the fire hall where the real one is: on the south side of Main Street, its doors to the street, and level with the yard in front', async () => {
+    const { now } = await graded, o = AREA.open.find((i) => i.plan === 'fire')!, q = plots[o.plot], ground = (x: number, z: number) => sampleHeight(now, x, z), s = insideOf(q, 'fire', ground), ramp = rampOf([s], ground)!, on = street(along(s.front, s.W / 2, 1), roads);
+    expect(AREA.open.filter((i) => i.plan === 'fire')).toHaveLength(1); expect(o.plot).toBeGreaterThanOrEqual(was.plots); expect([s.W, s.D].map((v) => +v.toFixed(1))).toEqual([22.8, 13.8]); expect(s.front.a.z).toBeCloseTo(223.6); expect(on.road.half).toBe(4.4); expect(on.at.z).toBeLessThan(s.front.a.z); expect(years[o.plot].gone).toBeFalsy();
+    for (const x of [RAMP.from, 12, 17, RAMP.to]) for (let out = 0.1; out <= RAMP.out; out += 0.5) { const p = s.at(x, -out), y = ramp.at(p.x, p.z); expect(s.floor - y).toBeLessThan(0.6); expect(y - ground(p.x, p.z)).toBeLessThan(0.5); expect(street(p, roads).d).toBeGreaterThan(0); }
+    const st = stepsOf(s, ground)!; expect(st.n).toBeGreaterThan(3); expect(st.n).toBeLessThan(16); for (const x of [st.x0, st.x1]) { const p = s.at(x, s.D + st.out); expect(Math.abs(s.floor - st.n * 0.17 - ground(p.x, p.z))).toBeLessThan(0.4); }
+    // from the grass behind it up the steps and in, between their walls, and back down again
+    const solid = walls([...s.blocks.filter((b) => b.y0 < 1.6).map(s.outline), ...yardOf([s], ground).map((c) => c.points)]), hole = s.doors[1].hole, x = (hole.from + hole.to) / 2, down = s.at(x, s.D + st.out + 1.5), up = s.at(x, s.D - 0.9);
+    for (const [from, to, high] of [[down, up, s.floor], [up, down, ground(down.x, down.z)]] as const) {
+      const w = new Walker({ heightAt: (a, b) => Math.max(ground(a, b), s.floorAt(a, b), ramp.at(a, b)), waterDepthAt: () => 0, trunksNear: () => [], inside: () => true, wallPush: solid, roofAt: s.roofAt }); w.place(from.x, from.z, Math.atan2(-(to.x - from.x), -(to.z - from.z)));
+      for (let i = 0; i < 420 && Math.hypot(to.x - w.x, to.z - w.z) > 0.2; i++) w.update(1 / 60, { forward: 1, strafe: 0, run: false, crouch: false, jump: false }); expect(Math.hypot(to.x - w.x, to.z - w.z)).toBeLessThan(0.25); expect(Math.abs(w.y - high)).toBeLessThan(0.15);
+    }
+  });
   it('buries nothing of an old save and leaves nothing of it in the air: as far as anybody could get, no ground moves and nothing new stands', async () => {
     const { now, old } = await graded, n = now.grid, out = (i: number) => Math.abs(i * now.cell - layout.size / 2); let inside = 0, beyond = 0;
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const d = Math.abs(now.h[j * n + i] - old.h[j * n + i]), r = Math.max(out(i), out(j)); if (r <= REACHED) inside = Math.max(inside, d); else if (r <= BEGAN) beyond = Math.max(beyond, d); }

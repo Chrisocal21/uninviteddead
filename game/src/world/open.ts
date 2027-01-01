@@ -11,6 +11,6 @@ export const OPEN_AT: { x: number; z: number; plan: PlanName }[] = [
   { x: 60, z: 56, plan: 'house' }, { x: 186, z: -204, plan: 'house' },
   { x: -305, z: 118, plan: 'house' }, { x: -326, z: 78, plan: 'house' }, { x: -325, z: 124, plan: 'house' }, { x: -340, z: 168, plan: 'house' }, { x: -405, z: 22, plan: 'house' }, { x: -354, z: 306, plan: 'house' }, { x: -331, z: 359, plan: 'house' },
   { x: 13, z: 460, plan: 'house' }, { x: 38, z: 475, plan: 'house' }, { x: 26, z: 458, plan: 'house' }, { x: 2, z: 461, plan: 'house' }, { x: -451, z: 98, plan: 'house' },
-  // the volunteer fire station, with the axe and the generator
-  { x: -11, z: 71, plan: 'fire' },
+  // the volunteer fire station, with the axe and the generator. It stands on the land that came later, where the real one is: on the south side of Main Street, at the western end of town
+  { x: -829.6, z: 231, plan: 'fire' },
 ];

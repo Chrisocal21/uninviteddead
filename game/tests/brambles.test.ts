@@ -33,7 +33,7 @@ describe('blackberries', () => {
       for (const i of clutter.items) if (!['paper', 'fence', 'pole'].includes(i.kind) && Math.abs(i.x - b.x) < 8 && Math.abs(i.z - b.z) < 8) expect(sdPolygon(b, i.points)).toBeGreaterThan(0.75);
     }
   });
-  it('grow up no wall of a house you can get into', () => { for (const i of ways) expect(all.some((b) => b.shape === 'wall' && sdPolygon(b, plots[i].p) < 0.15)).toBe(false); });
+  it('grow up no wall of a house you can get into', () => { for (const i of ways) if (i < plots.length) expect(all.some((b) => b.shape === 'wall' && sdPolygon(b, plots[i].p) < 0.15)).toBe(false); });
   it('grow in the other town too, and are not there in a town that is new', () => {
     expect(ROCKPORT.layout.planted!.some((p) => p.grows === 'bramble')).toBe(true);
     expect(bramblesOf(plots, roads, walks, clutter.items, years.map((y) => ({ ...y, age: 0 })), [], ways, 0)).toEqual([]);

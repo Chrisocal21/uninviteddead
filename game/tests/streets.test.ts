@@ -48,7 +48,7 @@ describe.each([['Concrete', CONCRETE], ['Rockport', ROCKPORT]] as const)('%s str
       expect(p.roofPeak!).toBeGreaterThanOrEqual(p.top);
     }
     // the survey leaves these alone: any peak they have was traced with the building
-    for (const i of [...open.map((o) => o.plot), ...kit]) if (!plots[i].measured) expect(plots[i].roofPeak).toBeUndefined();
+    for (const i of [...open.map((o) => o.plot), ...kit]) if (!every[i].measured) expect(every[i].roofPeak).toBeUndefined();
   });
   it('reduces cross-slope on the survey and keeps the bridge approaches at deck height', () => {
     const base = layout.real!.base, grid = 2049, size = 1600, mapGrid = 1025;
