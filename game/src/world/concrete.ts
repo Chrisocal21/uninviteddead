@@ -5,6 +5,7 @@ import traced from './traced.json';
 import { trace, type Building, type TracedFile } from './traced';
 import { rowed, type Row } from './rows';
 import { OPEN_AT } from './open';
+import { TOWNS } from './places';
 import { yearsOf } from './age';
 import { withGone } from './ruin';
 import { overgrownOf, sprungUp } from './overgrown';
@@ -19,6 +20,7 @@ import { keptFree, markOwn } from './own';
 import { along, paving, plotOf } from './plots';
 import { newYards } from '../farm/garden';
 import { TOWN_LOTS } from './frontage';
+import { ambulance, clearRamp } from './station';
 import { tradesOf, type Fixed } from './trades';
 import survey from './survey-heights.json';
 import { fitSurveyRoof, type Survey } from './survey';
@@ -71,12 +73,13 @@ const VIEWS = [
 /** What people left in the streets. Main Street's roadblock and the places you start from stay clear. */
 const WALKS = paving(PLOTS, ROADS);
 export const CLUTTER = clutterOf(PLOTS, ROADS, BRIDGES.map(under), [{ x: -114, z: 147, r: 11 }, ...VIEWS.map((v) => ({ x: v.pos.x, z: v.pos.z, r: 4 }))], OPEN.map((o) => backOf(PLOTS, o)), WALKS, /* the car parts shop and the saw shop */ new Set([plotAt(PLOTS, 74, 168), plotAt(PLOTS, -36, -138)]), VIEWS[VIEWS.length - 1].pos);
-{ const line = queueOf(ROADS, CLUTTER.items); CLUTTER.left = droppedOf(ROADS, line, CLUTTER.items); CLUTTER.items.push(...line); }
+{ const hall = OPEN.find((o) => o.plan === 'fire'); if (hall) clearRamp(PLOTS[hall.plot].sides[PLOTS[hall.plot].front], CLUTTER.items); CLUTTER.items.push(ambulance()); } // after everything that was there, so that keeps its place
+/* The line of cars that never got out: the last of all, round everything that stands there. */ { const line = queueOf(ROADS, CLUTTER.items); CLUTTER.left = droppedOf(ROADS, line, CLUTTER.items); CLUTTER.items.push(...line); }
 const LOTS = [...TOWN_LOTS.concrete, ...(CLUTTER.parking ?? [])];
 
 export const CONCRETE: Layout = {
   real: { base: '/assets/map/', version: 6, river: data.river as [number, number, number][] },
-  seed: 98237, size: 1600, floor: 0, rim: 0, base: 'meadow', unmown: true,
+  seed: 98237, size: TOWNS.concrete.size, floor: 0, rim: 0, base: 'meadow', unmown: true,
   ridges: [], areas: [], lake: { outline: [], depth: 0, level: 0 }, river: { points: [], width0: 0, width1: 0, depth: 0 },
   roads: ROADS, walks: WALKS, lots: LOTS, bridgeEnds: BRIDGES.flatMap(bridgeEnds), pads: PLOTS.map((q) => ({ points: q.p, floor: q.floor })),
   clear: [...OUTLINES, ...BRIDGES.map(under), ...LOTS],

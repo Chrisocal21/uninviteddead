@@ -1,20 +1,23 @@
 /** What people left in the streets: cars, bins, fences, mailboxes, poles. Where each thing stands, and what of it you bump into. Pure rules, no drawing (`junk.ts` draws it). */
 import { mulberry32 } from '../land/util/rng';
+import { BEGAN } from './places';
 import { sdPolygon } from '../land/valley/geom';
 import { HIGHWAY_LANE, type Pt, type Road, type Walk } from '../land/valley/types';
 import type { Spot } from '../loot/loot';
-import { MODELS, looksOf, type Look } from './cars/models';
+import { STRETCHER, leftAt } from './breakdown';
+import { MODELS, looksOf, type Look, type ModelName } from './cars/models';
+import { RIGS, type RigName } from './cars/rigs';
 import type { Climb } from './climbs';
 import type { Left } from './leftView';
 import { along, sidesOf, street, type Plot } from './plots';
 import { HEAP, HEAPS, LONE, laidOf, solidTires } from './tires';
 
-export type Kind = 'sedan' | 'wagon' | 'pickup' | 'bin' | 'bags' | 'dumpster' | 'pallets' | 'bench' | 'mailbox' | 'fence' | 'pole' | 'paper' | 'tires' | 'tire';
+export type Kind = 'sedan' | 'wagon' | 'pickup' | 'bin' | 'bags' | 'dumpster' | 'pallets' | 'bench' | 'mailbox' | 'fence' | 'pole' | 'paper' | 'tires' | 'tire' | /** The one ambulance (`station.ts`). */ 'ambulance' | /** Not in the lists of the streets: it stands in its hall. */ 'engine';
 /** `long` runs along its own x, which `yaw` turns. */
-export type Item = { kind: Kind; x: number; z: number; yaw: number; long: number; wide: number; high: number; seed: number; points: Pt[]; /** Original parking spot for loot in old saves. */ saveAt?: Pt; /** Knocked over. */ down?: boolean; /** A car: which one, and its color. */ look?: Look; /** In the line of cars that never got out (`queue.ts`): its tank ran dry. `bare`: searched long ago. */ line?: { bare: boolean }; /** A pole: from its foot to the middle of the road it stands at. */ road?: Pt };
+export type Item = { kind: Kind; x: number; z: number; yaw: number; long: number; wide: number; high: number; seed: number; points: Pt[]; /** Original parking spot for loot in old saves. */ saveAt?: Pt; /** Knocked over. */ down?: boolean; /** A car: which one, and its color. */ look?: Look; /** In the line of cars that never got out (`queue.ts`): its tank ran dry. `bare`: searched long ago. */ line?: { bare: boolean }; /** A pole: from its foot to the middle of the road it stands at. */ road?: Pt; /** Indoors: how high the floor is that it stands on. */ level?: number };
 export type Clutter = { items: Item[]; /** Pairs of poles with wires between them. */ wires: [Item, Item][]; parking?: Pt[][]; /** What people let go of when they fled: nothing one could use or bump into. */ left?: Left[] };
 export const CARS: Kind[] = ['sedan', 'wagon', 'pickup'];
-const SIZE: Record<Kind, readonly [number, number, number]> = { sedan: [4.5, 1.8, 1.42], wagon: [4.7, 1.82, 1.5], pickup: [5.2, 1.9, 1.75], bin: [0.6, 0.65, 1.05], bags: [0.9, 0.6, 0.5], dumpster: [1.9, 1.2, 1.25], pallets: [1.2, 1.05, 0.75], bench: [1.6, 0.5, 0.85], mailbox: [0.25, 0.5, 1.2], fence: [2, 0.1, 1.15], pole: [0.3, 0.3, 8.4], paper: [0.3, 0.22, 0], tires: HEAP, tire: LONE };
+const SIZE: Record<Kind, readonly [number, number, number]> = { sedan: [4.5, 1.8, 1.42], wagon: [4.7, 1.82, 1.5], pickup: [5.2, 1.9, 1.75], bin: [0.6, 0.65, 1.05], bags: [0.9, 0.6, 0.5], dumpster: [1.9, 1.2, 1.25], pallets: [1.2, 1.05, 0.75], bench: [1.6, 0.5, 0.85], mailbox: [0.25, 0.5, 1.2], fence: [2, 0.1, 1.15], pole: [0.3, 0.3, 8.4], paper: [0.3, 0.22, 0], tires: HEAP, tire: LONE, ambulance: [RIGS.ambulance.long, RIGS.ambulance.wide, RIGS.ambulance.high], engine: [RIGS.engine.long, RIGS.engine.wide, RIGS.engine.high] };
 export const isCar = (k: Kind) => CARS.includes(k);
 export const TOWN_LANE = 3, PARKING = 2.25;
 export const laneWidth = (r: Road) => r.paint === 2 ? HIGHWAY_LANE : TOWN_LANE;
@@ -32,7 +35,7 @@ export const yawAlong = (ux: number, uz: number) => Math.atan2(-uz, ux);
 const TIRED = { works: 1, shop: 0.16, home: 0.07 }, SPREAD = 45;
 
 /** The car's own numbers. Its spot was measured for the kind, and no model is longer or wider than that. */
-const specOf = (it: Item) => MODELS[it.look!.model];
+const specOf = (it: Item) => MODELS[it.look!.model as ModelName];
 /** `gold`: where you start: the wagon nearest to it is the gold one. `decks`: bridges. `keep`: spots to leave empty. `backs`: ways out at the back of buildings you can go into. `garages`: plots that always have old tires about, as every works does. */
 export function clutterOf(plots: Plot[], roads: Road[], decks: Pt[][], keep: { x: number; z: number; r: number }[], backs: { from: Pt; to: Pt }[], walks: Walk[], garages: ReadonlySet<number> = new Set(), gold?: { x: number; z: number }): Clutter {
   const rnd = mulberry32(60217), items: Item[] = [], wires: Clutter['wires'] = [], parking: Pt[][] = [];
@@ -45,7 +48,7 @@ export function clutterOf(plots: Plot[], roads: Road[], decks: Pt[][], keep: { x
   /** `off`: how far it must be from the road's edge; cars may stand on it. */
   const fits = (it: Item, off: number | null, wall = 0.12) => {
     const spots = [...edge(it.points), { x: it.x, z: it.z }], close = (p: Pt, m: number) => Math.abs(p.x - it.x) < m && Math.abs(p.z - it.z) < m;
-    if (spots.some((p) => Math.abs(p.x) > 780 || Math.abs(p.z) > 780) || keep.some((k) => Math.hypot(k.x - it.x, k.z - it.z) < k.r + it.long / 2)) return false;
+    if (spots.some((p) => Math.abs(p.x) > BEGAN - 20 || Math.abs(p.z) > BEGAN - 20) || keep.some((k) => Math.hypot(k.x - it.x, k.z - it.z) < k.r + it.long / 2)) return false;
     for (const q of plots) if (close(q.p[0], 90) && spots.some((p) => sdPolygon(p, q.p) < wall)) return false;
     for (const d of decks) if (spots.some((p) => sdPolygon(p, d) < 3)) return false;
     for (const w of ways) if (close(w.from, 40) && spots.some((p) => toWay(p, w) < DOORWAY)) return false;
@@ -137,14 +140,14 @@ export function clutterOf(plots: Plot[], roads: Road[], decks: Pt[][], keep: { x
     for (const k of [1, n - 1, ...Array.from({ length: Math.max(0, n - 3) }, (_, j) => j + 2)]) { // beside the front first, where the street sees it, then round the back
       const w = q.sides[(q.front + k) % n];
       for (let m = long / 2 + (home ? 1.5 : 0.5); m < w.L - long / 2 - 0.3; m += 1.3) {
-        const p = along(w, k === n - 1 ? w.L - m : m, wide / 2 + 0.14); if (!away(p, SPREAD) || Math.max(Math.abs(p.x), Math.abs(p.z)) > 690) continue;
+        const p = along(w, k === n - 1 ? w.L - m : m, wide / 2 + 0.14); if (!away(p, SPREAD) || Math.max(Math.abs(p.x), Math.abs(p.z)) > BEGAN - 110) continue;
         while (!home && heaps.some((h) => h.kind === kind && h.seed % HEAPS.length === its % HEAPS.length && Math.hypot(h.x - p.x, h.z - p.z) < SPREAD * 2) && its % 12 < 11) its++; // not the same heap twice in a row
         const it = make(kind, p, yawAlong(w.ux, w.uz), its); if (onPath(it) || !add(it, 0.4)) continue;
         heaps.push(it); return;
       }
     }
   });
-  for (const [it, look] of looksOf(items.filter((i) => isCar(i.kind)), gold)) { const { long, wide, high } = MODELS[look.model]; Object.assign(it, { look, long, wide, high, points: corners(it.x, it.z, it.yaw, long, wide) }); }
+  for (const [it, look] of looksOf(items.filter((i) => isCar(i.kind)), gold)) { const { long, wide, high } = MODELS[look.model as ModelName]; Object.assign(it, { look, long, wide, high, points: corners(it.x, it.z, it.yaw, long, wide) }); }
   return { items, wires, parking };
 }
 
@@ -153,17 +156,21 @@ export function solidOf(it: Item, groundAt: (x: number, z: number) => number): (
   if (it.kind === 'paper' || it.kind === 'tire') return [];
   const y = Math.min(...it.points.map((p) => groundAt(p.x, p.z))) - 0.1, base = groundAt(it.x, it.z), c = Math.cos(it.yaw), s = Math.sin(it.yaw), wood = it.kind === 'fence' || it.kind === 'pallets' || it.kind === 'pole' || it.kind === 'bench';
   if (it.kind === 'tires') return solidTires(laidOf('tires', it.seed), (u, v) => ({ x: it.x + u * c + v * s, z: it.z - u * s + v * c }), y, base).map((b) => ({ ...b, wood }));
+  if (it.kind === 'ambulance') { const pose = parkedPose(it, groundAt), bed = leftAt(it, 'stretcher'), low = groundAt(bed.x, bed.z), [l, w, high] = STRETCHER; return [...RIGS.ambulance.parts.map(([a, b, top]) => ({ points: corners(it.x + ((a + b) / 2) * c, it.z - ((a + b) / 2) * s, it.yaw, b - a, it.wide), y0: y, y1: pose.y + ((a + b) / 2) * pose.pitch + top, wood })), { points: corners(bed.x, bed.z, bed.yaw, l, w), y0: low - 0.1, y1: low + high, wood }]; }
   if (!isCar(it.kind)) return [{ points: it.points, y0: y, y1: base + (it.kind === 'bench' ? 0.45 : it.high), wood }];
   const { belt, back, cowl } = specOf(it), from = back + 0.1, to = cowl - 0.25, mid = (from + to) / 2;
   const pose = parkedPose(it, groundAt);
   return [{ points: it.points, y0: y, y1: pose.y + belt, wood }, { points: corners(it.x + mid * c, it.z - mid * s, it.yaw, to - from, it.wide * 0.8), y0: pose.y + belt - 0.05, y1: pose.y + mid * pose.pitch + it.high, wood }];
 }
+/** Where you can still reach into the ambulance: so far behind the middle of it (m). */
+const BEHIND = 4.8;
 /** Where its front doors are along it (the front is at +x). */
 export const frontDoor = (it: Item): readonly [number, number] => { const { seams, doors } = specOf(it); return [seams[seams.length - 2] ?? doors[0], doors[1]]; };
 
 /** Fit a plane through the four tyre contact heights. X is forward and Z is across the car. */
 export function parkedPose(it: Item, groundAt: (x: number, z: number) => number) {
-  const c = Math.cos(it.yaw), s = Math.sin(it.yaw), [b, a] = specOf(it).axles, w = it.wide / 2 - 0.08;
+  if (it.level !== undefined) return { y: it.level, pitch: 0, roll: 0 };
+  const c = Math.cos(it.yaw), s = Math.sin(it.yaw), [b, a] = (RIGS[it.look!.model as RigName] ?? specOf(it)).axles, w = it.wide / 2 - 0.08;
   const at = (x: number, z: number) => groundAt(it.x + x * c + z * s, it.z - x * s + z * c);
   const fl = at(a, -w), fr = at(a, w), rl = at(b, -w), rr = at(b, w);
   const pitch = (fl + fr - rl - rr) / (2 * (a - b)), roll = (fr + rr - fl - rl) / (4 * w);
@@ -177,8 +184,9 @@ export function behindWheel(it: Item, groundAt: (x: number, z: number) => number
 }
 
 /** Every place to search in the cars: where it is, and where to stand for it. */
-export const carPlaces = (items: Item[]): { place: CarSpot; at: Pt; stands: Pt[] }[] => items.filter((i) => isCar(i.kind)).flatMap((car) => {
-  const c = Math.cos(car.yaw), s = Math.sin(car.yaw), on = (u: number, v: number): Pt => ({ x: car.x + u * c + v * s, z: car.z - u * s + v * c }), L = car.long / 2, W = car.wide / 2, [from, to] = frontDoor(car), door = (from + to) / 2;
+export const carPlaces = (items: Item[]): { place: CarSpot; at: Pt; stands: Pt[] }[] => items.filter((i) => isCar(i.kind) || i.kind === 'ambulance').flatMap((car) => {
+  const c = Math.cos(car.yaw), s = Math.sin(car.yaw), on = (u: number, v: number): Pt => ({ x: car.x + u * c + v * s, z: car.z - u * s + v * c }), L = car.long / 2, W = car.wide / 2;
+  if (car.kind === 'ambulance') return [{ place: parkedSpot(car, 'ambulance'), at: on(-L, 0), stands: [on(-L - 0.95, 0), on(-L - 0.5, 0.8), on(-L - 0.5, -0.8)] }]; const [from, to] = frontDoor(car), door = (from + to) / 2;
   return [{ place: parkedSpot(car, car.kind === 'pickup' ? 'bed' : 'trunk'), at: on(-L, 0), stands: [on(-L - 0.5, 0)] }, { place: parkedSpot(car, 'glovebox'), at: on(door, 0), stands: [on(door, W + 0.5), on(door, -W - 0.5)] }];
 });
 
@@ -186,10 +194,15 @@ export const carPlaces = (items: Item[]): { place: CarSpot; at: Pt; stands: Pt[]
 export type CarSpot = { spot: Spot; /** Stable location used as the loot key. */ car: Pt; vehicle: Item };
 const parkedSpot = (vehicle: Item, spot: Spot): CarSpot => ({ spot, car: vehicle.saveAt ?? vehicle, vehicle });
 export function carSpots(items: Item[]) {
+  const box = items.find((i) => i.kind === 'ambulance'), inBox = box && parkedSpot(box, 'ambulance');
   const cars = items.filter((i) => isCar(i.kind)).map((car) => ({ car, back: parkedSpot(car, car.kind === 'pickup' ? 'bed' : 'trunk'), front: parkedSpot(car, 'glovebox') }));
   /** The one somebody at (x, z) is standing at and facing. */
   return (at: { x: number; z: number; yaw: number }, reach = 0.95): CarSpot | null => {
     let best: CarSpot | null = null, least = reach;
+    if (box && Math.hypot(at.x - box.x, at.z - box.z) < 6) { // from behind it, where its doors stand open
+      const dx = at.x - box.x, dz = at.z - box.z, c = Math.cos(box.yaw), s = Math.sin(box.yaw), u = dx * c - dz * s, v = dx * s + dz * c, ahead = -Math.sin(at.yaw) * c + Math.cos(at.yaw) * s;
+      if (u < -box.long / 2 && u > -BEHIND && Math.abs(v) < box.wide / 2 + 0.2 && ahead > 0.4) return inBox!;
+    }
     for (const { car, back, front } of cars) {
       const dx = at.x - car.x, dz = at.z - car.z;
       if (Math.abs(dx) > 5 || Math.abs(dz) > 5) continue;

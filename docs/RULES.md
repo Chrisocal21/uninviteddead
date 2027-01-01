@@ -2,6 +2,26 @@
 
 *Part 3 of the plan. The map of all parts is in [MASTER.md](../MASTER.md).*
 
+
+## Make the usage last (Chris, Dec 31, 2026, 3:18 PM)
+
+**He wants it to last the whole five hours, not half of it. Testing stays first. What nobody sees or needs goes.** This counts over every older line that asks for more.
+
+1. **Two lanes on the laptop, not three.** The chat plans, writes and merges. It builds one thing at a time, and only when Chris asks for it. No helpers for something you can do yourself.
+2. **Tests, in two sizes.** While you work: type check and only the tests of what you touched. When a building or a step is finished: all tests, the build and one look in the game. Before anything goes live: everything, always.
+3. **One before and after, when it is finished, and only of the main things: what Chris and Claude talked about** (3:19 PM). The same spot, the same angle, both on one sheet: how it was and how it is now. For a new building: the empty spot, then the building. On the pictures page. Small fixes and things he never asked about get no picture, only a line. None after each pass, none every half hour. For yourself: small screenshots, and only when you need to see something. Looking at a picture costs too.
+4. **Measure speed once, when a step is finished.** Not in between.
+5. **Read only what the step needs:** the top of TODAY.md and the one entry in the list. Never a whole plan file or the whole day log.
+6. **Print little:** the last lines of a test run, not all of it. One line in the day log for each finished step.
+7. **Start a fresh chat after each finished building.** A long chat costs more with every message. All that matters stands in the day log and on GitHub.
+8. **When Chris says it gets tight (about 80%):** start nothing new, finish the step, push, stop.
+9. **The setting: Claude picks it, says it in one line, and waits** (Chris, 3:21 PM: "You should be telling me what we should be using and making it very clear. And not moving forward until you get the yes, I changed it out of me"). One setting for a whole batch, no switching back and forth:
+   - **High** is the normal one: buildings, props, menus, fixes, tests, merging
+   - **Extra High** only for a batch that is hard all the way through: two players, old saves, speed, how the dead find their way. Or when something failed twice on High
+   - **Medium** for a batch of only notes and lists
+   - **Next batch: High**
+10. **The same with everything he has to paste or switch:** one line, nothing after it but "Is it in?". Do not go on, and do not talk about something else, until he says yes.
+
 ## Read before you start
 
 1. **Part 4:** read "Start here" at the top, then find your task. Do only that one.
@@ -55,6 +75,7 @@ Chris said it: **do not steal, reinvent from what we have.**
 - **Claude sorts new ideas, Chris does not have to** (Chris, Dec 31, 10:27 AM: "when I give you these ideas, you automatically place these ideas within that basket"). Every new idea goes into 2027, 2028 or 2029 right away, and in 2027 into a month. How to choose, and what to tell him: [ROADMAP.md](ROADMAP.md). **Story never goes on the page or into the repo.**
 - **The base game first, and the rest behind a switch** (Chris, Dec 31, 10:40 AM). What is not part of the base game yet goes in switched off, with one switch of its own. Off means nobody notices it: nothing loads, nothing is saved, old saves and the second player stay as they are, and a test proves that. How and in which order: [ROADMAP.md](ROADMAP.md).
 - **Every town has the real things that make it that town** (Chris, Dec 31, 11:08 AM). Two to four real structures, built after real pictures, each good for something. The list is in [REAL_PLACES.md](REAL_PLACES.md).
+- **The little things are everything** (Chris, Dec 31, 2:13 PM). Every thing you put into the world answers four questions: what is it made of, does rain get to it, since when is it there, has anybody touched it since. The answers are in [TIME_LAPSE.md](TIME_LAPSE.md). No prop is simply "old".
 - **On a long run, keep [DAY_LOG.md](DAY_LOG.md) going** (Chris, Dec 30, 2026): what you are doing, what is done, what is stuck. Push it whenever something is finished, and at least every half hour. It is how he follows along from another device.
 - **Pictures go with the log** (Chris, Dec 30, 2026): every step that changes how the game looks puts a few pictures from the game in [pictures](pictures/README.md), in the folder of that day, with a caption and the step they belong to. The best ones are marked "Show off". At most about 30 a day, up to 1920 wide, and only pictures of the game itself: no desktop, no names, no folder paths.
 

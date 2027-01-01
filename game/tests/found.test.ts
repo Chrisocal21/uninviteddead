@@ -38,5 +38,5 @@ describe('telling you about them', () => {
 });
 describe('the map itself', () => {
   it('leaves out a name that would lie over another one, and the first one wins', () => { expect(roomFor([{ x: 0, y: 0, w: 50, h: 10 }, { x: 40, y: 5, w: 50, h: 10 }, { x: 0, y: 20, w: 50, h: 10 }, { x: 60, y: 0, w: 5, h: 10 }])).toEqual([true, false, true, true]); });
-  it('can be moved, but not off the land', () => { expect(moved({ u: 0, v: 0 }, 10, -20)).toEqual({ u: 10, v: -20 }); expect(moved({ u: 790, v: -790 }, 100, -100)).toEqual({ u: 800, v: -800 }); });
+  it('can be moved, but not off the land', () => { expect(moved({ u: 0, v: 0 }, 10, -20, 800)).toEqual({ u: 10, v: -20 }); expect(moved({ u: 790, v: -790 }, 100, -100, 800)).toEqual({ u: 800, v: -800 }); });
 });

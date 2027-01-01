@@ -1,5 +1,5 @@
 /** Your own bedroll: what it takes to make, where the makings come from, and where it can lie. A bedroll is where you save and where you wake up. Pure rules, no drawing (`bedrollView.ts` draws it). */
-import { INSTANCE_STRIDE, TILE_SIZE, WORLD_SIZE, type Pt, type TileData } from '../land/valley/types';
+import { INSTANCE_STRIDE, TILE_SIZE, tileStart, tilesOf, type Pt, type ValleyData } from '../land/valley/types';
 import { thinned } from '../land/plants/solid';
 import { PLANT_KINDS } from '../land/plants/species';
 import type { Pack } from '../loot/loot';
@@ -50,19 +50,19 @@ export function rollBy(rolls: Roll[], at: { x: number; y: number; z: number }, r
   return best;
 }
 
-const kinds = (...k: (typeof PLANT_KINDS)[number][]) => new Set(k.map((q) => PLANT_KINDS.indexOf(q))), SOFT = kinds('bush', 'juniper', 'blueberry', 'fern', 'bramble'), TILES = Math.round(WORLD_SIZE / TILE_SIZE);
+const kinds = (...k: (typeof PLANT_KINDS)[number][]) => new Set(k.map((q) => PLANT_KINDS.indexOf(q))), SOFT = kinds('bush', 'juniper', 'blueberry', 'fern', 'bramble');
 export const ROCKS = kinds('boulder');
 /** A bush or a fern as it stands: `high` is how tall it is (m). */
 export type Bush = Pt & { y: number; kind: string; high: number };
 /** Finds the nearest bush or fern in front of somebody, out of those that are drawn at this quality, or the nearest of other `these`. `skip`: not this one. */
-export function undergrowth(tiles: readonly TileData[], density: number, tall: (kind: number, variant: number) => number = () => 1, these: ReadonlySet<number> = SOFT) {
-  const by = new Map<number, Bush[]>();
+export function undergrowth({ tiles, size }: Pick<ValleyData, 'tiles' | 'size'>, density: number, tall: (kind: number, variant: number) => number = () => 1, these: ReadonlySet<number> = SOFT) {
+  const by = new Map<number, Bush[]>(), TILES = tilesOf(size), first = tileStart(size, 0);
   for (const { tx, tz, plants: { kind, variant, data } } of tiles) {
     const out: Bush[] = [];
     for (let i = 0; i < kind.length; i++) { const s = i * INSTANCE_STRIDE; if (these.has(kind[i]) && data[s + 1] > -90 && (data[s + 9] > 1 || !thinned(data[s + 7], i, density))) out.push({ x: data[s], y: data[s + 1], z: data[s + 2], kind: PLANT_KINDS[kind[i]], high: tall(kind[i], variant[i]) * data[s + 4] }); }
     by.set(tz * TILES + tx, out);
   }
-  const t = (v: number) => Math.floor((v + WORLD_SIZE / 2) / TILE_SIZE);
+  const t = (v: number) => Math.floor((v - first) / TILE_SIZE);
   /** All of them this near. */
   const all = (x0: number, z0: number, r: number): Bush[] => { const out: Bush[] = []; for (let z = t(z0 - r); z <= t(z0 + r); z++) for (let x = t(x0 - r); x <= t(x0 + r); x++) for (const p of by.get(z * TILES + x) ?? []) if (Math.hypot(p.x - x0, p.z - z0) < r) out.push(p); return out; };
   const nearest = (at: { x: number; z: number; yaw: number }, skip: (p: Bush) => boolean, reach = 1.4): Bush | null => {

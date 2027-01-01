@@ -21,7 +21,7 @@ describe('a bedroll', () => {
   it('finds a fern in front of you, not one behind you, picked, or left out', () => {
     const data = new Float32Array(3 * INSTANCE_STRIDE); [[0.2, 1, -1], [0, 1, 1], [0, -99, -0.5]].forEach((v, i) => { data.set(v, i * INSTANCE_STRIDE); data[i * INSTANCE_STRIDE + 9] = 1; });
     const kind = new Uint8Array(3).fill(PLANT_KINDS.indexOf('fern')), tile = (tz: number): TileData => ({ tx: 12, tz, plants: { kind, variant: new Uint8Array(3), data }, trunks: new Float32Array(0) });
-    const near = undergrowth([tile(12)], 1); expect(near(me, () => false)?.z).toBe(-1); expect(near(me, () => true)).toBeNull(); expect(near({ ...me, yaw: Math.PI }, () => false)?.z).toBe(1); expect(undergrowth([tile(12)], 0)(me, () => false)).toBeNull();
+    const near = undergrowth({ size: 1600, tiles: [tile(12)] }, 1); expect(near(me, () => false)?.z).toBe(-1); expect(near(me, () => true)).toBeNull(); expect(near({ ...me, yaw: Math.PI }, () => false)?.z).toBe(1); expect(undergrowth({ size: 1600, tiles: [tile(12)] }, 0)(me, () => false)).toBeNull();
     expect(facing(me, { x: 0, z: 1 }, 2)).toBeNull(); expect(facing(me, { x: 0, z: -1 }, 2)).toBe(1); expect(NEEDS.fiber % FIBER).toBe(0);
   });
 });

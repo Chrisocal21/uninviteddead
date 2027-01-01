@@ -5,7 +5,7 @@ import { sampleHeight, type HeightGrid } from '../src/land/valley/generate/shape
 import { sdPolygon } from '../src/land/valley/geom';
 import { unpack } from '../src/land/valley/real';
 import { town } from '../src/world/age';
-import { MODELS } from '../src/world/cars/models';
+import { MODELS, type ModelName } from '../src/world/cars/models';
 import { isCar, solidOf } from '../src/world/clutter';
 import { CLUTTER, CONCRETE, PLOTS } from '../src/world/concrete';
 import { Kit } from '../src/world/kit';
@@ -27,7 +27,7 @@ describe('the line of cars', () => {
   it('nothing touches anything, and between two cars there is room for you or none at all', () => {
     for (const c of line) { for (const o of [...CLUTTER.items, ...PLOTS.map((q) => ({ points: q.p, x: q.p[0].x, z: q.p[0].z, kind: 'house' }))]) if (o !== c && o.kind !== 'paper' && Math.hypot(o.x - c.x, o.z - c.z) < 60) for (const p of c.points) expect(sdPolygon(p, o.points)).toBeGreaterThan(0.12); }
   });
-  it('no two alike in a row', () => { line.forEach((c, i) => { if (i) { expect(c.look!.model).not.toBe(line[i - 1].look!.model); expect(c.look!.color).not.toBe(line[i - 1].look!.color); } expect(c.long).toBe(MODELS[c.look!.model].long); }); });
+  it('no two alike in a row', () => { line.forEach((c, i) => { if (i) { expect(c.look!.model).not.toBe(line[i - 1].look!.model); expect(c.look!.color).not.toBe(line[i - 1].look!.color); } expect(c.long).toBe(MODELS[c.look!.model as ModelName].long); }); });
   it('a truck gets past all of it on the asphalt, and so do the dead', () => {
     const solid = line.flatMap((c) => solidOf(c, land)).map((s) => s.points);
     for (const p of wayOut(ROADS).filter((_, i) => i % 2 === 0)) {

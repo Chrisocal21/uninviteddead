@@ -38,4 +38,4 @@ export const backOf = (plots: Plot[], o: Open) => {
   return { from: along(b, t, 0.1), to: along(b, t, 4) };
 };
 /** What all real land has in common for the land's maker. */
-export const REAL = { size: 1600, floor: 0, rim: 0, base: 'meadow', unmown: true, ridges: [], areas: [], lake: { outline: [], depth: 0, level: 0 }, river: { points: [], width0: 0, width1: 0, depth: 0 } } satisfies Partial<Layout>;
+export const REAL = { floor: 0, rim: 0, base: 'meadow', unmown: true, ridges: [], areas: [], lake: { outline: [], depth: 0, level: 0 }, river: { points: [], width0: 0, width1: 0, depth: 0 } } satisfies Partial<Layout>;

@@ -9,8 +9,8 @@ export type PartKind = 'barrier' | 'board' | 'drum' | 'bags';
 export type Part = Climb & { kind: PartKind; x: number; z: number; yaw: number; long: number; wide: number; seed: number; /** A board that carries the words. */ sign?: true };
 /** Along, across and up (m). */
 export const SIZES: Record<PartKind, [long: number, wide: number, high: number]> = { barrier: [2.4, 0.56, 0.85], board: [2.4, 0.5, 1.5], drum: [0.56, 0.56, 0.95], bags: [1.5, 0.75, 0.55] };
-/** The first and last place along a road a closure may stand: how far out from the middle of the land (m). You are turned back at 788. */
-const OUT = 777, IN = 700;
+/** The first and last place along a road a closure may stand: how far in from the edge of the land (m). You are turned back at 12. */
+const OUT = 23, IN = 100;
 
 const across = (x: number, z: number, yaw: number, [long, wide]: readonly number[]): Pt[] => { const c = Math.cos(yaw), s = Math.sin(yaw); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => ({ x: x + (i * long * c) / 2 + (j * wide * s) / 2, z: z - (i * long * s) / 2 + (j * wide * c) / 2 })); };
 /** What stands across a road this wide: across it from the middle, towards you from the first row, and turn. */
@@ -28,7 +28,7 @@ export function closures(roads: readonly Road[], size: number, taken: readonly P
     const p = back ? [...r.points].reverse() : r.points, far = (q: Pt) => Math.max(Math.abs(q.x), Math.abs(q.z)); if (r.kind === 'track' || far(p[0]) < size / 2 - 1 || open.some((g) => Math.hypot(p[0].x - g.x, p[0].z - g.z) < 80 && p.some((q, k) => k > 0 && toSegment(g.x, g.z, p[k - 1], q).d < 5))) continue;
     let best: Part[] | null = null;
     walk: for (let k = 1; k < p.length; k++) { const a = p[k - 1], b = p[k], L = Math.hypot(b.x - a.x, b.z - a.z); for (let m = 0; m < L; m += 1) {
-      const at = { x: a.x + ((b.x - a.x) * m) / L, z: a.z + ((b.z - a.z) * m) / L }; if (far(at) > OUT) continue; if (far(at) < IN) break walk;
+      const at = { x: a.x + ((b.x - a.x) * m) / L, z: a.z + ((b.z - a.z) * m) / L }; if (far(at) > size / 2 - OUT) continue; if (far(at) < size / 2 - IN) break walk;
       const yaw = Math.atan2(b.x - a.x, b.z - a.z), c = Math.cos(yaw), s = Math.sin(yaw), rnd = mulberry32(901 + i * 2 + Number(back)); // it faces in, towards you
       const set = plan(r.half, r.kind === 'gravel', rnd).map(({ kind, a: u, b: v, turn, sign }): Part => {
         const x = at.x + u * c + v * s, z = at.z - u * s + v * c, points = across(x, z, yaw + turn, SIZES[kind]), low = Math.min(groundAt(x, z), ...points.map((q) => groundAt(q.x, q.z)));

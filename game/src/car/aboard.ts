@@ -1,5 +1,6 @@
 /** A truck with two players: who sits where, and how it moves as its driver tells it. Pure rules, no drawing. What belongs to it is in `carRows.ts`. */
 import { BEHIND } from '../player/wire';
+import { FURTHEST } from '../world/places';
 import { SIZE, onCar, type Pose, type Sits } from './car';
 import { STOPPED, TRUCK, UNDER, revs, type Drive, type Under } from './drive';
 import { newWheel } from './spin';
@@ -13,7 +14,7 @@ export type Aboard = { car: number; seat: 'wheel'; go: Going } | { car: number; 
 /** No town has more trucks than this. */
 export const FLEET = 20;
 const cut = (v: number, k: number) => Math.round(v * k) / k, SEATS: readonly Seat[] = ['wheel', 'beside', 'bed'];
-const ROW: readonly [key: keyof Going, most: number, fine: number][] = [['x', 800, 1000], ['y', 3000, 1000], ['z', 800, 1000], ['yaw', 1e4, 1e4], ['pitch', 1.2, 1e4], ['lean', 1.2, 1e4], ['speed', 60, 100], ['slide', 60, 100], ['turn', 20, 1000], ['steer', 1.5, 100]];
+const ROW: readonly [key: keyof Going, most: number, fine: number][] = [['x', FURTHEST, 1000], ['y', 3000, 1000], ['z', FURTHEST, 1000], ['yaw', 1e4, 1e4], ['pitch', 1.2, 1e4], ['lean', 1.2, 1e4], ['speed', 60, 100], ['slide', 60, 100], ['turn', 20, 1000], ['steer', 1.5, 100]];
 export const aboardRow = (a: Aboard): number[] => [a.car, SEATS.indexOf(a.seat), ...(a.seat === 'wheel' ? [...ROW.map(([k, , f]) => cut(a.go[k] as number, f)), Number(a.go.engine) | (Number(a.go.lit) << 1) | (Number(a.go.stopping) << 2)] : a.seat === 'bed' ? a.at.map((v) => cut(v, 100)) : [])];
 /** What came in, or null if it makes no sense. */
 export function aboardOf(v: unknown): Aboard | null {

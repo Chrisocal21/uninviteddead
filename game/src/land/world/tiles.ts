@@ -11,7 +11,7 @@ import { PLANT_KINDS, TREE_KINDS, VARIANTS, type PlantKind } from '../plants/spe
 import { thinned } from '../plants/solid';
 import { withKind, type PlantMaterials } from '../plants/material';
 import type { PlantMesh, PlantModelSet } from '../plants/generator';
-import { INSTANCE_STRIDE, TILE_SIZE, WORLD_SIZE, type TileData, type ValleyData } from '../valley/types';
+import { INSTANCE_STRIDE, TILE_SIZE, tileStart, type TileData, type ValleyData } from '../valley/types';
 import type { WorldQuality } from './quality';
 
 export type Band = 'near' | 'mid' | 'far' | 'none';
@@ -96,11 +96,11 @@ export function bandFor(kind: PlantKind, distance: number, q: WorldQuality, prev
 }
 
 /**
- * Distance (m) from `cam` to tile (tx, tz): from the tile's centre less `TILE_RADIUS` (never below 0), combined with the
+ * Distance (m) from `cam` to tile (tx, tz) of land this wide (`size`): from the tile's centre less `TILE_RADIUS` (never below 0), combined with the
  * height of the camera above (or below) the tile's ground range `y0`..`y1`, if given.
  */
-export function tileDistance(cam: { x: number; y: number; z: number }, tx: number, tz: number, y0?: number, y1 = y0): number {
-  const cx = -WORLD_SIZE / 2 + (tx + 0.5) * TILE_SIZE, cz = -WORLD_SIZE / 2 + (tz + 0.5) * TILE_SIZE;
+export function tileDistance(cam: { x: number; y: number; z: number }, size: number, tx: number, tz: number, y0?: number, y1 = y0): number {
+  const cx = tileStart(size, tx) + TILE_SIZE / 2, cz = tileStart(size, tz) + TILE_SIZE / 2;
   const h = Math.max(0, Math.hypot(cam.x - cx, cam.z - cz) - TILE_RADIUS);
   const v = y0 === undefined ? 0 : Math.max(0, y0 - cam.y, cam.y - (y1 ?? y0));
   return Math.hypot(h, v);
@@ -239,6 +239,8 @@ const LODS: Band[] = ['near', 'mid'];
 export class VegetationTiles {
   readonly object = new Group();
   private readonly tiles: TileData[];
+  /** How wide the land is that they are of (m). */
+  private readonly size: number;
   private readonly boxes: Box3[] = [];
   private readonly band: Band[][] = CLASSES.map(() => []);
   private readonly drawn: Band[][] = CLASSES.map(() => []);
@@ -271,7 +273,7 @@ export class VegetationTiles {
   constructor(data: ValleyData, models: PlantModelSet, materials: PlantMaterials, private readonly set: WorldQuality) {
     const q = this.q = set;
     this.object.name = 'vegetation';
-    this.tiles = data.tiles;
+    this.tiles = data.tiles; this.size = data.size;
     this.seenBy = new Uint8Array(this.tiles.length);
     this.heights = models.map((m) => m.height);
     this.density = PLANT_KINDS.map((k) => ({ tree: q.treeDensity, shrub: q.shrubDensity, prop: 1, thicket: 1 })[classOf(k)]);
@@ -281,7 +283,7 @@ export class VegetationTiles {
       const d = t.plants.data;
       let y0 = Infinity, y1 = -Infinity;
       for (let s = 1; s < d.length; s += INSTANCE_STRIDE) (y0 = Math.min(y0, d[s])), (y1 = Math.max(y1, d[s]));
-      const x0 = -WORLD_SIZE / 2 + t.tx * TILE_SIZE, z0 = -WORLD_SIZE / 2 + t.tz * TILE_SIZE;
+      const x0 = tileStart(this.size, t.tx), z0 = tileStart(this.size, t.tz);
       this.boxes.push(y0 > y1 ? new Box3() : new Box3(new Vector3(x0, y0, z0), new Vector3(x0 + TILE_SIZE, y1 + TALLEST, z0 + TILE_SIZE)));
       for (const b of [...this.band, ...this.drawn]) b.push('none');
     }
@@ -345,8 +347,8 @@ export class VegetationTiles {
       const grown = b.isEmpty() ? null : this.box.copy(b).expandByScalar(FRUSTUM_MARGIN);
       const seen = grown !== null && this.frustum.intersectsBox(grown);
       const seen2 = grown !== null && !!second && this.frustum2.intersectsBox(grown);
-      let d = seen ? tileDistance(p, tx, tz, b.min.y, b.max.y - TALLEST) : Infinity;
-      if (seen2) d = Math.min(d, tileDistance(p2!, tx, tz, b.min.y, b.max.y - TALLEST));
+      let d = seen ? tileDistance(p, this.size, tx, tz, b.min.y, b.max.y - TALLEST) : Infinity;
+      if (seen2) d = Math.min(d, tileDistance(p2!, this.size, tx, tz, b.min.y, b.max.y - TALLEST));
       this.seenBy[t] = (seen ? 1 : 0) | (seen2 ? 2 : 0);
       CLASSES.forEach((c, ci) => {
         const band = seen || seen2 ? bandFor(rep[c], d, this.q, this.band[ci][t]) : 'none';
@@ -384,7 +386,7 @@ export class VegetationTiles {
    */
   fell(x: number, z: number, keep: boolean): { object: Group | null; height: number } | null {
     for (const t of this.tiles) {
-      const x0 = -WORLD_SIZE / 2 + t.tx * TILE_SIZE, z0 = -WORLD_SIZE / 2 + t.tz * TILE_SIZE; if (x < x0 - 1 || x > x0 + TILE_SIZE + 1 || z < z0 - 1 || z > z0 + TILE_SIZE + 1) continue;
+      const x0 = tileStart(this.size, t.tx), z0 = tileStart(this.size, t.tz); if (x < x0 - 1 || x > x0 + TILE_SIZE + 1 || z < z0 - 1 || z > z0 + TILE_SIZE + 1) continue;
       const { kind, variant, data } = t.plants;
       for (let i = 0; i < kind.length; i++) {
         const s = i * INSTANCE_STRIDE; if (Math.abs(data[s] - x) > 0.06 || Math.abs(data[s + 2] - z) > 0.06 || data[s + 1] < -90 || !(TREE_KINDS.includes(PLANT_KINDS[kind[i]]) || PLANT_KINDS[kind[i]] === 'snag')) continue;

@@ -15,7 +15,7 @@ import type { Piece } from './roadblock';
 import type { Part } from './closures';
 import { putClosure } from './closuresView';
 import type { CarPart } from '../build/strip';
-import { isCar, type Clutter, type Item } from './clutter';
+import type { Clutter, Item } from './clutter';
 import { createCars } from './cars/carsView';
 import { drop, during, wire, type Span } from './junk';
 import type { Inside } from './inside';
@@ -51,7 +51,7 @@ export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { 
   for (const { bridge: b, deck } of bridges) bridge(pairAt((b.a.x + b.b.x) / 2, (b.a.z + b.b.z) / 2).shell, b, deck, groundAt);
   /** Where each thing in the streets is in the meshes, so it can be taken out of them. */
   const lies = new Map<Item, { pair: Crew; all: Span }>(), meshes = new Map<Kit, Mesh>(), leans = leansOf(clutter.items, plots, town.age), leanOf = (it: Item) => leans.get(it) ?? UPRIGHT;
-  for (const it of clutter.items) if (!isCar(it.kind)) { const pair = pairAt(it.x, it.z); lies.set(it, { pair, all: during(pair, () => drop(pair, it, groundAt, leanOf(it))) }); }
+  for (const it of clutter.items) if (!it.look || it.kind === 'ambulance') { const pair = pairAt(it.x, it.z); lies.set(it, { pair, all: during(pair, () => drop(pair, it, groundAt, leanOf(it))) }); }
   if (canvases) for (const [it, l] of lies) if (it.kind === 'pole') { const s = shaftOf(l.pair.shell, l.all); if (s) canvases.poles.push(s); }
   const cars = weather && createCars(new Map(clutter.items.flatMap((it) => (it.look ? [[it, it.look] as const] : []))), groundAt, weather); if (cars) object.add(cars.object);
   for (const d of clutter.left ?? []) putLeft(pairAt(d.x, d.z), d, groundAt);
@@ -71,7 +71,7 @@ export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { 
   return {
     object,
     gone(it, part) {
-      if (isCar(it.kind)) return cars?.gone(it, part);
+      if (it.look) return cars?.gone(it, part);
       const l = lies.get(it); if (!l) return; const { pair, all: span } = l, big = meshes.get(pair.shell), small = meshes.get(pair.trim), [, third] = starts.get(pair.shell)!;
       blank(dark.geometry, third + span.shell[0], third + span.shell[1]); if (big) blank(big.geometry, ...span.shell); if (small) blank(small.geometry, ...span.trim);
     },

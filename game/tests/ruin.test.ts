@@ -19,7 +19,7 @@ describe('what is gone', () => {
 });
 describe('what is left of it', () => {
   const s = standing(PLOTS, YEARS, into, (x, z) => { const g = GONE.find(({ q }) => sdPolygon({ x, z }, q.p) < 4); return g ? g.q.floor - 0.1 : 0; }), house = walls(s.walls), low = climbs(s.tops), stops = (x: number, z: number, feet: number, r = 0.32) => house(x, z, r) !== null || low.push(x, z, r, feet) !== null;
-  it('keeps every other house as solid as it was', () => { PLOTS.forEach((q, i) => { if (into(i) || YEARS[i].gone) return; expect(s.walls).toContain(q.p); const m = s.solids.find((o) => o.points === q.p)!; expect(m.y0).toBe(q.low); expect(m.y1).toBe(q.top + (q.roof === 'flat' ? 0 : 1.2)); }); });
+  it('keeps every other house as solid as it was', () => { PLOTS.forEach((q, i) => { if (into(i) || YEARS[i].gone || q.own) return; /* the real places have a shape of their own: own.test.ts */ expect(s.walls).toContain(q.p); const m = s.solids.find((o) => o.points === q.p)!; expect(m.y0).toBe(q.low); expect(m.y1).toBe(q.top + (q.roof === 'flat' ? 0 : 1.2)); }); });
   it('lets you and the dead in where the wall is gone, and nowhere else', () => {
     for (const { q, how } of GONE) {
       const feet = q.floor - 0.1; if (how === 'crushed') { const c = q.p.reduce((v, p) => ({ x: v.x + p.x / 4, z: v.z + p.z / 4 }), { x: 0, z: 0 }); expect(stops(c.x, c.z, feet)).toBe(true); continue; }
@@ -32,5 +32,5 @@ describe('what is left of it', () => {
   it('stands clear of what lies in the streets, of the roads and of the next house', () => { for (const { i, q, how } of GONE) for (const p of [...solidsOf(q, how).walls, ...solidsOf(q, how).low.map((c) => c.points)]) { for (const v of p) { expect(street(v, ROADS).d).toBeGreaterThan(0.5); PLOTS.forEach((o, k) => { if (k !== i) expect(sdPolygon(v, o.p)).toBeGreaterThan(0.9); }); } for (const it of CLUTTER.items) if (it.kind !== 'paper' && it.kind !== 'tire') expect(sdPolygon(it, p), it.kind).toBeGreaterThan(0.6); } });
   it('leaves the way from the street to the door open', () => { for (const { q, how } of GONE) if (how !== 'crushed') for (let o = 0.4; o < 3; o += 0.2) { const p = along(q.sides[q.front], q.door, o); expect(stops(p.x, p.z, q.floor - 0.1)).toBe(false); } });
   it('has its things inside its own ring, apart from each other', () => { for (const { q, how } of GONE) { const all = propsOf(q, how); all.forEach((p, k) => { for (const o of all.slice(k + 1)) expect(Math.hypot(p.x - o.x, p.z - o.z), `${p.what} ${o.what}`).toBeGreaterThan(1.1); if (how === 'burned') expect(sdPolygon(p, q.p)).toBeLessThan(-0.6); }); } });
-  it('is flat ground for nobody', () => { expect(standing(PLOTS, YEARS.map((y) => ({ ...y, gone: undefined, age: 0 })), into, flat).tops.length).toBe(0); });
+  it('is flat ground for nobody', () => { expect(standing(PLOTS.map((q) => ({ ...q, own: undefined })), YEARS.map((y) => ({ ...y, gone: undefined, age: 0 })), into, flat).tops.length).toBe(0); });
 });

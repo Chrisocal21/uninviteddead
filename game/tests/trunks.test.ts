@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { TILE_SIZE, TILES, TRUNK_STRIDE, type ValleyData } from '../src/land/valley/types';
+import { TILE_SIZE, TRUNK_STRIDE, tilesOf, type ValleyData } from '../src/land/valley/types';
 import { createValley } from '../src/land/valley/valley';
 import { Route } from '../src/zombie/route';
 
+const TILES = tilesOf(1600);
 /** A flat, dry land with trunks all over it, filed by tile as the land's maker does. */
 function woods(n: number) {
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, all: number[][] = Array.from({ length: TILES * TILES }, () => []);

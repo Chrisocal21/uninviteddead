@@ -8,6 +8,34 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 31, 2026
 
+### The fire hall in the overgrown town
+
+![What went live at 2:32 PM and the eighteen years are one game now: the fire hall between bent poles, leaves in the gutter and cracked asphalt](2026-12-31/1506-fire-hall-in-the-old-town.jpg)
+
+What went live at 2:32 PM and the eighteen years are one game now: the fire hall between bent poles, leaves in the gutter and cracked asphalt  
+*3:06 PM, step The real places. File: `docs/pictures/2026-12-31/1506-fire-hall-in-the-old-town.jpg`*
+
+### The school over the road and the cement silos, first look
+
+![First look, not finished: the high school with the road running under it, and the five cement silos by the highway. Both are built after photos of the real ones and the survey](2026-12-31/1443-school-and-silos-first-look.jpg)
+
+First look, not finished: the high school with the road running under it, and the five cement silos by the highway. Both are built after photos of the real ones and the survey  
+*2:43 PM, step The real places, Show off. File: `docs/pictures/2026-12-31/1443-school-and-silos-first-look.jpg`*
+
+### Four houses and yards, before and after
+
+![Four houses, before and after: a washing line with rags on it, a bicycle, a wheelbarrow, broken windows and a mark on the door](2026-12-31/1408-yards-before-after.jpg)
+
+Four houses, before and after: a washing line with rags on it, a bicycle, a wheelbarrow, broken windows and a mark on the door  
+*2:08 PM, step Wins 4, 7 and 10. File: `docs/pictures/2026-12-31/1408-yards-before-after.jpg`*
+
+### Main Street, before and after
+
+![Main Street, before and after. Leaves in the gutters, faded road lines, a wire across the street, blackberries at the wall, a sign that hangs by one corner and the painted arrow](2026-12-31/1408-main-street-before-after.jpg)
+
+Main Street, before and after. Leaves in the gutters, faded road lines, a wire across the street, blackberries at the wall, a sign that hangs by one corner and the painted arrow  
+*2:08 PM, step Wins 1 to 8 together, Show off. File: `docs/pictures/2026-12-31/1408-main-street-before-after.jpg`*
+
 ### Four houses, before and after
 
 ![Four houses, before and after. One burned down to its chimney, one fell in, one was never finished, and one lost its porch. The green stands higher around all of them](2026-12-31/1346-houses-gone-before-after.jpg)
