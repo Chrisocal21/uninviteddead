@@ -35,7 +35,7 @@ The map today has 249 buildings, each on the spot of a real one. More houses com
 
 **Order:** the south first, then Main Street and the town, then river, dam and hills, then the edges.
 
-- [x] **Airfield:** the runway must look like a runway, not a road: no lane lines, square ends, numbers, grass beside it. Hangars, emergency helipad, fuel tank, parking
+- [ ] **Airfield:** the runway must look like a runway, not a road: no lane lines, square ends, numbers, grass beside it. Hangars, emergency helipad, fuel tank, parking. **Ticked too early: the hangars were missing** (Chris, Jan 1)
 - [x] **School:** field with track and stands, gym, middle school, elementary school, district office, garden. The evacuation zone is built already, it goes on the real field
 - [x] **Ball field on Main Street:** a version is built and switched off. It goes in its real place and gets switched on
 - [x] **The dam** is only a gray lump today. Its real size and height, with the lake behind it at the right level
@@ -45,7 +45,22 @@ The map today has 249 buildings, each on the spot of a real one. More houses com
 
 ### Step 2: show Chris, then stop
 
-- [ ] [The picture](pictures/2027-01-01/1220-town-map-61-places.jpg) is made. The speed is measured, seven spots in both: 72.6 frames a second with the new map, 70.6 before, so it costs nothing ([SPEED_LOG.md](SPEED_LOG.md)). Most of it: 2.9 at the school field, where the real field and its stand are new. Now Chris walks it. One picture of the whole map from above, every place numbered and colored by stage. The count, like "40 of 61 placed", and which spots are a guess. Speed before and after. **Then stop.** Chris walks it and says what is in the wrong spot
+- [x] [The picture](pictures/2027-01-01/1220-town-map-61-places.jpg) is made. The speed is measured, seven spots in both: 72.6 frames a second with the new map, 70.6 before, so it costs nothing ([SPEED_LOG.md](SPEED_LOG.md)). Most of it: 2.9 at the school field, where the real field and its stand are new. Now Chris walks it. One picture of the whole map from above, every place numbered and colored by stage. The count, like "40 of 61 placed", and which spots are a guess. Speed before and after. **Then stop.** Chris walks it and says what is in the wrong spot
+
+### Step 2 is approved, with these fixes (Chris, Jan 1, 2027, afternoon)
+
+He went over the whole map picture. The groundwork is approved with the ten fixes below, then step 3, the south, goes ahead as planned. Everything stays on the test version, nothing goes live until he says yes. Where this disagrees with an older note, this one wins. The street names here are the real ones, so that we find them, spelled the way he said them. In the game they get our own names.
+
+- [ ] 1. **The gym (2)** looks like it is on top of the high school (1) and pushed up against the middle school (4). Check the real footprints. Nothing may overlap or flicker. If the real buildings touch, keep that and tell him
+- [ ] 2. **The six hangars.** The list has them ticked, but there are none in `groundwork.ts`. They go in by the runway
+- [ ] 3. **Ball field:** number 13 is on Main Street. Check if there is a second real one by the school. If so, add it
+- [ ] 4. **Missing streets:** Pine Street. The alley just above Evergreen Manor, between South Superior and South Wrights, with the houses along it. The alley above Duffy, between North Wrights and North Park
+- [ ] 5. **Robertson Court:** does it really end in a turnaround? Build it like the real one
+- [ ] 6. **The houses north of Main Street,** from North Superior west to the end: a small rework, and a hunting trail from there up the mountain
+- [ ] 7. **The streets above Limestone:** a small rework. One of them becomes a way into the backcountry. You can walk between the houses and into the trees behind them
+- [ ] 8. **The cannabis shop** near Marnie's boutique is in the wrong spot. Move it. Our own made-up shop, with just a green plus on the sign
+- [ ] 9. **Across from it is a pool of water,** around (146, 290). The water goes. It becomes a concrete contractor's yard: a big dirt lot you can drive into and loop around. The building and the open shed stay. Real photos only for looking, never in the repo
+- [ ] 10. **A new picture of the map,** with the hangars, the ball field and the highway bridge drawn in
 
 ### Step 3: after his yes, area by area
 
@@ -74,6 +89,8 @@ The south until it is complete: real shapes for the whole area, then detail, the
 
 - Burlingame Flats, Mount Verity and Cedar-Woolsey have real freight tracks: rail yards with locked boxcars. You cut the chain with the grinder, it is loud, every car holds something different
 - Every other town gets the same groundwork step first
+- **The swap meet above Pine Street,** as if it all happened on a Saturday while they were setting up: torn tents, full tables, 18 years of weather
+- Chris goes through town street by street: driveways, which way houses face, polish
 - Community mailboxes, the kind with many small doors and one lock
 
 ## Five passes, for every building (Dec 31, 2026, 3:00 PM)
@@ -212,29 +229,7 @@ Three states of the water, one number for the whole valley, slow enough that you
 
 ## One that is only ours (Chris, 2:36 PM: yes)
 
-- [ ] 48. **The burial ground on the hill.** The last people of this town made it themselves, for each other.
-  - A small meadow above the houses, a dozen graves, a low fence of branches. Not near the real cemetery and not like it
-  - Everything is wood and stone from here: boards, crosses, a ring of river stones, a fence post, an oar. Every one different, because every one was made by somebody else. Not everybody believed the same, and you see that
-  - **No names.** Rain took what was written on them. The oldest are gray and lean, the newest one is still brown
-  - **Somebody brings flowers** (Chris, 2:41 PM: "Yes, yes"). Always wild ones, picked on the way up, tied with a blade of grass. Fresh for about three days, then they hang their heads, and some days there is nothing. You walk past, and it is empty. You come back, and there are new ones. Never while you look
-  - **Now and then somebody from out of town comes, too** (Chris). You do not meet them. You see that they were there: flowers on another grave, flowers that do not grow around here, a foot print, the grass pressed down where somebody sat
-  - Which flowers follows the year, so whoever knows them can read the month:
-
-    | When | What lies there |
-    |---|---|
-    | **October, when the game starts** | [Pearly everlasting](https://www.rainyside.com/plant_gallery/natives/Anaphalis_margaritacea.html): small white ones that grow [by the roads here](https://webspace.pugetsound.edu/facultypages/kirkpatrick/fieldbotany/family_pages/Asteraceae/anaphalis_margaritacea.htm) and stay the way they are when they dry. There could not be a better name |
-    | Winter | A bundle of the dried ones, with a branch of cedar or white snowberries |
-    | March, April | [Trillium](https://blog.ncascades.org/?p=25406), the first white flower in the woods |
-    | From May | Lupine, daisies |
-    | Summer | **Poppies** (Chris), fireweed, harebells |
-
-  - Lupine, daisies, fireweed and harebells are in the game (`land/plants/cards.ts`). New: pearly everlasting, trillium and poppies
-  - Suggested by Claude: you can put down a flower as well. Nobody asks you to, and nothing happens. It lies there until it wilts
-  - How: a pure rule from the day and the season, the same for two players, nothing in the save except your own flower
-  - **A quiet place, that is the rule:** the dead do not come here, nothing to take, nothing to dig, no task, no message, no point on the map. Only wind. You can stand there for a moment. No small graves
-  - Your companion takes off the cap, says nothing, and waits until you go
-  - **One stands apart, under a tree of its own:** two rough boards tied with twine, set so far over that it is an X. **That is on purpose. Do not straighten it.** Nothing explains it. If you look at it for long, one of the two says: "Somebody put that one in crooked." And after a while the other one: "No. I don't think they did."
-
+- [ ] 48. **A small burial ground of our own on the hill.** A quiet place: no dead, no loot. Details in the private notes
 
 ## New on Jan 1, 2027 (Chris): they really exist
 

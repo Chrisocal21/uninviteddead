@@ -88,6 +88,8 @@ Then, in any order:
 
 ## Lane 2: the survival loop
 
+**First comes the camp, as one test: [CAMP_AND_CRAFTING.md](CAMP_AND_CRAFTING.md)** (Chris, Jan 1, afternoon). Where it disagrees with what stands below, it wins: a basket has 6 slots, not 8, logs are short rounds, and the box that keeps a camp from decaying is the job box.
+
 ### 1. Menus
 
 Chris's pictures: other games for the idea, the sketch above for our layout. Our own look, nothing copied.
