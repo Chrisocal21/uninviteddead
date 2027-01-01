@@ -3,6 +3,7 @@ import { mulberry32 } from '../land/util/rng';
 import { atLeast, boxOf, sdPolygon, type Box } from '../land/valley/geom';
 import { alongRoad } from '../land/valley/generate/places';
 import type { Pt, Road, Walk } from '../land/valley/types';
+import type { Own } from './own';
 import type { Building } from './traced';
 
 /** One wall, from `a` along (ux, uz). Outside is the way (-uz, ux). */
@@ -15,6 +16,8 @@ export type Plot = {
   blind: number[];
   floor: number; storey: number; floors: number; /** Top of the walls. */ top: number; low: number; /** Its height is the real one, not a guess. */ measured: boolean;
   roof: 'gable' | 'hip' | 'flat';
+  /** Drawn after the real one, and not from the usual parts (`own.ts`). */
+  own?: Own;
   /** Observed roof peak in world metres, when the LiDAR had enough clean returns. */
   roofPeak?: number;
 };

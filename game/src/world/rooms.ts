@@ -12,6 +12,7 @@ import { bayInside } from './firehall';
 import { yawOf } from './fronts';
 import { modelFor } from './furniture';
 import { lid, tube } from './goods';
+import { baysOf } from './bays';
 import { INNER, THICK as T, isWall, type Block, type Hole, type Inside, type What } from './inside';
 import type { Kit, Look } from './kit';
 import { FACING, type Decor, type To, type Zone } from './lay';
@@ -30,8 +31,6 @@ function gapsOf(s: Inside): Gap[] {
   const { W, D } = s, back = (h: Hole, L: number): Hole => ({ ...h, from: L - h.to, to: L - h.from }), gap = (h: Hole, along: Gap['along'], a: number, b: number, kind: Gap['kind']): Gap => ({ ...h, along, a, b, kind });
   return [...s.outer.flatMap(({ windows, doors }, i) => [...windows.map((h) => [h, 'window'] as const), ...doors.map((h) => [h, 'door'] as const)].map(([h, kind]) => (i === 0 ? gap(h, 'x', 0, T, kind) : i === 1 ? gap(h, 'd', W - T, W, kind) : i === 2 ? gap(back(h, W), 'x', D - T, D, kind) : gap(back(h, D), 'd', 0, T, kind)))), ...(s.inner ?? []).flatMap((r) => r.holes.map((h) => gap(h, r.along, r.at, r.at + INNER, 'way')))];
 }
-/** The doors for engines: you can see through their panes, so there is no wall behind them. */
-const baysOf = (s: Inside): Hole[] => (s.plan === 'fire' ? [s.roll, s.roll2].flatMap((h) => (h ? [h] : [])) : []);
 /** A piece of a wall (from, to, bottom, top) with a hole in it from the floor up to `y`. */
 const without = ([a, b, y0, y1]: number[], from: number, to: number, y: number): number[][] => (from >= b || to <= a || y0 >= y ? [[a, b, y0, y1]] : [[a, from, y0, y1], [to, b, y0, y1], [Math.max(a, from), Math.min(b, to), y, y1]].filter(([p, q, u, v]) => q - p > 1e-3 && v - u > 1e-3));
 /** One side of a room: the wall that looks `to`, `L` long, its pieces and its openings, all counted from its left end as you stand before it. */

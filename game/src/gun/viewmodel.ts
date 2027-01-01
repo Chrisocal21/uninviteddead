@@ -9,7 +9,7 @@ import { ANCHORS, OPEN } from '../player/anchors';
 import { phoneModel } from '../phone/model';
 import { BODY } from '../phone/rules';
 import { createDresser, type Dresser } from './partsView'; // parts
-import { doing, reachAt } from '../player/deeds';
+import { ARM, doing, reachAt } from '../player/deeds';
 import { MEALS, lightIn, motion } from '../player/meal';
 import { bladeProp, lightProp, phoneProp, propOf, type Prop } from './props';
 import { FORE, UPPER, createArm } from './arm';
@@ -59,6 +59,12 @@ const BLADE_POSITION: Record<MeleeId, THREE.Vector3> = { hunting: new THREE.Vect
 const KNIFE_TURN: [number, number, number] = [-0.46, 0.25, 0.35];
 /** The lens the positions above were set for (degrees). */
 const LENS = 75;
+const seen_ = new THREE.Vector3();
+/** Where the hand has to be for you to see it at this spot in the world: right, up and back from the eye (m). An arm is only so long, and what lies far off to a side is out of its way. */
+export function handTo(at: { x: number; y: number; z: number }, camera: THREE.PerspectiveCamera): [number, number, number] | null {
+  camera.updateMatrixWorld(); const v = seen_.set(at.x, at.y, at.z).applyMatrix4(camera.matrixWorldInverse), far = -v.z; if (far < 0.15) return null;
+  const out = Math.min(far, ARM), wide = Math.tan((LENS * Math.PI) / 360) / Math.tan((camera.fov * Math.PI) / 360), side = (w: number, most: number) => Math.max(-most, Math.min(most, (w / far) * out * wide)); return [side(v.x, 0.3), side(v.y, 0.3), -out];
+}
 /** How long bringing the gun to your eye takes (s), and a full walk's speed (m/s). */
 const AIM_SECONDS = 0.18, WALKING = 4.4;
 const FLASH_SECONDS = 0.05;
@@ -365,7 +371,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
       rest = toward(rest, idle > 3.5 ? 1 : 0, idle > 3.5 ? 2.2 : 14);
       const turnOver = blade && idle > 11 && speed < 0.3 ? (idle - 11) % 16 : 9;
       const fitting = what === 'fit' || what === 'bench'; look = toward(look, turnOver < 2.6 || fitting ? 1 : 0, 5); // parts: held out and turned over while you work on it
-      climbing = toward(climbing, held.climbing !== null ? 1 : 0, 18); const deed = held.climbing === null && held.bash === null && !held.aiming ? held.deed : undefined, reach_ = deed && reachAt(deed.how, deed.k); searching = toward(searching, deed ? doing(deed.how).aside : 0, 11); deeds = toward(deeds, deed ? 1 : 0, deed ? 24 : 14);
+      climbing = toward(climbing, held.climbing !== null ? 1 : 0, 18); const deed = held.climbing === null && held.bash === null && !held.aiming ? held.deed : undefined, reach_ = deed && reachAt(deed.how, deed.k, held.to && handTo(held.to, camera)); searching = toward(searching, deed ? doing(deed.how).aside : 0, 11); deeds = toward(deeds, deed ? 1 : 0, deed ? 24 : 14);
       const item_ = deed?.how === 'phone' ? 'phone' : deed?.item, thing = item_ && reach_!.shows && props.has(item_) ? item_ : ''; if (thing) { shown_ = deed!.how === 'pour' && props.has(`open ${thing}`) ? `open ${thing}` : thing; } showing = toward(showing, thing ? 1 : 0, 26);
       both = toward(both, held.rod || (held.wood && held.bash !== null) || /* too heavy for one hand, unless that hand has something else to do */ (blade === 'fireaxe' && !held.deed && !held.off && !held.use && held.climbing === null && lamp < 0.05 && (held.bash !== null || sprint < 0.35)) ? 1 : 0, 20); swinging = toward(swinging, held.bash !== null || held.guard ? 1 : 0, 16);
       { const dx = held.x - was.x, dz = held.z - was.z, side = Math.hypot(dx, dz) < 1 && frameSeconds > 0 ? (dx * Math.cos(held.yaw) - dz * Math.sin(held.yaw)) / frameSeconds : 0; strafe = toward(strafe, clamp((side || 0) / WALKING, -1, 1), 7); was.x = held.x; was.z = held.z; } // it leans into a step to the side

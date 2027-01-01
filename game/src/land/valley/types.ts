@@ -37,7 +37,7 @@ export type Road = {
   paint?: number;
 };
 /** Concrete: a path down `points`, `half` metres to each edge, or (`solid`) an outline with `half` metres round it. */
-export type Walk = { half: number; points: Pt[]; solid?: true; sidewalk?: true; curbSide?: 1 | -1; doorstep?: number; /** Where it runs round a street corner: the paving between its curb and the two streets. */ tar?: Pt[][] };
+export type Walk = { half: number; points: Pt[]; solid?: true; sidewalk?: true; curbSide?: 1 | -1; doorstep?: number; /** Came after the land was made, which does not change for it: `only` is only drawn, `no` is not drawn any more. */ drawn?: 'only' | 'no'; /** Where it runs round a street corner: the paving between its curb and the two streets. */ tar?: Pt[][] };
 /** Deck ends with the direction onto the bank and the surveyed deck grade. */
 export type BridgeEnd = Pt & { y: number; nx: number; nz: number; half: number; pitch: number };
 export const DECK_TOP = 0.06;
@@ -46,11 +46,9 @@ export type Marsh = { points: Pt[]; soft: number; level: number; pools: { outlin
 export type AreaKind = 'meadow' | 'rock' | 'beach' | 'forest' | 'soil' | 'prairie'; // the layout's `base` is the default everywhere else
 export type Area = { kind: AreaKind; points: Pt[]; soft: number /*edge blend, m*/ };
 export type Viewpoint = { name: string; pos: Pt & { h: number }; look: Pt & { h: number } }; // h = metres above ground (or water)
-/** A piece of real land from somewhere else: where its first sample goes, how far they are apart (m), how many there are, how high its zero lies, and over how many metres it eases into the land round it. */
-export type Over = { url: string; x: number; z: number; step: number; across: number; down: number; lift: number; soft: number };
 export type Layout = {
   /** Real land: the folder its files are in, which version of them, and the middle of its rivers (x, z, metres along). */
-  real?: { base: string; version: number; river: [number, number, number][]; /** Another piece of real land laid over it. */ over?: Over };
+  real?: { base: string; version: number; river: [number, number, number][]; /** How wide the land was that it began with (m), if it has grown since. */ inner?: number };
   seed: number; size: number; floor: number; rim: number; ridges: Ridge[]; lake: Lake; river: River; areas: Area[]; viewpoints: Viewpoint[];
   /** What grows where no area says otherwise (default forest). */
   base?: 'forest' | 'meadow';
@@ -64,7 +62,11 @@ export type Layout = {
   /** Sidewalks, paths and the paving round shops. */
   walks?: Walk[];
   /** The ground each building stands on: its outline, and how high its floor is. The land there is right already, and nothing may come up through it. */
+  /** A house stands over a street here, and no survey sees the ground under it: from wall to wall it is as high as the street, whose middle is at `x`. */
+  under?: { x0: number; x1: number; z0: number; z1: number; x: number }[];
   pads?: { points: Pt[]; floor: number }[];
+  /** Land that has grown: how many of each there were before, and how far from the middle anybody could get then (m). What came later is laid on the ground of before, and moves none of it inside of that: an old save may have something standing there. */
+  before?: { roads: number; walks: number; pads: number; lots: number; reach: number };
   /** Gravel yards and parking. */
   lots?: Pt[][];
   /** Yards and building sites: the grass is short, and no trees, shrubs or rocks grow inside these. */

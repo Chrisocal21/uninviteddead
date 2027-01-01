@@ -5,6 +5,7 @@ import type { Pt, Road } from '../land/valley/types';
 import { luck, since, type Years } from './age';
 import type { Climb } from './climbs';
 import type { Item } from './clutter';
+import { ownSolids } from './own';
 import { along, grown, street, type Plot } from './plots';
 import { porchDown, porchSolid } from './tired';
 
@@ -70,6 +71,7 @@ export function standing(plots: Plot[], years: Years[], skip: (i: number) => boo
   const walls: Pt[][] = [], tops: Climb[] = [], solids: Solid[] = [];
   plots.forEach((q, i) => {
     if (skip(i)) return; const how = years[i]?.gone;
+    const mine = how ? null : ownSolids(q); if (mine) { walls.push(...mine.walls); tops.push(...mine.tops); solids.push(...mine.tops, ...mine.walls.map((points, i) => ({ points, y0: q.low, y1: q.top + (i ? 5 : 1.5) }))); return; }
     if (!how) { walls.push(q.p); solids.push({ points: q.p, y0: q.low, y1: q.top + (q.roof === 'flat' ? 0 : 1.2) }); const down = porchDown(q, years[i], true); if (down) { const points = porchSolid(q, down); walls.push(points); solids.push({ points, y0: q.low, y1: q.floor + 1.5, wood: true }); } return; }
     const s = solidsOf(q, how), low = s.low.map(({ ground, ...c }) => (ground ? { ...c, y1: groundAt(ground.x, ground.z) + c.y1 } : c)); walls.push(...s.walls); tops.push(...low); solids.push(...low);
     // a shot goes between the studs of a frame, and not through its foundation

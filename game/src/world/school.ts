@@ -37,12 +37,16 @@ export function porchAt(x: number, z: number): number | null { const d = z - z1 
 export const STAIRS = { z0: 8.3, z1: 2.1, end: 0.9, wide: 1.55, y: -3, steps: 22, tower: -2.75, deep: 2.7 };
 /** The lawn round it, which somebody mows (`Layout.clear`: short grass, and no tree comes up by itself). */
 export const SCHOOL_LAWN: readonly Pt[][] = [box(west - 3, -4, z1, 60), box(west - 3, east + 4, z0 - 8, z0), box(7, east + 4, half, 57)];
+/** What lies under it, from wall to wall (`Layout.under`, in the metres of the map). */
+export const SCHOOL_UNDER = { x0: SCHOOL_AT.x + a, x1: SCHOOL_AT.x + b, z0: SCHOOL_AT.z + z0 - out, z1: SCHOOL_AT.z + z1, x: SCHOOL_AT.x };
+/** The sidewalk beside the road, from the houses at the foot of the hill through under it and out at the top. */
+export const SCHOOL_WALK: readonly Pt[] = Array.from({ length: 64 }, (_, i) => ({ x: 4.3, z: -90 + i * 3 }));
 /** Walls of big blocks along the sidewalk, east of the road, against the terrace: where they stand, from the house to `z`. Since about 2012 there is one north of the house as well (`{ from: z0 - out, to: -31 }`), where the rock was: we show the rock, which is what everybody knows the place by. */
 export const HOLD = { x: 6.35, thick: 0.45, runs: [{ from: z1, to: 55 }] } as const;
 /** The rock on both sides of the road north of the house, measured in a photo of 2008: it comes right up to the walls. */
 export const LEDGES: readonly Ledge[] = [
   [[13.5, -41.5, -10, 1], [9, -40, -8.8, 0.9], [6.3, -37.6, -7.2, 0.75], [5.8, -34.4, -6.2, 0.62], [5.7, -31.5, -5.7, 0.6], [5.6, -28, -4.6, 0.62], [5.6, -24, -3.9, 0.68], [5.6, -20, -3.2, 0.75], [5.7, -15.5, -2.1, 0.85], [6, -12.8, -1.5, 0.95], [6.5, -11, -1.1, 1]],
-  [[-7.2, -11.2, -1.6, 1], [-6.8, -12.7, -1.7, 0.95], [-6.4, -15, -1.9, 0.85], [-6.3, -18, -2.2, 0.8], [-6.3, -21.5, -2.6, 0.8], [-6.7, -24.5, -3.3, 0.8], [-8.2, -27.3, -4.4, 0.8], [-10.4, -29.4, -5.6, 0.8], [-13, -31, -7, 0.9], [-17, -32.6, -8.3, 1]],
+  [[-7.2, -11.2, -1.6, 1], [-6.8, -12.7, -1.7, 0.95], [-6.4, -15, -1.9, 0.85], [-6.3, -18, -2.2, 0.8], [-6.3, -21.5, -2.6, 0.8], [-6.7, -24.5, -3.1, 0.8], [-8.2, -27.3, -4.4, 0.8], [-10.4, -29.4, -5.6, 0.8], [-13, -31, -7, 0.9], [-17, -32.6, -8.3, 1]],
 ].map((l) => l.map(([x, z, top_, lean]) => ({ x, z, top: top_, lean })));
 export const rocksOf = (groundAt: Land, floor: number): Block[] => LEDGES.flatMap((l) => blocksOf(l, groundAt, floor));
 /** What is painted on the road there: one crosswalk at the foot of the rock, its bars in pairs beside the tracks of the wheels, and a broken yellow line down the middle. `long`: along the road. */
@@ -135,5 +139,7 @@ export const schoolGround = (): Bare[] => [
   // the banks of the cut are rock, and the walls of blocks hold the rest
   { x0: -21, x1: 11.5, z0: -39, z1: 58, inside: (x, z) => x < (z < 0 ? 11.5 : 9) && x > (z < 0 ? -14 : -21 + Math.max(0, z - 30) * 0.3), grass: true },
 ];
+/** Nothing of the town's own stands in it, or on the rock and the walls beside the road (`points` in the metres of the map). */
+export const offSchool = (points: readonly Pt[]) => points.every((p) => { const x = p.x - SCHOOL_AT.x, z = p.z - SCHOOL_AT.z; return sdPolygon({ x, z }, SCHOOL_ROUND) > 1.5 && !(x > -16 && x < 15 && z > -42 && z < 58); });
 /** Nothing that somebody built or left in an old save may end up inside: then it is not there for them. */
 export const schoolFits = (stood: readonly Pt[]) => stood.every((p) => sdPolygon(p, SCHOOL_ROUND) > 1.5), fieldFits = (stood: readonly Pt[]) => stood.every((p) => sdPolygon(p, UNDER_STAND) > 1);

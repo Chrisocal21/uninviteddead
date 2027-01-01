@@ -17,6 +17,7 @@ from fetch import E, N, LAT, LON, NAIP, PLACE, get
 from region import ROADS
 
 BOUNDS = (-1800, -2000, 13300, 9000)  # west, north, east, south
+GATE = (1364, 675.7)  # where the highway leaves Concrete: GATES in game/src/world/places.ts
 GATES = ((788, 522.5), (10312, 5699))  # Concrete east, Rockport west, in global map metres
 PC = 'https://planetarycomputer.microsoft.com/api'
 
@@ -112,6 +113,7 @@ def bake(cache):
     rows = json.loads(road.read_bytes())['features']
     path = crop([p for row in rows if row['attributes']['NAME'] == 'State Rte 20' for p in row['geometry']['paths']])
     root = Path(__file__).resolve().parents[2] / 'game'
+    path = [list(GATE)] + path[next(i for i, p in enumerate(path) if p[0] > GATE[0] + 36):]   # the town's own highway goes as far as its gate
     data = {'bounds': BOUNDS, 'points': path}
     (root / 'src/travel/sr20.json').write_text(json.dumps(data, separators=(',', ':')) + '\n', encoding='utf-8')
     print(f'SR 20: {len(path)} points, {sum(math.dist(a, b) for a, b in zip(path, path[1:])) / 1000:.2f} km', flush=True)

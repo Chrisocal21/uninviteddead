@@ -7,7 +7,7 @@ import { AREA as CONCRETE } from '../src/world/concrete';
 import { along, street } from '../src/world/plots';
 import { AREA as ROCKPORT } from '../src/world/rockport';
 
-const { plots, years, layout, clutter, open, kit } = CONCRETE, roads = layout.roads!, walks = layout.walks!, all = layout.planted!.filter((p) => p.grows === 'bramble') as Bramble[], ways = new Set([...kit, ...open.map((o) => o.plot)]);
+const { years, layout, open, kit, first } = CONCRETE, plots = CONCRETE.plots.slice(0, first!.plots), /* the new land round it is clean so far */ clutter = { ...CONCRETE.clutter, items: CONCRETE.clutter.items.slice(0, first!.items) }, roads = layout.roads!, walks = layout.walks!, all = layout.planted!.filter((p) => p.grows === 'bramble') as Bramble[], ways = new Set([...kit, ...open.map((o) => o.plot)]);
 const by = (i: number, m = 3) => all.filter((b) => sdPolygon(b, plots[i].p) < m);
 
 describe('blackberries', () => {
@@ -33,7 +33,7 @@ describe('blackberries', () => {
       for (const i of clutter.items) if (!['paper', 'fence', 'pole'].includes(i.kind) && Math.abs(i.x - b.x) < 8 && Math.abs(i.z - b.z) < 8) expect(sdPolygon(b, i.points)).toBeGreaterThan(0.75);
     }
   });
-  it('grow up no wall of a house you can get into', () => { for (const i of ways) expect(all.some((b) => b.shape === 'wall' && sdPolygon(b, plots[i].p) < 0.15)).toBe(false); });
+  it('grow up no wall of a house you can get into', () => { for (const i of ways) if (i < plots.length) expect(all.some((b) => b.shape === 'wall' && sdPolygon(b, plots[i].p) < 0.15)).toBe(false); });
   it('grow in the other town too, and are not there in a town that is new', () => {
     expect(ROCKPORT.layout.planted!.some((p) => p.grows === 'bramble')).toBe(true);
     expect(bramblesOf(plots, roads, walks, clutter.items, years.map((y) => ({ ...y, age: 0 })), [], ways, 0)).toEqual([]);

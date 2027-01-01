@@ -12,7 +12,7 @@ import { along, street } from '../src/world/plots';
 import { AREA as ROCKPORT } from '../src/world/rockport';
 
 const M = 1025, dry = { mapGrid: M, kind: new Uint8Array(M * M) } as never, coverOf = (l: Layout) => { const c = computeCover(dry, l, 1600), cell = 1600 / (M - 1); return (p: Pt) => c[Math.round((p.z + 800) / cell) * M + Math.round((p.x + 800) / cell)]; };
-const { plots, years, layout, clutter, open, kit } = CONCRETE, roads = layout.roads!, walks = layout.walks!, sprung = layout.planted!.filter((p) => p.grows === 'bush' || p.grows === 'fern');
+const { years, layout, clutter, open, kit, first } = CONCRETE, plots = CONCRETE.plots.slice(0, first!.plots), roads = layout.roads!, walks = layout.walks!.slice(0, first!.walks), /* the new land round it is clean so far */ sprung = layout.planted!.filter((p) => p.grows === 'bush' || p.grows === 'fern');
 
 describe('lawns nobody mowed', () => {
   const now = coverOf(layout), then = coverOf({ ...layout, overgrown: undefined });

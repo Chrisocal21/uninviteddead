@@ -6,30 +6,38 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 31, 2026, 3:10 PM
+**Last update:** Jan 1, 2027, 2:39 AM
 
-- **Step:** the real places
-- **Doing:** High school pass 1, church on the hill, the bigger land
-- **Next:** Church through all five passes, then the silos
-- **The live game:** 628049c since 2:32 PM. What is new here waits for a yes from Chris
+- **Step:** Chris's own round, [FOUND.md](FOUND.md)
+- **Doing:** Everything but the sound is together on `day/dec-31`: the grown map, the real places, and his bugs 19 to 24 and 28. The sound (26 and 27) waits on `wip/sound` for his ears. Nothing is on `main`
+- **Next:** Speed, memory and loading of the whole, measured once, with nothing else running. Then the high school on `wip/real-2`
+- **The live game:** 628049c since 2:32 PM, nothing new
 - **Stuck or broken:** nothing
-- **Waiting on Chris:** nothing
+- **Waiting on Chris:** Listening to the new sound (birds, crickets, pistol, is the hum gone), and pointing at one of the dead by ear. The old sound copy stays open, the new one runs beside it. Where he saw the power line in the fire hall, if he still sees it
 
 ## Newest pictures
 
 All of them, with captions: [docs/pictures](pictures/README.md).
 
-![What went live at 2:32 PM and the eighteen years are one game now: the fire hall between bent poles, leaves in the gutter and cracked asphalt](pictures/2026-12-31/1506-fire-hall-in-the-old-town.jpg)
+![Cars, before on the left and after on the right: dirty glass instead of a view straight through, a real camper shell, and no white van in a trench on the steep bank](pictures/2027-01-01/0210-cars-before-after.jpg)
 
-*3:06 PM, step The real places: What went live at 2:32 PM and the eighteen years are one game now: the fire hall between bent poles, leaves in the gutter and cracked asphalt*
+*2:10 AM, step Chris's own round: Cars, before on the left and after on the right: dirty glass instead of a view straight through, a real camper shell, and no white van in a trench on the steep bank*
 
-![First look, not finished: the high school with the road running under it, and the five cement silos by the highway. Both are built after photos of the real ones and the survey](pictures/2026-12-31/1443-school-and-silos-first-look.jpg)
+![Picking things up, frame by frame: before in the top row, where the can is simply gone, after in the middle and below, where the hand takes it, and how your friend sees it](pictures/2027-01-01/0123-picking-things-up.jpg)
 
-*2:43 PM, step The real places: First look, not finished: the high school with the road running under it, and the five cement silos by the highway. Both are built after photos of the real ones and the survey*
+*1:23 AM, step Chris's own round: Picking things up, frame by frame: before in the top row, where the can is simply gone, after in the middle and below, where the hand takes it, and how your friend sees it*
 
-![Four houses, before and after: a washing line with rags on it, a bicycle, a wheelbarrow, broken windows and a mark on the door](pictures/2026-12-31/1408-yards-before-after.jpg)
+![The fire hall, before on the left and after on the right, from the street, from the side and inside: tan metal walls, a red roof, three big doors, real windows, a propane tank on the generator and a yellow stand under the work light](pictures/2027-01-01/0104-fire-hall-before-after.jpg)
 
-*2:08 PM, step Wins 4, 7 and 10: Four houses, before and after: a washing line with rags on it, a bicycle, a wheelbarrow, broken windows and a mark on the door*
+*1:04 AM, step The real places: The fire hall, before on the left and after on the right, from the street, from the side and inside: tan metal walls, a red roof, three big doors, real windows, a propane tank on the generator and a yellow stand under the work light*
+
+![The cement silos, before on the left and after on the right, from the highway and from the side of the town: round cells, soft runs of rain, words that flake, a rain pipe, a ladder in a cage, steel doors and a ramp](pictures/2026-12-31/2352-silos-before-after.jpg)
+
+*11:52 PM, step The real places: The cement silos, before on the left and after on the right, from the highway and from the side of the town: round cells, soft runs of rain, words that flake, a rain pipe, a ladder in a cage, steel doors and a ramp*
+
+![The church on the hill, before and after: two gray boxes before, now the white church with its tower, the pointed window and the long stair up the hill](pictures/2026-12-31/2303-hill-church-before-after.jpg)
+
+*11:03 PM, step The real places: The church on the hill, before and after: two gray boxes before, now the white church with its tower, the pointed window and the long stair up the hill*
 
 ## Today's steps
 
@@ -48,8 +56,32 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 
 ## What happened, newest first
 
+**Jan 1, 2027**
+
+- **2:39 AM** **The day's work is one game** (on `day/dec-31`): the grown map, the fire hall, both churches, the silos, the fast street and his bugs. All 1,967 tests pass, the build works, and the fire hall and two streets were looked at without an error. Coming together would have left the third engine door dark inside, the tests caught it
+- **2:34 AM** **The birds and the pistol (27), and most likely the hum (26)** (on `wip/sound`). Nature was one recording, the same in both ears however you turned. Now it comes from five places round you that stay where they are. Every shot had the echo of a big room on it, outdoors too: gone, only the hills answer. The pistol is less than half as loud. The hum in the bird recording is cut out. All 1,757 tests pass and it runs in the game without an error. Chris has to hear it
+- **2:35 AM** **Nora no longer hits through you (24).** She only looked at the distance. Started right behind him three times in the game, with one of the dead in front: each time she came round the side first, and no blow went through. All 1,959 tests pass
+- **2:10 AM** **No car in a trench any more (23).** The white van leaned 36 degrees on a bank. 36 parking places on banks that steep are left empty, and a test watches every car in both towns
+- **2:00 AM** **You walk up front steps (22)** and no longer through them, and the rails hold you. 260 sets of steps are tested. One old door hangs 10 m up in the air and cannot be reached, that was so before
+- **1:49 AM** **Cars you cannot see through (20), and a real camper shell (21).** Dirty glass everywhere, and about a quarter of the cars outside have a broken window to look through
+- **1:32 AM** **Searching the pet food empties only that stretch (19).** Shops hold about as much as before, only spread over more places to search
+- **1:23 AM** **Picking things up (28).** The hand goes to the thing, takes it and brings it in, for your friend to see as well
+- **1:05 AM** **The fire hall looks like the real one** (on `wip/real-1`): tan metal walls, a red roof, three big doors with their numbers, and the siren on the roof. Its front windows are real windows now, the generator has its propane tank with a hose, and the work light stands on a yellow stand with three legs. **No power line goes through it:** all 180 wires were checked, and a test watches over it from now on. It costs nothing (62 fps before and after). On the way, two things were found and fixed: the new stand was drawn in 29 single pieces and cost 3 fps, now it is one. And things in a room could get the light of the open land. All 1,944 tests pass, looked at in the new and the old way of drawing and on low graphics, no errors
+
 **Dec 31, 2026**
 
+- **11:55 PM** **The cement silos are finished from outside**, on the land of the bigger map (both on `wip/real-1`). The cells look round, the rain has left many faint runs instead of five hard ones, and the words come off in flakes. New: a loading ramp you can walk up, two steel doors, a ladder in a cage, rain pipes, and gravel with broken concrete round the foot. All 1,938 tests pass. Looked at in the new and the old way of drawing and on low graphics, no errors. It costs 3 fps from the highway (80 before, 77 now). Not in yet: the doors stay shut, and the ladder cannot be climbed
+- **11:10 PM** **The church on the hill is finished from outside** (on `wip/real-1`). You walk up both stairs to the door, there and at the old log church, and the rail on the log church's landing holds you now. Looked at in the new and the old way of drawing and on low graphics. It costs 4 fps when you look straight at it from the street (76 before, 72 now) and nothing elsewhere. Ringing the bell, its sound and the horde after it are a step of their own
+- **10:30 PM** **The slow street is faster: about 34 fps before, about 43 now.** The daylight inside the houses was worked out in the middle of the game. Now a helper does it beside the game, on another processor core. Main Street is as fast as before, with shorter stutters. The first try, the same work in small bites, made Main Street slower and was not kept. Two rounds were thrown away because the computer was in use. What is left there is about 110 more things to draw than on Main Street
+- **9:50 PM** The plan for the inventory is written down ([WHATS_NEXT.md](WHATS_NEXT.md)). Not built
+- **9:40 PM** The slow street is not measured yet: Codex had its game open for the fire at the same time, so those numbers were thrown away. Measured again once Codex is done. The hum is probably an insect in the birdsong recording. Zombies that only go for Nora: no mistake, a switch was on
+- **9:20 PM** The fire hall stands at its real spot, with the engine, the ramp, the sign, the bell and new steps at the back. Looked at in the game from all sides, no errors. On `wip/map`. It still has its old look; the real one comes after the silos
+- **9:10 PM** Chris listened to the new sound. Pointing at one of the dead: could not be tried, they were all dead already. **His words: nature feels like a dome around you, and the pistol is too loud and sounds like an indoor range.** And a hum every few minutes, like a lightsaber. His ten bugs are in [FOUND.md](FOUND.md), the new wishes in [WHATS_NEXT.md](WHATS_NEXT.md), the decisions in [DECISIONS.md](DECISIONS.md)
+- **7:55 PM** **Corrected: the real fire hall is not the roof by the old bridge.** That is the old one, which was falling apart. The new one has a red roof and stands on Main Street at the western end of town, between the garden and the old cement office. A photo, the newspaper and the aerial photo agree
+- **7:55 PM** The art guide is written: Chris's picks for the eighteen years of wear, in words, for January
+- **7:55 PM** The bigger map is finished on its own branch: 40 streets and 302 houses round Concrete, and the road to Rockport leaves from the new edge. Inside the old edge no ground moved
+- **6:35 PM** Speed measured on a quiet computer, one version after the other, sharpness held at 100%: what is live 55.0 frames on average, today's branch 52.9. Today's branch without the first step of the bigger map 51.4, with it 53.3: **the step costs nothing.** The 10 frames this afternoon were a warm laptop and other programs beside it. The 2 frames to the live game are most likely the eighteen years. Slowest spot in both: the street of the first houses, about 35
+- **3:21 PM** Stopped cleanly on Chris's word. All branches are committed and pushed, what is half done says Unfinished. Where each one stands: top of TODAY.md. The new sound runs on Chris's computer for him to listen to
 - **3:10 PM** What eighteen years cost: 70 instead of 74 frames. No layer is expensive by itself, it is many small ones
 - **3:10 PM** The real fire hall is found: the small light roof at the very end of Main Street, on the corner by the old bridge. The house we made into one is a plain family house in the building register. Ours stays for today
 - **3:10 PM** Taken from the box at the top of TODAY.md: five passes for every building with a picture after each, the high school (floor above the road goes up), the church on the hill, the silos, ducts and roof boxes in pass 4. For the bell only a bell and a rope for now

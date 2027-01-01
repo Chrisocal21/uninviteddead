@@ -12,7 +12,7 @@ import { Swings, swingAt, timesOf, wayOf, type Way } from '../gun/swing';
 import type { Prop } from '../gun/props';
 import { PHONE } from './anchors';
 import { Eyes, HEAD, toward } from './eyes';
-import { doing, muchAt, reachAt } from './deeds';
+import { doing, kneels, muchAt, reachAt } from './deeds';
 import { MEALS, lightIn, motion } from './meal';
 import { BLOWS, GLANCE, VAULTS, blowAt, moveFor, type Move, type Shown } from './moves';
 import type { PlayerState } from './state';
@@ -193,7 +193,7 @@ export class Figure {
     if (this.was && dt > 0 && Math.hypot(s.x - this.was.x, s.z - this.was.z) < 3) { this.vx = near(this.vx, (s.x - this.was.x) / dt, 14); this.vz = near(this.vz, (s.z - this.was.z) / dt, 14); } else if (!this.was) this.vx = this.vz = 0;
     this.was = { x: s.x, z: s.z }; this.time += dt;
     const sin = Math.sin(s.yaw), cos = Math.cos(s.yaw), speed = Math.hypot(this.vx, this.vz), on = -this.vx * sin - this.vz * cos, aside = -this.vx * cos + this.vz * sin; // forward, and to their left
-    const way = speed > 0.15 ? Math.atan2(aside, on) : 0, back = Math.abs(way) > 1.75, p = s.prone, c = Math.max(s.crouched, (this.kneel = near(this.kneel, (s.deed ? !!doing(s.deed.how).low : s.use?.what === 'search') || s.use?.what === 'cut' ? 1 : 0, 10))) * (1 - p), climb = s.climbing === null ? 0 : Math.sin(Math.PI * s.climbing);
+    const way = speed > 0.15 ? Math.atan2(aside, on) : 0, back = Math.abs(way) > 1.75, p = s.prone, c = Math.max(s.crouched, (this.kneel = near(this.kneel, (s.deed ? kneels(s.deed.how, s.pitch) : s.use?.what === 'search') || s.use?.what === 'cut' ? 1 : 0, 10))) * (1 - p), climb = s.climbing === null ? 0 : Math.sin(Math.PI * s.climbing);
     // the hips turn towards where they are going; the shoulders stay with the gun
     this.twist = near(this.twist, (1 - p) * Math.max(-0.85, Math.min(0.85, back ? way - Math.sign(way) * Math.PI : way)) * Math.min(1, speed), 9);
     this.going = near(this.going, s.climbing === null ? Math.min(1, speed / 0.8) : 0, 12); this.air = near(this.air, s.grounded || s.climbing !== null ? 0 : 1, 12);
@@ -226,7 +226,7 @@ export class Figure {
     const lean = s.lean * (1 - p);
     v.set(s.x, s.y + high, s.z).addScaledVector(look0, -0.55 * p - 0.1 * c).addScaledVector(side0, -0.1 * lean);
     rig.bones.Hips.position.copy(rig.bones.Hips.parent!.worldToLocal(v));
-    const pitched = 1.42 * p + 0.3 * c + 0.16 * quick * (back ? -0.3 : 1) + 0.25 * climb, hands = s.deed && !this.shown?.away ? muchAt(s.deed.k) : 0, bent = (0.3 * c + 0.05 - s.pitch * 0.5 + hands * (doing(s.deed?.how ?? 'press').low ? 0.2 : 0.14)) * (1 - p) - p * (0.42 + s.pitch * 0.3) + 0.02 * Math.sin(this.time * 1.7);
+    const pitched = 1.42 * p + 0.3 * c + 0.16 * quick * (back ? -0.3 : 1) + 0.25 * climb, hands = s.deed && !this.shown?.away ? muchAt(s.deed.k) : 0, bent = (0.3 * c + 0.05 - s.pitch * 0.5 + hands * (kneels(s.deed?.how ?? 'press', s.pitch) ? 0.2 : 0.14)) * (1 - p) - p * (0.42 + s.pitch * 0.3) + 0.02 * Math.sin(this.time * 1.7);
     tip('Hips', left, pitched); this.side = near(this.side, twoHands(s.gun) && s.climbing === null ? 0.45 * (1 - p) : 0, 8);
     for (const k of ['Spine', 'Spine1', 'Spine2'] as const) { tip(k, UP, (-this.twist * (1 - p) - this.side) / 3); tip(k, side0, bent / 3); tip(k, look0, (0.42 * lean) / 3); }
     const face = Math.max(-1.15, Math.min(1.15, -(pitched + bent) - s.pitch * 0.9 + 0.12 * this.aim));
@@ -285,7 +285,7 @@ export class Figure {
       if (k > 0 && load) { const belt = rig.at('Hips', new THREE.Vector3()).addScaledVector(side0, 0.2).addScaledVector(look0, 0.12).addScaledVector(UP, 0.08), away = ease(load * 1.4) * (s.reload! < 0.5 ? 1 : 0.9); t.lerp(belt, away * 0.85); d.lerp(new THREE.Vector3(0, -1, 0), away * 0.6).normalize(); under = 1 - away; }
       if (k > 0 && where === 'hand') { t.set(-0.21, -0.02, -0.3).applyQuaternion(facing).add(neck); d.copy(UP).addScaledVector(look0, 0.15).normalize(); under = 0; } // up beside the cheek
       if (k > 0 && s.deed && s.climbing === null) { // where it is in their own view, and a little further: an arm is longer from outside
-        const r = reachAt(s.deed.how, s.deed.k), low = doing(s.deed.how).low, out = Math.min(1, Math.max(0, (-r.at[2] - 0.24) / 0.2)), sees = new THREE.Quaternion().setFromEuler(new THREE.Euler(low ? Math.min(s.pitch, -0.75) * out : s.pitch, s.yaw, 0, 'YXZ')) /* what is at the mouth is at the mouth, however far they are bent over */, much = muchAt(s.deed.k);
+        const r = reachAt(s.deed.how, s.deed.k), low = kneels(s.deed.how, s.pitch), out = Math.min(1, Math.max(0, (-r.at[2] - 0.24) / 0.2)), sees = new THREE.Quaternion().setFromEuler(new THREE.Euler(low ? Math.min(s.pitch, -0.75) * out : s.pitch, s.yaw, 0, 'YXZ')) /* what is at the mouth is at the mouth, however far they are bent over */, much = muchAt(s.deed.k);
         t.lerp(new THREE.Vector3(r.at[0] - 0.04, r.at[1] * 1.1 + 0.19 * (1 - out), r.at[2] * 1.15 + 0.12 * (1 - out)).applyQuaternion(sees).add(rig.at('Head', new THREE.Vector3())), much);
         if (s.deed.how === 'phone') t.y -= 0.09 * much; // under their chin, and they look down at it
         if (t.y < s.y + 0.1) t.y = s.y + 0.1; d.lerp(new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(...r.turn, 'YXZ')).applyQuaternion(sees), much).normalize(); under *= 1 - much;

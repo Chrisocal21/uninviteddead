@@ -2,9 +2,10 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { baitsOf } from '../src/camp/bait';
 import { trunksOf } from '../src/camp/felling';
-import { scatterTile } from '../src/land/plants/scatter';
+import { scatterAll, scatterTile } from '../src/land/plants/scatter';
 import { hash, hashNumbers } from '../src/land/util/hash';
 import { computeBiomes, computeCover } from '../src/land/valley/generate/biomes';
+import { firstOf } from '../src/land/valley/generate';
 import { loadReal } from '../src/land/valley/real';
 import { SAMPLE, TILE_SIZE, gridOf, tileDice, tileStart, tilesOf, type Layout, type ValleyData } from '../src/land/valley/types';
 import { createValley, type Valley } from '../src/land/valley/valley';
@@ -31,17 +32,18 @@ describe('how big a place is', () => {
   });
 });
 
-/** What the real land and nothing else on it grew on Dec 31, 2026, before Concrete got bigger: streets and houses may change, this may not. If a kind of plant or the way they are scattered changes on purpose, write down the new ones and raise GENERATOR_VERSION. */
-const GREW: Record<PlaceId, { height: string; tiles: string }> = { concrete: { height: 'dfb7368f', tiles: '1a1258e9' }, rockport: { height: '754a9f2e', tiles: '3e30343f' } };
+/** What the real land and nothing else on it grew on Dec 31, 2026, before Concrete got bigger (heights in whole millimetres): streets and houses may change, this may not. If a kind of plant or the way they are scattered changes on purpose, write down the new ones and raise GENERATOR_VERSION. */
+const GREW: Record<PlaceId, { height: string; tiles: string }> = { concrete: { height: '80bf33bf', tiles: '1a1258e9' }, rockport: { height: 'bcc01f9f', tiles: '3e30343f' } };
 describe('the land there was before', () => {
   globalThis.fetch = (async (u: string) => new Response(readFileSync(`public${u}`))) as unknown as typeof fetch;
-  for (const id of PLACES) it(`stands as it stood in ${TOWNS[id].name}, and the same grows on it`, async () => {
+  for (const id of PLACES) it(`stands as it stood in ${TOWNS[id].name}, and the same grows on it, up to the old edge`, async () => {
     const { real } = AREAS[id].layout, bare: Layout = { seed: AREAS[id].layout.seed, size: TOWNS[id].size, floor: 0, rim: 0, base: 'meadow', unmown: true, ridges: [], areas: [], viewpoints: [], lake: { outline: [], depth: 0, level: 0 }, river: { points: [], width0: 0, width1: 0, depth: 0 } };
-    const { g, water, woods, firs, river } = await loadReal(real!.base, real!.river, bare.size), valley = createValley({ size: g.size, grid: g.grid, height: g.h, water, firs, river, biomes: computeBiomes(g, water, bare, woods), cover: computeCover(water, bare, g.size), tiles: [] } as unknown as ValleyData);
-    const n = tilesOf(bare.size), first = -tileDice(bare.size, 0), tiles: string[] = [], heights: number[] = [];
-    for (let k = 0; k < 625; k += 7) { const tx = first + (k % 25), tz = first + Math.floor(k / 25), { kind, variant, data } = scatterTile(valley, tx, tz, bare.seed, bare).plants; expect(tx).toBeLessThan(n); tiles.push(`${k} ${hashNumbers(kind)} ${hashNumbers(variant)} ${hashNumbers(data)}`); }
-    for (let z = -790; z <= 790; z += 10) for (let x = -790; x <= 790; x += 10) heights.push(valley.heightAt(x, z));
-    expect({ height: hashNumbers(heights), tiles: hash(tiles) }).toEqual(GREW[id]);
+    const land = await loadReal(real!.base, real!.river, bare.size, real!.inner), on = ({ g, water, woods, firs }: Pick<typeof land, 'g' | 'water' | 'woods'> & { firs?: Uint8Array }) => createValley({ size: g.size, grid: g.grid, height: g.h, water, firs, river: land.river, biomes: computeBiomes(g, water, bare, woods), cover: computeCover(water, bare, g.size), tiles: [] } as unknown as ValleyData);
+    const valley = on(land), first = real!.inner ? on(firstOf(land.g, land.water, land.woods, land.firs, real!.inner)) : null, tiles: string[] = [], heights: number[] = [], off = -tileDice(bare.size, 0), n = tilesOf(bare.size);
+    const all = scatterAll(valley, bare, first, (tx, tz) => { const k = (tz - off) * 25 + tx - off; return tx >= off && tz >= off && tx < off + 25 && tz < off + 25 && k % 7 === 0; }); // as the game does it, and only some of them
+    for (const { tx, tz, plants: { kind, variant, data } } of all) { expect(tx).toBeLessThan(n); tiles.push(`${(tz - off) * 25 + tx - off} ${hashNumbers(kind)} ${hashNumbers(variant)} ${hashNumbers(data)}`); }
+    for (let z = -790; z <= 790; z += 10) for (let x = -790; x <= 790; x += 10) heights.push(Math.round(valley.heightAt(x, z) * 1000));
+    expect(tiles).toHaveLength(90); expect({ height: hashNumbers(heights), tiles: hash(tiles) }).toEqual(GREW[id]);
   });
 });
 

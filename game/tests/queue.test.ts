@@ -7,7 +7,7 @@ import { unpack } from '../src/land/valley/real';
 import { town } from '../src/world/age';
 import { MODELS, type ModelName } from '../src/world/cars/models';
 import { isCar, solidOf } from '../src/world/clutter';
-import { CLUTTER, CONCRETE, PLOTS } from '../src/world/concrete';
+import { AREA, CLUTTER, CONCRETE, PLOTS } from '../src/world/concrete';
 import { Kit } from '../src/world/kit';
 import { putLeft } from '../src/world/leftView';
 import { street } from '../src/world/plots';
@@ -23,7 +23,7 @@ describe('the line of cars', () => {
     expect(line.length).toBeGreaterThanOrEqual(15); const way = wayOut(ROADS);
     line.forEach((c, i) => { expect(isCar(c.kind)).toBe(true); const at = way.reduce((m, p) => (Math.hypot(p.x - c.x, p.z - c.z) < Math.hypot(m.x - c.x, m.z - c.z) ? p : m)); expect(Math.cos(c.yaw) * at.ux - Math.sin(c.yaw) * at.uz).toBeGreaterThan(0.94); if (i) expect(c.x).toBeLessThan(line[i - 1].x); });
   });
-  it('comes after everything that was there before, and changes none of it', () => { expect(CLUTTER.items.slice(-line.length)).toEqual(line); expect(rest.length).toBe(CLUTTER.items.length - line.length); });
+  it('comes after everything that was there before, and changes none of it', () => { expect(CLUTTER.items.slice(0, AREA.first!.items).slice(-line.length)).toEqual(line); expect(rest.length).toBe(CLUTTER.items.length - line.length); });
   it('nothing touches anything, and between two cars there is room for you or none at all', () => {
     for (const c of line) { for (const o of [...CLUTTER.items, ...PLOTS.map((q) => ({ points: q.p, x: q.p[0].x, z: q.p[0].z, kind: 'house' }))]) if (o !== c && o.kind !== 'paper' && Math.hypot(o.x - c.x, o.z - c.z) < 60) for (const p of c.points) expect(sdPolygon(p, o.points)).toBeGreaterThan(0.12); }
   });

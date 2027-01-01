@@ -26,7 +26,7 @@ export type Drawn = {
 };
 
 const isNode = (v: unknown): v is { getCacheKey(): number } => !!(v as { isNode?: boolean } | null)?.isNode;
-const GETTERS = new Map<unknown, string[]>(), KNOWN = new WeakMap<object, { own: number; names: string[]; values: unknown[]; key: string }>();
+const GETTERS = new Map<unknown, string[]>(), KNOWN = new WeakMap<object, { own: number; out: boolean; names: string[]; values: unknown[]; key: string }>();
 /** Every property it has that can matter, with those its class works out (`alphaTest` is one). */
 function properties(m: object): string[] {
   let more = GETTERS.get(m.constructor);
@@ -36,8 +36,8 @@ function properties(m: object): string[] {
 
 /** What a material says to its shader. Three's own list, without what the shader does not ask: nothing set is the same as not there, and `MeshStandardNodeMaterial` without nodes is what three makes of a `MeshStandardMaterial`. */
 export function lookKey(m: Look): string {
-  const was = KNOWN.get(m), own = Object.keys(m).length;
-  if (was && was.own === own && was.names.every((k, i) => m[k] === was.values[i])) return was.key; // the same material on the next thing: thousands of times
+  const was = KNOWN.get(m), own = Object.keys(m).length, out = m.userData?.outdoors === true; // what is never in a room has a shader without the light of rooms (`world/indoors.ts`)
+  if (was && was.own === own && was.out === out && was.names.every((k, i) => m[k] === was.values[i])) return was.key; // the same material on the next thing: thousands of times
   const kind = m.type.replace('Node', ''), said: string[] = [], names = properties(m);
   for (const k of names) {
     const v = m[k] as unknown;
@@ -45,8 +45,8 @@ export function lookKey(m: Look): string {
     const t = v as { isTexture?: boolean; mapping: number; magFilter: number; minFilter: number; wrapS: number; wrapT: number; wrapR?: number };
     said.push(`${k}:${typeof v === 'number' ? (k === 'side' ? v : v ? 1 : 0) : typeof v !== 'object' ? String(v) : isNode(v) ? `n${v.getCacheKey()}` : t.isTexture ? `t${t.mapping}.${t.magFilter}.${t.minFilter}.${t.wrapS}.${t.wrapT}.${t.wrapR}` : '{}'}`);
   }
-  const key = `${kind}(${said.join()})`;
-  KNOWN.set(m, { own, names, values: names.map((k) => m[k]), key });
+  const key = `${kind}(${said.join()})${out ? 'outdoors' : ''}`;
+  KNOWN.set(m, { own, out, names, values: names.map((k) => m[k]), key });
   return key;
 }
 

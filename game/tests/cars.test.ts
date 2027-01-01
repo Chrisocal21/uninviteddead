@@ -1,8 +1,9 @@
+import { smashed } from '../src/world/cars/carsView';
 import { describe, expect, it } from 'vitest';
 import { PIECES, carOf } from '../src/world/cars/body';
 import { COLOR_NAMES, FITTING, MODELS, MODEL_NAMES, looksOf } from '../src/world/cars/models';
 import { behindWheel, carSpots, frontDoor, isCar, solidOf } from '../src/world/clutter';
-import { CLUTTER, CONCRETE } from '../src/world/concrete';
+import { AREA, CLUTTER, CONCRETE } from '../src/world/concrete';
 import { AREA as ROCKPORT } from '../src/world/rockport';
 
 const cars = CLUTTER.items.filter((i) => isCar(i.kind)), far = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z), start = CONCRETE.viewpoints.at(-1)!.pos;
@@ -14,7 +15,7 @@ describe('parked cars', () => {
     expect(new Set(cars.map((c) => c.look!.model)).size).toBe(MODEL_NAMES.length); expect(new Set(cars.map((c) => c.look!.color)).size).toBeGreaterThan(COLOR_NAMES.length - 3);
     let twins = 0; for (const c of cars) { const next = cars.filter((o) => o !== c).sort((a, b) => far(a, c) - far(b, c))[0]; if (far(next, c) < 30 && next.look!.model === c.look!.model) twins++; } expect(twins).toBeLessThan(cars.length * 0.08);
   });
-  it('is the same every time, for everybody', () => { const own = cars.filter((c) => !c.line), again = looksOf(own, start); for (const c of own) expect(again.get(c)).toEqual(c.look); });
+  it('is the same every time, for everybody', () => { const own = CLUTTER.items.slice(0, AREA.first!.items).filter((c) => isCar(c.kind) && !c.line), again = looksOf(own, start); for (const c of own) expect(again.get(c)).toEqual(c.look); });
   it('is drawn whole, inside its own size, and plain from afar', () => {
     for (const m of MODEL_NAMES) for (const lo of [false, true]) {
       const c = carOf(MODELS[m], lo), s = MODELS[m]; let n = 0;
@@ -28,4 +29,15 @@ describe('parked cars', () => {
     expect(sat).toBeGreaterThan(cars.length * 0.95);
   });
   it('is as solid as it looks', () => { for (const c of cars.slice(0, 20)) { const [body, cab] = solidOf(c, () => 0); expect(body.y1).toBeGreaterThan(0.8); expect(cab.y1).toBeCloseTo(c.high); expect(cab.y1).toBeGreaterThan(body.y1); } });
+});
+
+describe('windows and seats', () => {
+  it('has a side window smashed in on some cars outside, never on one indoors, and the same one every time', () => {
+    const at = Array.from({ length: 4000 }, (_, seed) => smashed({ seed: seed * 7919 }, 6)), some = at.filter((n) => n); expect(some.length / at.length).toBeGreaterThan(0.18); expect(some.length / at.length).toBeLessThan(0.32);
+    expect(new Set(some)).toEqual(new Set([1, 2, 3, 4, 5, 6])); expect(at.every((_, seed) => smashed({ seed: seed * 7919, level: 0 }, 6) === 0)).toBe(true); expect(smashed({ seed: 4 }, 0)).toBe(0);
+  });
+  it('keeps the seats inside the cab', () => {
+    for (const m of MODEL_NAMES) { const c = carOf(MODELS[m]), { back, rear } = c.spec, d = c.far.doors; for (let i = 0; i < d.what.length; i++) if (d.what[i] === 'cloth' && d.pos[i * 3 + 1] > c.spec.belt + 0.05) expect(d.pos[i * 3], m).toBeGreaterThan(Math.min(back, rear) - 0.01); }
+  });
+  it('has glass in the shell of the small pickup that does not go with the doors', () => { expect(carOf(MODELS.camper).still!.idx.length).toBeGreaterThan(0); expect(carOf(MODELS.hauler).still!.idx.length).toBe(0); });
 });

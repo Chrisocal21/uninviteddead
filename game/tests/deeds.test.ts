@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { ITEM_IDS } from '../src/loot/loot';
 import { ANCHORS, OPEN, anchorOf } from '../src/player/anchors';
-import { DEED_IDS, blowsAt, changed, deedFor, doing, muchAt, reachAt } from '../src/player/deeds';
+import { ARM, BENDS, DEED_IDS, bendTo, bentAt, blowsAt, changed, deedFor, doing, kneels, muchAt, reachAt } from '../src/player/deeds';
 import { MEALS } from '../src/player/meal';
 import type { PlayerState } from '../src/player/state';
 import { Use } from '../src/player/use';
@@ -22,9 +22,21 @@ describe('the hand while you do something', () => {
     for (const how of ['take', 'put', 'rummage', 'drawer', 'pluck', 'sow'] as const) for (let k = 0.2; k <= 0.8; k += 0.02) { const { at: [, y, z], turn: [pitch, yaw] } = reachAt(how, k); expect(high(y + HAND * Math.sin(pitch), z - HAND * Math.cos(pitch) * Math.cos(yaw)) - high(y, z), `${how} at ${k.toFixed(2)}`).toBeGreaterThan(0.04); }
   });
   it('reaches with an open hand, turned the way it will hold the thing, and only then closes round it', () => {
-    const { shows, long } = doing('take'), from = shows![0]; expect(from * long, 'it is not gone for long before you hold it').toBeLessThan(0.2);
+    const { shows, does } = doing('take'), from = shows![0]; expect(from, 'it is gone from where it was when you hold it, and not before').toBe(does);
     const before = reachAt('take', from - 0.03), held = reachAt('take', 0.6); expect(before.grip).toBe('loose'); expect(held.grip).toBe('fist'); expect(Math.abs(before.turn[2] - held.turn[2]), 'no twist on the way').toBeLessThan(0.15); expect(held.at[2], 'to you').toBeGreaterThan(before.at[2] + 0.1);
   });
+  it('goes to where the thing really is, holds on, and brings it to you', () => {
+    const { does, long, meets } = doing('take'); for (const to of [[0, 0, -0.64], [0.2, -0.25, -0.5], [-0.25, 0.2, -0.64], [0.1, -0.3, -0.35]] as const) {
+      for (const k of [meets![0], does, meets![1]]) expect(Math.hypot(...reachAt('take', k, to).at.map((v, j) => v - to[j])), `${to} at ${k}`).toBeLessThan(0.02);
+      for (const k of [0, 1]) expect(reachAt('take', k, to).at).toEqual(reachAt('take', k).at);
+      let was = reachAt('take', 0, to); for (let i = 1; i <= long * 60; i++) { const now = reachAt('take', i / (long * 60), to); expect(Math.hypot(...now.at.map((v, j) => v - was.at[j])), `no jump at ${i}`).toBeLessThan(0.085); was = now; }
+    }
+  });
+  it('takes your eye down to it and up again, and only as far as an arm is too short', () => {
+    expect(bentAt('take', 0)).toBe(0); expect(bentAt('take', doing('take').does)).toBe(1); expect(bentAt('take', 1)).toBe(0); expect(bentAt('push', 0.5)).toBe(0); expect(bendTo(0.6)).toBe(0); expect(bendTo(1.2)).toBeCloseTo(1.2 - ARM - 0.1); expect(bendTo(9)).toBe(BENDS);
+    expect(kneels('take', -0.9)).toBe(true); expect(kneels('take', 0)).toBe(false); expect(kneels('rummage', 0)).toBe(true); expect(kneels('push', -0.9)).toBe(false);
+  });
+  it('remembers where the thing is for as long as the hand is out, and no longer', () => { const u = new Use(), at = { x: 1, y: 2, z: 3 }; u.start('search', 'take', 'gas', undefined, at); expect(u.at).toBe(at); for (let t = 0; t < 1.2; t += 1 / 60) u.update(1 / 60); expect(u.at).toBeNull(); u.touch('push'); expect(u.at).toBeNull(); });
   it('stays within reach of an arm', () => { for (const how of HANDS) for (let k = 0; k <= 1; k += 0.02) expect(Math.hypot(...reachAt(how, k).at), how).toBeLessThan(0.72); });
   it('does the thing while the hand is there', () => { for (const how of HANDS) { const { does } = doing(how); expect(does).toBeLessThan(0.95); if (does) expect(muchAt(does), how).toBeGreaterThan(0.95); } });
   it('brings the body in and lets it go again', () => { expect(muchAt(0)).toBe(0); expect(muchAt(1)).toBe(0); expect(muchAt(0.5)).toBe(1); });

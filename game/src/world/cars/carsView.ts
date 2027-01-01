@@ -1,6 +1,6 @@
 /** Draws the parked cars (`models.ts` says which, `body.ts` their shape), square by square, with what eighteen years outdoors did to them: paint gone dull, rust along the foot and the arches, dirt, and moss where the wet stays. */
 import { BufferAttribute, BufferGeometry, DoubleSide, Group, Mesh, MeshStandardNodeMaterial, Vector2, type Node, type Texture } from 'three/webgpu';
-import { abs, attribute, cameraPosition, clamp, float, luminance, max, min, mix, normalWorldGeometry, normalize, positionLocal, positionWorld, select, smoothstep, texture, uniform, varying, vec2, vec3 } from 'three/tsl';
+import { abs, attribute, cameraPosition, clamp, float, fract, luminance, max, min, mix, normalWorldGeometry, normalize, positionLocal, positionWorld, select, smoothstep, step, texture, uniform, varying, vec2, vec3 } from 'three/tsl';
 import type { CarPart } from '../../build/strip';
 import { shade } from '../../land/world/shade';
 import { parkedPose, type Item } from '../clutter';
@@ -33,12 +33,20 @@ export function paintMaterial(weather: Texture, lo = false): MeshStandardNodeMat
   m.colorNode = c; m.roughnessNode = clamp(mix(base.a.add(worn.mul(0.35)), 0.95, dull), 0.08, 1); m.metalnessNode = metal.mul(float(1).sub(dull)); return m;
 }
 const step01 = (prone: F) => smoothstep(0.02, 0.14, prone);
-/** Its windows: you see the seats through them, under a film that is thickest at the foot and in the corners. */
+/** One in so many of the cars outside has had a window smashed in: through that one you see all the way in. */
+const SMASHED = 4;
+/** Which of its side windows is gone: 0 for none. Always the same one, for everybody. */
+export const smashed = (it: Pick<Item, 'seed' | 'level'>, sides: number): number => { const n = Math.imul(it.seed ^ 0x5bd1e995, 2654435761) >>> 8; return !sides || it.level !== undefined || n % SMASHED ? 0 : 1 + (Math.floor(n / SMASHED) % sides); };
+/** Its windows, after eighteen years of rain and pollen: you can tell that there are seats in there, not see the street through it. Thickest at the foot and in the corners. A smashed one (its `uv` moved by 4) only has teeth left in the rubber. */
 export function windowMaterial(weather: Texture): MeshStandardNodeMaterial {
   const m = new MeshStandardNodeMaterial({ metalness: 0, transparent: true, depthWrite: false, side: DoubleSide }); m.name = 'car glass'; m.positionNode = shownWhere(false);
-  const at = varying(attribute('uv', 'vec2') as Node<'vec2'>), p = positionWorld, cloud = texture(weather, vec2(p.x.add(p.z), p.y.mul(0.7)).div(2.1)) as unknown as Node<'vec4'>, edge = min(min(at.x, float(1).sub(at.x)), min(at.y, float(1).sub(at.y))), see = normalize(p.sub(cameraPosition)), slant = abs(see.dot(normalWorldGeometry)), inside = normalWorldGeometry.dot(see).greaterThan(0);
+  const raw = varying(attribute('uv', 'vec2') as Node<'vec2'>), gone = raw.x.greaterThan(2.5), at = vec2(select(gone, raw.x.sub(4), raw.x), raw.y), p = positionWorld, cloud = texture(weather, vec2(p.x.add(p.z), p.y.mul(0.7)).div(2.1)) as unknown as Node<'vec4'>, edge = min(min(at.x, float(1).sub(at.x)), min(at.y, float(1).sub(at.y))), see = normalize(p.sub(cameraPosition)), slant = abs(see.dot(normalWorldGeometry)), inside = normalWorldGeometry.dot(see).greaterThan(0);
   const film = clamp(smoothstep(0.5, 0.95, cloud.r).mul(0.2).add(smoothstep(0.11, 0, edge).mul(0.3)).add(smoothstep(0.3, 0, at.y).mul(0.14)).add(cloud.g.mul(0.05)).add(0.03), 0, 0.7), sheen = float(0.05).add(float(0.95).mul(float(1).sub(slant).pow(5))).mul(select(inside, 0.15, 1));
-  m.colorNode = mix(vec3(0.012, 0.016, 0.015), vec3(0.1, 0.094, 0.078), smoothstep(0.08, 0.5, film)); m.roughnessNode = mix(float(0.12), float(0.85), smoothstep(0.1, 0.6, film)); m.opacityNode = clamp(film.mul(select(inside, 0.4, 1)).add(select(inside, 0.03, 0.14)).add(sheen), 0, 0.92); return m;
+  const fine = texture(weather, vec2(p.x.add(p.z), p.y).div(0.45)) as unknown as Node<'vec4'>, runs = texture(weather, vec2(p.x.add(p.z).div(0.3), p.y.div(2.6))) as unknown as Node<'vec4'>, dirt = clamp(film.mul(1.1).add(fine.r.mul(0.22)).add(smoothstep(0.45, 0.85, runs.g).mul(0.2)), 0, 1);
+  const tooth = (along: F, many: number, luck: number) => abs(fract(along.mul(many).add(luck)).mul(2).sub(1)) as unknown as F, jag = (along: F, deep: number, luck: number) => tooth(along, 3, luck).mul(0.6).add(tooth(along, 7.3, luck * 2).mul(0.4)).mul(deep).add(0.02) as unknown as F;
+  const left = max(max(step(at.y, jag(at.x, 0.3, 0.2)), step(float(1).sub(at.y), jag(at.x, 0.13, 0.6))), max(step(at.x, jag(at.y, 0.12, 0.4)), step(float(1).sub(at.x), jag(at.y, 0.1, 0.1)))) as unknown as F;
+  m.colorNode = mix(vec3(0.02, 0.022, 0.02), vec3(0.15, 0.14, 0.112), smoothstep(0.08, 0.75, dirt)); m.roughnessNode = mix(float(0.18), float(0.85), smoothstep(0.1, 0.6, dirt));
+  m.opacityNode = select(inside, clamp(dirt.mul(0.5).add(0.45), 0, 0.9), clamp(dirt.mul(0.3).add(0.8).add(sheen), 0, 0.97)).mul(select(gone, left, 1)); return m;
 }
 
 const made = new Map<string, Drawn>(); type Drawn = Omit<Car, 'spec' | 'seat'>;
@@ -63,16 +71,17 @@ export function createCars(looks: ReadonlyMap<Item, Look>, groundAt: (x: number,
   const by = (size: number) => { const m = new Map<string, Item[]>(); for (const it of looks.keys()) { const k = `${Math.floor(it.x / size)},${Math.floor(it.z / size)}`; (m.get(k) ?? m.set(k, []).get(k)!).push(it); } return [...m.values()]; };
   /** One mesh with these cars in it. */
   const heap = (items: Item[], what: Mesh_): Mesh => {
-    const shapes = items.map((it) => { const car = carNamed(looks.get(it)!.model, what === 'low'); return what === 'glass' ? [['doors', car.glass]] as [Piece, Panes][] : PIECES.map((p): [Piece, Shape] => [p, what === 'near' ? car.near[p] : car.far[p]]); }), all = shapes.flat(), h = new Heap(all.reduce((s, [, q]) => s + q.pos.length / 3, 0), all.reduce((s, [, q]) => s + q.idx.length, 0)), told: ((m: Mesh) => void)[] = [];
+    const shapes = items.map((it) => { const car = carNamed(looks.get(it)!.model, what === 'low'); return what === 'glass' ? [['doors', car.glass], ...(car.still ? [['body', car.still]] : [])] as [Piece, Panes][] : PIECES.map((p): [Piece, Shape] => [p, what === 'near' ? car.near[p] : car.far[p]]); }), all = shapes.flat(), h = new Heap(all.reduce((s, [, q]) => s + q.pos.length / 3, 0), all.reduce((s, [, q]) => s + q.idx.length, 0)), told: ((m: Mesh) => void)[] = [];
     items.forEach((it, i) => {
       const paint = COLORS[looks.get(it)!.color], /** Indoors nothing rains on it: it is only dull and dusty, with no moss and no mud. */ dry = it.level !== undefined, gray = paint[0] * 0.3 + paint[1] * 0.6 + paint[2] * 0.1, color = dry ? paint.map((v) => v * 0.68 + gray * 0.22 + 0.012) : /** It stood under the trees with nobody to wash it. */ it.kind === 'ambulance' ? [paint[0] * 0.6, paint[1] * 0.6, paint[2] * 0.5] : paint, pose = parkedPose(it, groundAt), c = Math.cos(it.yaw), s = Math.sin(it.yaw), luck = (it.seed % 977) * 0.0137, /** Some stood drier than others. */ age = 0.7 + ((it.seed % 101) / 101) * 0.4, first = h.n, runs = { body: [], wheels: [], engine: [], doors: [] } as Record<Piece, [number, number][]>;
+      const hole = what === 'glass' ? smashed(it, carNamed(looks.get(it)!.model).glass.sides) : 0;
       for (const [p, from] of shapes[i]) {
         const base = h.n, n = from.pos.length / 3, start = h.m;
         for (let k = 0; k < n; k++) {
           const x = from.pos[k * 3], y = from.pos[k * 3 + 1], z = from.pos[k * 3 + 2], nx = from.nor[k * 3], ny = from.nor[k * 3 + 1], nz = from.nor[k * 3 + 2], a = h.n++;
           h.pos[a * 3] = it.x + x * c + z * s; h.pos[a * 3 + 1] = pose.y + y + x * pose.pitch + z * pose.roll; h.pos[a * 3 + 2] = it.z - x * s + z * c; h.at[a * 2] = it.x; h.at[a * 2 + 1] = it.z;
           const mx = nx - ny * pose.pitch, mz = nz - ny * pose.roll, l = Math.hypot(mx, ny, mz) || 1; h.nor[a * 4] = Math.round(((mx * c + mz * s) / l) * 127); h.nor[a * 4 + 1] = Math.round((ny / l) * 127); h.nor[a * 4 + 2] = Math.round(((mz * c - mx * s) / l) * 127);
-          if (what === 'glass') { h.uv[a * 2] = (from as Panes).uv[k * 2]; h.uv[a * 2 + 1] = (from as Panes).uv[k * 2 + 1]; continue; }
+          if (what === 'glass') { h.uv[a * 2] = (from as Panes).uv[k * 2] + (hole && p === 'doors' && (from as Panes).side[k] === hole ? 4 : 0); h.uv[a * 2 + 1] = (from as Panes).uv[k * 2 + 1]; continue; }
           const made_ = (from as Shape).what[k], [r, g, b, rough, metal, eats] = STUFF[made_], own = made_ === 'paint' ? color : null;
           h.col[a * 4] = byte(own ? own[0] : r); h.col[a * 4 + 1] = byte(own ? own[1] : g); h.col[a * 4 + 2] = byte(own ? own[2] : b); h.col[a * 4 + 3] = byte(rough);
           h.car[a * 4] = byte(metal); h.car[a * 4 + 1] = byte(eats * (from as Shape).rust[k] * age); h.car[a * 4 + 2] = dry ? 128 : own ? 255 : made_ === 'cloth' || made_ === 'dash' ? 128 : 0; h.car[a * 4 + 3] = byte(y / 2.55);

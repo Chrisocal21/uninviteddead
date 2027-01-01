@@ -5,14 +5,14 @@ import { MODELS, type ModelName } from '../src/world/cars/models';
 import { CARS, carSpots, isCar, solidOf } from '../src/world/clutter';
 import { climbs } from '../src/world/climbs';
 import { cast, type Solid } from '../src/gun/cast';
-import { CLUTTER, CONCRETE, OPEN, PLOTS } from '../src/world/concrete';
+import { AREA, CLUTTER, CONCRETE, OPEN, PLOTS } from '../src/world/concrete';
 import { along, street } from '../src/world/plots';
 
 const { items, wires } = CLUTTER, solid = items.filter((i) => i.kind !== 'paper'), roads = CONCRETE.roads as Road[], count = (k: string) => items.filter((i) => i.kind === k).length;
 describe('what is left in the streets', () => {
   it('is some of everything, and not too much', () => {
     for (const k of ['bin', 'bags', 'dumpster', 'pallets', 'bench', 'mailbox', 'fence', 'pole', 'paper', ...CARS]) expect(count(k), k).toBeGreaterThan(3);
-    const cars = items.filter((i) => isCar(i.kind)).length; expect(cars).toBeGreaterThan(30); expect(cars).toBeLessThan(140); expect(items.length).toBeLessThan(1500); expect(wires.length).toBeGreaterThan(20);
+    const was = items.slice(0, AREA.first!.items), cars = was.filter((i) => isCar(i.kind)).length; expect(cars).toBeGreaterThan(30); expect(cars).toBeLessThan(140); for (const part of [was, items.slice(was.length)]) expect(part.length).toBeLessThan(1500); /* the first square, and the land round it */ expect(wires.length).toBeGreaterThan(20);
   });
   it('is never in a building, nor in front of a door', () => {
     for (const i of solid) for (const q of PLOTS) if (Math.abs(q.p[0].x - i.x) < 90 && Math.abs(q.p[0].z - i.z) < 90) { for (const p of i.points) expect(sdPolygon(p, q.p)).toBeGreaterThan(0.1); expect(sdPolygon(along(q.sides[q.front], q.door, 1), i.points), i.kind).toBeGreaterThan(0.7); }

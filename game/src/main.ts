@@ -33,7 +33,7 @@ import { createBerries } from './camp/berriesView';
 import { Line, castAt, tired, type Caught } from './life/fishing';
 import { createFishing } from './life/fishingView';
 import { CALLS, FUELS, LOUD as HUM, burn, canPour, gauge, pour, pull, round as powerRound, SIZE as POWER, type Generator } from './life/power';
-import { LAMP_HIGH, createPower, sized } from './life/powerView';
+import { LAMP_HIGH, createPower, sized, inOne } from './life/powerView';
 import { BUILDING, GOALS, extraPlaces, forHordes, nextGoal, type GoalId } from './life/goals';
 import { BOX_NEEDS, LETTERS, SIZE as BOX, boxBy, boxesOf, called as boxName, keepBoxes, outline as boxRound, stand as standBox, written, type Box } from './camp/boxes';
 import { createBoxes } from './camp/boxesView';
@@ -126,13 +126,14 @@ import { PUT, oldBarrels } from './world/barrels';
 import { GRILL, grillKey, grillRound, grillsOf, hooked } from './world/grills';
 import { createGrills } from './world/grillsView';
 import { createMemorial } from './world/memorialView';
+import { stoopsOf } from './world/stoops';
 import { BROKEN, LOCKER, PLATE, PRIED, TAKEN, VALVE, axeAt, caseNow, engineOf, glassAt, onEngine, powerAt, rampOf, rampOn, fromTank, waterLeft, yardOf } from './world/station';
 import { bare as bareText, goodsIn, shelfName } from './loot/shops';
 import { numberOf, onShelves } from './loot/shelves';
 import { showsAll } from './world/fittings';
 import { BAR, DRAWER, HAD, barOf, drawerOf } from './loot/sawedoff';
 import { DRY, ofWorth, Pack, Pockets, ITEMS, PLACES, SPOTS, placesIn, eaten, hand, item, seedOf, told, leaves, type ItemId, type Stack } from './loot/loot';
-import { toil, blowsAt, changed as gained, deedFor, doing, muchAt, type Deed } from './player/deeds';
+import { toil, bendTo, bentAt, blowsAt, changed as gained, deedFor, doing, muchAt, type Deed } from './player/deeds';
 import { Use } from './player/use';
 import { BODY, DEEP, EYE, Walker } from './player/walker';
 import { CAMPS, campAt, campSolids, chestBy, chestPlaces, clearing, inCamp, type Camp, type CampChest } from './world/camps';
@@ -148,6 +149,7 @@ import { between, before, doorBy, doorsOf, inDoorway, outOf, slabOf, throughBy, 
 import { lookOfGlass } from './world/leaves';
 import { createDoors } from './world/doorsView';
 import { createMapModel } from './menu/model';
+import { daylightHelper } from './world/daylightClient';
 import { createRoomLight, letsIn } from './world/roomLight';
 import { paneMaterial } from './world/panes';
 import { KNOWS, SINCE, lives, lost as lostToTime, sinceNow, whole } from './world/broken';
@@ -164,6 +166,10 @@ import { deckOf, onDeck, piers, railPush, walls } from './world/solid';
 import { createRooms } from './world/roomsView';
 import { loadThings as loadShapes } from './world/things';
 import { createTown } from './world/town';
+import { silosGround, silosSolids, silosTops } from './world/silos';
+import { raiseSilos } from './world/silosView';
+import { FIXTURES, fixtureSolids, stays as stillStands, walkGround } from './world/own';
+import { putFixtures } from './world/fixturesView';
 import type { Canvases } from './world/canvas';
 import { marksOf } from './world/marks';
 import { createMarks, marksPicture } from './world/marksView';
@@ -240,7 +246,7 @@ const arrivalRoad = fromRoad ? scenicRoad(fromRoad, HERE, true) : null;
 /** `?age=0` shows the town as it was before the eighteen years, only in the copy we work on. */
 if (import.meta.env.DEV && new URLSearchParams(location.search).has('age')) years_.age = Math.min(1, Math.max(0, Number(new URLSearchParams(location.search).get('age')) || 0));
 /** The place you are in. Only its own file is fetched. */
-const { AREA: { layout: LAND, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADED, clutter: LITTER, kit: KIT, years: YEARS, sites: SITES } } = await (HERE === 'rockport' ? import('./world/rockport') : import('./world/concrete')).catch((error: unknown) => {
+const { AREA: { layout: LAND, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADED, clutter: LITTER, kit: KIT, years: YEARS, first: BEFORE, sites: SITES } } = await (HERE === 'rockport' ? import('./world/rockport') : import('./world/concrete')).catch((error: unknown) => {
   arrivalRoad?.stop();
   const message = document.getElementById('say')!;
   message.textContent = 'The town could not load. Reload the page to try again.';
@@ -304,15 +310,17 @@ async function main() {
   const weather = weatherMap(), worn = wornMaterial(tier, weather), tires = loadTires();
   for (const w of [weather, worn, tires]) w.catch(() => {}); // reported where it is awaited
   const yards = newYards(HERE), beds = yards.flatMap((y) => y.beds);
-  const land = await createLandscape({ canvas, tier, same: ROOM !== null, older: tuner.way === 'webgl2', layout: LAND, bare: [...CAMPS.map(clearing), ...beds.map(earth), ...(LAND.overgrown ? [] : [...OPEN.map((o) => o.plot), ...KIT].map((i) => noGrass(PLOTS[i].p))), ...YEARS.flatMap((y, i) => (y.gone ? [noGrass(PLOTS[i].p, 0)] : [])), ...OPEN.filter((o) => o.plan === 'fire').map((o) => noGrass(rampOn(PLOTS[o.plot].sides[PLOTS[o.plot].front]), 0.1)), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => (i.look || i.kind === 'dumpster' ? noGrass(i.points, 0.2) : { ...noGrass(i.points, 0.3), gravel: undefined, grass: true as const })), ...GROUNDS.bare], onProgress: (stage, frac) => { if (stage !== 'shaders') bar.at(stage, frac); } });
+  const land = await createLandscape({ canvas, tier, same: ROOM !== null, older: tuner.way === 'webgl2', layout: LAND, bare: [...(HERE === 'concrete' ? [noGrass(walkGround(0.16), 0.05)] : []), ...(HERE === 'concrete' && LAND.size > 1700 ? silosGround() : []), ...CAMPS.map(clearing), ...beds.map(earth), ...(LAND.overgrown ? [] : [...OPEN.map((o) => o.plot), ...KIT].map((i) => noGrass(PLOTS[i].p))), ...YEARS.flatMap((y, i) => (y.gone ? [noGrass(PLOTS[i].p, 0)] : [])), ...OPEN.filter((o) => o.plan === 'fire').map((o) => noGrass(rampOn(PLOTS[o.plot].sides[PLOTS[o.plot].front]), 0.1)), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => (i.look || i.kind === 'dumpster' ? noGrass(i.points, 0.2) : { ...noGrass(i.points, 0.3), gravel: undefined, grass: true as const })), ...GROUNDS.bare], onProgress: (stage, frac) => { if (stage !== 'shaders') bar.at(stage, frac); } });
   const { camera, renderer, valley, scene } = land;
   const beacons = GATES[HERE].map((gate) => roadBeacon(gate, valley.heightAt)); for (const b of beacons) scene.add(b.object);
   bar.at('town');
-  const first = LAND.viewpoints[0], pieces = HERE === 'concrete' ? roadblock(first.pos, first.look, valley.heightAt) : [], closed = closures(LAND.roads ?? [], LAND.size, [...PLOTS.map((p) => p.p), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => i.points)], valley.heightAt, GATES[HERE]), litter = new Map(CLUTTER.items.map((i) => [i, solidOf(i, valley.heightAt)] as const)), grounds = GROUNDS.solids(valley.heightAt), junk = [...[...litter.values()].flat(), ...CAMPS.flatMap((c) => campSolids(c, valley.heightAt)), ...beds.map((b) => bedSolid(b, valley.heightAt)), ...grounds.solids];
-  const spans = BRIDGES.map((bridge) => ({ bridge, deck: deckOf(bridge) })), insides = OPEN.map((o) => insideOf(PLOTS[o.plot], o.plan, valley.heightAt)), /** The way up to the engines' doors, and what stands beside it. */ ramp = rampOf(insides, valley.heightAt), yard = yardOf(insides, valley.heightAt), engine_ = engineOf(insides), open = new Map(OPEN.map((o, i) => [o.plot, insides[i]])), kitHomes = KIT.map((i, n) => ({ ...townHouse(PLOTS[i], YEARS[i].age, /* the first home is always a good one */ n ? YEARS[i].fate : 'kept'), seed: PLOTS[i].seed })), /** The storeys of the houses made of the kit. Their walls are the kit's. */ storeys = kitHomes.flatMap((h) => h.rooms), rooms = [...insides, ...storeys], storeyOf = new Map<Inside, number>(kitHomes.flatMap((h) => h.rooms.map((s, i) => [s, i] as const))), heartOf = (s: Inside, b: Block) => s.at((b.x0 + b.x1) / 2, (b.d0 + b.d1) / 2);
+  /** What stands round the real places, as long as nobody has put something down there. */
+  const REAL = HERE === 'concrete' ? FIXTURES.filter((f) => stillStands(f, KEPT_STANDING)) : [];
+  const first = LAND.viewpoints[0], pieces = HERE === 'concrete' ? roadblock(first.pos, first.look, valley.heightAt) : [], closed = closures(LAND.roads ?? [], LAND.size, [...PLOTS.map((p) => p.p), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => i.points)], valley.heightAt, GATES[HERE]), litter = new Map(CLUTTER.items.map((i) => [i, solidOf(i, valley.heightAt)] as const)), grounds = GROUNDS.solids(valley.heightAt), junk = [...[...litter.values()].flat(), ...REAL.flatMap((f) => fixtureSolids(f, valley.heightAt)), ...CAMPS.flatMap((c) => campSolids(c, valley.heightAt)), ...beds.map((b) => bedSolid(b, valley.heightAt)), ...grounds.solids];
+  const spans = BRIDGES.map((bridge) => ({ bridge, deck: deckOf(bridge) })), insides = OPEN.map((o) => insideOf(PLOTS[o.plot], o.plan, valley.heightAt)), /** The way up to the engines' doors, and what stands beside it. */ ramp = rampOf(insides, valley.heightAt), yard = [...yardOf(insides, valley.heightAt), ...(HERE === 'concrete' ? silosTops() : [])], engine_ = engineOf(insides), open = new Map(OPEN.map((o, i) => [o.plot, insides[i]])), kitHomes = KIT.map((i, n) => ({ ...townHouse(PLOTS[i], YEARS[i].age, /* the first home is always a good one */ n ? YEARS[i].fate : 'kept'), seed: PLOTS[i].seed })), /** The storeys of the houses made of the kit. Their walls are the kit's. */ storeys = kitHomes.flatMap((h) => h.rooms), rooms = [...insides, ...storeys], storeyOf = new Map<Inside, number>(kitHomes.flatMap((h) => h.rooms.map((s, i) => [s, i] as const))), heartOf = (s: Inside, b: Block) => s.at((b.x0 + b.x1) / 2, (b.d0 + b.d1) / 2);
   for (const s of rooms) for (const b of s.blocks) if (!isWall(b) && isGone(SAVED?.picked, b.what, heartOf(s, b), storeyOf.get(s))) b.gone = true;
   const blocks = rooms.flatMap((s) => s.blocks.filter((b) => !b.gone && (b.what !== 'boards' || s.plan === 'store') && !(isWall(b) && storeys.includes(s))).map((b) => ({ s, b, points: s.outline(b) }))),
-    kit_ = new Set(KIT), /** The buildings nobody can go into, and what is left of the ones that are gone. */ remains = standingOn(PLOTS, YEARS, (i) => open.has(i) || kit_.has(i), valley.heightAt), houses = walls([...remains.walls, ...blocks.filter(({ b }) => b.y0 < 1.6 && (isWall(b) || b.what === 'boards')).map(({ points }) => points)]), posts = walls(spans.flatMap((s) => piers(s.deck, valley.heightAt).map((p) => p.points)));
+    kit_ = new Set(KIT), /** The buildings nobody can go into, and what is left of the ones that are gone. */ remains = standingOn(PLOTS, YEARS, (i) => open.has(i) || kit_.has(i), valley.heightAt), big = HERE === 'concrete' ? silosSolids() : [], houses = walls([...remains.walls, ...big.map((s) => s.points), ...blocks.filter(({ b }) => b.y0 < 1.6 && (isWall(b) || b.what === 'boards')).map(({ points }) => points)]), posts = walls(spans.flatMap((s) => piers(s.deck, valley.heightAt).map((p) => p.points)));
   /** What stands in the rooms can be climbed; the walls cannot. */
   const tops = climbs([...blocks.filter(({ b }) => !isWall(b) && b.what !== 'boards').map(({ s, b, points }) => ({ points, y0: s.floor + b.y0, y1: s.floor + b.y1 })), ...pieces, ...closed, ...junk, ...grounds.mesh, ...remains.tops, ...yard]);
   /** Everything made of the building kit: your own, and the town's. */
@@ -332,7 +340,7 @@ async function main() {
     let p = { x, z }, moved = false;
     const go = (to: { x: number; z: number } | null) => { if (to) { p = to; moved = true; } };
     go(houses(x, z, r)); go(shutDoors(p.x, p.z, r));
-    for (const t of [tops, boxTops, truckTops, ride === true ? rideTops : null, ride ? theirTops : null]) if (t) go(t.push(p.x, p.z, r, feet === Infinity ? -Infinity : feet));
+    for (const t of [tops, stoopRails, boxTops, truckTops, ride === true ? rideTops : null, ride ? theirTops : null]) if (t) go(t.push(p.x, p.z, r, feet === Infinity ? -Infinity : feet));
     if (built) go(built.stand.push(p.x, p.z, r, feet === Infinity ? -Infinity : feet));
     for (const s of spans) go(railPush(s.deck, p.x, p.z, r, feet));
     if (deckAt(p.x, p.z, feet) === -Infinity) go(posts(p.x, p.z, r));
@@ -340,10 +348,12 @@ async function main() {
   };
   /** Puts you where you once stood, on the same floor of it. */
   const putBack = (p: Stood) => { player.place(p.x, p.z, p.yaw, 0); if (p.y === undefined) return; const f = floorAt(p.x, p.z, p.y + 0.4); player.y = Math.max(f, Math.min(p.y, f + 3)); };
-  const standsOn = GROUNDS.floor(valley.heightAt), floorAt = (x: number, z: number, feet = Infinity) => Math.max(valley.heightAt(x, z), deckAt(x, z, feet), standsOn(x, z, feet), insideAt(x, z)?.floorAt(x, z) ?? -Infinity, ramp?.at(x, z) ?? -Infinity, built?.stand.floorAt(x, z, feet) ?? -Infinity);
+  /** The steps in front of the doors, once the town is drawn. */
+  let stoops = stoopsOf([]), stoopRails = climbs([]);
+  const standsOn = GROUNDS.floor(valley.heightAt), floorAt = (x: number, z: number, feet = Infinity) => Math.max(valley.heightAt(x, z), deckAt(x, z, feet), standsOn(x, z, feet), stoops.at(x, z), insideAt(x, z)?.floorAt(x, z) ?? -Infinity, ramp?.at(x, z) ?? -Infinity, built?.stand.floorAt(x, z, feet) ?? -Infinity);
   lookOfGlass(scene.environment!, await weather);
-  const canvases: Canvases = { walls: new Map(), poles: [] }, town = createTown(PLOTS, open, spans, valley.heightAt, await worn, paneMaterial(scene.environment!, await weather, null), TRADED, pieces, { ...CLUTTER, left: CLUTTER.left?.filter((d) => !('plot' in d) || (valley.waterDepthAt(d.x, d.z) <= 0 && !valley.trunksNear(d.x, d.z, d.long / 2).length)), items: [...CLUTTER.items, ...(engine_ ? [engine_] : [])] }, closed, kit_, await weather, YEARS, canvases); scene.add(closedSigns(closed));
-  const scrawls = createMarks([...marksOf({ plots: PLOTS, roads: LAND.roads ?? [], bridges: BRIDGES, years: YEARS, canvases, trades: TRADED, taken: [...CLUTTER.items.filter((i) => i.kind !== 'paper'), ...pieces, ...closed, ...grounds.solids].map((i) => i.points), groundAt: valley.heightAt, field: HERE === 'concrete' }), ...GROUNDS.marks(valley.heightAt)], valley.heightAt, await marksPicture(tier), await weather); scene.add(scrawls.object); canvases.walls.clear(); // what is bare where is a lot of numbers, and nobody asks again
+  const canvases: Canvases = { walls: new Map(), poles: [] }, town = createTown(PLOTS, open, spans, valley.heightAt, await worn, paneMaterial(scene.environment!, await weather, null), TRADED, pieces, { ...CLUTTER, left: CLUTTER.left?.filter((d) => !('plot' in d) || (valley.waterDepthAt(d.x, d.z) <= 0 && !valley.trunksNear(d.x, d.z, d.long / 2).length)), items: [...CLUTTER.items, ...(engine_ ? [engine_] : [])] }, closed, kit_, await weather, YEARS, canvases, HERE === 'concrete' ? [raiseSilos(valley.heightAt), putFixtures(REAL, valley.heightAt)] : []); scene.add(closedSigns(closed)); stoops = stoopsOf(town.stoops); stoopRails = climbs(stoops.rails);
+  const scrawls = createMarks([...marksOf({ plots: PLOTS, roads: LAND.roads ?? [], first: BEFORE, bridges: BRIDGES, years: YEARS, canvases, trades: TRADED, taken: [...CLUTTER.items.filter((i) => i.kind !== 'paper'), ...pieces, ...closed, ...grounds.solids].map((i) => i.points), groundAt: valley.heightAt, field: HERE === 'concrete' }), ...GROUNDS.marks(valley.heightAt)], valley.heightAt, await marksPicture(tier), await weather); scene.add(scrawls.object); canvases.walls.clear(); // what is bare where is a lot of numbers, and nobody asks again
   const [camps, shapes_] = await Promise.all([createCamps(valley.heightAt, await worn), loadShapes()]), roomsDrawn = createRooms([...insides.map((s, i) => ({ s, seed: PLOTS[OPEN[i].plot].seed })), ...kitHomes.flatMap((h) => h.rooms.map((s, i) => ({ s, seed: h.seed + i * 77 })))], await worn, shapes_), furniture = await createFurniture(rooms), garden = await createGarden(yards, valley.heightAt, land.plantLight);
   const store = STORE, saved = SAVED;
   if (saved) { land.clock.hours = saved.hours; land.setHour(land.clock.hour); } else land.setHour(Number(ask.get('hour') ?? 8));
@@ -351,7 +361,7 @@ async function main() {
   /** Whether somebody lives in the building on a plot, going by the save: then no window there breaks that the save says nothing about (`broken.ts`). */
   const livedIn = (plot: number) => !!saved && lives(PLOTS[plot].p, saved), brokenAt = OPEN.map((o) => YEARS[o.plot]);
   const ways = waysOf(insides, doors, saved?.ways, OPEN.map((o, i) => (livedIn(o.plot) ? undefined : brokenAt[i]))), wayAt = new Map(ways.map((w) => [w.key, w])), waysDrawn = await createWays(ways, await worn, valley.heightAt, (w) => lostToTime(brokenAt[insides.indexOf(w.s)], ...midOf(w))), raid = new Raid(saved?.stood, LEVELS[levelOf(saved?.level)].horde, saved?.tier), within = (p: Vec) => housed(insides, p), waysIn = new Map(insides.map((s) => [s, ways.filter((w) => w.s === s)]));
-  const roomLight = createRoomLight(land.indoors, rooms, letsIn(rooms, ways, doors, () => built?.all ?? kitHomes.flatMap((h) => h.pieces))), /** Where the sun is, and how strong. */ sunAt = () => { const s = sunDirection(land.clock.hour); return { ...s, power: Math.max(0, Math.min(1, s.y * 6)) }; };
+  const roomLight = createRoomLight(land.indoors, rooms, letsIn(rooms, ways, doors, () => built?.all ?? kitHomes.flatMap((h) => h.pieces)), daylightHelper()), /** Where the sun is, and how strong. */ sunAt = () => { const s = sunDirection(land.clock.hour); return { ...s, power: Math.max(0, Math.min(1, s.y * 6)) }; };
   scene.add(town.object, roomsDrawn.object, furniture.object, camps.object, garden.object, doorsDrawn.object, waysDrawn.object, waysDrawn.hands); land.soon(town.object, roomsDrawn.object, furniture.object, camps.object, garden.object, doorsDrawn.object);
   camera.fov = FOV;
   window.addEventListener('resize', land.resize);
@@ -377,7 +387,7 @@ async function main() {
   if (!saved) arms.ammo.shotgun = 0; else { Object.assign(arms.ammo, saved.ammo); if (arms.has(saved.held)) arms.id = saved.held; }
   /** How hard this playthrough is, and the bags you dropped in it. */
   let level = levelOf(saved?.level); const hard = () => LEVELS[level], bags: Bag[] = [...(saved?.bags ?? [])], bagsDrawn = createBags(), /** Those the other player dropped. */ theirBags = new WeakSet<Bag>(); bagsDrawn.show(bags); scene.add(bagsDrawn.object);
-  const solids: Solid[] = [...remains.solids, ...blocks.map(({ s, b, points }) => ({ points, y0: s.floor + b.y0, y1: s.floor + b.y1, wood: !isWall(b) && b.what !== 'rig' })), ...pieces.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.layer !== 'concrete' })), ...closed.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.kind !== 'barrier' })), ...junk, ...yard, ...grounds.hard];
+  const solids: Solid[] = [...remains.solids, ...big, ...blocks.map(({ s, b, points }) => ({ points, y0: s.floor + b.y0, y1: s.floor + b.y1, wood: !isWall(b) && b.what !== 'rig' })), ...pieces.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.layer !== 'concrete' })), ...closed.map((p) => ({ points: p.points, y0: p.y0, y1: p.y1, wood: p.kind !== 'barrier' })), ...junk.filter((s) => !(s as Solid).wire), ...yard, ...grounds.hard];
   const world: World = { solids, heightAt: floorAt, trunksNear: valley.trunksNear };
   let built_ = new Set<Solid>();
   const rebuilt = () => { const now = built!.solids; world.solids = [...world.solids.filter((s) => !built_.has(s)), ...now]; built_ = new Set(now); };
@@ -397,7 +407,7 @@ async function main() {
   const power: { g: Generator | null; can: { x: number; y: number; z: number; yaw: number } | null; pulls: number; call: number; hours: number } = (() => {
     const shop = HERE === 'concrete' ? insides.find((s) => s.plan === 'workshop') : undefined, put = (x: number, d: number, yaw: number) => { const p = shop!.at(x, d); return { x: p.x, y: shop!.floor, z: p.z, yaw }; }, kept = saved?.power, fresh_ = powerAt(insides);
     return { g: kept ? (kept.held || kept.place === HERE ? kept : null) : fresh_ ? { ...fresh_, left: 0, on: false, held: false, propane: true } : null, can: shop && !saved?.picked['gas:first'] && kept && !kept.propane ? put(3.05, 0.55, yawOf(shop.front) + 0.5) : null, pulls: 0, call: 0, hours: land.clock.hours };
-  })(), powerDrawn = createPower(sized(things.get('generator')!, [POWER.long, POWER.high, POWER.deep]), sized(things.get('gas')!, [0.33, 0.47, 0.17]), sized(things.get('propaneTank')!, TANKED)); scene.add(powerDrawn.object);
+  })(), powerDrawn = createPower(sized(things.get('generator')!, [POWER.long, POWER.high, POWER.deep]), sized(things.get('gas')!, [0.33, 0.47, 0.17]), inOne(sized(things.get('propaneTank')!, TANKED))); scene.add(powerDrawn.object);
   /** Grills behind some of the houses, with a tank on most of them, and the axe on the wall of the fire station. */
   const grills = HERE !== 'concrete' ? [] : grillsOf(PLOTS, (x, z) => valley.waterDepthAt(x, z) <= 0 && !valley.trunksNear(x, z, 1).length && !CLUTTER.items.some((i) => Math.hypot(i.x - x, i.z - z) < 7 && sdPolygon({ x, z }, i.points) < 0.7) && !insides.some((s) => { const p = s.into(x, z); return s.doors.some((d) => Math.hypot(p.x - (d.hole.from + d.hole.to) / 2, p.d - d.d) < 2.4); }) && Math.abs(valley.heightAt(x + 0.5, z) - valley.heightAt(x - 0.5, z)) + Math.abs(valley.heightAt(x, z + 0.5) - valley.heightAt(x, z - 0.5)) < 0.36).map((g) => ({ ...g, y: valley.heightAt(g.x, g.z) }));
   const grillsDrawn = createGrills(grills, sized(things.get('propaneTank')!, TANKED), (g) => hooked(g, picked)), axeOn = axeAt(insides), memorial = createMemorial(axeOn, gun.guns.fireaxe, insides.find((s) => s.plan === 'fire')?.floor ?? 0); scene.add(grillsDrawn.object, memorial.object); memorial.show(caseNow(new Map(Object.entries(saved?.picked ?? {}))));
@@ -1277,7 +1287,7 @@ async function main() {
   };
   const bagBy = (): Chore | null => {
     const b = ride || carry || fly || down || asleep ? null : bags.find((k) => Math.hypot(k.x - player.x, k.z - player.z) < 1.6 && Math.abs(k.y - player.y) < 1.4 && (!k.spare || k.stacks.some((s) => pack.room(s.id) > 0))); // leftovers never get in the way of anything else
-    return b ? { hint: `${keyFor('search')} to pick up ${theirBags.has(b) ? (b.spare ? `what ${NAME} left here` : `${NAME}'s bag`) : b.spare ? 'what you left here' : 'your bag'}`, act: () => { b.stacks = b.stacks.map((s) => ({ ...s, n: pack.add(s) })).filter((s) => s.n > 0); sounds.scuff(); if (b.stacks.length) return say2('Your pack is full. The rest is still in the bag'); bags.splice(bags.indexOf(b), 1); bagsDrawn.show(bags); say2(theirBags.has(b) ? `You have ${NAME}'s things` : 'You have your things back'); } } : null;
+    return b ? { hint: `${keyFor('search')} to pick up ${theirBags.has(b) ? (b.spare ? `what ${NAME} left here` : `${NAME}'s bag`) : b.spare ? 'what you left here' : 'your bag'}`, at: { x: b.x, y: b.y + 0.3, z: b.z }, act: () => { b.stacks = b.stacks.map((s) => ({ ...s, n: pack.add(s) })).filter((s) => s.n > 0); sounds.scuff(); if (b.stacks.length) return say2('Your pack is full. The rest is still in the bag'); bags.splice(bags.indexOf(b), 1); bagsDrawn.show(bags); say2(theirBags.has(b) ? `You have ${NAME}'s things` : 'You have your things back'); } } : null;
   };
   /** The truck, or the animal over your shoulder. These are done at once, and come before anything else there. */
   const handy = (): Chore | null => { if (fitting) return { hint: '' }; if (sat) return resting(); if (stayed && (!ride || ride.drive.still) && gateBy(HERE, player.x, player.z, LEAVES + 12)) { const g = stayed; return { hint: `${keyFor('search')} to go on to ${TOWNS[g.to].name}`, now: true, act: () => askEdge(g) }; } const mine = bagBy() ?? doorBuilt() ?? toRead(true); if (mine) return mine; const t = atHand(); if (t && (t.list.length || t.none)) return oneOf(t); if (ride) { const k = keyFor; if (!ride.wiring && ride.own && ride.own.strain > STUCK) return { hint: `Stuck. ${k('search')} to rock it free`, act: () => { if (ride!.own!.free()) { easing = EASE; carSounds.thud(3); } else say2('It will not move'); } }; return { hint: '' }; } return carry ? { hint: `${keyFor('search')} to set the ${NATURE[carry.kind].name} down`, act: setDown } : down || asleep || fly || corpse() || spot() ? null : gassing() ?? plumbing(); };
@@ -1327,7 +1337,7 @@ async function main() {
     ] };
   };
   /** What else there is to do where you stand. Without `act` it only tells you why not. */
-  type Chore = { hint: string; act?: () => void; with?: 'board'; /** No looking about first: it takes its own time. */ now?: boolean; /** What the hand does for it: else the words say. */ how?: Deed; /** It takes this long (s), if not as long as the hand does. */ long?: number };
+  type Chore = { hint: string; act?: () => void; with?: 'board'; /** No looking about first: it takes its own time. */ now?: boolean; /** What the hand does for it: else the words say. */ how?: Deed; /** It takes this long (s), if not as long as the hand does. */ long?: number; /** Where your hand takes hold of it. Else it goes to what you look at. */ at?: Vec };
   let chore_: Chore | null = null, home: Stood | null = saved && !saved.unslept ? saved.home : null, asleep = 0, /** Only an hour in a chair, not the night. */ hour_ = false;
   const lit = new Map<Camp, number>();
   /** Your own bedrolls, and the trees and bushes that have nothing more for now. */
@@ -1612,8 +1622,8 @@ async function main() {
   /** The generator, what it runs on, the axe on the wall, and the tanks of the dead cars. */
   const gassing = (): Chore | null => {
     const { g, can } = power, key = keyFor('search'), by = (p: Pt & { y: number }, reach: number) => Math.hypot(p.x - player.x, p.z - player.z) < reach && Math.abs(p.y - player.y) < 1.2 && facing(player, p, 2) !== null;
-    if (can && by(can, 1.4)) return { hint: `${key} to take the can of gas`, act: () => { if (pack.add({ id: 'gas', n: 1 })) return say2('Your pack is full'); power.can = null; picked.set('gas:first', 1e9); sounds.scuff(); say2('A full can of gas. Pour it in the generator'); } };
-    if (axeOn && !picked.has(TAKEN) && by({ ...axeOn, y: player.y }, 1.7) && Math.abs(axeOn.y - player.y) < 2.2) return !picked.has(BROKEN) ? { hint: `${PLATE.join(', ')}. ${keyFor(isGun(arms.id) ? 'bash' : 'fire')} to break the glass`, act: () => say2('There is glass in front of it. A hit breaks it, and the dead will hear it') } : { hint: `${key} to take the fire axe`, act: () => { if (pack.add({ id: 'fireaxe', n: 1 })) return say2('Your pack is full'); picked.set(TAKEN, 1e9); arms.took('fireaxe'); wants.pick = 'melee'; mourning = performance.now() + 30000; memorial.show('empty'); sounds.scuff(); say2('A fire axe. Heavy, and still sharp. It brings trees down fast'); } };
+    if (can && by(can, 1.4)) return { hint: `${key} to take the can of gas`, at: { x: can.x, y: can.y + 0.42, z: can.z }, act: () => { if (pack.add({ id: 'gas', n: 1 })) return say2('Your pack is full'); power.can = null; picked.set('gas:first', 1e9); sounds.scuff(); say2('A full can of gas. Pour it in the generator'); } };
+    if (axeOn && !picked.has(TAKEN) && by({ ...axeOn, y: player.y }, 1.7) && Math.abs(axeOn.y - player.y) < 2.2) return !picked.has(BROKEN) ? { hint: `${PLATE.join(', ')}. ${keyFor(isGun(arms.id) ? 'bash' : 'fire')} to break the glass`, act: () => say2('There is glass in front of it. A hit breaks it, and the dead will hear it') } : { hint: `${key} to take the fire axe`, at: axeOn, act: () => { if (pack.add({ id: 'fireaxe', n: 1 })) return say2('Your pack is full'); picked.set(TAKEN, 1e9); arms.took('fireaxe'); wants.pick = 'melee'; mourning = performance.now() + 30000; memorial.show('empty'); sounds.scuff(); say2('A fire axe. Heavy, and still sharp. It brings trees down fast'); } };
     const jammed = onEngine(insides, LOCKER), valve = onEngine(insides, VALVE);
     if (jammed && !picked.has(PRIED) && by(jammed, 1.5)) return !pack.count('crowbar') ? { hint: 'This locker is bent shut. A crowbar would open it' } : { hint: `${key} to pry the bent locker open`, now: true, act: () => levering(() => { if (picked.has(PRIED)) return; picked.set(PRIED, 1e9); pried(); sounds.clank(0.7); hammered = performance.now() + 400; say2('The door comes off. Nobody ever got into this one'); }) };
     if (valve && by(valve, 1.4)) {
@@ -1626,7 +1636,7 @@ async function main() {
       const fuel = FUELS.find((f) => pack.count(f) && canPour(g, f)), fill: Choice | null = fuel === 'propaneTank' ? { say: 'hook a tank up to it', act: () => { if (!canPour(g, fuel) || !pack.take(fuel)) return ''; pour(g, fuel); sounds.clank(0.5); return `${gauge(g)}. About one night`; } } : fuel === 'gas' ? { say: 'pour the gas in', act: () => { if (!pack.take('gas') || !pour(g, 'gas')) return ''; if (pack.add({ id: 'gascan', n: 1 })) take([{ id: 'gascan', n: 1 }]); noise('water'); return `${gauge(g)}. Empty cans can be filled from old cars`; } } : null;
       if (fill && g.left < 1) list.push(fill);
       if (g.on) list.push({ say: 'switch it off', act: () => { g.on = false; sounds.click(); return gauge(g); } });
-      else list.push({ say: 'pull the cord', act: () => { powerDrawn.tug(); sounds.thump(); const did_ = pull(g, ++power.pulls); if (did_ === 'dry') return g.propane ? 'It is empty. It takes a propane tank, the kind that hangs on a grill' : 'It is empty. It takes a propane tank or a can of gas'; if (did_ === 'cough') return 'It coughs. Pull again'; power.pulls = 0; power.call = 0; return `It runs. ${gauge(g)}. The dead will hear it`; } });
+      else list.push({ say: 'pull the cord', act: () => { powerDrawn.tug(); sounds.thump(); const did_ = pull(g, ++power.pulls); if (did_ === 'dry') return g.propane ? 'Its tank is empty. It takes a full one, the kind that hangs on a grill' : 'It is empty. It takes a propane tank or a can of gas'; if (did_ === 'cough') return 'It coughs. Pull again'; power.pulls = 0; power.call = 0; return `It runs. ${gauge(g)}. The dead will hear it`; } });
       if (fill && g.left >= 1) list.push(fill);
       if (!g.on) list.push({ say: 'pick it up. It is heavy', act: () => { if (pack.add({ id: 'generator', n: 1 })) return 'Your pack is full'; g.held = true; reboxed(); sounds.scuff(); return 'Set it down again on the Crafting tab'; } });
       return oneOf({ key: `power ${g.on}`, list, also: `. ${gauge(g)}` });
@@ -1649,7 +1659,7 @@ async function main() {
     powerDrawn.update(dt, g, power.can, live_ ? Math.max(0, 1 - far / 55) ** 2 : 0, Math.min(far, power.can ? Math.hypot(power.can.x - player.x, power.can.z - player.z) : Infinity));
   };
   /** Where its light hangs, while it runs. */
-  const workLight = () => { const { g } = power; if (!g?.on) return []; const s = Math.sin(g.yaw), c = Math.cos(g.yaw), u = 0.24, v = 0.12; return [{ x: g.x + u * c + v * s, y: g.y + LAMP_HIGH, z: g.z - u * s + v * c, work: true as const }]; };
+  const workLight = () => { const { g } = power; if (!g?.on) return []; const s = Math.sin(g.yaw), c = Math.cos(g.yaw), u = 0.34, v = 0.06; return [{ x: g.x + u * c + v * s, y: g.y + LAMP_HIGH, z: g.z - u * s + v * c, work: true as const }]; };
   /** Street lamps you put up: the nearest of them lights the ground too. */
   const streetLights = () => placed_.filter((p) => p.id === 'lamp_post' && shines(p, power.g?.on ? power.g : null)).map((p) => ({ ...lightAt(p), work: true as const }));
   /** What there is to do at the water, what you need most first. */
@@ -1918,13 +1928,15 @@ async function main() {
   /** What the hand does for this. A felled trunk takes the hatchet, if you have it. */
   const handsFor = (c: Chore): { how: Deed; item?: ItemId } => { const d = deedFor(c.hint), how = c.how ?? d.how; if (how === 'slice') return { how, item: 'knife' }; if (how !== 'chop') return how === d.how ? d : { how }; return { how: axeIn(pack) && arms.reloading === null ? how : 'yank' }; };
   const packed = () => pack.stacks.map((s) => ({ ...s }));
+  /** What you look at near enough to get a hand on: a wall, a shelf, or the ground. */
+  const graspAt_ = (far = 2.6): Vec | null => { const e = eye_(), a = ahead_(), hit = cast(e, a, far, world)?.distance ?? Infinity; for (let t = 0.25; t <= far; t += 0.05) { const p = { x: e.x + a.x * t, y: e.y + a.y * t, z: e.z + a.z * t }; if (t >= hit || p.y <= floorAt(p.x, p.z, player.y + 0.4) + 0.03) return p; } return null; }, toHand = (c: Chore, how: Deed) => (doing(how).meets ? c.at ?? graspAt_() : null);
   /** Something at your hands: what takes a moment waits for the hand, the rest is done at once and the hand shows it. */
   const perform = (c: Chore) => {
-    const { how, item } = handsFor(c); if (doing(how).does && !c.now) { bed_ = null; place_ = null; chore_ = c; using.start('search', how, item, c.long); return; }
-    const had = packed(); c.act!(); if (playing() && !ride && !using.now) using.touch(how, gained(had, pack.stacks) ?? item);
+    const { how, item } = handsFor(c); if (doing(how).does && !c.now) { bed_ = null; place_ = null; chore_ = c; using.start('search', how, item, c.long, toHand(c, how)); return; }
+    const had = packed(), to = toHand(c, how); c.act!(); if (playing() && !ride && !using.now) using.touch(how, gained(had, pack.stacks) ?? item, to);
   };
   const search = () => { if (line) return pullIn(); if (ride?.wiring || !free() || using.now) return; const now = handy(); if (now) { if (now.act) perform(now); return; } bed_ = bed(); if (bed_) { const job = jobAt(bed_); if (job === 'wait' || (job === 'plant' && !seed())) bed_ = null; else using.start('search', job === 'plant' ? 'sow' : job === 'water' ? 'pour' : 'yank', job === 'water' ? 'water' : undefined); return; }
-    chore_ = corpse() || spot() ? null : chore(); if (chore_?.now) { const { act } = chore_; chore_ = null; act!(); return; } if (chore_) { if (chore_.act) { const { how, item } = handsFor(chore_); using.start(chore_.with ?? 'search', how, item, chore_.long); } else chore_ = null; return; } place_ = corpse() ? null : spot(); if (place_ || corpse()) { using.start('search', place_ && !('camp' in place_) ? 'drawer' : 'rummage'); unlid(place_); } };
+    chore_ = corpse() || spot() ? null : chore(); if (chore_?.now) { const { act } = chore_; chore_ = null; act!(); return; } if (chore_) { if (chore_.act) { const { how, item } = handsFor(chore_); using.start(chore_.with ?? 'search', how, item, chore_.long, toHand(chore_, how)); } else chore_ = null; return; } place_ = corpse() ? null : spot(); if (place_ || corpse()) { using.start('search', place_ && !('camp' in place_) ? 'drawer' : 'rummage'); unlid(place_); } };
   /** Does a tap on the key do anything here? */
   const taps = () => !!line || !!handy()?.act || !!bed() || !!corpse() || !!spot() || !!chore()?.act;
   /** The key for whatever you need most, or for just one kind of it. */
@@ -2352,7 +2364,7 @@ async function main() {
     };
     const deed = using.deed;
     if (deed?.how === 'chop') { if (deed.k < doing('chop').does) me = { ...me, gun: axeIn(pack) ?? 'hatchet', parts: rack.on[axeIn(pack) ?? 'hatchet'], bash: blowsAt(deed.k / doing('chop').does).k, wood: true, use: null }; }
-    else if (deed) me = { ...me, deed };
+    else if (deed) me = { ...me, deed, to: using.at };
     else if (together && busy_ && !playing() && menu.at === 'craft') me = { ...me, ...(busy_ === 'fire' ? { crouched: 1 } : {}), deed: { how: 'put', k: Math.min(0.99, ((performance.now() / 1000) % 2) / 0.9) } }; // they see you at it, not standing there with an axe
     if (prying && using.now) { // a hammer has hands of its own (`waysDrawn`)
       const { tool, long } = prying, { k } = using.now, t = (k * long) / BEAT_;
@@ -2802,6 +2814,7 @@ async function main() {
     const deed = using.deed, bent = deed && doing(deed.how).low ? muchAt(deed.k) : 0;
     if (bent_ > 0) { const k = Math.sin(Math.min(1, (1.9 - bent_) / 0.35) * Math.min(1, bent_ / 0.6) * Math.PI / 2); camera.position.y -= 0.42 * k; }
     if (sat) camera.position.set(sat.x, sat.y + SAT_EYE + feel.up * 0.4, sat.z); else camera.position.y -= 0.38 * bent * (1 - player.crouched); // down to them
+    if (using.at && deed && !sat) { const t = using.at, p = camera.position, far = Math.hypot(t.x - p.x, t.y - p.y, t.z - p.z), go = (bendTo(far) * bentAt(deed.how, deed.k) * (steady.matches ? 0.4 : 1)) / Math.max(far, 0.01); p.set(p.x + (t.x - p.x) * go, Math.max(player.y + 0.45, p.y + (t.y - p.y) * go), p.z + (t.z - p.z) * go); } // you bend to what you take
     camera.rotation.set(Math.max(-1.55, Math.min(1.55, player.pitch + feel.pitch - 0.12 * bent - (bent_ > 0 ? 0.7 * Math.min(1, (1.9 - bent_) / 0.35) * Math.min(1, bent_ / 0.6) : 0))), player.yaw + feel.yaw, feel.roll, 'YXZ');
     sitting();
     if (mine.doll && down) { // you see it from where your head is

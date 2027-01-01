@@ -1,4 +1,5 @@
 /** The parked cars there are, as numbers for `body.ts`, and which one stands where in which color. All made up: no maker, no badge, no lettering. Metres, x forward from the middle, y up from the road. */
+import { capOn } from './shell';
 import { mulberry32 } from '../../land/util/rng';
 import type { Kind } from '../clutter';
 import type { Stuff, Tools } from './body';
@@ -133,8 +134,7 @@ export const MODELS = {
     bumper: { y: 0.5, tall: 0.13, out: 0.08, stuff: 'black', wrap: 0.92 }, trim: 'black', rub: [0.74, 0.022, 'black'],
     face: { lamps: [0.76, 0.48, 0.67, 0.82], grille: [0.45, 0.66, 0.83], bars: 6, ribs: 0, blink: [0.9, 0.78, 0.67, 0.82] }, rump: { lamps: [0.82, 0.94, 0.62, 0.88], amber: [0.82, 0.94], plate: 0.5 },
     seat: 0.12, sitting: 0.24, rows: 1, hub: TRUCK, vents: deep(6),
-    more: (t) => { const x0 = -t.L + 0.05, x1 = -0.56, w = t.W - 0.07, y = 0.97, h = 0.5; t.on('body', false, () => { t.skin([x0, x1], [0, 1], (x, v) => [x + (x === x0 ? v * 0.08 : 0), y + v * h * 0.86, w - v * 0.07], { stuff: 'plate' }); t.skin([x0 + 0.08, x1], [0, 0.6, 0.88, 1], (x, k) => [x, y + h - 0.07 * k ** 4, (w - 0.07) * k], { stuff: 'plate' }); for (const x of [x0, x1]) t.skin([0, 1], [0, 1], (k, v) => [x + (x === x0 ? v * 0.08 : 0), y + v * h * 0.9, (w - v * 0.07) * k], { stuff: 'plate' }); });
-      t.on('body', true, () => { t.skin([x0 + 0.3, x1 - 0.3], [0, 1], (x, v) => [x, y + 0.12 + v * 0.22, w - (0.12 + v * 0.22) / (h * 0.86) * 0.07 + 0.006], { stuff: 'black' }); t.skin([0, 0.8], [0, 1], (k, v) => [x0 - 0.006 + (0.12 + v * 0.26) / h * 0.08, y + 0.12 + v * 0.26, (w - 0.05) * k], { stuff: 'black' }); }); },
+    more: (t) => capOn(t, { x0: -t.L + 0.04, x1: -0.54, w: t.W - 0.05, y: 0.985, h: 0.58 }),
   },
 } as const satisfies Record<string, Spec>;
 export type ModelName = keyof typeof MODELS;

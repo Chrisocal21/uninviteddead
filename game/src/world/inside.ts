@@ -6,6 +6,7 @@ import { browsed } from '../loot/shops';
 import type { Decor, Fit, Row, Stock, Zone } from './lay';
 import { PLANS, type PlanName } from './plans';
 import { along, type Plot, type Side } from './plots';
+import { INNER, THICK } from './thick';
 import type { ThingName } from './things';
 
 /** Things from the pack that stand on the floor (`dressing.ts`). */
@@ -17,6 +18,7 @@ export type Block = {
   /** Which way its front looks. */ to?: 'x+' | 'x-' | 'd+' | 'd-';
   /** What sort of place it is to search, if it is one. */ spot?: Spot;
   thing?: ThingName; /** Against its own size. */ size?: number; /** How it is made, if not the usual way. */ fit?: Fit; /** What was on its shelves. */ stock?: Stock;
+  /** One section of a long row: how many of them the row has. */ parts?: number;
   /** Taken apart: it is not there any more. It keeps its place in the list, so the others keep their luck. */ gone?: boolean;
 };
 export type Hole = { from: number; to: number; y0: number; y1: number; /** Draws the bars between its panes, for a window you can go through (`fronts.ts` knows how they look): whole, or snapped by `rnd`. */ bars?(k: Kit, rnd: (() => number) | null): void };
@@ -25,13 +27,14 @@ export type Outer = { side: Side; pieces: number[][]; windows: Hole[]; doors: Ho
 export type Inside = {
   plan: PlanName; front: Side; W: number; D: number; floor: number; ceiling: number; /** Top of the walls over the floor. */ top: number; blocks: Block[]; outer: Outer[];
   doors: { d: number; out: -1 | 1; hole: Hole }[];
-  /** Its rooms and how they are done up, the walls between them, and what hangs and lies about. */ zones?: Zone[]; inner?: Row[]; decor?: Decor[]; /** A door on the street that rolls up, shut for good. */ roll?: Hole; /** One more beside it. */ roll2?: Hole; /** The first of them stands open this far, with something in it that keeps you out (m). */ ajar?: number;
+  /** Its rooms and how they are done up, the walls between them, and what hangs and lies about. */ zones?: Zone[]; inner?: Row[]; decor?: Decor[]; /** A door on the street that rolls up, shut for good. */ roll?: Hole; /** One more beside it. */ roll2?: Hole; /** And a third. */ roll3?: Hole; /** The first of them stands open this far, with something in it that keeps you out (m). */ ajar?: number;
   at(x: number, d: number): Pt; into(x: number, z: number): { x: number; d: number }; outline(b: Block): Pt[];
   /** The floor or the doorstep here, or -Infinity. */
   floorAt(x: number, z: number): number;
   roofAt(x: number, z: number, feet: number): number;
 };
-export const PARAPET = 4.35, THICK = 0.22, INNER = 0.14;
+export { INNER, THICK };
+export const PARAPET = 4.35;
 /** How far a doorstep slopes out from a door (m). */
 const STEP = 1.3;
 /** A wall, not something standing in the room. */
@@ -55,7 +58,7 @@ export function insideOf(plot: Plot, plan: PlanName, groundAt: (x: number, z: nu
   const at = (x: number, d: number) => along(front, x, -d), T = THICK;
   let high = -Infinity;
   for (let x = 0; x <= W; x += 0.5) for (let d = 0; d <= D; d += 0.5) { const p = at(x, d); high = Math.max(high, groundAt(p.x, p.z)); }
-  const floor = high + 0.06, tall = plot.measured ? plot.top - floor : plot.storey * plot.floors, top = plot.roof === 'flat' && !plot.measured ? PARAPET : tall, { door, back, shown, lights, high: panes = [], roll, roll2, ceiling, rows, things, zones, decor, ajar } = PLANS[plan](W, D, plot.door, tall / plot.floors);
+  const floor = high + 0.06, tall = plot.measured ? plot.top - floor : plot.storey * plot.floors, top = plot.roof === 'flat' && !plot.measured ? PARAPET : tall, { door, back, shown, lights, high: panes = [], roll, roll2, roll3, ceiling, rows, things, zones, decor, ajar } = PLANS[plan](W, D, plot.door, tall / plot.floors);
   const blocks: Block[] = [], row = (what: 'wall' | 'inner', d0: number, d1: number, pieces: number[][]) => { for (const [x0, x1, y0, y1] of pieces) blocks.push({ what, x0, x1, d0, d1, y0, y1 }); };
   // no windows where another building stands
   const right = plot.blind.includes((side + 1) % n) ? [] : lights, left = plot.blind.includes((side + n - 1) % n) ? [] : lights;
@@ -74,7 +77,7 @@ export function insideOf(plot: Plot, plan: PlanName, groundAt: (x: number, z: nu
   const into = (x: number, z: number) => { const dx = x - front.a.x, dz = z - front.a.z; return { x: dx * front.ux + dz * front.uz, d: dx * front.uz - dz * front.ux }; };
   const inside = (p: { x: number; d: number }) => p.x >= 0 && p.x <= W && p.d >= 0 && p.d <= D;
   return {
-    plan, front, W, D, floor, ceiling, top, blocks, outer, at, into, doors, zones, inner: rows, decor, roll, roll2, ajar,
+    plan, front, W, D, floor, ceiling, top, blocks, outer, at, into, doors, zones, inner: rows, decor, roll, roll2, roll3, ajar,
     outline: (b) => [at(b.x0, b.d0), at(b.x1, b.d0), at(b.x1, b.d1), at(b.x0, b.d1)],
     floorAt(x, z) {
       const p = into(x, z);

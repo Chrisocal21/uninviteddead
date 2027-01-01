@@ -171,3 +171,26 @@ Later: the silos (`Concrete silos, Concrete, WA. (36417695454).jpg`, license not
 - No Google or Street View pictures. Chris's own photos are the best of all: if he ever goes there, his go first.
 - These pictures are for this page and for showing off. They never go into the game: real shops and signs are on them.
 - What is the same and what is different is written down only after looking at both.
+
+## The real spots, measured (Dec 31, 2026)
+
+In the metres of our map, x to the east, z to the south, the middle of Concrete is 0, 0. From the aerial photo (NAIP), the laser survey (3DEP) and the public building outlines, good to one or two metres. Where two of them disagree, the aerial photo counts: the outlines lie up to 9 m off.
+
+| Place | Where it stands |
+|---|---|
+| Cement silos | Middle (-873, 414.7), long side along x. Five cells x -898.5 to -852.5, z 408.5 to 421, tower at the east end. Heights over the ground: rim 28, roof of the gallery 33, tower 37.5 |
+| Office of the cement plant | x -802.5 to -789, z 228.5 to 241.5, front to the north, 6 m high, a low back part to z 250. The old edge of the map runs right through it |
+| Town hall | The plot at (-405, 177), front to the north, to Main Street |
+| First church, of 1908, logs under its boards | The plot at (-341, 127), front to the south. It has the green tower |
+| Church on the hill, of 1913, with the bell | The plot at (-492, 10), front to the south. Its hall: the plot at (-503, 79) |
+| Ball field | Grass x -284 to -185, z 45 to 138, street on the south side |
+| Fire hall, the real one | **The red roof on the south side of Main Street at the western end of town:** x -841.5 to -818, z 223.5 to 242, front to the north, the fenced garden west of it, the flat old cement office east of it. Three big doors, the office on the left as you stand before it. Opened after 2014 |
+| The old fire hall | The two joined roofs on the corner by the old bridge, x 110 to 122, z 111 to 136. About 100 years old, a leaning tower. No longer in use |
+| High school | Middle (-937, 892). Long house x -1009 to -890, z 881.4 to 902, the part over the road x -947 to -929. Ground around it at 79.0 m |
+| The road under it | Straight north and south at x -936 (corrected by the laser survey at 3:22 PM), 7 m of asphalt, sidewalk on the east side. It climbs from 65.5 m (z 790) over 71.6 (z 881) to 77.6 (z 970). Bottom of the cut x -944.5 to -930.5, that has to stay free |
+| Gym | x -909.6 to -858, z 892.5 to 944.5, round entrance hall north of it at (-878.5, 886) |
+| South wing with classrooms | x -906.7 to -819.5, z 948 to 973 |
+| Football field and track | Middle (-727, 903), long side north and south. Track x -765 to -689, z 815 to 991, grass x -756 to -696, z 822 to 981. Stand with a roof on the west side x -789 to -766, z 900 to 930 |
+| School parking lots | x -925 to -760, z 978 to 1000, and around (-838, 868) |
+| Elementary school | Middle (-1243, 924), the shape of an X. Its ball fields at (-1190, 1080), (-1240, 1080), (-1100, 1020) |
+| Runway | From (-1270, 1166) to (-470, 1160), 18 m wide |

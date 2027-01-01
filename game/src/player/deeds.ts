@@ -10,6 +10,7 @@ export type Doing = {
   /** It is on the ground: you go down to it. */ low?: boolean;
   /** How far the thing in your right hand gets out of the way. */ aside: number;
   /** When what you take or use is in the hand. */ shows?: [number, number];
+  /** The hand goes to where the thing really is, and is on it between these two, 0 to 1. The eye goes along: see `bentAt`. */ meets?: [number, number];
   /** It goes on for as long as the job takes, over and over between 0.3 and 0.7, and one time takes this long (s). `round`: always on the same way, like a crank. If not, it goes back and forth. */ beat?: number; round?: true;
   keys: Key[];
 };
@@ -27,8 +28,8 @@ export const DEEDS = {
   turn: { long: 0.7, does: 0, aside: 0.25, keys: [[0.26, -0.03, -0.14, -0.55, -0.05, -0.1, -0.35, 'pinch'], [0.7, -0.03, -0.14, -0.55, -0.05, -0.1, 0.95, 'pinch']] },
   /** Something that opens upwards. */
   lift: { long: 0.7, does: 0, aside: 0.3, keys: [[0.28, -0.04, -0.24, -0.52, 0.05, -0.1, 2.5, 'loose'], [0.68, -0.05, -0.07, -0.46, 0.4, -0.1, 2.5, 'loose']] },
-  /** Off the ground or a shelf, and into the pack. */
-  take: { long: 0.72, does: 0, aside: 0.3, shows: [0.26, 0.97], keys: [[0.22, -0.05, -0.16, -0.55, 0.08, -0.2, 1.15, 'loose'], [0.36, -0.04, -0.165, -0.55, 0.05, -0.15, 1.15, 'fist'], [0.62, -0.09, -0.15, -0.4, 0.1, -0.1, 1.15, 'fist']] },
+  /** Off the ground or a shelf, and into the pack. You bend to it, the open hand goes to it, the fingers close, and only then is it gone from where it was. */
+  take: { long: 1.15, does: 0.42, aside: 0.45, shows: [0.42, 0.97], meets: [0.36, 0.46], keys: [[0.2, -0.09, -0.19, -0.46, 0.06, -0.2, 1, 'loose'], [0.37, -0.04, -0.15, -0.57, 0.08, -0.15, 1.05, 'loose'], [0.46, -0.04, -0.155, -0.57, 0.05, -0.15, 1.1, 'fist'], [0.66, -0.1, -0.15, -0.38, 0.1, -0.1, 1.15, 'fist']] },
   /** Out of the pack, and there it stands. */
   put: { long: 0.72, does: 0, aside: 0.3, shows: [0.04, 0.6], keys: [[0.3, -0.09, -0.15, -0.4, 0.1, -0.1, 1.15, 'fist'], [0.54, -0.04, -0.17, -0.56, 0.05, -0.15, 1.15, 'fist'], [0.66, -0.06, -0.16, -0.51, 0.08, -0.2, 1.1, 'loose']] },
   /** Through the pockets of one that lies there, or a bag, a bin, a chest. */
@@ -80,11 +81,23 @@ const curve = (t: number, before: number, a: number, b: number, after: number, s
   const [w0, w, w1] = spans, m = (b - a) / w, m0 = w0 ? (a - before) / w0 : 0, m1 = w1 ? (after - b) / w1 : 0, mean = (p: number, q: number) => (p * q > 0 ? (2 * p * q) / (p + q) : 0), va = mean(m0, m), vb = mean(m, m1), s = t * t, c = s * t;
   return a * (2 * c - 3 * s + 1) + b * (3 * s - 2 * c) + w * (va * (c - 2 * s + t) + vb * (c - s));
 };
-/** The hand, this far through (0 to 1). It comes from out of sight and ends out of sight. */
-export function reachAt(how: Deed, k: number): Reach {
+const soft = (v: number) => { const x = Math.min(1, Math.max(0, v)); return x * x * (3 - 2 * x); };
+/** How much the hand is at the thing and not where it would be without one: on its way there, on it, and back to you. */
+const onIt = (meets: readonly [number, number], k: number) => soft((k - 0.06) / (meets[0] - 0.06)) * (1 - soft((k - meets[1]) / 0.28));
+/** How far down to the thing you are, 0 to 1: there when the hand is, and up again while it goes in the pack. */
+export const bentAt = (how: Deed, k: number): number => { const { meets } = doing(how); return meets ? soft(k / meets[0]) * (1 - soft((k - meets[1]) / (0.97 - meets[1]))) : 0; };
+/** The length of an arm, and how far the eye goes at most to get the hand there (m). */
+export const ARM = 0.64, BENDS = 0.85;
+/** How far the eye goes towards something this far away. What is at your hands is taken without bending. */
+export const bendTo = (far: number): number => Math.min(BENDS, Math.max(0, far - ARM - 0.1));
+/** Down on a knee for it, as others see it? */
+export const kneels = (how: Deed, pitch: number): boolean => !!doing(how).low || (!!doing(how).meets && pitch < -0.55);
+/** The hand, this far through (0 to 1). It comes from out of sight and ends out of sight. `to`: where the thing is, right, up and back from the eye (m). */
+export function reachAt(how: Deed, k: number, to?: readonly [number, number, number] | null): Reach {
   const d = doing(how), into = d.shows && d.shows[1] > 0.9, keys: Key[] = [AWAY, ...d.keys, into ? PACK : [1, ...AWAY.slice(1)] as Key], t = Math.min(1, Math.max(0, k)), i = Math.max(1, keys.findIndex((q) => q[0] >= t)), a = keys[i - 1], b = keys[i], p = keys[i - 2] ?? a, n = keys[i + 1] ?? b, u = (t - a[0]) / (b[0] - a[0]);
   const v = (j: number) => curve(u, (p[j] ?? 0) as number, (a[j] ?? 0) as number, (b[j] ?? 0) as number, (n[j] ?? 0) as number, [a[0] - p[0], b[0] - a[0], n[0] - b[0]]);
-  return { at: [v(1), v(2), v(3)], turn: [v(4), v(5), v(6)], grip: (u > 0.5 ? b : a)[7], over: v(8), shows: !!d.shows && t >= d.shows[0] && t <= d.shows[1] };
+  const at: Reach['at'] = [v(1), v(2), v(3)]; if (to && d.meets) { const much = onIt(d.meets, t), hold = d.keys.find((q) => q[0] >= d.meets![0])!; for (const j of [0, 1, 2]) at[j] += (to[j] - (hold[j + 1] as number)) * much; }
+  return { at, turn: [v(4), v(5), v(6)], grip: (u > 0.5 ? b : a)[7], over: v(8), shows: !!d.shows && t >= d.shows[0] && t <= d.shows[1] };
 }
 /** How much of the body is in it: 0 as it begins and ends. */
 export const muchAt = (k: number) => { const e = (v: number) => { const x = Math.min(1, Math.max(0, v)); return x * x * (3 - 2 * x); }; return e(k * 6) * e((1 - k) * 5); };

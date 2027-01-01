@@ -1,23 +1,24 @@
 import { readFileSync } from 'node:fs';
-import { gunzipSync } from 'node:zlib';
 import { afterEach, describe, expect, it } from 'vitest';
+import { sampleHeight } from '../src/land/valley/generate/shape';
+import { gradeStreets } from '../src/land/valley/generate/streets';
 import { sdPolygon } from '../src/land/valley/geom';
-import { overAt } from '../src/land/valley/over';
-import { unpackRows } from '../src/land/valley/real';
+import { loadReal } from '../src/land/valley/real';
 import type { Pt } from '../src/land/valley/types';
 import { town } from '../src/world/age';
 import { climbs } from '../src/world/climbs';
+import { AREA } from '../src/world/concrete';
 import { into, outOf, placed, type Place } from '../src/world/grounds';
 import { Kit } from '../src/world/kit';
 import { along, longOf } from '../src/world/ledge';
 import { Panes } from '../src/world/panes';
 import { BOARD, CLEAR, GOALS_, LEDGES, PAINT_, PORCH, ROWS, SCHOOL, SCHOOL_AT, SCHOOL_ROUND, STAIRS, STAND, TRACK, WINGS, fieldFits, fieldGround, floorOf, holds, outOfTrack, rocksOf, schoolFits, schoolFloor, schoolSolids } from '../src/world/school';
 import { raiseField, raiseSchool } from '../src/world/schoolView';
-import { LAND_THERE, overThere } from '../src/world/trial';
 
-const b = gunzipSync(readFileSync('tests/land/school.dat')), h = unpackRows(b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer, LAND_THERE.across, LAND_THERE.down, 0.02, 0), there = overThere(79, 0, { x: 0, z: 0 });
-/** The real ground round the school, from the survey, and the piece's own middle on it. */
-const real = (x: number, z: number) => overAt(there, h, x, z) ?? 79, BALL: Place = { x: -1000, z: 960, yaw: 0 }, TURNED: Place = { x: -235, z: 109, yaw: 0.7 };
+globalThis.fetch = (async (u: string) => new Response(readFileSync(`public${u}`))) as unknown as typeof fetch;
+const map = AREA.layout, { g, water } = await loadReal(map.real!.base, map.real!.river, map.size, map.real!.inner); gradeStreets(g, map, water);
+/** The ground as it is in the game, with its streets, and the piece's own middle on it. */
+const real = (x: number, z: number) => sampleHeight(g, x, z), BALL: Place = { x: -1000, z: 960, yaw: 0 }, TURNED: Place = { x: -235, z: 109, yaw: 0.7 };
 const land = (x: number, z: number) => real(x + SCHOOL_AT.x, z + SCHOOL_AT.z), grass = (x: number, z: number) => real(x + BALL.x, z + BALL.z), { solids } = schoolSolids(land), FLOOR = floorOf(land), lanes: Pt[] = [];
 for (let z = SCHOOL.z0 - 6; z <= SCHOOL.z1 + 6; z += 0.5) for (let x = -3.4; x <= 3.5; x += 0.5) lanes.push({ x, z });
 const middle = (p: readonly Pt[]) => ({ x: p.reduce((s, v) => s + v.x, 0) / p.length, z: p.reduce((s, v) => s + v.z, 0) / p.length });
@@ -30,7 +31,7 @@ describe('the school over the road, on its real ground', () => {
     for (let z = SCHOOL.z0 - 6; z <= SCHOOL.z1 + 6; z += 0.4) { const free = [3.9, 4.4, 5, 5.5, 5.85].filter((x) => solids.every((s) => s.y0 > land(x, z) + 2 || sdPolygon({ x, z }, s.points) > 0.28)); expect(free.length).toBeGreaterThan(0); }
   });
   it('the ground under it is the road, from wall to wall: no bank comes up through the stairs', () => { for (let z = SCHOOL.z0; z <= SCHOOL.z1; z += 1) for (let x = SCHOOL.a + 0.2; x < SCHOOL.b; x += 1) expect(Math.abs(land(x, z) - land(0, z))).toBeLessThan(0.25); });
-  it('its floor is a step over the terrace, and the banks stay under it', () => { expect(FLOOR - 79).toBeGreaterThan(0.4); expect(FLOOR - 79).toBeLessThan(1.15); expect(Math.abs(FLOOR - 80)).toBeLessThan(0.12); for (const w of WINGS) for (const p of w) expect(land(p.x, p.z)).toBeLessThan(FLOOR + 0.02); });
+  it('its floor is a step over the terrace, and the banks stay under it', () => { expect(FLOOR - 29).toBeGreaterThan(0.4); expect(FLOOR - 29).toBeLessThan(1.15); expect(Math.abs(FLOOR - 30)).toBeLessThan(0.12); for (const w of WINGS) for (const p of w) expect(land(p.x, p.z)).toBeLessThan(FLOOR + 0.02); });
   it('one walks through under it without stepping up on anything', () => { const tops = climbs(solids); for (const p of lanes) { const y = land(p.x, p.z); expect(tops.topAt(p.x, p.z, y + 0.4)).toBeLessThan(y + 0.3); } });
   it('one walks up both stairs to the door, step by step, and not in under them from the road', () => {
     const at = schoolFloor(land); for (const s of [-1, 1]) {

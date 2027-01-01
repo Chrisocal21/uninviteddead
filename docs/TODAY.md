@@ -4,16 +4,39 @@
 
 **From 11:45 AM on: Chris is home and the laptop runs again.** Everything from this morning is merged, tested (1,670 tests, build) and looked at in the game once: it is on `day/dec-31`, together with the chat's rain (switched off), the deer you carry and the crafting table. **Start with the next section.** What stands under "The rules for today" still counts, except the clock times: those were for this morning.
 
+**When Chris says go again: first "Make the usage last" in [RULES.md](RULES.md).** Setting: **High**, ask him if he changed it before you start. Two lanes: one on the bigger ground and the school, one on the buildings (church, then silos).
+
+## STOP CLEANLY (Chris, 3:13 PM)
+
+"Get everything to complete what it's on right now, that way it doesn't break anything, and we can push everything." So: each lane finishes only the step it is in, type check and tests, commit, push. Half a step that would break something goes on its own branch with "unfinished" in the first line. Write into the day log where each lane stops and what comes next. Then stop, and start no new building until Chris says go. **Pushed means saved on GitHub, on the branches. Nothing goes on `main`, nothing goes live.**
+
+Where the chat stopped at 3:15 PM:
+
+- `wip/together` (`6ac4de6`): the live state, dropping things and the new sound in one. 1,793 tests, types and build are good. Played once: a new game starts, you walk, no errors. **Still to look at in there:** dropping and picking up, a full pack, falling car parts, doors, an old save. Each of the two was looked at alone before
+- `wip/sound` (`996bb94`): waits for Chris's ears ([LISTEN.md](LISTEN.md))
+- Everything else of the chat is pushed. Its unfinished branches: `wip/truck-find`, `wip/arch-bridge`, `wip/human-falls`
+
+Where the laptop stopped at 3:22 PM. Everything is on GitHub, nothing on `main`:
+
+- `day/dec-31`: the live state, the aged town, and every place with a size of its own (first step of the bigger map). 1,889 tests, types and build are good, looked at in the game. **Measured at 6:30 PM, cleared up:** the first step of the map costs nothing. All of today's branch is about 2 frames slower than what is live ([SPEED_LOG.md](SPEED_LOG.md))
+- `wip/map` (`5291094`, unfinished, **do not merge yet**): the bare land out to 2,752 m is baked, 1.26 MB of download. Two tests are red (the gate to Rockport still stands at the old edge; the test of the old land does not know the bigger one). Making the land takes twice as long. The ring has no streets and houses yet, and nobody has seen it in the game
+- `wip/real-1` (`491a647`, unfinished): church on the hill has shape and edges, only seen in a quick drawing. Town hall, church on Main Street, ball field (off) and silos have a first version each. First thing: merge `day/dec-31` into it
+- `wip/real-2` (`eebf094`, unfinished): high school, shape only. The floor over the road is two feet taller, the rock and the stairs from below stand. Needs its look in the game, then passes 2 to 5. The doors at the top of the stairs are shut, there are no rooms behind them yet. **Careful:** `facade.ts`, `station.ts` and `fronts.ts` load each other in a ring; if `facade.ts` comes first, it crashes ("shaded is not a function"). The school loads `fronts.ts` first, but the game was not started since that merge
+- `wip/bell` (unfinished): only the sound of the bell, nothing rings it. `wip/alders`: as it was
+
+**When it goes on, two lanes:** one on `wip/map` and the school, one on the church on the hill, then the silos. Where each place really stands: [REAL_PLACES.md](REAL_PLACES.md), "The real spots, measured".
+
 ## START HERE, laptop: what came in since your last look
 
 **Chris only ever pastes one sentence: "Fetch notes and read the top of docs/TODAY.md."** Everything new stands here, newest first. Read it, take what is not ticked yet, write in your day log which lines you have. Reading it twice does no harm.
 
+- [ ] **3:15 PM. First of all: Chris wants to hear the new sound now.** Start it for him: [LISTEN.md](LISTEN.md) *(started at 3:20 PM on port 5190 from `wip/sound`, comes up without errors, waits for his ears)*
 - [x] **After every building: fetch `notes` again by yourself and look here.** Then Chris does not have to paste anything *(the laptop now looks every 20 seconds by itself while it runs, since 3:10 PM)*
 - [ ] **3:07 PM. Ducts, vents and the boxes on the roof,** part of pass 4 in every bigger building: "Five passes" in [THE_LIST.md](THE_LIST.md)
 - [ ] **3:05 PM. The river opens and closes ways:** [THE_LIST.md](THE_LIST.md), end of "River, dam and hills". Not now. Only keep the banks of the Baker River free when the ground gets bigger
 - [ ] **3:03 PM. The bell** in the church on the hill, and the things your friend should not touch: number 17, and [SMALL_THINGS.md](SMALL_THINGS.md). For now only hang a bell and a rope in the tower
 - [ ] **3:02 PM. The church on the hill,** what it still needs: number 17 *(taken 3:06 PM, lane 2, first of all)*
-- [ ] **3:00 PM. Five passes for every building,** a picture after each one: "Five passes" in [THE_LIST.md](THE_LIST.md) *(taken 3:06 PM, lanes 2 and 3)*
+- [ ] **3:00 PM. Five passes for every building,** one picture at the end: "Five passes" in [THE_LIST.md](THE_LIST.md) *(taken 3:06 PM, lanes 2 and 3)*
 - [ ] **3:00 PM. The silos,** what they still need: number 9 *(taken 3:06 PM, lane 2, after the church)*
 - [ ] **2:52 PM. The high school:** the part above the road goes up a little, the road and the opening under it stay: number 1 *(taken 2:56 PM, lane 3)*
 - [ ] **2:50 PM. The trail:** what belongs in Concrete already, posters, papers on the poles, locked doors: [THE_TRAIL.md](THE_TRAIL.md), part 5. After the buildings stand
@@ -87,6 +110,8 @@ Not in the game: the real cemetery (real people lie there; the game gets a small
 
 ### Pictures for Chris, all the way through (2:00 PM: "make sure it's giving me visuals")
 
+**Changed at 3:18 PM: one picture for each finished building, no more every half hour.** What stands below is older.
+
 Not only at the end. **Every lane posts a picture at least every 30 minutes** with `tools/show.mjs`, also when it is only half done and gray: the first block of the school, the bigger map from above, a church without its door. For each landmark the picture from the spot of a real photo, and say in one line what to look at.
 
 **The school, as Chris sees it in Street View (1:53 PM):**
@@ -101,7 +126,7 @@ Not only at the end. **Every lane posts a picture at least every 30 minutes** wi
 | Place | x | z | On the map today? |
 |---|---|---|---|
 | Old bridge (as a check: ours is there) | 140 | -47 | Yes |
-| Fire department | 120 | 131 | Yes, but **ours stands at -11, 71.** Leave it for today, it goes live as it is. Look at the photo for which building it really is, and tell Chris. **Found (2:52 PM):** the small light roof at the very end of Main Street, on the corner by the old bridge, roof about x 108 to 118, z 111 to 122, with a dark roof right behind it to the south. The public building register calls it a government building, 68 square meters, and the one we made into the fire hall a plain family house |
+| Fire department | 120 | 131 | Yes, but **ours stands at -11, 71.** Leave it for today, it goes live as it is. Look at the photo for which building it really is, and tell Chris. **Corrected (7:55 PM):** the real one is the red roof at the western end of Main Street, x -841 to -818, z 223 to 242; what follows is the old hall. **Found (2:52 PM):** the small light roof at the very end of Main Street, on the corner by the old bridge, roof about x 108 to 118, z 111 to 122, with a dark roof right behind it to the south. The public building register calls it a government building, 68 square meters, and the one we made into the fire hall a plain family house |
 | Museum | 39 | 207 | Yes |
 | High school | -982 | 894 | **No, past the edge** |
 | Middle school | -863 | 959 | **No** |

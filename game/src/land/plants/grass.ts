@@ -536,7 +536,7 @@ export function createGroundCover(tex: ValleyTextures, wind: WindUniforms, q: Wo
       const { a, b } = biomes(it.xz);
       const drift = smoothstep(0.35, 0.6, noise01(it.xz.div(25))), off = (xz: Node<'vec2'>) => { const p = paved(xz); return smoothstep(0.05, 0.3, min(min(min(p.tar, p.walk), p.gravel), p.wall)); };
       const dry = float(1).sub(smoothstep(-0.12, -0.04, waterLevel(it.xz).sub(it.y)));
-      const want = a.g.mul(drift).mul(dry).mul(density).mul(0.3).mul(float(1).sub(soilNode(b.a))).mul(float(1).sub(smoothstep(SNOW[0] - 24, SNOW[0] - 6, it.y))).mul(old ? off(it.xz) : float(1));
+      const want = a.g.mul(drift).mul(dry).mul(density).mul(0.3).mul(float(1).sub(soilNode(b.a))).mul(float(1).sub(smoothstep(SNOW[0] - 24, SNOW[0] - 6, it.y))).mul(tex.roads && tex.walkTex ? off(it.xz) : float(1));
       const size = clamp(want.sub(it.r(0)).div(0.12), 0, 1).mul(it.fade).toVar();
       // a drift is mostly one or two kinds: a slow noise picks the kind, the instance's own roll mixes the edges
       const kind = floor(clamp(noise01(it.xz.div(45).add(31.7)).sub(0.5).mul(10).add(2).add(it.r(1).sub(0.5).mul(1.4)), 0, 3.999)).toVar();

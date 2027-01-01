@@ -6,7 +6,44 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 **If Chris asks for pictures:** show the ones he means with their captions. If he asks for the best ones to show off, take those marked "Show off".
 
+## Jan 1, 2027
+
+### Cars, before and after
+
+![Cars, before on the left and after on the right: dirty glass instead of a view straight through, a real camper shell, and no white van in a trench on the steep bank](2027-01-01/0210-cars-before-after.jpg)
+
+Cars, before on the left and after on the right: dirty glass instead of a view straight through, a real camper shell, and no white van in a trench on the steep bank  
+*2:10 AM, step Chris's own round. File: `docs/pictures/2027-01-01/0210-cars-before-after.jpg`*
+
+### Picking things up, before and after
+
+![Picking things up, frame by frame: before in the top row, where the can is simply gone, after in the middle and below, where the hand takes it, and how your friend sees it](2027-01-01/0123-picking-things-up.jpg)
+
+Picking things up, frame by frame: before in the top row, where the can is simply gone, after in the middle and below, where the hand takes it, and how your friend sees it  
+*1:23 AM, step Chris's own round. File: `docs/pictures/2027-01-01/0123-picking-things-up.jpg`*
+
+### The fire hall, before and after
+
+![The fire hall, before on the left and after on the right, from the street, from the side and inside: tan metal walls, a red roof, three big doors, real windows, a propane tank on the generator and a yellow stand under the work light](2027-01-01/0104-fire-hall-before-after.jpg)
+
+The fire hall, before on the left and after on the right, from the street, from the side and inside: tan metal walls, a red roof, three big doors, real windows, a propane tank on the generator and a yellow stand under the work light  
+*1:04 AM, step The real places, Show off. File: `docs/pictures/2027-01-01/0104-fire-hall-before-after.jpg`*
+
 ## Dec 31, 2026
+
+### The cement silos, before and after
+
+![The cement silos, before on the left and after on the right, from the highway and from the side of the town: round cells, soft runs of rain, words that flake, a rain pipe, a ladder in a cage, steel doors and a ramp](2026-12-31/2352-silos-before-after.jpg)
+
+The cement silos, before on the left and after on the right, from the highway and from the side of the town: round cells, soft runs of rain, words that flake, a rain pipe, a ladder in a cage, steel doors and a ramp  
+*11:52 PM, step The real places, Show off. File: `docs/pictures/2026-12-31/2352-silos-before-after.jpg`*
+
+### The church on the hill, before and after
+
+![The church on the hill, before and after: two gray boxes before, now the white church with its tower, the pointed window and the long stair up the hill](2026-12-31/2303-hill-church-before-after.jpg)
+
+The church on the hill, before and after: two gray boxes before, now the white church with its tower, the pointed window and the long stair up the hill  
+*11:03 PM, step The real places, Show off. File: `docs/pictures/2026-12-31/2303-hill-church-before-after.jpg`*
 
 ### The fire hall in the overgrown town
 

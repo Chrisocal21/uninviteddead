@@ -55,7 +55,24 @@ function profile(g: HeightGrid, road: Road, ends: Layout['bridgeEnds']) {
   return h;
 }
 
-export function gradeStreets(g: HeightGrid, layout: Layout, water: WaterMaps): void {
+/** Outside of where anybody could get before, later streets may move the ground by this much more with every metre. */
+const EASES = 0.3;
+export function gradeStreets(g: HeightGrid, layout: Layout, water: WaterMaps): void { along_(g, layout, water); level(g, layout.under ?? []); }
+/** How far past its two open ends the ground under a house comes back to what it is (m). */
+const OPENS = 3;
+function level({ size, grid, cell, h }: HeightGrid, under: NonNullable<Layout['under']>) {
+  const at = (v: number) => (v + size / 2) / cell; for (const { x0, x1, z0, z1, x } of under) for (let j = Math.ceil(at(z0 - OPENS)); j <= at(z1 + OPENS); j++) { const z = j * cell - size / 2, k = smooth(1 - Math.max(z0 - z, z - z1, 0) / OPENS), y = h[j * grid + Math.round(at(x))]; for (let i = Math.floor(at(x0)); i <= Math.ceil(at(x1)); i++) { const c = j * grid + i; h[c] += (y - h[c]) * k; } }
+}
+function along_(g: HeightGrid, layout: Layout, water: WaterMaps): void {
+  const b = layout.before; if (!b) return grade(g, layout, water);
+  const { roads = [], walks = [], pads = [], lots = [] } = layout;
+  grade(g, { ...layout, before: undefined, roads: roads.slice(0, b.roads), walks: walks.slice(0, b.walks), pads: pads.slice(0, b.pads), lots: lots.slice(0, b.lots) }, water);
+  const { size, grid, cell, h } = g, was = h.slice();
+  grade(g, { ...layout, before: undefined, bridgeEnds: [], roads: roads.slice(b.roads), walks: walks.slice(b.walks), pads: pads.slice(b.pads), lots: lots.slice(b.lots) }, water);
+  const at = (i: number) => Math.abs(i * cell - size / 2), ease = b.reach + 30;
+  for (let j = 0; j < grid; j++) if (at(j) < ease) for (let i = 0; i < grid; i++) { const far = Math.max(at(i), at(j)); if (far >= ease) continue; const c = j * grid + i, most = Math.max(0, far - b.reach - cell) * EASES; h[c] = Math.min(was[c] + most, Math.max(was[c] - most, h[c])); }
+}
+function grade(g: HeightGrid, layout: Layout, water: WaterMaps): void {
   const roads = layout.roads ?? [];
   if (!roads.length) return;
   const { size, grid, h } = g, m = water.mapGrid, was = layout.pads?.length ? h.slice() : h;

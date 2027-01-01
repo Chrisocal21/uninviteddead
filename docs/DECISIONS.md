@@ -75,6 +75,18 @@
 - **Many more guns (Dec 30, 2026).** With the range of a game like Deadside, all of them made up. Some share ammo, some share parts, some have pieces of their own. The double barrel is the sawed-off: a throwaway gun with the bare minimum. Better guns take many parts. You start with basic weapons and find every other one in certain areas on the map. This replaces "no other guns until Chris approves it" above. Plan in [WEAPONS.md](WEAPONS.md).
 - **Rounder, more modern menus (Dec 30, 2026).** The start and pause menus should feel like today's big games and not boxy. The feel only, nothing copied.
 
+### Dec 31, 2026, evening
+
+- **The first trader:** he swaps. Some things he asks for by name, and those pay better. What he wants changes with what is scarce.
+- **Furniture is storage.** Food in a fridge without power rots. Mice get into wooden boxes. A locked cabinet keeps a friend out.
+- **A house wears down.** You keep it up with a base box that you fill with the material the house is made of. The vehicle only needs oil to stay in shape (its fuel is a thing of its own).
+- **Who is where, and when.** The dead gather where people used to be, and more of them come out at night. Animals fill the woods and come out at dawn and dusk. Some graze through town. Lawns look like overgrown grass.
+- **Sticks** you pick up from the ground by hand. Branches you cut with a hatchet.
+- **The lone shop near the western edge becomes a stop by the road,** with a gravel lot and a track to the highway. Its signs get fixed ("For Rent" and "Open" both show), and its rooms glow at night (read as a mistake to fix, because of the next line; Claude asks).
+- **One clock** for the sky, the far land and the rooms. The sky gets light slowly, and the sunrise changes with the weather.
+- **Animals** sound a bit quieter, and from a direction. Bees and flies pass from one ear to the other.
+- **Later.** The boxy 4x4 comes in May 2027 with the bikes and the junkyard. More furniture later. More real animals of the valley all through 2027. A dead bear, wolf and cougar in 2028, no deer.
+
 ## Decided by the Forge
 
 Chris can change any of these.

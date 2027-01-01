@@ -123,7 +123,7 @@ function walkTexture(layout: Layout): DataTexture | null {
       if (v < px[o]) px[o] = v;
     }
   };
-  for (const w of layout.walks) {
+  for (const w of layout.walks) if (w.drawn !== 'no') {
     if (w.solid) {
       const slab = grown(w.points, w.half) ?? w.points;
       draw(slab, 4, (x, z) => sdPolygon({ x, z }, slab));

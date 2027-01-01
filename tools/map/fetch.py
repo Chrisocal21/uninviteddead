@@ -3,6 +3,7 @@
   python tools/map/fetch.py <folder for the downloads>
 
 Set UD_PLACE to choose the square (PLACES below); without it, it is Concrete. bake.py and roads.py read it too.
+UD_LAND=big is the wider land around the first one, 43 tiles instead of 25: every sample of the old square is one of its samples too. ring.py cuts what lies round the old square out of it.
 
 Sources: USGS 3D Elevation Program (land), USGS 3DHP (rivers and lakes) and USGS/USDA NAIP (aerial photo) are public domain.
 Roads are traced by hand from those (roads.py). Building outlines are FEMA USA Structures (CC BY 4.0, see CREDITS.md).
@@ -13,7 +14,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 LAT, LON = 48.5402, -121.7462          # the middle of the first square: Concrete, WA
-SIZE, GRID, FAR = 1600, 2049, 13000    # metres across, samples across, and metres out to the farthest hills
+BIG = os.environ.get('UD_LAND') == 'big'
+SIZE, GRID, FAR = (2753.125, 3525, 13000) if BIG else (1600, 2049, 13000)    # metres across, samples across, and metres out to the farthest hills
 
 
 PLACE = os.environ.get('UD_PLACE', 'concrete')
@@ -52,6 +54,18 @@ def image(service, half, size, **extra):
     return get(service + '/exportImage', q)
 
 
+def pieces(service, n=1175):
+    """The big land's heights on the game's own samples: more than the service gives in one go, so in 3 x 3 pieces that share their grid."""
+    import io
+    import numpy as np
+    from PIL import Image
+    half, w, out = SIZE / 2 + CELL / 2, n * CELL, []
+    for j in range(3):
+        out.append([np.asarray(Image.open(io.BytesIO(get(service + '/exportImage', dict(bbox=f'{E - half + i * w},{N + half - (j + 1) * w},{E - half + (i + 1) * w},{N + half - j * w}', bboxSR=26910, imageSR=26910,
+                    size=f'{n},{n}', format='tiff', f='image', pixelType='F32', interpolation='RSP_BilinearInterpolation')))), np.float32) for i in range(3)])
+    to = io.BytesIO(); np.save(to, np.block(out)); return to.getvalue()
+
+
 def features(layer, half, fields='*'):
     out, at = [], 0
     while True:
@@ -69,11 +83,11 @@ DEM = 'https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/Imag
 NAIP = 'https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer'
 HYDRO = 'https://hydro.nationalmap.gov/arcgis/rest/services/3DHP_all/MapServer'
 FEMA = 'https://services2.arcgis.com/FiaPA4ga0iQKduv3/arcgis/rest/services/USA_Structures_View/FeatureServer'
-CELL = SIZE / (GRID - 1)
+CELL, PHOTO = SIZE / (GRID - 1), 2752 if BIG else 1600                         # metres between samples, and pixels (metres) across the photo
 JOBS = {
-    'land.tif': lambda: image(DEM, SIZE / 2 + CELL / 2, GRID, pixelType='F32', interpolation='RSP_BilinearInterpolation'),
+    **({'land_fine.npy': lambda: pieces(DEM)} if BIG else {'land.tif': lambda: image(DEM, SIZE / 2 + CELL / 2, GRID, pixelType='F32', interpolation='RSP_BilinearInterpolation')}),
     'far.tif': lambda: image(DEM, FAR, 1625, pixelType='F32', interpolation='RSP_BilinearInterpolation'),
-    'photo.tif': lambda: image(NAIP, SIZE / 2, 1600, bandIds='0,1,2,3', pixelType='U8', interpolation='RSP_BilinearInterpolation'),
+    'photo.tif': lambda: image(NAIP, PHOTO / 2, PHOTO, bandIds='0,1,2,3', pixelType='U8', interpolation='RSP_BilinearInterpolation'),
     'water.json': lambda: features(HYDRO + '/60', SIZE / 2 + 100),
     'streams.json': lambda: features(HYDRO + '/50', SIZE / 2 + 100),
     'buildings.json': lambda: features(FEMA + '/0', SIZE / 2 + 20),

@@ -4,18 +4,24 @@ import { describe, expect, it } from 'vitest';
 import { sampleHeight, type HeightGrid } from '../src/land/valley/generate/shape';
 import { toSegment } from '../src/land/valley/generate/places';
 import { sdPolygon } from '../src/land/valley/geom';
-import { unpack } from '../src/land/valley/real';
+import { loadReal, unpack } from '../src/land/valley/real';
 import { Walker, type Ground } from '../src/player/walker';
-import { CONCRETE, OPEN, PLOTS } from '../src/world/concrete';
+import { parkedPose } from '../src/world/clutter';
+import { CLUTTER, CONCRETE, OPEN, PLOTS } from '../src/world/concrete';
+import { AREA as ROCKPORT } from '../src/world/rockport';
+import { LEANS, spotName } from '../src/world/steep';
 import { OPEN_AT } from '../src/world/open';
 import { ears } from '../src/world/fronts';
 import { along, grown } from '../src/world/plots';
 import { insideOf, isWall, spotBy } from '../src/world/inside';
 import { walls } from '../src/world/solid';
+import { rampOf } from '../src/world/station';
 
 const b = gunzipSync(readFileSync('public/assets/map/land.dat'));
 const g: HeightGrid = { grid: 2049, size: 1600, cell: 1600 / 2048, h: unpack(b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer, 2049, 0.02, -100) };
-const land = (x: number, z: number) => sampleHeight(g, x, z), size = (p: { x: number; z: number }[]) => Math.abs(p.reduce((s, a, i) => { const c = p[(i + 1) % p.length]; return s + a.x * c.z - c.x * a.z; }, 0) / 2);
+globalThis.fetch = (async (u: string) => new Response(readFileSync(`public${u}`))) as unknown as typeof fetch;
+/** The land round the first square, for what stands out there. */ const wide = (await loadReal(CONCRETE.real!.base, CONCRETE.real!.river, CONCRETE.size, CONCRETE.real!.inner)).g;
+const land = (x: number, z: number) => sampleHeight(Math.max(Math.abs(x), Math.abs(z)) < 790 ? g : wide, x, z), size = (p: { x: number; z: number }[]) => Math.abs(p.reduce((s, a, i) => { const c = p[(i + 1) % p.length]; return s + a.x * c.z - c.x * a.z; }, 0) / 2);
 
 describe('the town', () => {
   it('has every door on a wall, with outdoors in front of it', () => {
@@ -23,6 +29,11 @@ describe('the town', () => {
   });
   it('covers every outline with a roof', () => {
     for (const q of PLOTS) expect(ears(q.p).reduce((s, t) => s + size(t.map((i) => q.p[i])), 0)).toBeCloseTo(size(q.p), 0);
+  });
+  it('has no car on a bank of earth: what this lists belongs in `steep.ts`', async () => {
+    const { real, size: far } = ROCKPORT.layout, there = (await loadReal(real!.base, real!.river, far, real!.inner)).g;
+    const steep = ([[CLUTTER.items, land], [ROCKPORT.clutter.items, (x: number, z: number) => sampleHeight(there, x, z)]] as const).flatMap(([items, at]) => items.filter((i) => i.look && i.level === undefined).filter((i) => { const { roll, pitch } = parkedPose(i, at); return Math.abs(roll) > LEANS.across || Math.abs(pitch) > LEANS.along; }).map(spotName));
+    expect(steep).toEqual([]);
   });
   it('moves an outline out by the distance asked', () => {
     expect(size(grown([{ x: 0, z: 0 }, { x: 0, z: 4 }, { x: 6, z: 4 }, { x: 6, z: 0 }], 1)!)).toBeCloseTo(48);
@@ -49,8 +60,8 @@ describe('more houses you can walk into', () => {
 });
 
 describe.each(insides.map((s, i) => ({ s, name: `${s.plan} ${i}` })))('going into the $name', ({ s }) => {
-  const blocks = s.blocks.filter((b) => b.y0 < 1.6), push = walls(blocks.map(s.outline)), N = 0.5;
-  const ground: Ground = { heightAt: (x, z) => Math.max(land(x, z), s.floorAt(x, z)), waterDepthAt: () => 0, trunksNear: () => [], inside: () => true, wallPush: push, roofAt: s.roofAt };
+  const blocks = s.blocks.filter((b) => b.y0 < 1.6), push = walls(blocks.map(s.outline)), N = 0.5, ramp = rampOf([s], land);
+  const ground: Ground = { heightAt: (x, z) => Math.max(land(x, z), s.floorAt(x, z), ramp?.at(x, z) ?? -Infinity), waterDepthAt: () => 0, trunksNear: () => [], inside: () => true, wallPush: push, roofAt: s.roofAt };
   /** Everywhere the dead can get to from the street, on the same half metre squares they find their way by. */
   const reached = new Set<string>(), key = (i: number, j: number) => `${i},${j}`, out = s.at(s.doors[0].hole.from + 0.65, -3), queue = [[Math.floor(out.x / N), Math.floor(out.z / N)]];
   for (let q = queue.shift(); q; q = queue.shift()) {
