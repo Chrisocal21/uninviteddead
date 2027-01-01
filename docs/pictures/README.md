@@ -8,6 +8,13 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 31, 2026
 
+### The church on the hill, before and after
+
+![The church on the hill, before and after: two gray boxes before, now the white church with its tower, the pointed window and the long stair up the hill](2026-12-31/2303-hill-church-before-after.jpg)
+
+The church on the hill, before and after: two gray boxes before, now the white church with its tower, the pointed window and the long stair up the hill  
+*11:03 PM, step The real places, Show off. File: `docs/pictures/2026-12-31/2303-hill-church-before-after.jpg`*
+
 ### The fire hall in the overgrown town
 
 ![What went live at 2:32 PM and the eighteen years are one game now: the fire hall between bent poles, leaves in the gutter and cracked asphalt](2026-12-31/1506-fire-hall-in-the-old-town.jpg)

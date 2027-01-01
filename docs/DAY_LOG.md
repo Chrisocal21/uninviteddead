@@ -6,11 +6,11 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 31, 2026, 10:30 PM
+**Last update:** Dec 31, 2026, 11:10 PM
 
 - **Step:** The real places
-- **Doing:** The church on the hill
-- **Next:** The silos, the look of the real fire hall, then the ten things from Chris's own round ([FOUND.md](FOUND.md), 19 to 28)
+- **Doing:** The five cement silos by the highway
+- **Next:** The look of the real fire hall, then the ten things from Chris's own round ([FOUND.md](FOUND.md), 19 to 28)
 - **The live game:** 628049c since 2:32 PM, nothing new
 - **Stuck or broken:** nothing
 - **Waiting on Chris:** Pointing at one of the dead by ear. The sound copy stays open for it
@@ -18,6 +18,10 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 ## Newest pictures
 
 All of them, with captions: [docs/pictures](pictures/README.md).
+
+![The church on the hill, before and after: two gray boxes before, now the white church with its tower, the pointed window and the long stair up the hill](pictures/2026-12-31/2303-hill-church-before-after.jpg)
+
+*11:03 PM, step The real places: The church on the hill, before and after: two gray boxes before, now the white church with its tower, the pointed window and the long stair up the hill*
 
 ![What went live at 2:32 PM and the eighteen years are one game now: the fire hall between bent poles, leaves in the gutter and cracked asphalt](pictures/2026-12-31/1506-fire-hall-in-the-old-town.jpg)
 
@@ -50,6 +54,7 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 
 **Dec 31, 2026**
 
+- **11:10 PM** **The church on the hill is finished from outside** (on `wip/real-1`). You walk up both stairs to the door, there and at the old log church, and the rail on the log church's landing holds you now. Looked at in the new and the old way of drawing and on low graphics. It costs 4 fps when you look straight at it from the street (76 before, 72 now) and nothing elsewhere. Ringing the bell, its sound and the horde after it are a step of their own
 - **10:30 PM** **The slow street is faster: about 34 fps before, about 43 now.** The daylight inside the houses was worked out in the middle of the game. Now a helper does it beside the game, on another processor core. Main Street is as fast as before, with shorter stutters. The first try, the same work in small bites, made Main Street slower and was not kept. Two rounds were thrown away because the computer was in use. What is left there is about 110 more things to draw than on Main Street
 - **9:50 PM** The plan for the inventory is written down ([WHATS_NEXT.md](WHATS_NEXT.md)). Not built
 - **9:40 PM** The slow street is not measured yet: Codex had its game open for the fire at the same time, so those numbers were thrown away. Measured again once Codex is done. The hum is probably an insect in the birdsong recording. Zombies that only go for Nora: no mistake, a switch was on
