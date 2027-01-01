@@ -28,7 +28,7 @@ const shell = (x: number, z: number) => [piece(tube(0.15, 0.15, 0.62), '#a5342b'
 type Lump = [n: number, color: string, size: number, flat?: number];
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 export const lumps = (r: number, y: number, all: readonly Lump[], seed = 1) => {
-  const total = all.reduce((s, [n]) => s + n, 0); let k = 0, step = 7; while (gcd(step, total) !== 1) step++; // so that each has a place of its own
+  const total = all.reduce((s, [n]) => s + n, 0); if (!total) return []; let k = 0, step = 7; while (gcd(step, total) !== 1) step++; // so that each has a place of its own
   return all.map(([n, color, size, flat = 0.75], j) => piece(mergeGeometries(Array.from({ length: n }, () => {
     const i = (k++ * step + seed) % total, a = i * 2.4 + seed, d = r * Math.sqrt((i + 0.5) / total), g = new SphereGeometry(size, 8, 6).scale(1 + 0.3 * Math.sin(a * 3), flat, 1 + 0.3 * Math.cos(a * 5));
     return g.rotateZ(0.35 * Math.cos(a)).rotateY(a * 1.7 + j).rotateX(0.35 * Math.sin(a * 2)).translate(d * Math.cos(a), y + size * flat * 0.25, d * Math.sin(a));
@@ -69,7 +69,7 @@ const top = (color: string, dark: string, long: number) => [piece(slab(0.78, lon
 const bolted = (id: PartId) => { const steel = new MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.2 }); return turned(partMesh(id, steel), id === 'hoodrack' || id === 'roofrack' ? 0.35 : 0); };
 const long = (o: Object3D, tilt: number) => turned(o, 0, 0, tilt);
 const longRound = (x: number, z: number) => [piece(tube(0.085, 0.085, 0.62), BRASS, x, -0.14, z, 0.35, 0.4), piece(tube(0.05, 0.085, 0.09), BRASS, x, 0.215, z, 0.35, 0.4), piece(tube(0.05, 0.05, 0.08), BRASS, x, 0.3, z, 0.35, 0.4), piece(tube(0.012, 0.048, 0.22), '#a4643f', x, 0.45, z, 0.4, 0.3)];
-const BUILT = {
+export const BUILT = {
   riflerounds: () => group(...longRound(-0.27, 0), ...longRound(0, 0.08), ...longRound(0.27, 0), ...longRound(-0.13, -0.24), ...longRound(0.14, -0.24)),
   rounds: () => group(...round(-0.27, 0), ...round(0, 0.08), ...round(0.27, 0), ...round(-0.13, -0.24), ...round(0.14, -0.24)), shells: () => group(...shell(-0.36, 0), ...shell(0, 0.08), ...shell(0.36, 0)),
   cornSeed: packet('#d8ae3e', '#7d6a2c', () => new CapsuleGeometry(0.11, 0.36, 6, 16)), carrotSeed: packet('#cb6f2c', '#8a4a22', () => tube(0.14, 0.01, 0.5), 5), potatoSeed: packet('#a98558', '#6a5138', () => ball(0.2).scale(1.4, 0.95, 1).rotateZ(0.5), 0), tomatoSeed: packet('#b23a2b', '#74281f'), onionSeed: packet('#c69a62', '#7d5d3b', () => new LatheGeometry([[0, -0.2], [0.16, -0.16], [0.23, 0], [0.13, 0.14], [0.035, 0.24], [0.03, 0.36]].map(([x, y]) => new Vector2(x, y)), 20), 0), lettuceSeed: packet('#8fa957', '#4f6433', () => ball(0.27).scale(1.1, 0.85, 1), 7), strawberrySeed: packet('#c23c44', '#8a2a38', () => new LatheGeometry([[0, -0.28], [0.12, -0.14], [0.21, 0.06], [0.15, 0.2], [0, 0.22]].map(([x, y]) => new Vector2(x, y)), 20), 5),
