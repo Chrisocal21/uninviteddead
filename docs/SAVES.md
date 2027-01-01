@@ -6,6 +6,8 @@
 
 And: the game does not stay in the browser forever. It becomes an app, and later an .exe.
 
+**Jan 1, 2027: the newest word on it is in [TWO_LANES.md](TWO_LANES.md), "First of all", 2:** five slots, all in the browser. Save points, the file to send and the cloud come after that.
+
 ## How Satisfactory does it (looked up)
 
 - Each game has a name, and any number of saves in it. **Every save is one file** in a folder on your computer ([where](https://xgamingserver.com/blog/?p=22147)). To give it to somebody, you copy the file. That is the whole trick.

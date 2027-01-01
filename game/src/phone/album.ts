@@ -2,7 +2,7 @@
 import { PHOTOS, nextId, type When } from './rules';
 
 export type Photo = When & { blob: Blob; url: string };
-const NAME = 'uninvited-dead:phone', STORE = 'photos';
+export const NAME = 'uninvited-dead:phone', STORE = 'photos';
 const done = <T>(r: IDBRequest<T>) => new Promise<T>((yes, no) => { r.onsuccess = () => yes(r.result); r.onerror = () => no(r.error ?? new Error('refused')); });
 
 export class Album {
@@ -11,16 +11,23 @@ export class Album {
   /** The browser keeps them. If not, they are there until the page is closed. */
   kept = false;
   private db: IDBDatabase | null = null;
-  async open(): Promise<this> {
+  /** `name`: every game has a phone of its own. */
+  constructor(private name = NAME) {}
+  /** `empty`: a new game begins, so what is in there goes. */
+  async open(empty = false): Promise<this> {
     try {
-      const ask = indexedDB.open(NAME, 1); ask.onupgradeneeded = () => { if (!ask.result.objectStoreNames.contains(STORE)) ask.result.createObjectStore(STORE, { keyPath: 'id' }); };
+      const ask = indexedDB.open(this.name, 1); ask.onupgradeneeded = () => { if (!ask.result.objectStoreNames.contains(STORE)) ask.result.createObjectStore(STORE, { keyPath: 'id' }); };
       this.db = await Promise.race([done(ask), new Promise<never>((_, no) => { setTimeout(() => no(new Error('slow')), 2500); })]); this.kept = true; // the game does not wait for it for ever
+      if (empty) await done(this.at('readwrite').clear());
       const all = await done(this.at('readonly').getAll()) as (When & { blob: Blob })[];
       for (const p of all) if (p.blob instanceof Blob) this.photos.push({ ...p, url: URL.createObjectURL(p.blob) });
       this.photos.sort((a, b) => b.id - a.id);
     } catch { this.kept = this.db !== null; }
     return this;
   }
+  /** The phone of a new game: another place, with nothing in it. */
+  async to(name: string): Promise<this> { this.shut(); this.photos.length = 0; this.name = name; return this.open(true); }
+  shut() { this.db?.close(); this.db = null; }
   private at(how: IDBTransactionMode) { return this.db!.transaction(STORE, how).objectStore(STORE); }
   get full() { return this.photos.length >= PHOTOS; }
   /** False if the browser would not keep it; you still have it until you close the page. */

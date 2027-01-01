@@ -8,12 +8,24 @@
 **These replace every older rule about testing and about Codex in this file.**
 
 - **While you work:** type check, and only the tests for what you touched. All tests and the build run once, right before a push to `main`.
-- **One quick look in the game per step.** No second and third rounds.
-- **Speed is only measured at night,** when Chris is off the laptop. Never ask him to leave it during the day.
+- **One quick look in the game per step,** and only after his GO (see below). No second and third rounds.
+- **Speed and loading** are hands-on tests: see "Who has the computer", right below.
 - **Do not stop to ask him to check something.** Put it in [CHRIS_TESTS.md](CHRIS_TESTS.md) and keep going. The rain is the one thing you ask about.
 - **If a push breaks the game:** go back to the tag first, then fix it. Before a big push `main` gets a tag.
 - **Codex is only for polish,** because Chris has limited credits there. Everything else is Claude's, models too.
 - **Updates to Chris:** three lines at most. What is done, what is next, and if it is live.
+
+## Who has the computer (Chris, Jan 1, 2027)
+
+**This replaces every older rule about when you may measure, take pictures or open the game.**
+
+- **Two kinds of tests.** Code tests (types, unit tests, the build) run in the background without a window, and may run any time. **Hands-on tests** are everything that opens or plays the game, takes its picture, needs the screen, mouse, keyboard or sound, or measures speed or loading. A browser without a window counts as hands-on too.
+- **Before any hands-on test, STOP and ask, in this form:** "I need the computer for about X minutes to test Y. Hands off? Say GO." Then wait for Chris to write GO. No answer means no. Never start by yourself because it looks quiet.
+- **While you wait,** keep working on things that don't need the computer.
+- **Don't ask for every little thing.** Collect the hands-on tests, and ask once when a step is finished or when there are enough of them.
+- **When you're done,** close every game and browser you opened and write: "Done, the computer is yours."
+- **If Chris uses the computer during a hands-on test,** throw that run out and say so.
+- **A failed test:** say which one and why, in one line. First run that one test again by itself. If it passes alone, it only ran too slowly because the computer was busy, and that's not a bug. If it fails again, it's real: fix it before anything goes to `main`.
 
 ## Make the usage last (Chris, Dec 31, 2026, 3:18 PM)
 
@@ -22,7 +34,7 @@
 1. **Two lanes on the laptop, not three.** The chat plans, writes and merges. It builds one thing at a time, and only when Chris asks for it. No helpers for something you can do yourself.
 2. **Tests:** see "How work goes" above.
 3. **One before and after, when it is finished, and only of the main things: what Chris and Claude talked about** (3:19 PM). The same spot, the same angle, both on one sheet: how it was and how it is now. For a new building: the empty spot, then the building. On the pictures page. Small fixes and things he never asked about get no picture, only a line. None after each pass, none every half hour. For yourself: small screenshots, and only when you need to see something. Looking at a picture costs too.
-4. **Speed:** only at night, see above.
+4. **Speed:** only after his GO, see "Who has the computer" above.
 5. **Read only what the step needs:** the top of TODAY.md and the one entry in the list. Never a whole plan file or the whole day log.
 6. **Print little:** the last lines of a test run, not all of it. One line in the day log for each finished step.
 7. **Start a fresh chat after each finished building.** A long chat costs more with every message. All that matters stands in the day log and on GitHub.
@@ -69,7 +81,7 @@ Chris said it: **do not steal, reinvent from what we have.**
 - Claim a task in Part 4 before you start: `[claude]`, `[codex]` or `[copilot]`
 - Never edit a file another tool is working on
 - **Codex is only for polish** (Chris, Jan 1, 2027): he has limited credits there. Everything else is Claude's, models too. When it does get a job: a written brief that names the files it may touch, and its own branch, never `main`.
-- **Nobody else has the game open while speed is measured**, and that happens only at night. Numbers from a run that was disturbed do not count.
+- **Nobody else has the game open while speed is measured**, and that happens only after Chris wrote GO. Numbers from a run that was disturbed do not count.
 - **One tool in a folder at a time.** If `git status` shows changes you did not make, another tool is in the middle of something: leave its files alone and work in your own copy (`git worktree add ../ud-codex main --detach`). Before you stop, write in the handoff notes of Part 4 what is finished and what is not.
 - Start commit messages with your tag, for example `[claude] Add the doormat line`
 

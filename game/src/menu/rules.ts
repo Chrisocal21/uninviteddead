@@ -6,10 +6,10 @@ import { PARTS, isMod } from '../gun/parts';
 import { item, ITEMS, type Stack } from '../loot/loot';
 import { isWhole } from '../loot/whole';
 
-export type Item = 'play' | 'loose' | 'fresh' | 'together' | 'invite' | 'alone' | 'settings' | 'keys' | 'credits' | 'quit';
+export type Item = 'play' | 'loose' | 'fresh' | 'load' | 'together' | 'invite' | 'alone' | 'settings' | 'keys' | 'credits' | 'quit';
 /** `sure`: what the button says once you have pressed it, because pressing it again loses something. */
 export type Entry = { id: Item; label: string; sure?: string };
-export const PAGES = { map: 'Map', goals: 'Goals', gear: 'Pack', arms: 'Weapons', craft: 'Crafting', stash: 'Storage', mate: 'Companion', settings: 'Settings', keys: 'Controls', tools: 'Mods', credits: 'Credits', who: 'A new game', together: 'Multiplayer' } as const;
+export const PAGES = { map: 'Map', goals: 'Goals', gear: 'Pack', arms: 'Weapons', craft: 'Crafting', stash: 'Storage', mate: 'Companion', settings: 'Settings', keys: 'Controls', tools: 'Mods', credits: 'Credits', slots: 'Your games', who: 'A new game', together: 'Multiplayer' } as const;
 export type Page = keyof typeof PAGES;
 /** The tabs of the pause menu, left to right. A new one goes in here, in `PAGES`, and gets an empty section in `index.html`. */
 const TABS: readonly Page[] = ['map', 'goals', 'gear', 'arms', 'craft', 'stash', 'mate', 'settings', 'keys', 'tools'], HOME: readonly Page[] = ['settings', 'keys', 'credits'];
@@ -23,7 +23,7 @@ export function entries(s: { started: boolean; saved: boolean; /** You have just
   const invite: Entry[] = s.room?.far ? [{ id: 'invite', label: 'Copy the link for your friend' }] : [];
   if (s.room) return s.started ? [{ id: 'play', label: 'Resume' }, ...invite, loose, { id: 'alone', label: 'Leave the room', sure: 'Leave? Nothing in here is saved' }] : [{ id: 'play', label: 'Play' }, ...invite, { id: 'alone', label: 'Back to my own game' }, ...pages];
   if (s.started) return [{ id: 'play', label: 'Resume' }, loose, s.safe ? { id: 'quit', label: 'Save and quit' } : { id: 'quit', label: 'Quit to main menu', sure: s.saved ? 'Quit and go back to your last save?' : 'Quit? Nothing is saved yet' }];
-  return [{ id: 'play', label: s.came ? 'Go on' : s.saved ? 'Continue' : 'New game' }, ...(s.saved ? [{ id: 'fresh', label: 'New game', sure: 'Erase your save and start over?' } as Entry] : []), { id: 'together', label: PAGES.together }, ...pages];
+  return [{ id: 'play', label: s.came ? 'Go on' : s.saved ? 'Continue' : 'New game' }, ...(s.saved ? [{ id: 'fresh', label: 'New game' }, { id: 'load', label: 'Load game' }] as Entry[] : []), { id: 'together', label: PAGES.together }, ...pages];
 }
 /** `hours` since the game began. */
 export const when = (hours: number) => `${dayText(Math.floor(hours / 24) + 1)}, ${clockText(hours % 24)}`;

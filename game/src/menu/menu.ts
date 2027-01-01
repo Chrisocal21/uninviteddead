@@ -11,7 +11,7 @@ export type Filler = { show(): void; stick?(x: number, y: number): void; zoom?(b
 /** How things stand, asked for each time the menu opens. */
 export type Now = { hours: number; title: string; more: string; vitals: [string, number][]; /** Closing the game now loses nothing. */ safe: boolean; horde: boolean; /** About the graphics, or ''. */ note: string };
 
-export function createMenu(cover: HTMLElement, on: { play(): void; /** You are stuck in something. */ loose(): void; fresh(): void; quit(): void; /** Hands on the way into this room. What came of it, for the button. */ invite?(): Promise<string>; /** Out of the room. */ alone?(): void }, testing = false, room: { far: boolean } | null = null) {
+export function createMenu(cover: HTMLElement, on: { play(): void; /** You are stuck in something. */ loose(): void; /** A place to begin a new game. */ fresh(): void; /** The games there are. */ load(): void; quit(): void; /** Hands on the way into this room. What came of it, for the button. */ invite?(): Promise<string>; /** Out of the room. */ alone?(): void }, testing = false, room: { far: boolean } | null = null) {
   const $ = <T extends HTMLElement = HTMLElement>(q: string) => cover.querySelector<T>(q)!;
   const go = $('#go'), page = $('#page'), title = $('#page h2'), back = $<HTMLButtonElement>('#back'), saved = $('#saved'), help = $('#help'), state = $('#state'), name = $('h1 span'), strip = $('#tabs');
   const fill = new Map<Page, Filler>(), heads = new Map<Page, HTMLButtonElement>(); let last: Page = 'map', first = '';
@@ -24,14 +24,14 @@ export function createMenu(cover: HTMLElement, on: { play(): void; /** You are s
   /** The next tab, or the one before. */
   const turn = (by: number) => { const all = tabs(testing); sure = null; label(); show(all[step(all.indexOf(last), by, all.length)]); heads.get(last)!.focus({ preventScroll: true }); };
   const buttons = new Map<Item, HTMLButtonElement>([['play', $<HTMLButtonElement>('#walk')]]);
-  let started = false, open: Page | null = null, sure: Item | null = null, save: number | null = null, now: Now | null = null, list: Entry[] = [], ready = false, came = false, pad: ((b: Button) => string) | null = null;
+  const called: Record<Page, string> = { ...PAGES }; let started = false, open: Page | null = null, /** The line of the list that opened your games. */ from: Item = 'fresh', sure: Item | null = null, save: number | null = null, now: Now | null = null, list: Entry[] = [], ready = false, came = false, pad: ((b: Button) => string) | null = null;
 
   const label = () => { for (const e of list) { const b = buttons.get(e.id)!; b.textContent = sure === e.id ? e.sure! : e.label; b.classList.toggle('sure', sure === e.id); } };
   const press = (e: Entry) => {
     if (e.sure && sure !== e.id) { sure = e.id; label(); return; }
     sure = null; label();
     if (isPage(e.id)) show(e.id, true);
-    else if (e.id === 'play') on.play(); else if (e.id === 'loose') on.loose(); else if (e.id === 'fresh') on.fresh(); else if (e.id === 'alone') on.alone?.(); else if (e.id === 'invite') { const b = buttons.get('invite')!; void on.invite?.().then((said) => { b.textContent = said; setTimeout(label, 5000); }); } else on.quit();
+    else if (e.id === 'play') on.play(); else if (e.id === 'loose') on.loose(); else if (e.id === 'fresh') on.fresh(); else if (e.id === 'load') on.load(); else if (e.id === 'alone') on.alone?.(); else if (e.id === 'invite') { const b = buttons.get('invite')!; void on.invite?.().then((said) => { b.textContent = said; setTimeout(label, 5000); }); } else on.quit();
   };
   const button = (id: Item) => {
     let b = buttons.get(id);
@@ -60,7 +60,9 @@ export function createMenu(cover: HTMLElement, on: { play(): void; /** You are s
     }
     if (now.note) line('p', now.note, state).className = 'tune';
   };
-  const helps = () => { help.replaceChildren(...(started ? (pad ? PADDED : PAUSED) : !pad && (open === 'who' || open === 'together') ? WHO : (pad ? PADS : HELP)[open ? 'page' : 'list']).flatMap(([k, what]) => { const b = document.createElement('kbd'); b.textContent = pad && /^(.|[LR]B)$/.test(k) ? pad(k as Button) : k; return [b, what]; })); };
+  /** Left and right go along what there is to pick. */
+  const side = () => open === 'who' || open === 'together' || open === 'slots';
+  const helps = () => { help.replaceChildren(...(started ? (pad ? PADDED : PAUSED) : !pad && side() ? WHO : (pad ? PADS : HELP)[open ? 'page' : 'list']).flatMap(([k, what]) => { const b = document.createElement('kbd'); b.textContent = pad && /^(.|[LR]B)$/.test(k) ? pad(k as Button) : k; return [b, what]; })); };
   const show = (to: Page | null, focus = false) => {
     const was = open; open = to; if (to && started) last = to; helps();
     page.hidden = !to; cover.classList.toggle('reading', to !== null);
@@ -73,16 +75,18 @@ export function createMenu(cover: HTMLElement, on: { play(): void; /** You are s
     const tab = started && to ? heads.get(to) : undefined;
     if (tab) page.setAttribute('role', 'tabpanel'); else page.removeAttribute('role');
     page.setAttribute('aria-labelledby', tab?.id ?? title.id);
-    if (!to) { if (focus) (buttons.get(was as Item) ?? button('play')).focus(); return; } // the page to choose who you are has no line of its own
-    title.textContent = PAGES[to]; page.scrollTop = 0;
+    if (!to) { if (focus) (buttons.get(was === 'slots' ? from : was as Item) ?? button('play')).focus(); return; } // the page to choose who you are has no line of its own
+    title.textContent = called[to]; page.scrollTop = 0;
     if (started) {
       if (strip.scrollWidth > strip.clientWidth) tab?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       fill.get(to)?.show();
     } else if (focus) (page.querySelector<HTMLElement>(`#${to} [data-first]`) ?? back).focus({ preventScroll: true });
   };
-  back.addEventListener('click', () => show(null, true));
+  /** One page back: from who you are to your games, if that is where you came from. */
+  const up = () => show(open === 'who' && games ? 'slots' : null, true); let games = false;
+  back.addEventListener('click', up);
   // the settings take the keys first while they are asking for one
-  const leave = () => { if (started && !sure) return false; if (open && !started) show(null, true); else if (sure) { sure = null; label(); } else return false; return true; };
+  const leave = () => { if (started && !sure) return false; if (open && !started) up(); else if (sure) { sure = null; label(); } else return false; return true; };
   const move = (by: number) => { const all = [...go.querySelectorAll('button')]; all[step(all.indexOf(document.activeElement as HTMLButtonElement), by, all.length)].focus({ preventScroll: true }); };
   /** Another setting, or a little more or less of it. */
   const change = (e: Element | null, by: number) => {
@@ -109,8 +113,8 @@ export function createMenu(cover: HTMLElement, on: { play(): void; /** You are s
       e.preventDefault(); if ((way === 'Left' || way === 'Right') && change(to, way === 'Right' ? 1 : -1)) return;
       go2(way); return;
     }
-    if ((open === 'who' || open === 'together') && /^Arrow(Left|Right)$/.test(e.code)) { e.preventDefault(); const all = [...page.querySelectorAll<HTMLElement>(`#${open} button`)]; all[step(all.indexOf(document.activeElement as HTMLElement), e.code === 'ArrowRight' ? 1 : -1, all.length)].focus({ preventScroll: true }); return; }
-    if ((open === 'who' || open === 'together') && /^Arrow(Up|Down)$/.test(e.code)) { e.preventDefault(); go2(e.code.slice(5) as Button); return; } // from how hard to who you play, and back
+    if (side() && /^Arrow(Left|Right)$/.test(e.code)) { e.preventDefault(); const all = [...page.querySelectorAll<HTMLElement>(`#${open} button:enabled`)]; all[step(all.indexOf(document.activeElement as HTMLElement), e.code === 'ArrowRight' ? 1 : -1, all.length)].focus({ preventScroll: true }); return; }
+    if (side() && /^Arrow(Up|Down)$/.test(e.code)) { e.preventDefault(); go2(e.code.slice(5) as Button); return; } // from how hard to who you play, and back
     const by = e.code === 'ArrowDown' ? 1 : e.code === 'ArrowUp' ? -1 : 0, at = document.activeElement;
     if (!by || (at !== document.body && !go.contains(at))) return; // a slider or a list keeps its arrows
     e.preventDefault(); move(by);
@@ -121,6 +125,12 @@ export function createMenu(cover: HTMLElement, on: { play(): void; /** You are s
     early(hours: number | null) { ready = true; save = hours; draw(); const b = button('play'); b.disabled = false; if (!open) b.focus({ preventScroll: true }); },
     /** You have picked, and it starts by itself as soon as it can. */
     hold() { show(null); const b = button('play'); b.disabled = true; b.textContent = 'Starting soon'; },
+    /** You have picked, and the page loads again for it: it says so at once, and there is nothing left to press twice. */
+    away(text: string) { show(null); const b = button('play'); go.replaceChildren(b); b.disabled = true; b.textContent = text; saved.textContent = ''; ready = false; },
+    /** Your games, to begin one or to go on with one. */
+    games(fresh: boolean) { from = fresh ? 'fresh' : 'load'; called.slots = fresh ? 'New game' : 'Load game'; games = true; show('slots', true); },
+    /** The game you would go on with is another one now, or there is none (null). */
+    left(hours: number | null) { save = hours; draw(); },
     /** The world is loaded. `hours`: when the save is from, or null. `arrived`: you have just come in from another place. */
     ready(hours: number | null, arrived = false) { ready = true; came = arrived; save = hours; draw(); const b = button('play'); b.disabled = false; if (!open) b.focus({ preventScroll: true }); },
     saved(hours: number) { save = hours; },

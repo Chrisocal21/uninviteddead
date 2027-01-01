@@ -9,10 +9,10 @@ describe('the home menu', () => {
     expect(entries({ started: false, saved: false, room: { far: false } }).map((e) => e.id)).not.toContain('invite'); expect(entries({ started: true, saved: true }).map((e) => e.id)).toEqual(['play', 'loose', 'quit']);
   });
   it('starts a new game when there is no save, with nothing to erase', () => { expect(labels({ started: false, saved: false })).toEqual(['New game', 'Multiplayer', 'Settings', 'Controls', 'Credits']); });
-  it('continues a save, and asks before it erases one', () => {
+  it('continues a save, and a new game or another one never erases it', () => {
     const list = entries({ started: false, saved: true });
-    expect(list.map((e) => e.id)).toEqual(['play', 'fresh', 'together', 'settings', 'keys', 'credits']);
-    expect(list.filter((e) => e.sure).map((e) => e.id)).toEqual(['fresh']);
+    expect(list.map((e) => e.id)).toEqual(['play', 'fresh', 'load', 'together', 'settings', 'keys', 'credits']);
+    expect(list.filter((e) => e.sure).map((e) => e.id)).toEqual([]);
   });
   it('says when your save is from', () => { expect(saveLine({ started: false, hours: 24 + 18.7, now: 0 })).toBe('Your save: Day 02, 18:42'); expect(saveLine({ started: false, hours: null, now: 0 })).toBe(''); });
 });

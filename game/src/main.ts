@@ -59,7 +59,7 @@ import { createCarSounds } from './car/sounds';
 import { LOUD, Wiring } from './car/wires';
 import { createWiresModel } from './car/wiresModel';
 import { createWiresView } from './car/wiresView';
-import { ROOF, erase, keep, newCars, type Laid, type Save, type Stood } from './save/save';
+import { ROOF, keep, newCars, type Laid, type Save, type Stood } from './save/save';
 import { Keeper, mayKeep } from './save/keeper';
 import { cross } from './save/cross';
 import { ROOM, WISH, toRoom } from './net/address';
@@ -70,7 +70,9 @@ import { Together } from './net/together';
 import type { Took } from './net/msg';
 import { found as rowFor, fuelled, nameOf as namesOf, piecesOf, restOf, simmered, tended as bedAs, type Found } from './world/placed';
 import { Same, Shared, equal, type Row, type WayNow } from './world/shared';
-import { HERE, SAVED, STORE } from './world/here';
+import { DISK, HERE, INTENT, ONCE, SAVED, SHELF, STORE } from './world/here';
+import { clear as clearSlot, lastSlot, named as inSlot, slotAt, slotsOf, touch, want as wantNext, type Intent } from './save/slots';
+import { createSlotsPage } from './menu/slotsPage';
 import { DRIVE as DRIVES, GATES, LEAVES, TOLD, TOWNS, WALK as WALKS, gateBy, placeOf, type Gate, type PlaceId } from './world/places';
 import { FLASH, Flash } from './gun/flash';
 import { BEAM, GLARE, Torch, wideFor } from './player/torch';
@@ -225,7 +227,7 @@ import { loadThings, single } from './hud/things';
 import { createThumbs, takePictures } from './hud/thumbs';
 import { loadLight, phoneProp, propOf } from './gun/props';
 import { anchorOf } from './player/anchors';
-import { Album } from './phone/album';
+import { Album, NAME as PHOTOS_KEPT } from './phone/album';
 import { News, come, older, poiId, poisOf } from './phone/found';
 import { darkOver, drawMap, type Mark as PhoneMark } from './phone/map';
 import { phoneModel } from './phone/model';
@@ -299,8 +301,21 @@ let joinIn = () => {};
 const awaited: { stands: boolean; go: (() => void) | null } = { stands: false, go: null }, begins = (go: () => void) => { if (awaited.stands) return go(); awaited.go = go; full.again(); menu.hold(); };
 /** The game itself leaves the page: nobody is asked then. */
 let parting = false; const part = (to?: string) => { parting = true; if (to === undefined) location.reload(); else location.assign(to); };
-const again = () => part(location.pathname + (ask.has('test') ? '?test' : '')), menu = createMenu(cover, { play: () => (menu.started || menu.kept ? begins(() => enter()) : ROOM ? joinIn() : menu.choose()), loose: () => loosen(), fresh: () => { if (ROOM) return part(); try { erase(localStorage); } catch { /* nothing was kept */ } again(); }, quit: again, alone: () => part(location.pathname + toRoom(location.search, null)),
+/** The page loads again for another game. What you pressed answers at once: the page is drawn with it before it goes. */
+const reopen = (i: Intent, says: string) => { menu.away(says); if (ONCE) wantNext(ONCE, i); let gone = false; const off = () => { if (!gone) { gone = true; again(); } }; requestAnimationFrame(() => setTimeout(off, 0)); setTimeout(off, 400); };
+/** The place a new game goes into, once you have picked one. */
+let spot_: number | null = null, /** The last small picture of where you were, and when the next is due (ms). */ shot_: string | null = null, snapAt = 0, /** The world that stands here is from a game that has been deleted. */ stale = false;
+/** Another game than the one that stands here, and straight into it. */
+const goTo = (slot: number) => (slot === SHELF?.slot && SAVED && !stale ? begins(() => enter()) : reopen({ slot, fresh: null, go: true }, 'Loading your game'));
+/** To the page with your games, or to who you are where nothing is kept. */
+const games = (fresh: boolean) => { if (!DISK) return menu.choose(); slotsPage.show(fresh); menu.games(fresh); };
+const again = () => part(location.pathname + (ask.has('test') ? '?test' : '')), menu = createMenu(cover, { play: () => { if (menu.started) return begins(() => enter()); if (ROOM) return joinIn(); if (!menu.kept) return games(true); const last = stale && DISK ? lastSlot(DISK) : SHELF?.slot ?? null; if (last === null) return begins(() => enter()); goTo(last); }, loose: () => loosen(), fresh: () => games(true), load: () => games(false), quit: again, alone: () => part(location.pathname + toRoom(location.search, null)),
   invite: async () => { const to = `${location.origin}${location.pathname}?room=${ROOM!.code}`; try { await navigator.clipboard.writeText(to); return 'Copied. Send it to your friend'; } catch { return to; } } }, TESTING, ROOM && { far: ROOM.by === 'relay' });
+/** What is in each place. Deleting the one this page has loaded leaves its world behind the menu, and nobody can go into it any more. */
+const slotsPage = createSlotsPage($('slots'), {
+  all: () => (DISK ? slotsOf(DISK) : []), pick: (n, fresh) => { if (!fresh) return goTo(n); spot_ = n; menu.choose(); },
+  drop: (n) => { if (!DISK) return; clearSlot(DISK, n); void new Album(inSlot(PHOTOS_KEPT, n)).open(true).then((a) => a.shut()); if (n === SHELF?.slot && SAVED) stale = true; const last = lastSlot(DISK); menu.left(last === null ? null : slotAt(DISK, last).save!.hours); },
+});
 /** The way into a room, on the home menu. The code you typed last stays in this browser. */
 const CODE_KEPT = 'uninvited-dead:room'; createTogetherPage($('together'), (() => { try { return localStorage.getItem(CODE_KEPT) ?? ''; } catch { return ''; } })(), (code, w) => { try { localStorage.setItem(CODE_KEPT, code); } catch { /* then you type it again next time */ } part(location.pathname + toRoom(location.search, code, w)); });
 
@@ -313,7 +328,7 @@ async function main() {
   const together = ROOM && new Together(ROOM, WISH), settled = together?.settle();
   const bar = createLoadingBar($('bar'), say, tier);
   bar.at('start');
-  if (CAME && !CAME.stay) cover.querySelector('.tag')!.textContent = `On the road to ${TOWNS[HERE].name}`;
+  if (CAME && !CAME.stay) cover.querySelector('.tag')!.textContent = `On the road to ${TOWNS[HERE].name}`; else if (INTENT?.go) cover.querySelector('.tag')!.textContent = INTENT.fresh ? 'Your new game begins as soon as it is loaded' : 'Loading your game';
   const weather = weatherMap(), worn = wornMaterial(tier, weather), tires = loadTires();
   for (const w of [weather, worn, tires]) w.catch(() => {}); // reported where it is awaited
   const yards = newYards(HERE), beds = yards.flatMap((y) => y.beds);
@@ -1732,6 +1747,8 @@ async function main() {
     return list.length ? oneOf({ key: `water ${list.map((c) => c.say[0]).join('')}`, list }) : null;
   };
   /** What to say about the last save, on the menu. */
+  /** Written down, and it is the game you played last. */
+  const keepIt = (s: Save): boolean => { if (!store || !keep(store, s)) return false; if (DISK && SHELF) touch(DISK, SHELF.slot, Date.now(), shot_); return true; };
   const lastSave = (hours: number) => { lastKept = hours; keeper.kept(); if (!together) menu.saved(hours); };
   /** It keeps itself every few minutes and when the page goes away, so you go on where you stood. */
   const keeper = new Keeper(), safe = () => !!store && mayKeep({ started: menu.started, room: !!together, horde: raid.on, down: down > 0, asleep: asleep > 0, flying: !!fly, leaving });
@@ -1743,7 +1760,7 @@ async function main() {
     if (raid.on) { say2('You cannot save while the horde is here'); return false; }
     home = { x: player.x, z: player.z, yaw: player.yaw, y: player.y }; if (together) return false; // a world for two is not kept, but you wake up here
     const s = all_(home);
-    if (!store || !keep(store, s)) { say2('Not saved: this browser will not keep anything for this page'); return false; }
+    if (!keepIt(s)) { say2('Not saved: this browser will not keep anything for this page'); return false; }
     lastSave(s.hours); return true;
   };
   /** Everything as it is now. */
@@ -1759,7 +1776,7 @@ async function main() {
     if (carry) s.laid = [...s.laid, { ...carry, x, y, z, yaw }];
     if (!home) s.unslept = true;
     s.at = { x, z, yaw, y, car: ride ? trucks.indexOf(ride.t) : null, mate: friend.aboard, stay: ride?.engine ? 'running' : 'still' };
-    if (store && keep(store, s)) lastSave(s.hours); else say2('Not saved: this browser will not keep anything for this page');
+    if (keepIt(s)) lastSave(s.hours); else say2('Not saved: this browser will not keep anything for this page');
   };
   /** Off down the road to the next place. It is another page: everything is kept, and the page loads again there. */
   let leaving = false, barred = false, told2 = CAME !== undefined;
@@ -1768,10 +1785,10 @@ async function main() {
     const by = ride && ride.engine ? { car: trucks.indexOf(ride.t), mate: friend.aboard } : null;
     if (friend.mind.met && !friend.trek) memory.add({ k: 'trip', d: day(), h: Math.round(land.clock.hour * 10) / 10, at: TOWNS[HERE].name, to: TOWNS[g.to].name, t: by ? DRIVES : WALKS, ...(by ? { truck: true as const } : {}) });
     if (carry) setDown(); land.clock.hours += by ? DRIVES : WALKS; land.setHour(land.clock.hour); growing();
-    if (!store || !keep(store, cross(all_({ x: player.x, z: player.z, yaw: player.yaw }), g, home, by))) { leaving = false; return say2('This browser will not keep anything for this page, so you cannot leave'); }
+    if (!keepIt(cross(all_({ x: player.x, z: player.z, yaw: player.yaw }), g, home, by))) { leaving = false; return say2('This browser will not keep anything for this page, so you cannot leave'); }
     scenicRoad(HERE, g.to, false);
     // Changing only the hash would keep this town's document. Reload after setting the trip direction.
-    setTimeout(() => { history.replaceState(history.state, '', tripHash(HERE)); part(); }, 380);
+    setTimeout(() => { if (ONCE && SHELF) wantNext(ONCE, { slot: SHELF.slot, fresh: null, go: false }); history.replaceState(history.state, '', tripHash(HERE)); part(); }, 380);
   };
   /** The road you are at the end of, while it asks whether you want to go on; and the one you said no to. */
   let asking_: Gate | null = null, stayed: Gate | null = null; const edge = $('edge');
@@ -2272,7 +2289,11 @@ async function main() {
     friend.mind.met = true; friend.mind.order = 'follow'; friend.walker.place(at.x, at.z, player.yaw);
     enter();
   };
-  createWhoPage($('who'), (w, how) => begins(() => playAs(w, how)));
+  createWhoPage($('who'), (w, how) => {
+    if (SAVED && DISK) return reopen({ slot: spot_ ?? 1, fresh: { who: w, level: how }, go: true }, 'Starting your new game'); // somebody else's world stands here
+    begins(() => { if (spot_ !== null && DISK && SHELF) { clearSlot(DISK, spot_); SHELF.use(spot_); notes.length = 0; void album.to(inSlot(PHOTOS_KEPT, spot_)); } playAs(w, how); });
+  });
+  if (INTENT?.go) { const { fresh } = INTENT; awaited.go = fresh ? () => playAs(fresh.who, fresh.level) : () => enter(); }
   const befriend = (dt: number) => {
     const foes: Seen[] = [], w = friend.walker, r = ride;
     for (const one of horde.all) { if (!one.here || one.mind.state === 'dead') { if (seenBy.delete(one) && one.here) { inside_.fight.fell(); const k = one.walker; if (Math.hypot(k.x - w.x, k.z - w.z) < 2.4) moment('blood'); else if (!r && Math.hypot(k.x - player.x, k.z - player.z) < 2.2) moment('bloodYou'); } continue; } let s = seenBy.get(one); if (!s) seenBy.set(one, (s = { x: 0, z: 0, hunts: false, one })); s.x = one.walker.x; s.z = one.walker.z; s.hunts = one.mind.state !== 'wander'; foes.push(s); }
@@ -2496,7 +2517,8 @@ async function main() {
   // your phone. The world goes on while you look at it
   const charger = () => (ride !== null && ride.engine) || (!!power.g && power.g.on && !power.g.held && Math.hypot(power.g.x - player.x, power.g.z - player.z) < BESIDE && Math.abs(power.g.y - player.y) < 2), DEAD = 'Your phone is dead. A truck with its engine on charges it, or a running generator';
   let snapping = false, toldCharge = false;
-  const album = together ? new Album() : await new Album().open(), notes = loadNotes(store);
+  if (INTENT?.fresh && DISK) clearSlot(DISK, INTENT.slot); // what an older game left on the phone is not yours
+  const album = together ? new Album() : await new Album(inSlot(PHOTOS_KEPT, SHELF?.slot ?? 1)).open(!!INTENT?.fresh), notes = loadNotes(store);
   const finding = (dt: number) => {
     if (fly || down || asleep) return; if ((finds_ -= dt) <= 0) { finds_ = 0.5; const fresh = come(pois, found_, player); for (const p of fresh) found_.add(p.id); news.add(fresh.map((p) => p.name)); const mine = seen_[HERE]; if (mine && seeAt(mine, player.x, player.z)) uncovered++; }
     const say = news.update(dt, !hint.textContent && !using.now); if (say) say2(say);
@@ -2532,6 +2554,8 @@ async function main() {
     if (a === 'fire' || a === 'search') { if (album.full) return phone.took(false, 'The phone is full. Delete a photo first'); snapping = true; }
     else if (a === 'aim' || a === 'pack' || (a === 'crouch' && !code)) { phone.back(); presses.spend(sticks.down); } else if (a === 'swap') phone.nearer(code === 'WheelDown' ? -1 : 1); else if (!code && (a === 'melee' || a === 'heal')) phone.nearer(a === 'melee' ? 1 : -1);
   };
+  /** A small picture of where you are, for the page with your games: soon after you begin, when you stop, and now and then. */
+  const portrait = () => { snapAt = performance.now() + 120000; try { const c = document.createElement('canvas'); c.width = 320; c.height = 180; const g = c.getContext('2d', { willReadFrequently: true })!, k = Math.max(320 / canvas.width, 180 / canvas.height), w = canvas.width * k, h = canvas.height * k; g.drawImage(canvas, (320 - w) / 2, (180 - h) / 2, w, h); shot_ = c.toDataURL('image/jpeg', 0.72); } catch { /* then it keeps the one it had */ } };
   /** The picture that has just been drawn is the photo. */
   const develop = () => {
     snapping = false; if (!phone.lens || album.full) return; moment('photo');
@@ -2667,7 +2691,7 @@ async function main() {
   };
   /** Playing does not need the mouse with a controller in hand. */
   let was = false;
-  const shift = () => { if (playing() === was) return; was = !was; if (was) { opened = null; boxesDrawn.open(null); } presses.spend(sticks.down); steps.spend(); menuHeld = sticks.down.has('Menu'); release(); dash = false; say.textContent = ''; canvas.style.cursor = was ? 'none' : ''; if (playing()) begin(); turnOver(!playing()); menu.playing(playing(), () => { const t = goal(); return { note: tuner.note(), safe: safe(), horde: raid.on, hours: land.clock.hours, title: t?.title ?? '', more: t?.more ?? '', vitals: [['Health', health], ['Energy', needs.energy], ['Food', needs.food], ['Water', needs.water]] }; }); };
+  const shift = () => { if (playing() === was) return; was = !was; snapAt = was ? performance.now() + 4000 : 0; if (was) { opened = null; boxesDrawn.open(null); } presses.spend(sticks.down); steps.spend(); menuHeld = sticks.down.has('Menu'); release(); dash = false; say.textContent = ''; canvas.style.cursor = was ? 'none' : ''; if (playing()) begin(); turnOver(!playing()); menu.playing(playing(), () => { const t = goal(); return { note: tuner.note(), safe: safe(), horde: raid.on, hours: land.clock.hours, title: t?.title ?? '', more: t?.more ?? '', vitals: [['Health', health], ['Energy', needs.energy], ['Food', needs.food], ['Water', needs.water]] }; }); };
   document.addEventListener('pointerlockchange', () => {
     if (locked()) { grabbing = 0; entering = false; return shift(); }
     const esc = !ours && document.hasFocus() && !inHand() && !grabbing; ours = false; padIn = false; if (esc) mouseOut = performance.now();
@@ -2949,7 +2973,7 @@ async function main() {
   animals.ready(true); built.warm(true);  waysDrawn.warm(true, camera); const see = camera.getWorldDirection(new Vector3()), off = (m: number, low: number) => ({ x: camera.position.x + see.x * m, y: camera.position.y + see.y * m - low, z: camera.position.z + see.z * m }); camping.warm(off(3.5, 0.6)); cooking.warm(off(2.6, 0.5)); boxesDrawn.warm(off(3, 0.3)); bagsDrawn.warm(off(2.5, 0.4)); roomsDrawn.fill(camera.position); furniture.warm(off(4.5, 0.6)); camps.warm(off(3, 0.5)); felling.warm(off(3.2, 0.4)); berries.warm(off(3.4, 0.4)); wild.warm(off(3.4, 0.5)); rodView.warm(camera); powerDrawn.warm(off(4, 0.6)); grillsDrawn.warm(off(4.4, 0.8)); garden.warm(off(5, 1));
   const truck_ = truckViews[0]?.view.object, stood = truck_?.position.clone(); if (truck_) { const p = off(7, 1); truck_.position.set(p.x, p.y, p.z); truck_.visible = true; } // or the game stops for a moment when you come up to the first one
   roomLight.fill(camera.position, sunAt());
-  if (!ROOM && !CAME) menu.early(saved?.hours ?? null);
+  if (!ROOM && !CAME && !INTENT?.go) menu.early(saved?.hours ?? null);
   await land.warm(bar.at); await pictures;
   await glimpse([{ show: () => phone.show(), hide: () => { phone.hide(); $('phone').hidden = true; } }, { show: () => built!.peek(true), hide: () => built!.peek(false) }]);
   if (truck_) truck_.position.copy(stood!);
@@ -3023,7 +3047,7 @@ async function main() {
     ambience.update(dt); tryOut?.update(dt, dt);
     if (canvas.width === 0) return;
     if (!filming() || !chart.draw(dt)) land.render();
-    if (snapping) develop();
+    if (snapping) develop(); if (DISK && menu.started && !down && !asleep && performance.now() > snapAt) portrait();
     tuner.frame(dt, playing() && !ride && !fitting && !fly && !down && !asleep && player.speed > 0.8 && !insideAt(player.x, player.z)); pace.frame(dt, t0);
   });
   evening(); lift(1.6);

@@ -6,6 +6,56 @@
 
 ![The sketch of the pack page](pictures/2027-01-01-pack-sketch.png)
 
+## First of all (Chris, Jan 1, a little after 11)
+
+- [ ] **1. Bug: New Game deletes the old game.** Chris pressed New Game and said yes to the question. Nothing happened for a while, so he clicked again and again. Then a loading bar came, his old game was gone, and he was back on the title screen. He had to press New Game a second time to pick his character. It should react at the first click, and one New Game must lead straight into a new game
+- [ ] **2. Save slots, so this can't happen again**
+  - Title screen: Continue (the last one played), New Game, Load Game, Settings
+  - New Game opens a page with the save slots. Pick an empty one, pick your character, and you're in. Five slots to start
+  - Load Game shows the same page. Each slot has a picture, the character, the day, the place, and when it was last played
+  - A new game never touches another slot. A save is only deleted when the player deletes that slot, with one question first
+  - Save and Quit goes back to the title screen, and the slot is up to date
+  - The game that's there now becomes slot 1. All of it stays in the browser for now, no cloud yet. [SAVES.md](SAVES.md) has the older plan, use what fits
+- [x] **5. Who has the computer:** a rule now, in [RULES.md](RULES.md). Nothing that opens the game runs without his GO
+
+Then, in any order:
+
+- [ ] **3. Loading screen:** a real percentage that follows what's really loading, with a short line saying what it's doing. It never sits still without a reason and never runs backward
+- [ ] **4. Our own names for every real place.** The towns keep their shape and their look, but nothing a player sees carries a real name
+
+| Real | Ours |
+|---|---|
+| The region, Skagit Valley | Stillwater Valley |
+| Skagit River | Stillwater River |
+| Concrete | Silo Falls |
+| Rockport | Barlow's Crossing |
+| Mount Vernon | Mount Verity |
+| Sedro-Woolley | Cedar-Woolsey |
+| Burlington | Burlingame Flats |
+| Marblemount | Granite Mount |
+| Lyman | Lyle |
+| Hamilton | Hampton |
+| Birdsview | Hawksview |
+| Newhalem | New Salem |
+| Baker Lake | Barlow Lake |
+| Baker River | Barlow River |
+| Mount Baker | Mount Barlow |
+| The high school | Silo Falls High School |
+
+  - **Everywhere a player can see it:** the map, road signs, town signs, shop and building signs, the high school, the evacuation signs, the phone, papers and notes, what people say, tasks, achievements, menus, the title and loading screens, the roadmap page
+  - **Other real names** (streets, creeks, businesses, churches, schools) get a name in the same style and go on one list for Chris. New names should sound like they could really be in Washington: plain and believable, no jokes
+  - **The state stays Washington,** with its real name. License plates, state road signs and papers may say it. Only towns, rivers, lakes, mountains, streets, schools and businesses get our own names. Big real places far away, like Seattle or Canada, may keep theirs when somebody only mentions them
+  - **All names in one file,** so changing one later takes a minute. File names and names inside the code can stay. The credits for the map data stay as their license asks. Old saves must still open
+  - Plans in the docs may keep the real names where they're needed to look something up, but the README and anything written for players uses ours
+
+## Waiting for one GO from Chris
+
+Everything that needs the game open, collected, so he is asked once ([RULES.md](RULES.md), "Who has the computer"):
+
+- **Written and tested in code, not looked at yet:** numbers 1 and 2 above, and every quick fix below. They are ticked once they have been seen in the game
+- The title screen: New Game into an empty slot and straight in, Load Game, deleting a slot, Save and Quit, the picture of a slot
+- One look at the quick fixes: the stencils on the street, the map, the clock with the skull, the small text, the wind, picking up a branch and a deer
+
 ## Quick fixes
 
 - [ ] **Map:** it opens with you in the middle and an arrow for where you face. Drag it, one key goes back. It keeps the zoom
