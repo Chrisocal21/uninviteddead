@@ -2,6 +2,12 @@
 
 Newest first. Reload the page to see more. Nothing here is live yet.
 
+## The fire hall, before on the left and after on the right: tan metal walls, a red roof and three big doors, like the real one
+
+Jan 1, 2027, 1:04 AM
+
+![The fire hall, before on the left and after on the right: tan metal walls, a red roof and three big doors, like the real one](2027-01-01-09-04-17-the-fire-hall-before-on-the-left-and-aft.jpg)
+
 ## The cement silos: before on the left, after on the right
 
 Dec 31, 2026, 11:53 PM
