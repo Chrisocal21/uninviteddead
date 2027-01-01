@@ -6,7 +6,10 @@ import { toSegment } from '../src/land/valley/generate/places';
 import { sdPolygon } from '../src/land/valley/geom';
 import { loadReal, unpack } from '../src/land/valley/real';
 import { Walker, type Ground } from '../src/player/walker';
-import { CONCRETE, OPEN, PLOTS } from '../src/world/concrete';
+import { parkedPose } from '../src/world/clutter';
+import { CLUTTER, CONCRETE, OPEN, PLOTS } from '../src/world/concrete';
+import { AREA as ROCKPORT } from '../src/world/rockport';
+import { LEANS, spotName } from '../src/world/steep';
 import { OPEN_AT } from '../src/world/open';
 import { ears } from '../src/world/fronts';
 import { along, grown } from '../src/world/plots';
@@ -26,6 +29,11 @@ describe('the town', () => {
   });
   it('covers every outline with a roof', () => {
     for (const q of PLOTS) expect(ears(q.p).reduce((s, t) => s + size(t.map((i) => q.p[i])), 0)).toBeCloseTo(size(q.p), 0);
+  });
+  it('has no car on a bank of earth: what this lists belongs in `steep.ts`', async () => {
+    const { real, size: far } = ROCKPORT.layout, there = (await loadReal(real!.base, real!.river, far, real!.inner)).g;
+    const steep = ([[CLUTTER.items, land], [ROCKPORT.clutter.items, (x: number, z: number) => sampleHeight(there, x, z)]] as const).flatMap(([items, at]) => items.filter((i) => i.look && i.level === undefined).filter((i) => { const { roll, pitch } = parkedPose(i, at); return Math.abs(roll) > LEANS.across || Math.abs(pitch) > LEANS.along; }).map(spotName));
+    expect(steep).toEqual([]);
   });
   it('moves an outline out by the distance asked', () => {
     expect(size(grown([{ x: 0, z: 0 }, { x: 0, z: 4 }, { x: 6, z: 4 }, { x: 6, z: 0 }], 1)!)).toBeCloseTo(48);

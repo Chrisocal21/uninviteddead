@@ -1,4 +1,5 @@
 /** What people left in the streets: cars, bins, fences, mailboxes, poles. Where each thing stands, and what of it you bump into. Pure rules, no drawing (`junk.ts` draws it). */
+import { STEEP, spotName } from './steep';
 import { mulberry32 } from '../land/util/rng';
 import { BEGAN } from './places';
 import { sdPolygon } from '../land/valley/geom';
@@ -92,6 +93,7 @@ export function clutterOf(plots: Plot[], roads: Road[], decks: Pt[][], keep: { x
         const wide = r.half >= laneWidth(r) + PARKING;
         const offset = wide ? r.half - PARKING / 2 : r.half + (highway ? 1.65 : 3.05);
         const at = { x: p.x - uz * offset * k, z: p.z + ux * offset * k };
+        if (STEEP.has(spotName(at))) continue; // the other side of the road, or nothing at all
         const yaw = yawAlong(ux * k, uz * k) + turn * 0.15 + back;
         const it = make(kind, at, yaw, paint);
         const spots = edge(it.points);
