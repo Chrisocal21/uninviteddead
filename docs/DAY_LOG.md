@@ -6,11 +6,11 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 31, 2026, 11:10 PM
+**Last update:** Dec 31, 2026, 11:55 PM
 
 - **Step:** The real places
-- **Doing:** The five cement silos by the highway
-- **Next:** The look of the real fire hall, then the ten things from Chris's own round ([FOUND.md](FOUND.md), 19 to 28)
+- **Doing:** The look of the real fire hall: tan metal walls, a red roof, three big doors, and the four mistakes in and on it
+- **Next:** The ten things from Chris's own round ([FOUND.md](FOUND.md), 19 to 28), the cause of each first
 - **The live game:** 628049c since 2:32 PM, nothing new
 - **Stuck or broken:** nothing
 - **Waiting on Chris:** Pointing at one of the dead by ear. The sound copy stays open for it
@@ -18,6 +18,10 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 ## Newest pictures
 
 All of them, with captions: [docs/pictures](pictures/README.md).
+
+![The cement silos, before on the left and after on the right, from the highway and from the side of the town: round cells, soft runs of rain, words that flake, a rain pipe, a ladder in a cage, steel doors and a ramp](pictures/2026-12-31/2352-silos-before-after.jpg)
+
+*11:52 PM, step The real places: The cement silos, before on the left and after on the right, from the highway and from the side of the town: round cells, soft runs of rain, words that flake, a rain pipe, a ladder in a cage, steel doors and a ramp*
 
 ![The church on the hill, before and after: two gray boxes before, now the white church with its tower, the pointed window and the long stair up the hill](pictures/2026-12-31/2303-hill-church-before-after.jpg)
 
@@ -54,6 +58,7 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 
 **Dec 31, 2026**
 
+- **11:55 PM** **The cement silos are finished from outside**, on the land of the bigger map (both on `wip/real-1`). The cells look round, the rain has left many faint runs instead of five hard ones, and the words come off in flakes. New: a loading ramp you can walk up, two steel doors, a ladder in a cage, rain pipes, and gravel with broken concrete round the foot. All 1,938 tests pass. Looked at in the new and the old way of drawing and on low graphics, no errors. It costs 3 fps from the highway (80 before, 77 now). Not in yet: the doors stay shut, and the ladder cannot be climbed
 - **11:10 PM** **The church on the hill is finished from outside** (on `wip/real-1`). You walk up both stairs to the door, there and at the old log church, and the rail on the log church's landing holds you now. Looked at in the new and the old way of drawing and on low graphics. It costs 4 fps when you look straight at it from the street (76 before, 72 now) and nothing elsewhere. Ringing the bell, its sound and the horde after it are a step of their own
 - **10:30 PM** **The slow street is faster: about 34 fps before, about 43 now.** The daylight inside the houses was worked out in the middle of the game. Now a helper does it beside the game, on another processor core. Main Street is as fast as before, with shorter stutters. The first try, the same work in small bites, made Main Street slower and was not kept. Two rounds were thrown away because the computer was in use. What is left there is about 110 more things to draw than on Main Street
 - **9:50 PM** The plan for the inventory is written down ([WHATS_NEXT.md](WHATS_NEXT.md)). Not built

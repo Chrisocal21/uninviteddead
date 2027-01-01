@@ -8,6 +8,13 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Dec 31, 2026
 
+### The cement silos, before and after
+
+![The cement silos, before on the left and after on the right, from the highway and from the side of the town: round cells, soft runs of rain, words that flake, a rain pipe, a ladder in a cage, steel doors and a ramp](2026-12-31/2352-silos-before-after.jpg)
+
+The cement silos, before on the left and after on the right, from the highway and from the side of the town: round cells, soft runs of rain, words that flake, a rain pipe, a ladder in a cage, steel doors and a ramp  
+*11:52 PM, step The real places, Show off. File: `docs/pictures/2026-12-31/2352-silos-before-after.jpg`*
+
 ### The church on the hill, before and after
 
 ![The church on the hill, before and after: two gray boxes before, now the white church with its tower, the pointed window and the long stair up the hill](2026-12-31/2303-hill-church-before-after.jpg)
