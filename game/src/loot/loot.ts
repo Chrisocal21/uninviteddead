@@ -1,4 +1,5 @@
 /** What the dead have on them: cloth, one useful thing that fits who they were, and now and then more. Pure rules, no page. */
+import { SODA } from '../camp/numbers';
 import { CROP_IDS, type CropId } from '../farm/garden';
 import { pileOf, type Goods } from './shops';
 import { GUN_IDS, MELEE_IDS, YOURS, type GunId, type MeleeId } from '../gun/rules';
@@ -9,7 +10,7 @@ import { WHOLE, type Kept } from './whole';
 /** `gun`: a long gun. It takes up a place, and it is found where somebody kept one, never by chance among the rest (`GUNS_IN`). */
 /** `mod`: goes on one of your weapons (`gun/parts.ts`). It goes in the side pockets, so it takes up no place. */
 export type Kind = 'build' | 'makings' | 'gear' | 'crop' | 'meat' | 'seeds' | 'ammo' | 'food' | 'water' | 'medic' | 'clothes' | 'melee' | 'handgun' | 'gun' | 'tool' | 'part' | 'mod';
-type Item = { name: string; kind: Kind; /** Energy it gives back at once. Soon after another one only half. */ lifts?: number; /** And then you tire faster for so many game hours. */ drains?: number; /** Goes bad after this many game hours (`spoil.ts`). Without it, it never does. */ keeps?: number; /** Eating it makes you sick for this many game hours. */ ills?: number; /** What one weighs (lb), if not what its kind does. */ lb?: number; /** How many turn up at once. */ few?: [number, number]; /** How much health it gives back. */ heals?: number; /** How much food and water it gives back, out of 100. */ feeds?: number; wets?: number };
+type Item = { name: string; kind: Kind; /** Energy it gives back at once. Soon after another one only half. */ lifts?: number; /** And then you tire faster for so many game hours. */ drains?: number; /** After so many game hours it takes this much energy. */ crash?: { readonly after: number; readonly costs: number }; /** Goes bad after this many game hours (`spoil.ts`). Without it, it never does. */ keeps?: number; /** Eating it makes you sick for this many game hours. */ ills?: number; /** What one weighs (lb), if not what its kind does. */ lb?: number; /** How many turn up at once. */ few?: [number, number]; /** How much health it gives back. */ heals?: number; /** How much food and water it gives back, out of 100. */ feeds?: number; wets?: number };
 export const ITEMS = {
   riflerounds: { name: 'Rifle rounds', kind: 'ammo', few: [2, 5] }, rifle: { name: 'Hunting rifle', kind: 'gun', lb: 7.5 },
   rounds: { name: 'Pistol rounds', kind: 'ammo', few: [3, 8] }, shells: { name: 'Shotgun shells', kind: 'ammo', few: [2, 4] },
@@ -33,7 +34,7 @@ export const ITEMS = {
   plank: { name: 'Planks', kind: 'build', lb: 4 }, nails: { name: 'Nails', kind: 'build', lb: 0.02, few: [6, 14] },
   scrap: { name: 'Scrap metal', kind: 'build', lb: 2, few: [1, 3] }, cloth: { name: 'Cloth', kind: 'build', lb: 0.4, few: [1, 3] }, parts: { name: 'Spare parts', kind: 'build', lb: 0.6, few: [1, 2] }, stones: { name: 'Stones', kind: 'makings', lb: 3 },
   cornSeed: { name: 'Corn seeds', kind: 'seeds' }, carrotSeed: { name: 'Carrot seeds', kind: 'seeds' }, potatoSeed: { name: 'Seed potatoes', kind: 'seeds' }, tomatoSeed: { name: 'Tomato seeds', kind: 'seeds' }, onionSeed: { name: 'Onion seeds', kind: 'seeds' }, lettuceSeed: { name: 'Lettuce seeds', kind: 'seeds' }, strawberrySeed: { name: 'Strawberry seeds', kind: 'seeds' },
-  water: { name: 'Bottle of water', kind: 'water', wets: 50 }, soda: { name: 'Warm soda', kind: 'water', wets: 30, feeds: 6, lifts: 25 }, energyDrink: { name: 'Energy drink', kind: 'water', wets: 12, lifts: 50, drains: 3 }, beer: { name: 'Can of beer', kind: 'water', wets: 20, feeds: 5 },
+  water: { name: 'Bottle of water', kind: 'water', wets: 50 }, soda: { name: 'Warm soda', kind: 'water', ...SODA }, energyDrink: { name: 'Energy drink', kind: 'water', wets: 12, lifts: 50, drains: 3 }, beer: { name: 'Can of beer', kind: 'water', wets: 20, feeds: 5 },
   bandage: { name: 'Bandage', kind: 'medic', heals: 35 }, pills: { name: 'Painkillers', kind: 'medic', heals: 20 }, kit: { name: 'First aid kit', kind: 'medic', heals: 80 },
   shirt: { name: 'Work shirt', kind: 'clothes' }, jeans: { name: 'Jeans', kind: 'clothes' }, boots: { name: 'Boots', kind: 'clothes' }, jacket: { name: 'Rain jacket', kind: 'clothes' }, cap: { name: 'Ball cap', kind: 'clothes' }, gloves: { name: 'Work gloves', kind: 'clothes' },
   knife: { name: 'Kitchen knife', kind: 'melee' }, hammer: { name: 'Hammer', kind: 'melee' }, hunting: { name: 'Hunting knife', kind: 'melee' }, stone: { name: 'Stone knife', kind: 'melee' }, hatchet: { name: 'Hatchet', kind: 'melee' }, bat: { name: 'Baseball bat', kind: 'melee' }, wrench: { name: 'Pipe wrench', kind: 'melee' },

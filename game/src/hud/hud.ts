@@ -23,7 +23,7 @@ const PAGE = `
 <div class="when"><b></b><span></span></div>
 <div class="until" role="timer" aria-label="Until the horde comes">${ICONS.skull}<b></b></div>
 <div class="vitals"><div class="tips" hidden><p><b></b><span></span></p><ul aria-label="Controls"></ul></div>
-  <p class="bar health" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="100">${ICONS.health}<i><b></b></i></p><p class="bar energy" role="meter" aria-label="Energy" aria-valuemin="0" aria-valuemax="100">${ICONS.energy}<i><b></b></i></p>
+  <p class="bar health" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="100">${ICONS.health}<i><b></b></i></p><p class="bar energy" role="meter" aria-label="Energy" aria-valuemin="0" aria-valuemax="100">${ICONS.energy}<i><b></b><s></s></i></p>
   <p class="small"><span class="food" aria-label="Food">${ICONS.food}<b></b></span><span class="water" aria-label="Water">${ICONS.water}<b></b></span><span class="good"></span></p>
 </div>
 <div class="slots">${[1, 2, 3, 4, 5].map(() => '<div><kbd></kbd><i></i><b></b></div>').join('')}</div>
@@ -33,7 +33,7 @@ const PAGE = `
 /** Before the map is made, so there is somewhere to draw it. */
 export const hudPage = (root: HTMLElement) => { root.innerHTML = PAGE; };
 
-export type Shown = { yaw: number; x: number; y: number; z: number; health: number; /** A bad wound, that does not get better by itself. */ wound: boolean; energy: number; winded: boolean; food: number; water: number; /** What a good meal or a good night still does for you, in words. */ good: string; day: number; hour: number; /** Hours until the horde comes, 0 while it is here. */ horde: number; /** The last bag you dropped. */ bag: { x: number; y: number; z: number } | null; /** The nearest house of yours, unless you are in it. */ house: { x: number; y: number; z: number } | null; slots: () => Slot[]; keys: string[]; task: () => Task | null; /** The driving controls while they are worth showing, or the companion's menu. */ tips: Tips | null; /** Loaded and carried, or what to say instead. */ rounds: [number, number] | string; /** Your companion, if you have one. */ friend: { x: number; y: number; z: number; hurt: boolean } | null };
+export type Shown = { yaw: number; x: number; y: number; z: number; health: number; /** A bad wound, that does not get better by itself. */ wound: boolean; energy: number; /** How much of its bar is red: energy does not go that high until you rest. */ tired: number; winded: boolean; food: number; water: number; /** What a good meal or a good night still does for you, in words. */ good: string; day: number; hour: number; /** Hours until the horde comes, 0 while it is here. */ horde: number; /** The last bag you dropped. */ bag: { x: number; y: number; z: number } | null; /** The nearest house of yours, unless you are in it. */ house: { x: number; y: number; z: number } | null; slots: () => Slot[]; keys: string[]; task: () => Task | null; /** The driving controls while they are worth showing, or the companion's menu. */ tips: Tips | null; /** Loaded and carried, or what to say instead. */ rounds: [number, number] | string; /** Your companion, if you have one. */ friend: { x: number; y: number; z: number; hurt: boolean } | null };
 /** How often the parts that do not move with you are looked at (s), and under how much a reading is low. */
 const EVERY = 0.1, LOW = 25, REST = 6;
 /** Hours before the horde that the countdown starts to press. */
@@ -43,7 +43,7 @@ export function createHud(root: HTMLElement, map: Minimap, thumbs: Thumbs) {
   const $ = <T extends HTMLElement = HTMLElement>(q: string) => root.querySelector<T>(q)!, all = (q: string) => [...root.querySelectorAll<HTMLElement>(q)];
   const text = (e: HTMLElement, t: string) => { if (e.textContent !== t) e.textContent = t; }, style = (e: HTMLElement | SVGElement, k: 'transform' | 'background', v: string) => { if (e.dataset[k] !== v) { e.dataset[k] = v; e.style[k] = v; } };
   const strip = $('.strip'), you = root.querySelector<SVGElement>('.you')!, slots = all('.slots > div').map((e) => ({ e, key: e.children[0] as HTMLElement, pic: e.children[1] as HTMLElement, n: e.children[2] as HTMLElement }));
-  const bars = (['health', 'energy'] as const).map((k) => ({ k, e: $(`.${k}`), b: $(`.${k} b`) })), good = $('.small .good'), small = (['food', 'water'] as const).map((k) => ({ k, e: $(`.small .${k}`), b: $(`.small .${k} b`) }));
+  const bars = (['health', 'energy'] as const).map((k) => ({ k, e: $(`.${k}`), b: $(`.${k} b`) })), red = $('.energy s'), good = $('.small .good'), small = (['food', 'water'] as const).map((k) => ({ k, e: $(`.small .${k}`), b: $(`.small .${k} b`) }));
   const goal = $('.task'), [goalName, goalMore] = [$('.task b'), $('.task span')], [day, hour] = [$('.when b'), $('.when span')], until = $('.until'), untilLeft = $('.until b'), rounds = $('.rounds'), [loaded, spare] = [$('.rounds b'), $('.rounds span')];
   const mate = $('.map .friend'), sack = $('.map .sack'), abode = $('.map .abode'), tray = $('.slots'), tips = $('.tips'), [tipHead, tipTitle, tipMore, tipList] = [$('.tips p'), $('.tips b'), $('.tips span'), $('.tips ul')]; let wait = 0, tipped = '', held = '', quiet = 0;
   return {
@@ -62,6 +62,7 @@ export function createHud(root: HTMLElement, map: Minimap, thumbs: Thumbs) {
       if ((wait -= dt) > 0) return;
       wait = EVERY;
       for (const { k, e, b } of bars) { const v = Math.max(0, Math.min(100, Math.round(s[k]))); style(b, 'transform', `scaleX(${v / 100})`); if (e.getAttribute('aria-valuenow') !== String(v)) e.setAttribute('aria-valuenow', String(v)); e.classList.toggle('low', k === 'health' ? v < LOW || s.wound : s.winded); }
+      style(red, 'transform', `scaleX(${Math.round(s.tired) / 100})`);
       for (const { k, e, b } of small) { const v = Math.round(s[k]); text(b, `${v}%`); e.classList.toggle('low', v < LOW); } text(good, s.good);
       text(day, dayText(s.day)); text(hour, clockText(s.hour));
       text(untilLeft, s.horde > 0 ? clockLeft(s.horde) : 'Now'); until.classList.toggle('soon', s.horde < SOON);
