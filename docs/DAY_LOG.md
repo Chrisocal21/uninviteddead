@@ -6,18 +6,22 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 31, 2026, 11:55 PM
+**Last update:** Jan 1, 2027, 1:05 AM
 
 - **Step:** The real places
-- **Doing:** The look of the real fire hall: tan metal walls, a red roof, three big doors, and the four mistakes in and on it
-- **Next:** The ten things from Chris's own round ([FOUND.md](FOUND.md), 19 to 28), the cause of each first
+- **Doing:** The move for picking things up (number 28 of Chris's own round, [FOUND.md](FOUND.md))
+- **Next:** The rest of his round, 19 to 27, the cause of each first
 - **The live game:** 628049c since 2:32 PM, nothing new
 - **Stuck or broken:** nothing
-- **Waiting on Chris:** Pointing at one of the dead by ear. The sound copy stays open for it
+- **Waiting on Chris:** Pointing at one of the dead by ear. The sound copy stays open for it. Where he saw the power line in the fire hall, if he still sees it
 
 ## Newest pictures
 
 All of them, with captions: [docs/pictures](pictures/README.md).
+
+![The fire hall, before on the left and after on the right, from the street, from the side and inside: tan metal walls, a red roof, three big doors, real windows, a propane tank on the generator and a yellow stand under the work light](pictures/2027-01-01/0104-fire-hall-before-after.jpg)
+
+*1:04 AM, step The real places: The fire hall, before on the left and after on the right, from the street, from the side and inside: tan metal walls, a red roof, three big doors, real windows, a propane tank on the generator and a yellow stand under the work light*
 
 ![The cement silos, before on the left and after on the right, from the highway and from the side of the town: round cells, soft runs of rain, words that flake, a rain pipe, a ladder in a cage, steel doors and a ramp](pictures/2026-12-31/2352-silos-before-after.jpg)
 
@@ -55,6 +59,10 @@ All of them, with captions: [docs/pictures](pictures/README.md).
 What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day/dec-31`, nothing on `main` yet.
 
 ## What happened, newest first
+
+**Jan 1, 2027**
+
+- **1:05 AM** **The fire hall looks like the real one** (on `wip/real-1`): tan metal walls, a red roof, three big doors with their numbers, and the siren on the roof. Its front windows are real windows now, the generator has its propane tank with a hose, and the work light stands on a yellow stand with three legs. **No power line goes through it:** all 180 wires were checked, and a test watches over it from now on. It costs nothing (62 fps before and after). On the way, two things were found and fixed: the new stand was drawn in 29 single pieces and cost 3 fps, now it is one. And things in a room could get the light of the open land. All 1,944 tests pass, looked at in the new and the old way of drawing and on low graphics, no errors
 
 **Dec 31, 2026**
 

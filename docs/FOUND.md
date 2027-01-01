@@ -25,7 +25,7 @@ His words, shortened. **Find the cause of each one first, then fix it.** They co
 | 27 | The sounds of nature feel like a dome around you. The pistol is too loud and sounds like an indoor range |
 | 28 | **The move for picking things up is wrong.** It is replaced first, before the other animations |
 
-The fire hall, as its own step after the silos: **tan metal walls, a red roof and three big doors, like the real one.** With it: its front windows look like shop glass and become real windows, a power line runs through the building, the generator has no propane tank, and the leg of the work light looks like a cable going into the floor.
+~~The fire hall, as its own step after the silos: tan metal walls, a red roof and three big doors, like the real one. With it: its front windows look like shop glass and become real windows, a power line runs through the building, the generator has no propane tank, and the leg of the work light looks like a cable going into the floor.~~ **Done Jan 1, 2027.** No wire came near the hall on the map, old or new, so it is not clear what Chris saw. A test watches over it now.
 
 ## Found while fixing
 

@@ -6,6 +6,15 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 **If Chris asks for pictures:** show the ones he means with their captions. If he asks for the best ones to show off, take those marked "Show off".
 
+## Jan 1, 2027
+
+### The fire hall, before and after
+
+![The fire hall, before on the left and after on the right, from the street, from the side and inside: tan metal walls, a red roof, three big doors, real windows, a propane tank on the generator and a yellow stand under the work light](2027-01-01/0104-fire-hall-before-after.jpg)
+
+The fire hall, before on the left and after on the right, from the street, from the side and inside: tan metal walls, a red roof, three big doors, real windows, a propane tank on the generator and a yellow stand under the work light  
+*1:04 AM, step The real places, Show off. File: `docs/pictures/2027-01-01/0104-fire-hall-before-after.jpg`*
+
 ## Dec 31, 2026
 
 ### The cement silos, before and after
