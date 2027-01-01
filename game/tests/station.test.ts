@@ -88,7 +88,7 @@ describe('the generator on propane', () => {
 describe('grills in the backyards', () => {
   const all = grillsOf(PLOTS, () => true), start = CONCRETE.viewpoints.at(-1)!.pos;
   it('stand behind homes all over town, never in one', () => {
-    expect(all.length).toBeGreaterThan(20); expect(all.length).toBeLessThan(60); for (const g of all) { expect(PLOTS[g.plot].kind).toBe('house'); for (const q of PLOTS) if (Math.hypot(q.p[0].x - g.x, q.p[0].z - g.z) < 60) expect(sdPolygon(g, q.p)).toBeGreaterThan(0.4); }
+    const was = all.filter((g) => g.plot < AREA.first!.plots); expect(was).toEqual(grillsOf(PLOTS.slice(0, AREA.first!.plots), () => true)); expect(was.length).toBeGreaterThan(20); expect(was.length).toBeLessThan(60); expect(all.length).toBeLessThan(130); for (const g of all) { expect(PLOTS[g.plot].kind).toBe('house'); for (const q of PLOTS) if (Math.hypot(q.p[0].x - g.x, q.p[0].z - g.z) < 60) expect(sdPolygon(g, q.p)).toBeGreaterThan(0.4); }
     expect(all.some((g) => g.x < -250) && all.some((g) => g.z > 300)).toBe(true); expect(new Set(all.map(grillKey)).size).toBe(all.length);
   });
   it('are the same every time, and some have no tank any more', () => { expect(grillsOf(PLOTS, () => true)).toEqual(all); const n = all.filter((g) => g.tank).length; expect(n / all.length).toBeGreaterThan(0.45); expect(n / all.length).toBeLessThan(0.9); });
@@ -160,7 +160,7 @@ describe('what is left on the engine', () => {
 });
 describe('the ambulance that did not make it home', () => {
   const a = AREA.clutter.items.find((i) => i.kind === 'ambulance')!, others = AREA.clutter.items.filter((i) => i !== a), on = (u: number, v: number) => ({ x: a.x + u * Math.cos(a.yaw) + v * Math.sin(a.yaw), z: a.z - u * Math.sin(a.yaw) + v * Math.cos(a.yaw) }), looking = (u: number, v: number, to: [number, number] = [0, 0]) => { const p = on(u, v), t = on(...to); return { ...p, yaw: Math.atan2(p.x - t.x, p.z - t.z) }; };
-  it('is the last thing in the streets, so everything else keeps its place', () => { expect(AREA.clutter.items.filter((i) => !i.line).at(-1)).toBe(a); /* only the line of cars came later, round it: queue.test.ts */ expect(others.some((i) => i.kind === 'ambulance')).toBe(false); });
+  it('is the last thing in the streets, so everything else keeps its place', () => { expect(AREA.clutter.items.slice(0, AREA.first!.items).filter((i) => !i.line).at(-1)).toBe(a); /* only the line of cars came later, round it: queue.test.ts */ expect(others.some((i) => i.kind === 'ambulance')).toBe(false); });
   it('stands beside the road and leaves both lanes free, as every parked car does', () => {
     for (const r of CONCRETE.roads!) for (const p of [...a.points, a, on(-4.4, 0)]) for (let i = 1; i < r.points.length; i++) expect(toSegment(p.x, p.z, r.points[i - 1], r.points[i]).d).toBeGreaterThan(laneWidth(r) + 1.4);
     expect(Math.min(...CONCRETE.roads!.flatMap((r) => a.points.map((p) => Math.min(...r.points.slice(1).map((b, i) => toSegment(p.x, p.z, r.points[i], b).d - r.half)))))).toBeLessThan(2.6); // and you see it from there

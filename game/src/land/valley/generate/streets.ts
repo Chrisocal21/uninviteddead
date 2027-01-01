@@ -55,7 +55,18 @@ function profile(g: HeightGrid, road: Road, ends: Layout['bridgeEnds']) {
   return h;
 }
 
+/** Outside of where anybody could get before, later streets may move the ground by this much more with every metre. */
+const EASES = 0.3;
 export function gradeStreets(g: HeightGrid, layout: Layout, water: WaterMaps): void {
+  const b = layout.before; if (!b) return grade(g, layout, water);
+  const { roads = [], walks = [], pads = [], lots = [] } = layout;
+  grade(g, { ...layout, before: undefined, roads: roads.slice(0, b.roads), walks: walks.slice(0, b.walks), pads: pads.slice(0, b.pads), lots: lots.slice(0, b.lots) }, water);
+  const { size, grid, cell, h } = g, was = h.slice();
+  grade(g, { ...layout, before: undefined, bridgeEnds: [], roads: roads.slice(b.roads), walks: walks.slice(b.walks), pads: pads.slice(b.pads), lots: lots.slice(b.lots) }, water);
+  const at = (i: number) => Math.abs(i * cell - size / 2), ease = b.reach + 30;
+  for (let j = 0; j < grid; j++) if (at(j) < ease) for (let i = 0; i < grid; i++) { const far = Math.max(at(i), at(j)); if (far >= ease) continue; const c = j * grid + i, most = Math.max(0, far - b.reach - cell) * EASES; h[c] = Math.min(was[c] + most, Math.max(was[c] - most, h[c])); }
+}
+function grade(g: HeightGrid, layout: Layout, water: WaterMaps): void {
   const roads = layout.roads ?? [];
   if (!roads.length) return;
   const { size, grid, h } = g, m = water.mapGrid, was = layout.pads?.length ? h.slice() : h;

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PIECES, carOf } from '../src/world/cars/body';
 import { COLOR_NAMES, FITTING, MODELS, MODEL_NAMES, looksOf } from '../src/world/cars/models';
 import { behindWheel, carSpots, frontDoor, isCar, solidOf } from '../src/world/clutter';
-import { CLUTTER, CONCRETE } from '../src/world/concrete';
+import { AREA, CLUTTER, CONCRETE } from '../src/world/concrete';
 import { AREA as ROCKPORT } from '../src/world/rockport';
 
 const cars = CLUTTER.items.filter((i) => isCar(i.kind)), far = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z), start = CONCRETE.viewpoints.at(-1)!.pos;
@@ -14,7 +14,7 @@ describe('parked cars', () => {
     expect(new Set(cars.map((c) => c.look!.model)).size).toBe(MODEL_NAMES.length); expect(new Set(cars.map((c) => c.look!.color)).size).toBeGreaterThan(COLOR_NAMES.length - 3);
     let twins = 0; for (const c of cars) { const next = cars.filter((o) => o !== c).sort((a, b) => far(a, c) - far(b, c))[0]; if (far(next, c) < 30 && next.look!.model === c.look!.model) twins++; } expect(twins).toBeLessThan(cars.length * 0.08);
   });
-  it('is the same every time, for everybody', () => { const own = cars.filter((c) => !c.line), again = looksOf(own, start); for (const c of own) expect(again.get(c)).toEqual(c.look); });
+  it('is the same every time, for everybody', () => { const own = CLUTTER.items.slice(0, AREA.first!.items).filter((c) => isCar(c.kind) && !c.line), again = looksOf(own, start); for (const c of own) expect(again.get(c)).toEqual(c.look); });
   it('is drawn whole, inside its own size, and plain from afar', () => {
     for (const m of MODEL_NAMES) for (const lo of [false, true]) {
       const c = carOf(MODELS[m], lo), s = MODELS[m]; let n = 0;

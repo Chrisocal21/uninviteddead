@@ -63,6 +63,8 @@ export type Layout = {
   walks?: Walk[];
   /** The ground each building stands on: its outline, and how high its floor is. The land there is right already, and nothing may come up through it. */
   pads?: { points: Pt[]; floor: number }[];
+  /** Land that has grown: how many of each there were before, and how far from the middle anybody could get then (m). What came later is laid on the ground of before, and moves none of it inside of that: an old save may have something standing there. */
+  before?: { roads: number; walks: number; pads: number; lots: number; reach: number };
   /** Gravel yards and parking. */
   lots?: Pt[][];
   /** Yards and building sites: the grass is short, and no trees, shrubs or rocks grow inside these. */

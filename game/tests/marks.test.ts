@@ -7,7 +7,7 @@ import { unpack } from '../src/land/valley/real';
 import { town } from '../src/world/age';
 import { arrowsOf, crowdOf, follow, nearestSpot, netOf } from '../src/world/arrows';
 import { canvasOf, shaftOf, type Canvas, type Shaft } from '../src/world/canvas';
-import { AREA, BRIDGES, CLUTTER, CONCRETE, KIT, OPEN, PLOTS } from '../src/world/concrete';
+import { AREA, BRIDGES, CLUTTER, CONCRETE, KIT, OPEN, PLOTS as ALL } from '../src/world/concrete';
 import { FIELD, FIELD_GATE, outOfField } from '../src/world/field';
 import { outsideOf, raise } from '../src/world/fronts';
 import { insideOf } from '../src/world/inside';
@@ -20,15 +20,15 @@ import { street } from '../src/world/plots';
 
 const b = gunzipSync(readFileSync('public/assets/map/land.dat'));
 const g: HeightGrid = { grid: 2049, size: 1600, cell: 1600 / 2048, h: unpack(b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer, 2049, 0.02, -100) };
-const land = (x: number, z: number) => sampleHeight(g, x, z), ROADS = CONCRETE.roads!, YEARS = AREA.years;
+const land = (x: number, z: number) => sampleHeight(g, x, z), ROADS = CONCRETE.roads!.slice(0, AREA.first!.roads), PLOTS = ALL.slice(0, AREA.first!.plots), YEARS = AREA.years; // as the game does: nothing is painted or pinned up on the new land yet
 const net = netOf(ROADS, BRIDGES), arrows = arrowsOf(net, PLOTS), taken = CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => i.points);
 const walls = new Map<number, Canvas>();
-PLOTS.forEach((q, i) => {
+ALL.forEach((q, i) => {
   if (KIT.includes(i)) return; const pair = { shell: new Kit(), trim: new Kit(), panes: new Panes() }, site = { groundAt: land, clear: (side: number) => !q.blind.includes(side), trade: AREA.trades.get(i) ?? null }, plan = OPEN.find((o) => o.plot === i)?.plan, open = plan ? insideOf(q, plan, land) : null;
   walls.set(i, canvasOf(pair, during(pair, () => { if (open) outsideOf(pair, open, q, site); else raise(pair, q, site); }), q, open, 0));
 });
 const poles = CLUTTER.items.filter((i) => i.kind === 'pole').map((it) => { const pair = { shell: new Kit(), trim: new Kit() }; return shaftOf(pair.shell, during(pair, () => drop(pair, it, land))); }) as Shaft[];
-const all = () => marksOf({ plots: PLOTS, roads: ROADS, bridges: BRIDGES, years: YEARS, canvases: { walls, poles }, trades: AREA.trades, taken, groundAt: land, field: true });
+const all = () => marksOf({ plots: ALL, roads: CONCRETE.roads!, first: AREA.first, bridges: BRIDGES, years: YEARS, canvases: { walls, poles }, trades: AREA.trades, taken, groundAt: land, field: true });
 const marks = all(), of = (start: string) => marks.filter((m) => m.pic.startsWith(start));
 afterEach(() => { town.age = 1; });
 
@@ -65,6 +65,7 @@ describe('the arrows of 2019', () => {
     const seen = marks.filter((m) => m.tone); expect(seen.length).toBeGreaterThan(30); for (const m of seen) expect(standsOut(m.paint!, m.tone!), `${m.pic} ${m.paint} on ${m.tone}`).toBeGreaterThan(2.7);
   });
 });
+it('leaves the land that came later clean', () => { const on = (list: typeof ALL) => marks.filter((m) => m.on === 'wall' && list.some((q) => Math.hypot(q.p[0].x - m.x, q.p[0].z - m.z) < 60 && Math.abs(sdPolygon(m, q.p)) < 0.3)).length; expect(walls.size).toBeGreaterThan(PLOTS.length + 200); expect(on(PLOTS)).toBeGreaterThan(50); expect(on(ALL.slice(PLOTS.length))).toBe(0); });
 describe('the signs on the doors', () => {
   it('are on some houses, never on one that is kept, and at the height of a hand', () => {
     const doors = of('door'); expect(doors.length).toBeGreaterThan(25); expect(doors.length).toBeLessThan(90);

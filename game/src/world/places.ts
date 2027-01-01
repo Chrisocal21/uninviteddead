@@ -11,12 +11,14 @@ export const halfOf = (p: PlaceId) => TOWNS[p].size / 2;
 export const FURTHEST = Math.max(...(Object.keys(TOWNS) as PlaceId[]).map(halfOf));
 /** From the middle to the edge of the land every place began with (m). What was laid out then, in one row of dice for all of it, keeps to that edge however far the land goes on: with a wider one every car, bush and branch in town would move. */
 export const BEGAN = 800;
+/** How far from the middle anybody could get while the land ended there (m): at 12 m from the edge you are turned back. Nothing of an old save is further out, so nothing new stands, and no ground moves, inside of this. */
+export const REACHED = BEGAN - 12;
 export const placeOf = (v: unknown): PlaceId => (typeof v === 'string' && Object.hasOwn(TOWNS, v) ? (v as PlaceId) : 'concrete');
 /** `x`, `z`: where the road leaves the land. `arrive`: where a truck coming in by it stands, in its own lane, and which way it faces. `km`: how far it is. */
 export type Gate = { to: PlaceId; x: number; z: number; arrive: { x: number; z: number; yaw: number }; km: number };
 export const GATES: Record<PlaceId, Gate[]> = {
-  concrete: [{ to: 'rockport', x: 788, z: 522.5, arrive: { x: 735, z: 506, yaw: -1.827 }, km: 13 }],
-  rockport: [{ to: 'concrete', x: -788, z: -201, arrive: { x: -735, z: -208, yaw: 1.755 }, km: 13 }],
+  concrete: [{ to: 'rockport', x: 1364, z: 675.7, arrive: { x: 1311.7, z: 658.4, yaw: -1.829 }, km: 12 }],
+  rockport: [{ to: 'concrete', x: -788, z: -201, arrive: { x: -735, z: -208, yaw: 1.755 }, km: 12 }],
 };
 /** Game hours the way takes at the wheel, and on foot. */
 export const DRIVE = 0.25, WALK = 3;

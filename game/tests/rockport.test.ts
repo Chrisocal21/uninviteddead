@@ -53,7 +53,7 @@ describe('the road between the places', () => {
   });
   it('is open, and every other road out is still closed', () => {
     for (const [id, a] of Object.entries(all) as [PlaceId, typeof AREA][]) {
-      const shut = closures(a.layout.roads!, 1600, [], () => 5, GATES[id]), was = closures(a.layout.roads!, 1600, [], () => 5);
+      const shut = closures(a.layout.roads!, a.layout.size, [], () => 5, GATES[id]), was = closures(a.layout.roads!, a.layout.size, [], () => 5);
       for (const gate of GATES[id]) { expect(Math.min(...shut.map((c) => Math.hypot(c.x - gate.x, c.z - gate.z)))).toBeGreaterThan(30); expect(Math.min(...was.map((c) => Math.hypot(c.x - gate.x, c.z - gate.z)))).toBeLessThan(40); }
       const signs = (l: typeof shut) => l.filter((c) => c.sign).length; expect(signs(was) - signs(shut)).toBe(2); expect(signs(shut)).toBeGreaterThan(1);
     }

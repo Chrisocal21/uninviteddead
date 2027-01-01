@@ -34,7 +34,7 @@ export function fromBefore(id: PlaceId, looked: readonly string[], spots: readon
 }
 
 /** The part of the big map where anything can be open: metres from the middle of Concrete, and the steps it is drawn in. Outside of it all is dark. */
-export const FOG = { x: -halfOf('concrete') - 736, z: -halfOf('concrete') - 736, step: 14, across: 1024, down: 640 } as const;
+export const FOG = { x: -halfOf('concrete') - 736, z: -halfOf('concrete') - 736, step: 14, across: 1024, down: 656 } as const;
 const smooth = (a: number, b: number, v: number) => { const k = Math.min(1, Math.max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
 /** How open each step is, 0 dark to 255. `driven`: you have come along the highway. */
 export function clearing(seen: Partial<Record<PlaceId, Seen>>, driven: boolean): Uint8Array {

@@ -37,7 +37,7 @@ const TIRED = { works: 1, shop: 0.16, home: 0.07 }, SPREAD = 45;
 /** The car's own numbers. Its spot was measured for the kind, and no model is longer or wider than that. */
 const specOf = (it: Item) => MODELS[it.look!.model as ModelName];
 /** `gold`: where you start: the wagon nearest to it is the gold one. `decks`: bridges. `keep`: spots to leave empty. `backs`: ways out at the back of buildings you can go into. `garages`: plots that always have old tires about, as every works does. */
-export function clutterOf(plots: Plot[], roads: Road[], decks: Pt[][], keep: { x: number; z: number; r: number }[], backs: { from: Pt; to: Pt }[], walks: Walk[], garages: ReadonlySet<number> = new Set(), gold?: { x: number; z: number }): Clutter {
+export function clutterOf(plots: Plot[], roads: Road[], decks: Pt[][], keep: { x: number; z: number; r: number }[], backs: { from: Pt; to: Pt }[], walks: Walk[], garages: ReadonlySet<number> = new Set(), gold?: { x: number; z: number }, /** How far out anything may stand (m). */ reach = BEGAN): Clutter {
   const rnd = mulberry32(60217), items: Item[] = [], wires: Clutter['wires'] = [], parking: Pt[][] = [];
   const ways = [
     ...backs,
@@ -48,7 +48,7 @@ export function clutterOf(plots: Plot[], roads: Road[], decks: Pt[][], keep: { x
   /** `off`: how far it must be from the road's edge; cars may stand on it. */
   const fits = (it: Item, off: number | null, wall = 0.12) => {
     const spots = [...edge(it.points), { x: it.x, z: it.z }], close = (p: Pt, m: number) => Math.abs(p.x - it.x) < m && Math.abs(p.z - it.z) < m;
-    if (spots.some((p) => Math.abs(p.x) > BEGAN - 20 || Math.abs(p.z) > BEGAN - 20) || keep.some((k) => Math.hypot(k.x - it.x, k.z - it.z) < k.r + it.long / 2)) return false;
+    if (spots.some((p) => Math.abs(p.x) > reach - 20 || Math.abs(p.z) > reach - 20) || keep.some((k) => Math.hypot(k.x - it.x, k.z - it.z) < k.r + it.long / 2)) return false;
     for (const q of plots) if (close(q.p[0], 90) && spots.some((p) => sdPolygon(p, q.p) < wall)) return false;
     for (const d of decks) if (spots.some((p) => sdPolygon(p, d) < 3)) return false;
     for (const w of ways) if (close(w.from, 40) && spots.some((p) => toWay(p, w) < DOORWAY)) return false;
@@ -140,7 +140,7 @@ export function clutterOf(plots: Plot[], roads: Road[], decks: Pt[][], keep: { x
     for (const k of [1, n - 1, ...Array.from({ length: Math.max(0, n - 3) }, (_, j) => j + 2)]) { // beside the front first, where the street sees it, then round the back
       const w = q.sides[(q.front + k) % n];
       for (let m = long / 2 + (home ? 1.5 : 0.5); m < w.L - long / 2 - 0.3; m += 1.3) {
-        const p = along(w, k === n - 1 ? w.L - m : m, wide / 2 + 0.14); if (!away(p, SPREAD) || Math.max(Math.abs(p.x), Math.abs(p.z)) > BEGAN - 110) continue;
+        const p = along(w, k === n - 1 ? w.L - m : m, wide / 2 + 0.14); if (!away(p, SPREAD) || Math.max(Math.abs(p.x), Math.abs(p.z)) > reach - 110) continue;
         while (!home && heaps.some((h) => h.kind === kind && h.seed % HEAPS.length === its % HEAPS.length && Math.hypot(h.x - p.x, h.z - p.z) < SPREAD * 2) && its % 12 < 11) its++; // not the same heap twice in a row
         const it = make(kind, p, yawAlong(w.ux, w.uz), its); if (onPath(it) || !add(it, 0.4)) continue;
         heaps.push(it); return;

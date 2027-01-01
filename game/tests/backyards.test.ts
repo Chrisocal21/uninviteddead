@@ -20,7 +20,7 @@ afterEach(() => { town.age = 1; });
 describe('what stands in the yards', () => {
   it('there is some of each, and most of it where people tell of themselves', () => {
     expect(YARD.length).toBeGreaterThan(25); expect(YARD.length).toBeLessThan(110); for (const k of ['line', 'bike', 'chair', 'barrow', 'hose', 'grill']) expect(YARD.filter((d) => d.kind === k).length, k).toBeGreaterThan(1);
-    const people = PLOTS.map((q, i) => (AREA.years![i].fate === 'people' && q.kind === 'house' && !new Set<number>(KIT).has(i) && Math.abs(q.p[0].x) < 680 ? i : -1)).filter((i) => i >= 0), has = new Set(YARD.map((d) => d.plot)); expect(people.filter((i) => has.has(i)).length).toBeGreaterThan(people.length * 0.7);
+    const people = PLOTS.slice(0, AREA.first!.plots).map((q, i) => (AREA.years![i].fate === 'people' && q.kind === 'house' && !new Set<number>(KIT).has(i) && Math.abs(q.p[0].x) < 680 ? i : -1)).filter((i) => i >= 0), has = new Set(YARD.map((d) => d.plot)); expect(people.filter((i) => has.has(i)).length).toBeGreaterThan(people.length * 0.7);
   });
   it('none at a house that is kept or can be rebuilt', () => { for (const d of YARD) { expect(AREA.years![d.plot].fate).not.toBe('kept'); expect(new Set<number>(KIT).has(d.plot)).toBe(false); } });
   it('never on the way to a door, in a wall, in a street or in something else', () => {

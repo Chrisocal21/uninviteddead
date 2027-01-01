@@ -1,12 +1,12 @@
 /** The first square mile: the real land around Concrete, Washington. x runs east, z runs south, (0, 0) is the middle. */
-import type { Layout } from '../land/valley/types';
+import type { Layout, Pt } from '../land/valley/types';
 import data from './places.json';
 import ring from './ring.json';
 import traced from './traced.json';
 import { trace, type Building, type TracedFile } from './traced';
 import { rowed, type Row } from './rows';
 import { OPEN_AT } from './open';
-import { BEGAN, TOWNS } from './places';
+import { BEGAN, GATES, REACHED, TOWNS, halfOf } from './places';
 import { yearsOf } from './age';
 import { withGone } from './ruin';
 import { overgrownOf, sprungUp } from './overgrown';
@@ -106,4 +106,20 @@ if (CONCRETE.overgrown) CONCRETE.washed = [{ a: { x: -494.4, z: 33.9 }, b: { x: 
 /** What stands in the yards. It comes last: it knows which houses tell of people, which are gone, and where the brambles are. */
 CLUTTER.left!.push(...yardsOf({ plots: PLOTS, years: YEARS, roads: ROADS, taken: CLUTTER.items, ways: [...BACKS, ...WALKS.filter((w) => w.doorstep !== undefined).map(({ points }) => ({ from: points[0], to: points[points.length - 1] })), ...PLOTS.map((q) => { const s = q.sides[q.front]; return { from: along(s, q.door, 0.1), to: along(s, q.door, 3.4) }; })],
   keep: [...VIEWS.map((v) => ({ x: v.pos.x, z: v.pos.z, r: 4 })), ...newYards().map((y) => ({ x: y.x, z: y.z, r: 5 })), ...(CONCRETE.planted ?? []).filter((v) => v.grows).map((v) => ({ x: v.x, z: v.z, r: 1.3 }))], not: new Set([...KIT, ...YEARS.flatMap((y, i) => (y.gone ? [i] : []))]), grills: new Set(grillsOf(PLOTS, () => true).map((v) => v.plot)) }));
-export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADES_, clutter: CLUTTER, kit: KIT, years: YEARS };
+/**
+ * The land that came later, round the square the town began with. Everything above is rolled first and just as it was before there was any of this, so each house, car and search spot of an old save is where it was, under its old number.
+ * This here is rolled on its own and hung on behind. What stands on it is clean so far: the years have not been over it yet.
+ */
+const BEFORE = { plots: PLOTS.length, roads: ROADS.length, walks: WALKS.length, items: CLUTTER.items.length }, LOTS_BEFORE = LOTS.length;
+{
+  const streets = roadsOf({ roads: ring.roads, bridges: [] }).map((r, i) => ({ ...r, name: `road ${ROADS.length + i}` })), homes: Building[] = ring.buildings.map((b, i) => ({ ...b, kind: b.kind, points: pts(b.points), id: 10000 + i })), lines = [...OUTLINES, ...homes.map((b) => b.points)], every = [...ROADS, ...streets];
+  /** What was there before is in nobody's way: the old streets near the edge, and the old things beside them. */
+  const keep = [...ROADS.flatMap((r) => r.points.slice(1).flatMap((b, k) => { const a = r.points[k], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 2)); return Array.from({ length: n + 1 }, (_, m) => ({ x: a.x + ((b.x - a.x) * m) / n, z: a.z + ((b.z - a.z) * m) / n, r: r.half + 0.4 })); })), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => ({ x: i.x, z: i.z, r: i.long / 2 + 0.5 })), ...GATES.concrete.map((g) => ({ ...g.arrive, r: 9 }))].filter((k) => Math.max(Math.abs(k.x), Math.abs(k.z)) > 700);
+  const plots = homes.map((b) => plotOf(b, b.id, every, lines.filter((o) => o !== b.points))), walks = paving(plots, streets), all = clutterOf(plots, streets, [], keep, [], walks, new Set(), undefined, halfOf('concrete'));
+  /** An old save may have something of its own standing wherever one could get then: nothing new stands there. */
+  const out = (at: Pt[]) => at.every((p) => Math.max(Math.abs(p.x), Math.abs(p.z)) > REACHED), items = all.items.filter((i) => out(i.points)), on = new Set(items), wires = all.wires.filter(([a, b]) => on.has(a) && on.has(b)), parking = (all.parking ?? []).filter(out);
+  YEARS.push(...yearsOf(plots, every, new Set())); PLOTS.push(...plots); BUILDINGS.push(...homes); ROADS.push(...streets); WALKS.push(...walks); CLUTTER.items.push(...items); CLUTTER.wires.push(...wires); LOTS.push(...parking);
+  CONCRETE.pads!.push(...plots.map((q) => ({ points: q.p, floor: q.floor }))); CONCRETE.clear!.push(...homes.map((b) => b.points), ...parking);
+  CONCRETE.before = { roads: BEFORE.roads, walks: BEFORE.walks, pads: BEFORE.plots, lots: LOTS_BEFORE, reach: REACHED };
+}
+export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADES_, clutter: CLUTTER, kit: KIT, years: YEARS, first: BEFORE };

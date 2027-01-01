@@ -7,7 +7,7 @@ import { AREA as CONCRETE } from '../src/world/concrete';
 import { along, street } from '../src/world/plots';
 import { AREA as ROCKPORT } from '../src/world/rockport';
 
-const { plots, years, layout, clutter, open, kit } = CONCRETE, roads = layout.roads!, walks = layout.walks!, all = layout.planted!.filter((p) => p.grows === 'bramble') as Bramble[], ways = new Set([...kit, ...open.map((o) => o.plot)]);
+const { years, layout, open, kit, first } = CONCRETE, plots = CONCRETE.plots.slice(0, first!.plots), /* the new land round it is clean so far */ clutter = { ...CONCRETE.clutter, items: CONCRETE.clutter.items.slice(0, first!.items) }, roads = layout.roads!, walks = layout.walks!, all = layout.planted!.filter((p) => p.grows === 'bramble') as Bramble[], ways = new Set([...kit, ...open.map((o) => o.plot)]);
 const by = (i: number, m = 3) => all.filter((b) => sdPolygon(b, plots[i].p) < m);
 
 describe('blackberries', () => {
