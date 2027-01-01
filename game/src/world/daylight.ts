@@ -2,7 +2,8 @@
  * How daylight gets into a room: in through its windows and doors, past the walls between the rooms, and a little from wall to wall.
  * Every opening is worked out once, on a grid over the room; opening a door or boarding a window only adds them up again. Pure rules, no drawing.
  */
-import { INNER, THICK, type Block, type Inside } from './inside';
+import type { Block, Hole, Inside } from './inside';
+import { INNER, THICK } from './thick';
 
 /** Squares across the front, into the building, and heights: at the floor, at the chest, under the ceiling. */
 export const NX = 48, ND = 48, NY = 3;
@@ -16,7 +17,7 @@ export type Opening = { x: number; d: number; half: number; y0: number; y1: numb
 export type Lit = { openings: Opening[]; much: Float32Array[]; fromX: Float32Array[]; fromD: Float32Array[]; shade: Float32Array; takes: { from: Uint16Array; part: Float32Array } };
 
 /** The windows and outside doors of a room, one wall after another: along the front, up the right side, along the back, down the left side. */
-export function openingsOf(s: Inside): Opening[] {
+export function openingsOf(s: Bare): Opening[] {
   // the two rows of small panes in the doors for engines: together about half as wide as the door. Under the one that stands open there is room for as much, past what stands in it
   const bays = s.plan === 'fire' ? [s.roll, s.roll2].flatMap((h, i): Opening[] => (h ? [{ x: (h.from + h.to) / 2, d: 0, nx: 0, nd: -1, half: (h.to - h.from) / 4, ...(s.ajar && !i ? { y0: 0.4, y1: s.ajar } : { y0: h.y1 * 0.42, y1: h.y1 * 0.78 }), door: false }] : [])) : [];
   return [...s.outer.flatMap(({ side: { L }, windows, doors }, n) => [...windows.map((h) => ({ h, door: false })), ...doors.map((h) => ({ h, door: true }))].map(({ h, door }) => {
@@ -60,8 +61,14 @@ function* mixed(walls: Uint8Array, solid: Box[], X: Float32Array, D: Float32Arra
   return { from, part };
 }
 
+/** All that the light needs to know of a building: plain numbers and words, so that it can be sent to the worker. */
+export type Bare = Pick<Inside, 'plan' | 'W' | 'D' | 'ceiling' | 'ajar' | 'roll' | 'roll2'> & { outer: { side: { L: number }; windows: Hole[]; doors: Hole[] }[]; blocks: Pick<Block, 'what' | 'x0' | 'x1' | 'd0' | 'd1' | 'y0' | 'y1' | 'gone'>[] };
+export function bare(s: Inside): Bare {
+  const hole = ({ from, to, y0, y1 }: Hole): Hole => ({ from, to, y0, y1 });
+  return { plan: s.plan, W: s.W, D: s.D, ceiling: s.ceiling, ajar: s.ajar, roll: s.roll && hole(s.roll), roll2: s.roll2 && hole(s.roll2), outer: s.outer.map((o) => ({ side: { L: o.side.L }, windows: o.windows.map(hole), doors: o.doors.map(hole) })), blocks: s.blocks.map(({ what, x0, x1, d0, d1, y0, y1, gone }) => ({ what, x0, x1, d0, d1, y0, y1, gone })) };
+}
 /** Works it out a bit at a time: stops after every opening, so it can be spread over frames. */
-export function* spread(s: Inside): Generator<void, Lit> {
+export function* spread(s: Bare): Generator<void, Lit> {
   const openings = openingsOf(s), solid = s.blocks.filter((b) => b.what === 'inner' && b.y0 < 0.1), tall = s.blocks.filter((b) => !b.gone && b.what !== 'inner' && b.what !== 'wall' && b.what !== 'boards' && b.y0 < 0.1 && b.y1 > 1.45);
   const walls = new Uint8Array(AREA), heights = [0.12, 1.25, Math.max(1.6, s.ceiling - 0.2)], X = new Float32Array(NX), D = new Float32Array(ND);
   for (let i = 0; i < NX; i++) X[i] = middle(s, i, 0).x;
@@ -110,22 +117,24 @@ export function* spread(s: Inside): Generator<void, Lit> {
   return { openings, much, fromX, fromD, shade, takes: yield* mixed(walls, solid, X, D) };
 }
 /** All of it at once. */
-export function lightOf(s: Inside): Lit { const g = spread(s); for (let r = g.next(); ; r = g.next()) if (r.done) return r.value; }
+export function lightOf(s: Bare): Lit { const g = spread(s); for (let r = g.next(); ; r = g.next()) if (r.done) return r.value; }
 
 /** How bright a square looks for how much of the sky it sees: eyes get used to a dark room. */
 export const seen = (much: number) => 1 - Math.exp(-9 * much);
-const plain = new Float32Array(AREA * NY * 4);
+const plain = new Float32Array(AREA * NY * 4), all_ = [new Float32Array(AREA * NY), new Float32Array(AREA * NY), new Float32Array(AREA * NY), new Float32Array(AREA * NY)] as const;
 /** Adds the openings up into four bytes for each square of the fine grid: how bright (its root), where from (across and in), and how much of it is the sun's. `through`: how much each lets in, 0 to 1. `sun`: how much brighter each is for the sun shining in at it. */
 export function blend(lit: Lit, through: number[], sun: number[], out: Uint8Array, at = 0): void {
   const { openings, much, fromX, fromD, shade, takes: { from, part } } = lit, n = openings.length;
+  // one opening after the other, so each row of numbers is read from front to back
+  const [sums, warms, xs, ds] = all_; for (const a of all_) a.fill(0);
+  for (let k = 0; k < n; k++) { const w = through[k]; if (!w) continue; const more = w * (1 + sun[k]), sunny = w * sun[k], m = much[k], fx = fromX[k], fd = fromD[k]; for (let q = 0; q < AREA * NY; q++) { sums[q] += m[q] * more; warms[q] += m[q] * sunny; xs[q] += fx[q] * more; ds[q] += fd[q] * more; } }
   for (let q = 0; q < AREA * NY; q++) {
-    let sum = 0, x = 0, d = 0, warm = 0;
-    for (let k = 0; k < n; k++) { const w = through[k]; if (!w) continue; const sky = w * much[k][q], all = 1 + sun[k]; sum += sky * all; warm += sky * sun[k]; x += w * all * fromX[k][q]; d += w * all * fromD[k][q]; }
-    const e = q * 4, t = sum || 1;
+    const sum = sums[q], x = xs[q], d = ds[q], warm = warms[q], e = q * 4, t = sum || 1;
     plain[e] = Math.sqrt(seen(sum) * shade[q]) * 255; plain[e + 1] = (Math.max(-1, Math.min(1, x / t)) * 0.5 + 0.5) * 255; plain[e + 2] = (Math.max(-1, Math.min(1, d / t)) * 0.5 + 0.5) * 255; plain[e + 3] = Math.min(1, warm / t) * 255;
   }
-  for (let h = 0, e = at; h < NY; h++) for (let f = 0, base = h * AREA; f < from.length; f += 4) for (let c = 0; c < 4; c++) {
-    out[e++] = 0.5 + plain[(base + from[f]) * 4 + c] * part[f] + plain[(base + from[f + 1]) * 4 + c] * part[f + 1] + plain[(base + from[f + 2]) * 4 + c] * part[f + 2] + plain[(base + from[f + 3]) * 4 + c] * part[f + 3];
+  for (let h = 0, e = at; h < NY; h++) for (let f = 0, base = h * AREA; f < from.length; f += 4) {
+    const p = (base + from[f]) * 4, q = (base + from[f + 1]) * 4, r = (base + from[f + 2]) * 4, s = (base + from[f + 3]) * 4, a = part[f], b = part[f + 1], g = part[f + 2], i = part[f + 3];
+    for (let c = 0; c < 4; c++) out[e++] = 0.5 + plain[p + c] * a + plain[q + c] * b + plain[r + c] * g + plain[s + c] * i;
   }
 }
 /** How bright it is at a spot on the floor (0 to 1), for the rules and the tests. */

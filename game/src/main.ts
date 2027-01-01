@@ -147,6 +147,7 @@ import { between, before, doorBy, doorsOf, inDoorway, outOf, slabOf, throughBy, 
 import { lookOfGlass } from './world/leaves';
 import { createDoors } from './world/doorsView';
 import { createMapModel } from './menu/model';
+import { daylightHelper } from './world/daylightClient';
 import { createRoomLight, letsIn } from './world/roomLight';
 import { paneMaterial } from './world/panes';
 import { KNOWS, SINCE, lives, lost as lostToTime, sinceNow, whole } from './world/broken';
@@ -348,7 +349,7 @@ async function main() {
   /** Whether somebody lives in the building on a plot, going by the save: then no window there breaks that the save says nothing about (`broken.ts`). */
   const livedIn = (plot: number) => !!saved && lives(PLOTS[plot].p, saved), brokenAt = OPEN.map((o) => YEARS[o.plot]);
   const ways = waysOf(insides, doors, saved?.ways, OPEN.map((o, i) => (livedIn(o.plot) ? undefined : brokenAt[i]))), wayAt = new Map(ways.map((w) => [w.key, w])), waysDrawn = await createWays(ways, await worn, valley.heightAt, (w) => lostToTime(brokenAt[insides.indexOf(w.s)], ...midOf(w))), raid = new Raid(saved?.stood, LEVELS[levelOf(saved?.level)].horde, saved?.tier), within = (p: Vec) => housed(insides, p), waysIn = new Map(insides.map((s) => [s, ways.filter((w) => w.s === s)]));
-  const roomLight = createRoomLight(land.indoors, rooms, letsIn(rooms, ways, doors, () => built?.all ?? kitHomes.flatMap((h) => h.pieces))), /** Where the sun is, and how strong. */ sunAt = () => { const s = sunDirection(land.clock.hour); return { ...s, power: Math.max(0, Math.min(1, s.y * 6)) }; };
+  const roomLight = createRoomLight(land.indoors, rooms, letsIn(rooms, ways, doors, () => built?.all ?? kitHomes.flatMap((h) => h.pieces)), daylightHelper()), /** Where the sun is, and how strong. */ sunAt = () => { const s = sunDirection(land.clock.hour); return { ...s, power: Math.max(0, Math.min(1, s.y * 6)) }; };
   scene.add(town.object, roomsDrawn.object, furniture.object, camps.object, garden.object, doorsDrawn.object, waysDrawn.object, waysDrawn.hands); land.soon(town.object, roomsDrawn.object, furniture.object, camps.object, garden.object, doorsDrawn.object);
   camera.fov = FOV;
   window.addEventListener('resize', land.resize);
