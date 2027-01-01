@@ -44,6 +44,8 @@ import { createIndoors, outdoors, type Indoors } from './world/indoors';
 import { shadesOf } from './world/shade';
 import { createSky } from './world/sky';
 import { speakers } from './audio/device';
+import { surfaceAt } from './camera/freefly';
+import type { Stage } from '../sound/stage';
 import { createTerrain } from './world/terrain';
 import { valleyTextures } from './world/textures';
 import { MID_LAYER, NEAR_LAYER, VegetationTiles } from './world/tiles';
@@ -411,16 +413,15 @@ export type Ambience = {
 };
 
 /** The valley's ambient sound (wind, birds, crickets, the lake and the river), following the camera and the hour. */
-export function createAmbience(land: Landscape): Ambience {
+export function createAmbience(land: Landscape, stage: Stage): Ambience {
   // sound is a nicety: if the browser cannot make any, the valley goes on in silence
-  const audio = speakers(); let sound: Soundscape;
+  const audio = speakers(), { camera, clock, valley, wind } = land; let sound: Soundscape;
   try {
-    sound = audio ? createSoundscape(audio) : silentSoundscape();
+    sound = audio ? createSoundscape(audio, stage, (x, z) => ({ y: surfaceAt(valley, x, z), forest: valley.biomeAt(x, z).forest, water: valley.isWater(x, z) })) : silentSoundscape();
   } catch (e) {
     console.warn('sound: the valley will be silent', e);
     sound = silentSoundscape();
   }
-  const { camera, clock, valley, wind } = land;
   const place = listenerPlace(valley, land.layout.real ? () => false : isLake(valley, land.layout.lake.level));
   let failed = false;
   return {

@@ -62,6 +62,8 @@ export function createStage(ctx: BaseAudioContext | null) {
 
   return {
     voice, answer,
+    /** The room you are in, or 'open'. */
+    get room() { return room; },
     /** The exact kind needs its tables, which take a moment to come: fetched while the game loads. */
     warm() { if (!ctx || warmed) return; warmed = true; const p = ctx.createPanner(); p.panningModel = 'HRTF'; p.connect(ctx.destination); setTimeout(() => p.disconnect(), 4000); },
     knows(k: Knows) { knows = k; },

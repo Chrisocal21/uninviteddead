@@ -318,7 +318,9 @@ async function main() {
   const insideAt = (x: number, z: number) => insides.find((s) => { const p = s.into(x, z); return p.x > -1 && p.x < s.W + 1 && p.d > -2 && p.d < s.D + 2; });
   /** The bridge over this spot, if feet this high are up on it and not underneath. */
   const deckAt = (x: number, z: number, feet: number) => { const y = Math.max(...spans.map((s) => onDeck(s.deck, x, z))); return feet > y - 1.2 ? y : -Infinity; };
-  const ambience = createAmbience(land); // opening the sound takes half a second, while the pictures come in
+  /** Puts what is heard where it happens. */
+  const stage = createStage(speakers());
+  const ambience = createAmbience(land, stage); // opening the sound takes half a second, while the pictures come in
   await tires; // some lie in the streets
   /** The doors, and the shut ones as walls. */
   let shutDoors = walls([]);
@@ -365,8 +367,6 @@ async function main() {
   const axeIn = (p: Pack): 'hatchet' | 'fireaxe' | null => (p.count('hatchet') ? 'hatchet' : p.count('fireaxe') ? 'fireaxe' : null);
   /** What you have done of what there is to do. */
   const done_ = new Set<GoalId>(saved?.done ?? []), did = (g: GoalId) => { if (done_.has(g)) return; done_.add(g); const more = BUILDING ? learnedLine(g) : ''; setTimeout(() => { sign(`Done: ${GOALS[g].title}`); if (more) say2(`New in the build menu: ${more}`); }, 900); };
-  /** Puts what is heard where it happens. */
-  const stage = createStage(speakers());
   const rack = new Rack(saved?.fitted), arms = new Arms(pack.spare(), () => pack.blades(), rack, () => pack.guns()), /** Your companion's, with your parts on it if you gave them yours. */ mates = (id: MeleeId) => (pack.count(id) ? MELEE[id] : rack.blade(id)), gun = createViewmodel(...await Promise.all([loadBlades(), loadGuns()])), effects = createEffects(floorAt), sounds = createGunSounds(stage), carSounds = createCarSounds(), wiresView = createWiresView($('wires')), fitView = createFitView($('fit'));
   if (!saved) arms.ammo.shotgun = 0; else { Object.assign(arms.ammo, saved.ammo); if (arms.has(saved.held)) arms.id = saved.held; }
   /** How hard this playthrough is, and the bags you dropped in it. */

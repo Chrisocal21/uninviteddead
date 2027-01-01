@@ -89,3 +89,23 @@ export function clap(a: Answer, rate: number, rnd: () => number): [Float32Array<
   };
   return [side(), side()];
 }
+
+/** How loud each gun is. A pistol is the small one: about half a shotgun. */
+export const LOUD = { pistol: 0.42, pump: 0.85, shotgun: 1, rifle: 0.85 } as const;
+/** What comes back from the hills round the valley: when (s), how much of it, how long it is smeared out (s), and how far to the left or right (-1 to 1). The further off, the duller. */
+export const SLOPES = [
+  { at: 0.34, much: 1, smear: 0.1, side: -0.5 }, { at: 0.58, much: 0.7, smear: 0.14, side: 0.7 },
+  { at: 0.97, much: 0.45, smear: 0.2, side: -0.8 }, { at: 1.45, much: 0.28, smear: 0.28, side: 0.35 },
+] as const;
+/** All of it together next to the shot. */
+export const HILLS = 0.03;
+/** The hills' answer to one clap, for the left and the right ear. Nothing at all before the first of them. */
+export function echoes(rate: number, rnd: () => number): [Float32Array<ArrayBuffer>, Float32Array<ArrayBuffer>] {
+  const last = SLOPES[SLOPES.length - 1], n = Math.ceil((last.at + last.smear * 4) * rate), ears = [new Float32Array(n), new Float32Array(n)] as [Float32Array<ArrayBuffer>, Float32Array<ArrayBuffer>];
+  for (const s of SLOPES) {
+    const from = Math.floor(s.at * rate), long = Math.floor(s.smear * 3.5 * rate), k = 1 - Math.exp((-2 * Math.PI * (1500 / (1 + 2 * s.at))) / rate), one = new Float32Array(long); let low = 0, all = 0;
+    for (let i = 0; i < long; i++) { const t = i / rate / s.smear; low += (rnd() * 2 - 1 - low) * k; one[i] = low * Math.min(1, t * 4) * Math.exp(-t * 1.6) * (1 - i / long); all += one[i] ** 2; }
+    const m = s.much / Math.sqrt(all || 1); for (let e = 0; e < 2; e++) { const g = m * Math.sqrt((1 + (e ? s.side : -s.side)) / 2); for (let i = 0; i < long && from + i < n; i++) ears[e][from + i] += one[i] * g; }
+  }
+  return ears;
+}
