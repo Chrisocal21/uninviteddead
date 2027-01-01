@@ -8,6 +8,73 @@ The map today has 249 buildings, each on the spot of a real one. More houses com
 
 **For the Claude on the laptop: fetch `notes` again by yourself after every building you finish,** and look at the top of [TODAY.md](TODAY.md). Then Chris does not have to paste anything.
 
+## The whole town gets laid out first (Chris, Jan 1, 2027)
+
+**This is the one job list for the map.** It replaces every earlier note about the school field, the roof and the trees, the railroad trail, and "place first, polish later".
+
+### Rules for all of it
+
+- **The box is locked.** The town stays the size it is now, no more land. A place that really lies outside gets the nearest spot that fits, and that is said
+- **Only the town you are in gets loaded.** It works like that today and stays so. Check that nothing of the second town is loaded or drawn while you are in the first, except what the trip needs. The other towns still show on the map. The road trip stays as it is. Flying in the test mode stops at the edge
+- **Everything goes on the test version, not live, until Chris says yes**
+- Our own names, no real businesses. Old saves keep every house and car where it was. What is finished is not touched, except for the fixes below
+- Small tests: does it load, can you walk, do saves work. Nothing takes over the computer without asking "Hands off? Say GO."
+- Claude does all of it. Codex gets an area for a bug check and the last polish only when Chris says so
+
+### Step 1: the groundwork, all 61 places in one go
+
+- [ ] **One table in one file:** number, our name, spot, size, height, direction of the door, stage
+- **Stages:** 0 not placed, 1 groundwork, 2 real shape, 3 detail, 4 aged, 5 inside
+- **A building:** level ground, the real outline, a plain solid block with the right height and roof shape, a path and a driveway to the road
+- **A field, lot, park or trail:** its real shape on the ground, in the right surface, edges marked
+- If a building stands there already, it is marked as the place. No second one
+- Each plain block has a small number you can read up close, only in the test version
+- No detail, no wear, no insides yet. Nothing blocks a road, a door or another building
+- If the real spot cannot be found: the best one, marked "guess"
+
+**Order:** the south first, then Main Street and the town, then river, dam and hills, then the edges.
+
+- [ ] **Airfield:** the runway must look like a runway, not a road: no lane lines, square ends, numbers, grass beside it. Hangars, emergency helipad, fuel tank, parking
+- [ ] **School:** field with track and stands, gym, middle school, elementary school, district office, garden. The evacuation zone is built already, it goes on the real field
+- [ ] **Ball field on Main Street:** a version is built and switched off. It goes in its real place and gets switched on
+- [ ] **The dam** is only a gray lump today. Its real size and height, with the lake behind it at the right level
+- [ ] **The new places, 49 to 61,** further down
+- [ ] **The old railroad trail,** groundwork only: through town past the silos, with its trestles, the railcar bridge and a spot for one boxcar by the silos
+- [ ] **The ways out,** groundwork only: school field, airfield, boat landing, roadblock on the highway west, the trail, and the hill above the school
+
+### Step 2: show Chris, then stop
+
+- [ ] One picture of the whole map from above, every place numbered and colored by stage. The count, like "40 of 61 placed", and which spots are a guess. Speed before and after. **Then stop.** Chris walks it and says what is in the wrong spot
+
+### Step 3: after his yes, area by area
+
+The south until it is complete: real shapes for the whole area, then detail, then age, then insides. Then the next area. The 302 buildings on the new land need their aging too.
+
+**Speed rule:** each building gets three versions: full up close, simple from across the street, a plain shape far away. Insides only exist when you are near. Measure the same seven spots after each area. If an area costs more than 3 frames a second, that gets fixed before the next one.
+
+**Fixes, together with the south:**
+
+- [ ] 1. **Walls that only exist from the front.** The low wall with HIGH SCHOOL on it, the one like it on the other side of the steps, and the long retaining wall can be seen through from behind. A real back and real thickness. Then every building and wall we made ourselves, from all sides and from above, with a list of what was found. A small automatic check so it cannot come back
+- [ ] 2. **The ramp.** Left of the entrance a handrail runs along the wall with only grass under it. The concrete ramp that belongs there, joined to the porch, rails on both sides, and you can walk it
+- [ ] 3. **The entrance.** Some white beams over the porch seem to end in the air: join them. Close the black gap beside the door frame
+- [ ] 4. **Leaning pipes on the front wall:** if they are loose drain pipes they stay, with a bracket or a broken end to see
+- [ ] 5. The roof gap above the three school windows
+- [ ] 6. The long retaining wall: level rows, not slanted
+- [ ] 7. The SLOW sign: its letters run over the border
+- [ ] 8. Rocks near the school look like flat slabs. A real shape, sunk into the ground
+- [ ] 9. Fir trees: no bare spike of trunk on top
+- [ ] 10. Two pale lines run across the big river on the map, near where the rivers meet. Find out what they are. Seams go
+
+### Step 4: the painted view outside the box
+
+- [ ] Mountains, forest and river that look like a real photo in the distance, with haze. Simple shapes, no single trees, no shadows. Trees and slopes hide our edge, so there is no hard line. The flat green strip in the south, the cut-off lake in the north and the dark sides on the map belong to this too. The lake and both rivers run on into the distance without a break. Time of day, weather and snow still change it. One picture from the hill and one from the airfield, before and after
+
+### Written down for later, not built now
+
+- Burlingame Flats, Mount Verity and Cedar-Woolsey have real freight tracks: rail yards with locked boxcars. You cut the chain with the grinder, it is loud, every car holds something different
+- Every other town gets the same groundwork step first
+- Community mailboxes, the kind with many small doors and one lock
+
 ## Five passes, for every building (Dec 31, 2026, 3:00 PM)
 
 **Chris:** "They're decent. They still need a lot of work. The church is still basic shapes. The cement thing is in the game, but it needs a little bit more detail work."
@@ -167,6 +234,22 @@ Three states of the water, one number for the whole valley, slow enough that you
   - Your companion takes off the cap, says nothing, and waits until you go
   - **One stands apart, under a tree of its own:** two rough boards tied with twine, set so far over that it is an X. **That is on purpose. Do not straighten it.** Nothing explains it. If you look at it for long, one of the two says: "Somebody put that one in crooked." And after a while the other one: "No. I don't think they did."
 
+
+## New on Jan 1, 2027 (Chris): they really exist
+
+- [ ] 49. **The dam warning siren** on a tall pole in town, a locked box at its foot. Later you can switch it on, and it draws the dead from the whole valley
+- [ ] 50. The clinic, small and modern. If ours is in the right spot, it is marked
+- [ ] 51. The dentist in an old shop on Main Street
+- [ ] 52. The ambulance station
+- [ ] 53. The food bank on Main Street
+- [ ] 54. The community center at the end of the trail
+- [ ] 55. The gas station on the highway with a drive-in burger place beside it
+- [ ] 56. The hardware store with a yard. If ours is in the right spot, it is marked
+- [ ] 57. The auto parts store and a tow yard
+- [ ] 58. The county road yard: a big shop, a sand pile, a fuel tank
+- [ ] 59. The cement company's office with walls ten inches thick. Check first if it is the same building as number 10
+- [ ] 60. The motel with a restaurant on the highway
+- [ ] 61. The garbage and recycling station east of town
 
 ## Not in the game, and why
 
