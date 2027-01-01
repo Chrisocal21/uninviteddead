@@ -6,11 +6,11 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Jan 1, 2027, 8:50 AM
+**Last update:** Jan 1, 2027, 9:20 AM
 
-- **Step:** Everything of Dec 31 goes live, without the sound. Chris saw the numbers and said yes
-- **Doing:** Five steps for today: 1. this push. 2. the fire, dropping and picking up things, the dead falling like people. 3. the loading time, the memory and the lost frames of the bigger map. 4. the high school (finished from outside, on `wip/real-2`). 5. bags. In the background: Chris's nine Meshy models
-- **Next:** Step 2
+- **Step:** 3, the loading time, the memory and the lost frames of the bigger map
+- **Doing:** Five steps for today: 1. everything of Dec 31 but the sound (live since 8:50 AM). 2. the fire, dropping and picking up things, the dead falling like people (live with this push). 3. the loading time, the memory and the lost frames of the bigger map. 4. the high school (finished from outside, on `wip/real-2`). 5. bags. In the background: Chris's nine Meshy models
+- **Next:** Step 4, the school, and 5, bags
 - **The live game:** before this push it was 628049c, tagged `before-2027-01-01`, so that we can go back
 - **Stuck or broken:** nothing
 - **Waiting on Chris:** nothing. What he can try is in [CHRIS_TESTS.md](CHRIS_TESTS.md)
@@ -58,6 +58,8 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 
 **Jan 1, 2027**
 
+- **9:20 AM** **Live: a fire that flickers and smokes, dropping and picking up things, and the dead fall like people.** L drops what is in your hand or what you point at in your pack, and it lies there as what it is. The fire is Codex's work. Looked at once in the game: a fire on Main Street, a plank dropped beside it, one of the dead lying flat on the road
+- **8:50 AM** **Live: the whole day's work of Dec 31,** without the sound. Chris saw the numbers and said yes. To go back there is the tag `before-2027-01-01`. One slip: the first push went out while the check of the roadmap page was red, two dates were missing there. Put right five minutes later, and from now on nothing is pushed unless every test is green
 - **8:10 AM** **The whole day's work is measured** against what is live, nobody at the computer: 69 frames on average, 73 before. The street of the first houses is faster, 63 instead of 56. A first visit takes 89 seconds to load instead of 66, a later one 49 instead of 37, and the graphics chip needs 3.6 GB instead of 2.9. Most likely the bigger map: it is three times as much land. A first round was thrown out, because it had measured the live game twice. **The old house with its door 10 m up** has no door there any more, and its wall is closed. All 1,968 tests pass, looked at in the game
 - **2:39 AM** **The day's work is one game** (on `day/dec-31`): the grown map, the fire hall, both churches, the silos, the fast street and his bugs. All 1,967 tests pass, the build works, and the fire hall and two streets were looked at without an error. Coming together would have left the third engine door dark inside, the tests caught it
 - **2:34 AM** **The birds and the pistol (27), and most likely the hum (26)** (on `wip/sound`). Nature was one recording, the same in both ears however you turned. Now it comes from five places round you that stay where they are. Every shot had the echo of a big room on it, outdoors too: gone, only the hills answer. The pistol is less than half as loud. The hum in the bird recording is cut out. All 1,757 tests pass and it runs in the game without an error. Chris has to hear it
