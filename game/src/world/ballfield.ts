@@ -9,7 +9,7 @@ export const FIELD_OPEN: boolean = false;
 export const FIELD_KINDS = ['backstop', 'dugout', 'stand', 'gear', 'bases', 'swings', 'slide', 'spinner'] as const;
 export type FieldKind = (typeof FIELD_KINDS)[number];
 /** One solid piece in its thing's own frame. `wire`: you bump into it, but a shot and a look go through. */
-export type Part = { x: number; z: number; w: number; d: number; y0: number; y1: number; yaw?: number; wire?: true };
+export type Part = { x: number; z: number; w: number; d: number; y0: number; y1: number; yaw?: number; wire?: true; stair?: true };
 /** Home plate, and which way the field opens. In its own frame the outfield is at +z, first base at -x and third at +x. */
 export const HOME = { x: -237, z: 67, yaw: 0.262 } as const;
 /** From base to base, and from home to the pitcher (m). */

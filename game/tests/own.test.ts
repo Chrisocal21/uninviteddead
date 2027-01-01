@@ -3,8 +3,13 @@ import { sdPolygon } from '../src/land/valley/geom';
 import { AREA, CONCRETE, PLOTS } from '../src/world/concrete';
 import { computeCover } from '../src/land/valley/generate/biomes';
 import type { Walk } from '../src/land/valley/types';
-import { FIXTURES, GREEN, HALL, HEDGE, OWNS, ROPE, WHITE, alongWalk, churchGround, churchHedge, fixtureSolids, greenSteps, hallOutline, ownSolids, partsOf, spotOf, stays, walkGround } from '../src/world/own';
+import { FIXTURES, GREEN, HALL, HEDGE, OWNS, ROPE, WHITE, alongWalk, churchGround, churchHedge, fixtureSolids, greenSteps, hallOutline, keptFree, ownSolids, partsOf, spotOf, stays, walkGround } from '../src/world/own';
 import { street } from '../src/world/plots';
+import { climbs } from '../src/world/climbs';
+import { walls } from '../src/world/solid';
+import { Walker } from '../src/player/walker';
+import type { Solid } from '../src/gun/cast';
+import type { Pt } from '../src/land/valley/types';
 
 describe('the town hall', () => {
   const at = PLOTS.findIndex((q) => q.own === 'hall'), q = PLOTS[at];
@@ -44,12 +49,23 @@ describe('the two churches', () => {
     const f = FIXTURES.find((x) => x.what === 'steps')!, all = fixtureSolids(f, () => 0); last = WHITE.floor; for (const s of all) { expect(last - s.y1).toBeLessThanOrEqual(0.25); last = s.y1; }
     for (const p of all[0].points) expect(sdPolygon(p, PLOTS[135].p)).toBeGreaterThan(-0.05); // they stand before the wall, not in it
   });
+  it('has stairs that carry you: whoever walks straight ahead comes up to the door, without a jump', () => {
+    const flat = { waterDepthAt: () => 0, trunksNear: () => [], inside: () => true, height: 100 }, walk = (q: (typeof PLOTS)[number], more: Solid[], ground: number, from: Pt, to: Pt) => {
+      const own = ownSolids(q)!, house = walls(own.walls), top = climbs([...own.tops, ...more]), w = new Walker({ ...flat, heightAt: () => ground, topAt: top.topAt, wallPush: (x, z, r, feet) => { const a = house(x, z, r), b = top.push(a?.x ?? x, a?.z ?? z, r, feet); return b ?? a; } });
+      w.place(from.x, from.z, Math.atan2(from.x - to.x, from.z - to.z)); for (let i = 0; i < 600 && Math.hypot(w.x - to.x, w.z - to.z) > 0.15; i++) w.update(1 / 60, { forward: 1, strafe: 0, run: false, crouch: false, jump: false }); return w;
+    };
+    const s = WHITE.stairs, z = (s.z0 + s.z1) / 2 + 0.05, white = walk(PLOTS.find((q) => q.own === 'white')!, FIXTURES.filter((f) => f.what === 'steps').flatMap((f) => fixtureSolids(f, () => 0)), WHITE.floor - s.n * s.rise - 0.05, spotOf(WHITE.base, WHITE.block.x0 - s.n * s.run - 0.8, z), spotOf(WHITE.base, WHITE.block.x0 + 0.6, z)); expect(white.y).toBeCloseTo(WHITE.floor, 2);
+    const g = GREEN, m = (g.tower.front + g.landing.z1) / 2, green = walk(PLOTS.find((q) => q.own === 'green')!, [], g.floor - g.stairs.n * g.stairs.rise - 0.05, spotOf(g.base, g.landing.x0 - g.stairs.n * g.stairs.run - 0.8, m), spotOf(g.base, 0, m)); expect(green.y).toBeCloseTo(g.floor, 2);
+    // and its rail holds you up there, at the far end and at the front
+    const low = g.floor - g.stairs.n * g.stairs.rise - 0.05, on = walk(PLOTS.find((q) => q.own === 'green')!, [], low, spotOf(g.base, g.landing.x0 - g.stairs.n * g.stairs.run - 0.8, m), spotOf(g.base, g.landing.x1 + 3, m)); expect(on.y).toBeCloseTo(g.floor, 2);
+    const top = climbs(ownSolids(PLOTS.find((q) => q.own === 'green')!)!.tops), edge = spotOf(g.base, 0.5, g.landing.z1); expect(top.push(edge.x, edge.z, 0.3, g.floor)).not.toBeNull();
+  });
   it('has a bell rope that hangs in the porch, clear of the door and of where you walk in', () => {
     const { block: B, stairs } = WHITE; expect(ROPE.x).toBeGreaterThan(B.x0); expect(ROPE.x).toBeLessThan(B.door); expect(ROPE.z).toBeGreaterThan(stairs.z1); expect(ROPE.z).toBeLessThan(B.z1);
   });
   it('has a hedge at its foot: none in a wall, on the flight, on the stairs or before the porch, and it comes after everything else that was planted', () => {
     const all = churchHedge(), { base, stairs, block } = WHITE, planted = CONCRETE.planted!; expect(planted.slice(-all.length)).toEqual(all);
-    for (const [i, p] of all.entries()) { const r = 0.55 * HEDGE[i][2]; expect(sdPolygon(p, PLOTS[135].p)).toBeGreaterThan(r); expect(sdPolygon(p, walkGround(0.16))).toBeGreaterThan(r); expect(sdPolygon(p, [[-1.9, stairs.z0], [block.x0, stairs.z0], [block.x0, stairs.z1], [-1.9, stairs.z1]].map(([x, z]) => spotOf(base, x, z)))).toBeGreaterThan(r * 0.5); }
+    for (const [i, p] of all.entries()) { const r = 0.55 * HEDGE[i][2]; expect(keptFree(p)).toBe(false); expect(sdPolygon(p, PLOTS[135].p)).toBeGreaterThan(r); expect(sdPolygon(p, walkGround(0.16))).toBeGreaterThan(r); expect(sdPolygon(p, [[-1.9, stairs.z0], [block.x0, stairs.z0], [block.x0, stairs.z1], [-1.9, stairs.z1]].map(([x, z]) => spotOf(base, x, z)))).toBeGreaterThan(r * 0.5); }
   });
   it('changes only what is drawn of the ground, not the land', () => {
     const was = CONCRETE.walks!.filter((w) => w.drawn !== 'only').map(({ drawn: _, ...w }) => w), now = churchGround(was, PLOTS[135]); expect(now.map(({ drawn: _, ...w }) => w).slice(0, was.length)).toEqual(was);

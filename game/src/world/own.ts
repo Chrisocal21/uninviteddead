@@ -48,24 +48,24 @@ export const WHITE = {
   block: { x0: 1.3, x1: 7.15, z0: 5.56, z1: 12.5, /** The open corner. */ door: 2.7 }, tower: { x0: 3.35, x1: 6.35, z0: 6.7, z1: 9.7, eave: 7.7, top: 10.7 },
   window: { half: 1.45, sill: 0.3, spring: 1.7 }, stairs: { n: 10, rise: 0.19, run: 0.3, z0: 9.95, z1: 11.3 },
 } as const;
-/** What was planted at its foot: a hedge before the block, a big one at the corner, and two beside the pointed window. In the church's own frame, and how big. */
-export const HEDGE: readonly (readonly [number, number, number])[] = [[2.5, 13.5, 0.62], [3.45, 13.55, 0.7], [4.4, 13.5, 0.72], [5.35, 13.55, 0.7], [6.3, 13.5, 0.62], [8.15, 8.5, 0.85], [-3.9, 10.45, 0.8], [-3.05, 10.3, 0.42]];
+/** What was planted at its foot: a hedge before the block, a big one at the corner, and two at the other corner, clear of the flight. In the church's own frame, and how big. */
+export const HEDGE: readonly (readonly [number, number, number])[] = [[2.5, 13.5, 0.62], [3.45, 13.55, 0.7], [4.4, 13.5, 0.72], [5.35, 13.55, 0.7], [6.3, 13.5, 0.62], [8.15, 8.5, 0.85], [-4.9, 10.45, 0.8], [-4.15, 10.3, 0.42]];
 /** The rope of its bell hangs in the open corner by the door. It only hangs there so far. */
 export const ROPE = { x: 2.2, z: 11.85 } as const;
-type Box3 = { x0: number; x1: number; z0: number; z1: number; /** Over the floor. */ y1: number };
+type Box3 = { x0: number; x1: number; z0: number; z1: number; /** Over the floor. */ y1: number; stair?: true };
 const round = (b: Base, { x0, x1, z0, z1 }: Omit<Box3, 'y1'>): Pt[] => [spotOf(b, x0, z0), spotOf(b, x1, z0), spotOf(b, x1, z1), spotOf(b, x0, z1)];
 /** The stairs up to the green church's door and what is at their top, as boxes you can climb. */
 export function greenSteps(): Box3[] {
-  const { landing: l, stairs: s, front, bed } = GREEN; return [{ x0: l.x0, x1: l.x1, z0: front, z1: l.z1, y1: 0 }, ...Array.from({ length: s.n }, (_, i) => ({ x0: l.x0 - (i + 1) * s.run, x1: l.x0 - i * s.run, z0: GREEN.tower.front, z1: l.z1, y1: -(i + 1) * s.rise })), { x0: bed.x0, x1: bed.x1, z0: l.z1, z1: bed.z1, y1: bed.top }];
+  const { landing: l, stairs: s, front, bed } = GREEN; return [{ x0: l.x0, x1: l.x1, z0: front, z1: l.z1, y1: 0, stair: true }, /* the rail of pipe at its far end and along its front */ { x0: l.x1 - 0.09, x1: l.x1, z0: front, z1: l.z1, y1: 0.95 }, { x0: l.x0, x1: l.x1, z0: l.z1 - 0.09, z1: l.z1, y1: 0.95 }, ...Array.from({ length: s.n }, (_, i) => ({ x0: l.x0 - (i + 1) * s.run, x1: l.x0 - i * s.run, z0: GREEN.tower.front, z1: l.z1, y1: -(i + 1) * s.rise, stair: true as const })), { x0: bed.x0, x1: bed.x1, z0: l.z1, z1: bed.z1, y1: bed.top }];
 }
 /** What of such a building is solid where it is not simply its outline. `walls` keep you out, `tops` can be climbed. */
 export function ownSolids(q: Plot): { walls: Pt[][]; tops: Climb[] } | null {
   if (q.own === 'white') { // you can stand in the corner by the door
-    const { base, half, back, front, block: b, stairs: s, floor } = WHITE, tops = [{ x0: b.x0, x1: b.door, z0: front, z1: b.z1, y1: 0 }, { x0: b.x0, x1: b.x0 + 0.08, z0: s.z1, z1: b.z1, y1: 0.95 }];
-    return { walls: [round(base, { x0: -half, x1: half, z0: back, z1: front }), round(base, { x0: b.door, x1: b.x1, z0: b.z0, z1: b.z1 }), round(base, { x0: b.x0, x1: b.door, z0: b.z1 - 0.1, z1: b.z1 })], tops: tops.map((t) => ({ points: round(base, t), y0: q.low, y1: floor + t.y1 })) };
+    const { base, half, back, front, block: b, stairs: s, floor } = WHITE, tops: Box3[] = [{ x0: b.x0, x1: b.door, z0: front, z1: b.z1, y1: 0, stair: true }, { x0: b.x0, x1: b.x0 + 0.08, z0: s.z1, z1: b.z1, y1: 0.95 }];
+    return { walls: [round(base, { x0: -half, x1: half, z0: back, z1: front }), round(base, { x0: b.door, x1: b.x1, z0: b.z0, z1: b.z1 }), round(base, { x0: b.x0, x1: b.door, z0: b.z1 - 0.1, z1: b.z1 })], tops: tops.map((t) => ({ points: round(base, t), y0: q.low, y1: floor + t.y1, ...(t.stair ? { stair: t.stair } : {}) })) };
   }
   if (q.own !== 'green') return null; const { base, half, back, front, tower, floor } = GREEN;
-  return { walls: [round(base, { x0: -half, x1: half, z0: back, z1: front }), round(base, { x0: -tower.half, x1: tower.half, z0: tower.back, z1: tower.front })], tops: greenSteps().map((b) => ({ points: round(base, b), y0: q.low, y1: floor + b.y1 })) };
+  return { walls: [round(base, { x0: -half, x1: half, z0: back, z1: front }), round(base, { x0: -tower.half, x1: tower.half, z0: tower.back, z1: tower.front })], tops: greenSteps().map((b) => ({ points: round(base, b), y0: q.low, y1: floor + b.y1, ...(b.stair ? { stair: b.stair } : {}) })) };
 }
 
 /** Things that stand by themselves next to the real places. `yaw` 0 faces south. */
@@ -102,14 +102,14 @@ export function partsOf({ what }: Fixture): Part[] {
   if (what === 'board') return [{ x: 0, z: 0, w: BOARD.wide, d: 0.14, y0: -0.3, y1: BOARD.high }];
   if (what === 'notice') return [{ x: 0, z: 0, w: NOTICE.wide, d: 0.12, y0: -0.3, y1: NOTICE.high }];
   if (what === 'walk') return []; // it lies on the ground
-  if (what === 'steps') { const { n, rise, run, z0, z1 } = WHITE.stairs; return Array.from({ length: n }, (_, i) => ({ x: -(i + 0.5) * run, z: (z1 - z0) / 2, w: run, d: z1 - z0, y0: -2.6, y1: -(i + 1) * rise })); }
+  if (what === 'steps') { const { n, rise, run, z0, z1 } = WHITE.stairs; return [...Array.from({ length: n }, (_, i): Part => ({ x: -(i + 0.5) * run, z: (z1 - z0) / 2, w: run, d: z1 - z0, y0: -2.6, y1: -(i + 1) * rise, stair: true })), ...Array.from({ length: n }, (_, i): Part => ({ x: -(i + 0.5) * run, z: z1 - z0 - 0.04, w: run, d: 0.08, y0: -(i + 1) * rise, y1: 0.92 - (i + 1) * rise, wire: true }))]; } // the steps, and the thin bars of their rail
   const { wide, deep, high, bays } = SHELTER, posts = Array.from({ length: bays + 1 }, (_, i) => ({ x: (i / bays - 0.5) * wide, z: -deep / 2, w: 0.09, d: 0.09, y0: -0.3, y1: high }));
   return [...posts, ...[-1, 1].map((s) => ({ x: (s * wide) / 2, z: deep / 2, w: 0.09, d: 0.09, y0: -0.3, y1: high })), { x: wide * 0.2, z: -deep / 2 + 0.28, w: wide * 0.55, d: 0.36, y0: 0.38, y1: 0.46 }];
 }
 const boxAt = (f: Fixture, p: Part): Pt[] => ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([u, v]) => { const q = spotOf({ x: p.x, z: p.z, yaw: p.yaw ?? 0 }, (u * p.w) / 2, (v * p.d) / 2); return spotOf(f, q.x, q.z); });
 /** What its heights are counted from: the ground, or the floor it leads up to. */
 export const levelOf = (f: Fixture, groundAt: (x: number, z: number) => number) => (f.what === 'steps' ? WHITE.floor : groundAt(f.x, f.z));
-export function fixtureSolids(f: Fixture, groundAt: (x: number, z: number) => number): Solid[] { const g = levelOf(f, groundAt); return partsOf(f).map((p) => ({ points: boxAt(f, p), y0: g + p.y0, y1: g + p.y1, ...(p.wire ? { wire: true as const } : {}) })); }
+export function fixtureSolids(f: Fixture, groundAt: (x: number, z: number) => number): (Solid & Climb)[] { const g = levelOf(f, groundAt); return partsOf(f).map((p) => ({ points: boxAt(f, p), y0: g + p.y0, y1: g + p.y1, ...(p.wire ? { wire: p.wire } : {}), ...(p.stair ? { stair: p.stair } : {}) })); }
 /** What you put down in an old save comes first: the thing makes way for it. */
 const APART = 2.9;
 export const stays = (f: Fixture, stood: readonly Pt[]) => { const all = partsOf(f).map((p) => ({ ...spotOf(f, p.x, p.z), r: Math.max(p.w, p.d) / 2 })); return stood.every((q) => all.every((p) => Math.hypot(p.x - q.x, p.z - q.z) > APART + p.r)); };

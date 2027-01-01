@@ -34,7 +34,7 @@ export function white(c: Crew, q: Plot, { groundAt }: Site) {
     tracery(c, m, age); laps(close, foot, ridge - 0.1, (y) => { const a = edge(y), w = y > o.sill - 0.15 && y < apex + 0.15 ? arch(o.half, o.spring, Math.min(y, apex)) + 0.17 : 0; return w ? [[a, m - w], [m + w, L - a]] : [[a, L - a]]; }, LAP, SEAM, (x) => ground(x));
     if (!happened(age, luck(base.x, base.z, 'corner lamp'), 0.3)) wallLamp(c, 0.5, 2.35);
     // under the roof of the porch: what there is to read, and the warm air of the stove below comes out of a grille
-    const at = wide + (B.door - B.x0) / 2, lot = (n: string) => luck(base.x, base.z, n); board(c, at, 1.55, age, lot); grille(c, at - 0.3, at + 0.3, 0.12, 0.44); }
+    const at = wide + (B.door - B.x0) / 2, /* between the casing of the window and the inner wall */ free = at + 0.15, lot = (n: string) => luck(base.x, base.z, n); board(c, free, 1.55, age, lot); grille(c, at - 0.3, at + 0.3, 0.12, 0.44); }
   shell.slab(0, 0.15, foot, T - 0.1, 0, 0.045, TRIM); plinth(wide);
   for (const s of [-1, 1]) {
     L = s < 0 ? f.wall([-half, back], [-half, front], T) : f.wall([half, front], [half, back], T); quad(shell, 0, L, foot, 0, 0, LAP, [0, 0, 0]); const h = row((s < 0 ? [10.2, 13, 15.8] : [9.4, 12.2]), 0.9, 0.9, 2.5); wallFace(shell, L, 0, T, h, LAP); laps(close, foot, T, (y) => between(L, h, y), LAP, SEAM, (x) => ground(x)); windows(c, h, win, L); for (const x of [0, L - 0.15]) if (s < 0 || x) shell.slab(x, x + 0.15, foot, T, 0, 0.045, TRIM); plinth(L);
@@ -119,7 +119,7 @@ function laps(k: Kit, y0: number, y1: number, free: (y: number) => [number, numb
       const [c, d] = same ? up[i] : [p, q], o = k.spot(p, y, 0); for (let x = p, n = 0; x < q - 0.06; n++) {
         const lot = luck(o.x + n * 1.7, o.z + y * 3.1, 'lap'), end = x + 2.3 + 2.5 * lot, e = q - end < 0.7 ? q : end, tl = x === p ? c : Math.max(x + 0.003, c), tr = e === q ? d : Math.min(e - 0.003, d), x0 = x === p ? x : x + 0.003, x1 = e === q ? e : e - 0.003; x = e; if (Math.max(ground(x0), ground(x1)) > t + 0.1 && Math.min(ground(x0), ground(x1)) > t) continue;
         k.face([[x0, y, O], [x1, y, O], [tr, t, I], [tl, t, I]], shaded(l, 0.93 + 0.1 * luck(o.z + y, o.x + n * 2.3, 'tone')), undefined, tr - tl < 0.05 ? [0, 0, 1] : undefined).face([[x0, y, 0], [x1, y, 0], [x1, y, O], [x0, y, O]], dark); quad(k, x0, x1, y - 0.014, y, 0.0062, dark);
-        for (let u = x0 + 0.05; u < x1 - 0.02; u += 0.81) quad(k, u - 0.005, u + 0.005, y + 0.03, y + 0.04, 0.0155, nail);
+        for (let u = x0 + 0.05; u < x1 - 0.02; u += 0.81) quad(k, u - 0.004, u + 0.004, y + 0.031, y + 0.039, 0.0155, nail);
       }
     });
   }
@@ -134,8 +134,8 @@ function flue({ shell, trim }: Crew, x: number, foot: number, ground: number, to
 function grille({ trim }: Crew, a: number, b: number, y0: number, y1: number) { quad(trim, a, b, y0, y1, 0.018, BLACK); casing(trim, { from: a, to: b, y0, y1 }, 0.03, 0.034, IRON, true); const n = Math.round((b - a) / 0.045); for (let i = 1; i < n; i++) { const x = a + ((b - a) * i) / n; trim.slab(x - 0.006, x + 0.006, y0, y1, 0.018, 0.03, IRON); } trim.slab(a, b, (y0 + y1) / 2 - 0.008, (y0 + y1) / 2 + 0.008, 0.018, 0.032, IRON); }
 /** The board with what was on that month. */
 function board({ trim }: Crew, x: number, y: number, age: number, lot: (n: string) => number) {
-  const w = 0.47, h = 0.34, CORK = look('plain', 0.33, 0.2, 0.1, 0.95); trim.slab(x - w, x + w, y - h, y + h, 0, 0.026, CORK); for (const [a, b, u, v] of [[-w - 0.04, w + 0.04, h, h + 0.05], [-w - 0.04, w + 0.04, -h - 0.05, -h], [-w - 0.04, -w, -h, h], [w, w + 0.04, -h, h]]) trim.slab(x + a, x + b, y + u, y + v, 0, 0.045, look('wood', 0.75, 0.55, 0.4));
-  (['supper', 'yardsale', 'dance'] as Pic[]).forEach((id, i) => { if (!happened(age, lot(`paper ${i}`), 0.5)) hang(trim, id, x + (i - 1) * 0.31, y + [0.06, -0.08, 0.04][i], 0.03 + i * 0.001, 0.27, 0.27 * 1.25, (lot(`crooked ${i}`) - 0.5) * (0.08 + 0.5 * age), 1 - 0.25 * age); });
+  const w = 0.43, h = 0.34, CORK = look('plain', 0.33, 0.2, 0.1, 0.95); trim.slab(x - w, x + w, y - h, y + h, 0, 0.026, CORK); for (const [a, b, u, v] of [[-w - 0.04, w + 0.04, h, h + 0.05], [-w - 0.04, w + 0.04, -h - 0.05, -h], [-w - 0.04, -w, -h, h], [w, w + 0.04, -h, h]]) trim.slab(x + a, x + b, y + u, y + v, 0, 0.045, look('wood', 0.75, 0.55, 0.4));
+  (['supper', 'yardsale', 'dance'] as Pic[]).forEach((id, i) => { if (!happened(age, lot(`paper ${i}`), 0.5)) hang(trim, id, x + (i - 1) * 0.28, y + [0.06, -0.08, 0.04][i], 0.03 + i * 0.001, 0.27, 0.27 * 1.25, (lot(`crooked ${i}`) - 0.5) * (0.08 + 0.5 * age), 1 - 0.25 * age); });
 }
 /** The rack by the door with the hymn books, as many as somebody brought back. */
 function hymns({ trim }: Crew, x: number, y: number, age: number, seed: number) {
