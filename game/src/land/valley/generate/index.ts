@@ -11,6 +11,19 @@ import { carveWater } from './carve';
 import { computeBiomes, computeCover, computeNormals } from './biomes';
 import { gradeRoads, shapeMarsh, levelFlats } from './places';
 import { gradeStreets } from './streets';
+import type { HeightGrid } from './shape';
+import type { WaterMaps } from './carve';
+
+/** The square in the middle that the land began with, `inner` metres wide, cut out of land that has grown since. */
+export function firstOf(g: HeightGrid, water: WaterMaps, woods: Uint8Array, firs: Uint8Array | undefined, inner: number): { g: HeightGrid; water: WaterMaps; woods: Uint8Array; firs?: Uint8Array } {
+  const grid = gridOf(inner), n = water.mapGrid, m = (grid - 1) / 2 + 1;
+  const cut = <T extends Float32Array | Uint8Array>(all: T, from: number, to: number, each = 1): T => {
+    const out = new (all.constructor as new (n: number) => T)(to * to * each), o = (from - to) / 2;
+    for (let j = 0; j < to; j++) out.set(all.subarray(((j + o) * from + o) * each, ((j + o) * from + o + to) * each), j * to * each);
+    return out;
+  };
+  return { g: { grid, cell: g.cell, size: (grid - 1) * g.cell, h: cut(g.h, g.grid, grid) }, water: { mapGrid: m, level: cut(water.level, n, m), flow: cut(water.flow, n, m, 2), kind: cut(water.kind, n, m) }, woods: cut(woods, n, m), firs: firs && cut(firs, n, m) };
+}
 
 export type GenStage = 'shape' | 'erode' | 'carve' | 'biomes' | 'scatter' | 'plants';
 
@@ -44,8 +57,11 @@ export function generateValley(
     version: GENERATOR_VERSION, key: cacheKey(layout, grid), size: g.size, grid, height: g.h, normals, water, biomes, cover: computeCover(water, layout, g.size), river, tiles: [], plantModels: [],
   };
   // what grows wild looks for its place as if the lawns were mown: it stands where it always stood
-  const valley = createValley(layout.overgrown ? { ...data, cover: computeCover(water, { ...layout, overgrown: undefined }, g.size) } : data);
-  data.tiles = stage('scatter', () => scatterAll(valley, layout));
+  const unkept = { ...layout, overgrown: undefined }, valley = createValley(layout.overgrown ? { ...data, cover: computeCover(water, unkept, g.size) } : data);
+  // land that has grown: its first square is rolled as if nothing lay round it, or a stream beyond the old edge would stir the dice of whole tiles on this side
+  const inner = real && layout.real!.inner, o = inner && inner < layout.size ? firstOf(g, water, real.woods, real.firs, inner) : null;
+  const first = o && createValley({ ...data, firs: o.firs, size: o.g.size, grid: o.g.grid, height: o.g.h, water: o.water, biomes: computeBiomes(o.g, o.water, layout, o.woods), cover: computeCover(o.water, unkept, o.g.size) });
+  data.tiles = stage('scatter', () => scatterAll(valley, layout, first));
   data.plantModels = stage('plants', () => buildAllPlants(layout.seed));
   return data;
 }

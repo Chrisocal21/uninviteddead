@@ -48,7 +48,7 @@ export type Area = { kind: AreaKind; points: Pt[]; soft: number /*edge blend, m*
 export type Viewpoint = { name: string; pos: Pt & { h: number }; look: Pt & { h: number } }; // h = metres above ground (or water)
 export type Layout = {
   /** Real land: the folder its files are in, which version of them, and the middle of its rivers (x, z, metres along). */
-  real?: { base: string; version: number; river: [number, number, number][] };
+  real?: { base: string; version: number; river: [number, number, number][]; /** How wide the land was that it began with (m), if it has grown since. */ inner?: number };
   seed: number; size: number; floor: number; rim: number; ridges: Ridge[]; lake: Lake; river: River; areas: Area[]; viewpoints: Viewpoint[];
   /** What grows where no area says otherwise (default forest). */
   base?: 'forest' | 'meadow';
@@ -63,6 +63,8 @@ export type Layout = {
   walks?: Walk[];
   /** The ground each building stands on: its outline, and how high its floor is. The land there is right already, and nothing may come up through it. */
   pads?: { points: Pt[]; floor: number }[];
+  /** Land that has grown: how many of each there were before, and how far from the middle anybody could get then (m). What came later is laid on the ground of before, and moves none of it inside of that: an old save may have something standing there. */
+  before?: { roads: number; walks: number; pads: number; lots: number; reach: number };
   /** Gravel yards and parking. */
   lots?: Pt[][];
   /** Yards and building sites: the grass is short, and no trees, shrubs or rocks grow inside these. */

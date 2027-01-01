@@ -1,11 +1,12 @@
 /** The first square mile: the real land around Concrete, Washington. x runs east, z runs south, (0, 0) is the middle. */
-import type { Layout } from '../land/valley/types';
+import type { Layout, Pt } from '../land/valley/types';
 import data from './places.json';
+import ring from './ring.json';
 import traced from './traced.json';
 import { trace, type Building, type TracedFile } from './traced';
 import { rowed, type Row } from './rows';
 import { OPEN_AT } from './open';
-import { TOWNS } from './places';
+import { BEGAN, GATES, REACHED, TOWNS, halfOf } from './places';
 import { yearsOf } from './age';
 import { withGone } from './ruin';
 import { overgrownOf, sprungUp } from './overgrown';
@@ -20,7 +21,7 @@ import { churchGround, churchHedge, keptFree, markOwn } from './own';
 import { along, paving, plotOf } from './plots';
 import { newYards } from '../farm/garden';
 import { TOWN_LOTS } from './frontage';
-import { ambulance, clearRamp } from './station';
+import { RAMP, ambulance, clearRamp } from './station';
 import { tradesOf, type Fixed } from './trades';
 import survey from './survey-heights.json';
 import { fitSurveyRoof, type Survey } from './survey';
@@ -53,14 +54,10 @@ const SHOP_SIDE = PLOTS[SHOP_AT].sides.reduce((best, s, i, all) => (s.a.z + s.c.
 
 PLOTS[SHOP_AT].front = SHOP_SIDE; PLOTS[SHOP_AT].door = PLOTS[SHOP_AT].sides[SHOP_SIDE].L / 2;
 
-/** The volunteer fire station: higher than the house it was taken for, flat on top, and its door beside the two for the engines. */
-const FIRE = plotAt(PLOTS, -11, 71);
-{ const q = PLOTS[FIRE]; Object.assign(q, { storey: 4.35, floors: 1, top: q.floor + 4.35, roof: 'flat', door: 4.3 }); }
-
 markOwn(PLOTS, (x, z) => plotAt(PLOTS, x, z));
 
-/** Every building you can go into: its plot, and how it is laid out. */
-export const OPEN: Open[] = OPEN_AT.map(({ x, z, plan }) => ({ plot: plotAt(PLOTS, x, z), plan }));
+/** Every building you can go into: its plot, and how it is laid out. The ones on the land that came later are added with it, further down. */
+export const OPEN: Open[] = OPEN_AT.map(({ x, z, plan }) => ({ plot: plotAt(PLOTS, x, z), plan })).filter((o) => o.plot >= 0);
 
 const VIEWS = [
   { name: 'Main Street', pos: { x: -130, z: 148, h: 1.7 }, look: { x: 60, z: 146, h: 3 } },
@@ -73,12 +70,12 @@ const VIEWS = [
 /** What people left in the streets. Main Street's roadblock and the places you start from stay clear. */
 const WALKS = paving(PLOTS, ROADS);
 export const CLUTTER = clutterOf(PLOTS, ROADS, BRIDGES.map(under), [{ x: -114, z: 147, r: 11 }, ...VIEWS.map((v) => ({ x: v.pos.x, z: v.pos.z, r: 4 }))], OPEN.map((o) => backOf(PLOTS, o)), WALKS, /* the car parts shop and the saw shop */ new Set([plotAt(PLOTS, 74, 168), plotAt(PLOTS, -36, -138)]), VIEWS[VIEWS.length - 1].pos);
-{ const hall = OPEN.find((o) => o.plan === 'fire'); if (hall) clearRamp(PLOTS[hall.plot].sides[PLOTS[hall.plot].front], CLUTTER.items); CLUTTER.items.push(ambulance()); } // after everything that was there, so that keeps its place
+CLUTTER.items.push(ambulance()); // after everything that was there, so that keeps its place
 /* The line of cars that never got out: the last of all, round everything that stands there. */ { const line = queueOf(ROADS, CLUTTER.items); CLUTTER.left = droppedOf(ROADS, line, CLUTTER.items); CLUTTER.items.push(...line); }
 const LOTS = [...TOWN_LOTS.concrete, ...(CLUTTER.parking ?? [])];
 
 export const CONCRETE: Layout = {
-  real: { base: '/assets/map/', version: 6, river: data.river as [number, number, number][] },
+  real: { base: '/assets/map/', version: 7, river: [...data.river, ...ring.river] as [number, number, number][], inner: 2 * BEGAN },
   seed: 98237, size: TOWNS.concrete.size, floor: 0, rim: 0, base: 'meadow', unmown: true,
   ridges: [], areas: [], lake: { outline: [], depth: 0, level: 0 }, river: { points: [], width0: 0, width1: 0, depth: 0 },
   roads: ROADS, walks: churchGround(WALKS, PLOTS.find((q) => q.own === 'white')!), lots: LOTS, bridgeEnds: BRIDGES.flatMap(bridgeEnds), pads: PLOTS.map((q) => ({ points: q.p, floor: q.floor })),
@@ -97,7 +94,7 @@ PLOTS.forEach((q, i) => {
 const SHOPS: Fixed = [{ x: -69, z: 122, trade: 'market' }, { x: 88, z: 121, trade: 'clinic' }, { x: 74, z: 210, trade: 'cafe' }, { x: -36, z: -138, trade: 'saws' },
   { x: -37, z: 170, trade: 'hardware' }, { x: -25, z: 170, trade: 'sports' }, { x: -16, z: 166, trade: 'bakery' }, { x: -8, z: 170, trade: 'barber' }, { x: 1, z: 170, trade: 'theatre' }, { x: 9, z: 170, trade: 'drugs' }, { x: 17, z: 170, trade: 'tavern' },
   { x: 24, z: 170, trade: 'shoes' }, { x: 32, z: 170, trade: 'thrift' }, { x: 40, z: 164, trade: 'bank' }, { x: 48, z: 164, trade: 'books' }, { x: 59, z: 168, trade: 'grocery' }, { x: 74, z: 168, trade: 'auto' },
-  { x: -45, z: 131, trade: 'photo' }, { x: -35, z: 120, trade: 'feed' }, { x: -23.5, z: 125, trade: 'laundry' }, { x: -16, z: 125, trade: 'florist' }, { x: -8, z: 125, trade: 'antiques' }, { x: 50, z: 120, trade: 'hall' }, { x: -11, z: 71, trade: 'fire' }];
+  { x: -45, z: 131, trade: 'photo' }, { x: -35, z: 120, trade: 'feed' }, { x: -23.5, z: 125, trade: 'laundry' }, { x: -16, z: 125, trade: 'florist' }, { x: -8, z: 125, trade: 'antiques' }, { x: 50, z: 120, trade: 'hall' }];
 const TRADES_ = tradesOf(PLOTS, SHOPS, 1909), INTO = [...KIT, ...OPEN.map((o) => o.plot)];
 const YEARS = withGone(PLOTS, ROADS, yearsOf(PLOTS, ROADS, new Set(INTO)), new Set([...INTO, ...TRADES_.keys()]), CLUTTER.items);
 /** The ways out at the back: of the buildings made room by room, and of the houses made of the kit. */
@@ -108,7 +105,30 @@ if (CONCRETE.overgrown) CONCRETE.washed = [{ a: { x: -494.4, z: 33.9 }, b: { x: 
 /** What stands in the yards. It comes last: it knows which houses tell of people, which are gone, and where the brambles are. */
 CLUTTER.left!.push(...yardsOf({ plots: PLOTS, years: YEARS, roads: ROADS, taken: CLUTTER.items, ways: [...BACKS, ...WALKS.filter((w) => w.doorstep !== undefined).map(({ points }) => ({ from: points[0], to: points[points.length - 1] })), ...PLOTS.map((q) => { const s = q.sides[q.front]; return { from: along(s, q.door, 0.1), to: along(s, q.door, 3.4) }; })],
   keep: [...VIEWS.map((v) => ({ x: v.pos.x, z: v.pos.z, r: 4 })), ...newYards().map((y) => ({ x: y.x, z: y.z, r: 5 })), ...(CONCRETE.planted ?? []).filter((v) => v.grows).map((v) => ({ x: v.x, z: v.z, r: 1.3 }))], not: new Set([...KIT, ...YEARS.flatMap((y, i) => (y.gone ? [i] : []))]), grills: new Set(grillsOf(PLOTS, () => true).map((v) => v.plot)) }));
+/**
+ * The land that came later, round the square the town began with. Everything above is rolled first and just as it was before there was any of this, so each house, car and search spot of an old save is where it was, under its old number.
+ * This here is rolled on its own and hung on behind. What stands on it is clean so far: the years have not been over it yet.
+ */
+/**
+ * The volunteer fire station, by the aerial photo: the red roof on the south side of Main Street, between the fenced garden and the old office of the cement works. The register has its number, but an outline
+ * that is two metres off. Ours is as long as the real one and a little less deep. It is higher than a house, flat on top, its door is beside the two for the engines, and the yard in front of it and beside it is paved as far as the sidewalk.
+ */
+const HALL = { n: 293, p: pts([[-818.2, 223.6], [-818.2, 237.4], [-841, 237.4], [-841, 223.6]]), front: { x: -829.6, z: 223.6 }, yard: pts([[-814.5, 211.4], [-814.5, 223.3], [-841.6, 223.3], [-841.6, 237], [-851, 237], [-851, 211.4]]) };
+const BEFORE = { plots: PLOTS.length, roads: ROADS.length, walks: CONCRETE.walks!.length, items: CLUTTER.items.length }, LOTS_BEFORE = LOTS.length;
+{
+  const streets = roadsOf({ roads: ring.roads, bridges: [] }).map((r, i) => ({ ...r, name: `road ${ROADS.length + i}` })), homes: Building[] = ring.buildings.map((b, i) => ({ ...b, kind: b.kind, points: pts(b.points), id: 10000 + i, ...(i === HALL.n ? { points: HALL.p, front: HALL.front } : {}) })), lines = [...OUTLINES, ...homes.map((b) => b.points)], every = [...ROADS, ...streets];
+  /** What was there before is in nobody's way: the old streets near the edge, and the old things beside them. */
+  const keep = [...ROADS.flatMap((r) => r.points.slice(1).flatMap((b, k) => { const a = r.points[k], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 2)); return Array.from({ length: n + 1 }, (_, m) => ({ x: a.x + ((b.x - a.x) * m) / n, z: a.z + ((b.z - a.z) * m) / n, r: r.half + 0.4 })); })), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => ({ x: i.x, z: i.z, r: i.long / 2 + 0.5 })), ...GATES.concrete.map((g) => ({ ...g.arrive, r: 9 }))].filter((k) => Math.max(Math.abs(k.x), Math.abs(k.z)) > 700);
+  const plots = homes.map((b) => plotOf(b, b.id, every, lines.filter((o) => o !== b.points))), hall = plots[HALL.n], ours: Open = { plot: HALL.n, plan: 'fire' }; Object.assign(hall, { storey: 4.35, floors: 1, top: hall.floor + 4.35, roof: 'flat', door: 4.3 });
+  const front = hall.sides[hall.front]; for (let x = RAMP.from; x <= RAMP.to; x += 3) for (let o = 2; o <= RAMP.out; o += 3) keep.push({ ...along(front, x, o), r: 3.4 }); // nothing stands in the way of the engines
+  const walks = paving(plots, streets), all = clutterOf(plots, streets, [], keep, [backOf(plots, ours)], walks, new Set(), undefined, halfOf('concrete'));
+  /** An old save may have something of its own standing wherever one could get then: nothing new stands there. */
+  const out = (at: Pt[]) => at.every((p) => Math.max(Math.abs(p.x), Math.abs(p.z)) > REACHED), items = all.items.filter((i) => out(i.points)), on = new Set(items), wires = all.wires.filter(([a, b]) => on.has(a) && on.has(b)), parking = (all.parking ?? []).filter(out);
+  clearRamp(front, items); YEARS.push(...yearsOf(plots, every, new Set([HALL.n]))); OPEN.push({ ...ours, plot: BEFORE.plots + HALL.n }); TRADES_.set(BEFORE.plots + HALL.n, 'fire'); PLOTS.push(...plots); BUILDINGS.push(...homes); ROADS.push(...streets); CONCRETE.walks!.push(...walks); CLUTTER.items.push(...items); CLUTTER.wires.push(...wires); LOTS.push(...parking, HALL.yard);
+  CONCRETE.pads!.push(...plots.map((q) => ({ points: q.p, floor: q.floor }))); CONCRETE.clear!.push(...homes.map((b) => b.points), ...parking, HALL.yard);
+  CONCRETE.before = { roads: BEFORE.roads, walks: BEFORE.walks, pads: BEFORE.plots, lots: LOTS_BEFORE, reach: REACHED };
+}
 /** Last of all, when everything that keeps away from them has its place: what grew into a way in to one of the real buildings is not there. */
 if (CONCRETE.planted) CONCRETE.planted = CONCRETE.planted.filter((v) => !v.grows || !keptFree(v));
 /* the last of all, so that nothing else moves */ CONCRETE.planted = [...(CONCRETE.planted ?? []), ...churchHedge()];
-export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADES_, clutter: CLUTTER, kit: KIT, years: YEARS };
+export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADES_, clutter: CLUTTER, kit: KIT, years: YEARS, first: BEFORE };

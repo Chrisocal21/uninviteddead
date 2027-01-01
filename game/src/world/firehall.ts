@@ -9,7 +9,7 @@ import { disc } from './fittings';
 import { lid, tube } from './goods';
 import type { Hole, Inside } from './inside';
 import type { Kit, Look } from './kit';
-import { BELL, POLE, RAMP, rampHeight } from './station';
+import { BELL, POLE, RAMP, STEPS, cheeksOf, rampHeight, stepsOf } from './station';
 
 /** Where the hall begins along the front, how high its walls go over the floor, and the step in the middle of its front. */
 const HALL = { from: 8.6, high: 6.35, step: { from: 11.4, to: 20, up: 0.6 } };
@@ -163,13 +163,20 @@ function siren(k: Kit, x: number, y: number, z: number) {
 
 /** What stands and lies in front: the ramp with what is left of its yellow lines, the bell and the flag pole. In the frame of the front. */
 export function fireYard({ shell, trim }: Pair, s: Inside, groundAt: (x: number, z: number) => number, seed: number) {
-  const { from, to, out, side } = RAMP, xs = [from - side, from, 11.9, 14.6, 17.3, to, to + side], ds = [0, 1.6, 3.2, 4.9, out], y = (x: number, d: number) => rampHeight(s, groundAt, x, d), at = (x: number, d: number, up = 0): V => [x, y(x, d) + up, d], rnd = mulberry32(seed ^ 0x3d);
+  const { from, to, out, side } = RAMP, xs = [from - side, from, 11.9, 14.6, 17.3, to, to + side], ds = [0, 0.13, 0.26, 0.4, 0.55, 0.7, 0.85, 1].map((t) => t * out), y = (x: number, d: number) => rampHeight(s, groundAt, x, d), at = (x: number, d: number, up = 0): V => [x, y(x, d) + up, d], rnd = mulberry32(seed ^ 0x3d);
   for (let i = 1; i < xs.length; i++) for (let j = 1; j < ds.length; j++) { const [a, b, u, v] = [xs[i - 1], xs[i], ds[j - 1], ds[j]], l = shaded(CAST, 0.62 + rnd() * 0.1); shell.face([at(a, v), at(b, v), at(b, u)], l, [0, 0, 0]).face([at(a, v), at(b, u), at(a, u)], l, [0, 0, 0]); }
   /** A stripe on the ramp, a little over it, in short pieces: some are worn away. */
   const stripe = (a: V, b: V, w: number, l: Look, worn: number) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / 0.8), dx = b[0] - a[0], dz = b[2] - a[2], len = Math.hypot(dx, dz), px = (-dz / len) * (w / 2), pz = (dx / len) * (w / 2); for (let i = 0; i < n; i++) { if (rnd() < worn) continue; const p = (t: number, g: number) => at(a[0] + dx * t + px * g, a[2] + dz * t + pz * g, 0.014), q = [p(i / n, -1), p((i + 1) / n, -1), p((i + 1) / n, 1), p(i / n, 1)], up = (q[1][2] - q[0][2]) * (q[3][0] - q[0][0]) - (q[1][0] - q[0][0]) * (q[3][2] - q[0][2]); trim.face(up > 0 ? q : q.reverse(), shaded(l, 0.75 + rnd() * 0.3)); } };
   for (const x of xs.slice(1, -1)) stripe([x, 0, 0], [x, 0, out], 0.025, JOINT, 0); for (const d of ds.slice(1, -1)) stripe([from, 0, d], [to, 0, d], 0.025, JOINT, 0);
   for (const h of [s.roll, s.roll2]) if (h) { for (const x of [h.from + 0.45, h.to - 0.45]) stripe([x, 0, 0.25], [x, 0, out - 0.15], 0.13, YELLOW, 0.16); for (let x = h.from + 0.45; x < h.to - 1.2; x += 0.62) stripe([x, 0, out - 0.3], [x + 0.9, 0, out - 1.5], 0.12, YELLOW, 0.3); }
+  behind(shell, s, groundAt);
   bell(shell, trim, BELL.x, at0(s, groundAt, BELL), BELL.out); pole(shell, trim, POLE.x, at0(s, groundAt, POLE), POLE.out);
+}
+/** The steps down at the back, each a block that reaches into the ground, and the walls beside them. In the frame of the front, so the back lies at -D. */
+function behind(k: Kit, s: Inside, groundAt: (x: number, z: number) => number) {
+  const st = stepsOf(s, groundAt); if (!st) return; const { x0, x1, n } = st, { land, run, rise } = STEPS, low = -n * rise - 0.9, block = (a: number, b: number, from: number, to: number, top: number, l: Look) => k.box((a + b) / 2, low, -s.D - (from + to) / 2, b - a, top - low, to - from, l);
+  block(x0, x1, 0, land, -0.02, DULL); for (let i = 1; i <= n; i++) block(x0, x1, land + (i - 1) * run, land + i * run, -0.02 - i * rise + rise * 0.5, shaded(CAST, i % 2 ? 0.72 : 0.78));
+  for (const c of cheeksOf(st)) { block(c.x0, c.x1, c.from, c.to, c.top - 0.07, CAST); k.box((c.x0 + c.x1) / 2, c.top - 0.07, -s.D - (c.from + c.to) / 2, c.x1 - c.x0 + 0.08, 0.07, c.to - c.from + 0.04, DULL); }
 }
 const at0 = (s: Inside, groundAt: (x: number, z: number) => number, { x, out }: { x: number; out: number }) => { const p = s.at(x, -out); return groundAt(p.x, p.z) - s.floor; };
 function bell(k: Kit, trim: Kit, x: number, y: number, z: number) {

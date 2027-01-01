@@ -100,8 +100,9 @@ export function onDoors(plots: readonly Plot[], walls: ReadonlyMap<number, Canva
   return out;
 }
 
-/** Everything written on a town. `field`: whether there is one here that everybody was sent to. `taken`: what stands or lies in the streets. */
-export function marksOf(t: { plots: readonly Plot[]; roads: Road[]; bridges: readonly Bridge[]; years: readonly Years[]; canvases: Canvases; trades: ReadonlyMap<number, TradeName | null>; taken: readonly Pt[][]; groundAt: (x: number, z: number) => number; field: boolean }): Mark[] {
+/** Everything written on a town. `field`: whether there is one here that everybody was sent to. `taken`: what stands or lies in the streets. `first`: how many of the plots and streets were there before the land grew; nothing is written on the others yet. */
+export function marksOf({ first, ...t }: { first?: { plots: number; roads: number }; plots: readonly Plot[]; roads: Road[]; bridges: readonly Bridge[]; years: readonly Years[]; canvases: Canvases; trades: ReadonlyMap<number, TradeName | null>; taken: readonly Pt[][]; groundAt: (x: number, z: number) => number; field: boolean }): Mark[] {
+  if (first) t = { ...t, plots: t.plots.slice(0, first.plots), roads: t.roads.slice(0, first.roads), canvases: { ...t.canvases, walls: new Map([...t.canvases.walls].filter(([i]) => i < first.plots)) } };
   if (town.age <= 0) return []; const { walls, poles } = t.canvases, doors = onDoors(t.plots, walls, t.years); if (!t.field) return doors;
   const net = netOf(t.roads, t.bridges), streets = onStreets(arrowsOf(net, t.plots), t.roads, [...t.taken, ...t.bridges.map(under)], t.groundAt), { flow } = crowdOf(net, t.plots), painted = [...streets, ...onWalls(net, t.plots, t.roads, walls, t.years, streets), ...doors];
   const paper = noticesOf(t.plots, walls, poles, t.years, t.trades, t.roads, FIELD_GATE, (p) => { const i = nearestSpot(net, p); return Math.hypot(net.spots[i].x - p.x, net.spots[i].z - p.z) < 14 ? flow[i] : 0; });

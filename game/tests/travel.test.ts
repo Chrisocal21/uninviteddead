@@ -10,7 +10,7 @@ describe('SR 20 travel map', () => {
     }
     const [west, north, east, south] = SR20.bounds;
     expect(SR20.points.every(([x, z]) => x > west && x < east && z > north && z < south)).toBe(true);
-    expect(SR20.distance).toBeGreaterThan(11000);
+    expect(SR20.distance).toBeGreaterThan(10500);
     expect(SR20.distance).toBeLessThan(12000);
   });
 

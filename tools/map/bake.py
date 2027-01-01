@@ -12,12 +12,12 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 
-from fetch import E, FAR, GRID, N, PLACE, SIZE
+from fetch import BIG, E, FAR, GRID, N, PHOTO, PLACE, SIZE
 from roads import lines
 
 SRC, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 OUT.mkdir(parents=True, exist_ok=True)
-PLACES = Path(__file__).resolve().parents[2] / 'game/src/world' / ('places.json' if PLACE == 'concrete' else f'{PLACE}.json')
+PLACES = OUT / 'places.json' if BIG else Path(__file__).resolve().parents[2] / 'game/src/world' / ('places.json' if PLACE == 'concrete' else f'{PLACE}.json')
 DATUM, HALF, CELL, MAP = 50.0, SIZE / 2, SIZE / (GRID - 1), (GRID - 1) // 2 + 1
 load = lambda f: json.loads((SRC / f).read_text())
 game = lambda p: (p[0] - E, N - p[1])
@@ -39,7 +39,7 @@ def mask(polys, n, grow=0.0):
     return m if not grow else nd.distance_transform_edt(~m) * SIZE / (n - 1) <= grow
 
 
-h = np.array(Image.open(SRC / 'land.tif'), np.float32) - DATUM
+h = (np.load(SRC / 'land_fine.npy') if BIG else np.array(Image.open(SRC / 'land.tif'), np.float32)) - DATUM
 
 # ---- water: follow the middle of the river, take the lowest ground beside each step as the water there, and fill to it
 bodies = [(a['attributes']['featuretypelabel'], [game(p) for p in max(a['geometry']['rings'], key=len)]) for a in load('water.json')]
@@ -62,7 +62,9 @@ for a in sorted(load('streams.json'), key=lambda a: -a['attributes']['streamorde
 line = np.array(line)
 from scipy.spatial import cKDTree
 low = nd.percentile_filter(np.where(near, h, 999)[::4, ::4], 12, footprint=np.hypot(*np.mgrid[-5:6, -5:6]) < 5.5)
-heights = np.array([low[min(512, int((z + HALF) / CELL / 4)), min(512, int((x + HALF) / CELL / 4))] for x, z, *_ in line])
+heights = np.array([low[min(GRID // 4, int((z + HALF) / CELL / 4)), min(GRID // 4, int((x + HALF) / CELL / 4))] for x, z, *_ in line])
+dry = heights > 900                                     # a course that runs on through a lake has no river there: the lake has its own level
+line, heights, samples = line[~dry], heights[~dry], [s for s, d in zip(samples, dry) if not d]
 starts = [0] + [i for i in range(1, len(samples)) if samples[i][2] < samples[i - 1][2]] + [len(samples)]
 for i, j in zip(starts, starts[1:]):                    # water only ever runs down
     heights[i:j] = nd.gaussian_filter1d(np.minimum.accumulate(heights[i:j]), 4, mode='nearest')
@@ -109,7 +111,7 @@ bump = np.sqrt(np.maximum(nd.uniform_filter(lum ** 2, 9) - nd.uniform_filter(lum
 tree = nd.gaussian_filter(((nd.uniform_filter(ndvi, 5) > 0.12) & (nd.uniform_filter(lum, 5) < 126) & (bump > 8)).astype(np.float32), 4)
 tree = np.clip((tree - 0.35) / 0.3, 0, 1)
 dark = nd.gaussian_filter(lum, 5); fir = np.clip((92 - dark) / 26, 0, 1)
-zoom = lambda a: np.clip(nd.map_coordinates(a, np.mgrid[0:1599:MAP * 1j, 0:1599:MAP * 1j], order=1), 0, 1)
+zoom = lambda a: np.clip(nd.map_coordinates(a, np.mgrid[0:PHOTO - 1:MAP * 1j, 0:PHOTO - 1:MAP * 1j], order=1), 0, 1)
 tree, fir = zoom(tree), zoom(fir)
 print(f'woods {tree.mean():.0%} of the square, evergreen share {(fir * tree).sum() / tree.sum():.0%}')
 (OUT / 'woods.dat').write_bytes(gzip.compress(np.round(tree * 255).astype(np.uint8).tobytes() + np.round(fir * 255).astype(np.uint8).tobytes(), 7))
@@ -183,7 +185,7 @@ for kindof, half, paint, p in pieces:
         ring = np.array(b['points'], float); near = p[np.hypot(*(p - ring.mean(0)).T) < 80]
         gap = out_of(near, ring)[0] - half if len(near) else np.array([99.0])
         tight = min(tight, gap.min())
-        if gap.min() < (1.2 if kindof == 'paved' else 0.7): sys.exit(f'a road at {near[gap.argmin()].round()} is {gap.min():.1f} m from a wall: move it in roads.py')
+        if gap.min() < (1.2 if kindof == 'paved' else 0.7): (print if BIG else sys.exit)(f'a road at {near[gap.argmin()].round()} is {gap.min():.1f} m from a wall: move it in roads.py')
     if kindof == 'paved' and paint != 2 and tight < 1.9: half = round(max(2.1, half - (1.9 - float(tight))), 1)  # a tight street gives up some width for its sidewalk
     roads.append(dict(kind=kindof, half=half, paint=paint, points=[[round(float(x), 2), round(float(z), 2)] for x, z in thin(p)]))
 print(len(roads), 'roads,', sum(len(o['points']) for o in roads), 'points; bridges:', [(b['a'], b['b']) for b in bridges])

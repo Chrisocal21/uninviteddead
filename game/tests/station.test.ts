@@ -23,7 +23,7 @@ import { leftovers } from '../src/world/breakdownView';
 import { Kit } from '../src/world/kit';
 import { carPlaces, carSpots, isCar, laneWidth, solidOf } from '../src/world/clutter';
 import { stripOf, stripStreet } from '../src/build/strip';
-import { BROKEN, ENGINE, LOCKER, PANE, PLATE, PRIED, RAMP, TAKEN, TANKFUL, VALVE, axeAt, caseNow, engineOf, glassAt, onEngine, powerAt, rampOf, rampOn, fromTank, waterLeft, yardOf } from '../src/world/station';
+import { BROKEN, ENGINE, LOCKER, NAME, PANE, PLATE, PRIED, RAMP, TAKEN, TANKFUL, VALVE, axeAt, caseNow, engineOf, glassAt, onEngine, powerAt, rampOf, rampOn, fromTank, cheeksOf, plateOf, stepsOf, waterLeft, yardOf } from '../src/world/station';
 import { TRADES } from '../src/world/trades';
 import { restore } from '../src/save/save';
 
@@ -71,6 +71,7 @@ describe('the glass case the axe hangs in', () => {
     const g = hall.into(powerAt(insides)!.x, powerAt(insides)!.z); expect(Math.abs(g.x - p.x)).toBeGreaterThan(PANE.half + 0.4);
   });
   it('says in memory of someone, with a year long before it all began, and no name', () => { expect(PLATE[0]).toBe('In memory'); expect(Number(PLATE[1])).toBeLessThan(2010); expect(PLATE).toHaveLength(2); });
+  it('has room for a name between the two lines, for when there is one', () => { expect(NAME).toBe(''); expect(plateOf('A Name')).toEqual(['In memory', 'A Name', '1978']); });
 });
 const fresh = (): Generator => ({ x: 1, y: 2, z: 3, yaw: 0, left: 0, on: false, held: false, propane: true }), old = (): Generator => ({ x: 1, y: 2, z: 3, yaw: 0, left: 0, on: false, held: false });
 describe('the generator on propane', () => {
@@ -88,7 +89,7 @@ describe('the generator on propane', () => {
 describe('grills in the backyards', () => {
   const all = grillsOf(PLOTS, () => true), start = CONCRETE.viewpoints.at(-1)!.pos;
   it('stand behind homes all over town, never in one', () => {
-    expect(all.length).toBeGreaterThan(20); expect(all.length).toBeLessThan(60); for (const g of all) { expect(PLOTS[g.plot].kind).toBe('house'); for (const q of PLOTS) if (Math.hypot(q.p[0].x - g.x, q.p[0].z - g.z) < 60) expect(sdPolygon(g, q.p)).toBeGreaterThan(0.4); }
+    const was = all.filter((g) => g.plot < AREA.first!.plots); expect(was).toEqual(grillsOf(PLOTS.slice(0, AREA.first!.plots), () => true)); expect(was.length).toBeGreaterThan(20); expect(was.length).toBeLessThan(60); expect(all.length).toBeLessThan(130); for (const g of all) { expect(PLOTS[g.plot].kind).toBe('house'); for (const q of PLOTS) if (Math.hypot(q.p[0].x - g.x, q.p[0].z - g.z) < 60) expect(sdPolygon(g, q.p)).toBeGreaterThan(0.4); }
     expect(all.some((g) => g.x < -250) && all.some((g) => g.z > 300)).toBe(true); expect(new Set(all.map(grillKey)).size).toBe(all.length);
   });
   it('are the same every time, and some have no tank any more', () => { expect(grillsOf(PLOTS, () => true)).toEqual(all); const n = all.filter((g) => g.tank).length; expect(n / all.length).toBeGreaterThan(0.45); expect(n / all.length).toBeLessThan(0.9); });
@@ -105,12 +106,17 @@ describe('the fire station from the street', () => {
   it('slopes off at its sides, so nobody meets a step there, and is nowhere under the ground', () => {
     for (const out of [0.5, 3, 6]) for (let x = RAMP.from - RAMP.side + 0.01; x < RAMP.to + RAMP.side; x += 0.2) { const p = s.at(x, -out); expect(ramp.at(p.x, p.z)).toBeGreaterThanOrEqual(ground(p.x, p.z) - 1e-9); }
     for (const x of [RAMP.from - RAMP.side + 0.01, RAMP.to + RAMP.side - 0.01]) { const p = s.at(x, -1); expect(ramp.at(p.x, p.z) - ground(p.x, p.z)).toBeLessThan(0.02); }
-    expect(on(5, 2)).toBe(-Infinity); expect(on(14, -1)).toBe(-Infinity); expect(on(14, 9)).toBe(-Infinity); expect(rampOf(insides.filter((i) => i !== s), ground)).toBeNull();
+    expect(on(5, 2)).toBe(-Infinity); expect(on(14, -1)).toBe(-Infinity); expect(on(14, RAMP.out + 0.5)).toBe(-Infinity); expect(rampOf(insides.filter((i) => i !== s), ground)).toBeNull();
   });
   it('has no pole, car or bin in front of the engines, and the bell and the flag pole stand beside the way to the door', () => {
     const front = s.front, area = rampOn(front); for (const it of AREA.clutter.items) if (it.kind !== 'paper') for (const p of [it, ...it.points]) expect(sdPolygon(p, area), it.kind).toBeGreaterThan(0);
-    const yard = yardOf(insides, ground), door = s.doors[0].hole; expect(yard).toHaveLength(2);
+    const all = yardOf(insides, ground), yard = all.slice(0, 2), door = s.doors[0].hole; expect(all.length - 2).toBe(cheeksOf(stepsOf(s, ground)!).length);
     for (const { points } of yard) for (const p of points) { const q = s.into(p.x, p.z); expect(q.d).toBeLessThan(-1); expect(q.x < door.from - 1.1 || q.x > door.to + 1).toBe(true); expect(sdPolygon(p, area)).toBeGreaterThan(0.3); for (const r of CONCRETE.roads!) for (let i = 1; i < r.points.length; i++) expect(toSegment(p.x, p.z, r.points[i - 1], r.points[i]).d).toBeGreaterThan(r.half + 1); }
+  });
+  it('has steps down from its back door where the ground lies lower, and none where it does not', () => {
+    const st = stepsOf(s, ground)!, hole = s.doors[1].hole, at = (x: number, out: number) => { const p = s.at(x, s.D + out); return ramp.at(p.x, p.z) - s.floor; }, mid = (hole.from + hole.to) / 2; expect(st.x0).toBeLessThan(hole.from); expect(st.x1).toBeGreaterThan(hole.to);
+    let was = at(mid, 0.01); expect(was).toBeGreaterThan(-0.06); for (let out = 0.1; out < st.out; out += 0.1) { const y = at(mid, out); expect(y).toBeLessThanOrEqual(was + 1e-9); expect(was - y).toBeLessThan(0.08); was = y; } const e = s.at(mid, s.D + st.out); expect(s.floor + was - ground(e.x, e.z)).toBeLessThan(0.25);
+    expect(at(mid, st.out + 0.2)).toBe(-Infinity); expect(at(st.x0 - 0.1, 0.5)).toBe(-Infinity); for (const c of cheeksOf(st)) expect(c.x1 <= st.x0 + 1e-9 || c.x0 >= st.x1 - 1e-9).toBe(true); expect(stepsOf(s, () => s.floor - 0.1)).toBeNull();
   });
   it('has panes in both doors that you can see through, and light comes in by them', () => {
     for (const h of [s.roll!, s.roll2!]) { const all = panesOf(h); expect(all).toHaveLength(12); for (const p of all) { expect(p.from).toBeGreaterThan(h.from); expect(p.to).toBeLessThan(h.to); expect(p.y0).toBeGreaterThan(1); expect(p.y1).toBeLessThan(h.y1); } }
@@ -160,7 +166,7 @@ describe('what is left on the engine', () => {
 });
 describe('the ambulance that did not make it home', () => {
   const a = AREA.clutter.items.find((i) => i.kind === 'ambulance')!, others = AREA.clutter.items.filter((i) => i !== a), on = (u: number, v: number) => ({ x: a.x + u * Math.cos(a.yaw) + v * Math.sin(a.yaw), z: a.z - u * Math.sin(a.yaw) + v * Math.cos(a.yaw) }), looking = (u: number, v: number, to: [number, number] = [0, 0]) => { const p = on(u, v), t = on(...to); return { ...p, yaw: Math.atan2(p.x - t.x, p.z - t.z) }; };
-  it('is the last thing in the streets, so everything else keeps its place', () => { expect(AREA.clutter.items.filter((i) => !i.line).at(-1)).toBe(a); /* only the line of cars came later, round it: queue.test.ts */ expect(others.some((i) => i.kind === 'ambulance')).toBe(false); });
+  it('is the last thing in the streets, so everything else keeps its place', () => { expect(AREA.clutter.items.slice(0, AREA.first!.items).filter((i) => !i.line).at(-1)).toBe(a); /* only the line of cars came later, round it: queue.test.ts */ expect(others.some((i) => i.kind === 'ambulance')).toBe(false); });
   it('stands beside the road and leaves both lanes free, as every parked car does', () => {
     for (const r of CONCRETE.roads!) for (const p of [...a.points, a, on(-4.4, 0)]) for (let i = 1; i < r.points.length; i++) expect(toSegment(p.x, p.z, r.points[i - 1], r.points[i]).d).toBeGreaterThan(laneWidth(r) + 1.4);
     expect(Math.min(...CONCRETE.roads!.flatMap((r) => a.points.map((p) => Math.min(...r.points.slice(1).map((b, i) => toSegment(p.x, p.z, r.points[i], b).d - r.half)))))).toBeLessThan(2.6); // and you see it from there

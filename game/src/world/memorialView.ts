@@ -37,7 +37,7 @@ function splinters(drop: number): BufferGeometry {
 }
 function plate(): Mesh {
   const paper = document.createElement('canvas'), pen = paper.getContext('2d')!; paper.width = 384; paper.height = 128; const shine = pen.createLinearGradient(0, 0, 384, 128); shine.addColorStop(0, '#8a6c30'); shine.addColorStop(0.45, '#c9a95c'); shine.addColorStop(1, '#8f7134'); pen.fillStyle = shine; pen.fillRect(0, 0, 384, 128);
-  pen.strokeStyle = '#4d3a17'; pen.lineWidth = 3; pen.strokeRect(9, 9, 366, 110); pen.fillStyle = '#2c2009'; pen.textAlign = 'center'; pen.textBaseline = 'middle'; pen.font = '600 40px Georgia, serif'; pen.fillText(PLATE[0].toUpperCase(), 192, 48); pen.font = '600 32px Georgia, serif'; pen.fillText(PLATE[1], 192, 90);
+  pen.strokeStyle = '#4d3a17'; pen.lineWidth = 3; pen.strokeRect(9, 9, 366, 110); pen.fillStyle = '#2c2009'; pen.textAlign = 'center'; pen.textBaseline = 'middle'; const two = PLATE.length < 3; /* with a name there are three lines, a little smaller */ PLATE.forEach((line, i) => { pen.font = `600 ${i ? (two ? 32 : 28) : two ? 40 : 30}px Georgia, serif`; pen.fillText(i ? line : line.toUpperCase(), 192, two ? [48, 90][i] : [34, 66, 98][i], 340); });
   for (const x of [22, 362]) { pen.beginPath(); pen.arc(x, 64, 5, 0, 7); pen.fill(); } const map = new CanvasTexture(paper); map.colorSpace = SRGBColorSpace; map.anisotropy = 4; const m = new Mesh(new PlaneGeometry(0.24, 0.08), new MeshStandardNodeMaterial({ map, roughness: 0.42, metalness: 0.35 })); m.position.set(0.05, -0.19, BACK + 0.007); return m;
 }
 /** `at`: the middle of the axe. `axe`: as it is held, its handle up. `floor`: how high the floor of the hall is. */

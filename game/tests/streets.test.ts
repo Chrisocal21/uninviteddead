@@ -38,7 +38,8 @@ it('runs a sidewalk round a street corner into the next one, with the curb on th
 
 const decode = (base: string, name: string) => Uint8Array.from(gunzipSync(readFileSync(new URL(`../public${base}${name}.dat`, import.meta.url))));
 
-describe.each([['Concrete', CONCRETE], ['Rockport', ROCKPORT]] as const)('%s street layout', (_, { layout, clutter, bridges, plots, open, kit }) => {
+describe.each([['Concrete', CONCRETE], ['Rockport', ROCKPORT]] as const)('%s street layout', (_, { layout, clutter, bridges, plots: every, open, kit, first }) => {
+  const plots = every.slice(0, first?.plots); // this reads the fine square in the middle; what stands on the land round it is in ring.test.ts
   it('uses roof survey elevations on closed buildings and preserves the authored interiors', () => {
     const fitted = plots.filter((p) => p.roofPeak !== undefined);
     expect(fitted.length).toBeGreaterThan(plots.length * 0.4);
@@ -47,7 +48,7 @@ describe.each([['Concrete', CONCRETE], ['Rockport', ROCKPORT]] as const)('%s str
       expect(p.roofPeak!).toBeGreaterThanOrEqual(p.top);
     }
     // the survey leaves these alone: any peak they have was traced with the building
-    for (const i of [...open.map((o) => o.plot), ...kit]) if (!plots[i].measured) expect(plots[i].roofPeak).toBeUndefined();
+    for (const i of [...open.map((o) => o.plot), ...kit]) if (!every[i].measured) expect(every[i].roofPeak).toBeUndefined();
   });
   it('reduces cross-slope on the survey and keeps the bridge approaches at deck height', () => {
     const base = layout.real!.base, grid = 2049, size = 1600, mapGrid = 1025;
@@ -84,7 +85,7 @@ describe.each([['Concrete', CONCRETE], ['Rockport', ROCKPORT]] as const)('%s str
       expect(Math.abs(sampleHeight(graded, x, z) - (end.y + DECK_TOP + end.pitch * out))).toBeLessThan(0.12);
     }
 
-    const sidewalks = layout.walks!.filter((w) => w.sidewalk).flatMap((w) => w.points.slice(1, -1));
+    /* the ones on the new land, on its own ground: ring.test.ts */ const sidewalks = layout.walks!.slice(0, first?.walks).filter((w) => w.sidewalk).flatMap((w) => w.points.slice(1, -1));
     const above = sidewalks.flatMap((p) => {
       const { d, at, road } = street(p, roads);
       if (d < 0.55 || d > 1.2 || road.kind !== 'paved' || !dry(p.x, p.z)) return [];
