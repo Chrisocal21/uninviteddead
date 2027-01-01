@@ -15,6 +15,12 @@
 6. **Print little:** the last lines of a test run, not all of it. One line in the day log for each finished step.
 7. **Start a fresh chat after each finished building.** A long chat costs more with every message. All that matters stands in the day log and on GitHub.
 8. **When Chris says it gets tight (about 80%):** start nothing new, finish the step, push, stop.
+9. **The setting: Claude picks it, says it in one line, and waits** (Chris, 3:21 PM: "You should be telling me what we should be using and making it very clear. And not moving forward until you get the yes, I changed it out of me"). One setting for a whole batch, no switching back and forth:
+   - **High** is the normal one: buildings, props, menus, fixes, tests, merging
+   - **Extra High** only for a batch that is hard all the way through: two players, old saves, speed, how the dead find their way. Or when something failed twice on High
+   - **Medium** for a batch of only notes and lists
+   - **Next batch: High**
+10. **The same with everything he has to paste or switch:** one line, nothing after it but "Is it in?". Do not go on, and do not talk about something else, until he says yes.
 
 ## Read before you start
 
