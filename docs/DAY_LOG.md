@@ -6,14 +6,15 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Jan 1, 2027, 3:25 PM
+**Last update:** Jan 1, 2027, 3:30 PM. Chris asked for a stop. Everything is saved and pushed, and nothing new is started
 
 - **Step:** two lanes: the map ([THE_LIST.md](THE_LIST.md)), and the camp with its first crafts ([CAMP_AND_CRAFTING.md](CAMP_AND_CRAFTING.md))
-- **Doing:** The ten fixes for the map are built on `wip/groundwork` and wait for a look in the game. Now the camp, on `wip/pack`
-- **Next:** The south of the town, real shapes first
+- **Done in code, not looked at in the game yet:** the ten map fixes (`wip/groundwork`, d806f39). On `wip/pack`, b7e2676, which has those fixes too: the campfire's ring and coals, getting tired over the day, the soda crash, the easier first day, rope, rags, the rough bandage, the new bedroll. The tests of the parts that changed pass. All tests together have not been run on either branch
+- **Half done:** the camp. The ring is there, but nothing uses it yet: no job box, no seat spots, no Pull boxes. The clean bandage waits for the drying rack. The companion does not place a bedroll of their own yet
+- **Next:** first the look in the game, which needs Chris's GO (about 15 minutes). Then the stone axe and pickaxe, the baskets and boxes, the job box. On the map: the south of the town, real shapes first
 - **The live game:** to go back to the game of Dec 31 there is the tag `before-2027-01-01`
 - **Stuck or broken:** nothing
-- **Waiting on Chris:** his yes for the quick fixes and save slots to go live. What he can try is in [CHRIS_TESTS.md](CHRIS_TESTS.md)
+- **Waiting on Chris:** his yes for the quick fixes and save slots to go live (`day/jan-1`), his GO for the look in the game, and the six Meshy clothes in `assets-inbox`. What he can try is in [CHRIS_TESTS.md](CHRIS_TESTS.md)
 
 ## Newest pictures
 
