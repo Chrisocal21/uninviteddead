@@ -21,7 +21,7 @@ const boxOf = (p: Part, u0: number, u1: number, v0: number, v1: number): Pt[] =>
 export const roundOf = (p: Part) => boxOf(p, -p.long / 2, p.long / 2, -p.wide / 2, p.wide / 2);
 
 /** The middle of the gate. */
-export const WAY_IN: Pt = { x: 18, z: 32.5 };
+export const WAY_IN: Pt = { x: 18, z: 42.5 };
 /** How wide the gate is, how long one piece of the fence and how high (m), and how far it stands outside the track. */
 export const GATE = 6.4, PIECE = 2.45, FENCE_HIGH = 1.9, OUT = 0.9;
 /** Never more pieces than this stand side by side: the dead find a way through everywhere. */
@@ -43,11 +43,11 @@ export function fenceOf(busy: readonly Pt[][]): Part[] {
 }
 
 /** The place to land, and what stands on it. */
-export const PAD = part('pad', -21, -2, 0, 15, 15), HELI = part('heli', -20.6, -1.7, 0.62, 12.6, 2.3), BUS = part('bus', -5.5, 25.6, 0.05, 10.4, 2.5);
+export const PAD = part('pad', -21, -2, 0, 15, 15), HELI = part('heli', -20.6, -1.7, 0.62, 12.6, 2.3), BUS = part('bus', -5.5, 35.6, 0.05, 10.4, 2.5);
 const TENTS: Part[] = ([[-1, -11, 'tent'], [5.6, -10.8, 'sunk'], [12.2, -11.2, 'tent'], [18.8, -10.9, 'ribs'], [25.4, -11.1, 'tent'], [32, -10.7, 'sunk'], [-1.2, 9.2, 'ribs'], [5.4, 9, 'tent'], [12, 9.3, 'tent'], [24.6, 9, 'sunk'], [31.2, 9.2, 'tent']] as const).map(([x, z, kind], i) => part(kind, x, z, (z > 0 ? Math.PI : 0) + (luck(x, z, 'tent') - 0.5) * 0.09, 4.7, 6.4, i));
 const REST: Part[] = [
-  part('canopy', 11.4, 19.2, 0.03, 6.2, 3.8), part('table', 9.4, 19.6, 0.02, 1.8, 0.75, 0), part('table', 11.5, 19.8, -0.06, 1.8, 0.75, 1), part('table', 13.8, 18.5, 0.5, 1.8, 0.75, 2),
-  part('board', 23.8, 21.6, -0.42, 2.5, 0.16, 0), part('board', 26.7, 20, -0.6, 2.5, 0.16, 1),
+  part('canopy', 11.4, 29.2, 0.03, 6.2, 3.8), part('table', 9.4, 29.6, 0.02, 1.8, 0.75, 0), part('table', 11.5, 29.8, -0.06, 1.8, 0.75, 1), part('table', 13.8, 28.5, 0.5, 1.8, 0.75, 2),
+  part('board', 23.8, 31.6, -0.42, 2.5, 0.16, 0), part('board', 26.7, 30, -0.6, 2.5, 0.16, 1),
   part('mast', -11.6, 15.4, 0.7, 2.2, 1.3, 0), part('mast', 35.4, 16.4, -0.8, 2.2, 1.3, 0), part('mast', -10.4, -18, 2.3, 2.2, 1.3, 1), part('mast', 36, -15.6, -2.2, 2.2, 1.3, 0),
   part('crates', -5.9, -7.8, 0.2, 2.2, 1.6, 0), part('crates', 22.2, -5.4, -0.3, 1.9, 1.5, 1), part('crates', 27.9, 14.6, 1.45, 2.2, 1.6, 2), part('drums', -10.6, 5.6, 0.4, 2, 1.4, 0), part('drums', -8.4, 12.8, -0.5, 1.8, 1.3, 1),
 ];

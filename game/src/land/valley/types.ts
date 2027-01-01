@@ -71,6 +71,8 @@ export type Layout = {
   before?: { roads: number; walks: number; pads: number; lots: number; reach: number };
   /** Gravel yards and parking. */
   lots?: Pt[][];
+  /** Asphalt with edges of its own: a runway, a parking lot. Only painted (`waysPixels.ts`), never in a layout the land is made from. */
+  tar?: Pt[][];
   /** Yards and building sites: the grass is short, and no trees, shrubs or rocks grow inside these. */
   clear?: Pt[][];
   /** Trees people planted, and brush left along fences, by place. `size` scales them (default 1). */

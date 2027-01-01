@@ -23,7 +23,8 @@ The map today has 249 buildings, each on the spot of a real one. More houses com
 
 ### Step 1: the groundwork, all 61 places in one go
 
-- [ ] **One table in one file:** number, our name, spot, size, height, direction of the door, stage
+- [x] **One table in one file:** number, our name, spot, size, height, direction of the door, stage. It is `game/src/world/groundwork.ts`, Jan 1, 12:20 PM: 61 of 61 have a spot, 17 of them a guess. Number 10 and 59 are the same building. The real grocery (30) and the little library (32) lie outside the box, so they have the nearest spot that fits. **Tested in code, not looked at in the game yet**
+- [ ] Open, for step 3: the power house (37) has only a footpath along the river, the bank is too steep for a driveway. The painted arrows in town still lead to the ball field on Main Street, not to the evacuation zone at the school
 - **Stages:** 0 not placed, 1 groundwork, 2 real shape, 3 detail, 4 aged, 5 inside
 - **A building:** level ground, the real outline, a plain solid block with the right height and roof shape, a path and a driveway to the road
 - **A field, lot, park or trail:** its real shape on the ground, in the right surface, edges marked
@@ -44,7 +45,7 @@ The map today has 249 buildings, each on the spot of a real one. More houses com
 
 ### Step 2: show Chris, then stop
 
-- [ ] One picture of the whole map from above, every place numbered and colored by stage. The count, like "40 of 61 placed", and which spots are a guess. Speed before and after. **Then stop.** Chris walks it and says what is in the wrong spot
+- [ ] [The picture](pictures/2027-01-01/1220-town-map-61-places.jpg) is made, the speed is not measured yet. One picture of the whole map from above, every place numbered and colored by stage. The count, like "40 of 61 placed", and which spots are a guess. Speed before and after. **Then stop.** Chris walks it and says what is in the wrong spot
 
 ### Step 3: after his yes, area by area
 

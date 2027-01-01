@@ -11,6 +11,8 @@ import { blocksOf, ledgeSolids, type Block, type Ledge } from './ledge';
 
 /** Where it really stands, in the meters of the map (x east, z south). */
 export const SCHOOL_AT = { x: -936, z: 892, yaw: 0 };
+/** Its real field, by the aerial photo: the stand is on the west side, so the gate and the evacuation zone look east. */
+export const FIELD_AT = { x: -727, z: 903, yaw: Math.PI / 2 };
 /** The long house: from `west` to `east`, its back (`z0`) to the north, its front (`z1`) to the south. East of `notch` it is only half as deep (to `half`): the gym stands there. */
 export const SCHOOL = { west: -73, east: 47.9, z0: -9.6, z1: 10, notch: 30, half: 1.9, /** Over its floor: the eaves, and the ridge of the roof. Both are half a meter over what the laser scan of 2016 says: at its true height it looks too low from the road. */ eaves: 4.15, ridge: 7.9, /** The part over the road: from here to here, standing out by `out` at the back and higher there. */ a: -10, b: 8, out: 1.5, top: 4.55, /** The middle of the posts on both sides of the road. */ posts: [-6.4, 4.4], /** Under its floor: the ceiling over the road, the lowest beam at the back, and at the front. */ ceil: 0.67, back: 0.77, front: 1.62 } as const;
 /** Something this high gets through under it (m): a loot truck with a man on its bed is under 3.4. */
@@ -102,15 +104,15 @@ export function schoolFloor(groundAt: Land): (x: number, z: number, feet: number
 }
 
 /** How long and wide the field is with its track, how round at its ends, and how wide the track is (m). */
-export const TRACK = { long: 92, wide: 56, round: 24, track: 4.6 };
+export const TRACK = { long: 176, wide: 76, round: 37.9, track: 6.8 };
 /** How far a spot is out of it (below 0: in it), to the outer edge of the track (`inner`: to its inner edge). */
 export function outOfTrack(x: number, z: number, inner = false): number { const cut = inner ? TRACK.track : 0, r = TRACK.round - cut, u = Math.abs(x) - TRACK.long / 2 + cut + r, v = Math.abs(z) - TRACK.wide / 2 + cut + r; return Math.hypot(Math.max(u, 0), Math.max(v, 0)) + Math.min(Math.max(u, v), 0) - r; }
 /** The stand, north of the field with its back to the hill: steps going up to the back, `step` high and `deep` each. Its front is at `z`. */
-export const STAND = { x: 0, z: -30.6, long: 26, rows: 5, step: 0.42, deep: 0.8, roof: 4.6 };
+export const STAND = { x: -9.5, z: -40.6, long: 35, rows: 5, step: 0.42, deep: 0.8, roof: 4.6 };
 /** The two goals: the middle between the posts, how far those are apart, and which way it looks. */
-export const GOALS_ = [{ x: -37, z: 0, apart: 5.64, lean: 0.03 }, { x: 37, z: 0, apart: 5.64, lean: -0.13 }] as const;
+export const GOALS_ = [{ x: -54.9, z: 0, apart: 5.64, lean: 0.03 }, { x: 54.9, z: 0, apart: 5.64, lean: -0.13 }] as const;
 /** The board for the score, and which way it looks. */
-export const BOARD = { x: 38.5, z: -26, yaw: -0.98, wide: 5.2 };
+export const BOARD = { x: 72, z: -36, yaw: -0.98, wide: 5.2 };
 const spot = (x: number, z: number, r: number) => box(x - r, x + r, z - r, z + r);
 
 /** and of the field. */

@@ -1,0 +1,74 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { gradeStreets } from '../src/land/valley/generate/streets';
+import { sampleHeight } from '../src/land/valley/generate/shape';
+import { sdPolygon } from '../src/land/valley/geom';
+import { loadReal } from '../src/land/valley/real';
+import type { Pt } from '../src/land/valley/types';
+import { AREA } from '../src/world/concrete';
+import { AREA as OTHER } from '../src/world/rockport';
+import { groundsOf, outOf, schoolAt } from '../src/world/grounds';
+import { ALSO, BLOCKS, LAYS, OVER, OVER_LONG, PLACES, RUNWAY, doorAt, footOf, groundFloor, groundSolids, laid, overAt, overHigh, placedCount, roundOf, runwayPaint, signsOf, standing, type Block } from '../src/world/groundwork';
+import { longOf } from '../src/world/letters';
+
+import { along, street } from '../src/world/plots';
+import { FIELD_AT, SCHOOL_AT, fieldGround } from '../src/world/school';
+
+globalThis.fetch = (async (u: string) => new Response(readFileSync(`public${u}`))) as unknown as typeof fetch;
+const { plots, layout, clutter, first } = AREA, roads = layout.roads!, half = layout.size / 2;
+/** Spots all over an outline: its edge, and every two metres inside. */
+const over = (p: readonly Pt[], step = 2): Pt[] => { const xs = p.map((q) => q.x), zs = p.map((q) => q.z), out: Pt[] = p.flatMap((a, i) => { const b = p[(i + 1) % p.length], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / step)); return Array.from({ length: n }, (_, k) => ({ x: a.x + ((b.x - a.x) * k) / n, z: a.z + ((b.z - a.z) * k) / n })); }); for (let x = Math.min(...xs); x < Math.max(...xs); x += step) for (let z = Math.min(...zs); z < Math.max(...zs); z += step) if (sdPolygon({ x, z }, p as Pt[]) < 0) out.push({ x, z }); return out; };
+const called = (b: Block) => `${b.n} at ${b.x},${b.z}`;
+let at: (x: number, z: number) => number, wet: (x: number, z: number) => boolean;
+beforeAll(async () => { const real = layout.real!, land = await loadReal(real.base, real.river, layout.size, real.inner); gradeStreets(land.g, layout, land.water); at = (x, z) => sampleHeight(land.g, x, z); const w = land.water, m = w.mapGrid, cell = layout.size / (m - 1); wet = (x, z) => w.level[Math.round((z + half) / cell) * m + Math.round((x + half) / cell)] > at(x, z) + 0.1; }, 60000);
+
+describe('the table of places', () => {
+  it('has all 61, each once, on the map and with a name of its own', () => {
+    expect(PLACES.map((p) => p.n)).toEqual(Array.from({ length: 61 }, (_, i) => i + 1)); expect(new Set(PLACES.map((p) => p.name)).size).toBe(61); expect(placedCount().placed).toBe(61);
+    for (const p of [...PLACES, ...ALSO]) expect(Math.max(Math.abs(p.x), Math.abs(p.z)), p.name).toBeLessThan(half);
+  });
+  it('a place that stands already is a building of the town, and gets no second one', () => {
+    for (const p of PLACES) if (p.how === 'stands' && ![1, 9, 33].includes(p.n)) expect(Math.min(...plots.map((q) => sdPolygon(p, q.p))), p.name).toBeLessThan(4);
+    for (const b of BLOCKS) if (b.main) expect(PLACES.find((p) => p.n === b.n)!.how).toBe('new');
+  });
+  it('a door looks the way the table says', () => { const b = BLOCKS.find((q) => q.n === 2 && q.main)!, d = doorAt(b, 5); expect(d.x).toBeLessThan(b.x - 20); expect(d.z).toBeCloseTo(b.z, 5); });
+  it('every number can be written', () => { for (const s of signsOf()) for (const c of s.text) expect(longOf(c), c).toBeGreaterThan(0.01); });
+});
+describe('the blocks', () => {
+  it('stand on no street, no other building, no door and nothing that was there', () => {
+    const bad: string[] = [], doors = plots.flatMap((q) => { const s = q.sides[q.front]; return [0.5, 1.5, 3].map((o) => along(s, q.door, o)); });
+    for (const b of BLOCKS) { const p = roundOf(b), all = over(p); for (const q of all) { if (street(q, roads).d < 0.2) { bad.push(`${called(b)} on a street`); break; } } plots.forEach((o, i) => { if (all.some((q) => sdPolygon(q, o.p) < 0.3) || o.p.some((q) => sdPolygon(q, p) < 0.3)) bad.push(`${called(b)} in building ${i}`); }); if (doors.some((d) => sdPolygon(d, p) < 0.4)) bad.push(`${called(b)} before a door`); for (const i of clutter.items) if (i.kind !== 'paper' && i.points.some((q) => sdPolygon(q, p) < 0.1)) bad.push(`${called(b)} in a ${i.kind}`); }
+    expect(bad).toEqual([]);
+  });
+  it('stand on no other block and on dry ground, and their foot is in the ground all round', () => {
+    const bad: string[] = []; for (const b of BLOCKS) { const p = roundOf(b); for (const o of BLOCKS) if (o !== b && over(p).some((q) => sdPolygon(q, roundOf(o)) < -0.05)) bad.push(`${called(b)} in ${called(o)}`); if (p.some((q) => wet(q.x, q.z))) bad.push(`${called(b)} in the water`); const f = footOf(b, at); for (const q of over(p)) if (at(q.x, q.z) < f.low - 0.01) bad.push(`${called(b)} hangs over the ground`); if (over(p).some((q) => at(q.x, q.z) > f.y + Math.max(2, b.high * 0.5))) bad.push(`${called(b)} is under the hill`); }
+    expect([...new Set(bad)]).toEqual([]);
+  });
+  it('a way leads from each new one with a door to a street', () => {
+    for (const b of BLOCKS) if (b.door && ![2, 4, 37, 38].includes(b.n)) { const mine = LAYS.filter((l) => l.n === b.n && l.as !== 'grass'); expect(mine.some((l) => over(l.round, 1).some((q) => street(q, roads).d < 1.5)), called(b)).toBe(true); }
+  });
+});
+describe('the ground', () => {
+  it('no lot and no path runs through a building', () => { const bad: string[] = []; for (const l of LAYS) plots.forEach((q, i) => { if (![5, 36].includes(l.n) && over(l.round).some((s) => sdPolygon(s, q.p) < -0.2)) bad.push(`${l.n} ${l.as} in ${i}`); }); expect([...new Set(bad)]).toEqual([]); });
+  it('the runway is long, straight and free, with a number at each end', () => {
+    const paint = runwayPaint(); expect(paint.every((p) => p.long <= 3.001 && p.x - p.long / 2 > RUNWAY.x0 && p.x + p.long / 2 < RUNWAY.x1 && Math.abs(p.z - RUNWAY.at(p.x)) + p.wide / 2 < RUNWAY.half)).toBe(true); expect(paint.some((p) => p.x < -1290)).toBe(true); expect(paint.some((p) => p.x > -500)).toBe(true); expect(paint.some((p) => p.x > -1270 && p.x < -520)).toBe(false);
+    for (let x = RUNWAY.x0; x < RUNWAY.x1; x += 4) for (const i of clutter.items) expect(Math.abs(i.x - x) < 4 && Math.abs(i.z - RUNWAY.at(x)) < RUNWAY.half, `${i.kind} ${i.x},${i.z}`).toBe(false);
+  });
+  it('the bridge meets both banks, hangs over the river, and you can walk over it', () => {
+    const y = overHigh(at), f = groundFloor(at); for (const [u, out] of [[0, -1.5], [OVER_LONG, OVER_LONG + 1.5]]) { const p = overAt(out); expect(Math.abs(at(p.x, p.z) - y(u))).toBeLessThan(0.6); } let feet = y(0), over_ = 0;
+    for (let u = 0.1; u < OVER_LONG; u += 0.5) { const p = overAt(u), g = f(p.x, p.z, feet); expect(g).toBeGreaterThan(at(p.x, p.z) - 0.35); expect(Math.abs(g - feet)).toBeLessThan(0.2); feet = g; if (wet(p.x, p.z)) over_++; } expect(over_).toBeGreaterThan(50); expect(f(OVER.a.x + 40, OVER.a.z - 5.2, 2)).toBe(-Infinity); expect(OVER_LONG).toBeLessThan(160);
+    for (const o of plots) for (let u = 0; u < OVER_LONG; u += 2) expect(sdPolygon(overAt(u), o.p)).toBeGreaterThan(OVER.half);
+  });
+});
+describe('an old save', () => {
+  it('keeps every building, every car and everything in the old part of the town', () => { expect(plots.length).toBe(568); expect(first!.plots).toBe(266); expect(clutter.items.slice(0, first!.items).length).toBe(first!.items); expect(layout.tar).toBeUndefined(); });
+  it('keeps what somebody built where a block would stand', () => { const b = BLOCKS[0], s = [{ x: b.x, z: b.z }]; expect(standing(s)).not.toContain(b); expect(standing([])).toEqual(BLOCKS); expect(laid(s).length).toBe(LAYS.length); });
+});
+it('only this town has it, and nothing of it is in the other one', () => { expect(AREA.sites!.some((s) => s.piece === 'groundwork')).toBe(true); expect((OTHER.sites ?? []).length).toBe(0); expect(groundsOf([], [], []).bare).toEqual([]); });
+it('what stops you there is not much', () => { const s = groundSolids(BLOCKS, at); expect(s.solids.length).toBeLessThan(70); expect(s.solids.every((q) => q.y1 > q.y0)).toBe(true); });
+// For the picture of the whole map (tools/map/overview.py): OVERVIEW=<folder> writes down what it draws. Does nothing in an ordinary run.
+it.skipIf(!process.env.OVERVIEW)('writes down the map for its picture', () => {
+  const n = Math.round(layout.size / 2), h = new Float32Array(n * n), w = new Uint8Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = -half + i * 2 + 1, z = -half + j * 2 + 1; h[j * n + i] = at(x, z); w[j * n + i] = wet(x, z) ? 1 : 0; }
+  const flat = (p: readonly Pt[]) => p.map((q) => [q.x, q.z]), out = process.env.OVERVIEW!; writeFileSync(`${out}/height.bin`, h); writeFileSync(`${out}/water.bin`, w);
+  writeFileSync(`${out}/map.json`, JSON.stringify({ size: layout.size, n, plots: plots.map((q) => flat(q.p)), roads: roads.map((r) => ({ kind: r.kind, half: r.half, p: flat(r.points) })), lots: (layout.lots ?? []).map(flat), places: PLACES, also: ALSO, blocks: BLOCKS.map((b) => ({ n: b.n, p: flat(roundOf(b)) })), lays: LAYS.map((l) => ({ n: l.n, as: l.as, p: flat(l.round) })), over: [flat([OVER.a, OVER.b])], school: flat(schoolAt(SCHOOL_AT)), track: fieldGround().filter((b) => b.gravel).map((b) => flat((b.gravel as Pt[]).map((q) => outOf(FIELD_AT, q.x, q.z)))), runway: runwayPaint() }));
+});

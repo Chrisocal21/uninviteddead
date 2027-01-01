@@ -1,5 +1,6 @@
 /** The first square mile: the real land around Concrete, Washington. x runs east, z runs south, (0, 0) is the middle. */
 import type { Layout, Pt } from '../land/valley/types';
+import { sdPolygon } from '../land/valley/geom';
 import data from './places.json';
 import ring from './ring.json';
 import traced from './traced.json';
@@ -18,8 +19,9 @@ import { droppedOf, queueOf } from './queue';
 import { yardsOf } from './backyards';
 import { grillsOf } from './grills';
 import { churchGround, churchHedge, keptFree, markOwn } from './own';
-import { SCHOOL_AT, SCHOOL_LAWN, SCHOOL_LINED, SCHOOL_POLES, SCHOOL_ROUND, SCHOOL_TREES, SCHOOL_UNDER, SCHOOL_WALK, offSchool } from './school';
+import { FIELD_AT, SCHOOL_AT, SCHOOL_LAWN, SCHOOL_LINED, SCHOOL_POLES, SCHOOL_ROUND, SCHOOL_TREES, SCHOOL_UNDER, SCHOOL_WALK, offSchool } from './school';
 import { silosWeeds } from './silos';
+import { BLOCKS, LAYS, roundOf } from './groundwork';
 import { along, paving, plotOf } from './plots';
 import { newYards } from '../farm/garden';
 import { TOWN_LOTS } from './frontage';
@@ -134,7 +136,10 @@ const BEFORE = { plots: PLOTS.length, roads: ROADS.length, walks: CONCRETE.walks
 { const at = (p: Pt): Pt => ({ x: p.x + SCHOOL_AT.x, z: p.z + SCHOOL_AT.z }); CONCRETE.under = [SCHOOL_UNDER]; CONCRETE.unpainted = [SCHOOL_LINED]; CONCRETE.clear!.push(SCHOOL_ROUND.map(at), ...SCHOOL_LAWN.map((p) => p.map(at))); CONCRETE.walks!.push({ half: 0.8, points: SCHOOL_WALK.map(at), sidewalk: true, curbSide: 1 }); CONCRETE.planted = [...(CONCRETE.planted ?? []), ...SCHOOL_TREES.map((t) => ({ ...at(t), size: t.size, fir: true }))];
   const poles = SCHOOL_POLES.map((p, i) => ({ ...make('pole', at(p), -Math.PI / 2, 7100 + i), road: { x: -p.x, z: 0 } })), [foot, over] = poles, last = CLUTTER.items.filter((i) => i.kind === 'pole' && Math.abs(i.x - foot.x) < 4 && i.z < foot.z).reduce((p, q) => (q.z > p.z ? q : p));
   CLUTTER.items.push(...poles); CLUTTER.wires.push([last, foot], [foot, over]); }
+/** What was rolled along the new streets and stands where the runway, a lot or a new building goes now is not there: poles with their wires, boxes, a fence. What stands in the old part of the town, and every car, stays. */
+{ const at = [...BLOCKS.map((b) => roundOf(b, 0.6)), ...LAYS.filter((l) => l.as !== 'grass').map((l) => l.round)], off = new Set(CLUTTER.items.slice(BEFORE.items).filter((i) => !i.look && i.kind !== 'paper' && at.some((p) => i.points.some((q) => sdPolygon(q, p) < 0.2) || sdPolygon(i, p) < 0.2)));
+  CLUTTER.items = [...CLUTTER.items.slice(0, BEFORE.items), ...CLUTTER.items.slice(BEFORE.items).filter((i) => !off.has(i))]; CLUTTER.wires = CLUTTER.wires.filter(([a, b]) => !off.has(a) && !off.has(b)); }
 /** Last of all, when everything that keeps away from them has its place: what grew into a way in to one of the real buildings is not there. */
 if (CONCRETE.planted) CONCRETE.planted = CONCRETE.planted.filter((v) => !v.grows || !keptFree(v));
 /* the last of all, so that nothing else moves */ CONCRETE.planted = [...(CONCRETE.planted ?? []), ...silosWeeds(), ...churchHedge()];
-export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADES_, clutter: CLUTTER, kit: KIT, years: YEARS, first: BEFORE, sites: [{ piece: 'school', ...SCHOOL_AT }] };
+export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADES_, clutter: CLUTTER, kit: KIT, years: YEARS, first: BEFORE, sites: [{ piece: 'school', ...SCHOOL_AT }, { piece: 'field', ...FIELD_AT }, { piece: 'groundwork' }] };

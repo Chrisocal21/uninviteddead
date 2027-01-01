@@ -4,8 +4,8 @@
  */
 import type { Pt } from '../land/valley/types';
 
-/** The field is drawn and tested, and waits for its turn: nobody sees it yet. */
-export const FIELD_OPEN: boolean = false;
+/** Whether it is there at all. */
+export const FIELD_OPEN: boolean = true;
 export const FIELD_KINDS = ['backstop', 'dugout', 'stand', 'gear', 'bases', 'swings', 'slide', 'spinner'] as const;
 export type FieldKind = (typeof FIELD_KINDS)[number];
 /** One solid piece in its thing's own frame. `wire`: you bump into it, but a shot and a look go through. */

@@ -102,7 +102,22 @@ Chris's pictures: other games for the idea, the sketch above for our layout. Our
 - [ ] **The pistol is your sidearm:** you start with it, swap it only for another pistol, never drop it, and keep it when you die
 - [ ] **Settings get their own tabs:** controls with key bindings, video, sound, gameplay, and Mods last
 
-Sizes, from Dec 31: pockets 3, clothes with pockets 1 or 2 more, satchel 6, day pack 12, school backpack 18, hiking pack 24, military pack 30, duffel 18 and it keeps one hand busy. The military pack stays out until Chris says where it goes. One key empties everything but the satchel into an open box.
+Sizes, from Dec 31: pockets 3, clothes with pockets 1 or 2 more, satchel 6, day pack 12, school backpack 18, hiking pack 24, military pack 30, duffel 18 and it keeps one hand busy. The military pack stays out of the game for now. One key empties everything but the satchel into an open box.
+
+**How clothes show on Wes and Nora (Chris, Jan 1, 2027).** Everything here counts for both of them.
+
+Now, together with the pack page:
+
+- [ ] The bag you wear shows on your back, on the pack page and to others. The satchel and duffel show too, once you have them
+- [ ] In first person, your sleeves and gloves match what you wear: shirt, rain jacket, work gloves
+- [ ] Shirt, jacket, pants, boots and cap show in their slots and on the ground, not on the body yet. Pockets still count
+- [ ] Chris is making real models for six: shirt, rain jacket, jeans, boots, cap, gloves. Use them for the slots and the ground once they are in `assets-inbox`. Until then the simple shapes stay
+
+After the map is done: whole outfits, two or three full bodies each for Wes and Nora, on the same bones, so every move still works. Putting on the rain jacket swaps the whole body. **Build the pack page so that these can be added later without redoing it.**
+
+Not in 2027: every piece of clothing as its own fitted model on the body.
+
+**Models:** for the pack page and camp living, use the finished ones from the `ready` folder in `assets-inbox`.
 
 ### 2. Crafting
 
@@ -125,6 +140,9 @@ Sizes, from Dec 31: pockets 3, clothes with pockets 1 or 2 more, satchel 6, day 
 
 - [ ] In the spirit of an old western camp: fire, your bedroll, a bed for the companion, baskets or boxes, a drying rack, four log seats round the fire cut from a felled tree, one person each. In the middle the campfire with its tripod and grate, and a barrel fire beside it if you want. At the fire you can sit down, and feed it and cook while you sit
 - [ ] A box that keeps the camp from decaying: **write a short plan for it first and show Chris**
+- [ ] The emergency radio has a solar panel you can see
+- [ ] The camping cup gets made in code, no credits
+- [ ] After the camp: the new stove, desk and nightstand go in next to the old ones, for variety. They replace nothing
 
 ### 6. Trees
 
