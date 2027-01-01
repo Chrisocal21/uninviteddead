@@ -50,6 +50,9 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 
 **Dec 31, 2026**
 
+- **7:55 PM** **Corrected: the real fire hall is not the roof by the old bridge.** That is the old one, which was falling apart. The new one has a red roof and stands on Main Street at the western end of town, between the garden and the old cement office. A photo, the newspaper and the aerial photo agree
+- **7:55 PM** The art guide is written: Chris's picks for the eighteen years of wear, in words, for January
+- **7:55 PM** The bigger map is finished on its own branch: 40 streets and 302 houses round Concrete, and the road to Rockport leaves from the new edge. Inside the old edge no ground moved
 - **6:35 PM** Speed measured on a quiet computer, one version after the other, sharpness held at 100%: what is live 55.0 frames on average, today's branch 52.9. Today's branch without the first step of the bigger map 51.4, with it 53.3: **the step costs nothing.** The 10 frames this afternoon were a warm laptop and other programs beside it. The 2 frames to the live game are most likely the eighteen years. Slowest spot in both: the street of the first houses, about 35
 - **3:21 PM** Stopped cleanly on Chris's word. All branches are committed and pushed, what is half done says Unfinished. Where each one stands: top of TODAY.md. The new sound runs on Chris's computer for him to listen to
 - **3:10 PM** What eighteen years cost: 70 instead of 74 frames. No layer is expensive by itself, it is many small ones

@@ -73,6 +73,7 @@ When a file says "Part 6", this table tells you where that is.
 | | [LOOK_BACK.md](docs/LOOK_BACK.md) | The start and the end of the game as it is, and what is missing between |
 | | [QUESTIONS_AND_IDEAS.md](docs/QUESTIONS_AND_IDEAS.md) | Questions for Chris and the details behind Phase S, taking over a house |
 | | [EARLY_GAME_ASSET_AUDIT.md](docs/EARLY_GAME_ASSET_AUDIT.md) | Every early-game model: what it is like, what is missing, and what really needs Meshy |
+| | [ART_GUIDE.md](docs/ART_GUIDE.md) | How eighteen years of wear look: cars, roads, shops, the evacuation trail, sounds and animals. For January |
 | | [REAL_PLACES.md](docs/REAL_PLACES.md) | Main places side by side: a picture from the game and one from real life |
 | | [LAND.md](docs/LAND.md) | Research on the real land: every place, distances, building counts, landmarks, how far the game can grow |
 | | [COMPANION_AND_FOOD.md](docs/COMPANION_AND_FOOD.md) | The companion's menu, pack and jobs (built, with little left to do), and meat by the part and recipes (still a plan) |
