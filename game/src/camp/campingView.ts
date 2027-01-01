@@ -2,6 +2,7 @@
 import { Color, CylinderGeometry, Group, Mesh, MeshStandardNodeMaterial, type PointLight, TubeGeometry, CatmullRomCurve3, Vector3, type Object3D } from 'three/webgpu';
 import { sticks, type Fire } from './camping';
 import type { Roll } from './bedroll';
+import { fireFlicker, fireSmoke } from '../world/flame';
 
 /** How high the string hangs (m), and how bright the fire is. */
 const HIGH = 0.42, BRIGHT = 5;
@@ -10,7 +11,7 @@ type V = { x: number; y: number; z: number };
 type Glow = V & { work?: true; /** How much of a fire's light comes out of it: a stove is shut on three sides. */ out?: number };
 const FLAME = new Color('#ff8a3c'), BULB = new Color('#ffe2b0'), WORK = 34, FAR_ = { fire: 15, work: 26 };
 export function createCamping(lamp: PointLight, pit: () => Object3D, flames: () => Object3D, floorAt: (x: number, z: number, feet: number) => number) {
-  const object = new Group(), fires = new Map<Fire, { g: Group; flame: Object3D }>(), rings = new Map<Roll, { g: Group; cans: Group[]; shake: number }>(); object.name = 'camping';
+  const object = new Group(), fires = new Map<Fire, { g: Group; flame: Object3D; smoke: Object3D }>(), rings = new Map<Roll, { g: Group; cans: Group[]; shake: number }>(); object.name = 'camping';
   const stick = new MeshStandardNodeMaterial({ color: '#4d3a28', roughness: 0.95 }), cord = new MeshStandardNodeMaterial({ color: '#8c7f63', roughness: 1 }), tin = new MeshStandardNodeMaterial({ color: '#8d8b86', roughness: 0.45, metalness: 0.5 }), label = new MeshStandardNodeMaterial({ color: '#7b3a2c', roughness: 0.85 });
   const solid = <T extends Mesh>(m: T) => { m.castShadow = m.receiveShadow = true; return m; };
   const pole = new CylinderGeometry(0.014, 0.02, 0.75, 6), body = new CylinderGeometry(0.036, 0.036, 0.1, 12), paper = new CylinderGeometry(0.0368, 0.0368, 0.066, 12, 1, true);
@@ -23,7 +24,11 @@ export function createCamping(lamp: PointLight, pit: () => Object3D, flames: () 
     });
     return { g, cans, shake: 0 };
   };
-  const fireAt = (p: V) => { const g = new Group(), flame = flames(); g.add(pit(), flame); g.position.set(p.x, p.y, p.z); return { g, flame }; };
+  const fireAt = (p: V) => {
+    const g = new Group(), flame = flames(), smoke = fireSmoke();
+    g.add(pit(), flame, smoke); g.position.set(p.x, p.y, p.z);
+    return { g, flame, smoke };
+  };
   let t = 0, warmed: Object3D[] = [];
   return {
     object,
@@ -38,12 +43,16 @@ export function createCamping(lamp: PointLight, pit: () => Object3D, flames: () 
     /** `burning`: every fire that is lit, the camps' too. */
     update(dt: number, hours: number, burning: Glow[], eye: V) {
       t += dt;
-      for (const [f, d] of fires) d.flame.visible = f.until > hours;
+      for (const [f, d] of fires) {
+        d.flame.visible = f.until > hours;
+        // A floor or roof low enough to meet this plume counts as cover.
+        d.smoke.visible = d.flame.visible && floorAt(f.x, f.z, f.y + 1.65) < f.y + 0.25;
+      }
       let best: Glow | null = null, near = 70; for (const f of burning) { const d = Math.hypot(f.x - eye.x, f.z - eye.z); if (d < near) { near = d; best = f; } }
       if (best?.work) { lamp.position.set(best.x, best.y, best.z); lamp.color.copy(BULB); lamp.distance = FAR_.work; lamp.intensity = WORK * (1 + 0.03 * Math.sin(t * 31)); }
       else if (best) { lamp.color.copy(FLAME); lamp.distance = FAR_.fire; }
       if (best && !best.work) lamp.position.set(best.x + 0.04 * Math.sin(t * 7), best.y + 0.75 + 0.04 * Math.sin(t * 11), best.z + 0.04 * Math.sin(t * 9));
-      if (!best?.work) lamp.intensity = best ? BRIGHT * (best.out ?? 1) * (1 + 0.1 * Math.sin(t * 13) + 0.08 * Math.sin(t * 23.7) + 0.05 * Math.sin(t * 5.1)) : 0;
+      if (!best?.work) lamp.intensity = best ? BRIGHT * (best.out ?? 1) * fireFlicker(t) : 0;
       for (const d of rings.values()) if (d.shake > 0) { d.shake = Math.max(0, d.shake - dt * 0.7); d.cans.forEach((c, i) => { c.rotation.z = 0.8 * d.shake * Math.sin(t * 24 + i * 2); c.rotation.x = 0.5 * d.shake * Math.sin(t * 19 + i); }); }
     },
     /** One of each in view while the shaders are made. */
