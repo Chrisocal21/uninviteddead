@@ -2,6 +2,17 @@
 
 *Chris's ideas from Dec 28, 2026, with the order Claude recommended then. The map of all parts is in [MASTER.md](../MASTER.md). **Updated Dec 30, 2026: most of it is built,** the table says what. What comes next now is under "Start here" in [PHASE_TRACKER.md](PHASE_TRACKER.md), and boxes are ticked only there.*
 
+## New from Chris, Dec 31, 2026, evening (planned, not built yet)
+
+- **A warning at the edge of the screen.** The left or right edge glows when something comes from that side, the bottom edge when it is behind you. Stronger the closer it is. Also for what is in front of you while you look down. No sound
+- **A chat box at the side.** Nora's lines go there, and you scroll back to one you missed. Later, friends without a microphone type in the same box
+- **Your things.** Tab shows the slots, and you drag things around in them. What you carry now, or less, becomes your pockets. Normal clothes with pockets add a slot or two. A backpack adds slots on top of the pockets and never replaces them. More kinds of backpacks later ([PLAYTEST.md](PLAYTEST.md), 8)
+- **Dumpsters:** a new model, with things inside that you pick up
+- **Fire that looks real.** Now it looks like a lava lamp. Fast, jagged flames, embers, smoke, and light that flickers on everything around it
+- **Bags of compost** can be used for growing
+- **Nora indoors** looks at the things near her instead of standing still
+- **The map opens with you in the middle**
+
 ## Recommended order
 
 | # | What | Task | Why here |

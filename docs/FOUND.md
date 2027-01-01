@@ -8,6 +8,25 @@ The first day played from the start as a new player: once alone (until the secon
 |---|---|---|
 | 2 | **A deer you carry floats through you.** Your friend sees it lying sideways in the air, through your chest, and no hand holds it. | [deer-floats](pictures/2026-12-31/found/deer-floats.jpg) |
 
+## Chris's own round in the sound copy (Dec 31, 2026, evening)
+
+His words, shortened. **Find the cause of each one first, then fix it.** They come after the fire hall, the slow street, the church and the silos. Nothing goes on `main`.
+
+| # | What |
+|---|---|
+| 19 | **Searching the pet food in the store emptied the whole aisle.** One search only empties the spot you look at |
+| 20 | **You can see through cars.** Every car gets a floor, door panels and dirty glass. Only one with a broken window or an open door gets a real interior |
+| 21 | The camper shell is a flat box with a window painted on in black |
+| 22 | You walk through the stairs of the front stoops |
+| 23 | The white car stands in a trench cut into the hill |
+| 24 | Nora hits right through you |
+| 25 | In God mode the dead ignore you and only go for Nora |
+| 26 | **A hum every few minutes, like a lightsaber.** Find it. If it warns that something is coming, the sound goes |
+| 27 | The sounds of nature feel like a dome around you. The pistol is too loud and sounds like an indoor range |
+| 28 | **The move for picking things up is wrong.** It is replaced first, before the other animations |
+
+The fire hall, as its own step after the silos: **tan metal walls, a red roof and three big doors, like the real one.** With it: its front windows look like shop glass and become real windows, a power line runs through the building, the generator has no propane tank, and the leg of the work light looks like a cable going into the floor.
+
 ## Found while fixing
 
 - The first time the glass of the fire axe breaks, the game stands still for almost a second. The splinters are drawn there for the first time; they belong with what is drawn once while loading (`world/memorialView.ts`, like `grillsDrawn.warm` in `main.ts`).
