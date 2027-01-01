@@ -8,6 +8,7 @@ import { sdPolygon } from '../land/valley/geom';
 import type { Pt } from '../land/valley/types';
 import { luck, since } from './age';
 import type { Climb } from './climbs';
+import { OURS } from './names';
 import { cut, written, type Slab } from './painted';
 
 /** Its middle in the town, and how high its foot is there. `dig`: how far down it goes, on ground that falls away to the south. */
@@ -42,7 +43,8 @@ export const WALL: readonly Side[] = (() => {
 export function reach(x: number): number { let out = 0; for (let i = 0; i < count; i++) { const d = x - (-HALF + i * apart); if (Math.abs(d) <= R) out = Math.max(out, Math.sqrt(R * R - d * d)); } return Math.abs(x) <= HALF ? Math.max(out, IN) : out; }
 
 /** What is painted on the side to the highway. Our own words: big enough to read from the road. */
-export const WORDS = [{ text: 'GLAD YOU', x: 1.2, y: 19, high: 2, step: 2.55 }, { text: 'FOUND', x: 1.2, y: 15.9, high: 2, step: 2.55 }, { text: 'CONCRETE', x: 0.6, y: 12.1, high: 3.4, step: 4.3 }] as const;
+const TOWN = OURS.Concrete.toUpperCase(), /** From one letter of it to the next: as far apart as the row has room for. */ STEP = Math.min(4.3, 33 / (TOWN.length - 1));
+export const WORDS = [{ text: 'GLAD YOU', x: 1.2, y: 19, high: 2, step: 2.55 }, { text: 'FOUND', x: 1.2, y: 15.9, high: 2, step: 2.55 }, { text: TOWN, x: 0.6, y: 12.1, high: STEP * 0.79, step: STEP }];
 const PAINT = WORDS.flatMap((w, row) => written(w.text, w.x, w.y, w.high, w.step).map((s) => ({ ...s, row })));
 
 type Rgb = readonly [number, number, number];

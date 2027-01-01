@@ -46,6 +46,9 @@ Then, in any order:
   - **Other real names** (streets, creeks, businesses, churches, schools) get a name in the same style and go on one list for Chris. New names should sound like they could really be in Washington: plain and believable, no jokes
   - **The state stays Washington,** with its real name. License plates, state road signs and papers may say it. Only towns, rivers, lakes, mountains, streets, schools and businesses get our own names. Big real places far away, like Seattle or Canada, may keep theirs when somebody only mentions them
   - **All names in one file,** so changing one later takes a minute. File names and names inside the code can stay. The credits for the map data stay as their license asks. Old saves must still open
+  - **They are all in [names.ts](../game/src/world/names.ts)** (written Jan 1, not looked at in the game yet). Old saves, old notes and the roadmap are turned into our names when they are read
+  - **For Chris to look over, these are Claude's:** Darrington is Darrow, Arlington is Allington, Marysville is Maryfield, Everett is Everly, Anacortes is Port Corliss, Deception Pass is Deliverance Pass, Whidbey Island is Whitby Island, Camano Island is Camden Island, Ross Lake is Harlan Lake, the North Cascades Highway is the North Pass Highway. The silos now say GLAD YOU FOUND SILO FALLS
+  - **Left as it is:** Main Street and the road number SR 20. The shops, the church and the sign boards already had names of our own
   - Plans in the docs may keep the real names where they're needed to look something up, but the README and anything written for players uses ours
 
 ## Waiting for one GO from Chris
@@ -54,6 +57,7 @@ Everything that needs the game open, collected, so he is asked once ([RULES.md](
 
 - **Written and tested in code, not looked at yet:** numbers 1 and 2 above, and every quick fix below. They are ticked once they have been seen in the game
 - The title screen: New Game into an empty slot and straight in, Load Game, deleting a slot, Save and Quit, the picture of a slot
+- Our own names: the map, the corner of the screen, the paint on the silos, the road between the towns, the roadmap page
 - One look at the quick fixes: the stencils on the street, the map, the clock with the skull, the small text, the wind, picking up a branch and a deer
 
 ## Quick fixes

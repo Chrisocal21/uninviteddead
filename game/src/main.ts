@@ -74,6 +74,7 @@ import { DISK, HERE, INTENT, ONCE, SAVED, SHELF, STORE } from './world/here';
 import { clear as clearSlot, lastSlot, named as inSlot, slotAt, slotsOf, touch, want as wantNext, type Intent } from './save/slots';
 import { createSlotsPage } from './menu/slotsPage';
 import { DRIVE as DRIVES, GATES, LEAVES, TOLD, TOWNS, WALK as WALKS, gateBy, placeOf, type Gate, type PlaceId } from './world/places';
+import { STATE } from './world/names';
 import { FLASH, Flash } from './gun/flash';
 import { BEAM, GLARE, Torch, wideFor } from './player/torch';
 import { FreeFly } from './land/camera/freefly';
@@ -2115,7 +2116,7 @@ async function main() {
     for (const [g, so] of seen) if (!done_.has(g) && so()) { if (fresh) done_.add(g); else did(g); } fresh = false; // what the save shows was done already is not news
     for (const g of forHordes(hordes)) did(g);
     const g = nextGoal(done_, homes.size ? ['bedroll'] : []); if (!g) return { title: 'Hold out', more: `Night ${nightOf(land.clock.hours)}. Hordes survived: ${hordes}` };
-    const { title, more } = GOALS[g], n = eve(), axe = axes.find((c) => (looked.get(called(c.place)) ?? c.place.sure!).some((s) => s.id === 'hatchet')); if (g === 'hammer' && HERE !== 'concrete') return { title, more: 'Back in Concrete, by the old bridge' };
+    const { title, more } = GOALS[g], n = eve(), axe = axes.find((c) => (looked.get(called(c.place)) ?? c.place.sure!).some((s) => s.id === 'hatchet')); if (g === 'hammer' && HERE !== 'concrete') return { title, more: `Back in ${TOWNS.concrete.name}, by the old bridge` };
     const near = (all: readonly { x: number; z: number }[]) => [...all].sort((a, b) => Math.hypot(a.x - player.x, a.z - player.z) - Math.hypot(b.x - player.x, b.z - player.z))[0];
     if (g === 'hammer' && near_) return { title, more: `${more}, ${whereTo(player, heart(near_))}` };
     if (g === 'search' && near_ && HERE === 'concrete') return { title, more: `Search the house ${whereTo(player, heart(near_)).toLowerCase()}, or any car` };
@@ -2951,7 +2952,7 @@ async function main() {
     if (!out) return;
     round = above(player, valley.heightAt, PLOTS.map((p) => p.p[0]), LAND.size * 0.4);
   };
-  $('hud').querySelector('.town')?.replaceChildren(`${TOWNS[HERE].name}, WA`);
+  $('hud').querySelector('.town')?.replaceChildren(`${TOWNS[HERE].name}, ${STATE}`);
   goTo(START);
   if (saved) { putBack(saved.home); look(); meet(); horde.begin(you); sign(`Day ${day()}`); lastSave(saved.hours); }
   if (CAME) {

@@ -1,3 +1,4 @@
+import { OURS } from '../world/names';
 import type { PlaceId } from '../world/places';
 import sr20 from './sr20.json';
 
@@ -9,7 +10,7 @@ for (let i = 1; i < points.length; i++) {
   metres.push(metres[i - 1] + Math.hypot(x - prevX, z - prevZ));
 }
 
-export const SR20 = { points, bounds: sr20.bounds, distance: metres.at(-1)!, name: 'North Cascades Highway', shield: 'SR 20', image: '/assets/map/sr20.webp' };
+export const SR20 = { points, bounds: sr20.bounds, distance: metres.at(-1)!, name: OURS['North Cascades Highway'], shield: 'SR 20', image: '/assets/map/sr20.webp' };
 export const tripHash = (from: PlaceId) => `#road-from-${from}`;
 export function roadFrom(hash: string, to: PlaceId, arriving: boolean): PlaceId | null {
   const from = to === 'concrete' ? 'rockport' : 'concrete';

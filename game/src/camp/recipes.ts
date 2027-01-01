@@ -1,5 +1,6 @@
 /** The recipe book: what goes in, where it is cooked, how long, and what comes off the fire. Pure rules, no page. The page is `menu/cooking.ts`, the pots and pans are in `cookingView.ts`. */
 import { ITEMS, leaves, type ItemId, type Pack, type Stack } from '../loot/loot';
+import { OURS } from '../world/names';
 
 /** Any one of these will do for one part of a dish. The least worth having comes first. */
 export const PARTS = {
@@ -137,7 +138,7 @@ export const BOOKS: Record<BookId, { title: string; /** Its cover. */ color: str
   diner: { title: 'The diner’s recipe binder', color: '#a63a2c', teaches: ['hash', 'chili', 'venison', 'tomatoSoup'] },
   tavern: { title: 'The tavern’s kitchen notebook', color: '#3d5a44', teaches: ['chowder', 'fishCakes', 'plankFish'] },
   bakery: { title: 'The bakery’s recipe book', color: '#d9b45c', teaches: ['cobbler', 'beanSoup'] },
-  books: { title: 'Wild Food of the Upper Skagit', color: '#4c6b7d', teaches: ['nettleSoup', 'skillet', 'cattailCakes', 'mushroomSoup'] },
+  books: { title: `Wild Food of the Upper ${OURS.Skagit}`, color: '#4c6b7d', teaches: ['nettleSoup', 'skillet', 'cattailCakes', 'mushroomSoup'] },
 };
 export const BOOK_IDS = Object.keys(BOOKS) as BookId[];
 /** What it says when you read one. The book stays on its counter and what you learn is yours alone, so nobody can bring you a recipe: you have to go there. */

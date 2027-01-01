@@ -19,7 +19,7 @@
       { "name": "The sawed-off has to be found", "state": "done" },
       { "name": "What trips up somebody new, fixed", "state": "now" },
       { "name": "Boards get weak", "state": "done" },
-      { "name": "The real Concrete: the old bridge as a white arch, the silos, and Main Street", "state": "now" }
+      { "name": "Concrete, true to life: the old bridge as a white arch, the silos, and Main Street", "state": "now" }
     ] },
     { "day": "2027-01-01", "name": "Friday", "about": "Two people, one world.", "items": [
       { "name": "What is on the fire and on the table is the same for both", "state": "now" },
@@ -68,7 +68,7 @@
           { "name": "Several games side by side, with save points, and a save file on your computer", "state": "next" }
         ]
       ] },
-      { "month": "2027-02", "picture": "main-street", "name": "The real Concrete", "goal": "Somebody who lives there would know where he is.", "blocks": [
+      { "month": "2027-02", "picture": "main-street", "name": "A town true to life", "goal": "Every street, house and hill is where it would be in a real town.", "blocks": [
         [
           { "name": "Landmarks from the real town: the cement silos, the arch bridge, a church, the sheriff, and the school over the road", "state": "now" },
           { "name": "A bigger map, out to the high school, the airfield and the dam", "state": "now" },
@@ -164,8 +164,8 @@
           { "name": "Weather you can read: the sky, the geese, an old barometer", "state": "later" },
           { "name": "Rain barrels that fill up, and boards that rot faster", "state": "later" },
           { "name": "Barrels joined with hoses, up to a washer that runs again in the laundromat", "state": "later" },
-          { "name": "The weather Concrete really had, day by day", "state": "later" },
-          { "name": "A river that rises and falls like the real Skagit", "state": "later" },
+          { "name": "Weather as it really was there, day by day", "state": "later" },
+          { "name": "A river that rises and falls like a real one", "state": "later" },
           { "name": "A road that is gone one morning, after a week of rain", "state": "later" }
         ]
       ] },

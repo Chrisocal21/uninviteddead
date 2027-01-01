@@ -25,7 +25,7 @@ export type Mark = { x: number; y: number; z: number; what: 'bag' | 'friend' | '
 export type MapNow = { you: { x: number; y: number; z: number; yaw: number }; marks: Mark[]; /** What is open and what is still dark (`fog.ts`). */ open: Uint8Array; /** What zooms on a controller, if that is in your hands. */ pad: string };
 const COLORS: Record<Mark['what'], string> = { bag: '#e8c64a', friend: '#f1ede4', truck: '#7fb0cf', bed: '#d3b66a', home: '#e08a5c', place: '#f1ede4' };
 /** The whole territory in 3D, with what is on it written over the top. `model` is made the first time it opens. `ends`: where a road leaves the land you can walk. */
-export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapModel>, ends_: [number, number][], look: () => MapNow, spot: { name: string; x: number; z: number } = { name: 'Concrete', x: 0, z: 0 }) {
+export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapModel>, ends_: [number, number][], look: () => MapNow, spot: { name: string; x: number; z: number } = { name: TOWNS.concrete.name, x: 0, z: 0 }) {
   // what the game calls the middle is somewhere else on the big map
   const ends = ends_.map(([x, z]): [number, number] => [x + spot.x, z + spot.z]), look_ = (): MapNow => { const n = look(); return { you: { ...n.you, x: n.you.x + spot.x, z: n.you.z + spot.z }, pad: n.pad, open: n.open, marks: n.marks.map((m) => ({ ...m, x: m.x + spot.x, z: m.z + spot.z })) }; };
   const box = make('div', root, '', 'chart'), canvas = make('canvas', box), key = make('aside', root), g = canvas.getContext('2d')!, still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -67,7 +67,7 @@ export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapMod
       }
       for (const [x, z] of shut) { const p = place(x, z); if (p) word('Road closed', p.x, p.y + em * 0.8, `500 ${em * 0.85}px ${SANS}`); }
     } else {
-      if (p) word(spot.name, p.x, p.y - em * 1.5, `600 ${em * 1.1}px ${SANS}`); const home = place(0, 0); if (home && spot.name !== 'Concrete') word('Concrete', home.x, home.y, `400 ${em * 1.2}px ${SERIF}`);
+      if (p) word(spot.name, p.x, p.y - em * 1.5, `600 ${em * 1.1}px ${SANS}`); const home = place(0, 0); if (home && spot.name !== TOWNS.concrete.name) word(TOWNS.concrete.name, home.x, home.y, `400 ${em * 1.2}px ${SERIF}`);
       for (const i of [area, ...AREAS.keys()]) { const a = AREAS[i]; if (!a || !i || a.name === spot.name) continue; const p = place(a.x, a.z); if (p) word(a.name, p.x, p.y, `400 ${em * (a.later ? 1 : 1.2)}px ${SERIF}`); }
       AREAS.forEach((a) => { if (a.gate) closed(...a.gate, em * (at.far > 90000 ? 0.42 : 0.6)); });
     }
@@ -85,7 +85,7 @@ export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapMod
   canvas.addEventListener('pointermove', (e) => { if (e.buttons & 2 || (e.buttons & 1 && e.shiftKey)) turn(e.movementX * 0.005, e.movementY * 0.004); else if (e.buttons & 1) { pan(-e.movementX, -e.movementY); at = { ...to, far: at.far, yaw: at.yaw, pitch: at.pitch }; } });
   window.addEventListener('keydown', (e: KeyboardEvent) => { if (e.code === 'KeyC' && !e.repeat && canvas.getClientRects().length && model) { e.preventDefault(); me(); } });
   const side_ = () => again(key, () => {
-    make('p', key, area < 0 ? 'The territory' : AREAS[area].name, 'where'); make('p', key, area < 0 ? 'Concrete and Rockport are open. The roads to everywhere else are closed for now.' : `${AREAS[area].what} ${AREAS[area].open ?? (area ? 'Road closed.' : '')}`, 'more');
+    make('p', key, area < 0 ? 'The territory' : AREAS[area].name, 'where'); make('p', key, area < 0 ? `${TOWNS.concrete.name} and ${TOWNS.rockport.name} are open. The roads to everywhere else are closed for now.` : `${AREAS[area].what} ${AREAS[area].open ?? (area ? 'Road closed.' : '')}`, 'more');
     press(key, 'See all of it', () => { area = -1; go(ALL); side_(); }).className = 'wide'; press(key, 'Back to you (C)', me);
     const row = make('div', key, '', 'pair'); press(row, 'In', () => zoom(1.6)); press(row, 'Out', () => zoom(1 / 1.6)); press(row, 'Turn left', () => turn(-0.4, 0)); press(row, 'Turn right', () => turn(0.4, 0));
     make('p', key, now?.pad ? `Right stick to move, press it to go back to you, ${now.pad} to zoom` : 'Drag to move, C goes back to you, right-drag to turn and tilt, wheel to zoom', 'how'); make('p', key, 'Dark: you have not been there yet.', 'how');

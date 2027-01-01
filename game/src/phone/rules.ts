@@ -1,5 +1,6 @@
 /** Your phone. There is nobody left to call, so it tells the time, takes photos and keeps notes. Pure rules, no page. */
 import { DAWN, NIGHTFALL, clockText, leftText, turn } from '../life/needs';
+import { ours } from '../world/names';
 import { moonPhase } from '../land/world/clock';
 
 /** Percent in it on the first day. */
@@ -47,7 +48,7 @@ export function notesOf(v: unknown): Note[] {
   return (Array.isArray(v) ? v : []).slice(0, NOTES).flatMap((n): Note[] => {
     const { id, day, hour, town, text } = (n && typeof n === 'object' ? n : {}) as Record<string, unknown>;
     if (typeof text !== 'string' || typeof id !== 'number' || !Number.isInteger(id) || seen.has(id)) return []; seen.add(id);
-    return [{ id, day: typeof day === 'number' && day >= 1 ? Math.floor(day) : 1, hour: typeof hour === 'number' && hour >= 0 && hour < 24 ? hour : 0, town: typeof town === 'string' ? town.slice(0, 40) : '', text: text.slice(0, LETTERS) }];
+    return [{ id, day: typeof day === 'number' && day >= 1 ? Math.floor(day) : 1, hour: typeof hour === 'number' && hour >= 0 && hour < 24 ? hour : 0, town: typeof town === 'string' ? ours(town).slice(0, 40) : '', text: text.slice(0, LETTERS) }];
   });
 }
 type Store = Pick<Storage, 'getItem' | 'setItem'>;

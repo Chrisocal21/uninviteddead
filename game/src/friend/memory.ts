@@ -2,6 +2,7 @@
  * What the two of them lived through together, so they know what day it is, how long the way took and who pulled whom up. Pure rules, no page.
  * It stays small: the newest are kept as they were, the older ones only as a number, and first times and the few big ones for good.
  */
+import { ours } from '../world/names';
 import { spoken, type Facts } from './moments';
 import type { PlanName } from '../world/plans';
 import { WHO, type Who } from './duo';
@@ -44,13 +45,15 @@ export class Memory {
 }
 
 const num = (v: unknown, lo: number, hi: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : undefined), str = (v: unknown) => (typeof v === 'string' && v.length > 0 && v.length < 40 ? v : undefined);
+/** Where that was. Saves from before the places had names of our own say the real one. */
+const town = (v: unknown) => { const s = str(v); return s && ours(s); };
 /** From a save. Old saves have none, and whatever does not make sense is left out. */
 export function memoryOf(v: unknown): KeptMemory {
   const s = (v && typeof v === 'object' ? v : {}) as { list?: unknown; sums?: unknown }, sums: KeptMemory['sums'] = {}, list: Lived[] = [];
   for (const k of KINDS) { const n = num((s.sums as Record<string, unknown> | undefined)?.[k], 0, 1e6); if (n) sums[k] = Math.floor(n); }
   for (const o of Array.isArray(s.list) ? s.list : []) {
-    const e = (o ?? {}) as Record<string, unknown>, k = KINDS.find((q) => q === e.k), d = num(e.d, 1, 1e6), h = num(e.h, 0, 24), at = str(e.at); if (!k || d === undefined || h === undefined || !at) continue;
-    const to = str(e.to), t = num(e.t, 0, 48), n = num(e.n, 1, 1e4), by = str(e.by), what = str(e.what), who = WHO.find((w) => w === e.who), last = num(e.last, 1, 1e6), told = Array.isArray(e.told) ? e.told.filter((i): i is number => Number.isInteger(i) && i >= 0 && i < 99).slice(0, TWICE) : []; if (k === 'trip' && (!to || !t)) continue;
+    const e = (o ?? {}) as Record<string, unknown>, k = KINDS.find((q) => q === e.k), d = num(e.d, 1, 1e6), h = num(e.h, 0, 24), at = town(e.at); if (!k || d === undefined || h === undefined || !at) continue;
+    const to = town(e.to), t = num(e.t, 0, 48), n = num(e.n, 1, 1e4), by = str(e.by), what = str(e.what), who = WHO.find((w) => w === e.who), last = num(e.last, 1, 1e6), told = Array.isArray(e.told) ? e.told.filter((i): i is number => Number.isInteger(i) && i >= 0 && i < 99).slice(0, TWICE) : []; if (k === 'trip' && (!to || !t)) continue;
     list.push({ k, d, h, at, ...(n ? { n: Math.floor(n) } : {}), ...(to ? { to } : {}), ...(t ? { t } : {}), ...(by ? { by } : {}), ...(what ? { what } : {}), ...(who ? { who } : {}), ...(e.truck === true ? { truck: true as const } : {}), ...(e.close === true ? { close: true as const } : {}), ...(e.first === true ? { first: true as const } : {}), ...(e.big === true ? { big: true as const } : {}), ...(told.length ? { told } : {}), ...(last !== undefined ? { last } : {}) });
   }
   return { list: list.slice(-CAP), sums };

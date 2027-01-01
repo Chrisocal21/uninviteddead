@@ -1,12 +1,14 @@
 /** The page at /roadmap, made like the pause menu of the game: the logo and how far it is on the left, tabs along the top, one panel. Few words at first, and the rest when you open something. It reads `roadmap.json` and nothing else, and it does not load the game. */
 import './page.css';
+import { ours } from '../world/names';
 import data from './roadmap.json';
 import { PARTS, SAYS, allOf, coming, dayText, halfText, monthNow, monthText, newest, ticked, wholeWay, type Item, type Part, type Roadmap, type State } from './rules';
 
 /** The newest list is on the branch `notes`, so a tick shows up without putting the whole game online again (docs/RULES.md). No answer within two seconds, and the one that came with the page will do. */
 const NOTES = 'https://raw.githubusercontent.com/Chrisocal21/uninviteddead/notes/game/src/roadmap/roadmap.json';
 const fresh = async (): Promise<unknown> => { try { const r = await fetch(NOTES, { signal: AbortSignal.timeout(2000) }); return r.ok ? await r.json() : null; } catch { return null; } };
-const own = data as Roadmap, road = import.meta.env.PROD || location.search === '?notes' ? newest(own, await fresh()) : own, make = <K extends keyof HTMLElementTagNameMap>(tag: K, into?: Element | null, text = '', cls = ''): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; into?.append(e); return e; };
+const named = (r: Roadmap): Roadmap => JSON.parse(ours(JSON.stringify(r))) as Roadmap; // the list says the real places, and a player reads ours
+const own = data as Roadmap, road = named(import.meta.env.PROD || location.search === '?notes' ? newest(own, await fresh()) : own), make = <K extends keyof HTMLElementTagNameMap>(tag: K, into?: Element | null, text = '', cls = ''): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; into?.append(e); return e; };
 const $ = <T extends HTMLElement = HTMLElement>(q: string) => document.querySelector<T>(q)!;
 /** Small marks, drawn as lines: a tick, a cone, a signpost, a dot, a bar. */
 const MARKS: Record<State, string> = { done: 'M3.5 8.5l3 3 6-7', built: 'M3.5 8.5l3 3 6-7', now: 'M8 2.5l4 10.5H4zM5.6 8.8h4.8M2.5 13.5h11', next: 'M8 14V2.5M8 3.5h4l1.5 1.5L12 6.5H8', later: 'M8 8h.01', parked: 'M5.5 3.5v9M10.5 3.5v9' };

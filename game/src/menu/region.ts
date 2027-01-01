@@ -1,3 +1,4 @@
+import { OURS } from '../world/names';
 import { TOWNS } from '../world/places';
 
 /** The whole territory on the map: what is built, where the game could grow, and how the map is looked at. Pure rules, no page. The land files are made by `tools/map/region.py`. */
@@ -7,23 +8,23 @@ export const BUILT = TOWNS.concrete.size, NEXT = 8000;
 /** `r`: how far out it reaches (m). `gate`: where the road into it is closed. `later`: further off, only an idea. */
 export type Area = { name: string; what: string; x: number; z: number; r: number; gate?: [x: number, z: number]; /** You can go there, and how. */ open?: string; later?: true };
 export const AREAS: readonly Area[] = [
-  { name: 'Around Concrete', what: `The first to grow: the same land, 8 km across instead of ${(BUILT / 1000).toFixed(1)}.`, x: 0, z: 0, r: NEXT / 2 },
-  { name: 'Baker Lake', what: 'A dam, a long lake, campgrounds and fishing.', x: 6800, z: -19600, r: 9000, gate: [4000, -11000] },
-  { name: 'Rockport', what: 'Old forest where the rivers meet, and eagles in winter.', x: 11000, z: 5600, r: 4500, open: 'Open. Take the highway east out of Concrete.' },
-  { name: 'Marblemount', what: 'The last small town before the mountains.', x: 22600, z: 1100, r: 5000, gate: [18242, 3616] },
-  { name: 'The Dams and Ross Lake', what: 'Power stations, tunnels and high mountains.', x: 47100, z: -23200, r: 12000, gate: [36901, -16819] },
-  { name: 'Darrington', what: 'A logging town deep in the mountains.', x: 11100, z: 31500, r: 7000, gate: [14576, 25261] },
-  { name: 'Hamilton', what: 'A small town on the river.', x: -17800, z: 2200, r: 3500, gate: [-14107, 1842] },
-  { name: 'Lyman', what: 'A small town on the river.', x: -23300, z: 2000, r: 3000, gate: [-20243, 1381] },
-  { name: 'Sedro-Woolley', what: 'A bigger town: more to find, and more of the dead.', x: -36100, z: 4500, r: 5500, gate: [-31134, 1766] },
-  { name: 'Mount Vernon', what: 'The interstate, levees, farms, and two towns side by side.', x: -43400, z: 11100, r: 6500, gate: [-36746, 11037] },
-  { name: 'Anacortes', what: 'An island with a harbor, ferries and boats. Few bridges lead in.', x: -64500, z: 7400, r: 8500, gate: [-56215, 10261] },
-  { name: 'Deception Pass', what: 'A high steel bridge over fast water.', x: -66300, z: 16300, r: 3500, gate: [-64054, 13416] },
-  { name: 'Whidbey Island', what: 'A long island with an old coastal fort.', x: -68800, z: 36300, r: 11000, gate: [-65332, 25662], later: true },
-  { name: 'Camano Island', what: 'Quiet beaches, and one road in.', x: -55400, z: 39600, r: 6500, gate: [-51991, 33814], later: true },
-  { name: 'Arlington', what: 'A town where two rivers meet.', x: -27500, z: 39300, r: 6000, gate: [-23620, 34508], later: true },
-  { name: 'Marysville', what: 'The edge of the city.', x: -30300, z: 53800, r: 5500, gate: [-26425, 49653], later: true },
-  { name: 'Everett', what: 'A port city: the most of everything, and the most of the dead.', x: -33200, z: 64400, r: 6000, gate: [-31029, 58533], later: true },
+  { name: `Around ${OURS.Concrete}`, what: `The first to grow: the same land, 8 km across instead of ${(BUILT / 1000).toFixed(1)}.`, x: 0, z: 0, r: NEXT / 2 },
+  { name: OURS['Baker Lake'], what: 'A dam, a long lake, campgrounds and fishing.', x: 6800, z: -19600, r: 9000, gate: [4000, -11000] },
+  { name: OURS.Rockport, what: 'Old forest where the rivers meet, and eagles in winter.', x: 11000, z: 5600, r: 4500, open: `Open. Take the highway east out of ${OURS.Concrete}.` },
+  { name: OURS.Marblemount, what: 'The last small town before the mountains.', x: 22600, z: 1100, r: 5000, gate: [18242, 3616] },
+  { name: `The Dams and ${OURS['Ross Lake']}`, what: 'Power stations, tunnels and high mountains.', x: 47100, z: -23200, r: 12000, gate: [36901, -16819] },
+  { name: OURS.Darrington, what: 'A logging town deep in the mountains.', x: 11100, z: 31500, r: 7000, gate: [14576, 25261] },
+  { name: OURS.Hamilton, what: 'A small town on the river.', x: -17800, z: 2200, r: 3500, gate: [-14107, 1842] },
+  { name: OURS.Lyman, what: 'A small town on the river.', x: -23300, z: 2000, r: 3000, gate: [-20243, 1381] },
+  { name: OURS['Sedro-Woolley'], what: 'A bigger town: more to find, and more of the dead.', x: -36100, z: 4500, r: 5500, gate: [-31134, 1766] },
+  { name: OURS['Mount Vernon'], what: 'The interstate, levees, farms, and two towns side by side.', x: -43400, z: 11100, r: 6500, gate: [-36746, 11037] },
+  { name: OURS.Anacortes, what: 'An island with a harbor, ferries and boats. Few bridges lead in.', x: -64500, z: 7400, r: 8500, gate: [-56215, 10261] },
+  { name: OURS['Deception Pass'], what: 'A high steel bridge over fast water.', x: -66300, z: 16300, r: 3500, gate: [-64054, 13416] },
+  { name: OURS['Whidbey Island'], what: 'A long island with an old coastal fort.', x: -68800, z: 36300, r: 11000, gate: [-65332, 25662], later: true },
+  { name: OURS['Camano Island'], what: 'Quiet beaches, and one road in.', x: -55400, z: 39600, r: 6500, gate: [-51991, 33814], later: true },
+  { name: OURS.Arlington, what: 'A town where two rivers meet.', x: -27500, z: 39300, r: 6000, gate: [-23620, 34508], later: true },
+  { name: OURS.Marysville, what: 'The edge of the city.', x: -30300, z: 53800, r: 5500, gate: [-26425, 49653], later: true },
+  { name: OURS.Everett, what: 'A port city: the most of everything, and the most of the dead.', x: -33200, z: 64400, r: 6000, gate: [-31029, 58533], later: true },
 ];
 
 /** What the map is looking at, from how far (m), turned and tilted how much (radians; more is steeper). */

@@ -1,5 +1,7 @@
 /** Draws the HUD, in the look Chris approved (`docs/art-reference/hud/ud_hud_v1.png`). What it says is worked out in `rules.ts`. */
 import { clockText } from '../life/needs';
+import { STATE } from '../world/names';
+import { TOWNS } from '../world/places';
 import { clockLeft } from '../life/raid';
 import { MARKS, along, bearing, dayText, type Slot, type Task, type Tips, marker } from './rules';
 import type { Minimap } from './minimap';
@@ -25,7 +27,7 @@ const PAGE = `
   <p class="small"><span class="food" aria-label="Food">${ICONS.food}<b></b></span><span class="water" aria-label="Water">${ICONS.water}<b></b></span><span class="good"></span></p>
 </div>
 <div class="slots">${[1, 2, 3, 4, 5].map(() => '<div><kbd></kbd><i></i><b></b></div>').join('')}</div>
-<div class="side"><p class="rounds">${ICONS.rounds}<b></b><span></span></p><p class="town">Concrete, WA</p></div>
+<div class="side"><p class="rounds">${ICONS.rounds}<b></b><span></span></p><p class="town">${TOWNS.concrete.name}, ${STATE}</p></div>
 <div class="map"><canvas></canvas><svg class="you" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 19.5 21 12 16.8 4.5 21z"/></svg><i>N</i><i>E</i><i>S</i><i>W</i><b class="friend"></b><b class="friend abode"></b><b class="friend sack"></b></div>`;
 
 /** Before the map is made, so there is somewhere to draw it. */

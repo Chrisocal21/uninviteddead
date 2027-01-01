@@ -1,4 +1,5 @@
 /** The photos on your phone. They are pictures, too big for where the save is, so they have a place of their own in this browser. */
+import { ours } from '../world/names';
 import { PHOTOS, nextId, type When } from './rules';
 
 export type Photo = When & { blob: Blob; url: string };
@@ -20,7 +21,7 @@ export class Album {
       this.db = await Promise.race([done(ask), new Promise<never>((_, no) => { setTimeout(() => no(new Error('slow')), 2500); })]); this.kept = true; // the game does not wait for it for ever
       if (empty) await done(this.at('readwrite').clear());
       const all = await done(this.at('readonly').getAll()) as (When & { blob: Blob })[];
-      for (const p of all) if (p.blob instanceof Blob) this.photos.push({ ...p, url: URL.createObjectURL(p.blob) });
+      for (const p of all) if (p.blob instanceof Blob) this.photos.push({ ...p, town: ours(p.town ?? ''), url: URL.createObjectURL(p.blob) });
       this.photos.sort((a, b) => b.id - a.id);
     } catch { this.kept = this.db !== null; }
     return this;

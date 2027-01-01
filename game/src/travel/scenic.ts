@@ -1,3 +1,4 @@
+import { RIVER_NAME } from '../world/names';
 import { TOWNS, type PlaceId } from '../world/places';
 import { roadPoint, SR20 } from './route';
 import './travel.css';
@@ -21,7 +22,7 @@ export function scenicRoad(from: PlaceId, to: PlaceId, moving: boolean) {
   const summary = document.createElement('div'); summary.className = 'road-trip-summary';
   const road = document.createElement('p'); road.className = 'road-trip-highway'; road.textContent = `${SR20.shield} · ${SR20.name}`;
   const town = document.createElement('h1'); town.textContent = `${TOWNS[from].name} to ${TOWNS[to].name}`;
-  const status = document.createElement('p'); status.setAttribute('role', 'status'); status.textContent = `Following the Skagit River · ${(SR20.distance / 1000).toFixed(1)} km between map edges`;
+  const status = document.createElement('p'); status.setAttribute('role', 'status'); status.textContent = `Following the ${RIVER_NAME} · ${(SR20.distance / 1000).toFixed(1)} km between map edges`;
   summary.append(road, town, status);
   element.append(scenery, overview, summary); document.body.append(element);
   const main = scenery.getContext('2d'), small = overview.getContext('2d');
