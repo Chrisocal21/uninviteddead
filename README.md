@@ -2,6 +2,12 @@
 
 Newest first. Reload the page to see more. Nothing here is live yet.
 
+## The cement silos: before on the left, after on the right
+
+Dec 31, 2026, 11:53 PM
+
+![The cement silos: before on the left, after on the right](2027-01-01-07-53-32-the-cement-silos-before-on-the-left-afte.jpg)
+
 ## The church on the hill, before and after
 
 Dec 31, 2026, 11:07 PM
