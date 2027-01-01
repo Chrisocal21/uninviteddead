@@ -126,6 +126,7 @@ import { PUT, oldBarrels } from './world/barrels';
 import { GRILL, grillKey, grillRound, grillsOf, hooked } from './world/grills';
 import { createGrills } from './world/grillsView';
 import { createMemorial } from './world/memorialView';
+import { stoopsOf } from './world/stoops';
 import { BROKEN, LOCKER, PLATE, PRIED, TAKEN, VALVE, axeAt, caseNow, engineOf, glassAt, onEngine, powerAt, rampOf, rampOn, fromTank, waterLeft, yardOf } from './world/station';
 import { bare as bareText, goodsIn, shelfName } from './loot/shops';
 import { numberOf, onShelves } from './loot/shelves';
@@ -335,7 +336,7 @@ async function main() {
     let p = { x, z }, moved = false;
     const go = (to: { x: number; z: number } | null) => { if (to) { p = to; moved = true; } };
     go(houses(x, z, r)); go(shutDoors(p.x, p.z, r));
-    for (const t of [tops, boxTops, truckTops, ride === true ? rideTops : null, ride ? theirTops : null]) if (t) go(t.push(p.x, p.z, r, feet === Infinity ? -Infinity : feet));
+    for (const t of [tops, stoopRails, boxTops, truckTops, ride === true ? rideTops : null, ride ? theirTops : null]) if (t) go(t.push(p.x, p.z, r, feet === Infinity ? -Infinity : feet));
     if (built) go(built.stand.push(p.x, p.z, r, feet === Infinity ? -Infinity : feet));
     for (const s of spans) go(railPush(s.deck, p.x, p.z, r, feet));
     if (deckAt(p.x, p.z, feet) === -Infinity) go(posts(p.x, p.z, r));
@@ -343,9 +344,11 @@ async function main() {
   };
   /** Puts you where you once stood, on the same floor of it. */
   const putBack = (p: Stood) => { player.place(p.x, p.z, p.yaw, 0); if (p.y === undefined) return; const f = floorAt(p.x, p.z, p.y + 0.4); player.y = Math.max(f, Math.min(p.y, f + 3)); };
-  const floorAt = (x: number, z: number, feet = Infinity) => Math.max(valley.heightAt(x, z), deckAt(x, z, feet), insideAt(x, z)?.floorAt(x, z) ?? -Infinity, ramp?.at(x, z) ?? -Infinity, built?.stand.floorAt(x, z, feet) ?? -Infinity);
+  /** The steps in front of the doors, once the town is drawn. */
+  let stoops = stoopsOf([]), stoopRails = climbs([]);
+  const floorAt = (x: number, z: number, feet = Infinity) => Math.max(valley.heightAt(x, z), deckAt(x, z, feet), stoops.at(x, z), insideAt(x, z)?.floorAt(x, z) ?? -Infinity, ramp?.at(x, z) ?? -Infinity, built?.stand.floorAt(x, z, feet) ?? -Infinity);
   lookOfGlass(scene.environment!, await weather);
-  const canvases: Canvases = { walls: new Map(), poles: [] }, town = createTown(PLOTS, open, spans, valley.heightAt, await worn, paneMaterial(scene.environment!, await weather, null), TRADED, pieces, { ...CLUTTER, left: CLUTTER.left?.filter((d) => !('plot' in d) || (valley.waterDepthAt(d.x, d.z) <= 0 && !valley.trunksNear(d.x, d.z, d.long / 2).length)), items: [...CLUTTER.items, ...(engine_ ? [engine_] : [])] }, closed, kit_, await weather, YEARS, canvases, HERE === 'concrete' ? [raiseSilos(valley.heightAt), putFixtures(REAL, valley.heightAt)] : []); scene.add(closedSigns(closed));
+  const canvases: Canvases = { walls: new Map(), poles: [] }, town = createTown(PLOTS, open, spans, valley.heightAt, await worn, paneMaterial(scene.environment!, await weather, null), TRADED, pieces, { ...CLUTTER, left: CLUTTER.left?.filter((d) => !('plot' in d) || (valley.waterDepthAt(d.x, d.z) <= 0 && !valley.trunksNear(d.x, d.z, d.long / 2).length)), items: [...CLUTTER.items, ...(engine_ ? [engine_] : [])] }, closed, kit_, await weather, YEARS, canvases, HERE === 'concrete' ? [raiseSilos(valley.heightAt), putFixtures(REAL, valley.heightAt)] : []); scene.add(closedSigns(closed)); stoops = stoopsOf(town.stoops); stoopRails = climbs(stoops.rails);
   const scrawls = createMarks(marksOf({ plots: PLOTS, roads: LAND.roads ?? [], first: BEFORE, bridges: BRIDGES, years: YEARS, canvases, trades: TRADED, taken: [...CLUTTER.items.filter((i) => i.kind !== 'paper'), ...pieces, ...closed].map((i) => i.points), groundAt: valley.heightAt, field: HERE === 'concrete' }), valley.heightAt, await marksPicture(tier), await weather); scene.add(scrawls.object); canvases.walls.clear(); // what is bare where is a lot of numbers, and nobody asks again
   const [camps, shapes_] = await Promise.all([createCamps(valley.heightAt, await worn), loadShapes()]), roomsDrawn = createRooms([...insides.map((s, i) => ({ s, seed: PLOTS[OPEN[i].plot].seed })), ...kitHomes.flatMap((h) => h.rooms.map((s, i) => ({ s, seed: h.seed + i * 77 })))], await worn, shapes_), furniture = await createFurniture(rooms), garden = await createGarden(yards, valley.heightAt, land.plantLight);
   const store = STORE, saved = SAVED;

@@ -11,6 +11,7 @@ import type { Behind } from './panes';
 import { ROOF_RED, barred, bayDoor, fireFront, fireTop, fireYard } from './firehall';
 import { hang, type Pic } from './pictures';
 import { along, grown, type Plot, type Side } from './plots';
+import { LAND, TREAD, countFor, dropFor } from './stoops';
 import { PORCH, SOUND, attic, fallenShingles, patchesOf, porchDown, slope, tiredOf, type PorchDown, type Tired } from './tired';
 import { TRADES, type Style, type Trade, type TradeName } from './trades';
 
@@ -44,9 +45,9 @@ export function ears(p: Pt[]): number[][] {
 }
 
 /** Steps from a door down to the ground, with a rail when there are many. */
-export function steps({ shell, trim }: Pair, x: number, w: number, drop: number, from: number, rail = true) {
-  const n = Math.min(12, Math.max(1, Math.ceil(drop / 0.2)));
-  for (let i = 0; i < n; i++) { const top = -(drop * i) / n - 0.02; shell.box(x, -drop - 0.5, from + 0.55 + i * 0.3 - (i ? 0.15 : 0), w, top + drop + 0.5, i ? 0.6 : 1.1, BASE); }
+export function steps({ shell, trim, stoops, groundAt }: Crew, x: number, w: number, down: number, from: number, rail = true) {
+  const a = shell.spot(x, 0, 0), b = shell.spot(x, 0, 1), drop = groundAt ? dropFor(down, from, (o) => groundAt(a.x + (b.x - a.x) * o, a.z + (b.z - a.z) * o) - a.y) : down, n = countFor(drop); stoops?.push({ x: a.x, z: a.z, nx: b.x - a.x, nz: b.z - a.z, y: a.y, w, drop, n, from, rail: rail && n > 2 });
+  for (let i = 0; i < n; i++) { const top = -(drop * i) / n - 0.02; shell.box(x, -drop - 0.5, from + (i ? LAND - 0.3 : LAND / 2) + i * TREAD, w, top + drop + 0.5, i ? 0.6 : 1.1, BASE); }
   if (rail && n > 2) for (const u of [x - w / 2 + 0.05, x + w / 2 - 0.05]) { const z = from + 1.05 + n * 0.3; trim.beam([u, 0.88, from + 0.1], [u, 0.86, from + 1.05], 0.04, 0.04, METAL).beam([u, 0.86, from + 1.05], [u, 0.86 - drop, z - 0.15], 0.04, 0.04, METAL); for (const [q, y] of [[0.15, 0], [1.05, 0], [1.05 + n * 0.3 - 0.15, -drop]]) trim.beam([u, y - 0.05, from + q], [u, y + 0.88, from + q], 0.035, 0.035, METAL); }
 }
 
@@ -341,7 +342,7 @@ function works(c: Crew, q: Plot, { groundAt, clear }: Site) {
     const L = s.L; for (const k of [shell, trim, c.panes]) k.at(s.a.x, q.floor, s.a.z, yawOf(s)); foot(shell, q, s, groundAt, BASE); if (i !== q.front) { plainWall(c, L, T, 1, T, wall, clear(i), i === (q.front + 2) % q.sides.length, rnd, 'work'); return; }
     shell.top = trim.top = T; const high = Math.min(3.1, T - 0.5), big: Hole = { from: q.door - Math.min(1.6, L * 0.3), to: q.door + Math.min(1.6, L * 0.3), y0: -0.02, y1: high }, side = q.door > 4 ? 1.4 : L - 1.4, small: Hole | null = Math.abs(side - q.door) > 2.7 ? { from: side - 0.5, to: side + 0.5, y0: 0, y1: 2.1 } : null, more: Hole[] = L > 13 ? [{ from: q.door + 2.6, to: q.door + 5.4, y0: -0.02, y1: high }].filter((h) => h.to < L - 0.6 && !(small && h.to > small.from - 0.3)) : [];
     wallFace(shell, L, -0.12, T, [big, ...more, ...(small ? [small] : [])], wall); for (const h of [big, ...more]) { casing(trim, h, 0.12, 0.04, edge); rollDoor(c, h, look('shutter', 0.72, 0.7, 0.64), edge, 0.16); } if (small) { casing(trim, small, 0.09, 0.04, edge); doorIn(c, small, 'half', METAL, METAL, room(0.2, L - 0.2, 0, 3, 7, 'work', Math.floor(rnd() * 1023)), 0.1, 0.04); wallLamp(c, side, 2.4); }
-    trim.slab(0, L, T - 0.22, T, 0, 0.05, edge); for (const u of [0, L - 0.12]) shell.slab(u, u + 0.12, -0.12, T, 0, 0.05, edge); const out = along(s, q.door, 0.6), drop = q.floor - groundAt(out.x, out.z); if (drop > 0.1) shell.face([[big.from - 0.3, -drop - 0.05, 2.4], [big.to + 0.3, -drop - 0.05, 2.4], [big.to + 0.3, -0.03, 0], [big.from - 0.3, -0.03, 0]], BASE);
+    trim.slab(0, L, T - 0.22, T, 0, 0.05, edge); for (const u of [0, L - 0.12]) shell.slab(u, u + 0.12, -0.12, T, 0, 0.05, edge); const out = along(s, q.door, 0.6), drop = q.floor - groundAt(out.x, out.z); if (drop > 0.1) { const m = (big.from + big.to) / 2, a = shell.spot(m, 0, 0), b = shell.spot(m, 0, 1); c.stoops?.push({ x: a.x, z: a.z, nx: b.x - a.x, nz: b.z - a.z, y: a.y, w: big.to - big.from + 0.6, drop, n: 0, from: 0, rail: false, long: 2.4 }); } if (drop > 0.1) shell.face([[big.from - 0.3, -drop - 0.05, 2.4], [big.to + 0.3, -drop - 0.05, 2.4], [big.to + 0.3, -0.03, 0], [big.from - 0.3, -0.03, 0]], BASE);
   });
   shell.top = trim.top = null; const high = roof(c, q, wall, cover, { trim: edge }); onRoof(c, q, high, rnd, false);
 }
