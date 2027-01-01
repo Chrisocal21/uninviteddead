@@ -6,11 +6,11 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Jan 1, 2027, 2:34 AM
+**Last update:** Jan 1, 2027, 2:39 AM
 
 - **Step:** Chris's own round, [FOUND.md](FOUND.md)
-- **Doing:** Done as far as it goes without him: 19 to 24 and 28 on `wip/real-1`, 26 and 27 on `wip/sound`. Nothing is on `main`
-- **Next:** Bring the map, the real places and the sound together on `day/dec-31`, then measure speed, memory and loading of the whole once
+- **Doing:** Everything but the sound is together on `day/dec-31`: the grown map, the real places, and his bugs 19 to 24 and 28. The sound (26 and 27) waits on `wip/sound` for his ears. Nothing is on `main`
+- **Next:** Speed, memory and loading of the whole, measured once, with nothing else running. Then the high school on `wip/real-2`
 - **The live game:** 628049c since 2:32 PM, nothing new
 - **Stuck or broken:** nothing
 - **Waiting on Chris:** Listening to the new sound (birds, crickets, pistol, is the hum gone), and pointing at one of the dead by ear. The old sound copy stays open, the new one runs beside it. Where he saw the power line in the fire hall, if he still sees it
@@ -58,6 +58,7 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 
 **Jan 1, 2027**
 
+- **2:39 AM** **The day's work is one game** (on `day/dec-31`): the grown map, the fire hall, both churches, the silos, the fast street and his bugs. All 1,967 tests pass, the build works, and the fire hall and two streets were looked at without an error. Coming together would have left the third engine door dark inside, the tests caught it
 - **2:34 AM** **The birds and the pistol (27), and most likely the hum (26)** (on `wip/sound`). Nature was one recording, the same in both ears however you turned. Now it comes from five places round you that stay where they are. Every shot had the echo of a big room on it, outdoors too: gone, only the hills answer. The pistol is less than half as loud. The hum in the bird recording is cut out. All 1,757 tests pass and it runs in the game without an error. Chris has to hear it
 - **2:35 AM** **Nora no longer hits through you (24).** She only looked at the distance. Started right behind him three times in the game, with one of the dead in front: each time she came round the side first, and no blow went through. All 1,959 tests pass
 - **2:10 AM** **No car in a trench any more (23).** The white van leaned 36 degrees on a bank. 36 parking places on banks that steep are left empty, and a test watches every car in both towns
