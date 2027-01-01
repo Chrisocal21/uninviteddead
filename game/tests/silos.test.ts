@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { PLOTS } from '../src/world/concrete';
 import { HAS, cut, within, written } from '../src/world/painted';
-import { CELLS, GALLERY, RUNS, SILOS, SILOS_ROUND, TOWER, WALL, WORDS, reach, silosSolids, wallAt } from '../src/world/silos';
+import { CELLS, DOCK, GALLERY, RUBBLE, RUNS, SILOS, SILOS_ROUND, TOWER, WALL, WORDS, reach, silosGround, silosSolids, silosTops, silosWeeds, wallAt } from '../src/world/silos';
 import { town } from '../src/world/age';
 import { sdPolygon } from '../src/land/valley/geom';
 
@@ -43,22 +43,31 @@ describe('the silos', () => {
     for (const age of [0, 0.5, 1]) {
       const all = wallAt(age), of = new Map<number, number>(); for (const c of all) of.set(c.side, (of.get(c.side) ?? 0) + ((c.at[1] - c.at[0] + c.at[2] - c.at[3]) / 2) * (c.y1 - c.y0));
       expect(of.size).toBe(WALL.length); for (const v of of.values()) expect(v).toBeCloseTo(CELLS.high, 3);
-      expect(all.length).toBeLessThan(6500);
+      expect(all.length).toBeLessThan(12500); // the light shades off from corner to corner, so the wall is cut evenly and not only along the words
     }
   });
   it('are pale and whole when new, with the words in a strong red', () => {
     const all = wallAt(0), wall = all.filter((c) => !c.paint), red = all.filter((c) => c.paint);
-    expect(Math.min(...wall.map((c) => c.tint[0]))).toBeGreaterThan(0.6); expect(red.length).toBeGreaterThan(100); for (const c of red) expect(c.tint[0]).toBeGreaterThan(c.tint[1] * 3);
+    expect(Math.min(...wall.flatMap((c) => c.tints.map((t) => t[0])))).toBeGreaterThan(0.6); expect(red.length).toBeGreaterThan(100); for (const c of red) expect(c.tints[0][0]).toBeGreaterThan(c.tints[0][1] * 3);
   });
   it('have faded words and dark runs after eighteen years, but can still be read', () => {
     const size = (l: ReturnType<typeof wallAt>) => l.filter((c) => c.paint).reduce((n, c) => n + ((c.at[1] - c.at[0] + c.at[2] - c.at[3]) / 2) * (c.y1 - c.y0) * (WALL[c.side].e - WALL[c.side].s), 0);
     const then = wallAt(0), now = wallAt(1), left = size(now) / size(then); expect(left).toBeGreaterThan(0.75); expect(left).toBeLessThan(0.99);
-    expect(Math.min(...now.map((c) => c.tint[0]))).toBeLessThan(0.25); expect(RUNS.length).toBeGreaterThan(6); expect(wallAt(1)).toEqual(now);
-    const mean = (l: typeof now) => { const p = l.filter((c) => c.paint); return p.reduce((n, c) => n + c.tint[1], 0) / p.length; }; expect(mean(now)).toBeGreaterThan(mean(then) * 2);
+    expect(Math.min(...now.map((c) => c.tints[0][0]))).toBeLessThan(0.25); expect(RUNS.length).toBeGreaterThan(6); expect(wallAt(1)).toEqual(now);
+    const mean = (l: typeof now) => { const p = l.filter((c) => c.paint); return p.reduce((n, c) => n + c.tints[0][1], 0) / p.length; }; expect(mean(now)).toBeGreaterThan(mean(then) * 2);
   });
   it('stop you all the way round, and nothing stands off from the wall', () => {
     const all = silosSolids(), hit = (x: number, z: number, y: number) => all.some((s) => y > s.y0 && y < s.y1 && sdPolygon({ x: SILOS.x + x, z: SILOS.z + z }, s.points) < 0);
     for (const p of WALL) { const x = (p.a.x + p.b.x) / 2, z = (p.a.z + p.b.z) / 2, n = { x: p.na.x + p.nb.x, z: p.na.z + p.nb.z }, l = Math.hypot(n.x, n.z); expect(hit(x - (n.x / l) * 0.3, z - (n.z / l) * 0.3, 21), `${x.toFixed(2)}, ${z.toFixed(2)}`).toBe(true); if (x < TOWER.neck - 1) expect(hit(x + (n.x / l) * 0.35, z + (n.z / l) * 0.35, 21)).toBe(false); }
     expect(hit(25, -3, 21)).toBe(true); expect(hit(0, 0, SILOS.y + CELLS.high + 2)).toBe(true); expect(hit(0, 5, SILOS.y + CELLS.high + 1)).toBe(false);
+  });
+  it('have a ramp on the town side that is walked up in small steps to the steel door, and nothing solid in the way', () => {
+    const all = silosTops(), z = SILOS.z + (DOCK.z0 + DOCK.ramp.z1) / 2, at = (x: number) => Math.max(...all.filter((t) => sdPolygon({ x: SILOS.x + x, z }, t.points) < 0.01).map((t) => t.y1 - SILOS.y), -9);
+    expect(at(DOCK.ramp.x1 + 0.2)).toBe(-9); let last: number = DOCK.ramp.low; for (let x = DOCK.ramp.x1 - 0.05; x > DOCK.x0; x -= 0.1) { const y = at(x); expect(y - last, `${x}`).toBeLessThan(0.16); expect(y).toBeGreaterThanOrEqual(last - 1e-9); last = y; } expect(last).toBeCloseTo(DOCK.top, 5);
+    const before = { x: SILOS.x + DOCK.door.x, z: SILOS.z + DOCK.frame.z - 0.5 }; for (const t of all.filter((t) => t.y1 > SILOS.y + DOCK.top + 0.1)) expect(sdPolygon(before, t.points)).toBeGreaterThan(0.5);
+  });
+  it('stand on gravel without grass, with bushes only along its edge, and nothing that broke off lies inside the wall', () => {
+    const [g] = silosGround(); for (const p of SILOS_ROUND) expect(g.inside!(p.x, p.z)).toBe(true); for (const t of silosTops()) for (const p of t.points) expect(g.inside!(p.x, p.z)).toBe(true);
+    for (const w of silosWeeds()) expect(g.inside!(w.x, w.z), `${w.x - SILOS.x}, ${w.z - SILOS.z}`).toBe(false); for (const r of RUBBLE) expect(Math.abs(r.z) > reach(r.x) + 0.3).toBe(true);
   });
 });

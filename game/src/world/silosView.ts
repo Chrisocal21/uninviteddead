@@ -1,19 +1,19 @@
 /** Draws the cement silos (`silos.ts` says where everything is). All of it goes into the town's own meshes: the big shape into the ones seen from afar, railings, hatches and pipes into the ones drawn near you. */
 import { luck, town } from './age';
-import { quad, shaded, sides, wallFace, type Crew, type V } from './facade';
+import { quad, shaded, sides, wallFace, wallLamp, type Crew, type V } from './facade';
 import { look } from './fronts';
 import type { Hole } from './inside';
-import { CELLS, FOOT, GALLERY, LIP, POURED, SILOS, TOWER, WALL, reach, wallAt } from './silos';
+import { CELLS, DOCK, DOOR, DRAINS, FOOT, GALLERY, LADDER, LIP, POUR, POURED, RUBBLE, SILOS, STUBS, TOWER, WALL, WORDS, reach, wallAt, wallColor } from './silos';
 
-const RAW: V = [...POURED], DARK = look('plain', 0.03, 0.03, 0.032, 0.8), GLASS = look('plain', 0.05, 0.065, 0.07, 0.08), FRAME = look('plain', 0.3, 0.31, 0.3, 0.7), GRAY = look('planks', 0.62, 0.6, 0.57), RAIL = look('steel', 0.3, 0.3, 0.29, 0.6), RUST = look('steel', 0.5, 0.33, 0.22, 0.85), PALE = look('plain', 0.72, 0.71, 0.66, 0.8);
+const RAW: V = [...POURED], DARK = look('plain', 0.03, 0.03, 0.032, 0.8), GLASS = look('plain', 0.05, 0.065, 0.07, 0.08), FRAME = look('plain', 0.3, 0.31, 0.3, 0.7), GRAY = look('planks', 0.62, 0.6, 0.57), RAIL = look('steel', 0.3, 0.3, 0.29, 0.6), RUST = look('steel', 0.5, 0.33, 0.22, 0.85), PALE = look('plain', 0.72, 0.71, 0.66, 0.8), STEEL = look('steel', 0.36, 0.3, 0.25, 0.8), NEW = look('steel', 0.34, 0.42, 0.4, 0.6);
 /** The picture of the concrete is spread out: from the road one sees a wall and not its pattern. */
 const SPREAD = 4.6, { high } = CELLS, ROOF = high + GALLERY.high, UP = 34.4;
 /** The outline of the cells, moved out by `out`: one spot for the start of each side. */
-function ring(out: number): V[] { return WALL.map((p, i) => { const q = WALL[(i + WALL.length - 1) % WALL.length].nb, x = p.na.x + q.x, z = p.na.z + q.z, l = Math.hypot(x, z), k = out / ((p.na.x * x + p.na.z * z) / l); return [p.a.x + (x / l) * k, 0, p.a.z + (z / l) * k]; }); }
+function ring(far: number | ((i: number) => number)): V[] { return WALL.map((p, i) => { const out = typeof far === 'number' ? far : far(i), q = WALL[(i + WALL.length - 1) % WALL.length].nb, x = p.na.x + q.x, z = p.na.z + q.z, l = Math.hypot(x, z), k = out / ((p.na.x * x + p.na.z * z) / l); return [p.a.x + (x / l) * k, 0, p.a.z + (z / l) * k]; }); }
 const at = ([x, , z]: V, y: number): V => [x, y, z];
 
-/** The silos, standing at `y` over the sea (`SILOS.y`), in the frame of whoever sets them down. */
-export function raiseSilos(pairAt: (x: number, z: number) => Crew) {
+/** The silos, standing at `SILOS.y` over the sea, with what lies round them on the ground. */
+export const raiseSilos = (groundAt: (x: number, z: number) => number) => (pairAt: (x: number, z: number) => Crew) => {
   const c = pairAt(SILOS.x, SILOS.z), { shell, trim } = c, age = town.age, old = age > 0, set = (x: number, y: number, z: number, yaw: number) => { for (const k of [shell, trim]) { k.at(SILOS.x + x, SILOS.y + y, SILOS.z + z, yaw); k.top = null; } };
   /** Walls that face the town never dry: they go dark. */
   const wall = (north: boolean, k = 1): ReturnType<typeof look> => ({ ...look('stucco', ...(RAW.map((v) => v * k * (north ? 1 - 0.58 * age : 1 - 0.12 * age)) as V)), span: SPREAD }), LEDGE = { ...look('stucco', ...(RAW.map((v) => v * (0.72 - 0.42 * age)) as V)), span: SPREAD }, TOP = look('bitumen', 0.75, 0.74, 0.72);
@@ -22,17 +22,27 @@ export function raiseSilos(pairAt: (x: number, z: number) => Crew) {
   for (const p of wallAt(age)) {
     const { a, b, s, na, nb } = WALL[p.side], on = (u: number, y: number): V => [a.x + (b.x - a.x) * u, y, a.z + (b.z - a.z) * u], way = (u: number): V => { const x = na.x + (nb.x - na.x) * u, z = na.z + (nb.z - na.z) * u, l = Math.hypot(x, z); return [x / l, 0, z / l]; }, [l0, r0, r1, l1] = p.at;
     // where the picture starts, chosen so that it runs on round the bend
-    shell.face([on(l0, p.y0), on(r0, p.y0), on(r1, p.y1), on(l1, p.y1)], { layer: 'stucco', tint: p.tint, rough: p.paint ? 0.8 : 0.94, span: SPREAD }, [a.x, (s / SPREAD - 0.37 * a.x - 0.61 * a.z) / 0.13, a.z], [way(l0), way(r0), way(r1), way(l1)], [b.x - a.x, 0, b.z - a.z]);
+    shell.face([on(l0, p.y0), on(r0, p.y0), on(r1, p.y1), on(l1, p.y1)], { layer: 'stucco', rough: p.paint ? 0.8 : 0.94, span: SPREAD }, [a.x, (s / SPREAD - 0.37 * a.x - 0.61 * a.z) / 0.13, a.z], [way(l0), way(r0), way(r1), way(l1)], [b.x - a.x, 0, b.z - a.z], p.tints);
   }
   shell.box(0, 0.2, 0, 33, high - 0.6, 9.4, DARK);
+  // the line that is left where one day's pour stopped and the next began: a narrow ledge; not where the words are
+  for (let y = POUR; y < high - 1; y += POUR) for (const p of WALL) {
+    if (p.to > 0 && p.a.x > -20 && p.b.x < 20 && WORDS.some((w) => Math.abs(y - w.y) < w.high / 2 + 0.1)) continue; const e = (k: 0 | 1, out: number, v: number): V => { const q = k ? p.b : p.a, m = k ? p.nb : p.na; return [q.x + m.x * out, v, q.z + m.z * out]; }, lot = luck(Math.floor(p.s / 2.6), Math.round(y * 10), 'ledge'), out = 0.008 + 0.022 * lot, tint = wallColor(p, (p.s + p.e) / 2, y, age).map((v) => v * 1.2) as V; if (old && lot < 0.34) continue;
+    shell.face([e(0, 0, y - 0.05), e(1, 0, y - 0.05), e(1, out, y), e(0, out, y)], { layer: 'stucco', tint, span: SPREAD });
+  }
+  // here and there the boards it was poured between have left their seams, fine enough to show only from near
+  for (let row = 0; row < 11; row++) for (const p of WALL) {
+    if (luck(Math.floor(p.s / 3.1), row, 'boards') > (row < 4 ? 0.3 : 0.14) || (p.to > 0 && Math.abs(p.a.x) < 20 && WORDS.some((w) => Math.abs((row + 0.5) * POUR - w.y) < (w.high + POUR) / 2))) continue; const n = Math.max(1, Math.round((p.e - p.s) / 0.24));
+    for (let k = 0; k < n; k++) { const u = (k + 0.5) / n, v = u + 0.014 / (p.e - p.s), on = (t: number, y: number): V => { const m = [p.na.x + (p.nb.x - p.na.x) * t, p.na.z + (p.nb.z - p.na.z) * t]; return [p.a.x + (p.b.x - p.a.x) * t + m[0] * 0.006, y, p.a.z + (p.b.z - p.a.z) * t + m[1] * 0.006]; }, y0 = row * POUR + 0.04, y1 = (row + 1) * POUR - 0.08, tint = wallColor(p, p.s + (p.e - p.s) * u, (y0 + y1) / 2, age).map((c) => c * 0.72) as V; trim.face([on(u, y0), on(v, y0), on(v, y1), on(u, y1)], { layer: 'stucco', tint, span: SPREAD }); }
+  }
   // the lip with its top, the foot, and what is under it
-  const edge = ring(LIP.out), foot = ring(FOOT.out), base = ring(FOOT.out - 0.28), n = WALL.length;
+  const edge = ring(LIP.out), n = WALL.length, worn = (i: number) => (old ? 0.24 * age * luck(i, 5, 'foot') ** 1.5 : 0), foot = ring((i) => FOOT.out - worn(i)), base = ring(FOOT.out + 0.06);
   for (let i = 0; i < n; i++) {
     const j = (i + 1) % n, p = WALL[i], [e, f] = [edge[i], edge[j]], side = LEDGE, inner = (k: number): V => [k ? p.b.x : p.a.x, 0, k ? p.b.z : p.a.z];
     shell.top = high; shell.face([at(e, high - LIP.thick), at(f, high - LIP.thick), at(f, high + 0.06), at(e, high + 0.06)], side).face([at(inner(0), high - LIP.thick), at(inner(1), high - LIP.thick), at(f, high - LIP.thick), at(e, high - LIP.thick)], shaded(side, 0.7), undefined, [0, -1, 0]);
     shell.top = null; shell.face([at(e, high + 0.06), at(f, high + 0.06), at(inner(1), high + 0.06), at(inner(0), high + 0.06)], TOP, undefined, [0, 1, 0]);
-    const [g, h, u, v] = [foot[i], foot[j], base[i], base[j]], FACE = wall(p.to < 0, 0.86), EDGE = wall(false, 0.6 + 0.2 * (1 - age));
-    shell.top = 0; shell.face([at(g, -FOOT.thick), at(h, -FOOT.thick), at(h, 0), at(g, 0)], EDGE).face([at(g, 0), at(h, 0), at(inner(1), 0), at(inner(0), 0)], EDGE, undefined, [0, 1, 0]).face([at(u, -SILOS.dig), at(v, -SILOS.dig), at(v, -FOOT.thick), at(u, -FOOT.thick)], FACE);
+    const [g, h, u, v] = [foot[i], foot[j], base[i], base[j]], FACE = wall(p.to < 0, 0.86), EDGE = wall(false, 0.62 + 0.2 * (1 - age)), [lg, lh] = [worn(i) * 0.5, worn(j) * 0.5];
+    shell.top = 0; shell.face([at(u, -FOOT.thick), at(v, -FOOT.thick), at(h, -lh), at(g, -lg)], EDGE).face([at(g, -lg), at(h, -lh), at(inner(1), 0), at(inner(0), 0)], EDGE, undefined, [0, 1, 0]).face([at(u, -SILOS.dig), at(v, -SILOS.dig), at(v, -FOOT.thick), at(u, -FOOT.thick)], FACE);
   }
   { const xs = [...new Set(WALL.map((p) => Math.round(p.a.x * 1e4) / 1e4))].sort((a, b) => a - b); shell.top = null; for (let i = 1; i < xs.length; i++) { const [a, b] = [xs[i - 1], xs[i]], [p, q] = [reach(a + 1e-3), reach(b - 1e-3)]; shell.face([[a, high + 0.06, p], [b, high + 0.06, q], [b, high + 0.06, -q], [a, high + 0.06, -p]], TOP, undefined, [0, 1, 0]); } }
   // what the openings hold: glass while it was in use, later black holes and gray boards
@@ -78,7 +88,23 @@ export function raiseSilos(pairAt: (x: number, z: number) => Crew) {
   for (let i = 0; i < CELLS.count; i++) {
     const x = ((i - (CELLS.count - 1) / 2) * CELLS.apart); set(x, 0, CELLS.r, 0); trim.box(0, 2, -0.04, 1.02, 1.02, 0.12, wall(false, 0.8)).box(0, 2.08, 0.01, 0.84, 0.84, 0.08, old ? RUST : RAIL); for (const [u, v] of [[-0.34, 2.16], [0.34, 2.16], [-0.34, 2.84], [0.34, 2.84]]) trim.box(u, v - 0.03, 0.06, 0.06, 0.06, 0.04, RAIL);
     trim.box(-0.95, 2.55, -0.03, 0.5, 0.4, 0.05, PALE); for (let k = 0; k <= i; k++) trim.slab(-1.13 + k * 0.08, -1.1 + k * 0.08, 2.63, 2.87, 0, 0.006, DARK);
-    for (const [u, v, len] of [[1.1, 3.7, 0.3], [-1.6, 4.1, 0.22], [0.2, 5.2, 0.18]]) trim.beam([u, v, -0.35], [u, v - 0.03, len], 0.07, 0.07, RUST);
+    for (const [u, v, len] of STUBS) trim.beam([u, v, -0.35], [u, v - 0.03, len], 0.07, 0.07, RUST);
   }
-  shell.top = trim.top = null;
-}
+  // the pipes that bring the rain down, with the clips that hold them
+  set(0, 0, 0, 0); for (const d of DRAINS) { const z = d.to * (reach(d.x) + 0.12), lean = d.y0 > 1 && old ? 0.5 : 0; shell.beam([d.x + lean, d.y0, z + d.to * lean * 0.5], [d.x, d.y1, z], 0.15, 0.15, old ? RUST : RAIL); for (let y = d.y0 + 2; y < d.y1; y += 3.4) if (!lean || y > d.y1 - 5) trim.box(d.x, y, z - d.to * 0.04, 0.26, 0.06, 0.2, RAIL); }
+  // the ramp on the town's side: a deck with a worn steel edge, the slope, and a steel door in a frame of concrete with a lamp over it
+  { const { x0: a, x1: b, z0: z, top: t, door: d, frame: f, ramp: r } = DOCK, low = -1, slab = wall(false, 0.8 - 0.14 * age), edge = shaded(slab, 0.72), deck = { ...look('concrete', 0.74, 0.73, 0.69), span: 2.4 }, back = -5; shell.top = t;
+    shell.face([[b, low, z], [a, low, z], [a, t, z], [b, t, z]], edge).face([[a, low, z], [a, low, back], [a, t, back], [a, t, z]], edge).face([[b, low, r.z1], [b, low, z], [b, t, z], [b, t, r.z1]], edge).face([[b, low, back], [b, low, r.z1], [b, t, r.z1], [b, t, back]], edge);
+    shell.face([[r.x1, low, z], [b, low, z], [b, t, z], [r.x1, r.low, z]], edge).face([[b, low, r.z1], [r.x1, low, r.z1], [r.x1, r.low, r.z1], [b, t, r.z1]], edge).face([[r.x1, low, r.z1], [r.x1, low, z], [r.x1, r.low, z], [r.x1, r.low, r.z1]], edge); shell.top = null;
+    shell.face([[a, t, back], [b, t, back], [b, t, z], [a, t, z]], deck, undefined, [0, 1, 0]).face([[b, t, r.z1], [r.x1, r.low, r.z1], [r.x1, r.low, z], [b, t, z]], deck);
+    trim.beam([a, t - 0.06, z - 0.02], [b, t - 0.06, z - 0.02], 0.05, 0.14, RUST); for (const x of [a + 1.1, a + 3.6, b - 1.1]) trim.box(x, t - 0.62, z - 0.09, 0.3, 0.46, 0.16, DARK);
+    for (const k of [-1, 1]) shell.box(d.x + k * (d.half + f.wide / 2), t, (f.z - 5.9) / 2, f.wide, d.high + 0.35, -5.9 - f.z, slab); shell.box(d.x, t + d.high, (f.z - 5.9) / 2, d.half * 2, 0.35, -5.9 - f.z, slab);
+    shell.box(d.x, t, -6.36, d.half * 2, d.high, 0.08, old ? STEEL : NEW); set(d.x, t, -6.4, Math.PI); for (const k of [-1, 1]) { trim.slab(k * 0.52 - 0.5, k * 0.52 + 0.5, 0.95, 1.01, 0, 0.03, RAIL).slab(k * 0.52 - 0.5, k * 0.52 + 0.5, 1.95, 2.01, 0, 0.03, RAIL).slab(k * 0.12 - 0.02, k * 0.12 + 0.02, 1.05, 1.35, 0.03, 0.08, RAIL); } trim.slab(-0.008, 0.008, 0.02, d.high, 0, 0.012, DARK).slab(-0.26, 0.26, 1.14, 1.2, 0.05, 0.1, RUST); set(d.x, t, f.z, Math.PI); wallLamp(c, 0, d.high + 0.22); }
+  // the tower's door with its step and lamp, and the ladder in its cage, which goes up to the roof of the cells
+  { set(DOOR.x, DOOR.y, TOWER.z1, 0); const { half: h, high: H } = DOOR, edge = wall(false, 0.8 - 0.1 * age); shell.box(0, -3, DOOR.step / 2, 1.5, 3, DOOR.step, edge); for (const k of [-1, 1]) trim.slab(k * (h + 0.06) - 0.06, k * (h + 0.06) + 0.06, 0, H + 0.1, 0, 0.1, RAIL); trim.slab(-h, h, H, H + 0.1, 0, 0.1, RAIL).slab(-h, h, 0.02, H, 0, 0.045, old ? STEEL : NEW).slab(h - 0.14, h - 0.1, 0.95, 1.15, 0.045, 0.1, RAIL).slab(-h + 0.12, h - 0.12, 0.12, 0.5, 0.045, 0.052, RAIL); wallLamp(c, 0, H + 0.32);
+    const { half: w, y0, y1, cage } = LADDER, out = 0.2, metal = old ? RUST : RAIL; set(LADDER.x, 0, TOWER.z1, 0); for (const k of [-1, 1]) trim.beam([k * w, y0 - (k > 0 && old ? 0.7 : 0), out], [k * w, y1, out], 0.05, 0.03, metal); for (let y = y0 + 0.1; y < y1; y += 0.3) trim.beam([-w, y, out], [w, y, out], 0.025, 0.025, metal); for (let y = y0 + 0.5; y < y1; y += 2.9) for (const k of [-1, 1]) trim.beam([k * w, y, 0], [k * w, y, out], 0.04, 0.03, metal);
+    const hoop = Array.from({ length: 7 }, (_, k) => { const t = (k / 6) * Math.PI; return [-Math.cos(t) * 0.37, Math.sin(t) * 0.68 + out] as const; }); for (let y = cage; y < y1; y += 1.5) for (let k = 1; k < hoop.length; k++) trim.beam([hoop[k - 1][0], y, hoop[k - 1][1]], [hoop[k][0], y, hoop[k][1]], 0.012, 0.05, metal); for (const k of [1, 2, 3, 4, 5]) trim.beam([hoop[k][0], cage, hoop[k][1]], [hoop[k][0], y1, hoop[k][1]], 0.035, 0.012, metal); }
+  // what has broken off the foot
+  if (old) for (const [i, r] of RUBBLE.entries()) { const x = SILOS.x + r.x, z = SILOS.z + r.z; trim.at(x, groundAt(x, z), z, r.yaw, r.tip, r.tip * 0.6); trim.box(0, -0.06, 0, r.w, r.h + 0.06, r.d, wall(false, 0.72 + 0.3 * luck(i, 3, 'rubble tint'))); if (r.w > 0.45) trim.beam([r.w * 0.3, r.h * 0.6, 0], [r.w * 0.3 + 0.4, r.h + 0.12, 0.1], 0.016, 0.016, RUST); }
+  set(0, 0, 0, 0); shell.top = trim.top = null;
+};

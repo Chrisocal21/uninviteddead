@@ -18,6 +18,7 @@ import { droppedOf, queueOf } from './queue';
 import { yardsOf } from './backyards';
 import { grillsOf } from './grills';
 import { churchGround, churchHedge, keptFree, markOwn } from './own';
+import { silosWeeds } from './silos';
 import { along, paving, plotOf } from './plots';
 import { newYards } from '../farm/garden';
 import { TOWN_LOTS } from './frontage';
@@ -130,5 +131,5 @@ const BEFORE = { plots: PLOTS.length, roads: ROADS.length, walks: CONCRETE.walks
 }
 /** Last of all, when everything that keeps away from them has its place: what grew into a way in to one of the real buildings is not there. */
 if (CONCRETE.planted) CONCRETE.planted = CONCRETE.planted.filter((v) => !v.grows || !keptFree(v));
-/* the last of all, so that nothing else moves */ CONCRETE.planted = [...(CONCRETE.planted ?? []), ...churchHedge()];
+/* the last of all, so that nothing else moves */ CONCRETE.planted = [...(CONCRETE.planted ?? []), ...silosWeeds(), ...churchHedge()];
 export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADES_, clutter: CLUTTER, kit: KIT, years: YEARS, first: BEFORE };

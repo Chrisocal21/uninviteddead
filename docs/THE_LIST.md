@@ -52,15 +52,14 @@ Rust, moss and holes come after that, through `age.ts`, together with all the ot
 
 ## Main Street and the town
 
-- [ ] 9. The cement silos (stand since 2:24 PM, second version 2:50 PM). Their height stays as it was measured. (For half an hour it said here that they are too short. That was a mistake of the chat: Chris meant the school.) The next picture from the highway, standing on the ground, with a car next to them, so that you see how big they are
-  - **Very good already:** the gallery with its railing, the hoist that sticks out on the left, the boarded windows, the words
-  - **What is missing, from the picture of 2:50 PM (seen by the chat):**
-    - The five cells hardly look round. Darker in the grooves between them, lighter in the middle of each
-    - The black runs look like cables hanging down. Many faint ones instead of five hard ones, wider, brown and green, and each begins where water really comes from: a post of the railing, a board, a crack
-    - No marks of how it was made: a fine ring every few feet, where one day's pour ended and the next began, and here and there the grain of the boards
-    - The foot stands on a dark plate that floats above the grass. Put it into the ground: gravel, broken concrete, weeds, and on the side of the town a loading ramp
-    - **Nothing on it is the size of a person.** A ladder in a cage all the way up, a steel door, pipes down the wall, a lamp above the door. Then you suddenly see how huge it is
-    - The words break off along straight lines. Paint comes off in flakes, most of all where the water runs
+- [x] 9. The cement silos. Finished on Dec 31, 2026, 11:45 PM, on the real land of the bigger map. Their height is the measured one
+  - The five cells look round: dark in the grooves, light in the middle. On the side of the town, which never dries, broad dark bands and some moss
+  - Many faint runs instead of five hard ones. Each begins at a post of the railing, a crack, a pipe or a groove, in soot, rust or green
+  - A fine ledge where one day's pour ended, with gaps, and here and there the seams of the boards
+  - The foot goes down into the ground, with gravel, broken concrete and bushes round it. On the side of the town a loading ramp you can walk up, to a steel door
+  - The size of a person: a ladder in a cage up to the roof, its lowest part gone, a steel door with a step and a lamp at the tower, pipes down the wall, one of them broken off
+  - The words come off in flakes, most of all where the water runs
+  - **Not in yet:** both steel doors stay shut, there is no inside, and the ladder cannot be climbed
 - [ ] 10. The office of the cement plant, and the first power house beside it
 - [ ] 11. The park at the silos: skate bowl, playground, basketball
 - [ ] 12. The town hall with the sheriff
