@@ -590,7 +590,7 @@ async function main() {
   let remedy: ItemId | null = null, at_ = 0;
   hudPage($('hud'));
   { const light = await loadLight(); gun.stock(things, light); Figure.carried = { light, food: new Map([...things.keys()].flatMap((id) => { const a = anchorOf(id); return a ? [[id, propOf(single(id, things)!, a)] as const] : []; })) }; Figure.carried.food.set('phone', phoneProp(phoneModel())); }
-  const minimap = createMinimap($('hud').querySelector('canvas')!, land, town.object), thumbs = createThumbs(renderer, gun.guns, things, (id) => { if (!isWhole(id) || id === 'whole_cans') return null; const g = new Group(), one = wholeModel(id).object; one.rotation.set(0.4, -0.58, 0); return g.add(one); }), pictures = Promise.all([minimap.ready, thumbs.ready, built.pictures()]); pictures.catch(() => {}); /* waited for at the very end */ built.dress(thumbs.css); const hud = createHud($('hud'), minimap, thumbs), keyFor = (a: Action) => {
+  const minimap = createMinimap($('hud').querySelector('canvas')!, land, town.object); town.handed(); const thumbs = createThumbs(renderer, gun.guns, things, (id) => { if (!isWhole(id) || id === 'whole_cans') return null; const g = new Group(), one = wholeModel(id).object; one.rotation.set(0.4, -0.58, 0); return g.add(one); }), pictures = Promise.all([minimap.ready, thumbs.ready, built.pictures()]); pictures.catch(() => {}); /* waited for at the very end */ built.dress(thumbs.css); const hud = createHud($('hud'), minimap, thumbs), keyFor = (a: Action) => {
     if (!hands.pad) return nameOf(settings.binds[a].find(Boolean) ?? '');
     const code = (binds()[a] ?? settings.pad.foot[a])?.find(Boolean); return code ? padName(code, hands.sony) : '';
   };

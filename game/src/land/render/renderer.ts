@@ -1,6 +1,7 @@
 import { NeutralToneMapping, PCFShadowMap, WebGPURenderer } from 'three/webgpu';
 import { QUALITY, type Tier } from './quality';
 import { once, watchThings, type GroupBuilder } from './refresh';
+import { tellWhenSent } from './handed';
 import { writeOnce } from './same';
 import { shareShaders, type Builder } from './share';
 
@@ -25,6 +26,6 @@ export async function createRenderer(canvas: HTMLCanvasElement, tier: Tier, olde
   watchThings();
   renderer.debug.onNodeBuilderCreated = (builder, of) => { shareShaders(builder as unknown as Builder, of as Parameters<typeof shareShaders>[1]); once(builder as unknown as GroupBuilder, of as Parameters<typeof once>[1]); };
   await renderer.init();
-  writeOnce(renderer);
+  writeOnce(renderer); tellWhenSent(renderer);
   return { renderer, backend: bottomUp(renderer) ? 'webgl2' : 'webgpu' };
 }

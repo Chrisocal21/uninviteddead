@@ -11,6 +11,10 @@ Things only Chris can judge. Nobody waits for them: work goes on. Newest on top.
 - [ ] **The hum:** stay outside for some minutes. Is the lightsaber gone?
 - [ ] **Pointing:** close your eyes, turn a little, and point at one of the dead by ear. Open them. Were you right?
 
+## The loading
+
+- [ ] **New game while it loads:** press New game as soon as it lights up, and pick a hero while the rest loads. Does it run smoothly until you are in, or does it stall?
+
 ## Questions
 
 - [ ] **The power line in the fire hall:** none of the wires goes near it. If he still sees it, where?

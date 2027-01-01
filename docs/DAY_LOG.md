@@ -6,7 +6,7 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Jan 1, 2027, 9:20 AM
+**Last update:** Jan 1, 2027, 10:23 AM
 
 - **Step:** 3, the loading time, the memory and the lost frames of the bigger map
 - **Doing:** Five steps for today: 1. everything of Dec 31 but the sound (live since 8:50 AM). 2. the fire, dropping and picking up things, the dead falling like people (live with this push). 3. the loading time, the memory and the lost frames of the bigger map. 4. the high school (finished from outside, on `wip/real-2`). 5. bags. In the background: Chris's nine Meshy models
@@ -57,6 +57,7 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 ## What happened, newest first
 
 **Jan 1, 2027**
+- **10:23 AM** The bigger map loads faster and takes less memory. First visit: everything ready in about 74 s (it was 106 or more), and New game can be pressed after about 48. Later visits: 52 s instead of 58, New game after about 30. The page uses about 500 MB less. Rough numbers, the laptop was in use; the proper test comes one night.
 
 - **9:20 AM** **Live: a fire that flickers and smokes, dropping and picking up things, and the dead fall like people.** L drops what is in your hand or what you point at in your pack, and it lies there as what it is. The fire is Codex's work. Looked at once in the game: a fire on Main Street, a plank dropped beside it, one of the dead lying flat on the road
 - **8:50 AM** **Live: the whole day's work of Dec 31,** without the sound. Chris saw the numbers and said yes. To go back there is the tag `before-2027-01-01`. One slip: the first push went out while the check of the roadmap page was red, two dates were missing there. Put right five minutes later, and from now on nothing is pushed unless every test is green
