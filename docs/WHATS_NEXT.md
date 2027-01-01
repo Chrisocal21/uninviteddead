@@ -15,6 +15,8 @@
 
 ## The inventory (Chris, Dec 31, 2026, 9:45 PM: planned, not built yet)
 
+**Jan 1, 2027: the newest plan for it is in [TWO_LANES.md](TWO_LANES.md), lane 2, 1.** The sizes below still hold.
+
 **One screen, on Tab.** Your body with what you wear, every bag as a box of its own, and the hotbar along the bottom. You drag things from one to the other.
 
 **Every bag is 6 slots wide.** A bigger one has more rows. Bags come on top of the pockets and never replace them.

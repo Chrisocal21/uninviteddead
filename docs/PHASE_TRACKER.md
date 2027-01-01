@@ -8,7 +8,9 @@ The big picture is in [ROADMAP.md](ROADMAP.md). Tick boxes here only.
 
 ## Start here
 
-**Read [TONIGHT.md](TONIGHT.md) first (Dec 30, 2026, 11:45 PM).** It is newer than everything below: what the game is about now, who works on what, and what the laptop does next.
+**Read [TWO_LANES.md](TWO_LANES.md) first (Jan 1, 2027).** It is the newest list and replaces everything below that is not done yet.
+
+**[TONIGHT.md](TONIGHT.md) (Dec 30, 2026, 11:45 PM)** is newer than the rest of this page: what the game is about now, who works on what, and what the laptop does next.
 
 *Where the work stopped on Dec 30, 2026. Whoever goes on, Chris or an AI tool, begins with this part.*
 

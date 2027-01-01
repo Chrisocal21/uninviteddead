@@ -6,11 +6,11 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Jan 1, 2027, 10:51 AM
+**Last update:** Jan 1, 2027, 11:01 AM
 
-- **Step:** 5, bags
-- **Doing:** Five steps for today: 1. everything of Dec 31 but the sound, 2. the fire, dropping things and the dead falling like people, 3. the loading time, the memory and the lost frames of the bigger map, 4. the high school from outside. All four are live with this push. 5. bags. In the background: Chris's nine Meshy models
-- **Next:** The early game: shelves, water, snares, the cooler
+- **Step:** [TWO_LANES.md](TWO_LANES.md), Chris's list after two hours in the live game
+- **Doing:** The quick fixes, then lane 1 (the town) and lane 2 (the survival loop, the pack page first)
+- **Next:** What is not ticked there
 - **The live game:** to go back to the game of Dec 31 there is the tag `before-2027-01-01`
 - **Stuck or broken:** nothing
 - **Waiting on Chris:** nothing. What he can try is in [CHRIS_TESTS.md](CHRIS_TESTS.md)
@@ -61,6 +61,7 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 ## What happened, newest first
 
 **Jan 1, 2027**
+- **11:01 AM** Chris played the live game for two hours. All of it is written down in [TWO_LANES.md](TWO_LANES.md) and replaces what was open before. Nine of his Meshy models are ready: six bags, the rain barrel, the water jug and the cooler with a lid that opens ([picture](pictures/2027-01-01-nine-models.jpg))
 - **10:51 AM** **Live: the high school over the road, from outside,** and the bigger map draws a fifth to a quarter less. Its rooms, the gym and the field come later
 - **10:48 AM** The lost frames: the bigger map drew 5.4 to 6 million triangles a frame, now 4.1 to 4.7 (it was 3.4 to 4.1 before the map). Shadows, water, far houses, far cars and far trees are drawn by piece of land, so what you cannot see is left out. How many frames that gives back is measured one night.
 - **10:23 AM** The bigger map loads faster and takes less memory. First visit: everything ready in about 74 s (it was 106 or more), and New game can be pressed after about 48. Later visits: 52 s instead of 58, New game after about 30. The page uses about 500 MB less. Rough numbers, the laptop was in use; the proper test comes one night.

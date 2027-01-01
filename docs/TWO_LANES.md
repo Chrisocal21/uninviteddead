@@ -1,0 +1,118 @@
+# Two Lanes: what Chris wants after two hours in the live game
+
+*Part 4 of the plan. The map of all parts is in [MASTER.md](../MASTER.md). Chris's own list of Jan 1, 2027, noon. **It replaces every earlier note that is not done yet.** Ticked off here.*
+
+**How it is worked through:** quick fixes first, between bigger things. Then two lanes: lane 1 is the town, lane 2 is the survival loop. Short tests, one look in the game, to `main` when it works, no stops to ask. The order inside a list is Claude's. The story stays out of GitHub. `wip/sound` stays off `main` until Chris has listened.
+
+![The sketch of the pack page](pictures/2027-01-01-pack-sketch.png)
+
+## Quick fixes
+
+- [ ] **Map:** it opens with you in the middle and an arrow for where you face. Drag it, one key goes back. It keeps the zoom
+- [ ] **"Dark in" and "Dawn in" go.** Only the horde countdown stays, on top, with a small skull
+- [ ] **Clouds** much slower
+- [ ] **Plants** calm most of the time, a slight sway, then now and then a gust that bends them all together and settles
+- [ ] **The whoosh** that sounds like a swinging jump rope: find what it is. If it is a growl, make it a growl. If it means "you have been seen", remove it
+- [ ] **Every pickup uses one motion:** hand out, close the fist, pull back. Branches still use the old one. A deer is different: crouch, grab, lift it on the shoulder
+- [ ] **Info text** like on a stump: smaller, still in the middle. "Open trunk" and the like stay. Don't say that trees grow back. No progress text while chopping
+- [ ] **Ground paint:** big stenciled EVAC ZONE, the arrow, SCHOOL FIELD smaller below, 18 years worn, the same everywhere
+- [ ] **Mods:** a switch so the phone never loses power
+- [ ] **Energy:** warm soda 25, a second one soon after half. Candy bar 15. Energy drink 50, then you tire faster for a while. Coffee: you tire slower for a while. Standing refills in about 4 minutes, sitting faster
+
+## Lane 1: the town
+
+- [ ] **1. The line of 17 cars** makes no sense on the highway. Move it to the road into the evac zone at the high school, ending at a checkpoint with barriers, a gate and an army truck. People stopped, got out and ran: a few trunks and doors open, luggage dropped on the way to the gate
+- [ ] **2. The airfield.** The runway looks like a wide street with round ends: square ends, cracked asphalt, faded numbers and stripes, grass in the cracks. Six hangars from outside, big sliding doors, a small door on each side and one at the back, a windsock, a few old planes. Our own designs, level floors
+- [ ] **3. The edge of the map** blends into the hills all the way round. No line, no gap
+- [ ] **4. No building stays a gray box**
+- [ ] **5. More of the dead.** Add 20, look at the speed, add 20 more, and go on until it hurts, up to about 100 with a real place in town. Only the nearest 20 or so think and move. Many inside houses and shops. What you clear stays clear for a few days. The number is the same for everybody. Low graphics only changes how many move at once and how far you see them
+- [ ] **6. Animals.** Chris walked for two hours and saw none. Check first that they really appear. Then many more: deer and rabbits all over, in town too when it is quiet, now and then a deer inside a shop, squirrels in trees, small birds flying up from bushes. Bears rare, deep in the woods
+- [ ] **7. Fuller plants:** bushes and grass in thick clumps, not single sprouts
+- [ ] **8. Cobwebs:** gray, dusty, sagging, in corners, on lamps and shelves, in basements and old cars, outside only under porches and eaves. One across a doorway means nobody has been through. It tears and stays torn
+- [ ] **9. People:** the trader in one place, and two survivors around town. No money, only swaps and favors: fetch something, clear a building, fix something, paid in goods
+
+**The map is done when:** no holes, floating things or walls you walk through, the school and the airfield done from outside, no gray boxes, first load about a minute.
+
+## Lane 2: the survival loop
+
+### 1. Menus
+
+Chris's pictures: other games for the idea, the sketch above for our layout. Our own look, nothing copied.
+
+- [ ] **Tabs:** Map, Pack, Crafting, Companion, Achievements, Settings. Tasks only shows once somebody gave you a job. The Weapons and Storage pages go away. Storage shows when you open a box
+- [ ] **Pack, left: Ground and Craft.** Ground lists all that is near: bodies, clothes, loose things, bags, a vehicle's bed or trunk. Pick one and see what is inside, with Take all
+- [ ] **Pack, middle: the real character,** full body, with what you wear and carry. Slots: head, mask, glasses, gloves, shirt, pants, shoes, pistol on the hip. Long guns on the back. Empty slots show a faded outline
+- [ ] **Pack, right: pockets, then bags.** Each bag has a slot for the bag itself and its own space beside it, sized by the bag. You start with the small day pack, 12 slots. Satchel and duffel stay hidden until you find one. Swapping moves everything, what does not fit stays in the old bag on the ground. Any bag can be dropped full or put whole into a vehicle
+- [ ] **Hotbar 1 to 0:** drag anything, nothing locked. It starts 1 pistol, 2 shotgun, 3 hunting rifle, 4 to 6 open, 7 bandages, 8 food, 9 water, 0 radio
+- [ ] **The pistol is your sidearm:** you start with it, swap it only for another pistol, never drop it, and keep it when you die
+- [ ] **Settings get their own tabs:** controls with key bindings, video, sound, gameplay, and Mods last
+
+Sizes, from Dec 31: pockets 3, clothes with pockets 1 or 2 more, satchel 6, day pack 12, school backpack 18, hiking pack 24, military pack 30, duffel 18 and it keeps one hand busy. The military pack stays out until Chris says where it goes. One key empties everything but the satchel into an open box.
+
+### 2. Crafting
+
+- [ ] **The Crafting tab shows only what you make by hand,** as a catalog: groups, search, favorites, a picture each, what you have against what you need, what you can make first, the rest dimmed with where to find it, choose how many. Each bench uses the same catalog for its own things
+- [ ] **Four benches:** crafting, mechanic, weapons (sights, muzzles, underbarrels, magazines, grips), repair (whetstone, gun blue, steel wool, paints, rust and finishes). Attachments are changed only at the weapons bench
+- [ ] **Pictures of parts** show them on the weapon, like the cord wrap on the knife, not a ball of rope. Each part must do something you notice
+- [ ] **The fire axe opens a blank black page today.** Give it small upgrades: a better grip, pine tar
+
+### 3. The first hour, by hand
+
+- [ ] Fiber makes rope. Sticks and rope make a woven basket, 8 slots: your first storage
+- [ ] Shirts, jeans and jackets tear into rags. Rags make a bandage that stops bleeding. Boil the rags, dry them on a rack of sticks and rope by the fire, and you get a clean bandage that also stops infection
+- [ ] A sharpened stick as a spear, a torch of stick and rags, a fire starter from dry grass and bark
+
+### 4. Placing
+
+- [ ] Nothing you make drops by itself. You get a see-through preview, move it, turn it, click. Red where it does not fit
+
+### 5. Camp living comes before houses
+
+- [ ] In the spirit of an old western camp: fire, your bedroll, a bed for the companion, baskets or boxes, a drying rack, four log seats round the fire cut from a felled tree, one person each. In the middle the campfire with its tripod and grate, and a barrel fire beside it if you want. At the fire you can sit down, and feed it and cook while you sit
+- [ ] A box that keeps the camp from decaying: **write a short plan for it first and show Chris**
+
+### 6. Trees
+
+- [ ] An axe swing with two hands, from the side, with weight. The notch gets deeper, chips fly, it creaks, it falls. Then no G: keep chopping along the trunk, each cut drops a log you pick up. A hatchet is one-handed, for branches and small trees. A sapling comes up after a few days and grows over two weeks
+- [ ] Swing a hatchet or axe at a bush while you walk and the sticks and fiber go into your pack. Bare hands give a little, a hatchet or axe more, a sickle later the most
+- [ ] Finding the fire axe teaches you to make a rougher axe. The fire axe itself can only be found. The same idea for other tools later. A pickaxe lies at the old cement plant
+
+### 7. Achievements replace Goals
+
+- [ ] Remove the ones everybody gets by starting. They pop up small
+- [ ] **The tutorial** is a dark see-through card that pauses the game: one when you land (move, scroll through the hotbar, R, F, P), then one only at real firsts, like the first fire or the hammer, each covering several things and what to build next. Never many in a row. It can be skipped
+
+### 8 to 10
+
+- [ ] **8. Chris's Meshy models,** sorted and ready for the game. Sorted on Jan 1. Nine made ready the same day ([picture](pictures/2027-01-01-nine-models.jpg))
+- [ ] **9. Shelves that show what you can take.** Cooking, hunting and fishing. Water: a rain barrel that fills only in rain and holds 20, a 5-gallon jug that holds 10 and keeps a hand busy, both need boiling. **Rain stays off until Chris says yes.** Snares: 2 branches, 2 fiber, about 1 in 2 by morning. Cooler: holds 12, food keeps twice as long
+- [ ] **10. A radio you crank,** with a small solar panel on it. It charges the phone
+
+## The companion, both lanes, whoever is free
+
+Everything counts for Nora **and** Wes, always. **The rule: a person, not a radar.** They notice things the way people do.
+
+- [ ] Nora's glasses come off. Her reference art has none
+- [ ] They look around, hear or see something, turn the head, then the body, then go. No staring and no snapping around by 180 degrees
+- [ ] In a fight they keep clear of you. Think of four places around a zombie: you have one, they take the next one, left or right, with a real gap
+- [ ] What they say fits how you really are. No "I'm worried about you" at full health
+- [ ] When you are low, they come and ask. You look at them and scroll to yes or no, and they hand you food or water. When they are low, they ask you. Sometimes they go and get some, say so, and come back
+- [ ] When you stand still, they find a spot with a view and keep watch
+- [ ] In camp they relax. They stay seated while you move around, and get up when you call, when there is danger, or when you leave the camp circle. The sitting looks awkward: a better one, and a few different ones
+- [ ] They don't copy your crouch. They crouch when there is a reason
+- [ ] Asked for branches, they get some. If their pack is full, they say so and make room
+- [ ] Their lines go in a chat box on the side, only them and messages
+
+## Planned, written down, not built yet
+
+- Every animal and every one of the dead carries its own sound, from where it stands. Only the nearest 20 or so play. Crickets and owls at night, mourning doves and songbirds at dawn
+- Animals that really live around Concrete: elk, black-tailed deer, black bear, cougar, bobcat, coyote, raccoon, beaver, otter, bald eagle, raven, heron, woodpecker, osprey, grouse, ducks, salmon, steelhead and trout. Check each one against a good source before it goes in
+- Mailboxes you can look into. The post office, with locked boxes you open with a grinder, which is loud. Keys that open one certain door somewhere
+- Going into almost every house: some ruined, some cleaned out with a For Sale sign, and far more kinds of furniture
+- RVs to take apart for a generator and solar panels. Charging the phone in the truck. A second, tougher vehicle you build up
+- Baseball bat with spikes. Fire bottles. Grenades, rare. Food in a basket draws animals
+
+## Still open from before
+
+- The rest of the speed work is measured at night: loading and frames after the changes of Jan 1 ([SPEED_LOG.md](SPEED_LOG.md))
+- One short list of the old branches for Chris, with finish, later or delete for each
