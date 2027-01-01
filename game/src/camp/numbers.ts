@@ -21,3 +21,7 @@ export const WOOD = { slots: 4, burns: { branch: 1.5, log: 4 }, /** A piece that
 export const CIRCLE = { burns: 8, coals: 4.5, lasts: 12 } as const;
 /** A big fire at night: with so many pieces of wood on it, it draws whoever wanders within so many metres, one look every so many seconds, and each of them only now and then. */
 export const DRAWS = { wood: 3, far: 55, every: 20, each: 0.25 } as const;
+/** What you make with nothing but your hands: what goes in. */
+export const BY_HAND = { rope: { fiber: 3 }, roll: { fiber: 6, rope: 4 }, rough: { rag: 2 } } as const;
+/** Rags out of one piece of clothing, and how much health a bandage tied out of them gives back. A proper one gives 35. */
+export const RAGS = { each: 2, heals: 18 } as const;

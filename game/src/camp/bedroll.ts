@@ -2,9 +2,10 @@
 import { INSTANCE_STRIDE, TILE_SIZE, tileStart, tilesOf, type Pt, type ValleyData } from '../land/valley/types';
 import { thinned } from '../land/plants/solid';
 import { PLANT_KINDS } from '../land/plants/species';
-import type { Pack } from '../loot/loot';
+import { ITEMS, type Pack } from '../loot/loot';
+import { BY_HAND as HAND } from './numbers';
 
-export const NEEDS = { branch: 4, fiber: 8 } as const;
+export const NEEDS = HAND.roll;
 /** How many you get at once: from a tree by hand or with a hatchet, and from a bush or a fern. */
 export const BY_HAND = 2, BY_HATCHET = 4, FIBER = 2;
 /** Stones off a rock, by hand and with a hammer, and out of the gravel by the water. */
@@ -12,14 +13,15 @@ export const CHIPS = 3, CHIPPED = 5, PEBBLES = 3;
 /** Game hours before the same tree or bush has more. */
 export const GROWS = 24;
 
-export const canMake = (p: Pack) => p.count('branch') >= NEEDS.branch && p.count('fiber') >= NEEDS.fiber;
-export const makings = (p: Pack) => `${Math.min(p.count('branch'), NEEDS.branch)} of ${NEEDS.branch} branches, ${Math.min(p.count('fiber'), NEEDS.fiber)} of ${NEEDS.fiber} plant fiber`;
+const PARTS = Object.entries(NEEDS) as [keyof typeof NEEDS, number][];
+export const canMake = (p: Pack) => PARTS.every(([id, n]) => p.count(id) >= n);
+export const makings = (p: Pack) => PARTS.map(([id, n]) => `${Math.min(p.count(id), n)} of ${n} ${ITEMS[id].name.toLowerCase()}`).join(', ');
 /** Turns the makings into a bedroll. Changes nothing if there is not enough, or no room for it. */
 export function make(p: Pack): boolean {
   if (!canMake(p)) return false;
-  for (const id of ['branch', 'fiber'] as const) for (let i = 0; i < NEEDS[id]; i++) p.take(id);
+  for (const [id, n] of PARTS) p.spend(id, n);
   if (!p.add({ id: 'bedroll', n: 1 })) return true;
-  for (const id of ['branch', 'fiber'] as const) p.add({ id, n: NEEDS[id] });
+  for (const [id, n] of PARTS) p.add({ id, n });
   return false;
 }
 

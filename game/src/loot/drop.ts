@@ -13,7 +13,7 @@ export const SPOT = 1.4, APART = 0.34, HEAP = 4;
 /** How many things may lie about by themselves in one town, and together with the bags of odds and ends. Beyond that the two nearest to each other go into one bag, so the game stays quick and nothing is lost. */
 export const LOOSE = 40, SPARES = 56;
 /** How long these really are on the ground (m). In a chest they are drawn shorter, so they fit. */
-const LONG: Partial<Record<ItemId, number>> = { plank: 1.25, log: 0.75, branch: 0.95, scrap: 0.32, stones: 0.17, cloth: 0.3, fiber: 0.34, rod: 1.45, pump: 1, rifle: 1.08, shotgun: 0.6, bat: 0.84, fireaxe: 0.88, crowbar: 0.62, hatchet: 0.42, bedroll: 0.55, hare: 0.42, bullbar: 1.4, rambar: 1.6, hoodrack: 1.1, roofrack: 1.3, propaneTank: 0.46, jacket: 0.42, shirt: 0.36, jeans: 0.38 };
+const LONG: Partial<Record<ItemId, number>> = { plank: 1.25, log: 0.75, branch: 0.95, scrap: 0.32, stones: 0.17, cloth: 0.3, fiber: 0.34, rope: 0.3, rag: 0.28, rod: 1.45, pump: 1, rifle: 1.08, shotgun: 0.6, bat: 0.84, fireaxe: 0.88, crowbar: 0.62, hatchet: 0.42, bedroll: 0.55, hare: 0.42, bullbar: 1.4, rambar: 1.6, hoodrack: 1.1, roofrack: 1.3, propaneTank: 0.46, jacket: 0.42, shirt: 0.36, jeans: 0.38 };
 export const groundLong = (id: ItemId): number => LONG[id] ?? longOf(id);
 /** How far this one keeps from others (m): planks need more room than a can. */
 const wide = (s: readonly Stack[]): number => (s.length === 1 ? Math.min(0.5, groundLong(s[0].id) * 0.4) : 0.25);
@@ -109,8 +109,8 @@ export function carries(pack: Pack, id: ItemId): number {
 /** How many you let go of after holding the key this long (s): one for a tap, and then more and more, all of them in under two seconds. */
 export const counted = (secs: number, have: number): number => (secs < 0.35 ? 1 : Math.min(have, 1 + Math.floor((secs - 0.35) * Math.max(8, have / 1.4))));
 /** One of what is named as many, and what has no more than one name however much there is. */
-const ONE: Partial<Record<ItemId, string>> = { plank: 'plank', nails: 'nail', log: 'log', branch: 'branch', stones: 'stone', can: 'empty can', bottle: 'empty bottle', parts: 'spare part', rounds: 'pistol round', shells: 'shotgun shell', riflerounds: 'rifle round' };
-const SAME = /(s|meat|bread|cloth|metal|fiber|water|flour|dough|jerky|soda|lettuce|corn|soup|stew|chili|chowder|hash|venison|trout|cobbler|food|blue|line|wool|paint|tea|rub)$/i;
+const ONE: Partial<Record<ItemId, string>> = { plank: 'plank', nails: 'nail', log: 'log', branch: 'branch', stones: 'stone', can: 'empty can', bottle: 'empty bottle', parts: 'spare part', rounds: 'pistol round', shells: 'shotgun shell', riflerounds: 'rifle round', rag: 'rag' };
+const SAME = /(s|meat|bread|cloth|metal|fiber|water|flour|dough|jerky|soda|lettuce|corn|soup|stew|chili|chowder|hash|venison|trout|cobbler|food|blue|line|wool|paint|tea|rub|rope)$/i;
 /** "the boots", "the plank", "5 planks", "3 cans of beans". */
 export function inWords({ id, n }: Stack): string {
   const name = ITEMS[id].name, low = name[0].toLowerCase() + name.slice(1); if (n === 1) return `the ${ONE[id] ?? low}`;

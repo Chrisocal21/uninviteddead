@@ -7,11 +7,11 @@ import { erase, keep, load, restore, type Save } from '../src/save/save';
 
 const flat: Ground = { floorAt: () => 2, wet: () => false, blocked: () => false }, me = { x: 0, y: 2, z: 0, yaw: 0 };
 describe('a bedroll', () => {
-  it('takes branches and fiber, and nothing is lost when it cannot be made', () => {
-    const p = new Pack(); p.add({ id: 'branch', n: NEEDS.branch }); p.add({ id: 'fiber', n: NEEDS.fiber - 1 }); expect(make(p)).toBe(false); expect(p.count('branch')).toBe(NEEDS.branch);
-    p.add({ id: 'fiber', n: 1 }); expect(canMake(p)).toBe(true); expect(make(p)).toBe(true); expect([p.count('bedroll'), p.count('branch'), p.count('fiber')]).toEqual([1, 0, 0]);
-    const full = new Pack(); full.add({ id: 'branch', n: 12 }); full.add({ id: 'fiber', n: 12 }); for (let i = 0; i < PLACES - 2; i++) full.add({ id: 'bat', n: 1 });
-    expect(make(full)).toBe(false); expect([full.count('branch'), full.count('fiber'), full.count('bedroll')]).toEqual([12, 12, 0]);
+  it('takes fiber and rope, and nothing is lost when it cannot be made', () => {
+    const p = new Pack(); p.add({ id: 'rope', n: NEEDS.rope }); p.add({ id: 'fiber', n: NEEDS.fiber - 1 }); expect(make(p)).toBe(false); expect(p.count('rope')).toBe(NEEDS.rope);
+    p.add({ id: 'fiber', n: 1 }); expect(canMake(p)).toBe(true); expect(make(p)).toBe(true); expect([p.count('bedroll'), p.count('rope'), p.count('fiber')]).toEqual([1, 0, 0]);
+    const full = new Pack(); full.add({ id: 'rope', n: 12 }); full.add({ id: 'fiber', n: 12 }); for (let i = 0; i < PLACES - 2; i++) full.add({ id: 'bat', n: 1 });
+    expect(make(full)).toBe(false); expect([full.count('rope'), full.count('fiber'), full.count('bedroll')]).toEqual([12, 12, 0]);
   });
   it('lies on dry, open, fairly level ground, one to a spot', () => {
     const r = lay(me, [], flat) as Roll; expect(r.z).toBeLessThan(-1); expect(r.y).toBe(2); expect(rollBy([r], me)).toBe(r); expect(rollBy([r], { ...me, y: 6 })).toBeNull(); expect(rollBy([r], { ...me, x: 9 })).toBeNull();

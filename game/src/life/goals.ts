@@ -7,7 +7,7 @@ export const GOALS = {
   search: { in: 0, title: 'Look for supplies', more: 'Search a house, a car or a body' },
   fire: { in: 0, title: 'Light a campfire', more: '6 branches from trees, 2 fiber from ferns. Then K' },
   boil: { in: 0, title: 'Make water safe', more: 'Fill a bottle at a tap or the river, boil it at a fire' },
-  bedroll: { in: 1, title: 'Make a bedroll', more: 'Branches from trees, fiber from bushes' },
+  bedroll: { in: 1, title: 'Make a bedroll', more: '6 plant fiber, 4 rope. A rope is 3 fiber. Then K' },
   hammer: { in: 1, title: 'Find a hammer', more: 'The house by the old bridge' },
   boards: { in: 1, title: 'Shut up a house', more: 'Nail 4 boards over its doors and windows' },
   house: { in: 1, title: 'Make a house yours', more: 'Shut its doors and sleep there' },

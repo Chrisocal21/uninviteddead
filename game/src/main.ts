@@ -12,7 +12,7 @@ import { INSIDE, LULL, PATIENCE, cannotRest, heard as heardOf, outside as prowls
 import { FOUL, ILL, KICKED, LEAP, MORNING, MOST, Needs, STRONG, SWUNG, crowdOn, firstDay, isNight, runners, sleepy } from './life/needs';
 import { BODY as CAMP_BODY, DRAWS, WOOD } from './camp/numbers';
 import { WOODS, big as bigFire, glows, putWood, roomOn, stateOf, takeWood, woodOn, type Wood } from './camp/circle';
-import { BY_HAND, BY_HATCHET, CHIPPED, CHIPS, FIBER, GROWS, PEBBLES, ROCKS, canMake, facing, lay, make, makings, rollBy, undergrowth, type Roll } from './camp/bedroll';
+import { BY_HAND, BY_HATCHET, CHIPPED, CHIPS, FIBER, GROWS, NEEDS as ROLL_NEEDS, PEBBLES, ROCKS, canMake, facing, lay, make, makings, rollBy, undergrowth, type Roll } from './camp/bedroll';
 import { createDropping } from './camp/dropping';
 import { createMoving } from './camp/moving';
 import { apart as apartOf, burns as fireIn, canPutDown, furnOf, nameOf as mineName, shapeOf as mineShape, type Mine, type Whole } from './camp/whole';
@@ -1832,7 +1832,7 @@ async function main() {
       if (typeof spot === 'string') return say2(spot);
       return go(() => { if (!pack.take('bedroll')) return; rolls.push(spot); rollsDrawn.show(rolls); sounds.scuff(); say2(`${keyFor('search')} at the bedroll to save`); }, 'put');
     }
-    if (!canMake(pack)) return say2(`Bedroll: ${makings(pack)}. Branches from trees, fiber from bushes and ferns`);
+    if (!canMake(pack)) return say2(`Bedroll: ${makings(pack)}. Fiber from bushes and ferns, and 3 of it make a rope`);
     go(() => { if (make(pack)) { sounds.scuff(); say2(`Made a bedroll. ${key} to lay it out`); } else say2('Your pack is full'); }, 'sow');
   };
   /** What a good one does is said once, and not for every patty. */
@@ -2821,7 +2821,7 @@ async function main() {
     const all: Craftable[] = [
       ...pack.stacks.filter((s) => isWhole(s.id)).map((s, i): Craftable => ({ id: `${s.id} ${i}`, label: s.kept?.label ? `${ITEMS[s.id].name}: ${s.kept.label}` : ITEMS[s.id].name, does: 'Put it down', group: 'You carry', about: 'You picked it up whole. Put it down wherever you like.', pic: s.id === 'whole_cans' ? thumbs.css('can') : thumbs.css(s.id), needs: need({ [s.id]: 1 }), ready: true, act: () => useOne(s) })),
       { id: 'fire', label: 'Campfire', group: 'For camp', about: 'Cook on it, boil water, and keep warm. It is lit where you stand.', pic: stills.get('campfire') ?? null, needs: need(FIRE_NEEDS), ready: has(pack, FIRE_NEEDS), act: placed(makeFire) },
-      { id: 'roll', label: 'Bedroll', group: 'For camp', about: `Sleep and save anywhere. ${keyFor('make')} lays it out.`, pic: thumbs.css('bedroll'), needs: need({ branch: 4, fiber: 8 }), ready: canMake(pack), act: makeRoll },
+      { id: 'roll', label: 'Bedroll', group: 'For camp', about: `Sleep and save anywhere. ${keyFor('make')} lays it out.`, pic: thumbs.css('bedroll'), needs: need(ROLL_NEEDS), ready: canMake(pack), act: makeRoll },
       { id: 'cans', label: 'Cans on a string', group: 'For camp', about: 'They rattle when the dead come near your bedroll.', pic: thumbs.css('can'), needs: need(CANS_NEED), ready: has(pack, CANS_NEED), act: placed(makeCans) },
       { id: 'box', label: 'Storage box', group: 'For your place', about: 'Holds 24 kinds of things, with a label you write yourself. It stands in front of you.', pic: stills.get('storage_chest') ?? null, needs: [...need(BOX_NEEDS), tool('hammer')], ready: has(pack, BOX_NEEDS) && pack.count('hammer') > 0, act: placed(makeBox) },
       ...(pack.count('generator') ? [{ id: 'power', label: 'Generator', does: 'Set it down', group: 'For camp', about: 'A work light and a lot of noise. One propane tank off a grill is about a night of it, and every one of the dead near it comes to look.', pic: thumbs.css('generator'), needs: need({ generator: 1 }), ready: true, act: placed(setPower) }] : []),

@@ -90,7 +90,7 @@ export function stripStreet(kind: Kind, done: readonly CarPart[] = []): Strip | 
   const m = STREET[kind]; return m ? stripped(m, 1) : null;
 }
 
-const GROWN: Partial<Record<ItemId, [string, string]>> = { fiber: ['plant fiber', 'plant fiber'], branch: ['branch', 'branches'], can: ['empty can', 'empty cans'] };
+const GROWN: Partial<Record<ItemId, [string, string]>> = { fiber: ['plant fiber', 'plant fiber'], rope: ['rope', 'rope'], rag: ['rag', 'rags'], branch: ['branch', 'branches'], can: ['empty can', 'empty cans'] };
 const word = (id: ItemId, n: number) => GROWN[id]?.[n === 1 ? 0 : 1] ?? wordFor(id as Stuff, n);
 /** "3 planks, 4 nails and 1 cloth". */
 export function inWords(gives: readonly Stack[]): string { const all = gives.map((s) => `${s.n} ${word(s.id, s.n)}`); return all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : (all[0] ?? 'nothing'); }

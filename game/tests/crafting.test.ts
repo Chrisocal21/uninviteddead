@@ -9,13 +9,13 @@ import { ITEMS, Pack, item, type ItemId } from '../src/loot/loot';
 
 const all = RECIPE_IDS.map((id) => ({ id, ...(RECIPES[id] as Recipe) })), atTable = all.filter((r) => r.table), fill = (r: Recipe, but?: ItemId) => { const p = new Pack(); for (const [i, n] of Object.entries(r.needs) as [ItemId, number][]) if (i !== but) p.add({ id: i, n }); if (r.any) p.add({ id: r.any.of[0], n: 1 }); if (r.tool && r.tool !== but) p.add({ id: r.tool, n: 1 }); return p; };
 /** What one is worth against the others. A price list like this one can only exist when no chain of recipes gives back more than it took. */
-const WORTH: Partial<Record<ItemId, number>> = { nails: 1, scrap: 10, can: 2, parts: 9, cloth: 3, fiber: 1, branch: 2, log: 16, plank: 8, bandage: 12, shirt: 24, jeans: 24, jacket: 24, boots: 10, gloves: 10, stones: 2, river: 1, raw: 20, fish: 20, baneberry: 2, nettle: 3, fishline: 4 };
+const WORTH: Partial<Record<ItemId, number>> = { nails: 1, scrap: 10, can: 2, parts: 9, cloth: 3, fiber: 1, branch: 2, log: 16, plank: 8, bandage: 12, rope: 3, rag: 12, rough: 24, shirt: 24, jeans: 24, jacket: 24, boots: 10, gloves: 10, stones: 2, river: 1, raw: 20, fish: 20, baneberry: 2, nettle: 3, fishline: 4 };
 const cost = (needs: Partial<Record<ItemId, number>>) => (Object.entries(needs) as [ItemId, number][]).reduce((s, [i, n]) => { expect(WORTH[i], `${i} has no price`).toBeGreaterThan(0); return s + WORTH[i]! * n; }, 0);
 
 describe('the crafting table', () => {
   it('is worth building: it makes at least ten things, and your hands keep what you need to stay alive', () => {
     expect(atTable.length + Object.keys(STANDS).length + 1).toBeGreaterThanOrEqual(10); // the storage box is made there as well
-    for (const id of ['planks', 'bandage'] as const) expect(RECIPES[id]).not.toHaveProperty('table');
+    for (const id of ['planks', 'rope', 'rags', 'rough'] as const) expect(RECIPES[id]).not.toHaveProperty('table');
   });
   it('leaves guns, ammo, truck parts and first aid kits to the special benches', () => { for (const r of all) expect(['gun', 'handgun', 'ammo', 'part', 'mod'], r.id).not.toContain(item(r.gives.id).kind); expect(all.map((r) => r.gives.id)).not.toContain('kit'); });
   it('makes only what can be found as well, so nothing here is a must', () => { for (const id of ['hatchet', 'crowbar', 'wrench', 'screwdriver', 'nails', 'scrap', 'bandage', 'fertilizer'] as const) expect(Object.hasOwn(ITEMS, id)).toBe(true); expect(furn('barrel').does).toBe('stove'); });

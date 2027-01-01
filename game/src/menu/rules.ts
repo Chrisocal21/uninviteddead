@@ -40,7 +40,7 @@ export function saveLine(s: { started: boolean; hours: number | null; /** Hours 
 /** The next button up or down, going round at the ends. */
 export const step = (at: number, by: number, of: number) => (at < 0 ? (by > 0 ? 0 : of - 1) : (at + by + of) % of);
 
-const OWN: Partial<Record<Stack['id'], string>> = { fertilizer: 'Dig it in where something grows, and it grows faster.', river: 'Boil it at a campfire before you drink it.', bottle: 'Fill it at the river.', log: 'Cut it into planks with a hatchet.', rod: 'Stand at deep water to fish.', fishline: 'Does for a fishing rod what four plant fiber do.', shirt: 'Tear it up for bandages.', jeans: 'Tear them up for bandages.', jacket: 'Tear it up for bandages.' };
+const OWN: Partial<Record<Stack['id'], string>> = { fertilizer: 'Dig it in where something grows, and it grows faster.', river: 'Boil it at a campfire before you drink it.', bottle: 'Fill it at the river.', log: 'Cut it into planks with a hatchet.', rod: 'Stand at deep water to fish.', fishline: 'Does for a fishing rod what four plant fiber do.', rope: 'Holds together most of what you make at camp.', rag: 'Two of them make a rough bandage.', shirt: 'Tear it up for rags.', jeans: 'Tear them up for rags.', jacket: 'Tear it up for rags.' };
 /** What a thing in your pack is good for, in one line. */
 export function about({ id, n }: Stack, key: { eat: string; medicine: string }): string {
   const { heals, feeds, wets, kind } = item(id), good = [heals && `${heals} health`, feeds && `${feeds} food`, wets && `${wets} water`].filter(Boolean).join(', '), name = `${ITEMS[id].name}${n > 1 ? `, ${n} of them` : ''}`;

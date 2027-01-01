@@ -6,7 +6,7 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Jan 1, 2027, 3:45 PM
+**Last update:** Jan 1, 2027, 3:25 PM
 
 - **Step:** two lanes: the map ([THE_LIST.md](THE_LIST.md)), and the camp with its first crafts ([CAMP_AND_CRAFTING.md](CAMP_AND_CRAFTING.md))
 - **Doing:** The ten fixes for the map are built on `wip/groundwork` and wait for a look in the game. Now the camp, on `wip/pack`
@@ -61,7 +61,8 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 ## What happened, newest first
 
 **Jan 1, 2027**
-- **3:45 PM** The camp has begun: a campfire has room for four pieces of wood and a ring that is your camp, the coals keep a smaller one, and a big fire at night draws the dead. You tire over the day, soda crashes, a bedroll gives half the rest, the first day is easier. Tested in code, not looked at in the game yet
+- **3:25 PM** First things by hand: rope out of 3 plant fiber, 2 rags out of a piece of clothing, a rough bandage out of 2 rags, and the bedroll now takes 6 fiber and 4 rope. Tested in code, not looked at in the game yet
+- **3:18 PM** The camp has begun: a campfire has room for four pieces of wood and a ring that is your camp, the coals keep a smaller one, and a big fire at night draws the dead. You tire over the day, soda crashes, a bedroll gives half the rest, the first day is easier. Tested in code, not looked at in the game yet
 - **3:15 PM** The ten fixes for the map are built: six hangars, ball fields by the school, the missing streets and alleys, two trails up the mountain, a green plus shop, and a concrete yard where the pool was. New map picture. Not looked at in the game yet
 - **1:45 PM** The new map was looked at in the game, 34 spots, and it costs no speed: 72.6 frames a second against 70.6 before. Save slots, loading screen, names and quick fixes work. Found and fixed: the game froze while loading. The dam has a level walk on top
 - **12:25 PM** All 61 places of the town have a spot: plain gray blocks, lots, the runway with numbers, the real school field, the ball field, and the trail's bridge over the river. All 2,098 tests pass. Not looked at in the game yet

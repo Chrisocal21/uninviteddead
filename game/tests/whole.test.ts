@@ -57,7 +57,7 @@ describe('taking it apart', () => {
     for (const m of every) expect(tool(m), nameOf(m)).toBe(['plank', 'nails', 'scrap', 'parts'].some((k) => k in need(m)) ? 'hammer' : 'hands');
     expect(toolFor(tool(box()), count())).toBeNull(); expect(toolFor(tool(box()), count('hammer'))).toBe('hammer'); expect(toolFor(tool(roll()), count())).toBeUndefined(); expect(apart({ is: 'thing', p: thingOf('barrel', at) }).rings).toBe(true); expect(apart(box()).rings).toBeUndefined();
   });
-  it('is a moment of work, and says what comes out of it in plain words', () => { for (const m of every) { const { long, gives } = apart(m); expect(long, nameOf(m)).toBeGreaterThanOrEqual(1.2); expect(long).toBeLessThanOrEqual(5); expect(inWords(gives)).not.toMatch(/undefined|NaN/); } expect(inWords(apart(roll()).gives)).toBe('4 branches and 8 plant fiber'); expect(inWords(apart(string).gives)).toBe('2 empty cans and 2 plant fiber'); });
+  it('is a moment of work, and says what comes out of it in plain words', () => { for (const m of every) { const { long, gives } = apart(m); expect(long, nameOf(m)).toBeGreaterThanOrEqual(1.2); expect(long).toBeLessThanOrEqual(5); expect(inWords(gives)).not.toMatch(/undefined|NaN/); } expect(inWords(apart(roll()).gives)).toBe('6 plant fiber and 4 rope'); expect(inWords(apart(string).gives)).toBe('2 empty cans and 2 plant fiber'); });
 });
 
 describe('what stops you', () => {

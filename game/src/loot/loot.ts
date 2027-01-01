@@ -1,5 +1,5 @@
 /** What the dead have on them: cloth, one useful thing that fits who they were, and now and then more. Pure rules, no page. */
-import { SODA } from '../camp/numbers';
+import { RAGS, SODA } from '../camp/numbers';
 import { CROP_IDS, type CropId } from '../farm/garden';
 import { pileOf, type Goods } from './shops';
 import { GUN_IDS, MELEE_IDS, YOURS, type GunId, type MeleeId } from '../gun/rules';
@@ -48,6 +48,7 @@ export const ITEMS = {
   gunBlue: { name: 'Gun blue', kind: 'mod' }, steelWool: { name: 'Steel wool', kind: 'mod', lb: 0.1 }, greenPaint: { name: 'Green paint', kind: 'mod', lb: 0.6 }, whitePaint: { name: 'White paint', kind: 'mod', lb: 0.6 }, burlap: { name: 'Burlap strips', kind: 'mod' }, rustWater: { name: 'Rust water', kind: 'mod', lb: 0.4 },
   fishline: { name: 'Fishing line', kind: 'makings', lb: 0.1 }, grounds: { name: 'Coffee', kind: 'makings', lb: 0.8 },
   fireaxe: { name: 'Fire axe', kind: 'melee', lb: 6 }, propaneTank: { name: 'Propane tank', kind: 'gear', lb: 28 }, shotgun: { name: 'Sawed-off shotgun', kind: 'gun', lb: 4.5 },
+  rope: { name: 'Rope', kind: 'makings', lb: 0.5 }, rag: { name: 'Rags', kind: 'makings', lb: 0.2 }, rough: { name: 'Rough bandage', kind: 'medic', lb: 0.3, heals: RAGS.heals },
   /** What you put down and picked up again whole. Always the last ones. */ ...WHOLE,
 } as const satisfies Record<string, Item>;
 export type ItemId = keyof typeof ITEMS;

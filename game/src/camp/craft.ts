@@ -1,11 +1,14 @@
 /** Things you make: in your hands anywhere, and the better ones at a crafting table. Pure rules. What stands on the ground (fires, bedrolls, boxes) has its own rules. What only a special bench makes is not in here (docs/CRAFTING.md). */
 import { ITEMS, told, type ItemId, type Pack, type Stack } from '../loot/loot';
 import { has, pay, soFar, type Need } from './camping';
+import { BY_HAND, RAGS } from './numbers';
 
 export type Recipe = { label: string; needs: Need; /** Any one of these will do as well. */ any?: { of: readonly ItemId[]; name: string }; /** This one does for all of that one, and it is used first. */ instead?: Partial<Record<ItemId, ItemId>>; /** You need to have it, and you keep it. */ tool?: ItemId; gives: Stack; /** Makes as many as you have the makings for. */ all?: true; /** Only at a crafting table. */ table?: true };
 export const RECIPES = {
   planks: { label: 'Planks', needs: { log: 1 }, tool: 'hatchet', gives: { id: 'plank', n: 2 }, all: true },
-  bandage: { label: 'Bandages', needs: {}, any: { of: ['shirt', 'jeans', 'jacket'], name: 'a shirt, jeans or jacket' }, gives: { id: 'bandage', n: 2 } },
+  rope: { label: 'Rope', needs: BY_HAND.rope, gives: { id: 'rope', n: 1 } },
+  rags: { label: 'Rags', needs: {}, any: { of: ['shirt', 'jeans', 'jacket'], name: 'a shirt, jeans or jacket' }, gives: { id: 'rag', n: RAGS.each } },
+  rough: { label: 'Rough bandage', needs: BY_HAND.rough, gives: { id: 'rough', n: 1 } },
   hatchet: { label: 'Hatchet', needs: { scrap: 3, branch: 1, fiber: 2 }, tool: 'hammer', gives: { id: 'hatchet', n: 1 }, table: true },
   crowbar: { label: 'Crowbar', needs: { scrap: 6 }, tool: 'hammer', gives: { id: 'crowbar', n: 1 }, table: true },
   wrench: { label: 'Pipe wrench', needs: { scrap: 4, parts: 2 }, tool: 'hammer', gives: { id: 'wrench', n: 1 }, table: true },
@@ -21,7 +24,8 @@ export type RecipeId = keyof typeof RECIPES;
 export const RECIPE_IDS = Object.keys(RECIPES) as RecipeId[];
 /** Where each stands on the page, and what it is for, in a sentence or two. */
 export const SAID: Record<RecipeId, { group: string; about: string }> = {
-  planks: { group: 'For building', about: 'Split your logs into boards. It cuts every log you carry.' }, bandage: { group: 'For you', about: 'Old clothes, torn into strips. They stop a wound from getting worse.' },
+  planks: { group: 'For building', about: 'Split your logs into boards. It cuts every log you carry.' }, rope: { group: 'For camp', about: 'Plant fiber, twisted. Most of what you build at camp is tied with it.' },
+  rags: { group: 'For you', about: 'Old clothes, torn into strips.' }, rough: { group: 'For you', about: 'Two rags, tied tight. Not clean, but it stops a wound from getting worse.' },
   hatchet: { group: 'Tools', about: 'A steel head tied to a branch. For trees, logs and the dead.' },
   crowbar: { group: 'Tools', about: 'Wood comes apart in about half the time, and quietly.' },
   wrench: { group: 'Tools', about: 'For cars, fridges and whatever is bolted. Most of the metal is there.' },

@@ -8,7 +8,7 @@ import { createFelling, type Down } from '../src/camp/fellingView';
 import { DEEP, FAR, Line, NEAR, PULL, WAIT, castAt, tired } from '../src/life/fishing';
 import { CHAPTERS, GOALS, TO_DO, doneOf, extraPlaces, forHordes, nextGoal, type GoalId } from '../src/life/goals';
 import { ILL, Needs } from '../src/life/needs';
-import { PLACES, Pack, leaves, type Stack } from '../src/loot/loot';
+import { PLACES, Pack, item, leaves, type Stack } from '../src/loot/loot';
 import { restore } from '../src/save/save';
 
 const packed = (...s: Stack[]) => { const p = new Pack(); s.forEach((k) => p.add(k)); return p; };
@@ -23,7 +23,8 @@ describe('making things', () => {
   it('takes what it says, and nothing when it cannot be made', () => {
     for (const id of RECIPE_IDS) { const p = packed(); expect(canCraft(p, id)).toBe(false); expect(craft(p, id).made).toBe(0); expect(p.stacks).toHaveLength(0); expect(lacks(p, id).length).toBeGreaterThan(5); }
     const p = packed({ id: 'log', n: 6 }); expect(craft(p, 'planks').made).toBe(0); p.add({ id: 'hatchet', n: 1 }); expect(craft(p, 'planks').made).toBe(12); expect([p.count('log'), p.count('plank'), p.count('hatchet')]).toEqual([0, 12, 1]);
-    const c = packed({ id: 'cap', n: 1 }); expect(canCraft(c, 'bandage')).toBe(false); c.add({ id: 'jeans', n: 1 }); expect(craft(c, 'bandage').made).toBe(2); expect(c.count('jeans')).toBe(0);
+    const c = packed({ id: 'cap', n: 1 }); expect(canCraft(c, 'rags')).toBe(false); c.add({ id: 'jeans', n: 1 }); expect(craft(c, 'rags').made).toBe(2); expect(c.count('jeans')).toBe(0); expect(craft(c, 'rough').made).toBe(1); expect([c.count('rag'), c.count('rough')]).toEqual([0, 1]); expect(item('rough').heals).toBeLessThan(item('bandage').heals!);
+    const f = packed({ id: 'fiber', n: 7 }); expect(craft(f, 'rope').made).toBe(1); expect([f.count('fiber'), f.count('rope')]).toEqual([4, 1]);
     const r = packed({ id: 'branch', n: 2 }, { id: 'fiber', n: 4 }, { id: 'nails', n: 1 }); expect(craft(r, 'rod').made).toBe(1); expect(r.stacks).toEqual([{ id: 'rod', n: 1 }]);
   });
   it('gives everything back when there is no room', () => { const p = stuffed({ id: 'branch', n: 3 }, { id: 'fiber', n: 5 }, { id: 'nails', n: 2 }), was = JSON.stringify(p.stacks); expect(craft(p, 'rod').say).toBe('Your pack is full'); expect(JSON.stringify(p.stacks)).toBe(was); });
