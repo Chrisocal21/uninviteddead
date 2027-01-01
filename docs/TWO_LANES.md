@@ -55,8 +55,9 @@ Then, in any order:
 
 Everything that needs the game open, collected, so he is asked once ([RULES.md](RULES.md), "Who has the computer"):
 
-- **Written and tested in code, not looked at yet:** numbers 1 and 2 above, and every quick fix below. They are ticked once they have been seen in the game
+- **Written and tested in code, not looked at yet:** numbers 1, 2, 3 and 4 above, and every quick fix below. They are ticked once they have been seen in the game
 - The title screen: New Game into an empty slot and straight in, Load Game, deleting a slot, Save and Quit, the picture of a slot
+- The loading screen: the number and the bar move together, the line under them says what it is doing, and it never stands still
 - Our own names: the map, the corner of the screen, the paint on the silos, the road between the towns, the roadmap page
 - One look at the quick fixes: the stencils on the street, the map, the clock with the skull, the small text, the wind, picking up a branch and a deer
 

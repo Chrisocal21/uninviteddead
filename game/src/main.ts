@@ -327,7 +327,7 @@ async function main() {
   if (tuner.no) throw new Error(tuner.no); // before anything big is downloaded
   /** The other player, or null when you play alone. Who is there already decides who you are, so it asks while the rest loads. */
   const together = ROOM && new Together(ROOM, WISH), settled = together?.settle();
-  const bar = createLoadingBar($('bar'), say, tier);
+  const bar = createLoadingBar($('bar'), say, tier, $('count'));
   bar.at('start');
   if (CAME && !CAME.stay) cover.querySelector('.tag')!.textContent = `On the road to ${TOWNS[HERE].name}`; else if (INTENT?.go) cover.querySelector('.tag')!.textContent = INTENT.fresh ? 'Your new game begins as soon as it is loaded' : 'Loading your game';
   const weather = weatherMap(), worn = wornMaterial(tier, weather), tires = loadTires();
@@ -376,11 +376,11 @@ async function main() {
   const standsOn = GROUNDS.floor(valley.heightAt), floorAt = (x: number, z: number, feet = Infinity) => Math.max(valley.heightAt(x, z), deckAt(x, z, feet), standsOn(x, z, feet), stoops.at(x, z), insideAt(x, z)?.floorAt(x, z) ?? -Infinity, ramp?.at(x, z) ?? -Infinity, built?.stand.floorAt(x, z, feet) ?? -Infinity);
   lookOfGlass(scene.environment!, await weather);
   const canvases: Canvases = { walls: new Map(), poles: [] }, town = createTown(PLOTS, open, spans, valley.heightAt, await worn, paneMaterial(scene.environment!, await weather, null), TRADED, pieces, { ...CLUTTER, left: CLUTTER.left?.filter((d) => !('plot' in d) || (valley.waterDepthAt(d.x, d.z) <= 0 && !valley.trunksNear(d.x, d.z, d.long / 2).length)), items: [...CLUTTER.items, ...(engine_ ? [engine_] : [])] }, closed, kit_, await weather, YEARS, canvases, HERE === 'concrete' ? [raiseSilos(valley.heightAt), putFixtures(REAL, valley.heightAt)] : []); scene.add(closedSigns(closed)); stoops = stoopsOf(town.stoops); stoopRails = climbs(stoops.rails);
-  const scrawls = createMarks([...marksOf({ plots: PLOTS, roads: LAND.roads ?? [], first: BEFORE, bridges: BRIDGES, years: YEARS, canvases, trades: TRADED, taken: [...CLUTTER.items.filter((i) => i.kind !== 'paper'), ...pieces, ...closed, ...grounds.solids].map((i) => i.points), groundAt: valley.heightAt, field: HERE === 'concrete' }), ...GROUNDS.marks(valley.heightAt)], valley.heightAt, await marksPicture(tier), await weather); scene.add(scrawls.object); canvases.walls.clear(); town.settled(); // what is bare where is a lot of numbers, and nobody asks again
+  bar.at('streets'); const scrawls = createMarks([...marksOf({ plots: PLOTS, roads: LAND.roads ?? [], first: BEFORE, bridges: BRIDGES, years: YEARS, canvases, trades: TRADED, taken: [...CLUTTER.items.filter((i) => i.kind !== 'paper'), ...pieces, ...closed, ...grounds.solids].map((i) => i.points), groundAt: valley.heightAt, field: HERE === 'concrete' }), ...GROUNDS.marks(valley.heightAt)], valley.heightAt, await marksPicture(tier), await weather); scene.add(scrawls.object); canvases.walls.clear(); town.settled(); // what is bare where is a lot of numbers, and nobody asks again
   const [camps, shapes_] = await Promise.all([createCamps(valley.heightAt, await worn), loadShapes()]), roomsDrawn = createRooms([...insides.map((s, i) => ({ s, seed: PLOTS[OPEN[i].plot].seed })), ...kitHomes.flatMap((h) => h.rooms.map((s, i) => ({ s, seed: h.seed + i * 77 })))], await worn, shapes_), furniture = await createFurniture(rooms), garden = await createGarden(yards, valley.heightAt, land.plantLight);
   const store = STORE, saved = SAVED;
   if (saved) { land.clock.hours = saved.hours; land.setHour(land.clock.hour); } else land.setHour(Number(ask.get('hour') ?? 8));
-  const doors = doorsOf(insides, saved?.doors), doorsDrawn = createDoors(doors, await worn);
+  bar.at('doors'); const doors = doorsOf(insides, saved?.doors), doorsDrawn = createDoors(doors, await worn);
   /** Whether somebody lives in the building on a plot, going by the save: then no window there breaks that the save says nothing about (`broken.ts`). */
   const livedIn = (plot: number) => !!saved && lives(PLOTS[plot].p, saved), brokenAt = OPEN.map((o) => YEARS[o.plot]);
   const ways = waysOf(insides, doors, saved?.ways, OPEN.map((o, i) => (livedIn(o.plot) ? undefined : brokenAt[i]))), wayAt = new Map(ways.map((w) => [w.key, w])), waysDrawn = await createWays(ways, await worn, valley.heightAt, (w) => lostToTime(brokenAt[insides.indexOf(w.s)], ...midOf(w))), raid = new Raid(saved?.stood, LEVELS[levelOf(saved?.level)].horde, saved?.tier), within = (p: Vec) => housed(insides, p), waysIn = new Map(insides.map((s) => [s, ways.filter((w) => w.s === s)]));
@@ -425,7 +425,7 @@ async function main() {
   const boxes: Box[] = boxesOf(saved?.boxes), boxesDrawn = createBoxes(() => camps.copy('storage_chest'), camps.fill); let boxed_ = new Set<Solid>(); scene.add(boxesDrawn.object);
   /** Furniture and whatever else you put somewhere (`build/furnish.ts`). What holds things opens like a box, and a stove has a fire of its own. */
   const placed_: Placed[] = (saved?.things ?? []).map((t) => thingOf(t.id, t, t.label, t.stacks, t.until, t.off)), holding = (): Box[] => [...boxes, ...placed_.filter((p): p is Placed & { pack: Pack; label: string } => !!p.pack)], stoves = () => placed_.filter((p): p is Placed & Fire => furn(p.id).does === 'stove');
-  const things = await loadThings(), /** A propane tank as it stands (m). */ TANKED: [number, number, number] = [0.31, 0.46, 0.31];
+  bar.at('things'); const things = await loadThings(), /** A propane tank as it stands (m). */ TANKED: [number, number, number] = [0.31, 0.46, 0.31];
   /** The one generator there is: in the fire station, until you take it. Null: it is in another town. In a save from before Dec 31, 2026 it stays in the workshop or wherever you put it, with its can of gas. */
   const power: { g: Generator | null; can: { x: number; y: number; z: number; yaw: number } | null; pulls: number; call: number; hours: number } = (() => {
     const shop = HERE === 'concrete' ? insides.find((s) => s.plan === 'workshop') : undefined, put = (x: number, d: number, yaw: number) => { const p = shop!.at(x, d); return { x: p.x, y: shop!.floor, z: p.z, yaw }; }, kept = saved?.power, fresh_ = powerAt(insides);
@@ -460,7 +460,7 @@ async function main() {
   const wornNow_ = await worn;
   /** A save from before the windows broke: the houses somebody lives in stay the way they were. */
   const wholeStill = saved && !sinceNow(saved.houses) ? Object.assign({}, ...kitHomes.map((h, n) => (livedIn(KIT[n]) ? whole(h.pieces) : {}))) : {};
-  built = await createBuilder($('build'), $('book'), kitHomes.map((h) => h.pieces), unpack(saved?.built), unpack(saved?.plans), { ...wholeStill, ...saved?.houses }, wornNow_, createStudio(renderer), {
+  bar.at('camp'); built = await createBuilder($('build'), $('book'), kitHomes.map((h) => h.pieces), unpack(saved?.built), unpack(saved?.plans), { ...wholeStill, ...saved?.houses }, wornNow_, createStudio(renderer), {
     land: { heightAt: valley.heightAt, taken }, pack, say: (t) => say2(t), knock: (up) => { if (up) { sounds.nail(); hammered = performance.now() + 700; feel.kick(0.004, 0); } else sounds.crack(0.5); },
     changed: (list) => { rebuilt(); const gone = list.filter((p) => !built!.all.includes(p)); if (gone.length) { bareUnder(gone, false); bareUnder(built!.all.filter((p) => gone.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 6))); } else bareUnder(list); for (const p of list) route.forget(p.x, p.z, 4.5); if (boxes.length) reboxed(); },
     keys: () => ({ put: keyFor('fire'), down: keyFor('aim'), turn: hands.pad ? keyFor('swap') : 'Wheel', menu: keyFor('reload'), snap: keyFor('make'), copy: keyFor('bash'), hammer: keyFor('search'), look: keyFor(hands.pad ? 'melee' : 'leanLeft'), paint: keyFor(hands.pad ? 'heal' : 'leanRight'), change: keyFor(hands.pad ? 'medicine' : 'heal'), undo: keyFor(hands.pad ? 'eat' : 'crawl'), redo: hands.pad ? keyFor('phone') : `${keyFor('run')} + ${keyFor('crawl')}`, out: keyFor('build') }),
@@ -613,10 +613,10 @@ async function main() {
     if (!hands.pad) return nameOf(settings.binds[a].find(Boolean) ?? '');
     const code = (binds()[a] ?? settings.pad.foot[a])?.find(Boolean); return code ? padName(code, hands.sony) : '';
   };
-  const needs = new Needs(), day = () => land.clock.day + 1, herds = new Herds({ ...valley, wallPush: (x, z, r) => push(x, z, r) }, land.clock.hour, 1, HERE === 'rockport' ? ROCKPORT_HERDS : HERDS), animals = await createAnimals(herds.animals, valley.heightAt, tier);
+  bar.at('animals'); const needs = new Needs(), day = () => land.clock.day + 1, herds = new Herds({ ...valley, wallPush: (x, z, r) => push(x, z, r) }, land.clock.hour, 1, HERE === 'rockport' ? ROCKPORT_HERDS : HERDS), animals = await createAnimals(herds.animals, valley.heightAt, tier);
   scene.add(animals.object);
   if (saved) { needs.food = saved.food; needs.water = saved.water; needs.energy = saved.energy; needs.sick = saved.sick; needs.rested = saved.rested; needs.fit = saved.fit; Object.assign(needs, saved.goods); saved.beds.forEach((b, i) => { if (beds[i]) Object.assign(beds[i], b); }); }
-  const wornNow = await worn, bundle = createBundles(), truckViews = trucks.map((t) => { const bed = createBedView({ worn: wornNow, pile: garden.pile, bedroll: () => camps.copy('bedroll'), carcass: animals.carcass, limp: animals.limp }), view = createCarView(bed, { bundle, carcass: animals.carcass, racked: animals.racked }); view.place(t.car, t.seat); view.rig(t.car); bed.show(t.car.bed); scene.add(view.object); return { bed, view }; }), lying_ = new Map<Laid, Object3D>();
+  bar.at('trucks'); const wornNow = await worn, bundle = createBundles(), truckViews = trucks.map((t) => { const bed = createBedView({ worn: wornNow, pile: garden.pile, bedroll: () => camps.copy('bedroll'), carcass: animals.carcass, limp: animals.limp }), view = createCarView(bed, { bundle, carcass: animals.carcass, racked: animals.racked }); view.place(t.car, t.seat); view.rig(t.car); bed.show(t.car.bed); scene.add(view.object); return { bed, view }; }), lying_ = new Map<Laid, Object3D>();
   /** The animal over your shoulder, and what you see of it. */
   const ACROSS = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI / 2 - 0.12);
   /** One over your shoulder: its rump and hind legs are at the right edge of the view, low enough to see where you go. Where the rump is before your eyes (m), and how far it is turned. */
@@ -2182,7 +2182,7 @@ async function main() {
   const view_ = new Frustum(), body_ = new Sphere(), sight_ = new Matrix4();
   /** How far off a shot of the other player's is heard, until the dead have heard it (m). */ let theirNoise = 0;
   const bitten = (from: Pt) => { const bite = biteFor(hard()); if (!ride && blocked(from, bite * GUARD.takes, 'They got you')) return horde.turnAway(from, player); if (!ride || Math.abs(ride.drive.speed) < 3) struck(bite, 'They got you', from); }; // through the window, if you let them
-  const horde = await createHorde({
+  bar.at('horde'); const horde = await createHorde({
     ...(together ? { size: MOST * 2, theirRoute: new Route(barred_, route), tell: (m) => together.tell(m) } : {}),
     meal: (at) => herds.fallen(at, SMELLS) ?? baits.filter((b) => Math.hypot(b.x - at.x, b.z - at.z) < SMELLS).sort((a, b) => Math.hypot(a.x - at.x, a.z - at.z) - Math.hypot(b.x - at.x, b.z - at.z))[0] ?? null,
     ground: groundFor, under: groundFor(() => player, false), route, open: clear,
@@ -2800,7 +2800,7 @@ async function main() {
   const gearPage = createGearPage($('gear'), thumbs, () => ({ stacks: pack.stacks, places: pack.places, hour: land.clock.hours, keys: { eat: keyFor('eat'), medicine: keyFor('medicine') }, note: `Pick food, medicine or a blade to use it. ${hands.pad ? padName('X', hands.sony) : keyFor('drop')} to drop something, hold for more.`, use: useOne, sort: (how) => sort(pack, how), drop: dropOne, noDrop,
     held: [...arms.guns().map((id): [string, string] => [GUN_NAMES[id], `${arms.ammo[id]} loaded, ${arms.spare[id]} spare`]), ['To hit with', pack.blades().map((b) => MELEE[b].name).join(', ') || 'Only the gun in your hand']] })); menu.fill('gear', gearPage);
   menu.fill('arms', createArmsPage($('arms'), thumbs, () => ({ rack, pack, mine: [...arms.guns(), ...pack.blades()], held: arms.id, bench: benchHere(), fit: refit })));
-  const stills = await takePictures(renderer, ([['campfire', 'campfire'], ['storage_chest', 'storage_chest'], ['prep', 'table_rustic'], ['craft_table', 'workbench_metal']] as const).map(([n, what]): [string, Object3D] => { const g = new Group(), one = camps.copy(what)!; one.position.set(0, 0, 0); one.rotation.set(0.45, -0.6, 0); g.add(one); return [n, g]; }).concat([['barrel', ((g, one) => { one.rotation.set(0.3, -0.55, 0); return g.add(one); })(new Group(), new Group().add(furnMesh('barrel', wornNow_, shapes_)))]]));
+  bar.at('pictures'); const stills = await takePictures(renderer, ([['campfire', 'campfire'], ['storage_chest', 'storage_chest'], ['prep', 'table_rustic'], ['craft_table', 'workbench_metal']] as const).map(([n, what]): [string, Object3D] => { const g = new Group(), one = camps.copy(what)!; one.position.set(0, 0, 0); one.rotation.set(0.45, -0.6, 0); g.add(one); return [n, g]; }).concat([['barrel', ((g, one) => { one.rotation.set(0.3, -0.55, 0); return g.add(one); })(new Group(), new Group().add(furnMesh('barrel', wornNow_, shapes_)))]]));
   const craftPage = (at: 'hand' | 'table') => (root: HTMLElement) => createCraftPage(root, () => {
     const need = (n: Partial<Record<ItemId, number>>) => (Object.entries(n) as [ItemId, number][]).map(([id, k]) => ({ name: ITEMS[id].name, pic: thumbs.css(id), need: k, have: pack.count(id) })), tool = (id: ItemId) => ({ name: ITEMS[id].name, pic: thumbs.css(id), need: 1, have: pack.count(id), tool: true });
     /** Made, and it stands in front of you: back to the game, so you see it. */
@@ -2976,7 +2976,7 @@ async function main() {
   roomLight.fill(camera.position, sunAt());
   if (!ROOM && !CAME && !INTENT?.go) menu.early(saved?.hours ?? null);
   await land.warm(bar.at); await pictures;
-  await glimpse([{ show: () => phone.show(), hide: () => { phone.hide(); $('phone').hidden = true; } }, { show: () => built!.peek(true), hide: () => built!.peek(false) }]);
+  bar.at('last'); await glimpse([{ show: () => phone.show(), hide: () => { phone.hide(); $('phone').hidden = true; } }, { show: () => built!.peek(true), hide: () => built!.peek(false) }]);
   if (truck_) truck_.position.copy(stood!);
   animals.ready(false); built.warm(false); boxesDrawn.warm(null); waysDrawn.warm(false, camera); bagsDrawn.warm(null); camping.warm(null); cooking.warm(null); furniture.warm(null); camps.warm(null); felling.warm(null); felling.stumps(stumps); berries.warm(null); wild.warm(null); rodView.warm(null); powerDrawn.warm(null); grillsDrawn.warm(null); garden.warm(null);
   for (const o of hidden) o.visible = false;
