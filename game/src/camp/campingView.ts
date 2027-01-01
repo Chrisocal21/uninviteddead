@@ -27,9 +27,9 @@ export function createCamping(lamp: PointLight, pit: () => Object3D, flames: () 
     return { g, cans, shake: 0 };
   };
   // the edge of your camp: short strokes on the ground, as far as the circle goes. You see them only from near by
-  const edge = new MeshBasicNodeMaterial({ color: '#ffb36b', transparent: true, opacity: 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), faint = edge.clone(); faint.opacity = 0.14;
+  const edge = new MeshBasicNodeMaterial({ color: '#ffb36b', transparent: true, opacity: 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), faint = edge.clone(), warm = edge.color.clone(); faint.opacity = 0.14;
   const strokes = (p: V, r: number) => {
-    const at: number[] = [], ix: number[] = [], n = Math.round(r * 5); for (let i = 0; i < n; i++) { const k = at.length / 3; for (const [a, o] of [[i, -0.03], [i, 0.03], [i + 0.5, 0.03], [i + 0.5, -0.03]]) { const t = (a / n) * Math.PI * 2, x = Math.cos(t) * (r + o), z = Math.sin(t) * (r + o); at.push(x, floorAt(p.x + x, p.z + z, p.y + 1.5) - p.y + 0.03, z); } ix.push(k, k + 2, k + 1, k, k + 3, k + 2); }
+    const at: number[] = [], ix: number[] = [], n = Math.round(r * 5); for (let i = 0; i < n; i++) { const k = at.length / 3; for (const [a, o] of [[i, -0.045], [i, 0.045], [i + 0.5, 0.045], [i + 0.5, -0.045]]) { const t = (a / n) * Math.PI * 2, x = Math.cos(t) * (r + o), z = Math.sin(t) * (r + o); at.push(x, floorAt(p.x + x, p.z + z, p.y + 1.5) - p.y + 0.06, z); } ix.push(k, k + 2, k + 1, k, k + 3, k + 2); }
     const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(at, 3)); g.setIndex(ix); return g;
   };
   const fireAt = (p: V) => {
@@ -47,6 +47,8 @@ export function createCamping(lamp: PointLight, pit: () => Object3D, flames: () 
       for (const [r, d] of rings) if (!rolls.includes(r) || !r.cans) { object.remove(d.g); d.g.traverse((o) => { if (o instanceof Mesh && o.geometry instanceof TubeGeometry) o.geometry.dispose(); }); rings.delete(r); }
       for (const r of rolls) if (r.cans && !rings.has(r)) { const d = ringOf(r); object.add(d.g); rings.set(r, d); }
     },
+    /** How far your eyes are open, and is it day: in daylight the ring would be lost in the grass, so it is stronger then. */
+    see(exposure: number, day: boolean) { const c = Math.max(1, 0.95 / Math.max(exposure, 0.05)) * (day ? 1.8 : 1); edge.color.copy(warm).multiplyScalar(c); faint.color.copy(edge.color); edge.opacity = day ? 0.8 : 0.3; faint.opacity = day ? 0.22 : 0.14; },
     rattle(r: Roll) { const d = rings.get(r); if (d) d.shake = 1; },
     /** `burning`: every fire that is lit, the camps' too. */
     update(dt: number, hours: number, burning: Glow[], eye: V) {

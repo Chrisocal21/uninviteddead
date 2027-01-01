@@ -6,15 +6,24 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Jan 1, 2027, 3:30 PM. Chris asked for a stop. Everything is saved and pushed, and nothing new is started
+**Last update:** Jan 1, 2027, 3:52 PM
 
-- **Step:** two lanes: the map ([THE_LIST.md](THE_LIST.md)), and the camp with its first crafts ([CAMP_AND_CRAFTING.md](CAMP_AND_CRAFTING.md))
-- **Done in code, not looked at in the game yet:** the ten map fixes (`wip/groundwork`, d806f39). On `wip/pack`, b7e2676, which has those fixes too: the campfire's ring and coals, getting tired over the day, the soda crash, the easier first day, rope, rags, the rough bandage, the new bedroll. The tests of the parts that changed pass. All tests together have not been run on either branch
+- **Step:** the trees along the bare edges of the map. The whole job is in [THE_LIST.md](THE_LIST.md), "From Chris, Jan 1, 2027, 3:38 PM"
+
+| Step | From to | State |
+|---|---|---|
+| The test | 3:42 to 3:57 | done at 3:47 PM |
+| The trees | 3:52 to 4:22 | running |
+| Section 1, with lining up and the outside of the homes | 4:22 to 6:37 | a guess |
+| Swap meet and gas station | 6:37 to 7:22 | |
+| The new start | 7:22 to 7:57 | |
+
+- **Done:** the look in the game at the ten map fixes and the camp
 - **Half done:** the camp. The ring is there, but nothing uses it yet: no job box, no seat spots, no Pull boxes. The clean bandage waits for the drying rack. The companion does not place a bedroll of their own yet
-- **Next:** first the look in the game, which needs Chris's GO (about 15 minutes). Then the stone axe and pickaxe, the baskets and boxes, the job box. On the map: the south of the town, real shapes first
+- **Next in the survival lane:** the stone axe and pickaxe, the baskets and boxes, then the job box, the seat spots and the Pull boxes
 - **The live game:** to go back to the game of Dec 31 there is the tag `before-2027-01-01`
-- **Stuck or broken:** nothing
-- **Waiting on Chris:** his yes for the quick fixes and save slots to go live (`day/jan-1`), his GO for the look in the game, and the six Meshy clothes in `assets-inbox`. What he can try is in [CHRIS_TESTS.md](CHRIS_TESTS.md)
+- **Stuck or broken:** nothing. One thing to watch: on the very first load the browser wrote down one failed drawing step (a `MeshLambertNodeMaterial`, most likely the small map's). On the second load it was gone, and the map looked right both times
+- **Waiting on Chris:** his yes for the quick fixes and save slots to go live (`day/jan-1`), and the six Meshy clothes in `assets-inbox`. What he can try is in [CHRIS_TESTS.md](CHRIS_TESTS.md)
 
 ## Newest pictures
 
@@ -62,6 +71,7 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 ## What happened, newest first
 
 **Jan 1, 2027**
+- **3:47 PM** Looked at in the game, with Chris's GO: the ten map fixes and the camp. Nine of ten were right at once, and fire, coals, tired bar, soda crash, rope, rags, bandage and bedroll work. Found and fixed: a fir on the infield of the school ball field, the camp ring nobody could see by day, and three empty pictures in the crafting menu
 - **3:25 PM** First things by hand: rope out of 3 plant fiber, 2 rags out of a piece of clothing, a rough bandage out of 2 rags, and the bedroll now takes 6 fiber and 4 rope. Tested in code, not looked at in the game yet
 - **3:18 PM** The camp has begun: a campfire has room for four pieces of wood and a ring that is your camp, the coals keep a smaller one, and a big fire at night draws the dead. You tire over the day, soda crashes, a bedroll gives half the rest, the first day is easier. Tested in code, not looked at in the game yet
 - **3:15 PM** The ten fixes for the map are built: six hangars, ball fields by the school, the missing streets and alleys, two trails up the mountain, a green plus shop, and a concrete yard where the pool was. New map picture. Not looked at in the game yet

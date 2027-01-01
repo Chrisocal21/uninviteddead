@@ -7,7 +7,7 @@ import type { Bare } from '../land/index';
 import { sdPolygon } from '../land/valley/geom';
 import type { Pt } from '../land/valley/types';
 import type { Solid } from '../gun/cast';
-import { ballDirt } from './ballfield';
+import { ballDirt, ballGrass } from './ballfield';
 
 /** 0 not placed, 1 groundwork, 2 real shape, 3 detail, 4 aged, 5 inside. */
 export type Stage = 0 | 1 | 2 | 3 | 4 | 5;
@@ -165,7 +165,7 @@ export const LAYS: readonly Lay[] = [
   ...STREETS.flatMap((s) => way(s.n, s.as, s.half, ...s.p.map(([x, z]): [number, number] => [x, z]))), lot(0, 'tar', disc(-1037.5, 577, 12.5), false),
   lot(0, 'gravel', line([120, 268], [122.5, 252], [146, 247.5], [149, 260], [190.5, 261.5], [193, 268], [194.5, 285], [193, 306], [185, 313.5], [150, 318], [126, 311], [114, 297], [113, 282]), false),
   // the ball fields by the school: the one with grass inside its bases, and two small ones all of earth
-  ...ballDirt().map((round) => lot(5, 'dirt', round, false)), lot(5, 'dirt', disc(-1102, 1021, 14.5), false), lot(5, 'dirt', disc(-1238, 1076, 13), false),
+  lot(5, 'grass', ballGrass(), false), ...ballDirt().map((round) => lot(5, 'dirt', round, false)), lot(5, 'dirt', disc(-1102, 1021, 14.5), false), lot(5, 'dirt', disc(-1238, 1076, 13), false),
   // the school
   ...way(2, 'slab', 1.2, [-904.8, 917.75], [-939, 917.75]), lot(4, 'tar', box(-904, -816, 976, 998)), ...way(4, 'tar', 3, [-866, 998], [-866, 1003]), ...way(4, 'slab', 1.2, [-860, 969.25], [-860, 976]),
   ...way(6, 'slab', 1, [-1010.5, 946], [-1010.5, 951]), ...way(6, 'gravel', 1.8, [-1030, 951.5], [-1030, 942]),

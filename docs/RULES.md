@@ -9,6 +9,7 @@
 
 - **While you work:** type check, and only the tests for what you touched. All tests and the build run once, right before a push to `main`.
 - **One quick look in the game per step,** and only after his GO (see below). No second and third rounds.
+- **The full test suite runs once,** right before anything goes live. Until then only the tests of what you touched.
 - **Speed and loading** are hands-on tests: see "Who has the computer", right below.
 - **Do not stop to ask him to check something.** Put it in [CHRIS_TESTS.md](CHRIS_TESTS.md) and keep going. The rain is the one thing you ask about.
 - **If a push breaks the game:** go back to the tag first, then fix it. Before a big push `main` gets a tag.
@@ -33,7 +34,7 @@
 
 1. **Two lanes on the laptop, not three.** The chat plans, writes and merges. It builds one thing at a time, and only when Chris asks for it. No helpers for something you can do yourself.
 2. **Tests:** see "How work goes" above.
-3. **One before and after, when it is finished, and only of the main things: what Chris and Claude talked about** (3:19 PM). The same spot, the same angle, both on one sheet: how it was and how it is now. For a new building: the empty spot, then the building. On the pictures page. Small fixes and things he never asked about get no picture, only a line. None after each pass, none every half hour. For yourself: small screenshots, and only when you need to see something. Looking at a picture costs too.
+3. **No before and after pictures any more, until Chris asks for one** (Jan 1, 2027, 3:38 PM). This replaces every line about them in this file and in the other plans. When something is ready, tell him in one line where to look, with its name in "Go to". For yourself: small screenshots, and only when you need to see something. Looking at a picture costs too.
 4. **Speed:** only after his GO, see "Who has the computer" above.
 5. **Read only what the step needs:** the top of TODAY.md and the one entry in the list. Never a whole plan file or the whole day log.
 6. **Print little:** the last lines of a test run, not all of it. One line in the day log for each finished step.
@@ -103,7 +104,7 @@ Chris said it: **do not steal, reinvent from what we have.**
 - **Every town has the real things that make it that town** (Chris, Dec 31, 11:08 AM). Two to four real structures, built after real pictures, each good for something. The list is in [REAL_PLACES.md](REAL_PLACES.md).
 - **The little things are everything** (Chris, Dec 31, 2:13 PM). Every thing you put into the world answers four questions: what is it made of, does rain get to it, since when is it there, has anybody touched it since. The answers are in [TIME_LAPSE.md](TIME_LAPSE.md). No prop is simply "old".
 - **On a long run, keep [DAY_LOG.md](DAY_LOG.md) going** (Chris, Dec 30, 2026): what you are doing, what is done, what is stuck. Push it whenever something is finished, and at least every half hour. It is how he follows along from another device.
-- **Pictures go with the log** (Chris, Dec 30, 2026): every step that changes how the game looks puts a few pictures from the game in [pictures](pictures/README.md), in the folder of that day, with a caption and the step they belong to. The best ones are marked "Show off". At most about 30 a day, up to 1920 wide, and only pictures of the game itself: no desktop, no names, no folder paths.
+- **Pictures only when Chris asks for one** (Jan 1, 2027, 3:38 PM). What is there already stays in [pictures](pictures/README.md). When he asks: only pictures of the game itself, up to 1920 wide, no desktop, no names, no folder paths.
 
 ## Technical choices
 
@@ -148,13 +149,10 @@ Do not upgrade, add or swap a library without asking Chris.
 - **It is finished when it was seen in the game,** not when the tests pass.
 - Only Chris puts something on hold. Then it says so on the list, with the month it comes back.
 
-## Chris sees it while it is being built (Dec 31, 2026, 12:11 PM)
+## Chris looks at it in the game (Jan 1, 2027)
 
-"Make sure the AI is pulling pictures so I can see the things as it's happening."
-
-- **One command, for every picture worth seeing:** `node tools/show.mjs <picture> "<what you see>" "<who or what>"`. It lands on one page, newest first: <https://github.com/Chrisocal21/uninviteddead/tree/pictures>. Nothing in your own copy changes, and that branch never goes live.
-- **When:** the first time something stands in the game, even if it is not finished (say so in the words), before and after for every quick win, and whenever something looks different from before. At least one picture every 20 minutes from every agent that builds something you can see.
-- Look at it yourself first. No black pictures, none with a test text in the way.
+- **When something is ready, one line:** what it is, and its name in "Go to". No pictures, until he asks for one.
+- When he does ask: `node tools/show.mjs <picture> "<what you see>" "<who or what>"` puts it on <https://github.com/Chrisocal21/uninviteddead/tree/pictures>. That branch never goes live. Look at it yourself first.
 - The repo is public: no room code, no real names, nothing of the story, in the picture or in the words.
 
 ## A task is done when

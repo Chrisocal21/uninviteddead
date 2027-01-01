@@ -42,7 +42,10 @@ async function sheet_<K>(renderer: WebGPURenderer, scene: Scene, all: [K, Object
   key.position.set(-3, 5, 4); rim.position.set(4, 2, -1); front.position.set(0, 0.5, 5);
   scene.add(key, rim, front, new HemisphereLight('#dfe6ea', '#6a6154', 2.2));
   const camera = new OrthographicCamera(0, WIDE, rows, 0, 0.1, 20); camera.position.z = 10; camera.updateMatrixWorld();
-  const [shot] = await snap(renderer, scene, [camera], WIDE * CELL, rows * CELL), sheet = document.createElement('canvas');
+  // other pictures are taken at the same time while the game loads, and now and then one of these stays empty: then it is taken again
+  let shot!: ImageData; const empty = () => all.some((_, i) => { const x0 = (i % WIDE) * CELL, y0 = Math.floor(i / WIDE) * CELL; for (let y = 2; y < CELL; y += 4) for (let x = 2; x < CELL; x += 4) if (shot.data[((y0 + y) * shot.width + x0 + x) * 4 + 3] > 8) return false; return true; });
+  for (let go = 0; go < 4; go++) { if (go) await new Promise((r) => setTimeout(r, 400 * go)); [shot] = await snap(renderer, scene, [camera], WIDE * CELL, rows * CELL); if (!empty()) break; }
+  const sheet = document.createElement('canvas');
   sheet.width = shot.width; sheet.height = shot.height; sheet.getContext('2d')!.putImageData(shot, 0, 0);
   const url = URL.createObjectURL(await new Promise<Blob>((ok, no) => sheet.toBlob((b) => (b ? ok(b) : no(new Error('hotbar pictures'))))));
   return new Map(all.map(([id], i) => [id, `url(${url}) ${((i % WIDE) / (WIDE - 1)) * 100}% ${(Math.floor(i / WIDE) / Math.max(1, rows - 1)) * 100}% / ${WIDE * 100}% ${rows * 100}%`]));

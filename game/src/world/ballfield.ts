@@ -35,6 +35,8 @@ export function ballDirt(): Pt[][] {
   const h = Math.SQRT1_2, at = (u: number, v: number) => { const p = on((u - v) * h, (u + v) * h, 0, SCHOOL_HOME); return { x: p.x, z: p.z }; }, box = (u0: number, u1: number, v0: number, v1: number) => [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)], B = BASE_LINE, disc = (d: number, r: number) => { const m = on(0, d, 0, SCHOOL_HOME); return Array.from({ length: 12 }, (_, i) => ({ x: m.x + Math.cos((i / 6) * Math.PI) * r, z: m.z + Math.sin((i / 6) * Math.PI) * r })); };
   return [box(2, B - 2, -1.4, 1.4), box(-1.4, 1.4, 2, B - 2), box(B - 3, B + 8, -1.4, B + 3), box(-1.4, B - 3, B - 3, B + 8), disc(0, 3.6), disc(MOUND, 2.7)];
 }
+/** All of that field, out to where the grass was mown: nothing grew on it but grass. */
+export function ballGrass(): Pt[] { const at = (x: number, z: number) => { const p = on(x, z, 0, SCHOOL_HOME); return { x: p.x, z: p.z }; }; return [at(-5, -6), at(5, -6), ...Array.from({ length: 9 }, (_, i) => { const a = (i / 8 - 0.5) * (Math.PI / 2 + 0.16); return at(Math.sin(a) * -72, Math.cos(a) * 72); }).reverse()]; }
 export const BACKSTOP = { half: 3.2, wing: 5.66, high: 4.6, low: 3, boards: 0.95 } as const;
 export const DUGOUT = { wide: 8, deep: 2.4, high: 2.25, /** The low fence before it leaves this much free at each end. */ way: 1.75 } as const;
 export const STAND = { wide: 8, rows: 4, run: 0.62, first: 0.42, rise: 0.38 } as const;

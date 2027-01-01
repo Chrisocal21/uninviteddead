@@ -51,15 +51,15 @@ The map today has 249 buildings, each on the spot of a real one. More houses com
 
 He went over the whole map picture. The groundwork is approved with the ten fixes below, then step 3, the south, goes ahead as planned. Everything stays on the test version, nothing goes live until he says yes. Where this disagrees with an older note, this one wins. The street names here are the real ones, so that we find them, spelled the way he said them. In the game they get our own names.
 
-- [ ] 1. **The gym (2)** looks like it is on top of the high school (1) and pushed up against the middle school (4). Check the real footprints. Nothing may overlap or flicker. If the real buildings touch, keep that and tell him. **Built, not looked at in the game yet:** the real high school, the round hall at its end and the gym really touch. Between the gym and the middle school is a gap of one or two metres. Ours stand the same way now. One corner of our gym did stand a metre inside the school, that is fixed, and the old picture drew the school as one full box, which made it look worse
-- [ ] 2. **The six hangars.** The list has them ticked, but there are none in `groundwork.ts`. They go in by the runway. **Built, not looked at in the game yet:** all six stand where the real ones stand, with their real size. The register had them as low sheds, so they keep their number. Big doors to the runway
-- [ ] 3. **Ball field:** number 13 is on Main Street. Check if there is a second real one by the school. If so, add it. **Built, not looked at in the game yet:** there is one, south of the elementary school: a full baseball field that opens to the northeast, and two small ones all of earth beside it. Letter K on the map
-- [ ] 4. **Missing streets:** Pine Street. The alley just above Evergreen Manor, between South Superior and South Wrights, with the houses along it. The alley above Duffy, between North Wrights and North Park. **Built, not looked at in the game yet:** Pine Street with its houses. The alley above Evergreen Manor runs at the north edge of it, through to South Superior. The one above Duffy runs behind the garages. Which two he means is our best guess. Also new: South Wrights goes on to the south like the real one
-- [ ] 5. **Robertson Court:** does it really end in a turnaround? Build it like the real one. **Built, not looked at in the game yet:** yes, the real one ends in a round turnaround, 25 metres across. So does ours
-- [ ] 6. **The houses north of Main Street,** from North Superior west to the end: a small rework, and a hunting trail from there up the mountain. **Built, not looked at in the game yet:** the alley behind the houses runs through to the next street now. The hunting trail (letter N) starts at the top of North Wrights and climbs about 155 metres, along the gentlest slopes there are
-- [ ] 7. **The streets above Limestone:** a small rework. One of them becomes a way into the backcountry. You can walk between the houses and into the trees behind them. **Built, not looked at in the game yet:** one missing street is in. The way into the backcountry (letter P) starts at the end of the street with the last houses, then goes on as a trail up the valley behind them
-- [ ] 8. **The cannabis shop** near Marnie's boutique is in the wrong spot. Move it. Our own made-up shop, with just a green plus on the sign. **Built, not looked at in the game yet:** there never was a cannabis shop in our town, so he must have seen another one. The real spot is just south of the highway, and that empty shop has a board with a green plus now (letter M)
-- [ ] 9. **Across from it is a pool of water,** around (146, 290). The water goes. It becomes a concrete contractor's yard: a big dirt lot you can drive into and loop around. The building and the open shed stay. Real photos only for looking, never in the repo. **Built, not looked at in the game yet:** the water is gone. A dirt lot with a heap in the middle to drive round, bins for sand and stones, one way up to the highway and one down to the road by the river (letter L)
+- [ ] 1. **The gym (2)** looks like it is on top of the high school (1) and pushed up against the middle school (4). Check the real footprints. Nothing may overlap or flicker. If the real buildings touch, keep that and tell him. **Built, and looked at in the game at 3:45 PM:** the real high school, the round hall at its end and the gym really touch. Between the gym and the middle school is a gap of one or two metres. Ours stand the same way now. One corner of our gym did stand a metre inside the school, that is fixed, and the old picture drew the school as one full box, which made it look worse
+- [ ] 2. **The six hangars.** The list has them ticked, but there are none in `groundwork.ts`. They go in by the runway. **Built, and looked at in the game at 3:45 PM:** all six stand where the real ones stand, with their real size. The register had them as low sheds, so they keep their number. Big doors to the runway
+- [ ] 3. **Ball field:** number 13 is on Main Street. Check if there is a second real one by the school. If so, add it. **Built, and looked at in the game at 3:45 PM:** there is one, south of the elementary school: a full baseball field that opens to the northeast, and two small ones all of earth beside it. Letter K on the map
+- [ ] 4. **Missing streets:** Pine Street. The alley just above Evergreen Manor, between South Superior and South Wrights, with the houses along it. The alley above Duffy, between North Wrights and North Park. **Built, and looked at in the game at 3:45 PM:** Pine Street with its houses. The alley above Evergreen Manor runs at the north edge of it, through to South Superior. The one above Duffy runs behind the garages. Which two he means is our best guess. Also new: South Wrights goes on to the south like the real one
+- [ ] 5. **Robertson Court:** does it really end in a turnaround? Build it like the real one. **Built, and looked at in the game at 3:45 PM:** yes, the real one ends in a round turnaround, 25 metres across. So does ours
+- [ ] 6. **The houses north of Main Street,** from North Superior west to the end: a small rework, and a hunting trail from there up the mountain. **Built, and looked at in the game at 3:45 PM:** the alley behind the houses runs through to the next street now. The hunting trail (letter N) starts at the top of North Wrights and climbs about 155 metres, along the gentlest slopes there are
+- [ ] 7. **The streets above Limestone:** a small rework. One of them becomes a way into the backcountry. You can walk between the houses and into the trees behind them. **Built, and looked at in the game at 3:45 PM:** one missing street is in. The way into the backcountry (letter P) starts at the end of the street with the last houses, then goes on as a trail up the valley behind them
+- [ ] 8. **The cannabis shop** near Marnie's boutique is in the wrong spot. Move it. Our own made-up shop, with just a green plus on the sign. **Built, and looked at in the game at 3:45 PM:** there never was a cannabis shop in our town, so he must have seen another one. The real spot is just south of the highway, and that empty shop has a board with a green plus now (letter M)
+- [ ] 9. **Across from it is a pool of water,** around (146, 290). The water goes. It becomes a concrete contractor's yard: a big dirt lot you can drive into and loop around. The building and the open shed stay. Real photos only for looking, never in the repo. **Built, and looked at in the game at 3:45 PM:** the water is gone. A dirt lot with a heap in the middle to drive round, bins for sand and stones, one way up to the highway and one down to the road by the river (letter L)
 - [x] 10. **A new picture of the map,** with the hangars, the ball field and the highway bridge drawn in. [Here it is](pictures/2027-01-01/1512-town-map-ten-fixes.jpg)
 
 ### Step 3: after his yes, area by area
@@ -81,6 +81,59 @@ The south until it is complete: real shapes for the whole area, then detail, the
 - [ ] 9. Fir trees: no bare spike of trunk on top
 - [ ] 10. Two pale lines run across the big river on the map, near where the rivers meet. Find out what they are. Seams go
 
+### From Chris, Jan 1, 2027, 3:38 PM: trees at the edge, the south-west, the swap meet, the houses
+
+**These replace every older note about this area, the swap meet and the houses.**
+
+**The trees**
+
+On every side of the map there are stretches with no trees, where you look out over the bare, flat ground outside. Three rows of trees go along those stretches, two where there is little room, so they block the view.
+
+- [ ] Only where it is bare. Where woods stand already, leave them
+- It must not look planted in rows: uneven gaps, different sizes and kinds, a few bushes in front, like the woods we have
+- Roads and rivers stay open, and so do the Road Closed signs. The trees come close on both sides there, so you only see out through a narrow gap. Off the runway, and out of everything from 1, 2 and 3 below
+- Simple trees that cost little. The speed rule counts here too. Nothing a player built in an old save gets covered
+- The painted view behind it (step 4) stays for later
+
+**Why the town looks cookie cutter**
+
+- [ ] `survey-heights.json` has no roofs for the 302 buildings in `ring.json`. Run the USGS 3DEP laser survey (`tools/map/measure.py`) for them, section 1 first
+- [ ] All 422 houses come out of one function, `house()` in `fronts.ts`. Teach it about eight real kinds: small old company cottage, bungalow with a deep porch, two-storey farmhouse, long low ranch with a garage, split level, mobile home, cabin, duplex. Each has its own shape: wings, L and T plans, dormers, roof slopes, add-ons, carports, porches. Chosen by the real outline, the roof height, the lot and the neighbors. Two of the same kind never stand side by side, unless the real ones do
+- [ ] Chris saw the same building twice, side by side and even on top of each other. The outlines do not overlap, so look at what gets drawn
+
+**Lining up, and the outside of the homes.** A little more care than usual, not twice the time
+
+- Lining up: lay each outline over the laser survey and the aerial photo, and fix its place, its turn and its size. Where they disagree, the aerial photo counts. Then: how far it stands from the street, if it looks the right way, if driveway and path lead to the door, and that it sits on the ground: no floating corner, no buried door
+- From the laser: the height, one or two floors, the kind of roof, which way the ridge runs, lower parts like a garage or porch. It is from 2016, so for newer houses go by the photo
+- The outside: windows that fit the floors, a real front door with steps, porch, chimney, gutters, trim and siding that suit that kind of house, and 18 years of wear that differs from house to house
+- Before a street is done, go down it once from both ends and fix what looks copied, crooked or empty
+
+**1. This section first: x -1376 to -1215, z 440 to 770, 34 buildings.** Check what each building really is, too
+
+- [ ] The dirt road along the highway: a car has to be able to drive it
+- [ ] The grocery store (30) and the little strip mall on that road
+- [ ] The long narrow buildings behind it are a self storage, not shops: units with roll-up doors, a fence, a gate. Some stand open, some are locked
+- [ ] The short street from (-1306, 633) to (-1306, 716) is really a little dirt road. Chris counts two houses along it and one at the end. Follow the aerial photo. A house that is not real goes, but its number stays, for old saves
+- [ ] The house at the end, about (-1308, 737): a modest two-storey with a small porch, straight ahead as you come down the dirt road, woods behind it. Our own design, not a copy of the real one. Windows and back door boarded up, the front door not. Room for bedrooms upstairs and a guest room downstairs. The inside comes later
+- [ ] A camp somebody built, on the open grass by the Road Closed sign, x -1343 to -1317, z 602 to 624: tarps, tables with goods, a fire. You see it from the turn into the dirt road, and from the house if nothing real stands in the way. Only the camp for now
+- [ ] The other houses in the section, with the new kinds. Yards differ too: fences, sheds, driveways, junk
+
+Then Chris walks through it. The new kinds go no further until he says yes. 2 and 3 go on meanwhile.
+
+**2. Right beside it**
+
+- [ ] The swap meet, in the field between 30 and 55, roughly x -1224 to -1062, z 491 to 553. Check the real ground, keep the low bank. A Saturday while they were setting up: torn tents, full tables, 18 years of weather
+- [ ] The gas station and burger place (55): pumps, a roof over them, a sign. There is no pump model. Free first, then made in code
+
+**3.** New start spot at the grocery store.
+
+**4. After his yes**
+
+- [ ] The other houses below the highway, west of South Superior: the full rework, lined up the same way
+- [ ] Everywhere else, north of the highway too: only an adjustment. Streets, lots, shops and Main Street stay. Change only houses that look too much like the ones next to them
+
+**For all of it:** old saves still work. Every house keeps its number and its front door, and a house that moves to its real place must not break a save. The ones you can go into keep their rooms, or get listed for Chris. Three versions of each building, no more than 3 frames a second lost per area. Our own names on everything. Google only for looking, never for tracing.
+
 ### Step 4: the painted view outside the box
 
 - [ ] Mountains, forest and river that look like a real photo in the distance, with haze. Simple shapes, no single trees, no shadows. Trees and slopes hide our edge, so there is no hard line. The flat green strip in the south, the cut-off lake in the north and the dark sides on the map belong to this too. The lake and both rivers run on into the distance without a break. Time of day, weather and snow still change it. One picture from the hill and one from the airfield, before and after
@@ -89,7 +142,6 @@ The south until it is complete: real shapes for the whole area, then detail, the
 
 - Burlingame Flats, Mount Verity and Cedar-Woolsey have real freight tracks: rail yards with locked boxcars. You cut the chain with the grinder, it is loud, every car holds something different
 - Every other town gets the same groundwork step first
-- **The swap meet above Pine Street,** as if it all happened on a Saturday while they were setting up: torn tents, full tables, 18 years of weather
 - Chris goes through town street by street: driveways, which way houses face, polish
 - Community mailboxes, the kind with many small doors and one lock
 
