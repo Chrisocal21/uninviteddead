@@ -17,6 +17,7 @@ export type Block = {
   /** Which way its front looks. */ to?: 'x+' | 'x-' | 'd+' | 'd-';
   /** What sort of place it is to search, if it is one. */ spot?: Spot;
   thing?: ThingName; /** Against its own size. */ size?: number; /** How it is made, if not the usual way. */ fit?: Fit; /** What was on its shelves. */ stock?: Stock;
+  /** One section of a long row: how many of them the row has. */ parts?: number;
   /** Taken apart: it is not there any more. It keeps its place in the list, so the others keep their luck. */ gone?: boolean;
 };
 export type Hole = { from: number; to: number; y0: number; y1: number; /** Draws the bars between its panes, for a window you can go through (`fronts.ts` knows how they look): whole, or snapped by `rnd`. */ bars?(k: Kit, rnd: (() => number) | null): void };

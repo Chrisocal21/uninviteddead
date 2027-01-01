@@ -38,6 +38,8 @@ export function onTop(b: Block, u: number, v: number): { x: number; d: number } 
   const to = b.to ?? (b.d1 - b.d0 > b.x1 - b.x0 ? 'x+' : 'd-'), at = (a: number, c: number, k: number) => a + (c - a) * k;
   return to === 'd-' ? { x: at(b.x0, b.x1, u), d: at(b.d1, b.d0, v) } : to === 'd+' ? { x: at(b.x1, b.x0, u), d: at(b.d0, b.d1, v) } : to === 'x+' ? { x: at(b.x0, b.x1, v), d: at(b.d0, b.d1, u) } : { x: at(b.x1, b.x0, v), d: at(b.d1, b.d0, u) };
 }
+/** Rows of goods that are looked through a section at a time, and about how long one is (m): what you can reach from where you stand. Searching one end of the pet food used to empty the whole aisle. */
+const CUT: readonly Fit[] = ['gondola', 'rack', 'racks', 'cooler', 'tiers', 'backbar'], SECTION = 2.5;
 export class Lay {
   readonly things: Block[] = []; readonly decor: Decor[] = []; readonly zones: Zone[] = []; readonly rows: Row[] = [];
   constructor(readonly W: number, readonly D: number) {}
@@ -49,7 +51,13 @@ export class Lay {
   across(at: number, holes: Hole[], from = T, to = this.R) { this.rows.push({ along: 'x', at, from, to, holes }); return at + I; }
   into(at: number, from: number, to: number, holes: Hole[] = []) { this.rows.push({ along: 'd', at, from, to, holes }); return at + I; }
   put(what: Block['what'], x0: number, x1: number, d0: number, d1: number, y1: number, to?: To, o: Partial<Block> = {}): Block { const b: Block = { what, x0, x1, d0, d1, y0: 0, y1, to, ...o }; this.things.push(b); return b; }
-  fit(fit: Fit, x0: number, x1: number, d0: number, d1: number, y1: number, to?: To, o: Partial<Block> = {}) { return this.put(fit === 'gondola' || fit === 'rack' ? 'shelf' : 'fitting', x0, x1, d0, d1, y1, to, { fit, ...o }); }
+  /** A long row stands in sections, end to end, each a place of its own. Gives back the first. */
+  fit(fit: Fit, x0: number, x1: number, d0: number, d1: number, y1: number, to?: To, o: Partial<Block> = {}): Block {
+    const what = fit === 'gondola' || fit === 'rack' ? 'shelf' : 'fitting', deep = to ? to[0] === 'x' : d1 - d0 > x1 - x0, a = deep ? d0 : x0, long = deep ? d1 - d0 : x1 - x0, n = CUT.includes(fit) ? Math.max(1, Math.round(long / SECTION)) : 1;
+    if (n === 1) return this.put(what, x0, x1, d0, d1, y1, to, { fit, ...o });
+    const cut = (i: number) => (i === n ? (deep ? d1 : x1) : a + (long * i) / n); // the ends are the very same number, so there is no gap
+    return Array.from({ length: n }, (_, i) => (deep ? this.put(what, x0, x1, cut(i), cut(i + 1), y1, to, { fit, parts: n, ...o }) : this.put(what, cut(i), cut(i + 1), d0, d1, y1, to, { fit, parts: n, ...o })))[0];
+  }
   /** Something from the pack, its middle at (x, d). `size`: against its own. */
   stand(thing: ThingName, x: number, d: number, to: To = 'd-', o: Partial<Block> = {}) { const [w, h, p] = sizeOf(thing).map((v) => v * (o.size ?? 1)), a = (to[0] === 'x' ? p : w) / 2, c = (to[0] === 'x' ? w : p) / 2; return this.put('thing', x - a, x + a, d - c, d + c, (o.y0 ?? 0) + h, to, { thing, ...o }); }
   /** The same, with its back to a wall: `at` is the wall's face, `along` where on it. */

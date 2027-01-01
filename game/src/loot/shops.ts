@@ -5,7 +5,7 @@ import type { PlanName } from '../world/plans';
 import type { ItemId } from './loot';
 
 /** `of`: how likely each is against the others. `luck`: how often there is anything. `own`: how much of it is what the place sold, the rest is what such a shelf has anywhere. */
-export type Goods = { of: Partial<Record<ItemId, number>>; luck: number; own: number; /** `one`: a single one that rolled to the back. `many`: more of it than a shop has lying together elsewhere. */ few?: 'one' | 'many' };
+export type Goods = { of: Partial<Record<ItemId, number>>; luck: number; own: number; /** `one`: a single one that rolled to the back. `many`: more of it than a shop has lying together elsewhere. */ few?: 'one' | 'many'; /** One section of a row of so many: what lies together is shared out between them. */ parts?: number };
 type Of = Goods['of'];
 /** How much is left on the shelves, by what stood on them: people grabbed water, cans, medicine and ammo first, and nobody thought of the seeds, the paint or the fishing line (Chris, Dec 31, 2026). It is drawn like this (`world/goods.ts`) and it is what you find, so what you see is what you get. */
 export const LEFT: Record<Stock, number> = { food: 0.3, tins: 0.24, drinks: 0.24, house: 0.46, pets: 0.5, drug: 0.24, hardware: 0.55, paint: 0.64, auto: 0.52, seed: 0.7, shoes: 0.62, books: 0.74, video: 0.5, ammo: 0.1, spirits: 0.42, mags: 0.5, bread: 0.16, boxes: 0.6, odds: 0.42, pots: 0, tackle: 0.68 };
@@ -44,8 +44,11 @@ const OPEN: readonly Fit[] = ['gondola', 'rack', 'racks', 'spinner', 'cooler', '
 const RAILS: Of = { shirt: 3, jeans: 3, jacket: 2.5, cap: 1, cloth: 2 };
 /** Is there something to look through on it, for all that its plan does not say so? */
 export const browsed = (b: Pick<Block, 'fit' | 'stock' | 'spot'>): boolean => !b.spot && !!b.fit && (b.fit === 'clothes' || (OPEN.includes(b.fit) && !!b.stock && b.stock in STOCKED));
+/** One section of a long row has something this much less often than a whole short one: a can or a pair of boots cannot be shared out, and a shop is not to have twice as much for having more places to look. */
+const SHARED = 0.55;
 /** What turns up in this one, in a building like this. Undefined: what such a thing has anywhere, as in a home. */
-export function goodsIn(plan: PlanName, b: Pick<Block, 'fit' | 'stock' | 'spot'>): Goods | undefined {
+export function goodsIn(plan: PlanName, b: Pick<Block, 'fit' | 'stock' | 'spot' | 'parts'>): Goods | undefined { const g = soldIn(plan, b); return g && b.parts ? { ...g, parts: b.parts, luck: g.few === 'many' ? g.luck : g.luck * SHARED } : g; }
+function soldIn(plan: PlanName, b: Pick<Block, 'fit' | 'stock' | 'spot'>): Goods | undefined {
   const on = b.fit === 'clothes' ? RAILS : b.stock && STOCKED[b.stock], shop = SOLD[plan];
   if (on && b.spot !== 'till') { const s = b.fit === 'clothes' ? undefined : b.stock; return { of: on, luck: s ? luckOf(s) : RACK, own: 1, ...(s && GRABBED.includes(s) ? { few: 'one' as const } : s && FORGOTTEN.includes(s) ? { few: 'many' as const } : {}) }; }
   return b.spot === 'fridge' || b.spot === 'medicine' ? undefined : shop; // a fridge is a fridge
@@ -53,7 +56,10 @@ export function goodsIn(plan: PlanName, b: Pick<Block, 'fit' | 'stock' | 'spot'>
 /** How many lie together in a shop: whole handfuls, where one of the dead had a single one. */
 export const PILE: Partial<Record<ItemId, readonly [number, number]>> = { cornSeed: [2, 4], carrotSeed: [2, 4], potatoSeed: [2, 4], tomatoSeed: [2, 3], onionSeed: [2, 4], lettuceSeed: [2, 4], strawberrySeed: [1, 3], nails: [14, 30], plank: [2, 5], rounds: [8, 16], shells: [4, 8], riflerounds: [4, 8], bandage: [1, 3], pills: [1, 2], cloth: [2, 4], parts: [2, 4], scrap: [2, 4], beer: [2, 4], beans: [1, 2], water: [1, 2], candy: [1, 3], fishline: [1, 2] };
 /** How many of it lie here: from and to. What was grabbed first is a single one, and a few rounds out of a box that burst; what everybody forgot is half as much again. */
-export function pileOf(id: ItemId, few?: Goods['few']): readonly [number, number] {
+export function pileOf(id: ItemId, few?: Goods['few'], parts = 1): readonly [number, number] {
+  const all = whole(id, few); return parts > 1 ? [Math.max(1, Math.round(all[0] / parts)), Math.max(1, Math.round(all[1] / parts))] : all;
+}
+function whole(id: ItemId, few?: Goods['few']): readonly [number, number] {
   const [a, b] = PILE[id] ?? [1, 1]; return few === 'one' ? (id === 'rounds' ? [2, 5] : id === 'shells' || id === 'riflerounds' ? [1, 3] : [1, 1]) : few === 'many' ? [Math.ceil(a * 1.5), Math.ceil(b * 1.5)] : [a, b];
 }
 /** What the screen says when a place has nothing for you: a shop's shelves have empty boxes on them, and you see those. */

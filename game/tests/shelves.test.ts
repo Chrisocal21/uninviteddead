@@ -63,3 +63,18 @@ describe('the number of a playthrough', () => {
   const old = { hours: 30, home: { x: 1, z: 2 } };
   it('stays with the save, and an old save does without', () => { expect(restore({ ...old, stocked: 4000000001 })!.stocked).toBe(4000000001); expect(restore(old)!.stocked).toBeUndefined(); expect(restore({ ...old, stocked: 'x' })!.stocked).toBeUndefined(); });
 });
+
+describe('a long row of shelves', () => {
+  const long = (b: { x0: number; x1: number; d0: number; d1: number }) => Math.max(b.x1 - b.x0, b.d1 - b.d0), rows = ['gondola', 'rack', 'racks', 'cooler', 'tiers', 'backbar'];
+  it('is looked through a section at a time, so one search never empties an aisle', () => {
+    for (const { all } of shops) for (const b of all) if (b.fit && rows.includes(b.fit)) expect(long(b)).toBeLessThan(3.8);
+  });
+  it('stands without a gap, every section with a name of its own', () => {
+    const shop = shops.find((q) => q.s.plan === 'grocery')!, pets = shop.all.filter((b) => b.stock === 'pets').sort((a, b) => a.d0 - b.d0); expect(pets.length).toBeGreaterThan(2);
+    for (let i = 1; i < pets.length; i++) expect(pets[i].d0).toBe(pets[i - 1].d1); expect(new Set(pets.map((b) => `${b.x0},${b.d0}`)).size).toBe(pets.length);
+  });
+  it('shares out what the whole row had', () => {
+    const row = { fit: 'rack', stock: 'hardware', spot: 'shelf' } as const, sum = (n?: number) => { let all = 0; const p = new Pockets(mulberry32(3)); for (let i = 0; i < 6000; i++) for (const s of p.in('shelf', 0, 0, goodsIn('hardware', { ...row, parts: n }))) if (s.id === 'nails') all += s.n; return all * (n ?? 1); };
+    expect(sum(4) / sum()).toBeGreaterThan(0.4); expect(sum(4) / sum()).toBeLessThan(1.3);
+  });
+});

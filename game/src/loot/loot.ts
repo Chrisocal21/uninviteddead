@@ -130,7 +130,7 @@ export class Pockets {
     return all;
   }
   /** What is left in a cupboard, a fridge and so on. `empty`: 0 to 1, how badly you need to eat. Kitchens and shelves are kinder then, so a bad run is not the end. */
-  in(spot: Spot, short = 0, empty = 0, /** What the place sold (`shops.ts`). */ goods?: Goods): Stack[] { const kept = KEPT[spot]; if (kept) return kept.map((s) => ({ ...s })); if (goods && this.rnd() < goods.own) { const had = [...(this.rnd() < Math.min(0.95, goods.luck * this.plenty) ? this.sold(goods, short, empty) : []), ...this.rare(spot)]; return had.length ? had : this.leftovers(IN_SHOPS); } const { luck, only } = SPOTS[spot] as { luck: number; only: Partial<Record<Kind, number>> }; const got = [...this.find(luck * (only.food ? 1 + 0.6 * empty : 1), Pockets.feeding(only, empty), short), ...this.rare(spot), ...this.left(spot)]; return got.length ? got : this.leftovers(LEFTOVERS[spot]); }
+  in(spot: Spot, short = 0, empty = 0, /** What the place sold (`shops.ts`). */ goods?: Goods): Stack[] { const kept = KEPT[spot]; if (kept) return kept.map((s) => ({ ...s })); if (goods && this.rnd() < goods.own) { const had = [...(this.rnd() < Math.min(0.95, goods.luck * this.plenty) ? this.sold(goods, short, empty) : []), ...(goods.parts && this.rnd() * goods.parts >= 1 ? [] : this.rare(spot))]; return had.length ? had : this.leftovers(IN_SHOPS); } const { luck, only } = SPOTS[spot] as { luck: number; only: Partial<Record<Kind, number>> }; const got = [...this.find(luck * (only.food ? 1 + 0.6 * empty : 1), Pockets.feeding(only, empty), short), ...this.rare(spot), ...this.left(spot)]; return got.length ? got : this.leftovers(LEFTOVERS[spot]); }
   private leftovers(of: Partial<Record<ItemId, number>>): Stack[] { if (this.rnd() >= LITTER) return []; const id = draw(Object.entries(of) as [ItemId, number][], this.rnd); return [{ id, n: id === 'nails' ? 2 + Math.floor(this.rnd() * 3) : 1 }]; }
   private static feeding(only: Partial<Record<Kind, number>>, empty: number) { return (k: Kind) => (only[k] ?? 0) * (k === 'food' ? 1 + 2 * empty : 1); }
   private left(at: Spot): Stack[] { const often = GUNS_IN[at]; return often && this.rnd() < often * this.plenty ? [{ id: 'pump', n: 1 }, { id: 'shells', n: 2 + Math.floor(this.rnd() * 3) }] : []; }
@@ -139,7 +139,7 @@ export class Pockets {
   /** One or two of the things the place sold, a handful of each. */
   private sold(goods: Goods, short: number, empty: number): Stack[] {
     const from = (Object.entries(goods.of) as [ItemId, number][]).map(([i, w]): [ItemId, number] => [i, w * (ITEMS[i].kind === 'ammo' ? 1 + 2 * short : eaten(i) ? 1 + 2 * empty : 1) * (this.recent.includes(i) ? 0.35 : 1)]), out: Stack[] = [];
-    do { const id = draw(from, this.rnd); if (out.some((s) => s.id === id)) break; const [a, b] = pileOf(id, goods.few); out.push({ id, n: a + Math.floor(this.rnd() * (b - a + 1)) }); this.recent.push(id); if (this.recent.length > 8) this.recent.shift(); } while (out.length < 2 && goods.few !== 'one' && this.rnd() < MORE);
+    do { const id = draw(from, this.rnd); if (out.some((s) => s.id === id)) break; const [a, b] = pileOf(id, goods.few, goods.parts); out.push({ id, n: a + Math.floor(this.rnd() * (b - a + 1)) }); this.recent.push(id); if (this.recent.length > 8) this.recent.shift(); } while (out.length < 2 && goods.few !== 'one' && !goods.parts && this.rnd() < MORE);
     return out;
   }
   /** What nearly everybody has on them. Where there is less to find, some of them had nothing. */
