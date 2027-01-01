@@ -24,7 +24,7 @@ The map today has 249 buildings, each on the spot of a real one. More houses com
 ### Step 1: the groundwork, all 61 places in one go
 
 - [x] **One table in one file:** number, our name, spot, size, height, direction of the door, stage. It is `game/src/world/groundwork.ts`, Jan 1, 12:20 PM: 61 of 61 have a spot, 17 of them a guess. Number 10 and 59 are the same building. The real grocery (30) and the little library (32) lie outside the box, so they have the nearest spot that fits. **Tested in code, not looked at in the game yet**
-- [ ] Open, for step 3: the power house (37) has only a footpath along the river, the bank is too steep for a driveway. The painted arrows in town still lead to the ball field on Main Street, not to the evacuation zone at the school
+- [ ] Open, for step 3: the top of the dam is level now from the west bank to the rock in the east, but in the east there is no way up that rock yet. The power house (37) has only a footpath along the river, the bank is too steep for a driveway. The painted arrows in town still lead to the ball field on Main Street, not to the evacuation zone at the school
 - **Stages:** 0 not placed, 1 groundwork, 2 real shape, 3 detail, 4 aged, 5 inside
 - **A building:** level ground, the real outline, a plain solid block with the right height and roof shape, a path and a driveway to the road
 - **A field, lot, park or trail:** its real shape on the ground, in the right surface, edges marked
@@ -35,17 +35,17 @@ The map today has 249 buildings, each on the spot of a real one. More houses com
 
 **Order:** the south first, then Main Street and the town, then river, dam and hills, then the edges.
 
-- [ ] **Airfield:** the runway must look like a runway, not a road: no lane lines, square ends, numbers, grass beside it. Hangars, emergency helipad, fuel tank, parking
-- [ ] **School:** field with track and stands, gym, middle school, elementary school, district office, garden. The evacuation zone is built already, it goes on the real field
-- [ ] **Ball field on Main Street:** a version is built and switched off. It goes in its real place and gets switched on
-- [ ] **The dam** is only a gray lump today. Its real size and height, with the lake behind it at the right level
-- [ ] **The new places, 49 to 61,** further down
-- [ ] **The old railroad trail,** groundwork only: through town past the silos, with its trestles, the railcar bridge and a spot for one boxcar by the silos
-- [ ] **The ways out,** groundwork only: school field, airfield, boat landing, roadblock on the highway west, the trail, and the hill above the school
+- [x] **Airfield:** the runway must look like a runway, not a road: no lane lines, square ends, numbers, grass beside it. Hangars, emergency helipad, fuel tank, parking
+- [x] **School:** field with track and stands, gym, middle school, elementary school, district office, garden. The evacuation zone is built already, it goes on the real field
+- [x] **Ball field on Main Street:** a version is built and switched off. It goes in its real place and gets switched on
+- [x] **The dam** is only a gray lump today. Its real size and height, with the lake behind it at the right level
+- [x] **The new places, 49 to 61,** further down
+- [x] **The old railroad trail,** groundwork only: through town past the silos, with its trestles, the railcar bridge and a spot for one boxcar by the silos
+- [x] **The ways out,** groundwork only: school field, airfield, boat landing, roadblock on the highway west, the trail, and the hill above the school
 
 ### Step 2: show Chris, then stop
 
-- [ ] [The picture](pictures/2027-01-01/1220-town-map-61-places.jpg) is made, the speed is not measured yet. One picture of the whole map from above, every place numbered and colored by stage. The count, like "40 of 61 placed", and which spots are a guess. Speed before and after. **Then stop.** Chris walks it and says what is in the wrong spot
+- [ ] [The picture](pictures/2027-01-01/1220-town-map-61-places.jpg) is made. The speed is measured, seven spots in both: 72.6 frames a second with the new map, 70.6 before, so it costs nothing ([SPEED_LOG.md](SPEED_LOG.md)). Most of it: 2.9 at the school field, where the real field and its stand are new. Now Chris walks it. One picture of the whole map from above, every place numbered and colored by stage. The count, like "40 of 61 placed", and which spots are a guess. Speed before and after. **Then stop.** Chris walks it and says what is in the wrong spot
 
 ### Step 3: after his yes, area by area
 

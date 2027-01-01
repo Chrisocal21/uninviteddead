@@ -176,7 +176,7 @@ import { loadThings as loadShapes } from './world/things';
 import { createTown } from './world/town';
 import { silosGround, silosSolids, silosTops } from './world/silos';
 import { raiseSilos } from './world/silosView';
-import { shown as signs_ } from './world/groundwork';
+import { shown as signs_, visits as visits_ } from './world/groundwork';
 import { FIXTURES, fixtureSolids, stays as stillStands, walkGround } from './world/own';
 import { putFixtures } from './world/fixturesView';
 import type { Canvases } from './world/canvas';
@@ -2897,7 +2897,7 @@ async function main() {
       },
       kitchen: kitchen_,
       building: () => { unlocked_ = !unlocked_; return unlocked_ ? `The build menu opens with ${keyFor('build')} again, until you close the game` : 'The build menu is locked again'; },
-      places: () => [...KIT.slice(0, 1).map((i) => { const q = PLOTS[i], s = q.sides[q.front], p = along(s, q.door, 9), d = along(s, q.door); return { name: 'The house made of building pieces', go: () => land_(p.x, p.z, Math.atan2(p.x - d.x, p.z - d.z), 'Made of the pieces you build with') }; }), ...STOPS.map((v, i) => ({ name: v.name, go: () => { goTo(i); enter(); } })), ...insides.map((s) => { const d = s.doors[0], p = s.at((d.hole.from + d.hole.to) / 2, -1.6), q = s.at((d.hole.from + d.hole.to) / 2, 1); return { name: `The ${s.plan}${s.plan === 'house' ? ` ${insides.filter((k) => k.plan === 'house').indexOf(s) + 1}` : ''}`, go: () => land_(p.x, p.z, Math.atan2(p.x - q.x, p.z - q.z), 'At the door') }; }),
+      places: () => [...(signs_.numbers && HERE === 'concrete' ? visits_().map((v) => ({ name: v.name, go: () => land_(v.x, v.z, v.yaw, v.name) })) : []), ...KIT.slice(0, 1).map((i) => { const q = PLOTS[i], s = q.sides[q.front], p = along(s, q.door, 9), d = along(s, q.door); return { name: 'The house made of building pieces', go: () => land_(p.x, p.z, Math.atan2(p.x - d.x, p.z - d.z), 'Made of the pieces you build with') }; }), ...STOPS.map((v, i) => ({ name: v.name, go: () => { goTo(i); enter(); } })), ...insides.map((s) => { const d = s.doors[0], p = s.at((d.hole.from + d.hole.to) / 2, -1.6), q = s.at((d.hole.from + d.hole.to) / 2, 1); return { name: `The ${s.plan}${s.plan === 'house' ? ` ${insides.filter((k) => k.plan === 'house').indexOf(s) + 1}` : ''}`, go: () => land_(p.x, p.z, Math.atan2(p.x - q.x, p.z - q.z), 'At the door') }; }),
         ...trucks.map((t, i) => ({ name: `Truck ${i + 1}`, go: () => { const p = onCar(t.car, 2.1, 0); land_(p.x, p.z, Math.atan2(p.x - t.car.x, p.z - t.car.z), 'At the truck'); } })), { name: NAME, go: () => land_(friend.walker.x + 1.6, friend.walker.z, Math.PI / 2, `With ${NAME}`) }],
       truck: () => { if (!ride) { const { by: t } = nearest(), p = onCar(t.car, 1.6, 0); fly = null; closeFit(); down = 0; using.stop(); player.place(p.x, p.z, 0, 0); carry = null; getIn(t); } if (ride) { ride.wiring = null; ride.engine = ride.t.car.wired = true; } enter(); },
       speed: () => { meter.test(); enter(); },

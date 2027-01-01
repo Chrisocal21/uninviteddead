@@ -8,7 +8,7 @@ import type { Pt } from '../src/land/valley/types';
 import { AREA } from '../src/world/concrete';
 import { AREA as OTHER } from '../src/world/rockport';
 import { groundsOf, outOf, schoolAt } from '../src/world/grounds';
-import { ALSO, BLOCKS, LAYS, OVER, OVER_LONG, PLACES, RUNWAY, doorAt, footOf, groundFloor, groundSolids, laid, overAt, overHigh, placedCount, roundOf, runwayPaint, signsOf, standing, type Block } from '../src/world/groundwork';
+import { ALSO, BLOCKS, LAYS, OVER, OVER_LONG, PLACES, RUNWAY, WALK, doorAt, footOf, groundFloor, groundSolids, laid, overAt, overHigh, placedCount, roundOf, runwayPaint, signsOf, standing, visits, walkOf, type Block } from '../src/world/groundwork';
 import { longOf } from '../src/world/letters';
 
 import { along, street } from '../src/world/plots';
@@ -32,6 +32,10 @@ describe('the table of places', () => {
     for (const b of BLOCKS) if (b.main) expect(PLACES.find((p) => p.n === b.n)!.how).toBe('new');
   });
   it('a door looks the way the table says', () => { const b = BLOCKS.find((q) => q.n === 2 && q.main)!, d = doorAt(b, 5); expect(d.x).toBeLessThan(b.x - 20); expect(d.z).toBeCloseTo(b.z, 5); });
+  it('you can go to every sign: on dry ground, out of every block, and looking at it', () => {
+    const all = visits(); expect(all.length).toBe(signsOf().length); for (const v of all) { expect(v.name).toMatch(/^[0-9A-I]+\. \S/); expect(wet(v.x, v.z), v.name).toBe(false); for (const b of BLOCKS) expect(sdPolygon(v, roundOf(b)), `${v.name}, ${b.n}`).toBeGreaterThan(0.4); }
+    const s = signsOf()[0], v = all[0]; expect(Math.hypot(v.x - Math.sin(v.yaw) * 5 - s.x, v.z - Math.cos(v.yaw) * 5 - s.z)).toBeLessThan(0.01);
+  });
   it('every number can be written', () => { for (const s of signsOf()) for (const c of s.text) expect(longOf(c), c).toBeGreaterThan(0.01); });
 });
 describe('the blocks', () => {
@@ -53,6 +57,11 @@ describe('the ground', () => {
   it('the runway is long, straight and free, with a number at each end', () => {
     const paint = runwayPaint(); expect(paint.every((p) => p.long <= 3.001 && p.x - p.long / 2 > RUNWAY.x0 && p.x + p.long / 2 < RUNWAY.x1 && Math.abs(p.z - RUNWAY.at(p.x)) + p.wide / 2 < RUNWAY.half)).toBe(true); expect(paint.some((p) => p.x < -1290)).toBe(true); expect(paint.some((p) => p.x > -500)).toBe(true); expect(paint.some((p) => p.x > -1270 && p.x < -520)).toBe(false);
     for (let x = RUNWAY.x0; x < RUNWAY.x1; x += 4) for (const i of clutter.items) expect(Math.abs(i.x - x) < 4 && Math.abs(i.z - RUNWAY.at(x)) < RUNWAY.half, `${i.kind} ${i.x},${i.z}`).toBe(false);
+  });
+  it('the walk on the dam is level, covers the ridge under it, and you get on to it at the west end', () => {
+    const f = groundFloor(at), l = WALK.mid; for (const out of [0.3, 1]) expect(Math.abs(at(l[0].x - out, l[0].z + out * 0.4) - WALK.high)).toBeLessThan(0.55);
+    for (let i = 1; i < l.length; i++) for (let t = 0.02; t < 1; t += 0.06) for (const v of [-2, 0, 2]) { const a = l[i - 1], b = l[i], d = Math.hypot(b.x - a.x, b.z - a.z), x = a.x + (b.x - a.x) * t - ((b.z - a.z) / d) * v, z = a.z + (b.z - a.z) * t + ((b.x - a.x) / d) * v; if (v || i > 1 || t > 0.1) expect(f(x, z, WALK.high), `${x},${z}`).toBe(WALK.high); if (i < l.length - 1) expect(at(x, z), `${x},${z}`).toBeLessThan(WALK.high + 0.15); }
+    expect(f(372, -864, 60)).toBe(-Infinity); for (const o of plots) for (const p of walkOf().flat()) expect(sdPolygon(p, o.p)).toBeGreaterThan(1);
   });
   it('the bridge meets both banks, hangs over the river, and you can walk over it', () => {
     const y = overHigh(at), f = groundFloor(at); for (const [u, out] of [[0, -1.5], [OVER_LONG, OVER_LONG + 1.5]]) { const p = overAt(out); expect(Math.abs(at(p.x, p.z) - y(u))).toBeLessThan(0.6); } let feet = y(0), over_ = 0;

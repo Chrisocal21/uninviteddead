@@ -8,8 +8,8 @@
 
 ## First of all (Chris, Jan 1, a little after 11)
 
-- [ ] **1. Bug: New Game deletes the old game.** Chris pressed New Game and said yes to the question. Nothing happened for a while, so he clicked again and again. Then a loading bar came, his old game was gone, and he was back on the title screen. He had to press New Game a second time to pick his character. It should react at the first click, and one New Game must lead straight into a new game
-- [ ] **2. Save slots, so this can't happen again**
+- [x] **1. Bug: New Game deletes the old game.** Chris pressed New Game and said yes to the question. Nothing happened for a while, so he clicked again and again. Then a loading bar came, his old game was gone, and he was back on the title screen. He had to press New Game a second time to pick his character. It should react at the first click, and one New Game must lead straight into a new game
+- [x] **2. Save slots, so this can't happen again**
   - Title screen: Continue (the last one played), New Game, Load Game, Settings
   - New Game opens a page with the save slots. Pick an empty one, pick your character, and you're in. Five slots to start
   - Load Game shows the same page. Each slot has a picture, the character, the day, the place, and when it was last played
@@ -20,8 +20,8 @@
 
 Then, in any order:
 
-- [ ] **3. Loading screen:** a real percentage that follows what's really loading, with a short line saying what it's doing. It never sits still without a reason and never runs backward
-- [ ] **4. Our own names for every real place.** The towns keep their shape and their look, but nothing a player sees carries a real name
+- [x] **3. Loading screen:** a real percentage that follows what's really loading, with a short line saying what it's doing. It never sits still without a reason and never runs backward
+- [x] **4. Our own names for every real place.** The towns keep their shape and their look, but nothing a player sees carries a real name
 
 | Real | Ours |
 |---|---|
@@ -51,28 +51,26 @@ Then, in any order:
   - **Left as it is:** Main Street and the road number SR 20. The shops, the church and the sign boards already had names of our own
   - Plans in the docs may keep the real names where they're needed to look something up, but the README and anything written for players uses ours
 
-## Waiting for one GO from Chris
+## Looked at in the game (Jan 1, 1:30 PM, after his GO)
 
-Everything that needs the game open, collected, so he is asked once ([RULES.md](RULES.md), "Who has the computer"):
-
-- **Written and tested in code, not looked at yet:** numbers 1, 2, 3 and 4 above, and every quick fix below. They are ticked once they have been seen in the game
-- The title screen: New Game into an empty slot and straight in, Load Game, deleting a slot, Save and Quit, the picture of a slot
-- The loading screen: the number and the bar move together, the line under them says what it is doing, and it never stands still
-- Our own names: the map, the corner of the screen, the paint on the silos, the road between the towns, the roadmap page
-- One look at the quick fixes: the stencils on the street, the map, the clock with the skull, the small text, the wind, picking up a branch and a deer
+- **Seen and right:** New Game goes straight into an empty slot and the old save stays exactly as it was, Save and Quit, the picture of a slot, Load Game, deleting a slot with one question, Continue with an old save, the loading bar and its number, our names on the map, the stencils, the clock with the skull, one pickup by hand, soda, energy drink and coffee
+- **Found on the way and fixed:** the game froze while loading, because the new coffee had nothing floating in it. It was never live. A test makes every thing once now
+- **Written and tested in code, not seen yet:** the slow clouds and the phone switch in the Mods
+- **Only Chris can judge these:** the growl, the wind, lifting a deer. They are in [CHRIS_TESTS.md](CHRIS_TESTS.md)
+- **Not live yet:** it waits for his yes
 
 ## Quick fixes
 
-- [ ] **Map:** it opens with you in the middle and an arrow for where you face. Drag it, one key goes back. It keeps the zoom
-- [ ] **"Dark in" and "Dawn in" go.** Only the horde countdown stays, on top, with a small skull
+- [x] **Map:** it opens with you in the middle and an arrow for where you face. Drag it, one key goes back. It keeps the zoom
+- [x] **"Dark in" and "Dawn in" go.** Only the horde countdown stays, on top, with a small skull
 - [ ] **Clouds** much slower
 - [ ] **Plants** calm most of the time, a slight sway, then now and then a gust that bends them all together and settles
 - [ ] **The whoosh** that sounds like a swinging jump rope: find what it is. If it is a growl, make it a growl. If it means "you have been seen", remove it
 - [ ] **Every pickup uses one motion:** hand out, close the fist, pull back. Branches still use the old one. A deer is different: crouch, grab, lift it on the shoulder
-- [ ] **Info text** like on a stump: smaller, still in the middle. "Open trunk" and the like stay. Don't say that trees grow back. No progress text while chopping
-- [ ] **Ground paint:** big stenciled EVAC ZONE, the arrow, SCHOOL FIELD smaller below, 18 years worn, the same everywhere
+- [x] **Info text** like on a stump: smaller, still in the middle. "Open trunk" and the like stay. Don't say that trees grow back. No progress text while chopping
+- [x] **Ground paint:** big stenciled EVAC ZONE, the arrow, SCHOOL FIELD smaller below, 18 years worn, the same everywhere
 - [ ] **Mods:** a switch so the phone never loses power
-- [ ] **Energy:** warm soda 25, a second one soon after half. Candy bar 15. Energy drink 50, then you tire faster for a while. Coffee: you tire slower for a while. Standing refills in about 4 minutes, sitting faster
+- [x] **Energy:** warm soda 25, a second one soon after half. Candy bar 15. Energy drink 50, then you tire faster for a while. Coffee: you tire slower for a while. Standing refills in about 4 minutes, sitting faster
 
 ## Lane 1: the town
 

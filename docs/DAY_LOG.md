@@ -61,6 +61,7 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 ## What happened, newest first
 
 **Jan 1, 2027**
+- **1:45 PM** The new map was looked at in the game, 34 spots, and it costs no speed: 72.6 frames a second against 70.6 before. Save slots, loading screen, names and quick fixes work. Found and fixed: the game froze while loading. The dam has a level walk on top
 - **12:25 PM** All 61 places of the town have a spot: plain gray blocks, lots, the runway with numbers, the real school field, the ball field, and the trail's bridge over the river. All 2,098 tests pass. Not looked at in the game yet
 - **11:01 AM** Chris played the live game for two hours. All of it is written down in [TWO_LANES.md](TWO_LANES.md) and replaces what was open before. Nine of his Meshy models are ready: six bags, the rain barrel, the water jug and the cooler with a lid that opens ([picture](pictures/2027-01-01-nine-models.jpg))
 - **10:51 AM** **Live: the high school over the road, from outside,** and the bigger map draws a fifth to a quarter less. Its rooms, the gym and the field come later

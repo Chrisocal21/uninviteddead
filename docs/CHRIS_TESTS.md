@@ -4,6 +4,12 @@
 
 Things only Chris can judge. Nobody waits for them: work goes on. Newest on top. When he has answered, write his words behind it and tick it off.
 
+## The quick fixes (on the test version)
+
+- [ ] **The growl:** wait until one of the dead sees you. It was the whoosh that sounded like a jump rope. Is it a growl now?
+- [ ] **The wind:** stand in a field for a minute. Calm most of the time, then now and then a gust through everything?
+- [ ] **A deer:** shoot one and pick it up. Down to it, grab, up on the shoulder?
+
 ## The new sound (not live, it waits for these)
 
 - [ ] **Birds and crickets:** turn round slowly outside. Do they stay where they are, or do they turn with you?
@@ -18,4 +24,3 @@ Things only Chris can judge. Nobody waits for them: work goes on. Newest on top.
 ## Questions
 
 - [ ] **The power line in the fire hall:** none of the wires goes near it. If he still sees it, where?
-- [ ] **The military pack:** where in the game is it found?

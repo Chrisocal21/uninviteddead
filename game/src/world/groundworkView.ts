@@ -1,8 +1,9 @@
 /** Draws the groundwork (`groundwork.ts`): plain gray blocks, stakes round the lots, the railcar bridge, and the numbers of the test version. No detail on purpose: this shows where things go. */
 import { look } from '../build/skins';
+import type { Pt } from '../land/valley/types';
 import type { V } from './kit';
 import type { Crew } from './facade';
-import { BLOCK_DOOR, CREST, OVER, OVER_LONG, downstream, footOf, legsOf, overAt, overHigh, shown, signsOf, type Block, type Lay } from './groundwork';
+import { BLOCK_DOOR, OVER, OVER_LONG, WALK, footOf, legsOf, overAt, overHigh, shown, signsOf, walkOf, type Block, type Lay } from './groundwork';
 import { letters, longOf } from './letters';
 
 type Land = (x: number, z: number) => number;
@@ -37,12 +38,16 @@ function bridge(pairAt: (x: number, z: number) => Crew, at: Land) {
   for (let u = wood; u < OVER_LONG - 0.1; u += car) piece(u + 0.05, Math.min(OVER_LONG, u + car), true);
   for (const g of legsOf()) { const p = overAt(g.u), k = pairAt(p.x, p.z).shell, low = Math.min(at(p.x, p.z), at(overAt(g.u, half).x, overAt(g.u, half).z), at(overAt(g.u, -half).x, overAt(g.u, -half).z)) - 1, top = y(g.u) - thick; k.at(p.x, 0, p.z, yaw); if (!g.wood) k.box(0, low, 0, 1.2, top - low, half * 2, POURED); else { for (const v of [-1, 0, 1]) k.post(0, low, v * (half - 0.3), 0.3, top - low - 0.3, POLE); k.box(0, top - 0.3, 0, 0.3, 0.3, half * 2, POLE); } }
 }
-/** The low wall along both sides of the walk on top of the dam. */
-function crest(pairAt: (x: number, z: number) => Crew, at: Land) { for (const line of [CREST, downstream(3.6)]) for (let i = 1; i < line.length; i++) { const a = line[i - 1], b = line[i], k = pairAt(a.x, a.z).shell, y = (p: { x: number; z: number }) => at(p.x, p.z); k.at(0, 0, 0).beam([a.x, y(a) + 0.3, a.z], [b.x, y(b) + 0.3, b.z], 0.3, 1.5, POURED); } }
+/** The walk on top of the dam, level from rock to rock, with a low wall on both sides. */
+function crest(pairAt: (x: number, z: number) => Crew) {
+  const { high, deep, half, wall, rail } = WALK, all = walkOf();
+  const body = (p: readonly Pt[], top: number) => { const k = pairAt(p[0].x, p[0].z).shell, low = (q: Pt): V => [q.x, high - deep, q.z], up = (q: Pt): V => [q.x, top, q.z], [b0, b1, a1, a0] = p; k.at(0, 0, 0).face([b0, b1, a1, a0].map(up), POURED).face([low(b0), low(b1), up(b1), up(b0)], POURED).face([low(a1), low(a0), up(a0), up(a1)], POURED).face([low(a0), low(b0), up(b0), up(a0)], POURED).face([low(b1), low(a1), up(a1), up(b1)], POURED); };
+  for (const p of all) body(p, high); for (const p of [...walkOf(-half, wall - half), ...walkOf(half - wall)]) body(p, high + rail);
+}
 
 export function raiseGroundwork(blocks: readonly Block[], lays: readonly Lay[], pairAt: (x: number, z: number) => Crew, at: Land) {
   for (const b of blocks) block(pairAt(b.x, b.z).shell, b, at);
   for (const l of lays) if (l.marked) stakes(pairAt, l, at);
-  bridge(pairAt, at); crest(pairAt, at);
+  bridge(pairAt, at); crest(pairAt);
   if (shown.numbers) for (const s of signsOf()) sign(pairAt(s.x, s.z).shell, s.text, s.x, s.z, s.yaw, at);
 }

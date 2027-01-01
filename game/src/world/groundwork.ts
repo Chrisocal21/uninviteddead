@@ -60,7 +60,7 @@ export const PLACES: readonly Row[] = [
   row(33, 'Old Bridge', 'stands', 140, -47, 60, 7, 12, null, 4, { post: [110, -36] }),
   row(34, 'Cement Works Ruins', 'stands', 440, 292, 7, 177, 14.5, 70, 4),
   row(35, 'Cableway', 'new', 616, -1061, 3, 3, 12, null, 1, { roof: 'flat', ...GUESS }),
-  row(36, 'The Dam', 'ground', 379, -855, 99, 34, 74, null, 2, { post: [336, -868] }),
+  row(36, 'The Dam', 'ground', 379, -855, 99, 34, 74, null, 2, { post: [327, -854.5] }),
   row(37, 'Power House', 'new', 363, -444, 26, 15, 12, 180, 1, { roof: 'shed' }),
   row(38, 'Fish Trap', 'new', 282, 150, 16, 9, 4, 90, 1, { roof: 'flat', ...GUESS }),
   row(39, 'Weather Station', 'new', 273, 79, 1.4, 1.4, 1.8, 90, 1, { roof: 'flat' }),
@@ -127,8 +127,13 @@ const way = (n: number, as: Lay['as'], half: number, ...p: [number, number][]): 
 export const RUNWAY = { x0: -1327, x1: -463, half: 9, /** Its middle line is not quite straight west to east. */ at: (x: number) => 1167.5 - ((x + 1318) / 846) * 3.5, /** Numbers and bars begin this far in from each end (m). */ bars: 8, figures: 26 } as const;
 /** The top of the dam, from one side of the gorge to the other. */
 export const CREST: readonly Pt[] = line([333, -858], [345, -864], [360, -867], [372, -866.5], [387, -862.5], [402, -855], [413, -846], [425, -834]);
-/** The same line, `by` metres further down the river. */
-export const downstream = (by: number): Pt[] => CREST.map((p, i) => { const a = CREST[Math.max(0, i - 1)], b = CREST[Math.min(CREST.length - 1, i + 1)], d = Math.hypot(b.x - a.x, b.z - a.z); return { x: p.x - ((b.z - a.z) / d) * by, z: p.z + ((b.x - a.x) / d) * by }; });
+/** A line, `by` metres to its right: for the crest that is down the river. */
+const beside = (l: readonly Pt[], by: number): Pt[] => l.map((p, i) => { const a = l[Math.max(0, i - 1)], b = l[Math.min(l.length - 1, i + 1)], d = Math.hypot(b.x - a.x, b.z - a.z); return { x: p.x - ((b.z - a.z) / d) * by, z: p.z + ((b.x - a.x) / d) * by }; });
+export const downstream = (by: number): Pt[] => beside(CREST, by);
+/** The walk on top of it. The land there is a crooked ridge, up to three metres too low, so this lies level over it: its middle, how high, half its width, its walls, and how deep it goes into the ridge. In the west it begins level with the ground, in the east it runs into the rock. */
+export const WALK = { mid: [{ x: 329.5, z: -856.2 }, ...downstream(2.1).slice(1, -1)] as readonly Pt[], high: 80.2, half: 2.5, wall: 0.3, rail: 1, deep: 10 } as const;
+/** It in pieces, each from corner to corner: between these two lines along it. */
+export const walkOf = (from: number = -WALK.half, to: number = WALK.half): Pt[][] => { const a = beside(WALK.mid, from), b = beside(WALK.mid, to); return a.slice(1).map((p, i) => [b[i], b[i + 1], p, a[i]]); };
 export const LAYS: readonly Lay[] = [
   // the school
   ...way(2, 'slab', 1.2, [-907, 917.75], [-939, 917.75]), lot(4, 'tar', box(-904, -816, 976, 998)), ...way(4, 'tar', 3, [-866, 998], [-866, 1003]), ...way(4, 'slab', 1.2, [-860, 968.5], [-860, 976]),
@@ -144,7 +149,7 @@ export const LAYS: readonly Lay[] = [
   lot(31, 'slab', box(9.5, 14.5, 134.5, 139.5), false), lot(50, 'tar', line([-478, 350], [-450, 326], [-436.5, 318], [-433, 335], [-462, 355])), ...way(50, 'tar', 2.8, [-436, 325], [-430, 296], [-418, 280], [-404, 276]),
   ...way(49, 'slab', 1, [-250, 191], [-250, 202]), lot(57, 'gravel', box(86, 98.5, 191, 209)),
   // the river, the dam and the hills
-  lot(36, 'slab', [...CREST, ...downstream(34).reverse()], false), lot(37, 'gravel', box(354, 371, -436, -430), false), ...way(37, 'dirt', 1.2, [357, -431], [345, -400], [335, -370], [322, -340]),
+  lot(36, 'slab', [...downstream(-1.5), ...downstream(34).reverse()], false), lot(37, 'gravel', box(354, 371, -436, -430), false), ...way(37, 'dirt', 1.2, [357, -431], [345, -400], [335, -370], [322, -340]),
   ...way(38, 'dirt', 1, [286.5, 150], [296, 122], [309, 89]), lot(39, 'gravel', box(269, 278.5, 75, 84.5)), ...way(39, 'dirt', 0.9, [277, 78], [284, 73.5]),
   lot(40, 'slab', box(575, 585, 660, 692)), lot(40, 'gravel', box(566, 590, 632, 653)), ...way(40, 'gravel', 2, [566, 620], [574, 634]), lot(41, 'gravel', box(483.5, 497.5, -800, -780)),
   lot(42, 'gravel', line([275, -240], [318, -240], [318, -170], [262, -170], [262, -215], [275, -215])), ...way(42, 'gravel', 2, [262, -191], [240, -193], [224, -195]),
@@ -178,10 +183,11 @@ export function groundSolids(blocks: readonly Block[], at: Land): { solids: Soli
   const y = overHigh(at), strip = (u0: number, u1: number, v0: number, v1: number) => [overAt(u0, v0), overAt(u1, v0), overAt(u1, v1), overAt(u0, v1)];
   const deck: Solid[] = []; for (let u = 0; u < OVER_LONG - 0.1; u += 10) { const e = Math.min(u + 10, OVER_LONG), h = Math.min(y(u), y(e)); deck.push({ points: strip(u, e, -OVER.half, OVER.half), y0: h - OVER.thick, y1: h - 0.05 }); }
   const legs = legsOf().map(({ u, wood }): Solid => { const t = wood ? 0.2 : 0.6, points = strip(u - t, u + t, -OVER.half, OVER.half); return { points, y0: Math.min(...points.map((p) => at(p.x, p.z))) - 1, y1: y(u) - OVER.thick, wood }; });
-  return { solids: [...blocks.map((b): Solid => { const f = footOf(b, at); return { points: roundOf(b), y0: f.low, y1: f.y + b.high }; }), ...legs], hard: deck };
+  const walk = walkOf().map((points): Solid => ({ points, y0: WALK.high - WALK.deep, y1: WALK.high - 0.05 })), rails = [walkOf(-WALK.half, WALK.wall - WALK.half), walkOf(WALK.half - WALK.wall)].flat().map((points): Solid => ({ points, y0: WALK.high - WALK.deep, y1: WALK.high + WALK.rail }));
+  return { solids: [...blocks.map((b): Solid => { const f = footOf(b, at); return { points: roundOf(b), y0: f.low, y1: f.y + b.high }; }), ...legs, ...rails], hard: [...deck, ...walk] };
 }
-/** The deck of the bridge is a floor, for feet that are not far under it. */
-export function groundFloor(at: Land) { const y = overHigh(at), ux = (OVER.b.x - OVER.a.x) / OVER_LONG, uz = (OVER.b.z - OVER.a.z) / OVER_LONG; return (x: number, z: number, feet: number) => { const dx = x - OVER.a.x, dz = z - OVER.a.z, u = dx * ux + dz * uz; if (u < 0 || u > OVER_LONG || Math.abs(dz * ux - dx * uz) > OVER.half) return -Infinity; const h = y(u); return feet > h - 0.6 ? h : -Infinity; }; }
+/** The deck of the bridge and the walk on the dam are floors, for feet that are not far under them. */
+export function groundFloor(at: Land) { const y = overHigh(at), walk = walkOf(), ux = (OVER.b.x - OVER.a.x) / OVER_LONG, uz = (OVER.b.z - OVER.a.z) / OVER_LONG; return (x: number, z: number, feet: number) => { if (feet > WALK.high - 0.6 && walk.some((p) => sdPolygon({ x, z }, p) <= 0)) return WALK.high; const dx = x - OVER.a.x, dz = z - OVER.a.z, u = dx * ux + dz * uz; if (u < 0 || u > OVER_LONG || Math.abs(dz * ux - dx * uz) > OVER.half) return -Infinity; const h = y(u); return feet > h - 0.6 ? h : -Infinity; }; }
 const around = (p: readonly Pt[]) => ({ x0: Math.min(...p.map((q) => q.x)), x1: Math.max(...p.map((q) => q.x)), z0: Math.min(...p.map((q) => q.z)), z1: Math.max(...p.map((q) => q.z)) });
 /** For the land: what grows there is gone, and gravel lies where there is gravel. */
 export const groundBare = (blocks: readonly Block[], lays: readonly Lay[]): Bare[] => [
@@ -210,5 +216,7 @@ export const signsOf = (): { text: string; x: number; z: number; yaw: number }[]
   ...PLACES.filter((p) => !p.quiet && p.same === undefined).map((p) => { const yaw = p.door === null ? Math.PI : yawOfDoor(p.door); if (p.post) return { text: String(p.n), x: p.post[0], z: p.post[1], yaw }; const q = turned(p.x, p.z, yaw, Math.min(2, p.long / 2) + 0.4, p.wide / 2 + 0.9); return { text: String(p.n), x: q.x, z: q.z, yaw }; }),
   ...ALSO.map((a) => ({ text: a.letter, x: a.x, z: a.z, yaw: Math.PI })),
 ];
+/** For "Go to" in the test version: six steps in front of each sign, with your eyes on it. */
+export const visits = (): { name: string; x: number; z: number; yaw: number }[] => signsOf().map((s) => ({ name: `${s.text}. ${PLACES.find((p) => String(p.n) === s.text)?.name ?? ALSO.find((a) => a.letter === s.text)?.name ?? ''}`, x: s.x + Math.sin(s.yaw) * 5, z: s.z + Math.cos(s.yaw) * 5, yaw: s.yaw }));
 /** How many are on the map, for the count. */
 export const placedCount = () => ({ of: PLACES.length, placed: PLACES.filter((p) => p.stage > 0).length, guesses: PLACES.filter((p) => p.guess).map((p) => p.n) });
