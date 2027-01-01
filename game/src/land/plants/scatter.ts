@@ -139,8 +139,8 @@ export function scatterTile(valley: Valley, tx: number, tz: number, seed: number
 }
 
 /** Every tile of the land, row by row from the north-west corner. `first`: the square in its middle that it began with, if it has grown since. The tiles that were there then are rolled on that. */
-export function scatterAll(valley: Valley, layout: Pick<Layout, 'seed' | 'clear' | 'planted' | 'evergreen' | 'roads' | 'walks'>, first: Valley | null = null): TileData[] {
+export function scatterAll(valley: Valley, layout: Pick<Layout, 'seed' | 'clear' | 'planted' | 'evergreen' | 'roads' | 'walks'>, first: Valley | null = null, /** Only these, for tests. */ only: (tx: number, tz: number) => boolean = () => true): TileData[] {
   const out: TileData[] = [], n = tilesOf(valley.size), was = first ? tilesOf(first.size) : 0, off = (n - was) / 2, old = (t: number) => t >= off && t < off + was;
-  for (let tz = 0; tz < n; tz++) for (let tx = 0; tx < n; tx++) out.push(first && old(tx) && old(tz) ? { ...scatterTile(first, tx - off, tz - off, layout.seed, layout), tx, tz } : scatterTile(valley, tx, tz, layout.seed, layout));
+  for (let tz = 0; tz < n; tz++) for (let tx = 0; tx < n; tx++) if (only(tx, tz)) out.push(first && old(tx) && old(tz) ? { ...scatterTile(first, tx - off, tz - off, layout.seed, layout), tx, tz } : scatterTile(valley, tx, tz, layout.seed, layout));
   return out;
 }
