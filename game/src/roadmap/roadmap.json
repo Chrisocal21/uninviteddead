@@ -328,6 +328,8 @@
     ] },
     { "id": "concrete", "name": "Concrete, the town", "part": "vanilla", "about": "Houses, shops, streets, woods and the river. Everything goes into this town first.", "percent": 84, "worked": "2026-12-30", "state": "next", "items": [
       { "name": "Streets, shops and houses you can go into", "state": "done", "when": "2026-12-30" },
+      { "name": "The fire hall, the cement silos and two churches, built after the real ones", "state": "done", "when": "2027-01-01" },
+      { "name": "Three times as much land around the town", "state": "done", "when": "2027-01-01" },
       { "name": "What you find depends on the place", "state": "done", "when": "2026-12-30" },
       { "name": "Clear glass in doors and windows", "state": "done", "when": "2026-12-30" },
       { "name": "Eleven kinds of parked cars", "state": "done", "when": "2026-12-30" },

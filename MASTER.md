@@ -32,6 +32,7 @@ When a file says "Part 6", this table tells you where that is.
 | 4 | [TONIGHT.md](docs/TONIGHT.md) | **Newest.** What Chris decided on the night of Dec 30, and who does what |
 | 4 | [roadmap.json](game/src/roadmap/roadmap.json) | The list behind the page at `/roadmap`. Change it in the same push as the work |
 | 4 | [DAY_LOG.md](docs/DAY_LOG.md) | What Claude is doing right now, updated all day during a long run |
+| 4 | [CHRIS_TESTS.md](docs/CHRIS_TESTS.md) | What only Chris can try out. Nobody waits for it |
 | 4 | [pictures](docs/pictures/README.md) | Pictures from the game with captions, a folder for each day, for updates and for showing off |
 | 5 | [STYLE.md](docs/STYLE.md) | The look, and art prompts |
 | 6 | [BUILD_NOTES.md](docs/BUILD_NOTES.md) | What was tested, speed limits, traps |

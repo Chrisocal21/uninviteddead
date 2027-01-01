@@ -6,14 +6,14 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Jan 1, 2027, 8:10 AM
+**Last update:** Jan 1, 2027, 8:50 AM
 
-- **Step:** The high school, on `wip/real-2`
-- **Doing:** The high school goes from its trial spot to its real place on the bigger map. Then the finer parts and the foot. Nothing is on `main`
-- **Next:** Find out what the bigger map costs and get it back: 4 frames, 23 seconds on a first visit, 0.7 GB on the graphics chip ([SPEED_LOG.md](SPEED_LOG.md))
-- **The live game:** 628049c since 2:32 PM, nothing new
+- **Step:** Everything of Dec 31 goes live, without the sound. Chris saw the numbers and said yes
+- **Doing:** Five steps for today: 1. this push. 2. the fire, dropping and picking up things, the dead falling like people. 3. the loading time, the memory and the lost frames of the bigger map. 4. the high school (finished from outside, on `wip/real-2`). 5. bags. In the background: Chris's nine Meshy models
+- **Next:** Step 2
+- **The live game:** before this push it was 628049c, tagged `before-2027-01-01`, so that we can go back
 - **Stuck or broken:** nothing
-- **Waiting on Chris:** Listening to the new sound (birds, crickets, pistol, is the hum gone), and pointing at one of the dead by ear. The old sound copy is closed, the new one runs. Where he saw the power line in the fire hall, if he still sees it
+- **Waiting on Chris:** nothing. What he can try is in [CHRIS_TESTS.md](CHRIS_TESTS.md)
 
 ## Newest pictures
 
