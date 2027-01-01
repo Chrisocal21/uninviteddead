@@ -6,6 +6,7 @@ import { browsed } from '../loot/shops';
 import type { Decor, Fit, Row, Stock, Zone } from './lay';
 import { PLANS, type PlanName } from './plans';
 import { along, type Plot, type Side } from './plots';
+import { INNER, THICK } from './thick';
 import type { ThingName } from './things';
 
 /** Things from the pack that stand on the floor (`dressing.ts`). */
@@ -32,7 +33,8 @@ export type Inside = {
   floorAt(x: number, z: number): number;
   roofAt(x: number, z: number, feet: number): number;
 };
-export const PARAPET = 4.35, THICK = 0.22, INNER = 0.14;
+export { INNER, THICK };
+export const PARAPET = 4.35;
 /** How far a doorstep slopes out from a door (m). */
 const STEP = 1.3;
 /** A wall, not something standing in the room. */

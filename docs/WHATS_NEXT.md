@@ -2,6 +2,41 @@
 
 *Chris's ideas from Dec 28, 2026, with the order Claude recommended then. The map of all parts is in [MASTER.md](../MASTER.md). **Updated Dec 30, 2026: most of it is built,** the table says what. What comes next now is under "Start here" in [PHASE_TRACKER.md](PHASE_TRACKER.md), and boxes are ticked only there.*
 
+## New from Chris, Dec 31, 2026, evening (planned, not built yet)
+
+- **A warning at the edge of the screen.** The left or right edge glows when something comes from that side, the bottom edge when it is behind you. Stronger the closer it is. Also for what is in front of you while you look down. No sound
+- **A chat box at the side.** Nora's lines go there, and you scroll back to one you missed. Later, friends without a microphone type in the same box
+- **Your things, pockets and bags:** the whole plan is the next section
+- **Dumpsters:** a new model, with things inside that you pick up
+- **Fire that looks real.** Now it looks like a lava lamp. Fast, jagged flames, embers, smoke, and light that flickers on everything around it
+- **Bags of compost** can be used for growing
+- **Nora indoors** looks at the things near her instead of standing still
+- **The map opens with you in the middle**
+
+## The inventory (Chris, Dec 31, 2026, 9:45 PM: planned, not built yet)
+
+**One screen, on Tab.** Your body with what you wear, every bag as a box of its own, and the hotbar along the bottom. You drag things from one to the other.
+
+**Every bag is 6 slots wide.** A bigger one has more rows. Bags come on top of the pockets and never replace them.
+
+| | Slots | Rows |
+|---|---|---|
+| Pockets | 3 | |
+| Clothes with pockets | 1 or 2 more | |
+| Shoulder satchel | 6 | 1 |
+| Day pack | 12 | 2 |
+| School backpack | 18 | 3 |
+| Big hiking pack | 24 | 4 |
+| Military pack, the top one | 30 | 5 |
+
+- **Two places for bags:** one backpack on your back and one satchel over your shoulder. The satchel is for personal things, such as a camera, a journal, and ammo.
+- **Duffel bag:** lots of room, and you hold it in one hand. That hand is busy, so no two-handed guns, and maybe you walk slower. How many slots is open.
+- **Bags are real things.** Drop a full one in the truck bed and take an empty one. Animals you hunted go in the bed as well.
+- **A key that moves all of it:** open a box, and your backpack empties into it. Never the satchel.
+- **The military pack does not lie around.** Military gear was picked over first. You have to earn it. Where it is stands in the private notes.
+
+Older lines that this replaces: 16 places for everybody, and the sizes in [PLAYTEST.md](PLAYTEST.md), 8. What a bag can do (it keeps what is in it, swap in one go, drop it in a fight) stays as it stands there.
+
 ## Recommended order
 
 | # | What | Task | Why here |

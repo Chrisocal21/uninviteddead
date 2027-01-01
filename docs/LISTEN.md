@@ -2,6 +2,12 @@
 
 *For the Claude on the laptop, Dec 31, 2026, 3:15 PM. Chris is at his computer with headphones and wants to hear this now, so it goes before the next building. It takes only a start and a link, then go on with what you were doing.*
 
+**Jan 1, 2027: there is a newer one** (`118fcf6` on `wip/sound`), after what Chris said about the first: nature no longer a dome, the pistol quieter and without an echo outdoors, the hum cut out. He listens for:
+
+1. **By day at the edge of the trees.** Stand still and turn. Do the birds stay where they are?
+2. **The pistol outdoors, then inside a house.** Outdoors short, with something soft from the hills a moment later. Is it still too loud?
+3. **Ten minutes outside.** Is the hum gone?
+
 ## What you do
 
 1. Fetch `wip/sound` (`996bb94`) into its own folder beside the others (`git worktree add`). Your lanes stay as they are, nothing gets merged, nothing goes live.

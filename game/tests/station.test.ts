@@ -13,7 +13,7 @@ import { grillKey, grillsOf, hooked } from '../src/world/grills';
 import { insideOf, roomPlaces, spotBy } from '../src/world/inside';
 import { OPEN_AT } from '../src/world/open';
 import { toSegment } from '../src/land/valley/generate/places';
-import { openingsOf } from '../src/world/daylight';
+import { bare, openingsOf } from '../src/world/daylight';
 import { panesOf } from '../src/world/firehall';
 import { MODELS } from '../src/world/cars/models';
 import { PIECES, carOf } from '../src/world/cars/body';
@@ -134,7 +134,7 @@ describe('the fire station from the street', () => {
   });
   it('has panes in all three doors that you can see through, and light comes in by them', () => {
     for (const h of baysOf(s)) { const all = panesOf(h); expect(all).toHaveLength(12); for (const p of all) { expect(p.from).toBeGreaterThan(h.from); expect(p.to).toBeLessThan(h.to); expect(p.y0).toBeGreaterThan(1); expect(p.y1).toBeLessThan(h.y1); } }
-    expect(openingsOf(s)).toHaveLength(openingsOf({ ...s, roll: undefined, roll2: undefined, roll3: undefined }).length + 3);
+    expect(openingsOf(s)).toHaveLength(openingsOf({ ...s, roll: undefined, roll2: undefined, roll3: undefined }).length + 3); expect(openingsOf(structuredClone(bare(s)))).toEqual(openingsOf(s)); // the worker is told of all three
     expect(s.doors).toHaveLength(2); // nobody gets in there
   });
 });

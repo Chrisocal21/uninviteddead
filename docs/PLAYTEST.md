@@ -120,17 +120,10 @@
 
 **The run it is for:** fill one in the first house, throw it in the truck, take the next one, go on. At home you carry them in and unpack.
 
-- **Sizes, by what they are.** First guesses, for Chris to change. Today everybody has 16 places.
-
-| | Places | Where you find it |
-|---|---|---|
-| School bag | 10 | Kids' rooms, the school |
-| Day pack | 16, the one you start with | Houses, cars |
-| Hiking pack | 24 | Sporting goods store, on hikers |
-| Army pack | 32, and heavy when it is empty | Military places, rare |
+- **Sizes:** decided by Chris on Dec 31, 9:45 PM, in [WHATS_NEXT.md](WHATS_NEXT.md), "The inventory". Where you find them (first guesses): the school backpack in kids' rooms and the school, the day pack in houses and cars, the hiking pack in the sporting goods store and on hikers.
 
 - **It keeps what is in it.** Put it down, and all of it lies there as one thing. Take it, and all of it comes along.
-- **One on your back, one in your hands.** With a second one in your hands you cannot shoot and not run far. So it is a choice, and it is why you park close.
+- **One on your back, one satchel over your shoulder, and a duffel bag in one hand.** With a duffel bag you cannot use a two-handed gun, and maybe you walk slower. So it is a choice, and it is why you park close.
 - **Toss it in the truck bed** with one key, whole. It takes one of the six places at the side, and its weight counts. Take it out the same way. Your friend and your companion can load, too.
 - **Swap in one go:** put on the one that lies there, and yours lies there instead, both with everything in them.
 - **Drop it in a fight:** without it you run faster and longer. Then you have to come back for it.
