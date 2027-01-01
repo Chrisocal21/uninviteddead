@@ -132,7 +132,7 @@ import { numberOf, onShelves } from './loot/shelves';
 import { showsAll } from './world/fittings';
 import { BAR, DRAWER, HAD, barOf, drawerOf } from './loot/sawedoff';
 import { DRY, ofWorth, Pack, Pockets, ITEMS, PLACES, SPOTS, placesIn, eaten, hand, item, seedOf, told, leaves, type ItemId, type Stack } from './loot/loot';
-import { toil, blowsAt, changed as gained, deedFor, doing, muchAt, type Deed } from './player/deeds';
+import { toil, bendTo, bentAt, blowsAt, changed as gained, deedFor, doing, muchAt, type Deed } from './player/deeds';
 import { Use } from './player/use';
 import { BODY, DEEP, EYE, Walker } from './player/walker';
 import { CAMPS, campAt, campSolids, chestBy, chestPlaces, clearing, inCamp, type Camp, type CampChest } from './world/camps';
@@ -1280,7 +1280,7 @@ async function main() {
   };
   const bagBy = (): Chore | null => {
     const b = ride || carry || fly || down || asleep ? null : bags.find((k) => Math.hypot(k.x - player.x, k.z - player.z) < 1.6 && Math.abs(k.y - player.y) < 1.4 && (!k.spare || k.stacks.some((s) => pack.room(s.id) > 0))); // leftovers never get in the way of anything else
-    return b ? { hint: `${keyFor('search')} to pick up ${theirBags.has(b) ? (b.spare ? `what ${NAME} left here` : `${NAME}'s bag`) : b.spare ? 'what you left here' : 'your bag'}`, act: () => { b.stacks = b.stacks.map((s) => ({ ...s, n: pack.add(s) })).filter((s) => s.n > 0); sounds.scuff(); if (b.stacks.length) return say2('Your pack is full. The rest is still in the bag'); bags.splice(bags.indexOf(b), 1); bagsDrawn.show(bags); say2(theirBags.has(b) ? `You have ${NAME}'s things` : 'You have your things back'); } } : null;
+    return b ? { hint: `${keyFor('search')} to pick up ${theirBags.has(b) ? (b.spare ? `what ${NAME} left here` : `${NAME}'s bag`) : b.spare ? 'what you left here' : 'your bag'}`, at: { x: b.x, y: b.y + 0.3, z: b.z }, act: () => { b.stacks = b.stacks.map((s) => ({ ...s, n: pack.add(s) })).filter((s) => s.n > 0); sounds.scuff(); if (b.stacks.length) return say2('Your pack is full. The rest is still in the bag'); bags.splice(bags.indexOf(b), 1); bagsDrawn.show(bags); say2(theirBags.has(b) ? `You have ${NAME}'s things` : 'You have your things back'); } } : null;
   };
   /** The truck, or the animal over your shoulder. These are done at once, and come before anything else there. */
   const handy = (): Chore | null => { if (fitting) return { hint: '' }; if (sat) return resting(); if (stayed && (!ride || ride.drive.still) && gateBy(HERE, player.x, player.z, LEAVES + 12)) { const g = stayed; return { hint: `${keyFor('search')} to go on to ${TOWNS[g.to].name}`, now: true, act: () => askEdge(g) }; } const mine = bagBy() ?? doorBuilt() ?? toRead(true); if (mine) return mine; const t = atHand(); if (t && (t.list.length || t.none)) return oneOf(t); if (ride) { const k = keyFor; if (!ride.wiring && ride.own && ride.own.strain > STUCK) return { hint: `Stuck. ${k('search')} to rock it free`, act: () => { if (ride!.own!.free()) { easing = EASE; carSounds.thud(3); } else say2('It will not move'); } }; return { hint: '' }; } return carry ? { hint: `${keyFor('search')} to set the ${NATURE[carry.kind].name} down`, act: setDown } : down || asleep || fly || corpse() || spot() ? null : gassing() ?? plumbing(); };
@@ -1330,7 +1330,7 @@ async function main() {
     ] };
   };
   /** What else there is to do where you stand. Without `act` it only tells you why not. */
-  type Chore = { hint: string; act?: () => void; with?: 'board'; /** No looking about first: it takes its own time. */ now?: boolean; /** What the hand does for it: else the words say. */ how?: Deed; /** It takes this long (s), if not as long as the hand does. */ long?: number };
+  type Chore = { hint: string; act?: () => void; with?: 'board'; /** No looking about first: it takes its own time. */ now?: boolean; /** What the hand does for it: else the words say. */ how?: Deed; /** It takes this long (s), if not as long as the hand does. */ long?: number; /** Where your hand takes hold of it. Else it goes to what you look at. */ at?: Vec };
   let chore_: Chore | null = null, home: Stood | null = saved && !saved.unslept ? saved.home : null, asleep = 0, /** Only an hour in a chair, not the night. */ hour_ = false;
   const lit = new Map<Camp, number>();
   /** Your own bedrolls, and the trees and bushes that have nothing more for now. */
@@ -1615,8 +1615,8 @@ async function main() {
   /** The generator, what it runs on, the axe on the wall, and the tanks of the dead cars. */
   const gassing = (): Chore | null => {
     const { g, can } = power, key = keyFor('search'), by = (p: Pt & { y: number }, reach: number) => Math.hypot(p.x - player.x, p.z - player.z) < reach && Math.abs(p.y - player.y) < 1.2 && facing(player, p, 2) !== null;
-    if (can && by(can, 1.4)) return { hint: `${key} to take the can of gas`, act: () => { if (pack.add({ id: 'gas', n: 1 })) return say2('Your pack is full'); power.can = null; picked.set('gas:first', 1e9); sounds.scuff(); say2('A full can of gas. Pour it in the generator'); } };
-    if (axeOn && !picked.has(TAKEN) && by({ ...axeOn, y: player.y }, 1.7) && Math.abs(axeOn.y - player.y) < 2.2) return !picked.has(BROKEN) ? { hint: `${PLATE.join(', ')}. ${keyFor(isGun(arms.id) ? 'bash' : 'fire')} to break the glass`, act: () => say2('There is glass in front of it. A hit breaks it, and the dead will hear it') } : { hint: `${key} to take the fire axe`, act: () => { if (pack.add({ id: 'fireaxe', n: 1 })) return say2('Your pack is full'); picked.set(TAKEN, 1e9); arms.took('fireaxe'); wants.pick = 'melee'; mourning = performance.now() + 30000; memorial.show('empty'); sounds.scuff(); say2('A fire axe. Heavy, and still sharp. It brings trees down fast'); } };
+    if (can && by(can, 1.4)) return { hint: `${key} to take the can of gas`, at: { x: can.x, y: can.y + 0.42, z: can.z }, act: () => { if (pack.add({ id: 'gas', n: 1 })) return say2('Your pack is full'); power.can = null; picked.set('gas:first', 1e9); sounds.scuff(); say2('A full can of gas. Pour it in the generator'); } };
+    if (axeOn && !picked.has(TAKEN) && by({ ...axeOn, y: player.y }, 1.7) && Math.abs(axeOn.y - player.y) < 2.2) return !picked.has(BROKEN) ? { hint: `${PLATE.join(', ')}. ${keyFor(isGun(arms.id) ? 'bash' : 'fire')} to break the glass`, act: () => say2('There is glass in front of it. A hit breaks it, and the dead will hear it') } : { hint: `${key} to take the fire axe`, at: axeOn, act: () => { if (pack.add({ id: 'fireaxe', n: 1 })) return say2('Your pack is full'); picked.set(TAKEN, 1e9); arms.took('fireaxe'); wants.pick = 'melee'; mourning = performance.now() + 30000; memorial.show('empty'); sounds.scuff(); say2('A fire axe. Heavy, and still sharp. It brings trees down fast'); } };
     const jammed = onEngine(insides, LOCKER), valve = onEngine(insides, VALVE);
     if (jammed && !picked.has(PRIED) && by(jammed, 1.5)) return !pack.count('crowbar') ? { hint: 'This locker is bent shut. A crowbar would open it' } : { hint: `${key} to pry the bent locker open`, now: true, act: () => levering(() => { if (picked.has(PRIED)) return; picked.set(PRIED, 1e9); pried(); sounds.clank(0.7); hammered = performance.now() + 400; say2('The door comes off. Nobody ever got into this one'); }) };
     if (valve && by(valve, 1.4)) {
@@ -1921,13 +1921,15 @@ async function main() {
   /** What the hand does for this. A felled trunk takes the hatchet, if you have it. */
   const handsFor = (c: Chore): { how: Deed; item?: ItemId } => { const d = deedFor(c.hint), how = c.how ?? d.how; if (how === 'slice') return { how, item: 'knife' }; if (how !== 'chop') return how === d.how ? d : { how }; return { how: axeIn(pack) && arms.reloading === null ? how : 'yank' }; };
   const packed = () => pack.stacks.map((s) => ({ ...s }));
+  /** What you look at near enough to get a hand on: a wall, a shelf, or the ground. */
+  const graspAt_ = (far = 2.6): Vec | null => { const e = eye_(), a = ahead_(), hit = cast(e, a, far, world)?.distance ?? Infinity; for (let t = 0.25; t <= far; t += 0.05) { const p = { x: e.x + a.x * t, y: e.y + a.y * t, z: e.z + a.z * t }; if (t >= hit || p.y <= floorAt(p.x, p.z, player.y + 0.4) + 0.03) return p; } return null; }, toHand = (c: Chore, how: Deed) => (doing(how).meets ? c.at ?? graspAt_() : null);
   /** Something at your hands: what takes a moment waits for the hand, the rest is done at once and the hand shows it. */
   const perform = (c: Chore) => {
-    const { how, item } = handsFor(c); if (doing(how).does && !c.now) { bed_ = null; place_ = null; chore_ = c; using.start('search', how, item, c.long); return; }
-    const had = packed(); c.act!(); if (playing() && !ride && !using.now) using.touch(how, gained(had, pack.stacks) ?? item);
+    const { how, item } = handsFor(c); if (doing(how).does && !c.now) { bed_ = null; place_ = null; chore_ = c; using.start('search', how, item, c.long, toHand(c, how)); return; }
+    const had = packed(), to = toHand(c, how); c.act!(); if (playing() && !ride && !using.now) using.touch(how, gained(had, pack.stacks) ?? item, to);
   };
   const search = () => { if (line) return pullIn(); if (ride?.wiring || !free() || using.now) return; const now = handy(); if (now) { if (now.act) perform(now); return; } bed_ = bed(); if (bed_) { const job = jobAt(bed_); if (job === 'wait' || (job === 'plant' && !seed())) bed_ = null; else using.start('search', job === 'plant' ? 'sow' : job === 'water' ? 'pour' : 'yank', job === 'water' ? 'water' : undefined); return; }
-    chore_ = corpse() || spot() ? null : chore(); if (chore_?.now) { const { act } = chore_; chore_ = null; act!(); return; } if (chore_) { if (chore_.act) { const { how, item } = handsFor(chore_); using.start(chore_.with ?? 'search', how, item, chore_.long); } else chore_ = null; return; } place_ = corpse() ? null : spot(); if (place_ || corpse()) { using.start('search', place_ && !('camp' in place_) ? 'drawer' : 'rummage'); unlid(place_); } };
+    chore_ = corpse() || spot() ? null : chore(); if (chore_?.now) { const { act } = chore_; chore_ = null; act!(); return; } if (chore_) { if (chore_.act) { const { how, item } = handsFor(chore_); using.start(chore_.with ?? 'search', how, item, chore_.long, toHand(chore_, how)); } else chore_ = null; return; } place_ = corpse() ? null : spot(); if (place_ || corpse()) { using.start('search', place_ && !('camp' in place_) ? 'drawer' : 'rummage'); unlid(place_); } };
   /** Does a tap on the key do anything here? */
   const taps = () => !!line || !!handy()?.act || !!bed() || !!corpse() || !!spot() || !!chore()?.act;
   /** The key for whatever you need most, or for just one kind of it. */
@@ -2355,7 +2357,7 @@ async function main() {
     };
     const deed = using.deed;
     if (deed?.how === 'chop') { if (deed.k < doing('chop').does) me = { ...me, gun: axeIn(pack) ?? 'hatchet', parts: rack.on[axeIn(pack) ?? 'hatchet'], bash: blowsAt(deed.k / doing('chop').does).k, wood: true, use: null }; }
-    else if (deed) me = { ...me, deed };
+    else if (deed) me = { ...me, deed, to: using.at };
     else if (together && busy_ && !playing() && menu.at === 'craft') me = { ...me, ...(busy_ === 'fire' ? { crouched: 1 } : {}), deed: { how: 'put', k: Math.min(0.99, ((performance.now() / 1000) % 2) / 0.9) } }; // they see you at it, not standing there with an axe
     if (prying && using.now) { // a hammer has hands of its own (`waysDrawn`)
       const { tool, long } = prying, { k } = using.now, t = (k * long) / BEAT_;
@@ -2805,6 +2807,7 @@ async function main() {
     const deed = using.deed, bent = deed && doing(deed.how).low ? muchAt(deed.k) : 0;
     if (bent_ > 0) { const k = Math.sin(Math.min(1, (1.9 - bent_) / 0.35) * Math.min(1, bent_ / 0.6) * Math.PI / 2); camera.position.y -= 0.42 * k; }
     if (sat) camera.position.set(sat.x, sat.y + SAT_EYE + feel.up * 0.4, sat.z); else camera.position.y -= 0.38 * bent * (1 - player.crouched); // down to them
+    if (using.at && deed && !sat) { const t = using.at, p = camera.position, far = Math.hypot(t.x - p.x, t.y - p.y, t.z - p.z), go = (bendTo(far) * bentAt(deed.how, deed.k) * (steady.matches ? 0.4 : 1)) / Math.max(far, 0.01); p.set(p.x + (t.x - p.x) * go, Math.max(player.y + 0.45, p.y + (t.y - p.y) * go), p.z + (t.z - p.z) * go); } // you bend to what you take
     camera.rotation.set(Math.max(-1.55, Math.min(1.55, player.pitch + feel.pitch - 0.12 * bent - (bent_ > 0 ? 0.7 * Math.min(1, (1.9 - bent_) / 0.35) * Math.min(1, bent_ / 0.6) : 0))), player.yaw + feel.yaw, feel.roll, 'YXZ');
     sitting();
     if (mine.doll && down) { // you see it from where your head is

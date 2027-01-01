@@ -1,4 +1,5 @@
 /** Things done with your hands that take a moment, and can be broken off. Pure rules. */
+import type { Vec } from '../gun/cast';
 import type { ItemId } from '../loot/loot';
 import { doing, overAndOver, type Deed } from './deeds';
 
@@ -7,20 +8,22 @@ export type Using = keyof typeof USES;
 export const USE_IDS = Object.keys(USES) as Using[];
 
 export class Use {
-  private what: Using | null = null; private t = 0; private long = 1; private how: Deed | null = null; private item: ItemId | undefined;
+  private what: Using | null = null; private t = 0; private long = 1; private how: Deed | null = null; private item: ItemId | undefined; /** Where the thing is that the hand goes to, in the world. */ private to: Vec | null = null;
   /** What the free hand is still doing after the thing is done, or shows for one that is done at once. */ private after: { how: Deed; t: number; item?: ItemId } | null = null;
-  /** `how`: what the hand does, for a search. It takes as long as that takes. `long`: or as long as this (s). */
-  start(what: Using, how: Deed | null = null, item?: ItemId, long?: number): boolean {
-    if (this.what) return false;
+  /** `how`: what the hand does, for a search. It takes as long as that takes. `long`: or as long as this (s). `to`: where the thing is. */
+  start(what: Using, how: Deed | null = null, item?: ItemId, long?: number, to: Vec | null = null): boolean {
+    if (this.what) return false; this.to = to;
     this.what = what; this.t = 0; this.how = what === 'search' ? how ?? 'rummage' : how; this.item = item; this.after = null; this.long = long ?? (what === 'search' && how ? doing(how).long * (doing(how).does || 1) : USES[what]); return true;
   }
   /** The hand shows it, and nothing waits for it. */
-  touch(how: Deed, item?: ItemId) { if (!this.what) this.after = { how, t: 0, ...(item ? { item } : {}) }; }
+  touch(how: Deed, item?: ItemId, to: Vec | null = null) { if (!this.what) this.to = to, this.after = { how, t: 0, ...(item ? { item } : {}) }; }
   /** What came out of it is in the hand from now on. */
   holds(item: ItemId | undefined) { if (this.after && item) this.after.item = item; }
   stop() { this.what = null; this.after = null; }
   /** What, and 0 to 1 through it. */
   get now(): { what: Using; k: number } | null { return this.what && { what: this.what, k: Math.min(1, this.t / this.long) }; }
+  /** Where the thing is that the hand goes to now. */
+  get at(): Vec | null { return this.deed && this.to; }
   /** What the free hand is doing, and 0 to 1 through that. */
   get deed(): { how: Deed; k: number; item?: ItemId } | null {
     if (this.what === 'search' && this.how) return { how: this.how, k: this.reached(this.how), ...(this.item ? { item: this.item } : {}) };
