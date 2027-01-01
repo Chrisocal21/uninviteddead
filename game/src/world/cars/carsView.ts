@@ -53,7 +53,7 @@ const made = new Map<string, Drawn>(); type Drawn = Omit<Car, 'spec' | 'seat'>;
 /** `lo`: as it looks from afar. */
 export const carNamed = (m: Look['model'], lo = false): Drawn => { const k = `${m} ${lo}`; return made.get(k) ?? made.set(k, m in RIGS ? rigOf(m as RigName, lo) : carOf(MODELS[m as keyof typeof MODELS], lo)).get(k)!; };
 /** The whole cars are drawn in small squares, the plain ones in big ones (m). */
-const SQUARE = 48, TILE = 200;
+const SQUARE = 48, TILE = 400;
 /** How far it comes down when its wheels are gone. */ export const DOWN = 0.2;
 
 type Mesh_ = 'low' | 'far' | 'near' | 'glass';

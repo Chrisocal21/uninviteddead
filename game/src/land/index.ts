@@ -302,6 +302,7 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
     clock.update(dt);
     camera.updateMatrixWorld();
     plants.fade.eye.value.copy(camera.position); // the trees' mid/far cross-fade follows the camera
+    far.see(camera.position);
     terrain.update(camera);
     updateWind(wind, dt, layout.seed);
     setWind(windU, wind);

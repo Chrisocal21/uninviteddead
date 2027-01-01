@@ -1,5 +1,6 @@
 /** Uninvited Dead: real rivers and ponds as one sheet over the mapped water, since no two banks are the same distance apart. Shading is Valley Landscape's (MIT). */
 import { BufferAttribute, BufferGeometry, Mesh, NodeMaterial, type Node, type Scene, type Texture } from 'three/webgpu';
+import { inPieces } from '../render/parts';
 import { abs, attribute, cameraPosition, float, fract, max, mix, mx_noise_float, positionWorld, smoothstep, vec2, vec3 } from 'three/tsl';
 import type { ValleyData } from '../valley/types';
 import type { LightState } from './lighting';
@@ -60,5 +61,6 @@ export function createWaterSheet(d: ValleyData, tex: ValleyTextures, scene: Scen
   const object = new Mesh(geo, mat);
   object.name = 'water';
   object.renderOrder = 2;
+  inPieces(object, 500);
   return { object, update: (t, light) => setWater(u, t, light) };
 }

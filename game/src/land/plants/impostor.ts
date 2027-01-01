@@ -11,9 +11,9 @@
  * dithers in as the mid tree dithers out (`fade.ts`).
  */
 import {
-  BufferAttribute, Color, DoubleSide, Group, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute,
+  Box3, BufferAttribute, Color, DoubleSide, Group, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute,
   LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicNodeMaterial, MeshStandardNodeMaterial, OrthographicCamera, PhysicalLightingModel, RenderTarget,
-  Scene, Vector2, Vector4, type Node, type NodeBuilder, type Texture, type WebGPURenderer,
+  Scene, Sphere, Vector2, Vector3, Vector4, type Node, type NodeBuilder, type Texture, type WebGPURenderer,
 } from 'three/webgpu';
 import {
   atan, attribute, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, cameraWorldMatrix, diffuseColor, dot, float, floor, fract,
@@ -298,7 +298,16 @@ class ImpostorMaterial extends MeshStandardNodeMaterial {
   }
 }
 
-export type ImpostorLayer = { object: Group; mesh: Mesh; count: number; /** The tree standing here is gone (Uninvited Dead). */ hide(x: number, z: number): void; /** And grows there again, `k` of its full size. */ grow(x: number, z: number, k: number): void; dispose(): void };
+/** How much land is one drawing (m to a side). */
+const PIECE = 900;
+/** The trees sorted by the piece of land they stand on. */
+export function inPiecesOf(inst: Float32Array, size: number): Float32Array<ArrayBuffer>[] {
+  const runs = new Map<string, number[]>();
+  for (let i = 0; i < inst.length; i += GPU_STRIDE) { const key = `${Math.floor(inst[i] / size)},${Math.floor(inst[i + 2] / size)}`; (runs.get(key) ?? runs.set(key, []).get(key)!).push(i); }
+  return [...runs.values()].map((at) => { const out = new Float32Array(at.length * GPU_STRIDE); at.forEach((i, n) => out.set(inst.subarray(i, i + GPU_STRIDE), n * GPU_STRIDE)); return out; });
+}
+
+export type ImpostorLayer = { object: Group; count: number; /** Leaves out the land that is too far off. */ see(eye: Vector3): void; /** The tree standing here is gone (Uninvited Dead). */ hide(x: number, z: number): void; /** And grows there again, `k` of its full size. */ grow(x: number, z: number, k: number): void; dispose(): void };
 
 /**
  * One instanced quad per tree of the valley (`packImpostors`, thinned by `q.treeDensity`), showing `bake`'s views, in one
@@ -309,14 +318,15 @@ export function createImpostorLayer(data: ValleyData, bake: ImpostorBake, q: Wor
   const heights = data.plantModels.map((m) => m.height);
   const { data: inst, count } = packImpostors(data.tiles, PLANT_KINDS.map((k) => (TREE_KINDS.includes(k) ? q.treeDensity : 0)), heights);
 
-  const geo = new InstancedBufferGeometry();
-  geo.setAttribute('position', new BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0]), 3));
-  geo.setAttribute('normal', new BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]), 3));
-  geo.setAttribute('uv', new BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), 2));
-  geo.setIndex([0, 1, 3, 0, 3, 2]);
-  const buf = new InstancedInterleavedBuffer(inst, GPU_STRIDE, 1);
-  [0, 1, 2].forEach((i) => geo.setAttribute(`i${i}`, new InterleavedBufferAttribute(buf, 4, i * 4)));
-  geo.instanceCount = count;
+  const quad = { position: new BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0]), 3), normal: new BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]), 3), uv: new BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), 2) }, corners = new BufferAttribute(new Uint16Array([0, 1, 3, 0, 3, 2]), 1);
+  // by piece of land: a piece that is not in the picture, or too far off, is not drawn (Uninvited Dead)
+  const tallest = Math.max(...heights) * 1.5, pieces = inPiecesOf(inst, PIECE).map((inst) => {
+    const geo = new InstancedBufferGeometry(), buf = new InstancedInterleavedBuffer(inst, GPU_STRIDE, 1), all = new Box3(), p = new Vector3();
+    for (const [name, a] of Object.entries(quad)) geo.setAttribute(name, a);
+    geo.setIndex(corners); [0, 1, 2].forEach((i) => geo.setAttribute(`i${i}`, new InterleavedBufferAttribute(buf, 4, i * 4)));
+    geo.instanceCount = inst.length / GPU_STRIDE; for (let i = 0; i < inst.length; i += GPU_STRIDE) all.expandByPoint(p.fromArray(inst, i));
+    geo.boundingSphere = all.getBoundingSphere(new Sphere()); geo.boundingSphere.radius += tallest; return { geo, buf, inst };
+  });
 
   const V = IMPOSTOR_VIEWS, R = IMPOSTOR_ROWS, fade = materials.fade;
   const frames = uniformArray(bake.frames.map((f) => new Vector4(f.halfWidth, f.bottom, f.top, 0)), 'vec4');
@@ -367,22 +377,26 @@ export function createImpostorLayer(data: ValleyData, bake: ImpostorBake, q: Wor
   const viewDir = positionWorld.sub(cameraPosition).normalize();
   mat.emissiveNode = c.mul(materials.light.key).mul(max(dot(viewDir, materials.light.keyDir), 0).mul(0.3));
 
-  const mesh = new Mesh(geo, mat);
-  mesh.name = 'impostors';
-  mesh.frustumCulled = false;
-  mesh.castShadow = castShadow;
-  mesh.receiveShadow = true;
-  mesh.renderOrder = 1; // after the land and the near trees, so their depth hides what is behind them
-  mesh.layers.set(IMPOSTOR_LAYER);
   const object = new Group();
-  object.name = 'impostors'; const cut = new Map<number, { y: number; size: number }>();
-  object.add(mesh);
+  object.name = 'impostors'; const cut = new Map<string, { y: number; size: number }>();
+  const meshes = pieces.map(({ geo }) => {
+    const mesh = new Mesh(geo, mat);
+    mesh.name = 'impostors';
+    mesh.castShadow = castShadow;
+    mesh.receiveShadow = true;
+    mesh.renderOrder = 1; // after the land and the near trees, so their depth hides what is behind them
+    mesh.layers.set(IMPOSTOR_LAYER); object.add(mesh); return mesh;
+  });
+  /** Every tree that stands at this spot. */
+  const at_ = (x: number, z: number, found: (inst: Float32Array, i: number, key: string) => boolean) => pieces.forEach(({ geo, buf, inst }, n) => {
+    const s = geo.boundingSphere!; if (Math.hypot(x - s.center.x, z - s.center.z) > s.radius) return;
+    for (let i = 0; i < inst.length; i += GPU_STRIDE) if (Math.abs(inst[i] - x) < 0.06 && Math.abs(inst[i + 2] - z) < 0.06 && found(inst, i, `${n} ${i}`)) { buf.addUpdateRange(i, GPU_STRIDE); buf.needsUpdate = true; }
+  });
   return {
-    object, mesh, count,
-    hide(x, z) { // out of sight: past the farthest that is drawn
-      for (let i = 0; i < inst.length; i += GPU_STRIDE) if (Math.abs(inst[i] - x) < 0.06 && Math.abs(inst[i + 2] - z) < 0.06 && inst[i + 1] > -1e4) { if (!cut.has(i)) cut.set(i, { y: inst[i + 1], size: inst[i + 4] }); inst[i + 1] = -1e5; buf.addUpdateRange(i, GPU_STRIDE); buf.needsUpdate = true; }
-    },
-    grow(x, z, k) { for (const [i, was] of cut) if (Math.abs(inst[i] - x) < 0.06 && Math.abs(inst[i + 2] - z) < 0.06) { inst[i + 1] = k > 0 ? was.y : -1e5; inst[i + 4] = was.size * Math.max(k, 0.01); buf.addUpdateRange(i, GPU_STRIDE); buf.needsUpdate = true; } },
-    dispose() { object.remove(mesh); geo.dispose(); mat.dispose(); },
+    object, count,
+    see(eye) { for (const m of meshes) { const s = m.geometry.boundingSphere!; m.visible = eye.distanceTo(s.center) < s.radius + q.viewDistance; } },
+    hide(x, z) { at_(x, z, (inst, i, key) => { if (inst[i + 1] <= -1e4) return false; if (!cut.has(key)) cut.set(key, { y: inst[i + 1], size: inst[i + 4] }); inst[i + 1] = -1e5; return true; }); }, // out of sight: past the farthest that is drawn
+    grow(x, z, k) { at_(x, z, (inst, i, key) => { const was = cut.get(key); if (!was) return false; inst[i + 1] = k > 0 ? was.y : -1e5; inst[i + 4] = was.size * Math.max(k, 0.01); return true; }); },
+    dispose() { object.clear(); for (const { geo } of pieces) geo.dispose(); mat.dispose(); },
   };
 }

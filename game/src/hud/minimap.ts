@@ -8,6 +8,7 @@ import {
 } from 'three/webgpu';
 import type { Landscape } from '../land';
 import { letGo } from '../land/render/handed';
+import { inPieces } from '../land/render/parts';
 import { PLANT_KINDS, TREE_KINDS } from '../land/plants/species';
 import { INSTANCE_STRIDE, type Pt } from '../land/valley/types';
 import { LAYERS, pictureAt } from '../world/kit';
@@ -104,15 +105,16 @@ function trees({ data, valley }: Landscape): InstancedMesh[] {
 function built(town: Object3D): Mesh[] {
   const colors = LAYERS.map((l) => new Color(FLAT[l])), material = new MeshLambertNodeMaterial({ vertexColors: true, side: 2 });
   const all: Object3D[] = []; town.traverse((o) => { if (o instanceof Mesh && !/trim|glass|door|furnished|flames|shade$|^cars (near|far)$/.test(o.name)) all.push(o); });
+  const had = new Set<unknown>(); // many meshes draw a stretch of one and the same shape: that is taken once
   return all.flatMap((o) => {
-    const { geometry: from } = o as Mesh, layer = from.getAttribute('_layer'), tint = from.getAttribute('color'), g = new BufferGeometry();
+    const { geometry: from } = o as Mesh, layer = from.getAttribute('_layer'), tint = from.getAttribute('color'), g = new BufferGeometry(); if (had.has(from.getAttribute('position'))) return []; had.add(from.getAttribute('position'));
     g.setAttribute('position', from.getAttribute('position').clone()); g.setAttribute('normal', from.getAttribute('normal').clone());
     if (from.index) g.setIndex(from.index.clone());
     const n = from.getAttribute('position').count, col = new Float32Array(n * 3);
     if (!tint) for (let i = 0; i < n * 3; i++) col[i] = 0.1; // window glass
     else for (let i = 0; i < n; i++) { const c = layer ? colors[pictureAt(layer.getX(i))] : { r: 1, g: 1, b: 1 }; col[i * 3] = c.r * tint.getX(i); col[i * 3 + 1] = c.g * tint.getY(i); col[i * 3 + 2] = c.b * tint.getZ(i); }
     g.setAttribute('color', new BufferAttribute(col, 3));
-    const m = new Mesh(letGo(g, { all: true }), material); m.castShadow = m.receiveShadow = true;
+    const m = new Mesh(g, material); m.castShadow = m.receiveShadow = true; if (g.index) { inPieces(m, 500); g.computeBoundingSphere(); } letGo(g, { all: true });
     return [m];
   });
 }
