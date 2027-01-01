@@ -6,18 +6,26 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Jan 1, 2027, 1:05 AM
+**Last update:** Jan 1, 2027, 2:34 AM
 
-- **Step:** The real places
-- **Doing:** The move for picking things up (number 28 of Chris's own round, [FOUND.md](FOUND.md))
-- **Next:** The rest of his round, 19 to 27, the cause of each first
+- **Step:** Chris's own round, [FOUND.md](FOUND.md)
+- **Doing:** Done as far as it goes without him: 19 to 24 and 28 on `wip/real-1`, 26 and 27 on `wip/sound`. Nothing is on `main`
+- **Next:** Bring the map, the real places and the sound together on `day/dec-31`, then measure speed, memory and loading of the whole once
 - **The live game:** 628049c since 2:32 PM, nothing new
 - **Stuck or broken:** nothing
-- **Waiting on Chris:** Pointing at one of the dead by ear. The sound copy stays open for it. Where he saw the power line in the fire hall, if he still sees it
+- **Waiting on Chris:** Listening to the new sound (birds, crickets, pistol, is the hum gone), and pointing at one of the dead by ear. The old sound copy stays open, the new one runs beside it. Where he saw the power line in the fire hall, if he still sees it
 
 ## Newest pictures
 
 All of them, with captions: [docs/pictures](pictures/README.md).
+
+![Cars, before on the left and after on the right: dirty glass instead of a view straight through, a real camper shell, and no white van in a trench on the steep bank](pictures/2027-01-01/0210-cars-before-after.jpg)
+
+*2:10 AM, step Chris's own round: Cars, before on the left and after on the right: dirty glass instead of a view straight through, a real camper shell, and no white van in a trench on the steep bank*
+
+![Picking things up, frame by frame: before in the top row, where the can is simply gone, after in the middle and below, where the hand takes it, and how your friend sees it](pictures/2027-01-01/0123-picking-things-up.jpg)
+
+*1:23 AM, step Chris's own round: Picking things up, frame by frame: before in the top row, where the can is simply gone, after in the middle and below, where the hand takes it, and how your friend sees it*
 
 ![The fire hall, before on the left and after on the right, from the street, from the side and inside: tan metal walls, a red roof, three big doors, real windows, a propane tank on the generator and a yellow stand under the work light](pictures/2027-01-01/0104-fire-hall-before-after.jpg)
 
@@ -30,18 +38,6 @@ All of them, with captions: [docs/pictures](pictures/README.md).
 ![The church on the hill, before and after: two gray boxes before, now the white church with its tower, the pointed window and the long stair up the hill](pictures/2026-12-31/2303-hill-church-before-after.jpg)
 
 *11:03 PM, step The real places: The church on the hill, before and after: two gray boxes before, now the white church with its tower, the pointed window and the long stair up the hill*
-
-![What went live at 2:32 PM and the eighteen years are one game now: the fire hall between bent poles, leaves in the gutter and cracked asphalt](pictures/2026-12-31/1506-fire-hall-in-the-old-town.jpg)
-
-*3:06 PM, step The real places: What went live at 2:32 PM and the eighteen years are one game now: the fire hall between bent poles, leaves in the gutter and cracked asphalt*
-
-![First look, not finished: the high school with the road running under it, and the five cement silos by the highway. Both are built after photos of the real ones and the survey](pictures/2026-12-31/1443-school-and-silos-first-look.jpg)
-
-*2:43 PM, step The real places: First look, not finished: the high school with the road running under it, and the five cement silos by the highway. Both are built after photos of the real ones and the survey*
-
-![Four houses, before and after: a washing line with rags on it, a bicycle, a wheelbarrow, broken windows and a mark on the door](pictures/2026-12-31/1408-yards-before-after.jpg)
-
-*2:08 PM, step Wins 4, 7 and 10: Four houses, before and after: a washing line with rags on it, a bicycle, a wheelbarrow, broken windows and a mark on the door*
 
 ## Today's steps
 
@@ -62,6 +58,13 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 
 **Jan 1, 2027**
 
+- **2:34 AM** **The birds and the pistol (27), and most likely the hum (26)** (on `wip/sound`). Nature was one recording, the same in both ears however you turned. Now it comes from five places round you that stay where they are. Every shot had the echo of a big room on it, outdoors too: gone, only the hills answer. The pistol is less than half as loud. The hum in the bird recording is cut out. All 1,757 tests pass and it runs in the game without an error. Chris has to hear it
+- **2:35 AM** **Nora no longer hits through you (24).** She only looked at the distance. Started right behind him three times in the game, with one of the dead in front: each time she came round the side first, and no blow went through. All 1,959 tests pass
+- **2:10 AM** **No car in a trench any more (23).** The white van leaned 36 degrees on a bank. 36 parking places on banks that steep are left empty, and a test watches every car in both towns
+- **2:00 AM** **You walk up front steps (22)** and no longer through them, and the rails hold you. 260 sets of steps are tested. One old door hangs 10 m up in the air and cannot be reached, that was so before
+- **1:49 AM** **Cars you cannot see through (20), and a real camper shell (21).** Dirty glass everywhere, and about a quarter of the cars outside have a broken window to look through
+- **1:32 AM** **Searching the pet food empties only that stretch (19).** Shops hold about as much as before, only spread over more places to search
+- **1:23 AM** **Picking things up (28).** The hand goes to the thing, takes it and brings it in, for your friend to see as well
 - **1:05 AM** **The fire hall looks like the real one** (on `wip/real-1`): tan metal walls, a red roof, three big doors with their numbers, and the siren on the roof. Its front windows are real windows now, the generator has its propane tank with a hose, and the work light stands on a yellow stand with three legs. **No power line goes through it:** all 180 wires were checked, and a test watches over it from now on. It costs nothing (62 fps before and after). On the way, two things were found and fixed: the new stand was drawn in 29 single pieces and cost 3 fps, now it is one. And things in a room could get the light of the open land. All 1,944 tests pass, looked at in the new and the old way of drawing and on low graphics, no errors
 
 **Dec 31, 2026**

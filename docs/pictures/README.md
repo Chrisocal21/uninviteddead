@@ -8,6 +8,20 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Jan 1, 2027
 
+### Cars, before and after
+
+![Cars, before on the left and after on the right: dirty glass instead of a view straight through, a real camper shell, and no white van in a trench on the steep bank](2027-01-01/0210-cars-before-after.jpg)
+
+Cars, before on the left and after on the right: dirty glass instead of a view straight through, a real camper shell, and no white van in a trench on the steep bank  
+*2:10 AM, step Chris's own round. File: `docs/pictures/2027-01-01/0210-cars-before-after.jpg`*
+
+### Picking things up, before and after
+
+![Picking things up, frame by frame: before in the top row, where the can is simply gone, after in the middle and below, where the hand takes it, and how your friend sees it](2027-01-01/0123-picking-things-up.jpg)
+
+Picking things up, frame by frame: before in the top row, where the can is simply gone, after in the middle and below, where the hand takes it, and how your friend sees it  
+*1:23 AM, step Chris's own round. File: `docs/pictures/2027-01-01/0123-picking-things-up.jpg`*
+
 ### The fire hall, before and after
 
 ![The fire hall, before on the left and after on the right, from the street, from the side and inside: tan metal walls, a red roof, three big doors, real windows, a propane tank on the generator and a yellow stand under the work light](2027-01-01/0104-fire-hall-before-after.jpg)
