@@ -180,6 +180,7 @@ import { createTown } from './world/town';
 import { silosGround, silosSolids, silosTops } from './world/silos';
 import { raiseSilos } from './world/silosView';
 import { shown as signs_, visits as visits_ } from './world/groundwork';
+import { ownAtEdge } from './world/edge';
 import { FIXTURES, fixtureSolids, stays as stillStands, walkGround } from './world/own';
 import { putFixtures } from './world/fixturesView';
 import type { Canvases } from './world/canvas';
@@ -337,7 +338,7 @@ async function main() {
   const weather = weatherMap(), worn = wornMaterial(tier, weather), tires = loadTires();
   for (const w of [weather, worn, tires]) w.catch(() => {}); // reported where it is awaited
   const yards = newYards(HERE), beds = yards.flatMap((y) => y.beds);
-  const land = await createLandscape({ canvas, tier, same: ROOM !== null, older: tuner.way === 'webgl2', layout: LAND, bare: [...(HERE === 'concrete' ? [noGrass(walkGround(0.16), 0.05)] : []), ...(HERE === 'concrete' && LAND.size > 1700 ? silosGround() : []), ...CAMPS.map(clearing), ...beds.map(earth), ...(LAND.overgrown ? [] : [...OPEN.map((o) => o.plot), ...KIT].map((i) => noGrass(PLOTS[i].p))), ...YEARS.flatMap((y, i) => (y.gone ? [noGrass(PLOTS[i].p, 0)] : [])), ...OPEN.filter((o) => o.plan === 'fire').map((o) => noGrass(rampOn(PLOTS[o.plot].sides[PLOTS[o.plot].front]), 0.1)), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => (i.look || i.kind === 'dumpster' ? noGrass(i.points, 0.2) : { ...noGrass(i.points, 0.3), gravel: undefined, grass: true as const })), ...GROUNDS.bare], paint: GROUNDS.paint, onProgress: (stage, frac) => { if (stage !== 'shaders') bar.at(stage, frac); } });
+  const land = await createLandscape({ canvas, tier, same: ROOM !== null, older: tuner.way === 'webgl2', layout: LAND, bare: [...(HERE === 'concrete' ? [noGrass(walkGround(0.16), 0.05)] : []), ...(HERE === 'concrete' && LAND.size > 1700 ? silosGround() : []), ...CAMPS.map(clearing), ...beds.map(earth), ...(LAND.overgrown ? [] : [...OPEN.map((o) => o.plot), ...KIT].map((i) => noGrass(PLOTS[i].p))), ...YEARS.flatMap((y, i) => (y.gone ? [noGrass(PLOTS[i].p, 0)] : [])), ...OPEN.filter((o) => o.plan === 'fire').map((o) => noGrass(rampOn(PLOTS[o.plot].sides[PLOTS[o.plot].front]), 0.1)), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => (i.look || i.kind === 'dumpster' ? noGrass(i.points, 0.2) : { ...noGrass(i.points, 0.3), gravel: undefined, grass: true as const })), ...GROUNDS.bare, ...ownAtEdge(KEPT_STANDING, LAND.size)], paint: GROUNDS.paint, onProgress: (stage, frac) => { if (stage !== 'shaders') bar.at(stage, frac); } });
   const { camera, renderer, valley, scene } = land;
   const beacons = GATES[HERE].map((gate) => roadBeacon(gate, valley.heightAt)); for (const b of beacons) scene.add(b.object);
   bar.at('town');

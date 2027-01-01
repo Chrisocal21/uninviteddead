@@ -89,7 +89,7 @@ The south until it is complete: real shapes for the whole area, then detail, the
 
 On every side of the map there are stretches with no trees, where you look out over the bare, flat ground outside. Three rows of trees go along those stretches, two where there is little room, so they block the view.
 
-- [ ] Only where it is bare. Where woods stand already, leave them
+- [ ] Only where it is bare. Where woods stand already, leave them. **Built, not looked at in the game yet:** 1,634 trees along 2.8 km of bare edge, letter Q in "Go to". Only the rivers, the lake and the roads are open
 - It must not look planted in rows: uneven gaps, different sizes and kinds, a few bushes in front, like the woods we have
 - Roads and rivers stay open, and so do the Road Closed signs. The trees come close on both sides there, so you only see out through a narrow gap. Off the runway, and out of everything from 1, 2 and 3 below
 - Simple trees that cost little. The speed rule counts here too. Nothing a player built in an old save gets covered

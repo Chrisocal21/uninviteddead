@@ -36,7 +36,7 @@ describe('the table of places', () => {
   });
   it('a door looks the way the table says', () => { const b = BLOCKS.find((q) => q.n === 2 && q.main)!, d = doorAt(b, 5); expect(d.x).toBeLessThan(b.x - 20); expect(d.z).toBeCloseTo(b.z, 5); });
   it('you can go to every sign: on dry ground, out of every block, and looking at it', () => {
-    const all = visits(); expect(all.length).toBe(signsOf().length); for (const v of all) { expect(v.name).toMatch(/^[0-9A-P]+\. \S/); expect(wet(v.x, v.z), v.name).toBe(false); for (const b of BLOCKS) expect(sdPolygon(v, roundOf(b)), `${v.name}, ${b.n}`).toBeGreaterThan(0.4); }
+    const all = visits(); expect(all.length).toBe(signsOf().length); for (const v of all) { expect(v.name).toMatch(/^[0-9A-Z]+\. \S/); expect(wet(v.x, v.z), v.name).toBe(false); for (const b of BLOCKS) expect(sdPolygon(v, roundOf(b)), `${v.name}, ${b.n}`).toBeGreaterThan(0.4); }
     const s = signsOf()[0], v = all[0]; expect(Math.hypot(v.x - Math.sin(v.yaw) * 5 - s.x, v.z - Math.cos(v.yaw) * 5 - s.z)).toBeLessThan(0.01);
   });
   it('every number can be written', () => { for (const s of signsOf()) for (const c of s.text) expect(longOf(c), c).toBeGreaterThan(0.01); });

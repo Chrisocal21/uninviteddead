@@ -28,6 +28,7 @@ import { TOWN_LOTS } from './frontage';
 import { RAMP, ambulance, clearRamp } from './station';
 import { tradesOf, type Fixed } from './trades';
 import survey from './survey-heights.json';
+import { edgeTrees } from './edge';
 import { fitSurveyRoof, type Survey } from './survey';
 import { backOf, bridgeEnds, bridgesOf, plotAt, pts, roadsOf, under, type Area, type Open } from './square';
 
@@ -145,5 +146,5 @@ const BEFORE = { plots: PLOTS.length, roads: ROADS.length, walks: CONCRETE.walks
   CLUTTER.items = [...CLUTTER.items.slice(0, BEFORE.items), ...CLUTTER.items.slice(BEFORE.items).filter((i) => !off.has(i))]; CLUTTER.wires = CLUTTER.wires.filter(([a, b]) => !off.has(a) && !off.has(b)); }
 /** Last of all, when everything that keeps away from them has its place: what grew into a way in to one of the real buildings is not there. */
 if (CONCRETE.planted) CONCRETE.planted = CONCRETE.planted.filter((v) => !v.grows || !keptFree(v));
-/* the last of all, so that nothing else moves */ CONCRETE.planted = [...(CONCRETE.planted ?? []), ...silosWeeds(), ...churchHedge()];
+/* the last of all, so that nothing else moves */ CONCRETE.planted = [...(CONCRETE.planted ?? []), ...silosWeeds(), ...churchHedge(), ...edgeTrees(CONCRETE.size, ROADS, [...PLOTS.map((q) => q.p), ...LOTS, ...BLOCKS.map((b) => roundOf(b, 0.6)), ...LAYS.map((l) => l.round), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => i.points), ...GATES.concrete.map(({ arrive: { x, z } }) => pts([[x - 6, z - 6], [x + 6, z - 6], [x + 6, z + 6], [x - 6, z + 6]]))])];
 export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADES_, clutter: CLUTTER, kit: KIT, years: YEARS, first: BEFORE, sites: [{ piece: 'school', ...SCHOOL_AT }, { piece: 'field', ...FIELD_AT }, { piece: 'groundwork' }] };
