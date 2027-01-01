@@ -94,6 +94,8 @@ export type LandscapeOptions = {
   layout?: Layout;
   /** Ground somebody has built on since the land was made: no grass or small plants there. The land itself stays as it was. */
   bare?: Bare[];
+  /** Asphalt and slabs that came after the land was made: only painted on it, which moves nothing. */
+  paint?: { tar: { x: number; z: number }[][]; slabs: { x: number; z: number }[][] };
   /** Height samples along each side (default: one every 0.78 m). */
   grid?: number;
   /** Called with 0 as each step of loading starts, and with 1 as a step of making the land ends. */
@@ -199,7 +201,7 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
   const say = o.onProgress ?? (() => {});
 
   const stones = (o.bare ?? []).flatMap((p) => (p.grass || p.gravel === false ? [] : [p.gravel ?? [{ x: p.x0, z: p.z0 }, { x: p.x1, z: p.z0 }, { x: p.x1, z: p.z1 }, { x: p.x0, z: p.z1 }]]));
-  const ways = paintWays({ ...layout, lots: [...(layout.lots ?? []), ...stones] }); ways.ready.catch(() => {}); // `warm` waits for it
+  const ways = paintWays({ ...layout, lots: [...(layout.lots ?? []), ...stones], tar: o.paint?.tar, walks: [...(layout.walks ?? []), ...(o.paint?.slabs ?? []).map((points) => ({ half: 0, points, solid: true as const }))] }); ways.ready.catch(() => {}); // `warm` waits for it
   const redRock = layout.real ? Promise.resolve(null) : loadSkyline(), hills = layout.real ? loadFar(layout.real.base) : Promise.resolve(null);
   const ground = loadGroundSets(tier); // photo textures download and decode while the land is made
   const plantTex = Promise.all([ground.then(() => loadBarkSets()), loadCards(tier === 'high' ? 512 : 256), loadFlowerCards(tier === 'high' ? 256 : 128)]); // bark after the ground: one decode at a time

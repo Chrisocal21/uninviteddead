@@ -5,6 +5,7 @@ import { look, type Site } from './fronts';
 import { HALL, type Own } from './own';
 import { green } from './churchView';
 import { white } from './hillView';
+import { hangar } from './hangarView';
 import { BASE, Frame, IRON, METAL, bare, gabled, rakes, room, row, saddle, slab, windows, writing } from './ownParts';
 import { hang, type Pic } from './pictures';
 import type { Plot } from './plots';
@@ -65,5 +66,5 @@ function hall(c: Crew, q: Plot, { groundAt }: Site) {
   if (age > 0.4) fallenShingles(trim, q.p[5], q.p[0], { x: 1, z: 0 }, ROOF, (x, z) => groundAt(x, z) - q.floor, 7);
 }
 
-const VIEWS: Record<Own, (c: Crew, q: Plot, site: Site) => void> = { hall, green, white };
+const VIEWS: Record<Own, (c: Crew, q: Plot, site: Site) => void> = { hall, green, white, hangar };
 export function own(c: Crew, q: Plot, site: Site) { VIEWS[q.own!](c, q, site); }

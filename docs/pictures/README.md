@@ -8,6 +8,20 @@ Pictures from the game, for updates and for showing off. Every one is taken in t
 
 ## Jan 1, 2027
 
+### The map with Chris's ten fixes
+
+![The whole town from above, drawn from the game's own map data and not taken in the game: now with the six hangars, the ball fields, the bridges, the concrete yard, the missing streets and two trails up the mountain](2027-01-01/1512-town-map-ten-fixes.jpg)
+
+The whole town from above, drawn from the game's own map data and not taken in the game: now with the six hangars, the ball fields, the bridges, the concrete yard, the missing streets and two trails up the mountain.  
+*3:12 PM, lane 1. File: `docs/pictures/2027-01-01/1512-town-map-ten-fixes.jpg`*
+
+### All 61 places on the map
+
+![The whole town from above, drawn from the game's own map data and not taken in the game: all 61 places with their number, colored by how far each one is. A black ring means the spot is a guess](2027-01-01/1220-town-map-61-places.jpg)
+
+The whole town from above, drawn from the game's own map data and not taken in the game: all 61 places with their number, colored by how far each one is. A black ring means the spot is a guess  
+*12:20 PM, step The whole town gets laid out first. File: `docs/pictures/2027-01-01/1220-town-map-61-places.jpg`*
+
 ### The high school, before and after
 
 ![The high school over the road, before on the left and after on the right: from the side of the town with its name, the rock, the crosswalk and the pole, and from the other side with the entrance, the slabs of rock and the long wall of blocks](2027-01-01/0840-high-school-before-after.jpg)

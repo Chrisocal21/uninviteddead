@@ -37,6 +37,7 @@ export function roadPixels(layout: Layout): Uint8Array<ArrayBuffer> | null {
     draw(apron, 8, 0, (x, z) => sdPolygon({ x, z }, apron));
   }
   for (const w of layout.walks ?? []) for (const corner of w.tar ?? []) draw(corner, 8, 0, (x, z) => sdPolygon({ x, z }, corner) - 0.06);
+  for (const t of layout.tar ?? []) draw(t, 8, 0, (x, z) => sdPolygon({ x, z }, t));
   for (const lot of layout.lots ?? []) draw(lot, 8, 1, (x, z) => sdPolygon({ x, z }, lot));
   paint(layout, px);
   ways(layout, px, both.subarray(n * n * 4));

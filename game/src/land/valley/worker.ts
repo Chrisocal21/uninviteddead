@@ -23,7 +23,7 @@ const help = (share: Share) => new Promise<TileData[]>((done) => {
 
 scope.onmessage = async ({ data: req }: MessageEvent<GenerateRequest>) => {
   try {
-    const real = req.layout.real && (await loadReal(req.layout.real.base, req.layout.real.river, req.layout.size, req.layout.real.inner));
+    const real = req.layout.real && (await loadReal(req.layout.real.base, req.layout.real.river, req.layout.size, req.layout.real.inner, req.layout.real.filled));
     const data = await generateTogether(req.layout, {
       grid: req.grid, real,
       onProgress: (stage, frac) => scope.postMessage({ id: req.id, progress: { stage, frac } } satisfies GenerateResponse),

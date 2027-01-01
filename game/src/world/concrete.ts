@@ -1,5 +1,6 @@
 /** The first square mile: the real land around Concrete, Washington. x runs east, z runs south, (0, 0) is the middle. */
 import type { Layout, Pt } from '../land/valley/types';
+import { sdPolygon } from '../land/valley/geom';
 import data from './places.json';
 import ring from './ring.json';
 import traced from './traced.json';
@@ -18,8 +19,9 @@ import { droppedOf, queueOf } from './queue';
 import { yardsOf } from './backyards';
 import { grillsOf } from './grills';
 import { churchGround, churchHedge, keptFree, markOwn } from './own';
-import { SCHOOL_AT, SCHOOL_LAWN, SCHOOL_LINED, SCHOOL_POLES, SCHOOL_ROUND, SCHOOL_TREES, SCHOOL_UNDER, SCHOOL_WALK, offSchool } from './school';
+import { FIELD_AT, SCHOOL_AT, SCHOOL_LAWN, SCHOOL_LINED, SCHOOL_POLES, SCHOOL_ROUND, SCHOOL_TREES, SCHOOL_UNDER, SCHOOL_WALK, offSchool } from './school';
 import { silosWeeds } from './silos';
+import { BLOCKS, FILLED, LAYS, mapped, roundOf } from './groundwork';
 import { along, paving, plotOf } from './plots';
 import { newYards } from '../farm/garden';
 import { TOWN_LOTS } from './frontage';
@@ -77,10 +79,10 @@ CLUTTER.items.push(ambulance()); // after everything that was there, so that kee
 const LOTS = [...TOWN_LOTS.concrete, ...(CLUTTER.parking ?? [])];
 
 export const CONCRETE: Layout = {
-  real: { base: '/assets/map/', version: 7, river: [...data.river, ...ring.river] as [number, number, number][], inner: 2 * BEGAN },
+  real: { base: '/assets/map/', version: 7, river: [...data.river, ...ring.river] as [number, number, number][], inner: 2 * BEGAN, filled: [FILLED] },
   seed: 98237, size: TOWNS.concrete.size, floor: 0, rim: 0, base: 'meadow', unmown: true,
   ridges: [], areas: [], lake: { outline: [], depth: 0, level: 0 }, river: { points: [], width0: 0, width1: 0, depth: 0 },
-  roads: ROADS, walks: churchGround(WALKS, PLOTS.find((q) => q.own === 'white')!), lots: LOTS, bridgeEnds: BRIDGES.flatMap(bridgeEnds), pads: PLOTS.map((q) => ({ points: q.p, floor: q.floor })),
+  roads: ROADS, mapped: mapped(), walks: churchGround(WALKS, PLOTS.find((q) => q.own === 'white')!), lots: LOTS, bridgeEnds: BRIDGES.flatMap(bridgeEnds), pads: PLOTS.map((q) => ({ points: q.p, floor: q.floor })),
   clear: [...OUTLINES, ...BRIDGES.map(under), ...LOTS],
   // the number keys go to these. The last is where the game starts.
   viewpoints: VIEWS,
@@ -115,6 +117,8 @@ CLUTTER.left!.push(...yardsOf({ plots: PLOTS, years: YEARS, roads: ROADS, taken:
  * The volunteer fire station, by the aerial photo: the red roof on the south side of Main Street, between the fenced garden and the old office of the cement works. The register has its number, but an outline
  * that is two metres off. Ours is as long as the real one and a little less deep. One long hall of sheet metal, tan with a red roof, its ridge along the street. Its door is beside the three for the engines, and the yard in front of it and beside it is paved as far as the sidewalk.
  */
+/** A spot in each of the hangars, from west to east. */
+const HANGARS = [[-880, 1096], [-850, 1101], [-813, 1102], [-773, 1102], [-727, 1102], [-485, 1100]] as const;
 const HALL = { n: 293, p: pts([[-818.2, 223.6], [-818.2, 237.4], [-841, 237.4], [-841, 223.6]]), front: { x: -829.6, z: 223.6 }, yard: pts([[-814.5, 211.4], [-814.5, 223.3], [-841.6, 223.3], [-841.6, 237], [-851, 237], [-851, 211.4]]) };
 const BEFORE = { plots: PLOTS.length, roads: ROADS.length, walks: CONCRETE.walks!.length, items: CLUTTER.items.length }, LOTS_BEFORE = LOTS.length;
 {
@@ -122,6 +126,8 @@ const BEFORE = { plots: PLOTS.length, roads: ROADS.length, walks: CONCRETE.walks
   /** What was there before is in nobody's way: the old streets near the edge, and the old things beside them. */
   const keep = [...ROADS.flatMap((r) => r.points.slice(1).flatMap((b, k) => { const a = r.points[k], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 2)); return Array.from({ length: n + 1 }, (_, m) => ({ x: a.x + ((b.x - a.x) * m) / n, z: a.z + ((b.z - a.z) * m) / n, r: r.half + 0.4 })); })), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => ({ x: i.x, z: i.z, r: i.long / 2 + 0.5 })), ...GATES.concrete.map((g) => ({ ...g.arrive, r: 9 }))].filter((k) => Math.max(Math.abs(k.x), Math.abs(k.z)) > 700);
   const plots = homes.map((b) => plotOf(b, b.id, every, lines.filter((o) => o !== b.points))), hall = plots[HALL.n], ours: Open = { plot: HALL.n, plan: 'fire' }; Object.assign(hall, { storey: 4.9, floors: 1, top: hall.floor + 4.9, roof: 'gable', roofPeak: hall.floor + 4.9 + 2.1, door: 4.3 });
+  /** The six hangars by the runway: what the register has there are low sheds. They keep their number, outline and door, and stand as high as a hangar. */
+  for (const [x, z] of HANGARS) { const q = plots.find((o) => sdPolygon({ x, z }, o.p) < 0)!, T = 4.6; Object.assign(q, { own: 'hangar', storey: T, floors: 1, top: q.floor + T, roof: 'gable', roofPeak: q.floor + T + 1.6 }); }
   const front = hall.sides[hall.front]; for (let x = RAMP.from; x < RAMP.to - 3; x += 3) for (let o = 2; o <= RAMP.out; o += 3) keep.push({ ...along(front, x, o), r: 3.4 }); // nothing stands in the way of the engines
   const walks = paving(plots, streets), all = clutterOf(plots, streets, [], keep, [backOf(plots, ours)], walks, new Set(), undefined, halfOf('concrete'));
   /** An old save may have something of its own standing wherever one could get then: nothing new stands there. */
@@ -134,7 +140,10 @@ const BEFORE = { plots: PLOTS.length, roads: ROADS.length, walks: CONCRETE.walks
 { const at = (p: Pt): Pt => ({ x: p.x + SCHOOL_AT.x, z: p.z + SCHOOL_AT.z }); CONCRETE.under = [SCHOOL_UNDER]; CONCRETE.unpainted = [SCHOOL_LINED]; CONCRETE.clear!.push(SCHOOL_ROUND.map(at), ...SCHOOL_LAWN.map((p) => p.map(at))); CONCRETE.walks!.push({ half: 0.8, points: SCHOOL_WALK.map(at), sidewalk: true, curbSide: 1 }); CONCRETE.planted = [...(CONCRETE.planted ?? []), ...SCHOOL_TREES.map((t) => ({ ...at(t), size: t.size, fir: true }))];
   const poles = SCHOOL_POLES.map((p, i) => ({ ...make('pole', at(p), -Math.PI / 2, 7100 + i), road: { x: -p.x, z: 0 } })), [foot, over] = poles, last = CLUTTER.items.filter((i) => i.kind === 'pole' && Math.abs(i.x - foot.x) < 4 && i.z < foot.z).reduce((p, q) => (q.z > p.z ? q : p));
   CLUTTER.items.push(...poles); CLUTTER.wires.push([last, foot], [foot, over]); }
+/** What was rolled along the new streets and stands where the runway, a lot or a new building goes now is not there: poles with their wires, boxes, a fence. What stands in the old part of the town, and every car, stays. */
+{ const at = [...BLOCKS.map((b) => roundOf(b, 0.6)), ...LAYS.filter((l) => l.as !== 'grass').map((l) => l.round)], off = new Set(CLUTTER.items.slice(BEFORE.items).filter((i) => !i.look && i.kind !== 'paper' && at.some((p) => i.points.some((q) => sdPolygon(q, p) < 0.2) || sdPolygon(i, p) < 0.2)));
+  CLUTTER.items = [...CLUTTER.items.slice(0, BEFORE.items), ...CLUTTER.items.slice(BEFORE.items).filter((i) => !off.has(i))]; CLUTTER.wires = CLUTTER.wires.filter(([a, b]) => !off.has(a) && !off.has(b)); }
 /** Last of all, when everything that keeps away from them has its place: what grew into a way in to one of the real buildings is not there. */
 if (CONCRETE.planted) CONCRETE.planted = CONCRETE.planted.filter((v) => !v.grows || !keptFree(v));
 /* the last of all, so that nothing else moves */ CONCRETE.planted = [...(CONCRETE.planted ?? []), ...silosWeeds(), ...churchHedge()];
-export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADES_, clutter: CLUTTER, kit: KIT, years: YEARS, first: BEFORE, sites: [{ piece: 'school', ...SCHOOL_AT }] };
+export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADES_, clutter: CLUTTER, kit: KIT, years: YEARS, first: BEFORE, sites: [{ piece: 'school', ...SCHOOL_AT }, { piece: 'field', ...FIELD_AT }, { piece: 'groundwork' }] };

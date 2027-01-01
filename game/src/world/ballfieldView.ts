@@ -1,6 +1,6 @@
 /** Draws the ball field on Main Street and the playground behind it (`ballfield.ts` says where and how big): backstop, dugouts, stand, shed, bases, and swings, slide and roundabout. */
 import { happened, luck, since, town } from './age';
-import { BACKSTOP, BASE_LINE, DUGOUT, GEAR, HOME, MOUND, SLIDE, SPINNER, STAND, SWINGS, type FieldKind } from './ballfield';
+import { BACKSTOP, BASE_LINE, DUGOUT, GEAR, MOUND, SLIDE, SPINNER, STAND, SWINGS, isHome, type FieldKind } from './ballfield';
 import { quad, shaded, type V } from './facade';
 import type { Put } from './fixturesView';
 import { look } from './fronts';
@@ -37,7 +37,7 @@ const backstop: Put = ({ shell, trim }, f) => {
   if (age > 0.4) trim.beam([1.8, 0.96, 0.05], [1.35, 1.8, 0.42], 0.02, 0.5, WIRE, [0, 1, 0.4]); // the torn piece curls out
 };
 const dugout: Put = ({ shell, trim }, f) => {
-  const age = town.age, { wide: w, deep: d, high, way } = DUGOUT, x = w / 2, home = f.x < HOME.x, GREEN = paint(age, 0.07, 0.24, 0.14), WALL = look('block', 0.95 - 0.22 * age, 0.95 - 0.2 * age, 0.9 - 0.24 * age), LOW = look('block', 0.2, 0.36 - 0.05 * age, 0.26), PLANK = wood(age), back = -d / 2;
+  const age = town.age, { wide: w, deep: d, high, way } = DUGOUT, x = w / 2, home = isHome(f), GREEN = paint(age, 0.07, 0.24, 0.14), WALL = look('block', 0.95 - 0.22 * age, 0.95 - 0.2 * age, 0.9 - 0.24 * age), LOW = look('block', 0.2, 0.36 - 0.05 * age, 0.26), PLANK = wood(age), back = -d / 2;
   for (const [y0, y1, l] of [[-0.6, 1.05, LOW], [1.05, high, WALL]] as const) { shell.box(0, y0, back + 0.1, w, y1 - y0, 0.2, l); for (const s of [-1, 1]) shell.box(s * (x - 0.1), y0, 0.1, 0.2, y1 - y0, d - 0.2, l); }
   shell.slab(-x, x, -0.5, 0.04, back, d / 2, BASE); for (const u of [-x + 0.08, -x + way, x - way, x - 0.08]) shell.beam([u, -0.3, d / 2 - 0.08], [u, high, d / 2 - 0.08], 0.1, 0.1, GREEN, [0, 0, 1]);
   // the roof falls to the back; whole bays of it are gone after so many winters

@@ -2,7 +2,8 @@
 import type { RiverSample } from './generate/carve';
 import type { HeightGrid } from './generate/shape';
 import type { WaterMaps } from './generate/carve';
-import { SAMPLE, gridOf } from './types';
+import { sdPolygon } from './geom';
+import { SAMPLE, gridOf, type Pt } from './types';
 
 /** Samples across the far hills, and how far out they reach (m). */
 const FAR_GRID = 813;
@@ -73,13 +74,19 @@ export async function loadFar(base: string): Promise<FarHills> {
   return { grid: FAR_GRID, h: unpack(await unzip(`${base}far.dat`), FAR_GRID, 0.1, 0) };
 }
 
+/** Ground that somebody filled up where there was water: dry in there, nowhere lower than `high`, and its edge falls off softly to the land around it. */
+export type Filled = { round: readonly Pt[]; high: number };
 /** Everything the generator needs to know about the real square, so many metres across. `inner`: how wide the land was that it began with, if it has grown since. */
-export async function loadReal(base: string, course: [number, number, number][], size: number, inner = size): Promise<RealLand> {
+export async function loadReal(base: string, course: [number, number, number][], size: number, inner = size, filled: readonly Filled[] = []): Promise<RealLand> {
   const grid = gridOf(size), wide = (grid - 1) * SAMPLE, m = (grid - 1) / 2 + 1, cells = m * m, first = gridOf(inner), fm = (first - 1) / 2 + 1;
   const [land, level, wet, wood, ring] = await Promise.all(['land', 'level', 'water', 'woods', ...(inner < size ? ['ring'] : [])].map((f) => unzip(`${base}${f}.dat`)));
   const old: Files = { grid: first, h: unpack(land, first, 0.02, -100), stand: unpack(level, fm, 0.02, -100), kind: new Uint8Array(wet, 0, fm * fm).slice(), way: new Int8Array(wet, fm * fm, fm * fm * 2), woods: new Uint8Array(wood) };
   const { h, stand, kind, way, woods: w } = ring ? around(old, ring, grid) : old, flow = new Float32Array(cells * 2);
   const cell = wide / (m - 1), half = wide / 2;
+  for (const f of filled) {
+    const p = f.round as Pt[], xs = p.map((q) => q.x), zs = p.map((q) => q.z), SOFT = 6, each = (n: number, step: number, put: (c: number, d: number) => void) => { const from = (v: number) => Math.max(0, Math.floor((v - SOFT + half) / step)), to = (v: number) => Math.min(n - 1, Math.ceil((v + SOFT + half) / step)); for (let j = from(Math.min(...zs)); j <= to(Math.max(...zs)); j++) for (let i = from(Math.min(...xs)); i <= to(Math.max(...xs)); i++) { const d = sdPolygon({ x: i * step - half, z: j * step - half }, p); if (d < SOFT) put(j * n + i, d); } };
+    each(m, cell, (c, d) => { if (d < 1) kind[c] = way[2 * c] = way[2 * c + 1] = 0; }); each(grid, wide / (grid - 1), (c, d) => { h[c] = Math.max(h[c], f.high - Math.max(0, d) * 0.4); });
+  }
   for (let c = 0; c < cells; c++) {
     if (kind[c] !== 2) continue;
     // how fast: from how far the water drops over 20 m downstream

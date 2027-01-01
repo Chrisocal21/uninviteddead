@@ -60,7 +60,7 @@ describe('the school over the road, on its real ground', () => {
 describe('its field', () => {
   it('the track goes all the way round and stays off the grass inside', () => {
     const track = fieldGround().filter((q) => q.gravel); expect(track.length).toBe(2);
-    for (let a = 2; a < 360; a += 5) { const c = Math.cos((a * Math.PI) / 180), s = Math.sin((a * Math.PI) / 180); let hit = 0; for (let r = 10; r < 60; r += 0.4) { const p = { x: c * r, z: s * r }; if (track.some((q) => sdPolygon(p, q.gravel as Pt[]) < 0)) { hit++; expect(outOfTrack(p.x, p.z)).toBeLessThan(0.2); expect(outOfTrack(p.x, p.z, true)).toBeGreaterThan(-0.2); } } expect(hit).toBeGreaterThan(6); }
+    for (let a = 2; a < 360; a += 5) { const c = Math.cos((a * Math.PI) / 180), s = Math.sin((a * Math.PI) / 180); let hit = 0; for (let r = 10; r < 100; r += 0.4) { const p = { x: c * r, z: s * r }; if (track.some((q) => sdPolygon(p, q.gravel as Pt[]) < 0)) { hit++; expect(outOfTrack(p.x, p.z)).toBeLessThan(0.2); expect(outOfTrack(p.x, p.z, true)).toBeGreaterThan(-0.2); } } expect(hit).toBeGreaterThan(6); }
   });
   it('the stand and the board are beside it, the goals inside the track', () => { for (const x of [-STAND.long / 2, 0, STAND.long / 2]) expect(outOfTrack(STAND.x + x, STAND.z)).toBeGreaterThan(0.8); expect(outOfTrack(BOARD.x, BOARD.z)).toBeGreaterThan(0.5); for (const q of GOALS_) for (const s of [-1, 1]) expect(outOfTrack(q.x, q.z + (s * q.apart) / 2, true)).toBeLessThan(0); expect(outOfTrack(TRACK.long / 2 + 1, 0)).toBeCloseTo(1, 5); });
 });

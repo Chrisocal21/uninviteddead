@@ -1,0 +1,77 @@
+# Camp and First Crafts
+
+*Part 4 of the plan. The map of all parts is in [MASTER.md](../MASTER.md). Chris's own words of Jan 1, 2027, afternoon. Where this disagrees with an older note, this one wins. It is lane 2 of [TWO_LANES.md](TWO_LANES.md), lane 1 is the map in [THE_LIST.md](THE_LIST.md).*
+
+**It is one test:** go out, gather, come back, build a camp, craft, store, sleep. All numbers go in one file, so that Chris can tune them: `game/src/camp/numbers.ts`.
+
+**Rules:** short tests while working, one look per step, everything on the test version, nothing live until Chris says yes. Questions for him go in [CHRIS_TESTS.md](CHRIS_TESTS.md), and the work goes on.
+
+## The camp circle
+
+- [ ] A burning campfire makes a small circle. That is your first camp, and nothing decays. It has fuel slots, and the circle is there only while it burns. Circles that overlap are one camp
+- [ ] Wood burns down to coals. Take the logs out and the coals keep the circle going: smaller, longer, barely visible, no cooking and no warmth. A big fire at night slowly draws the dead that are near
+- [ ] **The job box:** a beat-up metal contractor's box. Found, not crafted: one in the contractor's yard, a few more around town. Put it down and the circle gets bigger, and decay starts. You fill it with what the place is built from, and it uses that for repairs. The days left show on the lid. They count only while you play
+- [ ] Placing a campfire shows four seat spots around it. Fill none, some or all, and nudge each one. Nothing else is laid out for you. You can have several fires
+
+## By hand
+
+| | What | Made of | What it does |
+|---|---|---|---|
+| [ ] | Rope | 3 fiber | |
+| [ ] | Basket | 8 sticks, 2 rope | 6 slots (not 8) |
+| [ ] | Rough crafting table | 20 sticks, 4 rope | 6 slots of its own. The table we have now becomes the better one for later |
+| [ ] | Bedroll | 6 fiber, 4 rope | You wake up there, but it gives only half the rest. When you place yours, the companion places their own |
+| [ ] | Tripod | 3 sticks, 1 rope | |
+| [ ] | Stick crate | 12 sticks, 3 rope | 12 slots |
+| [ ] | Drying rack | 4 sticks, 2 rope | Near the fire |
+| [ ] | Stone axe, stone pickaxe | 1 stick, 1 stone, 2 rope each | Slow, and they wear out |
+| [ ] | Torch | 1 stick, 1 rag | Lit at the fire. Burns a few minutes, and the dead can see it |
+| [ ] | 2 rags | 1 piece of clothing | |
+| [ ] | Rough bandage | 2 rags | Boiled and dried rags make a clean one that heals more |
+| [ ] | Storage rack | 4 logs, 4 rope | Holds 3 full boxes or 6 half boxes, and fits under a normal ceiling |
+
+## At the benches
+
+- [ ] **Woodworking bench,** made at the rough table: 6 logs, 4 rope
+- [ ] There: 1 log and a saw make 4 planks. The saw is found in the hardware store, garages and sheds
+- [ ] **Wood box:** 8 planks and nails, 18 slots. Nails are found
+
+## Found only
+
+- [ ] Metal boxes, all pots and pans, the fire barrel (an old drum, you knock the holes in with a tool)
+- [ ] Kitchens have different ones, and not every house has any. The big soup pot is in a restaurant and cooks more at once
+- [ ] Mice get into food in stick and wood boxes, not in metal
+
+## Storage
+
+- [ ] Every box has a switch: Pull or Don't pull. The crafting table takes what it needs from its own slots and from every Pull box inside the circle
+- [ ] The companion has a box of their own, an old wooden footlocker. The table can pull from it. When a friend takes over the companion, the companion's things go in there, and the friend gets back what they had last time
+- [ ] Anything you placed: scroll to Pocket or Dismantle. It has to be empty. Pocketed, it goes on the hotbar, and you place it from there. No loading single boxes onto the truck bed
+
+## Wood and stone
+
+- [ ] There is one kind of log: a short, stubby round. It replaces the long log seats. It is a stool, a chopping block or firewood. Put one on another and chop: 4 pieces of firewood, one swing each
+- [ ] Skinny trees give only branches. Real trees give rounds by size, a big fir 20 or more. A big boulder gives about 50 stones
+- [ ] The size sets how much there is. The tool sets your share and the speed: stone axe, homemade axe, fire axe. The same for stone
+- [ ] Rocks, sticks, fiber, bushes and trees come back. So do the dead. What you loot in town does not
+
+## Your body
+
+- [ ] Running drains energy, walking brings it back. The longer you are up, the more of the bar turns red, and energy cannot go above that until you rest. Sitting wins a little back: by the fire the most, then a chair, then the car
+- [ ] Soda: about half the thirst of water and a little energy, then a crash that costs more than it gave
+- [ ] Thirst and energy drop too fast right at the start. Slow them down on the first day
+
+## Models
+
+- Use the ones we own first: axe_stone, pickaxe_stone, torch, rope, drying-rack, and the camp models in the `ready` folder
+- For the job box and the footlocker: check what we have and what is free for commercial use. If nothing fits, tell Chris, and he makes them in Meshy
+- **When the files are there: Chris's six Meshy clothes** (shirt, rain jacket, jeans, boots, cap, gloves). Once they are in `assets-inbox`, one background agent gets them ready like the bags: about 1,500 triangles, one 512 texture set, real size. The cap gets darker and dirtier, the gloves have to be two, and the white specks on the boots go. No Meshy credits. They are for the slots and the ground
+
+## Written down for later, not built now
+
+- **A forge:** 20 stone, 40 clay, a bellows from planks and a hide or an old tarp, and an anvil you find. It makes the head for the homemade axe (plank handle, head, 2 rope), which you learn by finding the fire axe. Clay comes only from the riverbank and the islands, by hand or faster with a shovel
+- A third rope on the stone axe as a grip, for a tiny boost
+- A plane drops a trail of flares that leads to a supply box
+- More clothes, several for each of the two
+- Carrying furniture out of houses to your own place
+- The swap meet above Pine Street and the walk through town street by street are in [THE_LIST.md](THE_LIST.md)

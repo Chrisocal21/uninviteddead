@@ -8,6 +8,91 @@ The map today has 249 buildings, each on the spot of a real one. More houses com
 
 **For the Claude on the laptop: fetch `notes` again by yourself after every building you finish,** and look at the top of [TODAY.md](TODAY.md). Then Chris does not have to paste anything.
 
+## The whole town gets laid out first (Chris, Jan 1, 2027)
+
+**This is the one job list for the map.** It replaces every earlier note about the school field, the roof and the trees, the railroad trail, and "place first, polish later".
+
+### Rules for all of it
+
+- **The box is locked.** The town stays the size it is now, no more land. A place that really lies outside gets the nearest spot that fits, and that is said
+- **Only the town you are in gets loaded.** It works like that today and stays so. Check that nothing of the second town is loaded or drawn while you are in the first, except what the trip needs. The other towns still show on the map. The road trip stays as it is. Flying in the test mode stops at the edge
+- **Everything goes on the test version, not live, until Chris says yes**
+- Our own names, no real businesses. Old saves keep every house and car where it was. What is finished is not touched, except for the fixes below
+- Small tests: does it load, can you walk, do saves work. Nothing takes over the computer without asking "Hands off? Say GO."
+- Claude does all of it. Codex gets an area for a bug check and the last polish only when Chris says so
+
+### Step 1: the groundwork, all 61 places in one go
+
+- [x] **One table in one file:** number, our name, spot, size, height, direction of the door, stage. It is `game/src/world/groundwork.ts`, Jan 1, 12:20 PM: 61 of 61 have a spot, 17 of them a guess. Number 10 and 59 are the same building. The real grocery (30) and the little library (32) lie outside the box, so they have the nearest spot that fits. **Tested in code, not looked at in the game yet**
+- [ ] Open, for step 3: the top of the dam is level now from the west bank to the rock in the east, but in the east there is no way up that rock yet. The power house (37) has only a footpath along the river, the bank is too steep for a driveway. The painted arrows in town still lead to the ball field on Main Street, not to the evacuation zone at the school
+- **Stages:** 0 not placed, 1 groundwork, 2 real shape, 3 detail, 4 aged, 5 inside
+- **A building:** level ground, the real outline, a plain solid block with the right height and roof shape, a path and a driveway to the road
+- **A field, lot, park or trail:** its real shape on the ground, in the right surface, edges marked
+- If a building stands there already, it is marked as the place. No second one
+- Each plain block has a small number you can read up close, only in the test version
+- No detail, no wear, no insides yet. Nothing blocks a road, a door or another building
+- If the real spot cannot be found: the best one, marked "guess"
+
+**Order:** the south first, then Main Street and the town, then river, dam and hills, then the edges.
+
+- [ ] **Airfield:** the runway must look like a runway, not a road: no lane lines, square ends, numbers, grass beside it. Hangars, emergency helipad, fuel tank, parking. **Ticked too early: the hangars were missing** (Chris, Jan 1)
+- [x] **School:** field with track and stands, gym, middle school, elementary school, district office, garden. The evacuation zone is built already, it goes on the real field
+- [x] **Ball field on Main Street:** a version is built and switched off. It goes in its real place and gets switched on
+- [x] **The dam** is only a gray lump today. Its real size and height, with the lake behind it at the right level
+- [x] **The new places, 49 to 61,** further down
+- [x] **The old railroad trail,** groundwork only: through town past the silos, with its trestles, the railcar bridge and a spot for one boxcar by the silos
+- [x] **The ways out,** groundwork only: school field, airfield, boat landing, roadblock on the highway west, the trail, and the hill above the school
+
+### Step 2: show Chris, then stop
+
+- [x] [The picture](pictures/2027-01-01/1220-town-map-61-places.jpg) is made. The speed is measured, seven spots in both: 72.6 frames a second with the new map, 70.6 before, so it costs nothing ([SPEED_LOG.md](SPEED_LOG.md)). Most of it: 2.9 at the school field, where the real field and its stand are new. Now Chris walks it. One picture of the whole map from above, every place numbered and colored by stage. The count, like "40 of 61 placed", and which spots are a guess. Speed before and after. **Then stop.** Chris walks it and says what is in the wrong spot
+
+### Step 2 is approved, with these fixes (Chris, Jan 1, 2027, afternoon)
+
+He went over the whole map picture. The groundwork is approved with the ten fixes below, then step 3, the south, goes ahead as planned. Everything stays on the test version, nothing goes live until he says yes. Where this disagrees with an older note, this one wins. The street names here are the real ones, so that we find them, spelled the way he said them. In the game they get our own names.
+
+- [ ] 1. **The gym (2)** looks like it is on top of the high school (1) and pushed up against the middle school (4). Check the real footprints. Nothing may overlap or flicker. If the real buildings touch, keep that and tell him. **Built, not looked at in the game yet:** the real high school, the round hall at its end and the gym really touch. Between the gym and the middle school is a gap of one or two metres. Ours stand the same way now. One corner of our gym did stand a metre inside the school, that is fixed, and the old picture drew the school as one full box, which made it look worse
+- [ ] 2. **The six hangars.** The list has them ticked, but there are none in `groundwork.ts`. They go in by the runway. **Built, not looked at in the game yet:** all six stand where the real ones stand, with their real size. The register had them as low sheds, so they keep their number. Big doors to the runway
+- [ ] 3. **Ball field:** number 13 is on Main Street. Check if there is a second real one by the school. If so, add it. **Built, not looked at in the game yet:** there is one, south of the elementary school: a full baseball field that opens to the northeast, and two small ones all of earth beside it. Letter K on the map
+- [ ] 4. **Missing streets:** Pine Street. The alley just above Evergreen Manor, between South Superior and South Wrights, with the houses along it. The alley above Duffy, between North Wrights and North Park. **Built, not looked at in the game yet:** Pine Street with its houses. The alley above Evergreen Manor runs at the north edge of it, through to South Superior. The one above Duffy runs behind the garages. Which two he means is our best guess. Also new: South Wrights goes on to the south like the real one
+- [ ] 5. **Robertson Court:** does it really end in a turnaround? Build it like the real one. **Built, not looked at in the game yet:** yes, the real one ends in a round turnaround, 25 metres across. So does ours
+- [ ] 6. **The houses north of Main Street,** from North Superior west to the end: a small rework, and a hunting trail from there up the mountain. **Built, not looked at in the game yet:** the alley behind the houses runs through to the next street now. The hunting trail (letter N) starts at the top of North Wrights and climbs about 155 metres, along the gentlest slopes there are
+- [ ] 7. **The streets above Limestone:** a small rework. One of them becomes a way into the backcountry. You can walk between the houses and into the trees behind them. **Built, not looked at in the game yet:** one missing street is in. The way into the backcountry (letter P) starts at the end of the street with the last houses, then goes on as a trail up the valley behind them
+- [ ] 8. **The cannabis shop** near Marnie's boutique is in the wrong spot. Move it. Our own made-up shop, with just a green plus on the sign. **Built, not looked at in the game yet:** there never was a cannabis shop in our town, so he must have seen another one. The real spot is just south of the highway, and that empty shop has a board with a green plus now (letter M)
+- [ ] 9. **Across from it is a pool of water,** around (146, 290). The water goes. It becomes a concrete contractor's yard: a big dirt lot you can drive into and loop around. The building and the open shed stay. Real photos only for looking, never in the repo. **Built, not looked at in the game yet:** the water is gone. A dirt lot with a heap in the middle to drive round, bins for sand and stones, one way up to the highway and one down to the road by the river (letter L)
+- [x] 10. **A new picture of the map,** with the hangars, the ball field and the highway bridge drawn in. [Here it is](pictures/2027-01-01/1512-town-map-ten-fixes.jpg)
+
+### Step 3: after his yes, area by area
+
+The south until it is complete: real shapes for the whole area, then detail, then age, then insides. Then the next area. The 302 buildings on the new land need their aging too.
+
+**Speed rule:** each building gets three versions: full up close, simple from across the street, a plain shape far away. Insides only exist when you are near. Measure the same seven spots after each area. If an area costs more than 3 frames a second, that gets fixed before the next one.
+
+**Fixes, together with the south:**
+
+- [ ] 1. **Walls that only exist from the front.** The low wall with HIGH SCHOOL on it, the one like it on the other side of the steps, and the long retaining wall can be seen through from behind. A real back and real thickness. Then every building and wall we made ourselves, from all sides and from above, with a list of what was found. A small automatic check so it cannot come back
+- [ ] 2. **The ramp.** Left of the entrance a handrail runs along the wall with only grass under it. The concrete ramp that belongs there, joined to the porch, rails on both sides, and you can walk it
+- [ ] 3. **The entrance.** Some white beams over the porch seem to end in the air: join them. Close the black gap beside the door frame
+- [ ] 4. **Leaning pipes on the front wall:** if they are loose drain pipes they stay, with a bracket or a broken end to see
+- [ ] 5. The roof gap above the three school windows
+- [ ] 6. The long retaining wall: level rows, not slanted
+- [ ] 7. The SLOW sign: its letters run over the border
+- [ ] 8. Rocks near the school look like flat slabs. A real shape, sunk into the ground
+- [ ] 9. Fir trees: no bare spike of trunk on top
+- [ ] 10. Two pale lines run across the big river on the map, near where the rivers meet. Find out what they are. Seams go
+
+### Step 4: the painted view outside the box
+
+- [ ] Mountains, forest and river that look like a real photo in the distance, with haze. Simple shapes, no single trees, no shadows. Trees and slopes hide our edge, so there is no hard line. The flat green strip in the south, the cut-off lake in the north and the dark sides on the map belong to this too. The lake and both rivers run on into the distance without a break. Time of day, weather and snow still change it. One picture from the hill and one from the airfield, before and after
+
+### Written down for later, not built now
+
+- Burlingame Flats, Mount Verity and Cedar-Woolsey have real freight tracks: rail yards with locked boxcars. You cut the chain with the grinder, it is loud, every car holds something different
+- Every other town gets the same groundwork step first
+- **The swap meet above Pine Street,** as if it all happened on a Saturday while they were setting up: torn tents, full tables, 18 years of weather
+- Chris goes through town street by street: driveways, which way houses face, polish
+- Community mailboxes, the kind with many small doors and one lock
+
 ## Five passes, for every building (Dec 31, 2026, 3:00 PM)
 
 **Chris:** "They're decent. They still need a lot of work. The church is still basic shapes. The cement thing is in the game, but it needs a little bit more detail work."
@@ -144,29 +229,23 @@ Three states of the water, one number for the whole valley, slow enough that you
 
 ## One that is only ours (Chris, 2:36 PM: yes)
 
-- [ ] 48. **The burial ground on the hill.** The last people of this town made it themselves, for each other.
-  - A small meadow above the houses, a dozen graves, a low fence of branches. Not near the real cemetery and not like it
-  - Everything is wood and stone from here: boards, crosses, a ring of river stones, a fence post, an oar. Every one different, because every one was made by somebody else. Not everybody believed the same, and you see that
-  - **No names.** Rain took what was written on them. The oldest are gray and lean, the newest one is still brown
-  - **Somebody brings flowers** (Chris, 2:41 PM: "Yes, yes"). Always wild ones, picked on the way up, tied with a blade of grass. Fresh for about three days, then they hang their heads, and some days there is nothing. You walk past, and it is empty. You come back, and there are new ones. Never while you look
-  - **Now and then somebody from out of town comes, too** (Chris). You do not meet them. You see that they were there: flowers on another grave, flowers that do not grow around here, a foot print, the grass pressed down where somebody sat
-  - Which flowers follows the year, so whoever knows them can read the month:
+- [ ] 48. **A small burial ground of our own on the hill.** A quiet place: no dead, no loot. Details in the private notes
 
-    | When | What lies there |
-    |---|---|
-    | **October, when the game starts** | [Pearly everlasting](https://www.rainyside.com/plant_gallery/natives/Anaphalis_margaritacea.html): small white ones that grow [by the roads here](https://webspace.pugetsound.edu/facultypages/kirkpatrick/fieldbotany/family_pages/Asteraceae/anaphalis_margaritacea.htm) and stay the way they are when they dry. There could not be a better name |
-    | Winter | A bundle of the dried ones, with a branch of cedar or white snowberries |
-    | March, April | [Trillium](https://blog.ncascades.org/?p=25406), the first white flower in the woods |
-    | From May | Lupine, daisies |
-    | Summer | **Poppies** (Chris), fireweed, harebells |
+## New on Jan 1, 2027 (Chris): they really exist
 
-  - Lupine, daisies, fireweed and harebells are in the game (`land/plants/cards.ts`). New: pearly everlasting, trillium and poppies
-  - Suggested by Claude: you can put down a flower as well. Nobody asks you to, and nothing happens. It lies there until it wilts
-  - How: a pure rule from the day and the season, the same for two players, nothing in the save except your own flower
-  - **A quiet place, that is the rule:** the dead do not come here, nothing to take, nothing to dig, no task, no message, no point on the map. Only wind. You can stand there for a moment. No small graves
-  - Your companion takes off the cap, says nothing, and waits until you go
-  - **One stands apart, under a tree of its own:** two rough boards tied with twine, set so far over that it is an X. **That is on purpose. Do not straighten it.** Nothing explains it. If you look at it for long, one of the two says: "Somebody put that one in crooked." And after a while the other one: "No. I don't think they did."
-
+- [ ] 49. **The dam warning siren** on a tall pole in town, a locked box at its foot. Later you can switch it on, and it draws the dead from the whole valley
+- [ ] 50. The clinic, small and modern. If ours is in the right spot, it is marked
+- [ ] 51. The dentist in an old shop on Main Street
+- [ ] 52. The ambulance station
+- [ ] 53. The food bank on Main Street
+- [ ] 54. The community center at the end of the trail
+- [ ] 55. The gas station on the highway with a drive-in burger place beside it
+- [ ] 56. The hardware store with a yard. If ours is in the right spot, it is marked
+- [ ] 57. The auto parts store and a tow yard
+- [ ] 58. The county road yard: a big shop, a sand pile, a fuel tank
+- [ ] 59. The cement company's office with walls ten inches thick. Check first if it is the same building as number 10
+- [ ] 60. The motel with a restaurant on the highway
+- [ ] 61. The garbage and recycling station east of town
 
 ## Not in the game, and why
 

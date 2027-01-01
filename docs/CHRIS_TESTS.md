@@ -4,6 +4,12 @@
 
 Things only Chris can judge. Nobody waits for them: work goes on. Newest on top. When he has answered, write his words behind it and tick it off.
 
+## The quick fixes (on the test version)
+
+- [ ] **The growl:** wait until one of the dead sees you. It was the whoosh that sounded like a jump rope. Is it a growl now?
+- [ ] **The wind:** stand in a field for a minute. Calm most of the time, then now and then a gust through everything?
+- [ ] **A deer:** shoot one and pick it up. Down to it, grab, up on the shoulder?
+
 ## The new sound (not live, it waits for these)
 
 - [ ] **Birds and crickets:** turn round slowly outside. Do they stay where they are, or do they turn with you?
@@ -15,7 +21,16 @@ Things only Chris can judge. Nobody waits for them: work goes on. Newest on top.
 
 - [ ] **New game while it loads:** press New game as soon as it lights up, and pick a hero while the rest loads. Does it run smoothly until you are in, or does it stall?
 
+## The map with the ten fixes (on the test version)
+
+- [ ] **The hangars:** "Go to", letter J. Do they look like the real row from the runway?
+- [ ] **The concrete yard:** letter L. Drive in from the highway, once round the heap, and out to the river road
+- [ ] **The two trails:** letters N and P. Walk one of them up. Is it a trail you would take?
+
 ## Questions
 
+- [ ] **The two alleys:** is the one above Evergreen Manor the lane right at its north edge? And the one above Duffy the lane behind the garages?
+- [ ] **The cannabis shop:** which building did he see it in? We never built one. The green plus stands at the real spot now, just south of the highway
+- [ ] **The gym:** the real one touches the high school, so ours does too. Good like that?
+
 - [ ] **The power line in the fire hall:** none of the wires goes near it. If he still sees it, where?
-- [ ] **The military pack:** where in the game is it found?

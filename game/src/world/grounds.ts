@@ -7,6 +7,8 @@ import type { Pt } from '../land/valley/types';
 import type { Solid } from '../gun/cast';
 import { town } from './age';
 import type { Crew } from './facade';
+import { groundBare, groundFloor, groundPaint, groundSolids, laid, runwayPaint, standing } from './groundwork';
+import { raiseGroundwork } from './groundworkView';
 import { OFF, PAINTS, shapeOf, type Mark } from './marks';
 import { PAINT_, SCHOOL, SCHOOL_ROUND, roadMiddle, fieldFits, fieldGround, fieldSolids, schoolFits, schoolFloor, schoolGround, schoolSolids } from './school';
 import { raiseField, raiseSchool } from './schoolView';
@@ -14,12 +16,14 @@ import { WAY_IN, busFloor, spotOf, zoneGround, zoneOf, zoneSolids, type Part } f
 import { raiseZone } from './zoneView';
 
 type Land = (x: number, z: number) => number;
+export type Paint = { tar: Pt[][]; slabs: Pt[][] };
 /** Where the middle of a piece is, and how it is turned about it (0: as it was built). */
 export type Place = { x: number; z: number; yaw: number };
 export type Placed = {
   /** For the town's own meshes. */ draw: (pairAt: (x: number, z: number) => Crew, at: Land) => void; /** For the land: no trees, no grass, cinders on the track. */ bare: Bare[];
   /** What stops you and bullets, only you, only bullets; and how high a floor is that you walk on, for feet this high. */ solids: (at: Land) => { solids: Solid[]; mesh: Solid[]; hard: Solid[] }; floor: (at: Land) => (x: number, z: number, feet: number) => number;
   /** What people wrote there, or pinned up. */ marks: (at: Land) => Mark[];
+  /** Painted over the land with the streets and the sidewalks: asphalt, and slabs. */ paint?: Paint;
 };
 /** From a piece's own ground to the world's, and back. */
 export const outOf = (p: Place, u: number, v: number): Pt => ({ x: p.x + u * Math.cos(p.yaw) + v * Math.sin(p.yaw), z: p.z - u * Math.sin(p.yaw) + v * Math.cos(p.yaw) });
@@ -60,11 +64,19 @@ export function placed(piece: 'school' | 'field', p: Place, busy: readonly Pt[][
     marks: (at) => (school ? [...lines(own(at)), ...under(own(at))] : pinned(parts, own(at))).map((m) => { const w = outOf(p, m.x, m.z), c = Math.cos(p.yaw), s = Math.sin(p.yaw); return { ...m, x: w.x, z: w.z, ux: m.ux * c + m.uz * s, uz: m.uz * c - m.ux * s }; }),
   };
 }
+/** The first plain blocks and lots of all the places (`groundwork.ts`). They are where the table says, so they are not turned. */
+function groundwork(stood: readonly Pt[]): Placed {
+  const blocks = standing(stood), lays = laid(stood); return {
+    draw: (pairAt, at) => raiseGroundwork(blocks, lays, pairAt, at), bare: groundBare(blocks, lays), paint: groundPaint(lays), floor: groundFloor, solids: (at) => { const s = groundSolids(blocks, at); return { solids: s.solids, mesh: [], hard: s.hard }; },
+    marks: (at) => runwayPaint().map((p): Mark => ({ pic: 'bar', on: 'street', x: p.x, y: at(p.x, p.z), z: p.z, ux: 1, uz: 0, w: p.wide, h: p.long, turn: 0, age: town.age, paint: [0.8, 0.79, 0.74] })),
+  };
+}
 /** A big piece of its own, and where it stands. */
-export type Site = Place & { piece: 'school' | 'field' };
+export type Site = (Place & { piece: 'school' | 'field' }) | { piece: 'groundwork' };
 /** All of them together, for the game. `stood`: what somebody built or left in an old save. */
 export function groundsOf(sites: readonly Site[], busy: readonly Pt[][], stood: readonly Pt[]): Placed {
-  const all = sites.map((s) => placed(s.piece, s, busy, stood)); return {
+  const all = sites.map((s) => (s.piece === 'groundwork' ? groundwork(stood) : placed(s.piece, s, busy, stood))); return {
+    paint: { tar: all.flatMap((p) => p.paint?.tar ?? []), slabs: all.flatMap((p) => p.paint?.slabs ?? []) },
     draw: (pairAt, at) => { for (const p of all) p.draw(pairAt, at); }, bare: all.flatMap((p) => p.bare), marks: (at) => all.flatMap((p) => p.marks(at)),
     solids: (at) => { const l = all.map((p) => p.solids(at)); return { solids: l.flatMap((s) => s.solids), mesh: l.flatMap((s) => s.mesh), hard: l.flatMap((s) => s.hard) }; },
     floor: (at) => { const f = all.map((p) => p.floor(at)); return (x, z, feet) => { let y = -Infinity; for (const g of f) y = Math.max(y, g(x, z, feet)); return y; }; },

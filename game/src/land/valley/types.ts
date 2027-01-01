@@ -48,7 +48,7 @@ export type Area = { kind: AreaKind; points: Pt[]; soft: number /*edge blend, m*
 export type Viewpoint = { name: string; pos: Pt & { h: number }; look: Pt & { h: number } }; // h = metres above ground (or water)
 export type Layout = {
   /** Real land: the folder its files are in, which version of them, and the middle of its rivers (x, z, metres along). */
-  real?: { base: string; version: number; river: [number, number, number][]; /** How wide the land was that it began with (m), if it has grown since. */ inner?: number };
+  real?: { base: string; version: number; river: [number, number, number][]; /** How wide the land was that it began with (m), if it has grown since. */ inner?: number; /** Where there was water and is dry ground now, and how high it is there. */ filled?: { round: readonly Pt[]; high: number }[] };
   seed: number; size: number; floor: number; rim: number; ridges: Ridge[]; lake: Lake; river: River; areas: Area[]; viewpoints: Viewpoint[];
   /** What grows where no area says otherwise (default forest). */
   base?: 'forest' | 'meadow';
@@ -57,6 +57,7 @@ export type Layout = {
   /** Watercourses used instead of `river`. */
   streams?: Stream[]; flats?: Flat[]; marsh?: Marsh;
   roads?: Road[];
+  /** Streets and trails that only lie on the land: the maps show them like the others. */ mapped?: { kind: Road['kind']; half: number; points: Pt[] }[];
   /** Surveyed deck elevations to meet at the ends of real roads. */
   bridgeEnds?: BridgeEnd[];
   /** Sidewalks, paths and the paving round shops. */
@@ -71,6 +72,8 @@ export type Layout = {
   before?: { roads: number; walks: number; pads: number; lots: number; reach: number };
   /** Gravel yards and parking. */
   lots?: Pt[][];
+  /** Asphalt with edges of its own: a runway, a parking lot. Only painted (`waysPixels.ts`), never in a layout the land is made from. */
+  tar?: Pt[][];
   /** Yards and building sites: the grass is short, and no trees, shrubs or rocks grow inside these. */
   clear?: Pt[][];
   /** Trees people planted, and brush left along fences, by place. `size` scales them (default 1). */
