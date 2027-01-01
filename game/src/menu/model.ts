@@ -66,7 +66,7 @@ export async function createMapModel(renderer: WebGPURenderer, town: Scene, grou
   const open_ = new DataTexture(new Uint8Array(FOG.across * FOG.down), FOG.across, FOG.down, RedFormat, UnsignedByteType); open_.minFilter = open_.magFilter = LinearFilter; open_.needsUpdate = true;
   { const p = positionWorld.xz, at = p.sub(vec2(FOG.x, FOG.z)).div(vec2(FOG.across * FOG.step, FOG.down * FOG.step)), k = texture(open_, at).r, puffs = mx_noise_float(p.div(170)), banks = mx_noise_float(p.div(1500));
     town.fog = null; town.fogNode = fog(mix(color('#1b1b19'), color('#4a4943'), puffs.mul(0.3).add(banks.mul(0.55)).add(0.4).clamp(0, 1)), smoothstep(0.75, 0.2, k.add(puffs.mul(k).mul(k.oneMinus()).mul(1.4))).mul(DARK)); }
-  for (const o of town.children) { const s = (o as unknown as { shadow?: { autoUpdate: boolean; needsUpdate: boolean } }).shadow; if (s) { s.autoUpdate = false; s.needsUpdate = true; } }
+  for (const o of town.children) { const s = (o as unknown as Partial<DirectionalLight>).shadow; if (s) { s.mapSize.set(2048, 2048); /* fine enough from this high up, and 100 MB less than for the round map */ s.autoUpdate = false; s.needsUpdate = true; } }
 
   const camera = new PerspectiveCamera(35, 1, 1, 1e6), look = new Vector3(), v3 = new Vector3(); let up = 1;
   /** Stand the camera where this view is from. */

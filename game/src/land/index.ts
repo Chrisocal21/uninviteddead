@@ -45,7 +45,7 @@ import { shadesOf } from './world/shade';
 import { createSky } from './world/sky';
 import { speakers } from './audio/device';
 import { createTerrain } from './world/terrain';
-import { valleyTextures } from './world/textures';
+import { paintWays, valleyTextures } from './world/textures';
 import { MID_LAYER, NEAR_LAYER, VegetationTiles } from './world/tiles';
 
 export { FreeFly, intentFrom, surfaceAt, toggleDown, type FlyIntent, type FlyWorld } from './camera/freefly';
@@ -198,6 +198,8 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
   if (tilesOf(layout.size) * TILE_SIZE !== layout.size || tilesOf(layout.size) % 2 === 0) throw new Error(`createLandscape: layout.size must be an odd number of ${TILE_SIZE} m tiles (it is ${layout.size})`);
   const say = o.onProgress ?? (() => {});
 
+  const stones = (o.bare ?? []).flatMap((p) => (p.grass || p.gravel === false ? [] : [p.gravel ?? [{ x: p.x0, z: p.z0 }, { x: p.x1, z: p.z0 }, { x: p.x1, z: p.z1 }, { x: p.x0, z: p.z1 }]]));
+  const ways = paintWays({ ...layout, lots: [...(layout.lots ?? []), ...stones] }); ways.ready.catch(() => {}); // `warm` waits for it
   const redRock = layout.real ? Promise.resolve(null) : loadSkyline(), hills = layout.real ? loadFar(layout.real.base) : Promise.resolve(null);
   const ground = loadGroundSets(tier); // photo textures download and decode while the land is made
   const plantTex = Promise.all([ground.then(() => loadBarkSets()), loadCards(tier === 'high' ? 512 : 256), loadFlowerCards(tier === 'high' ? 256 : 128)]); // bark after the ground: one decode at a time
@@ -211,8 +213,7 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
   const camera = new PerspectiveCamera(CAMERA_FOV, 1, 0.1, 16000);
   const post = createPost(renderer, scene, camera, tier);
 
-  const stones = (o.bare ?? []).flatMap((p) => (p.grass || p.gravel === false ? [] : [p.gravel ?? [{ x: p.x0, z: p.z0 }, { x: p.x1, z: p.z0 }, { x: p.x1, z: p.z1 }, { x: p.x0, z: p.z1 }]]));
-  const tex = valleyTextures(data, { ...layout, lots: [...(layout.lots ?? []), ...stones] });
+  const tex = valleyTextures(data, ways);
   const terrain = createTerrain(tex, tier, sets, layout);
   const skyline = await redRock;
   scene.add(terrain.object, createBackdrop(data, layout.seed, tier, skyline, await hills));
@@ -386,7 +387,7 @@ export async function createLandscape(o: LandscapeOptions): Promise<Landscape> {
       tell('light', 0);
       update(0);
       light(Infinity);
-      await Promise.all([land, bake.done, ...early]);
+      await Promise.all([land, bake.done, ways.ready, ...early]);
       tell('rest', 0);
       shadowsOnly();
       await compileInTurn(compiler, scene, camera, (frac) => tell('rest', frac * 0.9));

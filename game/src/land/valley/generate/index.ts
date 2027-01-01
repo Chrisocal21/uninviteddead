@@ -1,8 +1,9 @@
 /** The whole generation pipeline: terrain, water, biomes, then plants. Pure and deterministic (same layout and version give the same data). */
 import { buildAllPlants } from '../../plants/generator';
 import { scatterAll } from '../../plants/scatter';
+import type { TileData } from '../types';
 import { cacheKey } from '../key';
-import { GENERATOR_VERSION, gridOf, type Layout, type ValleyData } from '../types';
+import { GENERATOR_VERSION, gridOf, tilesOf, type Layout, type ValleyData } from '../types';
 import type { RealLand } from '../real';
 import { createValley } from '../valley';
 import { baseShape } from './shape';
@@ -29,13 +30,13 @@ export type GenStage = 'shape' | 'erode' | 'carve' | 'biomes' | 'scatter' | 'pla
 
 export { cacheKey };
 
-/** Build the whole Valley. `onProgress` is called with frac 0 at the start and 1 at the end of each stage. */
-export function generateValley(
-  layout: Layout,
-  opts: { grid?: number; real?: RealLand; onProgress?: (stage: GenStage, frac: number) => void } = {},
-): ValleyData {
-  const grid = opts.real?.g.grid ?? opts.grid ?? gridOf(layout.size), say = opts.onProgress ?? (() => {});
-  const stage = <T>(s: GenStage, f: () => T): T => { say(s, 0); const r = f(); say(s, 1); return r; };
+type Options = { grid?: number; real?: RealLand; /** Called with frac 0 at the start and 1 at the end of each stage. */ onProgress?: (stage: GenStage, frac: number) => void };
+const stages = (say: Options['onProgress'] = () => {}) => <T>(s: GenStage, f: () => T): T => { say(s, 0); const r = f(); say(s, 1); return r; };
+type First = ReturnType<typeof firstOf>;
+
+/** The land without its plants. `first`: the square in the middle that it began with, if it has grown since. */
+function layLand(layout: Layout, opts: Options): { data: ValleyData; first: First | null } {
+  const grid = opts.real?.g.grid ?? opts.grid ?? gridOf(layout.size), stage = stages(opts.onProgress);
 
   const { real } = opts; // real land comes shaped, worn and watered already
   const g = stage('shape', () => real?.g ?? baseShape(layout, grid));
@@ -56,12 +57,43 @@ export function generateValley(
     firs: real?.firs,
     version: GENERATOR_VERSION, key: cacheKey(layout, grid), size: g.size, grid, height: g.h, normals, water, biomes, cover: computeCover(water, layout, g.size), river, tiles: [], plantModels: [],
   };
-  // what grows wild looks for its place as if the lawns were mown: it stands where it always stood
-  const unkept = { ...layout, overgrown: undefined }, valley = createValley(layout.overgrown ? { ...data, cover: computeCover(water, unkept, g.size) } : data);
-  // land that has grown: its first square is rolled as if nothing lay round it, or a stream beyond the old edge would stir the dice of whole tiles on this side
-  const inner = real && layout.real!.inner, o = inner && inner < layout.size ? firstOf(g, water, real.woods, real.firs, inner) : null;
-  const first = o && createValley({ ...data, firs: o.firs, size: o.g.size, grid: o.g.grid, height: o.g.h, water: o.water, biomes: computeBiomes(o.g, o.water, layout, o.woods), cover: computeCover(o.water, unkept, o.g.size) });
-  data.tiles = stage('scatter', () => scatterAll(valley, layout, first));
+  const inner = real && layout.real!.inner;
+  return { data, first: inner && inner < layout.size ? firstOf(g, water, real.woods, real.firs, inner) : null };
+}
+
+/** What grows wild looks for its place as if the lawns were mown: it stands where it always stood. */
+const unkept = (layout: Layout): Layout => ({ ...layout, overgrown: undefined });
+/** What the plants need to know of the land they look for a place in. */
+type Ground = Omit<ValleyData, 'tiles' | 'plantModels' | 'normals'>;
+const groundOf = ({ tiles: _, plantModels: _p, normals: _n, ...d }: ValleyData, layout: Layout): Ground => (layout.overgrown ? { ...d, cover: computeCover(d.water, unkept(layout), d.size) } : d);
+const valleyOf = (d: Ground) => createValley({ ...d, normals: new Uint8Array(0), tiles: [], plantModels: [] });
+/** Land that has grown: its first square is rolled as if nothing lay round it, or a stream beyond the old edge would stir the dice of whole tiles on this side. */
+const firstValley = (o: First, layout: Layout) => valleyOf({ version: GENERATOR_VERSION, key: '', river: [], firs: o.firs, size: o.g.size, grid: o.g.grid, height: o.g.h, water: o.water, biomes: computeBiomes(o.g, o.water, layout, o.woods), cover: computeCover(o.water, unkept(layout), o.g.size) });
+
+/** Build the whole Valley. */
+export function generateValley(layout: Layout, opts: Options = {}): ValleyData {
+  const { data, first } = layLand(layout, opts), stage = stages(opts.onProgress);
+  data.tiles = stage('scatter', () => scatterAll(valleyOf(groundOf(data, layout)), layout, first && firstValley(first, layout)));
   data.plantModels = stage('plants', () => buildAllPlants(layout.seed));
+  return data;
+}
+
+/** A share of the planting: the first square, or every other row of what lies round it. */
+export type Share = { layout: Layout; first: First; ground?: undefined } | { layout: Layout; ground: Ground; row: 0 | 1; /** How wide the first square is (m). */ inner: number; first?: undefined };
+export function plantShare(s: Share): TileData[] {
+  const n = tilesOf(s.layout.size), was = tilesOf(s.first ? s.first.g.size : s.inner), off = (n - was) / 2, old = (tx: number, tz: number) => tx >= off && tz >= off && tx < off + was && tz < off + was;
+  if (s.first) return scatterAll(null, s.layout, firstValley(s.first, s.layout), old);
+  return scatterAll(valleyOf(s.ground), s.layout, null, (tx, tz) => !old(tx, tz) && tz % 2 === s.row);
+}
+/** The same Valley, with two others helping to plant it: each does a share, and this one does the third. */
+export async function generateTogether(layout: Layout, opts: Options, help: (share: Share) => Promise<TileData[]>): Promise<ValleyData> {
+  const { data, first } = layLand(layout, opts), stage = stages(opts.onProgress), say = opts.onProgress ?? (() => {});
+  if (!first) { data.tiles = stage('scatter', () => scatterAll(valleyOf(groundOf(data, layout)), layout)); data.plantModels = stage('plants', () => buildAllPlants(layout.seed)); return data; }
+  say('scatter', 0);
+  const middle = help({ layout, first }), ground = groundOf(data, layout), inner = first.g.size, half = help({ layout, ground, row: 1, inner });
+  data.plantModels = buildAllPlants(layout.seed);
+  const tiles = [...plantShare({ layout, ground, row: 0, inner }), ...(await middle), ...(await half)];
+  data.tiles = tiles.sort((a, b) => a.tz - b.tz || a.tx - b.tx);
+  say('scatter', 1); say('plants', 1);
   return data;
 }

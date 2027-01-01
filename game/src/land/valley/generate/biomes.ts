@@ -175,7 +175,7 @@ export function computeCover(water: WaterMaps, layout: Layout, size: number): Ui
  * A is cavity: 128 on flat ground, more in hollows, less on bumps.
  */
 export function computeNormals(g: HeightGrid): Uint8Array {
-  const { grid, h, cell } = g, out = new Uint8Array(grid * grid * 4), q = (v: number) => Math.round((v * 0.5 + 0.5) * 255);
+  const { grid, h, cell } = g, out = new Uint8Array(grid * grid * 4);
   for (let iz = 0; iz < grid; iz++) {
     const z0 = Math.max(0, iz - 1), z1 = Math.min(grid - 1, iz + 1);
     for (let ix = 0; ix < grid; ix++) {
@@ -183,10 +183,10 @@ export function computeNormals(g: HeightGrid): Uint8Array {
       const dx = (h[iz * grid + x1] - h[iz * grid + x0]) / ((x1 - x0) * cell);
       const dz = (h[z1 * grid + ix] - h[z0 * grid + ix]) / ((z1 - z0) * cell);
       const inv = 1 / Math.sqrt(dx * dx + 1 + dz * dz);
-      out[o] = q(-dx * inv); out[o + 1] = q(inv); out[o + 2] = q(-dz * inv);
-      const ring = h[z0 * grid + x0] + h[z0 * grid + ix] + h[z0 * grid + x1] + h[iz * grid + x0] + h[iz * grid + x1] + h[z1 * grid + x0] + h[z1 * grid + ix] + h[z1 * grid + x1];
+      out[o] = (-dx * inv * 0.5 + 0.5) * 255 + 0.5; out[o + 1] = (inv * 0.5 + 0.5) * 255 + 0.5; out[o + 2] = (-dz * inv * 0.5 + 0.5) * 255 + 0.5; // rounded: the array cuts off what is behind the point
+      const n = z0 * grid, c0 = iz * grid, s = z1 * grid, ring = h[n + x0] + h[n + ix] + h[n + x1] + h[c0 + x0] + h[c0 + x1] + h[s + x0] + h[s + ix] + h[s + x1];
       const cav = 0.5 + (ring / 8 - h[c]) * 0.25;
-      out[o + 3] = Math.round(Math.min(1, Math.max(0, cav)) * 255);
+      out[o + 3] = (cav < 0 ? 0 : cav > 1 ? 1 : cav) * 255 + 0.5;
     }
   }
   return out;

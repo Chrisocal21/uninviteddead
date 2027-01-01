@@ -192,6 +192,8 @@ export class Kit {
     for (const k of all) { const [a, b] = starts.get(k)!; pos.set(k.pos.subarray(0, k.n * 3), a * 3); for (let i = 0; i < k.m; i++) idx[b + i] = k.idx[i] + a; }
     g.setAttribute('position', new BufferAttribute(pos, 3)); g.setIndex(new BufferAttribute(idx, 1)); g.computeBoundingSphere(); return g;
   }
+  /** Nothing is looked up in it or drawn with it any more: its numbers are in the meshes now, and here they would lie a second time. */
+  done(): void { this.pos = new Float32Array(0); this.nor = new Int8Array(0); this.uv = new Float32Array(0); this.col = new Uint8Array(0); this.lay = new Uint16Array(0); this.idx = new Uint32Array(0); }
   geometry(): BufferGeometry {
     const g = new BufferGeometry(), { n } = this;
     g.setAttribute('position', new BufferAttribute(this.pos.slice(0, n * 3), 3));

@@ -58,7 +58,8 @@ const BACK = 0.09;
 /** `open`: if you can go into it. `since`: how many sheets of glass there were before it. */
 export function canvasOf({ shell, trim, panes, years }: Crew, drawn: Span, q: Plot, open: Inside | null, since: number): Canvas {
   const own = open ? waysOf([open], doorsOf([open]), undefined, [years]).filter((w) => !w.door && w.glass).map(({ key, side, hole: { from, to, y0, y1 } }): Glass => ({ ...along(side, from, -BACK), y: open.floor + y0, ux: side.ux, uz: side.uz, w: to - from, h: y1 - y0, way: key })) : [];
-  return { floor: q.floor, bare: bareOf(shell, trim, drawn, q.sides, q.floor), leaf: !open, glass: [...panes.whole(since), ...own] };
+  let bare: Bare | null = null; // looked at the first time somebody asks: most walls are never written on
+  return { floor: q.floor, bare: { room: (...at) => (bare ??= bareOf(shell, trim, drawn, q.sides, q.floor)).room(...at) }, leaf: !open, glass: [...panes.whole(since), ...own] };
 }
 
 /** The shaft of a pole as it was drawn: its middle at the foot and at the top, and how thick it is there (half, m). The first fourteen triangles of a pole are its shaft. */

@@ -39,18 +39,22 @@ export function unsteps(d: Int16Array, w: number, rows: number): Int32Array {
   return out;
 }
 
+/** The same numbers, each times `scale` and `base` more. (`Float32Array.from` with a function takes ten times as long.) */
+const scaled = (d: Int32Array, scale: number, base: number) => { const out = new Float32Array(d.length); for (let k = 0; k < d.length; k++) out[k] = d[k] * scale + base; return out; };
+
 type Files = { grid: number; h: Float32Array; /** How high the water stands. */ stand: Float32Array; kind: Uint8Array; /** Which way it runs (x, z). */ way: Int8Array; /** Woods, then how evergreen they are. */ woods: Uint8Array };
 /** The land that came later, round the first square: that one goes into the middle of it as it is, sample for sample (ring.py says what is in the file). */
 export function around(old: Files, file: ArrayBuffer, grid: number): Files {
   const n = old.grid, o = (grid - n) / 2, m = (grid - 1) / 2 + 1, om = (n - 1) / 2 + 1, a = o / 2, head = new Int32Array(file, 0, 9), boxes = [0, 1].map((k) => [...head.subarray(1 + k * 4, 5 + k * 4)]);
   let at = head.byteLength; const take = (count: number) => { const d = new Int16Array(file, at, count); at += count * 2; return d; }, bytes = (count: number) => { const d = new Uint8Array(file, at, count); at += count; return d; };
-  const c = Float32Array.from(unsteps(take(m * m), m, m), (v) => v * 0.05 - 100);
+  const c = scaled(unsteps(take(m * m), m, m), 0.05, -100);
   for (let k = 0; k < om; k++) for (const [i, j] of [[k, 0], [k, om - 1], [0, k], [om - 1, k]]) c[(j + a) * m + i + a] = old.h[j * 2 * n + i * 2]; // what lies between the two lands is led onto the old edge
   const h = new Float32Array(grid * grid);
   for (let j = 0; j < grid; j++) for (let i = 0, j0 = j >> 1, j1 = j0 + (j & 1); i < grid; i++) { const i0 = i >> 1, i1 = i0 + (i & 1); h[j * grid + i] = (c[j0 * m + i0] + c[j0 * m + i1] + c[j1 * m + i0] + c[j1 * m + i1]) / 4; }
   for (const [x, z, w, d] of boxes) { const f = unsteps(take(w * d), w, d); for (let j = 0; j < d; j++) for (let i = 0; i < w; i++) h[(z + j) * grid + x + i] = f[j * w + i] * 0.02 - 100; }
   for (let j = 0; j < n; j++) h.set(old.h.subarray(j * n, (j + 1) * n), (j + o) * grid + o);
-  const stand = Float32Array.from(unsteps(take(m * m), m, m), (v) => v * 0.02 - 100), kind = bytes(m * m).slice(), way = Int8Array.from(new Int8Array(bytes(m * m * 2).slice().buffer), (v) => Math.max(-127, Math.min(127, v * 8)));
+  const stand = scaled(unsteps(take(m * m), m, m), 0.02, -100), kind = bytes(m * m).slice(), way = new Int8Array(bytes(m * m * 2).slice().buffer);
+  for (let k = 0; k < way.length; k++) if (way[k]) way[k] = Math.max(-127, Math.min(127, way[k] * 8));
   // the woods come every other cell, both kinds in one byte
   const s = (m - 1) / 2 + 1, both = bytes(s * s), woods = new Uint8Array(m * m * 2);
   for (let j = 0; j < m; j++) for (let i = 0, j0 = (j >> 1) * s, j1 = ((j + 1) >> 1) * s; i < m; i++) {

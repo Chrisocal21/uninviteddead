@@ -117,8 +117,12 @@ export function createMenu(cover: HTMLElement, on: { play(): void; /** You are s
   });
   draw(); show(null);
   return {
+    /** The world stands, and only its last drawings are still being built: you can go through the menu already. `hours`: when the save is from, or null. */
+    early(hours: number | null) { ready = true; save = hours; draw(); const b = button('play'); b.disabled = false; if (!open) b.focus({ preventScroll: true }); },
+    /** You have picked, and it starts by itself as soon as it can. */
+    hold() { show(null); const b = button('play'); b.disabled = true; b.textContent = 'Starting soon'; },
     /** The world is loaded. `hours`: when the save is from, or null. `arrived`: you have just come in from another place. */
-    ready(hours: number | null, arrived = false) { ready = true; came = arrived; save = hours; draw(); const b = button('play'); b.disabled = false; b.focus({ preventScroll: true }); },
+    ready(hours: number | null, arrived = false) { ready = true; came = arrived; save = hours; draw(); const b = button('play'); b.disabled = false; if (!open) b.focus({ preventScroll: true }); },
     saved(hours: number) { save = hours; },
     /** You went into the world, or came out of it. */
     playing(yes: boolean, look: () => Now) {
