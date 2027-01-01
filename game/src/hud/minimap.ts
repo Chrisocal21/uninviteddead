@@ -49,7 +49,7 @@ function paint({ valley, layout }: Landscape): HTMLCanvasElement {
   g.lineJoin = g.lineCap = 'round';
   const trace = (p: readonly Pt[]) => { g.beginPath(); p.forEach((q, i) => (i ? g.lineTo(q.x, q.z) : g.moveTo(q.x, q.z))); };
   g.fillStyle = g.strokeStyle = '#928d82';
-  for (const w of layout.walks ?? []) { trace(w.points); g.lineWidth = w.half * 2; if (w.solid) { g.closePath(); g.fill(); } g.stroke(); }
+  for (const w of layout.walks ?? []) if (w.drawn !== 'no') { trace(w.points); g.lineWidth = w.half * 2; if (w.solid) { g.closePath(); g.fill(); } g.stroke(); }
   const LOOK = { track: ['#5b4d38', '#7a694f'], gravel: ['#66604f', '#8a8271'], paved: ['#3c3b39', '#5d5c59'] } as const;
   for (const kind of ['track', 'gravel', 'paved'] as const) for (const part of [0, 1]) for (const r of layout.roads ?? []) if (r.kind === kind) { trace(r.points); g.strokeStyle = LOOK[kind][part]; g.lineWidth = r.half * 2 + (part ? 0 : 1.6); g.stroke(); }
   g.strokeStyle = '#a08a4c'; g.lineWidth = 0.7;

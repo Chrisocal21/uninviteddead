@@ -12,7 +12,7 @@ import { crooked, dice, rag, snapped, splinters, type Bar } from './shards';
 export type V = [number, number, number];
 /** `shell` casts shadows and shows from afar; `trim` is the fine work you only see up close. */
 export type Pair = { shell: Kit; trim: Kit; /** How old the building being drawn is, and what it tells. */ years?: Years };
-export type Crew = Pair & { /** The glass. */ panes: Panes; groundAt?(x: number, z: number): number };
+export type Crew = Pair & { /** The glass. */ panes: Panes; /** What is too fine for `trim`, and would flicker from across the street: single boards, nails. Only drawn from close by, and only there if somebody asked for it. */ close?: Kit; groundAt?(x: number, z: number): number };
 export const shaded = (l: Look, k: number): Look => ({ ...l, tint: (l.tint ?? [1, 1, 1]).map((v) => v * k) as V });
 const DARK = look('plain', 0.03, 0.03, 0.03), IRON = look('plain', 0.05, 0.05, 0.052, 0.5), STEEL = look('plain', 0.26, 0.26, 0.25, 0.42), BRASS = look('plain', 0.3, 0.21, 0.09, 0.35), LAMP = look('plain', 0.62, 0.58, 0.46, 0.4), BOARD = look('wood', 1, 0.88, 0.72), PLY = look('plywood', 0.62, 0.58, 0.52);
 

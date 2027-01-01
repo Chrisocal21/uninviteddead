@@ -16,7 +16,7 @@ import { clutterOf } from './clutter';
 import { droppedOf, queueOf } from './queue';
 import { yardsOf } from './backyards';
 import { grillsOf } from './grills';
-import { keptFree, markOwn } from './own';
+import { churchGround, churchHedge, keptFree, markOwn } from './own';
 import { along, paving, plotOf } from './plots';
 import { newYards } from '../farm/garden';
 import { TOWN_LOTS } from './frontage';
@@ -81,7 +81,7 @@ export const CONCRETE: Layout = {
   real: { base: '/assets/map/', version: 6, river: data.river as [number, number, number][] },
   seed: 98237, size: TOWNS.concrete.size, floor: 0, rim: 0, base: 'meadow', unmown: true,
   ridges: [], areas: [], lake: { outline: [], depth: 0, level: 0 }, river: { points: [], width0: 0, width1: 0, depth: 0 },
-  roads: ROADS, walks: WALKS, lots: LOTS, bridgeEnds: BRIDGES.flatMap(bridgeEnds), pads: PLOTS.map((q) => ({ points: q.p, floor: q.floor })),
+  roads: ROADS, walks: churchGround(WALKS, PLOTS.find((q) => q.own === 'white')!), lots: LOTS, bridgeEnds: BRIDGES.flatMap(bridgeEnds), pads: PLOTS.map((q) => ({ points: q.p, floor: q.floor })),
   clear: [...OUTLINES, ...BRIDGES.map(under), ...LOTS],
   // the number keys go to these. The last is where the game starts.
   viewpoints: VIEWS,
@@ -110,4 +110,5 @@ CLUTTER.left!.push(...yardsOf({ plots: PLOTS, years: YEARS, roads: ROADS, taken:
   keep: [...VIEWS.map((v) => ({ x: v.pos.x, z: v.pos.z, r: 4 })), ...newYards().map((y) => ({ x: y.x, z: y.z, r: 5 })), ...(CONCRETE.planted ?? []).filter((v) => v.grows).map((v) => ({ x: v.x, z: v.z, r: 1.3 }))], not: new Set([...KIT, ...YEARS.flatMap((y, i) => (y.gone ? [i] : []))]), grills: new Set(grillsOf(PLOTS, () => true).map((v) => v.plot)) }));
 /** Last of all, when everything that keeps away from them has its place: what grew into a way in to one of the real buildings is not there. */
 if (CONCRETE.planted) CONCRETE.planted = CONCRETE.planted.filter((v) => !v.grows || !keptFree(v));
+/* the last of all, so that nothing else moves */ CONCRETE.planted = [...(CONCRETE.planted ?? []), ...churchHedge()];
 export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADES_, clutter: CLUTTER, kit: KIT, years: YEARS };

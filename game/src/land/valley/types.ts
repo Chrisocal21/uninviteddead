@@ -37,7 +37,7 @@ export type Road = {
   paint?: number;
 };
 /** Concrete: a path down `points`, `half` metres to each edge, or (`solid`) an outline with `half` metres round it. */
-export type Walk = { half: number; points: Pt[]; solid?: true; sidewalk?: true; curbSide?: 1 | -1; doorstep?: number; /** Where it runs round a street corner: the paving between its curb and the two streets. */ tar?: Pt[][] };
+export type Walk = { half: number; points: Pt[]; solid?: true; sidewalk?: true; curbSide?: 1 | -1; doorstep?: number; /** Came after the land was made, which does not change for it: `only` is only drawn, `no` is not drawn any more. */ drawn?: 'only' | 'no'; /** Where it runs round a street corner: the paving between its curb and the two streets. */ tar?: Pt[][] };
 /** Deck ends with the direction onto the bank and the surveyed deck grade. */
 export type BridgeEnd = Pt & { y: number; nx: number; nz: number; half: number; pitch: number };
 export const DECK_TOP = 0.06;

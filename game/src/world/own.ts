@@ -3,7 +3,7 @@
  * Their plots keep their number, outline and door, so nothing in an old save moves. Every measure is in meters, taken from public photos and the public aerial photo.
  */
 import { sdPolygon } from '../land/valley/geom';
-import type { Pt } from '../land/valley/types';
+import type { Pt, Walk } from '../land/valley/types';
 import { FIELD, FIELD_KINDS, FIELD_OPEN, fieldParts, type FieldKind, type Part } from './ballfield';
 import type { Solid } from '../gun/cast';
 import type { Climb } from './climbs';
@@ -48,6 +48,8 @@ export const WHITE = {
   block: { x0: 1.3, x1: 7.15, z0: 5.56, z1: 12.5, /** The open corner. */ door: 2.7 }, tower: { x0: 3.35, x1: 6.35, z0: 6.7, z1: 9.7, eave: 7.7, top: 10.7 },
   window: { half: 1.45, sill: 0.3, spring: 1.7 }, stairs: { n: 10, rise: 0.19, run: 0.3, z0: 9.95, z1: 11.3 },
 } as const;
+/** What was planted at its foot: a hedge before the block, a big one at the corner, and two beside the pointed window. In the church's own frame, and how big. */
+export const HEDGE: readonly (readonly [number, number, number])[] = [[2.5, 13.5, 0.62], [3.45, 13.55, 0.7], [4.4, 13.5, 0.72], [5.35, 13.55, 0.7], [6.3, 13.5, 0.62], [8.15, 8.5, 0.85], [-3.9, 10.45, 0.8], [-3.05, 10.3, 0.42]];
 /** The rope of its bell hangs in the open corner by the door. It only hangs there so far. */
 export const ROPE = { x: 2.2, z: 11.85 } as const;
 type Box3 = { x0: number; x1: number; z0: number; z1: number; /** Over the floor. */ y1: number };
@@ -86,6 +88,12 @@ export function alongWalk(piece = 0.5): (Pt & { dx: number; dz: number; s: numbe
 }
 /** The ground it covers: no grass grows through it. */
 export const walkGround = (out = 0): Pt[] => { const all = alongWalk(1), w = WALK.wide / 2 + out; return [...all.map((p) => ({ x: p.x - p.dz * w, z: p.z + p.dx * w })), ...[...all].reverse().map((p) => ({ x: p.x + p.dz * w, z: p.z - p.dx * w }))]; };
+/** What of the ground round the white church came later than the land: the flight and the slab before its wooden stairs are concrete, and round its walls there is earth and no slab. Only what is drawn changes (`Walk.drawn`). */
+export function churchGround(walks: readonly Walk[], white: Plot): Walk[] {
+  const { base, stairs: s, block } = WHITE, x = block.x0 - s.n * s.run, slab = (points: Pt[]): Walk => ({ half: 0, points, solid: true, drawn: 'only' }), [o] = white.p;
+  return [...walks.map((w): Walk => (w.solid && w.points.some((p) => p.x === o.x && p.z === o.z) ? { ...w, drawn: 'no' } : w)), slab(walkGround(0.16)), slab(round(base, { x0: x - 0.9, x1: block.x0, z0: s.z0 - 0.15, z1: s.z1 + 0.1 }))];
+}
+export const churchHedge = (): { x: number; z: number; size: number; grows: 'bush' }[] => HEDGE.map(([x, z, size]) => ({ ...spotOf(WHITE.base, x, z), size, grows: 'bush' }));
 export const SHELTER = { wide: 4.2, deep: 1.5, high: 2.35, bays: 5 } as const, BOARD = { wide: 1.72, high: 2.5 } as const, NOTICE = { wide: 1.2, high: 2 } as const, FLAG = { high: 8, wide: 2.1, tall: 1.25 } as const;
 /** What of it is solid, each a box in its own frame: x, z, how wide and deep, and from where to where over the ground. */
 export function partsOf({ what }: Fixture): Part[] {

@@ -11,19 +11,23 @@ import { dice } from './shards';
 
 export const BASE = look('concrete', 0.72), BARE = look('planks', 0.5, 0.42, 0.34), METAL = look('plain', 0.3, 0.3, 0.29, 0.5), IRON = look('plain', 0.05, 0.05, 0.052, 0.5);
 const THICK = 0.14;
+/** Wood with fresh paint on it. The picture is laid so small that its grain runs into one: bare, it looks like plaster from near by. */
+export const smooth = (r: number, g: number, b: number, rough = 0.6): Look => ({ ...look('plain', r, g, b, rough), span: 0.25 });
 
 /** Works in the building's own frame until `done`. `floor`: how high its floor is over the sea. */
 export class Frame {
-  constructor(readonly c: Crew, base: Base, readonly floor: number, readonly low: number) { for (const k of [c.shell, c.trim, c.panes]) k.base = base; this.home(); }
+  constructor(readonly c: Crew, base: Base, readonly floor: number, readonly low: number) { for (const k of this.all) k.base = base; this.home(); }
+  private get all() { const { shell, trim, panes, close } = this.c; return close ? [shell, trim, panes, close] : [shell, trim, panes]; }
+  private get kits() { const { shell, trim, close } = this.c; return close ? [shell, trim, close] : [shell, trim]; }
   /** The building's own middle, on its floor. */
-  home(y = 0): this { for (const k of [this.c.shell, this.c.trim]) { k.at(0, this.floor + y, 0); k.top = null; } return this; }
+  home(y = 0): this { for (const k of this.kits) { k.at(0, this.floor + y, 0); k.top = null; } return this; }
   /** The outside of the wall from `a` to `b`, with the building behind it on the left hand: x along it, z out. How long it is. */
   wall([ax, az]: readonly [number, number], [bx, bz]: readonly [number, number], top: number | null): number {
-    const L = Math.hypot(bx - ax, bz - az), yaw = Math.atan2(-(bz - az) / L, (bx - ax) / L); for (const k of [this.c.shell, this.c.trim, this.c.panes]) k.at(ax, this.floor, az, yaw); this.c.shell.top = this.c.trim.top = top; return L;
+    const L = Math.hypot(bx - ax, bz - az), yaw = Math.atan2(-(bz - az) / L, (bx - ax) / L); for (const k of this.all) k.at(ax, this.floor, az, yaw); for (const k of this.kits) k.top = top; return L;
   }
   /** What it stands on, down into the ground. */
   foot(L: number, l: Look, from = -0.12, out = 0.03): void { const { shell } = this.c, top = shell.top; shell.top = null; quad(shell, 0, L, this.low - this.floor, from, out, l, [0, 0, 0]); if (out > 0) shell.face([[0, from, out], [L, from, out], [L, from, 0], [0, from, 0]], l); shell.top = top; }
-  done(): void { this.home(); for (const k of [this.c.shell, this.c.trim, this.c.panes]) k.base = null; }
+  done(): void { this.home(); for (const k of this.all) k.base = null; }
 }
 /** The corners of a flat piece, in the order in which it is seen from the side `n` points to. */
 export const seen = (p: V[], n: V): V[] => { const [a, b, c] = p, u = b.map((v, i) => v - a[i]), w = c.map((v, i) => v - a[i]); return (u[1] * w[2] - u[2] * w[1]) * n[0] + (u[2] * w[0] - u[0] * w[2]) * n[1] + (u[0] * w[1] - u[1] * w[0]) * n[2] < 0 ? [...p].reverse() : p; };

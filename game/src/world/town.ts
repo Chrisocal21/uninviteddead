@@ -27,11 +27,11 @@ import { ARM, UPRIGHT, leansOf, strandOf } from './askew';
 import { canvasOf, shaftOf, type Canvases } from './canvas';
 
 /** The town is drawn in squares this wide (m), and the fine work on a front only within `NEAR` of you. */
-const SQUARE = 160, NEAR = 190;
+const SQUARE = 160, NEAR = 190, /** And single boards within this. */ CLOSE = 42;
 export type Town = { object: Group; update(camera: PerspectiveCamera): void; /** Something in the streets was taken apart, or that part of a car. */ gone(it: Item, part?: CarPart): void };
 /** `open`: the buildings you can go into, by plot, in place of the usual ones. */
 export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { bridge: Bridge; deck: Deck }[], groundAt: (x: number, z: number) => number, worn: Material, glass: Material, /** What each shop is, by plot. */ trades: Map<number, TradeName | null>, extra: Piece[] = [], clutter: Clutter = { items: [], wires: [] }, closed: Part[] = [], /** Drawn by somebody else. */ skip: Set<number> = new Set(), /** Blotches and streaks, for the parked cars. None: there are none. */ weather: Texture | null = null, /** How old each building is. */ years: Years[] = [], /** Gets where the walls of each building are bare, for what people wrote on them. */ canvases: Canvases | null = null, /** Big things built round their own middle, that stand at no plot. */ raised: readonly ((pairAt: (x: number, z: number) => Crew) => void)[] = []): Town {
-  const object = new Group(), squares = new Map<string, Crew>(), fine: Mesh[] = [], /** There is little of it: one mesh has all the glass. */ panes = new Panes();
+  const object = new Group(), squares = new Map<string, Crew>(), fine: { m: Mesh; near: number }[] = [], /** There is little of it: one mesh has all the glass. */ panes = new Panes();
   const pairAt = (x: number, z: number) => { const key = `${Math.floor(x / SQUARE)},${Math.floor(z / SQUARE)}`; return squares.get(key) ?? squares.set(key, { shell: new Kit(), trim: new Kit(), panes }).get(key)!; };
   plots.forEach((q, i) => {
     if (skip.has(i)) return;
@@ -60,12 +60,12 @@ export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { 
   if (panes.triangles) { const m = new Mesh(panes.geometry(), glass); m.name = 'panes'; m.castShadow = m.receiveShadow = true; object.add(m); }
   // the walls are drawn square by square, but they throw one shadow together: that is one drawing for each layer of shadow, and not one for every square
   const starts = new Map<Kit, [number, number]>(), dark = shade(Kit.shapes([...squares.values()].map((q) => q.shell), starts), 'buildings shade'); object.add(dark);
-  for (const { shell, trim } of squares.values()) for (const kit of [shell, trim]) {
-    if (!kit.triangles) continue;
+  for (const { shell, trim, close } of squares.values()) for (const kit of [shell, trim, close]) {
+    if (!kit?.triangles) continue;
     const m = new Mesh(kit.geometry(), worn);
-    m.name = kit === shell ? 'buildings' : 'trim';
+    m.name = kit === shell ? 'buildings' : kit === trim ? 'trim' : 'boards';
     m.receiveShadow = true; meshes.set(kit, m);
-    if (kit === trim) fine.push(m);
+    if (kit !== shell) fine.push({ m, near: kit === trim ? NEAR : CLOSE });
     object.add(m);
   }
   return {
@@ -75,6 +75,6 @@ export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { 
       const l = lies.get(it); if (!l) return; const { pair, all: span } = l, big = meshes.get(pair.shell), small = meshes.get(pair.trim), [, third] = starts.get(pair.shell)!;
       blank(dark.geometry, third + span.shell[0], third + span.shell[1]); if (big) blank(big.geometry, ...span.shell); if (small) blank(small.geometry, ...span.trim);
     },
-    update({ position: p }) { cars?.update({ position: p }); for (const m of fine) { const s = m.geometry.boundingSphere!; m.visible = p.distanceTo(s.center) < s.radius + NEAR; } },
+    update({ position: p }) { cars?.update({ position: p }); for (const { m, near } of fine) { const s = m.geometry.boundingSphere!; m.visible = p.distanceTo(s.center) < s.radius + near; } },
   };
 }

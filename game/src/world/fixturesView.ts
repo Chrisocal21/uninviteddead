@@ -3,7 +3,7 @@ import { happened, luck, since, town } from './age';
 import { quad, shaded, type Crew, type V } from './facade';
 import { look } from './fronts';
 import { BOARD, FLAG, NOTICE, SHELTER, WALK, WHITE as CHURCH, alongWalk, levelOf, type Fixture } from './own';
-import { BASE, seen, writing } from './ownParts';
+import { BASE, seen, smooth, writing } from './ownParts';
 import { PUT_FIELD } from './ballfieldView';
 import { dice } from './shards';
 
@@ -47,10 +47,11 @@ const shelter: Put = ({ shell, trim }, f) => {
   } else for (let i = 0; i < bays; i++) quad(trim, x(i) + 0.3, x(i + 1) - 0.3, 1.45, 1.5, B, look('plain', 0.7, 0.75, 0.72, 0.4));
 };
 /** White wooden stairs along the front of a church, with a rail of thin bars. Zero is the floor they lead up to, and they go down to the west. */
-const steps: Put = ({ shell, trim }, f) => {
-  const { n, rise, run, z0, z1 } = CHURCH.stairs, age = town.age, d = z1 - z0, PAINT = look('stucco', 0.95 - 0.12 * age, 0.96 - 0.12 * age, 0.97 - 0.14 * age), TREAD = look('planks', 1.5 - 0.5 * age, 1.6 - 0.5 * age, 1.75 - 0.5 * age), end = -n * run, foot = -n * rise;
+const steps: Put = ({ shell, trim, close = trim }, f) => {
+  const { n, rise, run, z0, z1 } = CHURCH.stairs, age = town.age, d = z1 - z0, PAINT = age > 0.45 ? look('stucco', 0.95 - 0.12 * age, 0.96 - 0.12 * age, 0.97 - 0.14 * age) : smooth(0.92, 0.93, 0.92), TREAD = look('planks', 1.5 - 0.5 * age, 1.6 - 0.5 * age, 1.75 - 0.5 * age), end = -n * run, foot = -n * rise;
   for (let i = 0; i < n; i++) { const x = -(i + 1) * run, y = -(i + 1) * rise; shell.slab(x - 0.03, x + run, y - 0.045, y, 0, d + 0.02, TREAD); trim.face(seen([[x + run, y, 0.02], [x + run, y, d], [x + run, y + rise - 0.045, d], [x + run, y + rise - 0.045, 0.02]], [-1, 0, 0]), PAINT); }
   shell.beam([0, -0.16, d], [end, foot - 0.16, d], 0.05, 0.26, PAINT).face(seen([[0, -0.2, d - 0.03], [end, foot - 0.2, d - 0.03], [end, foot - 0.7, d - 0.03], [0, foot - 0.7, d - 0.03]], [0, 0, 1]), PAINT);
+  for (let x = -0.15; x > end + 0.1; x -= 0.15) quad(close, x - 0.005, x + 0.005, foot - 0.65, (x * rise) / run - 0.3, d - 0.024, shaded(PAINT, 0.58)); // the boards that close it from the side
   const z = d - 0.04, y = (x: number) => (x * rise) / run; for (const x of [-0.04, end / 2, end + 0.05]) shell.beam([x, y(x) - 0.2, z], [x, y(x) + 1.02, z], 0.09, 0.09, PAINT, [0, 0, 1]);
   trim.beam([0, 0.94, z], [end, foot + 0.94, z], 0.07, 0.07, PAINT).beam([0, 0.1, z], [end, foot + 0.1, z], 0.05, 0.05, PAINT); const all = Math.round(-end / 0.13); for (let i = 1; i < all; i++) { const x = (end * i) / all; if (!happened(age, lot(f, `bar ${i}`), 0.24)) trim.beam([x, y(x) + 0.1, z], [x, y(x) + 0.94, z], 0.028, 0.028, PAINT, [0, 0, 1]); }
 };
@@ -68,11 +69,11 @@ const walk: Put = ({ trim }, f, groundAt) => {
 };
 /** A white board with a small gable, on two posts in the grass. */
 const notice: Put = ({ shell, trim }, f) => {
-  const { wide, high } = NOTICE, w = wide / 2, age = town.age, PAINT = look('stucco', 0.95 - 0.2 * age, 0.95 - 0.2 * age, 0.94 - 0.24 * age), INK_ = look('paint', 0.12 + 0.12 * age, 0.1 + 0.12 * age, 0.1 + 0.12 * age), y0 = 0.62, y1 = 1.62, gone = (s: string, n: number) => [...s].map((ch, i) => (happened(age, lot(f, `${n} ${i}`), 0.2) ? ' ' : ch)).join('');
+  const { wide, high } = NOTICE, w = wide / 2, age = town.age, PAINT = age > 0.45 ? look('stucco', 0.95 - 0.2 * age, 0.95 - 0.2 * age, 0.94 - 0.24 * age) : smooth(0.92, 0.93, 0.92), INK_ = look('paint', 0.12 + 0.12 * age, 0.1 + 0.12 * age, 0.1 + 0.12 * age), y0 = 0.62, y1 = 1.62, gone = (s: string, n: number) => [...s].map((ch, i) => (happened(age, lot(f, `${n} ${i}`), 0.2) ? ' ' : ch)).join('');
   for (const s of [-1, 1]) shell.beam([s * (w - 0.05), -0.4, 0], [s * (w - 0.05), y1 + 0.06, 0], 0.09, 0.09, PAINT, [0, 0, 1]);
-  for (const s of [1, -1]) { const p: V[] = [[-w + 0.05, y0, s * 0.03], [w - 0.05, y0, s * 0.03], [w - 0.05, y1, s * 0.03], [0, high - 0.06, s * 0.03], [-w + 0.05, y1, s * 0.03]]; shell.face(p, PAINT, undefined, [0, 0, s]); } shell.slab(-w + 0.05, w - 0.05, y0 - 0.03, y0, -0.04, 0.04, PAINT);
+  for (const s of [1, -1]) { const p: V[] = [[-w + 0.05, y0, s * 0.03], [w - 0.05, y0, s * 0.03], [w - 0.05, y1, s * 0.03], [0, high - 0.06, s * 0.03], [-w + 0.05, y1, s * 0.03]]; shell.face(s > 0 ? p : [...p].reverse(), PAINT, undefined, [0, 0, s], [s, 0, 0]); } shell.slab(-w + 0.05, w - 0.05, y0 - 0.03, y0, -0.04, 0.04, PAINT);
   for (const s of [-1, 1]) shell.beam([s * (w + 0.08), y1 - 0.02, 0], [0, high, 0], 0.16, 0.05, PAINT);
   ['HILL', 'CHURCH', 'SUNDAYS', 'ALL WELCOME'].forEach((s, n) => writing({ trim }, gone(s, n), 0, [1.55, 1.3, 1.03, 0.78][n], [0.17, 0.17, 0.12, 0.1][n], [0.17, 0.165, 0.115, 0.086][n], 0.034, INK_));
 };
 const PUT: Record<Fixture['what'], Put> = { flag, board, shelter, steps, walk, notice, ...PUT_FIELD };
-export const putFixtures = (all: readonly Fixture[], groundAt: (x: number, z: number) => number) => (pairAt: (x: number, z: number) => Crew) => { for (const f of all) { const c = pairAt(f.x, f.z), g = levelOf(f, groundAt); for (const k of [c.shell, c.trim]) { k.at(f.x, g, f.z, f.yaw); k.top = null; } PUT[f.what](c, f, groundAt); } };
+export const putFixtures = (all: readonly Fixture[], groundAt: (x: number, z: number) => number) => (pairAt: (x: number, z: number) => Crew) => { for (const f of all) { const c = pairAt(f.x, f.z), g = levelOf(f, groundAt); for (const k of c.close ? [c.shell, c.trim, c.close] : [c.shell, c.trim]) { k.at(f.x, g, f.z, f.yaw); k.top = null; } PUT[f.what](c, f, groundAt); } };

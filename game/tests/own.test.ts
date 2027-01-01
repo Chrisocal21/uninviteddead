@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { sdPolygon } from '../src/land/valley/geom';
 import { AREA, CONCRETE, PLOTS } from '../src/world/concrete';
-import { FIXTURES, GREEN, HALL, OWNS, ROPE, WHITE, alongWalk, fixtureSolids, greenSteps, hallOutline, ownSolids, partsOf, spotOf, stays, walkGround } from '../src/world/own';
+import { computeCover } from '../src/land/valley/generate/biomes';
+import type { Walk } from '../src/land/valley/types';
+import { FIXTURES, GREEN, HALL, HEDGE, OWNS, ROPE, WHITE, alongWalk, churchGround, churchHedge, fixtureSolids, greenSteps, hallOutline, ownSolids, partsOf, spotOf, stays, walkGround } from '../src/world/own';
 import { street } from '../src/world/plots';
 
 describe('the town hall', () => {
@@ -44,6 +46,16 @@ describe('the two churches', () => {
   });
   it('has a bell rope that hangs in the porch, clear of the door and of where you walk in', () => {
     const { block: B, stairs } = WHITE; expect(ROPE.x).toBeGreaterThan(B.x0); expect(ROPE.x).toBeLessThan(B.door); expect(ROPE.z).toBeGreaterThan(stairs.z1); expect(ROPE.z).toBeLessThan(B.z1);
+  });
+  it('has a hedge at its foot: none in a wall, on the flight, on the stairs or before the porch, and it comes after everything else that was planted', () => {
+    const all = churchHedge(), { base, stairs, block } = WHITE, planted = CONCRETE.planted!; expect(planted.slice(-all.length)).toEqual(all);
+    for (const [i, p] of all.entries()) { const r = 0.55 * HEDGE[i][2]; expect(sdPolygon(p, PLOTS[135].p)).toBeGreaterThan(r); expect(sdPolygon(p, walkGround(0.16))).toBeGreaterThan(r); expect(sdPolygon(p, [[-1.9, stairs.z0], [block.x0, stairs.z0], [block.x0, stairs.z1], [-1.9, stairs.z1]].map(([x, z]) => spotOf(base, x, z)))).toBeGreaterThan(r * 0.5); }
+  });
+  it('changes only what is drawn of the ground, not the land', () => {
+    const was = CONCRETE.walks!.filter((w) => w.drawn !== 'only').map(({ drawn: _, ...w }) => w), now = churchGround(was, PLOTS[135]); expect(now.map(({ drawn: _, ...w }) => w).slice(0, was.length)).toEqual(was);
+    expect(now.filter((w) => w.drawn === 'no')).toHaveLength(1); for (const w of now.slice(was.length)) expect([w.solid, w.drawn, w.doorstep]).toEqual([true, 'only', undefined]);
+    const q = PLOTS[135].p, mid = { x: q.reduce((s, p) => s + p.x, 0) / q.length, z: q.reduce((s, p) => s + p.z, 0) / q.length }; expect(sdPolygon(mid, now.find((w) => w.drawn === 'no')!.points)).toBeLessThan(0);
+    const M = 1025, land = (walks: Walk[]) => computeCover({ mapGrid: M, kind: new Uint8Array(M * M) } as never, { ...CONCRETE, overgrown: undefined, walks }, 1600); expect(Buffer.compare(land(was), land(now))).toBe(0);
   });
   it('has a flight up the hill that runs from the stairs to the street without a corner', () => {
     const all = alongWalk(); expect(all.length).toBeGreaterThan(45); for (let i = 1; i < all.length; i++) expect(all[i].dx * all[i - 1].dx + all[i].dz * all[i - 1].dz).toBeGreaterThan(0.9);
