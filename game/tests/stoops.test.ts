@@ -10,6 +10,7 @@ import { outsideOf, raise } from '../src/world/fronts';
 import { insideOf } from '../src/world/inside';
 import { Kit } from '../src/world/kit';
 import { Panes } from '../src/world/panes';
+import { along, doorless } from '../src/world/plots';
 import { LAND, reachOf, stoopsOf, type Stoop } from '../src/world/stoops';
 
 const b = gunzipSync(readFileSync('public/assets/map/land.dat'));
@@ -33,10 +34,13 @@ describe('the steps in front of the doors', () => {
     for (const s of all) { const at = (o: number) => on.at(s.x + s.nx * o, s.z + s.nz * o) - s.y; expect(at(0.1)).toBeGreaterThan(-0.2); expect(at(reachOf(s) + 1)).toBe(-Infinity); if (!s.long) expect(at(reachOf(s) + 0.29)).toBeCloseTo(-0.02 - s.drop, 1); }
   });
   it('can be walked up to the door, one after the other', () => {
-    expect(all.filter((s) => s.drop > 5.9).length).toBeLessThan(2); // one house on the hill stands on air, and that is another mistake
-    for (const s of all) { if (s.drop > 5.9) continue; const end = walk(s, reachOf(s) + 1, 0, { out: 0, side: 0 }, 5); expect(end.y, JSON.stringify(s)).toBeGreaterThan(-0.2); }
+    for (const s of all) { const end = walk(s, reachOf(s) + 1, 0, { out: 0, side: 0 }, 5); expect(end.y, JSON.stringify(s)).toBeGreaterThan(-0.2); }
   });
-  it('go down to the ground, also where it falls away', () => { for (const s of all) if (!s.long && s.drop < 5.9) expect(land(s.x + s.nx * reachOf(s), s.z + s.nz * reachOf(s)) - s.y + s.drop, JSON.stringify(s)).toBeGreaterThan(-0.35); });
+  it('go down to the ground, also where it falls away', () => { for (const s of all) if (!s.long) expect(land(s.x + s.nx * reachOf(s), s.z + s.nz * reachOf(s)) - s.y + s.drop, JSON.stringify(s)).toBeGreaterThan(-0.35); });
+  it('are not there, nor the door, where a front hangs over a cliff: the wall is closed', () => {
+    const over = PLOTS.filter((q, i) => !KIT.includes(i) && !q.own && q.p.every((c) => Math.max(Math.abs(c.x), Math.abs(c.z)) < 790) && !AREA.years[i]?.gone && doorless(q, land)); expect(over.length).toBeGreaterThan(0); expect(over.length).toBeLessThan(4);
+    for (const q of over) { const s = q.sides[q.front], at = along(s, q.door), pair = { shell: new Kit(), trim: new Kit(), panes: new Panes(), stoops: [] as Stoop[], groundAt: land }; expect(all.some((o) => Math.hypot(o.x - at.x, o.z - at.z) < 1)).toBe(false); raise(pair, q, { groundAt: land, clear: () => true, trade: null }); expect(pair.stoops).toEqual([]); }
+  });
   it('stop you from the side where they have a rail', () => {
     const high = all.filter((s) => s.rail); expect(high.length).toBeGreaterThan(5);
     for (const s of high) { const o = s.from + 0.9, end = walk(s, o, s.w / 2 + 1.2, { out: o, side: 0 }, 0.8); expect(end.top, JSON.stringify(s)).toBe(false); }

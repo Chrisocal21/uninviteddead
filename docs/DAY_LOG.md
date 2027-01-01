@@ -6,14 +6,14 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Jan 1, 2027, 2:39 AM
+**Last update:** Jan 1, 2027, 8:10 AM
 
-- **Step:** Chris's own round, [FOUND.md](FOUND.md)
-- **Doing:** Everything but the sound is together on `day/dec-31`: the grown map, the real places, and his bugs 19 to 24 and 28. The sound (26 and 27) waits on `wip/sound` for his ears. Nothing is on `main`
-- **Next:** Speed, memory and loading of the whole, measured once, with nothing else running. Then the high school on `wip/real-2`
+- **Step:** The high school, on `wip/real-2`
+- **Doing:** The high school goes from its trial spot to its real place on the bigger map. Then the finer parts and the foot. Nothing is on `main`
+- **Next:** Find out what the bigger map costs and get it back: 4 frames, 23 seconds on a first visit, 0.7 GB on the graphics chip ([SPEED_LOG.md](SPEED_LOG.md))
 - **The live game:** 628049c since 2:32 PM, nothing new
 - **Stuck or broken:** nothing
-- **Waiting on Chris:** Listening to the new sound (birds, crickets, pistol, is the hum gone), and pointing at one of the dead by ear. The old sound copy stays open, the new one runs beside it. Where he saw the power line in the fire hall, if he still sees it
+- **Waiting on Chris:** Listening to the new sound (birds, crickets, pistol, is the hum gone), and pointing at one of the dead by ear. The old sound copy is closed, the new one runs. Where he saw the power line in the fire hall, if he still sees it
 
 ## Newest pictures
 
@@ -58,6 +58,7 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 
 **Jan 1, 2027**
 
+- **8:10 AM** **The whole day's work is measured** against what is live, nobody at the computer: 69 frames on average, 73 before. The street of the first houses is faster, 63 instead of 56. A first visit takes 89 seconds to load instead of 66, a later one 49 instead of 37, and the graphics chip needs 3.6 GB instead of 2.9. Most likely the bigger map: it is three times as much land. A first round was thrown out, because it had measured the live game twice. **The old house with its door 10 m up** has no door there any more, and its wall is closed. All 1,968 tests pass, looked at in the game
 - **2:39 AM** **The day's work is one game** (on `day/dec-31`): the grown map, the fire hall, both churches, the silos, the fast street and his bugs. All 1,967 tests pass, the build works, and the fire hall and two streets were looked at without an error. Coming together would have left the third engine door dark inside, the tests caught it
 - **2:34 AM** **The birds and the pistol (27), and most likely the hum (26)** (on `wip/sound`). Nature was one recording, the same in both ears however you turned. Now it comes from five places round you that stay where they are. Every shot had the echo of a big room on it, outdoors too: gone, only the hills answer. The pistol is less than half as loud. The hum in the bird recording is cut out. All 1,757 tests pass and it runs in the game without an error. Chris has to hear it
 - **2:35 AM** **Nora no longer hits through you (24).** She only looked at the distance. Started right behind him three times in the game, with one of the dead in front: each time she came round the side first, and no blow went through. All 1,959 tests pass

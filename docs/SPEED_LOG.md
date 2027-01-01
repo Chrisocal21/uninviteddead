@@ -40,6 +40,19 @@ Unless a row says otherwise: Chris's laptop, on the small graphics chip built in
 
 **What the eighteen years cost (Dec 31, 2026):** 74 fps in the clean town, 70 as it is now, over the same six spots. Two spots lose more: 9 on Main Street at the pharmacy, 8 on the east street. A second run of the clean town, with other work beside it, was 20 fps slower than the first, so those two are not proved and are measured again when the computer is quiet. **There is no single expensive layer:** each new layer was switched off and on by itself at three spots (single leaves and far tufts, blackberries, grass, bushes and ferns, paint and paper). None made more than 1.3 thousandths of a second of difference, and switching nothing at all already made up to 1.2.
 
+**What the bigger map and the real places cost (Jan 1, 2027):** what is live against the day branch, one after the other, nobody at the computer. More than the 3 frames that were the limit, so it is looked into before anything goes live.
+
+| | Live | Day branch |
+|---|---|---|
+| Frames, average of seven spots | 73 | 69 |
+| First visit, until "New game" can be pressed | 66 s | 89 s |
+| Later visits | 37 s | 49 s |
+| Download up to there | 62.6 MB | 65.0 MB |
+| Memory on the graphics chip, in town | 2.9 GB | 3.6 GB |
+| Memory of the browser, in town | 5.4 GB | 7.1 GB |
+
+The loading was measured with the finished build served from this laptop, so the time the download takes on the internet comes on top. The browser had no window on the screen; in an ordinary one the seconds may be others, but the two can be compared. The live game against itself, three starts each, differed by up to 2.5 frames at a spot.
+
 | Date | Commit | What changed | Drawn with | Stop | Average fps | Slowest 1% | Sharpness | Drawings a frame | Picture and console |
 |---|---|---|---|---|---|---|---|---|---|
 | Dec 30, 2026 | 7984da7 | Nothing yet: main before today's work | WebGPU | Concrete, Main Street | 64.7 | 26.9 | 100% | 176 | good, no errors |
@@ -197,3 +210,19 @@ Unless a row says otherwise: Chris's laptop, on the small graphics chip built in
 | Jan 1, 2027 | d9d7b52 | Strong chip, Medium graphics, sharpness held at 100%, old and new in turns, average of three starts. Bigger map, the fire hall like the real one | WebGPU | Concrete, the fire hall from the east (-806, 204) | 64.1 | 29.1 | 100% | 357 | good, no errors |
 | Jan 1, 2027 | 313b77f | Strong chip, Medium graphics, sharpness held at 100%, old and new in turns, average of three starts. Bigger map, the fire hall as it was | WebGPU | Concrete, Main Street (-130, 148), looking east | 60.3 | 28.7 | 100% | 459 | good, no errors |
 | Jan 1, 2027 | d9d7b52 | Strong chip, Medium graphics, sharpness held at 100%, old and new in turns, average of three starts. Bigger map, the fire hall like the real one | WebGPU | Concrete, Main Street (-130, 148), looking east | 59.5 | 28.6 | 100% | 461 | good, no errors |
+| Jan 1, 2027 | 628049c | Strong chip, Medium graphics, sharpness held at 100%, old and new in turns, average of three starts, nobody at the computer. What is live | WebGPU | Concrete, Main Street (-130, 148), looking east | 74.1 | 31.0 | 100% | 459 | good, no errors |
+| Jan 1, 2027 | 3cc18e0 | Strong chip, Medium graphics, sharpness held at 100%, old and new in turns, average of three starts, nobody at the computer. The day branch: the bigger map and the real places | WebGPU | Concrete, Main Street (-130, 148), looking east | 70.2 | 28.1 | 100% | 460 | good, no errors |
+| Jan 1, 2027 | 628049c | Strong chip, Medium graphics, sharpness held at 100%, old and new in turns, average of three starts, nobody at the computer. What is live | WebGPU | Concrete, Main Street at the pharmacy, looking west | 71.6 | 26.8 | 100% | 405 | good, no errors |
+| Jan 1, 2027 | 3cc18e0 | Strong chip, Medium graphics, sharpness held at 100%, old and new in turns, average of three starts, nobody at the computer. The day branch: the bigger map and the real places | WebGPU | Concrete, Main Street at the pharmacy, looking west | 61.5 | 26.8 | 100% | 460 | good, no errors |
+| Jan 1, 2027 | 628049c | Strong chip, Medium graphics, sharpness held at 100%, old and new in turns, average of three starts, nobody at the computer. What is live | WebGPU | Concrete, the street of the first houses (-61, 318), looking south | 56.3 | 15.9 | 100% | 502 | good, no errors |
+| Jan 1, 2027 | 3cc18e0 | Strong chip, Medium graphics, sharpness held at 100%, old and new in turns, average of three starts, nobody at the computer. The day branch: the bigger map and the real places | WebGPU | Concrete, the street of the first houses (-61, 318), looking south | 62.8 | 22.5 | 100% | 537 | good, no errors |
+| Jan 1, 2027 | 628049c | Strong chip, Medium graphics, sharpness held at 100%, old and new in turns, average of three starts, nobody at the computer. What is live | WebGPU | Concrete, the east street (53, 420), looking south | 75.0 | 31.1 | 100% | 363 | good, no errors |
+| Jan 1, 2027 | 3cc18e0 | Strong chip, Medium graphics, sharpness held at 100%, old and new in turns, average of three starts, nobody at the computer. The day branch: the bigger map and the real places | WebGPU | Concrete, the east street (53, 420), looking south | 74.4 | 35.2 | 100% | 382 | good, no errors |
+| Jan 1, 2027 | 628049c | Strong chip, Medium graphics, sharpness held at 100%, old and new in turns, average of three starts, nobody at the computer. What is live | WebGPU | Concrete, the west street (-560, 43), looking east | 73.0 | 31.9 | 100% | 543 | good, no errors |
+| Jan 1, 2027 | 3cc18e0 | Strong chip, Medium graphics, sharpness held at 100%, old and new in turns, average of three starts, nobody at the computer. The day branch: the bigger map and the real places | WebGPU | Concrete, the west street (-560, 43), looking east | 70.3 | 30.6 | 100% | 546 | good, no errors |
+| Jan 1, 2027 | 628049c | Strong chip, Medium graphics, sharpness held at 100%, old and new in turns, average of three starts, nobody at the computer. What is live | WebGPU | Concrete, the line of cars (-332, 239), looking west | 83.7 | 53.0 | 100% | 339 | good, no errors |
+| Jan 1, 2027 | 3cc18e0 | Strong chip, Medium graphics, sharpness held at 100%, old and new in turns, average of three starts, nobody at the computer. The day branch: the bigger map and the real places | WebGPU | Concrete, the line of cars (-332, 239), looking west | 72.4 | 30.2 | 100% | 412 | good, no errors |
+| Jan 1, 2027 | 628049c | Strong chip, Medium graphics, sharpness held at 100%, old and new in turns, average of three starts, nobody at the computer. What is live | WebGPU | Concrete, the hill | 79.2 | 45.3 | 100% | 434 | good, no errors |
+| Jan 1, 2027 | 3cc18e0 | Strong chip, Medium graphics, sharpness held at 100%, old and new in turns, average of three starts, nobody at the computer. The day branch: the bigger map and the real places | WebGPU | Concrete, the hill | 72.1 | 33.1 | 100% | 485 | good, no errors |
+| Jan 1, 2027 | 628049c | Strong chip, Medium graphics, sharpness held at 100%, old and new in turns, average of three starts, nobody at the computer. What is live | WebGPU | Concrete, average of the seven spots above | 73.3 | 33.6 | 100% | 435 | good, no errors |
+| Jan 1, 2027 | 3cc18e0 | Strong chip, Medium graphics, sharpness held at 100%, old and new in turns, average of three starts, nobody at the computer. The day branch: the bigger map and the real places | WebGPU | Concrete, average of the seven spots above | 69.1 | 29.5 | 100% | 469 | good, no errors |

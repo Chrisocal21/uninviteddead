@@ -22,6 +22,10 @@ export type Plot = {
   roofPeak?: number;
 };
 
+/** How high a front door may be over the ground in front of it (m): steps go no further down. A house with its front over a cliff has no door there, and its wall is closed. */
+export const HIGHEST = 5.9;
+export const doorless = (q: Plot, groundAt: (x: number, z: number) => number) => { const p = along(q.sides[q.front], q.door, 0.6); return (q.kind === 'house' || q.kind === 'other') && q.floor - groundAt(p.x, p.z) > HIGHEST; };
+
 const area = (p: Pt[]) => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a.x * b.z - b.x * a.z; }, 0) / 2;
 /** Round the outline the way `Side` wants it. */
 export const wound = (p: Pt[]) => (area(p) < 0 ? p : [...p].reverse());
