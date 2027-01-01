@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31 15:15",
+  "updated": "2027-01-01 08:55",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -326,7 +326,7 @@
       { "name": "Curbs and hills that do not stop you", "state": "next" },
       { "name": "One or two more cars you can drive", "state": "later" }
     ] },
-    { "id": "concrete", "name": "Concrete, the town", "part": "vanilla", "about": "Houses, shops, streets, woods and the river. Everything goes into this town first.", "percent": 84, "worked": "2026-12-30", "state": "next", "items": [
+    { "id": "concrete", "name": "Concrete, the town", "part": "vanilla", "about": "Houses, shops, streets, woods and the river. Everything goes into this town first.", "percent": 84, "worked": "2027-01-01", "state": "next", "items": [
       { "name": "Streets, shops and houses you can go into", "state": "done", "when": "2026-12-30" },
       { "name": "The fire hall, the cement silos and two churches, built after the real ones", "state": "done", "when": "2027-01-01" },
       { "name": "Three times as much land around the town", "state": "done", "when": "2027-01-01" },
