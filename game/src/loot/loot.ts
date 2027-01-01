@@ -57,7 +57,7 @@ export const seedOf = (c: CropId) => `${c}Seed` as const;
 export const eaten = (id: ItemId) => !!(item(id).feeds || item(id).wets);
 /** What is left in your hand when it is finished. */
 export const leaves = (id: ItemId): ItemId | null => (id === 'beans' || id === 'soda' || id === 'beer' || id === 'energyDrink' ? 'can' : id === 'water' ? 'bottle' : null);
-export type Stack = { id: ItemId; n: number; /** The game hour this goes bad (`spoil.ts`). */ by?: number; /** What something you picked up whole was like. */ kept?: Kept };
+export type Stack = { id: ItemId; n: number; /** The game hour this goes bad (`spoil.ts`). */ by?: number; /** What something you picked up whole was like. */ kept?: Kept; /** Which bag of yours it is in (`bags.ts`). */ in?: 'pockets' | 'back' | 'satchel' | 'duffel' };
 
 /** How likely each kind is against the others, once there is anything at all. */
 const USUAL: Record<Kind, number> = { build: 1.1, makings: 0, gear: 0, crop: 0, meat: 0, seeds: 6, ammo: 24, food: 23, water: 15, medic: 11, clothes: 21, melee: 4, handgun: 2, gun: 0, tool: 1.5, part: 0, mod: 0 };

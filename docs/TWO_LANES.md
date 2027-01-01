@@ -102,6 +102,8 @@ Chris's pictures: other games for the idea, the sketch above for our layout. Our
 - [ ] **The pistol is your sidearm:** you start with it, swap it only for another pistol, never drop it, and keep it when you die
 - [ ] **Settings get their own tabs:** controls with key bindings, video, sound, gameplay, and Mods last
 
+**Where it stands (Jan 1):** the rules are written and tested ([bags.ts](../game/src/loot/bags.ts)): pockets, bags, clothes, swapping, dropping a bag full, and the save. The pack page that shows it is still to come. It waits on `wip/pack` while the town is laid out.
+
 Sizes, from Dec 31: pockets 3, clothes with pockets 1 or 2 more, satchel 6, day pack 12, school backpack 18, hiking pack 24, military pack 30, duffel 18 and it keeps one hand busy. The military pack stays out until Chris says where it goes. One key empties everything but the satchel into an open box.
 
 ### 2. Crafting
