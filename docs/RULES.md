@@ -50,12 +50,14 @@ Chris said it: **do not steal, reinvent from what we have.**
 | Tool | Does | Does not |
 |---|---|---|
 | Claude Code | Builds features and structure | Start the next task without a yes |
-| Codex | Reviews, tests, fixes bugs it can show | Add features or restyle code |
+| Codex | Reviews, tests, fixes bugs it can show, and small jobs with a brief (below) | Add features or restyle code without a brief |
 | Copilot | Explains code, small edits Chris asks for | Change how the game works |
 | ChatGPT | Reviews the plan, makes art | Touch code |
 
 - Claim a task in Part 4 before you start: `[claude]`, `[codex]` or `[copilot]`
 - Never edit a file another tool is working on
+- **Codex only gets small, boxed-in jobs** (Chris, Dec 31, 2026): in files nobody else is working on, always with a written brief, and always on its own branch, never `main`. The brief names the files it may touch and the ones it must not.
+- **Nobody else has the game open while speed is measured** (Chris, Dec 31, 2026). Codex closes its game first, and its test browser runs without sound (`--mute-audio`). Numbers from a run that was disturbed do not count.
 - **One tool in a folder at a time.** If `git status` shows changes you did not make, another tool is in the middle of something: leave its files alone and work in your own copy (`git worktree add ../ud-codex main --detach`). Before you stop, write in the handoff notes of Part 4 what is finished and what is not.
 - Start commit messages with your tag, for example `[claude] Add the doormat line`
 

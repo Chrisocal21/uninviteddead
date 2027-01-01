@@ -6,7 +6,7 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Dec 31, 2026, 9:10 PM
+**Last update:** Dec 31, 2026, 9:40 PM
 
 - **Step:** The real places
 - **Doing:** What makes the street of the first houses slow
@@ -50,6 +50,7 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 
 **Dec 31, 2026**
 
+- **9:40 PM** The slow street is not measured yet: Codex had its game open for the fire at the same time, so those numbers were thrown away. Measured again once Codex is done. The hum is probably an insect in the birdsong recording. Zombies that only go for Nora: no mistake, a switch was on
 - **9:20 PM** The fire hall stands at its real spot, with the engine, the ramp, the sign, the bell and new steps at the back. Looked at in the game from all sides, no errors. On `wip/map`. It still has its old look; the real one comes after the silos
 - **9:10 PM** Chris listened to the new sound. Pointing at one of the dead: could not be tried, they were all dead already. **His words: nature feels like a dome around you, and the pistol is too loud and sounds like an indoor range.** And a hum every few minutes, like a lightsaber. His ten bugs are in [FOUND.md](FOUND.md), the new wishes in [WHATS_NEXT.md](WHATS_NEXT.md), the decisions in [DECISIONS.md](DECISIONS.md)
 - **7:55 PM** **Corrected: the real fire hall is not the roof by the old bridge.** That is the old one, which was falling apart. The new one has a red roof and stands on Main Street at the western end of town, between the garden and the old cement office. A photo, the newspaper and the aerial photo agree

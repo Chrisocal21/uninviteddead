@@ -20,8 +20,8 @@ His words, shortened. **Find the cause of each one first, then fix it.** They co
 | 22 | You walk through the stairs of the front stoops |
 | 23 | The white car stands in a trench cut into the hill |
 | 24 | Nora hits right through you |
-| 25 | In God mode the dead ignore you and only go for Nora |
-| 26 | **A hum every few minutes, like a lightsaber.** Find it. If it warns that something is coming, the sound goes |
+| 25 | ~~In God mode the dead ignore you and only go for Nora.~~ Not a mistake: "The dead leave you alone" was switched on (Chris, 9:30 PM) |
+| 26 | **A hum every few minutes, like a lightsaber,** heard outside, away from any generator. Most likely (9:40 PM): `birds.ogg`, seconds 21.9 to 23.5. A deep buzz at 148 Hz with its overtones swells up and fades, like a bumblebee flying past the microphone, and the recording starts over every 45 seconds. Chris listens to it first, then those two seconds are cut out. Find it. If it warns that something is coming, the sound goes |
 | 27 | The sounds of nature feel like a dome around you. The pistol is too loud and sounds like an indoor range |
 | 28 | **The move for picking things up is wrong.** It is replaced first, before the other animations |
 
