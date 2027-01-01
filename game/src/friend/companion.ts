@@ -41,6 +41,15 @@ const COVERS = 22, WARY = 5;
 const HURTS = 55, SAFE = 4;
 export const UP = 50;
 
+/** How much room a blow needs beside its line (m): a body, and the arm that comes round. */
+const SWATH = 0.62;
+/** Would a blow from `me` to `to` go through `you`? */
+export const through = (me: Pt, to: Pt, you: Pt): boolean => { const d = far(me, to), x = (to.x - me.x) / (d || 1), z = (to.z - me.z) / (d || 1), on = (you.x - me.x) * x + (you.z - me.z) * z; return on > -0.1 && on < d + 0.1 && Math.abs((you.x - me.x) * z - (you.z - me.z) * x) < SWATH; };
+/** A spot round the side of it, `out` from it, on the side where you are not. */
+export function round(me: Pt, to: Pt, you: Pt, out: number, free: (p: Pt) => boolean): Pt {
+  const from = Math.atan2(me.x - to.x, me.z - to.z), at = (k: number) => ({ x: to.x + Math.sin(from + k) * out, z: to.z + Math.cos(from + k) * out }), sides = [at(0.9), at(-0.9)].sort((a, b) => far(b, you) - far(a, you)); return sides.find(free) ?? sides[0];
+}
+
 export type Foe = { x: number; z: number; hunts: boolean };
 export type Sense<F extends Foe> = {
   me: Pt & { yaw?: number }; you: Pt & { yaw: number; speed: number; running: boolean; crouched: boolean; down: boolean };
@@ -106,6 +115,8 @@ export class Companion<F extends Foe = Foe> {
       let near = how.sees;
       for (const f of s.foes) { const d = far(f, me); if (d < near && wanted(f) && s.clear(f)) { near = d; this.after = f; } }
     }
+    const inWay = !!this.after && this.met && !you.down && through(me, this.after, you);
+    if (this.swung > 0 && !this.landed && inWay) { this.swung = 0; this.rest = REST / 2; } // you stepped into it: they hold back
     if (this.swung > 0) {
       this.swung = Math.max(0, this.swung - dt);
       if (!this.landed && blade.seconds - this.swung >= blade.lands) { this.landed = true; if (this.after && far(this.after, me) < blade.reach) act.hit = this.after; }
@@ -114,7 +125,7 @@ export class Companion<F extends Foe = Foe> {
     }
     if (this.after) {
       const d = far(this.after, me); act.face = this.after; act.crouch = false;
-      if (d >= blade.reach - 0.35) { act.to = this.after; act.run = d > 4; } else if (this.rest <= 0) { this.swung = this.swings = blade.seconds; this.landed = false; }
+      if (inWay) { act.to = round(me, this.after, you, blade.reach - 0.5, s.free ?? (() => true)); act.run = true; } else if (d >= blade.reach - 0.35) { act.to = this.after; act.run = d > 4; } else if (this.rest <= 0) { this.swung = this.swings = blade.seconds; this.landed = false; }
       return act;
     }
     if (s.job) { act.crouch = false; if (far(s.job, me) > s.job.reach) { act.to = s.job; act.run = far(s.job, me) > 6; } else { act.face = s.job.at; act.work = true; } return act; }

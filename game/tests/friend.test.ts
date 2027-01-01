@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SIZE, onCar } from '../src/car/car';
 import { Pack, hand } from '../src/loot/loot';
-import { Companion, DOOR, FIRST, THEIRS, UP, keptOf, toDoor, type Foe, type Kept, type Sense } from '../src/friend/companion';
+import { Companion, DOOR, FIRST, THEIRS, UP, keptOf, through, toDoor, type Foe, type Kept, type Sense } from '../src/friend/companion';
 import { marker } from '../src/hud/rules';
 
 const mate = (k: Partial<Kept> = {}) => new Companion({ ...FIRST, met: true, order: 'follow', stance: 'close', ...k });
@@ -31,6 +31,15 @@ describe('a companion', () => {
     for (let t = 0; t < 1.3; t += DT) if (m.think(DT, sense(2.5, { foes: [f] })).hit) hits++;
     expect(hits).toBe(1);
     const n = mate(); let missed = 0; for (let t = 0; t < 0.8; t += DT) { if (t > 0.1) f.z = 9; if (n.think(DT, sense(2.5, { foes: [f] })).hit) missed++; } expect(missed).toBe(0);
+  });
+  it('never hits through you: it comes round, and holds back when you step into the blow', () => {
+    for (const blade of ['hatchet', 'hunting', 'stone'] as const) for (const x of [-0.5, 0, 0.3]) {
+      const f: Foe = { x, z: -0.9, hunts: true }, m = mate({ weapon: blade, pack: [{ id: blade === 'hatchet' ? 'hatchet' : blade, n: 1 }] as Kept['pack'] }), me = { x: 0.1, z: 1 }; let hit = 0;
+      for (let t = 0; t < 6 && !hit; t += DT) { const a = m.think(DT, { ...sense(0, { foes: [f] }), me }); if (a.to) { const d = Math.hypot(a.to.x - me.x, a.to.z - me.z) || 1, k = Math.min(1, (3 * DT) / d); me.x += (a.to.x - me.x) * k; me.z += (a.to.z - me.z) * k; } if (a.hit) { hit++; expect(through(me, f, { x: 0, z: 0 })).toBe(false); } }
+      expect(hit, `${blade} ${x}`).toBe(1);
+    }
+    const f: Foe = { x: 0, z: 3.5, hunts: true }, m = mate(); let hits = 0, began = false;
+    for (let t = 0; t < 0.6; t += DT) { const s = sense(2.5, { foes: [f] }); if (t > 0.1) Object.assign(s.you, { x: 0.1, z: 3.1 }); if (m.think(DT, s).hit) hits++; began ||= m.swing !== null; } expect([began, hits]).toEqual([true, 0]);
   });
   it('goes down, and gets up with your help or in the end without it, but not among the dead', () => {
     const m = mate(); expect(m.hurt(40)).toBe(false); expect(m.hurt(80)).toBe(true); expect(m.hurt(5)).toBe(false); m.rise(true); expect([m.down, m.health]).toEqual([null, 60]);
