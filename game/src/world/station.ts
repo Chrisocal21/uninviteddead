@@ -34,12 +34,12 @@ export function glassAt(a: At | null, eye: { x: number; y: number; z: number }, 
   return t > 0 && Math.abs(along) < PANE.half && Math.abs(eye.y + d.y * t - a.y) < PANE.high ? t : Infinity;
 }
 
-/** The concrete ramp down from the two big doors to the street, in the hall's own frame: from here to there along the front, so far out, and so wide a slope down its sides (m). The floor is most of a metre over the street. */
-export const RAMP = { from: 9.2, to: 20, out: 12.2, side: 1.5 } as const;
+/** The concrete ramp down from the three big doors to the street, in the hall's own frame: from here to there along the front, so far out, and so wide a slope down its sides (m). The floor is most of a metre over the street. */
+export const RAMP = { from: 9.4, to: 22.6, out: 12.2, side: 1.5 } as const;
 /** The way down at the back, where the ground lies lower than the floor: a landing, steps of poured concrete, and a wall on either side. How far it goes past the door on each side, how deep the landing is, and how deep and high a step is (m). */
 export const STEPS = { past: 0.3, land: 1.1, run: 0.3, rise: 0.17, wall: 0.2, high: 0.9 } as const;
 /** The bell on its post and the flag pole, both to the left of the ramp and clear of the way to the office door: how far along the front, how far out, half as wide and how high (m). */
-export const BELL = { x: 6.55, out: 2, half: 0.3, high: 1.95 } as const, POLE = { x: 0.9, out: 2.5, half: 0.07, high: 8.6 } as const;
+export const BELL = { x: 7.25, out: 2, half: 0.3, high: 1.95 } as const, POLE = { x: 0.9, out: 2.5, half: 0.07, high: 8.6 } as const;
 /** The fire engine: across which part of the front its middle is, and how deep in the hall (m). Its nose looks out of the first door, and that stands open just far enough for it. */
 export const ENGINE = { x: 11.9, d: RIGS.engine.long / 2 - NOSE } as const, AJAR = 1.93;
 /** Where it stands, to be drawn with the cars. */

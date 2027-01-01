@@ -112,7 +112,7 @@ CLUTTER.left!.push(...yardsOf({ plots: PLOTS, years: YEARS, roads: ROADS, taken:
  */
 /**
  * The volunteer fire station, by the aerial photo: the red roof on the south side of Main Street, between the fenced garden and the old office of the cement works. The register has its number, but an outline
- * that is two metres off. Ours is as long as the real one and a little less deep. It is higher than a house, flat on top, its door is beside the two for the engines, and the yard in front of it and beside it is paved as far as the sidewalk.
+ * that is two metres off. Ours is as long as the real one and a little less deep. One long hall of sheet metal, tan with a red roof, its ridge along the street. Its door is beside the three for the engines, and the yard in front of it and beside it is paved as far as the sidewalk.
  */
 const HALL = { n: 293, p: pts([[-818.2, 223.6], [-818.2, 237.4], [-841, 237.4], [-841, 223.6]]), front: { x: -829.6, z: 223.6 }, yard: pts([[-814.5, 211.4], [-814.5, 223.3], [-841.6, 223.3], [-841.6, 237], [-851, 237], [-851, 211.4]]) };
 const BEFORE = { plots: PLOTS.length, roads: ROADS.length, walks: CONCRETE.walks!.length, items: CLUTTER.items.length }, LOTS_BEFORE = LOTS.length;
@@ -120,8 +120,8 @@ const BEFORE = { plots: PLOTS.length, roads: ROADS.length, walks: CONCRETE.walks
   const streets = roadsOf({ roads: ring.roads, bridges: [] }).map((r, i) => ({ ...r, name: `road ${ROADS.length + i}` })), homes: Building[] = ring.buildings.map((b, i) => ({ ...b, kind: b.kind, points: pts(b.points), id: 10000 + i, ...(i === HALL.n ? { points: HALL.p, front: HALL.front } : {}) })), lines = [...OUTLINES, ...homes.map((b) => b.points)], every = [...ROADS, ...streets];
   /** What was there before is in nobody's way: the old streets near the edge, and the old things beside them. */
   const keep = [...ROADS.flatMap((r) => r.points.slice(1).flatMap((b, k) => { const a = r.points[k], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 2)); return Array.from({ length: n + 1 }, (_, m) => ({ x: a.x + ((b.x - a.x) * m) / n, z: a.z + ((b.z - a.z) * m) / n, r: r.half + 0.4 })); })), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => ({ x: i.x, z: i.z, r: i.long / 2 + 0.5 })), ...GATES.concrete.map((g) => ({ ...g.arrive, r: 9 }))].filter((k) => Math.max(Math.abs(k.x), Math.abs(k.z)) > 700);
-  const plots = homes.map((b) => plotOf(b, b.id, every, lines.filter((o) => o !== b.points))), hall = plots[HALL.n], ours: Open = { plot: HALL.n, plan: 'fire' }; Object.assign(hall, { storey: 4.35, floors: 1, top: hall.floor + 4.35, roof: 'flat', door: 4.3 });
-  const front = hall.sides[hall.front]; for (let x = RAMP.from; x <= RAMP.to; x += 3) for (let o = 2; o <= RAMP.out; o += 3) keep.push({ ...along(front, x, o), r: 3.4 }); // nothing stands in the way of the engines
+  const plots = homes.map((b) => plotOf(b, b.id, every, lines.filter((o) => o !== b.points))), hall = plots[HALL.n], ours: Open = { plot: HALL.n, plan: 'fire' }; Object.assign(hall, { storey: 4.9, floors: 1, top: hall.floor + 4.9, roof: 'gable', roofPeak: hall.floor + 4.9 + 2.1, door: 4.3 });
+  const front = hall.sides[hall.front]; for (let x = RAMP.from; x < RAMP.to - 3; x += 3) for (let o = 2; o <= RAMP.out; o += 3) keep.push({ ...along(front, x, o), r: 3.4 }); // nothing stands in the way of the engines
   const walks = paving(plots, streets), all = clutterOf(plots, streets, [], keep, [backOf(plots, ours)], walks, new Set(), undefined, halfOf('concrete'));
   /** An old save may have something of its own standing wherever one could get then: nothing new stands there. */
   const out = (at: Pt[]) => at.every((p) => Math.max(Math.abs(p.x), Math.abs(p.z)) > REACHED), items = all.items.filter((i) => out(i.points)), on = new Set(items), wires = all.wires.filter(([a, b]) => on.has(a) && on.has(b)), parking = (all.parking ?? []).filter(out);

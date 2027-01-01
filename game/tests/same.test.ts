@@ -19,6 +19,7 @@ describe('what counts as the same look', () => {
   it('is not whether three has to make a node material of it first', () => { expect(look(new MeshStandardMaterial())).toBe(look(new MeshStandardNodeMaterial())); });
   it('is a picture, a cut edge, both sides, colors in the shape', () => { const all = [{}, { map: new Texture() }, { normalMap: new Texture() }, { alphaTest: 0.5 }, { side: 2 as const }, { vertexColors: true }, { flatShading: true }].map((o) => look(new MeshStandardMaterial(o))); expect(new Set(all).size).toBe(all.length); });
   it('is any node of its own', () => { const a = new MeshStandardNodeMaterial(), b = new MeshStandardNodeMaterial(), c = new MeshStandardNodeMaterial(), red = vec3(1, 0, 0); a.colorNode = b.colorNode = red; c.colorNode = vec3(0, 1, 0); expect(look(a)).toBe(look(b)); expect(look(a)).not.toBe(look(c)); expect(look(a)).not.toBe(look(new MeshStandardNodeMaterial())); });
+  it('is being part of the open land: that shader knows no rooms, and the propane tank in the fire hall got it', () => { const land = new MeshStandardNodeMaterial(), tank = new MeshStandardNodeMaterial(); expect(look(land)).toBe(look(tank)); land.userData.outdoors = true; expect(look(land)).not.toBe(look(tank)); });
   it('is no light on it', () => { const m = new MeshStandardNodeMaterial(); m.lights = false; expect(look(m)).not.toBe(look(new MeshStandardNodeMaterial())); });
 });
 

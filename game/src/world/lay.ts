@@ -31,7 +31,7 @@ export type Fit = 'gondola' | 'rack' | 'case' | 'panelled' | 'bar' | 'backbar' |
 /** An inside wall: along the front at depth `at`, or into the building at `x` = `at`. */
 export type Row = { along: 'x' | 'd'; at: number; from: number; to: number; holes: Hole[] };
 /** `shown`: windows in the front. `lights`: windows in both side walls, by depth. `high`: windows in the back wall. `roll`: a door on the street that rolls up, and is shut for good. */
-export type Plan = { door: Hole; back: Hole; shown: Hole[]; lights: Hole[]; high?: Hole[]; roll?: Hole; /** One more of those beside it. */ roll2?: Hole; /** How far the first of them stands open (m). */ ajar?: number; ceiling: number; rows: Row[]; things: Block[]; zones: Zone[]; decor: Decor[] };
+export type Plan = { door: Hole; back: Hole; shown: Hole[]; lights: Hole[]; high?: Hole[]; roll?: Hole; /** One more of those beside it. */ roll2?: Hole; /** And a third. */ roll3?: Hole; /** How far the first of them stands open (m). */ ajar?: number; ceiling: number; rows: Row[]; things: Block[]; zones: Zone[]; decor: Decor[] };
 
 /** Where on the top of something: `u` along it, left to right as you stand before it, `v` from its back (0) to its front (1). */
 export function onTop(b: Block, u: number, v: number): { x: number; d: number } {
@@ -61,5 +61,5 @@ export class Lay {
   /** On a wall that looks `to`, whose face is at `at`. */
   hook(thing: ThingName, to: To, at: number, along: number, y: number, o: Partial<Decor> = {}) { this.decor.push({ ...(to[0] === 'x' ? { x: at, d: along } : { x: along, d: at }), y, yaw: FACING[to], thing, flat: true, ...o }); return this; }
   pin(pic: Pic, to: To, at: number, along: number, y: number, w: number, tilt = 0, h = w / aspect(pic)) { this.decor.push({ ...(to[0] === 'x' ? { x: at, d: along } : { x: along, d: at }), y, yaw: FACING[to], pic, w, h, tilt }); return this; }
-  done(o: Pick<Plan, 'door' | 'back' | 'shown' | 'lights' | 'ceiling'> & Partial<Pick<Plan, 'high' | 'roll' | 'roll2' | 'ajar'>>): Plan { return { ...o, rows: this.rows, things: this.things, zones: this.zones, decor: this.decor }; }
+  done(o: Pick<Plan, 'door' | 'back' | 'shown' | 'lights' | 'ceiling'> & Partial<Pick<Plan, 'high' | 'roll' | 'roll2' | 'roll3' | 'ajar'>>): Plan { return { ...o, rows: this.rows, things: this.things, zones: this.zones, decor: this.decor }; }
 }
