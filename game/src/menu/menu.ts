@@ -7,7 +7,7 @@ const WHO = [['Arrows', 'Move'], ['Enter', 'Select'], ['Esc', 'Back']], PAUSED =
 /** Somebody is writing on this: the keys are letters. */
 export const writing = (e: EventTarget | null) => (e instanceof HTMLInputElement && e.type === 'text') || e instanceof HTMLTextAreaElement;
 /** What fills a tab, each time it opens. `stick`: the right stick over it (px), `zoom`: the triggers. */
-export type Filler = { show(): void; stick?(x: number, y: number): void; zoom?(by: number): void };
+export type Filler = { show(): void; stick?(x: number, y: number): void; zoom?(by: number): void; /** A press on the right stick: back to where you are. */ home?(): void };
 /** How things stand, asked for each time the menu opens. */
 export type Now = { hours: number; title: string; more: string; vitals: [string, number][]; /** Closing the game now loses nothing. */ safe: boolean; horde: boolean; /** About the graphics, or ''. */ note: string };
 
@@ -152,6 +152,7 @@ export function createMenu(cover: HTMLElement, on: { play(): void; /** You are s
       if (b === 'Menu') { if (started) on.play(); return; }
       if (started) {
         if (b === 'LB' || b === 'RB') turn(b === 'RB' ? 1 : -1);
+        else if (b === 'R3') fill.get(last)?.home?.();
         else if (b === 'LT' || b === 'RT') fill.get(last)?.zoom?.(b === 'RT' ? 1.4 : 1 / 1.4);
         else if (b === 'A') { if (at instanceof HTMLElement && cover.contains(at) && !change(at instanceof HTMLSelectElement ? at : null, 1)) at.click(); }
         else if (/^(Up|Down|Left|Right)$/.test(b) && !((b === 'Left' || b === 'Right') && change(at, by))) go2(b);

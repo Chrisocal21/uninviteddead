@@ -1,5 +1,6 @@
 /** Draws the HUD, in the look Chris approved (`docs/art-reference/hud/ud_hud_v1.png`). What it says is worked out in `rules.ts`. */
-import { clockText, leftText, turn } from '../life/needs';
+import { clockText } from '../life/needs';
+import { clockLeft } from '../life/raid';
 import { MARKS, along, bearing, dayText, type Slot, type Task, type Tips, marker } from './rules';
 import type { Minimap } from './minimap';
 import type { Thumbs } from './thumbs';
@@ -10,6 +11,7 @@ const ICONS = {
   energy: icon('<circle cx="16" cy="3.6" r="2.4"/><path d="M6 8.5 10.5 6l4 2.2-2.6 5 3.6 3V22M11.6 13.6 9.4 17.4 4 18.4M14.4 8.6l2.4 3 3.8-.4"/>', LINE),
   food: icon('<path d="M4 2v6.5a3 3 0 0 0 6 0V2H8.7v6H7.7V2H6.3v6H5.3V2zM6 11h2v11H6zM15 2c3 1 4.5 4.5 4.5 8 0 2-1 3.5-2.5 4v8h-2z"/>'),
   water: icon('<path d="M12 2c4 5.5 6.5 8.7 6.5 12.5a6.5 6.5 0 0 1-13 0C5.5 10.7 8 7.5 12 2z"/>'),
+  skull: icon('<path fill-rule="evenodd" d="M12 2c5 0 8.5 3.4 8.5 8 0 2.9-1.200 4.700-3 6v3.200c0 .9-.6 1.500-1.400 1.500h-.9V18.300h-1.300v3.200h-1.200v-3.200h-1.400v3.200h-1.200v-3.200H8.800v2.400h-.9c-.8 0-1.400-.6-1.400-1.500V16c-1.800-1.300-3-3.100-3-6 0-4.600 3.500-8 8.500-8zM8.400 9a2.200 2.200 0 1 0 0 4.400A2.200 2.200 0 0 0 8.400 9zm7.200 0a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400zM12 13.300l-1.200 2.500h2.400z"/>'),
   home: icon('<path d="M3 11.5 12 3l9 8.5M5.5 10v11h13V10M10 21v-6h4v6"/>', LINE),
   rounds: icon('<path d="M4 9c0-3 1-5.5 2-7 1 1.5 2 4 2 7v9H4zM4 19.5h4V22H4zM10 9c0-3 1-5.5 2-7 1 1.5 2 4 2 7v9h-4zM10 19.5h4V22h-4zM16 9c0-3 1-5.5 2-7 1 1.5 2 4 2 7v9h-4zM16 19.5h4V22h-4z"/>'),
 };
@@ -17,7 +19,7 @@ const PAGE = `
 <div class="task" role="status">${ICONS.home}<b></b><span></span></div>
 <div class="compass"><div class="strip">${MARKS.map((m) => `<i style="left:${along(m.at) * 100}%"${m.name ? ` class="${m.name.length > 1 ? 'half' : 'main'}"` : ''}>${m.name}</i>`).join('')}</div></div>
 <div class="when"><b></b><span></span></div>
-<div class="until"><span></span><b></b></div>
+<div class="until" role="timer" aria-label="Until the horde comes">${ICONS.skull}<b></b></div>
 <div class="vitals"><div class="tips" hidden><p><b></b><span></span></p><ul aria-label="Controls"></ul></div>
   <p class="bar health" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="100">${ICONS.health}<i><b></b></i></p><p class="bar energy" role="meter" aria-label="Energy" aria-valuemin="0" aria-valuemax="100">${ICONS.energy}<i><b></b></i></p>
   <p class="small"><span class="food" aria-label="Food">${ICONS.food}<b></b></span><span class="water" aria-label="Water">${ICONS.water}<b></b></span><span class="good"></span></p>
@@ -29,18 +31,18 @@ const PAGE = `
 /** Before the map is made, so there is somewhere to draw it. */
 export const hudPage = (root: HTMLElement) => { root.innerHTML = PAGE; };
 
-export type Shown = { yaw: number; x: number; y: number; z: number; health: number; /** A bad wound, that does not get better by itself. */ wound: boolean; energy: number; winded: boolean; food: number; water: number; /** What a good meal or a good night still does for you, in words. */ good: string; day: number; hour: number; /** Nights until the next big one. */ eve: number; /** The last bag you dropped. */ bag: { x: number; y: number; z: number } | null; /** The nearest house of yours, unless you are in it. */ house: { x: number; y: number; z: number } | null; slots: () => Slot[]; keys: string[]; task: () => Task | null; /** The driving controls while they are worth showing, or the companion's menu. */ tips: Tips | null; /** Loaded and carried, or what to say instead. */ rounds: [number, number] | string; /** Your companion, if you have one. */ friend: { x: number; y: number; z: number; hurt: boolean } | null };
+export type Shown = { yaw: number; x: number; y: number; z: number; health: number; /** A bad wound, that does not get better by itself. */ wound: boolean; energy: number; winded: boolean; food: number; water: number; /** What a good meal or a good night still does for you, in words. */ good: string; day: number; hour: number; /** Hours until the horde comes, 0 while it is here. */ horde: number; /** The last bag you dropped. */ bag: { x: number; y: number; z: number } | null; /** The nearest house of yours, unless you are in it. */ house: { x: number; y: number; z: number } | null; slots: () => Slot[]; keys: string[]; task: () => Task | null; /** The driving controls while they are worth showing, or the companion's menu. */ tips: Tips | null; /** Loaded and carried, or what to say instead. */ rounds: [number, number] | string; /** Your companion, if you have one. */ friend: { x: number; y: number; z: number; hurt: boolean } | null };
 /** How often the parts that do not move with you are looked at (s), and under how much a reading is low. */
 const EVERY = 0.1, LOW = 25, REST = 6;
-/** Hours before nightfall that the countdown starts to press. */
-const SOON = 2;
+/** Hours before the horde that the countdown starts to press. */
+const SOON = 6;
 
 export function createHud(root: HTMLElement, map: Minimap, thumbs: Thumbs) {
   const $ = <T extends HTMLElement = HTMLElement>(q: string) => root.querySelector<T>(q)!, all = (q: string) => [...root.querySelectorAll<HTMLElement>(q)];
   const text = (e: HTMLElement, t: string) => { if (e.textContent !== t) e.textContent = t; }, style = (e: HTMLElement | SVGElement, k: 'transform' | 'background', v: string) => { if (e.dataset[k] !== v) { e.dataset[k] = v; e.style[k] = v; } };
   const strip = $('.strip'), you = root.querySelector<SVGElement>('.you')!, slots = all('.slots > div').map((e) => ({ e, key: e.children[0] as HTMLElement, pic: e.children[1] as HTMLElement, n: e.children[2] as HTMLElement }));
   const bars = (['health', 'energy'] as const).map((k) => ({ k, e: $(`.${k}`), b: $(`.${k} b`) })), good = $('.small .good'), small = (['food', 'water'] as const).map((k) => ({ k, e: $(`.small .${k}`), b: $(`.small .${k} b`) }));
-  const goal = $('.task'), [goalName, goalMore] = [$('.task b'), $('.task span')], [day, hour] = [$('.when b'), $('.when span')], until = $('.until'), [untilWhat, untilLeft] = [$('.until span'), $('.until b')], rounds = $('.rounds'), [loaded, spare] = [$('.rounds b'), $('.rounds span')];
+  const goal = $('.task'), [goalName, goalMore] = [$('.task b'), $('.task span')], [day, hour] = [$('.when b'), $('.when span')], until = $('.until'), untilLeft = $('.until b'), rounds = $('.rounds'), [loaded, spare] = [$('.rounds b'), $('.rounds span')];
   const mate = $('.map .friend'), sack = $('.map .sack'), abode = $('.map .abode'), tray = $('.slots'), tips = $('.tips'), [tipHead, tipTitle, tipMore, tipList] = [$('.tips p'), $('.tips b'), $('.tips span'), $('.tips ul')]; let wait = 0, tipped = '', held = '', quiet = 0;
   return {
     show(on: boolean) { if (root.hidden === on) root.hidden = !on; },
@@ -60,7 +62,7 @@ export function createHud(root: HTMLElement, map: Minimap, thumbs: Thumbs) {
       for (const { k, e, b } of bars) { const v = Math.max(0, Math.min(100, Math.round(s[k]))); style(b, 'transform', `scaleX(${v / 100})`); if (e.getAttribute('aria-valuenow') !== String(v)) e.setAttribute('aria-valuenow', String(v)); e.classList.toggle('low', k === 'health' ? v < LOW || s.wound : s.winded); }
       for (const { k, e, b } of small) { const v = Math.round(s[k]); text(b, `${v}%`); e.classList.toggle('low', v < LOW); } text(good, s.good);
       text(day, dayText(s.day)); text(hour, clockText(s.hour));
-      const { night, left } = turn(s.hour); text(untilWhat, night ? 'Dawn in' : s.eve === 0 ? 'The horde in' : 'Dark in'); text(untilLeft, leftText(left)); until.classList.toggle('soon', !night && left < SOON); until.classList.toggle('night', night);
+      text(untilLeft, s.horde > 0 ? clockLeft(s.horde) : 'Now'); until.classList.toggle('soon', s.horde < SOON);
       const t = s.task(); goal.classList.toggle('none', !t); if (t) { text(goalName, t.title); text(goalMore, t.more); }
       if (tips.hidden === !!s.tips) tips.hidden = !s.tips;
       if (s.tips) { const { title = '', more = '', list } = s.tips, now = JSON.stringify(s.tips); if (now !== tipped) { tipped = now; tipHead.hidden = !title; text(tipTitle, title); text(tipMore, more); tipList.replaceChildren(...list.map((d) => { const li = document.createElement('li'), k = document.createElement('kbd'); k.textContent = d.key; if (d.on !== undefined) li.className = `row${d.on ? ' on' : ''}${d.now ? ' now' : ''}${d.key ? '' : ' bare'}`; li.append(...(d.key ? [k] : []), d.does); return li; })); } }

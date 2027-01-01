@@ -26,11 +26,11 @@ import { HOOK, dishesAt, freeOn, lookedAt, placeOn, placesFor as ironsFor } from
 import { FLAT, PREPS, PREP_IDS, batch, canCut, prepare, sayPrep, secsFor, wanting } from './camp/prep';
 import { workAt, type Work } from './camp/prepShare';
 import { createPrepView, type Job } from './camp/prepView';
-import { BOOKS, GOODS, RECIPES as DISHES, POT, addTo, bowlOf, cardIn, cook, learned, RECIPE_IDS as MEAL_IDS, goodsOf, goodText, perPlace, portions, putOn, recipesOf, stageAt, takeOff as offIt, type Dish, type RecipeId as MealId } from './camp/recipes';
+import { BOOKS, GOODS, GOOD_IDS, RECIPES as DISHES, POT, addTo, bowlOf, cardIn, cook, learned, RECIPE_IDS as MEAL_IDS, goodsOf, goodText, perPlace, portions, putOn, recipesOf, stageAt, takeOff as offIt, type Dish, type RecipeId as MealId } from './camp/recipes';
 import { createPan } from './hud/pan';
 import { createCookPage, createHalves } from './menu/cooking';
 import { RECIPES, RECIPE_IDS, canCraft, craft, needsOf, type Recipe as Handmade, type RecipeId } from './camp/craft';
-import { LYING, REGROWS, SHOWS, STUB, STUMP, FALLS, chops, felled, grownTo, grows, stumpKey, treeKey, trunkKey, trunkOf, under, woodIn } from './camp/felling';
+import { LYING, REGROWS, SHOWS, STUB, STUMP, FALLS, chops, felled, grownTo, stumpKey, treeKey, trunkKey, trunkOf, under, woodIn } from './camp/felling';
 import { createFelling, type Down } from './camp/fellingView';
 import { HANDFULS, bears, berryKey } from './camp/berries';
 import { createBerries } from './camp/berriesView';
@@ -165,7 +165,7 @@ import { KEPT_FREE, carries, handOver, laden, loose, packs, pull as pullFrom, se
 import { LEVELS, biteFor, dropBag, lastBag, levelOf, spill, whereTo, type Bag, type LevelId } from './life/level';
 import { createBags } from './camp/bagView';
 import { ageing, sayBoards } from './life/boards';
-import { Raid, hoursTo, nightOf, until, warning } from './life/raid';
+import { Raid, clockTo, hoursTo, nightOf, until, warning } from './life/raid';
 import { bedNear, insideOf, isWall, roomPlaces, spotBy, type Block, type Inside } from './world/inside';
 import { deckOf, onDeck, piers, railPush, walls } from './world/solid';
 import { createRooms } from './world/roomsView';
@@ -889,7 +889,7 @@ async function main() {
     if ('up' in does) return { key: 'mate down', list: [{ say: `help ${NAME} up`, how: 'help', long: LIFTS, act: () => { if (!mateIs()?.down || near() > 2.6) return `${NAME} is not there any more`; together!.aid({ up: true }); return `${NAME} is back on their feet. That wound still needs seeing to`; } }] };
     const low = Math.max(0.45 * apart_.crouched, 1.15 * apart_.prone); camera.getWorldDirection(ahead); if (!inLine(camera.position, ahead, apart, { x: apart.x, y: apart.y + 1.62 - low, z: apart.z })) return null;
     if ('nothing' in does) return { key: 'mate hurt', list: [], none: `${NAME} is hurt, and you have nothing for a wound` };
-    const { id, n, heals } = does.dress; return { key: 'mate hurt', list: [{ say: `patch ${NAME} up with: ${told({ id, n })}`, how: 'pluck', long: DRESSING, act: () => { if (mateIs()?.down || near() > KEEPS_STILL) return `${NAME} moved away`; if (!pack.spend(id, n)) return ''; together!.aid({ heals, with: id }); return `You patched ${NAME} up`; } }] };
+    const { id, n, heals } = does.dress; return { key: 'mate hurt', list: [{ say: `patch ${NAME} up with: ${told({ id, n })}`, how: 'press', long: DRESSING, act: () => { if (mateIs()?.down || near() > KEEPS_STILL) return `${NAME} moved away`; if (!pack.spend(id, n)) return ''; together!.aid({ heals, with: id }); return `You patched ${NAME} up`; } }] };
   };
   /** Your companion, if you are looking at them from near enough. */
   const atFriend = (): Offer | null => {
@@ -1022,7 +1022,7 @@ async function main() {
     const wood = task === 'wood', off = (p: Pt) => Math.hypot(p.x - from.x, p.z - from.z), all: (Pt & { r?: number })[] = wood ? valley.trunksNear(from.x, from.z, NEAR).filter((t) => t.top === Infinity) : (task === 'stones' ? rocks : soft).all(from.x, from.z, NEAR);
     for (const p of all.filter((q) => !not.has(plant_(q)) && !bareNow(q) && Math.hypot(q.x - player.x, q.z - player.z) < TETHER - 4).sort((a, b) => off(a) - off(b)).slice(0, 14)) {
       const d = off(p) || 1, r = (p.r ?? valley.trunksNear(p.x, p.z, 0.1).find((t) => t.top < Infinity)?.r ?? 0.1) + 0.5, stand = { x: p.x + ((from.x - p.x) / d) * r, z: p.z + ((from.z - p.z) / d) * r }; if (valley.waterDepthAt(stand.x, stand.z) > 0.3 || push(stand.x, stand.z, 0.25)) continue;
-      const c: Search = { what: plant_(p), at: { x: p.x, z: p.z }, stand, reach: 0.5, does: wood ? 'yank' : 'rummage' }; if (route.clear(from, stand)) return c; const by = goBy(from, stand, (a, b) => route.clear(a, b)); if (by) return { ...c, by };
+      const c: Search = { what: plant_(p), at: { x: p.x, z: p.z }, stand, reach: 0.5, does: wood ? 'take' : 'rummage' }; if (route.clear(from, stand)) return c; const by = goBy(from, stand, (a, b) => route.clear(a, b)); if (by) return { ...c, by };
     }
     return null;
   };
@@ -1047,7 +1047,7 @@ async function main() {
   const atProp = (p: Prop, from: Pt): Search | null => {
     const strip = stripNow(p), tool = strip ? toolFor(strip.tool, (id) => friend.mind.pack.count(id)) : null; if (!strip || tool === null) return null; const off = (q: Pt) => Math.hypot(q.x - from.x, q.z - from.z), out = 0.5;
     const spots = p.points.map((a, i) => { const c = p.points[(i + 1) % p.points.length], x = (a.x + c.x) / 2, z = (a.z + c.z) / 2, L = Math.hypot(c.x - a.x, c.z - a.z) || 1, side = ((c.z - a.z) * (x - p.x) - (c.x - a.x) * (z - p.z)) / L > 0 ? out : -out; return { x: x + ((c.z - a.z) / L) * side, z: z - ((c.x - a.x) / L) * side }; }).filter((q) => !push(q.x, q.z, 0.25, p.s ? p.s.floor : p.y0 + 0.1)).sort((a, b) => off(a) - off(b));
-    const how = { what: `${p.key}|${p.it ? off_(p.it).length : 0}`, at: { x: p.x, z: p.z }, reach: 0.45, long: strip.long, ...(strip.tool === 'hammer' ? { does: 'hammer' as const } : strip.tool === 'hands' || strip.tool === 'blade' ? { does: 'yank' as const } : { does: 'wrench' as const, with: tool }) };
+    const how = { what: `${p.key}|${p.it ? off_(p.it).length : 0}`, at: { x: p.x, z: p.z }, reach: 0.45, long: strip.long, ...(strip.tool === 'hammer' ? { does: 'hammer' as const } : strip.tool === 'hands' || strip.tool === 'blade' ? { does: 'take' as const } : { does: 'wrench' as const, with: tool }) };
     for (const stand of spots) if (route.clear(from, stand)) return { ...how, stand }; for (const stand of spots) { const by = goBy(from, stand, (a, b) => route.clear(a, b)); if (by) return { ...how, stand, by }; }
     return null;
   };
@@ -1530,9 +1530,9 @@ async function main() {
   const noStump = (t: Pt) => { const i = stumps.findIndex((s) => Math.hypot(s.x - t.x, s.z - t.z) < 0.1); if (i >= 0) stumps.splice(i, 1); };
   /** Nothing comes up through your floor, your fire or your truck, or right where you stand. */
   const inTheWay = (t: Pt) => { const near = (all: readonly Pt[], far: number) => all.some((p) => Math.hypot(p.x - t.x, p.z - t.z) < far); return near(built!.all, 2.6) || near(placed_, 1.6) || near(boxes, 1.4) || near(rolls, 1.8) || near(fires, 2.4) || near(trucks.map((q) => q.car), 3.2) || near([player, friend.walker], 1.2) || (!!power.g && near([power.g], 1.6)); };
-  /** What stands before you, a stump or a young tree, and how long it still takes. */
-  const growsHere = (): string | null => {
-    for (const [key, t] of regrowing) if (Math.hypot(t.x - player.x, t.z - player.z) < 1.9 && facing(player, t, 4, 0.75) !== null) return grows((picked.get(key) ?? 0) - land.clock.hours, t.k);
+  /** A stump before you. What it turns into is for you to find out. */
+  const stumpHere = (): string | null => {
+    for (const t of regrowing.values()) if (!t.k && Math.hypot(t.x - player.x, t.z - player.z) < 1.9 && facing(player, t, 4, 0.75) !== null) return 'A stump. An axe digs it out';
     return null;
   };
   /** Once an hour, all of them grow a little. */
@@ -1557,9 +1557,9 @@ async function main() {
     const axe = arms.id; if (!isAxe(axe)) return false;
     const at = { x: camera.position.x, z: camera.position.z, yaw: player.yaw }, t = valley.trunksNear(at.x, at.z, 1.5).filter((k) => facing(at, k, 4, 0.75) !== null && (k.top === Infinity || picked.has(treeKey(k)))).sort((a, b) => Math.hypot(a.x - at.x, a.z - at.z) - a.r - Math.hypot(b.x - at.x, b.z - at.z) + b.r)[0]; if (!t) return false;
     const stump = t.top !== Infinity, key = stump ? stumpKey(t) : treeKey(t), n = (cuts.get(key) ?? 0) + 1, need = stump ? (axe === 'fireaxe' ? Math.ceil(STUMP * 0.65) : STUMP) : chops(t.r, axe); cuts.set(key, n); sounds.crack(0.35 + 0.1 * Math.random()); feel.kick(0.012, -0.02);
-    if (n < need) { if (n === 1 || n === Math.ceil(need / 2)) say2(stump ? 'The stump is coming loose' : n === 1 ? `${regrowing.has(key) ? 'Still growing, so there is less wood in it' : 'This one'}${regrowing.has(key) ? `. About ${need} hits` : ` takes about ${need} hits`}` : 'Halfway through'); return true; }
+    if (n < need) return true;
     cuts.delete(key);
-    if (stump) { picked.set(key, 1e9); picked.set(treeKey(t), 1e9); regrowing.delete(treeKey(t)); land.fell(t.x, t.z, 0, false); stumps.splice(stumps.findIndex((s) => Math.hypot(s.x - t.x, s.z - t.z) < 0.1), 1); felling.stumps(stumps); pack.add({ id: 'branch', n: 1 }); say2('The stump is out. Nothing grows back here'); return true; }
+    if (stump) { picked.set(key, 1e9); picked.set(treeKey(t), 1e9); regrowing.delete(treeKey(t)); land.fell(t.x, t.z, 0, false); stumps.splice(stumps.findIndex((s) => Math.hypot(s.x - t.x, s.z - t.z) < 0.1), 1); felling.stumps(stumps); pack.add({ id: 'branch', n: 1 }); say2('The stump is out'); return true; }
     if (topple(t, at)) did('tree'); return true;
   };
   /** A tree goes, away from whoever cut it. */
@@ -1749,7 +1749,7 @@ async function main() {
   /** Everything as it is now. */
   const all_ = (home: Stood): Save => {
     for (const [k, until] of picked) if (until <= land.clock.hours) picked.delete(k);
-    return { v: 1, saw: true, place: HERE, away: saved?.away ?? {}, hours: land.clock.hours, home, health, ...(wound.open ? { wound: true as const } : {}), food: needs.food, water: needs.water, energy: needs.energy, rested: needs.rested, fit: Math.round(needs.fit * 10) / 10, ...(baits.length ? { baits: baits.map(({ x, y, z, left }) => ({ x, y, z, left })) } : {}), goods: { full: needs.full, warm: needs.warm, strong: needs.strong }, recipes: [...recipes_], pack: pack.stacks, held: arms.id, ammo: arms.ammo, pump: true, rifle: true, ...(rack.kept ? { fitted: rack.kept } : {}), phone: charge, sick: needs.sick, found: [...found_], ...(Object.keys(seen_).length ? { seen: Object.fromEntries(Object.entries(seen_).map(([k, v]) => [k, packSeen(v)])) } : {}), done: [...done_], hordes, beds: beds.map(({ wet, crop, grown, fed }) => ({ wet, crop, grown, ...(crop && fed ? { fed: true as const } : {}) })), rolls, fires, ...(dishes.length ? { dishes } : {}), ...(downed_.length ? { trunks: downed_.map((d) => ({ x: d.x, z: d.z, way: Math.atan2(d.dir.x, d.dir.z), logs: d.logs, branches: d.branches, ...(d.size < 1 ? { size: d.size } : {}) })) } : {}), looked: Object.fromEntries(looked), picked: Object.fromEntries(picked), cars: trucks.map((t) => t.car), laid, who, friend: friend.keep(), tier: raid.tier, stocked, doors: Object.fromEntries(doors.map((o) => [o.key, o.open])), ways: keepWays(ways), stood: raid.stood, level, bags, homes: keepHomes(homes), ...(power.g ? { power: { ...power.g, place: HERE } } : saved?.power ? { power: saved.power } : {}), built: packPieces(built!.all), plans: packPieces(built!.plans), houses: { ...built!.town(), [SINCE]: KNOWS }, boxes: keepBoxes(boxes), things: keepThings(placed_) };
+    return { v: 1, saw: true, place: HERE, away: saved?.away ?? {}, hours: land.clock.hours, home, health, ...(wound.open ? { wound: true as const } : {}), food: needs.food, water: needs.water, energy: needs.energy, rested: needs.rested, fit: Math.round(needs.fit * 10) / 10, ...(baits.length ? { baits: baits.map(({ x, y, z, left }) => ({ x, y, z, left })) } : {}), goods: { full: needs.full, warm: needs.warm, strong: needs.strong, awake: needs.awake }, recipes: [...recipes_], pack: pack.stacks, held: arms.id, ammo: arms.ammo, pump: true, rifle: true, ...(rack.kept ? { fitted: rack.kept } : {}), phone: charge, sick: needs.sick, found: [...found_], ...(Object.keys(seen_).length ? { seen: Object.fromEntries(Object.entries(seen_).map(([k, v]) => [k, packSeen(v)])) } : {}), done: [...done_], hordes, beds: beds.map(({ wet, crop, grown, fed }) => ({ wet, crop, grown, ...(crop && fed ? { fed: true as const } : {}) })), rolls, fires, ...(dishes.length ? { dishes } : {}), ...(downed_.length ? { trunks: downed_.map((d) => ({ x: d.x, z: d.z, way: Math.atan2(d.dir.x, d.dir.z), logs: d.logs, branches: d.branches, ...(d.size < 1 ? { size: d.size } : {}) })) } : {}), looked: Object.fromEntries(looked), picked: Object.fromEntries(picked), cars: trucks.map((t) => t.car), laid, who, friend: friend.keep(), tier: raid.tier, stocked, doors: Object.fromEntries(doors.map((o) => [o.key, o.open])), ways: keepWays(ways), stood: raid.stood, level, bags, homes: keepHomes(homes), ...(power.g ? { power: { ...power.g, place: HERE } } : saved?.power ? { power: saved.power } : {}), built: packPieces(built!.all), plans: packPieces(built!.plans), houses: { ...built!.town(), [SINCE]: KNOWS }, boxes: keepBoxes(boxes), things: keepThings(placed_) };
   };
   /** The game keeps itself at sunset before a horde, and once it is over, so closing the page in between takes you back to sunset and never to half a horde. You go on from where you stand; where you wake up stays the same. */
   let owed = false;
@@ -1874,7 +1874,7 @@ async function main() {
   const putOut = (f: { until: number }): Choice => ({ say: 'put the fire out', how: 'put', act: () => { f.until = land.clock.hours; sounds.scuff(); return 'The fire is out'; } });
   const yours = (m: Mine, uses: Choice[], also = ''): Chore => {
     const on = fireIn(m, land.clock.hours), no = mover.stops(m), can = !no && toolFor(apartOf(m).tool, (id) => pack.count(id)) !== null, list = [...uses]; if (on) list.push(putOut(m.p as Fire));
-    else if (mover.movable(m) && !built!.on && !carry) list.push({ say: `${m.is === 'roll' ? 'roll' : 'pick'} up the ${mineName(m)}${can && (uses.length || also) ? ', or hold it to take it apart' : ''}`, how: m.is === 'roll' ? 'rummage' : 'yank', ...(no ? { now: true } : {}), act: () => mover.lift(m) });
+    else if (mover.movable(m) && !built!.on && !carry) list.push({ say: `${m.is === 'roll' ? 'roll' : 'pick'} up the ${mineName(m)}${can && (uses.length || also) ? ', or hold it to take it apart' : ''}`, how: 'take', ...(no ? { now: true } : {}), act: () => mover.lift(m) });
     return oneOf({ key: `mine ${m.is} ${uses.map((u) => u.say).join()}`, list, also, none: also.replace(/^\. /, '') });
   };
   const chore = (): Chore | null => {
@@ -1938,7 +1938,7 @@ async function main() {
     const face = pointedAt(placed_.filter((p) => furn(p.id).does === 'clock'), eye_(), ahead_(), 3.5); if (face && (cast(eye_(), ahead_(), face.t, world)?.distance ?? Infinity) > face.t - 0.14) return ((c) => ({ ...c, hint: `The clock says ${clockText(land.clock.hour)}${c.act ? `. ${c.hint}` : ''}` }))(yours({ is: 'thing', p: face.p }, []));
     const mine__ = built!.on ? null : mover.at(); if (mine__) return yours(mine__, []);
     const w_ = wildBy(wild.all, player); if (w_ && (player.pitch < 0.35)) return pack.room(WILD[w_.what].id) ? { hint: `${key} to ${WILD[w_.what].say}`, act: () => forage(w_) } : { hint: 'Your pack is full' };
-    const wet = atWater(); if (wet) return wet; const trunk = trunkBy(); if (trunk) return { hint: `${key} to cut it up. ${trunk.logs ? `${trunk.logs} log${trunk.logs > 1 ? 's' : ''} in it` : 'Only branches in it'}`, act: () => cutUp(trunk) }; const back = growsHere(); if (back) return { hint: back };
+    const wet = atWater(); if (wet) return wet; const trunk = trunkBy(); if (trunk) return { hint: `${key} to cut it up. ${trunk.logs ? `${trunk.logs} log${trunk.logs > 1 ? 's' : ''} in it` : 'Only branches in it'}`, act: () => cutUp(trunk) }; const stump_ = stumpHere(); if (stump_) return { hint: stump_ };
     const apart_ = apartHint(); if (apart_) return apart_;
     if (deckAt(player.x, player.z, player.y) > -Infinity || insideAt(player.x, player.z)) return null;
     const tree = valley.trunksNear(player.x, player.z, 1.1).find((t) => t.top === Infinity && !bareNow(t) && facing(player, t, 4) !== null);
@@ -2004,7 +2004,7 @@ async function main() {
     const { how, item } = handsFor(c); if (doing(how).does && !c.now) { bed_ = null; place_ = null; chore_ = c; using.start('search', how, item, c.long, toHand(c, how)); return; }
     const had = packed(), to = toHand(c, how); c.act!(); if (playing() && !ride && !using.now) using.touch(how, gained(had, pack.stacks) ?? item, to);
   };
-  const search = () => { if (line) return pullIn(); if (ride?.wiring || !free() || using.now) return; const now = handy(); if (now) { if (now.act) perform(now); return; } bed_ = bed(); if (bed_) { const job = jobAt(bed_); if (job === 'wait' || (job === 'plant' && !seed())) bed_ = null; else using.start('search', job === 'plant' ? 'sow' : job === 'water' ? 'pour' : 'yank', job === 'water' ? 'water' : undefined); return; }
+  const search = () => { if (line) return pullIn(); if (ride?.wiring || !free() || using.now) return; const now = handy(); if (now) { if (now.act) perform(now); return; } bed_ = bed(); if (bed_) { const job = jobAt(bed_); if (job === 'wait' || (job === 'plant' && !seed())) bed_ = null; else using.start('search', job === 'plant' ? 'sow' : job === 'water' ? 'pour' : 'take', job === 'water' ? 'water' : undefined); return; }
     chore_ = corpse() || spot() ? null : chore(); if (chore_?.now) { const { act } = chore_; chore_ = null; act!(); return; } if (chore_) { if (chore_.act) { const { how, item } = handsFor(chore_); using.start(chore_.with ?? 'search', how, item, chore_.long, toHand(chore_, how)); } else chore_ = null; return; } place_ = corpse() ? null : spot(); if (place_ || corpse()) { using.start('search', place_ && !('camp' in place_) ? 'drawer' : 'rummage'); unlid(place_); } };
   /** Does a tap on the key do anything here? */
   const taps = () => !!line || !!handy()?.act || !!bed() || !!corpse() || !!spot() || !!chore()?.act;
@@ -2111,7 +2111,7 @@ async function main() {
     hud.show(true); const tip = hands.pad ? '' : [...(locked_() ? [] : [['build', 'Build']]), ['craft', 'Craft'], ['pack', 'Pack'], ['map', 'Map'], ['phone', 'Phone']].map(([a, t]) => `${keyFor(a as Action)}  ${t}`).join('     '); if ($('tips').textContent !== tip) $('tips').textContent = tip;
     const { food, water, energy, winded } = needs, { hour } = land.clock;
     hud.update(dt, {
-      yaw: player.yaw, x: player.x, y: player.y, z: player.z, health, wound: wound.open, energy, winded, food, water, good: (['full', 'warm', 'strong', 'rested'] as const).filter((g) => needs[g] > 0).map((g) => `${GOODS[g].name} ${Math.ceil(needs[g])}h`).join('  '), day: day(), hour, eve: eve(), bag: lastBag(bags.filter((b) => !theirBags.has(b))), house: mine_() ? null : ((s) => s && { ...heart(s), y: s.floor })(nearestHome(homes, insides, player)),
+      yaw: player.yaw, x: player.x, y: player.y, z: player.z, health, wound: wound.open, energy, winded, food, water, good: GOOD_IDS.filter((g) => needs[g] > 0).map((g) => `${GOODS[g].name} ${Math.ceil(needs[g])}h`).join('  '), day: day(), hour, horde: raid.on ? 0 : clockTo(land.clock.hours, raid.stood), bag: lastBag(bags.filter((b) => !theirBags.has(b))), house: mine_() ? null : ((s) => s && { ...heart(s), y: s.floor })(nearestHome(homes, insides, player)),
       slots: () => hotbar(pack, { held: arms.id, shotgun: arms.shotgun, blade: arms.blade, health, wound: wound.open, food, water, using: using.now && using.now.what !== 'search' && using.now.what !== 'cut' ? remedy : null }), keys: hands.pad ? ([ride ? 'melee' : 'swap', ride ? 'melee' : 'swap', 'melee', 'eat', 'medicine'] as const).map((a) => padName((ride ? settings.pad.truck : settings.pad.foot)[a]?.find(Boolean) ?? '', hands.sony, true)) : (['pistol', 'shotgun', 'melee', 'eat', 'medicine'] as const).map(keyFor),
       tips: ride && !ride.wiring && !fitting && !down && (ride.shown > 0 || ride.drive.still) ? { list: driving(!ride.own ? { gas: '', brake: '', steer: '', hand: '', light: '', view: keyFor('crouch'), out: keyFor('leanRight') } : { gas: hands.pad ? padName('RT', hands.sony) : keyFor('forward'), brake: hands.pad ? padName('LT', hands.sony) : keyFor('back'), steer: hands.pad ? 'Left stick' : `${keyFor('left')} ${keyFor('right')}`, hand: keyFor('jump'), view: keyFor('crouch'), light: keyFor('light').replace('D-pad down', '\u2193'), out: keyFor('leanRight') }) } : null,
       task: goal, friend: together ? (twin.object.visible || together.room.peer) && together.theirs() ? { x: apart.x, y: apart.y, z: apart.z, hurt: ((m) => !!m && (m.down || m.bad || m.health < 35))(mateIs()) } : null : friend.mind.met && !friend.away ? { x: friend.walker.x, y: friend.walker.y, z: friend.walker.z, hurt: friend.mind.down !== null || friend.mind.health < 35 } : null,
@@ -2135,7 +2135,7 @@ async function main() {
   }, route = new Route(barred_);
   const clear = (a: Vec, b: Vec) => { const x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, L = Math.hypot(x, y, z) || 1; return !cast(a, { x: x / L, y: y / L, z: z / L }, L - 0.3, world); };
   /** From the test tools: how many of the dead, if not as usual, and whether anything can hurt you. */
-  const tools: { dead: number | null; safe: boolean; /** They do not notice you. */ unseen: boolean; /** The clock stands still. */ still: boolean } = { dead: null, safe: false, unseen: false, still: false };
+  const tools: { dead: number | null; safe: boolean; /** They do not notice you. */ unseen: boolean; /** The clock stands still. */ still: boolean; /** The phone stays full. */ power: boolean } = { power: false, dead: null, safe: false, unseen: false, still: false };
   /** You died in this horde, so it does not count. */
   let fell_ = false;
   const wound = new Wound(saved?.wound), /** What hurt you has made it a bad one. */ torn = () => { if (wound.hit(health)) say2('That is a bad wound. It stays until somebody patches you up'); };
@@ -2176,7 +2176,7 @@ async function main() {
     fits: (x, z) => (isNight(land.clock.hour) || PLOTS.some((q) => Math.hypot(q.p[0].x - x, q.p[0].z - z) < 38)) && !built!.stand.covers(x, z) && route.free(x, z),
     short: () => pack.short(arms.loaded(4)),
     bitten: (from, mate) => { if (mate && together) { const i = horde.all.findIndex((k) => k.walker === from); return together.bite(i, horde.all[i].g); } if (mate) { if (friend.mind.hurt(biteFor(hard()))) say2(`${NAME} is down. Help them up`); return; } bitten(from); },
-    groan: (at) => { const d = Math.hypot(at.x - player.x, at.z - player.z); if (d < 45) sounds.groan(0.55 * (1 - d / 45) ** 2); },
+    groan: (at) => { const d = Math.hypot(at.x - player.x, at.z - player.z); if (d < 45) sounds.groan(0.55 * (1 - d / 45) ** 2, ((at.x - player.x) * Math.cos(player.yaw) - (at.z - player.z) * Math.sin(player.yaw)) / (d + 1)); },
   });
   scene.add(horde.object);
   // your companion
@@ -2540,7 +2540,7 @@ async function main() {
     c.toBlob((b) => { if (b) void album.add(when, b).then((ok) => phone.took(true, ok ? '' : 'This browser will not keep it once you close the page')); }, 'image/webp', 0.86);
   };
   const phoning = (dt: number) => {
-    const on_ = playing() || live.on, wired = charger(); if (on_) charge = after(charge, dt, phone.lens ? 'camera' : phone.out ? 'screen' : 'off', wired);
+    const on_ = playing() || live.on, wired = charger(); if (on_ && !tools.power) charge = after(charge, dt, phone.lens ? 'camera' : phone.out ? 'screen' : 'off', wired);
     if (!wired) toldCharge = false; else if (on_ && !toldCharge && charge < 95 && !hint.textContent) { toldCharge = true; say2(`Your phone is charging. ${percent(charge)}`); }
     if (phone.out && charge <= 0) { stow(); say2(DEAD); } else if (phone.out && (down || asleep || ride || fly || fitting)) stow();
     if (playing()) finding(dt);
@@ -2770,7 +2770,7 @@ async function main() {
     ...rolls.filter((r) => !inHome(r)).map((r) => { const wake = home !== null && Math.hypot(r.x - home.x, r.z - home.z) < 3; return { x: r.x, y: r.y, z: r.z, what: wake ? 'home' as const : 'bed' as const, name: wake ? 'You wake up here' : 'Your bedroll' }; }),
     ...(home && !inHome(home) && !rolls.some((r) => Math.hypot(r.x - home!.x, r.z - home!.z) < 3) ? [{ x: home.x, y: floorAt(home.x, home.z), z: home.z, what: 'home' as const, name: 'You wake up here' }] : []),
   ] }), TOWNS[HERE]); // nobody else is on it: you see each other on the round map only (Chris, Dec 30, 2026)
-  menu.fill('map', { show: chart.show, stick: chart.pan, zoom: chart.zoom });
+  menu.fill('map', { show: chart.show, stick: chart.pan, zoom: chart.zoom, home: chart.home });
   menu.fill('goals', createGoalsPage($('goals'), () => { aim(); return { done: done_, now: nextGoal(done_), hordes, day: day(), extra: extraPlaces(hordes) }; }));
   const gearPage = createGearPage($('gear'), thumbs, () => ({ stacks: pack.stacks, places: pack.places, hour: land.clock.hours, keys: { eat: keyFor('eat'), medicine: keyFor('medicine') }, note: `Pick food, medicine or a blade to use it. ${hands.pad ? padName('X', hands.sony) : keyFor('drop')} to drop something, hold for more.`, use: useOne, sort: (how) => sort(pack, how), drop: dropOne, noDrop,
     held: [...arms.guns().map((id): [string, string] => [GUN_NAMES[id], `${arms.ammo[id]} loaded, ${arms.spare[id]} spare`]), ['To hit with', pack.blades().map((b) => MELEE[b].name).join(', ') || 'Only the gun in your hand']] })); menu.fill('gear', gearPage);
@@ -2853,6 +2853,7 @@ async function main() {
         { label: 'Fly mode', about: `${keyFor('jump')} up, ${keyFor('crouch')} down, hold ${keyFor('run')} to go fast. Touch the ground to walk again`, on: () => fly !== null, set: (yes) => { if (yes) return takeOff() || 'Go back in the game, and you are in the air'; if (fly) touchDown(valley.heightAt(fly.pos.x, fly.pos.z)); return 'Back on your feet'; } },
         { label: 'The dead leave you alone', about: 'Animals too. They wander about as if you were not there', on: () => tools.unseen, set: (yes) => { tools.unseen = yes; return yes ? 'Nobody notices you' : 'They can see you again'; } },
         { label: 'Building is free', about: 'No hammer, and nothing to build with', on: () => built!.free, set: (yes) => { built!.free = yes; return yes ? 'Build whatever you like' : 'Building takes a hammer and materials again'; } },
+        { label: 'Phone never runs down', about: 'It stays at 100 percent, whatever you do with it', on: () => tools.power, set: (yes) => { tools.power = yes; if (yes) charge = 100; return yes ? 'Your phone is full, and it stays full' : 'Your phone runs down again'; } },
         { label: 'Stop the clock', about: 'It stays the hour it is', on: () => tools.still, set: (yes) => { tools.still = yes; return yes ? 'The sun stays where it is' : 'Time goes on'; } },
       ],
       hour: () => land.clock.hour, setHour: (h) => land.setHour(h), dead: () => tools.dead,
@@ -2995,7 +2996,7 @@ async function main() {
       const climbed = player.climbing, stood = player.grounded;
       player.update(dt, { forward: low_() || sat ? 0 : feel.forward, strafe: low_() || sat ? 0 : feel.strafe, run: run && !sat, crouch: stance.mode === 'crouch' || down > 0, crawl: stance.mode === 'crawl', jump: leaping && !down && !laden, lean: down || !way ? 0 : way * Math.min(1, room(way)), slow: laden || phone.out ? 1 : gun.aim() });
       if (climbed === null && player.climbing !== null) { sounds.scuff(); needs.spend(LEAP); } else if (stood && !player.grounded && leaping) needs.spend(LEAP);
-      if (playing() || live.on) needs.breathe(dt, player.running);
+      if (playing() || live.on) needs.breathe(dt, player.running, ride !== null);
       feel.aim(dt, gun.aim(), swaying(isGun(arms.id) ? rack.gun(arms.id).sway : 1, 0.5 * player.crouched + 0.4 * player.prone), player.speed, player.lean, feel.strafe, player.climbing);
       feel.update(dt, player.speed, player.grounded, player.running, player.y);
       look(); settle(dt);

@@ -30,26 +30,27 @@ export function paintOn(wall: Tone, lot: number): Tone {
   const red = wall[0] > 1.7 * wall[1] && wall[0] > 0.04, all = (red ? ['white', 'yellow', 'black'] as const : ['orange', 'white', 'red', 'black', 'yellow'] as const).map((n) => PAINTS[n]), good = all.filter((p) => standsOut(p, wall) >= 2.8 && (bright(p) > 0.2 || bright(wall) > 0.29)); return [...(good.length ? pick(good, lot) : all.reduce((a, b) => (standsOut(b, wall) > standsOut(a, wall) ? b : a)))];
 }
 
-const WAYS = ['way1', 'way2', 'way3', 'way4', 'way5'] as const, WORDS = ['road_school', 'road_field', 'road_school2', 'road_on'] as const, WALLS = ['wall1', 'wall2', 'wall3', 'wall4'] as const, DOORS = ['door1', 'door2', 'door3', 'door4', 'door5', 'door6', 'door7', 'door8'] as const;
+const WALLS = ['wall1', 'wall2', 'wall3', 'wall4'] as const, DOORS = ['door1', 'door2', 'door3', 'door4', 'door5', 'door6', 'door7', 'door8'] as const;
 const pick = <T,>(all: readonly T[], lot: number) => all[Math.min(all.length - 1, Math.floor(lot * all.length))];
 /** The four corners of something that lies on a street and points along (ux, uz). */
 export const lyingOf = (m: Pick<Mark, 'x' | 'z' | 'ux' | 'uz' | 'w' | 'h'>): Pt[] => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => ({ x: m.x - (i * m.w * m.uz) / 2 + (j * m.h * m.ux) / 2, z: m.z + (i * m.w * m.ux) / 2 + (j * m.h * m.uz) / 2 }));
 
-/** The arrows on the asphalt, in the lane people came along, and a word before some of them. `taken`: what stands or lies there already. */
+/** What one truck crew with three stencils left on the asphalt, the same everywhere, as somebody walking there reads it from far to near: EVAC ZONE, the arrow, SCHOOL FIELD. How wide and long each is (m) with the widest lane, and the gap between them. */
+export const STENCILS = { evac: [3.3, 3.5], way: [2.3, 5], field: [2, 1.5], gap: 0.7 } as const;
+/** All of it in the lane people came along, turned the way the street goes; only the arrow points where the way goes on. Where there is no room for the words, the arrow alone. `taken`: what stands or lies there already. */
 export function onStreets(arrows: readonly Arrow[], roads: Road[], taken: readonly Pt[][], groundAt: (x: number, z: number) => number, age = town.age): Mark[] {
   const out: Mark[] = []; if (age <= 0) return out;
-  const free = (m: Mark) => { const c = lyingOf(m), all = [...c, ...c.map((p, i) => ({ x: (p.x + c[(i + 1) % 4].x) / 2, z: (p.z + c[(i + 1) % 4].z) / 2 }))]; return all.every((p) => street(p, roads).d < 0.05) && !taken.some((t) => Math.abs(t[0].x - m.x) < 14 && Math.abs(t[0].z - m.z) < 14 && (all.some((p) => sdPolygon(p, t) < 0.35) || t.some((p) => sdPolygon(p, c) < 0.35))) && !out.some((o) => Math.hypot(o.x - m.x, o.z - m.z) < 5 && lyingOf(o).some((p) => sdPolygon(p, c) < 0.2)); };
-  let last = '';
+  const free = (m: Mark) => { const c = lyingOf(m), all = [...c, ...c.map((p, i) => ({ x: (p.x + c[(i + 1) % 4].x) / 2, z: (p.z + c[(i + 1) % 4].z) / 2 }))]; return all.every((p) => street(p, roads).d < 0.05) && !taken.some((t) => Math.abs(t[0].x - m.x) < 130 && Math.abs(t[0].z - m.z) < 130 && (all.some((p) => sdPolygon(p, t) < 0.35) || t.some((p) => sdPolygon(p, c) < 0.35))) && !out.some((o) => Math.hypot(o.x - m.x, o.z - m.z) < 5 && lyingOf(o).some((p) => sdPolygon(p, c) < 0.2)); };
+  const { evac, way, field, gap } = STENCILS, paint: Tone = [...PAINTS.white];
   for (const a of arrows) {
-    if (!a.paved || a.half < 2.2) continue; let mine: Mark | null = null;
-    let pic = pick(WAYS, luck(a.x, a.z, 'which arrow')); if (pic === last) pic = WAYS[(WAYS.indexOf(pic) + 1) % WAYS.length];
-    const long = Math.min(11.5, 6 + a.half * 1.05) * (0.92 + 0.16 * luck(a.x, a.z, 'how long')), paint: Tone = [...PAINTS[luck(a.x, a.z, 'which paint') < 0.5 ? 'yellow' : 'rusty']];
-    search: for (const big of [1, 0.85, 0.7, 0.58]) for (const back of [0, -2, 2, -4, 4]) for (const side of [0.42, 0.25, 0.1, -0.1]) {
-      const x = a.x + a.sx * back - a.sz * a.half * side, z = a.z + a.sz * back + a.sx * a.half * side, h = long * big, t = (luck(a.x, a.z, 'crooked') - 0.5) * 0.14, c = Math.cos(t), s = Math.sin(t), m: Mark = { pic, paint, on: 'street', x, y: groundAt(x, z), z, ux: a.ux * c - a.uz * s, uz: a.ux * s + a.uz * c, w: Math.min(h * 0.4, 3, a.half * 0.78), h, turn: 0, age };
-      if (free(m)) { mine = m; break search; }
+    if (!a.paved || a.half < 2.2) continue;
+    const most = Math.min(1, (a.half * 0.86) / evac[0]);
+    search: for (const words of [true, false]) for (const big of words ? [1, 0.85, 0.72] : [1.25, 1, 0.9]) for (const back of [0, -2, 2, -4, 4, -7]) for (const side of [0.42, 0.25, 0.1, -0.1]) {
+      const k = most * big, x = a.x + a.sx * back - a.sz * a.half * side, z = a.z + a.sz * back + a.sx * a.half * side;
+      const lay = (pic: MarkName, [w, h]: readonly [number, number], on: number, ux: number, uz: number): Mark => { const px = x + a.sx * on, pz = z + a.sz * on; return { pic, paint, on: 'street', x: px, y: groundAt(px, pz), z: pz, ux, uz, w: w * k, h: h * k, turn: 0, age }; };
+      const all = [lay('st_way', way, 0, a.ux, a.uz), ...(words ? [lay('st_evac', evac, (way[1] / 2 + gap + evac[1] / 2) * k, a.sx, a.sz), lay('st_field', field, -(way[1] / 2 + gap + field[1] / 2) * k, a.sx, a.sz)] : [])];
+      if (all.every(free)) { out.push(...all); break search; }
     }
-    if (!mine) continue; out.push(mine); last = pic;
-    if (luck(a.x, a.z, 'a word') < 0.5) { const w = Math.min(4, a.half * 0.82), h = Math.min(5.4, w * 1.4), d = mine.h / 2 + h / 2 + 1, x = mine.x - a.sx * d, z = mine.z - a.sz * d, m: Mark = { pic: pick(WORDS, luck(a.x, a.z, 'which word')), paint, on: 'street', x, y: groundAt(x, z), z, ux: a.sx, uz: a.sz, w, h, turn: 0, age }; if (free(m)) out.push(m); }
   }
   return out;
 }

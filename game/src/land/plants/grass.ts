@@ -31,7 +31,7 @@ import { PRAIRIE_TINT, SNOW, gradedAverage, macroTintNode, prairieNode, soilNode
 import { mulberry32, between } from '../util/rng';
 import { FLOWER_CARDS, cardTextures } from './cards';
 import type { PlantLight } from './material';
-import { h32Node, windNodes, type WindUniforms } from './wind';
+import { lively, h32Node, windNodes, type WindUniforms } from './wind';
 
 /** The camera layer the ground cover draws on (not in any shadow cascade or the lake's mirror). */
 export const GROUND_COVER_LAYER = 5;
@@ -444,8 +444,8 @@ export function createGroundCover(tex: ValleyTextures, wind: WindUniforms, q: Wo
         // wind: a bend that grows with the gusts, a slow wave rolling downwind, and each blade's own flutter
         const g = gust(it.xz), str = wind.strength;
         const wave = sin(wind.time.mul(2.1).sub(dot(it.xz, wind.dir).mul(0.45)).add(it.r(6))).mul(str).mul(g.add(0.5)).mul(0.18);
-        const bend = str.mul(g.mul(1.1).add(0.25)).add(wave).add(0.08);
-        const t = c.y, flutter = sin(wind.time.mul(it.r(7).mul(3).add(5)).add(gb.x.mul(60)).add(gb.y.mul(40))).mul(0.06).mul(g.add(0.3)).mul(t);
+        const bend = str.mul(g.mul(0.7).add(0.6)).add(wave).add(0.08);
+        const t = c.y, flutter = sin(wind.time.mul(it.r(7).mul(3).add(5)).add(gb.x.mul(60)).add(gb.y.mul(40))).mul(0.06).mul(g.add(0.3)).mul(lively(wind)).mul(t);
         const side = vec3(wind.dir.y.negate(), 0, wind.dir.x);
         const sway = along.mul(bend.mul(t).mul(t).mul(H).mul(0.6)).add(side.mul(flutter.mul(H)));
         out.assign(foot.add(local).add(sway).sub(vec3(0, bend.mul(bend).mul(t).mul(t).mul(H).mul(0.12), 0)));
@@ -546,7 +546,7 @@ export function createGroundCover(tex: ValleyTextures, wind: WindUniforms, q: Wo
         const yaw = it.r(3).mul(Math.PI * 2), cy = cos(yaw), sy = sin(yaw), p = positionGeometry;
         const local = turnY(p.mul(H), cy, sy);
         const g = gust(it.xz), str = wind.strength, t = p.y;
-        const nod = sin(wind.time.mul(it.r(4).mul(1.5).add(2.2)).add(it.r(5).mul(6.28))).mul(0.05).mul(g.add(0.4));
+        const nod = sin(wind.time.mul(it.r(4).mul(1.5).add(2.2)).add(it.r(5).mul(6.28))).mul(0.05).mul(g.add(0.4)).mul(lively(wind));
         const bend = str.mul(g.mul(0.9).add(0.2)).add(nod);
         out.assign(it.base.add(local).add(along.mul(bend.mul(t).mul(t).mul(H).mul(0.5))).sub(vec3(0, 0.02, 0).mul(size)));
         vSp.assign(kind);
@@ -594,9 +594,9 @@ export function createGroundCover(tex: ValleyTextures, wind: WindUniforms, q: Wo
         const W = select(kind.greaterThan(1.5), size, thick);
         const local = turnY(vec3(gb.x.mul(size).add(c.x.mul(H)).add(gb.z.mul(W)), c.y.mul(H), gb.y.mul(size).add(c.z.mul(H)).add(gb.w.mul(W))), cy, sy);
         const g = gust(it.xz), str = wind.strength, t = c.y;
-        const wave = sin(wind.time.mul(1.4).sub(dot(it.xz, wind.dir).mul(0.3)).add(it.r(5).mul(2))).mul(0.12).mul(g.add(0.5));
+        const wave = sin(wind.time.mul(1.4).sub(dot(it.xz, wind.dir).mul(0.3)).add(it.r(5).mul(2))).mul(0.12).mul(g.add(0.5)).mul(lively(wind));
         const bend = str.mul(g.mul(1.3).add(0.35)).add(wave);
-        const flutter = sin(wind.time.mul(it.r(6).mul(3).add(4)).add(part.mul(1.7))).mul(0.05).mul(g.add(0.3)).mul(select(kind.lessThan(0.5), float(1), float(0.3)));
+        const flutter = sin(wind.time.mul(it.r(6).mul(3).add(4)).add(part.mul(1.7))).mul(0.05).mul(g.add(0.3)).mul(lively(wind)).mul(select(kind.lessThan(0.5), float(1), float(0.3)));
         const side = vec3(wind.dir.y.negate(), 0, wind.dir.x);
         out.assign(it.base.add(local).add(along.mul(bend.mul(t).mul(t).mul(H).mul(0.35))).add(side.mul(flutter.mul(t).mul(H)))
           .sub(vec3(0, bend.mul(bend).mul(t).mul(t).mul(H).mul(0.06), 0)));

@@ -1,7 +1,8 @@
 /** Gun sounds, made from noise and tones while you play: there are no sound files. From Zombie Siege (`src/client/audio.ts`). */
-export type GunSounds = { /** Call on a click: browsers allow no sound before one. */ wake(): void; shot(): void; /** A shot through scrap and cloth. */ muffled(): void; shotgun(): void; /** The same shell from a long barrel: harder, and less of a boom. */ pump(): void; /** One long round: a crack that runs off through the hills. */ rifle(): void; /** Somebody else's shot. `gain` 0 to 1 by how near it is. */ far(gun: GunId, gain: number): void; /** A bolt up and back, and forward and down. `half`: 1 only opens it, 2 only shuts it. */ bolt(half?: 1 | 2): void; /** A round pressed down into it. */ round(): void; /** The pump going back and forward. */ rack(): void; /** A shell pushed up into the tube. */ shell(): void; reloadOut(): void; reloadIn(): void; dryClick(): void; /** `gain` 0 to 1 by how near it is. */ groan(gain: number): void; nail(gain?: number): void; /** A wrench on metal that has not moved in years. */ clank(gain: number): void; pound(gain: number): void; crack(gain: number): void; glass(gain: number): void; /** A switch. */ click(): void; /** Cans on a string. */ rattle(gain: number): void; /** One snap of a fire. */ crackle(gain: number): void; /** Something in a hot pan. */ sizzle(gain: number): void; thump(): void; swing(): void; /** A blade going in. */ cut(): void; knock(): void; scuff(): void; /** A mouthful. */ bite(crisp: boolean): void; gulp(): void; /** Being sick. */ retch(): void; /** A can opens. */ fizz(): void; latch(open: boolean): void; /** A wooden lid on dry hinges. */ lid(): void };
+export type GunSounds = { /** Call on a click: browsers allow no sound before one. */ wake(): void; shot(): void; /** A shot through scrap and cloth. */ muffled(): void; shotgun(): void; /** The same shell from a long barrel: harder, and less of a boom. */ pump(): void; /** One long round: a crack that runs off through the hills. */ rifle(): void; /** Somebody else's shot. `gain` 0 to 1 by how near it is. */ far(gun: GunId, gain: number): void; /** A bolt up and back, and forward and down. `half`: 1 only opens it, 2 only shuts it. */ bolt(half?: 1 | 2): void; /** A round pressed down into it. */ round(): void; /** The pump going back and forward. */ rack(): void; /** A shell pushed up into the tube. */ shell(): void; reloadOut(): void; reloadIn(): void; dryClick(): void; /** `gain` 0 to 1 by how near it is, `side` -1 left to 1 right. */ groan(gain: number, side?: number): void; nail(gain?: number): void; /** A wrench on metal that has not moved in years. */ clank(gain: number): void; pound(gain: number): void; crack(gain: number): void; glass(gain: number): void; /** A switch. */ click(): void; /** Cans on a string. */ rattle(gain: number): void; /** One snap of a fire. */ crackle(gain: number): void; /** Something in a hot pan. */ sizzle(gain: number): void; thump(): void; swing(): void; /** A blade going in. */ cut(): void; knock(): void; scuff(): void; /** A mouthful. */ bite(crisp: boolean): void; gulp(): void; /** Being sick. */ retch(): void; /** A can opens. */ fizz(): void; latch(open: boolean): void; /** A wooden lid on dry hinges. */ lid(): void };
 
 import { speakers } from '../land/audio/device';
+import { growlOf } from './growl';
 import type { GunId } from './rules';
 
 export function createGunSounds(): GunSounds {
@@ -21,6 +22,7 @@ export function createGunSounds(): GunSounds {
       const data = noise.getChannelData(0);
       for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
       shotBuffer(1); shotBuffer(1.16); shotBuffer(1.32); shotBuffer(1.6); reverb();
+      while (growls.length < 4) { const g = growlOf(context.sampleRate), b = context.createBuffer(1, g.length, context.sampleRate); b.copyToChannel(g, 0); growls.push(b); }
     }
   };
   const wake = (): void => { open(); if (context?.state === 'suspended') void context.resume(); };
@@ -188,15 +190,12 @@ export function createGunSounds(): GunSounds {
   /** It clicks past the catch, and the spring gives. */
   function shell(): void { const t = context!.currentTime, out = output(0.55); burst(out, t, 0.06, 'bandpass', 1100, 1900, 0.45, 2); burst(out, t + 0.05, 0.025, 'bandpass', 3300, 2300, 0.9, 3.5); tone(out, t + 0.05, 0.04, 'square', 980, 520, 0.13); burst(out, t + 0.07, 0.05, 'bandpass', 800, 500, 0.35, 3); }
 
-  function groan(gain: number): void {
-    const t = context!.currentTime, out = output(gain), low = 62 + Math.random() * 26, long = 0.9 + Math.random() * 0.8;
-    const soft = context!.createBiquadFilter();
-    soft.type = 'lowpass'; soft.frequency.value = 480; soft.Q.value = 3; soft.connect(out);
-    tone(soft, t, long, 'sawtooth', low * 1.25, low * 0.8, 0.5, 0.25);
-    tone(soft, t + 0.03, long * 0.9, 'sawtooth', low * 1.31, low * 0.78, 0.35, 0.3);
-    burst(soft, t + 0.1, long * 0.7, 'bandpass', 520, 300, 0.35, 2);
+  // four throats, made while the game loads; each time a little higher or lower. Far off, the hills take the edge from it
+  const growls: AudioBuffer[] = [];
+  function groan(gain: number, side = 0): void {
+    const ctx = context!, source = ctx.createBufferSource(), far = ctx.createBiquadFilter(), pan = ctx.createStereoPanner(), k = Math.min(1, gain / 0.5); source.buffer = growls[Math.floor(Math.random() * growls.length)]; source.playbackRate.value = 0.86 + Math.random() * 0.26;
+    far.type = 'lowpass'; far.frequency.value = 500 + 3800 * k; pan.pan.value = Math.max(-0.85, Math.min(0.85, side)); source.connect(far); far.connect(pan); pan.connect(output(gain * 1.3)); source.start();
   }
-
   function thump(): void {
     const t = context!.currentTime, out = output(0.9);
     burst(out, t, 0.12, 'lowpass', 900, 160, 0.8);

@@ -57,7 +57,7 @@ export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapMod
       AREAS.forEach((a, i) => { const on = i === area; line(Array.from({ length: 56 }, (_, k) => place(a.x + Math.cos(k / 56 * Math.PI * 2) * a.r, a.z + Math.sin(k / 56 * Math.PI * 2) * a.r))); g.fillStyle = on ? '#e08a5c14' : '#0d141626'; g.fill(); g.setLineDash(on ? [] : [em * 0.5, em * 0.4]); g.lineWidth = on ? 3 : 1.75; g.strokeStyle = on ? '#f0a071' : a.later ? '#ece0c280' : '#ece0c2d0'; g.stroke(); g.setLineDash([]); });
     }
     // you
-    const p = place(you.x, you.z), q = place(you.x - Math.sin(you.yaw) * at.far * 0.02, you.z - Math.cos(you.yaw) * at.far * 0.02), r = em * (close ? 0.9 : 0.75);
+    const p = place(you.x, you.z), q = place(you.x - Math.sin(you.yaw) * at.far * 0.02, you.z - Math.cos(you.yaw) * at.far * 0.02), r = em * (close ? 1.15 : 0.85);
     if (p) taken.push([p.x - r, p.y - r, p.x + r, p.y + r]);
     if (close) {
       for (const [x, z] of shut) closed(x, z, em * 0.8);
@@ -71,9 +71,9 @@ export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapMod
       for (const i of [area, ...AREAS.keys()]) { const a = AREAS[i]; if (!a || !i || a.name === spot.name) continue; const p = place(a.x, a.z); if (p) word(a.name, p.x, p.y, `400 ${em * (a.later ? 1 : 1.2)}px ${SERIF}`); }
       AREAS.forEach((a) => { if (a.gate) closed(...a.gate, em * (at.far > 90000 ? 0.42 : 0.6)); });
     }
-    if (p && q) { g.save(); g.translate(p.x, p.y); g.rotate(Math.atan2(q.x - p.x, p.y - q.y)); g.beginPath(); g.moveTo(0, -r); g.lineTo(r * 0.72, r * 0.8); g.lineTo(0, r * 0.4); g.lineTo(-r * 0.72, r * 0.8); g.closePath(); g.lineWidth = 3; g.strokeStyle = '#0a0e11'; g.stroke(); g.fillStyle = '#fff'; g.fill(); g.restore(); }
+    if (p && q) { g.save(); g.translate(p.x, p.y); g.rotate(Math.atan2(q.x - p.x, p.y - q.y)); g.beginPath(); g.moveTo(0, -r); g.lineTo(r * 0.72, r * 0.8); g.lineTo(0, r * 0.4); g.lineTo(-r * 0.72, r * 0.8); g.closePath(); g.lineWidth = 3; g.strokeStyle = '#0a0e11'; g.stroke(); g.fillStyle = '#ffd37a'; g.fill(); g.restore(); }
   };
-  const go = (v: View) => { to = kept({ ...v, yaw: Math.atan2(Math.sin(v.yaw), Math.cos(v.yaw)) }); }, me = () => { if (now) { area = -1; go({ ...to, x: now.you.x, z: now.you.z, far: Math.min(2300, to.far), pitch: 0.7 }); side_(); } };
+  const go = (v: View) => { to = kept({ ...v, yaw: Math.atan2(Math.sin(v.yaw), Math.cos(v.yaw)) }); }, me = () => { if (now) { area = -1; go({ ...to, x: now.you.x, z: now.you.z }); side_(); } };
   const pick = (i: number) => { area = area === i ? -1 : i; go(area < 0 ? ALL : over(AREAS[i])); side_(); };
   /** `x`, `y`: the spot that stays put, from the middle (px). */
   const zoom = (by: number, x = 0, y = 0) => { const was = to; go({ ...to, far: to.far / by }); const k = 1 - to.far / was.far; if (x || y) go({ ...slid(was, (x / h) * k, (y / h) * k), far: to.far }); };
@@ -83,11 +83,12 @@ export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapMod
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('pointerdown', (e) => canvas.setPointerCapture(e.pointerId));
   canvas.addEventListener('pointermove', (e) => { if (e.buttons & 2 || (e.buttons & 1 && e.shiftKey)) turn(e.movementX * 0.005, e.movementY * 0.004); else if (e.buttons & 1) { pan(-e.movementX, -e.movementY); at = { ...to, far: at.far, yaw: at.yaw, pitch: at.pitch }; } });
+  window.addEventListener('keydown', (e: KeyboardEvent) => { if (e.code === 'KeyC' && !e.repeat && canvas.getClientRects().length && model) { e.preventDefault(); me(); } });
   const side_ = () => again(key, () => {
     make('p', key, area < 0 ? 'The territory' : AREAS[area].name, 'where'); make('p', key, area < 0 ? 'Concrete and Rockport are open. The roads to everywhere else are closed for now.' : `${AREAS[area].what} ${AREAS[area].open ?? (area ? 'Road closed.' : '')}`, 'more');
-    press(key, 'See all of it', () => { area = -1; go(ALL); side_(); }).className = 'wide'; press(key, 'Find me', me);
+    press(key, 'See all of it', () => { area = -1; go(ALL); side_(); }).className = 'wide'; press(key, 'Back to you (C)', me);
     const row = make('div', key, '', 'pair'); press(row, 'In', () => zoom(1.6)); press(row, 'Out', () => zoom(1 / 1.6)); press(row, 'Turn left', () => turn(-0.4, 0)); press(row, 'Turn right', () => turn(0.4, 0));
-    make('p', key, now?.pad ? `Right stick to move, ${now.pad} to zoom` : 'Drag to move, right-drag to turn and tilt, wheel to zoom', 'how'); make('p', key, 'Dark: you have not been there yet.', 'how');
+    make('p', key, now?.pad ? `Right stick to move, press it to go back to you, ${now.pad} to zoom` : 'Drag to move, C goes back to you, right-drag to turn and tilt, wheel to zoom', 'how'); make('p', key, 'Dark: you have not been there yet.', 'how');
     for (const later of [false, true]) { make('h4', key, later ? 'Further off' : 'Along the valley'); AREAS.forEach((a, i) => { if (!!a.later !== later) return; const b = press(key, a.name, () => pick(i)); b.className = i === area ? 'area on' : 'area'; b.setAttribute('aria-pressed', String(i === area)); }); }
     const list = make('ul', key); make('li', list, 'You', 'you'); make('li', list, 'Road closed', 'shut'); for (const m of now!.marks) if (m.what !== 'place') { const li = make('li', list, m.name); li.style.setProperty('--dot', COLORS[m.what]); }
   });
@@ -95,7 +96,8 @@ export function createMapPage(root: HTMLElement, makeModel: () => Promise<MapMod
   const fetch_ = async () => { if (asked) return; asked = true; box.classList.add('wait'); try { const made = await makeModel(); await made.warm({ ...at, far: ALL.far }); for (const far of [ALL.far, 2300]) made.render({ ...at, far }, null, 160, 90); model = made; box.classList.remove('wait'); } catch (e) { asked = false; console.error(e); } };
   return {
     zoom, pan, /** Once the game is up, a little at a time, so it is there when you open it. */ ready: fetch_,
-    show() { const fresh = !now; now = look_(); if (fresh) { at = to = kept({ ...to, x: now.you.x, z: now.you.z }); } side_(); void fetch_(); },
+    /** It opens with you in the middle, as near as you left it. */
+    show() { now = look_(); area = -1; at = to = kept({ ...to, x: now.you.x, z: now.you.z }); side_(); void fetch_(); }, home: me,
     /** Draws it in place of the game while its tab is open. False: it is not open. */
     draw(dt: number) { if (!model || !now || !w || !h || !canvas.getClientRects().length) return false; at = still.matches ? to : glide(at, to, 1 - Math.exp(-dt * 7)); if (covered !== now.open) model.cover((covered = now.open)); model.render(at, area > 0 ? AREAS[area] : null, w, h); over_(); return true; },
   };

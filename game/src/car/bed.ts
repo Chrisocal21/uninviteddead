@@ -34,7 +34,7 @@ export const loadText = (all: Load[]) => `${Math.round(loadOf(all))} of ${LIMIT}
 export const TOO_MUCH = 'That is more than the truck can carry';
 
 /** What each thing goes in. A bedroll goes as it is. */
-export const boxFor = (id: ItemId): Box | null => (id === 'bedroll' ? null : item(id).kind === 'crop' ? 'crate' : id === 'beer' || id === 'soda' ? 'case' : 'bag');
+export const boxFor = (id: ItemId): Box | null => (id === 'bedroll' ? null : item(id).kind === 'crop' ? 'crate' : id === 'beer' || id === 'soda' || id === 'energyDrink' ? 'case' : 'bag');
 /** What goes on the pile: a deer or a boar, whole. */
 export const big = (w: Load): boolean => 'game' in w && w.game.kind !== 'rabbit';
 const at_ = (all: readonly Stowed[], at: number) => all.find((s) => s.at === at) ?? null;

@@ -20,10 +20,22 @@ export const GUST_SCALE = 70, GUST_SPEED = 6;
  */
 const PERIOD = 256, OCTAVE2 = 2;
 export const WRAP = PERIOD * GUST_SCALE;
-/** Strength wanders in 0.25–0.7; the direction within ±25° of west→east (+x). Seconds per step of each wander's noise. */
-const S_MIN = 0.25, S_MAX = 0.7, SPREAD = (25 * Math.PI) / 180, S_PERIOD = 45, A_PERIOD = 70;
+/** Calm most of the time, the strength wanders in 0.06–0.13; the direction within ±25° of west→east (+x). Seconds per step of each wander's noise. */
+const S_MIN = 0.06, S_MAX = 0.13, SPREAD = (25 * Math.PI) / 180, S_PERIOD = 45, A_PERIOD = 70;
 
-/** A calm start: a moderate breeze blowing west → east. */
+/**
+ * Now and then a gust bends them all together and settles again (Chris, Jan 1): one in every `BLOW` seconds, somewhere in it. It comes up within `RISE` s, stays `HOLD` s,
+ * and takes `SETTLE` s to die down. How strong it gets at its height: `BLOWN`.
+ */
+const BLOW = 50, RISE = 1.8, HOLD = 2.2, SETTLE = 6, BLOWN = [0.45, 0.85] as const;
+/** How much of a gust there is `t` seconds into its stretch of time, when it starts at `from`: 0 to 1. */
+const swell = (t: number) => (t <= 0 || t >= RISE + HOLD + SETTLE ? 0 : t < RISE ? sstep(t / RISE) : t < RISE + HOLD ? 1 : (1 - (t - RISE - HOLD) / SETTLE) ** 2);
+function blowing(seed: number, time: number): number {
+  const i = Math.floor(time / BLOW), k = Math.imul(seed + 0x2f1b, 0x9e3779b1), lot = (n: number) => (h32(k ^ (i * 2 + n)) >>> 8) / 16777216;
+  return swell(time - i * BLOW - 4 - lot(0) * (BLOW - 4 - RISE - HOLD - SETTLE)) * (BLOWN[0] + (BLOWN[1] - BLOWN[0]) * lot(1));
+}
+
+/** A calm start: hardly a breeze, blowing west → east. */
 export const createWind = (): WindState => ({ dirX: 1, dirZ: 0, strength: (S_MIN + S_MAX) / 2, time: 0, offX: 0, offZ: 0 });
 
 /** 32-bit integer hash (lowbias32, after Chris Wellons). */
@@ -62,7 +74,7 @@ function gustField(px: number, py: number): number {
  */
 export function updateWind(w: WindState, dt: number, seed: number): void {
   w.time += dt;
-  w.strength = S_MIN + (S_MAX - S_MIN) * wander(seed, w.time / S_PERIOD);
+  w.strength = Math.max(S_MIN + (S_MAX - S_MIN) * wander(seed, w.time / S_PERIOD), blowing(seed, w.time));
   const a = SPREAD * (2 * wander(seed + 0x51ed, w.time / A_PERIOD) - 1);
   w.dirX = Math.cos(a);
   w.dirZ = Math.sin(a);
@@ -97,6 +109,9 @@ export function setWind(u: WindUniforms, w: WindState): void {
   u.time.value = w.time;
   u.off.value.set(w.offX, w.offZ);
 }
+
+/** How much leaves and blades tremble on their own in this wind: a little when it is calm, fully in a gust. */
+export const lively = (w: WindUniforms) => w.strength.mul(1.35).add(0.08).min(1) as Node<'float'>;
 
 const U = (n: number) => uint(n);
 /** TSL twin of `h32` (lowbias32); also the ground cover's rendering-only lattice hash. */
@@ -134,10 +149,10 @@ export const windNodes = (w: WindUniforms) => {
     const g = gust(base.xz).toVar();
     const along = vec3(w.dir.x, 0, w.dir.y);
     const r = y.div(height).max(0);
-    const bend = w.strength.mul(g.add(0.3)).mul(trunk).mul(r.mul(r)).mul(0.03).mul(height).mul(scale);
+    const bend = w.strength.mul(g.mul(0.7).add(0.6)).mul(trunk).mul(r.mul(r)).mul(0.03).mul(height).mul(scale);
     // a per-vertex rate, so neighbouring leaves do not flap in step (a rendering-only hash)
     const h = fract(sin(base.x.mul(0.37).add(y.mul(12.9898)).add(info.y.mul(78.233)).add(info.w.mul(37.719))).mul(43758.5453));
-    const flap = info.x.mul(flutter).mul(sin(w.time.mul(h.mul(4).add(6)).add(phase))).mul(0.04).mul(g.add(0.4)).mul(scale);
+    const flap = info.x.mul(flutter).mul(sin(w.time.mul(h.mul(4).add(6)).add(phase))).mul(0.04).mul(g.add(0.4)).mul(lively(w)).mul(scale);
     return along.mul(bend.add(flap)).add(vec3(0, flap.mul(0.5), 0));
   });
   return { gust, sway };

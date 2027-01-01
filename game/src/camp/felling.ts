@@ -29,8 +29,6 @@ export const REGROWS = 96, SHOWS = 24;
 const YOUNG = 0.15;
 /** How big it is again with `left` hours to go: 0 for no more than the stump, 1 for full grown. */
 export const grownTo = (left: number) => (left <= 0 ? 1 : left > REGROWS - SHOWS ? 0 : YOUNG + (1 - YOUNG) * (1 - left / (REGROWS - SHOWS)));
-/** Said of a stump or a young tree, `left` hours before it is full grown. */
-export const grows = (left: number, size: number) => { const days = Math.max(1, Math.round(left / 24)), in_ = `in about ${days === 1 ? 'a day' : `${days} days`}`; return size > 0 ? `Still growing. Full size ${in_}` : `A new tree grows here, full size ${in_}. Dig the stump out if you want the room`; };
 /** The wood in one that is `size` of its full growth: a thin one is only branches. */
 export const woodIn = (r: number, high: number, size = 1) => (size >= 1 ? { logs: logsIn(r, high), branches: 4 } : { logs: size < 0.45 ? 0 : logsIn(r, high), branches: Math.max(1, Math.round(4 * size)) });
 const at = (p: Pt) => `${p.x.toFixed(1)},${p.z.toFixed(1)}`;

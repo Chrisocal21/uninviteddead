@@ -19,8 +19,8 @@ import { Companion, DOOR, LOST, TREK, TURNS_UP, toDoor, type Foe, type Kept } fr
 /** How far from you they go on building (m), how long one piece takes them, and one blow (s). */
 const YARD = 45, RAISE = 1.8, BLOW = 0.6;
 /** What their hands do at a chore, how long that takes if nobody says (s), and how long one blow is. */
-export type Does = 'search' | 'yank' | 'rummage' | 'chop' | 'hammer' | 'wrench';
-const LONG: Record<Does, number> = { search: SEARCH, yank: 1.5, rummage: 1.6, chop: 2.4, hammer: RAISE, wrench: 3 }, BEAT: Partial<Record<Does, number>> = { chop: 0.8, hammer: BLOW, wrench: 0.8 };
+export type Does = 'search' | 'take' | 'rummage' | 'chop' | 'hammer' | 'wrench';
+const LONG: Record<Does, number> = { search: SEARCH, take: 1.5, rummage: 1.6, chop: 2.4, hammer: RAISE, wrench: 3 }, BEAT: Partial<Record<Does, number>> = { chop: 0.8, hammer: BLOW, wrench: 0.8 };
 /** How far they stray from where you told them to stand before they walk back (m). */
 const STRAYS = 6;
 const SEAT = new Vector3(-0.42, 0.845, -0.03), DOORWAY = 0.6, DRAWN = 170, /** This near, they look at you (m). */ REGARD = 6.5;
@@ -113,7 +113,7 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
   };
   /** What their hands do right now, and the move that goes with it. */
   const does = (c: NonNullable<typeof chore>): Does => c.does ?? (c.build ? 'hammer' : 'search'), hands = (): Does | null => (chore && chore.on > 0 && mind.swing === null ? does(chore) : null);
-  const gesture = () => { const h = hands(); if (!h || !chore) return null; if (h === 'wrench') return { how: h, k: toil(chore.on / BEAT.wrench!), ...(chore.with ? { item: chore.with } : {}) }; const how = h === 'yank' || h === 'rummage' ? h : h === 'search' && Math.hypot(chore.at.x - chore.stand.x, chore.at.z - chore.stand.z) <= 0.1 ? 'rummage' as const : null; return how && { how, k: Math.min(1, chore.on / (chore.long ?? LONG[h])) }; };
+  const gesture = () => { const h = hands(); if (!h || !chore) return null; if (h === 'wrench') return { how: h, k: toil(chore.on / BEAT.wrench!), ...(chore.with ? { item: chore.with } : {}) }; const how = h === 'take' || h === 'rummage' ? h : h === 'search' && Math.hypot(chore.at.x - chore.stand.x, chore.at.z - chore.stand.z) <= 0.1 ? 'rummage' as const : null; return how && { how, k: Math.min(1, chore.on / (chore.long ?? LONG[h])) }; };
   const state = (): PlayerState => ({
     x: walker.x, y: walker.y, z: walker.z, yaw: walker.yaw, pitch: 0, speed: walker.speed, grounded: walker.grounded, running: walker.running, crouched: walker.crouched, prone: walker.prone, lean: 0, climbing: null,
     gun: hands() === 'chop' ? (!mind.pack.count('hatchet') && mind.pack.count('fireaxe') ? 'fireaxe' : 'hatchet') : mind.weapon, ammo: 0, aiming: false, reload: null, bash: mind.swing ?? (hands() !== 'wrench' && BEAT[hands() ?? 'search'] ? (chore!.on % BEAT[hands()!]!) / BEAT[hands()!]! : null), shots: 0, down: mind.down !== null, use: hands() === 'search' ? { what: 'search', k: Math.min(1, chore!.on / SEARCH), standing: Math.hypot(chore!.at.x - chore!.stand.x, chore!.at.z - chore!.stand.z) > 0.1 } : tending ? { what: 'search', k: Math.min(1, tending.t / DRESSING), standing: true } : null,

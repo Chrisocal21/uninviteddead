@@ -3,12 +3,12 @@ import { ITEMS, leaves, type ItemId, type Pack, type Stack } from '../loot/loot'
 
 /** Any one of these will do for one part of a dish. The least worth having comes first. */
 export const PARTS = {
-  meat: ['raw'], fish: ['fish'], flesh: ['fish', 'cubes', 'raw', 'grilled', 'cooked'], root: ['carrot', 'potato', 'onion'], green: ['nettle', 'cattail', 'oyster', 'onion', 'lettuce', 'carrot', 'tomato', 'potato', 'corn'], fruit: ['berries', 'huckle', 'strawberry'], huckle: ['huckle'], nettle: ['nettle'], oyster: ['oyster'], cattail: ['cattail'], board: ['plank'], patty: ['pink', 'patty'], skewer: ['redSkewers', 'skewer'], dough: ['dough'], cubes: ['cubes'], mince: ['ground', 'cubes', 'raw'], chopped: ['chopped'], rub: ['rub'], beans: ['beans'], corn: ['corn'], potato: ['potato'], onion: ['onion'], tomato: ['tomato'], crackers: ['crackers'], water: ['river', 'water'],
+  grounds: ['grounds'], meat: ['raw'], fish: ['fish'], flesh: ['fish', 'cubes', 'raw', 'grilled', 'cooked'], root: ['carrot', 'potato', 'onion'], green: ['nettle', 'cattail', 'oyster', 'onion', 'lettuce', 'carrot', 'tomato', 'potato', 'corn'], fruit: ['berries', 'huckle', 'strawberry'], huckle: ['huckle'], nettle: ['nettle'], oyster: ['oyster'], cattail: ['cattail'], board: ['plank'], patty: ['pink', 'patty'], skewer: ['redSkewers', 'skewer'], dough: ['dough'], cubes: ['cubes'], mince: ['ground', 'cubes', 'raw'], chopped: ['chopped'], rub: ['rub'], beans: ['beans'], corn: ['corn'], potato: ['potato'], onion: ['onion'], tomato: ['tomato'], crackers: ['crackers'], water: ['river', 'water'],
 } as const satisfies Record<string, readonly ItemId[]>;
 export type Part = keyof typeof PARTS;
 /** What the page calls each part, and where you get it. */
 export const PART_NAMES: Record<Part, { name: string; from: string }> = {
-  meat: { name: 'Raw meat', from: 'Hunt deer, boar or rabbits' }, fish: { name: 'Trout', from: 'Make a rod and fish in deep water' }, flesh: { name: 'Meat or fish', from: 'Hunt, or fish in deep water' },
+  grounds: { name: 'Coffee', from: 'In kitchens, the diner and the grocery store' }, meat: { name: 'Raw meat', from: 'Hunt deer, boar or rabbits' }, fish: { name: 'Trout', from: 'Make a rod and fish in deep water' }, flesh: { name: 'Meat or fish', from: 'Hunt, or fish in deep water' },
   root: { name: 'Carrot, potato or onion', from: 'Grow them, or look in old gardens' }, green: { name: 'Any vegetable or wild green', from: 'Grow them, or look in the woods' }, fruit: { name: 'Berries', from: 'Pick them in the woods, or grow strawberries' },
   huckle: { name: 'Red huckleberries', from: 'They grow out of old stumps and logs' }, nettle: { name: 'Stinging nettles', from: 'Under alders, where it is damp' }, oyster: { name: 'Oyster mushrooms', from: 'On dead trees that still stand' }, cattail: { name: 'Cattail roots', from: 'In still, shallow water' }, board: { name: 'A plank', from: 'Take wooden things apart, or cut up logs' }, patty: { name: 'Raw patties', from: 'Make them at a prep table: meat, nettles and onions' }, skewer: { name: 'Raw skewers', from: 'Make them at a prep table: cut meat, onion and a branch' }, dough: { name: 'Flatbread dough', from: 'Make it at a prep table: cattail roots and water' },
   cubes: { name: 'Cut meat', from: 'Cut raw meat up at a prep table' }, mince: { name: 'Meat, ground, cut or whole', from: 'Hunt deer, boar or rabbits' }, chopped: { name: 'Chopped onion', from: 'Cut an onion up at a prep table' }, rub: { name: 'Nettle and onion rub', from: 'Crush nettles and onions at a prep table' },
@@ -18,10 +18,11 @@ export const PART_NAMES: Record<Part, { name: string; from: string }> = {
 /** In a pan over the flames, in a pot that hangs over them, or straight on the grate. */
 export type Where = 'fire' | 'pot' | 'grate';
 /** Few, and easy to feel. `full`: you do not get hungry. `rested`: you tire slower. `warm`: you heal faster. `strong`: your blows land harder. Hours of the game's clock. */
-export type Good = 'full' | 'rested' | 'warm' | 'strong';
+export type Good = 'full' | 'rested' | 'warm' | 'strong' | 'awake';
+export const GOOD_IDS: readonly Good[] = ['full', 'warm', 'strong', 'rested', 'awake'];
 export type Buff = { what: Good; hours: number };
 export const GOODS: Record<Good, { name: string; does: string }> = {
-  full: { name: 'Full', does: 'you do not get hungry' }, rested: { name: 'Rested', does: 'you run longer and heal faster' }, warm: { name: 'Warm', does: 'you heal twice as fast' }, strong: { name: 'Strong', does: 'your blows land harder' },
+  full: { name: 'Full', does: 'you do not get hungry' }, rested: { name: 'Rested', does: 'you run longer and heal faster' }, warm: { name: 'Warm', does: 'you heal twice as fast' }, strong: { name: 'Strong', does: 'your blows land harder' }, awake: { name: 'Awake', does: 'you tire slower' },
 };
 export type Recipe = { name: string; about: string; needs: Partial<Record<Part, number>>; where: Where; /** Until it is done (s). */ secs: number; makes: ItemId; buff: Buff | null; /** What it does besides, from what it is seasoned with. */ also?: Buff; /** What it is when you take it off too early. Without it, it stays on until it is done. */ early?: ItemId; /** You know it from the start. The others you find on cards in kitchens. */ known: boolean };
 export const RECIPES = {
@@ -30,6 +31,7 @@ export const RECIPES = {
   potatoes: { name: 'Pan potatoes', about: 'Cut in halves, brown on both sides.', needs: { potato: 2 }, where: 'fire', secs: 14, makes: 'potatoes', buff: null, known: true },
   corn: { name: 'Roasted corn', about: 'Turned over the fire until it is spotted black.', needs: { corn: 2 }, where: 'fire', secs: 8, makes: 'roastCorn', buff: null, known: true },
   stew: { name: 'Camp stew', about: 'Whatever you have, in one pot. It keeps you going for hours.', needs: { flesh: 1, green: 2, water: 1 }, where: 'pot', secs: 20, makes: 'stew', buff: { what: 'full', hours: 6 }, known: true },
+  coffee: { name: 'Hot coffee', about: 'Eighteen years in the can, and it still smells like morning.', needs: { grounds: 1, water: 1 }, where: 'pot', secs: 8, makes: 'coffee', buff: { what: 'awake', hours: 6 }, known: true },
   berryTea: { name: 'Hot berry tea', about: 'Sour, hot, and good for whatever hurts.', needs: { fruit: 2, water: 1 }, where: 'pot', secs: 8, makes: 'berryTea', buff: { what: 'warm', hours: 3 }, known: true },
   hash: { name: 'Meat and potato hash', about: 'A logger\'s breakfast.', needs: { meat: 1, potato: 1, onion: 1 }, where: 'fire', secs: 15, makes: 'hash', buff: { what: 'strong', hours: 6 }, known: false },
   chowder: { name: 'River chowder', about: 'Thick and sweet, with corn in it.', needs: { fish: 1, potato: 1, corn: 1, water: 1 }, where: 'pot', secs: 20, makes: 'chowder', buff: { what: 'rested', hours: 6 }, known: false },

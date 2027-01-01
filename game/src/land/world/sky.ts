@@ -99,7 +99,7 @@ function makeSkyMesh(night: Node<'color'>): SkyMesh {
   sky.scale.setScalar(4500);
   sky.mieCoefficient.value = 0.004;
   sky.mieDirectionalG.value = 0.8;
-  sky.cloudSpeed.value = 0.00003;
+  sky.cloudSpeed.value = 0.000005; // they drift, you should hardly see it (Chris, Jan 1)
   const raw = sky.material.colorNode as Node<'vec4'>, base = vec3(raw.r, max(raw.g, raw.r.min(raw.b).add(max(raw.b.sub(raw.r), 0).mul(0.25))), raw.b); // the clouds came out faintly purple: green never so far under red and blue
   const dir = normalize(positionWorld.sub(cameraPosition));
   const glow = mix(1.6, 0.7, smoothstep(0, 0.6, max(dir.y, 0))); // paler near the horizon, deeper overhead

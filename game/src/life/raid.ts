@@ -16,6 +16,12 @@ export function hoursTo(hours: number, stood: number): number | null {
   const n = nightOf(hours), nights = until(n); if (nights === 0 && n <= stood) return null;
   const left = (n + nights - 1) * 24 + NIGHTFALL - hours; return left > 24 ? null : Math.max(0, left);
 }
+/** The same however far off it is: what the clock on the screen counts down. */
+export function clockTo(hours: number, stood: number): number {
+  const n = nightOf(hours), nights = until(n) || (n <= stood ? EVERY : 0); return Math.max(0, (n + nights - 1) * 24 + NIGHTFALL - hours);
+}
+/** An hour here is a real minute, so this reads as hours, minutes and seconds too. */
+export const clockLeft = (left: number) => { const s = Math.ceil(left * 60 - 1e-6), m = Math.floor(s / 60), two = (n: number) => String(n).padStart(2, '0'); return m >= 60 ? `${Math.floor(m / 60)}:${two(m % 60)}:${two(s % 60)}` : `${m}:${two(s % 60)}`; };
 const dark = (hour: number) => hour >= NIGHTFALL || hour < DAWN;
 
 export class Raid {

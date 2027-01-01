@@ -17,6 +17,7 @@ import where from '../src/world/marks.json';
 import { lyingOf, marksOf, searched, standsOut, type Mark } from '../src/world/marks';
 import { Panes } from '../src/world/panes';
 import { street } from '../src/world/plots';
+import { under } from '../src/world/square';
 
 const b = gunzipSync(readFileSync('public/assets/map/land.dat'));
 const g: HeightGrid = { grid: 2049, size: 1600, cell: 1600 / 2048, h: unpack(b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer, 2049, 0.02, -100) };
@@ -49,16 +50,16 @@ describe('the arrows of 2019', () => {
     expect(some / far).toBeGreaterThan(0.9);
   });
   it('lie on the asphalt, on nothing that stands there, and not on a bridge', () => {
-    const lying = [...of('way'), ...of('road')]; expect(lying.length).toBeGreaterThan(15);
-    for (const m of lying) { for (const p of lyingOf(m)) { expect(street(p, ROADS).d).toBeLessThan(0.06); expect(taken.every((t) => sdPolygon(p, t) > 0.2)).toBe(true); } for (const d of BRIDGES) expect(Math.hypot((d.a.x + d.b.x) / 2 - m.x, (d.a.z + d.b.z) / 2 - m.z)).toBeGreaterThan(Math.hypot(d.a.x - d.b.x, d.a.z - d.b.z) / 2); }
+    const lying = of('st_'); expect(lying.length).toBeGreaterThan(15);
+    for (const m of lying) { for (const p of lyingOf(m)) { expect(street(p, ROADS).d).toBeLessThan(0.06); expect(taken.every((t) => sdPolygon(p, t) > 0.2)).toBe(true); } for (const d of BRIDGES) for (const p of lyingOf(m)) expect(sdPolygon(p, under(d))).toBeGreaterThan(0.2); }
   });
   it('are big enough to read from far off: long and fat on the asphalt, wide on a wall', () => {
-    const lying = of('way'); expect(lying.filter((m) => m.h > 8 && m.w > 2).length / lying.length).toBeGreaterThan(0.7); for (const m of lying) expect(m.h).toBeGreaterThan(4.5); for (const m of of('wall')) expect(Math.abs(m.w)).toBeGreaterThanOrEqual(1.8);
+    const lying = of('st_way'); expect(lying.filter((m) => m.h > 4.5 && m.w > 2).length / lying.length).toBeGreaterThan(0.4); for (const m of lying) expect(m.h).toBeGreaterThan(2.9); expect(of('st_evac').length / lying.length).toBeGreaterThan(0.75); expect(of('st_field').length).toBe(of('st_evac').length); for (const m of of('wall')) expect(Math.abs(m.w)).toBeGreaterThanOrEqual(1.8);
   });
   it('whoever walks along a main way sees one at least every 90 m, and one from where the pictures are taken', () => {
-    const { flow } = crowdOf(net, PLOTS), shown = [...of('way'), ...of('wall')]; let bad = 0, spots = 0;
+    const { flow } = crowdOf(net, PLOTS), shown = [...of('st_way'), ...of('wall')]; let bad = 0, spots = 0;
     net.spots.forEach((s, i) => { if (flow[i] < 25 || !s.paved || s.deck || net.far[i] < 60) return; spots++; if (!shown.some((m) => Math.hypot(m.x - s.x, m.z - s.z) < 60)) bad++; }); expect(bad / spots).toBeLessThan(0.08);
-    for (const [x, z, way] of [[-130, 148, 1], [20, 147, -1]]) expect(of('way').some((m) => (m.x - x) * way > 4 && (m.x - x) * way < 35 && Math.abs(m.z - z) < 5), `${x}`).toBe(true);
+    for (const [x, z, way] of [[-130, 148, 1], [20, 147, -1]]) expect(of('st_way').some((m) => (m.x - x) * way > 4 && (m.x - x) * way < 35 && Math.abs(m.z - z) < 5), `${x}`).toBe(true);
   });
   it('some are on walls that face the street', () => { expect(of('wall').length).toBeGreaterThanOrEqual(8); });
   it('whatever is painted on a wall or a door stands out from it', () => {

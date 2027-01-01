@@ -19,7 +19,7 @@ describe('the hand while you do something', () => {
   });
   it('shows you the hand, not only the end of a sleeve', () => { // the fingertips stand higher in your view than the wrist, or the cuff hides them
     const high = (y: number, z: number) => Math.atan2(y, -z), HAND = 0.17;
-    for (const how of ['take', 'put', 'rummage', 'drawer', 'pluck', 'sow'] as const) for (let k = 0.2; k <= 0.8; k += 0.02) { const { at: [, y, z], turn: [pitch, yaw] } = reachAt(how, k); expect(high(y + HAND * Math.sin(pitch), z - HAND * Math.cos(pitch) * Math.cos(yaw)) - high(y, z), `${how} at ${k.toFixed(2)}`).toBeGreaterThan(0.04); }
+    for (const how of ['take', 'put', 'rummage', 'drawer', 'sow'] as const) for (let k = 0.2; k <= 0.8; k += 0.02) { const { at: [, y, z], turn: [pitch, yaw] } = reachAt(how, k); expect(high(y + HAND * Math.sin(pitch), z - HAND * Math.cos(pitch) * Math.cos(yaw)) - high(y, z), `${how} at ${k.toFixed(2)}`).toBeGreaterThan(0.04); }
   });
   it('reaches with an open hand, turned the way it will hold the thing, and only then closes round it', () => {
     const { shows, does } = doing('take'), from = shows![0]; expect(from, 'it is gone from where it was when you hold it, and not before').toBe(does);
@@ -45,7 +45,7 @@ describe('the hand while you do something', () => {
 
 describe('which move goes with which words', () => {
   const says: [string, string][] = [
-    ['G to fill a bottle from the river', 'dip'], ['fill 3 bottles at the tap', 'fill'], ['fill a bottle from the tank', 'fill'], ['fill 2 bottles from the river', 'dip'], ['drink. It is not clean', 'sip'], ['pour the gas in', 'pour'], ['pull the cord', 'cord'], ['Burning low. G to put a branch on', 'put'], ['G to gather branches', 'yank'], ['G to pull plant fiber', 'yank'], ['G to pick berries', 'pluck'],
+    ['G to fill a bottle from the river', 'dip'], ['fill 3 bottles at the tap', 'fill'], ['fill a bottle from the tank', 'fill'], ['fill 2 bottles from the river', 'dip'], ['drink. It is not clean', 'sip'], ['pour the gas in', 'pour'], ['pull the cord', 'cord'], ['Burning low. G to put a branch on', 'put'], ['G to gather branches', 'take'], ['G to pull plant fiber', 'take'], ['G to pick berries', 'take'], ['pick up the deer', 'heave'], ['G to pick berries', 'take'],
     ['G to cut it up. 2 logs in it', 'chop'], ['help Wes up', 'help'], ['G to open the door', 'push'], ['G to shut the door', 'pull'], ['turn the taps back', 'turn'], ['open the fridge', 'pull'], ['shut the freezer', 'push'], ['pull the drawer out', 'pull'], ['push the drawer in', 'push'], ['lift the lid', 'lift'], ['put the lid down', 'push'], ['look in the tank', 'lift'],
     ['take 2 cans of beans from the fridge', 'take'], ['pick it up. It is heavy', 'take'], ['put raw meat in the freezer', 'put'], ['lay the deer in the bed', 'put'], ['G to take the can of gas', 'take'], ['flush it', 'press'], ['talk to Wes', 'press'], ['cast your line', 'press'], ['G to fill your can from its tank', 'fill'], ['open the tailgate', 'pull'],
   ];
@@ -73,7 +73,7 @@ describe('doing it', () => {
   });
   it('shows what is done at once without holding you up', () => { const u = new Use(); u.touch('push'); expect(u.now).toBeNull(); expect(u.deed?.how).toBe('push'); expect(u.start('eat')).toBe(true); expect(u.deed).toBeNull(); });
   it('stops at once', () => { const u = new Use(); u.start('search', 'rummage'); run(u, 0.3); u.stop(); expect(u.deed).toBeNull(); expect(run(u, 3)).toEqual([]); });
-  it('does not start a second thing', () => { const u = new Use(); u.start('search', 'drawer'); expect(u.start('search', 'pluck')).toBe(false); u.touch('push'); expect(u.deed?.how).toBe('drawer'); });
+  it('does not start a second thing', () => { const u = new Use(); u.start('search', 'drawer'); expect(u.start('search', 'take')).toBe(false); u.touch('push'); expect(u.deed?.how).toBe('drawer'); });
 });
 
 it('is seen by who plays with you', () => {

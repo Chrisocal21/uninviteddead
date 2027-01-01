@@ -15,7 +15,7 @@ import { Bedload } from './heap';
 const SLAT = [look('wood', 1, 0.84, 0.62), look('wood', 0.86, 0.7, 0.5)], POST = look('wood', 0.6, 0.48, 0.36), CARD = look('plain', 0.33, 0.22, 0.12, 0.95), INSIDE = look('plain', 0.2, 0.135, 0.075, 0.95), BAND = look('plain', 0.5, 0.32, 0.08, 0.8), CLOTH = ['#4a4a34', '#5b4632', '#36424a'];
 /** Half a crate across and along, and how high its sides are (m). */
 const W = 0.165, L = 0.27, H = 0.27;
-const CAN: Partial<Record<string, string>> = { beer: '#a8782c', soda: '#4b6a72' };
+const CAN: Partial<Record<string, string>> = { beer: '#a8782c', soda: '#4b6a72', energyDrink: '#20242a' };
 
 function crate(k: Kit) {
   for (let i = 0; i < 3; i++) { const y = 0.02 + i * 0.092, s = SLAT[i % 2]; for (const e of [-1, 1]) { k.box(e * W, y, 0, 0.014, 0.068, L * 2, s); k.box(0, y, e * L, W * 2, 0.068, 0.014, s); } }

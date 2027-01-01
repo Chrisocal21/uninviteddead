@@ -1,5 +1,5 @@
 """Paints what people wrote on the town in 2019: spray paint on streets, walls and doors, and the notices they put up. One picture with see-through edges: game/public/assets/buildings/marks.webp, and where each one is on it: game/src/world/marks.json.
-Everything is made up here. The printed letters are Roboto Condensed (Apache 2.0, already in the game), all the others are drawn stroke by stroke.
+Everything is made up here. The printed letters are Roboto Condensed (Apache 2.0, already in the game; cut up for the stencils), all the others are drawn stroke by stroke.
 The paint is white here: which color it is follows from what it is on (marks.ts).
 What is painted here is how it looked in 2019, a little hurried. What eighteen years did to it follows from its age in the game (marksView.ts).
 Run: python tools/assets/marks.py"""
@@ -97,15 +97,37 @@ def fat(name, x, y, w, h, seed, up=True, head=.36, bend=0.0, thick=.24, drips=0,
     put(name, x, y, w, h, np.maximum(spray(w * X, h * X, shaft, thick * across * X, seed, drips, thin), spray(w * X, h * X, lines, pen * across * X, seed + 300, drips * .25, thin * .8)), PAINT, seed)
 
 
-# ---- on the asphalt: long and fat, because one sees them flat and from far off ----
-y = 0
-for i, (bend, thick, head, thin) in enumerate([(0, .27, .36, .2), (.05, .24, .33, .35), (-.05, .29, .38, .25), (.02, .22, .34, .45), (-.03, .26, .4, .3)]):
-    fat(f'way{i + 1}', i * 270, y, 262, 620, 40 + i, True, head, bend, thick, 0, thin)
-for i, word in enumerate(['SCHOOL', 'FIELD', 'SCHOOL', 'KEEP GOING']):
-    w, h = 340, 300; runs = []
-    if ' ' in word: [runs.extend(lined(t, 20, 26 + k * 142, w - 40, 104, 60 + i * 5 + k, .03, .42)[0]) for k, t in enumerate(word.split())]
-    else: runs = lined(word, 20, 30, w - 40, 238, 60 + i, .022, .62)[0]
-    paint(f'road_{["school", "field", "school2", "on"][i]}', 1354 + (i % 2) * 346, y + (i // 2) * 308, w, h, runs, 19 if ' ' in word else 18, PAINT, 60 + i, 0, .3)
+# ---- on the asphalt: the same three stencils everywhere, out of one van: EVAC ZONE, the arrow, SCHOOL FIELD. Long, because one sees them flat and from far off ----
+SLOT = {'E': (), 'V': (), 'N': (), 'F': (), 'H': (), 'I': (), 'L': (), 'Z': (), 'A': (.5,), 'C': (.56,), 'O': (.5,), 'S': (.5,), 'D': (.44,)}
+
+
+def stencil(name, x, y, w, h, lines, seed):
+    """Letters cut out of sheet metal: a bridge of bare road holds the inside of each round one. `lines`: a word and its share of the height."""
+    W, H = w * X, h * X; m = Image.new('L', (W, H), 0); top = 14 * X; free = H - 2 * top; gap = free * .07; part = (free - gap * (len(lines) - 1)) / sum(k for _, k in lines)
+    for word, k in lines:
+        high = part * k; f = ImageFont.truetype(str(FONT), 400); f.set_variation_by_axes([800]); gl = []
+        for ch in word:
+            l, t, r, b = f.getbbox(ch); g = Image.new('L', (r - l, b - t), 0); d = ImageDraw.Draw(g); d.text((-l, -t), ch, font=f, fill=255)
+            for at in SLOT.get(ch, ()): q = (r - l) * at; d.rectangle([q - 13, 0, q + 13, b - t], fill=0)
+            gl.append(g)
+        space = 46; full = sum(g.width for g in gl) + space * (len(gl) - 1); kx = (W - 28 * X) / full; at = 14 * X
+        for g in gl: q = g.resize((max(1, int(g.width * kx)), int(high)), Image.LANCZOS); m.paste(q, (int(at), int(top)), q); at += (g.width + space) * kx
+        top += high + gap
+    spread(name, x, y, w, h, m, seed)
+
+
+def spread(name, x, y, w, h, m, seed):
+    """Paint rolled over a stencil: sharp edges, a little that crept under, thin where the roller ran dry."""
+    W, H = m.size; a = np.asarray(m.filter(ImageFilter.GaussianBlur(X * .8))).astype(np.float32) / 255; crept = np.asarray(m.filter(ImageFilter.GaussianBlur(X * 4))).astype(np.float32) / 255; n, fine = noise(W, H, 90, seed), noise(W, H, 5, seed + 1, 2)
+    put(name, x, y, w, h, np.clip(np.maximum(a * (1.1 - .3 * n * fine), np.clip(crept * 1.5 - .25, 0, 1) * (fine > .62) * .55), 0, 1), PAINT, seed)
+
+
+def pointer(name, x, y, w, h, seed):
+    W, H = w * X, h * X; m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m); e = 14 * X; neck = H * .42
+    d.polygon([(W / 2, e), (W - e, neck), (e, neck)], fill=255); d.rectangle([W * .36, neck, W * .64, H - e], fill=255); d.rectangle([0, neck - 5 * X, W, neck + 5 * X], fill=0); spread(name, x, y, w, h, m, seed)
+
+
+stencil('st_evac', 0, 0, 760, 620, [('EVAC', 1), ('ZONE', 1)], 40); pointer('st_way', 768, 0, 400, 620, 41); stencil('st_field', 1176, 0, 760, 420, [('SCHOOL', 1), ('FIELD', 1)], 42)
 # ---- on walls: they run ----
 y = 628
 for i, (bend, thick, head) in enumerate([(.04, .23, .36), (-.05, .2, .33), (.03, .25, .38), (0, .21, .35)]):
@@ -213,6 +235,6 @@ y = 1348
 for i, (name, make) in enumerate(NOTES): put_paper(name, i % 8 * 256, y + i // 8 * 338, *make())
 
 img = Image.fromarray((np.clip(sheet, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA'); out = GAME / 'public/assets/buildings/marks.webp'
-# a plain bar of paint, for lines on a road: a piece out of the thick shaft of an arrow, where nothing but white is
-where['bar'] = [0.33105, 0.75977, 0.34277, 0.77148]
+# a plain bar of paint, for lines on a road: a piece out of the shaft of the arrow, where nothing but white is
+x, y = where['st_way'][0] + .5 * (where['st_way'][2] - where['st_way'][0]), where['st_way'][1] + .3 * (where['st_way'][3] - where['st_way'][1]); where['bar'] = [round(v, 5) for v in (x - .006, y - .006, x + .006, y + .006)]
 img.save(out, quality=82, alpha_quality=88, method=6, exact=True); json.dump(where, open(GAME / 'src/world/marks.json', 'w', newline='\n'), separators=(',', ':')); print(len(where), 'marks,', out.stat().st_size // 1024, 'KB')

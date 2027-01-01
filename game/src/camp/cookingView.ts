@@ -35,7 +35,7 @@ const SWIMS: Partial<Record<RecipeId, readonly Bit[]>> = {
   tomatoSoup: [{ n: 8, color: '#b53a22', size: 0.013, is: 'cut' }, { n: 12, color: '#e8d9b4', size: 0.0068, is: 'cut' }, { n: 9, color: '#4f6b2c', size: 0.009, is: 'leaf' }],
   beanSoup: [{ n: 24, color: '#8a5030', size: 0.0078, is: 'round' }, { n: 8, color: '#c9682a', size: 0.012, is: 'slice' }, { n: 5, color: '#5d7434', size: 0.01, is: 'leaf' }],
   nettleSoup: [{ n: 18, color: '#2f5426', size: 0.0145, is: 'leaf' }, { n: 8, color: '#d8c78a', size: 0.0135, is: 'cut' }],
-  berryTea: [{ n: 9, color: '#3c2f63', size: 0.007, is: 'round' }, { n: 6, color: '#a12a26', size: 0.0062, is: 'round' }], cobbler: [{ n: 9, color: '#c4924e', size: 0.028, is: 'round' }, { n: 7, color: '#3f3365', size: 0.0075, is: 'round' }],
+  coffee: [], berryTea: [{ n: 9, color: '#3c2f63', size: 0.007, is: 'round' }, { n: 6, color: '#a12a26', size: 0.0062, is: 'round' }], cobbler: [{ n: 9, color: '#c4924e', size: 0.028, is: 'round' }, { n: 7, color: '#3f3365', size: 0.0075, is: 'round' }],
 };
 
 let puff: DataTexture | null = null;
@@ -70,7 +70,7 @@ export function createCooking(o: { copy(what: Prop): Object3D; things: ReadonlyM
     if (f.kind === 'camp' && slot === 0) stand.scale.setScalar(1);
     const bits = PANS[d.id], mixed = MIXED[d.id];
     if (pot) {
-      const { wet } = BROTH[RECIPES[d.id].makes as keyof typeof BROTH]; r.soup = soup(wet, d.id === 'berryTea'); shiny(r.soup.material); r.drops.push(r.soup.material); r.level = food; food.add(r.soup.mesh);
+      const { wet } = BROTH[RECIPES[d.id].makes as keyof typeof BROTH]; r.soup = soup(wet, d.id === 'berryTea' || d.id === 'coffee'); shiny(r.soup.material); r.drops.push(r.soup.material); r.level = food; food.add(r.soup.mesh);
       r.swims = swimming(SWIMS[d.id] ?? [], d.id.length); r.swims.traverse((m) => { if (m instanceof Mesh) { shiny(m.material as Material); r.drops.push(m.material as Material); } }); food.add(r.swims);
     } else if (where === 'grate') {
       for (let i = 0; i < d.n; i++) {
