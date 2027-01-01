@@ -2,6 +2,12 @@
 
 Newest first. Reload the page to see more. Nothing here is live yet.
 
+## Picking things up. Top row: before. Middle: now, the can stays until the hand is on it. Bottom: the axe on the wall, and how others see you
+
+Jan 1, 2027, 1:23 AM
+
+![Picking things up. Top row: before. Middle: now, the can stays until the hand is on it. Bottom: the axe on the wall, and how others see you](2027-01-01-09-23-45-picking-things-up-top-row-before-middle.jpg)
+
 ## The fire hall, before on the left and after on the right: tan metal walls, a red roof and three big doors, like the real one
 
 Jan 1, 2027, 1:04 AM
