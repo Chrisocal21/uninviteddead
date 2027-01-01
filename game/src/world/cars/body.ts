@@ -25,9 +25,9 @@ export class Shape {
   pos: number[] = []; nor: number[] = []; /** `STUFF`, by name, for each corner, and how likely this very spot rusts (0 to 1). */ what: Stuff[] = []; rust: number[] = []; /** 1: drawn as the mirror image of the other side. */ twin: number[] = []; idx: number[] = [];
   get triangles() { return this.idx.length / 3; }
 }
-/** Panes: four corners or a grid, with 0 to 1 across and up. */
-export class Panes { pos: number[] = []; nor: number[] = []; uv: number[] = []; idx: number[] = []; }
-export type Car = { spec: Spec; far: Record<Piece, Shape>; near: Record<Piece, Shape>; /** All of it goes with the doors. */ glass: Panes; /** A few flat faces in the same shape, to throw its shadow. */ hull: { pos: number[]; idx: number[] }; /** Where the driver sits: the middle of the seat, in the car's own metres. */ seat: V };
+/** Panes: four corners or a grid, with 0 to 1 across and up. `side`: which window in a door it is, for each corner, counted from 1; 0 for a windshield, which cracks but never falls out. */
+export class Panes { pos: number[] = []; nor: number[] = []; uv: number[] = []; idx: number[] = []; side: number[] = []; sides = 0; }
+export type Car = { spec: Spec; far: Record<Piece, Shape>; near: Record<Piece, Shape>; /** All of it goes with the doors. */ glass: Panes; /** What stays when they are off. */ still?: Panes; /** A few flat faces in the same shape, to throw its shadow. */ hull: { pos: number[]; idx: number[] }; /** Where the driver sits: the middle of the seat, in the car's own metres. */ seat: V };
 
 const { PI, sin, cos, abs, min, max, hypot, sign } = Math, lerp = (a: number, b: number, t: number) => a + (b - a) * t, clamp = (v: number, a = 0, b = 1) => min(b, max(a, v)), smooth = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const unit = (v: V): V => { const l = hypot(...v) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, cross = (a: V, b: V): V => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], sub = (a: V, b: V): V => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a: V, b: V) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -40,7 +40,7 @@ const through = (pts: readonly (readonly [number, number])[], soft = 0.12) => (x
 
 /** `lo`: as it looks from afar. About a tenth of the triangles, windows you cannot see through, and nothing inside. */
 export function carOf(spec: Spec, lo = false): Car {
-  const fresh = () => Object.fromEntries(PIECES.map((p) => [p, new Shape()])) as Record<Piece, Shape>, far = fresh(), near = fresh(), glass = new Panes();
+  const fresh = () => Object.fromEntries(PIECES.map((p) => [p, new Shape()])) as Record<Piece, Shape>, far = fresh(), near = fresh(), glass = new Panes(), still = new Panes();
   const { long, wide, high, sill, wheel, axles, cowl, head, rear, back } = spec, L = long / 2, W = wide / 2, bed = spec.bed, archR = wheel + spec.arch, mid: V = [0, 0.7, 0];
   const top = through(spec.line), R = 0.046 + spec.soft * 0.045;
   let into: Shape = far.body; const on = (s: Shape, draw: () => void) => { const was = into; into = s; draw(); into = was; };
@@ -109,9 +109,9 @@ export function carOf(spec: Spec, lo = false): Car {
       const w = n + 1; for (let i = 0; i < rows.length - 1; i++) for (let k = 0; k < n; k++) { const a = base + i * w + k, b = a + w, flip = (o.axis === 'x') !== (s < 0), t = flip ? [a, b, a + 1, a + 1, b, b + 1] : [a, a + 1, b, a + 1, b + 1, b]; into.idx.push(...t); }
     }
   };
-  const pane = (us: number[], vs: number[], f: (u: number, v: number) => V, one = false) => {
-    if (lo) { on(far.doors, () => skin([us[0], us[us.length - 1]], [vs[0], vs[vs.length - 1]], f, { stuff: 'glassy', one })); return; }
-    for (const s of one ? [1] : [1, -1]) { const base = glass.pos.length / 3, m = vs.length; for (const u of us) for (const v of vs) { const e = 0.01, p = f(u, v), k = unit(cross(sub(f(u + e, v), f(u - e, v)), sub(f(u, v + e), f(u, v - e)))), g = dot(k, sub(p, mid)) < 0 ? -1 : 1; glass.pos.push(p[0], p[1], p[2] * s); glass.nor.push(k[0] * g, k[1] * g, k[2] * g * s); glass.uv.push(u, v); }
+  const pane = (us: number[], vs: number[], f: (u: number, v: number) => V, one = false, glass_ = glass) => {
+    const glass = glass_; if (lo) { on(glass === still ? far.body : far.doors, () => skin([us[0], us[us.length - 1]], [vs[0], vs[vs.length - 1]], f, { stuff: 'glassy', one })); return; }
+    for (const s of one ? [1] : [1, -1]) { const base = glass.pos.length / 3, m = vs.length, side = one ? 0 : ++glass.sides; for (const u of us) for (const v of vs) { const e = 0.01, p = f(u, v), k = unit(cross(sub(f(u + e, v), f(u - e, v)), sub(f(u, v + e), f(u, v - e)))), g = dot(k, sub(p, mid)) < 0 ? -1 : 1; glass.pos.push(p[0], p[1], p[2] * s); glass.nor.push(k[0] * g, k[1] * g, k[2] * g * s); glass.uv.push((u - us[0]) / (us[us.length - 1] - us[0]), v); glass.side.push(side); }
       for (let i = 0; i < us.length - 1; i++) for (let j = 0; j < m - 1; j++) { const a = base + i * m + j, b = a + m; glass.idx.push(a, b, b + 1, a, b + 1, a + 1); } }
   };
 
@@ -218,7 +218,7 @@ export function carOf(spec: Spec, lo = false): Car {
   if (!lo) on(far.body, () => { const was = mid[1]; mid[1] = 5; skin([back + 0.1, cowl], [0, 1], (x, t) => [x, floor, t * (W - 0.08)], { stuff: 'cloth', inward: true }); mid[1] = was; });
   if (!lo) on(far.doors, () => {
     const seats = (x: number, bench: boolean) => { for (const [z, w] of bench ? [[W * 0.42, W * 0.82]] : [[zS, 0.5]]) { box([x + 0.02, cush - 0.1, z], [0.52, 0.2, w], 'cloth', { lean: 0.09, slim: 0.05 }); box([x - 0.29, cush + 0.24, z], [0.15, 0.62, w * 0.98], 'cloth', { lean: 0.24, slim: 0.08 }); if (!bench) box([x - 0.4, cush + 0.62, z], [0.09, 0.17, 0.27], 'cloth', { lean: 0.2, slim: 0.1 }); } };
-    seats(seatX, !!spec.bench); if (spec.rows > 1) seats(seatX - 0.86, true); if (spec.rows > 2) seats(seatX - 1.65, true);
+    seats(seatX, !!spec.bench); /** As far back as its top still fits under the rear window. */ const fits = (x: number) => max(x, lerp(back, rear, clamp((cush + 0.56 - Y0(back)) / (rail - Y0(back)))) + 0.52); if (spec.rows > 1) seats(fits(seatX - 0.86), true); if (spec.rows > 2) seats(fits(seatX - 1.65), true);
   });
   fine('doors', () => { // door cards
     skin(steps(4, d0, d1), [0, 1], (x, v) => { const [px, pz] = plan(qAt(x), 0.7, 0); return [px, lerp(sill + 0.1, top(x) - 0.02, v), pz - 0.07]; }, { stuff: 'dash', inward: true }); for (const x of spec.handles) { const b = base(x); box([x + 0.1, b[1] - 0.2, b[2] - 0.09], [0.34, 0.05, 0.06], 'cloth'); }
@@ -249,10 +249,10 @@ export function carOf(spec: Spec, lo = false): Car {
     });
     if (!lo) on(far.body, () => box([a, wheel - 0.02, W - 0.3], [0.2, 0.2, 0.16], 'under', { rust: 0.9 }));
   }
-  spec.more?.({ on: (p, near_, draw) => { if (!near_ || !lo) on((near_ ? near : far)[p], draw); }, box, strip, skin, quad, turned, qAt, base, top, rail, zt, L, W, H });
+  spec.more?.({ lo, on: (p, near_, draw) => { if (!near_ || !lo) on((near_ ? near : far)[p], draw); }, pane: (us, vs, f, one) => pane(us, vs, f, one, still), box, strip, skin, quad, turned, qAt, base, top, rail, zt, L, W, H });
   const hull = { pos: [] as number[], idx: [] as number[] }, half = [0, 0.5, 0.85, 1, 1.5, 2, 2.2, 2.55, 3].map((q) => band(q, 1)), ring = [...half, ...half.slice(1, -1).reverse().map(([x, y, z]): V => [x, y, -z])], wall = (a: V[], b: V[]) => { const o = hull.pos.length / 3, n = a.length; for (const v of [...a, ...b]) hull.pos.push(...v); for (let i = 0; i < n; i++) { const j = (i + 1) % n; hull.idx.push(o + i, o + n + i, o + j, o + j, o + n + i, o + n + j); } for (let i = 1; i < n - 1; i++) hull.idx.push(o + n, o + n + i + 1, o + n + i); };
   wall(ring.map(([x, , z]): V => [x, sill, z]), ring); { const z = W - 0.06, y = spec.belt - 0.03, r = H - 0.02; wall([[back, y, z], [cowl, y, z], [cowl, y, -z], [back, y, -z]], [[rear, r, zt], [head, r, zt], [head, r, -zt], [rear, r, -zt]]); }
-  return { spec, far, near, glass, hull, seat: [seatX - 0.1, cush, -zS] };
+  return { spec, far, near, glass, still, hull, seat: [seatX - 0.1, cush, -zS] };
 }
 /** What a model may add of its own. */
-export type Tools = { on(p: Piece, near: boolean, draw: () => void): void; box(at: V, size: V, stuff: Stuff, o?: { one?: boolean; rust?: number; lean?: number; slim?: number }): void; strip(q0: number, q1: number, y0: number, y1: number, out: number, stuff: Stuff, o?: { deep?: boolean; n?: number; one?: boolean; rust?: number }): void; skin(us: number[], vs: number[], f: (u: number, v: number) => V, o: { stuff: Stuff; one?: boolean; inward?: boolean; rust?: number }): void; quad(a: V, b: V, c: V, d: V, stuff: Stuff, o?: { one?: boolean }): void; turned(at: V, rows: readonly (readonly [number, number])[], stuff: Stuff, n: number, o?: { one?: boolean; rust?: number; axis?: 'z' | 'x' }): void; qAt(x: number): number; base(x: number): V; top(x: number): number; rail: number; zt: number; L: number; W: number; H: number };
+export type Tools = { /** Drawn as it looks from afar. */ lo: boolean; /** Glass that has nothing to do with the doors. */ pane(us: number[], vs: number[], f: (u: number, v: number) => V, one?: boolean): void; on(p: Piece, near: boolean, draw: () => void): void; box(at: V, size: V, stuff: Stuff, o?: { one?: boolean; rust?: number; lean?: number; slim?: number }): void; strip(q0: number, q1: number, y0: number, y1: number, out: number, stuff: Stuff, o?: { deep?: boolean; n?: number; one?: boolean; rust?: number }): void; skin(us: number[], vs: number[], f: (u: number, v: number) => V, o: { stuff: Stuff; one?: boolean; inward?: boolean; rust?: number; core?: (u: number, v: number) => V }): void; quad(a: V, b: V, c: V, d: V, stuff: Stuff, o?: { one?: boolean }): void; turned(at: V, rows: readonly (readonly [number, number])[], stuff: Stuff, n: number, o?: { one?: boolean; rust?: number; axis?: 'z' | 'x' }): void; qAt(x: number): number; base(x: number): V; top(x: number): number; rail: number; zt: number; L: number; W: number; H: number };
