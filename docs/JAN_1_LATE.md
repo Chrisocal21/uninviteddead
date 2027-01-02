@@ -77,16 +77,16 @@ Each one is a few seconds with a key, like the prep table. Nobody has to act it 
 
 ## 5. Hunting first
 
-Cutting up an animal is job 3 on tonight's list and stays there. Snares, dragging and the travois already have his yes. What is missing is everything before the knife. **All Ideas, in the order you live it:**
+Cutting up an animal is job 3 on tonight's list and stays there. Snares, dragging and the travois already have his yes. What is missing is everything before the knife. In the order you live it, Ideas unless it says **Yes:**
 
 - [ ] **Find it.** Tracks in mud and soft ground, droppings, flattened grass where deer slept, worn paths down to the water. Fresh tracks look sharper than old ones
 - [ ] **Get close.** Deer smell you when the wind blows from you to them, and they hear you run. Crouch, go slowly, come from the other side
-- [ ] **The shot.** Where you hit counts. Heart or lungs, and it drops within a few steps. Anywhere else, and it runs
-- [ ] **Follow it.** Blood on leaves and grass, more or less of it, until you find the animal
+- [ ] **Yes (9:33 PM): the shot.** Where you hit counts. Heart or lungs, and it drops within a few steps. Anywhere else, and it runs
+- [ ] **Yes (9:33 PM): follow it.** A badly hit deer runs off and you have to track it. Blood on leaves and grass, more or less of it, until you find the animal
 - [ ] **Be quick.** The dead already kneel down to a dead animal. So a loud shot means you have to get your meat before they do
 - [ ] **A quiet weapon you make yourself.** A simple bow: a good branch and a rawhide string, arrows out of sticks, stone and grouse feathers. You can pick arrows up again
 
-**Suggested first:** the shot and following it. They change every hunt, and they work with the pistol you start with. Then tracks, then the bow.
+**First:** the shot and following it, after cutting up an animal. They change every hunt, and they work with the pistol you start with. Then tracks, then the bow.
 
 ## 6. What to make with Meshy
 
