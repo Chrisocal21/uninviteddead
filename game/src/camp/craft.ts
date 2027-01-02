@@ -44,8 +44,17 @@ export const SAID: Record<RecipeId, { group: string; about: string }> = {
 export const TABLES = {
   prep: { label: 'Prep table', needs: { plank: 4, nails: 6, scrap: 3, stones: 1 } }, craft_table: { label: 'Crafting table', needs: { plank: 6, nails: 10, scrap: 5, parts: 2 } },
 } as const satisfies Record<string, { label: string; needs: Need }>;
-/** Made at a crafting table, and it stands in front of you as well. It costs what it does as furniture, so taking it apart gives back what went in. */
-export const STANDS = { barrel: { label: 'Fire barrel', needs: { scrap: 3 } } } as const satisfies Record<string, { label: string; needs: Need }>;
+/** Made, and it stands in front of you as well: with a hammer at a crafting table, or tied together by hand. It costs what it does as furniture, so taking it apart gives back what went in. */
+export type Stand = { label: string; needs: Need; group: string; about: string; /** It takes no table and no hammer. */ hand?: true };
+export const STANDS = {
+  stick_basket: { label: 'Stick basket', needs: { branch: 8, rope: 2 }, group: 'For your place', about: 'Holds 6 kinds of things. Write on it what is in there. It stands on the ground, on a table or on a rack.', hand: true },
+  stick_crate: { label: 'Stick crate', needs: { branch: 12, rope: 3 }, group: 'For your place', about: 'Holds 12 kinds of things, with a label you write yourself.', hand: true },
+  storage_rack: { label: 'Storage rack', needs: { log: 4, rope: 4 }, group: 'For your place', about: 'Three boxes or six baskets stand on it. Pick a box up and look at the rack to put it there.', hand: true },
+  wood_box: { label: 'Wood box', needs: { plank: 8, nails: 8 }, group: 'For your place', about: 'Holds 18 kinds of things under a lid, with a label you write yourself.' },
+  barrel: { label: 'Fire barrel', needs: { scrap: 3 }, group: 'For your place', about: 'An old drum with a fire in it. Cook on it, and see at night. It burns branches.' },
+} as const satisfies Record<string, Stand>;
+export type StandId = keyof typeof STANDS;
+export const STAND_IDS = Object.keys(STANDS) as StandId[];
 export type TableId = keyof typeof TABLES;
 export const TABLE_IDS = Object.keys(TABLES) as TableId[];
 /** One of these, or one from another list (`gun/parts.ts`). */

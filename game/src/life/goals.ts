@@ -12,7 +12,7 @@ export const GOALS = {
   boards: { in: 1, title: 'Shut up a house', more: 'Nail 4 boards over its doors and windows' },
   house: { in: 1, title: 'Make a house yours', more: 'Shut its doors and sleep there' },
   table: { in: 1, title: 'Make a crafting table', more: '6 planks, 10 nails, 5 scrap metal, 2 spare parts. Then K' },
-  box: { in: 1, title: 'Make a storage box', more: '4 planks, 8 nails, at your crafting table' },
+  box: { in: 1, title: 'Make a wood box', more: '8 planks, 8 nails, at your crafting table. A stick basket will do as well' },
   berries: { in: 2, title: 'Pick wild berries', more: 'Bushes with berries on them, in the woods' },
   tree: { in: 2, title: 'Cut down a tree', more: 'Swing an axe at it. You can make one out of stone' },
   planks: { in: 2, title: 'Cut a log into planks', more: 'On the Crafting tab, with a hatchet' },

@@ -1,8 +1,7 @@
 /** What the crafting table makes, and that nobody gets rich by making things back and forth. */
 import { describe, expect, it } from 'vitest';
 import { furn } from '../src/build/furnish';
-import { BOX_NEEDS } from '../src/camp/boxes';
-import { RECIPES, RECIPE_IDS, SAID, STANDS, TABLES, TABLE_IDS, canCraft, craft, lacks, type Recipe, type RecipeId } from '../src/camp/craft';
+import { RECIPES, RECIPE_IDS, SAID, STANDS, STAND_IDS, TABLES, TABLE_IDS, canCraft, craft, lacks, type Recipe, type RecipeId, type Stand } from '../src/camp/craft';
 import { PREPS, PREP_IDS } from '../src/camp/prep';
 import { MADE } from '../src/gun/parts';
 import { ITEMS, Pack, item, type ItemId } from '../src/loot/loot';
@@ -14,7 +13,7 @@ const cost = (needs: Partial<Record<ItemId, number>>) => (Object.entries(needs) 
 
 describe('the crafting table', () => {
   it('is worth building: it makes at least ten things, and your hands keep what you need to stay alive', () => {
-    expect(atTable.length + Object.keys(STANDS).length + 1).toBeGreaterThanOrEqual(10); // the storage box is made there as well
+    expect(atTable.length + STAND_IDS.filter((id) => !(STANDS[id] as Stand).hand).length).toBeGreaterThanOrEqual(10);
     for (const id of ['planks', 'rope', 'rags', 'rough'] as const) expect(RECIPES[id]).not.toHaveProperty('table');
   });
   it('leaves guns, ammo, truck parts and first aid kits to the special benches', () => { for (const r of all) expect(['gun', 'handgun', 'ammo', 'part', 'mod'], r.id).not.toContain(item(r.gives.id).kind); expect(all.map((r) => r.gives.id)).not.toContain('kit'); });
@@ -32,7 +31,7 @@ describe('the crafting table', () => {
     const back = new Set<ItemId>([...all.map((r) => r.gives.id), ...PREP_IDS.map((q) => PREPS[q].gives.id)]); for (const [id, r] of Object.entries(MADE)) { expect(back.has(id as ItemId), id).toBe(false); expect(cost(r!.needs) + (r!.any ? 1 : 0), id).toBeGreaterThan(0); }
     for (const r of all) if (!(r.gives.id in WORTH)) for (const q of all) { expect(Object.keys(q.needs), `${q.id} out of ${r.gives.id}`).not.toContain(r.gives.id); }
   });
-  it('gives back just what went in when you take it apart', () => { for (const id of Object.keys(STANDS) as (keyof typeof STANDS)[]) expect(furn(id).cost).toEqual(STANDS[id].needs); for (const id of TABLE_IDS) expect(furn(id).cost).toEqual(TABLES[id].needs); expect(cost(BOX_NEEDS)).toBeGreaterThan(0); });
+  it('gives back just what went in when you take it apart', () => { for (const id of Object.keys(STANDS) as (keyof typeof STANDS)[]) expect(furn(id).cost).toEqual(STANDS[id].needs); for (const id of TABLE_IDS) expect(furn(id).cost).toEqual(TABLES[id].needs); });
   it('never costs more than a good search brings home', () => { for (const r of atTable) { for (const [i, n] of Object.entries(r.needs) as [ItemId, number][]) expect(n, `${r.id}: ${i}`).toBeLessThanOrEqual(6); } });
   it('has a place and a few plain words for each', () => { for (const id of RECIPE_IDS as RecipeId[]) { const { group, about } = SAID[id]; expect(group.length, id).toBeGreaterThan(3); expect(about.length, id).toBeGreaterThan(20); expect(about.length, id).toBeLessThan(130); expect(about.endsWith('.'), id).toBe(true); } expect(new Set(all.map((r) => r.label)).size).toBe(all.length); });
 });

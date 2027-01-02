@@ -4,8 +4,7 @@ import { cabin, townHouse } from '../src/build/house';
 import { CAR, stripOf, stripStreet, together } from '../src/build/strip';
 import { COSTS } from '../src/build/pieces';
 import { total } from '../src/build/plans';
-import { BOX_NEEDS } from '../src/camp/boxes';
-import { RECIPES } from '../src/camp/craft';
+import { RECIPES, STANDS } from '../src/camp/craft';
 import { LEVELS } from '../src/life/level';
 import { FED, WATERED } from '../src/life/needs';
 import { EVERY, sizeOf } from '../src/life/raid';
@@ -68,7 +67,7 @@ function dead(finds: number, short = 0, n = 40000): Sum {
 }
 
 // What it takes.
-const goals = { boards: { plank: 4 * COST.board.plank, nails: 4 * COST.board.nails }, box: { plank: BOX_NEEDS.plank, nails: BOX_NEEDS.nails }, rod: { plank: 0, nails: RECIPES.rod.needs.nails ?? 0 }, build: { plank: COSTS.wall.plank, nails: COSTS.wall.nails } };
+const goals = { boards: { plank: 4 * COST.board.plank, nails: 4 * COST.board.nails }, box: { plank: STANDS.wood_box.needs.plank, nails: STANDS.wood_box.needs.nails }, rod: { plank: 0, nails: RECIPES.rod.needs.nails ?? 0 }, build: { plank: COSTS.wall.plank, nails: COSTS.wall.nails } };
 const goalsAll = Object.values(goals).reduce((s, c) => ({ plank: s.plank + c.plank, nails: s.nails + c.nails }), { plank: 0, nails: 0 });
 const small = cabin({ x: 0, z: 0 }, 0, 0), house = total(small);
 const kinds = small.reduce<Record<string, number>>((m, p) => ({ ...m, [p.kind]: (m[p.kind] ?? 0) + 1 }), {});

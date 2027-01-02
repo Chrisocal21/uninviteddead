@@ -22,10 +22,12 @@ export type Furn = {
   cosy?: Comfort;
   /** It gives light: where from (m: across, up and forward), how far it reaches, how bright it is, how big what shines is (m), and whether it needs your generator. */ lamp?: { at: readonly [number, number, number]; far: number; bright: number; size: number; tint: 'flame' | 'bulb'; wired?: true };
   /** Flat places small things can stand on, from the lowest (m). */ tops?: readonly number[];
+  /** A rack for boxes: on each of its flat places stands one wide thing, or two that are no wider than half of it. They are pulled in there. */ bays?: true;
+  /** You can read from outside what is written on it: how high on its front the paper is (m). */ tag?: number;
   /** You walk over it. */ flat?: boolean;
   /** It is wood, for whatever hits it. */ wood?: boolean;
 };
-type More = Partial<Pick<Furn, 'of' | 'scale' | 'turn' | 'holds' | 'does' | 'cosy' | 'lamp' | 'tops' | 'flat' | 'wood' | 'made'>> & { /** Across, high and deep, when it is made in code. */ size?: [number, number, number] };
+type More = Partial<Pick<Furn, 'of' | 'scale' | 'turn' | 'holds' | 'does' | 'cosy' | 'lamp' | 'tops' | 'flat' | 'wood' | 'made' | 'bays' | 'tag'>> & { /** Across, high and deep, when it is made in code. */ size?: [number, number, number] };
 const box = (fit: Fit, more: More) => {
   if (more.of) { const s = Object.fromEntries(Object.entries(spanOf(more.of)).map(([k, v]) => [k, v * (more.scale ?? 1)])) as ReturnType<typeof spanOf>; return fit === 'wall' ? { ...s, z0: 0, z1: s.z1 - s.z0 } : s; }
   const [w, h, d] = more.size!; return { x0: -w / 2, x1: w / 2, y0: fit === 'wall' ? -h / 2 : fit === 'ceiling' ? -h : 0, y1: fit === 'wall' ? h / 2 : fit === 'ceiling' ? 0 : h, z0: fit === 'wall' ? 0 : -d / 2, z1: fit === 'wall' ? d : d / 2 };
@@ -133,6 +135,10 @@ export const FURNISH = {
   sacks: f('Feed sacks', 'Outside', 'floor', { cloth: 2, stones: 1 }, 'A soft step up.', { of: 'sacks', tops: [0.16] }),
   prep: f('Prep table', 'Tables', 'floor', w(4, 6, { scrap: 3, stones: 1 }), 'A board, a hand grinder, a mortar and a bowl: everything food goes through before the fire.', { size: [1.74, 0.9, 1.06], does: 'prep', wood: true, made: true }),
   craft_table: f('Crafting table', 'Tables', 'floor', w(6, 10, { scrap: 5, parts: 2 }), 'A heavy top, a vice, and drawers down one side.', { size: [1.86, 0.9, 0.82], does: 'craft', wood: true, made: true }),
+  stick_basket: f('Stick basket', 'Storage', 'small', { branch: 8, rope: 2 }, 'Six places. Two of them go side by side on a rack.', { size: [0.42, 0.3, 0.36], holds: 6, tag: 0.16, wood: true, made: true }),
+  stick_crate: f('Stick crate', 'Storage', 'small', { branch: 12, rope: 3 }, 'Twelve places, and the wind goes through.', { size: [0.8, 0.38, 0.48], holds: 12, tag: 0.2, wood: true, made: true }),
+  wood_box: f('Wood box', 'Storage', 'small', w(8, 8), 'Eighteen places under a lid.', { size: [0.8, 0.36, 0.49], holds: 18, tag: 0.17, wood: true, made: true }),
+  storage_rack: f('Storage rack', 'Storage', 'floor', { log: 4, rope: 4 }, 'Three boxes, or six baskets, and it fits under any ceiling.', { size: [1.04, 1.5, 0.56], tops: [0.14, 0.66, 1.18], bays: true, wood: true, made: true }),
 } as const satisfies Record<string, Furn>;
 export type FurnId = keyof typeof FURNISH;
 export const FURN_IDS = Object.keys(FURNISH) as FurnId[];
@@ -164,7 +170,7 @@ export const spotAt = (p: { x: number; z: number; yaw: number }, u: number, v: n
 const inside = (p: { x: number; z: number; yaw: number }, x: number, z: number) => { const dx = x - p.x, dz = z - p.z, c = Math.cos(p.yaw), s = Math.sin(p.yaw); return { u: dx * c - dz * s, v: dx * s + dz * c }; };
 export const round = (p: { id: FurnId; x: number; z: number; yaw: number }, spare = 0): Pt[] => { const { x0, x1, z0, z1 } = furn(p.id); return [[x0 - spare, z0 - spare], [x1 + spare, z0 - spare], [x1 + spare, z1 + spare], [x0 - spare, z1 + spare]].map(([u, v]) => spotAt(p, u, v)); };
 /** Something to bump into, or null: you walk over a rug and under a lamp. */
-export const solidOf = (p: Placed) => { const q = furn(p.id); return q.flat || q.fit === 'ceiling' || (q.fit === 'wall' && q.z1 < 0.2) || q.x1 - q.x0 < 0.12 ? null : { points: round(p), y0: p.y + q.y0, y1: p.y + Math.min(q.y1, 2.2), wood: !!q.wood }; };
+export const solidOf = (p: Placed) => { const q = furn(p.id); return q.flat || q.fit === 'ceiling' || (q.fit === 'wall' && q.z1 < 0.2) || q.x1 - q.x0 < 0.12 ? null : { points: round(p), y0: p.y + q.y0, y1: p.y + Math.min(q.y1, 2.2), wood: !!q.wood, ...(q.bays ? { /** You look right through it at what stands in there. */ wire: true } : {}) }; };
 
 /** How far apart its middle and a wall are when it stands against it, if the wall faces `n`. */
 const deep = (q: Furn, yaw: number, n: { x: number; z: number }) => { const c = Math.cos(yaw), s = Math.sin(yaw), a = n.x * c - n.z * s, b = n.x * s + n.z * c; return Math.max(-(a > 0 ? q.x0 : q.x1) * a, 0) + Math.max(-(b > 0 ? q.z0 : q.z1) * b, 0); };
@@ -200,6 +206,8 @@ function onShelf(eye: Vec, d: Vec, far: number, all: Placed[]): { t: number; y: 
   }
   return best;
 }
+/** In a rack things stand in the middle of their place, their front to its front. */
+function pulledIn(q: Furn, host: Placed, s: Spot) { const h = furn(host.id), W = h.x1 - h.x0, { u } = inside(host, s.x, s.z), to = spotAt(host, q.x1 - q.x0 > W / 2 ? 0 : (u < 0 ? -W : W) / 4, 0); s.x = to.x; s.z = to.z; s.yaw = host.yaw; if (Math.min(...h.tops!.flatMap((y) => (host.y + y > s.y + 0.02 ? [host.y + y] : [])), s.y + 9) - s.y < q.y1 + 0.04) s.no = 'It is too high for that'; if (q.x1 - q.x0 > W) s.no = 'It is too wide for that'; }
 /** Pushes something out of whatever it stands in, or says that it does not fit. */
 function fits(id: FurnId, s: Spot, w: Around): boolean {
   const q = furn(id), feet = s.y + (q.fit === 'small' ? 0.06 : 0.14), W = q.x1 - q.x0, D = q.z1 - q.z0; if (q.flat) return true;
@@ -240,8 +248,8 @@ export function spotFor(id: FurnId, eye: Vec, d: Vec, turn: number, loose: boole
     const far = hit ? hit.distance : REACH; let t = far, y = hit?.what === 'ground' ? w.top(hit.at.x, hit.at.z, hit.at.y + 0.1) : NaN; const shelf = onShelf(eye, d, far + 0.25, all);
     for (let s = 0.3; s < far + 0.02; s += 0.04) { const h = eye.y + d.y * s, top = w.top(eye.x + d.x * s, eye.z + d.z * s, h + 0.09); if (top >= h && top - h < 0.12) { t = s; y = top; break; } }
     const on = shelf && (shelf.t <= t || !Number.isFinite(y)) ? shelf : null; if (on) { t = on.t; y = on.y; } if (!Number.isFinite(y)) return null;
-    const host = on?.p ?? (loose ? null : all.find((p) => furn(p.id).tops?.some((h) => Math.abs(p.y + h - y) < 0.01) && farFrom(p, { x: eye.x + d.x * t, z: eye.z + d.z * t }) < 0.01)), s = said({ x: eye.x + d.x * t, y, z: eye.z + d.z * t, yaw: host && !loose ? square(yawOf(back), host.yaw) + turn * TURN : facing }); const r = Math.max(q.x1, q.z1);
-    if (all.some((p) => { const o = furn(p.id); return o.fit === 'small' && Math.abs(p.y - y) < 0.2 && Math.hypot(p.x - s.x, p.z - s.z) < (r + Math.max(o.x1, o.z1)) * 0.72; })) s.no = 'Something stands there already'; else if (!shelf && !fits(id, s, w)) s.no = 'No room for it here'; else if (w.wet(s.x, s.z) && y < w.floor(s.x, s.z, y) + 0.02) s.no = 'It would get wet there';
+    const host = on?.p ?? (loose ? null : all.find((p) => furn(p.id).tops?.some((h) => Math.abs(p.y + h - y) < 0.01) && farFrom(p, { x: eye.x + d.x * t, z: eye.z + d.z * t }) < 0.01)), s = said({ x: eye.x + d.x * t, y, z: eye.z + d.z * t, yaw: host && !loose ? square(yawOf(back), host.yaw) + turn * TURN : facing }), rack = on && furn(on.p.id).bays ? on.p : null; if (rack) pulledIn(q, rack, s); const r = Math.max(q.x1, q.z1);
+    if (all.some((p) => { const o = furn(p.id); return o.fit === 'small' && Math.abs(p.y - y) < 0.2 && Math.hypot(p.x - s.x, p.z - s.z) < (r + Math.max(o.x1, o.z1)) * 0.72; })) s.no = 'Something stands there already'; else if (!shelf && !s.no && !fits(id, s, w)) s.no = 'No room for it here'; else if (w.wet(s.x, s.z) && y < w.floor(s.x, s.z, y) + 0.02) s.no = 'It would get wet there';
     return s;
   }
   // on the floor: in a row with what you look at, or with its back to the wall you look at or to one close behind it
@@ -264,13 +272,13 @@ export function spotFor(id: FurnId, eye: Vec, d: Vec, turn: number, loose: boole
   return s;
 }
 
-/** The one you look at, from near enough. */
+/** The one you look at, from near enough. What stands in a rack comes before the rack. */
 export function pointedAt(all: Placed[], eye: Vec, d: Vec, far = 4.5): { p: Placed; t: number } | null {
-  let best: { p: Placed; t: number } | null = null;
+  let best: { p: Placed; t: number } | null = null, at = Infinity;
   for (const p of all) {
     if (Math.hypot(p.x - eye.x, p.z - eye.z) > far + 1.5) continue; const q = furn(p.id), o = inside(p, eye.x, eye.z), e = inside(p, eye.x + d.x, eye.z + d.z), from = [o.u, eye.y - p.y, o.v], way = [e.u - o.u, d.y, e.v - o.v], lo = [q.x0, q.y0, q.z0], hi = [q.x1, q.y1, q.z1]; let a = 0, b = far;
     for (let i = 0; i < 3; i++) { const spare = Math.max(0.015, (0.06 - (hi[i] - lo[i])) / 2), l = lo[i] - spare, h = hi[i] + spare; if (Math.abs(way[i]) < 1e-9) { if (from[i] < l || from[i] > h) { a = 1; b = 0; } continue; } const t0 = (l - from[i]) / way[i], t1 = (h - from[i]) / way[i]; a = Math.max(a, Math.min(t0, t1)); b = Math.min(b, Math.max(t0, t1)); }
-    if (a <= b && a < (best?.t ?? Infinity)) best = { p, t: a };
+    const key = q.bays ? b : a; if (a <= b && key < at) { best = { p, t: a }; at = key; }
   }
   return best;
 }

@@ -32,7 +32,7 @@ export function partsOf(m: Mine): Stack[] {
   return listed(m.is === 'box' ? BOX_NEEDS : m.is === 'roll' ? ROLL_NEEDS : m.is === 'cans' ? CANS_NEED : { branch: UNBURNT });
 }
 /** How long each piece of it takes (s). */
-const TAKES: Partial<Record<ItemId, number>> = { plank: 0.4, scrap: 0.4, parts: 0.3, cloth: 0.2, stones: 0.2, branch: 0.1 }, LEAST = 1.2, AT_MOST = 5;
+const TAKES: Partial<Record<ItemId, number>> = { plank: 0.4, scrap: 0.4, parts: 0.3, cloth: 0.2, stones: 0.2, branch: 0.1, rope: 0.1, log: 0.4 }, LEAST = 1.2, AT_MOST = 5;
 /** Taking it apart, as everything in town comes apart: a hammer for whatever was nailed or hammered together, and your hands for the rest. */
 export function apart(m: Mine): Strip {
   const gives = partsOf(m), has = (...ids: ItemId[]) => gives.some((g) => ids.includes(g.id)), name = nameOf(m), by_hammer = has('plank', 'nails', 'scrap', 'parts');

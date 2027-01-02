@@ -38,23 +38,23 @@
 | | What | Made of | What it does |
 |---|---|---|---|
 | [ ] | Rope | 3 fiber | |
-| [ ] | Basket | 8 sticks, 2 rope | 6 slots (not 8) |
+| [x] | Basket | 8 sticks, 2 rope | 6 slots (not 8) |
 | [ ] | Rough crafting table | 20 sticks, 4 rope | 6 slots of its own. The table we have now becomes the better one for later |
 | [ ] | Bedroll | 6 fiber, 4 rope | You wake up there, but it gives only half the rest. When you place yours, the companion places their own |
 | [ ] | Tripod | 3 sticks, 1 rope | |
-| [ ] | Stick crate | 12 sticks, 3 rope | 12 slots |
+| [x] | Stick crate | 12 sticks, 3 rope | 12 slots |
 | [ ] | Drying rack | 4 sticks, 2 rope | Near the fire |
 | [ ] | Stone axe, stone pickaxe | 1 stick, 1 stone, 2 rope each | Slow, and they wear out |
 | [ ] | Torch | 1 stick, 1 rag | Lit at the fire. Burns a few minutes, and the dead can see it |
 | [ ] | 2 rags | 1 piece of clothing | |
 | [ ] | Rough bandage | 2 rags | Boiled and dried rags make a clean one that heals more |
-| [ ] | Storage rack | 4 logs, 4 rope | Holds 3 full boxes or 6 half boxes, and fits under a normal ceiling |
+| [x] | Storage rack | 4 logs, 4 rope | Holds 3 full boxes or 6 half boxes, and fits under a normal ceiling |
 
 ## At the benches
 
 - [ ] **Woodworking bench,** made at the rough table: 6 logs, 4 rope
 - [ ] There: 1 log and a saw make 4 planks. The saw is found in the hardware store, garages and sheds
-- [ ] **Wood box:** 8 planks and nails, 18 slots. Nails are found
+- [x] **Wood box:** 8 planks and nails, 18 slots. Nails are found
 
 ## Found only
 

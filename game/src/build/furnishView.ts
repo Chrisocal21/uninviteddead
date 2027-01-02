@@ -13,6 +13,7 @@ type V = [number, number, number];
 /** Draws one from its left end (x 0), its back (z 0) and its foot (y 0). `turn` works in a frame of its own at a spot of it. */
 type Maker = (k: Kit, W: number, H: number, D: number, turn: (x: number, y: number, z: number, yaw: number) => Kit, shapes: Shapes) => void;
 const TOP = look('plywood', 0.47, 0.35, 0.25), BODY = look('plywood', 0.38, 0.275, 0.195), LEGS = look('plywood', 0.3, 0.215, 0.15), PINE = look('plywood', 0.7, 0.57, 0.43), PAINT = look('boards', 0.5, 0.56, 0.48), INSIDE = look('wood', 0.7, 0.55, 0.4), SHEET = look('cloth', 0.86, 0.84, 0.78), IRON = metal(0.2, 0.2, 0.2, 0.5), KNOB = metal(0.42, 0.33, 0.18, 0.4), CREAM = look('boards', 0.92, 0.88, 0.78);
+const STICK = look('wood', 0.78, 0.6, 0.44), LOG = look('wood', 1.0, 0.76, 0.56), SPLIT = look('plywood', 0.66, 0.5, 0.35), CORD = look('cloth', 0.5, 0.42, 0.27);
 const still = () => 0.5;
 /** Something soft: a box whose upper edges are rounded off. */
 function soft(k: Kit, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, l: Look, r = 0.05) {
@@ -98,6 +99,30 @@ const MADE: Partial<Record<FurnId, Maker>> = {
     const bowl = look('wood', 0.7, 0.5, 0.32); thrown(k, b.x, b.z, [[0.062, H], [0.063, H + 0.007], [0.075, H + 0.012], [0.104, H + 0.034], [0.124, H + 0.062], [0.13, H + b.up], [0.1275, H + b.up + 0.003], [0.122, H + b.up], [0.112, H + b.up - 0.028], [0.085, H + b.up - 0.054], [0.045, H + b.up - 0.066], [0, H + b.up - 0.068]], [bowl, bowl, bowl, bowl, bowl, shaded(bowl, 1.2), shaded(bowl, 1.2), shaded(bowl, 0.85), shaded(bowl, 0.72), shaded(bowl, 0.62), shaded(bowl, 0.6)], 24);
   },
   craft_table(k, W, H, D, turn, shapes) { k.thing(shapes('vice'), 0.2, H, D - 0.2, 0, 1); k.thing(shapes('toolbox'), W - 0.34, H, 0.2, 0.12, 0.9); solid(k, 0.62, 0.98, H, H + 0.012, 0.34, 0.58, shaded(PINE, 0.8)); k.beam([0.66, H + 0.024, 0.66], [0.98, H + 0.024, 0.62], 0.02, 0.018, look('wood', 0.5, 0.36, 0.24), [0, 1, 0], true); solid(k, 0.95, 1.03, H + 0.004, H + 0.036, 0.598, 0.644, IRON); void turn; },
+  /** Bent sticks round stakes, tied at the rim. */
+  stick_basket(k, W, H, D) {
+    const n = 14, rx = W / 2 - 0.012, rz = D / 2 - 0.012, rows = 7, at = (i: number, y: number, out: number): V => { const a = (i / n) * 2 * Math.PI, g = 0.84 + 0.16 * (y / H) + out; return [W / 2 + Math.sin(a) * rx * g, y, D / 2 + Math.cos(a) * rz * g]; };
+    for (let i = 0; i < n; i++) k.beam(at(i, 0.005, 0), at(i, H - 0.01 - ((i * 5) % 3) * 0.006, 0), 0.014, 0.014, shaded(STICK, 0.75 + ((i * 7) % 5) * 0.06), [Math.sin((i / n) * 2 * Math.PI), 0, Math.cos((i / n) * 2 * Math.PI)]);
+    for (let j = 0; j < rows; j++) { const y = 0.022 + (j * (H - 0.06)) / (rows - 1), l = shaded(STICK, [0.95, 1.15, 0.85, 1.05][j % 4]); for (let i = 0; i < n; i++) { const a = (i + j) % 2 ? 0.05 : -0.05; k.beam(at(i, y, a), at(i + 1, y + 0.003, -a), 0.012, 0.03, l); } }
+    for (let i = 0; i < n; i++) k.beam(at(i, H - 0.018, 0.03), at(i + 1, H - 0.018, 0.03), 0.02, 0.016, CORD); k.face(Array.from({ length: n }, (_, i) => at(i, 0.012, -0.03)), shaded(STICK, 0.5), undefined, [0, 1, 0]);
+  },
+  /** Sticks laid crosswise, one pair on the other, and tied at the corners. */
+  stick_crate(k, W, H, D) {
+    const t = 0.036, rows = 10, h = (H - 0.01) / rows, e = 0.035; for (let j = 0; j < rows; j++) { const y = j * h + h / 2, l = shaded(STICK, [1, 0.84, 1.12, 0.92, 1.04][j % 5]), s = ((j * 31) % 5) * 0.003; if (j % 2) for (const x of [e, W - e]) k.beam([x, y, 0.002 + s], [x + s, y, D - 0.002], t, t, l, [0, 1, 0], true); else for (const z of [e, D - e]) k.beam([0.002 + s, y, z], [W - 0.002, y, z - s], t, t, l, [0, 1, 0], true); }
+    for (let i = 0; i < 9; i++) k.beam([0.06 + (i * (W - 0.12)) / 8, 0.05, 0.02], [0.06 + (i * (W - 0.12)) / 8, 0.05, D - 0.02], 0.05, 0.02, shaded(STICK, 0.7 + ((i * 3) % 4) * 0.08));
+    for (const x of [e, W - e]) for (const z of [e, D - e]) for (const y of [0.06, H * 0.52, H - 0.05]) solid(k, x - 0.025, x + 0.025, y - 0.014, y + 0.014, z - 0.025, z + 0.025, CORD);
+  },
+  /** Its body is the chest the camps have (`camp/boxesView.ts`). */
+  wood_box() {},
+  /** Four posts out of split logs, rails tied to them, and split wood to stand things on. */
+  storage_rack(k, W, H, D, _turn, _shapes) {
+    const tops = furn('storage_rack').tops!, p = 0.034; for (const x of [p, W - p]) for (const z of [p, D - p]) k.beam([x, 0, z], [x + 0.004, H, z], 0.062, 0.062, shaded(LOG, x < 0.5 === z < 0.3 ? 1 : 0.86), [0, 0, 1], true);
+    for (const y of tops) {
+      for (const z of [p, D - p]) k.beam([0.01, y - 0.062, z], [W - 0.01, y - 0.058, z], 0.04, 0.044, shaded(LOG, 0.9), [0, 1, 0], true); for (let i = 0; i < 6; i++) { const z = 0.05 + (i * (D - 0.1)) / 5; solid(k, 0.006, W - 0.006, y - 0.036, y - ((i * 7) % 3) * 0.002, z - 0.04, z + 0.04, shaded(SPLIT, [1, 0.88, 1.08, 0.94, 1.03, 0.9][i])); }
+      for (const x of [p, W - p]) for (const z of [p, D - p]) solid(k, x - 0.038, x + 0.038, y - 0.09, y - 0.045, z - 0.038, z + 0.038, CORD);
+    }
+    k.beam([p, 0.2, 0.012], [W - p, H - 0.14, 0.012], 0.03, 0.03, shaded(LOG, 0.8));
+  },
   sawhorse(k, W, H, D) { solid(k, 0, W, H - 0.09, H, D / 2 - 0.05, D / 2 + 0.05, PINE); for (const x of [0.14, W - 0.14]) { for (const [a, b] of [[0.03, D / 2 - 0.03], [D - 0.03, D / 2 + 0.03]]) k.beam([x, 0, a], [x, H - 0.02, b], 0.08, 0.04, shaded(PINE, 0.9)); k.beam([x, 0.26, 0.12], [x, 0.26, D - 0.12], 0.025, 0.09, shaded(PINE, 0.8)); } },
   firewood(k, W, H, D, turn) {
     for (const x of [0, W - 0.07]) for (const z of [0.03, D - 0.1]) solid(k, x, x + 0.07, 0, H, z, z + 0.07, PINE); for (const z of [0.03, D - 0.1]) { solid(k, 0, W, 0.08, 0.15, z, z + 0.07, shaded(PINE, 0.85)); solid(k, 0, W, H - 0.07, H, z, z + 0.07, shaded(PINE, 0.9)); }
