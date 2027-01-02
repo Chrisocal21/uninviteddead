@@ -6,7 +6,7 @@
 
 **Chris** means he said it. **Yes** means Claude suggested it and he said yes. **Idea** means Claude suggested it and he has not said yes.
 
-What is hidden where stands in his private notes. This repo is public. The story is in [STORY_SO_FAR.md](STORY_SO_FAR.md) and [STORY_SIDE_STORIES.md](STORY_SIDE_STORIES.md) until the laptop has moved it to the private folder.
+What is hidden where stands in his private notes. This repo is public.
 
 ---
 
