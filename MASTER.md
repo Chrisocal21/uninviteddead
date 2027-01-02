@@ -29,7 +29,8 @@ When a file says "Part 6", this table tells you where that is.
 | 3 | [RULES.md](docs/RULES.md) | The rules every AI tool follows |
 | 4 | [ROADMAP.md](docs/ROADMAP.md) | The phases at a glance |
 | 4 | [PHASE_TRACKER.md](docs/PHASE_TRACKER.md) | **Start here.** Then every task, tick boxes, handoff notes |
-| 4 | [TWO_LANES.md](docs/TWO_LANES.md) | **Newest.** Everything Chris wants after two hours in the live game on Jan 1, 2027. It replaces earlier notes that are not done |
+| 4 | [JAN_1_EVENING.md](docs/JAN_1_EVENING.md) | **Newest.** What Chris decided on the evening of Jan 1, 2027: no horde nights, the lure tower, the pickup, corn fuel, events |
+| 4 | [TWO_LANES.md](docs/TWO_LANES.md) | Everything Chris wants after two hours in the live game on Jan 1, 2027. It replaces earlier notes that are not done |
 | 4 | [TONIGHT.md](docs/TONIGHT.md) | What Chris decided on the night of Dec 30, and who does what |
 | 4 | [roadmap.json](game/src/roadmap/roadmap.json) | The list behind the page at `/roadmap`. Change it in the same push as the work |
 | 4 | [DAY_LOG.md](docs/DAY_LOG.md) | What Claude is doing right now, updated all day during a long run |
@@ -80,6 +81,7 @@ When a file says "Part 6", this table tells you where that is.
 | | [LAND.md](docs/LAND.md) | Research on the real land: every place, distances, building counts, landmarks, how far the game can grow |
 | | [COMPANION_AND_FOOD.md](docs/COMPANION_AND_FOOD.md) | The companion's menu, pack and jobs (built, with little left to do), and meat by the part and recipes (still a plan) |
 | | [GRAPHICS.md](docs/GRAPHICS.md) | The game tuning itself to each computer, light at night, and which effects to add |
+| | [VEHICLES.md](docs/VEHICLES.md) | Every vehicle in the game, the ones we own and don't use, and free ones |
 | | [TRUCK_PARTS.md](docs/TRUCK_PARTS.md) | Bolt-on parts for the vehicles, and the prompts for making them |
 | 8 | [DECISIONS.md](docs/DECISIONS.md) | What is decided and what is not |
 | 9 | [CREDITS.md](CREDITS.md) | Credits |
