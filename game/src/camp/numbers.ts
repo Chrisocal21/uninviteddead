@@ -53,5 +53,7 @@ export const ON_ROCK = { each: 2, least: 6, most: 50, small: 0.2, big: 1.35 } as
 export const LASTS = { stoneaxe: 70, pickaxe: 80 } as const;
 /** The rain barrel: how many bottles it holds, how many hours of hard rain fill it at the edge of a roof, and how much of that reaches it under the open sky. */
 export const RAIN = { holds: 20, /** Until somebody seals it with pitch. */ leaky: 12, hours: 5, open: 0.25 } as const;
+/** A planter box of your own, and what is left of it when you take it apart. A guess. */
+export const PLANTER = { needs: { plank: 6, nails: 8 }, back: { plank: 4 } } as const;
 /** The drying rack: how many things hang on it, and how many times faster they dry beside a fire. */
 export const DRYING = { hooks: 8, fire: 2, /** How close that fire has to be (m). */ near: 3.5 } as const;

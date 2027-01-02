@@ -8,7 +8,7 @@ import { RECIPE_IDS, dishesOf, type Dish } from '../camp/recipes';
 import { FURNISH, furn, thingOf, type FurnId, type Placed } from '../build/furnish';
 import { keyOf, pack, unpack, type Piece, type Worn } from '../build/pieces';
 import { gameOf } from '../car/bed';
-import { CROPS, CROP_IDS, type Bed, type CropId } from '../farm/garden';
+import { CROPS, CROP_IDS, type Bed, type CropId, type Soil } from '../farm/garden';
 import type { Bag } from '../life/level';
 import { generatorOf, type Generator } from '../life/power';
 import { things, thingsOf } from '../net/msg';
@@ -25,10 +25,9 @@ const mm = (v: number) => Math.round(v * 1000) / 1000, c2 = (v: number) => Math.
 /** What each of them is called. */
 const TABS_ = ['upkeep', 'tools', 'small'] as const;
 export const nameOf = { tab: (p: Placed, t: (typeof TABS_)[number]) => `tab:${p.id}:${near(p.x)},${near(p.y)},${near(p.z)}:${t}`, thing: (p: Placed) => `thing:${p.id}:${near(p.x)},${near(p.y)},${near(p.z)}`, box: (b: { x: number; z: number }) => `box:${on(b)}`, roll: (r: { x: number; z: number }) => `roll:${on(r)}`, fire: (f: { x: number; z: number }) => `fire:${on(f)}`, game: (l: { x: number; z: number }) => `game:${on(l)}`, bag: (b: { x: number; z: number }) => `bag:${on(b)}`, bait: (b: { x: number; z: number }) => `bait:${on(b)}`, dish: (d: { x: number; z: number; slot?: number }) => `dish:${on(d)},${d.slot ?? 0}` };
-type Grows = Pick<Bed, 'crop' | 'wet' | 'grown' | 'fed'>;
-const bedRow = (b: Grows) => [b.crop ? CROP_IDS.indexOf(b.crop) : -1, Math.ceil(b.wet * 4) / 4, Math.floor(b.grown / 2) * 2, b.fed ? 1 : 0], genRow = (g: Generator) => [mm(g.x), mm(g.y), mm(g.z), mm(g.yaw), Math.ceil(g.left * 2) / 2, g.on ? 1 : 0, g.held ? 1 : 0, g.propane ? 1 : 0];
+const bedRow = (b: Soil) => [b.crop ? CROP_IDS.indexOf(b.crop) : -1, Math.ceil(b.wet * 4) / 4, Math.floor(b.grown / 2) * 2, b.fed ? 1 : 0], genRow = (g: Generator) => [mm(g.x), mm(g.y), mm(g.z), mm(g.yaw), Math.ceil(g.left * 2) / 2, g.on ? 1 : 0, g.held ? 1 : 0, g.propane ? 1 : 0];
 /** A planter as the other one tells it. While both would say the same, your own finer count stays. Whatever differs is theirs, or the two would tell each other forever. */
-export function tended(b: Bed, to: Grows) { if (!equal(bedRow(b), bedRow(to))) { b.crop = to.crop; b.wet = to.wet; b.grown = to.grown; b.fed = !!to.fed; } }
+export function tended(b: Soil, to: Soil) { if (!equal(bedRow(b), bedRow(to))) { b.crop = to.crop; b.wet = to.wet; b.grown = to.grown; b.fed = !!to.fed; } }
 /** The generator, in the same way. */
 export function fuelled(g: Generator | null, to: Generator): Generator { return g ? Object.assign(g, to, { left: Math.ceil(g.left * 2) === Math.ceil(to.left * 2) ? g.left : to.left }) : to; }
 const cooked = (d: Dish) => Math.floor(d.secs / 4) * 4, dishRow = (d: Dish) => [mm(d.x), mm(d.y), mm(d.z), RECIPE_IDS.indexOf(d.id), d.n, cooked(d), things(d.used), ...(d.slot === undefined ? [] : [d.slot, ...(d.iron ? [1] : [])])];
@@ -40,7 +39,7 @@ export function* piecesOf({ pieces, worn }: Pick<Standing, 'pieces' | 'worn'>): 
   for (const [k, v] of Object.entries(worn)) yield [`town:${k}`, v];
 }
 export function* restOf(s: Omit<Standing, 'pieces' | 'worn'>): IterableIterator<[string, Row]> {
-  for (const p of s.things) yield [nameOf.thing(p), [mm(p.x), mm(p.y), mm(p.z), mm(p.yaw), p.label ?? '', c2(p.until ?? 0), p.off ? 1 : 0, things(p.pack?.stacks ?? []), p.shut ? 1 : 0, ...(p.rain || p.tight ? [Math.floor(p.rain ?? 0), p.tight ? 1 : 0] : p.dry ? [hungRow(p.dry)] : [])]];
+  for (const p of s.things) yield [nameOf.thing(p), [mm(p.x), mm(p.y), mm(p.z), mm(p.yaw), p.label ?? '', c2(p.until ?? 0), p.off ? 1 : 0, things(p.pack?.stacks ?? []), p.shut ? 1 : 0, ...(p.rain || p.tight ? [Math.floor(p.rain ?? 0), p.tight ? 1 : 0] : p.dry ? [hungRow(p.dry)] : p.soil ? [bedRow(p.soil)] : [])]];
   for (const p of s.things) if (p.more) for (const t of TABS_) { const k = p.more[t]; if (k) yield [nameOf.tab(p, t), [t === 'upkeep' ? c2(p.more.due * 100) : 0, things(k.stacks)]]; }
   for (const b of s.boxes) yield [nameOf.box(b), [mm(b.x), mm(b.y), mm(b.z), mm(b.yaw), b.label, things(b.pack.stacks), b.shut ? 1 : 0]];
   for (const r of s.rolls) yield [nameOf.roll(r), [mm(r.x), mm(r.y), mm(r.z), mm(r.yaw), (r.cans ? 1 : 0) + (r.bag ? 2 : 0)]];
@@ -66,7 +65,7 @@ export function found(key: string, row: Row): Found | null {
   switch (kind) {
     case 'kit': { const p = unpack([row])[0]; return p && keyOf(p) === key ? { is: 'piece', p } : null; }
     case 'town': return row.length === 3 && numbers(3) ? { is: 'town', v: row as number[] } : null;
-    case 'thing': return Object.hasOwn(FURNISH, id) && here() ? { is: 'thing', t: thingOf(id as FurnId, { x, y, z, yaw }, furn(id as FurnId).holds && typeof row[4] === 'string' ? written(row[4]) : '', stacks(row[7]), typeof row[5] === 'number' ? Math.max(0, Math.min(1e6, row[5])) : 0, row[6] === 1, row[8] === 1, {}, { rain: typeof row[9] === 'number' ? row[9] : 0, tight: row[10] === 1, dry: row[9] }) } : null;
+    case 'thing': return Object.hasOwn(FURNISH, id) && here() ? { is: 'thing', t: thingOf(id as FurnId, { x, y, z, yaw }, furn(id as FurnId).holds && typeof row[4] === 'string' ? written(row[4]) : '', stacks(row[7]), typeof row[5] === 'number' ? Math.max(0, Math.min(1e6, row[5])) : 0, row[6] === 1, row[8] === 1, {}, { rain: typeof row[9] === 'number' ? row[9] : 0, tight: row[10] === 1, dry: row[9], soil: id === 'planter_box' && Array.isArray(row[9]) ? { crop: CROP_IDS[row[9][0] as number], wet: row[9][1], grown: row[9][2], fed: row[9][3] === 1 } : undefined }) } : null;
     case 'tab': return numbers(1) && Array.isArray(row[1]) ? { is: 'tab', due: x < 0 ? -1 : Math.min(1, x / 100), stacks: stacks(row[1]) } : null;
     case 'box': return here() ? { is: 'box', b: boxesOf([{ x, y, z, yaw, label: typeof row[4] === 'string' ? written(row[4]) : '', stacks: stacks(row[5]), ...(row[6] === 1 ? { shut: true as const } : {}) }])[0] } : null;
     case 'roll': return here() ? { is: 'roll', r: { x, y, z, yaw, ...(row[4] === 1 || row[4] === 3 ? { cans: true } : {}), ...(row[4] === 2 || row[4] === 3 ? { bag: true as const } : {}) } } : null;

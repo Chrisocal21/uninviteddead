@@ -43,9 +43,9 @@ describe('one thing in the pack for whatever you put down', () => {
 describe('taking it apart', () => {
   it('gives back what went in and never more, with any tool', () => {
     for (const m of every) for (const tool of ['hammer', 'crowbar', 'hatchet', 'fireaxe', undefined] as const) for (const { id, n } of withTool(apart(m), tool).gives) expect(n, `${nameOf(m)}: ${id} with ${tool}`).toBeLessThanOrEqual((need(m) as Record<string, number>)[id] ?? 0);
-    for (const m of every) if (m.is !== 'fire') expect(Object.fromEntries(partsOf(m).map((s) => [s.id, s.n])), nameOf(m)).toEqual(need(m));
+    for (const m of every) if (m.is !== 'fire' && !(m.is === 'thing' && furn(m.p.id).back)) expect(Object.fromEntries(partsOf(m).map((s) => [s.id, s.n])), nameOf(m)).toEqual(need(m));
   });
-  it('costs the same as making it, for what you make at the crafting page', () => { for (const [id, t] of Object.entries({ ...TABLES, ...STANDS })) expect(Object.fromEntries(partsOf({ is: 'thing', p: thingOf(id as 'prep', at) }).map((s) => [s.id, s.n]))).toEqual(t.needs); });
+  it('costs the same as making it, for what you make at the crafting page', () => { for (const [id, t] of Object.entries({ ...TABLES, ...STANDS })) if (id === 'planter_box') expect(furn(id).cost).toEqual(t.needs); /* only part of the wood comes back */ else expect(Object.fromEntries(partsOf({ is: 'thing', p: thingOf(id as 'prep', at) }).map((s) => [s.id, s.n]))).toEqual(t.needs); });
   it('has no gain in making and taking apart, over and over', () => {
     const p = new Pack(30), start: Record<string, number> = { plank: 24, nails: 60, scrap: 15, parts: 6, stones: 4 }; for (const [id, n] of Object.entries(start)) p.add({ id: id as ItemId, n });
     for (let i = 0; i < 20; i++) for (const id of ['prep', 'craft_table', 'barrel'] as const) { const m: Mine = { is: 'thing', p: thingOf(id, at) }; for (const [k, n] of Object.entries(furn(id).cost)) expect(p.spend(k as ItemId, n!)).toBe(true); for (const s of withTool(apart(m), 'crowbar').gives) expect(p.add(s)).toBe(0); }

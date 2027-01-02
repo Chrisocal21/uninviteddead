@@ -5,7 +5,8 @@ import { Pack, type Stack } from '../loot/loot';
 import { spanOf, type ThingName } from '../world/things';
 import type { Cost } from './stuff';
 import { hungOf, hungRow, type Hung } from '../camp/dryRack';
-import { RAIN, TENT } from '../camp/numbers';
+import { PLANTER, RAIN, TENT } from '../camp/numbers';
+import { BOX, RIM, soilOf, type Soil } from '../farm/garden';
 
 export const PAGES = ['Seats and beds', 'Tables', 'Storage', 'Fire and light', 'On the wall', 'Small things', 'Workshop', 'Outside'] as const;
 export type Page = (typeof PAGES)[number];
@@ -31,8 +32,10 @@ export type Furn = {
   /** You can read from outside what is written on it: how high on its front the paper is (m). */ tag?: number;
   /** You walk over it. */ flat?: boolean;
   /** It is wood, for whatever hits it. */ wood?: boolean;
+  /** It stands outdoors, with no roof over it. */ sky?: true;
+  /** What you get when you take it apart, if that is not all that went in. */ back?: Cost;
 };
-type More = Partial<Pick<Furn, 'of' | 'scale' | 'turn' | 'holds' | 'does' | 'cosy' | 'lamp' | 'tops' | 'flat' | 'wood' | 'made' | 'bays' | 'tag' | 'tabs' | 'found' | 'metal'>> & { /** Across, high and deep, when it is made in code. */ size?: [number, number, number] };
+type More = Partial<Pick<Furn, 'of' | 'scale' | 'turn' | 'holds' | 'does' | 'cosy' | 'lamp' | 'tops' | 'flat' | 'wood' | 'made' | 'bays' | 'tag' | 'tabs' | 'found' | 'metal' | 'sky' | 'back'>> & { /** Across, high and deep, when it is made in code. */ size?: [number, number, number] };
 const box = (fit: Fit, more: More) => {
   if (more.of) { const s = Object.fromEntries(Object.entries(spanOf(more.of)).map(([k, v]) => [k, v * (more.scale ?? 1)])) as ReturnType<typeof spanOf>; return fit === 'wall' ? { ...s, z0: 0, z1: s.z1 - s.z0 } : s; }
   const [w, h, d] = more.size!; return { x0: -w / 2, x1: w / 2, y0: fit === 'wall' ? -h / 2 : fit === 'ceiling' ? -h : 0, y1: fit === 'wall' ? h / 2 : fit === 'ceiling' ? 0 : h, z0: fit === 'wall' ? 0 : -d / 2, z1: fit === 'wall' ? d : d / 2 };
@@ -153,6 +156,7 @@ export const FURNISH = {
   drying_rack: f('Drying rack', 'Storage', 'floor', { branch: 4, rope: 2 }, 'Meat, fish, hides, herbs, boiled rags and wood dry on it, faster beside a fire.', { size: [1.72, 1.2, 0.82], made: true }),
   empty_barrel: f('Empty barrel', 'Storage', 'floor', { scrap: 1 }, 'Blue plastic, and nothing in it any more. It makes a rain barrel.', { size: [0.58, 0.9, 0.58], made: true }),
   rain_barrel: f('Rain barrel', 'Storage', 'floor', { whole_empty_barrel: 1, parts: 1, cloth: 1 }, 'It fills when it rains, fastest at the edge of a roof. You can drink out of it.', { size: [0.62, 0.9, 0.7], made: true }),
+  planter_box: f('Planter box', 'Outside', 'floor', PLANTER.needs, 'Soil in a wooden frame. Whatever you have seeds of grows in it.', { size: [BOX, RIM, BOX], wood: true, made: true, sky: true, back: PLANTER.back }),
 } as const satisfies Record<string, Furn>;
 export type FurnId = keyof typeof FURNISH;
 export const FURN_IDS = Object.keys(FURNISH) as FurnId[];
@@ -160,22 +164,22 @@ export const furn = (id: FurnId): Furn => FURNISH[id];
 export const onPage = (p: Page) => FURN_IDS.filter((id) => furn(id).page === p && !furn(id).made);
 
 /** One that stands somewhere. Its front looks along `yaw` (sin, cos). What holds things has a pack, and a label like any storage box. */
-export type Placed = { id: FurnId; x: number; y: number; z: number; yaw: number; pack?: Pack; label?: string; name?: string; /** A stove: the hour its fire goes out. */ until?: number; /** A lamp somebody put out. */ off?: true; /** Don't pull: a crafting table takes nothing out of it. */ shut?: true; /** Rain in it, in bottles. */ rain?: number; /** Sealed with pitch: it holds more. */ tight?: true; /** What hangs on a drying rack. */ dry?: Hung[]; /** A workbench's other tabs, and how much of a load of upkeep is used up (0 to 1, and -1 for one in town that nobody has used yet). */ more?: More_ };
+export type Placed = { id: FurnId; x: number; y: number; z: number; yaw: number; pack?: Pack; label?: string; name?: string; /** A stove: the hour its fire goes out. */ until?: number; /** A lamp somebody put out. */ off?: true; /** Don't pull: a crafting table takes nothing out of it. */ shut?: true; /** Rain in it, in bottles. */ rain?: number; /** Sealed with pitch: it holds more. */ tight?: true; /** What hangs on a drying rack. */ dry?: Hung[]; /** What is in a planter box. */ soil?: Soil; /** A workbench's other tabs, and how much of a load of upkeep is used up (0 to 1, and -1 for one in town that nobody has used yet). */ more?: More_ };
 /** What is in the other tabs of a workbench. */
 export type More_ = { upkeep: Pack; tools: Pack; small?: Pack; due: number };
 export type KeptMore = { upkeep?: Stack[]; tools?: Stack[]; small?: Stack[]; due?: number };
-export type KeptThing = { id: FurnId; x: number; y: number; z: number; yaw: number; label?: string; stacks?: Stack[]; until?: number; off?: true; shut?: true; rain?: number; tight?: true; dry?: [string, number][]; more?: KeptMore };
+export type KeptThing = { id: FurnId; x: number; y: number; z: number; yaw: number; label?: string; stacks?: Stack[]; until?: number; off?: true; shut?: true; rain?: number; tight?: true; dry?: [string, number][]; soil?: Soil; more?: KeptMore };
 /** How many can stand in one town. */
 export const MOST = 240;
-export const thingOf = (id: FurnId, s: { x: number; y: number; z: number; yaw: number }, label = '', stacks: Stack[] = [], until = 0, off = false, shut = false, more: KeptMore = {}, was: { rain?: number; tight?: boolean; dry?: unknown } = {}): Placed => {
-  const p: Placed = { id, x: s.x, y: s.y, z: s.z, yaw: s.yaw }, { holds, name, does, lamp, tabs } = furn(id); if (does === 'stove') p.until = until; if (id === 'rain_barrel') { if (was.tight) p.tight = true; if (was.rain && was.rain > 0) p.rain = Math.min(was.tight ? RAIN.holds : RAIN.leaky, was.rain); } if (id === 'drying_rack') { const on = hungOf(was.dry); if (on.length) p.dry = on; } if (lamp && off) p.off = true; if (holds) { p.pack = new Pack(holds); p.label = label; p.name = name; for (const k of stacks) p.pack.add(k); if (shut) p.shut = true; }
+export const thingOf = (id: FurnId, s: { x: number; y: number; z: number; yaw: number }, label = '', stacks: Stack[] = [], until = 0, off = false, shut = false, more: KeptMore = {}, was: { rain?: number; tight?: boolean; dry?: unknown; soil?: unknown } = {}): Placed => {
+  const p: Placed = { id, x: s.x, y: s.y, z: s.z, yaw: s.yaw }, { holds, name, does, lamp, tabs } = furn(id); if (does === 'stove') p.until = until; if (id === 'rain_barrel') { if (was.tight) p.tight = true; if (was.rain && was.rain > 0) p.rain = Math.min(was.tight ? RAIN.holds : RAIN.leaky, was.rain); } if (id === 'drying_rack') { const on = hungOf(was.dry); if (on.length) p.dry = on; } if (id === 'planter_box') p.soil = soilOf(was.soil); if (lamp && off) p.off = true; if (holds) { p.pack = new Pack(holds); p.label = label; p.name = name; for (const k of stacks) p.pack.add(k); if (shut) p.shut = true; }
   if (tabs) { const fill = (n: number, all: Stack[] = []) => { const q = new Pack(n); for (const k of all) q.add(k); return q; }; p.more = { upkeep: fill(tabs.upkeep, more.upkeep), tools: fill(tabs.tools, more.tools), ...(tabs.small ? { small: fill(tabs.small, more.small) } : {}), due: (more.due ?? 0) < 0 ? -1 : Math.min(1, more.due ?? 0) }; }
   return p;
 };
 const cm = (v: number) => Math.round(v * 1000) / 1000;
 /** And out of a save again, just as it was. */
 export const unkept = (t: KeptThing): Placed => thingOf(t.id, t, t.label, t.stacks, t.until, t.off, t.shut, t.more, t);
-export const keepThings = (all: Placed[]): KeptThing[] => all.map(({ id, x, y, z, yaw, pack, label, until, off, shut, rain, tight, dry, more }) => ({ id, x: cm(x), y: cm(y), z: cm(z), yaw: cm(yaw), ...(label ? { label } : {}), ...(pack?.stacks.length ? { stacks: pack.stacks } : {}), ...(until ? { until } : {}), ...(off ? { off } : {}), ...(shut ? { shut } : {}), ...(rain ? { rain: cm(rain) } : {}), ...(tight ? { tight } : {}), ...(dry?.length ? { dry: hungRow(dry, 10) } : {}), ...(more && keptMore(more) ? { more: keptMore(more) } : {}) }));
+export const keepThings = (all: Placed[]): KeptThing[] => all.map(({ id, x, y, z, yaw, pack, label, until, off, shut, rain, tight, dry, soil, more }) => ({ id, x: cm(x), y: cm(y), z: cm(z), yaw: cm(yaw), ...(label ? { label } : {}), ...(pack?.stacks.length ? { stacks: pack.stacks } : {}), ...(until ? { until } : {}), ...(off ? { off } : {}), ...(shut ? { shut } : {}), ...(rain ? { rain: cm(rain) } : {}), ...(tight ? { tight } : {}), ...(dry?.length ? { dry: hungRow(dry, 10) } : {}), ...(soil && (soil.crop || soil.wet) ? { soil: { ...soil } } : {}), ...(more && keptMore(more) ? { more: keptMore(more) } : {}) }));
 /** What is in the other tabs, if there is anything. */
 export const keptMore = (m: More_): KeptMore | undefined => { const out: KeptMore = {}; for (const t of ['upkeep', 'tools', 'small'] as const) if (m[t]?.stacks.length) out[t] = m[t].stacks; if (m.due) out.due = Math.round(m.due * 1e4) / 1e4; return Object.keys(out).length ? out : undefined; };
 /** Every pack that belongs to it. */
@@ -197,6 +201,8 @@ export const round = (p: { id: FurnId; x: number; z: number; yaw: number }, spar
 /** Something to bump into, or null: you walk over a rug and under a lamp. */
 export const solidOf = (p: Placed) => { const q = furn(p.id); return q.flat || p.id === 'tent' /* you walk in, and only its sides stop you (`camp/tent.ts`) */ || q.fit === 'ceiling' || (q.fit === 'wall' && q.z1 < 0.2) || q.x1 - q.x0 < 0.12 ? null : { points: round(p), y0: p.y + q.y0, y1: p.y + Math.min(q.y1, 2.2), wood: !!q.wood, ...(q.bays ? { /** You look right through it at what stands in there. */ wire: true } : {}) }; };
 
+/** What it says under a roof. */
+export const NO_SKY = 'It needs open sky. Try it outside';
 /** How far apart its middle and a wall are when it stands against it, if the wall faces `n`. */
 const deep = (q: Furn, yaw: number, n: { x: number; z: number }) => { const c = Math.cos(yaw), s = Math.sin(yaw), a = n.x * c - n.z * s, b = n.x * s + n.z * c; return Math.max(-(a > 0 ? q.x0 : q.x1) * a, 0) + Math.max(-(b > 0 ? q.z0 : q.z1) * b, 0); };
 /** The world as whoever puts something down needs to know it. */
@@ -290,7 +296,7 @@ export function spotFor(id: FurnId, eye: Vec, d: Vec, turn: number, loose: boole
     const half = way > 0 ? q.x1 : -q.x0, along = { x: Math.cos(yaw) * way, y: 0, z: -Math.sin(yaw) * way }, near = w.cast({ x: s.x, y: s.y + Math.min(0.45, q.y1 * 0.6), z: s.z }, along, half + 0.22); if (!near || near.what === 'ground' || Math.abs(near.normal.x * along.x + near.normal.z * along.z) < 0.98) continue;
     const by = near.distance - half - 0.004; s.x += along.x * by; s.z += along.z * by; break;
   }
-  if (w.wet(s.x, s.z)) s.no = 'It would get wet there'; else if (!fits(id, s, w)) s.no = 'No room for it here';
+  if (w.wet(s.x, s.z)) s.no = 'It would get wet there'; else if (!fits(id, s, w)) s.no = 'No room for it here'; else if (q.sky && Number.isFinite(w.over(s.x, s.z, s.y + 0.5))) s.no = NO_SKY;
   const feet_ = round({ id, ...s }).map((p) => w.floor(p.x, p.z, s.y + 0.4)); s.y = w.floor(s.x, s.z, s.y + 0.3); if (!s.no && Math.max(...feet_) - Math.min(...feet_) > 0.34) s.no = 'The floor is not level here';
   if (!q.flat && !s.no) { const m = inside(s, me.x, me.z); if (Math.abs(me.y - s.y) < 1.7 && m.u > q.x0 - 0.27 && m.u < q.x1 + 0.27 && m.v > q.z0 - 0.27 && m.v < q.z1 + 0.27) s.no = 'You are standing there'; }
   if (!q.flat && !s.no && w.doors(s.x, s.z, 2.4).some((p) => { const { u, v } = inside(s, p.x, p.z); return Math.hypot(Math.max(q.x0 - u, 0, u - q.x1), Math.max(q.z0 - v, 0, v - q.z1)) < WAY; })) s.no = 'Too close to the door';

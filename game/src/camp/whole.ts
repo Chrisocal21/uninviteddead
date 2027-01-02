@@ -26,9 +26,9 @@ export const nameOf = (m: Mine): string => (m.is === 'thing' ? furn(m.p.id).name
 /** Branches that did not burn. The rest of what a campfire took went up in it, so nobody gets a fire for nothing. */
 const UNBURNT = FIRE_NEEDS.branch - WOOD.slots;
 const listed = (need: Partial<Record<ItemId, number>>): Stack[] => (Object.entries(need) as [ItemId, number][]).map(([id, n]) => ({ id, n }));
-/** What you get out of it: what went in, and never more. */
+/** What you get out of it: what went in, or a part of it, and never more. */
 export function partsOf(m: Mine): Stack[] {
-  if (m.is === 'thing') return lines(furn(m.p.id).cost).map(([id, n]) => ({ id, n }));
+  if (m.is === 'thing') return lines(furn(m.p.id).back ?? furn(m.p.id).cost).map(([id, n]) => ({ id, n }));
   return listed(m.is === 'box' ? BOX_NEEDS : m.is === 'roll' ? (m.p.bag ? { sleepbag: 1 } : ROLL_NEEDS) : m.is === 'cans' ? CANS_NEED : { branch: UNBURNT, ...(m.p.grate ? { grate: 1 } : {}) });
 }
 /** How long each piece of it takes (s). */
@@ -44,6 +44,7 @@ export function stays(m: Mine, now: number, on: { /** Food on the fire. */ food?
   if (m.is === 'thing' ? packsOf(m.p).some((k) => k.stacks.length) : m.is === 'box' && m.p.pack.stacks.length) return 'Empty it first';
   if (m.is === 'thing' && (m.p.rain ?? 0) >= 1) return 'It is heavy with water. Pour it out first';
   if (m.is === 'thing' && m.p.dry?.length) return 'Take down what hangs on it first';
+  if (m.is === 'thing' && m.p.soil?.crop) return 'Something grows in it. Pull it up first';
   if (on.food) return 'Take the food off it first';
   if (burns(m, now)) return 'The fire has to be out first';
   return on.things ? 'Take your things off it first' : on.busy ? 'Somebody is at work there' : null;

@@ -8,6 +8,7 @@ import { MOST, REACH, furn, lightAt, pointedAt, settled, shining, spotAt, spotFo
 import { createFurnishView } from './furnishView';
 import { GLOW, createLampView } from './lampView';
 import { told, type Cost } from './stuff';
+import { tended } from '../world/placed';
 
 /** Something you did, taken back and done again. Why not, or null. */
 export type Step = { back(): string | null; again(): string | null };
@@ -36,7 +37,7 @@ export function createPlacer(all: Placed[], material: Material, shapes: Shapes, 
   const ridersOn = (q: Placed, p: Placed) => { const f = furn(q.id), dx = p.x - q.x, dz = p.z - q.z, c = Math.cos(q.yaw), s = Math.sin(q.yaw), u = dx * c - dz * s, v = dx * s + dz * c; return u > f.x0 && u < f.x1 && v > f.z0 && v < f.z1 ? (f.tops ?? []).map((y) => q.y + y).filter((y) => y < p.y + 0.05) : []; };
   /** In parts again. Why not, or null. */
   const undo = (p: Placed): string | null => {
-    if (!all.includes(p)) return 'It is gone'; if (p.pack?.stacks.length) return 'Empty it first'; const no = o.free() ? null : o.keep(furn(p.id).cost); if (no) return no;
+    if (!all.includes(p)) return 'It is gone'; if (p.pack?.stacks.length) return 'Empty it first'; if (p.soil?.crop) return 'Something grows in it. Pull it up first'; const no = o.free() ? null : o.keep(furn(p.id).back ?? furn(p.id).cost); if (no) return no;
     const riders = ridersOf(p).map((r) => r.p); drop([p]); if (riders.length) { land(riders); put_(riders); } return null;
   };
   const redo = (p: Placed): string | null => { if (all.length >= MOST) return `There are ${MOST} things in this town already`; const { cost } = furn(p.id); if (!o.free() && !o.pay(cost)) return `It takes ${told(cost)}`; add([p]); return null; };
@@ -82,7 +83,7 @@ export function createPlacer(all: Placed[], material: Material, shapes: Shapes, 
     /** What came, went or changed in the other player's game. Null: it is gone. Nobody pays or gets anything for it here. */
     heard(news: readonly { key: string; to: Placed | null }[], name: (p: Placed) => string, /** It is not their game: what is in a box comes as what they moved (`world/stores.ts`). */ bare = false) {
       const by = new Map(all.map((p) => [name(p), p])), gone: Placed[] = [], come: Placed[] = [], again: Placed[] = [];
-      for (const { key, to } of news) { const p = by.get(key); if (!to) { if (p) gone.push(p); } else if (p) { if (!bare && p.pack && to.pack) p.pack.stacks.splice(0, Infinity, ...to.pack.stacks); const lit = p.off !== to.off || p.until !== to.until || p.label !== to.label; Object.assign(p, { y: to.y }, to.label !== undefined ? { label: to.label } : {}, to.until !== undefined ? { until: to.until } : {}); if (to.off) p.off = true; else delete p.off; if (to.shut) p.shut = true; else delete p.shut; for (const k of ['rain', 'tight', 'dry'] as const) if (to[k] === undefined) delete p[k]; else Object.assign(p, { [k]: to[k] }); if (lit) again.push(p); } else if (all.length + come.length < MOST) come.push(to); }
+      for (const { key, to } of news) { const p = by.get(key); if (!to) { if (p) gone.push(p); } else if (p) { if (!bare && p.pack && to.pack) p.pack.stacks.splice(0, Infinity, ...to.pack.stacks); const lit = p.off !== to.off || p.until !== to.until || p.label !== to.label; Object.assign(p, { y: to.y }, to.label !== undefined ? { label: to.label } : {}, to.until !== undefined ? { until: to.until } : {}); if (to.off) p.off = true; else delete p.off; if (to.shut) p.shut = true; else delete p.shut; for (const k of ['rain', 'tight', 'dry'] as const) if (to[k] === undefined) delete p[k]; else Object.assign(p, { [k]: to[k] }); if (p.soil && to.soil) tended(p.soil, to.soil); if (lit) again.push(p); } else if (all.length + come.length < MOST) come.push(to); }
       if (target && gone.includes(target)) target = null; if (gone.length) all.splice(0, all.length, ...all.filter((q) => !gone.includes(q))); all.push(...come); const list = [...gone, ...come, ...again]; if (list.length) put_(list); return { gone, come };
     },
     /** All of it, once the world round it is there. */ redraw: () => view.show(all), warm(yes: boolean, at: { x: number; y: number; z: number }) { view.hold(yes ? 'crate' : null, yes ? { ...at, yaw: 0, no: 'x' } : null); bulbs.show(yes ? [{ ...at, size: 0.05, tint: 'bulb', power: 1 }] : [], at, 1); },
