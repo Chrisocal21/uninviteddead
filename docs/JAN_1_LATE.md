@@ -87,3 +87,28 @@ Cutting up an animal is job 3 on tonight's list and stays there. Snares, draggin
 - [ ] **A quiet weapon you make yourself.** A simple bow: a good branch and a rawhide string, arrows out of sticks, stone and grouse feathers. You can pick arrows up again
 
 **Suggested first:** the shot and following it. They change every hunt, and they work with the pistol you start with. Then tracks, then the bow.
+
+## 6. What to make with Meshy
+
+**Chris, 9:31 PM:** he wants a list of what to make with Meshy. This is the order Claude suggests, hunting first. It was checked against the models in `game/public/assets`, not yet against free ones. The rules for size, moving parts and handing over are in [MESHY_LIST.md](MESHY_LIST.md). Nothing is spent before his yes, and he approves each picture first.
+
+**First: animals**
+
+- [ ] Ruffed grouse, standing, wings folded. A second one with its wings open, for when it flies up
+- [ ] Elk, a bull. Try the bones and the walk of our deer on it
+- [ ] Duck, a mallard. It sits on the water, so it needs little movement
+- [ ] Gray squirrel
+- [ ] A pair of shed antlers, to find in the woods and hang on a wall
+
+**Second: home and camp**
+
+- [ ] Wooden footlocker with a lid that opens and room inside, for the companion
+- [ ] Radio with a crank and a small solar panel. The crank turns. It charges the phone
+- [ ] Handheld radio. One model, used twice
+- [ ] Hanging produce scale, for the farmers market. The pan is its own part
+
+**Third: what you find once.** That list is private, because it would spoil the finds.
+
+**Have it already, don't make it again:** deer, rabbit, bear, boar, wolf, a wooden bow and a recurve bow, arrows, hide, bones, fish trap, fishing rod, three fish, hunting knife, stone tools, drying rack, tripod, cooking pot, pan, all the bags, rain barrel, the trader.
+
+**Made in code, no credits:** snare, travois, blood and tracks, feathers, jars and jar crate, egg cartons, flower buckets, price boards, worms, whetstone.
