@@ -10,8 +10,8 @@ In this order. Nothing goes live without Chris's yes.
 - [ ] 4. Boil river water in a pot you can see, then cook on a stove (large). **Chris:** what does a stove burn after 18 years?
 - [x] 5. In between: the tent costs 10 sticks and 4 rope (small)
 - [ ] On the side (one helper, branch `wip/farm`): the farm (large)
-  - [ ] Seeds from every harvest
-  - [ ] Build your own planter box
+  - [x] Seeds from every harvest
+  - [x] Build your own planter box
   - [ ] Seeds from wild plants, and four new wild plants
   - [ ] Every plant has a use: broth, salad, yarrow bandage
 

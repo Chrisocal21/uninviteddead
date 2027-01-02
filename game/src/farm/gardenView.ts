@@ -6,7 +6,7 @@ import { BufferAttribute, BufferGeometry, Color, DoubleSide, Group, InstancedMes
 import { attribute, clamp, positionLocal, positionWorld, sin, time, varying, vec3 } from 'three/tsl';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { throughLeaf, type PlantLight } from '../land/plants/material';
-import { BOX, RIM, type CropId, SOIL, footOf, inYard, ripeOf, sizeOf, type Bed, type Yard } from './garden';
+import { BOX, RIM, type CropId, SOIL, footOf, inYard, ripeOf, sizeOf, type Soil, type Yard } from './garden';
 
 const BASE = `${import.meta.env.BASE_URL}assets/`;
 /** Yards further off than this are not drawn (m). */
@@ -62,7 +62,9 @@ const mix = (a: number[], b: number[], k: number) => a.map((v, i) => v + (b[i] -
 /** Green, then orange, then red. */
 const blush = (ripe: number) => mix(mix([0.17, 0.27, 0.05], [0.62, 0.24, 0.03], (ripe - 0.45) / 0.35), [0.62, 0.03, 0.012], (ripe - 0.8) / 0.2);
 
-export type GardenView = { object: Group; /** What was picked, heaped on the floor of a box this big (half its width and half its length, m). */ pile(goods: { id: CropId; n: number }[], half: number, long: number): Group; warm(at: { x: number; y: number; z: number } | null): void; update(camera: PerspectiveCamera): void };
+/** A box of your own, as it stands there. */
+export type Own = { x: number; y: number; z: number; yaw: number; soil?: Soil };
+export type GardenView = { object: Group; /** The boxes you built, out of all that stands about. */ own(all: readonly Own[]): void; /** One with nothing in it. */ empty(): Group; /** What was picked, heaped on the floor of a box this big (half its width and half its length, m). */ pile(goods: { id: CropId; n: number }[], half: number, long: number): Group; warm(at: { x: number; y: number; z: number } | null): void; update(camera: PerspectiveCamera): void };
 export async function createGarden(yards: Yard[], groundAt: (x: number, z: number) => number, light: PlantLight): Promise<GardenView> {
   const load = (f: string) => new GLTFLoader().loadAsync(`${BASE}garden/${f}.glb`);
   const [corn, roots, greens, box, can, tomato, mud] = await Promise.all([load('corn'), load('roots'), load('greens'), load('planter'), load('watering-can'), loadTomato(), new TextureLoader().loadAsync(`${BASE}textures/ground/mud_diff_1k.jpg`)]);
@@ -74,8 +76,8 @@ export async function createGarden(yards: Yard[], groundAt: (x: number, z: numbe
     leaves.emissiveNode = varying((attribute('color', 'vec3') as Node<'vec3'>).mul(clamp(up.mul(0.7).add(0.12), 0, 0.7)).mul(light.key).mul(throughLeaf(light, positionWorld).mul(SUN_THROUGH))); }
 
   /** What stands in a box, its soil at height 0. */
-  const grow = (b: Bed): BufferGeometry => {
-    const h = new Heap(), size = 0.12 + 0.88 * sizeOf(b), ripe = ripeOf(b), rnd = (i: number) => Math.abs(Math.sin(b.seed * 12.9898 + i * 37.719) * 43758.5453) % 1;
+  const grow = (b: Soil, seed: number): BufferGeometry => {
+    const h = new Heap(), size = 0.12 + 0.88 * sizeOf(b), ripe = ripeOf(b), rnd = (i: number) => Math.abs(Math.sin(seed * 12.9898 + i * 37.719) * 43758.5453) % 1;
     const rows = (across: number, n: number, wide: number, deep: number, go: (x: number, z: number, big: number, turn: number, i: number) => void) => { for (let i = 0; i < n; i++) go(((i % across) - (across - 1) / 2) * wide + (rnd(i * 9 + 3) - 0.5) * 0.05, (Math.floor(i / across) - (n / across - 1) / 2) * deep + (rnd(i * 9 + 4) - 0.5) * 0.05, 0.9 + 0.2 * rnd(i * 9 + 1), rnd(i * 9 + 2) * 6.283, i); };
     if (b.crop === 'carrot') rows(3, 6, 0.26, 0.38, (x, z, big, turn) => { const y = 0.05 * ripe; h.add(part(roots, 'carrotFar'), x, y, z, turn, 0.78 * big * size, true); if (ripe > 0) h.add(part(roots, 'carrotRoot'), x, y, z, turn, 0.8 + 0.6 * ripe, false); });
     if (b.crop === 'potato') rows(2, 2, 0.42, 0, (x, z, big, turn, i) => {
@@ -122,39 +124,57 @@ export async function createGarden(yards: Yard[], groundAt: (x: number, z: numbe
   box.scene.scale.y = RIM / 0.252;
   for (const s of [box.scene, can.scene]) s.traverse((o) => { if (o instanceof Mesh) { o.castShadow = o.receiveShadow = true; } });
   box.scene.traverse((o) => { if (o instanceof Mesh && o.material instanceof MeshStandardMaterial) { o.material.metalness = 0; o.material.roughness = 0.95; } });
+  /** A box with what stands in it. */
+  const framed = (b: Soil, seed: number) => {
+    const one = new Group(), soil = new Mesh(top, new MeshStandardMaterial({ map: mud, roughness: 1, metalness: 0, color: dry })), green = new Mesh(new BufferGeometry(), leaves);
+    soil.position.y = green.position.y = SOIL + 0.012; soil.receiveShadow = green.receiveShadow = green.castShadow = true; green.visible = false; one.add(box.scene.clone(), soil, green);
+    return { b, seed, one, soil, green, seen: '', wet: -1 };
+  };
+  type Framed = ReturnType<typeof framed>;
+  /** As damp and as grown as it is by now. */
+  const fresh = (d: Framed) => {
+    const { b } = d, key = b.crop ? `${b.crop} ${Math.round(sizeOf(b) * 14)} ${Math.round(ripeOf(b) * 8)}` : '';
+    if (Math.abs(b.wet - d.wet) > 0.02 || (b.wet === 0 && d.wet !== 0)) { d.wet = b.wet; d.soil.material.color.lerpColors(dry, damp, Math.min(1, b.wet * 1.6)); }
+    if (key === d.seen) return;
+    d.seen = key; d.green.visible = key !== '';
+    if (key) { d.green.geometry.dispose(); d.green.geometry = grow(b, d.seed); }
+  };
+  const mine = new Map<Soil, Framed>(), gone = (d: Framed) => { object.remove(d.one); d.soil.material.dispose(); d.green.geometry.dispose(); };
+  const built: GardenView['own'] = (things) => {
+    const left = new Set(mine.keys());
+    for (const t of things) {
+      const { soil } = t; if (!soil) continue; left.delete(soil); let d = mine.get(soil);
+      // the same numbers on both computers, so the two of you see the same plants
+      if (!d) { d = framed(soil, 1 + (Math.abs(Math.round(t.x * 10) * 7 + Math.round(t.z * 10) * 13) % 997)); mine.set(soil, d); object.add(d.one); }
+      d.one.position.set(t.x, Math.abs(t.y - groundAt(t.x, t.z)) < 0.15 ? footOf(t, groundAt) : t.y, t.z); d.one.rotation.y = t.yaw;
+    }
+    for (const soil of left) { gone(mine.get(soil)!); mine.delete(soil); }
+  };
   const all = yards.map((y) => {
     const g = new Group(), spot = inYard(y, 0.15, 1.75), tin = can.scene.clone();
     tin.position.set(spot.x, groundAt(spot.x, spot.z) - 0.01, spot.z); tin.rotation.y = y.yaw + 0.7; tin.scale.multiplyScalar(1.25); g.add(tin);
-    const beds = y.beds.map((b) => {
-      const one = new Group(), soil = new Mesh(top, new MeshStandardMaterial({ map: mud, roughness: 1, metalness: 0 })), green = new Mesh(new BufferGeometry(), leaves);
-      one.position.set(b.x, footOf(b, groundAt), b.z); one.rotation.y = b.yaw;
-      soil.position.y = green.position.y = SOIL + 0.012; soil.receiveShadow = green.receiveShadow = green.castShadow = true; green.visible = false;
-      one.add(box.scene.clone(), soil, green); g.add(one);
-      return { b, soil, green, seen: '', wet: -1 };
-    });
+    const beds = y.beds.map((b) => { const d = framed(b, b.seed); d.one.position.set(b.x, footOf(b, groundAt), b.z); d.one.rotation.y = b.yaw; g.add(d.one); return d; });
     object.add(g);
     return { y, g, beds };
   });
   object.name = 'gardens';
-  let warming = false;
-  const view = { object, pile,
+  let warming = false, trial: Framed | null = null;
+  const view = { object, pile, own: built, empty: () => framed({ wet: 0, crop: null, grown: 0 }, 1).one,
   /** The first yard in view while the game loads, or the game stops for a second when you first come near one. */
   warm(at: { x: number; y: number; z: number } | null) {
-    const { y, g } = all[0] ?? {}; if (!g) return; warming = at !== null;
+    const { y, g } = all[0] ?? {}; warming = at !== null;
+    if (!g) { // no yard here, and still you may build a box of your own
+      if (trial) { gone(trial); trial = null; } if (at) { trial = framed({ wet: 0, crop: 'lettuce', grown: 4 }, 1); trial.one.position.set(at.x, at.y, at.z); object.add(trial.one); fresh(trial); } return;
+    }
     if (at) g.position.set(at.x - y.x, at.y - groundAt(y.x, y.z), at.z - y.z); else g.position.set(0, 0, 0);
     if (at) view.update({ position: new Vector3(y.x, 0, y.z) });
   },
   update({ position: p }: { position: Vector3 }) {
     for (const { y, g, beds } of all) {
       if (!(g.visible = warming ? g === all[0].g : Math.hypot(p.x - y.x, p.z - y.z) < FAR)) continue;
-      for (const d of beds) {
-        const { b } = d, key = b.crop ? `${b.crop} ${Math.round(sizeOf(b) * 14)} ${Math.round(ripeOf(b) * 8)}` : '';
-        if (Math.abs(b.wet - d.wet) > 0.02 || (b.wet === 0 && d.wet !== 0)) { d.wet = b.wet; d.soil.material.color.lerpColors(dry, damp, Math.min(1, b.wet * 1.6)); }
-        if (key === d.seen) continue;
-        d.seen = key; d.green.visible = key !== '';
-        if (key) { d.green.geometry.dispose(); d.green.geometry = grow(b); }
-      }
+      beds.forEach(fresh);
     }
+    for (const d of mine.values()) if ((d.one.visible = Math.hypot(p.x - d.one.position.x, p.z - d.one.position.z) < FAR)) fresh(d);
   } };
   return view;
 }
