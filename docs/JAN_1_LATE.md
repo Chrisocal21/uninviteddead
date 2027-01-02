@@ -250,10 +250,16 @@ Cutting up an animal is job 3 on tonight's list and stays there. Snares, draggin
 
 **Later, when it is there:** jars for putting food up (he said yes to those), a smoker, more crops.
 
-## 12. The game wiki
+## 12. The wiki
 
-**Chris, 10:37 PM:** a catalog of everything we have and everything that is planned, "like it's our Wikipedia", at `/gamewiki`, with the roadmap inside it at `/gamewiki/roadmap`. The old `/roadmap` link leads there.
+**Chris, 10:37 and 10:46 PM:** a catalog of everything we have and everything that is planned, "like it's our Wikipedia". `/wiki` is the front page: how to play, guides, and buttons that lead to everything else. `/roadmap` is only the calendar: the months, this year, next year and the year after.
 
-- Built, on the branch `wip/wiki`, made from `wip/pack` at `03281c7`. Types, its tests and the build are fine, and it was looked at in a browser at phone and desktop size. It goes live with the rest, when Chris says yes
-- It reads the game's own lists. New things are on it by themselves. The food from part 11 is on it as "Planned", and each of them stops being planned once the game has something of that name
+- Built, on the branch `wip/wiki`. It was looked at in a browser at phone and desktop size. It goes live with the rest, when Chris says yes
+- It reads the game's own lists, the keys and the first steps too. New things are on it by themselves. The food from part 11 is on it as "Planned" until the game has it. What only the locked build menu can make says "Not yet"
 - No pictures of the things yet, only words. **Idea:** the little pictures from the pack, later
+
+## 13. The drop folder
+
+**Chris, 10:48 PM:** he just drops models into `assets-inbox`, zip files too. Every time: unzip, take the models out of the zips and the ones beside them, put them where they belong, and wipe the folder. The steps are in `assets-inbox/README.md` on `wip/wiki`.
+
+- Made in Meshy tonight for camp: the companion's footlocker (done), the crank radio, a handheld radio
