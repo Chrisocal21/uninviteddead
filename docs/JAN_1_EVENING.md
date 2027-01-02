@@ -42,12 +42,22 @@ What is hidden where stands in his private notes, and so does the story. This re
 - [ ] **Chris:** cars are built out of real pieces, inside and out, that you take off, swap and make better. First on the pickup: both doors, the tires, the battery, the engine, and a fuel tank in the bed right behind the cab, which costs some room for loot
 - [ ] **Chris:** the engine is a four-cylinder to start with, made from the parts we have (`engine_*` in `game/public/assets/items`). Bigger ones come later. Mock-up with 26 separate pieces: [motor-parts.js](mockups/motor-parts.js), [picture](pictures/2027-01-01/evening-motor.jpg)
 - [ ] **Chris:** you can sleep in the back of either truck. **Idea:** it counts as a bed you wake up in, a little worse than a bed in a house
-- [ ] **Chris:** the camper is "a little bare and terrible looking". Mock-up of a better one: [camper.js](mockups/camper.js). It sits on our own small pickup, and most of the gear in it is ours already
+- [ ] **Chris:** the camper is "a little bare and terrible looking". Mock-up of a better one: [camper.js](mockups/camper.js), and the truck under it, built new panel by panel: [pickup](mockups/pickup) (`body.py` is the shape, `mats.py` the paint, for Blender). Most of the gear in it is ours already. No chrome wheels, plain steel ones
+
+![The pickup](pictures/2027-01-01/evening-pickup.jpg)
 
 ![The camper from outside](pictures/2027-01-01/evening-camper-outside.jpg)
 ![The camper inside](pictures/2027-01-01/evening-camper-inside.jpg)
 
-- **Open, waits for Chris:** the bed in the mock-up is only 1.54 m long. Nora is 1.72 and Wes 1.82 (`friend/duo.ts`). Claude's suggestion: make the back of both trucks about a foot longer
+- [ ] **Chris:** the back of both trucks gets a foot longer (0.305 m), so that Nora (1.72 m) and Wes (1.82 m, `friend/duo.ts`) fit in the bed. In the first mock-up it was 1.54 m, now it is 1.85 m. The rear axle moves back by about half of that
+- [ ] **Chris:** the truck looks too much like a drawing. It needs the small real things: gaps between the panels, rubber round the windows, chrome trim, real mirrors and handles, tires with tread, and wear where it really happens
+- [ ] **Chris:** PICKUP stands across the tailgate, giant, **stamped into the metal** and not painted on, and nothing else is written there. On both trucks
+- [ ] **Chris:** everything on the camper works, it is not decoration:
+  - **The roof:** you put things on the rack and take them off again
+  - **The traction boards** on the left side: you take them off and use them when the truck is stuck
+  - **The tube** on the right side is an awning: it rolls out
+  - **The drawers and the shelf** inside: you open them and keep things in them
+- Found while drawing it: the drawers have to sit higher than the bedding, or they run into the sleeping bags. In the second mock-up the counter is 36 cm over the bed and the drawers start at 20 cm
 - The mock-ups are far too heavy for the game as they are. Take the shape and the layout, not the triangles
 - [ ] **Chris:** a few models we own and don't use should stand in the world: the lifted blue pickup, the rusty blue pickup, the burned-out pickup. Not the farm things and not the boxy ones. They are one solid body with loose wheels, 42,000 to 60,000 triangles, so: slim them first, take badges off, and then they are parked cars you can take tires from
 - The tow trucks are off the list for now
@@ -124,7 +134,6 @@ What is hidden where stands in his private notes, and so does the story. This re
 
 ## Still open
 
-- The two trucks a foot longer, so both of them fit in the bed?
 - The woman with the barge: does she stay next to the new trader? **Idea:** she lives out on the river, you only reach her with the kayak, and she trades fish and clay. Chris wants to think about it
 - The questions under the lure tower
 
