@@ -61,11 +61,20 @@ export const PLANTER = { needs: { plank: 6, nails: 8 }, back: { plank: 4 } } as 
 export const DRYING = { hooks: 8, fire: 2, /** How close that fire has to be (m). */ near: 3.5 } as const;
 /**
  * Cutting up an animal. `takes`: seconds with the hunting knife. `with`: what each blade does to that, and to how much meat comes off it: under 1 is quicker, over 1 is more.
- * `hide`, `bones`: what else there is to get, whatever you cut it with.
+ * `parts`: what comes off whole, whatever you cut it with. `steaks`: how many of those, with the hunting knife; `extra` is what each blade does to that. An animal without `steaks` gives plain meat.
+ * `hide`, `bones`: what else there is to get.
  */
 export const CUTTING = {
   takes: { deer: 7, rabbit: 2.4, boar: 7, bear: 11 }, hide: { deer: 1, rabbit: 0, boar: 1, bear: 1 }, bones: { deer: 3, rabbit: 1, boar: 3, bear: 5 },
-  with: { knife: { slow: 0.55, more: 1.25 }, hunting: { slow: 1, more: 1 }, stone: { slow: 1.3, more: 0.75 }, hatchet: { slow: 1.35, more: 0.75 }, fireaxe: { slow: 1.35, more: 0.75 }, stoneaxe: { slow: 1.5, more: 0.75 } },
+  parts: { deer: { leg: 2, ribs: 2 }, rabbit: { rabbit: 1, pelt: 1 } }, steaks: { deer: 2 },
+  with: { knife: { slow: 0.55, more: 1.25, extra: 1 }, hunting: { slow: 1, more: 1, extra: 0 }, stone: { slow: 1.3, more: 0.75, extra: -1 }, hatchet: { slow: 1.35, more: 0.75, extra: -1 }, fireaxe: { slow: 1.35, more: 0.75, extra: -1 }, stoneaxe: { slow: 1.5, more: 0.75, extra: -1 } },
+} as const;
+/**
+ * The big pieces of an animal. `steaks`, `bones`: what you get when you cut one up further. `roasts`: seconds over the fire until it is done. `helpings`: how often a roast leg feeds you.
+ * `dries`: hours on the drying rack, and how much dried meat that is. `pelts`: so many dried ones are worth one rawhide.
+ */
+export const PIECES = {
+  leg: { steaks: 3, bones: 0, roasts: 120, helpings: 4, dries: 20, dried: 3 }, ribs: { steaks: 1, bones: 1, roasts: 50, helpings: 1, dries: 10, dried: 1 }, rabbit: { steaks: 1, bones: 1, roasts: 45, helpings: 1, dries: 10, dried: 1 }, pelt: { dries: 24 }, pelts: 2,
 } as const;
 /** What your companion does by themselves near you. */
 export const HELPS = {

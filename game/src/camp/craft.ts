@@ -1,7 +1,7 @@
 /** Things you make: in your hands anywhere, and the better ones at a crafting table. Pure rules. What stands on the ground (fires, bedrolls, boxes) has its own rules. What only a special bench makes is not in here (docs/CRAFTING.md). */
 import { ITEMS, told, type ItemId, type Pack, type Stack } from '../loot/loot';
 import { has, pay, soFar, type Need } from './camping';
-import { BY_HAND, PLANTER, RAGS, TENT } from './numbers';
+import { BY_HAND, PIECES, PLANTER, RAGS, TENT } from './numbers';
 
 export type Recipe = { label: string; needs: Need; /** Any one of these will do as well. */ any?: { of: readonly ItemId[]; name: string }; /** This one does for all of that one, and it is used first. */ instead?: Partial<Record<ItemId, ItemId>>; /** You need to have it, and you keep it. */ tool?: ItemId; gives: Stack; /** Makes as many as you have the makings for. */ all?: true; /** Only at a crafting table. */ table?: true };
 export const RECIPES = {
@@ -13,6 +13,7 @@ export const RECIPES = {
   salad: { label: 'Garden salad', needs: BY_HAND.salad, gives: { id: 'salad', n: 1 } },
   pitch: { label: 'Pitch', needs: { sap: 2, drywood: 1 }, gives: { id: 'pitch', n: 1 } },
   strips: { label: 'Rope from rawhide', needs: { rawhide: 1 }, gives: { id: 'rope', n: 3 } },
+  pelts: { label: 'Rawhide from pelts', needs: { dryPelt: PIECES.pelts }, gives: { id: 'rawhide', n: 1 } },
   stoneaxe: { label: 'Stone axe', needs: BY_HAND.stone, gives: { id: 'stoneaxe', n: 1 } },
   pickaxe: { label: 'Stone pickaxe', needs: BY_HAND.stone, gives: { id: 'pickaxe', n: 1 } },
   hatchet: { label: 'Hatchet', needs: { scrap: 3, branch: 1, fiber: 2 }, tool: 'hammer', gives: { id: 'hatchet', n: 1 }, table: true },
@@ -36,6 +37,7 @@ export const SAID: Record<RecipeId, { group: string; about: string }> = {
   yarrowWrap: { group: 'For you', about: 'A rag with crushed yarrow on it. Better than a rough bandage, not as good as a clean one.' }, salad: { group: 'For food', about: 'Lettuce, a tomato and an onion, cut up. No fire needed.' },
   pitch: { group: 'For camp', about: 'Seals a rain barrel, so that it holds more. Sap comes along now and then when you cut branches with a hatchet.' },
   strips: { group: 'For camp', about: 'One dried hide, cut into long strips, makes three ropes.' },
+  pelts: { group: 'For camp', about: 'Two dried rabbit pelts, scraped and sewn together, are as good as one rawhide.' },
   stoneaxe: { group: 'Tools', about: 'Cuts a tree down, slowly, and you lose some of the wood. It breaks after a handful of trees.' },
   pickaxe: { group: 'Tools', about: 'Swing it at a rock and the stones come loose, far more than by hand. It breaks in the end.' },
   hatchet: { group: 'Tools', about: 'A steel head tied to a branch. For trees, logs and the dead.' },
@@ -59,7 +61,7 @@ export const STANDS = {
   stick_basket: { label: 'Stick basket', needs: { branch: 8, rope: 2 }, group: 'For your place', about: 'Holds 6 kinds of things. Write on it what is in there. It stands on the ground, on a table or on a rack.', hand: true },
   stick_crate: { label: 'Stick crate', needs: { branch: 12, rope: 3 }, group: 'For your place', about: 'Holds 12 kinds of things, with a label you write yourself.', hand: true },
   tent: { label: 'Tent', needs: TENT, group: 'For camp', about: 'A bed for the two of you: a tarp on the ground, one over it, and both your sleeping bags under it. The bags can be picked up whenever you want.', hand: true },
-  drying_rack: { label: 'Drying rack', needs: { branch: 4, rope: 2 }, group: 'For camp', about: 'Raw meat goes bad in a day, dried meat keeps a week. Fish, hides, nettles, boiled rags and branches dry on it too. Beside a burning fire it goes twice as fast.', hand: true },
+  drying_rack: { label: 'Drying rack', needs: { branch: 4, rope: 2 }, group: 'For camp', about: 'Meat goes bad in a day, dried it keeps a week. Fish, hides, pelts, nettles, boiled rags and branches dry on it too. Beside a burning fire it goes twice as fast.', hand: true },
   rain_barrel: { label: 'Rain barrel', needs: { whole_empty_barrel: 1, parts: 1, cloth: 1 }, group: 'For camp', about: 'Cut open on top, with a tap at the bottom. It fills when it rains, fastest at the edge of a roof, and you can drink out of it. Empty barrels are at the swap meet, behind the self storage and behind the gas station.', hand: true },
   planter_box: { label: 'Planter box', needs: PLANTER.needs, group: 'For your place', about: 'Soil in a wooden frame, a yard wide. Put it outdoors, plant your seeds and water them. It is heavy to carry.', anywhere: true },
   log_stool: { label: 'Log stool', needs: { log: 1 }, group: 'For camp', about: 'A round to sit on. Beside a campfire there are four spots for one: look at a spot and it goes right there.', hand: true },

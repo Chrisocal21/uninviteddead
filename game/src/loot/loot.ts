@@ -16,7 +16,7 @@ export const ITEMS = {
   rounds: { name: 'Pistol rounds', kind: 'ammo', few: [3, 8] }, shells: { name: 'Shotgun shells', kind: 'ammo', few: [2, 4] },
   beans: { name: 'Can of beans', kind: 'food', feeds: 35 }, jerky: { name: 'Jerky', kind: 'food', feeds: 20 }, candy: { name: 'Candy bar', kind: 'food', feeds: 10, lifts: 15 }, crackers: { name: 'Crackers', kind: 'food', feeds: 15 },
   corn: { name: 'Corn', kind: 'crop', feeds: 16, keeps: 120 }, carrot: { name: 'Carrot', kind: 'crop', feeds: 9 }, potato: { name: 'Potato', kind: 'crop', feeds: 14 }, tomato: { name: 'Tomato', kind: 'crop', feeds: 9, wets: 6, keeps: 96 }, onion: { name: 'Onion', kind: 'crop', feeds: 6 }, lettuce: { name: 'Lettuce', kind: 'crop', feeds: 6, wets: 5, keeps: 72 }, strawberry: { name: 'Strawberries', kind: 'crop', feeds: 9, wets: 7, keeps: 48 },
-  raw: { name: 'Raw meat', kind: 'meat', keeps: 24 }, cooked: { name: 'Cooked meat', kind: 'meat', feeds: 45, keeps: 72 },
+  raw: { name: 'Raw steak', kind: 'meat', keeps: 24 }, cooked: { name: 'Cooked steak', kind: 'meat', feeds: 45, keeps: 72 },
   berries: { name: 'Wild berries', kind: 'crop', feeds: 5, wets: 4, lb: 0.2, keeps: 48 },
   huckle: { name: 'Red huckleberries', kind: 'crop', feeds: 5, wets: 4, lb: 0.2, keeps: 48 }, baneberry: { name: 'Baneberries', kind: 'crop', feeds: 1, lb: 0.2, keeps: 96, ills: 8 }, bait: { name: 'Poisoned bait', kind: 'gear', lb: 6, keeps: 72 }, oyster: { name: 'Oyster mushrooms', kind: 'crop', lb: 0.3, keeps: 48 }, nettle: { name: 'Stinging nettles', kind: 'crop', lb: 0.2, keeps: 48 }, cattail: { name: 'Cattail roots', kind: 'crop', lb: 0.5, keeps: 120 },
   nettleSoup: { name: 'Nettle soup', kind: 'meat', feeds: 42, wets: 30, lb: 2, keeps: 72 }, mushrooms: { name: 'Mushrooms and onions', kind: 'meat', feeds: 40, lb: 1, keeps: 72 }, cattailCakes: { name: 'Cattail cakes', kind: 'meat', feeds: 48, lb: 1, keeps: 72 }, venison: { name: 'Huckleberry venison', kind: 'meat', feeds: 82, wets: 6, lb: 2, keeps: 72 }, plankFish: { name: 'Cedar plank trout', kind: 'meat', feeds: 62, lb: 2, keeps: 72 }, fish: { name: 'Rainbow trout', kind: 'meat', lb: 2, keeps: 24 }, grilled: { name: 'Grilled trout', kind: 'meat', feeds: 35, lb: 2, keeps: 72 }, stew: { name: 'Stew', kind: 'meat', feeds: 70, wets: 25, lb: 2, keeps: 72 },
@@ -55,6 +55,8 @@ export const ITEMS = {
   drywood: { name: 'Dry firewood', kind: 'makings', lb: 1 }, wetRags: { name: 'Boiled rags', kind: 'makings', lb: 0.5 }, sap: { name: 'Tree sap', kind: 'makings', lb: 0.2 }, pitch: { name: 'Pitch', kind: 'makings', lb: 0.3 }, bones: { name: 'Bones', kind: 'makings', lb: 0.8 },
   yarrow: { name: 'Yarrow', kind: 'crop', lb: 0.1, keeps: 96 }, nettleSeed: { name: 'Nettle seeds', kind: 'seeds' }, yarrowSeed: { name: 'Yarrow seeds', kind: 'seeds' },
   broth: { name: 'Meat broth', kind: 'meat', feeds: 48, wets: 40, lb: 2, keeps: 72 }, vegBroth: { name: 'Vegetable broth', kind: 'meat', feeds: 34, wets: 40, lb: 2, keeps: 72 }, salad: { name: 'Garden salad', kind: 'meat', feeds: 32, wets: 18, lb: 1, keeps: 48 }, yarrowWrap: { name: 'Yarrow bandage', kind: 'medic', lb: 0.2, heals: YARROW.heals },
+  /** The big pieces of a deer and a rabbit, raw and roasted. */ leg: { name: 'Deer leg', kind: 'meat', lb: 10, keeps: 24 }, ribs: { name: 'Rack of ribs', kind: 'meat', lb: 4, keeps: 24 }, rabbit: { name: 'Skinned rabbit', kind: 'meat', lb: 2.5, keeps: 24 }, pelt: { name: 'Rabbit pelt', kind: 'makings', lb: 0.4, keeps: 72 }, antlers: { name: 'Antlers', kind: 'makings', lb: 4 }, dryPelt: { name: 'Dried rabbit pelt', kind: 'makings', lb: 0.2 },
+  roastLeg: { name: 'Slices of roast leg', kind: 'meat', feeds: 55, lb: 1.5, keeps: 72 }, roastRibs: { name: 'Grilled ribs', kind: 'meat', feeds: 60, lb: 2, keeps: 72 }, roastRabbit: { name: 'Roast rabbit', kind: 'meat', feeds: 65, lb: 1.5, keeps: 72 },
   /** What you put down and picked up again whole. Always the last ones. */ ...WHOLE,
 } as const satisfies Record<string, Item>;
 export type ItemId = keyof typeof ITEMS;
@@ -182,7 +184,7 @@ const STACK: Record<Kind, number> = { build: 12, makings: 12, gear: 1, crop: 8, 
 /** What one of each weighs (lb). */
 const POUNDS: Record<Kind, number> = { build: 4, makings: 2, gear: 6, crop: 0.5, meat: 6, seeds: 0.1, ammo: 0.05, food: 0.8, water: 1, medic: 0.6, clothes: 1.8, melee: 2.5, handgun: 2.5, gun: 7, tool: 0.4, part: 60, mod: 0.3 };
 export const pounds = (s: Stack[]) => s.reduce((t, k) => t + k.n * (item(k.id).lb ?? POUNDS[ITEMS[k.id].kind]), 0);
-const OWN: Partial<Record<ItemId, number>> = { hare: 4, nails: 60, plank: 20, scrap: 20, cloth: 20, parts: 20, stones: 20, log: 6, river: 3 };
+const OWN: Partial<Record<ItemId, number>> = { hare: 4, leg: 2, ribs: 4, rabbit: 4, antlers: 2, nails: 60, plank: 20, scrap: 20, cloth: 20, parts: 20, stones: 20, log: 6, river: 3 };
 export const PLACES = 16, most = (id: ItemId) => OWN[id] ?? STACK[ITEMS[id].kind];
 /** It goes in the side pockets and takes up no place. */
 export const pocketed = (id: ItemId) => ITEMS[id].kind === 'mod';

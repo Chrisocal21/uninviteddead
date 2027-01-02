@@ -1,6 +1,6 @@
 /** Where a pan, a pot or a patty stands on each kind of fire. Nothing stands in the middle, right over the flames: there are four places round the sides, as on a stove. Pure rules. */
 import type { ItemId } from '../loot/loot';
-import { RECIPES, type Dish, type RecipeId, type Where } from './recipes';
+import { RECIPES, type Dish, type Recipe, type RecipeId, type Where } from './recipes';
 
 /** `bare`: a fire on the ground and nothing over it. One pan sits right in the embers at its edge. `ring`: the same with a grate over it. `camp`: the same, with somebody's pan still on it. `tripod`: a pot hangs over it, and the grate is under that. `barrel`: a grate over its rim. `stove`: two plates. */
 export type HobKind = 'bare' | 'ring' | 'camp' | 'tripod' | 'barrel' | 'stove';
@@ -31,7 +31,13 @@ export const placeOn = (f: { x: number; y: number; z: number; yaw: number }, kin
 /** All that is over this fire. */
 export const dishesAt = (all: readonly Dish[], f: { x: number; z: number } | null): Dish[] => (f ? all.filter((d) => Math.hypot(d.x - f.x, d.z - f.z) < 0.6) : []);
 /** The places where nothing stands yet. */
-export const freeOn = (all: readonly Dish[], f: { x: number; z: number }, kind: HobKind, where: Where): number[] => { const taken = dishesAt(all, f).map((d) => d.slot); return placesFor(kind, where).filter((i) => !taken.includes(i)); };
+export const freeOn = (all: readonly Dish[], f: { x: number; z: number }, kind: HobKind, where: Where): number[] => { const taken = dishesAt(all, f).flatMap(slotsOf); return placesFor(kind, where).filter((i) => !taken.includes(i)); };
+/** The places it takes: a leg lies across two. */
+export const slotsOf = (d: Pick<Dish, 'id' | 'slot'>): number[] => (d.slot === undefined ? [] : (RECIPES[d.id] as Recipe).wide ? [d.slot, d.slot + 1] : [d.slot]);
+/** Too big for a pan. */
+export const needsGrate = (id: RecipeId): boolean => !!(RECIPES[id] as Recipe).grated;
+/** The same for this dish: one that lies across two places needs both, side by side, and what is too big for a pan needs a grate. */
+export const freeFor = (all: readonly Dish[], f: { x: number; z: number }, kind: HobKind, id: RecipeId): number[] => { const { where, wide, grated } = RECIPES[id] as Recipe, free = grated && inPan(kind) ? [] : freeOn(all, f, kind, where); return wide ? free.filter((i) => i % 2 === 0 && free.includes(i + 1)) : free; };
 /** The one of these you look at: the nearest to where your eyes go, and never one behind you. */
 export function lookedAt(eye: { x: number; y: number; z: number }, way: { x: number; y: number; z: number }, spots: readonly { x: number; y: number; z: number }[], within = 0.2): number {
   let best = -1, least = within; spots.forEach((s, i) => { const x = s.x - eye.x, y = s.y - eye.y, z = s.z - eye.z, t = x * way.x + y * way.y + z * way.z; if (t <= 0) return; const off = Math.hypot(x - way.x * t, y - way.y * t, z - way.z * t); if (off < least) { least = off; best = i; } }); return best;

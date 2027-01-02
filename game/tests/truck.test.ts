@@ -60,12 +60,12 @@ describe('the bed', () => {
     go(7, /take corn/); go(9, /take the bedroll/); go(6, /take/); go(8, /take/); expect(b.length).toBe(1); expect(all(b, p)).toEqual(before);
   });
   it('fills a bag up and then no more', () => { const bag = { box: 'bag' as const, stacks: [] as Stack[] }, ids = ['beans', 'jerky', 'candy', 'crackers', 'shirt', 'jeans', 'boots'] as const; ids.forEach((id, i) => expect(fill(bag, { id, n: 1 })).toBe(i < BAG ? 0 : 1)); expect(fill(bag, { id: 'corn', n: 2 })).toBe(2); });
-  it('takes an animal in whole, gives it back, or cuts it up only when there is room for the meat', () => {
+  it('takes an animal in whole, gives it back, or cuts it up, and what does not fit lies beside it', () => {
     const b: Stowed[] = [], p = new Pack(); let up: Game | null = deer; const lift = (g: Game | null) => { up = g; };
     choices(b, 0, p, up, false, lift)[0].act(); expect(up).toBeNull(); expect(inCell(b, 0)).not.toBeNull(); expect(choices(b, 0, p, rabbit, false, lift).length).toBe(1);
     expect(choices(b, 0, p, null, false, lift).length).toBe(1); choices(b, 0, p, null, false, lift)[0].act(); expect(up).toEqual(deer); expect(b).toEqual([]);
-    const full = new Pack(); for (let i = 0; i < full.places; i++) full.add({ id: 'bat', n: 1 }); expect(butcher(deer, full)).toBeNull(); expect(full.count('raw')).toBe(0);
-    stow(b, { game: deer }); expect(choices(b, 0, p, null, true, lift)[0].act()).toMatch(/Raw meat x4/); expect(b).toEqual([]);
+    const full = new Pack(); for (let i = 0; i < full.places; i++) full.add({ id: 'bat', n: 1 }); const left: Stack[] = []; butcher(deer, full, (s) => { left.push(...s); }); expect(full.count('raw')).toBe(0); expect(left).toEqual(expect.arrayContaining([{ id: 'leg', n: 2 }, { id: 'raw', n: 2 }]));
+    stow(b, { game: deer }); expect(choices(b, 0, p, null, true, lift)[0].act()).toMatch(/Deer leg x2, Rack of ribs x2, Raw steak x2/); expect(b).toEqual([]);
   });
   it('is pointed at from behind, and what stands there is found before the floor behind it', () => {
     const b = firstLoad(), look = (z: number, x = 0, y = BED.floor) => cellAt(...from([0, 1.67, -3.75], [x, y, z]), 3.2, b)?.cell; expect(look(-1.02, -0.2)).toBe(0); expect(look(-2.22, -0.2)).toBe(0); expect(look(-2.22, 0.45, 0.66)).toBe(8); stow(b, { roll: true }, 8); expect(look(-2.22, 0.45, 0.95)).toBe(11); expect(spotFor(b, { game: deer })).toBe(0); expect(cellAt(...from([0, 1.67, -9], [0, 0.6, -2]), 3.2, b)).toBeNull();

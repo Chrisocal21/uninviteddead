@@ -6,9 +6,11 @@ import type { ItemId } from '../loot/loot';
 import { ROUND, type Prop } from '../world/camps';
 import { lying } from '../world/campsite';
 import { soup, swimming, type Bit } from './broth';
+import { isJoint } from './joints';
+import { laid } from './jointsView';
 import { inPan, HOBS, HOOK, placeAt, type HobKind } from './hobs';
 import { THICK, WIDE, flatbread, onStick, patty, type Piece } from './patty';
-import { POT, RECIPES, burnsAt, stageAt, type Dish, type RecipeId } from './recipes';
+import { POT, RECIPES, burnsAt, stageAt, type Dish, type Recipe, type RecipeId } from './recipes';
 
 /** The fire under it: where its foot is, which way it looks, and what kind it is. */
 export type Under = { kind: HobKind; x: number; y: number; z: number; yaw: number };
@@ -20,6 +22,10 @@ const SEEN = 45, PUFFS = 5, BEADS = 11, BLACK = new Color('#0d0a08');
 const PANS: Partial<Record<RecipeId, { what: ItemId; then?: ItemId; long: number; each: number; most: number }>> = {
   steak: { what: 'raw', then: 'cooked', long: 0.13, each: 1, most: 3 }, venison: { what: 'raw', then: 'cooked', long: 0.13, each: 1, most: 3 }, plankFish: { what: 'fish', long: 0.23, each: 1, most: 2 }, trout: { what: 'fish', long: 0.24, each: 1, most: 2 }, potatoes: { what: 'potato', long: 0.07, each: 2, most: 6 }, corn: { what: 'corn', long: 0.17, each: 2, most: 4 },
 };
+/** The big pieces that lie there whole, and how long one may be in a pan (m). */
+const JOINT: Partial<Record<RecipeId, 'leg' | 'ribs' | 'rabbit'>> = { roastLeg: 'leg', ribs: 'ribs', rabbit: 'rabbit' }, IN_PAN = 0.215;
+/** The middle between two places. */
+const between = (a: ReturnType<typeof placeAt>, b: ReturnType<typeof placeAt>): ReturnType<typeof placeAt> => { const u = (a.u + b.u) / 2, v = (a.v + b.v) / 2; return { u, v, y: a.y, turn: -Math.atan2(v, u) }; };
 /** From raw to done, and what a dish of lumps looks like either way. */
 const MIXED: Partial<Record<RecipeId, { raw: Parameters<typeof lumps>[2]; done: string }>> = {
   skillet: { raw: [[8, '#d8ccb4', 0.022, 0.5], [6, '#c9bca4', 0.018, 0.5], [6, '#ece4cc', 0.01]], done: '#a8783e' }, cattailCakes: { raw: [[3, '#e2d6b4', 0.036, 0.42]], done: '#b98a48' },
@@ -66,7 +72,7 @@ export function createCooking(o: { copy(what: Prop): Object3D; things: ReadonlyM
   /** Its own colors, so this one can turn brown and the one in your pack does not. `to`: what it becomes; none: what it is. */
   const own = (of: Object3D, skins: Drawn['skins'], to?: string) => { const mine = new Map<Material, MeshStandardMaterial>(); of.traverse((m) => { if (!(m instanceof Mesh)) return; m.castShadow = false; m.receiveShadow = true; const was = m.material as MeshStandardMaterial; let is = mine.get(was); if (!is) { mine.set(was, (is = calm(was.clone()))); skins.push({ m: is, from: is.color.clone(), to: to ? new Color(to).multiplyScalar(is.map ? 1 : 0.42) : is.color.clone() }); } m.material = is; }); return of; };
   const make = (d: Dish, f: Under): Drawn => {
-    const g = new Group(), stand = new Group(), food = new Group(), skins: Drawn['skins'] = [], { where } = RECIPES[d.id], slot = d.slot ?? 0, pot = where === 'pot', hung = slot === HOOK, at = placeAt(f.kind, slot), size = hung ? 1 : HOBS[f.kind].size * (pot ? 0.86 : 1), bare = where === 'grate' && !inPan(f.kind), r: Drawn = { g, raw: null, turned: null, skins, steam: [], from: { u: at.u, v: at.v, y: at.y + (pot ? 0.17 : 0.03) }, swims: null, soup: null, level: null, pieces: [], drops: [] };
+    const g = new Group(), stand = new Group(), food = new Group(), skins: Drawn['skins'] = [], { where } = RECIPES[d.id], slot = d.slot ?? 0, pot = where === 'pot', hung = slot === HOOK, wide = !!(RECIPES[d.id] as Recipe).wide, at = wide ? between(placeAt(f.kind, slot), placeAt(f.kind, slot + 1)) : placeAt(f.kind, slot), size = hung ? 1 : HOBS[f.kind].size * (pot ? 0.86 : 1), bare = where === 'grate' && !inPan(f.kind), r: Drawn = { g, raw: null, turned: null, skins, steam: [], from: { u: at.u, v: at.v, y: at.y + (pot ? 0.17 : 0.03) }, swims: null, soup: null, level: null, pieces: [], drops: [] };
     stand.position.set(at.u, at.y, at.v); stand.rotation.y = at.turn; stand.scale.setScalar(bare ? 1 : size); stand.add(food); g.add(stand);
     if (!bare && !(f.kind === 'camp' && slot === 0) && !hung) { const m = iron(pot ? 'cooking_pot' : 'frying_pan'); m.position.set(pot ? 0 : -ROUND, 0, 0); m.rotation.set(0, pot ? 0.4 : 0, 0); stand.add(m); }
     if (f.kind === 'camp' && slot === 0) stand.scale.setScalar(1);
@@ -74,6 +80,8 @@ export function createCooking(o: { copy(what: Prop): Object3D; things: ReadonlyM
     if (pot) {
       const water = d.id === 'boiled', wet = water ? '#4f625f' : BROTH[RECIPES[d.id].makes as keyof typeof BROTH].wet; r.soup = soup(wet, water || d.id === 'berryTea' || d.id === 'coffee', water); shiny(r.soup.material); r.drops.push(r.soup.material); r.level = food; food.add(r.soup.mesh);
       r.swims = swimming(SWIMS[d.id] ?? [], d.id.length); r.swims.traverse((m) => { if (m instanceof Mesh) { shiny(m.material as Material); r.drops.push(m.material as Material); } }); food.add(r.swims);
+    } else if (isJoint(JOINT[d.id] ?? '')) { // one big piece, flat on the iron, its long way round the fire
+      const id = JOINT[d.id]!, it = laid(o.things.get(id)!, id, bare ? Infinity : IN_PAN); own(it, skins, '#5f351a'); it.position.y = bare ? 0 : FLOOR; it.rotation.y = bare ? Math.PI / 2 : 0.3; food.add(it);
     } else if (where === 'grate') {
       for (let i = 0; i < d.n; i++) {
         const meat = d.id === 'patties', q = slot * 3 + i, p = meat ? patty(0, 0, q, bare) : d.id === 'bread' ? flatbread(0, 0, q) : onStick(0, 0, q), beads = meat ? new InstancedMesh(bead, fat, BEADS) : null, x = d.n > 1 ? (i ? 0.061 : -0.061) : 0; for (const m of p.materials) shiny(m);
@@ -127,6 +135,6 @@ export function createCooking(o: { copy(what: Prop): Object3D; things: ReadonlyM
     /** It is not lit by the flames, so it says how far your eyes have opened for the dark. */
     see(exposure: number) { seen = Math.max(0.4, exposure); most.value = 1.5 / seen; },
     /** One of each kind here while the shaders are made; null puts them out of sight. They are kept: what nobody uses any more is thrown away, and would have to be made again in play. Two soups: the very first one is written down in another order than all that follow, so it is not enough. */
-    warm(at: { x: number; y: number; z: number } | null) { if (!at) for (const r of warmed) object.remove(r.g); else (['skewers', 'stew', 'berryTea', 'hash', 'patties', 'bread', 'steak'] as const).forEach((id, i) => { const slot = i % 4; const r = make({ ...at, id, n: 1, secs: 1, used: [], slot }, { kind: 'ring', ...at, yaw: 0 }); if (r.turned) r.turned.visible = true; for (const s of r.steam) s.m.opacity = 0.1; warmed.push(r); object.add(r.g); }); },
+    warm(at: { x: number; y: number; z: number } | null) { if (!at) for (const r of warmed) object.remove(r.g); else (['skewers', 'stew', 'berryTea', 'hash', 'patties', 'bread', 'steak', 'ribs'] as const).forEach((id, i) => { const slot = i % 4; const r = make({ ...at, id, n: 1, secs: 1, used: [], slot }, { kind: 'ring', ...at, yaw: 0 }); if (r.turned) r.turned.visible = true; for (const s of r.steam) s.m.opacity = 0.1; warmed.push(r); object.add(r.g); }); },
   };
 }

@@ -3,7 +3,7 @@
  * WildMesh 3D's (CC BY 4.0), slimmed for Open Most Days: to change it for another, make a bear.glb with the movements named in `BEAR_MOVES`. Grazing, looking up, lying down
  * and the raised white tail are bent into the bones here. The stride blending is from Least Concern's enemies/animalModels.ts.
  */
-import { AnimationMixer, Box3, type BufferGeometry, FrontSide, Group, MeshStandardNodeMaterial, Quaternion, Sphere, Vector3, type AnimationAction, type AnimationClip, type Camera, type MeshStandardMaterial, type Object3D, type SkinnedMesh } from 'three/webgpu';
+import { AnimationMixer, Box3, BufferAttribute, BufferGeometry, FrontSide, Group, Mesh, MeshStandardNodeMaterial, Quaternion, Sphere, Vector3, type AnimationAction, type AnimationClip, type Camera, type MeshStandardMaterial, type Object3D, type SkinnedMesh } from 'three/webgpu';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { Tier } from '../land';
@@ -54,6 +54,7 @@ type Moves = { acts: Record<Move, AnimationAction>; was: Animal['state'] | null;
 
 type Bones = Pick<Look, 'eat' | 'lie' | 'flag'>;
 export type AnimalView = {
+  /** A pair of antlers, cut off the buck. */ antlers: Object3D;
   object: Group;
   update(dt: number, camera: Camera): void;
   /** A dead one lying on its side with its legs drawn up, its middle at (0, 0, 0) and its nose along +z: to carry, or to lay in a truck. */
@@ -100,6 +101,16 @@ export function doe(buck: BufferGeometry): BufferGeometry {
   return g;
 }
 
+/** The antlers of the buck's own model and nothing else, lying with their middle at 0, in metres. */
+function antlersOf(scene: Object3D, scale: number): Object3D {
+  const out = new Group(), v = new Vector3(); scene.updateMatrixWorld(true);
+  scene.traverse((o) => {
+    const m = o as SkinnedMesh; if (!m.isSkinnedMesh) return; const g = m.geometry, p = g.getAttribute('position'), bald = doe(g).getAttribute('position'), index = g.getIndex()!, moved = (i: number) => p.getX(i) !== bald.getX(i) || p.getY(i) !== bald.getY(i) || p.getZ(i) !== bald.getZ(i), keep: number[] = [];
+    for (let i = 0; i < index.count; i += 3) { const all = [0, 1, 2].map((k) => index.getX(i + k)); if (all.every(moved)) keep.push(...all); } if (!keep.length) return;
+    m.skeleton.update(); const at = new Float32Array(keep.length * 3), uv = new Float32Array(keep.length * 2), was = g.getAttribute('uv'), one = new BufferGeometry(); keep.forEach((i, k) => { m.getVertexPosition(i, v); v.applyMatrix4(m.matrixWorld).toArray(at, k * 3); uv[k * 2] = was.getX(i); uv[k * 2 + 1] = was.getY(i); });
+    one.setAttribute('position', new BufferAttribute(at, 3)); one.setAttribute('uv', new BufferAttribute(uv, 2)); one.computeVertexNormals(); one.center(); one.scale(scale, scale, scale); out.add(new Mesh(one, new MeshStandardNodeMaterial({ map: (m.material as MeshStandardMaterial).map, roughness: 0.9, metalness: 0 })));
+  }); return out;
+}
 /** Seconds it takes to melt out of a run into dead weight. */
 const MELT = 0.22;
 const X = new Vector3(1, 0, 0), q = new Quaternion(), toward = (v: number, to: number, k: number) => v + (to - v) * Math.min(1, k);
@@ -222,7 +233,7 @@ export async function createAnimals(animals: readonly Animal[], heightAt: (x: nu
     const heap = new Heap(ground((x, z) => floor(at.x + x, at.z + z) - at.y)), f: Falling = { ...limpOne(g), heap, age: 0, was }; lay(heap); f.object.position.set(at.x, at.y, at.z); f.bend(heap, 0, was, was ? 0 : 1); falling.add(f); return f;
   };
   return {
-    object,
+    object, antlers: antlersOf(files.deer.gltf.scene, files.deer.scale),
     limp: limpOne,
     slung(g) { const h = slung(told(g)), { object, bend } = limpOne(g); bend(h, 0); return { object, legs: new Vector3(...heldAt(h)), rump: new Vector3(...h.at(0, 'top3')) }; },
     racked(g) { const { object, bend } = limpOne(g); bend(racked(told(g)), 0); return object; },

@@ -23,8 +23,8 @@ describe('the prep table', () => {
     expect(batch('cut', pack(['onion', 8]))).toBe(1); expect(batch('cut', pack(['raw', 3]))).toBe(3); expect(batch('grind', pack(['raw', 3]))).toBe(0);
   });
   it('says what it will do, and what is missing', () => {
-    expect(sayPrep('cut', pack(['raw', 1]))).toBe('cut up the meat'); expect(sayPrep('cut', pack(['raw', 4], ['onion', 2]))).toBe('cut up 4 pieces of meat and 2 onions'); expect(sayPrep('grind', pack(['cubes', 4]))).toBe('grind 4 pieces of meat'); expect(sayPrep('crush', pack(['nettle', 1], ['chopped', 1]))).toBe('crush a nettle and an onion'); expect(sayPrep('mix', pack(['ground', 2], ['rub', 2]))).toBe('mix it and shape 4 patties');
-    expect(wanting(pack())).toContain('raw meat'); expect(wanting(pack(['ground', 1]))).toContain('nettles and onions'); expect(wanting(pack(['ground', 1], ['onion', 1]))).not.toContain('onion'); expect(prepare('grind', pack())).toEqual({ made: 0, say: 'Something is missing' });
+    expect(sayPrep('cut', pack(['raw', 1]))).toBe('cut up the steak'); expect(sayPrep('cut', pack(['raw', 4], ['onion', 2]))).toBe('cut up 4 steaks and 2 onions'); expect(sayPrep('grind', pack(['cubes', 4]))).toBe('grind 4 pieces of meat'); expect(sayPrep('crush', pack(['nettle', 1], ['chopped', 1]))).toBe('crush a nettle and an onion'); expect(sayPrep('mix', pack(['ground', 2], ['rub', 2]))).toBe('mix it and shape 4 patties');
+    expect(wanting(pack())).toContain('raw steaks'); expect(wanting(pack(['ground', 1]))).toContain('nettles and onions'); expect(wanting(pack(['ground', 1], ['onion', 1]))).not.toContain('onion'); expect(prepare('grind', pack())).toEqual({ made: 0, say: 'Something is missing' });
     expect(prepare('cut', pack(['raw', 2], ['onion', 1])).say).toBe('Ready: Cut meat x2, Chopped onion');
   });
   it('loses nothing when the pack is full', () => {

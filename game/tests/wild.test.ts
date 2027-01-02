@@ -50,7 +50,7 @@ describe('wild food', () => {
 describe('food that goes bad', () => {
   it('starts when you get it, warns you before, and is gone after its time', () => {
     const p: Stack[] = [{ id: 'huckle', n: 3 }, { id: 'beans', n: 2 }]; expect(age(p, 100)).toEqual([]); expect(p[0].by).toBe(148); expect(p[1].by).toBeUndefined(); expect(soon(p, 120)).toEqual([]); expect(soon(p, 142).map((s) => s.id)).toEqual(['huckle']);
-    expect(age(p, 148).map((s) => s.id)).toEqual(['huckle']); expect(p.map((s) => s.id)).toEqual(['beans']); expect(named([{ id: 'raw', n: 1 }, { id: 'huckle', n: 1 }])).toBe('raw meat and red huckleberries');
+    expect(age(p, 148).map((s) => s.id)).toEqual(['huckle']); expect(p.map((s) => s.id)).toEqual(['beans']); expect(named([{ id: 'raw', n: 1 }, { id: 'huckle', n: 1 }])).toBe('raw steak and red huckleberries');
   });
   it('keeps four times as long in the cold', () => { const run = (cold: boolean) => { const p: Stack[] = [{ id: 'raw', n: 1 }]; let h = 0; age(p, 0, 0, cold); while (p.length && h < 999) { h++; age(p, h, 1, cold); } return h; }; expect(run(false)).toBe(24); expect(run(true)).toBeGreaterThanOrEqual(24 * COLD - 1); expect(run(true)).toBeLessThanOrEqual(24 * COLD + 4); expect(keepsText('raw')).toBe('Keeps a day, and 4 times as long in a fridge with power'); expect(keepsText('beans')).toBe(''); });
   it('stays as old as it is when it goes into a pack, and two lots of it meet in the middle', () => { const p = new Pack(); p.add({ id: 'huckle', n: 2, by: 100 }); p.add({ id: 'huckle', n: 2, by: 140 }); expect(p.stacks).toEqual([{ id: 'huckle', n: 4, by: 120 }]); p.add({ id: 'beans', n: 1 }); expect(p.stacks[1]).toEqual({ id: 'beans', n: 1 }); });

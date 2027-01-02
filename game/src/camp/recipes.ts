@@ -1,20 +1,22 @@
 /** The recipe book: what goes in, where it is cooked, how long, and what comes off the fire. Pure rules, no page. The page is `menu/cooking.ts`, the pots and pans are in `cookingView.ts`. */
 import { ITEMS, leaves, type ItemId, type Pack, type Stack } from '../loot/loot';
+import { PIECES } from './numbers';
 import { OURS } from '../world/names';
 
 /** Any one of these will do for one part of a dish. The least worth having comes first. */
 export const PARTS = {
-  grounds: ['grounds'], river: ['river'], meat: ['raw'], fish: ['fish'], flesh: ['fish', 'cubes', 'raw', 'dried', 'driedFish', 'grilled', 'cooked'], root: ['carrot', 'potato', 'onion'], green: ['nettle', 'cattail', 'oyster', 'onion', 'lettuce', 'carrot', 'tomato', 'potato', 'corn'], fruit: ['berries', 'huckle', 'strawberry'], huckle: ['huckle'], nettle: ['nettle'], oyster: ['oyster'], cattail: ['cattail'], board: ['plank'], patty: ['pink', 'patty'], skewer: ['redSkewers', 'skewer'], dough: ['dough'], cubes: ['cubes'], mince: ['ground', 'cubes', 'raw'], chopped: ['chopped'], rub: ['rub'], beans: ['beans'], corn: ['corn'], potato: ['potato'], onion: ['onion'], tomato: ['tomato'], crackers: ['crackers'], water: ['river', 'water'], roast: ['cooked'],
+  grounds: ['grounds'], river: ['river'], meat: ['raw'], fish: ['fish'], flesh: ['fish', 'cubes', 'raw', 'rabbit', 'dried', 'driedFish', 'grilled', 'cooked'], root: ['carrot', 'potato', 'onion'], green: ['nettle', 'cattail', 'oyster', 'onion', 'lettuce', 'carrot', 'tomato', 'potato', 'corn'], fruit: ['berries', 'huckle', 'strawberry'], huckle: ['huckle'], nettle: ['nettle'], oyster: ['oyster'], cattail: ['cattail'], board: ['plank'], patty: ['pink', 'patty'], skewer: ['redSkewers', 'skewer'], dough: ['dough'], cubes: ['cubes'], mince: ['ground', 'cubes', 'raw'], chopped: ['chopped'], rub: ['rub'], beans: ['beans'], corn: ['corn'], potato: ['potato'], onion: ['onion'], tomato: ['tomato'], crackers: ['crackers'], water: ['river', 'water'], roast: ['cooked'], leg: ['leg'], ribs: ['ribs'], rabbit: ['rabbit'],
 } as const satisfies Record<string, readonly ItemId[]>;
 export type Part = keyof typeof PARTS;
 /** What the page calls each part, and where you get it. */
 export const PART_NAMES: Record<Part, { name: string; from: string }> = {
-  grounds: { name: 'Coffee', from: 'In kitchens, the diner and the grocery store' }, river: { name: 'River water', from: 'Fill a bottle at the river or a tank' }, meat: { name: 'Raw meat', from: 'Hunt deer, boar or rabbits' }, fish: { name: 'Trout', from: 'Make a rod and fish in deep water' }, flesh: { name: 'Meat or fish', from: 'Hunt, or fish in deep water' },
+  grounds: { name: 'Coffee', from: 'In kitchens, the diner and the grocery store' }, river: { name: 'River water', from: 'Fill a bottle at the river or a tank' }, meat: { name: 'Raw steak', from: 'Hunt deer or boar, or cut up a leg, ribs or a rabbit' }, fish: { name: 'Trout', from: 'Make a rod and fish in deep water' }, flesh: { name: 'Meat or fish', from: 'Hunt, or fish in deep water' },
   root: { name: 'Carrot, potato or onion', from: 'Grow them, or look in old gardens' }, green: { name: 'Any vegetable or wild green', from: 'Grow them, or look in the woods' }, fruit: { name: 'Berries', from: 'Pick them in the woods, or grow strawberries' },
   huckle: { name: 'Red huckleberries', from: 'They grow out of old stumps and logs' }, nettle: { name: 'Stinging nettles', from: 'Under alders, where it is damp, or grow them' }, oyster: { name: 'Oyster mushrooms', from: 'On dead trees that still stand' }, cattail: { name: 'Cattail roots', from: 'In still, shallow water' }, board: { name: 'A plank', from: 'Take wooden things apart, or cut up logs' }, patty: { name: 'Raw patties', from: 'Make them at a prep table: meat, nettles and onions' }, skewer: { name: 'Raw skewers', from: 'Make them at a prep table: cut meat, onion and a branch' }, dough: { name: 'Flatbread dough', from: 'Make it at a prep table: cattail roots and water' },
-  cubes: { name: 'Cut meat', from: 'Cut raw meat up at a prep table' }, mince: { name: 'Meat, ground, cut or whole', from: 'Hunt deer, boar or rabbits' }, chopped: { name: 'Chopped onion', from: 'Cut an onion up at a prep table' }, rub: { name: 'Nettle and onion rub', from: 'Crush nettles and onions at a prep table' },
+  cubes: { name: 'Cut meat', from: 'Cut raw steaks up at a prep table' }, mince: { name: 'Meat, ground, cut or whole', from: 'Hunt deer, boar or rabbits' }, chopped: { name: 'Chopped onion', from: 'Cut an onion up at a prep table' }, rub: { name: 'Nettle and onion rub', from: 'Crush nettles and onions at a prep table' },
   beans: { name: 'Can of beans', from: 'Search kitchens and shops' }, corn: { name: 'Corn', from: 'Grow it, or look in old gardens' }, potato: { name: 'Potatoes', from: 'Grow them, or look in old gardens' }, onion: { name: 'Onion', from: 'Grow them, or look in old gardens' },
-  tomato: { name: 'Tomato', from: 'Grow them, or look in old gardens' }, crackers: { name: 'Crackers', from: 'Search kitchens and shops' }, water: { name: 'Water, any kind', from: 'Fill a bottle at the river' }, roast: { name: 'Cooked meat', from: 'Cook raw meat over a fire' },
+  tomato: { name: 'Tomato', from: 'Grow them, or look in old gardens' }, crackers: { name: 'Crackers', from: 'Search kitchens and shops' }, water: { name: 'Water, any kind', from: 'Fill a bottle at the river' }, roast: { name: 'Cooked steak', from: 'Cook a raw steak over a fire' },
+  leg: { name: 'Deer leg', from: 'Cut up a deer' }, ribs: { name: 'Rack of ribs', from: 'Cut up a deer' }, rabbit: { name: 'Skinned rabbit', from: 'Cut up a rabbit, or catch one in a snare' },
 };
 /** In a pan over the flames, in a pot that hangs over them, or straight on the grate. */
 export type Where = 'fire' | 'pot' | 'grate';
@@ -25,7 +27,7 @@ export type Buff = { what: Good; hours: number };
 export const GOODS: Record<Good, { name: string; does: string }> = {
   full: { name: 'Full', does: 'you do not get hungry' }, rested: { name: 'Rested', does: 'you run longer and heal faster' }, warm: { name: 'Warm', does: 'you heal twice as fast' }, strong: { name: 'Strong', does: 'your blows land harder' }, awake: { name: 'Awake', does: 'you tire slower' },
 };
-export type Recipe = { name: string; about: string; needs: Partial<Record<Part, number>>; where: Where; /** Until it is done (s). */ secs: number; makes: ItemId; buff: Buff | null; /** What it does besides, from what it is seasoned with. */ also?: Buff; /** What it is when you take it off too early. Without it, it stays on until it is done. */ early?: ItemId; /** You know it from the start. The others you find on cards in kitchens. */ known: boolean };
+export type Recipe = { name: string; about: string; needs: Partial<Record<Part, number>>; where: Where; /** Until it is done (s). */ secs: number; makes: ItemId; buff: Buff | null; /** What it does besides, from what it is seasoned with. */ also?: Buff; /** What it is when you take it off too early. Without it, it stays on until it is done. */ early?: ItemId; /** How many come off the fire for each that went on. */ gives?: number; /** One big piece: never two in one place, or in one pan. */ big?: true; /** It lies across two places. */ wide?: true; /** Too big for a pan: it takes a grate. */ grated?: true; /** You know it from the start. The others you find on cards in kitchens. */ known: boolean };
 export const RECIPES = {
   steak: { name: 'Fire-grilled meat', about: 'Nothing but meat and a hot pan.', needs: { meat: 1 }, where: 'fire', secs: 12, makes: 'cooked', buff: null, known: true },
   trout: { name: 'Grilled fish', about: 'Fresh from the river, crisp skin.', needs: { fish: 1 }, where: 'fire', secs: 9, makes: 'grilled', buff: null, known: true },
@@ -54,6 +56,9 @@ export const RECIPES = {
   boiled: { name: 'Boiled water', about: 'River water makes you sick. Once it has boiled it is safe, and you fill your bottles out of the pot.', needs: { river: 1 }, where: 'pot', secs: 15, makes: 'water', buff: null, known: true },
   broth: { name: 'Meat broth', about: 'Cooked meat you have too much of, boiled until the water tastes of it. Safe to drink, and it fills you too.', needs: { roast: 1, water: 1 }, where: 'pot', secs: 16, makes: 'broth', buff: { what: 'warm', hours: 4 }, known: true },
   vegBroth: { name: 'Vegetable broth', about: 'Whatever is green, or came out of the ground, boiled until the water tastes of it. Safe to drink.', needs: { green: 2, water: 1 }, where: 'pot', secs: 14, makes: 'vegBroth', buff: { what: 'warm', hours: 3 }, known: true },
+  roastLeg: { name: 'Roast leg', about: 'A whole leg over the fire. It takes its time and half the grate, and then it feeds you four times.', needs: { leg: 1 }, where: 'grate', secs: PIECES.leg.roasts, makes: 'roastLeg', gives: PIECES.leg.helpings, big: true, wide: true, grated: true, buff: null, known: true },
+  ribs: { name: 'Grilled ribs', about: 'Bones down on the hot iron, until the meat comes off by itself.', needs: { ribs: 1 }, where: 'grate', secs: PIECES.ribs.roasts, makes: 'roastRibs', big: true, grated: true, buff: null, known: true },
+  rabbit: { name: 'Roast rabbit', about: 'Whole, on its back, over the fire or in a pan. Enough for one hungry person.', needs: { rabbit: 1 }, where: 'grate', secs: PIECES.rabbit.roasts, makes: 'roastRabbit', big: true, buff: null, known: true },
 } as const satisfies Record<string, Recipe>;
 export type RecipeId = keyof typeof RECIPES;
 export const RECIPE_IDS = Object.keys(RECIPES) as RecipeId[];
@@ -80,7 +85,7 @@ export const MOST = 4;
 /** A pot is bigger. It can stand at your camp for days, and you take a bowl out of it when you are hungry (Chris, Dec 30, 2026). */
 export const POT = 8;
 /** What goes straight on the grate lies there one by one, one on each place. On a stove it needs a pan, and two fit in that. */
-export const perPlace = (id: RecipeId, stove: boolean): number => (RECIPES[id].where === 'pot' ? POT : RECIPES[id].where !== 'grate' ? MOST : stove ? 2 : 1);
+export const perPlace = (id: RecipeId, stove: boolean): number => (RECIPES[id].where === 'pot' ? POT : RECIPES[id].where !== 'grate' ? MOST : stove && !(RECIPES[id] as Recipe).big ? 2 : 1);
 /** How many portions there is enough for, up to `most`. */
 export function portions(id: RecipeId, p: Pick<Pack, 'count'>, most = MOST): number { let n = 0; while (n < most && !Object.keys(gather(id, p, n + 1).short).length) n++; return n; }
 
@@ -119,7 +124,7 @@ export function takeOff(d: Dish): Stack[] | null {
   if (d.id === 'boiled') return [...d.used, ...ironOf(d)]; // what is still in it you pour out
   const stage = stageAt(d.id, d.secs), { early, secs } = RECIPES[d.id] as Recipe; if (stage === 'raw' || stage === 'nearly') return !early ? null : d.secs / secs < STILL_RAW ? [...d.used, ...ironOf(d)] : [{ id: early, n: d.n }, ...ironOf(d)];
   const empty = new Map<ItemId, number>(); for (const s of d.used) { const rest = s.id === 'river' ? 'bottle' : leaves(s.id); if (rest) empty.set(rest, (empty.get(rest) ?? 0) + s.n); }
-  return [{ id: stage === 'done' ? RECIPES[d.id].makes : stage === 'charred' ? 'scorched' : 'burnt', n: d.n }, ...[...empty].map(([id, n]) => ({ id, n })), ...ironOf(d)];
+  return [{ id: stage === 'done' ? RECIPES[d.id].makes : stage === 'charred' ? 'scorched' : 'burnt', n: d.n * ((RECIPES[d.id] as Recipe).gives ?? 1) }, ...[...empty].map(([id, n]) => ({ id, n })), ...ironOf(d)];
 }
 /** What was kept in a save, and only what makes sense. */
 export function dishesOf(kept: unknown): Dish[] {

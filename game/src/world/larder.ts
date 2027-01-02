@@ -12,7 +12,7 @@ export const LARDER: Record<Room, { move: Move; floors: number[]; wide: number; 
   drawer: { move: 'drawer', floors: [0.2], wide: 0.44, deep: 0.36, high: 0.13, z: 0.03 },
 };
 export const ROOMS = Object.keys(LARDER) as Room[];
-const FROZEN: readonly ItemId[] = ['raw', 'fish'];
+const FROZEN: readonly ItemId[] = ['raw', 'fish', 'leg', 'ribs', 'rabbit'];
 export const roomFor = (id: ItemId): Room => (FROZEN.includes(id) ? 'freezer' : item(id).kind === 'crop' ? 'drawer' : 'shelves');
 /** What belongs in a fridge at all. */
 export const keepsCold = (id: ItemId): boolean => ['food', 'water', 'crop', 'meat'].includes(item(id).kind);

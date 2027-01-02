@@ -5,17 +5,19 @@ import type { ItemId } from '../loot/loot';
 import { DRIES, type Dries, type Hung } from './dryRack';
 import { DRYING } from './numbers';
 import { longest } from './hanging';
+import { isJoint } from './joints';
+import { hung } from './jointsView';
 
 const FAR = 90;
 /** How long each is where it hangs (m), and what it looks like when it is dry. */
-const LOOKS: Record<Dries, { long: number; dry: string }> = { raw: { long: 0.26, dry: '#7a4a38' }, cooked: { long: 0.24, dry: '#8a6a50' }, fish: { long: 0.36, dry: '#a08a68' }, hide: { long: 0.5, dry: '#e0c89c' }, nettle: { long: 0.3, dry: '#9a9660' }, yarrow: { long: 0.3, dry: '#b0a47a' }, wetRags: { long: 0.3, dry: '#ffffff' }, branch: { long: 0.46, dry: '#e2cfae' } };
+const LOOKS: Record<Dries, { long: number; dry: string }> = { raw: { long: 0.26, dry: '#7a4a38' }, cooked: { long: 0.24, dry: '#8a6a50' }, fish: { long: 0.36, dry: '#a08a68' }, hide: { long: 0.5, dry: '#e0c89c' }, nettle: { long: 0.3, dry: '#9a9660' }, yarrow: { long: 0.3, dry: '#b0a47a' }, wetRags: { long: 0.3, dry: '#ffffff' }, branch: { long: 0.46, dry: '#e2cfae' }, leg: { long: 0.5, dry: '#7a4a38' }, ribs: { long: 0.27, dry: '#7a4a38' }, rabbit: { long: 0.27, dry: '#7a4a38' }, pelt: { long: 0.3, dry: '#d8b88c' } };
 /** Where each hook is along the beam, and how high (m). */
 const HIGH = 1.04, at = (i: number) => (((i % 2 ? -1 : 1) * (Math.floor(i / 2) + 0.5)) / (DRYING.hooks / 2)) * 0.64;
 export function createDryRacks(o: { rack: () => Object3D; things: ReadonlyMap<ItemId, Object3D> }) {
   const object = new Group(), drawn = new Map<Placed, { g: Group; on: Group; was: string }>(), made = new Map<string, Object3D>(); object.name = 'drying racks'; let warm_: Group | null = null;
   /** One kind at one of four steps of being dry, made once. */
   const look = (id: Dries, k: number): Object3D => {
-    const key = `${id}${k}`; let m = made.get(key); if (m) return m; m = longest(o.things.get(id)!, LOOKS[id].long); const to = new Color(LOOKS[id].dry), mine = new Map<Material, Material>();
+    const key = `${id}${k}`; let m = made.get(key); if (m) return m; m = isJoint(id) ? hung(o.things.get(id)!, id) : longest(o.things.get(id)!, LOOKS[id].long); const to = new Color(LOOKS[id].dry), mine = new Map<Material, Material>();
     m.traverse((q) => { if (!(q instanceof Mesh) || !(q.material instanceof MeshStandardMaterial)) return; let is = mine.get(q.material); if (!is) { const c = q.material.clone(); c.color.lerp(to.clone().multiply(c.color), k / 3); mine.set(q.material, (is = c)); } q.material = is; q.castShadow = true; }); made.set(key, m); return m;
   };
   const fill = (on: Group, dry: readonly Hung[]) => { on.clear(); dry.forEach((h, i) => { const m = look(h.id, Math.round((3 * h.h) / DRIES[h.id].hours)).clone(); m.position.set(at(i), HIGH, 0); m.rotation.y = ((i * 2.4) % 1.2) - 0.6; on.add(m); }); };

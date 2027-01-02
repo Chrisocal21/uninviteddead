@@ -18,7 +18,7 @@ In this order. Nothing goes live without Chris's yes.
 **Then, from 10:08 PM: the animals.** Parts 5 to 10 of [JAN_1_LATE.md](JAN_1_LATE.md). One after the other, pushed after each.
 
 - [x] 1. Deer and rabbits on all of the land, near the start too (medium). A rabbit within 300 m and a deer within 450 m of wherever you can walk
-- [ ] 2. Real parts instead of "raw meat": legs, ribs, steaks, whole rabbit, pelt, antlers, each with its grip points (large)
+- [x] 2. Real parts instead of "raw meat": legs, ribs, steaks, whole rabbit, pelt, antlers, each with its grip points (large). Simple shapes until Chris's models are there. They go in `game/public/assets/food` as `deer_leg.glb`, `deer_ribs.glb`, `skinned_rabbit.glb` and `rabbit_pelt.glb`, and nothing else has to be changed
 - [ ] 3. Where you hit counts, and following a hurt deer from spot to spot (large)
 - [ ] 4. Snares for rabbits (medium)
 

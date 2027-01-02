@@ -1,4 +1,5 @@
 import { execSync } from 'node:child_process';
+import { existsSync, readdirSync } from 'node:fs';
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
@@ -7,6 +8,9 @@ import { defineConfig } from 'vitest/config';
 const version = () => {
   try { return execSync('git rev-parse --short HEAD', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return 'unsaved'; }
 };
+
+/** The models that are in public/assets/food now. The pieces of meat (`camp/joints.ts`) are plain shapes until theirs is among them. */
+const FOOD = fileURLToPath(new URL('./public/assets/food/', import.meta.url)), food = existsSync(FOOD) ? readdirSync(FOOD).filter((f) => f.endsWith('.glb')).map((f) => `food/${f.slice(0, -4)}`) : [];
 
 /** For the tracing page (`trace.html`), while working on the game only: its aerial photo, and the one file it reads and writes. None of this is in the built game. */
 const tracing = (): Plugin => {
@@ -42,7 +46,7 @@ export default defineConfig({
   plugins: [tracing()],
   server: { port: 3000, strictPort: true },
   preview: { port: 3000, strictPort: true },
-  define: { __VERSION__: JSON.stringify(version()), __BUILT__: JSON.stringify(new Date().toISOString()) },
+  define: { __VERSION__: JSON.stringify(version()), __BUILT__: JSON.stringify(new Date().toISOString()), __FOOD__: JSON.stringify(food) },
   worker: { format: 'es' },
   build: { target: 'es2023', chunkSizeWarningLimit: 1500, rollupOptions: { input: { game: fileURLToPath(new URL('./index.html', import.meta.url)), /* the page at /roadmap */ roadmap: fileURLToPath(new URL('./roadmap/index.html', import.meta.url)) } } },
   test: { environment: 'node', include: ['tests/**/*.test.ts'], testTimeout: 60_000 },

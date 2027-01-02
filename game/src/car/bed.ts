@@ -90,8 +90,8 @@ export function fill(b: { box: Box; stacks: Stack[] }, { id, n }: Stack): number
 /** One thing you could do at the place you are looking at. */
 export type Choice = { say: string; act(): string; /** Done at the press, with no looking about first. */ now?: boolean; /** What the hand does, if the words do not say it. */ how?: Deed; /** It takes this long (s), if not as long as the hand does. */ long?: number };
 const BOXES: Record<Box, string> = { crate: 'crate', case: 'case', bag: 'bag' }, out = (p: Pack, id: ItemId, n: number) => { for (let i = 0; i < n; i++) p.take(id); };
-/** Everything you could do at one place in the bed, in the order it is offered. `carry`: what is over your shoulder. `lift`: puts one there. */
-export function choices(all: Stowed[], cell: number, pack: Pack, carry: Game | null, blade: boolean, lift: (g: Game | null) => void): Choice[] {
+/** Everything you could do at one place in the bed, in the order it is offered. `carry`: what is over your shoulder. `lift`: puts one there. `spare`: gets what does not fit in the pack when you cut one up. */
+export function choices(all: Stowed[], cell: number, pack: Pack, carry: Game | null, blade: boolean, lift: (g: Game | null) => void, spare: (s: Stack[]) => void = () => undefined): Choice[] {
   const here = inCell(all, cell);
   if (carry) return noRoom(all, { game: carry }) ? [] : [{ say: `lay the ${NATURE[carry.kind].name} ${big({ game: carry }) && piled(all) ? 'on the pile' : 'in the bed'}`, act: () => { if (stow(all, { game: carry }, cell)) lift(null); return ''; } }];
   const ids = [...new Set(pack.stacks.map((s) => s.id))].filter((id) => item(id).kind !== 'part'), grown = ids.filter((id) => boxFor(id) === 'crate');
@@ -115,7 +115,7 @@ export function choices(all: Stowed[], cell: number, pack: Pack, carry: Game | n
   if ('roll' in here) return [{ say: 'take the bedroll', act: () => { if (pack.add({ id: 'bedroll', n: 1 })) return no; drop(); return 'Took: Bedroll'; } }];
   if ('game' in here) {
     const { game } = here, { name } = NATURE[game.kind];
-    return [...(blade ? [{ say: `butcher the ${name}`, act: () => { const got = butcher(game, pack); if (got) drop(); return got ?? no; } }] : []), { say: `lift the ${name} out`, act: () => { drop(); lift(game); return ''; } }];
+    return [...(blade ? [{ say: `butcher the ${name}`, act: () => { const got = butcher(game, pack, spare); drop(); return got; } }] : []), { say: `lift the ${name} out`, act: () => { drop(); lift(game); return ''; } }];
   }
   return [...here.stacks.map((s): Choice => ({ say: `take ${told(s).toLowerCase()} from the ${BOXES[here.box]}`, act: () => {
     const got = s.n - pack.add({ id: s.id, n: s.n, kept: s.kept });
@@ -124,9 +124,9 @@ export function choices(all: Stowed[], cell: number, pack: Pack, carry: Game | n
     return `Took: ${told({ id: s.id, n: got })}`;
   } })), ...puts()];
 }
-/** Cuts one up. What you got, or null if your pack has not got room for the meat: then nothing happens. `spare`: gets what else does not fit. */
-export function butcher(g: Game, pack: Pack, spare?: (s: Stack[]) => void): string | null {
-  const got = carve(g.kind, pack, spare); return got && `Took: ${got.map(told).join(', ')}. Cook the meat, or dry it on a rack`;
+/** Cuts one up. What you got. `spare`: gets what does not fit in your pack. */
+export function butcher(g: Game, pack: Pack, spare: (s: Stack[]) => void): string {
+  let rest = 0; const got = carve(g.kind, pack, (s) => { rest = s.length; spare(s); }, g.buck); return `You got: ${got.map(told).join(', ')}. ${rest ? 'What did not fit lies beside it' : 'Cook the meat, or dry it on a rack'}`;
 }
 
 /** How tall each thing is, for what stands on top of it, and how high each of the four on the pile lies: two on the floor, one behind the other, and two on those (m). */

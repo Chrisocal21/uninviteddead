@@ -22,7 +22,7 @@ import { createBenchView } from './camp/benchView';
 import { SAID as SLEPT, SAME, bagsIn, freeIn, redLeft, sidesOf, sleepsOn, sleptAt, tentBy, type Wake } from './camp/tent';
 import { bottlesIn, dips, emptyOnes, fills, gauge as rainGauge, runsIn, type Stands } from './camp/rainBarrel';
 import { createRainBarrels } from './camp/rainBarrelView';
-import { DRIES, DRY_IDS, dries, hang, hangSays, isDone, rackText, readyOn, roomOnRack, takeDown as offRack } from './camp/dryRack';
+import { DRIES, DRY_IDS, dries, dryN, hang, hangSays, isDone, rackText, readyOn, roomOnRack, takeDown as offRack } from './camp/dryRack';
 import { createDryRacks } from './camp/dryRackView';
 import { createTents, ownBag, tentModel } from './camp/tentView';
 import { KIT as BROUGHT } from './friend/companion';
@@ -41,7 +41,7 @@ import { createBedrolls } from './camp/bedrollView';
 import { VARIANTS } from './land/plants/species';
 import { boiled, dipOut, fillFrom, fillable, isWater } from './camp/cooking';
 import { createCooking, type Under } from './camp/cookingView';
-import { HOOK, inPan, ironFor, dishesAt, freeOn, lookedAt, placeOn, placesFor as ironsFor } from './camp/hobs';
+import { HOOK, inPan, ironFor, dishesAt, freeFor, freeOn, lookedAt, needsGrate, placeOn, placesFor as ironsFor, slotsOf as takesUp } from './camp/hobs';
 import { FLAT, PREPS, PREP_IDS, batch, canCut, prepare, sayPrep, secsFor, wanting } from './camp/prep';
 import { workAt, type Work } from './camp/prepShare';
 import { createPrepView, type Job } from './camp/prepView';
@@ -650,7 +650,7 @@ async function main() {
     if (!hands.pad) return nameOf(settings.binds[a].find(Boolean) ?? '');
     const code = (binds()[a] ?? settings.pad.foot[a])?.find(Boolean); return code ? padName(code, hands.sony) : '';
   };
-  bar.at('animals'); const needs = new Needs(), day = () => land.clock.day + 1, herds = new Herds({ ...valley, wallPush: (x, z, r) => push(x, z, r) }, land.clock.hour, 1, HERE === 'rockport' ? ROCKPORT_HERDS : HERDS), animals = await createAnimals(herds.animals, valley.heightAt, tier);
+  bar.at('animals'); const needs = new Needs(), day = () => land.clock.day + 1, herds = new Herds({ ...valley, wallPush: (x, z, r) => push(x, z, r) }, land.clock.hour, 1, HERE === 'rockport' ? ROCKPORT_HERDS : HERDS), animals = await createAnimals(herds.animals, valley.heightAt, tier); things.set('antlers', animals.antlers);
   scene.add(animals.object);
   if (saved) { needs.food = saved.food; needs.water = saved.water; needs.tired = saved.tired ?? 0; needs.energy = saved.energy; needs.sick = saved.sick; needs.rested = saved.rested; needs.fit = saved.fit; Object.assign(needs, saved.goods); saved.beds.forEach((b, i) => { if (beds[i]) Object.assign(beds[i], b); }); }
   bar.at('trucks'); const wornNow = await worn, bundle = createBundles(), truckViews = trucks.map((t) => { const bed = createBedView({ worn: wornNow, pile: garden.pile, bedroll: () => camps.copy('bedroll'), carcass: animals.carcass, limp: animals.limp }), view = createCarView(bed, { bundle, carcass: animals.carcass, racked: animals.racked }); view.place(t.car, t.seat); view.rig(t.car); bed.show(t.car.bed); scene.add(view.object); return { bed, view }; }), lying_ = new Map<Laid, Object3D>();
@@ -924,7 +924,7 @@ async function main() {
 
     const part = panelAt(look.eye, look.ahead, 1.7, opened, !!truck.parts.roof), cell = opened.tailgate ? cellAt(look.eye, look.ahead, 3.2, truck.bed, truckViews[trucks.indexOf(by)].bed.lying()) : null;
     if (cell && (!part || cell.far <= part.far)) {
-      const list = choices(truck.bed, cell.cell, pack, carry, canCut(pack), shoulder).map((c): Choice => ({ ...c, act: () => { const said = c.act(); truckViews[trucks.indexOf(by)].bed.show(truck.bed); arms.keep(); sounds.scuff(); return said; } }));
+      const list = choices(truck.bed, cell.cell, pack, carry, canCut(pack), shoulder, atFeet).map((c): Choice => ({ ...c, act: () => { const said = c.act(); truckViews[trucks.indexOf(by)].bed.show(truck.bed); arms.keep(); sounds.scuff(); return said; } }));
       return { key: `bed ${cell.cell}`, list, cell: cell.cell, also: `. Bed: ${loadText(truck.bed)}`, none: `${carry ? noRoom(truck.bed, { game: carry }) ?? '' : pack.stacks.some((k) => item(k.id).kind !== 'part') ? 'There is no room on that side of the bed' : 'Nothing in your pack to load'}. Bed: ${loadText(truck.bed)}` };
     }
     if (!part) return null;
@@ -935,7 +935,7 @@ async function main() {
     if (what === 'hood' && truck.parts.hood && !opened.hood) {
       if (carry) return { key: 'rack', list: truck.hood ? [] : [{ say: `lay the ${NATURE[carry.kind].name} on the hood rack`, act: rigging(() => { truck.hood = carry; shoulder(null); }) }], none: 'There is an animal on the hood rack already' };
       const g = truck.hood, { name = '' } = g ? NATURE[g.kind] : {};
-      if (g) return { key: 'rack', list: [...(canCut(pack) ? [{ say: `butcher the ${name}`, act: () => { const got = butcher(g, pack, atFeet); if (!got) return 'Your pack is full'; did('hunt'); lived('game', { what: name }); rigging(() => { truck.hood = null; })(); sounds.cut(); return got; } }] : []), { say: `lift the ${name} off`, act: rigging(() => { truck.hood = null; shoulder(g); }) }, ...tune] };
+      if (g) return { key: 'rack', list: [...(canCut(pack) ? [{ say: `butcher the ${name}`, act: () => { const got = butcher(g, pack, atFeet); did('hunt'); lived('game', { what: name }); rigging(() => { truck.hood = null; })(); sounds.cut(); return got; } }] : []), { say: `lift the ${name} off`, act: rigging(() => { truck.hood = null; shoulder(g); }) }, ...tune] };
     }
     const name = what === 'left' || what === 'right' ? 'door' : what;
     return { key: what, list: [...(first ? tune : []), ...(what === 'left' && !carry && taken !== 'wheel' ? [{ say: 'get in', act: () => { getIn(by); return ''; } }] : []), ...(what === 'right' && !carry && together?.room.peer && taken !== 'beside' ? [{ say: taken === 'wheel' ? `get in beside ${NAME}` : 'get in on this side', act: () => { getBeside(by); return ''; } }] : []), { say: `${opened[what] ? 'shut' : 'open'} the ${name}`, act: () => swing(what, by) }, ...(first ? [] : tune)].sort((a, b) => Number(b.say.startsWith('get in')) - Number(a.say.startsWith('get in'))) };
@@ -1121,10 +1121,10 @@ async function main() {
   };
   /** The drying rack near them, and the boxes beside it. */
   const rackBy = (from: Pt) => placed_.filter((p) => p.id === 'drying_rack' && Math.hypot(p.x - from.x, p.z - from.z) < 30).sort((a, b) => Math.hypot(a.x - from.x, a.z - from.z) - Math.hypot(b.x - from.x, b.z - from.z))[0], boxesBy = (r: Pt) => holding().filter((b) => Math.hypot(b.x - r.x, b.z - r.z) < 14 && !b.shut).map((b) => b.pack);
-  const HANGS_UP = ['raw', 'fish', 'hide', 'wetRags'] as const; let tended_ = 0;
+  const HANGS_UP = ['raw', 'fish', 'hide', 'wetRags', 'leg', 'ribs', 'rabbit', 'pelt'] as const; let tended_ = 0;
   const toTend = (from: Pt): Search | 'wait' | null => {
     const r = rackBy(from); if (!r || friend.mind.order !== 'wait') return null; const has = [friend.mind.pack, ...boxesBy(r)];
-    if (!(roomOnRack(r) && HANGS_UP.some((id) => has.some((p) => p.count(id)))) && !(r.dry?.some((h) => isDone(h) && has.some((p) => p.room(DRIES[h.id].to))))) return 'wait';
+    if (!(roomOnRack(r) && HANGS_UP.some((id) => has.some((p) => p.count(id)))) && !(r.dry?.some((h) => isDone(h) && has.some((p) => p.room(DRIES[h.id].to) >= dryN(h.id))))) return 'wait';
     const side = (from.x - r.x) * Math.sin(r.yaw) + (from.z - r.z) * Math.cos(r.yaw) >= 0 ? 0.85 : -0.85, stand = { x: r.x + Math.sin(r.yaw) * side, z: r.z + Math.cos(r.yaw) * side }, c: Search = { what: `rack ${tended_}`, at: { x: r.x, z: r.z }, stand, reach: 0.5, does: 'rummage' };
     if (route.clear(from, stand)) return c; const by = goBy(from, stand, (a, b) => route.clear(a, b)); return by ? { ...c, by } : 'wait';
   };
@@ -1160,14 +1160,14 @@ async function main() {
   /** An animal you shot and left alone, or laid down by the rack. Only once you have a rack: then they know what you are after. */
   const toCut = (from: Pt, not: Set<unknown>): Search | null => {
     const theirs = friend.mind.pack, blade = bladeIn(theirs), now = performance.now(), by = (p: Pt) => Math.hypot(p.x - player.x, p.z - player.z), racks_ = placed_.filter((p) => p.id === 'drying_rack'); if (!blade || !racks_.length || using.now) return null;
-    const cut = (g: Game & Pt & { y: number }, there: () => boolean, gone: () => void): Search | null => (not.has(g) || Math.hypot(g.x - from.x, g.z - from.z) > HELPS.near || theirs.room('raw') < cutsOf(g.kind, blade)[0].n ? null : roundIt(g, 0.95, from, { what: g, does: 'rummage', long: cutSecs(g.kind, blade), doing: `Cutting up the ${NATURE[g.kind].name}`, then: () => { const got = there() ? carve(g.kind, theirs, spare_(g)) : null; if (!got) return; gone(); if (by(g) < 30) sounds.cut(); say2(`${NAME} cut up the ${NATURE[g.kind].name}: ${got.map(told).join(', ')}`); } }));
+    const cut = (g: Game & Pt & { y: number }, there: () => boolean, gone: () => void): Search | null => (not.has(g) || Math.hypot(g.x - from.x, g.z - from.z) > HELPS.near || !cutsOf(g.kind, blade).some((s) => theirs.room(s.id)) ? null : roundIt(g, 0.95, from, { what: g, does: 'rummage', long: cutSecs(g.kind, blade), doing: `Cutting up the ${NATURE[g.kind].name}`, then: () => { const got = there() ? carve(g.kind, theirs, spare_(g), g.buck) : null; if (!got) return; gone(); if (by(g) < 30) sounds.cut(); say2(`${NAME} cut up the ${NATURE[g.kind].name}: ${got.map(told).join(', ')}`); } }));
     for (const a of herds.animals) { const hit = a.state === 'dead' && !a.taken ? hitAt_.get(a) : undefined; if (hit === undefined || now - hit < (by(a) < 3 ? HELPS.beside : HELPS.leaves) * 1000) continue; const c = cut(a, () => !a.taken && a.state === 'dead', () => herds.take(a)); if (c) return c; }
     for (const l of laid) { if (by(l) < 3 || !racks_.some((r) => Math.hypot(r.x - l.x, r.z - l.z) < 8)) continue; const c = cut(l, () => laid.includes(l), () => { laid.splice(laid.indexOf(l), 1); showLaid(); }); if (c) return c; }
     return null;
   };
   /** The meat and the hide they carry go on the rack. */
   const toHang = (from: Pt, not: Set<unknown>): Search | null => {
-    const r = rackBy(from), theirs = friend.mind.pack, ids = (['raw', 'hide'] as const).filter((id) => theirs.count(id)), what = `hang ${ids.map((id) => theirs.count(id)).join()} ${r?.dry?.length ?? 0}`; if (!r || !ids.length || !roomOnRack(r) || not.has(what)) return null;
+    const r = rackBy(from), theirs = friend.mind.pack, ids = (['raw', 'hide', 'leg', 'ribs', 'rabbit', 'pelt'] as const).filter((id) => theirs.count(id)), what = `hang ${ids.map((id) => theirs.count(id)).join()} ${r?.dry?.length ?? 0}`; if (!r || !ids.length || !roomOnRack(r) || not.has(what)) return null;
     const side = (from.x - r.x) * Math.sin(r.yaw) + (from.z - r.z) * Math.cos(r.yaw) >= 0 ? 0.85 : -0.85;
     return wayTo({ what, at: { x: r.x, z: r.z }, stand: { x: r.x + Math.sin(r.yaw) * side, z: r.z + Math.cos(r.yaw) * side }, reach: 0.5, does: 'rummage', doing: 'Hanging up the meat', then: () => { const up = ids.flatMap((id) => { const n = placed_.includes(r) ? hang(r, id, theirs) : 0; return n ? [{ id, n }] : []; }); racksDrawn.update(player); if (up.length) { sounds.scuff(); say2(`${NAME} hung up: ${up.map(told).join(', ')}`); } } }, from);
   };
@@ -1500,7 +1500,7 @@ async function main() {
     const { name } = NATURE[g.kind], { kind, size, buck } = g, away = () => { if (shot) { herds.take(shot); if (second_()) together!.beast(herds.animals.indexOf(shot), 0, player, true); } else { laid.splice(laid.indexOf(l!), 1); showLaid(); } }, there = shot ?? l!, late = () => (second_() && theyCut(there)) || (shot ? shot.taken || shot.state !== 'dead' : !laid.includes(l!)); // the other one was quicker, or began at the same moment and was here first
     if (theyCut(there) && using.now?.what !== 'cut') return { key: `downed ${kind}`, none: `${NAME} is at the ${name}`, list: [] };
     return { key: `downed ${kind}`, none: `You need a knife to butcher the ${name}`, list: [
-      ...(canCut(pack) ? [{ say: `butcher the ${name}`, now: true, act: () => { if (pack.room('raw') < cutsOf(g.kind, bladeIn(pack))[0].n) return 'Your pack is full'; return carveUp(() => { if (late()) return say2(`${NAME} was quicker`); const got = butcher(g, pack, atFeet); if (!got) return say2('Your pack is full'); did('hunt'); lived('game', { what: name }); away(); sounds.cut(); say2(got); }, cutSecs(g.kind, bladeIn(pack))); } }] : []),
+      ...(canCut(pack) ? [{ say: `butcher the ${name}`, now: true, act: () => { return carveUp(() => { if (late()) return say2(`${NAME} was quicker`); const got = butcher(g, pack, atFeet); did('hunt'); lived('game', { what: name }); away(); sounds.cut(); say2(got); }, cutSecs(g.kind, bladeIn(pack))); } }] : []),
       ...(heavy(kind) ? [] : [{ say: kind === 'rabbit' ? 'hang the rabbit on your pack' : `pick up the ${name}`, act: () => { if (kind === 'rabbit' && !pack.room('hare')) return 'Four is all that hangs on your pack'; if (kind === 'rabbit' && late()) return `${NAME} was quicker`; away(); shoulder({ kind, size, buck }); return kind === 'rabbit' ? 'It hangs off the side of your pack. Skin it at a fire or a table' : ''; } }]),
     ] };
   };
@@ -2019,8 +2019,8 @@ async function main() {
   /** One, or all that lie there. */
   const offAll = (all: Dish[]): string => { let said = ''; for (const d of [...all]) { const one = offFire(d); if (!said || stageAt(d.id, d.secs) === 'done') said = one; if (stageAt(d.id, d.secs) === 'done') lately_ = d.id; } const n = all.length; return n > 1 ? `${n} of them are off the fire. ${said}` : said; };
   /** What it is called when one of it is in your hand. */
-  const ONE_OF: Partial<Record<MealId, [one: string, more: string, pan: string]>> = { patties: ['a patty', 'patties', 'patties'], skewers: ['a skewer', 'skewers', 'skewers'], bread: ['a flatbread', 'flatbreads', 'flatbread'] }, GRATE_ = Object.keys(ONE_OF) as MealId[];
-  const oneOfIt = (d: Dish) => { const w = ONE_OF[d.id]; return w ? (d.n > 1 ? w[1] : w[0].replace(/^an? /, '')) : DISHES[d.id].name.toLowerCase(); };
+  const ONE_OF: Partial<Record<MealId, [one: string, more: string, pan: string]>> = { patties: ['a patty', 'patties', 'patties'], skewers: ['a skewer', 'skewers', 'skewers'], bread: ['a flatbread', 'flatbreads', 'flatbread'], roastLeg: ['the leg', 'legs', 'the leg'], ribs: ['the ribs', 'racks of ribs', 'the ribs'], rabbit: ['the rabbit', 'rabbits', 'the rabbit'] }, GRATE_ = Object.keys(ONE_OF) as MealId[];
+  const oneOfIt = (d: Dish) => { const w = ONE_OF[d.id]; return w ? (d.n > 1 ? w[1] : w[0].replace(/^(an?|the) /, '')) : DISHES[d.id].name.toLowerCase(); };
   /** The recipe book, with the fire you stand at ready for it. */
   let halves: ReturnType<typeof createHalves> | null = null;
   /** What page you have open where you stand, for the other player: over a fire, or at a table or a stove. */ let busy_: 'fire' | 'table' | null = null;
@@ -2128,14 +2128,14 @@ async function main() {
       const on = fire.until > now, list: Choice[] = [], alight = () => { if (!mineFire) { lit.set(camp!, Math.max(fire.until, land.clock.hours + 1)); camps.burn(camp!, true); } sounds.scuff(); };
       // which of the places round the fire you look at, and what there is to do with it
       const at_ = underOf(mineFire ?? camp!), iron = inPan(at_.kind), all_ = [...ironsFor(at_.kind, 'fire'), ...(at_.kind === 'tripod' ? [HOOK] : [])], seen_ = lookedAt(eye_(), ahead_(), all_.map((i) => placeOn(at_, at_.kind, i)), 0.17), place = seen_ < 0 ? null : all_[seen_];
-      const off = here.filter((d) => !isWater(d) && offIt(d) !== null), aimed = off.find((d) => d.slot === place) ?? null, free_ = freeOn(dishes, at_, at_.kind, 'grate'), ready = off.find((d) => !['raw', 'nearly'].includes(stageAt(d.id, d.secs))) ?? null;
-      const pot = [aimed, ready].find((d): d is Dish => !!d && DISHES[d.id].where === 'pot') ?? null, single_ = off.filter((d) => DISHES[d.id].where !== 'pot'), raws = free_.length ? GRATE_.filter((q) => portions(q, pack, 1) && hasIron(at_.kind, q)) : [];
-      const can = [...recipes_].some((q) => freeOn(dishes, at_, at_.kind, DISHES[q].where).length && hasIron(at_.kind, q) && portions(q, pack)), open: Choice = { say: 'cook something', now: true, act: () => { openCook(); return ''; } };
+      const off = here.filter((d) => !isWater(d) && offIt(d) !== null), aimed = off.find((d) => place !== null && takesUp(d).includes(place)) ?? null, free_ = (q: MealId) => freeFor(dishes, at_, at_.kind, q), ready = off.find((d) => !['raw', 'nearly'].includes(stageAt(d.id, d.secs))) ?? null;
+      const pot = [aimed, ready].find((d): d is Dish => !!d && DISHES[d.id].where === 'pot') ?? null, single_ = off.filter((d) => DISHES[d.id].where !== 'pot'), raws = GRATE_.filter((q) => free_(q).length && portions(q, pack, 1) && hasIron(at_.kind, q));
+      const can = [...recipes_].some((q) => free_(q).length && hasIron(at_.kind, q) && portions(q, pack)), open: Choice = { say: 'cook something', now: true, act: () => { openCook(); return ''; } };
       const eat_ = (d: Dish) => ({ say: `eat a bowl of ${DISHES[d.id].name.toLowerCase()}`, now: true, act: () => { const all = bowlOf(d); if (!all) return ''; if (d.n < 1) dishes.splice(dishes.indexOf(d), 1); dished(); take(all); serve(all[0].id); return ''; } });
       const lift_ = (d: Dish) => ({ say: `take the ${oneOfIt(d)} off the fire`, how: 'take' as const, act: () => offFire(d) });
       const early_ = aimed && DISHES[aimed.id].where !== 'pot' && ['raw', 'nearly'].includes(stageAt(aimed.id, aimed.secs)) ? aimed : null; // still raw: the next one goes on first, so you lay four down one after the other
       if (aimed && !early_) list.push(DISHES[aimed.id].where === 'pot' ? eat_(aimed) : lift_(aimed));
-      for (const q of raws) list.push({ say: iron ? `put ${ONE_OF[q]![2]} in a pan` : `put ${ONE_OF[q]![0]} on the grate`, how: 'put', act: () => { const d = onIron(at_, q, portions(q, pack, perPlace(q, iron)), place !== null && free_.includes(place) ? place : free_[0]); if (!d) return ''; dishes.push(d); dished(); if (!mineFire) alight(); sounds.scuff(); return ''; } });
+      for (const q of raws) list.push({ say: iron ? `put ${ONE_OF[q]![2]} in a pan` : `put ${ONE_OF[q]![0]} on the grate`, how: 'put', act: () => { const slots_ = free_(q), d = onIron(at_, q, portions(q, pack, perPlace(q, iron)), slots_.find((i) => place !== null && takesUp({ id: q, slot: i }).includes(place)) ?? slots_[0]); if (!d) return ''; dishes.push(d); dished(); if (!mineFire) alight(); sounds.scuff(); return ''; } });
       if (ready && !aimed) list.push(DISHES[ready.id].where === 'pot' ? eat_(ready) : lift_(ready));
       if (single_.length > 1 && (ready || (aimed && !early_))) list.push({ say: `take all ${single_.length} off the fire`, how: 'take', act: () => offAll(single_) });
       if (pot) list.push({ say: `take a bowl of ${DISHES[pot.id].name.toLowerCase()} with you. ${pot.n} left`, how: 'take', act: () => { const all = bowlOf(pot); if (!all) return ''; if (pot.n < 1) dishes.splice(dishes.indexOf(pot), 1); dished(); return `Ready: ${told(all[0])}${take(all) ? '' : FULL_}`; } });
@@ -3084,10 +3084,10 @@ async function main() {
   const atBench_ = () => craftsAt() !== null;
   halves = createHalves($('craft'), [{ id: 'hand', name: 'By hand', fill: craftPage('hand') }, { id: 'table', name: 'At a table', fill: craftPage('table') }, { id: 'cook', name: 'Cooking', fill: (root) => createCookPage(root, thumbs, () => {
     const mine = fireBy([...fires, ...stoves()], player), camp = campAt('campfire', player), now = land.clock.hours, lit_ = mine && burns(mine, now) ? mine : null, at = lit_ ?? (camp && { x: camp.x, y: valley.heightAt(camp.x, camp.z), z: camp.z }), where_ = at && underOf(lit_ ?? camp!), name = lit_ && 'id' in lit_ ? furn((lit_ as unknown as Placed).id).name.toLowerCase() : 'campfire';
-    const room = (id: MealId) => { const { where } = DISHES[id]; if (!where_) return where === 'pot' ? POT : 4; const more = where === 'pot' && dishesAt(dishes, where_).find((d) => d.id === id && d.n < POT); if (more) return POT - more.n; const n = freeOn(dishes, where_, where_.kind, where).length; return where === 'grate' && !inPan(where_.kind) ? n : n ? perPlace(id, inPan(where_.kind)) : 0; };
-    const lacks = (id: MealId) => { if (!where_ || (DISHES[id].where === 'pot' && dishesAt(dishes, where_).some((d) => d.id === id && d.n < POT))) return ''; const pot_ = DISHES[id].where === 'pot'; return where_.kind === 'bare' && pot_ ? 'A pot needs a grate. They lie in old barbecues in backyards' : hasIron(where_.kind, id) ? '' : pot_ ? 'You need an iron pot. Look in kitchens' : 'You need a cast iron pan. Look in kitchens'; };
+    const room = (id: MealId) => { const { where } = DISHES[id]; if (!where_) return where === 'pot' ? POT : 4; const more = where === 'pot' && dishesAt(dishes, where_).find((d) => d.id === id && d.n < POT); if (more) return POT - more.n; const n = freeFor(dishes, where_, where_.kind, id).length; return where === 'grate' && !inPan(where_.kind) ? n : n ? perPlace(id, inPan(where_.kind)) : 0; };
+    const lacks = (id: MealId) => { if (!where_ || (DISHES[id].where === 'pot' && dishesAt(dishes, where_).some((d) => d.id === id && d.n < POT))) return ''; const pot_ = DISHES[id].where === 'pot'; return needsGrate(id) && inPan(where_.kind) ? 'Too big for a pan. It needs a fire with a grate' : where_.kind === 'bare' && pot_ ? 'A pot needs a grate. They lie in old barbecues in backyards' : hasIron(where_.kind, id) ? '' : pot_ ? 'You need an iron pot. Look in kitchens' : 'You need a cast iron pan. Look in kitchens'; };
     return { pack, known: recipes_, fire: at && name, stove: where_?.kind === 'stove', room, lacks, cook: (id, n) => {
-      if (!where_) return 'Stand at a fire to cook'; const more = DISHES[id].where === 'pot' && dishesAt(dishes, where_).find((d) => d.id === id && d.n < POT); if (more) { if (!addTo(more, n, pack)) return 'Something is missing'; if (!lit_ && camp) { lit.set(camp, Math.max(lit.get(camp) ?? 0, now + 1)); camps.burn(camp, true); } dished(); letGo(); enter(); say2(`More ${DISHES[id].name.toLowerCase()} in the pot`); return ''; } const each = perPlace(id, inPan(where_.kind)), free = freeOn(dishes, where_, where_.kind, DISHES[id].where), look_ = lookedAt(eye_(), ahead_(), free.map((i) => placeOn(where_, where_.kind, i)), 0.17), places = look_ > 0 ? [free[look_], ...free.filter((_, i) => i !== look_)] : free, on: Dish[] = [];
+      if (!where_) return 'Stand at a fire to cook'; const more = DISHES[id].where === 'pot' && dishesAt(dishes, where_).find((d) => d.id === id && d.n < POT); if (more) { if (!addTo(more, n, pack)) return 'Something is missing'; if (!lit_ && camp) { lit.set(camp, Math.max(lit.get(camp) ?? 0, now + 1)); camps.burn(camp, true); } dished(); letGo(); enter(); say2(`More ${DISHES[id].name.toLowerCase()} in the pot`); return ''; } const each = perPlace(id, inPan(where_.kind)), free = freeFor(dishes, where_, where_.kind, id), look_ = lookedAt(eye_(), ahead_(), free.map((i) => placeOn(where_, where_.kind, i)), 0.17), places = look_ > 0 ? [free[look_], ...free.filter((_, i) => i !== look_)] : free, on: Dish[] = [];
       for (let left = n; left > 0 && on.length < places.length; left -= each) { const d = onIron(where_, id, Math.min(each, left), places[on.length]); if (!d) break; on.push(d); } if (!on.length) return 'Something is missing';
       if (!lit_ && camp) { lit.set(camp, Math.max(lit.get(camp) ?? 0, now + 1)); camps.burn(camp, true); } dishes.push(...on); dished(); letGo(); enter(); say2(`On the ${name}: ${DISHES[id].name.toLowerCase()}${settings.ways.bar === 'on' ? '. Take it off when it is done' : ''}`); return '';
     } };
@@ -3133,13 +3133,18 @@ async function main() {
     };
   }, (p) => mateDo(p.does), thumbs);
   menu.fill('mate', matePage);
+  /** The Mods menu: things that turn up in front of you, to try them without looking for them first. */
+  const inFront_ = (): { label: string; put(): string }[] => {
+    const at = (far: number) => { const x = player.x - Math.sin(player.yaw) * far, z = player.z - Math.cos(player.yaw) * far; return { x, z, y: valley.heightAt(x, z) }; }, PARTS_: ItemId[] = ['leg', 'ribs', 'raw', 'rabbit', 'pelt', 'antlers', 'hide', 'bones'];
+    return [{ label: 'One of each piece of meat in front of me', put: () => { spill(bags, PARTS_.map((id) => ({ id, n: 1 })), at(1.6)); return 'There they are'; } }];
+  };
   /** "Try things out" (docs/TRY_OUT.md): only for whoever tests, so nobody else loads any of it. */
   let tryOut: TryOut | null = null;
   if (TESTING) {
     const cheats_ = TEST_KEYS ? $('tools').appendChild(document.createElement('div')) : $('tools'), land_ = (x: number, z: number, yaw: number, name: string) => { fly = null; sat = null; closeFit(); if (ride) friend.out(ride.t.car); quit(); const spot = push(x, z, BODY) ?? { x, z }; player.place(spot.x, spot.z, yaw, 0); look(); camera.getWorldDirection(ahead); meet(); horde.begin(you); sign(name); enter(); };
     const cheats = createTestPage(cheats_, {
       sliders: (Object.keys(RING_ROWS) as (keyof typeof RING)[]).map((k) => { const [least, most, by, label, unit] = RING_ROWS[k]; return { label, least, most, by, unit, now: () => RING[k], set: (v) => { RING[k] = v; remember(RINGS, RING); ringed_ = 0; } }; }),
-      stands: (['big_bench', 'big_crate'] as const).map((id) => ({ label: `A ${furn(id).name.toLowerCase()} in front of me`, put: () => { const spot = roomFor_(id); if (!spot) return 'There is no room for it here. Try a more open spot'; built!.putThere(thingOf(id, spot)); ringed_ = 0; return 'There it is'; } })),
+      stands: [...(['big_bench', 'big_crate'] as const).map((id) => ({ label: `A ${furn(id).name.toLowerCase()} in front of me`, put: () => { const spot = roomFor_(id); if (!spot) return 'There is no room for it here. Try a more open spot'; built!.putThere(thingOf(id, spot)); ringed_ = 0; return 'There it is'; } })), ...inFront_()],
       boxes: [
         { label: 'God mode', about: 'Nothing can hurt you, and you never get hungry, thirsty or tired', on: () => tools.safe, set: (yes) => { tools.safe = yes; return yes ? 'Safe, fed and rested' : 'You can be hurt again'; } },
         { label: 'Fly mode', about: `${keyFor('jump')} up, ${keyFor('crouch')} down, hold ${keyFor('run')} to go fast. Touch the ground to walk again`, on: () => fly !== null, set: (yes) => { if (yes) return takeOff() || 'Go back in the game, and you are in the air'; if (fly) touchDown(valley.heightAt(fly.pos.x, fly.pos.z)); return 'Back on your feet'; } },
