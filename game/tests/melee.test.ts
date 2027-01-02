@@ -34,7 +34,7 @@ describe('knives and the hatchet', () => {
   });
   it('each have a reason to be picked', () => {
     const blows = (id: MeleeId) => Math.ceil(100 / MELEE[id].damage), rate = (s: { damage: number; seconds: number }) => s.damage / s.seconds;
-    expect(MELEE_IDS.map(blows)).toEqual([3, 4, 2, 2]); for (const id of ['hunting', 'hatchet'] as const) expect(rate(MELEE[id])).toBeGreaterThan(rate(BASH)); // better than a gun butt
+    expect(MELEE_IDS.map(blows)).toEqual([3, 4, 2, 2, 3, 3]); for (const id of ['hunting', 'hatchet'] as const) expect(rate(MELEE[id])).toBeGreaterThan(rate(BASH)); // better than a gun butt
     expect(MELEE.hatchet.shove).toBe(true); expect(MELEE.hunting.shove).toBe(false); expect(MELEE.hunting.seconds).toBeLessThan(MELEE.hatchet.seconds);
   });
 });

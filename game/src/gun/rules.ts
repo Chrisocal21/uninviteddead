@@ -31,17 +31,23 @@ export function bolted(k: number): { up: number; back: number; hand: number } { 
 export const GUN_IDS = Object.keys(GUNS) as GunId[];
 
 /** Things to hit with, once you have found one. Quiet, and they never run out. `shove`: it knocks them back. */
-export type MeleeId = 'hunting' | 'stone' | 'hatchet' | 'fireaxe';
+export type MeleeId = 'hunting' | 'stone' | 'hatchet' | 'fireaxe' | 'stoneaxe' | 'pickaxe';
 export type Swing = { /** How long it takes, and when it lands (s). */ seconds: number; lands: number; /** From your eyes (m). */ reach: number; damage: number; push: number; shove: boolean };
 export const MELEE: Record<MeleeId, Swing & { name: string }> = {
   hunting: { name: 'Hunting knife', seconds: 0.42, lands: 0.14, reach: 1.75, damage: 36, push: 1, shove: false },
   stone: { name: 'Stone knife', seconds: 0.48, lands: 0.16, reach: 1.7, damage: 26, push: 1, shove: false },
   hatchet: { name: 'Hatchet', seconds: 0.85, lands: 0.32, reach: 2, damage: 60, push: 3.2, shove: true },
   /** Long and heavy, always in both hands: it knocks them flat and it takes its time. */ fireaxe: { name: 'Fire axe', seconds: 1.08, lands: 0.44, reach: 2.35, damage: 85, push: 4.6, shove: true },
+  /** Made by hand out of a stone, and slow. It wears out (`loot/wear.ts`). */ stoneaxe: { name: 'Stone axe', seconds: 1, lands: 0.38, reach: 1.95, damage: 45, push: 2.8, shove: true },
+  /** For rocks. */ pickaxe: { name: 'Stone pickaxe', seconds: 1.06, lands: 0.42, reach: 2, damage: 45, push: 2.8, shove: true },
 };
 export const MELEE_IDS = Object.keys(MELEE) as MeleeId[];
-/** What cuts a tree down, and swings from above and from the side. */
-export const isAxe = (id: string): id is 'hatchet' | 'fireaxe' => id === 'hatchet' || id === 'fireaxe';
+/** What cuts a tree down, the one you would rather use first. */
+export const AXES = ['hatchet', 'fireaxe', 'stoneaxe'] as const;
+export type AxeId = (typeof AXES)[number];
+export const isAxe = (id: string): id is AxeId => (AXES as readonly string[]).includes(id);
+/** What has a head on a handle: it is carried like an axe, and swings from above and from the side. */
+export const isHafted = (id: string): id is AxeId | 'pickaxe' => isAxe(id) || id === 'pickaxe';
 export type HeldId = GunId | MeleeId;
 export const HELD_IDS: HeldId[] = [...GUN_IDS, ...MELEE_IDS];
 export const isGun = (id: HeldId): id is GunId => id in GUNS;
@@ -65,7 +71,7 @@ export const swingOf = (id: HeldId): Swing => (isGun(id) ? BASH : MELEE[id]);
 /** A knife's blows take turns: a quick thrust, a slash, another one back, and a heavy one from above. How long each takes and what it does, against the numbers in the table: over a round of them it comes to just that, and it never takes more of them than before to bring one of the dead down. */
 export const KNIFE_TURNS = [{ time: 0.88, harm: 0.9 }, { time: 0.96, harm: 0.95 }, { time: 0.96, harm: 0.95 }, { time: 1.2, harm: 1.2 }] as const;
 /** The `n`th blow, counted from 1. */
-export function turnOf(s: Swing, id: HeldId, n: number): Swing { if (isGun(id) || isAxe(id) || n < 1) return s; const { time, harm } = KNIFE_TURNS[(n - 1) % KNIFE_TURNS.length]; return { ...s, seconds: s.seconds * time, lands: s.lands * time, damage: s.damage * harm }; }
+export function turnOf(s: Swing, id: HeldId, n: number): Swing { if (isGun(id) || isHafted(id) || n < 1) return s; const { time, harm } = KNIFE_TURNS[(n - 1) % KNIFE_TURNS.length]; return { ...s, seconds: s.seconds * time, lands: s.lands * time, damage: s.damage * harm }; }
 /** Where a weapon's numbers come from: as it was made, or with parts on it (`parts.ts`). `swap`: seconds after taking it in hand before you can use it. */
 export type Numbers = { gun(id: GunId): GunStats; swing(id: HeldId): Swing; swap(id: HeldId): number };
 export const PLAIN: Numbers = { gun: (id) => GUNS[id], swing: swingOf, swap: () => SWAP };

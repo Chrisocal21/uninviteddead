@@ -24,6 +24,6 @@ describe('the pause menu', () => {
 describe('the pause menu\'s tabs', () => {
   it('open on the map, and only show the test tools to somebody testing', () => { expect(tabs(false)).toEqual(['map', 'goals', 'gear', 'arms', 'craft', 'stash', 'mate', 'settings', 'keys']); expect(tabs(true).at(-1)).toBe('tools'); for (const t of tabs(true)) expect(PAGES[t]).toBeTruthy(); });
   it('leave only Resume, I am stuck and Quit in the list', () => { expect(entries({ started: true, saved: true }).map((e) => e.id)).toEqual(['play', 'loose', 'quit']); });
-  it('say what a thing is good for', () => { const k = { eat: '4', medicine: '5' }; expect(about({ id: 'soda', n: 2 }, k)).toBe('Warm soda, 2 of them. Gives back 6 food, 30 water. 4 uses the best one for you.'); expect(about({ id: 'kit', n: 1 }, k)).toContain('80 health. 5 uses'); expect(about({ id: 'raw', n: 1 }, k)).toContain('campfire'); expect(about({ id: 'cap', n: 1 }, k)).toBe('Ball cap.'); });
+  it('say what a thing is good for', () => { const k = { eat: '4', medicine: '5' }; expect(about({ id: 'soda', n: 2 }, k)).toBe('Warm soda, 2 of them. Gives back 6 food, 25 water. 4 uses the best one for you.'); expect(about({ id: 'kit', n: 1 }, k)).toContain('80 health. 5 uses'); expect(about({ id: 'raw', n: 1 }, k)).toContain('campfire'); expect(about({ id: 'cap', n: 1 }, k)).toBe('Ball cap.'); });
 });
 it('goes round the list with the arrow keys', () => { expect(step(-1, 1, 4)).toBe(0); expect(step(-1, -1, 4)).toBe(3); expect(step(3, 1, 4)).toBe(0); expect(step(0, -1, 4)).toBe(3); });

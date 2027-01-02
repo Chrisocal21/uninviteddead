@@ -22,5 +22,5 @@ export const WHOLE = each((n): WholeItem => ({ name: NAMES[n][0], kind: 'gear', 
 export const isWhole = (id: string): id is WholeId => Object.hasOwn(WHOLE, id);
 /** Too big for one hand, every one of them. */
 export const NO_HAND = each(() => null);
-/** What it was like when you picked it up, and is again when you put it down: what is written on it, and a lamp somebody had put out. */
-export type Kept = { label?: string; off?: true };
+/** What it was like when you picked it up, and is again when you put it down: what is written on it, and a lamp somebody had put out. And how many blows a tool has behind it (`wear.ts`). */
+export type Kept = { label?: string; off?: true; worn?: number };

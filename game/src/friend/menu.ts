@@ -39,7 +39,7 @@ export function columnsOf(m: Mate, all = false): Column[] {
   return [
     { id: 'stay', title: 'Where', picks: [...STANCES.map((s) => pick(`stay ${s}`, STAY[s], s, { do: 'keep', stance: s }, m.order === 'follow' && m.stance === s)), pick('wait', 'Wait here', 'wait', { do: 'wait' }, m.order === 'wait', m.order !== 'wait' && m.busy)] },
     fight,
-    { id: 'near', title: 'Near here', picks: tasks.map((t) => pick(`near ${t}`, NEAR[t], NEAR_ICON[t], { do: 'near', task: t }, m.task === t, m.task !== t && (m.busy || (t !== 'mend' && laden) || (t === 'logs' && !m.hatchet && 'They need a hatchet')))) },
+    { id: 'near', title: 'Near here', picks: tasks.map((t) => pick(`near ${t}`, NEAR[t], NEAR_ICON[t], { do: 'near', task: t }, m.task === t, m.task !== t && (m.busy || (t !== 'mend' && laden) || (t === 'logs' && !m.hatchet && 'They need an axe')))) },
     { id: 'get', title: 'Go and get', picks: [...KINDS.map((w) => pick(`get ${w}`, GET[w], w, { do: 'get', want: w }, undefined, m.busy || laden)), pick('get any', 'Anything', 'any', { do: 'get' }, undefined, m.busy || laden)] },
     ...rare,
     { id: 'hand', title: 'Hand over', picks: [

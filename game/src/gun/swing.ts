@@ -1,5 +1,5 @@
 /** How a hit looks: where the thing in your hand goes, and how it turns. Your own view and the body others see both use it. Pure rules, no drawing. */
-import { KICK, OFF, SHOVE, isAxe, swingOf, turnOf, type HeldId, type Off, type Swing } from './rules';
+import { KICK, OFF, SHOVE, isHafted, swingOf, turnOf, type HeldId, type Off, type Swing } from './rules';
 
 type Six = [number, number, number, number, number, number];
 export type Way = 'whip' | 'club' | 'butt' | 'chop' | 'hack' | 'thrust' | 'cut' | 'cut_back' | 'stab' | Off;
@@ -22,7 +22,7 @@ const WAYS: Record<Way, { draw: Six; hit: Six; past: Six }> = {
 /** Where a blade is held to stop a blow: up, and across. A knife is turned across you. */
 export const GUARDED: Six = [-0.12, 0.09, -0.04, 0.1, 0.75, 0.85], GUARDED_KNIFE: Six = [-0.09, 0.12, -0.03, 0.4, 0.05, 0.6];
 /** The `n`th hit with it: a knife goes straight in, across, back again, and then down from above with your weight behind it (`KNIFE_TURNS`); a hatchet comes down, then round from the side. */
-export const wayOf = (id: HeldId, n: number, off?: Off | null): Way => (off ? off : id === 'pistol' ? 'whip' : id === 'shotgun' ? 'club' : id === 'pump' || id === 'rifle' ? 'butt' : isAxe(id) ? (n % 2 ? 'chop' : 'hack') : (['thrust', 'cut', 'cut_back', 'stab'] as const)[(n + 3) % 4]);
+export const wayOf = (id: HeldId, n: number, off?: Off | null): Way => (off ? off : id === 'pistol' ? 'whip' : id === 'shotgun' ? 'club' : id === 'pump' || id === 'rifle' ? 'butt' : isHafted(id) ? (n % 2 ? 'chop' : 'hack') : (['thrust', 'cut', 'cut_back', 'stab'] as const)[(n + 3) % 4]);
 /** How long that one takes. Without `n`, what the table says. */
 export const timesOf = (id: HeldId, off?: Off | null, n = 0): Swing => (off ? OFF[off] : turnOf(swingOf(id), id, n));
 /** From `a` to `b`, leaving and arriving at these speeds. */

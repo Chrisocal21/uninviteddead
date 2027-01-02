@@ -1,11 +1,16 @@
-/** Cutting down a tree with the hatchet. Pure rules, no drawing (`fellingView.ts` draws it). */
+/** Cutting down a tree with an axe. Pure rules, no drawing (`fellingView.ts` draws it). */
 import type { Pt } from '../land/valley/types';
 import { FURTHEST } from '../world/places';
+import type { AxeId } from '../gun/rules';
+import { ON_WOOD } from './numbers';
 
 /** How many times you hit one this thick (m) before it goes, how much wood is in it, and how often you hit its stump to be rid of that. */
-export const chops = (r: number, axe: 'hatchet' | 'fireaxe' = 'hatchet') => Math.round(Math.min(20, Math.max(5, 4 + r * 20)) * (axe === 'fireaxe' ? 0.65 : 1));
+export const chops = (r: number, axe: AxeId = 'hatchet') => Math.round(Math.min(20, Math.max(5, 4 + r * 20)) * ON_WOOD[axe].blows);
 export const logsIn = (r: number, high: number) => Math.round(Math.min(10, Math.max(1, high * r * 0.6)));
 export const STUMP = 3, /** How high it is (m). */ STUB = 0.45;
+export const digs = (axe: AxeId) => Math.ceil(STUMP * ON_WOOD[axe].blows);
+/** Your share of the logs in it, with this one: at least one, where there are any. */
+export const shareOf = (logs: number, axe: AxeId = 'hatchet') => (logs ? Math.max(1, Math.round(logs * ON_WOOD[axe].share)) : 0);
 /** How long it takes to come down (s). */
 export const FALLS = 2.6;
 /** How far over it is, 0 standing to 1 lying, `t` seconds after it went: slow at first, and a small bounce at the end. */

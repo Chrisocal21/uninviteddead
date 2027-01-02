@@ -25,7 +25,7 @@ export const ANCHORS = {
   branch: round(0.7, -0.16, { tilt: [-0.75, 0.3, 0.42] }),
   gas: can20, gascan: can20, propaneTank: { way: 'top', long: 0.46, spot: [0, 0.46, 0], half: [0.012, 0.014] }, kit: { way: 'top', long: 0.25, spot: [0, 0.485, 0], half: [0.006, 0.012] },
   knife: round(0.3, -0.3), hammer: round(0.33, -0.27), bat: round(0.84, -0.33, { tilt: [-0.85, 0.3, 0.5] }), wrench: round(0.42, -0.26), screwdriver: round(0.22, -0.3), crowbar: round(0.56, -0.28),
-  hunting: round(0.28), stone: round(0.24), hatchet: round(0.36), fireaxe: round(0.87, -0.1, { tilt: [-0.85, 0.3, 0.5] }),
+  hunting: round(0.28), stone: round(0.24), hatchet: round(0.36), stoneaxe: round(0.45), pickaxe: round(0.5), fireaxe: round(0.87, -0.1, { tilt: [-0.85, 0.3, 0.5] }),
   dotSight: palm(0.045), whiteSight: palm(0.035), muffler: round(0.13), brake: palm(0.038), gunLight: palm(0.072), railWeight: palm(0.06), longMag: round(0.165), tapedMags: round(0.14), clothWrap: palm(0.075), rubberSleeve: palm(0.065), handStop: palm(0.07), buttPad: flat(0.115), shellLoops: palm(0.1), shellCard: flat(0.095),
   cordWrap: palm(0.08), wristLoop: palm(0.09), whetstone: flat(0.15), backWeight: palm(0.06), gunBlue: round(0.1), steelWool: palm(0.075), greenPaint: round(0.1), whitePaint: round(0.1), burlap: palm(0.08), rustWater: round(0.11), fishline: palm(0.07),
   // too big or too floppy for one hand: these go straight to the pack, and the empty hand shows the move

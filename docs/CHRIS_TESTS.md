@@ -27,6 +27,15 @@ Things only Chris can judge. Nobody waits for them: work goes on. Newest on top.
 - [ ] **The coals:** take the wood out. Small glow, smaller ring, no cooking?
 - [ ] **Tired:** play a whole day. Does the red end of the energy bar grow too fast, too slow, or right?
 - [ ] **Soda:** drink one and wait a minute and a half. Do you feel the crash?
+- [ ] **Stone axe:** pull fiber, make rope, make the axe, cut a tree with it. Is it slow enough to want a real one, but not annoying? It is good for about 70 blows
+- [ ] **Stone pickaxe:** swing it at a rock. Two stones a blow, up to 50 in a big rock. Is that too much?
+
+## The new south-west (on the test version, once it has been looked at)
+
+- [ ] **The dirt road:** "Go to", letter R. Walk it from both ends. Does any house look copied, crooked or empty? Your yes lets the new kinds of houses go further
+- [ ] **The swap meet:** letter T. Does it look like they were just setting up?
+- [ ] **The gas station:** number 55
+- [ ] **The new start:** begin a new game. Is it too far to the first house and the first tools?
 
 ## The map with the ten fixes (on the test version)
 

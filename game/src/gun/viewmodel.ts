@@ -15,7 +15,7 @@ import { bladeProp, lightProp, phoneProp, propOf, type Prop } from './props';
 import { FORE, UPPER, createArm } from './arm';
 import { gloveTexture, sleeveTexture } from './paint';
 import type { Blade } from './blades';
-import { bolted, isAxe, isGun, pumped, twoHands, type GunId, type HeldId, type MeleeId } from './rules';
+import { bolted, isHafted, isGun, pumped, twoHands, type GunId, type HeldId, type MeleeId } from './rules';
 import { GUARDED, GUARDED_KNIFE, Swings, kickAt, shoveAt, swingAt } from './swing';
 import { BARREL, glimpse, heldAt, pointed } from './ready';
 import { RUN_STEP } from '../player/feel';
@@ -54,7 +54,7 @@ const LOADING = { pistol: [0.3, 0, -0.5], shotgun: [0.22, -0.3, 0.22], pump: [0.
 /** The hatchet leans ahead beside the middle of the view, in a straight wrist: pitch, yaw and roll; and how far from there it swings (m). */
 const HATCHET_TURN = [-0.61, 0.1, 0.15], HATCHET_OUT = [0.045, -0.072];
 /** Where the knives and the hatchet are carried, and a knife while it cuts something up. */
-const BLADE_POSITION: Record<MeleeId, THREE.Vector3> = { hunting: new THREE.Vector3(0.15, -0.195, -0.37), stone: new THREE.Vector3(0.15, -0.195, -0.37), hatchet: new THREE.Vector3(0.17, -0.2, -0.42), fireaxe: new THREE.Vector3(0.16, -0.27, -0.46) }, CARVES = new THREE.Vector3(0.1, -0.165, -0.38);
+const BLADE_POSITION: Record<MeleeId, THREE.Vector3> = { hunting: new THREE.Vector3(0.15, -0.195, -0.37), stone: new THREE.Vector3(0.15, -0.195, -0.37), hatchet: new THREE.Vector3(0.17, -0.2, -0.42), fireaxe: new THREE.Vector3(0.16, -0.27, -0.46), stoneaxe: new THREE.Vector3(0.17, -0.2, -0.42), pickaxe: new THREE.Vector3(0.17, -0.21, -0.43) }, CARVES = new THREE.Vector3(0.1, -0.165, -0.38);
 /** How a knife is carried: its blade ahead, a little up, and in to the middle: pitch, yaw and roll. */
 const KNIFE_TURN: [number, number, number] = [-0.46, 0.25, 0.35];
 /** The lens the positions above were set for (degrees). */
@@ -196,9 +196,9 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
   root.add(shotgun.root);
   const pumpGun = createPump(models.pump, piece(models.shotgun, 'shell')); root.add(pumpGun.root);
   const rifle = createRifle(models.rifle); root.add(rifle.root);
-  const guns = { pistol: fuse(pistol), shotgun: fuse(shotgun.root), pump: fuse(pumpGun.root), rifle: fuse(rifle.root), hunting: blades.hunting.careful!.object.clone(), stone: blades.stone.careful!.object.clone(), hatchet: blades.hatchet.object.clone(), fireaxe: blades.fireaxe.object.clone() };
+  const guns = { pistol: fuse(pistol), shotgun: fuse(shotgun.root), pump: fuse(pumpGun.root), rifle: fuse(rifle.root), hunting: blades.hunting.careful!.object.clone(), stone: blades.stone.careful!.object.clone(), hatchet: blades.hatchet.object.clone(), fireaxe: blades.fireaxe.object.clone(), stoneaxe: blades.stoneaxe.object.clone(), pickaxe: blades.pickaxe.object.clone() };
   for (const { object, careful } of Object.values(blades)) for (const o of [object, careful?.object]) if (o) { o.visible = false; root.add(o); }
-  const both_ = (b: Blade) => (b.careful ? [b.object, b.careful.object] : [b.object]), dresser = createDresser({ pistol: [pistol], shotgun: [shotgun.root], pump: [pumpGun.root], rifle: [rifle.root], hunting: both_(blades.hunting), stone: both_(blades.stone), hatchet: both_(blades.hatchet), fireaxe: both_(blades.fireaxe) }); viewScene.add(dresser.warm); // parts
+  const both_ = (b: Blade) => (b.careful ? [b.object, b.careful.object] : [b.object]), dresser = createDresser({ pistol: [pistol], shotgun: [shotgun.root], pump: [pumpGun.root], rifle: [rifle.root], hunting: both_(blades.hunting), stone: both_(blades.stone), hatchet: both_(blades.hatchet), fireaxe: both_(blades.fireaxe), stoneaxe: both_(blades.stoneaxe), pickaxe: both_(blades.pickaxe) }); viewScene.add(dresser.warm); // parts
   const p9 = nine.sockets, twin = shotgun.sockets, holds = {
     pistol: fitted(PISTOL.right, p9.gun), pistolAlong: fitted(PISTOL.right, p9.gun, PISTOL_INDEX.along), pistolPulled: fitted(PISTOL.right, p9.gun, PISTOL_INDEX.pulled),
     support: fitted(PISTOL.left, p9.gun), carry: fitted(PISTOL.carry, p9.magazine), push: fitted(PISTOL.push, p9.magazine), rack: fitted(PISTOL.rack, p9.slide),
@@ -311,7 +311,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
     ready: Promise.all([rightHand.ready, supportHand.ready]).then(() => {}),
     update(held, wall, camera, frameSeconds, wary = false) {
       viewScene.position.copy(camera.position); viewScene.quaternion.copy(camera.quaternion);
-      const shotgunHeld = held.gun === 'shotgun', pumpHeld = held.gun === 'pump', rifleHeld = held.gun === 'rifle', /** Loaded one at a time, and carried across you at a run. */ onebyone = pumpHeld || rifleHeld, long = twoHands(held.gun), mine_: GunId = isGun(held.gun) ? held.gun : 'pistol', blade = isGun(held.gun) ? null : held.gun, cutting = held.use?.what === 'cut', knife = blade !== null && !isAxe(blade) && !cutting;
+      const shotgunHeld = held.gun === 'shotgun', pumpHeld = held.gun === 'pump', rifleHeld = held.gun === 'rifle', /** Loaded one at a time, and carried across you at a run. */ onebyone = pumpHeld || rifleHeld, long = twoHands(held.gun), mine_: GunId = isGun(held.gun) ? held.gun : 'pistol', blade = isGun(held.gun) ? null : held.gun, cutting = held.use?.what === 'cut', knife = blade !== null && !isHafted(blade) && !cutting;
       if (held.gun !== heldGun) {
         heldGun = held.gun; swapDip = 1;
         (shotgunHeld ? shotgun : pumpHeld ? pumpGun : rifleHeld ? rifle : nine).muzzle.add(muzzle);
@@ -417,7 +417,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
       aimProgress = clamp(aimProgress + (held.aiming ? aimStep : -aimStep), 0, 1);
       aim = smooth(aimProgress);
       const loose = 1 - aim * 0.8;
-      basePosition.copy(blade ? (cutting && !isAxe(blade) ? CARVES : BLADE_POSITION[blade]) : REST_AT[mine_]);
+      basePosition.copy(blade ? (cutting && !isHafted(blade) ? CARVES : BLADE_POSITION[blade]) : REST_AT[mine_]);
       // a narrower view brings everything closer: hold the gun further out by as much
       const loading = onebyone ? feeding : reloading ? smooth(clamp(progress * 6, 0, 1)) * smooth(clamp((1 - progress) * 6, 0, 1)) : 0, out_ = blade ? 0 : Math.max(loading, mending, look) * (1 - aim), place = OUT[mine_], load = LOADING[mine_];
       // ready: near the middle, and turned so that the barrel meets the dot. Whatever else your hands do has the gun where that needs it
@@ -426,8 +426,8 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
       const line_ = pointed(basePosition.x, basePosition.y, basePosition.z * lens, BARREL[mine_] * SCALE), usual = long ? SHOTGUN_YAW : REST_YAW, pitch_ = REST_PITCH + (line_.pitch - REST_PITCH) * up_, yaw_ = usual + (line_.yaw - usual) * up_;
       basePosition.lerp(aimAt_(mine_), aim);
       if (out_) basePosition.x += place[0] * out_, basePosition.y += place[1] * out_, basePosition.z += place[2] * out_;
-      if (blade && isAxe(blade)) basePosition.x += HATCHET_OUT[0] * (1 - swinging), basePosition.y += HATCHET_OUT[1] * (1 - swinging);
-      const leans = blade && isAxe(blade) ? (1 - swinging) * (1 - 0.6 * sprint) : 0, cant = (0.07 * held.crouched - 0.05 * strafe) * loose * (1 - sprint);
+      if (blade && isHafted(blade)) basePosition.x += HATCHET_OUT[0] * (1 - swinging), basePosition.y += HATCHET_OUT[1] * (1 - swinging);
+      const leans = blade && isHafted(blade) ? (1 - swinging) * (1 - 0.6 * sprint) : 0, cant = (0.07 * held.crouched - 0.05 * strafe) * loose * (1 - sprint);
       basePosition.z *= lens;
 
       // at a run the arms swing from the hip, one up as the other goes back, so you see one hand at a time; a long gun swings less

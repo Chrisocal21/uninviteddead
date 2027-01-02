@@ -9,6 +9,8 @@ export const RECIPES = {
   rope: { label: 'Rope', needs: BY_HAND.rope, gives: { id: 'rope', n: 1 } },
   rags: { label: 'Rags', needs: {}, any: { of: ['shirt', 'jeans', 'jacket'], name: 'a shirt, jeans or jacket' }, gives: { id: 'rag', n: RAGS.each } },
   rough: { label: 'Rough bandage', needs: BY_HAND.rough, gives: { id: 'rough', n: 1 } },
+  stoneaxe: { label: 'Stone axe', needs: BY_HAND.stone, gives: { id: 'stoneaxe', n: 1 } },
+  pickaxe: { label: 'Stone pickaxe', needs: BY_HAND.stone, gives: { id: 'pickaxe', n: 1 } },
   hatchet: { label: 'Hatchet', needs: { scrap: 3, branch: 1, fiber: 2 }, tool: 'hammer', gives: { id: 'hatchet', n: 1 }, table: true },
   crowbar: { label: 'Crowbar', needs: { scrap: 6 }, tool: 'hammer', gives: { id: 'crowbar', n: 1 }, table: true },
   wrench: { label: 'Pipe wrench', needs: { scrap: 4, parts: 2 }, tool: 'hammer', gives: { id: 'wrench', n: 1 }, table: true },
@@ -26,6 +28,8 @@ export const RECIPE_IDS = Object.keys(RECIPES) as RecipeId[];
 export const SAID: Record<RecipeId, { group: string; about: string }> = {
   planks: { group: 'For building', about: 'Split your logs into boards. It cuts every log you carry.' }, rope: { group: 'For camp', about: 'Plant fiber, twisted. Most of what you build at camp is tied with it.' },
   rags: { group: 'For you', about: 'Old clothes, torn into strips.' }, rough: { group: 'For you', about: 'Two rags, tied tight. Not clean, but it stops a wound from getting worse.' },
+  stoneaxe: { group: 'Tools', about: 'Cuts a tree down, slowly, and you lose some of the wood. It breaks after a handful of trees.' },
+  pickaxe: { group: 'Tools', about: 'Swing it at a rock and the stones come loose, far more than by hand. It breaks in the end.' },
   hatchet: { group: 'Tools', about: 'A steel head tied to a branch. For trees, logs and the dead.' },
   crowbar: { group: 'Tools', about: 'Wood comes apart in about half the time, and quietly.' },
   wrench: { group: 'Tools', about: 'For cars, fridges and whatever is bolted. Most of the metal is there.' },

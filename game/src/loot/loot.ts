@@ -48,7 +48,7 @@ export const ITEMS = {
   gunBlue: { name: 'Gun blue', kind: 'mod' }, steelWool: { name: 'Steel wool', kind: 'mod', lb: 0.1 }, greenPaint: { name: 'Green paint', kind: 'mod', lb: 0.6 }, whitePaint: { name: 'White paint', kind: 'mod', lb: 0.6 }, burlap: { name: 'Burlap strips', kind: 'mod' }, rustWater: { name: 'Rust water', kind: 'mod', lb: 0.4 },
   fishline: { name: 'Fishing line', kind: 'makings', lb: 0.1 }, grounds: { name: 'Coffee', kind: 'makings', lb: 0.8 },
   fireaxe: { name: 'Fire axe', kind: 'melee', lb: 6 }, propaneTank: { name: 'Propane tank', kind: 'gear', lb: 28 }, shotgun: { name: 'Sawed-off shotgun', kind: 'gun', lb: 4.5 },
-  rope: { name: 'Rope', kind: 'makings', lb: 0.5 }, rag: { name: 'Rags', kind: 'makings', lb: 0.2 }, rough: { name: 'Rough bandage', kind: 'medic', lb: 0.3, heals: RAGS.heals },
+  rope: { name: 'Rope', kind: 'makings', lb: 0.5 }, rag: { name: 'Rags', kind: 'makings', lb: 0.2 }, rough: { name: 'Rough bandage', kind: 'medic', lb: 0.3, heals: RAGS.heals }, stoneaxe: { name: 'Stone axe', kind: 'melee', lb: 3.5 }, pickaxe: { name: 'Stone pickaxe', kind: 'melee', lb: 4 },
   /** What you put down and picked up again whole. Always the last ones. */ ...WHOLE,
 } as const satisfies Record<string, Item>;
 export type ItemId = keyof typeof ITEMS;
@@ -117,7 +117,7 @@ export const GUNS_IN: Partial<Record<Spot, number>> = { bed: 0.03, trunk: 0.02 }
 /** The chance of a second thing, for one that has a first. */
 const SECOND = 0.12, /** and in a shop. */ MORE = 0.3;
 /** How likely one is against the others of its kind, if not the same. */
-const RARE: Partial<Record<ItemId, number>> = { riflerounds: 0.3, kit: 0.2, scrap: 0.6, cloth: 0.5, parts: 0.4, /** Only on the wall of the fire station. */ fireaxe: 0 };
+const RARE: Partial<Record<ItemId, number>> = { riflerounds: 0.3, kit: 0.2, scrap: 0.6, cloth: 0.5, parts: 0.4, /** Only on the wall of the fire station. */ fireaxe: 0, /** Only ever made. */ stoneaxe: 0, pickaxe: 0 };
 
 const draw = <T>(from: [T, number][], rnd: () => number): T => { let r = rnd() * from.reduce((s, [, w]) => s + w, 0); for (const [v, w] of from) if ((r -= w) < 0) return v; return from[from.length - 1][0]; };
 /** Decides what each one carries, and remembers the last few finds so the same thing does not keep turning up. */

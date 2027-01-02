@@ -17,6 +17,8 @@ import { createDropping } from './camp/dropping';
 import { createMoving } from './camp/moving';
 import { apart as apartOf, burns as fireIn, canPutDown, furnOf, nameOf as mineName, shapeOf as mineShape, type Mine, type Whole } from './camp/whole';
 import { isWhole } from './loot/whole';
+import { wear as wearOut } from './loot/wear';
+import { chip, rockKey, stonesIn } from './camp/rocks';
 import { CANS_NEED, FIRE_NEEDS, Trips, fireBy, has, kindle, left as hoursOf, lit as burns, pay, soFar, strung, type Fire } from './camp/camping';
 import { inView, spotFor } from './camp/hearth';
 import { createCamping } from './camp/campingView';
@@ -32,7 +34,7 @@ import { BOOKS, GOODS, GOOD_IDS, RECIPES as DISHES, POT, addTo, bowlOf, cardIn, 
 import { createPan } from './hud/pan';
 import { createCookPage, createHalves } from './menu/cooking';
 import { RECIPES, RECIPE_IDS, canCraft, craft, needsOf, type Recipe as Handmade, type RecipeId } from './camp/craft';
-import { LYING, REGROWS, SHOWS, STUB, STUMP, FALLS, chops, felled, grownTo, stumpKey, treeKey, trunkKey, trunkOf, under, woodIn } from './camp/felling';
+import { LYING, REGROWS, SHOWS, STUB, FALLS, chops, digs, felled, grownTo, shareOf, stumpKey, treeKey, trunkKey, trunkOf, under, woodIn } from './camp/felling';
 import { createFelling, type Down } from './camp/fellingView';
 import { HANDFULS, bears, berryKey } from './camp/berries';
 import { createBerries } from './camp/berriesView';
@@ -90,7 +92,7 @@ import { createEffects } from './gun/effects';
 import { loadBlades } from './gun/blades';
 import { loadGuns } from './gun/guns';
 import { Wary, withLines, type Sight } from './gun/ready';
-import { Arms, GUARD, GUNS, HELD_IDS, stops, MELEE, isAxe, isGun, strayOf, type GunId, type HeldId, type MeleeId } from './gun/rules';
+import { Arms, GUARD, GUNS, HELD_IDS, stops, MELEE, AXES, isAxe, isGun, isHafted, type AxeId, strayOf, type GunId, type HeldId, type MeleeId } from './gun/rules';
 import { MOD_IDS, PARTS, Rack, benchFor, goesOn, gunWith, onName, swaying, type ModId, type Slot } from './gun/parts';
 import { createGunSounds } from './gun/sounds';
 import { Swings, catchOf, swingAt, timesOf, wayOf, type Way as Blow } from './gun/swing';
@@ -411,7 +413,7 @@ async function main() {
   const pack = new Kit(saved ? saved.worn : OUTFIT, extraPlaces(hordes)), using = new Use();
   pack.load(saved?.pack ?? [{ id: 'rounds', n: 24 }, { id: 'hunting', n: 1 }, { id: 'bottle', n: 1 }]);
   /** What there is to cut wood with in a pack: the hatchet first, it is quicker in the hand. */
-  const axeIn = (p: Pack): 'hatchet' | 'fireaxe' | null => (p.count('hatchet') ? 'hatchet' : p.count('fireaxe') ? 'fireaxe' : null);
+  const axeIn = (p: Pack): AxeId | null => AXES.find((id) => p.count(id)) ?? null;
   /** What you have done of what there is to do. */
   const done_ = new Set<GoalId>(saved?.done ?? []), did = (g: GoalId) => { if (done_.has(g)) return; done_.add(g); const more = BUILDING ? learnedLine(g) : ''; setTimeout(() => { sign(`Done: ${GOALS[g].title}`); if (more) say2(`New in the build menu: ${more}`); }, 900); };
   const rack = new Rack(saved?.fitted), arms = new Arms(pack.spare(), () => pack.blades(), rack, () => pack.guns()), /** Your companion's, with your parts on it if you gave them yours. */ mates = (id: MeleeId) => (pack.count(id) ? MELEE[id] : rack.blade(id)), gun = createViewmodel(...await Promise.all([loadBlades(), loadGuns()])), effects = createEffects(floorAt), sounds = createGunSounds(), carSounds = createCarSounds(), wiresView = createWiresView($('wires')), fitView = createFitView($('fit'));
@@ -761,7 +763,7 @@ async function main() {
   let hammered = 0;
   /** With the hammer: what it is for is done at the end. */
   /** Kneeling over it with a knife, point up in the fist, for a moment; then back to what you held. Anything else you do breaks it off. */
-  const carveUp = (act: () => void) => { if (!pack.blades().length) { bed_ = null; place_ = null; chore_ = { hint: '', act }; using.start('search', 'slice', 'knife', 2.6); sounds.cut(); return ''; } const was = arms.id, mine = pack.blades(), knife = mine.find((b) => b === arms.id) ?? mine.find((b) => !isAxe(b)) ?? mine[0]; if (arms.reloading !== null) return 'Not while you reload'; arms.id = isAxe(arms.id) ? mine.find((b) => !isAxe(b)) ?? arms.id : knife; bed_ = null; place_ = null; chore_ = { hint: '', act: () => { arms.id = was; act(); } }; using.start('cut'); sounds.cut(); return ''; };
+  const carveUp = (act: () => void) => { if (!pack.blades().some((b) => b !== 'pickaxe')) { bed_ = null; place_ = null; chore_ = { hint: '', act }; using.start('search', 'slice', 'knife', 2.6); sounds.cut(); return ''; } const was = arms.id, mine = pack.blades().filter((b) => b !== 'pickaxe'), knife = mine.find((b) => b === arms.id) ?? mine.find((b) => !isAxe(b)) ?? mine[0]; if (arms.reloading !== null) return 'Not while you reload'; arms.id = isAxe(arms.id) ? mine.find((b) => !isAxe(b)) ?? arms.id : knife; bed_ = null; place_ = null; chore_ = { hint: '', act: () => { arms.id = was; act(); } }; using.start('cut'); sounds.cut(); return ''; };
   const hammering = (act: () => void) => { bed_ = null; place_ = null; chore_ = { hint: '', act }; using.start('board'); };
   /** With a crowbar, if you have one. */
   const levering = (act: () => void) => { if (!pack.count('crowbar')) return hammering(act); bed_ = null; place_ = null; chore_ = { hint: '', act }; using.start('search', 'wrench', 'crowbar'); };
@@ -937,7 +939,7 @@ async function main() {
   const setTo = (t: Task): string => {
     const { mind } = friend, { gives, told } = TASKS[t], no = busyMate(); if (no) return no;
     if (gives ? !carries(mind.pack, gives) : t === 'search' && laden(mind.pack)) return FULLPACK();
-    if (t === 'logs' && !axeIn(mind.pack)) return `${NAME} needs a hatchet for that`;
+    if (t === 'logs' && !axeIn(mind.pack)) return `${NAME} needs an axe for that`;
     mended_ = 0; friend.begin(t); return `${NAME} ${told}`;
   };
   /** Where they keep to while they come along. */
@@ -1027,7 +1029,7 @@ async function main() {
     if (h) { const s = h.stands.find((q) => !push(q.x, q.z, 0.25)); if (s) return { icon: 'search', label: 'Search that', about: `${NAME} looks through ${nameOf_(h.place)}`, act: () => { if (laden(friend.mind.pack)) return FULLPACK(); const by = route.clear(w, s) ? undefined : goBy(w, s, (a, b) => route.clear(a, b)) ?? undefined; friend.begin('search', { what: h, at: h.at, stand: s, reach: 0.4, ...(by ? { by } : {}) }, true); return `${NAME} looks through ${nameOf_(h.place)}`; } }; }
     let prop: Prop | null = null, t = far + 0.5; for (const p of props_) { if (Math.abs(p.x - from.x) > 46 || Math.abs(p.z - from.z) > 46) continue; const d = inSight(p.points, p.y0, p.y1, from, ahead, t); if (d !== null && d < t && stripNow(p)) { prop = p; t = d; } }
     if (prop) { const p = prop, strip = stripNow(p)!, c = atProp(p, w), no = before_(p) ?? (toolFor(strip.tool, (id) => friend.mind.pack.count(id)) === null ? `${NAME} needs ${NEEDS[strip.tool]} for that` : c ? undefined : `${NAME} cannot get to it`); return { icon: 'parts', label: 'Take that apart', about: `${NAME} takes the ${strip.name} apart: ${inWords(strip.gives)}`, no, act: () => { friend.begin('strip', c!, true); return `${NAME} takes the ${strip.name} apart`; } }; }
-    const tree = valley.trunksNear(at.x, at.z, 0.4).find((t) => t.top === Infinity); if (tree) { const c = cutting(tree); return { icon: 'wood', label: 'Cut that tree down', about: `${NAME} cuts it up into logs and brings them to you`, no: tree.r > 0.6 ? 'That one is too big for them' : axeIn(friend.mind.pack) ? undefined : `${NAME} needs a hatchet for that`, act: () => { friend.begin('logs', c); return `${NAME} cuts that one down`; } }; }
+    const tree = valley.trunksNear(at.x, at.z, 0.4).find((t) => t.top === Infinity); if (tree) { const c = cutting(tree); return { icon: 'wood', label: 'Cut that tree down', about: `${NAME} cuts it up into logs and brings them to you`, no: tree.r > 0.6 ? 'That one is too big for them' : axeIn(friend.mind.pack) ? undefined : `${NAME} needs an axe for that`, act: () => { friend.begin('logs', c); return `${NAME} cuts that one down`; } }; }
     if (ahead.y > 0.05 || valley.waterDepthAt(at.x, at.z) > 0.4) return null; const spot = push(at.x, at.z, 0.35, at.y) ?? at;
     return { icon: 'there', label: 'Wait over there', about: `${NAME} goes to the spot you look at and stands there`, act: () => { friend.hold(spot); return `${NAME} goes there and waits`; } };
   };
@@ -1051,7 +1053,7 @@ async function main() {
     return null;
   };
   /** Trees they cut down themself. Cutting one: from your side of it, so it falls away from you. */
-  const theirs_ = new Set<Down>(), cutting = (t: Pt & { r: number }): Search => { const x = t.x - player.x, z = t.z - player.z, d = Math.hypot(x, z) || 1; return { what: `cut:${plant_(t)}`, at: { x: t.x, z: t.z }, stand: { x: t.x - (x / d) * (t.r + 0.75), z: t.z - (z / d) * (t.r + 0.75) }, reach: 0.45, does: 'chop', long: 0.8 * Math.ceil(chops(t.r) * 0.75) }; };
+  const theirs_ = new Set<Down>(), cutting = (t: Pt & { r: number }): Search => { const x = t.x - player.x, z = t.z - player.z, d = Math.hypot(x, z) || 1; return { what: `cut:${plant_(t)}`, at: { x: t.x, z: t.z }, stand: { x: t.x - (x / d) * (t.r + 0.75), z: t.z - (z / d) * (t.r + 0.75) }, reach: 0.45, does: 'chop', long: 0.8 * Math.ceil(chops(t.r, axeIn(friend.mind.pack) ?? 'hatchet') * 0.75) }; };
   const timber = (from: Pt, not: Set<unknown>): Search | 'wait' | null => {
     const d = downed_.find((q) => theirs_.has(q) && !not.has(q)); if (d) { if (!d.landed) return 'wait'; const on_ = Math.min(3, d.high * 0.35), p = { x: d.x + d.dir.x * on_, z: d.z + d.dir.z * on_ }, side = (from.x - p.x) * -d.dir.z + (from.z - p.z) * d.dir.x >= 0 ? 0.95 : -0.95; return { what: d, at: p, stand: { x: p.x - d.dir.z * side, z: p.z + d.dir.x * side }, reach: 0.6, does: 'chop', long: 4 }; }
     const off = (p: Pt) => Math.hypot(p.x - from.x, p.z - from.z);
@@ -1088,7 +1090,7 @@ async function main() {
     if (task === 'strip') { const [key] = (what as string).split('|'), p = props_.find((q) => q.key === key), strip = p && stripNow(p); if (!p || !strip) return; const rest = strip.gives.map((g) => ({ id: g.id, n: g.n - more(g.id, g.n) })).filter((g) => g.n > 0); undo(p); if (rest.length) { spill(bags, rest, { ...friend.walker }); bagsDrawn.show(bags); } if (Math.hypot(player.x - p.x, player.z - p.z) < 30) { chips({ x: p.x, y: (p.y0 + p.y1) / 2, z: p.z }, sortOf(strip), 1); if (strip.tool === 'wrench') sounds.clank(0.4); else sounds.crack(0.4); } return; }
     if (task === 'logs') {
       if (typeof what !== 'string') { const d = what as Down; d.logs -= more('log', d.logs); d.branches -= more('branch', d.branches); sounds.crack(0.5); if (!d.logs) { theirs_.delete(d); takeDown(d); } return; }
-      const [x, z] = what.slice(4).split(',').map(Number), t = valley.trunksNear(x, z, 0.3).find((q) => q.top === Infinity && `cut:${plant_(q)}` === what), d = t && topple(t, friend.walker); if (d) theirs_.add(d); return;
+      const [x, z] = what.slice(4).split(',').map(Number), t = valley.trunksNear(x, z, 0.3).find((q) => q.top === Infinity && `cut:${plant_(q)}` === what), axe = axeIn(theirs) ?? 'hatchet', d = t && topple(t, friend.walker, 1, axe); if (d) theirs_.add(d); if (d && wearOut(theirs, axe, chops(t.r, axe))) say2(`${NAME}’s ${ITEMS[axe].name.toLowerCase()} broke`); return;
     }
     const [n, back] = task === 'wood' ? [axeIn(theirs) ? BY_HATCHET : BY_HAND, GROWS] : task === 'fiber' ? [FIBER, GROWS] : [theirs.count('hammer') ? CHIPPED : CHIPS, 2 * GROWS]; if (more(TASKS[task].gives!, n)) picked.set(what as string, land.clock.hours + back); if (Math.hypot(player.x - friend.walker.x, player.z - friend.walker.z) < 14) noise('pick');
   };
@@ -1529,7 +1531,8 @@ async function main() {
   const rocks = undergrowth(land.data, 1, undefined, ROCKS), gravel = (p: Pt) => `gravel:${Math.round(p.x / 3)},${Math.round(p.z / 3)}`;
   const stony = (): Chore | null => {
     if (player.pitch > -0.3 || !pack.room('stones')) return null; const now = land.clock.hours, key = keyFor('search'), n = pack.count('hammer') ? CHIPPED : CHIPS;
-    const rock = valley.trunksNear(player.x, player.z, 1.4).find((t) => t.top < Infinity && !bareNow(t) && facing(player, t, 5) !== null && rocks.all(t.x, t.z, 0.05).length); if (rock) return { hint: `${key} to gather stones`, act: () => rubble(n, plant_(rock), 2 * GROWS) };
+    const rock = valley.trunksNear(player.x, player.z, 1.4).find((t) => t.top < Infinity && !bareNow(t) && facing(player, t, 5) !== null && rocks.all(t.x, t.z, 0.05).length); const big = rockBy(1.4), swing = !big ? '' : arms.id === 'pickaxe' ? `${keyFor('fire')} to break stones off it` : pack.count('pickaxe') ? `${keyFor('melee')} for your pickaxe` : ''; if (!rock && swing) return { hint: swing, act: () => say2('The loose ones are gone. It takes the pickaxe') };
+    if (rock) return { hint: `${key} to gather stones${swing && `. ${swing}`}`, act: () => rubble(n, plant_(rock), 2 * GROWS) };
     const p = { x: player.x - Math.sin(player.yaw) * 0.9, z: player.z - Math.cos(player.yaw) * 0.9 }, b = valley.biomeAt(p.x, p.z); if (Math.max(b.shore, b.beach) < 0.45 || inWater(p.x, p.z) > 0.05 || (picked.get(gravel(p)) ?? 0) > now) return null;
     return { hint: `${key} to pick up stones`, act: () => rubble(PEBBLES, gravel(p), GROWS) };
   };
@@ -1593,18 +1596,28 @@ async function main() {
   const hew = (): boolean => {
     const axe = arms.id; if (!isAxe(axe)) return false;
     const at = { x: camera.position.x, z: camera.position.z, yaw: player.yaw }, t = valley.trunksNear(at.x, at.z, 1.5).filter((k) => facing(at, k, 4, 0.75) !== null && (k.top === Infinity || picked.has(treeKey(k)))).sort((a, b) => Math.hypot(a.x - at.x, a.z - at.z) - a.r - Math.hypot(b.x - at.x, b.z - at.z) + b.r)[0]; if (!t) return false;
-    const stump = t.top !== Infinity, key = stump ? stumpKey(t) : treeKey(t), n = (cuts.get(key) ?? 0) + 1, need = stump ? (axe === 'fireaxe' ? Math.ceil(STUMP * 0.65) : STUMP) : chops(t.r, axe); cuts.set(key, n); sounds.crack(0.35 + 0.1 * Math.random()); feel.kick(0.012, -0.02);
+    const stump = t.top !== Infinity, key = stump ? stumpKey(t) : treeKey(t), n = (cuts.get(key) ?? 0) + 1, need = stump ? digs(axe) : chops(t.r, axe); cuts.set(key, n); sounds.crack(0.35 + 0.1 * Math.random()); feel.kick(0.012, -0.02);
     if (n < need) return true;
     cuts.delete(key);
     if (stump) { picked.set(key, 1e9); picked.set(treeKey(t), 1e9); regrowing.delete(treeKey(t)); land.fell(t.x, t.z, 0, false); stumps.splice(stumps.findIndex((s) => Math.hypot(s.x - t.x, s.z - t.z) < 0.1), 1); felling.stumps(stumps); pack.add({ id: 'branch', n: 1 }); say2('The stump is out'); return true; }
-    if (topple(t, at)) did('tree'); return true;
+    if (topple(t, at, 1, axe)) did('tree'); return true;
   };
+  /** What is left in the rocks you have begun on. */
+  const rocksLeft = new Map<string, number>(), rockBy = (near = 1.5) => valley.trunksNear(player.x, player.z, near).find((t) => t.top < Infinity && (picked.get(rockKey(t)) ?? 0) <= land.clock.hours && facing(player, t, 5) !== null && rocks.all(t.x, t.z, 0.05).length) ?? null;
+  /** The pickaxe lands on a rock. False with none in front of you. */
+  const quarry = (): boolean => {
+    if (arms.id !== 'pickaxe') return false; const rock = rockBy(); if (!rock) return false; const key = rockKey(rock), { got, within } = chip(rocksLeft.get(key) ?? stonesIn(rock.r), pack.room('stones'));
+    sounds.knock(); feel.kick(0.014, -0.02); if (!got) { say2('Your pack is full'); return true; }
+    pack.add({ id: 'stones', n: got }); rocksLeft.set(key, within); sounds.scuff(); say2(within ? `Took: ${told({ id: 'stones', n: got })}` : 'There is nothing more in this rock'); if (!within) { rocksLeft.delete(key); const back = land.clock.hours + 2 * GROWS; picked.set(key, back); picked.set(plant_(rock), back); } return true;
+  };
+  /** One more blow with what is in your hand. */
+  const wears = () => { const id = arms.id; if (isGun(id) || arms.off || !wearOut(pack, id)) return; arms.keep(); sounds.crack(0.6); say2(`Your ${ITEMS[id].name.toLowerCase()} broke`); };
   /** A tree goes, away from whoever cut it. */
-  const topple = (t: Pt & { r: number }, at: Pt, loud = 1): Down | null => {
+  const topple = (t: Pt & { r: number }, at: Pt, loud = 1, axe: AxeId = 'hatchet'): Down | null => {
     const y = valley.heightAt(t.x, t.z), got = land.fell(t.x, t.z, STUB, true), size = regrowing.get(treeKey(t))?.k ?? 1; if (!got) return null; regrowing.delete(treeKey(t)); picked.delete(treeKey(t));
     const L = Math.hypot(t.x - at.x, t.z - at.z) || 1, dir = { x: (t.x - at.x) / L, z: (t.z - at.z) / L }, flat = flatTo({ x: t.x, y, z: t.z }, dir, got.height);
     while (downed_.length >= LYING) takeDown(downed_[0]);
-    const d: Down = { x: t.x, y, z: t.z, r: t.r, dir, high: got.height, t: 0, flat, ...woodIn(t.r, got.height, size), size, object: got.object!, landed: false }; felling.lay(d); downed_.push(d); felling.update(downed_);
+    const d: Down = { x: t.x, y, z: t.z, r: t.r, dir, high: got.height, t: 0, flat, ...((w) => ({ ...w, logs: shareOf(w.logs, axe) }))(woodIn(t.r, got.height, size)), size, object: got.object!, landed: false }; felling.lay(d); downed_.push(d); felling.update(downed_);
     stumps.push({ x: t.x, y, z: t.z, r: t.r }); felling.stumps(stumps); if (loud > 0.02) { sounds.crack(loud); setTimeout(() => sounds.crack(0.7 * loud), 420); } return d;
   };
   /** The one lying next to you, also from behind its stump, where you stood to cut it. */
@@ -1985,7 +1998,7 @@ async function main() {
     const apart_ = apartHint(); if (apart_) return apart_;
     if (deckAt(player.x, player.z, player.y) > -Infinity || insideAt(player.x, player.z)) return null;
     const tree = valley.trunksNear(player.x, player.z, 1.1).find((t) => t.top === Infinity && !bareNow(t) && facing(player, t, 4) !== null);
-    if (tree && pack.room('branch')) return { hint: `${key} to gather branches${isAxe(arms.id) ? `. ${keyFor('fire')} to cut it down` : axeIn(pack) ? `. ${keyFor('melee')} for your ${axeIn(pack) === 'fireaxe' ? 'axe' : 'hatchet'}` : ''}`, act: () => gather('branch', axeIn(pack) ? BY_HATCHET : BY_HAND, tree) };
+    if (tree && pack.room('branch')) return { hint: `${key} to gather branches${isAxe(arms.id) ? `. ${keyFor('fire')} to cut it down` : axeIn(pack) ? `. ${keyFor('melee')} for your ${ITEMS[axeIn(pack)!].name.toLowerCase()}` : ''}`, act: () => gather('branch', axeIn(pack) ? BY_HATCHET : BY_HAND, tree) };
     if (!tree && valley.trunksNear(player.x, player.z, 1.1).some((t) => t.top === Infinity && bareNow(t) && facing(player, t, 4) !== null)) return { hint: 'No loose branches left on this one' };
     const stone = stony(); if (stone) return stone;
     const fruit = player.pitch < -0.15 && pack.room('berries') ? soft(player, (b) => !bears(b.kind, b) || (picked.get(berryKey(b)) ?? 0) > now, 1.7) : null; if (fruit) return { hint: `${key} to pick berries`, act: () => pluck(fruit) };
@@ -2146,7 +2159,7 @@ async function main() {
     if (g === 'hammer' && near_) return { title, more: `${more}, ${whereTo(player, heart(near_))}` };
     if (g === 'search' && near_ && HERE === 'concrete') return { title, more: `Search the house ${whereTo(player, heart(near_)).toLowerCase()}, or any car` };
     if (g === 'grow') { const ripe = near(beds.filter((b) => jobAt(b) === 'pick')); if (ripe) return { title, more: `Something is ripe ${whereTo(player, ripe)}` }; }
-    return { title, more: g.startsWith('horde') ? (n ? `The next one comes in ${n} ${n === 1 ? 'night' : 'nights'}` : 'It comes tonight') : g === 'tree' && !axeIn(pack) ? axe ? `A chest at a camp has a hatchet, ${whereTo(player, axe.at)}` : 'A chest at a camp may have a hatchet' : g === 'tree' ? 'Take out your hatchet and swing it at one' : g === 'boil' && pack.count('river') ? 'Boil your river water at a fire' : more };
+    return { title, more: g.startsWith('horde') ? (n ? `The next one comes in ${n} ${n === 1 ? 'night' : 'nights'}` : 'It comes tonight') : g === 'tree' && !axeIn(pack) ? `Make a stone axe on the Crafting tab${axe ? `, or find the hatchet at a camp, ${whereTo(player, axe.at)}` : ''}` : g === 'tree' ? 'Take out your axe and swing it at one' : g === 'boil' && pack.count('river') ? 'Boil your river water at a fire' : more };
   };
   const goal = () => (down || asleep ? null : mateIs()?.down ? { title: `Help ${NAME} up`, more: `${Math.round(Math.hypot(apart.x - player.x, apart.z - player.z))} m away, ${Math.ceil(lies_)} seconds left` } : task(pack, { health, wound: wound.open, food: needs.food, water: needs.water, hour: land.clock.hour, loaded: arms.loaded(), camp: rolls.length > 0, bag: ((b) => b && whereTo(player, b))(lastBag(bags.filter((b) => !theirBags.has(b)))), house: mine_() ? '' : ((s) => s && whereTo(player, heart(s)))(nearestHome(homes, insides, player)), fort: { up: boarded(), eve: eve(), on: raid.on }, sick: needs.sick > 0, ...(theyLie() ? { waits: NAME } : {}), goal: aim() }, { eat: keyFor('eat'), medicine: keyFor('medicine'), make: keyFor('make') }));
   const readings = (dt: number) => {
@@ -2409,8 +2422,8 @@ async function main() {
   const strike = () => {
     const { reach, damage: plain, push, shove } = arms.hit, damage = plain * (needs.strong ? STRONG : 1), way = wayOf(arms.id, blows.n, arms.off), blunt = isGun(arms.id) || arms.off, them = horde.near(camera.position, ahead, reach), wild = them ? null : herds.hit(camera.position, ahead, reach + 0.3);
     /** It meets something: the blow stays there a moment, and you feel it the way it was going. */
-    const met = (end = false, hard = 1) => { arms.catch(catchOf(way, end)); if (!steady.matches) feel.jolt(...(JOLT[way].map((v) => v * hard) as [number, number, number])); };
-    if (!wild && !them && !arms.off && hew()) return met();
+    const met = (end = false, hard = 1) => { arms.catch(catchOf(way, end)); if (!steady.matches) feel.jolt(...(JOLT[way].map((v) => v * hard) as [number, number, number])); wears(); };
+    if (!wild && !them && !arms.off && (hew() || quarry())) return met();
     if (wild) { wounded(wild.animal, damage, player); effects.body(camera.position.clone().addScaledVector(ahead, wild.distance)); sounds[blunt ? 'thump' : 'cut'](); met(); }
     else if (them) { const w = them.one.head, end = horde.hurt(them, damage, you, { at: { x: w.x, y: w.y - 0.15, z: w.z }, d: { x: ahead.x, y: 0.1, z: ahead.z }, push }, shove); if (end) inside_.fight.hand(arms.off ? undefined : isGun(arms.id) ? 'the back of a gun' : `a ${ITEMS[arms.id].name.toLowerCase()}`); if (!arms.off) effects.body({ x: camera.position.x + ahead.x * 0.9, y: camera.position.y + ahead.y * 0.9 - 0.1, z: camera.position.z + ahead.z * 0.9 }); sounds[blunt ? 'thump' : 'cut'](); met(end, end ? 1.35 : 1); }
     else if (((pane) => { if (pane) smash(pane); return pane; })(ways.find((w) => w.glass && meets(w, camera.position, ahead) < 1.4))) met();
@@ -2488,11 +2501,11 @@ async function main() {
     if (prying && using.now) { // a hammer has hands of its own (`waysDrawn`)
       const { tool, long } = prying, { k } = using.now, t = (k * long) / BEAT_;
       if (!tool) me = { ...me, use: null, deed: { how: 'yank', k } };
-      else if (tool && isAxe(tool)) me = { ...me, gun: tool, bash: t % 1, wood: true, use: null };
+      else if (tool && isHafted(tool)) me = { ...me, gun: tool, bash: t % 1, wood: true, use: null };
       else if (isHeld(tool)) me = { ...me, gun: tool, use: { what: 'cut', k } };
       else if (tool !== 'hammer') me = { ...me, use: null, deed: { how: tool === 'knife' ? 'saw' : 'wrench', k: k * long < 0.24 ? (k * long / 0.24) * 0.3 : toil(tool === 'screwdriver' ? t * 1.3 : t), item: tool } };
     }
-    if (arms.bashing !== null && isAxe(arms.id) && !arms.off && atWood()) me = { ...me, wood: true };
+    if (arms.bashing !== null && !arms.off && (isAxe(arms.id) ? atWood() : arms.id === 'pickaxe' && rockBy())) me = { ...me, wood: true };
     if (line || rodView.held) me = { ...me, gun: 'hatchet', rod: true, bash: null, reload: null, aiming: false, use: null, deed: undefined };
     if (phone.up > 0 && !deed) { me = { ...me, aiming: false, deed: { how: 'phone', k: phone.out ? phone.eased * 0.5 : 1 - phone.eased * 0.5 } }; Object.assign(gun.phoneAt, heldAt(phone.box, innerWidth, innerHeight, camera.fov, SCALE, phone.eased)); }
     gun.update(me, tucked, camera, dt, gun.object.visible && wary.update(dt, arms.shots !== shots_, toSee, eyes)); shots_ = arms.shots;

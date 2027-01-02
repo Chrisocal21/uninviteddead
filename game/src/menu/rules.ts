@@ -4,6 +4,7 @@ import { clockText } from '../life/needs';
 import { dayText } from '../hud/rules';
 import { PARTS, isMod } from '../gun/parts';
 import { item, ITEMS, type Stack } from '../loot/loot';
+import { left } from '../loot/wear';
 import { isWhole } from '../loot/whole';
 
 export type Item = 'play' | 'loose' | 'fresh' | 'load' | 'together' | 'invite' | 'alone' | 'settings' | 'keys' | 'credits' | 'quit';
@@ -40,13 +41,14 @@ export function saveLine(s: { started: boolean; hours: number | null; /** Hours 
 /** The next button up or down, going round at the ends. */
 export const step = (at: number, by: number, of: number) => (at < 0 ? (by > 0 ? 0 : of - 1) : (at + by + of) % of);
 
-const OWN: Partial<Record<Stack['id'], string>> = { fertilizer: 'Dig it in where something grows, and it grows faster.', river: 'Boil it at a campfire before you drink it.', bottle: 'Fill it at the river.', log: 'Cut it into planks with a hatchet.', rod: 'Stand at deep water to fish.', fishline: 'Does for a fishing rod what four plant fiber do.', rope: 'Holds together most of what you make at camp.', rag: 'Two of them make a rough bandage.', shirt: 'Tear it up for rags.', jeans: 'Tear them up for rags.', jacket: 'Tear it up for rags.' };
+const OWN: Partial<Record<Stack['id'], string>> = { fertilizer: 'Dig it in where something grows, and it grows faster.', river: 'Boil it at a campfire before you drink it.', bottle: 'Fill it at the river.', log: 'Cut it into planks with a hatchet.', stoneaxe: 'For trees, and to hit with.', pickaxe: 'Swing it at a rock for stones.', rod: 'Stand at deep water to fish.', fishline: 'Does for a fishing rod what four plant fiber do.', rope: 'Holds together most of what you make at camp.', rag: 'Two of them make a rough bandage.', shirt: 'Tear it up for rags.', jeans: 'Tear them up for rags.', jacket: 'Tear it up for rags.' };
 /** What a thing in your pack is good for, in one line. */
-export function about({ id, n }: Stack, key: { eat: string; medicine: string }): string {
+export function about({ id, n, kept }: Stack, key: { eat: string; medicine: string }): string {
   const { heals, feeds, wets, kind } = item(id), good = [heals && `${heals} health`, feeds && `${feeds} food`, wets && `${wets} water`].filter(Boolean).join(', '), name = `${ITEMS[id].name}${n > 1 ? `, ${n} of them` : ''}`;
   if (isMod(id)) return `${name}. ${PARTS[id].about} It goes on with the Weapons tab.`;
   const [buff = null, also] = goodsOf(id), meal = goodText({ buff, also });
   if (good) return `${name}. Gives back ${good}.${meal ? ` ${meal}.` : ''} ${heals ? key.medicine : key.eat} uses the best one for you.`;
   const why: Partial<Record<typeof kind, string>> = { ammo: 'Reloading takes these.', seeds: 'Plant them in a garden.', makings: 'For making things at camp.', gear: 'Lay it out to sleep and save.', part: 'Bolts on to a truck.', melee: 'To hit with.', tool: 'Starts a truck without its key, quicker.' };
-  return `${name}.${id === 'raw' || id === 'fish' ? ' Cook it at a campfire.' : OWN[id] ? ` ${OWN[id]}` : isWhole(id) ? ' Pick it to put it down.' : why[kind] ? ` ${why[kind]}` : ''}`;
+  const good_ = left({ id, n, kept }), much = good_ === null ? '' : good_ >= 1 ? ' As good as new.' : good_ < 0.15 ? ' It is about to break.' : ` ${Math.round(good_ * 100)} percent of it is left.`;
+  return `${name}.${id === 'raw' || id === 'fish' ? ' Cook it at a campfire.' : OWN[id] ? ` ${OWN[id]}` : isWhole(id) ? ' Pick it to put it down.' : why[kind] ? ` ${why[kind]}` : ''}${much}`;
 }

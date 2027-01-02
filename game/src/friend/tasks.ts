@@ -4,7 +4,7 @@ import type { ItemId } from '../loot/loot';
 /** `gives`: what comes of it. `enough`: how much of it they bring at once. `doing`: on their page. `none`: with nothing (more) of it near. */
 export const TASKS = {
   wood: { say: 'Wood', order: 'Gather wood', about: 'Branches off the trees near here', gives: 'branch', enough: 20, doing: 'Gathering wood', told: 'gathers wood', none: 'sees no trees here to gather wood from' },
-  logs: { say: 'Logs', order: 'Cut a tree down', about: 'One tree, cut up into logs. It takes a hatchet', gives: 'log', enough: 1, doing: 'Cutting a tree down', told: 'cuts a tree down', none: 'sees no tree here worth cutting down' },
+  logs: { say: 'Logs', order: 'Cut a tree down', about: 'One tree, cut up into logs. It takes an axe', gives: 'log', enough: 1, doing: 'Cutting a tree down', told: 'cuts a tree down', none: 'sees no tree here worth cutting down' },
   fiber: { say: 'Plant fiber', order: 'Gather fiber', about: 'Plant fiber from the bushes near here', gives: 'fiber', enough: 20, doing: 'Pulling plant fiber', told: 'pulls plant fiber', none: 'sees no plants here to pull fiber from' },
   stones: { say: 'Stones', order: 'Gather stones', about: 'Stones from the rocks near here', gives: 'stones', enough: 15, doing: 'Gathering stones', told: 'gathers stones', none: 'sees no rocks here to gather stones from' },
   search: { say: 'Search this place', order: 'Search near here', about: 'Every cupboard, car and body near here', gives: null, enough: 0, doing: 'Searching near here', told: 'looks around here', none: 'sees nothing else to search here' },

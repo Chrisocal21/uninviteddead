@@ -6,9 +6,9 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Jan 1, 2027, 4:44 PM
+**Last update:** Jan 1, 2027, 4:51 PM
 
-- **Step:** the survival lane: the stone axe and the pickaxe. The whole job is in [THE_LIST.md](THE_LIST.md), "From Chris, Jan 1, 2027, 3:38 PM"
+- **Step:** the survival lane: the baskets and boxes. The whole job is in [THE_LIST.md](THE_LIST.md), "From Chris, Jan 1, 2027, 3:38 PM"
 
 | Step | From to | State |
 |---|---|---|
@@ -17,14 +17,15 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 | Section 1, with lining up and the outside of the homes | 3:55 to 4:33 | built, not seen in the game yet |
 | Swap meet and gas station | 4:33 to 4:41 | built, not seen in the game yet |
 | The new start | 4:41 to 4:44 | built, not seen in the game yet |
-| Stone axe and pickaxe | 4:44 to 5:14 | a guess |
+| Stone axe and pickaxe | 4:44 to 4:51 | built, not seen in the game yet |
+| Baskets and boxes | 4:51 to 5:36 | a guess |
 
-- **Done:** the trees at the edge (letter Q in "Go to"), section 1 in the south-west (letters R and S, number 30), the swap meet (letter T), the gas station (number 55), and the new start spot at the grocery store
+- **Done:** the trees at the edge (letter Q in "Go to"), section 1 in the south-west (letters R and S, number 30), the swap meet (letter T), the gas station (number 55), the new start spot at the grocery store, the stone axe and the stone pickaxe (Crafting tab, by hand)
 - **Half done:** the camp of the survival lane. The ring is there, but nothing uses it yet. The clean bandage waits for the drying rack. The companion does not place a bedroll of their own yet
-- **Next in the survival lane:** after the axe and the pickaxe the baskets and boxes, then the camp, the home and the workbench as in [CAMP_AND_CRAFTING.md](CAMP_AND_CRAFTING.md), then the seat spots
+- **Next in the survival lane:** after the baskets and boxes the camp, the home and the workbench as in [CAMP_AND_CRAFTING.md](CAMP_AND_CRAFTING.md), then the seat spots
 - **The live game:** to go back to the game of Dec 31 there is the tag `before-2027-01-01`
 - **Stuck or broken:** nothing. The speed of the new places is not measured yet. To decide: near the new start no house can be entered yet, the nearest rooms are 500 m away, and the first hammer still lies in the house by the old bridge
-- **Waiting on Chris:** his GO for one look in the game (trees, section 1, swap meet, gas station, new start, speed), his yes to the new kinds of houses, his yes for the quick fixes and save slots to go live (`day/jan-1`), and the six Meshy clothes in `assets-inbox`. What he can try is in [CHRIS_TESTS.md](CHRIS_TESTS.md)
+- **Waiting on Chris:** his GO for one look in the game (trees, section 1, swap meet, gas station, new start, stone axe and pickaxe, speed), his yes to the new kinds of houses, his yes for the quick fixes and save slots to go live (`day/jan-1`), and the six Meshy clothes in `assets-inbox`. What he can try is in [CHRIS_TESTS.md](CHRIS_TESTS.md)
 
 ## Newest pictures
 
@@ -72,6 +73,7 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 ## What happened, newest first
 
 **Jan 1, 2027**
+- **4:51 PM** Built, not seen in the game yet: the stone axe and the stone pickaxe, each out of a stick, a stone and two ropes. The axe cuts slower than a hatchet and gives about 60 percent of the logs, the pickaxe takes two stones a blow off a rock. They wear out, and stay as worn in a box, in the truck and in a save
 - **4:44 PM** Built, not seen in the game yet: the new start spot at the grocery store. Old saves stay where they are
 - **4:41 PM** Built, not seen in the game yet: the swap meet in the field by the dirt road, and the gas station with pumps, a roof over them and a tall sign. Checked with drawn pictures and code tests only
 - **4:33 PM** Built, not seen in the game yet: section 1 in the south-west. 34 buildings stand where the survey and the aerial photo show them. The houses come in new kinds now, the long ones are a self storage, the short street is a dirt road, and somebody's camp stands on the grass. Checked with drawn pictures and code tests only

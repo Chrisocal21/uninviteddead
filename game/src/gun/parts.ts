@@ -13,7 +13,7 @@ export const SLOT_NAMES = { sight: 'Sight', muzzle: 'Muzzle', under: 'Under the 
 export type Slot = keyof typeof SLOT_NAMES;
 const BLADE: readonly Slot[] = ['handle', 'edge', 'finish'];
 /** The sawed-off is a throwaway gun: cloth round the grip and a finish, and that is all it ever takes. The pump is the shotgun that takes parts. The rifle takes a pad on its stock and a finish, until it gets parts of its own. */
-export const SLOTS: Record<HeldId, readonly Slot[]> = { pistol: ['sight', 'muzzle', 'under', 'magazine', 'grip', 'finish'], shotgun: ['grip', 'finish'], pump: ['sight', 'barrels', 'forend', 'stock', 'shells', 'finish'], rifle: ['stock', 'finish'], hunting: BLADE, stone: BLADE, hatchet: BLADE, /** Nothing was made to go on it. */ fireaxe: [] };
+export const SLOTS: Record<HeldId, readonly Slot[]> = { pistol: ['sight', 'muzzle', 'under', 'magazine', 'grip', 'finish'], shotgun: ['grip', 'finish'], pump: ['sight', 'barrels', 'forend', 'stock', 'shells', 'finish'], rifle: ['stock', 'finish'], hunting: BLADE, stone: BLADE, hatchet: BLADE, /** Nothing was made to go on these. */ fireaxe: [], stoneaxe: [], pickaxe: [] };
 /** What is on one weapon. */
 export type On = Partial<Record<Slot, ModId>>;
 export type Fitted = Partial<Record<HeldId, On>>;

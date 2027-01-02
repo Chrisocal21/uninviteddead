@@ -6,6 +6,7 @@
 import type { Deed } from '../player/deeds';
 import { KINDS, NATURE, type Kind } from '../animals/kinds';
 import { ITEMS, Pack, item, most, pounds, told, type ItemId, type Stack } from '../loot/loot';
+import { stayWorn, wornOnes } from '../loot/wear';
 import { BED, boxAhead } from './car';
 
 /** An animal somebody shot, whole. */
@@ -96,7 +97,7 @@ export function choices(all: Stowed[], cell: number, pack: Pack, carry: Game | n
   /** From the pack into this box, or into a new one here. */
   const put = (what: ItemId[], name: string, box: Box): Choice => ({ say: `put ${name} in ${mine(box) ? 'the' : 'a'} ${BOXES[box]}`, act: () => {
     const same = mine(box), into = same ?? { box, stacks: [] as Stack[] }; let went = 0, left = LIMIT - loadOf(all) - (same ? 0 : EMPTY[box]), heavy_ = false;
-    for (const id of what) { const n = pack.count(id), may = Math.min(n, Math.max(0, Math.floor(left / pounds([{ id, n: 1 }]) + 1e-6))), k = may - fill(into, { id, n: may }); heavy_ ||= may < n; left -= pounds([{ id, n: k }]); out(pack, id, k); went += k; }
+    for (const id of what) { const n = pack.count(id), may = Math.min(n, Math.max(0, Math.floor(left / pounds([{ id, n: 1 }]) + 1e-6))), was = wornOnes(pack, id), k = may - fill(into, { id, n: may }); stayWorn(into.stacks, id, was, k); heavy_ ||= may < n; left -= pounds([{ id, n: k }]); out(pack, id, k); went += k; }
     if (!went) return heavy_ ? TOO_MUCH : `The ${BOXES[box]} is full`;
     if (!same) stow(all, into, cell);
     return `In the bed: ${what.length > 1 ? 'your farm goods' : told({ id: what[0], n: went })}`;
@@ -116,7 +117,7 @@ export function choices(all: Stowed[], cell: number, pack: Pack, carry: Game | n
     return [...(blade ? [{ say: `butcher the ${name}`, act: () => { const got = butcher(game, pack); if (got) drop(); return got ?? no; } }] : []), { say: `lift the ${name} out`, act: () => { drop(); lift(game); return ''; } }];
   }
   return [...here.stacks.map((s): Choice => ({ say: `take ${told(s).toLowerCase()} from the ${BOXES[here.box]}`, act: () => {
-    const got = s.n - pack.add({ id: s.id, n: s.n });
+    const got = s.n - pack.add({ id: s.id, n: s.n, kept: s.kept });
     if (!got) return no;
     s.n -= got; if (!s.n) here.stacks.splice(here.stacks.indexOf(s), 1); if (!here.stacks.length) drop();
     return `Took: ${told({ id: s.id, n: got })}`;

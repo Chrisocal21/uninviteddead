@@ -34,6 +34,7 @@ import { batteryOf } from '../phone/rules';
 import { FURNISH, MOST, furn, keepThings, thingOf, type FurnId, type KeptThing } from '../build/furnish';
 import { spaceOf, wornOf, type Worn as Carried } from '../loot/bags';
 import { ITEMS, placesIn, type ItemId, type Stack } from '../loot/loot';
+import { lasts } from '../loot/wear';
 import { isWhole, type Kept as AsItWas } from '../loot/whole';
 
 export type Spot = { x: number; z: number; yaw: number };
@@ -66,7 +67,7 @@ const has = <T extends object>(o: T, k: unknown): k is keyof T => typeof k === '
 const spotIn = (place: PlaceId) => (v: unknown): Spot | null => { const { x, z, yaw } = bag(v); return [x, z].every((n) => typeof n === 'number' && Math.abs(n) < halfOf(place)) ? { x: x as number, z: z as number, yaw: num(yaw, 0, -1e6, 1e6) } : null; };
 const stoodIn = (place: PlaceId, v: unknown): Stood | null => { const p = spotIn(place)(v), { y } = bag(v); return p && typeof y === 'number' && Math.abs(y) < 3000 ? { ...p, y } : p; };
 /** What is written on a box you carry whole, and whether the lamp was out. */
-const asItWas = (id: string, v: unknown): { kept?: AsItWas } => { if (!isWhole(id)) return {}; const { label, off } = bag(v), says = typeof label === 'string' ? written(label) : ''; return says || off === true ? { kept: { ...(says ? { label: says } : {}), ...(off === true ? { off } : {}) } } : {}; };
+const asItWas = (id: string, v: unknown): { kept?: AsItWas } => { const good = lasts(id), worn = good === null ? 0 : Math.floor(num(bag(v).worn, 0, 0, good - 1)); if (!isWhole(id)) return worn ? { kept: { worn } } : {}; const { label, off } = bag(v), says = typeof label === 'string' ? written(label) : ''; return says || off === true ? { kept: { ...(says ? { label: says } : {}), ...(off === true ? { off } : {}) } } : {}; };
 /** Your pack, and the bags it is in. */
 const kitOf = (pack: Stack[], worn: unknown) => ({ pack, worn: wornOf(worn, placesIn(pack)) });
 const stacks = (v: unknown, /** It is yours, so it says which bag it is in. */ yours = false): Stack[] => list(v).flatMap((s) => { const { id, n, by, kept } = bag(s), at = yours ? spaceOf(bag(s).in) : undefined, k = Math.floor(num(n, 0, 0, 999)); return has(ITEMS, id) && k > 0 ? [{ id: id as ItemId, n: k, ...(typeof by === 'number' && Number.isFinite(by) ? { by } : {}), ...asItWas(id, kept), ...(at ? { in: at } : {}) }] : []; });
