@@ -6,7 +6,7 @@
 
 **Rules:** short tests while working, one look per step, everything on the test version, nothing live until Chris says yes. Questions for him go in [CHRIS_TESTS.md](CHRIS_TESTS.md), and the work goes on.
 
-**Where it stands (Jan 1, 3:25 PM):** the first three pieces are on `wip/pack`, tested, and looked at in the game at 3:45 PM. The fire's circle: 8 metres while it burns, 4.5 for 12 hours on the coals, room for 4 pieces of wood, logs burn too, and three pieces or more draw the dead at night. And everything under "Your body". And by hand: rope, rags, the rough bandage and the new bedroll. Still missing there: the clean bandage waits for the drying rack, and the companion does not place a bedroll of their own yet. So far nothing uses the circle: that comes with the storage and the job box.
+**Where it stands (Jan 1, 3:25 PM):** the first three pieces are on `wip/pack`, tested, and looked at in the game at 3:45 PM. The fire's circle: 8 metres while it burns, 4.5 for 12 hours on the coals, room for 4 pieces of wood, logs burn too, and three pieces or more draw the dead at night. And everything under "Your body". And by hand: rope, rags, the rough bandage and the new bedroll. Still missing there: the clean bandage waits for the drying rack.
 
 ## The camp circle
 
@@ -19,6 +19,7 @@
 - [x] A camp is a campfire, a home is a house. What keeps a home up is a **workbench,** not the job box
 - [x] A campfire at a house, in its yard and a few metres off at most: the ring centers on the house and only just fits it, about 25 m for the biggest one. The coals still cover the house. In the open it stays 16 m, and 9 m on the coals
 - [x] The workbench makes the ring 40 m across, and decay starts. Ring sizes and days per load are sliders in the Mods menu
+- [ ] Upkeep counts only while the host is playing
 - [x] **The job box is now a big, gnarly storage crate:** only found, metal, no mice, the biggest box there is
 
 ### The workbench
@@ -31,7 +32,87 @@
 - [x] Several players can use the same bench or box at once, and everybody sees changes right away. If two grab the same thing, the first one gets it, and nothing is doubled or lost
 - [x] Every box can be named, like the storage box now: baskets, crates, the big crate, the tool chest too
 
-*Order in the survival lane: stone axe and pickaxe, baskets and boxes, then all of this, then the seat spots.*
+*Order in the survival lane: stone axe and pickaxe, baskets and boxes, then all of this, then the seat spots, then the list below from the top.*
+
+## Next, from the top (Chris, Jan 1, 2027, up to 5:15 PM)
+
+**Where this disagrees with an older note, this wins.** "Idea" means Claude suggested it and Chris has not said yes to it.
+
+### 1. Tent and sleep
+
+- [ ] The bed of a camp is a **tent** now, not a bedroll. The companion's own bedroll is not needed any more
+- [ ] The two don't start with nothing. Each has a pistol, a hunting knife, the clothes they wear, an empty water bottle, a tarp and a sleeping bag
+- [ ] The tent is for two: one tarp on the ground, one as the roof, sticks and rope to hold it, both sleeping bags under it. You only have to find the sticks and the rope. Start with 6 sticks and 2 rope, a guess by Claude
+- [ ] The look: a classic survivor tent, old and patched. Look at our tent and tarp models first
+- [ ] More people need more room: build a second tent for two. No bigger one
+- [ ] The sleeping bag is their own. It can't be crafted, and you can pick it up whenever you want. You only lose it if you leave it at a place that falls apart. Then you make a makeshift one, or trade for a new one, which is expensive
+- [ ] How much rest you get: a real bed all of it and a rested buff, your own sleeping bag about 75 percent, a makeshift one about 50, the bare ground about 25. You can lie down on the ground anywhere. The bedroll we have (6 fiber, 4 rope) becomes the makeshift one. The numbers go into `numbers.ts`
+- [ ] Every bed you slept in is a place to come back to, and so is your tent. When you die, you pick which one
+- [ ] No fixed order: somewhere to sleep first or a box first, whatever you need. Both are open from the first minute
+- [ ] You can board up and sleep in any house
+
+### 2. Cooking on the fire
+
+- [ ] A new campfire has no grate. A cast iron pan sits right in the fire and cooks one thing at a time
+- [ ] Put a grate on it and it has the four places it has today. A pot takes one of them. The grate comes off an old barbecue in a back yard, you find it and don't craft it
+- [ ] Pots and pans are in kitchens, fishing gear is in garages
+
+### 3. Rain barrel
+
+- [ ] You need an empty barrel. They are at the swap meet, in the self storage and behind the gas station
+- [ ] It only fills when it rains. **Changed:** rainwater is safe to drink right out of the barrel. River water still has to be boiled
+- [ ] Chris wants it to rain on and off. Rain is still switched off, so that waits for his yes
+
+### 4. Drying rack
+
+- [ ] Sticks and rope, as in the table below. Raw meat goes bad in about a day, dried meat keeps about a week
+- [ ] It dries more than meat: wet wood into good firewood, hides into rawhide, herbs for medicine. Sap and dry wood make pitch, for torches and to seal the rain barrel
+- [ ] One of the two can stay at camp and look after it
+
+### 5. Building together
+
+- [ ] Pick it in the crafting menu, place the hologram, and that is the go. You and your companion both throw parts in until it stands. The same for a camp, a building or work on a house
+- [ ] No foundations for now. A camp goes straight on the ground, wherever you want
+- [ ] Your companion puts in what they carry, then gets what is missing: cuts trees, brings logs, stocks up. But they never play the game for you. They start once you have shown what you are doing, for example by placing something
+
+### 6. Playing Wes or Nora
+
+- [ ] Alone, you pick who you play each time, and you can switch to the other one while you play. The one you don't play is the companion
+- [ ] They can be in different places: one at camp, one out looting, and you switch between them
+- [ ] A friend who joins takes the one you don't play
+- [ ] Both stay equally good at everything, as decided
+
+### 7. Learning by looking
+
+- [ ] Some blueprints you learn by going up to something somebody else built, like a rain barrel, a gate or sandbags
+
+### 8. The trader
+
+- [ ] You talk to him by picking a line with a key, as in Doom: Trade, Missions or Talk
+- [ ] No cutscene. What he says stands at the top of a small trade window, and you still see the world around it. Your things on the left, his on the right, the trade in the middle
+- [ ] He wants what the world has run out of: batteries, medicine, lighters, seeds, pelts, fish and all kinds of meat. It changes with the season. He never sells meat
+- [ ] He sells the snacks every trader has, and rations
+- [ ] Two radios cost one pack of batteries. They run on batteries, and with them Wes and Nora can talk when they are apart
+- [ ] Sugar packets can be found. **Idea:** one gives a little energy, like a small soda, and a bag of them trades well
+
+### 9. Food, thirst and the dead
+
+- [ ] Salty snacks like chips and jerky are the food you find most, and they make you thirstier. For real meat you hunt
+- [ ] Thirst is slow: about three quarters of a day before it is a problem. Hunger is faster
+- [ ] The dead stand in clumps in certain places, like Main Street and up north, so you can avoid them. The south-west is off the beaten path and quieter
+
+### 10. The map
+
+- [ ] With a charged phone you have the whole map. Without it you only see the area around you and where you are. So the trader sells no map
+- [ ] Later: redo the phone's GPS locator
+
+### 11. The opening
+
+- [ ] The guided part is short, and then the game is open. It stands in `docs/private/START.md`. Build it when Chris has picked the house it needs
+
+### 12. Talked through next, nothing to build yet
+
+- The three ways to live: a camp outdoors, taking over a house, building your own. The camp comes first. More ways to make a camp your own come later
 
 ## By hand
 
@@ -40,12 +121,12 @@
 | [ ] | Rope | 3 fiber | |
 | [x] | Basket | 8 sticks, 2 rope | 6 slots (not 8) |
 | [ ] | Rough crafting table | 20 sticks, 4 rope | 6 slots of its own. The table we have now becomes the better one for later |
-| [ ] | Bedroll | 6 fiber, 4 rope | You wake up there, but it gives only half the rest. When you place yours, the companion places their own |
+| [ ] | Makeshift sleeping bag (the bedroll we have) | 6 fiber, 4 rope | About half the rest. For when you lost your own sleeping bag, see "Tent and sleep" above |
 | [ ] | Tripod | 3 sticks, 1 rope | |
 | [x] | Stick crate | 12 sticks, 3 rope | 12 slots |
-| [ ] | Drying rack | 4 sticks, 2 rope | Near the fire |
+| [ ] | Drying rack | 4 sticks, 2 rope | Near the fire. What it dries stands above, "Drying rack" |
 | [ ] | Stone axe, stone pickaxe | 1 stick, 1 stone, 2 rope each | Slow, and they wear out |
-| [ ] | Torch | 1 stick, 1 rag | Lit at the fire. Burns a few minutes, and the dead can see it |
+| [ ] | Torch | 1 stick, 1 rag | Lit at the fire. Burns a few minutes, and the dead can see it. Pitch for it comes from sap and dry wood |
 | [ ] | 2 rags | 1 piece of clothing | |
 | [ ] | Rough bandage | 2 rags | Boiled and dried rags make a clean one that heals more |
 | [x] | Storage rack | 4 logs, 4 rope | Holds 3 full boxes or 6 half boxes, and fits under a normal ceiling |
@@ -58,7 +139,7 @@
 
 ## Found only
 
-- [ ] Metal boxes, all pots and pans, the fire barrel (an old drum, you knock the holes in with a tool)
+- [ ] Metal boxes, all pots and pans, the grate for the campfire, the fire barrel (an old drum, you knock the holes in with a tool)
 - [ ] Kitchens have different ones, and not every house has any. The big soup pot is in a restaurant and cooks more at once
 - [ ] Mice get into food in stick and wood boxes, not in metal
 

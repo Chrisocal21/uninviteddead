@@ -48,6 +48,9 @@ Things only Chris can judge. Nobody waits for them: work goes on. Newest on top.
 
 ## Questions
 
+- [ ] **Rain:** should it be switched on, so that the rain barrel works?
+- [ ] **The tent:** 6 sticks and 2 rope, is that right?
+- [ ] **The companion:** what exactly has to happen before they start to help on their own?
 - [ ] **The two alleys:** is the one above Evergreen Manor the lane right at its north edge? And the one above Duffy the lane behind the garages?
 - [ ] **The cannabis shop:** which building did he see it in? We never built one. The green plus stands at the real spot now, just south of the highway
 - [ ] **The gym:** the real one touches the high school, so ours does too. Good like that?

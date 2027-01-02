@@ -48,12 +48,12 @@
 - **Power and water are a common part of the game (Dec 30, 2026).** Solar panels, mergers, splitters, a breaker box, and running water for planters. They come later than the generator, which stays as it is. Plan in [POWER_AND_WATER.md](POWER_AND_WATER.md).
 - **Concrete first (Dec 30, 2026).** Nothing new inside Rockport for now. Concrete gets dialed in before anything else grows. Rockport stays open to drive to, as it is.
 - **What you learn, you learn yourself (Dec 30, 2026).** A recipe book stays on its counter in the diner. Nobody can carry it off or hand a recipe on: everybody who plays goes there and reads it. The same for everything later that teaches or unlocks something at a place.
-- **The phone has no service (Dec 30, 2026).** So its map cannot tell where anybody is, not even you. It keeps the places you have found, and a new one goes on it when you get there. What you found is yours alone. Players see each other on the round map at the bottom right and nowhere else, so the companion's mark is off the big map as well.
+- **The phone has no service (Dec 30, 2026).** **Changed by Chris, Jan 1, 2027:** with a charged phone you have the whole map. Without it you only see the area around you and where you are. The GPS locator gets redone later. It keeps the places you have found, and a new one goes on it when you get there. What you found is yours alone. Players see each other on the round map at the bottom right and nowhere else, so the companion's mark is off the big map as well.
 - **They know Concrete, and nothing else (Dec 30, 2026).** So the big map shows all of Concrete from the start. Everything outside of it is dark until you have been there. Rockport opens piece by piece as you walk through it, never all at once, and the highway once you have come along it.
 - **You are asked before you leave town (Dec 30, 2026).** At the end of the road the truck stops and the game asks: would you like to go to Rockport, yes or no? It never takes you along by itself.
 - **Two players first, and both are people (Dec 30, 2026).** The first version to play together is Nora and Wes, each played by a person. The other two heroes stay out for now, and it is open whether they are in the first version of the game at all.
 - **What you find depends on where you are (Dec 30, 2026).** A shop has what it sold, so there is a reason to go to each one. The same goes for whole towns: every town has things no other has, as different as night and day, and the farther ones have what is worth the drive. Nobody who lives by Concrete should be able to stay there for good.
-- **A base camp in every town (Dec 30, 2026).** People will want more than one base: one at home, and a camp in the towns further off, near what is found there and near the events. Near towns can be a day trip. The game must make that easy to see and worth doing: a bed you have saved at is where you wake up, so keeping one is worth something. Later you choose which of your beds.
+- **A base camp in every town (Dec 30, 2026).** People will want more than one base: one at home, and a camp in the towns further off, near what is found there and near the events. Near towns can be a day trip. The game must make that easy to see and worth doing: a bed you have saved at is where you wake up, so keeping one is worth something. When you die, you pick which one: every bed you slept in counts, and so does your tent (Chris, Jan 1, 2027).
 - **A few places are ready-made, and a few people still live here (Dec 30, 2026).** Boarded up, sandbags, a chain fence with a gate: you can build your own, take over a house, or take over one of these. Not in every town, only where it fits, military zones and evacuation points among them. Traders here and there, and one or two people who just live there. Plan in [PEOPLE_AND_PLACES.md](PEOPLE_AND_PLACES.md).
 - **What the graphics are for (Dec 30, 2026).** Everything on the map has to look as if it was meant to be there, all of it from the same set. Once that is true, the time goes into the game itself: food that does something for you or against you, health, energy, the companion's little ways. Somebody who plays now and then picks it up at once. Somebody who loves details can go very deep.
 - **Cars (Dec 30, 2026).** Many different ones, all old and worn, never two of the same in the same color, and you can get into all of them. Besides your pickup, one or two others on the whole map will run one day, and the best one has to be earned. No car or truck sounds are added.
@@ -77,7 +77,7 @@
 
 ### Dec 31, 2026, evening
 
-- **The first trader:** he swaps. Some things he asks for by name, and those pay better. What he wants changes with what is scarce.
+- **The first trader:** he swaps. Some things he asks for by name, and those pay better. What he wants changes with what is scarce. How you talk and trade with him: [CAMP_AND_CRAFTING.md](CAMP_AND_CRAFTING.md), "The trader" (Chris, Jan 1, 2027).
 - **Furniture is storage.** Food in a fridge without power rots. Mice get into wooden boxes. A locked cabinet keeps a friend out.
 - **A house wears down.** You keep it up with a base box that you fill with the material the house is made of. The vehicle only needs oil to stay in shape (its fuel is a thing of its own).
 - **Who is where, and when.** The dead gather where people used to be, and more of them come out at night. Animals fill the woods and come out at dawn and dusk. Some graze through town. Lawns look like overgrown grass.
@@ -119,7 +119,7 @@ These are planning corrections recommended in ChatGPT's review, included in this
 
 - [ ] Final name availability and branding check for Uninvited Dead (working title is already selected).
 - [ ] Do you die for real, or always wake up in bed? The plan says bed.
-- [x] Where does the game save? At bedrolls you make from branches and fiber, and at beds. They are also where you wake up (Chris, Dec 28, 2026).
+- [x] Where does the game save? At the tent, at sleeping bags and at beds. They are also where you wake up, and when you die you pick which one (Chris, Dec 28, 2026, changed Jan 1, 2027).
 - [x] Does food matter, or is fuel enough? It matters: Chris asked for the standard survival day and night loop (Dec 28, 2026), so there is hunger, thirst and sleep.
 - [ ] How much blood?
 

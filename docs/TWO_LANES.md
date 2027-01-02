@@ -140,7 +140,7 @@ Not in 2027: every piece of clothing as its own fitted model on the body.
 
 ### 5. Camp living comes before houses
 
-- [ ] In the spirit of an old western camp: fire, your bedroll, a bed for the companion, baskets or boxes, a drying rack, four log seats round the fire cut from a felled tree, one person each. In the middle the campfire with its tripod and grate, and a barrel fire beside it if you want. At the fire you can sit down, and feed it and cook while you sit
+- [ ] In the spirit of an old western camp: fire, a tent for the two of you, baskets or boxes, a drying rack, four log seats round the fire cut from a felled tree, one person each. In the middle the campfire, with a tripod or a grate once you have one, and a barrel fire beside it if you want. The details are in [CAMP_AND_CRAFTING.md](CAMP_AND_CRAFTING.md). At the fire you can sit down, and feed it and cook while you sit
 - [ ] A box that keeps the camp from decaying: **write a short plan for it first and show Chris**
 - [ ] The emergency radio has a solar panel you can see
 - [ ] The camping cup gets made in code, no credits
@@ -160,7 +160,7 @@ Not in 2027: every piece of clothing as its own fitted model on the body.
 ### 8 to 10
 
 - [ ] **8. Chris's Meshy models,** sorted and ready for the game. Sorted on Jan 1. Nine made ready the same day ([picture](pictures/2027-01-01-nine-models.jpg))
-- [ ] **9. Shelves that show what you can take.** Cooking, hunting and fishing. Water: a rain barrel that fills only in rain and holds 20, a 5-gallon jug that holds 10 and keeps a hand busy, both need boiling. **Rain stays off until Chris says yes.** Snares: 2 branches, 2 fiber, about 1 in 2 by morning. Cooler: holds 12, food keeps twice as long
+- [ ] **9. Shelves that show what you can take.** Cooking, hunting and fishing. Water: a rain barrel that fills only in rain and holds 20, safe to drink as it is, and a 5-gallon jug that holds 10 and keeps a hand busy. River water in the jug needs boiling. **Rain stays off until Chris says yes.** Snares: 2 branches, 2 fiber, about 1 in 2 by morning. Cooler: holds 12, food keeps twice as long
 - [ ] **10. A radio you crank,** with a small solar panel on it. It charges the phone
 
 ## The companion, both lanes, whoever is free

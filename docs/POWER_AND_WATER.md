@@ -101,10 +101,10 @@ Whoever understands the power understands this. The same tool, with a hose in pl
 
 - **Why:** at first you carry water from the river. With a barrel at your base you do not have to go out for it any more. You notice that on the first morning.
 - **How:** it stands under a downspout or the edge of a roof, on the town's houses and on what you built. Anywhere else it says why not. More barrels, more water.
-- **It is not clean.** It fills your bottles with water that has to be boiled, exactly as from the river. Your plants take it as it is.
-- **Numbers to start with (Claude):** it holds 20 bottles and gets about 5 in a day. It does not rain in the game yet, so for now it is the wet night air of the valley. Once there is rain, one good rain fills it.
+- **It is safe to drink** right out of the barrel (changed by Chris, Jan 1, 2027). Only river water still has to be boiled. Your plants take it as it is.
+- **Numbers to start with (Claude):** it holds 20 bottles, and one good rain fills it. It only fills when it rains (Chris, Jan 1, 2027), and rain is still switched off until he says yes.
 - **The look:** faded blue plastic, chalky from the sun, a bit of moss, the top cut open with a screen over it, a small tap low down, two blocks under it. You see how full it is from above. The blue drum in the game is another thing: a dark steel oil drum, for storage. So the barrel is new and made in code. The gutters and downspouts are drawn already.
-- **Where it comes from:** one stands by a house in Concrete and shows how it is done, others lie beside the road and behind the feed store. It is heavy when it is full, so empty it before you take it along.
+- **Where it comes from:** one stands by a house in Concrete and shows how it is done. Empty ones are at the swap meet, in the self storage and behind the gas station (Chris, Jan 1, 2027). It is heavy when it is full, so empty it before you take it along.
 
 **This needs one thing first:** planters you can build and plant at your own home. Today only the three old back yards grow anything.
 
