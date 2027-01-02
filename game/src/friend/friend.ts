@@ -17,7 +17,7 @@ import { Companion, DOOR, LOST, TREK, TURNS_UP, toDoor, type Foe, type Kept } fr
 
 /** Where the passenger's hips are in the truck (m), how near the door they get in from, and how far off they are still drawn. */
 /** How far from you they go on building (m), how long one piece takes them, and one blow (s). */
-const YARD = 45, RAISE = 1.8, BLOW = 0.6;
+const YARD = 45, RAISE = 1.8, BLOW = 0.6, /** How often they look round for a way to help (s). */ LOOKS = 1;
 /** What their hands do at a chore, how long that takes if nobody says (s), and how long one blow is. */
 export type Does = 'search' | 'take' | 'rummage' | 'chop' | 'hammer' | 'wrench';
 const LONG: Record<Does, number> = { search: SEARCH, take: 1.5, rummage: 1.6, chop: 2.4, hammer: RAISE, wrench: 3 }, BEAT: Partial<Record<Does, number>> = { chop: 0.8, hammer: BLOW, wrench: 0.8 };
@@ -31,7 +31,7 @@ export type You = Pt & { y: number; yaw: number; speed: number; running: boolean
 /** A shut door they can use. `side` is above 0 while somebody is on the side they came from. */
 export type Way = { /** Where to stand before it. */ at: Pt; side(p: Pt): number; swing(open: boolean): boolean };
 /** Something to search. `stand`: where from, `reach`: how near that (m). */
-export type Chore = { what: unknown; at: Pt; stand: Pt; reach: number; /** Somewhere to go by first. */ by?: Pt; /** What their hands do there, if not searching. */ does?: Does; /** How long it takes (s), if not as long as usual. */ long?: number; /** The tool in their hand for it. */ with?: ItemId };
+export type Chore = { what: unknown; at: Pt; stand: Pt; reach: number; /** Somewhere to go by first. */ by?: Pt; /** What their hands do there, if not searching. */ does?: Does; /** How long it takes (s), if not as long as usual. */ long?: number; /** The tool in their hand for it. */ with?: ItemId; /** Something they do by themselves: what comes of it, and what it is called on their page. */ then?(): void; doing?: string };
 export type FriendOptions<F extends Foe> = {
   ground(who: () => Walker): Ground; route: Route; figure(ground: Ground): Figure;
   /** Is there nothing between these two? */ open(a: Vec, b: Vec): boolean;
@@ -44,6 +44,7 @@ export type FriendOptions<F extends Foe> = {
   /** Their hatchet lands in a tree. */ chop(): void; /** They stand before you with what they bring. */ hands(): void; /** They show you one of the dead that has not noticed anybody. */ points(f: F): void;
   /** The next piece of what you marked out for them to build, whether it still is one, that they put it up, that they cannot get at it, and a blow of their hammer. */
   build(from: Pt & { y: number }): Chore | null; toBuild(what: unknown): boolean; built(what: unknown): void; skip(what: unknown): void; /** Their hammer, or a wrench, comes down. */ knock(metal?: boolean): void;
+  /** Something small to help you with, now that they see what you are at. They ask for it now and then, while nothing else is going on. */ helps(from: Pt & { y: number }, not: Set<unknown>): Chore | null;
   /** One they brought down themself, once it lies still: how to get to it, or null if there is nothing to go for. */
   body(what: unknown): Chore | null;
   /** Their trip is over, at this many places: what they bring. They are with you again with it. */
@@ -77,7 +78,7 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
     const now = told(); if (mind.met && !was.met) show.says = SAYS; else if (was.told && now !== was.told && show.says <= 0) show.hears = HEARS;
     was = { health: mind.health, told: now, met: mind.met };
   };
-  const done = new Set<unknown>(), spoils: unknown[] = [];
+  const done = new Set<unknown>(), spoils: unknown[] = []; /** Until they look again for a way to help (s). */ let looks = 2;
   /** Getting up off the ground (s), sitting by the fire, and pointing at one of the dead: how long still, and how long until the next. */
   let rising: number | null = null; const rest = new Rest(), told_ = new WeakSet<F>(), sign: { at: F | null; for: number; wait: number } = { at: null, for: 0, wait: 8 };
   walker.place(kept.x, kept.z, kept.yaw);
@@ -148,7 +149,7 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
     /** They brought this one down: they go through it when it is quiet. */
     killed(what: unknown) { if (!spoils.includes(what)) spoils.push(what); if (spoils.length > 8) spoils.shift(); },
     /** Going through one of those. */
-    get robbing() { return !!chore?.own && !chore.build; }, /** Building what you marked out. */ get building() { return !!chore?.build; },
+    get robbing() { return !!chore?.own && !chore.build && !chore.then; }, /** What they help you with by themselves. */ get helping() { return chore?.then ? chore.doing ?? 'Helping you' : undefined; }, /** Building what you marked out. */ get building() { return !!chore?.build; },
     /** Where their head is, for looking at them and for the dead. */
     eye,
     /** In the truck with you from the start. */
@@ -181,9 +182,11 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
       if (truck || mind.trip || mind.down !== null) brings = false;
       const busy = !!truck || !!mind.trip || gap(you) > SPOILS || mind.down !== null; if (busy && !mind.task) spoils.length = 0;
       const yard = mind.met && !truck && !mind.trip && gap(you) < YARD && mind.down === null; if (chore?.build && !(yard && o.toBuild(chore.what))) chore = null;
-      if (!mind.task && (!chore?.own || (busy && !chore.build))) chore = null;
+      if (chore?.then && !yard) chore = null;
+      if (!mind.task && (!chore?.own || (busy && !chore.build && !chore.then))) chore = null;
       if (!chore && !busy && spoils.length && !mind.after && !foes.some((f) => f.hunts && gap(f) < 9)) { const c = o.body(spoils.shift()); if (c) chore = { ...c, t: 0, on: 0, own: true }; }
       if (!chore && yard && !mind.after && !foes.some((f) => f.hunts && gap(f) < 9)) { const c = o.build(walker); if (c) chore = { ...c, t: 0, on: 0, own: true, build: true }; }
+      if (!chore && yard && !mind.task && !mind.after && !brings && !tells && !tending && !you.down && !foes.some((f) => f.hunts && gap(f) < 25) && (looks -= dt) <= 0) { const c = o.helps(walker, done); if (c) chore = { ...c, t: 0, on: 0, own: true }; else looks = LOOKS; }
       if (mind.task && !chore) { const c = o.next(walker, done, mind.task); if (c && c !== 'wait') chore = { ...c, t: 0, on: 0 }; else if (!c) { const t = mind.task; mind.task = null; was.told = told(); if (mind.order === 'follow' && gap(you) > 3.2) tells = { say: () => o.searched(t), t: 0 }; else { show.says = SAYS; o.searched(t); } } }
       // to you with what they have, and back to where you told them to stand
       if (tells && ((tells.t += dt) > 12 || mind.task || truck)) { const { say } = tells; tells = null; if (!mind.task) say(); }
@@ -207,7 +210,7 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
         const c = chore, was = c.on; if (act.work && c.by) c.by = undefined; else if (act.work) { c.on += dt; if (Math.floor(c.on / BLOW) > Math.floor(was / BLOW)) o.knock(); if (c.on >= RAISE) { chore = null; o.built(c.what); } } else if (!mind.after && (c.t += dt) > 7) { if (gap(c.at) < 9) { c.stand = { x: walker.x, z: walker.z }; c.by = undefined; c.t = 0; } else { chore = null; o.skip(c.what); } } // near enough to reach it from there
       } else if (chore) {
         const c = chore, beat = BEAT[does(c)], was = c.on;
-        if (act.work && c.by) c.by = undefined; else if (act.work) { c.on += dt; if (beat && Math.floor(c.on / beat) > Math.floor(was / beat)) { if (does(c) === 'chop') o.chop(); else o.knock(does(c) === 'wrench'); } if (c.on >= (c.long ?? LONG[does(c)])) { done.add(c.what); chore = null; const { task } = mind; if (c.only) mind.task = null; o.search(c, task); } } else { chore.on = 0; if (!mind.after && (chore.t += dt) > 12) { done.add(chore.what); chore = null; } } // no way to it after all
+        if (act.work && c.by) c.by = undefined; else if (act.work) { c.on += dt; if (beat && Math.floor(c.on / beat) > Math.floor(was / beat)) { if (does(c) === 'chop') o.chop(); else o.knock(does(c) === 'wrench'); } if (c.on >= (c.long ?? LONG[does(c)])) { done.add(c.what); chore = null; const { task } = mind; if (c.only) mind.task = null; if (c.then) c.then(); else o.search(c, task); } } else { chore.on = 0; if (!mind.after && (chore.t += dt) > 12) { done.add(chore.what); chore = null; } } // no way to it after all
       }
       if (rising !== null) { // on their feet again, but not at once
         walker.speed = 0; rising += dt * (foes.some((f) => f.hunts && gap(f) < 6) ? 3.4 : 2); if (rising > 5.6) rising = null;

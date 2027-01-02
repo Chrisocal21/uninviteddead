@@ -52,7 +52,7 @@ export const ITEMS = {
   sleepbag: { name: 'Sleeping bag', kind: 'gear', lb: 4 }, tarp: { name: 'Tarps', kind: 'makings', lb: 3 },
   skillet: { name: 'Cast iron pan', kind: 'gear', lb: 5 }, cookpot: { name: 'Iron pot', kind: 'gear', lb: 4 }, grate: { name: 'Barbecue grate', kind: 'gear', lb: 4 },
   dried: { name: 'Dried meat', kind: 'meat', feeds: 30, lb: 0.5, keeps: 168 }, driedFish: { name: 'Dried fish', kind: 'meat', feeds: 24, lb: 0.5, keeps: 168 }, hide: { name: 'Raw hide', kind: 'makings', lb: 4, keeps: 72 }, rawhide: { name: 'Rawhide', kind: 'makings', lb: 1.5 }, herbs: { name: 'Dried herbs', kind: 'medic', lb: 0.1, heals: 12 },
-  drywood: { name: 'Dry firewood', kind: 'makings', lb: 1 }, wetRags: { name: 'Boiled rags', kind: 'makings', lb: 0.5 }, sap: { name: 'Tree sap', kind: 'makings', lb: 0.2 }, pitch: { name: 'Pitch', kind: 'makings', lb: 0.3 },
+  drywood: { name: 'Dry firewood', kind: 'makings', lb: 1 }, wetRags: { name: 'Boiled rags', kind: 'makings', lb: 0.5 }, sap: { name: 'Tree sap', kind: 'makings', lb: 0.2 }, pitch: { name: 'Pitch', kind: 'makings', lb: 0.3 }, bones: { name: 'Bones', kind: 'makings', lb: 0.8 },
   /** What you put down and picked up again whole. Always the last ones. */ ...WHOLE,
 } as const satisfies Record<string, Item>;
 export type ItemId = keyof typeof ITEMS;

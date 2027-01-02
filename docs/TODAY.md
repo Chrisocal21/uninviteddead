@@ -5,10 +5,15 @@
 In this order. Nothing goes live without Chris's yes.
 
 - [x] 1. The drying rack: meat, fish, cooked meat, hides, boiled rags (medium)
-- [ ] 2. Your companion gathers, helps you build, and brings the meat to the rack (large)
-- [ ] 3. Cutting up an animal: meat, a hide and bones, faster with a better blade (medium)
+- [x] 2. Your companion gathers, helps you build, and brings the meat to the rack (large)
+- [x] 3. Cutting up an animal: meat, a hide and bones, faster with a better blade (medium)
 - [ ] 4. Boil river water in a pot you can see, then cook on a stove (large). **Chris:** what does a stove burn after 18 years?
 - [x] 5. In between: the tent costs 10 sticks and 4 rope (small)
+- [ ] On the side (one helper, branch `wip/farm`): the farm (large)
+  - [ ] Seeds from every harvest
+  - [ ] Build your own planter box
+  - [ ] Seeds from wild plants, and four new wild plants
+  - [ ] Every plant has a use: broth, salad, yarrow bandage
 
 ## Tomorrow, Jan 2
 

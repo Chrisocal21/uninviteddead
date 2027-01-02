@@ -6,7 +6,7 @@ import { GATES, type Gate } from '../world/places';
 import { newCars, type Left, type Save, type Spot } from './save';
 
 /** What belongs to a place and not to you. */
-export const leftOf = (s: Save, home: Spot | null): Left => ({ hours: s.hours, home, bags: s.bags, beds: s.beds, rolls: s.rolls, fires: s.fires, ...(s.dishes ? { dishes: s.dishes } : {}), ...(s.trunks ? { trunks: s.trunks } : {}), ...(s.baits ? { baits: s.baits } : {}), looked: s.looked, picked: s.picked, cars: s.cars, laid: s.laid, doors: s.doors, ways: s.ways, homes: s.homes, built: s.built, houses: s.houses, plans: s.plans, boxes: s.boxes, things: s.things });
+export const leftOf = (s: Save, home: Spot | null): Left => ({ hours: s.hours, home, bags: s.bags, beds: s.beds, rolls: s.rolls, fires: s.fires, ...(s.dishes ? { dishes: s.dishes } : {}), ...(s.trunks ? { trunks: s.trunks } : {}), ...(s.baits ? { baits: s.baits } : {}), looked: s.looked, picked: s.picked, cars: s.cars, laid: s.laid, doors: s.doors, ways: s.ways, homes: s.homes, built: s.built, houses: s.houses, plans: s.plans, ...(s.sites ? { sites: s.sites } : {}), boxes: s.boxes, things: s.things });
 /** `s`: everything as it is where you are now, with the hours the way takes already gone by. `home`: where you wake up here, if anywhere. `by`: which of the cars you are in, and whether your companion is in it with you. */
 export function cross(s: Save, gate: Gate, home: Spot | null, by: { car: number; mate: boolean } | null): Save {
   const { arrive } = GATES[gate.to].find((g) => g.to === s.place)!, foot = { x: arrive.x, z: arrive.z, yaw: arrive.yaw + Math.PI }, there = s.away[gate.to], left = leftOf(s, home);

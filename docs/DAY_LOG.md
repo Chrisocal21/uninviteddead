@@ -6,9 +6,9 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Jan 1, 2027, 9:15 PM
+**Last update:** Jan 1, 2027, 9:26 PM
 
-- **Step:** tonight's list at the top of [TODAY.md](TODAY.md). Now: your companion's jobs. Nothing goes live until Chris says yes
+- **Step:** tonight's list at the top of [TODAY.md](TODAY.md). Now: boiling water in a pot you can see, and the farm on the side. Nothing goes live until Chris says yes
 
 | Step | From to | State |
 |---|---|---|
@@ -26,9 +26,9 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 | Rain barrel (it fills once rain is switched on) | 5:36 to 5:40 | built, not seen in the game yet |
 | Notes fetched, story taken off GitHub, the evening sorted into its files | 8:45 to 9:14 | done |
 | Drying rack | 9:14 to 9:15 | built, not seen in the game yet |
-| Your companion's jobs | 9:15 to 9:55 | in work |
-| Cutting up an animal, and the tent's new price | 9:50 to 10:00 | a guess |
-| Boiling water, then the stove | 10:00 to 10:25 | a guess |
+| Your companion's jobs | 9:15 to 9:26 | done |
+| Cutting up an animal, and the tent's new price | 9:20 to 9:26 | done |
+| Boiling water, then the stove | 9:26 to 10:00 | in work |
 
 - **Done:** the trees at the edge (letter Q in "Go to"), section 1 in the south-west (letters R and S, number 30), the swap meet (letter T), the gas station (number 55), the new start spot at the grocery store, the stone axe and the stone pickaxe (Crafting tab, by hand), the stick basket, the stick crate, the wood box and the storage rack (Crafting tab), the workbench with its tabs, its upkeep and its ring, and Pull or Don't pull on every box, and four seat spots round a campfire
 - **Half done:** the camp of the survival lane. The companion has no footlocker of their own yet, and mice do not get into food yet. The clean bandage waits for the drying rack. A companion played by the game has no gun

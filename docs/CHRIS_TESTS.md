@@ -35,6 +35,8 @@ Things only Chris can judge. Nobody waits for them: work goes on. Newest on top.
 - [ ] **The campfire:** find a cast iron pan in a kitchen, make a campfire and put meat on. Then take the grate out of a barbecue in a back yard and lay it over the fire: now there are four places, and an iron pot fits too
 - [ ] **The rain barrel:** pick up an empty barrel at the swap meet (letter T in "Go to"), make a rain barrel out of it beside a house, switch on rain in the mod menu and let time go by. Then drink from it or fill your bottles
 - [ ] **The drying rack:** 4 branches and 2 rope, close to a fire. Hang up meat and come back some hours later. Put a box beside it and tell your companion to look after it. Boil two rags at a fire with a pot, dry them, and you have a real bandage
+- [ ] **Building together:** pick the tent in the crafting menu with only half the branches on you, and look for a spot. It stands there see-through. Does your companion put in what they have and go for the rest? Is it too much on their own, or too little?
+- [ ] **Cutting up an animal:** shoot a deer near your camp once with the hunting knife, once with a kitchen knife. Is 7 seconds too long? Then shoot one and leave it, with a drying rack at camp: your companion should cut it up and hang up the meat
 - [ ] **The workbench:** Crafting tab, by hand: 12 planks and 20 nails. Put a tool in its Tools tab: does it hang on its outline? Are 12 and 20 right? The big one: Mods menu, "A big workbench in front of me". The sliders for the rings are there too
 
 ## The new south-west (on the test version, once it has been looked at)

@@ -16,15 +16,16 @@ import type { Stack } from '../loot/loot';
 import type { Laid } from '../save/save';
 import { FURTHEST } from './places';
 import { hungRow } from '../camp/dryRack';
+import { partsIn, siteOf, type Site } from '../camp/site';
 import { equal, type Row } from './shared';
 export type { Row };
 
 /** `pieces`: your own. `worn`: doors and windows of the town's houses made of the kit that are not as they were. */
-export type Standing = { pieces: Piece[]; worn: Worn; things: Placed[]; boxes: Box[]; rolls: Roll[]; fires: Fire[]; beds: Bed[]; gen: Generator | null; /** Animals you laid down. */ laid?: Laid[]; /** What you dropped. */ bags?: Bag[]; baits?: Bait[]; /** What is over a fire. */ dishes?: Dish[]; /** Which camps have a fire burning, and until when. */ camps?: readonly (readonly [number, number])[]; /** Marked out, not built. */ plans?: Piece[] };
+export type Standing = { pieces: Piece[]; worn: Worn; things: Placed[]; boxes: Box[]; rolls: Roll[]; /** Out of the crafting menu, marked out. */ sites?: Site[]; fires: Fire[]; beds: Bed[]; gen: Generator | null; /** Animals you laid down. */ laid?: Laid[]; /** What you dropped. */ bags?: Bag[]; baits?: Bait[]; /** What is over a fire. */ dishes?: Dish[]; /** Which camps have a fire burning, and until when. */ camps?: readonly (readonly [number, number])[]; /** Marked out, not built. */ plans?: Piece[] };
 const mm = (v: number) => Math.round(v * 1000) / 1000, c2 = (v: number) => Math.round(v * 100) / 100, near = (v: number) => mm(v).toFixed(1), on = (p: { x: number; z: number }) => `${near(p.x)},${near(p.z)}`;
 /** What each of them is called. */
 const TABS_ = ['upkeep', 'tools', 'small'] as const;
-export const nameOf = { tab: (p: Placed, t: (typeof TABS_)[number]) => `tab:${p.id}:${near(p.x)},${near(p.y)},${near(p.z)}:${t}`, thing: (p: Placed) => `thing:${p.id}:${near(p.x)},${near(p.y)},${near(p.z)}`, box: (b: { x: number; z: number }) => `box:${on(b)}`, roll: (r: { x: number; z: number }) => `roll:${on(r)}`, fire: (f: { x: number; z: number }) => `fire:${on(f)}`, game: (l: { x: number; z: number }) => `game:${on(l)}`, bag: (b: { x: number; z: number }) => `bag:${on(b)}`, bait: (b: { x: number; z: number }) => `bait:${on(b)}`, dish: (d: { x: number; z: number; slot?: number }) => `dish:${on(d)},${d.slot ?? 0}` };
+export const nameOf = { tab: (p: Placed, t: (typeof TABS_)[number]) => `tab:${p.id}:${near(p.x)},${near(p.y)},${near(p.z)}:${t}`, thing: (p: Placed) => `thing:${p.id}:${near(p.x)},${near(p.y)},${near(p.z)}`, box: (b: { x: number; z: number }) => `box:${on(b)}`, site: (q: Site) => `site:${q.id}:${on(q)}`, roll: (r: { x: number; z: number }) => `roll:${on(r)}`, fire: (f: { x: number; z: number }) => `fire:${on(f)}`, game: (l: { x: number; z: number }) => `game:${on(l)}`, bag: (b: { x: number; z: number }) => `bag:${on(b)}`, bait: (b: { x: number; z: number }) => `bait:${on(b)}`, dish: (d: { x: number; z: number; slot?: number }) => `dish:${on(d)},${d.slot ?? 0}` };
 type Grows = Pick<Bed, 'crop' | 'wet' | 'grown' | 'fed'>;
 const bedRow = (b: Grows) => [b.crop ? CROP_IDS.indexOf(b.crop) : -1, Math.ceil(b.wet * 4) / 4, Math.floor(b.grown / 2) * 2, b.fed ? 1 : 0], genRow = (g: Generator) => [mm(g.x), mm(g.y), mm(g.z), mm(g.yaw), Math.ceil(g.left * 2) / 2, g.on ? 1 : 0, g.held ? 1 : 0, g.propane ? 1 : 0];
 /** A planter as the other one tells it. While both would say the same, your own finer count stays. Whatever differs is theirs, or the two would tell each other forever. */
@@ -53,13 +54,14 @@ export function* restOf(s: Omit<Standing, 'pieces' | 'worn'>): IterableIterator<
   for (const d of s.dishes ?? []) if (first(nameOf.dish(d))) yield [nameOf.dish(d), dishRow(d)]; // after the fires: a dish needs one under it
   for (const [i, until] of s.camps ?? []) yield [`camp:${i}`, [c2(until)]];
   for (const p of s.plans ?? []) yield [`plan:${keyOf(p)}`, pack([p])[0]];
+  for (const q of s.sites ?? []) yield [nameOf.site(q), [mm(q.x), mm(q.y), mm(q.z), mm(q.yaw), things(partsIn(q))]];
   // these change by themselves all the time, on both computers alike: only in steps
   for (const [i, b] of s.beds.entries()) yield [`bed:${i}`, bedRow(b)];
   if (s.gen) yield ['gen', genRow(s.gen)];
 }
 export function* rowsOf(s: Standing): IterableIterator<[string, Row]> { yield* piecesOf(s); yield* restOf(s); }
 
-export type Found = { is: 'piece'; p: Piece } | { is: 'town'; v: number[] } | { is: 'thing'; t: Placed } | { is: 'tab'; due: number; stacks: Stack[] } | { is: 'box'; b: Box } | { is: 'roll'; r: Roll } | { is: 'fire'; f: Fire } | { is: 'bed'; i: number; crop: CropId | null; wet: number; grown: number; fed: boolean } | { is: 'gen'; g: Generator } | { is: 'game'; l: Laid } | { is: 'bag'; b: Bag } | { is: 'bait'; b: Bait } | { is: 'dish'; d: Dish } | { is: 'camp'; i: number; until: number } | { is: 'plan'; p: Piece };
+export type Found = { is: 'piece'; p: Piece } | { is: 'town'; v: number[] } | { is: 'thing'; t: Placed } | { is: 'tab'; due: number; stacks: Stack[] } | { is: 'box'; b: Box } | { is: 'roll'; r: Roll } | { is: 'fire'; f: Fire } | { is: 'bed'; i: number; crop: CropId | null; wet: number; grown: number; fed: boolean } | { is: 'gen'; g: Generator } | { is: 'game'; l: Laid } | { is: 'bag'; b: Bag } | { is: 'bait'; b: Bait } | { is: 'dish'; d: Dish } | { is: 'camp'; i: number; until: number } | { is: 'plan'; p: Piece } | { is: 'site'; s: Site };
 /** What a row that came in stands for, or null if it makes no sense. */
 export function found(key: string, row: Row): Found | null {
   if (!row) return null; const [kind, id] = key.split(':'), numbers = (n: number) => row.length >= n && row.slice(0, n).every((v) => typeof v === 'number' && Number.isFinite(v)), [x, y, z, yaw] = row as number[], here = () => numbers(4) && Math.abs(x) <= FURTHEST && Math.abs(z) <= FURTHEST && Math.abs(y) <= 2000, stacks = (v: unknown) => (Array.isArray(v) ? thingsOf(v) : []);
@@ -76,6 +78,7 @@ export function found(key: string, row: Row): Found | null {
     case 'bait': { const b = here() ? baitsOf([{ x, y, z, left: yaw }])[0] : undefined; return b ? { is: 'bait', b } : null; }
     case 'dish': { const d = here() && numbers(6) ? dishesOf([{ x, y, z, id: RECIPE_IDS[row[3] as number], n: row[4] as number, secs: row[5] as number, used: stacks(row[6]), ...(typeof row[7] === 'number' ? { slot: row[7] } : {}), ...(row[8] === 1 ? { iron: true as const } : {}) }])[0] : undefined; return d ? { is: 'dish', d } : null; }
     case 'camp': { const i = Number(id); return Number.isInteger(i) && i >= 0 && numbers(1) ? { is: 'camp', i, until: x } : null; }
+    case 'site': { const s = here() && Array.isArray(row[4]) ? siteOf({ id, x, y, z, yaw, has: Object.fromEntries(stacks(row[4]).map((k) => [k.id, k.n])) }) : null; return s && { is: 'site', s }; }
     case 'plan': { const p = unpack([row])[0]; return p && `plan:${keyOf(p)}` === key ? { is: 'plan', p } : null; }
     case 'bed': { const i = Number(id), [c, wet, grown] = row as number[], crop = CROP_IDS[c] ?? null; return Number.isInteger(i) && i >= 0 && numbers(3) ? { is: 'bed', i, crop, wet: Math.max(0, Math.min(1, wet)), grown: crop ? Math.max(0, Math.min(CROPS[crop].ripe, grown)) : 0, fed: !!crop && row[3] === 1 } : null; }
     case 'gen': { const g = numbers(8) ? generatorOf({ x, y, z, yaw, left: row[4], on: row[5] === 1, held: row[6] === 1, propane: row[7] === 1 }) : null; return g && { is: 'gen', g }; }

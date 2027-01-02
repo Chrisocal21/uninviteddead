@@ -55,3 +55,17 @@ export const LASTS = { stoneaxe: 70, pickaxe: 80 } as const;
 export const RAIN = { holds: 20, /** Until somebody seals it with pitch. */ leaky: 12, hours: 5, open: 0.25 } as const;
 /** The drying rack: how many things hang on it, and how many times faster they dry beside a fire. */
 export const DRYING = { hooks: 8, fire: 2, /** How close that fire has to be (m). */ near: 3.5 } as const;
+/**
+ * Cutting up an animal. `takes`: seconds with the hunting knife. `with`: what each blade does to that, and to how much meat comes off it: under 1 is quicker, over 1 is more.
+ * `hide`, `bones`: what else there is to get, whatever you cut it with.
+ */
+export const CUTTING = {
+  takes: { deer: 7, rabbit: 2.4, boar: 7, bear: 11 }, hide: { deer: 1, rabbit: 0, boar: 1, bear: 1 }, bones: { deer: 3, rabbit: 1, boar: 3, bear: 5 },
+  with: { knife: { slow: 0.55, more: 1.25 }, hunting: { slow: 1, more: 1 }, stone: { slow: 1.3, more: 0.75 }, hatchet: { slow: 1.35, more: 0.75 }, fireaxe: { slow: 1.35, more: 0.75 }, stoneaxe: { slow: 1.5, more: 0.75 } },
+} as const;
+/** What your companion does by themselves near you. */
+export const HELPS = {
+  /** An animal you shot is left to you for so long (s), and longer while you stand beside it. */ leaves: 6, beside: 20,
+  /** They look for it, for a rack and for what you marked out this near them (m). */ near: 30,
+  /** The most logs they get you for planks at one time: the sawing is yours. */ logs: 6,
+} as const;

@@ -22,6 +22,7 @@ export const RECIPES = {
   dressing: { label: 'Cloth bandage', needs: { cloth: 4 }, gives: { id: 'bandage', n: 1 }, table: true },
   rod: { label: 'Fishing rod', needs: { branch: 2, fiber: 4, nails: 1 }, instead: { fiber: 'fishline' }, gives: { id: 'rod', n: 1 }, table: true },
   fertilizer: { label: 'Fish fertilizer', needs: { fish: 1, nettle: 3 }, gives: { id: 'fertilizer', n: 1 }, table: true },
+  bonemeal: { label: 'Bone meal', needs: { bones: 3 }, tool: 'hammer', gives: { id: 'fertilizer', n: 1 }, table: true },
   bait: { label: 'Poisoned bait', needs: { raw: 1, baneberry: 2 }, gives: { id: 'bait', n: 1 }, table: true },
 } as const satisfies Record<string, Recipe>;
 export type RecipeId = keyof typeof RECIPES;
@@ -42,6 +43,7 @@ export const SAID: Record<RecipeId, { group: string; about: string }> = {
   dressing: { group: 'For you', about: 'Cloth from couches, beds and the dead, cut into strips.' },
   rod: { group: 'For food', about: 'A straight branch, a cord and a bent nail. Fishing line from a shop does for the cord. Stand at deep water to use it.' },
   fertilizer: { group: 'For food', about: 'A trout and nettles, chopped up. Dig it in, and your crop is ready sooner.' },
+  bonemeal: { group: 'For food', about: 'Bones, pounded to a powder. Dig it in like the fish, and your crop is ready sooner.' },
   bait: { group: 'Against the dead', about: 'Meat with the wrong berries in it. Lay it down where the dead walk: whatever eats from it does not get up again.' },
 };
 /** The two tables you can make, out of what you bring home. They stand in front of you afterwards. */
