@@ -178,3 +178,74 @@ Cutting up an animal is job 3 on tonight's list and stays there. Snares, draggin
 - The piece lies on the grate the way `anchor_place` says: flat, touching, not floating and not sunk in
 - Long pieces lie so that they fit their place on the grate. A leg takes two places
 - The same points work for the table, the ground, the truck bed and the hands of a second player
+
+## 11. Food for roughing it
+
+**Chris, 10:36 PM:** crossovers of garden, woods and hunt. More spices, vegetables and meat mixes, and food that keeps. "Don't do anything that's like gourmet cooking." "Make these like roughing it." Every finished food gets a look of its own. Pemmican: "Definitely." What is in the lists is Claude's pick for that.
+
+**Rules:** four things at most in a dish, all from Concrete's woods, river, gardens or old kitchens. Everything here is known from the start, no book needed. No cows and no chickens, so no beef and no chicken broth: it is deer, rabbit, later grouse. What we have stays, nothing twice. All numbers are first guesses and go in `camp/numbers.ts`. Days are game days.
+
+### New things to cook with
+
+| What | Where from | Keeps |
+|---|---|---|
+| Fat | Cut up a deer: 1. Boar: 2. Bear: 5. Rabbits have none | 2 days |
+| Tallow | 1 fat in a pan or pot, slowly | 30 days |
+| Salt | Kitchens, the diner, the grocery store. A salt block in the feed store is good for 20 | Forever |
+| Old pepper | Kitchens, the diner | Forever |
+| Dried vegetables | Carrot, onion, potato, tomato or mushroom on the drying rack | 14 days |
+| Dried berries | Any berries on the drying rack | 14 days |
+| Cornmeal | Corn on the drying rack, then the mortar | 30 days |
+| Fir tips | The soft ends of young firs, by hand | 3 days |
+
+### Mixes, by hand or at the prep table
+
+| Mix | What goes in | What for |
+|---|---|---|
+| **Camp salt** | 1 salt, 1 dried herbs, 1 onion, in the mortar: 4 portions | On any meat or fish before it goes on the fire. Adds Warm for 3 hours. You are asked once, season it or not |
+| **Stew mix** | 2 dried vegetables, 1 camp salt: 2 bags | With water and any meat it is a stew, anywhere. Keeps 21 days |
+| **Sausage** | 1 ground meat, 1 fat, 1 camp salt: 2 sausages | Fry it, put it in beans, or hang it on the rack |
+
+### Food that keeps, for long trips
+
+| Food | What goes in | Does | Keeps |
+|---|---|---|---|
+| **Pemmican** | 1 dried meat, 1 tallow, 1 dried berries, pressed by hand: 2 bars | Full for 8 hours, and strong for 4 | 45 days |
+| **Salted jerky** | 1 cut meat and 1 salt, then the rack | As dried meat | 14 days, dried meat without salt 7 |
+| **Dry sausage** | Sausage on the rack | Strong for 5 hours | 14 days |
+| **Hardtack** | 1 flour or cornmeal, 1 salt, water, on the grate | Fills a little. Hard to bite: good in soup | 60 days |
+| **Parched corn** | Dried corn in a dry pan | Fills a little, and you tire slower for 2 hours | 21 days |
+| **Trail mix** | 1 parched corn, 1 dried berries | You tire slower for 5 hours | 14 days |
+
+### Hot, out of a pot or a pan
+
+| Food | What goes in | Does |
+|---|---|---|
+| **Bone broth** | 3 bones, water, and an onion if you have one. 4 bowls | Warm for 6 hours, safe to drink |
+| **Camp stew, made new** | 1 meat, 2 vegetables, 1 broth of any kind. With plain water it still works, for less | Full for 8 hours with broth, 6 with water |
+| **Rabbit stew** | 1 whole rabbit, 1 carrot, 1 potato, 1 broth | Full for 8 hours, warm for 4 |
+| **Jerky soup** | 1 dried meat, 1 dried vegetables, water. Hardtack in it makes it thicker | Warm for 5 hours. Nothing fresh needed |
+| **Camp beans** | 1 can of beans, 1 sausage or dried meat, 1 onion | Strong for 8 hours |
+| **Corn mush** | 1 cornmeal, water. With berries it is sweet | Full for 4 hours |
+| **Corn cakes** | 1 cornmeal, water, 1 tallow, in the pan | Full for 5 hours |
+| **Fried trout** | 1 trout, 1 cornmeal, 1 tallow, in the pan | Rested for 8 hours |
+| **Pan bread** | 1 dough, 1 tallow, in the pan | Full for 4 hours |
+| **Sausage and potatoes** | 1 sausage, 1 potato, 1 onion, in the pan | Strong for 8 hours |
+| **Fir tip tea** | 2 fir tips, water | Warm for 3 hours, and you get well sooner when you are sick |
+
+- **Meat broth** is called after what went in: venison broth or rabbit broth. One recipe, no second one
+- **Tallow in a pan** works for what we have as well: pan potatoes, mushrooms and onions, fish cakes and hash last an hour longer with it
+
+### Tallow for more than food
+
+- **Candle:** 1 tallow, 1 plant fiber. A small light for one night. It draws nobody from far away
+- **Greased blade:** 1 tallow on a knife or an axe, and it wears half as fast for a while
+- **Later, not now:** soap out of tallow and ash, boots that keep the wet out
+
+### What they look like
+
+- Every finished food has a look of its own, in the hand, in the bowl, on the grate and in the crafting picture. No two dishes look the same
+- A bowl shows what went in: orange carrots, white potato, dark meat, red berries. Broth is clear and gold, stew is thick and brown
+- Made in code and out of what we have: bowl, steak, stew, jerky. Nothing from Meshy
+
+**Later, when it is there:** jars for putting food up (he said yes to those), a smoker, more crops.
