@@ -249,3 +249,11 @@ Cutting up an animal is job 3 on tonight's list and stays there. Snares, draggin
 - Made in code and out of what we have: bowl, steak, stew, jerky. Nothing from Meshy
 
 **Later, when it is there:** jars for putting food up (he said yes to those), a smoker, more crops.
+
+## 12. The game wiki
+
+**Chris, 10:37 PM:** a catalog of everything we have and everything that is planned, "like it's our Wikipedia", at `/gamewiki`, with the roadmap inside it at `/gamewiki/roadmap`. The old `/roadmap` link leads there.
+
+- Built, on the branch `wip/wiki`, made from `wip/pack` at `03281c7`. Types, its tests and the build are fine, and it was looked at in a browser at phone and desktop size. It goes live with the rest, when Chris says yes
+- It reads the game's own lists. New things are on it by themselves. The food from part 11 is on it as "Planned", and each of them stops being planned once the game has something of that name
+- No pictures of the things yet, only words. **Idea:** the little pictures from the pack, later
