@@ -29,7 +29,7 @@ const listed = (need: Partial<Record<ItemId, number>>): Stack[] => (Object.entri
 /** What you get out of it: what went in, and never more. */
 export function partsOf(m: Mine): Stack[] {
   if (m.is === 'thing') return lines(furn(m.p.id).cost).map(([id, n]) => ({ id, n }));
-  return listed(m.is === 'box' ? BOX_NEEDS : m.is === 'roll' ? (m.p.bag ? { sleepbag: 1 } : ROLL_NEEDS) : m.is === 'cans' ? CANS_NEED : { branch: UNBURNT });
+  return listed(m.is === 'box' ? BOX_NEEDS : m.is === 'roll' ? (m.p.bag ? { sleepbag: 1 } : ROLL_NEEDS) : m.is === 'cans' ? CANS_NEED : { branch: UNBURNT, ...(m.p.grate ? { grate: 1 } : {}) });
 }
 /** How long each piece of it takes (s). */
 const TAKES: Partial<Record<ItemId, number>> = { plank: 0.4, scrap: 0.4, parts: 0.3, cloth: 0.2, stones: 0.2, branch: 0.1, rope: 0.1, log: 0.4 }, LEAST = 1.2, AT_MOST = 5;
@@ -50,7 +50,7 @@ export const burns = (m: Mine, now: number): boolean => (m.is === 'fire' || (m.i
 /** What it was like, for when you put it down again. */
 export function keptOf(m: Mine): Kept | undefined { const label = m.is === 'box' || m.is === 'thing' ? m.p.label : '', off = m.is === 'thing' && m.p.off; return label || off ? { ...(label ? { label } : {}), ...(off ? { off } : {}) } : undefined; }
 /** What goes in your pack: one thing. The cans round a bedroll come along with it, as a thing of their own. */
-export const liftedOf = (m: Mine): Stack[] => { const kept = keptOf(m); return [{ id: itemOf(m), n: 1, ...(kept ? { kept } : {}) }, ...(m.is === 'roll' && m.p.cans ? [{ id: 'whole_cans' as const, n: 1 }] : [])]; };
+export const liftedOf = (m: Mine): Stack[] => { const kept = keptOf(m); return [{ id: itemOf(m), n: 1, ...(kept ? { kept } : {}) }, ...(m.is === 'roll' && m.p.cans ? [{ id: 'whole_cans' as const, n: 1 }] : []), ...(m.is === 'fire' && m.p.grate ? [{ id: 'grate' as const, n: 1 }] : [])]; };
 /** Is there room for all of it? */
 export function fitsIn(p: Pack, all: readonly Stack[]): boolean { const t = new Pack(p.places); t.load(p.stacks.map((s) => ({ ...s }))); return all.every((s) => t.add({ ...s }) === 0); }
 

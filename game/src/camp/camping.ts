@@ -15,7 +15,7 @@ export const soFar = (p: Pack, n: Need) => all(n).map(([id, k]) => `${Math.min(p
 export function pay(p: Pack, n: Need): boolean { if (!has(p, n)) return false; for (const [id, k] of all(n)) p.spend(id, k); return true; }
 
 /** `until`: the hour since the game began at which it is out. */
-export type Fire = { x: number; y: number; z: number } & Burns;
+export type Fire = { x: number; y: number; z: number; /** A grate lies over it, and it has four places. Without one it has one, for a pan in the embers. */ grate?: true } & Burns;
 /** How long it burns to begin with: as many branches as fit on it. */
 export const BURNS = WOOD.slots * WOOD.burns.branch;
 /** How many fires of yours there can be. The oldest one goes. */

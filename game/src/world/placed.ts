@@ -30,9 +30,9 @@ const bedRow = (b: Grows) => [b.crop ? CROP_IDS.indexOf(b.crop) : -1, Math.ceil(
 export function tended(b: Bed, to: Grows) { if (!equal(bedRow(b), bedRow(to))) { b.crop = to.crop; b.wet = to.wet; b.grown = to.grown; b.fed = !!to.fed; } }
 /** The generator, in the same way. */
 export function fuelled(g: Generator | null, to: Generator): Generator { return g ? Object.assign(g, to, { left: Math.ceil(g.left * 2) === Math.ceil(to.left * 2) ? g.left : to.left }) : to; }
-const cooked = (d: Dish) => Math.floor(d.secs / 4) * 4, dishRow = (d: Dish) => [mm(d.x), mm(d.y), mm(d.z), RECIPE_IDS.indexOf(d.id), d.n, cooked(d), things(d.used), ...(d.slot === undefined ? [] : [d.slot])];
+const cooked = (d: Dish) => Math.floor(d.secs / 4) * 4, dishRow = (d: Dish) => [mm(d.x), mm(d.y), mm(d.z), RECIPE_IDS.indexOf(d.id), d.n, cooked(d), things(d.used), ...(d.slot === undefined ? [] : [d.slot, ...(d.iron ? [1] : [])])];
 /** What cooks, in the same way. As long as both are as far, your own finer count stays: a pot that is done does not go back when somebody takes a bowl. */
-export function simmered(d: Dish, to: Dish) { if (!equal(dishRow(d), dishRow(to))) Object.assign(d, { id: to.id, n: to.n, secs: d.id === to.id && cooked(d) === cooked(to) ? d.secs : to.secs, used: to.used }); }
+export function simmered(d: Dish, to: Dish) { if (!equal(dishRow(d), dishRow(to))) Object.assign(d, { id: to.id, n: to.n, secs: d.id === to.id && cooked(d) === cooked(to) ? d.secs : to.secs, used: to.used, iron: to.iron }); }
 /** Its own pieces and the rest apart, so what does not change has not to be gone through again. */
 export function* piecesOf({ pieces, worn }: Pick<Standing, 'pieces' | 'worn'>): IterableIterator<[string, Row]> {
   for (const p of pieces) yield [keyOf(p), pack([p])[0]];
@@ -43,7 +43,7 @@ export function* restOf(s: Omit<Standing, 'pieces' | 'worn'>): IterableIterator<
   for (const p of s.things) if (p.more) for (const t of TABS_) { const k = p.more[t]; if (k) yield [nameOf.tab(p, t), [t === 'upkeep' ? c2(p.more.due * 100) : 0, things(k.stacks)]]; }
   for (const b of s.boxes) yield [nameOf.box(b), [mm(b.x), mm(b.y), mm(b.z), mm(b.yaw), b.label, things(b.pack.stacks), b.shut ? 1 : 0]];
   for (const r of s.rolls) yield [nameOf.roll(r), [mm(r.x), mm(r.y), mm(r.z), mm(r.yaw), (r.cans ? 1 : 0) + (r.bag ? 2 : 0)]];
-  for (const f of s.fires) yield [nameOf.fire(f), [mm(f.x), mm(f.y), mm(f.z), c2(f.until)]];
+  for (const f of s.fires) yield [nameOf.fire(f), [mm(f.x), mm(f.y), mm(f.z), c2(f.until), ...(f.grate ? [1] : [])]];
   // these can lie in the very same spot: then the second waits until the first is gone, or the two would be told in turns forever
   const once = new Set<string>(), first = (k: string) => !once.has(k) && !!once.add(k);
   for (const l of s.laid ?? []) if (first(nameOf.game(l))) yield [nameOf.game(l), [mm(l.x), mm(l.y), mm(l.z), mm(l.yaw), KINDS.indexOf(l.kind), mm(l.size), l.buck ? 1 : 0]];
@@ -69,11 +69,11 @@ export function found(key: string, row: Row): Found | null {
     case 'tab': return numbers(1) && Array.isArray(row[1]) ? { is: 'tab', due: x < 0 ? -1 : Math.min(1, x / 100), stacks: stacks(row[1]) } : null;
     case 'box': return here() ? { is: 'box', b: boxesOf([{ x, y, z, yaw, label: typeof row[4] === 'string' ? written(row[4]) : '', stacks: stacks(row[5]), ...(row[6] === 1 ? { shut: true as const } : {}) }])[0] } : null;
     case 'roll': return here() ? { is: 'roll', r: { x, y, z, yaw, ...(row[4] === 1 || row[4] === 3 ? { cans: true } : {}), ...(row[4] === 2 || row[4] === 3 ? { bag: true as const } : {}) } } : null;
-    case 'fire': return here() ? { is: 'fire', f: { x, y, z, until: yaw } } : null;
+    case 'fire': return here() ? { is: 'fire', f: { x, y, z, until: yaw, ...(row[4] === 1 ? { grate: true as const } : {}) } } : null;
     case 'game': { const g = here() && numbers(7) ? gameOf({ kind: KINDS[row[4] as number], size: row[5], buck: row[6] === 1 }) : null; return g && { is: 'game', l: { ...g, x, y, z, yaw } }; }
     case 'bag': return here() && Array.isArray(row[4]) ? { is: 'bag', b: { x, y, z, stacks: stacks(row[4]), ...(yaw === 1 ? { spare: true as const } : {}) } } : null;
     case 'bait': { const b = here() ? baitsOf([{ x, y, z, left: yaw }])[0] : undefined; return b ? { is: 'bait', b } : null; }
-    case 'dish': { const d = here() && numbers(6) ? dishesOf([{ x, y, z, id: RECIPE_IDS[row[3] as number], n: row[4] as number, secs: row[5] as number, used: stacks(row[6]), ...(typeof row[7] === 'number' ? { slot: row[7] } : {}) }])[0] : undefined; return d ? { is: 'dish', d } : null; }
+    case 'dish': { const d = here() && numbers(6) ? dishesOf([{ x, y, z, id: RECIPE_IDS[row[3] as number], n: row[4] as number, secs: row[5] as number, used: stacks(row[6]), ...(typeof row[7] === 'number' ? { slot: row[7] } : {}), ...(row[8] === 1 ? { iron: true as const } : {}) }])[0] : undefined; return d ? { is: 'dish', d } : null; }
     case 'camp': { const i = Number(id); return Number.isInteger(i) && i >= 0 && numbers(1) ? { is: 'camp', i, until: x } : null; }
     case 'plan': { const p = unpack([row])[0]; return p && `plan:${keyOf(p)}` === key ? { is: 'plan', p } : null; }
     case 'bed': { const i = Number(id), [c, wet, grown] = row as number[], crop = CROP_IDS[c] ?? null; return Number.isInteger(i) && i >= 0 && numbers(3) ? { is: 'bed', i, crop, wet: Math.max(0, Math.min(1, wet)), grown: crop ? Math.max(0, Math.min(CROPS[crop].ripe, grown)) : 0, fed: !!crop && row[3] === 1 } : null; }

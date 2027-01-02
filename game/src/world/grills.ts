@@ -13,6 +13,8 @@ export const GRILL = { long: 1.24, deep: 0.56, high: 1.14 };
 export const grillKey = (g: Pick<Grill, 'plot'>) => `tank:${g.plot}`;
 /** Is there still a tank on it? */
 export const hooked = (g: Grill, taken: { has(key: string): boolean }) => g.tank && !taken.has(grillKey(g));
+/** The grate lies under its lid until somebody takes it: it fits over a campfire. */
+export const grateKey = (g: Pick<Grill, 'plot'>) => `grate:${g.plot}`;
 /** `free`: there is room to stand there, on open ground. */
 export function grillsOf(plots: Plot[], free: (x: number, z: number) => boolean): Grill[] {
   return plots.flatMap((q, i) => {

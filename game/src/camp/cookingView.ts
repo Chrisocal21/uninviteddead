@@ -6,7 +6,7 @@ import type { ItemId } from '../loot/loot';
 import { ROUND, type Prop } from '../world/camps';
 import { lying } from '../world/campsite';
 import { soup, swimming, type Bit } from './broth';
-import { HOBS, HOOK, placeAt, type HobKind } from './hobs';
+import { inPan, HOBS, HOOK, placeAt, type HobKind } from './hobs';
 import { THICK, WIDE, flatbread, onStick, patty, type Piece } from './patty';
 import { POT, RECIPES, burnsAt, stageAt, type Dish, type RecipeId } from './recipes';
 
@@ -64,7 +64,7 @@ export function createCooking(o: { copy(what: Prop): Object3D; things: ReadonlyM
   /** Its own colors, so this one can turn brown and the one in your pack does not. `to`: what it becomes; none: what it is. */
   const own = (of: Object3D, skins: Drawn['skins'], to?: string) => { const mine = new Map<Material, MeshStandardMaterial>(); of.traverse((m) => { if (!(m instanceof Mesh)) return; m.castShadow = false; m.receiveShadow = true; const was = m.material as MeshStandardMaterial; let is = mine.get(was); if (!is) { mine.set(was, (is = calm(was.clone()))); skins.push({ m: is, from: is.color.clone(), to: to ? new Color(to).multiplyScalar(is.map ? 1 : 0.42) : is.color.clone() }); } m.material = is; }); return of; };
   const make = (d: Dish, f: Under): Drawn => {
-    const g = new Group(), stand = new Group(), food = new Group(), skins: Drawn['skins'] = [], { where } = RECIPES[d.id], slot = d.slot ?? 0, pot = where === 'pot', hung = slot === HOOK, at = placeAt(f.kind, slot), size = hung ? 1 : HOBS[f.kind].size * (pot ? 0.86 : 1), bare = where === 'grate' && f.kind !== 'stove', r: Drawn = { g, raw: null, turned: null, skins, steam: [], from: { u: at.u, v: at.v, y: at.y + (pot ? 0.17 : 0.03) }, swims: null, soup: null, level: null, pieces: [], drops: [] };
+    const g = new Group(), stand = new Group(), food = new Group(), skins: Drawn['skins'] = [], { where } = RECIPES[d.id], slot = d.slot ?? 0, pot = where === 'pot', hung = slot === HOOK, at = placeAt(f.kind, slot), size = hung ? 1 : HOBS[f.kind].size * (pot ? 0.86 : 1), bare = where === 'grate' && !inPan(f.kind), r: Drawn = { g, raw: null, turned: null, skins, steam: [], from: { u: at.u, v: at.v, y: at.y + (pot ? 0.17 : 0.03) }, swims: null, soup: null, level: null, pieces: [], drops: [] };
     stand.position.set(at.u, at.y, at.v); stand.rotation.y = at.turn; stand.scale.setScalar(bare ? 1 : size); stand.add(food); g.add(stand);
     if (!bare && !(f.kind === 'camp' && slot === 0) && !hung) { const m = iron(pot ? 'cooking_pot' : 'frying_pan'); m.position.set(pot ? 0 : -ROUND, 0, 0); m.rotation.set(0, pot ? 0.4 : 0, 0); stand.add(m); }
     if (f.kind === 'camp' && slot === 0) stand.scale.setScalar(1);
@@ -103,9 +103,9 @@ export function createCooking(o: { copy(what: Prop): Object3D; things: ReadonlyM
   return {
     object,
     /** Draws these, and takes away the rest. `under`: the fire each is on. */
-    show(all: readonly Dish[], under: (d: Dish) => Under) {
+    show(all: readonly Dish[], under: (d: Dish) => Under, /** Fires with a grate of their own: it lies there with nothing on it too. */ grated: readonly Under[] = []) {
       for (const [d, r] of drawn) if (!all.includes(d)) { away(r); drawn.delete(d); }
-      const fires = new Map<string, Under>();
+      const fires = new Map<string, Under>(grated.map((f) => [`${f.x.toFixed(2)} ${f.z.toFixed(2)}`, f]));
       for (const d of all) { const f = under(d); if (!drawn.has(d)) { const r = make(d, f); paint(r, d, false); object.add(r.g); drawn.set(d, r); } if (HOBS[f.kind].grate && d.slot !== HOOK) fires.set(`${f.x.toFixed(2)} ${f.z.toFixed(2)}`, f); }
       for (const [k, m] of grates) if (!fires.has(k)) { object.remove(m); grates.delete(k); }
       for (const [k, f] of fires) if (!grates.has(k)) { const { at, size } = HOBS[f.kind].grate!, m = iron('campfire_grate'); m.position.set(f.x, f.y + at, f.z); m.rotation.set(0, f.yaw, 0); m.scale.set(size, 1, size); object.add(m); grates.set(k, m); }

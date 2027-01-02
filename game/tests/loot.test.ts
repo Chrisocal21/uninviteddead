@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Arms } from '../src/gun/rules';
 import { USES, Use } from '../src/player/use';
 import { WHO } from '../src/zombie/horde';
-import { DRY, ofWorth, ITEMS, KEPT, LIVES, ON_THEM, PLACES, Pack, Pockets, SPOTS, type Kind, type Life, type Spot, type Stack } from '../src/loot/loot';
+import { GEAR_IN, DRY, ofWorth, ITEMS, KEPT, LIVES, ON_THEM, PLACES, Pack, Pockets, SPOTS, type Kind, type Life, type Spot, type Stack } from '../src/loot/loot';
 
 const luck = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 describe('what the dead have on them', () => {
@@ -50,7 +50,7 @@ describe('things done with your hands', () => {
 });
 describe('what is left in the buildings', () => {
   it('is something of worth about half the time or less, and always something that belongs there', () => {
-    for (const spot of Object.keys(SPOTS) as Spot[]) { if (KEPT[spot]) continue; /* always the same: `station.test.ts` */ const p = new Pockets(luck(11)); let some = 0; for (let i = 0; i < 4000; i++) { const all = p.in(spot, 1), gun = all.findIndex((s) => s.id === 'pump'), got = all.slice(0, gun < 0 ? undefined : gun).filter((s) => ITEMS[s.id].kind !== 'mod') /* a gun and its shells come last, on top: `pump.test.ts` */; if (got.length === 1 && !ofWorth(got)) continue; if (got.length) some++; for (const g of got) expect(Object.keys(SPOTS[spot].only)).toContain(ITEMS[g.id].kind); } expect(some / 4000, spot).toBeGreaterThan(0.2); expect(some / 4000).toBeLessThan(spot === 'chest' ? 0.8 : 0.55); /* only six chests, and a walk to each */ }
+    for (const spot of Object.keys(SPOTS) as Spot[]) { if (KEPT[spot]) continue; /* always the same: `station.test.ts` */ const p = new Pockets(luck(11)); let some = 0; for (let i = 0; i < 4000; i++) { const all = p.in(spot, 1), gun = all.findIndex((s) => s.id === 'pump'), got = all.slice(0, gun < 0 ? undefined : gun).filter((s) => ITEMS[s.id].kind !== 'mod' && !Object.hasOwn(GEAR_IN[spot]?.of ?? {}, s.id)) /* a gun and its shells come last, on top: `pump.test.ts` */; if (got.length === 1 && !ofWorth(got)) continue; if (got.length) some++; for (const g of got) expect(Object.keys(SPOTS[spot].only)).toContain(ITEMS[g.id].kind); } expect(some / 4000, spot).toBeGreaterThan(0.2); expect(some / 4000).toBeLessThan(spot === 'chest' ? 0.8 : 0.55); /* only six chests, and a walk to each */ }
   });
   it('is hardly ever drawer after drawer of nothing, not even on Hard, and still less there of what you need', () => {
     const house: Spot[] = ['fridge', 'cupboard', 'cupboard', 'dresser', 'dresser', 'medicine', 'desk', 'shelf', 'trunk', 'glovebox'];

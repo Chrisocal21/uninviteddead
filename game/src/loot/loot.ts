@@ -50,6 +50,7 @@ export const ITEMS = {
   fireaxe: { name: 'Fire axe', kind: 'melee', lb: 6 }, propaneTank: { name: 'Propane tank', kind: 'gear', lb: 28 }, shotgun: { name: 'Sawed-off shotgun', kind: 'gun', lb: 4.5 },
   rope: { name: 'Rope', kind: 'makings', lb: 0.5 }, rag: { name: 'Rags', kind: 'makings', lb: 0.2 }, rough: { name: 'Rough bandage', kind: 'medic', lb: 0.3, heals: RAGS.heals }, stoneaxe: { name: 'Stone axe', kind: 'melee', lb: 3.5 }, pickaxe: { name: 'Stone pickaxe', kind: 'melee', lb: 4 },
   sleepbag: { name: 'Sleeping bag', kind: 'gear', lb: 4 }, tarp: { name: 'Tarps', kind: 'makings', lb: 3 },
+  skillet: { name: 'Cast iron pan', kind: 'gear', lb: 5 }, cookpot: { name: 'Iron pot', kind: 'gear', lb: 4 }, grate: { name: 'Barbecue grate', kind: 'gear', lb: 4 },
   /** What you put down and picked up again whole. Always the last ones. */ ...WHOLE,
 } as const satisfies Record<string, Item>;
 export type ItemId = keyof typeof ITEMS;
@@ -97,6 +98,8 @@ export const MODS_IN: Partial<Record<Spot | Life, { luck: number; of: Partial<Re
   dresser: { luck: 0.035, of: { longMag: 2, rubberSleeve: 1.5, gunLight: 1.4, gunBlue: 1, brake: 0.8, dotSight: 0.5 } }, desk: { luck: 0.035, of: { gunBlue: 1.5, longMag: 1.4, brake: 1, gunLight: 1, dotSight: 0.6 } }, shelf: { luck: 0.08, of: { steelWool: 2.5, whitePaint: 2, greenPaint: 2, gunLight: 0.8, rubberSleeve: 0.6 } }, cupboard: { luck: 0.03, of: { steelWool: 2, whetstone: 2 } },
   hunter: { luck: 0.045, of: { shellCard: 3, buttPad: 1.5, whetstone: 2, dotSight: 0.6, gunBlue: 1 } }, worker: { luck: 0.015, of: { steelWool: 1.5, gunLight: 1.5, greenPaint: 1, whetstone: 1 } }, hiker: { luck: 0.008, of: { whetstone: 2, gunLight: 1.5 } }, neighbor: { luck: 0.006, of: { longMag: 1.5, gunLight: 1.5, rubberSleeve: 1 } },
 };
+/** What people left where they used it: pans and pots in kitchens, fishing gear in garages (Chris, Jan 1, 2027). On top of the rest too. */
+export const GEAR_IN: Partial<Record<Spot | Life, { luck: number; of: Partial<Record<ItemId, number>> }>> = { cupboard: { luck: 0.34, of: { skillet: 3, cookpot: 2.4 } }, tools: { luck: 0.2, of: { fishline: 3, rod: 1.6 } } };
 /** What is still lying about where there is nothing of worth: small, and always good for something. The same on every level, so a hard game has less in it without being drawer after drawer of nothing (Chris, Dec 30, 2026). */
 const LEFTOVERS: Record<Spot, Partial<Record<ItemId, number>>> = {
   fridge: { bottle: 2, can: 1 }, cupboard: { can: 2, bottle: 1, cloth: 1 }, dresser: { cloth: 1 }, medicine: { cloth: 2, bottle: 1 }, shelf: { bottle: 1, can: 1, nails: 1 }, desk: { nails: 2, cloth: 1 }, tools: { nails: 3, scrap: 1, cloth: 1 },
@@ -155,7 +158,7 @@ export class Pockets {
   }
   /** What the one before had in a pocket. */ private last: ItemId | null = null;
   /** Drawn apart from the rest, so nothing else gets rarer for it. */
-  private rare(at: Spot | Life): Stack[] { const r = MODS_IN[at]; if (!r || this.rnd() >= Math.min(0.9, r.luck * this.plenty)) return []; return [{ id: draw(Object.entries(r.of) as [ItemId, number][], this.rnd), n: 1 }]; }
+  private rare(at: Spot | Life): Stack[] { return [MODS_IN[at], GEAR_IN[at]].flatMap((r) => (!r || this.rnd() >= Math.min(0.9, r.luck * this.plenty) ? [] : [{ id: draw(Object.entries(r.of) as [ItemId, number][], this.rnd), n: 1 }])); }
   private find(luck: number, share: (k: Kind) => number, short: number): Stack[] {
     const out: Stack[] = [];
     if (this.rnd() >= Math.min(0.95, luck * this.plenty)) return out;

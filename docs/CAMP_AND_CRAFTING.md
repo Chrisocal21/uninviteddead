@@ -53,9 +53,9 @@
 
 ### 2. Cooking on the fire
 
-- [ ] A new campfire has no grate. A cast iron pan sits right in the fire and cooks one thing at a time
-- [ ] Put a grate on it and it has the four places it has today. A pot takes one of them. The grate comes off an old barbecue in a back yard, you find it and don't craft it
-- [ ] Pots and pans are in kitchens, fishing gear is in garages
+- [x] A new campfire has no grate. A cast iron pan sits right in the fire and cooks one thing at a time. The pan is your own: you carry it, and it comes off the fire with the food
+- [x] Put a grate on it and it has the four places it has today. A pot takes one of them. The grate comes off an old barbecue in a back yard, you find it and don't craft it. Built: look at a barbecue in a back yard, and then at your fire. A pot needs the grate
+- [x] Pots and pans are in kitchens, fishing gear is in garages
 
 ### 3. Rain barrel
 

@@ -4,7 +4,7 @@ import type { Thumbs } from '../hud/thumbs';
 import { item, type ItemId, type Pack } from '../loot/loot';
 import { again, make, press } from './pages';
 
-export type CookNow = { pack: Pack; known: ReadonlySet<RecipeId>; /** The fire you stand at, in words, or null. */ fire: string | null; /** Is it a stove? */ stove: boolean; /** How many portions of this still find a place on it. */ room(id: RecipeId): number; /** Back to the game, and it goes over the fire. Why not, or ''. */ cook(id: RecipeId, portions: number): string };
+export type CookNow = { pack: Pack; known: ReadonlySet<RecipeId>; /** The fire you stand at, in words, or null. */ fire: string | null; /** Is it a stove? */ stove: boolean; /** How many portions of this still find a place on it. */ room(id: RecipeId): number; /** What it takes besides and you do not have: a pan, a pot, a grate. Or ''. */ lacks(id: RecipeId): string; /** Back to the game, and it goes over the fire. Why not, or ''. */ cook(id: RecipeId, portions: number): string };
 /** "70 food and 25 water". */
 export const worth = (id: ItemId): string => { const { feeds, wets } = item(id); return [feeds && `${feeds} food`, wets && `${wets} water`].filter(Boolean).join(' and '); };
 
@@ -33,7 +33,7 @@ export function createCookPage(root: HTMLElement, thumbs: Thumbs, look: () => Co
       const what = make('span', li, PART_NAMES[part].name); if (miss) make('small', what, PART_NAMES[part].from); make('b', li, `${need - miss} of ${need}`);
     }
     if (most > 1) { const row = make('div', right, '', 'many'); const less = press(row, 'Less', () => { many--; show(); }); less.disabled = many < 2; make('b', row, many === 1 ? 'One portion' : `${many} portions`); const more = press(row, 'More', () => { many++; show(); }); more.disabled = many >= most; }
-    const why = !can.get(id) ? 'Something is missing' : !fire ? 'Stand at a fire to cook' : !now.room(id) ? `There is no place left on the ${fire}` : null;
+    const why = !can.get(id) ? 'Something is missing' : !fire ? 'Stand at a fire to cook' : now.lacks(id) ? now.lacks(id) : !now.room(id) ? `There is no place left on the ${fire}` : null;
     const go = press(right, why ?? `Put it on the ${fire}`, () => { said = now.cook(id, many); if (said) show(); }); go.className = 'go'; go.disabled = !!why;
     make('p', right, said || r.where === 'pot' ? (stove ? 'On a stove it only simmers, however long you are away.' : 'Over an open fire even a pot burns in the end.') : r.where === 'grate' ? 'Red is raw. Take it off when it is brown all over, and before it turns black.' : 'Over an open fire it burns if you leave it.', 'said').setAttribute('role', 'status');
   });

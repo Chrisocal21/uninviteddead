@@ -1,26 +1,31 @@
 /** Where a pan, a pot or a patty stands on each kind of fire. Nothing stands in the middle, right over the flames: there are four places round the sides, as on a stove. Pure rules. */
-import type { Dish, Where } from './recipes';
+import type { ItemId } from '../loot/loot';
+import { RECIPES, type Dish, type RecipeId, type Where } from './recipes';
 
-/** `ring`: a fire on the ground with a grate over it. `camp`: the same, with somebody's pan still on it. `tripod`: a pot hangs over it, and the grate is under that. `barrel`: a grate over its rim. `stove`: two plates. */
-export type HobKind = 'ring' | 'camp' | 'tripod' | 'barrel' | 'stove';
+/** `bare`: a fire on the ground and nothing over it. One pan sits right in the embers at its edge. `ring`: the same with a grate over it. `camp`: the same, with somebody's pan still on it. `tripod`: a pot hangs over it, and the grate is under that. `barrel`: a grate over its rim. `stove`: two plates. */
+export type HobKind = 'bare' | 'ring' | 'camp' | 'tripod' | 'barrel' | 'stove';
 /** The hook of a tripod counts as a place too, and only a pot hangs there. */
 export const HOOK = 4;
 /** `out`: how far the four are from the middle (m). `size`: how big pans are there, against the usual one. `top`: how high they stand over the foot of the fire. `grate`: how high the grate itself lies, and its size. */
 type Hob = { out: number; size: number; top: number; grate: { at: number; size: number } | null };
 export const HOBS: Record<HobKind, Hob> = {
-  ring: { out: 0.195, size: 0.88, top: 0.276, grate: { at: 0.2, size: 0.95 } }, camp: { out: 0.195, size: 0.88, top: 0.28, grate: null }, tripod: { out: 0.195, size: 0.88, top: 0.276, grate: { at: 0.2, size: 0.95 } },
+  bare: { out: 0.185, size: 1, top: 0.165, grate: null }, ring: { out: 0.195, size: 0.88, top: 0.276, grate: { at: 0.2, size: 0.95 } }, camp: { out: 0.195, size: 0.88, top: 0.28, grate: null }, tripod: { out: 0.195, size: 0.88, top: 0.276, grate: { at: 0.2, size: 0.95 } },
   barrel: { out: 0.16, size: 0.78, top: 0.925, grate: { at: 0.857, size: 0.85 } }, stove: { out: 0, size: 0.85, top: 0.708, grate: null },
 };
 /** How high a pot hangs from its hook (m). */
 export const HANGS = 0.48;
 /** The places a dish can have there. */
-export function placesFor(kind: HobKind, where: Where): number[] { return kind === 'stove' ? [0, 1] : kind === 'tripod' && where === 'pot' ? [HOOK] : kind === 'camp' && where !== 'fire' ? [1, 2, 3] : [0, 1, 2, 3]; }
+export function placesFor(kind: HobKind, where: Where): number[] { return kind === 'bare' ? (where === 'pot' ? [] : [0]) : kind === 'stove' ? [0, 1] : kind === 'tripod' && where === 'pot' ? [HOOK] : kind === 'camp' && where !== 'fire' ? [1, 2, 3] : [0, 1, 2, 3]; }
 /** Where one is: `u` to its right, `v` to its front, `y` up from its foot. `turn`: which way a handle points, always away from the fire. */
 export function placeAt(kind: HobKind, place: number): { u: number; v: number; y: number; turn: number } {
   const { out, top } = HOBS[kind]; if (place === HOOK) return { u: 0, v: 0, y: HANGS, turn: 0.4 };
   if (kind === 'stove') return { u: place ? 0.13 : -0.13, v: 0.11, y: top, turn: place ? -0.75 : -Math.PI + 0.75 };
   const a = Math.PI / 4 + (place * Math.PI) / 2; return { u: out * Math.cos(a), v: out * Math.sin(a), y: top, turn: -a };
 }
+/** What lies straight on the grate elsewhere needs a pan here. */
+export const inPan = (kind: HobKind): boolean => kind === 'stove' || kind === 'bare';
+/** What you have to bring for it: at your own fires the pans and pots are your own. A stove, and the fires other people left, have theirs. */
+export const ironFor = (kind: HobKind, id: RecipeId): ItemId | null => { const { where } = RECIPES[id]; return kind === 'stove' || kind === 'camp' || kind === 'tripod' ? null : where === 'pot' ? 'cookpot' : where === 'fire' || inPan(kind) ? 'skillet' : null; };
 /** The same on the map. */
 export const placeOn = (f: { x: number; y: number; z: number; yaw: number }, kind: HobKind, place: number): { x: number; y: number; z: number } => { const { u, v, y } = placeAt(kind, place), c = Math.cos(f.yaw), s = Math.sin(f.yaw); return { x: f.x + u * c + v * s, y: f.y + y, z: f.z - u * s + v * c }; };
 /** All that is over this fire. */

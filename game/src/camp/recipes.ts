@@ -98,11 +98,13 @@ export function addTo(d: Dish, n: number, p: Pack): number {
   d.secs = (Math.min(d.secs, RECIPES[d.id].secs) * d.n) / (d.n + more); d.n += more; for (const u of one.used) { const was = d.used.find((s) => s.id === u.id); if (was) was.n += u.n; else d.used.push(u); } return more;
 }
 /** One bowl out of a pot that is done, and with the first one the empty bottles and cans of what went in. Null: it is not done. */
-export function bowlOf(d: Dish): Stack[] | null { if (RECIPES[d.id].where !== 'pot' || stageAt(d.id, d.secs) !== 'done' || d.n < 1) return null; const all = takeOff({ ...d, n: 1 })!; d.n--; d.used = []; return all; }
+export function bowlOf(d: Dish): Stack[] | null { if (RECIPES[d.id].where !== 'pot' || stageAt(d.id, d.secs) !== 'done' || d.n < 1) return null; const all = takeOff({ ...d, n: 1, iron: d.n > 1 ? undefined : d.iron })!; d.n--; d.used = []; return all; }
 /** Before this much of its time it is as raw as it went on. */
 export const STILL_RAW = 0.3;
 /** Something over a fire. `used`: what went in. */
-export type Dish = { x: number; y: number; z: number; id: RecipeId; n: number; secs: number; used: Stack[]; /** Its place on the fire (`hobs.ts`). An old save has none: it gets one when it is loaded. */ slot?: number };
+export type Dish = { x: number; y: number; z: number; id: RecipeId; n: number; secs: number; used: Stack[]; /** Its place on the fire (`hobs.ts`). An old save has none: it gets one when it is loaded. */ slot?: number; /** The pan or the pot is your own, and comes off with it. */ iron?: true };
+/** The pan or pot of yours it is in. */
+export const ironOf = (d: Dish): Stack[] => (d.iron ? [{ id: RECIPES[d.id].where === 'pot' ? 'cookpot' : 'skillet', n: 1 }] : []);
 /** Takes it all out of the pack and puts it on, or null if there is not enough. */
 export function putOn(at: { x: number; y: number; z: number }, id: RecipeId, n: number, p: Pack, slot?: number): Dish | null {
   const { use, short } = gather(id, p, n); if (n < 1 || Object.keys(short).length) return null;
@@ -110,9 +112,9 @@ export function putOn(at: { x: number; y: number; z: number }, id: RecipeId, n: 
 }
 /** What comes off, and the empty bottles and cans of what went in. Null: it is not done yet, and has to stay on. */
 export function takeOff(d: Dish): Stack[] | null {
-  const stage = stageAt(d.id, d.secs), { early, secs } = RECIPES[d.id] as Recipe; if (stage === 'raw' || stage === 'nearly') return !early ? null : d.secs / secs < STILL_RAW ? d.used : [{ id: early, n: d.n }];
+  const stage = stageAt(d.id, d.secs), { early, secs } = RECIPES[d.id] as Recipe; if (stage === 'raw' || stage === 'nearly') return !early ? null : d.secs / secs < STILL_RAW ? [...d.used, ...ironOf(d)] : [{ id: early, n: d.n }, ...ironOf(d)];
   const empty = new Map<ItemId, number>(); for (const s of d.used) { const rest = s.id === 'river' ? 'bottle' : leaves(s.id); if (rest) empty.set(rest, (empty.get(rest) ?? 0) + s.n); }
-  return [{ id: stage === 'done' ? RECIPES[d.id].makes : stage === 'charred' ? 'scorched' : 'burnt', n: d.n }, ...[...empty].map(([id, n]) => ({ id, n }))];
+  return [{ id: stage === 'done' ? RECIPES[d.id].makes : stage === 'charred' ? 'scorched' : 'burnt', n: d.n }, ...[...empty].map(([id, n]) => ({ id, n })), ...ironOf(d)];
 }
 /** What was kept in a save, and only what makes sense. */
 export function dishesOf(kept: unknown): Dish[] {
@@ -120,7 +122,7 @@ export function dishesOf(kept: unknown): Dish[] {
   return kept.flatMap((d: Partial<Dish> | null): Dish[] => {
     if (!d || !Object.hasOwn(RECIPES, String(d.id)) || ![d.x, d.y, d.z, d.secs, d.n].every((v) => typeof v === 'number' && Number.isFinite(v))) return [];
     const used = Array.isArray(d.used) ? d.used.filter((s) => s && Object.hasOwn(ITEMS, String(s.id)) && Number.isInteger(s.n) && s.n > 0 && s.n < 100).map(({ id, n }) => ({ id, n })) : [];
-    return [{ x: d.x!, y: d.y!, z: d.z!, id: d.id!, n: Math.min(RECIPES[d.id!].where === 'pot' ? POT : MOST, Math.max(1, Math.floor(d.n!))), secs: Math.max(0, d.secs!), used, ...(Number.isInteger(d.slot) && d.slot! >= 0 && d.slot! <= 4 ? { slot: d.slot! } : {}) }];
+    return [{ x: d.x!, y: d.y!, z: d.z!, id: d.id!, n: Math.min(RECIPES[d.id!].where === 'pot' ? POT : MOST, Math.max(1, Math.floor(d.n!))), secs: Math.max(0, d.secs!), used, ...(Number.isInteger(d.slot) && d.slot! >= 0 && d.slot! <= 4 ? { slot: d.slot! } : {}), ...(d.iron === true ? { iron: true as const } : {}) }];
   }).slice(0, 48);
 }
 
