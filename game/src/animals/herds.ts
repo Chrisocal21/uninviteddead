@@ -9,10 +9,11 @@ import type { Valley } from '../land/valley/valley';
 import { NATURE, TEMPER, type Kind, type Temper } from './kinds';
 import { SIGHT, TOUCH, inView, sightRange, stepNoise, type You } from './senses';
 import type { Beast } from './share';
+import { WIDE } from './wide';
 
 export type Spot = { x: number; z: number; r: number };
 /** Each herd has somewhere to eat and somewhere to hide. */
-export type Herd = { name: string; /** Deer, unless it says. */ kind?: Kind; count: number; feed: Spot; cover: Spot };
+export type Herd = { name: string; /** Deer, unless it says. */ kind?: Kind; count: number; feed: Spot; cover: Spot; /** Where they eat early in the morning instead, while nobody is about: a quiet street. */ dawn?: Spot };
 export const HERDS: Herd[] = [
   { name: 'East bank', count: 3, feed: { x: 300, z: -190, r: 18 }, cover: { x: 350, z: -205, r: 20 } },
   { name: 'Power line', count: 4, feed: { x: 60, z: -550, r: 24 }, cover: { x: -60, z: -610, r: 24 } },
@@ -25,6 +26,8 @@ export const HERDS: Herd[] = [
   { name: 'River boar', kind: 'boar', count: 2, feed: { x: 480, z: 550, r: 16 }, cover: { x: 545, z: 500, r: 16 } },
   // deep in the woods, far from any house
   { name: 'The bear', kind: 'bear', count: 1, feed: { x: -555, z: -375, r: 22 }, cover: { x: -470, z: -400, r: 20 } },
+  // all of the land that came later
+  ...WIDE,
 ];
 /** The ones around Rockport: more of them, since few people ever hunted there. */
 export const ROCKPORT_HERDS: Herd[] = [
@@ -83,7 +86,10 @@ const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const toward = (v: number, to: number, step: number) => (v < to ? Math.min(to, v + step) : Math.max(to, v - step));
 
 /** Morning and evening they come out to eat. */
+const DAWN = 7.5;
 export const feeding = (hour: number) => (hour >= 4.5 && hour < 9) || (hour >= 15.5 && hour < 22.5);
+/** Where they want to be at this hour. */
+export const spotAt = (h: Herd, hour: number): Spot => (!feeding(hour) ? h.cover : h.dawn && hour < DAWN ? h.dawn : h.feed);
 const isNight = (hour: number) => hour < 5.5 || hour > 20;
 
 export class Herds {
@@ -99,7 +105,7 @@ export class Herds {
     this.rand = mulberry32(seed);
     this.minds = herds.flatMap((h, herd) => Array.from({ length: h.count }, (_, i): Mind => ({
       kind: h.kind ?? 'deer', gone: 0, taken: false, herd, x: 0, y: 0, z: 0, yaw: 0, speed: 0, buck: i === 0, size: i === 0 && !h.kind ? 1.06 : i === h.count - 1 ? 0.8 : 0.92 + this.rand() * 0.08, state: 'stand', graze: false, down: 0, bed: false, alert: 0, got: null, sure: 0,
-      want: 0, timer: 0, look: this.rand() * 0.3, steer: 0, startle: 0, came: null, goal: h.feed, from: h.feed, mark: { x: 0, z: 0 }, stuck: 0, hurt: 0, reel: 0, calm: 0, huff: this.rand() * 8, struck: false, seen: 0, side: 1, spot: feeding(hour) ? h.feed : h.cover,
+      want: 0, timer: 0, look: this.rand() * 0.3, steer: 0, startle: 0, came: null, goal: h.feed, from: h.feed, mark: { x: 0, z: 0 }, stuck: 0, hurt: 0, reel: 0, calm: 0, huff: this.rand() * 8, struck: false, seen: 0, side: 1, spot: spotAt(h, hour),
     })));
     this.animals = this.minds;
     for (const d of this.minds) this.settle(d);
@@ -140,12 +146,12 @@ export class Herds {
   /** `eye` is the camera. `you` is null while flying: then nothing scares them. */
   update(dt: number, hour: number, eye: Pt, you: You | null, mate: Mate | null = null) {
     this.told.length = 0; if (this.led) this.alone();
-    const eats = feeding(hour), night = isNight(hour), eyes = mate ? [eye, mate.at] : [eye], far = (p: Pt) => eyes.every((e) => Math.hypot(p.x - e.x, p.z - e.z) > AWAKE);
+    const night = isNight(hour), eyes = mate ? [eye, mate.at] : [eye], far = (p: Pt) => eyes.every((e) => Math.hypot(p.x - e.x, p.z - e.z) > AWAKE);
     const all: Person[] = [...(you ? [{ you, who: 'you' as const }] : []), ...(mate?.you ? [{ you: mate.you, who: 'mate' as const }] : [])];
     for (const d of this.minds) {
       const h = this.herds[d.herd];
       if (d.state === 'dead') { this.lie(d, dt, h.cover, eyes); continue; }
-      const spot = eats ? h.feed : h.cover, moved = spot !== d.spot;
+      const spot = spotAt(h, hour), moved = spot !== d.spot;
       d.spot = spot;
       if (far(d)) {
         // out of sight: skip the walk, unless it would pop up in front of you

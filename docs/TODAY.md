@@ -7,13 +7,20 @@ In this order. Nothing goes live without Chris's yes.
 - [x] 1. The drying rack: meat, fish, cooked meat, hides, boiled rags (medium)
 - [x] 2. Your companion gathers, helps you build, and brings the meat to the rack (large)
 - [x] 3. Cutting up an animal: meat, a hide and bones, faster with a better blade (medium)
-- [x] 4. Boil river water in a pot you can see, on a grate and on a stove (large). The wood stove you build takes it and burns branches. **Chris:** what do the old kitchen stoves in the houses burn after 18 years? Until you say, they stay dead
+- [x] 4. Boil river water in a pot you can see, on a grate and on a stove (large). The wood stove you build takes it and burns branches. The old gas stoves in the houses get propane, once Chris says go (his yes, 9:59 PM)
 - [x] 5. In between: the tent costs 10 sticks and 4 rope (small)
 - [x] On the side (one helper, branch `wip/farm`): the farm (large)
   - [x] Seeds from every harvest
   - [x] Build your own planter box
   - [x] Seeds from wild plants, and four new wild plants
   - [x] Every plant has a use: broth, salad, yarrow bandage
+
+**Then, from 10:08 PM: the animals.** Parts 5 to 10 of [JAN_1_LATE.md](JAN_1_LATE.md). One after the other, pushed after each.
+
+- [x] 1. Deer and rabbits on all of the land, near the start too (medium). A rabbit within 300 m and a deer within 450 m of wherever you can walk
+- [ ] 2. Real parts instead of "raw meat": legs, ribs, steaks, whole rabbit, pelt, antlers, each with its grip points (large)
+- [ ] 3. Where you hit counts, and following a hurt deer from spot to spot (large)
+- [ ] 4. Snares for rabbits (medium)
 
 ## Tomorrow, Jan 2
 
@@ -38,6 +45,9 @@ From [JAN_1_LATE.md](JAN_1_LATE.md), where every step is written out.
 - [ ] **The farmers market** (medium): that is what it is, not a swap meet. New name everywhere, letter T in "Go to" too, and other things on the stalls. Part of the start corner
 - [ ] **Two doors that open** (large, an idea): the store, and the house at the end of the short dirt road
 - [ ] **Small jobs for hunting and fishing** (small each, ideas): clean the fish and bait first, then fat, a sharp knife, scraping the hide, plucking a bird, following a wounded animal, hooks and needles out of bones
+- [ ] **Propane for the old gas stoves** (medium): a small tank off a grill, and some of them are empty. Electric stoves stay dead
+- [ ] **From Chris, as a joke:** hit the dead with a deer leg. Weak, breaks fast, and the meat is gone
+- [ ] **Ideas without his yes:** deer smell you when the wind is at your back, tracks in the mud, a bow you make yourself
 
 # What was written for Dec 31, 2026
 

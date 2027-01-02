@@ -37,7 +37,7 @@ const FLAG: Record<string, number> = { tail3: 1.7, tail4: 0.35 };
 const DROP = 0.55;
 
 type Bent = { bone: Object3D; name: string; axis: Vector3; base: Quaternion };
-type Body = { look3: Look; root: Group; tilt: Group; mesh: SkinnedMesh; mixer: AnimationMixer; walk: AnimationAction; run: AnimationAction; bent: Bent[]; cycle: number; /** 0 on its feet, 1 on its side. */ fall: number; eat: number; flag: number; look: number; pitch: number; shown: boolean; /** How fast it went when last seen alive (m/s). */ ran: number; moves: Moves | null };
+type Body = { /** Which kind of body it is, and how it is made as big as whoever has it now. */ as: string; fit: (big: number) => void; look3: Look; root: Group; tilt: Group; mesh: SkinnedMesh; mixer: AnimationMixer; walk: AnimationAction; run: AnimationAction; bent: Bent[]; cycle: number; /** 0 on its feet, 1 on its side. */ fall: number; eat: number; flag: number; look: number; pitch: number; shown: boolean; /** How fast it went when last seen alive (m/s). */ ran: number; moves: Moves | null };
 
 const LOOKS: Record<Kind, Look> = {
   deer: { long: 1.7, walkFits: 1.7, runFits: 7.6, seen: AWAKE, eat: EAT, lie: LIE, flag: FLAG, neck: 'neck1' },
@@ -45,6 +45,8 @@ const LOOKS: Record<Kind, Look> = {
   boar: { long: 1.35, walkFits: 1.35, runFits: 5.6, seen: 150, eat: { neck1: 0.35, neck2: 0.3, head: 0.25 }, lie: {}, flag: {}, neck: 'neck1' },
   bear: { long: 2.15, walkFits: 0.87, runFits: 6.9, seen: 190, eat: {}, lie: {}, flag: {}, neck: '', tint: 0x8f7f74, reach: 3 },
 };
+/** So many bodies of each are there from the start. Should more of them ever be in sight at once, more are made. */
+const READY: Record<string, number> = { buck: 4, deer: 12, rabbit: 10, boar: 4, bear: 1 };
 /** Movements only the bear has: standing, eating, getting up on its hind legs, staying there, hitting out and dying. */
 const BEAR_MOVES = ['stand', 'eat', 'rise', 'tall', 'swat', 'die'] as const;
 type Move = 'walk' | 'run' | (typeof BEAR_MOVES)[number];
@@ -115,11 +117,12 @@ export async function createAnimals(animals: readonly Animal[], heightAt: (x: nu
   let bare: BufferGeometry | null = null;
   const shadows = tier === 'low' ? 70 : 130;
 
-  const bodies = animals.map((d, i): Body => {
+  /** One body for each that can be seen, not for each there is: whoever comes into sight takes a free one. `as`: which kind of body. */
+  const asOf = (d: Animal) => (d.kind === 'deer' && d.buck ? 'buck' : d.kind), free = new Map<string, Body[]>(), bodies = new Map<number, Body>();
+  const make = (d: Animal): Body => {
     const { gltf, walk, run, size, material, scale } = files[d.kind], look3 = LOOKS[d.kind], { eat, lie, flag }: Bones = look3;
     const model = clone(gltf.scene), root = new Group(), tilt = new Group();
-    model.scale.setScalar(scale * d.size);
-    model.position.y = -size.min.y * scale * d.size;
+    model.scale.setScalar(scale);
     tilt.add(model);
     root.add(tilt);
     let mesh: SkinnedMesh | null = null;
@@ -147,8 +150,17 @@ export async function createAnimals(animals: readonly Animal[], heightAt: (x: nu
     if (missing.length) throw new Error(`${d.kind}.glb has no bones ${missing.join(', ')}`);
     const acts = { walk: play(walk), run: play(run) }, more = (n: Move) => { const c = gltf.animations.find((a) => a.name === n); if (!c) throw new Error(`${d.kind}.glb has no ${n}`); return play(c); };
     const moves: Moves | null = d.kind === 'bear' ? { acts: { ...acts, ...(Object.fromEntries(BEAR_MOVES.map((n) => [n, more(n)])) as Record<(typeof BEAR_MOVES)[number], AnimationAction>) }, was: null, clock: 0 } : null;
-    return { look3, root, tilt, mesh: m, mixer, moves, ...acts, bent, cycle: (i * 0.37) % 1, fall: 0, eat: 0, flag: 0, look: i * 7.3, pitch: 0, shown: false, ran: 0 };
-  });
+    return { as: asOf(d), fit: (big) => { model.scale.setScalar(scale * big); model.position.y = -size.min.y * scale * big; }, look3, root, tilt, mesh: m, mixer, moves, ...acts, bent, cycle: 0, fall: 0, eat: 0, flag: 0, look: 0, pitch: 0, shown: false, ran: 0 };
+  };
+  const put = (b: Body) => { const l = free.get(b.as); if (l) l.push(b); else free.set(b.as, [b]); };
+  /** The body of this one, from now until it is out of sight. */
+  const bodyOf = (d: Animal, i: number): Body => {
+    const had = bodies.get(i); if (had) return had;
+    const b = free.get(asOf(d))?.pop() ?? make(d); b.fit(d.size); Object.assign(b, { cycle: (i * 0.37) % 1, fall: 0, eat: 0, flag: 0, look: i * 7.3, pitch: 0, shown: false, ran: 0 }); if (b.moves) b.moves.was = null; bodies.set(i, b); return b;
+  };
+  // the first ones are made while the game loads, so that nothing has to be made while you walk
+  for (const [as, most] of Object.entries(READY)) for (const d of animals.filter((k) => asOf(k) === as).slice(0, most)) put(make(d));
+
 
   /** The bear plays what its mood calls for, one movement melting into the next. */
   const perform = (b: Body, m: Moves, d: Animal, dt: number, going: number, gallop: number) => {
@@ -232,10 +244,10 @@ export async function createAnimals(animals: readonly Animal[], heightAt: (x: nu
     update(dt, camera) {
       fall(dt);
       animals.forEach((d, i) => {
-        const b = bodies[i], down = shot.get(i), away = Math.hypot(d.x - camera.position.x, d.z - camera.position.z);
-        b.root.visible = away < b.look3.seen && !d.taken;
-        if (down && (d.state !== 'dead' || !b.root.visible)) { object.remove(down.object); falling.delete(down); shot.delete(i); } // cut up, taken along, or out of sight
-        if (!b.root.visible) { b.shown = false; return; }
+        const down = shot.get(i), away = Math.hypot(d.x - camera.position.x, d.z - camera.position.z), here = away < LOOKS[d.kind].seen && !d.taken;
+        if (down && (d.state !== 'dead' || !here)) { object.remove(down.object); falling.delete(down); shot.delete(i); } // cut up, taken along, or out of sight
+        if (!here) { const was = bodies.get(i); if (was) { was.root.visible = false; bodies.delete(i); put(was); } return; }
+        const b = bodyOf(d, i); b.root.visible = true;
         if (d.state === 'dead' && !b.moves && (d.kind === 'deer' || d.kind === 'boar')) { // dead weight from here on
           if (!shot.has(i)) {
             const { kind } = d, side = i % 2 ? 1 : -1, was = b.shown ? wasOf(b.root, new Vector3(d.x, d.y, d.z)) : undefined;
@@ -253,7 +265,7 @@ export async function createAnimals(animals: readonly Animal[], heightAt: (x: nu
     },
     ready(on) {
       for (const k of KINDS) {
-        const b = bodies[animals.findIndex((a) => a.kind === k)];
+        const i = animals.findIndex((a) => a.kind === k), b = bodyOf(animals[i], i);
         b.mesh.frustumCulled = !on;
         if (on) { b.root.visible = true; b.mesh.castShadow = true; }
       }

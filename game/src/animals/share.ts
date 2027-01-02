@@ -6,7 +6,7 @@ import { AWAKE, angry, type Animal } from './herds';
 /** One of them. `i`: which. `got`: this swing hit the second player. */
 export type Beast = { i: number; x: number; z: number; yaw: number; speed: number; state: Animal['state']; graze: boolean; bed: boolean; alert: boolean; taken: boolean; got: boolean };
 /** No more animals than this. */
-export const BEASTS_MOST = 64;
+export const BEASTS_MOST = 400;
 const STATES: readonly Animal['state'][] = ['stand', 'walk', 'flee', 'dead', 'warn', 'charge', 'swat'], cm = (v: number) => Math.round(v * 100), short = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const BOUNDS: readonly [number, number][] = [[0, BEASTS_MOST - 1], [-80000, 80000], [-80000, 80000], [-315, 315], [0, 120], [0, 255]];
 export const beastFrom = (d: Animal, i: number): Beast => ({ i, x: d.x, z: d.z, yaw: d.yaw, speed: d.speed, state: d.state, graze: d.graze, bed: d.bed, alert: d.alert > 0, taken: d.taken, got: d.got === 'mate' });

@@ -73,4 +73,108 @@ Not part of it: the gas station, the trader, the other houses below the highway.
 
 Each one is a few seconds with a key, like the prep table. Nobody has to act it out.
 
-**Suggested:** 1 and 2 first. They are small, they make fishing a loop of its own, and 1 gives you what you need for 2.
+**Chris, 9:31 PM: "I think we need to focus more on hunting."** So hunting comes before fishing. 1 and 2 above wait until hunting is good.
+
+## 5. Hunting first
+
+Cutting up an animal is job 3 on tonight's list and stays there. Snares, dragging and the travois already have his yes. What is missing is everything before the knife. In the order you live it, Ideas unless it says **Yes:**
+
+- [ ] **Find it.** Tracks in mud and soft ground, droppings, flattened grass where deer slept, worn paths down to the water. Fresh tracks look sharper than old ones
+- [ ] **Get close.** Deer smell you when the wind blows from you to them, and they hear you run. Crouch, go slowly, come from the other side
+- [ ] **Yes (9:33 PM): the shot.** Where you hit counts. Heart or lungs, and it drops within a few steps. Anywhere else, and it runs
+- [ ] **Yes (9:33 PM): follow it.** A badly hit deer runs off and you have to track it. Blood on leaves and grass, more or less of it, until you find the animal
+  - **Chris, settled (9:34 PM):** you go from spot to spot. Walk up to one and crouch, and you can see the next one. Go there, crouch, see the next. At the end is the hurt deer, still alive, and you kill it
+  - So nothing glows by itself, and no haze hangs in the air. The next spot catches the light only while you crouch at the one before. **Idea:** a switch in Settings turns that off
+  - **Yes (9:35 PM):** the deer has lain down and can hardly get up. You finish it with the knife, which makes no noise. Come running, and it gets up once more and the trail goes on a little
+- [ ] **Be quick.** The dead already kneel down to a dead animal. So a loud shot means you have to get your meat before they do
+- [ ] **A quiet weapon you make yourself.** A simple bow: a good branch and a rawhide string, arrows out of sticks, stone and grouse feathers. You can pick arrows up again
+
+**First:** the shot and following it, after cutting up an animal. They change every hunt, and they work with the pistol you start with. Then tracks, then the bow.
+
+## 6. What to make with Meshy
+
+**Chris, 9:31 PM:** he wants a list of what to make with Meshy. This is the order Claude suggests, hunting first. It was checked against the models in `game/public/assets`, not yet against free ones. The rules for size, moving parts and handing over are in [MESHY_LIST.md](MESHY_LIST.md). Nothing is spent before his yes, and he approves each picture first.
+
+**First: the parts of the animals (Chris, 9:33 PM).** "I really meant deer parts, and bear parts, and coyote parts." What you get when you cut one up. What each is good for is an Idea. They look clean, like at a butcher's, no gore.
+
+| Animal | Parts | Good for |
+|---|---|---|
+| Deer | Leg, ribs, steaks, hide, antlers, bones, a little fat | Food, rawhide and rope, knife handles, broth |
+| Elk | The same, bigger, with antlers of its own | The same, and more of it |
+| Bear | Big roast, ribs, thick fur, claws, teeth, a lot of fat | Food, the warmest bed, trading, frying and lamp fat |
+| Coyote | Pelt with its tail, teeth, a little tough meat | Trading, warm lining, bait |
+| Rabbit | Whole and skinned, small pelt | Stew, trading, gloves |
+| Grouse | Whole and plucked, feathers | Roast, arrows |
+
+- **Chris, 9:37 PM: start small, with rabbit and deer.** Both animals are in the game already. Five models: deer leg, deer ribs, deer antler, skinned rabbit, rabbit pelt. About 30 credits each with texture, by Meshy's own page, so about 150, or 120 without the antler. The mock-ups and the prompt for ChatGPT are in [mockups/animal-parts](mockups/animal-parts/PROMPT.md). First the leg alone, to see if the style fits
+- [ ] **Before the antler costs credits:** try to cut it off our own deer in Blender. Its antlers are real shapes, with their own texture
+- All other animals and parts below wait until rabbit and deer work
+- [ ] **Later, the whole list, ten models:** leg, rack of ribs, big roast, bear fur, coyote pelt, rabbit pelt, deer antlers, elk antlers, skinned rabbit, plucked grouse
+- [ ] **One more with small things in it,** cut apart in Blender: a claw, a tooth, a lump of fat
+- **Shared, so nothing is made twice:** leg and ribs for deer and elk, ribs for the bear too, only bigger. One tooth in two sizes
+- **We have:** steak, meat, hide, bones. Feathers in code
+- **The coyote is new.** Try our wolf first, which nobody uses yet: smaller, thinner, gray-brown. That costs no credits
+
+**Second: animals**
+
+- [ ] Ruffed grouse, standing, wings folded. A second one with its wings open, for when it flies up
+- [ ] Elk, a bull. Try the bones and the walk of our deer on it
+- [ ] Duck, a mallard. It sits on the water, so it needs little movement
+- [ ] Gray squirrel
+- Antlers to find in the woods: the ones from the parts above
+
+**Third: home and camp**
+
+- [ ] Wooden footlocker with a lid that opens and room inside, for the companion
+- [ ] Radio with a crank and a small solar panel. The crank turns. It charges the phone
+- [ ] Handheld radio. One model, used twice
+- [ ] Hanging produce scale, for the farmers market. The pan is its own part
+
+**Fourth: what you find once.** That list is private, because it would spoil the finds.
+
+**Have it already, don't make it again:** deer, rabbit, bear, boar, wolf, a wooden bow and a recurve bow, arrows, hide, bones, fish trap, fishing rod, three fish, hunting knife, stone tools, drying rack, tripod, cooking pot, pan, all the bags, rain barrel, the trader.
+
+**Made in code, no credits:** snare, travois, blood and tracks, feathers, jars and jar crate, egg cartons, flower buckets, price boards, worms, whetstone.
+
+## 7. Discord
+
+- **Chris, 9:47 PM:** every push to this repo is posted in the game's Discord channel, through a webhook in the GitHub settings, like in his other games
+- So people read the first line of every commit there. Plain words, nothing of the story, no hidden finds
+- The Discord link works like a password. It never goes into the repo
+
+## 8. What the old kitchen stoves burn
+
+- **Yes from Chris, 9:59 PM: propane.** A gas stove in a house works again once you bring it a small tank, the kind under a backyard grill
+- Propane does not go bad in 18 years, but seals leak. So some of the tanks you find are empty
+- Electric stoves stay dead
+- The wood stove you build burns branches, as it does now
+- This closes the open question at job 4 in [TODAY.md](TODAY.md). Build it only when he says go
+
+## 9. Where the Meshy models stand
+
+- The deer leg has its two final pictures, and its style is the one for the other parts. The model itself is not done yet
+- **Learned:** ChatGPT copied the cartoon bones of the mock-up. The mock-ups are for size and pose only, the prompt says what the real thing looks like. [PROMPT.md](mockups/animal-parts/PROMPT.md) is corrected
+
+## 10. Animals you can live on: rabbit and deer now
+
+- **Chris, 10:01 PM:** "Right now you can't really survive without animals, and there wasn't animals on there, so we might as well fix this." Rabbit and deer, with all the deer meat
+- **Why he saw none:** the herds in `animals/herds.ts` still stand where the old, small map was. 13 deer and 9 rabbits for the whole town, and none on the land that came later. From the new start the nearest deer is about 800 m away, the nearest rabbit about 1,100 m
+- **First job:** herds on all of the new land, close to the start as well
+- **Second job:** a deer gives legs, ribs, steaks, a hide, bones and sometimes antlers, a rabbit gives a whole rabbit and its pelt. Plain shapes until the Meshy models are there
+- **After that, not tonight:** where the shot hits, and following the blood (part 5)
+
+### Grip points on every piece of meat (Chris, 10:06 PM)
+
+"We would have to set it on the barbecue, so everything needs a grip." Belongs to job 2. Named as in [ASSET_ANCHORS.md](ASSET_ANCHORS.md), set in Blender or in code, never by making a model again. The simple shapes get them too, in the same spots, so the real model only has to be put in their place.
+
+| Piece | `anchor_grip_main` | `anchor_grip_offhand` | `anchor_place`: this side lies on the grate | `anchor_hang`: on the drying rack |
+|---|---|---|---|---|
+| Leg | The thin part of the shin | Under the thigh | The flat side of the thigh | The tendon at the shin |
+| Ribs | The middle of the thick upper edge | The other end of that edge | The inside, bones down | Between two ribs at the upper edge |
+| Steak | The short edge | None | The flat side | One corner |
+| Whole rabbit | Both hind legs | None | The back | The hind legs |
+| Rabbit pelt, hide | The neck end | The tail end | The skin side | The neck end |
+
+- The piece lies on the grate the way `anchor_place` says: flat, touching, not floating and not sunk in
+- Long pieces lie so that they fit their place on the grate. A leg takes two places
+- The same points work for the table, the ground, the truck bed and the hands of a second player

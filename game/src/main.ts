@@ -4,7 +4,7 @@ import { sdPolygon } from './land/valley/geom';
 import type { Pt } from './land/valley/types';
 import { CROPS, bedBy, bedSolid, facedBox, feed as enrich, jobAt, left as hoursLeft, newYards, pass, patch as earth, pick, plant, pull as uproot, water, type Bed, type CropId, type Soil } from './farm/garden';
 import { createGarden } from './farm/gardenView';
-import { HERDS, Herds, ROCKPORT_HERDS, angry, type Animal } from './animals/herds';
+import { AWAKE, HERDS, Herds, ROCKPORT_HERDS, angry, type Animal } from './animals/herds';
 import { Word, lively } from './animals/share';
 import { createAnimals } from './animals/animalView';
 import { NATURE, type Kind } from './animals/kinds';
@@ -2653,7 +2653,7 @@ async function main() {
     else if (cast(camera.position, ahead, 1.3, world)) { sounds.knock(); met(false, 0.8); }
   };
   /** What makes you ready (`gun/ready.ts`): the dead and animals, never your companion or whoever plays with you. */
-  const wary = new Wary(), toSee = (): Sight[] => [...horde.all.filter((k) => k.here && k.mind.state !== 'dead').map(({ head: h, walker: w }) => ({ x: h.x, y: h.y, z: h.z, mid: { x: w.x, y: w.y + 1, z: w.z } })), ...herds.animals.filter((a) => a.state !== 'dead').map((a) => ({ x: a.x, y: a.y + NATURE[a.kind].high * a.size, z: a.z, small: a.kind === 'rabbit' }))];
+  const wary = new Wary(), toSee = (): Sight[] => [...horde.all.filter((k) => k.here && k.mind.state !== 'dead').map(({ head: h, walker: w }) => ({ x: h.x, y: h.y, z: h.z, mid: { x: w.x, y: w.y + 1, z: w.z } })), ...herds.animals.filter((a) => a.state !== 'dead' && Math.hypot(a.x - player.x, a.z - player.z) < AWAKE).map((a) => ({ x: a.x, y: a.y + NATURE[a.kind].high * a.size, z: a.z, small: a.kind === 'rabbit' }))];
   const eyes = () => {
     const lights = [...burning_, ...workLight(), ...streetLights()], w = torch.way, at = camera.position;
     return { eye: at, ahead, half: Math.min(1.1, Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect) * 0.95), night: isNight(land.clock.hour), open: clear,

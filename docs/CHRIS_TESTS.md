@@ -37,6 +37,7 @@ Things only Chris can judge. Nobody waits for them: work goes on. Newest on top.
 - [ ] **The drying rack:** 4 branches and 2 rope, close to a fire. Hang up meat and come back some hours later. Put a box beside it and tell your companion to look after it. Boil two rags at a fire with a pot, dry them, and you have a real bandage
 - [ ] **Building together:** pick the tent in the crafting menu with only half the branches on you, and look for a spot. It stands there see-through. Does your companion put in what they have and go for the rest? Is it too much on their own, or too little?
 - [ ] **Cutting up an animal:** shoot a deer near your camp once with the hunting knife, once with a kitchen knife. Is 7 seconds too long? Then shoot one and leave it, with a drying rack at camp: your companion should cut it up and hang up the meat
+- [ ] **Deer and rabbits near the start:** a rabbit in the trees behind the grocery store, deer past the market to the east. Are there too many now, or too few?
 - [ ] **The farm:** build a planter box at "The Campsite", plant, water, harvest, get seeds back. Pick yarrow and nettles by "The Old Bridge". Cook a broth, make a salad and a yarrow bandage. The list is in [WILD_FOOD.md](WILD_FOOD.md)
 - [ ] **Boiling water:** river water goes into your pot now, over a fire with a grate, at a camp's fire or on a wood stove. Wait until it boils and fill your bottles. At your own first fire you need a grate out of an old barbecue: is that too hard on the first day?
 - [ ] **The workbench:** Crafting tab, by hand: 12 planks and 20 nails. Put a tool in its Tools tab: does it hang on its outline? Are 12 and 20 right? The big one: Mods menu, "A big workbench in front of me". The sliders for the rings are there too
@@ -59,7 +60,7 @@ Things only Chris can judge. Nobody waits for them: work goes on. Newest on top.
 - [x] **Rain:** yes, on now, coming and going (Jan 1, evening)
 - [x] **The tent:** too cheap. 10 sticks and 4 rope (Jan 1, evening)
 - [x] **The companion:** once you have shown what you are doing, for example by placing something (Jan 1, evening)
-- [ ] **Old kitchen stoves:** what do they burn after 18 years? **Idea:** a propane tank off a grill, about a week of cooking, and nothing without one. The wood stove you build burns branches already
+- [x] **Old kitchen stoves:** propane from a small grill tank, some tanks are empty, electric ones stay dead (Jan 1, 9:59 PM)
 - [ ] **The start corner:** say when it starts. It waits for your word
 - [ ] **Two doors that open there** (the store, and the house at the end of the short dirt road): yes or no?
 - [ ] **On the stalls of the farmers market:** crates, a scale, jars, egg cartons, flower buckets and painted price boards, and seeds, jars and baskets to take?
