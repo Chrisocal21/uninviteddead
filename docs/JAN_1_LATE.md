@@ -94,22 +94,39 @@ Cutting up an animal is job 3 on tonight's list and stays there. Snares, draggin
 
 **Chris, 9:31 PM:** he wants a list of what to make with Meshy. This is the order Claude suggests, hunting first. It was checked against the models in `game/public/assets`, not yet against free ones. The rules for size, moving parts and handing over are in [MESHY_LIST.md](MESHY_LIST.md). Nothing is spent before his yes, and he approves each picture first.
 
-**First: animals**
+**First: the parts of the animals (Chris, 9:33 PM).** "I really meant deer parts, and bear parts, and coyote parts." What you get when you cut one up. What each is good for is an Idea. They look clean, like at a butcher's, no gore.
+
+| Animal | Parts | Good for |
+|---|---|---|
+| Deer | Leg, ribs, steaks, hide, antlers, bones, a little fat | Food, rawhide and rope, knife handles, broth |
+| Elk | The same, bigger, with antlers of its own | The same, and more of it |
+| Bear | Big roast, ribs, thick fur, claws, teeth, a lot of fat | Food, the warmest bed, trading, frying and lamp fat |
+| Coyote | Pelt with its tail, teeth, a little tough meat | Trading, warm lining, bait |
+| Rabbit | Whole and skinned, small pelt | Stew, trading, gloves |
+| Grouse | Whole and plucked, feathers | Roast, arrows |
+
+- [ ] **To make, ten models:** leg, rack of ribs, big roast, bear fur, coyote pelt, rabbit pelt, deer antlers, elk antlers, skinned rabbit, plucked grouse
+- [ ] **One more with small things in it,** cut apart in Blender: a claw, a tooth, a lump of fat
+- **Shared, so nothing is made twice:** leg and ribs for deer and elk, ribs for the bear too, only bigger. One tooth in two sizes
+- **We have:** steak, meat, hide, bones. Feathers in code
+- **The coyote is new.** Try our wolf first, which nobody uses yet: smaller, thinner, gray-brown. That costs no credits
+
+**Second: animals**
 
 - [ ] Ruffed grouse, standing, wings folded. A second one with its wings open, for when it flies up
 - [ ] Elk, a bull. Try the bones and the walk of our deer on it
 - [ ] Duck, a mallard. It sits on the water, so it needs little movement
 - [ ] Gray squirrel
-- [ ] A pair of shed antlers, to find in the woods and hang on a wall
+- Antlers to find in the woods: the ones from the parts above
 
-**Second: home and camp**
+**Third: home and camp**
 
 - [ ] Wooden footlocker with a lid that opens and room inside, for the companion
 - [ ] Radio with a crank and a small solar panel. The crank turns. It charges the phone
 - [ ] Handheld radio. One model, used twice
 - [ ] Hanging produce scale, for the farmers market. The pan is its own part
 
-**Third: what you find once.** That list is private, because it would spoil the finds.
+**Fourth: what you find once.** That list is private, because it would spoil the finds.
 
 **Have it already, don't make it again:** deer, rabbit, bear, boar, wolf, a wooden bow and a recurve bow, arrows, hide, bones, fish trap, fishing rod, three fish, hunting knife, stone tools, drying rack, tripod, cooking pot, pan, all the bags, rain barrel, the trader.
 
