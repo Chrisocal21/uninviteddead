@@ -146,6 +146,7 @@ export const FURNISH = {
   big_bench: f('Big workbench', 'Workshop', 'floor', w(16, 30, { scrap: 12, parts: 4 }), 'Somebody spent every evening at this one.', { size: [2.6, 2.06, 0.76], does: 'craft', holds: 16, tabs: { upkeep: 12, tools: 16, small: 10 }, tag: 0.76, wood: true, made: true, found: true }),
   big_crate: f('Big crate', 'Storage', 'floor', { scrap: 14 }, 'Steel, and dented all over. Nothing gets in there.', { size: [1.5, 0.84, 0.74], holds: 36, tag: 0.42, tops: [0.84], metal: true, made: true, found: true }),
   footlocker: f('Footlocker', 'Storage', 'small', w(3, 6, { scrap: 1 }), 'An old wooden one, with somebody else\'s number on it.', { size: [0.84, 0.38, 0.42], holds: 16, tag: 0.17, wood: true, made: true, found: true }),
+  log_stool: f('Log stool', 'Seats and beds', 'small', { log: 1 }, 'One round off a tree. It does not wobble much.', { size: [0.42, 0.43, 0.42], does: 'seat', wood: true, made: true }),
 } as const satisfies Record<string, Furn>;
 export type FurnId = keyof typeof FURNISH;
 export const FURN_IDS = Object.keys(FURNISH) as FurnId[];

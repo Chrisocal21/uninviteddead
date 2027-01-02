@@ -1,5 +1,5 @@
 /** Draws your campfires and the cans on a string, and moves the one lamp in the game to the nearest fire. */
-import { BufferGeometry, Color, CylinderGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicNodeMaterial, MeshStandardNodeMaterial, type PointLight, TubeGeometry, CatmullRomCurve3, Vector3, type Object3D } from 'three/webgpu';
+import { BufferGeometry, Color, CylinderGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicNodeMaterial, MeshStandardNodeMaterial, RingGeometry, type PointLight, TubeGeometry, CatmullRomCurve3, Vector3, type Object3D } from 'three/webgpu';
 import { sticks, type Fire } from './camping';
 import type { Roll } from './bedroll';
 import { stateOf, type Ring } from './circle';
@@ -36,6 +36,8 @@ export function createCamping(lamp: PointLight, pit: () => Object3D, flames: () 
     g.add(pit(), flame, smoke); g.position.set(p.x, p.y, p.z);
     return { g, flame, smoke };
   };
+  // where you could sit round a fire: a thin ring on the ground for each
+  const sits = Array.from({ length: 4 }, () => { const m = new Mesh(new RingGeometry(0.185, 0.205, 28).rotateX(-Math.PI / 2), edge); m.visible = false; object.add(m); return m; }), chosen = edge.clone(); chosen.opacity = 0.75;
   let t = 0, warmed: Object3D[] = [];
   return {
     object,
@@ -47,13 +49,14 @@ export function createCamping(lamp: PointLight, pit: () => Object3D, flames: () 
       for (const r of rolls) if (r.cans && !rings.has(r)) { const d = ringOf(r); object.add(d.g); rings.set(r, d); }
     },
     /** The edges of your camps, each only where it is not inside of another. */
+    seats(all: readonly V[], seen: V | null) { sits.forEach((m, i) => { const s = all[i]; m.visible = !!s; if (s) { m.position.set(s.x, s.y + 0.025, s.z); m.material = s === seen ? chosen : edge; } }); },
     rings(all: readonly Ring[]) {
       const named = new Map(all.map((c) => [`${[c, ...all.filter((o) => o !== c && Math.hypot(o.x - c.x, o.z - c.z) < o.r + c.r)].map((o) => `${o.x.toFixed(2)},${o.z.toFixed(2)},${o.r.toFixed(2)}`).join(' ')}${c.coals ? ' coals' : ''}`, c] as const));
       for (const [k, d] of edges) if (!named.has(k)) { object.remove(d.m); d.m.geometry.dispose(); edges.delete(k); }
       for (const [k, c] of named) if (!edges.has(k)) { const feet = c.y === undefined ? -1e4 : c.y + 1.5, p = { x: c.x, y: floorAt(c.x, c.z, feet), z: c.z }, m = new Mesh(strokes(p, c.r, feet, all.filter((o) => o !== c)), c.coals ? faint : edge); m.position.set(p.x, p.y, p.z); object.add(m); edges.set(k, { m, c }); }
     },
     /** How far your eyes are open, and is it day: in daylight the ring would be lost in the grass, so it is stronger then. */
-    see(exposure: number, day: boolean) { const c = Math.max(1, 0.95 / Math.max(exposure, 0.05)) * (day ? 1.8 : 1); edge.color.copy(warm).multiplyScalar(c); faint.color.copy(edge.color); edge.opacity = day ? 0.8 : 0.3; faint.opacity = day ? 0.22 : 0.14; },
+    see(exposure: number, day: boolean) { const c = Math.max(1, 0.95 / Math.max(exposure, 0.05)) * (day ? 1.8 : 1); edge.color.copy(warm).multiplyScalar(c); faint.color.copy(edge.color); chosen.color.copy(edge.color); edge.opacity = day ? 0.8 : 0.3; chosen.opacity = day ? 1 : 0.75; faint.opacity = day ? 0.22 : 0.14; },
     rattle(r: Roll) { const d = rings.get(r); if (d) d.shake = 1; },
     /** `burning`: every fire that is lit, the camps' too. */
     update(dt: number, hours: number, burning: Glow[], eye: V) {

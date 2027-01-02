@@ -12,7 +12,7 @@
 
 - [ ] A burning campfire makes a small circle. That is your first camp, and nothing decays. It has fuel slots, and the circle is there only while it burns. Circles that overlap are one camp
 - [ ] Wood burns down to coals. Take the logs out and the coals keep the circle going: smaller, longer, barely visible, no cooking and no warmth. A big fire at night slowly draws the dead that are near
-- [ ] Placing a campfire shows four seat spots around it. Fill none, some or all, and nudge each one. Nothing else is laid out for you. You can have several fires
+- [x] Placing a campfire shows four seat spots around it. Fill none, some or all, and nudge each one. Nothing else is laid out for you. You can have several fires
 
 ### A camp and a home (Chris, Jan 1, 4:20 PM. Replaces every older note about the rings and the job box)
 

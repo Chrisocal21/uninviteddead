@@ -19,7 +19,7 @@ const into = (id: FurnId, all: Placed[], u: number, shelf: number) => {
 describe('baskets and boxes', () => {
   it('hold 6, 12 and 18, and the sticks need no hammer', () => {
     expect([furn('stick_basket').holds, furn('stick_crate').holds, furn('wood_box').holds]).toEqual([6, 12, 18]);
-    expect(STAND_IDS.filter((id) => (STANDS[id] as Stand).hand).sort()).toEqual(['stick_basket', 'stick_crate', 'storage_rack']);
+    expect(STAND_IDS.filter((id) => (STANDS[id] as Stand).hand).sort()).toEqual(['log_stool', 'stick_basket', 'stick_crate', 'storage_rack']);
     for (const id of ['stick_basket', 'stick_crate', 'wood_box'] as const) expect(furn(id).tag, id).toBeGreaterThan(0);
   });
   for (const yaw of [0, 0.7]) it(`three boxes or six baskets stand in a rack, turned by ${yaw}`, () => {

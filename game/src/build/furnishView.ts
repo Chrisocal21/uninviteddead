@@ -178,6 +178,10 @@ const MADE: Partial<Record<FurnId, Maker>> = {
     for (const x of [0.01, W - 0.01]) { k.beam([x, 0.48, D / 2 - 0.1], [x, 0.48, D / 2 + 0.1], 0.02, 0.02, bare); for (const z of [-0.1, 0.1]) solid(k, x - 0.012, x + 0.012, 0.465, 0.53, D / 2 + z - 0.012, D / 2 + z + 0.012, bare); } solid(k, 0.005, W - 0.005, y0, y0 + 0.03, 0.006, D - 0.006, shaded(bare, 0.8));
   },
   /** An old soldier's: painted boards, tin corners and a hasp. */
+  /** One round, its bark still on. */
+  log_stool(k, W, H, D) {
+    const R = W / 2, bark = (n: number) => shaded(LOG, n), cut = shaded(SPLIT, 1.02); thrown(k, W / 2, D / 2, [[R - 0.012, 0], [R - 0.002, 0.03], [R - 0.01, H * 0.34], [R - 0.003, H * 0.66], [R - 0.008, H - 0.02], [R - 0.02, H], [R * 0.72, H + 0.001], [R * 0.68, H + 0.001], [R * 0.4, H + 0.002], [R * 0.36, H + 0.002], [0, H + 0.002]], [bark(0.8), bark(0.95), bark(0.86), bark(1), bark(0.9), cut, shaded(SPLIT, 0.84), cut, shaded(SPLIT, 0.84), cut], 14);
+  },
   footlocker(k, W, H, D) {
     const green = look('boards', 0.27, 0.31, 0.2), tin = metal(0.3, 0.28, 0.22, 0.55), lip = H - 0.1; solid(k, 0.006, W - 0.006, 0.012, lip, 0.006, D - 0.006, green); solid(k, 0, W, lip + 0.004, H, 0, D, shaded(green, 1.1));
     for (const x of [-0.002, W - 0.038]) for (const z of [-0.002, D - 0.038]) { solid(k, x, x + 0.04, 0, 0.06, z, z + 0.04, tin); solid(k, x, x + 0.04, H - 0.05, H + 0.002, z, z + 0.04, tin); } for (const y of [lip - 0.018, lip + 0.006]) solid(k, 0.04, W - 0.04, y, y + 0.014, D - 0.006, D + 0.002, tin);

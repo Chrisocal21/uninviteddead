@@ -49,6 +49,7 @@ export type Stand = { label: string; needs: Need; group: string; about: string; 
 export const STANDS = {
   stick_basket: { label: 'Stick basket', needs: { branch: 8, rope: 2 }, group: 'For your place', about: 'Holds 6 kinds of things. Write on it what is in there. It stands on the ground, on a table or on a rack.', hand: true },
   stick_crate: { label: 'Stick crate', needs: { branch: 12, rope: 3 }, group: 'For your place', about: 'Holds 12 kinds of things, with a label you write yourself.', hand: true },
+  log_stool: { label: 'Log stool', needs: { log: 1 }, group: 'For camp', about: 'A round to sit on. Beside a campfire there are four spots for one: look at a spot and it goes right there.', hand: true },
   storage_rack: { label: 'Storage rack', needs: { log: 4, rope: 4 }, group: 'For your place', about: 'Three boxes or six baskets stand on it. Pick a box up and look at the rack to put it there.', hand: true },
   wood_box: { label: 'Wood box', needs: { plank: 8, nails: 8 }, group: 'For your place', about: 'Holds 18 kinds of things under a lid, with a label you write yourself.' },
   home_bench: { label: 'Workbench', needs: { plank: 12, nails: 20 }, group: 'For your place', about: 'Put it in a house and that is your home: a ring of 40 metres, and it keeps the place up as long as there is material in it. Tools hang on its board.', anywhere: true },
