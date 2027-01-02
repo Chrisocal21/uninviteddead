@@ -19,8 +19,8 @@ describe('growing', () => {
       expect(jobAt(b)).toBe('plant'); expect(plant(b, c)).toBe(true); expect(plant(b, c)).toBe(false); expect(jobAt(b)).toBe('water'); expect(pick(b)).toBeNull();
       while (jobAt(b) !== 'pick' && hours < 60) { if (water(b)) waterings++; pass(b, 0.25); hours += 0.25; }
       expect(hours).toBeCloseTo(CROPS[c].ripe); expect(waterings).toBeLessThan(6); expect([sizeOf(b), ripeOf(b), left(b)]).toEqual([1, 1, 0]);
-      const got = pick(b)!; expect(got).toMatchObject({ crop: c, n: CROPS[c].food });
-      if ('again' in CROPS[c]) { expect(b.crop).toBe(c); expect(got.seed).toBe(false); expect(pick(b)).toBeNull(); expect(left(b)).toBeGreaterThan(5); } else { expect(b.crop).toBeNull(); expect(got.seed).toBe(true); }
+      const got = pick(b)!; expect(got).toMatchObject({ crop: c, n: CROPS[c].food, seeds: 'again' in CROPS[c] ? 1 : 2 });
+      if ('again' in CROPS[c]) { expect(b.crop).toBe(c); expect(pick(b)).toBeNull(); expect(left(b)).toBeGreaterThan(5); } else { expect(b.crop).toBeNull(); }
     }
   });
   it('only waits when the soil is dry, and nothing dies', () => { const b = fresh(); plant(b, 'corn'); pass(b, 500); expect(b.grown).toBe(0); water(b); expect(water(b)).toBe(false); pass(b, 500); expect(b.grown).toBeCloseTo(DAMP); expect(b.wet).toBe(0); expect(jobAt(b)).toBe('water'); });

@@ -884,9 +884,7 @@ async function main() {
     if (job === 'water' && water(b)) { noise('water'); say2(`Watered. The ${CROPS[b.crop!].name} need${b.crop === 'corn' || b.crop === 'lettuce' ? 's' : ''} about ${hoursLeft(b)} more hours`); }
     if (job === 'feed' && enrich(b)) { pack.take('fertilizer'); noise('plant'); say2(`Fertilizer dug in. The ${CROPS[b.crop!].name} need${b.crop === 'corn' || b.crop === 'lettuce' ? 's' : ''} about ${hoursLeft(b)} more hours`); }
     if (job !== 'pick' || !b.crop) return;
-    if (pack.room(b.crop) < CROPS[b.crop].food) return say2('Your pack is full');
-    const got = (did('grow'), pick(b)!), more: Stack[] = [{ id: got.crop, n: got.n }];
-    if (got.seed) more.push({ id: seedOf(got.crop), n: 1 });
+    const got = (did('grow'), pick(b)!), more: Stack[] = [{ id: got.crop, n: got.n }, { id: seedOf(got.crop), n: got.seeds }];
     const all = take(more); noise('pick'); say2(`Picked: ${more.map(told).join(', ')}${all ? '' : FULL_}`);
   };
   /** Several things to do with what you are looking at: the wheel goes through them. `key`: starts over when it is something else. */
