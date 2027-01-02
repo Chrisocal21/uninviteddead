@@ -34,3 +34,13 @@ Do only the item I attached. When I attach the next mock-up, do the same in the 
 ```
 
 **In Meshy:** image to 3D with both pictures of the item, and turn on the PBR maps if it asks. Small things need about 1,500 triangles, the laptop slims them down. One antler is enough, the second one is its mirror image.
+
+## Where the models stand (Jan 1, 2027, 10:35 PM)
+
+| Part | State |
+|---|---|
+| Deer leg, deer ribs, skinned rabbit | Made in Meshy by Chris from pictures he approved. They go into `assets-inbox` as `deer_leg.glb`, `deer_ribs.glb`, `rabbit_skinned.glb` |
+| Rabbit pelt | **Finished:** [rabbit_pelt.glb](rabbit_pelt.glb), no Meshy credits. Claude built it from the picture Chris made in ChatGPT |
+| Antlers | Cut off our own deer, if that works |
+
+**The pelt:** 1,116 triangles, closed, 27 by 40 cm, 2 cm high with its waves. One 1024 texture, fur on the left half and leather on the right, and one normal map. Slim them to 512 if it looks the same. It lies on its skin side, neck toward +Z, and stands on the floor at 0. Its points are in it, as in the table in part 10 of [JAN_1_LATE.md](../../JAN_1_LATE.md): `anchor_grip_main`, `anchor_grip_offhand`, `anchor_place`, `anchor_hang` (its +Y points up when the pelt hangs). Not looked at in the game yet.
