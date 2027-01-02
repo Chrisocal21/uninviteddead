@@ -1,5 +1,5 @@
 /**
- * The game wiki at /gamewiki: everything there is in the game, read out of the game's own lists, so a new item, recipe or piece of furniture is on the page without anybody writing it down a second time.
+ * The catalog in the wiki at /wiki: everything there is in the game, read out of the game's own lists, so a new item, recipe or piece of furniture is on the page without anybody writing it down a second time.
  * Pure rules, no page (`page.ts` draws it). What is planned and not in the game yet stands in `planned.json`, and goes from there by itself once the game has something of that name.
  * No story in here, and nothing about things that are hidden: only what the game's own lists say about shops, kitchens, cars, animals and plants.
  */
@@ -16,6 +16,7 @@ import { PREPS, PREP_IDS, prep } from '../camp/prep';
 import { PARTS, PART_NAMES, RECIPES, RECIPE_IDS, goodText, type Part, type Recipe } from '../camp/recipes';
 import { WILD, WILD_IDS, type Wild } from '../camp/wild';
 import { CROPS, CROP_IDS } from '../farm/garden';
+import { BUILDING } from '../life/goals';
 import { MADE, PARTS as MODS, SLOT_NAMES, SLOTS, changes, goesOn, isMod } from '../gun/parts';
 import { GUNS, GUN_IDS, MELEE, MELEE_IDS, type GunId, type MeleeId } from '../gun/rules';
 import { GEAR_IN, ITEMS, ITEM_IDS, MODS_IN, SPOTS, item, pounds, seedOf, type ItemId, type Kind as Sort, type Spot } from '../loot/loot';
@@ -23,7 +24,7 @@ import { SOLD } from '../loot/shops';
 import plans from './planned.json';
 
 /** A text can have links in it: `[[id|words]]`. */
-export type Entry = { id: string; name: string; tab: Tab; group: string; about: string; /** Short numbers: what it is called, and how much. */ facts: [string, string][]; /** Every way to get it. */ get: string[]; /** What it goes into. */ use: string[]; planned?: true };
+export type Entry = { id: string; name: string; tab: Tab; group: string; about: string; /** Short numbers: what it is called, and how much. */ facts: [string, string][]; /** Every way to get it. */ get: string[]; /** What it goes into. */ use: string[]; planned?: true; /** In the game, and switched off for now. */ off?: true };
 export const TABS = { food: 'Food', things: 'Things', weapons: 'Weapons', building: 'Building', nature: 'Nature' } as const;
 export type Tab = keyof typeof TABS;
 export type Planned = { name: string; tab: Tab; group: string; about: string; needs?: string; does?: string; keeps?: string };
@@ -80,14 +81,16 @@ function natural(id: ItemId): string[] {
   const cut = ANIMALS.filter((a) => a !== 'rabbit').flatMap((a) => { const n = cutsOf(a, 'hunting', true).filter((s) => s.id === id).reduce((t, s) => t + s.n, 0); return n ? [`${link(`a-${a}`, big(NATURE[a].name))}: ${n}${id === 'antlers' ? ', only from a buck' : ''}`] : []; });
   return [...(cut.length ? [`Cut up an animal. ${cut.join('. ')}`] : []), ...CROP_IDS.filter((c) => (c as string) === id).map((c) => `Grow it: ${link(`p-${c}`, CROPS[c].name)}`), ...CROP_IDS.filter((c) => seedOf(c) === id).map((c) => `Comes with every harvest of ${link(`p-${c}`, CROPS[c].name)}`), ...WILD_IDS.filter((w) => WILD[w].id === id).map((w) => `Grows wild ${link(`w-${w}`, GROWS[w])}`)];
 }
+/** With the build menu switched off, only what is made by hand or at a table. */
+const byHand = (f: (typeof FURN_IDS)[number]) => !!furn(f).made || (STAND_IDS as readonly string[]).includes(f), madeNow = (f: (typeof FURN_IDS)[number]) => !furn(f).found && (BUILDING || byHand(f));
 const goes = (c: Cost | Partial<Record<ItemId, number>>, id: ItemId) => ((c as Partial<Record<ItemId, number>>)[id] ?? 0) > 0;
 /** What it goes into. */
 function usedFor(id: ItemId): string[] {
   const out = (xs: string[]) => [...new Set(xs)], item_ = (to: ItemId) => (shown(to) && to !== id ? [named(to)] : []);
   const cook = out(RECIPE_IDS.filter((r) => (Object.keys(RECIPES[r].needs) as Part[]).some((p) => (PARTS[p] as readonly ItemId[]).includes(id))).flatMap((r) => item_(RECIPES[r].makes))), ready = out(PREP_IDS.filter((p) => goes(prep(p).needs, id)).flatMap((p) => item_(PREPS[p].gives.id)));
   const made = out([...MAKE_IDS.filter((m) => goes(MAKES[m].needs, id) || ((MAKES[m] as Make).any?.of as readonly ItemId[] | undefined)?.includes(id)).flatMap((m) => item_(MAKES[m].gives.id)), ...(Object.entries(MADE) as [ItemId, Make][]).filter(([, r]) => goes(r.needs, id) || r.any?.of.includes(id)).flatMap(([to]) => item_(to))]);
-  const dry = DRY_IDS.filter((d) => d === id).flatMap((d) => item_(DRIES[d].to)), built = FURN_IDS.filter((f) => !furn(f).found && goes(furn(f).cost, id)), pieces = KINDS.some((k) => skinsOf(k).some((_, m) => goes(costOf(k, m), id)));
-  return [...(cook.length ? [`Cooking: ${and(cook)}`] : []), ...(ready.length ? [`Prep table: ${and(ready)}`] : []), ...(made.length ? [`Crafting: ${and(made)}`] : []), ...(dry.length ? [`Drying rack: ${and(dry)}`] : []), ...(pieces ? ['Building: walls, floors and roofs'] : []), ...(built.length ? [`Furniture: ${built.length > 12 ? `${built.length} pieces` : and(built.map((f) => link(`f-${f}`, small(furn(f).name))))}`] : [])];
+  const dry = DRY_IDS.filter((d) => d === id).flatMap((d) => item_(DRIES[d].to)), built = FURN_IDS.filter((f) => madeNow(f) && goes(furn(f).cost, id)), pieces = BUILDING && KINDS.some((k) => skinsOf(k).some((_, m) => goes(costOf(k, m), id)));
+  return [...(cook.length ? [`Cooking: ${and(cook)}`] : []), ...(ready.length ? [`Prep table: ${and(ready)}`] : []), ...(made.length ? [`Crafting: ${and(made)}`] : []), ...(dry.length ? [`Drying rack: ${and(dry)}`] : []), ...(pieces ? ['Building: walls, floors and roofs'] : []), ...(built.length ? [`For your place: ${built.length > 12 ? `${built.length} pieces` : and(built.map((f) => link(`f-${f}`, small(furn(f).name))))}`] : [])];
 }
 
 const COOKS = new Set<ItemId>(RECIPE_IDS.map((r) => RECIPES[r].makes)), TOOLS: readonly ItemId[] = ['knife', 'hammer', 'bat', 'wrench'];
@@ -118,16 +121,16 @@ function itemEntry(id: ItemId): Entry {
 
 function pieceEntry(k: Kind): Entry {
   const skins = skinsOf(k), one = (sort: string) => skins.findIndex((s) => s.sort === sort), get = (['wood', 'stone', 'metal'] as const).flatMap((s) => { const m = one(s); return m < 0 ? [] : [`In ${s}: ${costs(costOf(k, m))}`]; });
-  return { id: `b-${k}`, name: NAMES[k], tab: 'building', group: 'Pieces of a house', about: ABOUT[k], facts: [['Looks', `${skins.length}`]], get, use: [] };
+  return { id: `b-${k}`, name: NAMES[k], tab: 'building', group: 'Pieces of a house', about: ABOUT[k], facts: [['Looks', `${skins.length}`]], get, use: [], ...(BUILDING ? {} : { off: true }) };
 }
 const DOES = { bed: 'Sleep here and save', stove: 'Cook here', clock: 'Tells the time', seat: 'Sit here', prep: 'Get food ready here', craft: 'Make things here' } as const;
 function furnEntry(id: (typeof FURN_IDS)[number]): Entry {
   const q = furn(id), stand = STAND_IDS.find((s) => (s as string) === id), facts: [string, string][] = []; if (q.does) facts.push(['Use', DOES[q.does]]); if (q.holds) facts.push(['Holds', `${q.holds} kinds of things`]); if (q.cosy) facts.push(['Comfort', `Counts as ${COMFORTS[q.cosy]}`]); if (q.lamp) facts.push(['Light', q.lamp.wired ? 'Needs a generator' : 'Yes']);
   const s = stand ? STANDS[stand] as (typeof STANDS)[typeof stand] & { hand?: true; anywhere?: true } : null, where = q.found ? '' : s ? (s.hand ? 'By hand' : s.anywhere ? 'With a hammer, anywhere' : 'At a crafting table') : q.made ? 'With a hammer' : 'From the build menu';
-  return { id: `f-${id}`, name: q.name, tab: 'building', group: q.page, about: s?.about ?? q.about, facts, get: q.found ? ['You find it, and carry it home'] : [`${where}: ${costs(q.cost) || 'nothing'}`], use: [] };
+  return { id: `f-${id}`, name: q.name, tab: 'building', group: byHand(id) ? 'Make it yourself' : q.page, about: s?.about ?? q.about, facts, get: q.found ? ['You find it, and carry it home'] : [`${where}: ${costs(q.cost) || 'nothing'}`], use: [], ...(madeNow(id) || q.found ? {} : { off: true }) };
 }
 /** What walls, roofs and floors can look like, on one page each. */
-const looks = (id: string, name: string, about: string, all: readonly { name: string; tough?: number }[]): Entry => ({ id, name, tab: 'building', group: 'Looks', about, facts: [['How many', `${all.length}`]], get: [], use: [all.map((s) => s.name).join(', ')] });
+const looks = (id: string, name: string, about: string, all: readonly { name: string; tough?: number }[]): Entry => ({ id, name, tab: 'building', group: 'Looks', about, facts: [['How many', `${all.length}`]], get: [], use: [all.map((s) => s.name).join(', ')], ...(BUILDING ? {} : { off: true }) });
 
 function animalEntry(k: (typeof ANIMALS)[number]): Entry {
   const n = NATURE[k], t = TEMPER[k], all = k === 'rabbit' ? [`Carry it home whole: ${named('hare')}`] : [`Cut it up with a hunting knife: ${and(cutsOf(k, 'hunting').map((s) => some(s.id, s.n)))}`];
@@ -149,7 +152,7 @@ export function entries(planned: readonly Planned[] = plans as Planned[]): Entry
   return [...all, ...planned.filter((p) => !names.has(same(p.name))).map((p): Entry => ({ id: `n-${same(p.name)}`, name: p.name, tab: p.tab, group: p.group, about: p.about, facts: p.keeps ? [['Keeps', p.keeps]] : [], get: p.needs ? [p.needs] : [], use: p.does ? [p.does] : [], planned: true }))];
 }
 /** In the order they stand on the page. */
-export const groupsOf = (all: readonly Entry[], tab: Tab): string[] => { const own = [...new Set(all.filter((e) => e.tab === tab).map((e) => e.group))], first = tab === 'building' ? ['Pieces of a house', 'Looks', ...PAGES] : tab === 'food' ? ['Cooked', 'Keeps long', 'Mixes', 'To cook with', 'Meat and fish, raw', 'Fruit, vegetables and wild food', 'Out of a can or a bag', 'Drinks', 'Gone wrong'] : []; return [...first.filter((g) => own.includes(g)), ...own.filter((g) => !(first as readonly string[]).includes(g))]; };
+export const groupsOf = (all: readonly Entry[], tab: Tab): string[] => { const own = [...new Set(all.filter((e) => e.tab === tab).map((e) => e.group))], first = tab === 'building' ? (BUILDING ? ['Make it yourself', 'Pieces of a house', 'Looks', ...PAGES] : ['Make it yourself', ...PAGES, 'Pieces of a house', 'Looks']) : tab === 'food' ? ['Cooked', 'Keeps long', 'Mixes', 'To cook with', 'Meat and fish, raw', 'Fruit, vegetables and wild food', 'Out of a can or a bag', 'Drinks', 'Gone wrong'] : []; return [...first.filter((g) => own.includes(g)), ...own.filter((g) => !(first as readonly string[]).includes(g))]; };
 /** A text in pieces: words, and links. */
 export const pieces = (text: string): { text: string; to?: string }[] => text.split(/(\[\[[^\]]+\]\])/).filter(Boolean).map((t) => { const m = /^\[\[([^|]+)\|([^\]]+)\]\]$/.exec(t); return m ? { text: m[2], to: m[1] } : { text: t }; });
 /** What fits what somebody typed, the names first. */

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uninvited Dead: the road ahead</title>
+<meta name="description" content="What comes when in Uninvited Dead, a free zombie survival game in your browser.">
+<meta name="theme-color" content="#07090b">
+<link rel="icon" type="image/png" href="/assets/icon.png">
+</head>
+<body>
+<header>
+  <h1><img src="/assets/logo.webp" width="1200" height="607" alt="Uninvited Dead"><span>The road ahead</span></h1>
+  <div id="state"><p class="when"></p><p class="aim"><b></b><span></span></p><dl></dl></div>
+  <a id="wiki" href="/wiki">The wiki</a>
+  <a id="play" href="/">Play the game</a>
+</header>
+<div id="tabs" role="tablist" aria-label="The road ahead">
+  <button type="button" role="tab" id="tab-road" aria-controls="road">Years</button><button type="button" role="tab" id="tab-months" aria-controls="months">Months</button>
+</div>
+<main>
+  <section role="tabpanel" id="road" aria-labelledby="tab-road"></section>
+  <section role="tabpanel" id="months" aria-labelledby="tab-months" hidden></section>
+</main>
+<footer><span>Probably Fine Studios</span><span id="help"><kbd>Q</kbd><kbd>E</kbd> Tabs <kbd>Enter</kbd> Open</span></footer>
+<script type="module" src="/src/roadmap/page.ts"></script>
+</body>
+</html>
