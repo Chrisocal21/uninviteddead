@@ -82,6 +82,12 @@ export const PIECES = {
  * `near`: how close you crouch by a spot to see the next (m), and `first`: how close to where you hit it for the first one. `shows`: how long it stays once you stand up again (s).
  */
 export const HURT = { runs: [80, 150], steps: [4, 9], again: [30, 40], fright: 15, speed: 6.5, tired: 2.2, tires: 16, every: [3, 5], dies: 2, dries: 24, near: 1.9, first: 9, shows: 4, finish: 0.9 } as const;
+/**
+ * A snare. `needs`: what goes in. `hours`: after so long there is a rabbit in it or not: `good` is how likely close to where rabbits eat or to their way to cover (`near`, m), `poor` further off than `far`.
+ * `spoils`: a rabbit left in it goes bad after so many hours, and from `safe` hours on something may be there first (`robbed`, each hour). `wears`: so many rabbits and the rope is worn through.
+ * `camp`: your companion looks after those this close to your drying rack (m).
+ */
+export const SNARE = { needs: { branch: 2, rope: 1 }, hours: 12, good: 0.5, poor: 0.1, near: 8, far: 45, spoils: 24, safe: 8, robbed: 0.03, wears: 4, camp: 60 } as const;
 /** What your companion does by themselves near you. */
 export const HELPS = {
   /** An animal you shot is left to you for so long (s), and longer while you stand beside it. */ leaves: 6, beside: 20,

@@ -45,6 +45,7 @@ export function stays(m: Mine, now: number, on: { /** Food on the fire. */ food?
   if (m.is === 'thing' && (m.p.rain ?? 0) >= 1) return 'It is heavy with water. Pour it out first';
   if (m.is === 'thing' && m.p.dry?.length) return 'Take down what hangs on it first';
   if (m.is === 'thing' && m.p.soil?.crop) return 'Something grows in it. Pull it up first';
+  if (m.is === 'thing' && m.p.trap?.is === 'rabbit') return 'Take the rabbit out first';
   if (on.food) return 'Take the food off it first';
   if (burns(m, now)) return 'The fire has to be out first';
   return on.things ? 'Take your things off it first' : on.busy ? 'Somebody is at work there' : null;

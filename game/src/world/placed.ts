@@ -1,4 +1,5 @@
 /** What stands about, for two players: what you built, furniture, storage boxes, bedrolls, fires, planters and the generator, what lies about (animals you laid down, dropped bags and bait), what is over a fire, the fires of the town's camps, and what is marked out but not built. Each has a name, by where it is, and a row that says how it is. Pure rules. */
+import { TRAP } from '../camp/snare';
 import { KINDS } from '../animals/kinds';
 import { baitsOf, type Bait } from '../camp/bait';
 import { boxesOf, written, type Box } from '../camp/boxes';
@@ -40,7 +41,7 @@ export function* piecesOf({ pieces, worn }: Pick<Standing, 'pieces' | 'worn'>): 
   for (const [k, v] of Object.entries(worn)) yield [`town:${k}`, v];
 }
 export function* restOf(s: Omit<Standing, 'pieces' | 'worn'>): IterableIterator<[string, Row]> {
-  for (const p of s.things) yield [nameOf.thing(p), [mm(p.x), mm(p.y), mm(p.z), mm(p.yaw), p.label ?? '', c2(p.until ?? 0), p.off ? 1 : 0, things(p.pack?.stacks ?? []), p.shut ? 1 : 0, ...(p.rain || p.tight ? [Math.floor(p.rain ?? 0), p.tight ? 1 : 0] : p.dry ? [hungRow(p.dry)] : p.soil ? [bedRow(p.soil)] : [])]];
+  for (const p of s.things) yield [nameOf.thing(p), [mm(p.x), mm(p.y), mm(p.z), mm(p.yaw), p.label ?? '', c2(p.until ?? 0), p.off ? 1 : 0, things(p.pack?.stacks ?? []), p.shut ? 1 : 0, ...(p.rain || p.tight ? [Math.floor(p.rain ?? 0), p.tight ? 1 : 0] : p.dry ? [hungRow(p.dry)] : p.soil ? [bedRow(p.soil)] : p.trap ? [TRAP.indexOf(p.trap.is), Math.floor(p.trap.h), p.trap.n] : [])]];
   for (const p of s.things) if (p.more) for (const t of TABS_) { const k = p.more[t]; if (k) yield [nameOf.tab(p, t), [t === 'upkeep' ? c2(p.more.due * 100) : 0, things(k.stacks)]]; }
   for (const b of s.boxes) yield [nameOf.box(b), [mm(b.x), mm(b.y), mm(b.z), mm(b.yaw), b.label, things(b.pack.stacks), b.shut ? 1 : 0]];
   for (const r of s.rolls) yield [nameOf.roll(r), [mm(r.x), mm(r.y), mm(r.z), mm(r.yaw), (r.cans ? 1 : 0) + (r.bag ? 2 : 0)]];
@@ -67,7 +68,7 @@ export function found(key: string, row: Row): Found | null {
   switch (kind) {
     case 'kit': { const p = unpack([row])[0]; return p && keyOf(p) === key ? { is: 'piece', p } : null; }
     case 'town': return row.length === 3 && numbers(3) ? { is: 'town', v: row as number[] } : null;
-    case 'thing': return Object.hasOwn(FURNISH, id) && here() ? { is: 'thing', t: thingOf(id as FurnId, { x, y, z, yaw }, furn(id as FurnId).holds && typeof row[4] === 'string' ? written(row[4]) : '', stacks(row[7]), typeof row[5] === 'number' ? Math.max(0, Math.min(1e6, row[5])) : 0, row[6] === 1, row[8] === 1, {}, { rain: typeof row[9] === 'number' ? row[9] : 0, tight: row[10] === 1, dry: row[9], soil: id === 'planter_box' && Array.isArray(row[9]) ? { crop: CROP_IDS[row[9][0] as number], wet: row[9][1], grown: row[9][2], fed: row[9][3] === 1 } : undefined }) } : null;
+    case 'thing': return Object.hasOwn(FURNISH, id) && here() ? { is: 'thing', t: thingOf(id as FurnId, { x, y, z, yaw }, furn(id as FurnId).holds && typeof row[4] === 'string' ? written(row[4]) : '', stacks(row[7]), typeof row[5] === 'number' ? Math.max(0, Math.min(1e6, row[5])) : 0, row[6] === 1, row[8] === 1, {}, { rain: typeof row[9] === 'number' ? row[9] : 0, tight: row[10] === 1, dry: row[9], soil: id === 'planter_box' && Array.isArray(row[9]) ? { crop: CROP_IDS[row[9][0] as number], wet: row[9][1], grown: row[9][2], fed: row[9][3] === 1 } : undefined, trap: [row[9], row[10], row[11]] }) } : null;
     case 'tab': return numbers(1) && Array.isArray(row[1]) ? { is: 'tab', due: x < 0 ? -1 : Math.min(1, x / 100), stacks: stacks(row[1]) } : null;
     case 'box': return here() ? { is: 'box', b: boxesOf([{ x, y, z, yaw, label: typeof row[4] === 'string' ? written(row[4]) : '', stacks: stacks(row[5]), ...(row[6] === 1 ? { shut: true as const } : {}) }])[0] } : null;
     case 'roll': return here() ? { is: 'roll', r: { x, y, z, yaw, ...(row[4] === 1 || row[4] === 3 ? { cans: true } : {}), ...(row[4] === 2 || row[4] === 3 ? { bag: true as const } : {}) } } : null;

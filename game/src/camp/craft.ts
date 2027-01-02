@@ -1,7 +1,7 @@
 /** Things you make: in your hands anywhere, and the better ones at a crafting table. Pure rules. What stands on the ground (fires, bedrolls, boxes) has its own rules. What only a special bench makes is not in here (docs/CRAFTING.md). */
 import { ITEMS, told, type ItemId, type Pack, type Stack } from '../loot/loot';
 import { has, pay, soFar, type Need } from './camping';
-import { BY_HAND, PIECES, PLANTER, RAGS, TENT } from './numbers';
+import { BY_HAND, PIECES, PLANTER, RAGS, SNARE, TENT } from './numbers';
 
 export type Recipe = { label: string; needs: Need; /** Any one of these will do as well. */ any?: { of: readonly ItemId[]; name: string }; /** This one does for all of that one, and it is used first. */ instead?: Partial<Record<ItemId, ItemId>>; /** You need to have it, and you keep it. */ tool?: ItemId; gives: Stack; /** Makes as many as you have the makings for. */ all?: true; /** Only at a crafting table. */ table?: true };
 export const RECIPES = {
@@ -68,6 +68,7 @@ export const STANDS = {
   storage_rack: { label: 'Storage rack', needs: { log: 4, rope: 4 }, group: 'For your place', about: 'Three boxes or six baskets stand on it. Pick a box up and look at the rack to put it there.', hand: true },
   wood_box: { label: 'Wood box', needs: { plank: 8, nails: 8 }, group: 'For your place', about: 'Holds 18 kinds of things under a lid, with a label you write yourself.' },
   home_bench: { label: 'Workbench', needs: { plank: 12, nails: 20 }, group: 'For your place', about: 'Put it in a house and that is your home: a ring of 40 metres, and it keeps the place up as long as there is material in it. Tools hang on its board.', anywhere: true },
+  snare: { label: 'Snare', needs: SNARE.needs, group: 'For camp', about: 'For rabbits. Put it on the ground outdoors, close to where they eat or on their way to the bushes. Come back after half a day.', hand: true },
   barrel: { label: 'Fire barrel', needs: { scrap: 3 }, group: 'For your place', about: 'An old drum with a fire in it. Cook on it, and see at night. It burns branches.' },
 } as const satisfies Record<string, Stand>;
 export type StandId = keyof typeof STANDS;
