@@ -1,5 +1,5 @@
 /** What the dead have on them: cloth, one useful thing that fits who they were, and now and then more. Pure rules, no page. */
-import { RAGS, SODA } from '../camp/numbers';
+import { RAGS, SODA, YARROW } from '../camp/numbers';
 import { CROP_IDS, type CropId } from '../farm/garden';
 import { pileOf, type Goods } from './shops';
 import { GUN_IDS, MELEE_IDS, YOURS, type GunId, type MeleeId } from '../gun/rules';
@@ -54,6 +54,7 @@ export const ITEMS = {
   dried: { name: 'Dried meat', kind: 'meat', feeds: 30, lb: 0.5, keeps: 168 }, driedFish: { name: 'Dried fish', kind: 'meat', feeds: 24, lb: 0.5, keeps: 168 }, hide: { name: 'Raw hide', kind: 'makings', lb: 4, keeps: 72 }, rawhide: { name: 'Rawhide', kind: 'makings', lb: 1.5 }, herbs: { name: 'Dried herbs', kind: 'medic', lb: 0.1, heals: 12 },
   drywood: { name: 'Dry firewood', kind: 'makings', lb: 1 }, wetRags: { name: 'Boiled rags', kind: 'makings', lb: 0.5 }, sap: { name: 'Tree sap', kind: 'makings', lb: 0.2 }, pitch: { name: 'Pitch', kind: 'makings', lb: 0.3 }, bones: { name: 'Bones', kind: 'makings', lb: 0.8 },
   yarrow: { name: 'Yarrow', kind: 'crop', lb: 0.1, keeps: 96 }, nettleSeed: { name: 'Nettle seeds', kind: 'seeds' }, yarrowSeed: { name: 'Yarrow seeds', kind: 'seeds' },
+  broth: { name: 'Meat broth', kind: 'meat', feeds: 48, wets: 40, lb: 2, keeps: 72 }, vegBroth: { name: 'Vegetable broth', kind: 'meat', feeds: 34, wets: 40, lb: 2, keeps: 72 }, salad: { name: 'Garden salad', kind: 'meat', feeds: 32, wets: 18, lb: 1, keeps: 48 }, yarrowWrap: { name: 'Yarrow bandage', kind: 'medic', lb: 0.2, heals: YARROW.heals },
   /** What you put down and picked up again whole. Always the last ones. */ ...WHOLE,
 } as const satisfies Record<string, Item>;
 export type ItemId = keyof typeof ITEMS;
@@ -124,7 +125,7 @@ export const GUNS_IN: Partial<Record<Spot, number>> = { bed: 0.03, trunk: 0.02 }
 /** The chance of a second thing, for one that has a first. */
 const SECOND = 0.12, /** and in a shop. */ MORE = 0.3;
 /** How likely one is against the others of its kind, if not the same. */
-const RARE: Partial<Record<ItemId, number>> = { riflerounds: 0.3, kit: 0.2, scrap: 0.6, cloth: 0.5, parts: 0.4, /** Only on the wall of the fire station. */ fireaxe: 0, /** Only ever made. */ stoneaxe: 0, pickaxe: 0, /** Only from the plants themselves. */ nettleSeed: 0, yarrowSeed: 0 };
+const RARE: Partial<Record<ItemId, number>> = { riflerounds: 0.3, kit: 0.2, scrap: 0.6, cloth: 0.5, parts: 0.4, /** Only on the wall of the fire station. */ fireaxe: 0, /** Only ever made. */ stoneaxe: 0, pickaxe: 0, yarrowWrap: 0, /** Only from the plants themselves. */ nettleSeed: 0, yarrowSeed: 0 };
 
 const draw = <T>(from: [T, number][], rnd: () => number): T => { let r = rnd() * from.reduce((s, [, w]) => s + w, 0); for (const [v, w] of from) if ((r -= w) < 0) return v; return from[from.length - 1][0]; };
 /** Decides what each one carries, and remembers the last few finds so the same thing does not keep turning up. */

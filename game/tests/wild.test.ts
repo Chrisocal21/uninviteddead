@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { baitsOf } from '../src/camp/bait';
 import { booksIn } from '../src/camp/counters';
-import { BOOKS, BOOK_IDS, RECIPES, RECIPE_IDS, gather, knownAtFirst, learned, type RecipeId } from '../src/camp/recipes';
+import { RECIPES as MAKES, RECIPE_IDS as CRAFTS, craft } from '../src/camp/craft';
+import { DRIES } from '../src/camp/dryRack';
+import { PREPS, PREP_IDS } from '../src/camp/prep';
+import { BOOKS, BOOK_IDS, PARTS, RECIPES, RECIPE_IDS, gather, knownAtFirst, learned, type Part, type RecipeId } from '../src/camp/recipes';
 import { EDGE, HOSTS, SEEDS, WILD, WILD_IDS, cattails, growsBy, on, patches, picksOf, reach, upFrom, wildKey, type Growing, type Host, type Lie } from '../src/camp/wild';
+import { CROPS } from '../src/farm/garden';
 import { FIT, SHAPES, fitter, restsFit, runsFit, shapeOf } from '../src/life/fit';
 import { HEAVES, Needs } from '../src/life/needs';
-import { ITEMS, ITEM_IDS, Pack, item, type Stack } from '../src/loot/loot';
+import { ITEMS, ITEM_IDS, Pack, item, type ItemId, type Stack } from '../src/loot/loot';
 import { COLD, age, keepsText, named, soon } from '../src/loot/spoil';
 import { CONCRETE, OPEN, PLOTS } from '../src/world/concrete';
 import { insideOf } from '../src/world/inside';
@@ -70,4 +74,17 @@ describe('being sick, and being fit', () => {
     expect(live(1, { ran: 15 })).toBeLessThan(62); expect(shapeOf(live(6, { ran: 15 }))).toBeGreaterThan(shapeOf(FIT)); expect(live(30, { ran: 25 })).toBeLessThanOrEqual(100); expect(live(3, { food: 0 })).toBeLessThan(12); expect(live(1, { sick: true })).toBeLessThan(35); expect(live(2, { food: 30 })).toBeCloseTo(FIT, 0); expect(SHAPES[shapeOf(FIT)]).toBe('Holding up');
   });
   it('old and odd saves have no bait', () => { expect(baitsOf(undefined)).toEqual([]); expect(baitsOf([{ x: 1, y: 2, z: 3, left: 9 }, null, { x: 'a' }, { x: 1, y: 2, z: 3, left: 0 }])).toEqual([{ x: 1, y: 2, z: 3, left: 3 }]); });
+});
+
+describe('everything that grows', () => {
+  /** What it goes into: a dish, something off the prep table, something you make, the drying rack, or your mouth. */
+  const uses = (id: ItemId) => [...RECIPE_IDS.filter((r) => Object.keys(RECIPES[r].needs).some((part) => (PARTS[part as Part] as readonly ItemId[]).includes(id))), ...PREP_IDS.filter((r) => JSON.stringify(PREPS[r]).includes(`"${id}"`)), ...CRAFTS.filter((r) => id in MAKES[r].needs), ...(Object.hasOwn(DRIES, id) ? ['dry'] : []), ...(item(id).feeds ? ['eat'] : [])];
+  it('is good for at least two things, but for the baneberry, which is only for bait', () => { for (const id of new Set<ItemId>([...(Object.keys(CROPS) as ItemId[]), ...WILD_IDS.map((w) => WILD[w].id)])) expect(uses(id).length, id).toBeGreaterThanOrEqual(id === 'baneberry' ? 1 : 2); });
+  it('makes a salad without a fire, and a yarrow bandage between the rough one and the clean one', () => {
+    const p = new Pack(); for (const id of ['lettuce', 'tomato', 'onion', 'rag', 'yarrow'] as const) p.add({ id, n: 1 });
+    expect([craft(p, 'salad').made, craft(p, 'yarrowWrap').made]).toEqual([1, 1]); expect(p.stacks.map((s) => s.id).sort()).toEqual(['salad', 'yarrowWrap']);
+    expect(item('salad').feeds!).toBeGreaterThan(['lettuce', 'tomato', 'onion'].reduce((n, id) => n + item(id as ItemId).feeds!, 0));
+    expect(item('yarrowWrap').heals!).toBeGreaterThan(item('rough').heals!); expect(item('yarrowWrap').heals!).toBeLessThan(item('bandage').heals!);
+    expect(DRIES.yarrow).toEqual(DRIES.nettle);
+  });
 });

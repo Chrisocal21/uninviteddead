@@ -5,7 +5,7 @@ import { DRYING } from './numbers';
 
 /** What dries, what it is afterwards, and how many hours that takes. */
 export const DRIES = {
-  raw: { to: 'dried', hours: 8 }, cooked: { to: 'dried', hours: 5 }, fish: { to: 'driedFish', hours: 8 }, hide: { to: 'rawhide', hours: 24 }, nettle: { to: 'herbs', hours: 10 }, wetRags: { to: 'bandage', hours: 3 }, branch: { to: 'drywood', hours: 6 },
+  raw: { to: 'dried', hours: 8 }, cooked: { to: 'dried', hours: 5 }, fish: { to: 'driedFish', hours: 8 }, hide: { to: 'rawhide', hours: 24 }, nettle: { to: 'herbs', hours: 10 }, yarrow: { to: 'herbs', hours: 10 }, wetRags: { to: 'bandage', hours: 3 }, branch: { to: 'drywood', hours: 6 },
 } as const satisfies Partial<Record<ItemId, { to: ItemId; hours: number }>>;
 export type Dries = keyof typeof DRIES;
 export const DRY_IDS = Object.keys(DRIES) as Dries[];

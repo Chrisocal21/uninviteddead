@@ -42,9 +42,11 @@ export const YARD = 6, WIDEST = 30;
 /** A big fire at night: with so many pieces of wood on it, it draws whoever wanders within so many metres, one look every so many seconds, and each of them only now and then. */
 export const DRAWS = { wood: 3, far: 55, every: 20, each: 0.25 } as const;
 /** What you make with nothing but your hands: what goes in. */
-export const BY_HAND = { rope: { fiber: 3 }, roll: { fiber: 6, rope: 4 }, rough: { rag: 2 }, stone: { branch: 1, stones: 1, rope: 2 } } as const;
+export const BY_HAND = { rope: { fiber: 3 }, roll: { fiber: 6, rope: 4 }, rough: { rag: 2 }, yarrowWrap: { rag: 1, yarrow: 1 }, salad: { lettuce: 1, tomato: 1, onion: 1 }, stone: { branch: 1, stones: 1, rope: 2 } } as const;
 /** Rags out of one piece of clothing, and how much health a bandage tied out of them gives back. A proper one gives 35. */
 export const RAGS = { each: 2, heals: 18 } as const;
+/** What a rag with yarrow on it heals: more than a rough bandage, less than a clean one (35). */
+export const YARROW = { heals: 26 } as const;
 /** What a tool does to a tree: how many blows it takes, against a hatchet, and how much of the wood you get out of it. */
 export const ON_WOOD = { hatchet: { blows: 1, share: 1 }, fireaxe: { blows: 0.65, share: 1 }, stoneaxe: { blows: 1.6, share: 0.6 } } as const;
 /** What a pickaxe does to a rock: stones for each blow. And how many there are in one that is so thick (m, from its middle): from the smallest to the biggest. */

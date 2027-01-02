@@ -11,8 +11,8 @@ const pack = (...s: [ItemId, number][]) => { const p = new Pack(); for (const [i
 /** What it is worth to eat what goes in as it is. */
 const plain = (r: Recipe) => Object.entries(r.needs).reduce((n, [part, k]) => n + k! * Math.min(...PARTS[part as Part].map((i) => (i === 'water' || i === 'river' ? 0 : item(i).feeds ?? 0))), 0);
 describe('the recipe book', () => {
-  it('has twenty-four and boiled water, eleven of them known from the start, each with a meal of its own that can be eaten', () => {
-    const MEALS_ = RECIPE_IDS.filter((r) => r !== 'boiled'); expect(MEALS_).toHaveLength(24); expect(knownAtFirst()).toHaveLength(12); const all = MEALS_.map((r) => RECIPES[r].makes); expect(new Set(all).size).toBe(24);
+  it('has twenty-six and boiled water, thirteen of them known from the start, each with a meal of its own that can be eaten', () => {
+    const MEALS_ = RECIPE_IDS.filter((r) => r !== 'boiled'); expect(MEALS_).toHaveLength(26); expect(knownAtFirst()).toHaveLength(14); const all = MEALS_.map((r) => RECIPES[r].makes); expect(new Set(all).size).toBe(26);
     for (const id of [...all, 'scorched', 'burnt'] as ItemId[]) { expect(item(id).feeds, id).toBeGreaterThan(0); expect(MEALS[id as keyof typeof MEALS], id).toBeTruthy(); }
   });
   it('says for every part what it is called and where to find it, and uses only things the game has', () => { for (const [part, of] of Object.entries(PARTS)) { expect(PART_NAMES[part as Part].from.length).toBeGreaterThan(8); for (const id of of) expect(item(id).name).toBeTruthy(); } });
@@ -20,6 +20,12 @@ describe('the recipe book', () => {
   it('says what a good meal does in plain words', () => { for (const r of RECIPE_IDS) { const { buff, also } = RECIPES[r] as Recipe, all = [buff, also].filter((b) => !!b); expect(goodText(RECIPES[r])).toBe(all.map((b) => `${GOODS[b.what].name} for ${b.hours} hours: ${GOODS[b.what].does}`).join('. ')); expect(goodsOf(RECIPES[r].makes)).toEqual(all); } expect(goodsOf('beans')).toEqual([]); expect(worth('stew')).toMatch(/food and \d+ water/); });
 });
 describe('cooking', () => {
+  it('boils broth out of cooked meat or any vegetable, in river water too, and the stew stays the better meal', () => {
+    expect(gather('broth', pack(['raw', 3], ['water', 1])).short).toEqual({ roast: 1 }); expect(gather('broth', pack(['cooked', 1], ['river', 1])).short).toEqual({});
+    for (const id of ['nettle', 'lettuce', 'corn', 'tomato'] as const) expect(portions('vegBroth', pack([id, 2], ['river', 1])), id).toBe(1);
+    const all = (id: ItemId) => item(id).feeds! + item(id).wets!; for (const id of ['broth', 'vegBroth'] as const) { expect(item(id).wets!).toBeGreaterThanOrEqual(40); expect(all(id)).toBeLessThan(all('stew')); expect(item(id).feeds!).toBeLessThan(item('stew').feeds!); }
+    const d = putOn(AT, 'broth', 1, pack(['cooked', 1], ['river', 1]))!; d.secs = RECIPES.broth.secs * 1.1; expect(takeOff(d)).toEqual([{ id: 'broth', n: 1 }, { id: 'bottle', n: 1 }]);
+  });
   it('takes the right things, and never counts one twice', () => {
     expect(portions('hash', pack(['raw', 1], ['potato', 1], ['onion', 1]))).toBe(1);
     expect(gather('stew', pack(['raw', 1], ['carrot', 1], ['water', 1])).short).toEqual({ green: 1 });
@@ -48,7 +54,7 @@ describe('recipe cards', () => {
   it('turn up in kitchens, sooner the longer you found none, and never twice', () => {
     const known = new Set<RecipeId>(knownAtFirst()); const rnd = mulberry32(12); let kitchens = 0, dry = 0;
     while (known.size < RECIPE_IDS.length && kitchens < 200) { kitchens++; const card = cardIn(known, dry, rnd); if (card) { expect(known.has(card)).toBe(false); known.add(card); dry = 0; } else dry++; }
-    expect(known.size).toBe(25); expect(kitchens).toBeLessThan(50); expect(cardIn(known, 99, () => 0)).toBeNull(); expect(cardIn(new Set(knownAtFirst()), 9, () => 0.99)).toBeTruthy();
+    expect(known.size).toBe(27); expect(kitchens).toBeLessThan(50); expect(cardIn(known, 99, () => 0)).toBeNull(); expect(cardIn(new Set(knownAtFirst()), 9, () => 0.99)).toBeTruthy();
   });
 });
 describe('in a save', () => {

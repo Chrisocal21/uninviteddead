@@ -4,7 +4,7 @@ import { OURS } from '../world/names';
 
 /** Any one of these will do for one part of a dish. The least worth having comes first. */
 export const PARTS = {
-  grounds: ['grounds'], river: ['river'], meat: ['raw'], fish: ['fish'], flesh: ['fish', 'cubes', 'raw', 'dried', 'driedFish', 'grilled', 'cooked'], root: ['carrot', 'potato', 'onion'], green: ['nettle', 'cattail', 'oyster', 'onion', 'lettuce', 'carrot', 'tomato', 'potato', 'corn'], fruit: ['berries', 'huckle', 'strawberry'], huckle: ['huckle'], nettle: ['nettle'], oyster: ['oyster'], cattail: ['cattail'], board: ['plank'], patty: ['pink', 'patty'], skewer: ['redSkewers', 'skewer'], dough: ['dough'], cubes: ['cubes'], mince: ['ground', 'cubes', 'raw'], chopped: ['chopped'], rub: ['rub'], beans: ['beans'], corn: ['corn'], potato: ['potato'], onion: ['onion'], tomato: ['tomato'], crackers: ['crackers'], water: ['river', 'water'],
+  grounds: ['grounds'], river: ['river'], meat: ['raw'], fish: ['fish'], flesh: ['fish', 'cubes', 'raw', 'dried', 'driedFish', 'grilled', 'cooked'], root: ['carrot', 'potato', 'onion'], green: ['nettle', 'cattail', 'oyster', 'onion', 'lettuce', 'carrot', 'tomato', 'potato', 'corn'], fruit: ['berries', 'huckle', 'strawberry'], huckle: ['huckle'], nettle: ['nettle'], oyster: ['oyster'], cattail: ['cattail'], board: ['plank'], patty: ['pink', 'patty'], skewer: ['redSkewers', 'skewer'], dough: ['dough'], cubes: ['cubes'], mince: ['ground', 'cubes', 'raw'], chopped: ['chopped'], rub: ['rub'], beans: ['beans'], corn: ['corn'], potato: ['potato'], onion: ['onion'], tomato: ['tomato'], crackers: ['crackers'], water: ['river', 'water'], roast: ['cooked'],
 } as const satisfies Record<string, readonly ItemId[]>;
 export type Part = keyof typeof PARTS;
 /** What the page calls each part, and where you get it. */
@@ -14,7 +14,7 @@ export const PART_NAMES: Record<Part, { name: string; from: string }> = {
   huckle: { name: 'Red huckleberries', from: 'They grow out of old stumps and logs' }, nettle: { name: 'Stinging nettles', from: 'Under alders, where it is damp, or grow them' }, oyster: { name: 'Oyster mushrooms', from: 'On dead trees that still stand' }, cattail: { name: 'Cattail roots', from: 'In still, shallow water' }, board: { name: 'A plank', from: 'Take wooden things apart, or cut up logs' }, patty: { name: 'Raw patties', from: 'Make them at a prep table: meat, nettles and onions' }, skewer: { name: 'Raw skewers', from: 'Make them at a prep table: cut meat, onion and a branch' }, dough: { name: 'Flatbread dough', from: 'Make it at a prep table: cattail roots and water' },
   cubes: { name: 'Cut meat', from: 'Cut raw meat up at a prep table' }, mince: { name: 'Meat, ground, cut or whole', from: 'Hunt deer, boar or rabbits' }, chopped: { name: 'Chopped onion', from: 'Cut an onion up at a prep table' }, rub: { name: 'Nettle and onion rub', from: 'Crush nettles and onions at a prep table' },
   beans: { name: 'Can of beans', from: 'Search kitchens and shops' }, corn: { name: 'Corn', from: 'Grow it, or look in old gardens' }, potato: { name: 'Potatoes', from: 'Grow them, or look in old gardens' }, onion: { name: 'Onion', from: 'Grow them, or look in old gardens' },
-  tomato: { name: 'Tomato', from: 'Grow them, or look in old gardens' }, crackers: { name: 'Crackers', from: 'Search kitchens and shops' }, water: { name: 'Water, any kind', from: 'Fill a bottle at the river' },
+  tomato: { name: 'Tomato', from: 'Grow them, or look in old gardens' }, crackers: { name: 'Crackers', from: 'Search kitchens and shops' }, water: { name: 'Water, any kind', from: 'Fill a bottle at the river' }, roast: { name: 'Cooked meat', from: 'Cook raw meat over a fire' },
 };
 /** In a pan over the flames, in a pot that hangs over them, or straight on the grate. */
 export type Where = 'fire' | 'pot' | 'grate';
@@ -52,6 +52,8 @@ export const RECIPES = {
   mushroomSoup: { name: 'Mushroom soup', about: 'Thick, brown and quiet. Good after a long day.', needs: { oyster: 2, chopped: 1, potato: 1, water: 1 }, where: 'pot', secs: 22, makes: 'mushroomSoup', buff: { what: 'rested', hours: 8 }, also: { what: 'full', hours: 3 }, known: false },
   tomatoSoup: { name: 'Tomato soup', about: 'Red, hot and a little sweet from the onion.', needs: { tomato: 3, chopped: 1, water: 1 }, where: 'pot', secs: 18, makes: 'tomatoSoup', buff: { what: 'warm', hours: 6 }, also: { what: 'full', hours: 4 }, known: false },
   boiled: { name: 'Boiled water', about: 'River water makes you sick. Once it has boiled it is safe, and you fill your bottles out of the pot.', needs: { river: 1 }, where: 'pot', secs: 15, makes: 'water', buff: null, known: true },
+  broth: { name: 'Meat broth', about: 'Cooked meat you have too much of, boiled until the water tastes of it. Safe to drink, and it fills you too.', needs: { roast: 1, water: 1 }, where: 'pot', secs: 16, makes: 'broth', buff: { what: 'warm', hours: 4 }, known: true },
+  vegBroth: { name: 'Vegetable broth', about: 'Whatever is green, or came out of the ground, boiled until the water tastes of it. Safe to drink.', needs: { green: 2, water: 1 }, where: 'pot', secs: 14, makes: 'vegBroth', buff: { what: 'warm', hours: 3 }, known: true },
 } as const satisfies Record<string, Recipe>;
 export type RecipeId = keyof typeof RECIPES;
 export const RECIPE_IDS = Object.keys(RECIPES) as RecipeId[];

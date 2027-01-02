@@ -9,6 +9,8 @@ export const RECIPES = {
   rope: { label: 'Rope', needs: BY_HAND.rope, gives: { id: 'rope', n: 1 } },
   rags: { label: 'Rags', needs: {}, any: { of: ['shirt', 'jeans', 'jacket'], name: 'a shirt, jeans or jacket' }, gives: { id: 'rag', n: RAGS.each } },
   rough: { label: 'Rough bandage', needs: BY_HAND.rough, gives: { id: 'rough', n: 1 } },
+  yarrowWrap: { label: 'Yarrow bandage', needs: BY_HAND.yarrowWrap, gives: { id: 'yarrowWrap', n: 1 } },
+  salad: { label: 'Garden salad', needs: BY_HAND.salad, gives: { id: 'salad', n: 1 } },
   pitch: { label: 'Pitch', needs: { sap: 2, drywood: 1 }, gives: { id: 'pitch', n: 1 } },
   strips: { label: 'Rope from rawhide', needs: { rawhide: 1 }, gives: { id: 'rope', n: 3 } },
   stoneaxe: { label: 'Stone axe', needs: BY_HAND.stone, gives: { id: 'stoneaxe', n: 1 } },
@@ -31,6 +33,7 @@ export const RECIPE_IDS = Object.keys(RECIPES) as RecipeId[];
 export const SAID: Record<RecipeId, { group: string; about: string }> = {
   planks: { group: 'For building', about: 'Split your logs into boards. It cuts every log you carry.' }, rope: { group: 'For camp', about: 'Plant fiber, twisted. Most of what you build at camp is tied with it.' },
   rags: { group: 'For you', about: 'Old clothes, torn into strips.' }, rough: { group: 'For you', about: 'Two rags, tied tight. Not clean, but it stops a wound from getting worse.' },
+  yarrowWrap: { group: 'For you', about: 'A rag with crushed yarrow on it. Better than a rough bandage, not as good as a clean one.' }, salad: { group: 'For food', about: 'Lettuce, a tomato and an onion, cut up. No fire needed.' },
   pitch: { group: 'For camp', about: 'Seals a rain barrel, so that it holds more. Sap comes along now and then when you cut branches with a hatchet.' },
   strips: { group: 'For camp', about: 'One dried hide, cut into long strips, makes three ropes.' },
   stoneaxe: { group: 'Tools', about: 'Cuts a tree down, slowly, and you lose some of the wood. It breaks after a handful of trees.' },
