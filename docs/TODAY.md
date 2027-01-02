@@ -30,6 +30,15 @@ Suggested by Claude. **Chris:** nothing here starts before your yes.
 9. Learn a blueprint by looking at something somebody built (small)
 10. The trader (large). **Chris:** the neighbor's house for the opening is still yours to pick
 
+### Waits for Chris's word, don't start
+
+From [JAN_1_LATE.md](JAN_1_LATE.md), where every step is written out.
+
+- [ ] **The start corner** (large): finish the west half, redo the 24 houses in the east, go down every street. Chris: the next couple of days
+- [ ] **The farmers market** (medium): that is what it is, not a swap meet. New name everywhere, letter T in "Go to" too, and other things on the stalls. Part of the start corner
+- [ ] **Two doors that open** (large, an idea): the store, and the house at the end of the short dirt road
+- [ ] **Small jobs for hunting and fishing** (small each, ideas): clean the fish and bait first, then fat, a sharp knife, scraping the hide, plucking a bird, following a wounded animal, hooks and needles out of bones
+
 # What was written for Dec 31, 2026
 
 *Part 4 of the plan. The map of all parts is in [MASTER.md](../MASTER.md). Written by the chat at 7:30 AM from what Chris said on the phone this morning.*

@@ -59,6 +59,10 @@ Things only Chris can judge. Nobody waits for them: work goes on. Newest on top.
 - [x] **The tent:** too cheap. 10 sticks and 4 rope (Jan 1, evening)
 - [x] **The companion:** once you have shown what you are doing, for example by placing something (Jan 1, evening)
 - [ ] **Old kitchen stoves:** what do they burn after 18 years? **Idea:** a propane tank off a grill, about a week of cooking, and nothing without one. The wood stove you build burns branches already
+- [ ] **The start corner:** say when it starts. It waits for your word
+- [ ] **Two doors that open there** (the store, and the house at the end of the short dirt road): yes or no?
+- [ ] **On the stalls of the farmers market:** crates, a scale, jars, egg cartons, flower buckets and painted price boards, and seeds, jars and baskets to take?
+- [ ] **Small jobs for hunting and fishing:** start with cleaning the fish and bait? The other six are in [JAN_1_LATE.md](JAN_1_LATE.md)
 - [ ] **The boar:** does it stay, now that deer, rabbits, grouse, elk and a black bear live here?
 - [ ] **The bite:** does every hit turn you, or only some? And how long do you have?
 - [ ] **The guns that lie in Concrete today** (pump shotgun, sawed-off, hunting rifle): do they stay?
