@@ -117,7 +117,7 @@ import { MODS, actionOf, nameOf, type Action } from './player/keys';
 import { NEAREST, looseAt, stepsOut, type Moved } from './player/loose';
 import { aimed as overSights } from './player/wide';
 import { about, tabs } from './menu/rules';
-import { HOSTS, WILD, cattails, reach as wildBy, growsBy, wildKey, type Growing } from './camp/wild';
+import { EDGE, HOSTS, SHADE, WILD, cattails, patches, picksOf, type Lie, reach as wildBy, growsBy, wildKey, type Growing } from './camp/wild';
 import { SEEN as WILD_SEEN, book, createLying, createWild, type Lying as Lies } from './camp/wildView';
 import { booksIn } from './camp/counters';
 import { EATS, LUMPS, SERVES } from './camp/bait';
@@ -208,7 +208,7 @@ import { createMarks, marksPicture } from './world/marksView';
 import { loadTires } from './world/tiresView';
 import { weatherMap, wornMaterial } from './world/worn';
 import { town as years_ } from './world/age';
-import { along } from './world/plots';
+import { along, street as streetAt } from './world/plots';
 import { createBuilder, type Builder } from './build/builder';
 import { furnMesh } from './build/furnishView';
 import { createStudio } from './build/studio';
@@ -883,10 +883,10 @@ async function main() {
   const tendTo = (b: Soil, crop: CropId | null): string => {
     const job = jobAt(b, !!pack.count('fertilizer'));
     if (job === 'plant' && crop && plant(b, crop)) { pack.take(seedOf(crop)); noise('plant'); return `Planted ${CROPS[crop].name}. Now it needs water`; }
-    if (job === 'water' && water(b)) { noise('water'); return `Watered. The ${CROPS[b.crop!].name} need${b.crop === 'corn' || b.crop === 'lettuce' ? 's' : ''} about ${hoursLeft(b)} more hours`; }
-    if (job === 'feed' && enrich(b)) { pack.take('fertilizer'); noise('plant'); return `Fertilizer dug in. The ${CROPS[b.crop!].name} need${b.crop === 'corn' || b.crop === 'lettuce' ? 's' : ''} about ${hoursLeft(b)} more hours`; }
+    if (job === 'water' && water(b)) { noise('water'); return `Watered. The ${CROPS[b.crop!].name} need${b.crop === 'corn' || b.crop === 'lettuce' || b.crop === 'yarrow' ? 's' : ''} about ${hoursLeft(b)} more hours`; }
+    if (job === 'feed' && enrich(b)) { pack.take('fertilizer'); noise('plant'); return `Fertilizer dug in. The ${CROPS[b.crop!].name} need${b.crop === 'corn' || b.crop === 'lettuce' || b.crop === 'yarrow' ? 's' : ''} about ${hoursLeft(b)} more hours`; }
     if (job !== 'pick' || !b.crop) return '';
-    const got = (did('grow'), pick(b)!), more: Stack[] = [{ id: got.crop, n: got.n }, { id: seedOf(got.crop), n: got.seeds }];
+    const got = (did('grow'), pick(b)!), more: Stack[] = [{ id: got.crop, n: got.n }, ...(got.fiber ? [{ id: 'fiber' as const, n: got.fiber }] : []), { id: seedOf(got.crop), n: got.seeds }];
     const all = take(more); noise('pick'); return `Picked: ${more.map(told).join(', ')}${all ? '' : FULL_}`;
   };
   /** The boxes you built yourself, and what there is to do at one. */
@@ -1603,13 +1603,24 @@ async function main() {
   const berries = createBerries((x, z, r) => soft.all(x, z, r), (key) => (picked.get(key) ?? 0) > land.clock.hours); scene.add(berries.object);
   /** Wild food: on stumps, logs and dead trees, under alders and spruces, and at the edge of still water. */
   const hosts_ = undergrowth(land.data, 1, (kind, variant) => land.data.plantModels[kind * VARIANTS + variant].height, new Set(HOSTS.map((k) => PLANT_KINDS.indexOf(k)))), still_ = (x: number, z: number) => { const { mapGrid: m, kind, flow } = land.data.water, c = Math.round((x / land.data.size + 0.5) * (m - 1)) + m * Math.round((z / land.data.size + 0.5) * (m - 1)); return kind[c] === undefined ? 0 : calmWater(kind[c], Math.hypot(flow[2 * c], flow[2 * c + 1])) / 255; };
+  /** And out of the ground by itself, wherever that is ground: what the spot is like, or null on streets, slabs and lots and where a house stands. */
+  const trees_ = undergrowth(land.data, 1, undefined, new Set((['pine', 'spruce', 'birch', 'alder', 'willow'] as const).map((k) => PLANT_KINDS.indexOf(k)))), ways_ = [...(LAND.roads ?? []), ...(LAND.mapped ?? [])] as NonNullable<typeof LAND.roads>, walks_ = (LAND.walks ?? []).map((w) => ({ ...w, name: '', kind: 'paved' as const }));
+  const laid_ = [...(LAND.walks ?? []).filter((w) => w.solid).map((w) => w.points), ...(LAND.lots ?? []), ...(LAND.tar ?? []), ...(GROUNDS.paint?.tar ?? []), ...(GROUNDS.paint?.slabs ?? []), ...PLOTS.map((q) => q.p)].map((p) => ({ p, x0: Math.min(...p.map((q) => q.x)) - 1, x1: Math.max(...p.map((q) => q.x)) + 1, z0: Math.min(...p.map((q) => q.z)) - 1, z1: Math.max(...p.map((q) => q.z)) + 1 }));
+  const lieAt = (x: number, z: number): Lie | null => {
+    const at = { x, z }; if (valley.waterDepthAt(x, z) > 0 || GROUNDS.bare.some((a) => !a.grass && x > a.x0 && x < a.x1 && z > a.z0 && z < a.z1 && (!a.inside || a.inside(x, z))) || laid_.some((a) => x > a.x0 && x < a.x1 && z > a.z0 && z < a.z1 && sdPolygon(at, a.p) < 0.6) || (walks_.length && streetAt(at, walks_).d < 0.4)) return null;
+    const way = ways_.length ? streetAt(at, ways_) : null; if (way && way.d < 0.4) return null;
+    const near = trees_.all(x, z, EDGE), none = (a: number) => !trees_.all(x + Math.cos(a) * EDGE, z + Math.sin(a) * EDGE, SHADE).length;
+    return { shade: near.some((t) => Math.hypot(t.x - x, t.z - z) < SHADE), woods: near.length > 1, open: [0, 1, 2, 3].some((k) => none((k * Math.PI) / 2)), way: way?.d ?? Infinity, trail: way?.road.kind === 'track', rocky: valley.biomeAt(x, z).rock > 0.3 || rocks.all(x, z, 2.5).length > 0 };
+  };
+  const upBy = patches(lieAt, (x, z) => valley.heightAt(x, z));
   const wildNear = (x: number, z: number): Growing[] => {
     const at = { x, z }, ground = (a: number, b: number) => valley.heightAt(a, b), out = cattails(at, WILD_SEEN, (a, b) => valley.waterDepthAt(a, b), still_, ground);
     for (const h of hosts_.all(x, z, WILD_SEEN)) { if (picked.has(treeKey(h))) continue; const trunk = h.kind === 'stump' || h.kind === 'log' ? 0.2 : valley.trunksNear(h.x, h.z, 0.3)[0]?.r ?? 0.2, g = growsBy({ ...h, r: trunk }, ground); if (g && valley.waterDepthAt(g.x, g.z) <= 0 && !insideAt(g.x, g.z)) out.push(g); }
+    for (const g of upBy(at, WILD_SEEN)) if (!push(g.x, g.z, 0.2, g.y) && !insideAt(g.x, g.z) && floorAt(g.x, g.z, g.y + 0.5) < g.y + 0.06) out.push(g); // not where something was put since
     return out;
   };
-  const wild = createWild(wildNear, (g) => (picked.get(wildKey(g)) ?? 0) > land.clock.hours); scene.add(wild.object);
-  const forage = (g: Growing) => { const w = WILD[g.what], got = w.n - pack.add({ id: w.id, n: w.n }); if (!got) return say2('Your pack is full'); picked.set(wildKey(g), land.clock.hours + w.back); wild.show(player); noise(g.what === 'cattail' ? 'water' : 'pick'); say2(g.what === 'baneberry' ? `Picked: ${told({ id: w.id, n: got })}. A black dot on every one. Do not eat these` : `Picked: ${told({ id: w.id, n: got })}. ${keepsText(w.id)}`); };
+  const wild = createWild(wildNear, (g) => (picked.get(wildKey(g)) ?? 0) > land.clock.hours, garden.cousins); scene.add(wild.object);
+  const forage = (g: Growing) => { const w = WILD[g.what], [first, ...more] = picksOf(g.what, Math.random()), got = w.n - pack.add(first); if (!got) return say2('Your pack is full'); const all = take(more), with_ = more.map((s) => `, ${told(s)}`).join(''); picked.set(wildKey(g), land.clock.hours + w.back); wild.show(player); noise(g.what === 'cattail' ? 'water' : 'pick'); say2(g.what === 'baneberry' ? `Picked: ${told({ id: w.id, n: got })}. A black dot on every one. Do not eat these` : `Picked: ${told({ id: w.id, n: got })}${with_}${all ? '' : FULL_}${keepsText(w.id) && `. ${keepsText(w.id)}`}`); };
   /** Bait you laid out, how much of it is left, and how long each of the dead has been at it. */
   const baits: (Lies & { left: number })[] = (saved?.baits ?? []).map((b) => ({ ...b, yaw: b.x * 7, color: '' })), at_bait = new Map<object, number>(), baitDrawn = createLying(() => { const o = things.get('bait')!.clone(); o.scale.setScalar(0.17); return o; }); scene.add(baitDrawn.object); baitDrawn.show(baits);
   const layBait = (): string => { const at = { x: player.x - Math.sin(player.yaw) * 0.9, z: player.z - Math.cos(player.yaw) * 0.9 }; if (within({ x: player.x, y: player.y + 0.5, z: player.z })) return 'Not in here. Lay it down outside'; if (!pack.take('bait')) return ''; baits.push({ ...at, y: floorAt(at.x, at.z, player.y + 0.4) + 0.06, yaw: at.x * 7, color: '', left: SERVES }); if (baits.length > LUMPS) baits.shift(); baitDrawn.show(baits); sounds.scuff(); return 'The bait is out. Now get away from it'; };

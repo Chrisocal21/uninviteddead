@@ -5,6 +5,7 @@
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, MeshStandardNodeMaterial, PlaneGeometry, Quaternion, SRGBColorSpace, TextureLoader, Vector3, type Node, type Object3D, type PerspectiveCamera } from 'three/webgpu';
 import { attribute, clamp, positionLocal, positionWorld, sin, time, varying, vec3 } from 'three/tsl';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { boxed, type Cousins } from '../camp/wildView';
 import { throughLeaf, type PlantLight } from '../land/plants/material';
 import { BOX, RIM, type CropId, SOIL, footOf, inYard, ripeOf, sizeOf, type Soil, type Yard } from './garden';
 
@@ -37,6 +38,9 @@ async function loadTomato(): Promise<Tomato> {
   return { stages: head.stages.filter((s) => s.variant === 0).map((s) => ({ growth: s.growth, top: s.top, spots: s.spots, shape: read(s.lods[0]) })), fruit: read(head.fruit[1]) };
 }
 
+/** And out of one that is made in code. Its colors are right already. */
+function madeShape(g: BufferGeometry): Shape { const [p, n, c] = ['position', 'normal', 'color'].map((k) => g.getAttribute(k).array as Float32Array), many = p.length / 3; let high = 0; for (let k = 1; k < p.length; k += 3) high = Math.max(high, p[k]); return { p, n, c, skin: new Float32Array(many), i: Array.from({ length: many }, (_, k) => k), high }; }
+
 /** Plants put together into one shape. */
 class Heap {
   private p: number[] = []; private n: number[] = []; private c: number[] = []; private i: number[] = [];
@@ -64,7 +68,7 @@ const blush = (ripe: number) => mix(mix([0.17, 0.27, 0.05], [0.62, 0.24, 0.03], 
 
 /** A box of your own, as it stands there. */
 export type Own = { x: number; y: number; z: number; yaw: number; soil?: Soil };
-export type GardenView = { object: Group; /** The boxes you built, out of all that stands about. */ own(all: readonly Own[]): void; /** One with nothing in it. */ empty(): Group; /** What was picked, heaped on the floor of a box this big (half its width and half its length, m). */ pile(goods: { id: CropId; n: number }[], half: number, long: number): Group; warm(at: { x: number; y: number; z: number } | null): void; update(camera: PerspectiveCamera): void };
+export type GardenView = { object: Group; /** The boxes you built, out of all that stands about. */ own(all: readonly Own[]): void; /** One with nothing in it. */ empty(): Group; /** For what grows wild and looks like one of these. */ cousins: Cousins; /** What was picked, heaped on the floor of a box this big (half its width and half its length, m). */ pile(goods: { id: CropId; n: number }[], half: number, long: number): Group; warm(at: { x: number; y: number; z: number } | null): void; update(camera: PerspectiveCamera): void };
 export async function createGarden(yards: Yard[], groundAt: (x: number, z: number) => number, light: PlantLight): Promise<GardenView> {
   const load = (f: string) => new GLTFLoader().loadAsync(`${BASE}garden/${f}.glb`);
   const [corn, roots, greens, box, can, tomato, mud] = await Promise.all([load('corn'), load('roots'), load('greens'), load('planter'), load('watering-can'), loadTomato(), new TextureLoader().loadAsync(`${BASE}textures/ground/mud_diff_1k.jpg`)]);
@@ -75,6 +79,7 @@ export async function createGarden(yards: Yard[], groundAt: (x: number, z: numbe
     // worked out at the corners, so it costs next to nothing
     leaves.emissiveNode = varying((attribute('color', 'vec3') as Node<'vec3'>).mul(clamp(up.mul(0.7).add(0.12), 0, 0.7)).mul(light.key).mul(throughLeaf(light, positionWorld).mul(SUN_THROUGH))); }
 
+  const wilds = new Map<string, Shape>(), wildling = (id: 'nettle' | 'yarrow', heads = true) => { const k = `${id} ${heads}`; let s = wilds.get(k); if (!s) wilds.set(k, (s = madeShape(boxed(id, heads)))); return s; };
   /** What stands in a box, its soil at height 0. */
   const grow = (b: Soil, seed: number): BufferGeometry => {
     const h = new Heap(), size = 0.12 + 0.88 * sizeOf(b), ripe = ripeOf(b), rnd = (i: number) => Math.abs(Math.sin(seed * 12.9898 + i * 37.719) * 43758.5453) % 1;
@@ -94,6 +99,8 @@ export async function createGarden(yards: Yard[], groundAt: (x: number, z: numbe
       const tall = 2.15 * big * (0.03 + 0.97 * sizeOf(b)), what = tall < 0.55 ? 'young' : tall < 1.45 ? 'half' : 'ripe', s = part(corn, what), w = tall / s.high; h.add(s, x, 0, z, turn, w, true);
       if (what === 'ripe' && ripe > 0) for (const e of ['ear0', 'ear1']) h.add(part(corn, e), x, 0, z, turn, w, true);
     });
+    if (b.crop === 'nettle') h.add(wildling('nettle'), 0, 0, 0, rnd(2) * 6.283, size, true);
+    if (b.crop === 'yarrow') rows(2, 4, 0.42, 0.42, (x, z, big, turn) => h.add(wildling('yarrow', ripe > 0.5), x, 0, z, turn, 0.9 * big * size, true));
     if (b.crop === 'tomato') {
       const all = tomato.stages, now = all.findLast((s) => s.growth <= size * 1.02) ?? all[0], next = all[all.indexOf(now) + 1], k = next ? (size - now.growth) / (next.growth - now.growth) : 0, w = Math.max(0.5, (now.top + ((next?.top ?? now.top) - now.top) * Math.max(0, k)) / now.top), turn = rnd(2) * 6.283, c = Math.cos(turn), n = Math.sin(turn);
       h.add(now.shape, 0, 0, 0, turn, w, true);
@@ -105,7 +112,7 @@ export async function createGarden(yards: Yard[], groundAt: (x: number, z: numbe
   /** One of each as it lies loose, from Open Most Days, and how big it is across (m). */
   const one = (from: { scene: Group }, name: string) => from.scene.getObjectByName(name) as Mesh, fruit = () => { const h = new Heap(); h.add(tomato.fruit, 0, 0, 0, 0, 1, false, (skin) => (skin ? blush(1) : null)); return h.geometry(); };
   const still = new MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.7, metalness: 0, side: DoubleSide }), own = (name: string) => () => { const h = new Heap(); h.add(part(greens, name), 0, 0, 0, 0, 1, false); return h.geometry(); };
-  const LOOSE: Record<CropId, { wide: number; mesh?: Mesh; make?: () => BufferGeometry }> = { corn: { wide: 0.2, mesh: one(corn, 'cob') }, carrot: { wide: 0.17, mesh: one(roots, 'carrotLoose') }, potato: { wide: 0.095, mesh: one(roots, 'potatoLoose') }, onion: { wide: 0.088, make: own('onionLoose') }, tomato: { wide: 0.08, make: fruit }, lettuce: { wide: 0.22, make: own('lettuceLoose') }, strawberry: { wide: 0.045, make: own('berryLoose') } };
+  const LOOSE: Record<CropId, { wide: number; mesh?: Mesh; make?: () => BufferGeometry }> = { corn: { wide: 0.2, mesh: one(corn, 'cob') }, carrot: { wide: 0.17, mesh: one(roots, 'carrotLoose') }, potato: { wide: 0.095, mesh: one(roots, 'potatoLoose') }, onion: { wide: 0.088, make: own('onionLoose') }, tomato: { wide: 0.08, make: fruit }, lettuce: { wide: 0.22, make: own('lettuceLoose') }, strawberry: { wide: 0.045, make: own('berryLoose') }, nettle: { wide: 0.3, make: () => boxed('nettle') }, yarrow: { wide: 0.2, make: () => boxed('yarrow') } };
   const pile: GardenView['pile'] = (goods, half, long) => {
     const g = new Group(), at = new Matrix4(), turn = new Quaternion(), up = new Vector3(0, 1, 0); let i = 0;
     for (const { id, n } of goods) {
@@ -159,7 +166,9 @@ export async function createGarden(yards: Yard[], groundAt: (x: number, z: numbe
   });
   object.name = 'gardens';
   let warming = false, trial: Framed | null = null;
-  const view = { object, pile, own: built, empty: () => framed({ wet: 0, crop: null, grown: 0 }, 1).one,
+  const cousin = (fill: (h: Heap) => void) => { const h = new Heap(); fill(h); return h.geometry(); };
+  const cousins: Cousins = { onion: cousin((h) => h.add(part(greens, 'onion'), 0, 0, 0, 0, 1, true)), strawberry: cousin((h) => { h.add(part(greens, 'strawberry'), 0, 0, 0, 0, 1, true); for (let j = 0; j < 4; j++) { const [x, y, z, wide] = berries[j]; h.add(part(greens, 'berry'), x, y, z, j * 1.3, wide * 0.8, false); } }) };
+  const view = { object, pile, cousins, own: built, empty: () => framed({ wet: 0, crop: null, grown: 0 }, 1).one,
   /** The first yard in view while the game loads, or the game stops for a second when you first come near one. */
   warm(at: { x: number; y: number; z: number } | null) {
     const { y, g } = all[0] ?? {}; warming = at !== null;

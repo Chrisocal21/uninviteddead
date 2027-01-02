@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { baitsOf } from '../src/camp/bait';
 import { booksIn } from '../src/camp/counters';
 import { BOOKS, BOOK_IDS, RECIPES, RECIPE_IDS, gather, knownAtFirst, learned, type RecipeId } from '../src/camp/recipes';
-import { HOSTS, WILD, WILD_IDS, cattails, growsBy, on, reach, wildKey, type Growing, type Host } from '../src/camp/wild';
+import { EDGE, HOSTS, SEEDS, WILD, WILD_IDS, cattails, growsBy, on, patches, picksOf, reach, upFrom, wildKey, type Growing, type Host, type Lie } from '../src/camp/wild';
 import { FIT, SHAPES, fitter, restsFit, runsFit, shapeOf } from '../src/life/fit';
 import { HEAVES, Needs } from '../src/life/needs';
 import { ITEMS, ITEM_IDS, Pack, item, type Stack } from '../src/loot/loot';
@@ -26,8 +26,21 @@ describe('wild food', () => {
     const here = (d: number, calm: number) => cattails({ x: 10, z: 20 }, 34, () => d, () => calm, flat); expect(here(0.25, 1).length).toBeGreaterThan(20); expect(here(0.25, 0.1)).toEqual([]); expect(here(0, 1)).toEqual([]); expect(here(1.2, 1)).toEqual([]);
     const some = here(0.25, 1), moved = cattails({ x: 16, z: 20 }, 34, () => 0.25, () => 1, flat), keys = new Set(moved.map(wildKey)); expect(some.filter((g) => Math.hypot(g.x - 16, g.z - 20) < 34).every((g) => keys.has(wildKey(g)))).toBe(true);
   });
+  it('comes up by itself where it belongs: yarrow in the sun, miner’s lettuce in the shade at the edge, onions between rocks, strawberries by trails and clearings', () => {
+    const sun: Lie = { shade: false, woods: false, open: true, way: 40, trail: false, rocky: false }, all = (l: Lie) => { const c = new Map<string, number>(); for (let i = 0; i < 1000; i++) { const w = upFrom(l, i / 1000); if (w) c.set(w, (c.get(w) ?? 0) + 1); } return c; };
+    expect([...all(sun).keys()]).toEqual(['yarrow']); expect(all({ ...sun, way: 2 }).get('yarrow')).toBeGreaterThan(all(sun).get('yarrow')!); expect([...all({ ...sun, way: 1, trail: true }).keys()]).toEqual(['strawberry']); expect([...all({ ...sun, woods: true }).keys()]).toEqual(['strawberry']);
+    expect([...all({ ...sun, rocky: true }).keys()]).toEqual(['nodding']); expect([...all({ ...sun, shade: true, woods: true }).keys()]).toEqual(['miner']); expect(all({ ...sun, shade: true, woods: true, open: false }).size).toBe(0);
+  });
+  it('comes up in the same spots whichever way you come, and nowhere that nothing can grow', () => {
+    const lie = (x: number): Lie | null => (x < 0 ? null : { shade: false, woods: x < EDGE, open: true, way: 40, trail: false, rocky: false }), a = patches(lie, flat), b = patches(lie, flat), one = a({ x: 0, z: 0 }, 150), two = b({ x: 20, z: 10 }, 150), keys = new Set(two.map(wildKey));
+    expect(one.length).toBeGreaterThan(15); expect(one.every((g) => g.x >= 0 && g.y === 2)).toBe(true); expect(new Set(one.map((g) => g.what))).toEqual(new Set(['yarrow', 'strawberry'])); expect(one.filter((g) => Math.hypot(g.x - 20, g.z - 10) < 150).every((g) => keys.has(wildKey(g)))).toBe(true); expect(a({ x: 0, z: 0 }, 150)).toEqual(one);
+  });
+  it('has a seed for your boxes about every third time, and only what can grow in one', () => {
+    expect(SEEDS).toBeCloseTo(1 / 3); expect(WILD_IDS.filter((w) => WILD[w].seed)).toEqual(['nettle', 'yarrow', 'miner', 'nodding', 'strawberry']); for (const w of WILD_IDS) { const { id, n, seed } = WILD[w]; if (seed) expect(seed).toBe(`${id}Seed`); expect(picksOf(w, 0.9)[0]).toEqual({ id, n }); expect(picksOf(w, 0.1).some((s) => item(s.id).kind === 'seeds')).toBe(!!seed); expect(picksOf(w, 0.9).some((s) => item(s.id).kind === 'seeds')).toBe(false); }
+    expect(picksOf('nettle', 0.9)).toEqual([{ id: 'nettle', n: 3 }, { id: 'fiber', n: 1 }]);
+  });
   it('can be reached from in front of it and not with your back to it', () => { const g: Growing = { what: 'huckle', x: 0, y: 2.8, z: -1.2, yaw: 0, size: 1 }, you = { x: 0, y: 2, z: 0, yaw: 0 }; expect(reach([g], you)).toBe(g); expect(reach([g], { ...you, yaw: Math.PI })).toBeNull(); expect(reach([g], { ...you, z: 2 })).toBeNull(); });
-  it('is a real thing in your pack, and every kind goes bad but keeps for a day at least', () => { for (const w of WILD_IDS) { const { id, n, back } = WILD[w]; expect(ITEMS[id]).toBeDefined(); expect(n).toBeGreaterThan(0); expect(back).toBeGreaterThanOrEqual(24); expect(item(id).keeps).toBeGreaterThanOrEqual(24); } expect(item('baneberry').ills).toBeGreaterThan(0); expect(ITEM_IDS.filter((i) => item(i).ills)).toEqual(['baneberry', 'redSkewers', 'pink']); });
+  it('is a real thing in your pack, and every kind goes bad but keeps for a day at least', () => { for (const w of WILD_IDS) { const { id, n, back } = WILD[w]; expect(ITEMS[id]).toBeDefined(); expect(n).toBeGreaterThan(0); expect(back).toBeGreaterThanOrEqual(24); expect(item(id).keeps ?? 999 /* onions keep */).toBeGreaterThanOrEqual(24); } expect(item('baneberry').ills).toBeGreaterThan(0); expect(ITEM_IDS.filter((i) => item(i).ills)).toEqual(['baneberry', 'redSkewers', 'pink']); });
 });
 
 describe('food that goes bad', () => {

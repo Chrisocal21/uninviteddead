@@ -7,11 +7,13 @@ import type { Pt } from '../land/valley/types';
 import type { Climb } from '../world/climbs';
 import type { PlaceId } from '../world/places';
 
-/** `full`, `ripe`: damp game hours until it is full size, and until it can be picked. `food`: how many you pick. `seeds`: how many packets of its own kind come with it. `again`: damp hours to the next picking, for what keeps bearing. */
-type Crop = { name: string; full: number; ripe: number; food: number; seeds: number; again?: number };
+/** `full`, `ripe`: damp game hours until it is full size, and until it can be picked. `food`: how many you pick. `seeds`: how many packets of its own kind come with it. `again`: damp hours to the next picking, for what keeps bearing. `fiber`: plant fiber from the stalks. */
+type Crop = { name: string; full: number; ripe: number; food: number; seeds: number; again?: number; fiber?: number };
 export const CROPS = {
   lettuce: { name: 'lettuce', full: 6, ripe: 8, food: 3, seeds: 2 }, carrot: { name: 'carrots', full: 7, ripe: 10, food: 4, seeds: 2 }, onion: { name: 'onions', full: 8, ripe: 11, food: 4, seeds: 2 }, potato: { name: 'potatoes', full: 8, ripe: 12, food: 5, seeds: 2 },
   corn: { name: 'corn', full: 10, ripe: 14, food: 4, seeds: 2 }, strawberry: { name: 'strawberries', full: 8, ripe: 12, food: 3, seeds: 1, again: 7 }, tomato: { name: 'tomatoes', full: 9, ripe: 13, food: 4, seeds: 1, again: 8 },
+  // out of the woods: both come up again from the root
+  nettle: { name: 'nettles', full: 6, ripe: 9, food: 3, seeds: 1, again: 6, fiber: 1 }, yarrow: { name: 'yarrow', full: 6, ripe: 10, food: 3, seeds: 1, again: 7 },
 } as const satisfies Record<string, Crop>;
 export type CropId = keyof typeof CROPS;
 export const CROP_IDS = Object.keys(CROPS) as CropId[];
@@ -56,11 +58,11 @@ export function plant(b: Soil, crop: CropId): boolean { if (b.crop) return false
 export function feed(b: Soil): boolean { if (!b.crop || b.fed) return false; b.fed = true; return true; }
 export function water(b: Soil): boolean { if (b.wet >= THIRSTY) return false; b.wet = 1; return true; }
 /** Takes what is ripe: how many, and how many packets of its own seed. The box of what bears once is free again. */
-export function pick(b: Soil): { crop: CropId; n: number; seeds: number } | null {
+export function pick(b: Soil): { crop: CropId; n: number; seeds: number; fiber: number } | null {
   if (!b.crop || ripeOf(b) < 1) return null;
-  const crop = b.crop, { food, seeds, again, ripe } = rule(crop);
+  const crop = b.crop, { food, seeds, again, ripe, fiber = 0 } = rule(crop);
   b.fed = false; if (again === undefined) { b.crop = null; b.grown = 0; } else b.grown = ripe - again;
-  return { crop, n: food, seeds };
+  return { crop, n: food, seeds, fiber };
 }
 /** Pulls up what grows there, for a box of your own that you want to have empty. */
 export function pull(b: Soil): void { b.crop = null; b.grown = 0; b.fed = false; }
