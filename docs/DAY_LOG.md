@@ -34,7 +34,7 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 | Real parts instead of "raw meat" | 10:16 to 10:24 | built, not seen in the game yet |
 | The shot, and following a hurt deer | 10:24 to 10:31 | built, not seen in the game yet |
 | Snares for rabbits | 10:31 to 10:34 | built, not seen in the game yet |
-| The real models of the leg, the ribs, the rabbit and the pelt | 10:34 to 10:50 | in work |
+| The real models of the leg, the ribs, the rabbit and the pelt | 10:34 to 10:38 | built, not seen in the game yet |
 
 - **Done:** the trees at the edge (letter Q in "Go to"), section 1 in the south-west (letters R and S, number 30), the swap meet (letter T), the gas station (number 55), the new start spot at the grocery store, the stone axe and the stone pickaxe (Crafting tab, by hand), the stick basket, the stick crate, the wood box and the storage rack (Crafting tab), the workbench with its tabs, its upkeep and its ring, and Pull or Don't pull on every box, and four seat spots round a campfire
 - **Half done:** the camp of the survival lane. The companion has no footlocker of their own yet, and mice do not get into food yet. The clean bandage waits for the drying rack. A companion played by the game has no gun

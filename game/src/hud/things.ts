@@ -5,8 +5,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { PartId } from '../car/parts';
 import { cut } from '../camp/broth';
 import { flatbread, onStick, patty } from '../camp/patty';
-import { JOINTS, JOINT_IDS } from '../camp/joints';
-import { fitted, plain } from '../camp/jointsView';
+import { JOINTS, JOINT_IDS, type JointId } from '../camp/joints';
+import { middled } from '../camp/jointsView';
 import { partMesh } from '../car/partsView';
 import { loosePart } from '../gun/partsView';
 import { MOD_IDS, type ModId } from '../gun/parts';
@@ -43,7 +43,9 @@ const ear = (burnt: number) => {
   return group(piece(tube(0.1, 0.13, 1.1), '#d9b45c', 0, -0.01), ...kinds.map((g, k) => piece(mergeGeometries(g)!, ['#e0a93c', '#b87a24', '#3a2413'][k], 0, 0, 0, 0.55)));
 };
 /** The same thing in another colour: dried, or off the fire. */
-const tinted = (o: Object3D, color: string, k: number) => { o.traverse((m) => { if (m instanceof Mesh) { const c = (m.material as MeshStandardNodeMaterial).color; c.lerp(new Color(color).multiplyScalar(0.42), k); } }); return o; };
+const tinted = (o: Object3D, color: string) => { o.traverse((m) => { if (m instanceof Mesh) { m.material = (m.material as MeshStandardMaterial).clone(); (m.material as MeshStandardMaterial).color.multiply(new Color(color)); } }); return o; };
+/** The same pieces dried, or off the fire: as the raw ones, only darker. */
+const LATER = { dryPelt: ['pelt', '#d8b98e'], roastRibs: ['ribs', '#a8713f'], roastRabbit: ['rabbit', '#b07a45'] } as const satisfies Partial<Record<ItemId, readonly [JointId, string]>>;
 /** What is in a pot of it: the colour of the broth, and what swims in it. */
 export const BROTH = {
   stew: { wet: '#7a4a26', bits: [[5, '#6b3f26', 0.13], [4, '#c4702e', 0.09], [4, '#c9a866', 0.1], [4, '#7f8f45', 0.07]] }, chowder: { wet: '#d8c7a0', bits: [[5, '#dcc9a4', 0.1, 0.55], [5, '#c9a866', 0.09, 0.6], [10, '#d9a93a', 0.045], [5, '#8d9a56', 0.035]] },
@@ -149,14 +151,11 @@ export const BUILT = {
   wetRags: () => group(...['#d8d2c2', '#c9c6ba', '#dedacd'].map((c, i) => turned(piece(slab(0.95 - i * 0.12, 0.1, 0.55), c, i * 0.05, i * 0.1 - 0.1, 0, 0.55), 0, i * 0.35, 0))),
   sap: () => group(...lumps(0.3, -0.05, [[7, '#c98a2c', 0.17, 0.8], [5, '#a8641c', 0.12, 0.8]])), pitch: () => group(...lumps(0.28, -0.05, [[6, '#1d1712', 0.2, 0.75], [4, '#2a211a', 0.13, 0.75]])),
   bones: () => group(...[-0.2, 0.02, 0.22].map((x, i) => turned(group(piece(new SphereGeometry(0.5, 12, 8).scale(0.9 - i * 0.12, 0.085, 0.085), '#d8ccb0', 0, 0, 0, 0.8), ...[-1, 1].flatMap((e) => [-0.034, 0.034].map((z) => piece(new SphereGeometry(0.056, 12, 8), '#e2d8c0', e * (0.41 - i * 0.05), 0, z, 0.8)))), 0, 0.5 - i * 0.55, 0)).map((m, i) => (m.position.set(0, i * 0.07 - 0.06, (i - 1) * 0.16), m))),
-  /** The big pieces of a deer and a rabbit are in `camp/jointsView.ts`. These are what comes of them. */
-  dryPelt: () => tinted(plain('pelt'), '#c9a77c', 0.5),
   roastLeg: () => plate(...[-0.2, 0.02, 0.22].map((x, i) => turned(group(piece(new SphereGeometry(0.24, 18, 10).scale(1.1, 0.16, 0.8), i % 2 ? '#6e4226' : '#7b4b2c', 0, 0, 0, 0.6), piece(new SphereGeometry(0.2, 16, 8).scale(1.1, 0.16, 0.78), '#a5674c', 0, 0.014, 0, 0.55), piece(new SphereGeometry(0.045, 10, 6).scale(1, 0.6, 1), '#d8ccb0', 0.02, 0.035, 0, 0.8)), 0.1, 0.4 * i, 0.2)).map((m, i) => (m.position.set(-0.2 + i * 0.2, 0.02 + i * 0.03, (i - 1) * 0.07), m))),
-  roastRibs: () => tinted(plain('ribs'), '#6a3a1e', 0.75), roastRabbit: () => tinted(plain('rabbit'), '#9a5f30', 0.8),
 } satisfies Partial<Record<ItemId, () => Object3D>>;
 export const FILES = { raw: 'food/meat', branch: 'items/sticks', log: 'items/logs', fiber: 'items/fiber', bedroll: 'props/bedroll', sleepbag: 'props/bedroll', tarp: 'props/tarp', dried: 'food/jerky', hide: 'items/hide', rawhide: 'items/leather', drywood: 'items/sticks', skillet: 'props/frying_pan', cookpot: 'props/cooking_pot', grate: 'props/campfire_grate', jerky: 'food/jerky', carrot: 'food/carrot', potato: 'food/potato', cooked: 'food/steak', fish: 'food/trout', generator: 'props/generator', gas: 'items/fuel_can', gascan: 'items/fuel_can', grilled: 'food/pike', water: 'items/water_bottle', bandage: 'items/bandage', rough: 'items/bandage_cloth', rope: 'items/rope', rag: 'items/cloth', kit: 'items/medkit', plank: 'props/planks', nails: 'props/nuts_and_bolts', hammer: 'props/hammer' } satisfies Partial<Record<ItemId, string>>;
 /** Anything you can carry that has no picture stops the build here. */
-const NONE: Record<Exclude<ItemId, 'hare' | /** Off the deer's own model, once the animals are loaded. */ 'antlers' | (typeof JOINT_IDS)[number] | WholeId | HeldId | ModId | keyof typeof BUILT | keyof typeof FILES>, never> = {}; void NONE;
+const NONE: Record<Exclude<ItemId, 'hare' | /** Off the deer's own model, once the animals are loaded. */ 'antlers' | JointId | keyof typeof LATER | WholeId | HeldId | ModId | keyof typeof BUILT | keyof typeof FILES>, never> = {}; void NONE;
 
 export type Things = Map<ItemId, Object3D>;
 /** An animal from the woods that does not move any more: its skin set where its bones are, hanging by its hind feet. */
@@ -171,7 +170,8 @@ function hanging(scene: Object3D): Object3D {
 }
 export async function loadThings(): Promise<Things> {
   const loader = new GLTFLoader(), hare = hanging((await loader.loadAsync(`${import.meta.env.BASE_URL}assets/animals/rabbit.glb`)).scene);
-  return new Map<ItemId, Object3D>([['hare', hare] as [ItemId, Object3D], ...Object.entries(BUILT).map(([id, make]) => [id as ItemId, make()] as [ItemId, Object3D]), ...MOD_IDS.map((id) => [id, loosePart(id)] as [ItemId, Object3D]), ...await Promise.all(JOINT_IDS.map(async (id) => [id, __FOOD__.includes(JOINTS[id].file) ? fitted((await loader.loadAsync(`${import.meta.env.BASE_URL}assets/${JOINTS[id].file}.glb`)).scene, id) : plain(id)] as [ItemId, Object3D])), ...await Promise.all(Object.entries(FILES).map(async ([id, f]) => [id as ItemId, (await loader.loadAsync(`${import.meta.env.BASE_URL}assets/${f}.glb`)).scene] as [ItemId, Object3D]))]);
+  const pieces = new Map(await Promise.all(JOINT_IDS.map(async (id) => [id, middled((await loader.loadAsync(`${import.meta.env.BASE_URL}assets/${JOINTS[id].file}.glb`)).scene)] as const)));
+  return new Map<ItemId, Object3D>([['hare', hare] as [ItemId, Object3D], ...Object.entries(BUILT).map(([id, make]) => [id as ItemId, make()] as [ItemId, Object3D]), ...MOD_IDS.map((id) => [id, loosePart(id)] as [ItemId, Object3D]), ...pieces, ...Object.entries(LATER).map(([id, [of, color]]) => [id as ItemId, tinted(pieces.get(of)!.clone(), color)] as [ItemId, Object3D]), ...await Promise.all(Object.entries(FILES).map(async ([id, f]) => [id as ItemId, (await loader.loadAsync(`${import.meta.env.BASE_URL}assets/${f}.glb`)).scene] as [ItemId, Object3D]))]);
 }
 
 /** Lying down, one across the other, true to size (m). */

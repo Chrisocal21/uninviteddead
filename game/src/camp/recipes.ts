@@ -57,8 +57,8 @@ export const RECIPES = {
   broth: { name: 'Meat broth', about: 'Cooked meat you have too much of, boiled until the water tastes of it. Safe to drink, and it fills you too.', needs: { roast: 1, water: 1 }, where: 'pot', secs: 16, makes: 'broth', buff: { what: 'warm', hours: 4 }, known: true },
   vegBroth: { name: 'Vegetable broth', about: 'Whatever is green, or came out of the ground, boiled until the water tastes of it. Safe to drink.', needs: { green: 2, water: 1 }, where: 'pot', secs: 14, makes: 'vegBroth', buff: { what: 'warm', hours: 3 }, known: true },
   roastLeg: { name: 'Roast leg', about: 'A whole leg over the fire. It takes its time and half the grate, and then it feeds you four times.', needs: { leg: 1 }, where: 'grate', secs: PIECES.leg.roasts, makes: 'roastLeg', gives: PIECES.leg.helpings, big: true, wide: true, grated: true, buff: null, known: true },
-  ribs: { name: 'Grilled ribs', about: 'Bones down on the hot iron, until the meat comes off by itself.', needs: { ribs: 1 }, where: 'grate', secs: PIECES.ribs.roasts, makes: 'roastRibs', big: true, grated: true, buff: null, known: true },
-  rabbit: { name: 'Roast rabbit', about: 'Whole, on its back, over the fire or in a pan. Enough for one hungry person.', needs: { rabbit: 1 }, where: 'grate', secs: PIECES.rabbit.roasts, makes: 'roastRabbit', big: true, buff: null, known: true },
+  ribs: { name: 'Grilled ribs', about: 'Bones down on the hot iron, until the meat comes off by itself.', needs: { ribs: 1 }, where: 'grate', secs: PIECES.ribs.roasts, makes: 'roastRibs', big: true, wide: true, grated: true, buff: null, known: true },
+  rabbit: { name: 'Roast rabbit', about: 'Whole, on its back, over the fire or in a pan. Enough for one hungry person.', needs: { rabbit: 1 }, where: 'grate', secs: PIECES.rabbit.roasts, makes: 'roastRabbit', big: true, wide: true, buff: null, known: true },
 } as const satisfies Record<string, Recipe>;
 export type RecipeId = keyof typeof RECIPES;
 export const RECIPE_IDS = Object.keys(RECIPES) as RecipeId[];
