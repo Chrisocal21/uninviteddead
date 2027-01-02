@@ -28,7 +28,7 @@ In this order. Nothing goes live without Chris's yes.
 - [x] F1. Fat, tallow, salt, pepper, cornmeal, fir tips, and vegetables, berries and corn on the drying rack (medium)
 - [x] F2. Camp salt, stew mix and sausage (medium)
 - [x] F3. Food that keeps: pemmican, salted jerky, dry sausage, hardtack, parched corn, trail mix (medium)
-- [ ] F4. Hot food: bone broth and the new camp stew, then nine more (large)
+- [x] F4. Hot food: bone broth and the new camp stew, then nine more (large)
 - [ ] F5. A look of its own for every finished food, and a bowl that shows what went in (large)
 - [ ] F6. Candle and greased blade (small)
 

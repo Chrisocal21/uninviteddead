@@ -94,6 +94,7 @@ export const FOODS = {
   fat: { keeps: 2 * DAY, lb: 0.5 }, tallow: { keeps: 30 * DAY, lb: 0.4 }, salt: { lb: 0.1 }, saltBlock: { lb: 4 }, pepper: { lb: 0.1 }, dryVeg: { keeps: 14 * DAY, feeds: 6, lb: 0.1 }, dryBerries: { keeps: 14 * DAY, feeds: 7, lb: 0.1 }, dryCorn: { keeps: 30 * DAY, lb: 0.3 }, cornmeal: { keeps: 30 * DAY, lb: 0.3 }, firTips: { keeps: 3 * DAY, lb: 0.1 },
   campSalt: { lb: 0.1 }, stewMix: { keeps: 21 * DAY, lb: 0.4 }, sausage: { keeps: 2 * DAY, lb: 0.5 }, friedSausage: { keeps: 3 * DAY, feeds: 42, lb: 0.5 },
   pemmican: { keeps: 45 * DAY, feeds: 55, lb: 0.3 }, salted: { keeps: 2 * DAY, lb: 0.5 }, saltJerky: { keeps: 14 * DAY, feeds: 30, lb: 0.5 }, drySausage: { keeps: 14 * DAY, feeds: 38, lb: 0.4 }, hardtack: { keeps: 60 * DAY, feeds: 14, lb: 0.2 }, parched: { keeps: 21 * DAY, feeds: 12, lb: 0.2 }, trailMix: { keeps: 14 * DAY, feeds: 22, lb: 0.3 },
+  boneBroth: { keeps: 3 * DAY, feeds: 26, wets: 45, lb: 2 }, rabbitStew: { keeps: 3 * DAY, feeds: 100, wets: 20, lb: 2 }, jerkySoup: { keeps: 3 * DAY, feeds: 54, wets: 35, lb: 2 }, campBeans: { keeps: 3 * DAY, feeds: 88, wets: 8, lb: 2 }, mush: { keeps: 2 * DAY, feeds: 42, wets: 12, lb: 1.5 }, cornCakes: { keeps: 3 * DAY, feeds: 46, lb: 1 }, friedTrout: { keeps: 3 * DAY, feeds: 64, lb: 1.5 }, panBread: { keeps: 4 * DAY, feeds: 38, lb: 0.5 }, sausagePotatoes: { keeps: 3 * DAY, feeds: 84, lb: 1.5 }, firTea: { feeds: 12, wets: 52, lb: 1 },
 } as const;
 /** How long each hangs on the drying rack (hours). */
 export const DRIED = { veg: 10, berries: 12, corn: 14, salted: 8, sausage: 24 } as const;
@@ -106,7 +107,7 @@ export const EXTRA = { salt: { what: 'warm', hours: 3 }, tallow: { hours: 1 }, b
 /** So much salt comes off a block. */
 export const SALT = { block: 20 } as const;
 /** Fir tips: how many off one tree, after how many hours there are more, and how thick the trunk of a young one is at most (m). */
-export const FIR = { tips: 3, back: 48, young: 0.3 } as const;
+export const FIR = { tips: 3, back: 48, young: 0.3, /** So much sooner you are well again after a mug of the tea (game hours). */ eases: 3 } as const;
 /** What your companion does by themselves near you. */
 export const HELPS = {
   /** An animal you shot is left to you for so long (s), and longer while you stand beside it. */ leaves: 6, beside: 20,

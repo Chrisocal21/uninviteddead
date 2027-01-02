@@ -3,12 +3,12 @@ import { cutsOf } from '../src/animals/cutting';
 import { thingOf, type Placed } from '../src/build/furnish';
 import { craft } from '../src/camp/craft';
 import { dries, hang, takeDown } from '../src/camp/dryRack';
-import { blend, mixOf, readMix } from '../src/camp/mix';
+import { blend, insideOf, mixOf, readMix, type Extra } from '../src/camp/mix';
 import { FOODS, MIXES, SALT } from '../src/camp/numbers';
 import { batch, prepare } from '../src/camp/prep';
 import { addTo, bowlOf, dishesOf, goodsOf, portions, putOn, takeOff, RECIPES } from '../src/camp/recipes';
 import { thingsOf, things } from '../src/net/msg';
-import { Pack, Pockets, item, type ItemId } from '../src/loot/loot';
+import { Pack, Pockets, called, item, type ItemId } from '../src/loot/loot';
 import { goodsIn } from '../src/loot/shops';
 
 const luck = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647, AT = { x: 0, y: 0, z: 0 }, rack = (): Placed => thingOf('drying_rack', { ...AT, yaw: 0 }, '', [], 0), pack = (...all: [ItemId, number][]) => { const p = new Pack(); for (const [id, n] of all) p.add({ id, n }); return p; };
@@ -41,4 +41,13 @@ describe('food that keeps', () => {
   it('hardtack is flour or cornmeal, and you keep the bottle', () => { for (const meal of ['flour', 'cornmeal'] as const) { const d = putOn(AT, 'hardtack', 1, pack([meal, 1], ['salt', 1], ['river', 1]))!; d.secs = RECIPES.hardtack.secs / 2; expect(takeOff(d)).toBeNull(); d.secs *= 2; expect(takeOff(d)).toEqual([{ id: 'hardtack', n: 2 }, { id: 'bottle', n: 1 }]); } expect(days('hardtack')).toBe(60); });
   it('corn is dried, then parched, then mixed with berries', () => { const d = putOn(AT, 'parched', 1, pack(['dryCorn', 1]))!; d.secs = RECIPES.parched.secs; const p = pack(['dryBerries', 1]); for (const s of takeOff(d)!) p.add(s); craft(p, 'trailMix'); expect(p.count('trailMix')).toBe(1); expect(goodsOf('trailMix')).toEqual([{ what: 'awake', hours: 5 }]); });
   it('the eating key leaves food for the road alone as long as there is anything else', () => { const hungry = { health: 100, food: 40, water: 100 }; expect(pack(['pemmican', 1], ['trailMix', 1], ['potato', 1]).useful(hungry)).toBe('potato'); expect(pack(['pemmican', 1]).useful(hungry)).toBe('pemmican'); });
+});
+describe('hot food', () => {
+  const made = (id: keyof typeof RECIPES, p: Pack, extras: Extra[] = [], n = 1) => { const d = putOn(AT, id, n, p, undefined, extras)!; d.secs = RECIPES[id].secs; return takeOff(d)!; };
+  it('three bones and water make four bowls, and an onion goes in if you have one', () => { const p = pack(['bones', 3], ['river', 2], ['onion', 1]), d = putOn(AT, 'boneBroth', 1, p, undefined, ['onion'])!; expect([d.n, p.count('onion')]).toEqual([4, 0]); d.secs = RECIPES.boneBroth.secs; expect(bowlOf(d)![0]).toMatchObject({ id: 'boneBroth', n: 1 }); expect(d.n).toBe(3); expect(portions('boneBroth', pack(['bones', 9], ['river', 9]), 2)).toBe(2); expect(goodsOf('boneBroth')).toEqual([{ what: 'warm', hours: 6 }]); });
+  it('camp stew fills you for 8 hours with any broth, and for 6 with water', () => { for (const broth of ['vegBroth', 'broth', 'boneBroth'] as const) { const [s] = made('stew', pack(['raw', 1], ['carrot', 2], [broth, 1]), ['broth']); expect(goodsOf('stew', s.mix)).toEqual([{ what: 'full', hours: 8 }]); } const [s] = made('stew', pack(['raw', 1], ['carrot', 2], ['river', 1])); expect(goodsOf('stew', s.mix)).toEqual([{ what: 'full', hours: 6 }]); });
+  it('you see in the bowl what went in', () => { const [a] = made('stew', pack(['raw', 1], ['carrot', 1], ['potato', 1], ['river', 1])), [b] = made('stew', pack(['fish', 1], ['nettle', 2], ['river', 1])); expect(insideOf(a.mix)).toEqual(['raw', 'carrot', 'potato']); expect(insideOf(b.mix)).toEqual(['fish', 'nettle']); });
+  it('meat broth has the name of what went in', () => { for (const [id, name] of [['roastRabbit', 'Rabbit broth'], ['cooked', 'Venison broth'], ['roastLeg', 'Venison broth']] as [ItemId, string][]) { const [s] = made('broth', pack([id, 1], ['river', 1])); expect(called(s)).toBe(name); } expect(called({ id: 'broth' })).toBe('Meat broth'); });
+  it('each does what it says', () => { const does = (id: ItemId) => goodsOf(id).map((g) => `${g.what} ${g.hours}`).join(); expect((['rabbitStew', 'jerkySoup', 'campBeans', 'mush', 'cornCakes', 'friedTrout', 'panBread', 'sausagePotatoes', 'firTea'] as const).map(does)).toEqual(['full 8,warm 4', 'warm 5', 'strong 8', 'full 4', 'full 5', 'rested 8', 'full 4', 'strong 8', 'warm 3']); });
+  it('no dish takes more than four things', () => { for (const [id, r] of Object.entries(RECIPES)) expect(Object.keys(r.needs).length, id).toBeLessThanOrEqual(4); });
 });

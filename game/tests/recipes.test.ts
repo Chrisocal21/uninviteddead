@@ -24,7 +24,7 @@ describe('cooking', () => {
     expect(gather('broth', pack(['raw', 3], ['water', 1])).short).toEqual({ roast: 1 }); expect(gather('broth', pack(['cooked', 1], ['river', 1])).short).toEqual({});
     for (const id of ['nettle', 'lettuce', 'corn', 'tomato'] as const) expect(portions('vegBroth', pack([id, 2], ['river', 1])), id).toBe(1);
     const all = (id: ItemId) => item(id).feeds! + item(id).wets!; for (const id of ['broth', 'vegBroth'] as const) { expect(item(id).wets!).toBeGreaterThanOrEqual(40); expect(all(id)).toBeLessThan(all('stew')); expect(item(id).feeds!).toBeLessThan(item('stew').feeds!); }
-    const d = putOn(AT, 'broth', 1, pack(['cooked', 1], ['river', 1]))!; d.secs = RECIPES.broth.secs * 1.1; expect(takeOff(d)).toEqual([{ id: 'broth', n: 1 }, { id: 'bottle', n: 1 }]);
+    const d = putOn(AT, 'broth', 1, pack(['cooked', 1], ['river', 1]))!; d.secs = RECIPES.broth.secs * 1.1; expect(takeOff(d)).toEqual([{ id: 'broth', n: 1, mix: ':cooked' }, { id: 'bottle', n: 1 }]);
   });
   it('takes the right things, and never counts one twice', () => {
     expect(portions('hash', pack(['raw', 1], ['potato', 1], ['onion', 1]))).toBe(1);

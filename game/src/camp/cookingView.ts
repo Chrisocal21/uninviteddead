@@ -2,6 +2,7 @@
 import { Color, DataTexture, Group, InstancedMesh, LinearFilter, Matrix4, Mesh, MeshStandardNodeMaterial, RGBAFormat, SphereGeometry, Sprite, SpriteNodeMaterial, type Material, type MeshStandardMaterial, type Object3D } from 'three/webgpu';
 import { diffuseColor, min, output, uniform, vec4 } from 'three/tsl';
 import { BROTH, lumps } from '../hud/things';
+import { LOOKS, insideOf } from './mix';
 import type { ItemId } from '../loot/loot';
 import { ROUND, type Prop } from '../world/camps';
 import { lying } from '../world/campsite';
@@ -19,8 +20,8 @@ const FLOOR = 0.02;
 const SEEN = 45, PUFFS = 5, BEADS = 11, BLACK = new Color('#0d0a08');
 
 /** What lies in the pan, and how big (m). `then`: what it looks like when it has turned. */
-const PANS: Partial<Record<RecipeId, { what: ItemId; then?: ItemId; long: number; each: number; most: number }>> = {
-  steak: { what: 'raw', then: 'cooked', long: 0.13, each: 1, most: 3 }, venison: { what: 'raw', then: 'cooked', long: 0.13, each: 1, most: 3 }, plankFish: { what: 'fish', long: 0.23, each: 1, most: 2 }, trout: { what: 'fish', long: 0.24, each: 1, most: 2 }, potatoes: { what: 'potato', long: 0.07, each: 2, most: 6 }, corn: { what: 'corn', long: 0.17, each: 2, most: 4 },
+const PANS: Partial<Record<RecipeId, { what: ItemId; then?: ItemId; long: number; each: number; most: number; /** The color it turns, if not plain brown. */ done?: string }>> = {
+  steak: { what: 'raw', then: 'cooked', long: 0.13, each: 1, most: 3 }, venison: { what: 'raw', then: 'cooked', long: 0.13, each: 1, most: 3 }, plankFish: { what: 'fish', long: 0.23, each: 1, most: 2 }, trout: { what: 'fish', long: 0.24, each: 1, most: 2 }, friedTrout: { what: 'fish', long: 0.24, each: 1, most: 2, done: '#c98a34' }, potatoes: { what: 'potato', long: 0.07, each: 2, most: 6 }, corn: { what: 'corn', long: 0.17, each: 2, most: 4 },
 };
 /** The big pieces that lie there whole, and how long one may be in a pan (m). */
 const JOINT: Partial<Record<RecipeId, 'leg' | 'ribs' | 'rabbit'>> = { roastLeg: 'leg', ribs: 'ribs', rabbit: 'rabbit' }, IN_PAN = 0.34;
@@ -32,7 +33,10 @@ const MIXED: Partial<Record<RecipeId, { raw: Parameters<typeof lumps>[2]; done: 
   hash: { raw: [[9, '#d9c98f', 0.017, 0.8], [8, '#a4473c', 0.017, 0.8], [6, '#e6dfcc', 0.01]], done: '#b98448' }, fishCakes: { raw: [[3, '#d9c3a0', 0.036, 0.42]], done: '#b8763a' },
   sausage: { raw: [[4, '#a4584c', 0.02, 0.9]], done: '#6e3c20' }, tallow: { raw: [[7, '#ead6c0', 0.022, 0.6], [4, '#dcae9c', 0.016, 0.6]], done: '#e8c878' },
   parched: { raw: [[26, '#c98a4a', 0.0062, 0.8], [18, '#d9a24a', 0.0058, 0.8]], done: '#8a5424' },
+  cornCakes: { raw: [[3, '#e6c25c', 0.036, 0.4]], done: '#bd822c' }, panBread: { raw: [[1, '#ddd0ac', 0.06, 0.3]], done: '#b57a38' }, sausagePotatoes: { raw: [[5, '#a4584c', 0.019, 0.9], [8, '#d9c98f', 0.017, 0.8], [6, '#e6dfcc', 0.01]], done: '#96622e' },
 };
+/** What swims in this one: what went in, if it is a dish where you see that, and else the same as always. */
+const swimsIn = (d: Dish): readonly Bit[] => { const all = insideOf(d.mix).map((i) => LOOKS[i]!); return all.length ? all : SWIMS[d.id] ?? []; };
 /** What swims in each pot, cut the way you would cut it. */
 const SWIMS: Partial<Record<RecipeId, readonly Bit[]>> = {
   stew: [{ n: 7, color: '#6a3b26', size: 0.0145, is: 'cut' }, { n: 7, color: '#c9682a', size: 0.0135, is: 'slice' }, { n: 5, color: '#cdb377', size: 0.0145, is: 'cut' }, { n: 9, color: '#5d7434', size: 0.0125, is: 'leaf' }],
@@ -45,6 +49,7 @@ const SWIMS: Partial<Record<RecipeId, readonly Bit[]>> = {
   nettleSoup: [{ n: 18, color: '#2f5426', size: 0.0145, is: 'leaf' }, { n: 8, color: '#d8c78a', size: 0.0135, is: 'cut' }],
   broth: [{ n: 8, color: '#6a3b26', size: 0.012, is: 'cut' }, { n: 7, color: '#d9b066', size: 0.0055, is: 'round' }],
   vegBroth: [{ n: 7, color: '#c9682a', size: 0.012, is: 'slice' }, { n: 6, color: '#cdb377', size: 0.012, is: 'cut' }, { n: 10, color: '#5d7434', size: 0.011, is: 'leaf' }],
+  rabbitStew: [{ n: 9, color: '#a87a58', size: 0.016, is: 'cut' }, { n: 8, color: '#d9701f', size: 0.0135, is: 'slice' }, { n: 7, color: '#e0cd92', size: 0.0145, is: 'cut' }], firTea: [{ n: 11, color: '#4f6b2c', size: 0.009, is: 'leaf' }],
   coffee: [], berryTea: [{ n: 9, color: '#3c2f63', size: 0.007, is: 'round' }, { n: 6, color: '#a12a26', size: 0.0062, is: 'round' }], cobbler: [{ n: 9, color: '#c4924e', size: 0.028, is: 'round' }, { n: 7, color: '#3f3365', size: 0.0075, is: 'round' }],
 };
 
@@ -56,7 +61,10 @@ function cloud(): DataTexture {
   puff = new DataTexture(px, n, n, RGBAFormat); puff.magFilter = puff.minFilter = LinearFilter; puff.needsUpdate = true; return puff;
 }
 
+/** You see the bottom of the pot through these. */
+const CLEAR = new Set<RecipeId>(['berryTea', 'coffee', 'firTea', 'broth', 'vegBroth', 'boneBroth']);
 type Drawn = {
+  /** How it was made when it was drawn: with more in the pot it is drawn again. */ mix: string | undefined;
   g: Group; raw: Object3D | null; turned: Object3D | null; skins: { m: MeshStandardMaterial; from: Color; to: Color }[]; steam: { s: Sprite; at: number; m: SpriteNodeMaterial }[]; /** Where the steam comes off (m, in its own frame). */ from: { u: number; v: number; y: number }; swims: Object3D | null;
   soup: ReturnType<typeof soup> | null; /** The pot's food goes down as you eat from it. */ level: Group | null; pieces: { p: Piece; beads: InstancedMesh | null }[]; drops: Material[];
 };
@@ -74,14 +82,14 @@ export function createCooking(o: { copy(what: Prop): Object3D; things: ReadonlyM
   /** Its own colors, so this one can turn brown and the one in your pack does not. `to`: what it becomes; none: what it is. */
   const own = (of: Object3D, skins: Drawn['skins'], to?: string) => { const mine = new Map<Material, MeshStandardMaterial>(); of.traverse((m) => { if (!(m instanceof Mesh)) return; m.castShadow = false; m.receiveShadow = true; const was = m.material as MeshStandardMaterial; let is = mine.get(was); if (!is) { mine.set(was, (is = calm(was.clone()))); skins.push({ m: is, from: is.color.clone(), to: to ? new Color(to).multiplyScalar(is.map ? 1 : 0.42) : is.color.clone() }); } m.material = is; }); return of; };
   const make = (d: Dish, f: Under): Drawn => {
-    const g = new Group(), stand = new Group(), food = new Group(), skins: Drawn['skins'] = [], { where } = RECIPES[d.id], slot = d.slot ?? 0, pot = where === 'pot', hung = slot === HOOK, wide = slotsOf(d, f.kind).length > 1, at = wide ? between(placeAt(f.kind, slot), placeAt(f.kind, slot + 1)) : placeAt(f.kind, slot), size = hung ? 1 : HOBS[f.kind].size * (pot ? 0.86 : 1), bare = where === 'grate' && !inPan(f.kind), r: Drawn = { g, raw: null, turned: null, skins, steam: [], from: { u: at.u, v: at.v, y: at.y + (pot ? 0.17 : 0.03) }, swims: null, soup: null, level: null, pieces: [], drops: [] };
+    const g = new Group(), stand = new Group(), food = new Group(), skins: Drawn['skins'] = [], { where } = RECIPES[d.id], slot = d.slot ?? 0, pot = where === 'pot', hung = slot === HOOK, wide = slotsOf(d, f.kind).length > 1, at = wide ? between(placeAt(f.kind, slot), placeAt(f.kind, slot + 1)) : placeAt(f.kind, slot), size = hung ? 1 : HOBS[f.kind].size * (pot ? 0.86 : 1), bare = where === 'grate' && !inPan(f.kind), r: Drawn = { mix: d.mix, g, raw: null, turned: null, skins, steam: [], from: { u: at.u, v: at.v, y: at.y + (pot ? 0.17 : 0.03) }, swims: null, soup: null, level: null, pieces: [], drops: [] };
     stand.position.set(at.u, at.y, at.v); stand.rotation.y = at.turn; stand.scale.setScalar(bare ? 1 : size); stand.add(food); g.add(stand);
     if (!bare && !(f.kind === 'camp' && slot === 0) && !hung) { const m = iron(pot ? 'cooking_pot' : 'frying_pan'); m.position.set(pot ? 0 : -ROUND, 0, 0); m.rotation.set(0, pot ? 0.4 : 0, 0); stand.add(m); }
     if (f.kind === 'camp' && slot === 0) stand.scale.setScalar(1);
     const bits = PANS[d.id], mixed = MIXED[d.id];
     if (pot) {
-      const water = d.id === 'boiled', wet = water ? '#4f625f' : BROTH[RECIPES[d.id].makes as keyof typeof BROTH].wet; r.soup = soup(wet, water || d.id === 'berryTea' || d.id === 'coffee', water); shiny(r.soup.material); r.drops.push(r.soup.material); r.level = food; food.add(r.soup.mesh);
-      r.swims = swimming(SWIMS[d.id] ?? [], d.id.length); r.swims.traverse((m) => { if (m instanceof Mesh) { shiny(m.material as Material); r.drops.push(m.material as Material); } }); food.add(r.swims);
+      const water = d.id === 'boiled', wet = water ? '#4f625f' : BROTH[RECIPES[d.id].makes as keyof typeof BROTH].wet; r.soup = soup(wet, water || CLEAR.has(d.id), water); shiny(r.soup.material); r.drops.push(r.soup.material); r.level = food; food.add(r.soup.mesh);
+      r.swims = swimming(swimsIn(d), d.id.length); r.swims.traverse((m) => { if (m instanceof Mesh) { shiny(m.material as Material); r.drops.push(m.material as Material); } }); food.add(r.swims);
     } else if (isJoint(JOINT[d.id] ?? '')) { // one big piece, flat on the iron, its long way round the fire
       const id = JOINT[d.id]!, it = laid(o.things.get(id)!, id, bare ? Infinity : IN_PAN); own(it, skins, '#a06a3c'); it.position.y = bare ? 0 : FLOOR; it.rotation.y = bare ? Math.PI / 2 : 0.3; food.add(it);
     } else if (where === 'grate') {
@@ -91,8 +99,8 @@ export function createCooking(o: { copy(what: Prop): Object3D; things: ReadonlyM
       }
     } else if (bits) {
       const n = Math.min(bits.most, bits.each * d.n), all = (id: ItemId) => { const it = new Group(); for (let i = 0; i < n; i++) { const { object: one, size } = lying(o.things.get(id)!, id), a = (i / n) * Math.PI * 2 + 0.5, w = n < 2 ? 0 : bits.long > 0.12 ? 0.045 : 0.062; one.scale.setScalar(bits.long / Math.max(size.x, size.y, size.z)); one.position.set(w * Math.cos(a), FLOOR + (bits.long > 0.12 && i ? 0.006 * i : 0), w * Math.sin(a) * 0.9); one.rotation.y = bits.long > 0.12 ? 0.35 * i : a; it.add(one); } food.add(it); return it; };
-      r.raw = own(all(bits.what), skins, bits.then ? undefined : '#8a5a2c'); if (bits.then) { r.turned = own(all(bits.then), skins); r.turned.visible = false; }
-    } else if (mixed) for (const m of lumps(0.08, FLOOR + 0.008, mixed.raw.map(([n, c, s, f]) => [n * (d.id === 'fishCakes' || d.id === 'cattailCakes' ? Math.min(2, d.n) : 1), c, s, f] as [number, string, number, number?]), 5)) { own(m, skins, mixed.done); food.add(m); }
+      r.raw = own(all(bits.what), skins, bits.then ? undefined : bits.done ?? '#8a5a2c'); if (bits.then) { r.turned = own(all(bits.then), skins); r.turned.visible = false; }
+    } else if (mixed) for (const m of lumps(0.08, FLOOR + 0.008, mixed.raw.map(([n, c, s, f]) => [n * (d.id === 'fishCakes' || d.id === 'cattailCakes' || d.id === 'cornCakes' || d.id === 'panBread' ? Math.min(2, d.n) : 1), c, s, f] as [number, string, number, number?]), 5)) { own(m, skins, mixed.done); food.add(m); }
     r.steam = Array.from({ length: PUFFS }, (_, i) => { const m = new SpriteNodeMaterial({ map: cloud(), transparent: true, depthWrite: false, opacity: 0 }), s = new Sprite(m); g.add(s); return { s, m, at: i / PUFFS }; });
     g.position.set(f.x, f.y, f.z); g.rotation.y = f.yaw; return r;
   };
@@ -116,7 +124,7 @@ export function createCooking(o: { copy(what: Prop): Object3D; things: ReadonlyM
     object,
     /** Draws these, and takes away the rest. `under`: the fire each is on. */
     show(all: readonly Dish[], under: (d: Dish) => Under, /** Fires with a grate of their own: it lies there with nothing on it too. */ grated: readonly Under[] = []) {
-      for (const [d, r] of drawn) if (!all.includes(d)) { away(r); drawn.delete(d); }
+      for (const [d, r] of drawn) if (!all.includes(d) || r.mix !== d.mix) { away(r); drawn.delete(d); }
       const fires = new Map<string, Under>(grated.map((f) => [`${f.x.toFixed(2)} ${f.z.toFixed(2)}`, f]));
       for (const d of all) { const f = under(d); if (!drawn.has(d)) { const r = make(d, f); paint(r, d, false); object.add(r.g); drawn.set(d, r); } if (HOBS[f.kind].grate && d.slot !== HOOK) fires.set(`${f.x.toFixed(2)} ${f.z.toFixed(2)}`, f); }
       for (const [k, m] of grates) if (!fires.has(k)) { object.remove(m); grates.delete(k); }
