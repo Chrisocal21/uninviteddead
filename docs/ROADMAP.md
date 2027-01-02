@@ -32,7 +32,7 @@
 | June | Grow it and catch it | You eat what you planted, caught and picked. |
 | July | A home of your own | You can see how long you have lived there. |
 | August | Something is out there | You notice them, and they notice you. |
-| September | Rain and a calendar | The weather gets switched on, and the year starts to count. |
+| September | A calendar | The year starts to count, and the weather follows it. |
 | October | Getting ready | What you put away in the fall decides your winter. |
 | November | The first snow | You come out of a house, and it is snowing. |
 | December | The whole winter | You live through it, while it is winter outside your window, too. |
@@ -40,9 +40,9 @@
 **What the order is built on** (Chris, Dec 31, 10:40 AM: the base game first, see [DECISIONS.md](DECISIONS.md))
 
 - **January is only the base game:** what is built already goes live, then crafting, sounds, and taking over a place. Nothing new is started for weather, seasons or world events.
-- **A new part goes in switched off** when it is not part of the base game yet. One switch each, off for everybody, on for whoever tests it. The page "Try things out" in the mod menu is the first of these ([TRY_OUT.md](TRY_OUT.md)), and the rain is in there. A switch that is off costs nothing: it loads nothing, saves nothing and changes nothing for somebody else in the same world.
+- **A new part goes in switched off** when it is not part of the base game yet. One switch each, off for everybody, on for whoever tests it. The page "Try things out" in the mod menu is the first of these ([TRY_OUT.md](TRY_OUT.md)). The rain was in there until Chris switched it on for everybody (Jan 1, 2027). A switch that is off costs nothing: it loads nothing, saves nothing and changes nothing for somebody else in the same world.
 - **From spring on, more to do in the base game:** roads, bikes, a garden, a home of your own, animals.
-- **In the fall the year gets switched on:** rain and the calendar in September, stores in October, snow in November, the whole winter in December. Food and stores come before snow, so nobody is caught by it unprepared.
+- **In the fall the year gets switched on:** the calendar in September (the rain is on from January, Chris, Jan 1, 2027), stores in October, snow in November, the whole winter in December. Food and stores come before snow, so nobody is caught by it unprepared.
 - **2028:** Rockport first, with everything that works in Concrete by then. Each town has something no other town has.
 - **2029:** the parts that go deep, and the end.
 

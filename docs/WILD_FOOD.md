@@ -29,6 +29,19 @@ Days are days in the game, 24 minutes each. The same plant always grows in the s
 - The pack says how long something is still good for. You get a word when it is about to go, and when it is gone.
 - Food in an old save starts counting when the save is loaded.
 
+## Too much meat, and jars (Chris, evening of Jan 1, 2027)
+
+Hunting itself and cutting an animal up: [CAMP_AND_CRAFTING.md](CAMP_AND_CRAFTING.md), number 12.
+
+- [ ] **Chris: what becomes of cooked meat you have too much of.** Cooked meat and water make **broth.** With vegetables it is **vegetable broth.** With potatoes and carrots it is **stew.** **Yes:** broth is boiled, so it is safe, and it helps against thirst as well. **Idea:** meat that is past saving is bait for snares and fishing
+- [ ] **Chris asked if cooked meat can go on the drying rack.** Yes, it can: the USDA even tells you [to heat the meat first and dry it after](https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/meat-fish/jerky). So leftovers have two ways: the pot or the rack
+- [ ] How long it keeps: raw about a day, cooked a day or two, dried about a week
+
+### Jars
+
+- [ ] **Chris:** you put food up in jars. A jar is a jar with its lid on it, for good: fill it, eat it, wash it, fill it again. **No separate lids,** nothing to trade for and nothing to make. How many jars you have found is the limit
+- [ ] **Chris:** a **jar crate,** like a milk crate. It fits on shelves like the boxes do, at home and in the camper, and in the bed of the truck. **Idea:** it holds twelve
+
 ## Being sick
 
 - From baneberries, and from the things that made you sick before.
@@ -67,7 +80,7 @@ The recipe cards in kitchens are still there and work as before.
 
 - Seeds and materials in the food stores for what you grow yourself
 - More books in Concrete. The ones for Rockport are on hold
-- Smoking or drying meat, so it keeps without power
+- Smoking meat. Drying it: [CAMP_AND_CRAFTING.md](CAMP_AND_CRAFTING.md), "Drying rack"
 
 ## Read for this (Dec 30, 2026)
 

@@ -24,7 +24,7 @@ You watch them take the first turn. The nail turret starts. You planned for this
 
 ## Part 2: The Game
 
-**In one line:** explore by day, build a maze around your generator, and on every fifth night watch the whole valley try to walk through it.
+**In one line:** explore by day, build a maze around your generator, and when you start the lure tower, watch the dead of the whole town try to get to it.
 
 **The feeling:** you are the host. It is your house, your rules, and your floor plan.
 
@@ -35,9 +35,32 @@ You watch them take the first turn. The nail turret starts. You planned for this
 | When | What you do |
 |---|---|
 | Days 1 to 4 | Explore, scavenge, haul it home, build. A few stragglers at night. |
-| Day 5, afternoon | Fog starts. The radio says so. Last repairs. |
-| Night 5 | **Open House.** The horde comes. |
+| When you are ready | You start the lure tower (below). One tank is the whole fight |
+| Until that is built: night 5 | **Open House.** The horde comes, as in the game today |
 | The morning after | Pick up what they dropped, fix, rethink the maze |
+
+## The lure tower: our tower defense (Chris, evening of Jan 1, 2027)
+
+**No horde nights.** Chris: "I don't want to do horde nights. I want to do tower defense. So those are rare in these games." What comes instead is this tower, and the events that happen on the map by themselves ([WORLD_EVENTS.md](WORLD_EVENTS.md)).
+
+1. You build a **tripod** (3 sticks and 1 rope, in the first crafts already) and put the **mower motor** on top
+2. You fill it up and start it. It is loud, and **the dead go for the noise,** not for you
+3. **One tank is the whole fight.** You don't refill it. When it runs dry and the motor is still standing, you have made it
+4. **They can break it.** If nobody pays attention, they stand there until it is broken, and then you build a new one
+5. What you build around it is the tower defense: the place, the walls, the traps
+
+- [ ] **Chris:** in every town the trader asks for it. It is how they get rid of the dead in their town, and there is something in it for you
+- [ ] **Chris: afterwards the town is quiet.** The day after there is nobody. The next day one or two. Then clearly more every day. **Idea:** full again after about a week
+- [ ] **Chris: and the animals come back.** You see the difference: three deer where there was one. **Yes:** they get fewer again as the dead return, so the animals tell you how long you still have
+- [ ] **Idea:** the birds go quiet before a lot of the dead gather. No message and no meter
+
+**To settle before anybody builds it:**
+
+- What becomes of the house they walk through, with the open door and the generator as its heart? Claude's suggestion: it stays, and the motor is what stands in the middle of it
+- The fifth-night horde is in the game today. Claude's suggestion: it stays until the tower works, then it goes
+- [DEMO.md](DEMO.md) needs another ending, for example the first lure tower
+
+**Everything below this line about the generator, Open House and the fifth night is what the game does today.** It stays until the tower works.
 
 ## The generator
 
@@ -142,6 +165,7 @@ The Contractor is why one perfect maze never lasts forever.
 
 ## Open House
 
+- **On its way out:** it stays only until the lure tower works.
 - Every fifth night, once you have a generator. The day is always on your calendar.
 - Fog comes in at dusk. A siren goes one minute before.
 - They come from one direction at first, then two, then three. The map marks where.

@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01 08:55",
+  "updated": "2027-01-01 21:11",
   "plan": [
     { "day": "2026-12-30", "name": "Wednesday night", "about": "Built, and tried out before it goes live.", "items": [
       { "name": "This page", "state": "done" },
@@ -65,7 +65,14 @@
           { "name": "New things go in switched off, and get flipped on when they are ready", "state": "next" },
           { "name": "People who have never seen it play the first day", "state": "next" },
           { "name": "You hear where a sound comes from, and a room sounds like a room", "state": "now" },
-          { "name": "Several games side by side, with save points, and a save file on your computer", "state": "next" }
+          { "name": "Several games side by side, with save points, and a save file on your computer", "state": "next" },
+          { "name": "A tent for two, a rain barrel, and a drying rack beside the fire", "state": "now" },
+          { "name": "Your companion gathers, and helps to build what you placed", "state": "now" },
+          { "name": "Rain that comes and goes, and switches to try snow and storms", "state": "next" },
+          { "name": "Snares, and a way to drag home what you shot", "state": "next" },
+          { "name": "Broth and stew out of the meat you have too much of", "state": "next" },
+          { "name": "The pickup gets a new body, with PICKUP stamped into the tailgate", "state": "next" },
+          { "name": "Nights so dark that you want a light or a fire", "state": "next" }
         ]
       ] },
       { "month": "2027-02", "picture": "main-street", "name": "A town true to life", "goal": "Every street, house and hill is where it would be in a real town.", "blocks": [
@@ -95,6 +102,8 @@
           { "name": "Real highways, rivers and signs, so you find your way by them", "state": "next" },
           { "name": "A town where people held out for years: the first five houses", "state": "later" },
           { "name": "The forest from a laser scan of the real one, 18 years taller", "state": "next" },
+          { "name": "A sheriff station, a pawn shop and a hunting cabin", "state": "later" },
+          { "name": "A pond that fills up with rain and goes down over the summer", "state": "later" },
           { "name": "Low streets by the river where the water went through, and pushed everything in the houses to one side", "state": "next" }
         ]
       ] },
@@ -103,7 +112,7 @@
           { "name": "Camps outside that become yours", "state": "later" },
           { "name": "Warehouses and shops you can take over", "state": "later" },
           { "name": "Special benches around town: the saw shop, the auto shop, the bakery and the clinic", "state": "later" },
-          { "name": "The first trader, with a barge on the river", "state": "later" },
+          { "name": "The first trader, and he wants what you make, grow and hunt", "state": "later" },
           { "name": "A world you play with a friend is saved, and you can hand it over as a file", "state": "later" },
           { "name": "A box at home with boards, nails and tarps: as long as it is full, the house holds", "state": "later" }
         ]
@@ -126,13 +135,18 @@
           { "name": "Reasons to go back: a key that fits a door you remember", "state": "later" },
           { "name": "Bikes: quiet, no gas, and they fit on the truck", "state": "later" },
           { "name": "A junkyard where you pull the part your truck needs", "state": "later" },
-          { "name": "An old square two-seat pickup", "state": "later" }
+          { "name": "Cars made of real pieces that you take off, swap and make better", "state": "later" },
+          { "name": "The camper: a rack on the roof, an awning and drawers that open", "state": "later" },
+          { "name": "Fuel cans that are rare, and no trader sells one", "state": "later" },
+          { "name": "The pickup with a camper on it, for two to sleep in", "state": "later" }
         ]
       ] },
       { "month": "2027-06", "picture": "trout", "name": "Grow it and catch it", "goal": "You eat what you planted, caught and picked.", "blocks": [
         [
           { "name": "A garden with seeds you save yourself", "state": "later" },
-          { "name": "Snares, a fish trap and a chicken coop", "state": "later" },
+          { "name": "A fish trap and a chicken coop", "state": "later" },
+          { "name": "A field behind the house, in rows, with corn for the truck", "state": "later" },
+          { "name": "A second camp down at the river, with a dock to fish from", "state": "later" },
           { "name": "Food that is good for you or not, and a field guide that tells you", "state": "later" },
           { "name": "A box that fills you up before a trip", "state": "later" }
         ]
@@ -149,6 +163,10 @@
       { "month": "2027-08", "picture": "campfire", "name": "Something is out there", "goal": "You notice them, and they notice you.", "blocks": [
         [
           { "name": "A stray dog that warns you", "state": "later" },
+          { "name": "The lure tower: a loud motor on a tripod, and you hold it until its tank is empty", "state": "later" },
+          { "name": "A town that is quiet for some days after, and the animals come back", "state": "later" },
+          { "name": "Get bitten, and your old self walks around out there with your things", "state": "later" },
+          { "name": "An alarm at the airfield goes off by itself, and you go in and turn it off", "state": "later" },
           { "name": "Smoke and noise that give you away", "state": "later" },
           { "name": "Bears and cougars, and boxes that keep your food from them", "state": "later" },
           { "name": "A sprained ankle or a cut hand that slows you for days", "state": "later" },
@@ -157,7 +175,7 @@
           { "name": "An earthquake, when nobody expects one", "state": "later" }
         ]
       ] },
-      { "month": "2027-09", "picture": "rain", "name": "Rain and a calendar", "goal": "The weather gets switched on, and the year starts to count.", "blocks": [
+      { "month": "2027-09", "picture": "rain", "name": "Rain and a calendar", "goal": "The year starts to count, and the weather follows it.", "blocks": [
         [
           { "name": "Rain, fog and wet roads", "state": "built" },
           { "name": "Every day has a date, and you start on October 25", "state": "later" },
@@ -173,6 +191,8 @@
         [
           { "name": "A home that gets warmer the more you fix it up", "state": "later" },
           { "name": "A root cellar, food in jars, and mice that want it", "state": "later" },
+          { "name": "A crate for the jars, and clay pots you burn yourself", "state": "later" },
+          { "name": "A greenhouse that runs longer with every barrel you put in", "state": "later" },
           { "name": "Fall food: pumpkins, chanterelles, hazelnuts, apples and the salmon run", "state": "later" },
           { "name": "Wet clothes, a drying rack, and a cold that can turn bad", "state": "later" },
           { "name": "Short days, and nights that are really dark", "state": "later" }
@@ -217,7 +237,8 @@
         { "name": "Fresh greens in winter: a garden in water, without soil", "state": "later" },
         { "name": "A battery and solar panels next to the generator", "state": "later" },
         { "name": "A breaker box where you say what stays on", "state": "later" },
-        { "name": "Old hand pumps, springs and running water", "state": "later" }
+        { "name": "Old hand pumps, springs and running water", "state": "later" },
+        { "name": "The dam: open a gate, and there is power", "state": "later" }
       ] },
       { "name": "Other people", "why": "A town is worth the drive when something happens there.", "items": [
         { "name": "Traders in the towns, and no money: you trade what you make", "state": "later" },
@@ -229,6 +250,8 @@
         { "name": "World events, whether you go there or not", "state": "later" },
         { "name": "Voices on the radio, and some of them lead somewhere", "state": "later" },
         { "name": "Split up, and talk over walkie-talkies", "state": "later" },
+        { "name": "A handset for the radio, so that you can answer", "state": "later" },
+        { "name": "The ammunition run: a crate for the trader, from the next town", "state": "later" },
         { "name": "Up to four players", "state": "later" }
       ] }
     ] },

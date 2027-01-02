@@ -31,7 +31,7 @@ Things only Chris can judge. Nobody waits for them: work goes on. Newest on top.
 - [ ] **Stone pickaxe:** swing it at a rock. Two stones a blow, up to 50 in a big rock. Is that too much?
 - [ ] **Baskets, crates and the rack:** make a rack and a few baskets, put them in it, name one, pick one back out. Do they go in easily, and can you read the tags?
 - [ ] **Seats at the fire:** make a campfire, have a log with you, and look at one of the four rings on the ground. A chair you picked up goes there too
-- [ ] **The tent:** 6 branches and 2 rope, your companion next to you, then Tent in the crafting menu. Both sleeping bags should lie inside. Sleep in it, sleep in a bed somewhere else, then die: you choose where you wake up. With nothing to lie on, the bedroll key lets you sleep on the bare ground at night
+- [ ] **The tent:** 10 branches and 4 rope, your companion next to you, then Tent in the crafting menu. Both sleeping bags should lie inside. Sleep in it, sleep in a bed somewhere else, then die: you choose where you wake up. With nothing to lie on, the bedroll key lets you sleep on the bare ground at night
 - [ ] **The campfire:** find a cast iron pan in a kitchen, make a campfire and put meat on. Then take the grate out of a barbecue in a back yard and lay it over the fire: now there are four places, and an iron pot fits too
 - [ ] **The rain barrel:** pick up an empty barrel at the swap meet (letter T in "Go to"), make a rain barrel out of it beside a house, switch on rain in the mod menu and let time go by. Then drink from it or fill your bottles
 - [ ] **The workbench:** Crafting tab, by hand: 12 planks and 20 nails. Put a tool in its Tools tab: does it hang on its outline? Are 12 and 20 right? The big one: Mods menu, "A big workbench in front of me". The sliders for the rings are there too
@@ -51,9 +51,13 @@ Things only Chris can judge. Nobody waits for them: work goes on. Newest on top.
 
 ## Questions
 
-- [ ] **Rain:** should it be switched on, so that the rain barrel works?
-- [ ] **The tent:** 6 sticks and 2 rope, is that right?
-- [ ] **The companion:** what exactly has to happen before they start to help on their own?
+- [x] **Rain:** yes, on now, coming and going (Jan 1, evening)
+- [x] **The tent:** too cheap. 10 sticks and 4 rope (Jan 1, evening)
+- [x] **The companion:** once you have shown what you are doing, for example by placing something (Jan 1, evening)
+- [ ] **The boar:** does it stay, now that deer, rabbits, grouse, elk and a black bear live here?
+- [ ] **The bite:** does every hit turn you, or only some? And how long do you have?
+- [ ] **The guns that lie in Concrete today** (pump shotgun, sawed-off, hunting rifle): do they stay?
+- [ ] **The lure tower:** three questions, under "To settle" in [GAME_DESIGN.md](GAME_DESIGN.md)
 - [ ] **The two alleys:** is the one above Evergreen Manor the lane right at its north edge? And the one above Duffy the lane behind the garages?
 - [ ] **The cannabis shop:** which building did he see it in? We never built one. The green plus stands at the real spot now, just south of the highway
 - [ ] **The gym:** the real one touches the high school, so ours does too. Good like that?

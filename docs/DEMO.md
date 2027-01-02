@@ -10,7 +10,7 @@ About five people who have never seen the game play the first day without any he
 
 ## The free demo
 
-- **Concrete only, the first five days.** It ends after the first horde on night 5, right when people want more.
+- **Concrete only, the first five days.** It was to end after the first horde on night 5. There will be no horde nights any more (Chris, Jan 1, 2027), so it needs another ending. Idea: the first lure tower ([GAME_DESIGN.md](GAME_DESIGN.md)), right when people want more.
 - The full game, with the towns after Concrete, comes later. Whether that is in the browser or on Steam, and whether it costs something, is open.
 
 ## Before anybody else plays it

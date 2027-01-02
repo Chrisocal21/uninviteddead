@@ -142,7 +142,7 @@ These are notes, not changes. Nothing was changed.
 1. **Wood is far too easy,** and since Dec 30 so are scrap metal, cloth and spare parts. One stretch of fence pays for a small house. If building should feel earned, fences could give less, or only some of them could come apart.
 2. **Nails are not the limit either,** for the same reason. Without the wood, searching alone would not even pay for one small house (48 nails against 73).
 3. **Water runs out first,** after about 5 days. That fits "Make water safe" being one of the first goals, if that is the plan.
-4. **Ammunition runs short for the hordes,** even with the help when you are out. If guns are meant to be scarce, this works. If the hordes are meant to be shot, there is not enough.
+4. **Ammunition runs short,** even with the help when you are out. **Settled by Chris on Jan 1, 2027: that is how it should be.** You find some around town and that is basically it, the trader has one or two magazines, and here you fight with what you hold in your hand ([WEAPONS.md](WEAPONS.md), "Ammo").
 5. **Planks from searching are almost nothing** (about 4 in the whole town). Only toolboxes, trunks and truck beds have them.
 
 ## What this does not count

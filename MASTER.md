@@ -29,7 +29,7 @@ When a file says "Part 6", this table tells you where that is.
 | 3 | [RULES.md](docs/RULES.md) | The rules every AI tool follows |
 | 4 | [ROADMAP.md](docs/ROADMAP.md) | The phases at a glance |
 | 4 | [PHASE_TRACKER.md](docs/PHASE_TRACKER.md) | **Start here.** Then every task, tick boxes, handoff notes |
-| 4 | [JAN_1_EVENING.md](docs/JAN_1_EVENING.md) | **Newest.** What Chris decided on the evening of Jan 1, 2027: no horde nights, the lure tower, the pickup, corn fuel, events |
+| 4 | [JAN_1_EVENING.md](docs/JAN_1_EVENING.md) | What Chris decided on the evening of Jan 1, 2027, and which file each part went to |
 | 4 | [TWO_LANES.md](docs/TWO_LANES.md) | Everything Chris wants after two hours in the live game on Jan 1, 2027. It replaces earlier notes that are not done |
 | 4 | [TONIGHT.md](docs/TONIGHT.md) | What Chris decided on the night of Dec 30, and who does what |
 | 4 | [roadmap.json](game/src/roadmap/roadmap.json) | The list behind the page at `/roadmap`. Change it in the same push as the work |
@@ -100,7 +100,7 @@ Change a thing only in its own file. The original single-file plan is kept in [d
 
 1. **Task 0.3:** can the laptop draw a horde?
 2. **Task 0.7:** with gray boxes and one temporary damaging trap, is it fun to defend, inspect and improve your maze?
-3. **End of Phase 1:** after one full horde night, do you want to fix your base and go again?
+3. **End of Phase 1:** after one full fight (the lure tower, once it works), do you want to fix your base and go again?
 
 If any answer is bad, stop and bring it back to the planning chat.
 

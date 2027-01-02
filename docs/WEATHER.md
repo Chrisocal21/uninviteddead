@@ -6,6 +6,14 @@
 
 **Status: a plan. Nothing is built, and no library is added before Chris says yes** ([RULES.md](RULES.md)). Rain comes right after [TODAY.md](TODAY.md). Three things wait for it: boards, the rain barrel, wet clothes.
 
+## Switched on now (Chris, evening of Jan 1, 2027)
+
+- [ ] **Chris:** rain gets switched on now, coming and going, so the barrels fill.
+- [ ] **Chris:** the streaks are much too long. Mostly short flicks, only a few long ones close to you. Claude's number: about half of what it is now (`long` is 0.018 to 0.02 s in `game/src/tryout/rows.ts`), and fainter with distance
+- [ ] **Chris:** rain on your own view. Glasses or goggles on: water runs down them like down a windshield. Nothing on: you squint in hard rain. A cap on: water drips off the bill
+- [ ] **Chris:** on "Try things out", a switch of its own for falling snow and one for white ground, beside the ones for rain, and the same for other stormy weather. He wants to see snow now, not in November. **Idea:** thunder and lightning, strong wind, fog and a dark sky as switches too, all of them mixable, and one button each for a thunderstorm and a blizzard
+- [ ] Footprints, cold and getting stuck in snow wait for November, as planned
+
 ## What we take, and what we make
 
 | Part | From | Why |

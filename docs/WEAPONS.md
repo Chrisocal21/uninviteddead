@@ -55,7 +55,7 @@ Heavy weapons are left out for now: they do not fit the town, and they would mak
 
 **Chris, Dec 30, 2026:** you start with a couple of basic weapons, nothing special and nothing from the end of the game. Every other weapon has to be found, in certain areas on the map.
 
-- **Up front:** the service pistol, the sawed-off and the hunting knife, with few rounds.
+- **Up front:** the service pistol and the hunting knife, with few rounds. The sawed-off has to be found. **Concrete is for the melee weapons** (Chris, evening of Jan 1).
 - **The better the gun, the further you go for it** and the more dead stand in the way.
 
 The places below are suggestions by Claude, for Chris to change and add to. They are all places that exist.
@@ -90,6 +90,15 @@ Two kinds are in the game: pistol rounds and shells. Four more, brought in one a
 - The pump is a thing in your pack: one place, 7 lb. You can put it in a chest or a truck, and you lose it with your bag. The pistol and the sawed-off are always with you.
 - Both shotguns share the second place on the screen and its key (2). Press it for the one you held last, and again for the other one. The controller goes through everything you carry, as before.
 - Loading stops when you shoot. If the gun was empty, the first shell goes in, the pump is worked, and it shoots.
+
+### Where it comes from, and what Concrete is for (Chris, evening of Jan 1, 2027)
+
+- [ ] **Chris:** you find some around town, and that is basically it. The trader has a very small stash, one or two magazines. Buy him out, and he tells you: he won't have any for a while, but they have some in Rockport
+- [ ] **Chris:** that is a mission too: you bring back his new supply. **Yes:** a crate you pick up in Rockport, and then he has stock again. So it is your first trip out and a reason to come home
+- [ ] **Chris:** somebody in Rockport sells ammunition. It is the first place you go to after Concrete
+- **Chris, what Concrete is:** home base. You set up here, and you learn to fight with what you hold in your hand. All the melee weapons are here. When you have done all you can, you are ready for the next place
+- It goes with "Concrete first" in [DECISIONS.md](DECISIONS.md): Rockport stays on hold, so the trip comes later. Until then the trader only says the line
+- **Open:** the pump shotgun, the sawed-off and the hunting rifle lie in Concrete today. Do they stay?
 
 Ammo is meant to run out ([BALANCE.md](BALANCE.md)). A new kind does not make the others more common, and the dead carry more of what you have a gun for.
 

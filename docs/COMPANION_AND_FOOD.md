@@ -13,6 +13,14 @@ Chris, Dec 28, 2026. **The companion's part is built** (Dec 30, 2026, H.27), the
 - Meat by the part of the animal, like Open Most Days, with recipes for each part.
 - Maybe a full list of food and recipes from Cookbookverse: benefits, buffs, meals, snacks, teas, coffee.
 
+## What they do by themselves (Chris, evening of Jan 1, 2027)
+
+The same for Nora and Wes. **Chris:** they only start once you have shown what you are doing, for example by placing something.
+
+- [ ] **Yes:** they do small, obvious things by themselves: feed the fire, pick up what you walked past, watch your back while you search. Never the big ones: crafting, leaving camp. Those are your call
+- [ ] **Chris:** when you place something to build, they put in what they carry, then they get what is missing: sticks, fiber, logs
+- [ ] **Chris:** they cut up an animal you shot and bring the meat to the rack
+
 ## What the companion can do today (built)
 
 Follow, wait, come back from anywhere, ride in the truck, crouch when you do, fight the dead in three ways, help themselves up, and use doors. They shut the door behind you both. They have a pack of their own. They search for loot near you, and go out for supplies alone. Since Dec 30, 2026 they also keep a distance as a lookout or cover your back, call out what comes from behind, gather wood, logs, fiber and stones for you, mend what you built, take things apart for parts, and tell you what they would do next (H.27 and H.36 in the tracker). **They do not farm, hunt or fish yet.**

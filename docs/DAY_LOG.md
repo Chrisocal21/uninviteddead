@@ -6,9 +6,9 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Jan 1, 2027, 5:40 PM
+**Last update:** Jan 1, 2027, 9:14 PM
 
-- **Step:** Part 2 of Chris's paste of 5:20 PM, from the top: [CAMP_AND_CRAFTING.md](CAMP_AND_CRAFTING.md), "Next, from the top". Now: the drying rack. Nothing goes live until Chris says yes
+- **Step:** tonight's list at the top of [TODAY.md](TODAY.md). Now: the drying rack. Nothing goes live until Chris says yes
 
 | Step | From to | State |
 |---|---|---|
@@ -24,17 +24,15 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 | Tent and sleep | 5:21 to 5:33 | built, not seen in the game yet |
 | Campfire without a grate, pan, pot, barbecue grates | 5:33 to 5:36 | built, not seen in the game yet |
 | Rain barrel (it fills once rain is switched on) | 5:36 to 5:40 | built, not seen in the game yet |
-| Drying rack | 5:40 to 6:15 | in work |
-| Building together | 6:35 to 7:20 | a guess |
-| Playing Wes or Nora, and switching | 7:20 to 8:20 | a guess |
-| Learning by looking | 8:20 to 8:35 | a guess |
-| The trader | 8:35 to 9:20 | a guess |
-| Food, thirst and the dead | 9:20 to 9:40 | a guess |
-| The map and the phone | 9:40 to 9:55 | a guess |
+| Notes fetched, story taken off GitHub, the evening sorted into its files | 8:45 to 9:14 | done |
+| Drying rack | 9:14 to 9:30 | in work |
+| Your companion's jobs | 9:30 to 9:50 | a guess |
+| Cutting up an animal, and the tent's new price | 9:50 to 10:00 | a guess |
+| Boiling water, then the stove | 10:00 to 10:25 | a guess |
 
 - **Done:** the trees at the edge (letter Q in "Go to"), section 1 in the south-west (letters R and S, number 30), the swap meet (letter T), the gas station (number 55), the new start spot at the grocery store, the stone axe and the stone pickaxe (Crafting tab, by hand), the stick basket, the stick crate, the wood box and the storage rack (Crafting tab), the workbench with its tabs, its upkeep and its ring, and Pull or Don't pull on every box, and four seat spots round a campfire
 - **Half done:** the camp of the survival lane. The companion has no footlocker of their own yet, and mice do not get into food yet. The clean bandage waits for the drying rack. A companion played by the game has no gun
-- **Next:** the steps in the table, in that order. The opening waits until Chris has picked a house
+- **Next:** the steps in the table, in that order. Tomorrow's list waits for his yes. The opening waits until Chris has picked a house
 - **The live game:** to go back to the game of Dec 31 there is the tag `before-2027-01-01`
 - **Stuck or broken:** nothing. The speed of the new places is not measured yet. To decide: near the new start no house can be entered yet, the nearest rooms are 500 m away, and the first hammer still lies in the house by the old bridge
 - **Waiting on Chris:** his GO for one look in the game (trees, section 1, swap meet, gas station, new start, stone axe and pickaxe, baskets and rack, workbench, seats, speed), his yes to the new kinds of houses, his yes for the quick fixes and save slots to go live (`day/jan-1`), and the six Meshy clothes in `assets-inbox`. What he can try is in [CHRIS_TESTS.md](CHRIS_TESTS.md)

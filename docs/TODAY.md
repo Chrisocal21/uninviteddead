@@ -1,4 +1,31 @@
-# Today: Dec 31, 2026
+# Today
+
+## Tonight, Jan 1
+
+In this order. Nothing goes live without Chris's yes.
+
+- [ ] 1. The drying rack: meat, fish, cooked meat, hides, boiled rags (medium)
+- [ ] 2. Your companion gathers, helps you build, and brings the meat to the rack (large)
+- [ ] 3. Cutting up an animal: meat, a hide and bones, faster with a better blade (medium)
+- [ ] 4. Boil river water in a pot you can see, then cook on a stove (large). **Chris:** what does a stove burn after 18 years?
+- [ ] 5. In between: the tent costs 10 sticks and 4 rope (small)
+
+## Tomorrow, Jan 2
+
+Suggested by Claude. **Chris:** nothing here starts before your yes.
+
+1. Look at everything of today in the game and measure the speed (medium). **Chris:** needs your GO, about 15 minutes
+2. Rain on, coming and going, with much shorter streaks (small)
+3. Switches to try snow, white ground and storms (medium)
+4. Rain on your own view: goggles, a cap, squinting (medium)
+5. Torch, tripod and rough crafting table, the first crafts that are still missing (medium)
+6. The log: one short round for a stool, a chopping block and firewood (medium)
+7. Snares, and dragging an animal home (medium)
+8. Play Wes or Nora, and switch between them (large)
+9. Learn a blueprint by looking at something somebody built (small)
+10. The trader (large). **Chris:** the neighbor's house for the opening is still yours to pick
+
+# What was written for Dec 31, 2026
 
 *Part 4 of the plan. The map of all parts is in [MASTER.md](../MASTER.md). Written by the chat at 7:30 AM from what Chris said on the phone this morning.*
 
@@ -30,7 +57,7 @@ Where the laptop stopped at 3:22 PM. Everything is on GitHub, nothing on `main`:
 
 **Chris only ever pastes one sentence: "Fetch notes and read the top of docs/TODAY.md."** Everything new stands here, newest first. Read it, take what is not ticked yet, write in your day log which lines you have. Reading it twice does no harm.
 
-- [ ] **Jan 1, 2027, 7:45 PM. Chris's evening on the phone: [JAN_1_EVENING.md](JAN_1_EVENING.md).** No horde nights any more, the truck gets a new body, corn fuel, the lure tower, events. Read it, finish what you are doing, and start nothing out of it until Chris says so
+- [x] **Jan 1, 2027, 7:45 PM. Chris's evening on the phone: [JAN_1_EVENING.md](JAN_1_EVENING.md).** Sorted into its files on Jan 1 in the evening. What gets built of it stands at the top of this file
 - [ ] **3:15 PM. First of all: Chris wants to hear the new sound now.** Start it for him: [LISTEN.md](LISTEN.md) *(started at 3:20 PM on port 5190 from `wip/sound`, comes up without errors, waits for his ears)*
 - [x] **After every building: fetch `notes` again by yourself and look here.** Then Chris does not have to paste anything *(the laptop now looks every 20 seconds by itself while it runs, since 3:10 PM)*
 - [ ] **3:07 PM. Ducts, vents and the boxes on the roof,** part of pass 4 in every bigger building: "Five passes" in [THE_LIST.md](THE_LIST.md)

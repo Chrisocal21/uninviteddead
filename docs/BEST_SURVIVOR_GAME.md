@@ -67,6 +67,7 @@ The 10 things that matter most, in order.
 ### Our trader
 **Who.** One in each town, called "the trader" until Chris names them. No backstory until Chris wants one.
 - **Concrete: the closed clinic** (as planned in WHATS_NEXT). The man with the gray beard and work vest, `people/trader.glb`. He has medicine, seeds, paint, glass, curtain cloth and recipe pages. He is always short of fresh food.
+- **Changed again, Jan 1, 2027: she is parked,** out for now and kept for later. The first trader is the man with the camp by the dirt road ([CAMP_AND_CRAFTING.md](CAMP_AND_CRAFTING.md), number 8). What stood here before:
 - **Changed by Chris, Dec 31, 2026, 9:27 AM ("Definitely"): the first trader is a grumpy old woman with a barge on the Skagit.** She ties up at the landing by Concrete every few days, and only on those. She trades hard, remembers whether you were fair, warms up slowly, and keeps the good things for you when you brought what she was short of. She hears what goes on up and down the river, so she is also how you learn what is out there. Everything below about fair swaps, five signs and never being too good holds for her too. We have no old woman among our people yet (`people/` has one woman, with a white shirt), and no barge.
 - **Rockport: the river trader.** Our `people/fisherman.glb` has 52 bones with fingers, so he can use the same moves. He has rounds, smoked fish, hides, rope, lures and truck parts. He is short of medicine, tins and tools.
 

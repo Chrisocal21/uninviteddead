@@ -216,7 +216,7 @@ Rust, moss and holes come after that, through `age.ts`, together with all the ot
     - The hint says **"Ring the bell"** and nothing else. No warning, no "are you sure", no word about it in the goals or in a tip
     - It is loud, beautiful, and you hear it in the whole valley. Then it fades out, and for about 20 seconds nothing happens at all. That silence is the joke
     - Then they come up the hill from all sides, most of them by the stair. As many as fit that day: a handful in the first days, a real horde later, never more than the map holds
-    - It takes no place of the horde on the fifth night. This one comes on top
+    - It has nothing to do with the lure tower. This one comes on top
     - The other player is not told who did it. He sees his friend stand there with the rope in his hand
     - Once a day. If you are alone, your companion never rings it, but has something to say about it if you do
 - [ ] 18. The church in the old lodge hall
@@ -298,6 +298,24 @@ Three states of the water, one number for the whole valley, slow enough that you
 - [ ] 59. The cement company's office with walls ten inches thick. Check first if it is the same building as number 10
 - [ ] 60. The motel with a restaurant on the highway
 - [ ] 61. The garbage and recycling station east of town
+
+## Places to add, and things to find (Chris, evening of Jan 1, 2027)
+
+- [ ] **Chris:** a sheriff station. It is a building of its own and it is missing on the map (number 12 has the sheriff inside the town hall)
+- [ ] **Chris:** a pawn shop, as a new building. The video store, the laundromat and the pizza place in the strip mall stay
+- [ ] **Chris:** a hunting cabin at the end of the dirt road that leads away from number 31
+- [ ] **Chris:** every bigger place has one special thing of its own. Everybody who plays can find it once, and there is no second one. You can craft something like it, one step worse. The list is private
+- [ ] **Chris:** some places are locked, and you work your way up to them: bolt cutters, then a lockpick, then a grinder, which is loud
+- [ ] **Chris:** balls lie about, and you can pick them up and throw them
+- **Chris:** forget everything outside of this town for now. It is the only map there is
+- [ ] **Chris:** a lot more bushes, everywhere. Nobody has cut anything back for 18 years. Thickest by the woods and the river, overgrown in town. It belongs to the aging, so it comes once the buildings stay put
+
+### A second place: the river camp
+
+- [ ] **Chris:** you can build and hold more than one place. Down at the lower river by the kayak launch (40): a little house, a dock to fish from, and your things down there. It is far from home, all the way across the map by the highway, so it is worth staying a few days
+- **Chris:** it is the test for having several bases, before other towns open
+- [ ] **Idea:** trout all year, salmon only in the fall
+- [ ] **Chris:** the dock has a roof, so you can sit there. **Yes:** a bench under it, and sitting on it is a short rest
 
 ## Not in the game, and why
 

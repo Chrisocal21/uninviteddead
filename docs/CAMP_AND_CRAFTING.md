@@ -42,7 +42,7 @@
 
 - [x] The bed of a camp is a **tent** now, not a bedroll. The companion's own bedroll is not needed any more
 - [ ] The two don't start with nothing. Each has a pistol, a hunting knife, the clothes they wear, an empty water bottle, a tarp and a sleeping bag. Built, except the companion's pistol: a companion played by the game cannot shoot yet
-- [x] The tent is for two: one tarp on the ground, one as the roof, sticks and rope to hold it, both sleeping bags under it. You only have to find the sticks and the rope. Start with 6 sticks and 2 rope, a guess by Claude. Built: the tarps and sleeping bags come out of both packs while your companion is within 30 m
+- [x] The tent is for two: one tarp on the ground, one as the roof, sticks and rope to hold it, both sleeping bags under it. You only have to find the sticks and the rope. It costs 10 sticks and 4 rope (Chris, evening of Jan 1: 6 and 2 was too cheap). Built: the tarps and sleeping bags come out of both packs while your companion is within 30 m
 - [x] The look: a classic survivor tent, old and patched. Look at our tent and tarp models first
 - [x] More people need more room: build a second tent for two. No bigger one
 - [ ] The sleeping bag is their own. It can't be crafted, and you can pick it up whenever you want. You only lose it if you leave it at a place that falls apart. Then you make a makeshift one, or trade for a new one, which is expensive. Built, except losing it and trading for one: nothing falls apart completely yet, and the trader is step 8
@@ -61,11 +61,11 @@
 
 - [x] You need an empty barrel. They are at the swap meet, in the self storage and behind the gas station. Built: with a spare part for the tap and a cloth it becomes a rain barrel
 - [x] It only fills when it rains. **Changed:** rainwater is safe to drink right out of the barrel. River water still has to be boiled. Built: 20 bottles, full after 5 hours of hard rain at the edge of a roof, and a quarter as fast under the open sky. It already fills from the rain in the mod menu
-- [ ] Chris wants it to rain on and off. Rain is still switched off, so that waits for his yes
+- [ ] It rains on and off, so the barrels fill. Chris said yes in the evening of Jan 1. How it looks: [WEATHER.md](WEATHER.md)
 
 ### 4. Drying rack
 
-- [ ] Sticks and rope, as in the table below. Raw meat goes bad in about a day, dried meat keeps about a week
+- [ ] Sticks and rope, as in the table below. Raw meat goes bad in about a day, cooked meat in a day or two, dried meat keeps about a week. Cooked meat can go on it too
 - [ ] It dries more than meat: wet wood into good firewood, hides into rawhide, herbs for medicine. Sap and dry wood make pitch, for torches and to seal the rain barrel
 - [ ] One of the two can stay at camp and look after it
 
@@ -90,7 +90,14 @@
 
 - [ ] You talk to him by picking a line with a key, as in Doom: Trade, Missions or Talk
 - [ ] No cutscene. What he says stands at the top of a small trade window, and you still see the world around it. Your things on the left, his on the right, the trade in the middle
-- [ ] He wants what the world has run out of: batteries, medicine, lighters, seeds, pelts, fish and all kinds of meat. It changes with the season. He never sells meat
+- [ ] What he takes changes with the season. He never sells meat
+- [ ] **Yes:** he wants what you make, not what you loot: meat, hides, fish, jars of stew. **Chris:** and what you grow or pick, like berries. So the farm and the hunt are your income
+- [ ] **Yes:** what you have put up yourself is worth more than the raw thing: jam, pickles, vegetables in jars
+- [ ] **Chris asked how the jars last if you sell them full. Yes, to both:**
+  - **He gives you an empty jar back** for every full one, like a deposit
+  - **Clay crocks** that you make yourself: clay from the river, burned in a fire pit. Heavy and lumpy, as many as you like, for the stores at home. Glass jars are only found
+- [ ] **Yes:** simple missions: clear a house for him, bring him ten hides, go and look at a place. You get what you can't make, like ammunition or seeds
+- [ ] His small stash of ammunition, and the trip for his new supply: [WEAPONS.md](WEAPONS.md), "Ammo"
 - [ ] He sells the snacks every trader has, and rations
 - [ ] Two radios cost one pack of batteries. They run on batteries, and with them Wes and Nora can talk when they are apart
 - [ ] Sugar packets can be found. **Idea:** one gives a little energy, like a small soda, and a bag of them trades well
@@ -99,7 +106,16 @@
 
 - [ ] Salty snacks like chips and jerky are the food you find most, and they make you thirstier. For real meat you hunt
 - [ ] Thirst is slow: about three quarters of a day before it is a problem. Hunger is faster
+- [ ] **More from the evening of Jan 1, "The dead" below**
 - [ ] The dead stand in clumps in certain places, like Main Street and up north, so you can avoid them. The south-west is off the beaten path and quieter
+
+#### The dead (Chris, evening of Jan 1, 2027)
+
+- [ ] **Yes:** by day they are slow and scattered, at night more of them move. It fits the dark nights
+- [ ] **Chris:** many more of them, later. The plan for it is his: 20 at a time until the limit is found
+- [ ] **Chris: if you get bitten, you turn into one of them.** **Yes:** you wake up at your bed, and your old body walks around out there as one of the dead, with your things on it. You go and get them back. Today every hit only costs health, and the bag lies where you fell
+- [ ] **Idea:** not every hit is a bite, or the first fight would be the end. A bite gives you a fever, and you have about a day to finish what you are doing. With a friend in the game, you can turn while he stands next to you
+- [ ] **Chris:** no marker on the map for your things, and none in the world. **A mark on the compass,** and you follow it
 
 ### 10. The map
 
@@ -110,7 +126,22 @@
 
 - [ ] The guided part is short, and then the game is open. It stands in `docs/private/START.md`. Build it when Chris has picked the house it needs
 
-### 12. Talked through next, nothing to build yet
+### 12. Hunting, and cutting it up (Chris, evening of Jan 1, 2027)
+
+What becomes of the meat, and the jars: [WILD_FOOD.md](WILD_FOOD.md).
+
+- [ ] **Yes:** what lives here: deer, rabbits, grouse, now and then an elk, and a black bear as the rare dangerous one. Today the game has deer, rabbit, boar and bear, so grouse and elk are new. The boar is not on the list. **Open:** does it go?
+- [ ] **Yes:** before you have a bow, you set snares, out of rope and sticks, on a rabbit trail, and look again later. The pistol gets you a deer too, but it is loud and brings the dead
+- [ ] **Yes:** you cut an animal up with the hunting knife from the first day. You walk up and hold a key. It gives meat, a hide and bones. A better blade is faster and gets you more. The hide is for the bellows of the forge. **Idea:** a short fade, no close look at it
+- [ ] **Yes:** or you bring the whole animal to camp first and waste nothing. Three ways: you drag it, slowly and without running. You make a **travois,** two long poles with a net between them, and pull it behind you, faster. Later it goes in the bed of the pickup
+
+### 13. Night, the phone, and what you may not break (Chris, evening of Jan 1, 2027)
+
+- [ ] **Chris:** nights are really, really dark. No street lights. The moon, a torch, a lantern or a flashlight, or you stay in by the fire
+- [ ] **Chris, decided before:** early on a radio with a crank charges the phone (10 in [TWO_LANES.md](TWO_LANES.md)). **Idea:** it lies in an emergency kit at home
+- [ ] **Chris:** you can't take apart or use up something the story still needs
+
+### 14. Talked through next, nothing to build yet
 
 - The three ways to live: a camp outdoors, taking over a house, building your own. The camp comes first. More ways to make a camp your own come later
 
@@ -161,6 +192,13 @@
 - [ ] Running drains energy, walking brings it back. The longer you are up, the more of the bar turns red, and energy cannot go above that until you rest. Sitting wins a little back: by the fire the most, then a chair, then the car
 - [ ] Soda: about half the thirst of water and a little energy, then a crash that costs more than it gave
 - [ ] Thirst and energy drop too fast right at the start. Slow them down on the first day
+
+### Hurt, cold and hot (Chris, evening of Jan 1, 2027)
+
+- [ ] Already a yes from before ([NIGHT_IDEAS.md](NIGHT_IDEAS.md)), now with the rest: a cut bleeds until you put a bandage on it. A sprained ankle from a fall makes you slow until you put a splint on it
+- [ ] **Chris: a body temperature.** **Yes:** one bar for warmth. Rain, wind and night pull it down, wet clothes faster. A fire, a roof, dry clothes and hot broth bring it back. Cold costs you energy, very cold costs you health
+- [ ] **Yes:** summer is the other way round. Heat makes you thirsty faster, and running in it costs more. **Chris:** so you go down to the river and fish, where it is cooler. Shade and water cool you down
+- [ ] **Clothes do a job** (the six that are coming): the rain jacket keeps you dry, boots save your ankle, the cap keeps the rain out of your eyes. **Chris:** gloves are against **blisters.** **Yes:** chop for too long with bare hands and you swing slower until they heal
 
 ## Models
 

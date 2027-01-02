@@ -14,6 +14,26 @@ Chris: some of what Deadside does may fit, a lot of it he does not want to steal
 - **So every event is a choice:** go for it, use the quiet streets for something else, or stay in and shut the door.
 - **Left out:** armed patrols, camps full of gunmen, a briefcase to steal on the road. They are that game's own ideas, we have no people who shoot, and 24 bodies close by is about what a browser carries.
 
+## Alarms that go off by themselves (Chris, evening of Jan 1, 2027)
+
+The first kind of event, before the drop.
+
+- [ ] **Chris:** about every 21 days something goes off somewhere on the map, all by itself. The noise pulls a horde there, and you go in and turn it off. It has nothing to do with a person, it just happens
+- [ ] **Chris:** emergency alarms, at the airfield, at the dam, and in other places. **The airfield comes first, only that one.** More kinds of events follow. **Idea:** each alarm is turned off in its own way, and some need a tool you have to find first
+- It fits the dam warning siren (49 in [THE_LIST.md](THE_LIST.md)). The other events below keep their own, shorter pace
+
+### Where the power comes from after 18 years (Chris asked, looked up)
+
+- **The panels still work.** They lose [about half a percent a year](https://www.nrel.gov/state-local-tribal/blog/posts/stat-faqs-part2-lifetime-of-pv-panels.html), so about nine tenths are left
+- **The batteries do not.** Lead ones last [3 to 5 years, the best lithium ones 10 to 15](https://www.jackery.com/blogs/knowledge/how-long-do-solar-batteries-last-lifespan-replacement). So the alarm at the airfield goes off **by day, when the sun is on the panels,** and dies down in the evening. If you want power there at night, you bring a battery. That is Chris's own thought: "Maybe they need a battery to start charging"
+- **The dam does not run by itself.** The manager of the Hoover Dam says [the filters clog and the unit shuts down](https://www.power-technology.com/features/hoover-dam-maintenance-covid-19-hydro-generation-lake-mead-climate-change-post-apocalypse/) when nobody is there. So it stands still until you start it, and an alarm there needs a reason of its own
+
+### Places with power
+
+- [ ] **Chris:** the tower at the airfield. You go up, flip a switch, and there is a place to charge your phone. You hang out up there and listen to the radio
+- [ ] **Chris:** the radio only listens. There is no microphone. Voices and bits of talk, nobody you can answer. **Yes:** a handset much later
+- [ ] **Chris:** the dam. You flip a switch, the gates open and a generator starts, and you can charge your phone there as well
+
 ## The drop
 
 1. **You hear it first.** A helicopter, from down the valley, about a minute before you see it. No mark on the map and no message.
@@ -90,7 +110,6 @@ Who these people are is not written down here.
 
 | Event | What happens | Why it is good for us |
 |---|---|---|
-| An alarm goes off in a shop | The dead gather there, and the far side of town is quiet | Uses the same noise rule, needs no new model |
 | A pack on the move | 10 to 15 of them come down the highway by day and through town. You hide, or lead them off | The horde at another hour, with a way out |
 | The salmon run | For two days the river is full. Good fishing, and bears come for it too | Belongs to this valley. Fishing and bears are in |
 | A light that was not there | One house has a light at night. In the morning somebody has gone and left something | Makes the town feel lived in, needs nobody who talks |
@@ -101,7 +120,7 @@ The ten small things that find you (6.7) are the little brothers of these. They 
 
 ## Rules for all of them
 
-- **One at a time, about every second or third day.** Never the first two days, and never on the day of a horde.
+- **One at a time, about every second or third day.** Never the first two days, and never while a lure tower runs. The alarms above come about every 21 days.
 - **The world tells you, not the screen:** a sound, smoke, a light, birds going up.
 - **It goes on without you.** Nothing is lost for good if you stay home.
 - **It never beats looting.** If players start to wait for the next crate, there is too much in it. That is what happened to Conan's caravans ([BEST_SURVIVOR_GAME.md](BEST_SURVIVOR_GAME.md), part 3).
@@ -117,7 +136,7 @@ The ten small things that find you (6.7) are the little brothers of these. They 
 - [ ] Its sound, made in code like the others, louder and duller with the distance
 - [ ] No row in the speed log more than 5 fps slower while it flies over
 
-**First to build:** the noise, then the drop with food and first aid only. If going for it is exciting, the other crates are quick.
+**First to build:** the noise, then the alarm at the airfield, then the drop with food and first aid only. If going for it is exciting, the other crates are quick.
 
 
 ## A crash on the road (Chris, Dec 30, 2026, late evening; a plan, not started)
@@ -126,4 +145,4 @@ The biggest event of all, and the rarest. Something heavy has gone off the road,
 
 ## They take turns (Chris, Dec 30, 2026, 9:00 PM)
 
-One event at a time, and the next one is in another town, round and round. So there is always a reason to travel, and to have a camp in more than one town: a bed, a box and a fire near where things happen. The idea of a cycle is common in open world shooters; places, kinds and texts are our own.
+**For now there is only Concrete** (Chris, Jan 1, 2027: forget everything outside of this town), so this waits. One event at a time, and the next one is in another town, round and round. So there is always a reason to travel, and to have a camp in more than one town: a bed, a box and a fire near where things happen. The idea of a cycle is common in open world shooters; places, kinds and texts are our own.

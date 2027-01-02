@@ -102,11 +102,11 @@ Whoever understands the power understands this. The same tool, with a hose in pl
 - **Why:** at first you carry water from the river. With a barrel at your base you do not have to go out for it any more. You notice that on the first morning.
 - **How:** it stands under a downspout or the edge of a roof, on the town's houses and on what you built. Anywhere else it says why not. More barrels, more water.
 - **It is safe to drink** right out of the barrel (changed by Chris, Jan 1, 2027). Only river water still has to be boiled. Your plants take it as it is.
-- **Numbers to start with (Claude):** it holds 20 bottles, and one good rain fills it. It only fills when it rains (Chris, Jan 1, 2027), and rain is still switched off until he says yes.
+- **Numbers to start with (Claude):** it holds 20 bottles, and one good rain fills it. It only fills when it rains (Chris, Jan 1, 2027), and since the evening of Jan 1 the rain gets switched on ([WEATHER.md](WEATHER.md)).
 - **The look:** faded blue plastic, chalky from the sun, a bit of moss, the top cut open with a screen over it, a small tap low down, two blocks under it. You see how full it is from above. The blue drum in the game is another thing: a dark steel oil drum, for storage. So the barrel is new and made in code. The gutters and downspouts are drawn already.
 - **Where it comes from:** one stands by a house in Concrete and shows how it is done. Empty ones are at the swap meet, in the self storage and behind the gas station (Chris, Jan 1, 2027). It is heavy when it is full, so empty it before you take it along.
 
-**This needs one thing first:** planters you can build and plant at your own home. Today only the three old back yards grow anything.
+**This needs one thing first:** planters you can build and plant at your own home, and rows in the field behind it ("The garden and the greenhouse" below). Today only the three old back yards grow anything.
 
 ### From the first barrel to a garden without soil (Chris, Dec 31, 2:22 PM)
 
@@ -125,6 +125,31 @@ Whoever understands the power understands this. The same tool, with a hose in pl
 | 9 | **A room full of it:** pipes with holes, a small pump, lamps. In January the sun is [not enough even for lettuce](https://extension.unh.edu/resource/hydroponics-home) that far north, so in winter the lamps decide. **Fresh food in the snow** | A lot, and always |
 
 **The laundromat, step by step** (Chris, 2:21 and 2:22 PM: yes): generator, pump, hose, one washer. The water comes from the river or from barrels at its own downspouts, whichever you like. Barrels alone are not enough, and there is a real reason: a coin washer wants [at least 15 PSI](https://argo.webstaurantstore.com/crossover-3-5-cu-ft-washer-and-7-cu-ft-gascoin/865GASCOINCOMBO.html), and for that a barrel would have to stand about 35 feet up. So the barrels feed the pump, and the pump feeds the washer. One machine at a time. The others stay dead and are good for parts: hoses, belts, motors, a drum that makes a fire pit.
+
+### More water, later (Chris, evening of Jan 1, 2027)
+
+- [ ] **Chris:** the small pond south of the highway fills up from rain and melting snow, and goes down over the summer and when you water from it. Not safe to drink, good for the garden. It needs a water level of its own: today all water is one fixed sheet (`land/world/water-sheet.ts`). **Idea:** grates in the streets, only to look at, and a slider for the pond on "Try things out"
+- [ ] **Chris:** you haul water, more each time: 5-gallon jugs, barrels in the truck, and late in the game a tank truck
+- [ ] **Chris:** watering stops being a chore once you find the right tool: pipes from the barrels or the pond to the garden, later sprinklers. No running water in town
+
+## Corn, the still and the farm (Chris, evening of Jan 1, 2027)
+
+- **Settled by Chris, again:** the pickup runs on corn fuel only, because it forces you to farm. Propane is for the generator. As in [NIGHT_IDEAS.md](NIGHT_IDEAS.md): you find a little fuel, never enough
+- [ ] **Chris:** the farm is behind the home house, where the trees begin. **Yes:** you clear a patch there, the logs go into building, and the still stands at the edge, between the corn and the garage
+- [ ] **Chris:** more than one still, so you can fuel up in more than one place. **Yes:** the big one at home, and cans for the road
+- [ ] **Chris:** fuel cans are rare. They lie in many places, but far apart, and you start with very little. **No trader sells one.** They are empty: old gas is dead
+- [ ] **Chris:** the first can stands in the garage at home, next to a lawn mower
+- [ ] **Chris:** you take the mower apart, and its small motor is good for more than one thing. First of all for the lure tower ([GAME_DESIGN.md](GAME_DESIGN.md)). **Idea:** also a pump from the pond to the garden, and a mill for the corn. There is one mower, so you choose what it does right now
+
+## The garden and the greenhouse (Chris, evening of Jan 1, 2027)
+
+- [ ] **Yes:** the first four crops are corn, potatoes, carrots and beans. Seeds lie in sheds and in the hardware store, **Chris:** and everywhere else you can salvage them
+- [ ] **Yes:** you keep seed from your own harvest: a few potatoes, some dried cobs. So a garden that runs feeds itself
+- [ ] **Chris:** more than one harvest in a season, or it is not worth it. **Yes:** beans and carrots two or three, potatoes two, corn one big one. **Idea:** three to five days to grow, water every day, a day without it slows it down. Today dry soil only makes it wait and nothing dies (`farm/garden.ts`)
+- [ ] **Chris:** you farm right in the ground too, not only in the boxes, as in Open Most Days: **hoe, plant, water,** row by row, and you can dig in certain spots. **Take that code as it is,** with its watering. It becomes our own copy, so a change here breaks nothing there. Our `farm/garden.ts` came from there already, made much smaller
+- [ ] **Yes:** boxes by the house for the small things, rows in the field behind it. A watering can first, then hoses and pipes
+- [ ] **Chris: hydroponics, in a building of its own.** It has places to put things in, like the page where you put on clothes: a barrel you found goes in, then the next one. Every barrel makes it run longer without you, and every barrel in there is one you don't have for cooking water. **Yes:** a pump and a solar panel go in the same way
+- [ ] **Yes:** what grows in it: lettuce, herbs, tomatoes, peppers, strawberries. What grows underground stays in the ground. It fits step 8 and 9 in the table above
 
 ## What the dead make of it
 
