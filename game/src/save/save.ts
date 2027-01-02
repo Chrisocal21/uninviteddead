@@ -19,6 +19,7 @@ import type { Fire } from '../camp/camping';
 import { trunksOf, type Trunk } from '../camp/felling';
 import { baitsOf, type Bait } from '../camp/bait';
 import { FIT } from '../life/fit';
+import { readMix } from '../camp/mix';
 import { dishesOf, recipesOf, type Dish, type RecipeId } from '../camp/recipes';
 import { whoOf, type Who } from '../friend/duo';
 import { FIRST, keptOf, type Kept } from '../friend/companion';
@@ -73,7 +74,7 @@ const stoodIn = (place: PlaceId, v: unknown): Stood | null => { const p = spotIn
 const asItWas = (id: string, v: unknown): { kept?: AsItWas } => { const good = lasts(id), worn = good === null ? 0 : Math.floor(num(bag(v).worn, 0, 0, good - 1)); if (!isWhole(id)) return worn ? { kept: { worn } } : {}; const { label, off } = bag(v), says = typeof label === 'string' ? written(label) : ''; return says || off === true ? { kept: { ...(says ? { label: says } : {}), ...(off === true ? { off } : {}) } } : {}; };
 /** Your pack, and the bags it is in. */
 const kitOf = (pack: Stack[], worn: unknown) => ({ pack, worn: wornOf(worn, placesIn(pack)) });
-const stacks = (v: unknown, /** It is yours, so it says which bag it is in. */ yours = false): Stack[] => list(v).flatMap((s) => { const { id, n, by, kept } = bag(s), at = yours ? spaceOf(bag(s).in) : undefined, k = Math.floor(num(n, 0, 0, 999)); return has(ITEMS, id) && k > 0 ? [{ id: id as ItemId, n: k, ...(typeof by === 'number' && Number.isFinite(by) ? { by } : {}), ...asItWas(id, kept), ...(at ? { in: at } : {}) }] : []; });
+const stacks = (v: unknown, /** It is yours, so it says which bag it is in. */ yours = false): Stack[] => list(v).flatMap((s) => { const { id, n, by, kept, mix } = bag(s), at = yours ? spaceOf(bag(s).in) : undefined, k = Math.floor(num(n, 0, 0, 999)); return has(ITEMS, id) && k > 0 ? [{ id: id as ItemId, n: k, ...(typeof by === 'number' && Number.isFinite(by) ? { by } : {}), ...asItWas(id, kept), ...readMix(mix), ...(at ? { in: at } : {}) }] : []; });
 
 /** The El Cajons as a new game has them. */
 export const newCars = (place: PlaceId = 'concrete'): Car[] => { if (place !== 'concrete') return []; const loads = firstLoads(), boxes = firstBoxes(), parts = firstParts(); return PARKED.map((p, i) => ({ ...p, bed: loads[i], box: boxes[i], wired: false, parts: parts[i], roof: [], hood: null })); };

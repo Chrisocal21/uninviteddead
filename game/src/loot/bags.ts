@@ -60,7 +60,7 @@ export class Kit extends Pack {
   move(s: Stack, to: Space, onto: Stack | null = null): boolean {
     if (!this.stacks.includes(s) || this.size(to) <= 0) return false; const from = s.in ?? 'pockets';
     if (onto && onto !== s && this.stacks.includes(onto)) {
-      if (onto.id === s.id && onto.n < most(s.id)) { const k = Math.min(s.n, most(s.id) - onto.n); if (s.by !== undefined && onto.by !== undefined) onto.by = (onto.by * onto.n + s.by * k) / (onto.n + k); onto.n += k; s.n -= k; if (!s.n) this.stacks.splice(this.stacks.indexOf(s), 1); return true; }
+      if (onto.id === s.id && onto.mix === s.mix && onto.n < most(s.id)) { const k = Math.min(s.n, most(s.id) - onto.n); if (s.by !== undefined && onto.by !== undefined) onto.by = (onto.by * onto.n + s.by * k) / (onto.n + k); onto.n += k; s.n -= k; if (!s.n) this.stacks.splice(this.stacks.indexOf(s), 1); return true; }
       const a = this.stacks.indexOf(s), b = this.stacks.indexOf(onto); this.stacks[a] = onto; this.stacks[b] = s; onto.in = from; s.in = to; return true;
     }
     if (from === to) return true; if (!free(s) && this.left(to) <= 0) return false;

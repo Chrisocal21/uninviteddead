@@ -12,7 +12,7 @@ const pack = (...s: [ItemId, number][]) => { const p = new Pack(); for (const [i
 const plain = (r: Recipe) => Object.entries(r.needs).reduce((n, [part, k]) => n + k! * Math.min(...PARTS[part as Part].map((i) => (i === 'water' || i === 'river' ? 0 : item(i).feeds ?? 0))), 0);
 describe('the recipe book', () => {
   it('gives each its own meal that can be eaten, and the book says which of them you know from the start', () => {
-    const MEALS_ = RECIPE_IDS.filter((r) => r !== 'boiled' && r !== 'tallow'), taught = BOOK_IDS.flatMap((b) => [...BOOKS[b].teaches]); expect(knownAtFirst().filter((r) => (taught as string[]).includes(r))).toEqual([]); expect([...knownAtFirst(), ...taught]).toHaveLength(RECIPE_IDS.length); const all = MEALS_.map((r) => RECIPES[r].makes); expect(new Set(all).size).toBe(all.length);
+    const MEALS_ = RECIPE_IDS.filter((r) => r !== 'boiled' && r !== 'tallow'), taught = BOOK_IDS.flatMap((b) => [...BOOKS[b].teaches]); expect(knownAtFirst().filter((r) => (taught as string[]).includes(r))).toEqual([]); expect([...knownAtFirst(), ...taught]).toHaveLength(RECIPE_IDS.length); const all = MEALS_.map((r) => RECIPES[r].makes); expect(all.filter((m, i) => all.indexOf(m) !== i), 'a bag of stew mix makes a stew as well').toEqual(['stew']);
     for (const id of [...all, 'scorched', 'burnt'] as ItemId[]) { expect(item(id).feeds, id).toBeGreaterThan(0); expect(MEALS[id as keyof typeof MEALS], id).toBeTruthy(); }
   });
   it('says for every part what it is called and where to find it, and uses only things the game has', () => { for (const [part, of] of Object.entries(PARTS)) { expect(PART_NAMES[part as Part].from.length).toBeGreaterThan(8); for (const id of of) expect(item(id).name).toBeTruthy(); } });

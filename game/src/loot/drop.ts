@@ -13,7 +13,7 @@ export const SPOT = 1.4, APART = 0.34, HEAP = 4;
 /** How many things may lie about by themselves in one town, and together with the bags of odds and ends. Beyond that the two nearest to each other go into one bag, so the game stays quick and nothing is lost. */
 export const LOOSE = 40, SPARES = 56;
 /** How long these really are on the ground (m). In a chest they are drawn shorter, so they fit. */
-const LONG: Partial<Record<ItemId, number>> = { plank: 1.25, log: 0.75, branch: 0.95, scrap: 0.32, stones: 0.17, cloth: 0.3, fiber: 0.34, rope: 0.3, rag: 0.28, rod: 1.45, pump: 1, rifle: 1.08, shotgun: 0.6, bat: 0.84, fireaxe: 0.88, crowbar: 0.62, hatchet: 0.42, stoneaxe: 0.45, pickaxe: 0.5, bedroll: 0.55, sleepbag: 0.6, tarp: 0.7, dried: 0.16, driedFish: 0.3, hide: 0.7, leg: 0.75, ribs: 0.4, rabbit: 0.45, pelt: 0.4, dryPelt: 0.4, roastRibs: 0.4, roastRabbit: 0.45, antlers: 0.5, rawhide: 0.6, herbs: 0.24, drywood: 0.8, wetRags: 0.26, sap: 0.08, pitch: 0.1, fat: 0.12, tallow: 0.08, salt: 0.11, saltBlock: 0.2, pepper: 0.09, dryVeg: 0.12, dryBerries: 0.08, dryCorn: 0.19, cornmeal: 0.13, firTips: 0.13, skillet: 0.42, cookpot: 0.26, grate: 0.5, hare: 0.42, bullbar: 1.4, rambar: 1.6, hoodrack: 1.1, roofrack: 1.3, propaneTank: 0.46, jacket: 0.42, shirt: 0.36, jeans: 0.38 };
+const LONG: Partial<Record<ItemId, number>> = { plank: 1.25, log: 0.75, branch: 0.95, scrap: 0.32, stones: 0.17, cloth: 0.3, fiber: 0.34, rope: 0.3, rag: 0.28, rod: 1.45, pump: 1, rifle: 1.08, shotgun: 0.6, bat: 0.84, fireaxe: 0.88, crowbar: 0.62, hatchet: 0.42, stoneaxe: 0.45, pickaxe: 0.5, bedroll: 0.55, sleepbag: 0.6, tarp: 0.7, dried: 0.16, driedFish: 0.3, hide: 0.7, leg: 0.75, ribs: 0.4, rabbit: 0.45, pelt: 0.4, dryPelt: 0.4, roastRibs: 0.4, roastRabbit: 0.45, antlers: 0.5, rawhide: 0.6, herbs: 0.24, drywood: 0.8, wetRags: 0.26, sap: 0.08, pitch: 0.1, fat: 0.12, tallow: 0.08, salt: 0.11, saltBlock: 0.2, pepper: 0.09, dryVeg: 0.12, dryBerries: 0.08, dryCorn: 0.19, cornmeal: 0.13, firTips: 0.13, campSalt: 0.08, stewMix: 0.15, sausage: 0.18, friedSausage: 0.16, skillet: 0.42, cookpot: 0.26, grate: 0.5, hare: 0.42, bullbar: 1.4, rambar: 1.6, hoodrack: 1.1, roofrack: 1.3, propaneTank: 0.46, jacket: 0.42, shirt: 0.36, jeans: 0.38 };
 export const groundLong = (id: ItemId): number => LONG[id] ?? longOf(id);
 /** How far this one keeps from others (m): planks need more room than a can. */
 const wide = (s: readonly Stack[]): number => (s.length === 1 ? Math.min(0.5, groundLong(s[0].id) * 0.4) : 0.25);
@@ -24,7 +24,7 @@ const off = (a: Vec, b: Vec) => (Math.abs(a.y - b.y) > 1.2 ? Infinity : Math.hyp
 /** Puts these with those. What goes bad keeps its hour, and what you picked up whole stays what it was. */
 export function together(into: Stack[], more: readonly Stack[]): void {
   for (const m of more) {
-    const s = m.kept ? undefined : into.find((k) => k.id === m.id && !k.kept); if (!s) { into.push({ ...m }); continue; }
+    const s = m.kept ? undefined : into.find((k) => k.id === m.id && k.mix === m.mix && !k.kept); if (!s) { into.push({ ...m }); continue; }
     if (m.by !== undefined) s.by = s.by === undefined ? m.by : (s.by * s.n + m.by * m.n) / (s.n + m.n); s.n += m.n;
   }
 }
@@ -46,7 +46,7 @@ export function ahead({ x, z, yaw }: { x: number; z: number; yaw: number }): { x
 }
 /** Puts it down at the first of these spots with room for it, `at[0]` being where you would like it. The bag it ended up in. More of the same goes with the first ones, and many things at one spot become one bag. Never the bag you died with. */
 export function put(bags: Bag[], s: Stack, at: readonly Vec[]): Bag {
-  const want = at[0], near = bags.filter((b) => b.spare && off(b, want) < SPOT).sort((a, b) => off(a, want) - off(b, want)), alone = near.filter(loose), sack = near.find((b) => !loose(b)), same = s.kept ? undefined : alone.find((b) => b.stacks[0].id === s.id);
+  const want = at[0], near = bags.filter((b) => b.spare && off(b, want) < SPOT).sort((a, b) => off(a, want) - off(b, want)), alone = near.filter(loose), sack = near.find((b) => !loose(b)), same = s.kept ? undefined : alone.find((b) => b.stacks[0].id === s.id && b.stacks[0].mix === s.mix);
   if (same) { together(same.stacks, [s]); return same; }
   if (sack) { together(sack.stacks, [s]); return sack; }
   const free = at.find((p) => bags.every((b) => off(b, p) >= Math.max(APART, wide(b.stacks) + wide([s])))) ?? at.find((p) => bags.every((b) => off(b, p) >= APART));

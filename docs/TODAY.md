@@ -26,7 +26,7 @@ In this order. Nothing goes live without Chris's yes.
 **Then, from 10:40 PM: food for roughing it.** Part 11 of JAN_1_LATE.md on the branch `notes`. One after the other, pushed after each.
 
 - [x] F1. Fat, tallow, salt, pepper, cornmeal, fir tips, and vegetables, berries and corn on the drying rack (medium)
-- [ ] F2. Camp salt, stew mix and sausage (medium)
+- [x] F2. Camp salt, stew mix and sausage (medium)
 - [ ] F3. Food that keeps: pemmican, salted jerky, dry sausage, hardtack, parched corn, trail mix (medium)
 - [ ] F4. Hot food: bone broth and the new camp stew, then nine more (large)
 - [ ] F5. A look of its own for every finished food, and a bowl that shows what went in (large)

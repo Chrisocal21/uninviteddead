@@ -4,7 +4,7 @@ import type { ItemId } from '../loot/loot';
 import { lying } from '../world/campsite';
 import { cut } from './broth';
 import { patty } from './patty';
-import { TABLE, type PrepId } from './prep';
+import { PREPS, TABLE, type PrepId } from './prep';
 
 type At = { x: number; y: number; z: number; yaw: number };
 export type Tables = { prep: readonly At[]; craft: readonly At[] };
@@ -33,7 +33,7 @@ export function createPrepView(things: ReadonlyMap<ItemId, Object3D>, copy_: (wh
   const green = part(new SphereGeometry(0.05, 22, 10).scale(1, 0.24, 1), '#4c6230', u(m.x), high + m.up - 0.021, v(m.z), 0.95), flecks = Array.from({ length: 16 }, (_, i) => { const a = i * 2.4, r = 0.1 * Math.sqrt((i + 0.5) / 16), f = part(new BoxGeometry(0.009, 0.002, 0.006), i % 3 ? '#49662f' : '#d9cfa8', u(b.x) + r * Math.cos(a), high + b.up - 0.004, v(b.z) + r * Math.sin(a), 0.9); f.rotation.y = a; food.add(f); return f; }); food.add(green);
   const patties = Array.from({ length: MOST }, (_, i) => { const one = patty(0, 0, i); one.mesh.position.set(u(c.x) - 0.138 + (i % 3) * 0.138 + 0.004 * Math.sin(i * 5), high + c.up, v(c.z) - 0.035 + Math.floor(i / 3) * 0.13); one.mesh.rotation.y = i * 0.8; one.mesh.castShadow = true; food.add(one.mesh); return one.mesh; });
   /** The shorter jobs: what goes in lies there first, and then what comes out of it. */
-  const SWAPS: Partial<Record<PrepId, { from: [ItemId, number][]; to: [ItemId, number]; at: 'board' | 'mortar' | 'bowl' }>> = { thread: { from: [['cubes', 0.13], ['chopped', 0.09], ['branch', 0.3]], to: ['skewer', 0.24], at: 'board' }, mill: { from: [['cattail', 0.2]], to: ['flour', 0.1], at: 'mortar' }, dough: { from: [['flour', 0.15]], to: ['dough', 0.15], at: 'bowl' }, burger: { from: [['bread', 0.15], ['patties', 0.13], ['chopped', 0.08]], to: ['burger', 0.15], at: 'board' }, chop: { from: [['onion', 0.072]], to: ['chopped', 0.1], at: 'board' } };
+  const SWAPS: Partial<Record<PrepId, { from: [ItemId, number][]; to: [ItemId, number]; at: 'board' | 'mortar' | 'bowl' }>> = { thread: { from: [['cubes', 0.13], ['chopped', 0.09], ['branch', 0.3]], to: ['skewer', 0.24], at: 'board' }, mill: { from: [['cattail', 0.2]], to: ['flour', 0.1], at: 'mortar' }, dough: { from: [['flour', 0.15]], to: ['dough', 0.15], at: 'bowl' }, burger: { from: [['bread', 0.15], ['patties', 0.13], ['chopped', 0.08]], to: ['burger', 0.15], at: 'board' }, chop: { from: [['onion', 0.072]], to: ['chopped', 0.1], at: 'board' }, meal: { from: [['dryCorn', 0.18]], to: ['cornmeal', 0.1], at: 'mortar' }, campSalt: { from: [['salt', 0.11], ['onion', 0.072]], to: ['campSalt', 0.08], at: 'mortar' }, stewMix: { from: [['dryVeg', 0.12], ['campSalt', 0.08]], to: ['stewMix', 0.13], at: 'bowl' }, sausage: { from: [['ground', 0.125], ['fat', 0.1], ['campSalt', 0.08]], to: ['sausage', 0.17], at: 'bowl' } };
   const swaps = new Map((Object.entries(SWAPS) as [PrepId, NonNullable<(typeof SWAPS)[PrepId]>][]).map(([id, s]) => [id, { at: s.at, from: s.from.map(([i, size]) => copy(i, size)), to: Array.from({ length: 4 }, () => copy(s.to[0], s.to[1])) }]));
   let lies = 0, last: Job | null = null;
   const lay = (j: Job) => {
@@ -51,7 +51,7 @@ export function createPrepView(things: ReadonlyMap<ItemId, Object3D>, copy_: (wh
     heap.visible = grind && k > 0.12; const much = Math.min(1, 0.62 + 0.11 * n); heap.position.set(u(t.x), high + 0.01, v(t.z)); heap.scale.setScalar(much * (0.35 + 0.65 * clamp((k - 0.12) / 0.85)) ** 0.8);
     strands.forEach((s, i) => { s.visible = grind && k > 0.05 && k < 0.97; s.scale.set(1, 0.03 + 0.1 * clamp(k * 6 - 0.3 + 0.1 * Math.sin(i * 3 + j.beat * 6.28)), 1); });
     nettle.visible = onion.visible = crush && k < 0.62; nettle.position.set(u(c.x) - 0.05, high + c.up, v(c.z) + 0.05); nettle.rotation.y = 0.4; onion.position.set(u(c.x) - 0.17, high + c.up, v(c.z) - 0.02); nettle.scale.setScalar(k < 0.3 ? 1 : 0.8);
-    green.visible = crush || id === 'mill'; green.scale.set(0.8 + 0.2 * k, 0.35 + 0.75 * k, 0.8 + 0.2 * k); (green.material as MeshStandardNodeMaterial).color.set(id === 'mill' ? (k < 0.5 ? '#cfc09a' : '#e4dac0') : k < 0.5 ? '#5b7838' : '#4c6230').multiplyScalar(0.42);
+    const ground_ = ({ mill: ['#cfc09a', '#e4dac0'], meal: ['#c98a3a', '#d9ad4a'], campSalt: ['#b9b09a', '#ddd6c6'] } as Partial<Record<PrepId, [string, string]>>)[id] ?? ['#5b7838', '#4c6230']; green.visible = PREPS[id].at === 'mortar'; green.scale.set(0.8 + 0.2 * k, 0.35 + 0.75 * k, 0.8 + 0.2 * k); (green.material as MeshStandardNodeMaterial).color.set(ground_[k < 0.5 ? 0 : 1]).multiplyScalar(0.42);
     const made = mix ? Math.min(MOST, Math.floor(clamp((k - 0.42) / 0.55) * n * 2 + 1e-6)) : 0; patties.forEach((o, i) => { o.visible = mix && i < made; }); const left = mix ? 1 - clamp((k - 0.42) / 0.55) : 0;
     bowlful.visible = mix && left > 0.04; bowlful.position.set(u(b.x), high + b.up - 0.052 + 0.02 * left, v(b.z)); bowlful.scale.setScalar(0.45 + 0.55 * left); bowlful.rotation.set(0.08 * Math.sin(j.beat * 6.28), k * 5, 0.08 * Math.cos(j.beat * 6.28)); flecks.forEach((f, i) => { f.visible = mix && left > 0.3; f.position.y = high + b.up + 0.012 + 0.007 * Math.sin(i * 3) - 0.012 * clamp(k * 3) - (1 - left) * 0.02; });
   };
@@ -67,7 +67,7 @@ export function createPrepView(things: ReadonlyMap<ItemId, Object3D>, copy_: (wh
       for (const [p, d] of drawn) {
         d.g.visible = Math.hypot(p.x - eye.x, p.z - eye.z) < FAR; if (!d.g.visible) continue; const on = job?.at === p ? job : null;
         d.knife.visible = on?.id !== 'cut' && on?.id !== 'chop'; if (on?.id === 'grind') d.crank.rotation.x = -on.beat * Math.PI * 2;
-        const beat = on?.id === 'crush' || on?.id === 'mill' ? on.beat : null, into = beat === null ? 0 : Math.sin(Math.PI * beat); d.turn += beat === null ? 0 : dt * 2.2; // up and down, and round the bowl of it
+        const beat = on && PREPS[on.id].at === 'mortar' ? on.beat : null, into = beat === null ? 0 : Math.sin(Math.PI * beat); d.turn += beat === null ? 0 : dt * 2.2; // up and down, and round the bowl of it
         d.pestle.position.set(u(m.x) + (beat === null ? 0 : 0.016 * Math.cos(d.turn)), high + m.up - 0.02 + (beat === null ? 0 : 0.045 * (1 - into)), v(m.z) + (beat === null ? 0 : 0.016 * Math.sin(d.turn))); if (beat === null) d.pestle.rotation.set(0.12, 0, -0.42); else d.pestle.rotation.set(0.16 * Math.sin(d.turn), 0, 0.16 * Math.cos(d.turn));
       }
       if (job) { last = job; lies = 1.1; } else if ((lies -= dt) <= 0) last = null; // it lies there for a moment before it is in your pack

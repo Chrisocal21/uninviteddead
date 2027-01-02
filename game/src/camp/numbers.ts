@@ -92,9 +92,14 @@ export const SNARE = { needs: { branch: 2, rope: 1 }, hours: 12, good: 0.5, poor
 const DAY = 24;
 export const FOODS = {
   fat: { keeps: 2 * DAY, lb: 0.5 }, tallow: { keeps: 30 * DAY, lb: 0.4 }, salt: { lb: 0.1 }, saltBlock: { lb: 4 }, pepper: { lb: 0.1 }, dryVeg: { keeps: 14 * DAY, feeds: 6, lb: 0.1 }, dryBerries: { keeps: 14 * DAY, feeds: 7, lb: 0.1 }, dryCorn: { keeps: 30 * DAY, lb: 0.3 }, cornmeal: { keeps: 30 * DAY, lb: 0.3 }, firTips: { keeps: 3 * DAY, lb: 0.1 },
+  campSalt: { lb: 0.1 }, stewMix: { keeps: 21 * DAY, lb: 0.4 }, sausage: { keeps: 2 * DAY, lb: 0.5 }, friedSausage: { keeps: 3 * DAY, feeds: 42, lb: 0.5 },
 } as const;
 /** How long each hangs on the drying rack (hours). */
 export const DRIED = { veg: 10, berries: 12, corn: 14 } as const;
+/** What you mix: how many it makes. */
+export const MIXES = { campSalt: 4, stewMix: 2, sausage: 2 } as const;
+/** What goes into a dish on top, and what that does. With `what`: that as well, for so many hours. Without: what the dish does lasts so much longer, and one that did nothing keeps you full that long. */
+export const EXTRA = { salt: { what: 'warm', hours: 3 }, tallow: { hours: 1 }, broth: { hours: 2 }, hardtack: { what: 'full', hours: 2 }, onion: { hours: 1 }, berries: { hours: 1 } } as const satisfies Record<string, { what?: 'warm' | 'full'; hours: number }>;
 /** So much salt comes off a block. */
 export const SALT = { block: 20 } as const;
 /** Fir tips: how many off one tree, after how many hours there are more, and how thick the trunk of a young one is at most (m). */

@@ -5,7 +5,7 @@ import { TOWNS } from '../world/places';
 import { LEVELS, LEVEL_IDS, type LevelId } from '../life/level';
 import { codeOf } from '../net/address';
 import { counted } from '../loot/drop';
-import { ITEMS, ITEM_IDS, hung, placesIn, pocketed, type ItemId, type Stack } from '../loot/loot';
+import { ITEMS, ITEM_IDS, called, hung, placesIn, pocketed, type ItemId, type Stack } from '../loot/loot';
 import { clockText } from '../life/needs';
 import { HEROES, WHO, type Who } from '../friend/duo';
 import { SORTS, SORT_IDS, type Sort } from '../loot/sort';
@@ -110,7 +110,7 @@ function cells(into: HTMLElement, thumbs: Thumbs, stacks: Stack[], places: numbe
   const all = stacks.map((s, i) => ({ s, i })), things = all.filter(({ s }) => !pocketed(s.id) && !hung(s.id)), game = all.filter(({ s }) => hung(s.id)), parts = all.filter(({ s }) => pocketed(s.id)), grid = make('div', into, '', 'bag');
   const cell = (grid: HTMLElement, { s, i }: { s: Stack; i: number }) => {
     const b = make('button', grid, '', 'cell'), pic = make('i', b), css = thumbs.css(s.id); b.type = 'button'; if (css) pic.style.background = css; else pic.className = 'none';
-    make('span', b, ITEMS[s.id].name); if (s.n > 1) counts.set(s, make('b', b, String(s.n)));
+    make('span', b, called(s)); if (s.n > 1) counts.set(s, make('b', b, String(s.n)));
     b.addEventListener('focus', () => tell(s)); b.addEventListener('pointerenter', () => tell(s)); b.addEventListener('pointerleave', () => tell(null)); b.addEventListener('blur', () => tell(null));
     b.addEventListener('click', () => press(i)); if (other) b.addEventListener('contextmenu', (e) => { e.preventDefault(); other(i); });
   };
@@ -134,7 +134,7 @@ export function createGearPage(root: HTMLElement, thumbs: Thumbs, look: () => Ge
     more.setAttribute('role', 'status');
   });
   const many = (now = performance.now()) => (letting ? counted((now - letting.from) / 1000, letting.s.n) : 0);
-  const line = () => { if (!letting || !says) return; const { s } = letting, n = many(), name = ITEMS[s.id].name.toLowerCase(); says.textContent = s.n > 1 ? `Drop ${n} of ${s.n}: ${name}${n < s.n ? '. Hold for more' : ''}` : `Drop: ${name}`; const count = counts.get(s); if (count) count.textContent = `${n} of ${s.n}`; tick = requestAnimationFrame(line); };
+  const line = () => { if (!letting || !says) return; const { s } = letting, n = many(), name = called(s).toLowerCase(); says.textContent = s.n > 1 ? `Drop ${n} of ${s.n}: ${name}${n < s.n ? '. Hold for more' : ''}` : `Drop: ${name}`; const count = counts.get(s); if (count) count.textContent = `${n} of ${s.n}`; tick = requestAnimationFrame(line); };
   return {
     show: () => { letting = null; at = null; cancelAnimationFrame(tick); show(); },
     /** The key to drop something goes down, and comes up again: then so many of what you point at lie on the ground. `when`: the time the key itself says, so a picture that takes long never turns a tap into a long hold. */

@@ -32,9 +32,9 @@ const bedRow = (b: Soil) => [b.crop ? CROP_IDS.indexOf(b.crop) : -1, Math.ceil(b
 export function tended(b: Soil, to: Soil) { if (!equal(bedRow(b), bedRow(to))) { b.crop = to.crop; b.wet = to.wet; b.grown = to.grown; b.fed = !!to.fed; } }
 /** The generator, in the same way. */
 export function fuelled(g: Generator | null, to: Generator): Generator { return g ? Object.assign(g, to, { left: Math.ceil(g.left * 2) === Math.ceil(to.left * 2) ? g.left : to.left }) : to; }
-const cooked = (d: Dish) => Math.floor(d.secs / 4) * 4, dishRow = (d: Dish) => [mm(d.x), mm(d.y), mm(d.z), RECIPE_IDS.indexOf(d.id), d.n, cooked(d), things(d.used), ...(d.slot === undefined ? [] : [d.slot, ...(d.iron ? [1] : [])])];
+const cooked = (d: Dish) => Math.floor(d.secs / 4) * 4, dishRow = (d: Dish) => [mm(d.x), mm(d.y), mm(d.z), RECIPE_IDS.indexOf(d.id), d.n, cooked(d), things(d.used), ...(d.slot === undefined && !d.mix ? [] : [d.slot ?? -1, ...(d.iron || d.mix ? [d.iron ? 1 : 0] : []), ...(d.mix ? [d.mix] : [])])];
 /** What cooks, in the same way. As long as both are as far, your own finer count stays: a pot that is done does not go back when somebody takes a bowl. */
-export function simmered(d: Dish, to: Dish) { if (!equal(dishRow(d), dishRow(to))) Object.assign(d, { id: to.id, n: to.n, secs: d.id === to.id && cooked(d) === cooked(to) ? d.secs : to.secs, used: to.used, iron: to.iron }); }
+export function simmered(d: Dish, to: Dish) { if (!equal(dishRow(d), dishRow(to))) Object.assign(d, { id: to.id, n: to.n, secs: d.id === to.id && cooked(d) === cooked(to) ? d.secs : to.secs, used: to.used, iron: to.iron, mix: to.mix }); }
 /** Its own pieces and the rest apart, so what does not change has not to be gone through again. */
 export function* piecesOf({ pieces, worn }: Pick<Standing, 'pieces' | 'worn'>): IterableIterator<[string, Row]> {
   for (const p of pieces) yield [keyOf(p), pack([p])[0]];
@@ -76,7 +76,7 @@ export function found(key: string, row: Row): Found | null {
     case 'game': { const g = here() && numbers(7) ? gameOf({ kind: KINDS[row[4] as number], size: row[5], buck: row[6] === 1 }) : null; return g && { is: 'game', l: { ...g, x, y, z, yaw } }; }
     case 'bag': return here() && Array.isArray(row[4]) ? { is: 'bag', b: { x, y, z, stacks: stacks(row[4]), ...(yaw === 1 ? { spare: true as const } : {}) } } : null;
     case 'bait': { const b = here() ? baitsOf([{ x, y, z, left: yaw }])[0] : undefined; return b ? { is: 'bait', b } : null; }
-    case 'dish': { const d = here() && numbers(6) ? dishesOf([{ x, y, z, id: RECIPE_IDS[row[3] as number], n: row[4] as number, secs: row[5] as number, used: stacks(row[6]), ...(typeof row[7] === 'number' ? { slot: row[7] } : {}), ...(row[8] === 1 ? { iron: true as const } : {}) }])[0] : undefined; return d ? { is: 'dish', d } : null; }
+    case 'dish': { const d = here() && numbers(6) ? dishesOf([{ x, y, z, id: RECIPE_IDS[row[3] as number], n: row[4] as number, secs: row[5] as number, used: stacks(row[6]), ...(typeof row[7] === 'number' ? { slot: row[7] } : {}), ...(row[8] === 1 ? { iron: true as const } : {}), mix: row[9] as string | undefined }])[0] : undefined; return d ? { is: 'dish', d } : null; }
     case 'camp': { const i = Number(id); return Number.isInteger(i) && i >= 0 && numbers(1) ? { is: 'camp', i, until: x } : null; }
     case 'site': { const s = here() && Array.isArray(row[4]) ? siteOf({ id, x, y, z, yaw, has: Object.fromEntries(stacks(row[4]).map((k) => [k.id, k.n])) }) : null; return s && { is: 'site', s }; }
     case 'plan': { const p = unpack([row])[0]; return p && `plan:${keyOf(p)}` === key ? { is: 'plan', p } : null; }

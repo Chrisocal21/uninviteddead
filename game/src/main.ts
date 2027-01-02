@@ -47,7 +47,8 @@ import { HOOK, inPan, ironFor, dishesAt, freeFor, freeOn, lookedAt, needsGrate, 
 import { FLAT, PREPS, PREP_IDS, batch, canCut, prepare, sayPrep, secsFor, wanting } from './camp/prep';
 import { workAt, type Work } from './camp/prepShare';
 import { createPrepView, type Job } from './camp/prepView';
-import { BOOKS, GOODS, GOOD_IDS, RECIPES as DISHES, POT, addTo, bowlOf, cardIn, cook, learned, ironOf, RECIPE_IDS as MEAL_IDS, goodsOf, goodText, perPlace, portions, putOn, recipesOf, stageAt, takeOff as offIt, type Dish, type RecipeId as MealId } from './camp/recipes';
+import type { Extra } from './camp/mix';
+import { BOOKS, GOODS, GOOD_IDS, RECIPES as DISHES, POT, addTo, bowlOf, bowlsOf, cardIn, goodsText, mayHave, roomIn, cook, learned, ironOf, RECIPE_IDS as MEAL_IDS, goodsOf, perPlace, portions, putOn, recipesOf, stageAt, takeOff as offIt, type Dish, type RecipeId as MealId } from './camp/recipes';
 import { createPan } from './hud/pan';
 import { createCookPage, createHalves } from './menu/cooking';
 import { SITES as MOST_SITES, asThing, fits as wouldFit, gets, inWords as sitePart, isFull, labelOf, missing, nailed, partsIn, stillNeeds, throwIn, merged, workAt as offFrom, type Site, type SiteId } from './camp/site';
@@ -169,7 +170,7 @@ import { numberOf, onShelves } from './loot/shelves';
 import { showsAll } from './world/fittings';
 import { BAR, DRAWER, HAD, barOf, drawerOf } from './loot/sawedoff';
 import { Kit, START as OUTFIT } from './loot/bags';
-import { DRY, ofWorth, Pack, Pockets, ITEMS, SPOTS, placesIn, eaten, hand, item, seedOf, told, leaves, type ItemId, type Stack } from './loot/loot';
+import { DRY, ofWorth, Pack, Pockets, ITEMS, SPOTS, placesIn, eaten, hand, item, seedOf, told, called as called_, leaves, type ItemId, type Stack } from './loot/loot';
 import { toil, bendTo, bentAt, blowsAt, changed as gained, deedFor, doing, muchAt, type Deed } from './player/deeds';
 import { Use } from './player/use';
 import { BODY, DEEP, EYE, Walker } from './player/walker';
@@ -647,7 +648,7 @@ async function main() {
   /** What your companion says has its own line, so it never covers what G does. */
   const talk = $('talk'); let talks_ = 0;
   const speak = (text: string, by = NAME) => { inside_.heard(); const who = document.createElement('b'); who.textContent = `${by}: `; talk.replaceChildren(who, text); talk.classList.add('on'); talks_ = Math.max(3, text.length * 0.06); };
-  let remedy: ItemId | null = null, at_ = 0;
+  let remedy: ItemId | null = null, at_ = 0, /** How that was made. */ made_: string | undefined;
   hudPage($('hud'));
   { const light = await loadLight(); gun.stock(things, light); Figure.carried = { light, food: new Map([...things.keys()].flatMap((id) => { const a = anchorOf(id); return a ? [[id, propOf(single(id, things)!, a)] as const] : []; })) }; Figure.carried.food.set('phone', phoneProp(phoneModel())); }
   const minimap = createMinimap($('hud').querySelector('canvas')!, land, town.object); town.handed(); const thumbs = createThumbs(renderer, gun.guns, things, (id) => { if (!isWhole(id) || id === 'whole_cans') return null; const g = new Group(), one = wholeModel(id).object; one.rotation.set(0.4, -0.58, 0); return g.add(one); }), pictures = Promise.all([minimap.ready, thumbs.ready, built.pictures()]); pictures.catch(() => {}); /* waited for at the very end */ built.dress(thumbs.css); const hud = createHud($('hud'), minimap, thumbs), keyFor = (a: Action) => {
@@ -1649,7 +1650,7 @@ async function main() {
   /** Do you have the pan or the pot it takes here? */
   const hasIron = (kind: Under['kind'], id: MealId): boolean => { const it = ironFor(kind, id); return !it || pack.count(it) > 0; };
   /** Puts it on, in a pan or a pot of yours if it takes one here. */
-  const onIron = (at: Under, id: MealId, n: number, slot?: number): Dish | null => { const it = ironFor(at.kind, id); if (!hasIron(at.kind, id)) return null; const d = putOn(at, id, n, pack, slot); if (d && it) { pack.take(it); d.iron = true; } return d; };
+  const onIron = (at: Under, id: MealId, n: number, slot?: number, extras: readonly Extra[] = []): Dish | null => { const it = ironFor(at.kind, id); if (!hasIron(at.kind, id)) return null; const d = putOn(at, id, n, pack, slot, extras); if (d && it) { pack.take(it); d.iron = true; } return d; };
   const makeFire = () => { if (!has(pack, FIRE_NEEDS)) return `A campfire takes ${soFar(pack, FIRE_NEEDS)}`; const no = ready_() ?? (insideAt(player.x, player.z) ? 'Not in or against a house' : null); if (no) return no; const at = fireSpot(); if (typeof at === 'string') return at; pay(pack, FIRE_NEEDS); fireMade = performance.now(); ringed_ = 0; scorch(kindle(fires, at, land.clock.hours)); camping.show(fires, rolls); sounds.scuff(); return `A campfire burns ${facing({ ...at, yaw: 0 }, player, 9) === null ? 'beside' : 'in front of'} you. As far as the ring on the ground goes, this is your camp. Feed it branches or logs`; };
   const makeCans = () => { if (!has(pack, CANS_NEED)) return `Cans on a string take ${soFar(pack, CANS_NEED)}`; const no = ready_(); if (no) return no; const r = rollBy(rolls, player, 3); if (!r) return 'Stand at a bedroll you have laid out'; const why = strung(r, ground_()); if (why) return why; pay(pack, CANS_NEED); r.cans = true; camping.show(fires, rolls); sounds.rattle(0.35); return 'Cans hang all round your bedroll now'; };
 
@@ -2043,7 +2044,7 @@ async function main() {
   const offFire = (d: Dish): string => {
     const stage = stageAt(d.id, d.secs), all = offIt(d); if (!all) return 'It is not done yet'; dishes.splice(dishes.indexOf(d), 1); dished(); sounds.clank(0.4);
     if (stage === 'raw' || stage === 'nearly') { const fits_ = take(all); return `${item(all[0].id).ills ? 'Still red in the middle. Put it back on, or it will make you sick' : 'As raw as before'}${fits_ ? '' : FULL_}`; }
-    const fits = take(all), { name } = DISHES[d.id], good = goodText(DISHES[d.id]); if (stage !== 'burnt' && eaten(DISHES[d.id].makes)) { did('meal'); if (d.id === 'stew') did('stew'); } if (stage !== 'charred') moment(stage === 'burnt' ? 'burnt' : 'dish'); if (stage === 'done' && !name.endsWith('s')) lived('meal', { what: name.toLowerCase() });
+    const fits = take(all), { name } = DISHES[d.id], good = goodsText(goodsOf(DISHES[d.id].makes, all[0].mix)); if (stage !== 'burnt' && eaten(DISHES[d.id].makes)) { did('meal'); if (d.id === 'stew') did('stew'); } if (stage !== 'charred') moment(stage === 'burnt' ? 'burnt' : 'dish'); if (stage === 'done' && !name.endsWith('s')) lived('meal', { what: name.toLowerCase() });
     return `${stage === 'done' ? `Ready: ${told(all[0])}${good && d.id !== lately_ ? `. ${good}` : ''}` : stage === 'charred' ? `${name}: a bit black, but it will do` : `${name}: burnt. Hardly a meal`}${fits ? '' : FULL_}`;
   };
   /** One, or all that lie there. */
@@ -2161,11 +2162,11 @@ async function main() {
       const off = here.filter((d) => !isWater(d) && offIt(d) !== null), aimed = off.find((d) => place !== null && takesUp(d, at_.kind).includes(place)) ?? null, free_ = (q: MealId) => freeFor(dishes, at_, at_.kind, q), ready = off.find((d) => !['raw', 'nearly'].includes(stageAt(d.id, d.secs))) ?? null;
       const pot = [aimed, ready].find((d): d is Dish => !!d && DISHES[d.id].where === 'pot') ?? null, single_ = off.filter((d) => DISHES[d.id].where !== 'pot'), raws = GRATE_.filter((q) => free_(q).length && portions(q, pack, 1) && hasIron(at_.kind, q));
       const can = [...recipes_].some((q) => free_(q).length && hasIron(at_.kind, q) && portions(q, pack)), open: Choice = { say: 'cook something', now: true, act: () => { openCook(); return ''; } };
-      const eat_ = (d: Dish) => ({ say: `eat a bowl of ${DISHES[d.id].name.toLowerCase()}`, now: true, act: () => { const all = bowlOf(d); if (!all) return ''; if (d.n < 1) dishes.splice(dishes.indexOf(d), 1); dished(); take(all); serve(all[0].id); return ''; } });
+      const eat_ = (d: Dish) => ({ say: `eat a bowl of ${DISHES[d.id].name.toLowerCase()}`, now: true, act: () => { const all = bowlOf(d); if (!all) return ''; if (d.n < 1) dishes.splice(dishes.indexOf(d), 1); dished(); take(all); serve(all[0].id, all[0].mix ?? ''); return ''; } });
       const lift_ = (d: Dish) => ({ say: `take the ${oneOfIt(d)} off the fire`, how: 'take' as const, act: () => offFire(d) });
       const early_ = aimed && DISHES[aimed.id].where !== 'pot' && ['raw', 'nearly'].includes(stageAt(aimed.id, aimed.secs)) ? aimed : null; // still raw: the next one goes on first, so you lay four down one after the other
       if (aimed && !early_) list.push(DISHES[aimed.id].where === 'pot' ? eat_(aimed) : lift_(aimed));
-      for (const q of raws) list.push({ say: iron ? `put ${ONE_OF[q]![2]} in a pan` : `put ${ONE_OF[q]![0]} on the grate`, how: 'put', act: () => { const slots_ = free_(q), d = onIron(at_, q, portions(q, pack, perPlace(q, iron)), slots_.find((i) => place !== null && takesUp({ id: q, slot: i }, at_.kind).includes(place)) ?? slots_[0]); if (!d) return ''; dishes.push(d); dished(); if (!mineFire) alight(); sounds.scuff(); return ''; } });
+      for (const q of raws) for (const salted of (mayHave(q).includes('salt') && portions(q, pack, 1, ['salt']) ? [[], ['salt']] : [[]]) as Extra[][]) list.push({ say: `${iron ? `put ${ONE_OF[q]![2]} in a pan` : `put ${ONE_OF[q]![0]} on the grate`}${salted.length ? ', with camp salt' : ''}`, how: 'put', act: () => { const slots_ = free_(q), d = onIron(at_, q, portions(q, pack, perPlace(q, iron), salted), slots_.find((i) => place !== null && takesUp({ id: q, slot: i }, at_.kind).includes(place)) ?? slots_[0], salted); if (!d) return ''; dishes.push(d); dished(); if (!mineFire) alight(); sounds.scuff(); return ''; } });
       if (ready && !aimed) list.push(DISHES[ready.id].where === 'pot' ? eat_(ready) : lift_(ready));
       if (single_.length > 1 && (ready || (aimed && !early_))) list.push({ say: `take all ${single_.length} off the fire`, how: 'take', act: () => offAll(single_) });
       if (pot) list.push({ say: `take a bowl of ${DISHES[pot.id].name.toLowerCase()} with you. ${pot.n} left`, how: 'take', act: () => { const all = bowlOf(pot); if (!all) return ''; if (pot.n < 1) dishes.splice(dishes.indexOf(pot), 1); dished(); return `Ready: ${told(all[0])}${take(all) ? '' : FULL_}`; } });
@@ -2320,7 +2321,7 @@ async function main() {
   /** Does a tap on the key do anything here? */
   const taps = () => !!line || !!handy()?.act || !!bed() || !!corpse() || !!spot() || !!chore()?.act;
   /** The key for whatever you need most, or for just one kind of it. */
-  const serve = (id: ItemId) => { remedy = id; at_ = 0; if (using.start(useFor(id)) && MEALS[id]?.fizz) sounds.fizz(); };
+  const serve = (id: ItemId, mix?: string) => { remedy = id; made_ = (mix ?? pack.stacks.find((s) => s.id === id)?.mix); at_ = 0; if (using.start(useFor(id)) && MEALS[id]?.fizz) sounds.fizz(); };
   const patch = (only?: 'eat' | 'medicine') => {
     if (!free() || using.now) return;
     if (carry) return say2(`Set the ${NATURE[carry.kind].name} down first`);
@@ -2348,7 +2349,7 @@ async function main() {
     if (got.length && !took.length && leftHere()) { told_ = 0; return; } // what you could leave for it stands there at once, instead of behind "Your pack is full"
     say2(!got.length ? (one ? 'Nothing on this one' : fresh ? bareText(place_ as Block) : 'Nothing left here') : !took.length ? 'Your pack is full' : `Found: ${took.map(told).join(', ')}${left.length ? `. No room for: ${left.map(told).join(', ')}` : ''}`);
   };
-  const patched = () => { if (remedy === 'cloth') { if (pack.spend('cloth', STRIPS)) { health = Math.min(100, health + STRIP_HEALS); wound.shut(); say2('Tied cloth round it. It will hold'); } remedy = null; return; } if (remedy && pack.take(remedy)) { if (item(remedy).heals) wound.shut(); if (remedy === 'pills' || remedy === 'kit') { needs.sick = 0; heaves_ = null; } if (item(remedy).ills) { needs.sick = Math.max(needs.sick, item(remedy).ills!); heaves_ = land.clock.hours + FIRST_HEAVE; } health = Math.min(100, health + (item(remedy).heals ?? 0)); needs.take(item(remedy)); const good = goodsOf(remedy); for (const g of good) needs.good(g); const rest = leaves(remedy), all = !rest || take([{ id: rest, n: 1 }]); say2(`${!eaten(remedy) ? 'Used' : (item(remedy).wets ?? 0) > (item(remedy).feeds ?? 0) ? 'Drank' : 'Ate'}: ${ITEMS[remedy].name}${good.length ? `. ${goodText({ buff: good[0], also: good[1] })}` : ''}${all ? '' : '. The empty can is at your feet'}`); } remedy = null; };
+  const patched = () => { if (remedy === 'cloth') { if (pack.spend('cloth', STRIPS)) { health = Math.min(100, health + STRIP_HEALS); wound.shut(); say2('Tied cloth round it. It will hold'); } remedy = null; return; } if (remedy && pack.take(remedy, made_)) { if (item(remedy).heals) wound.shut(); if (remedy === 'pills' || remedy === 'kit') { needs.sick = 0; heaves_ = null; } if (item(remedy).ills) { needs.sick = Math.max(needs.sick, item(remedy).ills!); heaves_ = land.clock.hours + FIRST_HEAVE; } health = Math.min(100, health + (item(remedy).heals ?? 0)); needs.take(item(remedy)); const good = goodsOf(remedy, made_); for (const g of good) needs.good(g); const rest = leaves(remedy), all = !rest || take([{ id: rest, n: 1 }]); say2(`${!eaten(remedy) ? 'Used' : (item(remedy).wets ?? 0) > (item(remedy).feeds ?? 0) ? 'Drank' : 'Ate'}: ${called_({ id: remedy, mix: made_ })}${good.length ? `. ${goodsText(good)}` : ''}${all ? '' : '. The empty can is at your feet'}`); } remedy = null; };
   /** Picked in your pack: back in the game, and it is in your hands. */
   const useOne = (s: Stack): string => {
     const { id } = s;
@@ -2359,7 +2360,7 @@ async function main() {
     if (!it.heals && !it.feeds && !it.wets) return about({ id, n: 1 }, { eat: keyFor('eat'), medicine: keyFor('medicine') });
     if (!free() || using.now) return 'Not now'; if (carry) return `Set the ${NATURE[carry.kind].name} down first`;
     if (it.heals && !it.feeds && !it.wets && health >= 100 && !needs.sick) return 'You are not hurt'; if (!it.heals && !(it.feeds && needs.food < 98) && !(it.wets && needs.water < 98)) return it.feeds ? 'You are not hungry' : 'You are not thirsty';
-    enter(); serve(id); return '';
+    enter(); serve(id, s.mix ?? ''); return '';
   };
   /** A workbench, a table, a desk or a counter at your hands. */
   const benchHere = () => spotBy(rooms, player, 1.4, (b) => (b.what === 'bench' && b.y1 > 0.8) || (b.what === 'table' && b.y1 - b.y0 >= 0.6) || b.what === 'desk' || b.what === 'counter') !== null || campAt('table_rustic', player, 1.6) !== null || placed_.some((p) => (p.id === 'craft_table' || furn(p.id).tops?.some((y) => y > 0.6 && y < 1.1)) && Math.hypot(p.x - player.x, p.z - player.z) < 1.5);
@@ -3126,11 +3127,11 @@ async function main() {
   const atBench_ = () => craftsAt() !== null;
   halves = createHalves($('craft'), [{ id: 'hand', name: 'By hand', fill: craftPage('hand') }, { id: 'table', name: 'At a table', fill: craftPage('table') }, { id: 'cook', name: 'Cooking', fill: (root) => createCookPage(root, thumbs, () => {
     const mine = fireBy([...fires, ...stoves()], player), camp = campAt('campfire', player), now = land.clock.hours, lit_ = mine && burns(mine, now) ? mine : null, at = lit_ ?? (camp && { x: camp.x, y: valley.heightAt(camp.x, camp.z), z: camp.z }), where_ = at && underOf(lit_ ?? camp!), name = lit_ && 'id' in lit_ ? furn((lit_ as unknown as Placed).id).name.toLowerCase() : 'campfire';
-    const room = (id: MealId) => { const { where } = DISHES[id]; if (!where_) return where === 'pot' ? POT : 4; const more = where === 'pot' && dishesAt(dishes, where_).find((d) => d.id === id && d.n < POT); if (more) return POT - more.n; const n = freeFor(dishes, where_, where_.kind, id).length; return where === 'grate' && !inPan(where_.kind) ? n : n ? perPlace(id, inPan(where_.kind)) : 0; };
-    const lacks = (id: MealId) => { if (!where_ || (DISHES[id].where === 'pot' && dishesAt(dishes, where_).some((d) => d.id === id && d.n < POT))) return ''; const pot_ = DISHES[id].where === 'pot'; return needsGrate(id) && inPan(where_.kind) ? 'Too big for a pan. It needs a fire with a grate' : where_.kind === 'bare' && pot_ ? 'A pot needs a grate. They lie in old barbecues in backyards' : hasIron(where_.kind, id) ? '' : pot_ ? 'You need an iron pot. Look in kitchens' : 'You need a cast iron pan. Look in kitchens'; };
-    return { pack, known: recipes_, fire: at && name, stove: where_?.kind === 'stove', room, lacks, cook: (id, n) => {
-      if (!where_) return 'Stand at a fire to cook'; const more = DISHES[id].where === 'pot' && dishesAt(dishes, where_).find((d) => d.id === id && d.n < POT); if (more) { if (!addTo(more, n, pack)) return 'Something is missing'; if (!lit_ && camp) { lit.set(camp, Math.max(lit.get(camp) ?? 0, now + 1)); camps.burn(camp, true); } dished(); letGo(); enter(); say2(`More ${DISHES[id].name.toLowerCase()} in the pot`); return ''; } const each = perPlace(id, inPan(where_.kind)), free = freeFor(dishes, where_, where_.kind, id), look_ = lookedAt(eye_(), ahead_(), free.map((i) => placeOn(where_, where_.kind, i)), 0.17), places = look_ > 0 ? [free[look_], ...free.filter((_, i) => i !== look_)] : free, on: Dish[] = [];
-      for (let left = n; left > 0 && on.length < places.length; left -= each) { const d = onIron(where_, id, Math.min(each, left), places[on.length]); if (!d) break; on.push(d); } if (!on.length) return 'Something is missing';
+    const room = (id: MealId) => { const { where } = DISHES[id]; if (!where_) return where === 'pot' ? Math.floor(POT / bowlsOf(id)) : 4; const more = where === 'pot' && dishesAt(dishes, where_).find((d) => d.id === id && roomIn(d) > 0); if (more) return roomIn(more); const n = freeFor(dishes, where_, where_.kind, id).length; return where === 'grate' && !inPan(where_.kind) ? n : n ? perPlace(id, inPan(where_.kind)) : 0; };
+    const lacks = (id: MealId) => { if (!where_ || (DISHES[id].where === 'pot' && dishesAt(dishes, where_).some((d) => d.id === id && roomIn(d) > 0))) return ''; const pot_ = DISHES[id].where === 'pot'; return needsGrate(id) && inPan(where_.kind) ? 'Too big for a pan. It needs a fire with a grate' : where_.kind === 'bare' && pot_ ? 'A pot needs a grate. They lie in old barbecues in backyards' : hasIron(where_.kind, id) ? '' : pot_ ? 'You need an iron pot. Look in kitchens' : 'You need a cast iron pan. Look in kitchens'; };
+    return { pack, known: recipes_, fire: at && name, stove: where_?.kind === 'stove', room, lacks, cook: (id, n, extras) => {
+      if (!where_) return 'Stand at a fire to cook'; const more = DISHES[id].where === 'pot' && dishesAt(dishes, where_).find((d) => d.id === id && roomIn(d) > 0); if (more) { if (!addTo(more, n, pack, extras)) return 'Something is missing'; if (!lit_ && camp) { lit.set(camp, Math.max(lit.get(camp) ?? 0, now + 1)); camps.burn(camp, true); } dished(); letGo(); enter(); say2(`More ${DISHES[id].name.toLowerCase()} in the pot`); return ''; } const each = perPlace(id, inPan(where_.kind)), free = freeFor(dishes, where_, where_.kind, id), look_ = lookedAt(eye_(), ahead_(), free.map((i) => placeOn(where_, where_.kind, i)), 0.17), places = look_ > 0 ? [free[look_], ...free.filter((_, i) => i !== look_)] : free, on: Dish[] = [];
+      for (let left = n; left > 0 && on.length < places.length; left -= each) { const d = onIron(where_, id, Math.min(each, left), places[on.length], extras); if (!d) break; on.push(d); } if (!on.length) return 'Something is missing';
       if (!lit_ && camp) { lit.set(camp, Math.max(lit.get(camp) ?? 0, now + 1)); camps.burn(camp, true); } dishes.push(...on); dished(); letGo(); enter(); say2(`On the ${name}: ${DISHES[id].name.toLowerCase()}${settings.ways.bar === 'on' ? '. Take it off when it is done' : ''}`); return '';
     } };
   }) }]);
