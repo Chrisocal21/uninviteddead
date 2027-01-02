@@ -105,6 +105,13 @@ Years later the parents do make it home. They find an empty house, board it up, 
 - **Chris:** the fishing gear is locked up in the garage, and only Nora knows where. Wes was too young. The lawn mower and the first fuel can are in there too
 - Yes: over the weeks mom's photos go back up on the wall
 
+### The family's box
+
+- Yes, tonight: **it stays.** It is under a loose board in Wes's old room. He hid it there as a boy and never told anybody, so Nora did not know about it when she was here alone
+- Yes: in it are dad's pocket knife, mom's old brass compass for Nora, keepsakes and photos
+- Yes, tonight: **no film in it.** The film that tells about the family is the one with dad's camera, and only that one
+- **Chris:** they take the box along and keep adding to it. Yes: small things that still work, like a music box or a Walkman with one tape
+
 ## 7. Dad's camera and the film
 
 - **Chris, settled:** the camera is dad's, and it is in the house. So are a couple of rolls of film
@@ -196,13 +203,12 @@ Years later the parents do make it home. They find an empty house, board it up, 
 
 They are from Dec 30 and 31, before the two arrived together. Chris decides.
 
-1. **The family's box,** under a loose board in Wes's old room. He hid it there as a boy and never told anybody. In it: dad's pocket knife, mom's old brass compass for Nora, keepsakes and photos, and a roll from the last time all four were together. Yes: small things that still work go in it too, like a music box or a Walkman with one tape. **Chris:** they take it along and keep adding to it. If it stays, there are two finds: that old roll, and the film with the parents
-2. **Wes's field guide,** a book about surviving in nature, from his time in the Scouts. His dad gave it to him. Idea: dad's notes are in the margins. Nora's journal tells the story, his book is the know-how
-3. **The carved tree** with the initials of the whole family, somewhere in town. Yes: with dad's knife you can cut one new mark for this year. Nobody tells you to
-4. **Mom's garden.** **Chris:** she was the one who planted things, and she had books about all of it. It would fit the field behind the house
-5. **The family's rule.** Yes: if we get separated, we meet at home. It would explain why all of them went back to Concrete, one after the other
-6. **Nora's map,** drawn over the years, with every place where she looked for their parents, crossed out one by one
-7. **When does the neighbor tell them about their parents?** Not at the first meeting any more, because that one is only the water
+1. **Wes's field guide,** a book about surviving in nature, from his time in the Scouts. His dad gave it to him. Idea: dad's notes are in the margins. Nora's journal tells the story, his book is the know-how
+2. **The carved tree** with the initials of the whole family, somewhere in town. Yes: with dad's knife you can cut one new mark for this year. Nobody tells you to
+3. **Mom's garden.** **Chris:** she was the one who planted things, and she had books about all of it. It would fit the field behind the house
+4. **The family's rule.** Yes: if we get separated, we meet at home. It would explain why all of them went back to Concrete, one after the other
+5. **Nora's map,** drawn over the years, with every place where she looked for their parents, crossed out one by one
+6. **When does the neighbor tell them about their parents?** Not at the first meeting any more, because that one is only the water
 
 ## 14. Out
 
@@ -216,6 +222,7 @@ They are from Dec 30 and 31, before the two arrived together. Chris decides.
 | The trader gives the first water | The neighbor does |
 | Wes goes back for a camera of his own | It is dad's |
 | Nora finds her journal again on her way home | She has had it on her the whole time |
+| An old roll of film in the family's box | The film with dad's camera tells that part |
 | Home is a brown house by Main Street | The house at the end of the dirt road |
 | The car guy lives in Concrete | He is in Rockport |
 
