@@ -26,6 +26,7 @@ export const PREPS = {
   campSalt: { at: 'mortar', needs: { salt: 1, herbs: 1, onion: 1 }, or: { herbs: 'pepper' }, few: 1, gives: { id: 'campSalt', n: MIXES.campSalt }, how: 'pound', first: 2.6, each: 0.4 },
   stewMix: { at: 'bowl', needs: { dryVeg: 2, campSalt: 1 }, few: 1, gives: { id: 'stewMix', n: MIXES.stewMix }, how: 'knead', first: 2.2, each: 0.4 },
   sausage: { at: 'bowl', needs: { ground: 1, fat: 1, campSalt: 1 }, gives: { id: 'sausage', n: MIXES.sausage }, how: 'knead', first: 2.8, each: 0.5 },
+  salted: { at: 'board', needs: { cubes: 1, salt: 1 }, gives: { id: 'salted', n: 1 }, how: 'knead', first: 2, each: 0.35 },
 } as const satisfies Record<string, Prep>;
 /** Any knife cuts meat, the one from a kitchen drawer too, although you would not hit anybody with it. */
 export const canCut = (p: Pick<Pack, 'count' | 'blades'>) => p.blades().length > 0 || p.count('knife') > 0;
@@ -57,7 +58,7 @@ export function sayPrep(id: PrepId, p: Pick<Pack, 'count'>): string {
   if (id === 'skin') return `skin ${count(n, 'the rabbit', 'rabbits')}`;
   if (id === 'grind') return `grind ${count(n, 'the meat', 'pieces of meat')}`;
   if (id === 'crush') return `crush ${count(n, 'a nettle', 'nettles')} and ${count(n, 'an onion', 'onions')}`;
-  return { mix: `mix it and shape ${n * PREPS.mix.gives.n} patties`, thread: `thread ${n * PREPS.thread.gives.n} skewers`, mill: `crush ${count(n, 'the cattail root', 'cattail roots')} to flour`, dough: `knead dough for ${count(n, 'a flatbread', 'flatbreads')}`, burger: `put ${count(n, 'a burger', 'burgers')} together`, chop: `chop ${count(n, 'an onion', 'onions')}`, leg: `cut ${count(n, 'the leg', 'legs')} into steaks`, ribs: `cut up ${count(n, 'the ribs', 'racks of ribs')}`, joint: `cut up ${count(n, 'the skinned rabbit', 'skinned rabbits')}`, meal: `grind ${count(n, 'the dried corn', 'ears of dried corn')} to cornmeal`, campSalt: `crush ${MIXES.campSalt} portions of camp salt`, stewMix: `mix ${n * MIXES.stewMix} bags of stew mix`, sausage: `make ${n * MIXES.sausage} sausages` }[id];
+  return { mix: `mix it and shape ${n * PREPS.mix.gives.n} patties`, thread: `thread ${n * PREPS.thread.gives.n} skewers`, mill: `crush ${count(n, 'the cattail root', 'cattail roots')} to flour`, dough: `knead dough for ${count(n, 'a flatbread', 'flatbreads')}`, burger: `put ${count(n, 'a burger', 'burgers')} together`, chop: `chop ${count(n, 'an onion', 'onions')}`, leg: `cut ${count(n, 'the leg', 'legs')} into steaks`, ribs: `cut up ${count(n, 'the ribs', 'racks of ribs')}`, joint: `cut up ${count(n, 'the skinned rabbit', 'skinned rabbits')}`, meal: `grind ${count(n, 'the dried corn', 'ears of dried corn')} to cornmeal`, campSalt: `crush ${MIXES.campSalt} portions of camp salt`, stewMix: `mix ${n * MIXES.stewMix} bags of stew mix`, sausage: `make ${n * MIXES.sausage} sausages`, salted: `salt ${count(n, 'the cut meat', 'pieces of cut meat')} for the drying rack` }[id];
 }
 /** Only a knife and something flat to cut on: a table in a camp, a counter, a desk. The rest needs the tools on a table of your own. */
 export const FLAT = PREP_IDS.filter((id) => PREPS[id].at === 'board');

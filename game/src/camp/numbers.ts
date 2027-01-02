@@ -93,11 +93,14 @@ const DAY = 24;
 export const FOODS = {
   fat: { keeps: 2 * DAY, lb: 0.5 }, tallow: { keeps: 30 * DAY, lb: 0.4 }, salt: { lb: 0.1 }, saltBlock: { lb: 4 }, pepper: { lb: 0.1 }, dryVeg: { keeps: 14 * DAY, feeds: 6, lb: 0.1 }, dryBerries: { keeps: 14 * DAY, feeds: 7, lb: 0.1 }, dryCorn: { keeps: 30 * DAY, lb: 0.3 }, cornmeal: { keeps: 30 * DAY, lb: 0.3 }, firTips: { keeps: 3 * DAY, lb: 0.1 },
   campSalt: { lb: 0.1 }, stewMix: { keeps: 21 * DAY, lb: 0.4 }, sausage: { keeps: 2 * DAY, lb: 0.5 }, friedSausage: { keeps: 3 * DAY, feeds: 42, lb: 0.5 },
+  pemmican: { keeps: 45 * DAY, feeds: 55, lb: 0.3 }, salted: { keeps: 2 * DAY, lb: 0.5 }, saltJerky: { keeps: 14 * DAY, feeds: 30, lb: 0.5 }, drySausage: { keeps: 14 * DAY, feeds: 38, lb: 0.4 }, hardtack: { keeps: 60 * DAY, feeds: 14, lb: 0.2 }, parched: { keeps: 21 * DAY, feeds: 12, lb: 0.2 }, trailMix: { keeps: 14 * DAY, feeds: 22, lb: 0.3 },
 } as const;
 /** How long each hangs on the drying rack (hours). */
-export const DRIED = { veg: 10, berries: 12, corn: 14 } as const;
+export const DRIED = { veg: 10, berries: 12, corn: 14, salted: 8, sausage: 24 } as const;
 /** What you mix: how many it makes. */
-export const MIXES = { campSalt: 4, stewMix: 2, sausage: 2 } as const;
+export const MIXES = { campSalt: 4, stewMix: 2, sausage: 2, pemmican: 2, hardtack: 2 } as const;
+/** What food that is put together and not cooked does for you (game hours). */
+export const COLD = { pemmican: { full: 8, strong: 4 }, drySausage: { strong: 5 }, trailMix: { awake: 5 } } as const;
 /** What goes into a dish on top, and what that does. With `what`: that as well, for so many hours. Without: what the dish does lasts so much longer, and one that did nothing keeps you full that long. */
 export const EXTRA = { salt: { what: 'warm', hours: 3 }, tallow: { hours: 1 }, broth: { hours: 2 }, hardtack: { what: 'full', hours: 2 }, onion: { hours: 1 }, berries: { hours: 1 } } as const satisfies Record<string, { what?: 'warm' | 'full'; hours: number }>;
 /** So much salt comes off a block. */

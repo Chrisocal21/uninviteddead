@@ -9,7 +9,7 @@ import { soup, swimming, type Bit } from './broth';
 import { isJoint } from './joints';
 import { laid } from './jointsView';
 import { inPan, slotsOf, HOBS, HOOK, placeAt, type HobKind } from './hobs';
-import { THICK, WIDE, flatbread, onStick, patty, type Piece } from './patty';
+import { THICK, WIDE, flatbread, hardtack, onStick, patty, type Piece } from './patty';
 import { POT, RECIPES, burnsAt, stageAt, type Dish, type RecipeId } from './recipes';
 
 /** The fire under it: where its foot is, which way it looks, and what kind it is. */
@@ -31,6 +31,7 @@ const MIXED: Partial<Record<RecipeId, { raw: Parameters<typeof lumps>[2]; done: 
   skillet: { raw: [[8, '#d8ccb4', 0.022, 0.5], [6, '#c9bca4', 0.018, 0.5], [6, '#ece4cc', 0.01]], done: '#a8783e' }, cattailCakes: { raw: [[3, '#e2d6b4', 0.036, 0.42]], done: '#b98a48' },
   hash: { raw: [[9, '#d9c98f', 0.017, 0.8], [8, '#a4473c', 0.017, 0.8], [6, '#e6dfcc', 0.01]], done: '#b98448' }, fishCakes: { raw: [[3, '#d9c3a0', 0.036, 0.42]], done: '#b8763a' },
   sausage: { raw: [[4, '#a4584c', 0.02, 0.9]], done: '#6e3c20' }, tallow: { raw: [[7, '#ead6c0', 0.022, 0.6], [4, '#dcae9c', 0.016, 0.6]], done: '#e8c878' },
+  parched: { raw: [[26, '#c98a4a', 0.0062, 0.8], [18, '#d9a24a', 0.0058, 0.8]], done: '#8a5424' },
 };
 /** What swims in each pot, cut the way you would cut it. */
 const SWIMS: Partial<Record<RecipeId, readonly Bit[]>> = {
@@ -85,8 +86,8 @@ export function createCooking(o: { copy(what: Prop): Object3D; things: ReadonlyM
       const id = JOINT[d.id]!, it = laid(o.things.get(id)!, id, bare ? Infinity : IN_PAN); own(it, skins, '#a06a3c'); it.position.y = bare ? 0 : FLOOR; it.rotation.y = bare ? Math.PI / 2 : 0.3; food.add(it);
     } else if (where === 'grate') {
       for (let i = 0; i < d.n; i++) {
-        const meat = d.id === 'patties', q = slot * 3 + i, p = meat ? patty(0, 0, q, bare) : d.id === 'bread' ? flatbread(0, 0, q) : onStick(0, 0, q), beads = meat ? new InstancedMesh(bead, fat, BEADS) : null, x = d.n > 1 ? (i ? 0.061 : -0.061) : 0; for (const m of p.materials) shiny(m);
-        if (d.id === 'skewers') p.mesh.position.set(0, bare ? 0 : FLOOR, d.n > 1 ? (i ? 0.03 : -0.03) : 0); else { p.mesh.position.set(d.id === 'bread' ? x * 0.35 : x, (bare ? 0 : FLOOR) + (d.id === 'bread' ? i * 0.014 : 0), 0); p.mesh.rotation.y = bare ? -at.turn + slot * 0.13 : i * 1.1; } if (beads) { beads.frustumCulled = false; p.mesh.add(beads); } food.add(p.mesh); r.pieces.push({ p, beads });
+        const meat = d.id === 'patties', flat = d.id === 'bread' || d.id === 'hardtack', q = slot * 3 + i, p = meat ? patty(0, 0, q, bare) : d.id === 'bread' ? flatbread(0, 0, q) : d.id === 'hardtack' ? hardtack(0, 0, q) : onStick(0, 0, q), beads = meat ? new InstancedMesh(bead, fat, BEADS) : null, x = d.n > 1 ? (i ? 0.061 : -0.061) : 0; for (const m of p.materials) shiny(m);
+        if (d.id === 'skewers') p.mesh.position.set(0, bare ? 0 : FLOOR, d.n > 1 ? (i ? 0.03 : -0.03) : 0); else { p.mesh.position.set(flat ? x * 0.35 : x, (bare ? 0 : FLOOR) + (flat ? i * 0.014 : 0), 0); p.mesh.rotation.y = bare ? -at.turn + slot * 0.13 : i * 1.1; } if (beads) { beads.frustumCulled = false; p.mesh.add(beads); } food.add(p.mesh); r.pieces.push({ p, beads });
       }
     } else if (bits) {
       const n = Math.min(bits.most, bits.each * d.n), all = (id: ItemId) => { const it = new Group(); for (let i = 0; i < n; i++) { const { object: one, size } = lying(o.things.get(id)!, id), a = (i / n) * Math.PI * 2 + 0.5, w = n < 2 ? 0 : bits.long > 0.12 ? 0.045 : 0.062; one.scale.setScalar(bits.long / Math.max(size.x, size.y, size.z)); one.position.set(w * Math.cos(a), FLOOR + (bits.long > 0.12 && i ? 0.006 * i : 0), w * Math.sin(a) * 0.9); one.rotation.y = bits.long > 0.12 ? 0.35 * i : a; it.add(one); } food.add(it); return it; };

@@ -7,7 +7,7 @@ import { DRIED, DRYING, PIECES } from './numbers';
 export const DRIES = {
   raw: { to: 'dried', hours: 8 }, cooked: { to: 'dried', hours: 5 }, fish: { to: 'driedFish', hours: 8 }, hide: { to: 'rawhide', hours: 24 }, nettle: { to: 'herbs', hours: 10 }, yarrow: { to: 'herbs', hours: 10 }, wetRags: { to: 'bandage', hours: 3 }, branch: { to: 'drywood', hours: 6 },
   leg: { to: 'dried', hours: PIECES.leg.dries, n: PIECES.leg.dried }, ribs: { to: 'dried', hours: PIECES.ribs.dries }, rabbit: { to: 'dried', hours: PIECES.rabbit.dries }, pelt: { to: 'dryPelt', hours: PIECES.pelt.dries },
-  carrot: { to: 'dryVeg', hours: DRIED.veg }, onion: { to: 'dryVeg', hours: DRIED.veg }, potato: { to: 'dryVeg', hours: DRIED.veg }, tomato: { to: 'dryVeg', hours: DRIED.veg }, oyster: { to: 'dryVeg', hours: DRIED.veg }, berries: { to: 'dryBerries', hours: DRIED.berries }, huckle: { to: 'dryBerries', hours: DRIED.berries }, strawberry: { to: 'dryBerries', hours: DRIED.berries }, corn: { to: 'dryCorn', hours: DRIED.corn },
+  carrot: { to: 'dryVeg', hours: DRIED.veg }, onion: { to: 'dryVeg', hours: DRIED.veg }, potato: { to: 'dryVeg', hours: DRIED.veg }, tomato: { to: 'dryVeg', hours: DRIED.veg }, oyster: { to: 'dryVeg', hours: DRIED.veg }, berries: { to: 'dryBerries', hours: DRIED.berries }, huckle: { to: 'dryBerries', hours: DRIED.berries }, strawberry: { to: 'dryBerries', hours: DRIED.berries }, corn: { to: 'dryCorn', hours: DRIED.corn }, salted: { to: 'saltJerky', hours: DRIED.salted }, sausage: { to: 'drySausage', hours: DRIED.sausage },
 } as const satisfies Partial<Record<ItemId, { to: ItemId; hours: number; /** How many it makes, if not one. */ n?: number }>>;
 export type Dries = keyof typeof DRIES;
 export const DRY_IDS = Object.keys(DRIES) as Dries[];

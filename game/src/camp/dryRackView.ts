@@ -11,7 +11,7 @@ import { hung } from './jointsView';
 const FAR = 90;
 /** How long each is where it hangs (m), and what it looks like when it is dry. */
 const LOOKS: Record<Dries, { long: number; dry: string }> = { raw: { long: 0.26, dry: '#7a4a38' }, cooked: { long: 0.24, dry: '#8a6a50' }, fish: { long: 0.36, dry: '#a08a68' }, hide: { long: 0.5, dry: '#e0c89c' }, nettle: { long: 0.3, dry: '#9a9660' }, yarrow: { long: 0.3, dry: '#b0a47a' }, wetRags: { long: 0.3, dry: '#ffffff' }, branch: { long: 0.46, dry: '#e2cfae' }, leg: { long: 0.75, dry: '#7a4a38' }, ribs: { long: 0.4, dry: '#7a4a38' }, rabbit: { long: 0.45, dry: '#7a4a38' }, pelt: { long: 0.4, dry: '#d8b98e' },
-  carrot: { long: 0.2, dry: '#a87048' }, onion: { long: 0.1, dry: '#b09468' }, potato: { long: 0.1, dry: '#a89070' }, tomato: { long: 0.08, dry: '#8a4a3a' }, oyster: { long: 0.14, dry: '#a08a68' }, berries: { long: 0.09, dry: '#5a4a58' }, huckle: { long: 0.09, dry: '#7a3a30' }, strawberry: { long: 0.08, dry: '#7a3a34' }, corn: { long: 0.2, dry: '#b88a48' } };
+  carrot: { long: 0.2, dry: '#a87048' }, onion: { long: 0.1, dry: '#b09468' }, potato: { long: 0.1, dry: '#a89070' }, tomato: { long: 0.08, dry: '#8a4a3a' }, oyster: { long: 0.14, dry: '#a08a68' }, berries: { long: 0.09, dry: '#5a4a58' }, huckle: { long: 0.09, dry: '#7a3a30' }, strawberry: { long: 0.08, dry: '#7a3a34' }, corn: { long: 0.2, dry: '#b88a48' }, salted: { long: 0.2, dry: '#7a4a38' }, sausage: { long: 0.18, dry: '#8a5548' } };
 /** Where each hook is along the beam, and how high (m). */
 const HIGH = 1.04, at = (i: number) => (((i % 2 ? -1 : 1) * (Math.floor(i / 2) + 0.5)) / (DRYING.hooks / 2)) * 0.64;
 export function createDryRacks(o: { rack: () => Object3D; things: ReadonlyMap<ItemId, Object3D> }) {

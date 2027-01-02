@@ -1128,7 +1128,7 @@ async function main() {
   };
   /** The drying rack near them, and the boxes beside it. */
   const rackBy = (from: Pt) => placed_.filter((p) => p.id === 'drying_rack' && Math.hypot(p.x - from.x, p.z - from.z) < 30).sort((a, b) => Math.hypot(a.x - from.x, a.z - from.z) - Math.hypot(b.x - from.x, b.z - from.z))[0], boxesBy = (r: Pt) => holding().filter((b) => Math.hypot(b.x - r.x, b.z - r.z) < 14 && !b.shut).map((b) => b.pack);
-  const HANGS_UP = ['raw', 'fish', 'hide', 'wetRags', 'leg', 'ribs', 'rabbit', 'pelt'] as const; let tended_ = 0;
+  const HANGS_UP = ['raw', 'fish', 'hide', 'wetRags', 'leg', 'ribs', 'rabbit', 'pelt', 'salted'] as const; let tended_ = 0;
   const toTend = (from: Pt): Search | 'wait' | null => {
     const r = rackBy(from); if (!r || friend.mind.order !== 'wait') return null; const has = [friend.mind.pack, ...boxesBy(r)];
     if (!(roomOnRack(r) && HANGS_UP.some((id) => has.some((p) => p.count(id)))) && !(r.dry?.some((h) => isDone(h) && has.some((p) => p.room(DRIES[h.id].to) >= dryN(h.id))))) return 'wait';

@@ -1,12 +1,12 @@
 /** The recipe book: what goes in, where it is cooked, how long, and what comes off the fire. Pure rules, no page. The page is `menu/cooking.ts`, the pots and pans are in `cookingView.ts`. */
 import { ITEMS, leaves, type ItemId, type Pack, type Stack } from '../loot/loot';
 import { blend, extrasOf, mixOf, readMix, type Extra } from './mix';
-import { EXTRA, PIECES } from './numbers';
+import { COLD, EXTRA, MIXES, PIECES } from './numbers';
 import { OURS } from '../world/names';
 
 /** Any one of these will do for one part of a dish. The least worth having comes first. */
 export const PARTS = {
-  grounds: ['grounds'], river: ['river'], meat: ['raw'], fish: ['fish'], flesh: ['fish', 'cubes', 'raw', 'rabbit', 'dried', 'driedFish', 'grilled', 'cooked'], root: ['carrot', 'potato', 'onion'], green: ['nettle', 'cattail', 'oyster', 'onion', 'lettuce', 'carrot', 'tomato', 'potato', 'corn'], fruit: ['berries', 'huckle', 'strawberry'], huckle: ['huckle'], nettle: ['nettle'], oyster: ['oyster'], cattail: ['cattail'], board: ['plank'], patty: ['pink', 'patty'], skewer: ['redSkewers', 'skewer'], dough: ['dough'], cubes: ['cubes'], mince: ['ground', 'cubes', 'raw'], chopped: ['chopped'], rub: ['rub'], beans: ['beans'], corn: ['corn'], potato: ['potato'], onion: ['onion'], tomato: ['tomato'], crackers: ['crackers'], water: ['river', 'water'], roast: ['cooked'], leg: ['leg'], ribs: ['ribs'], rabbit: ['rabbit'], fat: ['fat'], campSalt: ['campSalt'], tallow: ['tallow'], sausage: ['sausage'], stewMix: ['stewMix'],
+  grounds: ['grounds'], river: ['river'], meat: ['raw'], fish: ['fish'], flesh: ['fish', 'cubes', 'raw', 'rabbit', 'dried', 'saltJerky', 'driedFish', 'grilled', 'cooked'], root: ['carrot', 'potato', 'onion'], green: ['nettle', 'cattail', 'oyster', 'onion', 'lettuce', 'carrot', 'tomato', 'potato', 'corn'], fruit: ['berries', 'huckle', 'strawberry'], huckle: ['huckle'], nettle: ['nettle'], oyster: ['oyster'], cattail: ['cattail'], board: ['plank'], patty: ['pink', 'patty'], skewer: ['redSkewers', 'skewer'], dough: ['dough'], cubes: ['cubes'], mince: ['ground', 'cubes', 'raw'], chopped: ['chopped'], rub: ['rub'], beans: ['beans'], corn: ['corn'], potato: ['potato'], onion: ['onion'], tomato: ['tomato'], crackers: ['crackers'], water: ['river', 'water'], roast: ['cooked'], leg: ['leg'], ribs: ['ribs'], rabbit: ['rabbit'], fat: ['fat'], campSalt: ['campSalt'], tallow: ['tallow'], sausage: ['sausage'], stewMix: ['stewMix'], meal: ['flour', 'cornmeal'], salt: ['salt'], dryCorn: ['dryCorn'],
 } as const satisfies Record<string, readonly ItemId[]>;
 export type Part = keyof typeof PARTS;
 /** What the page calls each part, and where you get it. */
@@ -17,7 +17,7 @@ export const PART_NAMES: Record<Part, { name: string; from: string }> = {
   cubes: { name: 'Cut meat', from: 'Cut raw steaks up at a prep table' }, mince: { name: 'Meat, ground, cut or whole', from: 'Hunt deer, boar or rabbits' }, chopped: { name: 'Chopped onion', from: 'Cut an onion up at a prep table' }, rub: { name: 'Nettle and onion rub', from: 'Crush nettles and onions at a prep table' },
   beans: { name: 'Can of beans', from: 'Search kitchens and shops' }, corn: { name: 'Corn', from: 'Grow it, or look in old gardens' }, potato: { name: 'Potatoes', from: 'Grow them, or look in old gardens' }, onion: { name: 'Onion', from: 'Grow them, or look in old gardens' },
   tomato: { name: 'Tomato', from: 'Grow them, or look in old gardens' }, crackers: { name: 'Crackers', from: 'Search kitchens and shops' }, water: { name: 'Water, any kind', from: 'Fill a bottle at the river' }, roast: { name: 'Cooked steak', from: 'Cook a raw steak over a fire' },
-  leg: { name: 'Deer leg', from: 'Cut up a deer' }, ribs: { name: 'Rack of ribs', from: 'Cut up a deer' }, rabbit: { name: 'Skinned rabbit', from: 'Cut up a rabbit, or catch one in a snare' }, fat: { name: 'Fat', from: 'Cut up a deer, a boar or a bear' }, campSalt: { name: 'Camp salt', from: 'Crush salt, dried herbs or old pepper, and an onion' }, tallow: { name: 'Tallow', from: 'Melt fat in a pan' }, sausage: { name: 'Raw sausage', from: 'Mix ground meat, fat and camp salt' }, stewMix: { name: 'Bag of stew mix', from: 'Mix dried vegetables and camp salt' },
+  leg: { name: 'Deer leg', from: 'Cut up a deer' }, ribs: { name: 'Rack of ribs', from: 'Cut up a deer' }, rabbit: { name: 'Skinned rabbit', from: 'Cut up a rabbit, or catch one in a snare' }, fat: { name: 'Fat', from: 'Cut up a deer, a boar or a bear' }, campSalt: { name: 'Camp salt', from: 'Crush salt, dried herbs or old pepper, and an onion' }, tallow: { name: 'Tallow', from: 'Melt fat in a pan' }, sausage: { name: 'Raw sausage', from: 'Mix ground meat, fat and camp salt' }, stewMix: { name: 'Bag of stew mix', from: 'Mix dried vegetables and camp salt' }, meal: { name: 'Flour or cornmeal', from: 'Crush cattail roots or dried corn at a prep table' }, salt: { name: 'Salt', from: 'In kitchens, the diner, the grocery and the feed store' }, dryCorn: { name: 'Dried corn', from: 'Hang corn on the drying rack' },
 };
 /** In a pan over the flames, in a pot that hangs over them, or straight on the grate. */
 export type Where = 'fire' | 'pot' | 'grate';
@@ -63,6 +63,8 @@ export const RECIPES = {
   tallow: { name: 'Tallow', about: 'Fat, melted slowly in a pan and left to set. It keeps for a month, and half of what follows is made with it.', needs: { fat: 1 }, where: 'fire', secs: 40, makes: 'tallow', buff: null, known: true },
   sausage: { name: 'Fried sausage', about: 'Turned in the pan until the skin is dark and it spits.', needs: { sausage: 1 }, where: 'fire', secs: 16, makes: 'friedSausage', buff: { what: 'strong', hours: 3 }, known: true },
   bagStew: { name: 'Stew out of a bag', about: 'A bag of your own mix, water and any meat. Nothing fresh needed, and nothing left to cut.', needs: { stewMix: 1, flesh: 1, water: 1 }, where: 'pot', secs: 20, makes: 'stew', shows: true, buff: { what: 'full', hours: 6 }, known: true },
+  hardtack: { name: 'Hardtack', about: 'Flour, salt and water, baked until it is as hard as a board. It keeps for two months, and it is good in soup.', needs: { meal: 1, salt: 1, water: 1 }, where: 'grate', secs: 34, makes: 'hardtack', gives: MIXES.hardtack, buff: null, known: true },
+  parched: { name: 'Parched corn', about: 'Dried corn in a dry pan, until it swells and turns brown. Light to carry.', needs: { dryCorn: 1 }, where: 'fire', secs: 10, makes: 'parched', buff: { what: 'awake', hours: 2 }, known: true },
 } as const satisfies Record<string, Recipe>;
 export type RecipeId = keyof typeof RECIPES;
 export const RECIPE_IDS = Object.keys(RECIPES) as RecipeId[];
@@ -70,8 +72,8 @@ export const RECIPE_IDS = Object.keys(RECIPES) as RecipeId[];
 const inWords = (b: Buff) => `${GOODS[b.what].name} for ${b.hours} hours: ${GOODS[b.what].does}`;
 export const goodsText = (all: readonly Buff[]): string => all.map(inWords).join('. ');
 export const goodText = (r: Pick<Recipe, 'buff' | 'also'>): string => goodsText([r.buff, r.also].filter((b) => !!b));
-/** Meals that are put together at the prep table, out of what is cooked already. */
-const PUT_TOGETHER: Partial<Record<ItemId, readonly Buff[]>> = { burger: [{ what: 'strong', hours: 8 }, { what: 'full', hours: 6 }] };
+/** Meals that are put together, or dried, and never on a fire. */
+const PUT_TOGETHER: Partial<Record<ItemId, readonly Buff[]>> = { burger: [{ what: 'strong', hours: 8 }, { what: 'full', hours: 6 }], pemmican: [{ what: 'full', hours: COLD.pemmican.full }, { what: 'strong', hours: COLD.pemmican.strong }], drySausage: [{ what: 'strong', hours: COLD.drySausage.strong }], trailMix: [{ what: 'awake', hours: COLD.trailMix.awake }] };
 /** What a good meal does for you, whoever cooked it: the dish itself first, and then what it is seasoned with. */
 export function goodsOf(id: ItemId, mix?: string): Buff[] {
   const cold = PUT_TOGETHER[id], r = cold ? undefined : RECIPE_IDS.map((q) => RECIPES[q] as Recipe).find((q) => q.makes === id), all: Buff[] = (cold ?? [r?.buff, r?.also].filter((b) => !!b)).map((b) => ({ ...b }));

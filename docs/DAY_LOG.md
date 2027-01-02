@@ -36,7 +36,8 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 | Snares for rabbits | 10:31 to 10:34 | built, not seen in the game yet |
 | The real models of the leg, the ribs, the rabbit and the pelt | 10:34 to 10:38 | built, not seen in the game yet |
 | Food for roughing it: fat, tallow, salt, pepper, cornmeal, fir tips, and more for the drying rack | 10:40 to 10:46 | built, not seen in the game yet |
-| Food for roughing it: camp salt, stew mix, sausage, and seasoning your meat | 10:58 to 10:49 | built, not seen in the game yet |
+| Food for roughing it: camp salt, stew mix, sausage, and seasoning your meat | 10:47 to 10:49 | built, not seen in the game yet |
+| Food for roughing it: pemmican, salted jerky, dry sausage, hardtack, parched corn and trail mix | 10:50 to 10:52 | built, not seen in the game yet |
 
 - **Done:** the trees at the edge (letter Q in "Go to"), section 1 in the south-west (letters R and S, number 30), the swap meet (letter T), the gas station (number 55), the new start spot at the grocery store, the stone axe and the stone pickaxe (Crafting tab, by hand), the stick basket, the stick crate, the wood box and the storage rack (Crafting tab), the workbench with its tabs, its upkeep and its ring, and Pull or Don't pull on every box, and four seat spots round a campfire
 - **Half done:** the camp of the survival lane. The companion has no footlocker of their own yet, and mice do not get into food yet. The clean bandage waits for the drying rack. A companion played by the game has no gun

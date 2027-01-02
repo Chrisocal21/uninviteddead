@@ -1,5 +1,5 @@
 /** What lies straight on the grate: a patty of ground meat, a skewer, a flatbread. And how it looks on its way from raw to burnt: red and wet, then pale from the rim in, then brown and shiny with the marks of the grate, and at last black, dry and cracked. Everything goes slowly from one into the next. How far it is comes from `recipes.ts`. */
-import { BufferGeometry, Color, CylinderGeometry, Float32BufferAttribute, Group, Mesh, MeshStandardNodeMaterial, Vector3, type Node, type Object3D } from 'three/webgpu';
+import { BoxGeometry, BufferGeometry, Color, CylinderGeometry, Float32BufferAttribute, Group, Mesh, MeshStandardNodeMaterial, Vector3, type Node, type Object3D } from 'three/webgpu';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { cut } from './broth';
 import { cameraViewMatrix, clamp, cos, float, length, max, mix, modelWorldMatrix, mx_noise_float, normalLocal, normalize, positionLocal, smoothstep, uniform, vec3, vec4 } from 'three/tsl';
@@ -70,6 +70,13 @@ export function patty(done: number, char: number, n = 0, marked = true): Piece {
 export const FLAT = 0.082;
 export function flatbread(done: number, char: number, n = 0): Piece {
   const skin = pattySkin(done, char, 3 + n * 0.37, false, 'dough', FLAT, 0.011), mesh = new Mesh(shapeOf(`bread ${n % 3}`, () => pattyShape(5 + (n % 3) * 2.3, FLAT, 0.011)), skin.material), set = (d: number, b: number) => { skin.set(d, b); mesh.scale.set(1 - 0.03 * d, 1 + 0.75 * d - 0.4 * b, 1 - 0.03 * d); }; mesh.receiveShadow = true; set(done, char); return { mesh, set, drop: () => skin.material.dispose(), materials: [skin.material] };
+}
+/** Hardtack: square, thick and flat, with rows of holes pricked in it, so it dries through and does not rise. */
+export const TACK = { wide: 0.072, thick: 0.013 } as const;
+let pricked: MeshStandardNodeMaterial | null = null;
+export function hardtack(done: number, char: number, n = 0): Piece {
+  const skin = pattySkin(done, char, 7 + n * 0.41, false, 'dough', null, TACK.thick), { wide, thick } = TACK, mesh = new Mesh(shapeOf('tack', () => { const g = new BoxGeometry(wide, thick, wide, 6, 1, 6).translate(0, thick / 2, 0), p = g.getAttribute('position'); for (let i = 0; i < p.count; i++) { const x = p.getX(i) / (wide / 2), z = p.getZ(i) / (wide / 2), k = 1 - 0.07 * (x * z) ** 2; p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } g.computeVertexNormals(); return g; }), skin.material), set = (d: number, b: number) => skin.set(0.72 * d, b);
+  const holes = new Mesh(shapeOf('tack holes', () => mergeGeometries(Array.from({ length: 16 }, (_, i) => new CylinderGeometry(0.0021, 0.0021, 0.0006, 8).translate(((i % 4) - 1.5) * 0.0155, thick + 0.0001, (Math.floor(i / 4) - 1.5) * 0.0155)))!), (pricked ??= new MeshStandardNodeMaterial({ color: new Color('#4a2f18').multiplyScalar(0.42), roughness: 1 }))); mesh.add(holes); mesh.receiveShadow = true; set(done, char); return { mesh, set, drop: () => skin.material.dispose(), materials: [skin.material] };
 }
 /** Meat and onion in turns on a peeled stick, along x, with its thick end out (+x). */
 export function onStick(done: number, char: number, n = 0): Piece {

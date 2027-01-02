@@ -11,7 +11,7 @@ import { WHOLE, type Kept } from './whole';
 /** `gun`: a long gun. It takes up a place, and it is found where somebody kept one, never by chance among the rest (`GUNS_IN`). */
 /** `mod`: goes on one of your weapons (`gun/parts.ts`). It goes in the side pockets, so it takes up no place. */
 export type Kind = 'build' | 'makings' | 'gear' | 'crop' | 'meat' | 'seeds' | 'ammo' | 'food' | 'water' | 'medic' | 'clothes' | 'melee' | 'handgun' | 'gun' | 'tool' | 'part' | 'mod';
-type Item = { name: string; kind: Kind; /** Energy it gives back at once. Soon after another one only half. */ lifts?: number; /** And then you tire faster for so many game hours. */ drains?: number; /** After so many game hours it takes this much energy. */ crash?: { readonly after: number; readonly costs: number }; /** Goes bad after this many game hours (`spoil.ts`). Without it, it never does. */ keeps?: number; /** Eating it makes you sick for this many game hours. */ ills?: number; /** What one weighs (lb), if not what its kind does. */ lb?: number; /** How many turn up at once. */ few?: [number, number]; /** How much health it gives back. */ heals?: number; /** How much food and water it gives back, out of 100. */ feeds?: number; wets?: number };
+type Item = { name: string; kind: Kind; /** Energy it gives back at once. Soon after another one only half. */ lifts?: number; /** And then you tire faster for so many game hours. */ drains?: number; /** After so many game hours it takes this much energy. */ crash?: { readonly after: number; readonly costs: number }; /** Made for the road. The eating key takes it last, when you have nothing else. */ spare?: true; /** Goes bad after this many game hours (`spoil.ts`). Without it, it never does. */ keeps?: number; /** Eating it makes you sick for this many game hours. */ ills?: number; /** What one weighs (lb), if not what its kind does. */ lb?: number; /** How many turn up at once. */ few?: [number, number]; /** How much health it gives back. */ heals?: number; /** How much food and water it gives back, out of 100. */ feeds?: number; wets?: number };
 export const ITEMS = {
   riflerounds: { name: 'Rifle rounds', kind: 'ammo', few: [2, 5] }, rifle: { name: 'Hunting rifle', kind: 'gun', lb: 7.5 },
   rounds: { name: 'Pistol rounds', kind: 'ammo', few: [3, 8] }, shells: { name: 'Shotgun shells', kind: 'ammo', few: [2, 4] },
@@ -61,6 +61,7 @@ export const ITEMS = {
   /** For roughing it (Chris, Jan 1, 2027): how long each keeps and what it gives is in `camp/numbers.ts`. */
   fat: { name: 'Fat', kind: 'makings', ...FOODS.fat }, tallow: { name: 'Tallow', kind: 'makings', ...FOODS.tallow }, salt: { name: 'Salt', kind: 'makings', ...FOODS.salt }, saltBlock: { name: 'Salt block', kind: 'gear', ...FOODS.saltBlock }, pepper: { name: 'Old pepper', kind: 'makings', ...FOODS.pepper }, dryVeg: { name: 'Dried vegetables', kind: 'crop', ...FOODS.dryVeg }, dryBerries: { name: 'Dried berries', kind: 'crop', ...FOODS.dryBerries }, dryCorn: { name: 'Dried corn', kind: 'makings', ...FOODS.dryCorn }, cornmeal: { name: 'Cornmeal', kind: 'makings', ...FOODS.cornmeal }, firTips: { name: 'Fir tips', kind: 'crop', ...FOODS.firTips },
   campSalt: { name: 'Camp salt', kind: 'makings', ...FOODS.campSalt }, stewMix: { name: 'Bag of stew mix', kind: 'makings', ...FOODS.stewMix }, sausage: { name: 'Raw sausage', kind: 'meat', ...FOODS.sausage }, friedSausage: { name: 'Fried sausage', kind: 'meat', ...FOODS.friedSausage },
+  pemmican: { name: 'Pemmican', kind: 'meat', spare: true, ...FOODS.pemmican }, salted: { name: 'Salted meat', kind: 'meat', ...FOODS.salted }, saltJerky: { name: 'Salted jerky', kind: 'meat', ...FOODS.saltJerky }, drySausage: { name: 'Dry sausage', kind: 'meat', spare: true, ...FOODS.drySausage }, hardtack: { name: 'Hardtack', kind: 'meat', ...FOODS.hardtack }, parched: { name: 'Parched corn', kind: 'meat', ...FOODS.parched }, trailMix: { name: 'Trail mix', kind: 'meat', spare: true, ...FOODS.trailMix },
   /** What you put down and picked up again whole. Always the last ones. */ ...WHOLE,
 } as const satisfies Record<string, Item>;
 export type ItemId = keyof typeof ITEMS;
@@ -239,7 +240,7 @@ export class Pack {
   remedy(missing: number): ItemId | null { return this.best('heals', missing); }
   private best(what: 'heals' | 'feeds' | 'wets', missing: number): ItemId | null {
     const all = this.stacks.map((s) => s.id).filter((i) => item(i)[what]).sort((a, b) => item(a)[what]! - item(b)[what]!);
-    return all.find((i) => item(i)[what]! >= missing) ?? all.at(-1) ?? null;
+    const now = all.some((i) => !item(i).spare) ? all.filter((i) => !item(i).spare) : all; return now.find((i) => item(i)[what]! >= missing) ?? now.at(-1) ?? null;
   }
   /** What you need most, out of what you have: a bad wound first, then thirst or hunger, then a scratch. */
   useful(at: { health: number; food: number; water: number }): ItemId | null {
