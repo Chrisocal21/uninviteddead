@@ -83,8 +83,9 @@ Cutting up an animal is job 3 on tonight's list and stays there. Snares, draggin
 - [ ] **Get close.** Deer smell you when the wind blows from you to them, and they hear you run. Crouch, go slowly, come from the other side
 - [ ] **Yes (9:33 PM): the shot.** Where you hit counts. Heart or lungs, and it drops within a few steps. Anywhere else, and it runs
 - [ ] **Yes (9:33 PM): follow it.** A badly hit deer runs off and you have to track it. Blood on leaves and grass, more or less of it, until you find the animal
-  - **Chris, maybe:** a kind of glow or haze that leads you in the right direction
-  - **Idea, how to keep it real:** nothing glows by itself. Crouch at a spot of blood, and the next one or two catch the light for a few seconds. Then you walk on by eye. A switch in Settings turns it off
+  - **Chris, settled (9:34 PM):** you go from spot to spot. Walk up to one and crouch, and you can see the next one. Go there, crouch, see the next. At the end is the hurt deer, still alive, and you kill it
+  - So nothing glows by itself, and no haze hangs in the air. The next spot catches the light only while you crouch at the one before. **Idea:** a switch in Settings turns that off
+  - **Idea:** the deer has lain down and can hardly get up. You finish it with the knife, which makes no noise. Come running, and it gets up once more and the trail goes on a little
 - [ ] **Be quick.** The dead already kneel down to a dead animal. So a loud shot means you have to get your meat before they do
 - [ ] **A quiet weapon you make yourself.** A simple bow: a good branch and a rawhide string, arrows out of sticks, stone and grouse feathers. You can pick arrows up again
 
