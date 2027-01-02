@@ -1,7 +1,7 @@
 /** Things you make: in your hands anywhere, and the better ones at a crafting table. Pure rules. What stands on the ground (fires, bedrolls, boxes) has its own rules. What only a special bench makes is not in here (docs/CRAFTING.md). */
 import { ITEMS, told, type ItemId, type Pack, type Stack } from '../loot/loot';
 import { has, pay, soFar, type Need } from './camping';
-import { BY_HAND, RAGS } from './numbers';
+import { BY_HAND, RAGS, TENT } from './numbers';
 
 export type Recipe = { label: string; needs: Need; /** Any one of these will do as well. */ any?: { of: readonly ItemId[]; name: string }; /** This one does for all of that one, and it is used first. */ instead?: Partial<Record<ItemId, ItemId>>; /** You need to have it, and you keep it. */ tool?: ItemId; gives: Stack; /** Makes as many as you have the makings for. */ all?: true; /** Only at a crafting table. */ table?: true };
 export const RECIPES = {
@@ -49,6 +49,7 @@ export type Stand = { label: string; needs: Need; group: string; about: string; 
 export const STANDS = {
   stick_basket: { label: 'Stick basket', needs: { branch: 8, rope: 2 }, group: 'For your place', about: 'Holds 6 kinds of things. Write on it what is in there. It stands on the ground, on a table or on a rack.', hand: true },
   stick_crate: { label: 'Stick crate', needs: { branch: 12, rope: 3 }, group: 'For your place', about: 'Holds 12 kinds of things, with a label you write yourself.', hand: true },
+  tent: { label: 'Tent', needs: TENT, group: 'For camp', about: 'A bed for the two of you: a tarp on the ground, one over it, and both your sleeping bags under it. The bags can be picked up whenever you want.', hand: true },
   log_stool: { label: 'Log stool', needs: { log: 1 }, group: 'For camp', about: 'A round to sit on. Beside a campfire there are four spots for one: look at a spot and it goes right there.', hand: true },
   storage_rack: { label: 'Storage rack', needs: { log: 4, rope: 4 }, group: 'For your place', about: 'Three boxes or six baskets stand on it. Pick a box up and look at the rack to put it there.', hand: true },
   wood_box: { label: 'Wood box', needs: { plank: 8, nails: 8 }, group: 'For your place', about: 'Holds 18 kinds of things under a lid, with a label you write yourself.' },

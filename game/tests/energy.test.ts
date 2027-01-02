@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { does } from '../src/hud/words';
 import { Needs, RESTS, firstDay, type Sits } from '../src/life/needs';
-import { BODY, FIRST_DAY, SODA } from '../src/camp/numbers';
+import { REST, BODY, FIRST_DAY, SODA } from '../src/camp/numbers';
 import { clockLeft, clockTo } from '../src/life/raid';
 import { item } from '../src/loot/loot';
 
@@ -23,7 +23,7 @@ it('the longer you are up, the more of the bar turns red, and energy does not go
   const n = new Needs(); live(n, 5); expect(n.tired).toBeCloseTo(5 * BODY.tires, 1); expect(n.energy).toBeCloseTo(n.top, 1); n.take(item('energyDrink')); expect(n.energy).toBeCloseTo(100 - n.tired, 5); live(n, 60); expect(n.tired).toBe(BODY.most); expect(n.top).toBeGreaterThan(20);
 });
 it('a night in a bed takes all of the red away, one on a bedroll half of it, and a nap a little', () => {
-  const up = () => { const n = new Needs(); live(n, 10); return n; }, bed = up(), roll = up(), nap = up(), was = roll.tired; bed.slept(); expect([bed.tired, bed.energy]).toEqual([0, 100]); roll.slept(BODY.roll); expect(roll.tired).toBeCloseTo(was / 2, 5); expect(roll.energy).toBe(roll.top); nap.napped(1); expect(nap.tired).toBeCloseTo(was - BODY.nap, 5);
+  const up = () => { const n = new Needs(); live(n, 10); return n; }, bed = up(), roll = up(), nap = up(), was = roll.tired; bed.slept(); expect([bed.tired, bed.energy]).toEqual([0, 100]); roll.slept(1 - REST.roll); expect(roll.tired).toBeCloseTo(was / 2, 5); expect(roll.energy).toBe(roll.top); nap.napped(1); expect(nap.tired).toBeCloseTo(was - BODY.nap, 5);
 });
 it('sitting wins a little back: most by a fire, then a chair, then a car, and only so much a day', () => {
   const back = (s: Sits, h = 1) => { const n = new Needs(); live(n, 10); const was = n.tired; live(n, h, s); return was - n.tired; }; expect(back('fire')).toBeGreaterThan(back('chair')); expect(back('chair')).toBeGreaterThan(back('car')); expect(back('car')).toBeGreaterThan(0); expect(back('fire', 8)).toBeCloseTo(BODY.wins, 5);

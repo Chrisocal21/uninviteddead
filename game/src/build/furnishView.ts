@@ -182,6 +182,8 @@ const MADE: Partial<Record<FurnId, Maker>> = {
   log_stool(k, W, H, D) {
     const R = W / 2, bark = (n: number) => shaded(LOG, n), cut = shaded(SPLIT, 1.02); thrown(k, W / 2, D / 2, [[R - 0.012, 0], [R - 0.002, 0.03], [R - 0.01, H * 0.34], [R - 0.003, H * 0.66], [R - 0.008, H - 0.02], [R - 0.02, H], [R * 0.72, H + 0.001], [R * 0.68, H + 0.001], [R * 0.4, H + 0.002], [R * 0.36, H + 0.002], [0, H + 0.002]], [bark(0.8), bark(0.95), bark(0.86), bark(1), bark(0.9), cut, shaded(SPLIT, 0.84), cut, shaded(SPLIT, 0.84), cut], 14);
   },
+  /** A model of its own (`camp/tentView.ts`). */
+  tent() {},
   footlocker(k, W, H, D) {
     const green = look('boards', 0.27, 0.31, 0.2), tin = metal(0.3, 0.28, 0.22, 0.55), lip = H - 0.1; solid(k, 0.006, W - 0.006, 0.012, lip, 0.006, D - 0.006, green); solid(k, 0, W, lip + 0.004, H, 0, D, shaded(green, 1.1));
     for (const x of [-0.002, W - 0.038]) for (const z of [-0.002, D - 0.038]) { solid(k, x, x + 0.04, 0, 0.06, z, z + 0.04, tin); solid(k, x, x + 0.04, H - 0.05, H + 0.002, z, z + 0.04, tin); } for (const y of [lip - 0.018, lip + 0.006]) solid(k, 0.04, W - 0.04, y, y + 0.014, D - 0.006, D + 0.002, tin);

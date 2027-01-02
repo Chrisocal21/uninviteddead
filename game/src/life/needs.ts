@@ -30,7 +30,7 @@ export class Needs {
   private crash = { after: 0, costs: 0 };
   get top() { return 100 - this.tired; }
   /** You slept: so much of the red is left. */
-  slept(left: number = BODY.bed) { this.tired *= left; this.won = 0; this.energy = this.top; this.winded = false; }
+  slept(left = 0) { this.tired *= left; this.won = 0; this.energy = this.top; this.winded = false; }
   /** You slept a few hours, and not the night. */
   napped(hours: number) { this.tired = Math.max(0, this.tired - hours * BODY.nap); this.spend(-hours * 11); this.winded = false; }
   /** 0 to 100. */

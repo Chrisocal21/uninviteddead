@@ -4,6 +4,7 @@ import type { Pt } from '../land/valley/types';
 import { Pack, type Stack } from '../loot/loot';
 import { spanOf, type ThingName } from '../world/things';
 import type { Cost } from './stuff';
+import { TENT } from '../camp/numbers';
 
 export const PAGES = ['Seats and beds', 'Tables', 'Storage', 'Fire and light', 'On the wall', 'Small things', 'Workshop', 'Outside'] as const;
 export type Page = (typeof PAGES)[number];
@@ -147,6 +148,7 @@ export const FURNISH = {
   big_crate: f('Big crate', 'Storage', 'floor', { scrap: 14 }, 'Steel, and dented all over. Nothing gets in there.', { size: [1.5, 0.84, 0.74], holds: 36, tag: 0.42, tops: [0.84], metal: true, made: true, found: true }),
   footlocker: f('Footlocker', 'Storage', 'small', w(3, 6, { scrap: 1 }), 'An old wooden one, with somebody else\'s number on it.', { size: [0.84, 0.38, 0.42], holds: 16, tag: 0.17, wood: true, made: true, found: true }),
   log_stool: f('Log stool', 'Seats and beds', 'small', { log: 1 }, 'One round off a tree. It does not wobble much.', { size: [0.42, 0.43, 0.42], does: 'seat', wood: true, made: true }),
+  tent: f('Tent', 'Seats and beds', 'floor', TENT, 'Old canvas, patched more than once. Two of you fit in there.', { size: [2.4, 1.6, 2.4], made: true }),
 } as const satisfies Record<string, Furn>;
 export type FurnId = keyof typeof FURNISH;
 export const FURN_IDS = Object.keys(FURNISH) as FurnId[];
@@ -187,7 +189,7 @@ export const spotAt = (p: { x: number; z: number; yaw: number }, u: number, v: n
 const inside = (p: { x: number; z: number; yaw: number }, x: number, z: number) => { const dx = x - p.x, dz = z - p.z, c = Math.cos(p.yaw), s = Math.sin(p.yaw); return { u: dx * c - dz * s, v: dx * s + dz * c }; };
 export const round = (p: { id: FurnId; x: number; z: number; yaw: number }, spare = 0): Pt[] => { const { x0, x1, z0, z1 } = furn(p.id); return [[x0 - spare, z0 - spare], [x1 + spare, z0 - spare], [x1 + spare, z1 + spare], [x0 - spare, z1 + spare]].map(([u, v]) => spotAt(p, u, v)); };
 /** Something to bump into, or null: you walk over a rug and under a lamp. */
-export const solidOf = (p: Placed) => { const q = furn(p.id); return q.flat || q.fit === 'ceiling' || (q.fit === 'wall' && q.z1 < 0.2) || q.x1 - q.x0 < 0.12 ? null : { points: round(p), y0: p.y + q.y0, y1: p.y + Math.min(q.y1, 2.2), wood: !!q.wood, ...(q.bays ? { /** You look right through it at what stands in there. */ wire: true } : {}) }; };
+export const solidOf = (p: Placed) => { const q = furn(p.id); return q.flat || p.id === 'tent' /* you walk in, and only its sides stop you (`camp/tent.ts`) */ || q.fit === 'ceiling' || (q.fit === 'wall' && q.z1 < 0.2) || q.x1 - q.x0 < 0.12 ? null : { points: round(p), y0: p.y + q.y0, y1: p.y + Math.min(q.y1, 2.2), wood: !!q.wood, ...(q.bays ? { /** You look right through it at what stands in there. */ wire: true } : {}) }; };
 
 /** How far apart its middle and a wall are when it stands against it, if the wall faces `n`. */
 const deep = (q: Furn, yaw: number, n: { x: number; z: number }) => { const c = Math.cos(yaw), s = Math.sin(yaw), a = n.x * c - n.z * s, b = n.x * s + n.z * c; return Math.max(-(a > 0 ? q.x0 : q.x1) * a, 0) + Math.max(-(b > 0 ? q.z0 : q.z1) * b, 0); };

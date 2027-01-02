@@ -10,9 +10,9 @@ import { ROOM, layOut, lidAt, longOf, shown } from './chest';
 import type { ItemId, Stack } from '../loot/loot';
 import { liner } from '../camp/broth';
 
-const FILES: Prop[] = ['campfire', 'campfire_grate', 'cooking_tripod', 'cooking_pot', 'frying_pan', 'bedroll', 'storage_chest', 'table_rustic', 'workbench_metal'], IRON: Prop[] = ['campfire_grate', 'cooking_tripod', 'cooking_pot', 'frying_pan'];
+const FILES: Prop[] = ['campfire', 'campfire_grate', 'cooking_tripod', 'cooking_pot', 'frying_pan', 'bedroll', 'tent', 'tarp', 'storage_chest', 'table_rustic', 'workbench_metal'], IRON: Prop[] = ['campfire_grate', 'cooking_tripod', 'cooking_pot', 'frying_pan'];
 /** The bedroll came at half its real length. */
-const SCALE: Partial<Record<Prop, number>> = { bedroll: 2 };
+const SCALE: Partial<Record<Prop, number>> = { bedroll: 2, tent: 1.6, tarp: 2.3 };
 /** Camps further off than this are not drawn (m). */
 const FAR = 170;
 const SHEETS = [look('plain', 0.1, 0.16, 0.1, 0.75), look('plain', 0.07, 0.12, 0.22, 0.7), look('plain', 0.3, 0.24, 0.15, 0.8)], BARK = look('wood', 0.42, 0.34, 0.27), POLE = look('wood', 0.55, 0.46, 0.36), CUT = look('wood', 0.95, 0.8, 0.6), ROPE = look('plain', 0.4, 0.36, 0.28);

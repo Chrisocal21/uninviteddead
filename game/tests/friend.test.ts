@@ -67,7 +67,7 @@ describe('a companion', () => {
     const junk = keptOf({ ...k, pack: [null, { id: 'nope', n: 1 }, { id: 'beans', n: 1e9 }], weapon: 'spoon' }, FIRST, 800); expect(junk.pack.length).toBeLessThanOrEqual(THEIRS); expect(junk.weapon).toBe('hatchet'); expect(junk.pack.some((s) => s.id === 'hatchet')).toBe(true);
   });
   it('has a pack of their own, and fights with what you give them', () => {
-    const m = mate(), you = new Pack(); you.add({ id: 'hunting', n: 1 }); expect(m.weapon).toBe('hatchet'); expect(m.wield('hunting')).toBe(false); expect(m.parts('hatchet')).toBe(false);
+    const m = mate({ pack: [{ id: 'hatchet', n: 1 }] }), you = new Pack(); you.add({ id: 'hunting', n: 1 }); expect(m.weapon).toBe('hatchet'); expect(m.wield('hunting')).toBe(false); expect(m.parts('hatchet')).toBe(false);
     expect(hand(you, m.pack, 0)).toBe(1); expect(you.stacks).toEqual([]); expect(m.wield('hunting')).toBe(true); expect(m.weapon).toBe('hunting'); expect(m.parts('hunting')).toBe(true);
     hand(m.pack, you, m.pack.stacks.findIndex((s) => s.id === 'hunting')); expect(m.weapon).toBe('hatchet'); expect(m.parts('hatchet')).toBe(false);
   });

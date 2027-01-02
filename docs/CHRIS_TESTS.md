@@ -31,6 +31,7 @@ Things only Chris can judge. Nobody waits for them: work goes on. Newest on top.
 - [ ] **Stone pickaxe:** swing it at a rock. Two stones a blow, up to 50 in a big rock. Is that too much?
 - [ ] **Baskets, crates and the rack:** make a rack and a few baskets, put them in it, name one, pick one back out. Do they go in easily, and can you read the tags?
 - [ ] **Seats at the fire:** make a campfire, have a log with you, and look at one of the four rings on the ground. A chair you picked up goes there too
+- [ ] **The tent:** 6 branches and 2 rope, your companion next to you, then Tent in the crafting menu. Both sleeping bags should lie inside. Sleep in it, sleep in a bed somewhere else, then die: you choose where you wake up. With nothing to lie on, the bedroll key lets you sleep on the bare ground at night
 - [ ] **The workbench:** Crafting tab, by hand: 12 planks and 20 nails. Put a tool in its Tools tab: does it hang on its outline? Are 12 and 20 right? The big one: Mods menu, "A big workbench in front of me". The sliders for the rings are there too
 
 ## The new south-west (on the test version, once it has been looked at)

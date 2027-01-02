@@ -9,6 +9,7 @@ import type { Pack, Stack } from '../loot/loot';
 import { lay, rollBy, type Ground, type Roll } from './bedroll';
 import { stand as standBox, type Box } from './boxes';
 import { FIRES, fireBy, pit, strung, type Fire } from './camping';
+import { freeIn, tentBy } from './tent';
 import { createMovingView, type Shown } from './movingView';
 import { boxAt, canPutDown, fitsIn, furnOf, liftedOf, nameOf, shapeOf, stays, stringBy, thingAt, type Mine, type Whole } from './whole';
 
@@ -20,6 +21,7 @@ export type MovingTold = {
   /** A bedroll is gone. True if you would have woken up there. */ homeless(r: Roll): boolean;
   model(id: Whole): Shown; key(what: 'search' | 'turn' | 'aim' | 'pack'): string; scuff(): void;
 };
+const nearest = <P extends Pt>(all: readonly P[], to: Pt): P => all.reduce((a, b) => (Math.hypot(b.x - to.x, b.z - to.z) < Math.hypot(a.x - to.x, a.z - to.z) ? b : a));
 /** How far off you still get hold of it (m). */
 const FAR = 2.6;
 export function createMoving(o: MovingTold) {
@@ -43,11 +45,11 @@ export function createMoving(o: MovingTold) {
     const f = furnOf(id), me = o.me();
     if (f) {
       const s = spotFor(f, o.eye(), o.ahead(), turn, false, o.around, o.things, me); if (!s || s.no) return s; if (o.things.length >= MOST) return { ...s, no: `There are ${MOST} things in this town already` };
-      if (furn(f).fit !== 'floor') return s; const by = (p: { x: number; y: number; z: number }, far: number) => Math.abs(p.y - s.y) < 1 && farFrom({ id: f, ...s }, p) < far; return o.fires.some((p) => by(p, 0.6)) ? { ...s, no: 'Too close to the fire' } : o.rolls.some((p) => by(p, 0.5)) ? { ...s, no: 'Too close to your bedroll' } : s;
+      if (furn(f).fit !== 'floor') return s; const by = (p: { x: number; y: number; z: number }, far: number) => Math.abs(p.y - s.y) < 1 && farFrom({ id: f, ...s }, p) < far; return f === 'tent' ? (o.fires.some((p) => by(p, 1)) ? { ...s, no: 'Too close to the fire' } : s) : o.fires.some((p) => by(p, 0.6)) ? { ...s, no: 'Too close to the fire' } : o.rolls.some((p) => by(p, 0.5)) ? { ...s, no: 'Too close to your bedroll' } : s;
     }
     const ahead = (far: number) => { const x = me.x - Math.sin(me.yaw) * far, z = me.z - Math.cos(me.yaw) * far; return { x, z, y: o.around.floor(x, z, me.y + 0.5), yaw: me.yaw }; }, said = (at: { x: number; y: number; z: number; yaw?: number } | string, far: number): Spot => (typeof at === 'string' ? { ...ahead(far), no: at } : { x: at.x, y: at.y, z: at.z, yaw: at.yaw ?? me.yaw, no: null });
     if (id === 'whole_box') return said(standBox(me, o.boxes, [...o.rolls.map((r) => ({ x: r.x, z: r.z, r: 1.3 })), ...o.fires.map((p) => ({ x: p.x, z: p.z, r: 1.1 }))], o.ground()), 1.1);
-    if (id === 'bedroll') return said(fireBy(o.fires, ahead(1.25), 1.5) ? 'Too close to the fire' : lay(me, o.rolls, o.ground()), 1.25);
+    if (id === 'bedroll' || id === 'sleepbag') { const t = tentBy(o.things, { ...ahead(1), y: me.y }), free = t ? freeIn(t, o.rolls) : []; if (free.length) return said(nearest(free, ahead(1.25)), 1.25); return said(fireBy(o.fires, ahead(1.25), 1.5) ? 'Too close to the fire' : lay(me, o.rolls, o.ground()), 1.25); }
     const at = ahead(1.4); return said(o.fires.length >= FIRES ? `You have ${FIRES} fires here already` : o.indoors(at) || o.indoors(me) ? 'Not in or against a house' : pit(me, o.fires, o.rolls, o.ground()), 1.4);
   };
   const stop = () => { held = null; now = null; view.show(null, null); };
@@ -67,14 +69,14 @@ export function createMoving(o: MovingTold) {
     /** Down it goes. What came of it, in words. */
     put(): string {
       if (!held) return ''; const s = now, { id } = held, f = furnOf(id), { kept } = held.s; if (!s) return `Look at ${WHERE[f ? furn(f).fit : 'floor']}`; if (s.no) return s.no; if (!spend(held)) { stop(); return ''; }
-      if (f) o.stand(thingAt(f, s, kept)); else if (id === 'whole_box') { const b = boxAt(s, kept); o.boxes.push(b); o.boxed(b); } else if (id === 'bedroll') { o.rolls.push({ x: s.x, y: s.y, z: s.z, yaw: s.yaw }); o.camped(); } else { const p: Fire = { x: s.x, y: s.y, z: s.z, until: 0 }; o.fires.push(p); o.camped(p); }
-      stop(); o.scuff(); return id === 'bedroll' ? `${o.key('search')} at the bedroll to save` : id === 'whole_fire' ? 'It needs a branch to burn' : '';
+      if (f) o.stand(thingAt(f, s, kept)); else if (id === 'whole_box') { const b = boxAt(s, kept); o.boxes.push(b); o.boxed(b); } else if (id === 'bedroll' || id === 'sleepbag') { o.rolls.push({ x: s.x, y: s.y, z: s.z, yaw: s.yaw, ...(id === 'sleepbag' ? { bag: true as const } : {}) }); o.camped(); } else { const p: Fire = { x: s.x, y: s.y, z: s.z, until: 0 }; o.fires.push(p); o.camped(p); }
+      stop(); o.scuff(); return id === 'bedroll' || id === 'sleepbag' ? `${o.key('search')} at it to save` : id === 'whole_fire' ? 'It needs a branch to burn' : '';
     },
     /** `free`: your hands are. */
     update(free: boolean) { if (!held) return; if (!free || !o.pack.count(held.id)) return stop(); now = spot(held.id, held.turn); view.show(held.id, now); },
     hint(): string {
       if (!held) return ''; const f = furnOf(held.id), keep = `${o.key('aim')} to keep it`, turns = f && furn(f).fit !== 'wall'; if (!now || now.no) return `${now?.no ?? `Look at ${WHERE[f ? furn(f).fit : 'floor']}`}. ${keep}`;
-      return `${o.key('search')} to put the ${(f ? furn(f).name : held.id === 'bedroll' ? 'Bedroll' : held.id === 'whole_box' ? 'Storage box' : 'Campfire').toLowerCase()} down here. ${turns ? `${o.key('turn')} to turn it, ${keep}` : keep}`;
+      return `${o.key('search')} to put the ${(f ? furn(f).name : held.id === 'bedroll' ? 'Bedroll' : held.id === 'sleepbag' ? 'Sleeping bag' : held.id === 'whole_box' ? 'Storage box' : 'Campfire').toLowerCase()} down here. ${turns ? `${o.key('turn')} to turn it, ${keep}` : keep}`;
     },
   };
 }

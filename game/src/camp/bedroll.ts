@@ -25,12 +25,12 @@ export function make(p: Pack): boolean {
   return false;
 }
 
-/** One lying on the ground. It is long across `yaw`: side on to whoever laid it. */
-export type Roll = { x: number; y: number; z: number; yaw: number; /** Cans on a string all round it. */ cans?: boolean };
+/** One lying on the ground. It is long along `yaw`, the way you lie on it. */
+export type Roll = { x: number; y: number; z: number; yaw: number; /** Cans on a string all round it. */ cans?: boolean; /** Your own sleeping bag, and not something made out of fiber. */ bag?: true };
 export const LONG = 1.9, WIDE = 0.8;
 const STEEP = 0.45;
 /** A spot on it, on the map: `u` along it and `v` across it, from its middle. */
-export const onRoll = (r: { x: number; z: number; yaw: number }, u: number, v: number): Pt => ({ x: r.x + u * Math.cos(r.yaw) + v * Math.sin(r.yaw), z: r.z - u * Math.sin(r.yaw) + v * Math.cos(r.yaw) });
+export const onRoll = (r: { x: number; z: number; yaw: number }, u: number, v: number): Pt => ({ x: r.x + v * Math.cos(r.yaw) + u * Math.sin(r.yaw), z: r.z - v * Math.sin(r.yaw) + u * Math.cos(r.yaw) });
 export type Ground = { floorAt(x: number, z: number): number; wet(x: number, z: number): boolean; blocked(x: number, z: number, r: number): boolean };
 /** Where it would lie in front of somebody, or why it cannot. */
 export function lay(at: { x: number; z: number; yaw: number }, others: Roll[], g: Ground): Roll | string {

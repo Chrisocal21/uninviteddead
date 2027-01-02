@@ -4,13 +4,13 @@ import type { ItemId } from '../loot/loot';
 /** In the order they are told. */
 export const STUFF = ['plank', 'nails', 'stones', 'scrap', 'cloth', 'parts'] as const satisfies readonly ItemId[];
 /** What only camp things are made of: the build menu does not count it. */
-const CAMP = ['branch', 'rope', 'log'] as const satisfies readonly ItemId[], ALL = [...STUFF, ...CAMP] as const;
+const CAMP = ['branch', 'rope', 'log', 'tarp'] as const satisfies readonly ItemId[], ALL = [...STUFF, ...CAMP] as const;
 export type Stuff = (typeof ALL)[number];
 export type Cost = Partial<Record<Stuff, number>>;
 /** One of it, and more than one. */
-const WORDS: Record<Stuff, [string, string]> = { plank: ['plank', 'planks'], nails: ['nail', 'nails'], stones: ['stone', 'stones'], scrap: ['scrap metal', 'scrap metal'], cloth: ['cloth', 'cloth'], parts: ['spare part', 'spare parts'], branch: ['branch', 'branches'], rope: ['rope', 'ropes'], log: ['log', 'logs'] };
+const WORDS: Record<Stuff, [string, string]> = { plank: ['plank', 'planks'], nails: ['nail', 'nails'], stones: ['stone', 'stones'], scrap: ['scrap metal', 'scrap metal'], cloth: ['cloth', 'cloth'], parts: ['spare part', 'spare parts'], branch: ['branch', 'branches'], rope: ['rope', 'ropes'], log: ['log', 'logs'], tarp: ['tarp', 'tarps'] };
 /** Where to get it, for whoever is short of it. */
-export const WHERE: Record<Stuff, string> = { plank: 'Take pallets, fences and old furniture apart with a hammer, or saw up a tree', nails: 'In toolboxes and workshops, and out of the furniture you take apart', stones: 'Look down at a rock in the woods, or at the gravel by the river', scrap: 'Take cars, fridges and steel shelves apart with a wrench', cloth: 'Cut up couches and armchairs with a knife, or empty a rack of clothes', parts: 'Out of cars and televisions. It takes a wrench or a screwdriver', branch: 'Off any tree, with your hands', rope: 'Twist it out of plant fiber on the Crafting tab', log: 'Cut a tree down' };
+export const WHERE: Record<Stuff, string> = { plank: 'Take pallets, fences and old furniture apart with a hammer, or saw up a tree', nails: 'In toolboxes and workshops, and out of the furniture you take apart', stones: 'Look down at a rock in the woods, or at the gravel by the river', scrap: 'Take cars, fridges and steel shelves apart with a wrench', cloth: 'Cut up couches and armchairs with a knife, or empty a rack of clothes', parts: 'Out of cars and televisions. It takes a wrench or a screwdriver', branch: 'Off any tree, with your hands', rope: 'Twist it out of plant fiber on the Crafting tab', log: 'Cut a tree down', tarp: 'Each of you brought one' };
 export const wordFor = (s: Stuff, n: number) => WORDS[s][n === 1 ? 0 : 1];
 
 /** Each thing in it, and how many: nothing that takes none. */

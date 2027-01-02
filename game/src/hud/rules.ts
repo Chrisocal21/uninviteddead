@@ -55,7 +55,7 @@ export function task(pack: Pack, s: { health: number; /** A bad one, that stays 
   if (fort?.eve === 0 && s.hour >= 12) return { title: 'The horde comes tonight', more: fort.up < 4 ? 'Board up a house, or keep moving' : 'Get inside and shut the doors' };
   if (sleepy(s.hour) && s.waits) return waits(s.waits);
   if (sleepy(s.hour) && s.house !== undefined && s.house !== null) return s.house ? { title: 'Get home', more: s.house } : { title: 'Get some sleep', more: 'Shut the doors, then find your bed' };
-  if (sleepy(s.hour)) return pack.count('bedroll') ? { title: 'Find shelter', more: `Press ${key.make} to lay out your bedroll` } : { title: 'Find shelter', more: s.camp ? 'Get back to your bedroll' : 'Find a bed to sleep in' };
+  if (sleepy(s.hour)) return pack.count('sleepbag') || pack.count('bedroll') ? { title: 'Find shelter', more: `Press ${key.make} to lay out your ${pack.count('sleepbag') ? 'sleeping bag' : 'bedroll'}` } : { title: 'Find shelter', more: s.camp ? 'Get back to your bedroll' : 'Find a bed to sleep in' };
   if (s.loaded + pack.count('rounds') + pack.count('shells') + pack.count('riflerounds') === 0) return { title: 'Find ammunition', more: 'Search the dead and the cars' };
   return s.goal ?? null;
 }

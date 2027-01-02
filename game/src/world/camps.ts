@@ -9,7 +9,7 @@ import { HERE } from './here';
 import type { PlaceId } from './places';
 
 /** Chris's models, by file name, and what is drawn in code. */
-export type Prop = 'campfire' | 'campfire_grate' | 'cooking_tripod' | 'cooking_pot' | 'frying_pan' | 'bedroll' | 'storage_chest' | 'table_rustic' | 'workbench_metal';
+export type Prop = 'campfire' | 'campfire_grate' | 'cooking_tripod' | 'cooking_pot' | 'frying_pan' | 'bedroll' | 'tent' | 'tarp' | 'storage_chest' | 'table_rustic' | 'workbench_metal';
 /** `x`, `z`: from the fire. `up`: how high its foot is over the ground. `solid`: length, width and height to bump into. */
 export type Part = { what: Prop | 'log' | 'tarp'; x: number; z: number; yaw: number; up?: number; solid?: [number, number, number] };
 export type Camp = { x: number; z: number; yaw: number; seed: number; parts: Part[] };

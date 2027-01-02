@@ -26,7 +26,9 @@ export type Kept = { x: number; z: number; yaw: number; health: number; order: O
 /** Places in their pack: fewer than yours. */
 export const THEIRS = 8;
 /** At the side of the road near where you wake up, until you ask. */
-export const FIRST: Kept = { x: 103.2, z: -21.9, yaw: 2.2, health: 100, order: 'wait', manner: 'protective', met: false, pack: [{ id: 'hatchet', n: 1 }], weapon: 'hatchet', trip: null };
+/** What each of you has had for years. */
+export const KIT: readonly Stack[] = [{ id: 'hunting', n: 1 }, { id: 'bottle', n: 1 }, { id: 'tarp', n: 1 }, { id: 'sleepbag', n: 1 }];
+export const FIRST: Kept = { x: 103.2, z: -21.9, yaw: 2.2, health: 100, order: 'wait', manner: 'protective', met: false, pack: [{ id: 'hatchet', n: 1 }, ...KIT], weapon: 'hatchet', trip: null };
 
 /** They start after you when you are this far off, stop this near, run when further than this, and step aside when you are nearer than that (m). */
 export const START = 3.4, STOP = 2.3, HURRY = 6.5, ASIDE = 1.05;

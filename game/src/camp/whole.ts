@@ -15,11 +15,11 @@ import { CANS_NEED, FIRE_NEEDS, RING, lit, sticks, type Fire } from './camping';
 
 export type Mine = { is: 'thing'; p: Placed } | { is: 'box'; p: Box } | { is: 'fire'; p: Fire } | { is: 'roll'; p: Roll } | { is: 'cans'; p: Roll };
 /** All that can be in your pack whole. A bedroll always could. */
-export type Whole = WholeId | 'bedroll';
-export const canPutDown = (id: ItemId): id is Whole => isWhole(id) || id === 'bedroll';
-export const itemOf = (m: Mine): Whole => (m.is === 'roll' ? 'bedroll' : m.is === 'thing' ? `whole_${m.p.id}` : `whole_${m.is}`);
+export type Whole = WholeId | 'bedroll' | 'sleepbag';
+export const canPutDown = (id: ItemId): id is Whole => isWhole(id) || id === 'bedroll' || id === 'sleepbag';
+export const itemOf = (m: Mine): Whole => (m.is === 'roll' ? (m.p.bag ? 'sleepbag' : 'bedroll') : m.is === 'thing' ? `whole_${m.p.id}` : `whole_${m.is}`);
 /** Which piece of furniture it is, or null for a box, a fire, a bedroll and the cans. */
-export const furnOf = (id: Whole): FurnId | null => (id === 'bedroll' || id === 'whole_box' || id === 'whole_fire' || id === 'whole_cans' ? null : (id.slice('whole_'.length) as FurnId));
+export const furnOf = (id: Whole): FurnId | null => (id === 'bedroll' || id === 'sleepbag' || id === 'whole_box' || id === 'whole_fire' || id === 'whole_cans' ? null : (id.slice('whole_'.length) as FurnId));
 /** As in "the ...". */
 export const nameOf = (m: Mine): string => (m.is === 'thing' ? furn(m.p.id).name : ITEMS[itemOf(m)].name).toLowerCase();
 
@@ -29,7 +29,7 @@ const listed = (need: Partial<Record<ItemId, number>>): Stack[] => (Object.entri
 /** What you get out of it: what went in, and never more. */
 export function partsOf(m: Mine): Stack[] {
   if (m.is === 'thing') return lines(furn(m.p.id).cost).map(([id, n]) => ({ id, n }));
-  return listed(m.is === 'box' ? BOX_NEEDS : m.is === 'roll' ? ROLL_NEEDS : m.is === 'cans' ? CANS_NEED : { branch: UNBURNT });
+  return listed(m.is === 'box' ? BOX_NEEDS : m.is === 'roll' ? (m.p.bag ? { sleepbag: 1 } : ROLL_NEEDS) : m.is === 'cans' ? CANS_NEED : { branch: UNBURNT });
 }
 /** How long each piece of it takes (s). */
 const TAKES: Partial<Record<ItemId, number>> = { plank: 0.4, scrap: 0.4, parts: 0.3, cloth: 0.2, stones: 0.2, branch: 0.1, rope: 0.1, log: 0.4 }, LEAST = 1.2, AT_MOST = 5;

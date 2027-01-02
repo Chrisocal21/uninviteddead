@@ -40,16 +40,16 @@
 
 ### 1. Tent and sleep
 
-- [ ] The bed of a camp is a **tent** now, not a bedroll. The companion's own bedroll is not needed any more
-- [ ] The two don't start with nothing. Each has a pistol, a hunting knife, the clothes they wear, an empty water bottle, a tarp and a sleeping bag
-- [ ] The tent is for two: one tarp on the ground, one as the roof, sticks and rope to hold it, both sleeping bags under it. You only have to find the sticks and the rope. Start with 6 sticks and 2 rope, a guess by Claude
-- [ ] The look: a classic survivor tent, old and patched. Look at our tent and tarp models first
-- [ ] More people need more room: build a second tent for two. No bigger one
-- [ ] The sleeping bag is their own. It can't be crafted, and you can pick it up whenever you want. You only lose it if you leave it at a place that falls apart. Then you make a makeshift one, or trade for a new one, which is expensive
-- [ ] How much rest you get: a real bed all of it and a rested buff, your own sleeping bag about 75 percent, a makeshift one about 50, the bare ground about 25. You can lie down on the ground anywhere. The bedroll we have (6 fiber, 4 rope) becomes the makeshift one. The numbers go into `numbers.ts`
-- [ ] Every bed you slept in is a place to come back to, and so is your tent. When you die, you pick which one
-- [ ] No fixed order: somewhere to sleep first or a box first, whatever you need. Both are open from the first minute
-- [ ] You can board up and sleep in any house
+- [x] The bed of a camp is a **tent** now, not a bedroll. The companion's own bedroll is not needed any more
+- [ ] The two don't start with nothing. Each has a pistol, a hunting knife, the clothes they wear, an empty water bottle, a tarp and a sleeping bag. Built, except the companion's pistol: a companion played by the game cannot shoot yet
+- [x] The tent is for two: one tarp on the ground, one as the roof, sticks and rope to hold it, both sleeping bags under it. You only have to find the sticks and the rope. Start with 6 sticks and 2 rope, a guess by Claude. Built: the tarps and sleeping bags come out of both packs while your companion is within 30 m
+- [x] The look: a classic survivor tent, old and patched. Look at our tent and tarp models first
+- [x] More people need more room: build a second tent for two. No bigger one
+- [ ] The sleeping bag is their own. It can't be crafted, and you can pick it up whenever you want. You only lose it if you leave it at a place that falls apart. Then you make a makeshift one, or trade for a new one, which is expensive. Built, except losing it and trading for one: nothing falls apart completely yet, and the trader is step 8
+- [x] How much rest you get: a real bed all of it and a rested buff, your own sleeping bag about 75 percent, a makeshift one about 50, the bare ground about 25. You can lie down on the ground anywhere. The bedroll we have (6 fiber, 4 rope) becomes the makeshift one. The numbers go into `numbers.ts`
+- [x] Every bed you slept in is a place to come back to, and so is your tent. When you die, you pick which one
+- [x] No fixed order: somewhere to sleep first or a box first, whatever you need. Both are open from the first minute
+- [ ] You can board up and sleep in any house. True for every house you can go into
 
 ### 2. Cooking on the fire
 

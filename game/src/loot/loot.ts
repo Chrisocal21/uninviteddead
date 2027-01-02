@@ -30,7 +30,7 @@ export const ITEMS = {
   fertilizer: { name: 'Bag of fertilizer', kind: 'gear', lb: 5 },
   generator: { name: 'Generator', kind: 'gear', lb: 50 }, gas: { name: 'Can of gas', kind: 'gear', lb: 18 }, gascan: { name: 'Empty gas can', kind: 'gear', lb: 3 },
   rod: { name: 'Fishing rod', kind: 'gear', lb: 1.5 }, log: { name: 'Logs', kind: 'makings', lb: 15 }, bottle: { name: 'Empty bottles', kind: 'makings', lb: 0.1 }, river: { name: 'River water', kind: 'makings', lb: 1 },
-  branch: { name: 'Branches', kind: 'makings' }, fiber: { name: 'Plant fiber', kind: 'makings', lb: 0.4 }, can: { name: 'Empty cans', kind: 'makings', lb: 0.1 }, bedroll: { name: 'Bedroll', kind: 'gear' },
+  branch: { name: 'Branches', kind: 'makings' }, fiber: { name: 'Plant fiber', kind: 'makings', lb: 0.4 }, can: { name: 'Empty cans', kind: 'makings', lb: 0.1 }, bedroll: { name: 'Makeshift bedroll', kind: 'gear' },
   plank: { name: 'Planks', kind: 'build', lb: 4 }, nails: { name: 'Nails', kind: 'build', lb: 0.02, few: [6, 14] },
   scrap: { name: 'Scrap metal', kind: 'build', lb: 2, few: [1, 3] }, cloth: { name: 'Cloth', kind: 'build', lb: 0.4, few: [1, 3] }, parts: { name: 'Spare parts', kind: 'build', lb: 0.6, few: [1, 2] }, stones: { name: 'Stones', kind: 'makings', lb: 3 },
   cornSeed: { name: 'Corn seeds', kind: 'seeds' }, carrotSeed: { name: 'Carrot seeds', kind: 'seeds' }, potatoSeed: { name: 'Seed potatoes', kind: 'seeds' }, tomatoSeed: { name: 'Tomato seeds', kind: 'seeds' }, onionSeed: { name: 'Onion seeds', kind: 'seeds' }, lettuceSeed: { name: 'Lettuce seeds', kind: 'seeds' }, strawberrySeed: { name: 'Strawberry seeds', kind: 'seeds' },
@@ -49,6 +49,7 @@ export const ITEMS = {
   fishline: { name: 'Fishing line', kind: 'makings', lb: 0.1 }, grounds: { name: 'Coffee', kind: 'makings', lb: 0.8 },
   fireaxe: { name: 'Fire axe', kind: 'melee', lb: 6 }, propaneTank: { name: 'Propane tank', kind: 'gear', lb: 28 }, shotgun: { name: 'Sawed-off shotgun', kind: 'gun', lb: 4.5 },
   rope: { name: 'Rope', kind: 'makings', lb: 0.5 }, rag: { name: 'Rags', kind: 'makings', lb: 0.2 }, rough: { name: 'Rough bandage', kind: 'medic', lb: 0.3, heals: RAGS.heals }, stoneaxe: { name: 'Stone axe', kind: 'melee', lb: 3.5 }, pickaxe: { name: 'Stone pickaxe', kind: 'melee', lb: 4 },
+  sleepbag: { name: 'Sleeping bag', kind: 'gear', lb: 4 }, tarp: { name: 'Tarps', kind: 'makings', lb: 3 },
   /** What you put down and picked up again whole. Always the last ones. */ ...WHOLE,
 } as const satisfies Record<string, Item>;
 export type ItemId = keyof typeof ITEMS;

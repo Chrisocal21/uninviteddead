@@ -6,9 +6,9 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Jan 1, 2027, 5:18 PM
+**Last update:** Jan 1, 2027, 5:33 PM
 
-- **Step:** everything that needs no yes from Chris is built. Next is one look in the game. The whole job is in [THE_LIST.md](THE_LIST.md), "From Chris, Jan 1, 2027, 3:38 PM"
+- **Step:** Part 2 of Chris's paste of 5:20 PM, from the top: [CAMP_AND_CRAFTING.md](CAMP_AND_CRAFTING.md), "Next, from the top". Now: cooking on the fire. Nothing goes live until Chris says yes
 
 | Step | From to | State |
 |---|---|---|
@@ -21,10 +21,20 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 | Baskets and boxes | 4:51 to 5:00 | built, not seen in the game yet |
 | Camp, home and workbench | 5:00 to 5:18 | built, not seen in the game yet |
 | Seat spots | 5:18 to 5:18 | built, not seen in the game yet |
+| Tent and sleep | 5:21 to 5:33 | built, not seen in the game yet |
+| Campfire without a grate, pan, pot, barbecue grates | 5:33 to 5:55 | in work |
+| Rain barrel (it fills once rain is switched on) | 5:55 to 6:10 | |
+| Drying rack | 6:10 to 6:35 | |
+| Building together | 6:35 to 7:20 | a guess |
+| Playing Wes or Nora, and switching | 7:20 to 8:20 | a guess |
+| Learning by looking | 8:20 to 8:35 | a guess |
+| The trader | 8:35 to 9:20 | a guess |
+| Food, thirst and the dead | 9:20 to 9:40 | a guess |
+| The map and the phone | 9:40 to 9:55 | a guess |
 
 - **Done:** the trees at the edge (letter Q in "Go to"), section 1 in the south-west (letters R and S, number 30), the swap meet (letter T), the gas station (number 55), the new start spot at the grocery store, the stone axe and the stone pickaxe (Crafting tab, by hand), the stick basket, the stick crate, the wood box and the storage rack (Crafting tab), the workbench with its tabs, its upkeep and its ring, and Pull or Don't pull on every box, and four seat spots round a campfire
-- **Half done:** the camp of the survival lane. The companion has no footlocker of their own yet, and mice do not get into food yet. The clean bandage waits for the drying rack. The companion does not place a bedroll of their own yet
-- **Next in the survival lane:** the footlocker of the companion, then the rough crafting table and the drying rack
+- **Half done:** the camp of the survival lane. The companion has no footlocker of their own yet, and mice do not get into food yet. The clean bandage waits for the drying rack. A companion played by the game has no gun
+- **Next:** the steps in the table, in that order. The opening waits until Chris has picked a house
 - **The live game:** to go back to the game of Dec 31 there is the tag `before-2027-01-01`
 - **Stuck or broken:** nothing. The speed of the new places is not measured yet. To decide: near the new start no house can be entered yet, the nearest rooms are 500 m away, and the first hammer still lies in the house by the old bridge
 - **Waiting on Chris:** his GO for one look in the game (trees, section 1, swap meet, gas station, new start, stone axe and pickaxe, baskets and rack, workbench, seats, speed), his yes to the new kinds of houses, his yes for the quick fixes and save slots to go live (`day/jan-1`), and the six Meshy clothes in `assets-inbox`. What he can try is in [CHRIS_TESTS.md](CHRIS_TESTS.md)
@@ -75,6 +85,7 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 ## What happened, newest first
 
 **Jan 1, 2027**
+- **5:33 PM** **The tent for two.** 6 branches and 2 rope, and the two tarps you both start with. Your sleeping bags lie in it side by side. You rest best in a real bed, then in your own sleeping bag, then on a makeshift bedroll, and worst on the bare ground, where you can now lie down anywhere. If you die, you choose which of your beds you wake up in. Found on the way: bedrolls took up room in the wrong direction. Not seen in the game yet
 - **5:18 PM** Built, not seen in the game yet: four seat spots round a campfire. You see them as rings on the ground for a minute after you made the fire, and whenever you have a log or a seat with you. New: the log stool, out of one log. To nudge a seat, pick it up and put it down again
 - **5:18 PM** Built, not seen in the game yet: the camp, the home and the workbench. A fire at a house makes a ring that fits the house, a workbench makes it 40 m across. From then on what you built there wears down unless the Upkeep tab has material. A table takes what it needs out of every box in the ring that is set to Pull. Two players can use one box at once: the first one gets the thing, the other one gives it back. Workbenches stand in the workshop, the car shop and the fire station, and count as a home once you open one. The sliders and a big workbench to try are in the Mods menu. The codes of both players were tested, two real players were not
 - **5:00 PM** Built, not seen in the game yet: the stick basket (6 places), the stick crate (12), the wood box (18) and the storage rack, which takes three boxes or six baskets. The stick things and the rack need no hammer. Every one has a paper tag with its name. Old storage boxes stay as they are, new ones are wood boxes now. Found while testing and fixed: from close up you could not reach the lowest shelf of the rack
