@@ -106,7 +106,10 @@ Cutting up an animal is job 3 on tonight's list and stays there. Snares, draggin
 | Rabbit | Whole and skinned, small pelt | Stew, trading, gloves |
 | Grouse | Whole and plucked, feathers | Roast, arrows |
 
-- [ ] **To make, ten models:** leg, rack of ribs, big roast, bear fur, coyote pelt, rabbit pelt, deer antlers, elk antlers, skinned rabbit, plucked grouse
+- **Chris, 9:37 PM: start small, with rabbit and deer.** Both animals are in the game already. Five models: deer leg, deer ribs, deer antler, skinned rabbit, rabbit pelt. About 80 credits. The mock-ups and the prompt for ChatGPT are in [mockups/animal-parts](mockups/animal-parts/PROMPT.md). First the leg alone, to see if the style fits
+- [ ] **Before the antler costs credits:** try to cut it off our own deer in Blender. Its antlers are real shapes, with their own texture
+- All other animals and parts below wait until rabbit and deer work
+- [ ] **Later, the whole list, ten models:** leg, rack of ribs, big roast, bear fur, coyote pelt, rabbit pelt, deer antlers, elk antlers, skinned rabbit, plucked grouse
 - [ ] **One more with small things in it,** cut apart in Blender: a claw, a tooth, a lump of fat
 - **Shared, so nothing is made twice:** leg and ribs for deer and elk, ribs for the bear too, only bigger. One tooth in two sizes
 - **We have:** steak, meat, hide, bones. Feathers in code
