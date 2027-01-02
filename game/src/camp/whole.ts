@@ -42,6 +42,7 @@ export function apart(m: Mine): Strip {
 /** What stops you. `now`: the hour it is. `on`: what is over it or on it. */
 export function stays(m: Mine, now: number, on: { /** Food on the fire. */ food?: boolean; /** Your things stand on it. */ things?: boolean; /** Somebody is at work there. */ busy?: boolean } = {}): string | null {
   if (m.is === 'thing' ? packsOf(m.p).some((k) => k.stacks.length) : m.is === 'box' && m.p.pack.stacks.length) return 'Empty it first';
+  if (m.is === 'thing' && (m.p.rain ?? 0) >= 1) return 'It is heavy with water. Pour it out first';
   if (on.food) return 'Take the food off it first';
   if (burns(m, now)) return 'The fire has to be out first';
   return on.things ? 'Take your things off it first' : on.busy ? 'Somebody is at work there' : null;

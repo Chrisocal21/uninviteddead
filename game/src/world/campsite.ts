@@ -10,7 +10,7 @@ import { ROOM, layOut, lidAt, longOf, shown } from './chest';
 import type { ItemId, Stack } from '../loot/loot';
 import { liner } from '../camp/broth';
 
-const FILES: Prop[] = ['campfire', 'campfire_grate', 'cooking_tripod', 'cooking_pot', 'frying_pan', 'bedroll', 'tent', 'tarp', 'storage_chest', 'table_rustic', 'workbench_metal'], IRON: Prop[] = ['campfire_grate', 'cooking_tripod', 'cooking_pot', 'frying_pan'];
+const FILES: Prop[] = ['campfire', 'campfire_grate', 'cooking_tripod', 'cooking_pot', 'frying_pan', 'bedroll', 'tent', 'tarp', 'rain_barrel', 'storage_chest', 'table_rustic', 'workbench_metal'], IRON: Prop[] = ['campfire_grate', 'cooking_tripod', 'cooking_pot', 'frying_pan'];
 /** The bedroll came at half its real length. */
 const SCALE: Partial<Record<Prop, number>> = { bedroll: 2, tent: 1.6, tarp: 2.3 };
 /** Camps further off than this are not drawn (m). */

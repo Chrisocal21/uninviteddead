@@ -51,3 +51,5 @@ export const ON_WOOD = { hatchet: { blows: 1, share: 1 }, fireaxe: { blows: 0.65
 export const ON_ROCK = { each: 2, least: 6, most: 50, small: 0.2, big: 1.35 } as const;
 /** How many blows what is made of stone is good for. */
 export const LASTS = { stoneaxe: 70, pickaxe: 80 } as const;
+/** The rain barrel: how many bottles it holds, how many hours of hard rain fill it at the edge of a roof, and how much of that reaches it under the open sky. */
+export const RAIN = { holds: 20, hours: 5, open: 0.25 } as const;

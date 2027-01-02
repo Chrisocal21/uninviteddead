@@ -6,9 +6,9 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Jan 1, 2027, 5:36 PM
+**Last update:** Jan 1, 2027, 5:40 PM
 
-- **Step:** Part 2 of Chris's paste of 5:20 PM, from the top: [CAMP_AND_CRAFTING.md](CAMP_AND_CRAFTING.md), "Next, from the top". Now: the rain barrel. Nothing goes live until Chris says yes
+- **Step:** Part 2 of Chris's paste of 5:20 PM, from the top: [CAMP_AND_CRAFTING.md](CAMP_AND_CRAFTING.md), "Next, from the top". Now: the drying rack. Nothing goes live until Chris says yes
 
 | Step | From to | State |
 |---|---|---|
@@ -23,8 +23,8 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 | Seat spots | 5:18 to 5:18 | built, not seen in the game yet |
 | Tent and sleep | 5:21 to 5:33 | built, not seen in the game yet |
 | Campfire without a grate, pan, pot, barbecue grates | 5:33 to 5:36 | built, not seen in the game yet |
-| Rain barrel (it fills once rain is switched on) | 5:36 to 5:50 | in work |
-| Drying rack | 6:10 to 6:35 | |
+| Rain barrel (it fills once rain is switched on) | 5:36 to 5:40 | built, not seen in the game yet |
+| Drying rack | 5:40 to 6:15 | in work |
 | Building together | 6:35 to 7:20 | a guess |
 | Playing Wes or Nora, and switching | 7:20 to 8:20 | a guess |
 | Learning by looking | 8:20 to 8:35 | a guess |
@@ -85,6 +85,7 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 ## What happened, newest first
 
 **Jan 1, 2027**
+- **5:40 PM** **The rain barrel.** Empty barrels stand at the swap meet, by the wrecks behind the self storage and behind the gas station. With a tap and a cloth one becomes a rain barrel, Chris's own model. It fills only when it rains, fastest at the edge of a roof, you see the water in it, and you can drink it as it is. Rain itself is still switched off. Found on the way, and fixed before it ever went live: a loaded game forgot what was in the tabs of a workbench. Not seen in the game yet
 - **5:36 PM** **A campfire starts without a grate.** A cast iron pan sits right in the embers and cooks one thing at a time. The grate comes out of an old barbecue in a back yard: lay it over the fire and it has its four places, and a pot fits too. Pans and pots lie in kitchens, fishing gear in garages, and at your own fires they are your own. Old saves keep their grates and get a pan and a pot. Not seen in the game yet
 - **5:33 PM** **The tent for two.** 6 branches and 2 rope, and the two tarps you both start with. Your sleeping bags lie in it side by side. You rest best in a real bed, then in your own sleeping bag, then on a makeshift bedroll, and worst on the bare ground, where you can now lie down anywhere. If you die, you choose which of your beds you wake up in. Found on the way: bedrolls took up room in the wrong direction. Not seen in the game yet
 - **5:18 PM** Built, not seen in the game yet: four seat spots round a campfire. You see them as rings on the ground for a minute after you made the fire, and whenever you have a log or a seat with you. New: the log stool, out of one log. To nudge a seat, pick it up and put it down again

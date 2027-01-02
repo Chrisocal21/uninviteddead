@@ -27,7 +27,7 @@ describe('one thing in the pack for whatever you put down', () => {
     expect(Object.keys(WHOLE).filter((k) => !['whole_box', 'whole_fire', 'whole_cans'].includes(k)).sort()).toEqual(Object.keys(FURNISH).map((k) => `whole_${k}`).sort());
     for (const id of FURN_IDS) expect(WHOLE[`whole_${id}`].name, id).toBe(id === 'propane' ? 'Empty propane tank' : furn(id).name); // there is a full one as well, for the generator
   });
-  it('weighs what went into it', () => { for (const m of every) if (m.is !== 'roll') expect(pounds([{ id: itemOf(m), n: 1 }]), nameOf(m)).toBeCloseTo(pounds((Object.entries(need(m)) as [ItemId, number][]).map(([id, n]) => ({ id, n }))), 0); });
+  it('weighs what went into it', () => { for (const m of every) if (m.is !== 'roll' && itemOf(m) !== 'whole_empty_barrel' /* nobody makes one */) expect(pounds([{ id: itemOf(m), n: 1 }]), nameOf(m)).toBeCloseTo(pounds((Object.entries(need(m)) as [ItemId, number][]).map(([id, n]) => ({ id, n }))), 0); });
   it('stands last in the list, is too big for one hand, and nobody finds one by chance', () => {
     const n = Object.keys(WHOLE).length; expect(ITEM_IDS.slice(-n).every(isWhole)).toBe(true); expect(ITEM_IDS.slice(0, -n).some(isWhole)).toBe(false);
     for (const id of ITEM_IDS.slice(-n)) { expect(ANCHORS[id]).toBeNull(); expect(item(id).kind).toBe('gear'); expect(canPutDown(id)).toBe(true); }

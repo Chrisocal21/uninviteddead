@@ -184,6 +184,14 @@ const MADE: Partial<Record<FurnId, Maker>> = {
   },
   /** A model of its own (`camp/tentView.ts`). */
   tent() {},
+  /** A model of its own (`camp/rainBarrelView.ts`). */
+  rain_barrel() {},
+  /** Blue plastic, chalky from the sun, with two rings round it and its lid on. */
+  empty_barrel(k, W, H, D) {
+    const R = W / 2 - 0.006, blue = look('plain', 0.1, 0.22, 0.42), pale = shaded(blue, 1.18), ring = (y: number): [number, number][] => [[R - 0.012, y - 0.03], [R, y - 0.014], [R, y + 0.014], [R - 0.012, y + 0.03]];
+    thrown(k, W / 2, D / 2, [[0, 0.012], [R - 0.05, 0.012], [R - 0.035, 0], [R - 0.014, 0.02], ...ring(H * 0.34), ...ring(H * 0.67), [R - 0.012, H - 0.05], [R - 0.03, H - 0.012], [R - 0.045, H], [R - 0.06, H - 0.02], [0, H - 0.02]], Array.from({ length: 18 }, (_, i) => (i > 13 ? pale : blue)), 22);
+    for (const [a, r] of [[0.6, 0.036], [3.5, 0.024]] as const) thrown(k, W / 2 + Math.sin(a) * (R - 0.1), D / 2 + Math.cos(a) * (R - 0.1), [[r, H - 0.02], [r, H - 0.004], [0, H - 0.004]], look('plain', 0.62, 0.6, 0.55), 10);
+  },
   footlocker(k, W, H, D) {
     const green = look('boards', 0.27, 0.31, 0.2), tin = metal(0.3, 0.28, 0.22, 0.55), lip = H - 0.1; solid(k, 0.006, W - 0.006, 0.012, lip, 0.006, D - 0.006, green); solid(k, 0, W, lip + 0.004, H, 0, D, shaded(green, 1.1));
     for (const x of [-0.002, W - 0.038]) for (const z of [-0.002, D - 0.038]) { solid(k, x, x + 0.04, 0, 0.06, z, z + 0.04, tin); solid(k, x, x + 0.04, H - 0.05, H + 0.002, z, z + 0.04, tin); } for (const y of [lip - 0.018, lip + 0.006]) solid(k, 0.04, W - 0.04, y, y + 0.014, D - 0.006, D + 0.002, tin);
