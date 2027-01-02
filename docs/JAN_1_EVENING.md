@@ -6,7 +6,7 @@
 
 **Chris** means he said it. **Yes** means Claude suggested it and he said yes. **Idea** means Claude suggested it and he has not said yes.
 
-What is hidden where stands in his private notes. This repo is public. The story is in [STORY_SO_FAR.md](STORY_SO_FAR.md) and [STORY_SIDE_STORIES.md](STORY_SIDE_STORIES.md) until Chris has moved it to his private folder.
+What is hidden where stands in his private notes. This repo is public. The story is in [STORY_SO_FAR.md](STORY_SO_FAR.md) and [STORY_SIDE_STORIES.md](STORY_SIDE_STORIES.md) until the laptop has moved it to the private folder.
 
 ---
 
@@ -169,9 +169,47 @@ What is hidden where stands in his private notes. This repo is public. The story
 - [ ] **Chris, decided before:** early on a radio with a crank charges the phone (10 in [TWO_LANES.md](TWO_LANES.md)). **Idea:** it lies in an emergency kit at home
 - [ ] **Chris:** you can't take apart or use up something the story still needs
 
+## 12. The open world: the dead, the trader, your body
+
+### The dead
+
+- [ ] **Yes:** by day they are slow and scattered, at night more of them move. It fits the dark nights
+- [ ] **Chris:** many more of them, later. The plan for it is his: 20 at a time until the limit is found
+- [ ] **Chris: if you get bitten, you turn into one of them.** **Yes:** you wake up at your bed, and your old body walks around out there as one of the dead, with your things on it. You go and get them back. Today every hit only costs health, and the bag lies where you fell
+- [ ] **Idea:** not every hit is a bite, or the first fight would be the end. A bite gives you a fever, and you have about a day to finish what you are doing. With a friend in the game, you can turn while he stands next to you
+- [ ] **Chris:** no marker on the map for your things, and none in the world. **A mark on the compass,** and you follow it
+
+### What the trader takes
+
+- [ ] **Yes:** he wants what you make, not what you loot: meat, hides, fish, jars of stew. **Chris:** and what you grow or pick, like berries. So the farm and the hunt are your income
+- [ ] **Yes:** what you have put up yourself is worth more than the raw thing: jam, pickles, vegetables in jars
+- [ ] **Chris asked how the jars last if you sell them full. Yes, to both:**
+  - **He gives you an empty jar back** for every full one, like a deposit
+  - **Clay crocks** that you make yourself: clay from the river, burned in a fire pit. Heavy and lumpy, as many as you like, for the stores at home. Glass jars are only found
+- [ ] **Yes:** simple missions: clear a house for him, bring him ten hides, go and look at a place. You get what you can't make, like ammunition or seeds
+
+### Ammunition, and what Concrete is for
+
+- [ ] **Chris:** you find some around town, and that is basically it. The trader has a very small stash, one or two magazines. Buy him out, and he tells you: he won't have any for a while, but they have some in Rockport
+- [ ] **Chris:** that is a mission too: you bring back his new supply. **Yes:** a crate you pick up in Rockport, and then he has stock again. So it is your first trip out and a reason to come home
+- [ ] **Chris:** somebody in Rockport sells ammunition. It is the first place you go to after Concrete
+- **Chris, what Concrete is:** home base. You set up here, and you learn to fight with what you hold in your hand. All the melee weapons are here. When you have done all you can, you are ready for the next place
+- It goes with "Concrete first" in [DECISIONS.md](DECISIONS.md): Rockport stays on hold, so the trip comes later. Until then the trader only says the line
+- **Open:** the pump shotgun, the sawed-off and the hunting rifle lie in Concrete today. Do they stay?
+
+### Hurt, cold and hot
+
+- [ ] Already a yes from before ([NIGHT_IDEAS.md](NIGHT_IDEAS.md)), now with the rest: a cut bleeds until you put a bandage on it. A sprained ankle from a fall makes you slow until you put a splint on it
+- [ ] **Chris: a body temperature.** **Yes:** one bar for warmth. Rain, wind and night pull it down, wet clothes faster. A fire, a roof, dry clothes and hot broth bring it back. Cold costs you energy, very cold costs you health
+- [ ] **Yes:** summer is the other way round. Heat makes you thirsty faster, and running in it costs more. **Chris:** so you go down to the river and fish, where it is cooler. Shade and water cool you down
+- [ ] **Clothes do a job** (the six that are coming): the rain jacket keeps you dry, boots save your ankle, the cap keeps the rain out of your eyes. **Chris:** gloves are against **blisters.** **Yes:** chop for too long with bare hands and you swing slower until they heal
+- [ ] **Chris, for the river camp (part 10):** the dock has a roof, so you can sit there. **Yes:** a bench under it, and sitting on it is a short rest
+
 ## Still open
 
 - The boar: does it stay, now that Chris has said what lives here?
+- The bite: does every hit turn you, or only some? And how long do you have?
+- The guns that lie in Concrete today: do they stay?
 - **Parked by Chris:** the trader with the barge. She is out for now and kept for later
 - The questions under the lure tower
 
@@ -186,5 +224,8 @@ Claude's sorting, as agreed in [ROADMAP.md](ROADMAP.md). It is not on the page a
 | May, roads and wheels | Pieces you swap, the camper, the wagon and the 4x4, fuel cans |
 | June, grow it | The clearing, rows in the ground, corn, the still, pipes to the garden, the river camp |
 | August, something is out there | The lure tower, the quiet town and the animals, the airfield alarm |
-| October, getting ready | Jars and the jar crate, the greenhouse |
+| With the trader, step 8 in [CAMP_AND_CRAFTING.md](CAMP_AND_CRAFTING.md) | What he takes, jars back, his small stash, simple missions |
+| With the dead, 20 at a time | Day and night, the bite, the mark on the compass |
+| With cold and wet clothes, where they stand on the roadmap | Warmth, heat, cuts and sprains, clothes that do a job |
+| October, getting ready | Jars and the jar crate, clay crocks, the greenhouse |
 | 2028 | The dam, the handset for the radio |

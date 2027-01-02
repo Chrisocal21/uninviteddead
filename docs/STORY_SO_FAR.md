@@ -1,6 +1,6 @@
 # Uninvited Dead: The Whole Story
 
-**For Chris to move.** This belongs in `docs/private/` on his computer. It is on GitHub only for now, because the laptop has no internet (Chris, Jan 1, 2027). Claude on the laptop: leave it alone until he has moved it, and copy nothing out of it into another file.
+**This belongs in `docs/private/` on Chris's computer.** It was on GitHub only for the evening of Jan 1, 2027, because the laptop had no internet. Claude on the laptop: move it there when Chris tells you to, and copy nothing out of it into a file that is public.
 
 Put together on the evening of Jan 1, 2027, out of every story note since Dec 28. **Where an older note says something else, this one counts.** The side stories are in the second file, `STORY_SIDE_STORIES.md`.
 

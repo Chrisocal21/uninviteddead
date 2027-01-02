@@ -1,6 +1,6 @@
 # Uninvited Dead: The Side Stories
 
-**For Chris to move,** together with the main story file. It belongs in `docs/private/` on his computer and is on GitHub only until he has moved it. Claude on the laptop: leave it alone until then, and copy nothing out of it into another file.
+**This belongs in `docs/private/` on Chris's computer,** together with the main story file. Claude on the laptop: move it there when Chris tells you to, and copy nothing out of it into a file that is public.
 
 From Dec 31, 2026. Most of it was suggested by Claude after Chris asked for a deep dive into the Red Dead games.
 
