@@ -14,13 +14,42 @@ The game plays in early summer, so only things that are there at that time.
 |---|---|---|---|
 | Red huckleberries | On top of old stumps and mossy logs | 3 | 2 days |
 | Oyster mushrooms | In shelves on dead trees that still stand | 2 | 3 days |
-| Stinging nettles | In damp ground beside alder and willow | 3 | 2 days |
+| Stinging nettles | In damp ground beside alder and willow | 3, and 1 plant fiber | 2 days |
 | Cattail roots | In still, shallow water | 2 | 3 days |
 | **Baneberries** | In the shade beside spruces. Rare | 2 | 3 days |
+| Yarrow | In the sun: meadows and roadsides | 2 | 2 days |
+| Miner's lettuce | In the shade where the woods end | 2 lettuce | 2 days |
+| Nodding onions | In the open, between rocks | 2 onions | 3 days |
+| Wild strawberries | Beside trails and round clearings | 2 | 2 days |
 
 Days are days in the game, 24 minutes each. The same plant always grows in the same place, so a good spot is worth remembering.
 
 **Telling the red ones apart:** huckleberries grow up on dead wood and have small smooth leaves. Baneberries stand on the ground, have leaves with teeth, and a black dot on every berry. The game says so once you have picked them, before you eat any.
+
+## Every plant, its seeds and its uses (Jan 1, 2027)
+
+Everything you grow or pick is good for at least two things. Only the baneberry is not: it goes into bait and nothing else.
+
+| Plant | Where | Seeds | Good for |
+|---|---|---|---|
+| Lettuce | Planter box, and miner's lettuce in the woods | 2 per harvest, 1 in 3 wild | Eat it, garden salad, vegetable broth, stew |
+| Carrots | Planter box | 2 per harvest | Eat them, vegetable broth, stew |
+| Onions | Planter box, and nodding onions in the wild | 2 per harvest, 1 in 3 wild | Eat them, garden salad, skewers, burgers, broth, stew |
+| Potatoes | Planter box | 2 per harvest | Eat them, hash, nettle soup, broth, stew |
+| Corn | Planter box | 2 per harvest | Eat it, roast it, broth, stew |
+| Strawberries | Planter box, and wild ones beside trails | 1 per picking, 1 in 3 wild | Eat them, berry tea, cobbler |
+| Tomatoes | Planter box | 1 per picking | Eat them, garden salad, tomato soup, chili, broth |
+| Stinging nettles | Damp woods, planter box | 1 per picking, 1 in 3 wild | Nettle soup, rub for patties, dried herbs, fish fertilizer, plant fiber |
+| Yarrow | Meadows and roadsides, planter box | 1 per picking, 1 in 3 wild | Yarrow bandage, dried herbs |
+| Red huckleberries | Old stumps and logs | None | Eat them, berry tea, cobbler, venison |
+| Oyster mushrooms | Dead trees that still stand | None | Mushrooms and onions, mushroom soup, vegetable broth, stew |
+| Cattail roots | Still, shallow water | None | Flour and flatbread, cattail cakes, vegetable broth, stew |
+| Baneberries | In the shade beside spruces | None | Poisoned bait only. They make you sick |
+
+- **Your own planter box:** crafting menu, "For your place". 6 planks, 8 nails and a hammer, outdoors on flat ground, as many as you like. An empty one comes apart again and gives 4 planks back.
+- **New in the pot:** meat broth (1 cooked meat, 1 water) and vegetable broth (2 of any vegetable or wild green, 1 water). River water will do, it boils. Camp stew is still the better meal.
+- **New by hand:** garden salad (lettuce, tomato, onion) and yarrow bandage (1 rag, 1 yarrow). The bandage heals 26. A rough one heals 18, a clean one 35.
+- **All numbers are a first guess.** They are in `garden.ts`, `wild.ts`, `numbers.ts` and `loot.ts`.
 
 ## What goes bad
 
@@ -33,7 +62,7 @@ Days are days in the game, 24 minutes each. The same plant always grows in the s
 
 Hunting itself and cutting an animal up: [CAMP_AND_CRAFTING.md](CAMP_AND_CRAFTING.md), number 12.
 
-- [ ] **Chris: what becomes of cooked meat you have too much of.** Cooked meat and water make **broth.** With vegetables it is **vegetable broth.** With potatoes and carrots it is **stew.** **Yes:** broth is boiled, so it is safe, and it helps against thirst as well. **Idea:** meat that is past saving is bait for snares and fishing
+- [ ] **Chris: what becomes of cooked meat you have too much of.** Cooked meat and water make **broth.** With vegetables it is **vegetable broth.** With potatoes and carrots it is **stew.** Both broths are in the game, for a pot over the fire. **Yes:** broth is boiled, so it is safe, and it helps against thirst as well. **Idea:** meat that is past saving is bait for snares and fishing
 - [ ] **Chris asked if cooked meat can go on the drying rack.** Yes, it can: the USDA even tells you [to heat the meat first and dry it after](https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/meat-fish/jerky). So leftovers have two ways: the pot or the rack
 - [ ] How long it keeps: raw about a day, cooked a day or two, dried about a week
 
@@ -74,11 +103,12 @@ The recipe cards in kitchens are still there and work as before.
 
 ## Where the rules are
 
-`game/src/camp/wild.ts` (what grows where), `bait.ts`, `recipes.ts` (dishes and books), `counters.ts` (where the books lie), `game/src/loot/spoil.ts`, `game/src/life/fit.ts` and `needs.ts`. Tests: `game/tests/wild.test.ts`.
+`game/src/camp/wild.ts` (what grows where), `game/src/farm/garden.ts` (the planter boxes), `bait.ts`, `recipes.ts` (dishes and books), `counters.ts` (where the books lie), `game/src/loot/spoil.ts`, `game/src/life/fit.ts` and `needs.ts`. Tests: `game/tests/wild.test.ts`.
 
 ## Not done yet
 
-- Seeds and materials in the food stores for what you grow yourself
+- Seeds and materials in the food stores for what you grow yourself. Until then seeds come from every harvest and from some of the wild plants
+- A second use for baneberries
 - More books in Concrete. The ones for Rockport are on hold
 - Smoking meat. Drying it: [CAMP_AND_CRAFTING.md](CAMP_AND_CRAFTING.md), "Drying rack"
 
