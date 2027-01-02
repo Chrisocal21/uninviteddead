@@ -4,7 +4,11 @@
   "installCommand": "cd game && npx -y pnpm@12.30.1 install --frozen-lockfile",
   "buildCommand": "cd game && npm run build",
   "outputDirectory": "game/dist",
-  "rewrites": [{ "source": "/roadmap", "destination": "/roadmap/index.html" }],
+  "redirects": [{ "source": "/roadmap", "destination": "/gamewiki/roadmap", "permanent": false }],
+  "rewrites": [
+    { "source": "/gamewiki", "destination": "/gamewiki/index.html" },
+    { "source": "/gamewiki/roadmap", "destination": "/gamewiki/roadmap/index.html" }
+  ],
   "git": {
     "deploymentEnabled": {
       "main": true,

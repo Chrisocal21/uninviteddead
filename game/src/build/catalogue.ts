@@ -10,7 +10,7 @@ import { STUFF, WHERE, lines, wordFor, type Cost, type Stuff } from './stuff';
 export type Pick = { kind: Kind; mat: number; paint: number; lining: number };
 /** In the order they stand in the menu. */
 const ORDER: readonly Kind[] = ['foundation', 'floor', 'stairs', 'steps', 'wall', 'half', 'window', 'wide', 'door', 'arch', 'post', 'rail', 'slope', 'ridge'];
-const ABOUT: Record<Kind, string> = {
+export const ABOUT: Record<Kind, string> = {
   foundation: 'Everything stands on this. It levels out a slope.', wall: 'Stands on the edge of a floor, or on another wall.', window: 'Light, and a way to look out. The dead climb in once the glass is gone.', door: 'Your way in. Shut it behind you.',
   floor: 'Lies on walls or posts, and goes on past them.', stairs: 'Up one storey. Leave the square over it open.', slope: 'Keeps the rain off. It lies on walls and leans against the next one.', ridge: 'The top of a roof, sloping both ways.',
   arch: 'A wide way through, with no door. The dead walk in too.', wide: 'Twice the light of a window, and twice the glass to break.', half: 'Shoot over it from cover. The dead climb it, which takes them a while.', rail: 'Stops you walking off the edge. Shots go through it.', post: 'Holds up a floor or a roof with no wall under it. Good for a porch.', steps: 'From the edge of a foundation down to the ground.',

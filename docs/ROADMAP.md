@@ -1,6 +1,6 @@
 # Roadmap
 
-*For people: the page at [/roadmap](https://uninviteddead.vercel.app/roadmap), made from [roadmap.json](../game/src/roadmap/roadmap.json).*
+*For people: the page at [/gamewiki/roadmap](https://uninviteddead.vercel.app/gamewiki/roadmap), made from [roadmap.json](../game/src/roadmap/roadmap.json).*
 
 ## The baskets: 2027, 2028, 2029
 

@@ -1,4 +1,4 @@
-/** The page at /roadmap, made like the pause menu of the game: the logo and how far it is on the left, tabs along the top, one panel. Few words at first, and the rest when you open something. It reads `roadmap.json` and nothing else, and it does not load the game. */
+/** The page at /gamewiki/roadmap, made like the pause menu of the game: the logo and how far it is on the left, tabs along the top, one panel. Few words at first, and the rest when you open something. It reads `roadmap.json` and nothing else, and it does not load the game. */
 import './page.css';
 import { ours } from '../world/names';
 import data from './roadmap.json';

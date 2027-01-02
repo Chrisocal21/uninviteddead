@@ -48,6 +48,6 @@ export default defineConfig({
   preview: { port: 3000, strictPort: true },
   define: { __VERSION__: JSON.stringify(version()), __BUILT__: JSON.stringify(new Date().toISOString()), __FOOD__: JSON.stringify(food) },
   worker: { format: 'es' },
-  build: { target: 'es2023', chunkSizeWarningLimit: 1500, rollupOptions: { input: { game: fileURLToPath(new URL('./index.html', import.meta.url)), /* the page at /roadmap */ roadmap: fileURLToPath(new URL('./roadmap/index.html', import.meta.url)) } } },
+  build: { target: 'es2023', chunkSizeWarningLimit: 1500, rollupOptions: { input: { game: fileURLToPath(new URL('./index.html', import.meta.url)), /* the page at /gamewiki */ wiki: fileURLToPath(new URL('./gamewiki/index.html', import.meta.url)), /* the page at /gamewiki/roadmap */ roadmap: fileURLToPath(new URL('./gamewiki/roadmap/index.html', import.meta.url)) } } },
   test: { environment: 'node', include: ['tests/**/*.test.ts'], testTimeout: 60_000 },
 });
