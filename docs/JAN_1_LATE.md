@@ -162,3 +162,19 @@ Cutting up an animal is job 3 on tonight's list and stays there. Snares, draggin
 - **First job:** herds on all of the new land, close to the start as well
 - **Second job:** a deer gives legs, ribs, steaks, a hide, bones and sometimes antlers, a rabbit gives a whole rabbit and its pelt. Plain shapes until the Meshy models are there
 - **After that, not tonight:** where the shot hits, and following the blood (part 5)
+
+### Grip points on every piece of meat (Chris, 10:06 PM)
+
+"We would have to set it on the barbecue, so everything needs a grip." Belongs to job 2. Named as in [ASSET_ANCHORS.md](ASSET_ANCHORS.md), set in Blender or in code, never by making a model again. The simple shapes get them too, in the same spots, so the real model only has to be put in their place.
+
+| Piece | `anchor_grip_main` | `anchor_grip_offhand` | `anchor_place`: this side lies on the grate | `anchor_hang`: on the drying rack |
+|---|---|---|---|---|
+| Leg | The thin part of the shin | Under the thigh | The flat side of the thigh | The tendon at the shin |
+| Ribs | The middle of the thick upper edge | The other end of that edge | The inside, bones down | Between two ribs at the upper edge |
+| Steak | The short edge | None | The flat side | One corner |
+| Whole rabbit | Both hind legs | None | The back | The hind legs |
+| Rabbit pelt, hide | The neck end | The tail end | The skin side | The neck end |
+
+- The piece lies on the grate the way `anchor_place` says: flat, touching, not floating and not sunk in
+- Long pieces lie so that they fit their place on the grate. A leg takes two places
+- The same points work for the table, the ground, the truck bed and the hands of a second player
