@@ -30,6 +30,7 @@ Things only Chris can judge. Nobody waits for them: work goes on. Newest on top.
 - [ ] **Stone axe:** pull fiber, make rope, make the axe, cut a tree with it. Is it slow enough to want a real one, but not annoying? It is good for about 70 blows
 - [ ] **Stone pickaxe:** swing it at a rock. Two stones a blow, up to 50 in a big rock. Is that too much?
 - [ ] **Baskets, crates and the rack:** make a rack and a few baskets, put them in it, name one, pick one back out. Do they go in easily, and can you read the tags?
+- [ ] **The workbench:** Crafting tab, by hand: 12 planks and 20 nails. Put a tool in its Tools tab: does it hang on its outline? Are 12 and 20 right? The big one: Mods menu, "A big workbench in front of me". The sliders for the rings are there too
 
 ## The new south-west (on the test version, once it has been looked at)
 

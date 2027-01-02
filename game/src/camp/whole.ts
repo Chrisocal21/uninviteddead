@@ -2,7 +2,7 @@
  * Whatever you put down yourself, you can move (Chris, Dec 31, 2026): pick it up whole and put it down somewhere else, or take it apart for its parts. One way for all of it: furniture and the two tables, storage boxes, fires, bedrolls and cans on a string.
  * What belongs to the world is not in here. Pure rules, no drawing (`movingView.ts` shows where it would go), and `moving.ts` does it.
  */
-import { furn, round, thingOf, type FurnId, type Placed } from '../build/furnish';
+import { furn, packsOf, round, thingOf, type FurnId, type Placed } from '../build/furnish';
 import type { Strip } from '../build/strip';
 import { lines } from '../build/stuff';
 import type { Pt } from '../land/valley/types';
@@ -41,7 +41,7 @@ export function apart(m: Mine): Strip {
 
 /** What stops you. `now`: the hour it is. `on`: what is over it or on it. */
 export function stays(m: Mine, now: number, on: { /** Food on the fire. */ food?: boolean; /** Your things stand on it. */ things?: boolean; /** Somebody is at work there. */ busy?: boolean } = {}): string | null {
-  if ((m.is === 'thing' || m.is === 'box') && m.p.pack?.stacks.length) return 'Empty it first';
+  if (m.is === 'thing' ? packsOf(m.p).some((k) => k.stacks.length) : m.is === 'box' && m.p.pack.stacks.length) return 'Empty it first';
   if (on.food) return 'Take the food off it first';
   if (burns(m, now)) return 'The fire has to be out first';
   return on.things ? 'Take your things off it first' : on.busy ? 'Somebody is at work there' : null;

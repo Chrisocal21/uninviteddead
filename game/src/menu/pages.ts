@@ -202,7 +202,7 @@ export function createTogetherPage(root: HTMLElement, kept: string, go: (code: s
 }
 
 /** Facts and a few things to do: a box, a house of yours, and later traders or vehicles. */
-export type Card = { title: string; text: string; facts: [string, string][]; groups: { name: string; acts: { label: string; on?: boolean; act(): string }[] }[]; /** What is written on it, for you to change. `set`: what it says now. `guess`: a name for it by what is inside. */ label?: { value: string; most: number; set(v: string): string; guess(): string }; /** Two packs side by side, to hand things over: yours, then theirs. */ trade?: Trade; };
+export type Card = { title: string; text: string; facts: [string, string][]; groups: { name: string; acts: { label: string; on?: boolean; act(): string }[] }[]; /** What is written on it, for you to change. `set`: what it says now. `guess`: a name for it by what is inside. */ label?: { value: string; most: number; set(v: string): string; guess(): string }; /** More than one place to keep things in: which one you see. */ tabs?: { label: string; on: boolean; act(): void }[]; /** Two packs side by side, to hand things over: yours, then theirs. */ trade?: Trade; };
 /** Said over two packs before anything is picked. */
 const PICK = 'Choose something to hand it over.';
 export type Trade = { packs: { name: string; stacks: Stack[]; places: number; /** Hands over what is in this place. What came of it, in words. */ give(i: number, all: boolean): string; /** Puts it in order. */ sort?(how: Sort): void }[]; /** More to do with the two of them. */ acts?: { label: string; act(): string }[]; keys: GearNow['keys']; /** Why nothing can change hands now, or ''. */ shut: string; /** Other words for handing over, where it is not to somebody. */ pick?: string; allText?: string };
@@ -230,7 +230,7 @@ export function createCardPage(root: HTMLElement, look: () => Card, thumbs: Thum
     i.addEventListener('input', () => { head.textContent = l.set(i.value); }); press(row, 'Name it by what is inside', () => show(l.guess()));
   };
   const show = (said = '') => again(root, () => {
-    const c = look(), head = make('h3', root, c.title, 'big'); if (c.label) labels(c.label, head); if (c.text) make('p', root, c.text);
+    const c = look(), head = make('h3', root, c.title, 'big'); if (c.label) labels(c.label, head); if (c.tabs) { const row = make('div', root, '', 'sorts'); for (const t of c.tabs) { const b = press(row, t.label, () => { t.act(); show(); }); b.setAttribute('aria-pressed', String(t.on)); b.classList.toggle('on', t.on); } } if (c.text) make('p', root, c.text);
     if (c.facts.length) { const bar = make('dl', root, '', 'facts'); for (const [k, v] of c.facts) { const d = make('div', bar); make('dt', d, k); make('dd', d, v); } }
     const acts = () => { for (const q of c.groups) { make('h3', root, q.name); const row = make('div', root, '', 'acts'); for (const a of q.acts) { const b = press(row, a.label, () => show(a.act())); if (a.on !== undefined) { b.setAttribute('aria-pressed', String(a.on)); b.classList.toggle('on', a.on); } } } };
     if (c.trade) { trade(c.trade); make('p', root, said, 'note').setAttribute('role', 'status'); }
@@ -241,6 +241,7 @@ export function createCardPage(root: HTMLElement, look: () => Card, thumbs: Thum
 }
 
 export type Tools = {
+  /** What can be moved up and down, and what it is now. */ sliders: { label: string; least: number; most: number; by: number; unit: string; now(): number; set(v: number): void }[]; /** Things for your place, put down in front of you. */ stands: { label: string; put(): string }[];
   /** The boxes to check. `set` says what that did, or why it could not. */ boxes: { label: string; about: string; on(): boolean; set(yes: boolean): string }[];
   hour(): number; setHour(h: number): void; dead(): number | null; setDead(n: number | null): void;
   /** How many did not fit. */ give(s: Stack): number; kit(): void; /** One of every weapon part. */ parts(): number; heal(): void; places(): { name: string; go(): void }[]; truck(): void; speed(): void; horde(): void; shutUp(): string; cabin(): string; /** A prep table and a lit fire barrel, and all it takes for eight patties. */ kitchen(): string; /** The build menu, which is locked in the game. */ building(): string; /** Ways to try playing together. Each loads the page again. */ together: { label: string; go(): void }[];
@@ -253,6 +254,7 @@ export function createTestPage(root: HTMLElement, o: Tools) {
     const say = (t: string) => { note.textContent = t; };
     const boxes = make('div', root, '', 'boxes');
     for (const b of o.boxes) { const l = make('label', boxes), c = make('input', l), t = make('span', l, b.label); c.type = 'checkbox'; c.checked = b.on(); make('small', t, b.about); c.addEventListener('change', () => { say(b.set(c.checked)); c.checked = b.on(); }); }
+    const slides = make('div', root, '', 'ways'); for (const s of o.sliders) { const l = make('label', slides, `${s.label} `), i = make('input', l), t = make('span', l, `${s.now()} ${s.unit}`); i.type = 'range'; i.min = String(s.least); i.max = String(s.most); i.step = String(s.by); i.value = String(s.now()); i.addEventListener('input', () => { s.set(Number(i.value)); t.textContent = ` ${s.now()} ${s.unit}`; }); }
     const ways = make('div', root, '', 'ways');
     const pick = (label: string, all: [string, string][], at: string, on: (v: string) => void, into: HTMLElement = make('label', ways, `${label} `)) => { const s = make('select', into); s.setAttribute('aria-label', label); for (const [v, t] of all) make('option', s, t).value = v; s.value = at; s.addEventListener('change', () => on(s.value)); return into; };
     const row = (label: string) => { const r = make('div', ways, '', 'do'); make('span', r, label); return r; };
@@ -266,6 +268,7 @@ export function createTestPage(root: HTMLElement, o: Tools) {
     make('h3', root, 'Playing together, a first try'); make('p', root, 'A game of its own: your playthrough stays as it is, and nothing from in there is kept.', 'more'); const two = make('div', root, '', 'acts'); for (const t of o.together) press(two, t.label, t.go);
     const a = make('div', root, '', 'acts');
     press(a, 'Start a big night', () => { o.horde(); say('They are coming'); }); press(a, 'Board up the house I am in', () => say(o.shutUp())); press(a, 'Put up a cabin in front of me', () => say(o.cabin())); press(a, 'A place to cook in front of me', () => say(o.kitchen())); press(a, 'Open the build menu again', () => say(o.building()));
+    for (const s of o.stands) press(a, s.label, () => say(s.put()));
     press(a, 'Into a truck, engine running', () => o.truck()); press(a, 'A full kit', () => { o.kit(); say('Rounds, food, water, medicine, a knife and a hatchet'); }); press(a, 'Every weapon part', () => { const n = o.parts(); say(n ? `${n} parts are in your pack. Put them on with the Weapons tab` : 'You have one of each already'); }); press(a, 'Heal, feed and rest me', () => { o.heal(); say('As good as new'); }); press(a, 'Speed test, 60 seconds', () => o.speed());
   });
   return { show };

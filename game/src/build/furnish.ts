@@ -23,11 +23,14 @@ export type Furn = {
   /** It gives light: where from (m: across, up and forward), how far it reaches, how bright it is, how big what shines is (m), and whether it needs your generator. */ lamp?: { at: readonly [number, number, number]; far: number; bright: number; size: number; tint: 'flame' | 'bulb'; wired?: true };
   /** Flat places small things can stand on, from the lowest (m). */ tops?: readonly number[];
   /** A rack for boxes: on each of its flat places stands one wide thing, or two that are no wider than half of it. They are pulled in there. */ bays?: true;
+  /** A workbench: it makes a home of a place, and has more tabs than one (`camp/bench.ts`). How many places each has. */ tabs?: { upkeep: number; tools: number; small?: number };
+  /** Found, and never made. */ found?: true;
+  /** Metal: no mice get in. */ metal?: true;
   /** You can read from outside what is written on it: how high on its front the paper is (m). */ tag?: number;
   /** You walk over it. */ flat?: boolean;
   /** It is wood, for whatever hits it. */ wood?: boolean;
 };
-type More = Partial<Pick<Furn, 'of' | 'scale' | 'turn' | 'holds' | 'does' | 'cosy' | 'lamp' | 'tops' | 'flat' | 'wood' | 'made' | 'bays' | 'tag'>> & { /** Across, high and deep, when it is made in code. */ size?: [number, number, number] };
+type More = Partial<Pick<Furn, 'of' | 'scale' | 'turn' | 'holds' | 'does' | 'cosy' | 'lamp' | 'tops' | 'flat' | 'wood' | 'made' | 'bays' | 'tag' | 'tabs' | 'found' | 'metal'>> & { /** Across, high and deep, when it is made in code. */ size?: [number, number, number] };
 const box = (fit: Fit, more: More) => {
   if (more.of) { const s = Object.fromEntries(Object.entries(spanOf(more.of)).map(([k, v]) => [k, v * (more.scale ?? 1)])) as ReturnType<typeof spanOf>; return fit === 'wall' ? { ...s, z0: 0, z1: s.z1 - s.z0 } : s; }
   const [w, h, d] = more.size!; return { x0: -w / 2, x1: w / 2, y0: fit === 'wall' ? -h / 2 : fit === 'ceiling' ? -h : 0, y1: fit === 'wall' ? h / 2 : fit === 'ceiling' ? 0 : h, z0: fit === 'wall' ? 0 : -d / 2, z1: fit === 'wall' ? d : d / 2 };
@@ -113,7 +116,7 @@ export const FURNISH = {
   register: f('Cash register', 'Small things', 'small', { scrap: 2, parts: 1 }, 'For a shop of your own.', { of: 'register' }),
   broom: f('Broom', 'Small things', 'floor', w(1, 1), 'Lean it in a corner.', { of: 'broom', flat: true, wood: true }),
 
-  workbench: f('Workbench', 'Workshop', 'floor', w(5, 8), 'A solid top, and ten places on the shelf under it.', { size: [1.9, 0.92, 0.72], holds: 10, tops: [0.92], wood: true }),
+  workbench: f('Shop bench', 'Workshop', 'floor', w(5, 8), 'A solid top, and ten places on the shelf under it.', { size: [1.9, 0.92, 0.72], holds: 10, tops: [0.92], wood: true }),
   vice: f('Vice', 'Workshop', 'small', { scrap: 2, parts: 1 }, 'For the corner of a bench.', { of: 'vice' }),
   drill: f('Drill press', 'Workshop', 'small', { scrap: 4, parts: 3 }, 'Heavy. It stands on a bench.', { of: 'drill_press' }),
   sawhorse: f('Sawhorse', 'Workshop', 'floor', w(2, 4), 'Two of them and a board make a table.', { size: [1.1, 0.78, 0.6], tops: [0.78], wood: true }),
@@ -139,6 +142,10 @@ export const FURNISH = {
   stick_crate: f('Stick crate', 'Storage', 'small', { branch: 12, rope: 3 }, 'Twelve places, and the wind goes through.', { size: [0.8, 0.38, 0.48], holds: 12, tag: 0.2, wood: true, made: true }),
   wood_box: f('Wood box', 'Storage', 'small', w(8, 8), 'Eighteen places under a lid.', { size: [0.8, 0.36, 0.49], holds: 18, tag: 0.17, wood: true, made: true }),
   storage_rack: f('Storage rack', 'Storage', 'floor', { log: 4, rope: 4 }, 'Three boxes, or six baskets, and it fits under any ceiling.', { size: [1.04, 1.5, 0.56], tops: [0.14, 0.66, 1.18], bays: true, wood: true, made: true }),
+  home_bench: f('Workbench', 'Workshop', 'floor', w(12, 20), 'It makes a home of a place, and keeps it up.', { size: [1.8, 1.96, 0.72], does: 'craft', holds: 8, tabs: { upkeep: 6, tools: 8 }, tag: 0.72, wood: true, made: true }),
+  big_bench: f('Big workbench', 'Workshop', 'floor', w(16, 30, { scrap: 12, parts: 4 }), 'Somebody spent every evening at this one.', { size: [2.6, 2.06, 0.76], does: 'craft', holds: 16, tabs: { upkeep: 12, tools: 16, small: 10 }, tag: 0.76, wood: true, made: true, found: true }),
+  big_crate: f('Big crate', 'Storage', 'floor', { scrap: 14 }, 'Steel, and dented all over. Nothing gets in there.', { size: [1.5, 0.84, 0.74], holds: 36, tag: 0.42, tops: [0.84], metal: true, made: true, found: true }),
+  footlocker: f('Footlocker', 'Storage', 'small', w(3, 6, { scrap: 1 }), 'An old wooden one, with somebody else\'s number on it.', { size: [0.84, 0.38, 0.42], holds: 16, tag: 0.17, wood: true, made: true, found: true }),
 } as const satisfies Record<string, Furn>;
 export type FurnId = keyof typeof FURNISH;
 export const FURN_IDS = Object.keys(FURNISH) as FurnId[];
@@ -146,15 +153,24 @@ export const furn = (id: FurnId): Furn => FURNISH[id];
 export const onPage = (p: Page) => FURN_IDS.filter((id) => furn(id).page === p && !furn(id).made);
 
 /** One that stands somewhere. Its front looks along `yaw` (sin, cos). What holds things has a pack, and a label like any storage box. */
-export type Placed = { id: FurnId; x: number; y: number; z: number; yaw: number; pack?: Pack; label?: string; name?: string; /** A stove: the hour its fire goes out. */ until?: number; /** A lamp somebody put out. */ off?: true };
-export type KeptThing = { id: FurnId; x: number; y: number; z: number; yaw: number; label?: string; stacks?: Stack[]; until?: number; off?: true };
+export type Placed = { id: FurnId; x: number; y: number; z: number; yaw: number; pack?: Pack; label?: string; name?: string; /** A stove: the hour its fire goes out. */ until?: number; /** A lamp somebody put out. */ off?: true; /** Don't pull: a crafting table takes nothing out of it. */ shut?: true; /** A workbench's other tabs, and how much of a load of upkeep is used up (0 to 1, and -1 for one in town that nobody has used yet). */ more?: More_ };
+/** What is in the other tabs of a workbench. */
+export type More_ = { upkeep: Pack; tools: Pack; small?: Pack; due: number };
+export type KeptMore = { upkeep?: Stack[]; tools?: Stack[]; small?: Stack[]; due?: number };
+export type KeptThing = { id: FurnId; x: number; y: number; z: number; yaw: number; label?: string; stacks?: Stack[]; until?: number; off?: true; shut?: true; more?: KeptMore };
 /** How many can stand in one town. */
 export const MOST = 240;
-export const thingOf = (id: FurnId, s: { x: number; y: number; z: number; yaw: number }, label = '', stacks: Stack[] = [], until = 0, off = false): Placed => {
-  const p: Placed = { id, x: s.x, y: s.y, z: s.z, yaw: s.yaw }, { holds, name, does, lamp } = furn(id); if (does === 'stove') p.until = until; if (lamp && off) p.off = true; if (holds) { p.pack = new Pack(holds); p.label = label; p.name = name; for (const k of stacks) p.pack.add(k); } return p;
+export const thingOf = (id: FurnId, s: { x: number; y: number; z: number; yaw: number }, label = '', stacks: Stack[] = [], until = 0, off = false, shut = false, more: KeptMore = {}): Placed => {
+  const p: Placed = { id, x: s.x, y: s.y, z: s.z, yaw: s.yaw }, { holds, name, does, lamp, tabs } = furn(id); if (does === 'stove') p.until = until; if (lamp && off) p.off = true; if (holds) { p.pack = new Pack(holds); p.label = label; p.name = name; for (const k of stacks) p.pack.add(k); if (shut) p.shut = true; }
+  if (tabs) { const fill = (n: number, all: Stack[] = []) => { const q = new Pack(n); for (const k of all) q.add(k); return q; }; p.more = { upkeep: fill(tabs.upkeep, more.upkeep), tools: fill(tabs.tools, more.tools), ...(tabs.small ? { small: fill(tabs.small, more.small) } : {}), due: (more.due ?? 0) < 0 ? -1 : Math.min(1, more.due ?? 0) }; }
+  return p;
 };
 const cm = (v: number) => Math.round(v * 1000) / 1000;
-export const keepThings = (all: Placed[]): KeptThing[] => all.map(({ id, x, y, z, yaw, pack, label, until, off }) => ({ id, x: cm(x), y: cm(y), z: cm(z), yaw: cm(yaw), ...(label ? { label } : {}), ...(pack?.stacks.length ? { stacks: pack.stacks } : {}), ...(until ? { until } : {}), ...(off ? { off } : {}) }));
+export const keepThings = (all: Placed[]): KeptThing[] => all.map(({ id, x, y, z, yaw, pack, label, until, off, shut, more }) => ({ id, x: cm(x), y: cm(y), z: cm(z), yaw: cm(yaw), ...(label ? { label } : {}), ...(pack?.stacks.length ? { stacks: pack.stacks } : {}), ...(until ? { until } : {}), ...(off ? { off } : {}), ...(shut ? { shut } : {}), ...(more && keptMore(more) ? { more: keptMore(more) } : {}) }));
+/** What is in the other tabs, if there is anything. */
+export const keptMore = (m: More_): KeptMore | undefined => { const out: KeptMore = {}; for (const t of ['upkeep', 'tools', 'small'] as const) if (m[t]?.stacks.length) out[t] = m[t].stacks; if (m.due) out.due = Math.round(m.due * 1e4) / 1e4; return Object.keys(out).length ? out : undefined; };
+/** Every pack that belongs to it. */
+export const packsOf = (p: Placed): Pack[] => [p.pack, p.more?.upkeep, p.more?.tools, p.more?.small].filter((k): k is Pack => !!k);
 
 /** How far from your running generator electric lamps still have power (m). */
 export const WIRED = 40;

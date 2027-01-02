@@ -234,6 +234,8 @@ export async function createBuilder(root: HTMLElement, book: HTMLElement, houses
       if (down.length) { const gone = new Set(down); all.splice(0, all.length, ...all.filter((q) => !gone.has(q))); settle(down); } else if (gave) settle([p]); else { siege?.struck(); if (stageOf(p) !== was) view.show(all, [p]); }
       return { gave, down };
     },
+    /** The days wear on it, or somebody looks after it: how much each has lost now. */
+    weather(list: readonly (readonly [Piece, number])[]) { const seen: Piece[] = []; for (const [p, hurt] of list) { const was = stageOf(p); if (hurt > 0) p.hurt = hurt; else delete p.hurt; if (stageOf(p) !== was) seen.push(p); } if (list.length) turns_++; if (seen.length) { siege = null; view.show(all, seen); } },
     /** A table somebody made at the crafting page. */
     putThere(p: Placed) { turns_++; home.stand(p); },
     /** Something of yours that somebody carried off, or took apart with their hands (`camp/moving.ts`). */

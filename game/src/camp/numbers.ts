@@ -17,8 +17,25 @@ export const FIRST_DAY = { slower: 0.5, until: 24, over: 6 } as const;
 export const SODA = { wets: 25, feeds: 6, lifts: 12, crash: { after: 1.5, costs: 22 } } as const;
 /** A campfire: how many pieces of wood fit on it, and for how many hours each burns. */
 export const WOOD = { slots: 4, burns: { branch: 1.5, log: 4 }, /** A piece that is at least this much of itself yet comes back into your pack when you take the wood out. */ whole: 0.6 } as const;
-/** The circle round it that is your camp (m): while it burns, and while only the coals are left. And how many hours the coals last after the flames. */
-export const CIRCLE = { burns: 8, coals: 4.5, lasts: 12 } as const;
+/** How many hours the coals last after the flames. */
+export const COALS = { lasts: 12 } as const;
+/**
+ * The ring that is your camp. These can be moved in the Mods menu, and go back to what stands here.
+ * `open`, `coals`: how far across it is round a fire in the open, while it burns and on the coals. `yard`: how much room it leaves round a house (m), if the fire is in its yard.
+ * `bench`: how far across it is with a workbench. `days`: for how many days one load keeps a place up.
+ */
+export const RING = { open: 16, coals: 9, yard: 1.4, bench: 40, days: 5 };
+/** What each can be set to: least, most and by how much, and what it is called. */
+export const RING_ROWS = {
+  open: [6, 40, 1, 'Ring round a campfire', 'm across'], coals: [4, 30, 1, 'Ring on the coals', 'm across'], yard: [0, 6, 0.2, 'Room round a house', 'm'], bench: [20, 80, 2, 'Ring of a workbench', 'm across'], days: [1, 20, 1, 'One load of upkeep lasts', 'days'],
+} as const satisfies Record<keyof typeof RING, readonly [number, number, number, string, string]>;
+/**
+ * Keeping a home up. `share`: how much of what it is built of one load is. `house`: what a house that stood there before counts as, for each square metre of ground.
+ * `bad`: after so many days without, it is as bad as it gets, and `least`: that much of it is left then. `mends`: how much of it gets better in a day that is paid for.
+ */
+export const KEEPS = { share: 0.1, house: { plank: 0.4, nails: 0.6 }, bad: 14, least: 0.35, mends: 0.25 } as const;
+/** A fire this near a house (m) is in its yard. What is wider than this (m across) is no home, and the ring stays round the fire. */
+export const YARD = 6, WIDEST = 30;
 /** A big fire at night: with so many pieces of wood on it, it draws whoever wanders within so many metres, one look every so many seconds, and each of them only now and then. */
 export const DRAWS = { wood: 3, far: 55, every: 20, each: 0.25 } as const;
 /** What you make with nothing but your hands: what goes in. */

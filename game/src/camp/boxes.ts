@@ -9,7 +9,7 @@ export const BOX_PLACES = 24, MANY = 32, LETTERS = 20;
 /** How big it is (m): along its front, front to back, and how high with the lid shut. */
 export const SIZE = { long: 0.8, deep: 0.49, high: 0.36 };
 /** `yaw`: its front looks that way (sin, cos). */
-export type Box = { x: number; y: number; z: number; yaw: number; label: string; pack: Pack };
+export type Box = { x: number; y: number; z: number; yaw: number; label: string; pack: Pack; /** Don't pull: a crafting table takes nothing out of it. */ shut?: true };
 export type KeptBox = Omit<Box, 'pack'> & { stacks: Stack[] };
 
 /** What you typed, as it goes on the box: one line, no stray spaces, not too long. */

@@ -1,7 +1,8 @@
 /** Your camp: a circle round each campfire, there while it burns and, smaller, while its coals glow. Circles that touch are one camp. Pure rules, no drawing (`campingView.ts` draws them). */
 import type { Pt } from '../land/valley/types';
 import type { ItemId, Stack } from '../loot/loot';
-import { CIRCLE, DRAWS, WOOD } from './numbers';
+import { COALS, DRAWS, RING, WIDEST, WOOD, YARD } from './numbers';
+import { sdPolygon } from '../land/valley/geom';
 
 /** What you can burn. */
 export type Wood = keyof typeof WOOD.burns;
@@ -24,14 +25,29 @@ export function takeWood(f: Burns, now: number): Stack[] {
   f.until = now; delete f.wood; delete f.cold; return [...back].map(([id, n]) => ({ id, n }));
 }
 export type State = 'burns' | 'coals' | 'out';
-export const stateOf = (f: Burns, now: number): State => (f.until > now ? 'burns' : !f.cold && now < f.until + CIRCLE.lasts ? 'coals' : 'out');
+export const stateOf = (f: Burns, now: number): State => (f.until > now ? 'burns' : !f.cold && now < f.until + COALS.lasts ? 'coals' : 'out');
 /** Hours until not even coals are left. */
-export const glows = (f: Burns, now: number) => (stateOf(f, now) === 'out' ? 0 : f.until + CIRCLE.lasts - now);
+export const glows = (f: Burns, now: number) => (stateOf(f, now) === 'out' ? 0 : f.until + COALS.lasts - now);
 
 export type Circle = Pt & { r: number };
-export const circlesOf = (fires: readonly (Pt & Burns)[], now: number): Circle[] => fires.flatMap((f) => { const s = stateOf(f, now); return s === 'out' ? [] : [{ x: f.x, z: f.z, r: CIRCLE[s] }]; });
+/** The ring that just fits round a house, or null if that is too wide to be one. */
+export function roundHouse(points: readonly Pt[]): Circle | null {
+  let x = 0, z = 0, r = Infinity; const far = (a: number, b: number) => Math.max(...points.map((p) => Math.hypot(p.x - a, p.z - b)));
+  for (const a of points) for (const b of points) { const u = (a.x + b.x) / 2, v = (a.z + b.z) / 2, d = far(u, v); if (d < r) { x = u; z = v; r = d; } } // the middle between two of its corners: right for anything square, and near enough for the rest
+  return r * 2 > WIDEST ? null : { x, z, r: r + RING.yard };
+}
+/** The house whose yard this is, or null. */
+export function yardOf<H extends readonly Pt[]>(p: Pt, houses: Iterable<H>): H | null { let best: H | null = null, near = YARD; for (const h of houses) { if (Math.hypot(h[0].x - p.x, h[0].z - p.z) > 60) continue; const d = sdPolygon(p, h as unknown as Pt[]); if (d <= near) { near = d; best = h; } } return best; }
+/** The ring of something that stands here: round the house it belongs to, or round itself. */
+const ringAt = (p: Pt & { y?: number }, houses: Iterable<readonly Pt[]>, open: number, least = 0): Ring => { const h = yardOf(p, houses), c = h && roundHouse(h); return c ? { x: c.x, z: c.z, r: Math.max(c.r, least) } : { x: p.x, z: p.z, r: open, ...(p.y === undefined ? {} : { y: p.y }) }; };
+export type Ring = Circle & { /** The height of what makes it, unless it goes round a house. */ y?: number; /** Only coals are left of the fire that makes it. */ coals?: true; /** A workbench makes it: this is a home. */ home?: true };
+/** Every ring there is. At a house the coals cover as much as the fire did. */
+export const ringsOf = (fires: readonly (Pt & Burns)[], benches: readonly Pt[], houses: readonly (readonly Pt[])[], now: number): Ring[] => [
+  ...benches.map((b): Ring => ({ ...ringAt(b, houses, RING.bench / 2, RING.bench / 2), home: true })),
+  ...fires.flatMap((f): Ring[] => { const s = stateOf(f, now); return s === 'out' ? [] : [{ ...ringAt(f, houses, (s === 'coals' ? RING.coals : RING.open) / 2), ...(s === 'coals' ? { coals: true as const } : {}) }]; }),
+];
 /** The camp somebody stands in: that circle, and every one that touches it, and so on. Empty outside of all of them. */
-export function campAround(p: Pt, all: readonly Circle[]): Circle[] {
+export function campAround<C extends Circle>(p: Pt, all: readonly C[]): C[] {
   const camp = all.filter((c) => Math.hypot(c.x - p.x, c.z - p.z) <= c.r);
   for (let i = 0; i < camp.length; i++) for (const c of all) if (!camp.includes(c) && Math.hypot(c.x - camp[i].x, c.z - camp[i].z) <= c.r + camp[i].r) camp.push(c);
   return camp;

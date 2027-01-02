@@ -10,10 +10,10 @@ const NAMES = {
   stove: ['Wood stove', 24], barrel: ['Fire barrel', 6], oil_lamp: ['Oil lamp', 2.4], desk_lamp: ['Desk lamp', 2.6], lamp_shop: ['Shop lamp', 4.6], lamp_globe: ['Glass globe', 2.6], fan: ['Ceiling fan', 5.2], lamp_post: ['Street lamp', 13.2],
   shelf_wall: ['Wall shelf', 4], mirror: ['Mirror', 6], frame: ['Picture', 4], quilt: ['Hanging quilt', 5.6], curtains: ['Curtains', 5.2], clock_wall: ['Wall clock', 2.6], dartboard: ['Dartboard', 4], coat_rack: ['Coat hooks', 4.5],
   rug_red: ['Red rug', 1.2], rug_blue: ['Blue rug', 1.2], rug_green: ['Green runner', 0.8], mat: ['Doormat', 0.4], plant: ['House plant', 3.4], books: ['Row of books', 0.4], clock_mantel: ['Mantel clock', 4.6], tv: ['Old television', 3.2], boombox: ['Boombox', 3.2], microwave: ['Microwave', 4.6], pot: ['Cooking pot', 2], bottles: ['Bottles', 3], register: ['Cash register', 4.6], broom: ['Broom', 4],
-  workbench: ['Workbench', 20.2], vice: ['Vice', 4.6], drill: ['Drill press', 9.8], sawhorse: ['Sawhorse', 8.1], hand_truck: ['Hand truck', 6.6], chalkboard: ['Chalkboard', 8.1], propane: ['Empty propane tank', 4], tires: ['Stack of tires', 1.2], tire: ['Tire', 0.6],
+  workbench: ['Shop bench', 20.2], vice: ['Vice', 4.6], drill: ['Drill press', 9.8], sawhorse: ['Sawhorse', 8.1], hand_truck: ['Hand truck', 6.6], chalkboard: ['Chalkboard', 8.1], propane: ['Empty propane tank', 4], tires: ['Stack of tires', 1.2], tire: ['Tire', 0.6],
   sandbags: ['Sandbags', 12.8], fence: ['Picket fence', 8.1], bench: ['Painted bench', 12.1], chair_garden: ['Garden chair', 4], table_garden: ['Garden table', 4], planter_low: ['Low planter', 8.1], planter_tall: ['Tall planter', 12.1], trash: ['Trash can', 4], mailbox: ['Mailbox', 6], sacks: ['Feed sacks', 3.8],
   prep: ['Prep table', 25.1], craft_table: ['Crafting table', 35.4],
-  stick_basket: ['Stick basket', 17], stick_crate: ['Stick crate', 25.5], wood_box: ['Wood box', 32.2], storage_rack: ['Storage rack', 62],
+  stick_basket: ['Stick basket', 17], stick_crate: ['Stick crate', 25.5], wood_box: ['Wood box', 32.2], storage_rack: ['Storage rack', 62], home_bench: ['Workbench', 48.4], big_bench: ['Big workbench', 91], big_crate: ['Big crate', 28], footlocker: ['Footlocker', 14.1],
 } as const satisfies Record<string, readonly [name: string, lb: number]>;
 export type WholeName = keyof typeof NAMES;
 export type WholeId = `whole_${WholeName}`;

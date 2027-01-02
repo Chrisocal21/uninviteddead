@@ -2,8 +2,7 @@
 import { BufferGeometry, Color, CylinderGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicNodeMaterial, MeshStandardNodeMaterial, type PointLight, TubeGeometry, CatmullRomCurve3, Vector3, type Object3D } from 'three/webgpu';
 import { sticks, type Fire } from './camping';
 import type { Roll } from './bedroll';
-import { stateOf } from './circle';
-import { CIRCLE } from './numbers';
+import { stateOf, type Ring } from './circle';
 import { fireFlicker, fireSmoke } from '../world/flame';
 
 /** How high the string hangs (m), and how bright the fire is. */
@@ -13,7 +12,7 @@ type V = { x: number; y: number; z: number };
 type Glow = V & { work?: true; /** How much of a fire's light comes out of it: a stove is shut on three sides. */ out?: number };
 const FLAME = new Color('#ff8a3c'), BULB = new Color('#ffe2b0'), WORK = 34, FAR_ = { fire: 15, work: 26 };
 export function createCamping(lamp: PointLight, pit: () => Object3D, flames: () => Object3D, floorAt: (x: number, z: number, feet: number) => number) {
-  const object = new Group(), fires = new Map<Fire, { g: Group; flame: Object3D; smoke: Object3D; ring: Mesh; r: number }>(), rings = new Map<Roll, { g: Group; cans: Group[]; shake: number }>(); object.name = 'camping';
+  const object = new Group(), fires = new Map<Fire, { g: Group; flame: Object3D; smoke: Object3D }>(), edges = new Map<string, { m: Mesh; c: Ring }>(), rings = new Map<Roll, { g: Group; cans: Group[]; shake: number }>(); object.name = 'camping';
   const stick = new MeshStandardNodeMaterial({ color: '#4d3a28', roughness: 0.95 }), cord = new MeshStandardNodeMaterial({ color: '#8c7f63', roughness: 1 }), tin = new MeshStandardNodeMaterial({ color: '#8d8b86', roughness: 0.45, metalness: 0.5 }), label = new MeshStandardNodeMaterial({ color: '#7b3a2c', roughness: 0.85 });
   const solid = <T extends Mesh>(m: T) => { m.castShadow = m.receiveShadow = true; return m; };
   const pole = new CylinderGeometry(0.014, 0.02, 0.75, 6), body = new CylinderGeometry(0.036, 0.036, 0.1, 12), paper = new CylinderGeometry(0.0368, 0.0368, 0.066, 12, 1, true);
@@ -28,24 +27,30 @@ export function createCamping(lamp: PointLight, pit: () => Object3D, flames: () 
   };
   // the edge of your camp: short strokes on the ground, as far as the circle goes. You see them only from near by
   const edge = new MeshBasicNodeMaterial({ color: '#ffb36b', transparent: true, opacity: 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), faint = edge.clone(), warm = edge.color.clone(); faint.opacity = 0.14;
-  const strokes = (p: V, r: number) => {
-    const at: number[] = [], ix: number[] = [], n = Math.round(r * 5); for (let i = 0; i < n; i++) { const k = at.length / 3; for (const [a, o] of [[i, -0.045], [i, 0.045], [i + 0.5, 0.045], [i + 0.5, -0.045]]) { const t = (a / n) * Math.PI * 2, x = Math.cos(t) * (r + o), z = Math.sin(t) * (r + o); at.push(x, floorAt(p.x + x, p.z + z, p.y + 1.5) - p.y + 0.06, z); } ix.push(k, k + 2, k + 1, k, k + 3, k + 2); }
+  const strokes = (p: V, r: number, feet: number, others: readonly Ring[] = []) => {
+    const at: number[] = [], ix: number[] = [], n = Math.round(r * 5); for (let i = 0; i < n; i++) { const mid = ((i + 0.25) / n) * Math.PI * 2, mx = p.x + Math.cos(mid) * r, mz = p.z + Math.sin(mid) * r; if (others.some((o) => Math.hypot(o.x - mx, o.z - mz) < o.r - 0.01)) continue; /* rings that overlap are one camp */ const k = at.length / 3; for (const [a, o] of [[i, -0.045], [i, 0.045], [i + 0.5, 0.045], [i + 0.5, -0.045]]) { const t = (a / n) * Math.PI * 2, x = Math.cos(t) * (r + o), z = Math.sin(t) * (r + o); at.push(x, floorAt(p.x + x, p.z + z, feet) - p.y + 0.06, z); } ix.push(k, k + 2, k + 1, k, k + 3, k + 2); }
     const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(at, 3)); g.setIndex(ix); return g;
   };
   const fireAt = (p: V) => {
-    const g = new Group(), flame = flames(), smoke = fireSmoke(), ring = new Mesh(strokes(p, CIRCLE.burns), edge);
-    g.add(pit(), flame, smoke, ring); g.position.set(p.x, p.y, p.z);
-    return { g, flame, smoke, ring, r: CIRCLE.burns as number };
+    const g = new Group(), flame = flames(), smoke = fireSmoke();
+    g.add(pit(), flame, smoke); g.position.set(p.x, p.y, p.z);
+    return { g, flame, smoke };
   };
   let t = 0, warmed: Object3D[] = [];
   return {
     object,
     /** Draws these, and takes away the rest. */
     show(now: Fire[], rolls: Roll[]) {
-      for (const [f, d] of fires) if (!now.includes(f)) { object.remove(d.g); d.ring.geometry.dispose(); fires.delete(f); }
+      for (const [f, d] of fires) if (!now.includes(f)) { object.remove(d.g); fires.delete(f); }
       for (const f of now) if (!fires.has(f)) { const d = fireAt(f); object.add(d.g); fires.set(f, d); }
       for (const [r, d] of rings) if (!rolls.includes(r) || !r.cans) { object.remove(d.g); d.g.traverse((o) => { if (o instanceof Mesh && o.geometry instanceof TubeGeometry) o.geometry.dispose(); }); rings.delete(r); }
       for (const r of rolls) if (r.cans && !rings.has(r)) { const d = ringOf(r); object.add(d.g); rings.set(r, d); }
+    },
+    /** The edges of your camps, each only where it is not inside of another. */
+    rings(all: readonly Ring[]) {
+      const named = new Map(all.map((c) => [`${[c, ...all.filter((o) => o !== c && Math.hypot(o.x - c.x, o.z - c.z) < o.r + c.r)].map((o) => `${o.x.toFixed(2)},${o.z.toFixed(2)},${o.r.toFixed(2)}`).join(' ')}${c.coals ? ' coals' : ''}`, c] as const));
+      for (const [k, d] of edges) if (!named.has(k)) { object.remove(d.m); d.m.geometry.dispose(); edges.delete(k); }
+      for (const [k, c] of named) if (!edges.has(k)) { const feet = c.y === undefined ? -1e4 : c.y + 1.5, p = { x: c.x, y: floorAt(c.x, c.z, feet), z: c.z }, m = new Mesh(strokes(p, c.r, feet, all.filter((o) => o !== c)), c.coals ? faint : edge); m.position.set(p.x, p.y, p.z); object.add(m); edges.set(k, { m, c }); }
     },
     /** How far your eyes are open, and is it day: in daylight the ring would be lost in the grass, so it is stronger then. */
     see(exposure: number, day: boolean) { const c = Math.max(1, 0.95 / Math.max(exposure, 0.05)) * (day ? 1.8 : 1); edge.color.copy(warm).multiplyScalar(c); faint.color.copy(edge.color); edge.opacity = day ? 0.8 : 0.3; faint.opacity = day ? 0.22 : 0.14; },
@@ -53,9 +58,9 @@ export function createCamping(lamp: PointLight, pit: () => Object3D, flames: () 
     /** `burning`: every fire that is lit, the camps' too. */
     update(dt: number, hours: number, burning: Glow[], eye: V) {
       t += dt;
+      for (const { m, c } of edges.values()) m.visible = Math.hypot(c.x - eye.x, c.z - eye.z) < c.r + 4;
       for (const [f, d] of fires) {
         const state = stateOf(f, hours); d.flame.visible = state !== 'out'; d.flame.scale.setScalar(state === 'coals' ? 0.3 : 1);
-        d.ring.visible = state !== 'out' && Math.hypot(f.x - eye.x, f.z - eye.z) < CIRCLE.burns + 4; if (state !== 'out' && d.r !== CIRCLE[state]) { d.r = CIRCLE[state]; d.ring.geometry.dispose(); d.ring.geometry = strokes(f, d.r); d.ring.material = state === 'coals' ? faint : edge; }
         // A floor or roof low enough to meet this plume counts as cover.
         d.smoke.visible = state === 'burns' && floorAt(f.x, f.z, f.y + 1.65) < f.y + 0.25;
       }
@@ -69,7 +74,7 @@ export function createCamping(lamp: PointLight, pit: () => Object3D, flames: () 
     /** One of each in view while the shaders are made. */
     warm(at: V | null) {
       for (const o of warmed) object.remove(o); warmed = [];
-      if (at) { warmed = [fireAt(at).g, ringOf({ ...at, yaw: 0, cans: true }).g]; object.add(...warmed); }
+      if (at) { const r = new Mesh(strokes(at, 1, at.y + 1.5), edge); r.position.set(at.x, at.y, at.z); warmed = [fireAt(at).g, r, ringOf({ ...at, yaw: 0, cans: true }).g]; object.add(...warmed); }
     },
   };
 }

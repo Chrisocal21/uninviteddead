@@ -7,7 +7,8 @@ import type { PlayerState } from '../player/state';
 import { linkFor, pair, type Link } from './link';
 import type { Room as Place } from './address';
 import type { WayNow } from '../world/shared';
-import { crowdMsgs, lootMsgs, setMsgs, tookMsgs, wayMsgs, write, type Also, type DeadMsg, type Left, type Msg, type Set_, type Took } from './msg';
+import type { Stack } from '../loot/loot';
+import { crowdMsgs, lootMsgs, moveMsgs, setMsgs, tookMsgs, wayMsgs, write, type Also, type DeadMsg, type Left, type Move, type Msg, type Set_, type Took } from './msg';
 import { Paced } from './paced';
 import type { Sight } from '../zombie/share';
 import { Room, lasting, type Heard } from './room';
@@ -55,6 +56,8 @@ export class Together {
   /** What was taken from the land here, or taken apart. */
   took(all: readonly Took[]) { this.line.add(tookMsgs(this.room.id, all)); }
   /** What was built here or put down, or taken away again. */
+  /** What you did in boxes of theirs. */ moves(all: readonly Move[]) { if (all.length) this.line.add(moveMsgs(this.room.id, all)); }
+  /** What they have to give back, and what they get back. */ back(short: Stack[], over: Stack[]) { if (short.length || over.length) this.line.add([{ t: 'back', id: this.room.id, short, over }]); }
   set(all: readonly Set_[]) { this.line.add(setMsgs(this.room.id, all)); }
   /** What has to arrive, one after the other. */
   private line = new Paced<Msg>(0.2);

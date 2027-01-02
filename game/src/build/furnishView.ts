@@ -5,6 +5,7 @@ import { fronts, lathe, metal, solid } from '../world/fittings';
 import { lid, tube } from '../world/goods';
 import { Kit, type Look } from '../world/kit';
 import type { Shapes } from '../world/things';
+import { BENCH_TOP, BOARD_AT, LUMBER } from '../camp/bench';
 import { TABLE } from '../camp/prep';
 import { furn, spotAt, type FurnId, type Placed, type Spot } from './furnish';
 import { look } from './skins';
@@ -55,6 +56,31 @@ const rug = (a: Look, b: Look): Maker => (k, W, H, D) => {
   const flat = (i: number, y: number, l: Look) => k.face([[0.05 + i, y, D - i], [W - 0.05 - i, y, D - i], [W - 0.05 - i, y, i], [0.05 + i, y, i]], l); solid(k, 0.05, W - 0.05, 0, H - 0.003, 0, D, a); flat(0.05, H - 0.001, shaded(b, 1.5)); flat(0.08, H + 0.001, a); flat(0.17, H + 0.003, b); flat(0.2, H + 0.005, shaded(a, 0.8)); if (D > 1) { flat(0.36, H + 0.007, shaded(b, 1.25)); flat(0.39, H + 0.009, a); }
   const n = Math.round(D / 0.045); for (let i = 0; i < n; i++) { const z = ((i + 0.5) * D) / n, w = 0.009; k.face([[0.055, 0.007, z + w], [0.055, 0.007, z - w], [0, 0.004, z - w * 0.6], [0, 0.004, z + w * 0.6]], SHEET).face([[W - 0.055, 0.007, z - w], [W - 0.055, 0.007, z + w], [W, 0.004, z + w * 0.6], [W, 0.004, z - w * 0.6]], SHEET); }
 };
+/** How high a workbench's top is, and where the board behind it begins (m). */
+const SOCKETS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
+/** Legs, rails, a thick top, and two sleepers under it where the lumber lies. */
+function benchBody(k: Kit, W: number, D: number, l: Look) {
+  legs(k, W, D, BENCH_TOP - 0.05, 0.09, l, 0.04); planked(k, W, BENCH_TOP - 0.05, 0.05, 0, D, 4, l); for (const z of [0.05, D - 0.09]) { solid(k, 0.05, W - 0.05, BENCH_TOP - 0.17, BENCH_TOP - 0.05, z, z + 0.04, shaded(l, 0.85)); }
+  for (const x of [0.05, W - 0.11]) solid(k, x, x + 0.06, 0.16, 0.24, 0.12, D - 0.12, shaded(l, 0.8)); const s = LUMBER.x; for (const x of [s + 0.12, s + LUMBER.long - 0.2]) solid(k, x, x + 0.08, 0, LUMBER.y, 0.1, D - 0.08, shaded(l, 0.75));
+}
+/** The board behind it: with holes all over if it was bought, and out of planks if you made it. */
+function pegged(k: Kit, x0: number, x1: number, y0: number, y1: number, holes: boolean) {
+  for (const x of [x0 + 0.02, x1 - 0.08]) solid(k, x, x + 0.06, BENCH_TOP - 0.3, y1 - 0.02, 0, 0.02, shaded(PINE, 0.8)); const tan = look('plywood', 0.5, 0.36, 0.24);
+  if (!holes) { const n = 5, h = (y1 - y0) / n; for (let i = 0; i < n; i++) solid(k, x0 + ((i * 7) % 3) * 0.008, x1 - ((i * 5) % 3) * 0.009, y0 + i * h + 0.003, y0 + (i + 1) * h - 0.003, 0.018, 0.034, shaded(PINE, [0.9, 1, 0.84, 0.96, 0.88][i])); return; }
+  solid(k, x0, x1, y0, y1, 0.018, 0.03, tan); const hole = look('plain', 0.05, 0.035, 0.025), r = 0.0035, step = 0.076; for (let y = y0 + 0.04; y < y1 - 0.02; y += step) for (let x = x0 + 0.04; x < x1 - 0.02; x += step) k.face([[x - r, y - r, 0.0306], [x + r, y - r, 0.0306], [x + r, y + r, 0.0306], [x - r, y + r, 0.0306]], hole);
+  for (const y of [y0 - 0.006, y1 - 0.02]) solid(k, x0 - 0.01, x1 + 0.01, y, y + 0.026, 0.014, 0.036, shaded(PINE, 0.75));
+}
+/** A cardboard box with its lid torn off, full of nails or screws. */
+function nailBox(k: Kit, x: number, y: number, z: number, steel: Look) {
+  const card = look('plain', 0.42, 0.3, 0.18), w = 0.055, d = 0.07, h = 0.062; for (const s of [-1, 1]) { solid(k, x + s * w - 0.0015, x + s * w + 0.0015, y, y + h, z - d, z + d, card); solid(k, x - w, x + w, y, y + h, z + s * d - 0.0015, z + s * d + 0.0015, card); } k.face([[x - w, y + 0.044, z + d], [x + w, y + 0.044, z + d], [x + w, y + 0.044, z - d], [x - w, y + 0.044, z - d]], shaded(steel, 0.45));
+  for (let i = 0; i < 16; i++) { const a = i * 2.4, u = x + Math.sin(i * 5.1) * 0.032, v = z + Math.cos(i * 3.7) * 0.045; k.beam([u - Math.cos(a) * 0.017, y + 0.046 + (i % 4) * 0.003, v - Math.sin(a) * 0.017], [u + Math.cos(a) * 0.017, y + 0.05 + (i % 3) * 0.004, v + Math.sin(a) * 0.017], 0.0035, 0.0035, steel); }
+}
+function tape(k: Kit, x: number, y: number, z: number) { solid(k, x - 0.036, x + 0.036, y, y + 0.066, z - 0.019, z + 0.019, look('plain', 0.74, 0.52, 0.06, 0.5)); solid(k, x - 0.037, x + 0.02, y + 0.012, y + 0.056, z - 0.0195, z + 0.0195, look('plain', 0.06, 0.06, 0.06, 0.5)); solid(k, x + 0.036, x + 0.13, y + 0.004, y + 0.0055, z - 0.012, z + 0.012, look('plain', 0.8, 0.68, 0.2)); }
+/** A drill or an impact driver, standing on its battery. `nose`: how long what it holds is. */
+function power(k: Kit, l: Look, nose: number) {
+  const black = look('plain', 0.06, 0.06, 0.065, 0.5), steel = metal(0.4, 0.4, 0.4, 0.35); solid(k, -0.042, 0.042, 0, 0.055, -0.036, 0.036, black); k.beam([-0.012, 0.05, 0], [0.004, 0.17, 0], 0.036, 0.046, black, [1, 0, 0]);
+  lathe(k, 0.19, 0, [[-0.085, 0.001], [-0.085, 0.026], [-0.06, 0.034], [0.03, 0.034], [0.05, 0.028]], l, 12); lathe(k, 0.19, 0, [[0.05, 0.026], [0.07, 0.022], [0.092, nose > 0.06 ? 0.02 : 0.011], [0.097, 0.002]], black, 12); lathe(k, 0.19, 0, [[0.095, 0.0034], [0.095 + nose, 0.0034], [0.1 + nose, 0.0005]], steel, 6);
+}
 const MADE: Partial<Record<FurnId, Maker>> = {
   bed: bed(look('cloth', 0.3, 0.37, 0.48), 1), bed_double: bed(look('cloth', 0.5, 0.24, 0.17), 2),
   cot(k, W, H, D) {
@@ -122,6 +148,41 @@ const MADE: Partial<Record<FurnId, Maker>> = {
       for (const x of [p, W - p]) for (const z of [p, D - p]) solid(k, x - 0.038, x + 0.038, y - 0.09, y - 0.045, z - 0.038, z + 0.038, CORD);
     }
     k.beam([p, 0.2, 0.012], [W - p, H - 0.14, 0.012], 0.03, 0.03, shaded(LOG, 0.8));
+  },
+  /** Two legs, a thick top, a shelf for the lumber and a board of planks behind it for the tools. */
+  home_bench(k, W, _H, D, _turn, shapes) { benchBody(k, W, D, PINE); pegged(k, 0.03, W - 0.03, BOARD_AT, BOARD_AT + 0.92, false); k.thing(shapes('vice'), 0.2, BENCH_TOP, D - 0.2, 0, 1); nailBox(k, W - 0.34, BENCH_TOP, 0.14, metal(0.3, 0.3, 0.3, 0.4)); tape(k, W - 0.5, BENCH_TOP, 0.5); },
+  /** Somebody's pride: a tool chest under it, a board for everything, little drawers, and nothing on it has moved for years. */
+  big_bench(k, W, _H, D, turn, shapes) {
+    benchBody(k, W, D, look('plywood', 0.62, 0.47, 0.33)); pegged(k, 0.03, W - 0.03, BOARD_AT, BOARD_AT + 1.02, true); k.thing(shapes('vice'), 0.24, BENCH_TOP, D - 0.2, 0, 1.15);
+    // the tool chest: seven drawers, on wheels
+    const red = metal(0.36, 0.05, 0.035, 0.4), dark = metal(0.05, 0.05, 0.05, 0.6), x0 = 1.4, x1 = 2.46, y0 = 0.11, y1 = 0.8, z0 = 0.1, z1 = D - 0.05; solid(k, x0, x1, y0, y1, z0, z1, red); solid(k, x0 - 0.008, x1 + 0.008, y1, y1 + 0.022, z0, z1 + 0.01, dark);
+    for (const x of [x0 + 0.07, x1 - 0.07]) for (const z of [z0 + 0.07, z1 - 0.07]) { lathe(k, 0.045, z, [[x - 0.018, 0.001], [x - 0.018, 0.045], [x + 0.018, 0.045], [x + 0.018, 0.001]], dark, 12); solid(k, x - 0.026, x + 0.026, 0.07, y0, z - 0.03, z + 0.03, dark); }
+    let y = y1 - 0.016; for (const h of [0.07, 0.07, 0.07, 0.09, 0.09, 0.115, 0.13]) { y -= h; k.slab(x0 + 0.02, x1 - 0.02, y + 0.005, y + h - 0.005, z1, z1 + 0.012, shaded(red, 1.1)); k.slab(x0 + 0.05, x1 - 0.05, y + h - 0.026, y + h - 0.012, z1 + 0.012, z1 + 0.026, metal(0.5, 0.5, 0.48, 0.3)); }
+    // on top of it: a box of nails, one of screws, a drill, an impact driver and a tape
+    nailBox(k, 0.62, BENCH_TOP, 0.17, metal(0.32, 0.32, 0.31, 0.4)); nailBox(k, 0.78, BENCH_TOP, 0.17, metal(0.42, 0.33, 0.12, 0.4)); power(turn(1.02, BENCH_TOP, 0.34, 0.5), look('plain', 0.72, 0.5, 0.06, 0.5), 0.1); power(turn(1.3, BENCH_TOP, 0.36, -0.35), look('plain', 0.72, 0.5, 0.06, 0.5), 0.045); turn(0, 0, 0, 0); tape(k, 1.58, BENCH_TOP, 0.46);
+    solid(k, 1.7, 1.94, BENCH_TOP, BENCH_TOP + 0.004, 0.36, 0.56, look('plain', 0.66, 0.64, 0.56)); k.beam([1.74, BENCH_TOP + 0.01, 0.5], [1.9, BENCH_TOP + 0.01, 0.44], 0.007, 0.007, look('plain', 0.75, 0.55, 0.1)); k.thing(shapes('desk_lamp'), 1.88, BENCH_TOP, 0.24, Math.PI, 0.66);
+    // the little plastic cabinet: ten drawers, two across
+    const X0 = 2.03, X1 = 2.49, Y0 = 1.5, Y1 = 1.98, clear = look('plain', 0.55, 0.62, 0.66, 0.5), frame = look('plain', 0.13, 0.14, 0.16, 0.5); solid(k, X0, X1, Y0, Y1, 0.035, 0.16, frame);
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 5; j++) { const a = X0 + 0.014 + i * 0.222, b = a + 0.21, u = Y0 + 0.014 + j * 0.0925, v = u + 0.082; k.slab(a, b, u, v, 0.16, 0.172, shaded(clear, [1, 0.86, 1.1, 0.94, 1.04][(i * 3 + j) % 5])); k.slab(a + 0.012, b - 0.012, u + 0.008, u + 0.04, 0.172, 0.174, shaded([metal(0.4, 0.33, 0.14, 0.4), metal(0.32, 0.32, 0.32, 0.4), look('plain', 0.3, 0.07, 0.05)][(i + j * 2) % 3], 0.8)); k.slab((a + b) / 2 - 0.02, (a + b) / 2 + 0.02, v - 0.022, v - 0.014, 0.172, 0.184, clear); }
+    // the socket rail: from 8 to 19, and the 10 is not there
+    solid(k, X0, X1, 1.38, 1.402, 0.035, 0.05, metal(0.5, 0.5, 0.48, 0.3)); SOCKETS.forEach((mm, i) => { const x = X0 + 0.022 + i * 0.038, r = 0.006 + mm * 0.00052; solid(k, x - 0.004, x + 0.004, 1.384, 1.398, 0.05, 0.062, metal(0.2, 0.2, 0.2, 0.5)); if (mm !== 10) { tube(k, x, 1.358, 0.05 + r + 0.004, r, r, 0.03 + mm * 0.0009, metal(0.55, 0.55, 0.54, 0.25)); lid(k, x, 1.358 + 0.03 + mm * 0.0009, 0.05 + r + 0.004, r, metal(0.12, 0.12, 0.12, 0.5)); } });
+  },
+  /** Steel, as big as a coffin, and it has been dropped off more than one truck. */
+  big_crate(k, W, H, D) {
+    const coat = metal(0.13, 0.15, 0.1, 0.72), bare = metal(0.2, 0.13, 0.085, 0.85), edge = metal(0.1, 0.11, 0.08, 0.65), y0 = 0.09, lip = H - 0.13; for (const x of [0.16, W - 0.28]) solid(k, x, x + 0.12, 0, y0, 0.02, D - 0.02, edge);
+    solid(k, 0.02, W - 0.02, y0, lip, 0.02, D - 0.02, coat); k.face([[W, H, 0.02], [0, H, 0.02], [0, lip, 0], [W, lip, 0]], coat); // the lid hangs over on all four sides, and is a little hollow
+    solid(k, 0, W, lip, H - 0.018, 0, D, shaded(coat, 1.08)); const dip = (x: number, z: number) => H - 0.018 + 0.018 * Math.min(1, Math.hypot((x - W * 0.42) / 0.5, (z - D * 0.5) / 0.3)), nx = 8, nz = 4; for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const p = (a: number, b: number): V => { const x = (a / nx) * W, z = (b / nz) * D; return [x, dip(x, z), z]; }; k.face([p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j)], shaded(coat, 0.95 + ((i * 7 + j * 5) % 5) * 0.06)); }
+    for (let i = 0; i < 6; i++) { const x = 0.1 + (i * (W - 0.2)) / 5, bent = [0, 0.01, -0.008, 0.004, 0.012, -0.006][i]; for (const z of [D - 0.02, 0.008]) solid(k, x - 0.022 + bent, x + 0.022 + bent, y0 + 0.01, lip - 0.012, z, z + 0.014, shaded(edge, 1.1)); } for (const x of [0.004, W - 0.02]) for (const z of [0.16, D / 2, D - 0.16]) solid(k, x, x + 0.016, y0 + 0.01, lip - 0.012, z - 0.02, z + 0.02, shaded(edge, 1.1));
+    for (const [x, w, y, h] of [[0.2, 0.15, 0.12, 0.1], [0.52, 0.2, 0.44, 0.07], [0.84, 0.13, 0.11, 0.16], [1.13, 0.16, 0.32, 0.12], [1.32, 0.09, 0.15, 0.09]] as const) { const z = D - 0.0185; k.face([[x, y, z], [x + w * 0.9, y + 0.01, z], [x + w, y + h * 0.7, z], [x + w * 0.5, y + h, z], [x + 0.01, y + h * 0.6, z]], bare); } // where the paint is gone
+    for (const x of [0.3, W - 0.3]) { solid(k, x - 0.035, x + 0.035, lip - 0.085, lip + 0.05, D, D + 0.014, metal(0.3, 0.29, 0.26, 0.45)); solid(k, x - 0.018, x + 0.018, lip - 0.06, lip - 0.022, D + 0.014, D + 0.036, metal(0.4, 0.34, 0.16, 0.4)); }
+    for (const x of [0.01, W - 0.01]) { k.beam([x, 0.48, D / 2 - 0.1], [x, 0.48, D / 2 + 0.1], 0.02, 0.02, bare); for (const z of [-0.1, 0.1]) solid(k, x - 0.012, x + 0.012, 0.465, 0.53, D / 2 + z - 0.012, D / 2 + z + 0.012, bare); } solid(k, 0.005, W - 0.005, y0, y0 + 0.03, 0.006, D - 0.006, shaded(bare, 0.8));
+  },
+  /** An old soldier's: painted boards, tin corners and a hasp. */
+  footlocker(k, W, H, D) {
+    const green = look('boards', 0.27, 0.31, 0.2), tin = metal(0.3, 0.28, 0.22, 0.55), lip = H - 0.1; solid(k, 0.006, W - 0.006, 0.012, lip, 0.006, D - 0.006, green); solid(k, 0, W, lip + 0.004, H, 0, D, shaded(green, 1.1));
+    for (const x of [-0.002, W - 0.038]) for (const z of [-0.002, D - 0.038]) { solid(k, x, x + 0.04, 0, 0.06, z, z + 0.04, tin); solid(k, x, x + 0.04, H - 0.05, H + 0.002, z, z + 0.04, tin); } for (const y of [lip - 0.018, lip + 0.006]) solid(k, 0.04, W - 0.04, y, y + 0.014, D - 0.006, D + 0.002, tin);
+    solid(k, W / 2 - 0.03, W / 2 + 0.03, lip - 0.06, lip + 0.05, D, D + 0.01, tin); solid(k, W / 2 - 0.014, W / 2 + 0.014, lip - 0.05, lip - 0.02, D + 0.01, D + 0.026, shaded(tin, 0.7)); for (const x of [0.17, W - 0.17]) solid(k, x - 0.018, x + 0.018, 0, H + 0.003, D - 0.004, D + 0.003, shaded(tin, 0.85));
+    for (const x of [0, W]) { const o = x ? 0.014 : -0.014; k.beam([x + o, H * 0.5, D / 2 - 0.07], [x + o, H * 0.5, D / 2 + 0.07], 0.018, 0.022, look('leather', 0.3, 0.2, 0.12)); }
   },
   sawhorse(k, W, H, D) { solid(k, 0, W, H - 0.09, H, D / 2 - 0.05, D / 2 + 0.05, PINE); for (const x of [0.14, W - 0.14]) { for (const [a, b] of [[0.03, D / 2 - 0.03], [D - 0.03, D / 2 + 0.03]]) k.beam([x, 0, a], [x, H - 0.02, b], 0.08, 0.04, shaded(PINE, 0.9)); k.beam([x, 0.26, 0.12], [x, 0.26, D - 0.12], 0.025, 0.09, shaded(PINE, 0.8)); } },
   firewood(k, W, H, D, turn) {
