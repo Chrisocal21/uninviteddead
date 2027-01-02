@@ -135,3 +135,9 @@ Cutting up an animal is job 3 on tonight's list and stays there. Snares, draggin
 **Have it already, don't make it again:** deer, rabbit, bear, boar, wolf, a wooden bow and a recurve bow, arrows, hide, bones, fish trap, fishing rod, three fish, hunting knife, stone tools, drying rack, tripod, cooking pot, pan, all the bags, rain barrel, the trader.
 
 **Made in code, no credits:** snare, travois, blood and tracks, feathers, jars and jar crate, egg cartons, flower buckets, price boards, worms, whetstone.
+
+## 7. Discord
+
+- **Chris, 9:47 PM:** every push to this repo is posted in the game's Discord channel, through a webhook in the GitHub settings, like in his other games
+- So people read the first line of every commit there. Plain words, nothing of the story, no hidden finds
+- The Discord link works like a password. It never goes into the repo
