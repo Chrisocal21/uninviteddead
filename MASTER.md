@@ -30,6 +30,7 @@ When a file says "Part 6", this table tells you where that is.
 | 4 | [ROADMAP.md](docs/ROADMAP.md) | The phases at a glance |
 | 4 | [PHASE_TRACKER.md](docs/PHASE_TRACKER.md) | **Start here.** Then every task, tick boxes, handoff notes |
 | 4 | [JAN_1_EVENING.md](docs/JAN_1_EVENING.md) | What Chris decided on the evening of Jan 1, 2027, and which file each part went to |
+| 4 | [JAN_1_LATE.md](docs/JAN_1_LATE.md) | Late evening of Jan 1, 2027: the start corner step by step, the farmers market, small jobs for hunting and fishing |
 | 4 | [TWO_LANES.md](docs/TWO_LANES.md) | Everything Chris wants after two hours in the live game on Jan 1, 2027. It replaces earlier notes that are not done |
 | 4 | [TONIGHT.md](docs/TONIGHT.md) | What Chris decided on the night of Dec 30, and who does what |
 | 4 | [roadmap.json](game/src/roadmap/roadmap.json) | The list behind the page at `/roadmap`. Change it in the same push as the work |

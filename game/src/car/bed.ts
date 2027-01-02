@@ -4,6 +4,7 @@
  * What you see in the bed is what is there. Things go across whole or not at all: nothing is lost or doubled on the way.
  */
 import type { Deed } from '../player/deeds';
+import { carve } from '../animals/cutting';
 import { KINDS, NATURE, type Kind } from '../animals/kinds';
 import { ITEMS, Pack, item, most, pounds, told, type ItemId, type Stack } from '../loot/loot';
 import { stayWorn, wornOnes } from '../loot/wear';
@@ -123,11 +124,9 @@ export function choices(all: Stowed[], cell: number, pack: Pack, carry: Game | n
     return `Took: ${told({ id: s.id, n: got })}`;
   } })), ...puts()];
 }
-/** Cuts one up. What you got, or null if your pack has not got room for all of it: then nothing happens. */
-export function butcher(g: Game, pack: Pack): string | null {
-  const n = NATURE[g.kind].meat;
-  if (pack.room('raw') < n) return null;
-  pack.add({ id: 'raw', n }); const hide = g.kind !== 'rabbit' && !pack.add({ id: 'hide', n: 1 }); return `Took: ${told({ id: 'raw', n })}${hide ? ' and its hide' : ''}. Cook it at a camp, or dry it on a rack`;
+/** Cuts one up. What you got, or null if your pack has not got room for the meat: then nothing happens. `spare`: gets what else does not fit. */
+export function butcher(g: Game, pack: Pack, spare?: (s: Stack[]) => void): string | null {
+  const got = carve(g.kind, pack, spare); return got && `Took: ${got.map(told).join(', ')}. Cook the meat, or dry it on a rack`;
 }
 
 /** How tall each thing is, for what stands on top of it, and how high each of the four on the pile lies: two on the floor, one behind the other, and two on those (m). */

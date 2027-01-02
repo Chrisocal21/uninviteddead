@@ -4,12 +4,12 @@ import { OURS } from '../world/names';
 
 /** Any one of these will do for one part of a dish. The least worth having comes first. */
 export const PARTS = {
-  grounds: ['grounds'], meat: ['raw'], fish: ['fish'], flesh: ['fish', 'cubes', 'raw', 'dried', 'driedFish', 'grilled', 'cooked'], root: ['carrot', 'potato', 'onion'], green: ['nettle', 'cattail', 'oyster', 'onion', 'lettuce', 'carrot', 'tomato', 'potato', 'corn'], fruit: ['berries', 'huckle', 'strawberry'], huckle: ['huckle'], nettle: ['nettle'], oyster: ['oyster'], cattail: ['cattail'], board: ['plank'], patty: ['pink', 'patty'], skewer: ['redSkewers', 'skewer'], dough: ['dough'], cubes: ['cubes'], mince: ['ground', 'cubes', 'raw'], chopped: ['chopped'], rub: ['rub'], beans: ['beans'], corn: ['corn'], potato: ['potato'], onion: ['onion'], tomato: ['tomato'], crackers: ['crackers'], water: ['river', 'water'],
+  grounds: ['grounds'], river: ['river'], meat: ['raw'], fish: ['fish'], flesh: ['fish', 'cubes', 'raw', 'dried', 'driedFish', 'grilled', 'cooked'], root: ['carrot', 'potato', 'onion'], green: ['nettle', 'cattail', 'oyster', 'onion', 'lettuce', 'carrot', 'tomato', 'potato', 'corn'], fruit: ['berries', 'huckle', 'strawberry'], huckle: ['huckle'], nettle: ['nettle'], oyster: ['oyster'], cattail: ['cattail'], board: ['plank'], patty: ['pink', 'patty'], skewer: ['redSkewers', 'skewer'], dough: ['dough'], cubes: ['cubes'], mince: ['ground', 'cubes', 'raw'], chopped: ['chopped'], rub: ['rub'], beans: ['beans'], corn: ['corn'], potato: ['potato'], onion: ['onion'], tomato: ['tomato'], crackers: ['crackers'], water: ['river', 'water'],
 } as const satisfies Record<string, readonly ItemId[]>;
 export type Part = keyof typeof PARTS;
 /** What the page calls each part, and where you get it. */
 export const PART_NAMES: Record<Part, { name: string; from: string }> = {
-  grounds: { name: 'Coffee', from: 'In kitchens, the diner and the grocery store' }, meat: { name: 'Raw meat', from: 'Hunt deer, boar or rabbits' }, fish: { name: 'Trout', from: 'Make a rod and fish in deep water' }, flesh: { name: 'Meat or fish', from: 'Hunt, or fish in deep water' },
+  grounds: { name: 'Coffee', from: 'In kitchens, the diner and the grocery store' }, river: { name: 'River water', from: 'Fill a bottle at the river or a tank' }, meat: { name: 'Raw meat', from: 'Hunt deer, boar or rabbits' }, fish: { name: 'Trout', from: 'Make a rod and fish in deep water' }, flesh: { name: 'Meat or fish', from: 'Hunt, or fish in deep water' },
   root: { name: 'Carrot, potato or onion', from: 'Grow them, or look in old gardens' }, green: { name: 'Any vegetable or wild green', from: 'Grow them, or look in the woods' }, fruit: { name: 'Berries', from: 'Pick them in the woods, or grow strawberries' },
   huckle: { name: 'Red huckleberries', from: 'They grow out of old stumps and logs' }, nettle: { name: 'Stinging nettles', from: 'Under alders, where it is damp, or grow them' }, oyster: { name: 'Oyster mushrooms', from: 'On dead trees that still stand' }, cattail: { name: 'Cattail roots', from: 'In still, shallow water' }, board: { name: 'A plank', from: 'Take wooden things apart, or cut up logs' }, patty: { name: 'Raw patties', from: 'Make them at a prep table: meat, nettles and onions' }, skewer: { name: 'Raw skewers', from: 'Make them at a prep table: cut meat, onion and a branch' }, dough: { name: 'Flatbread dough', from: 'Make it at a prep table: cattail roots and water' },
   cubes: { name: 'Cut meat', from: 'Cut raw meat up at a prep table' }, mince: { name: 'Meat, ground, cut or whole', from: 'Hunt deer, boar or rabbits' }, chopped: { name: 'Chopped onion', from: 'Cut an onion up at a prep table' }, rub: { name: 'Nettle and onion rub', from: 'Crush nettles and onions at a prep table' },
@@ -51,6 +51,7 @@ export const RECIPES = {
   hunterStew: { name: 'Hunter’s stew', about: 'Cut meat, roots and a spoon of the rub, and then time. A pot of it feeds a camp for days.', needs: { cubes: 1, root: 2, rub: 1, water: 1 }, where: 'pot', secs: 32, makes: 'hunterStew', buff: { what: 'full', hours: 8 }, also: { what: 'warm', hours: 5 }, known: true },
   mushroomSoup: { name: 'Mushroom soup', about: 'Thick, brown and quiet. Good after a long day.', needs: { oyster: 2, chopped: 1, potato: 1, water: 1 }, where: 'pot', secs: 22, makes: 'mushroomSoup', buff: { what: 'rested', hours: 8 }, also: { what: 'full', hours: 3 }, known: false },
   tomatoSoup: { name: 'Tomato soup', about: 'Red, hot and a little sweet from the onion.', needs: { tomato: 3, chopped: 1, water: 1 }, where: 'pot', secs: 18, makes: 'tomatoSoup', buff: { what: 'warm', hours: 6 }, also: { what: 'full', hours: 4 }, known: false },
+  boiled: { name: 'Boiled water', about: 'River water makes you sick. Once it has boiled it is safe, and you fill your bottles out of the pot.', needs: { river: 1 }, where: 'pot', secs: 15, makes: 'water', buff: null, known: true },
 } as const satisfies Record<string, Recipe>;
 export type RecipeId = keyof typeof RECIPES;
 export const RECIPE_IDS = Object.keys(RECIPES) as RecipeId[];
@@ -98,7 +99,7 @@ export function addTo(d: Dish, n: number, p: Pack): number {
   d.secs = (Math.min(d.secs, RECIPES[d.id].secs) * d.n) / (d.n + more); d.n += more; for (const u of one.used) { const was = d.used.find((s) => s.id === u.id); if (was) was.n += u.n; else d.used.push(u); } return more;
 }
 /** One bowl out of a pot that is done, and with the first one the empty bottles and cans of what went in. Null: it is not done. */
-export function bowlOf(d: Dish): Stack[] | null { if (RECIPES[d.id].where !== 'pot' || stageAt(d.id, d.secs) !== 'done' || d.n < 1) return null; const all = takeOff({ ...d, n: 1, iron: d.n > 1 ? undefined : d.iron })!; d.n--; d.used = []; return all; }
+export function bowlOf(d: Dish): Stack[] | null { if (d.id === 'boiled' || RECIPES[d.id].where !== 'pot' || stageAt(d.id, d.secs) !== 'done' || d.n < 1) return null; const all = takeOff({ ...d, n: 1, iron: d.n > 1 ? undefined : d.iron })!; d.n--; d.used = []; return all; }
 /** Before this much of its time it is as raw as it went on. */
 export const STILL_RAW = 0.3;
 /** Something over a fire. `used`: what went in. */
@@ -108,10 +109,12 @@ export const ironOf = (d: Dish): Stack[] => (d.iron ? [{ id: RECIPES[d.id].where
 /** Takes it all out of the pack and puts it on, or null if there is not enough. */
 export function putOn(at: { x: number; y: number; z: number }, id: RecipeId, n: number, p: Pack, slot?: number): Dish | null {
   const { use, short } = gather(id, p, n); if (n < 1 || Object.keys(short).length) return null;
-  for (const s of use) p.spend(s.id, s.n); return { x: at.x, y: at.y, z: at.z, id, n, secs: 0, used: use, ...(slot === undefined ? {} : { slot }) };
+  for (const s of use) p.spend(s.id, s.n); if (id === 'boiled') { const over = p.add({ id: 'bottle', n }); return { x: at.x, y: at.y, z: at.z, id, n, secs: 0, used: over ? [{ id: 'bottle', n: over }] : [], ...(slot === undefined ? {} : { slot }) }; } // you pour them out, and have them back empty
+  return { x: at.x, y: at.y, z: at.z, id, n, secs: 0, used: use, ...(slot === undefined ? {} : { slot }) };
 }
 /** What comes off, and the empty bottles and cans of what went in. Null: it is not done yet, and has to stay on. */
 export function takeOff(d: Dish): Stack[] | null {
+  if (d.id === 'boiled') return [...d.used, ...ironOf(d)]; // what is still in it you pour out
   const stage = stageAt(d.id, d.secs), { early, secs } = RECIPES[d.id] as Recipe; if (stage === 'raw' || stage === 'nearly') return !early ? null : d.secs / secs < STILL_RAW ? [...d.used, ...ironOf(d)] : [{ id: early, n: d.n }, ...ironOf(d)];
   const empty = new Map<ItemId, number>(); for (const s of d.used) { const rest = s.id === 'river' ? 'bottle' : leaves(s.id); if (rest) empty.set(rest, (empty.get(rest) ?? 0) + s.n); }
   return [{ id: stage === 'done' ? RECIPES[d.id].makes : stage === 'charred' ? 'scorched' : 'burnt', n: d.n }, ...[...empty].map(([id, n]) => ({ id, n })), ...ironOf(d)];

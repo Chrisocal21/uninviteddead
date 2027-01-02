@@ -60,7 +60,7 @@
 ### 3. Rain barrel
 
 - [x] You need an empty barrel. They are at the swap meet, in the self storage and behind the gas station. Built: with a spare part for the tap and a cloth it becomes a rain barrel
-- [x] It only fills when it rains. **Changed:** rainwater is safe to drink right out of the barrel. River water still has to be boiled. Built: 20 bottles, full after 5 hours of hard rain at the edge of a roof, and a quarter as fast under the open sky. It already fills from the rain in the mod menu
+- [x] It only fills when it rains. **Changed:** rainwater is safe to drink right out of the barrel. River water still has to be boiled, in a pot over a grate, at a camp's fire or on a stove (built). Built: 20 bottles, full after 5 hours of hard rain at the edge of a roof, and a quarter as fast under the open sky. It already fills from the rain in the mod menu
 - [ ] It rains on and off, so the barrels fill. Chris said yes in the evening of Jan 1. How it looks: [WEATHER.md](WEATHER.md)
 
 ### 4. Drying rack
@@ -71,9 +71,9 @@
 
 ### 5. Building together
 
-- [ ] Pick it in the crafting menu, place the hologram, and that is the go. You and your companion both throw parts in until it stands. The same for a camp, a building or work on a house
+- [x] Pick it in the crafting menu, place the hologram, and that is the go. You and your companion both throw parts in until it stands. **Built Jan 1, 2027** for everything that stands at a camp, also with a friend. Walls and houses had it already
 - [ ] No foundations for now. A camp goes straight on the ground, wherever you want
-- [ ] Your companion puts in what they carry, then gets what is missing: cuts trees, brings logs, stocks up. But they never play the game for you. They start once you have shown what you are doing, for example by placing something
+- [x] **Built Jan 1, 2027.** Your companion puts in what they carry, then gets what is missing: cuts trees, brings logs, stocks up. But they never play the game for you. They start once you have shown what you are doing, for example by placing something
 
 ### 6. Playing Wes or Nora
 
@@ -132,7 +132,7 @@ What becomes of the meat, and the jars: [WILD_FOOD.md](WILD_FOOD.md).
 
 - [ ] **Yes:** what lives here: deer, rabbits, grouse, now and then an elk, and a black bear as the rare dangerous one. Today the game has deer, rabbit, boar and bear, so grouse and elk are new. The boar is not on the list. **Open:** does it go?
 - [ ] **Yes:** before you have a bow, you set snares, out of rope and sticks, on a rabbit trail, and look again later. The pistol gets you a deer too, but it is loud and brings the dead
-- [ ] **Yes:** you cut an animal up with the hunting knife from the first day. You walk up and hold a key. It gives meat, a hide and bones. A better blade is faster and gets you more. The hide is for the bellows of the forge. **Idea:** a short fade, no close look at it
+- [x] **Built Jan 1, 2027** (the bellows come with the forge; until then bones make bone meal for the garden, and a kitchen knife is the better blade). **Yes:** you cut an animal up with the hunting knife from the first day. You walk up and hold a key. It gives meat, a hide and bones. A better blade is faster and gets you more. The hide is for the bellows of the forge. **Idea:** a short fade, no close look at it
 - [ ] **Yes:** or you bring the whole animal to camp first and waste nothing. Three ways: you drag it, slowly and without running. You make a **travois,** two long poles with a net between them, and pull it behind you, faster. Later it goes in the bed of the pickup
 
 ### 13. Night, the phone, and what you may not break (Chris, evening of Jan 1, 2027)

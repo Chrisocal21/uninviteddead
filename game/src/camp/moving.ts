@@ -25,7 +25,7 @@ const nearest = <P extends Pt>(all: readonly P[], to: Pt): P => all.reduce((a, b
 /** How far off you still get hold of it (m). */
 const FAR = 2.6;
 export function createMoving(o: MovingTold) {
-  const view = createMovingView(o.model), object: Object3D = view.object; let held: { s: Stack; id: Whole; turn: number } | null = null, now: Spot | null = null;
+  const view = createMovingView(o.model), object: Object3D = view.object; let held: { s: Stack | null; id: Whole; turn: number; /** You only mark out where it will stand: this is what comes of it. */ then?(at: Spot): string } | null = null, now: Spot | null = null;
   const all = (): Mine[] => { const { x, y, z } = o.me(), near = (p: { x: number; y: number; z: number }) => Math.abs(p.x - x) < 4.5 && Math.abs(p.z - z) < 4.5 && Math.abs(p.y - y) < 3.5; return [...o.things.filter(near).map((p) => ({ is: 'thing' as const, p })), ...o.boxes.filter(near).map((p) => ({ is: 'box' as const, p })), ...o.fires.filter(near).map((p) => ({ is: 'fire' as const, p })), ...o.rolls.filter(near).map((p) => ({ is: 'roll' as const, p }))]; };
   const string = (): Mine | null => { const p = stringBy(o.rolls, o.me()); return p && { is: 'cans', p }; };
   const there = (m: Mine): boolean => (m.is === 'thing' ? o.things.includes(m.p) : m.is === 'box' ? o.boxes.includes(m.p) : m.is === 'fire' ? o.fires.includes(m.p) : o.rolls.includes(m.p) && (m.is === 'roll' || !!m.p.cans));
@@ -54,7 +54,7 @@ export function createMoving(o: MovingTold) {
   };
   const stop = () => { held = null; now = null; view.show(null, null); };
   /** Out of your pack. */
-  const spend = ({ s, id }: { s: Stack; id: Whole }): boolean => { const i = o.pack.stacks.indexOf(s); if (i < 0) return o.pack.take(id); if (--s.n <= 0) o.pack.stacks.splice(i, 1); return true; };
+  const spend = ({ s, id }: { s: Stack | null; id: Whole }): boolean => { if (!s) return false; const i = o.pack.stacks.indexOf(s); if (i < 0) return o.pack.take(id); if (--s.n <= 0) o.pack.stacks.splice(i, 1); return true; };
   /** Cans go round a bedroll and nowhere else, so there is nothing to look for. */
   const hang = (s: Stack): string => { const r = rollBy(o.rolls, o.me(), 3); if (!r) return 'Stand at a bedroll you have laid out'; const why = strung(r, o.ground()); if (why) return why; if (!spend({ s, id: 'whole_cans' })) return ''; r.cans = true; o.camped(); o.scuff(); return 'Cans hang all round your bedroll now'; };
   return {
@@ -65,18 +65,20 @@ export function createMoving(o: MovingTold) {
     movable: (m: Mine): boolean => !(m.is === 'thing' && o.old(m.p)),
     /** Out of your pack and into your hands. Why not, or ''. */
     begin(s: Stack): string { if (!canPutDown(s.id)) return ''; if (s.id === 'whole_cans') return hang(s); held = { s, id: s.id, turn: 0 }; return ''; },
+    /** Nothing out of your pack: you look for the spot where this is going to be built. */
+    mark(id: Whole, then: (at: Spot) => string) { held = { s: null, id, turn: 0, then }; },
     turn(way: number) { if (held) held.turn = (held.turn + way + 240) % 24; },
     /** Down it goes. What came of it, in words. */
     put(): string {
-      if (!held) return ''; const s = now, { id } = held, f = furnOf(id), { kept } = held.s; if (!s) return `Look at ${WHERE[f ? furn(f).fit : 'floor']}`; if (s.no) return s.no; if (!spend(held)) { stop(); return ''; }
+      if (!held) return ''; const s = now, { id, then } = held, f = furnOf(id), kept = held.s?.kept; if (!s) return `Look at ${WHERE[f ? furn(f).fit : 'floor']}`; if (s.no) return s.no; if (then) { stop(); o.scuff(); return then(s); } if (!spend(held)) { stop(); return ''; }
       if (f) o.stand(thingAt(f, s, kept)); else if (id === 'whole_box') { const b = boxAt(s, kept); o.boxes.push(b); o.boxed(b); } else if (id === 'bedroll' || id === 'sleepbag') { o.rolls.push({ x: s.x, y: s.y, z: s.z, yaw: s.yaw, ...(id === 'sleepbag' ? { bag: true as const } : {}) }); o.camped(); } else { const p: Fire = { x: s.x, y: s.y, z: s.z, until: 0 }; o.fires.push(p); o.camped(p); }
       stop(); o.scuff(); return id === 'bedroll' || id === 'sleepbag' ? `${o.key('search')} at it to save` : id === 'whole_fire' ? 'It needs a branch to burn' : '';
     },
     /** `free`: your hands are. */
-    update(free: boolean) { if (!held) return; if (!free || !o.pack.count(held.id)) return stop(); now = spot(held.id, held.turn); view.show(held.id, now); },
+    update(free: boolean) { if (!held) return; if (!free || (held.s && !o.pack.count(held.id))) return stop(); now = spot(held.id, held.turn); view.show(held.id, now); },
     hint(): string {
-      if (!held) return ''; const f = furnOf(held.id), keep = `${o.key('aim')} to keep it`, turns = f && furn(f).fit !== 'wall'; if (!now || now.no) return `${now?.no ?? `Look at ${WHERE[f ? furn(f).fit : 'floor']}`}. ${keep}`;
-      return `${o.key('search')} to put the ${(f ? furn(f).name : held.id === 'bedroll' ? 'Bedroll' : held.id === 'sleepbag' ? 'Sleeping bag' : held.id === 'whole_box' ? 'Storage box' : 'Campfire').toLowerCase()} down here. ${turns ? `${o.key('turn')} to turn it, ${keep}` : keep}`;
+      if (!held) return ''; const f = furnOf(held.id), keep = `${o.key('aim')} to ${held.then ? 'leave it' : 'keep it'}`, turns = f && furn(f).fit !== 'wall'; if (!now || now.no) return `${now?.no ?? `Look at ${WHERE[f ? furn(f).fit : 'floor']}`}. ${keep}`;
+      return `${o.key('search')} to ${held.then ? 'build' : 'put'} the ${(f ? furn(f).name : held.id === 'bedroll' ? 'Bedroll' : held.id === 'sleepbag' ? 'Sleeping bag' : held.id === 'whole_box' ? 'Storage box' : 'Campfire').toLowerCase()}${held.then ? '' : ' down'} here. ${turns ? `${o.key('turn')} to turn it, ${keep}` : keep}`;
     },
   };
 }

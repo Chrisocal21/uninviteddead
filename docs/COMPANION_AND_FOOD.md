@@ -18,8 +18,8 @@ Chris, Dec 28, 2026. **The companion's part is built** (Dec 30, 2026, H.27), the
 The same for Nora and Wes. **Chris:** they only start once you have shown what you are doing, for example by placing something.
 
 - [ ] **Yes:** they do small, obvious things by themselves: feed the fire, pick up what you walked past, watch your back while you search. Never the big ones: crafting, leaving camp. Those are your call
-- [ ] **Chris:** when you place something to build, they put in what they carry, then they get what is missing: sticks, fiber, logs
-- [ ] **Chris:** they cut up an animal you shot and bring the meat to the rack
+- [x] **Chris:** when you place something to build, they put in what they carry, then they get what is missing: sticks, fiber, logs. **Built Jan 1, 2027.** Rope and planks stay yours to make: they bring you the fiber and the logs. They don't go and gather while you told them to wait or to stay close
+- [x] **Chris:** they cut up an animal you shot and bring the meat to the rack. **Built Jan 1, 2027.** They start once you have a drying rack, and leave the animal to you for the first seconds, longer while you stand beside it
 
 ## What the companion can do today (built)
 

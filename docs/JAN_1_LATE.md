@@ -1,0 +1,76 @@
+# Late Evening of Jan 1, 2027
+
+*Part 4 of the plan. The map of all parts is in [MASTER.md](../MASTER.md). What Chris said on the phone between 9:15 and 9:30 PM. It comes after [JAN_1_EVENING.md](JAN_1_EVENING.md), and where the two disagree, this one counts.*
+
+**Chris** means he said it. **Idea** means Claude suggested it and he has not said yes.
+
+## 1. Go easy on usage
+
+- **Chris:** usage is at 82 percent, so dial it back. Nothing that strains it, no overdoing it, no pictures
+- Until he says otherwise: no new agents besides the farm, short tests only, the game stays closed. Commit after every step, so nothing is half done if it runs out
+- **The start corner below is not for tonight.** Chris: the next couple of days. It waits for his word
+
+## 2. The start corner
+
+**Chris** picked it on the town map: x -1376 to -1065, z 440 to 800. The grocery store (30), the dirt road, the strip mall, the self storage, the farmers market, all the houses around them, and the house at the end of the short dirt road.
+
+**The house:** Chris circled the end of that road on the map. It is number 296, at (-1307.5, 744.5). It is in the right place already and stays there.
+
+### Where it stands
+
+| Part | State |
+|---|---|
+| West half, x -1376 to -1215 | Rebuilt Jan 1 at 4:30 PM from the laser survey and the aerial photo. Built in code, not seen in the game. **Finish it, don't start over** |
+| The market in the field | Built at 4:39 PM as a swap meet. **It becomes a farmers market,** see 3 |
+| East half, 24 houses | Still the old copies. They get redone |
+| Insides | None near the start. The nearest rooms are 500 m away |
+
+### The job, in this order
+
+One side agent at most, in its own worktree on `wip/start-corner`, made from `wip/pack`. One step, short tests, commit, push, then the next. No pictures. The game stays closed until he writes GO, and nothing goes live without his yes.
+
+- [ ] **Step 1: the 24 houses.** East of the street at x -1226. Their numbers in `ring.json`: 11, 25, 48, 54, 60, 69, 78, 84, 110, 146, 147, 150, 166, 174, 188, 204, 220, 224, 242, 245, 251, 266, 279, 291
+  - The same way as the west half: `tools/map/homes.py`, laser survey and aerial photo for place, turn, size, roof and height, then the new kinds of houses. Only these 24, all the others still wait for his yes
+  - Two of the same kind never stand side by side, unless the real ones do. Nothing overlaps, no house is drawn twice
+  - Each yard differs: driveway, path to the door, fence, shed, junk
+  - Every house keeps its number and its front door, so old saves still load
+- [ ] **Step 2: down every street,** in the order a player walks it: store, dirt road, strip mall, self storage, the street south, the short dirt road, the house at its end
+  - The five passes from [THE_LIST.md](THE_LIST.md) for every building. The store and the house at the end get the most care
+  - No floating corner, no buried door, no wall you can see through from behind, no empty yard
+  - 18 years of wear that differs from house to house, more bushes, tall grass. A car can drive the dirt road from end to end
+  - Our own names and signs on the store and the three shops
+- [ ] **Step 3: the farmers market,** see 3
+- [ ] **Step 4, Idea: two doors that open.** The store: small, food picked bare, the shelves nobody needed still full and dusty, a back room. And the house at the end: its rooms, with the big workbench and a hammer in the garage. Plain furniture only
+- [ ] **After his GO:** walk every street from both ends, by day and at night, fix what looks copied, crooked or empty, and measure the speed. The whole corner may cost 3 frames a second at most
+
+Not part of it: the gas station, the trader, the other houses below the highway.
+
+## 3. It is a farmers market, not a swap meet
+
+- **Chris:** "Swap meet isn't a thing, actually. Farmers market is what we're talking about." It is on the green field below the dirt road, to the right of the store, where the swap meet was built. This replaces every older note about the swap meet in Concrete
+- [ ] Change the name everywhere a player can see it, letter T in "Go to" too
+- [ ] The stalls, torn roofs, tipped tables and parked cars stay. What lies on them changes. Today it is tools, dishes, clothes, records and food (`WARES` in `market.ts`)
+- [ ] **Idea, what lies there instead:** empty produce crates and baskets, a hanging scale, honey and jam jars, egg cartons, flower buckets, bread racks, price boards painted by hand. 18 years later the food itself is gone
+- [ ] **Idea, why you go there:** jars for putting food up, seed packets for the planter boxes, baskets, and the empty barrels that are there already
+- **Chris, maybe, for much later:** a swap meet somewhere outside Concrete
+
+## 4. Small jobs around hunting, cutting up, cooking and fishing
+
+**Chris** asked what is still missing between them. Already on the lists: snares, dragging an animal, the travois, meat with hide and bones, the drying rack, the prep table, broth, jars, the smoker, and old meat as bait.
+
+**All of these are Ideas. Nothing gets built before his yes.** Best first:
+
+| | Small job | What it does |
+|---|---|---|
+| 1 | **Clean the fish** | Knife and any flat surface, a few seconds. Two fillets, and the head and guts are bait or go in the broth. Today there is no step for it |
+| 2 | **Bait** | Dig worms in damp ground, or use scraps. With bait they bite sooner, without it fishing works as it does today |
+| 3 | **Fat** | Comes off deer and bear. Melt it in the pan: for frying, for a lamp, and to keep a blade from rusting |
+| 4 | **Sharpen the knife** | On a flat stone from the river. A dull knife takes longer and gets you less meat and a torn hide |
+| 5 | **Scrape the hide** | Before it goes on the drying rack. Not scraped, it gives less rawhide |
+| 6 | **Pluck the bird** | A grouse gives meat and feathers. Feathers are for arrows, once there is a bow |
+| 7 | **Follow a wounded animal** | Drops of blood and tracks, until you find it. A bad shot costs you a walk, not the deer |
+| 8 | **Something out of bones** | Fish hooks and a needle for mending clothes, so bones are good for more than broth |
+
+Each one is a few seconds with a key, like the prep table. Nobody has to act it out.
+
+**Suggested:** 1 and 2 first. They are small, they make fishing a loop of its own, and 1 gives you what you need for 2.
