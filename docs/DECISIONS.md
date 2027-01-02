@@ -8,7 +8,7 @@
 - They look for the open door, so you can build mazes and traps
 - They are after something in the base, not only you
 - First person, like Least Concern and the others
-- Hordes come every fifth night, and you can call one early
+- Hordes come every fifth night, and you can call one early **(changed on Jan 1, 2027, see the end of this list of his: no horde nights)**
 - Realistic, like all his other games
 - Built from his own repos and the free ones already found
 - Do not steal. Reinvent from what we have.
@@ -57,6 +57,8 @@
 - **A few places are ready-made, and a few people still live here (Dec 30, 2026).** Boarded up, sandbags, a chain fence with a gate: you can build your own, take over a house, or take over one of these. Not in every town, only where it fits, military zones and evacuation points among them. Traders here and there, and one or two people who just live there. Plan in [PEOPLE_AND_PLACES.md](PEOPLE_AND_PLACES.md).
 - **What the graphics are for (Dec 30, 2026).** Everything on the map has to look as if it was meant to be there, all of it from the same set. Once that is true, the time goes into the game itself: food that does something for you or against you, health, energy, the companion's little ways. Somebody who plays now and then picks it up at once. Somebody who loves details can go very deep.
 - **Cars (Dec 30, 2026).** Many different ones, all old and worn, never two of the same in the same color, and you can get into all of them. Besides your pickup, one or two others on the whole map will run one day, and the best one has to be earned. No car or truck sounds are added.
+- **No horde nights (Jan 1, 2027).** "I don't want to do horde nights. I want to do tower defense." In their place: the lure tower, a loud motor on a tripod that you defend until its tank is empty, and events that happen on the map by themselves. All of it: [JAN_1_EVENING.md](JAN_1_EVENING.md). The fifth night stays in the game until the tower works (Claude's suggestion, open).
+- **The pickup (Jan 1, 2027).** The El Cajon gets the body of our small pickup and is only called "pickup". The one with the camper on it is the EC pickup. Both run on corn fuel you make, and on nothing else.
 - **The repo is public, the surprises are not (Dec 30, 2026).** Code and plans may be read by anybody. Story, and what would spoil a find, is kept in private notes and only pointed at from here.
 - **The truck you drive is an old square pickup (Dec 30, 2026).** A mix of the plain two-seaters from the late seventies and eighties, no maker. It takes the place of the long low one. A camper for its bed can be found later.
 - **The first truck is a find (Dec 30, 2026).** It stands on the lift in Concrete's auto shop. Without the generator it does not come down. You walk until then.

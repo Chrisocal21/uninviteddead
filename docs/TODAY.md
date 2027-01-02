@@ -30,6 +30,7 @@ Where the laptop stopped at 3:22 PM. Everything is on GitHub, nothing on `main`:
 
 **Chris only ever pastes one sentence: "Fetch notes and read the top of docs/TODAY.md."** Everything new stands here, newest first. Read it, take what is not ticked yet, write in your day log which lines you have. Reading it twice does no harm.
 
+- [ ] **Jan 1, 2027, 7:45 PM. Chris's evening on the phone: [JAN_1_EVENING.md](JAN_1_EVENING.md).** No horde nights any more, the truck gets a new body, corn fuel, the lure tower, events. Read it, finish what you are doing, and start nothing out of it until Chris says so
 - [ ] **3:15 PM. First of all: Chris wants to hear the new sound now.** Start it for him: [LISTEN.md](LISTEN.md) *(started at 3:20 PM on port 5190 from `wip/sound`, comes up without errors, waits for his ears)*
 - [x] **After every building: fetch `notes` again by yourself and look here.** Then Chris does not have to paste anything *(the laptop now looks every 20 seconds by itself while it runs, since 3:10 PM)*
 - [ ] **3:07 PM. Ducts, vents and the boxes on the roof,** part of pass 4 in every bigger building: "Five passes" in [THE_LIST.md](THE_LIST.md)
