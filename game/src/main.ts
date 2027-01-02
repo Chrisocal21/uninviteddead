@@ -58,6 +58,8 @@ import { createDust } from './car/dust';
 import { createFitView } from './car/fitView';
 import { Outside, wideAt } from './car/outside';
 import { createCarSounds } from './car/sounds';
+import { createMovingCar } from './world/cars/carsView';
+import { LEAVES as LEAVES_, Leaving, STORE as STORE_AT, heard, wayOut, wayOutOf } from './world/cars/leaving';
 import { LOUD, Wiring } from './car/wires';
 import { createWiresModel } from './car/wiresModel';
 import { createWiresView } from './car/wiresView';
@@ -384,6 +386,7 @@ async function main() {
   bar.at('streets'); const scrawls = createMarks([...marksOf({ plots: PLOTS, roads: LAND.roads ?? [], first: BEFORE, bridges: BRIDGES, years: YEARS, canvases, trades: TRADED, taken: [...CLUTTER.items.filter((i) => i.kind !== 'paper'), ...pieces, ...closed, ...grounds.solids].map((i) => i.points), groundAt: valley.heightAt, field: HERE === 'concrete' }), ...GROUNDS.marks(valley.heightAt)], valley.heightAt, await marksPicture(tier), await weather); scene.add(scrawls.object); canvases.walls.clear(); town.settled(); // what is bare where is a lot of numbers, and nobody asks again
   const [camps, shapes_] = await Promise.all([createCamps(valley.heightAt, await worn), loadShapes()]), roomsDrawn = createRooms([...insides.map((s, i) => ({ s, seed: PLOTS[OPEN[i].plot].seed })), ...kitHomes.flatMap((h) => h.rooms.map((s, i) => ({ s, seed: h.seed + i * 77 })))], await worn, shapes_), furniture = await createFurniture(rooms), garden = await createGarden(yards, valley.heightAt, land.plantLight);
   const store = STORE, saved = SAVED;
+  /** You began, or begin now, at the grocery store. Whoever began at the old bridge stays there. */ const atStore = HERE === 'concrete' && (saved ? saved.store === true : !CAME);
   if (saved) { land.clock.hours = saved.hours; land.setHour(land.clock.hour); } else land.setHour(Number(ask.get('hour') ?? 8));
   bar.at('doors'); const doors = doorsOf(insides, saved?.doors), doorsDrawn = createDoors(doors, await worn);
   /** Whether somebody lives in the building on a plot, going by the save: then no window there breaks that the save says nothing about (`broken.ts`). */
@@ -1189,6 +1192,14 @@ async function main() {
   /** One that is not driven here. */
   const follower = (t: Truck) => new Followed(t.car, sits(t.car, floorAt), floorAt, underWheel);
   const theirSounds = together ? createCarSounds() : null;
+  /** Only in a new game (`world/cars/leaving.ts`). */
+  let gone_ = atStore && !saved ? { car: new Leaving(wayOut(...wayOutOf(LAND.roads ?? []))), view: createMovingCar(LEAVES_, await weather), sounds: createCarSounds(), goes: false, from: land.clock.hours, t: 0 } : null; if (gone_) { scene.add(gone_.view.object); gone_.view.place(gone_.car.pose, 0, valley.heightAt, 0); }
+  const driveOff = (dt: number) => {
+    const g = gone_!, { car } = g, runs = g.goes && (playing() || live.on); if (runs) { g.t += dt; const late = (land.clock.hours - g.from) / land.clock.speed - g.t; if (late > 3) { g.t += late; car.skip(late); } car.update(dt, [player, ...(friend.object.visible ? [friend.walker] : [])]); }
+    if (car.over) { scene.remove(g.view.object); g.sounds.run(null); gone_ = null; return; }
+    const p = car.pose, far = Math.hypot(p.x - camera.position.x, p.z - camera.position.z), loud = heard(far); g.view.place(p, car.rolled, valley.heightAt, far); g.sounds.run(runs && car.speed > 0.1 && loud > 0 ? { speed: car.speed, slip: 0, loose: car.loose ? 1 : 0, wade: 0 } : null, loud);
+    if (runs && !ride && !fly && Math.abs(player.y - valley.heightAt(p.x, p.z)) < 1.6) { const q = car.push(player, BODY); if (q) { player.x = q.x; player.z = q.z; } }
+  };
   /** The truck you are in, as the other one is told. */
   const aboard = (): Aboard | null => {
     if (!ride) return null; const car = trucks.indexOf(ride.t), { own: d } = ride, goes = playing() || live.on; if (!d) return { car, seat: 'beside' };
@@ -1777,13 +1788,13 @@ async function main() {
   /** Everything as it is now. */
   const all_ = (home: Stood): Save => {
     for (const [k, until] of picked) if (until <= land.clock.hours) picked.delete(k);
-    return { v: 1, saw: true, place: HERE, away: saved?.away ?? {}, hours: land.clock.hours, home, health, ...(wound.open ? { wound: true as const } : {}), food: needs.food, water: needs.water, energy: needs.energy, ...(needs.tired ? { tired: Math.round(needs.tired * 10) / 10 } : {}), rested: needs.rested, fit: Math.round(needs.fit * 10) / 10, ...(baits.length ? { baits: baits.map(({ x, y, z, left }) => ({ x, y, z, left })) } : {}), goods: { full: needs.full, warm: needs.warm, strong: needs.strong, awake: needs.awake }, recipes: [...recipes_], pack: pack.stacks, worn: pack.worn, held: arms.id, ammo: arms.ammo, pump: true, rifle: true, ...(rack.kept ? { fitted: rack.kept } : {}), phone: charge, sick: needs.sick, found: [...found_], ...(Object.keys(seen_).length ? { seen: Object.fromEntries(Object.entries(seen_).map(([k, v]) => [k, packSeen(v)])) } : {}), done: [...done_], hordes, beds: beds.map(({ wet, crop, grown, fed }) => ({ wet, crop, grown, ...(crop && fed ? { fed: true as const } : {}) })), rolls, fires, ...(dishes.length ? { dishes } : {}), ...(downed_.length ? { trunks: downed_.map((d) => ({ x: d.x, z: d.z, way: Math.atan2(d.dir.x, d.dir.z), logs: d.logs, branches: d.branches, ...(d.size < 1 ? { size: d.size } : {}) })) } : {}), looked: Object.fromEntries(looked), picked: Object.fromEntries(picked), cars: trucks.map((t) => t.car), laid, who, friend: friend.keep(), tier: raid.tier, stocked, doors: Object.fromEntries(doors.map((o) => [o.key, o.open])), ways: keepWays(ways), stood: raid.stood, level, bags, homes: keepHomes(homes), ...(power.g ? { power: { ...power.g, place: HERE } } : saved?.power ? { power: saved.power } : {}), built: packPieces(built!.all), plans: packPieces(built!.plans), houses: { ...built!.town(), [SINCE]: KNOWS }, boxes: keepBoxes(boxes), things: keepThings(placed_) };
+    return { v: 1, saw: true, place: HERE, away: saved?.away ?? {}, hours: land.clock.hours, home, ...(atStore || saved?.store ? { store: true as const } : {}), health, ...(wound.open ? { wound: true as const } : {}), food: needs.food, water: needs.water, energy: needs.energy, ...(needs.tired ? { tired: Math.round(needs.tired * 10) / 10 } : {}), rested: needs.rested, fit: Math.round(needs.fit * 10) / 10, ...(baits.length ? { baits: baits.map(({ x, y, z, left }) => ({ x, y, z, left })) } : {}), goods: { full: needs.full, warm: needs.warm, strong: needs.strong, awake: needs.awake }, recipes: [...recipes_], pack: pack.stacks, worn: pack.worn, held: arms.id, ammo: arms.ammo, pump: true, rifle: true, ...(rack.kept ? { fitted: rack.kept } : {}), phone: charge, sick: needs.sick, found: [...found_], ...(Object.keys(seen_).length ? { seen: Object.fromEntries(Object.entries(seen_).map(([k, v]) => [k, packSeen(v)])) } : {}), done: [...done_], hordes, beds: beds.map(({ wet, crop, grown, fed }) => ({ wet, crop, grown, ...(crop && fed ? { fed: true as const } : {}) })), rolls, fires, ...(dishes.length ? { dishes } : {}), ...(downed_.length ? { trunks: downed_.map((d) => ({ x: d.x, z: d.z, way: Math.atan2(d.dir.x, d.dir.z), logs: d.logs, branches: d.branches, ...(d.size < 1 ? { size: d.size } : {}) })) } : {}), looked: Object.fromEntries(looked), picked: Object.fromEntries(picked), cars: trucks.map((t) => t.car), laid, who, friend: friend.keep(), tier: raid.tier, stocked, doors: Object.fromEntries(doors.map((o) => [o.key, o.open])), ways: keepWays(ways), stood: raid.stood, level, bags, homes: keepHomes(homes), ...(power.g ? { power: { ...power.g, place: HERE } } : saved?.power ? { power: saved.power } : {}), built: packPieces(built!.all), plans: packPieces(built!.plans), houses: { ...built!.town(), [SINCE]: KNOWS }, boxes: keepBoxes(boxes), things: keepThings(placed_) };
   };
   /** The game keeps itself at sunset before a horde, and once it is over, so closing the page in between takes you back to sunset and never to half a horde. You go on from where you stand; where you wake up stays the same. */
   let owed = false;
   const checkpoint = (now = false) => {
     if (!now && saved && Math.abs(land.clock.hours - saved.hours) < 0.1) return; // it has only just been loaded
-    const s = all_(home ?? { x: start_.x, z: start_.z, yaw: 0 }), { x, y, z, yaw } = player;
+    const s = all_(home ?? (atStore ? { ...STORE_AT } : { x: start_.x, z: start_.z, yaw: 0 })), { x, y, z, yaw } = player;
     if (carry) s.laid = [...s.laid, { ...carry, x, y, z, yaw }];
     if (!home) s.unslept = true;
     s.at = { x, z, yaw, y, car: ride ? trucks.indexOf(ride.t) : null, mate: friend.aboard, stay: ride?.engine ? 'running' : 'still' };
@@ -2290,7 +2301,7 @@ async function main() {
   };
   const beside = (s: PlayerState) => { const x = s.x + Math.cos(s.yaw) * 1.7, z = s.z - Math.sin(s.yaw) * 1.7, at = push(x, z, BODY) ?? { x, z }; player.place(at.x, at.z, s.yaw, 0); look(); meet(); };
   joinIn = () => { // beside whoever is here already
-    raid.big = hard().horde; pockets.plenty = hard().finds; stockUp(); const p = together!.theirs(), k = together!.truck(); if (p) beside(p.s); else horde.begin(you); enter(); if (k && k.seat !== 'beside' && trucks[k.car]) getBeside(trucks[k.car]); // whoever was here first has the dead already
+    raid.big = hard().horde; pockets.plenty = hard().finds; stockUp(); const p = together!.theirs(), k = together!.truck(); if (p) beside(p.s); else horde.begin(you); if (gone_) gone_.goes = true; enter(); if (k && k.seat !== 'beside' && trucks[k.car]) getBeside(trucks[k.car]); // whoever was here first has the dead already
   };
   /** You picked who to be, and the game begins. */
   const playAs = (w: Who, how: LevelId) => {
@@ -2302,7 +2313,7 @@ async function main() {
     // the two of you start out together, side by side
     const { x, z } = { x: player.x + Math.cos(player.yaw) * 1.7, z: player.z - Math.sin(player.yaw) * 1.7 }, at = push(x, z, 0.35) ?? { x, z };
     friend.mind.met = true; friend.mind.order = 'follow'; friend.walker.place(at.x, at.z, player.yaw);
-    enter();
+    if (gone_) gone_.goes = true; enter();
   };
   createWhoPage($('who'), (w, how) => {
     if (SAVED && DISK) return reopen({ slot: spot_ ?? 1, fresh: { who: w, level: how }, go: true }, 'Starting your new game'); // somebody else's world stands here
@@ -2361,7 +2372,7 @@ async function main() {
       if (!on('search')) freed = true; gives = freed && on('search') ? gives + dt : 0; if (t && gives > GIVES_UP) down = 0;
       if (t && down > 0) say2(held ? `${NAME} is helping you up` : `${NAME} can help you up. ${Math.ceil(down)}. Hold ${keyFor('search')} to give up`);
       if (down <= 0) { down = 0; const { drops, health: wakes, fed } = hard(), had = pack.stacks.length > 0; if (drops) { dropBag(bags, pack.stacks, { x: player.x, y: Math.max(floorAt(player.x, player.z, player.y + 0.5), tops.topAt(player.x, player.z, player.y + 0.1)), z: player.z }); bagsDrawn.show(bags); arms.keep(); }
-      health = wakes; wound.shut(); needs.slept(); stance.mode = 'stand'; pack.add({ id: 'rounds', n: Math.max(0, 12 - arms.ammo.pistol - pack.count('rounds')) }); needs.food = Math.max(fed, needs.food); needs.water = Math.max(fed, needs.water); goTo(START); if (home) { putBack(home); meet(); horde.begin(you); sign('You wake up'); }
+      health = wakes; wound.shut(); needs.slept(); stance.mode = 'stand'; pack.add({ id: 'rounds', n: Math.max(0, 12 - arms.ammo.pistol - pack.count('rounds')) }); needs.food = Math.max(fed, needs.food); needs.water = Math.max(fed, needs.water); toStart(); if (home) { putBack(home); meet(); horde.begin(you); sign('You wake up'); }
       if (!raid.on && !together) checkpoint(true); const why = wakeLine(ended, drops && had); if (why) { say2(why); told_ = Math.max(told_, 6); } } } // kept, so loading again does not undo it. In a horde it is kept when that is over
     // you wake up where you last slept, or where you began
     else { calm += dt; if (calm > needs.waits) health = Math.min(100, health + dt * wound.mends(needs.mends)); if (health <= 0 && !down) fell(needs.water <= 0 ? 'You died of thirst' : 'You starved'); }
@@ -2508,6 +2519,8 @@ async function main() {
     look(); camera.getWorldDirection(ahead); meet(); horde.begin(you);
     sign(v.name);
   };
+  /** Where you began. */
+  const toStart = () => { goTo(START); if (!atStore) return; putBack(STORE_AT); look(); camera.getWorldDirection(ahead); meet(); horde.begin(you); place.textContent = ''; place.classList.remove('show'); };
   /** From the mod menu. Why not, or nothing. */
   const takeOff = () => {
     if (fly) return ''; if (ride || fitting || down || asleep) return ride ? 'Get out of the truck first' : 'Not now';
@@ -2730,7 +2743,7 @@ async function main() {
   const regain = () => { const now = performance.now(); if (now - asked < 250) return; asked = now; void canvas.requestPointerLock()?.catch?.(() => {}); };
   const loosely = () => { if (!entering) return; entering = false; if (locked()) return; padIn = true; shift(); if (!hands.pad) say2(REGAIN); };
   document.addEventListener('pointerlockerror', loosely);
-  const wake = () => { void ambience.resume(); sounds.wake(); carSounds.wake(); };
+  const wake = () => { void ambience.resume(); sounds.wake(); carSounds.wake(); gone_?.sounds.wake(); };
   const byHand = (pad: boolean, sony = hands.sony) => { if (pad === hands.pad && sony === hands.sony) return; Object.assign(hands, { pad, sony }); settings.maker(sony); menu.hands(pad ? (b) => padName(b, sony) : null); };
   /** Browsers keep the sound off until the page has been clicked or a key pressed, and a controller does not count everywhere. */
   window.addEventListener('keydown', () => { if (padIn) wake(); });
@@ -2967,7 +2980,7 @@ async function main() {
     round = above(player, valley.heightAt, PLOTS.map((p) => p.p[0]), LAND.size * 0.4);
   };
   $('hud').querySelector('.town')?.replaceChildren(`${TOWNS[HERE].name}, ${STATE}`);
-  goTo(START);
+  toStart();
   if (saved) { putBack(saved.home); look(); meet(); horde.begin(you); sign(`Day ${day()}`); lastSave(saved.hours); }
   if (CAME) {
     putBack(CAME); if (CAME.car !== null) getIn(trucks[CAME.car]); if (!CAME.stay) { sign(TOWNS[HERE].name); if (!KNOWN.has(HERE) && !saved?.seen?.[HERE]) setTimeout(() => say2('You do not know this place. Your map fills in as you go'), 7000); }
@@ -3050,7 +3063,7 @@ async function main() {
     if (playing() || live.on) roadOut();
     if (leaving) return;
     if (playing() || live.on) toppling(dt); fishing(dt); berries.update(player); wild.update(player); grillsDrawn.update(player); if (playing() || live.on) { baiting(dt); ailing(dt); } looting(dt); campingOut(dt); shine(dt); if (playing() || live.on) dust.update(dt);
-    town.update(camera); doorsDrawn.update(dt); waysDrawn.update(camera, playing() || live.on ? dt : 0); scrawls.keep((k) => { const w = wayAt.get(k); return !w || (w.glass && !w.boards); });
+    if (gone_) driveOff(dt); town.update(camera); doorsDrawn.update(dt); waysDrawn.update(camera, playing() || live.on ? dt : 0); scrawls.keep((k) => { const w = wayAt.get(k); return !w || (w.glass && !w.boards); });
     boxesDrawn.update(dt); camps.update(camera, playing() || live.on ? dt : 0); bagsDrawn.near(camera.position); if ((rest_ += dt) > 1) { rest_ = 0; if (downTo(15)) bagsDrawn.show(bags); } roomsDrawn.update(camera.position); furniture.update(camera, playing() || live.on ? dt : 0); larder.update(camera.position, dt);
     truckViews.forEach((v, i) => v.view.update(playing() || live.on ? dt : 0, trucks[i].opened, camera));
     land.clock.paused = tools.still || (!playing() && !live.on); // the menu is up: the day waits too

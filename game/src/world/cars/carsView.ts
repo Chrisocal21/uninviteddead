@@ -16,8 +16,8 @@ const eye = uniform(new Vector2(1e6, 1e6));
 /** Every car is there twice: whole and plain. Which of the two you see is up to how far off it stands (`_at`: its middle); the other one is folded up into nothing. */
 const shownWhere = (lo: boolean) => { const d = (attribute('_at', 'vec2') as Node<'vec2'>).sub(eye).length(); return select(lo ? d.lessThan(NEAR) : d.greaterThanEqual(NEAR), vec3(0, -900, 0), positionLocal); };
 /** The body's material. `color`: paint, and how rough. `_car`: how metal, how likely it rusts, whether it is car paint (1), something outside (0) or something in the cabin (a half), how high over the road (2.55 m is 1). `uv`: metres along the car and round it, moved by its luck. */
-export function paintMaterial(weather: Texture, lo = false): MeshStandardNodeMaterial {
-  const m = new MeshStandardNodeMaterial(); m.name = lo ? 'parked cars afar' : 'parked cars'; m.positionNode = shownWhere(lo);
+export function paintMaterial(weather: Texture, lo = false, moves = false): MeshStandardNodeMaterial {
+  const m = new MeshStandardNodeMaterial(); m.name = lo ? 'parked cars afar' : 'parked cars'; if (!moves) m.positionNode = shownWhere(lo);
   const base = attribute('color', 'vec4') as Node<'vec4'>, car = attribute('_car', 'vec4') as Node<'vec4'>, at = varying(attribute('uv', 'vec2') as Node<'vec2'>), metal = car.x, prone = car.y, painted = smoothstep(0.7, 0.8, car.z) as unknown as F, outside = float(1).sub(smoothstep(0.3, 0.4, car.z).mul(float(1).sub(painted))) as unknown as F, high = car.w.mul(2.55), up = smoothstep(0.35, 0.85, normalWorldGeometry.y) as unknown as F;
   const wide = texture(weather, at.div(2.9)) as unknown as Node<'vec4'>, close = texture(weather, at.yx.div(0.83)) as unknown as Node<'vec4'>, tiny = texture(weather, at.div(0.31)) as unknown as Node<'vec4'>;
   // the sun takes the gloss, then the color: worst on what faces up
@@ -38,8 +38,8 @@ const SMASHED = 4;
 /** Which of its side windows is gone: 0 for none. Always the same one, for everybody. */
 export const smashed = (it: Pick<Item, 'seed' | 'level'>, sides: number): number => { const n = Math.imul(it.seed ^ 0x5bd1e995, 2654435761) >>> 8; return !sides || it.level !== undefined || n % SMASHED ? 0 : 1 + (Math.floor(n / SMASHED) % sides); };
 /** Its windows, after eighteen years of rain and pollen: you can tell that there are seats in there, not see the street through it. Thickest at the foot and in the corners. A smashed one (its `uv` moved by 4) only has teeth left in the rubber. */
-export function windowMaterial(weather: Texture): MeshStandardNodeMaterial {
-  const m = new MeshStandardNodeMaterial({ metalness: 0, transparent: true, depthWrite: false, side: DoubleSide }); m.name = 'car glass'; m.positionNode = shownWhere(false);
+export function windowMaterial(weather: Texture, moves = false): MeshStandardNodeMaterial {
+  const m = new MeshStandardNodeMaterial({ metalness: 0, transparent: true, depthWrite: false, side: DoubleSide }); m.name = 'car glass'; if (!moves) m.positionNode = shownWhere(false);
   const raw = varying(attribute('uv', 'vec2') as Node<'vec2'>), gone = raw.x.greaterThan(2.5), at = vec2(select(gone, raw.x.sub(4), raw.x), raw.y), p = positionWorld, cloud = texture(weather, vec2(p.x.add(p.z), p.y.mul(0.7)).div(2.1)) as unknown as Node<'vec4'>, edge = min(min(at.x, float(1).sub(at.x)), min(at.y, float(1).sub(at.y))), see = normalize(p.sub(cameraPosition)), slant = abs(see.dot(normalWorldGeometry)), inside = normalWorldGeometry.dot(see).greaterThan(0);
   const film = clamp(smoothstep(0.5, 0.95, cloud.r).mul(0.2).add(smoothstep(0.11, 0, edge).mul(0.3)).add(smoothstep(0.3, 0, at.y).mul(0.14)).add(cloud.g.mul(0.05)).add(0.03), 0, 0.7), sheen = float(0.05).add(float(0.95).mul(float(1).sub(slant).pow(5))).mul(select(inside, 0.15, 1));
   const fine = texture(weather, vec2(p.x.add(p.z), p.y).div(0.45)) as unknown as Node<'vec4'>, runs = texture(weather, vec2(p.x.add(p.z).div(0.3), p.y.div(2.6))) as unknown as Node<'vec4'>, dirt = clamp(film.mul(1.1).add(fine.r.mul(0.22)).add(smoothstep(0.45, 0.85, runs.g).mul(0.2)), 0, 1);
@@ -66,8 +66,8 @@ const byte = (v: number) => Math.round(Math.min(1, Math.max(0, v)) * 255);
 
 export type CarsView = { object: Group; update(at: { position: { x: number; y: number; z: number } }): void; /** Takes a part of one away, or all of it. */ gone(it: Item, part?: CarPart): void };
 type Lies = { mesh: Mesh; runs: Record<Piece, [number, number][]>; corners: [number, number] };
-export function createCars(looks: ReadonlyMap<Item, Look>, groundAt: (x: number, z: number) => number, weather: Texture): CarsView {
-  const object = new Group(), whole = paintMaterial(weather), plain = paintMaterial(weather, true), window = windowMaterial(weather), hulls = { pos: [] as number[], idx: [] as number[] }, shadow = new Map<Item, { corners: [number, number]; thirds: [number, number] }>(), parts = new Map<Item, Lies[]>(), ups = new Map<Item, [number, number, number]>(), down = new Set<Item>(), near: { meshes: Mesh[]; items: Item[] }[] = []; object.name = 'parked cars';
+export function createCars(looks: ReadonlyMap<Item, Look>, groundAt: (x: number, z: number) => number, weather: Texture, moves = false): CarsView & { lies: ReadonlyMap<Item, Lies[]> } {
+  const object = new Group(), whole = paintMaterial(weather, false, moves), plain = paintMaterial(weather, true, moves), window = windowMaterial(weather, moves), hulls = { pos: [] as number[], idx: [] as number[] }, shadow = new Map<Item, { corners: [number, number]; thirds: [number, number] }>(), parts = new Map<Item, Lies[]>(), ups = new Map<Item, [number, number, number]>(), down = new Set<Item>(), near: { meshes: Mesh[]; items: Item[] }[] = []; object.name = 'parked cars';
   const by = (size: number) => { const m = new Map<string, Item[]>(); for (const it of looks.keys()) { const k = `${Math.floor(it.x / size)},${Math.floor(it.z / size)}`; (m.get(k) ?? m.set(k, []).get(k)!).push(it); } return [...m.values()]; };
   /** One mesh with these cars in it. */
   const heap = (items: Item[], what: Mesh_): Mesh => {
@@ -101,7 +101,7 @@ export function createCars(looks: ReadonlyMap<Item, Look>, groundAt: (x: number,
   // all of them throw one shadow together
   const dark = new BufferGeometry(); dark.setAttribute('position', new BufferAttribute(new Float32Array(hulls.pos), 3)); dark.setIndex(hulls.idx); dark.computeBoundingSphere(); if (hulls.idx.length) object.add(shade(dark, 'cars shade'));
   return {
-    object,
+    object, lies: parts,
     update({ position: p }) { eye.value.set(p.x, p.z); for (const { meshes, items } of near) { const on = items.some((it) => Math.hypot(it.x - p.x, it.z - p.z) < NEAR); for (const m of meshes) m.visible = on; } },
     gone(it, part) {
       const l = parts.get(it), own = shadow.get(it); if (!l || !own) return;
@@ -110,4 +110,19 @@ export function createCars(looks: ReadonlyMap<Item, Look>, groundAt: (x: number,
       if (part === 'wheels' && !down.has(it)) { down.add(it); for (const { mesh, corners } of l) sink(mesh.geometry, ...corners); sink(dark, ...own.corners); }
     },
   };
+}
+
+/** One that drives: its wheels turn. Put it where it is with `place`: its middle between the wheels, `rolled` how far they have turned (radians). */
+export function createMovingCar(look: Look, weather: Texture): { object: Group; place(p: { x: number; z: number; yaw: number }, rolled: number, groundAt: (x: number, z: number) => number, far: number): void } {
+  const { long, wide, high, axles } = MODELS[look.model as keyof typeof MODELS], it: Item = { kind: 'wagon', x: 0, z: 0, yaw: 0, long, wide, high, seed: 4, points: [], look }, all = createCars(new Map([[it, look]]), () => 0, weather, true), object = new Group(), wheels: Group[] = [], fine: Mesh[] = [], rough: Mesh[] = []; object.name = 'moving car'; object.rotation.order = 'YZX'; object.add(all.object);
+  for (const { mesh, runs } of all.lies.get(it)!) {
+    const g = mesh.geometry, p = g.getAttribute('position'), idx = g.index!, four: number[][] = [[], [], [], []]; (mesh.name === 'cars low' ? rough : fine).push(mesh); if (mesh.name === 'cars low') continue;
+    for (const [from, to] of runs.wheels) for (let i = from; i < to; i += 3) { const a = idx.getX(i); four[(p.getX(a) > (axles[0] + axles[1]) / 2 ? 1 : 0) + (p.getZ(a) > 0 ? 2 : 0)].push(a, idx.getX(i + 1), idx.getX(i + 2)); }
+    for (const [from, to] of runs.wheels) (idx.array as Uint16Array).fill(0, from, to);
+    for (const [k, tris] of four.entries()) { if (!tris.length) continue; const own = new BufferGeometry(), hub = new Group(), y = MODELS[look.model as keyof typeof MODELS].wheel, x = axles[k & 1]; for (const n of Object.keys(g.attributes)) own.setAttribute(n, g.getAttribute(n)); own.setIndex(tris); own.boundingSphere = g.boundingSphere!.clone(); const m = new Mesh(own, mesh.material); m.receiveShadow = mesh.receiveShadow; m.position.set(-x, -y, 0); hub.position.set(x, y, 0); hub.add(m); object.add(hub); wheels.push(hub); fine.push(m); }
+  }
+  const a = (axles[1] - axles[0]) / 2, mid = (axles[0] + axles[1]) / 2; return { object, place(p, rolled, groundAt, far) {
+    const c = Math.cos(p.yaw), s = Math.sin(p.yaw), at = (u: number, v: number) => groundAt(p.x + u * c + v * s, p.z - u * s + v * c), f = (at(a, -0.75) + at(a, 0.75)) / 2, b = (at(-a, -0.75) + at(-a, 0.75)) / 2, side = (at(a, 0.75) + at(-a, 0.75) - at(a, -0.75) - at(-a, -0.75)) / 2;
+    object.position.set(p.x - mid * c, (f + b) / 2, p.z + mid * s); object.rotation.set(-Math.atan2(side, 1.5), p.yaw, Math.atan2(f - b, 2 * a)); for (const w of wheels) w.rotation.z = -rolled; for (const m of fine) m.visible = far < 90; for (const m of rough) m.visible = far >= 90;
+  } };
 }
