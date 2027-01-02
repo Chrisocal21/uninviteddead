@@ -6,6 +6,7 @@ import { toSegment } from '../src/land/valley/generate/places';
 import { sdPolygon } from '../src/land/valley/geom';
 import { loadReal, unpack } from '../src/land/valley/real';
 import { Walker, type Ground } from '../src/player/walker';
+import { WEST_LAYS } from '../src/world/west';
 import { parkedPose } from '../src/world/clutter';
 import { CLUTTER, CONCRETE, OPEN, PLOTS } from '../src/world/concrete';
 import { AREA as ROCKPORT } from '../src/world/rockport';
@@ -42,7 +43,7 @@ describe('the town', () => {
     let near = 0, paved = 0;
     for (const q of PLOTS) if (q.kind === 'shop' || q.kind === 'public') {
       const p = along(q.sides[q.front], q.door, 1); near++;
-      if (CONCRETE.walks!.some((w) => (w.solid ? sdPolygon(p, w.points) : Math.min(...w.points.slice(1).map((c, i) => toSegment(p.x, p.z, w.points[i], c).d))) < w.half)) paved++;
+      if (CONCRETE.walks!.some((w) => (w.solid ? sdPolygon(p, w.points) : Math.min(...w.points.slice(1).map((c, i) => toSegment(p.x, p.z, w.points[i], c).d))) < w.half) || (q.home && WEST_LAYS.some((l) => l.as === 'tar' && sdPolygon(p, l.p.map(([x, z]) => ({ x, z }))) < 2))) paved++; // the strip mall and the storage stand on tar of their own
     }
     expect(near).toBeGreaterThan(50); expect(paved).toBe(near);
   });

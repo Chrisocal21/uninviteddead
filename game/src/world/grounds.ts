@@ -12,6 +12,8 @@ import { raiseGroundwork } from './groundworkView';
 import { OFF, PAINTS, shapeOf, type Mark } from './marks';
 import { PAINT_, SCHOOL, SCHOOL_ROUND, roadMiddle, fieldFits, fieldGround, fieldSolids, schoolFits, schoolFloor, schoolGround, schoolSolids } from './school';
 import { raiseField, raiseSchool } from './schoolView';
+import { westBare, westOf, westSolids } from './west';
+import { raiseWest } from './westView';
 import { WAY_IN, busFloor, spotOf, zoneGround, zoneOf, zoneSolids, type Part } from './zone';
 import { raiseZone } from './zoneView';
 
@@ -72,10 +74,12 @@ function groundwork(stood: readonly Pt[]): Placed {
   };
 }
 /** A big piece of its own, and where it stands. */
-export type Site = (Place & { piece: 'school' | 'field' }) | { piece: 'groundwork' };
+export type Site = (Place & { piece: 'school' | 'field' }) | { piece: 'groundwork' } | { piece: 'west'; /** The outlines of the houses that stand where they really are. */ houses: readonly Pt[][] };
+/** What belongs to the houses at the western edge (`west.ts`). It stands where it says, so it is not turned. */
+function west(houses: readonly Pt[][], stood: readonly Pt[]): Placed { const w = westOf(stood); return { ...NONE, draw: (pairAt, at) => raiseWest(w, pairAt, at), bare: westBare(w, houses), solids: (at) => westSolids(w, at) }; }
 /** All of them together, for the game. `stood`: what somebody built or left in an old save. */
 export function groundsOf(sites: readonly Site[], busy: readonly Pt[][], stood: readonly Pt[]): Placed {
-  const all = sites.map((s) => (s.piece === 'groundwork' ? groundwork(stood) : placed(s.piece, s, busy, stood))); return {
+  const all = sites.map((s) => (s.piece === 'groundwork' ? groundwork(stood) : s.piece === 'west' ? west(s.houses, stood) : placed(s.piece, s, busy, stood))); return {
     paint: { tar: all.flatMap((p) => p.paint?.tar ?? []), slabs: all.flatMap((p) => p.paint?.slabs ?? []) },
     draw: (pairAt, at) => { for (const p of all) p.draw(pairAt, at); }, bare: all.flatMap((p) => p.bare), marks: (at) => all.flatMap((p) => p.marks(at)),
     solids: (at) => { const l = all.map((p) => p.solids(at)); return { solids: l.flatMap((s) => s.solids), mesh: l.flatMap((s) => s.mesh), hard: l.flatMap((s) => s.hard) }; },

@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs';
+import { HOMES } from '../src/world/homes';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { gradeStreets } from '../src/land/valley/generate/streets';
 import { sampleHeight } from '../src/land/valley/generate/shape';
@@ -76,7 +77,9 @@ describe('the ten fixes', () => {
   it('the field by the school has its things on dry and free ground', () => { const f = FIXTURES.filter((q) => q.x < -1100); expect(f.map((q) => q.what).sort()).toEqual(['backstop', 'bases', 'dugout', 'dugout']); for (const q of f) for (const s of fixtureSolids(q, at)) for (const p of s.points) { expect(wet(p.x, p.z)).toBe(false); for (const o of plots) expect(sdPolygon(p, o.p), q.what).toBeGreaterThan(0.5); } });
 });
 describe('the ground', () => {
-  it('no lot and no path runs through a building', () => { const bad: string[] = []; for (const l of LAYS) plots.forEach((q, i) => { if (![5, 36].includes(l.n) && over(l.round).some((s) => sdPolygon(s, q.p) < -0.2)) bad.push(`${l.n} ${l.as} in ${i}`); }); expect([...new Set(bad)]).toEqual([]); });
+  /** The self storage stands in its own yard: one sheet of tar with the units on it. */
+  const storage = new Set(HOMES.filter((h) => h.kind === 'storage').map((h) => first!.plots + h.n));
+  it('no lot and no path runs through a building', () => { const bad: string[] = []; for (const l of LAYS) plots.forEach((q, i) => { if (![5, 36].includes(l.n) && !(l.as === 'tar' && storage.has(i)) && over(l.round).some((s) => sdPolygon(s, q.p) < -0.2)) bad.push(`${l.n} ${l.as} in ${i}`); }); expect([...new Set(bad)]).toEqual([]); });
   it('the runway is long, straight and free, with a number at each end', () => {
     const paint = runwayPaint(); expect(paint.every((p) => p.long <= 3.001 && p.x - p.long / 2 > RUNWAY.x0 && p.x + p.long / 2 < RUNWAY.x1 && Math.abs(p.z - RUNWAY.at(p.x)) + p.wide / 2 < RUNWAY.half)).toBe(true); expect(paint.some((p) => p.x < -1290)).toBe(true); expect(paint.some((p) => p.x > -500)).toBe(true); expect(paint.some((p) => p.x > -1270 && p.x < -520)).toBe(false);
     for (let x = RUNWAY.x0; x < RUNWAY.x1; x += 4) for (const i of clutter.items) expect(Math.abs(i.x - x) < 4 && Math.abs(i.z - RUNWAY.at(x)) < RUNWAY.half, `${i.kind} ${i.x},${i.z}`).toBe(false);

@@ -64,7 +64,7 @@ describe('the two churches', () => {
     const { block: B, stairs } = WHITE; expect(ROPE.x).toBeGreaterThan(B.x0); expect(ROPE.x).toBeLessThan(B.door); expect(ROPE.z).toBeGreaterThan(stairs.z1); expect(ROPE.z).toBeLessThan(B.z1);
   });
   it('has a hedge at its foot: none in a wall, on the flight, on the stairs or before the porch, and it comes after everything else that was planted', () => {
-    const all = churchHedge(), { base, stairs, block } = WHITE, planted = CONCRETE.planted!; expect(planted.slice(-all.length)).toEqual(all);
+    const all = churchHedge(), { base, stairs, block } = WHITE, planted = CONCRETE.planted!; const first = planted.findIndex((p) => p.x === all[0].x && p.z === all[0].z), rim = CONCRETE.size / 2 - 60; expect(planted.slice(first, first + all.length)).toEqual(all); for (const p of planted.slice(first + all.length)) expect(Math.max(Math.abs(p.x), Math.abs(p.z))).toBeGreaterThan(rim); // only the trees along the edge come later
     for (const [i, p] of all.entries()) { const r = 0.55 * HEDGE[i][2]; expect(keptFree(p)).toBe(false); expect(sdPolygon(p, PLOTS[135].p)).toBeGreaterThan(r); expect(sdPolygon(p, walkGround(0.16))).toBeGreaterThan(r); expect(sdPolygon(p, [[-1.9, stairs.z0], [block.x0, stairs.z0], [block.x0, stairs.z1], [-1.9, stairs.z1]].map(([x, z]) => spotOf(base, x, z)))).toBeGreaterThan(r * 0.5); }
   });
   it('changes only what is drawn of the ground, not the land', () => {

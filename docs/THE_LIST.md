@@ -97,9 +97,9 @@ On every side of the map there are stretches with no trees, where you look out o
 
 **Why the town looks cookie cutter**
 
-- [ ] `survey-heights.json` has no roofs for the 302 buildings in `ring.json`. Run the USGS 3DEP laser survey (`tools/map/measure.py`) for them, section 1 first
-- [ ] All 422 houses come out of one function, `house()` in `fronts.ts`. Teach it about eight real kinds: small old company cottage, bungalow with a deep porch, two-storey farmhouse, long low ranch with a garage, split level, mobile home, cabin, duplex. Each has its own shape: wings, L and T plans, dormers, roof slopes, add-ons, carports, porches. Chosen by the real outline, the roof height, the lot and the neighbors. Two of the same kind never stand side by side, unless the real ones do
-- [ ] Chris saw the same building twice, side by side and even on top of each other. The outlines do not overlap, so look at what gets drawn
+- [ ] `survey-heights.json` has no roofs for the 302 buildings in `ring.json`. Run the USGS 3DEP laser survey for them, section 1 first. **Section 1 is done,** with `tools/map/homes.py`: place, turn, parts, roof and ridge of each house
+- [ ] All 422 houses come out of one function, `house()` in `fronts.ts`. Teach it about eight real kinds: small old company cottage, bungalow with a deep porch, two-storey farmhouse, long low ranch with a garage, split level, mobile home, cabin, duplex. Each has its own shape: wings, L and T plans, dormers, roof slopes, add-ons, carports, porches. Chosen by the real outline, the roof height, the lot and the neighbors. **Built for section 1** (`homes.ts`, `homesView.ts`), the rest waits for his yes. Two of the same kind never stand side by side, unless the real ones do
+- [ ] Chris saw the same building twice, side by side and even on top of each other. The outlines do not overlap, so look at what gets drawn. **Most likely cause:** a two-storey house draws the same floor twice, one above the other, and all houses shared one plan, 15 walls and 6 roofs. In section 1 that is gone
 
 **Lining up, and the outside of the homes.** A little more care than usual, not twice the time
 
@@ -110,13 +110,13 @@ On every side of the map there are stretches with no trees, where you look out o
 
 **1. This section first: x -1376 to -1215, z 440 to 770, 34 buildings.** Check what each building really is, too
 
-- [ ] The dirt road along the highway: a car has to be able to drive it
-- [ ] The grocery store (30) and the little strip mall on that road
-- [ ] The long narrow buildings behind it are a self storage, not shops: units with roll-up doors, a fence, a gate. Some stand open, some are locked
-- [ ] The short street from (-1306, 633) to (-1306, 716) is really a little dirt road. Chris counts two houses along it and one at the end. Follow the aerial photo. A house that is not real goes, but its number stays, for old saves
-- [ ] The house at the end, about (-1308, 737): a modest two-storey with a small porch, straight ahead as you come down the dirt road, woods behind it. Our own design, not a copy of the real one. Windows and back door boarded up, the front door not. Room for bedrooms upstairs and a guest room downstairs. The inside comes later
-- [ ] A camp somebody built, on the open grass by the Road Closed sign, x -1343 to -1317, z 602 to 624: tarps, tables with goods, a fire. You see it from the turn into the dirt road, and from the house if nothing real stands in the way. Only the camp for now
-- [ ] The other houses in the section, with the new kinds. Yards differ too: fences, sheds, driveways, junk
+- [ ] The dirt road along the highway: a car has to be able to drive it. Free of things in the plan, not driven yet
+- [ ] The grocery store (30) and the little strip mall on that road. **Built, not looked at in the game yet**
+- [ ] The long narrow buildings behind it are a self storage, not shops: units with roll-up doors, a fence, a gate. Some stand open, some are locked. **Built, not looked at in the game yet**, letter S
+- [ ] The short street from (-1306, 633) to (-1306, 716) is really a little dirt road. Chris counts two houses along it and one at the end. Follow the aerial photo. A house that is not real goes, but its number stays, for old saves. **Built, letter R.** The photo and the survey show more than he counted: eight houses, all real, so all stayed
+- [ ] The house at the end, about (-1308, 737): the biggest on that road (changed by Chris, 4:20 PM), 18 by 13 m, two floors, the garage inside it with one wide door, a small porch. Our own design. Windows and back door boarded up, the front door not. The inside comes later. **Built, not looked at in the game yet**
+- [ ] A camp somebody built, on the open grass by the Road Closed sign, x -1343 to -1317, z 602 to 624: tarps, tables with goods, a fire. You see it from the turn into the dirt road, and from the house if nothing real stands in the way. Only the camp for now. **Built, its fire does not burn yet.** You see it from the turn. From the house a real one stands in between
+- [ ] The other houses in the section, with the new kinds. Yards differ too: fences, sheds, driveways, junk. **Built, not looked at in the game yet**
 
 Then Chris walks through it. The new kinds go no further until he says yes. 2 and 3 go on meanwhile.
 

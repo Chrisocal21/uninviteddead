@@ -10,6 +10,7 @@ import { letGo } from '../land/render/handed';
 import { stretch } from '../land/render/parts';
 import { shade } from '../land/world/shade';
 import { Panes } from './panes';
+import { home } from './homesView';
 import { own } from './ownView';
 import { ruin } from './ruinView';
 import { doorless, type Plot } from './plots';
@@ -40,7 +41,7 @@ export function createTown(plots: Plot[], open: Map<number, Inside>, bridges: { 
     if (skip.has(i)) return;
     const pair = pairAt(q.p[0].x, q.p[0].z); pair.shell.age = pair.trim.age = years[i]?.age ?? town.age; pair.years = years[i]; pair.groundAt = groundAt;
     const s = open.get(i), site: Site = { groundAt, clear: (side) => !q.blind.includes(side), trade: trades.get(i) ?? null };
-    const gone = years[i]?.gone, since = panes.sheets, drawn = during(pair, () => { if (s) { outsideOf(pair, s, q, site); furnishOpen(pair, s, q); } else if (gone) ruin(pair, q, gone, groundAt); else if (q.own) own(pair, q, site); else raise(pair, q, site); }); if (!gone && !doorless(q, groundAt)) canvases?.walls.set(i, canvasOf(pair, drawn, q, s ?? null, since));
+    const gone = years[i]?.gone, since = panes.sheets, drawn = during(pair, () => { if (s) { outsideOf(pair, s, q, site); furnishOpen(pair, s, q); } else if (gone) ruin(pair, q, gone, groundAt); else if (q.home) home(pair, q, site); else if (q.own) own(pair, q, site); else raise(pair, q, site); }); if (!gone && !doorless(q, groundAt)) canvases?.walls.set(i, canvasOf(pair, drawn, q, s ?? null, since));
     pair.shell.age = pair.trim.age = town.age;
   });
   for (const p of extra) {

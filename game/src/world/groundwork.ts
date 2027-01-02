@@ -8,6 +8,7 @@ import { sdPolygon } from '../land/valley/geom';
 import type { Pt } from '../land/valley/types';
 import type { Solid } from '../gun/cast';
 import { ballDirt, ballGrass } from './ballfield';
+import { WEST_LAYS } from './west';
 
 /** 0 not placed, 1 groundwork, 2 real shape, 3 detail, 4 aged, 5 inside. */
 export type Stage = 0 | 1 | 2 | 3 | 4 | 5;
@@ -94,7 +95,7 @@ export const PLACES: readonly Row[] = [
 export const ALSO: readonly { letter: string; name: string; x: number; z: number; guess?: true }[] = [
   { letter: 'A', name: 'Trail Trestle', x: 250, z: 368.5, guess: true }, { letter: 'B', name: 'Railcar Bridge', x: 388, z: 349.5, guess: true }, { letter: 'C', name: 'Spot for the Boxcar', x: -893, z: 430, guess: true },
   { letter: 'D', name: 'Way Out: School Field', x: -684, z: 862 }, { letter: 'E', name: 'Way Out: Airfield', x: -938, z: 1116 }, { letter: 'F', name: 'Way Out: Boat Landing', x: 903, z: 574, guess: true }, { letter: 'G', name: 'Way Out: Roadblock West', x: -1322, z: 398.5 }, { letter: 'H', name: 'Way Out: The Trail', x: -1366, z: 356 }, { letter: 'I', name: 'Way Out: The Hill', x: -715, z: 774, guess: true },
-  { letter: 'J', name: 'Hangars', x: -798, z: 1121 }, { letter: 'K', name: 'School Ball Fields', x: -1194, z: 1104 }, { letter: 'L', name: 'Concrete Yard', x: 158, z: 285 }, { letter: 'M', name: 'Green Plus', x: 74, z: 364.5 }, { letter: 'N', name: 'Hunting Trail', x: -1062, z: 136.5 }, { letter: 'P', name: 'Way to the Backcountry', x: -902, z: -86, guess: true }, { letter: 'Q', name: 'Trees at the Edge', x: 850, z: 1320 },
+  { letter: 'J', name: 'Hangars', x: -798, z: 1121 }, { letter: 'K', name: 'School Ball Fields', x: -1194, z: 1104 }, { letter: 'L', name: 'Cement Yard', x: 158, z: 285 }, { letter: 'M', name: 'Green Plus', x: 74, z: 364.5 }, { letter: 'N', name: 'Hunting Trail', x: -1062, z: 136.5 }, { letter: 'P', name: 'Way to the Backcountry', x: -902, z: -86, guess: true }, { letter: 'Q', name: 'Trees at the Edge', x: 850, z: 1320 }, { letter: 'R', name: 'The Dirt Road', x: -1302.2, z: 638 }, { letter: 'S', name: 'Self Storage', x: -1321.4, z: 485 },
 ];
 
 /** One plain block: `yaw` turns its front (own +z). `y`: what its floor is level with is the ground at its door. */
@@ -186,6 +187,8 @@ export const LAYS: readonly Lay[] = [
   lot(42, 'gravel', line([275, -240], [318, -240], [318, -170], [262, -170], [262, -215], [275, -215])), ...way(42, 'gravel', 2, [262, -191], [240, -193], [224, -195]),
   lot(43, 'slab', line([405, -1082], [447, -1095], [452, -1076], [412, -1060])), ...way(43, 'gravel', 2.4, [449, -1085], [474, -1088], [515, -1094]),
   lot(44, 'gravel', line([720, -1330], [800, -1290], [870, -1250], [945, -1185], [905, -1140], [850, -1100], [775, -1055], [740, -1080], [710, -1150], [690, -1200], [660, -1290])),
+  // the driveways and lots at the western edge, by the aerial photo
+  ...WEST_LAYS.map(({ as, p }) => lot(0, as, p.map(([x, z]) => ({ x, z })), false)),
   // the edges
   lot(46, 'gravel', box(172, 210, 890, 945)), ...way(46, 'gravel', 2, [200, 883], [196, 891]), lot(61, 'gravel', box(838, 884, 548, 567)), ...way(61, 'gravel', 3, [848, 541], [848, 549]),
   lot(58, 'gravel', box(338, 366, 238, 266)), ...way(58, 'gravel', 2, [366, 242], [485, 242], [485, 269]),

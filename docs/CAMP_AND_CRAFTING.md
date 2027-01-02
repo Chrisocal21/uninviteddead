@@ -12,8 +12,26 @@
 
 - [ ] A burning campfire makes a small circle. That is your first camp, and nothing decays. It has fuel slots, and the circle is there only while it burns. Circles that overlap are one camp
 - [ ] Wood burns down to coals. Take the logs out and the coals keep the circle going: smaller, longer, barely visible, no cooking and no warmth. A big fire at night slowly draws the dead that are near
-- [ ] **The job box:** a beat-up metal contractor's box. Found, not crafted: one in the contractor's yard, a few more around town. Put it down and the circle gets bigger, and decay starts. You fill it with what the place is built from, and it uses that for repairs. The days left show on the lid. They count only while you play
 - [ ] Placing a campfire shows four seat spots around it. Fill none, some or all, and nudge each one. Nothing else is laid out for you. You can have several fires
+
+### A camp and a home (Chris, Jan 1, 4:20 PM. Replaces every older note about the rings and the job box)
+
+- [ ] A camp is a campfire, a home is a house. What keeps a home up is a **workbench,** not the job box
+- [ ] A campfire at a house, in its yard and a few metres off at most: the ring centers on the house and only just fits it, about 25 m for the biggest one. The coals still cover the house. In the open it stays 16 m, and 9 m on the coals
+- [ ] The workbench makes the ring 40 m across, and decay starts. Ring sizes and days per load are sliders in the Mods menu
+- [ ] **The job box is now a big, gnarly storage crate:** only found, metal, no mice, the biggest box there is
+
+### The workbench
+
+- [ ] Three tabs, each with its own storage. **Upkeep:** only building material, shows the days left, crafting never takes from it. **Crafting:** the basic things, with the Pull or Don't pull switch. **Tools:** hammers, knives, axes and so on, to grab quickly
+- [ ] The pegboard has a painted outline for every tool that can hang there. Put the tool into the bench and it hangs on its outline, take it out and the outline is empty again
+- [ ] How it looks: a wooden bench with a full-size tool chest underneath, pre-cut 2x4s beside it, the pegboard, a little plastic cabinet with tiny drawers hanging on it (a small storage of its own, 10 small items), a box of nails, a box of screws, a drill, an impact driver, a vise, a tape measure. Only to look at, nothing loose. The stack of 2x4s gets smaller as the upkeep runs down. On the socket rail the 10 mm is missing
+- [ ] Where it is: one house has the full one, 2.6 m long. Some other garages and sheds have one already. Anywhere else you build a plain one out of planks and nails, with the same three tabs but less room. Start with 12 planks and 20 nails, Chris says if that is right
+- [ ] Use what we own (hammer, wrench, tape measure, lamp, tool drawers), then free, then made in code. No real brands
+- [ ] Several players can use the same bench or box at once, and everybody sees changes right away. If two grab the same thing, the first one gets it, and nothing is doubled or lost
+- [ ] Every box can be named, like the storage box now: baskets, crates, the big crate, the tool chest too
+
+*Order in the survival lane: stone axe and pickaxe, baskets and boxes, then all of this, then the seat spots.*
 
 ## By hand
 
@@ -66,7 +84,7 @@
 ## Models
 
 - Use the ones we own first: axe_stone, pickaxe_stone, torch, rope, drying-rack, and the camp models in the `ready` folder
-- For the job box and the footlocker: check what we have and what is free for commercial use. If nothing fits, tell Chris, and he makes them in Meshy
+- For the big crate (the old job box), the workbench and the footlocker: check what we have and what is free for commercial use. If nothing fits, tell Chris, and he makes them in Meshy
 - **When the files are there: Chris's six Meshy clothes** (shirt, rain jacket, jeans, boots, cap, gloves). Once they are in `assets-inbox`, one background agent gets them ready like the bags: about 1,500 triangles, one 512 texture set, real size. The cap gets darker and dirtier, the gloves have to be two, and the white specks on the boots go. No Meshy credits. They are for the slots and the ground
 
 ## Written down for later, not built now

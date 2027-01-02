@@ -11,7 +11,7 @@ export const SOUND: Tired = { sag: 0, bare: 0, hole: false };
 const LIGHT = 0.4;
 export function tiredOf(q: Plot, years: Years | undefined, closed: boolean): Tired {
   if (!years || years.fate === 'kept' || !years.age || q.roof === 'flat' || (q.kind !== 'house' && q.kind !== 'other')) return SOUND;
-  const { x, z } = q.p[0], lot = (about: string) => luck(x, z, about), old = since(years.age, 0.3), wide = Math.min(q.sides[0].L, q.sides[1].L), most = q.roof === 'gable' ? Math.min(0.6, wide * 0.075) : 0;
+  const { x, z } = q.p[0], lot = (about: string) => luck(x, z, about), old = since(years.age, 0.3), /** One with wings by its main part: its first two walls may be a step of half a metre. */ main = q.home?.boxes[0].at, wide = main ? Math.min(main[1] - main[0], main[3] - main[2]) : Math.min(q.sides[0].L, q.sides[1].L), most = q.roof === 'gable' ? Math.min(0.6, wide * 0.075) : 0;
   if (years.fate === 'fallen') return { sag: most * (0.55 + 0.45 * lot('sag')) * old, bare: Math.round((2 + 2.4 * lot('bare')) * old), hole: closed && old > 0.6 && lot('hole') < 0.5 };
   return lot('tired') < LIGHT ? { sag: most * (0.2 + 0.3 * lot('sag')) * old, bare: Math.round((0.6 + 1.6 * lot('bare')) * old), hole: false } : SOUND;
 }
@@ -21,7 +21,7 @@ export type PorchDown = { a: number; b: number; out: number; held: 1 | -1; by: n
 /** How high the edge of a porch roof is over the floor (m). */
 export const PORCH = 2.36;
 export function porchDown(q: Plot, years: Years | undefined, closed: boolean): PorchDown | null {
-  const s = q.sides[q.front], { x, z } = q.p[0]; if (!closed || !years || years.fate !== 'fallen' || q.kind !== 'house' || s.L < 5.5 || since(years.age, 0.5) < 0.4 || luck(x, z, 'porch') > 0.6) return null;
+  const s = q.sides[q.front], { x, z } = q.p[0]; if (q.home || !closed || !years || years.fate !== 'fallen' || q.kind !== 'house' || s.L < 5.5 || since(years.age, 0.5) < 0.4 || luck(x, z, 'porch') > 0.6) return null;
   const wide = 3.2, a = Math.max(0.15, Math.min(s.L - 0.15 - wide, q.door - wide / 2)); return { a, b: a + wide, out: 1.55, held: luck(x, z, 'porch end') < 0.5 ? 1 : -1, by: Math.asin((PORCH - 0.2) / wide) };
 }
 /** Where the part of it that lies too low to walk under stands on the ground. */

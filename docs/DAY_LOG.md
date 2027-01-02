@@ -6,24 +6,24 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Jan 1, 2027, 3:52 PM
+**Last update:** Jan 1, 2027, 4:33 PM
 
-- **Step:** the trees along the bare edges of the map. The whole job is in [THE_LIST.md](THE_LIST.md), "From Chris, Jan 1, 2027, 3:38 PM"
+- **Step:** the swap meet and the gas station. The whole job is in [THE_LIST.md](THE_LIST.md), "From Chris, Jan 1, 2027, 3:38 PM"
 
 | Step | From to | State |
 |---|---|---|
 | The test | 3:42 to 3:57 | done at 3:47 PM |
-| The trees | 3:52 to 4:22 | running |
-| Section 1, with lining up and the outside of the homes | 4:22 to 6:37 | a guess |
-| Swap meet and gas station | 6:37 to 7:22 | |
-| The new start | 7:22 to 7:57 | |
+| The trees | 3:52 to 4:22 | built at 3:53 PM |
+| Section 1, with lining up and the outside of the homes | 3:55 to 4:33 | built, not seen in the game yet |
+| Swap meet and gas station | 4:33 to 5:10 | running |
+| The new start | 5:10 to 5:40 | a guess |
 
-- **Done:** the look in the game at the ten map fixes and the camp
-- **Half done:** the camp. The ring is there, but nothing uses it yet: no job box, no seat spots, no Pull boxes. The clean bandage waits for the drying rack. The companion does not place a bedroll of their own yet
-- **Next in the survival lane:** the stone axe and pickaxe, the baskets and boxes, then the job box, the seat spots and the Pull boxes
+- **Done:** the trees at the edge (letter Q in "Go to"), and section 1 in the south-west: 34 buildings in their real places, in new kinds (letters R and S, number 30)
+- **Half done:** the camp of the survival lane. The ring is there, but nothing uses it yet. The clean bandage waits for the drying rack. The companion does not place a bedroll of their own yet
+- **Next in the survival lane:** the stone axe and pickaxe, the baskets and boxes, then the camp, the home and the workbench as in [CAMP_AND_CRAFTING.md](CAMP_AND_CRAFTING.md), then the seat spots
 - **The live game:** to go back to the game of Dec 31 there is the tag `before-2027-01-01`
-- **Stuck or broken:** nothing. One thing to watch: on the very first load the browser wrote down one failed drawing step (a `MeshLambertNodeMaterial`, most likely the small map's). On the second load it was gone, and the map looked right both times
-- **Waiting on Chris:** his yes for the quick fixes and save slots to go live (`day/jan-1`), and the six Meshy clothes in `assets-inbox`. What he can try is in [CHRIS_TESTS.md](CHRIS_TESTS.md)
+- **Stuck or broken:** nothing. The speed of section 1 is not measured yet
+- **Waiting on Chris:** his GO for one look in the game (trees, section 1, speed), his yes for the quick fixes and save slots to go live (`day/jan-1`), and the six Meshy clothes in `assets-inbox`. What he can try is in [CHRIS_TESTS.md](CHRIS_TESTS.md)
 
 ## Newest pictures
 
@@ -71,6 +71,7 @@ What each step means is in [TODAY.md](TODAY.md). All of it is on the branch `day
 ## What happened, newest first
 
 **Jan 1, 2027**
+- **4:33 PM** Built, not seen in the game yet: section 1 in the south-west. 34 buildings stand where the survey and the aerial photo show them. The houses come in new kinds now, the long ones are a self storage, the short street is a dirt road, and somebody's camp stands on the grass. Checked with drawn pictures and code tests only
 - **3:47 PM** Looked at in the game, with Chris's GO: the ten map fixes and the camp. Nine of ten were right at once, and fire, coals, tired bar, soda crash, rope, rags, bandage and bedroll work. Found and fixed: a fir on the infield of the school ball field, the camp ring nobody could see by day, and three empty pictures in the crafting menu
 - **3:25 PM** First things by hand: rope out of 3 plant fiber, 2 rags out of a piece of clothing, a rough bandage out of 2 rags, and the bedroll now takes 6 fiber and 4 rope. Tested in code, not looked at in the game yet
 - **3:18 PM** The camp has begun: a campfire has room for four pieces of wood and a ring that is your camp, the coals keep a smaller one, and a big fire at night draws the dead. You tire over the day, soda crashes, a bedroll gives half the rest, the first day is easier. Tested in code, not looked at in the game yet

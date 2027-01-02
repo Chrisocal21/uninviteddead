@@ -109,7 +109,7 @@ The SR 20 travel flyover (`tools/map/drive.py`, `game/public/assets/map/sr20.web
 
 Rockport (`game/public/assets/map/rockport/`, `game/src/world/rockport.json`), made Dec 29, 2026 by `tools/map/fetch.py` and `bake.py`: land from the USGS 3D Elevation Program, rivers from USGS 3DHP, woods from USGS/USDA NAIP aerial photos, all public domain. Streets traced by hand from those. Building outlines from FEMA and Oak Ridge National Laboratory, USA Structures, CC BY 4.0, simplified.
 
-The roof and bridge heights for Concrete and Rockport (`game/src/world/survey-heights.json`) were estimated by `tools/map/measure.py` from the public-domain Western Washington 2016 USGS 3DEP point clouds, distributed by [NOAA Digital Coast](https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/laz/geoid18/6331/index.html).
+The roof and bridge heights for Concrete and Rockport (`game/src/world/survey-heights.json`), and the houses at the western edge (`game/src/world/homes.ts`), were estimated by `tools/map/measure.py` and `tools/map/homes.py` from the public-domain Western Washington 2016 USGS 3DEP point clouds, distributed by [NOAA Digital Coast](https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/laz/geoid18/6331/index.html).
 
 ## Photos of the real places (documentation only)
 

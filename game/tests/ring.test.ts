@@ -27,7 +27,7 @@ describe('the land round the first square', () => {
   });
   it('has its houses beside each other, not in each other, and each within reach of a street', () => {
     homes.forEach((q, i) => plots.forEach((o, j) => { if (j !== i + was.plots && Math.hypot(o.p[0].x - q.p[0].x, o.p[0].z - q.p[0].z) < 120) for (const p of q.p) expect(sdPolygon(p, o.p), `${i + was.plots} in ${j}`).toBeGreaterThan(-0.05); }));
-    const lost = homes.filter((q) => street(along(q.sides[q.front], q.door, 1), roads).d > 150); expect(lost.length).toBeLessThan(homes.length * 0.08);
+    const lost = homes.filter((q) => q.home?.kind !== 'storage' && street(along(q.sides[q.front], q.door, 1), roads).d > 150); /* the units of the self storage are reached over its own yard, from its gate on the street */ expect(lost.length).toBeLessThan(homes.length * 0.08);
   });
   it('joins on to the old streets, and its highway runs out at the gate', () => {
     for (const r of streets) { const rest = roads.filter((o) => o !== r); expect(r.points.some((p, k) => { const o = r.points[k - 1] ?? p, n = Math.ceil(Math.hypot(p.x - o.x, p.z - o.z)) + 1; return far(p) > layout.size / 2 || Array.from({ length: n }, (_, m) => ({ x: o.x + ((p.x - o.x) * m) / n, z: o.z + ((p.z - o.z) * m) / n })).concat(p).some((q) => street(q, rest).d < 1.5); }), r.name).toBe(true); } // one may also cross another on its way
