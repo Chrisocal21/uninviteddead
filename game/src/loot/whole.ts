@@ -13,7 +13,7 @@ const NAMES = {
   workbench: ['Shop bench', 20.2], vice: ['Vice', 4.6], drill: ['Drill press', 9.8], sawhorse: ['Sawhorse', 8.1], hand_truck: ['Hand truck', 6.6], chalkboard: ['Chalkboard', 8.1], propane: ['Empty propane tank', 4], tires: ['Stack of tires', 1.2], tire: ['Tire', 0.6],
   sandbags: ['Sandbags', 12.8], fence: ['Picket fence', 8.1], bench: ['Painted bench', 12.1], chair_garden: ['Garden chair', 4], table_garden: ['Garden table', 4], planter_low: ['Low planter', 8.1], planter_tall: ['Tall planter', 12.1], trash: ['Trash can', 4], mailbox: ['Mailbox', 6], sacks: ['Feed sacks', 3.8],
   prep: ['Prep table', 25.1], craft_table: ['Crafting table', 35.4],
-  stick_basket: ['Stick basket', 17], stick_crate: ['Stick crate', 25.5], wood_box: ['Wood box', 32.2], storage_rack: ['Storage rack', 62], home_bench: ['Workbench', 48.4], big_bench: ['Big workbench', 91], big_crate: ['Big crate', 28], footlocker: ['Footlocker', 14.1], log_stool: ['Log stool', 15], tent: ['Tent', 28], empty_barrel: ['Empty barrel', 18], rain_barrel: ['Rain barrel', 19], drying_rack: ['Drying rack', 9], planter_box: ['Planter box', 24.2], snare: ['Snare', 4.5],
+  stick_basket: ['Stick basket', 17], stick_crate: ['Stick crate', 25.5], wood_box: ['Wood box', 32.2], storage_rack: ['Storage rack', 62], home_bench: ['Workbench', 48.4], big_bench: ['Big workbench', 91], big_crate: ['Big crate', 28], footlocker: ['Footlocker', 14.1], log_stool: ['Log stool', 15], tent: ['Tent', 28], empty_barrel: ['Empty barrel', 18], rain_barrel: ['Rain barrel', 19], drying_rack: ['Drying rack', 9], planter_box: ['Planter box', 24.2], snare: ['Snare', 4.5], candle: ['Candle', 0.4],
 } as const satisfies Record<string, readonly [name: string, lb: number]>;
 export type WholeName = keyof typeof NAMES;
 export type WholeId = `whole_${WholeName}`;
@@ -24,4 +24,4 @@ export const isWhole = (id: string): id is WholeId => Object.hasOwn(WHOLE, id);
 /** Too big for one hand, every one of them. */
 export const NO_HAND = each(() => null);
 /** What it was like when you picked it up, and is again when you put it down: what is written on it, and a lamp somebody had put out. And how many blows a tool has behind it (`wear.ts`). */
-export type Kept = { label?: string; off?: true; worn?: number; /** A rain barrel sealed with pitch. */ tight?: true };
+export type Kept = { label?: string; off?: true; worn?: number; /** So many more blows there is tallow on it. */ grease?: number; /** A candle: how many hours it still burns. */ wax?: number; /** A rain barrel sealed with pitch. */ tight?: true };

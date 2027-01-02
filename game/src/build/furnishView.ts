@@ -192,6 +192,13 @@ const MADE: Partial<Record<FurnId, Maker>> = {
   planter_box() {},
   /** Sticks and rope (`camp/snareView.ts`). */
   snare() {},
+  /** Tallow, a little crooked, with a black wick, in the lid of a tin. */
+  candle(k, W, H, D) {
+    const R = W / 2, x = W / 2, z = D / 2, tin = metal(0.42, 0.43, 0.43, 0.4), fat = look('plain', 0.86, 0.76, 0.52, 0.55); thrown(k, x, z, [[R - 0.006, 0], [R, 0.014], [R - 0.003, 0.014], [R - 0.009, 0.004], [0, 0.004]], tin, 20);
+    thrown(k, x, z, [[0.034, 0.004], [0.027, 0.012], [0.025, 0.05], [0.0235, H - 0.02], [0.022, H - 0.006], [0.017, H - 0.003], [0.008, H - 0.01], [0, H - 0.01]], [fat, fat, shaded(fat, 1.04), fat, shaded(fat, 1.1), shaded(fat, 1.15), shaded(fat, 1.15)], 16);
+    for (const [a, h] of [[0.7, 0.05], [2.9, 0.075], [4.6, 0.035]] as const) k.beam([x + 0.0245 * Math.sin(a), H - 0.008, z + 0.0245 * Math.cos(a)], [x + 0.0265 * Math.sin(a), H - h, z + 0.0265 * Math.cos(a)], 0.007, 0.006, shaded(fat, 1.08)); // where it ran down
+    k.beam([x, H - 0.012, z], [x + 0.002, H + 0.01, z], 0.003, 0.003, look('plain', 0.05, 0.04, 0.035));
+  },
   /** Blue plastic, chalky from the sun, with two rings round it and its lid on. */
   empty_barrel(k, W, H, D) {
     const R = W / 2 - 0.006, blue = look('plain', 0.1, 0.22, 0.42), pale = shaded(blue, 1.18), ring = (y: number): [number, number][] => [[R - 0.012, y - 0.03], [R, y - 0.014], [R, y + 0.014], [R - 0.012, y + 0.03]];

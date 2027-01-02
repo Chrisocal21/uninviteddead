@@ -13,6 +13,7 @@ import { aidOf, type Aid, type Hurt } from '../life/aid';
 import type { Seat } from '../life/sit';
 import { ITEM_IDS, LIVES, type Life, type Stack } from '../loot/loot';
 import { lasts } from '../loot/wear';
+import { GREASE } from '../camp/numbers';
 import { DEED_IDS } from '../player/deeds';
 import type { PlayerState } from '../player/state';
 import { USE_IDS } from '../player/use';
@@ -79,8 +80,8 @@ function aboutDead(m: Record<string, unknown>, id: string): Msg | null {
   const at = row([m.x, m.y, m.z, m.yaw], 4, -3000, 3000), life = typeof m.life === 'string' && m.life in LIVES ? (m.life as Life) : null; if (!at || !life || !Array.isArray(m.has)) return null;
   return { t: 'lain', id, ...w, x: at[0], y: at[1], z: at[2], yaw: at[3], life, has: thingsOf(m.has) };
 }
-export const thingsOf = (all: unknown[]): Stack[] => all.slice(0, 60).flatMap((s): Stack[] => { if (!Array.isArray(s)) return []; const k = num(s[0], 0, 1e4), n = num(s[1], 1, 999), by = s[2] === -1 ? null : num(s[2], 0, 1e6), worn = num(s[3], 1, 1e4), what = k === null ? undefined : ITEM_IDS[Math.floor(k)]; return what && n !== null ? [{ id: what, n: Math.floor(n), ...(by !== null ? { by } : {}), ...(worn !== null && worn < (lasts(what) ?? 0) ? { kept: { worn: Math.floor(worn) } } : {}), ...readMix(s[4]) }] : []; });
-export const things = (all: readonly Stack[]) => all.map((s) => [ITEM_IDS.indexOf(s.id), s.n, ...(s.mix ? [s.by === undefined ? -1 : c2(s.by), s.kept?.worn ?? 0, s.mix] : s.kept?.worn ? [s.by === undefined ? -1 : c2(s.by), s.kept.worn] : s.by !== undefined ? [c2(s.by)] : [])]);
+export const thingsOf = (all: unknown[]): Stack[] => all.slice(0, 60).flatMap((s): Stack[] => { if (!Array.isArray(s)) return []; const k = num(s[0], 0, 1e4), n = num(s[1], 1, 999), by = s[2] === -1 ? null : num(s[2], 0, 1e6), worn = num(s[3], 1, 1e4), slick = num(s[5], 1, GREASE.blows), what = k === null ? undefined : ITEM_IDS[Math.floor(k)]; return what && n !== null ? [{ id: what, n: Math.floor(n), ...(by !== null ? { by } : {}), ...((worn !== null || slick !== null) && (worn ?? 0) < (lasts(what) ?? 0) ? { kept: { ...(worn !== null ? { worn: Math.floor(worn) } : {}), ...(slick !== null ? { grease: Math.floor(slick) } : {}) } } : {}), ...readMix(s[4]) }] : []; });
+export const things = (all: readonly Stack[]) => all.map((s) => [ITEM_IDS.indexOf(s.id), s.n, ...(s.kept?.grease ? [s.by === undefined ? -1 : c2(s.by), s.kept.worn ?? 0, '', s.kept.grease] : s.mix ? [s.by === undefined ? -1 : c2(s.by), s.kept?.worn ?? 0, s.mix] : s.kept?.worn ? [s.by === undefined ? -1 : c2(s.by), s.kept.worn] : s.by !== undefined ? [c2(s.by)] : [])]);
 /** A door or a window, by where it is, and a place to look through. */
 const AT = /^-?\d{1,4}\.\d,-?\d{1,4}\.\d$/, PLACE = /^[\w:.,# -]{1,60}$/;
 const tookOf = (v: unknown): Took[] => { if (!Array.isArray(v) || typeof v[0] !== 'string' || !PLACE.test(v[0]) || v.length < 2 || v.length > 5) return []; const all = v.slice(1).map((n) => num(n, -1e3, 1e9)); return all.includes(null) ? [] : [[v[0], all as number[]]]; };

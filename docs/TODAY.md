@@ -30,7 +30,7 @@ In this order. Nothing goes live without Chris's yes.
 - [x] F3. Food that keeps: pemmican, salted jerky, dry sausage, hardtack, parched corn, trail mix (medium)
 - [x] F4. Hot food: bone broth and the new camp stew, then nine more (large)
 - [x] F5. A look of its own for every finished food, and a bowl that shows what went in (large)
-- [ ] F6. Candle and greased blade (small)
+- [x] F6. Candle and greased blade (small)
 
 ## Tomorrow, Jan 2
 

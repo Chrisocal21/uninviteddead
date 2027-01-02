@@ -1,15 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { cutsOf } from '../src/animals/cutting';
-import { thingOf, type Placed } from '../src/build/furnish';
+import { furn, keepThings, shining, thingOf, type Placed } from '../src/build/furnish';
 import { craft } from '../src/camp/craft';
 import { dries, hang, takeDown } from '../src/camp/dryRack';
 import { blend, insideOf, mixOf, readMix, type Extra } from '../src/camp/mix';
-import { FOODS, MIXES, SALT } from '../src/camp/numbers';
+import { CANDLE, FOODS, GREASE, MIXES, SALT } from '../src/camp/numbers';
 import { batch, prepare } from '../src/camp/prep';
 import { addTo, bowlOf, dishesOf, goodsOf, portions, putOn, takeOff, RECIPES } from '../src/camp/recipes';
 import { thingsOf, things } from '../src/net/msg';
 import { Pack, Pockets, called, item, type ItemId } from '../src/loot/loot';
 import { goodsIn } from '../src/loot/shops';
+import { grease, wear } from '../src/loot/wear';
+import { liftedOf, thingAt } from '../src/camp/whole';
+import { restore } from '../src/save/save';
+import { found, restOf } from '../src/world/placed';
 
 const luck = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647, AT = { x: 0, y: 0, z: 0 }, rack = (): Placed => thingOf('drying_rack', { ...AT, yaw: 0 }, '', [], 0), pack = (...all: [ItemId, number][]) => { const p = new Pack(); for (const [id, n] of all) p.add({ id, n }); return p; };
 describe('what you cook with when you rough it', () => {
@@ -50,4 +54,18 @@ describe('hot food', () => {
   it('meat broth has the name of what went in', () => { for (const [id, name] of [['roastRabbit', 'Rabbit broth'], ['cooked', 'Venison broth'], ['roastLeg', 'Venison broth']] as [ItemId, string][]) { const [s] = made('broth', pack([id, 1], ['river', 1])); expect(called(s)).toBe(name); } expect(called({ id: 'broth' })).toBe('Meat broth'); });
   it('each does what it says', () => { const does = (id: ItemId) => goodsOf(id).map((g) => `${g.what} ${g.hours}`).join(); expect((['rabbitStew', 'jerkySoup', 'campBeans', 'mush', 'cornCakes', 'friedTrout', 'panBread', 'sausagePotatoes', 'firTea'] as const).map(does)).toEqual(['full 8,warm 4', 'warm 5', 'strong 8', 'full 4', 'full 5', 'rested 8', 'full 4', 'strong 8', 'warm 3']); });
   it('no dish takes more than four things', () => { for (const [id, r] of Object.entries(RECIPES)) expect(Object.keys(r.needs).length, id).toBeLessThanOrEqual(4); });
+});
+describe('tallow for more than food', () => {
+  const at = { x: 1, y: 0, z: 2, yaw: 0 }, old = { v: 1, saw: true, hours: 5, home: { x: 0, y: 0, z: 0, yaw: 0 } };
+  it('a candle is tallow and plant fiber, and burns for one night', () => { const p = pack(['tallow', 1], ['fiber', 1]); craft(p, 'candle'); expect(p.stacks.map((s) => s.id)).toEqual(['whole_candle']); const c = thingAt('candle', at); expect(c.wax).toBe(CANDLE.burns); expect(furn('candle').lamp!.wired).toBeUndefined(); expect(shining([c], at, null)).toEqual([c]); c.off = true; expect(shining([c], at, null)).toEqual([]); });
+  it('keeps what is left of it: picked up, in a save and for the other player', () => {
+    const c = thingAt('candle', at); c.wax = 3.5; const [s] = liftedOf({ is: 'thing', p: c }); expect(s).toEqual({ id: 'whole_candle', n: 1, kept: { wax: 3.5 } }); expect(thingAt('candle', at, s.kept).wax).toBe(3.5);
+    const back = restore({ ...old, things: JSON.parse(JSON.stringify(keepThings([c]))), pack: [s] })!; expect(back.things![0]).toMatchObject({ id: 'candle', wax: 3.5 }); expect(back.pack.find((q) => q.id === 'whole_candle')!.kept).toEqual({ wax: 3.5 });
+    const [key, row] = [...restOf({ things: [c], boxes: [], rolls: [], fires: [], beds: [], gen: null })][0]!; expect(found(key, row)).toMatchObject({ is: 'thing', t: { id: 'candle', wax: 4 } });
+  });
+  it('a greased blade wears half as fast, and then as before', () => {
+    const p = pack(['stoneaxe', 1], ['tallow', 2]); expect(grease(p)!.id).toBe('stoneaxe'); expect(grease(p)).toBeNull(); expect(p.count('tallow')).toBe(1); for (let i = 0; i < GREASE.blows; i++) wear(p, 'stoneaxe'); expect(p.stacks[0].kept).toEqual({ worn: GREASE.blows / 2 }); wear(p, 'stoneaxe', 3); expect(p.stacks[0].kept).toEqual({ worn: GREASE.blows / 2 + 3 });
+    const q = pack(['pickaxe', 1], ['tallow', 1]); grease(q); wear(q, 'pickaxe', GREASE.blows + 10); expect(q.stacks[0].kept).toEqual({ worn: GREASE.blows / 2 + 10 }); expect(grease(pack(['hatchet', 1], ['tallow', 1]))).toBeNull();
+  });
+  it('the tallow on it comes through a save and to the other player', () => { const kept = { worn: 7, grease: 12 }, s = { id: 'pickaxe' as const, n: 1, kept }; expect(thingsOf(things([s]))).toEqual([s]); expect(restore({ ...old, pack: [s] })!.pack.find((q) => q.id === 'pickaxe')!.kept).toEqual(kept); expect(restore({ ...old, pack: [{ ...s, kept: { grease: 'x' } }] })!.pack.find((q) => q.id === 'pickaxe')!.kept).toBeUndefined(); });
 });

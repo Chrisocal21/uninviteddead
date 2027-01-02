@@ -40,6 +40,7 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 | Food for roughing it: pemmican, salted jerky, dry sausage, hardtack, parched corn and trail mix | 10:50 to 10:52 | built, not seen in the game yet |
 | Food for roughing it: bone broth, the new camp stew and nine more hot dishes | 10:52 to 10:55 | built, not seen in the game yet |
 | Food for roughing it: a look of its own for every dish, and bowls that show what went in | 10:55 to 10:56 | built, not seen in the game yet |
+| Food for roughing it: a candle for one night, and tallow on a stone blade | 10:57 to 11:01 | built, not seen in the game yet |
 
 - **Done:** the trees at the edge (letter Q in "Go to"), section 1 in the south-west (letters R and S, number 30), the swap meet (letter T), the gas station (number 55), the new start spot at the grocery store, the stone axe and the stone pickaxe (Crafting tab, by hand), the stick basket, the stick crate, the wood box and the storage rack (Crafting tab), the workbench with its tabs, its upkeep and its ring, and Pull or Don't pull on every box, and four seat spots round a campfire
 - **Half done:** the camp of the survival lane. The companion has no footlocker of their own yet, and mice do not get into food yet. The clean bandage waits for the drying rack. A companion played by the game has no gun

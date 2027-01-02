@@ -52,14 +52,14 @@ export function stays(m: Mine, now: number, on: { /** Food on the fire. */ food?
 }
 export const burns = (m: Mine, now: number): boolean => (m.is === 'fire' || (m.is === 'thing' && m.p.until !== undefined)) && lit(m.p as Fire, now);
 /** What it was like, for when you put it down again. */
-export function keptOf(m: Mine): Kept | undefined { const label = m.is === 'box' || m.is === 'thing' ? m.p.label : '', off = m.is === 'thing' && m.p.off, tight = m.is === 'thing' && m.p.tight; return label || off || tight ? { ...(tight ? { tight } : {}), ...(label ? { label } : {}), ...(off ? { off } : {}) } : undefined; }
+export function keptOf(m: Mine): Kept | undefined { const label = m.is === 'box' || m.is === 'thing' ? m.p.label : '', off = m.is === 'thing' && m.p.off, tight = m.is === 'thing' && m.p.tight, wax = m.is === 'thing' ? m.p.wax : undefined; return label || off || tight || wax ? { ...(wax ? { wax } : {}), ...(tight ? { tight } : {}), ...(label ? { label } : {}), ...(off ? { off } : {}) } : undefined; }
 /** What goes in your pack: one thing. The cans round a bedroll come along with it, as a thing of their own. */
 export const liftedOf = (m: Mine): Stack[] => { const kept = keptOf(m); return [{ id: itemOf(m), n: 1, ...(kept ? { kept } : {}) }, ...(m.is === 'roll' && m.p.cans ? [{ id: 'whole_cans' as const, n: 1 }] : []), ...(m.is === 'fire' && m.p.grate ? [{ id: 'grate' as const, n: 1 }] : [])]; };
 /** Is there room for all of it? */
 export function fitsIn(p: Pack, all: readonly Stack[]): boolean { const t = new Pack(p.places); t.load(p.stacks.map((s) => ({ ...s }))); return all.every((s) => t.add({ ...s }) === 0); }
 
 /** The same thing again, where it stands now. A fire that was carried is out. */
-export const thingAt = (id: FurnId, at: { x: number; y: number; z: number; yaw: number }, kept?: Kept): Placed => thingOf(id, at, furn(id).holds ? kept?.label ?? '' : '', [], 0, kept?.off === true, false, {}, { tight: kept?.tight });
+export const thingAt = (id: FurnId, at: { x: number; y: number; z: number; yaw: number }, kept?: Kept): Placed => thingOf(id, at, furn(id).holds ? kept?.label ?? '' : '', [], 0, kept?.off === true, false, {}, { tight: kept?.tight, wax: kept?.wax });
 export const boxAt = (at: { x: number; y: number; z: number; yaw: number }, kept?: Kept): Box => ({ x: at.x, y: at.y, z: at.z, yaw: at.yaw, label: kept?.label ?? '', pack: new Pack(BOX_PLACES) });
 
 /** Its outline on the map, and from where to where it stands up. */

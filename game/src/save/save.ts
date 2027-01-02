@@ -10,7 +10,7 @@ import { PARKED, type Pose } from '../car/car';
 import { firstBoxes, tuck, type Place } from '../car/glovebox';
 import { RACK, firstParts, partsOf, type Rig } from '../car/parts';
 import type { Roll } from '../camp/bedroll';
-import { REST } from '../camp/numbers';
+import { CANDLE, GREASE, REST } from '../camp/numbers';
 import { WAKES, type Wake } from '../camp/tent';
 import { WAITING } from '../build/plans';
 import { SITES, siteOf, type Site } from '../camp/site';
@@ -71,7 +71,7 @@ const has = <T extends object>(o: T, k: unknown): k is keyof T => typeof k === '
 const spotIn = (place: PlaceId) => (v: unknown): Spot | null => { const { x, z, yaw } = bag(v); return [x, z].every((n) => typeof n === 'number' && Math.abs(n) < halfOf(place)) ? { x: x as number, z: z as number, yaw: num(yaw, 0, -1e6, 1e6) } : null; };
 const stoodIn = (place: PlaceId, v: unknown): Stood | null => { const p = spotIn(place)(v), { y } = bag(v); return p && typeof y === 'number' && Math.abs(y) < 3000 ? { ...p, y } : p; };
 /** What is written on a box you carry whole, and whether the lamp was out. */
-const asItWas = (id: string, v: unknown): { kept?: AsItWas } => { const good = lasts(id), worn = good === null ? 0 : Math.floor(num(bag(v).worn, 0, 0, good - 1)); if (!isWhole(id)) return worn ? { kept: { worn } } : {}; const { label, off } = bag(v), says = typeof label === 'string' ? written(label) : ''; return says || off === true ? { kept: { ...(says ? { label: says } : {}), ...(off === true ? { off } : {}) } } : {}; };
+const asItWas = (id: string, v: unknown): { kept?: AsItWas } => { const good = lasts(id), worn = good === null ? 0 : Math.floor(num(bag(v).worn, 0, 0, good - 1)); const grease = good === null ? 0 : Math.floor(num(bag(v).grease, 0, 0, GREASE.blows)); if (!isWhole(id)) return worn || grease ? { kept: { ...(worn ? { worn } : {}), ...(grease ? { grease } : {}) } } : {}; const { label, off } = bag(v), wax = id === 'whole_candle' ? num(bag(v).wax, 0, 0, CANDLE.burns) : 0, says = typeof label === 'string' ? written(label) : ''; return says || off === true || wax ? { kept: { ...(wax ? { wax } : {}), ...(says ? { label: says } : {}), ...(off === true ? { off } : {}) } } : {}; };
 /** Your pack, and the bags it is in. */
 const kitOf = (pack: Stack[], worn: unknown) => ({ pack, worn: wornOf(worn, placesIn(pack)) });
 const stacks = (v: unknown, /** It is yours, so it says which bag it is in. */ yours = false): Stack[] => list(v).flatMap((s) => { const { id, n, by, kept, mix } = bag(s), at = yours ? spaceOf(bag(s).in) : undefined, k = Math.floor(num(n, 0, 0, 999)); return has(ITEMS, id) && k > 0 ? [{ id: id as ItemId, n: k, ...(typeof by === 'number' && Number.isFinite(by) ? { by } : {}), ...asItWas(id, kept), ...readMix(mix), ...(at ? { in: at } : {}) }] : []; });
@@ -106,7 +106,7 @@ const localOf = (s: Loose, place: PlaceId, half = halfOf(place), spot = spotIn(p
   homes: Object.fromEntries(Object.entries(bag(s.homes)).slice(0, 200).map(([k, v]) => [k, stacks(v)])),
   built: packed(unpack(s.built, half)), plans: packed(unpack(s.plans, half)).slice(0, WAITING), ...((all) => (all.length ? { sites: all } : {}))(list(s.sites).slice(0, SITES).flatMap((v) => { const p = spot(v), q = p && siteOf({ ...bag(v), ...p }); return q ? [q] : []; })), houses: Object.fromEntries(Object.entries(bag(s.houses)).filter((e): e is [string, number[]] => Array.isArray(e[1]) && e[1].length === 3 && e[1].every((n) => typeof n === 'number' && Number.isFinite(n)))),
   boxes: list(s.boxes).slice(0, BOXES).flatMap((b): KeptBox[] => { const p = spot(b), { y, label, shut } = bag(b); return p && typeof y === 'number' && Number.isFinite(y) ? [{ ...p, y, label: typeof label === 'string' ? written(label) : '', stacks: stacks(bag(b).stacks), ...(shut === true ? { shut } : {}) }] : []; }),
-  things: keepThings(list(s.things).slice(0, MOST).flatMap((t) => { const p = spot(t), { id, y, label, until, off, shut, more, rain, tight, dry, soil, trap } = bag(t), m = bag(more); return p && has(FURNISH, id) && typeof y === 'number' && Number.isFinite(y) ? [thingOf(id as FurnId, { ...p, y }, furn(id as FurnId).holds && typeof label === 'string' ? written(label) : '', stacks(bag(t).stacks), num(until, 0, 0, 1e6), off === true, shut === true, { upkeep: stacks(m.upkeep), tools: stacks(m.tools), small: stacks(m.small), due: num(m.due, 0, -1, 1) }, { rain: num(rain, 0, 0, 1e3), tight: tight === true, dry, soil, trap })] : []; })),
+  things: keepThings(list(s.things).slice(0, MOST).flatMap((t) => { const p = spot(t), { id, y, label, until, off, shut, more, rain, tight, dry, wax, soil, trap } = bag(t), m = bag(more); return p && has(FURNISH, id) && typeof y === 'number' && Number.isFinite(y) ? [thingOf(id as FurnId, { ...p, y }, furn(id as FurnId).holds && typeof label === 'string' ? written(label) : '', stacks(bag(t).stacks), num(until, 0, 0, 1e6), off === true, shut === true, { upkeep: stacks(m.upkeep), tools: stacks(m.tools), small: stacks(m.small), due: num(m.due, 0, -1, 1) }, { rain: num(rain, 0, 0, 1e3), tight: tight === true, dry, wax: num(wax, 0, 0, CANDLE.burns), soil, trap })] : []; })),
   cars: carsOf(s, place),
   laid: list(s.laid).flatMap((l) => { const p = spot(l), g = gameOf(l), y = bag(l).y; return p && g && typeof y === 'number' && Number.isFinite(y) ? [{ ...g, ...p, y }] : []; }),
 });

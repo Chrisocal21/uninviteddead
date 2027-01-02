@@ -45,6 +45,13 @@ Things only Chris can judge. Nobody waits for them: work goes on. Newest on top.
 - [ ] **Boiling water:** river water goes into your pot now, over a fire with a grate, at a camp's fire or on a wood stove. Wait until it boils and fill your bottles. At your own first fire you need a grate out of an old barbecue: is that too hard on the first day?
 - [ ] **The workbench:** Crafting tab, by hand: 12 planks and 20 nails. Put a tool in its Tools tab: does it hang on its outline? Are 12 and 20 right? The big one: Mods menu, "A big workbench in front of me". The sliders for the rings are there too
 
+- [ ] **Food for roughing it, at a fire:** open the cooking page. Every dish is there from the start, and under "To cook with" it says what you carry. Cook a stew with broth and one with water, and a steak with camp salt. Look at the bowl in your hand: it shows what went in
+- [ ] **At a prep table or by hand:** camp salt, stew mix, sausage, salted meat. By hand: pemmican, trail mix, a candle
+- [ ] **On the drying rack:** vegetables, berries, corn, salted meat and sausage
+- [ ] **The short way:** Mods menu, "Get an item" has all of it
+- [ ] **How it looks:** is every dish easy to tell from the others? Which one looks wrong?
+- [ ] **The numbers:** is a bar of pemmican too strong? Do 40 blows on a greased axe feel like enough?
+
 ## The new south-west (on the test version, once it has been looked at)
 
 - [ ] **The dirt road:** "Go to", letter R. Walk it from both ends. Does any house look copied, crooked or empty? Your yes lets the new kinds of houses go further

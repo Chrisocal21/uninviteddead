@@ -34,7 +34,7 @@ import { DRYING, RAIN, RING, RING_ROWS, TENT } from './camp/numbers';
 import { foundThings } from './world/found';
 import { Stores, drawn as takenOut, moved as movedIn } from './world/stores';
 import { remember, stored } from './land/shared/settings';
-import { wear as wearOut } from './loot/wear';
+import { GREASED, dryBlade, grease, wear as wearOut } from './loot/wear';
 import { chip, rockKey, stonesIn } from './camp/rocks';
 import { CANS_NEED, FIRE_NEEDS, Trips, fireBy, has, kindle, left as hoursOf, lit as burns, pay, soFar, strung, type Fire } from './camp/camping';
 import { inView, spotFor } from './camp/hearth';
@@ -54,7 +54,7 @@ import { createCookPage, createHalves } from './menu/cooking';
 import { SITES as MOST_SITES, asThing, fits as wouldFit, gets, inWords as sitePart, isFull, labelOf, missing, nailed, partsIn, stillNeeds, throwIn, merged, workAt as offFrom, type Site, type SiteId } from './camp/site';
 import { createSites } from './camp/siteView';
 import { bladeIn, carve, cutSecs, cutsOf } from './animals/cutting';
-import { FIR, HELPS, HURT, SNARE } from './camp/numbers';
+import { FIR, GREASE, HELPS, HURT, SNARE } from './camp/numbers';
 import { emptied as sprung, oddsAt, setAgain, trapText, waits as snares } from './camp/snare';
 import { createSnares, snareModel } from './camp/snareView';
 import { RECIPES, RECIPE_IDS, canCraft, craft, needsOf, type Recipe as Handmade, type RecipeId } from './camp/craft';
@@ -1635,7 +1635,7 @@ async function main() {
   /** Where a barrel stands: at the edge of a roof, under the open sky, or where no rain gets in. */
   const standsAt = (p: Vec): Stands => (shelter({ x: p.x, y: p.y + 0.4, z: p.z }) ? 'inside' : PLOTS.some((q) => Math.hypot(q.p[0].x - p.x, q.p[0].z - p.z) < 60 && sdPolygon(p, q.p) < 1.3) || built!.all.some((q) => isRoof(q.kind) && q.y > p.y + 1 && Math.hypot(q.x - p.x, q.z - p.z) < 3.1) ? 'eaves' : 'open');
   /** It rains into the barrels. With a friend it does so in the game of whoever opened the town. */
-  let rained_ = land.clock.hours; const raining = () => { const now = land.clock.hours, gone = now - rained_; rained_ = now; if (gone <= 0 || (together && !together.room.first)) return; for (const b of placed_) { if (b.trap && snares(b.trap, gone, oddsAt(b, rabbits_))) snaresDrawn.show(placed_); if (b.dry) dries(b, gone, { fire: fireAt(b), rain: land.weather.falls > 0 && standsAt(b) !== 'inside' }); if (land.weather.falls && b.id === 'rain_barrel') fills(b, runsIn(gone, land.weather.falls, standsAt(b))); } };
+  let rained_ = land.clock.hours; const raining = () => { const now = land.clock.hours, gone = now - rained_; rained_ = now; if (gone <= 0 || (together && !together.room.first)) return; for (const b of placed_) { if (b.trap && snares(b.trap, gone, oddsAt(b, rabbits_))) snaresDrawn.show(placed_); if (b.dry) dries(b, gone, { fire: fireAt(b), rain: land.weather.falls > 0 && standsAt(b) !== 'inside' }); if (land.weather.falls && b.id === 'rain_barrel') fills(b, runsIn(gone, land.weather.falls, standsAt(b))); if (b.wax !== undefined && !b.off) b.wax -= gone; } for (const b of placed_.filter((p) => p.wax !== undefined && p.wax <= 0)) { built!.takeAway(b); if (Math.hypot(b.x - player.x, b.z - player.z) < 8) say2('The candle has burned down'); } };
   /** A fire burns beside it. */
   const fireAt = (p: Pt) => burning_.some((f) => Math.hypot(f.x - p.x, f.z - p.z) < DRYING.near);
   const campingOut = (dt: number) => {
@@ -2147,7 +2147,7 @@ async function main() {
     if (prey) return oneOf(prey);
     const site_ = siteHere(true); if (site_) return site_;
     const lamp = pointedAt(placed_.filter((p) => furn(p.id).lamp), eye_(), ahead_(), 2.8);
-    if (lamp && (cast(eye_(), ahead_(), lamp.t, world)?.distance ?? Infinity) > lamp.t - 0.3) { const { p } = lamp, dark = !p.off && !shines(p, power.g?.on ? power.g : null); return yours({ is: 'thing', p }, dark ? [] : [{ say: p.off ? 'light it' : 'put it out', act: () => { if (p.off) delete p.off; else p.off = true; sounds.click(); return ''; } }], dark ? '. No power: it needs a running generator near by' : ''); }
+    if (lamp && (cast(eye_(), ahead_(), lamp.t, world)?.distance ?? Infinity) > lamp.t - 0.3) { const { p } = lamp, dark = !p.off && !shines(p, power.g?.on ? power.g : null); return yours({ is: 'thing', p }, dark ? [] : [{ say: p.off ? 'light it' : 'put it out', act: () => { if (p.off) delete p.off; else p.off = true; sounds.click(); return ''; } }], dark ? '. No power: it needs a running generator near by' : p.wax !== undefined ? `. Good for another ${Math.max(1, Math.round(p.wax))} hour${Math.round(p.wax) > 1 ? 's' : ''}` : ''); }
     const book_ = toRead(false); if (book_) return book_;
     const prep_ = tableHere('prep'), craft_ = tableHere('craft'); if (prep_) return prepping(false, prep_); if (craft_) return yours({ is: 'thing', p: craft_ }, [{ say: craft_.more ? 'make something at the workbench' : 'make something at the table', now: true, act: () => { openTable(); return ''; } }, ...(craft_.more ? [{ say: `open ${craft_.label ? `it: ${craft_.label}` : 'its tabs'}`, act: () => { openUp(craft_ as unknown as Box); return ''; } }] : [])]); const flat_ = prepping(true); if (flat_) return flat_;
     const mine_box = boxHere(); if (mine_box) return yours(boxMine(mine_box), [{ say: `open ${mine_box.label ? `the ${'id' in mine_box ? furn((mine_box as Placed).id).name.toLowerCase() : 'box'}: ${mine_box.label}` : 'id' in mine_box ? `the ${furn((mine_box as Placed).id).name.toLowerCase()}` : 'your storage box'}`, act: () => { openUp(mine_box); return ''; } }]);
@@ -3119,6 +3119,7 @@ async function main() {
       ...(pack.count('generator') ? [{ id: 'power', label: 'Generator', does: 'Set it down', group: 'For camp', about: 'A work light and a lot of noise. One propane tank off a grill is about a night of it, and every one of the dead near it comes to look.', pic: thumbs.css('generator'), needs: need({ generator: 1 }), ready: true, act: placed(setPower) }] : []),
       ...RECIPE_IDS.map((id) => { const it: Handmade = RECIPES[id], any = it.any, best = any?.of.find((i) => pack.count(i)) ?? any?.of[0];
         return { id, label: it.label, ...SAID[id], pic: thumbs.css(it.gives.id), needs: [...need(needsOf(pack, it)), ...(any ? [{ name: any.name.replace(/^a /, '').replace(/^./, (c) => c.toUpperCase()), pic: thumbs.css(best!), need: 1, have: any.of.reduce((n, i) => n + pack.count(i), 0) }] : []), ...(it.tool ? [tool(it.tool)] : [])], ready: canCraft(pack, id), act: () => { const { made, say } = craft(pack, id); if (made) { if (it.tool === 'hammer') sounds.clank(0.3); else sounds.scuff(); if (id === 'planks') did('planks'); } return say; } }; }),
+      { id: 'grease', label: 'Grease a blade', does: 'Grease it', group: 'Tools', about: `Tallow, rubbed on a stone axe or a stone pickaxe. For the next ${GREASE.blows} blows it wears half as fast.`, pic: thumbs.css('tallow'), needs: [...need({ tallow: 1 }), { name: 'Stone axe or stone pickaxe', pic: thumbs.css('stoneaxe'), need: 1, have: GREASED.reduce((n, i) => n + pack.count(i), 0), tool: true }], ready: pack.count('tallow') > 0 && !!dryBlade(pack), act: () => { const s = grease(pack); if (!s) return pack.count('tallow') ? 'There is enough tallow on it already' : 'You need tallow'; sounds.scuff(); return `Greased: ${ITEMS[s.id].name}`; } },
       ...TABLE_IDS.map((id): Craftable => ({ id, label: TABLES[id].label, group: 'Tables', about: { prep: 'A plain wood table with a board, a hand grinder, a mortar and a bowl. Everything food goes through before the fire.', craft_table: 'A heavy top, a vice and drawers down one side. Here you make tools, nails, a fire barrel and more.' }[id], pic: stills.get(id) ?? null, needs: [...need(TABLES[id].needs), tool('hammer')], ready: has(pack, TABLES[id].needs) && pack.count('hammer') > 0, does: 'Pick a spot for it', starts: 'Mark it out and begin', act: markOut(id) })),
       ...STAND_IDS.map((id): Craftable => { const { label, needs, group, about, hand }: Stand = STANDS[id], pack = id === 'tent' ? forTent() : pack_, need = (n: Partial<Record<ItemId, number>>) => needOf(n, pack); return { id, label, group, about, pic: stills.get(id === 'wood_box' ? 'storage_chest' : id) ?? null, needs: [...need(needs), ...(hand ? [] : [tool('hammer')])], ready: has(pack, needs) && (!!hand || pack.count('hammer') > 0), does: 'Pick a spot for it', starts: 'Mark it out and begin', act: markOut(id) }; }),
     ], bench = atBench_(), atIt = (c: Craftable) => (c.id in STANDS && !(STANDS[c.id as StandId] as Stand).hand && !(STANDS[c.id as StandId] as Stand).anywhere) || (c.id in RECIPES && !!(RECIPES[c.id as RecipeId] as Handmade).table);
