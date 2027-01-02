@@ -9,11 +9,11 @@ In this order. Nothing goes live without Chris's yes.
 - [x] 3. Cutting up an animal: meat, a hide and bones, faster with a better blade (medium)
 - [x] 4. Boil river water in a pot you can see, on a grate and on a stove (large). The wood stove you build takes it and burns branches. **Chris:** what do the old kitchen stoves in the houses burn after 18 years? Until you say, they stay dead
 - [x] 5. In between: the tent costs 10 sticks and 4 rope (small)
-- [ ] On the side (one helper, branch `wip/farm`): the farm (large)
+- [x] On the side (one helper, branch `wip/farm`): the farm (large)
   - [x] Seeds from every harvest
   - [x] Build your own planter box
-  - [ ] Seeds from wild plants, and four new wild plants
-  - [ ] Every plant has a use: broth, salad, yarrow bandage
+  - [x] Seeds from wild plants, and four new wild plants
+  - [x] Every plant has a use: broth, salad, yarrow bandage
 
 ## Tomorrow, Jan 2
 

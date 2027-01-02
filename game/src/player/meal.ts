@@ -9,7 +9,7 @@ import type { Using } from './use';
 type Meal = { way: 'tip' | 'bite'; long: number; crisp?: boolean; /** It hisses when it opens. */ fizz?: boolean; /** Held the other way up. */ flip?: boolean };
 export const MEALS: Partial<Record<ItemId, Meal>> = {
   water: { way: 'tip', long: 0.23 }, soda: { way: 'tip', long: 0.122, fizz: true }, energyDrink: { way: 'tip', long: 0.157, fizz: true }, beer: { way: 'tip', long: 0.122, fizz: true }, beans: { way: 'tip', long: 0.11 },
-  jerky: { way: 'bite', long: 0.15 }, candy: { way: 'bite', long: 0.13 }, crackers: { way: 'bite', long: 0.15, crisp: true }, cooked: { way: 'bite', long: 0.14 },
+  jerky: { way: 'bite', long: 0.15 }, candy: { way: 'bite', long: 0.13 }, crackers: { way: 'bite', long: 0.15, crisp: true }, cooked: { way: 'bite', long: 0.14 }, dried: { way: 'bite', long: 0.15 }, driedFish: { way: 'bite', long: 0.15 },
   corn: { way: 'bite', long: 0.18, crisp: true }, carrot: { way: 'bite', long: 0.18, crisp: true, flip: true }, potato: { way: 'bite', long: 0.1, crisp: true }, tomato: { way: 'bite', long: 0.075 },
   berries: { way: 'bite', long: 0.05 }, huckle: { way: 'bite', long: 0.05 }, baneberry: { way: 'bite', long: 0.05 }, grilled: { way: 'bite', long: 0.24, crisp: true }, stew: { way: 'tip', long: 0.14 },
   chowder: { way: 'tip', long: 0.15 }, nettleSoup: { way: 'tip', long: 0.15 }, chili: { way: 'tip', long: 0.15 }, beanSoup: { way: 'tip', long: 0.15 }, cobbler: { way: 'tip', long: 0.15 }, berryTea: { way: 'tip', long: 0.09 }, coffee: { way: 'tip', long: 0.09 },
