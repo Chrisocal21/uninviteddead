@@ -45,6 +45,12 @@ Years later the parents do make it home. They find an empty house, board it up, 
 - Idea: Wes was 8 to 10 when it began, so he is in his late twenties now, and Nora is around 30
 - Idea: a part of her still sees the little brother, and he wants her to trust him. She saves him the last of something. He carves her name into things. They both remember the last thing mom said, and they remember it differently
 
+### Nora's journal
+
+- **Chris:** it is the "story master". The story is told through her eyes, and it opens up a piece at a time, when you finish something. What counts as finished is open
+- **Chris:** it is an old one, maybe a gift from one of the last times all four were together. So the first pages are from back then, and the new ones are about now. You learn about her past in it
+- Yes, tonight: **she has had it on her the whole time,** from the first minute of the game
+
 ### When they talk
 
 - **Chris:** by the campfire, after a long day, the real pain comes up. "Do you ever wonder what mom and dad are doing?" Short, and it has to hit the spot. Never the same twice, even after 100 days
@@ -70,7 +76,7 @@ Years later the parents do make it home. They find an empty house, board it up, 
 - **Chris:** three or four of the dead are in the bushes across the road, on the far side of the car. The car sets them off. You are walking the other way, with your back to them. You find out because your companion turns around, or because you hear the growl
 - **Chris:** two or three reach you, and you fight them yourselves. The last one is slow. It gets close, a rifle cracks, and it drops. That is the neighbor
 - **Chris, settled:** he is **out by the road, close to where the car stopped.** You walk up to him, he gives you water, and then you go home. **Without him.** "No extra filler, nothing."
-- **Chris:** they come with a pistol each, a hunting knife, the clothes they wear, a tarp, a sleeping bag and an empty water bottle. They drank it all on the way
+- **Chris:** they come with a pistol each, a hunting knife, the clothes they wear, a tarp, a sleeping bag and an empty water bottle. They drank it all on the way. Nora has her journal
 - **Chris:** they see the trader's camp as they turn into their dirt road, and don't walk past him
 - **Chris:** that is the whole campaign. Get there, meet the neighbor, walk home. After that everybody does what they want
 - Yes: no long movies. A few very short moments, and you stay in control
@@ -190,14 +196,13 @@ Years later the parents do make it home. They find an empty house, board it up, 
 
 They are from Dec 30 and 31, before the two arrived together. Chris decides.
 
-1. **Nora's journal.** **Chris:** it is the "story master". The story is told through her eyes, and it opens up a piece at a time, when you finish something. It is an old one, maybe a gift from one of the last times all four were together. The first pages are from back then, and the new ones are about now. She used to find it again on her way home alone. **So where does she have it from now?** Idea: she has had it on her the whole time
-2. **The family's box,** under a loose board in Wes's old room. He hid it there as a boy and never told anybody. In it: dad's pocket knife, mom's old brass compass for Nora, keepsakes and photos, and a roll from the last time all four were together. Yes: small things that still work go in it too, like a music box or a Walkman with one tape. **Chris:** they take it along and keep adding to it. If it stays, there are two finds: that old roll, and the film with the parents
-3. **Wes's field guide,** a book about surviving in nature, from his time in the Scouts. His dad gave it to him. Idea: dad's notes are in the margins. Nora's journal tells the story, his book is the know-how
-4. **The carved tree** with the initials of the whole family, somewhere in town. Yes: with dad's knife you can cut one new mark for this year. Nobody tells you to
-5. **Mom's garden.** **Chris:** she was the one who planted things, and she had books about all of it. It would fit the field behind the house
-6. **The family's rule.** Yes: if we get separated, we meet at home. It would explain why all of them went back to Concrete, one after the other
-7. **Nora's map,** drawn over the years, with every place where she looked for their parents, crossed out one by one
-8. **When does the neighbor tell them about their parents?** Not at the first meeting any more, because that one is only the water
+1. **The family's box,** under a loose board in Wes's old room. He hid it there as a boy and never told anybody. In it: dad's pocket knife, mom's old brass compass for Nora, keepsakes and photos, and a roll from the last time all four were together. Yes: small things that still work go in it too, like a music box or a Walkman with one tape. **Chris:** they take it along and keep adding to it. If it stays, there are two finds: that old roll, and the film with the parents
+2. **Wes's field guide,** a book about surviving in nature, from his time in the Scouts. His dad gave it to him. Idea: dad's notes are in the margins. Nora's journal tells the story, his book is the know-how
+3. **The carved tree** with the initials of the whole family, somewhere in town. Yes: with dad's knife you can cut one new mark for this year. Nobody tells you to
+4. **Mom's garden.** **Chris:** she was the one who planted things, and she had books about all of it. It would fit the field behind the house
+5. **The family's rule.** Yes: if we get separated, we meet at home. It would explain why all of them went back to Concrete, one after the other
+6. **Nora's map,** drawn over the years, with every place where she looked for their parents, crossed out one by one
+7. **When does the neighbor tell them about their parents?** Not at the first meeting any more, because that one is only the water
 
 ## 14. Out
 
@@ -210,6 +215,7 @@ They are from Dec 30 and 31, before the two arrived together. Chris decides.
 | He walks home with them, or tells them a lot at the start | He gives them water, and they go |
 | The trader gives the first water | The neighbor does |
 | Wes goes back for a camera of his own | It is dad's |
+| Nora finds her journal again on her way home | She has had it on her the whole time |
 | Home is a brown house by Main Street | The house at the end of the dirt road |
 | The car guy lives in Concrete | He is in Rockport |
 
