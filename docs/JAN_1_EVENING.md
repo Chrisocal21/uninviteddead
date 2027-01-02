@@ -132,9 +132,47 @@ What is hidden where stands in his private notes, and so does the story. This re
 - [ ] **Chris:** balls lie about, and you can pick them up and throw them
 - **Chris:** forget everything outside of this town for now. It is the only map there is
 
+## 8. Hunting and cooking
+
+- [ ] **Yes:** what lives here: deer, rabbits, grouse, now and then an elk, and a black bear as the rare dangerous one. Today the game has deer, rabbit, boar and bear, so grouse and elk are new. The boar is not on the list. **Open:** does it go?
+- [ ] **Yes:** before you have a bow, you set snares, out of rope and sticks, on a rabbit trail, and look again later. The pistol gets you a deer too, but it is loud and brings the dead
+- [ ] **Yes:** you cut an animal up with the hunting knife from the first day. You walk up and hold a key. It gives meat, a hide and bones. A better blade is faster and gets you more. The hide is for the bellows of the forge. **Idea:** a short fade, no close look at it
+- [ ] **Yes:** or you bring the whole animal to camp first and waste nothing. Three ways: you drag it, slowly and without running. You make a **travois,** two long poles with a net between them, and pull it behind you, faster. Later it goes in the bed of the pickup
+- [ ] **Chris: what becomes of cooked meat you have too much of.** Cooked meat and water make **broth.** With vegetables it is **vegetable broth.** With potatoes and carrots it is **stew.** **Yes:** broth is boiled, so it is safe, and it helps against thirst as well. **Idea:** meat that is past saving is bait for snares and fishing
+- [ ] **Chris asked if cooked meat can go on the drying rack.** On the phone the chat said no. **That was wrong, it can:** the USDA even tells you [to heat the meat first and dry it after](https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/meat-fish/jerky). So leftovers have two ways: the pot or the rack
+- [ ] How long it keeps: raw about a day, cooked a day or two, dried about a week
+
+### Jars
+
+- [ ] **Chris:** you put food up in jars. A jar is a jar with its lid on it, for good: fill it, eat it, wash it, fill it again. **No separate lids,** nothing to trade for and nothing to make. How many jars you have found is the limit
+- [ ] **Chris:** a **jar crate,** like a milk crate. It fits on shelves like the boxes do, at home and in the camper, and in the bed of the truck. **Idea:** it holds twelve
+
+## 9. The garden and the greenhouse
+
+- [ ] **Yes:** the first four crops are corn, potatoes, carrots and beans. Seeds lie in sheds and in the hardware store, **Chris:** and everywhere else you can salvage them
+- [ ] **Yes:** you keep seed from your own harvest: a few potatoes, some dried cobs. So a garden that runs feeds itself
+- [ ] **Chris:** more than one harvest in a season, or it is not worth it. **Yes:** beans and carrots two or three, potatoes two, corn one big one. **Idea:** three to five days to grow, water every day, a day without it slows it down. Today dry soil only makes it wait and nothing dies (`farm/garden.ts`)
+- [ ] **Chris:** you farm right in the ground too, not only in the boxes, as in Open Most Days: **hoe, plant, water,** row by row, and you can dig in certain spots. **Take that code as it is,** with its watering. It becomes our own copy, so a change here breaks nothing there. Our `farm/garden.ts` came from there already, made much smaller
+- [ ] **Yes:** boxes by the house for the small things, rows in the field behind it. A watering can first, then hoses and pipes
+- [ ] **Chris: hydroponics, in a building of its own.** It has places to put things in, like the page where you put on clothes: a barrel you found goes in, then the next one. Every barrel makes it run longer without you, and every barrel in there is one you don't have for cooking water. **Yes:** a pump and a solar panel go in the same way
+- [ ] **Yes:** what grows in it: lettuce, herbs, tomatoes, peppers, strawberries. What grows underground stays in the ground. It fits step 8 and 9 in [POWER_AND_WATER.md](POWER_AND_WATER.md)
+
+## 10. A second place: the river camp
+
+- [ ] **Chris:** you can build and hold more than one place. Down at the lower river by the kayak launch (40): a little house, a dock to fish from, and your things down there. It is far from home, all the way across the map by the highway, so it is worth staying a few days
+- **Chris:** it is the test for having several bases, before other towns open
+- [ ] **Idea:** trout all year, salmon only in the fall
+
+## 11. Night, the phone, and what you may not break
+
+- [ ] **Chris:** nights are really, really dark. No street lights. The moon, a torch, a lantern or a flashlight, or you stay in by the fire
+- [ ] **Chris, decided before:** early on a radio with a crank charges the phone (10 in [TWO_LANES.md](TWO_LANES.md)). **Idea:** it lies in an emergency kit at home
+- [ ] **Chris:** you can't take apart or use up something the story still needs
+
 ## Still open
 
-- The woman with the barge: does she stay next to the new trader? **Idea:** she lives out on the river, you only reach her with the kayak, and she trades fish and clay. Chris wants to think about it
+- The boar: does it stay, now that Chris has said what lives here?
+- **Parked by Chris:** the trader with the barge. She is out for now and kept for later
 - The questions under the lure tower
 
 ## Where it goes in the year
@@ -143,9 +181,10 @@ Claude's sorting, as agreed in [ROADMAP.md](ROADMAP.md). It is not on the page a
 
 | When | What |
 |---|---|
-| January | Tent, rain, the weather switches, the pickup body |
+| January | Tent, rain, the weather switches, the pickup body, dark nights, snares, the travois, broth and stew |
 | February | Sheriff station, pawn shop, cabin, the pond |
 | May, roads and wheels | Pieces you swap, the camper, the wagon and the 4x4, fuel cans |
-| June, grow it | The clearing, corn, the still, pipes to the garden |
+| June, grow it | The clearing, rows in the ground, corn, the still, pipes to the garden, the river camp |
 | August, something is out there | The lure tower, the quiet town and the animals, the airfield alarm |
+| October, getting ready | Jars and the jar crate, the greenhouse |
 | 2028 | The dam, the handset for the radio |
