@@ -154,3 +154,11 @@ Cutting up an animal is job 3 on tonight's list and stays there. Snares, draggin
 
 - The deer leg has its two final pictures, and its style is the one for the other parts. The model itself is not done yet
 - **Learned:** ChatGPT copied the cartoon bones of the mock-up. The mock-ups are for size and pose only, the prompt says what the real thing looks like. [PROMPT.md](mockups/animal-parts/PROMPT.md) is corrected
+
+## 10. Animals you can live on: rabbit and deer now
+
+- **Chris, 10:01 PM:** "Right now you can't really survive without animals, and there wasn't animals on there, so we might as well fix this." Rabbit and deer, with all the deer meat
+- **Why he saw none:** the herds in `animals/herds.ts` still stand where the old, small map was. 13 deer and 9 rabbits for the whole town, and none on the land that came later. From the new start the nearest deer is about 800 m away, the nearest rabbit about 1,100 m
+- **First job:** herds on all of the new land, close to the start as well
+- **Second job:** a deer gives legs, ribs, steaks, a hide, bones and sometimes antlers, a rabbit gives a whole rabbit and its pelt. Plain shapes until the Meshy models are there
+- **After that, not tonight:** where the shot hits, and following the blood (part 5)
