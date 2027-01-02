@@ -5,7 +5,7 @@ import { OURS } from '../world/names';
 
 /** Any one of these will do for one part of a dish. The least worth having comes first. */
 export const PARTS = {
-  grounds: ['grounds'], river: ['river'], meat: ['raw'], fish: ['fish'], flesh: ['fish', 'cubes', 'raw', 'rabbit', 'dried', 'driedFish', 'grilled', 'cooked'], root: ['carrot', 'potato', 'onion'], green: ['nettle', 'cattail', 'oyster', 'onion', 'lettuce', 'carrot', 'tomato', 'potato', 'corn'], fruit: ['berries', 'huckle', 'strawberry'], huckle: ['huckle'], nettle: ['nettle'], oyster: ['oyster'], cattail: ['cattail'], board: ['plank'], patty: ['pink', 'patty'], skewer: ['redSkewers', 'skewer'], dough: ['dough'], cubes: ['cubes'], mince: ['ground', 'cubes', 'raw'], chopped: ['chopped'], rub: ['rub'], beans: ['beans'], corn: ['corn'], potato: ['potato'], onion: ['onion'], tomato: ['tomato'], crackers: ['crackers'], water: ['river', 'water'], roast: ['cooked'], leg: ['leg'], ribs: ['ribs'], rabbit: ['rabbit'],
+  grounds: ['grounds'], river: ['river'], meat: ['raw'], fish: ['fish'], flesh: ['fish', 'cubes', 'raw', 'rabbit', 'dried', 'driedFish', 'grilled', 'cooked'], root: ['carrot', 'potato', 'onion'], green: ['nettle', 'cattail', 'oyster', 'onion', 'lettuce', 'carrot', 'tomato', 'potato', 'corn'], fruit: ['berries', 'huckle', 'strawberry'], huckle: ['huckle'], nettle: ['nettle'], oyster: ['oyster'], cattail: ['cattail'], board: ['plank'], patty: ['pink', 'patty'], skewer: ['redSkewers', 'skewer'], dough: ['dough'], cubes: ['cubes'], mince: ['ground', 'cubes', 'raw'], chopped: ['chopped'], rub: ['rub'], beans: ['beans'], corn: ['corn'], potato: ['potato'], onion: ['onion'], tomato: ['tomato'], crackers: ['crackers'], water: ['river', 'water'], roast: ['cooked'], leg: ['leg'], ribs: ['ribs'], rabbit: ['rabbit'], fat: ['fat'],
 } as const satisfies Record<string, readonly ItemId[]>;
 export type Part = keyof typeof PARTS;
 /** What the page calls each part, and where you get it. */
@@ -16,7 +16,7 @@ export const PART_NAMES: Record<Part, { name: string; from: string }> = {
   cubes: { name: 'Cut meat', from: 'Cut raw steaks up at a prep table' }, mince: { name: 'Meat, ground, cut or whole', from: 'Hunt deer, boar or rabbits' }, chopped: { name: 'Chopped onion', from: 'Cut an onion up at a prep table' }, rub: { name: 'Nettle and onion rub', from: 'Crush nettles and onions at a prep table' },
   beans: { name: 'Can of beans', from: 'Search kitchens and shops' }, corn: { name: 'Corn', from: 'Grow it, or look in old gardens' }, potato: { name: 'Potatoes', from: 'Grow them, or look in old gardens' }, onion: { name: 'Onion', from: 'Grow them, or look in old gardens' },
   tomato: { name: 'Tomato', from: 'Grow them, or look in old gardens' }, crackers: { name: 'Crackers', from: 'Search kitchens and shops' }, water: { name: 'Water, any kind', from: 'Fill a bottle at the river' }, roast: { name: 'Cooked steak', from: 'Cook a raw steak over a fire' },
-  leg: { name: 'Deer leg', from: 'Cut up a deer' }, ribs: { name: 'Rack of ribs', from: 'Cut up a deer' }, rabbit: { name: 'Skinned rabbit', from: 'Cut up a rabbit, or catch one in a snare' },
+  leg: { name: 'Deer leg', from: 'Cut up a deer' }, ribs: { name: 'Rack of ribs', from: 'Cut up a deer' }, rabbit: { name: 'Skinned rabbit', from: 'Cut up a rabbit, or catch one in a snare' }, fat: { name: 'Fat', from: 'Cut up a deer, a boar or a bear' },
 };
 /** In a pan over the flames, in a pot that hangs over them, or straight on the grate. */
 export type Where = 'fire' | 'pot' | 'grate';
@@ -59,6 +59,7 @@ export const RECIPES = {
   roastLeg: { name: 'Roast leg', about: 'A whole leg over the fire. It takes its time and half the grate, and then it feeds you four times.', needs: { leg: 1 }, where: 'grate', secs: PIECES.leg.roasts, makes: 'roastLeg', gives: PIECES.leg.helpings, big: true, wide: true, grated: true, buff: null, known: true },
   ribs: { name: 'Grilled ribs', about: 'Bones down on the hot iron, until the meat comes off by itself.', needs: { ribs: 1 }, where: 'grate', secs: PIECES.ribs.roasts, makes: 'roastRibs', big: true, wide: true, grated: true, buff: null, known: true },
   rabbit: { name: 'Roast rabbit', about: 'Whole, on its back, over the fire or in a pan. Enough for one hungry person.', needs: { rabbit: 1 }, where: 'grate', secs: PIECES.rabbit.roasts, makes: 'roastRabbit', big: true, wide: true, buff: null, known: true },
+  tallow: { name: 'Tallow', about: 'Fat, melted slowly in a pan and left to set. It keeps for a month, and half of what follows is made with it.', needs: { fat: 1 }, where: 'fire', secs: 40, makes: 'tallow', buff: null, known: true },
 } as const satisfies Record<string, Recipe>;
 export type RecipeId = keyof typeof RECIPES;
 export const RECIPE_IDS = Object.keys(RECIPES) as RecipeId[];

@@ -2,6 +2,7 @@
 import { PARTS, PART_NAMES, RECIPES, RECIPE_IDS, gather, goodText, portions, type Part, type Recipe, type RecipeId } from '../camp/recipes';
 import type { Thumbs } from '../hud/thumbs';
 import { item, type ItemId, type Pack } from '../loot/loot';
+import { keepsText } from '../loot/spoil';
 import { again, make, press } from './pages';
 
 export type CookNow = { pack: Pack; known: ReadonlySet<RecipeId>; /** The fire you stand at, in words, or null. */ fire: string | null; /** Is it a stove? */ stove: boolean; /** How many portions of this still find a place on it. */ room(id: RecipeId): number; /** What it takes besides and you do not have: a pan, a pot, a grate. Or ''. */ lacks(id: RecipeId): string; /** Back to the game, and it goes over the fire. Why not, or ''. */ cook(id: RecipeId, portions: number): string };
@@ -26,7 +27,7 @@ export function createCookPage(root: HTMLElement, thumbs: Thumbs, look: () => Co
     picture(right, r.makes, `big${knows ? '' : ' unknown'}`); make('h2', right, knows ? r.name : 'A recipe you do not know');
     if (!knows) { make('p', right, 'People here wrote their recipes on cards: look in kitchens, in the cupboards and the fridge. The diner, the tavern, the bakery and the bookstore each have a book lying on the counter.'); return; }
     make('p', right, r.about);
-    make('h3', right, 'It does'); const does = make('ul', right, '', 'good'); make('li', does, `Gives back ${worth(r.makes)}`); for (const buff of [r.buff, r.also]) if (buff) make('li', does, goodText({ buff }));
+    make('h3', right, 'It does'); const does = make('ul', right, '', 'good'); make('li', does, worth(r.makes) ? `Gives back ${worth(r.makes)}` : 'To cook with'); if (keepsText(r.makes)) make('li', does, keepsText(r.makes)); for (const buff of [r.buff, r.also]) if (buff) make('li', does, goodText({ buff }));
     const { short } = gather(id, pack, many), list = (make('h3', right, many > 1 ? `It takes, for ${many}` : 'It takes'), make('ul', right));
     for (const [part, n] of Object.entries(r.needs) as [Part, number][]) {
       const of = PARTS[part] as readonly ItemId[], need = n * many, miss = short[part] ?? 0, li = make('li', list, '', miss ? 'short' : 'ok'); picture(li, of.find((i) => pack.count(i)) ?? of[0]);

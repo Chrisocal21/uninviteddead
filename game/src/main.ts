@@ -53,7 +53,7 @@ import { createCookPage, createHalves } from './menu/cooking';
 import { SITES as MOST_SITES, asThing, fits as wouldFit, gets, inWords as sitePart, isFull, labelOf, missing, nailed, partsIn, stillNeeds, throwIn, merged, workAt as offFrom, type Site, type SiteId } from './camp/site';
 import { createSites } from './camp/siteView';
 import { bladeIn, carve, cutSecs, cutsOf } from './animals/cutting';
-import { HELPS, HURT, SNARE } from './camp/numbers';
+import { FIR, HELPS, HURT, SNARE } from './camp/numbers';
 import { emptied as sprung, oddsAt, setAgain, trapText, waits as snares } from './camp/snare';
 import { createSnares, snareModel } from './camp/snareView';
 import { RECIPES, RECIPE_IDS, canCraft, craft, needsOf, type Recipe as Handmade, type RecipeId } from './camp/craft';
@@ -2043,7 +2043,7 @@ async function main() {
   const offFire = (d: Dish): string => {
     const stage = stageAt(d.id, d.secs), all = offIt(d); if (!all) return 'It is not done yet'; dishes.splice(dishes.indexOf(d), 1); dished(); sounds.clank(0.4);
     if (stage === 'raw' || stage === 'nearly') { const fits_ = take(all); return `${item(all[0].id).ills ? 'Still red in the middle. Put it back on, or it will make you sick' : 'As raw as before'}${fits_ ? '' : FULL_}`; }
-    const fits = take(all), { name } = DISHES[d.id], good = goodText(DISHES[d.id]); if (stage !== 'burnt') { did('meal'); if (d.id === 'stew') did('stew'); } if (stage !== 'charred') moment(stage === 'burnt' ? 'burnt' : 'dish'); if (stage === 'done' && !name.endsWith('s')) lived('meal', { what: name.toLowerCase() });
+    const fits = take(all), { name } = DISHES[d.id], good = goodText(DISHES[d.id]); if (stage !== 'burnt' && eaten(DISHES[d.id].makes)) { did('meal'); if (d.id === 'stew') did('stew'); } if (stage !== 'charred') moment(stage === 'burnt' ? 'burnt' : 'dish'); if (stage === 'done' && !name.endsWith('s')) lived('meal', { what: name.toLowerCase() });
     return `${stage === 'done' ? `Ready: ${told(all[0])}${good && d.id !== lately_ ? `. ${good}` : ''}` : stage === 'charred' ? `${name}: a bit black, but it will do` : `${name}: burnt. Hardly a meal`}${fits ? '' : FULL_}`;
   };
   /** One, or all that lie there. */
@@ -2251,6 +2251,8 @@ async function main() {
     const apart_ = apartHint(); if (apart_) return apart_;
     if (deckAt(player.x, player.z, player.y) > -Infinity || insideAt(player.x, player.z)) return null;
     const tree = valley.trunksNear(player.x, player.z, 1.1).find((t) => t.top === Infinity && !bareNow(t) && facing(player, t, 4) !== null);
+    const tips_ = tree && tree.r <= FIR.young && trees_.all(tree.x, tree.z, 0.5).some((t) => t.kind === 'pine') && pack.room('firTips') ? `tips:${plant_(tree)}` : null; // the soft ends of a young one, as long as they are in reach
+    if (tree && tips_ && (picked.get(tips_) ?? 0) <= land.clock.hours) return oneOf({ key: tips_, list: [...(pack.room('branch') ? [{ say: 'gather branches', act: () => { gather('branch', axeIn(pack) ? BY_HATCHET : BY_HAND, tree); return ''; } }] : []), { say: 'pick fir tips', act: () => { const got = FIR.tips - pack.add({ id: 'firTips', n: FIR.tips }); if (!got) return 'Your pack is full'; picked.set(tips_, land.clock.hours + FIR.back); noise('pick'); return `Picked: ${told({ id: 'firTips', n: got })}. Good for tea`; } }], also: isAxe(arms.id) ? `. ${keyFor('fire')} to cut it down` : axeIn(pack) ? `. ${keyFor('melee')} for your ${ITEMS[axeIn(pack)!].name.toLowerCase()}` : '' });
     if (tree && pack.room('branch')) return { hint: `${key} to gather branches${isAxe(arms.id) ? `. ${keyFor('fire')} to cut it down` : axeIn(pack) ? `. ${keyFor('melee')} for your ${ITEMS[axeIn(pack)!].name.toLowerCase()}` : ''}`, act: () => gather('branch', axeIn(pack) ? BY_HATCHET : BY_HAND, tree) };
     if (!tree && valley.trunksNear(player.x, player.z, 1.1).some((t) => t.top === Infinity && bareNow(t) && facing(player, t, 4) !== null)) return { hint: 'No loose branches left on this one' };
     const stone = stony(); if (stone) return stone;

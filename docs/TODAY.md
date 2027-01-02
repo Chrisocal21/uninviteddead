@@ -23,6 +23,15 @@ In this order. Nothing goes live without Chris's yes.
 - [x] 4. Snares for rabbits (medium)
 - [x] 5. Chris's real models in the place of the simple shapes: leg, ribs, skinned rabbit, pelt (medium). True size, no holes, 1,500 triangles at most. Ribs and a whole rabbit now take two places on the grate, as the leg does; in a pan a rabbit takes one
 
+**Then, from 10:40 PM: food for roughing it.** Part 11 of JAN_1_LATE.md on the branch `notes`. One after the other, pushed after each.
+
+- [x] F1. Fat, tallow, salt, pepper, cornmeal, fir tips, and vegetables, berries and corn on the drying rack (medium)
+- [ ] F2. Camp salt, stew mix and sausage (medium)
+- [ ] F3. Food that keeps: pemmican, salted jerky, dry sausage, hardtack, parched corn, trail mix (medium)
+- [ ] F4. Hot food: bone broth and the new camp stew, then nine more (large)
+- [ ] F5. A look of its own for every finished food, and a bowl that shows what went in (large)
+- [ ] F6. Candle and greased blade (small)
+
 ## Tomorrow, Jan 2
 
 Suggested by Claude. **Chris:** nothing here starts before your yes.

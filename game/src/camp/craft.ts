@@ -1,7 +1,7 @@
 /** Things you make: in your hands anywhere, and the better ones at a crafting table. Pure rules. What stands on the ground (fires, bedrolls, boxes) has its own rules. What only a special bench makes is not in here (docs/CRAFTING.md). */
 import { ITEMS, told, type ItemId, type Pack, type Stack } from '../loot/loot';
 import { has, pay, soFar, type Need } from './camping';
-import { BY_HAND, PIECES, PLANTER, RAGS, SNARE, TENT } from './numbers';
+import { BY_HAND, PIECES, PLANTER, RAGS, SALT, SNARE, TENT } from './numbers';
 
 export type Recipe = { label: string; needs: Need; /** Any one of these will do as well. */ any?: { of: readonly ItemId[]; name: string }; /** This one does for all of that one, and it is used first. */ instead?: Partial<Record<ItemId, ItemId>>; /** You need to have it, and you keep it. */ tool?: ItemId; gives: Stack; /** Makes as many as you have the makings for. */ all?: true; /** Only at a crafting table. */ table?: true };
 export const RECIPES = {
@@ -11,6 +11,7 @@ export const RECIPES = {
   rough: { label: 'Rough bandage', needs: BY_HAND.rough, gives: { id: 'rough', n: 1 } },
   yarrowWrap: { label: 'Yarrow bandage', needs: BY_HAND.yarrowWrap, gives: { id: 'yarrowWrap', n: 1 } },
   salad: { label: 'Garden salad', needs: BY_HAND.salad, gives: { id: 'salad', n: 1 } },
+  salt: { label: 'Salt off the block', needs: { saltBlock: 1 }, gives: { id: 'salt', n: SALT.block } },
   pitch: { label: 'Pitch', needs: { sap: 2, drywood: 1 }, gives: { id: 'pitch', n: 1 } },
   strips: { label: 'Rope from rawhide', needs: { rawhide: 1 }, gives: { id: 'rope', n: 3 } },
   pelts: { label: 'Rawhide from pelts', needs: { dryPelt: PIECES.pelts }, gives: { id: 'rawhide', n: 1 } },
@@ -35,6 +36,7 @@ export const SAID: Record<RecipeId, { group: string; about: string }> = {
   planks: { group: 'For building', about: 'Split your logs into boards. It cuts every log you carry.' }, rope: { group: 'For camp', about: 'Plant fiber, twisted. Most of what you build at camp is tied with it.' },
   rags: { group: 'For you', about: 'Old clothes, torn into strips.' }, rough: { group: 'For you', about: 'Two rags, tied tight. Not clean, but it stops a wound from getting worse.' },
   yarrowWrap: { group: 'For you', about: 'A rag with crushed yarrow on it. Better than a rough bandage, not as good as a clean one.' }, salad: { group: 'For food', about: 'Lettuce, a tomato and an onion, cut up. No fire needed.' },
+  salt: { group: 'For food', about: 'A block for cattle from the feed store, broken up. It is enough for twenty times.' },
   pitch: { group: 'For camp', about: 'Seals a rain barrel, so that it holds more. Sap comes along now and then when you cut branches with a hatchet.' },
   strips: { group: 'For camp', about: 'One dried hide, cut into long strips, makes three ropes.' },
   pelts: { group: 'For camp', about: 'Two dried rabbit pelts, scraped and sewn together, are as good as one rawhide.' },

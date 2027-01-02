@@ -62,10 +62,10 @@ export const DRYING = { hooks: 8, fire: 2, /** How close that fire has to be (m)
 /**
  * Cutting up an animal. `takes`: seconds with the hunting knife. `with`: what each blade does to that, and to how much meat comes off it: under 1 is quicker, over 1 is more.
  * `parts`: what comes off whole, whatever you cut it with. `steaks`: how many of those, with the hunting knife; `extra` is what each blade does to that. An animal without `steaks` gives plain meat.
- * `hide`, `bones`: what else there is to get.
+ * `hide`, `fat`, `bones`: what else there is to get.
  */
 export const CUTTING = {
-  takes: { deer: 7, rabbit: 2.4, boar: 7, bear: 11 }, hide: { deer: 1, rabbit: 0, boar: 1, bear: 1 }, bones: { deer: 3, rabbit: 1, boar: 3, bear: 5 },
+  takes: { deer: 7, rabbit: 2.4, boar: 7, bear: 11 }, hide: { deer: 1, rabbit: 0, boar: 1, bear: 1 }, fat: { deer: 1, rabbit: 0, boar: 2, bear: 5 }, bones: { deer: 3, rabbit: 1, boar: 3, bear: 5 },
   parts: { deer: { leg: 2, ribs: 2 }, rabbit: { rabbit: 1, pelt: 1 } }, steaks: { deer: 2 },
   with: { knife: { slow: 0.55, more: 1.25, extra: 1 }, hunting: { slow: 1, more: 1, extra: 0 }, stone: { slow: 1.3, more: 0.75, extra: -1 }, hatchet: { slow: 1.35, more: 0.75, extra: -1 }, fireaxe: { slow: 1.35, more: 0.75, extra: -1 }, stoneaxe: { slow: 1.5, more: 0.75, extra: -1 } },
 } as const;
@@ -88,6 +88,17 @@ export const HURT = { runs: [80, 150], steps: [4, 9], again: [30, 40], fright: 1
  * `camp`: your companion looks after those this close to your drying rack (m).
  */
 export const SNARE = { needs: { branch: 2, rope: 1 }, hours: 12, good: 0.5, poor: 0.1, near: 8, far: 45, spoils: 24, safe: 8, robbed: 0.03, wears: 4, camp: 60 } as const;
+/** Food for roughing it, and what you make it out of: how long each keeps (game hours), what it gives back, and what one weighs (lb). What has no `keeps` never goes bad. */
+const DAY = 24;
+export const FOODS = {
+  fat: { keeps: 2 * DAY, lb: 0.5 }, tallow: { keeps: 30 * DAY, lb: 0.4 }, salt: { lb: 0.1 }, saltBlock: { lb: 4 }, pepper: { lb: 0.1 }, dryVeg: { keeps: 14 * DAY, feeds: 6, lb: 0.1 }, dryBerries: { keeps: 14 * DAY, feeds: 7, lb: 0.1 }, dryCorn: { keeps: 30 * DAY, lb: 0.3 }, cornmeal: { keeps: 30 * DAY, lb: 0.3 }, firTips: { keeps: 3 * DAY, lb: 0.1 },
+} as const;
+/** How long each hangs on the drying rack (hours). */
+export const DRIED = { veg: 10, berries: 12, corn: 14 } as const;
+/** So much salt comes off a block. */
+export const SALT = { block: 20 } as const;
+/** Fir tips: how many off one tree, after how many hours there are more, and how thick the trunk of a young one is at most (m). */
+export const FIR = { tips: 3, back: 48, young: 0.3 } as const;
 /** What your companion does by themselves near you. */
 export const HELPS = {
   /** An animal you shot is left to you for so long (s), and longer while you stand beside it. */ leaves: 6, beside: 20,

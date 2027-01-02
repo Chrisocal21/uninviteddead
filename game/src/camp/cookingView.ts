@@ -30,6 +30,7 @@ const between = (a: ReturnType<typeof placeAt>, b: ReturnType<typeof placeAt>): 
 const MIXED: Partial<Record<RecipeId, { raw: Parameters<typeof lumps>[2]; done: string }>> = {
   skillet: { raw: [[8, '#d8ccb4', 0.022, 0.5], [6, '#c9bca4', 0.018, 0.5], [6, '#ece4cc', 0.01]], done: '#a8783e' }, cattailCakes: { raw: [[3, '#e2d6b4', 0.036, 0.42]], done: '#b98a48' },
   hash: { raw: [[9, '#d9c98f', 0.017, 0.8], [8, '#a4473c', 0.017, 0.8], [6, '#e6dfcc', 0.01]], done: '#b98448' }, fishCakes: { raw: [[3, '#d9c3a0', 0.036, 0.42]], done: '#b8763a' },
+  tallow: { raw: [[7, '#ead6c0', 0.022, 0.6], [4, '#dcae9c', 0.016, 0.6]], done: '#e8c878' },
 };
 /** What swims in each pot, cut the way you would cut it. */
 const SWIMS: Partial<Record<RecipeId, readonly Bit[]>> = {

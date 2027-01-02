@@ -17,7 +17,7 @@ const SEEDS: Of = { cornSeed: 3, carrotSeed: 3, potatoSeed: 3, tomatoSeed: 2.5, 
 
 /** By the shop: what lies behind its counter, in its drawers and in the back. */
 export const SOLD: Partial<Record<PlanName, Goods>> = {
-  feed: { luck: 0.85, own: 0.95, of: { ...SEEDS, fertilizer: 9, gloves: 1.5, boots: 0.8, burlap: 1.2, nails: 1 } },
+  feed: { luck: 0.85, own: 0.95, of: { ...SEEDS, fertilizer: 9, saltBlock: 1.6, gloves: 1.5, boots: 0.8, burlap: 1.2, nails: 1 } },
   florist: { luck: 0.7, own: 0.85, of: { tomatoSeed: 2, lettuceSeed: 2.5, strawberrySeed: 3, fertilizer: 3, gloves: 2, fiber: 2 } },
   hardware: { luck: 0.75, own: 0.9, of: { nails: 7, plank: 2.5, scrap: 2.5, parts: 2, hammer: 1.2, screwdriver: 1.2, wrench: 0.8, crowbar: 0.5, gloves: 1.4, steelWool: 1.4, whetstone: 0.8 } },
   workshop: { luck: 0.7, own: 0.85, of: { nails: 4, scrap: 4, parts: 4, wrench: 1.2, screwdriver: 1.2, gloves: 1.2, steelWool: 1 } },
@@ -25,8 +25,8 @@ export const SOLD: Partial<Record<PlanName, Goods>> = {
   auto: { luck: 0.75, own: 0.9, of: { parts: 6, scrap: 4, wrench: 1.4, screwdriver: 1.4, bullbar: 0.8, hoodrack: 0.9, roofrack: 0.7, rambar: 0.4, rubberSleeve: 0.8, gloves: 1 } },
   sports: { luck: 0.7, own: 0.9, of: { rounds: 4, shells: 4, riflerounds: 1.6, rod: 1.6, hunting: 1.6, jerky: 2.5, jacket: 1.5, boots: 1.4, cap: 1.4, bat: 1, bedroll: 0.8, shellCard: 0.7, buttPad: 0.7, whetstone: 0.8, fishline: 2.5 } },
   drugs: { luck: 0.75, own: 0.85, of: { bandage: 6, pills: 6, kit: 1.4, candy: 2, soda: 2, water: 1.5 } }, clinic: { luck: 0.75, own: 0.95, of: { bandage: 6, pills: 5, kit: 2, cloth: 1.2 } },
-  grocery: { luck: 0.7, own: 0.9, of: { grounds: 1.5, energyDrink: 1.5, beans: 6, crackers: 4, jerky: 3, candy: 3, water: 4, soda: 3, onion: 0.8, potato: 1, fishline: 1.5 } }, store: { luck: 0.65, own: 0.75, of: { energyDrink: 2, grounds: 1, beans: 4, crackers: 4, candy: 3, jerky: 2, water: 3.5, soda: 3, beer: 1.5 } },
-  diner: { luck: 0.65, own: 0.8, of: { grounds: 3, beans: 4, crackers: 2.5, soda: 3, water: 3, potato: 1.5, onion: 1.5, knife: 1.2, skillet: 1.2, cookpot: 1.2 } }, bakery: { luck: 0.6, own: 0.8, of: { crackers: 5, water: 2, candy: 2, knife: 1.4, cloth: 1.5 } },
+  grocery: { luck: 0.7, own: 0.9, of: { grounds: 1.5, energyDrink: 1.5, beans: 6, crackers: 4, jerky: 3, candy: 3, water: 4, soda: 3, onion: 0.8, potato: 1, fishline: 1.5, salt: 2 } }, store: { luck: 0.65, own: 0.75, of: { energyDrink: 2, grounds: 1, beans: 4, crackers: 4, candy: 3, jerky: 2, water: 3.5, soda: 3, beer: 1.5 } },
+  diner: { luck: 0.65, own: 0.8, of: { grounds: 3, beans: 4, crackers: 2.5, soda: 3, water: 3, potato: 1.5, onion: 1.5, knife: 1.2, skillet: 1.2, cookpot: 1.2, salt: 2.5, pepper: 2 } }, bakery: { luck: 0.6, own: 0.8, of: { crackers: 5, water: 2, candy: 2, knife: 1.4, cloth: 1.5 } },
   tavern: { luck: 0.65, own: 0.85, of: { beer: 7, soda: 2, crackers: 2.5, jerky: 1.5, bottle: 1.5, bat: 0.7, shells: 0.8 } }, theatre: { luck: 0.65, own: 0.85, of: { candy: 6, soda: 4, water: 1.5, gunLight: 0.5 } },
   shoes: { luck: 0.7, own: 0.9, of: { boots: 6, cloth: 2.5, rubberSleeve: 0.6 } }, thrift: { luck: 0.75, own: 0.9, of: { shirt: 3, jeans: 3, jacket: 3, boots: 2, cap: 2, gloves: 2, cloth: 3, bedroll: 1.6, bat: 0.6 } },
   laundry: { luck: 0.65, own: 0.85, of: { cloth: 6, shirt: 3, jeans: 3, water: 1 } }, barber: { luck: 0.5, own: 0.7, of: { cloth: 4, bandage: 2, soda: 1.5, candy: 1 } },
@@ -54,7 +54,7 @@ function soldIn(plan: PlanName, b: Pick<Block, 'fit' | 'stock' | 'spot'>): Goods
   return b.spot === 'fridge' || b.spot === 'medicine' ? undefined : shop; // a fridge is a fridge
 }
 /** How many lie together in a shop: whole handfuls, where one of the dead had a single one. */
-export const PILE: Partial<Record<ItemId, readonly [number, number]>> = { cornSeed: [2, 4], carrotSeed: [2, 4], potatoSeed: [2, 4], tomatoSeed: [2, 3], onionSeed: [2, 4], lettuceSeed: [2, 4], strawberrySeed: [1, 3], nails: [14, 30], plank: [2, 5], rounds: [8, 16], shells: [4, 8], riflerounds: [4, 8], bandage: [1, 3], pills: [1, 2], cloth: [2, 4], parts: [2, 4], scrap: [2, 4], beer: [2, 4], beans: [1, 2], water: [1, 2], candy: [1, 3], fishline: [1, 2] };
+export const PILE: Partial<Record<ItemId, readonly [number, number]>> = { cornSeed: [2, 4], carrotSeed: [2, 4], potatoSeed: [2, 4], tomatoSeed: [2, 3], onionSeed: [2, 4], lettuceSeed: [2, 4], strawberrySeed: [1, 3], nails: [14, 30], plank: [2, 5], rounds: [8, 16], shells: [4, 8], riflerounds: [4, 8], bandage: [1, 3], pills: [1, 2], cloth: [2, 4], parts: [2, 4], scrap: [2, 4], beer: [2, 4], beans: [1, 2], salt: [1, 3], pepper: [1, 2], water: [1, 2], candy: [1, 3], fishline: [1, 2] };
 /** How many of it lie here: from and to. What was grabbed first is a single one, and a few rounds out of a box that burst; what everybody forgot is half as much again. */
 export function pileOf(id: ItemId, few?: Goods['few'], parts = 1): readonly [number, number] {
   const all = whole(id, few); return parts > 1 ? [Math.max(1, Math.round(all[0] / parts)), Math.max(1, Math.round(all[1] / parts))] : all;

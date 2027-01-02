@@ -13,7 +13,7 @@ export const cutSecs = (k: Kind, b: Blade | null) => CUTTING.takes[k] * CUTTING.
 export function cutsOf(k: Kind, b: Blade | null, buck = false): Stack[] {
   const { more, extra } = CUTTING.with[b ?? 'hunting'], whole = Object.entries((CUTTING.parts as Partial<Record<Kind, Partial<Record<ItemId, number>>>>)[k] ?? {}) as [ItemId, number][], base = (CUTTING.steaks as Partial<Record<Kind, number>>)[k];
   const steaks = base !== undefined ? Math.max(1, base + extra) : whole.length ? 0 : Math.max(1, Math.round(NATURE[k].meat * more));
-  return [...whole.map(([id, n]) => ({ id, n })), { id: 'raw' as const, n: steaks }, { id: 'hide' as const, n: CUTTING.hide[k] }, { id: 'bones' as const, n: CUTTING.bones[k] }, { id: 'antlers' as const, n: Number(buck && k === 'deer') }].filter((s) => s.n > 0);
+  return [...whole.map(([id, n]) => ({ id, n })), { id: 'raw' as const, n: steaks }, { id: 'hide' as const, n: CUTTING.hide[k] }, { id: 'bones' as const, n: CUTTING.bones[k] }, { id: 'fat' as const, n: CUTTING.fat[k] }, { id: 'antlers' as const, n: Number(buck && k === 'deer') }].filter((s) => s.n > 0);
 }
 /** Cuts one up with the best blade in this pack. What there was. `spare`: gets what does not fit in the pack, and lies beside the animal then. */
 export function carve(k: Kind, p: Pack, spare: (s: Stack[]) => void, buck = false): Stack[] {

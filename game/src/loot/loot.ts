@@ -1,5 +1,5 @@
 /** What the dead have on them: cloth, one useful thing that fits who they were, and now and then more. Pure rules, no page. */
-import { RAGS, SODA, YARROW } from '../camp/numbers';
+import { FOODS, RAGS, SODA, YARROW } from '../camp/numbers';
 import { CROP_IDS, type CropId } from '../farm/garden';
 import { pileOf, type Goods } from './shops';
 import { GUN_IDS, MELEE_IDS, YOURS, type GunId, type MeleeId } from '../gun/rules';
@@ -57,6 +57,8 @@ export const ITEMS = {
   broth: { name: 'Meat broth', kind: 'meat', feeds: 48, wets: 40, lb: 2, keeps: 72 }, vegBroth: { name: 'Vegetable broth', kind: 'meat', feeds: 34, wets: 40, lb: 2, keeps: 72 }, salad: { name: 'Garden salad', kind: 'meat', feeds: 32, wets: 18, lb: 1, keeps: 48 }, yarrowWrap: { name: 'Yarrow bandage', kind: 'medic', lb: 0.2, heals: YARROW.heals },
   /** The big pieces of a deer and a rabbit, raw and roasted. */ leg: { name: 'Deer leg', kind: 'meat', lb: 10, keeps: 24 }, ribs: { name: 'Rack of ribs', kind: 'meat', lb: 4, keeps: 24 }, rabbit: { name: 'Skinned rabbit', kind: 'meat', lb: 2.5, keeps: 24 }, pelt: { name: 'Rabbit pelt', kind: 'makings', lb: 0.4, keeps: 72 }, antlers: { name: 'Antlers', kind: 'makings', lb: 4 }, dryPelt: { name: 'Dried rabbit pelt', kind: 'makings', lb: 0.2 },
   roastLeg: { name: 'Slices of roast leg', kind: 'meat', feeds: 55, lb: 1.5, keeps: 72 }, roastRibs: { name: 'Grilled ribs', kind: 'meat', feeds: 60, lb: 2, keeps: 72 }, roastRabbit: { name: 'Roast rabbit', kind: 'meat', feeds: 65, lb: 1.5, keeps: 72 },
+  /** For roughing it (Chris, Jan 1, 2027): how long each keeps and what it gives is in `camp/numbers.ts`. */
+  fat: { name: 'Fat', kind: 'makings', ...FOODS.fat }, tallow: { name: 'Tallow', kind: 'makings', ...FOODS.tallow }, salt: { name: 'Salt', kind: 'makings', ...FOODS.salt }, saltBlock: { name: 'Salt block', kind: 'gear', ...FOODS.saltBlock }, pepper: { name: 'Old pepper', kind: 'makings', ...FOODS.pepper }, dryVeg: { name: 'Dried vegetables', kind: 'crop', ...FOODS.dryVeg }, dryBerries: { name: 'Dried berries', kind: 'crop', ...FOODS.dryBerries }, dryCorn: { name: 'Dried corn', kind: 'makings', ...FOODS.dryCorn }, cornmeal: { name: 'Cornmeal', kind: 'makings', ...FOODS.cornmeal }, firTips: { name: 'Fir tips', kind: 'crop', ...FOODS.firTips },
   /** What you put down and picked up again whole. Always the last ones. */ ...WHOLE,
 } as const satisfies Record<string, Item>;
 export type ItemId = keyof typeof ITEMS;
@@ -106,6 +108,8 @@ export const MODS_IN: Partial<Record<Spot | Life, { luck: number; of: Partial<Re
 };
 /** What people left where they used it: pans and pots in kitchens, fishing gear in garages (Chris, Jan 1, 2027). On top of the rest too. */
 export const GEAR_IN: Partial<Record<Spot | Life, { luck: number; of: Partial<Record<ItemId, number>> }>> = { cupboard: { luck: 0.34, of: { skillet: 3, cookpot: 2.4 } }, tools: { luck: 0.2, of: { fishline: 3, rod: 1.6 } } };
+/** Salt and pepper in a kitchen, on top of the rest as well. */
+export const SPICE_IN: typeof GEAR_IN = { cupboard: { luck: 0.3, of: { salt: 3, pepper: 2 } } };
 /** What is still lying about where there is nothing of worth: small, and always good for something. The same on every level, so a hard game has less in it without being drawer after drawer of nothing (Chris, Dec 30, 2026). */
 const LEFTOVERS: Record<Spot, Partial<Record<ItemId, number>>> = {
   fridge: { bottle: 2, can: 1 }, cupboard: { can: 2, bottle: 1, cloth: 1 }, dresser: { cloth: 1 }, medicine: { cloth: 2, bottle: 1 }, shelf: { bottle: 1, can: 1, nails: 1 }, desk: { nails: 2, cloth: 1 }, tools: { nails: 3, scrap: 1, cloth: 1 },
@@ -164,7 +168,7 @@ export class Pockets {
   }
   /** What the one before had in a pocket. */ private last: ItemId | null = null;
   /** Drawn apart from the rest, so nothing else gets rarer for it. */
-  private rare(at: Spot | Life): Stack[] { return [MODS_IN[at], GEAR_IN[at]].flatMap((r) => (!r || this.rnd() >= Math.min(0.9, r.luck * this.plenty) ? [] : [{ id: draw(Object.entries(r.of) as [ItemId, number][], this.rnd), n: 1 }])); }
+  private rare(at: Spot | Life): Stack[] { return [MODS_IN[at], GEAR_IN[at], SPICE_IN[at]].flatMap((r) => (!r || this.rnd() >= Math.min(0.9, r.luck * this.plenty) ? [] : [{ id: draw(Object.entries(r.of) as [ItemId, number][], this.rnd), n: 1 }])); }
   private find(luck: number, share: (k: Kind) => number, short: number): Stack[] {
     const out: Stack[] = [];
     if (this.rnd() >= Math.min(0.95, luck * this.plenty)) return out;
@@ -184,7 +188,7 @@ const STACK: Record<Kind, number> = { build: 12, makings: 12, gear: 1, crop: 8, 
 /** What one of each weighs (lb). */
 const POUNDS: Record<Kind, number> = { build: 4, makings: 2, gear: 6, crop: 0.5, meat: 6, seeds: 0.1, ammo: 0.05, food: 0.8, water: 1, medic: 0.6, clothes: 1.8, melee: 2.5, handgun: 2.5, gun: 7, tool: 0.4, part: 60, mod: 0.3 };
 export const pounds = (s: Stack[]) => s.reduce((t, k) => t + k.n * (item(k.id).lb ?? POUNDS[ITEMS[k.id].kind]), 0);
-const OWN: Partial<Record<ItemId, number>> = { hare: 4, leg: 2, ribs: 4, rabbit: 4, antlers: 2, nails: 60, plank: 20, scrap: 20, cloth: 20, parts: 20, stones: 20, log: 6, river: 3 };
+const OWN: Partial<Record<ItemId, number>> = { hare: 4, leg: 2, ribs: 4, rabbit: 4, antlers: 2, nails: 60, plank: 20, scrap: 20, cloth: 20, parts: 20, stones: 20, log: 6, river: 3, salt: 40 };
 export const PLACES = 16, most = (id: ItemId) => OWN[id] ?? STACK[ITEMS[id].kind];
 /** It goes in the side pockets and takes up no place. */
 export const pocketed = (id: ItemId) => ITEMS[id].kind === 'mod';

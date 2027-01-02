@@ -36,12 +36,12 @@ describe('what a companion gets for it', () => {
 describe('cutting up an animal', () => {
   it('gives meat, a hide and bones, and a better blade is quicker and gets you more', () => {
     const steaks = (b: Parameters<typeof cutsOf>[1]) => cutsOf('deer', b).find((s) => s.id === 'raw')!.n;
-    expect(cutsOf('deer', 'hunting')).toEqual([{ id: 'leg', n: 2 }, { id: 'ribs', n: 2 }, { id: 'raw', n: 2 }, { id: 'hide', n: 1 }, { id: 'bones', n: 3 }]); expect(cutsOf('rabbit', 'hunting')).toEqual([{ id: 'rabbit', n: 1 }, { id: 'pelt', n: 1 }, { id: 'bones', n: 1 }]);
+    expect(cutsOf('deer', 'hunting')).toEqual([{ id: 'leg', n: 2 }, { id: 'ribs', n: 2 }, { id: 'raw', n: 2 }, { id: 'hide', n: 1 }, { id: 'bones', n: 3 }, { id: 'fat', n: 1 }]); expect(['boar', 'bear'].map((k) => cutsOf(k as 'boar' | 'bear', 'knife').find((s) => s.id === 'fat')?.n)).toEqual([2, 5]); expect(cutsOf('rabbit', 'hunting')).toEqual([{ id: 'rabbit', n: 1 }, { id: 'pelt', n: 1 }, { id: 'bones', n: 1 }]);
     expect(cutsOf('deer', 'hunting', true).at(-1)).toEqual({ id: 'antlers', n: 1 }); expect(cutsOf('boar', 'hunting', true)[0].id).toBe('raw');
     expect(steaks('knife')).toBeGreaterThan(2); expect(cutSecs('deer', 'knife')).toBeLessThan(cutSecs('deer', 'hunting')); expect(steaks('stone')).toBe(1); expect(cutSecs('deer', 'hunting')).toBe(CUTTING.takes.deer);
   });
   it('uses the best blade you have, and what does not fit is not lost', () => {
     expect(bladeIn(pack(['hunting', 1], ['knife', 1], ['hatchet', 1]))).toBe('knife'); expect(bladeIn(pack(['pickaxe', 1]))).toBeNull();
-    const p = new Pack(2); p.add({ id: 'hunting', n: 1 }); const over: string[] = []; expect(carve('deer', p, (s) => over.push(...s.map((q) => q.id))).length).toBe(5); expect(p.count('leg')).toBe(2); expect(over).toEqual(['ribs', 'raw', 'hide', 'bones']);
+    const p = new Pack(2); p.add({ id: 'hunting', n: 1 }); const over: string[] = []; expect(carve('deer', p, (s) => over.push(...s.map((q) => q.id))).length).toBe(6); expect(p.count('leg')).toBe(2); expect(over).toEqual(['ribs', 'raw', 'hide', 'bones', 'fat']);
   });
 });

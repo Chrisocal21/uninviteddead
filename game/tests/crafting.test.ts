@@ -8,7 +8,7 @@ import { ITEMS, Pack, item, type ItemId } from '../src/loot/loot';
 
 const all = RECIPE_IDS.map((id) => ({ id, ...(RECIPES[id] as Recipe) })), atTable = all.filter((r) => r.table), fill = (r: Recipe, but?: ItemId) => { const p = new Pack(); for (const [i, n] of Object.entries(r.needs) as [ItemId, number][]) if (i !== but) p.add({ id: i, n }); if (r.any) p.add({ id: r.any.of[0], n: 1 }); if (r.tool && r.tool !== but) p.add({ id: r.tool, n: 1 }); return p; };
 /** What one is worth against the others. A price list like this one can only exist when no chain of recipes gives back more than it took. */
-const WORTH: Partial<Record<ItemId, number>> = { nails: 1, scrap: 10, can: 2, parts: 9, cloth: 3, fiber: 1, branch: 2, log: 16, plank: 8, bandage: 12, rope: 3, rag: 12, rough: 24, shirt: 24, jeans: 24, jacket: 24, boots: 10, gloves: 10, stones: 2, river: 1, raw: 20, fish: 20, baneberry: 2, nettle: 3, fishline: 4, sap: 2, drywood: 2, rawhide: 9, dryPelt: 5, bones: 5, yarrow: 3, lettuce: 3, tomato: 3, onion: 3, salad: 9, yarrowWrap: 15 };
+const WORTH: Partial<Record<ItemId, number>> = { nails: 1, scrap: 10, can: 2, parts: 9, cloth: 3, fiber: 1, branch: 2, log: 16, plank: 8, bandage: 12, rope: 3, rag: 12, rough: 24, shirt: 24, jeans: 24, jacket: 24, boots: 10, gloves: 10, stones: 2, river: 1, raw: 20, fish: 20, baneberry: 2, nettle: 3, fishline: 4, sap: 2, drywood: 2, rawhide: 9, dryPelt: 5, bones: 5, yarrow: 3, lettuce: 3, tomato: 3, onion: 3, salad: 9, yarrowWrap: 15, salt: 2, saltBlock: 40 };
 const cost = (needs: Partial<Record<ItemId, number>>) => (Object.entries(needs) as [ItemId, number][]).reduce((s, [i, n]) => { expect(WORTH[i], `${i} has no price`).toBeGreaterThan(0); return s + WORTH[i]! * n; }, 0);
 
 describe('the crafting table', () => {
