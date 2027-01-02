@@ -1,6 +1,6 @@
 # Animal parts: mock-ups for ChatGPT, then Meshy
 
-Chris, Jan 1, 2027: start small, with rabbit and deer. Five models, about 80 credits at 16 each. Steak, meat, hide and bones are in the game already.
+Chris, Jan 1, 2027: start small, with rabbit and deer. Five models, about 30 credits each with texture. Steak, meat, hide and bones are in the game already.
 
 Each mock-up shows the same item twice: the main view on the left, a second view on the right. The antler has the points of our own deer, the pelt has the colors of our own rabbit.
 
@@ -11,14 +11,13 @@ I am attaching a rough mock-up of one item for my video game. It shows the same 
 
 Make two separate pictures, one item in each. First only the left view. Wait for my OK, then make the right view of the very same item, with the same shape, colors and marks.
 
-Keep from the mock-up: the shape, the proportions, the pose and the angle.
-Make better: the surface, the texture and the anatomy, so it looks real.
+Take from the mock-up only the size, the pose and the angle. Its shape is rough and its bones are cartoon bones: do not copy them. Use the real anatomy, the way a hunter would cut it. Bones show only where they were cut, as flush pale rings with marrow, never as round knobs.
 
 Find my item here:
-1. Deer hind leg, skinned, about 75 cm long. Dark red venison, long muscles, thin silver skin and thin cream fat in streaks along the muscle. A clean round bone end at the top, a short clean bone end at the bottom. No hoof, no fur.
-2. Rack of deer ribs, about 40 cm wide. Eight ribs in one curved slab. Smooth dark red meat on the outside, the rib bones showing on the inside, clean bone ends sticking out 3 cm at the bottom, a thicker strip of meat along the top edge.
+1. Deer hind leg, skinned, about 75 cm long. Dark red venison, long muscles, thin silver skin and thin cream fat in streaks along the muscle. Broad, flat cut haunch at the top, slight bend at the knee, long slim shin with the tendon standing off a little. A flush bone ring in both cuts. No hoof, no fur.
+2. Rack of deer ribs, about 40 cm wide. Eight ribs in one curved slab. Smooth dark red meat on the outside, the rib bones showing on the inside as flat, slightly curved real ribs under a thin skin, not round sticks. At the bottom the ribs are sawn off level with the meat, flat oval cuts. A thicker strip of meat along the top edge, with the sawn stubs of the spine on the inside.
 3. One deer antler, about 35 cm high, four points. Brown and rough near the base, smooth and pale at the tips, a bumpy ring at the base, pale bone under it. Only one antler.
-4. Whole rabbit, skinned and cleaned, about 45 cm long, stretched out. Like in a butcher's shop: pale pink meat, thin silver skin, no head, no feet, no fur. Clean small bone ends.
+4. Whole rabbit, skinned and cleaned, about 45 cm long, stretched out. Like in a butcher's shop: pale pink meat, thin silver skin, no head, no feet, no fur. The legs end in small clean cuts with a tiny flush bone, no knobs.
 5. Rabbit pelt, dried flat, about 40 cm long. Short dense fur on one side, gray-brown with a warm brown back and grayer edges. Pale tan leather on the other side. Four short leg flaps, a small tail, slightly wavy, edges a bit ragged. No head.
 
 Rules for every picture:

@@ -106,7 +106,7 @@ Cutting up an animal is job 3 on tonight's list and stays there. Snares, draggin
 | Rabbit | Whole and skinned, small pelt | Stew, trading, gloves |
 | Grouse | Whole and plucked, feathers | Roast, arrows |
 
-- **Chris, 9:37 PM: start small, with rabbit and deer.** Both animals are in the game already. Five models: deer leg, deer ribs, deer antler, skinned rabbit, rabbit pelt. About 80 credits. The mock-ups and the prompt for ChatGPT are in [mockups/animal-parts](mockups/animal-parts/PROMPT.md). First the leg alone, to see if the style fits
+- **Chris, 9:37 PM: start small, with rabbit and deer.** Both animals are in the game already. Five models: deer leg, deer ribs, deer antler, skinned rabbit, rabbit pelt. About 30 credits each with texture, by Meshy's own page, so about 150, or 120 without the antler. The mock-ups and the prompt for ChatGPT are in [mockups/animal-parts](mockups/animal-parts/PROMPT.md). First the leg alone, to see if the style fits
 - [ ] **Before the antler costs credits:** try to cut it off our own deer in Blender. Its antlers are real shapes, with their own texture
 - All other animals and parts below wait until rabbit and deer work
 - [ ] **Later, the whole list, ten models:** leg, rack of ribs, big roast, bear fur, coyote pelt, rabbit pelt, deer antlers, elk antlers, skinned rabbit, plucked grouse
@@ -141,3 +141,16 @@ Cutting up an animal is job 3 on tonight's list and stays there. Snares, draggin
 - **Chris, 9:47 PM:** every push to this repo is posted in the game's Discord channel, through a webhook in the GitHub settings, like in his other games
 - So people read the first line of every commit there. Plain words, nothing of the story, no hidden finds
 - The Discord link works like a password. It never goes into the repo
+
+## 8. What the old kitchen stoves burn
+
+- **Yes from Chris, 9:59 PM: propane.** A gas stove in a house works again once you bring it a small tank, the kind under a backyard grill
+- Propane does not go bad in 18 years, but seals leak. So some of the tanks you find are empty
+- Electric stoves stay dead
+- The wood stove you build burns branches, as it does now
+- This closes the open question at job 4 in [TODAY.md](TODAY.md). Build it only when he says go
+
+## 9. Where the Meshy models stand
+
+- The deer leg has its two final pictures, and its style is the one for the other parts. The model itself is not done yet
+- **Learned:** ChatGPT copied the cartoon bones of the mock-up. The mock-ups are for size and pose only, the prompt says what the real thing looks like. [PROMPT.md](mockups/animal-parts/PROMPT.md) is corrected
