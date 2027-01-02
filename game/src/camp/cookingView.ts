@@ -70,7 +70,7 @@ export function createCooking(o: { copy(what: Prop): Object3D; things: ReadonlyM
     if (f.kind === 'camp' && slot === 0) stand.scale.setScalar(1);
     const bits = PANS[d.id], mixed = MIXED[d.id];
     if (pot) {
-      const { wet } = BROTH[RECIPES[d.id].makes as keyof typeof BROTH]; r.soup = soup(wet, d.id === 'berryTea' || d.id === 'coffee'); shiny(r.soup.material); r.drops.push(r.soup.material); r.level = food; food.add(r.soup.mesh);
+      const water = d.id === 'boiled', wet = water ? '#4f625f' : BROTH[RECIPES[d.id].makes as keyof typeof BROTH].wet; r.soup = soup(wet, water || d.id === 'berryTea' || d.id === 'coffee', water); shiny(r.soup.material); r.drops.push(r.soup.material); r.level = food; food.add(r.soup.mesh);
       r.swims = swimming(SWIMS[d.id] ?? [], d.id.length); r.swims.traverse((m) => { if (m instanceof Mesh) { shiny(m.material as Material); r.drops.push(m.material as Material); } }); food.add(r.swims);
     } else if (where === 'grate') {
       for (let i = 0; i < d.n; i++) {

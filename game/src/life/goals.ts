@@ -6,7 +6,7 @@ type Goal = { in: number; title: string; more: string };
 export const GOALS = {
   search: { in: 0, title: 'Look for supplies', more: 'Search a house, a car or a body' },
   fire: { in: 0, title: 'Light a campfire', more: '6 branches from trees, 2 fiber from ferns. Then K' },
-  boil: { in: 0, title: 'Make water safe', more: 'Fill a bottle at a tap or the river, boil it at a fire' },
+  boil: { in: 0, title: 'Make water safe', more: 'Fill a bottle at a tap or the river, boil it in your pot over a fire. At your own fire the pot needs a grate, out of an old barbecue' },
   bedroll: { in: 1, title: 'Put up your tent', more: '6 branches, 2 rope and both your tarps. A rope is 3 fiber' },
   hammer: { in: 1, title: 'Find a hammer', more: 'The house by the old bridge' },
   boards: { in: 1, title: 'Shut up a house', more: 'Nail 4 boards over its doors and windows' },

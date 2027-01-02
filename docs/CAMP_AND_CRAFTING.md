@@ -60,7 +60,7 @@
 ### 3. Rain barrel
 
 - [x] You need an empty barrel. They are at the swap meet, in the self storage and behind the gas station. Built: with a spare part for the tap and a cloth it becomes a rain barrel
-- [x] It only fills when it rains. **Changed:** rainwater is safe to drink right out of the barrel. River water still has to be boiled. Built: 20 bottles, full after 5 hours of hard rain at the edge of a roof, and a quarter as fast under the open sky. It already fills from the rain in the mod menu
+- [x] It only fills when it rains. **Changed:** rainwater is safe to drink right out of the barrel. River water still has to be boiled, in a pot over a grate, at a camp's fire or on a stove (built). Built: 20 bottles, full after 5 hours of hard rain at the edge of a roof, and a quarter as fast under the open sky. It already fills from the rain in the mod menu
 - [ ] It rains on and off, so the barrels fill. Chris said yes in the evening of Jan 1. How it looks: [WEATHER.md](WEATHER.md)
 
 ### 4. Drying rack

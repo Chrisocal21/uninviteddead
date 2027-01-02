@@ -13,9 +13,9 @@ export const liner = (): Mesh => {
 };
 /** A color as a value and not as fixed numbers. Then all soups share one program on the graphics card: or each new kind stops the game for seconds while its own is made. */
 const dye = (hex: string) => { const v = uniform(new Color(hex)); return (k = 0.42) => v.mul(k) as unknown as Node<'vec3'>; };
-/** `wet`: its color when it is done. `raw`: how much it is still only water, 1 to 0. `boil`: 0 to 1. */
-export function soup(wet: string, clear = false) {
-  const w = dye(wet), eyes = uniform(clear ? 58 : 74), fatty = uniform(clear ? 0.12 : 0.5), ringed = uniform(clear ? 0.08 : 0.4), raw = uniform(1), boil = uniform(0), char = uniform(0), p = positionLocal, m = new MeshStandardNodeMaterial(), r = length(p.xz).div(WALL), drift = vec3(time.mul(0.012), 0, time.mul(-0.009)), slow = mx_noise_float(p.mul(24).add(drift.mul(3))), quick = mx_noise_float(p.mul(85).add(drift.mul(5)));
+/** `water`: nothing in it, so no fat on it. `wet`: its color when it is done. `raw`: how much it is still only water, 1 to 0. `boil`: 0 to 1. */
+export function soup(wet: string, clear = false, water = false) {
+  const w = dye(wet), eyes = uniform(clear ? 58 : 74), fatty = uniform(water ? 0 : clear ? 0.12 : 0.5), ringed = uniform(water ? 0 : clear ? 0.08 : 0.4), raw = uniform(1), boil = uniform(0), char = uniform(0), p = positionLocal, m = new MeshStandardNodeMaterial(), r = length(p.xz).div(WALL), drift = vec3(time.mul(0.012), 0, time.mul(-0.009)), slow = mx_noise_float(p.mul(24).add(drift.mul(3))), quick = mx_noise_float(p.mul(85).add(drift.mul(5)));
   const deep = mix(w(), w(0.2), slow.mul(0.55).add(0.35)), thin = mix(c('#9d977a'), w(), 0.42), body = mix(deep, thin, raw.mul(0.75)), froth = mix(w(), c('#e4d2a8'), 0.45);
   // round eyes of fat, more of them the longer it is on
   const cell = mx_worley_noise_float(p.mul(eyes).add(vec3(drift.x.mul(6), 3, drift.z.mul(6)))), eye = smoothstep(0.34, 0.24, cell).mul(float(1).sub(raw.mul(0.8))).mul(fatty) as Node<'float'>, ring = smoothstep(0.05, 0.0, cell.sub(0.31).abs()).mul(float(1).sub(raw.mul(0.8))).mul(ringed) as Node<'float'>;

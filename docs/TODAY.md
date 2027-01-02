@@ -7,7 +7,7 @@ In this order. Nothing goes live without Chris's yes.
 - [x] 1. The drying rack: meat, fish, cooked meat, hides, boiled rags (medium)
 - [x] 2. Your companion gathers, helps you build, and brings the meat to the rack (large)
 - [x] 3. Cutting up an animal: meat, a hide and bones, faster with a better blade (medium)
-- [ ] 4. Boil river water in a pot you can see, then cook on a stove (large). **Chris:** what does a stove burn after 18 years?
+- [x] 4. Boil river water in a pot you can see, on a grate and on a stove (large). The wood stove you build takes it and burns branches. **Chris:** what do the old kitchen stoves in the houses burn after 18 years? Until you say, they stay dead
 - [x] 5. In between: the tent costs 10 sticks and 4 rope (small)
 - [ ] On the side (one helper, branch `wip/farm`): the farm (large)
   - [x] Seeds from every harvest
