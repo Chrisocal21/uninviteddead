@@ -10,7 +10,7 @@ import { restore } from '../src/save/save';
 import { HOMES, STATION } from '../src/world/homes';
 import { found, restOf } from '../src/world/placed';
 
-const at = { x: 3, y: 1, z: 4, yaw: 0.5 }, barrel = (rain = 0) => thingOf('rain_barrel', at, '', [], 0, false, false, {}, rain);
+const at = { x: 3, y: 1, z: 4, yaw: 0.5 }, barrel = (rain = 0) => thingOf('rain_barrel', at, '', [], 0, false, false, {}, { rain, tight: true });
 describe('the rain barrel', () => {
   it('is made of an empty barrel, and gives back what went in', () => { expect(STANDS.rain_barrel.needs).toMatchObject({ whole_empty_barrel: 1 }); expect(furn('rain_barrel').cost).toEqual(STANDS.rain_barrel.needs); expect(ITEMS.whole_empty_barrel.name).toBe('Empty barrel'); });
   it('fills only when it rains, and never more than it holds', () => { const b = barrel(); fills(b, runsIn(48, 0, 'eaves')); expect(bottlesIn(b)).toBe(0); fills(b, runsIn(RAIN.hours, 1, 'eaves')); expect(bottlesIn(b)).toBe(RAIN.holds); fills(b, runsIn(99, 1, 'eaves')); expect(b.rain).toBe(RAIN.holds); });

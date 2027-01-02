@@ -22,7 +22,7 @@ export type Mate = {
 };
 
 const STAY: Record<Stance, string> = { easy: 'With me', close: 'Stay close', apart: 'Lookout', back: 'Behind me' }, FIGHT: Record<Manner, string> = { passive: 'Stay out', protective: 'Protect us', aggressive: 'Attack' };
-const NEAR: Record<Task, string> = { search: 'Search', wood: 'Branches', logs: 'Logs', fiber: 'Fiber', stones: 'Stones', strip: 'Take apart', mend: 'Mend' }, NEAR_ICON: Record<Task, Icon> = { search: 'search', wood: 'wood', logs: 'logs', fiber: 'fiber', stones: 'stones', strip: 'parts', mend: 'mend' };
+const NEAR: Record<Task, string> = { search: 'Search', wood: 'Branches', logs: 'Logs', fiber: 'Fiber', stones: 'Stones', strip: 'Take apart', mend: 'Mend', tend: 'Drying rack' }, NEAR_ICON: Record<Task, Icon> = { search: 'search', wood: 'wood', logs: 'logs', fiber: 'fiber', stones: 'stones', strip: 'parts', mend: 'mend', tend: 'meals' };
 const GET: Record<(typeof KINDS)[number], string> = { build: 'Materials', meals: 'Food, water', medicine: 'Medicine', ammo: 'Ammo' }, TALK: Record<Talks, string> = { lots: 'A lot', some: 'Sometimes', little: 'Rarely' }, HELP: Record<Helps, string> = { medic: 'Give medicine', drinks: 'Give a drink', meals: 'Give food', ammo: 'Give ammo' };
 
 /** Is this what they had in mind? */

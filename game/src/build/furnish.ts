@@ -4,6 +4,7 @@ import type { Pt } from '../land/valley/types';
 import { Pack, type Stack } from '../loot/loot';
 import { spanOf, type ThingName } from '../world/things';
 import type { Cost } from './stuff';
+import { hungOf, hungRow, type Hung } from '../camp/dryRack';
 import { RAIN, TENT } from '../camp/numbers';
 
 export const PAGES = ['Seats and beds', 'Tables', 'Storage', 'Fire and light', 'On the wall', 'Small things', 'Workshop', 'Outside'] as const;
@@ -149,6 +150,7 @@ export const FURNISH = {
   footlocker: f('Footlocker', 'Storage', 'small', w(3, 6, { scrap: 1 }), 'An old wooden one, with somebody else\'s number on it.', { size: [0.84, 0.38, 0.42], holds: 16, tag: 0.17, wood: true, made: true, found: true }),
   log_stool: f('Log stool', 'Seats and beds', 'small', { log: 1 }, 'One round off a tree. It does not wobble much.', { size: [0.42, 0.43, 0.42], does: 'seat', wood: true, made: true }),
   tent: f('Tent', 'Seats and beds', 'floor', TENT, 'Old canvas, patched more than once. Two of you fit in there.', { size: [2.4, 1.6, 2.4], made: true }),
+  drying_rack: f('Drying rack', 'Storage', 'floor', { branch: 4, rope: 2 }, 'Meat, fish, hides, herbs, boiled rags and wood dry on it, faster beside a fire.', { size: [1.72, 1.2, 0.82], made: true }),
   empty_barrel: f('Empty barrel', 'Storage', 'floor', { scrap: 1 }, 'Blue plastic, and nothing in it any more. It makes a rain barrel.', { size: [0.58, 0.9, 0.58], made: true }),
   rain_barrel: f('Rain barrel', 'Storage', 'floor', { whole_empty_barrel: 1, parts: 1, cloth: 1 }, 'It fills when it rains, fastest at the edge of a roof. You can drink out of it.', { size: [0.62, 0.9, 0.7], made: true }),
 } as const satisfies Record<string, Furn>;
@@ -158,22 +160,22 @@ export const furn = (id: FurnId): Furn => FURNISH[id];
 export const onPage = (p: Page) => FURN_IDS.filter((id) => furn(id).page === p && !furn(id).made);
 
 /** One that stands somewhere. Its front looks along `yaw` (sin, cos). What holds things has a pack, and a label like any storage box. */
-export type Placed = { id: FurnId; x: number; y: number; z: number; yaw: number; pack?: Pack; label?: string; name?: string; /** A stove: the hour its fire goes out. */ until?: number; /** A lamp somebody put out. */ off?: true; /** Don't pull: a crafting table takes nothing out of it. */ shut?: true; /** Rain in it, in bottles. */ rain?: number; /** A workbench's other tabs, and how much of a load of upkeep is used up (0 to 1, and -1 for one in town that nobody has used yet). */ more?: More_ };
+export type Placed = { id: FurnId; x: number; y: number; z: number; yaw: number; pack?: Pack; label?: string; name?: string; /** A stove: the hour its fire goes out. */ until?: number; /** A lamp somebody put out. */ off?: true; /** Don't pull: a crafting table takes nothing out of it. */ shut?: true; /** Rain in it, in bottles. */ rain?: number; /** Sealed with pitch: it holds more. */ tight?: true; /** What hangs on a drying rack. */ dry?: Hung[]; /** A workbench's other tabs, and how much of a load of upkeep is used up (0 to 1, and -1 for one in town that nobody has used yet). */ more?: More_ };
 /** What is in the other tabs of a workbench. */
 export type More_ = { upkeep: Pack; tools: Pack; small?: Pack; due: number };
 export type KeptMore = { upkeep?: Stack[]; tools?: Stack[]; small?: Stack[]; due?: number };
-export type KeptThing = { id: FurnId; x: number; y: number; z: number; yaw: number; label?: string; stacks?: Stack[]; until?: number; off?: true; shut?: true; rain?: number; more?: KeptMore };
+export type KeptThing = { id: FurnId; x: number; y: number; z: number; yaw: number; label?: string; stacks?: Stack[]; until?: number; off?: true; shut?: true; rain?: number; tight?: true; dry?: [string, number][]; more?: KeptMore };
 /** How many can stand in one town. */
 export const MOST = 240;
-export const thingOf = (id: FurnId, s: { x: number; y: number; z: number; yaw: number }, label = '', stacks: Stack[] = [], until = 0, off = false, shut = false, more: KeptMore = {}, rain = 0): Placed => {
-  const p: Placed = { id, x: s.x, y: s.y, z: s.z, yaw: s.yaw }, { holds, name, does, lamp, tabs } = furn(id); if (does === 'stove') p.until = until; if (id === 'rain_barrel' && rain > 0) p.rain = Math.min(RAIN.holds, rain); if (lamp && off) p.off = true; if (holds) { p.pack = new Pack(holds); p.label = label; p.name = name; for (const k of stacks) p.pack.add(k); if (shut) p.shut = true; }
+export const thingOf = (id: FurnId, s: { x: number; y: number; z: number; yaw: number }, label = '', stacks: Stack[] = [], until = 0, off = false, shut = false, more: KeptMore = {}, was: { rain?: number; tight?: boolean; dry?: unknown } = {}): Placed => {
+  const p: Placed = { id, x: s.x, y: s.y, z: s.z, yaw: s.yaw }, { holds, name, does, lamp, tabs } = furn(id); if (does === 'stove') p.until = until; if (id === 'rain_barrel') { if (was.tight) p.tight = true; if (was.rain && was.rain > 0) p.rain = Math.min(was.tight ? RAIN.holds : RAIN.leaky, was.rain); } if (id === 'drying_rack') { const on = hungOf(was.dry); if (on.length) p.dry = on; } if (lamp && off) p.off = true; if (holds) { p.pack = new Pack(holds); p.label = label; p.name = name; for (const k of stacks) p.pack.add(k); if (shut) p.shut = true; }
   if (tabs) { const fill = (n: number, all: Stack[] = []) => { const q = new Pack(n); for (const k of all) q.add(k); return q; }; p.more = { upkeep: fill(tabs.upkeep, more.upkeep), tools: fill(tabs.tools, more.tools), ...(tabs.small ? { small: fill(tabs.small, more.small) } : {}), due: (more.due ?? 0) < 0 ? -1 : Math.min(1, more.due ?? 0) }; }
   return p;
 };
 const cm = (v: number) => Math.round(v * 1000) / 1000;
 /** And out of a save again, just as it was. */
-export const unkept = (t: KeptThing): Placed => thingOf(t.id, t, t.label, t.stacks, t.until, t.off, t.shut, t.more, t.rain);
-export const keepThings = (all: Placed[]): KeptThing[] => all.map(({ id, x, y, z, yaw, pack, label, until, off, shut, rain, more }) => ({ id, x: cm(x), y: cm(y), z: cm(z), yaw: cm(yaw), ...(label ? { label } : {}), ...(pack?.stacks.length ? { stacks: pack.stacks } : {}), ...(until ? { until } : {}), ...(off ? { off } : {}), ...(shut ? { shut } : {}), ...(rain ? { rain: cm(rain) } : {}), ...(more && keptMore(more) ? { more: keptMore(more) } : {}) }));
+export const unkept = (t: KeptThing): Placed => thingOf(t.id, t, t.label, t.stacks, t.until, t.off, t.shut, t.more, t);
+export const keepThings = (all: Placed[]): KeptThing[] => all.map(({ id, x, y, z, yaw, pack, label, until, off, shut, rain, tight, dry, more }) => ({ id, x: cm(x), y: cm(y), z: cm(z), yaw: cm(yaw), ...(label ? { label } : {}), ...(pack?.stacks.length ? { stacks: pack.stacks } : {}), ...(until ? { until } : {}), ...(off ? { off } : {}), ...(shut ? { shut } : {}), ...(rain ? { rain: cm(rain) } : {}), ...(tight ? { tight } : {}), ...(dry?.length ? { dry: hungRow(dry, 10) } : {}), ...(more && keptMore(more) ? { more: keptMore(more) } : {}) }));
 /** What is in the other tabs, if there is anything. */
 export const keptMore = (m: More_): KeptMore | undefined => { const out: KeptMore = {}; for (const t of ['upkeep', 'tools', 'small'] as const) if (m[t]?.stacks.length) out[t] = m[t].stacks; if (m.due) out.due = Math.round(m.due * 1e4) / 1e4; return Object.keys(out).length ? out : undefined; };
 /** Every pack that belongs to it. */

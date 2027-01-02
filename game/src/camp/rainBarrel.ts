@@ -6,14 +6,16 @@ import { RAIN } from './numbers';
 export type Stands = 'eaves' | 'open' | 'inside';
 /** How many bottles so many hours of rain bring. `falls`: how hard it rains, 0 to 1. Off a roof much more runs together than what falls into it. */
 export const runsIn = (hours: number, falls: number, at: Stands) => (at === 'inside' ? 0 : (Math.max(0, hours) * Math.min(1, Math.max(0, falls)) * RAIN.holds * (at === 'eaves' ? 1 : RAIN.open)) / RAIN.hours);
-export const fills = (b: Pick<Placed, 'rain'>, more: number) => { b.rain = Math.min(RAIN.holds, (b.rain ?? 0) + more); };
+/** How many it holds: more once it is sealed. */
+export const holdsNow = (b: Pick<Placed, 'tight'>) => (b.tight ? RAIN.holds : RAIN.leaky);
+export const fills = (b: Pick<Placed, 'rain' | 'tight'>, more: number) => { b.rain = Math.min(holdsNow(b), (b.rain ?? 0) + more); };
 /** Whole bottles in it. */
 export const bottlesIn = (b: Pick<Placed, 'rain'>) => Math.floor((b.rain ?? 0) + 1e-6);
 /** Takes so many out, or what there is. */
 export function dips(b: Pick<Placed, 'rain'>, n: number): number { const got = Math.min(n, bottlesIn(b)); b.rain = Math.max(0, (b.rain ?? 0) - got); return got; }
-export const gauge = (b: Pick<Placed, 'rain'>, at: Stands): string => {
+export const gauge = (b: Pick<Placed, 'rain' | 'tight'>, at: Stands): string => {
   const n = bottlesIn(b), dry = at === 'inside' ? 'No rain gets in here' : at === 'open' ? 'It fills when it rains, and much faster at the edge of a roof' : 'It fills when it rains';
-  return n ? `${n} of ${RAIN.holds} bottles${at === 'inside' ? `. ${dry}` : ''}` : `It is empty. ${dry}`;
+  return n ? `${n} of ${holdsNow(b)} bottles${b.tight ? '' : '. It leaks higher up: pitch would seal it'}${at === 'inside' ? `. ${dry}` : ''}` : `It is empty. ${dry}`;
 };
 
 type At = { x: number; z: number; yaw: number };

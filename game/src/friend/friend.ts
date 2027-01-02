@@ -176,7 +176,7 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
         if (d > TURNS_UP) { const k = Math.min(d, TREK * dt) / d; walker.x += (you.x - walker.x) * k; walker.z += (you.z - walker.z) * k; } else if (!truck || truck.speed < 4) turnUp(you);
         return;
       }
-      if (mind.task && (truck || gap(you) > TETHER)) mind.task = null;
+      if (mind.task && (truck || (gap(you) > TETHER && mind.task !== 'tend'))) mind.task = null;
       if (mind.order !== 'wait') stay = null; else stay ??= { at: { x: walker.x, z: walker.z }, goes: false, t: 0 };
       if (truck || mind.trip || mind.down !== null) brings = false;
       const busy = !!truck || !!mind.trip || gap(you) > SPOILS || mind.down !== null; if (busy && !mind.task) spoils.length = 0;

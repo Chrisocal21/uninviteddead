@@ -43,20 +43,21 @@ export function apart(m: Mine): Strip {
 export function stays(m: Mine, now: number, on: { /** Food on the fire. */ food?: boolean; /** Your things stand on it. */ things?: boolean; /** Somebody is at work there. */ busy?: boolean } = {}): string | null {
   if (m.is === 'thing' ? packsOf(m.p).some((k) => k.stacks.length) : m.is === 'box' && m.p.pack.stacks.length) return 'Empty it first';
   if (m.is === 'thing' && (m.p.rain ?? 0) >= 1) return 'It is heavy with water. Pour it out first';
+  if (m.is === 'thing' && m.p.dry?.length) return 'Take down what hangs on it first';
   if (on.food) return 'Take the food off it first';
   if (burns(m, now)) return 'The fire has to be out first';
   return on.things ? 'Take your things off it first' : on.busy ? 'Somebody is at work there' : null;
 }
 export const burns = (m: Mine, now: number): boolean => (m.is === 'fire' || (m.is === 'thing' && m.p.until !== undefined)) && lit(m.p as Fire, now);
 /** What it was like, for when you put it down again. */
-export function keptOf(m: Mine): Kept | undefined { const label = m.is === 'box' || m.is === 'thing' ? m.p.label : '', off = m.is === 'thing' && m.p.off; return label || off ? { ...(label ? { label } : {}), ...(off ? { off } : {}) } : undefined; }
+export function keptOf(m: Mine): Kept | undefined { const label = m.is === 'box' || m.is === 'thing' ? m.p.label : '', off = m.is === 'thing' && m.p.off, tight = m.is === 'thing' && m.p.tight; return label || off || tight ? { ...(tight ? { tight } : {}), ...(label ? { label } : {}), ...(off ? { off } : {}) } : undefined; }
 /** What goes in your pack: one thing. The cans round a bedroll come along with it, as a thing of their own. */
 export const liftedOf = (m: Mine): Stack[] => { const kept = keptOf(m); return [{ id: itemOf(m), n: 1, ...(kept ? { kept } : {}) }, ...(m.is === 'roll' && m.p.cans ? [{ id: 'whole_cans' as const, n: 1 }] : []), ...(m.is === 'fire' && m.p.grate ? [{ id: 'grate' as const, n: 1 }] : [])]; };
 /** Is there room for all of it? */
 export function fitsIn(p: Pack, all: readonly Stack[]): boolean { const t = new Pack(p.places); t.load(p.stacks.map((s) => ({ ...s }))); return all.every((s) => t.add({ ...s }) === 0); }
 
 /** The same thing again, where it stands now. A fire that was carried is out. */
-export const thingAt = (id: FurnId, at: { x: number; y: number; z: number; yaw: number }, kept?: Kept): Placed => thingOf(id, at, furn(id).holds ? kept?.label ?? '' : '', [], 0, kept?.off === true);
+export const thingAt = (id: FurnId, at: { x: number; y: number; z: number; yaw: number }, kept?: Kept): Placed => thingOf(id, at, furn(id).holds ? kept?.label ?? '' : '', [], 0, kept?.off === true, false, {}, { tight: kept?.tight });
 export const boxAt = (at: { x: number; y: number; z: number; yaw: number }, kept?: Kept): Box => ({ x: at.x, y: at.y, z: at.z, yaw: at.yaw, label: kept?.label ?? '', pack: new Pack(BOX_PLACES) });
 
 /** Its outline on the map, and from where to where it stands up. */

@@ -4,7 +4,7 @@ import { OURS } from '../world/names';
 
 /** Any one of these will do for one part of a dish. The least worth having comes first. */
 export const PARTS = {
-  grounds: ['grounds'], meat: ['raw'], fish: ['fish'], flesh: ['fish', 'cubes', 'raw', 'grilled', 'cooked'], root: ['carrot', 'potato', 'onion'], green: ['nettle', 'cattail', 'oyster', 'onion', 'lettuce', 'carrot', 'tomato', 'potato', 'corn'], fruit: ['berries', 'huckle', 'strawberry'], huckle: ['huckle'], nettle: ['nettle'], oyster: ['oyster'], cattail: ['cattail'], board: ['plank'], patty: ['pink', 'patty'], skewer: ['redSkewers', 'skewer'], dough: ['dough'], cubes: ['cubes'], mince: ['ground', 'cubes', 'raw'], chopped: ['chopped'], rub: ['rub'], beans: ['beans'], corn: ['corn'], potato: ['potato'], onion: ['onion'], tomato: ['tomato'], crackers: ['crackers'], water: ['river', 'water'],
+  grounds: ['grounds'], meat: ['raw'], fish: ['fish'], flesh: ['fish', 'cubes', 'raw', 'dried', 'driedFish', 'grilled', 'cooked'], root: ['carrot', 'potato', 'onion'], green: ['nettle', 'cattail', 'oyster', 'onion', 'lettuce', 'carrot', 'tomato', 'potato', 'corn'], fruit: ['berries', 'huckle', 'strawberry'], huckle: ['huckle'], nettle: ['nettle'], oyster: ['oyster'], cattail: ['cattail'], board: ['plank'], patty: ['pink', 'patty'], skewer: ['redSkewers', 'skewer'], dough: ['dough'], cubes: ['cubes'], mince: ['ground', 'cubes', 'raw'], chopped: ['chopped'], rub: ['rub'], beans: ['beans'], corn: ['corn'], potato: ['potato'], onion: ['onion'], tomato: ['tomato'], crackers: ['crackers'], water: ['river', 'water'],
 } as const satisfies Record<string, readonly ItemId[]>;
 export type Part = keyof typeof PARTS;
 /** What the page calls each part, and where you get it. */

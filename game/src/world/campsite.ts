@@ -10,9 +10,9 @@ import { ROOM, layOut, lidAt, longOf, shown } from './chest';
 import type { ItemId, Stack } from '../loot/loot';
 import { liner } from '../camp/broth';
 
-const FILES: Prop[] = ['campfire', 'campfire_grate', 'cooking_tripod', 'cooking_pot', 'frying_pan', 'bedroll', 'tent', 'tarp', 'rain_barrel', 'storage_chest', 'table_rustic', 'workbench_metal'], IRON: Prop[] = ['campfire_grate', 'cooking_tripod', 'cooking_pot', 'frying_pan'];
+const FILES: Prop[] = ['campfire', 'campfire_grate', 'cooking_tripod', 'cooking_pot', 'frying_pan', 'bedroll', 'tent', 'tarp', 'rain_barrel', 'drying_rack', 'storage_chest', 'table_rustic', 'workbench_metal'], IRON: Prop[] = ['campfire_grate', 'cooking_tripod', 'cooking_pot', 'frying_pan'];
 /** The bedroll came at half its real length. */
-const SCALE: Partial<Record<Prop, number>> = { bedroll: 2, tent: 1.6, tarp: 2.3 };
+const SCALE: Partial<Record<Prop, number>> = { bedroll: 2, tent: 1.6, tarp: 2.3, drying_rack: 0.8 };
 /** Camps further off than this are not drawn (m). */
 const FAR = 170;
 const SHEETS = [look('plain', 0.1, 0.16, 0.1, 0.75), look('plain', 0.07, 0.12, 0.22, 0.7), look('plain', 0.3, 0.24, 0.15, 0.8)], BARK = look('wood', 0.42, 0.34, 0.27), POLE = look('wood', 0.55, 0.46, 0.36), CUT = look('wood', 0.95, 0.8, 0.6), ROPE = look('plain', 0.4, 0.36, 0.28);
@@ -52,7 +52,7 @@ function build(c: Camp, groundAt: (x: number, z: number) => number): Kit {
 export type Campsites = { object: Group; /** What a chest shows inside. */ things: Map<ItemId, Object3D>; /** The chest here has been opened, and this is in it. `now`: it was open before you came. */ chest(c: Camp, inside: readonly Stack[], now?: boolean): void; /** One of everything a chest can show, here, so all of it is drawn once before play; null puts it away. */ warm(at: { x: number; y: number; z: number } | null): void; /** Its fire burns, or goes out. */ burn(c: Camp, on: boolean): void; /** Lays these things in a chest's room, as many as fit under the lid. */ fill(into: Group, stacks: readonly Stack[], seed?: number): void; /** Another of the same. */ copy(what: Prop): Object3D; /** Another fire's flames. */ flames(): Object3D; /** Flames stay low under what cooks here. */ low(under: readonly { x: number; z: number; tall: number }[]): void; /** Flames keep their color, however far your eyes have opened for the dark. */ see(exposure: number): void; update(camera: PerspectiveCamera, dt: number): void };
 export async function createCamps(groundAt: (x: number, z: number) => number, worn: Material): Promise<Campsites> {
   const models = new Map<Prop, Object3D>(await Promise.all(FILES.map(async (n): Promise<[Prop, Object3D]> => {
-    const { scene } = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}assets/props/${n}.glb`), g = new Group();
+    const { scene } = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}assets/${n === 'drying_rack' ? 'food/drying-rack' : `props/${n}`}.glb`), g = new Group();
     scene.scale.setScalar(SCALE[n] ?? 1); scene.updateMatrixWorld(true);
     scene.position.y = -new Box3().setFromObject(scene).min.y; // stands on its lowest point
     scene.traverse((o) => { if (!(o instanceof Mesh)) return; o.castShadow = o.receiveShadow = true; if (o.material instanceof MeshStandardMaterial) { o.material.metalness = 0; o.material.roughness = IRON.includes(n) ? 0.6 : 0.95; if (n === 'campfire_grate' || n === 'cooking_tripod') o.material.color.multiplyScalar(0.3); /* black iron, not copper, when the flames are on it */ } });

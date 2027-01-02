@@ -127,7 +127,7 @@ export function choices(all: Stowed[], cell: number, pack: Pack, carry: Game | n
 export function butcher(g: Game, pack: Pack): string | null {
   const n = NATURE[g.kind].meat;
   if (pack.room('raw') < n) return null;
-  pack.add({ id: 'raw', n }); return `Took: ${told({ id: 'raw', n })}. Cook it at a camp`;
+  pack.add({ id: 'raw', n }); const hide = g.kind !== 'rabbit' && !pack.add({ id: 'hide', n: 1 }); return `Took: ${told({ id: 'raw', n })}${hide ? ' and its hide' : ''}. Cook it at a camp, or dry it on a rack`;
 }
 
 /** How tall each thing is, for what stands on top of it, and how high each of the four on the pile lies: two on the floor, one behind the other, and two on those (m). */

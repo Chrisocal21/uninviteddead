@@ -186,6 +186,8 @@ const MADE: Partial<Record<FurnId, Maker>> = {
   tent() {},
   /** A model of its own (`camp/rainBarrelView.ts`). */
   rain_barrel() {},
+  /** And this one (`camp/dryRackView.ts`). */
+  drying_rack() {},
   /** Blue plastic, chalky from the sun, with two rings round it and its lid on. */
   empty_barrel(k, W, H, D) {
     const R = W / 2 - 0.006, blue = look('plain', 0.1, 0.22, 0.42), pale = shaded(blue, 1.18), ring = (y: number): [number, number][] => [[R - 0.012, y - 0.03], [R, y - 0.014], [R, y + 0.014], [R - 0.012, y + 0.03]];

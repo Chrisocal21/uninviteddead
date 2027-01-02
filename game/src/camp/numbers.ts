@@ -19,7 +19,7 @@ export const FIRST_DAY = { slower: 0.5, until: 24, over: 6 } as const;
 /** A soda: about half the thirst of a bottle of water, a little energy at once, and after so many hours a crash that costs more than it gave. */
 export const SODA = { wets: 25, feeds: 6, lifts: 12, crash: { after: 1.5, costs: 22 } } as const;
 /** A campfire: how many pieces of wood fit on it, and for how many hours each burns. */
-export const WOOD = { slots: 4, burns: { branch: 1.5, log: 4 }, /** A piece that is at least this much of itself yet comes back into your pack when you take the wood out. */ whole: 0.6 } as const;
+export const WOOD = { slots: 4, burns: { branch: 1.5, drywood: 3, log: 4 }, /** A piece that is at least this much of itself yet comes back into your pack when you take the wood out. */ whole: 0.6 } as const;
 /** How many hours the coals last after the flames. */
 export const COALS = { lasts: 12 } as const;
 /**
@@ -52,4 +52,6 @@ export const ON_ROCK = { each: 2, least: 6, most: 50, small: 0.2, big: 1.35 } as
 /** How many blows what is made of stone is good for. */
 export const LASTS = { stoneaxe: 70, pickaxe: 80 } as const;
 /** The rain barrel: how many bottles it holds, how many hours of hard rain fill it at the edge of a roof, and how much of that reaches it under the open sky. */
-export const RAIN = { holds: 20, hours: 5, open: 0.25 } as const;
+export const RAIN = { holds: 20, /** Until somebody seals it with pitch. */ leaky: 12, hours: 5, open: 0.25 } as const;
+/** The drying rack: how many things hang on it, and how many times faster they dry beside a fire. */
+export const DRYING = { hooks: 8, fire: 2 } as const;
