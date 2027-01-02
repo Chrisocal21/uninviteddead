@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { PartId } from '../car/parts';
 import { cut } from '../camp/broth';
+import { LOOKS, insideOf } from '../camp/mix';
 import { flatbread, hardtack, onStick, patty } from '../camp/patty';
 import { JOINTS, JOINT_IDS, type JointId } from '../camp/joints';
 import { middled } from '../camp/jointsView';
@@ -58,8 +59,13 @@ export const BROTH = {
   salad: { wet: '#4d6b2e', bits: [[16, '#7fa046', 0.13, 0.35], [8, '#5c8234', 0.12, 0.4], [6, '#b8321f', 0.085, 0.7], [7, '#eee6d8', 0.055, 0.35]] },
   coffee: { wet: '#20110a', bits: [] }, berryTea: { wet: '#5c1f30', bits: [[4, '#4a3f78', 0.06], [3, '#a8322d', 0.055]] }, cobbler: { wet: '#4a1f3c', bits: [[9, '#c99a58', 0.15, 0.45], [6, '#4a3f78', 0.06]] },
 } as const satisfies Record<string, { wet: string; bits: readonly Lump[] }>;
-/** A wooden bowl with this in it. */
-const bowl = (id: keyof typeof BROTH) => () => { const { wet, bits } = BROTH[id]; return group(piece(new LatheGeometry([[0, -0.34], [0.26, -0.34], [0.28, -0.3], [0.44, -0.14], [0.53, 0.08], [0.5, 0.09], [0.42, -0.1], [0.24, -0.26], [0, -0.27]].map(([x, y]) => new Vector2(x, y)), 34), '#8a6238', 0, 0, 0, 0.7), piece(tube(0.47, 0.44, 0.03), wet, 0, 0.015, 0, 0.35), ...lumps(0.4, 0.03, bits)); };
+/** A wooden bowl with this in it. `went`: what you see in it, if it is not as always. */
+const bowl = (id: keyof typeof BROTH, went?: readonly Lump[]) => () => { const { wet, bits: usual } = BROTH[id], bits = went ?? usual; return group(piece(new LatheGeometry([[0, -0.34], [0.26, -0.34], [0.28, -0.3], [0.44, -0.14], [0.53, 0.08], [0.5, 0.09], [0.42, -0.1], [0.24, -0.26], [0, -0.27]].map(([x, y]) => new Vector2(x, y)), 34), '#8a6238', 0, 0, 0, 0.7), piece(tube(0.47, 0.44, 0.03), wet, 0, 0.015, 0, 0.35), ...lumps(0.4, 0.03, bits)); };
+/** A bowl of it the way it was made: you see what went in. Null: it looks as it always does. */
+export function bowlWith(id: string, mix: string | undefined): Object3D | null {
+  const all = insideOf(mix); if (!all.length || !Object.hasOwn(BROTH, id)) return null; const of = id as keyof typeof BROTH, flat = { cut: 0.8, round: 0.9, slice: 0.45, leaf: 0.35 } as const, some = all.length > 3 ? 0.5 : 0.7;
+  return bowl(of, [...all.map((i): Lump => { const l = LOOKS[i]!; return [Math.max(3, Math.round(l.n * some)), l.color, l.size * 7.2, flat[l.is]]; }), ...(of === 'boneBroth' || of === 'broth' ? [[6, '#e6c476', 0.032, 0.3] as Lump] : [])])();
+}
 /** An enamel mug of it. */
 const mug = (id: 'berryTea' | 'coffee' | 'firTea', color: string) => () => group(piece(new LatheGeometry([[0, -0.48], [0.36, -0.48], [0.4, -0.44], [0.41, 0.46], [0.43, 0.48], [0.4, 0.485], [0.375, 0.44], [0.365, -0.4], [0, -0.42]].map(([x, y]) => new Vector2(x, y)), 34), color, 0, 0, 0, 0.45, 0.25), piece(tube(0.372, 0.372, 0.02), BROTH[id].wet, 0, 0.3, 0, 0.25), ...lumps(0.26, 0.31, BROTH[id].bits), piece(new TorusGeometry(0.2, 0.035, 8, 22, PI).rotateZ(-PI / 2).scale(0.9, 1.25, 1), color, 0.4, 0.02, 0, 0.45, 0.25));
 /** Ground meat: a heap of soft strands, red with white fat in them. */

@@ -257,7 +257,7 @@ import { GIVES_UP, LIES, LIFTS, aided, canDo, lies, type Aid, type Mate as MateI
 import { createTuner } from './tune/tune';
 import type { TryOut } from './tryout';
 import { TITLE } from './tune/rules';
-import { loadThings, single } from './hud/things';
+import { bowlWith, loadThings, single } from './hud/things';
 import { createThumbs, takePictures } from './hud/thumbs';
 import { loadLight, phoneProp, propOf } from './gun/props';
 import { anchorOf } from './player/anchors';
@@ -651,7 +651,7 @@ async function main() {
   let remedy: ItemId | null = null, at_ = 0, /** How that was made. */ made_: string | undefined;
   hudPage($('hud'));
   { const light = await loadLight(); gun.stock(things, light); Figure.carried = { light, food: new Map([...things.keys()].flatMap((id) => { const a = anchorOf(id); return a ? [[id, propOf(single(id, things)!, a)] as const] : []; })) }; Figure.carried.food.set('phone', phoneProp(phoneModel())); }
-  const minimap = createMinimap($('hud').querySelector('canvas')!, land, town.object); town.handed(); const thumbs = createThumbs(renderer, gun.guns, things, (id) => { if (!isWhole(id) || id === 'whole_cans') return null; const g = new Group(), one = wholeModel(id).object; one.rotation.set(0.4, -0.58, 0); return g.add(one); }), pictures = Promise.all([minimap.ready, thumbs.ready, built.pictures()]); pictures.catch(() => {}); /* waited for at the very end */ built.dress(thumbs.css); const hud = createHud($('hud'), minimap, thumbs), keyFor = (a: Action) => {
+  const minimap = createMinimap($('hud').querySelector('canvas')!, land, town.object); town.handed(); const thumbs = createThumbs(renderer, gun.guns, things, (id, mix) => { if (mix) return bowlWith(id, mix); if (!isWhole(id) || id === 'whole_cans') return null; const g = new Group(), one = wholeModel(id).object; one.rotation.set(0.4, -0.58, 0); return g.add(one); }), pictures = Promise.all([minimap.ready, thumbs.ready, built.pictures()]); pictures.catch(() => {}); /* waited for at the very end */ built.dress(thumbs.css); const hud = createHud($('hud'), minimap, thumbs), keyFor = (a: Action) => {
     if (!hands.pad) return nameOf(settings.binds[a].find(Boolean) ?? '');
     const code = (binds()[a] ?? settings.pad.foot[a])?.find(Boolean); return code ? padName(code, hands.sony) : '';
   };
@@ -2756,7 +2756,7 @@ async function main() {
     nothing();
     me = {
       x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch, speed: player.speed, grounded: player.grounded, running: player.running, crouched: player.crouched, prone: player.prone, lean: player.lean, climbing: player.climbing,
-      gun: arms.id, ammo: isGun(arms.id) ? arms.ammo[arms.id] : 0, aiming, reload: arms.reloading, ...(arms.racking !== null ? { rack: arms.racking } : {}), bash: arms.bashing, shots: arms.shots, parts: rack.on[arms.id], down: down > 0, use: using.now && remedy && (using.now.what === 'eat' || using.now.what === 'drink') ? { ...using.now, item: remedy } : using.now, light: torch.on, ...(carry ? { load: true } : {}), ...(arms.off && arms.bashing !== null ? { off: arms.off } : {}), ...(guarding ? { guard: true } : {}), ...(calm < 0.3 && health < 100 ? { hurt: true } : {}), ...(rising !== null ? { whole: { move: 'get_up' as const, at: rising * 2 } } : {}),
+      gun: arms.id, ammo: isGun(arms.id) ? arms.ammo[arms.id] : 0, aiming, reload: arms.reloading, ...(arms.racking !== null ? { rack: arms.racking } : {}), bash: arms.bashing, shots: arms.shots, parts: rack.on[arms.id], down: down > 0, use: using.now && remedy && (using.now.what === 'eat' || using.now.what === 'drink') ? { ...using.now, item: remedy, ...(made_ ? { mix: made_ } : {}) } : using.now, light: torch.on, ...(carry ? { load: true } : {}), ...(arms.off && arms.bashing !== null ? { off: arms.off } : {}), ...(guarding ? { guard: true } : {}), ...(calm < 0.3 && health < 100 ? { hurt: true } : {}), ...(rising !== null ? { whole: { move: 'get_up' as const, at: rising * 2 } } : {}),
     };
     const deed = using.deed;
     if (deed?.how === 'chop') { if (deed.k < doing('chop').does) me = { ...me, gun: axeIn(pack) ?? 'hatchet', parts: rack.on[axeIn(pack) ?? 'hatchet'], bash: blowsAt(deed.k / doing('chop').does).k, wood: true, use: null }; }
@@ -3138,7 +3138,7 @@ async function main() {
   menu.fill('craft', halves);
   /** Something left your pack: if it was in your hand, the pistol takes its place. */
   /** Takes what fits. The rest lies at your feet, not lost. True if all of it fitted. */
-  const take = (stacks: Stack[]): boolean => { const rest = stacks.map((s) => ({ ...s, n: pack.add(s) })).filter((s) => s.n > 0); if (!rest.length) return true; spill(bags, rest, { x: player.x, y: player.y, z: player.z }); bagsDrawn.show(bags); return false; }, FULL_ = '. Your pack is full, so the rest is at your feet';
+  const take = (stacks: Stack[]): boolean => { for (const s of stacks) if (s.mix) thumbs.css(s.id, s.mix); /* so its picture is there when you look */ const rest = stacks.map((s) => ({ ...s, n: pack.add(s) })).filter((s) => s.n > 0); if (!rest.length) return true; spill(bags, rest, { x: player.x, y: player.y, z: player.z }); bagsDrawn.show(bags); return false; }, FULL_ = '. Your pack is full, so the rest is at your feet';
   const letGo = () => { arms.keep(); sounds.scuff(); };
   const stash_ = createCardPage($('stash'), () => {
     const s = mine_(), near = nearestHome(homes, insides, player), box = opened === 'house' ? null : opened === 'mate' ? boxHere() : opened ?? boxHere(), bench = box && 'id' in box && (box as unknown as Placed).more ? (box as unknown as Placed) : null, tab: Tab | 'craft' = bench && tab_ !== 'craft' && bench.more![tab_] ? tab_ : 'craft', kept = (bench && tab !== 'craft' ? bench.more![tab] : box?.pack) ?? (s && homes.get(homeKey(s))!);

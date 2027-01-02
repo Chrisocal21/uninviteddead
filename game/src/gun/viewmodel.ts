@@ -4,7 +4,8 @@ import { HAND_FIST, HAND_FLAT, HAND_LOOSE, HAND_PINCH, LEFT_HAND_MODEL, RIGHT_HA
 import { PISTOL, PISTOL_INDEX, PUMP_HOLDS, PUMP_INDEX, SHOTGUN, SHOTGUN_INDEX } from './holds';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { fuse } from './fuse';
-import { opened, single, type Things } from '../hud/things';
+import type { ItemId } from '../loot/loot';
+import { bowlWith, opened, single, type Things } from '../hud/things';
 import { ANCHORS, OPEN } from '../player/anchors';
 import { phoneModel } from '../phone/model';
 import { BODY } from '../phone/rules';
@@ -302,6 +303,8 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
     carried.compose(at.clone().applyQuaternion(tipped), spin, ones.setScalar(SCALE)).premultiply(viewScene.matrixWorld).premultiply(rootInverse).decompose(group.position, group.quaternion, group.scale);
   };
   // what the left hand can hold. The hand goes where the thing is, and its fingers close round it
+  /** A bowl that shows what went into it, made the first time it is in the hand. */
+  let make_: (id: ItemId, mix: string) => Prop | null = () => null; const plain_ = new Set<string>(), bowled = (id: ItemId, mix: string | undefined): string | null => { if (!mix) return null; const key = `${id} ${mix}`; if (props.has(key)) return key; if (plain_.has(key)) return null; const p = make_(id, mix); if (!p) { plain_.add(key); return null; } p.object.visible = false; p.object.traverse((m) => { m.frustumCulled = false; if (m instanceof THREE.Mesh) { m.castShadow = false; m.receiveShadow = true; } }); props.set(key, p); return key; };
   const props = new Map<string, Prop>(), propTurn = new THREE.Euler(0, 0, 0, 'XYZ'), propAt = new THREE.Vector3(), propUp = new THREE.Vector3(); const phoneAt = { x: 0, y: 0, z: -0.2 }; let gunLights: THREE.Object3D[] = [], last = '', eating = '', serving = 0, lamp = 0, bite = { up: 0, over: 0, left: 1 };
   const lay = (p: Prop, at: THREE.Vector3) => { carried.compose(at, spin.setFromEuler(propTurn), ones.setScalar(SCALE)).premultiply(viewScene.matrixWorld).premultiply(rootInverse).decompose(p.object.position, p.object.quaternion, p.object.scale); p.object.updateMatrixWorld(true); };
   let off = 0, guard = 0, idle = 0, rest = 0, firm = 0, points = 0, climbing = 0, searching = 0, carving = 0, mending = 0, pill = 0, look = 0, stepped = 0, jumped = 0, deeds = 0, showing = 0, shown_ = '', both = 0, swinging = 0, strafe = 0; const was = { x: NaN, z: NaN };
@@ -377,7 +380,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
       { const dx = held.x - was.x, dz = held.z - was.z, side = Math.hypot(dx, dz) < 1 && frameSeconds > 0 ? (dx * Math.cos(held.yaw) - dz * Math.sin(held.yaw)) / frameSeconds : 0; strafe = toward(strafe, clamp((side || 0) / WALKING, -1, 1), 7); was.x = held.x; was.z = held.z; } // it leans into a step to the side
       carving = toward(carving, cutting ? 1 : 0, 9); mending = toward(mending, what === 'bandage' ? 1 : 0, 10); pill = toward(pill, what === 'pills' || what === 'eat' || what === 'drink' ? 1 : 0, 11);
       const meal = held.use?.item ? MEALS[held.use.item] : undefined, lit = lightIn(held);
-      if (meal && props.has(held.use!.item!)) { eating = held.use!.item!; last = props.has(`open ${eating}`) ? `open ${eating}` : eating; bite = motion(meal.way, k); }
+      if (meal && props.has(held.use!.item!)) { eating = held.use!.item!; last = props.has(`open ${eating}`) ? `open ${eating}` : bowled(held.use!.item!, held.use!.mix) ?? eating; bite = motion(meal.way, k); }
       serving = toward(serving, meal ? 1 : 0, meal ? 16 : 12); lamp = toward(lamp, lit === 'hand' ? 1 : 0, lit === 'hand' ? 10 : 18); for (const g of gunLights) g.visible = lit === 'gun';
       jumped = toward(jumped, held.grounded || held.climbing !== null ? 0 : 1, 9);
       bobPhase += speed * frameSeconds * 1.5; stepped += (speed * frameSeconds * Math.PI) / (held.running ? RUN_STEP : 0.92); // in step with your feet
@@ -557,6 +560,7 @@ export function createViewmodel(blades: Record<MeleeId, Blade>, models: GunModel
     aim: () => aim, guns, lying: { pump: models.pump.getObjectByName('small'), rifle: models.rifle.getObjectByName('small') }, line, phoneAt,
     dresser, // parts
     stock(things, light) {
+      make_ = (id, mix) => { const o = bowlWith(id, mix), a = (ANCHORS as Partial<Record<ItemId, Parameters<typeof propOf>[1] | null>>)[id]; return o && a ? propOf(single(id, new Map([[id, o]]))!, a) : null; };
       for (const [id] of things) { const a = ANCHORS[id]; if (a) props.set(id, propOf(single(id, things)!, a)); const o = OPEN[id], open = o && opened(id, things); if (open) props.set(`open ${id}`, propOf(open, o)); }
       for (const id of Object.keys(blades) as MeleeId[]) props.set(id, bladeProp(blades[id]));
       props.set('light', lightProp(light)); props.set('phone', phoneProp(phoneModel()));

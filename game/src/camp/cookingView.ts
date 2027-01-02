@@ -1,5 +1,5 @@
 /** Draws what is over a fire: the grate, and on its places pans, pots and what lies straight on the iron, the food as it goes from raw to burnt, and the steam. How it is coming along is worked out in `recipes.ts`, and the places are in `hobs.ts`. */
-import { Color, DataTexture, Group, InstancedMesh, LinearFilter, Matrix4, Mesh, MeshStandardNodeMaterial, RGBAFormat, SphereGeometry, Sprite, SpriteNodeMaterial, type Material, type MeshStandardMaterial, type Object3D } from 'three/webgpu';
+import { BoxGeometry, Color, DataTexture, Group, InstancedMesh, LinearFilter, Matrix4, Mesh, MeshStandardNodeMaterial, RGBAFormat, SphereGeometry, Sprite, SpriteNodeMaterial, type Material, type MeshStandardMaterial, type Object3D } from 'three/webgpu';
 import { diffuseColor, min, output, uniform, vec4 } from 'three/tsl';
 import { BROTH, lumps } from '../hud/things';
 import { LOOKS, insideOf } from './mix';
@@ -20,8 +20,8 @@ const FLOOR = 0.02;
 const SEEN = 45, PUFFS = 5, BEADS = 11, BLACK = new Color('#0d0a08');
 
 /** What lies in the pan, and how big (m). `then`: what it looks like when it has turned. */
-const PANS: Partial<Record<RecipeId, { what: ItemId; then?: ItemId; long: number; each: number; most: number; /** The color it turns, if not plain brown. */ done?: string }>> = {
-  steak: { what: 'raw', then: 'cooked', long: 0.13, each: 1, most: 3 }, venison: { what: 'raw', then: 'cooked', long: 0.13, each: 1, most: 3 }, plankFish: { what: 'fish', long: 0.23, each: 1, most: 2 }, trout: { what: 'fish', long: 0.24, each: 1, most: 2 }, friedTrout: { what: 'fish', long: 0.24, each: 1, most: 2, done: '#c98a34' }, potatoes: { what: 'potato', long: 0.07, each: 2, most: 6 }, corn: { what: 'corn', long: 0.17, each: 2, most: 4 },
+const PANS: Partial<Record<RecipeId, { what: ItemId; then?: ItemId; long: number; each: number; most: number; /** The color it turns, if not plain brown. */ done?: string; /** What lies over it. */ over?: Parameters<typeof lumps>[2]; /** It lies on a board. */ board?: true }>> = {
+  steak: { what: 'raw', then: 'cooked', long: 0.13, each: 1, most: 3 }, venison: { what: 'raw', then: 'cooked', long: 0.13, each: 1, most: 3, over: [[16, '#c43a24', 0.0062, 0.85]] }, plankFish: { what: 'fish', long: 0.23, each: 1, most: 2, board: true }, trout: { what: 'fish', long: 0.24, each: 1, most: 2 }, friedTrout: { what: 'fish', long: 0.24, each: 1, most: 2, done: '#c98a34' }, potatoes: { what: 'potato', long: 0.07, each: 2, most: 6 }, corn: { what: 'corn', long: 0.17, each: 2, most: 4 },
 };
 /** The big pieces that lie there whole, and how long one may be in a pan (m). */
 const JOINT: Partial<Record<RecipeId, 'leg' | 'ribs' | 'rabbit'>> = { roastLeg: 'leg', ribs: 'ribs', rabbit: 'rabbit' }, IN_PAN = 0.34;
@@ -100,6 +100,7 @@ export function createCooking(o: { copy(what: Prop): Object3D; things: ReadonlyM
     } else if (bits) {
       const n = Math.min(bits.most, bits.each * d.n), all = (id: ItemId) => { const it = new Group(); for (let i = 0; i < n; i++) { const { object: one, size } = lying(o.things.get(id)!, id), a = (i / n) * Math.PI * 2 + 0.5, w = n < 2 ? 0 : bits.long > 0.12 ? 0.045 : 0.062; one.scale.setScalar(bits.long / Math.max(size.x, size.y, size.z)); one.position.set(w * Math.cos(a), FLOOR + (bits.long > 0.12 && i ? 0.006 * i : 0), w * Math.sin(a) * 0.9); one.rotation.y = bits.long > 0.12 ? 0.35 * i : a; it.add(one); } food.add(it); return it; };
       r.raw = own(all(bits.what), skins, bits.then ? undefined : bits.done ?? '#8a5a2c'); if (bits.then) { r.turned = own(all(bits.then), skins); r.turned.visible = false; }
+      if (bits.board) { const b = new Mesh(new BoxGeometry(0.25, 0.01, 0.13), new MeshStandardNodeMaterial({ color: new Color('#8a5a32').multiplyScalar(0.42), roughness: 0.9 })); b.position.y = FLOOR - 0.006; own(b, skins, '#5a381e'); food.add(b); } if (bits.over) for (const m of lumps(0.07, FLOOR + 0.022, bits.over, 5)) { own(m, skins, '#7a1f16'); food.add(m); }
     } else if (mixed) for (const m of lumps(0.08, FLOOR + 0.008, mixed.raw.map(([n, c, s, f]) => [n * (d.id === 'fishCakes' || d.id === 'cattailCakes' || d.id === 'cornCakes' || d.id === 'panBread' ? Math.min(2, d.n) : 1), c, s, f] as [number, string, number, number?]), 5)) { own(m, skins, mixed.done); food.add(m); }
     r.steam = Array.from({ length: PUFFS }, (_, i) => { const m = new SpriteNodeMaterial({ map: cloud(), transparent: true, depthWrite: false, opacity: 0 }), s = new Sprite(m); g.add(s); return { s, m, at: i / PUFFS }; });
     g.position.set(f.x, f.y, f.z); g.rotation.y = f.yaw; return r;

@@ -109,7 +109,7 @@ const counts = new WeakMap<Stack, HTMLElement>();
 function cells(into: HTMLElement, thumbs: Thumbs, stacks: Stack[], places: number, tell: (s: Stack | null) => void, press: (i: number) => void, /** The other mouse button. */ other?: (i: number) => void) {
   const all = stacks.map((s, i) => ({ s, i })), things = all.filter(({ s }) => !pocketed(s.id) && !hung(s.id)), game = all.filter(({ s }) => hung(s.id)), parts = all.filter(({ s }) => pocketed(s.id)), grid = make('div', into, '', 'bag');
   const cell = (grid: HTMLElement, { s, i }: { s: Stack; i: number }) => {
-    const b = make('button', grid, '', 'cell'), pic = make('i', b), css = thumbs.css(s.id); b.type = 'button'; if (css) pic.style.background = css; else pic.className = 'none';
+    const b = make('button', grid, '', 'cell'), pic = make('i', b), css = thumbs.css(s.id, s.mix); b.type = 'button'; if (css) pic.style.background = css; else pic.className = 'none';
     make('span', b, called(s)); if (s.n > 1) counts.set(s, make('b', b, String(s.n)));
     b.addEventListener('focus', () => tell(s)); b.addEventListener('pointerenter', () => tell(s)); b.addEventListener('pointerleave', () => tell(null)); b.addEventListener('blur', () => tell(null));
     b.addEventListener('click', () => press(i)); if (other) b.addEventListener('contextmenu', (e) => { e.preventDefault(); other(i); });

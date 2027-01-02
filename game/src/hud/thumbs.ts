@@ -9,9 +9,9 @@ const WIDE = 6, CELL = 160;
 /** The CSS that shows each of these. */
 export type Sheet<K> = Map<K, string>;
 
-export type Thumbs = { /** All of the first ones are there. */ ready: Promise<void>; /** The CSS to show this one, or null if there is no picture. */ css(id: HeldId | ItemId): string | null };
+export type Thumbs = { /** All of the first ones are there. */ ready: Promise<void>; /** The CSS to show this one, or null if there is no picture. `mix`: how it was made, if that shows (`camp/mix.ts`). */ css(id: HeldId | ItemId, mix?: string): string | null };
 /** `late`: how something looks that has no picture yet. Its picture is taken the first time somebody asks for it, and is there a moment later. */
-export function createThumbs(renderer: WebGPURenderer, held: Record<HeldId, Object3D>, things: Things, late: (id: HeldId | ItemId) => Object3D | null = () => null): Thumbs {
+export function createThumbs(renderer: WebGPURenderer, held: Record<HeldId, Object3D>, things: Things, late: (id: HeldId | ItemId, mix?: string) => Object3D | null = () => null): Thumbs {
   const scene = new Scene(), all: [HeldId | ItemId, Object3D][] = [];
   for (const id of HELD_IDS) { // they point down -z: turned to point right, tip up
     const o = held[id].clone(), side = group(o); o.visible = true; o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); side.rotation.y = -Math.PI / 2 + 0.25;
@@ -24,7 +24,9 @@ export function createThumbs(renderer: WebGPURenderer, held: Record<HeldId, Obje
   }
   const where: Sheet<HeldId | ItemId> = new Map(), asked = new Set(all.map(([id]) => id)), ready = sheet_(renderer, scene, all).then((got) => { for (const [id, css] of got) where.set(id, css); });
   const ask = (id: HeldId | ItemId) => { if (asked.has(id)) return; asked.add(id); const o = late(id); if (o) void takePictures(renderer, [[id, o]]).then((got) => { where.set(id, got.get(id)!); }, (e: unknown) => console.error(e)); };
-  return { ready, css: (id) => { const have = where.get(id); if (have === undefined) ask(id); return have ?? null; } };
+  /** The ones that were made in their own way. Until the picture is there, and if it looks as always, the usual one. */
+  const own = new Map<string, string | null>(), made = (id: HeldId | ItemId, mix: string): string | null => { const key = `${id} ${mix}`, have = own.get(key); if (have !== undefined) return have; own.set(key, null); const o = late(id, mix); if (o) { const lean = group(o); lean.rotation.set(0.42, -0.4, 0); void takePictures(renderer, [[key, lean]]).then((got) => { own.set(key, got.get(key)!); }, (e: unknown) => console.error(e)); } return null; };
+  return { ready, css: (id, mix) => { const mine = mix ? made(id, mix) : null; if (mine) return mine; const have = where.get(id); if (have === undefined) ask(id); return have ?? null; } };
 }
 /** Many small things, each to fill its square, in one picture. */
 export const takePictures = <K>(renderer: WebGPURenderer, all: [K, Object3D][]): Promise<Sheet<K>> => sheet_(renderer, new Scene(), all);
