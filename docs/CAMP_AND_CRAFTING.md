@@ -65,9 +65,9 @@
 
 ### 4. Drying rack
 
-- [ ] Sticks and rope, as in the table below. Raw meat goes bad in about a day, cooked meat in a day or two, dried meat keeps about a week. Cooked meat can go on it too
-- [ ] It dries more than meat: wet wood into good firewood, hides into rawhide, herbs for medicine. Sap and dry wood make pitch, for torches and to seal the rain barrel
-- [ ] One of the two can stay at camp and look after it
+- [x] Sticks and rope, as in the table below. Raw meat goes bad in about a day, cooked meat in a day or two, dried meat keeps about a week. Cooked meat can go on it too
+- [x] It dries more than meat: wet wood into good firewood, hides into rawhide, herbs for medicine. Sap and dry wood make pitch, for torches and to seal the rain barrel. Built: 8 hooks. Meat and fish 8 hours, cooked meat 5, hides a day, boiled rags 3, twice as fast beside a fire, not at all in the rain. Dry firewood burns twice as long. One rawhide makes three ropes. An unsealed barrel holds 12 bottles, a sealed one 20. Torches come later
+- [x] One of the two can stay at camp and look after it. Built: "Drying rack" in the companion's menu, under "Where". They hang up meat, fish, hides and boiled rags out of the boxes beside it, and put what is dry back in
 
 ### 5. Building together
 
@@ -155,11 +155,11 @@ What becomes of the meat, and the jars: [WILD_FOOD.md](WILD_FOOD.md).
 | [ ] | Makeshift sleeping bag (the bedroll we have) | 6 fiber, 4 rope | About half the rest. For when you lost your own sleeping bag, see "Tent and sleep" above |
 | [ ] | Tripod | 3 sticks, 1 rope | |
 | [x] | Stick crate | 12 sticks, 3 rope | 12 slots |
-| [ ] | Drying rack | 4 sticks, 2 rope | Near the fire. What it dries stands above, "Drying rack" |
+| [x] | Drying rack | 4 sticks, 2 rope | Near the fire. What it dries stands above, "Drying rack" |
 | [ ] | Stone axe, stone pickaxe | 1 stick, 1 stone, 2 rope each | Slow, and they wear out |
 | [ ] | Torch | 1 stick, 1 rag | Lit at the fire. Burns a few minutes, and the dead can see it. Pitch for it comes from sap and dry wood |
 | [ ] | 2 rags | 1 piece of clothing | |
-| [ ] | Rough bandage | 2 rags | Boiled and dried rags make a clean one that heals more |
+| [x] | Rough bandage | 2 rags | Boiled and dried rags make a clean one that heals more |
 | [x] | Storage rack | 4 logs, 4 rope | Holds 3 full boxes or 6 half boxes, and fits under a normal ceiling |
 
 ## At the benches

@@ -13,7 +13,7 @@ export const BODY = {
 /** How much rest a night gives you, of all there is: in a real bed, in your own sleeping bag, on a makeshift bedroll, and on the bare ground. */
 export const REST = { bed: 1, bag: 0.75, roll: 0.5, ground: 0.25 } as const;
 /** A tent for two. The tarps are yours and your companion's, so what you look for is the sticks and the rope. */
-export const TENT = { branch: 6, rope: 2, tarp: 2 } as const;
+export const TENT = { branch: 10, rope: 4, tarp: 2 } as const;
 /** The first day is easier: you get hungry, thirsty and tired this much slower until so many hours after the start of it, and then it goes over into the usual by and by. */
 export const FIRST_DAY = { slower: 0.5, until: 24, over: 6 } as const;
 /** A soda: about half the thirst of a bottle of water, a little energy at once, and after so many hours a crash that costs more than it gave. */
@@ -54,4 +54,4 @@ export const LASTS = { stoneaxe: 70, pickaxe: 80 } as const;
 /** The rain barrel: how many bottles it holds, how many hours of hard rain fill it at the edge of a roof, and how much of that reaches it under the open sky. */
 export const RAIN = { holds: 20, /** Until somebody seals it with pitch. */ leaky: 12, hours: 5, open: 0.25 } as const;
 /** The drying rack: how many things hang on it, and how many times faster they dry beside a fire. */
-export const DRYING = { hooks: 8, fire: 2 } as const;
+export const DRYING = { hooks: 8, fire: 2, /** How close that fire has to be (m). */ near: 3.5 } as const;

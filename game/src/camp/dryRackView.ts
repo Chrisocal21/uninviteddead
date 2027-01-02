@@ -8,9 +8,9 @@ import { longest } from './hanging';
 
 const FAR = 90;
 /** How long each is where it hangs (m), and what it looks like when it is dry. */
-const LOOKS: Record<Dries, { long: number; dry: string }> = { raw: { long: 0.26, dry: '#7a4a38' }, fish: { long: 0.36, dry: '#a08a68' }, hide: { long: 0.5, dry: '#e0c89c' }, nettle: { long: 0.3, dry: '#9a9660' }, wetRags: { long: 0.3, dry: '#ffffff' }, branch: { long: 0.46, dry: '#e2cfae' } };
+const LOOKS: Record<Dries, { long: number; dry: string }> = { raw: { long: 0.26, dry: '#7a4a38' }, cooked: { long: 0.24, dry: '#8a6a50' }, fish: { long: 0.36, dry: '#a08a68' }, hide: { long: 0.5, dry: '#e0c89c' }, nettle: { long: 0.3, dry: '#9a9660' }, wetRags: { long: 0.3, dry: '#ffffff' }, branch: { long: 0.46, dry: '#e2cfae' } };
 /** Where each hook is along the beam, and how high (m). */
-const HIGH = 1.0, at = (i: number) => (((i % 2 ? -1 : 1) * (Math.floor(i / 2) + 0.5)) / (DRYING.hooks / 2)) * 0.64;
+const HIGH = 1.04, at = (i: number) => (((i % 2 ? -1 : 1) * (Math.floor(i / 2) + 0.5)) / (DRYING.hooks / 2)) * 0.64;
 export function createDryRacks(o: { rack: () => Object3D; things: ReadonlyMap<ItemId, Object3D> }) {
   const object = new Group(), drawn = new Map<Placed, { g: Group; on: Group; was: string }>(), made = new Map<string, Object3D>(); object.name = 'drying racks'; let warm_: Group | null = null;
   /** One kind at one of four steps of being dry, made once. */

@@ -6,9 +6,9 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 
 ## Right now
 
-**Last update:** Jan 1, 2027, 9:14 PM
+**Last update:** Jan 1, 2027, 9:15 PM
 
-- **Step:** tonight's list at the top of [TODAY.md](TODAY.md). Now: the drying rack. Nothing goes live until Chris says yes
+- **Step:** tonight's list at the top of [TODAY.md](TODAY.md). Now: your companion's jobs. Nothing goes live until Chris says yes
 
 | Step | From to | State |
 |---|---|---|
@@ -25,8 +25,8 @@ What Claude is doing during a long run, written down while it happens. **If Chri
 | Campfire without a grate, pan, pot, barbecue grates | 5:33 to 5:36 | built, not seen in the game yet |
 | Rain barrel (it fills once rain is switched on) | 5:36 to 5:40 | built, not seen in the game yet |
 | Notes fetched, story taken off GitHub, the evening sorted into its files | 8:45 to 9:14 | done |
-| Drying rack | 9:14 to 9:30 | in work |
-| Your companion's jobs | 9:30 to 9:50 | a guess |
+| Drying rack | 9:14 to 9:15 | built, not seen in the game yet |
+| Your companion's jobs | 9:15 to 9:55 | in work |
 | Cutting up an animal, and the tent's new price | 9:50 to 10:00 | a guess |
 | Boiling water, then the stove | 10:00 to 10:25 | a guess |
 

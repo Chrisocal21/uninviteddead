@@ -12,7 +12,7 @@ const all = (m: Mate, page = false) => columnsOf(m, page).flatMap((c) => c.picks
 describe('the small menu for your companion', () => {
   it('has five short columns, and everything you can ask of them is in it', () => {
     const cols = columnsOf(mate({ broken: true })); expect(cols.map((c) => c.id)).toEqual(['stay', 'fight', 'near', 'get', 'hand']); for (const c of cols) expect(c.picks.length, c.id).toBeLessThanOrEqual(7);
-    const ids = all(mate({ broken: true })).map((p) => p.id); for (const id of [...STANCES.map((s) => `stay ${s}`), 'wait', ...MANNERS.map((s) => `fight ${s}`), ...TASK_IDS.map((t) => `near ${t}`), ...KINDS.map((k) => `get ${k}`), 'get any', 'packs', 'spare', 'page']) expect(ids, id).toContain(id);
+    const ids = all(mate({ broken: true, rack: true })).map((p) => p.id); for (const id of [...STANCES.map((s) => `stay ${s}`), 'wait', ...MANNERS.map((s) => `fight ${s}`), ...TASK_IDS.map((t) => `near ${t}`), ...KINDS.map((k) => `get ${k}`), 'get any', 'packs', 'spare', 'page']) expect(ids, id).toContain(id);
     expect(new Set(ids).size).toBe(ids.length);
   });
   it('takes a word or two each, with a drawing', () => { for (const page of [false, true]) for (const p of [...all(mate({ broken: true, patch: true, blades: ['hatchet', 'hunting'] }), page), ...all(mate({ out: true }), page)]) { expect(p.label.length, p.label).toBeLessThanOrEqual(15); expect(p.label.split(' ').length, p.label).toBeLessThanOrEqual(3); expect(ICONS[p.icon], p.icon).toBeTruthy(); } });

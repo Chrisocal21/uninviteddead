@@ -24,7 +24,7 @@ Days are days in the game, 24 minutes each. The same plant always grows in the s
 
 ## What goes bad
 
-- Raw meat, fish, berries, mushrooms and nettles keep 2 days, cooked dishes 3, cattail roots and corn 5. Cans never go bad.
+- Raw meat and fish keep a day, dried a week. Berries, mushrooms and nettles keep 2 days, cooked dishes 3, cattail roots and corn 5. Cans never go bad.
 - In a fridge with power, or in the fridge of a house within reach of a running generator, they keep four times as long.
 - The pack says how long something is still good for. You get a word when it is about to go, and when it is gone.
 - Food in an old save starts counting when the save is loaded.

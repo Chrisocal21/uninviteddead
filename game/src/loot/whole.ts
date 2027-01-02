@@ -13,7 +13,7 @@ const NAMES = {
   workbench: ['Shop bench', 20.2], vice: ['Vice', 4.6], drill: ['Drill press', 9.8], sawhorse: ['Sawhorse', 8.1], hand_truck: ['Hand truck', 6.6], chalkboard: ['Chalkboard', 8.1], propane: ['Empty propane tank', 4], tires: ['Stack of tires', 1.2], tire: ['Tire', 0.6],
   sandbags: ['Sandbags', 12.8], fence: ['Picket fence', 8.1], bench: ['Painted bench', 12.1], chair_garden: ['Garden chair', 4], table_garden: ['Garden table', 4], planter_low: ['Low planter', 8.1], planter_tall: ['Tall planter', 12.1], trash: ['Trash can', 4], mailbox: ['Mailbox', 6], sacks: ['Feed sacks', 3.8],
   prep: ['Prep table', 25.1], craft_table: ['Crafting table', 35.4],
-  stick_basket: ['Stick basket', 17], stick_crate: ['Stick crate', 25.5], wood_box: ['Wood box', 32.2], storage_rack: ['Storage rack', 62], home_bench: ['Workbench', 48.4], big_bench: ['Big workbench', 91], big_crate: ['Big crate', 28], footlocker: ['Footlocker', 14.1], log_stool: ['Log stool', 15], tent: ['Tent', 19], empty_barrel: ['Empty barrel', 18], rain_barrel: ['Rain barrel', 19], drying_rack: ['Drying rack', 5],
+  stick_basket: ['Stick basket', 17], stick_crate: ['Stick crate', 25.5], wood_box: ['Wood box', 32.2], storage_rack: ['Storage rack', 62], home_bench: ['Workbench', 48.4], big_bench: ['Big workbench', 91], big_crate: ['Big crate', 28], footlocker: ['Footlocker', 14.1], log_stool: ['Log stool', 15], tent: ['Tent', 28], empty_barrel: ['Empty barrel', 18], rain_barrel: ['Rain barrel', 19], drying_rack: ['Drying rack', 9],
 } as const satisfies Record<string, readonly [name: string, lb: number]>;
 export type WholeName = keyof typeof NAMES;
 export type WholeId = `whole_${WholeName}`;

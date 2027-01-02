@@ -4,11 +4,11 @@
 
 In this order. Nothing goes live without Chris's yes.
 
-- [ ] 1. The drying rack: meat, fish, cooked meat, hides, boiled rags (medium)
+- [x] 1. The drying rack: meat, fish, cooked meat, hides, boiled rags (medium)
 - [ ] 2. Your companion gathers, helps you build, and brings the meat to the rack (large)
 - [ ] 3. Cutting up an animal: meat, a hide and bones, faster with a better blade (medium)
 - [ ] 4. Boil river water in a pot you can see, then cook on a stove (large). **Chris:** what does a stove burn after 18 years?
-- [ ] 5. In between: the tent costs 10 sticks and 4 rope (small)
+- [x] 5. In between: the tent costs 10 sticks and 4 rope (small)
 
 ## Tomorrow, Jan 2
 

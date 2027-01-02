@@ -5,7 +5,7 @@ import { DRYING } from './numbers';
 
 /** What dries, what it is afterwards, and how many hours that takes. */
 export const DRIES = {
-  raw: { to: 'dried', hours: 8 }, fish: { to: 'driedFish', hours: 8 }, hide: { to: 'rawhide', hours: 24 }, nettle: { to: 'herbs', hours: 10 }, wetRags: { to: 'bandage', hours: 3 }, branch: { to: 'drywood', hours: 6 },
+  raw: { to: 'dried', hours: 8 }, cooked: { to: 'dried', hours: 5 }, fish: { to: 'driedFish', hours: 8 }, hide: { to: 'rawhide', hours: 24 }, nettle: { to: 'herbs', hours: 10 }, wetRags: { to: 'bandage', hours: 3 }, branch: { to: 'drywood', hours: 6 },
 } as const satisfies Partial<Record<ItemId, { to: ItemId; hours: number }>>;
 export type Dries = keyof typeof DRIES;
 export const DRY_IDS = Object.keys(DRIES) as Dries[];
@@ -30,7 +30,7 @@ export const nextIn = (r: Rack): number | null => { const left = (r.dry ?? []).f
 export const readyOn = (r: Rack) => (r.dry ?? []).filter(isDone).length;
 /** What a look at it tells you. */
 export function rackText(r: Rack, fire: boolean): string {
-  const n = r.dry?.length ?? 0, left = nextIn(r), ready = readyOn(r); if (!n) return 'Nothing hangs on it. Meat, fish, hides, nettles, boiled rags and branches dry here';
+  const n = r.dry?.length ?? 0, left = nextIn(r), ready = readyOn(r); if (!n) return 'Nothing hangs on it. Meat raw or cooked, fish, hides, nettles, boiled rags and branches dry here';
   const hours = left === null ? 0 : Math.max(1, Math.round(left / (fire ? DRYING.fire : 1))); return `${n} of ${DRYING.hooks} hooks${ready ? `. ${ready} dry` : ''}${left === null ? '' : `. The next in about ${hours} hour${hours > 1 ? 's' : ''}${fire ? '' : ', and twice as fast beside a fire'}`}`;
 }
 /** Out of a save or from the other player, and only what makes sense. */

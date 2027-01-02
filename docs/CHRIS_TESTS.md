@@ -34,6 +34,7 @@ Things only Chris can judge. Nobody waits for them: work goes on. Newest on top.
 - [ ] **The tent:** 10 branches and 4 rope, your companion next to you, then Tent in the crafting menu. Both sleeping bags should lie inside. Sleep in it, sleep in a bed somewhere else, then die: you choose where you wake up. With nothing to lie on, the bedroll key lets you sleep on the bare ground at night
 - [ ] **The campfire:** find a cast iron pan in a kitchen, make a campfire and put meat on. Then take the grate out of a barbecue in a back yard and lay it over the fire: now there are four places, and an iron pot fits too
 - [ ] **The rain barrel:** pick up an empty barrel at the swap meet (letter T in "Go to"), make a rain barrel out of it beside a house, switch on rain in the mod menu and let time go by. Then drink from it or fill your bottles
+- [ ] **The drying rack:** 4 branches and 2 rope, close to a fire. Hang up meat and come back some hours later. Put a box beside it and tell your companion to look after it. Boil two rags at a fire with a pot, dry them, and you have a real bandage
 - [ ] **The workbench:** Crafting tab, by hand: 12 planks and 20 nails. Put a tool in its Tools tab: does it hang on its outline? Are 12 and 20 right? The big one: Mods menu, "A big workbench in front of me". The sliders for the rings are there too
 
 ## The new south-west (on the test version, once it has been looked at)

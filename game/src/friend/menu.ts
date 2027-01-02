@@ -17,7 +17,7 @@ export type Pick = { id: string; label: string; icon: Icon; does: Does; /** Is i
 export type Column = { id: 'stay' | 'fight' | 'near' | 'get' | 'hand' | 'talk' | 'blade'; title: string; picks: Pick[] };
 export type Mate = {
   order: Order; stance: Stance; manner: Manner; task: Task | null; talks: Talks; weapon: MeleeId; blades: readonly MeleeId[];
-  /** Away looking for supplies. */ out: boolean; /** Why they cannot start on anything, or nothing. */ busy: string; /** Close enough to hand things over. */ here: boolean; hatchet: boolean; full: boolean; /** Hurt, and you have something for it. */ patch: boolean; /** Something you built is damaged. */ broken: boolean;
+  /** Away looking for supplies. */ out: boolean; /** Why they cannot start on anything, or nothing. */ busy: string; /** Close enough to hand things over. */ here: boolean; hatchet: boolean; full: boolean; /** Hurt, and you have something for it. */ patch: boolean; /** Something you built is damaged. */ broken: boolean; /** A drying rack stands near by. */ rack?: boolean;
   /** What they think comes next. */ next?: Deed;
 };
 
@@ -37,7 +37,7 @@ export function columnsOf(m: Mate, all = false): Column[] {
   if (m.out) return [{ id: 'stay', title: 'Away', picks: [pick('back', 'Come back', 'come', { do: 'back' }), ...page] }, fight, ...rare];
   const far = !m.here && 'Get closer first', tasks: Task[] = ['search', ...GATHERS, 'strip', ...(m.broken ? ['mend' as const] : [])], laden = m.full && 'Their pack is full';
   return [
-    { id: 'stay', title: 'Where', picks: [...STANCES.map((s) => pick(`stay ${s}`, STAY[s], s, { do: 'keep', stance: s }, m.order === 'follow' && m.stance === s)), pick('wait', 'Wait here', 'wait', { do: 'wait' }, m.order === 'wait', m.order !== 'wait' && m.busy)] },
+    { id: 'stay', title: 'Where', picks: [...STANCES.map((s) => pick(`stay ${s}`, STAY[s], s, { do: 'keep', stance: s }, m.order === 'follow' && m.stance === s)), pick('wait', 'Wait here', 'wait', { do: 'wait' }, m.order === 'wait', m.order !== 'wait' && m.busy), ...(m.rack ? [pick('near tend', NEAR.tend, NEAR_ICON.tend, { do: 'near', task: 'tend' }, m.task === 'tend', m.task !== 'tend' && m.busy)] : [])] },
     fight,
     { id: 'near', title: 'Near here', picks: tasks.map((t) => pick(`near ${t}`, NEAR[t], NEAR_ICON[t], { do: 'near', task: t }, m.task === t, m.task !== t && (m.busy || (t !== 'mend' && laden) || (t === 'logs' && !m.hatchet && 'They need an axe')))) },
     { id: 'get', title: 'Go and get', picks: [...KINDS.map((w) => pick(`get ${w}`, GET[w], w, { do: 'get', want: w }, undefined, m.busy || laden)), pick('get any', 'Anything', 'any', { do: 'get' }, undefined, m.busy || laden)] },

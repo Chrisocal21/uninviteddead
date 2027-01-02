@@ -30,7 +30,7 @@ export const RECIPE_IDS = Object.keys(RECIPES) as RecipeId[];
 export const SAID: Record<RecipeId, { group: string; about: string }> = {
   planks: { group: 'For building', about: 'Split your logs into boards. It cuts every log you carry.' }, rope: { group: 'For camp', about: 'Plant fiber, twisted. Most of what you build at camp is tied with it.' },
   rags: { group: 'For you', about: 'Old clothes, torn into strips.' }, rough: { group: 'For you', about: 'Two rags, tied tight. Not clean, but it stops a wound from getting worse.' },
-  pitch: { group: 'For camp', about: 'Sap, thickened with the coal of dry wood. It seals a rain barrel, so that it holds more. Sap comes along now and then when you cut branches off a tree with a blade.' },
+  pitch: { group: 'For camp', about: 'Seals a rain barrel, so that it holds more. Sap comes along now and then when you cut branches with a hatchet.' },
   strips: { group: 'For camp', about: 'One dried hide, cut into long strips, makes three ropes.' },
   stoneaxe: { group: 'Tools', about: 'Cuts a tree down, slowly, and you lose some of the wood. It breaks after a handful of trees.' },
   pickaxe: { group: 'Tools', about: 'Swing it at a rock and the stones come loose, far more than by hand. It breaks in the end.' },
