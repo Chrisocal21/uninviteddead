@@ -5,14 +5,14 @@ import { DRIVING, ON_FOOT, padName, refusedPad, usualPad, type Pads_, type Set_ 
 import { WIDE, across, wideOf } from './wide';
 
 const KEYS = 'uninvited-dead:keys', WAYS = 'uninvited-dead:controls', PAD = 'uninvited-dead:pad';
-export type Ways = { /** How wide you see, from top to bottom (degrees, `wide.ts`). */ wide: number; mouse: number; aimMouse: number; crouch: 'press' | 'hold'; aim: 'press' | 'hold'; lean: 'press' | 'hold'; /** The sticks: how fast, and how much of the middle does nothing. */ stick: number; aimStick: number; dead: number; flip: 'on' | 'off'; help: 'on' | 'off'; shake: 'on' | 'off'; /** The game takes the whole screen. */ full: 'on' | 'off'; /** A bar that says how far the food on the fire is. Without it you watch the food. */ bar: 'on' | 'off' };
-const USUAL: Ways = { wide: WIDE.usual, mouse: 1, aimMouse: 0.7, crouch: 'press', aim: 'hold', lean: 'hold', stick: 1, aimStick: 1, dead: 0.14, flip: 'off', help: 'on', shake: 'on', full: 'on', bar: 'off' };
+export type Ways = { /** How wide you see, from top to bottom (degrees, `wide.ts`). */ wide: number; mouse: number; aimMouse: number; crouch: 'press' | 'hold'; aim: 'press' | 'hold'; lean: 'press' | 'hold'; /** The sticks: how fast, and how much of the middle does nothing. */ stick: number; aimStick: number; dead: number; flip: 'on' | 'off'; help: 'on' | 'off'; shake: 'on' | 'off'; /** The game takes the whole screen. */ full: 'on' | 'off'; /** A bar that says how far the food on the fire is. Without it you watch the food. */ bar: 'on' | 'off'; /** Following a hurt animal: crouch by a spot, and the next one catches the light. */ blood: 'on' | 'off' };
+const USUAL: Ways = { wide: WIDE.usual, mouse: 1, aimMouse: 0.7, crouch: 'press', aim: 'hold', lean: 'hold', stick: 1, aimStick: 1, dead: 0.14, flip: 'off', help: 'on', shake: 'on', full: 'on', bar: 'off', blood: 'on' };
 
 /** `testing`: whoever plays has the mod menu, and its keys. */
 export function createSettings(root: HTMLElement, controls: HTMLElement, testing = false) {
   const saved = stored<Partial<Ways>>(WAYS, {}), num = (v: unknown, usual: number) => (typeof v === 'number' && v >= 0.1 && v <= 3 ? v : usual), way = (v: unknown, usual: 'press' | 'hold') => (v === 'press' || v === 'hold' ? v : usual), yes = (v: unknown, usual: 'on' | 'off') => (v === 'on' || v === 'off' ? v : usual);
   const pads = stored<{ foot?: unknown; truck?: unknown } | null>(PAD, null), first = usualPad();
-  const s = { binds: restore(stored<unknown>(KEYS, null)), ways: { wide: wideOf(saved.wide), mouse: num(saved.mouse, 1), aimMouse: num(saved.aimMouse, 0.7), crouch: way(saved.crouch, 'press'), aim: way(saved.aim, 'hold'), lean: way(saved.lean, 'hold'), stick: num(saved.stick, 1), aimStick: num(saved.aimStick, 1), dead: Math.min(0.4, num(saved.dead, 0.14)), flip: yes(saved.flip, 'off'), help: yes(saved.help, 'on'), shake: yes(saved.shake, 'on'), full: yes(saved.full, 'on'), bar: yes(saved.bar, 'off') } as Ways,
+  const s = { binds: restore(stored<unknown>(KEYS, null)), ways: { wide: wideOf(saved.wide), mouse: num(saved.mouse, 1), aimMouse: num(saved.aimMouse, 0.7), crouch: way(saved.crouch, 'press'), aim: way(saved.aim, 'hold'), lean: way(saved.lean, 'hold'), stick: num(saved.stick, 1), aimStick: num(saved.aimStick, 1), dead: Math.min(0.4, num(saved.dead, 0.14)), flip: yes(saved.flip, 'off'), help: yes(saved.help, 'on'), shake: yes(saved.shake, 'on'), full: yes(saved.full, 'on'), bar: yes(saved.bar, 'off'), blood: yes(saved.blood, 'on') } as Ways,
     pad: { foot: restore<Set_>(pads?.foot, first.foot, refusedPad), truck: restore<Set_>(pads?.truck, first.truck, refusedPad) } as Pads_ };
   let sony = false, fullChanged = () => {}, toKeys = () => {};
   const make = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', into?: HTMLElement) => { const e = document.createElement(tag); e.textContent = text; into?.append(e); return e; };
@@ -29,7 +29,7 @@ export function createSettings(root: HTMLElement, controls: HTMLElement, testing
     i.addEventListener('input', () => { s.ways[key] = Number(i.value); show(); remember(WAYS, s.ways); });
     fields.push(show);
   };
-  const choice = (key: 'crouch' | 'aim' | 'lean' | 'flip' | 'help' | 'shake' | 'full' | 'bar', label: string, ways = [['hold', 'Hold the key'], ['press', 'Press once']]) => {
+  const choice = (key: 'crouch' | 'aim' | 'lean' | 'flip' | 'help' | 'shake' | 'full' | 'bar' | 'blood', label: string, ways = [['hold', 'Hold the key'], ['press', 'Press once']]) => {
     const l = make('label', label, top), pick = make('select', '', l);
     for (const [v, t] of ways) { const o = make('option', t, pick); o.value = v; }
     pick.addEventListener('change', () => { (s.ways as Record<string, unknown>)[key] = pick.value; remember(WAYS, s.ways); if (key === 'full') fullChanged(); });
@@ -42,7 +42,7 @@ export function createSettings(root: HTMLElement, controls: HTMLElement, testing
   choice('crouch', 'Crouch'); choice('aim', 'Aim'); choice('lean', 'Lean');
   make('h3', 'Controller', top);
   slider('stick', 'Stick speed'); slider('aimStick', 'Stick speed while aiming'); slider('dead', 'Dead zone', 0.1, 0.4, 0.02);
-  choice('flip', 'Stick up looks', [['off', 'Up'], ['on', 'Down']]); choice('help', 'Aim help', [['on', 'On'], ['off', 'Off']]); choice('shake', 'Vibration', [['on', 'On'], ['off', 'Off']]); choice('bar', 'Cooking bar', [['off', 'Off: watch the food'], ['on', 'On']]);
+  choice('flip', 'Stick up looks', [['off', 'Up'], ['on', 'Down']]); choice('help', 'Aim help', [['on', 'On'], ['off', 'Off']]); choice('shake', 'Vibration', [['on', 'On'], ['off', 'Off']]); choice('bar', 'Cooking bar', [['off', 'Off: watch the food'], ['on', 'On']]); choice('blood', 'Help with trails', [['on', 'On: crouch by a spot to see the next'], ['off', 'Off']]);
   make('p', 'Pick a key or button to change it, then press the new one. Backspace clears it, Esc leaves it as it was. On a controller, hold a button to use it held.', controls);
   const note = make('p', '', controls), reset = make('button', 'Put the keys back', controls), calm = make('button', 'Put these back', root);
   note.className = 'note'; note.setAttribute('role', 'status'); reset.type = calm.type = 'button';

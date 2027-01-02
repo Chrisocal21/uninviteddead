@@ -55,7 +55,7 @@ export function round(me: Pt, to: Pt, you: Pt, out: number, free: (p: Pt) => boo
 
 export type Foe = { x: number; z: number; hunts: boolean };
 export type Sense<F extends Foe> = {
-  me: Pt & { yaw?: number }; you: Pt & { yaw: number; speed: number; running: boolean; crouched: boolean; down: boolean };
+  me: Pt & { yaw?: number }; you: Pt & { yaw: number; speed: number; running: boolean; crouched: boolean; down: boolean; /** You follow a trail: they stay behind you. */ tracks?: boolean };
   foes: F[]; /** Is there a straight way to it? */ clear(f: F): boolean; /** Somewhere to go and search, or on their way out. `reach`: near enough (m). */ job?: (Pt & { reach: number; at: Pt }) | null; /** Could they walk straight there and stand there? */ free?(p: Pt): boolean; /** Something keeps them where they are while you stand: a fire. */ settled?: boolean;
 };
 export type Act<F> = { to: Pt | null; run: boolean; /** How fast, against a walk, if not at a walk. */ pace?: number; crouch: boolean; face: Pt | null; /** Where their eyes go while they look out. */ eyes?: Pt | null; /** Their swing lands on it now. */ hit: F | null; /** They used this on a wound. */ used: ItemId | null; /** At the place they were sent to, with their hands free. */ work: boolean };
@@ -141,7 +141,7 @@ export class Companion<F extends Foe = Foe> {
     this.looked = this.met && gap < 3.6 && stands && you.speed < 0.6 && before(you, me) > 0.85 * gap && !danger ? this.looked + dt : 0; this.wary = danger ? 0 : this.wary + dt;
     const talks = this.looked > 0 && this.looked < TALK;
     if (this.order === 'wait' || you.down) { this.walking = false; this.post.reset(); this.easy.reset(); if (you.down || !this.met) { if (gap < 5) act.face = you; } else if (talks) act.face = you; else { act.eyes = this.gaze.update(dt, me, you, me.yaw === undefined ? 0 : me.yaw + Math.PI, seen, false); act.face = act.eyes && bodyTo(me, act.eyes); } return act; }
-    if (this.stance !== 'close' && this.met) {
+    if (this.stance !== 'close' && this.met && !you.tracks) {
       const how = this.stance === 'easy' && this.wary < WARY ? 'back' : this.stance; // on their own they have your back when it counts
       if (this.keeps !== how) { this.keeps = how; this.post.reset(); this.easy.reset(); }
       if (talks) { act.face = you; return act; }

@@ -2,6 +2,7 @@
  * Where the deer, rabbits, boar and the bear are and what they do: graze the clearings morning and evening, lie up in the woods the rest of the
  * time, and run for the trees when they notice you. Boar and bears do not run: see `TEMPER` in kinds.ts. No drawing in here. From Open Most Days, which grew it out of Least Concern.
  */
+import { HURT } from '../camp/numbers';
 import type { Vec } from '../gun/cast';
 import { mulberry32 } from '../land/util/rng';
 import type { Pt } from '../land/valley/types';
@@ -55,7 +56,8 @@ export type Animal = {
   size: number;
   /** Has antlers: one to a herd. */
   buck: boolean;
-  state: 'stand' | 'walk' | 'flee' | 'dead' | /** Bears and boar: standing up to you, coming at you, and hitting out. */ 'warn' | 'charge' | 'swat';
+  state: 'stand' | 'walk' | 'flee' | 'dead' | /** Bears and boar: standing up to you, coming at you, and hitting out. */ 'warn' | 'charge' | 'swat' | /** A hurt deer that got no further: it lies there alive. */ 'lame';
+  /** You hit it, and it leaves a trail. */ bleeds: boolean;
   /** Game hours since it was shot, and whether somebody has skinned it. */
   gone: number; taken: boolean;
   /** Head down in the grass. */
@@ -72,7 +74,18 @@ type Mind = Animal & { want: number; timer: number; look: number; steer: number;
   mark: Pt; stuck: number;
   /** How badly hurt it is. Bears and boar: seconds left reeling from it, seconds it lets you be, until it is next heard, and whether this swing has landed. */
   hurt: number; reel: number; calm: number; huff: number; struck: boolean;
-  /** What you did to it counts for this long, whatever the other computer says (s). */ sure: number; /** Where it came to in the night. Its leash counts from there as well, until it is back home. */ came: Pt | null };
+  /** What you did to it counts for this long, whatever the other computer says (s). */ sure: number; /** Where it came to in the night. Its leash counts from there as well, until it is back home. */ came: Pt | null;
+  /** Hurt, and on its way. */ wound: Wound | null; /** Spots it has left so far. */ spilt: number };
+
+/** Where you hit it: that is what counts for a deer. `finish`: with the knife, close up and without a sound. */
+export const WHERE = ['body', 'heart', 'head', 'finish'] as const;
+export type Where = (typeof WHERE)[number];
+/** Where its neck begins and its head is, as it holds them now. */
+export type Head = { neck: Vec; head: Vec };
+/** The way a hurt one goes: every metre of it, how far along it is, where the next spot falls, and how long it has been lying at the end of it (game hours). */
+type Wound = { path: Pt[]; at: number; next: number; dies: boolean; lies: number; /** You ran at it once already. */ up: boolean };
+/** A spot of blood: whose, and the how manieth. */
+export type Spill = { i: number; n: number; x: number; z: number };
 
 export const angry = (s: Animal['state']) => s === 'warn' || s === 'charge' || s === 'swat';
 /** Game hours until another one comes in to take the place of one that was shot. */
@@ -100,11 +113,13 @@ export class Herds {
   private led = false;
   /** What the bears did in the last update. */
   readonly told: BearDid[] = [];
+  /** The blood that fell in the last update. */
+  readonly spilled: Spill[] = [];
 
   constructor(private place: Place, hour: number, seed = 1, private herds: readonly Herd[] = HERDS) {
     this.rand = mulberry32(seed);
     this.minds = herds.flatMap((h, herd) => Array.from({ length: h.count }, (_, i): Mind => ({
-      kind: h.kind ?? 'deer', gone: 0, taken: false, herd, x: 0, y: 0, z: 0, yaw: 0, speed: 0, buck: i === 0, size: i === 0 && !h.kind ? 1.06 : i === h.count - 1 ? 0.8 : 0.92 + this.rand() * 0.08, state: 'stand', graze: false, down: 0, bed: false, alert: 0, got: null, sure: 0,
+      kind: h.kind ?? 'deer', gone: 0, taken: false, herd, x: 0, y: 0, z: 0, yaw: 0, speed: 0, buck: i === 0, size: i === 0 && !h.kind ? 1.06 : i === h.count - 1 ? 0.8 : 0.92 + this.rand() * 0.08, state: 'stand', graze: false, down: 0, bed: false, alert: 0, got: null, sure: 0, bleeds: false, wound: null, spilt: 0,
       want: 0, timer: 0, look: this.rand() * 0.3, steer: 0, startle: 0, came: null, goal: h.feed, from: h.feed, mark: { x: 0, z: 0 }, stuck: 0, hurt: 0, reel: 0, calm: 0, huff: this.rand() * 8, struck: false, seen: 0, side: 1, spot: spotAt(h, hour),
     })));
     this.animals = this.minds;
@@ -130,7 +145,7 @@ export class Herds {
   /** Put a deer in its spot, already at ease. */
   private settle(d: Mind) {
     const p = this.pointIn(d.spot);
-    Object.assign(d, { x: p.x, z: p.z, y: this.place.heightAt(p.x, p.z), yaw: this.rand() * Math.PI * 2, speed: 0, alert: 0, startle: 0, hurt: 0, reel: 0, calm: 0, came: null });
+    Object.assign(d, { x: p.x, z: p.z, y: this.place.heightAt(p.x, p.z), yaw: this.rand() * Math.PI * 2, speed: 0, alert: 0, startle: 0, hurt: 0, reel: 0, calm: 0, came: null, bleeds: false, wound: null });
     d.want = d.yaw;
     this.rest(d);
     d.down = d.bed ? 1 : 0;
@@ -145,12 +160,13 @@ export class Herds {
 
   /** `eye` is the camera. `you` is null while flying: then nothing scares them. */
   update(dt: number, hour: number, eye: Pt, you: You | null, mate: Mate | null = null) {
-    this.told.length = 0; if (this.led) this.alone();
+    this.told.length = this.spilled.length = 0; if (this.led) this.alone();
     const night = isNight(hour), eyes = mate ? [eye, mate.at] : [eye], far = (p: Pt) => eyes.every((e) => Math.hypot(p.x - e.x, p.z - e.z) > AWAKE);
     const all: Person[] = [...(you ? [{ you, who: 'you' as const }] : []), ...(mate?.you ? [{ you: mate.you, who: 'mate' as const }] : [])];
     for (const d of this.minds) {
       const h = this.herds[d.herd];
       if (d.state === 'dead') { this.lie(d, dt, h.cover, eyes); continue; }
+      if (d.wound) { this.limps(d, d.wound, dt, all); continue; }
       const spot = spotAt(h, hour), moved = spot !== d.spot;
       d.spot = spot;
       if (far(d)) {
@@ -171,10 +187,10 @@ export class Herds {
 
   /** The other computer thinks for them: they are where it says (`share.ts`). What you just did to one counts at once, until it can have heard of it. `eye`, `you`: as above. */
   follow(dt: number, seen: ReadonlyMap<number, Beast>, eye: Pt, you: You | null) {
-    this.told.length = 0; this.led = true;
+    this.told.length = this.spilled.length = 0; this.led = true;
     for (const [i, b] of seen) {
       const d = this.minds[i], was = d?.state, temper = d && TEMPER[d.kind]; if (!d) continue; if (d.sure > 0) { d.sure -= dt; if (d.state === 'dead' && (b.state !== 'dead' || (d.taken && !b.taken))) continue; }
-      Object.assign(d, { x: b.x, z: b.z, y: this.place.heightAt(b.x, b.z), yaw: b.yaw, speed: b.speed, state: b.state, graze: b.graze, bed: b.bed, alert: Number(b.alert), taken: b.taken });
+      Object.assign(d, { x: b.x, z: b.z, y: this.place.heightAt(b.x, b.z), yaw: b.yaw, speed: b.speed, state: b.state, graze: b.graze, bed: b.bed, alert: Number(b.alert), taken: b.taken, bleeds: b.bleeds, wound: null });
       d.down = toward(d.down, d.bed ? 1 : 0, dt * (d.state === 'flee' || d.state === 'charge' ? 2.6 : 0.7)); if (was === 'dead' && d.state !== 'dead') { d.hurt = 0; d.down = d.bed ? 1 : 0; }
       const hit = b.got && d.got !== 'you'; d.got = b.got ? 'you' : null; if (!temper) continue;
       if (!angry(d.state) && d.state !== 'dead') { d.hurt = Math.max(0, d.hurt - dt * temper.heals); if ((d.huff -= dt) <= 0) { d.huff = 5 + this.rand() * 6; if (Math.hypot(d.x - eye.x, d.z - eye.z) < temper.heard) this.tell('huff', d); } }
@@ -185,31 +201,77 @@ export class Herds {
   /** Nobody thinks for them any more but this computer: they go on from where they are. */
   private alone() {
     this.led = false;
-    for (const d of this.minds) { d.sure = 0; if (d.state === 'dead') continue; const ran = d.state === 'flee', mad = angry(d.state); Object.assign(d, { want: d.yaw, mark: { x: d.x, z: d.z }, stuck: 0, steer: 0, startle: 0, alert: 0, from: { x: d.x - Math.sin(d.yaw) * 20, z: d.z - Math.cos(d.yaw) * 20 } }); if (ran) { d.seen = 1; d.timer = 6; } else if (mad) this.letBe(d, TEMPER[d.kind]?.sulks ?? 0); else this.rest(d); }
+    for (const d of this.minds) { d.sure = 0; if (d.state === 'dead') continue; if (d.bleeds) { this.wounds(d, { x: d.x - Math.sin(d.yaw) * 20, z: d.z - Math.cos(d.yaw) * 20 }, d.state === 'lame' ? [0, 0] : HURT.again); continue; } const ran = d.state === 'flee', mad = angry(d.state); Object.assign(d, { want: d.yaw, mark: { x: d.x, z: d.z }, stuck: 0, steer: 0, startle: 0, alert: 0, from: { x: d.x - Math.sin(d.yaw) * 20, z: d.z - Math.cos(d.yaw) * 20 } }); if (ran) { d.seen = 1; d.timer = 6; } else if (mad) this.letBe(d, TEMPER[d.kind]?.sulks ?? 0); else this.rest(d); }
   }
   /** Somebody takes it apart, or takes it along. */
   take(a: Animal) { a.taken = true; if (this.led) (a as Mind).sure = SURE; }
 
   /** Down it goes, and lies there until somebody butchers it. */
-  kill(a: Animal) { Object.assign(a as Mind, { state: 'dead', gone: 0, taken: false, speed: 0, bed: false, graze: false, alert: 0, startle: 0 }); }
-  /** A round or a blade goes in. True if that was the end of it. What does not run comes for you. */
-  strike(a: Animal, damage: number, from: Pt): boolean {
+  kill(a: Animal) { Object.assign(a as Mind, { state: 'dead', gone: 0, taken: false, speed: 0, bed: false, graze: false, alert: 0, startle: 0, wound: null }); }
+  /** A round or a blade goes in. True if that was the end of it. What does not run comes for you. A deer: it counts where (`WHERE`), and the second hit is the last. */
+  strike(a: Animal, damage: number, from: Pt, where: Where = 'body'): boolean {
     const d = a as Mind, temper = TEMPER[d.kind];
     if (d.state === 'dead') return false;
+    if (!temper) {
+      const last = d.kind !== 'deer' || d.hurt > 0 || d.bleeds || where === 'head' || where === 'finish'; d.hurt += damage;
+      if (last) { this.kill(a); if (this.led) d.sure = SURE; else if (where !== 'finish') this.scare(a, 40); return true; }
+      if (!this.led) { this.warns(d, from); this.wounds(d, from, where === 'heart' ? HURT.steps : HURT.runs, where === 'heart'); } return false;
+    }
     if (this.led) { if ((d.hurt += damage) < NATURE[d.kind].health) return false; this.kill(a); d.sure = SURE; return true; } // the rest is for the other computer to say
     if ((d.hurt += damage) >= NATURE[d.kind].health) { this.kill(a); this.scare(a, 40); return true; }
-    if (temper) { d.reel = temper.reels; if (d.state !== 'swat') this.charge(d); } else this.notice(d, from);
-    return false;
+    d.reel = temper.reels; if (d.state !== 'swat') this.charge(d); return false;
   }
+  /** Off it goes, hurt: so far (m, from and to), and then it lies down, or drops. */
+  private wounds(d: Mind, from: Pt, far: readonly [number, number], dies = false, up = false) {
+    d.wound = { path: this.wayFor(d, from, far[0] + this.rand() * (far[1] - far[0])), at: 0, next: d.bleeds ? HURT.every[0] : 0.6, dies, lies: 0, up };
+    Object.assign(d, { state: 'flee', bleeds: true, from: { x: from.x, z: from.z }, startle: 0, alert: 0, graze: false, bed: false });
+  }
+  /** A way of about this many metres away from there, one point to each: over ground it can walk, so never into water, a house or off the map. */
+  wayFor(at: Pt, from: Pt, long: number): Pt[] {
+    const away = Math.atan2(at.x - from.x, at.z - from.z), turns = [0, 0.18, -0.18, 0.4, -0.4, 0.7, -0.7, 1.05, -1.05, 1.45, -1.45]; let best: Pt[] = [{ x: at.x, z: at.z }];
+    for (const first of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3, Math.PI]) {
+      const way: Pt[] = [{ x: at.x, z: at.z }]; let to = away + first, side = this.rand() < 0.5 ? 1 : -1, bend = 0;
+      while (way.length <= long) {
+        const p = way[way.length - 1]; if (way.length % 12 === 0) bend = (this.rand() - 0.5) * 0.09; to += bend;
+        const turn = turns.find((t) => { const a = to + t * side, x = p.x + Math.sin(a), z = p.z + Math.cos(a); return this.step(p.x, p.z, x, z) && (long - way.length < 4 || this.open(x + Math.sin(a) * 1.5, z + Math.cos(a) * 1.5)); });
+        if (turn === undefined) break; to += turn * side; if (Math.abs(turn) > 0.5) side = turn * side > 0 ? 1 : -1; way.push({ x: p.x + Math.sin(to), z: p.z + Math.cos(to) });
+      }
+      const end = way[way.length - 1], was = best[best.length - 1], gets = (q: Pt) => Math.hypot(q.x - at.x, q.z - at.z); if (way.length > long && gets(end) > long * 0.45) return way; if (gets(end) > gets(was)) best = way;
+    }
+    return best;
+  }
+  /** A hurt one: along its way, a spot every few metres, and at the end it lies down. Whoever comes running gets it up once more. */
+  private limps(d: Mind, w: Wound, dt: number, all: readonly Person[]) {
+    const long = w.path.length - 1, left = long - w.at;
+    if (left > 0) {
+      d.down = toward(d.down, 0, dt * 2.6); d.speed = toward(d.speed, d.down > 0.25 ? 0 : left < HURT.tires && !w.dies ? HURT.tired + (HURT.speed - HURT.tired) * (left / HURT.tires) ** 2 : HURT.speed, dt * 14);
+      w.at = Math.min(long, w.at + d.speed * dt); const k = Math.min(long - 1, Math.floor(w.at)), a = w.path[k], b = w.path[k + 1], f = w.at - k; Object.assign(d, { x: a.x + (b.x - a.x) * f, z: a.z + (b.z - a.z) * f }); d.y = this.place.heightAt(d.x, d.z);
+      const turn = wrap(Math.atan2(b.x - a.x, b.z - a.z) - d.yaw); d.yaw = wrap(d.yaw + Math.max(-7 * dt, Math.min(7 * dt, turn))); d.want = d.yaw;
+      while (w.next <= w.at) { const q = w.path[Math.floor(w.next)], s = (this.rand() - 0.5) * 0.4; this.spilled.push({ i: this.minds.indexOf(d), n: d.spilt++, x: q.x + s, z: q.z - s }); w.next += HURT.every[0] + this.rand() * (HURT.every[1] - HURT.every[0]); }
+      return;
+    }
+    if (w.dies) { this.kill(d); return; }
+    if (d.state !== 'lame') Object.assign(d, { state: 'lame', bed: true, alert: 0, graze: false });
+    d.speed = 0; d.down = toward(d.down, 1, dt * 0.9); if ((w.lies += dt / 60) >= HURT.dies) { this.kill(d); return; }
+    const near = all.find(({ you }) => you.running && you.moving && Math.hypot(you.x - d.x, you.z - d.z) < HURT.fright); if (near && !w.up) this.wounds(d, near.you, HURT.again, false, true);
+  }
+  /** The nearest hurt one here that lies there alive. */
+  lame(at: Pt, reach: number): Animal | null { let best: Animal | null = null, near = reach; for (const d of this.minds) if (d.state === 'lame') { const far = Math.hypot(d.x - at.x, d.z - at.z); if (far < near) { near = far; best = d; } } return best; }
   /** A shot, a shout: everything near runs from it. Those that do not run only turn to look when it is close. */
   scare(at: Pt, r: number) {
     if (this.led) return;
     for (const d of this.minds) {
       const far = Math.hypot(d.x - at.x, d.z - at.z);
-      if (d.state === 'dead' || far >= r) continue;
+      if (d.state === 'dead' || d.wound || far >= r) continue;
       if (TEMPER[d.kind]) { if (far < 12 && !angry(d.state)) this.warn(d); continue; }
       d.from = { x: at.x, z: at.z }; if (d.state === 'flee') d.seen = 2; else if (d.startle <= 0) d.startle = 0.05 + this.rand() * 0.4;
     }
+  }
+  /** For trying things out: one of them turns up here. Hurt: it has run already, away from `you`, and what it lost on the way comes back with it. Null if it is not this computer that thinks for them. */
+  bring(kind: Kind, at: Pt, you: Pt, as: 'stands' | 'hurt' | 'dead'): Spill[] | null {
+    if (this.led) return null; const far = (d: Mind) => Math.hypot(d.x - you.x, d.z - you.z), d = this.minds.filter((k) => k.kind === kind && k.state !== 'dead' && !k.wound && !(kind === 'deer' && as === 'dead' && !k.buck)).sort((a, b) => far(b) - far(a))[0]; if (!d) return null;
+    this.settle(d); const yaw = Math.atan2(at.x - you.x, at.z - you.z) + Math.PI / 2; Object.assign(d, { x: at.x, z: at.z, y: this.place.heightAt(at.x, at.z), yaw, want: yaw, down: 0, bed: false, graze: false, timer: 15 }); if (as === 'dead') this.kill(d); if (as !== 'hurt') return [];
+    const was = this.spilled.length; this.wounds(d, you, HURT.runs); for (let i = 0; i < 4000 && (d as Animal).state !== 'lame' && d.wound; i++) this.limps(d, d.wound, 0.05, []); d.down = 1; return this.spilled.splice(was);
   }
   /** How far this is from where it eats and sleeps, whichever is nearer (m). */
   fromHome(a: Animal, p: Pt): number { const { feed, cover } = this.herds[a.herd]; return Math.min(Math.hypot(p.x - feed.x, p.z - feed.z), Math.hypot(p.x - cover.x, p.z - cover.z)); }
@@ -227,14 +289,24 @@ export class Herds {
     const n = NATURE[d.kind], tall = d.kind === 'bear' && d.state === 'warn', dx = x - d.x, dz = z - d.z, s = Math.sin(d.yaw), c = Math.cos(d.yaw), along = Math.max(0, Math.abs(dx * s + dz * c) - (tall ? 0.1 : n.half * d.size)), across = dx * c - dz * s, high = y - d.y;
     return Math.hypot(along, across, tall ? high - Math.min(1.8, Math.max(0.5, high)) : high - n.high * d.size * (1 - 0.5 * d.down)) < n.thick;
   }
-  /** The first living one a bullet meets before `range`. `v` is one metre long. */
-  hit(o: Vec, v: Vec, range: number): { distance: number; animal: Animal } | null {
-    let best: { distance: number; animal: Animal } | null = null;
+  /** The head and the neck of a deer that stands there, for when nobody draws it. */
+  private headOf(d: Animal): Head { const s = Math.sin(d.yaw), c = Math.cos(d.yaw), eats = d.graze && d.speed < 0.2, at = (up: number, on: number): Vec => ({ x: d.x + s * on * d.size, y: d.y + up * d.size, z: d.z + c * on * d.size }), high = NATURE.deer.high * (1 - 0.5 * d.down); return { neck: at(high + 0.1, 0.42), head: eats ? at(0.22, 1.05) : at(high + 0.57, 0.62) }; }
+  /** Where in a deer that is: the head, the heart and the lungs just behind the front leg, or anywhere else. `t`: how far along the bullet meets its body, if it does. */
+  private place_(d: Animal, o: Vec, v: Vec, t: number | null, range: number, is: Head | null): { distance: number; where: Where } | null {
+    const { neck, head } = is ?? this.headOf(d), past = (p: Vec, r: number) => { const on = (p.x - o.x) * v.x + (p.y - o.y) * v.y + (p.z - o.z) * v.z, off = Math.hypot(o.x + v.x * on - p.x, o.y + v.y * on - p.y, o.z + v.z * on - p.z), in_ = on - Math.sqrt(Math.max(0, r * r - off * off)); return off < r && on > 0 && in_ < range ? Math.max(0, in_) : null; };
+    const h = past(head, 0.15 * d.size); if (h !== null && (t === null || h <= t + 0.1)) return { distance: h, where: 'head' };
+    if (t === null) { for (let k = 0; k <= 4; k++) { const n = past({ x: neck.x + ((head.x - neck.x) * k) / 5, y: neck.y + ((head.y - neck.y) * k) / 5, z: neck.z + ((head.z - neck.z) * k) / 5 }, 0.1 * d.size); if (n !== null) return { distance: n, where: 'body' }; } return null; }
+    const s = Math.sin(d.yaw) * 0.19 * d.size, c = Math.cos(d.yaw) * 0.19 * d.size, heart = past({ x: d.x + s, y: d.y + NATURE.deer.high * d.size * (1 - 0.5 * d.down) - 0.05, z: d.z + c }, 0.16 * d.size); return { distance: t, where: heart !== null && heart - t < 0.6 ? 'heart' : 'body' };
+  }
+  /** The first living one a bullet meets before `range`, and where. `v` is one metre long. `heads`: where a deer holds its head, if somebody draws it. */
+  hit(o: Vec, v: Vec, range: number, heads?: (a: Animal) => Head | null): { distance: number; animal: Animal; where: Where } | null {
+    let best: { distance: number; animal: Animal; where: Where } | null = null;
     for (const d of this.minds) {
       if (d.state === 'dead') continue;
       const mid = (d.x - o.x) * v.x + (d.y + NATURE[d.kind].high - o.y) * v.y + (d.z - o.z) * v.z, end = Math.min(best?.distance ?? range, mid + 2);
       if (mid < -2 || Math.hypot(o.x + v.x * mid - d.x, o.z + v.z * mid - d.z) > 2) continue;
-      for (let t = Math.max(0, mid - 2); t < end; t += 0.06) if (this.within(d, o.x + v.x * t, o.y + v.y * t, o.z + v.z * t)) { best = { distance: t, animal: d }; break; }
+      let met: number | null = null; for (let t = Math.max(0, mid - 2); t < end; t += 0.06) if (this.within(d, o.x + v.x * t, o.y + v.y * t, o.z + v.z * t)) { met = t; break; }
+      const at: { distance: number; where: Where } | null = d.kind === 'deer' ? this.place_(d, o, v, met, end, heads?.(d) ?? null) : met === null ? null : { distance: met, where: 'body' as const }; if (at) best = { ...at, animal: d };
     }
     return best;
   }
@@ -263,9 +335,11 @@ export class Herds {
   private notice(d: Mind, at: Pt) {
     const from = { x: at.x, z: at.z };
     if (d.state === 'flee') { d.from = from; d.seen = 2; return; }
-    this.bolt(d, from);
-    // one white tail goes up and the rest follow
-    for (const o of this.minds) if (o.herd === d.herd && o !== d && o.state !== 'flee' && o.state !== 'dead' && o.startle <= 0 && Math.hypot(o.x - d.x, o.z - d.z) < HERD_HEARS) { o.from = from; o.startle = 0.15 + this.rand() * 0.6; }
+    this.bolt(d, from); this.warns(d, from);
+  }
+  /** One white tail goes up and the rest follow. */
+  private warns(d: Mind, from: Pt) {
+    for (const o of this.minds) if (o.herd === d.herd && o !== d && !o.wound && o.state !== 'flee' && o.state !== 'dead' && o.startle <= 0 && Math.hypot(o.x - d.x, o.z - d.z) < HERD_HEARS) { o.from = from; o.startle = 0.15 + this.rand() * 0.6; }
   }
   private bolt(d: Mind, from: Pt) {
     Object.assign(d, { state: 'flee', from, seen: 3, timer: 25, steer: 0, startle: 0, alert: 0, graze: false, bed: false });

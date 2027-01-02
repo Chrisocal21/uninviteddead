@@ -34,10 +34,10 @@ describe('the animals and two players', () => {
   });
 });
 
-const beast = (over: Partial<Beast> = {}): Beast => ({ i: 3, x: -555.25, z: 375.5, yaw: -1.25, speed: 8.2, state: 'flee', graze: false, bed: false, alert: true, taken: false, got: false, ...over });
+const beast = (over: Partial<Beast> = {}): Beast => ({ i: 3, x: -555.25, z: 375.5, yaw: -1.25, speed: 8.2, state: 'flee', graze: false, bed: false, alert: true, taken: false, got: false, bleeds: false, ...over });
 describe('what is said of an animal', () => {
-  it('comes out as it went in', () => { for (const b of [beast(), beast({ state: 'dead', taken: true, speed: 0 }), beast({ state: 'swat', got: true }), beast({ state: 'stand', graze: true, bed: true, alert: false })]) expect(beastOf(JSON.parse(JSON.stringify(packBeast(b))))).toEqual(b); });
-  it('is nothing if it makes no sense, and is kept within bounds', () => { for (const v of [null, 'x', [], [1, 2], [1, 2, 3, 4, 5, null], [-1, 0, 0, 0, 0, 0], [900, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 7], [1, NaN, 0, 0, 0, 0]]) expect(beastOf(v)).toBeNull(); expect(beastOf([1, 1e9, 0, 0, 1e9, 0])!.x).toBe(800); expect(beastOf([1, 1e9, 0, 0, 1e9, 0])!.speed).toBeLessThan(20); });
+  it('comes out as it went in', () => { for (const b of [beast(), beast({ state: 'dead', taken: true, speed: 0 }), beast({ state: 'swat', got: true }), beast({ state: 'stand', graze: true, bed: true, alert: false }), beast({ state: 'lame', bed: true, bleeds: true })]) expect(beastOf(JSON.parse(JSON.stringify(packBeast(b))))).toEqual(b); });
+  it('is nothing if it makes no sense, and is kept within bounds', () => { for (const v of [null, 'x', [], [1, 2], [1, 2, 3, 4, 5, null], [-1, 0, 0, 0, 0, 0], [900, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0], [1, NaN, 0, 0, 0, 0]]) expect(beastOf(v)).toBeNull(); expect(beastOf([1, 1e9, 0, 0, 1e9, 0])!.x).toBe(800); expect(beastOf([1, 1e9, 0, 0, 1e9, 0])!.speed).toBeLessThan(20); });
   it('is only told when it changed and somebody could see it, but each of them comes round in time', () => {
     const h = herds(), w = new Word(), at = { x: 0, z: 0 }; expect(w.due(h.animals, at).map((b) => b.i).sort()).toEqual([0, 1, 2, 3, 4, 5]); expect(w.due(h.animals, at).length).toBeLessThanOrEqual(1);
     h.animals[0].x += 1; h.animals[3].x += 1; expect(AWAKE).toBeLessThan(500); const said = w.due(h.animals, at).map((b) => b.i); expect(said).toContain(0); const round = new Set<number>(); for (let k = 0; k < 6; k++) for (const b of w.due(h.animals, at)) round.add(b.i); expect(round.size).toBe(6);
@@ -95,7 +95,7 @@ describe('the room', () => {
   });
   it('hands on a hit and a carcass that was taken, from either of them', () => {
     const one = new Room('aaaa', 1), hi = write({ t: 'hi', v: (JSON.parse(write(new Room('cccc', 3).tick(0, null, 8).out[0])) as { v: number }).v, id: 'bbbb', born: 2, who: 'him', hours: 8, ask: false }); one.hear(hi, 0, 8);
-    expect(one.hear(write({ t: 'beast', id: 'bbbb', i: 4, n: 25, by: [1.5, -2.5], took: false }), 1, 8)).toEqual([{ beast: { t: 'beast', id: 'bbbb', i: 4, n: 25, by: [1.5, -2.5], took: false } }]); expect(one.hear(write({ t: 'beast', id: 'bbbb', i: 4, n: 0, by: [0, 0], took: true }), 1, 8)).toMatchObject([{ beast: { i: 4, took: true } }]);
+    expect(one.hear(write({ t: 'beast', id: 'bbbb', i: 4, n: 25, by: [1.5, -2.5], took: false, where: 'heart' }), 1, 8)).toEqual([{ beast: { t: 'beast', id: 'bbbb', i: 4, n: 25, by: [1.5, -2.5], took: false, where: 'heart' } }]); expect(one.hear(write({ t: 'beast', id: 'bbbb', i: 4, n: 0, by: [0, 0], took: true, where: 'body' }), 1, 8)).toMatchObject([{ beast: { i: 4, took: true } }]);
     for (const m of [{ i: -1, n: 1, by: [0, 0] }, { i: 1.5, n: 1, by: [0, 0] }, { i: 1, n: 1, by: [0] }, { i: 1, n: 'x', by: [0, 0] }]) expect(read(JSON.stringify({ t: 'beast', id: 'bbbb', ...m }))).toBeNull();
   });
 });

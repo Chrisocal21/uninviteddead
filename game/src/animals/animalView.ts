@@ -7,7 +7,7 @@ import { AnimationMixer, Box3, BufferAttribute, BufferGeometry, FrontSide, Group
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { Tier } from '../land';
-import { AWAKE, type Animal } from './herds';
+import { AWAKE, type Animal, type Head } from './herds';
 import { KINDS, NATURE, type Kind } from './kinds';
 import { Heap, STANDS, ground, type Carcass } from './limp';
 import { limp, wasOf, type Was } from './limpView';
@@ -26,6 +26,8 @@ type Look = {
   /** The color over its picture, and how far it reaches from its middle (the model's units), if it is not the usual. */
   tint?: number; reach?: number;
 };
+/** The middle of a deer's skull, from the bone its head turns on (m, up and ahead). */
+const SKULL = [0.07, 0.09] as const;
 /** Bones we bend, nose-down positive: standing, eating, and lying with the legs folded (radians). */
 const EAT: Record<string, number> = { neck_01: 1.7, neck1: 0.5, neck2: 0.15, head: -1.35 };
 const LIE: Record<string, number> = {
@@ -37,7 +39,7 @@ const FLAG: Record<string, number> = { tail3: 1.7, tail4: 0.35 };
 const DROP = 0.55;
 
 type Bent = { bone: Object3D; name: string; axis: Vector3; base: Quaternion };
-type Body = { /** Which kind of body it is, and how it is made as big as whoever has it now. */ as: string; fit: (big: number) => void; look3: Look; root: Group; tilt: Group; mesh: SkinnedMesh; mixer: AnimationMixer; walk: AnimationAction; run: AnimationAction; bent: Bent[]; cycle: number; /** 0 on its feet, 1 on its side. */ fall: number; eat: number; flag: number; look: number; pitch: number; shown: boolean; /** How fast it went when last seen alive (m/s). */ ran: number; moves: Moves | null };
+type Body = { /** Which kind of body it is, and how it is made as big as whoever has it now. */ as: string; fit: (big: number) => void; look3: Look; root: Group; tilt: Group; mesh: SkinnedMesh; mixer: AnimationMixer; walk: AnimationAction; run: AnimationAction; bent: Bent[]; cycle: number; /** 0 on its feet, 1 on its side. */ fall: number; eat: number; flag: number; look: number; pitch: number; /** The bones at both ends of a deer's neck, and the middle of its skull as the second one has it. */ ends: { neck: Object3D; head: Object3D; skull: Vector3 } | null; shown: boolean; /** How fast it went when last seen alive (m/s). */ ran: number; moves: Moves | null };
 
 const LOOKS: Record<Kind, Look> = {
   deer: { long: 1.7, walkFits: 1.7, runFits: 7.6, seen: AWAKE, eat: EAT, lie: LIE, flag: FLAG, neck: 'neck1' },
@@ -54,6 +56,7 @@ type Moves = { acts: Record<Move, AnimationAction>; was: Animal['state'] | null;
 
 type Bones = Pick<Look, 'eat' | 'lie' | 'flag'>;
 export type AnimalView = {
+  /** Where a deer that is drawn holds its neck and its head now. */ headOf(a: Animal): Head | null;
   /** A pair of antlers, cut off the buck. */ antlers: Object3D;
   object: Group;
   update(dt: number, camera: Camera): void;
@@ -148,6 +151,7 @@ export async function createAnimals(animals: readonly Animal[], heightAt: (x: nu
       }
     });
     if (!mesh) throw new Error(`${d.kind}.glb has no skinned mesh`);
+    const neck_ = d.kind === 'deer' ? model.getObjectByName('neck_01') : null, head_ = d.kind === 'deer' ? model.getObjectByName('head') : null, ends = neck_ && head_ ? { neck: neck_, head: head_, skull: head_.worldToLocal(head_.getWorldPosition(new Vector3()).add(new Vector3(0, ...SKULL))) } : null;
     const m = mesh as SkinnedMesh;
     material.map ??= (m.material as MeshStandardMaterial).map;
     m.material = material;
@@ -161,7 +165,7 @@ export async function createAnimals(animals: readonly Animal[], heightAt: (x: nu
     if (missing.length) throw new Error(`${d.kind}.glb has no bones ${missing.join(', ')}`);
     const acts = { walk: play(walk), run: play(run) }, more = (n: Move) => { const c = gltf.animations.find((a) => a.name === n); if (!c) throw new Error(`${d.kind}.glb has no ${n}`); return play(c); };
     const moves: Moves | null = d.kind === 'bear' ? { acts: { ...acts, ...(Object.fromEntries(BEAR_MOVES.map((n) => [n, more(n)])) as Record<(typeof BEAR_MOVES)[number], AnimationAction>) }, was: null, clock: 0 } : null;
-    return { as: asOf(d), fit: (big) => { model.scale.setScalar(scale * big); model.position.y = -size.min.y * scale * big; }, look3, root, tilt, mesh: m, mixer, moves, ...acts, bent, cycle: 0, fall: 0, eat: 0, flag: 0, look: 0, pitch: 0, shown: false, ran: 0 };
+    return { as: asOf(d), fit: (big) => { model.scale.setScalar(scale * big); model.position.y = -size.min.y * scale * big; }, look3, root, tilt, mesh: m, mixer, moves, ...acts, bent, cycle: 0, fall: 0, eat: 0, flag: 0, look: 0, pitch: 0, ends, shown: false, ran: 0 };
   };
   const put = (b: Body) => { const l = free.get(b.as); if (l) l.push(b); else free.set(b.as, [b]); };
   /** The body of this one, from now until it is out of sight. */
@@ -234,6 +238,7 @@ export async function createAnimals(animals: readonly Animal[], heightAt: (x: nu
   };
   return {
     object, antlers: antlersOf(files.deer.gltf.scene, files.deer.scale),
+    headOf(a) { const b = bodies.get(animals.indexOf(a)); if (!b?.ends || !b.shown || !b.root.visible) return null; const { neck, head, skull } = b.ends; b.root.updateMatrixWorld(true); return { neck: neck.getWorldPosition(new Vector3()), head: head.localToWorld(skull.clone()) }; },
     limp: limpOne,
     slung(g) { const h = slung(told(g)), { object, bend } = limpOne(g); bend(h, 0); return { object, legs: new Vector3(...heldAt(h)), rump: new Vector3(...h.at(0, 'top3')) }; },
     racked(g) { const { object, bend } = limpOne(g); bend(racked(told(g)), 0); return object; },

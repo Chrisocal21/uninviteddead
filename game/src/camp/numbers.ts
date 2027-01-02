@@ -76,6 +76,12 @@ export const CUTTING = {
 export const PIECES = {
   leg: { steaks: 3, bones: 0, roasts: 120, helpings: 4, dries: 20, dried: 3 }, ribs: { steaks: 1, bones: 1, roasts: 50, helpings: 1, dries: 10, dried: 1 }, rabbit: { steaks: 1, bones: 1, roasts: 45, helpings: 1, dries: 10, dried: 1 }, pelt: { dries: 24 }, pelts: 2,
 } as const;
+/**
+ * A deer you hit but did not bring down. `runs`: how far it gets (m, from and to). `steps`: how far one hit in the heart or the lungs gets before it drops. `again`: how far it gets when you come running at it (`fright`, m).
+ * `speed`: how fast it runs, and `tired` for the last `tires` metres (m/s). `every`: from one spot of blood to the next (m). `dies`: game hours until it does if nobody comes. `dries`: game hours until the spots are gone.
+ * `near`: how close you crouch by a spot to see the next (m), and `first`: how close to where you hit it for the first one. `shows`: how long it stays once you stand up again (s).
+ */
+export const HURT = { runs: [80, 150], steps: [4, 9], again: [30, 40], fright: 15, speed: 6.5, tired: 2.2, tires: 16, every: [3, 5], dies: 2, dries: 24, near: 1.9, first: 9, shows: 4, finish: 0.9 } as const;
 /** What your companion does by themselves near you. */
 export const HELPS = {
   /** An animal you shot is left to you for so long (s), and longer while you stand beside it. */ leaves: 6, beside: 20,

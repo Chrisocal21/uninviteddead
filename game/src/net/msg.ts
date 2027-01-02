@@ -1,4 +1,5 @@
 /** What two computers say to each other. Everything that comes in is checked and kept within bounds: it could come from anybody. Pure rules. */
+import { WHERE, type Where } from '../animals/herds';
 import { BEASTS_MOST, beastOf, packBeast, type Beast } from '../animals/share';
 import { PREP_IDS } from '../camp/prep';
 import { WORK_MOST, type Work } from '../camp/prepShare';
@@ -42,7 +43,7 @@ export type Hit = { t: 'hit'; id: string; i: number; g: number; n: number; by: [
 export type Lain = { t: 'lain'; id: string; i: number; g: number; x: number; y: number; z: number; yaw: number; life: Life; has: Stack[] };
 export type DeadMsg = Hit | Lain;
 /** Somebody hit one of the animals: how hard (`n`), and from where. Or took what lay there. */
-export type Struck = { t: 'beast'; id: string; i: number; n: number; by: [number, number]; took: boolean };
+export type Struck = { t: 'beast'; id: string; i: number; n: number; by: [number, number]; took: boolean; /** Where it was hit (`WHERE`). */ where: Where };
 
 const MOVES = ['rise', 'warm', 'get_up'] as const;
 const num = (v: unknown, lo: number, hi: number): number | null => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null);
@@ -93,7 +94,7 @@ export function read(raw: unknown): Msg | null {
   if (m.t === 'bye') return { t: 'bye', id };
   if (m.t === 'aid') { const aid = aidOf(m.aid); return aid && { t: 'aid', id, aid }; }
   if (m.t === 'me') { const at = num(m.at, 0, 1e9), p = packetOf(m.p); return at === null || !p ? null : { t: 'me', id, at, p, more: moreOf(m.more) }; }
-  if (m.t === 'beast') { const n = num(m.n, 0, 1e6), by = row(m.by, 2, -FURTHEST, FURTHEST), { i } = m; return n === null || !by || typeof i !== 'number' || !Number.isInteger(i) || i < 0 || i >= BEASTS_MOST ? null : { t: 'beast', id, i, n, by: [by[0], by[1]], took: m.took === true }; }
+  if (m.t === 'beast') { const n = num(m.n, 0, 1e6), by = row(m.by, 2, -FURTHEST, FURTHEST), { i } = m; return n === null || !by || typeof i !== 'number' || !Number.isInteger(i) || i < 0 || i >= BEASTS_MOST ? null : { t: 'beast', id, i, n, by: [by[0], by[1]], took: m.took === true, where: WHERE.find((w) => w === m.where) ?? 'body' }; }
   if (m.t === 'dead' || m.t === 'bite' || m.t === 'hit' || m.t === 'lain') return aboutDead(m, id);
   if (m.t === 'way') return Array.isArray(m.w) ? { t: 'way', id, w: m.w.flatMap(wayOf) } : null;
   if (m.t === 'loot') return Array.isArray(m.l) ? { t: 'loot', id, l: m.l.flatMap((v: unknown): Left[] => (Array.isArray(v) && typeof v[0] === 'string' && PLACE.test(v[0]) && Array.isArray(v[1]) ? [{ key: v[0], has: thingsOf(v[1]) }] : [])) } : null;

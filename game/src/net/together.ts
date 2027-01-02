@@ -1,4 +1,5 @@
 /** Playing together, as the game sees it: one of these for the page, or none when you play alone. */
+import type { Where } from '../animals/herds';
 import type { Beast } from '../animals/share';
 import type { Aboard } from '../car/aboard';
 import type { Who } from '../friend/duo';
@@ -46,7 +47,7 @@ export class Together {
   /** One of the dead bit the other one just now. */
   bite(i: number, g: number) { if (this.room.peer) this.say([{ t: 'bite', id: this.room.id, at: this.time, i, g }]); }
   /** You hit one of the animals: how hard, and from where. Or you took what lay there. */
-  beast(i: number, n: number, by: { x: number; z: number }, took = false) { if (this.room.peer) this.say([{ t: 'beast', id: this.room.id, i, n, by: [by.x, by.z], took }]); }
+  beast(i: number, n: number, by: { x: number; z: number }, took = false, where: Where = 'body') { if (this.room.peer) this.say([{ t: 'beast', id: this.room.id, i, n, by: [by.x, by.z], took, where }]); }
   /** You did something for them. */
   aid(aid: Aid) { if (this.room.peer) this.say([{ t: 'aid', id: this.room.id, aid }]); }
   /** Doors, windows and boards that changed here. */

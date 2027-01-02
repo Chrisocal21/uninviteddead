@@ -27,7 +27,7 @@ const SEAT = new Vector3(-0.42, 0.845, -0.03), DOORWAY = 0.6, DRAWN = 170, /** T
 /** How long they talk with their hands, and nod at what you tell them (s), and how near the dead have to be for them to stand ready (m). */
 const SAYS = 3.9, HEARS = 3.5, WARY = 9;
 export type Truck = { car: Pose; object: Object3D; /** It is standing still. */ still: boolean; speed: number };
-export type You = Pt & { y: number; yaw: number; speed: number; running: boolean; crouched: number; down: boolean; eye: Vec };
+export type You = Pt & { y: number; yaw: number; speed: number; running: boolean; crouched: number; down: boolean; eye: Vec; /** You follow a trail. */ tracks?: boolean };
 /** A shut door they can use. `side` is above 0 while somebody is on the side they came from. */
 export type Way = { /** Where to stand before it. */ at: Pt; side(p: Pt): number; swing(open: boolean): boolean };
 /** Something to search. `stand`: where from, `reach`: how near that (m). */
@@ -195,7 +195,7 @@ export function createFriend<F extends Foe>(kept: Kept, o: FriendOptions<F>) {
       if (stay?.goes && !chore && !mind.after && (stay.t += dt) > 25) { stay.at = { x: walker.x, z: walker.z }; stay.goes = false; } // no way there
       if (mind.trip) { if ((leaving % 1.5) + dt >= 1.5 || !heading) heading = outward(you) ?? heading; leaving += dt; }
       const job = mind.trip ? heading && { ...heading, reach: 0.5, at: heading } : chore && chore.by ? { ...chore.by, reach: 0.45, at: chore.at } : chore ? { ...chore.stand, reach: chore.reach, at: chore.at } : comes ? { x: you.x, z: you.z, reach: 1.7, at: you } : stay?.goes ? { ...(stay.by ?? stay.at), reach: 0.5, at: stay.by ?? stay.at } : null;
-      const d = gap(you), act = mind.think(dt, { me: walker, you: { x: you.x, z: you.z, yaw: you.yaw, speed: you.speed, running: you.running, crouched: you.crouched > 0.5, down: you.down }, foes, clear: (f) => o.route.clear(walker, f), job, free: (p) => ground.waterDepthAt(p.x, p.z) < 0.4 && !o.taken(p) && o.route.clear(walker, p), settled: o.fires().some((f) => gap(f) < BYFIRE.near) });
+      const d = gap(you), act = mind.think(dt, { me: walker, you: { x: you.x, z: you.z, yaw: you.yaw, speed: you.speed, running: you.running, crouched: you.crouched > 0.5, down: you.down, tracks: you.tracks }, foes, clear: (f) => o.route.clear(walker, f), job, free: (p) => ground.waterDepthAt(p.x, p.z) < 0.4 && !o.taken(p) && o.route.clear(walker, p), settled: o.fires().some((f) => gap(f) < BYFIRE.near) });
       if (show.says + show.hears > 0 && !act.to && !act.work && !mind.after && !you.down && d < REGARD) { act.eyes = null; act.face = you; } // while you two talk they look at you
       if (act.pace !== undefined && act.pace < 0.5 && stuck > 0.9) mind.enough();
       eyes = act.eyes ?? null;
