@@ -22,7 +22,7 @@ const PAINTS = [look('door', 0.95), look('paint', 0.1, 0.17, 0.12), look('paint'
 /** The windows of each kind: how wide and from where to where on its floor, how far apart, and how they open. `big`: the one of the living room. `up`: the ones upstairs. */
 type Panes_ = { w: number; y0: number; y1: number; every: number; sash: Sash; up?: { w: number; y0: number; y1: number }; big?: { w: number; y0: number; y1: number; across: number }; shutters?: true; pair?: true; round: WindowLook['round'] };
 const S = (across: number, up: number, slides: Sash['slides']): Sash => ({ across, up, slides });
-const KINDS: Record<Exclude<HomeKind, 'storage' | 'strip'>, Panes_> = {
+const KINDS: Record<Exclude<HomeKind, 'storage' | 'strip' | 'station'>, Panes_> = {
   farmhouse: { w: 0.86, y0: 0.62, y1: 2.12, every: 2.5, sash: S(2, 2, 'up'), up: { w: 0.8, y0: 0.66, y1: 1.98 }, round: 'boards' },
   plain: { w: 0.9, y0: 0.68, y1: 2.1, every: 2.45, sash: S(2, 1, 'up'), up: { w: 0.84, y0: 0.72, y1: 2 }, shutters: true, round: 'boards' },
   cottage: { w: 0.84, y0: 0.82, y1: 2.05, every: 2.9, sash: S(1, 1, 'up'), shutters: true, round: 'boards' },
@@ -60,7 +60,7 @@ function lid(m: Made, b: Box, main: boolean) {
       shell.beam([s * out, y + lift / 2 - 0.02, a], [s * out, y + lift / 2 - 0.02, z], 0.04, lift + 0.08, edge);
       for (const [e, at] of [[e0, a], [e1, z]] as const) if (e.free) shell.beam([s * out, y + lift / 2, at], [0, T + lift / 2, at], 0.045, lift + 0.1, edge);
       // gutters: some hang by one end, some are gone
-      const lot = m.h.kind === 'strip' ? 1 : m.rnd(); if (!low && lot > 0.07 * since(m.age, 0.2)) { const g = s * (out + 0.06), lo = y + lift - 0.06; if (lot < 0.17 * since(m.age, 0.2)) { const cut = a + (z - a) * (0.45 + 0.3 * m.rnd()); trim.beam([g, lo, a], [g, lo, cut], 0.1, 0.09, METAL).beam([g, lo - 0.02, cut + 0.05], [g + s * 0.12, lo - 1.1 - m.rnd() * 0.5, z - 0.3], 0.1, 0.09, METAL); } else trim.beam([g, lo, a], [g, lo, z], 0.1, 0.09, METAL); }
+      const lot = m.h.kind === 'strip' || m.h.kind === 'station' ? 1 : m.rnd(); if (!low && lot > 0.07 * since(m.age, 0.2)) { const g = s * (out + 0.06), lo = y + lift - 0.06; if (lot < 0.17 * since(m.age, 0.2)) { const cut = a + (z - a) * (0.45 + 0.3 * m.rnd()); trim.beam([g, lo, a], [g, lo, cut], 0.1, 0.09, METAL).beam([g, lo - 0.02, cut + 0.05], [g + s * 0.12, lo - 1.1 - m.rnd() * 0.5, z - 0.3], 0.1, 0.09, METAL); } else trim.beam([g, lo, a], [g, lo, z], 0.1, 0.09, METAL); }
     }
     if (sag < 0.02) shell.beam([0, T + lift, a], [0, T + lift, z], 0.24, 0.05, shaded(cover, 0.85));
   } else {
@@ -189,18 +189,23 @@ function goods({ c, rnd }: Made, x: number, back: number) {
   if (rnd() < 0.6) { const s = x + (rnd() < 0.5 ? -0.98 : 0.98); for (const y of [0.35, 0.95, 1.5]) trim.box(s, y, back + 1.15, 0.4, 0.03, 1, wood); for (const z of [0.68, 1.62]) for (const e of [-0.18, 0.18]) trim.post(s + e, 0, back + z, 0.035, 1.7, wood); for (let i = 0; i < 4; i++) trim.box(s, [0.38, 0.98, 0.98, 1.53][i], back + 0.85 + rnd() * 0.6, 0.2, 0.16 + rnd() * 0.14, 0.2, look('plain', 0.1 + rnd() * 0.3, 0.1 + rnd() * 0.2, 0.1 + rnd() * 0.2, 0.7)); }
 }
 
-/** Three shops under one roof, with a walk along their front. */
+/** Shops under one roof: what stands over each, on which color, and the wall of their front. */
+const FRONTS = { strip: { names: ['VIDEO', 'LAUNDROMAT', 'PIZZA'], boards: [look('paint', 0.42, 0.11, 0.07), look('paint', 0.09, 0.14, 0.24), look('paint', 0.1, 0.17, 0.12)], wall: look('stucco', 0.78, 0.72, 0.6) }, station: { names: ['GROCERIES  BAIT  ICE', 'BIG FIR BURGERS'], boards: [look('paint', 0.09, 0.2, 0.3), look('paint', 0.44, 0.12, 0.07)], wall: look('siding', 0.84, 0.8, 0.7) } };
+/** With a walk along their front, and a roof over it where the building has one. */
 function strip(m: Made) {
-  const { h, f, c, q, wall, edge, rnd } = m, { shell, trim } = c, b = h.boxes[0], r = covers(b), [x0, x1, z0] = b.at, names = ['VIDEO', 'LAUNDROMAT', 'PIZZA'], boards = [look('paint', 0.42, 0.11, 0.07), look('paint', 0.09, 0.14, 0.24), look('paint', 0.1, 0.17, 0.12)], lit = look('paint', 0.9, 0.85, 0.7);
+  const { h, f, c, q, wall, edge, rnd } = m, { shell, trim } = c, b = h.boxes[0], r = covers(b), [x0, x1, z0] = b.at, gas = h.kind === 'station', { names, boards, wall: front } = FRONTS[gas ? 'station' : 'strip'], lit = look('paint', 0.9, 0.85, 0.7);
   for (const side of WAYS) {
     const L = f.wall(...ends(b.at, side), b.top), mine = h.doors.filter((d) => d.side === side); f.foot(L, BASE, 0, 0.02);
     if (side !== 'n') { const doors = mine.map((d): Hole => { const u = along(b.at, side, d.at); return { from: u - 0.48, to: u + 0.48, y0: 0, y1: 2.08 }; }); wallFace(shell, L, 0, b.top, doors, wall); for (const o of doors) { casing(trim, o, 0.08, 0.03, edge); doorIn(c, o, 'panels', shaded(METAL, 1.2), METAL, null, 0.08, 0.03); } if (side === 's') { meter(c, 2, 1.1, b.top); meter(c, 2.6, 1.1, b.top); } continue; }
-    const holes: Hole[] = [], shops = mine.map((d, i) => { const u = along(b.at, side, d.at), door: Hole = { from: u - 0.9, to: u + 0.9, y0: 0, y1: 2.25 }, glass = [[u - 3.6, u - 1.1], [u + 1.1, u + 3.6]].map(([from, to]): Hole => ({ from, to, y0: 0.5, y1: 2.45 })); holes.push(door, ...glass); return { u, door, glass, i }; }); wallFace(shell, L, 0, b.top, holes, look('stucco', 0.78, 0.72, 0.6)); 
+    const holes: Hole[] = [], shops = mine.map((d, i) => { const u = along(b.at, side, d.at), door: Hole = { from: u - 0.9, to: u + 0.9, y0: 0, y1: 2.25 }, glass = [[u - 3.6, u - 1.1], [u + 1.1, u + 3.6]].map(([from, to]): Hole => ({ from, to, y0: 0.5, y1: 2.45 })); holes.push(door, ...glass); return { u, door, glass, i }; }); wallFace(shell, L, 0, b.top, holes, front); 
     for (const { u, door, glass, i } of shops) {
       sides(trim, door, 0, -0.12, METAL); doorIn(c, door, 'glass', METAL, METAL, room(u - 2.5, u + 2.5, 0, 2.9, 7, 'shop', 100 + i * 310), 0.1, 0.03, true);
       for (const [k, o] of glass.entries()) { windowIn(c, o, { deep: 0.1, lining: METAL, sill: METAL, frame: METAL, sash: S(2, 1, null), round: 'none', trim: METAL }, room(u - 3.8, u + 3.8, 0, 2.9, 7, 'shop', 100 + i * 310), i === 1 && k ? 2 : i === 2 && !k ? 1 : 0, rnd); shell.slab(o.from - 0.05, o.to + 0.05, 0, 0.48, 0, 0.05, BRICK); }
       shell.slab(u - 2.9, u + 2.9, 2.56, 3.1, 0, 0.08, boards[i]); letters(trim, names[i], u, 2.66, 0.34, 0.095, lit);
     }
+  }
+  if (gas) { // a step of concrete before both doors, one at the side door, the hatch where burgers were handed out, and a roof over it
+    f.home(); shell.box(0, -0.5, z0 - 0.8, x1 - x0, 0.5, 1.6, BASE).box(x0 - 0.55, -0.9, -3.6, 1.1, 0.88, 1.3, BASE); f.wall([x1, z0], [x0, z0], null); const u = along(b.at, 'n', -8.9); shell.slab(u - 0.75, u + 0.75, 0.98, 1.04, 0, 0.42, METAL); trim.slab(u - 0.7, u + 0.7, 1.04, 1.95, 0, 0.03, shaded(METAL, 0.7)); letters(trim, 'ORDER', u, 2.02, 0.16, 0.05, look('paint', 0.35, 0.09, 0.06)); under(m, b); lid(m, b, true); return;
   }
   // the walk, its posts, and the boards over them with the roof's own edge
   f.home(); const D = r[2], up = BASE; shell.box((x0 + x1) / 2, -0.35, (D + z0) / 2, x1 - x0, 0.36, z0 - D, up); for (let i = 0; i <= 8; i++) { const x = x0 + 0.2 + ((x1 - x0 - 0.4) * i) / 8; if (i === 4) continue; shell.beam([x, -0.3, D + 0.2], [x, b.top - 0.1, D + 0.2], 0.18, 0.18, look('cedar', 0.8), [0, 0, 1]); trim.box(x, 0, D + 0.2, 0.3, 0.3, 0.3, BRICK); } shell.beam([x0, b.top - 0.12, D + 0.2], [x1, b.top - 0.12, D + 0.2], 0.16, 0.28, look('cedar', 0.8));
@@ -210,8 +215,8 @@ function strip(m: Made) {
 
 export function home(c: Crew, q: Plot, site: Site) {
   const h = q.home!, rnd = mulberry32(q.seed ^ 0x3a7), f = new Frame(c, h, q.floor, q.low), age = c.years?.age ?? 0, { dress } = h, fade = 0.86 + 0.14 * rnd(), edge = shaded(EDGES[dress.edge], 0.9 + 0.1 * rnd()), wall = shaded(WALLS[dress.wall], fade), kind = KINDS[h.kind as keyof typeof KINDS] ?? KINDS.workshop, hard = kind.round === 'none';
-  const m: Made = { h, f, c, q, rnd, site, age, wall, edge, kind, low: dress.low === undefined ? null : LOWS[dress.low], cover: COVERS[dress.cover].look, paint: PAINTS[dress.paint], gable: dress.gable === undefined ? wall : shaded(WALLS[dress.gable], 0.95), tired: h.kind === 'storage' || h.kind === 'strip' || h.shut ? SOUND : tiredOf(q, c.years, true), win: { deep: hard ? 0.1 : 0.075, lining: edge, sill: edge, frame: h.kind === 'mobile' || hard ? look('paint', 0.72, 0.72, 0.7) : edge, sash: kind.sash, round: kind.round, trim: edge } };
-  if (h.kind === 'strip') strip(m); else { if (h.kind === 'storage') storage(m); else h.boxes.forEach((_, i) => wallsOf(m, i)); h.boxes.forEach((b, i) => { under(m, b); lid(m, b, i === 0); }); }
+  const m: Made = { h, f, c, q, rnd, site, age, wall, edge, kind, low: dress.low === undefined ? null : LOWS[dress.low], cover: COVERS[dress.cover].look, paint: PAINTS[dress.paint], gable: dress.gable === undefined ? wall : shaded(WALLS[dress.gable], 0.95), tired: h.kind === 'storage' || h.kind === 'strip' || h.kind === 'station' || h.shut ? SOUND : tiredOf(q, c.years, true), win: { deep: hard ? 0.1 : 0.075, lining: edge, sill: edge, frame: h.kind === 'mobile' || hard ? look('paint', 0.72, 0.72, 0.7) : edge, sash: kind.sash, round: kind.round, trim: edge } };
+  if (h.kind === 'strip' || h.kind === 'station') strip(m); else { if (h.kind === 'storage') storage(m); else h.boxes.forEach((_, i) => wallsOf(m, i)); h.boxes.forEach((b, i) => { under(m, b); lid(m, b, i === 0); }); }
   for (const p of h.porches ?? []) porch(m, p); for (const d of h.dormers ?? []) dormer(m, d.side, d.at, d.wide); if (h.chimney) chimney(m, h.chimney);
   c.shell.top = c.trim.top = null; f.done();
 }

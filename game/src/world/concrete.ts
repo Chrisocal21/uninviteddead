@@ -16,7 +16,7 @@ import { branchesOf } from './fallen';
 import { fits, shapeOf } from '../build/house';
 import { clutterOf, corners, make } from './clutter';
 import { COLOR_NAMES, MODELS, looksOf, type ColorName, type ModelName } from './cars/models';
-import { HOMES, outlineOf, settled, stepOff } from './homes';
+import { HOMES, STATION, outlineOf, settled, stepOff } from './homes';
 import { CARS_, PIECES, SHEDS } from './west';
 import { droppedOf, queueOf } from './queue';
 import { yardsOf } from './backyards';
@@ -156,17 +156,18 @@ if (CONCRETE.planted) CONCRETE.planted = CONCRETE.planted.filter((v) => !v.grows
 const DIRT = ROADS[BEFORE.roads + 21], WEST = { x0: -1376, x1: -1215, z0: 440, z1: 772 }, inWest = (p: Pt) => p.x > WEST.x0 && p.x < WEST.x1 && p.z > WEST.z0 && p.z < WEST.z1;
 {
   const gone = new Set<Walk>(), paths: Walk[] = [], all = CONCRETE.walks!; Object.assign(DIRT, { kind: 'gravel', half: 2.5, paint: 0, points: [...DIRT.points, { x: -1306.2, z: 722 }] });
-  for (const h of HOMES) {
+  for (const h of [...HOMES, STATION]) {
     const i = BEFORE.plots + h.n, was = PLOTS[i], s = was.sides[was.front], from = along(s, was.door, 0.25), now = settled(h, was); for (const w of all) if (w.points === was.p || (w.doorstep !== undefined && Math.hypot(w.points[0].x - from.x, w.points[0].z - from.z) < 0.3)) gone.add(w);
     PLOTS[i] = now; BUILDINGS[i] = { ...BUILDINGS[i], points: now.p }; CONCRETE.pads![i] = { points: now.p, floor: now.floor }; if (h.path) paths.push({ half: 0.6, points: [stepOff(h), { x: h.path[0], z: h.path[1] }], doorstep: h.ground[1] });
   }
   /** The sidewalks along the dirt road go, as far as they are beside it. */ const beside = (p: Pt) => Math.abs(p.x - DIRT.points[0].x) < 6.5 && p.z > 638.2 && p.z < 735;
   CONCRETE.walks = [...all.filter((w) => !gone.has(w)).flatMap((w): Walk[] => { if (!w.sidewalk || !w.points.some(beside)) return [w]; const runs: Pt[][] = [[]]; for (const p of w.points) if (beside(p)) runs.push([]); else runs.at(-1)!.push(p); return runs.filter((r) => r.length > 2).map((points) => ({ ...w, points })); }), ...paths];
   const lots = LOTS.slice(LOTS_BEFORE).filter((p) => !inWest(p[0])); LOTS.splice(LOTS_BEFORE, LOTS.length, ...lots);
-  const full = [...HOMES.flatMap((h) => [PLOTS[BEFORE.plots + h.n].p, ...(h.porches ?? []).map((p) => outlineOf([p.at]).map(([x, z]) => spotOf(h, x, z)))]), ...SHEDS.map((d) => corners(d.x, d.z, d.yaw, d.long, d.wide)), ...PIECES.map((p) => corners(p.x, p.z, p.yaw, p.long, 0.5))], touches = (at: Pt[], m: number) => full.some((p) => at.some((c) => sdPolygon(c, p) < m) || p.some((c) => sdPolygon(c, at) < m)), fresh = CARS_.map((v, i) => make(v.kind, v, v.yaw, 8200 + i));
+  const full = [...[...HOMES, STATION].flatMap((h) => [PLOTS[BEFORE.plots + h.n].p, ...(h.porches ?? []).map((p) => outlineOf([p.at]).map(([x, z]) => spotOf(h, x, z)))]), ...SHEDS.map((d) => corners(d.x, d.z, d.yaw, d.long, d.wide)), ...PIECES.map((p) => corners(p.x, p.z, p.yaw, p.long, 0.5))], touches = (at: Pt[], m: number) => full.some((p) => at.some((c) => sdPolygon(c, p) < m) || p.some((c) => sdPolygon(c, at) < m)), fresh = CARS_.map((v, i) => make(v.kind, v, v.yaw, 8200 + i));
   /** A car that is in the way now stands on the first of the new spots that is free. Its things are still found under its old one. */
   const items = CLUTTER.items.filter((i) => { if (!inWest(i) || i.kind === 'paper' || !touches(i.points, i.look ? 0.3 : 0.5)) return true; if (!i.look) return false; const k = fresh.shift(); if (!k) return false; Object.assign(i, { saveAt: i.saveAt ?? { x: i.x, z: i.z }, x: k.x, z: k.z, yaw: k.yaw, points: corners(k.x, k.z, k.yaw, i.long, i.wide) }); return true; }), on = new Set(items);
-  CLUTTER.items = [...items, ...[...looksOf(fresh)].map(([it, look0]) => { const same = (color: ColorName) => items.filter((c) => c.look?.model === look0.model && c.look.color === color).length, /** Never a third one like it. */ look = same(look0.color) < 1 ? look0 : { ...look0, color: COLOR_NAMES.reduce((a, b) => (same(b) < same(a) ? b : a), look0.color) }, { long, wide, high } = MODELS[look.model as ModelName]; return Object.assign(it, { saveAt: { x: it.x, z: it.z }, look, long, wide, high, points: corners(it.x, it.z, it.yaw, long, wide) }); })]; CLUTTER.wires = CLUTTER.wires.filter(([a, b]) => on.has(a) && on.has(b));
+  const looks = items.flatMap((c) => (c.look ? [c.look] : []));
+  CLUTTER.items = [...items, ...[...looksOf(fresh)].map(([it, look0]) => { const same = (color: ColorName) => looks.filter((l) => l.model === look0.model && l.color === color).length, /** Never a third one like it. */ look = same(look0.color) < 1 ? look0 : { ...look0, color: COLOR_NAMES.reduce((a, b) => (same(b) < same(a) ? b : a), look0.color) }, { long, wide, high } = MODELS[look.model as ModelName]; looks.push(look); return Object.assign(it, { saveAt: { x: it.x, z: it.z }, look, long, wide, high, points: corners(it.x, it.z, it.yaw, long, wide) }); })]; CLUTTER.wires = CLUTTER.wires.filter(([a, b]) => on.has(a) && on.has(b));
 }
 /* the last of all, so that nothing else moves */ CONCRETE.planted = [...(CONCRETE.planted ?? []), ...silosWeeds(), ...churchHedge(), ...edgeTrees(CONCRETE.size, ROADS, [...PLOTS.map((q) => q.p), ...LOTS, ...BLOCKS.map((b) => roundOf(b, 0.6)), ...LAYS.map((l) => l.round), ...CLUTTER.items.filter((i) => i.kind !== 'paper').map((i) => i.points), ...GATES.concrete.map(({ arrive: { x, z } }) => pts([[x - 6, z - 6], [x + 6, z - 6], [x + 6, z + 6], [x - 6, z + 6]]))])];
-export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADES_, clutter: CLUTTER, kit: KIT, years: YEARS, first: BEFORE, sites: [{ piece: 'school', ...SCHOOL_AT }, { piece: 'field', ...FIELD_AT }, { piece: 'groundwork' }, { piece: 'west', houses: HOMES.map((h) => PLOTS[BEFORE.plots + h.n].p) }] };
+export const AREA: Area = { layout: CONCRETE, plots: PLOTS, bridges: BRIDGES, open: OPEN, trades: TRADES_, clutter: CLUTTER, kit: KIT, years: YEARS, first: BEFORE, sites: [{ piece: 'school', ...SCHOOL_AT }, { piece: 'field', ...FIELD_AT }, { piece: 'groundwork' }, { piece: 'west', houses: HOMES.map((h) => PLOTS[BEFORE.plots + h.n].p) }, { piece: 'market', houses: [PLOTS[BEFORE.plots + STATION.n].p] }] };

@@ -83,7 +83,7 @@ export const PLACES: readonly Row[] = [
   row(52, 'Ambulance Hall', 'stands', -12, 71, 23, 14, 5, 90, 4),
   row(53, 'Food Bank', 'stands', 32, 170, 9, 28, 5.9, 0, 4),
   row(54, 'Community Center', 'stands', -97, 233, 17, 30, 6.1, 278, 4),
-  row(55, 'Gas Station and Burger Place', 'stands', -1003, 505, 7, 47, 3.6, 3, 3),
+  row(55, 'Gas Station and Burger Place', 'stands', -1004, 508, 19.6, 13.3, 4.7, 3, 3),
   row(56, 'Hardware Store', 'stands', -37, 176, 15, 38, 5.2, 0, 4),
   row(57, 'Auto Parts and Tow Yard', 'stands', 74, 168, 16, 25, 4.2, 0, 4, GUESS),
   row(58, 'County Road Yard', 'stands', 394, 304, 64, 16, 6.8, 209, 4, GUESS),
@@ -95,7 +95,7 @@ export const PLACES: readonly Row[] = [
 export const ALSO: readonly { letter: string; name: string; x: number; z: number; guess?: true }[] = [
   { letter: 'A', name: 'Trail Trestle', x: 250, z: 368.5, guess: true }, { letter: 'B', name: 'Railcar Bridge', x: 388, z: 349.5, guess: true }, { letter: 'C', name: 'Spot for the Boxcar', x: -893, z: 430, guess: true },
   { letter: 'D', name: 'Way Out: School Field', x: -684, z: 862 }, { letter: 'E', name: 'Way Out: Airfield', x: -938, z: 1116 }, { letter: 'F', name: 'Way Out: Boat Landing', x: 903, z: 574, guess: true }, { letter: 'G', name: 'Way Out: Roadblock West', x: -1322, z: 398.5 }, { letter: 'H', name: 'Way Out: The Trail', x: -1366, z: 356 }, { letter: 'I', name: 'Way Out: The Hill', x: -715, z: 774, guess: true },
-  { letter: 'J', name: 'Hangars', x: -798, z: 1121 }, { letter: 'K', name: 'School Ball Fields', x: -1194, z: 1104 }, { letter: 'L', name: 'Cement Yard', x: 158, z: 285 }, { letter: 'M', name: 'Green Plus', x: 74, z: 364.5 }, { letter: 'N', name: 'Hunting Trail', x: -1062, z: 136.5 }, { letter: 'P', name: 'Way to the Backcountry', x: -902, z: -86, guess: true }, { letter: 'Q', name: 'Trees at the Edge', x: 850, z: 1320 }, { letter: 'R', name: 'The Dirt Road', x: -1302.2, z: 638 }, { letter: 'S', name: 'Self Storage', x: -1321.4, z: 485 },
+  { letter: 'J', name: 'Hangars', x: -798, z: 1121 }, { letter: 'K', name: 'School Ball Fields', x: -1194, z: 1104 }, { letter: 'L', name: 'Cement Yard', x: 158, z: 285 }, { letter: 'M', name: 'Green Plus', x: 74, z: 364.5 }, { letter: 'N', name: 'Hunting Trail', x: -1062, z: 136.5 }, { letter: 'P', name: 'Way to the Backcountry', x: -902, z: -86, guess: true }, { letter: 'Q', name: 'Trees at the Edge', x: 850, z: 1320 }, { letter: 'R', name: 'The Dirt Road', x: -1302.2, z: 638 }, { letter: 'S', name: 'Self Storage', x: -1321.4, z: 485 }, { letter: 'T', name: 'Swap Meet', x: -1164.4, z: 486.6 },
 ];
 
 /** One plain block: `yaw` turns its front (own +z). `y`: what its floor is level with is the ground at its door. */

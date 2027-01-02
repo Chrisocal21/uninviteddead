@@ -7,7 +7,7 @@ import type { Pt } from '../land/valley/types';
 import { spotOf, type Base } from './own';
 import { sidesOf, wound, type Plot } from './plots';
 
-export type HomeKind = 'cottage' | 'bungalow' | 'farmhouse' | 'ranch' | 'split' | 'mobile' | 'cabin' | 'duplex' | 'plain' | 'workshop' | 'storage' | 'strip';
+export type HomeKind = 'cottage' | 'bungalow' | 'farmhouse' | 'ranch' | 'split' | 'mobile' | 'cabin' | 'duplex' | 'plain' | 'workshop' | 'storage' | 'strip' | 'station';
 export type Way = 'n' | 'e' | 's' | 'w';
 /** From west to east, from north to south (m). */
 export type Rect = readonly [number, number, number, number];
@@ -73,6 +73,9 @@ export const HOMES: readonly Home[] = [
     [52, -1292.54, 559.84, 4.2, 20.8, 4.4, 5.9, 'e', [-8]], [85, -1273.48, 552.21, 3.7, 12, 2.6, 3.9, 'e', [4.5]], [137, -1258.23, 551.97, 3.7, 12, 2.6, 3.9, 'w', []], [154, -1243.88, 553.25, 2.6, 13.5, 2.7, 3.7, 'w', [-4.5]], [222, -1260.02, 576.28, 19.5, 4.2, 2.5, 4, 'n', [-7.5, 10.5]],
   ] as const).map(([n, x, z, w, e, top, peak, side, open]): Home => ({ n, kind: 'storage', x, z, yaw: n === 222 || n === 154 ? 0 : 1 * DEG, ground: g(6.78, 6.9), up: 0.06, dress: d(19, 5, n % 3, 0), boxes: [box([-w, w, -e, e], 1, top, peak, w > e ? 'x' : 'z')], doors: [{ box: 0, side, at: -1.5 }], units: open.map((at) => ({ side, at })) })),
 ];
+/** The gas station with the burger place under the same roof, by the highway. The ground falls away behind it, so it stands on a high foot there. */
+export const STATION: Home = { n: 99, kind: 'station', x: -1003.9, z: 508.35, yaw: 2.5 * DEG, ground: [11.94, 13.72], up: 0.1, dress: d(0, 7, 4, 1), boxes: [box([-9.8, 9.8, -6.65, 6.65], 1, 3.1, 4.7, 'x', [-10.5, 10.5, -7.3, 7.3])], doors: [{ box: 0, side: 'n', at: 5, kind: 'glass' }, { box: 0, side: 'n', at: -4.6, kind: 'glass' }, { box: 0, side: 'w', at: -3.6 }] };
+
 /** How wide a unit's door is and one unit, and how far one can go in. */
 export const UNIT = { door: 2.5, every: 3, tall: 2.15, deep: 2.2 } as const;
 /** The middles of the units along a wall that runs from `a` to `b`: as many as fit, the same distance from both ends. */

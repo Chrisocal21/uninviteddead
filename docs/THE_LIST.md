@@ -122,8 +122,8 @@ Then Chris walks through it. The new kinds go no further until he says yes. 2 an
 
 **2. Right beside it**
 
-- [ ] The swap meet, in the field between 30 and 55, roughly x -1224 to -1062, z 491 to 553. Check the real ground, keep the low bank. A Saturday while they were setting up: torn tents, full tables, 18 years of weather
-- [ ] The gas station and burger place (55): pumps, a roof over them, a sign. There is no pump model. Free first, then made in code
+- [ ] The swap meet, in the field between 30 and 55, roughly x -1224 to -1062, z 491 to 553. Check the real ground, keep the low bank. A Saturday while they were setting up: torn tents, full tables, 18 years of weather. **Built, not looked at in the game yet,** letter T: it stands on the flat part (x -1180 to -1085, z 491 to 516), the bank on its south side stays as it is
+- [ ] The gas station and burger place (55): pumps, a roof over them, a sign. There is no pump model. Free first, then made in code. **Built, not looked at in the game yet,** number 55. No free pump with a clear license was found, so the pumps are made in code. The building and the roof over the pumps stand where the survey has them
 
 **3.** New start spot at the grocery store.
 
